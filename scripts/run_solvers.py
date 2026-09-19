@@ -65,6 +65,9 @@ def run(folder, solver, allow_emulation=False):
     log=(dest/f"{solver}.log").read_text(errors="replace")
     code=int((dest/"process-exit.txt").read_text())
     success=(code==0 and "*ERROR" not in log and ("Job finished" in log if solver=="calculix" else "<I>_OK" in log))
+    if solver == "aster":
+        success = success and all((dest/name).is_file() and (dest/name).stat().st_size > 0
+                                  for name in ("aster-displacements.txt", "aster-reactions.txt"))
     meta={"solver":solver,"image":image,"container_return_code":code,
         "completed_without_solver_error":success,"wall_seconds_including_container":time.perf_counter()-start,
         "status":"experimental_run_not_engineering_validation"}

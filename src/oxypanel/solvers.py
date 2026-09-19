@@ -57,6 +57,7 @@ def write_decks(mesh_path, out, thickness=3., pressure=0.0000001):
     mail += ["FINSF","TRIA3"]
     mail += [f"M{i} "+" ".join(f"N{n}" for n in tri) for i,tri in enumerate(triangles,1)]
     mail += ["FINSF","GROUP_MA","PLATE"]+[f"M{i}" for i in range(1,len(triangles)+1)]
+    mail += ["FINSF","GROUP_NO","ALLN"]+[f"N{n}" for n in nodes]
     mail += ["FINSF","GROUP_NO","FIXED"]+[f"N{n}" for n in fixed]+["FINSF","FIN"]
     (out/"panel.mail").write_text("\n".join(mail)+"\n")
     comm = f'''DEBUT()
@@ -70,7 +71,7 @@ load = AFFE_CHAR_MECA(MODELE=model,
     PRES_REP=_F(GROUP_MA='PLATE', PRES={pressure}))
 res = MECA_STATIQUE(MODELE=model, CHAM_MATER=mat, CARA_ELEM=shell, EXCIT=_F(CHARGE=load))
 res = CALC_CHAMP(reuse=res, RESULTAT=res, FORCE='REAC_NODA')
-disp = POST_RELEVE_T(ACTION=_F(INTITULE='displacements', OPERATION='EXTRACTION', RESULTAT=res, NOM_CHAM='DEPL', TOUT='OUI', NOM_CMP=('DX','DY','DZ')))
+disp = POST_RELEVE_T(ACTION=_F(INTITULE='displacements', OPERATION='EXTRACTION', RESULTAT=res, NOM_CHAM='DEPL', GROUP_NO='ALLN', NOM_CMP=('DX','DY','DZ')))
 reac = POST_RELEVE_T(ACTION=_F(INTITULE='reactions', OPERATION='EXTRACTION', RESULTAT=res, NOM_CHAM='REAC_NODA', GROUP_NO='FIXED', NOM_CMP=('DX','DY','DZ')))
 IMPR_TABLE(TABLE=disp, UNITE=80, FORMAT='TABLEAU')
 IMPR_TABLE(TABLE=reac, UNITE=81, FORMAT='TABLEAU')

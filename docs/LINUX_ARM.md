@@ -87,4 +87,6 @@ Vérifié localement le 20 septembre 2026 : **38 tests passent sur macOS ARM et 
 
 Le workflow **Linux x86 and ARM** lance les tests, la démonstration avec maillage et les trois calculs CalculiX sur deux runners Linux natifs : `ubuntu-24.04` et `ubuntu-24.04-arm`. Les résultats sont téléchargeables comme artefacts pendant sept jours. GitHub confirme la [disponibilité des runners ARM pour les dépôts privés](https://github.blog/changelog/2026-01-29-arm64-standard-runners-are-now-available-in-private-repositories/).
 
+Les deux parcours Linux ont effectivement réussi lors de la [première exécution GitHub](https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/35474189099) : tests, neuf cas et trois calculs CalculiX sur chaque architecture.
+
 Ces vérifications portent sur le fonctionnement logiciel. Le profil atelier, les appuis réels, les charges et la qualification de la tenue des panneaux restent hors de cette démonstration.
