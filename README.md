@@ -65,7 +65,7 @@ docker build -f docker/calculix.Dockerfile -t oxypanel-calculix:2.20 .
 .venv/bin/python scripts/run_solvers.py artifacts/mon-calcul/beam-3.75/solver calculix
 ```
 
-Les solveurs tournent dans des conteneurs sans réseau. Seuls leurs fichiers de calcul sont transmis, par archive, sans montage du répertoire utilisateur. Le candidat Code_Aster est épinglé par digest dans `scripts/run_solvers.py` ; son lancement a échoué sous émulation x86 sur ce Mac. Le script accepte `aster` pour poursuivre l'étude sur Linux x86, mais ce parcours reste non vérifié jusqu'au bout.
+Les solveurs tournent dans des conteneurs sans réseau. Seuls leurs fichiers de calcul sont transmis, par archive, sans montage du répertoire utilisateur. Le candidat Code_Aster est épinglé par digest dans `scripts/run_solvers.py` ; son lancement a échoué sous émulation x86 sur ce Mac. Le script accepte `aster` sur Linux x86 ; un premier calcul de bande y a produit ses déplacements et réactions. La qualification mécanique reste à faire.
 
 ## À construire / à qualifier
 

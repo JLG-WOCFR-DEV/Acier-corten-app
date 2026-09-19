@@ -69,3 +69,5 @@ Tauri, la génération d'image par API, les corrections automatiques, les calcul
 ## Publication du 20 septembre 2026
 
 L’application se nomme désormais **Acier-corten-app**. Le guide [Linux / ARM](docs/LINUX_ARM.md) et les workflows GitHub complètent ce bilan historique. Les rapports du 19 septembre conservent leur ancien libellé OXYPANEL. Les maillages volumineux et certains fichiers temporaires restent locaux ; les scripts permettent de les régénérer.
+
+Mise à jour : 43 tests, les neuf cas de démonstration et CalculiX passent désormais sur les runners Linux x86 et ARM. Code_Aster a exécuté et exporté un premier calcul sur Linux x86 natif ; son intégration ARM reste bloquée par l'image scientifique x86 sous émulation. Résultats et liens des vérifications dans le guide Linux / ARM ci-dessus.

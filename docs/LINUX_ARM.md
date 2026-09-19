@@ -81,6 +81,8 @@ Sur un moteur Docker Linux x86 natif :
 
 Le workflow GitHub **Code_Aster native x86 experiment** permet également cet essai manuellement. Lire son journal et ses fichiers de résultats : l'existence du workflow ne signifie pas que la comparaison mécanique est qualifiée.
 
+Le 20 septembre, ce calcul a effectivement produit les tables sur Linux x86 natif : 66 nœuds, déplacement maximal absolu **0,0211157 mm**, somme des réactions normales **0,0900002 N** pour une charge de 0,09 N. Le jeu de commandes sélectionne désormais explicitement le groupe de nœuds pour le post-traitement ; le lanceur reconnaît le diagnostic `OK` de Code_Aster 18 et exige les deux fichiers de sortie. C'est un premier essai d'intégration sur bande pleine, pas une validation des panneaux ajourés ni une étude de convergence Code_Aster complète.
+
 ## Vérifications continues
 
 Vérifié localement le 20 septembre 2026 : **38 tests passent sur macOS ARM et dans l'image Linux ARM native**, et les **neuf cas de démonstration passent sous Linux ARM**, avec export puis copie des rapports par `scripts/docker-demo.sh`. Le motif dense demande environ 18 s dans cette VM ; les deux maillages de mauvaise qualité restent signalés. Ces observations ne valent pas encore vérification de tous les systèmes Linux.
@@ -88,5 +90,7 @@ Vérifié localement le 20 septembre 2026 : **38 tests passent sur macOS ARM et 
 Le workflow **Linux x86 and ARM** lance les tests, la démonstration avec maillage et les trois calculs CalculiX sur deux runners Linux natifs : `ubuntu-24.04` et `ubuntu-24.04-arm`. Les résultats sont téléchargeables comme artefacts pendant sept jours. GitHub confirme la [disponibilité des runners ARM pour les dépôts privés](https://github.blog/changelog/2026-01-29-arm64-standard-runners-are-now-available-in-private-repositories/).
 
 Les deux parcours Linux ont effectivement réussi lors de la [première exécution GitHub](https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/35474189099) : tests, neuf cas et trois calculs CalculiX sur chaque architecture.
+
+La [vérification finale du code fc4b9d4](https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/35474592713) est également réussie sur les deux architectures, avec **43 tests** après ajout des régressions du lanceur. Le [calcul Code_Aster x86 et son export complet](https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/35474603268) sont aussi réussis. Aucun succès Code_Aster sous ARM n'est revendiqué.
 
 Ces vérifications portent sur le fonctionnement logiciel. Le profil atelier, les appuis réels, les charges et la qualification de la tenue des panneaux restent hors de cette démonstration.
