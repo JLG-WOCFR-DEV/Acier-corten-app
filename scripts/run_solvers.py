@@ -7,6 +7,7 @@ not the qualified production version.
 import argparse
 import io
 import json
+import re
 from pathlib import Path
 import subprocess
 import tarfile
@@ -64,7 +65,9 @@ def run(folder, solver, allow_emulation=False):
             output.write_bytes(tar.extractfile(member).read())
     log=(dest/f"{solver}.log").read_text(errors="replace")
     code=int((dest/"process-exit.txt").read_text())
-    success=(code==0 and "*ERROR" not in log and ("Job finished" in log if solver=="calculix" else "<I>_OK" in log))
+    diagnostics = re.findall(r"^\s*--- DIAGNOSTIC JOB\s*:\s*(\S+)\s*$", log, re.MULTILINE)
+    ended = "Job finished" in log if solver == "calculix" else bool(diagnostics and diagnostics[-1] in ("OK", "<I>_OK"))
+    success=(code==0 and "*ERROR" not in log and ended)
     if solver == "aster":
         success = success and all((dest/name).is_file() and (dest/name).stat().st_size > 0
                                   for name in ("aster-displacements.txt", "aster-reactions.txt"))
