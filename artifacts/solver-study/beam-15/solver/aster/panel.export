@@ -1,0 +1,12 @@
+P actions make_etude
+P version unstable
+P mode interactif
+P memory_limit 2048
+P time_limit 300
+A memjeveux 256
+A tpmax 300
+F comm /tmp/oxypanel/panel.comm D 1
+F mmed /tmp/oxypanel/panel.mail D 20
+F mess /tmp/oxypanel/panel.mess R 6
+F libr /tmp/oxypanel/aster-displacements.txt R 80
+F libr /tmp/oxypanel/aster-reactions.txt R 81

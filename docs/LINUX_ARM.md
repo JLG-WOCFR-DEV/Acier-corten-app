@@ -1,0 +1,90 @@
+# Installer Acier-corten-app sur Linux et ARM
+
+La version livrée est un moteur en ligne de commande et des rapports HTML locaux. Elle ne contient pas encore d'éditeur Tauri. Les images peuvent être générées ailleurs puis importées. Aucun compte d'IA, aucune GeForce et aucune clé API ne sont requis pour ces essais.
+
+## Parcours recommandé avec Docker
+
+Après installation de Docker et authentification GitHub pour ce dépôt privé :
+
+```sh
+gh repo clone JLG-WOCFR-DEV/Acier-corten-app
+cd Acier-corten-app
+bash scripts/docker-demo.sh
+```
+
+La construction sélectionne automatiquement l'architecture native. Le script exécute les neuf cas et copie les résultats dans `artifacts/demo-<date>-<heure>/`. Ouvrir le fichier `index.html` de ce dossier. Chaque cas propose un aperçu, un rapport et, si la géométrie le permet, son DXF de revue. Les îlots et les deux maillages refusés font partie du corpus attendu.
+
+Les sorties passent par `docker cp` pour fonctionner aussi avec les volumes macOS qui ne sont pas partagés dans Colima. Aucun port n'est ouvert et le conteneur d'essai est supprimé après copie.
+
+## Installation native Debian / Ubuntu
+
+Python 3.12 est utilisé dans l'image et les vérifications Linux. Python 3.12 à 3.14 est déclaré dans le paquet ; toutes les combinaisons de versions et distributions ne sont pas testées.
+
+```sh
+sudo apt-get update
+sudo apt-get install -y python3-venv python3-pip libglu1-mesa libgomp1 libxrender1 libxcursor1 libxinerama1 libsm6 libxext6
+if [ "$(uname -m)" = aarch64 ]; then sudo apt-get install -y python3-gmsh; fi
+python3 --version
+python3 -m venv .venv
+.venv/bin/python -m pip install -c requirements.lock -e '.[mesh,test]'
+.venv/bin/python -m pytest -q
+.venv/bin/python scripts/run_demo.py --out artifacts/mon-essai-linux --mesh
+xdg-open artifacts/mon-essai-linux/index.html
+```
+
+Si `python3` est antérieur à 3.12, utiliser l'image Docker ou un interpréteur compatible déjà installé. Ne pas remplacer le Python système.
+
+Gmsh 4.15.2 n'a pas de roue PyPI Linux ARM. Sur cette plateforme, le worker charge uniquement le module `gmsh.py` du paquet système `python3-gmsh` : Debian Bookworm fournit le paquet 4.8.4 (son binding déclare 4.8.0) et Ubuntu Noble 4.12.1. La version déclarée par le binding est inscrite dans chaque rapport de maillage ; des différences de triangulation sont possibles. Les autres plateformes utilisent le paquet PyPI épinglé. [Fichiers publiés par Gmsh](https://pypi.org/project/gmsh/4.15.2/).
+
+Pour un motif personnel :
+
+```sh
+.venv/bin/acier-corten analyze /chemin/motif.svg --out artifacts/mon-motif --width 900 --height 1800 --thickness 3 --mesh
+```
+
+Noir = métal conservé, blanc = évidement. Le dossier de sortie doit être nouveau. Pour PNG/JPEG, les mêmes dimensions fixent l'échelle physique ; un dessin complexe nécessite une revue après vectorisation.
+
+## CalculiX : parcours utilisable sur ARM
+
+Le calcul est facultatif et indépendant de la génération du rapport géométrique. Docker utilise un paquet CalculiX de l'architecture native, sans forcer x86.
+
+```sh
+docker build -f docker/calculix.Dockerfile -t oxypanel-calculix:2.20 .
+.venv/bin/python scripts/prepare_solver_study.py --out artifacts/calcul-linux
+for size in 15 7.5 3.75; do
+  .venv/bin/python scripts/run_solvers.py artifacts/calcul-linux/beam-$size/solver calculix
+done
+.venv/bin/python scripts/summarize_solver_study.py artifacts/calcul-linux
+```
+
+L'étiquette Docker historique `oxypanel-calculix` reste inchangée pour réutiliser l'image existante. Elle ne change pas le nom de l'application.
+
+## Code_Aster : limitation de l'image x86 sous émulation
+
+L'image Simvia 18.1.0 intégrée est publiée en **linux/amd64**, pas en ARM64. [Liste des images du mainteneur](https://hub.docker.com/r/simvia/code_aster/tags).
+
+Sur le Mac ARM avec Colima, le diagnostic du 20 septembre montre :
+
+- le Python système de l'image exécute `print(123)` ;
+- le Python scientifique de Spack affiche sa version mais plante en exécutant `print(123)`, même avec `-S` ;
+- NumPy et `run_aster` plantent également ; les réglages BLAS conservateurs et `QEMU_CPU=max` testés ne résolvent pas le problème.
+
+Le défaut est donc plus bas que le modèle mécanique et ne se résout pas en retouchant les fichiers de calcul. Sa cause exacte dans le binaire scientifique ou l'émulation n'est pas établie. Cela ne prouve pas que Code_Aster est impossible à compiler pour ARM ; un tel portage n'est pas livré ici.
+
+Le lanceur refuse désormais cette émulation ARM par défaut, avec un message explicite. `--allow-emulation` reste disponible uniquement pour poursuivre le diagnostic volontairement.
+
+Sur un moteur Docker Linux x86 natif :
+
+```sh
+.venv/bin/python scripts/run_solvers.py artifacts/calcul-linux/beam-15/solver aster
+```
+
+Le workflow GitHub **Code_Aster native x86 experiment** permet également cet essai manuellement. Lire son journal et ses fichiers de résultats : l'existence du workflow ne signifie pas que la comparaison mécanique est qualifiée.
+
+## Vérifications continues
+
+Vérifié localement le 20 septembre 2026 : **38 tests passent sur macOS ARM et dans l'image Linux ARM native**, et les **neuf cas de démonstration passent sous Linux ARM**, avec export puis copie des rapports par `scripts/docker-demo.sh`. Le motif dense demande environ 18 s dans cette VM ; les deux maillages de mauvaise qualité restent signalés. Ces observations ne valent pas encore vérification de tous les systèmes Linux.
+
+Le workflow **Linux x86 and ARM** lance les tests, la démonstration avec maillage et les trois calculs CalculiX sur deux runners Linux natifs : `ubuntu-24.04` et `ubuntu-24.04-arm`. Les résultats sont téléchargeables comme artefacts pendant sept jours. GitHub confirme la [disponibilité des runners ARM pour les dépôts privés](https://github.blog/changelog/2026-01-29-arm64-standard-runners-are-now-available-in-private-repositories/).
+
+Ces vérifications portent sur le fonctionnement logiciel. Le profil atelier, les appuis réels, les charges et la qualification de la tenue des panneaux restent hors de cette démonstration.

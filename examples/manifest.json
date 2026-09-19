@@ -1,0 +1,56 @@
+[
+  {
+    "name": "01-solid",
+    "source": "01-solid.svg",
+    "panels": 1,
+    "expected_geometry": "checked_in_supported_scope"
+  },
+  {
+    "name": "02-round-holes",
+    "source": "02-round-holes.svg",
+    "panels": 1,
+    "expected_geometry": "checked_in_supported_scope"
+  },
+  {
+    "name": "03-botanical",
+    "source": "03-botanical.svg",
+    "panels": 1,
+    "expected_geometry": "any"
+  },
+  {
+    "name": "04-island",
+    "source": "04-island.svg",
+    "panels": 1,
+    "expected_geometry": "rejected"
+  },
+  {
+    "name": "05-thin-bridge",
+    "source": "05-thin-bridge.svg",
+    "panels": 1,
+    "expected_geometry": "review_required"
+  },
+  {
+    "name": "06-long-slots",
+    "source": "06-long-slots.svg",
+    "panels": 1,
+    "expected_geometry": "any"
+  },
+  {
+    "name": "07-dense",
+    "source": "07-dense.svg",
+    "panels": 1,
+    "expected_geometry": "any"
+  },
+  {
+    "name": "08-triptych",
+    "source": "08-triptych.svg",
+    "panels": 3,
+    "expected_geometry": "any"
+  },
+  {
+    "name": "09-raster",
+    "source": "09-raster.png",
+    "panels": 1,
+    "expected_geometry": "any"
+  }
+]

@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "worker_version": "0.1.0",
+  "created_utc": "2026-09-19T20:27:45.262330+00:00",
+  "source": {
+    "name": "05-thin-bridge.svg",
+    "sha256": "c56289266986e3cd8f4d9dce04e60f85699804de0be626be80c972eb09665fae"
+  },
+  "settings": {
+    "panel_width_mm": 900,
+    "panel_height_mm": 1800,
+    "panels": 1,
+    "gap_mm": 30,
+    "thickness_mm": 3,
+    "density_kg_m3": 7850,
+    "tolerance_mm": 0.15,
+    "ligament_alert_mm": 8,
+    "hole_alert_mm": 3,
+    "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+  },
+  "supplier_profile_confirmed": false,
+  "mechanical_status": "not_evaluated",
+  "panels": [
+    {
+      "geometry_status": "review_required",
+      "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+      "mechanical_status": "not_evaluated",
+      "metrics": {
+        "metal_area_mm2": 1566240.0,
+        "open_area_percent": 3.3185185185185206,
+        "mass_kg": 36.884952000000006,
+        "centroid_mm": [
+          450.0,
+          900.0
+        ],
+        "cut_length_mm": 7192.0,
+        "metal_components": 1,
+        "holes": 0,
+        "closed_cut_contours": 1
+      },
+      "findings": [
+        {
+          "code": "EROSION_DISCONNECTION",
+          "severity": "warning",
+          "message": "L'érosion du métal sépare la pièce : pont étroit possible. Analyse heuristique.",
+          "evidence": {
+            "radius_mm": 4.0,
+            "components_after": 2
+          }
+        }
+      ],
+      "limitations": [
+        "Seuils de démonstration non approuvés par Oxymax.",
+        "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+        "Masse hors cadre, retours, poteaux et fixations.",
+        "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+      ],
+      "index": 1,
+      "dxf_roundtrip": {
+        "passed": true,
+        "symmetric_difference_mm2": 0.0,
+        "boundary_deviation_mm": 0.0,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          0
+        ],
+        "topology_after": [
+          1,
+          0
+        ]
+      },
+      "dxf_file": "panel-01.dxf",
+      "dxf_sha256": "0360df5bd3f7af9fe90da85b31fac52df345c2d30be11932937702c519510ecf",
+      "export_purpose": "review_only_not_approved_for_manufacturing",
+      "mesh": {
+        "nodes": 1506,
+        "triangles": 2824,
+        "mesh_area_mm2": 1566240.000000001,
+        "geometry_area_mm2": 1566240.0,
+        "relative_area_error": 5.946231577634836e-16,
+        "area_outside_metal_mm2": 0.0,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 7.594643368591447,
+        "seconds": 0.09445041700382717,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 40.0,
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite.",
+        "passed_basic_checks": true
+      }
+    }
+  ],
+  "versions": {
+    "shapely": "2.1.2",
+    "ezdxf": "1.4.4",
+    "vtracer": "0.6.15",
+    "svgpathtools": "1.8.0"
+  },
+  "composition": {
+    "source_metal_area_mm2": 1566240.0,
+    "metal_removed_in_gaps_mm2": 0,
+    "note": "Les intervalles entre panneaux sont des zones supprimées de l'image maîtresse."
+  },
+  "elapsed_seconds": 0.2076764160010498,
+  "artifacts": {
+    "mesh-01/mesh.json": "2bf687ac9e5602cf2375339886695938f12aa0e2ec420fe6962ec9b23322f353",
+    "mesh-01/panel.msh": "4a50b55e4ec9c6a771dd7e9ca7f4a2576421bcea7a1de06317cd13f734fbf9c1",
+    "mesh-01/process.log": "8612733129b57bced613cf67f3b3fd372edcfb9080707cc68a272fc359bbcc3c",
+    "mesh-01/quality.json": "3adae77a1d232cadc3aceecfa342bd617e3de12ec36fca0b333c5dde3ac6ec36",
+    "panel-01.dxf": "0360df5bd3f7af9fe90da85b31fac52df345c2d30be11932937702c519510ecf",
+    "panel-01.svg": "4a4f5c1ad4d7d9d387a9c3684a54b61f5e4fbbf38381b83b4f2b835ec00d4df8",
+    "panel-01.wkt": "658fb9b68845b5114552a928d330ce679f529d585f5a25bbf8863d858d090bf5"
+  }
+}

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "acier-corten-app"
+version = "0.1.0"
+description = "Prototype de contrôle géométrique des panneaux Corten — sans certification"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "shapely==2.1.2", "ezdxf==1.4.4", "Pillow==12.3.0",
+  "vtracer==0.6.15", "defusedxml==0.7.1", "svgpathtools==1.8.0",
+  "numpy==2.5.3", "scipy==1.18.1",
+]
+
+[project.optional-dependencies]
+mesh = ["gmsh==4.15.2; platform_system != 'Linux' or (platform_machine != 'aarch64' and platform_machine != 'arm64')"]
+test = ["pytest==9.1.1"]
+
+[project.scripts]
+acier-corten = "oxypanel.cli:main"
+oxypanel = "oxypanel.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

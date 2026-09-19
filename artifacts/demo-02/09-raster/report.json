@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "worker_version": "0.1.0",
+  "created_utc": "2026-09-19T20:27:59.886056+00:00",
+  "source": {
+    "name": "09-raster.png",
+    "sha256": "2eb986a23bdf8500e2968f4802a49c92a1d1ddf52082e73164895c926f88479b"
+  },
+  "settings": {
+    "panel_width_mm": 900,
+    "panel_height_mm": 1800,
+    "panels": 1,
+    "gap_mm": 30,
+    "thickness_mm": 3,
+    "density_kg_m3": 7850,
+    "tolerance_mm": 0.15,
+    "ligament_alert_mm": 8,
+    "hole_alert_mm": 3,
+    "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+  },
+  "supplier_profile_confirmed": false,
+  "mechanical_status": "not_evaluated",
+  "panels": [
+    {
+      "geometry_status": "checked_in_supported_scope",
+      "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+      "mechanical_status": "not_evaluated",
+      "metrics": {
+        "metal_area_mm2": 1414685.25,
+        "open_area_percent": 12.673749999999995,
+        "mass_kg": 33.3158376375,
+        "centroid_mm": [
+          449.8911517155494,
+          899.8911517155494
+        ],
+        "cut_length_mm": 10400.764998196952,
+        "metal_components": 1,
+        "holes": 9,
+        "closed_cut_contours": 10
+      },
+      "findings": [],
+      "limitations": [
+        "Seuils de démonstration non approuvés par Oxymax.",
+        "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+        "Masse hors cadre, retours, poteaux et fixations.",
+        "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+      ],
+      "index": 1,
+      "dxf_roundtrip": {
+        "passed": true,
+        "symmetric_difference_mm2": 0.0,
+        "boundary_deviation_mm": 0.0,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          9
+        ],
+        "topology_after": [
+          1,
+          9
+        ]
+      },
+      "dxf_file": "panel-01.dxf",
+      "dxf_sha256": "eef0fcb25f9d21ace8881e85e187bb1bcd15b9dd084512bdcb246d270dd37723",
+      "export_purpose": "review_only_not_approved_for_manufacturing",
+      "mesh": {
+        "nodes": 4221,
+        "triangles": 8070,
+        "mesh_area_mm2": 1414685.2500000081,
+        "geometry_area_mm2": 1414685.25,
+        "relative_area_error": 5.7603431773148384e-15,
+        "area_outside_metal_mm2": 0.0,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 33.97104101518772,
+        "seconds": 0.29870091599877924,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 40.0,
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite.",
+        "passed_basic_checks": true
+      }
+    }
+  ],
+  "versions": {
+    "shapely": "2.1.2",
+    "ezdxf": "1.4.4",
+    "vtracer": "0.6.15",
+    "svgpathtools": "1.8.0"
+  },
+  "raster": {
+    "engine": "vtracer",
+    "version": "0.6.15",
+    "threshold": 128,
+    "source_black_is_metal": true,
+    "width_px": 600,
+    "height_px": 1200,
+    "note": "La précision physique de l'image source ne constitue pas une tolérance de fabrication.",
+    "mm_per_pixel_y": 1.5
+  },
+  "composition": {
+    "source_metal_area_mm2": 1414685.25,
+    "metal_removed_in_gaps_mm2": 0,
+    "note": "Les intervalles entre panneaux sont des zones supprimées de l'image maîtresse."
+  },
+  "elapsed_seconds": 0.5306376669905148,
+  "artifacts": {
+    "mesh-01/mesh.json": "e3abe97a6560ee15ec863abdf7b1ae1348e2c7f074c57baaa3ba221a4a4015fc",
+    "mesh-01/panel.msh": "e5de829736505befdfa3eaaefc2e68f1123e306465abe796120beae9b1e63d63",
+    "mesh-01/process.log": "a1afa0a3b950b5bf38fb0bd06f7a5f0f224252e7f3a8059fc3b4352bdb5ac34f",
+    "mesh-01/quality.json": "0c2b014b562612bfe4ca5a242c7725ea4f1422850830f42158d530cfd7b30fae",
+    "panel-01.dxf": "eef0fcb25f9d21ace8881e85e187bb1bcd15b9dd084512bdcb246d270dd37723",
+    "panel-01.svg": "9d744644a1eaadc0f70d104ef1a994ac240b9ea183cb3aba7f6975a6e8ebc580",
+    "panel-01.wkt": "c296dafef0a12876933be773c22d4e1b067bfdc7a6e0c356bcd4edf193d2afe7",
+    "traced.binary.png": "3de9910af1733bfd67d1a00c0775329b70cda2fbe8955d6b9b222cd042d5cd0c",
+    "traced.svg": "ff4be1ad0be8774340f67b22c0c47b0da45fb05b10fdb203aef1a96ad661d523"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "solver": "aster",
+  "image": "codeastersolver/codeaster-seq@sha256:55632a3074c52f4ebd2237cf2fb3ff789f8803e5b64c261d64e99a40aef24646",
+  "container_return_code": 4,
+  "completed_without_solver_error": false,
+  "wall_seconds_including_container": 0.8238327909784857,
+  "status": "experimental_run_not_engineering_validation"
+}

@@ -1,0 +1,12 @@
+P actions make_etude
+P version stable
+P mode interactif
+P memory_limit 2048
+P time_limit 300
+A memjeveux 256
+A tpmax 300
+F comm panel.comm D 1
+F mmed panel.mail D 20
+F mess panel.mess R 6
+F libr aster-displacements.txt R 80
+F libr aster-reactions.txt R 81

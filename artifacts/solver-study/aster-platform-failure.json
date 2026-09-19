@@ -1,0 +1,9 @@
+{
+  "image": "simvia/code_aster@sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+  "host": "macOS ARM64 / Colima / linux-amd64 emulation",
+  "observed_solver_exit": 139,
+  "observed_log": "run_aster: line 14: Segmentation fault (core dumped) python3 -m run_aster.run_aster_main",
+  "status": "failed_before_solver_results",
+  "cleanup": "Only the experimental container 656749a82f54 was stopped after emulation crashed. No successful Code_Aster comparison.",
+  "next": "Retry on native Linux x86_64. GPU not required."
+}

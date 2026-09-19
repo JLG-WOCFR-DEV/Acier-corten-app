@@ -1,0 +1,49 @@
+name: Linux x86 and ARM
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pipeline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: System libraries
+        run: sudo apt-get update && sudo apt-get install -y libglu1-mesa libgomp1 libxrender1 libxcursor1 libxinerama1 libsm6 libxext6
+      - name: Native Gmsh on Linux ARM
+        if: runner.arch == 'ARM64'
+        run: sudo apt-get install -y python3-gmsh
+      - name: Install
+        run: python -m pip install -c requirements.lock -e '.[mesh,test]'
+      - name: Tests and demo
+        run: |
+          python -m pytest -q
+          acier-corten --help
+          python scripts/run_demo.py --out artifacts/ci-demo --mesh
+      - name: CalculiX convergence experiment
+        run: |
+          docker build -f docker/calculix.Dockerfile -t oxypanel-calculix:2.20 .
+          python scripts/prepare_solver_study.py --out artifacts/ci-solvers
+          for size in 15 7.5 3.75; do
+            python scripts/run_solvers.py artifacts/ci-solvers/beam-$size/solver calculix
+          done
+          python scripts/summarize_solver_study.py artifacts/ci-solvers
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.os }}
+          path: |
+            artifacts/ci-demo/
+            artifacts/ci-solvers/
+          retention-days: 7

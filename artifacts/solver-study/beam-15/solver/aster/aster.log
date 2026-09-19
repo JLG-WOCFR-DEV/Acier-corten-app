@@ -1,0 +1,153 @@
+
+>>> 2026/09/19-20:30:46.416  [start@/scif/apps/asrun/lib/python3.6/site-packages/asrun/main.py:71]
+Command line run on '877a01ce5f35'
+using python executable '/usr/bin/python3' :
+['/usr/local/bin/as_run', '/tmp/oxypanel/panel.export']
+
+>>> 2026/09/19-20:30:46.418  [__init__@/scif/apps/asrun/lib/python3.6/site-packages/asrun/system.py:194]
+AsterSystem param :
+{'remote_copy_protocol': 'SCP', 'remote_shell_protocol': 'SSH'}
+
+>>> 2026/09/19-20:30:46.419  [Shell@/scif/apps/asrun/lib/python3.6/site-packages/asrun/system.py:519]
+remote command ( <> 877a01ce5f35 and root <> root) ? False
+
+>>> 2026/09/19-20:30:46.419  [GetMemInfo@/scif/apps/asrun/lib/python3.6/site-packages/asrun/system.py:877]
+cmd :
+cat /proc/meminfo
+background : False
+follow_output : False
+
+>>> 2026/09/19-20:30:46.465  [GetMemInfo@/scif/apps/asrun/lib/python3.6/site-packages/asrun/system.py:884]
+GetMemInfo 'memtotal' returns : 7923
+
+>>> 2026/09/19-20:30:46.466  [Shell@/scif/apps/asrun/lib/python3.6/site-packages/asrun/system.py:519]
+remote command ( <> 877a01ce5f35 and root <> root) ? False
+
+>>> 2026/09/19-20:30:46.466  [GetCpuInfo@/scif/apps/asrun/lib/python3.6/site-packages/asrun/system.py:855]
+cmd :
+cat /proc/cpuinfo
+background : False
+follow_output : False
+
+>>> 2026/09/19-20:30:46.487  [GetCpuInfo@/scif/apps/asrun/lib/python3.6/site-packages/asrun/system.py:863]
+GetCpuInfo 'numcpu' returns : 4
+
+>>> 2026/09/19-20:30:46.487  [get_limits@/scif/apps/asrun/lib/python3.6/site-packages/asrun/common_func.py:177]
+Limits returned :
+{'interactif_memmax': 7923,
+ 'interactif_mpi_nbpmax': 32,
+ 'interactif_nbpmax': 4,
+ 'interactif_tpsmax': '9999:00:00'}
+
+>>> 2026/09/19-20:30:46.488  [get_limits@/scif/apps/asrun/lib/python3.6/site-packages/asrun/common_func.py:177]
+Limits returned :
+{'batch_memmax': 7923,
+ 'batch_mpi_nbpmax': 32,
+ 'batch_nbpmax': 4,
+ 'batch_tpsmax': '9999:00:00'}
+
+>>> 2026/09/19-20:30:46.488  [PostConf@/scif/apps/asrun/lib/python3.6/site-packages/asrun/run.py:583]
+installation dirs (aster_root, confdir, localedir, LANG)
+/scif/apps/asrun
+/scif/apps/asrun/etc/codeaster
+/scif/apps/asrun/share/locale
+en_US.UTF-8
+
+>>> 2026/09/19-20:30:46.490  [RunAster@/scif/apps/asrun/lib/python3.6/site-packages/asrun/execute.py:152]
+source list : ('/tmp/oxypanel/panel.export',)
+destination : /tmp/astk_root/root-877a01ce5f35-profil_astk_34
+
+>>> 2026/09/19-20:30:46.490  [RunAster@/scif/apps/asrun/lib/python3.6/site-packages/asrun/execute.py:152]
+cmd :
+cp -L -r /tmp/oxypanel/panel.export /tmp/astk_root/root-877a01ce5f35-profil_astk_34
+background : False
+follow_output : False
+
+>>> 2026/09/19-20:30:46.533  [_dbg@/scif/apps/asrun/lib/python3.6/site-packages/asrun/profil.py:46]
+P memory_limit: 2048.0    P memjob: 2097152    A memjeveux: 256.0
+
+>>> 2026/09/19-20:30:46.533  [_dbg@/scif/apps/asrun/lib/python3.6/site-packages/asrun/profil.py:46]
+P time_limit: 300.0    P tpsjob: 6    A tpmax: 300.0
+
+>>> 2026/09/19-20:30:46.555  [_dbg@/scif/apps/asrun/lib/python3.6/site-packages/asrun/profil.py:46]
+P memory_limit: 2048.0    P memjob: 2097152    A memjeveux: 256.0
+
+>>> 2026/09/19-20:30:46.555  [_dbg@/scif/apps/asrun/lib/python3.6/site-packages/asrun/profil.py:46]
+P time_limit: 300.0    P tpsjob: 6    A tpmax: 300.0
+
+>>> 2026/09/19-20:30:46.555  [RunAster@/scif/apps/asrun/lib/python3.6/site-packages/asrun/execute.py:161]
+Input export : /tmp/astk_root/root-877a01ce5f35-profil_astk_34
+AsterProfil object   = 0x4004aafc50
+.filename            = /tmp/astk_root/root-877a01ce5f35-profil_astk_34
+P actions make_etude
+P memjob 2097152
+P memory_limit 2048.0
+P mode interactif
+P time_limit 300.0
+P tpsjob 6
+P version unstable
+A memjeveux 256.0
+A tpmax 300.0
+F comm /tmp/oxypanel/panel.comm D  1
+F mmed /tmp/oxypanel/panel.mail D  20
+F mess /tmp/oxypanel/panel.mess R  6
+F libr /tmp/oxypanel/aster-displacements.txt R  80
+F libr /tmp/oxypanel/aster-reactions.txt R  81
+
+
+>>> 2026/09/19-20:30:46.557  [Mess@/scif/apps/asrun/lib/python3.6/site-packages/asrun/run.py:639]
+Warning or error raised :
+<F>_FILE_NOT_FOUND file not found : /scif/apps/aster/share/aster/config.txt
+Traceback:
+  File "<string>", line 1, in <module>
+  File "/scif/apps/asrun/lib/python3.6/site-packages/asrun/main.py", line 109, in main
+    start()
+  File "/scif/apps/asrun/lib/python3.6/site-packages/asrun/main.py", line 92, in start
+    meth(run, *args)
+  File "/scif/apps/asrun/lib/python3.6/site-packages/asrun/execute.py", line 165, in RunAster
+    conf = build_config_from_export(run, prof)
+  File "/scif/apps/asrun/lib/python3.6/site-packages/asrun/config.py", line 217, in build_config_from_export
+    return AsterConfig(ficconf, run, version_path)
+  File "/scif/apps/asrun/lib/python3.6/site-packages/asrun/config.py", line 101, in __init__
+    self._mess(ufmt(_('file not found : %s'), config_file), '<F>_FILE_NOT_FOUND')
+  File "/scif/apps/asrun/lib/python3.6/site-packages/asrun/config.py", line 163, in _mess
+    self.run.Mess(msg, cod, store)
+  File "/scif/apps/asrun/lib/python3.6/site-packages/asrun/run.py", line 639, in Mess
+    print_traceback=True)
+  File "/scif/apps/asrun/lib/python3.6/site-packages/asrun/run.py", line 817, in DBG
+    stack_id=stack_id, all=all, prefix=prefix, *args)
+  File "/scif/apps/asrun/lib/python3.6/site-packages/asrun/run.py", line 773, in _printDBG
+    stack = traceback.format_stack(limit=10)
+
+
+
+<F>_FILE_NOT_FOUND file not found : /scif/apps/aster/share/aster/config.txt
+
+
+>>> 2026/09/19-20:30:46.558  [Shell@/scif/apps/asrun/lib/python3.6/site-packages/asrun/system.py:519]
+remote command ( <> 877a01ce5f35 and root <> root) ? False
+
+>>> 2026/09/19-20:30:46.559  [_clear_tmp@/scif/apps/asrun/lib/python3.6/site-packages/asrun/run.py:483]
+cmd :
+\rm -rf /tmp/astk_root/root-877a01ce5f35-profil_astk_34
+background : False
+follow_output : False
+
+>>> 2026/09/19-20:30:46.580  [Sortie@/scif/apps/asrun/lib/python3.6/site-packages/asrun/run.py:732]
+exit 4
+
+ 
+ ---------------------------------------------------------------------------------
+                                            cpu     system    cpu+sys    elapsed
+ ---------------------------------------------------------------------------------
+   Total                                   0.15       0.01       0.16       0.17
+ ---------------------------------------------------------------------------------
+
+as_run 2018.1
+
+------------------------------------------------------------
+--- DIAGNOSTIC JOB : <F>_FILE_NOT_FOUND
+------------------------------------------------------------
+
+
+EXIT_CODE=4

@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "worker_version": "0.1.0",
+  "created_utc": "2026-09-19T20:27:45.726927+00:00",
+  "source": {
+    "name": "07-dense.svg",
+    "sha256": "d16c09c822d158cb772f1890c1f28addc339e3f50baff415ce14e315405f8659"
+  },
+  "settings": {
+    "panel_width_mm": 900,
+    "panel_height_mm": 1800,
+    "panels": 1,
+    "gap_mm": 30,
+    "thickness_mm": 3,
+    "density_kg_m3": 7850,
+    "tolerance_mm": 0.15,
+    "ligament_alert_mm": 8,
+    "hole_alert_mm": 3,
+    "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+  },
+  "supplier_profile_confirmed": false,
+  "mechanical_status": "not_evaluated",
+  "panels": [
+    {
+      "geometry_status": "checked_in_supported_scope",
+      "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+      "mechanical_status": "not_evaluated",
+      "metrics": {
+        "metal_area_mm2": 1378490.7726385072,
+        "open_area_percent": 14.907976997623019,
+        "mass_kg": 32.46345769563685,
+        "centroid_mm": [
+          450.00000000000176,
+          904.8179529992235
+        ],
+        "cut_length_mm": 32465.91121849257,
+        "metal_components": 1,
+        "holes": 240,
+        "closed_cut_contours": 241
+      },
+      "findings": [],
+      "limitations": [
+        "Seuils de démonstration non approuvés par Oxymax.",
+        "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+        "Masse hors cadre, retours, poteaux et fixations.",
+        "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+      ],
+      "index": 1,
+      "dxf_roundtrip": {
+        "passed": true,
+        "symmetric_difference_mm2": 2.2698499427963394e-10,
+        "boundary_deviation_mm": 1.1368683772161603e-13,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          240
+        ],
+        "topology_after": [
+          1,
+          240
+        ]
+      },
+      "dxf_file": "panel-01.dxf",
+      "dxf_sha256": "544ce1a7ea9019220a4e772cbabee92cf49a42262e351e79e6664519fa9dc674",
+      "export_purpose": "review_only_not_approved_for_manufacturing",
+      "mesh": {
+        "nodes": 62883,
+        "triangles": 120348,
+        "mesh_area_mm2": 1378490.7726384988,
+        "geometry_area_mm2": 1378490.7726385072,
+        "relative_area_error": 6.080492766372228e-15,
+        "area_outside_metal_mm2": 0.0,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 22.49999999730881,
+        "seconds": 11.035521250014426,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 40.0,
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite.",
+        "passed_basic_checks": true
+      }
+    }
+  ],
+  "versions": {
+    "shapely": "2.1.2",
+    "ezdxf": "1.4.4",
+    "vtracer": "0.6.15",
+    "svgpathtools": "1.8.0"
+  },
+  "composition": {
+    "source_metal_area_mm2": 1378490.7726385072,
+    "metal_removed_in_gaps_mm2": 0,
+    "note": "Les intervalles entre panneaux sont des zones supprimées de l'image maîtresse."
+  },
+  "elapsed_seconds": 12.179634000000078,
+  "artifacts": {
+    "mesh-01/mesh.json": "ce62cfe73ef7bda28aab7b3f3a65a230c305817ba00bd050ead918d426b3de43",
+    "mesh-01/panel.msh": "0dd3739b5498838440e612b14c41a4c3cedf9773eaffc68405d13db457c8f7e9",
+    "mesh-01/process.log": "cab9f4ef7dcc3d58ecdc57804c61eb34db602cfbbb7244cf4c2bfcbf03b7c54a",
+    "mesh-01/quality.json": "0b4e6e9920c4fb9a0d28b457374e8afd69c5083fde4bfedd90334482d552140e",
+    "panel-01.dxf": "544ce1a7ea9019220a4e772cbabee92cf49a42262e351e79e6664519fa9dc674",
+    "panel-01.svg": "0c2de4276a71fa4e7b3c549d4d40569e003e9f2b5ba0e31edcd5b16acba27f9f",
+    "panel-01.wkt": "a452d5665198cb27aa4813cc97cc5b0e44dd78d502a7fdc23632141cf51413a1"
+  }
+}

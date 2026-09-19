@@ -1,0 +1,8 @@
+{
+  "solver": "calculix",
+  "image": "oxypanel-calculix:2.20",
+  "container_return_code": 0,
+  "completed_without_solver_error": true,
+  "wall_seconds_including_container": 0.16320516599807888,
+  "status": "experimental_run_not_engineering_validation"
+}

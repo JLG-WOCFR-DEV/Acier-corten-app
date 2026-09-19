@@ -1,0 +1,118 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OXYPANEL — rapport de prototype</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f0e9;color:#27231f;font:16px/1.5 system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:36px 24px}
+h1{font-size:32px;line-height:1.1;margin:12px 0}h2{font-size:22px}.label{letter-spacing:.12em;font-size:12px}.notice{border-left:4px solid #9d552d;background:#fff9ed;padding:16px;margin:24px 0}article{display:grid;grid-template-columns:minmax(160px,35%) 1fr;gap:30px;border-top:1px solid #bfb4a4;padding:28px 0}.drawing{background:#e4e0d5;min-height:250px;display:flex;align-items:center;justify-content:center;padding:12px}svg{display:block;max-height:520px;width:100%;height:auto}svg path{fill:#854326}dl{display:grid;grid-template-columns:1fr 1fr;gap:6px}dt{color:#635b52}dd{margin:0}li{margin:8px 0}a{color:#733718}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.status{font-family:monospace}@media(max-width:600px){article{grid-template-columns:1fr}main{padding:24px 16px}}
+</style><main><div class="label">OXYPANEL / PROTOTYPE 0.1</div><h1>Du motif à la géométrie de coupe</h1>
+<p>Source : 06-long-slots.svg · 2026-09-19T20:27:45.470991+00:00</p>
+<div class="notice"><strong>Document de revue — pas un bon pour fabrication.</strong><br>Profil atelier non confirmé. Tenue mécanique non évaluée. Un maillage réussi n'est pas un calcul mécanique validé.</div>
+<p>Convention de l'aperçu : brun = métal conservé. Dimensions par panneau : 900 × 1800 mm ; tôle 3 mm.</p>
+<article><div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" width="900mm" height="1800mm" viewBox="0 0 900 1800"><path fill="black" fill-rule="evenodd" d="M 900.000000000,0.000000000 L 0.000000000,0.000000000 L 0.000000000,1800.000000000 L 900.000000000,1800.000000000 Z M 65.000000000,100.000000000 L 65.000000000,1700.000000000 L 45.000000000,1700.000000000 L 45.000000000,100.000000000 Z M 110.000000000,100.000000000 L 110.000000000,1700.000000000 L 90.000000000,1700.000000000 L 90.000000000,100.000000000 Z M 155.000000000,100.000000000 L 155.000000000,1700.000000000 L 135.000000000,1700.000000000 L 135.000000000,100.000000000 Z M 200.000000000,100.000000000 L 200.000000000,1700.000000000 L 180.000000000,1700.000000000 L 180.000000000,100.000000000 Z M 245.000000000,100.000000000 L 245.000000000,1700.000000000 L 225.000000000,1700.000000000 L 225.000000000,100.000000000 Z M 290.000000000,100.000000000 L 290.000000000,1700.000000000 L 270.000000000,1700.000000000 L 270.000000000,100.000000000 Z M 335.000000000,100.000000000 L 335.000000000,1700.000000000 L 315.000000000,1700.000000000 L 315.000000000,100.000000000 Z M 360.000000000,100.000000000 L 380.000000000,100.000000000 L 380.000000000,1700.000000000 L 360.000000000,1700.000000000 Z M 405.000000000,100.000000000 L 425.000000000,100.000000000 L 425.000000000,1700.000000000 L 405.000000000,1700.000000000 Z M 470.000000000,100.000000000 L 470.000000000,1700.000000000 L 450.000000000,1700.000000000 L 450.000000000,100.000000000 Z M 515.000000000,100.000000000 L 515.000000000,1700.000000000 L 495.000000000,1700.000000000 L 495.000000000,100.000000000 Z M 560.000000000,100.000000000 L 560.000000000,1700.000000000 L 540.000000000,1700.000000000 L 540.000000000,100.000000000 Z M 605.000000000,100.000000000 L 605.000000000,1700.000000000 L 585.000000000,1700.000000000 L 585.000000000,100.000000000 Z M 650.000000000,100.000000000 L 650.000000000,1700.000000000 L 630.000000000,1700.000000000 L 630.000000000,100.000000000 Z M 695.000000000,100.000000000 L 695.000000000,1700.000000000 L 675.000000000,1700.000000000 L 675.000000000,100.000000000 Z M 740.000000000,100.000000000 L 740.000000000,1700.000000000 L 720.000000000,1700.000000000 L 720.000000000,100.000000000 Z M 765.000000000,100.000000000 L 785.000000000,100.000000000 L 785.000000000,1700.000000000 L 765.000000000,1700.000000000 Z M 810.000000000,100.000000000 L 830.000000000,100.000000000 L 830.000000000,1700.000000000 L 810.000000000,1700.000000000 Z"/></svg></div><div><h2>Panneau 01</h2>
+<p class="status">Contrôles géométriques exécutés</p><dl>
+<dt>Masse indicative</dt><dd>24.59 kg</dd><dt>Surface ajourée</dt><dd>35.6 %</dd>
+<dt>Longueur de coupe</dt><dd>63.72 m</dd><dt>Pièces de métal</dt><dd>1</dd>
+<dt>Trous</dt><dd>18</dd><dt>DXF relu</dt><dd>Identique à la tolérance définie</dd>
+<dt>Maillage expérimental</dt><dd>3520 triangles · 0.14 s</dd></dl><ul><li>Aucun défaut détecté dans le périmètre des contrôles exécutés.</li></ul>
+<p><a href="panel-01.dxf">DXF de revue</a> · <a href="panel-01.svg">SVG normalisé</a></p></div></article><details><summary>Données et provenance</summary><pre>{
+  &quot;schema_version&quot;: 1,
+  &quot;worker_version&quot;: &quot;0.1.0&quot;,
+  &quot;created_utc&quot;: &quot;2026-09-19T20:27:45.470991+00:00&quot;,
+  &quot;source&quot;: {
+    &quot;name&quot;: &quot;06-long-slots.svg&quot;,
+    &quot;sha256&quot;: &quot;9cd03d02e5657cf5509f021244132973232aee6ae6b1c40d7792d423e4109f51&quot;
+  },
+  &quot;settings&quot;: {
+    &quot;panel_width_mm&quot;: 900,
+    &quot;panel_height_mm&quot;: 1800,
+    &quot;panels&quot;: 1,
+    &quot;gap_mm&quot;: 30,
+    &quot;thickness_mm&quot;: 3,
+    &quot;density_kg_m3&quot;: 7850,
+    &quot;tolerance_mm&quot;: 0.15,
+    &quot;ligament_alert_mm&quot;: 8,
+    &quot;hole_alert_mm&quot;: 3,
+    &quot;profile_name&quot;: &quot;DEMONSTRATION — règles Oxymax non confirmées&quot;
+  },
+  &quot;supplier_profile_confirmed&quot;: false,
+  &quot;mechanical_status&quot;: &quot;not_evaluated&quot;,
+  &quot;panels&quot;: [
+    {
+      &quot;geometry_status&quot;: &quot;checked_in_supported_scope&quot;,
+      &quot;manufacturing_status&quot;: &quot;not_evaluated_supplier_profile_unconfirmed&quot;,
+      &quot;mechanical_status&quot;: &quot;not_evaluated&quot;,
+      &quot;metrics&quot;: {
+        &quot;metal_area_mm2&quot;: 1044000.0,
+        &quot;open_area_percent&quot;: 35.55555555555555,
+        &quot;mass_kg&quot;: 24.5862,
+        &quot;centroid_mm&quot;: [
+          456.8965517241379,
+          900.0
+        ],
+        &quot;cut_length_mm&quot;: 63720.0,
+        &quot;metal_components&quot;: 1,
+        &quot;holes&quot;: 18,
+        &quot;closed_cut_contours&quot;: 19
+      },
+      &quot;findings&quot;: [],
+      &quot;limitations&quot;: [
+        &quot;Seuils de démonstration non approuvés par Oxymax.&quot;,
+        &quot;Les distances entre contours et l&#x27;érosion ne détectent pas toutes les faiblesses mécaniques.&quot;,
+        &quot;Masse hors cadre, retours, poteaux et fixations.&quot;,
+        &quot;Nombre de contours distinct du nombre réel d&#x27;amorçages choisi par la FAO.&quot;
+      ],
+      &quot;index&quot;: 1,
+      &quot;dxf_roundtrip&quot;: {
+        &quot;passed&quot;: true,
+        &quot;symmetric_difference_mm2&quot;: 0.0,
+        &quot;boundary_deviation_mm&quot;: 0.0,
+        &quot;tolerance_mm&quot;: 0.15,
+        &quot;topology_before&quot;: [
+          1,
+          18
+        ],
+        &quot;topology_after&quot;: [
+          1,
+          18
+        ]
+      },
+      &quot;dxf_file&quot;: &quot;panel-01.dxf&quot;,
+      &quot;dxf_sha256&quot;: &quot;7702c6a89e7ceff6d99528a6b0592aab09a70f7d8455bd40374d73d6ae665d85&quot;,
+      &quot;export_purpose&quot;: &quot;review_only_not_approved_for_manufacturing&quot;,
+      &quot;mesh&quot;: {
+        &quot;nodes&quot;: 2549,
+        &quot;triangles&quot;: 3520,
+        &quot;mesh_area_mm2&quot;: 1043999.999999994,
+        &quot;geometry_area_mm2&quot;: 1044000.0,
+        &quot;relative_area_error&quot;: 5.79846430555614e-15,
+        &quot;area_outside_metal_mm2&quot;: 0.0,
+        &quot;centroids_outside_metal&quot;: 0,
+        &quot;minimum_angle_deg&quot;: 30.773526727658417,
+        &quot;seconds&quot;: 0.1406915419793222,
+        &quot;gmsh_version&quot;: &quot;4.15.2&quot;,
+        &quot;target_size_mm&quot;: 40.0,
+        &quot;scope&quot;: &quot;Maillage linéaire expérimental ; aucune convergence mécanique déduite.&quot;,
+        &quot;passed_basic_checks&quot;: true
+      }
+    }
+  ],
+  &quot;versions&quot;: {
+    &quot;shapely&quot;: &quot;2.1.2&quot;,
+    &quot;ezdxf&quot;: &quot;1.4.4&quot;,
+    &quot;vtracer&quot;: &quot;0.6.15&quot;,
+    &quot;svgpathtools&quot;: &quot;1.8.0&quot;
+  },
+  &quot;composition&quot;: {
+    &quot;source_metal_area_mm2&quot;: 1044000.0,
+    &quot;metal_removed_in_gaps_mm2&quot;: 0,
+    &quot;note&quot;: &quot;Les intervalles entre panneaux sont des zones supprimées de l&#x27;image maîtresse.&quot;
+  },
+  &quot;elapsed_seconds&quot;: 0.2548870829923544,
+  &quot;artifacts&quot;: {
+    &quot;mesh-01/mesh.json&quot;: &quot;2648fa382cc2459c4e34aedad56df263e57c17924839452a562ef1d84bee1d92&quot;,
+    &quot;mesh-01/panel.msh&quot;: &quot;9de0745966fca3f6f6374a760bf40602e7bd306f5088fc08478899879d4d13e1&quot;,
+    &quot;mesh-01/process.log&quot;: &quot;85c4746cb653e45e8ab519a539da06a882c6283eb7503d4529e240b9022770e4&quot;,
+    &quot;mesh-01/quality.json&quot;: &quot;33ea7a371b6ad7e0e19bd16acf80c19815efe71c82a35d67c2e1d1e92f944e1c&quot;,
+    &quot;panel-01.dxf&quot;: &quot;7702c6a89e7ceff6d99528a6b0592aab09a70f7d8455bd40374d73d6ae665d85&quot;,
+    &quot;panel-01.svg&quot;: &quot;e742b2a864bb720b2a3943a889ce02d15011dea261b723e8457bdce14e4d833c&quot;,
+    &quot;panel-01.wkt&quot;: &quot;68eb89ba64cb8fd00d214fc4481921ad9f8f261252ce56b146505b21b1d46cf8&quot;
+  }
+}</pre></details></main></html>

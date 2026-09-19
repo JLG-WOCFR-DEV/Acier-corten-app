@@ -1,0 +1,17 @@
+**
+!docker/
+!docker/calculix.Dockerfile
+!docker/app.Dockerfile
+!pyproject.toml
+!requirements.lock
+!src/
+!src/oxypanel/
+!src/oxypanel/*.py
+!scripts/
+!scripts/*.py
+!examples/
+!examples/*.svg
+!examples/*.png
+!examples/manifest.json
+!tests/
+!tests/*.py

@@ -1,0 +1,254 @@
+[
+  {
+    "case": "01-solid",
+    "passed_expected_checks": true,
+    "geometry": [
+      "checked_in_supported_scope"
+    ],
+    "seconds": 0.2764996250043623,
+    "meshes": [
+      {
+        "nodes": 1261,
+        "triangles": 2384,
+        "mesh_area_mm2": 1620000.000000002,
+        "geometry_area_mm2": 1620000.0,
+        "relative_area_error": 1.2935035758548313e-15,
+        "area_outside_metal_mm2": 0.0,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 43.95001901767549,
+        "seconds": 0.10372991699841805,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 40.0,
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite.",
+        "passed_basic_checks": true
+      }
+    ],
+    "report": "01-solid/report.html"
+  },
+  {
+    "case": "02-round-holes",
+    "passed_expected_checks": true,
+    "geometry": [
+      "checked_in_supported_scope"
+    ],
+    "seconds": 0.9832886249932926,
+    "meshes": [
+      {
+        "nodes": 10825,
+        "triangles": 20960,
+        "mesh_area_mm2": 1435801.43753922,
+        "geometry_area_mm2": 1435801.437539203,
+        "relative_area_error": 1.1837735039367801e-14,
+        "area_outside_metal_mm2": 0.0,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 32.427251544263086,
+        "seconds": 0.8334878330060747,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 40.0,
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite.",
+        "passed_basic_checks": true
+      }
+    ],
+    "report": "02-round-holes/report.html"
+  },
+  {
+    "case": "03-botanical",
+    "passed_expected_checks": true,
+    "geometry": [
+      "checked_in_supported_scope"
+    ],
+    "seconds": 0.26610587499453686,
+    "meshes": [
+      {
+        "nodes": 1894,
+        "triangles": 2985,
+        "mesh_area_mm2": 410698.2549760662,
+        "geometry_area_mm2": 410698.2549760669,
+        "relative_area_error": 1.7007423881124427e-15,
+        "area_outside_metal_mm2": 1.77288259100223e-11,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 0.17734580309029901,
+        "seconds": 0.151080041017849,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 40.0,
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite.",
+        "passed_basic_checks": false
+      }
+    ],
+    "report": "03-botanical/report.html"
+  },
+  {
+    "case": "04-island",
+    "passed_expected_checks": true,
+    "geometry": [
+      "rejected"
+    ],
+    "seconds": 0.0027034170052502304,
+    "meshes": [
+      {}
+    ],
+    "report": "04-island/report.html"
+  },
+  {
+    "case": "05-thin-bridge",
+    "passed_expected_checks": true,
+    "geometry": [
+      "review_required"
+    ],
+    "seconds": 0.2076764160010498,
+    "meshes": [
+      {
+        "nodes": 1506,
+        "triangles": 2824,
+        "mesh_area_mm2": 1566240.000000001,
+        "geometry_area_mm2": 1566240.0,
+        "relative_area_error": 5.946231577634836e-16,
+        "area_outside_metal_mm2": 0.0,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 7.594643368591447,
+        "seconds": 0.09445041700382717,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 40.0,
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite.",
+        "passed_basic_checks": true
+      }
+    ],
+    "report": "05-thin-bridge/report.html"
+  },
+  {
+    "case": "06-long-slots",
+    "passed_expected_checks": true,
+    "geometry": [
+      "checked_in_supported_scope"
+    ],
+    "seconds": 0.2548870829923544,
+    "meshes": [
+      {
+        "nodes": 2549,
+        "triangles": 3520,
+        "mesh_area_mm2": 1043999.999999994,
+        "geometry_area_mm2": 1044000.0,
+        "relative_area_error": 5.79846430555614e-15,
+        "area_outside_metal_mm2": 0.0,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 30.773526727658417,
+        "seconds": 0.1406915419793222,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 40.0,
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite.",
+        "passed_basic_checks": true
+      }
+    ],
+    "report": "06-long-slots/report.html"
+  },
+  {
+    "case": "07-dense",
+    "passed_expected_checks": true,
+    "geometry": [
+      "checked_in_supported_scope"
+    ],
+    "seconds": 12.179634000000078,
+    "meshes": [
+      {
+        "nodes": 62883,
+        "triangles": 120348,
+        "mesh_area_mm2": 1378490.7726384988,
+        "geometry_area_mm2": 1378490.7726385072,
+        "relative_area_error": 6.080492766372228e-15,
+        "area_outside_metal_mm2": 0.0,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 22.49999999730881,
+        "seconds": 11.035521250014426,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 40.0,
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite.",
+        "passed_basic_checks": true
+      }
+    ],
+    "report": "07-dense/report.html"
+  },
+  {
+    "case": "08-triptych",
+    "passed_expected_checks": true,
+    "geometry": [
+      "checked_in_supported_scope",
+      "checked_in_supported_scope",
+      "checked_in_supported_scope"
+    ],
+    "seconds": 1.9647388750163373,
+    "meshes": [
+      {
+        "nodes": 5899,
+        "triangles": 11008,
+        "mesh_area_mm2": 1232876.9956749277,
+        "geometry_area_mm2": 1232876.9956749254,
+        "relative_area_error": 1.8885147867197325e-15,
+        "area_outside_metal_mm2": 0.0,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 9.30618456932275,
+        "seconds": 0.4869364170008339,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 40.0,
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite.",
+        "passed_basic_checks": true
+      },
+      {
+        "nodes": 6181,
+        "triangles": 11554,
+        "mesh_area_mm2": 1240308.0698589287,
+        "geometry_area_mm2": 1240308.0698589287,
+        "relative_area_error": 0.0,
+        "area_outside_metal_mm2": 0.0,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 7.986062976590583,
+        "seconds": 0.512430165981641,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 40.0,
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite.",
+        "passed_basic_checks": true
+      },
+      {
+        "nodes": 6082,
+        "triangles": 11318,
+        "mesh_area_mm2": 1184606.8086436242,
+        "geometry_area_mm2": 1184606.8086436258,
+        "relative_area_error": 1.375827400015727e-15,
+        "area_outside_metal_mm2": 0.0,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 0.05959986731188458,
+        "seconds": 0.5151472080033273,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 40.0,
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite.",
+        "passed_basic_checks": false
+      }
+    ],
+    "report": "08-triptych/report.html"
+  },
+  {
+    "case": "09-raster",
+    "passed_expected_checks": true,
+    "geometry": [
+      "checked_in_supported_scope"
+    ],
+    "seconds": 0.5306376669905148,
+    "meshes": [
+      {
+        "nodes": 4221,
+        "triangles": 8070,
+        "mesh_area_mm2": 1414685.2500000081,
+        "geometry_area_mm2": 1414685.25,
+        "relative_area_error": 5.7603431773148384e-15,
+        "area_outside_metal_mm2": 0.0,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 33.97104101518772,
+        "seconds": 0.29870091599877924,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 40.0,
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite.",
+        "passed_basic_checks": true
+      }
+    ],
+    "report": "09-raster/report.html"
+  }
+]
