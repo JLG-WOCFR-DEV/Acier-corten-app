@@ -1,0 +1,68 @@
+[
+  {
+    "id": "sparse",
+    "title": "Quelques feuilles",
+    "summary": "Douze feuilles, ouverture faible, écarts larges.",
+    "lookFor": "Référence raide : la découpe passe, la flexion doit rester faible.",
+    "source": "13-privacy-sparse.svg",
+    "panels": 1,
+    "panelWidthMm": 900,
+    "panelHeightMm": 1800,
+    "expectedGeometry": "checked_in_supported_scope"
+  },
+  {
+    "id": "leaves",
+    "title": "Feuillage",
+    "summary": "Feuilles d’écran d’intimité, ouverture du même ordre que les annonces autour de 35 %.",
+    "lookFor": "Découpe courante, au-dessus de la règle provisoire de 8 mm.",
+    "source": "10-privacy-leaves.svg",
+    "panels": 1,
+    "panelWidthMm": 900,
+    "panelHeightMm": 1800,
+    "expectedGeometry": "checked_in_supported_scope"
+  },
+  {
+    "id": "fronds",
+    "title": "Frondes",
+    "summary": "Frondes étroites, plus d’amorces, une autre répartition du métal.",
+    "lookFor": "La découpe reste acceptée ; la forme change plus que le taux d’ouverture.",
+    "source": "11-privacy-fronds.svg",
+    "panels": 1,
+    "panelWidthMm": 900,
+    "panelHeightMm": 1800,
+    "expectedGeometry": "checked_in_supported_scope"
+  },
+  {
+    "id": "tight",
+    "title": "Feuillage serré",
+    "summary": "Même famille de feuilles, écarts ramenés juste au-dessus de 8 mm.",
+    "lookFor": "La règle provisoire accepte encore la pièce. C’est le cas où la flexion devient le sujet.",
+    "source": "14-privacy-tight.svg",
+    "panels": 1,
+    "panelWidthMm": 900,
+    "panelHeightMm": 1800,
+    "expectedGeometry": "checked_in_supported_scope"
+  },
+  {
+    "id": "close",
+    "title": "Sous le seuil",
+    "summary": "Le même feuillage poussé sous 8 mm. Le générateur de motif refuserait de le créer.",
+    "lookFor": "L’import doit signaler des découpes trop proches, sans les réparer.",
+    "source": "15-privacy-close.svg",
+    "panels": 1,
+    "panelWidthMm": 900,
+    "panelHeightMm": 1800,
+    "expectedGeometry": "review_required"
+  },
+  {
+    "id": "island",
+    "title": "Pastille séparée",
+    "summary": "Une pastille de métal reste au centre d’une feuille.",
+    "lookFor": "La pièce n’est plus d’un seul tenant : cette découpe ne donne pas un panneau.",
+    "source": "16-privacy-island.svg",
+    "panels": 1,
+    "panelWidthMm": 900,
+    "panelHeightMm": 1800,
+    "expectedGeometry": "rejected"
+  }
+]

@@ -68,6 +68,14 @@ def create():
     write_svg(dest/"12-privacy-triptych.svg", unary_union(pieces), 900 * 3 + 60, 1800)
     manifest.append({"name":"12-privacy-triptych","source":"12-privacy-triptych.svg","panels":3,
                      "expected_geometry":"any","category":"privacy-screen foliage","original_geometry":True})
+    from oxypanel.privacy_trials import catalog_entries, write_sources
+    write_sources(dest)
+    for trial in catalog_entries():
+        if trial["source"] in {item["source"] for item in manifest}:
+            continue
+        manifest.append({"name":Path(trial["source"]).stem,"source":trial["source"],"panels":trial["panels"],
+                         "expected_geometry":trial["expectedGeometry"],"category":"privacy-screen foliage",
+                         "original_geometry":True})
     (dest/"manifest.json").write_text(json.dumps(manifest,indent=2))
     return manifest
 

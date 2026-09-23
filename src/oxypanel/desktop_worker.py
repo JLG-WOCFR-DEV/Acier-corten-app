@@ -16,6 +16,9 @@ def dispatch(request):
     emit('progress',{'stage':operation,'message':'Traitement : '+str(operation)})
     if operation=='doctor':return diagnose()
     if operation=='new_project':return projects.new_project(request['path'],request['source'],request.get('settings'))
+    if operation=='new_project_from_trial':
+        from .privacy_trials import open_trial
+        return open_trial(request['path'], request['trial'])
     if operation=='open_project':return projects.snapshot(request['path'])
     if operation=='view_3d':
         from .view3d import project_view

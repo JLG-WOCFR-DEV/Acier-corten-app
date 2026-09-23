@@ -11,6 +11,7 @@ import VariantStudyPanel from './VariantStudyPanel';
 import CorrectionOverlay from './CorrectionOverlay';
 import RecipePanel from './RecipePanel';
 import CommandPalette from './CommandPalette';
+import {TrialDialog,TrialList} from './PrivacyTrials';
 import DebugPanel from './DebugPanel';
 import {recordDebug} from './debugLog';
 import {type Command,PANEL_BREAKPOINT,clampPanelWidth,isTypingTarget,readPanelWidths} from './commands';
@@ -31,7 +32,7 @@ function App(){
  const [finding,setFinding]=useState<Data|null>(null),[capOpen,setCapOpen]=useState(false);
  const [proposal,setProposal]=useState<Data|null>(null),[showProposal,setShowProposal]=useState(true),[livePreview,setLivePreview]=useState<Data|null>(null);
  const [correction,setCorrection]=useState('bridge'),[points,setPoints]=useState({x:40,y:80,x2:70,y2:80,width:8,radius:30,amount:3});
- const [view,setView]=useState('3d'),[runChoice,setRunChoice]=useState(''),[palette,setPalette]=useState(false),[debugOpen,setDebugOpen]=useState(false);
+ const [view,setView]=useState('3d'),[runChoice,setRunChoice]=useState(''),[palette,setPalette]=useState(false),[debugOpen,setDebugOpen]=useState(false),[trialsOpen,setTrialsOpen]=useState(false);
  const paletteReturn=useRef<HTMLElement|null>(null),paletteOpen=useRef(false);
  const [panelWidths,setPanelWidths]=useState(()=>readPanelWidths(typeof localStorage==='undefined'?null:localStorage.getItem('oxypanel.panels'),typeof window==='undefined'?1400:window.innerWidth));
  const [wideLayout,setWideLayout]=useState(()=>typeof window!=='undefined'&&window.innerWidth>=PANEL_BREAKPOINT);
@@ -56,6 +57,7 @@ function App(){
  useEffect(()=>{
   function onKey(event:KeyboardEvent){
    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setPalette(open=>{if(!open)paletteReturn.current=document.activeElement as HTMLElement;return !open;});return;}
+   if(event.key==='Escape'&&trialsOpen){event.preventDefault();setTrialsOpen(false);return;}
    if(event.key==='Escape'&&paletteOpen.current){event.preventDefault();setPalette(false);paletteReturn.current?.focus();return;}
    if(isTypingTarget(event.target))return;
    if(event.altKey&&!event.ctrlKey&&!event.metaKey){
@@ -65,7 +67,7 @@ function App(){
    }
   }
   window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);
- },[]);
+ },[trialsOpen]);
  function closePalette(){setPalette(false);paletteReturn.current?.focus();}
  paletteOpen.current=palette;
  function runCommand(id:string){
@@ -76,6 +78,7 @@ function App(){
   if(id==='view-2d')setView('2d');
   if(id==='view-3d')setView('3d');
   if(id==='create-project')void create();
+  if(id==='try-privacy')setTrialsOpen(true);
   if(id==='open-project')void openProject();
   if(id==='export-review')void exportReview();
   if(id==='debug-log')setDebugOpen(true);
@@ -97,6 +100,12 @@ function App(){
    const parent=await open({directory:true,multiple:false,title:'Choisir le dossier parent du nouveau projet'});if(typeof parent!=='string')return;
    const name='Acier-Corten-'+new Date().toISOString().replace(/[:.]/g,'-');
    await perform({operation:'new_project',source,path:parent+'/'+name});setMode('geometry');
+ }
+ async function startTrial(id:string){
+   const parent=await open({directory:true,multiple:false,title:'Dossier parent du brise-vue d’essai'});if(typeof parent!=='string')return;
+   setTrialsOpen(false);
+   const name='Brise-vue-'+id+'-'+new Date().toISOString().replace(/[:.]/g,'-');
+   await perform({operation:'new_project_from_trial',trial:id,path:parent+'/'+name});setMode('geometry');setView('2d');
  }
  async function openProject(){const path=await open({directory:true,multiple:false,title:'Ouvrir un dossier de projet Acier Corten'});if(typeof path==='string')await perform({operation:'open_project',path});}
  async function save(){if(!data||!config)return;return perform({operation:'configure',path:data.path,settings:config.settings,mechanical:config.mechanical,raster:config.raster});}
@@ -138,6 +147,7 @@ function App(){
   {id:'view-2d',label:'Dessin 2D',enabled:!!data,reason:data?'':'Ouvrez un projet.'},
   {id:'view-3d',label:'Vue 3D',enabled:!!data,reason:data?'':'Ouvrez un projet.'},
   {id:'create-project',label:'Nouveau projet',enabled:native&&!busy,reason:unavailable},
+  {id:'try-privacy',label:'Essayer un brise-vue',enabled:!busy,reason:busy?'Opération en cours.':''},
   {id:'open-project',label:'Ouvrir un projet',enabled:native&&!busy,reason:unavailable},
   {id:'analyze',label:'Analyser la géométrie',enabled:native&&!busy&&!!data&&!unsaved,reason:unavailable||!data?'Ouvrez un projet.':unsaved?UNSAVED_MESSAGE:''},
   {id:'save-config',label:'Enregistrer la configuration',enabled:native&&!busy&&!!unsaved,reason:unavailable||!unsaved?'Aucun réglage à enregistrer.':''},
@@ -148,12 +158,12 @@ function App(){
  return <div className="app">
  <header className="topbar"><div className="brand"><span className="brand-mark">AC</span><div>ACIER CORTEN<small>ATELIER EXPÉRIMENTAL</small></div></div>
  <div className="project-title">{data?.project.name??'Votre prochain panneau'}<small>{data?'Projet local · '+data.project.revisions.length+' révision(s)':'Concevoir, examiner, comparer'}</small></div>
- <div className="header-actions"><button onClick={()=>setDebugOpen(open=>!open)}>Journal</button><button onClick={()=>{paletteReturn.current=document.activeElement as HTMLElement;setPalette(true);}}>Commandes</button><button disabled={busy||!native} onClick={create}>＋ Nouveau</button><button disabled={busy||!native} onClick={openProject}>Ouvrir</button><button disabled={busy||!usable||!native} onClick={exportReview}>Exporter la revue ↗</button></div></header>
+ <div className="header-actions"><button onClick={()=>setDebugOpen(open=>!open)}>Journal</button><button onClick={()=>{paletteReturn.current=document.activeElement as HTMLElement;setPalette(true);}}>Commandes</button><button disabled={busy} onClick={()=>setTrialsOpen(true)}>Essayer</button><button disabled={busy||!native} onClick={create}>＋ Nouveau</button><button disabled={busy||!native} onClick={openProject}>Ouvrir</button><button disabled={busy||!usable||!native} onClick={exportReview}>Exporter la revue ↗</button></div></header>
  {!native&&<div className="preview-banner">Aperçu navigateur en lecture seule. L’application Tauri utilise le worker local pour les opérations.</div>}
  <nav className="tabs"><div>{[['geometry','01','Motif & géométrie'],['mechanics','02','Configuration mécanique'],['results','03','Résultats & historique'],['variants','04','Épaisseurs']].map(([id,n,label])=><button className={mode===id?'active':''} key={id} onClick={()=>{setMode(id);setView(id==='results'?'3d':'2d');}}><span>{n}</span>{label}</button>)}</div><button className="capability" onClick={()=>setCapOpen(!capOpen)}>● Capacités de la machine</button></nav>
  {capOpen&&<section className="capabilities"><div><strong>{capabilities?.host?.system??'Environnement'} · {capabilities?.host?.architecture??'à diagnostiquer'}</strong><p>Gmsh {capabilities?.gmsh?.available?'disponible':'indisponible'} · Docker {capabilities?.docker?.available?'disponible':'indisponible'}</p></div>{capabilities&&Object.entries(capabilities.solvers).map(([name,c]:[string,any])=><div key={name}><strong>{name==='aster'?'Code_Aster':'CalculiX'}</strong><p>{c.available?'Disponible localement':c.reason==='native_linux_x86_required'?'Machine Linux x86 nécessaire':c.reason==='image_missing'?'Image Docker à installer':'Docker inaccessible'}</p></div>)}<button disabled={busy||!native} onClick={()=>perform({operation:'doctor'}).then(v=>v&&setCapabilities(v))}>Actualiser</button></section>}
  {error&&<div role="alert" className="error"><strong>Opération interrompue</strong><span>{error}</span><button onClick={()=>setError('')}>Fermer</button></div>}
- {!data||!config?<main className="welcome"><div className="eyebrow">DU MOTIF À LA PREUVE NUMÉRIQUE</div><h1>Donnez forme<br/>à votre prochain panneau.</h1><p>Importez un motif, contrôlez la continuité du métal et examinez sa réponse dans un modèle mécanique explicite.</p><button className="primary" disabled={!native||busy} onClick={create}>Créer un projet avec un motif →</button><div className="welcome-grid"><div><b>01 / Géométrie</b><p>SVG, DXF et images.<br/>Un à trois panneaux.</p></div><div><b>02 / Mécanique</b><p>Appuis et charges visibles.<br/>Deux solveurs indépendants.</p></div><div><b>03 / Traçabilité</b><p>Sources, révisions, rapports.<br/>Un dossier de revue local.</p></div></div></main>:
+ {!data||!config?<main className="welcome"><div className="eyebrow">DU MOTIF À LA PREUVE NUMÉRIQUE</div><h1>Donnez forme<br/>à votre prochain panneau.</h1><p>Importez un motif, contrôlez la continuité du métal et examinez sa réponse dans un modèle mécanique explicite.</p><button className="primary" disabled={!native||busy} onClick={create}>Créer un projet avec un motif →</button><div className="welcome-grid"><div><b>01 / Géométrie</b><p>SVG, DXF et images.<br/>Un à trois panneaux.</p></div><div><b>02 / Mécanique</b><p>Appuis et charges visibles.<br/>Deux solveurs indépendants.</p></div><div><b>03 / Traçabilité</b><p>Sources, révisions, rapports.<br/>Un dossier de revue local.</p></div></div><section className="trials"><h2>Essayer un brise-vue</h2><p>Motifs originaux, du plus simple au plus découpé. Ce choix crée un projet et ne lance aucun calcul. Analyser dit si la découpe tient. Le calcul, ensuite, montre où la plaque fléchit.</p><TrialList disabled={!native||busy} onPick={id=>{void startTrial(id);}}/></section></main>:
  <main className="workspace" style={wideLayout&&mode!=='variants'?{gridTemplateColumns:`${panelWidths.parameters}px 8px minmax(340px,1fr) 8px ${panelWidths.inspection}px`}:undefined}>{mode==='variants'?<VariantStudyPanel key={data.path} configurationReady={usable} unsaved={unsaved} path={data.path} panel={panel} solver={solver} setSolver={setSolver} mechanical={mechanics} studies={data.variant_studies??[]} native={native} busy={busy} perform={perform}/>:<><aside className="parameters" inert={busy||undefined}><div className="section-heading"><span>{mode==='mechanics'?'LE CAS MÉCANIQUE':'VOTRE COMPOSITION'}</span><span>mm · N · MPa</span></div>
  {mode!=='mechanics'?<><h2>Dimensions & matière</h2><div className="form-pair"><Field label="Largeur / panneau" value={settings.panel_width_mm} unit="mm" min={1} onChange={v=>edit('settings','panel_width_mm',v)}/><Field label="Hauteur" value={settings.panel_height_mm} unit="mm" min={1} onChange={v=>edit('settings','panel_height_mm',v)}/></div>
  <div className="form-pair"><label className="field"><span>Panneaux</span><select value={settings.panels} onChange={e=>edit('settings','panels',Number(e.target.value))}>{[1,2,3].map(n=><option key={n}>{n}</option>)}</select></label><Field label="Intervalle" value={settings.gap_mm} unit="mm" min={0} onChange={v=>edit('settings','gap_mm',v)}/></div>
@@ -207,6 +217,7 @@ function App(){
  <><span className="eyebrow">CONTRÔLE GÉOMÉTRIQUE</span><h2>Points à examiner</h2>{selected?<><span className={'badge '+(selected.geometry_status==='rejected'?'danger':selected.findings.length?'warning':'neutral')}>{selected.geometry_status==='rejected'?'Géométrie refusée':selected.findings.length?selected.findings.length+' observation(s)':'Contrôles géométriques passés'}</span><div className="finding-list">{selected.findings.map((f:Data,i:number)=><button key={i} className={'finding '+(finding===f?'focused':'')} onClick={()=>{setFinding(f);setView('2d')}}><span>{f.severity==='error'?'●':'◐'} {f.code.replaceAll('_',' ')}</span><p>{f.message}</p><small>{f.position_mm?'Localiser sur le panneau ↗':'Observation globale'}</small></button>)}</div>{selected.findings.length===0&&<div className="quiet-state"><span>✓</span><p>Métal continu et contours contrôlés dans le périmètre pris en charge.</p></div>}<button className="full" disabled={!native||busy} onClick={()=>invoke('open_report',{path:selected.report_path}).catch(e=>setError(String(e)))}>Rapport géométrique ↗</button></>:<p className="helper">Les observations apparaîtront après l’analyse du motif.</p>}<div className="scope-note"><strong>Un dossier de revue</strong><p>Les règles atelier restent provisoires. Le maillage et la géométrie ne suffisent pas à vérifier la résistance d’un montage réel.</p></div></>}
  </aside></>}</main>}
  {palette&&<CommandPalette commands={commandList} onRun={runCommand} onClose={closePalette}/>}
+ {trialsOpen&&<TrialDialog disabled={!native||busy} onPick={id=>{void startTrial(id);}} onClose={()=>setTrialsOpen(false)}/>}
  {debugOpen&&<DebugPanel onClose={()=>setDebugOpen(false)}/>}
  <footer className="statusbar"><div><span className={busy?'pulse':''}>●</span>{busy?messages.at(-1)??'Opération en cours…':messages.at(-1)??'Prêt · fichiers conservés localement'}</div>{busy&&<button onClick={()=>invoke('cancel').then(()=>setMessages(m=>[...m,'Annulation demandée ; nettoyage du calcul en cours…'])).catch(e=>setError(String(e)))}>Annuler</button>}<span>Expérimental · qualification physique non évaluée</span></footer>
  </div>

@@ -76,5 +76,37 @@
     "expected_geometry": "any",
     "category": "privacy-screen foliage",
     "original_geometry": true
+  },
+  {
+    "name": "13-privacy-sparse",
+    "source": "13-privacy-sparse.svg",
+    "panels": 1,
+    "expected_geometry": "checked_in_supported_scope",
+    "category": "privacy-screen foliage",
+    "original_geometry": true
+  },
+  {
+    "name": "14-privacy-tight",
+    "source": "14-privacy-tight.svg",
+    "panels": 1,
+    "expected_geometry": "checked_in_supported_scope",
+    "category": "privacy-screen foliage",
+    "original_geometry": true
+  },
+  {
+    "name": "15-privacy-close",
+    "source": "15-privacy-close.svg",
+    "panels": 1,
+    "expected_geometry": "review_required",
+    "category": "privacy-screen foliage",
+    "original_geometry": true
+  },
+  {
+    "name": "16-privacy-island",
+    "source": "16-privacy-island.svg",
+    "panels": 1,
+    "expected_geometry": "rejected",
+    "category": "privacy-screen foliage",
+    "original_geometry": true
   }
 ]
