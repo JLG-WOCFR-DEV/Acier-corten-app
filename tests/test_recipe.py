@@ -1,0 +1,155 @@
+from pathlib import Path
+import pytest
+from oxypanel import projects
+from oxypanel.mechanical_case import digest, read_json, write_json
+from oxypanel.model import InputError
+from oxypanel import recipe
+
+
+def triptych(tmp_path):
+    source = tmp_path/'triptych.svg'
+    source.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 80"><path fill-rule="evenodd" d="M0 0H100V80H0Z M40 20H60V50H40Z M120 0H220V80H120Z M160 20H180V50H160Z M240 0H340V80H240Z M280 20H300V50H280Z"/></svg>')
+    root = tmp_path/'project'
+    projects.new_project(root, source, {'panel_width_mm':100,'panel_height_mm':80,'panels':3,'gap_mm':20,'thickness_mm':3})
+    projects.analyze_project(root)
+    return root
+
+
+def test_old_project_has_no_recipe_until_adoption(tmp_path):
+    root = triptych(tmp_path)
+    opened = projects.snapshot(root)
+    assert opened['recipe'] is None
+    revisions = len(opened['project']['revisions'])
+    adopted = recipe.adopt(root)
+    assert adopted['recipe']['steps'][0]['type'] == 'import'
+    assert adopted['recipe']['steps'][0]['status'] == 'ok'
+    assert len(adopted['project']['revisions']) == revisions
+    again = recipe.evaluate(root, adopted['recipe']['id'])
+    assert again['steps'][0]['output_sha256'] == adopted['recipe']['steps'][0]['output_sha256']
+
+
+def test_failed_step_stays_visible_and_only_designated_output_is_applied(tmp_path):
+    root = triptych(tmp_path)
+    before = projects.snapshot(root)
+    configuration = digest({'settings': before['project']['settings'], 'mechanical': before['project']['mechanical']})
+    before['project']['history'].append({'id':'calculation-old','directory':'calculations/calculation-old','revision':before['project']['active_revision'],
+        'panel':2,'solver':'aster','study':False,'created_utc':'2026-09-22T00:00:00+00:00','configuration_sha256':configuration,'execution_status':'completed'})
+    projects.save(root, before['project'])
+    recipe.adopt(root)
+    first = recipe.add_step(root, 'remove_hole', 2, {'center':[50, 35]})
+    removal = first['recipe']['steps'][1]['id']
+    second = recipe.add_step(root, 'remove_hole', 2, {'center':[50, 35]})
+    assert second['recipe']['steps'][2]['status'] == 'failed'
+    assert second['recipe']['steps'][2]['reason']
+    assert second['recipe']['output_ready'] is False
+    with pytest.raises(InputError):
+        recipe.apply_output(root)
+    broken = recipe.update_step(root, removal, parameters={'center':[1, 1]})
+    assert broken['recipe']['steps'][1]['status'] == 'failed'
+    assert broken['recipe']['steps'][2]['status'] == 'blocked'
+    fixed = recipe.update_step(root, removal, parameters={'center':[50, 35]})
+    assert fixed['recipe']['steps'][1]['status'] == 'ok'
+    preview = recipe.select_preview(root, removal)
+    assert preview['changed_output'] is False
+    assert preview['output_step_id'] == fixed['recipe']['output_step_id']
+    assert '<svg' in preview['preview_svg']
+    designated = recipe.designate_output(root, removal)
+    assert designated['recipe']['output_step_id'] == removal
+    assert designated['recipe']['output_ready'] is True
+    applied = recipe.apply_output(root)
+    assert [panel['metrics']['holes'] for panel in applied['panels']] == [1, 0, 1]
+    assert applied['panels'][1]['dxf_roundtrip']['passed']
+    assert applied['project']['settings']['thickness_mm'] == 3
+    assert applied['runs'][0]['current'] is False
+    assert applied['project']['revisions'][-1]['geometry_sha256'] == designated['recipe']['output_sha256']
+    reopened = projects.snapshot(root)
+    assert reopened['project']['revisions'][-1]['geometry_sha256'] == applied['project']['revisions'][-1]['geometry_sha256']
+
+
+def test_recipe_undo_and_corrupt_file_keep_the_last_valid_version(tmp_path):
+    root = triptych(tmp_path)
+    adopted = recipe.adopt(root)
+    recipe.add_step(root, 'thicken', 1, {'center':[20, 20], 'radius_mm':15, 'amount_mm':2})
+    undone = recipe.undo(root, -1)
+    assert len(undone['recipe']['steps']) == 1
+    redone = recipe.undo(root, 1)
+    assert len(redone['recipe']['steps']) == 2
+    directory = root/'recipes'/adopted['recipe']['id']
+    (directory/'recipe.json').write_text('{')
+    recovered = recipe.public_summary(root)
+    assert recovered['id'] == adopted['recipe']['id']
+    assert len(recovered['steps']) == 2
+    with pytest.raises(InputError, match='cycl'):
+        recipe._edges([
+            {'id':'a','type':'import','version':1,'depends_on':[]},
+            {'id':'b','type':'bridge','version':1,'depends_on':['c']},
+            {'id':'c','type':'bridge','version':1,'depends_on':['b']},
+        ])
+
+
+def test_import_without_parameters_is_explicit(tmp_path):
+    root = triptych(tmp_path)
+    recipe.adopt(root)
+    with pytest.raises(InputError, match='import'):
+        recipe.update_step(root, 'step-import', parameters={'ignored': True})
+
+
+@pytest.mark.parametrize('suffix', ['.svg', '.dxf', '.png'])
+def test_recipe_adopts_analyzed_geometry_for_every_import(suffix, tmp_path):
+    from shapely import wkt
+    from shapely.geometry import box
+    from oxypanel.dxf import write_dxf
+    from oxypanel.svg import write_svg
+    from PIL import Image, ImageDraw
+    source = tmp_path/('source'+suffix)
+    geometry = box(0, 0, 100, 80).difference(box(40, 20, 60, 50))
+    if suffix == '.svg':
+        write_svg(source, geometry, 100, 80)
+    elif suffix == '.dxf':
+        write_dxf(source, geometry, 80)
+    else:
+        image = Image.new('RGB', (100, 80), 'black')
+        ImageDraw.Draw(image).rectangle((40, 20, 60, 50), fill='white')
+        image.save(source)
+    root = tmp_path/'project'
+    projects.new_project(root, source, {'panel_width_mm':100, 'panel_height_mm':80})
+    before = projects.analyze_project(root)
+    folder = root/before['project']['revisions'][-1]['directory']
+    original = wkt.loads((folder/'panel-01.wkt').read_text())
+    adopted = recipe.adopt(root)
+    assert adopted['recipe']['output_ready'] is True
+    imported = root/'recipes'/adopted['recipe']['id']/'steps'/'step-import'/'panel-01.wkt'
+    assert wkt.loads(imported.read_text()).equals(original)
+    applied = recipe.apply_output(root)
+    restored = root/applied['project']['revisions'][-1]['directory']/'panel-01.wkt'
+    assert wkt.loads(restored.read_text()).symmetric_difference(original).area < 1e-3
+    assert applied['panels'][0]['dxf_roundtrip']['passed']
+
+
+def test_recipe_refuses_dirty_adoption_and_silent_rescaling(tmp_path):
+    root = triptych(tmp_path)
+    adopted = recipe.adopt(root)
+    config = adopted['project']
+    config['settings']['panel_width_mm'] = 200
+    projects.configure(root, config['settings'], config['mechanical'], config['raster'])
+    with pytest.raises(InputError, match='Analyser'):
+        recipe.adopt(root)
+    before = (root/'project.json').read_bytes()
+    with pytest.raises(InputError, match='Dimensions'):
+        recipe.apply_output(root)
+    assert (root/'project.json').read_bytes() == before
+
+
+def test_failed_output_does_not_keep_a_previous_geometry_hash(tmp_path):
+    root = triptych(tmp_path)
+    recipe.adopt(root)
+    valid = recipe.add_step(root, 'remove_hole', 2, {'center':[50, 35]})
+    assert valid['recipe']['output_sha256']
+    failed = recipe.update_step(root, valid['recipe']['output_step_id'], parameters={'center':[1, 1]})
+    assert failed['recipe']['output_ready'] is False
+    assert failed['recipe']['output_sha256'] is None
+
+
+def test_recipe_step_id_cannot_point_outside_the_step_directory():
+    with pytest.raises(InputError, match='Identité'):
+        recipe._edges([{'id':'../../sources','type':'import','version':1,'depends_on':[]}])

@@ -1,0 +1,44 @@
+name: Mechanical references and failure tests
+on:
+  workflow_dispatch:
+    inputs:
+      panels:
+        description: Include the long perforated panel corpus
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  mechanics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: System dependencies
+        run: sudo apt-get update && sudo apt-get install -y libgl1 libglu1-mesa libxft2 libfontconfig1 libgomp1 libxrender1 libxcursor1 libxinerama1 libsm6 libxext6
+      - run: python -m pip install -c requirements.lock -e '.[mesh,test]'
+      - name: Explicit solver images
+        run: |
+          docker build -f docker/calculix.Dockerfile -t oxypanel-calculix:2.20 .
+          docker pull simvia/code_aster@sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435
+      - name: Positive and singular solver cases
+        run: python -m pytest -q -m docker --run-docker
+      - name: Known mesh regressions
+        run: python -m pytest -q -m campaign --run-campaign
+      - name: Numerical campaign
+        env:
+          INCLUDE_PANELS: ${{ inputs.panels }}
+        run: |
+          args=()
+          if [ "$INCLUDE_PANELS" = "true" ]; then args+=(--panels); fi
+          python scripts/run_mechanical_campaign.py --out artifacts/mechanical-ci "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mechanical-evidence-linux-x86
+          path: artifacts/mechanical-ci/
+          retention-days: 14

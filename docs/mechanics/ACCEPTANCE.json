@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-20",
+  "native_tests": {
+    "passed": 100,
+    "failed": 0,
+    "seconds": 17.62,
+    "command": ".venv/bin/python -m pytest -q --run-docker --run-campaign"
+  },
+  "reference_campaign_passed": true,
+  "property_checks_passed": true,
+  "property_checks": 14,
+  "platform": "Linux x86_64",
+  "gui": "Tauri executable built; actual worker doctor and open_project IPC successful; React visual inspection; full interactive native acceptance outstanding",
+  "mac_arm": "not_tested",
+  "ssh_network": "not_tested",
+  "physical_qualification": "not_evaluated",
+  "docker_tests": {
+    "passed": 93,
+    "skipped_explicit_integrations": 7,
+    "seconds": 2.01,
+    "python": "3.12"
+  },
+  "delivery_logs": "artifacts/delivery-20260920"
+}

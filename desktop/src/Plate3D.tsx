@@ -1,0 +1,173 @@
+import {useEffect,useRef,useState} from 'react';
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {invoke,isTauri} from '@tauri-apps/api/core';
+import {type ViewData,cachedSolidGeometry,resultGeometry,legendGradient,ratioGradient} from './plateGeometry';
+import {type Axis,captureLayout,clipSpecification,deformedBounds,formatProbe,formatSurface,inspectionFilename,inspectionRecord,numericalLabel,parseViewPreference,probeFromVertices,serializeViewPreference,viewPose} from './inspection';
+import {recordDebug} from './debugLog';
+import AssessmentCard from './ModelAssessment';
+import './view3d.css';
+
+const fmt=(v:number|undefined)=>v===undefined?'—':new Intl.NumberFormat('fr-FR',{maximumSignificantDigits:4}).format(v);
+export type SharedCamera={revision:number;owner:string;position:[number,number,number];target:[number,number,number];up?:[number,number,number]};
+type Props={data:ViewData;unsaved:boolean;colorMaximum?:number|null;amplification?:number;onAmplification?:(value:number)=>void;fieldValue?:string;onField?:(value:string)=>void;camera?:SharedCamera|null;onCamera?:(pose:{position:[number,number,number];target:[number,number,number];up:[number,number,number]})=>void;viewId?:string;yieldComparison?:boolean};
+const storedView=()=>{try{return parseViewPreference(localStorage.getItem('oxypanel.view3d'));}catch{return parseViewPreference(null);}};
+
+export default function Plate3D({data,unsaved,colorMaximum=null,amplification,onAmplification,fieldValue,onField,camera,onCamera,viewId='solo',yieldComparison=true}:Props){
+ const host=useRef<HTMLDivElement>(null),actions=useRef<{camera:(view:string)=>void;zoom:(factor:number)=>void}|undefined>(undefined);
+ const gfx=useRef<any>(null),applying=useRef(false),cameraSink=useRef(onCamera);
+ cameraSink.current=onCamera;
+ const preference=useRef(storedView());
+ const projectionRef=useRef(preference.current.projection);
+ const [wire,setWire]=useState(false),[fieldState,setFieldState]=useState('stress'),[scaleState,setScaleState]=useState(0),[hover,setHover]=useState(''),[failure,setFailure]=useState(''),[projection,setProjection]=useState<'perspective'|'orthographic'>(preference.current.projection),[clip,setClip]=useState(1),[clipAxis,setClipAxis]=useState<Axis>('z'),[reference,setReference]=useState(false),[probe,setProbe]=useState('');
+ const hoverText=useRef('');
+ const field=fieldValue??fieldState,scale=amplification??scaleState;
+ const setField=(value:string)=>{onField?onField(value):setFieldState(value)};
+ const setScale=(value:number)=>{onAmplification?onAmplification(value):setScaleState(value)};
+ const yieldAllowed=yieldComparison&&data.model_assessment?.yield.ratio!=null;
+ projectionRef.current=projection;
+ const latest=useRef<any>({data,field:'stress',scale:0,colorMaximum,clip:1,clipAxis:'z' as Axis,reference:false});
+ latest.current={data,field:field==='yield'&&!yieldAllowed?'stress':field,scale,colorMaximum,clip,clipAxis,reference};
+ useEffect(()=>{if(amplification===undefined)setScaleState(0);setHover('');},[data,amplification]);
+ useEffect(()=>{setProbe('');setHover('');},[data]);
+ useEffect(()=>{
+  const el=host.current!;setFailure('');let renderer:THREE.WebGLRenderer;
+  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch{const message='La vue 3D nécessite WebGL 2. Les valeurs et le rapport restent disponibles.';setFailure(message);recordDebug('error',message);if(isTauri())void invoke('viewer_diagnostic',{payload:{status:'webgl_unavailable'}}).catch(()=>{});return;}
+  try{const gl=renderer.getContext();const info=gl.getExtension('WEBGL_debug_renderer_info');const gpu=info?String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)):'WebGL 2';recordDebug('graphics',`Rendu ${gpu}`);}catch{recordDebug('graphics','Rendu WebGL 2');}
+  renderer.localClippingEnabled=true;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setClearColor('#f0f1eb');el.appendChild(renderer.domElement);
+  renderer.domElement.setAttribute('aria-label','Tôle en 3D : glisser pour tourner, molette pour zoomer, clic pour sonder');renderer.domElement.tabIndex=0;
+  const scene=new THREE.Scene(),viewCamera=new THREE.PerspectiveCamera(36,1,.01,100000),ortho=new THREE.OrthographicCamera(-1,1,1,-1,.01,100000);
+  const controls=new OrbitControls(viewCamera,renderer.domElement);controls.enableDamping=false;
+  const clipPlane=new THREE.Plane(new THREE.Vector3(0,0,-1),1e6);
+  const metal=new THREE.MeshStandardMaterial({color:'#965739',metalness:.22,roughness:.68,side:THREE.DoubleSide,clippingPlanes:[clipPlane]});
+  const mapMaterial=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,clippingPlanes:[clipPlane]});
+  const referenceMaterial=new THREE.MeshBasicMaterial({color:'#6e6256',transparent:true,opacity:.28,side:THREE.DoubleSide,clippingPlanes:[clipPlane],depthWrite:false});
+  scene.add(new THREE.HemisphereLight('#ffffff','#77634a',2.6));const light=new THREE.DirectionalLight('#ffffff',3);scene.add(light);
+  const state:any={renderer,scene,camera:viewCamera,ortho,controls,metal,mapMaterial,referenceMaterial,clipPlane,bucket:[],colored:undefined,framed:false,active:viewCamera,userAimed:false,lastPreset:preference.current.view};
+  state.render=()=>renderer.render(scene,state.active);gfx.current=state;
+  function publish(){if(applying.current||!cameraSink.current)return;const cam=state.active;cameraSink.current({position:[cam.position.x,cam.position.y,cam.position.z],target:[controls.target.x,controls.target.y,controls.target.z],up:[cam.up.x,cam.up.y,cam.up.z]});}
+  function fitOrtho(){const aspect=Math.max(.25,el.clientWidth/Math.max(1,el.clientHeight)),distance=Math.max(1,ortho.position.distanceTo(controls.target)),half=distance*.42;ortho.left=-half*aspect;ortho.right=half*aspect;ortho.top=half;ortho.bottom=-half;ortho.updateProjectionMatrix();}
+  state.fitOrtho=fitOrtho;
+  function preset(view:string){const current=latest.current,aspect=Math.max(.25,el.clientWidth/Math.max(1,el.clientHeight));
+   const pose=viewPose(view,deformedBounds(current.data,current.scale),aspect);
+   const cam=state.active;applying.current=true;cam.up.set(...pose.up);cam.position.set(...pose.position);controls.target.set(...pose.target);state.lastPreset=pose.view;state.userAimed=false;if(cam===ortho)fitOrtho();controls.update();applying.current=false;state.render();publish();
+   try{localStorage.setItem('oxypanel.view3d',serializeViewPreference({projection:projectionRef.current,view:pose.view}));}catch{/* navigation privée */}}
+  actions.current={camera:preset,zoom:factor=>{const cam=state.active;cam.position.sub(controls.target).multiplyScalar(factor).add(controls.target);if(cam===ortho)fitOrtho();controls.update();state.render();publish();}};
+  state.preset=preset;
+  controls.addEventListener('start',()=>{state.userAimed=true;});
+  controls.addEventListener('change',()=>{state.render();publish();});
+  const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);renderer.setSize(w,h);viewCamera.aspect=w/h;viewCamera.updateProjectionMatrix();if(state.active===ortho)fitOrtho();state.render();};
+  const observer=new ResizeObserver(resize);observer.observe(el);resize();
+  const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),down={x:0,y:0,moved:false,pressed:false};
+  let hoverFrame=0;
+  function point(event:PointerEvent){
+   if(down.pressed&&Math.hypot(event.clientX-down.x,event.clientY-down.y)>4)down.moved=true;
+   if(event.buttons)return;
+   const clientX=event.clientX,clientY=event.clientY;
+   cancelAnimationFrame(hoverFrame);
+   hoverFrame=requestAnimationFrame(()=>sample(clientX,clientY));
+  }
+  function sample(clientX:number,clientY:number){
+   const current=latest.current,colored=state.colored;
+   const rect=renderer.domElement.getBoundingClientRect();mouse.set((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);
+   ray.setFromCamera(mouse,state.active);
+   const meshes=state.bucket.filter((object:THREE.Object3D)=>object instanceof THREE.Mesh&&(object.userData.role==='face'||object.userData.role==='wall'||object.userData.role==='solid'));
+   const hit=ray.intersectObjects(meshes,false)[0] as THREE.Intersection<THREE.Mesh>|undefined;
+   if(!hit?.face||!hit.object.userData.role){hoverText.current=formatProbe({covered:false});setHover(hoverText.current);return;}
+   if(hit.object.userData.role!=='face'||!colored){hoverText.current=formatSurface(hit.object.userData.role==='wall'?'wall':'geometry');setHover(hoverText.current);return;}
+   const geometry=colored.geometry,face=hit.face,positions=geometry.getAttribute('position');
+   const a=new THREE.Vector3().fromBufferAttribute(positions,face.a),b=new THREE.Vector3().fromBufferAttribute(positions,face.b),c=new THREE.Vector3().fromBufferAttribute(positions,face.c),weights=new THREE.Vector3();
+   THREE.Triangle.getBarycoord(hit.point,a,b,c,weights);
+   const nodes=geometry.getAttribute('node');
+   const reading=probeFromVertices(current.data,geometry.getAttribute('element').getX(face.a),geometry.getAttribute('faceSign').getX(face.a)>0?1:-1,[weights.x,weights.y,weights.z],[nodes.getX(face.a),nodes.getX(face.b),nodes.getX(face.c)]);
+   hoverText.current=formatProbe(reading);setHover(hoverText.current);
+  }
+  function press(event:PointerEvent){down.x=event.clientX;down.y=event.clientY;down.moved=false;down.pressed=true;}
+  function keep(event:PointerEvent){down.pressed=false;if(event.button!==0||down.moved)return;setProbe(hoverText.current||formatProbe({covered:false}));}
+  let closing=false;
+  const leave=()=>setHover(''),lost=(event:Event)=>{if(closing)return;event.preventDefault();const message='Contexte graphique perdu. Revenez à la vue 2D puis ouvrez à nouveau la 3D.';setFailure(message);recordDebug('error',message);};
+  renderer.domElement.addEventListener('pointerdown',press);renderer.domElement.addEventListener('pointermove',point);renderer.domElement.addEventListener('pointerleave',leave);renderer.domElement.addEventListener('pointerup',keep);renderer.domElement.addEventListener('webglcontextlost',lost);
+  return()=>{closing=true;cancelAnimationFrame(hoverFrame);observer.disconnect();controls.dispose();actions.current=undefined;gfx.current=null;
+   renderer.domElement.removeEventListener('pointerdown',press);renderer.domElement.removeEventListener('pointermove',point);renderer.domElement.removeEventListener('pointerleave',leave);renderer.domElement.removeEventListener('pointerup',keep);renderer.domElement.removeEventListener('webglcontextlost',lost);
+   for(const object of state.bucket){const mesh=object as THREE.Mesh;mesh.geometry?.dispose();}
+   metal.dispose();mapMaterial.dispose();referenceMaterial.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
+ },[]);
+ useEffect(()=>{
+  const state=gfx.current;if(!state)return;const current=latest.current;
+  for(const object of state.bucket){state.scene.remove(object);const mesh=object as THREE.Mesh;mesh.geometry?.dispose();const material=mesh.material;if(material&&material!==state.metal&&material!==state.mapMaterial&&material!==state.referenceMaterial)for(const item of Array.isArray(material)?material:[material])item.dispose();}
+  state.bucket=[];state.colored=undefined;
+  const bounds=deformedBounds(current.data,current.scale);
+  const span=Math.max(bounds.max[0]-bounds.min[0],bounds.max[1]-bounds.min[1],bounds.max[2]-bounds.min[2],1);
+  const spec=clipSpecification(bounds,current.clipAxis,current.clip);
+  state.clipPlane.normal.set(...spec.normal);state.clipPlane.constant=spec.constant;
+  state.camera.near=span/10000;state.camera.far=span*100;state.camera.updateProjectionMatrix();
+  state.ortho.near=span/10000;state.ortho.far=span*100;state.ortho.updateProjectionMatrix();
+  state.controls.minDistance=span*.03;state.controls.maxDistance=span*15;
+  const light=state.scene.children.find((item:THREE.Object3D)=>item instanceof THREE.DirectionalLight) as THREE.DirectionalLight|undefined;if(light)light.position.set(span,span,span*2);
+  if(current.data.kind==='result'){
+   const built=resultGeometry(current.data,current.scale,current.field==='yield',current.colorMaximum);
+   const colored=new THREE.Mesh(built.faces,current.field==='metal'?state.metal:state.mapMaterial);colored.userData.role='face';state.scene.add(colored);state.bucket.push(colored);state.colored=colored;
+   const side=new THREE.Mesh(built.walls,state.metal);side.userData.role='wall';state.scene.add(side);state.bucket.push(side);
+   if(wire){const lines=new THREE.LineSegments(new THREE.WireframeGeometry(built.faces),new THREE.LineBasicMaterial({color:'#263644',transparent:true,opacity:.24}));state.scene.add(lines);state.bucket.push(lines);}
+   if(current.reference){const ghost=resultGeometry(current.data,0,false);const shell=new THREE.Mesh(ghost.faces,state.referenceMaterial);shell.userData.role='reference';state.scene.add(shell);state.bucket.push(shell);const outline=new THREE.LineSegments(new THREE.EdgesGeometry(ghost.walls,20),new THREE.LineBasicMaterial({color:'#2f2924',depthTest:false}));outline.renderOrder=3;outline.userData.role='reference';state.scene.add(outline);state.bucket.push(outline);ghost.walls.dispose();}
+  }else{const solid=new THREE.Mesh(cachedSolidGeometry(current.data),state.metal);solid.userData.role='solid';state.scene.add(solid);state.bucket.push(solid);}
+  const axes=new THREE.AxesHelper(span*.13);axes.position.set(-current.data.width_mm/2-span*.15,-current.data.height_mm/2,0);state.scene.add(axes);state.bucket.push(axes);
+  const frameKey=`${current.scale}:${current.data.width_mm}:${current.data.height_mm}:${current.data.thickness_mm}:${current.data.max_displacement_mm??''}:${current.data.triangles?.length??0}`;
+  if(!state.framed||(state.frameKey!==frameKey&&!state.userAimed)){state.preset(state.lastPreset||preference.current.view);state.framed=true;}else state.render();
+  state.frameKey=frameKey;
+  if(isTauri())void invoke('viewer_diagnostic',{payload:{status:'rendered',triangles:state.renderer.info.render.triangles,kind:current.data.kind,solver:current.data.solver??null}}).catch(()=>{});
+ },[data,scale,field,wire,colorMaximum,yieldAllowed,reference]);
+ useEffect(()=>{
+  const state=gfx.current;if(!state)return;const current=latest.current;
+  const bounds=deformedBounds(current.data,current.scale);
+  const spec=clipSpecification(bounds,current.clipAxis,current.clip);
+  state.clipPlane.normal.set(...spec.normal);state.clipPlane.constant=spec.constant;state.render();
+ },[clip,clipAxis,data,scale]);
+ useEffect(()=>{
+  const state=gfx.current;if(!state)return;const previous=state.active,next=projection==='orthographic'?state.ortho:state.camera;
+  next.position.copy(previous.position);next.up.copy(previous.up);state.active=next;state.controls.object=next;if(next===state.ortho)state.fitOrtho();state.controls.update();state.render();
+  if(!applying.current&&cameraSink.current){const cam=state.active;cameraSink.current({position:[cam.position.x,cam.position.y,cam.position.z],target:[state.controls.target.x,state.controls.target.y,state.controls.target.z],up:[cam.up.x,cam.up.y,cam.up.z]});}
+  try{localStorage.setItem('oxypanel.view3d',serializeViewPreference({projection,view:state.lastPreset||'iso'}));}catch{/* navigation privée */}
+ },[projection]);
+ useEffect(()=>{
+  const state=gfx.current;if(!state||!camera||camera.owner===viewId)return;
+  applying.current=true;state.active.position.set(...camera.position);if(camera.up)state.active.up.set(...camera.up);state.controls.target.set(...camera.target);if(state.active===state.ortho)state.fitOrtho();state.controls.update();applying.current=false;state.render();
+ },[camera,viewId]);
+ const physicalMax=data.stress?.max_MPa??0,shownMax=colorMaximum==null?physicalMax:colorMaximum;
+ const spec=clipSpecification(deformedBounds(data,scale),clipAxis,clip);
+ function capture(){
+  const state=gfx.current;if(!state)return;state.render();
+  const source=state.renderer.domElement as HTMLCanvasElement;
+  const record=inspectionRecord(data,{projection,scale,reference,clipAxis,clipPositionMm:spec.position_mm,field:field==='yield'&&!yieldAllowed?'stress':field,shownMax,physicalMax});
+  const layout=captureLayout(source.width,source.height,record.lines.length);
+  const out=document.createElement('canvas');out.width=layout.viewWidth;out.height=layout.totalHeight;
+  const ctx=out.getContext('2d');if(!ctx)return;
+  ctx.fillStyle='#fffefb';ctx.fillRect(0,0,out.width,out.height);ctx.drawImage(source,0,0);
+  ctx.fillStyle='#f6f3ec';ctx.fillRect(0,source.height,out.width,layout.footerHeight);
+  ctx.fillStyle='#3e342c';ctx.font='14px sans-serif';
+  record.lines.forEach((line,index)=>ctx.fillText(line,16,source.height+layout.textTop+14+index*layout.lineHeight,out.width-32));
+  const gradient=ctx.createLinearGradient(16,0,out.width-16,0);
+  record.legend.stops.forEach((color,index)=>gradient.addColorStop(index/Math.max(1,record.legend.stops.length-1),color));
+  const legendY=source.height+layout.legendTop;ctx.fillStyle=gradient;ctx.fillRect(16,legendY,out.width-32,12);
+  ctx.fillStyle='#3e342c';ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText(record.legend.labels[0],16,source.height+layout.labelBaseline);
+  ctx.textAlign='center';ctx.fillText(record.legend.title,out.width/2,source.height+layout.labelBaseline);
+  ctx.textAlign='right';ctx.fillText(record.legend.labels.at(-1)??'',out.width-16,source.height+layout.labelBaseline);
+  const link=document.createElement('a');link.href=out.toDataURL('image/png');link.download=inspectionFilename(data);link.click();
+ }
+ return <section className="view3d" aria-label="Vue 3D de la tôle">
+  <div className="view3d-stats"><div><span>Masse de la tôle</span><strong>{fmt(data.mass_kg)} <small>kg</small></strong></div><div><span>Poids à 9,80665 m/s²</span><strong>{fmt(data.weight_N)} <small>N</small></strong></div><div><span>Épaisseur réelle</span><strong>{fmt(data.thickness_mm)} <small>mm</small></strong></div></div>
+  {(!data.current||unsaved)&&<p className="view3d-warning">Version enregistrée antérieure aux réglages actuels. La forme, la masse et les contraintes affichées appartiennent à cette version.</p>}
+  <AssessmentCard value={data.model_assessment}/>
+  <div className="view3d-controls"><div role="group" aria-label="Orientation de la tôle"><button onClick={()=>actions.current?.camera('iso')}>Iso</button><button onClick={()=>actions.current?.camera('front')}>Face +Z</button><button onClick={()=>actions.current?.camera('back')}>Face −Z</button><button onClick={()=>actions.current?.camera('top')}>Dessus +Y</button><button onClick={()=>actions.current?.camera('side')}>Côté +X</button><button onClick={()=>setProjection(value=>value==='perspective'?'orthographic':'perspective')}>{projection==='perspective'?'Ortho':'Perspective'}</button><button aria-label="Zoom avant" onClick={()=>actions.current?.zoom(.8)}>＋</button><button aria-label="Zoom arrière" onClick={()=>actions.current?.zoom(1.25)}>−</button></div>
+  {data.kind==='result'&&<label>Affichage <select aria-label="Champ 3D" value={field==='yield'&&!yieldAllowed?'stress':field} onChange={e=>setField(e.target.value)}><option value="stress">Contraintes · von Mises</option><option value="yield" disabled={!yieldAllowed}>Rapport à la limite élastique</option><option value="metal">Métal</option></select></label>}</div>
+  <div className="view3d-stage"><div ref={host} className="view3d-canvas"/>{failure&&<div role="alert" className="view3d-failure">{failure}</div>}<div className="view3d-caption">{scale===0?'Géométrie non déformée':`Déformée élastique ×${fmt(scale)} · épaisseur réelle`}{reference?' · référence non déformée, pas un pli permanent':''}<br/>{projection==='orthographic'?'Projection orthographique':'Projection perspective'} · mm · X rouge · Y vert · Z bleu</div><div className="view3d-probe" aria-live="polite">{probe||hover||'Glisser : tourner · molette : zoomer · clic : sonde persistante'}</div></div>
+  {data.kind==='result'?<>
+   {field!=='yield'&&field!=='metal'&&<div className="stress-legend"><strong>Contrainte équivalente de von Mises · MPa</strong><div style={{background:legendGradient}}/><div className="legend-values"><span>0</span><span>{fmt(shownMax/2)}</span><span>{fmt(shownMax)}</span></div><p>{colorMaximum==null?'Échelle locale de cette variante.':`Échelle commune. Maximum calculé de cette variante : ${fmt(physicalMax)} MPa.`} {data.stress?.display_method} Les chants restent en couleur métal.</p></div>}
+   {field==='yield'&&yieldAllowed&&<div className="stress-legend"><strong>Rapport élastique σVM / limite renseignée · sans unité</strong><div style={{background:ratioGradient}}/><div className="legend-values"><span>0</span><span>1 · limite atteinte</span><span>≥ 2</span></div><p>Échelle fixe de 0 à 2, saturée au-delà ; maximum : {fmt(data.model_assessment?.yield.ratio??undefined)}. Cette carte ne prédit pas des zones plastifiées. {data.stress?.display_method}</p></div>}
+   <div className="view3d-options"><label><input type="checkbox" checked={wire} onChange={e=>setWire(e.target.checked)}/> Voir le maillage</label><label><input type="checkbox" checked={reference} onChange={e=>setReference(e.target.checked)}/> Référence non déformée</label><label>Coupe <select aria-label="Axe de coupe" value={clipAxis} onChange={e=>setClipAxis(e.target.value as Axis)}><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label><label>Plan {clipAxis.toUpperCase()} <input aria-label="Position du plan de coupe" type="range" min={0} max={1} step={0.01} value={clip} onChange={e=>setClip(Number(e.target.value))}/></label><span>Plan {clipAxis.toUpperCase()} = {fmt(spec.position_mm)} mm. La face coupée n’est pas une contrainte calculée.</span><button type="button" onClick={capture} disabled={!!failure}>Capture annotée</button><label>Amplification des déplacements <input aria-label="Amplification des déplacements" type="number" min={0} max={1000} step={1} value={scale} onChange={e=>setScale(Math.min(1000,Math.max(0,Number(e.target.value)||0)))}/></label><button onClick={()=>setScale(0)}>Non déformée</button><button onClick={()=>setScale(1)}>Déformée réelle ×1</button><button disabled={!data.max_displacement_mm} onClick={()=>setScale(Math.max(1,Math.min(1000,Math.round(.1*Math.max(data.width_mm,data.height_mm)/(data.max_displacement_mm||1)))))}>Amplifier pour examiner</button></div>
+   <p className="view3d-note">{data.solver==='aster'?'Code_Aster':'CalculiX'} · {data.study_level?`Niveau ${data.study_level} · convergence`:'Calcul isolé · contrôles élémentaires'} : {numericalLabel(data.numerical_status)}. Déplacement maximal calculé : {fmt(data.max_displacement_mm)} mm. Vue interpolée sur les sommets, sans rotation des normales de coque.</p>
+   <p className="view3d-note">Poids propre appliqué dans ce calcul [X, Y, Z] : [{data.self_weight_force_N?.map(fmt).join(' ; ')}] N. Le poids de référence affiché ne rajoute aucune charge au calcul.</p>
+   <p className="view3d-note">Les couleurs indiquent des valeurs calculées, sans verdict de résistance. Les pics dépendent du maillage et des singularités ; qualification physique non évaluée.</p>
+  </>:<p className="view3d-note">Tôle extrudée à son épaisseur réelle, évidements conservés. Lancez un calcul mécanique puis sélectionnez-le pour afficher les contraintes. Masse du métal seul, sans cadre ni fixations.</p>}
+ </section>
+}

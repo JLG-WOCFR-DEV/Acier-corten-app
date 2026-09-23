@@ -5,6 +5,8 @@ from PIL import Image, ImageDraw
 from shapely.geometry import box, Point, LineString
 from shapely import affinity
 from shapely.ops import unary_union
+from oxypanel.model import Settings
+from oxypanel.patterns import PRIVACY_FRONDS, PRIVACY_LEAVES, PRIVACY_TRIPTYCH, privacy_panel
 from oxypanel.svg import write_svg
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,6 +55,19 @@ def create():
             draw.ellipse((x-45,y-70,x+45,y+70),fill="white")
     image.save(dest/"09-raster.png")
     manifest.append({"name":"09-raster","source":"09-raster.png","panels":1,"expected_geometry":"any"})
+    screen = Settings()
+    for name, parameters in (("10-privacy-leaves", PRIVACY_LEAVES), ("11-privacy-fronds", PRIVACY_FRONDS)):
+        geometry, _report = privacy_panel(parameters, screen)
+        write_svg(dest/f"{name}.svg", geometry, 900, 1800)
+        manifest.append({"name":name,"source":f"{name}.svg","panels":1,"expected_geometry":"any",
+                         "category":"privacy-screen foliage","original_geometry":True})
+    pieces = []
+    for index in range(3):
+        panel, _report = privacy_panel(PRIVACY_TRIPTYCH, screen)
+        pieces.append(affinity.translate(panel, xoff=index * (900 + 30)))
+    write_svg(dest/"12-privacy-triptych.svg", unary_union(pieces), 900 * 3 + 60, 1800)
+    manifest.append({"name":"12-privacy-triptych","source":"12-privacy-triptych.svg","panels":3,
+                     "expected_geometry":"any","category":"privacy-screen foliage","original_geometry":True})
     (dest/"manifest.json").write_text(json.dumps(manifest,indent=2))
     return manifest
 

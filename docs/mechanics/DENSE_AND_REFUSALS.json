@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "campaign": "artifacts/mechanical-campaign-002",
+  "note": "Campagne exploratoire antérieure au contrôle renforcé CalculiX ; les quatre cas compatibles sont revérifiés dans mechanical-final-001",
+  "refusals": [
+    {
+      "case": "bridge",
+      "solver": "aster",
+      "reason": "Bord d’appui absent ou interrompu : le maintien idéal ne correspond pas au métal"
+    },
+    {
+      "case": "bridge",
+      "solver": "calculix",
+      "reason": "Bord d’appui absent ou interrompu : le maintien idéal ne correspond pas au métal"
+    }
+  ],
+  "other_studies": [
+    {
+      "case": "botanical",
+      "solver": "aster",
+      "execution_status": "failed",
+      "numerical_status": "insufficient"
+    },
+    {
+      "case": "botanical",
+      "solver": "calculix",
+      "execution_status": "failed",
+      "numerical_status": "insufficient"
+    },
+    {
+      "case": "dense",
+      "solver": "aster",
+      "execution_status": "completed",
+      "numerical_status": "satisfactory"
+    },
+    {
+      "case": "dense",
+      "solver": "calculix",
+      "execution_status": "failed",
+      "numerical_status": "insufficient"
+    }
+  ],
+  "dense_aster_time_seconds": [
+    {
+      "mesh_seconds": 4.219269032997545,
+      "prepare_seconds": 13.151491035998333,
+      "solver_seconds": 317.3579618560034,
+      "extraction_seconds": 4.044976197998039,
+      "total_seconds": 340.2639009550039
+    },
+    {
+      "mesh_seconds": 4.133904692978831,
+      "prepare_seconds": 13.521549272991251,
+      "solver_seconds": 301.00918784100213,
+      "extraction_seconds": 4.202409677003743,
+      "total_seconds": 324.35263133302215
+    },
+    {
+      "mesh_seconds": 4.092764865985373,
+      "prepare_seconds": 13.72568553200108,
+      "solver_seconds": 306.3308744399983,
+      "extraction_seconds": 4.1759700459952,
+      "total_seconds": 329.7989557799883
+    }
+  ],
+  "dense_calculix": "Diagnostic solveur non favorable ou tables de sortie absentes"
+}

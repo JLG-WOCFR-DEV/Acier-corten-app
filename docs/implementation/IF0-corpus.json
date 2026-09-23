@@ -1,0 +1,74 @@
+{
+  "date": "2026-09-22",
+  "commit": "cde649ed96630a0f3add30d491dbafd54c4411bc",
+  "files": {
+    "examples/01-solid.svg": {
+      "sha256": "dfb165ee45cfcb562e16f397804d053535369b25ba413189abdf65ac0576f77b",
+      "bytes": 259
+    },
+    "examples/02-round-holes.svg": {
+      "sha256": "7392bbf04c3f70e0dabffbf41638ce0d01384964b2beb26f9e57621cd94f678b",
+      "bytes": 17818
+    },
+    "examples/03-botanical.svg": {
+      "sha256": "fbb75f4b174fdb2439cbe54e3f0b82ff905ab3da7036d62ca9db8bce476e6aa3",
+      "bytes": 12602
+    },
+    "examples/05-thin-bridge.svg": {
+      "sha256": "c56289266986e3cd8f4d9dce04e60f85699804de0be626be80c972eb09665fae",
+      "bytes": 495
+    },
+    "examples/06-long-slots.svg": {
+      "sha256": "9cd03d02e5657cf5509f021244132973232aee6ae6b1c40d7792d423e4109f51",
+      "bytes": 2485
+    },
+    "examples/07-dense.svg": {
+      "sha256": "d16c09c822d158cb772f1890c1f28addc339e3f50baff415ce14e315405f8659",
+      "bytes": 175231
+    },
+    "examples/08-triptych.svg": {
+      "sha256": "d46abd0060bb3642b3301f017565983f18535198b1449bf16dcaf04d7e4e5fff",
+      "bytes": 68598
+    },
+    "examples/mechanical/square.json": {
+      "sha256": "b0bb5c6513a7d99f1694c46300cdfe1f2997c8fef7fcb5f92297e65e99799a34",
+      "bytes": 952
+    },
+    "examples/mechanical/square.wkt": {
+      "sha256": "6267fdee8cf9601be8116b676e548c9227d653433c3547dfc7e22b0e74ab079c",
+      "bytes": 46
+    },
+    "examples/mechanical/perforated.json": {
+      "sha256": "a97315e3560e7bceeca26bac524bab1a3438685dea10bb029b1ae5273be0b1e6",
+      "bytes": 958
+    },
+    "examples/mechanical/slots.json": {
+      "sha256": "06df7061f4cb1bcf6a322613a0a3329d5bfdb0651d449cda906e4c432b85619a",
+      "bytes": 952
+    },
+    "examples/mechanical/bridge.json": {
+      "sha256": "7401749a39b437393f470bd039e499993d90de3f9828af8fd63a3bd8f9e2e3a5",
+      "bytes": 954
+    },
+    "examples/mechanical/botanical.json": {
+      "sha256": "bb9e4969b35712c3d5a40f6145de754f35164a63b09ca75d83909ad6227bf693",
+      "bytes": 955
+    },
+    "examples/mechanical/dense.json": {
+      "sha256": "2e2f5accc6e1a34ace97d704e907688b08637fb91273712b93fd998936aa9025",
+      "bytes": 947
+    },
+    "requirements.lock": {
+      "sha256": "93e5c980b89f252232099818bb9bc5ee9fd741b883d046fe9cb78833fe3bc7e0",
+      "bytes": 292
+    },
+    "desktop/package-lock.json": {
+      "sha256": "966245156f77a2b77424ff8937c5b770d020a39e97f959221f2f6da5ab51e7be",
+      "bytes": 51802
+    },
+    "desktop/src-tauri/Cargo.lock": {
+      "sha256": "28d3d099d3ac077edc6fecd900c323aa2d5b4bfe7f37b623313fd371a450836d",
+      "bytes": 113873
+    }
+  }
+}

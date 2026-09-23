@@ -27,3 +27,8 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+markers = [
+  "mesh: intégration Gmsh native dans un processus séparé",
+  "docker: intégration réelle nécessitant les images des solveurs",
+  "campaign: campagne numérique longue, lancement explicite",
+]

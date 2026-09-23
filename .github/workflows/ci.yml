@@ -20,7 +20,7 @@ jobs:
           python-version: '3.12'
           cache: pip
       - name: System libraries
-        run: sudo apt-get update && sudo apt-get install -y libglu1-mesa libgomp1 libxrender1 libxcursor1 libxinerama1 libsm6 libxext6
+        run: sudo apt-get update && sudo apt-get install -y libgl1 libglu1-mesa libxft2 libfontconfig1 libgomp1 libxrender1 libxcursor1 libxinerama1 libsm6 libxext6
       - name: Native Gmsh on Linux ARM
         if: runner.arch == 'ARM64'
         run: sudo apt-get install -y python3-gmsh
@@ -31,6 +31,11 @@ jobs:
           python -m pytest -q
           acier-corten --help
           python scripts/run_demo.py --out artifacts/ci-demo --mesh
+      - name: Docker tests and demo
+        run: |
+          docker build --target test -f docker/app.Dockerfile -t acier-corten-app:test .
+          docker run --rm --network none acier-corten-app:test python -m pytest -q
+          bash scripts/docker-demo.sh artifacts/ci-docker-demo
       - name: CalculiX convergence experiment
         run: |
           docker build -f docker/calculix.Dockerfile -t oxypanel-calculix:2.20 .
@@ -45,5 +50,22 @@ jobs:
           name: results-${{ matrix.os }}
           path: |
             artifacts/ci-demo/
+            artifacts/ci-docker-demo/
             artifacts/ci-solvers/
           retention-days: 7
+  desktop-web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

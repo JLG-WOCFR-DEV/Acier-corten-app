@@ -1,0 +1,101 @@
+from pathlib import Path
+import numpy as np
+import pytest
+from oxypanel import projects
+from oxypanel.view3d import project_view,mesh_payload,result_payload,STANDARD_GRAVITY
+from oxypanel.model import InputError
+from oxypanel.mechanical import manifest
+from oxypanel.mechanical_case import write_json
+
+
+def fixture():
+    mesh={'nodes':{'10':[0,0,0],'20':[10,0,0],'30':[0,20,0]},'triangles':[[10,20,30]]}
+    fields={'nodes_mm':mesh['nodes'],'displacements_mm':{n:[0,0,.1] for n in mesh['nodes']},
+            'stresses':{'components':['NXX','NYY','NXY','MXX','MYY','MXY','QX','QY'],
+            'values':{n:[20,0,0,4,0,0,0,0] for n in mesh['nodes']},'method':'test DKT'}}
+    return mesh,fields
+
+
+def test_dkt_separate_faces_and_connectivity():
+    mesh,fields=fixture();payload=mesh_payload(mesh,fields,'aster',2)
+    # Membrane 20/2=10 MPa, bending ±6*4/2²=±6 MPa.
+    assert payload['stress']['top_MPa']==pytest.approx([16]*3)
+    assert payload['stress']['bottom_MPa']==pytest.approx([4]*3)
+    assert payload['triangles']==[[0,1,2]]
+    assert payload['stress']['max_MPa']==16
+    fields['stresses']['values']['20'][0]=float('nan')
+    with pytest.raises(InputError,match='non fini'):mesh_payload(mesh,fields,'aster',2)
+
+
+def test_s6_envelope_uses_tensor_von_mises_not_component_max():
+    mesh,fields=fixture()
+    fields['stresses']={'components':['sxx','syy','szz','sxy','sxz','syz'],
+                       'values':{f'1:{p}':[100,100,100,0,0,0] for p in range(1,10)},'method':'S6'}
+    fields['stresses']['values']['1:9']=[0,0,0,10,0,0]
+    payload=mesh_payload(mesh,fields,'calculix',2)
+    assert payload['stress']['element_MPa']==pytest.approx([np.sqrt(3)*10])
+    del fields['stresses']['values']['1:1']
+    with pytest.raises(InputError,match='incomplets'):mesh_payload(mesh,fields,'calculix',2)
+
+
+def test_geometry_preserves_holes_y_flip_and_mass_without_solver(tmp_path):
+    source=tmp_path/'drawing.svg';source.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200"><path fill-rule="evenodd" d="M0 0H100V200H0Z M20 20H40V50H20Z"/></svg>')
+    root=tmp_path/'project';projects.new_project(root,source,{'panel_width_mm':100,'panel_height_mm':200})
+    snap=projects.analyze_project(root);data=project_view(root,1)
+    assert len(data['polygons'])==1 and len(data['polygons'][0]['holes'])==1
+    assert sorted({p[1] for p in data['polygons'][0]['holes'][0]})==[150,180]
+    assert data['mass_kg']==pytest.approx((20000-600)*3*7850*1e-9)
+    assert data['weight_N']==pytest.approx(data['mass_kg']*STANDARD_GRAVITY)
+    assert 'stress' not in data
+    project=snap['project'];project['settings']['thickness_mm']=4
+    projects.configure(root,project['settings'],project['mechanical'],project['raster'])
+    old=project_view(root,1);assert not old['current'] and old['thickness_mm']==3
+    with pytest.raises(InputError):project_view(root,2)
+    with pytest.raises(InputError,match='absent'):project_view(root,1,'not-a-calculation')
+
+
+def save_result(folder):
+    folder.mkdir(parents=True);mesh,fields=fixture()
+    write_json(folder/'mesh.json',mesh);write_json(folder/'fields.json',fields)
+    write_json(folder/'run.json',{'execution_status':'completed','solver':'aster','numerical_status':'insufficient',
+       'qualification_status':'not_evaluated','physical_sha256':'example','artifacts':{'mesh':'mesh.json','fields':'fields.json'},
+       'case':{'width_mm':10,'height_mm':20,'thickness_mm':2,'loads':{'gravity_m_s2':[0,-9.81,0]}},
+       'results':{'mass_kg':.00157,'max_von_mises_MPa':16,'max_displacement_mm':.1}})
+    manifest(folder)
+
+
+def test_manifest_completeness_and_results_not_silently_replaced(tmp_path):
+    folder=tmp_path/'run';save_result(folder)
+    view=result_payload(folder)
+    assert view['numerical_status']=='insufficient'
+    assert view['self_weight_force_N']==pytest.approx([0,-.00157*9.81,0])
+    (folder/'fields.json').write_text('{}')
+    with pytest.raises(InputError,match='modifié'):result_payload(folder)
+
+
+def test_study_selects_final_level_and_refuses_incomplete_study(tmp_path):
+    from oxypanel.mechanical_case import digest
+    source=tmp_path/'source.svg';source.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 20"><path d="M0 0H10V20H0Z"/></svg>')
+    root=tmp_path/'project';projects.new_project(root,source,{'panel_width_mm':10,'panel_height_mm':20,'tolerance_mm':.01})
+    p=projects.analyze_project(root)['project'];folder=root/'calculations'/'test'/'result'
+    save_result(folder/'level-1');save_result(folder/'level-2')
+    study={'execution_status':'completed','numerical_status':'not_converged','runs':[
+        {'directory':'level-1','execution_status':'completed'}, {'directory':'level-2','execution_status':'completed'}]}
+    write_json(folder/'study.json',study);manifest(folder)
+    p['history']=[{'id':'test','panel':1,'directory':'calculations/test','study':True,'revision':p['active_revision'],
+                   'configuration_sha256':digest({'settings':p['settings'],'mechanical':p['mechanical']})}]
+    projects.save(root,p)
+    view=project_view(root,1,'test');assert view['study_level']==2
+    assert view['numerical_status']=='not_converged' and view['current']
+    study['execution_status']='failed';write_json(folder/'study.json',study);manifest(folder)
+    with pytest.raises(InputError,match='inachevée'):project_view(root,1,'test')
+
+
+@pytest.mark.docker
+def test_real_calculix_project_stress_map_matches_report(tmp_path):
+    source=tmp_path/'source.svg';source.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200"><path d="M0 0H100V200H0Z"/></svg>')
+    root=tmp_path/'project';projects.new_project(root,source,{'panel_width_mm':100,'panel_height_mm':200})
+    projects.analyze_project(root);snap=projects.calculate_project(root,1,'calculix',study=False);run=snap['runs'][0]
+    view=project_view(root,1,run['id'])
+    assert view['current'] and view['stress']['max_MPa']==pytest.approx(run['results']['max_von_mises_MPa'])
+    assert view['mass_kg']==pytest.approx(run['results']['mass_kg'])

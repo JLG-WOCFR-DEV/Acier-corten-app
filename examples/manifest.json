@@ -52,5 +52,29 @@
     "source": "09-raster.png",
     "panels": 1,
     "expected_geometry": "any"
+  },
+  {
+    "name": "10-privacy-leaves",
+    "source": "10-privacy-leaves.svg",
+    "panels": 1,
+    "expected_geometry": "any",
+    "category": "privacy-screen foliage",
+    "original_geometry": true
+  },
+  {
+    "name": "11-privacy-fronds",
+    "source": "11-privacy-fronds.svg",
+    "panels": 1,
+    "expected_geometry": "any",
+    "category": "privacy-screen foliage",
+    "original_geometry": true
+  },
+  {
+    "name": "12-privacy-triptych",
+    "source": "12-privacy-triptych.svg",
+    "panels": 3,
+    "expected_geometry": "any",
+    "category": "privacy-screen foliage",
+    "original_geometry": true
   }
 ]

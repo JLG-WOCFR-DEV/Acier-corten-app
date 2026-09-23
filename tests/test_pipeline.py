@@ -175,6 +175,7 @@ def test_png_pipeline_has_correct_polarity_and_keeps_hole(tmp_path):
     assert r["panels"][0]["dxf_roundtrip"]["passed"]
 
 
+@pytest.mark.mesh
 def test_native_mesh_preserves_plate_and_supports(tmp_path):
     """Exercise the real Gmsh binding, including the Linux ARM system fallback."""
     import subprocess

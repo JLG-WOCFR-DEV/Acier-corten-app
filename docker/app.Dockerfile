@@ -1,6 +1,6 @@
 FROM python:3.12-slim-bookworm AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libglu1-mesa libgomp1 libxrender1 libxcursor1 libxinerama1 libsm6 libxext6 \
+    libgl1 libglu1-mesa libxft2 libfontconfig1 libgomp1 libxrender1 libxcursor1 libxinerama1 libsm6 libxext6 \
     && if [ "$(dpkg --print-architecture)" = arm64 ]; then apt-get install -y --no-install-recommends python3-gmsh; fi \
     && rm -rf /var/lib/apt/lists/*
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 XDG_CACHE_HOME=/tmp/acier-corten-cache

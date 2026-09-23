@@ -1,0 +1,40 @@
+{
+  "date": "2026-09-23",
+  "platform": "Linux x86_64",
+  "baseline_commit": "cde649ed96630a0f3add30d491dbafd54c4411bc",
+  "tests": [
+    {
+      "command": ".venv/bin/python -m pytest -q -m \"not docker and not campaign\"",
+      "passed": 163,
+      "deselected": 10,
+      "seconds": 9.1
+    },
+    {
+      "command": ".venv/bin/python -m pytest -q --run-docker -m docker",
+      "passed": 8,
+      "deselected": 165,
+      "seconds": 40.03
+    },
+    {
+      "command": ".venv/bin/python -m pytest -q --run-campaign -m campaign",
+      "passed": 2,
+      "deselected": 171,
+      "seconds": 1.28
+    },
+    {
+      "command": "npm --prefix desktop test",
+      "passed": 24
+    },
+    {
+      "command": "cargo test --locked -j 2 --features custom-protocol --manifest-path desktop/src-tauri/Cargo.toml",
+      "passed": 1
+    }
+  ],
+  "frontend_build": "passed",
+  "full_convergence_campaign_rerun": false,
+  "interactive_ui_validation": "not_executed_browser_client_blocked_local_preview",
+  "mac_arm_validated": false,
+  "qualification_status": "not_evaluated",
+  "actual_model": null,
+  "tokens": null
+}

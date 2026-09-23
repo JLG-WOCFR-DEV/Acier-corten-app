@@ -16,13 +16,22 @@ La construction sélectionne automatiquement l'architecture native. Le script ex
 
 Les sorties passent par `docker cp` pour fonctionner aussi avec les volumes macOS qui ne sont pas partagés dans Colima. Aucun port n'est ouvert et le conteneur d'essai est supprimé après copie.
 
+L'image minimale doit installer explicitement `libgl1`, `libxft2` et `libfontconfig1`, en plus des autres bibliothèques listées dans le Dockerfile. Leur absence empêchait le chargement du Gmsh PyPI sur Linux x86 (`libGL.so.1`, puis `libXft.so.2` et `libfontconfig.so.1` introuvables). Ce défaut de dépendances Docker est distinct du problème d'émulation Code_Aster sur ARM décrit plus bas.
+
+Pour vérifier aussi les tests dans l'image construite :
+
+```sh
+docker build --target test -f docker/app.Dockerfile -t acier-corten-app:test .
+docker run --rm --network none acier-corten-app:test python -m pytest -q
+```
+
 ## Installation native Debian / Ubuntu
 
 Python 3.12 est utilisé dans l'image et les vérifications Linux. Python 3.12 à 3.14 est déclaré dans le paquet ; toutes les combinaisons de versions et distributions ne sont pas testées.
 
 ```sh
 sudo apt-get update
-sudo apt-get install -y python3-venv python3-pip libglu1-mesa libgomp1 libxrender1 libxcursor1 libxinerama1 libsm6 libxext6
+sudo apt-get install -y python3-venv python3-pip libgl1 libglu1-mesa libxft2 libfontconfig1 libgomp1 libxrender1 libxcursor1 libxinerama1 libsm6 libxext6
 if [ "$(uname -m)" = aarch64 ]; then sudo apt-get install -y python3-gmsh; fi
 python3 --version
 python3 -m venv .venv
@@ -87,7 +96,7 @@ Le 20 septembre, ce calcul a effectivement produit les tables sur Linux x86 nati
 
 Vérifié localement le 20 septembre 2026 : **38 tests passent sur macOS ARM et dans l'image Linux ARM native**, et les **neuf cas de démonstration passent sous Linux ARM**, avec export puis copie des rapports par `scripts/docker-demo.sh`. Le motif dense demande environ 18 s dans cette VM ; les deux maillages de mauvaise qualité restent signalés. Ces observations ne valent pas encore vérification de tous les systèmes Linux.
 
-Le workflow **Linux x86 and ARM** lance les tests, la démonstration avec maillage et les trois calculs CalculiX sur deux runners Linux natifs : `ubuntu-24.04` et `ubuntu-24.04-arm`. Les résultats sont téléchargeables comme artefacts pendant sept jours. GitHub confirme la [disponibilité des runners ARM pour les dépôts privés](https://github.blog/changelog/2026-01-29-arm64-standard-runners-are-now-available-in-private-repositories/).
+Le workflow **Linux x86 and ARM** lance les tests, la démonstration avec maillage et les trois calculs CalculiX sur deux runners Linux natifs : `ubuntu-24.04` et `ubuntu-24.04-arm`. Il vérifie aussi les tests et la démonstration dans l'image Docker construite pour chaque architecture : les bibliothèques déjà présentes sur le runner ne doivent pas masquer une dépendance manquante dans le conteneur. Les résultats sont téléchargeables comme artefacts pendant sept jours. GitHub confirme la [disponibilité des runners ARM pour les dépôts privés](https://github.blog/changelog/2026-01-29-arm64-standard-runners-are-now-available-in-private-repositories/).
 
 Les deux parcours Linux ont effectivement réussi lors de la [première exécution GitHub](https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/35474189099) : tests, neuf cas et trois calculs CalculiX sur chaque architecture.
 

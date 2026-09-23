@@ -1,0 +1,253 @@
+{
+  "purpose": "artificial_static_cases_not_material_qualification_or_fatigue_life",
+  "pressure_MPa": 0.1,
+  "cycles_metadata_only": 100000,
+  "study": false,
+  "runs": [
+    {
+      "id": "calculation-5ea6a7f09949",
+      "solver": "calculix",
+      "thickness_mm": 3,
+      "mass_kg": 0.23550000000000001,
+      "max_displacement_mm": 0.02422504,
+      "max_von_mises_MPa": 18.335640916786495,
+      "model_assessment": {
+        "schema_version": 1,
+        "status": "review_required",
+        "yield": {
+          "status": "below_supplied_limit",
+          "strength_MPa": 235,
+          "stress_MPa": 18.335640916786495,
+          "ratio": 0.07802400390121914,
+          "source": "Valeur fictive de démonstration 235 MPa ; aucune nuance ni certification réelle",
+          "thickness_range_mm": [
+            1,
+            3
+          ],
+          "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+        },
+        "geometric": {
+          "status": "no_alert",
+          "max_normal_mm": 0.02422504,
+          "deflection_over_thickness": 0.008075013333333334,
+          "indicative_threshold": 0.2,
+          "normative": false
+        },
+        "fatigue": {
+          "status": "requires_assessment",
+          "application": "repeated",
+          "cycles": 100000,
+          "life_cycles": null
+        },
+        "permanent_set": {
+          "status": "not_computed",
+          "residual_displacement_mm": null
+        },
+        "buckling": {
+          "status": "not_assessed"
+        },
+        "qualification_status": "not_evaluated",
+        "messages": [
+          "Charge répétée : fatigue à évaluer, même sous la limite élastique. Le nombre de cycles ne suffit pas à calculer une durée de vie."
+        ],
+        "limitations": [
+          "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+          "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+          "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+        ]
+      },
+      "numerical_status": "satisfactory"
+    },
+    {
+      "id": "calculation-9b2393f02841",
+      "solver": "aster",
+      "thickness_mm": 3,
+      "mass_kg": 0.23550000000000001,
+      "max_displacement_mm": 0.024398,
+      "max_von_mises_MPa": 30.047320823009056,
+      "model_assessment": {
+        "schema_version": 1,
+        "status": "review_required",
+        "yield": {
+          "status": "below_supplied_limit",
+          "strength_MPa": 235,
+          "stress_MPa": 30.047320823009056,
+          "ratio": 0.12786093967237896,
+          "source": "Valeur fictive de démonstration 235 MPa ; aucune nuance ni certification réelle",
+          "thickness_range_mm": [
+            1,
+            3
+          ],
+          "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+        },
+        "geometric": {
+          "status": "no_alert",
+          "max_normal_mm": 0.024398,
+          "deflection_over_thickness": 0.008132666666666667,
+          "indicative_threshold": 0.2,
+          "normative": false
+        },
+        "fatigue": {
+          "status": "requires_assessment",
+          "application": "repeated",
+          "cycles": 100000,
+          "life_cycles": null
+        },
+        "permanent_set": {
+          "status": "not_computed",
+          "residual_displacement_mm": null
+        },
+        "buckling": {
+          "status": "not_assessed"
+        },
+        "qualification_status": "not_evaluated",
+        "messages": [
+          "Charge répétée : fatigue à évaluer, même sous la limite élastique. Le nombre de cycles ne suffit pas à calculer une durée de vie."
+        ],
+        "limitations": [
+          "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+          "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+          "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+        ]
+      },
+      "numerical_status": "satisfactory"
+    },
+    {
+      "id": "calculation-417a48eaecca",
+      "solver": "calculix",
+      "thickness_mm": 1,
+      "mass_kg": 0.0785,
+      "max_displacement_mm": 0.644857,
+      "max_von_mises_MPa": 164.5576866483407,
+      "model_assessment": {
+        "schema_version": 1,
+        "status": "review_required",
+        "yield": {
+          "status": "below_supplied_limit",
+          "strength_MPa": 235,
+          "stress_MPa": 164.5576866483407,
+          "ratio": 0.7002454750993221,
+          "source": "Valeur fictive de démonstration 235 MPa ; aucune nuance ni certification réelle",
+          "thickness_range_mm": [
+            1,
+            3
+          ],
+          "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+        },
+        "geometric": {
+          "status": "review_required",
+          "max_normal_mm": 0.644857,
+          "deflection_over_thickness": 0.644857,
+          "indicative_threshold": 0.2,
+          "normative": false
+        },
+        "fatigue": {
+          "status": "requires_assessment",
+          "application": "repeated",
+          "cycles": 100000,
+          "life_cycles": null
+        },
+        "permanent_set": {
+          "status": "not_computed",
+          "residual_displacement_mm": null
+        },
+        "buckling": {
+          "status": "not_assessed"
+        },
+        "qualification_status": "not_evaluated",
+        "messages": [
+          "Flèche normale supérieure à 0,2 épaisseur : examiner la non-linéarité géométrique. Ce seuil indicatif ne prouve pas une plastification.",
+          "Charge répétée : fatigue à évaluer, même sous la limite élastique. Le nombre de cycles ne suffit pas à calculer une durée de vie."
+        ],
+        "limitations": [
+          "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+          "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+          "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+        ]
+      },
+      "numerical_status": "satisfactory"
+    },
+    {
+      "id": "calculation-f622eb0a8ec3",
+      "solver": "aster",
+      "thickness_mm": 1,
+      "mass_kg": 0.0785,
+      "max_displacement_mm": 0.658747,
+      "max_von_mises_MPa": 270.4258874070815,
+      "model_assessment": {
+        "schema_version": 1,
+        "status": "beyond_elastic_model",
+        "yield": {
+          "status": "limit_reached",
+          "strength_MPa": 235,
+          "stress_MPa": 270.4258874070815,
+          "ratio": 1.1507484570514108,
+          "source": "Valeur fictive de démonstration 235 MPa ; aucune nuance ni certification réelle",
+          "thickness_range_mm": [
+            1,
+            3
+          ],
+          "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+        },
+        "geometric": {
+          "status": "review_required",
+          "max_normal_mm": 0.658747,
+          "deflection_over_thickness": 0.658747,
+          "indicative_threshold": 0.2,
+          "normative": false
+        },
+        "fatigue": {
+          "status": "requires_assessment",
+          "application": "repeated",
+          "cycles": 100000,
+          "life_cycles": null
+        },
+        "permanent_set": {
+          "status": "not_computed",
+          "residual_displacement_mm": null
+        },
+        "buckling": {
+          "status": "not_assessed"
+        },
+        "qualification_status": "not_evaluated",
+        "messages": [
+          "Le calcul élastique atteint ou dépasse la limite renseignée : plastification possible. La redistribution des contraintes et le pli permanent exigent un calcul élastoplastique avec déchargement.",
+          "Flèche normale supérieure à 0,2 épaisseur : examiner la non-linéarité géométrique. Ce seuil indicatif ne prouve pas une plastification.",
+          "Charge répétée : fatigue à évaluer, même sous la limite élastique. Le nombre de cycles ne suffit pas à calculer une durée de vie."
+        ],
+        "limitations": [
+          "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+          "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+          "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+        ]
+      },
+      "numerical_status": "satisfactory"
+    }
+  ],
+  "python_tests": {
+    "passed": 130,
+    "seconds": 18.81
+  },
+  "render_geometry_tests": 5,
+  "physical_qualification": "not_evaluated",
+  "plasticity_simulated": false,
+  "fatigue_life_calculated": false,
+  "native_render": {
+    "status": "rendered",
+    "solver": "aster",
+    "triangles": 2044
+  },
+  "browser_checks": [
+    "yield warning at 1 mm",
+    "different historical 3 mm mass and stress retained",
+    "fixed ratio color scale",
+    "real deformation x1",
+    "explicit visual amplification x15 without changed stresses",
+    "material source and thickness range fields",
+    "repeated load and metadata-only cycle count"
+  ],
+  "sources": [
+    "https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1017-93_VOL1.pdf",
+    "https://www.open.edu/openlearn/mod/oucontent/view.php?id=18349&printable=1"
+  ]
+}

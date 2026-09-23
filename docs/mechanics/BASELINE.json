@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "reference_commit": "cde649ed96630a0f3add30d491dbafd54c4411bc",
+  "date": "2026-09-20",
+  "platform": "Linux x86_64",
+  "historical_tests_passed": 43,
+  "gmsh": "4.15.2",
+  "calculix": "2.20",
+  "aster": "18.01.00",
+  "beam_mm": [
+    30,
+    300,
+    3
+  ],
+  "pressure_MPa": 1e-05,
+  "historical_calculix_displacements_mm": [
+    0.02099873,
+    0.02108434,
+    0.02112752
+  ],
+  "historical_aster_15mm_displacement_magnitude_mm": 0.0211157,
+  "evidence_directory": "artifacts/verification-linux-x86-20260920",
+  "initial_docker_issue": "missing libGL.so.1, libXft.so.2 and fontconfig; packages libgl1/libxft2/libfontconfig1 added",
+  "arm": "Code_Aster x86 emulation excluded; no native Mac validation of this increment"
+}

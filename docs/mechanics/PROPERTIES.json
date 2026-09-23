@@ -1,0 +1,334 @@
+{
+  "schema_version": 1,
+  "qualification_status": "not_evaluated",
+  "checks": [
+    {
+      "case": "square",
+      "solver": "aster",
+      "check": "linearity",
+      "factor": -1,
+      "relative_error": 0.0,
+      "passed": true,
+      "scope": "Linéarité à maillage fixe ; précision analytique évaluée séparément dans étude convergée"
+    },
+    {
+      "case": "square",
+      "solver": "aster",
+      "check": "linearity",
+      "factor": 2,
+      "relative_error": 3.2597660383979818e-06,
+      "passed": true,
+      "scope": "Linéarité à maillage fixe ; précision analytique évaluée séparément dans étude convergée"
+    },
+    {
+      "case": "square",
+      "solver": "aster",
+      "check": "oriented_gravity",
+      "passed": true
+    },
+    {
+      "case": "square",
+      "solver": "aster",
+      "check": "symmetry",
+      "field_relative_error": 0.00025833807723636833,
+      "edge_reactions_N": [
+        -0.22503167999999998,
+        -0.22503601000000004,
+        -0.22496355999999998,
+        -0.22496881
+      ],
+      "reaction_relative_error": 5.833333333346866e-06,
+      "convention": "réaction transverse par bord ; demi-contribution des coins à chaque bord adjacent",
+      "passed": true
+    },
+    {
+      "case": "square",
+      "solver": "calculix",
+      "check": "linearity",
+      "factor": -1,
+      "relative_error": 0.0,
+      "passed": true,
+      "scope": "Linéarité à maillage fixe ; précision analytique évaluée séparément dans étude convergée"
+    },
+    {
+      "case": "square",
+      "solver": "calculix",
+      "check": "linearity",
+      "factor": 2,
+      "relative_error": 3.289502422228218e-07,
+      "passed": true,
+      "scope": "Linéarité à maillage fixe ; précision analytique évaluée séparément dans étude convergée"
+    },
+    {
+      "case": "square",
+      "solver": "calculix",
+      "check": "oriented_gravity",
+      "passed": true
+    },
+    {
+      "case": "square",
+      "solver": "calculix",
+      "check": "symmetry",
+      "field_relative_error": 0.0002575478412085238,
+      "edge_reactions_N": [
+        -0.22498036958055645,
+        -0.22502335124015901,
+        -0.22496268660955707,
+        -0.22503359305220952
+      ],
+      "reaction_relative_error": 7.8784936280502e-05,
+      "convention": "réaction transverse par bord ; demi-contribution des coins à chaque bord adjacent",
+      "passed": true
+    },
+    {
+      "case": "perforated",
+      "solver": "aster",
+      "check": "linearity",
+      "factor": -1,
+      "relative_error": 0.0,
+      "passed": true,
+      "scope": "Linéarité à maillage fixe ; précision analytique évaluée séparément dans étude convergée"
+    },
+    {
+      "case": "perforated",
+      "solver": "aster",
+      "check": "linearity",
+      "factor": 2,
+      "relative_error": 1.2332211960935494e-06,
+      "passed": true,
+      "scope": "Linéarité à maillage fixe ; précision analytique évaluée séparément dans étude convergée"
+    },
+    {
+      "case": "perforated",
+      "solver": "aster",
+      "check": "oriented_gravity",
+      "passed": true
+    },
+    {
+      "case": "perforated",
+      "solver": "calculix",
+      "check": "linearity",
+      "factor": -1,
+      "relative_error": 0.0,
+      "passed": true,
+      "scope": "Linéarité à maillage fixe ; précision analytique évaluée séparément dans étude convergée"
+    },
+    {
+      "case": "perforated",
+      "solver": "calculix",
+      "check": "linearity",
+      "factor": 2,
+      "relative_error": 1.25807612692848e-07,
+      "passed": true,
+      "scope": "Linéarité à maillage fixe ; précision analytique évaluée séparément dans étude convergée"
+    },
+    {
+      "case": "perforated",
+      "solver": "calculix",
+      "check": "oriented_gravity",
+      "passed": true
+    }
+  ],
+  "variants": [
+    {
+      "thickness_mm": 2,
+      "execution_status": "completed",
+      "numerical_status": "satisfactory",
+      "results": {
+        "solver_version": "18.01.00",
+        "units": "mm,N,MPa,s",
+        "coordinates": "X right, Y up, Z normal",
+        "max_displacement_mm": 0.00141121,
+        "min_uz_mm": 0.0,
+        "max_uz_mm": 0.00141121,
+        "normal_displacement_thickness_ratio": 0.000705605,
+        "mass_kg": 2.5046758410406094,
+        "applied_force_N": [
+          0.0,
+          0.0,
+          1.5953349305991134
+        ],
+        "applied_moment_Nmm": [
+          475.18939468971956,
+          -239.30023958986766,
+          0.0
+        ],
+        "reaction_force_N": [
+          0.0,
+          0.0,
+          -1.5953351400000007
+        ],
+        "reaction_moment_Nmm": [
+          -475.1894487997453,
+          239.3002607099504,
+          0.0
+        ],
+        "balance": {
+          "force_residual_N": [
+            0.0,
+            0.0,
+            -2.0940088729659578e-07
+          ],
+          "moment_residual_Nmm": [
+            -5.411002575783641e-05,
+            2.1120082749348512e-05,
+            0.0
+          ],
+          "force_scale_N": 1.5953349305991142,
+          "moment_scale_Nmm": 1070.1832055098587,
+          "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+          "relative_force_error": 1.3125826011842986e-07,
+          "relative_moment_error": 5.4276441813549014e-08,
+          "tolerance": 0.01,
+          "passed": true
+        },
+        "max_von_mises_MPa": 0.09812119913140432,
+        "stress_method": "EFGE_ELNO, moyenne nodale ; contraintes planes reconstruites N/t ± 6M/t² aux deux faces ; repère coque X/Y",
+        "warnings": [
+          "Modèle élastique linéaire expérimental ; cadre, fixations, vent réglementaire et résistance non qualifiés.",
+          "Les maxima de contraintes dépendent de l’extraction et des singularités ; aucune conclusion de résistance."
+        ],
+        "numerical_status": "satisfactory",
+        "numerical_scope": "completeness_finiteness_global_balance_only; convergence requires a study",
+        "prescribed_displacements_checked": true
+      },
+      "solver_seconds": 17.06663168402156,
+      "directory": "perforated-aster-thickness-2",
+      "note": "Calcul isolé de comparaison ; la convergence propre à chaque épaisseur reste à étudier"
+    },
+    {
+      "thickness_mm": 4,
+      "execution_status": "completed",
+      "numerical_status": "satisfactory",
+      "results": {
+        "solver_version": "18.01.00",
+        "units": "mm,N,MPa,s",
+        "coordinates": "X right, Y up, Z normal",
+        "max_displacement_mm": 0.000176401,
+        "min_uz_mm": 0.0,
+        "max_uz_mm": 0.000176401,
+        "normal_displacement_thickness_ratio": 4.410025e-05,
+        "mass_kg": 5.009351682081219,
+        "applied_force_N": [
+          0.0,
+          0.0,
+          1.5953349305991134
+        ],
+        "applied_moment_Nmm": [
+          475.18939468971956,
+          -239.30023958986766,
+          0.0
+        ],
+        "reaction_force_N": [
+          0.0,
+          0.0,
+          -1.5953351400000007
+        ],
+        "reaction_moment_Nmm": [
+          -475.1894487997453,
+          239.3002607099504,
+          0.0
+        ],
+        "balance": {
+          "force_residual_N": [
+            0.0,
+            0.0,
+            -2.0940088729659578e-07
+          ],
+          "moment_residual_Nmm": [
+            -5.411002575783641e-05,
+            2.1120082749348512e-05,
+            0.0
+          ],
+          "force_scale_N": 1.5953349305991142,
+          "moment_scale_Nmm": 1070.1832055098587,
+          "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+          "relative_force_error": 1.3125826011842986e-07,
+          "relative_moment_error": 5.4276441813549014e-08,
+          "tolerance": 0.01,
+          "passed": true
+        },
+        "max_von_mises_MPa": 0.02453029978285108,
+        "stress_method": "EFGE_ELNO, moyenne nodale ; contraintes planes reconstruites N/t ± 6M/t² aux deux faces ; repère coque X/Y",
+        "warnings": [
+          "Modèle élastique linéaire expérimental ; cadre, fixations, vent réglementaire et résistance non qualifiés.",
+          "Les maxima de contraintes dépendent de l’extraction et des singularités ; aucune conclusion de résistance."
+        ],
+        "numerical_status": "satisfactory",
+        "numerical_scope": "completeness_finiteness_global_balance_only; convergence requires a study",
+        "prescribed_displacements_checked": true
+      },
+      "solver_seconds": 16.18251564798993,
+      "directory": "perforated-aster-thickness-4",
+      "note": "Calcul isolé de comparaison ; la convergence propre à chaque épaisseur reste à étudier"
+    },
+    {
+      "thickness_mm": 5,
+      "execution_status": "completed",
+      "numerical_status": "satisfactory",
+      "results": {
+        "solver_version": "18.01.00",
+        "units": "mm,N,MPa,s",
+        "coordinates": "X right, Y up, Z normal",
+        "max_displacement_mm": 9.03174e-05,
+        "min_uz_mm": 0.0,
+        "max_uz_mm": 9.03174e-05,
+        "normal_displacement_thickness_ratio": 1.806348e-05,
+        "mass_kg": 6.261689602601524,
+        "applied_force_N": [
+          0.0,
+          0.0,
+          1.5953349305991134
+        ],
+        "applied_moment_Nmm": [
+          475.18939468971956,
+          -239.30023958986766,
+          0.0
+        ],
+        "reaction_force_N": [
+          0.0,
+          0.0,
+          -1.5953351400000007
+        ],
+        "reaction_moment_Nmm": [
+          -475.1894487997453,
+          239.3002607099504,
+          0.0
+        ],
+        "balance": {
+          "force_residual_N": [
+            0.0,
+            0.0,
+            -2.0940088729659578e-07
+          ],
+          "moment_residual_Nmm": [
+            -5.411002575783641e-05,
+            2.1120082749348512e-05,
+            0.0
+          ],
+          "force_scale_N": 1.5953349305991142,
+          "moment_scale_Nmm": 1070.1832055098587,
+          "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+          "relative_force_error": 1.3125826011842986e-07,
+          "relative_moment_error": 5.4276441813549014e-08,
+          "tolerance": 0.01,
+          "passed": true
+        },
+        "max_von_mises_MPa": 0.01569939186102469,
+        "stress_method": "EFGE_ELNO, moyenne nodale ; contraintes planes reconstruites N/t ± 6M/t² aux deux faces ; repère coque X/Y",
+        "warnings": [
+          "Modèle élastique linéaire expérimental ; cadre, fixations, vent réglementaire et résistance non qualifiés.",
+          "Les maxima de contraintes dépendent de l’extraction et des singularités ; aucune conclusion de résistance."
+        ],
+        "numerical_status": "satisfactory",
+        "numerical_scope": "completeness_finiteness_global_balance_only; convergence requires a study",
+        "prescribed_displacements_checked": true
+      },
+      "solver_seconds": 16.262361086002784,
+      "directory": "perforated-aster-thickness-5",
+      "note": "Calcul isolé de comparaison ; la convergence propre à chaque épaisseur reste à étudier"
+    }
+  ],
+  "passed": true,
+  "audit_note": "Condition de recette rectifiée : la linéarité au maillage grossier ne dépend pas de son écart analytique. Aucun résultat solveur modifié."
+}

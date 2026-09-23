@@ -1,73 +1,107 @@
-# Bilan du premier incrément exécuté
+# Bilan d'implémentation — 20 septembre 2026
 
-19 septembre 2026 — environnement macOS ARM64, Python 3.14.6, Linux via Docker/Colima. Les mesures ci-dessous proviennent des fichiers conservés dans `artifacts/`. Elles concernent des fixtures synthétiques, sans acceptation atelier ni qualification mécanique.
+**Bilan consolidé du 23 septembre 2026 :** [état de l'application, bugs corrigés et limites](docs/implementation/BILAN_2026-09-23.md). Validation actuelle : 173 tests Python en trois sélections disjointes, 24 tests frontend et 1 test Rust réussis. L'historique ci-dessous reste daté ; les états IF du journal précédent ne valent pas validation de tous les critères de livraison.
 
-## Résultat livré
+**Note du 22 septembre 2026, après exécution partielle :** le comparateur d'épaisseurs est dans le worker et l'interface. Les chiffres de cette journée sont dans [artifacts/iforge-roadmap/IF1-r1/summary.json](artifacts/iforge-roadmap/IF1-r1/summary.json) et le [journal](docs/implementation/grok-worklog.jsonl). Sur une plaque 100×80 mm, maille initiale 50 mm, les masses Aster suivent l'épaisseur ; l'étude de convergence 2 et 3 mm se termine avec l'état numérique `not_converged`. CalculiX 2 et 3 mm utilise une autre extraction de contraintes. Qualification physique : non évaluée. L'inspection 3D ajoute les vues nommées, la projection orthographique, la coupe X/Y/Z, la référence non déformée, la sonde en mm et MPa et une capture annotée. Le motif paramétrique ajoute une grille de trous ronds ou de fentes à la recette, avec gradient de rayon, bordure provisoire et rejet des ponts trop fins. Un calcul CalculiX isolé a été exécuté sur un panneau ajouré. Trois écrans d’intimité à feuillage original complètent le corpus : feuilles alternées à 33,8 % d’ouverture, frondes à 26,3 %, et un triptyque dont les feuilles grandissent vers le bas. Ce ne sont pas des fichiers de fournisseurs. La palette de commandes, les largeurs de panneaux mémorisées et le cache d’extrusion du feuillage sont dans l’interface. Dans l’application native, un lot Code_Aster de 1 et 1,5 mm a été lancé, annulé, repris jusqu’au bout et comparé. Sur une plaque fendue, le pont par défaut a été appliqué, le dossier de revue a été écrit, puis le projet corrigé a été rouvert. Le Mac n’a pas été testé. Ces ajouts ne calculent ni pli permanent ni fatigue, et un ajourage plus grand n’y est pas traité comme une charge de vent plus faible. Les résultats antérieurs ci-dessous conservent leurs dates.
 
-Le worker fonctionne en ligne de commande : PNG/JPEG → silhouette SVG → géométrie en mm → découpage en 1 à 3 panneaux → contrôles → DXF exporté puis relu → rapport HTML/JSON. Il calcule la masse et la longueur de coupe, bloque les îlots détachés, signale des détails fins et peut produire un maillage Gmsh.
+**Note documentaire initiale du 22 septembre 2026 :** la [roadmap Grok 4.7](ROADMAP_GROK_4_7.md) et son [prompt de reprise](GROK_START.md) ont d'abord été préparés sans nouvelle campagne. Cette phrase décrit la rédaction du plan, pas l'exécution qui a suivi.
 
-**37 tests automatisés passent** sur les unités, masses, topologie, courbes, remplissages, entrées refusées, triptyques, DXF et PNG. Le rapport botanique a également été ouvert dans Chromium avec Playwright et contrôlé visuellement. Capture conservée localement dans `output/playwright/botanical-report.png`.
+La base géométrique est devenue un **moteur mécanique expérimental avec deux solveurs**, accompagné d'une première application Linux Tauri/React, de projets locaux, de corrections réversibles et d'un transport de calcul préparé pour SSH. Aucune qualification de montage réel n'est annoncée.
 
-[Ouvrir la démonstration](artifacts/demo-02/index.html) · [Mesures brutes](artifacts/demo-02/summary.json) · [Installer et reproduire](README.md).
+Référence d'exécution : [PLAN_EXECUTION.md](PLAN_EXECUTION.md). [Bilan historique conservé](docs/mechanics/BILAN_2026-09-19.md). La nouvelle recette Mac ARM, les connexions SSH réelles, les motifs clients, l'accès aux fournisseurs d'images et les données atelier restent à obtenir.
 
-## Géométrie, DXF et performance
+## Ajout : domaine élastique et chargement répété
 
-Neuf entrées produisent onze panneaux. Dix DXF de revue ont été exportés, relus et comparés avec succès dans la tolérance de 0,15 mm. Le cas contenant un îlot détaché ne reçoit aucun DXF. Huit des dix maillages exécutés passent les contrôles élémentaires ; deux sont refusés pour angles très petits.
+Limite élastique facultative avec source et plage d’épaisseurs, rapport σVM/limite, alerte flèche/épaisseur et information sur les cycles. Les limites physiques restent séparées des contrôles numériques. Aucun pli permanent ni durée de vie n’est inventé. Alertes dans le rapport, l’interface et la carte 3D ; boutons de déformée ×1 et d’amplification explicite.
 
-| Cas | Temps total observé, maillage inclus | Résultat notable |
-|---|---:|---|
-| Plaque pleine | 0,28 s | Masse analytique 38,151 kg à 900 × 1 800 × 3 mm ; maillage accepté |
-| Trous ronds | 0,98 s | 20 960 triangles ; DXF relu |
-| Botanique | 0,27 s | DXF relu ; maillage refusé, angle minimal 0,177° |
-| Îlot détaché | < 0,01 s | Géométrie rejetée ; aucun DXF |
-| Pont fin | 0,21 s | Avertissement géométrique ; maillage accepté ne levant pas cet avertissement |
-| Fentes longues | 0,25 s | 3 520 triangles ; DXF relu |
-| Motif dense | 12,18 s | 120 348 triangles ; point de performance à améliorer |
-| Triptyque | 1,96 s | Trois DXF relus ; troisième maillage refusé, angle minimal 0,060° |
-| Image PNG | 0,53 s | Vectorisation, neuf évidements conservés, DXF relu et maillage |
+**130 tests Python et 5 tests Three.js réussis.** Quatre nouveaux calculs réels comparent 3 mm et 1 mm sous une pression d’essai, avec une limite matière fictive. À 1 mm, Code_Aster dépasse cette limite ; le maximum aux points de Gauss CalculiX reste dessous. Les deux signalent une flèche élevée et un besoin d’analyse de fatigue. Cette divergence de méthodes est explicitement conservée, sans conclusion de résistance ni de déformation permanente.
 
-Il s'agit d'une exécution par cas, pas d'un benchmark statistique ni d'un engagement de latence. Le temps comprend imports, contrôles, export/relecture et maillage ; les données du maillage sont détaillées séparément dans chaque rapport. Aucune conclusion GPU ne peut être tirée de ces seules mesures.
+[Mesures et interprétation détaillées](docs/mechanics/LIMITES_ELASTIQUES.md). Les propriétés du véritable acier de l’utilisateur restent à renseigner.
 
-Le seuil d'angle de 1° est un filtre expérimental, pas un critère suffisant de qualité éléments finis. Les deux refus sont conservés pour guider le travail sur le maillage ; le logiciel ne lisse pas automatiquement le dessin pour les masquer. Les règles de finesse restent provisoires et les SVG complexes provenant d'Illustrator ne sont pas encore couverts.
+## Ajout précédent : poids et contraintes en 3D
 
-## Première expérience mécanique : CalculiX
+Vue interactive Three.js dans Tauri : extrusion avec évidements, épaisseur réelle, masse en kg, poids de référence en N, carte de von Mises en MPa, sélection du calcul historique, rotation/zoom, survol, maillage et déformée amplifiée explicitement. Les résultats proviennent des fichiers conservés et contrôlés par manifeste.
 
-CalculiX 2.20, paquet Debian ARM64, a réellement exécuté trois calculs élastiques statiques. Bande pleine de **30 × 300 × 3 mm**, bord inférieur encastré, pression normale uniforme de **0,00001 MPa**, E = 210 000 MPa, ν = 0,3. Éléments coques S6 avec nœuds intermédiaires partagés. Poids propre, vent réel, assemblages, plasticité et procédé de découpe exclus de ce cas.
+Recette de cet ajout : **106 tests Python réussis**, **4 tests du rendu géométrique réussis**, compilation TypeScript/Vite et Rust. Deux nouveaux calculs réels avec poids propre vertical : masse **3,7570138 kg**, poids **36,843719 N**, contrôles élémentaires satisfaisants dans Code_Aster et CalculiX. Ce sont des calculs isolés, pas une nouvelle étude de convergence. Le démarrage natif confirme le chargement worker et le rendu WebGL de 32 628 triangles.
 
-| Taille de maille cible | Flèche maximale absolue | Écart à l'approximation poutre | Défaut de bilan des forces |
-|---|---:|---:|---:|
-| 15 mm | 0,02099873 mm | 2,01 % | 0,516 % |
-| 7,5 mm | 0,02108434 mm | 1,61 % | 0,328 % |
-| 3,75 mm | 0,02112752 mm | 1,40 % | 0,175 % |
+[Conventions, limites et commandes](docs/mechanics/VUE_3D.md). Preuves locales : `artifacts/view3d-delivery/`. Projet de démonstration : `artifacts/poids-contraintes-3d-project/`.
 
-La variation entre les deux derniers maillages est de **0,204 %**. La formule de poutre d'Euler–Bernoulli sous charge répartie donne ici 0,02142857 mm (`δ = 1,5 p L⁴ / E t³`). C'est une approximation de bande élancée, **pas la solution exacte du problème de coque de largeur finie avec effet de Poisson et encastrement**. Ces résultats sont encourageants pour l'intégration, mais ne qualifient ni le modèle ni un panneau Corten. Aucun seuil d'acceptation d'ingénierie n'a été approuvé avant ces essais ; les chiffres sont donc présentés comme observations.
+## Validation exécutée avant cet ajout
 
-[Résultats numériques extraits](artifacts/solver-study/calculix-summary.json). Jeux d'entrée, maillages, journaux, déplacements et réactions sont conservés sous `artifacts/solver-study/beam-*/`.
+- **100 tests réussis** sur Linux x86 : 43 tests historiques préservés, contrats, unités, groupes, parseurs, bilans, projets, corrections, paquets, solveurs réels, modèles singuliers, annulation et protocole distant détaché testé localement.
+- **93 tests rapides réussis dans l’image Docker reconstruite** sous Python 3.12 ; sept intégrations explicites sont laissées aux tests hôte.
+- La campagne de références finale retourne `reference_passed: true` ; elle vérifie bande, plaque analytique, comparaison, inversion, doublement, symétrie et gravité.
+- Quatre cas physiques ont une étude convergée dans les deux solveurs, avec leurs champs comparés à des positions communes.
+- **14 contrôles supplémentaires passent** sur plaque et panneau à trous : charges signées, gravité et symétrie du champ/réactions. Trois variantes d'épaisseur supplémentaires sont calculées.
+- Frontend TypeScript/React construit ; exécutable Linux Tauri compilé avec interface embarquée. Le démarrage réel produit `Worker doctor: completed` et `Worker open_project: completed` via le canal IPC ; la version finale est ouverte sur le projet de démonstration calculé.
+- Parcours projet testé avec vrai CalculiX : création → source copiée → analyse → calcul → export → réouverture → modification → résultat ancien signalé. Le rendu React a été inspecté dans le navigateur ; la recette native interactive complète n'est pas encore automatisée.
 
-## Comparaison Code_Aster : non achevée
+Les journaux de recette, compilation et démarrage sont conservés dans `artifacts/delivery-20260920/`.
 
-Deux difficultés de plateforme ont été observées :
+Commandes et preuves :
 
-1. L'image historique `codeastersolver/codeaster-seq`, épinglée au digest `55632a…24646`, possède une configuration pointant vers des fichiers absents. Journal conservé dans `artifacts/solver-study/beam-15/solver/aster/`.
-2. L'image Simvia 18.1.0, digest `4629a2…e4435`, trouve `run_aster` mais son Python plante avec un code 139 sous émulation x86 sur ce Mac ARM. Le conteneur d'essai a été arrêté après constat ; [diagnostic conservé](artifacts/solver-study/aster-platform-failure.json).
+```sh
+.venv/bin/python -m pytest -q --run-docker --run-campaign
+.venv/bin/python scripts/run_mechanical_campaign.py --out artifacts/nouvelle-campagne
+.venv/bin/python scripts/verify_mechanical_properties.py --reference-root artifacts/mechanical-final-001 --out artifacts/nouvelles-proprietes
+bash scripts/build-desktop.sh
+bash scripts/start-desktop.sh --project /chemin/du/projet
+```
 
-**Aucun résultat mécanique Code_Aster n'a été obtenu.** Le jeu DKT est préparé, mais son exécution complète et la comparaison intersolveurs restent à vérifier sur Linux x86 natif. Cela ne démontre pas une limitation intrinsèque de Code_Aster. Ne pas choisir définitivement CalculiX sur la seule facilité de lancement locale.
+Environnement : Linux x86_64, Python 3.14.7 local, Python 3.12 dans l'image applicative ; Gmsh 4.15.2, CalculiX 2.20, Code_Aster 18.01.00. Les versions frontend/Rust sont verrouillées dans leurs fichiers lock. Les versions, images, ressources et empreintes du moteur/cas sont enregistrées par calcul.
 
-## Incidents résolus et limites
+## Résultats mécaniques
 
-- VTracer 0.6.15 a planté avec les arguments nommés sous Python 3.14 ; l'appel positionnel fonctionne et le cas PNG est maintenant couvert par un test. La conversion native est isolée dans un processus avec délai maximal.
-- Les montages de dossiers `/Volumes/…` n'étaient pas visibles dans la VM Docker. Le runner utilise un flux d'archive contenant uniquement les fichiers d'essai, sans accès au projet complet ni au réseau.
-- Une sortie CalculiX sans fichier d'entrée peut retourner un code processus trompeur. Le runner exige aussi le marqueur de fin et l'absence d'erreur, puis le script de synthèse exige les tables de déplacement et de réaction.
-- Les versions principales Python sont épinglées ; `requirements.lock` décrit l'environnement exécuté. La chaîne de construction des conteneurs doit encore être figée et qualifiée pour une distribution professionnelle.
+Pression expérimentale uniforme de 10⁻⁵ MPa vers +Z, matériau générique E=210 000 MPa, ν=0,3, épaisseur 3 mm. Bande 30×300 mm encastrée en bas ; plaque carrée 300×300 mm simplement appuyée ; panneaux à trous et fentes réduits à 300×600 mm, pourtour idéal encastré.
 
-## Décision de suite
+| Cas | Flèche/pic Aster (mm) | Flèche/pic CalculiX (mm) | Écart relatif final | Niveaux Aster / CalculiX |
+|---|---:|---:|---:|---:|
+| beam | 0.0211344 | 0.02112752 | 0.0326 % | 3 / 3 |
+| square | 0.000633427 | 0.0006385591 | 0.8037 % | 4 / 4 |
+| perforated | 0.000415502 | 0.0004123036 | 0.7698 % | 3 / 3 |
+| slots | 0.00588259 | 0.005932073 | 0.8342 % | 3 / 4 |
 
-Continuer le prototype sur Mac. Prévoir Linux x86 CPU pour achever la comparaison Code_Aster avant toute décision GeForce. Les priorités sont désormais les **vrais motifs, les deux cas de maillage refusés, le profil atelier Oxymax et un montage mécanique défini**.
+Les pics ci-dessus sont les normes maximales des déplacements nodaux, dominées ici par Z. Les comparaisons conservent aussi les signes des champs. Les bilans de forces et moments passent les seuils de 1 %. La plaque nécessite un quatrième maillage pour satisfaire les critères sur le pic et le champ échantillonné.
 
-Tauri, la génération d'image par API, les corrections automatiques, les calculs sur panneaux perforés et les essais physiques restent dans la [roadmap IA / effort](PLAN_EXECUTION.md). Ce premier incrément est une preuve d'intégration partielle, pas la fin du jalon de faisabilité et encore moins une V1 commercialisable.
+Écart final au centre à la référence de Navier : **0,0795 % pour Code_Aster**, **0,7248 % pour CalculiX**. La double série analytique est elle-même testée pour sa convergence. Cette référence concerne uniquement la plaque mince pleine simplement appuyée, pas les panneaux ajourés ou encastrés.
 
-## Publication du 20 septembre 2026
+[Résumés numériques versionnés](docs/mechanics/VERIFICATION.json) · [Contrôles et variantes](docs/mechanics/PROPERTIES.json) · [Protocole physique et numérique](docs/mechanics/PROTOCOL.md).
 
-L’application se nomme désormais **Acier-corten-app**. Le guide [Linux / ARM](docs/LINUX_ARM.md) et les workflows GitHub complètent ce bilan historique. Les rapports du 19 septembre conservent leur ancien libellé OXYPANEL. Les maillages volumineux et certains fichiers temporaires restent locaux ; les scripts permettent de les régénérer.
+## Défauts trouvés et traités
 
-Mise à jour : 43 tests, les neuf cas de démonstration et CalculiX passent désormais sur les runners Linux x86 et ARM. Code_Aster a exécuté et exporté un premier calcul sur Linux x86 natif ; son intégration ARM reste bloquée par l'image scientifique x86 sous émulation. Résultats et liens des vérifications dans le guide Linux / ARM ci-dessus.
+1. **Docker x86** : dépendances graphiques manquantes pour Gmsh (`libGL`, `libXft`, fontconfig). Dockerfile et workflows corrigés ; la reconstruction initiale passait les 43 tests, puis 79 lors du développement. La recette finale de l'image est enregistrée séparément.
+2. **Signes de pression** : les conventions natives Aster/CalculiX différaient. Les nouveaux decks utilisent des forces nodales équivalentes intégrées, avec un même repère et des charges signées.
+3. **Contraintes DKT** : l'extraction directe de `SIEF_ELNO` échouait sur les sous-points. Les efforts généralisés sont extraits via `EFGE_ELNO` et la reconstruction aux faces est décrite.
+4. **Appuis quadratiques** : un milieu d'arête intérieure joignant deux nœuds de bord ne doit pas être encastré. Seules les vraies arêtes de bord sont retenues.
+5. **Modèle singulier CalculiX** : peut finir sans message d'erreur, avec déplacements de plusieurs millions de mm. Contrôler uniquement le diagnostic et une somme globale de forces aurait accepté ce défaut. Le moteur contrôle désormais les déplacements imposés, les forces libres et les réactions des seuls appuis, avec couples dans l'épaisseur.
+6. **Anciennes sorties** : les dossiers de calcul sont neufs, les tables complètes sont exigées et les manifests vérifiés avant comparaison. Un échec ne récupère aucun succès antérieur.
+7. **Recette de linéarité** : le maillage grossier peut être linéaire tout en restant imprécis analytiquement. Les critères ont été séparés ; la symétrie finale utilise le maillage convergé. Les seuils numériques n'ont pas été abaissés.
+8. **Fin de calcul distant** : le résumé pouvait être visible avant le manifeste. Le statut attend maintenant les preuves finales ; les JSON sont écrits atomiquement.
+9. **Affichage Linux** : Wayland renvoyait une erreur de protocole et le transfert GBM échouait. Le lanceur vérifié utilise XWayland et désactive DMA-BUF pour ce seul processus. Aucune configuration du bureau n'a été modifiée.
+
+## Maillage dense, refus et limites
+
+- Deux régressions explicites : botanique et troisième panneau du triptyque restent refusés pour angle minimal inférieur à 1°. Aucune réparation du dessin ni baisse du seuil.
+- Le pont étroit du corpus est refusé comme cas à pourtour idéal : le métal ne couvre pas tout le bord demandé.
+- Le motif dense a été calculé dans Code_Aster sur trois niveaux exploratoires, avec environ **301–317 s de solveur par niveau**, près de la limite de 360 s.
+- CalculiX a été **tué avec le code 137** sur le premier niveau dense, sous une limite de 3 Go. La mémoire est une cause possible ; le signal seul ne prouve pas l'origine du kill. Le cas n'a pas été déclaré réussi ni relancé avec davantage de ressources.
+- Le benchmark du contrôle géométrique du même maillage dense, sur trois répétitions, passe d'environ **38 s à 1,16–1,39 s**. Les anciennes métriques sont reproduites ; le gain porte sur ce poste, pas sur le calcul mécanique complet.
+
+[Refus et coût du dense](docs/mechanics/DENSE_AND_REFUSALS.json). Les artefacts complets restent dans `artifacts/mechanical-campaign-002/` (exploration), `artifacts/mechanical-final-001/`, `artifacts/mechanical-reference-final/`, `artifacts/mechanical-properties-001/` et `artifacts/mesh-checks-benchmark.json`. Les résumés légers sont suivis dans le dépôt ; les champs et journaux volumineux sont conservés localement.
+
+## Application et corrections livrées
+
+Projet versionné, sources copiées, révisions et calculs immuables ; import SVG/DXF/PNG/JPEG, 1–3 panneaux, aperçu et défauts localisés. Appuis et charges visibles, sélection explicite du solveur, étude de convergence ou calcul isolé, annulation, résultats, historique et rapports.
+
+Corrections : pont explicite, épaississement local dans le plan, suppression ciblée d'évidement. Aperçu avant/après, surface modifiée, application distincte, annuler/rétablir, réanalyse et relecture DXF. Les résultats mécaniques d'une autre révision restent consultables et marqués anciens. Les images originales restent consultables à côté de la vectorisation.
+
+L'export produit des DXF séparés, un aperçu d'ensemble, les hypothèses de matière, épaisseur, quantités unitaires, rapports courants et manifeste. Le profil atelier reste un gabarit provisoire sans règle confirmée.
+
+## Ce qui reste ouvert
+
+- Recette native interactive complète, ergonomie opérateur sur vrais dessins, distribution/installateur et worker embarqué par architecture. L'application actuelle utilise le Python local distinct configuré par `ACIER_CORTEN_PYTHON`.
+- Mac ARM réel et connexion SSH sur les hôtes de l'utilisateur. Le client SSH et la reprise par identifiant sont implémentés ; seul leur protocole de travail a été exercé localement, pas une coupure réseau réelle.
+- Benchmark et choix d'un fournisseur d'images lorsque son accès existe ; aucun connecteur arbitraire n'a été annoncé comme livré.
+- Corpus réel, règle atelier, nuance matière, cadre/fixations/charges réelles, ingénieur et essais physiques. [Données à obtenir](docs/qualification/DONNEES_A_OBTENIR.md).
+
+Le modèle et l'effort réellement utilisés dans cette session ne sont pas exposés par une mesure fiable ici : [journal de travail](docs/mechanics/worklog.jsonl), tokens et réglages inconnus laissés à null. La roadmap IA est une affectation de tâches, pas un routage automatique installé.

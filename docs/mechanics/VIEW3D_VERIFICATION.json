@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "project": "artifacts/poids-contraintes-3d-project",
+  "python_tests": {
+    "passed": 106,
+    "seconds": 19.29
+  },
+  "geometry_tests": 4,
+  "solvers": [
+    {
+      "solver": "aster",
+      "mass_kg": 3.7570137615609145,
+      "weight_N": 36.84371900481134,
+      "max_von_mises_MPa": 0.0487544996720125,
+      "execution_status": "completed",
+      "numerical_status": "satisfactory",
+      "scope": "single_run_no_convergence_assessed"
+    },
+    {
+      "solver": "calculix",
+      "mass_kg": 3.7570137615609145,
+      "weight_N": 36.84371900481134,
+      "max_von_mises_MPa": 0.03788581568654986,
+      "execution_status": "completed",
+      "numerical_status": "satisfactory",
+      "scope": "single_run_no_convergence_assessed"
+    }
+  ],
+  "native_render": {
+    "worker": "view_3d completed",
+    "renderer": "WebGL2 rendered",
+    "rendered_triangles": 32628,
+    "solver": "aster"
+  },
+  "browser_checks": [
+    "geometry with holes",
+    "mass and reference weight",
+    "solver selection and consistent sidebar",
+    "front and back",
+    "mesh overlay",
+    "displacement scale and reset",
+    "stress probe"
+  ],
+  "ci": "workflow_updated_not_run"
+}

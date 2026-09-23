@@ -1,0 +1,250 @@
+import type {Point3, ViewData} from './plateGeometry';
+
+export type Axis = 'x' | 'y' | 'z';
+export type ViewName = 'iso' | 'front' | 'back' | 'top' | 'side';
+export type Bounds = {min: Point3; max: Point3};
+export type ProbeReading =
+  | {covered: false}
+  | {
+      covered: true;
+      element: number;
+      face: 1 | -1;
+      position_mm: Point3;
+      displacement_mm: Point3;
+      displacement_norm_mm: number;
+      von_mises_MPa: number;
+      method: string;
+      interpolation: string;
+    };
+
+const VIEWS: ViewName[] = ['iso', 'front', 'back', 'top', 'side'];
+const fmt = (value: number) => new Intl.NumberFormat('fr-FR', {maximumSignificantDigits: 4}).format(value);
+
+// Camera sits on this side of the target. Plate frame: X horizontal, Y up, Z normal.
+const DIRECTION: Record<ViewName, Point3> = {
+  front: [0, 0, 1],
+  back: [0, 0, -1],
+  top: [0, 1, 0],
+  side: [1, 0, 0],
+  iso: normalize([0.62, 0.24, 1]),
+};
+
+function normalize(value: Point3): Point3 {
+  const length = Math.hypot(value[0], value[1], value[2]) || 1;
+  return [value[0] / length, value[1] / length, value[2] / length];
+}
+
+function axisIndex(axis: Axis) {
+  return axis === 'x' ? 0 : axis === 'y' ? 1 : 2;
+}
+
+export function deformedBounds(data: ViewData, scale: number): Bounds {
+  if (data.kind !== 'result' || !data.positions_mm || !data.displacements_mm) {
+    const hx = data.width_mm / 2, hy = data.height_mm / 2, hz = data.thickness_mm / 2;
+    return {min: [-hx, -hy, -hz], max: [hx, hy, hz]};
+  }
+  const min: Point3 = [Infinity, Infinity, Infinity];
+  const max: Point3 = [-Infinity, -Infinity, -Infinity];
+  data.positions_mm.forEach((point, index) => {
+    const displacement = data.displacements_mm![index];
+    for (const face of [1, -1]) {
+      const placed: Point3 = [
+        point[0] - data.width_mm / 2 + displacement[0] * scale,
+        point[1] - data.height_mm / 2 + displacement[1] * scale,
+        point[2] + face * data.thickness_mm / 2 + displacement[2] * scale,
+      ];
+      for (let axis = 0; axis < 3; axis++) {
+        min[axis] = Math.min(min[axis], placed[axis]);
+        max[axis] = Math.max(max[axis], placed[axis]);
+      }
+    }
+  });
+  return {min, max};
+}
+
+export function frameTarget(bounds: Bounds): Point3 {
+  return [
+    (bounds.min[0] + bounds.max[0]) / 2,
+    (bounds.min[1] + bounds.max[1]) / 2,
+    (bounds.min[2] + bounds.max[2]) / 2,
+  ];
+}
+
+export function frameDistance(bounds: Bounds, aspect: number): number {
+  const size = [0, 1, 2].map(axis => bounds.max[axis] - bounds.min[axis]);
+  const safeAspect = Math.max(aspect, 0.25);
+  const span = Math.max(size[0], size[1], size[2], size[0] / safeAspect, size[1], 1);
+  return span * 2;
+}
+
+export function viewPose(view: string, bounds: Bounds, aspect: number) {
+  const name: ViewName = VIEWS.includes(view as ViewName) ? view as ViewName : 'iso';
+  const direction = DIRECTION[name];
+  const up: Point3 = name === 'top' ? [0, 0, 1] : [0, 1, 0];
+  const target = frameTarget(bounds);
+  const distance = frameDistance(bounds, aspect);
+  const position: Point3 = [
+    target[0] + direction[0] * distance,
+    target[1] + direction[1] * distance,
+    target[2] + direction[2] * distance,
+  ];
+  return {view: name, position, target, up, distance};
+}
+
+// THREE discards a fragment when normal·point + constant < 0.
+// The plane keeps coordinates at or below `position` on the chosen axis.
+export function clipSpecification(bounds: Bounds, axis: Axis, t: number) {
+  const index = axisIndex(axis);
+  const clamped = Math.min(1, Math.max(0, Number.isFinite(t) ? t : 1));
+  const position = bounds.min[index] + clamped * (bounds.max[index] - bounds.min[index]);
+  const normal: Point3 = [0, 0, 0];
+  normal[index] = -1;
+  return {axis, t: clamped, position_mm: position, normal, constant: position};
+}
+
+export function clipKeeps(spec: {normal: Point3; constant: number}, point: Point3) {
+  return spec.normal[0] * point[0] + spec.normal[1] * point[1] + spec.normal[2] * point[2] + spec.constant >= -1e-9;
+}
+
+function barycentric(point: [number, number], a: Point3, b: Point3, c: Point3): [number, number, number] | null {
+  const denominator = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+  if (Math.abs(denominator) < 1e-12) return null;
+  const w0 = ((b[1] - c[1]) * (point[0] - c[0]) + (c[0] - b[0]) * (point[1] - c[1])) / denominator;
+  const w1 = ((c[1] - a[1]) * (point[0] - c[0]) + (a[0] - c[0]) * (point[1] - c[1])) / denominator;
+  return [w0, w1, 1 - w0 - w1];
+}
+
+export function probeFromVertices(
+  data: ViewData,
+  element: number,
+  face: 1 | -1,
+  weights: [number, number, number],
+  nodeIndices: [number, number, number],
+): ProbeReading {
+  const triangles = data.triangles, nodes = data.positions_mm, displacement = data.displacements_mm, stress = data.stress;
+  const triangle = triangles?.[element - 1];
+  if (!triangle || !nodes || !displacement || !stress || (face !== 1 && face !== -1)) return {covered: false};
+  const same = [...triangle].sort((a, b) => a - b).every((node, index) => node === [...nodeIndices].sort((a, b) => a - b)[index]);
+  const weightSum = weights[0] + weights[1] + weights[2];
+  if (!same || weights.some(weight => !Number.isFinite(weight) || weight < -1e-6) || Math.abs(weightSum - 1) > 1e-5) return {covered: false};
+  const position: Point3 = [0, 0, 0];
+  const motion: Point3 = [0, 0, 0];
+  let vonMises = 0;
+  for (let index = 0; index < 3; index++) {
+    const node = nodeIndices[index];
+    const source = nodes[node];
+    const moved = displacement[node];
+    if (!source || !moved) return {covered: false};
+    position[0] += weights[index] * source[0];
+    position[1] += weights[index] * source[1];
+    position[2] += weights[index] * (source[2] + face * data.thickness_mm / 2);
+    motion[0] += weights[index] * moved[0];
+    motion[1] += weights[index] * moved[1];
+    motion[2] += weights[index] * moved[2];
+    const scalar = stress.location === 'node_faces'
+      ? (face > 0 ? stress.top_MPa : stress.bottom_MPa)?.[node]
+      : stress.element_MPa?.[element - 1];
+    if (scalar === undefined || !Number.isFinite(scalar)) return {covered: false};
+    vonMises += weights[index] * scalar;
+  }
+  if (![...position, ...motion, vonMises].every(Number.isFinite)) return {covered: false};
+  return {
+    covered: true, element, face, position_mm: position, displacement_mm: motion,
+    displacement_norm_mm: Math.hypot(...motion), von_mises_MPa: vonMises,
+    method: stress.display_method,
+    interpolation: stress.location === 'node_faces'
+      ? 'interpolation linéaire des sommets de la face, sans interpolation quadratique S6 ni rotation des normales'
+      : 'enveloppe constante de l’élément affiché, sans moyenne entre éléments ni interpolation quadratique S6',
+  };
+}
+
+// Same linear weights as sample_fields on the shell mid-surface. Outside every
+// triangle, including a hole, this returns no value instead of raising.
+export function probeMesh(data: ViewData, xy: [number, number], face: 1 | -1 = 1): ProbeReading {
+  const triangles = data.triangles ?? [], nodes = data.positions_mm;
+  if (!nodes) return {covered: false};
+  for (let index = 0; index < triangles.length; index++) {
+    const [a, b, c] = triangles[index];
+    const weights = barycentric(xy, nodes[a], nodes[b], nodes[c]);
+    if (!weights || weights.some(weight => weight < -1e-7)) continue;
+    return probeFromVertices(data, index + 1, face, weights, [a, b, c]);
+  }
+  return {covered: false};
+}
+
+export function formatProbe(reading: ProbeReading) {
+  if (!reading.covered) return 'Hors métal : aucune valeur';
+  const [x, y, z] = reading.displacement_mm;
+  const [px, py, pz] = reading.position_mm;
+  const side = reading.face > 0 ? 'face +Z' : 'face −Z';
+  return `Élément ${reading.element} du maillage affiché · ${side} · ${reading.interpolation} · Ux ${fmt(x)} mm · Uy ${fmt(y)} mm · Uz ${fmt(z)} mm · norme ${fmt(reading.displacement_norm_mm)} mm · σVM ${fmt(reading.von_mises_MPa)} MPa · ${reading.method} · position ${fmt(px)} ; ${fmt(py)} ; ${fmt(pz)} mm`;
+}
+
+export function formatSurface(kind: 'wall' | 'geometry') {
+  return kind === 'wall'
+    ? 'Chant : aucune contrainte calculée. Les valeurs sont limitées aux faces +Z et −Z.'
+    : 'Géométrie sans résultat mécanique : aucune contrainte ni déplacement.';
+}
+
+const statuses: Record<string, string> = {satisfactory: 'Satisfaisant', insufficient: 'Insuffisant', not_converged: 'Non convergé', not_evaluated: 'Non évalué'};
+export const numericalLabel = (status?: string) => statuses[status ?? ''] ?? status ?? 'Non renseigné';
+
+export function inspectionRecord(data: ViewData, options: {
+  projection: 'perspective' | 'orthographic'; scale: number; reference: boolean;
+  clipAxis: Axis; clipPositionMm: number; field: string; shownMax: number; physicalMax: number;
+}) {
+  const solver = data.solver === 'aster' ? 'Code_Aster' : data.solver === 'calculix' ? 'CalculiX' : 'Sans solveur';
+  const scaleText = options.field === 'yield'
+    ? 'Échelle du rapport σVM/fy, 0 à 2, sans unité'
+    : options.field === 'metal'
+      ? 'Affichage métal, sans carte de contraintes'
+      : `Échelle des contraintes 0 à ${fmt(options.shownMax)} MPa${options.shownMax !== options.physicalMax ? ` · maximum de cette variante ${fmt(options.physicalMax)} MPa` : ''}`;
+  const lines = [
+    `Calcul ${data.run_id ?? 'aucun'} · panneau ${data.panel} · épaisseur ${fmt(data.thickness_mm)} mm`,
+    `Solveur ${solver} · état numérique ${numericalLabel(data.numerical_status)} · qualification physique non évaluée`,
+    `Unités mm et MPa · amplification ×${fmt(options.scale)} · ${options.scale === 0 ? 'géométrie non déformée' : options.scale === 1 ? 'déformée élastique réelle' : 'facteur d’affichage, pas un pli permanent'}`,
+    scaleText,
+    `Projection ${options.projection === 'orthographic' ? 'orthographique' : 'perspective'} · coupe ${options.clipAxis.toUpperCase()} = ${fmt(options.clipPositionMm)} mm · repère centré`,
+    options.reference ? 'Référence non déformée superposée, même repère et épaisseur réelle. Ce n’est pas un pli permanent.' : 'Référence non déformée masquée.',
+    data.stress?.display_method ?? 'Pas de champ de contraintes sur cette vue.',
+    'La face coupée n’est pas une contrainte calculée. La coupe montre l’approximation du rendu, pas une solution dans l’épaisseur.',
+  ];
+  const legend = options.field === 'yield'
+    ? {title: 'σVM / limite · sans unité', labels: ['0', '1', '≥ 2'], stops: ['#397092', '#ddd1a1', '#f1ad46', '#b43242']}
+    : {title: 'von Mises · MPa', labels: ['0', fmt(options.shownMax / 2), fmt(options.shownMax)], stops: ['#2443a2', '#1786ba', '#54c7b7', '#f1d45d', '#df6e32', '#a91d39']};
+  return {lines, legend};
+}
+
+export function captureLayout(viewWidth: number, viewHeight: number, lineCount: number) {
+  const lineHeight = 18, padding = 16, legendHeight = 48, gap = 8;
+  const textBlock = lineCount * lineHeight;
+  const legendTop = padding + textBlock + gap;
+  const footerHeight = legendTop + legendHeight + padding;
+  return {
+    viewWidth, viewHeight, footerHeight, legendTop, legendHeight,
+    legendBottom: legendTop + legendHeight, labelBaseline: legendTop + 28,
+    textTop: padding, lineHeight, totalHeight: viewHeight + footerHeight,
+  };
+}
+
+export function inspectionFilename(data: ViewData) {
+  const raw = `inspection-panneau-${data.panel}-${data.solver ?? 'geometrie'}-${data.run_id ?? 'sans-calcul'}`;
+  return `${raw.replace(/[^a-zA-Z0-9._-]+/g, '-')}.png`;
+}
+
+export function parseViewPreference(raw: string | null): {projection: 'perspective' | 'orthographic'; view: ViewName} {
+  try {
+    const value = JSON.parse(raw ?? '');
+    return {
+      projection: value.projection === 'orthographic' ? 'orthographic' : 'perspective',
+      view: VIEWS.includes(value.view) ? value.view : 'iso',
+    };
+  } catch {
+    return {projection: 'perspective', view: 'iso'};
+  }
+}
+
+export function serializeViewPreference(value: {projection: string; view: string}) {
+  const parsed = parseViewPreference(JSON.stringify(value));
+  return JSON.stringify({projection: parsed.projection, view: parsed.view, units: 'mm'});
+}

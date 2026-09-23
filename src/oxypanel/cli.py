@@ -107,9 +107,74 @@ def main(argv=None):
     deck = sub.add_parser("solver-decks")
     deck.add_argument("mesh"); deck.add_argument("--out",required=True)
     deck.add_argument("--thickness",type=float,default=3); deck.add_argument("--pressure",type=float,default=.0000001)
+    sub.add_parser('doctor')
+    for name in ('mechanical-run', 'mechanical-study'):
+        mechanical = sub.add_parser(name)
+        mechanical.add_argument('--case', required=True)
+        mechanical.add_argument('--solver', choices=('aster','calculix'), required=True)
+        mechanical.add_argument('--out', required=True)
+    comparison = sub.add_parser('mechanical-compare')
+    comparison.add_argument('--study-a', required=True)
+    comparison.add_argument('--study-b', required=True)
+    comparison.add_argument('--out', required=True)
+    variant = sub.add_parser('variant-study-create')
+    variant.add_argument('--project', required=True)
+    variant.add_argument('--panel', type=int, required=True)
+    variant.add_argument('--solver', choices=('aster', 'calculix'), required=True)
+    variant.add_argument('--mode', choices=('run', 'study'), required=True)
+    variant.add_argument('--thicknesses', required=True, help='Valeurs en mm séparées par des virgules, de 2 à 8')
+    for name in ('variant-study-launch', 'variant-study-resume'):
+        action = sub.add_parser(name)
+        action.add_argument('--project', required=True)
+        action.add_argument('--study', required=True)
+    exported = sub.add_parser('variant-study-export')
+    exported.add_argument('--project', required=True)
+    exported.add_argument('--study', required=True)
+    exported.add_argument('--out', required=True)
+    packet = sub.add_parser('mechanical-pack')
+    packet.add_argument('--case', required=True); packet.add_argument('--out', required=True)
+    remote = sub.add_parser('remote-submit')
+    remote.add_argument('--case', required=True); remote.add_argument('--connection', required=True)
+    remote.add_argument('--solver', choices=('aster','calculix'), required=True); remote.add_argument('--out', required=True)
+    for name in ('remote-status','remote-fetch'):
+        remote = sub.add_parser(name);remote.add_argument('folder')
     args = parser.parse_args(argv)
     try:
-        if args.command == "solver-decks":
+        if args.command == 'doctor':
+            from .doctor import diagnose
+            result = diagnose()
+        elif args.command == 'mechanical-pack':
+            from .transport import pack_case
+            result = pack_case(args.case,args.out)
+        elif args.command == 'remote-submit':
+            from .transport import remote_submit
+            result = remote_submit(args.case,args.connection,args.solver,args.out)
+        elif args.command in ('remote-status','remote-fetch'):
+            from .transport import remote_status
+            result = remote_status(args.folder,fetch=args.command=='remote-fetch')
+        elif args.command in ('mechanical-run', 'mechanical-study'):
+            from .mechanical import run_case, run_study
+            result = (run_case if args.command == 'mechanical-run' else run_study)(args.case,args.solver,args.out)
+        elif args.command == 'mechanical-compare':
+            from .mechanical_study import compare_studies
+            result = compare_studies(args.study_a,args.study_b,args.out)
+        elif args.command == 'variant-study-create':
+            from .variant_study import create_from_project
+            try:
+                thicknesses = [float(item) for item in args.thicknesses.split(',')]
+            except ValueError as exc:
+                raise InputError('Liste d’épaisseurs illisible') from exc
+            result = create_from_project(args.project, args.panel, args.solver, args.mode, thicknesses)
+        elif args.command == 'variant-study-launch':
+            from .variant_study import launch_from_project
+            result = launch_from_project(args.project, args.study)
+        elif args.command == 'variant-study-resume':
+            from .variant_study import resume_from_project
+            result = resume_from_project(args.project, args.study)
+        elif args.command == 'variant-study-export':
+            from .variant_study import export_from_project
+            result = export_from_project(args.project, args.study, args.out)
+        elif args.command == "solver-decks":
             from .solvers import write_decks
             if args.thickness <= 0 or args.pressure <= 0:
                 raise InputError("Épaisseur et pression strictement positives requises.")
@@ -120,6 +185,14 @@ def main(argv=None):
                 ligament_alert_mm=args.ligament_alert,hole_alert_mm=args.hole_alert)
             result = process(args.source,args.out,settings,args.mesh,args.mesh_size,args.threshold,args.invert)
         print(json.dumps(result,ensure_ascii=False,indent=2))
+        if result.get('execution_status') in ('failed','cancelled','timed_out','interrupted','partial','connection_interrupted_or_submission_unknown'):
+            return 3
+        focus = getattr(args, 'study', None)
+        launched = next((item for item in result.get('variant_studies', []) if item.get('id') == focus), None) if focus else None
+        if launched and args.command in ('variant-study-launch', 'variant-study-resume') and not launched.get('batch_complete'):
+            return 3
+        if result.get('numerical_status') in ('insufficient','not_converged'):
+            return 4
         return 0
     except (InputError,ValueError,OSError) as exc:
         print(json.dumps({"status":"rejected","reason":str(exc)},ensure_ascii=False),file=sys.stderr)

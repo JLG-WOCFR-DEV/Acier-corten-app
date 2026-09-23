@@ -1,0 +1,882 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-20",
+  "qualification_status": "not_evaluated",
+  "root": "artifacts/mechanical-final-001",
+  "studies": [
+    {
+      "case": "beam",
+      "solver": "aster",
+      "numerical_status": "satisfactory",
+      "physical_sha256": "bae21bcf43623b6d420581bdb893bbaff1bdb3f412b4f66df29ede4e910cfe00",
+      "levels": [
+        {
+          "level": "level-1",
+          "size_mm": 15.0,
+          "triangles": 86,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.0211157,
+          "force_error": 2.222222221515135e-06,
+          "moment_error": 1.253006725280958e-07,
+          "analytical": null,
+          "solver_seconds": 3.8521142439858522,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "62b70fefbf9f28bc694d2ed42d739ad651f3ef66d4668c52c7a9d016086c60d9",
+          "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435"
+        },
+        {
+          "level": "level-2",
+          "size_mm": 7.5,
+          "triangles": 406,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.0211261,
+          "force_error": 4.625929269271485e-16,
+          "moment_error": 2.0158743291473748e-07,
+          "analytical": null,
+          "solver_seconds": 4.02468528499594,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "774dc2835ff8b81697921b3924cd633fb6547698e059bd7593944a5f7e13f441",
+          "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435"
+        },
+        {
+          "level": "level-3",
+          "size_mm": 3.75,
+          "triangles": 1602,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.0211344,
+          "force_error": 0.0,
+          "moment_error": 3.7074622180148323e-07,
+          "analytical": null,
+          "solver_seconds": 4.16913497398491,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "c3b6df6f837b1a0725766dcf77bc8e3e2aa03d7e3bbe9ed5db3eec387403de29",
+          "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435"
+        }
+      ],
+      "convergence": [
+        {
+          "levels": [
+            1,
+            2
+          ],
+          "characteristic_relative_change": 0.0004922820586855699,
+          "field_relative_change": 0.0008132136709278259,
+          "passed": true
+        },
+        {
+          "levels": [
+            2,
+            3
+          ],
+          "characteristic_relative_change": 0.00039272465743066986,
+          "field_relative_change": 0.00039272465743083395,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "beam",
+      "solver": "calculix",
+      "numerical_status": "satisfactory",
+      "physical_sha256": "bae21bcf43623b6d420581bdb893bbaff1bdb3f412b4f66df29ede4e910cfe00",
+      "levels": [
+        {
+          "level": "level-1",
+          "size_mm": 15.0,
+          "triangles": 86,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.02099873,
+          "force_error": 2.028972272829713e-05,
+          "moment_error": 2.1257229131586343e-06,
+          "analytical": null,
+          "solver_seconds": 0.38795484899310395,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "f9e29c77dedf9d6a27840ab4f3158615c5f4354b127902ad6224e4afbb8d9804",
+          "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+        },
+        {
+          "level": "level-2",
+          "size_mm": 7.5,
+          "triangles": 406,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.02108434,
+          "force_error": 0.00020239010508509754,
+          "moment_error": 8.744423066863006e-06,
+          "analytical": null,
+          "solver_seconds": 0.5632388439844362,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "82a3fc8dd0eb8a1ac36aab392a1681a9b285ecbb225e75abc7f31ae788df5fa9",
+          "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+        },
+        {
+          "level": "level-3",
+          "size_mm": 3.75,
+          "triangles": 1602,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.02112752,
+          "force_error": 1.1118290728382074e-05,
+          "moment_error": 6.980633175286247e-07,
+          "analytical": null,
+          "solver_seconds": 1.3324876280094031,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "bb39f2d5aad2939e5da72d412836e1bb7727d91db20907f4721da99ad74ec319",
+          "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+        }
+      ],
+      "convergence": [
+        {
+          "levels": [
+            1,
+            2
+          ],
+          "characteristic_relative_change": 0.0040603594895548,
+          "field_relative_change": 0.004090713771453102,
+          "passed": true
+        },
+        {
+          "levels": [
+            2,
+            3
+          ],
+          "characteristic_relative_change": 0.0020437798662597552,
+          "field_relative_change": 0.0020508799346192833,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "perforated",
+      "solver": "aster",
+      "numerical_status": "satisfactory",
+      "physical_sha256": "7825247e230e0527067e79370c2403d90aee540980b343c299e6f1941179eef7",
+      "levels": [
+        {
+          "level": "level-1",
+          "size_mm": 50.0,
+          "triangles": 15702,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.000418136,
+          "force_error": 1.3125826011842986e-07,
+          "moment_error": 5.4276441813549014e-08,
+          "analytical": null,
+          "solver_seconds": 17.969787837995682,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "94c55dd47d4d0c7c180a1764c230d8ba4705f828e337d28885273640e1f04c9f",
+          "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435"
+        },
+        {
+          "level": "level-2",
+          "size_mm": 25.0,
+          "triangles": 18494,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.000416304,
+          "force_error": 2.3543590219951412e-07,
+          "moment_error": 1.2602441149903454e-07,
+          "analytical": null,
+          "solver_seconds": 23.619549305003602,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "060ca4d34808d9b5750e1ba0cc7d6ac089e2861d4fa6c53dca6902871d637247",
+          "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435"
+        },
+        {
+          "level": "level-3",
+          "size_mm": 12.5,
+          "triangles": 21410,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.000415502,
+          "force_error": 1.1759231353056453e-07,
+          "moment_error": 7.568772157465054e-08,
+          "analytical": null,
+          "solver_seconds": 28.063982439984102,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "1ba06748dfc90ca59b94d5c2b7f0ae9b72fd2b1dc57a5177acabc5baace48129",
+          "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435"
+        }
+      ],
+      "convergence": [
+        {
+          "levels": [
+            1,
+            2
+          ],
+          "characteristic_relative_change": 0.004381349608739754,
+          "field_relative_change": 0.024742504997074127,
+          "passed": false
+        },
+        {
+          "levels": [
+            2,
+            3
+          ],
+          "characteristic_relative_change": 0.0019264768054114223,
+          "field_relative_change": 0.004122142951446495,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "perforated",
+      "solver": "calculix",
+      "numerical_status": "satisfactory",
+      "physical_sha256": "7825247e230e0527067e79370c2403d90aee540980b343c299e6f1941179eef7",
+      "levels": [
+        {
+          "level": "level-1",
+          "size_mm": 50.0,
+          "triangles": 15702,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.0004005706,
+          "force_error": 4.040721608041589e-05,
+          "moment_error": 2.5857748085131496e-05,
+          "analytical": null,
+          "solver_seconds": 14.074308687995654,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "2fd84d2676606a5b58b1761fa3569dc4a7d210fecf4bcead09261086602d2eeb",
+          "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+        },
+        {
+          "level": "level-2",
+          "size_mm": 25.0,
+          "triangles": 18494,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.00040924,
+          "force_error": 4.426092996382231e-06,
+          "moment_error": 1.0934431034022745e-05,
+          "analytical": null,
+          "solver_seconds": 17.39788307301933,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "869a8dcdf2e600303ba2e2a8cd5a0e24e5047fbde84d4027dd3e4aec2d175d80",
+          "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+        },
+        {
+          "level": "level-3",
+          "size_mm": 12.5,
+          "triangles": 21410,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.0004123036,
+          "force_error": 6.612985821965206e-06,
+          "moment_error": 4.643014323894513e-06,
+          "analytical": null,
+          "solver_seconds": 20.143227807013318,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "cc097784c4af442bb1ff016b477ac83849795ac1a4b9e6e04fe9e856fb918e7b",
+          "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+        }
+      ],
+      "convergence": [
+        {
+          "levels": [
+            1,
+            2
+          ],
+          "characteristic_relative_change": 0.021184146222265717,
+          "field_relative_change": 0.030772146280585885,
+          "passed": false
+        },
+        {
+          "levels": [
+            2,
+            3
+          ],
+          "characteristic_relative_change": 0.007430446884286164,
+          "field_relative_change": 0.008539325757336222,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "slots",
+      "solver": "aster",
+      "numerical_status": "satisfactory",
+      "physical_sha256": "259239bdd8f003c5611fb22b69b4dda158bdb5c109232e52f4e545071147630d",
+      "levels": [
+        {
+          "level": "level-1",
+          "size_mm": 50.0,
+          "triangles": 518,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.00568444,
+          "force_error": 7.327586206389445e-07,
+          "moment_error": 8.04652838021461e-07,
+          "analytical": null,
+          "solver_seconds": 3.4456553630006965,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "22cde2b3540d133dd4fd0e8cdcc71198d7a14b59761a281a901c65236ecdef7a",
+          "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435"
+        },
+        {
+          "level": "level-2",
+          "size_mm": 25.0,
+          "triangles": 1054,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.0058533,
+          "force_error": 1.5517242854630416e-08,
+          "moment_error": 9.652965990085964e-08,
+          "analytical": null,
+          "solver_seconds": 3.744951613014564,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "f891e90eedeedb9a4656db71e1559ee1fb91109e584bb501acf1c0ca2d19355e",
+          "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435"
+        },
+        {
+          "level": "level-3",
+          "size_mm": 12.5,
+          "triangles": 3824,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.00588259,
+          "force_error": 6.508620755378989e-07,
+          "moment_error": 2.1176380450613693e-07,
+          "analytical": null,
+          "solver_seconds": 6.067632514022989,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "605ac6e6be9b46ce0dbd90357ba53ac041a76a4b0bbc040e9c4f1c0e4babcec3",
+          "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435"
+        }
+      ],
+      "convergence": [
+        {
+          "levels": [
+            1,
+            2
+          ],
+          "characteristic_relative_change": 0.028848683648540114,
+          "field_relative_change": 0.04068850050389957,
+          "passed": false
+        },
+        {
+          "levels": [
+            2,
+            3
+          ],
+          "characteristic_relative_change": 0.004979099342296572,
+          "field_relative_change": 0.00789314186847859,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "slots",
+      "solver": "calculix",
+      "numerical_status": "satisfactory",
+      "physical_sha256": "259239bdd8f003c5611fb22b69b4dda158bdb5c109232e52f4e545071147630d",
+      "levels": [
+        {
+          "level": "level-1",
+          "size_mm": 50.0,
+          "triangles": 518,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.005674891,
+          "force_error": 7.387748819429494e-05,
+          "moment_error": 4.8129103511228505e-05,
+          "analytical": null,
+          "solver_seconds": 0.7747206519998144,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "f8dbfe4df2c0df8981dc5e23cda5019808957a167e9386497ceb77831359f745",
+          "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+        },
+        {
+          "level": "level-2",
+          "size_mm": 25.0,
+          "triangles": 1054,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.005837755,
+          "force_error": 4.8525923556717424e-05,
+          "moment_error": 3.062581009306207e-05,
+          "analytical": null,
+          "solver_seconds": 1.0724834029970225,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "30a5946ae72328037761ac12c2c3551856e4c8edc18fbbca1b05949c1064e40a",
+          "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+        },
+        {
+          "level": "level-3",
+          "size_mm": 12.5,
+          "triangles": 3824,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.005897551,
+          "force_error": 1.0176040876910808e-05,
+          "moment_error": 1.0875290158270971e-05,
+          "analytical": null,
+          "solver_seconds": 2.632293937000213,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "e274eca6fff8056e69e7b812ca64bf88fcd0082d1aac3b5f259af4043c5184b6",
+          "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+        },
+        {
+          "level": "level-4",
+          "size_mm": 6.25,
+          "triangles": 9492,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.005932073,
+          "force_error": 4.525287581932036e-06,
+          "moment_error": 2.831873458350674e-06,
+          "analytical": null,
+          "solver_seconds": 5.8810934940120205,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "872ed140259b441c1c1965ed36c36374156f003bfef81c8c8c2d9d784c5965f8",
+          "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+        }
+      ],
+      "convergence": [
+        {
+          "levels": [
+            1,
+            2
+          ],
+          "characteristic_relative_change": 0.02789839587307114,
+          "field_relative_change": 0.09338529965703767,
+          "passed": false
+        },
+        {
+          "levels": [
+            2,
+            3
+          ],
+          "characteristic_relative_change": 0.01013912384988277,
+          "field_relative_change": 0.023214573781560943,
+          "passed": false
+        },
+        {
+          "levels": [
+            3,
+            4
+          ],
+          "characteristic_relative_change": 0.005819550770868863,
+          "field_relative_change": 0.007096675984951598,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "square",
+      "solver": "aster",
+      "numerical_status": "satisfactory",
+      "physical_sha256": "21415a5fbf696b2b608fcca1a2bad26e55b0a0cb4c489d640d45d9b1504f5ac3",
+      "levels": [
+        {
+          "level": "level-1",
+          "size_mm": 50.0,
+          "triangles": 90,
+          "execution_status": "completed",
+          "numerical_status": "insufficient",
+          "max_displacement_mm": 0.000604133,
+          "force_error": 1.2335811384723962e-16,
+          "moment_error": 2.9280147073162943e-08,
+          "analytical": {
+            "applicable": true,
+            "centre_mm": [
+              150.0,
+              150.0
+            ],
+            "uz_mm": 0.0006337270148618668,
+            "odd_term_maxima": [
+              49,
+              99
+            ],
+            "series_relative_change": 1.057247798188705e-08,
+            "series_converged": true,
+            "theory": "Navier, Kirchhoff-Love, élastique isotrope, plaque mince simplement appuyée, pression uniforme sur métal plein",
+            "computed_uz_mm": 0.0005963272374130988,
+            "relative_error": 0.0590155959453929,
+            "passed": false
+          },
+          "solver_seconds": 3.353881734976312,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "9f8c7935cfd7d8d7fa879e85614f8e8a1f684a6596c0380cbb6d11a2eaa4d792",
+          "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435"
+        },
+        {
+          "level": "level-2",
+          "size_mm": 25.0,
+          "triangles": 346,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.00062508,
+          "force_error": 1.1111111117598524e-07,
+          "moment_error": 1.5562710518550027e-07,
+          "analytical": {
+            "applicable": true,
+            "centre_mm": [
+              150.0,
+              150.0
+            ],
+            "uz_mm": 0.0006337270148618668,
+            "odd_term_maxima": [
+              49,
+              99
+            ],
+            "series_relative_change": 1.057247798188705e-08,
+            "series_converged": true,
+            "theory": "Navier, Kirchhoff-Love, élastique isotrope, plaque mince simplement appuyée, pression uniforme sur métal plein",
+            "computed_uz_mm": 0.0006244087386382202,
+            "relative_error": 0.014703927724586155,
+            "passed": true
+          },
+          "solver_seconds": 5.811849555990193,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "c41780cb6482a4f7ebb1cc3fec10bce06b2db796b0a89007742ccb4b509513fd",
+          "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435"
+        },
+        {
+          "level": "level-3",
+          "size_mm": 12.5,
+          "triangles": 1360,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.000632723,
+          "force_error": 1.555555557203942e-07,
+          "moment_error": 1.0618798924589888e-07,
+          "analytical": {
+            "applicable": true,
+            "centre_mm": [
+              150.0,
+              150.0
+            ],
+            "uz_mm": 0.0006337270148618668,
+            "odd_term_maxima": [
+              49,
+              99
+            ],
+            "series_relative_change": 1.057247798188705e-08,
+            "series_converged": true,
+            "theory": "Navier, Kirchhoff-Love, élastique isotrope, plaque mince simplement appuyée, pression uniforme sur métal plein",
+            "computed_uz_mm": 0.0006321630569931867,
+            "relative_error": 0.0024678731251830763,
+            "passed": true
+          },
+          "solver_seconds": 3.7492262400046457,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "5d938b988740005e6bde5a9c23aaf54ce05825a209816980de933ec968f614ac",
+          "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435"
+        },
+        {
+          "level": "level-4",
+          "size_mm": 6.25,
+          "triangles": 5406,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.000633427,
+          "force_error": 6.666666490456268e-08,
+          "moment_error": 3.819392581289736e-08,
+          "analytical": {
+            "applicable": true,
+            "centre_mm": [
+              150.0,
+              150.0
+            ],
+            "uz_mm": 0.0006337270148618668,
+            "odd_term_maxima": [
+              49,
+              99
+            ],
+            "series_relative_change": 1.057247798188705e-08,
+            "series_converged": true,
+            "theory": "Navier, Kirchhoff-Love, élastique isotrope, plaque mince simplement appuyée, pression uniforme sur métal plein",
+            "computed_uz_mm": 0.0006332233843611615,
+            "relative_error": 0.0007947120588113624,
+            "passed": true
+          },
+          "solver_seconds": 5.993235873989761,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "8c9e2b0d795e0ff813e7094bbfbea78f3f6c9069a4784220ec107e8fd9618bd5",
+          "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435"
+        }
+      ],
+      "convergence": [
+        {
+          "levels": [
+            1,
+            2
+          ],
+          "characteristic_relative_change": 0.033510910603442766,
+          "field_relative_change": 0.04925921184299165,
+          "passed": false
+        },
+        {
+          "levels": [
+            2,
+            3
+          ],
+          "characteristic_relative_change": 0.01207953559456507,
+          "field_relative_change": 0.012266326336513686,
+          "passed": false
+        },
+        {
+          "levels": [
+            3,
+            4
+          ],
+          "characteristic_relative_change": 0.0011114145750023693,
+          "field_relative_change": 0.002804695943214416,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "square",
+      "solver": "calculix",
+      "numerical_status": "satisfactory",
+      "physical_sha256": "21415a5fbf696b2b608fcca1a2bad26e55b0a0cb4c489d640d45d9b1504f5ac3",
+      "levels": [
+        {
+          "level": "level-1",
+          "size_mm": 50.0,
+          "triangles": 90,
+          "execution_status": "completed",
+          "numerical_status": "insufficient",
+          "max_displacement_mm": 0.0006130992,
+          "force_error": 3.624083355144752e-06,
+          "moment_error": 1.8139371140978652e-06,
+          "analytical": {
+            "applicable": true,
+            "centre_mm": [
+              150.0,
+              150.0
+            ],
+            "uz_mm": 0.0006337270148618668,
+            "odd_term_maxima": [
+              49,
+              99
+            ],
+            "series_relative_change": 1.057247798188705e-08,
+            "series_converged": true,
+            "theory": "Navier, Kirchhoff-Love, élastique isotrope, plaque mince simplement appuyée, pression uniforme sur métal plein",
+            "computed_uz_mm": 0.0005940387470030372,
+            "relative_error": 0.06262675714949666,
+            "passed": false
+          },
+          "solver_seconds": 0.3943341580161359,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "d236bdc29bf757c554b15eda2e5112a60f08d0ae8b94087a4d220f72087c9ad7",
+          "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+        },
+        {
+          "level": "level-2",
+          "size_mm": 25.0,
+          "triangles": 346,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.0006344012,
+          "force_error": 7.364521633644872e-08,
+          "moment_error": 2.5447892817569545e-07,
+          "analytical": {
+            "applicable": true,
+            "centre_mm": [
+              150.0,
+              150.0
+            ],
+            "uz_mm": 0.0006337270148618668,
+            "odd_term_maxima": [
+              49,
+              99
+            ],
+            "series_relative_change": 1.057247798188705e-08,
+            "series_converged": true,
+            "theory": "Navier, Kirchhoff-Love, élastique isotrope, plaque mince simplement appuyée, pression uniforme sur métal plein",
+            "computed_uz_mm": 0.0006289279164489532,
+            "relative_error": 0.007572816528832388,
+            "passed": true
+          },
+          "solver_seconds": 0.539930433005793,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "2d5e3143846292dd6dd6ec08e1f83108121c337b3508bcc4842e9f0ea0707ddb",
+          "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+        },
+        {
+          "level": "level-3",
+          "size_mm": 12.5,
+          "triangles": 1360,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.0006376778,
+          "force_error": 1.1588631068974386e-07,
+          "moment_error": 1.2429489561127806e-07,
+          "analytical": {
+            "applicable": true,
+            "centre_mm": [
+              150.0,
+              150.0
+            ],
+            "uz_mm": 0.0006337270148618668,
+            "odd_term_maxima": [
+              49,
+              99
+            ],
+            "series_relative_change": 1.057247798188705e-08,
+            "series_converged": true,
+            "theory": "Navier, Kirchhoff-Love, élastique isotrope, plaque mince simplement appuyée, pression uniforme sur métal plein",
+            "computed_uz_mm": 0.0006371139943269772,
+            "relative_error": 0.005316127875496311,
+            "passed": true
+          },
+          "solver_seconds": 1.2533483830047771,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "4f139d6a6d9ac1c05b538e768ef3560771c96925f78846cd40c53db0e4256a6c",
+          "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+        },
+        {
+          "level": "level-4",
+          "size_mm": 6.25,
+          "triangles": 5406,
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "max_displacement_mm": 0.0006385591,
+          "force_error": 1.674249792350629e-07,
+          "moment_error": 9.69767961396766e-08,
+          "analytical": {
+            "applicable": true,
+            "centre_mm": [
+              150.0,
+              150.0
+            ],
+            "uz_mm": 0.0006337270148618668,
+            "odd_term_maxima": [
+              49,
+              99
+            ],
+            "series_relative_change": 1.057247798188705e-08,
+            "series_converged": true,
+            "theory": "Navier, Kirchhoff-Love, élastique isotrope, plaque mince simplement appuyée, pression uniforme sur métal plein",
+            "computed_uz_mm": 0.0006383541058631834,
+            "relative_error": 0.007248470651034432,
+            "passed": true
+          },
+          "solver_seconds": 4.7114286339783575,
+          "engine_sha256": "3dc74933e71012680baeb25b5240323fca283a2a0808d280546665ba27d0c675",
+          "input_sha256": "6907c13b23801012806b68def09a1124f75df3629ce789ade036dbbc4b3ddce8",
+          "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+        }
+      ],
+      "convergence": [
+        {
+          "levels": [
+            1,
+            2
+          ],
+          "characteristic_relative_change": 0.033578120596240914,
+          "field_relative_change": 0.05889011194976245,
+          "passed": false
+        },
+        {
+          "levels": [
+            2,
+            3
+          ],
+          "characteristic_relative_change": 0.005138331615119675,
+          "field_relative_change": 0.012865660132883176,
+          "passed": false
+        },
+        {
+          "levels": [
+            3,
+            4
+          ],
+          "characteristic_relative_change": 0.001380138502450263,
+          "field_relative_change": 0.003077841133280555,
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "schema_version": 1,
+      "physical_sha256": "bae21bcf43623b6d420581bdb893bbaff1bdb3f412b4f66df29ede4e910cfe00",
+      "studies": [
+        "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/mechanical-final-001/beam-aster",
+        "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/mechanical-final-001/beam-calculix"
+      ],
+      "solvers": [
+        "aster",
+        "calculix"
+      ],
+      "characteristic_relative_error": 0.00032553561965330334,
+      "common_positions": 169,
+      "max_field_difference_over_peak": 0.0003283745930804952,
+      "tolerance": 0.05,
+      "interpolation": "linéaire par triangle sur les déplacements des sommets ; mêmes positions physiques",
+      "numerical_status": "satisfactory",
+      "qualification_status": "not_evaluated",
+      "studies_converged": true
+    },
+    {
+      "schema_version": 1,
+      "physical_sha256": "7825247e230e0527067e79370c2403d90aee540980b343c299e6f1941179eef7",
+      "studies": [
+        "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/mechanical-final-001/perforated-aster",
+        "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/mechanical-final-001/perforated-calculix"
+      ],
+      "solvers": [
+        "aster",
+        "calculix"
+      ],
+      "characteristic_relative_error": 0.007697676545479974,
+      "common_positions": 149,
+      "max_field_difference_over_peak": 0.007331814945479894,
+      "tolerance": 0.05,
+      "interpolation": "linéaire par triangle sur les déplacements des sommets ; mêmes positions physiques",
+      "numerical_status": "satisfactory",
+      "qualification_status": "not_evaluated",
+      "studies_converged": true
+    },
+    {
+      "schema_version": 1,
+      "physical_sha256": "259239bdd8f003c5611fb22b69b4dda158bdb5c109232e52f4e545071147630d",
+      "studies": [
+        "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/mechanical-final-001/slots-aster",
+        "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/mechanical-final-001/slots-calculix"
+      ],
+      "solvers": [
+        "aster",
+        "calculix"
+      ],
+      "characteristic_relative_error": 0.008341603348441655,
+      "common_positions": 125,
+      "max_field_difference_over_peak": 0.02043670062726341,
+      "tolerance": 0.05,
+      "interpolation": "linéaire par triangle sur les déplacements des sommets ; mêmes positions physiques",
+      "numerical_status": "satisfactory",
+      "qualification_status": "not_evaluated",
+      "studies_converged": true
+    },
+    {
+      "schema_version": 1,
+      "physical_sha256": "21415a5fbf696b2b608fcca1a2bad26e55b0a0cb4c489d640d45d9b1504f5ac3",
+      "studies": [
+        "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/mechanical-final-001/square-aster",
+        "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/mechanical-final-001/square-calculix"
+      ],
+      "solvers": [
+        "aster",
+        "calculix"
+      ],
+      "characteristic_relative_error": 0.008037000803840956,
+      "common_positions": 169,
+      "max_field_difference_over_peak": 0.008037422262811476,
+      "tolerance": 0.05,
+      "interpolation": "linéaire par triangle sur les déplacements des sommets ; mêmes positions physiques",
+      "numerical_status": "satisfactory",
+      "qualification_status": "not_evaluated",
+      "studies_converged": true
+    }
+  ]
+}

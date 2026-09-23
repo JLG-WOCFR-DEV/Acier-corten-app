@@ -1,10 +1,14 @@
 # Panneaux Corten — roadmap produit, calcul et effort
 
+**Suite planifiée le 22 septembre 2026 :** [roadmap d'exécution pour Grok 4.7](ROADMAP_GROK_4_7.md), inspirée d'ImplicitForge et adaptée au moteur existant. Première livraison : comparaison de 1/1,5/2/3 mm avec calculs réels et vues 3D synchronisées ; puis édition visuelle, historique paramétrique, coupes/sondes, motifs gradués et confort d'utilisation. [Prompt de démarrage](GROK_START.md). Les tâches nouvelles restent à réaliser ; plasticité et fatigue conservent leurs dépendances M6.
+
+**Mise à jour du 20 septembre 2026 :** mécanique d’abord, Linux x86 puis Mac ARM. Le [plan détaillé d’exécution](PLAN_EXECUTION.md) fait autorité pour les lots M0–M5, P1–P4 et Q1 et leurs états. Le [bilan actuel](BILAN_EXECUTION.md) décrit le moteur, l’application Linux et les validations réellement exécutées. Les estimations historiques ci-dessous concernent une V1 métier plus large et ne remplacent pas l’enveloppe du prototype.
+
 Version 3 du 19 septembre 2026, intégrant les références Yarra Outdoors / Metal Decor et la génération d'images demandée. Basée sur le document fourni et les sources citées ci-dessous. Les charges annoncées sont des estimations de planification, pas des devis. Le premier prototype a été exécuté : voir le [plan IA / effort](PLAN_EXECUTION.md) et le [bilan mesuré](BILAN_EXECUTION.md). Aucun panneau de jardin n'a été dimensionné ou déclaré fabricable.
 
 Le [pipeline image → SVG → DXF et les choix open source](PIPELINE_IMAGES.md) détaillent le parcours de création, les échanges Illustrator/Inkscape et la répartition Mac/Linux/NVIDIA.
 
-## Décision proposée
+## Cadrage produit historique (priorités remplacées par le plan du 20 septembre)
 
 Construire un outil spécialisé de conception et de contrôle des tôles décoratives ajourées, avec un premier périmètre de **1 à 3 panneaux Corten**. Le premier produit vendable aide à préparer un dossier accepté par l'atelier ; la qualification mécanique arrive ensuite sur des familles de montages précises.
 
