@@ -5,15 +5,16 @@ import {invoke,isTauri} from '@tauri-apps/api/core';
 import {type ViewData,cachedSolidGeometry,resultGeometry,legendGradient,ratioGradient} from './plateGeometry';
 import {type Axis,captureLayout,clipSpecification,deformedBounds,formatProbe,formatSurface,inspectionFilename,inspectionRecord,numericalLabel,parseViewPreference,probeFromVertices,serializeViewPreference,viewPose} from './inspection';
 import {recordDebug} from './debugLog';
+import {WEBGL_LOST,WEBGL_UNAVAILABLE} from './sessionState';
 import AssessmentCard from './ModelAssessment';
 import './view3d.css';
 
 const fmt=(v:number|undefined)=>v===undefined?'—':new Intl.NumberFormat('fr-FR',{maximumSignificantDigits:4}).format(v);
 export type SharedCamera={revision:number;owner:string;position:[number,number,number];target:[number,number,number];up?:[number,number,number]};
-type Props={data:ViewData;unsaved:boolean;colorMaximum?:number|null;amplification?:number;onAmplification?:(value:number)=>void;fieldValue?:string;onField?:(value:string)=>void;camera?:SharedCamera|null;onCamera?:(pose:{position:[number,number,number];target:[number,number,number];up:[number,number,number]})=>void;viewId?:string;yieldComparison?:boolean};
+type Props={data:ViewData;unsaved:boolean;colorMaximum?:number|null;amplification?:number;onAmplification?:(value:number)=>void;fieldValue?:string;onField?:(value:string)=>void;camera?:SharedCamera|null;onCamera?:(pose:{position:[number,number,number];target:[number,number,number];up:[number,number,number]})=>void;viewId?:string;yieldComparison?:boolean;onExit?:()=>void};
 const storedView=()=>{try{return parseViewPreference(localStorage.getItem('oxypanel.view3d'));}catch{return parseViewPreference(null);}};
 
-export default function Plate3D({data,unsaved,colorMaximum=null,amplification,onAmplification,fieldValue,onField,camera,onCamera,viewId='solo',yieldComparison=true}:Props){
+export default function Plate3D({data,unsaved,colorMaximum=null,amplification,onAmplification,fieldValue,onField,camera,onCamera,viewId='solo',yieldComparison=true,onExit}:Props){
  const host=useRef<HTMLDivElement>(null),actions=useRef<{camera:(view:string)=>void;zoom:(factor:number)=>void}|undefined>(undefined);
  const gfx=useRef<any>(null),applying=useRef(false),cameraSink=useRef(onCamera);
  cameraSink.current=onCamera;
@@ -32,7 +33,7 @@ export default function Plate3D({data,unsaved,colorMaximum=null,amplification,on
  useEffect(()=>{setProbe('');setHover('');},[data]);
  useEffect(()=>{
   const el=host.current!;setFailure('');let renderer:THREE.WebGLRenderer;
-  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch{const message='La vue 3D nécessite WebGL 2. Les valeurs et le rapport restent disponibles.';setFailure(message);recordDebug('error',message);if(isTauri())void invoke('viewer_diagnostic',{payload:{status:'webgl_unavailable'}}).catch(()=>{});return;}
+  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch{setFailure(WEBGL_UNAVAILABLE);recordDebug('error',WEBGL_UNAVAILABLE);if(isTauri())void invoke('viewer_diagnostic',{payload:{status:'webgl_unavailable'}}).catch(()=>{});return;}
   try{const gl=renderer.getContext();const info=gl.getExtension('WEBGL_debug_renderer_info');const gpu=info?String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)):'WebGL 2';recordDebug('graphics',`Rendu ${gpu}`);}catch{recordDebug('graphics','Rendu WebGL 2');}
   renderer.localClippingEnabled=true;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setClearColor('#f0f1eb');el.appendChild(renderer.domElement);
   renderer.domElement.setAttribute('aria-label','Tôle en 3D : glisser pour tourner, molette pour zoomer, clic pour sonder');renderer.domElement.tabIndex=0;
@@ -85,7 +86,7 @@ export default function Plate3D({data,unsaved,colorMaximum=null,amplification,on
   function press(event:PointerEvent){down.x=event.clientX;down.y=event.clientY;down.moved=false;down.pressed=true;}
   function keep(event:PointerEvent){down.pressed=false;if(event.button!==0||down.moved)return;setProbe(hoverText.current||formatProbe({covered:false}));}
   let closing=false;
-  const leave=()=>setHover(''),lost=(event:Event)=>{if(closing)return;event.preventDefault();const message='Contexte graphique perdu. Revenez à la vue 2D puis ouvrez à nouveau la 3D.';setFailure(message);recordDebug('error',message);};
+  const leave=()=>setHover(''),lost=(event:Event)=>{if(closing)return;event.preventDefault();setFailure(WEBGL_LOST);recordDebug('error',WEBGL_LOST);};
   renderer.domElement.addEventListener('pointerdown',press);renderer.domElement.addEventListener('pointermove',point);renderer.domElement.addEventListener('pointerleave',leave);renderer.domElement.addEventListener('pointerup',keep);renderer.domElement.addEventListener('webglcontextlost',lost);
   return()=>{closing=true;cancelAnimationFrame(hoverFrame);observer.disconnect();controls.dispose();actions.current=undefined;gfx.current=null;
    renderer.domElement.removeEventListener('pointerdown',press);renderer.domElement.removeEventListener('pointermove',point);renderer.domElement.removeEventListener('pointerleave',leave);renderer.domElement.removeEventListener('pointerup',keep);renderer.domElement.removeEventListener('webglcontextlost',lost);
@@ -160,7 +161,7 @@ export default function Plate3D({data,unsaved,colorMaximum=null,amplification,on
   <AssessmentCard value={data.model_assessment}/>
   <div className="view3d-controls"><div role="group" aria-label="Orientation de la tôle"><button onClick={()=>actions.current?.camera('iso')}>Iso</button><button onClick={()=>actions.current?.camera('front')}>Face +Z</button><button onClick={()=>actions.current?.camera('back')}>Face −Z</button><button onClick={()=>actions.current?.camera('top')}>Dessus +Y</button><button onClick={()=>actions.current?.camera('side')}>Côté +X</button><button onClick={()=>setProjection(value=>value==='perspective'?'orthographic':'perspective')}>{projection==='perspective'?'Ortho':'Perspective'}</button><button aria-label="Zoom avant" onClick={()=>actions.current?.zoom(.8)}>＋</button><button aria-label="Zoom arrière" onClick={()=>actions.current?.zoom(1.25)}>−</button></div>
   {data.kind==='result'&&<label>Affichage <select aria-label="Champ 3D" value={field==='yield'&&!yieldAllowed?'stress':field} onChange={e=>setField(e.target.value)}><option value="stress">Contraintes · von Mises</option><option value="yield" disabled={!yieldAllowed}>Rapport à la limite élastique</option><option value="metal">Métal</option></select></label>}</div>
-  <div className="view3d-stage"><div ref={host} className="view3d-canvas"/>{failure&&<div role="alert" className="view3d-failure">{failure}</div>}<div className="view3d-caption">{scale===0?'Géométrie non déformée':`Déformée élastique ×${fmt(scale)} · épaisseur réelle`}{reference?' · référence non déformée, pas un pli permanent':''}<br/>{projection==='orthographic'?'Projection orthographique':'Projection perspective'} · mm · X rouge · Y vert · Z bleu</div><div className="view3d-probe" aria-live="polite">{probe||hover||'Glisser : tourner · molette : zoomer · clic : sonde persistante'}</div></div>
+  <div className="view3d-stage"><div ref={host} className="view3d-canvas"/>{failure&&<div role="alert" className="view3d-failure"><p>{failure}</p>{onExit&&<button type="button" onClick={onExit}>Revenir au dessin 2D</button>}</div>}<div className="view3d-caption">{scale===0?'Géométrie non déformée':`Déformée élastique ×${fmt(scale)} · épaisseur réelle`}{reference?' · référence non déformée, pas un pli permanent':''}<br/>{projection==='orthographic'?'Projection orthographique':'Projection perspective'} · mm · X rouge · Y vert · Z bleu</div><div className="view3d-probe" aria-live="polite">{probe||hover||'Glisser : tourner · molette : zoomer · clic : sonde persistante'}</div></div>
   {data.kind==='result'?<>
    {field!=='yield'&&field!=='metal'&&<div className="stress-legend"><strong>Contrainte équivalente de von Mises · MPa</strong><div style={{background:legendGradient}}/><div className="legend-values"><span>0</span><span>{fmt(shownMax/2)}</span><span>{fmt(shownMax)}</span></div><p>{colorMaximum==null?'Échelle locale de cette variante.':`Échelle commune. Maximum calculé de cette variante : ${fmt(physicalMax)} MPa.`} {data.stress?.display_method} Les chants restent en couleur métal.</p></div>}
    {field==='yield'&&yieldAllowed&&<div className="stress-legend"><strong>Rapport élastique σVM / limite renseignée · sans unité</strong><div style={{background:ratioGradient}}/><div className="legend-values"><span>0</span><span>1 · limite atteinte</span><span>≥ 2</span></div><p>Échelle fixe de 0 à 2, saturée au-delà ; maximum : {fmt(data.model_assessment?.yield.ratio??undefined)}. Cette carte ne prédit pas des zones plastifiées. {data.stress?.display_method}</p></div>}

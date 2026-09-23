@@ -3,6 +3,7 @@ import {open} from '@tauri-apps/plugin-dialog';
 import type {ViewData} from './plateGeometry';
 import type {SharedCamera} from './Plate3D';
 import {defaultThicknesses,measuredPoints,thicknessErrors,comparisonMatches} from './variantForm';
+import {studiesForPanel} from './sessionState';
 
 const Plate3D=lazy(()=>import('./Plate3D'));
 type Data=Record<string,any>;
@@ -27,7 +28,8 @@ export default function VariantStudyPanel({path,panel,solver,setSolver,mechanica
  const [chosen,setChosen]=useState(''),[indexA,setIndexA]=useState(1),[indexB,setIndexB]=useState(2),[comparisonResult,setComparison]=useState<Data|null>(null);
  const [localScale,setLocalScale]=useState(false),[amplification,setAmplification]=useState(0),[field,setField]=useState('stress'),[camera,setCamera]=useState<SharedCamera|null>(null),[notice,setNotice]=useState('');
  const errors=thicknessErrors(thicknesses);
- const study=studies.find(item=>item.id===(chosen||studies.at(-1)?.id))??null;
+ const panelStudies=studiesForPanel(studies,panel);
+ const study=panelStudies.find(item=>item.id===(chosen||panelStudies.at(-1)?.id))??panelStudies.at(-1)??null;
  const active=study?.id??'';
  const comparison=comparisonMatches(comparisonResult,active,indexA,indexB)?comparisonResult:null;
  const contextCurrent=study?.configuration_matches_active??study?.revision_matches_active;
@@ -57,7 +59,8 @@ export default function VariantStudyPanel({path,panel,solver,setSolver,mechanica
    <button className="full" disabled={!native||blocked||!configurationReady||errors.length>0} onClick={prepare}>Préparer le lot figé</button>
    <button className="primary full" disabled={!native||blocked||!active||study?.execution_status!=='created'} onClick={launch}>Lancer les calculs</button>
    <button className="full" disabled={!native||blocked||!['partial','failed','cancelled','interrupted'].includes(study?.execution_status)} onClick={resume}>Reprendre explicitement</button>
-   {studies.length>0&&<label className="field"><span>Lot enregistré</span><select aria-label="Lot d’épaisseurs" value={active} onChange={event=>{setChosen(event.target.value);setComparison(null);}}>{studies.map(item=><option value={item.id} key={item.id}>{item.thicknesses_mm?.join(' / ')??item.id} mm · {item.solver} · {labels[item.execution_status]??item.execution_status}</option>)}</select></label>}
+   {panelStudies.length>0&&<label className="field"><span>Lot du panneau {panel}</span><select aria-label="Lot d’épaisseurs" value={active} onChange={event=>{setChosen(event.target.value);setComparison(null);}}>{panelStudies.map(item=><option value={item.id} key={item.id}>{item.thicknesses_mm?.join(' / ')??item.id} mm · {item.solver} · {labels[item.execution_status]??item.execution_status}</option>)}</select></label>}
+   {studies.length>0&&panelStudies.length===0&&<p className="helper">Aucun lot n’est enregistré pour le panneau {panel}. Les lots des autres panneaux restent dans le projet et ne sont pas affichés ici.</p>}
    {notice&&<p className="helper">{notice}</p>}
   </div>
   <div>

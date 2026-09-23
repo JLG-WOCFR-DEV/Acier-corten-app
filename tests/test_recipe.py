@@ -126,6 +126,42 @@ def test_recipe_adopts_analyzed_geometry_for_every_import(suffix, tmp_path):
     assert applied['panels'][0]['dxf_roundtrip']['passed']
 
 
+def test_reopen_keeps_geometry_and_readoption_is_explicit(tmp_path):
+    from shapely import wkt
+    root = triptych(tmp_path)
+    original_source = (root/'sources'/'original.svg').read_bytes()
+    adopted = recipe.adopt(root)
+    applied = recipe.apply_output(root)
+    folder = root/applied['project']['revisions'][-1]['directory']
+    applied_geometry = (folder/'panel-01.wkt').read_text()
+    reopened = projects.load(root)
+    assert reopened[1]['revisions'][-1]['geometry_sha256'] == applied['project']['revisions'][-1]['geometry_sha256']
+    assert (root/'sources'/'original.svg').read_bytes() == original_source
+    assert reopened[1]['source_versions'][0]['sha256']
+    config = reopened[1]
+    revisions = len(config['revisions'])
+    config['settings']['panel_width_mm'] = 120
+    projects.configure(root, config['settings'], config['mechanical'], config['raster'])
+    before = (root/'project.json').read_bytes()
+    with pytest.raises(InputError, match='Dimensions'):
+        recipe.apply_output(root)
+    with pytest.raises(InputError, match='Rapport largeur/hauteur'):
+        projects.analyze_project(root)
+    assert (root/'project.json').read_bytes() == before
+    assert len(projects.load(root)[1]['revisions']) == revisions
+    compatible = projects.load(root)[1]
+    compatible['settings']['panel_height_mm'] = 80 * (3 * 120 + 2 * 20) / 340
+    projects.configure(root, compatible['settings'], compatible['mechanical'], compatible['raster'])
+    projects.analyze_project(root)
+    readopted = recipe.adopt(root)
+    assert readopted['recipe']['id'] != adopted['recipe']['id']
+    assert readopted['project']['settings']['panel_width_mm'] == 120
+    stored = read_json(root/'recipes'/readopted['recipe']['id']/'recipe.json')
+    assert stored['settings']['panel_width_mm'] == 120
+    reread = wkt.loads((root/readopted['project']['revisions'][-1]['directory']/'panel-01.wkt').read_text())
+    assert not reread.equals(wkt.loads(applied_geometry))
+
+
 def test_recipe_refuses_dirty_adoption_and_silent_rescaling(tmp_path):
     root = triptych(tmp_path)
     adopted = recipe.adopt(root)
