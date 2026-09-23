@@ -186,6 +186,91 @@ def test_failed_output_does_not_keep_a_previous_geometry_hash(tmp_path):
     assert failed['recipe']['output_sha256'] is None
 
 
+def _rounds(radius):
+    return {'kind':'rounds','margin_mm':10,'pitch_mm':50,'orientation_deg':0,'radius_mm':radius,
+            'columns':2,'rows':1,'gradient':{'enabled':False}}
+
+
+def test_insertion_keeps_the_following_step_on_the_new_one(tmp_path):
+    root = triptych(tmp_path)
+    recipe.adopt(root)
+    first = recipe.add_step(root, 'remove_hole', 1, {'center':[50, 35]})
+    first_id = first['recipe']['steps'][1]['id']
+    second = recipe.add_step(root, 'remove_hole', 3, {'center':[50, 35]})
+    second_id = second['recipe']['steps'][2]['id']
+    inserted = recipe.add_step(root, 'remove_hole', 2, {'center':[50, 35]}, first_id)
+    steps = inserted['recipe']['steps']
+    assert [step['id'] for step in steps] == ['step-import', first_id, steps[2]['id'], second_id]
+    assert steps[2]['depends_on'] == [first_id]
+    assert steps[3]['depends_on'] == [steps[2]['id']]
+    assert inserted['recipe']['output_step_id'] == second_id
+    assert all(step['status'] == 'ok' for step in steps)
+
+
+def test_duplicate_gets_a_new_id_and_does_not_apply(tmp_path):
+    root = triptych(tmp_path)
+    adopted = recipe.adopt(root)
+    added = recipe.add_step(root, 'pattern', 1, _rounds(6))
+    source = (root/'sources'/'original.svg').read_bytes()
+    revisions = len(adopted['project']['revisions'])
+    pattern_id = added['recipe']['steps'][1]['id']
+    copied = recipe.duplicate_step(root, pattern_id)
+    steps = copied['recipe']['steps']
+    assert steps[2]['id'] != pattern_id
+    assert steps[2]['parameters']['radius_mm'] == 6
+    assert steps[2]['depends_on'] == [pattern_id]
+    assert (root/'sources'/'original.svg').read_bytes() == source
+    assert len(copied['project']['revisions']) == revisions
+    stored = read_json(root/'recipes'/adopted['recipe']['id']/'recipe.json')
+    while len(stored['steps']) < 32:
+        recipe.duplicate_step(root, stored['steps'][-1]['id'])
+        stored = read_json(root/'recipes'/adopted['recipe']['id']/'recipe.json')
+    with pytest.raises(InputError, match='maximum'):
+        recipe.duplicate_step(root, stored['steps'][-1]['id'])
+
+
+def test_invalid_draft_keeps_the_stored_step_and_the_applied_geometry(tmp_path):
+    root = triptych(tmp_path)
+    recipe.adopt(root)
+    added = recipe.add_step(root, 'pattern', 1, _rounds(6))
+    applied = recipe.apply_output(root)
+    geometry = applied['project']['revisions'][-1]['geometry_sha256']
+    step_id = added['recipe']['steps'][1]['id']
+    before = (root/'recipes'/added['recipe']['id']/'recipe.json').read_bytes()
+    with pytest.raises(InputError):
+        recipe.update_step(root, step_id, parameters=_rounds('grand'))
+    assert (root/'recipes'/added['recipe']['id']/'recipe.json').read_bytes() == before
+    assert projects.snapshot(root)['project']['revisions'][-1]['geometry_sha256'] == geometry
+
+
+def test_editing_an_old_pattern_can_fail_downstream_then_be_repaired(tmp_path):
+    root = triptych(tmp_path)
+    recipe.adopt(root)
+    added = recipe.add_step(root, 'pattern', 1, _rounds(6))
+    pattern_id = added['recipe']['steps'][1]['id']
+    followed = recipe.add_step(root, 'remove_hole', 1, {'center':[50, 35]})
+    assert followed['recipe']['steps'][2]['status'] == 'ok'
+    broken = recipe.update_step(root, pattern_id, parameters=_rounds(16))
+    assert broken['recipe']['steps'][1]['status'] == 'failed'
+    assert broken['recipe']['steps'][2]['status'] == 'blocked'
+    assert broken['recipe']['output_sha256'] is None
+    repaired = recipe.update_step(root, pattern_id, parameters=_rounds(6))
+    assert repaired['recipe']['steps'][1]['status'] == 'ok'
+    assert repaired['recipe']['steps'][2]['status'] == 'ok'
+    assert repaired['recipe']['output_sha256']
+    applied = recipe.apply_output(root)
+    assert applied['panels'][0]['dxf_roundtrip']['passed']
+    definition_path = root/applied['project']['revisions'][-1]['recipe_definition']
+    definition = read_json(definition_path)
+    assert definition['steps'][1]['parameters']['radius_mm'] == 6
+    assert definition['geometry_sha256'] == applied['project']['revisions'][-1]['geometry_sha256']
+    recipe.update_step(root, pattern_id, parameters=_rounds(8))
+    reopened = projects.snapshot(root)
+    assert read_json(definition_path)['steps'][1]['parameters']['radius_mm'] == 6
+    assert reopened['project']['revisions'][-1]['geometry_sha256'] == definition['geometry_sha256']
+    assert reopened['project']['source_versions'][-1]['recipe_definition'] == applied['project']['source_versions'][-1]['recipe_definition']
+
+
 def test_recipe_step_id_cannot_point_outside_the_step_directory():
     with pytest.raises(InputError, match='Identité'):
         recipe._edges([{'id':'../../sources','type':'import','version':1,'depends_on':[]}])

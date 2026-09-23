@@ -47,12 +47,13 @@ def dispatch(request):
         if operation=='preview_correction':return corrections.preview(request['path'],request['panel'],request['correction'],request['parameters'])
         if operation=='apply_correction':return corrections.apply(request['path'],request['proposal'])
         return corrections.history(request['path'],-1 if operation=='undo' else 1)
-    if operation in ('adopt_recipe','add_recipe_step','update_recipe_step','preview_recipe_step','designate_output','undo_recipe','apply_recipe'):
+    if operation in ('adopt_recipe','add_recipe_step','update_recipe_step','duplicate_recipe_step','preview_recipe_step','designate_output','undo_recipe','apply_recipe'):
         from . import recipe
         path=request['path']
         if operation=='adopt_recipe':return recipe.adopt(path)
         if operation=='add_recipe_step':return recipe.add_step(path,request['correction'],request['panel'],request['parameters'],request.get('after'))
         if operation=='update_recipe_step':return recipe.update_step(path,request['step'],request.get('parameters'),request.get('enabled'))
+        if operation=='duplicate_recipe_step':return recipe.duplicate_step(path,request['step'])
         if operation=='preview_recipe_step':return recipe.select_preview(path,request['step'])
         if operation=='designate_output':return recipe.designate_output(path,request['step'])
         if operation=='undo_recipe':return recipe.undo(path,request['direction'])

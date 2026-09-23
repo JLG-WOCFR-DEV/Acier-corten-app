@@ -245,6 +245,44 @@ def _recipe_for_update(root):
     return root, project, directory, _load(directory)
 
 
+def _check_parameters(step_type, parameters, settings):
+    """Reject an ill-formed draft before the stored recipe changes."""
+    if not isinstance(parameters, dict):
+        raise InputError('Paramètres d’étape illisibles')
+    if step_type == 'pattern':
+        from .patterns import normalize
+        normalize(parameters, settings)
+        return
+    from .corrections import position
+    from .mechanical_case import number
+    span = min(settings.panel_width_mm, settings.panel_height_mm)
+    if step_type == 'bridge':
+        start, end = position(parameters.get('start'), settings), position(parameters.get('end'), settings)
+        if start == end:
+            raise InputError('Deux points distincts sont nécessaires')
+        number(parameters.get('width_mm'), 'largeur de pont', .01, span / 4)
+    elif step_type == 'thicken':
+        position(parameters.get('center'), settings)
+        radius = number(parameters.get('radius_mm'), 'rayon', .01, span / 4)
+        number(parameters.get('amount_mm'), 'épaississement dans le plan', .01, radius / 2)
+    elif step_type == 'remove_hole':
+        position(parameters.get('center'), settings)
+    else:
+        raise InputError('Opération de recette non prise en charge')
+
+
+def _insert_after(recipe, parent, step):
+    """Ordered list: the following step reads the inserted one, and the designated output stays put."""
+    position = recipe['steps'].index(parent) + 1
+    following = recipe['steps'][position] if position < len(recipe['steps']) else None
+    recipe['steps'].insert(position, step)
+    if following is not None:
+        following['depends_on'] = [step['id'] if item == parent['id'] else item for item in following['depends_on']]
+    else:
+        recipe['output_step_id'] = step['id']
+    _edges(recipe['steps'])
+
+
 def add_step(root, operation, panel, parameters, after_id=None):
     with projects.project_writer(root) as root:
         root, project, directory, recipe = _recipe_for_update(root)
@@ -252,16 +290,37 @@ def add_step(root, operation, panel, parameters, after_id=None):
             raise InputError('Opération de recette non prise en charge')
         if len(recipe['steps']) >= MAX_STEPS:
             raise InputError('Nombre maximum d’étapes atteint')
+        settings = strict(Settings, recipe['settings'])
+        _check_parameters(operation, parameters, settings)
         parent = recipe['steps'][-1] if after_id is None else next((step for step in recipe['steps'] if step['id']==after_id), None)
         if parent is None:
             raise InputError('Étape d’insertion introuvable')
-        step = {'id':'step-'+uuid.uuid4().hex[:10],'type':operation,'version':1,'parameters':parameters,'units':'mm',
+        step = {'id':'step-'+uuid.uuid4().hex[:10],'type':operation,'version':1,'parameters':copy.deepcopy(parameters),'units':'mm',
                 'panel':panel,'enabled':True,'depends_on':[parent['id']],'status':'pending','reason':None,
-                'input_sha256':None,'output_sha256':None}
-        position = recipe['steps'].index(parent)+1
-        recipe['steps'].insert(position, step)
-        recipe['output_step_id'] = step['id']
-        _edges(recipe['steps'])
+                'input_sha256':None,'output_sha256':None,'report':None}
+        _insert_after(recipe, parent, step)
+        _remember(recipe)
+        _save(directory, recipe)
+        evaluate(root, recipe['id'])
+        return projects.snapshot(root)
+
+
+def duplicate_step(root, step_id):
+    """Copy one step after itself. The project geometry is not applied."""
+    with projects.project_writer(root) as root:
+        root, project, directory, recipe = _recipe_for_update(root)
+        source = next((item for item in recipe['steps'] if item['id']==step_id), None)
+        if source is None:
+            raise InputError('Étape introuvable')
+        if source['type'] == 'import':
+            raise InputError('L’import de la source n’est pas dupliqué')
+        if len(recipe['steps']) >= MAX_STEPS:
+            raise InputError('Nombre maximum d’étapes atteint')
+        step = {'id':'step-'+uuid.uuid4().hex[:10],'type':source['type'],'version':1,
+                'parameters':copy.deepcopy(source['parameters']),'units':source.get('units','mm'),
+                'panel':source['panel'],'enabled':True,'depends_on':[source['id']],'status':'pending','reason':None,
+                'input_sha256':None,'output_sha256':None,'report':None}
+        _insert_after(recipe, source, step)
         _remember(recipe)
         _save(directory, recipe)
         evaluate(root, recipe['id'])
@@ -277,7 +336,12 @@ def update_step(root, step_id, parameters=None, enabled=None):
         if parameters is not None:
             if step['type'] == 'import':
                 raise InputError('L’import conserve la source adoptée ; ses paramètres d’origine ne sont pas reconstitués')
-            step['parameters'] = parameters
+            before = copy.deepcopy(step['parameters'])
+            _check_parameters(step['type'], parameters, strict(Settings, recipe['settings']))
+            if before == parameters and enabled is None:
+                return projects.snapshot(root)
+            if before != parameters:
+                step['parameters'] = copy.deepcopy(parameters)
         if enabled is not None:
             if type(enabled) is not bool:
                 raise InputError('Activation booléenne requise')
@@ -357,6 +421,13 @@ def apply_output(root):
         panels = [wkt.loads((folder/f'panel-{index:02d}.wkt').read_text()) for index in range(1, settings.panels+1)]
         if digest([panel.wkt for panel in panels]) != step['output_sha256']:
             raise InputError('Géométrie de sortie modifiée')
+        definition = {'schema_version':1,'kind':'RecipeDefinition','recipe_id':recipe['id'],
+                      'output_step_id':step['id'],'geometry_sha256':step['output_sha256'],
+                      'steps':copy.deepcopy(recipe['steps'])}
+        definitions = directory/'definitions'
+        definitions.mkdir(exist_ok=True)
+        definition_path = definitions/f'{step["output_sha256"]}.json'
+        write_json(definition_path, definition)
         pieces = [affinity.translate(panel, xoff=index*(settings.panel_width_mm+settings.gap_mm)) for index, panel in enumerate(panels)]
         identifier = 'recipe-output-'+uuid.uuid4().hex[:10]
         source = root/'sources'/(identifier+'.svg')
@@ -364,7 +435,8 @@ def apply_output(root):
         versions = project.setdefault('source_versions', [project['source']])
         cursor = project.get('source_cursor', len(versions)-1)
         version = {'path':str(source.relative_to(root)),'original_name':project['source']['original_name'],
-                   'sha256':file_digest(source),'recipe_id':recipe['id'],'recipe_sha256':digest(recipe['steps']),
+                   'sha256':file_digest(source),'recipe_id':recipe['id'],'recipe_sha256':digest(definition['steps']),
+                   'recipe_definition':str(definition_path.relative_to(root)),
                    'geometry_sha256':step['output_sha256']}
         project['source_versions'] = versions[:cursor+1]+[version]
         project['source_cursor'] = len(project['source_versions'])-1
@@ -375,6 +447,7 @@ def apply_output(root):
         revision = next(item for item in snapshot['project']['revisions'] if item['id']==snapshot['project']['active_revision'])
         revision['recipe_id'] = recipe['id']
         revision['recipe_sha256'] = version['recipe_sha256']
+        revision['recipe_definition'] = version['recipe_definition']
         revision['geometry_sha256'] = step['output_sha256']
         projects.save(root, snapshot['project'])
         return projects.snapshot(root)
