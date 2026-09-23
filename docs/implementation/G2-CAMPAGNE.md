@@ -52,3 +52,20 @@ Positions d'observation : grille 13 × 13 du protocole, hors évidements, interp
 ## Hors campagne
 
 CalculiX sur cette paire vient après les études Aster, pas à leur place. La qualification physique reste `not_evaluated`. Les alertes élastiques et l'absence de certificat matière ne prédisent ni la résistance, ni le pli permanent, ni la fatigue.
+
+## Résultats mesurés le 23 septembre 2026
+
+Les seuils ci-dessus n'ont pas été modifiés. Le dossier `artifacts/grok-suite/G2-20260923/` est produit par `scripts/run_g2_campaign.py` au commit `8a9706e`, puis complété après interruption sans relancer une étude dont `study.json` était `completed`. Le résumé est `summary.json`, les tableaux sont dans `index.html`.
+
+| Étude | Exécution | Statut numérique | Niveaux | Dernier écart déplacement / champ |
+|---|---|---|---:|---|
+| IF1.7 Aster 2 et 3 mm, 100 × 80 mm | terminée | `not_converged` | 4 | 2,42 % / 4,28 % |
+| Aster pleine et ajourée, 1 / 1,5 / 2 / 3 mm | terminée | `satisfactory` | 3 | au plus 0,26 % / 0,48 % |
+| CalculiX pleine, 1 et 3 mm | terminée | `not_converged` | 4 | 0,98 % / 1,22 % et 0,84 % / 1,08 % |
+| CalculiX ajourée, 1 et 3 mm | terminée | `satisfactory` | 4 et 3 | 0,64 % / 0,64 % et 0,74 % / 0,85 % |
+
+Les déplacements maximaux IF1.7 coïncident avec ceux du 22 septembre aux quatre tailles de maille. Le rapport des déplacements les plus fins, 2 mm sur 3 mm, vaut 3,375, soit (3/2)³. Le pourtour est encastré : la formule de Navier ne sert pas de critère. Le blocage est l'écart entre les deux derniers maillages d'une plaque petite devant la maille initiale de 50 mm.
+
+Sur la paire 300 × 600 mm, le rapport des déplacements Aster 1 mm / 3 mm vaut 27,0 pour les deux géométries. Les masses suivent l'épaisseur : 1,413 à 4,239 kg pour le plein de 180 000 mm², et 1,252 à 3,757 kg pour l'ajouré de 159 533 mm². Les bilans de forces et de moments passent. `satisfactory` n'est écrit que pour ces études-là.
+
+Les comparaisons de déplacement, aux mêmes positions physiques, donnent 149 points ajourés et 169 points pleins. L'ajouré 1 et 3 mm est `satisfactory`, avec un écart inférieur à 0,8 %. Le plein est `insufficient` parce que l'étude CalculiX n'est pas convergée ; l'écart de déplacement mesuré reste inférieur à 1 %, donc en dessous du seuil de 5 % entre solveurs. Les pics de contrainte ne sont pas jugés par ce seuil : faces DKT d'un côté, enveloppe de Gauss S6 de l'autre. Exemple à 1 mm plein : 0,395 MPa et 0,298 MPa.
