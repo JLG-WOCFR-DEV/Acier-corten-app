@@ -1,5 +1,7 @@
 # Acier-corten-app — référence d'exécution IA / effort
 
+**Suite active du 23 septembre :** [G0–G8 pour Grok 4.7](ROADMAP_GROK_4_7_SUITE.md), fondée sur le [bilan consolidé](docs/implementation/BILAN_2026-09-23.md). Priorité à la recette native, à la convergence du comparateur, puis à l'édition des recettes et à la distribution. Les critères IF incomplets sont repris sans réimplémentation générale ; M6 conserve ses portes scientifiques et métier.
+
 Version du 20 septembre 2026. Ce document remplace le séquencement initial : **mécanique d'abord, Linux x86 puis Mac ARM**. Le [bilan](BILAN_EXECUTION.md) contient les mesures ; le [protocole](docs/mechanics/PROTOCOL.md) fixe les conventions et seuils. Le cadrage métier historique reste dans [ROADMAP.md](ROADMAP.md).
 
 **Extension du 22 septembre 2026 :** [roadmap pour Grok 4.7](ROADMAP_GROK_4_7.md). IF0–IF6 ont des preuves dans [docs/implementation/grok-worklog.jsonl](docs/implementation/grok-worklog.jsonl). IF7 a la navigation, le profil de rendu, et la recette native Linux jusqu’à l’export de revue. Le Mac reste non testé. M6.3–M6.5 et P4 restent distincts : pas de plasticité, de fatigue ni de Mac testé.

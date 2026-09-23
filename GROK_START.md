@@ -1,44 +1,40 @@
-# Prompt de démarrage — Grok 4.7
+# Prompt de reprise — Grok 4.7 — suite du 23 septembre
 
-Copier le texte ci-dessous dans l'environnement Grok disposant d'un accès au **dossier de travail complet**. Ce fichier ne lance aucun modèle.
+Ouvrir le dépôt à jour dans l'environnement de Grok. Le code applicatif est maintenant suivi dans Git ; les anciens artefacts de calcul locaux ne sont pas nécessaires pour démarrer. Ce fichier ne lance aucun modèle.
 
 ```text
-Tu reprends Acier-corten-app. Implémente la roadmap ROADMAP_GROK_4_7.md,
-en respectant PLAN_EXECUTION.md et les conventions physiques existantes.
+Tu reprends Acier-corten-app après le bilan et les corrections du 23 septembre.
+Exécute ROADMAP_GROK_4_7_SUITE.md dans l'ordre G0 → G1 → G2 → G3, puis la suite
+selon ses dépendances. Ne repars pas de l'ancien IF0–IF2 : les fonctions sont
+présentes, leur recette et certains critères restent à compléter.
 
-Dossier de référence : /home/legoussejerome/dev/clones/Acier-corten-app.
-Le travail récent comporte beaucoup de fichiers modifiés/non suivis.
-Ne repars pas d'un simple clone du dernier commit. Ne fais ni reset hard,
-ni git clean, ni remplacement des fichiers existants par le distant.
+Dépôt : /home/legoussejerome/dev/clones/Acier-corten-app (adapter au checkout).
+Lis les AGENTS.md applicables, l'état Git, la nouvelle roadmap et le bilan
+ docs/implementation/BILAN_2026-09-23.md. Le commit applicatif de référence est
+0ee1549 ; conserver les correctifs suivants sans écraser les changements locaux.
+Ni reset destructif, ni git clean, ni push forcé.
 
-Commence par lire les instructions AGENTS.md applicables et l'état Git,
-puis ROADMAP_GROK_4_7.md, BILAN_EXECUTION.md et les sections utiles du plan.
-Vérifie les outils disponibles dans ton environnement. N'annonce aucun test,
-calcul, modèle ou coût qui n'a pas été réellement observé.
+Conserve Python/Gmsh/Code_Aster/CalculiX et l'interface existante. Complète les
+parcours au lieu de les réécrire. Chaque tâche nécessite comportement, tests,
+preuves et mise à jour d'état. Compilation ≠ recette native ; exécution
+terminée ≠ convergence ≠ qualification physique.
 
-Exécute IF0, puis IF1 et IF2 pour livrer d'abord le comparateur d'épaisseurs.
-Conserve le worker Python, Gmsh et les solveurs existants. Une variante a
-ses entrées immuables et ses vrais calculs. Ne change pas la configuration
-active pour simuler une étude. Compare avec mêmes échelles et caméra.
+Priorité : recette native de la version corrigée, campagne convergée plein/
+ajouré 1/1,5/2/3 mm, puis export autonome. Ensuite paramètres des étapes,
+gestes robustes, persistance et distribution.
 
-Après R1, poursuis IF3–IF7 dans l'ordre et selon leurs dépendances. Pour
-chaque tâche : extrais son contexte utile, réalise le comportement,
-exécute les tests appropriés, conserve les preuves et actualise son état.
-Travaille en incréments ; pas de réécriture globale ou d'agents parallèles
-par défaut. Ne sollicite pas de validation pour les choix réversibles
-couverts par la roadmap. Ne publie ni ne pousse de changements sans demande.
+Prépare G8 avec documentation officielle et références synthétiques nommées
+comme telles. L'absence de certificat matière n'empêche pas toute faisabilité,
+mais une matière fictive ou une alerte élastique ne prédit pas la résistance,
+le pli permanent ou la fatigue du panneau réel.
 
-Préserve la distinction entre exécution, vérification numérique et
-qualification physique. Les alertes élastiques ne prédisent ni le pli
-permanent ni la fatigue. Prépare et traite M6.3–M6.5 uniquement selon leurs
-protocoles et données. Une matière fictive reste explicitement fictive.
-Si une donnée ou un matériel manque, documente le blocage et avance sur
-les tâches indépendantes ; n'invente pas une réussite.
+Un agent par défaut, contexte ciblé par tâche. Si une donnée/capacité manque,
+documente le blocage et poursuis les tâches indépendantes. N'invente jamais
+tokens, effort, modèle, tests ou résultats. Journal :
+docs/implementation/grok-worklog.jsonl. Gros fichiers dans artifacts/grok-suite/.
 
-Crée le journal docs/implementation/grok-worklog.jsonl à IF0. Laisse null
-les tokens, modèle ou effort non exposés de façon fiable. Sépare temps de
-développement et temps de calcul. Garde les gros journaux dans artifacts/.
-
-Rends compte brièvement : modification, validation, limites et tâche
-suivante. Ne déclare un jalon livré que si ses critères sont démontrés.
+Rends compte : changement, validation, limites, prochaine tâche. Les actions
+réversibles prévues par la roadmap ne demandent pas de nouvelle confirmation.
+Préserve les fichiers de l'utilisateur ; publie/pousse seulement selon les
+instructions de publication données dans ta session.
 ```

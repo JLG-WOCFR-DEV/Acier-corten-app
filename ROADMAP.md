@@ -1,5 +1,7 @@
 # Panneaux Corten — roadmap produit, calcul et effort
 
+**Prochaine tranche : [roadmap Grok G0–G8 du 23 septembre](ROADMAP_GROK_4_7_SUITE.md).** Elle remplace le séquencement IF pour la suite, après correction et bilan de l'application existante. [Prompt de reprise](GROK_START.md).
+
 **Suite planifiée le 22 septembre 2026 :** [roadmap d'exécution pour Grok 4.7](ROADMAP_GROK_4_7.md), inspirée d'ImplicitForge et adaptée au moteur existant. Première livraison : comparaison de 1/1,5/2/3 mm avec calculs réels et vues 3D synchronisées ; puis édition visuelle, historique paramétrique, coupes/sondes, motifs gradués et confort d'utilisation. [Prompt de démarrage](GROK_START.md). Les tâches nouvelles restent à réaliser ; plasticité et fatigue conservent leurs dépendances M6.
 
 **Mise à jour du 20 septembre 2026 :** mécanique d’abord, Linux x86 puis Mac ARM. Le [plan détaillé d’exécution](PLAN_EXECUTION.md) fait autorité pour les lots M0–M5, P1–P4 et Q1 et leurs états. Le [bilan actuel](BILAN_EXECUTION.md) décrit le moteur, l’application Linux et les validations réellement exécutées. Les estimations historiques ci-dessous concernent une V1 métier plus large et ne remplacent pas l’enveloppe du prototype.

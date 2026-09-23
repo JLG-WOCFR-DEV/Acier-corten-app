@@ -1,5 +1,7 @@
 # Acier-corten-app — roadmap d'exécution pour Grok 4.7
 
+**Prochaine exécution : [ROADMAP_GROK_4_7_SUITE.md](ROADMAP_GROK_4_7_SUITE.md).** Le présent document conserve le plan IF d'origine et son historique ; ne pas reprendre son ordre initial comme si les fonctions n'existaient pas.
+
 **Revue du 23 septembre :** voir le [bilan consolidé](docs/implementation/BILAN_2026-09-23.md). Les incréments IF sont présents, mais la recette R1 convergée, certaines interactions natives et l'édition complète des recettes restent partielles. Les descriptions de réussite du journal ci-dessous doivent être lues avec leurs limites, sans assimiler un lot terminé à une étude convergée.
 
 Date : **22 septembre 2026**. Statut d'exécution : **IF0–IF6 ont des preuves dans le journal**, avec trois écrans de feuillage (`examples/10` à `12`). **IF7 a sa recette Linux** : palette, panneaux, profil, cache d’extrusion, et dans Tauri un lot Code_Aster annulé puis repris, une comparaison, une correction qui comble une fente, un export de revue et une réouverture. Le Mac n’est pas testé. **M6.3–M6.5 bloqués**, voir [docs/mechanics/M6_NONLINEAIRE.md](docs/mechanics/M6_NONLINEAIRE.md). Le texte des lots ci-dessous reste le plan d'origine. L'état vérifié est dans [docs/implementation/grok-worklog.jsonl](docs/implementation/grok-worklog.jsonl).

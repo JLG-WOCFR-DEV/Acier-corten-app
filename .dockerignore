@@ -13,5 +13,7 @@
 !examples/*.svg
 !examples/*.png
 !examples/manifest.json
+!examples/mechanical/
+!examples/mechanical/**
 !tests/
 !tests/*.py

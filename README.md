@@ -5,6 +5,7 @@ Application locale de conception de panneaux ajourés et **moteur mécanique exp
 - [Roadmap détaillée IA / effort et état de chaque tâche](PLAN_EXECUTION.md)
 - [Bilan mesuré et limites restantes](BILAN_EXECUTION.md)
 - [Premier bilan consolidé et corrections du 23 septembre](docs/implementation/BILAN_2026-09-23.md)
+- [Prochaine roadmap pour Grok 4.7](ROADMAP_GROK_4_7_SUITE.md) et [prompt de reprise](GROK_START.md)
 - [Protocole mécanique et conventions](docs/mechanics/PROTOCOL.md)
 - [Installation Linux, Docker et ARM](docs/LINUX_ARM.md)
 - [Mac ARM et transport SSH](docs/MAC_ARM_SSH.md)

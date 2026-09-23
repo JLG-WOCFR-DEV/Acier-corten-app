@@ -36,5 +36,24 @@
   "mac_arm_validated": false,
   "qualification_status": "not_evaluated",
   "actual_model": null,
-  "tokens": null
+  "tokens": null,
+  "native_build": "passed",
+  "docker_image_test": {
+    "tag": "acier-corten-app:review-20260923",
+    "passed": 163,
+    "skipped": 10,
+    "seconds": 12.22,
+    "network": "none",
+    "note": "Python 3.12 ; intégrations solveurs séparément vérifiées sur hôte"
+  },
+  "github_ci": {
+    "commit": "0ee15491c8f1a0c62afddcc731b87fbe1c20ac83",
+    "run_id": 35864732884,
+    "conclusion": "success",
+    "jobs": [
+      "pipeline (ubuntu-24.04)",
+      "pipeline (ubuntu-24.04-arm)",
+      "desktop-web"
+    ]
+  }
 }
