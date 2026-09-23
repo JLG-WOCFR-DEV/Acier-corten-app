@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc && vite build",
     "tauri": "tauri",
-    "test": "node tests/plateGeometry.test.mjs && node tests/inspection.test.mjs && node tests/variantForm.test.mjs && node tests/panelCoordinates.test.mjs && node tests/commands.test.mjs && node tests/debugLog.test.mjs && node tests/sessionState.test.mjs && node tests/privacyTrials.test.mjs && node tests/recipeDraft.test.mjs"
+    "test": "node tests/plateGeometry.test.mjs && node tests/inspection.test.mjs && node tests/variantForm.test.mjs && node tests/panelCoordinates.test.mjs && node tests/commands.test.mjs && node tests/debugLog.test.mjs && node tests/sessionState.test.mjs && node tests/privacyTrials.test.mjs && node tests/recipeDraft.test.mjs && node tests/correctionGesture.test.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "2.11.1",

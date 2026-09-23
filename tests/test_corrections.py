@@ -102,6 +102,30 @@ def test_corpus_hole_removal_keeps_dxf_and_thickness(tmp_path):
     assert closed['project']['settings']['thickness_mm'] == 3
 
 
+def test_measured_session_restores_the_same_motif(tmp_path):
+    import time
+    started = time.perf_counter()
+    root = project(tmp_path)
+    before = _panel_wkt(projects.snapshot(root), 1)
+    errors = []
+    try:
+        preview = corrections.preview(root, 1, 'bridge', {'start':[35, 100], 'end':[65, 100], 'width_mm': 8})
+        assert preview['persisted'] is False
+        proposal = corrections.propose(root, 1, 'bridge', {'start':[35, 100], 'end':[65, 100], 'width_mm': 8})
+        applied = corrections.apply(root, proposal['id'])
+        assert applied['panels'][0]['dxf_roundtrip']['passed']
+        assert applied['panels'][0]['metrics']['holes'] == 2
+        restored = corrections.history(root, -1)
+    except Exception as exc:
+        errors.append(str(exc))
+        restored = None
+    elapsed = time.perf_counter() - started
+    assert errors == []
+    assert _panel_wkt(restored, 1) == before
+    assert elapsed < 30
+    print(f'MEASURED session_seconds={elapsed:.4f} errors={len(errors)}')
+
+
 def test_hole_removal_and_thickening_are_bounded(tmp_path):
     root=project(tmp_path)
     hole=corrections.propose(root,1,'remove_hole',{'center':[50,80]})
