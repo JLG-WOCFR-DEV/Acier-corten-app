@@ -14,7 +14,7 @@ from oxypanel.mechanical_limits import assess_limits
 from oxypanel.model import InputError
 from oxypanel.variant_study import (
     assert_mass_scales, compare_summary, create_from_project, export_from_project,
-    launch_from_project, resume_from_project, thickness_cases, validate_thicknesses,
+    launch_from_project, read_package, resume_from_project, thickness_cases, validate_thicknesses,
 )
 
 
@@ -322,6 +322,90 @@ def test_export_distinguishes_absence_from_zero_and_stays_outside_the_project(tm
     assert exported['batch_complete'] is False
     with pytest.raises(InputError):
         create_from_project(root, 1, 'aster', 'run', [1, 1, 2])
+
+
+def test_package_opens_after_the_project_is_gone_and_refuses_tampering(tmp_path):
+    import csv
+    import shutil
+    root = prepared(tmp_path)
+    created = create_from_project(root, 1, 'aster', 'run', [1, 2])
+    identifier = created['variant_study_id']
+    stored = read_json(root/'variant-studies'/identifier/'study.json')
+    stored['variants'][0]['reason'] = 'texte "a, b" <hors>'
+    write_json(root/'variant-studies'/identifier/'study.json', stored)
+    destination = tmp_path/'export'
+    export_from_project(root, identifier, destination)
+    copied = tmp_path/'copie'
+    shutil.copytree(destination, copied)
+    shutil.rmtree(root)
+    opened = read_package(copied)
+    assert opened['batch_complete'] is False
+    assert opened['qualification_status'] == 'not_evaluated'
+    report = (copied/'report.html').read_text(encoding='utf-8')
+    assert 'absent' in report and '&lt;hors&gt;' in report and '<hors>' not in report
+    assert 'uz min (mm, signé)' in report
+    row = next(csv.DictReader((copied/'variants.csv').open(encoding='utf-8')))
+    assert row['reason'] == 'texte "a, b" <hors>'
+    assert row['mass_kg'] == ''
+    tampered = tmp_path/'tronque'
+    shutil.copytree(copied, tampered)
+    geometry = tampered/'geometry.wkt'
+    geometry.write_text(geometry.read_text()[:-1])
+    with pytest.raises(InputError, match='Empreinte'):
+        read_package(tampered)
+
+
+def test_complete_package_keeps_signed_uz_and_rejects_a_swapped_thickness(tmp_path):
+    import shutil
+    root = prepared(tmp_path)
+    created = create_from_project(root, 1, 'aster', 'run', [1, 2])
+    done = launch_from_project(root, created['variant_study_id'], runner=runner(lambda case, seen: 'ok'))
+    study = study_of(done)
+    assert all(row['yield_ratio'] is None for row in study['variants'])
+    destination = tmp_path/'complet'
+    geometry = file_digest(root/'variant-studies'/created['variant_study_id']/'inputs'/'geometry.wkt')
+    exported = export_from_project(root, created['variant_study_id'], destination, 'complete', {
+        'field': 'stress', 'amplification': 1, 'local_scale': False, 'range': 'commune',
+        'camera': {'position': [0, 0, 10], 'target': [50, 40, 0]},
+        'variants': [{'index': 1, 'thickness_mm': 1, 'min_uz_mm': -0.2, 'max_uz_mm': 0, 'max_displacement_mm': 0.2, 'max_von_mises_MPa': 12}],
+    })
+    assert exported['contents'] == 'complete'
+    assert file_digest(destination/'geometry.wkt') == geometry
+    report = (destination/'report.html').read_text(encoding='utf-8')
+    assert 'Limite élastique absente' in report
+    assert '-0.2' in report
+    assert 'ne prouve' in report
+    moved = tmp_path/'ailleurs'
+    shutil.copytree(destination, moved)
+    assert read_package(moved)['batch_complete'] is True
+    first = moved/'results'/'01'/'attempt'/'1'/'run.json'
+    second = moved/'results'/'02'/'attempt'/'1'/'run.json'
+    first_bytes, second_bytes = first.read_bytes(), second.read_bytes()
+    first.write_bytes(second_bytes)
+    second.write_bytes(first_bytes)
+    study_path = moved/'study.json'
+    stored = read_json(study_path)
+    stored['variants'][0]['attempts'][-1]['result_sha256'] = file_digest(first)
+    stored['variants'][1]['attempts'][-1]['result_sha256'] = file_digest(second)
+    write_json(study_path, stored)
+    manifest(moved)
+    with pytest.raises(InputError, match='autre épaisseur'):
+        read_package(moved)
+    outside = tmp_path/'dehors.wkt'
+    outside.write_text('POLYGON EMPTY\n')
+    fresh = tmp_path/'chemin'
+    shutil.copytree(destination, fresh)
+    case_path = fresh/'cases'/'01.json'
+    case = read_json(case_path)
+    case['source'] = str(outside)
+    case['source_sha256'] = file_digest(outside)
+    write_json(case_path, case)
+    stored = read_json(fresh/'study.json')
+    stored['variants'][0]['case_sha256'] = file_digest(case_path)
+    write_json(fresh/'study.json', stored)
+    manifest(fresh)
+    with pytest.raises(InputError, match='hors'):
+        read_package(fresh)
 
 
 def test_old_revision_remains_frozen_when_the_drawing_changes(tmp_path):

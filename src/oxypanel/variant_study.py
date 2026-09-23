@@ -12,6 +12,7 @@ from pathlib import Path
 import csv
 import fcntl
 import html
+import json
 import math
 import os
 import re
@@ -760,8 +761,98 @@ def _csv_value(value):
     return value
 
 
-def export_from_project(root, identifier, destination):
+def _inside(path, root):
+    resolved = Path(path).resolve()
+    if not resolved.is_relative_to(Path(root).resolve()):
+        raise InputError('Chemin hors du dossier')
+    return resolved
+
+
+def _package_capture(capture, study_id):
+    if capture is None:
+        return None
+    if not isinstance(capture, dict):
+        raise InputError('Capture illisible')
+    field = capture.get('field')
+    if field not in ('stress', 'yield', 'metal'):
+        raise InputError('Champ de capture inconnu')
+    amplification = capture.get('amplification')
+    if isinstance(amplification, bool) or not isinstance(amplification, (int, float)) or not math.isfinite(amplification) or amplification < 0:
+        raise InputError('Amplification de capture invalide')
+    variants = capture.get('variants')
+    if not isinstance(variants, list) or not variants:
+        raise InputError('Capture sans variantes')
+    rows = []
+    for item in variants:
+        if not isinstance(item, dict) or not isinstance(item.get('index'), int):
+            raise InputError('Variante de capture illisible')
+        rows.append({
+            'index': item['index'],
+            'thickness_mm': item.get('thickness_mm'),
+            'max_displacement_mm': item.get('max_displacement_mm'),
+            'min_uz_mm': item.get('min_uz_mm'),
+            'max_uz_mm': item.get('max_uz_mm'),
+            'max_von_mises_MPa': item.get('max_von_mises_MPa'),
+        })
+    return {
+        'schema_version': 1, 'kind': 'VariantCapture', 'study_id': study_id,
+        'camera': capture.get('camera'), 'field': field, 'range': capture.get('range'),
+        'amplification': float(amplification), 'local_scale': bool(capture.get('local_scale')),
+        'variants': rows,
+        'note': 'Cette capture décrit un affichage. Elle ne prouve ni la convergence ni la qualification physique.',
+    }
+
+
+def _copy_tree(source, dest, root):
+    source, dest = _inside(source, root), Path(dest)
+    if source.is_file():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, dest)
+        return
+    for path in sorted(item for item in source.rglob('*') if item.is_file()):
+        _inside(path, root)
+        target = dest / path.relative_to(source)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+
+
+def _convergence_text(value):
+    if not isinstance(value, dict):
+        return None
+    passed = value.get('passed')
+    change = value.get('characteristic_relative_change')
+    field = value.get('field_relative_change')
+    parts = ['atteinte' if passed is True else 'non atteinte' if passed is False else 'non renseignée']
+    if isinstance(change, (int, float)) and math.isfinite(change):
+        parts.append(f'déplacement {change:.6g}')
+    if isinstance(field, (int, float)) and math.isfinite(field):
+        parts.append(f'champ {field:.6g}')
+    return ' · '.join(parts)
+
+
+def _report_rows(summary):
+    columns = [
+        ('index', '#'), ('thickness_mm', 't (mm)'), ('status', 'Exécution'), ('reason', 'Raison'),
+        ('missing_reason', 'Absence'), ('mass_kg', 'Masse (kg)'), ('reference_weight_N', 'Poids de référence (N)'),
+        ('max_displacement_mm', 'U max (mm)'), ('min_uz_mm', 'uz min (mm, signé)'), ('max_uz_mm', 'uz max (mm, signé)'),
+        ('max_von_mises_MPa', 'σVM max (MPa)'), ('stress_method', 'Méthode de contrainte'),
+        ('yield_status', 'Limite matière'), ('yield_ratio', 'σ/fy'), ('yield_reason', 'Lecture de fy'),
+        ('numerical_status', 'État numérique'), ('convergence_text', 'Convergence'),
+        ('balance_passed', 'Équilibre'), ('balance_force_relative', 'Résidu forces'),
+        ('balance_moment_relative', 'Résidu moments'), ('solver_seconds', 'Temps solveur (s)'), ('attempts', 'Tentatives'),
+    ]
+    rows = []
+    for row in summary['variants']:
+        copied = dict(row)
+        copied['convergence_text'] = _convergence_text(row.get('convergence'))
+        rows.append(copied)
+    return columns, rows
+
+
+def export_from_project(root, identifier, destination, contents='light', capture=None):
     from . import projects
+    if contents not in ('light', 'complete'):
+        raise InputError('Contenu d’export : light ou complete')
     root, _project = projects.load(root)
     directory = _study_dir(root, identifier)
     study = _load_stored(directory)
@@ -771,35 +862,137 @@ def export_from_project(root, identifier, destination):
         raise InputError('Le dossier d’export existe déjà')
     if dest.is_relative_to(Path(root).resolve()):
         raise InputError('Exporter hors du dossier de projet')
+    picture = _package_capture(capture, summary['id'])
+    geometry_before = file_digest(directory/'inputs'/'geometry.wkt')
     dest.mkdir(parents=True)
+    shutil.copyfile(directory/'inputs'/'geometry.wkt', dest/'geometry.wkt')
+    shutil.copyfile(directory/'inputs'/'base-case.json', dest/'base-case.json')
+    (dest/'cases').mkdir()
+    for variant in study['variants']:
+        source = directory/'inputs'/variant['case']
+        shutil.copyfile(source, dest/'cases'/Path(variant['case']).name)
+    if contents == 'complete':
+        for variant in study['variants']:
+            for attempt in variant.get('attempts') or []:
+                origin = directory/attempt['directory']/'result'
+                if origin.is_dir():
+                    _copy_tree(origin, dest/'results'/f'{variant["index"]:02d}'/'attempt'/str(attempt['number']), directory)
+    stored = json_copy(study)
+    stored['inputs'] = {**study['inputs'], 'geometry': 'geometry.wkt', 'base_case': 'base-case.json'}
+    for variant, copied in zip(study['variants'], stored['variants']):
+        copied['case'] = f'cases/{Path(variant["case"]).name}'
+    write_json(dest/'study.json', stored)
     write_json(dest/'variant-study.json', summary)
-    columns = ['index', 'thickness_mm', 'status', 'reason', 'missing_reason', 'mass_kg', 'reference_weight_N',
-               'max_displacement_mm', 'min_uz_mm', 'max_uz_mm', 'max_von_mises_MPa', 'stress_method',
-               'yield_status', 'yield_ratio', 'yield_reason', 'numerical_status', 'balance_force_relative',
-               'balance_moment_relative', 'balance_passed', 'solver_seconds', 'attempts']
-    with (dest/'variants.csv').open('w', newline='') as handle:
-        writer = csv.DictWriter(handle, fieldnames=columns, extrasaction='ignore')
+    columns, rows = _report_rows(summary)
+    with (dest/'variants.csv').open('w', newline='', encoding='utf-8') as handle:
+        writer = csv.DictWriter(handle, fieldnames=[key for key, _title in columns], extrasaction='ignore', quoting=csv.QUOTE_MINIMAL)
         writer.writeheader()
-        for row in summary['variants']:
-            writer.writerow({key: _csv_value(row.get(key)) for key in columns})
+        for row in rows:
+            writer.writerow({key: _csv_value(row.get(key)) for key, _title in columns})
+    def cell(value):
+        if value is None or value == '':
+            return 'absent'
+        return html.escape(str(value))
+    header = ''.join(f'<th>{html.escape(title)}</th>' for _key, title in columns)
     body = ''.join(
-        '<tr>' + ''.join(f'<td>{html.escape(str(_csv_value(row.get(key)) if row.get(key) is not None else "absent"))}</td>' for key in
-                         ('index', 'thickness_mm', 'status', 'mass_kg', 'reference_weight_N', 'max_displacement_mm',
-                          'max_von_mises_MPa', 'stress_method', 'yield_ratio', 'numerical_status', 'reason')) + '</tr>'
-        for row in summary['variants'])
+        '<tr>' + ''.join(f'<td>{cell(row.get(key))}</td>' for key, _title in columns) + '</tr>' for row in rows)
     notes = ''.join(f'<li>{html.escape(text)}</li>' for text in summary['limitations'])
-    context = html.escape(str(summary['context']))
+    if picture is not None:
+        write_json(dest/'capture.json', picture)
+    capture_html = ''
+    if picture is not None:
+        capture_html = (
+            '<h2>Affichage enregistré</h2><p class="note">' + html.escape(picture['note']) + '</p><pre>'
+            + html.escape(json_text(picture)) + '</pre>')
     (dest/'report.html').write_text(f'''<!doctype html><html lang="fr"><meta charset="utf-8"><title>Comparaison d’épaisseurs</title>
 <style>body{{font:16px system-ui;max-width:1100px;margin:32px auto;padding:0 20px;color:#243044}}table{{border-collapse:collapse;width:100%}}td,th{{border-bottom:1px solid #d5d8df;padding:8px;text-align:left;vertical-align:top}} .note{{background:#f7f4ee;padding:12px}}</style>
 <h1>Lot d’épaisseurs {html.escape(summary["id"])}</h1>
-<p class="note">Calculs élastiques linéaires expérimentaux. Exécution : {html.escape(str(summary["execution_status"]))} · lot complet : {html.escape(str(summary["batch_complete"]))} · qualification physique : non évaluée. Une case vide ou « absent » n’est pas un zéro.</p>
+<p class="note">Calculs élastiques linéaires expérimentaux. Exécution : {html.escape(str(summary["execution_status"]))} · lot complet : {html.escape(str(summary["batch_complete"]))} · contenu : {html.escape(contents)} · qualification physique : non évaluée. « absent » n’est pas un zéro. uz est signé.</p>
 <p>Solveur {html.escape(summary["solver"])} · mode {html.escape(summary["mode"])} · géométrie {html.escape(summary["geometry_sha256"])}</p>
 <p>Coût maximal annoncé : {html.escape(str(summary["estimate"]))}</p>
-<table><tr><th>#</th><th>t (mm)</th><th>Exécution</th><th>Masse (kg)</th><th>Poids de référence (N)</th><th>U max (mm)</th><th>σVM max (MPa)</th><th>Méthode</th><th>σ/fy</th><th>État numérique</th><th>Raison</th></tr>{body}</table>
-<ul>{notes}</ul><h2>Contexte figé</h2><pre>{context}</pre></html>''')
+<table><tr>{header}</tr>{body}</table>
+<ul>{notes}</ul>{capture_html}<h2>Contexte figé</h2><pre>{html.escape(json_text(summary["context"]))}</pre></html>''', encoding='utf-8')
+    write_json(dest/'package.json', {
+        'schema_version': 1, 'kind': 'VariantStudyPackage', 'contents': contents, 'study_id': summary['id'],
+        'qualification_status': 'not_evaluated',
+        'note': 'Dossier autonome. Les empreintes du manifeste priment sur le projet d’origine.',
+    })
+    if file_digest(dest/'geometry.wkt') != geometry_before:
+        raise InputError('La géométrie exportée a changé')
     manifest(dest)
     return {'directory': str(dest), 'files': sorted(path.name for path in dest.iterdir() if path.is_file()),
-            'batch_complete': summary['batch_complete'], 'qualification_status': 'not_evaluated'}
+            'contents': contents, 'batch_complete': summary['batch_complete'], 'qualification_status': 'not_evaluated'}
+
+
+def json_copy(value):
+    return json.loads(json.dumps(value))
+
+
+def json_text(value):
+    return json.dumps(value, ensure_ascii=False, indent=2)
+
+
+def read_package(folder):
+    """Open an exported copy. The source project is not consulted."""
+    folder = Path(folder).resolve()
+    manifest_path = folder/'manifest.json'
+    if not manifest_path.is_file():
+        raise InputError('Manifeste absent')
+    listed = read_json(manifest_path)
+    files = listed.get('files') if isinstance(listed, dict) else None
+    if not isinstance(files, dict) or not files:
+        raise InputError('Manifeste illisible')
+    seen = set()
+    for relative, expected in files.items():
+        if not isinstance(relative, str) or not isinstance(expected, str) or relative.startswith(('/', '\\')) or '..' in Path(relative).parts:
+            raise InputError('Chemin de manifeste refusé')
+        path = (folder/relative).resolve()
+        if not path.is_relative_to(folder) or not path.is_file():
+            raise InputError(f'Fichier absent ou hors dossier : {relative}')
+        if file_digest(path) != expected:
+            raise InputError(f'Empreinte incohérente : {relative}')
+        seen.add(path)
+    for path in folder.rglob('*'):
+        if path.is_file() and path.resolve() != manifest_path.resolve() and path.resolve() not in seen:
+            raise InputError('Fichier non annoncé par le manifeste')
+    package = read_json(folder/'package.json')
+    if package.get('schema_version') != 1 or package.get('kind') != 'VariantStudyPackage' or package.get('contents') not in ('light', 'complete'):
+        raise InputError('Paquet d’étude non reconnu')
+    study = read_json(folder/'study.json')
+    if study.get('kind') != KIND or study.get('id') != package.get('study_id'):
+        raise InputError('Étude du paquet incohérente')
+    geometry = _inside(folder/'geometry.wkt', folder)
+    if file_digest(geometry) != study['inputs']['geometry_sha256']:
+        raise InputError('Géométrie du paquet modifiée')
+    for variant in study['variants']:
+        relative = variant.get('case')
+        if not isinstance(relative, str) or '..' in Path(relative).parts:
+            raise InputError('Cas hors du paquet')
+        case_path = _inside(folder/relative, folder)
+        if file_digest(case_path) != variant['case_sha256']:
+            raise InputError('Cas substitué ou modifié')
+        case, source = MechanicalCase.load(case_path)
+        if not source.resolve().is_relative_to(folder):
+            raise InputError('Source du cas hors du paquet')
+        if case.thickness_mm != variant['thickness_mm'] or file_digest(source) != study['inputs']['geometry_sha256']:
+            raise InputError('Cas d’une autre épaisseur ou d’une autre géométrie')
+        if package['contents'] == 'complete':
+            for attempt in variant.get('attempts') or []:
+                if not attempt.get('result_sha256'):
+                    continue
+                result = folder/'results'/f'{variant["index"]:02d}'/'attempt'/str(attempt['number'])
+                filename = 'run.json' if study['mode'] == 'run' else 'study.json'
+                proof = result/filename
+                if not proof.is_file() or file_digest(proof) != attempt['result_sha256']:
+                    raise InputError('Résultat tronqué ou substitué')
+                payload = read_json(proof)
+                payload_case = payload.get('case') if isinstance(payload.get('case'), dict) else {}
+                if payload_case.get('thickness_mm') != variant['thickness_mm']:
+                    raise InputError('Résultat d’une autre épaisseur')
+    summary = read_json(folder/'variant-study.json')
+    return {'package': package, 'study_id': study['id'], 'contents': package['contents'],
+            'batch_complete': summary.get('batch_complete'), 'qualification_status': 'not_evaluated',
+            'variants': summary.get('variants', [])}
 
 
 def thickness_cases(root, identifier):

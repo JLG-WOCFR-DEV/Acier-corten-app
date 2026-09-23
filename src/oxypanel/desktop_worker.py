@@ -37,7 +37,7 @@ def dispatch(request):
         if operation=='resume_variant_study':
             return variant_study.resume_from_project(path,request['study'],lambda data:emit('progress',data))
         if operation=='export_variant_study':
-            return variant_study.export_from_project(path,request['study'],request['destination'])
+            return variant_study.export_from_project(path,request['study'],request['destination'],request.get('contents','light'),request.get('capture'))
         if operation=='variant_view':
             return variant_study.variant_view(path,request['study'],request['index'])
         return variant_study.comparison_from_project(path,request['study'],request['index_a'],request['index_b'],request.get('with_views',True))

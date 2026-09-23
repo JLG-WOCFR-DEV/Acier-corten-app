@@ -1,5 +1,26 @@
 export const defaultThicknesses = [1, 1.5, 2, 3];
 
+export type ExportCapture = {
+  camera: {position: number[]; target: number[]} | null
+  field: string
+  range: string
+  amplification: number
+  local_scale: boolean
+  variants: {index: number; thickness_mm?: number; max_displacement_mm?: number | null; min_uz_mm?: number | null; max_uz_mm?: number | null; max_von_mises_MPa?: number | null}[]
+}
+
+export function exportCapture(comparison: {superposition_allowed?: boolean; variants?: ExportCapture['variants']} | null, camera: ExportCapture['camera'], field: string, amplification: number, localScale: boolean): ExportCapture | null {
+  if (!comparison?.superposition_allowed || !comparison.variants?.length) return null
+  if (!['stress', 'yield', 'metal'].includes(field) || !Number.isFinite(amplification) || amplification < 0) return null
+  return {
+    camera, field, range: localScale ? 'locale' : 'commune', amplification, local_scale: localScale,
+    variants: comparison.variants.map(variant => ({
+      index: variant.index, thickness_mm: variant.thickness_mm, max_displacement_mm: variant.max_displacement_mm ?? null,
+      min_uz_mm: variant.min_uz_mm ?? null, max_uz_mm: variant.max_uz_mm ?? null, max_von_mises_MPa: variant.max_von_mises_MPa ?? null,
+    })),
+  }
+}
+
 export function comparisonMatches(comparison: {study_id?:string;index_a?:number;index_b?:number}|null, study:string, a:number, b:number) {
   return !!comparison && comparison.study_id===study && comparison.index_a===a && comparison.index_b===b;
 }
