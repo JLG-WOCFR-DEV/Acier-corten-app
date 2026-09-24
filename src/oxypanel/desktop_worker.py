@@ -5,6 +5,7 @@ import sys
 import traceback
 from . import projects
 from .doctor import diagnose
+from .model import InputError
 
 
 def emit(event, data):
@@ -12,7 +13,11 @@ def emit(event, data):
 
 
 def dispatch(request):
+    if not isinstance(request, dict):
+        raise InputError('Requête JSON objet requise', code='schema')
     operation=request.get('operation')
+    if not isinstance(operation, str) or not operation:
+        raise InputError('Opération texte requise', code='schema')
     emit('progress',{'stage':operation,'message':'Traitement : '+str(operation)})
     if operation=='doctor':return diagnose()
     if operation=='new_project':return projects.new_project(request['path'],request['source'],request.get('settings'))
@@ -20,12 +25,17 @@ def dispatch(request):
         from .privacy_trials import open_trial
         return open_trial(request['path'], request['trial'])
     if operation=='open_project':return projects.snapshot(request['path'])
+    if operation=='recover_project':return projects.recover_project(request['path'])
+    if operation=='resume_pending_project':return projects.resume_pending(request['path'])
     if operation=='view_3d':
         from .view3d import project_view
         return project_view(request['path'],request['panel'],request.get('run_id'))
     if operation=='configure':return projects.configure(request['path'],request['settings'],request['mechanical'],request['raster'])
     if operation=='analyze':return projects.analyze_project(request['path'])
-    if operation=='calculate':return projects.calculate_project(request['path'],request['panel'],request['solver'],request.get('study',True),lambda data:emit('progress',data))
+    if operation=='calculate':
+        if 'study' in request and type(request.get('study')) is not bool:
+            raise InputError('study : booléen requis', code='schema')
+        return projects.calculate_project(request['path'],request['panel'],request['solver'],request.get('study',True),lambda data:emit('progress',data))
     if operation=='export_review':return projects.export_review(request['path'],request['destination'])
     if operation in ('create_variant_study','launch_variant_study','resume_variant_study','export_variant_study','variant_comparison','variant_view'):
         from . import variant_study
@@ -58,7 +68,7 @@ def dispatch(request):
         if operation=='designate_output':return recipe.designate_output(path,request['step'])
         if operation=='undo_recipe':return recipe.undo(path,request['direction'])
         return recipe.apply_output(path)
-    raise ValueError('Commande worker inconnue')
+    raise InputError('Commande worker inconnue', code='schema')
 
 
 def main():
@@ -74,7 +84,10 @@ def main():
         print(f'Worker error: {exc}', file=sys.stderr, flush=True)
         if os.environ.get('ACIER_CORTEN_DEBUG') not in (None, '', '0', 'false'):
             traceback.print_exc(file=sys.stderr)
-        emit('error',{'message':str(exc)});return 2
+        payload={'message':str(exc)}
+        code=getattr(exc,'code',None)
+        if code:payload['code']=code
+        emit('error',payload);return 2
 
 
 if __name__=='__main__':raise SystemExit(main())

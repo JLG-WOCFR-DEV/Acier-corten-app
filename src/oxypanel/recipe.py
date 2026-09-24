@@ -14,8 +14,8 @@ from . import projects
 from .corrections import transform_panel
 from .patterns import cut_pattern
 from .geometry import split_panels
-from .mechanical_case import digest, file_digest, read_json, write_json, strict
-from .model import InputError, Settings
+from .mechanical_case import copy_atomic, digest, file_digest, read_json, require_keys, schema_of, write_json, strict
+from .model import FutureSchema, InputError, Settings
 from .svg import read_svg, write_svg
 
 SCHEMA = 1
@@ -154,13 +154,23 @@ def evaluate(root, identifier):
     return recipe
 
 
-def _public(recipe):
-    return {'schema_version': SCHEMA, 'kind': KIND, 'id': recipe['id'], 'output_step_id': recipe['output_step_id'],
+def _public(recipe, directory=None):
+    public = {'schema_version': SCHEMA, 'kind': KIND, 'id': recipe['id'], 'output_step_id': recipe['output_step_id'],
             'output_ready': recipe.get('output_ready'), 'output_sha256': recipe.get('output_sha256'),
             'output_reason': recipe.get('output_reason'), 'source_sha256': recipe['source']['sha256'],
             'history_cursor': recipe['history_cursor'], 'history_length': len(recipe['history']),
             'steps': [{key: step.get(key) for key in ('id','type','version','parameters','units','panel','enabled','depends_on','status','reason','input_sha256','output_sha256','report')} for step in recipe['steps']],
             'limit': 'Une ancienne source importée sans paramètres ne reconstitue pas un historique qui n’a pas été enregistré.'}
+    if directory is not None:
+        note_path = Path(directory)/'recovery.json'
+        if note_path.is_file():
+            try:
+                note = read_json(note_path)
+                if isinstance(note, dict) and note.get('kind') == 'RecoveryNote' and isinstance(note.get('note'), str):
+                    public['recovery'] = note['note']
+            except (InputError, OSError, ValueError):
+                pass
+    return public
 
 
 def public_summary(root):
@@ -171,34 +181,96 @@ def public_summary(root):
     directory = _directory(root, identifier)
     if not (directory/'recipe.json').is_file() and not (directory/'recipe.previous.json').is_file():
         return {'id': identifier, 'status': 'missing', 'reason': 'Fichier de recette absent'}
-    return _public(_load(directory))
+    try:
+        loaded = _load(directory)
+    except FutureSchema as exc:
+        return {'id': identifier, 'status': 'future', 'reason': str(exc)}
+    except (InputError, OSError, ValueError) as exc:
+        return {'id': identifier, 'status': 'unreadable', 'reason': str(exc)}
+    return _public(loaded, directory)
+
+
+def _validate_recipe(recipe):
+    if isinstance(recipe, dict) and type(recipe.get('schema_version')) is int and recipe['schema_version'] > SCHEMA:
+        raise FutureSchema('Version de recette future conservée. Le fichier n’est pas remplacé par une copie plus ancienne.')
+    schema_of(recipe, kind=KIND, version=SCHEMA)
+    require_keys(recipe, ('id', 'source', 'settings', 'steps', 'output_step_id', 'history', 'history_cursor'))
+    if not isinstance(recipe['id'], str) or not recipe['id'].startswith('recipe-'):
+        raise InputError('Identifiant de recette invalide', code='schema')
+    if type(recipe['history_cursor']) is not int or not isinstance(recipe['history'], list):
+        raise InputError('Historique de recette illisible', code='schema')
+    source = recipe['source']
+    if not isinstance(source, dict) or not isinstance(source.get('path'), str) or not isinstance(source.get('sha256'), str):
+        raise InputError('Source de recette illisible', code='schema')
+    if not source['path'] or Path(source['path']).is_absolute() or '..' in Path(source['path']).parts:
+        raise InputError('Chemin de recette refusé', code='schema')
+    strict(Settings, recipe['settings'])
+    _edges(recipe['steps'])
+    if not isinstance(recipe['output_step_id'], str) or not recipe['output_step_id']:
+        raise InputError('Sortie de recette illisible', code='schema')
+    for step in recipe['steps']:
+        if type(step.get('version')) is not int or type(step.get('enabled')) is not bool:
+            raise InputError('Version ou activation d’étape illisible', code='schema')
+        if not isinstance(step.get('parameters'), dict) or not isinstance(step.get('units'), str) or not step['units']:
+            raise InputError('Paramètres ou unités d’étape illisibles', code='schema')
+        if step.get('panel') is not None and type(step.get('panel')) is not int:
+            raise InputError('Panneau d’étape illisible', code='schema')
+    return recipe
+
+
+def _restore_recipe(directory, path, reason):
+    previous = directory/'recipe.previous.json'
+    if not previous.is_file():
+        raise InputError(f'Recette illisible ({reason}). Aucune copie précédente.')
+    try:
+        recipe = read_json(previous)
+    except (InputError, OSError, ValueError) as exc:
+        raise InputError(f'Recette illisible ({reason}). Copie précédente refusée : {exc}') from exc
+    if isinstance(recipe, dict) and type(recipe.get('schema_version')) is int and recipe['schema_version'] > SCHEMA:
+        raise FutureSchema('La copie précédente est une version future. Aucun fichier n’est remplacé.')
+    _validate_recipe(recipe)
+    root = directory.parent.parent
+    with projects.project_writer(root):
+        if path.is_file():
+            try:
+                current = read_json(path)
+            except InputError:
+                raise
+            except (OSError, ValueError):
+                current = None
+            if isinstance(current, dict) and type(current.get('schema_version')) is int and current['schema_version'] > SCHEMA:
+                raise FutureSchema('Version de recette future conservée. Le fichier n’est pas remplacé par une copie plus ancienne.')
+        write_json(path, recipe)
+        note = f'recipe.json illisible ({reason}). La copie précédente a été validée, puis restaurée.'
+        write_json(directory/'recovery.json', {'schema_version': 1, 'kind': 'RecoveryNote', 'file': 'recipe.json', 'note': note, 'utc': _now()})
+    return recipe
 
 
 def _load(directory):
     path = directory/'recipe.json'
+    if not path.is_file():
+        return _restore_recipe(directory, path, 'Recette absente')
     try:
-        if path.is_file():
-            recipe = read_json(path)
-        else:
-            raise InputError('Recette absente')
-        if recipe.get('schema_version') != SCHEMA or recipe.get('kind') != KIND:
-            raise InputError('Version de recette refusée')
-        return recipe
-    except (InputError, OSError, ValueError):
-        previous = directory/'recipe.previous.json'
-        if not previous.is_file():
-            raise
-        recipe = read_json(previous)
-        write_json(path, recipe)
-        return recipe
+        recipe = read_json(path)
+    except InputError:
+        raise
+    except (OSError, ValueError) as exc:
+        return _restore_recipe(directory, path, str(exc))
+    if isinstance(recipe, dict) and type(recipe.get('schema_version')) is int and recipe['schema_version'] > SCHEMA:
+        raise FutureSchema('Version de recette future conservée. Le fichier n’est pas remplacé par une copie plus ancienne.')
+    return _validate_recipe(recipe)
 
 
 def _save(directory, recipe):
+    recipe.pop('_recovery', None)
     recipe['updated_utc'] = _now()
     current = directory/'recipe.json'
     if current.is_file():
-        shutil.copyfile(current, directory/'recipe.previous.json')
+        copy_atomic(current, directory/'recipe.previous.json')
     write_json(current, recipe)
+    note = directory/'recovery.json'
+    if note.is_file():
+        note.unlink()
 
 
 def _remember(recipe):

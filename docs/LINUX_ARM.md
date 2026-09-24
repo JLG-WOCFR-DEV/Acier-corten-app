@@ -41,6 +41,15 @@ python3 -m venv .venv
 xdg-open artifacts/mon-essai-linux/index.html
 ```
 
+Le préfixe pilote est distinct de cet environnement de développement :
+
+```sh
+bash scripts/install-pilot.sh "$HOME/.local/acier-corten"
+"$HOME/.local/acier-corten/bin/acier-corten" doctor
+```
+
+Il installe le paquet sans lien éditable vers le dépôt et ne lance pas `docker pull`.
+
 Si `python3` est antérieur à 3.12, utiliser l'image Docker ou un interpréteur compatible déjà installé. Ne pas remplacer le Python système.
 
 Gmsh 4.15.2 n'a pas de roue PyPI Linux ARM. Sur cette plateforme, le worker charge uniquement le module `gmsh.py` du paquet système `python3-gmsh` : Debian Bookworm fournit le paquet 4.8.4 (son binding déclare 4.8.0) et Ubuntu Noble 4.12.1. La version déclarée par le binding est inscrite dans chaque rapport de maillage ; des différences de triangulation sont possibles. Les autres plateformes utilisent le paquet PyPI épinglé. [Fichiers publiés par Gmsh](https://pypi.org/project/gmsh/4.15.2/).

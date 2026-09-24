@@ -5,7 +5,7 @@ from oxypanel import projects
 from oxypanel.view3d import project_view,mesh_payload,result_payload,STANDARD_GRAVITY
 from oxypanel.model import InputError
 from oxypanel.mechanical import manifest
-from oxypanel.mechanical_case import write_json
+from oxypanel.mechanical_case import read_json, write_json
 
 
 def fixture():
@@ -81,8 +81,23 @@ def test_study_selects_final_level_and_refuses_incomplete_study(tmp_path):
     save_result(folder/'level-1');save_result(folder/'level-2')
     study={'execution_status':'completed','numerical_status':'not_converged','runs':[
         {'directory':'level-1','execution_status':'completed'}, {'directory':'level-2','execution_status':'completed'}]}
+    from oxypanel.mechanical_case import file_digest
+    revision = next(item for item in p['revisions'] if item['id']==p['active_revision'])
+    source_sha = file_digest(root/revision['directory']/'panel-01.wkt')
+    case = {'width_mm':10,'height_mm':20,'thickness_mm':2,'support':'clamped_perimeter',
+            'loads':{'gravity_m_s2':[0,-9.81,0]},'material':{'name':'essai','qualification':'experimental'},
+            'units':'mm,N,MPa,s','source_coordinates':'svg_y_down','source_sha256':source_sha}
+    for level in (1, 2):
+        run = read_json(folder/f'level-{level}'/'run.json')
+        run['case'] = case
+        write_json(folder/f'level-{level}'/'run.json', run)
+        manifest(folder/f'level-{level}')
+    study['solver'] = 'aster'
+    study['case'] = case
     write_json(folder/'study.json',study);manifest(folder)
-    p['history']=[{'id':'test','panel':1,'directory':'calculations/test','study':True,'revision':p['active_revision'],
+    write_json(root/'calculations'/'test'/'input-case.json', case)
+    p['history']=[{'id':'test','panel':1,'directory':'calculations/test','study':True,'solver':'aster',
+                   'revision':p['active_revision'],
                    'configuration_sha256':digest({'settings':p['settings'],'mechanical':p['mechanical']})}]
     projects.save(root,p)
     view=project_view(root,1,'test');assert view['study_level']==2

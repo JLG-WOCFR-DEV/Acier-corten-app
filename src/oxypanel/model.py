@@ -5,6 +5,17 @@ from math import isfinite
 class InputError(ValueError):
     """Entrée non prise en charge ou ambiguë : jamais réparée silencieusement."""
 
+    def __init__(self, message='', *args, code=None):
+        super().__init__(message, *args)
+        self.code = code
+
+
+class FutureSchema(InputError):
+    """Document lisible plus récent que ce programme. Il ne doit pas être écrasé."""
+
+    def __init__(self, message):
+        super().__init__(message, code='future_schema')
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -24,7 +35,7 @@ class Settings:
             raise InputError("Une composition comporte 1 à 3 panneaux.")
         for key, value in asdict(self).items():
             if isinstance(value, (int, float)):
-                if not isfinite(value) or value < 0 or (key != "gap_mm" and value == 0):
+                if isinstance(value, bool) or not isfinite(value) or value < 0 or (key != "gap_mm" and value == 0):
                     raise InputError(f"Valeur invalide : {key}")
         if self.tolerance_mm > min(self.panel_width_mm, self.panel_height_mm) / 100:
             raise InputError("Tolérance trop grande pour les dimensions du panneau.")

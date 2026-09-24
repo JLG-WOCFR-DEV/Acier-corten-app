@@ -7,6 +7,7 @@ import shlex
 import shutil
 import subprocess
 import tarfile
+import threading
 import uuid
 from .mechanical_case import MechanicalCase,read_geometry,read_json,write_json,file_digest
 from .mechanical import physical_digest,manifest
@@ -59,16 +60,91 @@ def validate_connection(value):
     return value
 
 
+def drain_bounded(stream, limit):
+    """Read a stream to EOF and keep only its last `limit` bytes."""
+    if type(limit) is not int or isinstance(limit, bool) or limit < 1:
+        raise InputError('Limite de journal invalide')
+    kept = bytearray()
+    while True:
+        chunk = stream.read(8192)
+        if not chunk:
+            break
+        kept.extend(chunk)
+        if len(kept) > limit:
+            del kept[:len(kept) - limit]
+    return bytes(kept)
+
+
+def run_captured(args, data=None, timeout=60, stderr_limit=32768):
+    """Run a process, drain stderr completely, and keep a bounded tail.
+
+    On timeout or a broken pipe the process is killed and waited for.
+    """
+    proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    box = {}
+
+    def read_err():
+        box['stderr'] = drain_bounded(proc.stderr, stderr_limit)
+
+    thread = threading.Thread(target=read_err)
+    thread.start()
+    state = {'killed': False, 'finished': False}
+    lock = threading.Lock()
+
+    def stop():
+        with lock:
+            if state['finished']:
+                return
+            state['killed'] = True
+            try:
+                proc.kill()
+            except OSError:
+                pass
+
+    timer = threading.Timer(timeout, stop)
+    timer.start()
+    try:
+        try:
+            if data is not None and proc.stdin is not None:
+                proc.stdin.write(data)
+            if proc.stdin is not None:
+                proc.stdin.close()
+            stdout = proc.stdout.read() if proc.stdout is not None else b''
+        except Exception as exc:
+            stop()
+            thread.join(5)
+            proc.wait(timeout=5)
+            raise InputError(f'Processus interrompu : {exc}') from exc
+        thread.join(timeout + 5)
+        if thread.is_alive():
+            stop()
+            thread.join(5)
+        try:
+            returncode = proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            stop()
+            returncode = proc.wait(timeout=5)
+    finally:
+        with lock:
+            state['finished'] = True
+        timer.cancel()
+    stderr = box.get('stderr', b'')
+    if returncode:
+        detail = stderr.decode(errors='replace')[-2000:]
+        if state['killed']:
+            detail = (detail + ' Délai dépassé. Le processus a été arrêté.').strip()
+        raise InputError('Connexion distante : ' + detail)
+    return stdout
+
+
 def ssh(config,action,job=None,solver=None,data=None,timeout=60):
     config=validate_connection(config)
     args=[config['python'],'-m','oxypanel.remote_worker',action]
     if job:args += ['--id',job]
     if solver:args += ['--solver',solver]
     command=shlex.join(args)
-    completed=subprocess.run(['ssh','-T','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ConnectTimeout=15',
-                              '--',config['host'],command],input=data,capture_output=True,timeout=timeout)
-    if completed.returncode:raise InputError('Connexion distante : '+completed.stderr.decode(errors='replace')[-2000:])
-    return completed.stdout
+    return run_captured(['ssh','-T','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ConnectTimeout=15',
+                         '--',config['host'],command], data, timeout)
 
 
 def remote_submit(case_path,config_path,solver,out):

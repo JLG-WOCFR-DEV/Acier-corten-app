@@ -1,6 +1,8 @@
 # M6.3–M6.5 — protocole et blocages au 22 septembre 2026
 
-Aucune loi d'écrouissage réelle, aucune courbe contrainte-déformation, aucun spectre de fatigue et aucun détail de fixation ne sont disponibles. Aucun calcul élastoplastique, de grands déplacements ou de fatigue n'a été lancé dans cette session. Les alertes du modèle élastique linéaire ne remplacent pas ces calculs.
+Aucune loi d'écrouissage réelle, aucune courbe contrainte-déformation, aucun spectre de fatigue et aucun détail de fixation ne sont disponibles. Au 22 septembre 2026, aucun calcul élastoplastique n'avait été lancé. Les alertes du modèle élastique linéaire ne remplacent pas ces calculs.
+
+Le 24 septembre 2026, une barre uniaxiale en matière fictive a été calculée à part, sans modifier les coques DKT ni S6 du panneau. Le compte rendu et les limites sont dans [G8_NONLINEAIRE.md](G8_NONLINEAIRE.md). Ce calcul ne qualifie pas la tôle de l'utilisateur.
 
 ## M6.3 — charge, décharge, déformation permanente
 

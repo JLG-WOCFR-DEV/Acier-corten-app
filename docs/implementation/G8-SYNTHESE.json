@@ -1,0 +1,60 @@
+{
+  "material": {
+    "name": "matière fictive — aucun certificat",
+    "E_MPa": 210000.0,
+    "poisson": 0.0,
+    "yield_MPa": 250.0,
+    "hardening": "parfaitement plastique"
+  },
+  "qualification_status": "not_evaluated",
+  "below_yield": {
+    "imposed_mm": 0.005952380952380953,
+    "residual_mm": 1.614246675e-64,
+    "expected_residual_mm": 0.0,
+    "residual_ok": true,
+    "equilibrium_ok": true,
+    "calculated_phases": 8
+  },
+  "above_yield": {
+    "imposed_mm": 0.02380952380952381,
+    "residual_mm": 0.01190476,
+    "expected_residual_mm": 0.011904761904761906,
+    "residual_ok": true,
+    "equilibrium_ok": true,
+    "calculated_phases": 8
+  },
+  "above_yield_4_elements": {
+    "residual_mm": 0.01190476,
+    "residual_ok": true,
+    "calculated_phases": 8
+  },
+  "small_nlgeom_N": {
+    "force_N": 21031.512,
+    "reference_N": 21031.510499996817,
+    "force_ok": true,
+    "calculated_phases": 4
+  },
+  "large_nlgeom_N": {
+    "force_N": 5544000.0,
+    "reference_N": 5543999.999999999,
+    "force_ok": true,
+    "calculated_phases": 4
+  },
+  "large_direct_N": {
+    "force_N": 5544000.0,
+    "reference_N": 5543999.999999999,
+    "force_ok": true,
+    "calculated_phases": 5
+  },
+  "large_linear_N": {
+    "force_N": 4200000.0,
+    "reference_N": 4200000.0,
+    "force_ok": true
+  },
+  "linear_reference_large_N": 4200000.0,
+  "green_reference_large_N": 5543999.999999999,
+  "combined": {
+    "status": "blocked",
+    "reason": "La plasticité incrémentale et la grande déformation ont des références séparées. Leur réunion n’a pas de référence propre dans ce protocole, donc aucun calcul combiné n’est lancé."
+  }
+}

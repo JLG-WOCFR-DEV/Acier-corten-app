@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+# Le binaire ne cherche plus le .venv du dépôt. Ce lanceur de développement le désigne explicitement.
 export ACIER_CORTEN_PYTHON="${ACIER_CORTEN_PYTHON:-$project_dir/.venv/bin/python}"
 if [[ ! -x "$ACIER_CORTEN_PYTHON" ]]; then
-  echo 'Installer le worker Python selon README.md avant de lancer l’application.' >&2
+  echo "Worker introuvable : $ACIER_CORTEN_PYTHON" >&2
+  echo 'Définir ACIER_CORTEN_PYTHON ou installer un préfixe avec bash scripts/install-pilot.sh. Aucun .venv n’est deviné.' >&2
   exit 2
 fi
 binary="$project_dir/desktop/src-tauri/target/debug/acier-corten-desktop"

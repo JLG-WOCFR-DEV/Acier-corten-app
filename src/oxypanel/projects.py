@@ -12,9 +12,10 @@ import uuid
 import zipfile
 from .cli import process
 from .mechanical_case import (MechanicalCase, Material, Loads, MeshSettings, Resources,
-                              read_json, write_json, file_digest, digest, strict, number)
+                              read_json, write_json, file_digest, digest, strict, number,
+                              copy_atomic, schema_of, require_keys, case_identity)
 from .mechanical import run_case, run_study, manifest
-from .model import Settings, InputError
+from .model import Settings, InputError, FutureSchema
 
 _writers = threading.local()
 
@@ -51,11 +52,82 @@ def stamp():
     return datetime.now(timezone.utc).isoformat()
 
 
+def _validate_project(root, project):
+    schema_of(project, kind='AcierCortenProject', version=1)
+    require_keys(project, ('name', 'source', 'settings', 'raster', 'mechanical', 'revisions', 'history', 'active_revision', 'dirty'))
+    if not isinstance(project['name'], str) or not project['name'].strip():
+        raise InputError('Nom de projet requis', code='schema')
+    if type(project['dirty']) is not bool:
+        raise InputError('dirty : booléen requis', code='schema')
+    if project['active_revision'] is not None and not isinstance(project['active_revision'], str):
+        raise InputError('Révision active illisible', code='schema')
+    source = project['source']
+    if not isinstance(source, dict):
+        raise InputError('Source illisible', code='schema')
+    require_keys(source, ('path', 'sha256', 'original_name'))
+    if not isinstance(source['path'], str) or not source['path'] or Path(source['path']).is_absolute() or '..' in Path(source['path']).parts:
+        raise InputError('Chemin de source refusé', code='schema')
+    if not isinstance(source['sha256'], str) or len(source['sha256']) != 64 or any(character not in '0123456789abcdef' for character in source['sha256']):
+        raise InputError('Empreinte de source requise', code='schema')
+    if not isinstance(source['original_name'], str) or not source['original_name'] or '/' in source['original_name'] or '\\' in source['original_name']:
+        raise InputError('Nom de source requis', code='schema')
+    strict(Settings, project['settings'])
+    raster = project['raster']
+    if not isinstance(raster, dict) or type(raster.get('threshold')) is not int or not 1 <= raster['threshold'] <= 254 or type(raster.get('invert')) is not bool:
+        raise InputError('Réglages image invalides', code='schema')
+    mechanical = project['mechanical']
+    if not isinstance(mechanical, dict) or mechanical.get('support') not in ('clamped_bottom', 'clamped_perimeter', 'simply_supported_perimeter'):
+        raise InputError('Appui non pris en charge', code='schema')
+    for key, kind in (('loads', Loads), ('material', Material), ('mesh', MeshSettings), ('resources', Resources)):
+        if key not in mechanical:
+            raise InputError(f'Paramètre mécanique absent : {key}', code='schema')
+        strict(kind, mechanical[key])
+    if not isinstance(project['revisions'], list) or any(not isinstance(item, dict) or not isinstance(item.get('id'), str) for item in project['revisions']):
+        raise InputError('Révisions illisibles', code='schema')
+    if not isinstance(project['history'], list) or any(not isinstance(item, dict) for item in project['history']):
+        raise InputError('Historique illisible', code='schema')
+    file = local_file(root, source['path'])
+    if not file.is_file() or file_digest(file) != source['sha256']:
+        raise InputError('Source du projet modifiée : réimporter comme nouvelle variante')
+    return project
+
+
+def _read_state(root, path):
+    path = Path(path)
+    if not path.is_file():
+        return 'missing', 'fichier absent'
+    try:
+        data = read_json(path)
+    except InputError as exc:
+        return 'invalid', str(exc)
+    except (OSError, ValueError) as exc:
+        return 'unreadable', str(exc)
+    if isinstance(data, dict) and type(data.get('schema_version')) is int and data['schema_version'] > 1:
+        return 'future', data
+    try:
+        _validate_project(root, data)
+    except FutureSchema:
+        return 'future', data
+    except (InputError, OSError, ValueError, KeyError, TypeError) as exc:
+        return 'invalid', str(exc)
+    return 'ok', data
+
+
 def save(root, project):
     with project_writer(root) as root:
         project['updated_utc']=stamp()
+        state, _payload = _read_state(root, root/'project.json')
+        if state == 'future':
+            raise FutureSchema('Version de projet future conservée. Elle n’est pas remplacée.')
+        if state == 'ok':
+            copy_atomic(root/'project.json', root/'project.previous.json')
         temporary=root/'project.pending.json'
-        write_json(temporary,project);temporary.replace(root/'project.json')
+        write_json(temporary, project)
+        pending_state, pending = _read_state(root, temporary)
+        if pending_state != 'ok':
+            temporary.unlink(missing_ok=True)
+            raise InputError(f'Écriture refusée : {pending}', code='schema')
+        temporary.replace(root/'project.json')
 
 
 def local_file(root, relative):
@@ -66,13 +138,80 @@ def local_file(root, relative):
 
 
 def load(root):
-    root=Path(root).resolve();project=read_json(root/'project.json')
-    if project.get('schema_version')!=1 or project.get('kind')!='AcierCortenProject':
-        raise InputError('Version de projet non prise en charge')
-    source=local_file(root,project['source']['path'])
-    if file_digest(source)!=project['source']['sha256']:
-        raise InputError('Source du projet modifiée : réimporter comme nouvelle variante')
-    return root,project
+    root=Path(root).resolve()
+    state, payload = _read_state(root, root/'project.json')
+    if state == 'missing':
+        raise InputError('Dossier de projet introuvable')
+    if state == 'future':
+        raise FutureSchema('Version de projet future conservée. Elle n’est pas remplacée par une copie plus ancienne.')
+    if state == 'unreadable':
+        raise InputError(f'project.json illisible ({payload}). Le dernier état cohérent n’est pas remplacé automatiquement. Reprise explicite : recover_project.', code='recovery')
+    if state != 'ok':
+        if isinstance(payload, str) and payload.startswith('Source du projet'):
+            raise InputError(payload)
+        raise InputError(f'Projet refusé : {payload}', code='schema')
+    return root, payload
+
+
+def _install_copy(root, source_path, reason):
+    state, payload = _read_state(root, source_path)
+    if state == 'future':
+        raise FutureSchema('La copie proposée est une version future. Le projet ouvert n’est pas remplacé.')
+    if state != 'ok':
+        raise InputError(f'Copie refusée ({payload}). Le projet ouvert est conservé.')
+    current, _current_payload = _read_state(root, root/'project.json')
+    if current == 'future':
+        raise FutureSchema('Version de projet future conservée. Elle n’est pas remplacée par une copie plus ancienne.')
+    if current == 'ok':
+        copy_atomic(root/'project.json', root/'project.previous.json')
+    copy_atomic(source_path, root/'project.json')
+    write_json(root/'recovery.json', {'schema_version': 1, 'kind': 'RecoveryNote', 'file': 'project.json', 'note': reason, 'utc': stamp()})
+    if Path(source_path).name == 'project.pending.json':
+        Path(source_path).unlink(missing_ok=True)
+
+
+def recover_project(root):
+    """Restore the last validated copy only when the live file cannot be read."""
+    with project_writer(root) as root:
+        state, payload = _read_state(root, root/'project.json')
+        if state == 'future':
+            raise FutureSchema('Version de projet future conservée. Elle n’est pas remplacée par une copie plus ancienne.')
+        if state == 'ok':
+            raise InputError('Le projet est lisible. Rien n’est restauré.')
+        if state == 'invalid':
+            raise InputError('Le fichier de projet est lisible mais refusé. Il n’est pas remplacé.')
+        previous = root/'project.previous.json'
+        if not previous.is_file():
+            raise InputError(f'project.json illisible ({payload}). Aucune copie précédente.')
+        _install_copy(root, previous, f'project.json illisible ({payload}). La copie précédente a été validée, puis restaurée.')
+        return snapshot(root)
+
+
+def resume_pending(root):
+    """Install a complete pending write. A partial or future file stays aside."""
+    with project_writer(root) as root:
+        pending = root/'project.pending.json'
+        if not pending.is_file():
+            raise InputError('Aucune écriture en attente.')
+        state, payload = _read_state(root, pending)
+        if state == 'future':
+            raise FutureSchema('L’écriture en attente est une version future. Le projet ouvert n’est pas remplacé.')
+        if state != 'ok':
+            raise InputError(f'Écriture en attente refusée ({payload}). Le projet ouvert est conservé.')
+        _install_copy(root, pending, 'Écriture en attente validée, puis installée explicitement. L’état précédent reste dans project.previous.json.')
+        return snapshot(root)
+
+
+def pending_notice(root):
+    path = Path(root)/'project.pending.json'
+    if not path.is_file():
+        return None
+    state, _payload = _read_state(root, path)
+    if state == 'ok':
+        return 'Une écriture complète est en attente et n’a pas remplacé le projet. Reprise explicite : resume_pending_project.'
+    if state == 'future':
+        return 'Une écriture en attente est une version future. Elle n’a pas remplacé le projet.'
+    return 'Une écriture en attente est illisible. Le projet ouvert est conservé.'
 
 
 def new_project(folder, source, settings=None):
@@ -189,11 +328,89 @@ def _calculate_project(root, panel, solver, study, emit):
     save(root,project);return snapshot(root)
 
 
+def assert_result_binding(root, project, record, data, level=None):
+    """A displayed result must be the recorded solver, case and panel geometry."""
+    if record.get('solver') not in ('aster', 'calculix') or data.get('solver') != record.get('solver'):
+        raise InputError('Résultat d’un autre solveur')
+    if type(record.get('panel')) is not int or type(record.get('study')) is not bool:
+        raise InputError('Identité de calcul illisible', code='schema')
+    stored = read_json(local_file(root, record['directory'])/'input-case.json')
+    if case_identity(stored) != case_identity(data.get('case')):
+        raise InputError('Résultat d’un autre cas')
+    expected = stored.get('source_sha256')
+    if not isinstance(expected, str) or len(expected) != 64 or data.get('case', {}).get('source_sha256') != expected:
+        raise InputError('Résultat d’une autre tentative')
+    revision = next((item for item in project['revisions'] if item['id'] == record.get('revision')), None)
+    if revision is None:
+        raise InputError('Révision du calcul introuvable')
+    panel = local_file(root, revision['directory'])/f'panel-{record["panel"]:02d}.wkt'
+    if not panel.is_file() or file_digest(panel) != expected:
+        raise InputError('Géométrie différente de la tentative')
+    if level is not None:
+        if level.get('solver') != record['solver'] or case_identity(level.get('case')) != case_identity(stored):
+            raise InputError('Niveau d’un autre cas')
+        if level.get('case', {}).get('source_sha256') != expected:
+            raise InputError('Niveau d’une autre tentative')
+
+
+def bound_result(root, project, run):
+    from .mechanical_study import verified_json
+    result = local_file(root, run['directory'])/'result'
+    filename = 'study.json' if run['study'] else 'run.json'
+    data = verified_json(result, filename)
+    level = None
+    if run['study'] and data.get('execution_status') == 'completed':
+        attempts = data.get('runs')
+        if not isinstance(attempts, list) or not attempts:
+            raise InputError('Étude partielle : réussite sans tentative')
+        last = attempts[-1]
+        if last.get('execution_status') != 'completed' or not isinstance(last.get('results'), dict):
+            raise InputError('Fichier partiel : réussite sans résultats')
+        directory = last.get('directory')
+        if not isinstance(directory, str) or directory.startswith(('/', '\\')) or '..' in Path(directory).parts:
+            raise InputError('Tentative hors de l’étude')
+        level = verified_json(local_file(result, directory), 'run.json')
+    elif not run['study'] and data.get('execution_status') == 'completed' and not isinstance(data.get('results'), dict):
+        raise InputError('Fichier partiel : réussite sans résultats')
+    assert_result_binding(root, project, run, data, level)
+    results = None
+    if data.get('execution_status') == 'completed':
+        results = data['runs'][-1]['results'] if run['study'] else data.get('results')
+        if isinstance(results, dict) and 'min_uz_mm' in results and 'max_uz_mm' in results:
+            from .mechanical_limits import limits_from_result
+            results = {**results, 'model_assessment': limits_from_result(data['case'], results)}
+    return data, results
+
+
+def _present_run(root, project, run, configuration):
+    shown = {**run, 'current': not project['dirty'] and run.get('revision') == project.get('active_revision') and run.get('configuration_sha256') == configuration,
+             'results': None, 'report_path': '', 'data': None, 'read_error': None}
+    try:
+        if not isinstance(run, dict) or not isinstance(run.get('directory'), str):
+            raise InputError('Calcul illisible', code='schema')
+        folder = local_file(root, run['directory'])/'result'
+        filename = 'study.json' if run.get('study') else 'run.json'
+        shown['report_path'] = str(folder/'report.html')
+        if not (folder/filename).is_file():
+            return shown
+        data, results = bound_result(root, project, run)
+        shown['data'] = data
+        shown['results'] = results
+    except (InputError, OSError, ValueError, KeyError, TypeError) as exc:
+        shown['results'] = None
+        shown['data'] = None
+        shown['read_error'] = str(exc)
+        if run.get('execution_status') == 'completed':
+            shown['execution_status'] = 'unreadable'
+    return shown
+
+
 def snapshot(root):
     root,project=load(root)
     from .variant_study import list_summaries
     from .recipe import public_summary
-    result={'path':str(root),'project':project,'panels':[],'runs':[],'variant_studies':list_summaries(root),'recipe':public_summary(root)}
+    result={'path':str(root),'project':project,'panels':[],'runs':[],'variant_studies':list_summaries(root),'recipe':public_summary(root),
+            'pending_save':pending_notice(root)}
     original=project.get('source_versions',[project['source']])[0]
     original_path=local_file(root,original['path'])
     if original_path.suffix.lower() in ('.png','.jpg','.jpeg'):
@@ -209,15 +426,7 @@ def snapshot(root):
             result['panels'].append({**panel,'preview_svg':preview.read_text(),'report_path':str(folder/'report.html')})
     configuration=digest({'settings':project['settings'],'mechanical':project['mechanical']})
     for run in reversed(project['history']):
-        folder=local_file(root,run['directory'])/'result'
-        filename='study.json' if run['study'] else 'run.json'
-        data=read_json(folder/filename) if (folder/filename).exists() else None
-        results=data['runs'][-1].get('results') if data and run['study'] and data['runs'] else data.get('results') if data else None
-        if results and 'min_uz_mm' in results and 'max_uz_mm' in results:
-            from .mechanical_limits import limits_from_result
-            results={**results,'model_assessment':limits_from_result(data['case'],results)}
-        result['runs'].append({**run,'current':not project['dirty'] and run['revision']==project['active_revision'] and run['configuration_sha256']==configuration,
-            'results':results,'report_path':str(folder/'report.html'),'data':data})
+        result['runs'].append(_present_run(root, project, run, configuration))
     return result
 
 
@@ -245,10 +454,17 @@ def _export_review(root,destination):
     shutil.copyfile(folder/'report.html',dest/'geometry-report.html')
     shutil.copyfile(folder/'report.json',dest/'geometry-report.json')
     current=snapshot(root)
+    refused=[]
     for run in current['runs']:
-        if run['current'] and Path(run['report_path']).exists():
+        if not run['current']:
+            continue
+        if run.get('read_error'):
+            refused.append({'id': run['id'], 'reason': run['read_error']})
+            continue
+        if run['report_path'] and Path(run['report_path']).exists():
             shutil.copytree(Path(run['report_path']).parent,dest/run['id'])
     write_json(dest/'review.json',{'schema_version':1,'purpose':'review_only_not_approved_for_manufacturing',
+        'refused_results': refused,
         'project':project['name'],'revision':revision['id'],'settings':project['settings'],'material':project['mechanical']['material'],
         'quantity':len(report['panels']),'pieces':[{'panel':p['index'],'quantity':1,'thickness_mm':settings.thickness_mm,
             'mass_kg':p['metrics']['mass_kg'],'dxf':p.get('dxf_file'),'geometry_status':p['geometry_status']} for p in report['panels']],

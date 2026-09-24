@@ -117,6 +117,9 @@ def project_view(root, panel, run_id=None):
                 raise InputError('Dernier niveau de maillage incomplet')
             level = len(study['runs']); study_status = study['numerical_status']
             folder = projects.local_file(folder,last['directory'])
+            projects.assert_result_binding(root, project, record, study, verified_json(folder, 'run.json'))
+        else:
+            projects.assert_result_binding(root, project, record, verified_json(folder, 'run.json'))
         payload = result_payload(folder)
         config = digest({'settings':project['settings'],'mechanical':project['mechanical']})
         return {'schema_version':1, **payload, 'panel':panel, 'run_id':run_id,

@@ -57,7 +57,14 @@ Les corrections se trouvent dans **Corrections locales réversibles** : saisir l
 
 Les projets conservent source copiée, réglages, révisions, calculs et empreintes dans leur propre dossier. Les exports sont des dossiers de revue avec DXF séparés, aperçu d'ensemble, matière expérimentale, épaisseur, quantités, rapports et manifeste. Les règles atelier restent à renseigner et confirmer.
 
-La compilation et le démarrage Linux sont vérifiés ; la distribution sous forme d'installateur avec worker embarqué et la recette native interactive complète restent à terminer. L'aperçu navigateur (`npm --prefix desktop run dev`) est en lecture seule : les opérations de fichiers et calculs utilisent l'application Tauri.
+Un préfixe pilote sépare l’exécution du `.venv` de développement. Il n’est pas un installateur signé.
+
+```sh
+bash scripts/install-pilot.sh /chemin/prefixe
+/chemin/prefixe/bin/acier-corten doctor
+```
+
+Le lanceur désigne explicitement le Python du préfixe. Une image Docker absente est signalée et n’est pas téléchargée. Les projets restent dans leurs dossiers. L’aperçu navigateur (`npm --prefix desktop run dev`) est en lecture seule : les opérations de fichiers et calculs utilisent l’application Tauri.
 
 ## Mécanique en ligne de commande
 

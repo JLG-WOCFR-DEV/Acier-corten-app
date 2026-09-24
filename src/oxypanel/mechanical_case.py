@@ -6,7 +6,7 @@ import math
 import uuid
 from pathlib import Path
 
-from .model import InputError
+from .model import FutureSchema, InputError
 from .units import gravity_traction_N_mm2
 
 
@@ -46,6 +46,46 @@ def write_json(path, value):
         temporary.replace(path)
     finally:
         temporary.unlink(missing_ok=True)
+
+
+def copy_atomic(source, dest):
+    """Copy bytes via a temporary file so a crash cannot leave a short destination."""
+    source, dest = Path(source), Path(dest)
+    temporary = dest.with_name(dest.name + '.tmp-' + uuid.uuid4().hex)
+    try:
+        temporary.write_bytes(source.read_bytes())
+        temporary.replace(dest)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def schema_of(data, *, kind, version):
+    if not isinstance(data, dict):
+        raise InputError('Document objet requis', code='schema')
+    found = data.get('schema_version')
+    if isinstance(found, bool) or not isinstance(found, int):
+        raise InputError('schema_version : entier requis', code='schema')
+    if found > version:
+        raise FutureSchema(f'Version future conservée ({found}). Elle n’est pas remplacée par une copie plus ancienne.')
+    if found != version or data.get('kind') != kind:
+        raise InputError('Version ou type de document non pris en charge', code='schema')
+    return data
+
+
+def require_keys(data, keys):
+    missing = [key for key in keys if key not in data]
+    if missing:
+        raise InputError('Clés requises absentes : ' + ', '.join(missing), code='schema')
+
+
+CASE_IDENTITY = ('width_mm', 'height_mm', 'thickness_mm', 'support', 'loads', 'material', 'units', 'source_coordinates')
+
+
+def case_identity(data):
+    if not isinstance(data, dict):
+        raise InputError('Cas absent', code='schema')
+    require_keys(data, CASE_IDENTITY)
+    return {key: data[key] for key in CASE_IDENTITY}
 
 
 def strict(cls, data):
