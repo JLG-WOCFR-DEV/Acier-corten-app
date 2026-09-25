@@ -1,0 +1,63 @@
+{
+  "task": "PRO-6.3-D3.4",
+  "date": "2026-09-25",
+  "solver_attempts": 2,
+  "solver_completed": 2,
+  "solver_seconds_including_containers": 284.2999815200001,
+  "host_tests": {
+    "passed": 95,
+    "skipped": 1
+  },
+  "docker_python312_tests": {
+    "passed": 95,
+    "skipped": 1
+  },
+  "source_hashes_match_prepared_protocol": true,
+  "convergence_status": "not_converged",
+  "qualification_status": "not_evaluated",
+  "scope": "outermost XY cell refinement, fixed inner mesh and Z; no global convergence claim",
+  "historical_global_mesh_study_remains": "not_converged",
+  "astra_escalation": false,
+  "ui_modified": false,
+  "raw_artifacts_sha256": {
+    "artifacts/pro77-edge-refinement-2026-09-25/protocol.json": "9cb70ec59b1f1c9c8d1d4c25f31bcc4f4bbf849fadc6be0488d4a2a64017d584",
+    "artifacts/pro77-edge-refinement-2026-09-25/progress.json": "83b6f9c98287028686df1affb18f3196f3e66ae5cebca9e5fcfbde1579f63830",
+    "artifacts/pro77-edge-refinement-2026-09-25/summary.json": "a4c6a668c53520844811686af8876a5c283f57df7e887f894358211ccea7f351",
+    "artifacts/pro77-edge-refinement-2026-09-25/study.json": "b817800100086a4683c1d4828f41136b6a11fc4be1a30c82eec816a4a0c5b1c7",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-1/panel.inp": "51b4ee15b324634603842cd2258c2216826dbac048d48ed52fe9d9711ba1f470",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-1/topology.json": "46278deea5ac255b3173999edc9f8f4950a245bc2bb5f217679c6cff1aa6e378",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-1/phases.json": "8d386cbee1f32c52d8cc14af7b0c4a8a32c350fee3dd224847f735688a9517f0",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-1/fields.json": "5fd2c0e4d2f0efbba6a35030eb76b4b491a03c0d63336d06a84f753939e0de15",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/panel.inp": "c16e583e8292261dd4168637262bfa3140ab50a42f1871792c82f3ca9b30bcb5",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/topology.json": "8013f249961c7935d1d955df383b518f276560649a15a9616918206213e59653",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/phases.json": "309f480f984b6d1b9108db0a2d9445f4e93ccfa8532fbc1817ca3a96aa1b4f79",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/fields.json": "345a429fb8774b7024cb670094cb93ff05210aa8ff04cf880fee98fb58ceb509",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/calculix/panel.inp": "c16e583e8292261dd4168637262bfa3140ab50a42f1871792c82f3ca9b30bcb5",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/calculix/calculix.log": "584f1c6efad5a663a118c498351955b64ecd87de99a64d5c51c4394fd8d0e716",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/calculix/panel.dat": "7d426af8b383d43976b7e51d1a448ead870a141e711165953664ec9f3bb5aa43",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/calculix/panel.sta": "c48d6f8aa4bf3ba0d32a419b1b69203e2b3d875e492c391088df2852bd6831cd",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/calculix/panel.cvg": "619110cb8fe9322b4f7f940e3a9681df5670d5bd8dfe91de1371905581f87e3d",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/calculix/panel.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/calculix/panel.frd": "2e8a03e88a72f82788693ecdf3f490ca0b68bf7cc919ba8f980931fa6bccc39e",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/calculix/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/calculix/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/calculix/run.json": "d2921b05ee36501ebc3b6b7e3b15d70f5e486f125eb87e37370936d2416dd7f6",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-1/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-1/calculix/panel.inp": "51b4ee15b324634603842cd2258c2216826dbac048d48ed52fe9d9711ba1f470",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-1/calculix/calculix.log": "760c61965385149646a808cdae05f74c89eb870a9fda722fdf7ffd00d9010dba",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-1/calculix/panel.dat": "7a684cd6f79e7d691afdba7ecb13f6152e1e68b34568f02a596f854f24eb6764",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-1/calculix/panel.sta": "c48d6f8aa4bf3ba0d32a419b1b69203e2b3d875e492c391088df2852bd6831cd",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-1/calculix/panel.cvg": "4ae7059cdd2cb07907e211d20b8885a32087e57b748e2049d84d4216271196bd",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-1/calculix/panel.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-1/calculix/panel.frd": "c7145ab35a271b6d6be6f9830dbfcfeaa1d609500c3e59d507cb6a592ce173d7",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-1/calculix/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-1/calculix/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-1/calculix/run.json": "f92bab16b80e23f2bfd36985ae2205ca85236cc968a6658031ff9146940762ad"
+  },
+  "evidence_sha256": {
+    "edge-refinement.png": "da19fe0797cbcc9b24b84919cfd89dda17c7541cd138996645ce1197d6f4e95a",
+    "protocol.json": "6943b37ad6817586cc76f84ef380ceaf54a61b6b6580301a890272a0b68356c6",
+    "study.json": "c09356223b569fb23a0d53db3b4bf6792096bdeb308ec51ee054e9c3c35555dd"
+  }
+}

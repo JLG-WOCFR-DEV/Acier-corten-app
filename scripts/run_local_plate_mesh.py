@@ -50,10 +50,11 @@ def prepare(folder):
     write_json(folder/'protocol.json',p);return p
 
 
-def run(folder,protocol,*,read_existing=False):
+def run(folder,protocol,*,read_existing=False,reference_topology=None,
+        comparison_scope='non-nested distribution diagnostic at constant element count'):
     for name,h in protocol['baseline_raw_sha256'].items():
         if file_digest(ROOT/name)!=h:raise InputError('Référence modifiée depuis préparation')
-    reference=(graded_topology('uniform'),protocol['baseline_assessment']);results=[]
+    reference=(reference_topology if reference_topology is not None else graded_topology('uniform'),protocol['baseline_assessment']);results=[]
     for job in protocol['jobs']:
         sub=folder/job['id'];print(job['id'],flush=True)
         for name,h in job['input_sha256'].items():
@@ -68,7 +69,7 @@ def run(folder,protocol,*,read_existing=False):
                 t=load_topology(sub);phases,fields=read_fields((sub/'calculix/panel.dat').read_text(),t)
                 a=assess(t,phases)
                 row.update(assessment=a,fields=summarize(fields),grading=t['grading'],
-                           comparison=compare_reference(reference,t,a))
+                           comparison=compare_reference(reference,t,a,scope=comparison_scope))
                 write_json(sub/'phases.json',phases)
                 (sub/'fields.json').write_text(json.dumps(fields,separators=(',',':'),allow_nan=False)+'\n')
             except (OSError,ValueError,KeyError) as exc:row['extraction_error']=str(exc)
@@ -76,7 +77,7 @@ def run(folder,protocol,*,read_existing=False):
         if 'fields' not in row:break
     s={'schema_version':1,'protocol_sha256':file_digest(folder/'protocol.json'),'results':results,
        'not_started':[j['id'] for j in protocol['jobs'][len(results):]],
-       'execution_complete':len(results)==3 and all('fields' in r for r in results),
+       'execution_complete':bool(protocol['jobs']) and len(results)==len(protocol['jobs']) and all('fields' in r for r in results),
        'numerical_status':'diagnostic_only','convergence_status':'not_evaluated','qualification_status':'not_evaluated',
        'read_existing':read_existing}
     write_json(folder/'summary.json',s);return s

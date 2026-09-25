@@ -19,11 +19,13 @@ YIELD = 250.0
 ASTER_HEXA20 = tuple(range(12))+(16,17,18,19,12,13,14,15)
 
 
-def mesh_and_load(mesh, pressure_MPa):
+def mesh_and_load(mesh, pressure_MPa, *, element_limit=1024):
+    if type(element_limit) is not int or not 1<=element_limit<=1536:
+        raise InputError('Budget expérimental requis entre 1 et 1 536 éléments')
     if (not isinstance(mesh,(tuple,list)) or len(mesh)!=3 or
             any(type(n) is not int or n<2 or n%2 for n in mesh) or
-            mesh[0]!=mesh[1] or math.prod(mesh)>1024):
-        raise InputError('Maillage carré pair, au plus 1 024 éléments requis')
+            mesh[0]!=mesh[1] or math.prod(mesh)>element_limit):
+        raise InputError(f'Maillage carré pair, au plus {element_limit} éléments requis')
     if (isinstance(pressure_MPa,bool) or not isinstance(pressure_MPa,(float,int)) or
             not math.isfinite(pressure_MPa) or not 0<abs(pressure_MPa)<=5):
         raise InputError('Pression signée non nulle, au plus 5 MPa pour ce protocole')

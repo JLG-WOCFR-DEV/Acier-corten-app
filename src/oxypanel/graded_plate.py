@@ -23,9 +23,15 @@ def graded_topology(profile):
     if profile=='uniform':return t
     x=XY if profile in ('xy','xyz') else tuple(20*(i/12-.5) for i in range(13))
     z=Z if profile in ('z','xyz') else tuple(i/6-.5 for i in range(7))
-    axes=[validate_axis(x,12,10),validate_axis(x,12,10),validate_axis(z,6,.5)]
+    return mapped_topology(x,z,profile)
+
+
+def mapped_topology(x,z,profile,*,element_limit=1024):
+    nx,nz=len(x)-1,len(z)-1
+    axes=[validate_axis(x,nx,10),validate_axis(x,nx,10),validate_axis(z,nz,.5)]
+    t=mesh_and_load((nx,nx,nz),4.,element_limit=element_limit)
     for n,(xx,yy,zz) in t['nodes'].items():
-        indices=(round((xx/20+.5)*24),round((yy/20+.5)*24),round((zz+.5)*12))
+        indices=(round((xx/20+.5)*2*nx),round((yy/20+.5)*2*nx),round((zz+.5)*2*nz))
         t['nodes'][n]=tuple(axis[i] for axis,i in zip(axes,indices))
     forces={};edge_min=math.inf;edge_max=aspect=0.
     for conn in t['elements']:
@@ -43,11 +49,20 @@ def graded_topology(profile):
     return t
 
 
-def compare_reference(reference,topology,assessment):
+def edge_refined_topology(level):
+    if type(level) is not int or level not in (0,1,2):raise InputError('Niveau de bord borné à 0, 1 ou 2')
+    x=list(XY)
+    for _ in range(level):
+        midpoint=(x[0]+x[1])/2
+        x=sorted([*x,midpoint,-midpoint])
+    return mapped_topology(x,tuple(i/6-.5 for i in range(7)),f'edge-{level}',element_limit=1536)
+
+
+def compare_reference(reference,topology,assessment,*,scope='non-nested distribution diagnostic at constant element count'):
     t0,a0=reference;changes={}
     for field in ('loaded_probe_z_mm','residual_probe_z_mm'):
         a,b=sample(t0,a0,field),sample(topology,assessment,field)
         scale=max(max(map(abs,a)),max(map(abs,b)),1e-6)
         changes[field]=max(abs(x-y) for x,y in zip(a,b))/scale
     return {'relative_common_field_change':changes,'convergence_status':'not_evaluated',
-            'qualification_status':'not_evaluated','scope':'non-nested distribution diagnostic at constant element count'}
+            'qualification_status':'not_evaluated','scope':scope}
