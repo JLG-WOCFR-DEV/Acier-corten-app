@@ -1,0 +1,56 @@
+{
+  "prefix": "/tmp/acier-pro52-releases-bdmg56jm/prefix",
+  "older": "release-914269b85e9d42a2",
+  "newer": "release-ebd06cdbc2284590",
+  "rollback": {
+    "current": "release-914269b85e9d42a2",
+    "previous": "release-ebd06cdbc2284590",
+    "version": "0.1.0",
+    "projects": "Aucun fichier de projet modifié ; ouvrir une copie compatible après changement de version."
+  },
+  "reactivation": {
+    "current": "release-ebd06cdbc2284590",
+    "previous": "release-914269b85e9d42a2",
+    "version": "0.1.0",
+    "projects": "Aucun fichier de projet modifié ; ouvrir une copie compatible après changement de version."
+  },
+  "project_unchanged": true,
+  "project_files": 157,
+  "external_python_environment_ignored": true,
+  "worker_files_verified": 70,
+  "desktop_binary_sha256": "11c971d10a9d1f9a0d80cce4eb0313bc50eeb1c4ae15559500e435e74f70d654",
+  "native_ui_tested": false,
+  "new_solver_runs": 0,
+  "versions": {
+    "prefix": "/tmp/acier-pro52-releases-bdmg56jm/prefix",
+    "current": "release-ebd06cdbc2284590",
+    "previous": "release-914269b85e9d42a2",
+    "releases": [
+      {
+        "id": "release-6dc486ba603447e9",
+        "ready": false,
+        "reason": "Python de la version absent ou modifié"
+      },
+      {
+        "id": "release-914269b85e9d42a2",
+        "version": "0.1.0",
+        "ready": true,
+        "created_utc": "2026-09-25T10:37:58.390077+00:00"
+      },
+      {
+        "id": "release-ebd06cdbc2284590",
+        "version": "0.1.0",
+        "ready": true,
+        "created_utc": "2026-09-25T10:39:26.526274+00:00"
+      }
+    ]
+  },
+  "task": "PRO-5.2-releases",
+  "related_task": "PRO-5.3",
+  "date": "2026-09-25",
+  "python_tests_passed": 35,
+  "python_tests_skipped": 1,
+  "rust_tests_passed": 5,
+  "catalog_entries_verified": 27,
+  "astra_escalation": false
+}

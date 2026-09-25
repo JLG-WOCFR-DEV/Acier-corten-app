@@ -1,0 +1,24 @@
+{
+  "task": "PRO-2.5",
+  "date": "2026-09-25",
+  "status": "verified_worker_browser_native_pending",
+  "tests": {
+    "python_passed": 34,
+    "frontend_passed": 59,
+    "frontend_failures": 0,
+    "build": "passed"
+  },
+  "analysis": {
+    "project": "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/pro25-gallery/canopee-20260925-093254-4b3r2efs",
+    "motif": "atelier-canopee",
+    "options": {
+      "thickness_mm": 1.5,
+      "density_kg_m3": 8000
+    },
+    "panels": 3,
+    "expected_mass_kg": 13.116727555306442,
+    "analyzed_mass_kg": 13.11672755530644,
+    "solver_runs": 0
+  },
+  "screenshot": "docs/product/gallery-properties-2026-09-25/01-triptych-mass.png"
+}

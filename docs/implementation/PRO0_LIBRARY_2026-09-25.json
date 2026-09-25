@@ -1,0 +1,131 @@
+{
+  "date": "2026-09-25",
+  "kind": "MotifLibraryVerification",
+  "python": {
+    "passed": 227,
+    "skipped": 1,
+    "deselected": 12,
+    "seconds": 21.2
+  },
+  "frontend": {
+    "passed": 41,
+    "build": "passed",
+    "known_warning": "Plate3D chunk 611.62 kB before gzip"
+  },
+  "wheel": {
+    "file": "acier_corten_app-0.1.0-py3-none-any.whl",
+    "sha256": "f247d4ab2836d32fea7d86ebd637f87a71c41b638876a71ef995b45d950f0752"
+  },
+  "installed_check": {
+    "status": "passed",
+    "python": "3.14.7 (main, Aug 10 2026, 07:46:56) [GCC 16.1.1 20260728]",
+    "worker": "/tmp/acier-motif-install.8JfNBY/runtime/lib/python3.14/site-packages/oxypanel/__init__.py",
+    "catalog": "/tmp/acier-motif-install.8JfNBY/runtime/lib/python3.14/site-packages/oxypanel/data/motifs/catalog.json",
+    "forbidden_root": "/home/legoussejerome/dev/clones/Acier-corten-app",
+    "examples": [
+      {
+        "id": "preset-solid",
+        "source_sha256": "dfb165ee45cfcb562e16f397804d053535369b25ba413189abdf65ac0576f77b",
+        "reopened": true
+      },
+      {
+        "id": "preset-rounds",
+        "source_sha256": "7392bbf04c3f70e0dabffbf41638ce0d01384964b2beb26f9e57621cd94f678b",
+        "reopened": true
+      },
+      {
+        "id": "preset-botanical",
+        "source_sha256": "fbb75f4b174fdb2439cbe54e3f0b82ff905ab3da7036d62ca9db8bce476e6aa3",
+        "reopened": true
+      },
+      {
+        "id": "preset-island",
+        "source_sha256": "39dca3018cfe3065bfe292b645e58218d18f174236458649bd57e34f0e1ba6ee",
+        "reopened": true
+      },
+      {
+        "id": "preset-bridge",
+        "source_sha256": "c56289266986e3cd8f4d9dce04e60f85699804de0be626be80c972eb09665fae",
+        "reopened": true
+      },
+      {
+        "id": "preset-slots",
+        "source_sha256": "9cd03d02e5657cf5509f021244132973232aee6ae6b1c40d7792d423e4109f51",
+        "reopened": true
+      },
+      {
+        "id": "preset-dense",
+        "source_sha256": "d16c09c822d158cb772f1890c1f28addc339e3f50baff415ce14e315405f8659",
+        "reopened": true
+      },
+      {
+        "id": "preset-triptych",
+        "source_sha256": "0356b1bb20918d04d67e5544c8b178250ec8da9aa8588186f84e57015ec61065",
+        "reopened": true
+      },
+      {
+        "id": "preset-raster",
+        "source_sha256": "4df8997f9fa04a16237bef7d7df6e85c98c547b96f8b776c2be2b5d33220b15f",
+        "reopened": true
+      },
+      {
+        "id": "trial-sparse",
+        "source_sha256": "be82a3bb3eec652719bc67170b29264d01548e5f4a7a9f7b53b0261c5dbbebbe",
+        "reopened": true
+      },
+      {
+        "id": "trial-leaves",
+        "source_sha256": "fd904472df78c1900afb7b98a0ec68443a79797c6d92d08fff974f2e1708583b",
+        "reopened": true
+      },
+      {
+        "id": "trial-fronds",
+        "source_sha256": "624d0f69e9356ada1c62f5b6250a8339fc1e3fb803df5ef8fee82c502c483b1c",
+        "reopened": true
+      },
+      {
+        "id": "trial-tight",
+        "source_sha256": "6f988d256cea6f2f3ca76d4d9470422a9979740fa6737563a9b15b3c1bc0e23e",
+        "reopened": true
+      },
+      {
+        "id": "trial-close",
+        "source_sha256": "d5820a4136c262317fb3b466f8edf375f740dd270f1a32bdb5e0d2ea8c717cfd",
+        "reopened": true
+      },
+      {
+        "id": "trial-island",
+        "source_sha256": "be15cc2b995ddbc3332d06f4d53f7bef8509d389f705b012760e5b8dbcf84a28",
+        "reopened": true
+      }
+    ],
+    "legacy_commands": "passed",
+    "analysis": "round holes detected",
+    "worker_catalog": "passed",
+    "managed_draft_protocol": "passed",
+    "limits": [
+      "No native Tauri UI tested",
+      "No solver or Mac ARM validation"
+    ]
+  },
+  "browser": {
+    "decorative_motifs": 8,
+    "technical_motifs": 7,
+    "botanical_filter": 4,
+    "detail": "Feuillage",
+    "width_390_horizontal_overflow": false,
+    "demo_navigation": "passed",
+    "screenshots": [
+      "docs/product/gallery-2026-09-25/01-library.png",
+      "docs/product/gallery-2026-09-25/02-detail.png",
+      "docs/product/gallery-2026-09-25/03-narrow.png"
+    ]
+  },
+  "limits": [
+    "Native Tauri UI not tested in this tranche",
+    "No new solver campaign",
+    "Mac ARM not tested",
+    "CI configured but not executed remotely",
+    "Professional motif collection PRO-2 remains pending"
+  ]
+}

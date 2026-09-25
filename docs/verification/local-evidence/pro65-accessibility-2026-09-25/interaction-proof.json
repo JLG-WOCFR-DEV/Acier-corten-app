@@ -1,0 +1,29 @@
+{
+  "closeFocus": {
+    "label": "Voir Ramures",
+    "tag": "BUTTON"
+  },
+  "studyEntryFocus": "Retour à l’atelier",
+  "studyReturnProof": {
+    "active": "Ramures · étude et vue 3D",
+    "thickness": "1"
+  },
+  "narrowProof": {
+    "overflow": [],
+    "pageWidth": 668,
+    "viewport": [
+      683,
+      384
+    ]
+  },
+  "smallProof": {
+    "overflow": [],
+    "pageWidth": 305,
+    "viewport": [
+      320,
+      568
+    ]
+  },
+  "zoom200Verified": false,
+  "nativeUiVerified": false
+}

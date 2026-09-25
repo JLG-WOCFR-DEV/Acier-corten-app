@@ -1,0 +1,83 @@
+[
+  {
+    "id": "solid",
+    "title": "Plein",
+    "summary": "Tôle sans découpe, 900 × 1800 mm.",
+    "source": "01-solid.svg",
+    "panels": 1,
+    "panelWidthMm": 900,
+    "panelHeightMm": 1800
+  },
+  {
+    "id": "rounds",
+    "title": "Trous ronds",
+    "summary": "Perçages circulaires sur une tôle de 900 × 1800 mm.",
+    "source": "02-round-holes.svg",
+    "panels": 1,
+    "panelWidthMm": 900,
+    "panelHeightMm": 1800
+  },
+  {
+    "id": "botanical",
+    "title": "Botanique",
+    "summary": "Feuillage dessiné, une seule pièce de 900 × 1800 mm.",
+    "source": "03-botanical.svg",
+    "panels": 1,
+    "panelWidthMm": 900,
+    "panelHeightMm": 1800
+  },
+  {
+    "id": "island",
+    "title": "Îlot",
+    "summary": "Un morceau de métal reste isolé dans la découpe.",
+    "source": "04-island.svg",
+    "panels": 1,
+    "panelWidthMm": 900,
+    "panelHeightMm": 1800
+  },
+  {
+    "id": "bridge",
+    "title": "Pont mince",
+    "summary": "Une liaison étroite entre deux zones de métal.",
+    "source": "05-thin-bridge.svg",
+    "panels": 1,
+    "panelWidthMm": 900,
+    "panelHeightMm": 1800
+  },
+  {
+    "id": "slots",
+    "title": "Fentes",
+    "summary": "Fentes longues sur 900 × 1800 mm.",
+    "source": "06-long-slots.svg",
+    "panels": 1,
+    "panelWidthMm": 900,
+    "panelHeightMm": 1800
+  },
+  {
+    "id": "dense",
+    "title": "Découpe dense",
+    "summary": "Beaucoup de petites ouvertures sur la même tôle.",
+    "source": "07-dense.svg",
+    "panels": 1,
+    "panelWidthMm": 900,
+    "panelHeightMm": 1800
+  },
+  {
+    "id": "triptych",
+    "title": "Triptyque",
+    "summary": "Trois panneaux de 900 mm, intervalle de 30 mm.",
+    "source": "08-triptych.svg",
+    "panels": 3,
+    "panelWidthMm": 900,
+    "panelHeightMm": 1800
+  },
+  {
+    "id": "raster",
+    "title": "Image",
+    "summary": "Dessin tramé, vectorisé à l’import. Rapport largeur/hauteur 1/2.",
+    "source": "09-raster.png",
+    "panels": 1,
+    "panelWidthMm": 900,
+    "panelHeightMm": 1800
+  }
+]

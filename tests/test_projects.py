@@ -1,7 +1,7 @@
 from pathlib import Path
 import pytest
 from oxypanel import projects
-from oxypanel.mechanical_case import read_json,write_json
+from oxypanel.mechanical_case import read_json
 from oxypanel.model import InputError
 
 

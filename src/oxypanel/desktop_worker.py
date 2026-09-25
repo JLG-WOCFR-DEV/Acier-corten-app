@@ -12,6 +12,13 @@ def emit(event, data):
     print(json.dumps({'event':event,'data':data},ensure_ascii=False,allow_nan=False),flush=True)
 
 
+def _required_text(request, key):
+    value = request.get(key)
+    if not isinstance(value, str) or not value.strip():
+        raise InputError(f'{key} : texte requis', code='schema')
+    return value
+
+
 def dispatch(request):
     if not isinstance(request, dict):
         raise InputError('Requête JSON objet requise', code='schema')
@@ -20,11 +27,36 @@ def dispatch(request):
         raise InputError('Opération texte requise', code='schema')
     emit('progress',{'stage':operation,'message':'Traitement : '+str(operation)})
     if operation=='doctor':return diagnose()
+    if operation in ('backup_project','restore_project'):
+        from .project_backup import backup_project, restore_project
+        if operation=='backup_project':return backup_project(request['path'],request['destination'])
+        return restore_project(request['archive'],request['destination'])
+    if operation=='list_drafts':
+        from .drafts import list_drafts
+        return list_drafts()
+    if operation=='create_motif_draft':
+        from .drafts import create_draft
+        return create_draft(_required_text(request, 'motif'), options=request.get('options'))
+    if operation=='motif_catalog':
+        from .motif_catalog import read_catalog
+        return read_catalog()
+    if operation=='new_project_from_motif':
+        from .motif_catalog import open_motif
+        return open_motif(_required_text(request, 'path'), _required_text(request, 'motif'))
     if operation=='new_project':return projects.new_project(request['path'],request['source'],request.get('settings'))
     if operation=='new_project_from_trial':
         from .privacy_trials import open_trial
-        return open_trial(request['path'], request['trial'])
+        return open_trial(request['path'], _required_text(request, 'trial'))
+    if operation=='new_project_from_preset':
+        from .motif_presets import open_preset
+        return open_preset(request['path'], _required_text(request, 'preset'))
     if operation=='open_project':return projects.snapshot(request['path'])
+    if operation=='save_settings_draft':
+        from .settings_drafts import save_draft
+        return save_draft(request['path'], request['id'], request['sequence'], request['base_sha256'], request['values'])
+    if operation=='dismiss_settings_draft':
+        from .settings_drafts import dismiss
+        return dismiss(request['path'], request['id'])
     if operation=='recover_project':return projects.recover_project(request['path'])
     if operation=='resume_pending_project':return projects.resume_pending(request['path'])
     if operation=='view_3d':
@@ -37,6 +69,11 @@ def dispatch(request):
             raise InputError('study : booléen requis', code='schema')
         return projects.calculate_project(request['path'],request['panel'],request['solver'],request.get('study',True),lambda data:emit('progress',data))
     if operation=='export_review':return projects.export_review(request['path'],request['destination'])
+    if operation in ('rename_variant_study','variant_names_history','duplicate_variant_study'):
+        from . import variant_identity
+        if operation=='duplicate_variant_study':return variant_identity.duplicate(request['path'],request['study'])
+        return variant_identity.edit(request['path'],request['study'],request['expected_version'],
+                                     names=request.get('names'),direction=request.get('direction') if operation=='variant_names_history' else None)
     if operation in ('create_variant_study','launch_variant_study','resume_variant_study','export_variant_study','variant_comparison','variant_view'):
         from . import variant_study
         path=request['path']
@@ -72,6 +109,7 @@ def dispatch(request):
 
 
 def main():
+    request = {}
     try:
         line=sys.stdin.readline(2*1024*1024)
         request=json.loads(line)
@@ -79,13 +117,15 @@ def main():
         result=dispatch(request);emit('result',result);return 0
     except KeyboardInterrupt:
         print('Worker error: Opération annulée', file=sys.stderr, flush=True)
-        emit('error',{'message':'Opération annulée'});return 130
+        emit('error',{'message':'Opération annulée','code':'cancelled','operation':request.get('operation') if isinstance(request,dict) else None});return 130
     except (ValueError,OSError,KeyError,TypeError,StopIteration) as exc:
         print(f'Worker error: {exc}', file=sys.stderr, flush=True)
         if os.environ.get('ACIER_CORTEN_DEBUG') not in (None, '', '0', 'false'):
             traceback.print_exc(file=sys.stderr)
-        payload={'message':str(exc)}
+        payload={'message':str(exc),'operation':request.get('operation') if isinstance(request,dict) else None}
         code=getattr(exc,'code',None)
+        if not code and isinstance(exc,FileNotFoundError):code='file_missing'
+        if not code and isinstance(exc,PermissionError):code='permission_denied'
         if code:payload['code']=code
         emit('error',payload);return 2
 

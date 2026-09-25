@@ -83,7 +83,8 @@ def _launcher(kind):
     if kind == 'cli':
         return """#!/bin/sh
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-exec "$root/lib/acier-corten/bin/python" -m oxypanel.cli "$@"
+unset PYTHONPATH PYTHONHOME
+exec "$root/lib/acier-corten/bin/python" -I -m oxypanel.cli "$@"
 """
     return """#!/bin/sh
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -92,6 +93,7 @@ if [ ! -x "$root/bin/acier-corten-desktop.bin" ]; then
   exit 2
 fi
 export ACIER_CORTEN_PYTHON="$root/lib/acier-corten/bin/python"
+unset PYTHONPATH PYTHONHOME
 exec "$root/bin/acier-corten-desktop.bin" "$@"
 """
 
@@ -99,9 +101,16 @@ exec "$root/bin/acier-corten-desktop.bin" "$@"
 def install_pilot(source, prefix, base_python=None, run=None, desktop_binary=None):
     """Install a non-editable worker into prefix. Projects outside the runtime paths are left in place."""
     source, prefix = _reject_prefix(source, prefix)
+    if (prefix/'share/acier-corten/manifest.json').exists():
+        raise InputError('Préfixe direct déjà installé : réinstallation en place refusée. Utiliser un nouveau préfixe versionné avec oxypanel.releases.')
     base_python = Path(base_python or sys.executable)
     if not base_python.is_file():
         raise InputError(f'Interpréteur de construction introuvable : {base_python}. Le .venv de développement n’est pas deviné.')
+    from .desktop_build import verify
+    binary = Path(desktop_binary) if desktop_binary else source/'desktop'/'src-tauri'/'target'/'debug'/'acier-corten-desktop'
+    desktop_receipt = verify(source, binary) if binary.is_file() else None
+    if desktop_receipt is None and (desktop_binary or (prefix/'bin'/'acier-corten-desktop.bin').exists()):
+        raise InputError('Binaire source absent : installation arrêtée pour ne pas conserver une ancienne interface.')
     run = run or subprocess.run
     prefix.mkdir(parents=True, exist_ok=True)
     for command in install_commands(source, prefix, base_python):
@@ -118,9 +127,10 @@ def install_pilot(source, prefix, base_python=None, run=None, desktop_binary=Non
     if doctor.returncode:
         raise InputError('Diagnostic d’installation refusé : ' + (doctor.stderr or '')[-1000:])
     report = json.loads(doctor.stdout)
-    binary = Path(desktop_binary) if desktop_binary else source/'desktop'/'src-tauri'/'target'/'debug'/'acier-corten-desktop'
     copied = False
     if binary.is_file():
+        # Recheck after package installation, before publishing the interface.
+        desktop_receipt = verify(source, binary)
         destination = prefix/'bin'/'acier-corten-desktop.bin'
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(binary, destination)
@@ -136,6 +146,7 @@ def install_pilot(source, prefix, base_python=None, run=None, desktop_binary=Non
         'doctor': {'gmsh': report.get('gmsh', {}).get('available'), 'docker': report.get('docker', {}).get('available'),
                    'solvers': {name: item.get('reason') for name, item in report.get('solvers', {}).items()}},
         'desktop_binary': copied, 'platform': observed,
+        'desktop_build': desktop_receipt,
         'projects': 'Les projets restent dans leurs dossiers. Cette installation ne les déplace ni ne les efface.',
         'download': 'Aucun docker pull n’est exécuté. Une image absente est expliquée.',
     }

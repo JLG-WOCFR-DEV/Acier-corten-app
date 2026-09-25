@@ -13,4 +13,4 @@ if [[ ! -x "$base_python" ]]; then
   echo "Indiquer ACIER_CORTEN_BASE_PYTHON. Le préfixe créé n'utilise pas ensuite le .venv du dépôt, et aucun docker pull n'est lancé." >&2
   exit 2
 fi
-exec "$base_python" -m oxypanel.distribution "$prefix" --source "$source_dir" --base-python "$base_python"
+exec "$base_python" -m oxypanel.releases install --prefix "$prefix" --source "$source_dir" --base-python "$base_python"

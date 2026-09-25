@@ -1,0 +1,21 @@
+{
+  "execution_status": "failed",
+  "diagnostic": {
+    "schema_version": 1,
+    "code": "solver_precision_refused",
+    "message": "Code_Aster FACTOR_57 : erreur du système linéaire 1.03091e-06, limite 1e-06.",
+    "action": "Examinez le maillage et le conditionnement du cas réduit. Ne relâchez pas RESI_RELA pour accepter ce résultat.",
+    "evidence": [
+      "aster.log"
+    ],
+    "values": {
+      "solver_code": "FACTOR_57",
+      "calculated_error": 1.03091e-06,
+      "accepted_error": 1e-06
+    }
+  },
+  "input_hashes_verified": true,
+  "log_sha256": "5e18b997ec04b99452ea66a29dfdf9721b154408e42c518cdb4c8e5b209f314d",
+  "wall_seconds": 6.790013482000177,
+  "production_solver_configuration_changed": false
+}

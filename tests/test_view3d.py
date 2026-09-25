@@ -1,4 +1,3 @@
-from pathlib import Path
 import numpy as np
 import pytest
 from oxypanel import projects
@@ -47,6 +46,7 @@ def test_geometry_preserves_holes_y_flip_and_mass_without_solver(tmp_path):
     assert data['mass_kg']==pytest.approx((20000-600)*3*7850*1e-9)
     assert data['weight_N']==pytest.approx(data['mass_kg']*STANDARD_GRAVITY)
     assert 'stress' not in data
+    assert data['revision_id']==snap['project']['active_revision']
     project=snap['project'];project['settings']['thickness_mm']=4
     projects.configure(root,project['settings'],project['mechanical'],project['raster'])
     old=project_view(root,1);assert not old['current'] and old['thickness_mm']==3
@@ -68,6 +68,7 @@ def test_manifest_completeness_and_results_not_silently_replaced(tmp_path):
     folder=tmp_path/'run';save_result(folder)
     view=result_payload(folder)
     assert view['numerical_status']=='insufficient'
+    assert view['load_context']['status']=='unavailable'
     assert view['self_weight_force_N']==pytest.approx([0,-.00157*9.81,0])
     (folder/'fields.json').write_text('{}')
     with pytest.raises(InputError,match='modifié'):result_payload(folder)
@@ -102,6 +103,7 @@ def test_study_selects_final_level_and_refuses_incomplete_study(tmp_path):
     projects.save(root,p)
     view=project_view(root,1,'test');assert view['study_level']==2
     assert view['numerical_status']=='not_converged' and view['current']
+    assert view['revision_id']==p['active_revision'] and view['run_id']=='test'
     study['execution_status']='failed';write_json(folder/'study.json',study);manifest(folder)
     with pytest.raises(InputError,match='inachevée'):project_view(root,1,'test')
 

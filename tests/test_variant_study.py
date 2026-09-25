@@ -296,7 +296,7 @@ def test_yield_outside_range_keeps_stress_and_drops_ratio(tmp_path):
 def test_changed_evidence_is_not_presented_as_a_result(tmp_path):
     root = prepared(tmp_path)
     created = create_from_project(root, 1, 'aster', 'run', [1, 2])
-    done = launch_from_project(root, created['variant_study_id'], runner=runner(lambda case, seen: 'ok'))
+    launch_from_project(root, created['variant_study_id'], runner=runner(lambda case, seen: 'ok'))
     proof = next((root/'variant-studies'/created['variant_study_id']).glob('variants/01/attempt-1/result/run.json'))
     proof.write_text(proof.read_text().replace('satisfactory', 'changed'))
     reopened = projects.snapshot(root)
@@ -495,3 +495,23 @@ def test_real_solvers_scale_mass_and_separate_gravity_from_pressure(tmp_path):
     assert study_of(other)['batch_complete'] is True
     assert_mass_scales(study_of(other))
     assert study['variants'][0]['stress_method'] != study_of(other)['variants'][0]['stress_method']
+
+
+def test_comparison_signature_changes_when_same_attempt_evidence_is_refused(tmp_path):
+    root = prepared(tmp_path)
+    created = create_from_project(root, 1, 'aster', 'run', [1, 2])
+    done = launch_from_project(root, created['variant_study_id'], runner=runner(lambda case, seen: 'ok'))
+    first = study_of(done)
+    signature = first['result_signature_sha256']
+    assert len(signature) == 64
+    assert compare_summary(first, 1, 2)['result_signature_sha256'] == signature
+    assert all(row['solver_seconds'] == .25 for row in first['variants'])
+    directory = root/'variant-studies'/created['variant_study_id']
+    stored = read_json(directory/'study.json')
+    path = directory/stored['variants'][0]['attempts'][-1]['directory']/'result'/'run.json'
+    path.write_text('{}')
+    second = next(item for item in projects.snapshot(root)['variant_studies'] if item['id']==first['id'])
+    assert second['id'] == first['id']
+    assert second['result_signature_sha256'] != signature
+    assert second['variants'][0]['mass_kg'] is None
+    assert not compare_summary(second, 1, 2)['superposition_allowed']

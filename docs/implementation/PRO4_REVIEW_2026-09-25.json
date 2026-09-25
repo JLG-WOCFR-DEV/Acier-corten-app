@@ -1,0 +1,46 @@
+{
+  "task": "PRO-4.4",
+  "date": "2026-09-25",
+  "status": "verified_export_browser_native_pending",
+  "tests": {
+    "passed": 18,
+    "docker_deselected": 2
+  },
+  "new_solver_runs": 0,
+  "native_ui_tested": false,
+  "relocation": {
+    "relocated_directory": "/tmp/acier-review-relocated-j3c32hzo/review",
+    "cli_returncode": 0,
+    "inspection": {
+      "status": "verified",
+      "project": "Démonstration limites — 3 mm / 1 mm",
+      "revision": "revision-716ee7672e3a",
+      "pieces": 1,
+      "mechanical_runs": 2,
+      "qualification_status": "not_evaluated",
+      "purpose": "review_only_not_approved_for_manufacturing"
+    }
+  },
+  "exports": [
+    {
+      "directory": "artifacts/pro44-review-2026-09-25/triptych",
+      "revision": "revision-31fc34890020",
+      "pieces": 3,
+      "mechanical_runs": 0,
+      "files": 18,
+      "review_sha256": "ba11f31b2edcdc5566cff171c297eec915a673f6d0a56e878eba039a2cc200b8"
+    },
+    {
+      "directory": "artifacts/pro44-review-2026-09-25/mechanical",
+      "revision": "revision-716ee7672e3a",
+      "pieces": 1,
+      "mechanical_runs": 2,
+      "files": 78,
+      "review_sha256": "8351ba8fedcf316d5f153deb26545b29fe116c8645c00597586a14d411299736"
+    }
+  ],
+  "screenshots": [
+    "docs/product/review-2026-09-25/01-dimensioned-triptych.png",
+    "docs/product/review-2026-09-25/02-mechanical-links.png"
+  ]
+}

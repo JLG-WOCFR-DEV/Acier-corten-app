@@ -1,0 +1,29 @@
+{
+  "date": "2026-09-25",
+  "task": "PRO-3.1",
+  "status": "verified_browser_native_pending",
+  "frontend_tests_passed": 48,
+  "build": "passed",
+  "python_command": ".venv/bin/python -m pytest -q tests/test_integrity.py tests/test_view3d.py -m 'not docker and not mesh and not campaign'",
+  "python_output": "................                                                         [100%]\n16 passed, 1 deselected in 1.72s\n",
+  "browser": {
+    "run": "calculation-9b2393f02841",
+    "revision": "revision-af634f4b9566",
+    "thickness_mm": 3,
+    "mass_kg": 0.2355,
+    "weight_N_display": "2,309",
+    "displacement_mm_display": "0,024398",
+    "von_mises_MPa_display": "30,05",
+    "current": false,
+    "views": [
+      "2D recorded mesh outline",
+      "3D displacement x1"
+    ]
+  },
+  "limits": [
+    "Native Tauri not tested",
+    "Existing demo solver results reused for UI acceptance",
+    "No new scientific validation",
+    "Support and load arrows still pending"
+  ]
+}

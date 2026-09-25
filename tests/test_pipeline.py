@@ -1,6 +1,4 @@
 import json
-import math
-from pathlib import Path
 import ezdxf
 import pytest
 from shapely.geometry import box, Point

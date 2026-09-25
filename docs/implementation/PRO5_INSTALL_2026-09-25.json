@@ -1,0 +1,185 @@
+{
+  "task": "PRO-5.1",
+  "date": "2026-09-25",
+  "status": "installed_worker_verified_native_ui_pending",
+  "prefix": "/tmp/acier-pro51.T2XDwn/prefix",
+  "platform": "Linux x86_64",
+  "binary_sha256": "1b41687ea799a1e5026d9a5d45f7cb814366a08f14ecce27236b3f0992ea3af4",
+  "manifest_sha256": "ef30f343f06ffd52b9ab671a7960dca1f949ba2a246f5526839188e58df3dca1",
+  "installed_modules_matching_source": 37,
+  "tests": {
+    "fast_passed": 277,
+    "fast_skipped": 1,
+    "fast_deselected": 12,
+    "targeted_after_additions_passed": 14,
+    "targeted_skipped": 1
+  },
+  "native_ui_tested": false,
+  "new_solver_runs": 0,
+  "installed_library": {
+    "status": "passed",
+    "python": "3.14.7 (main, Aug 10 2026, 07:46:56) [GCC 16.1.1 20260728]",
+    "worker": "/tmp/acier-pro51.T2XDwn/prefix/lib/acier-corten/lib/python3.14/site-packages/oxypanel/__init__.py",
+    "catalog": "/tmp/acier-pro51.T2XDwn/prefix/lib/acier-corten/lib/python3.14/site-packages/oxypanel/data/motifs/catalog.json",
+    "forbidden_root": "/home/legoussejerome/dev/clones/Acier-corten-app",
+    "examples": [
+      {
+        "id": "atelier-ramures",
+        "source_sha256": "316c47be1d3fc7499d40cbd2e39872925f95384e6409817f39bee65427057a57",
+        "reopened": true
+      },
+      {
+        "id": "atelier-feuilles",
+        "source_sha256": "d278c9cb80c5b406c62ab9bacced6faaf7955571fd20aa3e43abc1006cb351fc",
+        "reopened": true
+      },
+      {
+        "id": "atelier-frondes",
+        "source_sha256": "ec0232ddcdb6e72746c2af9b85cf44464418292ba6cc93dc64ff71e324bee4c7",
+        "reopened": true
+      },
+      {
+        "id": "atelier-bambou",
+        "source_sha256": "4a741bf1e6dec31f68922f86338254d9ab5a6e860aed2fa9c38f56eaa9474641",
+        "reopened": true
+      },
+      {
+        "id": "atelier-chevrons",
+        "source_sha256": "11ab89af875bc962bcc9e36615479a614218b6473829ccdee8fb38242f0f8e98",
+        "reopened": true
+      },
+      {
+        "id": "atelier-treillis",
+        "source_sha256": "2ff22a4886134ed1884080222d7a905bbbc2ade1cf61ed23ff7dc0aec7ff6c06",
+        "reopened": true
+      },
+      {
+        "id": "atelier-cellules",
+        "source_sha256": "9b1c98f5c9e76126cf0099cee55ac50dda403ca383910703c5dd095e395a716b",
+        "reopened": true
+      },
+      {
+        "id": "atelier-fentes",
+        "source_sha256": "f4a088a35b551f902f671179b88aad03eeeb367f63bd5d393f8972207413546a",
+        "reopened": true
+      },
+      {
+        "id": "atelier-vagues",
+        "source_sha256": "9f9f56a605055e071821cbf5fd972b26fca618a0cb77a275e5d5aaed1be8838e",
+        "reopened": true
+      },
+      {
+        "id": "atelier-gradient",
+        "source_sha256": "74c396e29624c17c3cf07a44530b1dee7879cec022436cab912ff0bb46e6ed73",
+        "reopened": true
+      },
+      {
+        "id": "atelier-canopee",
+        "source_sha256": "99a7821404e08d57d84edce7d640a9a6248e289244eb13263537a813f9822456",
+        "reopened": true
+      },
+      {
+        "id": "atelier-horizon",
+        "source_sha256": "e91949060c4d411312014455bab401bd1b3e6bf4d118bd9bb51bd53220f923ff",
+        "reopened": true
+      },
+      {
+        "id": "preset-solid",
+        "source_sha256": "dfb165ee45cfcb562e16f397804d053535369b25ba413189abdf65ac0576f77b",
+        "reopened": true
+      },
+      {
+        "id": "preset-rounds",
+        "source_sha256": "7392bbf04c3f70e0dabffbf41638ce0d01384964b2beb26f9e57621cd94f678b",
+        "reopened": true
+      },
+      {
+        "id": "preset-botanical",
+        "source_sha256": "fbb75f4b174fdb2439cbe54e3f0b82ff905ab3da7036d62ca9db8bce476e6aa3",
+        "reopened": true
+      },
+      {
+        "id": "preset-island",
+        "source_sha256": "39dca3018cfe3065bfe292b645e58218d18f174236458649bd57e34f0e1ba6ee",
+        "reopened": true
+      },
+      {
+        "id": "preset-bridge",
+        "source_sha256": "c56289266986e3cd8f4d9dce04e60f85699804de0be626be80c972eb09665fae",
+        "reopened": true
+      },
+      {
+        "id": "preset-slots",
+        "source_sha256": "9cd03d02e5657cf5509f021244132973232aee6ae6b1c40d7792d423e4109f51",
+        "reopened": true
+      },
+      {
+        "id": "preset-dense",
+        "source_sha256": "d16c09c822d158cb772f1890c1f28addc339e3f50baff415ce14e315405f8659",
+        "reopened": true
+      },
+      {
+        "id": "preset-triptych",
+        "source_sha256": "0356b1bb20918d04d67e5544c8b178250ec8da9aa8588186f84e57015ec61065",
+        "reopened": true
+      },
+      {
+        "id": "preset-raster",
+        "source_sha256": "4df8997f9fa04a16237bef7d7df6e85c98c547b96f8b776c2be2b5d33220b15f",
+        "reopened": true
+      },
+      {
+        "id": "trial-sparse",
+        "source_sha256": "be82a3bb3eec652719bc67170b29264d01548e5f4a7a9f7b53b0261c5dbbebbe",
+        "reopened": true
+      },
+      {
+        "id": "trial-leaves",
+        "source_sha256": "fd904472df78c1900afb7b98a0ec68443a79797c6d92d08fff974f2e1708583b",
+        "reopened": true
+      },
+      {
+        "id": "trial-fronds",
+        "source_sha256": "624d0f69e9356ada1c62f5b6250a8339fc1e3fb803df5ef8fee82c502c483b1c",
+        "reopened": true
+      },
+      {
+        "id": "trial-tight",
+        "source_sha256": "6f988d256cea6f2f3ca76d4d9470422a9979740fa6737563a9b15b3c1bc0e23e",
+        "reopened": true
+      },
+      {
+        "id": "trial-close",
+        "source_sha256": "d5820a4136c262317fb3b466f8edf375f740dd270f1a32bdb5e0d2ea8c717cfd",
+        "reopened": true
+      },
+      {
+        "id": "trial-island",
+        "source_sha256": "be15cc2b995ddbc3332d06f4d53f7bef8509d389f705b012760e5b8dbcf84a28",
+        "reopened": true
+      }
+    ],
+    "legacy_commands": "passed",
+    "analysis": "round holes detected",
+    "worker_catalog": "passed",
+    "managed_draft_protocol": "passed",
+    "gallery_options": {
+      "options": {
+        "thickness_mm": 1.5,
+        "density_kg_m3": 8000
+      },
+      "mass_kg": 13.11672755530644,
+      "panels": 3,
+      "status": "passed"
+    },
+    "limits": [
+      "No native Tauri UI tested",
+      "No solver or Mac ARM validation"
+    ]
+  },
+  "docker_absent": {
+    "available": false,
+    "detail": "docker absent du PATH"
+  },
+  "logs": "artifacts/pro51-install-2026-09-25"
+}

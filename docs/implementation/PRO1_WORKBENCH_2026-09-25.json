@@ -1,0 +1,82 @@
+{
+  "date": "2026-09-25",
+  "frontend_tests_passed": 42,
+  "build": "passed",
+  "contrast_pairs": [
+    {
+      "name": "texte",
+      "foreground": "#303a31",
+      "background": "#fffefb",
+      "ratio": 11.73
+    },
+    {
+      "name": "secondaire",
+      "foreground": "#53614e",
+      "background": "#fffefb",
+      "ratio": 6.53
+    },
+    {
+      "name": "secondaire fond",
+      "foreground": "#53614e",
+      "background": "#f3f2ed",
+      "ratio": 5.88
+    },
+    {
+      "name": "action",
+      "foreground": "#ffffff",
+      "background": "#87472e",
+      "ratio": 7.07
+    },
+    {
+      "name": "avertissement",
+      "foreground": "#754711",
+      "background": "#fff0dc",
+      "ratio": 7.03
+    },
+    {
+      "name": "erreur",
+      "foreground": "#8b3323",
+      "background": "#ffebe4",
+      "ratio": 7.03
+    }
+  ],
+  "before": {
+    "viewport": [
+      1366,
+      768
+    ],
+    "stage_top": 820.76,
+    "page_height": 1721
+  },
+  "after": {
+    "1366x768": {
+      "stage_top": 334.19,
+      "stage_height": 270.15,
+      "legend_bottom": 680,
+      "page_height": 768
+    },
+    "1024x768": {
+      "stage_top": 392.26,
+      "stage_height": 212.07,
+      "legend_bottom": 680,
+      "page_height": 768
+    }
+  },
+  "keyboard": {
+    "modal": true,
+    "reverse_tab": "Fermer",
+    "tab": "Rechercher une commande",
+    "escape_focus": "Outils & commandes",
+    "resize_pixels": [
+      270,
+      286,
+      270
+    ]
+  },
+  "remaining": [
+    "Native Tauri acceptance",
+    "Real 200% text zoom",
+    "Raster journey",
+    "Other screens and error states"
+  ]
+}

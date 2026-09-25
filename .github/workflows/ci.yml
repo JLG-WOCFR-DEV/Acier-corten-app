@@ -36,6 +36,12 @@ jobs:
           docker build --target test -f docker/app.Dockerfile -t acier-corten-app:test .
           docker run --rm --network none acier-corten-app:test python -m pytest -q
           bash scripts/docker-demo.sh artifacts/ci-docker-demo
+      - name: Motif library installed outside the checkout
+        run: |
+          python scripts/sync_motif_library.py
+          python -m pip wheel --no-deps . --wheel-dir "$RUNNER_TEMP/motif-wheel"
+          python -m pip install --force-reinstall --no-deps "$RUNNER_TEMP"/motif-wheel/*.whl
+          python -I scripts/check_installed_motif_library.py --forbid-root "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/motif-projects"
       - name: CalculiX convergence experiment
         run: |
           docker build -f docker/calculix.Dockerfile -t oxypanel-calculix:2.20 .

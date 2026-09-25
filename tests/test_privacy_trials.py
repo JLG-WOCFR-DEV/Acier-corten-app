@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_catalog_matches_the_shipped_drawings_and_their_geometry_status():
     catalog = load_catalog()
     assert [row['id'] for row in catalog] == [row['id'] for row in catalog_entries()]
-    assert CATALOG_PATH == ROOT / 'desktop' / 'src' / 'privacyTrials.json'
+    assert CATALOG_PATH.name == 'catalog.json'
+    assert CATALOG_PATH.parent == EXAMPLES.parent
     settings = Settings()
     for trial in catalog:
         path = EXAMPLES / trial['source']
@@ -54,7 +55,8 @@ def test_opening_a_trial_copies_the_svg_into_a_new_project(tmp_path):
 
 
 def test_frontend_catalog_is_the_file_the_menu_imports():
-    menu = json.loads((ROOT / 'desktop' / 'src' / 'privacyTrials.json').read_text(encoding='utf-8'))
+    canonical = json.loads(CATALOG_PATH.read_text(encoding='utf-8'))
+    menu = [{**row, 'id': row['legacy']['id']} for row in canonical['entries'] if row.get('legacy', {}).get('kind') == 'trial']
     assert [row['id'] for row in menu] == [row['id'] for row in catalog_entries()]
     for row in menu:
         assert row['title'] and row['summary'] and row['lookFor']

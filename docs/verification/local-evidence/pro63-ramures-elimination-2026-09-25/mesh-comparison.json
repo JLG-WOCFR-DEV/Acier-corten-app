@@ -1,0 +1,9 @@
+{
+  "old_nodes": 10423,
+  "project_nodes": 10427,
+  "old_triangles": 16204,
+  "project_triangles": 16212,
+  "project_nodes_within_1e8_mm_of_old": 10307,
+  "max_nearest_node_distance_mm": 5.86520295272738,
+  "interpretation": "Geometrically equal sources produced different meshes, not just a permutation of node numbers. No cause of solver conditioning inferred."
+}

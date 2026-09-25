@@ -1,0 +1,23 @@
+{
+  "date": "2026-09-25",
+  "task": "PRO-4.1",
+  "status": "verified_worker_browser_native_pending",
+  "tests": {
+    "python_passed": 27,
+    "python_deselected": 2,
+    "frontend_passed": 62,
+    "frontend_failed": 0,
+    "build": "passed"
+  },
+  "browser": {
+    "entered_thickness_mm": 2.5,
+    "restored_after_reload_mm": 2.5,
+    "retained_result_thickness_mm": 1,
+    "retained_result_mass_kg": 0.0785,
+    "retained_result_status": "Ancienne configuration"
+  },
+  "native_ui_tested": false,
+  "new_solver_runs": 0,
+  "screenshot": "docs/product/recovery-2026-09-25/01-recovered-old-result.png",
+  "logs": "artifacts/pro41-recovery-2026-09-25"
+}

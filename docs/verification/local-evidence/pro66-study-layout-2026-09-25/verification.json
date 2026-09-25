@@ -1,0 +1,11 @@
+{
+  "release": "release-4ad4e042b1704812",
+  "previous": "release-8573077de472408f",
+  "manifest_verified": true,
+  "worker_unchanged": true,
+  "preview_data_sha256": "991e27a37ee5ce760b3edcaabfc4897f2dc80c2b33f53daeb2f75752b480f8e2",
+  "frontend_tests_passed": 67,
+  "native_build": "passed",
+  "native_ui_tested": false,
+  "solver_runs": 0
+}

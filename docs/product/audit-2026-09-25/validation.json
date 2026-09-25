@@ -1,0 +1,55 @@
+{
+  "date": "2026-09-25",
+  "commit": "0547aac",
+  "working_tree": "Includes pre-existing uncommitted changes; see audit report",
+  "python": {
+    "passed": 203,
+    "skipped": 1,
+    "deselected": 12,
+    "seconds": 21.19,
+    "command": ".venv/bin/python -m pytest -q -m 'not docker and not mesh and not campaign'"
+  },
+  "frontend": {
+    "passed": 39,
+    "build": "passed"
+  },
+  "contrasts": [
+    {
+      "text": "#848a7f",
+      "background": "#fffefb",
+      "selector": "helper",
+      "ratio": 3.52
+    },
+    {
+      "text": "#9a9a8f",
+      "background": "#fffefb",
+      "selector": "section-heading",
+      "ratio": 2.82
+    },
+    {
+      "text": "#747a71",
+      "background": "#fffefb",
+      "selector": "field label",
+      "ratio": 4.37
+    }
+  ],
+  "browser": {
+    "environment": "Vite browser preview, not native Tauri",
+    "viewport": [
+      1366,
+      768
+    ],
+    "canvas_top_px": 825.703125,
+    "motif_dialog_image_count": 0,
+    "focus_on_open": "Motifs button outside dialog",
+    "focus_after_tab": "Nouveau button outside dialog"
+  },
+  "not_tested": [
+    "native file pickers",
+    "fresh solver campaigns",
+    "Mac ARM",
+    "real SSH",
+    "physical qualification",
+    "installed application UI"
+  ]
+}

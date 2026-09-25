@@ -8,6 +8,7 @@ import uuid
 from pathlib import Path
 
 from .mechanical_case import Resources, file_digest, write_json
+from .failure_diagnostics import solver_failure
 
 ASTER = 'simvia/code_aster@sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435'
 CALCULIX = 'oxypanel-calculix:2.20'
@@ -101,14 +102,15 @@ def execute(folder, solver, resources=None, allow_emulation=False):
         diagnostics = re.findall(r'^\s*--- DIAGNOSTIC JOB\s*:\s*(\S+)\s*$', log, re.MULTILINE)
         ended = ('Job finished' in log if solver == 'calculix' else bool(diagnostics and diagnostics[-1] in ('OK', '<I>_OK')))
         required = ('panel.dat',) if solver == 'calculix' else ('aster-displacements.txt', 'aster-reactions.txt')
-        complete = all((dest/key).is_file() and (dest/key).stat().st_size for key in required)
+        missing = [key for key in required if not (dest/key).is_file() or not (dest/key).stat().st_size]
+        complete = not missing
         success = bool(code == 0 and '*ERROR' not in log and ended and complete)
         meta.update(container_return_code=code, completed_without_solver_error=success,
                     execution_status='completed' if success else 'failed', diagnostic=diagnostics[-1] if diagnostics else None,
                     warnings=[line.strip()[:300] for line in log.splitlines() if '*WARNING' in line or '<A>' in line][:50])
         if not success:
-            meta['reason'] = ('Processus tué (137) : limite mémoire possible ; aucune relance avec ressources augmentées'
-                              if code == 137 else 'Diagnostic solveur non favorable ou tables de sortie absentes')
+            meta['failure_diagnostic'] = solver_failure(solver, log, code, missing)
+            meta['reason'] = meta['failure_diagnostic']['message']
     except subprocess.TimeoutExpired as exc:
         meta.update(execution_status='timed_out', reason=f'Délai de {resources.timeout_seconds:g} s dépassé')
         (dest/'docker.stderr').write_bytes(exc.stderr or b'')

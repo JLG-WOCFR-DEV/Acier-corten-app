@@ -1,0 +1,14 @@
+{
+  "release": "release-27a06bf60827428a",
+  "previous": "release-2861922144c44a41",
+  "worker_files_verified": 72,
+  "worker_matches_sources": true,
+  "python_passed": 381,
+  "python_skipped": 1,
+  "python_deselected": 11,
+  "frontend_passed": 67,
+  "frontend_failed": 0,
+  "native_build": "passed",
+  "native_ui_tested": false,
+  "solver_runs_this_regression": 0
+}

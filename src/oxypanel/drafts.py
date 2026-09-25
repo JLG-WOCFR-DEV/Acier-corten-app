@@ -1,0 +1,69 @@
+"""Managed local copies of catalogue motifs; no source or directory dialog."""
+from datetime import datetime, timezone
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unicodedata
+import re
+from .model import InputError
+from . import projects
+from .motif_catalog import find_entry, open_motif, motif_options
+
+
+def library_root():
+    if sys.platform == 'darwin':
+        base = Path.home() / 'Library' / 'Application Support'
+    elif sys.platform == 'win32':
+        base = Path(os.environ.get('LOCALAPPDATA') or Path.home() / 'AppData' / 'Local')
+    else:
+        configured = os.environ.get('XDG_DATA_HOME', '')
+        base = Path(configured) if configured and Path(configured).is_absolute() else Path.home() / '.local' / 'share'
+    return base / 'acier-corten-app' / 'projects'
+
+
+def create_draft(identifier, *, root=None, options=None):
+    row = find_entry(identifier)
+    properties = motif_options(options)
+    root = Path(root) if root is not None else library_root()
+    slug = unicodedata.normalize('NFKD', row['title']).encode('ascii', 'ignore').decode().lower()
+    slug = re.sub('[^a-z0-9]+', '-', slug).strip('-')[:48] or row['id']
+    stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
+    staging = None
+    try:
+        root.mkdir(parents=True, exist_ok=True)
+        # mkdir is exclusive even when two processes start at the same time.
+        staging = Path(tempfile.mkdtemp(prefix=f'.creating-{slug}-{stamp}-', dir=root))
+        open_motif(staging, identifier, options=properties)
+        _, project = projects.load(staging)
+        project['name'] = row['title']
+        projects.save(staging, project)
+        destination = root / staging.name.removeprefix('.creating-')
+        if destination.exists():
+            raise InputError('Destination déjà présente ; aucune donnée remplacée.')
+        staging.rename(destination)
+        staging = destination
+        return projects.snapshot(destination)
+    except (OSError, InputError) as error:
+        location = f' Données conservées : {staging}.' if staging is not None else ''
+        raise InputError(f'Création du brouillon interrompue : {error}.{location}', code='draft_creation') from error
+
+
+def list_drafts(*, root=None):
+    root = Path(root) if root is not None else library_root()
+    if not root.exists():
+        return {'directory': str(root), 'drafts': []}
+    try:
+        folders = sorted((p for p in root.iterdir() if p.is_dir() and not p.is_symlink()),
+                         key=lambda p: p.stat().st_mtime, reverse=True)
+    except OSError as error:
+        raise InputError(f'Bibliothèque locale inaccessible : {root} : {error}', code='draft_access') from error
+    rows = []
+    for folder in folders:
+        try:
+            _, project = projects.load(folder)
+            rows.append({'path': str(folder), 'name': project['name'], 'created_utc': project['created_utc'],
+                         'state': 'recoverable' if folder.name.startswith('.creating-') else 'ready'})
+        except (InputError, OSError, ValueError) as error:
+            rows.append({'path': str(folder), 'name': folder.name, 'state': 'incomplete', 'error': str(error)})
+    return {'directory': str(root), 'drafts': rows}

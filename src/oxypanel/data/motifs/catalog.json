@@ -1,0 +1,819 @@
+{
+  "schemaVersion": 1,
+  "kind": "AcierCortenMotifCatalog",
+  "entries": [
+    {
+      "id": "atelier-ramures",
+      "version": 1,
+      "title": "Ramures",
+      "summary": "Trois branches élancées dessinent une ramure reliée au pourtour.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "botanical",
+      "source": "atelier-ramures.svg",
+      "thumbnail": "atelier-ramures.svg",
+      "sourceSha256": "316c47be1d3fc7499d40cbd2e39872925f95384e6409817f39bee65427057a57",
+      "thumbnailSha256": "316c47be1d3fc7499d40cbd2e39872925f95384e6409817f39bee65427057a57",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:ramures"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "316c47be1d3fc7499d40cbd2e39872925f95384e6409817f39bee65427057a57",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 511360.09913418407,
+        "massKg": 12.042530334610035,
+        "openAreaPercent": 68.43456178184049,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "atelier-feuilles",
+      "version": 1,
+      "title": "Feuilles larges",
+      "summary": "Grandes feuilles alternées, espacées pour laisser lire leurs silhouettes.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "botanical",
+      "source": "atelier-feuilles.svg",
+      "thumbnail": "atelier-feuilles.svg",
+      "sourceSha256": "d278c9cb80c5b406c62ab9bacced6faaf7955571fd20aa3e43abc1006cb351fc",
+      "thumbnailSha256": "d278c9cb80c5b406c62ab9bacced6faaf7955571fd20aa3e43abc1006cb351fc",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:feuilles"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "d278c9cb80c5b406c62ab9bacced6faaf7955571fd20aa3e43abc1006cb351fc",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 1326301.755000896,
+        "massKg": 31.234406330271106,
+        "openAreaPercent": 18.12952129624098,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "atelier-frondes",
+      "version": 1,
+      "title": "Frondes jumelles",
+      "summary": "Deux frondes verticales composées de folioles fines et régulières.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "botanical",
+      "source": "atelier-frondes.svg",
+      "thumbnail": "atelier-frondes.svg",
+      "sourceSha256": "ec0232ddcdb6e72746c2af9b85cf44464418292ba6cc93dc64ff71e324bee4c7",
+      "thumbnailSha256": "ec0232ddcdb6e72746c2af9b85cf44464418292ba6cc93dc64ff71e324bee4c7",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:frondes"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "ec0232ddcdb6e72746c2af9b85cf44464418292ba6cc93dc64ff71e324bee4c7",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 1416369.2168005724,
+        "massKg": 33.355495055653485,
+        "openAreaPercent": 12.569801432063432,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "atelier-bambou",
+      "version": 1,
+      "title": "Bambou",
+      "summary": "Cannes décalées, nœuds et feuilles composent un rideau végétal.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "botanical",
+      "source": "atelier-bambou.svg",
+      "thumbnail": "atelier-bambou.svg",
+      "sourceSha256": "4a741bf1e6dec31f68922f86338254d9ab5a6e860aed2fa9c38f56eaa9474641",
+      "thumbnailSha256": "4a741bf1e6dec31f68922f86338254d9ab5a6e860aed2fa9c38f56eaa9474641",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:bambou"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "4a741bf1e6dec31f68922f86338254d9ab5a6e860aed2fa9c38f56eaa9474641",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 549417.8370471818,
+        "massKg": 12.938790062461132,
+        "openAreaPercent": 66.08531870079123,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "atelier-chevrons",
+      "version": 1,
+      "title": "Chevrons",
+      "summary": "Des rubans en chevron arrondis rythment toute la hauteur.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "geometric",
+      "source": "atelier-chevrons.svg",
+      "thumbnail": "atelier-chevrons.svg",
+      "sourceSha256": "11ab89af875bc962bcc9e36615479a614218b6473829ccdee8fb38242f0f8e98",
+      "thumbnailSha256": "11ab89af875bc962bcc9e36615479a614218b6473829ccdee8fb38242f0f8e98",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:chevrons"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "11ab89af875bc962bcc9e36615479a614218b6473829ccdee8fb38242f0f8e98",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 1329558.8442980493,
+        "massKg": 31.311110783219064,
+        "openAreaPercent": 17.92846640135498,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "atelier-treillis",
+      "version": 1,
+      "title": "Treillis",
+      "summary": "Des ouvertures en losange composent un réseau régulier.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "geometric",
+      "source": "atelier-treillis.svg",
+      "thumbnail": "atelier-treillis.svg",
+      "sourceSha256": "2ff22a4886134ed1884080222d7a905bbbc2ade1cf61ed23ff7dc0aec7ff6c06",
+      "thumbnailSha256": "2ff22a4886134ed1884080222d7a905bbbc2ade1cf61ed23ff7dc0aec7ff6c06",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:treillis"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "2ff22a4886134ed1884080222d7a905bbbc2ade1cf61ed23ff7dc0aec7ff6c06",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 1221000.0,
+        "massKg": 28.754550000000002,
+        "openAreaPercent": 24.629629629629633,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "atelier-cellules",
+      "version": 1,
+      "title": "Cellules",
+      "summary": "Une mosaïque de cellules irrégulières, avec une trame de métal continue.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "geometric",
+      "source": "atelier-cellules.svg",
+      "thumbnail": "atelier-cellules.svg",
+      "sourceSha256": "9b1c98f5c9e76126cf0099cee55ac50dda403ca383910703c5dd095e395a716b",
+      "thumbnailSha256": "9b1c98f5c9e76126cf0099cee55ac50dda403ca383910703c5dd095e395a716b",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:cellules"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "9b1c98f5c9e76126cf0099cee55ac50dda403ca383910703c5dd095e395a716b",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 638639.3990067993,
+        "massKg": 15.039957846610125,
+        "openAreaPercent": 60.577814876123504,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "atelier-fentes",
+      "version": 1,
+      "title": "Fentes décalées",
+      "summary": "Des fentes longues et arrondies, interrompues selon un rythme décalé.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "linear",
+      "source": "atelier-fentes.svg",
+      "thumbnail": "atelier-fentes.svg",
+      "sourceSha256": "f4a088a35b551f902f671179b88aad03eeeb367f63bd5d393f8972207413546a",
+      "thumbnailSha256": "f4a088a35b551f902f671179b88aad03eeeb367f63bd5d393f8972207413546a",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:fentes"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "f4a088a35b551f902f671179b88aad03eeeb367f63bd5d393f8972207413546a",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 1219035.799200207,
+        "massKg": 28.708293071164878,
+        "openAreaPercent": 24.750876592579818,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "atelier-vagues",
+      "version": 1,
+      "title": "Ondulations",
+      "summary": "Des courbes verticales parallèles dessinent un mouvement souple.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "linear",
+      "source": "atelier-vagues.svg",
+      "thumbnail": "atelier-vagues.svg",
+      "sourceSha256": "9f9f56a605055e071821cbf5fd972b26fca618a0cb77a275e5d5aaed1be8838e",
+      "thumbnailSha256": "9f9f56a605055e071821cbf5fd972b26fca618a0cb77a275e5d5aaed1be8838e",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:vagues"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "9f9f56a605055e071821cbf5fd972b26fca618a0cb77a275e5d5aaed1be8838e",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 1223799.403290422,
+        "massKg": 28.820475947489438,
+        "openAreaPercent": 24.45682695738136,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "atelier-gradient",
+      "version": 1,
+      "title": "Pluie de lumière",
+      "summary": "Des perforations circulaires changent progressivement de diamètre.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "linear",
+      "source": "atelier-gradient.svg",
+      "thumbnail": "atelier-gradient.svg",
+      "sourceSha256": "74c396e29624c17c3cf07a44530b1dee7879cec022436cab912ff0bb46e6ed73",
+      "thumbnailSha256": "74c396e29624c17c3cf07a44530b1dee7879cec022436cab912ff0bb46e6ed73",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:gradient"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "74c396e29624c17c3cf07a44530b1dee7879cec022436cab912ff0bb46e6ed73",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 1343248.7639171956,
+        "massKg": 31.63350839024996,
+        "openAreaPercent": 17.08340963474101,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "atelier-canopee",
+      "version": 1,
+      "title": "Canopée",
+      "summary": "Une grande branche traverse trois panneaux dans une composition continue.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "triptych",
+      "source": "atelier-canopee.svg",
+      "thumbnail": "atelier-canopee.svg",
+      "sourceSha256": "99a7821404e08d57d84edce7d640a9a6248e289244eb13263537a813f9822456",
+      "thumbnailSha256": "99a7821404e08d57d84edce7d640a9a6248e289244eb13263537a813f9822456",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:canopee"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 3,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "99a7821404e08d57d84edce7d640a9a6248e289244eb13263537a813f9822456",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 3,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 1093060.62960887,
+        "massKg": 25.741577827288886,
+        "openAreaPercent": 77.50904054302737,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "atelier-horizon",
+      "version": 1,
+      "title": "Horizon",
+      "summary": "Des lignes ondulantes parcourent les trois panneaux sans répétition de tuile.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "triptych",
+      "source": "atelier-horizon.svg",
+      "thumbnail": "atelier-horizon.svg",
+      "sourceSha256": "e91949060c4d411312014455bab401bd1b3e6bf4d118bd9bb51bd53220f923ff",
+      "thumbnailSha256": "e91949060c4d411312014455bab401bd1b3e6bf4d118bd9bb51bd53220f923ff",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:horizon"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 3,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "e91949060c4d411312014455bab401bd1b3e6bf4d118bd9bb51bd53220f923ff",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 3,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 3860835.3124479908,
+        "massKg": 90.92267160815018,
+        "openAreaPercent": 20.558944188312942,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "preset-solid",
+      "title": "Plein",
+      "summary": "Tôle sans découpe, 900 × 1800 mm.",
+      "source": "01-solid.svg",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "version": 1,
+      "legacy": {
+        "kind": "preset",
+        "id": "solid"
+      },
+      "category": "technical",
+      "family": "reference",
+      "polarity": "filled_is_metal",
+      "thumbnail": "01-solid.svg",
+      "sourceSha256": "dfb165ee45cfcb562e16f397804d053535369b25ba413189abdf65ac0576f77b",
+      "thumbnailSha256": "dfb165ee45cfcb562e16f397804d053535369b25ba413189abdf65ac0576f77b",
+      "provenance": {
+        "kind": "project_example",
+        "reference": "examples/01-solid.svg"
+      },
+      "expectedGeometry": "not_checked"
+    },
+    {
+      "id": "preset-rounds",
+      "title": "Trous ronds",
+      "summary": "Perçages circulaires sur une tôle de 900 × 1800 mm.",
+      "source": "02-round-holes.svg",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "version": 1,
+      "legacy": {
+        "kind": "preset",
+        "id": "rounds"
+      },
+      "category": "decorative",
+      "family": "geometric",
+      "polarity": "filled_is_metal",
+      "thumbnail": "02-round-holes.svg",
+      "sourceSha256": "7392bbf04c3f70e0dabffbf41638ce0d01384964b2beb26f9e57621cd94f678b",
+      "thumbnailSha256": "7392bbf04c3f70e0dabffbf41638ce0d01384964b2beb26f9e57621cd94f678b",
+      "provenance": {
+        "kind": "project_example",
+        "reference": "examples/02-round-holes.svg"
+      },
+      "expectedGeometry": "not_checked"
+    },
+    {
+      "id": "preset-botanical",
+      "title": "Botanique",
+      "summary": "Feuillage dessiné, une seule pièce de 900 × 1800 mm.",
+      "source": "03-botanical.svg",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "version": 1,
+      "legacy": {
+        "kind": "preset",
+        "id": "botanical"
+      },
+      "category": "decorative",
+      "family": "botanical",
+      "polarity": "filled_is_metal",
+      "thumbnail": "03-botanical.svg",
+      "sourceSha256": "fbb75f4b174fdb2439cbe54e3f0b82ff905ab3da7036d62ca9db8bce476e6aa3",
+      "thumbnailSha256": "fbb75f4b174fdb2439cbe54e3f0b82ff905ab3da7036d62ca9db8bce476e6aa3",
+      "provenance": {
+        "kind": "project_example",
+        "reference": "examples/03-botanical.svg"
+      },
+      "expectedGeometry": "not_checked"
+    },
+    {
+      "id": "preset-island",
+      "title": "Îlot",
+      "summary": "Un morceau de métal reste isolé dans la découpe.",
+      "source": "04-island.svg",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "version": 1,
+      "legacy": {
+        "kind": "preset",
+        "id": "island"
+      },
+      "category": "technical",
+      "family": "reference",
+      "polarity": "filled_is_metal",
+      "thumbnail": "04-island.svg",
+      "sourceSha256": "39dca3018cfe3065bfe292b645e58218d18f174236458649bd57e34f0e1ba6ee",
+      "thumbnailSha256": "39dca3018cfe3065bfe292b645e58218d18f174236458649bd57e34f0e1ba6ee",
+      "provenance": {
+        "kind": "project_example",
+        "reference": "examples/04-island.svg"
+      },
+      "expectedGeometry": "not_checked"
+    },
+    {
+      "id": "preset-bridge",
+      "title": "Pont mince",
+      "summary": "Une liaison étroite entre deux zones de métal.",
+      "source": "05-thin-bridge.svg",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "version": 1,
+      "legacy": {
+        "kind": "preset",
+        "id": "bridge"
+      },
+      "category": "technical",
+      "family": "reference",
+      "polarity": "filled_is_metal",
+      "thumbnail": "05-thin-bridge.svg",
+      "sourceSha256": "c56289266986e3cd8f4d9dce04e60f85699804de0be626be80c972eb09665fae",
+      "thumbnailSha256": "c56289266986e3cd8f4d9dce04e60f85699804de0be626be80c972eb09665fae",
+      "provenance": {
+        "kind": "project_example",
+        "reference": "examples/05-thin-bridge.svg"
+      },
+      "expectedGeometry": "not_checked"
+    },
+    {
+      "id": "preset-slots",
+      "title": "Fentes",
+      "summary": "Fentes longues sur 900 × 1800 mm.",
+      "source": "06-long-slots.svg",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "version": 1,
+      "legacy": {
+        "kind": "preset",
+        "id": "slots"
+      },
+      "category": "decorative",
+      "family": "linear",
+      "polarity": "filled_is_metal",
+      "thumbnail": "06-long-slots.svg",
+      "sourceSha256": "9cd03d02e5657cf5509f021244132973232aee6ae6b1c40d7792d423e4109f51",
+      "thumbnailSha256": "9cd03d02e5657cf5509f021244132973232aee6ae6b1c40d7792d423e4109f51",
+      "provenance": {
+        "kind": "project_example",
+        "reference": "examples/06-long-slots.svg"
+      },
+      "expectedGeometry": "not_checked"
+    },
+    {
+      "id": "preset-dense",
+      "title": "Découpe dense",
+      "summary": "Beaucoup de petites ouvertures sur la même tôle.",
+      "source": "07-dense.svg",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "version": 1,
+      "legacy": {
+        "kind": "preset",
+        "id": "dense"
+      },
+      "category": "decorative",
+      "family": "geometric",
+      "polarity": "filled_is_metal",
+      "thumbnail": "07-dense.svg",
+      "sourceSha256": "d16c09c822d158cb772f1890c1f28addc339e3f50baff415ce14e315405f8659",
+      "thumbnailSha256": "d16c09c822d158cb772f1890c1f28addc339e3f50baff415ce14e315405f8659",
+      "provenance": {
+        "kind": "project_example",
+        "reference": "examples/07-dense.svg"
+      },
+      "expectedGeometry": "not_checked"
+    },
+    {
+      "id": "preset-triptych",
+      "title": "Triptyque",
+      "summary": "Trois panneaux de 900 mm, intervalle de 30 mm.",
+      "source": "08-triptych.svg",
+      "panels": 3,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "version": 1,
+      "legacy": {
+        "kind": "preset",
+        "id": "triptych"
+      },
+      "category": "decorative",
+      "family": "triptych",
+      "polarity": "filled_is_metal",
+      "thumbnail": "08-triptych.svg",
+      "sourceSha256": "0356b1bb20918d04d67e5544c8b178250ec8da9aa8588186f84e57015ec61065",
+      "thumbnailSha256": "0356b1bb20918d04d67e5544c8b178250ec8da9aa8588186f84e57015ec61065",
+      "provenance": {
+        "kind": "project_example",
+        "reference": "examples/08-triptych.svg"
+      },
+      "expectedGeometry": "not_checked"
+    },
+    {
+      "id": "preset-raster",
+      "title": "Image",
+      "summary": "Dessin tramé, vectorisé à l’import. Rapport largeur/hauteur 1/2.",
+      "source": "09-raster.png",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "version": 1,
+      "legacy": {
+        "kind": "preset",
+        "id": "raster"
+      },
+      "category": "technical",
+      "family": "reference",
+      "polarity": "filled_is_metal",
+      "thumbnail": "09-raster.png",
+      "sourceSha256": "4df8997f9fa04a16237bef7d7df6e85c98c547b96f8b776c2be2b5d33220b15f",
+      "thumbnailSha256": "4df8997f9fa04a16237bef7d7df6e85c98c547b96f8b776c2be2b5d33220b15f",
+      "provenance": {
+        "kind": "project_example",
+        "reference": "examples/09-raster.png"
+      },
+      "expectedGeometry": "not_checked"
+    },
+    {
+      "id": "trial-sparse",
+      "title": "Quelques feuilles",
+      "summary": "Douze feuilles, ouverture faible, écarts larges.",
+      "lookFor": "Douze ouvertures espacées ; comportement mécanique à calculer pour les charges et appuis choisis.",
+      "source": "13-privacy-sparse.svg",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "expectedGeometry": "checked_in_supported_scope",
+      "version": 1,
+      "legacy": {
+        "kind": "trial",
+        "id": "sparse"
+      },
+      "category": "decorative",
+      "family": "botanical",
+      "polarity": "filled_is_metal",
+      "thumbnail": "13-privacy-sparse.svg",
+      "sourceSha256": "be82a3bb3eec652719bc67170b29264d01548e5f4a7a9f7b53b0261c5dbbebbe",
+      "thumbnailSha256": "be82a3bb3eec652719bc67170b29264d01548e5f4a7a9f7b53b0261c5dbbebbe",
+      "provenance": {
+        "kind": "project_example",
+        "reference": "examples/13-privacy-sparse.svg"
+      }
+    },
+    {
+      "id": "trial-leaves",
+      "title": "Feuillage",
+      "summary": "Feuilles alternées sur un panneau de 900 × 1800 mm.",
+      "lookFor": "Découpe courante, au-dessus de la règle provisoire de 8 mm.",
+      "source": "10-privacy-leaves.svg",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "expectedGeometry": "checked_in_supported_scope",
+      "version": 1,
+      "legacy": {
+        "kind": "trial",
+        "id": "leaves"
+      },
+      "category": "decorative",
+      "family": "botanical",
+      "polarity": "filled_is_metal",
+      "thumbnail": "10-privacy-leaves.svg",
+      "sourceSha256": "fd904472df78c1900afb7b98a0ec68443a79797c6d92d08fff974f2e1708583b",
+      "thumbnailSha256": "fd904472df78c1900afb7b98a0ec68443a79797c6d92d08fff974f2e1708583b",
+      "provenance": {
+        "kind": "project_example",
+        "reference": "examples/10-privacy-leaves.svg"
+      }
+    },
+    {
+      "id": "trial-fronds",
+      "title": "Frondes",
+      "summary": "Frondes étroites, plus d’amorces, une autre répartition du métal.",
+      "lookFor": "La découpe reste acceptée ; la forme change plus que le taux d’ouverture.",
+      "source": "11-privacy-fronds.svg",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "expectedGeometry": "checked_in_supported_scope",
+      "version": 1,
+      "legacy": {
+        "kind": "trial",
+        "id": "fronds"
+      },
+      "category": "decorative",
+      "family": "botanical",
+      "polarity": "filled_is_metal",
+      "thumbnail": "11-privacy-fronds.svg",
+      "sourceSha256": "624d0f69e9356ada1c62f5b6250a8339fc1e3fb803df5ef8fee82c502c483b1c",
+      "thumbnailSha256": "624d0f69e9356ada1c62f5b6250a8339fc1e3fb803df5ef8fee82c502c483b1c",
+      "provenance": {
+        "kind": "project_example",
+        "reference": "examples/11-privacy-fronds.svg"
+      }
+    },
+    {
+      "id": "trial-tight",
+      "title": "Feuillage serré",
+      "summary": "Même famille de feuilles, écarts ramenés juste au-dessus de 8 mm.",
+      "lookFor": "La règle provisoire accepte encore la pièce. C’est le cas où la flexion devient le sujet.",
+      "source": "14-privacy-tight.svg",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "expectedGeometry": "checked_in_supported_scope",
+      "version": 1,
+      "legacy": {
+        "kind": "trial",
+        "id": "tight"
+      },
+      "category": "technical",
+      "family": "botanical",
+      "polarity": "filled_is_metal",
+      "thumbnail": "14-privacy-tight.svg",
+      "sourceSha256": "6f988d256cea6f2f3ca76d4d9470422a9979740fa6737563a9b15b3c1bc0e23e",
+      "thumbnailSha256": "6f988d256cea6f2f3ca76d4d9470422a9979740fa6737563a9b15b3c1bc0e23e",
+      "provenance": {
+        "kind": "project_example",
+        "reference": "examples/14-privacy-tight.svg"
+      }
+    },
+    {
+      "id": "trial-close",
+      "title": "Sous le seuil",
+      "summary": "Le même feuillage poussé sous 8 mm. Le générateur de motif refuserait de le créer.",
+      "lookFor": "L’import doit signaler des découpes trop proches, sans les réparer.",
+      "source": "15-privacy-close.svg",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "expectedGeometry": "review_required",
+      "version": 1,
+      "legacy": {
+        "kind": "trial",
+        "id": "close"
+      },
+      "category": "technical",
+      "family": "botanical",
+      "polarity": "filled_is_metal",
+      "thumbnail": "15-privacy-close.svg",
+      "sourceSha256": "d5820a4136c262317fb3b466f8edf375f740dd270f1a32bdb5e0d2ea8c717cfd",
+      "thumbnailSha256": "d5820a4136c262317fb3b466f8edf375f740dd270f1a32bdb5e0d2ea8c717cfd",
+      "provenance": {
+        "kind": "project_example",
+        "reference": "examples/15-privacy-close.svg"
+      }
+    },
+    {
+      "id": "trial-island",
+      "title": "Pastille séparée",
+      "summary": "Une pastille de métal reste au centre d’une feuille.",
+      "lookFor": "La pièce n’est plus d’un seul tenant : cette découpe ne donne pas un panneau.",
+      "source": "16-privacy-island.svg",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "expectedGeometry": "rejected",
+      "version": 1,
+      "legacy": {
+        "kind": "trial",
+        "id": "island"
+      },
+      "category": "technical",
+      "family": "reference",
+      "polarity": "filled_is_metal",
+      "thumbnail": "16-privacy-island.svg",
+      "sourceSha256": "be15cc2b995ddbc3332d06f4d53f7bef8509d389f705b012760e5b8dbcf84a28",
+      "thumbnailSha256": "be15cc2b995ddbc3332d06f4d53f7bef8509d389f705b012760e5b8dbcf84a28",
+      "provenance": {
+        "kind": "project_example",
+        "reference": "examples/16-privacy-island.svg"
+      }
+    }
+  ]
+}

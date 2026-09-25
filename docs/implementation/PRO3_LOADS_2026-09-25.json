@@ -1,0 +1,72 @@
+{
+  "date": "2026-09-25",
+  "task": "PRO-3.2",
+  "status": "verified_tests_browser_native_pending",
+  "recorded_runs": [
+    {
+      "path": "artifacts/elastic-limit-demo-project/calculations/calculation-5ea6a7f09949/result",
+      "solver": "calculix",
+      "thickness_mm": 3,
+      "status": "available",
+      "support_segments": 80,
+      "force_N": [
+        0.0,
+        0.0,
+        1000.0
+      ]
+    },
+    {
+      "path": "artifacts/elastic-limit-demo-project/calculations/calculation-9b2393f02841/result",
+      "solver": "aster",
+      "thickness_mm": 3,
+      "status": "available",
+      "support_segments": 80,
+      "force_N": [
+        0.0,
+        0.0,
+        1000.0
+      ]
+    },
+    {
+      "path": "artifacts/elastic-limit-demo-project/calculations/calculation-417a48eaecca/result",
+      "solver": "calculix",
+      "thickness_mm": 1,
+      "status": "available",
+      "support_segments": 80,
+      "force_N": [
+        0.0,
+        0.0,
+        1000.0
+      ]
+    },
+    {
+      "path": "artifacts/elastic-limit-demo-project/calculations/calculation-f622eb0a8ec3/result",
+      "solver": "aster",
+      "thickness_mm": 1,
+      "status": "available",
+      "support_segments": 80,
+      "force_N": [
+        0.0,
+        0.0,
+        1000.0
+      ]
+    }
+  ],
+  "python_output": "..............................                                           [100%]\n30 passed, 1 deselected in 1.75s\n",
+  "frontend_tests_passed": 50,
+  "frontend_failures": 0,
+  "build": "passed",
+  "solver_runs_started": 0,
+  "browser_case": "calculation-f622eb0a8ec3",
+  "browser_observed": [
+    "support and pressure symbols visible",
+    "symbols toggle",
+    "positive pressure 0.1 MPa, resultant +1000 N",
+    "zero gravity explicitly distinguished from reference weight"
+  ],
+  "limits": [
+    "Native flow untested",
+    "No new physical qualification",
+    "Inverted load/gravity/hole checks exercised in tests, not native rendering campaign"
+  ]
+}

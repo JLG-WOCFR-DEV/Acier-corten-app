@@ -3,14 +3,14 @@ import io
 import tarfile
 import pytest
 from oxypanel.transport import pack_case,archive,extract,validate_connection,remote_submit
-from oxypanel.mechanical_case import MechanicalCase,read_json,write_json,Loads
+from oxypanel.mechanical_case import MechanicalCase,read_json,write_json
 from oxypanel.mechanical_study import verified_json
 from oxypanel.model import InputError
 
 
 def test_portable_case_has_no_external_dependency(tmp_path):
     source=Path('examples/mechanical/beam.json').resolve()
-    packed=pack_case(source,tmp_path/'packet')
+    pack_case(source,tmp_path/'packet')
     moved=tmp_path/'moved';moved.mkdir();extract(archive(tmp_path/'packet'),moved)
     case,path=MechanicalCase.load(moved/'case.json')
     assert path.parent==moved

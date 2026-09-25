@@ -1,4 +1,3 @@
-from pathlib import Path
 import pytest
 from shapely.geometry import Point, box
 from oxypanel import projects, recipe

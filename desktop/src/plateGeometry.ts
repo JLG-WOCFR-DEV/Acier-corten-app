@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type {LoadContext} from './loadOverlay';
 import type {ModelAssessment} from './ModelAssessment';
 export type Point3 = [number, number, number];
 export type ViewData = {
@@ -7,9 +8,9 @@ export type ViewData = {
  weight_reference_m_s2:number; polygons?:{outer:number[][];holes:number[][][]}[];
  positions_mm?:Point3[]; triangles?:number[][]; displacements_mm?:Point3[];
  stress?:{location:'node_faces'|'element_envelope';top_MPa?:number[];bottom_MPa?:number[];element_MPa?:number[];max_MPa:number;display_method:string;units:string};
- solver?:string; run_id?:string; study_level?:number|null; numerical_status?:string;
+ solver?:string; run_id?:string; revision_id?:string; study_level?:number|null; numerical_status?:string;
  max_displacement_mm?:number; self_weight_force_N?:number[];
- model_assessment?:ModelAssessment;
+ model_assessment?:ModelAssessment; load_context?:LoadContext;
 };
 // Sequential blue → cyan → yellow → red, with no strength threshold implied.
 const stops=['#2443a2','#1786ba','#54c7b7','#f1d45d','#df6e32','#a91d39'].map(c=>new THREE.Color(c));

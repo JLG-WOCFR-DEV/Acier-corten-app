@@ -1,12 +1,20 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {clampPanelWidth,filterCommands,isTypingTarget,readPanelWidths} from '../src/commands.ts';
+import {clampPanelWidth,filterCommands,fitPanelWidths,isTypingTarget,readPanelWidths} from '../src/commands.ts';
 import {median,profileCachedSolid,profileFieldChange,profileResult,profileSolid} from '../src/profileView.ts';
 
 const commands = [
   {id: 'go-geometry', label: 'Motif et géométrie', shortcut: 'Alt+1', enabled: true, reason: ''},
   {id: 'export-review', label: 'Exporter la revue', shortcut: 'Alt+E', enabled: false, reason: 'Aperçu en lecture seule'},
 ];
+
+test('two resized inspectors preserve a 340px canvas after reducing the window',()=>{
+  for(const width of [1050,1100,1366]){
+    const next=fitPanelWidths({parameters:420,inspection:420},width);
+    assert.ok(next.parameters>=220&&next.inspection>=200);
+    assert.ok(width-next.parameters-next.inspection-16>=340);
+  }
+});
 
 test('search keeps a disabled command and its reason', () => {
   assert.deepEqual(filterCommands(commands, 'revue').map(command => command.reason), ['Aperçu en lecture seule']);

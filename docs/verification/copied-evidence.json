@@ -1,0 +1,94 @@
+{
+  "local-evidence/pro64-regression-2026-09-25/verification.json": {
+    "source": "artifacts/pro64-regression-2026-09-25/verification.json",
+    "sha256": "7dc6852287bcd2efe2b44d99fc57559e48d9ff04e34f63040502d8a831ae8f31"
+  },
+  "local-evidence/pro65-accessibility-2026-09-25/01-library-before.png": {
+    "source": "artifacts/pro65-accessibility-2026-09-25/01-library-before.png",
+    "sha256": "674b3b8fb9442796018da56262087cad318102d85505ffcf2a7e0f844739e2f3"
+  },
+  "local-evidence/pro65-accessibility-2026-09-25/04-library-after.png": {
+    "source": "artifacts/pro65-accessibility-2026-09-25/04-library-after.png",
+    "sha256": "eccf597bbeed9983c06df17621b80e1f678d748dfd3f173f72de0c8fb63b184a"
+  },
+  "local-evidence/pro65-accessibility-2026-09-25/05-detail-after.png": {
+    "source": "artifacts/pro65-accessibility-2026-09-25/05-detail-after.png",
+    "sha256": "bcdd689275ccacab406b7624b8b6b5668847edaf3ec730026052c6d051806986"
+  },
+  "local-evidence/pro65-accessibility-2026-09-25/07-detail-narrow-after.png": {
+    "source": "artifacts/pro65-accessibility-2026-09-25/07-detail-narrow-after.png",
+    "sha256": "135c4fbf6a2e145cd23c12b9c9cdc5bcb2456c765820373609306d1ba00c18e4"
+  },
+  "local-evidence/pro65-accessibility-2026-09-25/08-study-after.png": {
+    "source": "artifacts/pro65-accessibility-2026-09-25/08-study-after.png",
+    "sha256": "9543df8612331b6315f4c67ed206462fdb06b65cd2cd79b566e467ce5b6e1c84"
+  },
+  "local-evidence/pro65-accessibility-2026-09-25/06-library-narrow-after.png": {
+    "source": "artifacts/pro65-accessibility-2026-09-25/06-library-narrow-after.png",
+    "sha256": "4c9fa80a5e446da0eb435757d09f537da511f4b3ea100b55d88b778b8c972baf"
+  },
+  "local-evidence/pro65-accessibility-2026-09-25/verification.json": {
+    "source": "artifacts/pro65-accessibility-2026-09-25/verification.json",
+    "sha256": "ea4245871a8c489ac04fe34f4f456e89ad927615947ae085af2d696cf6571468"
+  },
+  "local-evidence/pro65-accessibility-2026-09-25/interaction-proof.json": {
+    "source": "artifacts/pro65-accessibility-2026-09-25/interaction-proof.json",
+    "sha256": "600cffbbcce4bcfa9d2a0a1bdd07c3acf339af9a57c570e49e56039b6cae3823"
+  },
+  "local-evidence/pro65-accessibility-2026-09-25/shortcut-proof.json": {
+    "source": "artifacts/pro65-accessibility-2026-09-25/shortcut-proof.json",
+    "sha256": "59435dad920f9bde41baadb8a9b244e7f4a899a66e8aa9faacf01be1c9a81116"
+  },
+  "local-evidence/pro66-study-layout-2026-09-25/01-study-before.png": {
+    "source": "artifacts/pro66-study-layout-2026-09-25/01-study-before.png",
+    "sha256": "5426b80bb38986f827199f317ff0fa35a6a0a33a152d039d5ef332817a759615"
+  },
+  "local-evidence/pro66-study-layout-2026-09-25/02-study-1366-after.png": {
+    "source": "artifacts/pro66-study-layout-2026-09-25/02-study-1366-after.png",
+    "sha256": "1a1e3bc3c5a316fc2e92f9ce89697b5fe6f9305af48a9bd4b0912f5fee052fac"
+  },
+  "local-evidence/pro66-study-layout-2026-09-25/03-study-1024-after.png": {
+    "source": "artifacts/pro66-study-layout-2026-09-25/03-study-1024-after.png",
+    "sha256": "12dec7704a13772bf18e916fc502996c9138f3d9e8f803e4de883f90810f97c5"
+  },
+  "local-evidence/pro66-study-layout-2026-09-25/04-study-amplified.png": {
+    "source": "artifacts/pro66-study-layout-2026-09-25/04-study-amplified.png",
+    "sha256": "c79c4261f6d918ee81b6e196186bfa676c19175975194fe6888c134898ffd6b7"
+  },
+  "local-evidence/pro66-study-layout-2026-09-25/verification.json": {
+    "source": "artifacts/pro66-study-layout-2026-09-25/verification.json",
+    "sha256": "503e016eb236c0b49fb263820177a3b6bdd0798c8d7446520aa203d9b2c64042"
+  },
+  "local-evidence/pro66-study-layout-2026-09-25/layout-proof.json": {
+    "source": "artifacts/pro66-study-layout-2026-09-25/layout-proof.json",
+    "sha256": "ee6fdcf80a0db3d8aebe2624eea637bd2b364680147744d88257512d2f5db520"
+  },
+  "local-evidence/pro66-study-layout-2026-09-25/provenance-keyboard.json": {
+    "source": "artifacts/pro66-study-layout-2026-09-25/provenance-keyboard.json",
+    "sha256": "91600ab40e43b1be1340dcc0088b16dd8f70ed9bd48b0377138e0dae4396338c"
+  },
+  "local-evidence/pro63-ramures-elimination-2026-09-25/diagnostic-review.json": {
+    "source": "artifacts/pro63-ramures-elimination-2026-09-25/diagnostic-review.json",
+    "sha256": "58d4f194788153a0c92d2852a1f1cf9a2e8a88bb9de26201fe2278c5eb6407d5"
+  },
+  "local-evidence/pro63-ramures-cinematic-2026-09-25/diagnostic-review.json": {
+    "source": "artifacts/pro63-ramures-cinematic-2026-09-25/diagnostic-review.json",
+    "sha256": "81ec400be1eaad443dbdaa449e8b902bfb465f4af95888d921e5fac2dfe6e8e2"
+  },
+  "local-evidence/pro63-ramures-elimination-2026-09-25/mesh-comparison.json": {
+    "source": "artifacts/pro63-ramures-elimination-2026-09-25/mesh-comparison.json",
+    "sha256": "f166515d1c5c8bccd3877319b9afbc357013bbdc74ae501cd584079af9dc0392"
+  },
+  "local-evidence/pro63-ramures-project-2026-09-25/verification.json": {
+    "source": "artifacts/pro63-ramures-project-2026-09-25/verification.json",
+    "sha256": "f7c338a26820bc8638cccb1f41d4ecbf538a948021ee7eb9d6d22fe6f4a45e95"
+  },
+  "local-evidence/pro63-ramures-project-2026-09-25/ramures-3d.png": {
+    "source": "artifacts/pro63-ramures-project-2026-09-25/ramures-3d.png",
+    "sha256": "a04cb2d820f8df2a20f29aaf286f1cb634bd7569153be97e3ed2991c5a0d1b65"
+  },
+  "local-evidence/pro63-ramures-project-2026-09-25/ramures-amplified.png": {
+    "source": "artifacts/pro63-ramures-project-2026-09-25/ramures-amplified.png",
+    "sha256": "c48620f1b9ef1f7f95a6c2be52c034fbe70f59eaf03b240c7b7c0eeb47548864"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "worker_project_study": {
+    "execution_status": "failed",
+    "numerical_status": "insufficient",
+    "reason": "Code_Aster FACTOR_57 : erreur du système linéaire 1.12247e-06, limite 1e-06.",
+    "source_sha256": "dd1e337d9fb2bbfe49f6f11915761c47b40379097e130e4fb9ef9570e7857e03",
+    "level_count": 3,
+    "solver_seconds": 23.300363283000024,
+    "total_seconds": 32.08377319700003
+  },
+  "failed_study_preview_refused": "Une étude complète et vérifiée est requise pour cet exemple",
+  "viewer_source": "artifacts/pro62-ramures-force-2026-09-25/ramures-variant/aster",
+  "viewer_study_sha256": "99a41093f5b725f750154e161c569e01bdcf004a14d4954dc8168b61105e3e27",
+  "viewer_source_sha256": "197c9e45b2d3e7b9cb5b612800d6fc1fc744e84deffaf80211c15c6adbc01e24",
+  "viewer_json_sha256": "991e27a37ee5ce760b3edcaabfc4897f2dc80c2b33f53daeb2f75752b480f8e2",
+  "read_only": true,
+  "attached_to_project": false,
+  "native_ui_tested": false,
+  "tests_passed": 16,
+  "installed": {
+    "current": "release-2861922144c44a41",
+    "previous": "release-a82764c081fa4d83",
+    "preview_asset_matches_build": true
+  }
+}

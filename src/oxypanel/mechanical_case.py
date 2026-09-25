@@ -157,8 +157,13 @@ class MeshSettings:
     timeout_seconds: float = 120.0
     levels: int = 3
     max_levels: int = 4
+    size_source_policy: str = 'legacy'
 
     def __post_init__(self):
+        if self.size_source_policy not in ('legacy', 'background_field'):
+            raise InputError('Politique de taille Gmsh inconnue')
+        if self.size_source_policy == 'background_field' and self.local_size_mm is None:
+            raise InputError('Le champ de taille explicite exige local_size_mm')
         number(self.size_mm, 'size_mm', 1e-4)
         if self.local_size_mm is not None:
             number(self.local_size_mm, 'local_size_mm', 1e-4, self.size_mm)
@@ -170,6 +175,13 @@ class MeshSettings:
             raise InputError('max_triangles doit être un entier entre 1 et 2000000')
         if type(self.levels) is not int or type(self.max_levels) is not int or not 3 <= self.levels <= self.max_levels <= 4:
             raise InputError('Une étude utilise trois niveaux et au plus un quatrième')
+
+    def to_dict(self):
+        data = asdict(self)
+        # Historical cases and variant signatures keep their exact JSON contract.
+        if self.size_source_policy == 'legacy':
+            data.pop('size_source_policy')
+        return data
 
 
 @dataclass(frozen=True)
@@ -183,6 +195,11 @@ class Resources:
         number(self.timeout_seconds, 'solver.timeout_seconds', 1, 86400)
         if type(self.memory_mb) is not int or not 512 <= self.memory_mb <= 262144:
             raise InputError('memory_mb: entier entre 512 et 262144 requis')
+
+
+def validate_aster_postprocessing(value):
+    if value not in ('auto', 'force'):
+        raise InputError('Raffinement Code_Aster : auto ou force requis')
 
 
 @dataclass(frozen=True)
@@ -202,10 +219,12 @@ class MechanicalCase:
     source_coordinates: str = 'svg_y_down'
     source_sha256: str | None = None
     provenance: str = 'experimental'
+    aster_postprocessing: str = 'auto'
 
     def __post_init__(self):
         if type(self.schema_version) is not int or self.schema_version != 1 or self.units != 'mm,N,MPa,s':
             raise InputError('Version ou unités du cas non supportées')
+        validate_aster_postprocessing(self.aster_postprocessing)
         if self.source_coordinates != 'svg_y_down':
             raise InputError('La source normalisée doit utiliser le repère SVG Y vers le bas')
         if not isinstance(self.name, str) or not self.name.strip() or not isinstance(self.source, str) or not self.source:
@@ -241,7 +260,14 @@ class MechanicalCase:
         return case, source
 
     def to_dict(self):
-        return asdict(self)
+        data = {**asdict(self), 'mesh': self.mesh.to_dict()}
+        if self.aster_postprocessing == 'auto':
+            data.pop('aster_postprocessing')
+        return data
+
+    def validate_solver(self, solver):
+        if solver != 'aster' and self.aster_postprocessing != 'auto':
+            raise InputError('Le raffinement renforcé est réservé à Code_Aster ; sélectionner auto pour CalculiX')
 
     def surface_traction(self):
         # kg/m³ × mm × 1e-9 × m/s² = N/mm². Avoid tonne/mm³ in the case API.

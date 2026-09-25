@@ -190,7 +190,7 @@ const statuses: Record<string, string> = {satisfactory: 'Satisfaisant', insuffic
 export const numericalLabel = (status?: string) => statuses[status ?? ''] ?? status ?? 'Non renseigné';
 
 export function inspectionRecord(data: ViewData, options: {
-  projection: 'perspective' | 'orthographic'; scale: number; reference: boolean;
+  projection: 'perspective' | 'orthographic'; scale: number; reference: boolean; showLoads?:boolean;
   clipAxis: Axis; clipPositionMm: number; field: string; shownMax: number; physicalMax: number;
 }) {
   const solver = data.solver === 'aster' ? 'Code_Aster' : data.solver === 'calculix' ? 'CalculiX' : 'Sans solveur';
@@ -201,6 +201,7 @@ export function inspectionRecord(data: ViewData, options: {
       : `Échelle des contraintes 0 à ${fmt(options.shownMax)} MPa${options.shownMax !== options.physicalMax ? ` · maximum de cette variante ${fmt(options.physicalMax)} MPa` : ''}`;
   const lines = [
     `Calcul ${data.run_id ?? 'aucun'} · panneau ${data.panel} · épaisseur ${fmt(data.thickness_mm)} mm`,
+    `Révision ${data.revision_id??'non renseignée'} · ${data.current?'configuration courante':'ancienne configuration'} · masse ${fmt(data.mass_kg)} kg · poids de référence ${fmt(data.weight_N)} N`,
     `Solveur ${solver} · état numérique ${numericalLabel(data.numerical_status)} · qualification physique non évaluée`,
     `Unités mm et MPa · amplification ×${fmt(options.scale)} · ${options.scale === 0 ? 'géométrie non déformée' : options.scale === 1 ? 'déformée élastique réelle' : 'facteur d’affichage, pas un pli permanent'}`,
     scaleText,
@@ -209,6 +210,7 @@ export function inspectionRecord(data: ViewData, options: {
     data.stress?.display_method ?? 'Pas de champ de contraintes sur cette vue.',
     'La face coupée n’est pas une contrainte calculée. La coupe montre l’approximation du rendu, pas une solution dans l’épaisseur.',
   ];
+  if(options.showLoads&&data.load_context?.status==='available'){const c=data.load_context;lines.push(`Appuis bleus : ${c.support} · pression violette ${fmt(c.pressure_MPa)} MPa selon +Z · poids propre noir [${c.gravity_force_N.map(fmt).join(' ; ')}] N`, 'Symboles sur référence non déformée, non coupés ; taille schématique, sans échelle de force.');}
   const legend = options.field === 'yield'
     ? {title: 'σVM / limite · sans unité', labels: ['0', '1', '≥ 2'], stops: ['#397092', '#ddd1a1', '#f1ad46', '#b43242']}
     : {title: 'von Mises · MPa', labels: ['0', fmt(options.shownMax / 2), fmt(options.shownMax)], stops: ['#2443a2', '#1786ba', '#54c7b7', '#f1d45d', '#df6e32', '#a91d39']};

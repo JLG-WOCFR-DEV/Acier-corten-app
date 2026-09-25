@@ -1,0 +1,11 @@
+{
+  "inStudy": {
+    "active": "Retour à l’atelier",
+    "debugPanels": 0,
+    "openDialogs": 0
+  },
+  "backInApp": {
+    "active": "INPUT",
+    "openDialogs": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "task": "PRO-4.2",
+  "date": "2026-09-25",
+  "status": "worker_browser_verified_native_pending",
+  "python_passed": 34,
+  "docker_deselected": 1,
+  "frontend_passed": 66,
+  "build": "passed",
+  "actual_batch": "variant-study-4529ffc5702b",
+  "copy_batch": "variant-study-b51378637a9f",
+  "new_solver_runs": 0,
+  "native_ui_tested": false,
+  "actual_model": null,
+  "actual_effort": null,
+  "astra_escalation": false
+}

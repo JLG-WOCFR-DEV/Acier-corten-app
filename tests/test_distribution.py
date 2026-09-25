@@ -118,7 +118,8 @@ def test_pilot_prefix_imports_and_analyzes_without_the_developer_venv(tmp_path):
     assert view['kind'] == 'geometry'
     assert 'stress' not in view
     assert marker.read_bytes() == before
-    install_pilot(source, prefix, desktop_binary=source/'desktop'/'src-tauri'/'target'/'debug'/'acier-corten-desktop')
+    with pytest.raises(InputError, match='réinstallation en place refusée'):
+        install_pilot(source, prefix, desktop_binary=source/'desktop'/'src-tauri'/'target'/'debug'/'acier-corten-desktop')
     assert marker.read_bytes() == before
 
 

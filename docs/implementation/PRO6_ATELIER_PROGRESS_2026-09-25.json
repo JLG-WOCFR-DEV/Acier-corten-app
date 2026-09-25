@@ -1,0 +1,1012 @@
+{
+  "date": "2026-09-25",
+  "task": "PRO-6.2",
+  "status": "baseline_campaign_complete_three_refusals",
+  "summary": {
+    "schema_version": 1,
+    "summarizer_sha256": "94bbd2aecc5c5297a2060664d90b3aa5ec2d90a57ba42af9c35acfafb5bf74a1",
+    "protocol_sha256": "f84bb0b79d86d1c2c8c9a8cc2c3ecebcb3f0ad4f0153b3a2896766ed7fe80a6f",
+    "rows": [
+      {
+        "id": "solid",
+        "title": "Plaque pleine témoin",
+        "solver": "aster",
+        "report": "solid/aster/report.html",
+        "execution_status": "completed",
+        "numerical_status": "satisfactory",
+        "reason": null,
+        "levels": 3,
+        "convergence": [
+          {
+            "levels": [
+              1,
+              2
+            ],
+            "characteristic_relative_change": 0.0002124369327856183,
+            "field_relative_change": 0.0012919649957422305,
+            "passed": true
+          },
+          {
+            "levels": [
+              2,
+              3
+            ],
+            "characteristic_relative_change": 5.310923319640457e-05,
+            "field_relative_change": 0.0002601442899324305,
+            "passed": true
+          }
+        ],
+        "qualification_status": "not_evaluated",
+        "runs": [
+          {
+            "directory": "level-1",
+            "mesh_size_mm": 80.0,
+            "execution_status": "completed",
+            "numerical_status": "satisfactory",
+            "reason": null,
+            "mass_kg": 38.151,
+            "max_displacement_mm": 0.0320027,
+            "max_von_mises_MPa": 0.3974965613994266,
+            "balance": {
+              "force_residual_N": [
+                0.0,
+                0.0,
+                2.3600041032523222e-08
+              ],
+              "moment_residual_Nmm": [
+                0.0013393255194387166,
+                0.0011339788434270304,
+                0.0
+              ],
+              "force_scale_N": 16.200000000000003,
+              "moment_scale_Nmm": 32601.87111194694,
+              "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+              "relative_force_error": 1.4567926563285937e-09,
+              "relative_moment_error": 5.382843350334542e-08,
+              "tolerance": 0.01,
+              "passed": true
+            },
+            "model_assessment": {
+              "schema_version": 1,
+              "status": "missing_data",
+              "yield": {
+                "status": "missing_data",
+                "strength_MPa": null,
+                "stress_MPa": 0.3974965613994266,
+                "ratio": null,
+                "source": null,
+                "thickness_range_mm": null,
+                "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+              },
+              "geometric": {
+                "status": "no_alert",
+                "max_normal_mm": 0.0320027,
+                "deflection_over_thickness": 0.010667566666666668,
+                "indicative_threshold": 0.2,
+                "normative": false
+              },
+              "fatigue": {
+                "status": "not_assessed",
+                "application": "single_static",
+                "cycles": null,
+                "life_cycles": null
+              },
+              "permanent_set": {
+                "status": "not_computed",
+                "residual_displacement_mm": null
+              },
+              "buckling": {
+                "status": "not_assessed"
+              },
+              "qualification_status": "not_evaluated",
+              "messages": [
+                "Limite élastique absente : le risque de plastification ne peut pas être examiné."
+              ],
+              "limitations": [
+                "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+                "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+                "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+                "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+              ]
+            },
+            "mesh": {
+              "mesh_area_mm2": 1620000.0,
+              "geometry_area_mm2": 1620000.0,
+              "relative_area_error": 0.0,
+              "area_outside_metal_mm2": 0.0,
+              "centroids_outside_metal": 0,
+              "minimum_angle_deg": 33.81634344910846,
+              "degenerate_or_inverted": 0,
+              "shape_quality_percentiles": {
+                "min": 0.7695792982343646,
+                "p05": 0.9532285381068606,
+                "median": 0.999556328929609
+              },
+              "passed_basic_checks": true,
+              "nodes": 3711,
+              "triangles": 7214,
+              "seconds": 0.19583617898751982,
+              "gmsh_version": "4.15.2",
+              "target_size_mm": 80.0,
+              "algorithm": 6,
+              "local_size_mm": 20.0,
+              "timings": {
+                "geometry_seconds": 0.0022151829907670617,
+                "generation_seconds": 0.13729068500106223,
+                "checks_seconds": 0.027537165995454416,
+                "serialization_seconds": 0.018728631985140964
+              },
+              "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+            },
+            "timings": {
+              "mesh_seconds": 0.37372047602548264,
+              "prepare_seconds": 0.773899817984784,
+              "solver_seconds": 7.302461670013145,
+              "extraction_seconds": 0.28562706999946386,
+              "total_seconds": 8.751079369016225
+            }
+          },
+          {
+            "directory": "level-2",
+            "mesh_size_mm": 40.0,
+            "execution_status": "completed",
+            "numerical_status": "satisfactory",
+            "reason": null,
+            "mass_kg": 38.151,
+            "max_displacement_mm": 0.0320095,
+            "max_von_mises_MPa": 0.3998724887472091,
+            "balance": {
+              "force_residual_N": [
+                0.0,
+                0.0,
+                -8.010000271951867e-07
+              ],
+              "moment_residual_Nmm": [
+                -0.0004900913536403095,
+                0.00046445371117442846,
+                0.0
+              ],
+              "force_scale_N": 16.200000000000003,
+              "moment_scale_Nmm": 32601.87111194694,
+              "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+              "relative_force_error": 4.944444612315966e-08,
+              "relative_moment_error": 2.0710734511325514e-08,
+              "tolerance": 0.01,
+              "passed": true
+            },
+            "model_assessment": {
+              "schema_version": 1,
+              "status": "missing_data",
+              "yield": {
+                "status": "missing_data",
+                "strength_MPa": null,
+                "stress_MPa": 0.3998724887472091,
+                "ratio": null,
+                "source": null,
+                "thickness_range_mm": null,
+                "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+              },
+              "geometric": {
+                "status": "no_alert",
+                "max_normal_mm": 0.0320095,
+                "deflection_over_thickness": 0.010669833333333335,
+                "indicative_threshold": 0.2,
+                "normative": false
+              },
+              "fatigue": {
+                "status": "not_assessed",
+                "application": "single_static",
+                "cycles": null,
+                "life_cycles": null
+              },
+              "permanent_set": {
+                "status": "not_computed",
+                "residual_displacement_mm": null
+              },
+              "buckling": {
+                "status": "not_assessed"
+              },
+              "qualification_status": "not_evaluated",
+              "messages": [
+                "Limite élastique absente : le risque de plastification ne peut pas être examiné."
+              ],
+              "limitations": [
+                "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+                "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+                "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+                "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+              ]
+            },
+            "mesh": {
+              "mesh_area_mm2": 1620000.0,
+              "geometry_area_mm2": 1620000.0,
+              "relative_area_error": 0.0,
+              "area_outside_metal_mm2": 0.0,
+              "centroids_outside_metal": 0,
+              "minimum_angle_deg": 26.446113239650355,
+              "degenerate_or_inverted": 0,
+              "shape_quality_percentiles": {
+                "min": 0.6711312175856288,
+                "p05": 0.9611135921115125,
+                "median": 0.9999062700488909
+              },
+              "passed_basic_checks": true,
+              "nodes": 14372,
+              "triangles": 28402,
+              "seconds": 0.5792334339930676,
+              "gmsh_version": "4.15.2",
+              "target_size_mm": 40.0,
+              "algorithm": 6,
+              "local_size_mm": 10.0,
+              "timings": {
+                "geometry_seconds": 0.009474113991018385,
+                "generation_seconds": 0.3695383900194429,
+                "checks_seconds": 0.09794194001005962,
+                "serialization_seconds": 0.06624024998745881
+              },
+              "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+            },
+            "timings": {
+              "mesh_seconds": 0.7879592220124323,
+              "prepare_seconds": 3.0184565850067884,
+              "solver_seconds": 39.26819512000657,
+              "extraction_seconds": 1.0145063560048584,
+              "total_seconds": 44.10229057999095
+            }
+          },
+          {
+            "directory": "level-3",
+            "mesh_size_mm": 20.0,
+            "execution_status": "completed",
+            "numerical_status": "satisfactory",
+            "reason": null,
+            "mass_kg": 38.151,
+            "max_displacement_mm": 0.0320078,
+            "max_von_mises_MPa": 0.40010086171226594,
+            "balance": {
+              "force_residual_N": [
+                0.0,
+                0.0,
+                2.1799997185212305e-07
+              ],
+              "moment_residual_Nmm": [
+                0.00041505464469082654,
+                -0.00021135930182936136,
+                0.0
+              ],
+              "force_scale_N": 16.200000000000003,
+              "moment_scale_Nmm": 32601.87111194694,
+              "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+              "relative_force_error": 1.3456788385933519e-08,
+              "relative_moment_error": 1.4286650063093615e-08,
+              "tolerance": 0.01,
+              "passed": true
+            },
+            "model_assessment": {
+              "schema_version": 1,
+              "status": "missing_data",
+              "yield": {
+                "status": "missing_data",
+                "strength_MPa": null,
+                "stress_MPa": 0.40010086171226594,
+                "ratio": null,
+                "source": null,
+                "thickness_range_mm": null,
+                "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+              },
+              "geometric": {
+                "status": "no_alert",
+                "max_normal_mm": 0.0320078,
+                "deflection_over_thickness": 0.010669266666666668,
+                "indicative_threshold": 0.2,
+                "normative": false
+              },
+              "fatigue": {
+                "status": "not_assessed",
+                "application": "single_static",
+                "cycles": null,
+                "life_cycles": null
+              },
+              "permanent_set": {
+                "status": "not_computed",
+                "residual_displacement_mm": null
+              },
+              "buckling": {
+                "status": "not_assessed"
+              },
+              "qualification_status": "not_evaluated",
+              "messages": [
+                "Limite élastique absente : le risque de plastification ne peut pas être examiné."
+              ],
+              "limitations": [
+                "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+                "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+                "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+                "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+              ]
+            },
+            "mesh": {
+              "mesh_area_mm2": 1620000.0,
+              "geometry_area_mm2": 1620000.0,
+              "relative_area_error": 0.0,
+              "area_outside_metal_mm2": 0.0,
+              "centroids_outside_metal": 0,
+              "minimum_angle_deg": 25.805070306694198,
+              "degenerate_or_inverted": 0,
+              "shape_quality_percentiles": {
+                "min": 0.6374323684553737,
+                "p05": 0.9520868761716903,
+                "median": 0.9996129973675145
+              },
+              "passed_basic_checks": true,
+              "nodes": 46669,
+              "triangles": 92810,
+              "seconds": 1.9867838239879347,
+              "gmsh_version": "4.15.2",
+              "target_size_mm": 20.0,
+              "algorithm": 6,
+              "local_size_mm": 5.0,
+              "timings": {
+                "geometry_seconds": 0.001209147972986102,
+                "generation_seconds": 1.2682196340174414,
+                "checks_seconds": 0.3798990920186043,
+                "serialization_seconds": 0.23238356201909482
+              },
+              "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+            },
+            "timings": {
+              "mesh_seconds": 2.2827978059940506,
+              "prepare_seconds": 10.230987309012562,
+              "solver_seconds": 192.85489684299682,
+              "extraction_seconds": 3.184459962998517,
+              "total_seconds": 208.56655985099496
+            }
+          }
+        ]
+      },
+      {
+        "id": "frondes",
+        "title": "Frondes jumelles",
+        "solver": "aster",
+        "report": "frondes/aster/report.html",
+        "execution_status": "failed",
+        "numerical_status": "insufficient",
+        "reason": "Échec du processus Gmsh ; voir le journal conservé",
+        "levels": 3,
+        "convergence": [
+          {
+            "levels": [
+              1,
+              2
+            ],
+            "characteristic_relative_change": 0.00014851025648956556,
+            "field_relative_change": 0.000301881557385409,
+            "passed": true
+          }
+        ],
+        "qualification_status": "not_evaluated",
+        "runs": [
+          {
+            "directory": "level-1",
+            "mesh_size_mm": 80.0,
+            "execution_status": "completed",
+            "numerical_status": "satisfactory",
+            "reason": null,
+            "mass_kg": 33.355495055653485,
+            "max_displacement_mm": 0.032321,
+            "max_von_mises_MPa": 0.3495901643159965,
+            "balance": {
+              "force_residual_N": [
+                0.0,
+                0.0,
+                2.968005622605574e-06
+              ],
+              "moment_residual_Nmm": [
+                0.0029712344312429195,
+                -0.0019551158729882445,
+                0.0
+              ],
+              "force_scale_N": 14.163692168005724,
+              "moment_scale_Nmm": 28503.880650037954,
+              "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+              "relative_force_error": 2.0955027738529813e-07,
+              "relative_moment_error": 1.2478244634244924e-07,
+              "tolerance": 0.01,
+              "passed": true
+            },
+            "model_assessment": {
+              "schema_version": 1,
+              "status": "missing_data",
+              "yield": {
+                "status": "missing_data",
+                "strength_MPa": null,
+                "stress_MPa": 0.3495901643159965,
+                "ratio": null,
+                "source": null,
+                "thickness_range_mm": null,
+                "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+              },
+              "geometric": {
+                "status": "no_alert",
+                "max_normal_mm": 0.032321,
+                "deflection_over_thickness": 0.010773666666666668,
+                "indicative_threshold": 0.2,
+                "normative": false
+              },
+              "fatigue": {
+                "status": "not_assessed",
+                "application": "single_static",
+                "cycles": null,
+                "life_cycles": null
+              },
+              "permanent_set": {
+                "status": "not_computed",
+                "residual_displacement_mm": null
+              },
+              "buckling": {
+                "status": "not_assessed"
+              },
+              "qualification_status": "not_evaluated",
+              "messages": [
+                "Limite élastique absente : le risque de plastification ne peut pas être examiné."
+              ],
+              "limitations": [
+                "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+                "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+                "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+                "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+              ]
+            },
+            "mesh": {
+              "mesh_area_mm2": 1416369.2168005672,
+              "geometry_area_mm2": 1416369.2168005724,
+              "relative_area_error": 3.616482270036767e-15,
+              "area_outside_metal_mm2": 0.0,
+              "centroids_outside_metal": 0,
+              "minimum_angle_deg": 31.836855986524863,
+              "degenerate_or_inverted": 0,
+              "shape_quality_percentiles": {
+                "min": 0.73441972014802,
+                "p05": 0.9343194609843927,
+                "median": 0.9974607131395623
+              },
+              "passed_basic_checks": true,
+              "nodes": 26725,
+              "triangles": 50850,
+              "seconds": 2.437278751982376,
+              "gmsh_version": "4.15.2",
+              "target_size_mm": 80.0,
+              "algorithm": 6,
+              "local_size_mm": 20.0,
+              "timings": {
+                "geometry_seconds": 0.025089974980801344,
+                "generation_seconds": 1.8349390990042593,
+                "checks_seconds": 0.38191020899103023,
+                "serialization_seconds": 0.13574971799971536
+              },
+              "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+            },
+            "timings": {
+              "mesh_seconds": 2.6460666979837697,
+              "prepare_seconds": 5.559877783991396,
+              "solver_seconds": 116.91379280699766,
+              "extraction_seconds": 1.7676460160000715,
+              "total_seconds": 127.11223712400533
+            }
+          },
+          {
+            "directory": "level-2",
+            "mesh_size_mm": 40.0,
+            "execution_status": "completed",
+            "numerical_status": "satisfactory",
+            "reason": null,
+            "mass_kg": 33.355495055653485,
+            "max_displacement_mm": 0.0323162,
+            "max_von_mises_MPa": 0.348474390771949,
+            "balance": {
+              "force_residual_N": [
+                0.0,
+                0.0,
+                1.2600565924003604e-07
+              ],
+              "moment_residual_Nmm": [
+                0.00036618581907532644,
+                -7.243633444886655e-05,
+                0.0
+              ],
+              "force_scale_N": 14.163692168005724,
+              "moment_scale_Nmm": 28503.880650037954,
+              "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+              "relative_force_error": 8.896385048855371e-09,
+              "relative_moment_error": 1.3095813248631358e-08,
+              "tolerance": 0.01,
+              "passed": true
+            },
+            "model_assessment": {
+              "schema_version": 1,
+              "status": "missing_data",
+              "yield": {
+                "status": "missing_data",
+                "strength_MPa": null,
+                "stress_MPa": 0.348474390771949,
+                "ratio": null,
+                "source": null,
+                "thickness_range_mm": null,
+                "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+              },
+              "geometric": {
+                "status": "no_alert",
+                "max_normal_mm": 0.0323162,
+                "deflection_over_thickness": 0.010772066666666668,
+                "indicative_threshold": 0.2,
+                "normative": false
+              },
+              "fatigue": {
+                "status": "not_assessed",
+                "application": "single_static",
+                "cycles": null,
+                "life_cycles": null
+              },
+              "permanent_set": {
+                "status": "not_computed",
+                "residual_displacement_mm": null
+              },
+              "buckling": {
+                "status": "not_assessed"
+              },
+              "qualification_status": "not_evaluated",
+              "messages": [
+                "Limite élastique absente : le risque de plastification ne peut pas être examiné."
+              ],
+              "limitations": [
+                "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+                "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+                "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+                "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+              ]
+            },
+            "mesh": {
+              "mesh_area_mm2": 1416369.2168005672,
+              "geometry_area_mm2": 1416369.2168005724,
+              "relative_area_error": 3.616482270036767e-15,
+              "area_outside_metal_mm2": 0.0,
+              "centroids_outside_metal": 0,
+              "minimum_angle_deg": 27.77684597853852,
+              "degenerate_or_inverted": 0,
+              "shape_quality_percentiles": {
+                "min": 0.6810686224676167,
+                "p05": 0.9364346757059957,
+                "median": 0.9977749425947484
+              },
+              "passed_basic_checks": true,
+              "nodes": 30811,
+              "triangles": 58888,
+              "seconds": 2.662667593016522,
+              "gmsh_version": "4.15.2",
+              "target_size_mm": 40.0,
+              "algorithm": 6,
+              "local_size_mm": 10.0,
+              "timings": {
+                "geometry_seconds": 0.023247897013789043,
+                "generation_seconds": 1.9831187470117584,
+                "checks_seconds": 0.430476092005847,
+                "serialization_seconds": 0.1583954259986058
+              },
+              "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+            },
+            "timings": {
+              "mesh_seconds": 2.889665940980194,
+              "prepare_seconds": 6.459941403998528,
+              "solver_seconds": 153.61664766902686,
+              "extraction_seconds": 1.972538732981775,
+              "total_seconds": 165.1633472669928
+            }
+          },
+          {
+            "directory": "level-3",
+            "mesh_size_mm": 20.0,
+            "execution_status": "failed",
+            "numerical_status": "insufficient",
+            "reason": "Échec du processus Gmsh ; voir le journal conservé",
+            "mass_kg": null,
+            "max_displacement_mm": null,
+            "max_von_mises_MPa": null,
+            "balance": null,
+            "model_assessment": null,
+            "mesh": null,
+            "timings": {
+              "total_seconds": 6.070886322995648
+            }
+          }
+        ]
+      },
+      {
+        "id": "fentes",
+        "title": "Fentes décalées",
+        "solver": "aster",
+        "report": "fentes/aster/report.html",
+        "execution_status": "failed",
+        "numerical_status": "insufficient",
+        "reason": "Diagnostic solveur non favorable ou tables de sortie absentes",
+        "levels": 3,
+        "convergence": [
+          {
+            "levels": [
+              1,
+              2
+            ],
+            "characteristic_relative_change": 0.0020669637800223733,
+            "field_relative_change": 0.0017827163087528808,
+            "passed": true
+          }
+        ],
+        "qualification_status": "not_evaluated",
+        "runs": [
+          {
+            "directory": "level-1",
+            "mesh_size_mm": 80.0,
+            "execution_status": "completed",
+            "numerical_status": "satisfactory",
+            "reason": null,
+            "mass_kg": 28.708293071164878,
+            "max_displacement_mm": 0.0819314,
+            "max_von_mises_MPa": 1.347861020525669,
+            "balance": {
+              "force_residual_N": [
+                0.0,
+                0.0,
+                1.1816020304422636e-06
+              ],
+              "moment_residual_Nmm": [
+                0.0013794258284178795,
+                -0.00036342716248327633,
+                0.0
+              ],
+              "force_scale_N": 12.19035799200207,
+              "moment_scale_Nmm": 24532.622226157022,
+              "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+              "relative_force_error": 9.692923138249893e-08,
+              "relative_moment_error": 5.8146961099762226e-08,
+              "tolerance": 0.01,
+              "passed": true
+            },
+            "model_assessment": {
+              "schema_version": 1,
+              "status": "missing_data",
+              "yield": {
+                "status": "missing_data",
+                "strength_MPa": null,
+                "stress_MPa": 1.347861020525669,
+                "ratio": null,
+                "source": null,
+                "thickness_range_mm": null,
+                "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+              },
+              "geometric": {
+                "status": "no_alert",
+                "max_normal_mm": 0.0819314,
+                "deflection_over_thickness": 0.02731046666666667,
+                "indicative_threshold": 0.2,
+                "normative": false
+              },
+              "fatigue": {
+                "status": "not_assessed",
+                "application": "single_static",
+                "cycles": null,
+                "life_cycles": null
+              },
+              "permanent_set": {
+                "status": "not_computed",
+                "residual_displacement_mm": null
+              },
+              "buckling": {
+                "status": "not_assessed"
+              },
+              "qualification_status": "not_evaluated",
+              "messages": [
+                "Limite élastique absente : le risque de plastification ne peut pas être examiné."
+              ],
+              "limitations": [
+                "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+                "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+                "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+                "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+              ]
+            },
+            "mesh": {
+              "mesh_area_mm2": 1219035.7992002065,
+              "geometry_area_mm2": 1219035.799200207,
+              "relative_area_error": 3.819914785220035e-16,
+              "area_outside_metal_mm2": 0.0,
+              "centroids_outside_metal": 0,
+              "minimum_angle_deg": 19.159145191184063,
+              "degenerate_or_inverted": 0,
+              "shape_quality_percentiles": {
+                "min": 0.48967860369418426,
+                "p05": 0.8859576232027577,
+                "median": 0.9886197364472273
+              },
+              "passed_basic_checks": true,
+              "nodes": 13913,
+              "triangles": 25986,
+              "seconds": 1.4565838690032251,
+              "gmsh_version": "4.15.2",
+              "target_size_mm": 80.0,
+              "algorithm": 6,
+              "local_size_mm": 20.0,
+              "timings": {
+                "geometry_seconds": 0.008036197978071868,
+                "generation_seconds": 1.1800634740211535,
+                "checks_seconds": 0.171660764986882,
+                "serialization_seconds": 0.06541403499431908
+              },
+              "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+            },
+            "timings": {
+              "mesh_seconds": 1.6646917080215644,
+              "prepare_seconds": 2.8538153889821842,
+              "solver_seconds": 36.546074218989816,
+              "extraction_seconds": 0.9029872440150939,
+              "total_seconds": 42.02481320401421
+            }
+          },
+          {
+            "directory": "level-2",
+            "mesh_size_mm": 40.0,
+            "execution_status": "completed",
+            "numerical_status": "satisfactory",
+            "reason": null,
+            "mass_kg": 28.708293071164878,
+            "max_displacement_mm": 0.0821011,
+            "max_von_mises_MPa": 1.3696123619282565,
+            "balance": {
+              "force_residual_N": [
+                0.0,
+                0.0,
+                3.852020871164541e-07
+              ],
+              "moment_residual_Nmm": [
+                0.00048780162433104124,
+                0.0007361432681136648,
+                0.0
+              ],
+              "force_scale_N": 12.19035799200207,
+              "moment_scale_Nmm": 24532.622226157022,
+              "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+              "relative_force_error": 3.159891509085951e-08,
+              "relative_moment_error": 3.599677633928269e-08,
+              "tolerance": 0.01,
+              "passed": true
+            },
+            "model_assessment": {
+              "schema_version": 1,
+              "status": "missing_data",
+              "yield": {
+                "status": "missing_data",
+                "strength_MPa": null,
+                "stress_MPa": 1.3696123619282565,
+                "ratio": null,
+                "source": null,
+                "thickness_range_mm": null,
+                "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+              },
+              "geometric": {
+                "status": "no_alert",
+                "max_normal_mm": 0.0821011,
+                "deflection_over_thickness": 0.027367033333333332,
+                "indicative_threshold": 0.2,
+                "normative": false
+              },
+              "fatigue": {
+                "status": "not_assessed",
+                "application": "single_static",
+                "cycles": null,
+                "life_cycles": null
+              },
+              "permanent_set": {
+                "status": "not_computed",
+                "residual_displacement_mm": null
+              },
+              "buckling": {
+                "status": "not_assessed"
+              },
+              "qualification_status": "not_evaluated",
+              "messages": [
+                "Limite élastique absente : le risque de plastification ne peut pas être examiné."
+              ],
+              "limitations": [
+                "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+                "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+                "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+                "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+              ]
+            },
+            "mesh": {
+              "mesh_area_mm2": 1219035.7992002065,
+              "geometry_area_mm2": 1219035.799200207,
+              "relative_area_error": 3.819914785220035e-16,
+              "area_outside_metal_mm2": 0.0,
+              "centroids_outside_metal": 0,
+              "minimum_angle_deg": 24.97631608330093,
+              "degenerate_or_inverted": 0,
+              "shape_quality_percentiles": {
+                "min": 0.6460833353288126,
+                "p05": 0.9167697900102566,
+                "median": 0.9928138047314604
+              },
+              "passed_basic_checks": true,
+              "nodes": 25100,
+              "triangles": 47458,
+              "seconds": 2.062740485998802,
+              "gmsh_version": "4.15.2",
+              "target_size_mm": 40.0,
+              "algorithm": 6,
+              "local_size_mm": 10.0,
+              "timings": {
+                "geometry_seconds": 0.010617188003379852,
+                "generation_seconds": 1.5729808160103858,
+                "checks_seconds": 0.30481936698197387,
+                "serialization_seconds": 0.11721639000461437
+              },
+              "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+            },
+            "timings": {
+              "mesh_seconds": 2.2640081139979884,
+              "prepare_seconds": 5.170100432005711,
+              "solver_seconds": 97.96683787499205,
+              "extraction_seconds": 1.6706782819819637,
+              "total_seconds": 107.12863954398199
+            }
+          },
+          {
+            "directory": "level-3",
+            "mesh_size_mm": 20.0,
+            "execution_status": "failed",
+            "numerical_status": "not_evaluated",
+            "reason": "Diagnostic solveur non favorable ou tables de sortie absentes",
+            "mass_kg": null,
+            "max_displacement_mm": null,
+            "max_von_mises_MPa": null,
+            "balance": null,
+            "model_assessment": null,
+            "mesh": {
+              "mesh_area_mm2": 1219035.7992002065,
+              "geometry_area_mm2": 1219035.799200207,
+              "relative_area_error": 3.819914785220035e-16,
+              "area_outside_metal_mm2": 0.0,
+              "centroids_outside_metal": 0,
+              "minimum_angle_deg": 26.59156373295928,
+              "degenerate_or_inverted": 0,
+              "shape_quality_percentiles": {
+                "min": 0.6803841070224342,
+                "p05": 0.9252829012540327,
+                "median": 0.996616131038975
+              },
+              "passed_basic_checks": true,
+              "nodes": 53264,
+              "triangles": 102304,
+              "seconds": 3.7198476920020767,
+              "gmsh_version": "4.15.2",
+              "target_size_mm": 20.0,
+              "algorithm": 6,
+              "local_size_mm": 5.0,
+              "timings": {
+                "geometry_seconds": 0.008236594003392383,
+                "generation_seconds": 2.6919791479886044,
+                "checks_seconds": 0.6359078340174165,
+                "serialization_seconds": 0.26530427299439907
+              },
+              "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+            },
+            "timings": {
+              "mesh_seconds": 4.03331826601061,
+              "prepare_seconds": 11.340254708979046,
+              "solver_seconds": 88.6633101849875,
+              "total_seconds": 104.09327802000917
+            }
+          }
+        ]
+      },
+      {
+        "id": "ramures",
+        "title": "Ramures — ponts et ramifications",
+        "solver": "aster",
+        "report": "ramures/aster/report.html",
+        "execution_status": "failed",
+        "numerical_status": "insufficient",
+        "reason": "Maillage refusé après deux stratégies ; seuils de qualité inchangés",
+        "levels": 1,
+        "convergence": [],
+        "qualification_status": "not_evaluated",
+        "runs": [
+          {
+            "directory": "level-1",
+            "mesh_size_mm": 80.0,
+            "execution_status": "failed",
+            "numerical_status": "insufficient",
+            "reason": "Maillage refusé après deux stratégies ; seuils de qualité inchangés",
+            "mass_kg": null,
+            "max_displacement_mm": null,
+            "max_von_mises_MPa": null,
+            "balance": null,
+            "model_assessment": null,
+            "mesh": null,
+            "timings": {
+              "total_seconds": 3.3779251349915285
+            }
+          }
+        ]
+      }
+    ],
+    "qualification_status": "not_evaluated",
+    "new_solver_runs_policy": "at most 16, fixed protocol",
+    "cross_solver_comparison": "not_performed"
+  },
+  "solver_runs": 8,
+  "levels_attempted": 10,
+  "solver_wall_seconds": 733.1322163880104,
+  "level_total_seconds": 816.3910564169928,
+  "evidence_sha256": {
+    "artifacts/pro62-atelier-2026-09-25/protocol.json": "f84bb0b79d86d1c2c8c9a8cc2c3ecebcb3f0ad4f0153b3a2896766ed7fe80a6f",
+    "artifacts/pro62-atelier-2026-09-25/preparation.json": "a33474ae8c165ac8ac9b3a39504e77081845e56663c700dd8df56a4f271d4bb5",
+    "artifacts/pro62-atelier-2026-09-25/summary.json": "f1108fd21d5b3dbd113369db7f870a0044bd639a83c3f79f0017b3cf49b090a3",
+    "artifacts/pro62-atelier-2026-09-25/script-at-launch.py": "7310fda556687b445ff66be76c003be164ed1c10eb1f21f03edf133118feec24",
+    "artifacts/pro62-atelier-2026-09-25/frondes/aster/level-3/mesh-attempt-1/process.log": "09e635966279d9816e4a9b9b2b5f15eb799f36941b58ff9df549598c9c5bceab",
+    "artifacts/pro62-atelier-2026-09-25/fentes/aster/level-3/decks/aster/panel.mess": "52f78f42e5bdf033dd17ca55805290baa5d3a83830fa2ebf920682a1043f7adf",
+    "artifacts/pro62-atelier-2026-09-25/ramures/aster/level-1/mesh-attempt-1/quality.json": "35c4c981304649c3b300377f2ca143ea5ee98db5e8785d451801f7f21c265a5f",
+    "artifacts/pro62-atelier-2026-09-25/ramures/aster/level-1/mesh-attempt-2/quality.json": "a9cacb9eb79323fa03e138fe54c081dd5592b9e643960333e30cb5288be09258"
+  },
+  "script_at_launch_matches_preparation": true,
+  "diagnoses": {
+    "frondes": {
+      "kind": "mesh_resource_limit",
+      "level": 3,
+      "triangles": 217556,
+      "maximum_triangles": 200000
+    },
+    "fentes": {
+      "kind": "solver_precision_refusal",
+      "level": 3,
+      "code": "FACTOR_57",
+      "calculated_error": 1.38593e-06,
+      "accepted_error": 1e-06
+    },
+    "ramures": {
+      "kind": "mesh_quality_refusal",
+      "level": 1,
+      "minimum_angles_deg": [
+        0.1362592951104138,
+        0.14523353960189203
+      ],
+      "required_angle_strictly_greater_than_deg": 1
+    }
+  },
+  "mesh_only_probes": [
+    {
+      "case": "solid",
+      "production_triangles": 92810,
+      "probe_triangles": 10554,
+      "evidence": "artifacts/pro62-size-field-probe-2026-09-25/experiment.json",
+      "mechanically_verified": false
+    },
+    {
+      "case": "frondes",
+      "production_triangles": 217556,
+      "probe_triangles": 26560,
+      "evidence": "artifacts/pro62-frondes-size-field-probe-2026-09-25/experiment.json",
+      "mechanically_verified": false
+    }
+  ],
+  "tests": {
+    "command": ".venv/bin/pytest -q tests/test_atelier_campaign.py",
+    "passed": 4
+  },
+  "planned_model": "gpt-6-sol",
+  "planned_effort": "high",
+  "actual_model": null,
+  "actual_effort": null,
+  "astra_escalation": false,
+  "qualification_status": "not_evaluated",
+  "cross_solver_comparison": "not_performed",
+  "aggregation_fix": "Normalize JSON arrays/tuples before comparing the case; only aggregation rerun after campaign, no solver rerun."
+}

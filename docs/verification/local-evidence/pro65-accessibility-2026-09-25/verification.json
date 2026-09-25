@@ -1,0 +1,13 @@
+{
+  "release": "release-8573077de472408f",
+  "previous": "release-27a06bf60827428a",
+  "manifest_verified": true,
+  "worker_files_verified": 72,
+  "frontend_tests_passed": 67,
+  "native_build": "passed",
+  "browser_interactions": "interaction-proof.json",
+  "shortcuts": "shortcut-proof.json",
+  "native_ui_tested": false,
+  "zoom_text_200_tested": false,
+  "solver_runs": 0
+}

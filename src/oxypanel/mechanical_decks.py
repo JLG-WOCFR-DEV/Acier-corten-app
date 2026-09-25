@@ -113,6 +113,7 @@ def write_case_decks(case, mesh, out):
     components = ('DX', 'DY', 'DZ', 'DRX', 'DRY', 'DRZ')
     boundary = ',\n'.join("_F(NOEUD='N%d', %s)" % (n, ', '.join(components[d-1]+'=0.' for d in dofs)) for n, dofs in constraints.items())
     loads = ',\n'.join("_F(NOEUD='N%s', FX=%.14g, FY=%.14g, FZ=%.14g)" % (n, *values) for n, values in linear_forces.items())
+    solver_options = ", SOLVEUR=_F(METHODE='MUMPS', POSTTRAITEMENTS='FORCE', RESI_RELA=1e-6)" if case.aster_postprocessing == 'force' else ''
     comm = f'''DEBUT()
 mesh = LIRE_MAILLAGE(FORMAT='ASTER', UNITE=20)
 model = AFFE_MODELE(MAILLAGE=mesh, AFFE=_F(GROUP_MA='PLATE', PHENOMENE='MECANIQUE', MODELISATION='DKT'))
@@ -120,7 +121,7 @@ steel = DEFI_MATERIAU(ELAS=_F(E={case.material.E_MPa!r}, NU={case.material.poiss
 mat = AFFE_MATERIAU(MAILLAGE=mesh, AFFE=_F(TOUT='OUI', MATER=steel))
 shell = AFFE_CARA_ELEM(MODELE=model, COQUE=_F(GROUP_MA='PLATE', EPAIS={case.thickness_mm!r}))
 load = AFFE_CHAR_MECA(MODELE=model, DDL_IMPO=({boundary},), FORCE_NODALE=({loads},))
-res = MECA_STATIQUE(MODELE=model, CHAM_MATER=mat, CARA_ELEM=shell, EXCIT=_F(CHARGE=load))
+res = MECA_STATIQUE(MODELE=model, CHAM_MATER=mat, CARA_ELEM=shell, EXCIT=_F(CHARGE=load){solver_options})
 res = CALC_CHAMP(reuse=res, RESULTAT=res, FORCE='REAC_NODA', CONTRAINTE='EFGE_ELNO')
 disp = POST_RELEVE_T(ACTION=_F(INTITULE='displacements', OPERATION='EXTRACTION', RESULTAT=res, NOM_CHAM='DEPL', GROUP_NO='ALLN', NOM_CMP=('DX','DY','DZ','DRX','DRY','DRZ')))
 reac = POST_RELEVE_T(ACTION=_F(INTITULE='reactions', OPERATION='EXTRACTION', RESULTAT=res, NOM_CHAM='REAC_NODA', GROUP_NO='FIXED', NOM_CMP=('DX','DY','DZ','DRX','DRY','DRZ')))

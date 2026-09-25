@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {trialBadge} from '../src/privacyTrials.ts';
 
-const trials = JSON.parse(readFileSync(new URL('../src/privacyTrials.json', import.meta.url), 'utf8'));
+const trials = JSON.parse(readFileSync(new URL('../../src/oxypanel/data/motifs/catalog.json', import.meta.url), 'utf8')).entries.filter(row => row.legacy?.kind === 'trial').map(row => ({...row, id:row.legacy.id}));
 
 test('the privacy-screen menu keeps the complexity order and a badge for each cut', () => {
   assert.deepEqual(trials.map(trial => trial.id), ['sparse', 'leaves', 'fronds', 'tight', 'close', 'island']);

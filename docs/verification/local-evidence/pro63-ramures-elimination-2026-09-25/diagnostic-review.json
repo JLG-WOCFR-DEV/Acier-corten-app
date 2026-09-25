@@ -1,0 +1,20 @@
+{
+  "execution_status": "failed",
+  "diagnostic": {
+    "schema_version": 1,
+    "code": "solver_feature_unavailable",
+    "message": "La méthode demandée nécessite PETSc avec SuperLU, indisponible dans cette image Code_Aster.",
+    "action": "Choisissez explicitement une méthode disponible ou une image compatible. Aucun appui ni seuil de précision n’est modifié automatiquement.",
+    "evidence": [
+      "aster.log"
+    ],
+    "values": {
+      "solver_code": "FERMETUR_4",
+      "dependency": "PETSc/SuperLU"
+    }
+  },
+  "input_hashes_verified": true,
+  "log_sha256": "2bf432c9ad85607501417a7cb657b5fb03f3f46cb683ec263c09cf0a5c6226cd",
+  "wall_seconds": 7.130165192000277,
+  "production_solver_configuration_changed": false
+}

@@ -7,9 +7,10 @@ export type ModelAssessment={
 };
 export const assessmentTitle:Record<string,string>={beyond_elastic_model:'Limite élastique atteinte',review_required:'Hypothèses à examiner',missing_data:'Résistance matière non évaluée',no_limit_detected:'Sous la limite renseignée · non qualifié'};
 const fmt=(n:number)=>new Intl.NumberFormat('fr-FR',{maximumSignificantDigits:4}).format(n);
-export default function AssessmentCard({value}:{value?:ModelAssessment}){
+export default function AssessmentCard({value,compact=false}:{value?:ModelAssessment;compact?:boolean}){
  if(!value)return null;
  const y=value.yield,g=value.geometric;
+ if(compact)return <details className={'model-assessment compact '+(y.status==='limit_reached'?'exceeded':'')}><summary>{assessmentTitle[value.status]??value.status} · pli permanent non calculé</summary><AssessmentCard value={value}/></details>;
  return <section className={'model-assessment '+(y.status==='limit_reached'?'exceeded':'')} aria-label="Limites du modèle mécanique">
   <strong>{assessmentTitle[value.status]??value.status}</strong>
   <div className="model-assessment-values"><span>Contrainte / limite : <b>{y.ratio==null?'non évalué':fmt(y.ratio*100)+' %'}</b></span><span>Flèche / épaisseur : <b>{fmt(g.deflection_over_thickness)}</b></span></div>

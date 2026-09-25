@@ -1,0 +1,36 @@
+{
+  "restored": {
+    "verified": true,
+    "files": 157,
+    "bytes": 755651,
+    "creator": {
+      "application": "acier-corten-app",
+      "version": "0.1.0",
+      "project_schema_version": 1
+    },
+    "created_utc": "2026-09-25T10:28:39.799997+00:00",
+    "scope": "Intégrité de l’archive ; aucune qualification mécanique ajoutée.",
+    "directory": "/tmp/acier-pro52-j_836zl_/restored",
+    "archive": "/tmp/acier-pro52-j_836zl_/project.acier.zip",
+    "sha256": "2bb38528ac6e790bc0d3eaf734b72164f97c025ec7ec5f1b64d95783a734164a",
+    "message": "Projet restauré. Ouvrez-le pour examiner ses contrôles et les éventuelles reprises."
+  },
+  "cwd": "/tmp",
+  "isolated_python": "/tmp/acier-pro51.T2XDwn/prefix/lib/acier-corten/bin/python",
+  "project_name": "motif",
+  "panels": 1,
+  "variant_studies": 2,
+  "verified_variants": 4,
+  "source_project_unavailable_during_restore": true,
+  "native_ui_tested": false,
+  "prefix_refresh_scope": "Python worker only; prior desktop binary not rebuilt",
+  "task": "PRO-5.2",
+  "date": "2026-09-25",
+  "status": "archive_installed_worker_verified_native_update_rollback_pending",
+  "python_passed": 25,
+  "frontend_passed": 66,
+  "rust_passed": 5,
+  "docker_deselected": 2,
+  "new_solver_runs": 0,
+  "astra_escalation": false
+}

@@ -9,11 +9,10 @@ import io
 import shutil
 import threading
 import uuid
-import zipfile
 from .cli import process
 from .mechanical_case import (MechanicalCase, Material, Loads, MeshSettings, Resources,
                               read_json, write_json, file_digest, digest, strict, number,
-                              copy_atomic, schema_of, require_keys, case_identity)
+                              copy_atomic, schema_of, require_keys, case_identity, validate_aster_postprocessing)
 from .mechanical import run_case, run_study, manifest
 from .model import Settings, InputError, FutureSchema
 
@@ -71,6 +70,16 @@ def _validate_project(root, project):
         raise InputError('Empreinte de source requise', code='schema')
     if not isinstance(source['original_name'], str) or not source['original_name'] or '/' in source['original_name'] or '\\' in source['original_name']:
         raise InputError('Nom de source requis', code='schema')
+    origin = source.get('catalog')
+    if origin is not None:
+        if (not isinstance(origin, dict) or not isinstance(origin.get('id'), str) or not origin['id']
+                or type(origin.get('version')) is not int or origin['version'] < 1
+                or origin.get('sourceSha256') != source['sha256']
+                or origin.get('polarity') != 'filled_is_metal'
+                or not isinstance(origin.get('provenance'), dict)
+                or any(not isinstance(origin['provenance'].get(k), str) or not origin['provenance'][k].strip()
+                       for k in ('kind', 'reference'))):
+            raise InputError('Provenance du catalogue incohérente avec la source', code='schema')
     strict(Settings, project['settings'])
     raster = project['raster']
     if not isinstance(raster, dict) or type(raster.get('threshold')) is not int or not 1 <= raster['threshold'] <= 254 or type(raster.get('invert')) is not bool:
@@ -78,6 +87,7 @@ def _validate_project(root, project):
     mechanical = project['mechanical']
     if not isinstance(mechanical, dict) or mechanical.get('support') not in ('clamped_bottom', 'clamped_perimeter', 'simply_supported_perimeter'):
         raise InputError('Appui non pris en charge', code='schema')
+    validate_aster_postprocessing(mechanical.get('aster_postprocessing', 'auto'))
     for key, kind in (('loads', Loads), ('material', Material), ('mesh', MeshSettings), ('resources', Resources)):
         if key not in mechanical:
             raise InputError(f'Paramètre mécanique absent : {key}', code='schema')
@@ -214,7 +224,7 @@ def pending_notice(root):
     return 'Une écriture en attente est illisible. Le projet ouvert est conservé.'
 
 
-def new_project(folder, source, settings=None):
+def new_project(folder, source, settings=None, *, catalog_origin=None):
     root=Path(folder).resolve();source=Path(source).resolve()
     if not source.is_file() or source.suffix.lower() not in ('.svg','.dxf','.png','.jpg','.jpeg'):
         raise InputError('Source SVG, DXF, PNG ou JPEG requise')
@@ -226,8 +236,10 @@ def new_project(folder, source, settings=None):
              'source':{'path':str(target.relative_to(root)),'original_name':source.name,'sha256':file_digest(target)},
              'settings':asdict(config),'raster':{'threshold':128,'invert':False},
              'mechanical':{'support':'clamped_perimeter','loads':asdict(Loads(1e-5)),
-                           'material':asdict(Material(density_kg_m3=config.density_kg_m3)),'mesh':asdict(MeshSettings(size_mm=50)),'resources':asdict(Resources())},
+                           'material':asdict(Material(density_kg_m3=config.density_kg_m3)),'mesh':MeshSettings(size_mm=50).to_dict(),'resources':asdict(Resources())},
              'revisions':[],'history':[],'active_revision':None,'dirty':True}
+    if catalog_origin is not None:
+        project['source']['catalog'] = catalog_origin
     save(root,project);return snapshot(root)
 
 
@@ -244,7 +256,8 @@ def _configure(root, settings, mechanical, raster):
     settings['density_kg_m3']=mechanical['material']['density_kg_m3']
     # Validates support and conventions with the same contract as the CLI.
     MechanicalCase('configuration','pending.svg',settings['panel_width_mm'],settings['panel_height_mm'],
-                   settings['thickness_mm'],mechanical['support'],strict(Loads,mechanical['loads']))
+                   settings['thickness_mm'],mechanical['support'],strict(Loads,mechanical['loads']),
+                   aster_postprocessing=mechanical.get('aster_postprocessing','auto'))
     if type(raster.get('threshold')) is not int or not 1<=raster['threshold']<=254 or type(raster.get('invert')) is not bool:
         raise InputError('Réglages image invalides')
     project['dirty']=project['dirty'] or project['settings']!=settings or project['raster']!=raster
@@ -260,8 +273,8 @@ def analyze_project(root):
 def _analyze_project(root):
     root,project=load(root);identifier='revision-'+uuid.uuid4().hex[:12]
     target=root/'revisions'/identifier
-    result=process(local_file(root,project['source']['path']),target,strict(Settings,project['settings']),
-                   threshold=project['raster']['threshold'],invert=project['raster']['invert'])
+    process(local_file(root,project['source']['path']),target,strict(Settings,project['settings']),
+            threshold=project['raster']['threshold'],invert=project['raster']['invert'])
     revision={'id':identifier,'directory':str(target.relative_to(root)),'created_utc':stamp(),
               'settings':project['settings'],'raster':project['raster'],'source_sha256':project['source']['sha256'],
               'report_sha256':file_digest(target/'report.json')}
@@ -296,7 +309,8 @@ def build_case(root, panel, thickness_mm=None):
     case = MechanicalCase(project['name']+f' — panneau {panel}', str(source), settings['panel_width_mm'], settings['panel_height_mm'],
                           thickness, mechanical['support'], strict(Loads, mechanical['loads']), strict(Material, mechanical['material']),
                           strict(MeshSettings, mechanical['mesh']), strict(Resources, mechanical['resources']), source_sha256=file_digest(source),
-                          provenance='Projet local ; charges expérimentales saisies explicitement')
+                          provenance='Projet local ; charges expérimentales saisies explicitement',
+                          aster_postprocessing=mechanical.get('aster_postprocessing','auto'))
     return {'root':root, 'project':project, 'revision':revision, 'folder':folder, 'report':report,
             'case':case, 'source':source, 'settings':settings, 'mechanical':mechanical}
 
@@ -309,7 +323,7 @@ def calculate_project(root, panel, solver, study=True, emit=lambda data:None):
 def _calculate_project(root, panel, solver, study, emit):
     built=build_case(root, panel)
     root, project, revision = built['root'], built['project'], built['revision']
-    case, source = built['case'], built['source']
+    case = built['case']
     settings, m = built['settings'], built['mechanical']
     identifier='calculation-'+uuid.uuid4().hex[:12];job=root/'calculations'/identifier;job.mkdir(parents=True)
     write_json(job/'input-case.json',case.to_dict())
@@ -407,10 +421,12 @@ def _present_run(root, project, run, configuration):
 
 def snapshot(root):
     root,project=load(root)
+    from .settings_drafts import base_key, list_drafts as editing_drafts
     from .variant_study import list_summaries
     from .recipe import public_summary
     result={'path':str(root),'project':project,'panels':[],'runs':[],'variant_studies':list_summaries(root),'recipe':public_summary(root),
-            'pending_save':pending_notice(root)}
+            'pending_save':pending_notice(root), 'settings_base_sha256':base_key(project),
+            'settings_drafts':editing_drafts(root,project)}
     original=project.get('source_versions',[project['source']])[0]
     original_path=local_file(root,original['path'])
     if original_path.suffix.lower() in ('.png','.jpg','.jpeg'):
@@ -436,44 +452,68 @@ def export_review(root,destination):
 
 
 def _export_review(root,destination):
+    import tempfile
+    from .review_package import inside, verified_files, dimensioned_overview, write_index, inspect_review
+    from .report import write_html
     root,project=load(root);revision,folder,report=active(root,project)
-    dest=Path(destination).resolve()
-    if dest.exists():raise InputError('Le dossier exporté existe déjà')
-    if dest.is_relative_to(root):raise InputError('Exporter dans un dossier distinct du projet')
-    dest.mkdir(parents=True)
-    for panel in report['panels']:
-        if panel.get('dxf_file'):shutil.copyfile(folder/panel['dxf_file'],dest/panel['dxf_file'])
-        preview=f'panel-{panel["index"]:02d}.svg';shutil.copyfile(folder/preview,dest/preview)
-    from shapely import wkt,affinity
-    from shapely.ops import unary_union
-    from .svg import write_svg
-    settings=strict(Settings,project['settings'])
-    pieces=[affinity.translate(wkt.loads((folder/f'panel-{p["index"]:02d}.wkt').read_text()),
-                xoff=(p['index']-1)*(settings.panel_width_mm+settings.gap_mm)) for p in report['panels']]
-    write_svg(dest/'overview.svg',unary_union(pieces),settings.width_mm,settings.panel_height_mm)
-    shutil.copyfile(folder/'report.html',dest/'geometry-report.html')
-    shutil.copyfile(folder/'report.json',dest/'geometry-report.json')
-    current=snapshot(root)
-    refused=[]
-    for run in current['runs']:
-        if not run['current']:
-            continue
-        if run.get('read_error'):
-            refused.append({'id': run['id'], 'reason': run['read_error']})
-            continue
-        if run['report_path'] and Path(run['report_path']).exists():
-            shutil.copytree(Path(run['report_path']).parent,dest/run['id'])
-    write_json(dest/'review.json',{'schema_version':1,'purpose':'review_only_not_approved_for_manufacturing',
-        'refused_results': refused,
-        'project':project['name'],'revision':revision['id'],'settings':project['settings'],'material':project['mechanical']['material'],
-        'quantity':len(report['panels']),'pieces':[{'panel':p['index'],'quantity':1,'thickness_mm':settings.thickness_mm,
-            'mass_kg':p['metrics']['mass_kg'],'dxf':p.get('dxf_file'),'geometry_status':p['geometry_status']} for p in report['panels']],
-        'source_sha256':project['source']['sha256'],'supplier_profile_confirmed':False,
-        'qualification_status':'not_evaluated'})
-    write_json(dest/'workshop-profile.json',{'schema_version':1,'name':'Atelier non renseigné','status':'provisional',
-        'rules':[],'missing':['nuance matière','épaisseurs disponibles','convention DXF','règles de découpe','quantités finales']})
-    (dest/'README.txt').write_text('DOSSIER DE REVUE — aucun accord de fabrication.\n'
-        'overview.svg : composition ; panel-XX.dxf : pièces séparées ; review.json : matière expérimentale, épaisseur, quantité et masse.\n'
-        'Les rapports mécaniques présents concernent uniquement la configuration enregistrée. Les appuis communs ne sont pas vérifiés.\n'
-        'Le profil atelier est provisoire et vide ; les règles réelles doivent être obtenues auprès de l’atelier.\n')
-    manifest(dest);return {'directory':str(dest),'files':len(list(dest.rglob('*'))),'purpose':'dossier de revue'}
+    destination=Path(destination).resolve()
+    if destination.exists():raise InputError('Le dossier exporté existe déjà')
+    if destination.is_relative_to(root):raise InputError('Exporter dans un dossier distinct du projet')
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    dest=Path(tempfile.mkdtemp(prefix=f'.{destination.name}.preparing-',dir=destination.parent))
+    try:
+        # Copy exactly the geometry artifacts already verified by active().
+        for name,source in verified_files(folder,{'files':report['artifacts']}):
+            target=inside(dest,name);target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,target)
+        from shapely import wkt,affinity
+        from shapely.ops import unary_union
+        from .svg import write_svg
+        settings=strict(Settings,project['settings'])
+        pieces=[affinity.translate(wkt.loads((folder/f'panel-{p["index"]:02d}.wkt').read_text()),
+                    xoff=(p['index']-1)*(settings.panel_width_mm+settings.gap_mm)) for p in report['panels']]
+        write_svg(dest/'overview.svg',unary_union(pieces),settings.width_mm,settings.panel_height_mm)
+        dimensioned_overview(dest,project['settings'])
+        write_html(dest/'geometry-report.html',report,[(dest/f'panel-{p["index"]:02d}.svg').read_text() for p in report['panels']])
+        shutil.copyfile(folder/'report.json',dest/'geometry-report.json')
+        current=snapshot(root);refused=[];included=[]
+        for run in current['runs']:
+            if not run['current']:continue
+            if run.get('read_error') or not run.get('data'):
+                refused.append({'id':run['id'],'reason':run.get('read_error') or 'Aucun résultat enregistré lisible'})
+                continue
+            identifier=run['id']
+            if not isinstance(identifier,str) or Path(identifier).name!=identifier or identifier in ('.','..'):
+                raise InputError('Identifiant de calcul non exportable')
+            result=local_file(root,run['directory'])/'result'
+            tracked=verified_files(result,read_json(result/'manifest.json'))
+            target=inside(dest,identifier);target.mkdir()
+            for name,source in tracked:
+                copy=inside(target,name);copy.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,copy)
+            shutil.copyfile(result/'manifest.json',target/'manifest.json')
+            included.append({'id':identifier,'panel':run['panel'],'solver':run['solver'],'study':run['study'],
+                'execution_status':run['data']['execution_status'],'numerical_status':run['data'].get('numerical_status','not_evaluated'),
+                'report':f'{identifier}/report.html' if (target/'report.html').is_file() else None})
+        review={'schema_version':1,'kind':'AcierCortenReview','purpose':'review_only_not_approved_for_manufacturing',
+            'refused_results':refused,'mechanical_runs':included,'mechanical':project['mechanical'],
+            'project':project['name'],'revision':revision['id'],'settings':project['settings'],'material':project['mechanical']['material'],
+            'quantity':len(report['panels']),'pieces':[{'panel':p['index'],'quantity':1,'thickness_mm':settings.thickness_mm,
+                'width_mm':settings.panel_width_mm,'height_mm':settings.panel_height_mm,
+                'mass_kg':p['metrics']['mass_kg'],'dxf':p.get('dxf_file'),'dxf_sha256':p.get('dxf_sha256'),
+                'wkt_sha256':file_digest(dest/f'panel-{p["index"]:02d}.wkt'),'geometry_status':p['geometry_status']} for p in report['panels']],
+            'source_sha256':project['source']['sha256'],'supplier_profile_confirmed':False,'qualification_status':'not_evaluated'}
+        write_json(dest/'review.json',review)
+        write_json(dest/'workshop-profile.json',{'schema_version':1,'name':'Atelier non renseigné','status':'provisional',
+            'rules':[],'missing':['nuance matière','épaisseurs disponibles','convention DXF','règles de découpe','quantités finales']})
+        write_index(dest,review)
+        (dest/'README.txt').write_text('DOSSIER DE REVUE — aucun accord de fabrication.\n'
+            'Ouvrir index.html ; conserver tous les fichiers lors du déplacement.\n'
+            'overview-dimensioned.svg : plan coté ; panel-XX.dxf : pièces séparées ; review.json : données et provenance.\n'
+            'Seuls les résultats de la configuration enregistrée sont joints. Cadre et appuis communs non vérifiés.\n'
+            'Le profil atelier est provisoire. Vérifier : acier-corten review-inspect --package DOSSIER\n')
+        manifest(dest);inspect_review(dest)
+        if destination.exists():raise InputError('Le dossier exporté existe déjà')
+        dest.rename(destination)
+        return {'directory':str(destination),'index':str(destination/'index.html'),
+                'files':sum(p.is_file() for p in destination.rglob('*')),'purpose':'dossier de revue'}
+    except (InputError,OSError,ValueError,KeyError,TypeError) as exc:
+        raise InputError(f'Export interrompu : {exc}. Copie de préparation conservée : {dest}') from exc

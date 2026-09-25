@@ -4,7 +4,6 @@ The numbers below are fixed before any solve. The material is fictional.
 DKT and S6 decks are not reused.
 """
 from pathlib import Path
-import json
 import subprocess
 
 from .model import InputError

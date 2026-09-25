@@ -1,17 +1,15 @@
 from dataclasses import replace
-import json
-from pathlib import Path
 import subprocess
 import numpy as np
 import pytest
-from shapely.geometry import box, Point, Polygon
+from shapely.geometry import box, Point
 from oxypanel.model import InputError
 from oxypanel.mechanical_case import (MechanicalCase, Loads, Material, MeshSettings, Resources,
                                      read_geometry, read_json, write_json, file_digest)
-from oxypanel.mechanical_decks import quadratic_mesh, constraint_rows, nodal_tractions, write_case_decks
+from oxypanel.mechanical_decks import quadratic_mesh, constraint_rows, nodal_tractions
 from oxypanel.mechanical_results import balance, aster_table, calculix_external_forces
-from oxypanel.mechanical_study import navier_reference, sample_fields, verified_json, compare_studies
-from oxypanel.mechanical import physical_digest, manifest, run_case
+from oxypanel.mechanical_study import navier_reference, sample_fields, verified_json
+from oxypanel.mechanical import physical_digest, manifest
 from oxypanel.units import metres_to_mm, pascals_to_MPa, mass_kg
 from oxypanel.solver_runner import execute
 

@@ -85,11 +85,15 @@ def result_payload(folder):
     payload = mesh_payload(mesh,fields,run['solver'],t)
     if not math.isclose(payload['stress']['max_MPa'],run['results']['max_von_mises_MPa'],rel_tol=1e-8,abs_tol=1e-10):
         raise InputError('Le maximum de contraintes 3D diffère du rapport')
+    context = {'status':'unavailable', 'reason':'Appuis et charges détaillés absents du manifeste historique.'}
+    if 'decks/loads.json' in tracked:
+        from .view_loads import load_context
+        context = load_context(case, mesh, read_json(projects.local_file(folder, 'decks/loads.json')), run['solver'], mass)
     from .mechanical_limits import assess_limits
     displacement=vectors(list(fields['displacements_mm'].values()),3)
     assessment=assess_limits(case.get('material',{}),case['loads'],t,payload['stress']['max_MPa'],float(np.max(np.abs(displacement[:,2]))))
     return {**payload, 'kind':'result', 'width_mm':case['width_mm'], 'height_mm':case['height_mm'],
-            'model_assessment':assessment,
+            'model_assessment':assessment, 'load_context':context,
             'thickness_mm':t, 'mass_kg':mass, 'weight_N':mass*STANDARD_GRAVITY,
             'weight_reference_m_s2':STANDARD_GRAVITY,
             'self_weight_force_N':[mass*g for g in case['loads']['gravity_m_s2']],
@@ -122,7 +126,7 @@ def project_view(root, panel, run_id=None):
             projects.assert_result_binding(root, project, record, verified_json(folder, 'run.json'))
         payload = result_payload(folder)
         config = digest({'settings':project['settings'],'mechanical':project['mechanical']})
-        return {'schema_version':1, **payload, 'panel':panel, 'run_id':run_id,
+        return {'schema_version':1, **payload, 'panel':panel, 'run_id':run_id, 'revision_id':record['revision'],
                 'current':not project['dirty'] and record['revision']==project['active_revision'] and record['configuration_sha256']==config,
                 'study_level':level, 'numerical_status':study_status or payload['numerical_status']}
     revisions = [r for r in project['revisions'] if r['id']==project['active_revision']]
@@ -141,7 +145,7 @@ def project_view(root, panel, run_id=None):
     polygons = [g] if g.geom_type=='Polygon' else list(g.geoms)
     def ring(r):return [[float(x),float(height-y)] for x,y in r.coords]
     mass = g.area*s['thickness_mm']*s['density_kg_m3']*1e-9
-    return {'schema_version':1, 'kind':'geometry', 'panel':panel, 'current':not project['dirty'],
+    return {'schema_version':1, 'kind':'geometry', 'panel':panel, 'revision_id':revision['id'], 'current':not project['dirty'],
             'width_mm':s['panel_width_mm'], 'height_mm':height, 'thickness_mm':s['thickness_mm'],
             'mass_kg':mass, 'weight_N':mass*STANDARD_GRAVITY, 'weight_reference_m_s2':STANDARD_GRAVITY,
             'polygons':[{'outer':ring(p.exterior),'holes':[ring(h) for h in p.interiors]} for p in polygons]}

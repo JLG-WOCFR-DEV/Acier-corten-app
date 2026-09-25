@@ -5,7 +5,7 @@ from shapely import wkt, affinity
 from shapely.geometry import Point, LineString, Polygon, box
 from shapely.ops import unary_union
 from . import projects
-from .geometry import analyze
+from .geometry import analyze, polygons
 from .model import InputError
 from .mechanical_case import number, read_json, write_json, file_digest, strict
 from .model import Settings
@@ -20,7 +20,19 @@ def position(value,settings):
 def transform_panel(geometry, settings, operation, parameters):
     """Change one panel in its own plane. Plate thickness is not an input."""
     bounds=box(0,0,settings.panel_width_mm,settings.panel_height_mm)
-    if operation=='bridge':
+    if operation=='simplify_contours':
+        tolerance=number(parameters.get('tolerance_mm'),'tolérance de simplification',.001,.15)
+        changed=geometry.simplify(tolerance,preserve_topology=True)
+        topology=lambda g:sorted(len(p.interiors) for p in polygons(g))
+        if topology(changed)!=topology(geometry):raise InputError('La simplification modifierait les régions ou évidements')
+        if any(abs(a-b)>1e-9 for a,b in zip(changed.bounds,geometry.bounds)):
+            raise InputError('La simplification modifierait les dimensions extérieures')
+        deviation=geometry.boundary.hausdorff_distance(changed.boundary)
+        if not changed.is_valid or deviation>tolerance+1e-9:
+            raise InputError('Simplification invalide ou écart de contour excessif')
+        if changed.symmetric_difference(geometry).area>geometry.area*.001:
+            raise InputError('La simplification modifierait plus de 0,1 % de la surface métallique')
+    elif operation=='bridge':
         start=position(parameters.get('start'),settings);end=position(parameters.get('end'),settings)
         width=number(parameters.get('width_mm'),'largeur de pont',.01,min(settings.panel_width_mm,settings.panel_height_mm)/4)
         if start==end:raise InputError('Deux points distincts sont nécessaires')
@@ -45,6 +57,13 @@ def transform_panel(geometry, settings, operation, parameters):
     return changed
 
 
+def change_metrics(before, after):
+    vertices=lambda g:sum(len(r.coords)-1 for p in polygons(g) for r in [p.exterior,*p.interiors])
+    return {'boundary_deviation_mm':before.boundary.hausdorff_distance(after.boundary),
+            'vertices_before':vertices(before),'vertices_after':vertices(after),
+            'difference_fraction_of_metal':before.symmetric_difference(after).area/before.area}
+
+
 def _geometry_change(root, panel, operation, parameters):
     root,project=projects.load(root);revision,folder,report=projects.active(root,project)
     if type(panel) is not int or not 1<=panel<=len(report['panels']):raise InputError('Panneau inconnu')
@@ -62,6 +81,7 @@ def preview(root, panel, operation, parameters):
         svg = write_svg(Path(tmp)/'preview.svg', changed, settings.panel_width_mm, settings.panel_height_mm)
     before, after = analyze(geometry, settings), analyze(changed, settings)
     return {'schema_version':1,'purpose':'transient_preview_not_a_revision','base_revision':revision['id'],
+            'change_metrics':change_metrics(geometry,changed),
             'panel':panel,'operation':operation,'parameters':parameters,'difference_area_mm2':difference,
             'added_metal_mm2':changed.difference(geometry).area,'removed_metal_mm2':geometry.difference(changed).area,
             'before':before,'after':after,'preview_svg':svg,'persisted':False}
@@ -78,6 +98,7 @@ def _propose(root,panel,operation,parameters):
     (dest/'geometry.wkt').write_text(changed.wkt)
     write_svg(dest/'preview.svg',changed,settings.panel_width_mm,settings.panel_height_mm)
     data={'schema_version':1,'id':identifier,'base_revision':revision['id'],'base_source_sha256':project['source']['sha256'],
+          'change_metrics':change_metrics(geometry,changed),
           'panel':panel,'operation':operation,'parameters':parameters,'difference_area_mm2':difference,
           'added_metal_mm2':changed.difference(geometry).area,'removed_metal_mm2':geometry.difference(changed).area,
           'before':analyze(geometry,settings),'after':analyze(changed,settings),'geometry_sha256':file_digest(dest/'geometry.wkt'),

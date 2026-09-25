@@ -5,7 +5,7 @@ import {resultGeometry} from '../src/plateGeometry.ts';
 import {captureLayout,clipKeeps,clipSpecification,deformedBounds,formatProbe,frameDistance,inspectionFilename,inspectionRecord,parseViewPreference,probeFromVertices,probeMesh,serializeViewPreference,viewPose} from '../src/inspection.ts';
 
 const triangle = {
-  kind: 'result', panel: 1, current: true, run_id: 'run-a', width_mm: 10, height_mm: 10, thickness_mm: 2,
+  kind: 'result', panel: 1, current: true, revision_id: 'rev-3', run_id: 'run-a', width_mm: 10, height_mm: 10, thickness_mm: 2,
   mass_kg: 0.001, weight_N: 0.01, solver: 'aster', numerical_status: 'satisfactory',
   positions_mm: [[0, 0, 0], [10, 0, 0], [0, 10, 0]], triangles: [[0, 1, 2]],
   displacements_mm: [[0, 0, 0], [0, 0, 10], [0, 0, 20]],
@@ -138,8 +138,12 @@ test('the annotated capture keeps the legend below the view and names the calcul
     projection: 'orthographic', scale: 1, reference: true, clipAxis: 'x', clipPositionMm: 3.5,
     field: 'stress', shownMax: 12, physicalMax: 12,
   });
+  assert.match(inspectionRecord({...triangle,current:false},{projection:'orthographic',scale:1,reference:false,clipAxis:'x',clipPositionMm:3.5,field:'stress',shownMax:12,physicalMax:12}).lines.join(' '),/ancienne configuration/);
+  const loadRecord=inspectionRecord({...triangle,load_context:{status:'available',support:'clamped_bottom',pressure_MPa:-.1,gravity_force_N:[0,0,0]}},{projection:'orthographic',scale:1,reference:false,showLoads:true,clipAxis:'z',clipPositionMm:0,field:'stress',shownMax:12,physicalMax:12});
+  assert.match(loadRecord.lines.join(' '),/pression violette -0,1 MPa/);
+  assert.match(loadRecord.lines.join(' '),/sans échelle de force/);
   const text = record.lines.join('\n');
-  for (const part of ['run-a', 'panneau 1', 'Code_Aster', 'Satisfaisant', 'mm', 'MPa', '×1', 'orthographique', 'X = 3,5', 'pas un pli permanent', 'Faces DKT de test']) {
+  for (const part of ['run-a', 'rev-3', 'configuration courante', 'masse 0,001 kg', 'poids de référence 0,01 N', 'panneau 1', 'Code_Aster', 'Satisfaisant', 'mm', 'MPa', '×1', 'orthographique', 'X = 3,5', 'pas un pli permanent', 'Faces DKT de test']) {
     assert.match(text, new RegExp(part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   }
   const layout = captureLayout(640, 480, record.lines.length);

@@ -15,12 +15,11 @@ from .model import InputError, Settings
 from .patterns import (
     PRIVACY_FRONDS, PRIVACY_LEAVES, _foliage_centers, _foliage_opening, cut_pattern, normalize,
 )
-from .projects import new_project
 from .svg import write_svg
 
-ROOT = Path(__file__).resolve().parents[2]
-EXAMPLES = ROOT / 'examples'
-CATALOG_PATH = ROOT / 'desktop' / 'src' / 'privacyTrials.json'
+from .motif_catalog import CATALOG_PATH, SOURCES, find_entry, legacy_entries, open_motif
+
+EXAMPLES = SOURCES
 
 SPARSE = {
     'kind': 'foliage', 'motif': 'leaves', 'margin_mm': 90, 'pitch_mm': 240, 'row_pitch_mm': 360,
@@ -147,7 +146,7 @@ def catalog_entries():
     ]
 
 
-def write_sources(dest=EXAMPLES):
+def write_sources(dest=Path('examples')):
     dest = Path(dest)
     drawn = build()
     width, height = 900, 1800
@@ -162,20 +161,23 @@ def write_sources(dest=EXAMPLES):
     return files
 
 
-def write_catalog(path=CATALOG_PATH):
+def write_catalog(path):
+    """Explicit legacy export only; never overwrite the packaged canonical catalog."""
     path = Path(path)
     path.write_text(json.dumps(catalog_entries(), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return path
 
 
-def load_catalog(path=CATALOG_PATH):
+def load_catalog(path=None):
+    if path is None or Path(path) == CATALOG_PATH:
+        return legacy_entries('trial')
     rows = json.loads(Path(path).read_text(encoding='utf-8'))
     if not isinstance(rows, list) or not rows:
         raise InputError('Catalogue de brise-vue illisible')
     return rows
 
 
-def source_for(trial_id, examples=EXAMPLES, catalog=CATALOG_PATH):
+def source_for(trial_id, examples=EXAMPLES, catalog=None):
     matches = [row for row in load_catalog(catalog) if row.get('id') == trial_id]
     if len(matches) != 1:
         raise InputError('Brise-vue d’essai inconnu')
@@ -187,12 +189,5 @@ def source_for(trial_id, examples=EXAMPLES, catalog=CATALOG_PATH):
 
 
 def open_trial(folder, trial_id):
-    trial, source = source_for(trial_id)
-    settings = {
-        'panel_width_mm': trial['panelWidthMm'],
-        'panel_height_mm': trial['panelHeightMm'],
-        'panels': trial['panels'],
-        'gap_mm': 30,
-        'thickness_mm': 3,
-    }
-    return new_project(folder, source, settings)
+    row = find_entry(kind='trial', legacy_id=trial_id)
+    return open_motif(folder, row['id'])

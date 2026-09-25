@@ -48,7 +48,7 @@ bash scripts/install-pilot.sh "$HOME/.local/acier-corten"
 "$HOME/.local/acier-corten/bin/acier-corten" doctor
 ```
 
-Il installe le paquet sans lien éditable vers le dépôt et ne lance pas `docker pull`.
+Il installe le paquet sans lien éditable vers le dépôt et ne lance pas `docker pull`. Chaque version possède son environnement sous `releases/` ; `current` sélectionne la version active après contrôle. Utiliser `acier-corten installation-list --prefix PREFIXE` et `acier-corten installation-activate --prefix PREFIXE` pour inspecter les versions et revenir explicitement à la précédente. Un ancien préfixe direct n’est pas migré en place : choisir un nouveau préfixe. Les projets ne sont pas modifiés par cette activation.
 
 Si `python3` est antérieur à 3.12, utiliser l'image Docker ou un interpréteur compatible déjà installé. Ne pas remplacer le Python système.
 

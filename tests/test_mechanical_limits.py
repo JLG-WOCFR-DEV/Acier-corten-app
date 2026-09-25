@@ -1,7 +1,7 @@
 from dataclasses import replace
 import pytest
-from oxypanel.mechanical_case import Material,Loads,MechanicalCase,digest,write_json
-from oxypanel.mechanical_limits import assess_limits,limits_from_result,limits_html
+from oxypanel.mechanical_case import Material,Loads,MechanicalCase,digest
+from oxypanel.mechanical_limits import assess_limits,limits_from_result
 from oxypanel.model import InputError
 
 

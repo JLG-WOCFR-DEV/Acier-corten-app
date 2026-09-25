@@ -21,9 +21,14 @@ import shapely
 from shapely import wkt, affinity
 from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
+from .mesh_diagnostics import triangle_defects, write_defect_report
 
 
-def run(source, out, size, height, local_size=None, refine_distance=20., algorithm=6, max_triangles=200000):
+def run(source, out, size, height, local_size=None, refine_distance=20., algorithm=6, max_triangles=200000, size_source_policy='legacy'):
+    if size_source_policy not in ('legacy', 'background_field'):
+        raise ValueError('Politique de taille Gmsh inconnue')
+    if size_source_policy == 'background_field' and local_size is None:
+        raise ValueError('Le champ de taille explicite exige local_size_mm')
     g = wkt.loads(Path(source).read_text())
     if not isinstance(g,Polygon) or not g.is_valid:
         raise ValueError("Le maillage pilote requiert une seule région métallique valide.")
@@ -65,6 +70,10 @@ def run(source, out, size, height, local_size=None, refine_distance=20., algorit
         gmsh.option.setNumber("Mesh.MeshSizeMin",min(0.5,size/10))
         gmsh.option.setNumber("Mesh.ElementOrder",1)
         gmsh.option.setNumber("Mesh.MshFileVersion",2.2)
+        size_options = ('Mesh.MeshSizeExtendFromBoundary', 'Mesh.MeshSizeFromPoints', 'Mesh.MeshSizeFromCurvature')
+        if size_source_policy == 'background_field':
+            for name in size_options:
+                gmsh.option.setNumber(name, 0)
         if local_size is not None:
             if not np.isfinite(local_size) or not 0 < local_size <= size or not np.isfinite(refine_distance) or refine_distance <= 0:
                 raise ValueError('Raffinement local invalide')
@@ -102,6 +111,8 @@ def run(source, out, size, height, local_size=None, refine_distance=20., algorit
         quality.update({"nodes":len(nodes),"triangles":len(triangles),"seconds":time.perf_counter()-start,
             "gmsh_version":gmsh.__version__,"target_size_mm":size,
             'algorithm': algorithm, 'local_size_mm': local_size,
+            'size_source_policy': size_source_policy,
+            'size_source_options': {name: gmsh.option.getNumber(name) for name in size_options},
             'timings': {'geometry_seconds': geometry_seconds, 'generation_seconds': generation_seconds, 'checks_seconds': checks_seconds},
             "scope":"Maillage linéaire expérimental ; aucune convergence mécanique déduite."})
         serialization_start = time.perf_counter()
@@ -112,6 +123,8 @@ def run(source, out, size, height, local_size=None, refine_distance=20., algorit
         quality['timings']['serialization_seconds'] = time.perf_counter() - serialization_start
         quality['seconds'] = time.perf_counter() - start
         (out/"quality.json").write_text(json.dumps(quality,indent=2))
+        if not quality['passed_basic_checks']:
+            write_defect_report(out/'defects.html',g,quality['triangle_defects'])
         print(json.dumps(quality))
     finally:
         gmsh.finalize()
@@ -135,12 +148,14 @@ def check_triangles(nodes, triangles, geometry):
     shapely.prepare(geometry)
     covered = shapely.covers(geometry, polys)
     outside = float(shapely.area(shapely.difference(polys[~covered], geometry)).sum())
-    centroids_outside = int(np.count_nonzero(~shapely.covers(geometry, shapely.centroid(polys))))
+    outside_centroids = ~shapely.covers(geometry, shapely.centroid(polys))
+    centroids_outside = int(np.count_nonzero(outside_centroids))
     shape = np.divide(4 * np.sqrt(3) * np.abs(signed_area), (lengths**2).sum(axis=1), out=np.zeros(len(triangles)), where=(lengths**2).sum(axis=1)>0)
     relative = abs(mesh_area - geometry.area) / geometry.area
     return {'mesh_area_mm2': mesh_area, 'geometry_area_mm2': geometry.area, 'relative_area_error': relative,
         'area_outside_metal_mm2': outside, 'centroids_outside_metal': centroids_outside,
         'minimum_angle_deg': minimum, 'degenerate_or_inverted': degenerate,
+        'triangle_defects': triangle_defects(points, triangles, angles, signed_area, outside_centroids),
         'shape_quality_percentiles': dict(zip(('min', 'p05', 'median'), np.quantile(shape, [0, .05, .5]).tolist())),
         'passed_basic_checks': bool(relative < 1e-7 and outside < max(1e-6, geometry.area*1e-9) and not centroids_outside and not degenerate and minimum > 1)}
 
@@ -154,7 +169,8 @@ if __name__ == "__main__":
     p.add_argument('--refine-distance', type=float, default=20.)
     p.add_argument('--algorithm', type=int, choices=(5,6), default=6)
     p.add_argument('--max-triangles', type=int, default=200000)
+    p.add_argument('--size-source-policy', choices=('legacy','background_field'), default='legacy')
     a = p.parse_args()
     if a.size <= 0:
         p.error("size doit être positif")
-    run(a.source,a.out,a.size,a.height,a.local_size,a.refine_distance,a.algorithm,a.max_triangles)
+    run(a.source,a.out,a.size,a.height,a.local_size,a.refine_distance,a.algorithm,a.max_triangles,a.size_source_policy)

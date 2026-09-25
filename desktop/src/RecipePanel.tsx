@@ -33,7 +33,7 @@ export default function RecipePanel({recipe,path,panel,correction,points,native,
     <div className="form-pair"><button disabled={!native||busy||!usable||!draftDirty} onClick={()=>perform({operation:'update_recipe_step',path,step:chosen.id,parameters:draft})}>Enregistrer les paramètres</button><button disabled={!draftDirty} onClick={()=>setDraft(draftFromStep(chosen))}>Abandonner le brouillon</button></div>
    </div>}
    <p className="helper">Sortie désignée : {recipe.output_ready?'prête':'indisponible'}. {recipe.output_reason??''}</p>
-   <button className="full" disabled={!native||busy||!usable} onClick={()=>perform({operation:'add_recipe_step',path,panel,correction,parameters})}>Ajouter l’opération courante</button>
+   <button className="full" disabled={!native||busy||!usable||correction==='simplify_contours'} onClick={()=>perform({operation:'add_recipe_step',path,panel,correction,parameters})}>Ajouter l’opération courante</button>{correction==='simplify_contours'&&<p>Pour cette simplification, utilisez « Prévisualiser la proposition », puis « Appliquer et réanalyser ».</p>}
    <div className="form-pair"><button disabled={!native||busy||!usable||!(recipe.history_cursor>0)} onClick={()=>perform({operation:'undo_recipe',path,direction:-1})}>Recette précédente</button><button disabled={!native||busy||!usable||recipe.history_cursor>=recipe.history_length-1} onClick={()=>perform({operation:'undo_recipe',path,direction:1})}>Recette suivante</button></div>
    <button className="primary full" disabled={!native||busy||!usable||!recipe.output_ready} onClick={()=>perform({operation:'apply_recipe',path})}>Appliquer la sortie et réanalyser</button>
   </>}

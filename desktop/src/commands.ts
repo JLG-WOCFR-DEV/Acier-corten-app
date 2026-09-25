@@ -30,13 +30,22 @@ export function clampPanelWidth(value: number, viewport: number, role: 'paramete
 export function readPanelWidths(raw: string | null, viewport: number) {
   try {
     const value = JSON.parse(raw ?? '')
-    return {
+    return fitPanelWidths({
       parameters: clampPanelWidth(value.parameters, viewport, 'parameters'),
       inspection: clampPanelWidth(value.inspection, viewport, 'inspection'),
-    }
+    },viewport)
   } catch {
-    return {parameters: clampPanelWidth(270, viewport, 'parameters'), inspection: clampPanelWidth(290, viewport, 'inspection')}
+    return fitPanelWidths({parameters:270,inspection:290},viewport)
   }
+}
+
+export function fitPanelWidths(value:{parameters:number;inspection:number}, viewport:number) {
+  const parameters=clampPanelWidth(value.parameters,viewport,'parameters');
+  const inspection=clampPanelWidth(value.inspection,viewport,'inspection');
+  const excess=Math.max(0,parameters+inspection-Math.max(420,viewport-356));
+  const takeLeft=Math.min(parameters-220,Math.ceil(excess/2));
+  const takeRight=Math.min(inspection-200,excess-takeLeft);
+  return {parameters:parameters-takeLeft-Math.max(0,excess-takeLeft-takeRight),inspection:inspection-takeRight};
 }
 
 export const PANEL_BREAKPOINT = 1050

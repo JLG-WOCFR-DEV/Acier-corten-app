@@ -4,6 +4,8 @@ Application locale de conception de panneaux ajourés et **moteur mécanique exp
 
 - [Roadmap détaillée IA / effort et état de chaque tâche](PLAN_EXECUTION.md)
 - [Bilan mesuré et limites restantes](BILAN_EXECUTION.md)
+- [Bilan du lot professionnel du 25 septembre et vérifications](docs/implementation/PRO67_RELEASE_REVIEW_2026-09-25.md)
+- [Roadmap professionnelle et affectation IA/effort](docs/product/PLAN_IA_EFFORT_2026-09-25.md)
 - [Premier bilan consolidé et corrections du 23 septembre](docs/implementation/BILAN_2026-09-23.md)
 - [Prochaine roadmap pour Grok 4.7](ROADMAP_GROK_4_7_SUITE.md) et [prompt de reprise](GROK_START.md)
 - [Protocole mécanique et conventions](docs/mechanics/PROTOCOL.md)
@@ -47,7 +49,7 @@ Le binaire embarque l'interface et appelle le worker Python distinct. `ACIER_COR
 
 Pour garder la cause de chaque échec, lancer `bash scripts/debug-desktop.sh`. Le fichier `artifacts/debug/desktop.log` reçoit une ligne par opération, avec le message du worker. Dans la fenêtre, **Journal** ou Alt+D affiche la même trace. Alt+D ne s’active pas pendant la saisie dans un champ. Le lanceur Linux utilise le contournement XWayland/DMA-BUF vérifié sur le poste de référence, uniquement pour le processus de l'application. Les variables peuvent être définies explicitement si un autre environnement graphique est validé.
 
-Parcours : **Nouveau** → choisir un SVG/DXF/PNG/JPEG et un dossier parent → régler les dimensions et 1–3 panneaux → **Analyser** → **Configuration mécanique** → enregistrer → choisir le solveur → lancer → **Résultats** → rapport / export. Une étude de convergence utilise trois niveaux, puis un quatrième si nécessaire. Un calcul isolé n'évalue pas la convergence.
+Parcours intégré : **Bibliothèque** → choisir un motif visuel, son épaisseur et sa densité → **Utiliser ce motif** → copie locale automatique sans sélecteur de fichier ni de dossier. Pour une source personnelle, **Importer mon fichier…** propose SVG/DXF/PNG/JPEG et un dossier parent. Puis régler les dimensions et 1–3 panneaux → **Analyser** → **Configuration mécanique** → enregistrer → choisir le solveur → lancer → **Résultats** → rapport / export. Une étude de convergence utilise trois niveaux, puis un quatrième si nécessaire. Un calcul isolé n'évalue pas la convergence.
 
 Dans **Résultats & historique**, choisir **3D · masse & contraintes**, puis un calcul. La tôle conserve ses évidements et son épaisseur ; rotation, zoom, vues des deux faces, maillage et amplification explicite des déplacements sont disponibles. Le survol indique la contrainte de von Mises en MPa. La masse (kg) et le poids de référence (N à 9,80665 m/s²) sont affichés ensemble. Le poids propre effectivement appliqué est indiqué séparément : aucune charge n’est ajoutée implicitement. [Conventions et vérifications de la vue 3D](docs/mechanics/VUE_3D.md).
 
@@ -57,12 +59,44 @@ Les corrections se trouvent dans **Corrections locales réversibles** : saisir l
 
 Les projets conservent source copiée, réglages, révisions, calculs et empreintes dans leur propre dossier. Les exports sont des dossiers de revue avec DXF séparés, aperçu d'ensemble, matière expérimentale, épaisseur, quantités, rapports et manifeste. Les règles atelier restent à renseigner et confirmer.
 
+Ouvrir `index.html` dans le dossier exporté pour consulter le plan coté, les pièces et les rapports associés. Conserver le dossier complet lors d’un déplacement. La commande `acier-corten review-inspect --package /chemin/du/dossier` contrôle ses fichiers et la concordance entre géométrie, pièces et calculs sans dépendre du projet d’origine.
+
+### Sauvegarde complète du projet
+
+Dans **Outils & commandes**, utiliser **Sauvegarder le projet complet…** ou **Restaurer une sauvegarde complète…**. Enregistrer les réglages avant la sauvegarde. Le dossier de revue est destiné à la consultation ; la sauvegarde ZIP conserve les fichiers du projet, ses révisions, copies de saisie et calculs.
+
+```bash
+acier-corten project-backup --project /chemin/projet --out /chemin/sauvegardes/projet.acier.zip
+acier-corten project-backup-inspect --archive /chemin/sauvegardes/projet.acier.zip
+acier-corten project-restore --archive /chemin/sauvegardes/projet.acier.zip --out /chemin/nouveau-projet
+```
+
+La destination doit être nouvelle et la sauvegarde doit être extérieure au projet. Les empreintes et tailles sont vérifiées avant publication ; les verrous de processus sont exclus. Un fichier supplémentaire, absent ou modifié dans l’archive provoque un refus. Les liens symboliques sont refusés. Limites : 20 000 fichiers, 1 Gio par fichier et 4 Gio de données décompressées. Une préparation interrompue est conservée au chemin indiqué dans l’erreur.
+
+La restauration conserve les statuts scientifiques. Une archive intacte ne prouve pas la validité mécanique de son contenu. Un projet d’une version future reste conservé et doit être ouvert avec une version compatible ; aucune migration automatique ni mise à jour du programme n’est exécutée. Worker installé et restauration hors dépôt vérifiés ; dialogues de sauvegarde/restauration Tauri encore à recetter.
+
+
 Un préfixe pilote sépare l’exécution du `.venv` de développement. Il n’est pas un installateur signé.
 
 ```sh
+bash scripts/build-desktop.sh
 bash scripts/install-pilot.sh /chemin/prefixe
 /chemin/prefixe/bin/acier-corten doctor
 ```
+
+La construction écrit une preuve `acier-corten-desktop.build.json` à côté du binaire : empreintes de ses sources, ressources et fichiers frontend compilés. L’installateur refuse un binaire modifié, sans preuve ou construit à partir d’autres sources. Reconstruire après toute modification de l’interface. Cette vérification de concordance ne constitue ni une signature de distribution ni une recette graphique. Le manifeste installé conserve cette preuve. Si aucun binaire n’a été construit, une première installation du seul worker reste possible ; une ancienne interface déjà installée ne sera pas conservée silencieusement en l’absence de son remplacement.
+
+L’installation est désormais versionnée : chaque préparation reste sous `PREFIXE/releases/release-…`, à son emplacement définitif. Le sélecteur `current` bascule uniquement après vérification de l’interface, du worker et de l’inventaire. Une installation interrompue ne remplace pas la version active. Les anciens préfixes directs sont conservés : choisir un nouveau préfixe versionné, sans déplacer leur environnement Python.
+
+```sh
+/chemin/prefixe/bin/acier-corten installation-list --prefix /chemin/prefixe
+# Revenir explicitement à la version précédente :
+/chemin/prefixe/bin/acier-corten installation-activate --prefix /chemin/prefixe
+# Ou sélectionner un identifiant indiqué par installation-list :
+/chemin/prefixe/bin/acier-corten installation-activate --prefix /chemin/prefixe --release release-IDENTIFIANT
+```
+
+Relancer `scripts/install-pilot.sh` sur un préfixe versionné prépare une nouvelle version indépendante. Les anciennes versions ne sont pas effacées automatiquement. Les projets restent à leur place ; sauvegarder leur version avant changement de logiciel. Le retour du programme ne convertit pas un projet plus récent dans un ancien format. Deux constructions peuvent annoncer `0.1.0` et sont alors distinguées par leurs identifiants et empreintes.
 
 Le lanceur désigne explicitement le Python du préfixe. Une image Docker absente est signalée et n’est pas téléchargée. Les projets restent dans leurs dossiers. L’aperçu navigateur (`npm --prefix desktop run dev`) est en lecture seule : les opérations de fichiers et calculs utilisent l’application Tauri.
 

@@ -1,14 +1,17 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultThicknesses, measuredPoints, thicknessErrors, comparisonMatches, exportCapture} from '../src/variantForm.ts';
+import {defaultThicknesses, measuredPoints, thicknessErrors, comparisonMatches, exportCapture, variantMetric} from '../src/variantForm.ts';
 
 test('a comparison is displayed only for the requested batch and both selected variants',()=>{
- const loaded={study_id:'lot-a',index_a:1,index_b:2};
- assert.equal(comparisonMatches(loaded,'lot-a',1,2),true);
- assert.equal(comparisonMatches(loaded,'lot-b',1,2),false);
- assert.equal(comparisonMatches(loaded,'lot-a',1,3),false);
- assert.equal(comparisonMatches(loaded,'lot-a',2,1),false);
- assert.equal(comparisonMatches(null,'lot-a',1,2),false);
+ const signature='a'.repeat(64);
+ const loaded={study_id:'lot-a',index_a:1,index_b:2,result_signature_sha256:signature};
+ assert.equal(comparisonMatches(loaded,'lot-a',1,2,signature),true);
+ assert.equal(comparisonMatches(loaded,'lot-b',1,2,signature),false);
+ assert.equal(comparisonMatches(loaded,'lot-a',1,3,signature),false);
+ assert.equal(comparisonMatches(loaded,'lot-a',2,1,signature),false);
+ assert.equal(comparisonMatches(null,'lot-a',1,2,signature),false);
+ assert.equal(comparisonMatches(loaded,'lot-a',1,2,'b'.repeat(64)),false);
+ assert.equal(comparisonMatches(loaded,'lot-a',1,2),false);
 });
 
 test('default thicknesses are the four requested gauges',()=>{
@@ -30,6 +33,9 @@ test('a displayed comparison can be recorded without turning the picture into a 
  assert.ok(capture);
  assert.equal(capture.field,'stress');
  assert.equal(capture.range,'commune');
+ assert.equal(exportCapture(shown,null,'yield',1,true).range,'rapport fixe 0 à 2');
+ assert.equal(exportCapture(shown,null,'yield',1,true).local_scale,false);
+ assert.equal(exportCapture(shown,null,'metal',1,true).range,'sans échelle');
  assert.equal(capture.variants[0].min_uz_mm,-0.2);
  assert.equal(exportCapture({superposition_allowed:false,variants:shown.variants},null,'stress',1,false),null);
  assert.equal(exportCapture(shown,null,'inconnu',1,false),null);
@@ -43,4 +49,10 @@ test('curves keep only calculated finite points',()=>{
   {status:'completed',thickness_mm:1.5,mass_kg:1.5,missing_reason:null},
  ];
  assert.deepEqual(measuredPoints(rows,'mass_kg'),[{thickness:1.5,value:1.5},{thickness:3,value:3}]);
+});
+
+test('table cells and curves cannot resurrect scalar values from refused attempts',()=>{
+ for(const row of [{status:'failed',mass_kg:9},{status:'completed',missing_reason:'preuve modifiée',mass_kg:9},{status:'completed',mass_kg:NaN}])assert.equal(variantMetric(row,'mass_kg'),null);
+ assert.equal(variantMetric({status:'completed',max_von_mises_MPa:0},'max_von_mises_MPa'),0);
+ assert.deepEqual(measuredPoints([{status:'completed',thickness_mm:NaN,mass_kg:9},{status:'completed',thickness_mm:0,mass_kg:9}],'mass_kg'),[]);
 });

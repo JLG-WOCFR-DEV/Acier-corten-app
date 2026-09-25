@@ -1,0 +1,52 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__ test_variant_current_configuration_includes_solver_refinement[auto-force] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-8/test_variant_current_configura0')
+initial = 'auto', changed = 'force'
+
+    @pytest.mark.parametrize('initial,changed',[('auto','force'),('force','auto')])
+    def test_variant_current_configuration_includes_solver_refinement(tmp_path,initial,changed):
+        from oxypanel import variant_study
+        from test_variant_study import prepared
+        root=prepared(tmp_path)
+        project=projects.snapshot(root)['project']
+        mechanics={**project['mechanical'],'aster_postprocessing':initial}
+        projects.configure(root,project['settings'],mechanics,project['raster'])
+        response=variant_study.create_from_project(root,1,'aster','run',[1,3])
+        key=response['variant_study_id']
+        row=lambda snapshot:next(s for s in snapshot['variant_studies'] if s['id']==key)
+        assert row(response)['configuration_matches_active']
+        frozen=(root/'variant-studies'/key/'study.json').read_bytes()
+        projects.configure(root,project['settings'],{**mechanics,'aster_postprocessing':changed},project['raster'])
+>       assert not row(projects.snapshot(root))['configuration_matches_active']
+E       assert not True
+
+tests/test_aster_refinement.py:86: AssertionError
+__ test_variant_current_configuration_includes_solver_refinement[force-auto] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-8/test_variant_current_configura1')
+initial = 'force', changed = 'auto'
+
+    @pytest.mark.parametrize('initial,changed',[('auto','force'),('force','auto')])
+    def test_variant_current_configuration_includes_solver_refinement(tmp_path,initial,changed):
+        from oxypanel import variant_study
+        from test_variant_study import prepared
+        root=prepared(tmp_path)
+        project=projects.snapshot(root)['project']
+        mechanics={**project['mechanical'],'aster_postprocessing':initial}
+        projects.configure(root,project['settings'],mechanics,project['raster'])
+        response=variant_study.create_from_project(root,1,'aster','run',[1,3])
+        key=response['variant_study_id']
+        row=lambda snapshot:next(s for s in snapshot['variant_studies'] if s['id']==key)
+        assert row(response)['configuration_matches_active']
+        frozen=(root/'variant-studies'/key/'study.json').read_bytes()
+        projects.configure(root,project['settings'],{**mechanics,'aster_postprocessing':changed},project['raster'])
+>       assert not row(projects.snapshot(root))['configuration_matches_active']
+E       assert not True
+
+tests/test_aster_refinement.py:86: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_aster_refinement.py::test_variant_current_configuration_includes_solver_refinement[auto-force]
+FAILED tests/test_aster_refinement.py::test_variant_current_configuration_includes_solver_refinement[force-auto]
+2 failed, 12 deselected in 0.57s

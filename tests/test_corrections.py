@@ -134,3 +134,49 @@ def test_hole_removal_and_thickening_are_bounded(tmp_path):
     assert 0<local['added_metal_mm2']<2000
     with pytest.raises(InputError):corrections.propose(root,1,'thicken',{'center':[1000,80],'radius_mm':20,'amount_mm':3})
     with pytest.raises(InputError):corrections.propose(root,1,'remove_hole',{'center':[0,0]})
+
+
+def test_contour_simplification_proposal_preserves_original_and_restores_exactly(tmp_path):
+    from shapely import wkt
+    root=tmp_path/'ramures'
+    projects.new_project(root,Path('examples/atelier-ramures.svg'),{'panel_width_mm':900,'panel_height_mm':1800,'thickness_mm':3})
+    initial=projects.analyze_project(root);before=_panel_wkt(initial,1)
+    source_hash=initial['project']['source']['sha256']
+    proposal=corrections.propose(root,1,'simplify_contours',{'tolerance_mm':.05})
+    assert proposal['purpose']=='proposal_only_not_applied'
+    assert projects.snapshot(root)['project']['source']['sha256']==source_hash
+    assert _panel_wkt(projects.snapshot(root),1)==before
+    metrics=proposal['change_metrics']
+    assert metrics['vertices_after']<metrics['vertices_before']
+    assert metrics['boundary_deviation_mm']<=.05+1e-9 and metrics['difference_fraction_of_metal']<=.001
+    applied=corrections.apply(root,proposal['id'])
+    assert applied['panels'][0]['dxf_roundtrip']['passed']
+    assert applied['panels'][0]['metrics']['holes']==initial['panels'][0]['metrics']['holes']
+    assert applied['project']['settings']['thickness_mm']==3
+    assert _panel_wkt(applied,1)!=before
+    restored=corrections.history(root,-1)
+    assert _panel_wkt(restored,1)==before and restored['project']['source']['sha256']==source_hash
+
+
+@pytest.mark.parametrize('tolerance',[None,True,0,-1,float('nan'),.151,2])
+def test_simplification_rejects_unbounded_parameters(tmp_path,tolerance):
+    from shapely.geometry import box
+    from oxypanel.model import Settings
+    with pytest.raises(InputError):corrections.transform_panel(box(0,0,100,200),Settings(panel_width_mm=100,panel_height_mm=200),'simplify_contours',{'tolerance_mm':tolerance})
+
+
+def test_simplification_refuses_noop():
+    from shapely.geometry import box
+    from oxypanel.model import Settings
+    with pytest.raises(InputError,match='ne change pas'):corrections.transform_panel(box(0,0,100,200),Settings(panel_width_mm=100,panel_height_mm=200),'simplify_contours',{'tolerance_mm':.05})
+
+
+def test_simplification_refuses_excessive_area_change_or_outer_dimensions():
+    from shapely.geometry import Point,Polygon
+    from oxypanel.model import Settings
+    settings=Settings(panel_width_mm=100,panel_height_mm=200)
+    with pytest.raises(InputError,match='0,1 %'):
+        corrections.transform_panel(Point(50,100).buffer(2,quad_segs=32),settings,'simplify_contours',{'tolerance_mm':.05})
+    outline=Polygon([(0,0),(100,0),(100,200),(50,200.01),(0,200),(0,0)])
+    with pytest.raises(InputError,match='dimensions'):
+        corrections.transform_panel(outline,settings,'simplify_contours',{'tolerance_mm':.05})

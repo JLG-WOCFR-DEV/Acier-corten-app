@@ -19,6 +19,7 @@ from .solver_runner import execute, IMAGES
 from .model import InputError
 from .dxf import write_dxf, read_dxf, compare
 from .svg import write_svg
+from .failure_diagnostics import MechanicalFailure, mesh_process_failure, mesh_quality_failure, prefixed, failure_html
 
 
 def physical_digest(case, geometry):
@@ -54,7 +55,7 @@ def write_report(out, data, title):
 <style>body{{font:16px system-ui;max-width:1050px;margin:40px auto;padding:0 24px;color:#233047;background:#f7f6f2}}h1{{color:#7b3e2b}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:20px}}table{{border-collapse:collapse;width:100%}}td,th{{padding:12px;text-align:left;border-bottom:1px solid #ccd0d5}}svg{{max-width:650px}}.notice{{border-left:4px solid #ad5838;padding:16px;background:#fff}}</style>
 <h1>{html.escape(title)}</h1><p class="notice">Calcul expérimental élastique linéaire. Qualification physique : non évaluée. Les appuis idéaux ne représentent pas le cadre ni les fixations réels.</p>
 <p>Exécution : <strong>{html.escape(data.get('execution_status','—'))}</strong> · Vérification numérique : <strong>{html.escape(data['numerical_status'])}</strong></p>
-{assessment}{preview}{curve}{'<table><tr><th>Niveau</th><th>Maille (mm)</th><th>Exécution</th><th>Déplacement maximal (mm)</th></tr>'+rows+'</table>' if rows else ''}
+{failure_html(data)}{assessment}{preview}{curve}{'<table><tr><th>Niveau</th><th>Maille (mm)</th><th>Exécution</th><th>Déplacement maximal (mm)</th></tr>'+rows+'</table>' if rows else ''}
 <p><a href="manifest.json">Empreintes des fichiers</a></p><details open><summary>Hypothèses, résultats, contrôles et provenance</summary><pre>{payload}</pre></details></html>''')
 
 
@@ -68,6 +69,8 @@ def make_mesh(case, source, out):
                 '--size',str(case.mesh.size_mm),'--algorithm',str(algorithm),'--max-triangles',str(case.mesh.max_triangles)]
         if case.mesh.local_size_mm is not None:
             args += ['--local-size',str(case.mesh.local_size_mm),'--refine-distance',str(case.mesh.refine_distance_mm)]
+        if case.mesh.size_source_policy != 'legacy':
+            args += ['--size-source-policy',case.mesh.size_source_policy]
         try:
             result = subprocess.run(args,capture_output=True,text=True,timeout=case.mesh.timeout_seconds)
             (dest/'process.log').write_text(result.stdout+result.stderr)
@@ -78,10 +81,11 @@ def make_mesh(case, source, out):
             raise TimeoutError('Délai de maillage dépassé') from exc
         entry = {'directory':dest.name,'algorithm':algorithm,'return_code':result.returncode}
         if result.returncode:
-            entry['status']='failed';attempts.append(entry)
+            failure=mesh_process_failure(result.stdout+result.stderr, f'{dest.name}/process.log')
+            entry.update(status='failed',failure_diagnostic=failure);attempts.append(entry)
             write_json(out/'mesh-attempts.json',attempts)
             # Missing library, resource limit, invalid geometry: not an algorithm issue.
-            raise InputError('Échec du processus Gmsh ; voir le journal conservé')
+            raise MechanicalFailure(failure)
         mesh = read_json(dest/'mesh.json')
         # The final quality file also includes time spent writing the large mesh.
         mesh['quality'] = read_json(dest/'quality.json')
@@ -89,7 +93,7 @@ def make_mesh(case, source, out):
         write_json(out/'mesh-attempts.json',attempts)
         if mesh['quality']['passed_basic_checks']:
             return mesh, dest
-    raise InputError('Maillage refusé après deux stratégies ; seuils de qualité inchangés')
+    raise MechanicalFailure(mesh_quality_failure(attempts))
 
 
 def run_case(case_path, solver, out, *, override=None):
@@ -97,6 +101,7 @@ def run_case(case_path, solver, out, *, override=None):
         raise InputError('Solveur inconnu')
     case, source = MechanicalCase.load(case_path)
     case = override or case
+    case.validate_solver(solver)
     geometry = read_geometry(case, source)
     out = Path(out).resolve();out.mkdir(parents=True,exist_ok=False)
     started = time.perf_counter()
@@ -136,6 +141,8 @@ def run_case(case_path, solver, out, *, override=None):
         record['execution_status']=run['execution_status'];record['timings']['solver_seconds']=run['wall_seconds_including_container']
         if run['execution_status'] != 'completed':
             record['reason']=run.get('reason','Échec solveur')
+            if run.get('failure_diagnostic'):
+                record['failure_diagnostic']=prefixed(run['failure_diagnostic'], f'decks/{solver}')
         else:
             mark=time.perf_counter();summary,fields=normalize(case,mesh,out/'decks',solver)
             write_json(out/'fields.json',fields)
@@ -155,6 +162,7 @@ def run_case(case_path, solver, out, *, override=None):
     except (InputError,OSError,ValueError,KeyError,IndexError) as exc:
         # A successful solver with invalid extraction is not a successful mechanical run.
         record.update(execution_status='failed',numerical_status='insufficient',reason=str(exc))
+        if isinstance(exc, MechanicalFailure):record['failure_diagnostic']=exc.diagnostic
     finally:
         record['timings']['total_seconds']=time.perf_counter()-started
         write_json(out/'run.json',record);write_report(out,record,case.name);manifest(out)
@@ -162,7 +170,7 @@ def run_case(case_path, solver, out, *, override=None):
 
 
 def run_study(case_path, solver, out, *, emit=None):
-    case,source=MechanicalCase.load(case_path);geometry=read_geometry(case,source)
+    case,source=MechanicalCase.load(case_path);case.validate_solver(solver);geometry=read_geometry(case,source)
     out=Path(out).resolve();out.mkdir(parents=True,exist_ok=False)
     study={'schema_version':1,'kind':'MechanicalStudy','solver':solver,'physical_sha256':physical_digest(case,geometry),
            'case':case.to_dict(),'execution_status':'running','numerical_status':'not_evaluated','qualification_status':'not_evaluated',
@@ -182,6 +190,8 @@ def run_study(case_path, solver, out, *, emit=None):
             if 'results' in run:entry['results']=run['results']
             study['runs'].append(entry)
             if run['execution_status'] != 'completed':
+                if run.get('failure_diagnostic'):
+                    study['failure_diagnostic']=prefixed(run['failure_diagnostic'],directory)
                 study['execution_status']=run['execution_status'];study['reason']=run.get('reason','Calcul interrompu');break
             samples=read_json(out/directory/'samples.json')
             if previous:

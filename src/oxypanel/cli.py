@@ -4,7 +4,6 @@ from datetime import datetime, timezone
 import hashlib
 import importlib.metadata
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -108,6 +107,21 @@ def main(argv=None):
     deck.add_argument("mesh"); deck.add_argument("--out",required=True)
     deck.add_argument("--thickness",type=float,default=3); deck.add_argument("--pressure",type=float,default=.0000001)
     sub.add_parser('doctor')
+    review = sub.add_parser('review-inspect')
+    review.add_argument('--package', required=True)
+    backup = sub.add_parser('project-backup')
+    backup.add_argument('--project', required=True)
+    backup.add_argument('--out', required=True)
+    restored = sub.add_parser('project-restore')
+    restored.add_argument('--archive', required=True)
+    restored.add_argument('--out', required=True)
+    inspected = sub.add_parser('project-backup-inspect')
+    inspected.add_argument('--archive', required=True)
+    versions = sub.add_parser('installation-list')
+    versions.add_argument('--prefix', required=True)
+    activated = sub.add_parser('installation-activate')
+    activated.add_argument('--prefix', required=True)
+    activated.add_argument('--release', help='Identifiant à activer ; précédente version si omis')
     for name in ('mechanical-run', 'mechanical-study'):
         mechanical = sub.add_parser(name)
         mechanical.add_argument('--case', required=True)
@@ -143,6 +157,21 @@ def main(argv=None):
         if args.command == 'doctor':
             from .doctor import diagnose
             result = diagnose()
+        elif args.command == 'review-inspect':
+            from .review_package import inspect_review
+            result = inspect_review(args.package)
+        elif args.command == 'project-backup':
+            from .project_backup import backup_project
+            result = backup_project(args.project,args.out)
+        elif args.command == 'project-restore':
+            from .project_backup import restore_project
+            result = restore_project(args.archive,args.out)
+        elif args.command == 'project-backup-inspect':
+            from .project_backup import inspect_backup
+            result = inspect_backup(args.archive)
+        elif args.command in ('installation-list','installation-activate'):
+            from .releases import listing, activate
+            result = listing(args.prefix) if args.command=='installation-list' else activate(args.prefix,args.release)
         elif args.command == 'mechanical-pack':
             from .transport import pack_case
             result = pack_case(args.case,args.out)

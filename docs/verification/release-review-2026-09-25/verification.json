@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "release": "release-f9f078b97ad34bb5",
+  "previous": "release-4ad4e042b1704812",
+  "release_integrity_verified": true,
+  "worker_source_files_equal": 72,
+  "desktop_build_receipt_present": true,
+  "native_ui_tested": false,
+  "copied_evidence_verified": 23,
+  "solver_runs_this_review": 0,
+  "logs": {
+    "regression-before.log": "504495d9965c32ca39f4614570a5864d9f8586f53a5387f03246a2ec98dea6d2",
+    "regression-after.log": "a45ee83f7aafd6beecb2a93df720e47c82fb1343263bb6e9acabde7cfe690482",
+    "python-tests.log": "6f68c9fb8ee76684ba44c6913aa7a5567352db99e472c15153d943716489fd50",
+    "rust-tests.log": "ddf3996aefb942bc7432d8e3f197e111b85e5cf3290c2fdeb7fcee329e7f2459"
+  },
+  "python": {
+    "passed": 383,
+    "skipped": 1,
+    "deselected": 11
+  },
+  "targeted_python": {
+    "passed": 42,
+    "deselected": 1
+  },
+  "rust": {
+    "passed": 5
+  },
+  "frontend": {
+    "passed": 67,
+    "reused_from": "PRO66_STUDY_LAYOUT_2026-09-25",
+    "frontend_changed_since": false
+  },
+  "log_normalization": "Rust log: trailing empty line removed; test output unchanged."
+}

@@ -177,10 +177,12 @@ def _context(case, geometry_sha, solver, mode):
     payload = _jsonable({
         'geometry_sha256': geometry_sha,
         'width_mm': case.width_mm, 'height_mm': case.height_mm, 'support': case.support,
-        'loads': asdict(case.loads), 'material': asdict(case.material), 'mesh': asdict(case.mesh),
+        'loads': asdict(case.loads), 'material': asdict(case.material), 'mesh': case.mesh.to_dict(),
         'resources': asdict(case.resources), 'units': case.units,
         'source_coordinates': case.source_coordinates, 'solver': solver, 'mode': mode,
     })
+    if case.aster_postprocessing != 'auto':
+        payload['aster_postprocessing'] = case.aster_postprocessing
     return payload, digest(payload)
 
 
@@ -329,7 +331,8 @@ def _public_variant(directory, study, variant):
     return {
         'index': variant['index'], 'thickness_mm': variant['thickness_mm'], 'status': variant['status'],
         'reason': variant.get('reason'), 'attempts': len(variant.get('attempts', [])),
-        'active_attempt': variant.get('active_attempt'), **row,
+        'active_attempt': variant.get('active_attempt'),
+        'result_sha256': variant['attempts'][-1].get('result_sha256') if variant.get('attempts') else None, **row,
     }
 
 
@@ -353,14 +356,27 @@ def _refresh_interrupted(directory, study, already_held=False):
 
 def public_summary(root, study, directory):
     from . import projects
+    from .variant_identity import summary as identity_summary, defaults as identity_defaults
     root, project = projects.load(root)
     rows = [_public_variant(directory, study, variant) for variant in study['variants']]
     verified = sum(1 for row in rows if row['status'] == 'completed' and row.get('missing_reason') is None)
     complete = bool(study['batch_complete']) and verified == len(rows) and len(rows) > 0
+    signature = digest({'context_sha256':study['context_sha256'], 'revision_id':study['revision_id'],
+                        'geometry_sha256':study['inputs']['geometry_sha256'], 'solver':study['solver'],
+                        'mode':study['mode'], 'execution_status':study['execution_status'], 'variants':rows})
     revision_current = study['revision_id'] == project.get('active_revision') and not project.get('dirty')
     configuration_current = revision_current and all(
         study['context'].get(key) == _jsonable(project['mechanical'].get(key))
         for key in ('support', 'loads', 'material', 'mesh', 'resources'))
+    configuration_current = configuration_current and (
+        study['context'].get('aster_postprocessing', 'auto') ==
+        project['mechanical'].get('aster_postprocessing', 'auto'))
+    try:
+        identity = identity_summary(directory, study)
+    except (InputError, OSError, ValueError, KeyError, TypeError) as exc:
+        # Display metadata must never invalidate otherwise readable mechanical evidence.
+        identity = {**identity_defaults(study), 'version': None, 'can_undo': False, 'can_redo': False,
+                    'origin': {}, 'read_error': str(exc)}
     return {
         'schema_version': SCHEMA, 'kind': KIND, 'id': study['id'], 'panel': study['panel'],
         'revision_id': study['revision_id'], 'geometry_sha256': study['inputs']['geometry_sha256'],
@@ -372,7 +388,9 @@ def public_summary(root, study, directory):
         'revision_matches_active': revision_current,
         'configuration_matches_active': configuration_current,
         'active_thickness_mm': project['settings']['thickness_mm'],
-        'variants_verified': verified, 'variant_count': len(rows), 'variants': rows,
+        'result_signature_sha256':signature, 'variants_verified': verified, 'variant_count': len(rows),
+        'identity': identity, 'name': identity['name'],
+        'variants': [{**row, 'name': identity['variants'][str(row['index'])]} for row in rows],
         'limitations': [
             'Exécution, vérification numérique et qualification physique sont des états distincts.',
             'Une alerte élastique ne prédit ni un pli permanent ni une durée de vie en fatigue.',
@@ -455,6 +473,9 @@ def create_from_project(root, panel, solver, mode, thicknesses):
         }
         _write_stored(directory, study)
         manifest(directory/'inputs')
+        from .variant_identity import initialize
+        _root, project = projects.load(root)
+        initialize(directory, study, {'project_name': project['name'], 'source': project['source']})
         snapshot = projects.snapshot(root)
         snapshot['variant_study_id'] = identifier
         return snapshot
@@ -699,7 +720,8 @@ def compare_summary(summary, index_a, index_b):
             shared = max(stresses)
     return {
         'schema_version': SCHEMA, 'kind': 'VariantComparison', 'study_id': summary['id'],
-        'index_a': index_a, 'index_b': index_b, 'superposition_allowed': not differences,
+        'index_a': index_a, 'index_b': index_b, 'result_signature_sha256':summary.get('result_signature_sha256'),
+        'superposition_allowed': not differences,
         'differences': differences, 'shared_stress_max_MPa': shared,
         'shared_scale_note': 'Échelle de contraintes commune aux deux vues.' if shared is not None else 'Échelle commune non disponible.',
         'local_scale_note': 'Une échelle locale est un choix d’affichage explicite ; elle ne modifie aucune contrainte calculée.',
@@ -748,7 +770,9 @@ def variant_view(root, identifier, index):
         raise InputError('Variante absente')
     payload = result_payload(_result_folder(directory, study, variant))
     return {**payload, 'variant_index': index, 'thickness_mm': variant['thickness_mm'],
-            'study_id': study['id'], 'study_mode': study['mode'], 'qualification_status': 'not_evaluated'}
+            'study_id': study['id'], 'study_mode': study['mode'], 'revision_id':study['revision_id'],
+            'run_id':f"{study['id']}/variante-{index}/tentative-{len(variant['attempts'])}",
+            'qualification_status': 'not_evaluated'}
 
 
 def _csv_value(value):
@@ -839,7 +863,7 @@ def _report_rows(summary):
         ('yield_status', 'Limite matière'), ('yield_ratio', 'σ/fy'), ('yield_reason', 'Lecture de fy'),
         ('numerical_status', 'État numérique'), ('convergence_text', 'Convergence'),
         ('balance_passed', 'Équilibre'), ('balance_force_relative', 'Résidu forces'),
-        ('balance_moment_relative', 'Résidu moments'), ('solver_seconds', 'Temps solveur (s)'), ('attempts', 'Tentatives'),
+        ('balance_moment_relative', 'Résidu moments'), ('solver_seconds', 'Temps solveur (s)'), ('attempts', 'Tentatives'), ('name', 'Nom'),
     ]
     rows = []
     for row in summary['variants']:
@@ -907,6 +931,7 @@ def export_from_project(root, identifier, destination, contents='light', capture
     (dest/'report.html').write_text(f'''<!doctype html><html lang="fr"><meta charset="utf-8"><title>Comparaison d’épaisseurs</title>
 <style>body{{font:16px system-ui;max-width:1100px;margin:32px auto;padding:0 20px;color:#243044}}table{{border-collapse:collapse;width:100%}}td,th{{border-bottom:1px solid #d5d8df;padding:8px;text-align:left;vertical-align:top}} .note{{background:#f7f4ee;padding:12px}}</style>
 <h1>Lot d’épaisseurs {html.escape(summary["id"])}</h1>
+<p>{html.escape(summary['name'])} · révision {html.escape(summary['revision_id'])}</p>
 <p class="note">Calculs élastiques linéaires expérimentaux. Exécution : {html.escape(str(summary["execution_status"]))} · lot complet : {html.escape(str(summary["batch_complete"]))} · contenu : {html.escape(contents)} · qualification physique : non évaluée. « absent » n’est pas un zéro. uz est signé.</p>
 <p>Solveur {html.escape(summary["solver"])} · mode {html.escape(summary["mode"])} · géométrie {html.escape(summary["geometry_sha256"])}</p>
 <p>Coût maximal annoncé : {html.escape(str(summary["estimate"]))}</p>
@@ -991,6 +1016,7 @@ def read_package(folder):
                     raise InputError('Résultat d’une autre épaisseur')
     summary = read_json(folder/'variant-study.json')
     return {'package': package, 'study_id': study['id'], 'contents': package['contents'],
+            'name': summary.get('name'), 'identity': summary.get('identity'),
             'batch_complete': summary.get('batch_complete'), 'qualification_status': 'not_evaluated',
             'variants': summary.get('variants', [])}
 

@@ -1,0 +1,134 @@
+{
+  "task": "PRO-3.4",
+  "date": "2026-09-25",
+  "status": "verified_tests_browser_native_pending",
+  "tests": {
+    "frontend": 57,
+    "failures": 0,
+    "new_cases": 6
+  },
+  "new_solver_runs": 0,
+  "real_studies": [
+    {
+      "id": "artifacts/mechanical-reference-final/beam-aster",
+      "recorded": "satisfactory",
+      "verdict": {
+        "usable": true,
+        "alerts": [
+          "Résistance matière non évaluée avec les données disponibles."
+        ],
+        "balanceLabel": "Critère enregistré satisfait",
+        "balancePassed": true,
+        "force": 0,
+        "moment": 3.7074622180148323e-07,
+        "tolerance": 0.01,
+        "convergence": "Critères de déplacement satisfaits",
+        "converged": true,
+        "characteristicChange": 0.00039272465743066986,
+        "fieldChange": 0.00039272465743083395,
+        "convergenceTolerance": 0.01,
+        "levels": 3,
+        "qualification": "Non évaluée",
+        "scope": "Convergence des déplacements ; convergence des maxima de contraintes non démontrée."
+      }
+    },
+    {
+      "id": "artifacts/mechanical-reference-final/beam-calculix",
+      "recorded": "satisfactory",
+      "verdict": {
+        "usable": true,
+        "alerts": [
+          "Résistance matière non évaluée avec les données disponibles."
+        ],
+        "balanceLabel": "Critère enregistré satisfait",
+        "balancePassed": true,
+        "force": 1.1118290728382074e-05,
+        "moment": 6.980633175286247e-07,
+        "tolerance": 0.01,
+        "convergence": "Critères de déplacement satisfaits",
+        "converged": true,
+        "characteristicChange": 0.0020437798662597552,
+        "fieldChange": 0.0020508799346192833,
+        "convergenceTolerance": 0.01,
+        "levels": 3,
+        "qualification": "Non évaluée",
+        "scope": "Convergence des déplacements ; convergence des maxima de contraintes non démontrée."
+      }
+    },
+    {
+      "id": "artifacts/mechanical-reference-final/square-aster",
+      "recorded": "satisfactory",
+      "verdict": {
+        "usable": true,
+        "alerts": [
+          "Résistance matière non évaluée avec les données disponibles."
+        ],
+        "balanceLabel": "Critère enregistré satisfait",
+        "balancePassed": true,
+        "force": 6.666666490456268e-08,
+        "moment": 3.819392581289736e-08,
+        "tolerance": 0.01,
+        "convergence": "Critères de déplacement satisfaits",
+        "converged": true,
+        "characteristicChange": 0.0011114145750023693,
+        "fieldChange": 0.002804695943214416,
+        "convergenceTolerance": 0.01,
+        "levels": 4,
+        "qualification": "Non évaluée",
+        "scope": "Convergence des déplacements ; convergence des maxima de contraintes non démontrée."
+      }
+    },
+    {
+      "id": "artifacts/mechanical-reference-final/square-calculix",
+      "recorded": "satisfactory",
+      "verdict": {
+        "usable": true,
+        "alerts": [
+          "Résistance matière non évaluée avec les données disponibles."
+        ],
+        "balanceLabel": "Critère enregistré satisfait",
+        "balancePassed": true,
+        "force": 1.674249792350629e-07,
+        "moment": 9.69767961396766e-08,
+        "tolerance": 0.01,
+        "convergence": "Critères de déplacement satisfaits",
+        "converged": true,
+        "characteristicChange": 0.001380138502450263,
+        "fieldChange": 0.003077841133280555,
+        "convergenceTolerance": 0.01,
+        "levels": 4,
+        "qualification": "Non évaluée",
+        "scope": "Convergence des déplacements ; convergence des maxima de contraintes non démontrée."
+      }
+    },
+    {
+      "id": "artifacts/grok-suite/G2-20260923/if17-2/aster",
+      "recorded": "not_converged",
+      "verdict": {
+        "usable": true,
+        "alerts": [
+          "Convergence insuffisante dans les niveaux autorisés.",
+          "Résistance matière non évaluée avec les données disponibles."
+        ],
+        "balanceLabel": "Critère enregistré satisfait",
+        "balancePassed": true,
+        "force": 1.1537500069908058e-07,
+        "moment": 1.3810558967461886e-07,
+        "tolerance": 0.01,
+        "convergence": "Non convergée",
+        "converged": false,
+        "characteristicChange": 0.02415567167824197,
+        "fieldChange": 0.04281037350462407,
+        "convergenceTolerance": 0.01,
+        "levels": 4,
+        "qualification": "Non évaluée",
+        "scope": "Convergence des déplacements ; convergence des maxima de contraintes non démontrée."
+      }
+    }
+  ],
+  "browser_case": "calculation-f622eb0a8ec3",
+  "screenshots": [
+    "docs/product/verdict-2026-09-25/01-alerts.png",
+    "docs/product/verdict-2026-09-25/02-recorded-checks.png"
+  ]
+}

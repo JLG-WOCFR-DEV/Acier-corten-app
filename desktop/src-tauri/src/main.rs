@@ -88,7 +88,7 @@ fn exchange(child: &mut Child, app: &tauri::AppHandle, payload: &serde_json::Val
         match serde_json::from_str::<serde_json::Value>(&line) {
             Ok(event) => match event["event"].as_str() {
                 Some("result") => answer = Some(event["data"].clone()),
-                Some("error") => error = Some(event["data"]["message"].as_str().unwrap_or("Erreur worker").to_string()),
+                Some("error") => error = Some(worker_error(&event["data"])),
                 _ => { let _ = app.emit("worker-progress", event["data"].clone()); }
             },
             Err(_) => { let _ = app.emit("worker-progress", serde_json::json!({"message": line})); }
@@ -113,7 +113,8 @@ async fn request(app: tauri::AppHandle, state: tauri::State<'_, Worker>, payload
         let mut slot = worker.0.lock().map_err(|_| "État worker indisponible")?;
         if slot.is_some() { return Err("Une opération est déjà en cours".into()); }
         let interpreter = python()?;
-        let mut child = Command::new(interpreter).args(["-u", "-m", "oxypanel.desktop_worker"])
+        let mut child = Command::new(interpreter).args(["-I", "-u", "-m", "oxypanel.desktop_worker"])
+            .env_remove("PYTHONPATH").env_remove("PYTHONHOME")
             .env("XDG_CACHE_HOME", std::env::temp_dir().join("acier-corten-cache"))
             .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()
             .map_err(|e| format!("Worker Python indisponible : {e}"))?;
@@ -128,6 +129,11 @@ async fn request(app: tauri::AppHandle, state: tauri::State<'_, Worker>, payload
         write_debug_log(&line);
         result
     }).await.map_err(|e| e.to_string())?
+}
+
+fn worker_error(data: &serde_json::Value) -> String {
+    serde_json::json!({"kind":"worker_error", "message":data["message"].as_str().unwrap_or("Erreur worker"),
+        "code":data["code"].as_str(), "operation":data["operation"].as_str()}).to_string()
 }
 
 fn worker_trace(operation: &str, ok: bool, detail: &str) -> String {
@@ -198,6 +204,15 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn error_envelope_preserves_code_and_operation() {
+        let text = super::worker_error(&serde_json::json!({"message":"Version future", "code":"future_schema", "operation":"open_project"}));
+        let value: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(value["kind"], "worker_error");
+        assert_eq!(value["code"], "future_schema");
+        assert_eq!(value["operation"], "open_project");
+        assert_eq!(value["message"], "Version future");
+    }
     #[test]
     fn failure_trace_keeps_the_worker_message() {
         let line = super::worker_trace("propose_correction", false, "La proposition ne change pas le motif");

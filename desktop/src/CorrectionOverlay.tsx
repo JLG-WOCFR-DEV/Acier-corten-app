@@ -1,3 +1,4 @@
+import {errorMessage} from './actionableError';
 import {useEffect,useRef,useState} from 'react';
 import {invoke,isTauri} from '@tauri-apps/api/core';
 import {screenToPanel} from './panelCoordinates';
@@ -35,7 +36,7 @@ export default function CorrectionOverlay({width,height,panel,path,correction,po
     if(settled.send)dispatch(settled.send,queue.current.generation);
   }).catch(error=>{
     const settled=settle(queue.current,generation);queue.current=settled.queue;
-    if(!settled.accept)return;preview.current(null);setNote(String(error));
+    if(!settled.accept)return;preview.current(null);setNote(errorMessage(error));
   });
  }
  function schedule(value:Data){
