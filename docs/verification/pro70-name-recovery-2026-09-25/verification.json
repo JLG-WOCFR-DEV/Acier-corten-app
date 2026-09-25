@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "release": "release-2464500582b84bb3",
+  "previous": "release-f9f078b97ad34bb5",
+  "frontend_tests": {
+    "tests": 72,
+    "passed": 72,
+    "failed": 0
+  },
+  "new_draft_tests": 5,
+  "worker_files_match": 72,
+  "installed_frontend_matches_sources": true,
+  "fixture_not_in_production_bundle": true,
+  "browser_fixture_verified": [
+    "remount",
+    "blank_field_recovery",
+    "reload_after_simulated_save_failure",
+    "explicit_apply",
+    "identity_version_conflict",
+    "readable_previous_names",
+    "explicit_discard",
+    "focus_restoration"
+  ],
+  "native_ui_tested": false,
+  "worker_simulated_in_browser_fixture": true,
+  "storage_scope": "local application; path + batch id; not included in project ZIP",
+  "solver_runs": 0,
+  "ci": "not rerun; external account gate previously observed",
+  "files": {
+    "browser-states.json": "89bfa2a54c924cdcf600b1a23b1eefa0a3a5f2bb1f3def76efe69e8dcd8776b5",
+    "conflict.png": "c8e20387f13c531b2a0cf098d67517f50879d597c60d28de18b334465eba0fb1",
+    "frontend-tests.log": "1f1ce65b51cd41a6f952fb02d1fd6143778db0c0071a677fee48b8936d509584"
+  }
+}
