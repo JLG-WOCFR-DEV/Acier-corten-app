@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "PRO-6.3-D2-v1",
+  "jobs": [
+    {
+      "id": "original-5mm",
+      "strip": {
+        "length_mm": 20.0,
+        "width_mm": 5.0,
+        "thickness_mm": 1.0,
+        "young_MPa": 210000.0,
+        "yield_MPa": 250.0
+      },
+      "moment_Nmm": 260.4166666666667,
+      "mesh": [
+        16,
+        2,
+        16
+      ],
+      "deck_sha256": "74d7552d57a8fd41a1611384d0530afeaa206d1d653ed59964841070d9bcb5f9",
+      "topology_sha256": "8323f3d97a1247e7804b2c4d0603c6462978d95dce334927268862da92d366d8"
+    },
+    {
+      "id": "thin-width-0.1mm",
+      "strip": {
+        "length_mm": 20.0,
+        "width_mm": 0.1,
+        "thickness_mm": 1.0,
+        "young_MPa": 210000.0,
+        "yield_MPa": 250.0
+      },
+      "moment_Nmm": 5.208333333333334,
+      "mesh": [
+        16,
+        2,
+        16
+      ],
+      "deck_sha256": "96a37c4bd372e5833fac31618b3f1b6a887dc5a826b5ce7da596bf53fad0afc0",
+      "topology_sha256": "fc2e4aa08c54ea63f5613fb8748e9705372dbe6de15b791a7d0574797a6e46a9"
+    }
+  ],
+  "limits": {
+    "max_runs": 2,
+    "cpus": 2,
+    "memory_mb": 3072,
+    "timeout_seconds": 360
+  },
+  "meaning": "Same M/My=1.25; two widths, not the same applied moment. Stress diagnostics only.",
+  "source_sha256": {
+    "scripts/run_bending_fields.py": "37b62665d2618cba4920c19ba0fd752454f16f953533b882109fee4f0100dcc8",
+    "src/oxypanel/bending_reference.py": "47be05f48dc3ace76fb3bdca57557cd62e8ad4fffc3f3c00611c4cd943b38bbf",
+    "src/oxypanel/bending_fields.py": "62fe72d9054e09ff44091ebf2ca1149884ff420945b89c974b095bd3c5ec505a",
+    "src/oxypanel/solver_runner.py": "e5e4cf53c20052f52c0821bdbe0102f540cb023e8388beab024381cfda6b669a"
+  },
+  "qualification_status": "not_evaluated"
+}

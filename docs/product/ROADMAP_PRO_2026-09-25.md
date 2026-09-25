@@ -6,6 +6,8 @@ Référence : [bilan, constats et schémas](AUDIT_PRO_2026-09-25.md). Priorité 
 
 ## Avancement au 25 septembre
 
+PRO-6.3-D1/D2 — [écart caractérisé et contraintes internes extraites](../implementation/PRO72_BENDING_DIAGNOSTICS_2026-09-25.md) : cinq diagnostics supplémentaires, 60 tests ciblés sur hôte et Docker. La bande large développe des contraintes transversales absentes du modèle de poutre ; la bande très étroite rejoint la référence à 0,71 % sur un essai isolé. Le cas large reste refusé et n’est pas remplacé. Bilans de section, référence de plaque, grandes rotations et intégration 3D restent à traiter ; aucune escalade Astra.
+
 PRO-6.3 — [benchmark de flexion et décharge ajouté](../implementation/PRO71_BENDING_2026-09-25.md) : douze calculs CalculiX sur bandes fictives de 1 et 3 mm ; références élastiques et inversion des signes vérifiées. Le résidu plastique diffère de 15,94 % de la référence et reste refusé. Courbes, expiration du premier budget et essais conservés ; diagnostic ciblé Sol `high` avant extension à une plaque et affichage d’un pli permanent fiable. Aucune escalade Astra.
 
 PRO-4.2 — [récupération locale des noms de lots et variantes](../implementation/PRO70_NAME_RECOVERY_2026-09-25.md) : changement d’onglet, rechargement et échec de sauvegarde couverts ; conflit de version explicite, focus restauré, copie distincte des noms appliqués. 72 tests frontend et recette du composant dans le navigateur réussis ; installation actualisée. La copie locale n’est pas transportée dans le ZIP. Recette Tauri et variantes générales toujours ouvertes.

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "protocol_sha256": "3379c7062a22bc62a960815dc15d8a7609a0fe1bb9889831e2f0cf61ee96bb88",
+  "results": [
+    {
+      "id": "original-5mm",
+      "execution": {
+        "schema_version": 1,
+        "solver": "calculix",
+        "image": "oxypanel-calculix:2.20",
+        "execution_status": "completed",
+        "completed_without_solver_error": true,
+        "container_return_code": 0,
+        "numerical_status": "not_evaluated",
+        "qualification_status": "not_evaluated",
+        "resources": {
+          "cpus": 2,
+          "memory_mb": 3072,
+          "timeout_seconds": 360
+        },
+        "status": "experimental_run_not_engineering_validation",
+        "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "input_sha256": {
+          "panel.inp": "74d7552d57a8fd41a1611384d0530afeaa206d1d653ed59964841070d9bcb5f9"
+        },
+        "diagnostic": null,
+        "warnings": [],
+        "wall_seconds_including_container": 23.827982532000533
+      },
+      "extraction_error": "Ligne de résultat invalide ou tronquée"
+    },
+    {
+      "id": "thin-width-0.1mm",
+      "execution": {
+        "schema_version": 1,
+        "solver": "calculix",
+        "image": "oxypanel-calculix:2.20",
+        "execution_status": "completed",
+        "completed_without_solver_error": true,
+        "container_return_code": 0,
+        "numerical_status": "not_evaluated",
+        "qualification_status": "not_evaluated",
+        "resources": {
+          "cpus": 2,
+          "memory_mb": 3072,
+          "timeout_seconds": 360
+        },
+        "status": "experimental_run_not_engineering_validation",
+        "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "input_sha256": {
+          "panel.inp": "96a37c4bd372e5833fac31618b3f1b6a887dc5a826b5ce7da596bf53fad0afc0"
+        },
+        "diagnostic": null,
+        "warnings": [],
+        "wall_seconds_including_container": 23.70083856599922
+      },
+      "extraction_error": "Ligne de résultat invalide ou tronquée"
+    }
+  ],
+  "not_started": [],
+  "execution_complete": false,
+  "numerical_status": "diagnostic_only",
+  "qualification_status": "not_evaluated"
+}

@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "protocol_sha256": "3379c7062a22bc62a960815dc15d8a7609a0fe1bb9889831e2f0cf61ee96bb88",
+  "results": [
+    {
+      "id": "original-5mm",
+      "execution": {
+        "schema_version": 1,
+        "solver": "calculix",
+        "image": "oxypanel-calculix:2.20",
+        "execution_status": "completed",
+        "completed_without_solver_error": true,
+        "container_return_code": 0,
+        "numerical_status": "not_evaluated",
+        "qualification_status": "not_evaluated",
+        "resources": {
+          "cpus": 2,
+          "memory_mb": 3072,
+          "timeout_seconds": 360
+        },
+        "status": "experimental_run_not_engineering_validation",
+        "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "input_sha256": {
+          "panel.inp": "74d7552d57a8fd41a1611384d0530afeaa206d1d653ed59964841070d9bcb5f9"
+        },
+        "diagnostic": null,
+        "warnings": [],
+        "wall_seconds_including_container": 23.827982532000533
+      },
+      "dat_sha256": "c19bd9000e45ac6efbfeabd46b6e440f6d1fd5977b0f03ee19e4c60c3fac53de",
+      "assessment": {
+        "reference": {
+          "kind": "analytical_reference_not_solver_result",
+          "moment_y_Nmm": 260.4166666666667,
+          "yield_moment_Nmm": 208.33333333333334,
+          "plastic_moment_Nmm": 312.5,
+          "curvature_per_mm": -0.003367175148507369,
+          "residual_curvature_per_mm": -0.00039098467231689273,
+          "tip_z_mm": -0.6734350297014738,
+          "residual_tip_z_mm": -0.07819693446337855,
+          "yield_tip_scale_mm": 0.4761904761904762,
+          "surface_yielded": true
+        },
+        "loaded_tip_z_mm": -0.6609704,
+        "residual_tip_z_mm": -0.06573232,
+        "errors": {
+          "loaded_field_over_yield": 0.026175722373095154,
+          "unloaded_field_over_yield": 0.026175690373094966,
+          "moment_over_yield": 7.970000078786046e-08,
+          "force_over_yield": 1.44000042341182e-08,
+          "residual_over_expected": 0.15940029553480803
+        },
+        "reference_and_balance_pass": false,
+        "qualification_status": "not_evaluated",
+        "convergence_status": "not_evaluated"
+      },
+      "fields": {
+        "scope": "two central columns, integration points, global XYZ, no stress convergence claim",
+        "qualification_status": "not_evaluated",
+        "phases": [
+          {
+            "time": 1.0,
+            "points": 512,
+            "max_abs_components_MPa": {
+              "xx": 260.7139,
+              "yy": 23.02699,
+              "zz": 0.7759996,
+              "xy": 0.08282434,
+              "xz": 0.7196599,
+              "yz": 3.393958
+            },
+            "max_von_mises_MPa": 250.000046557336,
+            "max_peeq": 0.0004012007,
+            "points_with_peeq_above_1e_10": 160
+          },
+          {
+            "time": 2.0,
+            "points": 512,
+            "max_abs_components_MPa": {
+              "xx": 49.66046,
+              "yy": 23.02699,
+              "zz": 0.7759996,
+              "xy": 0.08282434,
+              "xz": 0.7196599,
+              "yz": 3.393958
+            },
+            "max_von_mises_MPa": 58.549189496951016,
+            "max_peeq": 0.0004012007,
+            "points_with_peeq_above_1e_10": 160
+          }
+        ]
+      }
+    },
+    {
+      "id": "thin-width-0.1mm",
+      "execution": {
+        "schema_version": 1,
+        "solver": "calculix",
+        "image": "oxypanel-calculix:2.20",
+        "execution_status": "completed",
+        "completed_without_solver_error": true,
+        "container_return_code": 0,
+        "numerical_status": "not_evaluated",
+        "qualification_status": "not_evaluated",
+        "resources": {
+          "cpus": 2,
+          "memory_mb": 3072,
+          "timeout_seconds": 360
+        },
+        "status": "experimental_run_not_engineering_validation",
+        "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "input_sha256": {
+          "panel.inp": "96a37c4bd372e5833fac31618b3f1b6a887dc5a826b5ce7da596bf53fad0afc0"
+        },
+        "diagnostic": null,
+        "warnings": [],
+        "wall_seconds_including_container": 23.70083856599922
+      },
+      "dat_sha256": "ab294cf4aa81da847b5c85dffe83eb552e18e0663d4c2cd63df483b80a97c2cc",
+      "assessment": {
+        "reference": {
+          "kind": "analytical_reference_not_solver_result",
+          "moment_y_Nmm": 5.208333333333334,
+          "yield_moment_Nmm": 4.166666666666667,
+          "plastic_moment_Nmm": 6.25,
+          "curvature_per_mm": -0.003367175148507369,
+          "residual_curvature_per_mm": -0.00039098467231689273,
+          "tip_z_mm": -0.6734350297014738,
+          "residual_tip_z_mm": -0.07819693446337855,
+          "yield_tip_scale_mm": 0.4761904761904762,
+          "surface_yielded": true
+        },
+        "loaded_tip_z_mm": -0.6739913,
+        "residual_tip_z_mm": -0.07875322,
+        "errors": {
+          "loaded_field_over_yield": 0.0011681676269048478,
+          "unloaded_field_over_yield": 0.001168199626905035,
+          "moment_over_yield": 7.580999998424438e-08,
+          "force_over_yield": 2.640000558523703e-08,
+          "residual_over_expected": 0.007113904661850482
+        },
+        "reference_and_balance_pass": true,
+        "qualification_status": "not_evaluated",
+        "convergence_status": "not_evaluated"
+      },
+      "fields": {
+        "scope": "two central columns, integration points, global XYZ, no stress convergence claim",
+        "qualification_status": "not_evaluated",
+        "phases": [
+          {
+            "time": 1.0,
+            "points": 512,
+            "max_abs_components_MPa": {
+              "xx": 250.5581,
+              "yy": 0.9601285,
+              "zz": 1.30332,
+              "xy": 5.575865e-08,
+              "xz": 1.091319e-06,
+              "yz": 0.5602528
+            },
+            "max_von_mises_MPa": 250.0000461535044,
+            "max_peeq": 0.0004500157,
+            "points_with_peeq_above_1e_10": 160
+          },
+          {
+            "time": 2.0,
+            "points": 512,
+            "max_abs_components_MPa": {
+              "xx": 54.24983,
+              "yy": 0.9601284,
+              "zz": 1.30332,
+              "xy": 5.574762e-08,
+              "xz": 1.091302e-06,
+              "yz": 0.5602528
+            },
+            "max_von_mises_MPa": 54.24522048303794,
+            "max_peeq": 0.0004500157,
+            "points_with_peeq_above_1e_10": 160
+          }
+        ]
+      }
+    }
+  ],
+  "not_started": [],
+  "execution_complete": true,
+  "numerical_status": "diagnostic_only",
+  "qualification_status": "not_evaluated",
+  "read_existing": true,
+  "reader_sha256": "e5130ef70b1769baaa225f0d6c941136ad31cc9e86313b3b80dbb7723c842897"
+}

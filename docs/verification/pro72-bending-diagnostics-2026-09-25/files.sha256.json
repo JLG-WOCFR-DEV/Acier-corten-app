@@ -1,0 +1,12 @@
+{
+  "diagnostics-protocol.json": "57bd514dfb2a6f9e10e10f484680f8596bb2b402b6b01ab8ac19ce5b7bdea4bd",
+  "diagnostics-summary.json": "75dad7020c13ffc87985b65c5a2aa26c8228aa7e54ad1d56cb0f6b660d25bda1",
+  "execution-sources/scripts/run_bending_fields.py.txt": "37b62665d2618cba4920c19ba0fd752454f16f953533b882109fee4f0100dcc8",
+  "execution-sources/src/oxypanel/bending_fields.py.txt": "62fe72d9054e09ff44091ebf2ca1149884ff420945b89c974b095bd3c5ec505a",
+  "fields-initial-extraction.json": "d7aa328d4080a4c6f83ba34bedc78b6b7d6365622404b06a96721e2202f06722",
+  "fields-protocol.json": "3379c7062a22bc62a960815dc15d8a7609a0fe1bb9889831e2f0cf61ee96bb88",
+  "fields-summary.json": "40fd28c300923eda39dbcca71ab61b64ee35545fb319047692484830943b82bd",
+  "original-5mm-central-fields.json": "7645d95585693f00bac292e9f1adb0c433e1f48d99bbfb3c886491688e32bedb",
+  "thin-width-0.1mm-central-fields.json": "1b759ae3382692b24246974b265dfd03a3dc3218f7865be4a730b837587d1895",
+  "verification.json": "7400b4f638911e517d7bed8419fa41bbf04b6bee96318121cbe671371bb994ad"
+}

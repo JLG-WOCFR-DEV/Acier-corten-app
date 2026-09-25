@@ -83,15 +83,50 @@ OFFSETS = ((0,0,0),(2,0,0),(2,2,0),(0,2,0),(0,0,2),(2,0,2),(2,2,2),(0,2,2),
            (0,0,1),(2,0,1),(2,2,1),(0,2,1))
 
 
-def deck(strip, moment_Nmm, mesh):
+def section_quadrature(strip, moment_Nmm, layers):
+    """Independent section integration with two Gauss points per layer.
+
+    This isolates quadrature error in the 1-D section hypothesis. It is not
+    a 3-D FE solution: no transverse stress or end effect is represented.
+    """
+    ref = reference(strip, moment_Nmm)
+    if type(layers) is not int or layers < 2 or layers > 256 or layers % 2:
+        raise InputError('Nombre pair de couches requis, entre 2 et 256')
+    thickness = strip.thickness_mm
+    points = [(thickness*(-.5+(i+.5)/layers+sign/(2*layers*math.sqrt(3))),
+               thickness/(2*layers)) for i in range(layers) for sign in (-1,1)]
+    def moment_at(curvature):
+        return strip.width_mm * sum(max(-strip.yield_MPa, min(strip.yield_MPa,
+                                      strip.young_MPa*curvature*z))*z*w for z,w in points)
+    lower, upper = 0., strip.yield_MPa/(strip.young_MPa*min(abs(z) for z,_ in points))*1.01
+    for _ in range(64):
+        middle = (lower+upper)/2
+        if moment_at(middle) < abs(moment_Nmm):
+            lower = middle
+        else:
+            upper = middle
+    curvature = -math.copysign((lower+upper)/2, moment_Nmm) if moment_Nmm else 0.
+    residual = curvature + moment_Nmm/(strip.young_MPa*strip.inertia_mm4) if ref['surface_yielded'] else 0.
+    return {'kind':'section_quadrature_not_3d_solver', 'layers':layers,
+            'tip_z_mm':curvature*strip.length_mm**2/2,
+            'residual_tip_z_mm':residual*strip.length_mm**2/2,
+            'integrated_moment_Nmm':math.copysign(moment_at(abs(curvature)),moment_Nmm),
+            'reference':ref}
+
+
+def deck(strip, moment_Nmm, mesh, *, root_vertical='midline'):
     """Plane-end pure moment, no rigid-body constraint on transverse end motion.
 
     u_x(end,z) = z/lever * u_x(master); lever=1 mm. The conjugate nodal
     force is M_y/lever. Root axial forces permit an independent moment check.
     Lateral contraction is free except the symmetry plane y=0. Root z=0
     line fixes vertical translation; its axial plane fixes root rotation.
+    The explicit 'center' diagnostic keeps only the central vertical pin;
+    the symmetry and axial planes still remove all rigid-body modes.
     """
     reference(strip, moment_Nmm)  # Refuse invalid load before mesh generation.
+    if root_vertical not in ('midline','center'):
+        raise InputError('Appui vertical expérimental inconnu')
     if (not isinstance(mesh, (list, tuple)) or len(mesh) != 3
             or any(type(n) is not int or n < 2 or n % 2 for n in mesh)
             or math.prod(mesh) > 4096):
@@ -111,7 +146,8 @@ def deck(strip, moment_Nmm, mesh):
     nodes = {n: (strip.length_mm*i/(2*nx), strip.width_mm*(j/(2*ny)-.5),
                  strip.thickness_mm*(k/(2*nz)-.5)) for (i,j,k), n in keys.items()}
     root = [n for (i,j,k), n in keys.items() if i == 0]
-    root_z = [n for (i,j,k), n in keys.items() if i == 0 and k == nz]
+    root_z = [n for (i,j,k), n in keys.items()
+              if i == 0 and k == nz and (root_vertical == 'midline' or j == ny)]
     symmetry = [n for (i,j,k), n in keys.items() if j == ny]
     end = [n for (i,j,k), n in keys.items() if i == 2*nx]
     probes = [keys[(i,ny,nz)] for i in range(0,2*nx+1)]

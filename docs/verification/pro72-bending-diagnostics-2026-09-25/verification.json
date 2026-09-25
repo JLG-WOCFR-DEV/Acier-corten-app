@@ -1,0 +1,34 @@
+{
+  "date": "2026-09-25",
+  "architecture": "x86_64",
+  "solver_runs": 5,
+  "all_completed": true,
+  "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+  "image_matches_baseline": true,
+  "wall_seconds_including_containers": 168.26843454100162,
+  "baseline_all_nodal_phases_unchanged_by_field_output": true,
+  "input_hashes_verified": true,
+  "d1_source_hashes_verified": true,
+  "d2_execution_sources_archived_and_verified": true,
+  "d2_corrected_reader_sha256": "e5130ef70b1769baaa225f0d6c941136ad31cc9e86313b3b80dbb7723c842897",
+  "d2_reanalysis_script_sha256": "f7f8fb4ecdf8ea65e5d91b7884c35b933d5e2ec7954e9e048df5874d1677ecf1",
+  "reanalysis_solver_runs": 0,
+  "host_targeted_tests": {
+    "passed": 60,
+    "skipped": 2
+  },
+  "docker_python312_targeted_tests": {
+    "passed": 60,
+    "skipped": 2
+  },
+  "qualification_status": "not_evaluated",
+  "diagnostic_scope": "section quadrature, width/support sensitivity and central integration-point fields; no plate qualification or full 3-D convergence",
+  "full_local_artifacts": [
+    "artifacts/pro72-bending-diagnostics-2026-09-25",
+    "artifacts/pro72-bending-fields-2026-09-25"
+  ],
+  "field_increments": {
+    "original-5mm": 40,
+    "thin-width-0.1mm": 40
+  }
+}
