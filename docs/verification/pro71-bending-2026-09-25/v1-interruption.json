@@ -1,0 +1,14 @@
+{
+  "status": "cancelled",
+  "reason": "Campagne interrompue explicitement après le timeout du premier maillage de 4096 éléments ; budget revu dans un protocole distinct.",
+  "attempted_runs": 6,
+  "unstarted_jobs": [
+    "reverse-1mm-L1",
+    "reverse-1mm-L2",
+    "reverse-1mm-L3",
+    "elastic-3mm-L1",
+    "elastic-3mm-L2",
+    "elastic-3mm-L3"
+  ],
+  "qualification_status": "not_evaluated"
+}

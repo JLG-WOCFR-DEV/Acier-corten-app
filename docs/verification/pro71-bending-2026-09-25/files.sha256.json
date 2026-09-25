@@ -1,0 +1,20 @@
+{
+  "bending-curves.png": "ab5c8b2ba290d1cd9e3b32116f0cbf0a6813d7b375a7559ab06271e9cc8fed52",
+  "elastic-1mm-L3/phases.json": "ebf408c64ed300a992117f7d1a41512d804664a22a6a8f561c2c6b6fe5ecf904",
+  "elastic-1mm-L3/topology.json": "019a97b4b1209fa749b9c95dc24071b7578a52668bf6a8ec634d7e9b6d14f3db",
+  "elastic-3mm-L3/phases.json": "252308e300164b9942bc1f4e72aba7e31e6593cbaf092368b43118f34c97ad34",
+  "elastic-3mm-L3/topology.json": "609be5597ad1c8fc6fcdc93309872ed38fa0ff26616f73fca9d230d6623d094d",
+  "plastic-1mm-L3/phases.json": "0d4db83894d9e916315d944a0593f25ef7b15a014b14722e37f453034b9aa3e8",
+  "plastic-1mm-L3/topology.json": "019a97b4b1209fa749b9c95dc24071b7578a52668bf6a8ec634d7e9b6d14f3db",
+  "protocol.json": "3fdd32875aff1a024ce5f91c4f231186402d50da0fbbc615457ab04b2a0ee207",
+  "reverse-1mm-L3/phases.json": "533f1aaac2cc979eaac239ad7155124b77a0dd1be27ad37e907e24ae3f46e03c",
+  "reverse-1mm-L3/topology.json": "019a97b4b1209fa749b9c95dc24071b7578a52668bf6a8ec634d7e9b6d14f3db",
+  "summary.json": "f5bd8ed67bd73b728dd53cb5b31821c595d1bce29a764ccba6a577e9a8246db5",
+  "v1-interruption.json": "db3e5248e3cfc191e933860f83297c3f9d3e06b73256cd852985074d88648765",
+  "v1-progress.json": "18758e919b49b575aac3d2317aec95288c34729f2bd174304f7fdd30af9ed7cf",
+  "v1-protocol.json": "6ecfe8e2deae3ce628db3c293e402c4a946dc28a18f4f6fea72d6cde02e31bcb",
+  "v1-sources/scripts/run_bending_reference.py.txt": "2e075c1ed795e7286a14ab0a83644738f8176dd896e99af45565290720e11dc6",
+  "v1-sources/src/oxypanel/bending_reference.py.txt": "6f44c60ba43391fc265496ed4c4f330568dd349004999ce797bee7592b78b09d",
+  "v1-sources/src/oxypanel/solver_runner.py.txt": "e5e4cf53c20052f52c0821bdbe0102f540cb023e8388beab024381cfda6b669a",
+  "verification.json": "d7190383890da94a632ab04d927991bbb7402aa28b6baba4e065422977d8b30c"
+}

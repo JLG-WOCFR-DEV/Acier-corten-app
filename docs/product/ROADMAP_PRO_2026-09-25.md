@@ -6,6 +6,8 @@ Référence : [bilan, constats et schémas](AUDIT_PRO_2026-09-25.md). Priorité 
 
 ## Avancement au 25 septembre
 
+PRO-6.3 — [benchmark de flexion et décharge ajouté](../implementation/PRO71_BENDING_2026-09-25.md) : douze calculs CalculiX sur bandes fictives de 1 et 3 mm ; références élastiques et inversion des signes vérifiées. Le résidu plastique diffère de 15,94 % de la référence et reste refusé. Courbes, expiration du premier budget et essais conservés ; diagnostic ciblé Sol `high` avant extension à une plaque et affichage d’un pli permanent fiable. Aucune escalade Astra.
+
 PRO-4.2 — [récupération locale des noms de lots et variantes](../implementation/PRO70_NAME_RECOVERY_2026-09-25.md) : changement d’onglet, rechargement et échec de sauvegarde couverts ; conflit de version explicite, focus restauré, copie distincte des noms appliqués. 72 tests frontend et recette du composant dans le navigateur réussis ; installation actualisée. La copie locale n’est pas transportée dans le ZIP. Recette Tauri et variantes générales toujours ouvertes.
 
 [Vérification locale après corrections CI](../implementation/PRO69_LOCAL_RELEASE_2026-09-25.md) : 386 tests Docker réussis, 27 motifs contrôlés depuis le paquet installé, trois références CalculiX exécutées sur Linux x86. Les défauts de dépendance à Git et de réécriture du corpus par la démonstration sont corrigés. La dernière CI n’a démarré aucun test à cause d’une condition externe du compte GitHub ; la validation ARM du dernier correctif reste ouverte. Recette native et qualification physique toujours distinctes.

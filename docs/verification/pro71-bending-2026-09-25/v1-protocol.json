@@ -1,0 +1,413 @@
+{
+  "schema_version": 1,
+  "id": "PRO-6.3-BENDING-v1",
+  "description": "Bande fictive en flexion pure, charge puis décharge. Aucun panneau réel qualifié.",
+  "material": "fictitious elastic-perfectly-plastic; Poisson=0; small strain; no NLGEOM",
+  "element": "C3D20R",
+  "manual": "https://www.dhondt.de/ccx_2.20.pdf",
+  "limits": {
+    "cpus": 2,
+    "memory_mb": 3072,
+    "timeout_seconds_per_run": 360,
+    "max_runs": 12
+  },
+  "acceptance": {
+    "field_error_over_yield_deflection": 0.05,
+    "force_error_over_yield_moment_div_thickness": 0.01,
+    "moment_error_over_yield_moment": 0.01,
+    "finest_tip_change_over_yield_deflection": 0.01,
+    "max_tip_change_over_yield_deflection_between_signed_cases": 0.01
+  },
+  "qualification_status": "not_evaluated",
+  "source_sha256": {
+    "scripts/run_bending_reference.py": "2e075c1ed795e7286a14ab0a83644738f8176dd896e99af45565290720e11dc6",
+    "src/oxypanel/bending_reference.py": "6f44c60ba43391fc265496ed4c4f330568dd349004999ce797bee7592b78b09d",
+    "src/oxypanel/solver_runner.py": "e5e4cf53c20052f52c0821bdbe0102f540cb023e8388beab024381cfda6b669a"
+  },
+  "jobs": [
+    {
+      "id": "elastic-1mm-L1",
+      "case": "elastic-1mm",
+      "level": 1,
+      "mesh": [
+        8,
+        2,
+        4
+      ],
+      "strip": {
+        "length_mm": 20.0,
+        "width_mm": 5.0,
+        "thickness_mm": 1.0,
+        "young_MPa": 210000.0,
+        "yield_MPa": 250.0
+      },
+      "moment_Nmm": 104.16666666666667,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 104.16666666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": -0.0011904761904761906,
+        "residual_curvature_per_mm": 0.0,
+        "tip_z_mm": -0.2380952380952381,
+        "residual_tip_z_mm": 0.0,
+        "yield_tip_scale_mm": 0.4761904761904762,
+        "surface_yielded": false
+      },
+      "deck_sha256": "30457b0b6e7eeda967a2f6818854f71c4ccde2ae76dc489c8d624bc7ff0d99f4",
+      "topology_sha256": "0cb4b3c136ea31bbd6d3c1eab7cec8fd695cbfbba43e5dbe12378fa636e96c42"
+    },
+    {
+      "id": "elastic-1mm-L2",
+      "case": "elastic-1mm",
+      "level": 2,
+      "mesh": [
+        16,
+        4,
+        8
+      ],
+      "strip": {
+        "length_mm": 20.0,
+        "width_mm": 5.0,
+        "thickness_mm": 1.0,
+        "young_MPa": 210000.0,
+        "yield_MPa": 250.0
+      },
+      "moment_Nmm": 104.16666666666667,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 104.16666666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": -0.0011904761904761906,
+        "residual_curvature_per_mm": 0.0,
+        "tip_z_mm": -0.2380952380952381,
+        "residual_tip_z_mm": 0.0,
+        "yield_tip_scale_mm": 0.4761904761904762,
+        "surface_yielded": false
+      },
+      "deck_sha256": "1c2b7e36b06c89e8ebc5fde577da6b68751e43d021f400094eb7d27106ee78db",
+      "topology_sha256": "61274c2e3ce075b3a8a4a99d313e22a08492ed37af23b39086c4f8a45f650f79"
+    },
+    {
+      "id": "elastic-1mm-L3",
+      "case": "elastic-1mm",
+      "level": 3,
+      "mesh": [
+        32,
+        8,
+        16
+      ],
+      "strip": {
+        "length_mm": 20.0,
+        "width_mm": 5.0,
+        "thickness_mm": 1.0,
+        "young_MPa": 210000.0,
+        "yield_MPa": 250.0
+      },
+      "moment_Nmm": 104.16666666666667,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 104.16666666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": -0.0011904761904761906,
+        "residual_curvature_per_mm": 0.0,
+        "tip_z_mm": -0.2380952380952381,
+        "residual_tip_z_mm": 0.0,
+        "yield_tip_scale_mm": 0.4761904761904762,
+        "surface_yielded": false
+      },
+      "deck_sha256": "0bf2733c05279d63ccedfb9bccb6619dfef37f69c71ea2269aef16755217208a",
+      "topology_sha256": "8b4916ba38760cb9725ea236b96f71be667af128978baef1e9415197b42645ea"
+    },
+    {
+      "id": "plastic-1mm-L1",
+      "case": "plastic-1mm",
+      "level": 1,
+      "mesh": [
+        8,
+        2,
+        4
+      ],
+      "strip": {
+        "length_mm": 20.0,
+        "width_mm": 5.0,
+        "thickness_mm": 1.0,
+        "young_MPa": 210000.0,
+        "yield_MPa": 250.0
+      },
+      "moment_Nmm": 260.4166666666667,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 260.4166666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": -0.003367175148507369,
+        "residual_curvature_per_mm": -0.00039098467231689273,
+        "tip_z_mm": -0.6734350297014738,
+        "residual_tip_z_mm": -0.07819693446337855,
+        "yield_tip_scale_mm": 0.4761904761904762,
+        "surface_yielded": true
+      },
+      "deck_sha256": "8d4f6b4dacdc052076479c95a87ded970642d25710f4ae3f2016d54a81019c33",
+      "topology_sha256": "0cb4b3c136ea31bbd6d3c1eab7cec8fd695cbfbba43e5dbe12378fa636e96c42"
+    },
+    {
+      "id": "plastic-1mm-L2",
+      "case": "plastic-1mm",
+      "level": 2,
+      "mesh": [
+        16,
+        4,
+        8
+      ],
+      "strip": {
+        "length_mm": 20.0,
+        "width_mm": 5.0,
+        "thickness_mm": 1.0,
+        "young_MPa": 210000.0,
+        "yield_MPa": 250.0
+      },
+      "moment_Nmm": 260.4166666666667,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 260.4166666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": -0.003367175148507369,
+        "residual_curvature_per_mm": -0.00039098467231689273,
+        "tip_z_mm": -0.6734350297014738,
+        "residual_tip_z_mm": -0.07819693446337855,
+        "yield_tip_scale_mm": 0.4761904761904762,
+        "surface_yielded": true
+      },
+      "deck_sha256": "c4c64dd87e70917cd5d27dc4b486335a6ec0202c4317c0fe96b427e3b64bac17",
+      "topology_sha256": "61274c2e3ce075b3a8a4a99d313e22a08492ed37af23b39086c4f8a45f650f79"
+    },
+    {
+      "id": "plastic-1mm-L3",
+      "case": "plastic-1mm",
+      "level": 3,
+      "mesh": [
+        32,
+        8,
+        16
+      ],
+      "strip": {
+        "length_mm": 20.0,
+        "width_mm": 5.0,
+        "thickness_mm": 1.0,
+        "young_MPa": 210000.0,
+        "yield_MPa": 250.0
+      },
+      "moment_Nmm": 260.4166666666667,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 260.4166666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": -0.003367175148507369,
+        "residual_curvature_per_mm": -0.00039098467231689273,
+        "tip_z_mm": -0.6734350297014738,
+        "residual_tip_z_mm": -0.07819693446337855,
+        "yield_tip_scale_mm": 0.4761904761904762,
+        "surface_yielded": true
+      },
+      "deck_sha256": "8d14344edb7fafbb1c1d7f3b79785d768ffc67e19fafb2e1161e4c0581c9ca62",
+      "topology_sha256": "8b4916ba38760cb9725ea236b96f71be667af128978baef1e9415197b42645ea"
+    },
+    {
+      "id": "reverse-1mm-L1",
+      "case": "reverse-1mm",
+      "level": 1,
+      "mesh": [
+        8,
+        2,
+        4
+      ],
+      "strip": {
+        "length_mm": 20.0,
+        "width_mm": 5.0,
+        "thickness_mm": 1.0,
+        "young_MPa": 210000.0,
+        "yield_MPa": 250.0
+      },
+      "moment_Nmm": -260.4166666666667,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": -260.4166666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": 0.003367175148507369,
+        "residual_curvature_per_mm": 0.00039098467231689273,
+        "tip_z_mm": 0.6734350297014738,
+        "residual_tip_z_mm": 0.07819693446337855,
+        "yield_tip_scale_mm": 0.4761904761904762,
+        "surface_yielded": true
+      },
+      "deck_sha256": "79ae05b4ffc62482208dcff10b8cbce3da5c0e35df6650eb5e4f70adfb589264",
+      "topology_sha256": "0cb4b3c136ea31bbd6d3c1eab7cec8fd695cbfbba43e5dbe12378fa636e96c42"
+    },
+    {
+      "id": "reverse-1mm-L2",
+      "case": "reverse-1mm",
+      "level": 2,
+      "mesh": [
+        16,
+        4,
+        8
+      ],
+      "strip": {
+        "length_mm": 20.0,
+        "width_mm": 5.0,
+        "thickness_mm": 1.0,
+        "young_MPa": 210000.0,
+        "yield_MPa": 250.0
+      },
+      "moment_Nmm": -260.4166666666667,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": -260.4166666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": 0.003367175148507369,
+        "residual_curvature_per_mm": 0.00039098467231689273,
+        "tip_z_mm": 0.6734350297014738,
+        "residual_tip_z_mm": 0.07819693446337855,
+        "yield_tip_scale_mm": 0.4761904761904762,
+        "surface_yielded": true
+      },
+      "deck_sha256": "fb30c03b300eaf3690307ea997b492cb963dcd5658b0e54c9de96b2fdd545478",
+      "topology_sha256": "61274c2e3ce075b3a8a4a99d313e22a08492ed37af23b39086c4f8a45f650f79"
+    },
+    {
+      "id": "reverse-1mm-L3",
+      "case": "reverse-1mm",
+      "level": 3,
+      "mesh": [
+        32,
+        8,
+        16
+      ],
+      "strip": {
+        "length_mm": 20.0,
+        "width_mm": 5.0,
+        "thickness_mm": 1.0,
+        "young_MPa": 210000.0,
+        "yield_MPa": 250.0
+      },
+      "moment_Nmm": -260.4166666666667,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": -260.4166666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": 0.003367175148507369,
+        "residual_curvature_per_mm": 0.00039098467231689273,
+        "tip_z_mm": 0.6734350297014738,
+        "residual_tip_z_mm": 0.07819693446337855,
+        "yield_tip_scale_mm": 0.4761904761904762,
+        "surface_yielded": true
+      },
+      "deck_sha256": "aad0b200c4e15f4db143b06f26f44cf389c8e90013f925fca2aeb2edc301ade9",
+      "topology_sha256": "8b4916ba38760cb9725ea236b96f71be667af128978baef1e9415197b42645ea"
+    },
+    {
+      "id": "elastic-3mm-L1",
+      "case": "elastic-3mm",
+      "level": 1,
+      "mesh": [
+        8,
+        2,
+        4
+      ],
+      "strip": {
+        "length_mm": 20.0,
+        "width_mm": 5.0,
+        "thickness_mm": 3,
+        "young_MPa": 210000.0,
+        "yield_MPa": 250.0
+      },
+      "moment_Nmm": 260.4166666666667,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 260.4166666666667,
+        "yield_moment_Nmm": 1875.0,
+        "plastic_moment_Nmm": 2812.5,
+        "curvature_per_mm": -0.00011022927689594357,
+        "residual_curvature_per_mm": 0.0,
+        "tip_z_mm": -0.022045855379188715,
+        "residual_tip_z_mm": 0.0,
+        "yield_tip_scale_mm": 0.15873015873015872,
+        "surface_yielded": false
+      },
+      "deck_sha256": "e0a975a0a1703b0d32165f2f4f8272ac357b548c2cc19bfabb32df793829ffd7",
+      "topology_sha256": "968fb0e7add5cd4c774e953e740fadd8e569b01af7303671b2f0c82b45365c0c"
+    },
+    {
+      "id": "elastic-3mm-L2",
+      "case": "elastic-3mm",
+      "level": 2,
+      "mesh": [
+        16,
+        4,
+        8
+      ],
+      "strip": {
+        "length_mm": 20.0,
+        "width_mm": 5.0,
+        "thickness_mm": 3,
+        "young_MPa": 210000.0,
+        "yield_MPa": 250.0
+      },
+      "moment_Nmm": 260.4166666666667,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 260.4166666666667,
+        "yield_moment_Nmm": 1875.0,
+        "plastic_moment_Nmm": 2812.5,
+        "curvature_per_mm": -0.00011022927689594357,
+        "residual_curvature_per_mm": 0.0,
+        "tip_z_mm": -0.022045855379188715,
+        "residual_tip_z_mm": 0.0,
+        "yield_tip_scale_mm": 0.15873015873015872,
+        "surface_yielded": false
+      },
+      "deck_sha256": "05d203d51b96a6ad2e8eba69c45283fd2b550320eb3f1299014c7189185e43a6",
+      "topology_sha256": "047033be74b6f1713ece90b107a219864835889916e014c406920525c68f0391"
+    },
+    {
+      "id": "elastic-3mm-L3",
+      "case": "elastic-3mm",
+      "level": 3,
+      "mesh": [
+        32,
+        8,
+        16
+      ],
+      "strip": {
+        "length_mm": 20.0,
+        "width_mm": 5.0,
+        "thickness_mm": 3,
+        "young_MPa": 210000.0,
+        "yield_MPa": 250.0
+      },
+      "moment_Nmm": 260.4166666666667,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 260.4166666666667,
+        "yield_moment_Nmm": 1875.0,
+        "plastic_moment_Nmm": 2812.5,
+        "curvature_per_mm": -0.00011022927689594357,
+        "residual_curvature_per_mm": 0.0,
+        "tip_z_mm": -0.022045855379188715,
+        "residual_tip_z_mm": 0.0,
+        "yield_tip_scale_mm": 0.15873015873015872,
+        "surface_yielded": false
+      },
+      "deck_sha256": "aabb31db2c65d471507885a2e4d3c2134a6f91a310649abbf82cb661dde074ef",
+      "topology_sha256": "9b28b2c0d04726f54551664b6a29ce6c4169072c5f19a0d557cdb22d66d8d573"
+    }
+  ]
+}

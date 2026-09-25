@@ -1,0 +1,88 @@
+{
+  "platform": "Linux-7.2.5-3-omarchy-x86_64-with-glibc2.44",
+  "architecture": "x86_64",
+  "v1_attempted_runs": 6,
+  "v1_completed": 4,
+  "v1_timed_out": 1,
+  "v1_cancelled": 1,
+  "v2_completed": 12,
+  "additional_elastic_smoke_runs": 1,
+  "docker_permission_denied_before_smoke": true,
+  "v2_source_and_input_hashes_verified": true,
+  "v2_numerical_status": "insufficient",
+  "sign_inversion_pass": true,
+  "qualification_status": "not_evaluated",
+  "v2_wall_seconds_including_containers": 115.97190149800372,
+  "maximum_force_error_over_yield": 1.1039998059830866e-07,
+  "maximum_moment_error_over_yield": 4.1199999991510653e-07,
+  "finest_results": [
+    {
+      "case": "elastic-1mm",
+      "loaded_tip_z_mm": -0.2380952,
+      "residual_tip_z_mm": 1.050708e-32,
+      "reference_residual_mm": 0.0,
+      "relative_residual_error": null,
+      "fine_residual_change_over_yield": 1.73123748e-32,
+      "fine_residual_relative_change": null
+    },
+    {
+      "case": "plastic-1mm",
+      "loaded_tip_z_mm": -0.6609704,
+      "residual_tip_z_mm": -0.06573232,
+      "reference_residual_mm": -0.07819693446337855,
+      "relative_residual_error": 0.15940029553480803,
+      "fine_residual_change_over_yield": 0.007717373999999988,
+      "fine_residual_relative_change": 0.055907656994306526
+    },
+    {
+      "case": "reverse-1mm",
+      "loaded_tip_z_mm": 0.6609704,
+      "residual_tip_z_mm": 0.06573232,
+      "reference_residual_mm": 0.07819693446337855,
+      "relative_residual_error": 0.15940029553480803,
+      "fine_residual_change_over_yield": 0.007717373999999988,
+      "fine_residual_relative_change": 0.055907656994306526
+    },
+    {
+      "case": "elastic-3mm",
+      "loaded_tip_z_mm": -0.02204586,
+      "residual_tip_z_mm": 2.368488e-37,
+      "reference_residual_mm": 0.0,
+      "relative_residual_error": null,
+      "fine_residual_change_over_yield": 1.4467919193000002e-36,
+      "fine_residual_relative_change": null
+    }
+  ],
+  "full_local_artifacts": [
+    "artifacts/pro71-bending-2026-09-25",
+    "artifacts/pro71-bending-v2-2026-09-25"
+  ],
+  "matplotlib": "3.10.8 in /tmp/acier-pro71-plot-env; no app dependency change",
+  "fast_suite": {
+    "passed": 402,
+    "skipped": 1,
+    "deselected": 15,
+    "note": "before adding the recorded residual regression"
+  },
+  "targeted_suite": {
+    "passed": 29,
+    "skipped": 2
+  },
+  "docker_python312_targeted": {
+    "passed": 29,
+    "skipped": 2,
+    "mode": "existing image with src/tests/scripts mounted read-only, network disabled"
+  },
+  "plot_visually_inspected": true,
+  "numeric_proof_format": "Compact JSON; parsed values verified identical to original artifact files",
+  "original_numeric_files_sha256": {
+    "elastic-1mm-L3/topology.json": "cdf921a67e126eccaf52d57b61de749449ced0db3815794266b328607f3fd023",
+    "elastic-1mm-L3/phases.json": "c9510846ba417e69ec9a88e05af8497c9ee65710b99e45abf3ffa5d0f5dc7fe4",
+    "plastic-1mm-L3/topology.json": "cdf921a67e126eccaf52d57b61de749449ced0db3815794266b328607f3fd023",
+    "plastic-1mm-L3/phases.json": "c0eba119b793979688bcf86a739fae9bf02c60ea9430d38f6389e0c312b982aa",
+    "reverse-1mm-L3/topology.json": "cdf921a67e126eccaf52d57b61de749449ced0db3815794266b328607f3fd023",
+    "reverse-1mm-L3/phases.json": "87f796543160c4d6b3b555b74cf72436d5cb2e037d6566bccdca8ad93eda98b0",
+    "elastic-3mm-L3/topology.json": "6e5864b5e58e88342ce6d493aa2c408135336614b15c45a52bcbdfe62ab56f79",
+    "elastic-3mm-L3/phases.json": "b860007604a3091eb5d74545c7b4cbabce3d1a86d57461211a5493dd31edb7ad"
+  }
+}

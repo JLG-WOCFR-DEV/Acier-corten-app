@@ -1,0 +1,268 @@
+[
+  {
+    "id": "elastic-1mm-L1",
+    "case": "elastic-1mm",
+    "level": 1,
+    "execution": {
+      "schema_version": 1,
+      "solver": "calculix",
+      "image": "oxypanel-calculix:2.20",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "input_sha256": {
+        "panel.inp": "30457b0b6e7eeda967a2f6818854f71c4ccde2ae76dc489c8d624bc7ff0d99f4"
+      },
+      "diagnostic": null,
+      "warnings": [],
+      "wall_seconds_including_container": 2.355916125001386
+    },
+    "assessment": {
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 104.16666666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": -0.0011904761904761906,
+        "residual_curvature_per_mm": 0.0,
+        "tip_z_mm": -0.2380952380952381,
+        "residual_tip_z_mm": 0.0,
+        "yield_tip_scale_mm": 0.4761904761904762,
+        "surface_yielded": false
+      },
+      "loaded_tip_z_mm": -0.2380952,
+      "residual_tip_z_mm": 2.168731e-34,
+      "errors": {
+        "loaded_field_over_yield": 8.499999995525975e-08,
+        "unloaded_field_over_yield": 4.5543351e-34,
+        "moment_over_yield": 1.210619645593639e-07,
+        "force_over_yield": 9.59999937793154e-08
+      },
+      "reference_and_balance_pass": true,
+      "qualification_status": "not_evaluated",
+      "convergence_status": "not_evaluated"
+    }
+  },
+  {
+    "id": "elastic-1mm-L2",
+    "case": "elastic-1mm",
+    "level": 2,
+    "execution": {
+      "schema_version": 1,
+      "solver": "calculix",
+      "image": "oxypanel-calculix:2.20",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "input_sha256": {
+        "panel.inp": "1c2b7e36b06c89e8ebc5fde577da6b68751e43d021f400094eb7d27106ee78db"
+      },
+      "diagnostic": null,
+      "warnings": [],
+      "wall_seconds_including_container": 28.416385009000805
+    },
+    "assessment": {
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 104.16666666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": -0.0011904761904761906,
+        "residual_curvature_per_mm": 0.0,
+        "tip_z_mm": -0.2380952380952381,
+        "residual_tip_z_mm": 0.0,
+        "yield_tip_scale_mm": 0.4761904761904762,
+        "surface_yielded": false
+      },
+      "loaded_tip_z_mm": -0.2380952,
+      "residual_tip_z_mm": 9.697799e-34,
+      "errors": {
+        "loaded_field_over_yield": 1.0125000003413652e-07,
+        "unloaded_field_over_yield": 2.0365377899999996e-33,
+        "moment_over_yield": 5.360401450923557e-08,
+        "force_over_yield": 3.840000130943062e-08
+      },
+      "reference_and_balance_pass": true,
+      "qualification_status": "not_evaluated",
+      "convergence_status": "not_evaluated"
+    }
+  },
+  {
+    "id": "elastic-1mm-L3",
+    "case": "elastic-1mm",
+    "level": 3,
+    "execution": {
+      "schema_version": 1,
+      "solver": "calculix",
+      "image": "oxypanel-calculix:2.20",
+      "execution_status": "timed_out",
+      "completed_without_solver_error": false,
+      "container_return_code": null,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "input_sha256": {
+        "panel.inp": "0bf2733c05279d63ccedfb9bccb6619dfef37f69c71ea2269aef16755217208a"
+      },
+      "reason": "Délai de 360 s dépassé",
+      "wall_seconds_including_container": 360.24620426600086
+    }
+  },
+  {
+    "id": "plastic-1mm-L1",
+    "case": "plastic-1mm",
+    "level": 1,
+    "execution": {
+      "schema_version": 1,
+      "solver": "calculix",
+      "image": "oxypanel-calculix:2.20",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "input_sha256": {
+        "panel.inp": "8d4f6b4dacdc052076479c95a87ded970642d25710f4ae3f2016d54a81019c33"
+      },
+      "diagnostic": null,
+      "warnings": [],
+      "wall_seconds_including_container": 2.2157080649994896
+    },
+    "assessment": {
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 260.4166666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": -0.003367175148507369,
+        "residual_curvature_per_mm": -0.00039098467231689273,
+        "tip_z_mm": -0.6734350297014738,
+        "residual_tip_z_mm": -0.07819693446337855,
+        "yield_tip_scale_mm": 0.4761904761904762,
+        "surface_yielded": true
+      },
+      "loaded_tip_z_mm": -0.6715637,
+      "residual_tip_z_mm": -0.07632561,
+      "errors": {
+        "loaded_field_over_yield": 0.003929792373095098,
+        "unloaded_field_over_yield": 0.003929781373094958,
+        "moment_over_yield": 5.319999998846486e-07,
+        "force_over_yield": 9.599998483269058e-08
+      },
+      "reference_and_balance_pass": true,
+      "qualification_status": "not_evaluated",
+      "convergence_status": "not_evaluated"
+    }
+  },
+  {
+    "id": "plastic-1mm-L2",
+    "case": "plastic-1mm",
+    "level": 2,
+    "execution": {
+      "schema_version": 1,
+      "solver": "calculix",
+      "image": "oxypanel-calculix:2.20",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "input_sha256": {
+        "panel.inp": "c4c64dd87e70917cd5d27dc4b486335a6ec0202c4317c0fe96b427e3b64bac17"
+      },
+      "diagnostic": null,
+      "warnings": [],
+      "wall_seconds_including_container": 28.471332410001196
+    },
+    "assessment": {
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 260.4166666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": -0.003367175148507369,
+        "residual_curvature_per_mm": -0.00039098467231689273,
+        "tip_z_mm": -0.6734350297014738,
+        "residual_tip_z_mm": -0.07819693446337855,
+        "yield_tip_scale_mm": 0.4761904761904762,
+        "surface_yielded": true
+      },
+      "loaded_tip_z_mm": -0.6562565,
+      "residual_tip_z_mm": -0.06101841,
+      "errors": {
+        "loaded_field_over_yield": 0.03607491237309502,
+        "unloaded_field_over_yield": 0.03607490137309496,
+        "moment_over_yield": 1.3699999999516931e-07,
+        "force_over_yield": 1.9199999492387415e-08
+      },
+      "reference_and_balance_pass": true,
+      "qualification_status": "not_evaluated",
+      "convergence_status": "not_evaluated"
+    }
+  },
+  {
+    "id": "plastic-1mm-L3",
+    "case": "plastic-1mm",
+    "level": 3,
+    "execution": {
+      "schema_version": 1,
+      "solver": "calculix",
+      "image": "oxypanel-calculix:2.20",
+      "execution_status": "cancelled",
+      "completed_without_solver_error": false,
+      "container_return_code": null,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "input_sha256": {
+        "panel.inp": "8d14344edb7fafbb1c1d7f3b79785d768ffc67e19fafb2e1161e4c0581c9ca62"
+      },
+      "reason": "Campagne interrompue explicitement après le timeout du premier maillage de 4096 éléments ; budget revu dans un protocole distinct.",
+      "interrupted_externally": true
+    }
+  }
+]
