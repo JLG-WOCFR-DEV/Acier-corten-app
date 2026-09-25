@@ -17,5 +17,26 @@
   },
   "corrected_remote_ci": "pending",
   "solver_runs_this_review": 0,
-  "native_ui_tested": false
+  "native_ui_tested": false,
+  "second_ci": {
+    "run": 36138457120,
+    "commit": "c868337b721c1ae15771929dc9be31a30bf4d966",
+    "conclusion": "failure",
+    "docker_tests_and_demo_both_architectures": "success",
+    "failure": "Demo regenerated dense source before catalogue hash verification"
+  },
+  "frozen_demo_fix": {
+    "targeted_tests_passed": 6,
+    "docker_mesh_cases": 16,
+    "catalogue_differences": [],
+    "docker_network": "none",
+    "script_mount": "read_only",
+    "exit_code": 0,
+    "logs": {
+      "corpus-before.log": "2296c81208a990da61e06310ac4e2a5a1b2fde86134e832383489af8c2c14b47",
+      "demo-regression-before.log": "4c913e93c619f00312d5c01db39563b274fc56da824e42a9426dad685392789e",
+      "demo-docker-after.log": "35d21e7036bf4554124de1283c4c46cb48d920d400ec763709750f5f8fc5a449"
+    },
+    "log_normalization": "Trailing whitespace removed from published pre-fix regression log."
+  }
 }

@@ -1,0 +1,38 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_demo_reads_manifest_and_leaves_reference_sources_unchanged ________
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-12/test_demo_reads_manifest_and_l0')
+
+    def test_demo_reads_manifest_and_leaves_reference_sources_unchanged(tmp_path):
+        root = Path(__file__).resolve().parents[1]
+        scripts = tmp_path/'scripts'
+        scripts.mkdir()
+        for name in ('run_demo.py', 'create_corpus.py'):
+            shutil.copyfile(root/'scripts'/name, scripts/name)
+        examples = tmp_path/'examples'
+        examples.mkdir()
+        # A valid, deliberately different reference must not be replaced by a generator.
+        (examples/'07-dense.svg').write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1800">'
+            '<path d="M0 0H900V1800H0Z"/></svg>')
+        manifest = [{'name': '07-dense', 'source': '07-dense.svg', 'panels': 1,
+                     'expected_geometry': 'checked_in_supported_scope'}]
+        (examples/'manifest.json').write_text(json.dumps(manifest))
+        before = {p.name: p.read_bytes() for p in examples.iterdir()}
+        result = subprocess.run([sys.executable, str(scripts/'run_demo.py'), '--out', str(tmp_path/'report')],
+                                capture_output=True, text=True, timeout=90)
+        assert result.returncode == 0, result.stderr
+>       assert {p.name: p.read_bytes() for p in examples.iterdir()} == before
+E       assert {'16-privacy-...></svg>', ...} == {'manifest.js...H0Z"/></svg>'}
+E
+E         Differing items:
+E         {'07-dense.svg': b'<svg xmlns="http://www.w3.org/2000/svg" width="900mm" height="1800mm" viewBox="0 0 900 1800"><path ...675.341257188 L 749.411542732,1671.000000000 L 752.272077939,1667.272077939 L 756.000000000,1664.411542732 Z"/></svg>'} != {'07-dense.svg': b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1800"><path d="M0 0H900V1800H0Z"/></svg>'}
+E         {'manifest.json': b'[\n  {\n    "name": "01-solid",\n    "source": "01-solid.svg",\n    "panels": 1,\n    "expected_ge...   "expected_geometry": "rejected",\n    "category": "privacy-screen foliage"...
+E
+E         ...Full output truncated (20255 lines hidden), use '-vv' to show
+
+tests/test_demo_sources.py:28: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_demo_sources.py::test_demo_reads_manifest_and_leaves_reference_sources_unchanged
+1 failed in 19.43s

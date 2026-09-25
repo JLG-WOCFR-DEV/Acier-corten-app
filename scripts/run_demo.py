@@ -5,7 +5,8 @@ from pathlib import Path
 import sys
 from oxypanel.cli import process
 from oxypanel.model import Settings
-from create_corpus import create, ROOT
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def run(out, mesh):
@@ -13,7 +14,10 @@ def run(out, mesh):
     if any(out.iterdir()):
         raise ValueError("Le dossier de sortie doit être vide.")
     rows = []
-    for case in create():
+    # Demonstrate the versioned sources. Regeneration is an explicit authoring
+    # operation (create_corpus.py), never a side effect of reading the examples.
+    cases = json.loads((ROOT/"examples/manifest.json").read_text(encoding="utf-8"))
+    for case in cases:
         print(f"Analyse {case['name']}…",flush=True)
         try:
             report = process(ROOT/"examples"/case["source"],out/case["name"],Settings(panels=case["panels"]),mesh=mesh)

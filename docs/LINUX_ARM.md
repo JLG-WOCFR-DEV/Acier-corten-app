@@ -14,7 +14,7 @@ cd Acier-corten-app
 bash scripts/docker-demo.sh
 ```
 
-La construction sélectionne automatiquement l'architecture native. Le script exécute les neuf cas et copie les résultats dans `artifacts/demo-<date>-<heure>/`. Ouvrir le fichier `index.html` de ce dossier. Chaque cas propose un aperçu, un rapport et, si la géométrie le permet, son DXF de revue. Les îlots et les deux maillages refusés font partie du corpus attendu.
+La construction sélectionne automatiquement l'architecture native. Le script exécute les seize cas du corpus de démonstration et copie les résultats dans `artifacts/demo-<date>-<heure>/`. Ce corpus technique est distinct des 27 entrées de la bibliothèque. Ouvrir le fichier `index.html` de ce dossier. Chaque cas propose un aperçu, un rapport et, si la géométrie le permet, son DXF de revue. Les îlots et les deux maillages refusés font partie du corpus attendu.
 
 Les sorties passent par `docker cp` pour fonctionner aussi avec les volumes macOS qui ne sont pas partagés dans Colima. Aucun port n'est ouvert et le conteneur d'essai est supprimé après copie.
 
