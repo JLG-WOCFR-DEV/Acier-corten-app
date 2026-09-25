@@ -1,5 +1,7 @@
 # Bilan d'implémentation — 20 septembre 2026
 
+PRO-6.4-A — [surface solide préparée pour la 3D](docs/implementation/PRO79_SOLID_SURFACE_2026-09-25.md) : 5 865 nœuds complets sur 80 incréments, export chargé/déchargé de 2 186 nœuds de surface ; anciennes sorties identiques à PRO78. 117 tests ciblés hôte/Docker réussis. Extraction compatible, maillage toujours non convergé ; aucune installation UI anticipée.
+
 **25 septembre — contrôle du pas :** [bilan PRO78](docs/implementation/PRO78_TIME_STEP_2026-09-25.md). Critères temporels satisfaits pour les grandeurs suivies (résidu 0,49 %, PEEQ 0,73 %). La convergence spatiale et la qualification restent non acquises.
 
 **25 septembre — raffinement des bords :** [bilan PRO77](docs/implementation/PRO77_EDGE_REFINEMENT_2026-09-25.md). Deux niveaux ajoutés ; écart résiduel ramené à 2,65 %, encore supérieur au critère. Étude non convergée, contrôle du déchargement à poursuivre sans hausse automatique du budget.

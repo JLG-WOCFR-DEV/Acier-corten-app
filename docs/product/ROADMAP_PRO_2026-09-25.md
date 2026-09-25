@@ -1,5 +1,7 @@
 # Roadmap professionnelle issue de l’audit — 25 septembre 2026
 
+PRO-6.4-A — [surface solide préparée pour la 3D](../implementation/PRO79_SOLID_SURFACE_2026-09-25.md) : 5 865 nœuds complets sur 80 incréments, export chargé/déchargé de 2 186 nœuds de surface ; anciennes sorties identiques à PRO78. 117 tests ciblés hôte/Docker réussis. Extraction compatible, maillage toujours non convergé ; aucune installation UI anticipée.
+
 Statut : **en cours — bibliothèque et collection atelier implémentées, refonte de l’atelier engagée ; recette native L1 restante**. Cette roadmap complète les travaux G0–G8 et la roadmap mécanique existante ; elle ne les remplace pas et ne marque aucune fonction comme livrée par anticipation.
 
 Référence : [bilan, constats et schémas](AUDIT_PRO_2026-09-25.md). Priorité utilisateur : voir des exemples décoratifs intégrés, obtenir une interface agréable et comprendre le comportement de la tôle.

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "PRO79-SURFACE-v1",
+  "selected_elements": [
+    7,
+    8,
+    85,
+    98,
+    99,
+    112,
+    189,
+    190,
+    987,
+    988,
+    1065,
+    1078,
+    1079,
+    1092,
+    1169,
+    1170
+  ],
+  "reference_sha256": {
+    "artifacts/pro78-time-step-2026-09-25/topology.json": "46278deea5ac255b3173999edc9f8f4950a245bc2bb5f217679c6cff1aa6e378",
+    "artifacts/pro78-time-step-2026-09-25/panel.inp": "f2fd9805bb00d8e037d4c55470304cb84276fce315dffee993b7fff2ea82e926",
+    "artifacts/pro78-time-step-2026-09-25/protocol.json": "36b3cd780c1efb7f9d57b94158ebc6ea33286f168f2f7b08dd0397c6d636e3bf",
+    "artifacts/pro78-time-step-2026-09-25/calculix/run.json": "c02428062a86838024179b708a72257197c7c0da11cff410633e9665f5c33be0",
+    "artifacts/pro78-time-step-2026-09-25/calculix/panel.dat": "5d7c4ce1d421ad3d263e9be536f2415b2d194ceac649b6100de8032bf1385d06"
+  },
+  "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+  "input_sha256": {
+    "panel.inp": "2120a844931686358286470c18eec7f787ee22974380278cb1fbcaa427d553dd",
+    "topology.json": "46278deea5ac255b3173999edc9f8f4950a245bc2bb5f217679c6cff1aa6e378"
+  },
+  "source_sha256": {
+    "scripts/run_plate_surface.py": "2ce30aa84af771372ae42e813d02cab5020a2d67c63952dbf10b2700df3f8de3",
+    "src/oxypanel/plate_surface.py": "f10102b928ea0b4d3546741093f3865bc69ab3c7db4892a39e88d78896d1591b",
+    "src/oxypanel/plate_fields.py": "dd0df184f0adc852502d4d2b36bb04e1747e903ac17dd5f5a69800763984d946",
+    "src/oxypanel/plate_time_history.py": "d41d824870d3f32e3137dabba6fe910c5e5dfad5b8ba93e4b72cccb20ac58ead",
+    "src/oxypanel/solid_plate_reference.py": "44a82c68d287980e303e6dec1cc89937f4bc7947bac169632df200ad8de1c90d",
+    "src/oxypanel/bending_reference.py": "47be05f48dc3ace76fb3bdca57557cd62e8ad4fffc3f3c00611c4cd943b38bbf",
+    "src/oxypanel/solver_runner.py": "e5e4cf53c20052f52c0821bdbe0102f540cb023e8388beab024381cfda6b669a"
+  },
+  "limits": {
+    "runs": 1,
+    "cpus": 2,
+    "memory_mb": 3072,
+    "timeout_seconds": 360
+  }
+}

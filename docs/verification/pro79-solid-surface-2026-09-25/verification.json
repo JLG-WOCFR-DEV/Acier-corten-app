@@ -1,0 +1,53 @@
+{
+  "task": "PRO-6.4-A-FULL-NODAL-SURFACE",
+  "date": "2026-09-25",
+  "solver_runs": 1,
+  "solver_completed": 1,
+  "solver_seconds_including_container": 232.70889526500105,
+  "host_tests": {
+    "passed": 117,
+    "skipped": 1
+  },
+  "docker_python312_tests": {
+    "passed": 117,
+    "skipped": 1
+  },
+  "source_hashes_match_prepared_protocol": true,
+  "baseline_outputs_identical_at_printed_precision": true,
+  "extraction_status": "complete_compatible",
+  "spatial_convergence_status": "not_converged",
+  "qualification_status": "not_evaluated",
+  "actual_increments": 80,
+  "full_node_count": 5865,
+  "surface_node_count": 2186,
+  "surface_triangles": 4368,
+  "astra_escalation": false,
+  "ui_modified": false,
+  "raw_artifacts_sha256": {
+    "artifacts/pro79-solid-surface-2026-09-25/calculix/calculix.log": "445717165b3ae737561148e356364f058a6de1b2afa73993407ce292f6aea64b",
+    "artifacts/pro79-solid-surface-2026-09-25/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro79-solid-surface-2026-09-25/calculix/panel.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro79-solid-surface-2026-09-25/calculix/panel.cvg": "1d5fcc5e92d100bfbc66b407aecf03faed82319bb529461a61b6a4074175dbb8",
+    "artifacts/pro79-solid-surface-2026-09-25/calculix/panel.dat": "272257f944a7839bac90b9c2f62ef7935cb271650f10caf9bfd5801d1b605669",
+    "artifacts/pro79-solid-surface-2026-09-25/calculix/panel.frd": "11949165d58f86020009840e54b8cbadca8daf3a781dfccace96b0027a99041f",
+    "artifacts/pro79-solid-surface-2026-09-25/calculix/panel.inp": "2120a844931686358286470c18eec7f787ee22974380278cb1fbcaa427d553dd",
+    "artifacts/pro79-solid-surface-2026-09-25/calculix/panel.sta": "2a33a3f23004807d55b52f70fb4275baf87005168e485a1d3357a0cc83313c0d",
+    "artifacts/pro79-solid-surface-2026-09-25/calculix/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "artifacts/pro79-solid-surface-2026-09-25/calculix/run.json": "a579eca9f8d8b62c4b53905e657b87178c040ac7da635f0a95a4909f6bd8f480",
+    "artifacts/pro79-solid-surface-2026-09-25/calculix/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro79-solid-surface-2026-09-25/panel.inp": "2120a844931686358286470c18eec7f787ee22974380278cb1fbcaa427d553dd",
+    "artifacts/pro79-solid-surface-2026-09-25/protocol.json": "a64d6bd33f8248463be6da7a4dbdf3f6a60163c394f7a12825fcff02626fd8b1",
+    "artifacts/pro79-solid-surface-2026-09-25/summary.json": "36b8acbd0a3e84b00de6fddaa573739deaf50dab8fb0d22174d79f5a1a77cade",
+    "artifacts/pro79-solid-surface-2026-09-25/surface.json": "b2ba878ad41a61e4e6fc726962c322050f015a890d2c40b81aaacd8571f4cdaf",
+    "artifacts/pro79-solid-surface-2026-09-25/topology.json": "46278deea5ac255b3173999edc9f8f4950a245bc2bb5f217679c6cff1aa6e378"
+  },
+  "evidence_sha256": {
+    "loaded-unloaded-surface.png": "e16fd2555de8f987b0531baeb34bb3d2ba72e20c9e08cac7146f4f6c74b157c9",
+    "protocol.json": "a64d6bd33f8248463be6da7a4dbdf3f6a60163c394f7a12825fcff02626fd8b1",
+    "summary.json": "36b8acbd0a3e84b00de6fddaa573739deaf50dab8fb0d22174d79f5a1a77cade",
+    "surface.json": "b2ba878ad41a61e4e6fc726962c322050f015a890d2c40b81aaacd8571f4cdaf"
+  },
+  "plot_source_sha256": {
+    "scripts/plot_plate_surface.py": "739380331d3822100cf74c55bde9ebe3d423ac8cf3b325c30ca446768faefb56"
+  }
+}
