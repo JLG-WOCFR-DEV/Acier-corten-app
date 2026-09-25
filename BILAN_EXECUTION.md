@@ -1,5 +1,7 @@
 # Bilan d'implémentation — 20 septembre 2026
 
+**25 septembre — troisième maillage :** [bilan PRO74](docs/implementation/PRO74_PLATE_REFINEMENT_2026-09-25.md). Quatre nouveaux calculs, accord entre solveurs, mais résidu variant encore de 51,70 %. Étude non convergée ; analyser les champs plastiques avant le prochain raffinement.
+
 **25 septembre — pilote plaque non linéaire :** [bilan PRO73](docs/implementation/PRO73_PLATE_PILOT_2026-09-25.md). Huit calculs Aster/CalculiX terminés et comparés ; résidu fin commun, mais forte sensibilité au maillage. Pilote global insuffisant, aucune qualification ni intégration 3D anticipée.
 
 **Bilan consolidé du 23 septembre 2026 :** [état de l'application, bugs corrigés et limites](docs/implementation/BILAN_2026-09-23.md). Validation actuelle : 173 tests Python en trois sélections disjointes, 24 tests frontend et 1 test Rust réussis. L'historique ci-dessous reste daté ; les états IF du journal précédent ne valent pas validation de tous les critères de livraison.

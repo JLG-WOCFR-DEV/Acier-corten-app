@@ -1,5 +1,7 @@
 # Acier-corten-app — référence d'exécution IA / effort
 
+**25 septembre — troisième maillage :** [bilan PRO74](docs/implementation/PRO74_PLATE_REFINEMENT_2026-09-25.md). Quatre nouveaux calculs, accord entre solveurs, mais résidu variant encore de 51,70 %. Étude non convergée ; analyser les champs plastiques avant le prochain raffinement.
+
 **25 septembre — pilote plaque non linéaire :** [bilan PRO73](docs/implementation/PRO73_PLATE_PILOT_2026-09-25.md). Huit calculs Aster/CalculiX terminés et comparés ; résidu fin commun, mais forte sensibilité au maillage. Pilote global insuffisant, aucune qualification ni intégration 3D anticipée.
 
 **Prochaine tranche du 25 septembre :** [roadmap professionnelle PRO-0–PRO-6](docs/product/ROADMAP_PRO_2026-09-25.md), issue de l’audit galerie/interface, avec [affectation détaillée IA / effort](docs/product/PLAN_IA_EFFORT_2026-09-25.md). Priorité : galerie visuelle intégrée, exemples ouvrables sans sélecteur de fichier/dossier, puis atelier centré sur la tôle. Pour cette tranche : GPT-6 Luna `low`/`medium`, GPT-6 Sol `medium` par défaut et `high` sur les risques ciblés ; Astra uniquement en escalade motivée. Cette affectation prévaut pour les tâches PRO sur les réglages historiques ci-dessous. Elle ne modifie pas les modèles réellement utilisés par les sessions et n’implémente aucune fonction par elle-même. PRO-0 est engagé : [bilan, preuves et limites](docs/implementation/PRO0_LIBRARY_2026-09-25.md). Prochaine porte : recette native L1, puis refonte de l’atelier PRO-1 ; conserver les acquis et preuves G0–G8.

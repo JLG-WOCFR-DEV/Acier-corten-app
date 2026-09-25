@@ -1,5 +1,7 @@
 # Panneaux Corten — roadmap produit, calcul et effort
 
+**25 septembre — troisième maillage :** [bilan PRO74](docs/implementation/PRO74_PLATE_REFINEMENT_2026-09-25.md). Quatre nouveaux calculs, accord entre solveurs, mais résidu variant encore de 51,70 %. Étude non convergée ; analyser les champs plastiques avant le prochain raffinement.
+
 **25 septembre — pilote plaque non linéaire :** [bilan PRO73](docs/implementation/PRO73_PLATE_PILOT_2026-09-25.md). Huit calculs Aster/CalculiX terminés et comparés ; résidu fin commun, mais forte sensibilité au maillage. Pilote global insuffisant, aucune qualification ni intégration 3D anticipée.
 
 **Prochaine tranche : [roadmap Grok G0–G8 du 23 septembre](ROADMAP_GROK_4_7_SUITE.md).** Elle remplace le séquencement IF pour la suite, après correction et bilan de l'application existante. [Prompt de reprise](GROK_START.md).
