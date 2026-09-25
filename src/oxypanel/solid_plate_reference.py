@@ -189,15 +189,7 @@ def cross(a,b):
 def read_solver(folder,solver,topology):
     folder=Path(folder)/solver;t=topology
     if solver=='calculix':
-        phases=read_phases((folder/'panel.dat').read_text(),t)
-        for phase in phases:
-            factor=phase['time'] if phase['time']<=1 else 2-phase['time']
-            # RF is applied nodal load + support reaction. Recover the latter.
-            for n in t['root']:
-                load=[0.,0.,factor*t['force_z_N'].get(n,0.)]
-                moment=cross(t['nodes'][n],load)
-                phase['root_force_N']=[a-b for a,b in zip(phase['root_force_N'],load)]
-                phase['root_moment_Nmm']=[a-b for a,b in zip(phase['root_moment_Nmm'],moment)]
+        phases=read_calculix((folder/'panel.dat').read_text(),t)
     elif solver=='aster':
         u=aster_rows(folder/'aster-displacements.txt',t['probes'],t['nodes'])
         r=aster_rows(folder/'aster-reactions.txt',t['root'],t['nodes'])
@@ -209,6 +201,19 @@ def read_solver(folder,solver,topology):
             phases.append({'time':time,'probe_z_mm':[u[time][n][2] for n in t['probes']],
                            'root_force_N':forces,'root_moment_Nmm':[sum(v[i] for v in moments) for i in range(3)]})
     else:raise InputError('Solveur inconnu')
+    return phases
+
+
+def read_calculix(text,t):
+    phases=read_phases(text,t)
+    for phase in phases:
+        factor=phase['time'] if phase['time']<=1 else 2-phase['time']
+        # RF includes applied nodal loads. Recover support reactions.
+        for n in t['root']:
+            load=[0.,0.,factor*t['force_z_N'].get(n,0.)]
+            moment=cross(t['nodes'][n],load)
+            phase['root_force_N']=[a-b for a,b in zip(phase['root_force_N'],load)]
+            phase['root_moment_Nmm']=[a-b for a,b in zip(phase['root_moment_Nmm'],moment)]
     return phases
 
 

@@ -6,6 +6,8 @@ Référence : [bilan, constats et schémas](AUDIT_PRO_2026-09-25.md). Priorité 
 
 ## Avancement au 25 septembre
 
+PRO-6.3-D3.2 — [plasticité localisée aux bords et dans l’épaisseur](../implementation/PRO75_PLATE_FIELDS_2026-09-25.md) : trois diagnostics CalculiX, 27 points par élément, coordonnées et états extrêmes vérifiés. Aucun point plastique au centre ; zones actives dans les bandes encastrées vers les faces. Maxima et volumes encore sensibles au maillage, refus PRO74 conservé. 79 tests ciblés hôte/Docker ; préparer un raffinement local borné avant intégration 3D.
+
 PRO-6.3-D3.1 — [troisième maillage comparé](../implementation/PRO74_PLATE_REFINEMENT_2026-09-25.md) : quatre calculs supplémentaires, huit historiques relus après contrôle ; accord Aster/CalculiX conservé. Variation entre niveaux fins : 1,63 % en élasticité, 3,65 % sous forte charge et 51,70 % sur le résidu. Étude `not_converged`, 67 tests ciblés hôte/Docker réussis. Prochaine étape : champs plastiques et contraintes localisés avant tout raffinement supplémentaire ; aucune intégration 3D ou qualification anticipée.
 
 PRO-6.3-D3 — [pilote plaque commun aux deux solveurs](../implementation/PRO73_PLATE_PILOT_2026-09-25.md) : huit calculs terminés, bilans et accord entre solveurs vérifiés ; un petit résidu apparaît sur le maillage fin, mais pas sur le grossier. La flèche varie encore de 23 % : pilote global insuffisant, convergence et qualification non évaluées. 53 tests ciblés hôte/Docker réussis. Troisième niveau et champs plastiques à cadrer avant intégration 3D ; aucune escalade Astra.
