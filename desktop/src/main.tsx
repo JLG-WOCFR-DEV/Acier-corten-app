@@ -28,6 +28,7 @@ import {operationIssue,runIssue,errorMessage} from './actionableError';
 import IssueNotice from './IssueNotice';
 import SettingsRecovery from './SettingsRecovery';
 import MachineCapabilities from './MachineCapabilities';
+import {createDiagnosticRefresh,emptyDiagnostic} from './machineCapabilities';
 const Plate3D=lazy(()=>import('./Plate3D'));
 
 type Data = Record<string, any>;
@@ -39,10 +40,10 @@ function Field({label,value,onChange,unit,min,step='any'}:{label:string,value:nu
  return <label className="field"><span>{label}</span><div><input type="number" value={Number.isFinite(value)?value:''} min={min} step={step} onChange={e=>onChange(e.target.valueAsNumber)}/>{unit&&<small>{unit}</small>}</div></label>
 }
 function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
- const [data,setData]=useState<Data|null>(null),[config,setConfig]=useState<Data|null>(null),[capabilities,setCapabilities]=useState<Data|null>(null);
+ const [data,setData]=useState<Data|null>(null),[config,setConfig]=useState<Data|null>(null);
  const [mode,setMode]=useState('geometry'),[panel,setPanel]=useState(1),[busy,setBusy]=useState(false),[unsaved,setUnsaved]=useState(false);
  const [error,setError]=useState(''),[messages,setMessages]=useState<string[]>([]),[solver,setSolver]=useState('aster'),[study,setStudy]=useState(true),[recoveryPath,setRecoveryPath]=useState('');
- const [finding,setFinding]=useState<Data|null>(null),[capOpen,setCapOpen]=useState(false),[diagnosing,setDiagnosing]=useState(false);
+ const [finding,setFinding]=useState<Data|null>(null),[capOpen,setCapOpen]=useState(false);
  const [proposal,setProposal]=useState<Data|null>(null),[showProposal,setShowProposal]=useState(true),[livePreview,setLivePreview]=useState<Data|null>(null);
  const [correctionsOpen,setCorrectionsOpen]=useState(false);
  const [contourTolerance,setContourTolerance]=useState(.05);
@@ -62,11 +63,11 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
    try { const response=await invoke<Data>('request',{payload});if(response.project)adopt(response);recordDebug('info',`${operation} terminé`);return response; }
    catch(e){const message=String(e);recordDebug('error',`${operation} : ${errorMessage(e)}`);setRecoveryPath(typeof payload.path==='string'?payload.path:'');setError(message);}finally{setBusy(false)}
  }
- async function refreshCapabilities(){
-  if(!native)return;setDiagnosing(true);setCapabilities(null);
-  try{const value=await perform({operation:'doctor'});if(value)setCapabilities(value);}
-  finally{setDiagnosing(false);}
- }
+ const [diagnosticState,setDiagnosticState]=useState(emptyDiagnostic);
+ const capabilities=diagnosticState.diagnostic,diagnosing=diagnosticState.phase==='loading';
+ const diagnosisProbe=useRef<()=>Promise<Data|undefined>>(()=>perform({operation:'doctor'}));
+ diagnosisProbe.current=()=>perform({operation:'doctor'});
+ const [refreshCapabilities]=useState(()=>createDiagnosticRefresh(()=>diagnosisProbe.current(),setDiagnosticState));
  useEffect(()=>{let unlisten:(()=>void)|undefined;
    if(native){listen<Data>('worker-progress',e=>setMessages(m=>[...m.slice(-30),String(e.payload.message??e.payload.stage)])).then(f=>unlisten=f);
      refreshCapabilities().then(async()=>{const library=await perform({operation:'list_drafts'});if(library)setDrafts(library.drafts);const path=await invoke<string|null>('initial_project');if(path)await perform({operation:'open_project',path});});
@@ -107,6 +108,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
   if(id==='backup-project')void backupProject();
   if(id==='restore-project')void restoreProject();
   if(id==='debug-log')setDebugOpen(true);
+  if(id==='machine-capabilities')setCapOpen(true);
   if(id==='analyze')void analyze();
   if(id==='save-config')void save();
   if(id==='calculate')void calculate();
@@ -202,14 +204,15 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
   {id:'export-review',label:'Exporter la revue',enabled:native&&!busy&&usable,reason:!native?'Aperçu en lecture seule.':busy?'Opération en cours.':!usable?'Enregistrez et analysez la géométrie.':''},
   {id:'backup-project',label:'Sauvegarder le projet complet…',enabled:native&&!busy&&!!data&&!unsaved,reason:unavailable||(!data?'Ouvrez un projet.':unsaved?UNSAVED_MESSAGE:'')},
   {id:'restore-project',label:'Restaurer une sauvegarde complète…',enabled:native&&!busy&&!unsaved,reason:unavailable||(unsaved?UNSAVED_MESSAGE:'')},
+  {id:'machine-capabilities',label:'Capacités de la machine',enabled:true,reason:''},
   {id:'debug-log',label:'Journal de débogage',shortcut:'Alt+D',enabled:true,reason:''},
  ];
  return <div className={"app "+(!motifsOpen&&data?"is-workbench":"is-library")}>
  <header className="topbar"><div className="brand"><span className="brand-mark">AC</span><div>ACIER CORTEN<small>ATELIER EXPÉRIMENTAL</small></div></div>
  <div className="project-title">{data?.project.name??'Votre prochain panneau'}<small>{data?'Projet local · '+data.project.revisions.length+' révision(s)':'Concevoir, examiner, comparer'}</small></div>
- <div className="header-actions"><button onClick={()=>{paletteReturn.current=document.activeElement as HTMLElement;setPalette(true);}}>Outils & commandes</button><button disabled={busy} onClick={()=>void showLibrary()}>Bibliothèque</button><button disabled={busy||!native} onClick={openProject}>Ouvrir</button><button disabled={busy||!usable||!native} onClick={exportReview}>Exporter la revue ↗</button></div></header>
+ <div className="header-actions"><button className="capability" aria-expanded={capOpen} aria-controls="machine-diagnostic" onClick={()=>setCapOpen(!capOpen)}>Capacités</button><button onClick={()=>{paletteReturn.current=document.activeElement as HTMLElement;setPalette(true);}}>Outils & commandes</button><button disabled={busy} onClick={()=>void showLibrary()}>Bibliothèque</button><button disabled={busy||!native} onClick={openProject}>Ouvrir</button><button disabled={busy||!usable||!native} onClick={exportReview}>Exporter la revue ↗</button></div></header>
  {!native&&!motifsOpen&&<div className="preview-banner">Mode découverte · explorez les motifs et le projet de démonstration. Le calcul et l’enregistrement nécessitent l’application installée.</div>}
- {!motifsOpen&&data&&<nav className="tabs"><div>{[['geometry','01','Motif & géométrie'],['mechanics','02','Configuration mécanique'],['results','03','Résultats & historique'],['variants','04','Épaisseurs']].map(([id,n,label])=><button className={mode===id?'active':''} key={id} onClick={()=>{setMode(id);setView(id==='results'?'3d':'2d');}}><span>{n}</span>{label}</button>)}</div><button className="capability" aria-expanded={capOpen} onClick={()=>setCapOpen(!capOpen)}>● Capacités de la machine</button></nav>}
+ {!motifsOpen&&data&&<nav className="tabs"><div>{[['geometry','01','Motif & géométrie'],['mechanics','02','Configuration mécanique'],['results','03','Résultats & historique'],['variants','04','Épaisseurs']].map(([id,n,label])=><button className={mode===id?'active':''} key={id} onClick={()=>{setMode(id);setView(id==='results'?'3d':'2d');}}><span>{n}</span>{label}</button>)}</div></nav>}
  {capOpen&&<MachineCapabilities diagnostic={capabilities} native={native} diagnosing={diagnosing} busy={busy} onRefresh={()=>void refreshCapabilities()}/>}
  {error&&<IssueNotice alert issue={operationIssue(error)}>{recoveryPath&&recoveryActions(errorMessage(error)).map(action=><button key={action} onClick={()=>perform({operation:action,path:recoveryPath})}>{action==='recover_project'?'Restaurer la copie validée':'Reprendre l’écriture en attente'}</button>)}<button onClick={()=>setDebugOpen(true)}>Consulter le journal</button><button onClick={()=>setError('')}>Fermer</button></IssueNotice>}
  {data?.pending_save&&<div role="status" className="error"><strong>Écriture en attente</strong><span>{data.pending_save}</span><button onClick={()=>perform({operation:'resume_pending_project',path:data.path})}>Reprendre explicitement</button></div>}

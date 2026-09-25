@@ -24,3 +24,24 @@ test('available and unverified probes never inherit a stale failure reason',()=>
   assert.equal(row.state,available?'available':'unknown');
  }
 });
+
+test('refresh removes earlier results, coalesces requests and recovers after failure',async()=>{
+ const {createDiagnosticRefresh}=await import('../src/machineCapabilities.ts');
+ const states=[];let resolveProbe,calls=0;
+ const refresh=createDiagnosticRefresh(()=>{calls++;return new Promise(resolve=>{resolveProbe=resolve;});},s=>states.push(s));
+ const first=refresh(),duplicate=refresh();assert.equal(first,duplicate);
+ assert.deepEqual(states,[{phase:'loading',diagnostic:null}]);
+ await Promise.resolve();assert.equal(calls,1);
+ resolveProbe({gmsh:{available:true}});await first;
+ assert.equal(states.at(-1).phase,'ready');
+ const failed=refresh();assert.deepEqual(states.at(-1),{phase:'loading',diagnostic:null});
+ await Promise.resolve();resolveProbe(undefined);await failed;
+ assert.deepEqual(states.at(-1),{phase:'error',diagnostic:null});
+ const retry=refresh();await Promise.resolve();resolveProbe({docker:{available:false}});await retry;
+ assert.deepEqual(states.at(-1),{phase:'ready',diagnostic:{docker:{available:false}}});
+});
+test('a rejected diagnosis never restores a prior successful value',async()=>{
+ const {createDiagnosticRefresh}=await import('../src/machineCapabilities.ts');
+ const states=[];const refresh=createDiagnosticRefresh(()=>Promise.reject(Error('worker stopped')),s=>states.push(s));
+ await refresh();assert.deepEqual(states,[{phase:'loading',diagnostic:null},{phase:'error',diagnostic:null}]);
+});

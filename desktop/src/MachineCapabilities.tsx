@@ -3,7 +3,7 @@ import {capabilityIssue} from './actionableError';
 import IssueNotice from './IssueNotice';
 import './machineCapabilities.css';
 export default function MachineCapabilities({diagnostic,native,diagnosing,busy,onRefresh}:{diagnostic:MachineDiagnostic|null;native:boolean;diagnosing:boolean;busy:boolean;onRefresh:()=>void}){
- return <section className="machine-capabilities" aria-label="Diagnostic des capacités" aria-busy={diagnosing}>
+ return <section id="machine-diagnostic" className="machine-capabilities" aria-label="Diagnostic des capacités" aria-busy={diagnosing}>
   <div className="machine-capabilities-heading"><div><h2>Capacités de la machine</h2>
    <p role="status">{!native?'Le navigateur ne peut pas vérifier les outils installés sur cette machine.':diagnosing?'Diagnostic en cours…':!diagnostic?'Diagnostic non obtenu. Actualisez pour vérifier les outils locaux.':`${diagnostic.host?.system??'Système non renseigné'} · ${diagnostic.host?.architecture??'Architecture non renseignée'}`}</p></div>
    {native&&<button disabled={busy||diagnosing} onClick={onRefresh}>{diagnosing?'Vérification…':'Actualiser le diagnostic'}</button>}

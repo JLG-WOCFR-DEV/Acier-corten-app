@@ -1,3 +1,9 @@
+## Mission actuelle — tests uniquement
+
+Sur demande du 25 septembre, reprendre [GROK_TESTS_PRO81.md](GROK_TESTS_PRO81.md). Ce lot borné remplace la reprise générale ci-dessous pour cette délégation. Statut : prêt à transmettre, Grok non lancé depuis cette session.
+
+---
+
 # Prompt de reprise — Grok 4.7 — suite du 23 septembre
 
 Ouvrir le dépôt à jour dans l'environnement de Grok. Le code applicatif est maintenant suivi dans Git ; les anciens artefacts de calcul locaux ne sont pas nécessaires pour démarrer. Ce fichier ne lance aucun modèle.

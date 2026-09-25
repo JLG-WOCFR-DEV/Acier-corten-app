@@ -16,3 +16,20 @@ export function capabilityRows(diagnostic:MachineDiagnostic|null):CapabilityRow[
    detail:[typeof probe?.detail==='string'?probe.detail:'',typeof probe?.image==='string'?`Image : ${probe.image}`:''].filter(Boolean).join('\n')};
  });
 }
+
+export type DiagnosticState={phase:'idle'|'loading'|'ready'|'error';diagnostic:MachineDiagnostic|null};
+export const emptyDiagnostic:DiagnosticState={phase:'idle',diagnostic:null};
+// Shared by the application and browser recipe. One request at a time; an old
+// successful result is removed before querying and never restored on failure.
+export function createDiagnosticRefresh(probe:()=>Promise<MachineDiagnostic|undefined>,publish:(state:DiagnosticState)=>void){
+ let pending:Promise<void>|null=null;
+ return function refresh():Promise<void>{
+  if(pending)return pending;
+  publish({phase:'loading',diagnostic:null});
+  pending=Promise.resolve().then(probe).then(value=>{
+   const valid=!!value&&typeof value==='object'&&!Array.isArray(value);
+   publish({phase:valid?'ready':'error',diagnostic:valid?value:null});
+  },()=>publish({phase:'error',diagnostic:null})).finally(()=>{pending=null;});
+  return pending;
+ };
+}
