@@ -1,6 +1,6 @@
 # Lot confié à Grok — PRO81 : tests du diagnostic de démarrage
 
-**Statut : prêt à transmettre ; aucune exécution Grok confirmée.** Demande utilisateur : déléguer une partie des tests à Grok pour économiser les tokens. Ce fichier ne lance aucun modèle.
+**Statut : Grok exécuté le 25 septembre 2026 ; tests partiellement livrés, recette visuelle en attente.** Demande utilisateur : déléguer une partie des tests à Grok pour économiser les tokens. Bilan : `docs/implementation/PRO81_GROK_TESTS.md`.
 
 ## Prompt à copier
 
@@ -77,4 +77,4 @@ preuves, limites. Un patch ou commit est suffisant ; pas de push forcé.
 
 Avant transmission : **77 tests frontend réussis**, compilation TypeScript/Vite réussie. Les deux nouveaux tests couvrent le regroupement des requêtes simultanées et la suppression d’un ancien diagnostic lors d’un échec. La fixture et le nouveau point d’entrée de l’accueil ne sont **pas encore recettés visuellement**. L’installation locale reste celle de PRO80 ; ne la confondre ni avec le code en attente de recette ni avec une livraison PRO81 terminée.
 
-La coordination `createDiagnosticRefresh` est partagée entre l’application et la fixture. La fixture permet de terminer explicitement une réponse afin d’observer l’état intermédiaire sans délais arbitraires. Aucun appel Grok n’est disponible dans les outils de la session qui a préparé ce lot.
+La coordination `createDiagnosticRefresh` est partagée entre l’application et la fixture. La fixture permet de terminer explicitement une réponse afin d’observer l’état intermédiaire sans délais arbitraires. Grok a finalement été lancé via le CLI local après autorisation explicite de transmission du code nécessaire à xAI.

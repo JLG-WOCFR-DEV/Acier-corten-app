@@ -45,3 +45,20 @@ test('a rejected diagnosis never restores a prior successful value',async()=>{
  const states=[];const refresh=createDiagnosticRefresh(()=>Promise.reject(Error('worker stopped')),s=>states.push(s));
  await refresh();assert.deepEqual(states,[{phase:'loading',diagnostic:null},{phase:'error',diagnostic:null}]);
 });
+test('invalid payloads and failures after a success do not restore it',async()=>{
+ const {createDiagnosticRefresh}=await import('../src/machineCapabilities.ts');
+ const states=[];
+ const replies=[
+  ()=>Promise.resolve({gmsh:{available:true}}),
+  ()=>Promise.resolve(null),
+  ()=>Promise.resolve([]),
+  ()=>Promise.resolve('no'),
+  ()=>Promise.resolve(0),
+  ()=>{throw Error('probe crashed');},
+  ()=>Promise.reject(Error('worker stopped')),
+ ];
+ const refresh=createDiagnosticRefresh(()=>replies.shift()(),s=>states.push(s));
+ await refresh();
+ assert.deepEqual(states.at(-1),{phase:'ready',diagnostic:{gmsh:{available:true}}});
+ while(replies.length){await refresh();assert.deepEqual(states.at(-1),{phase:'error',diagnostic:null});}
+});
