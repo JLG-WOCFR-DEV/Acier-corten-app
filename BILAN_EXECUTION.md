@@ -1,5 +1,7 @@
 # Bilan d'implémentation — 20 septembre 2026
 
+**25 septembre — contrôle du pas :** [bilan PRO78](docs/implementation/PRO78_TIME_STEP_2026-09-25.md). Critères temporels satisfaits pour les grandeurs suivies (résidu 0,49 %, PEEQ 0,73 %). La convergence spatiale et la qualification restent non acquises.
+
 **25 septembre — raffinement des bords :** [bilan PRO77](docs/implementation/PRO77_EDGE_REFINEMENT_2026-09-25.md). Deux niveaux ajoutés ; écart résiduel ramené à 2,65 %, encore supérieur au critère. Étude non convergée, contrôle du déchargement à poursuivre sans hausse automatique du budget.
 
 **25 septembre — maillage local :** [bilan PRO76](docs/implementation/PRO76_LOCAL_MESH_2026-09-25.md). Trois variantes à coût constant orientent le raffinement vers les bords ; une évolution plastique pendant la décharge est détectée. Diagnostic seulement, refus de convergence antérieur conservé.

@@ -31,18 +31,25 @@ KINDS={'stresses(elem,integ.pnt.,sxx,syy,szz,sxy,sxz,syz)':('S',6),
        'globalcoordinates(elem,integ.pnt.,x,y,z)':('COORD',3)}
 
 
-def read_fields(text,topology):
+def read_fields(text,topology,*,history=False,elements=None,group='PLATE'):
+    if group not in ('PLATE','WATCH'):raise InputError('Groupe de champ inconnu')
+    selected=list(range(1,len(topology['elements'])+1)) if elements is None else list(elements)
+    if (not selected or len(set(selected))!=len(selected) or
+            any(type(e) is not int or not 1<=e<=len(topology['elements']) for e in selected)):
+        raise InputError('Sélection d’éléments invalide')
+    header=HEADER if group=='PLATE' else re.compile(r'^\s*(.*?)\s*for set WATCH and time\s+(\S+)\s*$')
     nodal_lines=[];blocks={};current=None;nodal=False
     for line in text.splitlines():
         if 'for set' in line:
-            match=HEADER.match(line)
+            match=header.match(line)
             if match:
                 title,time=match.groups();title=''.join(title.lower().split())
                 if title not in KINDS:raise InputError('Convention de champ inconnue')
                 kind,width=KINDS[title]
                 try:time=float(time.replace('D','E'))
                 except ValueError as exc:raise InputError('Instant de champ invalide') from exc
-                if time not in (1.,2.):raise InputError('Seules les fins de charge et décharge sont attendues')
+                if not math.isfinite(time) or not 0<time<=2:raise InputError('Instant de champ hors protocole')
+                if not history and time not in (1.,2.):raise InputError('Seules les fins de charge et décharge sont attendues')
                 if (time,kind) in blocks:raise InputError('Champ dupliqué')
                 current=blocks[(time,kind)]={};nodal=False
             else:
@@ -59,12 +66,13 @@ def read_fields(text,topology):
             if kind=='PEEQ' and values[0]<0:raise InputError('Plasticité négative')
             current[key]=values
     phases=read_calculix('\n'.join(nodal_lines),topology)
-    if [p['time'] for p in phases]!=[1.,2.]:raise InputError('Fins de pas nodales incomplètes')
-    if set(blocks)!={(t,k) for t in (1.,2.) for k in ('S','PEEQ','COORD')}:raise InputError('Champs incomplets')
-    expected={(e,p) for e in range(1,len(topology['elements'])+1) for p in range(1,28)}
+    times=[p['time'] for p in phases]
+    if not history and times!=[1.,2.]:raise InputError('Fins de pas nodales incomplètes')
+    if set(blocks)!={(t,k) for t in times for k in ('S','PEEQ','COORD')}:raise InputError('Champs incomplets')
+    expected={(e,p) for e in selected for p in range(1,28)}
     if any(set(rows)!=expected for rows in blocks.values()):raise InputError('27 points complets par élément requis')
     fields=[]
-    for time in (1.,2.):
+    for time in times:
         points=[]
         for key in sorted(expected):
             xyz,weight=point_geometry(topology,*key);printed=blocks[(time,'COORD')][key]

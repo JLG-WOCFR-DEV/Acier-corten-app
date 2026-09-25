@@ -1,0 +1,47 @@
+{
+  "task": "PRO-6.3-D3.5",
+  "date": "2026-09-25",
+  "solver_runs": 1,
+  "solver_completed": 1,
+  "solver_seconds_including_container": 227.8727053549992,
+  "host_tests": {
+    "passed": 103,
+    "skipped": 1
+  },
+  "docker_python312_tests": {
+    "passed": 103,
+    "skipped": 1
+  },
+  "source_hashes_match_prepared_protocol": true,
+  "temporal_status": "sampled_temporal_criterion_met",
+  "spatial_convergence_status": "not_converged",
+  "qualification_status": "not_evaluated",
+  "astra_escalation": false,
+  "ui_modified": false,
+  "raw_artifacts_sha256": {
+    "artifacts/pro78-time-step-2026-09-25/panel.inp": "f2fd9805bb00d8e037d4c55470304cb84276fce315dffee993b7fff2ea82e926",
+    "artifacts/pro78-time-step-2026-09-25/topology.json": "46278deea5ac255b3173999edc9f8f4950a245bc2bb5f217679c6cff1aa6e378",
+    "artifacts/pro78-time-step-2026-09-25/baseline-fields.json": "50a2199b22aab297d3ca80c4c963c2993ecccd4a47b4a602e3da55306f510762",
+    "artifacts/pro78-time-step-2026-09-25/protocol.json": "36b3cd780c1efb7f9d57b94158ebc6ea33286f168f2f7b08dd0397c6d636e3bf",
+    "artifacts/pro78-time-step-2026-09-25/phases.json": "bdf267dbd0ad70b27dc4dcb01d845b74f9c256b32753d9ddef9d5168742da089",
+    "artifacts/pro78-time-step-2026-09-25/fields.json": "e0f74900a5a76f63708679e7875db56d69749e503923605dd6059007bc5fbae8",
+    "artifacts/pro78-time-step-2026-09-25/summary.json": "8ce76728b16d17a2ec50c62c16c23712ca1cc91eb2b358b94837c2d00eea134b",
+    "artifacts/pro78-time-step-2026-09-25/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro78-time-step-2026-09-25/calculix/panel.inp": "f2fd9805bb00d8e037d4c55470304cb84276fce315dffee993b7fff2ea82e926",
+    "artifacts/pro78-time-step-2026-09-25/calculix/calculix.log": "432ce5189e4de169bc8737ed11fb5186a0f999c0656e5086378d63b4972995ea",
+    "artifacts/pro78-time-step-2026-09-25/calculix/panel.dat": "5d7c4ce1d421ad3d263e9be536f2415b2d194ceac649b6100de8032bf1385d06",
+    "artifacts/pro78-time-step-2026-09-25/calculix/panel.sta": "2a33a3f23004807d55b52f70fb4275baf87005168e485a1d3357a0cc83313c0d",
+    "artifacts/pro78-time-step-2026-09-25/calculix/panel.cvg": "1d5fcc5e92d100bfbc66b407aecf03faed82319bb529461a61b6a4074175dbb8",
+    "artifacts/pro78-time-step-2026-09-25/calculix/panel.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro78-time-step-2026-09-25/calculix/panel.frd": "20d25ab5fe7c3c9a953ee5c41feefaa312f673e9e01d7efaf586f6cfcce822e9",
+    "artifacts/pro78-time-step-2026-09-25/calculix/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro78-time-step-2026-09-25/calculix/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "artifacts/pro78-time-step-2026-09-25/calculix/run.json": "c02428062a86838024179b708a72257197c7c0da11cff410633e9665f5c33be0"
+  },
+  "evidence_sha256": {
+    "unloading-history.png": "6b9b55f4c307a1f664e34368fe73a0e645043edface3286c172f4553634373fa",
+    "protocol.json": "486a79d32dbfa07103c2e844cbce2f50e34313ac2f3560cf871f302e2aeb4766",
+    "summary.json": "17f2a4e879f64eb0e04b91860562d979e09033b179f850d72db626164ba610de",
+    "phases.json": "0af4a2363312a035c16ffee29c54ca4a3c57b7100fee9719520f27f7aca7f8eb"
+  }
+}

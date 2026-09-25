@@ -6,6 +6,8 @@ Référence : [bilan, constats et schémas](AUDIT_PRO_2026-09-25.md). Priorité 
 
 ## Avancement au 25 septembre
 
+PRO-6.3-D3.5 — [contrôle temporel satisfait sur la sélection](../implementation/PRO78_TIME_STEP_2026-09-25.md) : un calcul à pas 0,025, 80 incréments et 432 points suivis. Écart résiduel 0,49 %, PEEQ 0,73 % ; première plasticité de décharge détectée entre 1,875 et 1,900. Le contrôle est local à ce maillage, la convergence spatiale PRO77 reste refusée. 103 tests ciblés hôte/Docker réussis.
+
 PRO-6.3-D3.4 — [deux raffinements imbriqués des cellules extérieures](../implementation/PRO77_EDGE_REFINEMENT_2026-09-25.md) : 1 176 puis 1 536 éléments, deux calculs terminés. Dernière variation : 0,20 % sous charge mais 2,65 % sur le résidu ; étude non convergée. 95 tests ciblés hôte/Docker. Évolution plastique en décharge conservée ; contrôle temporel borné à préparer avant un nouvel accroissement spatial.
 
 PRO-6.3-D3.3 — [distribution locale testée à 864 éléments constants](../implementation/PRO76_LOCAL_MESH_2026-09-25.md) : trois calculs, effet X/Y dominant sur le résidu (37 % contre 3 % pour Z seul), évolution de PEEQ pendant le déchargement dans deux variantes. La proximité X/Y–X/Y+Z ne vaut pas convergence. 89 tests ciblés hôte/Docker ; prochaine série à cibler près des bords, avec contrôle du déchargement. Aucun verdict plastique de production.
