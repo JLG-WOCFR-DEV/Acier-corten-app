@@ -6,6 +6,8 @@ Référence : [bilan, constats et schémas](AUDIT_PRO_2026-09-25.md). Priorité 
 
 ## Avancement au 25 septembre
 
+PRO-6.3-D3 — [pilote plaque commun aux deux solveurs](../implementation/PRO73_PLATE_PILOT_2026-09-25.md) : huit calculs terminés, bilans et accord entre solveurs vérifiés ; un petit résidu apparaît sur le maillage fin, mais pas sur le grossier. La flèche varie encore de 23 % : pilote global insuffisant, convergence et qualification non évaluées. 53 tests ciblés hôte/Docker réussis. Troisième niveau et champs plastiques à cadrer avant intégration 3D ; aucune escalade Astra.
+
 PRO-6.3-D1/D2 — [écart caractérisé et contraintes internes extraites](../implementation/PRO72_BENDING_DIAGNOSTICS_2026-09-25.md) : cinq diagnostics supplémentaires, 60 tests ciblés sur hôte et Docker. La bande large développe des contraintes transversales absentes du modèle de poutre ; la bande très étroite rejoint la référence à 0,71 % sur un essai isolé. Le cas large reste refusé et n’est pas remplacé. Bilans de section, référence de plaque, grandes rotations et intégration 3D restent à traiter ; aucune escalade Astra.
 
 PRO-6.3 — [benchmark de flexion et décharge ajouté](../implementation/PRO71_BENDING_2026-09-25.md) : douze calculs CalculiX sur bandes fictives de 1 et 3 mm ; références élastiques et inversion des signes vérifiées. Le résidu plastique diffère de 15,94 % de la référence et reste refusé. Courbes, expiration du premier budget et essais conservés ; diagnostic ciblé Sol `high` avant extension à une plaque et affichage d’un pli permanent fiable. Aucune escalade Astra.

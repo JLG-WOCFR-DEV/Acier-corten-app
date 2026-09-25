@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "protocol_sha256": "912536859bb33b0f3756abf974bdd43a2c732c6c986f2cf29abf978b035a6eb1",
+  "results": [
+    {
+      "case": "elastic-L1",
+      "solver": "calculix",
+      "execution": {
+        "schema_version": 1,
+        "solver": "calculix",
+        "image": "oxypanel-calculix:2.20",
+        "execution_status": "completed",
+        "completed_without_solver_error": true,
+        "container_return_code": 0,
+        "numerical_status": "not_evaluated",
+        "qualification_status": "not_evaluated",
+        "resources": {
+          "cpus": 2,
+          "memory_mb": 3072,
+          "timeout_seconds": 360
+        },
+        "status": "experimental_run_not_engineering_validation",
+        "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "input_sha256": {
+          "panel.inp": "8c3ed1feee57ef0f3455397298d223e8958fdd75ffe3ea4876a083f73f26df59"
+        },
+        "diagnostic": null,
+        "warnings": [],
+        "wall_seconds_including_container": 1.7728390699994634
+      },
+      "reused_existing_execution": true,
+      "assessment": {
+        "center_loaded_z_mm": -0.001840156,
+        "center_residual_z_mm": 2.055267e-42,
+        "loaded_probe_z_mm": [
+          0.0,
+          -0.001033034,
+          -0.0003123423,
+          -0.001033034,
+          0.0,
+          -0.0003123423,
+          -0.001840156,
+          -0.001656101,
+          -0.001656101,
+          -0.001033034,
+          -0.001656101,
+          0.0,
+          -0.0003123423,
+          -0.001033034,
+          -0.001656101,
+          0.0,
+          -0.0003123423
+        ],
+        "residual_probe_z_mm": [
+          0.0,
+          1.21913e-42,
+          3.656294e-43,
+          1.074796e-42,
+          0.0,
+          3.063151e-43,
+          2.055267e-42,
+          1.906642e-42,
+          1.792086e-42,
+          1.037267e-42,
+          1.752586e-42,
+          0.0,
+          2.929261e-43,
+          9.03312e-43,
+          1.630323e-42,
+          0.0,
+          2.407606e-43
+        ],
+        "force_error": 1.0499999962831907e-07,
+        "moment_error": 7.348468830491634e-17,
+        "balance_pass": true,
+        "convergence_status": "not_evaluated",
+        "qualification_status": "not_evaluated"
+      }
+    },
+    {
+      "case": "elastic-L1",
+      "solver": "aster",
+      "execution": {
+        "schema_version": 1,
+        "solver": "aster",
+        "image": "simvia/code_aster@sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+        "execution_status": "completed",
+        "completed_without_solver_error": true,
+        "container_return_code": 0,
+        "numerical_status": "not_evaluated",
+        "qualification_status": "not_evaluated",
+        "resources": {
+          "cpus": 2,
+          "memory_mb": 3072,
+          "timeout_seconds": 360
+        },
+        "status": "experimental_run_not_engineering_validation",
+        "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+        "input_sha256": {
+          "panel.comm": "c4e6894325f6cd97b2a7e685a582271481ef5b985d6da2e3480887528e534fe8",
+          "panel.mail": "4dbb762bd010bf78a8cdd69e7732e56909013fc85aca1d162fb6225080ab26b9",
+          "panel.export": "aa4f8977f4e3ba12b02f3929273b6b2295eba3312e2ae87b34838043763091a5"
+        },
+        "diagnostic": "OK",
+        "warnings": [],
+        "wall_seconds_including_container": 4.8885745980005595
+      },
+      "reused_existing_execution": true,
+      "extraction_error": "Identifiant de nœud Aster invalide"
+    }
+  ],
+  "comparisons": [
+    {
+      "case": "elastic-L1",
+      "status": "incomplete",
+      "convergence_status": "not_evaluated",
+      "qualification_status": "not_evaluated"
+    },
+    {
+      "case": "plastic-L1",
+      "status": "incomplete",
+      "convergence_status": "not_evaluated",
+      "qualification_status": "not_evaluated"
+    },
+    {
+      "case": "elastic-L2",
+      "status": "incomplete",
+      "convergence_status": "not_evaluated",
+      "qualification_status": "not_evaluated"
+    },
+    {
+      "case": "plastic-L2",
+      "status": "incomplete",
+      "convergence_status": "not_evaluated",
+      "qualification_status": "not_evaluated"
+    }
+  ],
+  "not_started": [
+    {
+      "case": "plastic-L1",
+      "solver": "calculix",
+      "level": 1,
+      "load_case": "plastic",
+      "pressure_MPa": 4.0,
+      "mesh": [
+        4,
+        4,
+        2
+      ],
+      "elements": 32,
+      "input_sha256": {
+        "panel.inp": "3ad88eea2e1bc915855b9ff76c37de9480e4277cb3b167eeaa894c224af6c1bc",
+        "panel.mail": "4dbb762bd010bf78a8cdd69e7732e56909013fc85aca1d162fb6225080ab26b9",
+        "panel.comm": "5392f44b203e0f4858d2aa9e72418510607a444c1191c801b7912b79a48b0475",
+        "panel.export": "aa4f8977f4e3ba12b02f3929273b6b2295eba3312e2ae87b34838043763091a5",
+        "topology.json": "0a89be7996e0a751b20a35ffec1178e7dcacf314ff5fd61878cf84a20b887ce9"
+      }
+    },
+    {
+      "case": "plastic-L1",
+      "solver": "aster",
+      "level": 1,
+      "load_case": "plastic",
+      "pressure_MPa": 4.0,
+      "mesh": [
+        4,
+        4,
+        2
+      ],
+      "elements": 32,
+      "input_sha256": {
+        "panel.inp": "3ad88eea2e1bc915855b9ff76c37de9480e4277cb3b167eeaa894c224af6c1bc",
+        "panel.mail": "4dbb762bd010bf78a8cdd69e7732e56909013fc85aca1d162fb6225080ab26b9",
+        "panel.comm": "5392f44b203e0f4858d2aa9e72418510607a444c1191c801b7912b79a48b0475",
+        "panel.export": "aa4f8977f4e3ba12b02f3929273b6b2295eba3312e2ae87b34838043763091a5",
+        "topology.json": "0a89be7996e0a751b20a35ffec1178e7dcacf314ff5fd61878cf84a20b887ce9"
+      }
+    },
+    {
+      "case": "elastic-L2",
+      "solver": "calculix",
+      "level": 2,
+      "load_case": "elastic",
+      "pressure_MPa": 0.2,
+      "mesh": [
+        8,
+        8,
+        4
+      ],
+      "elements": 256,
+      "input_sha256": {
+        "panel.inp": "2cb62f2e81b98b4a40ff1685778913a3f586e5a1ef6ca0db89cbdd7a9f9925dc",
+        "panel.mail": "c5421e756feae3f83e17f4fa2ccd24dbc179720dad476f7e5050f711687dc142",
+        "panel.comm": "b41a765943b185de045514cc66817adad773cb27833b0ecd2545684ee52ead9b",
+        "panel.export": "aa4f8977f4e3ba12b02f3929273b6b2295eba3312e2ae87b34838043763091a5",
+        "topology.json": "939573b0282e5682943f2c0870b616815919edc5b007d12d165c59aa45d747b0"
+      }
+    },
+    {
+      "case": "elastic-L2",
+      "solver": "aster",
+      "level": 2,
+      "load_case": "elastic",
+      "pressure_MPa": 0.2,
+      "mesh": [
+        8,
+        8,
+        4
+      ],
+      "elements": 256,
+      "input_sha256": {
+        "panel.inp": "2cb62f2e81b98b4a40ff1685778913a3f586e5a1ef6ca0db89cbdd7a9f9925dc",
+        "panel.mail": "c5421e756feae3f83e17f4fa2ccd24dbc179720dad476f7e5050f711687dc142",
+        "panel.comm": "b41a765943b185de045514cc66817adad773cb27833b0ecd2545684ee52ead9b",
+        "panel.export": "aa4f8977f4e3ba12b02f3929273b6b2295eba3312e2ae87b34838043763091a5",
+        "topology.json": "939573b0282e5682943f2c0870b616815919edc5b007d12d165c59aa45d747b0"
+      }
+    },
+    {
+      "case": "plastic-L2",
+      "solver": "calculix",
+      "level": 2,
+      "load_case": "plastic",
+      "pressure_MPa": 4.0,
+      "mesh": [
+        8,
+        8,
+        4
+      ],
+      "elements": 256,
+      "input_sha256": {
+        "panel.inp": "87961b7fd6c0e74eef1a41a1ebb30ec2c0ca1caf9ca2ffaad0205015f5a36f3f",
+        "panel.mail": "c5421e756feae3f83e17f4fa2ccd24dbc179720dad476f7e5050f711687dc142",
+        "panel.comm": "cca5e062708903b18b49b5eaa573d5fcfc6a2d210c07fb153204a13460778d7d",
+        "panel.export": "aa4f8977f4e3ba12b02f3929273b6b2295eba3312e2ae87b34838043763091a5",
+        "topology.json": "9d6e77f16ae99b6b3b54e4523ac12868549cf8c58a4881ecc2d523316d886bd1"
+      }
+    },
+    {
+      "case": "plastic-L2",
+      "solver": "aster",
+      "level": 2,
+      "load_case": "plastic",
+      "pressure_MPa": 4.0,
+      "mesh": [
+        8,
+        8,
+        4
+      ],
+      "elements": 256,
+      "input_sha256": {
+        "panel.inp": "87961b7fd6c0e74eef1a41a1ebb30ec2c0ca1caf9ca2ffaad0205015f5a36f3f",
+        "panel.mail": "c5421e756feae3f83e17f4fa2ccd24dbc179720dad476f7e5050f711687dc142",
+        "panel.comm": "cca5e062708903b18b49b5eaa573d5fcfc6a2d210c07fb153204a13460778d7d",
+        "panel.export": "aa4f8977f4e3ba12b02f3929273b6b2295eba3312e2ae87b34838043763091a5",
+        "topology.json": "9d6e77f16ae99b6b3b54e4523ac12868549cf8c58a4881ecc2d523316d886bd1"
+      }
+    }
+  ],
+  "status": "insufficient",
+  "convergence_status": "not_evaluated",
+  "qualification_status": "not_evaluated",
+  "reader_sha256": "b1eef8b772e834672587132c4b2c46f89ba236434aad48c7c0096b65f2ced74c"
+}

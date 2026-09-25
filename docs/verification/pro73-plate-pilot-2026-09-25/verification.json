@@ -1,0 +1,520 @@
+{
+  "schema_version": 1,
+  "task": "PRO-6.3-D3",
+  "date": "2026-09-25",
+  "status": "two_solver_agreement_mesh_sensitivity_and_coarse_residual_refused",
+  "solver_attempts": 14,
+  "usable_runs": 11,
+  "total_solver_wall_seconds_including_containers": 89.84951339899999,
+  "final_campaign_runs": 8,
+  "final_campaign_wall_seconds_including_containers": 73.67656721300045,
+  "host_targeted_tests": {
+    "passed": 53,
+    "skipped": 1
+  },
+  "docker_python312_targeted_tests": {
+    "passed": 53,
+    "skipped": 1
+  },
+  "reused_runs_after_reader_fixes": 2,
+  "new_solver_runs_for_reader_corrections": 0,
+  "convergence_status": "not_evaluated",
+  "qualification_status": "not_evaluated",
+  "ui_changed": false,
+  "known_limit": "21.39% elastic and 22.99% high-load central displacement variation between two meshes; coarse high-load residual absent",
+  "raw_artifact_hashes": {
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/calculix/panel.inp": "8c3ed1feee57ef0f3455397298d223e8958fdd75ffe3ea4876a083f73f26df59",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/calculix/calculix.log": "9f1c995e415a630d9d83a61564e0efe5ab2e2f132ca4c43c3d1de9037bdec603",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/calculix/panel.dat": "aa6609ba262f8c5e97403feed8e6291a0922970087c440241780ed07006b20fc",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/calculix/panel.sta": "c48d6f8aa4bf3ba0d32a419b1b69203e2b3d875e492c391088df2852bd6831cd",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/calculix/panel.cvg": "2ee4dcef7c50d01c23f5c92ea28137a4189c4420236d5306457ad90b8275fd59",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/calculix/panel.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/calculix/panel.frd": "ae348432850c7d065d7a7df06164a27bf467df72885c091418c9278b9a8f067a",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/calculix/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/calculix/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/calculix/run.json": "7d752862a08fea8f123e3e75a9e2a162827832dc67fa46b3d600917ed4ae8559",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/aster/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/aster/panel.comm": "c4e6894325f6cd97b2a7e685a582271481ef5b985d6da2e3480887528e534fe8",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/aster/panel.mail": "4dbb762bd010bf78a8cdd69e7732e56909013fc85aca1d162fb6225080ab26b9",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/aster/panel.export": "cd50b88172506b2991223473efca99dbddfef1a281583793c2cb46c3b95989a8",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/aster/aster.log": "e1274c3330834d246a4c71fafb0d4e26cee94288158834ca571119fda7e144bb",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/aster/panel.mess": "8cf931b346bd45d1421c3bc050f49e8ecf61c53fe1df7f00b194f44201201586",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/aster/aster-displacements.txt": "634f347aff71431c1d90d50bff5077ed810fd1808a910dda08ceaaf6a8bc8581",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/aster/aster-reactions.txt": "ad1a49e2beff35f9365a3090c8598e7270aa90f4ab6b7f28834002c0b1f806eb",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/aster/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/aster/run.json": "4838e327ef3ebfb5c019572abc4a5012a86ea91eb42501b46b068958252d3756",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/calculix/panel.inp": "3ad88eea2e1bc915855b9ff76c37de9480e4277cb3b167eeaa894c224af6c1bc",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/calculix/calculix.log": "c5cacd0b6191c564dc27343e85a5e565fefcf1964083e4c7cdf6d02da96b3730",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/calculix/panel.dat": "1dfd853fa40aed5ad80ea304b0901c731ef0c3136dea16ce92720ac9a6f800a5",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/calculix/panel.sta": "c48d6f8aa4bf3ba0d32a419b1b69203e2b3d875e492c391088df2852bd6831cd",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/calculix/panel.cvg": "ea0b23047d9dd1910991a335aead3d366d95480cd693a382d7362e26a480c518",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/calculix/panel.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/calculix/panel.frd": "13bf40dfd93e35083966ba8ab6d7da4f98b773d6c8689dc0809a7545af306a28",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/calculix/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/calculix/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/calculix/run.json": "87add13c0097dabb559675604ecae5c9aa1ba6e71d48a8f890b25471386e4d52",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/aster/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/aster/panel.comm": "5392f44b203e0f4858d2aa9e72418510607a444c1191c801b7912b79a48b0475",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/aster/panel.mail": "4dbb762bd010bf78a8cdd69e7732e56909013fc85aca1d162fb6225080ab26b9",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/aster/panel.export": "cd50b88172506b2991223473efca99dbddfef1a281583793c2cb46c3b95989a8",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/aster/aster.log": "b9f2ed6a26e28d331e80a6508daa0c61f0d838368d56b803155e837d5813cd51",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/aster/panel.mess": "21e7bca00a1f055ab9c3ada8d9071563e7c472a17d8a2dd45b96e8a160ea7d4a",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/aster/aster-displacements.txt": "1bade2d7e5ca0dcdee6620464ed713aa93eae5a5f2859e4d4fc83065bc7eba1f",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/aster/aster-reactions.txt": "42b8a31bf36faa6652a13e76e940492d40f2fc4647d40d8aa5f0eea10f2280ec",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/aster/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/aster/run.json": "b22b35b57fa911726c4591d515fa97330e3bb887d3d86e5258fc94023b07baeb",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/calculix/panel.inp": "2cb62f2e81b98b4a40ff1685778913a3f586e5a1ef6ca0db89cbdd7a9f9925dc",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/calculix/calculix.log": "966012ccdfe592f486447e64fa7f212b280685dfbd8ecb28cc455c9b214cadcd",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/calculix/panel.dat": "0647c50da71d0acb68920c3118cdb2b8aca8cc3204dba027c4f45110585c7c39",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/calculix/panel.sta": "c48d6f8aa4bf3ba0d32a419b1b69203e2b3d875e492c391088df2852bd6831cd",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/calculix/panel.cvg": "d200ed445a1d7d9f86d8fb4be2cc5c50d4fd59a156a7174ca7e51f59dabe6a94",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/calculix/panel.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/calculix/panel.frd": "25be7f917c5edb8b82a0359a68ee537c150a38764e5d237f286b0da470702760",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/calculix/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/calculix/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/calculix/run.json": "0c87aeb7f2490f4ba468476e5321ce5f035e9de672c0dbdb95c6407e76ee019e",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/aster/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/aster/panel.comm": "b41a765943b185de045514cc66817adad773cb27833b0ecd2545684ee52ead9b",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/aster/panel.mail": "c5421e756feae3f83e17f4fa2ccd24dbc179720dad476f7e5050f711687dc142",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/aster/panel.export": "cd50b88172506b2991223473efca99dbddfef1a281583793c2cb46c3b95989a8",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/aster/aster.log": "32cb6e5dafb1c410a79f84436d5c587ff297068d64cc7fb1377e1945858bc7ee",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/aster/panel.mess": "86886d3e3e2ea02d3f94e90722608c57df8ce6f247b3de9eef06d1a13e586b03",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/aster/aster-displacements.txt": "8e1294ebe05acde67d13871573ee862765d5846ba207833a7444cd003d7694be",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/aster/aster-reactions.txt": "078dad77491a9fdec2993a36db755cd7711a0cb72fe1d55d484e3efe83bd445d",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/aster/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/aster/run.json": "b1d5d7062829f32b661e5f666b76613cb9ea9c66634bbc7916189b3bf28bd191",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/calculix/panel.inp": "87961b7fd6c0e74eef1a41a1ebb30ec2c0ca1caf9ca2ffaad0205015f5a36f3f",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/calculix/calculix.log": "c863de9da979c04dbe907e01e548e0c8402bff04ccd5f09a6e08fcca902af6a3",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/calculix/panel.dat": "9a5227daf26953225ffbdf9bda8147c76645672075bcfa34cf45e8c55bb85839",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/calculix/panel.sta": "c48d6f8aa4bf3ba0d32a419b1b69203e2b3d875e492c391088df2852bd6831cd",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/calculix/panel.cvg": "ad1c7b6fa1a5f6bbd56cf139a1eb286c2c3f8518f099c2621ea6575377adfe01",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/calculix/panel.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/calculix/panel.frd": "a2b4839b7e353a8217487f423f7fcd3476981d3febe91f1c963544a79dc1a260",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/calculix/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/calculix/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/calculix/run.json": "38d1e21c9ce86186a343c622e20972fff847d063015af2e5f625b04efea44f42",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/aster/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/aster/panel.comm": "cca5e062708903b18b49b5eaa573d5fcfc6a2d210c07fb153204a13460778d7d",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/aster/panel.mail": "c5421e756feae3f83e17f4fa2ccd24dbc179720dad476f7e5050f711687dc142",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/aster/panel.export": "cd50b88172506b2991223473efca99dbddfef1a281583793c2cb46c3b95989a8",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/aster/aster.log": "9cfa67fd31da04573b0ec38bf007492786dd738fbfb3fd35fc842e9c56372a32",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/aster/panel.mess": "887117a114110028edcddd5bb76c62d360e5d5bb92287e4df1ab563fdda840fb",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/aster/aster-displacements.txt": "c0cc3ada18173de1332fd010815548fe7e816ad56d715e46b1dc257196985f56",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/aster/aster-reactions.txt": "158216b39201d215aaa9b58c9b5d6c3958ee49f806e4542ac2d0701a1c563eb2",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/aster/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/aster/run.json": "f6196d1fa98678ba81b3804b600b2d0ae8cbabcdd771df6cbf7f5f5fb453c04a",
+    "artifacts/pro73-plate-pilot-export-2026-09-25/initial-source/scripts/run_solid_plate_reference.py": "b9ddb82b0974ac828bec54b4d28e09df985c20b0c471db2bdb30fef2e2f34df4"
+  },
+  "attempts": [
+    {
+      "artifact": "artifacts/pro73-plate-pilot-2026-09-25/elastic-L1/aster/run.json",
+      "schema_version": 1,
+      "solver": "aster",
+      "image": "simvia/code_aster@sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "execution_status": "failed",
+      "completed_without_solver_error": false,
+      "container_return_code": 1,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "input_sha256": {
+        "panel.comm": "70b9cdd579306bf363c171b7873c1c546c47bc2db26e96b8ad3621172e7ac4a0",
+        "panel.mail": "f98413628ce3cabe6ca7f6c04affd5fbc112d9048b08e93b0583f88e4831fbe5",
+        "panel.export": "daf6d1334f3b0a4290e84a5a7f8ecbee241c4762c362df5b12e7d424373037a4"
+      },
+      "diagnostic": "<S>_ERROR",
+      "warnings": [],
+      "failure_diagnostic": {
+        "schema_version": 1,
+        "code": "solver_output_refused",
+        "message": "Diagnostic solveur non favorable ou tables de sortie absentes.",
+        "action": "Consultez le journal et les fichiers attendus. Ce refus ne démontre pas une instabilité physique.",
+        "evidence": [
+          "aster.log"
+        ],
+        "values": {
+          "process_return_code": 1,
+          "missing_files": [
+            "aster-displacements.txt",
+            "aster-reactions.txt"
+          ]
+        }
+      },
+      "reason": "Diagnostic solveur non favorable ou tables de sortie absentes.",
+      "wall_seconds_including_container": 3.384561842000039
+    },
+    {
+      "artifact": "artifacts/pro73-plate-pilot-2026-09-25/elastic-L1/calculix/run.json",
+      "schema_version": 1,
+      "solver": "calculix",
+      "image": "oxypanel-calculix:2.20",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "input_sha256": {
+        "panel.inp": "8c3ed1feee57ef0f3455397298d223e8958fdd75ffe3ea4876a083f73f26df59"
+      },
+      "diagnostic": null,
+      "warnings": [],
+      "wall_seconds_including_container": 1.8353688229999534
+    },
+    {
+      "artifact": "artifacts/pro73-plate-pilot-connectivity-2026-09-25/elastic-L1/aster/run.json",
+      "schema_version": 1,
+      "solver": "aster",
+      "image": "simvia/code_aster@sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "execution_status": "failed",
+      "completed_without_solver_error": false,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "input_sha256": {
+        "panel.comm": "70b9cdd579306bf363c171b7873c1c546c47bc2db26e96b8ad3621172e7ac4a0",
+        "panel.mail": "4dbb762bd010bf78a8cdd69e7732e56909013fc85aca1d162fb6225080ab26b9",
+        "panel.export": "daf6d1334f3b0a4290e84a5a7f8ecbee241c4762c362df5b12e7d424373037a4"
+      },
+      "diagnostic": "OK",
+      "warnings": [],
+      "failure_diagnostic": {
+        "schema_version": 1,
+        "code": "solver_output_refused",
+        "message": "Diagnostic solveur non favorable ou tables de sortie absentes.",
+        "action": "Consultez le journal et les fichiers attendus. Ce refus ne démontre pas une instabilité physique.",
+        "evidence": [
+          "aster.log"
+        ],
+        "values": {
+          "process_return_code": 0,
+          "missing_files": [
+            "aster-displacements.txt",
+            "aster-reactions.txt"
+          ]
+        }
+      },
+      "reason": "Diagnostic solveur non favorable ou tables de sortie absentes.",
+      "wall_seconds_including_container": 4.742262132000178
+    },
+    {
+      "artifact": "artifacts/pro73-plate-pilot-connectivity-2026-09-25/elastic-L1/calculix/run.json",
+      "schema_version": 1,
+      "solver": "calculix",
+      "image": "oxypanel-calculix:2.20",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "input_sha256": {
+        "panel.inp": "8c3ed1feee57ef0f3455397298d223e8958fdd75ffe3ea4876a083f73f26df59"
+      },
+      "diagnostic": null,
+      "warnings": [],
+      "wall_seconds_including_container": 1.693986025000413
+    },
+    {
+      "artifact": "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/aster/run.json",
+      "schema_version": 1,
+      "solver": "aster",
+      "image": "simvia/code_aster@sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "input_sha256": {
+        "panel.comm": "c4e6894325f6cd97b2a7e685a582271481ef5b985d6da2e3480887528e534fe8",
+        "panel.mail": "4dbb762bd010bf78a8cdd69e7732e56909013fc85aca1d162fb6225080ab26b9",
+        "panel.export": "aa4f8977f4e3ba12b02f3929273b6b2295eba3312e2ae87b34838043763091a5"
+      },
+      "diagnostic": "OK",
+      "warnings": [],
+      "wall_seconds_including_container": 4.8885745980005595
+    },
+    {
+      "artifact": "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L1/calculix/run.json",
+      "schema_version": 1,
+      "solver": "calculix",
+      "image": "oxypanel-calculix:2.20",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "input_sha256": {
+        "panel.inp": "8c3ed1feee57ef0f3455397298d223e8958fdd75ffe3ea4876a083f73f26df59"
+      },
+      "diagnostic": null,
+      "warnings": [],
+      "wall_seconds_including_container": 1.7728390699994634
+    },
+    {
+      "artifact": "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/aster/run.json",
+      "schema_version": 1,
+      "solver": "aster",
+      "image": "simvia/code_aster@sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "input_sha256": {
+        "panel.comm": "b41a765943b185de045514cc66817adad773cb27833b0ecd2545684ee52ead9b",
+        "panel.mail": "c5421e756feae3f83e17f4fa2ccd24dbc179720dad476f7e5050f711687dc142",
+        "panel.export": "aa4f8977f4e3ba12b02f3929273b6b2295eba3312e2ae87b34838043763091a5"
+      },
+      "diagnostic": "OK",
+      "warnings": [],
+      "wall_seconds_including_container": 14.457430902999477
+    },
+    {
+      "artifact": "artifacts/pro73-plate-pilot-export-2026-09-25/elastic-L2/calculix/run.json",
+      "schema_version": 1,
+      "solver": "calculix",
+      "image": "oxypanel-calculix:2.20",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "input_sha256": {
+        "panel.inp": "2cb62f2e81b98b4a40ff1685778913a3f586e5a1ef6ca0db89cbdd7a9f9925dc"
+      },
+      "diagnostic": null,
+      "warnings": [],
+      "wall_seconds_including_container": 14.702536054999655
+    },
+    {
+      "artifact": "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/aster/run.json",
+      "schema_version": 1,
+      "solver": "aster",
+      "image": "simvia/code_aster@sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "input_sha256": {
+        "panel.comm": "5392f44b203e0f4858d2aa9e72418510607a444c1191c801b7912b79a48b0475",
+        "panel.mail": "4dbb762bd010bf78a8cdd69e7732e56909013fc85aca1d162fb6225080ab26b9",
+        "panel.export": "aa4f8977f4e3ba12b02f3929273b6b2295eba3312e2ae87b34838043763091a5"
+      },
+      "diagnostic": "OK",
+      "warnings": [],
+      "wall_seconds_including_container": 4.909145614999943
+    },
+    {
+      "artifact": "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L1/calculix/run.json",
+      "schema_version": 1,
+      "solver": "calculix",
+      "image": "oxypanel-calculix:2.20",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "input_sha256": {
+        "panel.inp": "3ad88eea2e1bc915855b9ff76c37de9480e4277cb3b167eeaa894c224af6c1bc"
+      },
+      "diagnostic": null,
+      "warnings": [],
+      "wall_seconds_including_container": 1.6841421690005518
+    },
+    {
+      "artifact": "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/aster/run.json",
+      "schema_version": 1,
+      "solver": "aster",
+      "image": "simvia/code_aster@sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "input_sha256": {
+        "panel.comm": "cca5e062708903b18b49b5eaa573d5fcfc6a2d210c07fb153204a13460778d7d",
+        "panel.mail": "c5421e756feae3f83e17f4fa2ccd24dbc179720dad476f7e5050f711687dc142",
+        "panel.export": "aa4f8977f4e3ba12b02f3929273b6b2295eba3312e2ae87b34838043763091a5"
+      },
+      "diagnostic": "OK",
+      "warnings": [],
+      "wall_seconds_including_container": 16.436153893000665
+    },
+    {
+      "artifact": "artifacts/pro73-plate-pilot-export-2026-09-25/plastic-L2/calculix/run.json",
+      "schema_version": 1,
+      "solver": "calculix",
+      "image": "oxypanel-calculix:2.20",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "input_sha256": {
+        "panel.inp": "87961b7fd6c0e74eef1a41a1ebb30ec2c0ca1caf9ca2ffaad0205015f5a36f3f"
+      },
+      "diagnostic": null,
+      "warnings": [],
+      "wall_seconds_including_container": 14.82574491000014
+    },
+    {
+      "artifact": "artifacts/pro73-plate-pilot-mailfix-2026-09-25/elastic-L1/aster/run.json",
+      "schema_version": 1,
+      "solver": "aster",
+      "image": "simvia/code_aster@sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "execution_status": "failed",
+      "completed_without_solver_error": false,
+      "container_return_code": 1,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "input_sha256": {
+        "panel.comm": "70b9cdd579306bf363c171b7873c1c546c47bc2db26e96b8ad3621172e7ac4a0",
+        "panel.mail": "528c158981298fdc5631cd5807f18fa368b28327ca62df7e2b09f4fe1e8e8def",
+        "panel.export": "daf6d1334f3b0a4290e84a5a7f8ecbee241c4762c362df5b12e7d424373037a4"
+      },
+      "diagnostic": "<S>_ERROR",
+      "warnings": [],
+      "failure_diagnostic": {
+        "schema_version": 1,
+        "code": "solver_output_refused",
+        "message": "Diagnostic solveur non favorable ou tables de sortie absentes.",
+        "action": "Consultez le journal et les fichiers attendus. Ce refus ne démontre pas une instabilité physique.",
+        "evidence": [
+          "aster.log"
+        ],
+        "values": {
+          "process_return_code": 1,
+          "missing_files": [
+            "aster-displacements.txt",
+            "aster-reactions.txt"
+          ]
+        }
+      },
+      "reason": "Diagnostic solveur non favorable ou tables de sortie absentes.",
+      "wall_seconds_including_container": 2.807720991999304
+    },
+    {
+      "artifact": "artifacts/pro73-plate-pilot-mailfix-2026-09-25/elastic-L1/calculix/run.json",
+      "schema_version": 1,
+      "solver": "calculix",
+      "image": "oxypanel-calculix:2.20",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "input_sha256": {
+        "panel.inp": "8c3ed1feee57ef0f3455397298d223e8958fdd75ffe3ea4876a083f73f26df59"
+      },
+      "diagnostic": null,
+      "warnings": [],
+      "wall_seconds_including_container": 1.7090463719996478
+    }
+  ],
+  "final_source_sha256": {
+    "src/oxypanel/solid_plate_reference.py": "425675303cd1d9a0a0fb2f993086ee476e362e6a6e2668ee0f14c9bcbc858e47",
+    "scripts/run_solid_plate_reference.py": "8cfa1b00179ef371377590e81638f89bd4274a688ea4021274190ebeca81f684",
+    "tests/test_solid_plate_reference.py": "ea4fb6d9d07009078fd91637c2b215af91ab6668ad7a1ef3ca591fcb819cd535"
+  }
+}

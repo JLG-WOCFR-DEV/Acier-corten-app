@@ -1,5 +1,7 @@
 # Panneaux Corten — roadmap produit, calcul et effort
 
+**25 septembre — pilote plaque non linéaire :** [bilan PRO73](docs/implementation/PRO73_PLATE_PILOT_2026-09-25.md). Huit calculs Aster/CalculiX terminés et comparés ; résidu fin commun, mais forte sensibilité au maillage. Pilote global insuffisant, aucune qualification ni intégration 3D anticipée.
+
 **Prochaine tranche : [roadmap Grok G0–G8 du 23 septembre](ROADMAP_GROK_4_7_SUITE.md).** Elle remplace le séquencement IF pour la suite, après correction et bilan de l'application existante. [Prompt de reprise](GROK_START.md).
 
 **Suite planifiée le 22 septembre 2026 :** [roadmap d'exécution pour Grok 4.7](ROADMAP_GROK_4_7.md), inspirée d'ImplicitForge et adaptée au moteur existant. Première livraison : comparaison de 1/1,5/2/3 mm avec calculs réels et vues 3D synchronisées ; puis édition visuelle, historique paramétrique, coupes/sondes, motifs gradués et confort d'utilisation. [Prompt de démarrage](GROK_START.md). Les tâches nouvelles restent à réaliser ; plasticité et fatigue conservent leurs dépendances M6.

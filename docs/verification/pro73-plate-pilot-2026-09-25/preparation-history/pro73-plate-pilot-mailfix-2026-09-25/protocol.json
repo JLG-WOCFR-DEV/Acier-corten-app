@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "id": "PRO-6.3-PLATE-PILOT-v1",
+  "jobs": [
+    {
+      "case": "elastic-L1",
+      "solver": "calculix",
+      "level": 1,
+      "load_case": "elastic",
+      "pressure_MPa": 0.2,
+      "mesh": [
+        4,
+        4,
+        2
+      ],
+      "elements": 32,
+      "input_sha256": {
+        "panel.inp": "8c3ed1feee57ef0f3455397298d223e8958fdd75ffe3ea4876a083f73f26df59",
+        "panel.mail": "528c158981298fdc5631cd5807f18fa368b28327ca62df7e2b09f4fe1e8e8def",
+        "panel.comm": "70b9cdd579306bf363c171b7873c1c546c47bc2db26e96b8ad3621172e7ac4a0",
+        "panel.export": "daf6d1334f3b0a4290e84a5a7f8ecbee241c4762c362df5b12e7d424373037a4",
+        "topology.json": "9c565d377dcc0828bec9db2bbe59b3446a507cf815b47685756bea4cd912b1ec"
+      }
+    },
+    {
+      "case": "elastic-L1",
+      "solver": "aster",
+      "level": 1,
+      "load_case": "elastic",
+      "pressure_MPa": 0.2,
+      "mesh": [
+        4,
+        4,
+        2
+      ],
+      "elements": 32,
+      "input_sha256": {
+        "panel.inp": "8c3ed1feee57ef0f3455397298d223e8958fdd75ffe3ea4876a083f73f26df59",
+        "panel.mail": "528c158981298fdc5631cd5807f18fa368b28327ca62df7e2b09f4fe1e8e8def",
+        "panel.comm": "70b9cdd579306bf363c171b7873c1c546c47bc2db26e96b8ad3621172e7ac4a0",
+        "panel.export": "daf6d1334f3b0a4290e84a5a7f8ecbee241c4762c362df5b12e7d424373037a4",
+        "topology.json": "9c565d377dcc0828bec9db2bbe59b3446a507cf815b47685756bea4cd912b1ec"
+      }
+    },
+    {
+      "case": "plastic-L1",
+      "solver": "calculix",
+      "level": 1,
+      "load_case": "plastic",
+      "pressure_MPa": 4.0,
+      "mesh": [
+        4,
+        4,
+        2
+      ],
+      "elements": 32,
+      "input_sha256": {
+        "panel.inp": "3ad88eea2e1bc915855b9ff76c37de9480e4277cb3b167eeaa894c224af6c1bc",
+        "panel.mail": "528c158981298fdc5631cd5807f18fa368b28327ca62df7e2b09f4fe1e8e8def",
+        "panel.comm": "eb3e1781b26aad2b3eca5394c3987c3e0617ea2ebb5865ce45558952a954c1d5",
+        "panel.export": "daf6d1334f3b0a4290e84a5a7f8ecbee241c4762c362df5b12e7d424373037a4",
+        "topology.json": "0a89be7996e0a751b20a35ffec1178e7dcacf314ff5fd61878cf84a20b887ce9"
+      }
+    },
+    {
+      "case": "plastic-L1",
+      "solver": "aster",
+      "level": 1,
+      "load_case": "plastic",
+      "pressure_MPa": 4.0,
+      "mesh": [
+        4,
+        4,
+        2
+      ],
+      "elements": 32,
+      "input_sha256": {
+        "panel.inp": "3ad88eea2e1bc915855b9ff76c37de9480e4277cb3b167eeaa894c224af6c1bc",
+        "panel.mail": "528c158981298fdc5631cd5807f18fa368b28327ca62df7e2b09f4fe1e8e8def",
+        "panel.comm": "eb3e1781b26aad2b3eca5394c3987c3e0617ea2ebb5865ce45558952a954c1d5",
+        "panel.export": "daf6d1334f3b0a4290e84a5a7f8ecbee241c4762c362df5b12e7d424373037a4",
+        "topology.json": "0a89be7996e0a751b20a35ffec1178e7dcacf314ff5fd61878cf84a20b887ce9"
+      }
+    },
+    {
+      "case": "elastic-L2",
+      "solver": "calculix",
+      "level": 2,
+      "load_case": "elastic",
+      "pressure_MPa": 0.2,
+      "mesh": [
+        8,
+        8,
+        4
+      ],
+      "elements": 256,
+      "input_sha256": {
+        "panel.inp": "2cb62f2e81b98b4a40ff1685778913a3f586e5a1ef6ca0db89cbdd7a9f9925dc",
+        "panel.mail": "21eeb1c8b6c8b1880768a405c412427472f9943c0c0ec3a2b33cb8dce4aedbf7",
+        "panel.comm": "ad35c0d93ce25014ff87a5adce9bc3d8d8b20d91a52a79b8febfcd8e71ab803c",
+        "panel.export": "daf6d1334f3b0a4290e84a5a7f8ecbee241c4762c362df5b12e7d424373037a4",
+        "topology.json": "939573b0282e5682943f2c0870b616815919edc5b007d12d165c59aa45d747b0"
+      }
+    },
+    {
+      "case": "elastic-L2",
+      "solver": "aster",
+      "level": 2,
+      "load_case": "elastic",
+      "pressure_MPa": 0.2,
+      "mesh": [
+        8,
+        8,
+        4
+      ],
+      "elements": 256,
+      "input_sha256": {
+        "panel.inp": "2cb62f2e81b98b4a40ff1685778913a3f586e5a1ef6ca0db89cbdd7a9f9925dc",
+        "panel.mail": "21eeb1c8b6c8b1880768a405c412427472f9943c0c0ec3a2b33cb8dce4aedbf7",
+        "panel.comm": "ad35c0d93ce25014ff87a5adce9bc3d8d8b20d91a52a79b8febfcd8e71ab803c",
+        "panel.export": "daf6d1334f3b0a4290e84a5a7f8ecbee241c4762c362df5b12e7d424373037a4",
+        "topology.json": "939573b0282e5682943f2c0870b616815919edc5b007d12d165c59aa45d747b0"
+      }
+    },
+    {
+      "case": "plastic-L2",
+      "solver": "calculix",
+      "level": 2,
+      "load_case": "plastic",
+      "pressure_MPa": 4.0,
+      "mesh": [
+        8,
+        8,
+        4
+      ],
+      "elements": 256,
+      "input_sha256": {
+        "panel.inp": "87961b7fd6c0e74eef1a41a1ebb30ec2c0ca1caf9ca2ffaad0205015f5a36f3f",
+        "panel.mail": "21eeb1c8b6c8b1880768a405c412427472f9943c0c0ec3a2b33cb8dce4aedbf7",
+        "panel.comm": "0fff00843b5d798e1d6c087649e7fc56a85d52659ab6e9b9d27d0289cc494208",
+        "panel.export": "daf6d1334f3b0a4290e84a5a7f8ecbee241c4762c362df5b12e7d424373037a4",
+        "topology.json": "9d6e77f16ae99b6b3b54e4523ac12868549cf8c58a4881ecc2d523316d886bd1"
+      }
+    },
+    {
+      "case": "plastic-L2",
+      "solver": "aster",
+      "level": 2,
+      "load_case": "plastic",
+      "pressure_MPa": 4.0,
+      "mesh": [
+        8,
+        8,
+        4
+      ],
+      "elements": 256,
+      "input_sha256": {
+        "panel.inp": "87961b7fd6c0e74eef1a41a1ebb30ec2c0ca1caf9ca2ffaad0205015f5a36f3f",
+        "panel.mail": "21eeb1c8b6c8b1880768a405c412427472f9943c0c0ec3a2b33cb8dce4aedbf7",
+        "panel.comm": "0fff00843b5d798e1d6c087649e7fc56a85d52659ab6e9b9d27d0289cc494208",
+        "panel.export": "daf6d1334f3b0a4290e84a5a7f8ecbee241c4762c362df5b12e7d424373037a4",
+        "topology.json": "9d6e77f16ae99b6b3b54e4523ac12868549cf8c58a4881ecc2d523316d886bd1"
+      }
+    }
+  ],
+  "limits": {
+    "max_runs": 8,
+    "cpus": 2,
+    "memory_mb": 3072,
+    "timeout_seconds": 360
+  },
+  "acceptance": {
+    "balance": 0.01,
+    "two_solver_peak_and_residual_fields": 0.05,
+    "elastic_residual_abs_mm": 1e-06,
+    "plastic_min_residual_abs_mm": 1e-05
+  },
+  "convergence_status": "not_evaluated",
+  "qualification_status": "not_evaluated",
+  "source_sha256": {
+    "scripts/run_solid_plate_reference.py": "b9ddb82b0974ac828bec54b4d28e09df985c20b0c471db2bdb30fef2e2f34df4",
+    "src/oxypanel/solid_plate_reference.py": "19be7a176c7f1e10e0b09f84ab04f6eafd8039344150ca713a0c1232bc3314fe",
+    "src/oxypanel/bending_reference.py": "47be05f48dc3ace76fb3bdca57557cd62e8ad4fffc3f3c00611c4cd943b38bbf",
+    "src/oxypanel/solver_runner.py": "e5e4cf53c20052f52c0821bdbe0102f540cb023e8388beab024381cfda6b669a"
+  }
+}
