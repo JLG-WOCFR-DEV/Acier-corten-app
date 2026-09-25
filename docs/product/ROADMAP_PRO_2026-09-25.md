@@ -6,6 +6,8 @@ Référence : [bilan, constats et schémas](AUDIT_PRO_2026-09-25.md). Priorité 
 
 ## Avancement au 25 septembre
 
+PRO-6.3-D3.3 — [distribution locale testée à 864 éléments constants](../implementation/PRO76_LOCAL_MESH_2026-09-25.md) : trois calculs, effet X/Y dominant sur le résidu (37 % contre 3 % pour Z seul), évolution de PEEQ pendant le déchargement dans deux variantes. La proximité X/Y–X/Y+Z ne vaut pas convergence. 89 tests ciblés hôte/Docker ; prochaine série à cibler près des bords, avec contrôle du déchargement. Aucun verdict plastique de production.
+
 PRO-6.3-D3.2 — [plasticité localisée aux bords et dans l’épaisseur](../implementation/PRO75_PLATE_FIELDS_2026-09-25.md) : trois diagnostics CalculiX, 27 points par élément, coordonnées et états extrêmes vérifiés. Aucun point plastique au centre ; zones actives dans les bandes encastrées vers les faces. Maxima et volumes encore sensibles au maillage, refus PRO74 conservé. 79 tests ciblés hôte/Docker ; préparer un raffinement local borné avant intégration 3D.
 
 PRO-6.3-D3.1 — [troisième maillage comparé](../implementation/PRO74_PLATE_REFINEMENT_2026-09-25.md) : quatre calculs supplémentaires, huit historiques relus après contrôle ; accord Aster/CalculiX conservé. Variation entre niveaux fins : 1,63 % en élasticité, 3,65 % sous forte charge et 51,70 % sur le résidu. Étude `not_converged`, 67 tests ciblés hôte/Docker réussis. Prochaine étape : champs plastiques et contraintes localisés avant tout raffinement supplémentaire ; aucune intégration 3D ou qualification anticipée.

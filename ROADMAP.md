@@ -1,5 +1,7 @@
 # Panneaux Corten — roadmap produit, calcul et effort
 
+**25 septembre — maillage local :** [bilan PRO76](docs/implementation/PRO76_LOCAL_MESH_2026-09-25.md). Trois variantes à coût constant orientent le raffinement vers les bords ; une évolution plastique pendant la décharge est détectée. Diagnostic seulement, refus de convergence antérieur conservé.
+
 **25 septembre — contraintes et plasticité locales :** [bilan PRO75](docs/implementation/PRO75_PLATE_FIELDS_2026-09-25.md). Trois diagnostics localisent les zones actives près des bords et des faces ; les états nodaux historiques sont préservés. Raffinement local à cadrer, convergence toujours refusée.
 
 **25 septembre — troisième maillage :** [bilan PRO74](docs/implementation/PRO74_PLATE_REFINEMENT_2026-09-25.md). Quatre nouveaux calculs, accord entre solveurs, mais résidu variant encore de 51,70 %. Étude non convergée ; analyser les champs plastiques avant le prochain raffinement.
