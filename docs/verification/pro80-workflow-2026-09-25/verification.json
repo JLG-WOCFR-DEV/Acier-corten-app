@@ -1,0 +1,51 @@
+{
+  "task": "PRO-4.3-CAPABILITY-DIAGNOSTIC",
+  "date": "2026-09-25",
+  "frontend_tests_passed": 75,
+  "typescript_vite_build": true,
+  "native_build": true,
+  "native_ui_tested": false,
+  "installed_release": "release-7af5fcf0aa154df6",
+  "installed_worker_files_checked": 80,
+  "build_inputs_match": true,
+  "binary_sha256": "e8f1e1d75ca7aebf59a97dac877134e5779405d162527724d1689205e654ba5e",
+  "actual_browser_viewport": {
+    "width": 986,
+    "height": 1250,
+    "device_pixel_ratio": 1.5
+  },
+  "browser_checks": [
+    "library preview visible",
+    "retained results with numerical warnings visible",
+    "unavailable without diagnosis reproduced before correction",
+    "browser limitation shown after correction",
+    "Enter collapses diagnostic and retains focus",
+    "aria-expanded tracks open state"
+  ],
+  "limits": [
+    "native creation and diagnostic refresh not exercised in UI",
+    "viewport override did not change observed dimensions",
+    "Ctrl-plus did not change observed zoom; 200 percent not verified",
+    "no screen reader session"
+  ],
+  "solver_runs": 0,
+  "astra_escalation": false,
+  "source_sha256": {
+    "desktop/src/main.tsx": "b356257fc9fe01fceeed3c8f86813ea1540c550e2b94f5ed8fa0b04552321b01",
+    "desktop/src/MachineCapabilities.tsx": "9325d7d158bdcc0fc93ae0458dfb5a92693622c57e83de586aa3f08d96672e13",
+    "desktop/src/machineCapabilities.ts": "6300195d7b418a3be1902b10dde491a06d2c6bf44fa091358e36a254e667bfe7",
+    "desktop/src/machineCapabilities.css": "b61100f7336d63f83062b7e7050c55b90b3b6ef6e3f71a3eb22da825d434566e",
+    "desktop/tests/machineCapabilities.test.mjs": "576deb43933dd5d8c353bbe99f2576568400b937ddd1265b4bf0f595e119fc1d"
+  },
+  "evidence_sha256": {
+    "01-library-before.png": "2b94196a85916d9f2acd4533b2c1384f3aeeebcc7577a75edcf02cd0bb56ac21",
+    "02-library-desktop.png": "203472a2314b60d5e0f77267288e08d51656e6654f926025222b28399f79cf83",
+    "03-results-before.png": "50fda29af309b8f616fb7acef6eb8e2849e0b53729bf4f03c07f1b97525ad9f2",
+    "04-capabilities-before.png": "6dbc660d2e1d4e17a1c963b5223a2fa65053fbade797a94a96f97e232f909073",
+    "05-capabilities-after.png": "9eedeffac323ffc5f4e114087d3a56276014e2277418919e2545546759112118",
+    "frontend-tests.log": "7ccad321ef7980fe8e1f23a21603926335d7e3517c5bb9978ce32ea0dcac082f",
+    "frontend-build.log": "b024f0ef190b1d682fd7077c070b63a0f8fe7e5b36313edf51adb5187ebfd2c4",
+    "native-build.log": "777c218528846d168a149cb36a7c07d5e0b0797ff114b377501226686bbb44a6"
+  },
+  "logs_normalization": "Trailing whitespace removed from captured log lines for version control; command output content otherwise preserved."
+}

@@ -1,0 +1,10 @@
+.machine-capabilities{padding:16px 24px;border-bottom:1px solid var(--border);background:var(--surface-panel,#fffefb);color:var(--text);max-height:45vh;overflow:auto;flex-shrink:0}
+.machine-capabilities-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.machine-capabilities h2{font-size:15px;margin:0 0 6px}
+.machine-capabilities p{font-size:13px;line-height:1.5;margin:6px 0;color:var(--text-secondary)}
+.machine-capabilities-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;padding:0;margin:14px 0 0}
+.machine-capabilities-list>li{min-width:0;border:1px solid var(--border);padding:12px}
+.machine-capabilities-label{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;line-height:1.5}
+.machine-capabilities-label [data-state=unknown]{color:var(--text-secondary)}
+.machine-capabilities pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+@media(max-width:600px){.machine-capabilities{padding:16px}.machine-capabilities-heading{align-items:flex-start;flex-direction:column}}

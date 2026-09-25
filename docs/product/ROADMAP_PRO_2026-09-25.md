@@ -1,5 +1,7 @@
 # Roadmap professionnelle issue de l’audit — 25 septembre 2026
 
+PRO-4.3 / PRO-1.6 — [diagnostic des capacités corrigé après audit](../implementation/PRO80_CAPABILITIES_AUDIT_2026-09-25.md) : un outil non interrogé ne devient plus « indisponible » ; limite navigateur, chargement, résultats partiels et causes distincts. 75 tests frontend et construction Tauri réussis ; version locale `release-7af5fcf0aa154df6`, 80 fichiers worker vérifiés. Recette native et zoom 200 % toujours ouverts.
+
 PRO-6.4-A — [surface solide préparée pour la 3D](../implementation/PRO79_SOLID_SURFACE_2026-09-25.md) : 5 865 nœuds complets sur 80 incréments, export chargé/déchargé de 2 186 nœuds de surface ; anciennes sorties identiques à PRO78. 117 tests ciblés hôte/Docker réussis. Extraction compatible, maillage toujours non convergé ; aucune installation UI anticipée.
 
 Statut : **en cours — bibliothèque et collection atelier implémentées, refonte de l’atelier engagée ; recette native L1 restante**. Cette roadmap complète les travaux G0–G8 et la roadmap mécanique existante ; elle ne les remplace pas et ne marque aucune fonction comme livrée par anticipation.
