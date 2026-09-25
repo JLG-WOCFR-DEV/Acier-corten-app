@@ -1,5 +1,7 @@
 # Campagne sans Git dans les images Linux minimales
 
+Suite de la vérification : [bilan local final et blocage externe de la CI](PRO69_LOCAL_RELEASE_2026-09-25.md). Les étapes ci-dessous conservent l’historique des deux défauts corrigés.
+
 ## Défaut observé
 
 Le [workflow du commit 7c69c0b](https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/36137629476) réussit ses tests et sa construction frontend. Sur Linux x86 et ARM, les tests du runner et la démonstration géométrique réussissent, mais les tests dans Docker échouent tous deux au même endroit : `run_g2_campaign.py --prepare-only` appelle `git rev-parse HEAD`, alors que l’image minimale ne contient ni Git ni métadonnées de dépôt. Bilan de chaque conteneur : 382 tests réussis, 1 échec et 12 ignorés.

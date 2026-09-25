@@ -5,6 +5,7 @@ Application locale de conception de panneaux ajourés et **moteur mécanique exp
 - [Roadmap détaillée IA / effort et état de chaque tâche](PLAN_EXECUTION.md)
 - [Bilan mesuré et limites restantes](BILAN_EXECUTION.md)
 - [Bilan du lot professionnel du 25 septembre et vérifications](docs/implementation/PRO67_RELEASE_REVIEW_2026-09-25.md)
+- [Derniers contrôles Linux locaux et statut de la CI x86/ARM](docs/implementation/PRO69_LOCAL_RELEASE_2026-09-25.md)
 - [Roadmap professionnelle et affectation IA/effort](docs/product/PLAN_IA_EFFORT_2026-09-25.md)
 - [Premier bilan consolidé et corrections du 23 septembre](docs/implementation/BILAN_2026-09-23.md)
 - [Prochaine roadmap pour Grok 4.7](ROADMAP_GROK_4_7_SUITE.md) et [prompt de reprise](GROK_START.md)

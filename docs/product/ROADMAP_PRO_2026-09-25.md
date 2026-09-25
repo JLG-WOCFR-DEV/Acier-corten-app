@@ -6,6 +6,8 @@ Référence : [bilan, constats et schémas](AUDIT_PRO_2026-09-25.md). Priorité 
 
 ## Avancement au 25 septembre
 
+[Vérification locale après corrections CI](../implementation/PRO69_LOCAL_RELEASE_2026-09-25.md) : 386 tests Docker réussis, 27 motifs contrôlés depuis le paquet installé, trois références CalculiX exécutées sur Linux x86. Les défauts de dépendance à Git et de réécriture du corpus par la démonstration sont corrigés. La dernière CI n’a démarré aucun test à cause d’une condition externe du compte GitHub ; la validation ARM du dernier correctif reste ouverte. Recette native et qualification physique toujours distinctes.
+
 [Revue du lot pour publication](../implementation/PRO67_RELEASE_REVIEW_2026-09-25.md) : correspondance des anciens lots corrigée après changement de raffinement Aster ; 383 tests Python, 67 frontend et 5 Rust réussis. Preuves récentes légères incluses dans le dépôt, journaux volumineux explicitement locaux. Les gates natifs, physiques et plateformes restent ouverts.
 
 PRO-3 — [consultation 3D cadrée sur écran de bureau](../implementation/PRO66_STUDY_LAYOUT_2026-09-25.md) : panneau et légende visibles ensemble à 1366 × 768 et 1024 × 768, valeurs/hypothèses dans un panneau latéral défilant, textes hors de la géométrie ; déformées ×1 et ×204 inspectées. 67 tests frontend et compilation native réussis. Aucun recalcul mécanique ; recette native restante.

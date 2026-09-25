@@ -1,0 +1,32 @@
+[
+  {
+    "mesh_size_mm": 15,
+    "max_abs_Uz_mm": 0.02099873,
+    "sum_Rz_N": -0.08953596,
+    "beam_approximation_mm": 0.021428571428571432,
+    "difference_to_beam_percent": 2.005926666666683,
+    "force_balance_error_percent": 0.5155999999999834,
+    "change_from_previous_mesh_percent": null,
+    "status": "observed_only_not_engineering_validation"
+  },
+  {
+    "mesh_size_mm": 7.5,
+    "max_abs_Uz_mm": 0.02108434,
+    "sum_Rz_N": -0.089704798,
+    "beam_approximation_mm": 0.021428571428571432,
+    "difference_to_beam_percent": 1.6064133333333501,
+    "force_balance_error_percent": 0.3280022222222314,
+    "change_from_previous_mesh_percent": 0.40603594895548,
+    "status": "observed_only_not_engineering_validation"
+  },
+  {
+    "mesh_size_mm": 3.75,
+    "max_abs_Uz_mm": 0.02112752,
+    "sum_Rz_N": -0.08984238000000001,
+    "beam_approximation_mm": 0.021428571428571432,
+    "difference_to_beam_percent": 1.404906666666682,
+    "force_balance_error_percent": 0.1751333333333302,
+    "change_from_previous_mesh_percent": 0.2043779866259755,
+    "status": "observed_only_not_engineering_validation"
+  }
+]

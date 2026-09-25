@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "solver": "calculix",
+  "image": "oxypanel-calculix:2.20",
+  "execution_status": "completed",
+  "completed_without_solver_error": true,
+  "container_return_code": 0,
+  "numerical_status": "not_evaluated",
+  "qualification_status": "not_evaluated",
+  "resources": {
+    "cpus": 2.0,
+    "memory_mb": 3072,
+    "timeout_seconds": 360.0
+  },
+  "status": "experimental_run_not_engineering_validation",
+  "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+  "input_sha256": {
+    "panel.inp": "083279b4eb3c7c7b32cd20de54970a4bcdac8738bb9d6902ec630a2edca2dab3"
+  },
+  "diagnostic": null,
+  "warnings": [],
+  "wall_seconds_including_container": 0.4737197999993441
+}

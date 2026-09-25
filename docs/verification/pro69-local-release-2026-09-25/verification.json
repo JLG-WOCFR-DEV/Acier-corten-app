@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "code_commit": "bda3ee9a69f822fddce37b4775a69cc5c22f7337",
+  "local_platform": "Linux x86_64",
+  "image": {
+    "id": "sha256:b026daf00b6f7cee98cac2d1414913247630b872ac725bb3a055c3680c8e15ba",
+    "os": "linux",
+    "architecture": "amd64"
+  },
+  "docker_tests": {
+    "passed": 386,
+    "skipped": 12,
+    "exit_code": 0,
+    "network": "none",
+    "mounts": []
+  },
+  "installed_library": {
+    "examples": 27,
+    "outside_checkout": true,
+    "image": "acier-corten-pro68:test",
+    "worker_changed_since_that_image": false
+  },
+  "calculix": {
+    "runs": 3,
+    "completed": 3,
+    "last_displacement_change_percent": 0.2043779866259755,
+    "numerical_status": "not_evaluated",
+    "qualification_status": "not_evaluated"
+  },
+  "remote_ci": {
+    "run_id": 36139447807,
+    "jobs_executed": false,
+    "blocker": "external_account_gate",
+    "recheck_after_account_resolution": true
+  },
+  "native_ui_tested": false,
+  "mac_arm_tested": false,
+  "last_demo_fix_linux_arm_tested": false,
+  "files": {
+    "docker-tests.log": "0d9aaccb736d4d2f0a63b84a1f79a08e4815348c5bc900ccd14ecb7e97ca6429",
+    "calculix-summary.json": "311afd0bde148d9c0df3aef9991851cc42fc3753cd600ab40fa8d18389471820",
+    "installed-library.json": "930b32804d34a25eaf730a661e6be72ca6ef712128031928b44b3d0c5536a3cf",
+    "github-run.json": "3105cb4d73a5d90f509cf088ee41c5b307b9d0321af05769759624efce1d8cc6",
+    "calculix-run-15.json": "1bd15b6adb1bcf562cf51f21cacf89275445d86efb40533e429f61551bcd99a2",
+    "calculix-run-7.5.json": "58ef626d9705977f3eadbbdb585655edbc6ccd0a041da72a0c26e93585bb05b4",
+    "calculix-run-3.75.json": "d4d557ca3a2770e77dca13b63a1ef6f9698f5b187b3ec016a1d948b507f315ba"
+  }
+}

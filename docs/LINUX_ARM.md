@@ -105,6 +105,8 @@ Le 20 septembre, ce calcul a effectivement produit les tables sur Linux x86 nati
 
 ## Vérifications continues
 
+État du code `bda3ee9`, le 25 septembre : **386 tests réussis dans l’image Docker x86**, 27 motifs vérifiés depuis le paquet installé hors dépôt et trois calculs de référence CalculiX terminés. Le [bilan actuel](implementation/PRO69_LOCAL_RELEASE_2026-09-25.md) contient les preuves et les limites. La dernière CI n’a exécuté aucune étape à cause d’une condition externe du compte GitHub : ne pas attribuer au dernier correctif un succès ARM non observé. Les résultats du 20 septembre ci-dessous restent des références historiques.
+
 Vérifié localement le 20 septembre 2026 : **38 tests passent sur macOS ARM et dans l'image Linux ARM native**, et les **neuf cas de démonstration passent sous Linux ARM**, avec export puis copie des rapports par `scripts/docker-demo.sh`. Le motif dense demande environ 18 s dans cette VM ; les deux maillages de mauvaise qualité restent signalés. Ces observations ne valent pas encore vérification de tous les systèmes Linux.
 
 Le workflow **Linux x86 and ARM** lance les tests, la démonstration avec maillage et les trois calculs CalculiX sur deux runners Linux natifs : `ubuntu-24.04` et `ubuntu-24.04-arm`. Il vérifie aussi les tests et la démonstration dans l'image Docker construite pour chaque architecture : les bibliothèques déjà présentes sur le runner ne doivent pas masquer une dépendance manquante dans le conteneur. Les résultats sont téléchargeables comme artefacts pendant sept jours. GitHub confirme la [disponibilité des runners ARM pour les dépôts privés](https://github.blog/changelog/2026-01-29-arm64-standard-runners-are-now-available-in-private-repositories/).
