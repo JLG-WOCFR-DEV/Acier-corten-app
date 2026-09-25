@@ -10,6 +10,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
+import oxypanel
 from oxypanel.doctor import diagnose
 from oxypanel.mechanical import run_study
 from oxypanel.mechanical_case import MechanicalCase, file_digest, read_geometry, read_json, write_json
@@ -37,8 +38,28 @@ def outer_rectangle_error(geometry, width, height):
     return None
 
 
-def commit():
-    return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+def code_provenance():
+    # Installed packages and minimal images need neither Git nor a checkout.
+    # Hash the code actually imported even when HEAD is known (it may be dirty).
+    package = Path(oxypanel.__file__).resolve().parent
+    files = {str(path.relative_to(package)): file_digest(path)
+             for path in sorted(package.rglob('*.py'))}
+    result = {'commit': None, 'git_status': 'unavailable',
+              'script_sha256': file_digest(Path(__file__)), 'worker_files_sha256': files}
+    try:
+        result['commit'] = subprocess.check_output(
+            ['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True,
+            stderr=subprocess.DEVNULL, timeout=5).strip()
+        result['git_status'] = 'head_observed'
+    except FileNotFoundError:
+        result['git_status'] = 'git_not_installed'
+    except subprocess.CalledProcessError:
+        result['git_status'] = 'head_unavailable'
+    except subprocess.TimeoutExpired:
+        result['git_status'] = 'git_timed_out'
+    except OSError:
+        result['git_status'] = 'git_unavailable'
+    return result
 
 
 def write_case(folder, template, name, source_name, source_bytes, thickness, width, height):
@@ -195,14 +216,16 @@ def main():
     areas = {item['id']: item['area_mm2'] for item in checks}
     if areas['pleine-1'] != 180000 or areas['ajouree-1'] >= areas['pleine-1']:
         checks.append({'id': 'areas', 'error': 'La plaque ajourée doit rester strictement intérieure à 180000 mm²'})
-    write_json(out / 'bounds.json', {'commit': commit(), 'checks': checks})
+    provenance = code_provenance()
+    write_json(out / 'bounds.json', {'commit': provenance['commit'], 'code_provenance': provenance, 'checks': checks})
     if any(item.get('error') for item in checks):
         raise SystemExit('Contrôle de contour refusé avant solveur.')
     if args.prepare_only:
         print('PREPARE_ONLY_OK', flush=True)
         return
     summary = {
-        'started_utc': datetime.now(timezone.utc).isoformat(), 'commit': commit(),
+        'started_utc': datetime.now(timezone.utc).isoformat(), 'commit': provenance['commit'],
+        'code_provenance': provenance,
         'qualification_status': 'not_evaluated', 'doctor': diagnose(), 'studies': [], 'comparisons': [],
     }
     write_json(out / 'summary.json', summary)

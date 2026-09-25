@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "initial_ci_run": 36137629476,
+  "initial_commit": "7c69c0be6735fe2dea0175bc5b378f012c47458a",
+  "initial_ci_conclusion": "failure",
+  "failure": "Git unavailable while preparing G2 campaign in both Docker architectures",
+  "targeted_local_tests": {
+    "passed": 5
+  },
+  "corrected_local_docker": {
+    "architecture": "linux/amd64",
+    "passed": 385,
+    "skipped": 12,
+    "exit_code": 0,
+    "network": "none",
+    "log_sha256": "f840e9c6c40e5525f5295d79139e9ff7fc005cb0ac4d7e1e318ef67df14e06a4"
+  },
+  "corrected_remote_ci": "pending",
+  "solver_runs_this_review": 0,
+  "native_ui_tested": false
+}

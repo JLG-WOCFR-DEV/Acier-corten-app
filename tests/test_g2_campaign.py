@@ -47,3 +47,30 @@ def test_prepare_only_refuses_a_nonempty_directory(tmp_path):
     finally:
         sys.argv = old
     assert (destination / 'existing').read_text() == 'keep'
+
+
+def test_prepare_without_git_keeps_code_provenance_and_never_runs_solvers(tmp_path, monkeypatch):
+    monkeypatch.setenv('PATH', str(tmp_path/'no-executables'))
+    monkeypatch.setattr(campaign, 'run_study', lambda *args, **kwargs: pytest.fail('Unexpected solver'))
+    destination = tmp_path/'without-git'
+    monkeypatch.setattr(sys, 'argv', ['run_g2_campaign.py', '--out', str(destination), '--prepare-only'])
+    campaign.main()
+    data = json.loads((destination/'bounds.json').read_text())
+    assert data['commit'] is None
+    proof = data['code_provenance']
+    assert proof['git_status'] == 'git_not_installed'
+    assert proof['script_sha256'] == campaign.file_digest(Path(campaign.__file__))
+    assert proof['worker_files_sha256']['mechanical.py'] == campaign.file_digest(
+        Path(campaign.oxypanel.__file__).parent/'mechanical.py')
+    assert len(data['checks']) == 10
+    assert all(item['error'] is None for item in data['checks'])
+    assert not (destination/'summary.json').exists()
+
+
+def test_provenance_without_a_checkout_retains_imported_code_hashes(tmp_path, monkeypatch):
+    monkeypatch.setattr(campaign, 'ROOT', tmp_path)
+    proof = campaign.code_provenance()
+    assert proof['commit'] is None
+    assert proof['git_status'] in ('head_unavailable', 'git_not_installed')
+    assert proof['worker_files_sha256']['mechanical_case.py'] == campaign.file_digest(
+        Path(campaign.oxypanel.__file__).parent/'mechanical_case.py')

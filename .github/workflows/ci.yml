@@ -41,7 +41,8 @@ jobs:
           python scripts/sync_motif_library.py
           python -m pip wheel --no-deps . --wheel-dir "$RUNNER_TEMP/motif-wheel"
           python -m pip install --force-reinstall --no-deps "$RUNNER_TEMP"/motif-wheel/*.whl
-          python -I scripts/check_installed_motif_library.py --forbid-root "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/motif-projects"
+          python -I scripts/check_installed_motif_library.py --forbid-root "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/motif-projects" > artifacts/ci-installed-library.json
+          cat artifacts/ci-installed-library.json
       - name: CalculiX convergence experiment
         run: |
           docker build -f docker/calculix.Dockerfile -t oxypanel-calculix:2.20 .
@@ -58,6 +59,7 @@ jobs:
             artifacts/ci-demo/
             artifacts/ci-docker-demo/
             artifacts/ci-solvers/
+            artifacts/ci-installed-library.json
           retention-days: 7
   desktop-web:
     runs-on: ubuntu-24.04
