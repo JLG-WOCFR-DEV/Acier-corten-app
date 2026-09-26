@@ -1,14 +1,20 @@
 {
   "task_id": "PRO81-STARTUP-DIAGNOSTIC",
-  "status": "grok_tests_partial_ui_recipe_pending",
+  "status": "browser_recipe_passed_linux_installed_native_ui_pending",
   "frontend_tests_passed": 78,
   "typescript_vite_build": true,
   "grok_execution_confirmed": true,
   "handoff": "GROK_TESTS_PRO81.md",
-  "native_install_updated": false,
-  "ui_recipe_completed": false,
+  "native_install_updated": true,
+  "ui_recipe_completed": true,
   "astra_escalation": false,
   "grok_session_id": "01a0d9d5-1162-7e72-bb62-71fa079b8047",
   "grok_requested_model": "grok-4.7",
-  "grok_report": "docs/implementation/PRO81_GROK_TESTS.md"
+  "grok_report": "docs/implementation/PRO81_GROK_TESTS.md",
+  "browser_recipe_completed": true,
+  "native_recipe_completed": false,
+  "verification": "docs/verification/pro81-grok-tests/reviewed-verification.json",
+  "installed_release": "release-489a1093975745d7",
+  "previous_release": "release-7af5fcf0aa154df6",
+  "installed_doctor_passed": true
 }

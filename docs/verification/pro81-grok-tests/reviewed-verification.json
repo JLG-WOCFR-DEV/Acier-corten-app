@@ -1,0 +1,41 @@
+{
+  "status": "browser_recipe_passed",
+  "date": "2026-09-26",
+  "reviewer": "Codex via cua_repl",
+  "grok_recipe": "interrupted; nonfunctional keyboard automation, not accepted as application failure",
+  "viewport_css_px": {
+    "width": 1280,
+    "height": 720
+  },
+  "url": "http://127.0.0.1:5191/",
+  "fixture_worker": "simulated",
+  "checks": [
+    "Entrée ouvre et ferme Capacités ; focus conservé",
+    "Palette : recherche Capacités puis Entrée ouvre le diagnostic et rend le focus au bouton de palette",
+    "aria-controls désigne machine-diagnostic ouvert",
+    "Bibliothèque sans projet conservée ; épaisseur 4 mm et densité 7800 conservées après fermeture/réouverture",
+    "Navigateur : limitation locale expliquée, aucune absence inventée",
+    "Fixture : chargement visible et actualisation désactivée",
+    "Fixture : succès avec quatre outils disponibles",
+    "Nouvelle requête : ancien succès effacé immédiatement",
+    "Échec : diagnostic absent, reprise possible",
+    "Réponse partielle : seul Gmsh disponible, autres non vérifiés",
+    "Architecture Linux ARM et image absente : causes et actions distinctes",
+    "Détails techniques accessibles par Entrée"
+  ],
+  "native_recipe": false,
+  "mac_scope": "excluded",
+  "zoom_200_tested": false,
+  "artifacts": {
+    "10-reviewed-keyboard-open.png": "5dd89d2cf650126f296f569f0f30f1e12955b0d1470494aca266fea2dee71caa",
+    "11-reviewed-settings.png": "103b8a32d21d8a6a431b8e13f4db6b4a3bf03e897795b398a4750e7e7b641fcc",
+    "12-reviewed-success.png": "c4905956bb7d44dbe809d916b7edde02be14fc1291d9b778957bf064ee1f0920",
+    "13-reviewed-refresh.png": "5948f4206d9cb27894ca8e15e5ccfdc4ef8553e0b0efd2077f661156bdb05a3f",
+    "14-reviewed-error.png": "bcc61aafbd08c4a0e1dd4d046c74b7d3fc303b73c3620a1e30322973ef461c07",
+    "15-reviewed-partial.png": "4e7f1269ae5f7cdd9cc9d36689956a7b2396eae5836fc0125d1d859c284a06a1",
+    "16-reviewed-distinct-causes.png": "edfc85065d39cb098a14f2f9d206dc3ea7abf2f08c23fc3dfaa9e77800f24e15",
+    "reviewed-causes.ax.txt": "13eef77ec5a7b155f5e0559a7b81541c2a90dd4007aebbf644536bfb7971d982",
+    "reviewed-home.ax.txt": "9291b3436fc47d510bb3336c2363f704c71822264cc4d3c8345d7aab37a9f215",
+    "reviewed-refresh.ax.txt": "5bdf80e7b06981993d898b983be4c85c9df2e6a82c76a76e9d8aa0e324d99bf4"
+  }
+}

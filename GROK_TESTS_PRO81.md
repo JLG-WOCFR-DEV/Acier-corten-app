@@ -1,6 +1,6 @@
 # Lot confié à Grok — PRO81 : tests du diagnostic de démarrage
 
-**Statut : Grok exécuté le 25 septembre 2026 ; tests partiellement livrés, recette visuelle en attente.** Demande utilisateur : déléguer une partie des tests à Grok pour économiser les tokens. Bilan : `docs/implementation/PRO81_GROK_TESTS.md`.
+**Statut : tests livrés par Grok, recette navigateur terminée par Codex le 26 septembre, Linux installé ; recette graphique native en attente.** Demande utilisateur : déléguer une partie des tests à Grok pour économiser les tokens. Bilan : `docs/implementation/PRO81_GROK_TESTS.md`.
 
 ## Prompt à copier
 

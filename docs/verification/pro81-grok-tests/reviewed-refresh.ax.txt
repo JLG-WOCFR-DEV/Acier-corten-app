@@ -1,0 +1,18 @@
+Browser tab: 1, Title: "Recette du diagnostic", URL: "http://127.0.0.1:5191/tests/machineCapabilities.fixture.html".
+1 AXWebArea Recette du diagnostic, URL: 127.0.0.1:5191/tests/machineCapabilities.fixture.html
+	2 container
+		3 heading Recette du diagnostic, Value: 1
+			4 text Recette du diagnostic
+		5 text Composant et coordination réels, réponses simulées. Aucun outil local interrogé.
+		6 container Description: Diagnostic des capacités, ID: machine-diagnostic
+			7 heading Capacités de la machine, Value: 2
+				8 text Capacités de la machine
+			9 text Diagnostic en cours…
+			10 button (disabled) Vérification…
+		11 text Requêtes lancées :  2  · État :  loading
+		12 button Répondre : outils disponibles
+		13 button Répondre : échec du diagnostic
+		14 button Répondre : ARM et image absente
+		15 button Répondre : résultat partiel
+
+The focused UI element is 1 AXWebArea Recette du diagnostic, URL: 127.0.0.1:5191/tests/machineCapabilities.fixture.html

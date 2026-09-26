@@ -1,0 +1,43 @@
+Browser tab: 1, Title: "Recette du diagnostic", URL: "http://127.0.0.1:5191/tests/machineCapabilities.fixture.html".
+1 AXWebArea Recette du diagnostic, URL: 127.0.0.1:5191/tests/machineCapabilities.fixture.html
+	2 container
+		3 heading Recette du diagnostic, Value: 1
+			4 text Recette du diagnostic
+		5 text Composant et coordination réels, réponses simulées. Aucun outil local interrogé.
+		6 container Description: Diagnostic des capacités, ID: machine-diagnostic
+			7 heading Capacités de la machine, Value: 2
+				8 text Capacités de la machine
+			9 text Linux · aarch64
+			10 button Actualiser le diagnostic
+			16 content list
+				17 container
+					18 text Gmsh Disponible localement
+				19 container
+					20 text Docker Disponible localement
+				21 container
+					22 text Code_Aster Linux x86 nécessaire
+					23 container Code_Aster nécessite Linux x86
+						24 text Code_Aster nécessite Linux x86
+						25 text Ce parcours local n’est pas disponible sur le moteur Docker détecté.
+						26 text Utilisez la machine Linux x86 configurée pour Code_Aster, ou sélectionnez explicitement un autre solveur disponible.
+						37 container
+							38 button (expanded) Cause et détail technique, Secondary Actions: Collapse
+								39 text Cause et détail technique
+							40 text Architecture de recette : ARM
+				29 container
+					30 text CalculiX Image du solveur indisponible
+					31 container Image du solveur indisponible
+						32 text Image du solveur indisponible
+						33 text Docker répond mais l’image requise n’a pas pu être inspectée.
+						34 text Installez ou reconstruisez l’image indiquée dans le diagnostic, puis actualisez. Aucun téléchargement automatique.
+						41 container
+							42 button (expanded) Cause et détail technique, Secondary Actions: Collapse
+								43 text Cause et détail technique
+							44 text Image : calculix:test
+		11 text Requêtes lancées :  4  · État :  ready
+		12 button (disabled) Répondre : outils disponibles
+		13 button (disabled) Répondre : échec du diagnostic
+		14 button (disabled) Répondre : ARM et image absente
+		15 button (disabled) Répondre : résultat partiel
+
+The focused UI element is 42 button (expanded) Cause et détail technique, Secondary Actions: Collapse

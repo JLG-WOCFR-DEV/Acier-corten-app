@@ -1,5 +1,7 @@
 # Acier-corten-app — référence d'exécution IA / effort
 
+**26 septembre — PRO81 :** [recette navigateur vérifiée](docs/implementation/PRO81_GROK_TESTS.md) après livraison partielle Grok : 78 tests frontend et build réussis, clavier/palette, états du diagnostic et réglages conservés contrôlés à 1280 × 720. Linux installé en `release-489a1093975745d7`, reçu et 80 fichiers worker vérifiés ; diagnostic installé réussi. Recette graphique native et zoom 200 % restent ouverts ; partie Mac exclue de la suite demandée.
+
 PRO-4.3 / PRO-1.6 — [diagnostic des capacités corrigé après audit](docs/implementation/PRO80_CAPABILITIES_AUDIT_2026-09-25.md) : un outil non interrogé ne devient plus « indisponible » ; limite navigateur, chargement, résultats partiels et causes distincts. 75 tests frontend et construction Tauri réussis ; version locale `release-7af5fcf0aa154df6`, 80 fichiers worker vérifiés. Recette native et zoom 200 % toujours ouverts.
 
 PRO-6.4-A — [surface solide préparée pour la 3D](docs/implementation/PRO79_SOLID_SURFACE_2026-09-25.md) : 5 865 nœuds complets sur 80 incréments, export chargé/déchargé de 2 186 nœuds de surface ; anciennes sorties identiques à PRO78. 117 tests ciblés hôte/Docker réussis. Extraction compatible, maillage toujours non convergé ; aucune installation UI anticipée.

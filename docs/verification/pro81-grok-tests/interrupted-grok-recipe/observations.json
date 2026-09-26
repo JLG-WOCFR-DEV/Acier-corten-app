@@ -1,0 +1,360 @@
+{
+  "startedAt": "2026-09-25T18:54:52.979Z",
+  "shots": [
+    "01-accueil-desktop.png",
+    "02-panneau-accueil-desktop.png",
+    "03-panneau-ferme-desktop.png",
+    "99-erreur.png"
+  ],
+  "steps": [
+    {
+      "name": "accueil",
+      "state": {
+        "title": "Votre prochain panneau\nConcevoir, examiner, comparer",
+        "href": "http://127.0.0.1:5191/",
+        "cap": {
+          "expanded": "false",
+          "controls": "machine-diagnostic",
+          "disabled": false,
+          "tabIndex": 0,
+          "focused": false,
+          "visible": true,
+          "top": 15
+        },
+        "panel": null,
+        "thickness": "3",
+        "density": "7850",
+        "family": "all",
+        "collection": [
+          "true:Collection atelier",
+          "false:Exemples historiques",
+          "false:Tests techniques"
+        ],
+        "libraryDisabled": false,
+        "openDisabled": true,
+        "focus": "Un motif pour commencer.",
+        "storage": [],
+        "indisponible": false,
+        "diagnosticEnCours": false,
+        "operation": false,
+        "projetLocal": false,
+        "actualiser": false,
+        "palette": false
+      }
+    },
+    {
+      "name": "tab-initial",
+      "state": {
+        "title": "Votre prochain panneau\nConcevoir, examiner, comparer",
+        "href": "http://127.0.0.1:5191/",
+        "cap": {
+          "expanded": "false",
+          "controls": "machine-diagnostic",
+          "disabled": false,
+          "tabIndex": 0,
+          "focused": false,
+          "visible": true,
+          "top": 15
+        },
+        "panel": null,
+        "thickness": "3",
+        "density": "7850",
+        "family": "all",
+        "collection": [
+          "true:Collection atelier",
+          "false:Exemples historiques",
+          "false:Tests techniques"
+        ],
+        "libraryDisabled": false,
+        "openDisabled": true,
+        "focus": "Explorer les démonstrations et résultats 3D",
+        "storage": [],
+        "indisponible": false,
+        "diagnosticEnCours": false,
+        "operation": false,
+        "projetLocal": false,
+        "actualiser": false,
+        "palette": false
+      }
+    },
+    {
+      "name": "panneau-clavier",
+      "state": {
+        "title": "Votre prochain panneau\nConcevoir, examiner, comparer",
+        "href": "http://127.0.0.1:5191/",
+        "cap": {
+          "expanded": "false",
+          "controls": "machine-diagnostic",
+          "disabled": false,
+          "tabIndex": 0,
+          "focused": false,
+          "visible": true,
+          "top": 15
+        },
+        "panel": null,
+        "thickness": "3",
+        "density": "7850",
+        "family": "all",
+        "collection": [
+          "true:Collection atelier",
+          "false:Exemples historiques",
+          "false:Tests techniques"
+        ],
+        "libraryDisabled": false,
+        "openDisabled": true,
+        "focus": "Explorer les démonstrations et résultats 3D",
+        "storage": [],
+        "indisponible": false,
+        "diagnosticEnCours": false,
+        "operation": false,
+        "projetLocal": false,
+        "actualiser": false,
+        "palette": false
+      }
+    },
+    {
+      "name": "panneau-ferme",
+      "state": {
+        "title": "Votre prochain panneau\nConcevoir, examiner, comparer",
+        "href": "http://127.0.0.1:5191/",
+        "cap": {
+          "expanded": "false",
+          "controls": "machine-diagnostic",
+          "disabled": false,
+          "tabIndex": 0,
+          "focused": false,
+          "visible": true,
+          "top": 15
+        },
+        "panel": null,
+        "thickness": "3",
+        "density": "7850",
+        "family": "all",
+        "collection": [
+          "true:Collection atelier",
+          "false:Exemples historiques",
+          "false:Tests techniques"
+        ],
+        "libraryDisabled": false,
+        "openDisabled": true,
+        "focus": "Explorer les démonstrations et résultats 3D",
+        "storage": [],
+        "indisponible": false,
+        "diagnosticEnCours": false,
+        "operation": false,
+        "projetLocal": false,
+        "actualiser": false,
+        "palette": false
+      }
+    },
+    {
+      "name": "reglages",
+      "state": {
+        "title": "Votre prochain panneau\nConcevoir, examiner, comparer",
+        "href": "http://127.0.0.1:5191/",
+        "cap": {
+          "expanded": "false",
+          "controls": "machine-diagnostic",
+          "disabled": false,
+          "tabIndex": 0,
+          "focused": false,
+          "visible": true,
+          "top": 15
+        },
+        "panel": null,
+        "thickness": "4",
+        "density": "7800",
+        "family": "botanical",
+        "collection": [
+          "false:Collection atelier",
+          "true:Exemples historiques",
+          "false:Tests techniques"
+        ],
+        "libraryDisabled": false,
+        "openDisabled": true,
+        "focus": "Explorer les démonstrations et résultats 3D",
+        "storage": [],
+        "indisponible": false,
+        "diagnosticEnCours": false,
+        "operation": false,
+        "projetLocal": false,
+        "actualiser": false,
+        "palette": false
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "accueil sans projet",
+      "ok": true,
+      "detail": "Votre prochain panneau | Concevoir, examiner, comparer"
+    },
+    {
+      "name": "bouton Capacités présent et activable",
+      "ok": true,
+      "detail": "{\"expanded\":\"false\",\"controls\":\"machine-diagnostic\",\"disabled\":false,\"tabIndex\":0,\"focused\":false,\"visible\":true,\"top\":15}"
+    },
+    {
+      "name": "Ouvrir désactivé hors application installée",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "première tabulation sur Capacités",
+      "ok": false,
+      "detail": "Explorer les démonstrations et résultats 3D"
+    },
+    {
+      "name": "aria-expanded ouvert",
+      "ok": false,
+      "detail": "{\"expanded\":\"false\",\"controls\":\"machine-diagnostic\",\"disabled\":false,\"tabIndex\":0,\"focused\":false,\"visible\":true,\"top\":15}"
+    },
+    {
+      "name": "aria-controls désigne le panneau",
+      "ok": false
+    },
+    {
+      "name": "limitation navigateur expliquée",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "aucun outil déclaré indisponible sans diagnostic",
+      "ok": true
+    },
+    {
+      "name": "ouverture sans calcul ni projet",
+      "ok": true,
+      "detail": "Votre prochain panneau\nConcevoir, examiner, comparer"
+    },
+    {
+      "name": "fermeture au clavier, focus conservé",
+      "ok": false,
+      "detail": "Explorer les démonstrations et résultats 3D"
+    },
+    {
+      "name": "réglages modifiés avant réouverture",
+      "ok": true,
+      "detail": "{\"thickness\":\"4\",\"density\":\"7800\",\"family\":\"botanical\",\"collection\":[\"false:Collection atelier\",\"true:Exemples historiques\",\"false:Tests techniques\"]}"
+    },
+    {
+      "name": "ouverture/fermeture sans perdre les réglages",
+      "ok": true,
+      "detail": "{\"thickness\":\"4\",\"density\":\"7800\",\"family\":\"botanical\",\"collection\":[\"false:Collection atelier\",\"true:Exemples historiques\",\"false:Tests techniques\"]}"
+    }
+  ],
+  "requests": [
+    "http://127.0.0.1:5191/",
+    "http://127.0.0.1:5191/@vite/client",
+    "http://127.0.0.1:5191/src/main.tsx",
+    "http://127.0.0.1:5191/@react-refresh",
+    "http://127.0.0.1:5191/node_modules/vite/dist/client/env.mjs",
+    "http://127.0.0.1:5191/node_modules/.vite/deps/react.js?v=5b5c6ae9",
+    "http://127.0.0.1:5191/node_modules/.vite/deps/react-dom_client.js?v=03a2025e",
+    "http://127.0.0.1:5191/node_modules/.vite/deps/@tauri-apps_api_core.js?v=0f184778",
+    "http://127.0.0.1:5191/node_modules/.vite/deps/@tauri-apps_api_event.js?v=b188be21",
+    "http://127.0.0.1:5191/node_modules/.vite/deps/@tauri-apps_plugin-dialog.js?v=dbf76792",
+    "http://127.0.0.1:5191/src/style.css",
+    "http://127.0.0.1:5191/src/view3d.css",
+    "http://127.0.0.1:5191/src/workbench.css",
+    "http://127.0.0.1:5191/src/ModelAssessment.tsx",
+    "http://127.0.0.1:5191/src/NumericalStatus.tsx",
+    "http://127.0.0.1:5191/src/VariantStudyPanel.tsx",
+    "http://127.0.0.1:5191/src/CorrectionOverlay.tsx",
+    "http://127.0.0.1:5191/src/RecipePanel.tsx",
+    "http://127.0.0.1:5191/src/CommandPalette.tsx",
+    "http://127.0.0.1:5191/src/MotifGallery.tsx",
+    "http://127.0.0.1:5191/src/StudyPreview.tsx",
+    "http://127.0.0.1:5191/src/motifLibrary.ts",
+    "http://127.0.0.1:5191/src/DebugPanel.tsx",
+    "http://127.0.0.1:5191/src/debugLog.ts",
+    "http://127.0.0.1:5191/src/commands.ts",
+    "http://127.0.0.1:5191/src/sessionState.ts",
+    "http://127.0.0.1:5191/src/ResultDrawing.tsx",
+    "http://127.0.0.1:5191/src/resultSummary.ts",
+    "http://127.0.0.1:5191/src/recoveryActions.ts",
+    "http://127.0.0.1:5191/src/actionableError.ts",
+    "http://127.0.0.1:5191/src/IssueNotice.tsx",
+    "http://127.0.0.1:5191/src/SettingsRecovery.tsx",
+    "http://127.0.0.1:5191/src/MachineCapabilities.tsx",
+    "http://127.0.0.1:5191/src/machineCapabilities.ts",
+    "http://127.0.0.1:5191/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=5b5c6ae9",
+    "http://127.0.0.1:5191/node_modules/.vite/deps/core-CP6vdcl6.js?v=71f30fcb",
+    "http://127.0.0.1:5191/node_modules/.vite/deps/rolldown-runtime-BvCyGRYZ.js?v=71f30fcb",
+    "http://127.0.0.1:5191/src/numericalVerdict.ts",
+    "http://127.0.0.1:5191/src/variantForm.ts",
+    "http://127.0.0.1:5191/src/VariantNames.tsx",
+    "http://127.0.0.1:5191/src/panelCoordinates.ts",
+    "http://127.0.0.1:5191/src/correctionGesture.ts",
+    "http://127.0.0.1:5191/src/motifProperties.ts",
+    "http://127.0.0.1:5191/src/motifGallery.css",
+    "http://127.0.0.1:5191/src/studyPreview.css",
+    "http://127.0.0.1:5191/src/recipeDraft.ts",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/01-solid.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/02-round-holes.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/03-botanical.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/04-island.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/05-thin-bridge.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/06-long-slots.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/07-dense.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/08-triptych.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/09-raster.png?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/10-privacy-leaves.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/11-privacy-fronds.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/13-privacy-sparse.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/14-privacy-tight.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/15-privacy-close.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/16-privacy-island.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-bambou.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-canopee.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-cellules.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-chevrons.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-fentes.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-feuilles.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-frondes.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-gradient.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-horizon.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-ramures.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-treillis.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-vagues.svg?import&url",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/catalog.json?import",
+    "http://127.0.0.1:5191/src/motifCatalog.ts",
+    "http://127.0.0.1:5191/src/resultDrawing.ts",
+    "http://127.0.0.1:5191/src/machineCapabilities.css",
+    "http://127.0.0.1:5191/src/settingsRecovery.ts",
+    "http://127.0.0.1:5191/src/variantNameDraft.ts",
+    "http://127.0.0.1:5191/node_modules/.vite/deps/react-dom.js?v=5b5c6ae9",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-ramures.svg",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-feuilles.svg",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-frondes.svg",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-bambou.svg",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-chevrons.svg",
+    "data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20width='900mm'%20height='1800mm'%20viewBox='0%200%20900%201800'%3e%3cpath%20fill='black'%20fill-rule='evenodd'%20d='M%200.000000000,0.000000000%20L%200.000000000,1800.000000000%20L%20900.000000000,1800.000000000%20L%20900.000000000,0.000000000%20Z%20M%20150.000000000,85.000000000%20L%20225.000000000,180.000000000%20L%20150.000000000,275.000000000%20L%2075.000000000,180.000000000%20Z%20M%20275.000000000,180.000000000%20L%20350.000000000,85.000000000%20L%20425.000000000,180.000000000%20L%20350.000000000,275.000000000%20Z%20M%2075.000000000,405.000000000%20L%20150.000000000,310.000000000%20L%20225.000000000,405.000000000%20L%20150.000000000,500.000000000%20Z%20M%20275.000000000,405.000000000%20L%20350.000000000,310.000000000%20L%20425.000000000,405.000000000%20L%20350.000000000,500.000000000%20Z%20M%2075.000000000,630.000000000%20L%20150.000000000,535.000000000%20L%20225.000000000,630.000000000%20L%20150.000000000,725.000000000%20Z%20M%20275.000000000,630.000000000%20L%20350.000000000,535.000000000%20L%20425.000000000,630.000000000%20L%20350.000000000,725.000000000%20Z%20M%2075.000000000,855.000000000%20L%20150.000000000,760.000000000%20L%20225.000000000,855.000000000%20L%20150.000000000,950.000000000%20Z%20M%20350.000000000,760.000000000%20L%20425.000000000,855.000000000%20L%20350.000000000,950.000000000%20L%20275.000000000,855.000000000%20Z%20M%2075.000000000,1080.000000000%20L%20150.000000000,985.000000000%20L%20225.000000000,1080.000000000%20L%20150.000000000,1175.000000000%20Z%20M%20275.000000000,1080.000000000%20L%20350.000000000,985.000000000%20L%20425.000000000,1080.000000000%20L%20350.000000000,1175.000000000%20Z%20M%2075.000000000,1305.000000000%20L%20150.000000000,1210.000000000%20L%20225.000000000,1305.000000000%20L%20150.000000000,1400.000000000%20Z%20M%20275.000000000,1305.000000000%20L%20350.000000000,1210.000000000%20L%20425.000000000,1305.000000000%20L%20350.000000000,1400.000000000%20Z%20M%2075.000000000,1530.000000000%20L%20150.000000000,1435.000000000%20L%20225.000000000,1530.000000000%20L%20150.000000000,1625.000000000%20Z%20M%20275.000000000,1530.000000000%20L%20350.000000000,1435.000000000%20L%20425.000000000,1530.000000000%20L%20350.000000000,1625.000000000%20Z%20M%20550.000000000,85.000000000%20L%20625.000000000,180.000000000%20L%20550.000000000,275.000000000%20L%20475.000000000,180.000000000%20Z%20M%20675.000000000,180.000000000%20L%20750.000000000,85.000000000%20L%20825.000000000,180.000000000%20L%20750.000000000,275.000000000%20Z%20M%20475.000000000,405.000000000%20L%20550.000000000,310.000000000%20L%20625.000000000,405.000000000%20L%20550.000000000,500.000000000%20Z%20M%20675.000000000,405.000000000%20L%20750.000000000,310.000000000%20L%20825.000000000,405.000000000%20L%20750.000000000,500.000000000%20Z%20M%20475.000000000,630.000000000%20L%20550.000000000,535.000000000%20L%20625.000000000,630.000000000%20L%20550.000000000,725.000000000%20Z%20M%20675.000000000,630.000000000%20L%20750.000000000,535.000000000%20L%20825.000000000,630.000000000%20L%20750.000000000,725.000000000%20Z%20M%20475.000000000,855.000000000%20L%20550.000000000,760.000000000%20L%20625.000000000,855.000000000%20L%20550.000000000,950.000000000%20Z%20M%20750.000000000,760.000000000%20L%20825.000000000,855.000000000%20L%20750.000000000,950.000000000%20L%20675.000000000,855.000000000%20Z%20M%20475.000000000,1080.000000000%20L%20550.000000000,985.000000000%20L%20625.000000000,1080.000000000%20L%20550.000000000,1175.000000000%20Z%20M%20675.000000000,1080.000000000%20L%20750.000000000,985.000000000%20L%20825.000000000,1080.000000000%20L%20750.000000000,1175.000000000%20Z%20M%20475.000000000,1305.000000000%20L%20550.000000000,1210.000000000%20L%20625.000000000,1305.000000000%20L%20550.000000000,1400.000000000%20Z%20M%20675.000000000,1305.000000000%20L%20750.000000000,1210.000000000%20L%20825.000000000,1305.000000000%20L%20750.000000000,1400.000000000%20Z%20M%20475.000000000,1530.000000000%20L%20550.000000000,1435.000000000%20L%20625.000000000,1530.000000000%20L%20550.000000000,1625.000000000%20Z%20M%20675.000000000,1530.000000000%20L%20750.000000000,1435.000000000%20L%20825.000000000,1530.000000000%20L%20750.000000000,1625.000000000%20Z'/%3e%3c/svg%3e",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-cellules.svg",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-fentes.svg",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-vagues.svg",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-gradient.svg",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-canopee.svg",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/atelier-horizon.svg",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/03-botanical.svg",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/13-privacy-sparse.svg",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/10-privacy-leaves.svg",
+    "http://127.0.0.1:5191/@fs/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/data/motifs/sources/11-privacy-fronds.svg"
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "notes": [
+    "aria-controls au repos : machine-diagnostic, panneau dans le document : false"
+  ],
+  "server": {
+    "base": "http://127.0.0.1:5191",
+    "startedByRecipe": false
+  },
+  "browser": {
+    "product": "Chrome/152.0.7977.82",
+    "protocol": "1.3"
+  },
+  "status": "failed",
+  "blocker": "Error: until timeout false\n    at until (file:///tmp/pro81-recipe.mjs:163:9)\n    at async file:///tmp/pro81-recipe.mjs:288:3",
+  "finishedAt": "2026-09-25T18:55:01.665Z"
+}

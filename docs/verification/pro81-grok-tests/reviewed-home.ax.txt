@@ -1,0 +1,9 @@
+Browser tab: 1, Title: "Acier Corten", URL: "http://127.0.0.1:5191/".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+~			4 button (expanded) Capacités, Secondary Actions: Collapse
++		163 container Description: Diagnostic des capacités, ID: machine-diagnostic
++			164 heading Capacités de la machine, Value: 2
++				165 text Capacités de la machine
++			166 text Le navigateur ne peut pas vérifier les outils installés sur cette machine.
++			167 text Ouvrez l’application installée pour diagnostiquer Gmsh, Docker et les solveurs. Les démonstrations restent consultables ici.
+The focused UI element is 4 button (expanded) Capacités, Secondary Actions: Collapse

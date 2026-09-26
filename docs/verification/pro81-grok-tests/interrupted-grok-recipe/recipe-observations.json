@@ -1,0 +1,96 @@
+{
+  "failures": [
+    "pilotage"
+  ],
+  "error": "Error: condition absente : !!document.querySelector('dialog[aria-label=\"Commandes\"] input') ; dernier=false\n    at waitFor (file:///tmp/pro81-recipe.mjs:181:9)\n    at async file:///tmp/pro81-recipe.mjs:249:5\n    at async withPage (file:///tmp/pro81-recipe.mjs:142:3)\n    at async desktopApp (file:///tmp/pro81-recipe.mjs:185:3)\n    at async runRecipe (file:///tmp/pro81-recipe.mjs:108:3)\n    at async main (file:///tmp/pro81-recipe.mjs:93:5)",
+  "observations": [
+    {
+      "step": "accueil sans projet",
+      "ok": true,
+      "before": {
+        "project": "Votre prochain panneau",
+        "capability": {
+          "present": true,
+          "expanded": "false",
+          "controls": "machine-diagnostic",
+          "disabled": false
+        },
+        "panel": false,
+        "panelId": null,
+        "panelText": "",
+        "focusText": "Un motif pour commencer.",
+        "thickness": "3",
+        "density": "7850",
+        "family": "all",
+        "collection": "Collection atelier",
+        "libraryDisabled": false,
+        "calculating": false
+      }
+    },
+    {
+      "step": "ouverture clavier, aria et limitation navigateur",
+      "ok": false,
+      "opened": {
+        "project": "Votre prochain panneau",
+        "capability": {
+          "present": true,
+          "expanded": "false",
+          "controls": "machine-diagnostic",
+          "disabled": false
+        },
+        "panel": false,
+        "panelId": null,
+        "panelText": "",
+        "focusText": "Capacités",
+        "thickness": "4",
+        "density": "7800",
+        "family": "all",
+        "collection": "Exemples historiques",
+        "libraryDisabled": false,
+        "calculating": false
+      }
+    },
+    {
+      "step": "fermeture sans projet ni perte de réglages",
+      "ok": true,
+      "tuned": {
+        "project": "Votre prochain panneau",
+        "capability": {
+          "present": true,
+          "expanded": "false",
+          "controls": "machine-diagnostic",
+          "disabled": false
+        },
+        "panel": false,
+        "panelId": null,
+        "panelText": "",
+        "focusText": "Un motif pour commencer.",
+        "thickness": "4",
+        "density": "7800",
+        "family": "all",
+        "collection": "Exemples historiques",
+        "libraryDisabled": false,
+        "calculating": false
+      },
+      "closed": {
+        "project": "Votre prochain panneau",
+        "capability": {
+          "present": true,
+          "expanded": "false",
+          "controls": "machine-diagnostic",
+          "disabled": false
+        },
+        "panel": false,
+        "panelId": null,
+        "panelText": "",
+        "focusText": "Capacités",
+        "thickness": "4",
+        "density": "7800",
+        "family": "all",
+        "collection": "Exemples historiques",
+        "libraryDisabled": false,
+        "calculating": false
+      }
+    }
+  ]
+}
