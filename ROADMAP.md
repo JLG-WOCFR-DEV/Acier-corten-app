@@ -1,5 +1,7 @@
 # Panneaux Corten — roadmap produit, calcul et effort
 
+**26 septembre — PRO84 :** [variantes indépendantes de projet](docs/implementation/PRO84_PROJECT_VARIANTS.md). Copie complète nommée dans la bibliothèque, historique conservé et résultats anciens après changement de configuration. 30 tests Python ciblés, 78 frontend ; protocole installé sur deux calculs existants réussi, 80 fichiers originaux inchangés. Linux installé en `release-396e4bef7b8443a1`, 81 fichiers worker vérifiés. Recette graphique native restante.
+
 **26 septembre — PRO83 :** [panne 3D contenue et commandes accessibles](docs/implementation/PRO83_VIEW3D_RECOVERY.md). Un module 3D indisponible ne rend plus l’application entière blanche ; retour 2D et résultats conservés vérifiés. Boutons de zoom visibles à 320 px, rendu compilé normal vérifié ; 78 tests frontend et construction Tauri réussis.
 
 **26 septembre — PRO81 :** [recette navigateur vérifiée](docs/implementation/PRO81_GROK_TESTS.md) après livraison partielle Grok : 78 tests frontend et build réussis, clavier/palette, états du diagnostic et réglages conservés contrôlés à 1280 × 720. Linux installé en `release-489a1093975745d7`, reçu et 80 fichiers worker vérifiés ; diagnostic installé réussi. Recette graphique native et zoom 200 % restent ouverts ; partie Mac exclue de la suite demandée.

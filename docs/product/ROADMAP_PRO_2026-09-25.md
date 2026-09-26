@@ -1,5 +1,9 @@
 # Roadmap professionnelle issue de l’audit — 25 septembre 2026
 
+**26 septembre — PRO84 :** [variantes indépendantes de projet](../implementation/PRO84_PROJECT_VARIANTS.md). Copie complète nommée dans la bibliothèque, historique conservé et résultats anciens après changement de configuration. 30 tests Python ciblés, 78 frontend ; protocole installé sur deux calculs existants réussi, 80 fichiers originaux inchangés. Linux installé en `release-396e4bef7b8443a1`, 81 fichiers worker vérifiés. Recette graphique native restante.
+
+**26 septembre — PRO83 :** [récupération après panne 3D](../implementation/PRO83_VIEW3D_RECOVERY.md) vérifiée dans le navigateur : interface préservée, retour 2D, commandes de zoom accessibles à 320 px.
+
 PRO-4.3 / PRO-1.6 — [diagnostic des capacités corrigé après audit](../implementation/PRO80_CAPABILITIES_AUDIT_2026-09-25.md) : un outil non interrogé ne devient plus « indisponible » ; limite navigateur, chargement, résultats partiels et causes distincts. 75 tests frontend et construction Tauri réussis ; version locale `release-7af5fcf0aa154df6`, 80 fichiers worker vérifiés. Recette native et zoom 200 % toujours ouverts.
 
 PRO-6.4-A — [surface solide préparée pour la 3D](../implementation/PRO79_SOLID_SURFACE_2026-09-25.md) : 5 865 nœuds complets sur 80 incréments, export chargé/déchargé de 2 186 nœuds de surface ; anciennes sorties identiques à PRO78. 117 tests ciblés hôte/Docker réussis. Extraction compatible, maillage toujours non convergé ; aucune installation UI anticipée.

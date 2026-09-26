@@ -1,0 +1,13 @@
+Browser tab: 3, Title: "Recette variante indépendante", URL: "http://127.0.0.1:5191/tests/projectVariant.fixture.html".
+0 AXWebArea Recette variante indépendante, URL: 127.0.0.1:5191/tests/projectVariant.fixture.html
+	1 container Créer une variante indépendante
+		2 container
+			3 heading Créer une variante indépendante, Value: 2, ID: project-variant-title
+				4 text Créer une variante indépendante
+			5 text La copie conserve le motif, les réglages, les corrections et l’historique dans la bibliothèque locale. Nom de la variante
+			6 text field (disabled) Nom de la variante, Value:   Ramures — acier essai 2 mm
+			7 text Les résultats copiés restent liés aux réglages qui les ont produits. Après modification, analysez ou calculez la nouvelle configuration.
+			8 button (disabled) Annuler
+			9 button (disabled) Copie en cours…
+
+The focused UI element is 0 AXWebArea Recette variante indépendante, URL: 127.0.0.1:5191/tests/projectVariant.fixture.html

@@ -1,0 +1,12 @@
+{
+  "01-dialog.png": "e99467f1e745d7bf1df65a37a4101eca337c0ebea70fd381beae6ea0505a1482",
+  "build.log": "e22ef6c2541f5c131d988db6afcbcc46784ed5036a828ef2390159955b4d326d",
+  "busy.ax.txt": "d736987070cdb6af99d18dbbaf56a24b7e0c3de2df4590faf90ed9d31c77e9b5",
+  "frontend-tests.log": "b024db4577aae5372dc55f854743ee4c5fda7ee2f0a5a462d9639cee2fa58977",
+  "installed-copy.json": "746d7d28d1338a441605bea69282c6c9e548da76b8d0bc724b3339a687c4f642",
+  "installed-verification.json": "aa71e55023a7dd756f38d9311a6a3a5a961c03a810cf281675ffee32fef39f8c",
+  "native-build.log": "33a13c2d8ad723f6169148f62982f52274e0d89534a7199b50747823bd3f752a",
+  "native-install.log": "b9e7dcaa85448dd90614408e8a75245d8f8ba082dfc09846014f6c684b4f2891",
+  "tests.log": "5724af03aee7f682a2f0e2fe306fef011fda5b3d622a0b0cfe46842fc902eefc",
+  "verify_installed.py": "1448a12b120cfe591cc11a1460472ab4618eb15bbefad7f728e9cfdff510193a"
+}

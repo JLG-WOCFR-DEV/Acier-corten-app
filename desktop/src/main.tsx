@@ -29,6 +29,7 @@ import IssueNotice from './IssueNotice';
 import SettingsRecovery from './SettingsRecovery';
 import MachineCapabilities from './MachineCapabilities';
 import View3DBoundary from './View3DBoundary';
+import ProjectVariantDialog from './ProjectVariantDialog';
 import {createDiagnosticRefresh,emptyDiagnostic} from './machineCapabilities';
 const Plate3D=lazy(()=>import('./Plate3D'));
 
@@ -51,6 +52,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  const [correction,setCorrection]=useState('bridge'),[points,setPoints]=useState({x:40,y:80,x2:70,y2:80,width:8,radius:30,amount:3});
  const [view,setView]=useState('3d'),[runChoice,setRunChoice]=useState(''),[palette,setPalette]=useState(false),[debugOpen,setDebugOpen]=useState(false),[motifsOpen,setMotifsOpen]=useState(true);
  const [drafts,setDrafts]=useState<Draft[]>([]);
+ const [variantDialog,setVariantDialog]=useState(false);
  const paletteReturn=useRef<HTMLElement|null>(null),paletteOpen=useRef(false);
  const [panelWidths,setPanelWidths]=useState(()=>readPanelWidths(typeof localStorage==='undefined'?null:localStorage.getItem('oxypanel.panels'),typeof window==='undefined'?1400:window.innerWidth));
  const [wideLayout,setWideLayout]=useState(()=>typeof window!=='undefined'&&window.innerWidth>=PANEL_BREAKPOINT);
@@ -78,7 +80,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  useEffect(()=>{setProposal(null)},[points,correction,panel]);
  useEffect(()=>{const onResize=()=>{setWideLayout(window.innerWidth>=PANEL_BREAKPOINT);setPanelWidths(current=>fitPanelWidths(current,window.innerWidth));};window.addEventListener('resize',onResize);return()=>window.removeEventListener('resize',onResize);},[]);
  useEffect(()=>{
-  if(!active)return;
+  if(!active||variantDialog)return;
   function onKey(event:KeyboardEvent){
    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setPalette(open=>{if(!open)paletteReturn.current=document.activeElement as HTMLElement;return !open;});return;}
    if(event.key==='Escape'&&!paletteOpen.current&&motifsOpen&&data){event.preventDefault();setMotifsOpen(false);return;}
@@ -92,7 +94,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
    }
   }
   window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);
- },[active,motifsOpen,!!data]);
+ },[active,variantDialog,motifsOpen,!!data]);
  function closePalette(){setPalette(false);paletteReturn.current?.focus();}
  paletteOpen.current=palette;
  function runCommand(id:string){
@@ -107,6 +109,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
   if(id==='open-project')void openProject();
   if(id==='export-review')void exportReview();
   if(id==='backup-project')void backupProject();
+  if(id==='duplicate-project'&&data&&!busy&&requireSaved()){setError('');setVariantDialog(true);}
   if(id==='restore-project')void restoreProject();
   if(id==='debug-log')setDebugOpen(true);
   if(id==='machine-capabilities')setCapOpen(true);
@@ -158,6 +161,9 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  async function backupProject(){if(!data||!requireSaved())return;
    try{const destination=await saveDialog({title:'Sauvegarder le projet complet',defaultPath:'Acier-Corten-'+Date.now()+'.acier.zip',filters:[{name:'Sauvegarde Acier Corten',extensions:['zip']}]});if(!destination)return;
    const response=await perform({operation:'backup_project',path:data.path,destination});if(response)setMessages([`Sauvegarde vérifiée : ${response.archive} · ${response.files} fichiers. Les états mécaniques sont conservés.`]);}catch(e){setError(String(e))}}
+ async function duplicateProject(name:string){if(!data||busy||!requireSaved())return;
+   const response=await perform({operation:'duplicate_project',path:data.path,expected_updated_utc:data.project.updated_utc,name});
+   if(response){setVariantDialog(false);setMode('geometry');setView('2d');setRunChoice('');setMessages(['Variante indépendante créée dans la bibliothèque locale. Les calculs copiés restent liés à leurs anciens réglages ; toute modification doit être réanalysée ou recalculée.']);}}
  async function restoreProject(){if(!requireSaved())return;
    try{const archive=await open({title:'Choisir une sauvegarde complète',multiple:false,filters:[{name:'Sauvegarde Acier Corten',extensions:['zip']}]});if(typeof archive!=='string')return;
    const parent=await open({directory:true,multiple:false,title:'Dossier parent du projet restauré'});if(typeof parent!=='string')return;
@@ -204,6 +210,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
   {id:'calculate',label:'Lancer le calcul',enabled:native&&!busy&&usable&&capabilities?.solvers?.[solver]?.available!==false,reason:!native?'Aperçu en lecture seule.':busy?'Opération en cours.':!usable?'Enregistrez et analysez la géométrie.':capabilities?.solvers?.[solver]?.available===false?'Solveur indisponible sur cette machine.':''},
   {id:'export-review',label:'Exporter la revue',enabled:native&&!busy&&usable,reason:!native?'Aperçu en lecture seule.':busy?'Opération en cours.':!usable?'Enregistrez et analysez la géométrie.':''},
   {id:'backup-project',label:'Sauvegarder le projet complet…',enabled:native&&!busy&&!!data&&!unsaved,reason:unavailable||(!data?'Ouvrez un projet.':unsaved?UNSAVED_MESSAGE:'')},
+  {id:'duplicate-project',label:'Créer une variante indépendante du projet',enabled:native&&!busy&&!!data&&!unsaved,reason:unavailable||(!data?'Ouvrez un projet.':unsaved?UNSAVED_MESSAGE:'')},
   {id:'restore-project',label:'Restaurer une sauvegarde complète…',enabled:native&&!busy&&!unsaved,reason:unavailable||(unsaved?UNSAVED_MESSAGE:'')},
   {id:'machine-capabilities',label:'Capacités de la machine',enabled:true,reason:''},
   {id:'debug-log',label:'Journal de débogage',shortcut:'Alt+D',enabled:true,reason:''},
@@ -273,6 +280,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  <><span className="eyebrow">CONTRÔLE GÉOMÉTRIQUE</span><h2>Points à examiner</h2>{selected?<><span className={'badge '+(selected.geometry_status==='rejected'?'danger':selected.findings.length?'warning':'neutral')}>{selected.geometry_status==='rejected'?'Géométrie refusée':selected.findings.length?selected.findings.length+' observation(s)':'Contrôles géométriques passés'}</span><div className="finding-list">{selected.findings.map((f:Data,i:number)=><button key={i} className={'finding '+(finding===f?'focused':'')} onClick={()=>{setFinding(f);setView('2d')}}><span>{f.severity==='error'?'●':'◐'} {f.code.replaceAll('_',' ')}</span><p>{f.message}</p><small>{f.position_mm?'Localiser sur le panneau ↗':'Observation globale'}</small></button>)}</div>{selected.findings.length===0&&<div className="quiet-state"><span>✓</span><p>Métal continu et contours contrôlés dans le périmètre pris en charge.</p></div>}<button className="full" disabled={!native||busy} onClick={()=>invoke('open_report',{path:selected.report_path}).catch(e=>setError(String(e)))}>Rapport géométrique ↗</button></>:<p className="helper">Les observations apparaîtront après l’analyse du motif.</p>}<div className="scope-note"><strong>Un dossier de revue</strong><p>Les règles atelier restent provisoires. Le maillage et la géométrie ne suffisent pas à vérifier la résistance d’un montage réel.</p></div></>}
  </aside></>}</main>}
  {palette&&<CommandPalette commands={commandList} onRun={runCommand} onClose={closePalette}/>}
+ {variantDialog&&data&&<ProjectVariantDialog name={data.project.name} busy={busy} error={error?errorMessage(error):''} onCreate={name=>void duplicateProject(name)} onClose={()=>setVariantDialog(false)}/>}
  {debugOpen&&<DebugPanel onClose={()=>setDebugOpen(false)}/>}
  <footer className="statusbar"><div><span className={busy?'pulse':''}>●</span>{busy?messages.at(-1)??'Opération en cours…':messages.at(-1)??'Prêt · fichiers conservés localement'}</div>{busy&&<button onClick={()=>invoke('cancel').then(()=>setMessages(m=>[...m,'Annulation demandée ; nettoyage du calcul en cours…'])).catch(e=>setError(String(e)))}>Annuler</button>}<span>Expérimental · qualification physique non évaluée</span></footer>
  </div>

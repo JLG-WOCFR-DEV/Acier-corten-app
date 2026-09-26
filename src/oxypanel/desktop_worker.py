@@ -27,6 +27,9 @@ def dispatch(request):
         raise InputError('Opération texte requise', code='schema')
     emit('progress',{'stage':operation,'message':'Traitement : '+str(operation)})
     if operation=='doctor':return diagnose()
+    if operation=='duplicate_project':
+        from .project_variants import duplicate_project
+        return duplicate_project(_required_text(request, 'path'), _required_text(request, 'expected_updated_utc'), name=request.get('name'))
     if operation in ('backup_project','restore_project'):
         from .project_backup import backup_project, restore_project
         if operation=='backup_project':return backup_project(request['path'],request['destination'])

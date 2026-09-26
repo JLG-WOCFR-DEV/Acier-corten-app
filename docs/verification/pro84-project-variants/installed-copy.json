@@ -1,0 +1,16 @@
+{
+  "source": "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/poids-contraintes-3d-project",
+  "copy": "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/pro84-variants-installed-2026-09-26-r2/library/acier-corten-app/projects/variante-6mox6qkz",
+  "source_files_unchanged": 80,
+  "runs_preserved": 2,
+  "runs_marked_old_after_edit": 2,
+  "operations": [
+    "open_project",
+    "duplicate_project",
+    "configure"
+  ],
+  "solver_runs_started": 0,
+  "worker": "/home/legoussejerome/.local/opt/acier-corten/current/lib/acier-corten/bin/python",
+  "source_project_sha256": "3e01ca338c8a3efaea2b5dd59588863e1de7d08f5e918496d7d7806ee4750594",
+  "status": "passed"
+}
