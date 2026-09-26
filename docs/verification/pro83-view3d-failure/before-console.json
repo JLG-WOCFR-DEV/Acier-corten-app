@@ -1,0 +1,14 @@
+[
+  {
+    "level": "error",
+    "message": "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5191/src/Plate3D.tsx",
+    "timestamp": "2026-09-26T00:23:32.154Z",
+    "url": "http://127.0.0.1:5191/node_modules/.vite/deps/react-dom_client.js?v=03a2025e"
+  },
+  {
+    "level": "warn",
+    "message": "%s\n\n%s\n An error occurred in one of your React components. Consider adding an error boundary to your tree to customize error handling behavior.\nVisit https://react.dev/link/error-boundaries to learn more about error boundaries.",
+    "timestamp": "2026-09-26T00:23:32.154Z",
+    "url": "http://127.0.0.1:5191/@vite/client"
+  }
+]

@@ -1,0 +1,22 @@
+Browser tab: 2, Title: "Recette erreur de vue 3D", URL: "http://127.0.0.1:5191/tests/view3dFailure.fixture.html".
+1 AXWebArea Recette erreur de vue 3D, URL: 127.0.0.1:5191/tests/view3dFailure.fixture.html
+	2 container
+		3 heading Recette erreur de vue 3D, Value: 1
+			4 text Recette erreur de vue 3D
+		5 text Erreurs simulées ; aucune panne de solveur ni donnée utilisateur. Nom conservé
+		6 text field (settable) Description: Nom conservé, Value: Panneau conservé après panne
+		7 container Navigation témoin
+			8 button Simuler un module absent
+			9 button Simuler une erreur de rendu
+			10 button Ouvrir une vue valide
+		11 container Résultats conservés
+			12 heading Résultats conservés, Value: 2
+				13 text Résultats conservés
+			14 text Masse témoin : 12 kg
+		18 text Vue valide disponible
+		16 button Lire le journal
+		17 container Journal témoin
+			19 text Vue 3D indisponible : PRO83: module 3D introuvable
+Vue 3D indisponible : PRO83: rendu 3D interrompu
+
+The focused UI element is 16 button Lire le journal

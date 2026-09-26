@@ -1,5 +1,6 @@
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import './studyPreview.css';
+import View3DBoundary from './View3DBoundary';
 const Plate3D=lazy(()=>import('./Plate3D'));
 const fmt=(n:number)=>new Intl.NumberFormat('fr-FR',{maximumSignificantDigits:5}).format(n);
 export default function StudyPreview({onClose}:{onClose:()=>void}) {
@@ -23,7 +24,7 @@ export default function StudyPreview({onClose}:{onClose:()=>void}) {
  <p>Convergence du déplacement vérifiée sur {data.scene.study_level} maillages ; contraintes et montage réel non qualifiés. Aucun pli permanent calculé.</p>
  <details><summary>Provenance et convergence</summary><p>Écart final du champ : {fmt(100*data.convergence.at(-1).field_relative_change)} %. Grille de {data.sample_count} positions, couverture limitée des ramifications fines.</p><p>Empreinte de l’étude : {data.study_sha256}</p><p>Empreinte du dessin calculé : {data.case.source_sha256}</p></details>
  </section>
- <div className="study-preview-scene"><Suspense fallback={<p role="status">Chargement du rendu 3D…</p>}><Plate3D data={data.scene} unsaved={false} showContextWarning={false} onExit={onClose}/></Suspense></div>
+ <div className="study-preview-scene"><View3DBoundary onExit={onClose} exitLabel="Retour à l’atelier"><Suspense fallback={<p role="status">Chargement du rendu 3D…</p>}><Plate3D data={data.scene} unsaved={false} showContextWarning={false} onExit={onClose}/></Suspense></View3DBoundary></div>
  </>}
  </main></div>
 }

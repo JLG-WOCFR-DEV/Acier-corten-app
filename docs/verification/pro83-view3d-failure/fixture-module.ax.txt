@@ -1,0 +1,23 @@
+Browser tab: 2, Title: "Recette erreur de vue 3D", URL: "http://127.0.0.1:5191/tests/view3dFailure.fixture.html".
+1 AXWebArea Recette erreur de vue 3D, URL: 127.0.0.1:5191/tests/view3dFailure.fixture.html
+	2 container
+		3 heading Recette erreur de vue 3D, Value: 1
+			4 text Recette erreur de vue 3D
+		5 text Erreurs simulées ; aucune panne de solveur ni donnée utilisateur. Nom conservé
+		6 text field (settable) Description: Nom conservé, Value: Panneau conservé après panne
+		7 container Navigation témoin
+			8 button Simuler un module absent
+			9 button Simuler une erreur de rendu
+			10 button Ouvrir une vue valide
+		11 container Résultats conservés
+			12 heading Résultats conservés, Value: 2
+				13 text Résultats conservés
+			14 text Masse témoin : 12 kg
+		18 container Vue 3D indisponible
+			19 text La vue 3D n’a pas pu être affichée.
+			20 text Les réglages et les résultats restent accessibles. Le détail de l’erreur est disponible dans le journal de débogage.
+			21 button Revenir au dessin 2D
+		16 button Lire le journal
+		17 container Journal témoin
+
+The focused UI element is 8 button Simuler un module absent

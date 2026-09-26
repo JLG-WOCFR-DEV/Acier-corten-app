@@ -1,0 +1,182 @@
+Browser tab: 2, Title: "Acier Corten", URL: "http://127.0.0.1:5191/".
+1 AXWebArea Acier Corten, URL: 127.0.0.1:5191/
+	2 container root
+		3 container
+			4 text AC ACIER CORTEN ATELIER EXPÉRIMENTAL Démonstration limites — 3 mm / 1 mm Projet local · 2 révision(s)
+			5 button (collapsed) Capacités, Secondary Actions: Expand
+			6 button Outils & commandes
+			7 button Bibliothèque
+			8 button (disabled) Ouvrir
+			9 button (disabled) Exporter la revue ↗
+		159 text Mode découverte · explorez les motifs et le projet de démonstration. Le calcul et l’enregistrement nécessitent l’application installée.
+		160 container
+			161 button 01Motif & géométrie
+				162 text 01
+				163 text Motif & géométrie
+			164 button 02Configuration mécanique
+				165 text 02
+				166 text Configuration mécanique
+			167 button 03Résultats & historique
+				168 text 03
+				169 text Résultats & historique
+			170 button 04Épaisseurs
+				171 text 04
+				172 text Épaisseurs
+		173 container
+			174 text RÉVISION CALCULÉE mm · N · MPa
+			175 heading Le calcul affiché, Value: 2
+				176 text Le calcul affiché
+			177 text Les valeurs appartiennent à la révision sélectionnée.
+			178 pop up button (collapsed, settable) Description: Calcul affiché, Value: aster · t 1 mm · 20/09/2026 14:22:36 · courant · Terminé, Secondary Actions: Expand
+				179 menu
+					180 Géométrie analysée · sans contraintes
+					181 (selected) aster · t 1 mm · 20/09/2026 14:22:36 · courant · Terminé
+					182 calculix · t 1 mm · 20/09/2026 14:22:35 · courant · Terminé
+					183 aster · t 3 mm · 20/09/2026 14:22:31 · ancien · Terminé
+					184 calculix · t 3 mm · 20/09/2026 14:22:29 · ancien · Terminé
+			185 definition list
+				186 container Épaisseur calculée
+					187 text Épaisseur calculée
+				188 container
+					189 text 1  mm
+				190 container Masse du métal
+					191 text Masse du métal
+				192 container
+					193 text 0,0785  kg
+				194 container Poids de référence
+					195 text Poids de référence
+				196 container
+					197 text 0,7698  N
+				198 container Solveur
+					199 text Solveur
+				200 text aster
+			201 text Poids de référence à 9,80665 m/s², hors cadre et fixations. Il n’ajoute aucune charge au calcul.
+			202 button (collapsed) Identité et poids propre appliqué, Secondary Actions: Expand
+				203 text Identité et poids propre appliqué
+			204 button Modifier le cas mécanique
+			205 button (collapsed) Hypothèses et limites, Secondary Actions: Expand
+				206 text Hypothèses et limites
+			207 text SOURCE CONSERVÉE
+			208 text elastic-limit-square.svg
+			209 text Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels
+			210 text EXAMEN DES RÉSULTATS
+			211 heading Démonstration limites — 3 mm / 1 mm, Value: 2
+				212 text Démonstration limites — 3 mm / 1 mm
+			213 text Révision conservée
+			214 button Panneau 01
+				215 text Panneau
+				216 text 01
+			217 container Type de vue
+				218 checkbox Dessin 2D, Value: 1
+				219 checkbox 3D · masse & contraintes, Value: 0
+			220 container
+				221 text Calcul  calculation-f622eb0a8ec3  · révision  revision-716ee7672e3a  ·  Configuration courante .
+			306 container Géométrie du calcul sélectionné
+				307 container
+					308 text 100  ×  100  mm · épaisseur  1  mm
+				309 image Contour non déformé du calcul calculation-f622eb0a8ec3, panneau 1
+				310 text Contour du maillage enregistré · non déformé · sans carte de contraintes. X → · Y ↑ · Z ⊙
+			223 text MÉCANIQUE EXPÉRIMENTALE
+			224 heading Résultats du panneau 1, Value: 2
+				225 text Résultats du panneau  1
+			226 text Configuration courante
+			227 text 0,65875
+			228 text mm · déplacement maximal
+			229 definition list
+				230 container Exécution
+					231 text Exécution
+				232 text Terminé
+				233 container Hypothèses du modèle
+					234 text Hypothèses du modèle
+				235 text Limite élastique atteinte
+				236 container Contraintes maximales
+					237 text Contraintes maximales
+				238 container
+					239 text 270,4  MPa
+			240 container Vérification numérique et qualification
+				241 container
+					242 text Points à examiner
+					243 content list
+						244 container
+							245 AXListMarker •
+							246 text Calcul isolé : la précision liée au maillage n’est pas établie.
+						247 container
+							248 AXListMarker •
+							249 text Limite élastique atteinte : la réponse linéaire ne prédit pas le pli permanent.
+				250 definition list
+					251 container Équilibre global
+						252 text Équilibre global
+					253 text Critère enregistré satisfait
+					254 container Convergence du maillage
+						255 text Convergence du maillage
+					256 text Non étudiée · calcul isolé
+					257 container Qualification physique
+						258 text Qualification physique
+					259 text Non évaluée
+				260 button (collapsed) Preuves et portée des contrôles, Secondary Actions: Expand
+					261 text Preuves et portée des contrôles
+			311 container Limites du modèle mécanique
+				312 text Limite élastique atteinte
+				313 text Contrainte / limite :  115,1 % Flèche / épaisseur :  0,6587
+				314 content list
+					315 container
+						316 AXListMarker •
+						317 text Le calcul élastique atteint ou dépasse la limite renseignée : plastification possible. La redistribution des contraintes et le pli permanent exigent un calcul élastoplastique avec déchargement.
+					318 container
+						319 AXListMarker •
+						320 text Flèche normale supérieure à 0,2 épaisseur : examiner la non-linéarité géométrique. Ce seuil indicatif ne prouve pas une plastification.
+					321 container
+						322 AXListMarker •
+						323 text Charge répétée : fatigue à évaluer, même sous la limite élastique. Le nombre de cycles ne suffit pas à calculer une durée de vie.
+				324 container
+					325 text Pli permanent : non calculé.  La vue montre la réponse élastique sous charge ; elle ne montre pas la forme après déchargement.
+				326 button (collapsed) Matière, répétitions et limites de lecture, Secondary Actions: Expand
+					327 text Matière, répétitions et limites de lecture
+			262 text Les contraintes dépendent de la méthode d’extraction. Elles ne constituent pas un verdict de résistance.
+			263 button (disabled) Ouvrir le rapport détaillé ↗
+			264 heading Historique conservé, Value: 2
+				265 text Historique conservé
+			266 button aster · t 1 mm · 20/09/2026 0,6587 mm 0,0785 kg · Configuration courante · Terminé
+				267 text aster
+				268 text  · t
+				269 text 1
+				270 text  mm ·
+				271 text 20/09/2026
+				272 container
+					273 text 0,6587  mm
+				274 container
+					275 text 0,0785  kg ·  Configuration courante  ·  Terminé
+			276 button calculix · t 1 mm · 20/09/2026 0,6449 mm 0,0785 kg · Configuration courante · Terminé
+				277 text calculix
+				278 text  · t
+				279 text 1
+				280 text  mm ·
+				281 text 20/09/2026
+				282 container
+					283 text 0,6449  mm
+				284 container
+					285 text 0,0785  kg ·  Configuration courante  ·  Terminé
+			286 button aster · t 3 mm · 20/09/2026 0,0244 mm 0,2355 kg · Ancienne configuration · Terminé
+				287 text aster
+				288 text  · t
+				289 text 3
+				290 text  mm ·
+				291 text 20/09/2026
+				292 container
+					293 text 0,0244  mm
+				294 container
+					295 text 0,2355  kg ·  Ancienne configuration  ·  Terminé
+			296 button calculix · t 3 mm · 20/09/2026 0,02423 mm 0,2355 kg · Ancienne configuration · Terminé
+				297 text calculix
+				298 text  · t
+				299 text 3
+				300 text  mm ·
+				301 text 20/09/2026
+				302 container
+					303 text 0,02423  mm
+				304 container
+					305 text 0,2355  kg ·  Ancienne configuration  ·  Terminé
+		157 container
+			158 text ● Prêt · fichiers conservés localement Expérimental · qualification physique non évaluée
+
+The focused UI element is 1 AXWebArea Acier Corten, URL: 127.0.0.1:5191/
