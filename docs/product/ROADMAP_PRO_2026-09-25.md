@@ -1,5 +1,7 @@
 # Roadmap professionnelle issue de l’audit — 25 septembre 2026
 
+**26 septembre — PRO85 :** [comparaison des réglages de projets](../implementation/PRO85_PROJECT_COMPARISON.md). Identification des variantes, sélection de deux projets, différences avec unités et actualisation ; aucune assimilation à une comparaison des résultats mécaniques. 19 tests Python ciblés, 78 frontend et protocole installé réussis. Linux `release-063e660bd0e04fc8`, 81 fichiers worker vérifiés ; recette graphique native restante.
+
 **26 septembre — PRO84 :** [variantes indépendantes de projet](../implementation/PRO84_PROJECT_VARIANTS.md). Copie complète nommée dans la bibliothèque, historique conservé et résultats anciens après changement de configuration. 30 tests Python ciblés, 78 frontend ; protocole installé sur deux calculs existants réussi, 80 fichiers originaux inchangés. Linux installé en `release-396e4bef7b8443a1`, 81 fichiers worker vérifiés. Recette graphique native restante.
 
 **26 septembre — PRO83 :** [récupération après panne 3D](../implementation/PRO83_VIEW3D_RECOVERY.md) vérifiée dans le navigateur : interface préservée, retour 2D, commandes de zoom accessibles à 320 px.

@@ -1,5 +1,7 @@
 # Bilan d'implémentation — 20 septembre 2026
 
+**26 septembre — PRO85 :** [comparaison des réglages de projets](docs/implementation/PRO85_PROJECT_COMPARISON.md). Identification des variantes, sélection de deux projets, différences avec unités et actualisation ; aucune assimilation à une comparaison des résultats mécaniques. 19 tests Python ciblés, 78 frontend et protocole installé réussis. Linux `release-063e660bd0e04fc8`, 81 fichiers worker vérifiés ; recette graphique native restante.
+
 **26 septembre — PRO84 :** [variantes indépendantes de projet](docs/implementation/PRO84_PROJECT_VARIANTS.md). Copie complète nommée dans la bibliothèque, historique conservé et résultats anciens après changement de configuration. 30 tests Python ciblés, 78 frontend ; protocole installé sur deux calculs existants réussi, 80 fichiers originaux inchangés. Linux installé en `release-396e4bef7b8443a1`, 81 fichiers worker vérifiés. Recette graphique native restante.
 
 **26 septembre — PRO83 :** [panne 3D contenue et commandes accessibles](docs/implementation/PRO83_VIEW3D_RECOVERY.md). Un module 3D indisponible ne rend plus l’application entière blanche ; retour 2D et résultats conservés vérifiés. Boutons de zoom visibles à 320 px, rendu compilé normal vérifié ; 78 tests frontend et construction Tauri réussis.

@@ -78,3 +78,33 @@ def test_invalid_gallery_choices_create_no_files(tmp_path, options):
     with pytest.raises(InputError):
         drafts.create_draft('atelier-canopee', root=destination, options=options)
     assert not destination.exists()
+
+
+def test_library_summaries_show_saved_variant_settings_without_calculating(tmp_path, monkeypatch):
+    from oxypanel.project_variants import duplicate_project
+    library = tmp_path/'library'
+    original = drafts.create_draft('preset-rounds', root=library)
+    variant = duplicate_project(original['path'], original['project']['updated_utc'], root=library)
+    config = variant['project']
+    config['settings']['thickness_mm'] = 1
+    config['mechanical']['material']['E_MPa'] = 180000
+    projects.configure(variant['path'], config['settings'], config['mechanical'], config['raster'])
+    before = {str(p):p.read_bytes() for p in library.rglob('*') if p.is_file()}
+    def forbidden(*args, **kwargs):
+        pytest.fail('Listing projects must not read results or launch analyses')
+    for name in ('snapshot', 'run_case', 'run_study', 'analyze_project'):
+        monkeypatch.setattr(projects, name, forbidden)
+    rows = {row['path']:row for row in drafts.list_drafts(root=library)['drafts']}
+    a, b = rows[original['path']]['summary'], rows[variant['path']]['summary']
+    assert a['settings']['thickness_mm'] == 3 and b['settings']['thickness_mm'] == 1
+    assert a['material']['E_MPa'] == 210000 and b['material']['E_MPa'] == 180000
+    assert a['origin_name'] is None and b['origin_name'] == original['project']['name']
+    assert b['dirty'] and b['revision'] is None
+    assert b['source_sha256'] == a['source_sha256']
+    assert b['updated_utc'] == projects.load(variant['path'])[1]['updated_utc']
+    assert {str(p):p.read_bytes() for p in library.rglob('*') if p.is_file()} == before
+    # Do not present parameters from a project whose source failed validation.
+    root = Path(variant['path'])
+    (root/config['source']['path']).write_text('modified source')
+    broken = next(row for row in drafts.list_drafts(root=library)['drafts'] if row['path'] == str(root))
+    assert broken['state'] == 'incomplete' and 'summary' not in broken

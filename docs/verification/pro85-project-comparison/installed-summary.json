@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "worker": "/home/legoussejerome/.local/opt/acier-corten/current/lib/acier-corten/bin/python",
+  "operations": [
+    "create_motif_draft",
+    "duplicate_project",
+    "configure",
+    "list_drafts"
+  ],
+  "listed_projects": 2,
+  "thicknesses_mm": [
+    3.0,
+    1
+  ],
+  "E_MPa": [
+    210000.0,
+    180000
+  ],
+  "files_unchanged_by_listing": 8,
+  "solver_runs_started": 0,
+  "native_ui_recipe": false
+}

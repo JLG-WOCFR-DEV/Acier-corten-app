@@ -1,0 +1,8 @@
+Browser tab: 4, Title: "Recette projets locaux", URL: "http://127.0.0.1:5194/tests/localProjects.fixture.html".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 18-24, 46-93
+~		4 text Données simulées, composant réel ; aucune écriture ni calcul. /fixture/ancien
+~					16 checkbox (settable, integer) Description: Comparer Ramures, Value: 0
+~					30 checkbox (settable, integer) Description: Comparer Troisième projet, Value: 0
+~				45 text 0  / 2 projets sélectionnés
+The focused UI element is 37 button Reprendre Ancien résumé

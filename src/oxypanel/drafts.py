@@ -62,7 +62,18 @@ def list_drafts(*, root=None):
     for folder in folders:
         try:
             _, project = projects.load(folder)
+            origin = project.get('variant_origin')
+            origin_name = origin.get('name') if isinstance(origin, dict) else None
             rows.append({'path': str(folder), 'name': project['name'], 'created_utc': project['created_utc'],
+                         'summary': {'updated_utc': project.get('updated_utc'),
+                                     'source_name': project['source']['original_name'],
+                                     'source_sha256': project['source']['sha256'],
+                                     'origin_name': origin_name if isinstance(origin_name, str) else None,
+                                     'revision': project['active_revision'], 'dirty': project['dirty'],
+                                     'settings': project['settings'], 'raster': project['raster'],
+                                     'material': project['mechanical']['material'],
+                                     'support': project['mechanical']['support'],
+                                     'loads': project['mechanical']['loads']},
                          'state': 'recoverable' if folder.name.startswith('.creating-') else 'ready'})
         except (InputError, OSError, ValueError) as error:
             rows.append({'path': str(folder), 'name': folder.name, 'state': 'incomplete', 'error': str(error)})

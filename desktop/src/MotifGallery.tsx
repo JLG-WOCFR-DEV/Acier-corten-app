@@ -4,12 +4,13 @@ import type {Motif} from './motifCatalog';
 import {motifMass,motifOptionsValid,type MotifOptions} from './motifProperties';
 import './motifGallery.css';
 
-export type Draft = {path:string; name:string; state:'ready'|'recoverable'|'incomplete'; error?:string};
+import LocalProjects,{type Draft} from './LocalProjects';
+export type {Draft} from './LocalProjects';
 const families: Record<Motif['family'], string> = {botanical:'Végétal',geometric:'Géométrique',linear:'Lignes',triptych:'Triptyque',reference:'Référence'};
 
-export default function MotifGallery({native,busy,onPick,onImport,onClose,drafts,onOpenDraft,onDemo,onVariantDemo,onRamuresDemo}: {
+export default function MotifGallery({native,busy,onPick,onImport,onClose,drafts,onOpenDraft,onDemo,onVariantDemo,onRamuresDemo,onRefreshDrafts}: {
   native:boolean; busy:boolean; onPick:(id:string,options:MotifOptions)=>void; onImport:()=>void; onClose?:()=>void;
-  drafts:Draft[]; onOpenDraft:(path:string)=>void; onDemo:()=>void; onVariantDemo?:()=>void; onRamuresDemo?:()=>void;
+  drafts:Draft[]; onOpenDraft:(path:string)=>void; onDemo:()=>void; onVariantDemo?:()=>void; onRamuresDemo?:()=>void; onRefreshDrafts?:()=>void;
 }) {
   const [family,setFamily]=useState('all'),[collection,setCollection]=useState('atelier'),[ambience,setAmbience]=useState(false);
   const [thickness,setThickness]=useState(3),[density,setDensity]=useState(7850);
@@ -31,7 +32,7 @@ export default function MotifGallery({native,busy,onPick,onImport,onClose,drafts
   const availableFamilies=[...new Set(motifCatalog.entries.filter(row=>inCollection(row)).map(row=>row.family))];
   return <main className="motif-library">
     <header className="library-heading"><div><p className="library-kicker">LA BIBLIOTHÈQUE</p><h1 ref={title} tabIndex={-1}>Un motif pour commencer.</h1><p>Explorez les découpes, puis ouvrez votre propre copie dans l’atelier.</p></div>
-      <div className="library-actions">{onClose&&<button onClick={onClose}>Retour à l’atelier</button>}<button disabled={!native||busy} onClick={onImport}>Importer mon fichier…</button></div>
+      <div className="library-actions">{native&&drafts.length>0&&<a href="#local-projects-title">Vos projets ({drafts.length})</a>}{onClose&&<button onClick={onClose}>Retour à l’atelier</button>}<button disabled={!native||busy} onClick={onImport}>Importer mon fichier…</button></div>
     </header>
     {!native&&<p className="library-browser-note">Aperçu navigateur : explorez les motifs ici ; créez et conservez vos projets dans l’application installée.</p>}
     {(!native||onRamuresDemo)&&<details className="library-examples"><summary>Explorer les démonstrations et résultats 3D</summary><div>{!native&&<><button onClick={onDemo}>Voir un projet de démonstration</button>{onVariantDemo&&<button onClick={onVariantDemo}>Comparer des épaisseurs · démo</button>}</>}{onRamuresDemo&&<button onClick={onRamuresDemo}>Ramures · étude et vue 3D</button>}</div><p>Résultats conservés en lecture seule, indépendants de votre projet.</p></details>}
@@ -47,6 +48,6 @@ export default function MotifGallery({native,busy,onPick,onImport,onClose,drafts
       {selected&&<aside className="motif-detail" aria-label={'Aperçu de '+selected.title}><div className="detail-heading"><h2 ref={detailTitle} tabIndex={-1}>{selected.title}</h2><button onClick={closeDetail} aria-label="Fermer l’aperçu">×</button></div>{picture(selected,true)}<p>{selected.summary}</p>{selected.reference&&<><dl><dt>Ajourage</dt><dd>{fmt(selected.reference.openAreaPercent)} %</dd><dt>Masse du métal{selected.panels>1?' · ensemble':''}</dt><dd>{mass(selected)}</dd><dt>Épaisseur choisie</dt><dd>{valid?parameter(thickness):'—'} mm</dd><dt>Masse volumique</dt><dd>{valid?parameter(density):'—'} kg/m³</dd><dt>Géométrie de référence</dt><dd>{selected.reference.geometryStatus==='checked_in_supported_scope'?'Contrôles passés':'À examiner'}</dd><dt>DXF relu</dt><dd>{selected.reference.dxfRoundtrip?'Concordant':'Non vérifié'}</dd></dl><p className="detail-note">Masse estimée par surface de métal × épaisseur × densité, hors cadre et fixations. La surface et l’ajourage proviennent de la géométrie de référence aux dimensions indiquées ; ils sont à recalculer après modification du dessin ou des dimensions. La découpe reste à confirmer avec l’atelier.</p></>}<p className="detail-note">Motif original du projet, sans validation mécanique. La vue d’ambiance ne représente ni un cadre calculé ni un montage qualifié.</p>{native?<button className="primary" disabled={busy||!valid} onClick={()=>onPick(selected.id,options)}>Utiliser ce motif</button>:<p className="detail-note">Création de projet disponible dans l’application installée.</p>}</aside>}
     </div>
     <p className="library-footnote">Collection de démonstration · motifs originaux du projet · aucun calcul lancé à l’ouverture.</p>
-    {native&&<section className="library-drafts"><h2>Reprendre un projet local</h2>{!drafts.length?<p>Vos copies apparaîtront ici automatiquement.</p>:<ul>{drafts.map(row=><li key={row.path}><div><strong>{row.name}</strong><small>{row.state==='recoverable'?'Création interrompue · copie récupérable':row.state==='incomplete'?'Création incomplète · fichiers conservés':'Copie enregistrée localement'}</small>{row.error&&<p>{row.error}</p>}<details><summary>Emplacement</summary><code>{row.path}</code></details></div><button disabled={busy||row.state==='incomplete'} onClick={()=>onOpenDraft(row.path)}>Reprendre</button></li>)}</ul>}</section>}
+    {native&&<LocalProjects drafts={drafts} busy={busy} onOpen={onOpenDraft} onRefresh={onRefreshDrafts}/>}
   </main>;
 }
