@@ -1,6 +1,6 @@
 # PRO109 — revue ciblée des tests d’export
 
-Revue autorisée par l’utilisateur via Grok dans Ghostty. Base courante : 9102b02. L’ancienne session PRO87 reste active côté hôte, sans livraison finale ni résultat à son dernier appel d’écriture ; ses deux constats HTML/CSV ont été corrigés dans PRO101. Ne les redéclare pas comme bugs actuels.
+Mission demandée par l’utilisateur via Grok dans Ghostty ; lancement en attente de l’autorisation explicite de transmission requise par le contrôle automatique. Base de préparation actualisée : 33a99f1. L’ancienne session PRO87 reste active côté hôte, sans livraison finale ni résultat à son dernier appel d’écriture ; ses deux constats HTML/CSV ont été corrigés dans PRO101. Ne les redéclare pas comme bugs actuels. PRO110 a aussi renforcé les contrôles des silhouettes SVG et des inventaires imbriqués : ne redéclare pas ces corrections comme manquantes.
 
 Objectif : proposer au maximum trois régressions utiles manquantes pour l’export autonome des comparaisons historiques. Inspecte seulement les fichiers listés ci-dessous. Aucun changement de fichier, aucune commande terminal, aucun sous-agent, aucun réseau hors fonctionnement normal xAI, aucun solveur, aucun accès aux secrets, configurations personnelles ou projets utilisateur.
 
