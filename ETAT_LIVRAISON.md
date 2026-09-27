@@ -2,7 +2,7 @@
 
 Ce document sert de point d’entrée pour la prochaine tâche. Les roadmaps définissent toujours le périmètre ; les anciens bilans décrivent leur date de livraison, pas nécessairement les limites actuelles. **Le pilote professionnel n’est pas déclaré terminé. Mac est exclu de la suite demandée.**
 
-Référence applicative : [PRO96 — profil atelier](docs/implementation/PRO96_WORKSHOP_PROFILE.md), installation `release-04b24efc20e04cb8`. Validation ciblée PRO96 : 48 tests Python et 85 frontend ; [dernière vérification globale antérieure PRO95](docs/verification/pro95-release-check/manifest.json).
+Référence applicative : [PRO96 — profil atelier](docs/implementation/PRO96_WORKSHOP_PROFILE.md), installation `release-04b24efc20e04cb8`. Validation ciblée PRO96 : 48 tests Python et 85 frontend ; [vérification globale actuelle PRO98](docs/verification/pro98-integration/verification.json) : 616 tests Python et 85 frontend réussis (1 ignoré, 12 exclus côté Python), sans nouvelle exécution solveur.
 
 ## Ce qui est présent et ce qui manque
 
@@ -64,4 +64,6 @@ Les fonctions de recettes/retouches sont présentes dans `recipe.py` et l’édi
 5. **SSH — Sol high prévu** : recette sur la cible fournie/configurée, sans service public.
 6. **Qualification — atelier/ingénieur**, Sol pour préparation et analyse : matière, assemblages, charges et essais avant toute promesse de résistance ou durée de vie.
 
-Aucune tâche n’exige Astra d’emblée. Ce tableau ne change pas le modèle de la conversation et ne mesure pas les tokens. Grok n’a pas redémarré : la mission de tests reste prête dans [GROK_TESTS_PRO87.md](GROK_TESTS_PRO87.md), en attente de l’accord explicite exigé par le contrôle automatique pour transmettre le code ciblé à xAI et modifier les tests. Une continuation automatique de l’objectif ne vaut pas cet accord.
+Aucune tâche n’exige Astra d’emblée. Ce tableau ne change pas le modèle de la conversation et ne mesure pas les tokens. Accord explicite reçu pour la mission [GROK_TESTS_PRO87.md](GROK_TESTS_PRO87.md), transmise via Ghostty le 27 septembre. Session `01a0e3ca-bb7b-7683-9603-dec33d9c66ac` : introduction seule au premier lancement, puis reprise bornée de la même session. Aucun résultat de cette revue encore accepté. Voir aussi le [bilan synthétique](docs/implementation/BILAN_APP_2026-09-27.md).
+
+Reprise Ghostty interactive ouverte après annulation de la commande terminal en mode non interactif. Modèle observé lors de cette reprise : `grok-4.7-build`. Les éventuelles permissions du CLI sont visibles dans Ghostty. Aucun test livré ou accepté à ce stade ; preuve de transmission : `docs/verification/pro87-grok-tests/dispatch.json`.

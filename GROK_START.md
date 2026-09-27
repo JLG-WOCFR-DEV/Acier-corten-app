@@ -1,6 +1,8 @@
 ## Mission actuelle — tests uniquement
 
-Reprendre [GROK_TESTS_PRO87.md](GROK_TESTS_PRO87.md) : revue et tests ciblés de l’export des comparaisons historiques, après PRO89. Ce lot borné remplace la reprise générale ci-dessous pour cette délégation. PRO81 a été livré partiellement puis vérifié ; PRO82 n’a pas démarré. La reprise PRO87 demandée le 27 septembre a été refusée par le contrôle automatique, qui exige un accord explicite pour l’envoi des fichiers ciblés à xAI et les modifications de tests. Question transmise à l’utilisateur ; ne pas présenter Grok comme démarré.
+**Reprise du 27 septembre autorisée** : accord utilisateur après la demande explicite xAI/tests. Mission PRO87 transmise via Ghostty ; session `01a0e3ca-bb7b-7683-9603-dec33d9c66ac`. Première réponse limitée à une introduction, reprise de la même session demandant une exécution effective (12 tours maximum). Aucun résultat accepté à ce stade. Les mentions de refus ci-dessous décrivent les tentatives antérieures.
+
+Reprendre [GROK_TESTS_PRO87.md](GROK_TESTS_PRO87.md) : revue et tests ciblés de l’export des comparaisons historiques, sur la base `116b32d`. Ce lot borné remplace la reprise générale ci-dessous. Les refus antérieurs sont levés par l’accord utilisateur ; l’acceptation de la livraison reste à faire.
 
 ---
 
@@ -44,3 +46,5 @@ réversibles prévues par la roadmap ne demandent pas de nouvelle confirmation.
 Préserve les fichiers de l'utilisateur ; publie/pousse seulement selon les
 instructions de publication données dans ta session.
 ```
+
+Reprise Ghostty interactive ouverte après annulation de la commande terminal en mode non interactif. Modèle observé lors de cette reprise : `grok-4.7-build`. Les éventuelles permissions du CLI sont visibles dans Ghostty. Aucun test livré ou accepté à ce stade ; preuve de transmission : `docs/verification/pro87-grok-tests/dispatch.json`.

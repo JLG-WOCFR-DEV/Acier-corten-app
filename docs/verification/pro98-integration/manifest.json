@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "files": {
+    "python-tests.log": "29ab1e88d9954da51ca26da191b7638bee7bafff90ac8a580d26b052fbf036ec",
+    "frontend-tests.log": "a04c930115f18c0ca44fb56730614aca766947db5a1d38ef73ea63dafc80cd7f",
+    "verification.json": "8a6735d22a35ebd92806fcd7a8eccc58a9640a9808575cd16f06814c70e3ef62"
+  }
+}

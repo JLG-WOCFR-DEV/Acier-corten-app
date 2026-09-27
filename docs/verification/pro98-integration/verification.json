@@ -1,0 +1,22 @@
+{
+  "base_commit": "116b32dce0fe4edcce31554d6ef0c181abae59b8",
+  "python": {
+    "command": ".venv/bin/python -m pytest -m 'not docker and not campaign' -q",
+    "passed": 616,
+    "skipped": 1,
+    "deselected": 12,
+    "seconds": 42.19,
+    "exit_code": 0
+  },
+  "frontend": {
+    "command": "npm test",
+    "cwd": "desktop",
+    "passed": 85,
+    "failed": 0,
+    "exit_code": 0
+  },
+  "new_solver_runs": 0,
+  "production_changes": false,
+  "native_ui_verified": false,
+  "grok_results_accepted": false
+}

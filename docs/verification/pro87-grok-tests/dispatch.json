@@ -1,0 +1,21 @@
+{
+  "session_id": "01a0e3ca-bb7b-7683-9603-dec33d9c66ac",
+  "requested_model": "grok-4.7",
+  "observed_model": [
+    "grok-4.7-build"
+  ],
+  "first_attempt": "introduction_only_exit_0",
+  "noninteractive_resume_stop": "cancelled",
+  "noninteractive_resume_usage": {
+    "input_tokens": 21872,
+    "cache_read_input_tokens": 1792,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 1044,
+    "reasoning_tokens": 785,
+    "total_tokens": 24708
+  },
+  "noninteractive_resume_cost_usd": 0.01730736,
+  "usage_scope": "only the noninteractive resume, not total task cost",
+  "interactive_resume": "launched in Ghostty; child pid reported 694512; outcome pending",
+  "accepted_results": false
+}
