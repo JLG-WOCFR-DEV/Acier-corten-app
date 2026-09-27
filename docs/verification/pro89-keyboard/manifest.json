@@ -1,0 +1,11 @@
+{
+  "files": {
+    "01-selected-command.png": "69af7302dd1503b9fa6eaf9b5c4502841048e66eca53fd9b04546e35aa44576c",
+    "02-palette-320.png": "6c90b4d9315e20dfb66cd3ca546893159b76524b83879be6cc6e9c5134dbbd8f",
+    "browser.json": "c9e9d3d7e8447d0b6e8611265aebdb9673b87f76e6abe343ac398bc32b510c8b",
+    "desktop-build.log": "15d50b0312861bb29385543fe363f72efb2ca46b6754320c0acb8d0acfa1c108",
+    "frontend-tests.log": "8c7cb8ce5af5b3034e21967983a23e695d111d4b291b10daa7b30bbc655c9833",
+    "installation.json": "a84a608509dfb4e792058225a941098fd7aa55e3614203ed3e034ca46f1685d9",
+    "installation.log": "df74c4a91fb2fd1f47f1a6acff3c54b6e4ddb964abea6001ddbe54f0d3e055bf"
+  }
+}

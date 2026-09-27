@@ -1,0 +1,49 @@
+{
+  "date": "2026-09-27",
+  "palette": {
+    "before": {
+      "activeDescendant": null,
+      "selectedARIA": null
+    },
+    "after": {
+      "singleSelection": true,
+      "arrowNavigation": true,
+      "tabToClose": true,
+      "escapeRestoresOpener": true,
+      "emptySearchDoesNotRun": true,
+      "disabledCommandDoesNotRun": true,
+      "enabledCommandRuns": true,
+      "resize": {
+        "document": 305,
+        "documentScroll": 305,
+        "listBottom": 608.3958435058594,
+        "listTop": 208.39584350585935,
+        "optionBottom": 608.3958358764648,
+        "optionTop": 573.0625,
+        "scroll": 622,
+        "selected": "Journal de débogageAlt+D",
+        "selectedVisible": true,
+        "width": 320
+      }
+    }
+  },
+  "workbench": {
+    "selectedStep": true,
+    "selectedPanel": true,
+    "historyChangeTo3mm": true
+  },
+  "nativeUI": false,
+  "screenReaderAudio": false,
+  "zoom200Verified": false,
+  "zoomAttempt": {
+    "key": "Control+plus",
+    "before": {
+      "innerWidth": 1280,
+      "dpr": 1.5
+    },
+    "after": {
+      "innerWidth": 1280,
+      "dpr": 1.5
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "release": "release-de4da467424f4946",
+  "previous": "release-9a4fce46a9f64851",
+  "worker_files": 84,
+  "build_receipt_verified": true,
+  "frontend_tests_passed": 78,
+  "native_ui_recipe": false,
+  "solver_runs_started": 0
+}

@@ -1,5 +1,7 @@
 # Acier-corten-app — référence d'exécution IA / effort
 
+**27 septembre — PRO89 :** [navigation clavier et sélections accessibles](docs/implementation/PRO89_KEYBOARD_ACCESSIBILITY.md). Palette avec option active annoncée dans l’arbre d’accessibilité, commandes refusées préservées, retour du focus et défilement maintenu après redimensionnement. 78 tests frontend ; Linux `release-de4da467424f4946`, 84 fichiers worker vérifiés. Recette navigateur 1280/320 px ; lecteur d’écran réel, zoom 200 % et parcours Tauri restent ouverts.
+
 **27 septembre — PRO88 :** [raffinement du résidu au pas 0,025](docs/implementation/PRO88_SPATIAL_FOLLOWUP.md). Deux calculs complets, 1 536 puis 1 944 éléments, 93 tests ciblés réussis. Variation chargée 0,124 %, résiduelle 1,649 % : critère de 1 % non satisfait, statut `not_converged`. Surfaces chargée/déchargée conservées, aucune validation globale ou intégration UI anticipée ; installation PRO87 inchangée.
 
 **27 septembre — PRO87 :** [export autonome des comparaisons historiques](docs/implementation/PRO87_COMPARISON_EXPORT.md). Rapport HTML, CSV/JSON, géométries et preuves des calculs ; relecture vérifiée après déplacement. 31 tests Python réussis, 1 ignoré, 78 frontend ; Linux `release-9a4fce46a9f64851`, 83 fichiers worker vérifiés. 163 fichiers sources inchangés ; rapport vérifié à 1280 et 320 px. Clic d’export dans Tauri restant à recetter.

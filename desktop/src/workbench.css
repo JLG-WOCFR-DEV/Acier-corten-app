@@ -1,4 +1,5 @@
 /* Shared semantic foundations. Scientific palettes keep their own scales. */
+.command-help{font-size:12px;line-height:1.6;color:var(--text-secondary);margin:10px 0}
 :root{
  --surface:#f3f2ed;--surface-raised:#fffefb;--surface-muted:#e8ece3;
  --text:#303a31;--text-secondary:#53614e;--border:#cbd2c4;
