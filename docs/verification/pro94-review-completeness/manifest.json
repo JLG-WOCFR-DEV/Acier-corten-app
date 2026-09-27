@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "files": {
+    "before.log": "2ffc06ec2bea2f447c71d95c3b2c77188509339a32dc85fc7fd7b4d6af495c10",
+    "install.log": "b994d5b797b44b3fafe77d33c1117e3311b9829b46158a8969d56127c5f069cd",
+    "installation.json": "009e10434ed80604655c47bd423a7d34427b98b17f329a292e559df3bbe4d73e",
+    "installed-check.log": "009e10434ed80604655c47bd423a7d34427b98b17f329a292e559df3bbe4d73e",
+    "python-tests.log": "1f775ff6f6889ea80d5e7dcfc36dc705cbadb14aa47b0322eae9413f0b5cbb14",
+    "verify_installed.py": "13c3cf1d5a8b8a208314fe58bee5edbc45d8275e0e5455897b2695784cc9587a"
+  }
+}

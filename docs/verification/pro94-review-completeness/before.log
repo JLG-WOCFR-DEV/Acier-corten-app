@@ -1,0 +1,133 @@
+.....FFFFFFFF                                                            [100%]
+=================================== FAILURES ===================================
+_ test_missing_linked_document_cannot_receive_verified_status[workshop-profile.json] _
+
+project = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_missing_linked_document_c0/project')
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_missing_linked_document_c0')
+missing = 'workshop-profile.json'
+
+    @pytest.mark.parametrize('missing',['workshop-profile.json','geometry-report.html','overview.svg'])
+    def test_missing_linked_document_cannot_receive_verified_status(project,tmp_path,missing):
+        output=tmp_path/'review';projects.export_review(project,output)
+        (output/missing).unlink()
+        manifest(output)  # A partial package with an internally consistent inventory.
+>       with pytest.raises(InputError,match='Inventaire de revue incomplet'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_review_package.py:91: Failed
+_ test_missing_linked_document_cannot_receive_verified_status[geometry-report.html] _
+
+project = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_missing_linked_document_c1/project')
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_missing_linked_document_c1')
+missing = 'geometry-report.html'
+
+    @pytest.mark.parametrize('missing',['workshop-profile.json','geometry-report.html','overview.svg'])
+    def test_missing_linked_document_cannot_receive_verified_status(project,tmp_path,missing):
+        output=tmp_path/'review';projects.export_review(project,output)
+        (output/missing).unlink()
+        manifest(output)  # A partial package with an internally consistent inventory.
+>       with pytest.raises(InputError,match='Inventaire de revue incomplet'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_review_package.py:91: Failed
+__ test_missing_linked_document_cannot_receive_verified_status[overview.svg] ___
+
+project = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_missing_linked_document_c2/project')
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_missing_linked_document_c2')
+missing = 'overview.svg'
+
+    @pytest.mark.parametrize('missing',['workshop-profile.json','geometry-report.html','overview.svg'])
+    def test_missing_linked_document_cannot_receive_verified_status(project,tmp_path,missing):
+        output=tmp_path/'review';projects.export_review(project,output)
+        (output/missing).unlink()
+        manifest(output)  # A partial package with an internally consistent inventory.
+>       with pytest.raises(InputError,match='Inventaire de revue incomplet'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_review_package.py:91: Failed
+____________ test_geometry_files_must_also_belong_to_root_inventory ____________
+
+project = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_geometry_files_must_also_0/project')
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_geometry_files_must_also_0')
+
+    def test_geometry_files_must_also_belong_to_root_inventory(project,tmp_path):
+        output=tmp_path/'review';projects.export_review(project,output)
+        path=output/'manifest.json';inventory=read_json(path)
+        del inventory['files']['panel-01.svg'];write_json(path,inventory)
+>       with pytest.raises(InputError,match='Inventaire de revue incomplet'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_review_package.py:99: Failed
+___________ test_calculation_files_must_belong_to_portable_inventory ___________
+
+project = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_calculation_files_must_be0/project')
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_calculation_files_must_be0')
+
+    def test_calculation_files_must_belong_to_portable_inventory(project,tmp_path):
+        attach_run(project);output=tmp_path/'review';projects.export_review(project,output)
+        path=output/'manifest.json';inventory=read_json(path)
+        del inventory['files']['calculation-fixture/run.json'];write_json(path,inventory)
+>       with pytest.raises(InputError,match='Inventaire de revue incomplet'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_review_package.py:107: Failed
+_ test_review_does_not_verify_unsupported_qualification_claims[supplier_profile_confirmed-True] _
+
+project = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_review_does_not_verify_un0/project')
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_review_does_not_verify_un0')
+field = 'supplier_profile_confirmed', value = True
+
+    @pytest.mark.parametrize('field,value',[
+        ('supplier_profile_confirmed',True),('qualification_status','qualified')])
+    def test_review_does_not_verify_unsupported_qualification_claims(project,tmp_path,field,value):
+        output=tmp_path/'review';projects.export_review(project,output)
+        path=output/'review.json';review=read_json(path);review[field]=value;write_json(path,review);manifest(output)
+>       with pytest.raises(InputError,match='Qualification ou profil atelier'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_review_package.py:116: Failed
+_ test_review_does_not_verify_unsupported_qualification_claims[qualification_status-qualified] _
+
+project = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_review_does_not_verify_un1/project')
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_review_does_not_verify_un1')
+field = 'qualification_status', value = 'qualified'
+
+    @pytest.mark.parametrize('field,value',[
+        ('supplier_profile_confirmed',True),('qualification_status','qualified')])
+    def test_review_does_not_verify_unsupported_qualification_claims(project,tmp_path,field,value):
+        output=tmp_path/'review';projects.export_review(project,output)
+        path=output/'review.json';review=read_json(path);review[field]=value;write_json(path,review);manifest(output)
+>       with pytest.raises(InputError,match='Qualification ou profil atelier'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_review_package.py:116: Failed
+_______________ test_workshop_profile_is_checked_not_only_hashed _______________
+
+project = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_workshop_profile_is_check0/project')
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-10/test_workshop_profile_is_check0')
+
+    def test_workshop_profile_is_checked_not_only_hashed(project,tmp_path):
+        output=tmp_path/'review';projects.export_review(project,output)
+        path=output/'workshop-profile.json';profile=read_json(path);profile['status']='confirmed';write_json(path,profile);manifest(output)
+>       with pytest.raises(InputError,match='Qualification ou profil atelier'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_review_package.py:123: Failed
+=========================== short test summary info ============================
+FAILED tests/test_review_package.py::test_missing_linked_document_cannot_receive_verified_status[workshop-profile.json]
+FAILED tests/test_review_package.py::test_missing_linked_document_cannot_receive_verified_status[geometry-report.html]
+FAILED tests/test_review_package.py::test_missing_linked_document_cannot_receive_verified_status[overview.svg]
+FAILED tests/test_review_package.py::test_geometry_files_must_also_belong_to_root_inventory
+FAILED tests/test_review_package.py::test_calculation_files_must_belong_to_portable_inventory
+FAILED tests/test_review_package.py::test_review_does_not_verify_unsupported_qualification_claims[supplier_profile_confirmed-True]
+FAILED tests/test_review_package.py::test_review_does_not_verify_unsupported_qualification_claims[qualification_status-qualified]
+FAILED tests/test_review_package.py::test_workshop_profile_is_checked_not_only_hashed
+8 failed, 5 passed in 2.06s

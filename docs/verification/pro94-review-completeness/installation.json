@@ -1,0 +1,26 @@
+{
+  "release": "release-ad442a4f09f94a6b",
+  "previous": "release-eee992e487434fc7",
+  "worker_files": 86,
+  "source_inventory_matches": true,
+  "desktop_build_receipt_verified": true,
+  "exported_package": "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/pro94-review/moved",
+  "relocated_inspection": {
+    "status": "verified",
+    "project": "Poids et contraintes — tôle ajourée",
+    "revision": "revision-4710425f1028",
+    "pieces": 1,
+    "mechanical_runs": 0,
+    "qualification_status": "not_evaluated",
+    "purpose": "review_only_not_approved_for_manufacturing"
+  },
+  "missing_profile_exit_code": 2,
+  "missing_profile_error": "{\"status\": \"rejected\", \"reason\": \"Inventaire de revue incomplet : workshop-profile.json\"}",
+  "package_restored_and_verified": true,
+  "source_project_files_unchanged": 81,
+  "material": "Acier élastique générique expérimental",
+  "thickness_mm": 1,
+  "quantity": 1,
+  "native_ui_recipe": false,
+  "solver_runs_started": 0
+}

@@ -28,6 +28,13 @@ def verified_files(root, manifest):
     return result
 
 
+def require_inventory(files, names):
+    """Every advertised dependency must travel in the outer package inventory."""
+    missing=set(names)-files.keys()
+    if missing:
+        raise InputError('Inventaire de revue incomplet : '+', '.join(sorted(missing)))
+
+
 def inspect_review(root):
     try:
         return _inspect_review(root)
@@ -39,18 +46,28 @@ def _inspect_review(root):
     root = Path(root).resolve()
     manifest=read_json(root/'manifest.json')
     verified_files(root, manifest)
-    if not {'review.json','geometry-report.json','index.html','overview-dimensioned.svg'}.issubset(manifest['files']):
-        raise InputError('Inventaire de revue incomplet ou ancien : preuves autonomes insuffisantes')
+    require_inventory(manifest['files'], {
+        'review.json','geometry-report.json','geometry-report.html','index.html',
+        'overview-dimensioned.svg','overview.svg','workshop-profile.json'})
     review = read_json(root/'review.json')
     if review.get('schema_version') != 1 or review.get('kind') != 'AcierCortenReview' or review.get('purpose') != 'review_only_not_approved_for_manufacturing':
         raise InputError('Version ou objet de revue non pris en charge')
+    profile=read_json(root/'workshop-profile.json')
+    if (review.get('supplier_profile_confirmed') is not False
+            or review.get('qualification_status')!='not_evaluated'
+            or profile.get('schema_version')!=1 or profile.get('status')!='provisional'):
+        raise InputError('Qualification ou profil atelier non pris en charge par ce dossier de revue')
     geometry = read_json(root/'geometry-report.json')
+    require_inventory(manifest['files'],geometry['artifacts'])
     verified_files(root, {'files': geometry['artifacts']})
     if geometry['source']['sha256'] != review['source_sha256'] or geometry['settings'] != review['settings']:
         raise InputError('Géométrie et dossier de revue incompatibles')
     if review['material']!=review['mechanical']['material'] or review['material']['density_kg_m3']!=review['settings']['density_kg_m3']:
         raise InputError('Matière et masse volumique incohérentes')
     for piece in review['pieces']:
+        dependencies={f'panel-{piece["panel"]:02d}.wkt',f'panel-{piece["panel"]:02d}.svg'}
+        if piece.get('dxf'):dependencies.add(piece['dxf'])
+        require_inventory(manifest['files'],dependencies)
         if piece['quantity']!=1:raise InputError('Quantité de pièce incompatible avec la composition')
         if piece.get('dxf') and file_digest(inside(root,piece['dxf'])) != piece['dxf_sha256']:
             raise InputError('DXF incompatible avec la pièce exportée')
@@ -64,7 +81,10 @@ def _inspect_review(root):
     if [p['panel'] for p in review['pieces']]!=[p['index'] for p in geometry['panels']] or review['quantity']!=len(review['pieces']):
         raise InputError('Composition exportée incohérente')
     for run in review.get('mechanical_runs',[]):
-        folder=inside(root,run['id']);tracked=read_json(folder/'manifest.json');verified_files(folder,tracked)
+        folder=inside(root,run['id'])
+        require_inventory(manifest['files'],{run['id']+'/manifest.json'})
+        tracked=read_json(folder/'manifest.json');verified_files(folder,tracked)
+        require_inventory(manifest['files'],{run['id']+'/'+name for name in tracked['files']})
         name='study.json' if run['study'] else 'run.json'
         if name not in tracked['files']:raise InputError('Résumé mécanique absent du manifeste')
         payload=read_json(folder/name);case=payload['case']

@@ -81,3 +81,44 @@ def test_untracked_required_documents_or_path_escape_are_not_verified(project,tm
     path=output/'manifest.json';index=read_json(path);del index['files']['review.json'];write_json(path,index)
     with pytest.raises(InputError,match='Inventaire de revue incomplet'):review_package.inspect_review(output)
     with pytest.raises(InputError,match='Chemin'):review_package.inside(output,'../project/project.json')
+
+
+@pytest.mark.parametrize('missing',['workshop-profile.json','geometry-report.html','overview.svg'])
+def test_missing_linked_document_cannot_receive_verified_status(project,tmp_path,missing):
+    output=tmp_path/'review';projects.export_review(project,output)
+    (output/missing).unlink()
+    manifest(output)  # A partial package with an internally consistent inventory.
+    with pytest.raises(InputError,match='Inventaire de revue incomplet'):
+        review_package.inspect_review(output)
+
+
+def test_geometry_files_must_also_belong_to_root_inventory(project,tmp_path):
+    output=tmp_path/'review';projects.export_review(project,output)
+    path=output/'manifest.json';inventory=read_json(path)
+    del inventory['files']['panel-01.svg'];write_json(path,inventory)
+    with pytest.raises(InputError,match='Inventaire de revue incomplet'):
+        review_package.inspect_review(output)
+
+
+def test_calculation_files_must_belong_to_portable_inventory(project,tmp_path):
+    attach_run(project);output=tmp_path/'review';projects.export_review(project,output)
+    path=output/'manifest.json';inventory=read_json(path)
+    del inventory['files']['calculation-fixture/run.json'];write_json(path,inventory)
+    with pytest.raises(InputError,match='Inventaire de revue incomplet'):
+        review_package.inspect_review(output)
+
+
+@pytest.mark.parametrize('field,value',[
+    ('supplier_profile_confirmed',True),('qualification_status','qualified')])
+def test_review_does_not_verify_unsupported_qualification_claims(project,tmp_path,field,value):
+    output=tmp_path/'review';projects.export_review(project,output)
+    path=output/'review.json';review=read_json(path);review[field]=value;write_json(path,review);manifest(output)
+    with pytest.raises(InputError,match='Qualification ou profil atelier'):
+        review_package.inspect_review(output)
+
+
+def test_workshop_profile_is_checked_not_only_hashed(project,tmp_path):
+    output=tmp_path/'review';projects.export_review(project,output)
+    path=output/'workshop-profile.json';profile=read_json(path);profile['status']='confirmed';write_json(path,profile);manifest(output)
+    with pytest.raises(InputError,match='Qualification ou profil atelier'):
+        review_package.inspect_review(output)
