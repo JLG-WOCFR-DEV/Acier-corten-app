@@ -8,9 +8,9 @@ import LocalProjects,{type Draft} from './LocalProjects';
 export type {Draft} from './LocalProjects';
 const families: Record<Motif['family'], string> = {botanical:'Végétal',geometric:'Géométrique',linear:'Lignes',triptych:'Triptyque',reference:'Référence'};
 
-export default function MotifGallery({native,busy,onPick,onImport,onClose,drafts,onOpenDraft,onDemo,onVariantDemo,onRamuresDemo,onRefreshDrafts}: {
+export default function MotifGallery({native,busy,onPick,onImport,onClose,drafts,onOpenDraft,onDemo,onVariantDemo,onRamuresDemo,onRefreshDrafts,perform}: {
   native:boolean; busy:boolean; onPick:(id:string,options:MotifOptions)=>void; onImport:()=>void; onClose?:()=>void;
-  drafts:Draft[]; onOpenDraft:(path:string)=>void; onDemo:()=>void; onVariantDemo?:()=>void; onRamuresDemo?:()=>void; onRefreshDrafts?:()=>void;
+  drafts:Draft[]; onOpenDraft:(path:string)=>void; onDemo:()=>void; onVariantDemo?:()=>void; onRamuresDemo?:()=>void; onRefreshDrafts?:()=>void; perform?:(payload:Record<string,any>)=>Promise<Record<string,any>|undefined>;
 }) {
   const [family,setFamily]=useState('all'),[collection,setCollection]=useState('atelier'),[ambience,setAmbience]=useState(false);
   const [thickness,setThickness]=useState(3),[density,setDensity]=useState(7850);
@@ -48,6 +48,6 @@ export default function MotifGallery({native,busy,onPick,onImport,onClose,drafts
       {selected&&<aside className="motif-detail" aria-label={'Aperçu de '+selected.title}><div className="detail-heading"><h2 ref={detailTitle} tabIndex={-1}>{selected.title}</h2><button onClick={closeDetail} aria-label="Fermer l’aperçu">×</button></div>{picture(selected,true)}<p>{selected.summary}</p>{selected.reference&&<><dl><dt>Ajourage</dt><dd>{fmt(selected.reference.openAreaPercent)} %</dd><dt>Masse du métal{selected.panels>1?' · ensemble':''}</dt><dd>{mass(selected)}</dd><dt>Épaisseur choisie</dt><dd>{valid?parameter(thickness):'—'} mm</dd><dt>Masse volumique</dt><dd>{valid?parameter(density):'—'} kg/m³</dd><dt>Géométrie de référence</dt><dd>{selected.reference.geometryStatus==='checked_in_supported_scope'?'Contrôles passés':'À examiner'}</dd><dt>DXF relu</dt><dd>{selected.reference.dxfRoundtrip?'Concordant':'Non vérifié'}</dd></dl><p className="detail-note">Masse estimée par surface de métal × épaisseur × densité, hors cadre et fixations. La surface et l’ajourage proviennent de la géométrie de référence aux dimensions indiquées ; ils sont à recalculer après modification du dessin ou des dimensions. La découpe reste à confirmer avec l’atelier.</p></>}<p className="detail-note">Motif original du projet, sans validation mécanique. La vue d’ambiance ne représente ni un cadre calculé ni un montage qualifié.</p>{native?<button className="primary" disabled={busy||!valid} onClick={()=>onPick(selected.id,options)}>Utiliser ce motif</button>:<p className="detail-note">Création de projet disponible dans l’application installée.</p>}</aside>}
     </div>
     <p className="library-footnote">Collection de démonstration · motifs originaux du projet · aucun calcul lancé à l’ouverture.</p>
-    {native&&<LocalProjects drafts={drafts} busy={busy} onOpen={onOpenDraft} onRefresh={onRefreshDrafts}/>}
+    {native&&<LocalProjects drafts={drafts} busy={busy} onOpen={onOpenDraft} onRefresh={onRefreshDrafts} perform={perform}/>}
   </main>;
 }

@@ -1,0 +1,50 @@
+{
+  "status": "passed",
+  "worker": "/home/legoussejerome/.local/opt/acier-corten/current/lib/acier-corten/bin/python",
+  "paths": [
+    "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/poids-contraintes-3d-project",
+    "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/pro84-variants-installed-2026-09-26-r2/library/acier-corten-app/projects/variante-6mox6qkz"
+  ],
+  "operations": [
+    "project_result_choices",
+    "compare_project_results"
+  ],
+  "results": [
+    {
+      "id": "calculation-a1c9dc9c2803",
+      "signature": "37263c6fb637a54c05320149cb139fe7a723a3e7ac8fbbbe3dc5cd9453b0c41e",
+      "current": false,
+      "thickness_mm": 3,
+      "metrics": {
+        "mass_kg": 3.7570137615609145,
+        "max_displacement_mm": 0.00041823220976697656,
+        "min_uz_mm": 0.0,
+        "max_uz_mm": 0.000418136,
+        "max_von_mises_MPa": 0.0487544996720125,
+        "weight_N": 36.84371900481134
+      }
+    },
+    {
+      "id": "calculation-a1c9dc9c2803",
+      "signature": "b72c142b0a6f1b9ba9c693755dfd6dbae878c9fe27970e38fa06034317d40b15",
+      "current": false,
+      "thickness_mm": 3,
+      "metrics": {
+        "mass_kg": 3.7570137615609145,
+        "max_displacement_mm": 0.00041823220976697656,
+        "min_uz_mm": 0.0,
+        "max_uz_mm": 0.000418136,
+        "max_von_mises_MPa": 0.0487544996720125,
+        "weight_N": 36.84371900481134
+      }
+    }
+  ],
+  "views": 2,
+  "triangles": [
+    15702,
+    15702
+  ],
+  "files_unchanged": 163,
+  "solver_runs_started": 0,
+  "native_ui_recipe": false
+}

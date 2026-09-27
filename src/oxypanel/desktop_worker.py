@@ -27,6 +27,11 @@ def dispatch(request):
         raise InputError('Opération texte requise', code='schema')
     emit('progress',{'stage':operation,'message':'Traitement : '+str(operation)})
     if operation=='doctor':return diagnose()
+    if operation in ('project_result_choices', 'compare_project_results'):
+        from . import project_comparison
+        if operation == 'project_result_choices':
+            return project_comparison.choices(request.get('paths'))
+        return project_comparison.compare(request.get('left'), request.get('right'), request.get('with_views', True))
     if operation=='duplicate_project':
         from .project_variants import duplicate_project
         return duplicate_project(_required_text(request, 'path'), _required_text(request, 'expected_updated_utc'), name=request.get('name'))

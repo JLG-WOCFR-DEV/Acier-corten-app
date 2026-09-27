@@ -1,0 +1,124 @@
+Browser tab: 6, Title: "Recette résultats de projets", URL: "http://127.0.0.1:5194/tests/projectResults.fixture.html".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 40-95, 103-193
+~		5 pop up button (collapsed, settable) Scénario , Value: Cas incompatibles, Secondary Actions: Expand
+~				7 Résultats conservés
+~				9 (selected) Cas incompatibles
++					40 row
++						41 cell
++							42 text Calcul
++						43 cell
++							44 text calculation-a1c9dc9c2803
++						45 cell
++							46 text calculation-a1c9dc9c2803
++					47 row
++						48 cell
++							49 text Révision
++						50 cell
++							51 text revision-c8a66f1d8f38
++						52 cell
++							53 text revision-c8a66f1d8f38
++					54 row
++						55 cell
++							56 text Solveur
++						57 cell
++							58 text aster
++						59 cell
++							60 text aster
++					61 row
++						62 cell
++							63 text Épaisseur calculée (mm)
++						64 cell
++							65 text 3
++						66 cell
++							67 text 3
++					68 row
++						69 cell
++							70 text Configuration du projet
++						71 cell
++							72 text Historique · réglages modifiés
++						73 cell
++							74 text Historique · réglages modifiés
++					75 row
++						76 cell
++							77 text Vérification numérique
++						78 cell
++							79 text Satisfaisante · contrôles isolés
++						80 cell
++							81 text Satisfaisante · contrôles isolés
++					82 row
++						83 cell
++							84 text Matériau calculé
++						85 cell
++							86 text Acier élastique générique expérimental · E 210 000 MPa
++						87 cell
++							88 text Acier élastique générique expérimental · E 210 000 MPa
++					89 row
++						90 cell
++							91 text Appui calculé
++						92 cell
++							93 text Pourtour encastré
++						94 cell
++							95 text Pourtour encastré
+~							98 text Pression calculée (MPa)
+~							100 text 0,00001
+~							102 text 0,00001
++					103 row
++						104 cell
++							105 text Gravité X, Y, Z (m/s²)
++						106 cell
++							107 text 0 ; -9,80665 ; 0
++						108 cell
++							109 text 0 ; -9,80665 ; 0
++					110 row
++						111 cell
++							112 text Masse (kg)
++						113 cell
++							114 text 3,75701
++						115 cell
++							116 text 3,75701
++					117 row
++						118 cell
++							119 text Poids de référence (N)
++						120 cell
++							121 text 36,8437
++						122 cell
++							123 text 36,8437
++					124 row
++						125 cell
++							126 text Déplacement maximal (mm)
++						127 cell
++							128 text 0,000418232
++						129 cell
++							130 text 0,000418232
++					131 row
++						132 cell
++							133 text Uz minimal (mm)
++						134 cell
++							135 text 0
++						136 cell
++							137 text 0
++					138 row
++						139 cell
++							140 text Uz maximal (mm)
++						141 cell
++							142 text 0,000418136
++						143 cell
++							144 text 0,000418136
++					145 row
++						146 cell
++							147 text Contrainte de von Mises maximale (MPa)
++						148 cell
++							149 text 0,0487545
++						150 cell
++							151 text 0,0487545
++			152 text Poids de référence à 9,80665 m/s². Un calcul isolé ne prouve pas la convergence. La qualification physique reste non évaluée ; les maxima de contraintes ne sont pas un verdict de résistance.
++			153 container
++				154 text Cas physiques différents : écarts automatiques et vues communes refusés.
++				155 content list
++					156 container
++						157 AXListMarker •
++						158 text Charges différentes
++			159 button (collapsed) Pourquoi la comparaison 3D est indisponible, Secondary Actions: Expand
++				160 text Pourquoi la comparaison 3D est indisponible
+The focused UI element is 29 button Comparer les calculs sélectionnés

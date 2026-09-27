@@ -28,3 +28,4 @@ artifacts/solver-study/**/*.cvg
 artifacts/solver-study/**/*.12d
 core
 *.core
+desktop/tests/projectResults.data.json

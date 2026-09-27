@@ -13,3 +13,12 @@
 .project-comparison-scroll .is-different small{color:#744316;font-weight:600}
 @media(max-width:600px){.library-drafts li{align-items:flex-start;flex-direction:column}.local-project-actions{max-width:100%;justify-content:flex-start}}
 .project-difference-filter{display:flex;align-items:center;gap:8px;font-size:14px}.library-actions a{align-self:center;color:var(--text-primary,#283322);text-underline-offset:3px}
+
+.project-results-comparison{margin:24px 0;padding-top:16px;border-top:1px solid #d4d8ce;min-width:0}
+.project-results-comparison>p{font-size:14px;line-height:1.6;max-width:80ch}
+.project-result-selectors,.project-result-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:16px 0}
+.project-result-selectors label{display:grid;gap:8px;font-size:14px;font-weight:600}
+.project-result-selectors select{width:100%;min-width:0;padding:10px;background:#fffefb;border:1px solid #a7b09f;border-radius:4px}
+.project-result-views>section{min-width:0;display:flex;flex-direction:column}
+.project-results-comparison ul li{display:list-item;padding:6px 0;border:0}
+@media(max-width:1000px){.project-result-selectors,.project-result-views{grid-template-columns:1fr}}

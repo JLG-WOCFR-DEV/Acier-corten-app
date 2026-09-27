@@ -1,0 +1,17 @@
+{
+  "01-real-views.png": "a69d07b4bbf42eb0b06e1a763423aa61f8d1cedca07c03b0a819f727357820bd",
+  "02-real-views.png": "930f8694df4ff8b2f34e67c6886368750ee677d2579cc8a8a28783c8adf89ee3",
+  "03-fields-legends.png": "b4f5fbcd9c154b32859087b113fe81e90f00213df3953cf540ad39a721fc2f13",
+  "04-legends.png": "54403facf3297c8ae748c64897fcc783f0a26181705d5d8b11031a55dd473607",
+  "build.log": "741b995d4deac5efb030dc78ff41cc342bec5961f26f4757b2650a91654139fa",
+  "frontend-tests.log": "44e04e43a8507ad6da53cb69ac02b995cec0781b7bda35358e7f1bdb2e6a0b25",
+  "incompatible.ax.txt": "f49c352525004787f9de24cbe4a41a83bed8f57a260caf5a41d830b10d269227",
+  "installed-summary.json": "65bac59acb95792100a570a10a9150034bf38e3033f5901aa46c68e21cc17419",
+  "installed-verification.json": "8dae5a5de083dc96b27f26d2427a9501da3f934bb81dff1927638892b16da279",
+  "native-build.log": "16b7a02b3ad7e46b0fcf3b0a6e44ff0886fae2953959e2f74c024027c0a3bbcd",
+  "native-install.log": "acfb87b15c46f5e6afef3ba78fef176e2bbc9bc7adcc6e64c7148e8f01ec18f3",
+  "prepare_fixture.py": "008d87ac254fe7e535187ce303485daf89e0323570f14911e1d4b0cdf20cbae0",
+  "tests.log": "c767ebd852a9d53ab9ff2bb8728311e525d8cf8b808fb638fc998c84bbd09b4f",
+  "verified.ax.txt": "3a5a4a2bb7f16ed97fa148041c134ee2e2655fd15ca941366d92639f7d0b9131",
+  "verify_installed.py": "81d350bca5cfa0aabced7ec6bf77e58759f6c87cc0fe637abe7ab70286e649d4"
+}

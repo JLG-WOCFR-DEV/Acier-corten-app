@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import './localProjects.css';
+import ProjectResultsComparison from './ProjectResultsComparison';
 
 type Fields = Record<string,string|number|boolean|number[]|null>;
 export type Draft = {path:string;name:string;state:'ready'|'recoverable'|'incomplete';error?:string;summary?:{
@@ -28,7 +29,7 @@ function display(value:unknown):string{
  if(Array.isArray(value))return value.map(display).join(' ; ');
  return String(value);
 }
-export default function LocalProjects({drafts,busy,onOpen,onRefresh}:{drafts:Draft[];busy:boolean;onOpen:(path:string)=>void;onRefresh?:()=>void}){
+export default function LocalProjects({drafts,busy,onOpen,onRefresh,perform}:{drafts:Draft[];busy:boolean;onOpen:(path:string)=>void;onRefresh?:()=>void;perform?:(payload:Record<string,any>)=>Promise<Record<string,any>|undefined>}){
  const [selected,setSelected]=useState<string[]>([]),[onlyDifferences,setOnlyDifferences]=useState(true);
  const chosen=drafts.filter(row=>selected.includes(row.path)&&row.summary&&row.state==='ready');
  function toggle(path:string){setSelected(chosen.some(row=>row.path===path)?chosen.filter(row=>row.path!==path).map(row=>row.path):[...chosen.map(row=>row.path),path]);}
@@ -43,5 +44,6 @@ export default function LocalProjects({drafts,busy,onOpen,onRefresh}:{drafts:Dra
  </li>)}</ul>}
  <p role="status">{chosen.length} / 2 projets sélectionnés</p>
  {chosen.length===2&&<div className="project-configuration-comparison"><h3>Comparaison des réglages</h3><p>Les différences sont signalées dans la première colonne. Ce tableau ne compare ni les géométries corrigées ni les résultats mécaniques ; il ne conclut pas à leur compatibilité.</p><label className="project-difference-filter"><input type="checkbox" checked={onlyDifferences} onChange={event=>setOnlyDifferences(event.target.checked)}/>Afficher uniquement les différences</label><div className="project-comparison-scroll" tabIndex={0} role="region" aria-label="Tableau des réglages comparés"><table><caption>{chosen[0].name} / {chosen[1].name}</caption><thead><tr><th scope="col">Réglage</th>{chosen.map((row,i)=><th scope="col" key={row.path}>{i===0?'A':'B'} · {row.name}</th>)}</tr></thead><tbody>{fields.map(([label,get])=>{const values=chosen.map(row=>get(row.summary!));const differs=JSON.stringify(values[0]??null)!==JSON.stringify(values[1]??null);if(onlyDifferences&&!differs)return null;return <tr key={label} className={differs?'is-different':''}><th scope="row">{label}{differs&&<small>Différent</small>}</th>{values.map((value,i)=><td key={i}>{display(value)}</td>)}</tr>})}{onlyDifferences&&!fields.some(([,get])=>JSON.stringify(get(chosen[0].summary!)??null)!==JSON.stringify(get(chosen[1].summary!)??null))&&<tr><td colSpan={3}>Aucune différence parmi les réglages affichables. Les géométries corrigées et les résultats ne sont pas comparés.</td></tr>}</tbody></table></div><button onClick={()=>setSelected([])}>Effacer la sélection</button></div>}
+ {chosen.length===2&&perform&&<ProjectResultsComparison key={JSON.stringify(chosen.map(row=>[row.path,row.summary?.updated_utc]))} paths={chosen.map(row=>row.path)} busy={busy} perform={perform}/>}
  </section>;
 }
