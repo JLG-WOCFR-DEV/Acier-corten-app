@@ -247,16 +247,19 @@ class MechanicalCase:
             raise InputError('source_sha256 invalide')
 
     @classmethod
-    def load(cls, path):
-        path = Path(path).resolve()
-        data = read_json(path)
+    def from_dict(cls, data):
         if not isinstance(data, dict):
             raise InputError('Cas JSON objet requis')
         data = dict(data)
         for key, kind in (('loads', Loads), ('material', Material), ('mesh', MeshSettings), ('resources', Resources)):
             if key in data:
                 data[key] = strict(kind, data[key])
-        case = strict(cls, data)
+        return strict(cls, data)
+
+    @classmethod
+    def load(cls, path):
+        path = Path(path).resolve()
+        case = cls.from_dict(read_json(path))
         source = (path.parent / case.source).resolve()
         if not source.is_file():
             raise InputError(f'Source absente : {source}')

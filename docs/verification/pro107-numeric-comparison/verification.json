@@ -1,0 +1,44 @@
+{
+  "studies": [
+    {
+      "study": "artifacts/pro105-ramures-canonical-study-2026-09-27/study",
+      "manifest_unchanged": true,
+      "files_unchanged": 104
+    },
+    {
+      "study": "artifacts/pro106-installed-2026-09-27/project/calculations/calculation-d294dd1e72a6/result",
+      "manifest_unchanged": true,
+      "files_unchanged": 104
+    }
+  ],
+  "comparison": {
+    "schema_version": 1,
+    "physical_sha256": "79f11315512b1ab326214e7f00ade3dd3e7a4c9140c375ff0fda30a2a9501349",
+    "studies": [
+      "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/pro105-ramures-canonical-study-2026-09-27/study",
+      "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/pro106-installed-2026-09-27/project/calculations/calculation-d294dd1e72a6/result"
+    ],
+    "physical_compatibility": {
+      "scheme": "normalized_numbers_v1",
+      "sha256": "ee5406062d7fa6901dd3be9f53944fb2d6baf1d0dbf7130d2f35bbd45992e09e",
+      "historical_sha256": [
+        "79f11315512b1ab326214e7f00ade3dd3e7a4c9140c375ff0fda30a2a9501349",
+        "0d036b29e4d606c03fa78c268b354753d9b2594fb914cc509c4bad2b0a14fdb8"
+      ],
+      "evidence": "typed cases and preserved sources verified against manifests and historical physical identities"
+    },
+    "solvers": [
+      "aster",
+      "aster"
+    ],
+    "characteristic_relative_error": 0.0,
+    "common_positions": 69,
+    "max_field_difference_over_peak": 0.0,
+    "tolerance": 0.05,
+    "interpolation": "linéaire par triangle sur les déplacements des sommets ; mêmes positions physiques",
+    "numerical_status": "satisfactory",
+    "qualification_status": "not_evaluated",
+    "studies_converged": true
+  },
+  "solver_runs": 0
+}

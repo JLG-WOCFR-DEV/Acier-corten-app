@@ -100,9 +100,9 @@ def verified_json(folder, filename):
 
 
 def compare_studies(folder_a, folder_b, out):
+    from .physical_compatibility import study_compatibility
     a,b = (verified_json(folder,'study.json') for folder in (folder_a,folder_b))
-    if a['physical_sha256'] != b['physical_sha256']:
-        raise InputError('Études incompatibles : géométrie, matière, épaisseur, appuis ou charges différents')
+    compatibility=study_compatibility(folder_a,a,folder_b,b)
     if not a['runs'] or not b['runs']:
         raise InputError('Étude sans calcul exploitable')
     ar,br = a['runs'][-1], b['runs'][-1]
@@ -118,6 +118,7 @@ def compare_studies(folder_a, folder_b, out):
     characteristic = relative_change(ar['results']['max_displacement_mm'],br['results']['max_displacement_mm'])
     satisfactory = a['numerical_status'] == b['numerical_status'] == 'satisfactory'
     report = {'schema_version': 1, 'physical_sha256': a['physical_sha256'], 'studies': [str(Path(folder_a).resolve()),str(Path(folder_b).resolve())],
+              'physical_compatibility':compatibility,
               'solvers': [a['solver'],b['solver']], 'characteristic_relative_error': characteristic,
               'common_positions': len(sa), 'max_field_difference_over_peak': field_error, 'tolerance': .05,
               'interpolation': 'linéaire par triangle sur les déplacements des sommets ; mêmes positions physiques',
