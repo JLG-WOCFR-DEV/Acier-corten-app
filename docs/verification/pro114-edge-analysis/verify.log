@@ -1,0 +1,12 @@
+{
+  "diagnostic_sha256": "36333b775388c08c50637104cd730f5f04bc68dd10cf63ab80f9d4014fd79a1a",
+  "solver_runs": 0,
+  "source_hashes_match": true,
+  "nodal_exceedance_counts_recomputed": {
+    "loaded": 0,
+    "unloaded": 8
+  },
+  "global_integrals_match_archived_summaries": true,
+  "geometric_band_volumes_checked": true,
+  "verifier_sha256": "21926efa6c12d36156f062cb0c3fcd17f1fe200e26fc2df3b6e54d39eac555ed"
+}

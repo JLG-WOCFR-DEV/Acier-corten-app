@@ -1,0 +1,26 @@
+{
+  "source_diagnostic_sha256": "36333b775388c08c50637104cd730f5f04bc68dd10cf63ab80f9d4014fd79a1a",
+  "solver_runs": 0,
+  "cases": [
+    {
+      "mutation": "count",
+      "rejected": true,
+      "reason": "Comptage nodal incohérent"
+    },
+    {
+      "mutation": "volume",
+      "rejected": true,
+      "reason": "Volume géométrique incorrect"
+    },
+    {
+      "mutation": "missing_phase",
+      "rejected": true,
+      "reason": "Phase absente"
+    },
+    {
+      "mutation": "missing_band",
+      "rejected": true,
+      "reason": "Bandes absentes ou modifiées"
+    }
+  ]
+}
