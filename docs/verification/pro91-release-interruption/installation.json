@@ -1,0 +1,13 @@
+{
+  "release": "release-94db0bdbc4cf475c",
+  "previous": "release-d9cb19e584754f02",
+  "worker_files": 85,
+  "source_inventory_matches": true,
+  "desktop_build_receipt_verified": true,
+  "installed_cli_list_and_recover": "passed",
+  "current_and_previous_unchanged": true,
+  "project_files_unchanged": 81,
+  "crash_tests": "synthetic prefixes only",
+  "native_ui_recipe": false,
+  "solver_runs_started": 0
+}

@@ -121,6 +121,8 @@ def main(argv=None):
     inspected.add_argument('--archive', required=True)
     versions = sub.add_parser('installation-list')
     versions.add_argument('--prefix', required=True)
+    recovered = sub.add_parser('installation-recover')
+    recovered.add_argument('--prefix', required=True)
     activated = sub.add_parser('installation-activate')
     activated.add_argument('--prefix', required=True)
     activated.add_argument('--release', help='Identifiant à activer ; précédente version si omis')
@@ -174,9 +176,11 @@ def main(argv=None):
         elif args.command == 'project-backup-inspect':
             from .project_backup import inspect_backup
             result = inspect_backup(args.archive)
-        elif args.command in ('installation-list','installation-activate'):
-            from .releases import listing, activate
-            result = listing(args.prefix) if args.command=='installation-list' else activate(args.prefix,args.release)
+        elif args.command in ('installation-list','installation-activate','installation-recover'):
+            from .releases import listing, activate, recover
+            if args.command=='installation-list':result=listing(args.prefix)
+            elif args.command=='installation-recover':result=recover(args.prefix)
+            else:result=activate(args.prefix,args.release)
         elif args.command == 'mechanical-pack':
             from .transport import pack_case
             result = pack_case(args.case,args.out)

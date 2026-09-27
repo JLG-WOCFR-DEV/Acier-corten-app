@@ -17,6 +17,7 @@ from .mechanical_case import file_digest, read_json, write_json
 from .model import InputError
 
 ID = re.compile(r'release-[0-9a-f]{16}\Z')
+PENDING = 'activation-pending.json'
 
 
 def package_files(root):
@@ -88,22 +89,93 @@ def _pointer(prefix,name,identifier):
         if path.is_symlink():path.unlink()
 
 
+def _journal(prefix):
+    path=prefix/PENDING
+    if path.is_symlink():raise InputError('Journal de bascule externe ou inconnu, conservé')
+    if not path.exists():return None
+    data=read_json(path)
+    if not isinstance(data,dict) or data.get('schema_version')!=1 or data.get('kind')!='AcierCortenActivation':
+        raise InputError('Journal de bascule invalide, conservé')
+    if set(data)!={'schema_version','kind','source','previous','target'}:
+        raise InputError('Journal de bascule incomplet, conservé')
+    for key in ('source','previous','target'):
+        value=data[key]
+        if value is None and key!='target':continue
+        release_dir(prefix,value)
+    if data['source']==data['target']:raise InputError('Journal de bascule incohérent, conservé')
+    return data
+
+
+def _write_journal(prefix,source,previous,target):
+    temporary=prefix/('.activation-'+uuid.uuid4().hex+'.json')
+    try:
+        with temporary.open('x') as handle:
+            json.dump({'schema_version':1,'kind':'AcierCortenActivation','source':source,
+                       'previous':previous,'target':target},handle)
+            handle.flush();os.fsync(handle.fileno())
+        os.replace(temporary,prefix/PENDING)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def _recover(prefix):
+    """Under the prefix lock, reconcile an interrupted process's two selectors."""
+    journal=_journal(prefix)
+    if journal is None:return None
+    current=selected(prefix)
+    previous=selected(prefix,'previous')  # Refuse foreign files before changing anything.
+    if previous not in (journal['previous'],journal['source']):
+        raise InputError('Sélecteur précédent différent du journal ; bascule conservée pour examen')
+    if current==journal['target']:
+        restored=journal['source'] if journal['source'] is not None else journal['previous'];outcome='committed'
+    elif current==journal['source']:
+        restored=journal['previous'];outcome='rolled_back'
+    else:
+        raise InputError('Sélecteur courant différent du journal ; bascule conservée pour examen')
+    if previous!=restored:
+        if restored is None:(prefix/'previous').unlink(missing_ok=True)
+        else:_pointer(prefix,'previous',restored)
+    (prefix/PENDING).unlink()
+    return {'outcome':outcome,'current':current,'previous':restored}
+
+
+def recover(prefix):
+    with locked(prefix) as prefix:
+        result=_recover(prefix)
+        return {'recovery':result,'current':selected(prefix),'previous':selected(prefix,'previous')}
+
+
 def _activate(prefix,identifier):
+    recovery=_recover(prefix)
     data=verify(prefix,identifier)
-    old=selected(prefix)
+    old=selected(prefix);previous=selected(prefix,'previous')
+    warning=None
     if old!=identifier:
-        if old is not None:
-            _pointer(prefix,'previous',old)
-        _pointer(prefix,'current',identifier)
+        _write_journal(prefix,old,previous,identifier)
+        try:
+            if old is not None:_pointer(prefix,'previous',old)
+            _pointer(prefix,'current',identifier)  # Atomic commit point.
+        except Exception:
+            result=_recover(prefix)
+            if result['outcome']!='committed':raise
+            warning='Bascule effectuée malgré une erreur de retour ; sélecteurs réconciliés.'
+        else:
+            try:(prefix/PENDING).unlink()
+            except OSError:
+                warning='Version activée ; journal conservé. Exécuter recover avant la prochaine bascule.'
     return {'current':identifier,'previous':selected(prefix,'previous'),'version':data['version'],
+            'recovery':recovery,'warning':warning,
             'projects':'Aucun fichier de projet modifié ; ouvrir une copie compatible après changement de version.'}
 
 
 def activate(prefix,identifier=None):
     with locked(prefix) as prefix:
+        recovery=_recover(prefix)
         identifier=identifier or selected(prefix,'previous')
         if not identifier:raise InputError('Aucune version précédente enregistrée')
-        return _activate(prefix,identifier)
+        result=_activate(prefix,identifier)
+        result['recovery']=recovery
+        return result
 
 
 def listing(prefix):
@@ -111,7 +183,8 @@ def listing(prefix):
     for path in sorted((prefix/'releases').glob('release-*')):
         try:proof=verify(prefix,path.name);rows.append({'id':path.name,'version':proof['version'],'ready':True,'created_utc':proof['created_utc']})
         except (InputError,OSError,ValueError,KeyError) as exc:rows.append({'id':path.name,'ready':False,'reason':str(exc)})
-    return {'prefix':str(prefix),'current':selected(prefix),'previous':selected(prefix,'previous'),'releases':rows}
+    return {'prefix':str(prefix),'current':selected(prefix),'previous':selected(prefix,'previous'),
+            'pending_activation':_journal(prefix),'releases':rows}
 
 
 def _launcher(command):
@@ -136,6 +209,7 @@ print(json.dumps({'path':str(root),'version':importlib.metadata.version('acier-c
 def install(source,prefix,base_python=None,desktop_binary=None):
     source,prefix=_reject_prefix(source,prefix)
     with locked(prefix) as prefix:
+        recovery=_recover(prefix)
         if (prefix/'lib/acier-corten').exists() or (prefix/'share/acier-corten/manifest.json').exists():
             raise InputError('Ancien préfixe direct conservé. Choisissez un nouveau préfixe versionné ; aucun déplacement automatique du Python.')
         if selected(prefix) is not None:
@@ -145,7 +219,7 @@ def install(source,prefix,base_python=None,desktop_binary=None):
                 raise InputError('Interface de remplacement absente ; la version graphique active est conservée')
         for command in ('acier-corten','acier-corten-desktop'):
             entry=prefix/'bin'/command
-            if entry.exists() and (entry.is_symlink() or entry.read_text()!=_launcher(command)):
+            if entry.is_symlink() or (entry.exists() and entry.read_text()!=_launcher(command)):
                 raise InputError('Lanceur existant inconnu, conservé : '+str(entry))
         expected=package_files(source/'src/oxypanel')
         if not expected:raise InputError('Sources du worker absentes')
@@ -180,9 +254,13 @@ def install(source,prefix,base_python=None,desktop_binary=None):
             verify(prefix,identifier)
             for command in ('acier-corten','acier-corten-desktop'):
                 if not (prefix/'bin'/command).exists():_write_executable(prefix/'bin'/command,_launcher(command))
-            return {**_activate(prefix,identifier),'prefix':str(prefix),'worker':str(worker),'desktop_binary':manifest['desktop_binary']}
+            result=_activate(prefix,identifier)
+            return {**result,'recovery':recovery or result['recovery'],'prefix':str(prefix),'worker':str(worker),'desktop_binary':manifest['desktop_binary']}
         except Exception as exc:
-            raise InputError(f'Installation non activée : {exc}. Préparation conservée : {release}') from exc
+            try:active=selected(prefix)==identifier
+            except (InputError,OSError):active=None
+            state='Installation activée, finalisation interrompue' if active else 'Installation non activée' if active is False else 'État de l’activation non vérifiable'
+            raise InputError(f'{state} : {exc}. Préparation conservée : {release}') from exc
 
 
 def main(argv=None):
@@ -191,11 +269,13 @@ def main(argv=None):
     created=sub.add_parser('install');created.add_argument('--source',required=True);created.add_argument('--prefix',required=True)
     created.add_argument('--base-python',default=sys.executable);created.add_argument('--desktop-binary')
     listed=sub.add_parser('list');listed.add_argument('--prefix',required=True)
+    recovered=sub.add_parser('recover');recovered.add_argument('--prefix',required=True)
     activated=sub.add_parser('activate');activated.add_argument('--prefix',required=True);activated.add_argument('--release',help='Sans valeur : précédente version')
     args=parser.parse_args(argv)
     try:
         if args.operation=='install':result=install(args.source,args.prefix,args.base_python,args.desktop_binary)
         elif args.operation=='list':result=listing(args.prefix)
+        elif args.operation=='recover':result=recover(args.prefix)
         else:result=activate(args.prefix,args.release)
         print(json.dumps(result,ensure_ascii=False,indent=2));return 0
     except (InputError,OSError,ValueError,KeyError) as exc:

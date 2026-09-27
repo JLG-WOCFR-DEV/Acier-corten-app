@@ -1,0 +1,32 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_failed_current_switch_preserves_original_rollback ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-5/test_failed_current_switch_pre0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7932eaed29e0>
+
+    def test_failed_current_switch_preserves_original_rollback(tmp_path, monkeypatch):
+        previous, _ = release(tmp_path, 1)
+        current, _ = release(tmp_path, 2)
+        target, _ = release(tmp_path, 3)
+        releases.activate(tmp_path, previous)
+        releases.activate(tmp_path, current)
+        pointer = releases._pointer
+        def fail_current(prefix, name, identifier):
+            if name == 'current':
+                raise OSError('simulated current rename failure')
+            return pointer(prefix, name, identifier)
+        monkeypatch.setattr(releases, '_pointer', fail_current)
+        with pytest.raises(OSError):
+            releases.activate(tmp_path, target)
+        assert releases.selected(tmp_path) == current
+>       assert releases.selected(tmp_path, 'previous') == previous
+E       AssertionError: assert 'release-2222222222222222' == 'release-1111111111111111'
+E         
+E         - release-1111111111111111
+E         + release-2222222222222222
+
+tests/test_release_interruption.py:22: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_release_interruption.py::test_failed_current_switch_preserves_original_rollback
+1 failed in 0.04s

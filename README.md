@@ -87,10 +87,12 @@ bash scripts/install-pilot.sh /chemin/prefixe
 
 La construction écrit une preuve `acier-corten-desktop.build.json` à côté du binaire : empreintes de ses sources, ressources et fichiers frontend compilés. L’installateur refuse un binaire modifié, sans preuve ou construit à partir d’autres sources. Reconstruire après toute modification de l’interface. Cette vérification de concordance ne constitue ni une signature de distribution ni une recette graphique. Le manifeste installé conserve cette preuve. Si aucun binaire n’a été construit, une première installation du seul worker reste possible ; une ancienne interface déjà installée ne sera pas conservée silencieusement en l’absence de son remplacement.
 
-L’installation est désormais versionnée : chaque préparation reste sous `PREFIXE/releases/release-…`, à son emplacement définitif. Le sélecteur `current` bascule uniquement après vérification de l’interface, du worker et de l’inventaire. Une installation interrompue ne remplace pas la version active. Les anciens préfixes directs sont conservés : choisir un nouveau préfixe versionné, sans déplacer leur environnement Python.
+L’installation est désormais versionnée : chaque préparation reste sous `PREFIXE/releases/release-…`, à son emplacement définitif. Le sélecteur `current` bascule uniquement après vérification de l’interface, du worker et de l’inventaire. Une préparation interrompue ne remplace pas la version active. Pendant la bascule, un journal permet de rétablir le lien de retour selon que la nouvelle version a été activée ou non. Les anciens préfixes directs sont conservés : choisir un nouveau préfixe versionné, sans déplacer leur environnement Python.
 
 ```sh
 /chemin/prefixe/bin/acier-corten installation-list --prefix /chemin/prefixe
+# Réconcilier une bascule interrompue sans demander une autre version :
+/chemin/prefixe/bin/acier-corten installation-recover --prefix /chemin/prefixe
 # Revenir explicitement à la version précédente :
 /chemin/prefixe/bin/acier-corten installation-activate --prefix /chemin/prefixe
 # Ou sélectionner un identifiant indiqué par installation-list :
@@ -98,6 +100,8 @@ L’installation est désormais versionnée : chaque préparation reste sous `PR
 ```
 
 Relancer `scripts/install-pilot.sh` sur un préfixe versionné prépare une nouvelle version indépendante. Les anciennes versions ne sont pas effacées automatiquement. Les projets restent à leur place ; sauvegarder leur version avant changement de logiciel. Le retour du programme ne convertit pas un projet plus récent dans un ancien format. Deux constructions peuvent annoncer `0.1.0` et sont alors distinguées par leurs identifiants et empreintes.
+
+`installation-list` indique un éventuel `pending_activation` sans modifier les sélecteurs. Une installation ou activation suivante réconcilie d’abord ce journal. Si le journal est tronqué ou si les sélecteurs ont été modifiés entre-temps, l’opération est refusée et les fichiers restent conservés. Pour une première installation interrompue sans lanceur actif, ou une ancienne version ne connaissant pas cette commande, utiliser le Python de construction avec les sources à jour : `.venv/bin/python -m oxypanel.releases recover --prefix /chemin/prefixe`. Les essais couvrent l’arrêt brutal d’un processus ; la résistance à une coupure électrique ou à une corruption du système de fichiers n’est pas qualifiée.
 
 Le lanceur désigne explicitement le Python du préfixe. Une image Docker absente est signalée et n’est pas téléchargée. Les projets restent dans leurs dossiers. L’aperçu navigateur (`npm --prefix desktop run dev`) est en lecture seule : les opérations de fichiers et calculs utilisent l’application Tauri.
 
