@@ -1,4 +1,6 @@
 import {lazy,Suspense,useState} from 'react';
+import {isTauri} from '@tauri-apps/api/core';
+import {open} from '@tauri-apps/plugin-dialog';
 import type {SharedCamera} from './Plate3D';
 import View3DBoundary from './View3DBoundary';
 import type {ViewData} from './plateGeometry';
@@ -8,15 +10,22 @@ const labels:Record<string,string>={completed:'Terminé',failed:'Échoué',cance
 const metrics=[['mass_kg','Masse (kg)'],['weight_N','Poids de référence (N)'],['max_displacement_mm','Déplacement maximal (mm)'],['min_uz_mm','Uz minimal (mm)'],['max_uz_mm','Uz maximal (mm)'],['max_von_mises_MPa','Contrainte de von Mises maximale (MPa)']];
 const fmt=(value:unknown)=>typeof value==='number'&&Number.isFinite(value)?new Intl.NumberFormat('fr-FR',{maximumSignificantDigits:6}).format(value):'—';
 export default function ProjectResultsComparison({paths,busy,perform}:{paths:string[];busy:boolean;perform:(payload:Data)=>Promise<Data|undefined>}){
- const [choices,setChoices]=useState<Data[]|null>(null),[ids,setIds]=useState(['','']),[comparison,setComparison]=useState<Data|null>(null),[error,setError]=useState('');
+ const [choices,setChoices]=useState<Data[]|null>(null),[ids,setIds]=useState(['','']),[comparison,setComparison]=useState<Data|null>(null),[error,setError]=useState(''),[exportNotice,setExportNotice]=useState('');
  const [amplification,setAmplification]=useState(1),[field,setField]=useState('stress'),[camera,setCamera]=useState<SharedCamera|null>(null),[viewsOpen,setViewsOpen]=useState(false);
- async function load(){setComparison(null);setChoices(null);setIds(['','']);setError('');setViewsOpen(false);
+ async function load(){setComparison(null);setChoices(null);setIds(['','']);setError('');setExportNotice('');setViewsOpen(false);
   try{const result=await perform({operation:'project_result_choices',paths});if(!result){setError('Lecture impossible. Consultez le diagnostic puis actualisez.');return;}setChoices(result.projects);}
   catch(e){setError(String(e));}}
- async function compare(){if(!choices)return;setComparison(null);setError('');setViewsOpen(false);setCamera(null);setAmplification(1);
+ async function compare(){if(!choices)return;setComparison(null);setError('');setViewsOpen(false);setExportNotice('');setCamera(null);setAmplification(1);
   const selections=choices.map((project,i)=>({path:project.path,run_id:ids[i],signature:project.runs.find((row:Data)=>row.id===ids[i])?.signature}));
   try{const result=await perform({operation:'compare_project_results',left:selections[0],right:selections[1]});if(result)setComparison(result);else setError('Comparaison indisponible : actualisez les résultats avant de réessayer.');}
   catch(e){setError(String(e));}}
+ async function exportComparison(){if(!comparison||busy)return;setError('');setExportNotice('');
+  try{const folder=await open({directory:true,multiple:false,title:'Dossier parent de la comparaison exportée'});if(typeof folder!=='string')return;
+   const selections=comparison.results.map((row:Data)=>({path:row.path,run_id:row.id,signature:row.signature}));
+   const result=await perform({operation:'export_project_comparison',left:selections[0],right:selections[1],destination:folder+'/Comparaison-'+Date.now()});
+   if(result)setExportNotice('Dossier autonome vérifié : '+result.package+' · ouvrir index.html.');
+   else{setComparison(null);setError('Export interrompu : consultez le diagnostic, puis actualisez les résultats.');}
+  }catch(e){setError(String(e));}}
  const yieldAllowed=comparison?.views?.every((view:ViewData)=>typeof view.model_assessment?.yield.ratio==='number'&&Number.isFinite(view.model_assessment.yield.ratio));
  const ready=choices?.every((project,i)=>project.runs.some((row:Data)=>row.id===ids[i]&&row.usable));
  return <section className="project-results-comparison" aria-labelledby="project-results-title"><h3 id="project-results-title">Comparer les résultats enregistrés</h3>
@@ -24,7 +33,7 @@ export default function ProjectResultsComparison({paths,busy,perform}:{paths:str
  <button disabled={busy} onClick={()=>void load()}>{choices?'Actualiser les résultats':'Charger les résultats enregistrés'}</button>
  {busy&&<p role="status">Lecture et vérification des fichiers…</p>}{error&&<p role="alert">{error}</p>}
  {choices&&<><div className="project-result-selectors">{choices.map((project,i)=><div key={project.path}><label>{i===0?'A':'B'} · {project.name}<select aria-label={`Calcul ${i===0?'A':'B'}`} disabled={busy} value={ids[i]} onChange={event=>{setIds(ids.map((id,j)=>i===j?event.target.value:id));setComparison(null);setViewsOpen(false);setError('');}}><option value="">Choisir un calcul…</option>{project.runs.map((row:Data)=><option key={row.id} value={row.id} disabled={!row.usable}>{row.id} · panneau {row.panel} · {row.solver} · {row.study?'étude':'isolé'} · {row.usable?`${fmt(row.thickness_mm)} mm · ${row.current?'configuration actuelle':'historique'}`:row.reason}</option>)}</select></label>{project.runs.length===0&&<p>Aucun calcul enregistré dans ce projet.</p>}{project.runs.some((row:Data)=>!row.usable)&&<details><summary>Calculs indisponibles</summary><ul>{project.runs.filter((row:Data)=>!row.usable).map((row:Data)=><li key={row.id}>{row.id} : {row.reason}</li>)}</ul></details>}</div>)}</div><button disabled={busy||!ready} onClick={()=>void compare()}>Comparer les calculs sélectionnés</button></>}
- {comparison&&<><p>{comparison.policy}</p><div className="project-comparison-scroll" tabIndex={0} role="region" aria-label="Tableau des résultats comparés"><table><thead><tr><th scope="col">Grandeur</th>{comparison.results.map((row:Data,i:number)=><th scope="col" key={i}>{i===0?'A':'B'} · {row.name}</th>)}{comparison.compatible&&<th scope="col">B − A</th>}</tr></thead><tbody>
+ {comparison&&<><p>{comparison.policy}</p><button disabled={busy||!isTauri()} onClick={()=>void exportComparison()}>Exporter cette comparaison</button>{!isTauri()&&<p>Export disponible dans l’application installée.</p>}{exportNotice&&<p role="status">{exportNotice}</p>}<div className="project-comparison-scroll" tabIndex={0} role="region" aria-label="Tableau des résultats comparés"><table><thead><tr><th scope="col">Grandeur</th>{comparison.results.map((row:Data,i:number)=><th scope="col" key={i}>{i===0?'A':'B'} · {row.name}</th>)}{comparison.compatible&&<th scope="col">B − A</th>}</tr></thead><tbody>
  {['id','revision','solver','thickness_mm','current','numerical_status'].map(key=><tr key={key}><th scope="row">{{id:'Calcul',revision:'Révision',solver:'Solveur',thickness_mm:'Épaisseur calculée (mm)',current:'Configuration du projet',numerical_status:'Vérification numérique'}[key]}</th>{comparison.results.map((row:Data,i:number)=><td key={i}>{key==='current'?(row.current?'Actuelle':'Historique · réglages modifiés'):key==='numerical_status'?`${labels[row[key]]??row[key]} · ${row.study?'étude':'contrôles isolés'}`:row[key]}</td>)}{comparison.compatible&&<td>—</td>}</tr>)}
  {[['material','Matériau calculé'],['support','Appui calculé'],['pressure','Pression calculée (MPa)'],['gravity','Gravité X, Y, Z (m/s²)']].map(([key,label])=><tr key={key}><th scope="row">{label}</th>{comparison.results.map((row:Data,i:number)=><td key={i}>{key==='material'?`${row.case.material.name} · E ${fmt(row.case.material.E_MPa)} MPa`:key==='support'?({clamped_bottom:'Bord inférieur encastré',clamped_perimeter:'Pourtour encastré',simply_supported_perimeter:'Pourtour simplement appuyé'} as Record<string,string>)[row.case.support]??row.case.support:key==='pressure'?fmt(row.case.loads.pressure_MPa):row.case.loads.gravity_m_s2.map(fmt).join(' ; ')}</td>)}{comparison.compatible&&<td>—</td>}</tr>)}
  {metrics.map(([key,label])=><tr key={key}><th scope="row">{label}</th>{comparison.results.map((row:Data,i:number)=><td key={i}>{fmt(row.metrics[key])}</td>)}{comparison.compatible&&<td>{fmt(comparison.delta_b_minus_a[key])}</td>}</tr>)}</tbody></table></div>

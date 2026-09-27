@@ -109,6 +109,8 @@ def main(argv=None):
     sub.add_parser('doctor')
     review = sub.add_parser('review-inspect')
     review.add_argument('--package', required=True)
+    comparison = sub.add_parser('comparison-inspect')
+    comparison.add_argument('--package', required=True)
     backup = sub.add_parser('project-backup')
     backup.add_argument('--project', required=True)
     backup.add_argument('--out', required=True)
@@ -160,6 +162,9 @@ def main(argv=None):
         elif args.command == 'review-inspect':
             from .review_package import inspect_review
             result = inspect_review(args.package)
+        elif args.command == 'comparison-inspect':
+            from .project_comparison_package import inspect_package
+            result = inspect_package(args.package)
         elif args.command == 'project-backup':
             from .project_backup import backup_project
             result = backup_project(args.project,args.out)

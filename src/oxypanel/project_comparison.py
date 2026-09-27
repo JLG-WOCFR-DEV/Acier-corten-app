@@ -17,6 +17,24 @@ def _number(value):
     return value
 
 
+def normalized_case(value):
+    case = dict(value)
+    if any(case.get(key) is None for key in CONTEXT):
+        raise InputError('Contexte physique incomplet ; comparaison refusée')
+    for key, kind in (('material', Material), ('loads', Loads), ('mesh', MeshSettings), ('resources', Resources)):
+        if key in case:
+            case[key] = strict(kind, case[key])
+    return strict(MechanicalCase, case).to_dict()
+
+
+def result_metrics(results):
+    metrics = {key:_number(results.get(key)) for key in METRICS}
+    if any(metrics[key] < 0 for key in ('mass_kg','max_displacement_mm','max_von_mises_MPa')):
+        raise InputError('Masse, amplitude ou contrainte négative')
+    metrics['weight_N'] = metrics['mass_kg']*STANDARD_GRAVITY
+    return metrics
+
+
 def _record(root, project, record):
     row = {'id': record.get('id'), 'panel': record.get('panel'), 'revision':record.get('revision'),
            'solver':record.get('solver'), 'study':record.get('study'), 'created_utc':record.get('created_utc'),
@@ -27,17 +45,8 @@ def _record(root, project, record):
                    qualification_status=data.get('qualification_status', 'not_evaluated'))
         if record.get('execution_status') != 'completed' or data.get('execution_status') != 'completed':
             raise InputError('Calcul non terminé ; aucune valeur comparative')
-        case = dict(data['case'])
-        if any(case.get(key) is None for key in CONTEXT):
-            raise InputError('Contexte physique incomplet ; comparaison refusée')
-        for key, kind in (('material', Material), ('loads', Loads), ('mesh', MeshSettings), ('resources', Resources)):
-            if key in case:
-                case[key] = strict(kind, case[key])
-        case = strict(MechanicalCase, case).to_dict()
-        metrics = {key:_number(results.get(key)) for key in METRICS}
-        if any(metrics[key] < 0 for key in ('mass_kg','max_displacement_mm','max_von_mises_MPa')):
-            raise InputError('Masse, amplitude ou contrainte négative')
-        metrics['weight_N'] = metrics['mass_kg']*STANDARD_GRAVITY
+        case = normalized_case(data['case'])
+        metrics = result_metrics(results)
         thickness = _number(case.get('thickness_mm'))
         if thickness <= 0:
             raise InputError('Épaisseur invalide')
@@ -89,13 +98,7 @@ def _selected(selection):
     return root, {'path':str(root), 'name':project['name'], **row}
 
 
-def compare(left, right, with_views=True):
-    if type(with_views) is not bool:
-        raise InputError('Option de vues booléenne requise')
-    root_a, a = _selected(left)
-    root_b, b = _selected(right)
-    if root_a == root_b:
-        raise InputError('Deux projets distincts requis')
+def context_differences(a, b):
     differences = [label+' différents' for key,label in CONTEXT.items() if a['case'][key] != b['case'][key]]
     if a['solver'] != b['solver']:
         differences.append('Solveurs différents : utiliser le protocole de comparaison inter-solveurs')
@@ -103,6 +106,17 @@ def compare(left, right, with_views=True):
         differences.append('Calcul isolé et étude de convergence : modes différents')
     if not a['stress_method'] or a['stress_method'] != b['stress_method']:
         differences.append('Méthodes de contraintes absentes ou différentes')
+    return differences
+
+
+def compare(left, right, with_views=True):
+    if type(with_views) is not bool:
+        raise InputError('Option de vues booléenne requise')
+    root_a, a = _selected(left)
+    root_b, b = _selected(right)
+    if root_a == root_b:
+        raise InputError('Deux projets distincts requis')
+    differences = context_differences(a, b)
     compatible = not differences
     view_reasons = list(differences)
     views = None

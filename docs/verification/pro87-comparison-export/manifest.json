@@ -1,0 +1,16 @@
+{
+  "files": {
+    "01-desktop.png": "cf03d0f6d2bb62efb381fe5645c265d2811481b6af49e857eaea21423823ccab",
+    "02-geometries.png": "ac01f739f7afff7c737db74bf8929bf2823dfa5cad065a3fea0013642152a80f",
+    "03-narrow.png": "b6531b0af5c45ecdc6ae7547d71deb20d8369bf2a827d40317adb84805b81008",
+    "04-narrow-table.png": "50cd30022ead7464696e59c6d37f502c41464f028bba7528d71adee07882d293",
+    "browser-verification.json": "1ff01bf66c94129e86a0b2782028d9065f5a02ecc5ed5a41b72d886d1f2c7a36",
+    "desktop-build.log": "614655ff5e66d11bcf748400a36e9902d63f349ee09d6fefdfd56fe92730d7fc",
+    "frontend-tests.log": "790f3a93c588261f671c765d64e46af25bbbe1525849e4d0a7a9874c55924d3d",
+    "installation.json": "07c3a9b6c27cc014427e41979f4a058c39437273d523debdce6f1e449aadc447",
+    "installation.log": "2dfe057f3e4992461215f065cf3b217a2de4ef0a43a2cc3913c11a029b1aaf93",
+    "installed-verification.json": "ce53d00a29f141966fa960da9c8364c6db23ef2bd538cb1d9508d9b2a7d96ace",
+    "python-tests.log": "2f2e6742cde9364a536015c73123af107d153621e9c339da7661ed735400e41d",
+    "verify_installed.py": "8a7af0989491a6a6dffb2b3b02ff9e2328f9a19e09ec68044c145b86c363ad93"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "date": "2026-09-27",
+  "artifact": "artifacts/pro87-installed-2026-09-27-r2/package-moved/index.html",
+  "served_on_localhost": true,
+  "desktop": {
+    "viewport": 1280,
+    "document_width": 1265,
+    "scroll_width": 1265,
+    "images_loaded": 2
+  },
+  "narrow": {
+    "viewport": 320,
+    "document_width": 305,
+    "scroll_width": 305,
+    "table_width": 550,
+    "table_container_width": 257,
+    "keyboard_horizontal_scroll": 40
+  },
+  "calculated_thickness_shown_mm": [
+    3,
+    3
+  ],
+  "relative_links_only": true,
+  "native_ui_recipe": false,
+  "file_protocol_browser_tested": false
+}

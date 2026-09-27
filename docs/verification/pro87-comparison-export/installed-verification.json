@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "worker": "/home/legoussejerome/.local/opt/acier-corten/current/lib/acier-corten/bin/python",
+  "selections": [
+    {
+      "path": "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/poids-contraintes-3d-project",
+      "run_id": "calculation-a1c9dc9c2803",
+      "signature": "37263c6fb637a54c05320149cb139fe7a723a3e7ac8fbbbe3dc5cd9453b0c41e"
+    },
+    {
+      "path": "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/pro84-variants-installed-2026-09-26-r2/library/acier-corten-app/projects/variante-6mox6qkz",
+      "run_id": "calculation-a1c9dc9c2803",
+      "signature": "b72c142b0a6f1b9ba9c693755dfd6dbae878c9fe27970e38fa06034317d40b15"
+    }
+  ],
+  "inspection_after_move": {
+    "status": "verified",
+    "kind": "ProjectComparisonPackage",
+    "compatible": true,
+    "calculations": 2,
+    "files": 75,
+    "qualification_status": "not_evaluated",
+    "purpose": "review_only_not_approved_for_manufacturing"
+  },
+  "files_unchanged": 163,
+  "calculated_thicknesses_mm": [
+    3,
+    3
+  ],
+  "historical": [
+    true,
+    true
+  ],
+  "package_bytes": 42719132,
+  "package": "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/pro87-installed-2026-09-27-r2/package-moved",
+  "solver_runs_started": 0,
+  "native_ui_recipe": false,
+  "limitation": "Deux copies du même calcul réel : contrôle du transport, pas comparaison indépendante des solveurs."
+}

@@ -27,6 +27,9 @@ def dispatch(request):
         raise InputError('Opération texte requise', code='schema')
     emit('progress',{'stage':operation,'message':'Traitement : '+str(operation)})
     if operation=='doctor':return diagnose()
+    if operation == 'export_project_comparison':
+        from .project_comparison_package import export_package
+        return export_package(request.get('left'), request.get('right'), request.get('destination'))
     if operation in ('project_result_choices', 'compare_project_results'):
         from . import project_comparison
         if operation == 'project_result_choices':
