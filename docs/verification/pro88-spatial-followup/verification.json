@@ -1,0 +1,347 @@
+{
+  "task": "PRO88-SPATIAL-FOLLOWUP",
+  "source_hashes_match_protocol": true,
+  "reference_hashes_unchanged": true,
+  "runs": [
+    {
+      "id": "edge-2",
+      "execution_status": "completed",
+      "seconds": 340.5175743939999,
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 480
+      },
+      "accepted_increments": 80,
+      "max_actual_step": 0.025,
+      "force_error": 2.1968496639601654e-08,
+      "moment_error": 3.303067496932945e-17,
+      "surface_node_count": 2690,
+      "surface_triangles": 5376
+    },
+    {
+      "id": "edge-3",
+      "execution_status": "completed",
+      "seconds": 488.45143395000014,
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 600
+      },
+      "accepted_increments": 80,
+      "max_actual_step": 0.025,
+      "force_error": 4.215016176090103e-08,
+      "moment_error": 1.6009021161646547e-17,
+      "surface_node_count": 3242,
+      "surface_triangles": 6480
+    }
+  ],
+  "curve": {
+    "common_positions_mm": [
+      [
+        -10.0,
+        0.0,
+        0.0
+      ],
+      [
+        -7.5,
+        0.0,
+        0.0
+      ],
+      [
+        -5.0,
+        0.0,
+        0.0
+      ],
+      [
+        -2.5,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -10.0,
+        0.0
+      ],
+      [
+        0.0,
+        -7.5,
+        0.0
+      ],
+      [
+        0.0,
+        -5.0,
+        0.0
+      ],
+      [
+        0.0,
+        -2.5,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        2.5,
+        0.0
+      ],
+      [
+        0.0,
+        5.0,
+        0.0
+      ],
+      [
+        0.0,
+        7.5,
+        0.0
+      ],
+      [
+        0.0,
+        10.0,
+        0.0
+      ],
+      [
+        2.5,
+        0.0,
+        0.0
+      ],
+      [
+        5.0,
+        0.0,
+        0.0
+      ],
+      [
+        7.5,
+        0.0,
+        0.0
+      ],
+      [
+        10.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "levels": [
+      {
+        "mesh": [
+          14,
+          14,
+          6
+        ],
+        "center_loaded_z_mm": -0.05093638,
+        "center_residual_z_mm": -0.003440848,
+        "loaded": [
+          0.0,
+          -0.0126796,
+          -0.03139397,
+          -0.04572727,
+          0.0,
+          -0.0126796,
+          -0.03139397,
+          -0.04572727,
+          -0.05093638,
+          -0.04572727,
+          -0.03139397,
+          -0.0126796,
+          0.0,
+          -0.04572727,
+          -0.03139397,
+          -0.0126796,
+          0.0
+        ],
+        "residual": [
+          0.0,
+          -0.00172643,
+          -0.002685371,
+          -0.003243849,
+          0.0,
+          -0.00172643,
+          -0.002685371,
+          -0.003243849,
+          -0.003440848,
+          -0.003243849,
+          -0.002685371,
+          -0.00172643,
+          0.0,
+          -0.003243849,
+          -0.002685371,
+          -0.00172643,
+          0.0
+        ],
+        "balance_pass": true
+      },
+      {
+        "mesh": [
+          16,
+          16,
+          6
+        ],
+        "center_loaded_z_mm": -0.05103566,
+        "center_residual_z_mm": -0.003534214,
+        "loaded": [
+          0.0,
+          -0.01273406,
+          -0.03147317,
+          -0.04582129,
+          0.0,
+          -0.01273406,
+          -0.03147317,
+          -0.04582129,
+          -0.05103566,
+          -0.04582129,
+          -0.03147317,
+          -0.01273406,
+          0.0,
+          -0.04582129,
+          -0.03147317,
+          -0.01273406,
+          0.0
+        ],
+        "residual": [
+          0.0,
+          -0.00177714,
+          -0.002759708,
+          -0.003332247,
+          0.0,
+          -0.00177714,
+          -0.002759708,
+          -0.003332247,
+          -0.003534214,
+          -0.003332247,
+          -0.002759708,
+          -0.00177714,
+          0.0,
+          -0.003332247,
+          -0.002759708,
+          -0.00177714,
+          0.0
+        ],
+        "balance_pass": true
+      },
+      {
+        "mesh": [
+          18,
+          18,
+          6
+        ],
+        "center_loaded_z_mm": -0.05109889,
+        "center_residual_z_mm": -0.003593471,
+        "loaded": [
+          0.0,
+          -0.01276912,
+          -0.0315237,
+          -0.04588118,
+          0.0,
+          -0.01276912,
+          -0.0315237,
+          -0.04588118,
+          -0.05109889,
+          -0.04588118,
+          -0.0315237,
+          -0.01276912,
+          0.0,
+          -0.04588118,
+          -0.0315237,
+          -0.01276912,
+          0.0
+        ],
+        "residual": [
+          0.0,
+          -0.00180976,
+          -0.002807002,
+          -0.003388369,
+          0.0,
+          -0.00180976,
+          -0.002807002,
+          -0.003388369,
+          -0.003593471,
+          -0.003388369,
+          -0.002807002,
+          -0.00180976,
+          0.0,
+          -0.003388369,
+          -0.002807002,
+          -0.00180976,
+          0.0
+        ],
+        "balance_pass": true
+      }
+    ],
+    "variations": [
+      {
+        "from_level": 1,
+        "to_level": 2,
+        "relative_field_change": {
+          "loaded": 0.0019453064778626016,
+          "residual": 0.026417755121789486
+        }
+      },
+      {
+        "from_level": 2,
+        "to_level": 3,
+        "relative_field_change": {
+          "loaded": 0.0012374045698449495,
+          "residual": 0.016490184559719574
+        }
+      }
+    ],
+    "expected_fine_behavior_pass": true,
+    "tolerance": 0.01,
+    "convergence_status": "not_converged",
+    "qualification_status": "not_evaluated"
+  },
+  "edge_convergence_status": "not_converged",
+  "global_spatial_convergence_status": "not_evaluated",
+  "qualification_status": "not_evaluated",
+  "ui_modified": false,
+  "raw_artifacts_sha256": {
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/calculix/calculix.log": "8fef288428dd822f3d7f6e20f714f0074474ad17d83317a0e2b1ea4237f2d9e6",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/calculix/panel.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/calculix/panel.cvg": "c567389854d7bcab244d703b719056b15d07405b643bf7f7bcee37307998f8eb",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/calculix/panel.dat": "56f75c25f2aa20467a8e639333ff05f646cae4829c851bbca7eeea031fa85afc",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/calculix/panel.frd": "82f6ffb404b2fa8579494db33763e5f3ed3a4bd019eda9d8f052ed4b9b3b9192",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/calculix/panel.inp": "bf42914d447eae878c6312ea0c414a8981cd479804506de20bfedf0ba9661843",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/calculix/panel.sta": "2a33a3f23004807d55b52f70fb4275baf87005168e485a1d3357a0cc83313c0d",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/calculix/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/calculix/run.json": "803072b2727739d620bafa49bb89ee016e0ce78af695656967b768ce741474b4",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/calculix/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/panel.inp": "bf42914d447eae878c6312ea0c414a8981cd479804506de20bfedf0ba9661843",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/phases.json": "c52e0fe36f92c3937bbec743094fbc8df5716615496c96e8e5b812750d6c66a1",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/surface.json": "69ab5c7e97f9968e1c54f03768ab89e3304ad2e313aefc4e208b9cb9d919ae61",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/topology.json": "8013f249961c7935d1d955df383b518f276560649a15a9616918206213e59653",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/calculix/calculix.log": "79cb3cd8dad708a61e33907842f71c899a4172472e0cf7ff0b151e1380b0c51c",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/calculix/panel.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/calculix/panel.cvg": "8754c5423863852d3c53cd0baab5955eb9b8f6b9ebfe1adf8ff97c9c681fdfb4",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/calculix/panel.dat": "d0a4742421619375a56d6494b2d4e9d09c30cc0fc4577a51a66373d25afc6e11",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/calculix/panel.frd": "06e0009e040246bcf51c6461c47bf544bd0da41d278ef5ee571a6d339b396097",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/calculix/panel.inp": "a43ec1203f31904929726016716a9bb0e7df5f447ca1baeb4ba7a0c049cf26d2",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/calculix/panel.sta": "2a33a3f23004807d55b52f70fb4275baf87005168e485a1d3357a0cc83313c0d",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/calculix/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/calculix/run.json": "31166eb0b51eb334feafb10f0361cc3d7b3af1041e0330f4417768f327ef7d3d",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/calculix/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/panel.inp": "a43ec1203f31904929726016716a9bb0e7df5f447ca1baeb4ba7a0c049cf26d2",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/phases.json": "8a86f6c203d343fd6f0ef3d7afff8343d5af7aa549bb7f24cab876cd534fd9e7",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/surface.json": "a97c2f7a9fc4a634e20174abfd864401a3d8dc57fab025e5729a4ba8600cdb9f",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/topology.json": "8ee5b2cbc1a954be927d0a11c54284f816c9efdd09329910287c1bccbd83c20c",
+    "artifacts/pro88-spatial-followup-2026-09-27/execution.log": "49f3faecd86941718220f3843c923066f64d2d7d21dcb9e4e94b2ba19596f1a6",
+    "artifacts/pro88-spatial-followup-2026-09-27/progress.json": "572c1c2e2f38d2dd7214ee04335945facd66d3554aaa6bdf38ac81ba3e53d33e",
+    "artifacts/pro88-spatial-followup-2026-09-27/protocol.json": "f35817761b7ca9c353f269739fe4b860343ad9362a3db0c53daf80f2c4eefae5",
+    "artifacts/pro88-spatial-followup-2026-09-27/study.json": "83e43dbd5866c06190f7dc7b6d547b330691d0bfecd9e23b3ec33d62eef35e7e"
+  },
+  "date": "2026-09-27",
+  "host_tests": {
+    "passed": 93,
+    "skipped": 0
+  },
+  "solver_runs": 2,
+  "solver_completed": 2,
+  "solver_seconds_including_container": 828.969008344,
+  "astra_escalation": false,
+  "native_install_changed": false,
+  "plots_visually_reviewed": true
+}

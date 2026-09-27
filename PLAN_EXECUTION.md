@@ -1,5 +1,7 @@
 # Acier-corten-app — référence d'exécution IA / effort
 
+**27 septembre — PRO88 :** [raffinement du résidu au pas 0,025](docs/implementation/PRO88_SPATIAL_FOLLOWUP.md). Deux calculs complets, 1 536 puis 1 944 éléments, 93 tests ciblés réussis. Variation chargée 0,124 %, résiduelle 1,649 % : critère de 1 % non satisfait, statut `not_converged`. Surfaces chargée/déchargée conservées, aucune validation globale ou intégration UI anticipée ; installation PRO87 inchangée.
+
 **27 septembre — PRO87 :** [export autonome des comparaisons historiques](docs/implementation/PRO87_COMPARISON_EXPORT.md). Rapport HTML, CSV/JSON, géométries et preuves des calculs ; relecture vérifiée après déplacement. 31 tests Python réussis, 1 ignoré, 78 frontend ; Linux `release-9a4fce46a9f64851`, 83 fichiers worker vérifiés. 163 fichiers sources inchangés ; rapport vérifié à 1280 et 320 px. Clic d’export dans Tauri restant à recetter.
 
 **27 septembre — PRO86 :** [comparaison des résultats entre projets](docs/implementation/PRO86_PROJECT_RESULTS.md). Sélection explicite des calculs historiques, tableaux et vues 3D communes pour contextes compatibles ; preuves modifiées ou cas incompatibles refusés. 20 tests Python ciblés, 78 frontend ; worker installé vérifié sur deux champs réels, 163 fichiers inchangés. Linux `release-6a61b4a15f1146de`, 82 fichiers worker vérifiés ; recette graphique native et export de cette comparaison restent ouverts.

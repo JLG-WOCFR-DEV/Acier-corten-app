@@ -1,0 +1,32 @@
+{
+  "scope": "post-hoc step-size comparison on fixed edge-2 mesh; no new acceptance gate",
+  "displacements": {
+    "loaded_probe_z_mm": 0.000333772748552043,
+    "residual_probe_z_mm": 0.00491599172671815
+  },
+  "fields": [
+    {
+      "time": 1.0,
+      "points": 41472,
+      "max_peeq_relative_change": 0.006796227921169707,
+      "max_stress_component_difference_over_yield": 0.009005999999999972
+    },
+    {
+      "time": 2.0,
+      "points": 41472,
+      "max_peeq_relative_change": 0.006152704070819561,
+      "max_stress_component_difference_over_yield": 0.009014800000000036
+    }
+  ],
+  "qualification_status": "not_evaluated",
+  "sources_sha256": {
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/panel.inp": "c16e583e8292261dd4168637262bfa3140ab50a42f1871792c82f3ca9b30bcb5",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/topology.json": "8013f249961c7935d1d955df383b518f276560649a15a9616918206213e59653",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/calculix/run.json": "d2921b05ee36501ebc3b6b7e3b15d70f5e486f125eb87e37370936d2416dd7f6",
+    "artifacts/pro77-edge-refinement-2026-09-25/edge-2/calculix/panel.dat": "7d426af8b383d43976b7e51d1a448ead870a141e711165953664ec9f3bb5aa43",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/panel.inp": "bf42914d447eae878c6312ea0c414a8981cd479804506de20bfedf0ba9661843",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/topology.json": "8013f249961c7935d1d955df383b518f276560649a15a9616918206213e59653",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/calculix/run.json": "803072b2727739d620bafa49bb89ee016e0ce78af695656967b768ce741474b4",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-2/calculix/panel.dat": "56f75c25f2aa20467a8e639333ff05f646cae4829c851bbca7eeea031fa85afc"
+  }
+}

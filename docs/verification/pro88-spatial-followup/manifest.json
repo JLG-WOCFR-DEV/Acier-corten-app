@@ -1,0 +1,12 @@
+{
+  "files": {
+    "convergence.png": "9bf5224efd092491e36b0f6ce9692294d11e082e84e9ea7f466696ee6565aff6",
+    "graded-tests.log": "57b255395a2e0aacde926f3b18b713fab582033800dc0e1abc57ae4a6c2d0aec",
+    "loaded-unloaded.png": "e8477cd1bbdc9ef689478d09ba2d35fbc951ee8b24333787c4659c97b2d1e681",
+    "protocol.json": "f35817761b7ca9c353f269739fe4b860343ad9362a3db0c53daf80f2c4eefae5",
+    "study.json": "83e43dbd5866c06190f7dc7b6d547b330691d0bfecd9e23b3ec33d62eef35e7e",
+    "temporal-level2-diagnostic.json": "a8a446effc90f7209a575443b0b87269288426cfdff1c9310c5a5c6d39a8eb9c",
+    "tests.log": "c5fbcb64e58ed2c85e8fcf64fa2574d94107c4830011555fd174606d973a6a19",
+    "verification.json": "275e5e680fc4a2d1fca7c1810cd48089d7893a841cc84e64c5fb341ccde9b617"
+  }
+}

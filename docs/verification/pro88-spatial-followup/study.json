@@ -1,0 +1,953 @@
+{
+  "schema_version": 1,
+  "protocol_sha256": "f35817761b7ca9c353f269739fe4b860343ad9362a3db0c53daf80f2c4eefae5",
+  "results": [
+    {
+      "id": "edge-2",
+      "execution": {
+        "schema_version": 1,
+        "solver": "calculix",
+        "image": "oxypanel-calculix:2.20",
+        "execution_status": "completed",
+        "completed_without_solver_error": true,
+        "container_return_code": 0,
+        "numerical_status": "not_evaluated",
+        "qualification_status": "not_evaluated",
+        "resources": {
+          "cpus": 2,
+          "memory_mb": 3072,
+          "timeout_seconds": 480
+        },
+        "status": "experimental_run_not_engineering_validation",
+        "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "input_sha256": {
+          "panel.inp": "bf42914d447eae878c6312ea0c414a8981cd479804506de20bfedf0ba9661843"
+        },
+        "diagnostic": null,
+        "warnings": [],
+        "wall_seconds_including_container": 340.5175743939999
+      },
+      "assessment": {
+        "center_loaded_z_mm": -0.05103566,
+        "center_residual_z_mm": -0.003534214,
+        "loaded_probe_z_mm": [
+          0.0,
+          -0.0001001089,
+          -3.52954e-05,
+          -0.0003192837,
+          -0.0001946998,
+          -0.00104497,
+          -0.0006410741,
+          -0.005929825,
+          -0.003161144,
+          -0.01273406,
+          -0.009163389,
+          -0.03147317,
+          -0.02217232,
+          -0.04582129,
+          -0.03961883,
+          -0.0001001089,
+          0.0,
+          -3.52954e-05,
+          -0.0003192837,
+          -0.0001946998,
+          -0.00104497,
+          -0.0006410741,
+          -0.005929825,
+          -0.003161144,
+          -0.01273406,
+          -0.009163389,
+          -0.03147317,
+          -0.02217232,
+          -0.04582129,
+          -0.03961883,
+          -0.05103566,
+          -0.04974014,
+          -0.04974014,
+          -0.04582129,
+          -0.04974014,
+          -0.03147317,
+          -0.03961883,
+          -0.01273406,
+          -0.02217232,
+          -0.005929825,
+          -0.009163389,
+          -0.00104497,
+          -0.003161144,
+          -0.0003192837,
+          -0.0006410741,
+          -0.0001001089,
+          -0.0001946998,
+          0.0,
+          -3.52954e-05,
+          -0.04582129,
+          -0.04974014,
+          -0.03147317,
+          -0.03961883,
+          -0.01273406,
+          -0.02217232,
+          -0.005929825,
+          -0.009163389,
+          -0.00104497,
+          -0.003161144,
+          -0.0003192837,
+          -0.0006410741,
+          -0.0001001089,
+          -0.0001946998,
+          0.0,
+          -3.52954e-05
+        ],
+        "residual_probe_z_mm": [
+          0.0,
+          -1.53952e-05,
+          -1.510228e-06,
+          -8.236883e-05,
+          -4.242093e-05,
+          -0.0003116629,
+          -0.000187082,
+          -0.001173731,
+          -0.0007817589,
+          -0.00177714,
+          -0.001502949,
+          -0.002759708,
+          -0.002337948,
+          -0.003332247,
+          -0.003088407,
+          -1.53952e-05,
+          0.0,
+          -1.510228e-06,
+          -8.236883e-05,
+          -4.242093e-05,
+          -0.0003116629,
+          -0.000187082,
+          -0.001173731,
+          -0.0007817589,
+          -0.00177714,
+          -0.001502949,
+          -0.002759708,
+          -0.002337948,
+          -0.003332247,
+          -0.003088407,
+          -0.003534214,
+          -0.003481824,
+          -0.003481824,
+          -0.003332247,
+          -0.003481824,
+          -0.002759708,
+          -0.003088407,
+          -0.00177714,
+          -0.002337948,
+          -0.001173731,
+          -0.001502949,
+          -0.0003116629,
+          -0.0007817589,
+          -8.236883e-05,
+          -0.000187082,
+          -1.53952e-05,
+          -4.242093e-05,
+          0.0,
+          -1.510228e-06,
+          -0.003332247,
+          -0.003481824,
+          -0.002759708,
+          -0.003088407,
+          -0.00177714,
+          -0.002337948,
+          -0.001173731,
+          -0.001502949,
+          -0.0003116629,
+          -0.0007817589,
+          -8.236883e-05,
+          -0.000187082,
+          -1.53952e-05,
+          -4.242093e-05,
+          0.0,
+          -1.510228e-06
+        ],
+        "force_error": 2.1968496639601654e-08,
+        "moment_error": 3.303067496932945e-17,
+        "balance_pass": true,
+        "convergence_status": "not_evaluated",
+        "qualification_status": "not_evaluated"
+      },
+      "fields": {
+        "phases": [
+          {
+            "time": 1.0,
+            "regions": {
+              "all": {
+                "points": 41472,
+                "quadrature_volume_mm3": 400.0,
+                "max_peeq": 0.002535829,
+                "max_peeq_xyz_mm": [
+                  -0.28175416344814597,
+                  -9.889087708172408,
+                  0.481216389103457
+                ],
+                "max_von_mises_MPa": 250.00005500505154,
+                "active_points": 4432,
+                "estimated_plastic_volume_mm3": 14.483524805669866,
+                "peeq_volume_integral_mm3": 0.007074480692554369
+              },
+              "corners": {
+                "points": 16200,
+                "quadrature_volume_mm3": 25.0,
+                "max_peeq": 0.0,
+                "max_peeq_xyz_mm": [
+                  -9.985912291827592,
+                  -9.985912291827592,
+                  -0.48121638910345693
+                ],
+                "max_von_mises_MPa": 181.45463769254886,
+                "active_points": 0,
+                "estimated_plastic_volume_mm3": 0,
+                "peeq_volume_integral_mm3": 0.0
+              },
+              "edge_bands": {
+                "points": 19440,
+                "quadrature_volume_mm3": 150.0,
+                "max_peeq": 0.002535829,
+                "max_peeq_xyz_mm": [
+                  -0.28175416344814597,
+                  -9.889087708172408,
+                  0.481216389103457
+                ],
+                "max_von_mises_MPa": 250.00005500505154,
+                "active_points": 4432,
+                "estimated_plastic_volume_mm3": 14.483524805669866,
+                "peeq_volume_integral_mm3": 0.007074480692554369
+              },
+              "center": {
+                "points": 648,
+                "quadrature_volume_mm3": 25.0,
+                "max_peeq": 0.0,
+                "max_peeq_xyz_mm": [
+                  -2.218245836551854,
+                  -2.218245836551854,
+                  -0.48121638910345693
+                ],
+                "max_von_mises_MPa": 169.1725627653629,
+                "active_points": 0,
+                "estimated_plastic_volume_mm3": 0,
+                "peeq_volume_integral_mm3": 0.0
+              },
+              "interior": {
+                "points": 5184,
+                "quadrature_volume_mm3": 200.0,
+                "max_peeq": 0.0,
+                "max_peeq_xyz_mm": [
+                  -7.218245836551854,
+                  -7.218245836551854,
+                  -0.48121638910345693
+                ],
+                "max_von_mises_MPa": 195.00552021158117,
+                "active_points": 0,
+                "estimated_plastic_volume_mm3": 0,
+                "peeq_volume_integral_mm3": 0.0
+              }
+            }
+          },
+          {
+            "time": 2.0,
+            "regions": {
+              "all": {
+                "points": 41472,
+                "quadrature_volume_mm3": 400.0,
+                "max_peeq": 0.002569766,
+                "max_peeq_xyz_mm": [
+                  -0.28175416344814597,
+                  -9.889087708172408,
+                  0.481216389103457
+                ],
+                "max_von_mises_MPa": 250.00007790073872,
+                "active_points": 4432,
+                "estimated_plastic_volume_mm3": 14.483524805669866,
+                "peeq_volume_integral_mm3": 0.007099106528459719
+              },
+              "corners": {
+                "points": 16200,
+                "quadrature_volume_mm3": 25.0,
+                "max_peeq": 0.0,
+                "max_peeq_xyz_mm": [
+                  -9.985912291827592,
+                  -9.985912291827592,
+                  -0.48121638910345693
+                ],
+                "max_von_mises_MPa": 16.862817275533406,
+                "active_points": 0,
+                "estimated_plastic_volume_mm3": 0,
+                "peeq_volume_integral_mm3": 0.0
+              },
+              "edge_bands": {
+                "points": 19440,
+                "quadrature_volume_mm3": 150.0,
+                "max_peeq": 0.002569766,
+                "max_peeq_xyz_mm": [
+                  -0.28175416344814597,
+                  -9.889087708172408,
+                  0.481216389103457
+                ],
+                "max_von_mises_MPa": 250.00007790073872,
+                "active_points": 4432,
+                "estimated_plastic_volume_mm3": 14.483524805669866,
+                "peeq_volume_integral_mm3": 0.007099106528459719
+              },
+              "center": {
+                "points": 648,
+                "quadrature_volume_mm3": 25.0,
+                "max_peeq": 0.0,
+                "max_peeq_xyz_mm": [
+                  -2.218245836551854,
+                  -2.218245836551854,
+                  -0.48121638910345693
+                ],
+                "max_von_mises_MPa": 7.232316905574373,
+                "active_points": 0,
+                "estimated_plastic_volume_mm3": 0,
+                "peeq_volume_integral_mm3": 0.0
+              },
+              "interior": {
+                "points": 5184,
+                "quadrature_volume_mm3": 200.0,
+                "max_peeq": 0.0,
+                "max_peeq_xyz_mm": [
+                  -7.218245836551854,
+                  -7.218245836551854,
+                  -0.48121638910345693
+                ],
+                "max_von_mises_MPa": 16.949825235902694,
+                "active_points": 0,
+                "estimated_plastic_volume_mm3": 0,
+                "peeq_volume_integral_mm3": 0.0
+              }
+            }
+          }
+        ],
+        "units": {
+          "stress": "MPa",
+          "peeq": "dimensionless",
+          "coordinates": "mm"
+        },
+        "scope": "27 Gauss points per C3D20; fixed spatial regions; volumes estimated by quadrature",
+        "convergence_status": "not_evaluated",
+        "qualification_status": "not_evaluated"
+      },
+      "surface_sha256": "69ab5c7e97f9968e1c54f03768ab89e3304ad2e313aefc4e208b9cb9d919ae61",
+      "surface_node_count": 2690,
+      "surface_triangles": 5376
+    },
+    {
+      "id": "edge-3",
+      "execution": {
+        "schema_version": 1,
+        "solver": "calculix",
+        "image": "oxypanel-calculix:2.20",
+        "execution_status": "completed",
+        "completed_without_solver_error": true,
+        "container_return_code": 0,
+        "numerical_status": "not_evaluated",
+        "qualification_status": "not_evaluated",
+        "resources": {
+          "cpus": 2,
+          "memory_mb": 3072,
+          "timeout_seconds": 600
+        },
+        "status": "experimental_run_not_engineering_validation",
+        "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "input_sha256": {
+          "panel.inp": "a43ec1203f31904929726016716a9bb0e7df5f447ca1baeb4ba7a0c049cf26d2"
+        },
+        "diagnostic": null,
+        "warnings": [],
+        "wall_seconds_including_container": 488.45143395000014
+      },
+      "assessment": {
+        "center_loaded_z_mm": -0.05109889,
+        "center_residual_z_mm": -0.003593471,
+        "loaded_probe_z_mm": [
+          0.0,
+          -3.66337e-05,
+          -1.459432e-05,
+          -0.0001025502,
+          -6.555611e-05,
+          -0.0003258365,
+          -0.0001995522,
+          -0.001058286,
+          -0.0006519873,
+          -0.005955939,
+          -0.003181731,
+          -0.01276912,
+          -0.009194273,
+          -0.0315237,
+          -0.02221608,
+          -0.04588118,
+          -0.03967471,
+          -3.66337e-05,
+          0.0,
+          -1.459432e-05,
+          -0.0001025502,
+          -6.555611e-05,
+          -0.0003258365,
+          -0.0001995522,
+          -0.001058286,
+          -0.0006519873,
+          -0.005955939,
+          -0.003181731,
+          -0.01276912,
+          -0.009194273,
+          -0.0315237,
+          -0.02221608,
+          -0.04588118,
+          -0.03967471,
+          -0.05109889,
+          -0.0498025,
+          -0.0498025,
+          -0.04588118,
+          -0.0498025,
+          -0.0315237,
+          -0.03967471,
+          -0.01276912,
+          -0.02221608,
+          -0.005955939,
+          -0.009194273,
+          -0.001058286,
+          -0.003181731,
+          -0.0003258365,
+          -0.0006519873,
+          -0.0001025502,
+          -0.0001995522,
+          -3.66337e-05,
+          -6.555611e-05,
+          0.0,
+          -1.459432e-05,
+          -0.04588118,
+          -0.0498025,
+          -0.0315237,
+          -0.03967471,
+          -0.01276912,
+          -0.02221608,
+          -0.005955939,
+          -0.009194273,
+          -0.001058286,
+          -0.003181731,
+          -0.0003258365,
+          -0.0006519873,
+          -0.0001025502,
+          -0.0001995522,
+          -3.66337e-05,
+          -6.555611e-05,
+          0.0,
+          -1.459432e-05
+        ],
+        "residual_probe_z_mm": [
+          0.0,
+          -2.519478e-06,
+          3.336822e-07,
+          -1.747991e-05,
+          -8.142183e-06,
+          -8.824596e-05,
+          -4.669725e-05,
+          -0.0003238996,
+          -0.0001970669,
+          -0.001197911,
+          -0.0008007665,
+          -0.00180976,
+          -0.001531619,
+          -0.002807002,
+          -0.002378821,
+          -0.003388369,
+          -0.003140756,
+          -2.519478e-06,
+          0.0,
+          3.336822e-07,
+          -1.747991e-05,
+          -8.142183e-06,
+          -8.824596e-05,
+          -4.669725e-05,
+          -0.0003238996,
+          -0.0001970669,
+          -0.001197911,
+          -0.0008007665,
+          -0.00180976,
+          -0.001531619,
+          -0.002807002,
+          -0.002378821,
+          -0.003388369,
+          -0.003140756,
+          -0.003593471,
+          -0.003540268,
+          -0.003540268,
+          -0.003388369,
+          -0.003540268,
+          -0.002807002,
+          -0.003140756,
+          -0.00180976,
+          -0.002378821,
+          -0.001197911,
+          -0.001531619,
+          -0.0003238996,
+          -0.0008007665,
+          -8.824596e-05,
+          -0.0001970669,
+          -1.747991e-05,
+          -4.669725e-05,
+          -2.519478e-06,
+          -8.142183e-06,
+          0.0,
+          3.336822e-07,
+          -0.003388369,
+          -0.003540268,
+          -0.002807002,
+          -0.003140756,
+          -0.00180976,
+          -0.002378821,
+          -0.001197911,
+          -0.001531619,
+          -0.0003238996,
+          -0.0008007665,
+          -8.824596e-05,
+          -0.0001970669,
+          -1.747991e-05,
+          -4.669725e-05,
+          -2.519478e-06,
+          -8.142183e-06,
+          0.0,
+          3.336822e-07
+        ],
+        "force_error": 4.215016176090103e-08,
+        "moment_error": 1.6009021161646547e-17,
+        "balance_pass": true,
+        "convergence_status": "not_evaluated",
+        "qualification_status": "not_evaluated"
+      },
+      "fields": {
+        "phases": [
+          {
+            "time": 1.0,
+            "regions": {
+              "all": {
+                "points": 52488,
+                "quadrature_volume_mm3": 400.0,
+                "max_peeq": 0.002988552,
+                "max_peeq_xyz_mm": [
+                  -0.28175416344814597,
+                  -9.944543854086204,
+                  0.481216389103457
+                ],
+                "max_von_mises_MPa": 250.00005807796757,
+                "active_points": 6024,
+                "estimated_plastic_volume_mm3": 14.60423096707819,
+                "peeq_volume_integral_mm3": 0.007208132055987296
+              },
+              "corners": {
+                "points": 23328,
+                "quadrature_volume_mm3": 25.0,
+                "max_peeq": 0.0,
+                "max_peeq_xyz_mm": [
+                  -9.992956145913796,
+                  -9.992956145913796,
+                  -0.48121638910345693
+                ],
+                "max_von_mises_MPa": 181.74915840851855,
+                "active_points": 0,
+                "estimated_plastic_volume_mm3": 0,
+                "peeq_volume_integral_mm3": 0.0
+              },
+              "edge_bands": {
+                "points": 23328,
+                "quadrature_volume_mm3": 150.0,
+                "max_peeq": 0.002988552,
+                "max_peeq_xyz_mm": [
+                  -0.28175416344814597,
+                  -9.944543854086204,
+                  0.481216389103457
+                ],
+                "max_von_mises_MPa": 250.00005807796757,
+                "active_points": 6024,
+                "estimated_plastic_volume_mm3": 14.60423096707819,
+                "peeq_volume_integral_mm3": 0.007208132055987296
+              },
+              "center": {
+                "points": 648,
+                "quadrature_volume_mm3": 25.0,
+                "max_peeq": 0.0,
+                "max_peeq_xyz_mm": [
+                  -2.218245836551854,
+                  -2.218245836551854,
+                  -0.48121638910345693
+                ],
+                "max_von_mises_MPa": 169.28099722915877,
+                "active_points": 0,
+                "estimated_plastic_volume_mm3": 0,
+                "peeq_volume_integral_mm3": 0.0
+              },
+              "interior": {
+                "points": 5184,
+                "quadrature_volume_mm3": 200.0,
+                "max_peeq": 0.0,
+                "max_peeq_xyz_mm": [
+                  -7.218245836551854,
+                  -7.218245836551854,
+                  -0.48121638910345693
+                ],
+                "max_von_mises_MPa": 195.28283401476756,
+                "active_points": 0,
+                "estimated_plastic_volume_mm3": 0,
+                "peeq_volume_integral_mm3": 0.0
+              }
+            }
+          },
+          {
+            "time": 2.0,
+            "regions": {
+              "all": {
+                "points": 52488,
+                "quadrature_volume_mm3": 400.0,
+                "max_peeq": 0.003212248,
+                "max_peeq_xyz_mm": [
+                  -0.28175416344814597,
+                  -9.944543854086204,
+                  0.481216389103457
+                ],
+                "max_von_mises_MPa": 250.00007654206348,
+                "active_points": 6024,
+                "estimated_plastic_volume_mm3": 14.60423096707819,
+                "peeq_volume_integral_mm3": 0.007239126256804626
+              },
+              "corners": {
+                "points": 23328,
+                "quadrature_volume_mm3": 25.0,
+                "max_peeq": 0.0,
+                "max_peeq_xyz_mm": [
+                  -9.992956145913796,
+                  -9.992956145913796,
+                  -0.48121638910345693
+                ],
+                "max_von_mises_MPa": 17.14164446103256,
+                "active_points": 0,
+                "estimated_plastic_volume_mm3": 0,
+                "peeq_volume_integral_mm3": 0.0
+              },
+              "edge_bands": {
+                "points": 23328,
+                "quadrature_volume_mm3": 150.0,
+                "max_peeq": 0.003212248,
+                "max_peeq_xyz_mm": [
+                  -0.28175416344814597,
+                  -9.944543854086204,
+                  0.481216389103457
+                ],
+                "max_von_mises_MPa": 250.00007654206348,
+                "active_points": 6024,
+                "estimated_plastic_volume_mm3": 14.60423096707819,
+                "peeq_volume_integral_mm3": 0.007239126256804626
+              },
+              "center": {
+                "points": 648,
+                "quadrature_volume_mm3": 25.0,
+                "max_peeq": 0.0,
+                "max_peeq_xyz_mm": [
+                  -2.218245836551854,
+                  -2.218245836551854,
+                  -0.48121638910345693
+                ],
+                "max_von_mises_MPa": 7.347412168909277,
+                "active_points": 0,
+                "estimated_plastic_volume_mm3": 0,
+                "peeq_volume_integral_mm3": 0.0
+              },
+              "interior": {
+                "points": 5184,
+                "quadrature_volume_mm3": 200.0,
+                "max_peeq": 0.0,
+                "max_peeq_xyz_mm": [
+                  -7.218245836551854,
+                  -7.218245836551854,
+                  -0.48121638910345693
+                ],
+                "max_von_mises_MPa": 17.210431327232843,
+                "active_points": 0,
+                "estimated_plastic_volume_mm3": 0,
+                "peeq_volume_integral_mm3": 0.0
+              }
+            }
+          }
+        ],
+        "units": {
+          "stress": "MPa",
+          "peeq": "dimensionless",
+          "coordinates": "mm"
+        },
+        "scope": "27 Gauss points per C3D20; fixed spatial regions; volumes estimated by quadrature",
+        "convergence_status": "not_evaluated",
+        "qualification_status": "not_evaluated"
+      },
+      "surface_sha256": "a97c2f7a9fc4a634e20174abfd864401a3d8dc57fab025e5729a4ba8600cdb9f",
+      "surface_node_count": 3242,
+      "surface_triangles": 6480
+    }
+  ],
+  "not_started": [],
+  "curve": {
+    "common_positions_mm": [
+      [
+        -10.0,
+        0.0,
+        0.0
+      ],
+      [
+        -7.5,
+        0.0,
+        0.0
+      ],
+      [
+        -5.0,
+        0.0,
+        0.0
+      ],
+      [
+        -2.5,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -10.0,
+        0.0
+      ],
+      [
+        0.0,
+        -7.5,
+        0.0
+      ],
+      [
+        0.0,
+        -5.0,
+        0.0
+      ],
+      [
+        0.0,
+        -2.5,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        2.5,
+        0.0
+      ],
+      [
+        0.0,
+        5.0,
+        0.0
+      ],
+      [
+        0.0,
+        7.5,
+        0.0
+      ],
+      [
+        0.0,
+        10.0,
+        0.0
+      ],
+      [
+        2.5,
+        0.0,
+        0.0
+      ],
+      [
+        5.0,
+        0.0,
+        0.0
+      ],
+      [
+        7.5,
+        0.0,
+        0.0
+      ],
+      [
+        10.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "levels": [
+      {
+        "mesh": [
+          14,
+          14,
+          6
+        ],
+        "center_loaded_z_mm": -0.05093638,
+        "center_residual_z_mm": -0.003440848,
+        "loaded": [
+          0.0,
+          -0.0126796,
+          -0.03139397,
+          -0.04572727,
+          0.0,
+          -0.0126796,
+          -0.03139397,
+          -0.04572727,
+          -0.05093638,
+          -0.04572727,
+          -0.03139397,
+          -0.0126796,
+          0.0,
+          -0.04572727,
+          -0.03139397,
+          -0.0126796,
+          0.0
+        ],
+        "residual": [
+          0.0,
+          -0.00172643,
+          -0.002685371,
+          -0.003243849,
+          0.0,
+          -0.00172643,
+          -0.002685371,
+          -0.003243849,
+          -0.003440848,
+          -0.003243849,
+          -0.002685371,
+          -0.00172643,
+          0.0,
+          -0.003243849,
+          -0.002685371,
+          -0.00172643,
+          0.0
+        ],
+        "balance_pass": true
+      },
+      {
+        "mesh": [
+          16,
+          16,
+          6
+        ],
+        "center_loaded_z_mm": -0.05103566,
+        "center_residual_z_mm": -0.003534214,
+        "loaded": [
+          0.0,
+          -0.01273406,
+          -0.03147317,
+          -0.04582129,
+          0.0,
+          -0.01273406,
+          -0.03147317,
+          -0.04582129,
+          -0.05103566,
+          -0.04582129,
+          -0.03147317,
+          -0.01273406,
+          0.0,
+          -0.04582129,
+          -0.03147317,
+          -0.01273406,
+          0.0
+        ],
+        "residual": [
+          0.0,
+          -0.00177714,
+          -0.002759708,
+          -0.003332247,
+          0.0,
+          -0.00177714,
+          -0.002759708,
+          -0.003332247,
+          -0.003534214,
+          -0.003332247,
+          -0.002759708,
+          -0.00177714,
+          0.0,
+          -0.003332247,
+          -0.002759708,
+          -0.00177714,
+          0.0
+        ],
+        "balance_pass": true
+      },
+      {
+        "mesh": [
+          18,
+          18,
+          6
+        ],
+        "center_loaded_z_mm": -0.05109889,
+        "center_residual_z_mm": -0.003593471,
+        "loaded": [
+          0.0,
+          -0.01276912,
+          -0.0315237,
+          -0.04588118,
+          0.0,
+          -0.01276912,
+          -0.0315237,
+          -0.04588118,
+          -0.05109889,
+          -0.04588118,
+          -0.0315237,
+          -0.01276912,
+          0.0,
+          -0.04588118,
+          -0.0315237,
+          -0.01276912,
+          0.0
+        ],
+        "residual": [
+          0.0,
+          -0.00180976,
+          -0.002807002,
+          -0.003388369,
+          0.0,
+          -0.00180976,
+          -0.002807002,
+          -0.003388369,
+          -0.003593471,
+          -0.003388369,
+          -0.002807002,
+          -0.00180976,
+          0.0,
+          -0.003388369,
+          -0.002807002,
+          -0.00180976,
+          0.0
+        ],
+        "balance_pass": true
+      }
+    ],
+    "variations": [
+      {
+        "from_level": 1,
+        "to_level": 2,
+        "relative_field_change": {
+          "loaded": 0.0019453064778626016,
+          "residual": 0.026417755121789486
+        }
+      },
+      {
+        "from_level": 2,
+        "to_level": 3,
+        "relative_field_change": {
+          "loaded": 0.0012374045698449495,
+          "residual": 0.016490184559719574
+        }
+      }
+    ],
+    "expected_fine_behavior_pass": true,
+    "tolerance": 0.01,
+    "convergence_status": "not_converged",
+    "qualification_status": "not_evaluated"
+  },
+  "edge_convergence_status": "not_converged",
+  "global_spatial_convergence_status": "not_evaluated",
+  "qualification_status": "not_evaluated",
+  "read_existing": false,
+  "scope": "outermost XY cells only, fixed inner cells and thickness mesh; no global convergence"
+}
