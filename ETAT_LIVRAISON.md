@@ -101,3 +101,6 @@ Ramures : [PRO103](docs/implementation/PRO103_RAMURES_CANONICAL_SOLVE.md) termin
 
 
 [PRO118](docs/implementation/PRO118_QUARTER_THICKNESS.md) : raffinement uniforme de 8 à 16 couches Z, 70 tests préparatoires et 15 tests du vérificateur CSV. Calcul terminé en 1 315,621 s, réextraction identique et arithmétique des 57 826 lignes contrôlée séparément. Écart sous charge 0,115813 %, résiduel **1,635372 % > 1 %** ; critère en épaisseur insuffisant. 3 157 positions dépassent le seuil, majoritairement à l'intérieur. Aucun nouveau raffinement lancé, installation et qualification inchangées. Examiner les champs existants avant de préparer un autre essai coûteux.
+
+
+[PRO119](docs/implementation/PRO119_THICKNESS_PROFILES.md) : profils des sorties PRO117/118 sans solveur ; 31 tests ciblés, volumes des tranches contrôlés analytiquement, sommes identiques aux résumés sources, réextraction identique, figure inspectée. Refus en épaisseur et absence de qualification conservés. Pause demandée après cette étape ; [missions de reprise Grok](MISSIONS_GROK_APRES_PAUSE.md). Des changements concurrents dans `tests/test_project_comparison_package.py` et le journal PRO87 restent hors commit, à relire en G0. Aucun nouveau lancement Grok.
