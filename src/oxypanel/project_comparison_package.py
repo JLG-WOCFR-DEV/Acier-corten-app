@@ -6,17 +6,46 @@ from pathlib import Path
 
 from . import projects
 from .mechanical_case import MechanicalCase, case_identity, file_digest, read_geometry, read_json, write_json
-from .mechanical_study import verified_json
+from .geometry import polygons
 from .model import InputError
 from .project_backup import MAX_FILES, MAX_FILE_BYTES, MAX_TOTAL_BYTES
 from .project_comparison import compare, _selected, normalized_case, result_metrics, context_differences
-from .review_package import inside, verified_files
-from .svg import write_svg
+from .review_package import inside, verified_files, require_inventory
 
 KIND = 'ProjectComparisonPackage'
 COLUMNS = [('mass_kg','Masse (kg)'), ('weight_N','Poids de référence (N)'),
            ('max_displacement_mm','Déplacement maximal (mm)'), ('min_uz_mm','Uz minimal (mm)'),
            ('max_uz_mm','Uz maximal (mm)'), ('max_von_mises_MPa','Contrainte de von Mises maximale (MPa)')]
+
+
+def _render_geometry_v1(geometry, width, height):
+    """Frozen v1 silhouette, including the historical nine-decimal rounding.
+
+    Keep this independent of changes to the general-purpose SVG exporter so
+    existing self-contained comparisons remain readable.
+    """
+    paths = []
+    for polygon in polygons(geometry):
+        rings = []
+        for ring in [polygon.exterior, *polygon.interiors]:
+            points = list(ring.coords)
+            rings.append('M ' + ' L '.join(f'{x:.9f},{y:.9f}' for x, y in points[:-1]) + ' Z')
+        paths.append(f'<path fill="black" fill-rule="evenodd" d="{" ".join(rings)}"/>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}mm" height="{height}mm" '
+            f'viewBox="0 0 {width} {height}">' + ''.join(paths) + '</svg>')
+
+
+def write_svg(path, geometry, width, height):
+    path.write_text(_render_geometry_v1(geometry, width, height), encoding='utf-8')
+
+
+def _verified_result(root, folder, filename, outer_files):
+    tracked = read_json(folder/'manifest.json')
+    verified_files(folder, tracked)
+    prefix = folder.relative_to(root).as_posix() + '/'
+    require_inventory(outer_files, {prefix+'manifest.json'} | {prefix+name for name in tracked['files']})
+    require_inventory(tracked['files'], {filename})
+    return read_json(inside(folder, filename))
 
 
 def _inventory(root):
@@ -89,6 +118,8 @@ def export_package(left, right, destination):
 
 def inspect_package(root):
     try:return _inspect(Path(root).resolve())
+    except InputError:
+        raise
     except (KeyError,TypeError,AttributeError,StopIteration,ValueError) as exc:
         raise InputError('Dossier de comparaison incomplet ou incohérent') from exc
 
@@ -110,9 +141,11 @@ def _inspect(root,allow_incomplete=False):
             raise InputError('Source du cas hors du dossier de comparaison')
         case,geometry = MechanicalCase.load(case_file)
         if geometry!=inside(root,side+'/geometry.wkt').resolve():raise InputError('Géométrie hors du dossier de comparaison')
-        read_geometry(case,geometry)
+        shape = read_geometry(case,geometry)
+        if inside(root,side+'/geometry.svg').read_text(encoding='utf-8') != _render_geometry_v1(shape,case.width_mm,case.height_mm):
+            raise InputError('Silhouette SVG incohérente avec la géométrie calculée')
         result = inside(root,side+'/result')
-        proof = verified_json(result,'study.json' if row['study'] else 'run.json')
+        proof = _verified_result(root,result,'study.json' if row['study'] else 'run.json',tracked['files'])
         if proof.get('execution_status')!='completed' or proof.get('solver')!=row['solver']:
             raise InputError('État ou solveur incompatible')
         original_case = normalized_case(proof['case'])
@@ -123,7 +156,7 @@ def _inspect(root,allow_incomplete=False):
         results = proof.get('results')
         if row['study']:
             last = proof['runs'][-1]
-            level = verified_json(inside(result,last['directory']),'run.json')
+            level = _verified_result(root,inside(result,last['directory']),'run.json',tracked['files'])
             if level.get('execution_status')!='completed' or level.get('solver')!=row['solver'] or case_identity(normalized_case(level['case']))!=case_identity(original_case):
                 raise InputError('Dernier niveau incompatible')
             results = last['results']

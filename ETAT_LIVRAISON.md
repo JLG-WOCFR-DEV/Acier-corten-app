@@ -1,8 +1,10 @@
 # État de livraison — Linux, 27 septembre 2026
 
+Référence applicative actuelle : [PRO110 — preuves des comparaisons](docs/implementation/PRO110_COMPARISON_EVIDENCE.md), installation `release-506cc00163844ed2`. 50 tests ciblés réussis ; paquet historique relu sans modification, copies incohérentes refusées par le worker installé. Frontend inchangé depuis PRO106.
+
 Ce document sert de point d’entrée pour la prochaine tâche. Les roadmaps définissent toujours le périmètre ; les anciens bilans décrivent leur date de livraison, pas nécessairement les limites actuelles. **Le pilote professionnel n’est pas déclaré terminé. Mac est exclu de la suite demandée.**
 
-Référence applicative : [PRO107 — comparaison physique des nombres JSON](docs/implementation/PRO107_NUMERIC_COMPARISON.md), installation `release-d159e7583b1f481e`. L’interface PRO106, les correctifs PRO99/101 et le profil atelier PRO96 sont conservés. PRO107 : 68 tests Python ciblés et comparaison installée réussis, sans solveur. PRO106 : 53 tests Python ciblés et 87 frontend réussis, recette du worker installé sur une copie Ramures et contrôle de l’export. [Passage global PRO108](docs/verification/pro108-integration/python-tests.log) après PRO107 : 671 tests Python réussis, 1 ignoré, 12 exclus ; interface inchangée depuis les 87 tests frontend de PRO106.
+Référence précédente : [PRO107 — comparaison physique des nombres JSON](docs/implementation/PRO107_NUMERIC_COMPARISON.md), installation `release-d159e7583b1f481e`. L’interface PRO106, les correctifs PRO99/101 et le profil atelier PRO96 sont conservés. PRO107 : 68 tests Python ciblés et comparaison installée réussis, sans solveur. PRO106 : 53 tests Python ciblés et 87 frontend réussis, recette du worker installé sur une copie Ramures et contrôle de l’export. [Passage global PRO108](docs/verification/pro108-integration/python-tests.log) après PRO107 : 671 tests Python réussis, 1 ignoré, 12 exclus ; interface inchangée depuis les 87 tests frontend de PRO106.
 
 ## Ce qui est présent et ce qui manque
 

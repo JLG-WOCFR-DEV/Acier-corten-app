@@ -1,0 +1,132 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_______ test_outer_inventory_must_include_every_result_dependency[False] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-31/test_outer_inventory_must_incl0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x751bc1328b00>
+study = False
+
+    @pytest.mark.parametrize('study', [False, True])
+    def test_outer_inventory_must_include_every_result_dependency(tmp_path, monkeypatch, study):
+        a = calculate(tmp_path/'a', monkeypatch, study=study)
+        b = calculate(tmp_path/'b', monkeypatch, study=study)
+        dest = tmp_path/'package'
+        package.export_package(*selections(a, b), str(dest))
+        tracked = read_json(dest/'manifest.json')
+        name = 'A/result/level-1/run.json' if study else 'A/result/run.json'
+        assert name in tracked['files']
+        del tracked['files'][name]
+        write_json(dest/'manifest.json', tracked)
+        # The dependency still exists: an incomplete transport inventory must fail
+        # before a copier using that inventory silently omits a required proof.
+>       with pytest.raises(InputError, match='Inventaire'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_comparison_evidence.py:24: Failed
+_______ test_outer_inventory_must_include_every_result_dependency[True] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-31/test_outer_inventory_must_incl1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x751bc1328640>
+study = True
+
+    @pytest.mark.parametrize('study', [False, True])
+    def test_outer_inventory_must_include_every_result_dependency(tmp_path, monkeypatch, study):
+        a = calculate(tmp_path/'a', monkeypatch, study=study)
+        b = calculate(tmp_path/'b', monkeypatch, study=study)
+        dest = tmp_path/'package'
+        package.export_package(*selections(a, b), str(dest))
+        tracked = read_json(dest/'manifest.json')
+        name = 'A/result/level-1/run.json' if study else 'A/result/run.json'
+        assert name in tracked['files']
+        del tracked['files'][name]
+        write_json(dest/'manifest.json', tracked)
+        # The dependency still exists: an incomplete transport inventory must fail
+        # before a copier using that inventory silently omits a required proof.
+>       with pytest.raises(InputError, match='Inventaire'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_comparison_evidence.py:24: Failed
+_____ test_refreshed_inventory_cannot_hide_a_false_silhouette[other_panel] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-31/test_refreshed_inventory_canno0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x751bc13657f0>
+mutation = 'other_panel'
+
+    @pytest.mark.parametrize('mutation', ['other_panel', 'empty', 'hidden'])
+    def test_refreshed_inventory_cannot_hide_a_false_silhouette(tmp_path, monkeypatch, mutation):
+        a = calculate(tmp_path/'a', monkeypatch, hole=True)
+        b = calculate(tmp_path/'b', monkeypatch)
+        dest = tmp_path/'package'
+        package.export_package(*selections(a, b), str(dest))
+        drawing = dest/'A/geometry.svg'
+        if mutation == 'other_panel':
+            drawing.write_bytes((dest/'B/geometry.svg').read_bytes())
+        elif mutation == 'empty':
+            drawing.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+        else:
+            drawing.write_text(drawing.read_text().replace('<path ', '<path opacity="0" ', 1))
+        manifest(dest)
+>       with pytest.raises(InputError, match='Silhouette'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_comparison_evidence.py:42: Failed
+________ test_refreshed_inventory_cannot_hide_a_false_silhouette[empty] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-31/test_refreshed_inventory_canno1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x751bc1c0b9b0>
+mutation = 'empty'
+
+    @pytest.mark.parametrize('mutation', ['other_panel', 'empty', 'hidden'])
+    def test_refreshed_inventory_cannot_hide_a_false_silhouette(tmp_path, monkeypatch, mutation):
+        a = calculate(tmp_path/'a', monkeypatch, hole=True)
+        b = calculate(tmp_path/'b', monkeypatch)
+        dest = tmp_path/'package'
+        package.export_package(*selections(a, b), str(dest))
+        drawing = dest/'A/geometry.svg'
+        if mutation == 'other_panel':
+            drawing.write_bytes((dest/'B/geometry.svg').read_bytes())
+        elif mutation == 'empty':
+            drawing.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+        else:
+            drawing.write_text(drawing.read_text().replace('<path ', '<path opacity="0" ', 1))
+        manifest(dest)
+>       with pytest.raises(InputError, match='Silhouette'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_comparison_evidence.py:42: Failed
+_______ test_refreshed_inventory_cannot_hide_a_false_silhouette[hidden] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-31/test_refreshed_inventory_canno2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x751bc1c0bf00>
+mutation = 'hidden'
+
+    @pytest.mark.parametrize('mutation', ['other_panel', 'empty', 'hidden'])
+    def test_refreshed_inventory_cannot_hide_a_false_silhouette(tmp_path, monkeypatch, mutation):
+        a = calculate(tmp_path/'a', monkeypatch, hole=True)
+        b = calculate(tmp_path/'b', monkeypatch)
+        dest = tmp_path/'package'
+        package.export_package(*selections(a, b), str(dest))
+        drawing = dest/'A/geometry.svg'
+        if mutation == 'other_panel':
+            drawing.write_bytes((dest/'B/geometry.svg').read_bytes())
+        elif mutation == 'empty':
+            drawing.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+        else:
+            drawing.write_text(drawing.read_text().replace('<path ', '<path opacity="0" ', 1))
+        manifest(dest)
+>       with pytest.raises(InputError, match='Silhouette'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_comparison_evidence.py:42: Failed
+=========================== short test summary info ============================
+FAILED tests/test_comparison_evidence.py::test_outer_inventory_must_include_every_result_dependency[False]
+FAILED tests/test_comparison_evidence.py::test_outer_inventory_must_include_every_result_dependency[True]
+FAILED tests/test_comparison_evidence.py::test_refreshed_inventory_cannot_hide_a_false_silhouette[other_panel]
+FAILED tests/test_comparison_evidence.py::test_refreshed_inventory_cannot_hide_a_false_silhouette[empty]
+FAILED tests/test_comparison_evidence.py::test_refreshed_inventory_cannot_hide_a_false_silhouette[hidden]
+5 failed in 1.04s

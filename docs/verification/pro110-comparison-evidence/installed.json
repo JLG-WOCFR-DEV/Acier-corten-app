@@ -1,0 +1,26 @@
+{
+  "release": "release-506cc00163844ed2",
+  "previous": "release-d159e7583b1f481e",
+  "verified_worker_files": 89,
+  "historical_files_unchanged": 76,
+  "cases": [
+    {
+      "case": "original",
+      "exit_code": 0,
+      "stdout": "{\n  \"status\": \"verified\",\n  \"kind\": \"ProjectComparisonPackage\",\n  \"compatible\": true,\n  \"calculations\": 2,\n  \"files\": 75,\n  \"qualification_status\": \"not_evaluated\",\n  \"purpose\": \"review_only_not_approved_for_manufacturing\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "case": "silhouette",
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "{\"status\": \"rejected\", \"reason\": \"Silhouette SVG incohérente avec la géométrie calculée\"}\n"
+    },
+    {
+      "case": "inventory",
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "{\"status\": \"rejected\", \"reason\": \"Inventaire de revue incomplet : A/result/decks/aster/run.json\"}\n"
+    }
+  ]
+}

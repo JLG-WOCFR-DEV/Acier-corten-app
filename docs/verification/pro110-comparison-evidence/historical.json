@@ -1,0 +1,16 @@
+[
+  {
+    "package": "artifacts/pro87-installed-2026-09-27-r2/package-moved",
+    "inspection": {
+      "status": "verified",
+      "kind": "ProjectComparisonPackage",
+      "compatible": true,
+      "calculations": 2,
+      "files": 75,
+      "qualification_status": "not_evaluated",
+      "purpose": "review_only_not_approved_for_manufacturing"
+    },
+    "files": 76,
+    "unchanged": true
+  }
+]
