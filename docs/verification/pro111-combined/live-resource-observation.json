@@ -1,0 +1,11 @@
+{
+  "id": "7160057121f47d27ff6cd08b18d71a654cd5905031ed67768ce423fd357f8042",
+  "started_at": "2026-09-27T18:35:51.718759348Z",
+  "running": true,
+  "nano_cpus": 4000000000,
+  "memory_bytes": 6442450944,
+  "network": "none",
+  "observed_at": "2026-09-27T18:50:08.502128+00:00",
+  "input_sha256": "0d21de1e8e7246efd1939b2ea14a6e0826a391ef8219a808758f4a512234a149",
+  "scope": "live resource and increment snapshot, not final numerical results"
+}

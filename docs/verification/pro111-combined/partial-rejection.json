@@ -1,0 +1,9 @@
+{
+  "observed_rejection": "Charge ou décharge nodale absente",
+  "raw_sha256": "2b0698cade2b8dd4c62cc0dfdacb5a125b2d52548dff244f1538e4d84060eaea",
+  "reader_sha256": "f10102b928ea0b4d3546741093f3865bc69ab3c7db4892a39e88d78896d1591b",
+  "scope": "real incomplete capture refused by the normal full-phase reader",
+  "solver_runs": 0,
+  "numerical_status": "not_evaluated",
+  "qualification_status": "not_evaluated"
+}

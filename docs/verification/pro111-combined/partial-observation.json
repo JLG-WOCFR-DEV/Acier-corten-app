@@ -1,0 +1,30 @@
+{
+  "kind": "PartialSolverObservation",
+  "observed_at": "2026-09-27T18:59:07.593968+00:00",
+  "container": "7160057121f4",
+  "input_sha256": "0d21de1e8e7246efd1939b2ea14a6e0826a391ef8219a808758f4a512234a149",
+  "purpose": "diagnostics_only",
+  "execution_status": "running_at_capture",
+  "numerical_status": "not_evaluated",
+  "qualification_status": "not_evaluated",
+  "files": {
+    "panel.dat": {
+      "bytes_before": 28488834,
+      "bytes_after": 28488834,
+      "captured_bytes": 28488834,
+      "sha256": "2b0698cade2b8dd4c62cc0dfdacb5a125b2d52548dff244f1538e4d84060eaea",
+      "stable_size_during_copy": true
+    },
+    "calculix.log": {
+      "bytes_before": 56076,
+      "bytes_after": 56076,
+      "captured_bytes": 56076,
+      "sha256": "942749c2f41d8f44b472127d9ebb556a690ce1f1d1dcc6e5147ecd69e26eda32",
+      "stable_size_during_copy": true
+    },
+    "panel.sta": {
+      "sha256": "fa56f9064f9d602672a34ed8e2861d95601efb033e2d9142592c5f83f7aa9354",
+      "captured_bytes": 3194
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "container_name": "acier-corten-3b69e70c90ea45d2abc7a99317743176",
+  "absent_after_timeout": true,
+  "check": "docker ps -a --filter name=acier-corten-3b69e70c90ea45d2abc7a99317743176 --format IDs/status; exit 0, empty output",
+  "execution_session": 19206,
+  "session_exit_code": 1
+}

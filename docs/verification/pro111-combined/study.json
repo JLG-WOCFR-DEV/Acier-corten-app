@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "kind": "CombinedMeshDiagnostic",
+  "protocol_sha256": "385bf72a05342477c2ba6c80cddd47d2f9c92a4ddcebebe396c1e918759d457d",
+  "execution": {
+    "schema_version": 1,
+    "solver": "calculix",
+    "image": "oxypanel-calculix:2.20",
+    "execution_status": "timed_out",
+    "completed_without_solver_error": false,
+    "container_return_code": null,
+    "numerical_status": "not_evaluated",
+    "qualification_status": "not_evaluated",
+    "resources": {
+      "cpus": 4,
+      "memory_mb": 6144,
+      "timeout_seconds": 1800
+    },
+    "status": "experimental_run_not_engineering_validation",
+    "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "input_sha256": {
+      "panel.inp": "0d21de1e8e7246efd1939b2ea14a6e0826a391ef8219a808758f4a512234a149"
+    },
+    "reason": "Délai de 1800 s dépassé",
+    "wall_seconds_including_container": 1800.2621840610009
+  },
+  "read_existing": false,
+  "extraction_status": "not_evaluated",
+  "global_spatial_convergence_status": "not_evaluated",
+  "qualification_status": "not_evaluated",
+  "reference_edge_status": "not_converged",
+  "scope": "combined edge-3 to edge-4 and full central XY subdivision; fixed Z8; no global acceptance",
+  "raw_artifacts_sha256": {
+    "interior/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "interior/calculix/run.json": "64b36057a27ce2f1c8e2472255e9997e02cbc4f1dfe2a82e861faa2ecf05ed9d",
+    "interior/panel.inp": "0d21de1e8e7246efd1939b2ea14a6e0826a391ef8219a808758f4a512234a149",
+    "interior/topology.json": "042e79bcd5ef1f514efbcb87aacc694d0343e0e9ad231466efd3eacd13a21127",
+    "protocol.json": "385bf72a05342477c2ba6c80cddd47d2f9c92a4ddcebebe396c1e918759d457d"
+  }
+}

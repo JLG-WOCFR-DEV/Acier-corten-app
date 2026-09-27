@@ -1,0 +1,14 @@
+{
+  "observed_at": "2026-09-27T19:04:50.614066+00:00",
+  "scope": "last partial logs before external deadline; no completed result",
+  "files": {
+    "near-deadline-panel.sta": {
+      "sha256": "6abdaaa3d8f830e7e27df260759ff069f79bc33701c1744145048851c5778226",
+      "bytes": 3914
+    },
+    "near-deadline-calculix.log": {
+      "sha256": "3549cfc31d7fc192348e392e66afb4af2b2e9a8ed41e2e2470dc9981869a7b01",
+      "bytes": 69776
+    }
+  }
+}

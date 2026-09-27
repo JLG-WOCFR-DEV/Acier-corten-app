@@ -1,0 +1,14 @@
+{
+  "study_sha256": "5ceb103e622990e356422e05fa4eab56b81d2e7beb5f0048183424e5a5f67a09",
+  "raw_hashes_match": true,
+  "source_hashes_match": true,
+  "execution_status": "timed_out",
+  "extraction_status": "not_evaluated",
+  "global_spatial_convergence_status": "not_evaluated",
+  "qualification_status": "not_evaluated",
+  "solver_runs": 0,
+  "verifier_sha256": {
+    "verify_combined_diagnostic.py": "f528b19246ddb524615e2f24c27576c52df69fed16d558ad8150b8859fb0f694",
+    "verify_interior_diagnostic.py": "b7fe67959d266a2d644a096ec7002745d9e1bb02bc9a863abee39d60bcfc02e3"
+  }
+}
