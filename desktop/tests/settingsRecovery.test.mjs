@@ -21,3 +21,28 @@ test('material density follows the same normalization as explicit project saving
  assert.equal(copy.values.settings.density_kg_m3,8000);
  assert.equal(editingStatus(copy,{...edited,settings:{...edited.settings,density_kg_m3:8000}},base),'applied');
 });
+test('known optional mechanical settings recover against historical projects and vice versa',()=>{
+ const saved={...project,mechanical:{...project.mechanical,mesh:{size_mm:50}}};
+ const edited=structuredClone(saved);
+ Object.assign(edited.mechanical.mesh,{contour_order:'canonical_v1',size_source_policy:'background_field'});
+ edited.mechanical.aster_postprocessing='force';
+ const copy=readEditingCopy(JSON.stringify(makeEditingCopy(edited,base,id,1)),saved);
+ assert.equal(copy.values.mechanical.mesh.contour_order,'canonical_v1');
+ assert.equal(copy.values.mechanical.aster_postprocessing,'force');
+ assert.equal(editingStatus(copy,saved,base),'recoverable');
+ assert.deepEqual(saved.mechanical.mesh,{size_mm:50});
+ const old=readEditingCopy(JSON.stringify(makeEditingCopy(saved,base,id,2)),edited);
+ assert.deepEqual(old.values.mechanical.mesh,{size_mm:50});
+});
+test('optional fields do not permit unknown keys, missing required data or invalid modes',()=>{
+ const saved={...project,mechanical:{...project.mechanical,mesh:{size_mm:50}}};
+ const invalid=[{contour_order:'automatic'},{contour_order:null},{contour_order:true},{future_setting:'x'}];
+ for(const change of invalid){
+  const edited=structuredClone(saved);Object.assign(edited.mechanical.mesh,change);
+  assert.throws(()=>readEditingCopy(JSON.stringify(makeEditingCopy(edited,base,id,1)),saved));
+ }
+ for(const change of [e=>delete e.mechanical.mesh.size_mm,e=>e.mechanical.aster_postprocessing='other',e=>e.settings.contour_order='canonical_v1']){
+  const edited=structuredClone(saved);change(edited);
+  assert.throws(()=>readEditingCopy(JSON.stringify(makeEditingCopy(edited,base,id,1)),saved));
+ }
+});

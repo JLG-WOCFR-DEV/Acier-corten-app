@@ -25,17 +25,32 @@ def _identifier(value):
     return value
 
 
-def _shape(value, template):
+OPTIONAL_MECHANICAL = {
+    ('mechanical', 'mesh', 'contour_order'): ('source', 'canonical_v1'),
+    ('mechanical', 'mesh', 'size_source_policy'): ('legacy', 'background_field'),
+    ('mechanical', 'aster_postprocessing'): ('auto', 'force'),
+}
+
+
+def _shape(value, template, path=()):
     if isinstance(template, dict):
-        if not isinstance(value, dict) or set(value) != set(template):
+        if not isinstance(value, dict):
             raise InputError('Structure de saisie incompatible', code='schema')
-        for key in template:
-            _shape(value[key], template[key])
+        for key in set(value) | set(template):
+            next_path = (*path, key)
+            allowed = OPTIONAL_MECHANICAL.get(next_path)
+            if allowed is not None:
+                if any(key in item and item[key] not in allowed for item in (value, template)):
+                    raise InputError('Option mécanique de saisie inconnue', code='schema')
+            elif key not in value or key not in template:
+                raise InputError('Structure de saisie incompatible', code='schema')
+            else:
+                _shape(value[key], template[key], next_path)
     elif isinstance(template, list):
         if not isinstance(value, list) or len(value) != len(template):
             raise InputError('Vecteur de saisie incompatible', code='schema')
-        for item, model in zip(value, template):
-            _shape(item, model)
+        for index, (item, model) in enumerate(zip(value, template)):
+            _shape(item, model, (*path, index))
     elif value is None:
         if template is not None and (isinstance(template, bool) or not isinstance(template, (int, float))):
             raise InputError('Champ de saisie incomplet non numérique', code='schema')

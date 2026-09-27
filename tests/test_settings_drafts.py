@@ -98,3 +98,40 @@ def test_worker_process_restart_recovers_file(project):
     assert call({'operation':'save_settings_draft','path':str(root),'id':str(uuid.uuid4()),'sequence':1,
                  'base_sha256':snapshot['settings_base_sha256'],'values':data})['saved']
     assert call({'operation':'open_project','path':str(root)})['settings_drafts'][0]['values']==data
+
+
+def test_optional_mechanical_modes_survive_reopening_and_explicit_apply(project):
+    root,snapshot=project;before=(root/'project.json').read_bytes();data=editing(snapshot)
+    data['mechanical']['mesh'].update(contour_order='canonical_v1',size_source_policy='background_field',local_size_mm=5)
+    data['mechanical']['aster_postprocessing']='force'
+    identifier=str(uuid.uuid4())
+    drafts.save_draft(root,identifier,1,snapshot['settings_base_sha256'],data)
+    reopened=projects.snapshot(root)
+    assert reopened['settings_drafts'][0]['status']=='recoverable'
+    assert reopened['settings_drafts'][0]['values']==data
+    assert (root/'project.json').read_bytes()==before
+    projects.configure(root,**data)
+    assert projects.snapshot(root)['settings_drafts']==[]
+    # A prior-form draft can explicitly return to omitted/default modes.
+    updated=projects.snapshot(root);old=editing(snapshot)
+    drafts.save_draft(root,str(uuid.uuid4()),1,updated['settings_base_sha256'],old)
+    assert projects.snapshot(root)['settings_drafts'][0]['values']==old
+
+
+@pytest.mark.parametrize('field,value',[
+    ('contour_order','automatic'),('contour_order',None),('contour_order',True),
+    ('contour_order',[]),('size_source_policy','unknown'),('unknown_option','canonical_v1'),
+])
+def test_optional_modes_do_not_allow_unknown_fields_or_values(project,field,value):
+    root,snapshot=project;data=editing(snapshot);data['mechanical']['mesh'][field]=value
+    with pytest.raises(InputError):
+        drafts.save_draft(root,str(uuid.uuid4()),1,snapshot['settings_base_sha256'],data)
+    assert not (root/'editing-drafts').exists()
+
+
+def test_new_optional_mode_does_not_allow_removing_required_fields(project):
+    root,snapshot=project;data=editing(snapshot)
+    data['mechanical']['mesh']['contour_order']='canonical_v1'
+    del data['mechanical']['mesh']['size_mm']
+    with pytest.raises(InputError):
+        drafts.save_draft(root,str(uuid.uuid4()),1,snapshot['settings_base_sha256'],data)

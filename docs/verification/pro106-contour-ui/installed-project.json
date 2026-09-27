@@ -1,0 +1,116 @@
+{
+  "release": "release-6849c8791e4748ce",
+  "steps": [
+    "backup_project",
+    "restore_project",
+    "open_project",
+    "save_settings_draft",
+    "open_project",
+    "configure",
+    "calculate",
+    "open_project",
+    "view_3d",
+    "export_review"
+  ],
+  "source_files_unchanged": 116,
+  "draft_reopened_without_mutating_project": true,
+  "old_history_unchanged": true,
+  "new_calculation": {
+    "id": "calculation-d294dd1e72a6",
+    "directory": "calculations/calculation-d294dd1e72a6",
+    "revision": "revision-7566bdb85bf0",
+    "panel": 1,
+    "solver": "aster",
+    "study": true,
+    "created_utc": "2026-09-27T18:01:28.939391+00:00",
+    "configuration_sha256": "06d0c91eb9053b2a7cfb0137bf8ca99b9886b80953c70cdf283fe2ea1b164c9e",
+    "execution_status": "completed",
+    "numerical_status": "satisfactory",
+    "qualification_status": "not_evaluated"
+  },
+  "view_keys": [
+    "schema_version",
+    "positions_mm",
+    "triangles",
+    "displacements_mm",
+    "stress",
+    "kind",
+    "width_mm",
+    "height_mm",
+    "model_assessment",
+    "load_context",
+    "thickness_mm",
+    "mass_kg",
+    "weight_N",
+    "weight_reference_m_s2",
+    "self_weight_force_N",
+    "solver",
+    "numerical_status",
+    "qualification_status",
+    "physical_sha256",
+    "max_displacement_mm",
+    "panel",
+    "run_id",
+    "revision_id",
+    "current",
+    "study_level"
+  ],
+  "native_ui_tested": false,
+  "gpu_render_tested": false,
+  "reextracted_identically": true,
+  "convergence": [
+    {
+      "levels": [
+        1,
+        2
+      ],
+      "characteristic_relative_change": 0.0030003857151146853,
+      "field_relative_change": 0.0028753729887227206,
+      "passed": true
+    },
+    {
+      "levels": [
+        2,
+        3
+      ],
+      "characteristic_relative_change": 0.00320399404794318,
+      "field_relative_change": 0.003489586520059256,
+      "passed": true
+    }
+  ],
+  "levels": [
+    {
+      "level": 1,
+      "nodes": 2633,
+      "triangles": 3351,
+      "max_displacement_mm": 0.87625,
+      "solver_seconds": 5.603993225999147
+    },
+    {
+      "level": 2,
+      "nodes": 4330,
+      "triangles": 5875,
+      "max_displacement_mm": 0.878887,
+      "solver_seconds": 8.102877298999374
+    },
+    {
+      "level": 3,
+      "nodes": 10421,
+      "triangles": 16200,
+      "max_displacement_mm": 0.881712,
+      "solver_seconds": 22.9127044880006
+    }
+  ],
+  "new_solver_runs_during_verification": 0,
+  "study_manifest_sha256": "8950f967168d74749a63262ed43a99041de6b6ac53efc9159c48dc6acc3843a9",
+  "view_summary": {
+    "run_id": "calculation-d294dd1e72a6",
+    "current": true,
+    "study_level": 3,
+    "mass_kg": 12.042326302852826,
+    "weight_N": 118.09487923787167,
+    "max_displacement_mm": 0.881712,
+    "numerical_status": "satisfactory",
+    "qualification_status": "not_evaluated"
+  }
+}

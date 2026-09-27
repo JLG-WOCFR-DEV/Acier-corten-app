@@ -2,9 +2,21 @@ type Data=Record<string,any>;
 export type EditingCopy={schema_version:1;id:string;sequence:number;base_sha256:string;values:Data;saved_utc:string};
 export const editingValues=(project:Data)=>({settings:project.settings,mechanical:project.mechanical,raster:project.raster});
 export const editingKey=(path:string)=>'oxypanel.editing:'+path;
-function shape(value:any,template:any):boolean{
- if(Array.isArray(template))return Array.isArray(value)&&value.length===template.length&&value.every((v,i)=>shape(v,template[i]));
- if(template!==null&&typeof template==='object')return !!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===Object.keys(template).length&&Object.keys(template).every(key=>Object.hasOwn(value,key)&&shape(value[key],template[key]));
+const optionalMechanical:Record<string,readonly string[]>={
+ 'mechanical.mesh.contour_order':['source','canonical_v1'],
+ 'mechanical.mesh.size_source_policy':['legacy','background_field'],
+ 'mechanical.aster_postprocessing':['auto','force'],
+};
+function shape(value:any,template:any,path=''):boolean{
+ if(Array.isArray(template))return Array.isArray(value)&&value.length===template.length&&value.every((v,i)=>shape(v,template[i],`${path}.${i}`));
+ if(template!==null&&typeof template==='object'){
+  if(!value||typeof value!=='object'||Array.isArray(value))return false;
+  return [...new Set([...Object.keys(value),...Object.keys(template)])].every(key=>{
+   const next=path?`${path}.${key}`:key,allowed=optionalMechanical[next];
+   if(allowed)return (!Object.hasOwn(value,key)||allowed.includes(value[key]))&&(!Object.hasOwn(template,key)||allowed.includes(template[key]));
+   return Object.hasOwn(value,key)&&Object.hasOwn(template,key)&&shape(value[key],template[key],next);
+  });
+ }
  if(value===null)return template===null||typeof template==='number';
  if(typeof value==='number')return Number.isFinite(value)&&(template===null||typeof template==='number');
  if(typeof value==='string')return value.length<=8192&&(template===null||typeof template==='string');
