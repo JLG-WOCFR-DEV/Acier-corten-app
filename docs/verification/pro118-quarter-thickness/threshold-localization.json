@@ -1,0 +1,21 @@
+{
+  "scope": "threshold localization on common CSV positions; no new solver",
+  "study_sha256": "fe54b58c26d8d55b0189909db78bc8d1b0a724f93493ff50db06bb981bdb772a",
+  "phases": [
+    {
+      "phase": "loaded",
+      "common_nodes": 28913,
+      "nodes_above_one_percent": 0,
+      "by_region": {}
+    },
+    {
+      "phase": "unloaded",
+      "common_nodes": 28913,
+      "nodes_above_one_percent": 3157,
+      "by_region": {
+        "edge_band": 60,
+        "interior": 3097
+      }
+    }
+  ]
+}
