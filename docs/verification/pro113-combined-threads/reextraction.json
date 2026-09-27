@@ -1,0 +1,19 @@
+{
+  "solver_runs": 0,
+  "study_sha256": "bd9bed0fccf42eb3c1b2fda95a7a39f58127f790d564dfd3676ea73995be85d4",
+  "candidate_reextracted": true,
+  "surface_reextracted": true,
+  "node_count": 25029,
+  "element_count": 5408,
+  "gauss_points_per_phase": [
+    146016,
+    146016
+  ],
+  "force_error": 3.049488088408775e-08,
+  "moment_error": 1.21474026097293e-10,
+  "increments": {
+    "count": 80,
+    "max_actual_step": 0.025
+  },
+  "scope": "re-extraction with the same field parsers; CSV extrema independently recomputed in verification.json"
+}

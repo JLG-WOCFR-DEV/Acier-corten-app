@@ -1,0 +1,9 @@
+{
+  "files_sha256": {
+    "scripts/plot_plate_surface.py": "739380331d3822100cf74c55bde9ebe3d423ac8cf3b325c30ca446768faefb56",
+    "artifacts/pro113-combined-threads-2026-09-27/interior/surface.json": "7ab34315ef021ed43aa326ae1a50b9f62fea2f3a8ad934ef122777f0ab41e9cc",
+    "docs/verification/pro113-combined-threads/loaded-unloaded-surface.png": "a41b0c3e2f875dbe03dc3a6c01ed4bd2b926743475fe2844ed4ac22ccc3058a3"
+  },
+  "scope": "diagnostic figure, actual nodal displacements; loaded x20 and unloaded x200; colors show UZ, not stress",
+  "runtime": "artifacts/pro88-plot-runtime/bin/python"
+}
