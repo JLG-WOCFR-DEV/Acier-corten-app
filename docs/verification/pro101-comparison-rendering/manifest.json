@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "files": {
+    "before.log": "69697f08ee2801ad68003a8cf93dbdb17cff787a1cb16a0b0f8f2574f587786f",
+    "after.log": "7b53bc6f2818b0379411b124741307eb624de51f8943802fbc079a7358eac0b2",
+    "legacy-packages.json": "3899211b83b29e64524f783c061042394aa2cf970b164e7ba4dbeb01a9400a2d",
+    "install.log": "8efc8178afab57584c5b5c861eb8891cd9b6016cd847910867d96ab50caea8d0",
+    "installed-verification.json": "0664f903bb087719ad5c1b8d97174cbd91cf3df6782f35b48da364c3240dbc78"
+  }
+}

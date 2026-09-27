@@ -1,0 +1,32 @@
+[
+  {
+    "path": "artifacts/pro87-installed-2026-09-27/package-moved",
+    "inspection": {
+      "status": "verified",
+      "kind": "ProjectComparisonPackage",
+      "compatible": true,
+      "calculations": 2,
+      "files": 75,
+      "qualification_status": "not_evaluated",
+      "purpose": "review_only_not_approved_for_manufacturing"
+    },
+    "all_files_unchanged": true,
+    "files": 76,
+    "manifest_sha256": "6db1c397c27f4ea2f0bc1d67cffbf8bd6696db4c56ec6db043896dcbb6385d8e"
+  },
+  {
+    "path": "artifacts/pro87-installed-2026-09-27-r2/package-moved",
+    "inspection": {
+      "status": "verified",
+      "kind": "ProjectComparisonPackage",
+      "compatible": true,
+      "calculations": 2,
+      "files": 75,
+      "qualification_status": "not_evaluated",
+      "purpose": "review_only_not_approved_for_manufacturing"
+    },
+    "all_files_unchanged": true,
+    "files": 76,
+    "manifest_sha256": "db69cabffdd7b2b5f005e8c46c17276fd0163bd0ea6aa40aa3b5c730ac7a7013"
+  }
+]

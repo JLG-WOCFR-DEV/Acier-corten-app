@@ -1,0 +1,60 @@
+..............FF                                                         [100%]
+=================================== FAILURES ===================================
+___________ test_refreshed_manifest_cannot_hide_displayed_lies[html] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-21/test_refreshed_manifest_cannot0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x773781acda70>
+channel = 'html'
+
+    @pytest.mark.parametrize('channel',['html','csv'])
+    def test_refreshed_manifest_cannot_hide_displayed_lies(tmp_path,monkeypatch,channel):
+        a=calculate(tmp_path/'a',monkeypatch);b=calculate(tmp_path/'b',monkeypatch)
+        dest=tmp_path/'package';package.export_package(*selections(a,b),str(dest))
+        if channel=='html':
+            page=dest/'index.html';text=page.read_text()
+            assert 'Critères enregistrés satisfaits' in text
+            page.write_text(text.replace('Critères enregistrés satisfaits','Non convergée',1))
+            assert 'Non convergée' in page.read_text()
+        else:
+            rows=(dest/'metrics.csv').read_text().splitlines()
+            cells=rows[1].split(',')
+            assert cells[1] != '999999'
+            cells[1]='999999';rows[1]=','.join(cells)
+            (dest/'metrics.csv').write_text('\n'.join(rows)+'\n')
+        manifest(dest)  # A renewed inventory must not hide a lie in the page or the CSV.
+>       with pytest.raises(InputError):package.inspect_package(dest)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+artifacts/pro101-grok-review/test_grok_proposal.py:138: Failed
+___________ test_refreshed_manifest_cannot_hide_displayed_lies[csv] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-21/test_refreshed_manifest_cannot1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x773781accd60>
+channel = 'csv'
+
+    @pytest.mark.parametrize('channel',['html','csv'])
+    def test_refreshed_manifest_cannot_hide_displayed_lies(tmp_path,monkeypatch,channel):
+        a=calculate(tmp_path/'a',monkeypatch);b=calculate(tmp_path/'b',monkeypatch)
+        dest=tmp_path/'package';package.export_package(*selections(a,b),str(dest))
+        if channel=='html':
+            page=dest/'index.html';text=page.read_text()
+            assert 'Critères enregistrés satisfaits' in text
+            page.write_text(text.replace('Critères enregistrés satisfaits','Non convergée',1))
+            assert 'Non convergée' in page.read_text()
+        else:
+            rows=(dest/'metrics.csv').read_text().splitlines()
+            cells=rows[1].split(',')
+            assert cells[1] != '999999'
+            cells[1]='999999';rows[1]=','.join(cells)
+            (dest/'metrics.csv').write_text('\n'.join(rows)+'\n')
+        manifest(dest)  # A renewed inventory must not hide a lie in the page or the CSV.
+>       with pytest.raises(InputError):package.inspect_package(dest)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+artifacts/pro101-grok-review/test_grok_proposal.py:138: Failed
+=========================== short test summary info ============================
+FAILED artifacts/pro101-grok-review/test_grok_proposal.py::test_refreshed_manifest_cannot_hide_displayed_lies[html]
+FAILED artifacts/pro101-grok-review/test_grok_proposal.py::test_refreshed_manifest_cannot_hide_displayed_lies[csv]
+2 failed, 14 passed in 2.24s

@@ -2,7 +2,7 @@
 
 Ce document sert de point d’entrée pour la prochaine tâche. Les roadmaps définissent toujours le périmètre ; les anciens bilans décrivent leur date de livraison, pas nécessairement les limites actuelles. **Le pilote professionnel n’est pas déclaré terminé. Mac est exclu de la suite demandée.**
 
-Référence applicative : [PRO99 — panne graphique](docs/implementation/PRO99_WEBGL_CONTROLS.md), installation `release-702a42344ea343a4`. Le profil atelier PRO96 est conservé. Validation ciblée PRO96 : 48 tests Python et 85 frontend ; [vérification globale actuelle PRO98](docs/verification/pro98-integration/verification.json) : 616 tests Python et 85 frontend réussis (1 ignoré, 12 exclus côté Python), sans nouvelle exécution solveur.
+Référence applicative : [PRO101 — cohérence des exports](docs/implementation/PRO101_COMPARISON_PRESENTATION.md), installation `release-6a59cb4ef75c45d7`. Le correctif graphique PRO99 est conservé. Le profil atelier PRO96 est conservé. Validation ciblée PRO96 : 48 tests Python et 85 frontend ; [vérification globale actuelle PRO98](docs/verification/pro98-integration/verification.json) : 616 tests Python et 85 frontend réussis (1 ignoré, 12 exclus côté Python), sans nouvelle exécution solveur.
 
 ## Ce qui est présent et ce qui manque
 
@@ -36,7 +36,7 @@ Référence applicative : [PRO99 — panne graphique](docs/implementation/PRO99_
 | PRO-4.1 — récupération | [Réglages](docs/implementation/PRO4_RECOVERY_2026-09-25.md) et [noms PRO70](docs/implementation/PRO70_NAME_RECOVERY_2026-09-25.md) présents | Les saisies locales non appliquées ne voyagent pas dans le ZIP ; recette native |
 | PRO-4.2 — variantes | Noms/historique, [copies indépendantes](docs/implementation/PRO84_PROJECT_VARIANTS.md), [comparaison des réglages](docs/implementation/PRO85_PROJECT_COMPARISON.md) | Recette native des mutations |
 | PRO-4.3 — erreurs | Causes structurées, diagnostic des capacités et identité installée, PRO80/90 | Recette native des pannes et de la reprise |
-| PRO-4.4 — dossier autonome | Plan coté, pièces, matière et quantités ; [PRO94](docs/implementation/PRO94_REVIEW_COMPLETENESS.md), [export de comparaison PRO87](docs/implementation/PRO87_COMPARISON_EXPORT.md) | Recette du clic d’export ; quantités finales atelier non définies |
+| PRO-4.4 — dossier autonome | Plan coté, pièces, matière et quantités ; [PRO94](docs/implementation/PRO94_REVIEW_COMPLETENESS.md), [export de comparaison PRO87](docs/implementation/PRO87_COMPARISON_EXPORT.md) et [présentations contrôlées PRO101](docs/implementation/PRO101_COMPARISON_PRESENTATION.md) | Recette du clic d’export ; quantités finales atelier non définies |
 | PRO-4.5 — profil atelier | [PRO96](docs/implementation/PRO96_WORKSHOP_PROFILE.md) : dix rubriques, sources/dates/personnes, confirmations déclarées, historique, formulaire et export versionné ; sauvegarde/restauration installée vérifiée | Règles réelles à obtenir de l’atelier ; recette Tauri. Aucun seuil géométrique ou mécanique modifié automatiquement |
 | PRO-5.1 — Linux | Worker autonome, installation et CLI contrôlés | **Parcours graphique natif complet non exécuté** |
 | PRO-5.2 — mises à jour | Sauvegardes/restauration, retour de version et [reprise après interruption PRO91](docs/implementation/PRO91_RELEASE_INTERRUPTION.md) | Migrations vers de futurs schémas à définir quand ils existent ; parcours GUI |
@@ -60,10 +60,12 @@ Les fonctions de recettes/retouches sont présentes dans `recipe.py` et l’édi
 1. **Profil atelier — données métier** : outils de saisie et export livrés par PRO96 ; obtenir les règles réelles et leur provenance, puis recette avec l’atelier. Ne pas remplacer les données manquantes par les fixtures fictives.
 2. **Recette Linux — Sol medium prévu**, quand l’interaction native est disponible : bibliothèque → paramètres → import/analyse → calcul explicite → 3D → export → sauvegarde/réouverture. Utiliser les résultats existants pour les vérifications qui ne nécessitent pas de nouveau calcul. Tester les sondes PRO93 avec WebGL actif.
 3. **Accessibilité — Sol medium prévu** : lecteur d’écran et zoom 200 % réels, puis corrections observées.
-4. **Non-linéaire — Sol high prévu** : la relecture PRO97 confirme 1,649 % sur 7 565 positions communes. Le [diagnostic intérieur PRO100](docs/implementation/PRO100_INTERIOR_DIAGNOSTIC.md) est préparé, testé et lancé (un calcul, 900 s maximum) ; résultat à examiner. La sensibilité Z de 0,683 % ne supprime pas le refus des bords.
+4. **Non-linéaire — Sol high prévu** : la relecture PRO97 confirme 1,649 % sur 7 565 positions communes. Le [diagnostic intérieur PRO100](docs/implementation/PRO100_INTERIOR_DIAGNOSTIC.md) est terminé et relu : 0,628 % sous charge, 0,363 % après décharge sur les positions communes, à bords PRO79 fixes. Ce diagnostic ne clôt pas la convergence globale. La sensibilité Z de 0,683 % ne supprime pas le refus des bords.
 5. **SSH — Sol high prévu** : recette sur la cible fournie/configurée, sans service public.
 6. **Qualification — atelier/ingénieur**, Sol pour préparation et analyse : matière, assemblages, charges et essais avant toute promesse de résistance ou durée de vie.
 
 Aucune tâche n’exige Astra d’emblée. Ce tableau ne change pas le modèle de la conversation et ne mesure pas les tokens. Accord explicite reçu pour la mission [GROK_TESTS_PRO87.md](GROK_TESTS_PRO87.md), transmise via Ghostty le 27 septembre. Session `01a0e3ca-bb7b-7683-9603-dec33d9c66ac` : introduction seule au premier lancement, puis reprise bornée de la même session. Aucun résultat de cette revue encore accepté. Voir aussi le [bilan synthétique](docs/implementation/BILAN_APP_2026-09-27.md).
 
 Reprise Ghostty interactive ouverte après annulation de la commande terminal en mode non interactif. Modèle observé lors de cette reprise : `grok-4.7-build`. Les éventuelles permissions du CLI sont visibles dans Ghostty. Aucun test livré ou accepté à ce stade ; preuve de transmission : `docs/verification/pro87-grok-tests/dispatch.json`.
+
+Revue Grok PRO87 : deux régressions proposées dans la session ont été reproduites puis intégrées par Codex dans PRO101 (HTML/CSV incohérents malgré inventaire renouvelé). La mission complète de Grok et son appel d’écriture restent distincts de cette intégration partielle.

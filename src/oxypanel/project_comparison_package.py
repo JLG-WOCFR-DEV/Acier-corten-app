@@ -77,10 +77,7 @@ def export_package(left, right, destination):
             row['case'] = {**row['case'],'source':chr(65+index)+'/geometry.wkt'}
         write_json(dest/'comparison.json',exported)
         with (dest/'metrics.csv').open('w',newline='',encoding='utf-8') as file:
-            writer = csv.writer(file);writer.writerow(['Grandeur','A','B','B moins A'])
-            for key,label in COLUMNS:
-                writer.writerow([label,*[r['metrics'][key] for r in exported['results']],
-                                 exported['delta_b_minus_a'][key] if exported['compatible'] else ''])
+            csv.writer(file).writerows(_metric_rows_v1(exported))
         write_index(dest,exported)
         write_json(dest/'manifest.json',{'schema_version':1,'files':_inventory(dest)})
         inspected = _inspect(dest,allow_incomplete=True)
@@ -139,17 +136,41 @@ def _inspect(root,allow_incomplete=False):
     delta = {key:b['metrics'][key]-a['metrics'][key] for key in a['metrics']} if not differences else None
     if data['differences']!=differences or data['compatible']!= (not differences) or data['delta_b_minus_a']!=delta:
         raise InputError('Conclusion de comparaison incohérente')
+    # The v1 presentation is frozen alongside its schema. Future presentation
+    # changes must retain this renderer for old packages or introduce a new version.
+    with (root/'metrics.csv').open(newline='',encoding='utf-8') as stream:
+        actual_rows=list(csv.reader(stream))
+    expected_rows=[[str(value) for value in row] for row in _metric_rows_v1(data)]
+    if actual_rows!=expected_rows:
+        raise InputError('Tableau CSV incohérent avec les résultats vérifiés')
+    page=(root/'index.html').read_text(encoding='utf-8')
+    if page not in (_render_index_v1(data),_render_index_v1(data,legacy=True)):
+        raise InputError('Rapport HTML incohérent avec les résultats vérifiés')
     return {'status':'verified','kind':KIND,'compatible':not differences,'calculations':2,
             'files':len(tracked['files']),'qualification_status':'not_evaluated','purpose':data['purpose']}
 
 
+def _metric_rows_v1(data):
+    return [['Grandeur','A','B','B moins A']]+[
+        [label,*[r['metrics'][key] for r in data['results']],
+         data['delta_b_minus_a'][key] if data['compatible'] else '']
+        for key,label in COLUMNS]
+
+
 def write_index(root,data):
+    (root/'index.html').write_text(_render_index_v1(data),encoding='utf-8')
+
+
+def _render_index_v1(data,*,legacy=False):
     esc = lambda value:html.escape(str(value),quote=True)
     fmt = lambda value:format(value,'.6g').replace('.',',')
     a,b = data['results']
     statuses = {'satisfactory':'Critères enregistrés satisfaits', 'not_converged':'Non convergée', 'insufficient':'Insuffisante', 'not_evaluated':'Non évaluée'}
     supports = {'clamped_bottom':'Bord inférieur encastré', 'clamped_perimeter':'Pourtour encastré', 'simply_supported_perimeter':'Pourtour simplement appuyé'}
+    if legacy:statuses={};supports={}
     headers = ''.join('<th scope="col">'+side+' · calcul à '+fmt(row['thickness_mm'])+' mm</th>' for side,row in zip(('A','B'),(a,b)))
+    table_head='<tr><th scope="col">Grandeur</th>'+headers+'<th scope="col">B − A</th></tr>'
+    if legacy:table_head='<tr><th>Grandeur</th><th>A</th><th>B</th><th>B − A</th></tr>'
     rows = ''.join('<tr><th scope="row">'+label+'</th>'+''.join('<td>'+fmt(row['metrics'][key])+'</td>' for row in (a,b))+
                    '<td>'+(fmt(data['delta_b_minus_a'][key]) if data['compatible'] else 'Non comparé')+'</td></tr>' for key,label in COLUMNS)
     cards = []
@@ -158,11 +179,11 @@ def write_index(root,data):
         cards.append(f'''<section><h2>{side} · {esc(row['name'])}</h2><img src="{side}/geometry.svg" alt="Géométrie calculée du panneau {side}"><p>{fmt(case['width_mm'])} × {fmt(case['height_mm'])} mm · épaisseur calculée {fmt(case['thickness_mm'])} mm</p>
 <p>Calcul <code>{esc(row['id'])}</code> · panneau {row['panel']} · {esc(row['solver'])}<br>Révision <code>{esc(row['revision'])}</code> · {'Configuration courante lors de l’export' if row['current'] else 'Calcul historique ; réglages du projet modifiés'}</p>
 <p>{'Étude de convergence' if row['study'] else 'Calcul isolé, convergence non étudiée'} · état numérique enregistré : <strong>{esc(statuses.get(row['numerical_status'],row['numerical_status']))}</strong></p>
-<p>Matière : {esc(material['name'])} · E {fmt(material['E_MPa'])} MPa · ν {fmt(material['poisson'])} · ρ {fmt(material['density_kg_m3'])} kg/m³<br>Appuis : {esc(supports.get(case['support'],case['support']))}<br>Pression signée : {fmt(loads['pressure_MPa'])} MPa · gravité X/Y/Z : {' ; '.join(fmt(value) for value in loads['gravity_m_s2'])} m/s²</p>
+<p>Matière : {esc(material['name'])} · E {fmt(material['E_MPa'])} MPa · ν {fmt(material['poisson'])} · ρ {fmt(material['density_kg_m3'])} kg/m³<br>Appuis : {esc(supports.get(case['support'],case['support']))}<br>Pression signée : {fmt(loads['pressure_MPa'])} MPa · gravité X/Y/Z : {esc(tuple(loads['gravity_m_s2'])) if legacy else ' ; '.join(fmt(value) for value in loads['gravity_m_s2'])} m/s²</p>
 <p>Méthode de contraintes : {esc(row['stress_method'])}</p><p><a href="{side}/case.json">Cas transportable</a> · <a href="{side}/geometry.wkt">Géométrie exacte</a> · <a href="{side}/result/{'study.json' if row['study'] else 'run.json'}">Résultat et état numérique</a> · <a href="{side}/result/manifest.json">Preuves du calcul</a></p><details><summary>Toutes les hypothèses calculées</summary><pre>{esc(json.dumps(case,ensure_ascii=False,indent=2))}</pre></details></section>''')
     reasons = '<ul>'+''.join('<li>'+esc(reason)+'</li>' for reason in data['differences'])+'</ul>' if data['differences'] else '<p>Contextes compatibles pour cette lecture ; les écarts restent descriptifs.</p>'
-    (root/'index.html').write_text(f'''<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comparaison — {esc(a['name'])} / {esc(b['name'])}</title>
+    return f'''<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comparaison — {esc(a['name'])} / {esc(b['name'])}</title>
 <style>*{{box-sizing:border-box}}body{{margin:0;background:#f3f2eb;color:#303630;font:15px/1.6 system-ui,sans-serif}}main{{max-width:1150px;margin:auto;padding:30px 24px}}h1{{font-size:30px;line-height:1.25}}h2{{font-size:20px}}.notice{{padding:16px;background:#fff0d5;border-left:4px solid #985b35}}.pair{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}section{{min-width:0}}img{{width:100%;height:280px;object-fit:contain;background:#fffefb;padding:16px}}.scroll{{overflow:auto}}table{{width:100%;border-collapse:collapse;background:#fffefb}}th,td{{padding:12px;text-align:left;border-bottom:1px solid #d4d8ce}}a{{color:#743e25}}code,pre{{overflow-wrap:anywhere;font-size:12px}}pre{{white-space:pre-wrap}}p{{overflow-wrap:anywhere}}@media(max-width:760px){{.pair{{grid-template-columns:1fr}}table{{min-width:550px}}}}@media print{{body{{background:white}}main{{padding:0}}section{{break-inside:avoid}}}}</style></head><body><main>
 <p>ACIER CORTEN · COMPARAISON CONSERVÉE</p><h1>{esc(a['name'])}<br>et {esc(b['name'])}</h1><p class="notice">Dossier de revue, sans accord de fabrication. Qualification physique non évaluée. Un calcul terminé ne prouve pas sa convergence ; les contraintes ne prédisent pas à elles seules le pli permanent.</p>
-<h2>Résultats sélectionnés</h2><p>Poids de référence à 9,80665 m/s², hors cadre et fixations. B − A compare des valeurs calculées, pas la précision des solveurs.</p>{reasons}<div class="scroll" tabindex="0" role="region" aria-label="Tableau des résultats"><table><thead><tr><th scope="col">Grandeur</th>{headers}<th scope="col">B − A</th></tr></thead><tbody>{rows}</tbody></table></div>
-<div class="pair">{''.join(cards)}</div><h2>Lecture hors application</h2><p>Déplacer tout ce dossier et ouvrir index.html. Les silhouettes représentent la géométrie non déformée ; aucune couleur de contrainte n’est reconstruite dans ce rapport. Les champs numériques originaux sont conservés avec leurs manifestes.</p><p><a href="comparison.json">Comparaison JSON</a> · <a href="metrics.csv">Valeurs CSV</a> · <a href="manifest.json">Inventaire et empreintes</a></p><p>Contrôle par le worker : <code>acier-corten comparison-inspect --package DOSSIER</code>. Les empreintes détectent une modification ; elles ne constituent pas une signature de qualification.</p></main></body></html>''',encoding='utf-8')
+<h2>Résultats sélectionnés</h2><p>Poids de référence à 9,80665 m/s², hors cadre et fixations. B − A compare des valeurs calculées, pas la précision des solveurs.</p>{reasons}<div class="scroll" tabindex="0" role="region" aria-label="Tableau des résultats"><table><thead>{table_head}</thead><tbody>{rows}</tbody></table></div>
+<div class="pair">{''.join(cards)}</div><h2>Lecture hors application</h2><p>Déplacer tout ce dossier et ouvrir index.html. Les silhouettes représentent la géométrie non déformée ; aucune couleur de contrainte n’est reconstruite dans ce rapport. Les champs numériques originaux sont conservés avec leurs manifestes.</p><p><a href="comparison.json">Comparaison JSON</a> · <a href="metrics.csv">Valeurs CSV</a> · <a href="manifest.json">Inventaire et empreintes</a></p><p>Contrôle par le worker : <code>acier-corten comparison-inspect --package DOSSIER</code>. Les empreintes détectent une modification ; elles ne constituent pas une signature de qualification.</p></main></body></html>'''
