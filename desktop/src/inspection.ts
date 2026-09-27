@@ -106,6 +106,32 @@ export function clipKeeps(spec: {normal: Point3; constant: number}, point: Point
   return spec.normal[0] * point[0] + spec.normal[1] * point[1] + spec.normal[2] * point[2] + spec.constant >= -1e-9;
 }
 
+export function firstVisibleHit<T extends {point:{x:number;y:number;z:number}}>(hits:T[],spec:{normal:Point3;constant:number}):T|undefined {
+  // Raycaster returns distance-sorted hits but does not apply material clipping.
+  return hits.find(hit=>clipKeeps(spec,[hit.point.x,hit.point.y,hit.point.z]));
+}
+
+type ProbePointer={pointerId:number;button:number;clientX:number;clientY:number};
+export function createProbeGesture(pick:(x:number,y:number)=>void){
+  let down:{pointerId:number;x:number;y:number;moved:boolean}|null=null;
+  const cancel=()=>{down=null;};
+  return {
+    press(event:ProbePointer){
+      down=event.button===0&&!down?{pointerId:event.pointerId,x:event.clientX,y:event.clientY,moved:false}:null;
+    },
+    move(event:ProbePointer){
+      if(down&&event.pointerId===down.pointerId&&Math.hypot(event.clientX-down.x,event.clientY-down.y)>4)down.moved=true;
+    },
+    release(event:ProbePointer){
+      const start=down;cancel();
+      if(!start||event.pointerId!==start.pointerId||event.button!==0||start.moved||Math.hypot(event.clientX-start.x,event.clientY-start.y)>4)return;
+      // Read at release, including touch/clicks with no preceding hover event.
+      pick(event.clientX,event.clientY);
+    },
+    cancel,
+  };
+}
+
 function barycentric(point: [number, number], a: Point3, b: Point3, c: Point3): [number, number, number] | null {
   const denominator = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
   if (Math.abs(denominator) < 1e-12) return null;

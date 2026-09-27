@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {resultGeometry} from '../src/plateGeometry.ts';
-import {captureLayout,clipKeeps,clipSpecification,deformedBounds,formatProbe,frameDistance,inspectionFilename,inspectionRecord,parseViewPreference,probeFromVertices,probeMesh,serializeViewPreference,viewPose} from '../src/inspection.ts';
+import {captureLayout,clipKeeps,clipSpecification,createProbeGesture,deformedBounds,firstVisibleHit,formatProbe,frameDistance,inspectionFilename,inspectionRecord,parseViewPreference,probeFromVertices,probeMesh,serializeViewPreference,viewPose} from '../src/inspection.ts';
 
 const triangle = {
   kind: 'result', panel: 1, current: true, revision_id: 'rev-3', run_id: 'run-a', width_mm: 10, height_mm: 10, thickness_mm: 2,
@@ -11,6 +11,57 @@ const triangle = {
   displacements_mm: [[0, 0, 0], [0, 0, 10], [0, 0, 20]],
   stress: {location: 'node_faces', top_MPa: [4, 8, 12], bottom_MPa: [1, 2, 3], max_MPa: 12, display_method: 'Faces DKT de test', units: 'MPa'},
 };
+
+test('a clipped front face cannot hide the visible rear face from the probe',()=>{
+ const flat={...triangle,displacements_mm:triangle.displacements_mm.map(()=>[0,0,0])};
+ const built=resultGeometry(flat),material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
+ const mesh=new THREE.Mesh(built.faces,material);mesh.updateMatrixWorld();
+ const ray=new THREE.Raycaster(new THREE.Vector3(-3,-2,10),new THREE.Vector3(0,0,-1));
+ const hits=ray.intersectObject(mesh);
+ assert.equal(hits[0].point.z,1); // Rendering clips this point, raycasting alone does not.
+ const spec=clipSpecification(deformedBounds(flat,0),'z',.5);
+ const hit=firstVisibleHit(hits,spec);
+ assert.equal(hit.point.z,-1);
+ assert.equal(built.faces.getAttribute('faceSign').getX(hit.face.a),-1);
+ const position=built.faces.getAttribute('position'),nodes=built.faces.getAttribute('node'),face=hit.face;
+ const weights=new THREE.Vector3();
+ THREE.Triangle.getBarycoord(hit.point,...[face.a,face.b,face.c].map(i=>new THREE.Vector3().fromBufferAttribute(position,i)),weights);
+ const value=probeFromVertices(flat,built.faces.getAttribute('element').getX(face.a),-1,weights.toArray(),[nodes.getX(face.a),nodes.getX(face.b),nodes.getX(face.c)]);
+ assert.equal(value.covered,true);
+ assert.ok(Math.abs(value.von_mises_MPa-1.8)<1e-6);
+ assert.equal(firstVisibleHit(hits,{normal:[0,0,-1],constant:-2}),undefined);
+ built.faces.dispose();built.walls.dispose();material.dispose();
+});
+
+test('probe release samples the click position without relying on a preceding hover',()=>{
+ const reads=[],committed=[];
+ const gesture=createProbeGesture((x,y)=>{reads.push([x,y]);committed.push(x+y);});
+ const event=(x,y,extra={})=>({clientX:x,clientY:y,button:0,pointerId:7,...extra});
+ gesture.press(event(10,20));gesture.release(event(11,21));
+ assert.deepEqual(reads,[[11,21]]);assert.deepEqual(committed,[32]);
+ gesture.release(event(11,21)); // Stray release cannot create another reading.
+ gesture.press(event(10,20));gesture.move(event(20,20));gesture.release(event(10,20));
+ gesture.press(event(10,20));gesture.cancel();gesture.release(event(10,20));
+ gesture.press(event(10,20));gesture.release(event(30,20));
+ gesture.press(event(10,20,{button:2}));gesture.release(event(10,20,{button:2}));
+ gesture.press(event(10,20));gesture.release(event(10,20,{pointerId:8}));
+ assert.equal(reads.length,1);
+ gesture.press(event(12,25));gesture.release(event(12,25));
+ assert.deepEqual(reads.at(-1),[12,25]);
+});
+
+test('picking respects clipping in rendered coordinates for each axis and amplification',()=>{
+ const bounds=deformedBounds(triangle,10);
+ for(const axis of ['x','y','z']){
+  const spec=clipSpecification(bounds,axis,.5),i=['x','y','z'].indexOf(axis);
+  const point=[0,0,0];point[i]=spec.position_mm+1;
+  const hidden={point:{x:point[0],y:point[1],z:point[2]}};
+  point[i]=spec.position_mm-1;
+  const visible={point:{x:point[0],y:point[1],z:point[2]}};
+  assert.equal(firstVisibleHit([hidden,visible],spec),visible);
+  assert.equal(firstVisibleHit([],spec),undefined);
+ }
+});
 
 test('a vertex and the known interior point match the linear shell weights', () => {
   const vertex = probeMesh(triangle, [0, 0], 1);

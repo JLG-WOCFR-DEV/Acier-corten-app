@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "python": {
+    "version": "3.14.7",
+    "executable": "/home/legoussejerome/.local/opt/acier-corten/releases/release-eee992e487434fc7/lib/acier-corten/bin/python",
+    "supported": true
+  },
+  "host": {
+    "system": "Linux",
+    "architecture": "x86_64"
+  },
+  "worker_runtime": {
+    "version": "0.1.0",
+    "package": "/home/legoussejerome/.local/opt/acier-corten/releases/release-eee992e487434fc7/lib/acier-corten/lib/python3.14/site-packages/oxypanel",
+    "environment": "/home/legoussejerome/.local/opt/acier-corten/releases/release-eee992e487434fc7/lib/acier-corten",
+    "executable": "/home/legoussejerome/.local/opt/acier-corten/releases/release-eee992e487434fc7/lib/acier-corten/bin/python",
+    "state": "verified",
+    "release_id": "release-eee992e487434fc7",
+    "root": "/home/legoussejerome/.local/opt/acier-corten/releases/release-eee992e487434fc7",
+    "expected_desktop": "/home/legoussejerome/.local/opt/acier-corten/releases/release-eee992e487434fc7/bin/acier-corten-desktop.bin"
+  },
+  "gmsh": {
+    "available": true,
+    "detail": "4.15.2"
+  },
+  "docker": {
+    "available": true,
+    "detail": "linux/x86_64"
+  },
+  "solvers": {
+    "aster": {
+      "image": "simvia/code_aster@sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "available": true,
+      "reason": "available",
+      "detail": "linux/amd64 sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435"
+    },
+    "calculix": {
+      "image": "oxypanel-calculix:2.20",
+      "available": true,
+      "reason": "available",
+      "detail": "linux/amd64 sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+    }
+  },
+  "ready_for_geometry": true,
+  "ready_for_meshing": true,
+  "qualification_status": "not_evaluated"
+}

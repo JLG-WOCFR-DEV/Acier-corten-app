@@ -1,0 +1,37 @@
+✖ a clipped front face cannot hide the visible rear face from the probe (3.7549ms)
+✔ a vertex and the known interior point match the linear shell weights (15.33095ms)
+✔ holes and exterior points have no value, and an edge keeps the lowest element (0.33794ms)
+✔ a new mesh does not honour an element index from the previous one (0.301992ms)
+✔ rendered vertex attributes agree with the probe at a corner (1.142022ms)
+✔ clip keeps the low side of a bounded plane and framing includes the deformed depth (0.240335ms)
+✔ named views place the camera on the labelled side, with an explicit top up axis (1.021735ms)
+✔ the annotated capture keeps the legend below the view and names the calculation (1.370876ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29.262169
+
+✖ failing tests:
+
+test at desktop/tests/inspection.test.mjs:15:1
+✖ a clipped front face cannot hide the visible rear face from the probe (3.7549ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== -1
+  
+      at TestContext.<anonymous> (file:///home/legoussejerome/dev/clones/Acier-corten-app/desktop/tests/inspection.test.mjs:24:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: -1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

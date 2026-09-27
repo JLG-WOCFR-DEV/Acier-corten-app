@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {invoke,isTauri} from '@tauri-apps/api/core';
 import {type ViewData,cachedSolidGeometry,resultGeometry,legendGradient,ratioGradient} from './plateGeometry';
-import {type Axis,captureLayout,clipSpecification,deformedBounds,formatProbe,formatSurface,inspectionFilename,inspectionRecord,numericalLabel,parseViewPreference,probeFromVertices,serializeViewPreference,viewPose} from './inspection';
+import {type Axis,captureLayout,clipSpecification,createProbeGesture,deformedBounds,firstVisibleHit,formatProbe,formatSurface,inspectionFilename,inspectionRecord,numericalLabel,parseViewPreference,probeFromVertices,serializeViewPreference,viewPose} from './inspection';
 import {recordDebug} from './debugLog';
 import {WEBGL_LOST,WEBGL_UNAVAILABLE} from './sessionState';
 import AssessmentCard from './ModelAssessment';
@@ -23,7 +23,6 @@ export default function Plate3D({data,unsaved,showContextWarning=true,colorMaxim
  const projectionRef=useRef(preference.current.projection);
  const [showLoads,setShowLoads]=useState(true);
  const [wire,setWire]=useState(false),[fieldState,setFieldState]=useState('stress'),[scaleState,setScaleState]=useState(0),[hover,setHover]=useState(''),[failure,setFailure]=useState(''),[projection,setProjection]=useState<'perspective'|'orthographic'>(preference.current.projection),[clip,setClip]=useState(1),[clipAxis,setClipAxis]=useState<Axis>('z'),[reference,setReference]=useState(false),[probe,setProbe]=useState('');
- const hoverText=useRef('');
  const field=fieldValue??fieldState,scale=amplification??scaleState;
  const setField=(value:string)=>{onField?onField(value):setFieldState(value)};
  const setScale=(value:number)=>{onAmplification?onAmplification(value):setScaleState(value)};
@@ -32,7 +31,7 @@ export default function Plate3D({data,unsaved,showContextWarning=true,colorMaxim
  const latest=useRef<any>({data,field:'stress',scale:0,colorMaximum,clip:1,clipAxis:'z' as Axis,reference:false});
  latest.current={data,field:field==='yield'&&!yieldAllowed?'stress':field,scale,colorMaximum,clip,clipAxis,reference};
  useEffect(()=>{if(amplification===undefined)setScaleState(0);setHover('');},[data,amplification]);
- useEffect(()=>{setProbe('');setHover('');},[data]);
+ useEffect(()=>{setProbe('');setHover('');gfx.current?.cancelProbeGesture?.();},[data,clip,clipAxis,scale]);
  useEffect(()=>{
   const el=host.current!;setFailure('');let renderer:THREE.WebGLRenderer;
   try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch{setFailure(WEBGL_UNAVAILABLE);recordDebug('error',WEBGL_UNAVAILABLE);if(isTauri())void invoke('viewer_diagnostic',{payload:{status:'webgl_unavailable'}}).catch(()=>{});return;}
@@ -61,37 +60,46 @@ export default function Plate3D({data,unsaved,showContextWarning=true,colorMaxim
   controls.addEventListener('change',()=>{state.render();publish();});
   const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);renderer.setSize(w,h);viewCamera.aspect=w/h;viewCamera.updateProjectionMatrix();if(state.active===ortho)fitOrtho();state.render();};
   const observer=new ResizeObserver(resize);observer.observe(el);resize();
-  const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),down={x:0,y:0,moved:false,pressed:false};
+  const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+  const gesture=createProbeGesture((x,y)=>setProbe(sample(x,y)));
+  state.cancelProbeGesture=gesture.cancel;
   let hoverFrame=0;
   function point(event:PointerEvent){
-   if(down.pressed&&Math.hypot(event.clientX-down.x,event.clientY-down.y)>4)down.moved=true;
+   gesture.move(event);
    if(event.buttons)return;
    const clientX=event.clientX,clientY=event.clientY;
    cancelAnimationFrame(hoverFrame);
-   hoverFrame=requestAnimationFrame(()=>sample(clientX,clientY));
+   hoverFrame=requestAnimationFrame(()=>setHover(sample(clientX,clientY)));
   }
   function sample(clientX:number,clientY:number){
    const current=latest.current,colored=state.colored;
-   const rect=renderer.domElement.getBoundingClientRect();mouse.set((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);
+   const rect=renderer.domElement.getBoundingClientRect();
+   const absent='Aucune face de métal visible à cet endroit.';
+   if(!rect.width||!rect.height||clientX<rect.left||clientX>rect.right||clientY<rect.top||clientY>rect.bottom)return absent;
+   mouse.set((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);
    ray.setFromCamera(mouse,state.active);
    const meshes=state.bucket.filter((object:THREE.Object3D)=>object instanceof THREE.Mesh&&(object.userData.role==='face'||object.userData.role==='wall'||object.userData.role==='solid'));
-   const hit=ray.intersectObjects(meshes,false)[0] as THREE.Intersection<THREE.Mesh>|undefined;
-   if(!hit?.face||!hit.object.userData.role){hoverText.current=formatProbe({covered:false});setHover(hoverText.current);return;}
-   if(hit.object.userData.role!=='face'||!colored){hoverText.current=formatSurface(hit.object.userData.role==='wall'?'wall':'geometry');setHover(hoverText.current);return;}
+   const spec={normal:[state.clipPlane.normal.x,state.clipPlane.normal.y,state.clipPlane.normal.z] as [number,number,number],constant:state.clipPlane.constant};
+   const hit=firstVisibleHit(ray.intersectObjects(meshes,false),spec) as THREE.Intersection<THREE.Mesh>|undefined;
+   if(!hit?.face||!hit.object.userData.role)return absent;
+   if(hit.object.userData.role!=='face'||!colored)return formatSurface(hit.object.userData.role==='wall'?'wall':'geometry');
    const geometry=colored.geometry,face=hit.face,positions=geometry.getAttribute('position');
    const a=new THREE.Vector3().fromBufferAttribute(positions,face.a),b=new THREE.Vector3().fromBufferAttribute(positions,face.b),c=new THREE.Vector3().fromBufferAttribute(positions,face.c),weights=new THREE.Vector3();
    THREE.Triangle.getBarycoord(hit.point,a,b,c,weights);
    const nodes=geometry.getAttribute('node');
    const reading=probeFromVertices(current.data,geometry.getAttribute('element').getX(face.a),geometry.getAttribute('faceSign').getX(face.a)>0?1:-1,[weights.x,weights.y,weights.z],[nodes.getX(face.a),nodes.getX(face.b),nodes.getX(face.c)]);
-   hoverText.current=formatProbe(reading);setHover(hoverText.current);
+   return formatProbe(reading);
   }
-  function press(event:PointerEvent){down.x=event.clientX;down.y=event.clientY;down.moved=false;down.pressed=true;}
-  function keep(event:PointerEvent){down.pressed=false;if(event.button!==0||down.moved)return;setProbe(hoverText.current||formatProbe({covered:false}));}
+  function press(event:PointerEvent){cancelAnimationFrame(hoverFrame);gesture.press(event);}
+  function keep(event:PointerEvent){cancelAnimationFrame(hoverFrame);gesture.release(event);}
+  function cancel(){cancelAnimationFrame(hoverFrame);gesture.cancel();setHover('');}
   let closing=false;
-  const leave=()=>setHover(''),lost=(event:Event)=>{if(closing)return;event.preventDefault();setFailure(WEBGL_LOST);recordDebug('error',WEBGL_LOST);};
+  const leave=()=>{cancelAnimationFrame(hoverFrame);setHover('');},lost=(event:Event)=>{if(closing)return;cancel();event.preventDefault();setFailure(WEBGL_LOST);recordDebug('error',WEBGL_LOST);};
   renderer.domElement.addEventListener('pointerdown',press);renderer.domElement.addEventListener('pointermove',point);renderer.domElement.addEventListener('pointerleave',leave);renderer.domElement.addEventListener('pointerup',keep);renderer.domElement.addEventListener('webglcontextlost',lost);
+  renderer.domElement.addEventListener('pointercancel',cancel);
   return()=>{closing=true;cancelAnimationFrame(hoverFrame);observer.disconnect();controls.dispose();actions.current=undefined;gfx.current=null;
    renderer.domElement.removeEventListener('pointerdown',press);renderer.domElement.removeEventListener('pointermove',point);renderer.domElement.removeEventListener('pointerleave',leave);renderer.domElement.removeEventListener('pointerup',keep);renderer.domElement.removeEventListener('webglcontextlost',lost);
+   renderer.domElement.removeEventListener('pointercancel',cancel);
    for(const object of state.bucket)object.traverse((mesh:any)=>{mesh.geometry?.dispose();const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];for(const material of materials)if(material&&![metal,mapMaterial,referenceMaterial].includes(material))material.dispose();});
    metal.dispose();mapMaterial.dispose();referenceMaterial.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
  },[]);
@@ -171,9 +179,9 @@ export default function Plate3D({data,unsaved,showContextWarning=true,colorMaxim
   <AssessmentCard value={data.model_assessment} compact/>
   <div className="view3d-controls"><div role="group" aria-label="Orientation de la tôle"><button onClick={()=>actions.current?.camera('iso')}>Iso</button><button onClick={()=>actions.current?.camera('front')}>Face +Z</button><button onClick={()=>actions.current?.camera('back')}>Face −Z</button><button onClick={()=>actions.current?.camera('top')}>Dessus +Y</button><button onClick={()=>actions.current?.camera('side')}>Côté +X</button><button onClick={()=>setProjection(value=>value==='perspective'?'orthographic':'perspective')}>{projection==='perspective'?'Ortho':'Perspective'}</button><button aria-label="Zoom avant" onClick={()=>actions.current?.zoom(.8)}>＋</button><button aria-label="Zoom arrière" onClick={()=>actions.current?.zoom(1.25)}>−</button></div>
   {data.kind==='result'&&<label>Affichage <select aria-label="Champ 3D" value={field==='yield'&&!yieldAllowed?'stress':field} onChange={e=>setField(e.target.value)}><option value="stress">Contraintes · von Mises</option><option value="yield" disabled={!yieldAllowed}>Rapport à la limite élastique</option><option value="metal">Métal</option></select></label>}</div>
-  {data.kind==='result'&&<div className="deformation-controls"><label>Amplification des déplacements <input aria-label="Amplification des déplacements" type="number" min={0} max={1000} step={1} value={scale} onChange={e=>setScale(Math.min(1000,Math.max(0,Number(e.target.value)||0)))}/></label><button onClick={()=>setScale(0)}>Non déformée</button><button onClick={()=>setScale(1)}>Déformée réelle ×1</button><button disabled={!data.max_displacement_mm} onClick={()=>setScale(Math.max(1,Math.min(1000,Math.round(.1*Math.max(data.width_mm,data.height_mm)/(data.max_displacement_mm||1)))))}>Amplifier pour examiner</button></div>}
+  {data.kind==='result'&&<div className="deformation-controls"><label>Amplification des déplacements <input aria-label="Amplification des déplacements" type="number" min={0} max={1000} step={1} value={scale} onChange={e=>setScale(Math.min(1000,Math.max(0,Number(e.target.value)||0)))}/></label><button onClick={()=>setScale(0)}>Non déformée</button><button onClick={()=>setScale(1)}>Déformée réelle ×1</button><button disabled={!data.max_displacement_mm} onClick={()=>setScale(Math.max(1,Math.min(1000,Math.round(.1*Math.max(data.width_mm,data.height_mm)/(data.max_displacement_mm||1)))))}>Amplifier pour examiner</button><button type="button" disabled={!probe} onClick={()=>{setProbe('');setHover('');}}>Effacer la sonde</button></div>}
   {data.kind==='result'&&<div className="load-overlay-control">{data.load_context?.status==='available'?<><label><input type="checkbox" checked={showLoads} onChange={e=>setShowLoads(e.target.checked)}/> Appuis et charges</label><span>Bleu : appuis · violet : pression · noir : poids propre</span><details><summary>Valeurs et conventions</summary><p>{supportNames[data.load_context.support]}. {data.load_context.anchors.length>0&&'Points bleus : blocages supplémentaires dans le plan.'}</p>{data.load_context.anchors.map((a,i)=><p key={i}>Blocage [{a.position_mm.map(fmt).join(' ; ')}] mm : {a.dofs.map(d=>['Ux','Uy','Uz','Rx','Ry','Rz'][d-1]).join(', ')}.</p>)}<p>Pression signée : {fmt(data.load_context.pressure_MPa)} MPa selon +Z, sur le métal restant. Résultante : [{data.load_context.pressure_force_N.map(fmt).join(' ; ')}] N.</p><p>Poids propre appliqué : [{data.load_context.gravity_force_N.map(fmt).join(' ; ')}] N. {data.load_context.gravity_force_N.every(v=>v===0)?'Aucune gravité appliquée.':'Flèche noire : résultante distribuée, pas une force ponctuelle.'}</p><p>Symboles dans la référence non déformée, non coupés par le plan de lecture. Longueurs schématiques, sans échelle de force. Ils ne suivent pas l’amplification de la déformée.</p></details></>:<span>Appuis et charges : {data.load_context?.status==='unavailable'?data.load_context.reason:'données historiques non disponibles.'}</span>}</div>}
-  <div className="view3d-stage"><div ref={host} className="view3d-canvas"/>{failure&&<div role="alert" className="view3d-failure"><p>{failure}</p>{onExit&&<button type="button" onClick={onExit}>Revenir au dessin 2D</button>}</div>}<div className="view3d-caption">{scale===0?'Géométrie non déformée':`Déformée élastique ×${fmt(scale)} · épaisseur réelle`}{reference?' · référence non déformée, pas un pli permanent':''}<br/>{projection==='orthographic'?'Projection orthographique':'Projection perspective'} · mm · X rouge · Y vert · Z bleu</div><div className="view3d-probe" aria-live="polite">{probe||hover||'Glisser : tourner · molette : zoomer · clic : sonde persistante'}</div></div>
+  <div className="view3d-stage"><div ref={host} className="view3d-canvas"/>{failure&&<div role="alert" className="view3d-failure"><p>{failure}</p>{onExit&&<button type="button" onClick={onExit}>Revenir au dessin 2D</button>}</div>}<div className="view3d-caption">{scale===0?'Géométrie non déformée':`Déformée élastique ×${fmt(scale)} · épaisseur réelle`}{reference?' · référence non déformée, pas un pli permanent':''}<br/>{projection==='orthographic'?'Projection orthographique':'Projection perspective'} · mm · X rouge · Y vert · Z bleu</div><div className="view3d-probe" aria-live="polite">{probe?'Sonde mémorisée · '+probe:hover||'Glisser : tourner · molette : zoomer · clic : sonde persistante'}</div></div>
   {data.kind==='result'?<>
    {field!=='yield'&&field!=='metal'&&<div className="stress-legend"><strong>Contrainte équivalente de von Mises · MPa</strong><div style={{background:legendGradient}}/><div className="legend-values"><span>0</span><span>{fmt(shownMax/2)}</span><span>{fmt(shownMax)}</span></div><details><summary>Méthode et échelle</summary><p>{colorMaximum==null?'Échelle locale de cette variante.':`Échelle commune. Maximum calculé de cette variante : ${fmt(physicalMax)} MPa.`} {data.stress?.display_method} Les chants restent en couleur métal.</p></details></div>}
    {field==='yield'&&yieldAllowed&&<div className="stress-legend"><strong>Rapport élastique σVM / limite renseignée · sans unité</strong><div style={{background:ratioGradient}}/><div className="legend-values"><span>0</span><span>1 · limite atteinte</span><span>≥ 2</span></div><details><summary>Méthode et échelle</summary><p>Échelle fixe de 0 à 2, saturée au-delà ; maximum : {fmt(data.model_assessment?.yield.ratio??undefined)}. Cette carte ne prédit pas des zones plastifiées. {data.stress?.display_method}</p></details></div>}

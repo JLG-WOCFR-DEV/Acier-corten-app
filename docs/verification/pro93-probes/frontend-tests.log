@@ -1,0 +1,264 @@
+
+> acier-corten-desktop@0.1.0 test
+> node tests/plateGeometry.test.mjs && node tests/inspection.test.mjs && node tests/variantForm.test.mjs && node tests/panelCoordinates.test.mjs && node tests/commands.test.mjs && node tests/debugLog.test.mjs && node tests/sessionState.test.mjs && node tests/privacyTrials.test.mjs && node tests/motifPresets.test.mjs && node tests/recipeDraft.test.mjs && node tests/correctionGesture.test.mjs && node tests/recoveryActions.test.mjs && node tests/motifCatalog.test.mjs && node tests/resultSummary.test.mjs && node tests/resultDrawing.test.mjs && node tests/loadOverlay.test.mjs && node tests/numericalVerdict.test.mjs && node tests/motifProperties.test.mjs && node tests/settingsRecovery.test.mjs && node tests/actionableError.test.mjs && node tests/variantNameDraft.test.mjs && node tests/machineCapabilities.test.mjs
+
+✔ extrusion preserves the hole, physical thickness and volume (3.823885ms)
+✔ element envelopes stay discontinuous and no wall is added on interior edges (1.233427ms)
+✔ deformation changes coordinates only, preserving stress and actual thickness (0.518212ms)
+✔ distinct DKT faces are retained and zero stress has a finite color (0.451996ms)
+✔ yield ratio colors use supplied strength without changing stress or geometry (0.705727ms)
+✔ a shared color scale changes only colors, including a zero maximum (0.940722ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12.608888
+✔ a clipped front face cannot hide the visible rear face from the probe (4.154321ms)
+✔ probe release samples the click position without relying on a preceding hover (0.934701ms)
+✔ picking respects clipping in rendered coordinates for each axis and amplification (0.260163ms)
+✔ a vertex and the known interior point match the linear shell weights (15.179309ms)
+✔ holes and exterior points have no value, and an edge keeps the lowest element (1.061531ms)
+✔ a new mesh does not honour an element index from the previous one (0.236649ms)
+✔ rendered vertex attributes agree with the probe at a corner (0.312652ms)
+✔ clip keeps the low side of a bounded plane and framing includes the deformed depth (0.21647ms)
+✔ named views place the camera on the labelled side, with an explicit top up axis (1.087079ms)
+✔ the annotated capture keeps the legend below the view and names the calculation (1.433506ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30.74564
+✔ a comparison is displayed only for the requested batch and both selected variants (0.766803ms)
+✔ default thicknesses are the four requested gauges (0.66533ms)
+✔ invalid thickness lists are reported and not repaired (0.218224ms)
+✔ a displayed comparison can be recorded without turning the picture into a result (0.223063ms)
+✔ curves keep only calculated finite points (0.247478ms)
+✔ table cells and curves cannot resurrect scalar values from refused attempts (0.161135ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.05976
+✔ corners and center use SVG Y down and the selected panel (1.1347ms)
+✔ edges and a hole stay on the selected panel when the view is zoomed (0.26939ms)
+✔ zoom and pan stay inside one panel and reject outside points (0.209958ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.095593
+{"extrusion":{"name":"extrusion","milliseconds":[61.568246,30.18503799999999,28.328992],"vertices":64836},"cached":{"name":"extrusion-réutilisée","milliseconds":[25.144768999999997,3.1531439999999975,1.8780679999999847],"vertices":64836},"buffers":{"name":"buffers-contraintes","milliseconds":[23.663242000000025,20.790448999999967,13.544893000000002],"vertices":19200},"field":{"name":"changement-de-champ","milliseconds":[12.724447999999995,9.293447000000015,9.289129000000003],"vertices":19200}}
+✔ two resized inspectors preserve a 340px canvas after reducing the window (0.748157ms)
+✔ search keeps a disabled command and its reason (0.658428ms)
+✔ letter shortcuts ignore text fields and panel widths stay usable (0.252037ms)
+✔ three repetitions profile the dense foliage extrusion and keep the same vertex count (264.299488ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 278.132366
+✔ the debug trace keeps the failure text and drops the oldest lines (1.010534ms)
+✔ recorded events reach a subscriber (0.912068ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.344665
+✔ an unsaved form blocks analysis and calculation without sending the draft (0.714494ms)
+✔ a batch from another panel is not shown under the selected panel (0.64917ms)
+✔ a late 3D answer is kept only for the request still on screen (0.170202ms)
+✔ labels follow the calculated context, including unsaved settings (0.1638ms)
+✔ missing geometry and WebGL explain the fallback instead of waiting (0.191903ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.513615
+✔ the privacy-screen menu keeps the complexity order and a badge for each cut (1.154147ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6.050263
+✔ default motif presets stay in a stable order and name a shipped file (4.933677ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9.150316
+✔ editing a step starts from its own parameters (0.640333ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.568093
+✔ a late preview is dropped when the gesture, tool or panel changes (0.74945ms)
+✔ moves coalesce to one running request and one waiting request (0.135567ms)
+✔ one drag commits once, and a cancelled or outside gesture does not (0.138181ms)
+✔ arrow keys nudge one millimetre in SVG coordinates and stay inside the panel (0.619624ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6.934328
+✔ a structured recovery message names the explicit action (1.114201ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9.468649
+✔ frontend reads the packaged catalog and verifies sources and thumbnails (5.676134ms)
+✔ incomplete or incoherent metadata never enters the gallery (2.676751ms)
+✔ decorative metrics are tied to the exact source and dimensions (1.221805ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14.41985
+✔ old run retains its own mass, thickness, signed applied weight and revision without a 3D scene (1.194984ms)
+✔ failed, truncated or refused calculation cannot resurrect stale values (0.199799ms)
+✔ zero applied gravity differs from missing gravity and reference weight (0.203235ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6.916664
+✔ recorded mesh yields outer and inner rings with SVG Y conversion and no internal edges (0.990296ms)
+✔ missing and nonmanifold meshes are refused without an unrelated geometry fallback (0.17973ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6.347947
+✔ overlay centers X/Y exactly once, preserves signed Z pressure and oriented gravity (1.284383ms)
+✔ zero gravity creates no fake arrow from reference weight, old payload has no inferred symbols (0.211621ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6.204334
+✔ successful isolated calculation never becomes converged or physically qualified (0.881751ms)
+✔ convergence requires completed levels, recorded checks and their actual tolerance (0.282605ms)
+✔ finished but nonconverged and physically exceeded retain independent warnings (0.149263ms)
+✔ failed, unreadable and missing results cannot keep old checks or verdicts (0.151056ms)
+✔ missing and contradictory balance proofs never earn a favorable label (0.181384ms)
+✔ a favorable numerical result leaves missing matter and geometric warnings visible (0.131138ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.354954
+✔ reference area gives total mass for every motif, including triptychs, with linear scaling (0.752636ms)
+✔ invalid selections and stale or missing geometry cannot display a mass (0.239594ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5.888777
+✔ blank numeric edits survive JSON without changing the saved project (1.120132ms)
+✔ saved settings resolve a copy, while foreign versions and malformed structures are refused (0.406911ms)
+✔ material density follows the same normalization as explicit project saving (0.177576ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6.732956
+✔ worker envelope and legacy failures retain original cause without executing its content (0.823621ms)
+✔ import failures and explicit recovery retain distinct guidance (0.276534ms)
+✔ availability failures remain distinct and do not request automatic solver substitution (0.209748ms)
+✔ run diagnostics prioritize integrity and the verified execution state (0.195811ms)
+✔ structured mechanical failures keep causes distinct and never override integrity or success (0.266736ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.068883
+✔ typing survives remount/reload without applying names or changing the saved batch (1.850636ms)
+✔ a changed identity or variant set is a conflict; names actually saved resolve the copy (0.247749ms)
+✔ a late successful request cannot delete newer typing and stale writes are rejected (0.412091ms)
+✔ failed storage writes leave the previous recoverable copy intact (0.226138ms)
+✔ foreign, oversized and malformed copies are refused without deleting them (0.352798ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.863553
+✔ matching version numbers alone do not establish a matching installation (1.141372ms)
+✔ worker failure retains interface identity without inventing capability results (0.987321ms)
+✔ no diagnosis or partial results are unknown, never tool absence (0.251777ms)
+✔ actual unavailable results distinguish Docker, images and architecture (0.484899ms)
+✔ available and unverified probes never inherit a stale failure reason (0.164231ms)
+✔ refresh removes earlier results, coalesces requests and recovers after failure (1.086779ms)
+✔ a rejected diagnosis never restores a prior successful value (0.261756ms)
+✔ invalid payloads and failures after a success do not restore it (0.466494ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11.483075

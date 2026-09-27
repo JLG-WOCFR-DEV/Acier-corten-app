@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "files": {
+    "before.log": "02f58ef1ff1e92a0eabe902c4aaf04586fd22773919f95a21b8cae99edcf99ee",
+    "browser.txt": "5a53f71f6cbd5f579cb0988c9b898c98748b542688c2af9bf507fbe94e056488",
+    "desktop-build.log": "08931f2864c0334640b3f0ab4b5982dc302865883fd1e76fd48bffa2932f2293",
+    "frontend-build.log": "2dfda44edb18cbc12674db292e82ca3b78c53004ea47172b1bc6ecdcc639e650",
+    "frontend-tests.log": "2a59700d08c82ff6120b98926ea75d9b92da4b83b5a45bb061fc5a4af13f75bf",
+    "install.log": "c3604eab4ffa92da81d2796719201c165a49bc243c1145ee60fae7a6cf0d4f1e",
+    "installation.json": "1f4cdf74acfe4a45489fc0fd32712b1bac2627589d1a955da117c972a975e337",
+    "installed-worker.json": "b789558815835343d4d3918b9f21c543e2698712d140f2cceab631f6a2f2e0c7",
+    "verify_installed.py": "c1a8ad291a52dae326444ecc88c0b3f7a900906002762f75f9063e08e5911f07",
+    "webgl-unavailable.png": "6f441e639b825562c7364828a162fdb8a67a1af2624336fed3507f495aa53acb"
+  }
+}
