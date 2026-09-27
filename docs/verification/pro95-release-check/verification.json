@@ -1,0 +1,24 @@
+{
+  "release": "release-ad442a4f09f94a6b",
+  "previous": "release-eee992e487434fc7",
+  "worker_files": 86,
+  "source_inventory_matches": true,
+  "frontend_source_receipt_matches": true,
+  "binary_sha256": "67b867304bec41c5a08a9df1b33feeeed8a9e40543320fe63b2f432c53182106",
+  "python": {
+    "passed": 594,
+    "skipped": 1,
+    "deselected": 15,
+    "seconds": 39.55
+  },
+  "frontend": {
+    "passed": 83
+  },
+  "rust": {
+    "passed": 5
+  },
+  "new_solver_runs": 0,
+  "native_ui_recipe": false,
+  "application_commit": "88be7a5",
+  "change": "An obsolete test limit was aligned with the explicit PRO92 cap, without changing production code or numerical tolerances."
+}

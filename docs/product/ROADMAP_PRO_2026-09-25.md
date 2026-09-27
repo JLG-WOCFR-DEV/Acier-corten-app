@@ -1,5 +1,7 @@
 # Roadmap professionnelle issue de l’audit — 25 septembre 2026
 
+**État courant au 27 septembre : [synthèse de livraison et travaux restants](../../ETAT_LIVRAISON.md).** Les sections datées ci-dessous conservent l’historique ; leurs anciennes limites ne remplacent pas les preuves plus récentes.
+
 **27 septembre — PRO94 :** [complétude des dossiers de revue](../implementation/PRO94_REVIEW_COMPLETENESS.md). Documents liés et dépendances exigés dans l’inventaire ; mentions de qualification non prises en charge refusées. Huit défauts reproduits, 28 tests réussis (2 Docker désélectionnés). Linux `release-ad442a4f09f94a6b`, export réel déplacé et relu ; profil manquant refusé, 81 fichiers source inchangés. Aucun solveur lancé ; recette Tauri restante.
 
 **27 septembre — PRO93 :** [sondes 3D et coupes](../implementation/PRO93_VISIBLE_PROBES.md). Face masquée exclue de la sélection, clic sans ancien survol, gestes annulés et effacement explicite. 83 tests frontend et construction Linux réussis ; `release-eee992e487434fc7`, 86 fichiers worker et diagnostic installé vérifiés. Recette GPU ouverte : WebGL indisponible dans le navigateur de contrôle. Aucun nouveau calcul mécanique.

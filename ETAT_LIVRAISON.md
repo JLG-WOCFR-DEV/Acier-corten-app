@@ -1,0 +1,67 @@
+# État de livraison — Linux, 27 septembre 2026
+
+Ce document sert de point d’entrée pour la prochaine tâche. Les roadmaps définissent toujours le périmètre ; les anciens bilans décrivent leur date de livraison, pas nécessairement les limites actuelles. **Le pilote professionnel n’est pas déclaré terminé. Mac est exclu de la suite demandée.**
+
+Référence applicative : commit `88be7a5`, installation `release-ad442a4f09f94a6b`. La correction PRO95 concerne un test et cette synthèse, sans modification du programme installé. [Preuves de vérification globale](docs/verification/pro95-release-check/manifest.json).
+
+## Ce qui est présent et ce qui manque
+
+« Présent » désigne une implémentation et les preuves indiquées, pas une recette native complète. Les contrôles scientifiques ne qualifient pas les montages réels.
+
+| Tâches de la roadmap professionnelle | État observable / preuve | Reste à établir |
+|---|---|---|
+| PRO-0.1 — contrat catalogue | Catalogue partagé et validation dans `motif_catalog.py`, tests `test_motif_catalog.py` | Recette avec les futures ressources ajoutées |
+| PRO-0.2 — ressources embarquées | 27 entrées actuelles ; [paquet installé](docs/implementation/PRO69_LOCAL_RELEASE_2026-09-25.md) | Parcours graphique depuis installation propre |
+| PRO-0.3 — brouillons | Création indépendante, reprise et erreurs testées ; [bibliothèque](docs/implementation/PRO0_LIBRARY_2026-09-25.md) | Fermeture/réouverture depuis Tauri |
+| PRO-0.4 — galerie | Miniatures, familles, détail ; `MotifGallery.tsx` | Recette native |
+| PRO-0.5 — choix sans sélecteur | `create_motif_draft`, copie du motif par le worker | Clic « Utiliser ce motif » et retour au projet dans Tauri |
+| PRO-0.6 — import / exemples | Catégories décorative et technique séparées | Recette native de l’import |
+| PRO-0.7 — navigateur | Consultation, filtres et limites documentés | Ne pas l’assimiler à l’application native |
+| PRO-1.1 — direction visuelle | [Direction atelier](docs/product/DIRECTION_ATELIER.md), composants présents | Revue des écrans non couverts |
+| PRO-1.2 — tokens | Fondations et contrastes corrigés sur les vues inspectées | Audit de tous les états et écrans |
+| PRO-1.3 — navigation | Bibliothèque/atelier et palette ; [PRO89](docs/implementation/PRO89_KEYBOARD_ACCESSIBILITY.md) | Recette native |
+| PRO-1.4 — panneau visible | [Mesures à 1366 et 1024 px](docs/implementation/PRO1_WORKBENCH_2026-09-25.md) | Même contrôle natif et autres contextes |
+| PRO-1.5 — paramètres contextuels | Contrôles conditionnés au format et à l’étape dans `main.tsx` | Parcours raster natif complet |
+| PRO-1.6 — accessibilité | Focus, clavier et petits écrans examinés, PRO65/89 | Lecteur d’écran réel, zoom texte 200 %, Tauri |
+| PRO-2.1 — familles | Douze motifs atelier définis ; [corpus](docs/implementation/PRO2_CORPUS_2026-09-25.md) | Essais opérateur sur motifs métier |
+| PRO-2.2 — sources | Sources SVG canoniques et contrôlées | Aucune promesse de résistance fondée sur la silhouette |
+| PRO-2.3 — vignettes | Vignettes liées aux sources ; tests de catalogue | Toute nouvelle ressource doit garder ces liens |
+| PRO-2.4 — corpus géométrique | Topologie, dimensions et DXF relus selon le bilan corpus | Corpus réel fourni par l’atelier à compléter |
+| PRO-2.5 — propriétés | [Épaisseur/densité interactives et transmission au projet](docs/implementation/PRO2_PROPERTIES_2026-09-25.md) | Recette native de la transmission |
+| PRO-3.1 — résumé mécanique | Masse, poids, unités, provenance ; [PRO3 résultats](docs/implementation/PRO3_RESULTS_2026-09-25.md) | Recette native sur les cas de référence |
+| PRO-3.2 — appuis/charges | Repères, flèches, résultantes ; [PRO3 charges](docs/implementation/PRO3_LOADS_2026-09-25.md) | Recette native, sans extrapolation aux fixations réelles |
+| PRO-3.3 — déformée/couleurs | ×1/amplification, coupes, sondes ; [correction PRO93](docs/implementation/PRO93_VISIBLE_PROBES.md) | Recette GPU du clic après coupe ; WebGL indisponible dans le navigateur de contrôle |
+| PRO-3.4 — verdicts | Exécution, vérification et qualification séparées ; [PRO3 verdict](docs/implementation/PRO3_VERDICT_2026-09-25.md) | Recette de leurs états dans Tauri |
+| PRO-3.5 — comparaison | Lots et projets, contextes incompatibles refusés ; [PRO86](docs/implementation/PRO86_PROJECT_RESULTS.md) | Recette native des deux vues et de leurs sélections |
+| PRO-4.1 — récupération | [Réglages](docs/implementation/PRO4_RECOVERY_2026-09-25.md) et [noms PRO70](docs/implementation/PRO70_NAME_RECOVERY_2026-09-25.md) présents | Les saisies locales non appliquées ne voyagent pas dans le ZIP ; recette native |
+| PRO-4.2 — variantes | Noms/historique, [copies indépendantes](docs/implementation/PRO84_PROJECT_VARIANTS.md), [comparaison des réglages](docs/implementation/PRO85_PROJECT_COMPARISON.md) | Recette native des mutations |
+| PRO-4.3 — erreurs | Causes structurées, diagnostic des capacités et identité installée, PRO80/90 | Recette native des pannes et de la reprise |
+| PRO-4.4 — dossier autonome | Plan coté, pièces, matière et quantités ; [PRO94](docs/implementation/PRO94_REVIEW_COMPLETENESS.md), [export de comparaison PRO87](docs/implementation/PRO87_COMPARISON_EXPORT.md) | Recette du clic d’export ; quantités finales atelier non définies |
+| PRO-4.5 — profil atelier | `projects.py` produit un profil provisoire vide et une liste de données manquantes | **Schéma métier, saisie sourcée et validation atelier à développer/obtenir** ; aucun profil confirmé disponible |
+| PRO-5.1 — Linux | Worker autonome, installation et CLI contrôlés | **Parcours graphique natif complet non exécuté** |
+| PRO-5.2 — mises à jour | Sauvegardes/restauration, retour de version et [reprise après interruption PRO91](docs/implementation/PRO91_RELEASE_INTERRUPTION.md) | Migrations vers de futurs schémas à définir quand ils existent ; parcours GUI |
+| PRO-5.3 — distribution | Empreintes et [versions réellement utilisées PRO90](docs/implementation/PRO90_RUNTIME_IDENTITY.md) | Distribution signée et recette sur un second poste ; dernier état de CI distante à vérifier |
+| PRO-5.4 — Mac | Exclu à la demande de l’utilisateur | Aucune validation Mac revendiquée |
+| PRO-5.5 — SSH | Transport et protections dans `transport.py`, tests simulés | Cible Linux réelle configurée, coupure/reprise réellement exécutées |
+| PRO-6.1 — références | Cas analytiques/solveurs et diagnostics documentés | Domaine des références à compléter, cas refusés conservés |
+| PRO-6.2 — panneaux | Études historiques plein/Frondes/Fentes et variante Ramures, PRO6 | Robustesse du parcours modifiable Ramures non établie ; pas de qualification du corpus complet |
+| PRO-6.3 — non-linéaire | Protocoles et essais charge/décharge PRO71–92 | **Convergence spatiale globale non établie**, grandes rotations combinées à la plasticité encore à vérifier |
+| PRO-6.4 — résidu 3D | Champs et surfaces réellement calculés, PRO79/92 | Intégration produit du pli permanent attend les critères scientifiques ; les figures ne sont pas une fonction UI livrée |
+| PRO-6.5 — métier | Inconnues matière/cadre/fixations/charges identifiées | Ingénieur, atelier, données et essais physiques ; fatigue non implémentée comme prédiction fiable |
+
+## Autres engagements conservés
+
+Les lots [G0–G8](ROADMAP_GROK_4_7_SUITE.md) et le [plan mécanique initial](PLAN_EXECUTION.md) ne sont pas supprimés par cette synthèse. Leurs critères de recette, de comparaison numérique, d’édition, de persistance et de transport restent applicables. Les mentions historiques « todo » ou « done » doivent être confrontées aux preuves récentes avant reprise. Un journal d’agent ne suffit pas à fermer une porte.
+
+Les fonctions de recettes/retouches sont présentes dans `recipe.py` et l’éditeur ; leur recette gestuelle native n’est pas close. Les importations de motifs réels, le benchmark opérateur et les fournisseurs d’images du plan initial ne sont pas déclarés livrés par la seule galerie intégrée. Les cas combinés grande déformation/plasticité et la fatigue ne sont pas couverts par les résultats séparés de barre G8.
+
+## Prochaine séquence et affectation économique
+
+1. **Profil atelier — Sol medium prévu** : définir les champs, les sources/dates et la distinction provisoire/confirmé, puis saisie et export. Commencer avec des fixtures explicitement fictives ; aucune règle réelle ne peut être inventée. La confirmation métier dépend de l’atelier.
+2. **Recette Linux — Sol medium prévu**, quand l’interaction native est disponible : bibliothèque → paramètres → import/analyse → calcul explicite → 3D → export → sauvegarde/réouverture. Utiliser les résultats existants pour les vérifications qui ne nécessitent pas de nouveau calcul. Tester les sondes PRO93 avec WebGL actif.
+3. **Accessibilité — Sol medium prévu** : lecteur d’écran et zoom 200 % réels, puis corrections observées.
+4. **Non-linéaire — Sol high prévu** : examiner l’erreur spatiale restante après PRO92, écrire un protocole borné avant de lancer d’autres calculs. La sensibilité Z de 0,683 % ne supprime pas le refus spatial de 1,649 % de PRO88.
+5. **SSH — Sol high prévu** : recette sur la cible fournie/configurée, sans service public.
+6. **Qualification — atelier/ingénieur**, Sol pour préparation et analyse : matière, assemblages, charges et essais avant toute promesse de résistance ou durée de vie.
+
+Aucune tâche n’exige Astra d’emblée. Ce tableau ne change pas le modèle de la conversation et ne mesure pas les tokens. Grok n’a pas redémarré : la mission de tests reste prête dans [GROK_TESTS_PRO87.md](GROK_TESTS_PRO87.md), en attente de l’accord explicite exigé par le contrôle automatique pour transmettre le code ciblé à xAI et modifier les tests. Une continuation automatique de l’objectif ne vaut pas cet accord.

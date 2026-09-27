@@ -21,6 +21,8 @@ La révision, la matière, les charges et les épaisseurs restent celles du lot 
 
 ## Limites restantes
 
+Mise à jour du 27 septembre : la récupération de saisie a été livrée par [PRO70](PRO70_NAME_RECOVERY_2026-09-25.md), et les variantes générales par [PRO84–86](PRO84_PROJECT_VARIANTS.md). Le paragraphe suivant décrit les limites au 25 septembre, avant ces compléments. La recette native reste ouverte.
+
 La saisie des noms doit être appliquée avant de changer d’onglet ou de lot ; elle n’est pas encore couverte par la récupération des réglages mécaniques. Annuler/rétablir concerne les noms, pas la suppression d’une copie ou les résultats scientifiques. L’historique est borné à 256 états. Recette native d’édition, de duplication et d’ouverture de l’export restante ; réinstallation du paquet requise après les nouvelles sources. Ce travail concerne les lots d’épaisseurs : une comparaison générale de variantes de motifs et de matières constitue une évolution distincte.
 
 ## Affectation IA

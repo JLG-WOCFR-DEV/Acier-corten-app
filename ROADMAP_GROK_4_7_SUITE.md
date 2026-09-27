@@ -1,5 +1,7 @@
 # Roadmap de suite — Grok 4.7 — 23 septembre 2026
 
+**État courant au 27 septembre : [synthèse de livraison et travaux restants](ETAT_LIVRAISON.md).** Les sections datées ci-dessous conservent l’historique ; leurs anciennes limites ne remplacent pas les preuves plus récentes.
+
 **Statut : à exécuter.** Point de départ : commit applicatif `0ee1549`, puis correctifs de conditionnement publiés à sa suite sur `main`. Cette tranche remplace l'ordre de démarrage IF du 22 septembre, sans effacer son historique.
 
 Références : [bilan consolidé](docs/implementation/BILAN_2026-09-23.md), [validation](docs/implementation/VALIDATION_2026-09-23.json), [plan général](PLAN_EXECUTION.md), [plan IF historique](ROADMAP_GROK_4_7.md), [prompt Grok](GROK_START.md).
