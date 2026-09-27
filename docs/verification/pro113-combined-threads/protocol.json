@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "id": "PRO113-COMBINED-THREADS-v1",
+  "max_runs": 1,
+  "resources": {
+    "cpus": 4,
+    "memory_mb": 6144,
+    "timeout_seconds": 1800
+  },
+  "solver_threads": 4,
+  "environment": {
+    "OMP_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": "1",
+    "CCX_NPROC_STIFFNESS": "4",
+    "CCX_NPROC_EQUATION_SOLVER": "4",
+    "CCX_NPROC_RESULTS": "4"
+  },
+  "tolerance": 0.01,
+  "reference": {
+    "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "elements": 2592,
+    "source_files_sha256": {
+      "artifacts/pro92-thickness-2026-09-27/z8/panel.inp": "82f089467aadb57acccbdeb75090151c5e705da929d5033c37916ee087db8952",
+      "artifacts/pro92-thickness-2026-09-27/z8/topology.json": "28fe5f1ace49bfa486ebc6f5345ca30b1523f75949bf634983def5a126775ac4",
+      "artifacts/pro92-thickness-2026-09-27/z8/calculix/run.json": "f9206778bc6bc25228803e1c369df387e0d84b40d46209aa422a5aa327cb74c6",
+      "artifacts/pro92-thickness-2026-09-27/z8/calculix/panel.dat": "6acae9baf77136a261969661fe94a4762bc79d6d15f5273eb57c6a9ef8d13ac6",
+      "artifacts/pro92-thickness-2026-09-27/z8/calculix/panel.sta": "2a33a3f23004807d55b52f70fb4275baf87005168e485a1d3357a0cc83313c0d"
+    },
+    "proof_sha256": "23773e66daa1bf8a4122d307e2ff0c96db438197ce46563111647c407f5b5fd0",
+    "steps": {
+      "count": 80,
+      "max_actual_step": 0.025
+    }
+  },
+  "prerequisites_sha256": {
+    "docs/verification/pro111-combined/verification.json": "8879387912c5077e3c1f2b1bbdeb6434185ca32f62307e1092dc50e688b912b9",
+    "artifacts/pro111-combined-2026-09-27/study.json": "5ceb103e622990e356422e05fa4eab56b81d2e7beb5f0048183424e5a5f67a09",
+    "artifacts/pro111-combined-2026-09-27/protocol.json": "385bf72a05342477c2ba6c80cddd47d2f9c92a4ddcebebe396c1e918759d457d",
+    "artifacts/pro111-combined-2026-09-27/interior/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro111-combined-2026-09-27/interior/calculix/run.json": "64b36057a27ce2f1c8e2472255e9997e02cbc4f1dfe2a82e861faa2ecf05ed9d",
+    "artifacts/pro111-combined-2026-09-27/interior/panel.inp": "0d21de1e8e7246efd1939b2ea14a6e0826a391ef8219a808758f4a512234a149",
+    "artifacts/pro111-combined-2026-09-27/interior/topology.json": "042e79bcd5ef1f514efbcb87aacc694d0343e0e9ad231466efd3eacd13a21127",
+    "docs/verification/pro112-thread-diagnostic/verification.json": "888de0c0c0a916d3c3c9c5c0f04da414dfdf203ba57985b5ab17af822d916789",
+    "artifacts/pro112-thread-diagnostic-2026-09-27/study.json": "86e725e49ec3c3d184272fe0621494af2072b14992f1a118dcd5e615a6ef78e6",
+    "artifacts/pro112-thread-diagnostic-2026-09-27/protocol.json": "fce21c93f6bdc860b64554252a9657a680d4483c9fd070fa4104932615083689",
+    "artifacts/pro112-thread-diagnostic-2026-09-27/threads4/panel.inp": "bf42914d447eae878c6312ea0c414a8981cd479804506de20bfedf0ba9661843",
+    "artifacts/pro112-thread-diagnostic-2026-09-27/threads4/topology.json": "8013f249961c7935d1d955df383b518f276560649a15a9616918206213e59653",
+    "artifacts/pro112-thread-diagnostic-2026-09-27/threads4/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro112-thread-diagnostic-2026-09-27/threads4/calculix/panel.inp": "bf42914d447eae878c6312ea0c414a8981cd479804506de20bfedf0ba9661843",
+    "artifacts/pro112-thread-diagnostic-2026-09-27/threads4/calculix/calculix.log": "e0ea2a53fd7cd94e926b0890fe4086e8e35d14e445b832202e0085374cef7957",
+    "artifacts/pro112-thread-diagnostic-2026-09-27/threads4/calculix/panel.dat": "830a91be73d106908a34344d2bd151b1c55c0d9724bd22501e9080d76c77c0bd",
+    "artifacts/pro112-thread-diagnostic-2026-09-27/threads4/calculix/panel.sta": "142efcd0d470006bace3f954916c96d7b2cb5386ee28809a1a04bc5cfd4f1469",
+    "artifacts/pro112-thread-diagnostic-2026-09-27/threads4/calculix/panel.cvg": "d940c041bf37ff743d28c889330fe765060d047fdeb7930b6e679fe94c53a514",
+    "artifacts/pro112-thread-diagnostic-2026-09-27/threads4/calculix/panel.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/pro112-thread-diagnostic-2026-09-27/threads4/calculix/panel.frd": "91bb10915276ded2a4bb2e2219742f266104effb13dacb16ad1e02a49a6f5a7d",
+    "artifacts/pro112-thread-diagnostic-2026-09-27/threads4/calculix/spooles.out": "0e055b0fb045b25861560fb8b26ac6f1899a1b0c03a5257f67aee7b795662d47",
+    "artifacts/pro112-thread-diagnostic-2026-09-27/threads4/calculix/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "artifacts/pro112-thread-diagnostic-2026-09-27/threads4/calculix/run.json": "a983811265f0c8db20b87ccd27ceef9d52e62844fe94b95e3ee2e86463ad2ffc"
+  },
+  "source_sha256": {
+    "docs/mechanics/PRO111_COMBINED_PROTOCOL.md": "5cb1b89379d2445e08d05a5a9c0543bafcacdf6520eeeb2a377a5c6125737d9d",
+    "docs/mechanics/PRO112_THREAD_PROTOCOL.md": "19d7746b57e640b26251a8bc59097a085718eed5f2240ec92a30bd6cb300d3b4",
+    "docs/mechanics/PRO113_COMBINED_THREADS_PROTOCOL.md": "eb790fafed22264dab6ba2df9f82b656ee983e4233ba274b37ea56e7fdaddf46",
+    "scripts/analyze_common_nodal_fields.py": "273e657894489853311d820d6da08dbb0dfba304157e6aa2143ca3af85a8df53",
+    "scripts/run_combined_diagnostic.py": "707bab9fc5b0b09b126629af7ade8c44872975a6ef96113d4ff605211bbe8846",
+    "scripts/run_combined_threads_diagnostic.py": "4068758f1b7e19074c1b5b92e44ac6c6a9fd10888b9ad1bbbea37ada4d69bc4f",
+    "scripts/run_thickness_diagnostic.py": "91f1537804e71726f91c86adce12a9c3a73a667391644d99ac7509e77fedb7c6",
+    "scripts/run_thread_diagnostic.py": "d113539f9957c71fc053c28debcc1f5cb3dac2fb800c89de057f1942ca71808e",
+    "scripts/verify_combined_threads_diagnostic.py": "477511a75e04562e7fa00fd10c451e17a093b82125f5c24ce91badaa6d2883a0",
+    "scripts/verify_interior_diagnostic.py": "b7fe67959d266a2d644a096ec7002745d9e1bb02bc9a863abee39d60bcfc02e3",
+    "src/oxypanel/bending_reference.py": "47be05f48dc3ace76fb3bdca57557cd62e8ad4fffc3f3c00611c4cd943b38bbf",
+    "src/oxypanel/graded_plate.py": "462b51e379c0cc7f8c6a41fe8f0191a8a53e4282998dac8c66c58516fcfc2927",
+    "src/oxypanel/mechanical_case.py": "8b5a7242477cc836f3eaf211fd32a0d4deee6cd3a027985b22c58d541113893a",
+    "src/oxypanel/plate_fields.py": "dd0df184f0adc852502d4d2b36bb04e1747e903ac17dd5f5a69800763984d946",
+    "src/oxypanel/plate_refinement.py": "dd3f87ec1904ad31972b11e583801ac6129fc72ba831b5ebcc584daf5afe0340",
+    "src/oxypanel/plate_spatial_followup.py": "514942338bae56c9cab88f313456fed96304cdc38606a9a14ba61c9203886f47",
+    "src/oxypanel/plate_surface.py": "f10102b928ea0b4d3546741093f3865bc69ab3c7db4892a39e88d78896d1591b",
+    "src/oxypanel/plate_thickness_diagnostic.py": "60f62e63c0f23e662a5857c52554120a38336f117d93b9a3b72ce34d3c9821d8",
+    "src/oxypanel/solid_plate_reference.py": "43106bfbe05d9ca587e838e6d556dea63dd70034fcdc11fcaf504c1e647fc555",
+    "src/oxypanel/solver_runner.py": "fc8ed2ecadeb7d0f98ec77a37d054ee11a893154759c57286ac6b0efe30a33cf"
+  },
+  "input_sha256": {
+    "panel.inp": "0d21de1e8e7246efd1939b2ea14a6e0826a391ef8219a808758f4a512234a149",
+    "topology.json": "042e79bcd5ef1f514efbcb87aacc694d0343e0e9ad231466efd3eacd13a21127"
+  },
+  "scope": "same combined XY refinement as PRO111, fixed Z8, four threads; no global acceptance"
+}
