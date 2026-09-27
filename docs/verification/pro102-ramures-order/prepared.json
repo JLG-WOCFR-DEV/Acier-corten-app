@@ -1,0 +1,182 @@
+{
+  "id": "PRO102-v1",
+  "max_mesh_runs": 2,
+  "timeout_seconds": 120,
+  "solver_runs": 0,
+  "references": {
+    "historical": {
+      "artifacts/pro62-ramures-force-2026-09-25/ramures-variant/aster/level-3/source.wkt": "197c9e45b2d3e7b9cb5b612800d6fc1fc744e84deffaf80211c15c6adbc01e24",
+      "artifacts/pro62-ramures-force-2026-09-25/ramures-variant/aster/level-3/case.json": "87b7fdc0e84b50252d7ba24247a24101b76c634006e9f448b07bdfbc48c26e5e",
+      "artifacts/pro62-ramures-force-2026-09-25/ramures-variant/aster/level-3/mesh-attempt-1/mesh.json": "5616e35f03c2695393654448cf3dbfaec8da5ecfdbb761b732a9143647f886b9",
+      "artifacts/pro62-ramures-force-2026-09-25/ramures-variant/aster/level-3/manifest.json": "69761ae244c4e3ad7ec47c45336dc0b7c0663c86e5dcd5b9923c93e516368f75",
+      "artifacts/pro62-ramures-force-2026-09-25/ramures-variant/aster/level-3/run.json": "a4d855f70316f1fdfbf7b8ebf18af2b77c1b93e290aec2d10cda0e545a377c54"
+    },
+    "project": {
+      "artifacts/pro63-ramures-project-2026-09-25/project/calculations/calculation-7dc2cca08d6f/result/level-3/source.wkt": "dd1e337d9fb2bbfe49f6f11915761c47b40379097e130e4fb9ef9570e7857e03",
+      "artifacts/pro63-ramures-project-2026-09-25/project/calculations/calculation-7dc2cca08d6f/result/level-3/case.json": "c352a64460c6a6584759ad2b72ddd61c0db2287e37b6bf36b13ea1191dcb1e05",
+      "artifacts/pro63-ramures-project-2026-09-25/project/calculations/calculation-7dc2cca08d6f/result/level-3/mesh-attempt-1/mesh.json": "b62b0a8363da3f1b881035ed651df0209313bb8b2b99b0073dc5dd1b381963ea",
+      "artifacts/pro63-ramures-project-2026-09-25/project/calculations/calculation-7dc2cca08d6f/result/level-3/manifest.json": "945a50e3a7551e4766f026245fe773c8ae12761263cf99a76a8b7baa4a014df5",
+      "artifacts/pro63-ramures-project-2026-09-25/project/calculations/calculation-7dc2cca08d6f/result/level-3/run.json": "785e74ecb77d623c2f6e772532978a47843010c05666f52e09bf8eda360fe540"
+    }
+  },
+  "original_meshes": {
+    "historical": {
+      "nodes": 10423,
+      "triangles": 16204,
+      "physical_mesh_sha256": "898c62348ee16b723589e3495d606d9736aa387409839840720904d81ed7ea05",
+      "quality": {
+        "mesh_area_mm2": 511351.43536530074,
+        "geometry_area_mm2": 511351.43536530057,
+        "relative_area_error": 3.414930919586734e-16,
+        "area_outside_metal_mm2": 2.6421194245446714e-11,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 20.098227959775162,
+        "degenerate_or_inverted": 0,
+        "triangle_defects": {
+          "schema_version": 1,
+          "coordinates": "mechanical_y_up",
+          "count": 0,
+          "limit": 100,
+          "truncated": false,
+          "items": []
+        },
+        "shape_quality_percentiles": {
+          "min": 0.5196349459222018,
+          "p05": 0.7836827730374728,
+          "median": 0.9497860079902474
+        },
+        "passed_basic_checks": true,
+        "nodes": 10423,
+        "triangles": 16204,
+        "seconds": 2.203208150000137,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 20.0,
+        "algorithm": 6,
+        "local_size_mm": 5.0,
+        "size_source_policy": "background_field",
+        "size_source_options": {
+          "Mesh.MeshSizeExtendFromBoundary": 0.0,
+          "Mesh.MeshSizeFromPoints": 0.0,
+          "Mesh.MeshSizeFromCurvature": 0.0
+        },
+        "timings": {
+          "geometry_seconds": 0.010226656999975603,
+          "generation_seconds": 1.8954522260000886,
+          "checks_seconds": 0.2754788560000634
+        },
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+      }
+    },
+    "project": {
+      "nodes": 10427,
+      "triangles": 16212,
+      "physical_mesh_sha256": "decc04e825e06fd5551b7ae9032355b9f6d374c1324fb873d5c01cfad29ac447",
+      "quality": {
+        "mesh_area_mm2": 511351.4353653007,
+        "geometry_area_mm2": 511351.4353653006,
+        "relative_area_error": 1.1383103065289112e-16,
+        "area_outside_metal_mm2": 2.6421194245446714e-11,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 20.098227959775162,
+        "degenerate_or_inverted": 0,
+        "triangle_defects": {
+          "schema_version": 1,
+          "coordinates": "mechanical_y_up",
+          "count": 0,
+          "limit": 100,
+          "truncated": false,
+          "items": []
+        },
+        "shape_quality_percentiles": {
+          "min": 0.5196349459222018,
+          "p05": 0.7845444723758472,
+          "median": 0.9495617854842856
+        },
+        "passed_basic_checks": true,
+        "nodes": 10427,
+        "triangles": 16212,
+        "seconds": 2.1642803230001846,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 20.0,
+        "algorithm": 6,
+        "local_size_mm": 5.0,
+        "size_source_policy": "background_field",
+        "size_source_options": {
+          "Mesh.MeshSizeExtendFromBoundary": 0.0,
+          "Mesh.MeshSizeFromPoints": 0.0,
+          "Mesh.MeshSizeFromCurvature": 0.0
+        },
+        "timings": {
+          "geometry_seconds": 0.00941489900014858,
+          "generation_seconds": 1.8657314659999429,
+          "checks_seconds": 0.2681029329996818
+        },
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+      }
+    }
+  },
+  "case": {
+    "name": "Ramures — variante simplifiée 0,05 mm",
+    "source": "source.wkt",
+    "width_mm": 900,
+    "height_mm": 1800,
+    "thickness_mm": 3,
+    "support": "clamped_perimeter",
+    "loads": {
+      "pressure_MPa": 1e-05,
+      "gravity_m_s2": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "application": "single_static",
+      "cycles": null
+    },
+    "material": {
+      "name": "Acier élastique générique expérimental",
+      "E_MPa": 210000.0,
+      "poisson": 0.3,
+      "density_kg_m3": 7850.0,
+      "qualification": "experimental",
+      "yield_strength_MPa": null,
+      "yield_strength_source": null,
+      "yield_thickness_min_mm": null,
+      "yield_thickness_max_mm": null
+    },
+    "mesh": {
+      "size_mm": 20.0,
+      "local_size_mm": 5.0,
+      "refine_distance_mm": 20,
+      "algorithm": 6,
+      "max_triangles": 200000,
+      "timeout_seconds": 120.0,
+      "levels": 3,
+      "max_levels": 4,
+      "size_source_policy": "background_field"
+    },
+    "resources": {
+      "cpus": 2,
+      "memory_mb": 3072,
+      "timeout_seconds": 360
+    },
+    "schema_version": 1,
+    "units": "mm,N,MPa,s",
+    "source_coordinates": "svg_y_down",
+    "source_sha256": "197c9e45b2d3e7b9cb5b612800d6fc1fc744e84deffaf80211c15c6adbc01e24",
+    "provenance": "PRO-6.2-RAMURES-CONVERGENCE ; proposition-500984dedfc1 non appliquée au catalogue ; contour simplifié à 0,05 mm, géométrie distincte de l’original ; pression expérimentale 10 Pa, sans qualification métier",
+    "aster_postprocessing": "force"
+  },
+  "geometry_equal": true,
+  "symmetric_difference_mm2": 0.0,
+  "holes": 14,
+  "normalized_source_sha256": {
+    "historical.wkt": "06c3a41f705325dff67a2886f408f7cd8545398207bb9393810594b98e1c6cf1",
+    "project.wkt": "06c3a41f705325dff67a2886f408f7cd8545398207bb9393810594b98e1c6cf1"
+  },
+  "protocol_sha256": "7344f96c67fa60b9a01c5e206bd75f39febd332c10026725615b7c2f6ddad564",
+  "source_sha256": {
+    "scripts/diagnose_ramures_order.py": "bae7f068ef934918172bf8ec0f6074e90b2937d99f0b27b703f37adbc7de4e3b",
+    "src/oxypanel/mesh_worker.py": "f41fae73de7466c5ccdd12e5314f658558ede6b73d51a36aafa2f25437aa3357",
+    "src/oxypanel/mesh_diagnostics.py": "c8219adebc6ab05e9608b704e36f441e0764a7786aebde6a09ffd939f1131726"
+  }
+}

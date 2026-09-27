@@ -1,0 +1,16 @@
+{
+  "sources_unchanged": true,
+  "original_manifest_checks_passed": true,
+  "normalized_geometries_equal_originals": true,
+  "raw_hashes_match": true,
+  "same_nodes_triangles_groups_and_frame": true,
+  "mesh_runs": 2,
+  "solver_runs": 0,
+  "nodes": 10421,
+  "triangles": 16200,
+  "holes": 14,
+  "minimum_angle_deg": 20.098227959774164,
+  "gmsh_version": "4.15.2",
+  "mechanical_convergence_status": "not_evaluated",
+  "qualification_status": "not_evaluated"
+}

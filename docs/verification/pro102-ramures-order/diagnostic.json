@@ -1,0 +1,118 @@
+{
+  "id": "PRO102-v1",
+  "solver_runs": 0,
+  "mesh_runs": [
+    {
+      "name": "historical",
+      "physical_mesh_sha256": "7e524be82a6e7d5e45d62cc988d5a216e323f998467ff14f65a8aa7682551695",
+      "quality": {
+        "mesh_area_mm2": 511351.43536530074,
+        "geometry_area_mm2": 511351.43536530045,
+        "relative_area_error": 5.691551532644558e-16,
+        "area_outside_metal_mm2": 2.6421194245446714e-11,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 20.098227959774164,
+        "degenerate_or_inverted": 0,
+        "triangle_defects": {
+          "schema_version": 1,
+          "coordinates": "mechanical_y_up",
+          "count": 0,
+          "limit": 100,
+          "truncated": false,
+          "items": []
+        },
+        "shape_quality_percentiles": {
+          "min": 0.519634945922191,
+          "p05": 0.7836563686048373,
+          "median": 0.9497176521747317
+        },
+        "passed_basic_checks": true,
+        "nodes": 10421,
+        "triangles": 16200,
+        "seconds": 2.236261841000669,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 20.0,
+        "algorithm": 6,
+        "local_size_mm": 5.0,
+        "size_source_policy": "background_field",
+        "size_source_options": {
+          "Mesh.MeshSizeExtendFromBoundary": 0.0,
+          "Mesh.MeshSizeFromPoints": 0.0,
+          "Mesh.MeshSizeFromCurvature": 0.0
+        },
+        "timings": {
+          "geometry_seconds": 0.012354002999927616,
+          "generation_seconds": 1.8818981619988335,
+          "checks_seconds": 0.2724999670026591,
+          "serialization_seconds": 0.04733377800221206
+        },
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+      }
+    },
+    {
+      "name": "project",
+      "physical_mesh_sha256": "7e524be82a6e7d5e45d62cc988d5a216e323f998467ff14f65a8aa7682551695",
+      "quality": {
+        "mesh_area_mm2": 511351.43536530074,
+        "geometry_area_mm2": 511351.43536530045,
+        "relative_area_error": 5.691551532644558e-16,
+        "area_outside_metal_mm2": 2.6421194245446714e-11,
+        "centroids_outside_metal": 0,
+        "minimum_angle_deg": 20.098227959774164,
+        "degenerate_or_inverted": 0,
+        "triangle_defects": {
+          "schema_version": 1,
+          "coordinates": "mechanical_y_up",
+          "count": 0,
+          "limit": 100,
+          "truncated": false,
+          "items": []
+        },
+        "shape_quality_percentiles": {
+          "min": 0.519634945922191,
+          "p05": 0.7836563686048373,
+          "median": 0.9497176521747317
+        },
+        "passed_basic_checks": true,
+        "nodes": 10421,
+        "triangles": 16200,
+        "seconds": 2.2259349369996926,
+        "gmsh_version": "4.15.2",
+        "target_size_mm": 20.0,
+        "algorithm": 6,
+        "local_size_mm": 5.0,
+        "size_source_policy": "background_field",
+        "size_source_options": {
+          "Mesh.MeshSizeExtendFromBoundary": 0.0,
+          "Mesh.MeshSizeFromPoints": 0.0,
+          "Mesh.MeshSizeFromCurvature": 0.0
+        },
+        "timings": {
+          "geometry_seconds": 0.009548260000883602,
+          "generation_seconds": 1.8728375659993617,
+          "checks_seconds": 0.2736878159994376,
+          "serialization_seconds": 0.04751832699912484
+        },
+        "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+      }
+    }
+  ],
+  "qualification_status": "not_evaluated",
+  "mechanical_convergence_status": "not_evaluated",
+  "pair_complete": true,
+  "same_physical_mesh": true,
+  "raw_sha256": {
+    "historical.wkt": "06c3a41f705325dff67a2886f408f7cd8545398207bb9393810594b98e1c6cf1",
+    "project.wkt": "06c3a41f705325dff67a2886f408f7cd8545398207bb9393810594b98e1c6cf1",
+    "prepared.json": "d997cd1778d99258515a3919e6d1fd39ff871f26522fcb423387945265b9e8e5",
+    "attempted.json": "aeef7aaa6f905e9e3af1f65d784648e29bfc15d346256e0feed7e79ad03f2e23",
+    "historical.log": "e0bd74e918bb7dc21585a9286213fa3eaf2186e7ffa8f23868231c7538c3d0ef",
+    "project.log": "348b942d11ce20a853818e4b1e848162c72b446518437f2410a7de749a7cd351",
+    "historical/panel.msh": "a11c4a734669a08ff783318272e0958be217d131314a6cb530339acc0265b19b",
+    "historical/mesh.json": "f6f9b67cb71fa5ef6252cc8af262fb48c070920c43910477146e96550e261e02",
+    "historical/quality.json": "98a8bdcd48d0cfc285ee301fbf6638a04c1b59da1ca815bea518d3e6aab665a3",
+    "project/panel.msh": "a11c4a734669a08ff783318272e0958be217d131314a6cb530339acc0265b19b",
+    "project/mesh.json": "e815682e7a8185b186904ce9d98ee49f254ec9858046f761d7936c11823b0941",
+    "project/quality.json": "e02bff19a9a72542732c7bee6667009272b892b24f71838fbb27956b52537bab"
+  }
+}

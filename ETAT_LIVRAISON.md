@@ -44,7 +44,7 @@ Référence applicative : [PRO101 — cohérence des exports](docs/implementatio
 | PRO-5.4 — Mac | Exclu à la demande de l’utilisateur | Aucune validation Mac revendiquée |
 | PRO-5.5 — SSH | Transport et protections dans `transport.py`, tests simulés | Cible Linux réelle configurée, coupure/reprise réellement exécutées |
 | PRO-6.1 — références | Cas analytiques/solveurs et diagnostics documentés | Domaine des références à compléter, cas refusés conservés |
-| PRO-6.2 — panneaux | Études historiques plein/Frondes/Fentes et variante Ramures, PRO6 | Robustesse du parcours modifiable Ramures non établie ; pas de qualification du corpus complet |
+| PRO-6.2 — panneaux | Études historiques plein/Frondes/Fentes et variante Ramures, PRO6 | Robustesse du parcours modifiable Ramures non établie ; [PRO102](docs/implementation/PRO102_RAMURES_CONTOUR_ORDER.md) obtient deux maillages identiques après normalisation des contours, sans calcul solveur ni qualification |
 | PRO-6.3 — non-linéaire | Protocoles et essais charge/décharge PRO71–92 ; [champ commun PRO97](docs/implementation/PRO97_COMMON_NODAL_FIELDS.md) confirme le refus | **Convergence spatiale globale non établie**, grandes rotations combinées à la plasticité encore à vérifier |
 | PRO-6.4 — résidu 3D | Champs et surfaces réellement calculés, PRO79/92 | Intégration produit du pli permanent attend les critères scientifiques ; les figures ne sont pas une fonction UI livrée |
 | PRO-6.5 — métier | Inconnues matière/cadre/fixations/charges identifiées | Ingénieur, atelier, données et essais physiques ; fatigue non implémentée comme prédiction fiable |
