@@ -2,7 +2,7 @@
 
 Ce document sert de point d’entrée pour la prochaine tâche. Les roadmaps définissent toujours le périmètre ; les anciens bilans décrivent leur date de livraison, pas nécessairement les limites actuelles. **Le pilote professionnel n’est pas déclaré terminé. Mac est exclu de la suite demandée.**
 
-Référence applicative : commit `88be7a5`, installation `release-ad442a4f09f94a6b`. La correction PRO95 concerne un test et cette synthèse, sans modification du programme installé. [Preuves de vérification globale](docs/verification/pro95-release-check/manifest.json).
+Référence applicative : [PRO96 — profil atelier](docs/implementation/PRO96_WORKSHOP_PROFILE.md), installation `release-04b24efc20e04cb8`. Validation ciblée PRO96 : 48 tests Python et 85 frontend ; [dernière vérification globale antérieure PRO95](docs/verification/pro95-release-check/manifest.json).
 
 ## Ce qui est présent et ce qui manque
 
@@ -37,7 +37,7 @@ Référence applicative : commit `88be7a5`, installation `release-ad442a4f09f94a
 | PRO-4.2 — variantes | Noms/historique, [copies indépendantes](docs/implementation/PRO84_PROJECT_VARIANTS.md), [comparaison des réglages](docs/implementation/PRO85_PROJECT_COMPARISON.md) | Recette native des mutations |
 | PRO-4.3 — erreurs | Causes structurées, diagnostic des capacités et identité installée, PRO80/90 | Recette native des pannes et de la reprise |
 | PRO-4.4 — dossier autonome | Plan coté, pièces, matière et quantités ; [PRO94](docs/implementation/PRO94_REVIEW_COMPLETENESS.md), [export de comparaison PRO87](docs/implementation/PRO87_COMPARISON_EXPORT.md) | Recette du clic d’export ; quantités finales atelier non définies |
-| PRO-4.5 — profil atelier | `projects.py` produit un profil provisoire vide et une liste de données manquantes | **Schéma métier, saisie sourcée et validation atelier à développer/obtenir** ; aucun profil confirmé disponible |
+| PRO-4.5 — profil atelier | [PRO96](docs/implementation/PRO96_WORKSHOP_PROFILE.md) : dix rubriques, sources/dates/personnes, confirmations déclarées, historique, formulaire et export versionné ; sauvegarde/restauration installée vérifiée | Règles réelles à obtenir de l’atelier ; recette Tauri. Aucun seuil géométrique ou mécanique modifié automatiquement |
 | PRO-5.1 — Linux | Worker autonome, installation et CLI contrôlés | **Parcours graphique natif complet non exécuté** |
 | PRO-5.2 — mises à jour | Sauvegardes/restauration, retour de version et [reprise après interruption PRO91](docs/implementation/PRO91_RELEASE_INTERRUPTION.md) | Migrations vers de futurs schémas à définir quand ils existent ; parcours GUI |
 | PRO-5.3 — distribution | Empreintes et [versions réellement utilisées PRO90](docs/implementation/PRO90_RUNTIME_IDENTITY.md) | Distribution signée et recette sur un second poste ; dernier état de CI distante à vérifier |
@@ -57,7 +57,7 @@ Les fonctions de recettes/retouches sont présentes dans `recipe.py` et l’édi
 
 ## Prochaine séquence et affectation économique
 
-1. **Profil atelier — Sol medium prévu** : définir les champs, les sources/dates et la distinction provisoire/confirmé, puis saisie et export. Commencer avec des fixtures explicitement fictives ; aucune règle réelle ne peut être inventée. La confirmation métier dépend de l’atelier.
+1. **Profil atelier — données métier** : outils de saisie et export livrés par PRO96 ; obtenir les règles réelles et leur provenance, puis recette avec l’atelier. Ne pas remplacer les données manquantes par les fixtures fictives.
 2. **Recette Linux — Sol medium prévu**, quand l’interaction native est disponible : bibliothèque → paramètres → import/analyse → calcul explicite → 3D → export → sauvegarde/réouverture. Utiliser les résultats existants pour les vérifications qui ne nécessitent pas de nouveau calcul. Tester les sondes PRO93 avec WebGL actif.
 3. **Accessibilité — Sol medium prévu** : lecteur d’écran et zoom 200 % réels, puis corrections observées.
 4. **Non-linéaire — Sol high prévu** : examiner l’erreur spatiale restante après PRO92, écrire un protocole borné avant de lancer d’autres calculs. La sensibilité Z de 0,683 % ne supprime pas le refus spatial de 1,649 % de PRO88.

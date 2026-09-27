@@ -50,12 +50,21 @@ def _inspect_review(root):
         'review.json','geometry-report.json','geometry-report.html','index.html',
         'overview-dimensioned.svg','overview.svg','workshop-profile.json'})
     review = read_json(root/'review.json')
-    if review.get('schema_version') != 1 or review.get('kind') != 'AcierCortenReview' or review.get('purpose') != 'review_only_not_approved_for_manufacturing':
+    if type(review.get('schema_version')) is not int or review['schema_version'] not in (1,2) or review.get('kind') != 'AcierCortenReview' or review.get('purpose') != 'review_only_not_approved_for_manufacturing':
         raise InputError('Version ou objet de revue non pris en charge')
     profile=read_json(root/'workshop-profile.json')
-    if (review.get('supplier_profile_confirmed') is not False
-            or review.get('qualification_status')!='not_evaluated'
-            or profile.get('schema_version')!=1 or profile.get('status')!='provisional'):
+    if review['schema_version']==1:
+        profile_ok=(review.get('supplier_profile_confirmed') is False
+                    and profile.get('schema_version')==1 and profile.get('status')=='provisional')
+    else:
+        from .workshop_profile import describe
+        try:
+            workshop=describe(profile)
+            profile_ok=(review.get('supplier_profile_confirmed') is (workshop['status']=='confirmed')
+                        and review.get('workshop_profile_sha256')==workshop['etag'])
+        except InputError:
+            profile_ok=False
+    if not profile_ok or review.get('qualification_status')!='not_evaluated':
         raise InputError('Qualification ou profil atelier non pris en charge par ce dossier de revue')
     geometry = read_json(root/'geometry-report.json')
     require_inventory(manifest['files'],geometry['artifacts'])
@@ -142,14 +151,25 @@ def write_index(root, review):
         calculations.append(f'<li><strong>P{run["panel"]:02d} · {esc(run["solver"])}</strong> — {"Étude de convergence" if run["study"] else "Calcul isolé, convergence non étudiée"}<br>Exécution : {labels.get(run["execution_status"],esc(run["execution_status"]))} · Vérification : {labels.get(run["numerical_status"],esc(run["numerical_status"]))}. {link}</li>')
     refused=''.join(f'<li>{esc(row["id"])} : {esc(row["reason"])}</li>' for row in review['refused_results'])
     material=review['material'];settings=review['settings']
+    workshop_html='<p>Profil historique provisoire ; aucune règle confirmée.</p>'
+    if review['schema_version']==2:
+        from .workshop_profile import describe
+        workshop=describe(read_json(Path(root)/'workshop-profile.json'));profile=workshop['profile']
+        rules=''.join(f'<tr><th>{esc(label)}</th><td>{esc(row["value"]) or "Non renseigné"}</td>'
+            f'<td>{"Confirmation déclarée" if row["status"]=="confirmed" else "Provisoire"}</td>'
+            f'<td>{esc(row["source"]) or "—"}</td><td>{esc(row["date"]) or "—"}</td>'
+            f'<td>{esc(row["confirmed_by"]) or "—"}</td></tr>'
+            for key,label in workshop['fields'].items() for row in [profile['rules'][key]])
+        workshop_html=f'<p>Atelier : {esc(profile["name"]) or "Non renseigné"} · révision {profile["revision"]} · {workshop["confirmed_count"]}/{len(workshop["fields"])} règles avec confirmation déclarée.</p><div class="table workshop"><table><thead><tr><th>Règle</th><th>Valeur / domaine</th><th>Statut</th><th>Source</th><th>Date</th><th>Confirmée par</th></tr></thead><tbody>{rules}</tbody></table></div>'
     page=f'''<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(review['project'])} — dossier de revue</title>
-<style>*{{box-sizing:border-box}}body{{margin:0;background:#f3f2eb;color:#303630;font:15px/1.6 system-ui,sans-serif}}main{{max-width:1120px;margin:auto;padding:40px 28px}}h1{{font-size:34px;line-height:1.2}}h2{{font-size:21px;margin-top:32px}}.kicker{{letter-spacing:.12em;font-size:12px;color:#82503b}}.notice{{padding:16px;background:#f5ecd8;border-left:4px solid #9a613a}}img{{width:100%;max-height:550px;background:#fffefb}}.table{{overflow:auto}}table{{border-collapse:collapse;width:100%;background:#fffefb}}th,td{{padding:12px;text-align:left;border-bottom:1px solid #d5d9cf;white-space:nowrap}}a{{color:#743e25}}li{{margin-bottom:12px}}code{{overflow-wrap:anywhere;font-size:12px}}details{{margin-top:24px}}pre{{white-space:pre-wrap;font-size:12px}}@media print{{body{{background:white}}main{{padding:0}}a{{color:inherit}}.table{{overflow:visible}}}}</style>
+<style>*{{box-sizing:border-box}}body{{margin:0;background:#f3f2eb;color:#303630;font:15px/1.6 system-ui,sans-serif}}main{{max-width:1120px;margin:auto;padding:40px 28px}}h1{{font-size:34px;line-height:1.2}}h2{{font-size:21px;margin-top:32px}}.kicker{{letter-spacing:.12em;font-size:12px;color:#82503b}}.notice{{padding:16px;background:#f5ecd8;border-left:4px solid #9a613a}}img{{width:100%;max-height:550px;background:#fffefb}}.table{{overflow:auto}}table{{border-collapse:collapse;width:100%;background:#fffefb}}th,td{{padding:12px;text-align:left;border-bottom:1px solid #d5d9cf;white-space:nowrap}}a{{color:#743e25}}li{{margin-bottom:12px}}code{{overflow-wrap:anywhere;font-size:12px}}details{{margin-top:24px}}pre{{white-space:pre-wrap;font-size:12px}}.workshop td{{white-space:pre-wrap;min-width:140px;max-width:340px;overflow-wrap:anywhere}}@media print{{body{{background:white}}main{{padding:0}}a{{color:inherit}}.table{{overflow:visible}}}}</style>
 <main><p class="kicker">ACIER CORTEN · REVUE LOCALE</p><h1>{esc(review['project'])}</h1><p>Révision <code>{esc(review['revision'])}</code> · {review['quantity']} pièce(s) · masse totale {fmt(sum(p['mass_kg'] for p in review['pieces']))} kg</p>
-<p class="notice"><strong>Dossier de revue — aucun accord de fabrication.</strong><br>Profil atelier provisoire. Qualification physique non évaluée. Les appuis communs, le cadre et les fixations ne sont pas vérifiés.</p>
+<p class="notice"><strong>Dossier de revue — aucun accord de fabrication.</strong><br>Les confirmations atelier sont des déclarations documentées. Qualification physique non évaluée. Les appuis communs, le cadre et les fixations ne sont pas vérifiés.</p>
 <h2>Composition et dimensions</h2><img src="overview-dimensioned.svg" alt="Composition des panneaux et dimensions en millimètres"><p><a href="overview-dimensioned.svg">Ouvrir le plan coté</a> · <a href="overview.svg">Aperçu sans cotes</a></p>
 <p>Matière déclarée : <strong>{esc(material['name'])}</strong> · densité {fmt(material['density_kg_m3'])} kg/m³ · épaisseur {fmt(settings['thickness_mm'])} mm. Hors cadre et fixations. Les données déclarées ne constituent pas un certificat matière.</p>
 <h2>Pièces et fichiers de revue</h2><div class="table"><table><thead><tr><th>Pièce</th><th>Qté</th><th>Largeur × hauteur mm</th><th>Épaisseur mm</th><th>Masse kg</th><th>Géométrie</th><th>Fichiers</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div><p><a href="geometry-report.html">Contrôles géométriques détaillés</a></p>
 <h2>Calculs de cette configuration</h2>{'<ul>'+''.join(calculations)+'</ul>' if calculations else '<p>Aucun calcul mécanique joint pour cette configuration.</p>'}<p>Un calcul terminé ne suffit pas à établir sa convergence. Les contraintes dépendent de la méthode d’extraction ; aucune résistance du montage réel n’est validée ici.</p>
 {'<h3>Résultats refusés</h3><ul>'+refused+'</ul>' if refused else ''}
-<h2>Provenance et lecture autonome</h2><p>Les liens sont relatifs : conserver tout le dossier lors de son déplacement. Ouvrir ce fichier index.html. Les saisies non enregistrées et les anciens calculs d’autres configurations ne sont pas exportés.</p><p><a href="review.json">Descriptif JSON</a> · <a href="manifest.json">Empreintes des fichiers</a> · <a href="workshop-profile.json">Profil atelier provisoire</a></p><p>Vérification avec le worker : <code>acier-corten review-inspect --package DOSSIER</code>. Les empreintes détectent une modification accidentelle ; elles ne constituent pas une signature de l’atelier.</p></main></html>'''
+<h2>Profil atelier</h2>{workshop_html}<p>Règles consignées pour revue ; elles ne modifient pas automatiquement les seuils géométriques, la matière du calcul ou les quantités du tableau des pièces. Vérifier leur concordance avant fabrication.</p>
+<h2>Provenance et lecture autonome</h2><p>Les liens sont relatifs : conserver tout le dossier lors de son déplacement. Ouvrir ce fichier index.html. Les saisies non enregistrées et les anciens calculs d’autres configurations ne sont pas exportés.</p><p><a href="review.json">Descriptif JSON</a> · <a href="manifest.json">Empreintes des fichiers</a> · <a href="workshop-profile.json">Profil atelier</a></p><p>Vérification avec le worker : <code>acier-corten review-inspect --package DOSSIER</code>. Les empreintes détectent une modification accidentelle ; elles ne constituent pas une signature de l’atelier.</p></main></html>'''
     (Path(root)/'index.html').write_text(page)

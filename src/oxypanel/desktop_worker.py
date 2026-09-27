@@ -80,6 +80,11 @@ def dispatch(request):
             raise InputError('study : booléen requis', code='schema')
         return projects.calculate_project(request['path'],request['panel'],request['solver'],request.get('study',True),lambda data:emit('progress',data))
     if operation=='export_review':return projects.export_review(request['path'],request['destination'])
+    if operation in ('load_workshop_profile','save_workshop_profile'):
+        from . import workshop_profile
+        projects.load(request['path'])
+        return (workshop_profile.load(request['path']) if operation=='load_workshop_profile'
+                else workshop_profile.save(request['path'],request['expected'],request['profile']))
     if operation in ('rename_variant_study','variant_names_history','duplicate_variant_study'):
         from . import variant_identity
         if operation=='duplicate_variant_study':return variant_identity.duplicate(request['path'],request['study'])

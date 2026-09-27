@@ -30,6 +30,7 @@ import SettingsRecovery from './SettingsRecovery';
 import MachineCapabilities from './MachineCapabilities';
 import View3DBoundary from './View3DBoundary';
 import ProjectVariantDialog from './ProjectVariantDialog';
+import WorkshopProfile from './WorkshopProfile';
 import {createDiagnosticRefresh,emptyDiagnostic,runtimeDiagnostic} from './machineCapabilities';
 const Plate3D=lazy(()=>import('./Plate3D'));
 
@@ -44,6 +45,7 @@ function Field({label,value,onChange,unit,min,step='any'}:{label:string,value:nu
 function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  const [data,setData]=useState<Data|null>(null),[config,setConfig]=useState<Data|null>(null);
  const [mode,setMode]=useState('geometry'),[panel,setPanel]=useState(1),[busy,setBusy]=useState(false),[unsaved,setUnsaved]=useState(false);
+ const [workshopOpen,setWorkshopOpen]=useState(false);
  const [error,setError]=useState(''),[messages,setMessages]=useState<string[]>([]),[solver,setSolver]=useState('aster'),[study,setStudy]=useState(true),[recoveryPath,setRecoveryPath]=useState('');
  const [finding,setFinding]=useState<Data|null>(null),[capOpen,setCapOpen]=useState(false);
  const [proposal,setProposal]=useState<Data|null>(null),[showProposal,setShowProposal]=useState(true),[livePreview,setLivePreview]=useState<Data|null>(null);
@@ -80,7 +82,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  useEffect(()=>{setProposal(null)},[points,correction,panel]);
  useEffect(()=>{const onResize=()=>{setWideLayout(window.innerWidth>=PANEL_BREAKPOINT);setPanelWidths(current=>fitPanelWidths(current,window.innerWidth));};window.addEventListener('resize',onResize);return()=>window.removeEventListener('resize',onResize);},[]);
  useEffect(()=>{
-  if(!active||variantDialog)return;
+  if(!active||variantDialog||workshopOpen)return;
   function onKey(event:KeyboardEvent){
    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setPalette(open=>{if(!open)paletteReturn.current=document.activeElement as HTMLElement;return !open;});return;}
    if(event.key==='Escape'&&!paletteOpen.current&&motifsOpen&&data){event.preventDefault();setMotifsOpen(false);return;}
@@ -94,7 +96,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
    }
   }
   window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);
- },[active,variantDialog,motifsOpen,!!data]);
+ },[active,variantDialog,workshopOpen,motifsOpen,!!data]);
  function closePalette(){setPalette(false);paletteReturn.current?.focus();}
  paletteOpen.current=palette;
  function runCommand(id:string){
@@ -218,12 +220,13 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  return <div className={"app "+(!motifsOpen&&data?"is-workbench":"is-library")}>
  <header className="topbar"><div className="brand"><span className="brand-mark">AC</span><div>ACIER CORTEN<small>ATELIER EXPÉRIMENTAL</small></div></div>
  <div className="project-title">{data?.project.name??'Votre prochain panneau'}<small>{data?'Projet local · '+data.project.revisions.length+' révision(s)':'Concevoir, examiner, comparer'}</small></div>
- <div className="header-actions"><button className="capability" aria-expanded={capOpen} aria-controls="machine-diagnostic" onClick={()=>setCapOpen(!capOpen)}>Capacités</button><button onClick={()=>{paletteReturn.current=document.activeElement as HTMLElement;setPalette(true);}}>Outils & commandes</button><button disabled={busy} onClick={()=>void showLibrary()}>Bibliothèque</button><button disabled={busy||!native} onClick={openProject}>Ouvrir</button><button disabled={busy||!usable||!native} onClick={exportReview}>Exporter la revue ↗</button></div></header>
+ <div className="header-actions"><button className="capability" aria-expanded={capOpen} aria-controls="machine-diagnostic" onClick={()=>setCapOpen(!capOpen)}>Capacités</button><button onClick={()=>{paletteReturn.current=document.activeElement as HTMLElement;setPalette(true);}}>Outils & commandes</button><button disabled={busy} onClick={()=>void showLibrary()}>Bibliothèque</button><button disabled={busy||!native} onClick={openProject}>Ouvrir</button><button disabled={busy||!data||!native} onClick={()=>setWorkshopOpen(true)}>Profil atelier</button><button disabled={busy||!usable||!native} onClick={exportReview}>Exporter la revue ↗</button></div></header>
  {!native&&!motifsOpen&&<div className="preview-banner">Mode découverte · explorez les motifs et le projet de démonstration. Le calcul et l’enregistrement nécessitent l’application installée.</div>}
  {!motifsOpen&&data&&<nav className="tabs" aria-label="Étapes de travail"><div>{[['geometry','01','Motif & géométrie'],['mechanics','02','Configuration mécanique'],['results','03','Résultats & historique'],['variants','04','Épaisseurs']].map(([id,n,label])=><button className={mode===id?'active':''} aria-pressed={mode===id} key={id} onClick={()=>{setMode(id);setView(id==='results'?'3d':'2d');}}><span>{n}</span>{label}</button>)}</div></nav>}
  {capOpen&&<MachineCapabilities diagnostic={capabilities} native={native} diagnosing={diagnosing} busy={busy} onRefresh={()=>void refreshCapabilities()}/>}
  {error&&<IssueNotice alert issue={operationIssue(error)}>{recoveryPath&&recoveryActions(errorMessage(error)).map(action=><button key={action} onClick={()=>perform({operation:action,path:recoveryPath})}>{action==='recover_project'?'Restaurer la copie validée':'Reprendre l’écriture en attente'}</button>)}<button onClick={()=>setDebugOpen(true)}>Consulter le journal</button><button onClick={()=>setError('')}>Fermer</button></IssueNotice>}
  {data?.pending_save&&<div role="status" className="error"><strong>Écriture en attente</strong><span>{data.pending_save}</span><button onClick={()=>perform({operation:'resume_pending_project',path:data.path})}>Reprendre explicitement</button></div>}
+ {data&&workshopOpen&&<WorkshopProfile key={data.path} path={data.path} perform={perform} error={error} onClose={()=>setWorkshopOpen(false)}/>}
  {data&&config&&<SettingsRecovery key={data.path} data={data} config={config} unsaved={unsaved} native={native} busy={busy} onBusy={setBusy} onRestore={values=>{setConfig({...structuredClone(data.project),...values});setUnsaved(true);setProposal(null);setLivePreview(null);setMode('geometry');setView('2d');setMotifsOpen(false);}}/>}
  {motifsOpen||!data||!config?<MotifGallery native={native} busy={busy} onPick={(id,options)=>void startMotif(id,options)} onImport={addMotif} onClose={data?()=>setMotifsOpen(false):undefined} drafts={drafts} perform={perform} onRefreshDrafts={()=>void showLibrary()} onOpenDraft={path=>void resumeDraft(path)} onDemo={()=>void demo()} onVariantDemo={()=>void demo('variants')} onRamuresDemo={onRamuresStudy}/>:
  <main className={"workspace mode-"+mode} style={wideLayout&&mode!=='variants'?{gridTemplateColumns:`${panelWidths.parameters}px 8px minmax(340px,1fr) 8px ${panelWidths.inspection}px`}:undefined}>{mode==='variants'?<VariantStudyPanel key={data.path} configurationReady={usable} unsaved={unsaved} path={data.path} panel={panel} solver={solver} setSolver={setSolver} mechanical={mechanics} studies={data.variant_studies??[]} previewComparisons={data.preview_variant_comparisons} previewViews={data.preview_variant_views} native={native} busy={busy} perform={perform}/>:<><aside className="parameters" inert={busy||undefined}><div className="section-heading"><span>{mode==='mechanics'?'LE CAS MÉCANIQUE':mode==='results'?'RÉVISION CALCULÉE':'VOTRE COMPOSITION'}</span><span>mm · N · MPa</span></div>

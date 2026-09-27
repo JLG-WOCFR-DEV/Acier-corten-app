@@ -493,23 +493,26 @@ def _export_review(root,destination):
             included.append({'id':identifier,'panel':run['panel'],'solver':run['solver'],'study':run['study'],
                 'execution_status':run['data']['execution_status'],'numerical_status':run['data'].get('numerical_status','not_evaluated'),
                 'report':f'{identifier}/report.html' if (target/'report.html').is_file() else None})
-        review={'schema_version':1,'kind':'AcierCortenReview','purpose':'review_only_not_approved_for_manufacturing',
+        from .workshop_profile import load as load_workshop
+        workshop=load_workshop(root)
+        review={'schema_version':2,'kind':'AcierCortenReview','purpose':'review_only_not_approved_for_manufacturing',
             'refused_results':refused,'mechanical_runs':included,'mechanical':project['mechanical'],
             'project':project['name'],'revision':revision['id'],'settings':project['settings'],'material':project['mechanical']['material'],
             'quantity':len(report['panels']),'pieces':[{'panel':p['index'],'quantity':1,'thickness_mm':settings.thickness_mm,
                 'width_mm':settings.panel_width_mm,'height_mm':settings.panel_height_mm,
                 'mass_kg':p['metrics']['mass_kg'],'dxf':p.get('dxf_file'),'dxf_sha256':p.get('dxf_sha256'),
                 'wkt_sha256':file_digest(dest/f'panel-{p["index"]:02d}.wkt'),'geometry_status':p['geometry_status']} for p in report['panels']],
-            'source_sha256':project['source']['sha256'],'supplier_profile_confirmed':False,'qualification_status':'not_evaluated'}
+            'source_sha256':project['source']['sha256'],'supplier_profile_confirmed':workshop['status']=='confirmed',
+            'workshop_profile_sha256':workshop['etag'],'qualification_status':'not_evaluated'}
         write_json(dest/'review.json',review)
-        write_json(dest/'workshop-profile.json',{'schema_version':1,'name':'Atelier non renseigné','status':'provisional',
-            'rules':[],'missing':['nuance matière','épaisseurs disponibles','convention DXF','règles de découpe','quantités finales']})
+        write_json(dest/'workshop-profile.json',workshop['profile'])
         write_index(dest,review)
         (dest/'README.txt').write_text('DOSSIER DE REVUE — aucun accord de fabrication.\n'
             'Ouvrir index.html ; conserver tous les fichiers lors du déplacement.\n'
             'overview-dimensioned.svg : plan coté ; panel-XX.dxf : pièces séparées ; review.json : données et provenance.\n'
             'Seuls les résultats de la configuration enregistrée sont joints. Cadre et appuis communs non vérifiés.\n'
-            'Le profil atelier est provisoire. Vérifier : acier-corten review-inspect --package DOSSIER\n')
+            'Le statut déclaré de chaque règle atelier figure dans index.html ; aucune qualification mécanique implicite.\n'
+            'Vérifier : acier-corten review-inspect --package DOSSIER\n')
         manifest(dest);inspect_review(dest)
         if destination.exists():raise InputError('Le dossier exporté existe déjà')
         dest.rename(destination)

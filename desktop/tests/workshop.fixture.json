@@ -1,0 +1,107 @@
+{
+  "profile": {
+    "schema_version": 2,
+    "kind": "WorkshopProfile",
+    "revision": 0,
+    "name": "",
+    "rules": {
+      "material": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "thicknesses": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "dxf": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "bridges": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "holes": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "borders": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "tolerance": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "finish": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "handling": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "quantities": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      }
+    }
+  },
+  "etag": "25b5fa78b325336248c61f09ae70fc5fe48c4c7bdaaf12036b1608bc0651ee54",
+  "fields": {
+    "material": "Nuance et référence matière",
+    "thicknesses": "Épaisseurs disponibles",
+    "dxf": "Convention DXF",
+    "bridges": "Largeur minimale des ponts",
+    "holes": "Dimensions minimales des évidements",
+    "borders": "Bordures et distances aux bords",
+    "tolerance": "Tolérances de découpe",
+    "finish": "Finition",
+    "handling": "Manutention et pose",
+    "quantities": "Quantités finales"
+  },
+  "confirmed_count": 0,
+  "status": "provisional",
+  "missing": [
+    "material",
+    "thicknesses",
+    "dxf",
+    "bridges",
+    "holes",
+    "borders",
+    "tolerance",
+    "finish",
+    "handling",
+    "quantities"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "fixture": "desktop/tests/workshop.fixture.html",
+  "component": "WorkshopProfile",
+  "worker": "simulated",
+  "checked": [
+    "source/date/person confirmation entry",
+    "changing value revokes confirmation",
+    "close and explicit draft restore",
+    "failed save preserves values",
+    "retry and save",
+    "focus after restore",
+    "Escape returns focus to trigger"
+  ],
+  "dialog_at_320": "no horizontal overflow",
+  "main_header_at_1024": "buttons fit",
+  "native_ui_tested": false,
+  "export_html": "actual installed export inspected separately"
+}

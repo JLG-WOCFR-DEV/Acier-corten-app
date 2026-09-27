@@ -1,0 +1,27 @@
+{
+  "release": "release-04b24efc20e04cb8",
+  "previous": "release-ad442a4f09f94a6b",
+  "worker_files": 87,
+  "source_inventory_matches": true,
+  "desktop_build_receipt_verified": true,
+  "installed_profile_saved_and_reopened": true,
+  "backup_restoration_preserves_profile": true,
+  "source_project_files_unchanged": 81,
+  "copied_existing_files_unchanged": 80,
+  "exported_schema": 2,
+  "confirmed_rules": 1,
+  "profile_status": "provisional",
+  "relocated_inspection": {
+    "status": "verified",
+    "project": "Poids et contraintes — tôle ajourée",
+    "revision": "revision-4710425f1028",
+    "pieces": 1,
+    "mechanical_runs": 0,
+    "qualification_status": "not_evaluated",
+    "purpose": "review_only_not_approved_for_manufacturing"
+  },
+  "package": "/home/legoussejerome/dev/clones/Acier-corten-app/artifacts/pro96-workshop/moved-review",
+  "native_ui_recipe": false,
+  "solver_runs_started": 0,
+  "data_warning": "Every workshop declaration in this verification is fictitious."
+}

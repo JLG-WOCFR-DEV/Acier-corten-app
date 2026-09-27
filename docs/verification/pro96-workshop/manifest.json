@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "files": {
+    "browser-failure.txt": "397d80fc18347dfd96a8e187c0d2b1c60fe008ad91d27bc1045157bd0394065f",
+    "browser-recovery.txt": "b36bb51be465353ab97f386e19181b2ce98e0d39831f234f9c218268638dff9e",
+    "browser.json": "e9059a4602ca24cfa7343ff053b0a59c2d9090dc36109c3c83646a7e0e2916b2",
+    "desktop-build.log": "9ae143792e625569480095719899bf1c77943faca9d940d153a40708caf254ff",
+    "form-320.png": "dd786a0aca5d5267c551776ec10deef03db7b06662fbc5f61c4a74ec927fc1e0",
+    "form-desktop.png": "94270928324455fd6c08cffb99b99dae9c70535fe577e532883ba3e91b4a872c",
+    "frontend-build.log": "2e50ccf55f2bb50353c5ccf4a348c1f6eb0d4670a1e565a7ee1161bd72043c9e",
+    "frontend-tests.log": "abd857e3c7f1155697a4a08097124dce3481094a1a38b5c33c3b55380c43f678",
+    "header-1024.json": "1dddd4351eae01752f7a3a5fc2bccbf1426fceeb4bb75255d9e8b2a409e398fd",
+    "header-1024.png": "c73f726ec524308518ab113def76e98e1be8ce952dee94c842f2c65857f8d3f0",
+    "install.log": "2e933da6ae6cf384e38ea4abed9a96b559a39bb60b0a66968081cd61fdfe19b8",
+    "installation.json": "9cb384fbf78cd7784e74e15e2a8736711a5aaff227e23a186cdd816aad918606",
+    "installed-check.log": "9cb384fbf78cd7784e74e15e2a8736711a5aaff227e23a186cdd816aad918606",
+    "layout-320.json": "d80b730aa1913f2428d24b6b307623e2458c2c0232f498ba230d3fa775aaa3a7",
+    "python-tests.log": "fc857991b810f9d140feba2eb0899ac8cc109c0564a00a4fcd878b94c0bd9a08",
+    "report-workshop.png": "5af5e6761db15f5034d13d18202747015b693e230e6c81f3dd69b4484d50c9cb",
+    "report.txt": "9d1e74557ba20acf8da205f472fa231a9360aeb5e84bacd4fb315da0db39d970",
+    "verify_installed.py": "5101ce8bc10ab40f7f4b9e5245604892e3bffe2266b48329f39c51396b230b3b"
+  }
+}
