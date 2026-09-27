@@ -1,0 +1,18 @@
+{
+  "study_sha256": "4c1f832028be68a817988cd63f80a96d95d1620264e9d23db6c9002039e91437",
+  "solver_runs": 0,
+  "csv_rows": 50058,
+  "phases_recomputed": [
+    {
+      "phase": "loaded",
+      "nodes": 25029,
+      "relative_vector_delta": 1.9425343925205677e-07
+    },
+    {
+      "phase": "unloaded",
+      "nodes": 25029,
+      "relative_vector_delta": 2.74615579711475e-07
+    }
+  ],
+  "verifier_sha256": "0bce48619f8fb5dbd0e6fa60527a493b9021b82aa2c3a633c77269b959bc2563"
+}

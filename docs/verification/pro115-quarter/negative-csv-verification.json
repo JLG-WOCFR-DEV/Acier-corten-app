@@ -1,0 +1,26 @@
+{
+  "solver_runs": 0,
+  "source_study_sha256": "4c1f832028be68a817988cd63f80a96d95d1620264e9d23db6c9002039e91437",
+  "cases": [
+    {
+      "mutation": "duplicate_position",
+      "rejected": true,
+      "reason": "Couverture nodale incomplète"
+    },
+    {
+      "mutation": "nonfinite",
+      "rejected": true,
+      "reason": "Champ non fini"
+    },
+    {
+      "mutation": "wrong_delta",
+      "rejected": true,
+      "reason": "Différence incohérente"
+    },
+    {
+      "mutation": "promoted_status",
+      "rejected": true,
+      "reason": "Statut promu"
+    }
+  ]
+}
