@@ -1,0 +1,17 @@
+{
+  "mesh": [
+    26,
+    26,
+    8
+  ],
+  "elements": 5408,
+  "nodes": 25029,
+  "fixed_nodes": 2704,
+  "force_z_N": -1600.0,
+  "minimum_cell_edge_mm": 0.03125,
+  "maximum_cell_aspect_ratio": 40.0,
+  "solver_session": 19206,
+  "container_id": "7160057121f4",
+  "execution_status_at_observation": "running",
+  "scope": "Prepared input metadata; not solver results or a convergence claim"
+}
