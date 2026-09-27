@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "PRO100-INTERIOR-v1",
+  "max_runs": 1,
+  "resources": {
+    "cpus": 2,
+    "memory_mb": 3072,
+    "timeout_seconds": 900
+  },
+  "reference": {
+    "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "elements": 1176,
+    "source_files_sha256": {
+      "artifacts/pro79-solid-surface-2026-09-25/panel.inp": "2120a844931686358286470c18eec7f787ee22974380278cb1fbcaa427d553dd",
+      "artifacts/pro79-solid-surface-2026-09-25/topology.json": "46278deea5ac255b3173999edc9f8f4950a245bc2bb5f217679c6cff1aa6e378",
+      "artifacts/pro79-solid-surface-2026-09-25/calculix/run.json": "a579eca9f8d8b62c4b53905e657b87178c040ac7da635f0a95a4909f6bd8f480",
+      "artifacts/pro79-solid-surface-2026-09-25/calculix/panel.dat": "272257f944a7839bac90b9c2f62ef7935cb271650f10caf9bfd5801d1b605669",
+      "artifacts/pro79-solid-surface-2026-09-25/calculix/panel.sta": "2a33a3f23004807d55b52f70fb4275baf87005168e485a1d3357a0cc83313c0d"
+    },
+    "proof_sha256": "e9360da32b4f38892a4968386ab99c5b5a050930b7741871d3eba1787ba417da",
+    "steps": {
+      "count": 80,
+      "max_actual_step": 0.025
+    }
+  },
+  "protocol_sha256": "dc6d8474929a8a1050a7576ca74802c912e65865f40bb1e86ca9e1b43a4bae60",
+  "source_sha256": {
+    "scripts/run_interior_diagnostic.py": "9a09ac64800c1ed7dcc2150f4d87d380079f86fb6529e6da282d9c12a8a650ab",
+    "scripts/analyze_common_nodal_fields.py": "273e657894489853311d820d6da08dbb0dfba304157e6aa2143ca3af85a8df53",
+    "scripts/run_thickness_diagnostic.py": "91f1537804e71726f91c86adce12a9c3a73a667391644d99ac7509e77fedb7c6",
+    "docs/mechanics/PRO100_INTERIOR_PROTOCOL.md": "dc6d8474929a8a1050a7576ca74802c912e65865f40bb1e86ca9e1b43a4bae60",
+    "src/oxypanel/graded_plate.py": "462b51e379c0cc7f8c6a41fe8f0191a8a53e4282998dac8c66c58516fcfc2927",
+    "src/oxypanel/plate_spatial_followup.py": "514942338bae56c9cab88f313456fed96304cdc38606a9a14ba61c9203886f47",
+    "src/oxypanel/plate_thickness_diagnostic.py": "60f62e63c0f23e662a5857c52554120a38336f117d93b9a3b72ce34d3c9821d8",
+    "src/oxypanel/plate_surface.py": "f10102b928ea0b4d3546741093f3865bc69ab3c7db4892a39e88d78896d1591b",
+    "src/oxypanel/plate_fields.py": "dd0df184f0adc852502d4d2b36bb04e1747e903ac17dd5f5a69800763984d946",
+    "src/oxypanel/plate_refinement.py": "dd3f87ec1904ad31972b11e583801ac6129fc72ba831b5ebcc584daf5afe0340",
+    "src/oxypanel/solid_plate_reference.py": "703e8a67fec2838d2d3d8efb016099691f96f6c69fddbf8f6347ae5526cb855f",
+    "src/oxypanel/bending_reference.py": "47be05f48dc3ace76fb3bdca57557cd62e8ad4fffc3f3c00611c4cd943b38bbf",
+    "src/oxypanel/mechanical_case.py": "caca5317ddbc547bb6084057bce571225827c8ccfb97e60f59815ffce4641ff2",
+    "src/oxypanel/solver_runner.py": "e5e4cf53c20052f52c0821bdbe0102f540cb023e8388beab024381cfda6b669a"
+  },
+  "input_sha256": {
+    "panel.inp": "c12e1579ba40a2465eb4720ab161448b63ec8c2e2c34f96c7898efde207915d7",
+    "topology.json": "97084809e9159e4108922e3e8d5b443fa18df5006f91fcb2eed1419e4996ee58"
+  },
+  "scope": "full central XY subdivision at fixed PRO79 edges and Z; sensitivity only"
+}

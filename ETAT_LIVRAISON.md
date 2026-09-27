@@ -60,7 +60,7 @@ Les fonctions de recettes/retouches sont présentes dans `recipe.py` et l’édi
 1. **Profil atelier — données métier** : outils de saisie et export livrés par PRO96 ; obtenir les règles réelles et leur provenance, puis recette avec l’atelier. Ne pas remplacer les données manquantes par les fixtures fictives.
 2. **Recette Linux — Sol medium prévu**, quand l’interaction native est disponible : bibliothèque → paramètres → import/analyse → calcul explicite → 3D → export → sauvegarde/réouverture. Utiliser les résultats existants pour les vérifications qui ne nécessitent pas de nouveau calcul. Tester les sondes PRO93 avec WebGL actif.
 3. **Accessibilité — Sol medium prévu** : lecteur d’écran et zoom 200 % réels, puis corrections observées.
-4. **Non-linéaire — Sol high prévu** : la relecture PRO97 confirme 1,649 % sur 7 565 positions communes. Définir un protocole borné pour la discrétisation spatiale restante avant tout nouveau calcul ; la sensibilité Z de 0,683 % ne supprime pas ce refus.
+4. **Non-linéaire — Sol high prévu** : la relecture PRO97 confirme 1,649 % sur 7 565 positions communes. Le [diagnostic intérieur PRO100](docs/implementation/PRO100_INTERIOR_DIAGNOSTIC.md) est préparé, testé et lancé (un calcul, 900 s maximum) ; résultat à examiner. La sensibilité Z de 0,683 % ne supprime pas le refus des bords.
 5. **SSH — Sol high prévu** : recette sur la cible fournie/configurée, sans service public.
 6. **Qualification — atelier/ingénieur**, Sol pour préparation et analyse : matière, assemblages, charges et essais avant toute promesse de résistance ou durée de vie.
 
