@@ -1,0 +1,25 @@
+{
+  "execution_status": "completed",
+  "numerical_status": "satisfactory",
+  "qualification_status": "not_evaluated",
+  "convergence": [
+    {
+      "levels": [
+        1,
+        2
+      ],
+      "characteristic_relative_change": 0.0030003857151146853,
+      "field_relative_change": 0.0028753729887227206,
+      "passed": true
+    },
+    {
+      "levels": [
+        2,
+        3
+      ],
+      "characteristic_relative_change": 0.00320399404794318,
+      "field_relative_change": 0.003489586520059256,
+      "passed": true
+    }
+  ]
+}
