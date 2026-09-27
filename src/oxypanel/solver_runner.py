@@ -20,10 +20,18 @@ def docker_architecture():
                           check=True, timeout=15).stdout.strip()
 
 
-def execute(folder, solver, resources=None, allow_emulation=False):
+def execute(folder, solver, resources=None, allow_emulation=False, *, solver_threads=1):
     if solver not in IMAGES:
         raise ValueError('Solveur inconnu')
     resources = resources or Resources()
+    if type(solver_threads) is not int or not 1 <= solver_threads <= max(1, int(resources.cpus)):
+        raise ValueError('Nombre entier de threads requis, borné par le quota CPU')
+    if solver != 'calculix' and solver_threads != 1:
+        raise ValueError('Parallélisme expérimental réservé à CalculiX')
+    environment = {'OMP_NUM_THREADS': str(solver_threads), 'OPENBLAS_NUM_THREADS': '1'}
+    if solver == 'calculix':
+        environment.update({key: str(solver_threads) for key in (
+            'CCX_NPROC_STIFFNESS', 'CCX_NPROC_EQUATION_SOLVER', 'CCX_NPROC_RESULTS')})
     folder = Path(folder).resolve()
     dest = folder / solver
     # Never combine a fresh failed attempt with outputs from an earlier successful one.
@@ -33,7 +41,8 @@ def execute(folder, solver, resources=None, allow_emulation=False):
     meta = {'schema_version': 1, 'solver': solver, 'image': IMAGES[solver], 'execution_status': 'prepared',
             'completed_without_solver_error': False, 'container_return_code': None,
             'numerical_status': 'not_evaluated', 'qualification_status': 'not_evaluated',
-            'resources': vars(resources), 'status': 'experimental_run_not_engineering_validation'}
+            'resources': vars(resources), 'execution_environment': environment,
+            'solver_threads_requested': solver_threads, 'status': 'experimental_run_not_engineering_validation'}
     launched = False
     try:
         inspected = subprocess.run(['docker', 'image', 'inspect', IMAGES[solver], '--format', '{{.Id}}'],
@@ -67,7 +76,9 @@ def execute(folder, solver, resources=None, allow_emulation=False):
                  "tar --exclude='core' --exclude='*.core' -cf - .")
         args = ['docker', 'run', '--rm', '--pull=never', '--name', name, '-i', '--network', 'none',
                 '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--cpus', str(resources.cpus),
-                '--memory', f'{resources.memory_mb}m', '--env', 'OMP_NUM_THREADS=1', '--env', 'OPENBLAS_NUM_THREADS=1']
+                '--memory', f'{resources.memory_mb}m']
+        for key, value in environment.items():
+            args += ['--env', f'{key}={value}']
         if solver == 'aster':
             args += ['--platform', 'linux/amd64']
         args += ['--entrypoint', '/bin/bash', IMAGES[solver], '-lc', shell]

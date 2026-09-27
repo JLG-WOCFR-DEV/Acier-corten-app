@@ -1,0 +1,438 @@
+{
+  "id": "PRO112-THREADS-v1",
+  "execution": {
+    "schema_version": 1,
+    "solver": "calculix",
+    "image": "oxypanel-calculix:2.20",
+    "execution_status": "completed",
+    "completed_without_solver_error": true,
+    "container_return_code": 0,
+    "numerical_status": "not_evaluated",
+    "qualification_status": "not_evaluated",
+    "resources": {
+      "cpus": 4,
+      "memory_mb": 3072,
+      "timeout_seconds": 600
+    },
+    "execution_environment": {
+      "OMP_NUM_THREADS": "4",
+      "OPENBLAS_NUM_THREADS": "1",
+      "CCX_NPROC_STIFFNESS": "4",
+      "CCX_NPROC_EQUATION_SOLVER": "4",
+      "CCX_NPROC_RESULTS": "4"
+    },
+    "solver_threads_requested": 4,
+    "status": "experimental_run_not_engineering_validation",
+    "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "input_sha256": {
+      "panel.inp": "bf42914d447eae878c6312ea0c414a8981cd479804506de20bfedf0ba9661843"
+    },
+    "diagnostic": null,
+    "warnings": [],
+    "wall_seconds_including_container": 170.6213906539997
+  },
+  "protocol_sha256": "fce21c93f6bdc860b64554252a9657a680d4483c9fd070fa4104932615083689",
+  "extraction_status": "complete",
+  "global_spatial_convergence_status": "not_evaluated",
+  "qualification_status": "not_evaluated",
+  "scope": "single threading diagnostic, unchanged reference deck",
+  "comparison": {
+    "nodes": {
+      "common_nodes": 7565,
+      "first_nodes": 7565,
+      "second_nodes": 7565,
+      "first_coverage": 1.0,
+      "second_coverage": 1.0,
+      "phases": [
+        {
+          "time": 1.0,
+          "phase": "loaded",
+          "vector_scale_mm": 0.05104101,
+          "uz_scale_mm": 0.05104101,
+          "all_common": {
+            "nodes": 7565,
+            "max_vector_delta_mm": 1.4142135619928727e-11,
+            "vector_position_mm": [
+              -9.5,
+              -9.5,
+              -0.333333333
+            ],
+            "vector_components_mm": [
+              -9.999999997311422e-12,
+              -9.999999997311422e-12,
+              0.0
+            ],
+            "relative_vector_delta": 2.7707397678707236e-10,
+            "max_uz_delta_mm": 0.0,
+            "uz_position_mm": [
+              -10.0,
+              -10.0,
+              -0.5
+            ],
+            "relative_uz_delta": 0.0
+          },
+          "regions": {
+            "edge_band": {
+              "nodes": 5252,
+              "max_vector_delta_mm": 1.4142135619928727e-11,
+              "vector_position_mm": [
+                -9.5,
+                -9.5,
+                -0.333333333
+              ],
+              "vector_components_mm": [
+                -9.999999997311422e-12,
+                -9.999999997311422e-12,
+                0.0
+              ],
+              "relative_vector_delta": 2.7707397678707236e-10,
+              "max_uz_delta_mm": 0.0,
+              "uz_position_mm": [
+                -10.0,
+                -10.0,
+                -0.5
+              ],
+              "relative_uz_delta": 0.0
+            },
+            "transition": {
+              "nodes": 1568,
+              "max_vector_delta_mm": 1.0198039025452907e-12,
+              "vector_position_mm": [
+                -9.0,
+                -2.5,
+                0.0
+              ],
+              "vector_components_mm": [
+                9.999999998158455e-13,
+                -2.0000000003728448e-13,
+                0.0
+              ],
+              "relative_vector_delta": 1.9980088610027324e-11,
+              "max_uz_delta_mm": 0.0,
+              "uz_position_mm": [
+                -9.0,
+                -8.5,
+                -0.5
+              ],
+              "relative_uz_delta": 0.0
+            },
+            "interior": {
+              "nodes": 745,
+              "max_vector_delta_mm": 1.0000000662326781e-13,
+              "vector_position_mm": [
+                0.0,
+                -2.5,
+                0.0
+              ],
+              "vector_components_mm": [
+                3.62716308e-17,
+                -1.0000000004511202e-13,
+                0.0
+              ],
+              "relative_vector_delta": 1.9592090090550285e-12,
+              "max_uz_delta_mm": 0.0,
+              "uz_position_mm": [
+                -6.25,
+                -5.0,
+                -0.5
+              ],
+              "relative_uz_delta": 0.0
+            }
+          },
+          "historical_17_probes": {
+            "count": 17,
+            "uz_scale_mm": 0.05103566,
+            "max_uz_delta_mm": 0.0,
+            "relative_uz_delta": 0.0
+          }
+        },
+        {
+          "time": 2.0,
+          "phase": "unloaded",
+          "vector_scale_mm": 0.00353425,
+          "uz_scale_mm": 0.00353425,
+          "all_common": {
+            "nodes": 7565,
+            "max_vector_delta_mm": 9.999999999073802e-10,
+            "vector_position_mm": [
+              -6.25,
+              0.0,
+              -0.333333333
+            ],
+            "vector_components_mm": [
+              0.0,
+              -3.3219442439999996e-16,
+              -9.99999999907325e-10
+            ],
+            "relative_vector_delta": 2.8294546223594265e-07,
+            "max_uz_delta_mm": 9.99999999907325e-10,
+            "uz_position_mm": [
+              -6.25,
+              0.0,
+              -0.333333333
+            ],
+            "relative_uz_delta": 2.82945462235927e-07
+          },
+          "regions": {
+            "edge_band": {
+              "nodes": 5252,
+              "max_vector_delta_mm": 9.999999999344301e-11,
+              "vector_position_mm": [
+                -9.75,
+                -3.75,
+                0.5
+              ],
+              "vector_components_mm": [
+                0.0,
+                0.0,
+                -9.999999999344301e-11
+              ],
+              "relative_vector_delta": 2.8294546224359626e-08,
+              "max_uz_delta_mm": 9.999999999344301e-11,
+              "uz_position_mm": [
+                -9.75,
+                -3.75,
+                0.5
+              ],
+              "relative_uz_delta": 2.8294546224359626e-08
+            },
+            "transition": {
+              "nodes": 1568,
+              "max_vector_delta_mm": 9.99999999907326e-10,
+              "vector_position_mm": [
+                0.0,
+                -7.5,
+                0.166666667
+              ],
+              "vector_components_mm": [
+                4.51607583e-17,
+                0.0,
+                -9.99999999907325e-10
+              ],
+              "relative_vector_delta": 2.829454622359273e-07,
+              "max_uz_delta_mm": 9.99999999907325e-10,
+              "uz_position_mm": [
+                0.0,
+                -7.5,
+                0.166666667
+              ],
+              "relative_uz_delta": 2.82945462235927e-07
+            },
+            "interior": {
+              "nodes": 745,
+              "max_vector_delta_mm": 9.999999999073802e-10,
+              "vector_position_mm": [
+                -6.25,
+                0.0,
+                -0.333333333
+              ],
+              "vector_components_mm": [
+                0.0,
+                -3.3219442439999996e-16,
+                -9.99999999907325e-10
+              ],
+              "relative_vector_delta": 2.8294546223594265e-07,
+              "max_uz_delta_mm": 9.99999999907325e-10,
+              "uz_position_mm": [
+                -6.25,
+                0.0,
+                -0.333333333
+              ],
+              "relative_uz_delta": 2.82945462235927e-07
+            }
+          },
+          "historical_17_probes": {
+            "count": 17,
+            "uz_scale_mm": 0.003534214,
+            "max_uz_delta_mm": 0.0,
+            "relative_uz_delta": 0.0
+          }
+        }
+      ],
+      "global_spatial_convergence_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "diagnostic_threshold": 0.01
+    },
+    "integration": [
+      {
+        "time": 1.0,
+        "points": 41472,
+        "max_stress_component_delta_over_yield": 4.0000000012696546e-07,
+        "max_relative_peeq_delta": 3.943483570490459e-07
+      },
+      {
+        "time": 2.0,
+        "points": 41472,
+        "max_stress_component_delta_over_yield": 4.000000000132786e-07,
+        "max_relative_peeq_delta": 3.891404897984194e-07
+      }
+    ],
+    "assessment": {
+      "center_loaded_z_mm": -0.05103566,
+      "center_residual_z_mm": -0.003534214,
+      "loaded_probe_z_mm": [
+        0.0,
+        -0.0001001089,
+        -3.52954e-05,
+        -0.0003192837,
+        -0.0001946998,
+        -0.00104497,
+        -0.0006410741,
+        -0.005929825,
+        -0.003161144,
+        -0.01273406,
+        -0.009163389,
+        -0.03147317,
+        -0.02217232,
+        -0.04582129,
+        -0.03961883,
+        -0.0001001089,
+        0.0,
+        -3.52954e-05,
+        -0.0003192837,
+        -0.0001946998,
+        -0.00104497,
+        -0.0006410741,
+        -0.005929825,
+        -0.003161144,
+        -0.01273406,
+        -0.009163389,
+        -0.03147317,
+        -0.02217232,
+        -0.04582129,
+        -0.03961883,
+        -0.05103566,
+        -0.04974014,
+        -0.04974014,
+        -0.04582129,
+        -0.04974014,
+        -0.03147317,
+        -0.03961883,
+        -0.01273406,
+        -0.02217232,
+        -0.005929825,
+        -0.009163389,
+        -0.00104497,
+        -0.003161144,
+        -0.0003192837,
+        -0.0006410741,
+        -0.0001001089,
+        -0.0001946998,
+        0.0,
+        -3.52954e-05,
+        -0.04582129,
+        -0.04974014,
+        -0.03147317,
+        -0.03961883,
+        -0.01273406,
+        -0.02217232,
+        -0.005929825,
+        -0.009163389,
+        -0.00104497,
+        -0.003161144,
+        -0.0003192837,
+        -0.0006410741,
+        -0.0001001089,
+        -0.0001946998,
+        0.0,
+        -3.52954e-05
+      ],
+      "residual_probe_z_mm": [
+        0.0,
+        -1.53952e-05,
+        -1.510228e-06,
+        -8.236883e-05,
+        -4.242093e-05,
+        -0.0003116629,
+        -0.000187082,
+        -0.001173731,
+        -0.0007817589,
+        -0.00177714,
+        -0.001502949,
+        -0.002759708,
+        -0.002337948,
+        -0.003332247,
+        -0.003088407,
+        -1.53952e-05,
+        0.0,
+        -1.510228e-06,
+        -8.236883e-05,
+        -4.242093e-05,
+        -0.0003116629,
+        -0.000187082,
+        -0.001173731,
+        -0.0007817589,
+        -0.00177714,
+        -0.001502949,
+        -0.002759708,
+        -0.002337948,
+        -0.003332247,
+        -0.003088407,
+        -0.003534214,
+        -0.003481824,
+        -0.003481824,
+        -0.003332247,
+        -0.003481824,
+        -0.002759708,
+        -0.003088407,
+        -0.00177714,
+        -0.002337948,
+        -0.001173731,
+        -0.001502949,
+        -0.0003116629,
+        -0.0007817589,
+        -8.236883e-05,
+        -0.000187082,
+        -1.53952e-05,
+        -4.242093e-05,
+        0.0,
+        -1.510228e-06,
+        -0.003332247,
+        -0.003481824,
+        -0.002759708,
+        -0.003088407,
+        -0.00177714,
+        -0.002337948,
+        -0.001173731,
+        -0.001502949,
+        -0.0003116629,
+        -0.0007817589,
+        -8.236883e-05,
+        -0.000187082,
+        -1.53952e-05,
+        -4.242093e-05,
+        0.0,
+        -1.510228e-06
+      ],
+      "force_error": 2.0718496642772176e-08,
+      "moment_error": 1.2556560557967686e-14,
+      "balance_pass": true,
+      "convergence_status": "not_evaluated",
+      "qualification_status": "not_evaluated"
+    },
+    "increments": {
+      "count": 80,
+      "max_actual_step": 0.025
+    },
+    "reproducibility_status": "within_protocol_tolerance",
+    "historical_wall_seconds": 340.5175743939999
+  },
+  "historical_duration_ratio": 0.5010648597437153,
+  "timing_scope": "single historical comparison, system load not controlled",
+  "raw_artifacts_sha256": {
+    "protocol.json": "fce21c93f6bdc860b64554252a9657a680d4483c9fd070fa4104932615083689",
+    "threads4/panel.inp": "bf42914d447eae878c6312ea0c414a8981cd479804506de20bfedf0ba9661843",
+    "threads4/topology.json": "8013f249961c7935d1d955df383b518f276560649a15a9616918206213e59653",
+    "threads4/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "threads4/calculix/panel.inp": "bf42914d447eae878c6312ea0c414a8981cd479804506de20bfedf0ba9661843",
+    "threads4/calculix/calculix.log": "e0ea2a53fd7cd94e926b0890fe4086e8e35d14e445b832202e0085374cef7957",
+    "threads4/calculix/panel.dat": "830a91be73d106908a34344d2bd151b1c55c0d9724bd22501e9080d76c77c0bd",
+    "threads4/calculix/panel.sta": "142efcd0d470006bace3f954916c96d7b2cb5386ee28809a1a04bc5cfd4f1469",
+    "threads4/calculix/panel.cvg": "d940c041bf37ff743d28c889330fe765060d047fdeb7930b6e679fe94c53a514",
+    "threads4/calculix/panel.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "threads4/calculix/panel.frd": "91bb10915276ded2a4bb2e2219742f266104effb13dacb16ad1e02a49a6f5a7d",
+    "threads4/calculix/spooles.out": "0e055b0fb045b25861560fb8b26ac6f1899a1b0c03a5257f67aee7b795662d47",
+    "threads4/calculix/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "threads4/calculix/run.json": "a983811265f0c8db20b87ccd27ceef9d52e62844fe94b95e3ee2e86463ad2ffc"
+  }
+}

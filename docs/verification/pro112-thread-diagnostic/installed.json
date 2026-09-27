@@ -1,0 +1,10 @@
+{
+  "source": "/home/legoussejerome/.local/opt/acier-corten/releases/release-a815ed6fceb140f7/lib/acier-corten/lib/python3.14/site-packages/oxypanel/solver_runner.py",
+  "source_sha256": "fc8ed2ecadeb7d0f98ec77a37d054ee11a893154759c57286ac6b0efe30a33cf",
+  "default_threads": 1,
+  "invalid_budget_refused": "Nombre entier de threads requis, borné par le quota CPU",
+  "solver_runs": 0,
+  "release": "release-a815ed6fceb140f7",
+  "previous": "release-506cc00163844ed2",
+  "verified_worker_files": 89
+}

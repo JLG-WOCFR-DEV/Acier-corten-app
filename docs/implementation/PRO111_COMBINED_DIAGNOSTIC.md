@@ -47,3 +47,5 @@ La pleine charge a ensuite été atteinte et la décharge a commencé. Une copie
 - Les sorties partielles sont marquées `INCOMPLETE` dans un dossier distinct, jamais réutilisées comme réussite de la tentative. Le conteneur a été nettoyé.
 
 Suite retenue : avant tout autre maillage de cette taille, vérifier la capacité multithread de l’image et mesurer, sur un cas de référence plus petit, son effet sur les résultats et le temps. Cette décision ne modifie ni le seuil de 1 %, ni les preuves de PRO111, ni les hypothèses physiques. Aucun nouvel essai n’est lancé dans cette livraison.
+
+Reproduction après PRO112 : la relecture PRO111 a été effectuée avec les sources figées correspondant à `46f35e9`. Le lanceur a évolué ensuite pour tracer les threads ; le vérificateur historique refuse donc à juste titre les sources courantes différentes. Utiliser la version enregistrée pour reproduire cette vérification, sans modifier les empreintes conservées.
