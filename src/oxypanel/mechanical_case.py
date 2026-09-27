@@ -158,8 +158,11 @@ class MeshSettings:
     levels: int = 3
     max_levels: int = 4
     size_source_policy: str = 'legacy'
+    contour_order: str = 'source'
 
     def __post_init__(self):
+        if self.contour_order not in ('source', 'canonical_v1'):
+            raise InputError('Ordre des contours inconnu')
         if self.size_source_policy not in ('legacy', 'background_field'):
             raise InputError('Politique de taille Gmsh inconnue')
         if self.size_source_policy == 'background_field' and self.local_size_mm is None:
@@ -181,6 +184,8 @@ class MeshSettings:
         # Historical cases and variant signatures keep their exact JSON contract.
         if self.size_source_policy == 'legacy':
             data.pop('size_source_policy')
+        if self.contour_order == 'source':
+            data.pop('contour_order')
         return data
 
 

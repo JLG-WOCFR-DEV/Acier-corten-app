@@ -13,7 +13,7 @@ def sample(mesh=None):
 
 
 def test_legacy_serialization_and_variant_context_remain_identical():
-    c=sample();legacy=asdict(c);legacy['mesh'].pop('size_source_policy');legacy.pop('aster_postprocessing')
+    c=sample();legacy=asdict(c);legacy['mesh'].pop('size_source_policy');legacy['mesh'].pop('contour_order');legacy.pop('aster_postprocessing')
     assert c.to_dict()==legacy
     assert _context(c,'geometry','aster','study')[0]['mesh']==legacy['mesh']
     assert 'size_source_policy' not in MeshSettings().to_dict()

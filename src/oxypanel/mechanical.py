@@ -71,6 +71,8 @@ def make_mesh(case, source, out):
             args += ['--local-size',str(case.mesh.local_size_mm),'--refine-distance',str(case.mesh.refine_distance_mm)]
         if case.mesh.size_source_policy != 'legacy':
             args += ['--size-source-policy',case.mesh.size_source_policy]
+        if case.mesh.contour_order != 'source':
+            args += ['--contour-order',case.mesh.contour_order]
         try:
             result = subprocess.run(args,capture_output=True,text=True,timeout=case.mesh.timeout_seconds)
             (dest/'process.log').write_text(result.stdout+result.stderr)

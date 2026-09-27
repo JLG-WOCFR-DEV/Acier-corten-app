@@ -20,7 +20,7 @@ import shutil
 import uuid
 
 from .mechanical import manifest, run_case, run_study
-from .mechanical_case import MechanicalCase, digest, file_digest, number, read_json, write_json
+from .mechanical_case import MechanicalCase, MeshSettings, digest, file_digest, number, read_json, write_json
 from .mechanical_limits import assess_limits
 from .mechanical_study import verified_json
 from .model import InputError
@@ -365,8 +365,10 @@ def public_summary(root, study, directory):
                         'geometry_sha256':study['inputs']['geometry_sha256'], 'solver':study['solver'],
                         'mode':study['mode'], 'execution_status':study['execution_status'], 'variants':rows})
     revision_current = study['revision_id'] == project.get('active_revision') and not project.get('dirty')
+    active_mechanical = {**project['mechanical'],
+                         'mesh': MeshSettings(**project['mechanical']['mesh']).to_dict()}
     configuration_current = revision_current and all(
-        study['context'].get(key) == _jsonable(project['mechanical'].get(key))
+        study['context'].get(key) == _jsonable(active_mechanical.get(key))
         for key in ('support', 'loads', 'material', 'mesh', 'resources'))
     configuration_current = configuration_current and (
         study['context'].get('aster_postprocessing', 'auto') ==
