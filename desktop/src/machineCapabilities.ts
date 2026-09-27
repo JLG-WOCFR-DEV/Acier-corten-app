@@ -1,5 +1,25 @@
 type Probe={available?:unknown;reason?:unknown;detail?:unknown;image?:unknown};
-export type MachineDiagnostic={host?:{system?:string;architecture?:string};gmsh?:Probe;docker?:Probe;solvers?:Record<string,Probe>};
+type WorkerRuntime={version?:string|null;package?:string;executable?:string;state?:string;release_id?:string|null;expected_desktop?:string;detail?:string};
+type UIRuntime={version?:string;executable?:string|null};
+export type MachineDiagnostic={host?:{system?:string;architecture?:string};gmsh?:Probe;docker?:Probe;solvers?:Record<string,Probe>;worker_runtime?:WorkerRuntime;ui_runtime?:UIRuntime};
+
+// Keep the native interface identity visible even if its Python worker fails.
+export async function runtimeDiagnostic(worker:()=>Promise<MachineDiagnostic|undefined>,ui:()=>Promise<UIRuntime>):Promise<MachineDiagnostic|undefined>{
+ const [w,u]=await Promise.allSettled([Promise.resolve().then(worker),Promise.resolve().then(ui)]);
+ const diagnostic=w.status==='fulfilled'?w.value:undefined;
+ return u.status==='fulfilled'?{...diagnostic,ui_runtime:u.value}:diagnostic;
+}
+export function installationStatus(diagnostic:MachineDiagnostic|null):{label:string;warning:boolean}{
+ const worker=diagnostic?.worker_runtime,ui=diagnostic?.ui_runtime;
+ if(worker?.state==='invalid')return {label:'Installation altérée ou incohérente. Réinstallez une version vérifiée.',warning:true};
+ if(worker?.version&&ui?.version&&worker.version!==ui.version)return {label:'Versions de l’interface et du moteur différentes. Fermez puis relancez l’application installée.',warning:true};
+ if(worker?.state==='verified'&&worker.expected_desktop&&ui?.executable){
+  if(worker.expected_desktop!==ui.executable)return {label:'Interface et moteur issus d’installations différentes. Vérifiez le lanceur et ACIER_CORTEN_PYTHON.',warning:true};
+  if(worker.version&&ui.version)return {label:'Interface et moteur associés à la même installation ; fichiers installés vérifiés.',warning:false};
+ }
+ if(worker?.state==='unversioned')return {label:'Moteur hors installation versionnée. Provenance non attestée par un manifeste de version.',warning:false};
+ return {label:'Association de l’interface et du moteur non vérifiée.',warning:false};
+}
 export type CapabilityRow={id:string;name:string;state:'available'|'unavailable'|'unknown';label:string;reason?:unknown;detail:string};
 export function capabilityRows(diagnostic:MachineDiagnostic|null):CapabilityRow[]{
  const probes:[string,string,Probe|undefined][]=[['gmsh','Gmsh',diagnostic?.gmsh],['docker','Docker',diagnostic?.docker],

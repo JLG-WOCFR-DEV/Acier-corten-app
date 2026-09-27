@@ -7,4 +7,10 @@
 .machine-capabilities-label{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;line-height:1.5}
 .machine-capabilities-label [data-state=unknown]{color:var(--text-secondary)}
 .machine-capabilities pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.runtime-identity{margin-top:14px;border-top:1px solid var(--border);padding-top:12px;font-size:13px;overflow-wrap:anywhere}
+.runtime-identity h3{font-size:14px;margin:0 0 8px}
+.runtime-identity dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px 12px}
+.runtime-identity dd{margin:0;min-width:0}
+.runtime-identity dt,.runtime-identity dd{font-size:13px;line-height:1.5;color:inherit}
+.runtime-identity [role=alert]{font-weight:600;color:var(--text)}
 @media(max-width:600px){.machine-capabilities{padding:16px}.machine-capabilities-heading{align-items:flex-start;flex-direction:column}}

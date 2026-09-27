@@ -18,6 +18,9 @@ function Fixture(){
  <button disabled={!pending.current} onClick={()=>finish(undefined)}>Répondre : échec du diagnostic</button>
  <button disabled={!pending.current} onClick={()=>finish({host:{system:'Linux',architecture:'aarch64'},gmsh:{available:true},docker:{available:true},solvers:{aster:{available:false,reason:'native_linux_x86_required',detail:'Architecture de recette : ARM'},calculix:{available:false,reason:'image_missing',image:'calculix:test'}}})}>Répondre : ARM et image absente</button>
  <button disabled={!pending.current} onClick={()=>finish({gmsh:{available:true}})}>Répondre : résultat partiel</button>
+ <button disabled={!pending.current} onClick={()=>finish({ui_runtime:{version:'0.1.0',executable:'/opt/acier-corten/releases/release-1111111111111111/bin/acier-corten-desktop.bin'},worker_runtime:{version:'0.1.0',state:'verified',release_id:'release-1111111111111111',expected_desktop:'/opt/acier-corten/releases/release-1111111111111111/bin/acier-corten-desktop.bin',package:'/opt/acier-corten/releases/release-1111111111111111/lib/acier-corten/lib/python3.14/site-packages/oxypanel',executable:'/opt/acier-corten/releases/release-1111111111111111/lib/acier-corten/bin/python'}})}>Répondre : installation concordante</button>
+ <button disabled={!pending.current} onClick={()=>finish({ui_runtime:{version:'0.1.0',executable:'/opt/acier-corten/releases/release-2222222222222222/bin/acier-corten-desktop.bin'},worker_runtime:{version:'0.1.0',state:'verified',release_id:'release-1111111111111111',expected_desktop:'/opt/acier-corten/releases/release-1111111111111111/bin/acier-corten-desktop.bin'}})}>Répondre : installations différentes</button>
+ <button disabled={!pending.current} onClick={()=>finish({ui_runtime:{version:'0.1.0',executable:'/opt/acier-corten/releases/release-2222222222222222/bin/acier-corten-desktop.bin'}})}>Répondre : moteur arrêté</button>
  </main>;
 }
 createRoot(document.getElementById('root')!).render(<Fixture/>);

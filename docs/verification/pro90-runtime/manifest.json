@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "files": {
+    "browser.json": "b1f232d6ed9b3ce0ab30e0353477be6a53ad629443df373ffc82ab8312f4703d",
+    "desktop-build.log": "df8af40653d35722d28d667517c9cdc7435fc2d45d8b779cfc4e694864f2a0fa",
+    "different-installations.png": "813ccb9c37428ee040f9a4544eb86873d8979df64f829dc563407f6cf1459184",
+    "frontend-build.log": "b1401d8ae07fbbcae83cd195656abc41d2fc711451d21bdcbda92a72e0932d87",
+    "frontend-tests.log": "ee97c1d199f4d9205675fc5460e13a06e675884ee7e141f522c539d88554b47e",
+    "install.log": "9147345dcf05f763977c8b0171a57eb87e7d155ad900d7dd1a1bae8dfbde2b9d",
+    "installation-320.png": "5e63bc09b2e8cddb75e9630fbae3f35c43cff9cfa4576da4a0db1b2776cfee18",
+    "installation-desktop.png": "a7a7ff399d1bacd1fe103d370573eff69bdf2f90c092b379768915721c0c9bca",
+    "installation.json": "86b6e2f8c50a2cf1f58c0902f67783039c9f4cfa6955b37a32b71d880b44765d",
+    "installed-worker.json": "7a04671d98f8a6c3698240258a64f545983d4148f8562a4a1a738ecf2f807fe6",
+    "python-tests.log": "bc26dc1c36e40b97e277e1976e51616b41a07c89b36d8cd924e56d06254d7126",
+    "rust-tests.log": "41997d5a249e3eb901f0891d9d938468ef4cb19a26c9ac8971a2d4b8423dbad7",
+    "verify_installed.py": "02f7c24856e5b9bae2152bd817707033bdfc10fd827c1407422d748e5cc2a702",
+    "worker-stopped.txt": "3026d1324e6c7ceaa1c574e30c91245d63996f55d095cb012808d780a1703857"
+  }
+}

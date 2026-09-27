@@ -30,7 +30,7 @@ import SettingsRecovery from './SettingsRecovery';
 import MachineCapabilities from './MachineCapabilities';
 import View3DBoundary from './View3DBoundary';
 import ProjectVariantDialog from './ProjectVariantDialog';
-import {createDiagnosticRefresh,emptyDiagnostic} from './machineCapabilities';
+import {createDiagnosticRefresh,emptyDiagnostic,runtimeDiagnostic} from './machineCapabilities';
 const Plate3D=lazy(()=>import('./Plate3D'));
 
 type Data = Record<string, any>;
@@ -69,7 +69,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  const [diagnosticState,setDiagnosticState]=useState(emptyDiagnostic);
  const capabilities=diagnosticState.diagnostic,diagnosing=diagnosticState.phase==='loading';
  const diagnosisProbe=useRef<()=>Promise<Data|undefined>>(()=>perform({operation:'doctor'}));
- diagnosisProbe.current=()=>perform({operation:'doctor'});
+ diagnosisProbe.current=()=>runtimeDiagnostic(()=>perform({operation:'doctor'}),()=>invoke('runtime_identity'));
  const [refreshCapabilities]=useState(()=>createDiagnosticRefresh(()=>diagnosisProbe.current(),setDiagnosticState));
  useEffect(()=>{let unlisten:(()=>void)|undefined;
    if(native){listen<Data>('worker-progress',e=>setMessages(m=>[...m.slice(-30),String(e.payload.message??e.payload.stage)])).then(f=>unlisten=f);

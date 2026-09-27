@@ -1,0 +1,7 @@
+Browser tab: 5, Title: "Recette du diagnostic", URL: "http://127.0.0.1:5202/tests/machineCapabilities.fixture.html".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+~			33 text Association de l’interface et du moteur non vérifiée.
+~				40 text Non obtenu
+~				43 text Non identifiée
+~		23 text Requêtes lancées :  2  · État :  ready
+The focused UI element is 0 AXWebArea Recette du diagnostic, URL: 127.0.0.1:5202/tests/machineCapabilities.fixture.html

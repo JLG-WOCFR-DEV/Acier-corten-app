@@ -1,6 +1,28 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {capabilityRows} from '../src/machineCapabilities.ts';
+import {capabilityRows,installationStatus,runtimeDiagnostic} from '../src/machineCapabilities.ts';
+
+test('matching version numbers alone do not establish a matching installation',()=>{
+ const worker={state:'verified',version:'0.1.0',expected_desktop:'/old/bin/app'};
+ assert.equal(installationStatus({worker_runtime:worker,ui_runtime:{version:'0.1.0',executable:'/new/bin/app'}}).warning,true);
+ assert.equal(installationStatus({worker_runtime:worker,ui_runtime:{version:'0.2.0',executable:'/old/bin/app'}}).warning,true);
+ assert.match(installationStatus({worker_runtime:worker,ui_runtime:{version:'0.1.0',executable:'/old/bin/app'}}).label,/même installation/);
+ for(const state of ['invalid','unversioned','unverified',undefined]){
+  assert.doesNotMatch(installationStatus({worker_runtime:{...worker,state},ui_runtime:{version:'0.1.0',executable:'/old/bin/app'}}).label,/même installation/);
+ }
+ assert.doesNotMatch(installationStatus({worker_runtime:worker}).label,/même installation/);
+});
+test('worker failure retains interface identity without inventing capability results',async()=>{
+ for(const worker of [()=>Promise.reject(Error('Python missing')),()=>Promise.resolve(undefined)]){
+  const result=await runtimeDiagnostic(worker,()=>Promise.resolve({version:'0.1.0',executable:'/old/bin/app'}));
+  assert.equal(result.ui_runtime.version,'0.1.0');
+  assert.equal(result.worker_runtime,undefined);
+  assert.ok(capabilityRows(result).every(row=>row.state==='unknown'));
+ }
+ const actual={gmsh:{available:true}};
+ assert.deepEqual(await runtimeDiagnostic(()=>Promise.resolve(actual),()=>Promise.reject(Error('old native binary'))),actual);
+ assert.equal(await runtimeDiagnostic(()=>Promise.reject(Error()),()=>Promise.reject(Error())),undefined);
+});
 
 test('no diagnosis or partial results are unknown, never tool absence',()=>{
  for(const data of [null,{}, {gmsh:{},docker:{available:null},solvers:{aster:{available:'false'}}}]){

@@ -1,0 +1,13 @@
+   Compiling acier-corten-desktop v0.1.0 (/home/legoussejerome/dev/clones/Acier-corten-app/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.42s
+     Running unittests src/main.rs (desktop/src-tauri/target/debug/deps/acier_corten_desktop-0281556c208dd7a9)
+
+running 5 tests
+test tests::error_envelope_preserves_code_and_operation ... ok
+test tests::failure_trace_keeps_the_worker_message ... ok
+test tests::worker_resolution_never_uses_the_development_environment ... ok
+test tests::ipc_failure_reaps_the_child ... ok
+test tests::stderr_drain_reads_everything_and_keeps_the_tail ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

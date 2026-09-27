@@ -1,6 +1,6 @@
 ## Mission actuelle — tests uniquement
 
-Sur demande du 25 septembre, reprendre [GROK_TESTS_PRO81.md](GROK_TESTS_PRO81.md). Ce lot borné remplace la reprise générale ci-dessous pour cette délégation. Statut : PRO81 livré et vérifié (voir son bilan). Suite prévue : PRO82, tests de panne de bascule des versions Linux. Lancement bloqué le 26 septembre par le contrôle automatique, qui exige un accord explicite pour l’envoi à xAI du code et des tests nécessaires à PRO82 ; demande transmise à l’utilisateur. Ne pas présenter ce lot comme démarré.
+Reprendre [GROK_TESTS_PRO87.md](GROK_TESTS_PRO87.md) : revue et tests ciblés de l’export des comparaisons historiques, après PRO89. Ce lot borné remplace la reprise générale ci-dessous pour cette délégation. PRO81 a été livré partiellement puis vérifié ; PRO82 n’a pas démarré. La reprise PRO87 demandée le 27 septembre a été refusée par le contrôle automatique, qui exige un accord explicite pour l’envoi des fichiers ciblés à xAI et les modifications de tests. Question transmise à l’utilisateur ; ne pas présenter Grok comme démarré.
 
 ---
 

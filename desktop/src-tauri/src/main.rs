@@ -31,6 +31,14 @@ fn python() -> Result<std::path::PathBuf, String> {
     resolve_worker(explicit.as_deref(), &executable)
 }
 
+// This command stays available even when Python cannot start. current_exe
+// identifies this process, not the release selected for the next launch.
+#[tauri::command]
+fn runtime_identity() -> serde_json::Value {
+    serde_json::json!({"version": env!("CARGO_PKG_VERSION"),
+        "executable": std::env::current_exe().ok().map(|path| path.to_string_lossy().into_owned())})
+}
+
 fn drain_bounded(mut reader: impl Read, limit: usize) -> String {
     let mut kept: Vec<u8> = Vec::new();
     let mut buf = [0u8; 8192];
@@ -195,7 +203,7 @@ fn open_report(path: String) -> Result<(),String> {
 
 fn main() {
     tauri::Builder::default().plugin(tauri_plugin_dialog::init()).manage(Worker::default())
-        .invoke_handler(tauri::generate_handler![request,cancel,open_report,initial_project,viewer_diagnostic])
+        .invoke_handler(tauri::generate_handler![request,cancel,open_report,initial_project,viewer_diagnostic,runtime_identity])
         .on_window_event(|window,event| { if let tauri::WindowEvent::CloseRequested { .. } = event {
             let state = window.state::<Worker>(); let _ = interrupt(&state);
         }})

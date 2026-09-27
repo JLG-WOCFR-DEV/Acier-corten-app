@@ -1,0 +1,9 @@
+{
+  "release": "release-d9cb19e584754f02",
+  "previous": "release-c0e23d6c43164cba",
+  "worker_files": 85,
+  "build_receipt_verified": true,
+  "installed_worker_diagnosis": "passed",
+  "native_ui_recipe": false,
+  "solver_runs_started": 0
+}

@@ -4,7 +4,9 @@ Demande utilisateur du 27 septembre 2026 : faire continuer Grok et présenter le
 
 Statut de transmission : lancement refusé par le contrôle automatique le 27 septembre ; accord explicite demandé pour l’envoi du code ciblé à xAI et les modifications de tests. Aucun lancement réussi ni résultat Grok revendiqué pour ce lot.
 
-Tu reprends un lot ciblé dans Acier-corten-app. Lis les AGENTS.md applicables et git status. Les modifications non commitées PRO87 sont intentionnelles : ne les efface pas. Ne charge pas les anciennes roadmaps ou conversations.
+Nouvelle demande utilisateur : « ok, dis à grok de continuer. Tu me dis aussi ce qu'il reste à faire. » Nouvelle tentative également refusée par le contrôle automatique : accord explicite encore requis pour transmettre les fichiers ciblés à xAI et modifier les tests. Question transmise à l’utilisateur. Grok n’a pas démarré ; aucun résultat de cette reprise n’est revendiqué.
+
+Tu reprends un lot ciblé dans Acier-corten-app, après le commit PRO89 `7cbb259`. Lis les AGENTS.md applicables et git status. PRO87 est maintenant commité ; préserve les modifications locales des consignes de délégation. Ne charge pas les anciennes roadmaps ou conversations.
 
 Objectif : vérifier l’export autonome de deux résultats historiques, reproduire les défauts et compléter seulement les tests utiles. Une passe de revue et une correction de tests, maximum 12 tours. Modèle demandé grok-4.7, aucun sous-agent, aucune escalade Astra. Ne revendique pas un effort ou une consommation non mesurés.
 

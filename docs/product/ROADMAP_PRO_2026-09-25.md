@@ -1,5 +1,7 @@
 # Roadmap professionnelle issue de l’audit — 25 septembre 2026
 
+**27 septembre — PRO90 :** [versions réellement utilisées](../implementation/PRO90_RUNTIME_IDENTITY.md). Identité indépendante de l’interface et du worker, alerte en cas de mélange d’installations, vérification des fichiers installés. 27 tests Python réussis (1 ignoré), 80 frontend et 5 Rust ; Linux `release-d9cb19e584754f02`, 85 fichiers worker vérifiés. Diagnostic installé réussi ; recette graphique Tauri restante.
+
 **27 septembre — PRO89 :** [navigation clavier et sélections accessibles](../implementation/PRO89_KEYBOARD_ACCESSIBILITY.md). Palette avec option active annoncée dans l’arbre d’accessibilité, commandes refusées préservées, retour du focus et défilement maintenu après redimensionnement. 78 tests frontend ; Linux `release-de4da467424f4946`, 84 fichiers worker vérifiés. Recette navigateur 1280/320 px ; lecteur d’écran réel, zoom 200 % et parcours Tauri restent ouverts.
 
 **27 septembre — PRO88 :** [raffinement du résidu au pas 0,025](../implementation/PRO88_SPATIAL_FOLLOWUP.md). Deux calculs complets, 1 536 puis 1 944 éléments, 93 tests ciblés réussis. Variation chargée 0,124 %, résiduelle 1,649 % : critère de 1 % non satisfait, statut `not_converged`. Surfaces chargée/déchargée conservées, aucune validation globale ou intégration UI anticipée ; installation PRO87 inchangée.

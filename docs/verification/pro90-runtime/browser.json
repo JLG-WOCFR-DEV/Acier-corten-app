@@ -1,0 +1,15 @@
+{
+  "fixture": true,
+  "nativeUI": false,
+  "scenarios": [
+    "different_installations",
+    "worker_stopped",
+    "matching_installation"
+  ],
+  "narrow": {
+    "document": 305,
+    "section": 257,
+    "sectionScroll": 257,
+    "viewport": 320
+  }
+}

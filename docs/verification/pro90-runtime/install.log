@@ -1,0 +1,9 @@
+{
+  "current": "release-d9cb19e584754f02",
+  "previous": "release-c0e23d6c43164cba",
+  "version": "0.1.0",
+  "projects": "Aucun fichier de projet modifié ; ouvrir une copie compatible après changement de version.",
+  "prefix": "/home/legoussejerome/.local/opt/acier-corten",
+  "worker": "/home/legoussejerome/.local/opt/acier-corten/releases/release-d9cb19e584754f02/lib/acier-corten/bin/python",
+  "desktop_binary": true
+}
