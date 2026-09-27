@@ -1,0 +1,22 @@
+
+X codex/professional-workbench Linux x86 and ARM · 36340208335
+Triggered via push less than a minute ago
+
+JOBS
+X pipeline (ubuntu-24.04-arm) in 4s (ID 108678685796)
+X desktop-web in 2s (ID 108678685975)
+X pipeline (ubuntu-24.04) in 1s (ID 108678686008)
+
+ANNOTATIONS
+X The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+pipeline (ubuntu-24.04-arm): .github#1
+
+X The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+desktop-web: .github#1
+
+X The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+pipeline (ubuntu-24.04): .github#1
+
+
+To see what failed, try: gh run view 36340208335 --log-failed
+View this run on GitHub: https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/36340208335

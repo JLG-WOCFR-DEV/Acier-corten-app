@@ -17,3 +17,7 @@ Validation locale de configuration : YAML lu avec PyYAML 6.0.3, **23 blocs shell
 Le dernier workflow distant consulté, [36139447807](https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/36139447807), n’a démarré aucun des trois jobs : GitHub signale des paiements échoués ou un plafond de dépenses. Cette annotation décrit cette exécution ; une nouvelle exécution doit établir la disponibilité actuelle après le changement de workflow. Aucun réglage de facturation n’a été modifié.
 
 Grok PRO87 : processus Ghostty toujours vivant lors du contrôle, dernier appel d’écriture `search_replace` encore sans résultat dans le journal. L’éventuelle permission dans Ghostty reste à vérifier côté utilisateur ; aucune nouvelle livraison complète revendiquée.
+
+## Exécution distante après push
+
+Le commit `ece02c88025dcc4cd0a19d237529452cf7ce8ee4` a déclenché [36340208335](https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/36340208335). Les trois jobs Linux x86, Linux ARM et frontend ont été refusés **avant démarrage**, avec la même annotation de paiement/plafond. [Sortie GitHub conservée](../verification/pro108-integration/github-run.txt). Aucun test distant de cette version n’est déclaré réussi. Le compte doit être vérifié dans « Billing & plans » avant une relance utile ; aucun réglage de facturation n’a été modifié. La mise à jour documentaire qui conserve ce constat utilise `skip ci` pour éviter un nouveau déclenchement identique.
