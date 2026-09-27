@@ -33,6 +33,10 @@ Les maxima de déformation plastique équivalente évoluent : 0,003662459 → 0,
 
 [Résumé et empreintes](../verification/pro117-quarter-edge/study.json), [relecture](../verification/pro117-quarter-edge/verification.json), [tests](../verification/pro117-quarter-edge/tests.log). Réextraction identique du résumé et du CSV par les mêmes parseurs, sans relancer le solveur ; ce n'est pas une seconde implémentation indépendante. Empreinte du résumé : `ee201111b5c38f58e7b614efc68f3bcca4c09486f9f219d3ebc7db799029eeee`.
 
+## Contrôle CSV séparé
+
+Le vérificateur `verify_quarter_refinement_csv.py`, testé sur 15 cas ciblés, recalcule séparément couverture, normes, échelles et extrema des 50 058 lignes. [Preuve](../verification/pro117-quarter-edge/csv-verification.json). Les chiffres et le verdict local sont cohérents ; ce contrôle ne constitue pas une seconde résolution mécanique.
+
 ## Limites et suite
 
 Installation inchangée. Convergence globale et qualification restent non évaluées ; refus historique PRO113 conservé. La sensibilité en épaisseur du maillage final et les références combinant grandes rotations/plasticité restent à établir. Aucun raffinement supplémentaire n'a été lancé automatiquement.

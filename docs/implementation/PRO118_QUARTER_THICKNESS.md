@@ -18,4 +18,6 @@ Dossier préparé : `artifacts/pro118-quarter-thickness-2026-09-27`. Entrées et
 
 ## État
 
-Préparation terminée ; aucun résultat de solveur déclaré à cette étape.
+Calcul lancé après le commit préalable `42c95c4`, session 1232, conteneur `33293746ae8b`. Aucun résultat final de solveur déclaré à cette étape.
+
+Une vérification CSV séparée des parseurs solveur a été ajoutée pendant l’exécution : couverture physique complète, normes, normalisation, extrema et cohérence du verdict local. **15 tests ciblés réussis**, dont des données altérées avec empreinte mise à jour et un échec de critère honnêtement conservé. Elle vérifie déjà le CSV de PRO117, sans nouveau calcul ; son contrôle porte sur l’arithmétique et les positions, pas sur une seconde résolution mécanique.

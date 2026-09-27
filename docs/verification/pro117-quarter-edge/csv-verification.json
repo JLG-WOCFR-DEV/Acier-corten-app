@@ -1,0 +1,22 @@
+{
+  "study_sha256": "ee201111b5c38f58e7b614efc68f3bcca4c09486f9f219d3ebc7db799029eeee",
+  "solver_runs": 0,
+  "csv_rows": 50058,
+  "phases_recomputed": [
+    {
+      "phase": "loaded",
+      "nodes": 25029,
+      "relative_vector_delta": 0.0005335216568901846,
+      "relative_uz_delta": 0.0004729989498879373
+    },
+    {
+      "phase": "unloaded",
+      "nodes": 25029,
+      "relative_vector_delta": 0.00806798676302288,
+      "relative_uz_delta": 0.007868145450332509
+    }
+  ],
+  "local_status": "edge_displacement_criterion_met",
+  "verifier_sha256": "55df84969a00f605914f0cfe3f715efa4af064bbd8e98199c45d0464cd15d9c1",
+  "scope": "independent CSV arithmetic and physical coordinate coverage; not an independent mechanics solution"
+}
