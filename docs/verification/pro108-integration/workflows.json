@@ -1,0 +1,126 @@
+{
+  "base_commit": "96007ae506448641cfcf18e70a8eeafdf7cdc95f",
+  "yaml_parser": "PyYAML 6.0.3",
+  "run_blocks_syntax_checked": [
+    {
+      "workflow": "ci.yml",
+      "job": "pipeline",
+      "step": 3
+    },
+    {
+      "workflow": "ci.yml",
+      "job": "pipeline",
+      "step": 4
+    },
+    {
+      "workflow": "ci.yml",
+      "job": "pipeline",
+      "step": 5
+    },
+    {
+      "workflow": "ci.yml",
+      "job": "pipeline",
+      "step": 6
+    },
+    {
+      "workflow": "ci.yml",
+      "job": "pipeline",
+      "step": 7
+    },
+    {
+      "workflow": "ci.yml",
+      "job": "desktop-web",
+      "step": 3
+    },
+    {
+      "workflow": "ci.yml",
+      "job": "desktop-web",
+      "step": 4
+    },
+    {
+      "workflow": "ci.yml",
+      "job": "desktop-web",
+      "step": 5
+    },
+    {
+      "workflow": "code-aster.yml",
+      "job": "benchmark",
+      "step": 3
+    },
+    {
+      "workflow": "code-aster.yml",
+      "job": "benchmark",
+      "step": 4
+    },
+    {
+      "workflow": "code-aster.yml",
+      "job": "benchmark",
+      "step": 5
+    },
+    {
+      "workflow": "code-aster.yml",
+      "job": "benchmark",
+      "step": 6
+    },
+    {
+      "workflow": "mechanical.yml",
+      "job": "mechanics",
+      "step": 3
+    },
+    {
+      "workflow": "mechanical.yml",
+      "job": "mechanics",
+      "step": 4
+    },
+    {
+      "workflow": "mechanical.yml",
+      "job": "mechanics",
+      "step": 5
+    },
+    {
+      "workflow": "mechanical.yml",
+      "job": "mechanics",
+      "step": 6
+    },
+    {
+      "workflow": "mechanical.yml",
+      "job": "mechanics",
+      "step": 7
+    },
+    {
+      "workflow": "mechanical.yml",
+      "job": "mechanics",
+      "step": 8
+    },
+    {
+      "workflow": "containers.yml",
+      "job": "containers",
+      "step": 3
+    },
+    {
+      "workflow": "containers.yml",
+      "job": "containers",
+      "step": 4
+    },
+    {
+      "workflow": "containers.yml",
+      "job": "containers",
+      "step": 5
+    },
+    {
+      "workflow": "containers.yml",
+      "job": "containers",
+      "step": 6
+    },
+    {
+      "workflow": "containers.yml",
+      "job": "containers",
+      "step": 7
+    }
+  ],
+  "automatic_ci_has_no_direct_docker_or_solver_command": true,
+  "manual_jobs_preserved": true,
+  "matrix_preserved": true,
+  "remote_execution_verified": false,
+  "validation_note": "An initial substring check matched docker in the pytest exclusion expression; corrected to inspect command starts. No workflow job was run by these checks."
+}

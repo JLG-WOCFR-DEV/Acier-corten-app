@@ -152,7 +152,9 @@ npm --prefix desktop run build
 .venv/bin/python scripts/run_mechanical_campaign.py --out artifacts/campagne-neuve
 ```
 
-Le workflow GitHub `Mechanical references and failure tests` est manuel. Une petite modification n'impose pas cette campagne. Aucun nouveau run GitHub n'est annoncé tant que les modifications n'ont pas été poussées et le workflow lancé.
+La CI automatique `Linux x86 and ARM` vérifie Python, Gmsh, la démonstration géométrique, la bibliothèque installée et le frontend. Elle ne construit plus d’image Docker et ne lance pas de solveur.
+
+Les workflows `Docker and CalculiX integration` (image applicative et bande de référence sur Linux x86/ARM), `Mechanical references and failure tests` (deux solveurs et campagne numérique) et `Code_Aster native x86 experiment` sont manuels. À lancer explicitement après les changements concernés ; une petite modification ne les déclenche pas. Aucun nouveau run GitHub n'est annoncé tant que les modifications n'ont pas été poussées et le workflow lancé.
 
 Image applicative :
 

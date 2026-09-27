@@ -153,7 +153,7 @@ Légende : **fait** = comportement présent avec tests/preuves ; **partiel** = l
 | M0.1 / T | Intégrer les bibliothèques Docker manquantes ; reconstruire l'image et conserver les 43 tests | Fait : libGL, libXft, fontconfig ; Docker et workflows corrigés |
 | M0.2 / L | Conserver commit de départ, versions, commandes et mesures des bandes historiques | Fait : bilan et résumé léger ; artefacts initiaux préservés |
 | M0.3 / T | `doctor` distingue Python, architecture, Gmsh, Docker, images et impossibilité Aster ARM | Fait : diagnostics structurés et tests de capacités distinctes |
-| M0.4 / T | Séparer tests rapides, Gmsh, Docker et campagnes longues | Fait : marqueurs pytest, options explicites et workflow manuel mécanique |
+| M0.4 / T | Séparer tests rapides, Gmsh, Docker et campagnes longues | Marqueurs pytest et options explicites ; PRO108 déplace aussi Docker et la bande CalculiX hors de la CI automatique vers un workflow manuel Linux x86/ARM. Validation YAML/shell locale ; disponibilité distante suivie dans le bilan PRO108 |
 | M0.5 / L | Actualiser plan, bilan et compatibilité ARM | Fait : Aster exécuté sur Linux x86, émulation ARM toujours exclue |
 
 Sortie J0 : diagnostiquer la machine avant un calcul ; aucun téléchargement automatique d'image ni changement automatique de solveur.

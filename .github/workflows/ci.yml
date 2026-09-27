@@ -28,14 +28,9 @@ jobs:
         run: python -m pip install -c requirements.lock -e '.[mesh,test]'
       - name: Tests and demo
         run: |
-          python -m pytest -q
+          python -m pytest -q -m 'not docker and not campaign'
           acier-corten --help
           python scripts/run_demo.py --out artifacts/ci-demo --mesh
-      - name: Docker tests and demo
-        run: |
-          docker build --target test -f docker/app.Dockerfile -t acier-corten-app:test .
-          docker run --rm --network none acier-corten-app:test python -m pytest -q
-          bash scripts/docker-demo.sh artifacts/ci-docker-demo
       - name: Motif library installed outside the checkout
         run: |
           python scripts/sync_motif_library.py
@@ -43,22 +38,12 @@ jobs:
           python -m pip install --force-reinstall --no-deps "$RUNNER_TEMP"/motif-wheel/*.whl
           python -I scripts/check_installed_motif_library.py --forbid-root "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/motif-projects" > artifacts/ci-installed-library.json
           cat artifacts/ci-installed-library.json
-      - name: CalculiX convergence experiment
-        run: |
-          docker build -f docker/calculix.Dockerfile -t oxypanel-calculix:2.20 .
-          python scripts/prepare_solver_study.py --out artifacts/ci-solvers
-          for size in 15 7.5 3.75; do
-            python scripts/run_solvers.py artifacts/ci-solvers/beam-$size/solver calculix
-          done
-          python scripts/summarize_solver_study.py artifacts/ci-solvers
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: results-${{ matrix.os }}
           path: |
             artifacts/ci-demo/
-            artifacts/ci-docker-demo/
-            artifacts/ci-solvers/
             artifacts/ci-installed-library.json
           retention-days: 7
   desktop-web:
