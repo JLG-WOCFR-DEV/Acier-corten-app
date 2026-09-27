@@ -20,8 +20,8 @@ ASTER_HEXA20 = tuple(range(12))+(16,17,18,19,12,13,14,15)
 
 
 def mesh_and_load(mesh, pressure_MPa, *, element_limit=1024):
-    if type(element_limit) is not int or not 1<=element_limit<=1944:
-        raise InputError('Budget expérimental requis entre 1 et 1 944 éléments')
+    if type(element_limit) is not int or not 1<=element_limit<=2592:
+        raise InputError('Budget expérimental requis entre 1 et 2 592 éléments')
     if (not isinstance(mesh,(tuple,list)) or len(mesh)!=3 or
             any(type(n) is not int or n<2 or n%2 for n in mesh) or
             mesh[0]!=mesh[1] or math.prod(mesh)>element_limit):

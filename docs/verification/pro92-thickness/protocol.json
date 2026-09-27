@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "PRO92-THICKNESS-6-8-v1",
+  "max_runs": 1,
+  "resources": {
+    "cpus": 2,
+    "memory_mb": 3072,
+    "timeout_seconds": 900
+  },
+  "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+  "reference_sha256": {
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/panel.inp": "a43ec1203f31904929726016716a9bb0e7df5f447ca1baeb4ba7a0c049cf26d2",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/topology.json": "8ee5b2cbc1a954be927d0a11c54284f816c9efdd09329910287c1bccbd83c20c",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/calculix/run.json": "31166eb0b51eb334feafb10f0361cc3d7b3af1041e0330f4417768f327ef7d3d",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/calculix/panel.dat": "d0a4742421619375a56d6494b2d4e9d09c30cc0fc4577a51a66373d25afc6e11",
+    "artifacts/pro88-spatial-followup-2026-09-27/edge-3/calculix/panel.sta": "2a33a3f23004807d55b52f70fb4275baf87005168e485a1d3357a0cc83313c0d",
+    "artifacts/pro88-spatial-followup-2026-09-27/protocol.json": "f35817761b7ca9c353f269739fe4b860343ad9362a3db0c53daf80f2c4eefae5",
+    "artifacts/pro88-spatial-followup-2026-09-27/study.json": "83e43dbd5866c06190f7dc7b6d547b330691d0bfecd9e23b3ec33d62eef35e7e"
+  },
+  "reference_proof_sha256": "275e5e680fc4a2d1fca7c1810cd48089d7893a841cc84e64c5fb341ccde9b617",
+  "source_sha256": {
+    "scripts/run_thickness_diagnostic.py": "91f1537804e71726f91c86adce12a9c3a73a667391644d99ac7509e77fedb7c6",
+    "docs/mechanics/PRO92_THICKNESS_PROTOCOL.md": "81f3fceff664fc0d427f9c59f73b9cb900bee586775276b165794499d65f55c1",
+    "src/oxypanel/plate_thickness_diagnostic.py": "60f62e63c0f23e662a5857c52554120a38336f117d93b9a3b72ce34d3c9821d8",
+    "src/oxypanel/plate_spatial_followup.py": "514942338bae56c9cab88f313456fed96304cdc38606a9a14ba61c9203886f47",
+    "src/oxypanel/graded_plate.py": "462b51e379c0cc7f8c6a41fe8f0191a8a53e4282998dac8c66c58516fcfc2927",
+    "src/oxypanel/plate_fields.py": "dd0df184f0adc852502d4d2b36bb04e1747e903ac17dd5f5a69800763984d946",
+    "src/oxypanel/plate_surface.py": "f10102b928ea0b4d3546741093f3865bc69ab3c7db4892a39e88d78896d1591b",
+    "src/oxypanel/plate_refinement.py": "dd3f87ec1904ad31972b11e583801ac6129fc72ba831b5ebcc584daf5afe0340",
+    "src/oxypanel/solid_plate_reference.py": "703e8a67fec2838d2d3d8efb016099691f96f6c69fddbf8f6347ae5526cb855f",
+    "src/oxypanel/bending_reference.py": "47be05f48dc3ace76fb3bdca57557cd62e8ad4fffc3f3c00611c4cd943b38bbf",
+    "src/oxypanel/mechanical_case.py": "caca5317ddbc547bb6084057bce571225827c8ccfb97e60f59815ffce4641ff2",
+    "src/oxypanel/solver_runner.py": "e5e4cf53c20052f52c0821bdbe0102f540cb023e8388beab024381cfda6b669a"
+  },
+  "input_sha256": {
+    "panel.inp": "82f089467aadb57acccbdeb75090151c5e705da929d5033c37916ee087db8952",
+    "topology.json": "28fe5f1ace49bfa486ebc6f5345ca30b1523f75949bf634983def5a126775ac4"
+  },
+  "acceptance": {
+    "displacement_sensitivity": 0.01,
+    "balance": 0.01
+  },
+  "scope": "single six-to-eight-layer diagnostic, fixed XY mesh; no global convergence"
+}

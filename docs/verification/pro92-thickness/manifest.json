@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "files": {
+    "baseline-fields.json": "5612e49166277b220bc0469dc78ca3bf033e76e67d97d38639c602e1b795b6a9",
+    "execution.log": "ff654d89078807f9999561469c02f754ea39dc10749dcfc3921e6bdf8011580e",
+    "loaded-unloaded.png": "4bb22e7785317d4df18c9d6016f82f1d0d1b253bab3b58356dc72ce1b16f98f3",
+    "protocol.json": "b846aadad9eddb8ccbd954435e388ba15fb188517dd1744893c60e5c9db198c5",
+    "study.json": "23773e66daa1bf8a4122d307e2ff0c96db438197ce46563111647c407f5b5fd0",
+    "tests.log": "a8f339c1548b7cfbbe5e0bb3923323ecd54db86333f20ea2c756132dba6b8536",
+    "thickness-diagnostic.png": "e0597587166147c1ca73720671ac4729d31d41d75b14ca997c03980c020431ac",
+    "verification.json": "f8aae4754e322f7db0a912e9318e80d184ff59aefb84d048af5ed1f6120bff0a",
+    "verification.log": "d290e23f3acc9f45d2b08a4b6d1854676d3319834d195888e0fb1f6578b3950d"
+  }
+}

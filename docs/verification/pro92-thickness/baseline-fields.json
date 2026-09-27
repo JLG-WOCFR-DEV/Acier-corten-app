@@ -1,0 +1,320 @@
+{
+  "basis": "PRO88, prior to thickness solve",
+  "verified_study_sha256": "83e43dbd5866c06190f7dc7b6d547b330691d0bfecd9e23b3ec33d62eef35e7e",
+  "rows": [
+    {
+      "id": "edge-2",
+      "loaded_center_mm": -0.05103566,
+      "residual_center_mm": -0.003534214,
+      "regions": [
+        {
+          "time": 1.0,
+          "regions": {
+            "all": {
+              "points": 41472,
+              "quadrature_volume_mm3": 400.0,
+              "max_peeq": 0.002535829,
+              "max_peeq_xyz_mm": [
+                -0.28175416344814597,
+                -9.889087708172408,
+                0.481216389103457
+              ],
+              "max_von_mises_MPa": 250.00005500505154,
+              "active_points": 4432,
+              "estimated_plastic_volume_mm3": 14.483524805669866,
+              "peeq_volume_integral_mm3": 0.007074480692554369
+            },
+            "corners": {
+              "points": 16200,
+              "quadrature_volume_mm3": 25.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -9.985912291827592,
+                -9.985912291827592,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 181.45463769254886,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            },
+            "edge_bands": {
+              "points": 19440,
+              "quadrature_volume_mm3": 150.0,
+              "max_peeq": 0.002535829,
+              "max_peeq_xyz_mm": [
+                -0.28175416344814597,
+                -9.889087708172408,
+                0.481216389103457
+              ],
+              "max_von_mises_MPa": 250.00005500505154,
+              "active_points": 4432,
+              "estimated_plastic_volume_mm3": 14.483524805669866,
+              "peeq_volume_integral_mm3": 0.007074480692554369
+            },
+            "center": {
+              "points": 648,
+              "quadrature_volume_mm3": 25.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -2.218245836551854,
+                -2.218245836551854,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 169.1725627653629,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            },
+            "interior": {
+              "points": 5184,
+              "quadrature_volume_mm3": 200.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -7.218245836551854,
+                -7.218245836551854,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 195.00552021158117,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            }
+          }
+        },
+        {
+          "time": 2.0,
+          "regions": {
+            "all": {
+              "points": 41472,
+              "quadrature_volume_mm3": 400.0,
+              "max_peeq": 0.002569766,
+              "max_peeq_xyz_mm": [
+                -0.28175416344814597,
+                -9.889087708172408,
+                0.481216389103457
+              ],
+              "max_von_mises_MPa": 250.00007790073872,
+              "active_points": 4432,
+              "estimated_plastic_volume_mm3": 14.483524805669866,
+              "peeq_volume_integral_mm3": 0.007099106528459719
+            },
+            "corners": {
+              "points": 16200,
+              "quadrature_volume_mm3": 25.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -9.985912291827592,
+                -9.985912291827592,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 16.862817275533406,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            },
+            "edge_bands": {
+              "points": 19440,
+              "quadrature_volume_mm3": 150.0,
+              "max_peeq": 0.002569766,
+              "max_peeq_xyz_mm": [
+                -0.28175416344814597,
+                -9.889087708172408,
+                0.481216389103457
+              ],
+              "max_von_mises_MPa": 250.00007790073872,
+              "active_points": 4432,
+              "estimated_plastic_volume_mm3": 14.483524805669866,
+              "peeq_volume_integral_mm3": 0.007099106528459719
+            },
+            "center": {
+              "points": 648,
+              "quadrature_volume_mm3": 25.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -2.218245836551854,
+                -2.218245836551854,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 7.232316905574373,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            },
+            "interior": {
+              "points": 5184,
+              "quadrature_volume_mm3": 200.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -7.218245836551854,
+                -7.218245836551854,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 16.949825235902694,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "edge-3",
+      "loaded_center_mm": -0.05109889,
+      "residual_center_mm": -0.003593471,
+      "regions": [
+        {
+          "time": 1.0,
+          "regions": {
+            "all": {
+              "points": 52488,
+              "quadrature_volume_mm3": 400.0,
+              "max_peeq": 0.002988552,
+              "max_peeq_xyz_mm": [
+                -0.28175416344814597,
+                -9.944543854086204,
+                0.481216389103457
+              ],
+              "max_von_mises_MPa": 250.00005807796757,
+              "active_points": 6024,
+              "estimated_plastic_volume_mm3": 14.60423096707819,
+              "peeq_volume_integral_mm3": 0.007208132055987296
+            },
+            "corners": {
+              "points": 23328,
+              "quadrature_volume_mm3": 25.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -9.992956145913796,
+                -9.992956145913796,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 181.74915840851855,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            },
+            "edge_bands": {
+              "points": 23328,
+              "quadrature_volume_mm3": 150.0,
+              "max_peeq": 0.002988552,
+              "max_peeq_xyz_mm": [
+                -0.28175416344814597,
+                -9.944543854086204,
+                0.481216389103457
+              ],
+              "max_von_mises_MPa": 250.00005807796757,
+              "active_points": 6024,
+              "estimated_plastic_volume_mm3": 14.60423096707819,
+              "peeq_volume_integral_mm3": 0.007208132055987296
+            },
+            "center": {
+              "points": 648,
+              "quadrature_volume_mm3": 25.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -2.218245836551854,
+                -2.218245836551854,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 169.28099722915877,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            },
+            "interior": {
+              "points": 5184,
+              "quadrature_volume_mm3": 200.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -7.218245836551854,
+                -7.218245836551854,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 195.28283401476756,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            }
+          }
+        },
+        {
+          "time": 2.0,
+          "regions": {
+            "all": {
+              "points": 52488,
+              "quadrature_volume_mm3": 400.0,
+              "max_peeq": 0.003212248,
+              "max_peeq_xyz_mm": [
+                -0.28175416344814597,
+                -9.944543854086204,
+                0.481216389103457
+              ],
+              "max_von_mises_MPa": 250.00007654206348,
+              "active_points": 6024,
+              "estimated_plastic_volume_mm3": 14.60423096707819,
+              "peeq_volume_integral_mm3": 0.007239126256804626
+            },
+            "corners": {
+              "points": 23328,
+              "quadrature_volume_mm3": 25.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -9.992956145913796,
+                -9.992956145913796,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 17.14164446103256,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            },
+            "edge_bands": {
+              "points": 23328,
+              "quadrature_volume_mm3": 150.0,
+              "max_peeq": 0.003212248,
+              "max_peeq_xyz_mm": [
+                -0.28175416344814597,
+                -9.944543854086204,
+                0.481216389103457
+              ],
+              "max_von_mises_MPa": 250.00007654206348,
+              "active_points": 6024,
+              "estimated_plastic_volume_mm3": 14.60423096707819,
+              "peeq_volume_integral_mm3": 0.007239126256804626
+            },
+            "center": {
+              "points": 648,
+              "quadrature_volume_mm3": 25.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -2.218245836551854,
+                -2.218245836551854,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 7.347412168909277,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            },
+            "interior": {
+              "points": 5184,
+              "quadrature_volume_mm3": 200.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -7.218245836551854,
+                -7.218245836551854,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 17.210431327232843,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Panneaux Corten — roadmap produit, calcul et effort
 
+**27 septembre — PRO92 :** [sensibilité au découpage de l’épaisseur](docs/implementation/PRO92_THICKNESS_DIAGNOSTIC.md). Un calcul de 2 592 éléments, huit couches contre six : écart résiduel 0,683 %, sous charge 0,0495 %. 89 tests réussis, bruts et bilans relus, 853,90 s sous le plafond de 900 s. Diagnostic favorable sur cette paire seulement ; convergence globale et qualification non établies, refus PRO88 conservé. Interface Linux inchangée.
+
 **27 septembre — PRO91 :** [reprise des mises à jour interrompues](docs/implementation/PRO91_RELEASE_INTERRUPTION.md). Défaut de perte du retour précédent reproduit et corrigé ; journal de bascule, reprise explicite et refus des états incohérents. 42 tests Python réussis (1 ignoré), dont arrêts réels de processus sur préfixes synthétiques. Linux `release-94db0bdbc4cf475c`, 85 fichiers worker vérifiés ; CLI installé contrôlé et 81 fichiers de projet inchangés.
 
 **27 septembre — PRO90 :** [versions réellement utilisées](docs/implementation/PRO90_RUNTIME_IDENTITY.md). Identité indépendante de l’interface et du worker, alerte en cas de mélange d’installations, vérification des fichiers installés. 27 tests Python réussis (1 ignoré), 80 frontend et 5 Rust ; Linux `release-d9cb19e584754f02`, 85 fichiers worker vérifiés. Diagnostic installé réussi ; recette graphique Tauri restante.

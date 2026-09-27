@@ -1,0 +1,63 @@
+{
+  "task": "PRO92-THICKNESS",
+  "extraction_status": "complete",
+  "source_and_raw_hashes_verified": true,
+  "reference_unchanged": true,
+  "global_spatial_convergence_status": "not_evaluated",
+  "qualification_status": "not_evaluated",
+  "ui_modified": false,
+  "study_sha256": "23773e66daa1bf8a4122d307e2ff0c96db438197ce46563111647c407f5b5fd0",
+  "accepted_increments": {
+    "count": 80,
+    "max_actual_step": 0.025
+  },
+  "force_error": 1.3157788316675579e-08,
+  "moment_error": 3.524387688618694e-17,
+  "surface_nodes": 3674,
+  "surface_triangles": 7344,
+  "field_diagnostics": {
+    "phases": [
+      {
+        "time": 1.0,
+        "relative_changes": {
+          "peeq_volume_integral_mm3": 0.00635994680253316,
+          "estimated_plastic_volume_mm3": 0.0137453251962649,
+          "max_peeq": 0.1084402405812088
+        },
+        "maximum_peeq_positions_mm": [
+          [
+            -0.28175416344814597,
+            -9.944543854086204,
+            0.481216389103457
+          ],
+          [
+            -0.28175416344814597,
+            -9.944543854086204,
+            0.4859122918275927
+          ]
+        ]
+      },
+      {
+        "time": 2.0,
+        "relative_changes": {
+          "peeq_volume_integral_mm3": 0.0059420848693717936,
+          "estimated_plastic_volume_mm3": 0.0137453251962649,
+          "max_peeq": 0.10184945452471313
+        },
+        "maximum_peeq_positions_mm": [
+          [
+            -0.28175416344814597,
+            -9.944543854086204,
+            0.481216389103457
+          ],
+          [
+            -0.28175416344814597,
+            -9.944543854086204,
+            0.4859122918275927
+          ]
+        ]
+      }
+    ],
+    "maxima_are_not_pointwise_comparisons": true
+  }
+}
