@@ -98,3 +98,23 @@ def test_html_escapes_project_labels(tmp_path,monkeypatch):
     package.export_package(*selections(a,b),str(tmp_path/'package'))
     page=(tmp_path/'package'/'index.html').read_text()
     assert '&lt;img src=x onerror=alert(1)&gt;' in page and '<img src=x' not in page
+
+
+def test_selection_changed_during_export_is_not_published(tmp_path,monkeypatch):
+    from oxypanel import projects
+    a=calculate(tmp_path/'a',monkeypatch);b=calculate(tmp_path/'b',monkeypatch)
+    original=package.write_svg
+    def change_then_write(path,geometry,width,height):
+        project=projects.load(a)[1];project['name']+=' modifié pendant l’export';projects.save(a,project)
+        return original(path,geometry,width,height)
+    monkeypatch.setattr(package,'write_svg',change_then_write)
+    dest=tmp_path/'package'
+    with pytest.raises(InputError,match='Projet ou résultat modifié'):
+        package.export_package(*selections(a,b),str(dest))
+    assert 'modifié pendant l’export' in projects.load(a)[1]['name']
+    assert (dest/'INCOMPLETE').is_file() and not (dest/'comparison.json').exists()
+    with pytest.raises(InputError,match='incomplet'):package.inspect_package(dest)
+    monkeypatch.setattr(package,'write_svg',original)
+    with pytest.raises(InputError,match='existe déjà'):
+        package.export_package(*selections(a,b),str(dest))
+    assert (dest/'INCOMPLETE').is_file() and not (dest/'comparison.json').exists()
