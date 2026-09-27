@@ -1,0 +1,318 @@
+{
+  "id": "PRO116-QUARTER-TIME-v1",
+  "execution": {
+    "schema_version": 1,
+    "solver": "calculix",
+    "image": "oxypanel-calculix:2.20",
+    "execution_status": "completed",
+    "completed_without_solver_error": true,
+    "container_return_code": 0,
+    "numerical_status": "not_evaluated",
+    "qualification_status": "not_evaluated",
+    "resources": {
+      "cpus": 4,
+      "memory_mb": 3072,
+      "timeout_seconds": 600
+    },
+    "execution_environment": {
+      "OMP_NUM_THREADS": "4",
+      "OPENBLAS_NUM_THREADS": "1",
+      "CCX_NPROC_STIFFNESS": "4",
+      "CCX_NPROC_EQUATION_SOLVER": "4",
+      "CCX_NPROC_RESULTS": "4"
+    },
+    "solver_threads_requested": 4,
+    "status": "experimental_run_not_engineering_validation",
+    "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "input_sha256": {
+      "panel.inp": "e34972bb68f0d6a5c7f7756f405a9f9c3e543e7057c8e910557ab616244a4f7d"
+    },
+    "diagnostic": null,
+    "warnings": [],
+    "wall_seconds_including_container": 319.32004282300113
+  },
+  "protocol_sha256": "b5ea95fdadcf5a048fdb705522e119f80894a252f0b677724bc4830ecfa7abca",
+  "extraction_status": "complete",
+  "global_spatial_convergence_status": "not_evaluated",
+  "qualification_status": "not_evaluated",
+  "full_reference_pair_status": "above_1_percent",
+  "comparison": {
+    "nodes": {
+      "common_nodes": 25029,
+      "first_nodes": 25029,
+      "second_nodes": 25029,
+      "first_coverage": 1.0,
+      "second_coverage": 1.0,
+      "phases": [
+        {
+          "time": 1.0,
+          "phase": "loaded",
+          "vector_scale_mm": 0.05147914,
+          "uz_scale_mm": 0.05147914,
+          "all_common": {
+            "nodes": 25029,
+            "max_vector_delta_mm": 9.670000000003287e-06,
+            "vector_position_mm": [
+              0.0,
+              0.0,
+              -0.3125
+            ],
+            "vector_components_mm": [
+              0.0,
+              0.0,
+              9.670000000003287e-06
+            ],
+            "relative_vector_delta": 0.00018784307585564342,
+            "max_uz_delta_mm": 9.670000000003287e-06,
+            "uz_position_mm": [
+              0.0,
+              0.0,
+              -0.3125
+            ],
+            "relative_uz_delta": 0.00018784307585564342
+          },
+          "regions": {
+            "edge_band": {
+              "nodes": 16884,
+              "max_vector_delta_mm": 2.2787719938598312e-06,
+              "vector_position_mm": [
+                -9.75,
+                0.0,
+                0.5
+              ],
+              "vector_components_mm": [
+                -5.484000000000912e-07,
+                0.0,
+                2.2117999999999574e-06
+              ],
+              "relative_vector_delta": 4.426592973114608e-05,
+              "max_uz_delta_mm": 2.2117999999999574e-06,
+              "uz_position_mm": [
+                -9.75,
+                0.0,
+                0.5
+              ],
+              "relative_uz_delta": 4.296497571637672e-05
+            },
+            "transition": {
+              "nodes": 3712,
+              "max_vector_delta_mm": 5.018082203392018e-06,
+              "vector_position_mm": [
+                -7.5,
+                0.0,
+                0.5
+              ],
+              "vector_components_mm": [
+                -6.92999999999961e-07,
+                0.0,
+                4.9699999999999744e-06
+              ],
+              "relative_vector_delta": 9.747797269713554e-05,
+              "max_uz_delta_mm": 4.970000000001709e-06,
+              "uz_position_mm": [
+                -7.5,
+                0.0,
+                -0.125
+              ],
+              "relative_uz_delta": 9.654395935910564e-05
+            },
+            "interior": {
+              "nodes": 4433,
+              "max_vector_delta_mm": 9.670000000003287e-06,
+              "vector_position_mm": [
+                0.0,
+                0.0,
+                -0.3125
+              ],
+              "vector_components_mm": [
+                0.0,
+                0.0,
+                9.670000000003287e-06
+              ],
+              "relative_vector_delta": 0.00018784307585564342,
+              "max_uz_delta_mm": 9.670000000003287e-06,
+              "uz_position_mm": [
+                0.0,
+                0.0,
+                -0.3125
+              ],
+              "relative_uz_delta": 0.00018784307585564342
+            }
+          },
+          "historical_17_probes": {
+            "count": 17,
+            "uz_scale_mm": 0.05147181,
+            "max_uz_delta_mm": 9.669999999996348e-06,
+            "relative_uz_delta": 0.00018786982622131122
+          }
+        },
+        {
+          "time": 2.0,
+          "phase": "unloaded",
+          "vector_scale_mm": 0.003641454,
+          "uz_scale_mm": 0.003641454,
+          "all_common": {
+            "nodes": 25029,
+            "max_vector_delta_mm": 9.873000000000087e-06,
+            "vector_position_mm": [
+              0.0,
+              0.0,
+              -0.5
+            ],
+            "vector_components_mm": [
+              0.0,
+              0.0,
+              9.873000000000087e-06
+            ],
+            "relative_vector_delta": 0.002711279615230643,
+            "max_uz_delta_mm": 9.873000000000087e-06,
+            "uz_position_mm": [
+              0.0,
+              0.0,
+              -0.5
+            ],
+            "relative_uz_delta": 0.002711279615230643
+          },
+          "regions": {
+            "edge_band": {
+              "nodes": 16884,
+              "max_vector_delta_mm": 2.328475451878342e-06,
+              "vector_position_mm": [
+                -9.75,
+                0.0,
+                0.5
+              ],
+              "vector_components_mm": [
+                -6.112999999999648e-07,
+                0.0,
+                2.2468000000000206e-06
+              ],
+              "relative_vector_delta": 0.0006394356352924799,
+              "max_uz_delta_mm": 2.2468000000000206e-06,
+              "uz_position_mm": [
+                -9.75,
+                0.0,
+                0.5
+              ],
+              "relative_uz_delta": 0.000617006283753693
+            },
+            "transition": {
+              "nodes": 3712,
+              "max_vector_delta_mm": 5.1437091130818275e-06,
+              "vector_position_mm": [
+                -7.5,
+                0.0,
+                0.5
+              ],
+              "vector_components_mm": [
+                -7.062000000000171e-07,
+                0.0,
+                5.0950000000000994e-06
+              ],
+              "relative_vector_delta": 0.001412542658257341,
+              "max_uz_delta_mm": 5.0950000000000994e-06,
+              "uz_position_mm": [
+                -7.5,
+                0.0,
+                -0.5
+              ],
+              "relative_uz_delta": 0.0013991663769472578
+            },
+            "interior": {
+              "nodes": 4433,
+              "max_vector_delta_mm": 9.873000000000087e-06,
+              "vector_position_mm": [
+                0.0,
+                0.0,
+                -0.5
+              ],
+              "vector_components_mm": [
+                0.0,
+                0.0,
+                9.873000000000087e-06
+              ],
+              "relative_vector_delta": 0.002711279615230643,
+              "max_uz_delta_mm": 9.873000000000087e-06,
+              "uz_position_mm": [
+                0.0,
+                0.0,
+                -0.5
+              ],
+              "relative_uz_delta": 0.002711279615230643
+            }
+          },
+          "historical_17_probes": {
+            "count": 17,
+            "uz_scale_mm": 0.003641454,
+            "max_uz_delta_mm": 9.873000000000087e-06,
+            "relative_uz_delta": 0.002711279615230643
+          }
+        }
+      ],
+      "global_spatial_convergence_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "diagnostic_threshold": 0.01
+    },
+    "integration": [
+      {
+        "time": 1.0,
+        "points": 36504,
+        "max_stress_component_delta_over_yield": 0.00462639999999999,
+        "max_relative_peeq_delta": 0.0067705783846451015
+      },
+      {
+        "time": 2.0,
+        "points": 36504,
+        "max_stress_component_delta_over_yield": 0.004628800000000013,
+        "max_relative_peeq_delta": 0.005314769500028199
+      }
+    ],
+    "balance": {
+      "load_force_N": [
+        0.0,
+        0.0,
+        -400.0
+      ],
+      "load_moment_Nmm": [
+        -2000.0,
+        2000.0,
+        0.0
+      ],
+      "phases": [
+        {
+          "time": 1.0,
+          "force_error": 1.7674609945854513e-08,
+          "moment_error": 2.5834403810970565e-09
+        },
+        {
+          "time": 2.0,
+          "force_error": 1.0852836454658451e-08,
+          "moment_error": 2.5407256801062616e-09
+        }
+      ]
+    },
+    "increments": {
+      "count": 160,
+      "max_actual_step": 0.0125
+    },
+    "temporal_status": "endpoint_temporal_criterion_met",
+    "scope": "two endpoint states; identical quarter mesh; PEEQ at all quarter Gauss points"
+  },
+  "raw_artifacts_sha256": {
+    "common-nodes.csv": "6ac591793f5bdad7e6b502afaf8d5a26632c2be6e90682c064e414bc23f7d905",
+    "fine-step/calculix/calculix.log": "cc51b8ca5fdc60e0dbd32a548492531c12719d15cb31e83ea46aed4d8573fbc8",
+    "fine-step/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fine-step/calculix/panel.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fine-step/calculix/panel.cvg": "ff56c65c0a9c4a4799e1a51ba3c42a448b3853c60ff866953830ecd788e9856d",
+    "fine-step/calculix/panel.dat": "0e170622aac276c26abfdd31fedc39d8633a4e3725470b747421115e55a6d5c3",
+    "fine-step/calculix/panel.frd": "e13bb13f1fa738c73c62058b0db3d7b787d76dd5d75a3ca563f2b9fb8aa4045e",
+    "fine-step/calculix/panel.inp": "e34972bb68f0d6a5c7f7756f405a9f9c3e543e7057c8e910557ab616244a4f7d",
+    "fine-step/calculix/panel.sta": "b37ef97938563e0494e809ca062757e834c8a2e0323c77c9e87bf41e3fa27a63",
+    "fine-step/calculix/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "fine-step/calculix/run.json": "deb301ecad055800358eb584896a2fdd27f8dd86d28131cc903096fc8c855195",
+    "fine-step/calculix/spooles.out": "a2ca81acef25953397b05f78c94b61f3d3bebc816189442e1336f85a60793573",
+    "fine-step/panel.inp": "e34972bb68f0d6a5c7f7756f405a9f9c3e543e7057c8e910557ab616244a4f7d",
+    "fine-step/topology.json": "8591176e5f1ba43e39b470c0502c9b79d0cf1bdeaa40efe809a73ea3febaf4f4",
+    "protocol.json": "b5ea95fdadcf5a048fdb705522e119f80894a252f0b677724bc4830ecfa7abca"
+  }
+}
