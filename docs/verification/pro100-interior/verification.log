@@ -1,0 +1,28 @@
+{
+  "study_sha256": "33b2e3d68387ab714f89757a767d302824d2e218e566a475a801c38368de06fb",
+  "raw_hashes_match": true,
+  "source_hashes_match": true,
+  "execution_status": "completed",
+  "extraction_status": "complete",
+  "global_spatial_convergence_status": "not_evaluated",
+  "qualification_status": "not_evaluated",
+  "solver_runs": 0,
+  "csv_rows": 11730,
+  "extrema_recomputed": [
+    {
+      "phase": "loaded",
+      "max_vector_delta_mm": 0.0003220500000000043,
+      "relative_vector_delta": 0.0062822145152415495,
+      "max_uz_delta_mm": 0.0003220500000000043,
+      "relative_uz_delta": 0.0062822145152415495
+    },
+    {
+      "phase": "unloaded",
+      "max_vector_delta_mm": 1.2505877655726604e-05,
+      "relative_vector_delta": 0.0036344966265131956,
+      "max_uz_delta_mm": 1.2372000000000077e-05,
+      "relative_uz_delta": 0.003595588690461163
+    }
+  ],
+  "csv_sha256": "8941b219c87a6c75bb02b93af6a36cd49f10b324dc481bc8f9374a4b7a0cc7d7"
+}

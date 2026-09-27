@@ -5,6 +5,11 @@
     "prepare.log": "e0c1c626c30d1cc50a11942c3dabb8716430ae72bdacb9228b980f9721269bab",
     "image.json": "4ee9c4c9db1c3d6fb2bee4033fd4b2f1a6fd710e8f4d736bf9f6ca8a616a360e",
     "protocol.json": "d1cb084328a446ae70bc930bdca9f8c66c7e931e83837d973130c62823b1d2f3",
-    "status.json": "4f53bdcf2e3b3e94b6beb338956ff512d9393a5e3adc4be69505470c447472ab"
+    "status.json": "225067edc17880cf641732e3129852c447414feebce0decccf73ebe09c478fed",
+    "verifier-tests.log": "48c5696fc05812f4fa3fb6a8c8b8374820243316710b456ba8d038effb5655cf",
+    "verification.log": "79bc82a706aa6a7d0b6dd193588ea198a3f7fd737b5dcf19c11591bc85c552ae",
+    "verification.json": "79bc82a706aa6a7d0b6dd193588ea198a3f7fd737b5dcf19c11591bc85c552ae",
+    "study.json": "33b2e3d68387ab714f89757a767d302824d2e218e566a475a801c38368de06fb",
+    "execution.log": "ff654d89078807f9999561469c02f754ea39dc10749dcfc3921e6bdf8011580e"
   }
 }

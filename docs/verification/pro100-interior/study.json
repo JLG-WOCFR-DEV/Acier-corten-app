@@ -1,0 +1,614 @@
+{
+  "schema_version": 1,
+  "kind": "InteriorMeshDiagnostic",
+  "protocol_sha256": "d1cb084328a446ae70bc930bdca9f8c66c7e931e83837d973130c62823b1d2f3",
+  "execution": {
+    "schema_version": 1,
+    "solver": "calculix",
+    "image": "oxypanel-calculix:2.20",
+    "execution_status": "completed",
+    "completed_without_solver_error": true,
+    "container_return_code": 0,
+    "numerical_status": "not_evaluated",
+    "qualification_status": "not_evaluated",
+    "resources": {
+      "cpus": 2,
+      "memory_mb": 3072,
+      "timeout_seconds": 900
+    },
+    "status": "experimental_run_not_engineering_validation",
+    "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "input_sha256": {
+      "panel.inp": "c12e1579ba40a2465eb4720ab161448b63ec8c2e2c34f96c7898efde207915d7"
+    },
+    "diagnostic": null,
+    "warnings": [],
+    "wall_seconds_including_container": 699.1425483580024
+  },
+  "read_existing": false,
+  "extraction_status": "complete",
+  "global_spatial_convergence_status": "not_evaluated",
+  "qualification_status": "not_evaluated",
+  "reference_edge_status": "not_converged",
+  "scope": "full central XY subdivision at fixed PRO79 edges and Z; sensitivity only",
+  "comparison": {
+    "common_nodes": 5865,
+    "first_nodes": 5865,
+    "second_nodes": 11613,
+    "first_coverage": 1.0,
+    "second_coverage": 0.5050374580211832,
+    "phases": [
+      {
+        "time": 1.0,
+        "phase": "loaded",
+        "vector_scale_mm": 0.05126377,
+        "uz_scale_mm": 0.05126377,
+        "all_common": {
+          "nodes": 5865,
+          "max_vector_delta_mm": 0.0003220500000000043,
+          "vector_position_mm": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "vector_components_mm": [
+            1.5969099999999997e-19,
+            1.6321520000000002e-18,
+            -0.0003220500000000043
+          ],
+          "relative_vector_delta": 0.0062822145152415495,
+          "max_uz_delta_mm": 0.0003220500000000043,
+          "uz_position_mm": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "relative_uz_delta": 0.0062822145152415495
+        },
+        "regions": {
+          "edge_band": {
+            "nodes": 3552,
+            "max_vector_delta_mm": 5.118153280432315e-06,
+            "vector_position_mm": [
+              -9.75,
+              -7.5,
+              0.5
+            ],
+            "vector_components_mm": [
+              -4.045900000000001e-06,
+              -4.0531999999999564e-07,
+              3.1083600000000097e-06
+            ],
+            "relative_vector_delta": 9.983958028120669e-05,
+            "max_uz_delta_mm": 3.4695000000000114e-06,
+            "uz_position_mm": [
+              -9.625,
+              -7.5,
+              0.5
+            ],
+            "relative_uz_delta": 6.767937668259691e-05
+          },
+          "transition": {
+            "nodes": 1568,
+            "max_vector_delta_mm": 3.180966632990685e-05,
+            "vector_position_mm": [
+              -7.5,
+              -7.5,
+              -0.5
+            ],
+            "vector_components_mm": [
+              7.765099999999998e-06,
+              7.765099999999998e-06,
+              2.9854000000000165e-05
+            ],
+            "relative_vector_delta": 0.0006205096958321023,
+            "max_uz_delta_mm": 2.9854000000000165e-05,
+            "uz_position_mm": [
+              -7.5,
+              -7.5,
+              -0.5
+            ],
+            "relative_uz_delta": 0.0005823606028194994
+          },
+          "interior": {
+            "nodes": 745,
+            "max_vector_delta_mm": 0.0003220500000000043,
+            "vector_position_mm": [
+              0.0,
+              0.0,
+              -0.5
+            ],
+            "vector_components_mm": [
+              1.5969099999999997e-19,
+              1.6321520000000002e-18,
+              -0.0003220500000000043
+            ],
+            "relative_vector_delta": 0.0062822145152415495,
+            "max_uz_delta_mm": 0.0003220500000000043,
+            "uz_position_mm": [
+              0.0,
+              0.0,
+              -0.5
+            ],
+            "relative_uz_delta": 0.0062822145152415495
+          }
+        },
+        "historical_17_probes": {
+          "count": 17,
+          "uz_scale_mm": 0.05125641,
+          "max_uz_delta_mm": 0.0003200299999999989,
+          "relative_uz_delta": 0.006243706884660844
+        }
+      },
+      {
+        "time": 2.0,
+        "phase": "unloaded",
+        "vector_scale_mm": 0.003440883,
+        "uz_scale_mm": 0.003440883,
+        "all_common": {
+          "nodes": 5865,
+          "max_vector_delta_mm": 1.2505877655726604e-05,
+          "vector_position_mm": [
+            -5.0,
+            -3.75,
+            -0.5
+          ],
+          "vector_components_mm": [
+            1.000500000000005e-06,
+            -1.526300000000006e-06,
+            1.2372000000000077e-05
+          ],
+          "relative_vector_delta": 0.0036344966265131956,
+          "max_uz_delta_mm": 1.2372000000000077e-05,
+          "uz_position_mm": [
+            -5.0,
+            -3.75,
+            -0.5
+          ],
+          "relative_uz_delta": 0.003595588690461163
+        },
+        "regions": {
+          "edge_band": {
+            "nodes": 3552,
+            "max_vector_delta_mm": 3.471233217820444e-06,
+            "vector_position_mm": [
+              -9.75,
+              -2.5,
+              0.416666667
+            ],
+            "vector_components_mm": [
+              -2.881800000000017e-06,
+              -6.311500000000016e-07,
+              -1.8292999999999928e-06
+            ],
+            "relative_vector_delta": 0.0010088204736459926,
+            "max_uz_delta_mm": 2.9222000000000243e-06,
+            "uz_position_mm": [
+              -9.875,
+              0.0,
+              -0.5
+            ],
+            "relative_uz_delta": 0.0008492587513147132
+          },
+          "transition": {
+            "nodes": 1568,
+            "max_vector_delta_mm": 8.442768367662293e-06,
+            "vector_position_mm": [
+              -7.5,
+              -5.0,
+              -0.5
+            ],
+            "vector_components_mm": [
+              1.1830999999999853e-06,
+              1.948099999999996e-06,
+              8.129299999999943e-06
+            ],
+            "relative_vector_delta": 0.0024536633090001298,
+            "max_uz_delta_mm": 8.129299999999943e-06,
+            "uz_position_mm": [
+              -7.5,
+              -5.0,
+              -0.5
+            ],
+            "relative_uz_delta": 0.002362562167908628
+          },
+          "interior": {
+            "nodes": 745,
+            "max_vector_delta_mm": 1.2505877655726604e-05,
+            "vector_position_mm": [
+              -5.0,
+              -3.75,
+              -0.5
+            ],
+            "vector_components_mm": [
+              1.000500000000005e-06,
+              -1.526300000000006e-06,
+              1.2372000000000077e-05
+            ],
+            "relative_vector_delta": 0.0036344966265131956,
+            "max_uz_delta_mm": 1.2372000000000077e-05,
+            "uz_position_mm": [
+              -5.0,
+              -3.75,
+              -0.5
+            ],
+            "relative_uz_delta": 0.003595588690461163
+          }
+        },
+        "historical_17_probes": {
+          "count": 17,
+          "uz_scale_mm": 0.003440848,
+          "max_uz_delta_mm": 8.557000000000183e-06,
+          "relative_uz_delta": 0.0024868869534487377
+        }
+      }
+    ],
+    "global_spatial_convergence_status": "not_evaluated",
+    "qualification_status": "not_evaluated",
+    "diagnostic_threshold": 0.01
+  },
+  "displacement_sensitivity": "within_1_percent",
+  "candidate": {
+    "assessment": {
+      "center_loaded_z_mm": -0.05125641,
+      "center_residual_z_mm": -0.003435361,
+      "loaded_probe_z_mm": [
+        0.0,
+        -0.0003091212,
+        -9.743983e-05,
+        -0.001023321,
+        -0.0006255814,
+        -0.005882501,
+        -0.003127676,
+        -0.01265952,
+        -0.009104315,
+        -0.02222176,
+        -0.01737806,
+        -0.03161321,
+        -0.02701429,
+        -0.03978015,
+        -0.0359007,
+        -0.04602906,
+        -0.04317728,
+        -0.04993142,
+        -0.04829314,
+        -0.0003091212,
+        0.0,
+        -9.743983e-05,
+        -0.001023321,
+        -0.0006255814,
+        -0.005882501,
+        -0.003127676,
+        -0.01265952,
+        -0.009104315,
+        -0.02222176,
+        -0.01737806,
+        -0.03161321,
+        -0.02701429,
+        -0.03978015,
+        -0.0359007,
+        -0.04602906,
+        -0.04317728,
+        -0.04993142,
+        -0.04829314,
+        -0.05125641,
+        -0.0509253,
+        -0.0509253,
+        -0.04993142,
+        -0.0509253,
+        -0.04602906,
+        -0.04829314,
+        -0.03978015,
+        -0.04317728,
+        -0.03161321,
+        -0.0359007,
+        -0.02222176,
+        -0.02701429,
+        -0.01265952,
+        -0.01737806,
+        -0.005882501,
+        -0.009104315,
+        -0.001023321,
+        -0.003127676,
+        -0.0003091212,
+        -0.0006255814,
+        0.0,
+        -9.743983e-05,
+        -0.04993142,
+        -0.0509253,
+        -0.04602906,
+        -0.04829314,
+        -0.03978015,
+        -0.04317728,
+        -0.03161321,
+        -0.0359007,
+        -0.02222176,
+        -0.02701429,
+        -0.01265952,
+        -0.01737806,
+        -0.005882501,
+        -0.009104315,
+        -0.001023321,
+        -0.003127676,
+        -0.0003091212,
+        -0.0006255814,
+        0.0,
+        -9.743983e-05
+      ],
+      "residual_probe_z_mm": [
+        0.0,
+        -7.47062e-05,
+        -1.400226e-05,
+        -0.000293993,
+        -0.000174513,
+        -0.001137994,
+        -0.0007509727,
+        -0.001729455,
+        -0.001458864,
+        -0.002266842,
+        -0.00201891,
+        -0.002676814,
+        -0.002484411,
+        -0.002997746,
+        -0.002847548,
+        -0.003235942,
+        -0.003127435,
+        -0.003384619,
+        -0.003321987,
+        -7.47062e-05,
+        0.0,
+        -1.400226e-05,
+        -0.000293993,
+        -0.000174513,
+        -0.001137994,
+        -0.0007509727,
+        -0.001729455,
+        -0.001458864,
+        -0.002266842,
+        -0.00201891,
+        -0.002676814,
+        -0.002484411,
+        -0.002997746,
+        -0.002847548,
+        -0.003235942,
+        -0.003127435,
+        -0.003384619,
+        -0.003321987,
+        -0.003435361,
+        -0.003422528,
+        -0.003422528,
+        -0.003384619,
+        -0.003422528,
+        -0.003235942,
+        -0.003321987,
+        -0.002997746,
+        -0.003127435,
+        -0.002676814,
+        -0.002847548,
+        -0.002266842,
+        -0.002484411,
+        -0.001729455,
+        -0.00201891,
+        -0.001137994,
+        -0.001458864,
+        -0.000293993,
+        -0.0007509727,
+        -7.47062e-05,
+        -0.000174513,
+        0.0,
+        -1.400226e-05,
+        -0.003384619,
+        -0.003422528,
+        -0.003235942,
+        -0.003321987,
+        -0.002997746,
+        -0.003127435,
+        -0.002676814,
+        -0.002847548,
+        -0.002266842,
+        -0.002484411,
+        -0.001729455,
+        -0.00201891,
+        -0.001137994,
+        -0.001458864,
+        -0.000293993,
+        -0.0007509727,
+        -7.47062e-05,
+        -0.000174513,
+        0.0,
+        -1.400226e-05
+      ],
+      "force_error": 1.1824749992387165e-08,
+      "moment_error": 3.7710611828898847e-17,
+      "balance_pass": true,
+      "convergence_status": "not_evaluated",
+      "qualification_status": "not_evaluated"
+    },
+    "fields": {
+      "phases": [
+        {
+          "time": 1.0,
+          "regions": {
+            "all": {
+              "points": 64800,
+              "quadrature_volume_mm3": 400.0,
+              "max_peeq": 0.002083438,
+              "max_peeq_xyz_mm": [
+                -0.14087708172407298,
+                -9.778175416344814,
+                0.481216389103457
+              ],
+              "max_von_mises_MPa": 250.0000563908077,
+              "active_points": 5864,
+              "estimated_plastic_volume_mm3": 14.449088363054411,
+              "peeq_volume_integral_mm3": 0.006849184201805298
+            },
+            "corners": {
+              "points": 10368,
+              "quadrature_volume_mm3": 25.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -9.971824583655186,
+                -9.971824583655186,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 179.79971918022355,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            },
+            "edge_bands": {
+              "points": 31104,
+              "quadrature_volume_mm3": 150.0,
+              "max_peeq": 0.002083438,
+              "max_peeq_xyz_mm": [
+                -0.14087708172407298,
+                -9.778175416344814,
+                0.481216389103457
+              ],
+              "max_von_mises_MPa": 250.0000563908077,
+              "active_points": 5864,
+              "estimated_plastic_volume_mm3": 14.449088363054411,
+              "peeq_volume_integral_mm3": 0.006849184201805298
+            },
+            "center": {
+              "points": 2592,
+              "quadrature_volume_mm3": 25.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -2.359122918275927,
+                -2.359122918275927,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 170.1674794454453,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            },
+            "interior": {
+              "points": 20736,
+              "quadrature_volume_mm3": 200.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -7.3591229182759275,
+                -7.3591229182759275,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 205.40130830219402,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            }
+          }
+        },
+        {
+          "time": 2.0,
+          "regions": {
+            "all": {
+              "points": 64800,
+              "quadrature_volume_mm3": 400.0,
+              "max_peeq": 0.002083438,
+              "max_peeq_xyz_mm": [
+                -0.14087708172407298,
+                -9.778175416344814,
+                0.481216389103457
+              ],
+              "max_von_mises_MPa": 250.00002202049447,
+              "active_points": 5864,
+              "estimated_plastic_volume_mm3": 14.449088363054411,
+              "peeq_volume_integral_mm3": 0.0068652583369647625
+            },
+            "corners": {
+              "points": 10368,
+              "quadrature_volume_mm3": 25.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -9.971824583655186,
+                -9.971824583655186,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 16.05176096222912,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            },
+            "edge_bands": {
+              "points": 31104,
+              "quadrature_volume_mm3": 150.0,
+              "max_peeq": 0.002083438,
+              "max_peeq_xyz_mm": [
+                -0.14087708172407298,
+                -9.778175416344814,
+                0.481216389103457
+              ],
+              "max_von_mises_MPa": 250.00002202049447,
+              "active_points": 5864,
+              "estimated_plastic_volume_mm3": 14.449088363054411,
+              "peeq_volume_integral_mm3": 0.0068652583369647625
+            },
+            "center": {
+              "points": 2592,
+              "quadrature_volume_mm3": 25.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -2.359122918275927,
+                -2.359122918275927,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 6.893731470013671,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            },
+            "interior": {
+              "points": 20736,
+              "quadrature_volume_mm3": 200.0,
+              "max_peeq": 0.0,
+              "max_peeq_xyz_mm": [
+                -7.3591229182759275,
+                -7.3591229182759275,
+                -0.48121638910345693
+              ],
+              "max_von_mises_MPa": 16.242196912878242,
+              "active_points": 0,
+              "estimated_plastic_volume_mm3": 0,
+              "peeq_volume_integral_mm3": 0.0
+            }
+          }
+        }
+      ],
+      "units": {
+        "stress": "MPa",
+        "peeq": "dimensionless",
+        "coordinates": "mm"
+      },
+      "scope": "27 Gauss points per C3D20; fixed spatial regions; volumes estimated by quadrature",
+      "convergence_status": "not_evaluated",
+      "qualification_status": "not_evaluated"
+    },
+    "increments": {
+      "count": 80,
+      "max_actual_step": 0.025
+    }
+  },
+  "surface_nodes": 3842,
+  "surface_triangles": 7680,
+  "raw_artifacts_sha256": {
+    "common-nodes.csv": "8941b219c87a6c75bb02b93af6a36cd49f10b324dc481bc8f9374a4b7a0cc7d7",
+    "interior/calculix/calculix.log": "de3fefda9da31dbff7dbdfd4663d416f7b35f1d8fd9ac1f4c933c167898d7aaf",
+    "interior/calculix/docker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "interior/calculix/panel.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "interior/calculix/panel.cvg": "223cd9d86b20c88ce91ab2aaef43448d4b149607ac1643dafa53a7ff0f91aec0",
+    "interior/calculix/panel.dat": "679c6bf5753d7c80efacb794a38147e4f564a0910c830a61b205bbcb2b22d30f",
+    "interior/calculix/panel.frd": "b69517f050e32065d244b48097ba98dcb04f2045df3cd3d7ba03da76a57132f6",
+    "interior/calculix/panel.inp": "c12e1579ba40a2465eb4720ab161448b63ec8c2e2c34f96c7898efde207915d7",
+    "interior/calculix/panel.sta": "2a33a3f23004807d55b52f70fb4275baf87005168e485a1d3357a0cc83313c0d",
+    "interior/calculix/process-exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "interior/calculix/run.json": "180b0038eba64f84cf4dd27c1f375c710b2c855cf521825f1c19a58ac101bc31",
+    "interior/calculix/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "interior/panel.inp": "c12e1579ba40a2465eb4720ab161448b63ec8c2e2c34f96c7898efde207915d7",
+    "interior/surface.json": "4273aefc52af97b0d332b02ef96010180d9eabd4691c4db75607852f2b4224c2",
+    "interior/topology.json": "97084809e9159e4108922e3e8d5b443fa18df5006f91fcb2eed1419e4996ee58",
+    "protocol.json": "d1cb084328a446ae70bc930bdca9f8c66c7e931e83837d973130c62823b1d2f3"
+  }
+}

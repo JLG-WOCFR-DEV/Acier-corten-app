@@ -1,6 +1,6 @@
 {
   "task": "PRO100_INTERIOR",
-  "status": "solver_running",
+  "status": "completed_and_verified",
   "exec_session": 93084,
   "out": "artifacts/pro100-interior-2026-09-27",
   "elements": 2400,
@@ -15,5 +15,12 @@
   "qualification_status": "not_evaluated",
   "max_runs": 1,
   "timeout_seconds": 900,
-  "no_automatic_retry": true
+  "no_automatic_retry": true,
+  "extraction_status": "complete",
+  "wall_seconds": 699.1425483580024,
+  "accepted_increments": {
+    "count": 80,
+    "max_actual_step": 0.025
+  },
+  "verifier_tests_passed": 7
 }
