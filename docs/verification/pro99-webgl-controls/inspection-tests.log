@@ -1,0 +1,18 @@
+✔ a clipped front face cannot hide the visible rear face from the probe (3.585119ms)
+✔ probe release samples the click position without relying on a preceding hover (0.789405ms)
+✔ picking respects clipping in rendered coordinates for each axis and amplification (0.210589ms)
+✔ a vertex and the known interior point match the linear shell weights (14.515266ms)
+✔ holes and exterior points have no value, and an edge keeps the lowest element (1.025792ms)
+✔ a new mesh does not honour an element index from the previous one (0.211421ms)
+✔ rendered vertex attributes agree with the probe at a corner (0.318954ms)
+✔ clip keeps the low side of a bounded plane and framing includes the deformed depth (0.233141ms)
+✔ named views place the camera on the labelled side, with an explicit top up axis (1.152443ms)
+✔ the annotated capture keeps the legend below the view and names the calculation (1.572718ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29.318509

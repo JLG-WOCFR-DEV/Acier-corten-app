@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "files": {
+    "typescript.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "browser.json": "3656e501ac9813848b3906fcb7c49d48a570b4bb8efc95cad04ee71cbd77fc8e",
+    "fallback.png": "78bea84358c840463be092efac02bd0ca5126af07fd02e2367155bc1ccf0a4cd",
+    "inspection-tests.log": "54a49e57014f74ca8a3ce11300fe58470a227b158aff7a7fa13b6b3982fa5c74",
+    "build.log": "e650cf686530000fa2416a20422c7c7dd002a58bd64d32f8e767123984140594",
+    "install.log": "a4d53c55536f416c362667e565636e7bdb040050f774da78d28fdc2768ee2dc0",
+    "installed-verification.json": "c50b7e6c9ebf3dcbe424d1633eb41c9b4bf9e1420bb54385dd1d23ba41a1a80c"
+  }
+}

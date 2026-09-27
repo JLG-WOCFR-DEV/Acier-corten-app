@@ -2,7 +2,7 @@
 
 Ce document sert de point d’entrée pour la prochaine tâche. Les roadmaps définissent toujours le périmètre ; les anciens bilans décrivent leur date de livraison, pas nécessairement les limites actuelles. **Le pilote professionnel n’est pas déclaré terminé. Mac est exclu de la suite demandée.**
 
-Référence applicative : [PRO96 — profil atelier](docs/implementation/PRO96_WORKSHOP_PROFILE.md), installation `release-04b24efc20e04cb8`. Validation ciblée PRO96 : 48 tests Python et 85 frontend ; [vérification globale actuelle PRO98](docs/verification/pro98-integration/verification.json) : 616 tests Python et 85 frontend réussis (1 ignoré, 12 exclus côté Python), sans nouvelle exécution solveur.
+Référence applicative : [PRO99 — panne graphique](docs/implementation/PRO99_WEBGL_CONTROLS.md), installation `release-702a42344ea343a4`. Le profil atelier PRO96 est conservé. Validation ciblée PRO96 : 48 tests Python et 85 frontend ; [vérification globale actuelle PRO98](docs/verification/pro98-integration/verification.json) : 616 tests Python et 85 frontend réussis (1 ignoré, 12 exclus côté Python), sans nouvelle exécution solveur.
 
 ## Ce qui est présent et ce qui manque
 
@@ -30,7 +30,7 @@ Référence applicative : [PRO96 — profil atelier](docs/implementation/PRO96_W
 | PRO-2.5 — propriétés | [Épaisseur/densité interactives et transmission au projet](docs/implementation/PRO2_PROPERTIES_2026-09-25.md) | Recette native de la transmission |
 | PRO-3.1 — résumé mécanique | Masse, poids, unités, provenance ; [PRO3 résultats](docs/implementation/PRO3_RESULTS_2026-09-25.md) | Recette native sur les cas de référence |
 | PRO-3.2 — appuis/charges | Repères, flèches, résultantes ; [PRO3 charges](docs/implementation/PRO3_LOADS_2026-09-25.md) | Recette native, sans extrapolation aux fixations réelles |
-| PRO-3.3 — déformée/couleurs | ×1/amplification, coupes, sondes ; [correction PRO93](docs/implementation/PRO93_VISIBLE_PROBES.md) | Recette GPU du clic après coupe ; WebGL indisponible dans le navigateur de contrôle |
+| PRO-3.3 — déformée/couleurs | ×1/amplification, coupes, sondes ; [correction PRO93](docs/implementation/PRO93_VISIBLE_PROBES.md) et [mode dégradé PRO99](docs/implementation/PRO99_WEBGL_CONTROLS.md) | Recette GPU du clic après coupe ; WebGL indisponible dans le navigateur de contrôle |
 | PRO-3.4 — verdicts | Exécution, vérification et qualification séparées ; [PRO3 verdict](docs/implementation/PRO3_VERDICT_2026-09-25.md) | Recette de leurs états dans Tauri |
 | PRO-3.5 — comparaison | Lots et projets, contextes incompatibles refusés ; [PRO86](docs/implementation/PRO86_PROJECT_RESULTS.md) | Recette native des deux vues et de leurs sélections |
 | PRO-4.1 — récupération | [Réglages](docs/implementation/PRO4_RECOVERY_2026-09-25.md) et [noms PRO70](docs/implementation/PRO70_NAME_RECOVERY_2026-09-25.md) présents | Les saisies locales non appliquées ne voyagent pas dans le ZIP ; recette native |

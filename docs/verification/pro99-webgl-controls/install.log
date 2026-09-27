@@ -1,0 +1,11 @@
+{
+  "current": "release-702a42344ea343a4",
+  "previous": "release-04b24efc20e04cb8",
+  "version": "0.1.0",
+  "recovery": null,
+  "warning": null,
+  "projects": "Aucun fichier de projet modifié ; ouvrir une copie compatible après changement de version.",
+  "prefix": "/home/legoussejerome/.local/opt/acier-corten",
+  "worker": "/home/legoussejerome/.local/opt/acier-corten/releases/release-702a42344ea343a4/lib/acier-corten/bin/python",
+  "desktop_binary": true
+}

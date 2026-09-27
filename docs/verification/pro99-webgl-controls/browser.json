@@ -1,0 +1,84 @@
+{
+  "alert": "La vue 3D nécessite WebGL 2. Les valeurs et le rapport restent disponibles.Les commandes de vue sont désactivées. Les valeurs, les hypothèses et les méthodes de lecture restent consultables.",
+  "caption": false,
+  "controls": [
+    {
+      "disabled": true,
+      "label": "Iso"
+    },
+    {
+      "disabled": true,
+      "label": "Face +Z"
+    },
+    {
+      "disabled": true,
+      "label": "Face −Z"
+    },
+    {
+      "disabled": true,
+      "label": "Dessus +Y"
+    },
+    {
+      "disabled": true,
+      "label": "Côté +X"
+    },
+    {
+      "disabled": true,
+      "label": "Ortho"
+    },
+    {
+      "disabled": true,
+      "label": "Zoom avant"
+    },
+    {
+      "disabled": true,
+      "label": "Zoom arrière"
+    },
+    {
+      "disabled": true,
+      "label": "Champ 3D"
+    },
+    {
+      "disabled": true,
+      "label": "Amplification des déplacements"
+    },
+    {
+      "disabled": true,
+      "label": "Non déformée"
+    },
+    {
+      "disabled": true,
+      "label": "Déformée réelle ×1"
+    },
+    {
+      "disabled": true,
+      "label": "Amplifier pour examiner"
+    },
+    {
+      "disabled": true,
+      "label": "Effacer la sonde"
+    },
+    {
+      "disabled": true,
+      "label": " Voir le maillage"
+    },
+    {
+      "disabled": true,
+      "label": " Référence non déformée"
+    },
+    {
+      "disabled": true,
+      "label": "Axe de coupe"
+    },
+    {
+      "disabled": true,
+      "label": "Position du plan de coupe"
+    },
+    {
+      "disabled": true,
+      "label": "Capture annotée"
+    }
+  ],
+  "mass": "Masse de la tôle0,785 kgPoids à 9,80665 m/s²7,698 NÉpaisseur réelle10 mm",
+  "probe": false
+}

@@ -1,0 +1,13 @@
+{
+  "release": "release-702a42344ea343a4",
+  "previous": "release-04b24efc20e04cb8",
+  "worker_files": 87,
+  "source_inventory_matches": true,
+  "frontend_source_receipt_matches": true,
+  "binary_sha256": "ed3e2db8447aa19e0f523e62819ab39006affe445aa7dfa8170e9bf1a879ae2d",
+  "native_ui_tested": false,
+  "gpu_render_tested": false,
+  "webgl_unavailable_browser_verified": true,
+  "inspection_tests_passed": 10,
+  "new_solver_runs": 0
+}
