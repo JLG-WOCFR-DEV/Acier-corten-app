@@ -1,0 +1,147 @@
+{
+  "hashes_verified": {
+    "inputs": 10,
+    "sources": 61,
+    "references": 2,
+    "raw": 23
+  },
+  "fresh_extraction_identical": true,
+  "new_solver_runs_during_verification": 0,
+  "diagnostic_sha256": "e369f2568dc3b0fda7aad9ee0b5022398377d73427614d2caa37ed52256f5b7d",
+  "verification_note": "Comparaison après sérialisation JSON : les clés entières des dictionnaires Python deviennent des chaînes dans fields.json. Une première assertion directe de types Python/JSON a échoué ; les valeurs sérialisées sont identiques.",
+  "result": {
+    "id": "PRO103-CANONICAL-v1",
+    "execution": {
+      "schema_version": 1,
+      "solver": "aster",
+      "image": "simvia/code_aster@sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "execution_status": "completed",
+      "completed_without_solver_error": true,
+      "container_return_code": 0,
+      "numerical_status": "not_evaluated",
+      "qualification_status": "not_evaluated",
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      },
+      "status": "experimental_run_not_engineering_validation",
+      "image_id": "sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "input_sha256": {
+        "panel.comm": "05c0403c1eb9120f259551e5f0b6954fd4bd7a56aa3874792b4b863621f3145b",
+        "panel.mail": "94afb24d58b69745904bc8cbab09a75ad98b436e860d230b5364140e65ac6807",
+        "panel.export": "f7811b0f6a1bcaffa6a8f609dfd22489fffa3412dbe2f3cc905bfc774cf3e91e"
+      },
+      "diagnostic": "OK",
+      "warnings": [],
+      "wall_seconds_including_container": 23.66891605300043
+    },
+    "extraction_status": "complete",
+    "convergence_status": "not_evaluated",
+    "qualification_status": "not_evaluated",
+    "protocol_sha256": "b4e63e57d76ba5f8f03e066efc67a3869a177feb9d83c1295405d8c7a931591d",
+    "results": {
+      "solver_version": "18.01.00",
+      "units": "mm,N,MPa,s",
+      "coordinates": "X right, Y up, Z normal",
+      "max_displacement_mm": 0.881712,
+      "min_uz_mm": -0.0312054,
+      "max_uz_mm": 0.881712,
+      "normal_displacement_thickness_ratio": 0.293904,
+      "mass_kg": 12.042326302852826,
+      "applied_force_N": [
+        0.0,
+        0.0,
+        5.113514353652996
+      ],
+      "applied_moment_Nmm": [
+        4703.664469836409,
+        -2302.9271409070525,
+        0.0
+      ],
+      "reaction_force_N": [
+        0.0,
+        0.0,
+        -5.113513551000002
+      ],
+      "reaction_moment_Nmm": [
+        -4703.664387552339,
+        2302.926607914815,
+        0.0
+      ],
+      "balance": {
+        "force_residual_N": [
+          0.0,
+          0.0,
+          8.026529938476301e-07
+        ],
+        "moment_residual_Nmm": [
+          8.228407023125328e-05,
+          -0.00053299223736758,
+          0.0
+        ],
+        "force_scale_N": 5.113514353653005,
+        "moment_scale_Nmm": 10290.749128820118,
+        "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+        "relative_force_error": 1.569669973203906e-07,
+        "relative_moment_error": 5.240691357444964e-08,
+        "tolerance": 0.01,
+        "passed": true
+      },
+      "max_von_mises_MPa": 3.5089599136796688,
+      "stress_method": "EFGE_ELNO, moyenne nodale ; contraintes planes reconstruites N/t ± 6M/t² aux deux faces ; repère coque X/Y",
+      "warnings": [
+        "Modèle élastique linéaire expérimental ; cadre, fixations, vent réglementaire et résistance non qualifiés.",
+        "Les maxima de contraintes dépendent de l’extraction et des singularités ; aucune conclusion de résistance.",
+        "Déplacement normal supérieur à 0,2 épaisseur : hypothèse de petits déplacements à examiner ; seuil indicatif non normatif."
+      ],
+      "numerical_status": "satisfactory",
+      "numerical_scope": "completeness_finiteness_global_balance_only; convergence requires a study",
+      "prescribed_displacements_checked": true,
+      "model_assessment": {
+        "schema_version": 1,
+        "status": "review_required",
+        "yield": {
+          "status": "missing_data",
+          "strength_MPa": null,
+          "stress_MPa": 3.5089599136796688,
+          "ratio": null,
+          "source": null,
+          "thickness_range_mm": null,
+          "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+        },
+        "geometric": {
+          "status": "review_required",
+          "max_normal_mm": 0.881712,
+          "deflection_over_thickness": 0.293904,
+          "indicative_threshold": 0.2,
+          "normative": false
+        },
+        "fatigue": {
+          "status": "not_assessed",
+          "application": "single_static",
+          "cycles": null,
+          "life_cycles": null
+        },
+        "permanent_set": {
+          "status": "not_computed",
+          "residual_displacement_mm": null
+        },
+        "buckling": {
+          "status": "not_assessed"
+        },
+        "qualification_status": "not_evaluated",
+        "messages": [
+          "Limite élastique absente : le risque de plastification ne peut pas être examiné.",
+          "Flèche normale supérieure à 0,2 épaisseur : examiner la non-linéarité géométrique. Ce seuil indicatif ne prouve pas une plastification."
+        ],
+        "limitations": [
+          "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+          "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+          "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+          "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+        ]
+      }
+    }
+  }
+}
