@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "files": {
+    "analysis.log": "6caf47b987e69faa127cf74e07e3ad52021765b5c6b631a1e88dc7f99dd227a0",
+    "diagnostic.json": "5a2631d219f0451c02a9d565bae2d6278a5d82174fe558e65ce645ed60f84078",
+    "residual-differences.png": "1ab14d0d88d0f56bbe5d95702978e4f55917fff9d6251929510c87203a1aed99",
+    "runtime.json": "784c70bcf1bc6812d10b6847cdb34519b2b7467c88b18d706a5c65095f8647d2",
+    "tests.log": "05058e41f1454b4e5feca445b7de84d4731afa3d0c194a1fc50d85f8a28e700f",
+    "verification.json": "d5e4b4b0e8eabac7e0ed08342cab344edb2994a0ae893d30db9927468037f181",
+    "verification.log": "d5e4b4b0e8eabac7e0ed08342cab344edb2994a0ae893d30db9927468037f181"
+  }
+}

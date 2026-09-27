@@ -1,0 +1,206 @@
+[
+  {
+    "pair": "edge1-edge2",
+    "nodes": 5865,
+    "phases": [
+      {
+        "phase": "loaded",
+        "all_common": {
+          "nodes": 5865,
+          "max_vector_delta_mm": 9.929000000000188e-05,
+          "vector_position_mm": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "vector_components_mm": [
+            2.449775e-18,
+            2.7025573e-18,
+            -9.929000000000188e-05
+          ],
+          "relative_vector_delta": 0.0019452984962484458,
+          "max_uz_delta_mm": 9.929000000000188e-05,
+          "uz_position_mm": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "relative_uz_delta": 0.0019452984962484458
+        },
+        "historical_17_probes": {
+          "count": 17,
+          "uz_scale_mm": 0.05103566,
+          "max_uz_delta_mm": 9.927999999999326e-05,
+          "relative_uz_delta": 0.0019453064778626016
+        }
+      },
+      {
+        "phase": "unloaded",
+        "all_common": {
+          "nodes": 5865,
+          "max_vector_delta_mm": 9.336900000000026e-05,
+          "vector_position_mm": [
+            0.0,
+            0.0,
+            -0.416666667
+          ],
+          "vector_components_mm": [
+            -1.3631880000000006e-19,
+            -1.600098e-19,
+            -9.336900000000026e-05
+          ],
+          "relative_vector_delta": 0.02641833486595466,
+          "max_uz_delta_mm": 9.336900000000026e-05,
+          "uz_position_mm": [
+            0.0,
+            0.0,
+            -0.416666667
+          ],
+          "relative_uz_delta": 0.02641833486595466
+        },
+        "historical_17_probes": {
+          "count": 17,
+          "uz_scale_mm": 0.003534214,
+          "max_uz_delta_mm": 9.336600000000011e-05,
+          "relative_uz_delta": 0.026417755121789486
+        }
+      }
+    ]
+  },
+  {
+    "pair": "edge2-edge3",
+    "nodes": 7565,
+    "phases": [
+      {
+        "phase": "loaded",
+        "all_common": {
+          "nodes": 7565,
+          "max_vector_delta_mm": 6.522423976958259e-05,
+          "vector_position_mm": [
+            -9.9375,
+            0.0,
+            0.5
+          ],
+          "vector_components_mm": [
+            4.1711399999999995e-05,
+            3.0582538e-19,
+            -5.01434e-05
+          ],
+          "relative_vector_delta": 0.001276298009119842,
+          "max_uz_delta_mm": 6.32300000000044e-05,
+          "uz_position_mm": [
+            0.0,
+            0.0,
+            -0.416666667
+          ],
+          "relative_uz_delta": 0.001237275028451737
+        },
+        "historical_17_probes": {
+          "count": 17,
+          "uz_scale_mm": 0.05109889,
+          "max_uz_delta_mm": 6.32300000000044e-05,
+          "relative_uz_delta": 0.0012374045698449495
+        }
+      },
+      {
+        "phase": "unloaded",
+        "all_common": {
+          "nodes": 7565,
+          "max_vector_delta_mm": 5.925700000000006e-05,
+          "vector_position_mm": [
+            0.0,
+            0.0,
+            -0.416666667
+          ],
+          "vector_components_mm": [
+            -1.8141919999999998e-19,
+            1.4807770000000002e-19,
+            -5.925700000000006e-05
+          ],
+          "relative_vector_delta": 0.016490019359917778,
+          "max_uz_delta_mm": 5.925700000000006e-05,
+          "uz_position_mm": [
+            0.0,
+            0.0,
+            -0.416666667
+          ],
+          "relative_uz_delta": 0.016490019359917778
+        },
+        "historical_17_probes": {
+          "count": 17,
+          "uz_scale_mm": 0.003593471,
+          "max_uz_delta_mm": 5.925700000000006e-05,
+          "relative_uz_delta": 0.016490184559719574
+        }
+      }
+    ]
+  },
+  {
+    "pair": "edge3-z8",
+    "nodes": 3857,
+    "phases": [
+      {
+        "phase": "loaded",
+        "all_common": {
+          "nodes": 3857,
+          "max_vector_delta_mm": 2.5360000000002048e-05,
+          "vector_position_mm": [
+            0.0,
+            0.0,
+            -0.25
+          ],
+          "vector_components_mm": [
+            1.5911419e-18,
+            -1.75190298e-18,
+            -2.5360000000002048e-05
+          ],
+          "relative_vector_delta": 0.000495996044548934,
+          "max_uz_delta_mm": 2.5360000000002048e-05,
+          "uz_position_mm": [
+            0.0,
+            0.0,
+            -0.25
+          ],
+          "relative_uz_delta": 0.000495996044548934
+        },
+        "historical_17_probes": {
+          "count": 17,
+          "uz_scale_mm": 0.05112422,
+          "max_uz_delta_mm": 2.532999999999702e-05,
+          "relative_uz_delta": 0.0004954598818328578
+        }
+      },
+      {
+        "phase": "unloaded",
+        "all_common": {
+          "nodes": 3857,
+          "max_vector_delta_mm": 2.472500000000018e-05,
+          "vector_position_mm": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "vector_components_mm": [
+            -1.1340094e-19,
+            -2.2395970000000006e-19,
+            -2.472500000000018e-05
+          ],
+          "relative_vector_delta": 0.006833449826724767,
+          "max_uz_delta_mm": 2.472500000000018e-05,
+          "uz_position_mm": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "relative_uz_delta": 0.006833449826724767
+        },
+        "historical_17_probes": {
+          "count": 17,
+          "uz_scale_mm": 0.003618195,
+          "max_uz_delta_mm": 2.472399999999984e-05,
+          "relative_uz_delta": 0.006833241436683164
+        }
+      }
+    ]
+  }
+]

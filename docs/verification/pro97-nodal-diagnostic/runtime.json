@@ -1,0 +1,12 @@
+{
+  "python": "3.14.7 (main, Aug 10 2026, 07:46:56) [GCC 16.1.1 20260728]",
+  "reference_code_commit": "c9ef09a",
+  "dependencies_sha256": {
+    "src/oxypanel/plate_surface.py": "f10102b928ea0b4d3546741093f3865bc69ab3c7db4892a39e88d78896d1591b",
+    "src/oxypanel/plate_thickness_diagnostic.py": "60f62e63c0f23e662a5857c52554120a38336f117d93b9a3b72ce34d3c9821d8",
+    "src/oxypanel/solid_plate_reference.py": "703e8a67fec2838d2d3d8efb016099691f96f6c69fddbf8f6347ae5526cb855f",
+    "src/oxypanel/mechanical_case.py": "caca5317ddbc547bb6084057bce571225827c8ccfb97e60f59815ffce4641ff2",
+    "src/oxypanel/plate_refinement.py": "dd3f87ec1904ad31972b11e583801ac6129fc72ba831b5ebcc584daf5afe0340",
+    "src/oxypanel/model.py": "208996dd415cb64f9a76d8f3940e777e5d6c8f2d4086f67b2a7417f60e194450"
+  }
+}

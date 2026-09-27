@@ -1,0 +1,9 @@
+{
+  "input_hashes_match": true,
+  "csv_rows": 34574,
+  "extrema_and_normalization_recomputed": true,
+  "diagnostic_sha256": "5a2631d219f0451c02a9d565bae2d6278a5d82174fe558e65ce645ed60f84078",
+  "csv_sha256": "9f9893a9dcbf7074e1af1c264479ab8817bf01a9bae7821b5746ef878b5b15cd",
+  "solver_runs": 0,
+  "qualification_status": "not_evaluated"
+}
