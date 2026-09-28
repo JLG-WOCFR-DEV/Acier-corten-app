@@ -89,6 +89,31 @@ def test_simulated_cancel_keeps_the_previous_result(tmp_path,monkeypatch):
     assert marker.read_bytes()==before
 
 
+def test_interrupted_review_export_is_not_published(tmp_path,monkeypatch):
+    """OSError while writing the review index. This is not a native folder-dialog failure."""
+    root=tmp_path/'project'
+    projects.new_project(root,source(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+    projects.analyze_project(root)
+    original=(root/'project.json').read_bytes()
+    destination=tmp_path/'revue'
+    def fail(dest,review):
+        raise OSError('disque plein')
+    monkeypatch.setattr('oxypanel.review_package.write_index',fail)
+    with pytest.raises(InputError,match='interrompu'):
+        projects.export_review(root,destination)
+    assert not destination.exists()
+    assert (root/'project.json').read_bytes()==original
+    preparing=list(tmp_path.glob('.revue.preparing-*'))
+    assert len(preparing)==1 and not (preparing[0]/'manifest.json').is_file()
+    from oxypanel.cli import main
+    assert main(['review-inspect','--package',str(preparing[0])])==2
+    monkeypatch.undo()
+    projects.export_review(root,tmp_path/'revue-suivante')
+    assert (tmp_path/'revue-suivante'/'review.json').is_file()
+    assert not destination.exists()
+    assert (root/'project.json').read_bytes()==original
+
+
 @pytest.mark.docker
 def test_worker_cancellation_preserves_project(tmp_path):
     import json,signal,subprocess,sys,time
