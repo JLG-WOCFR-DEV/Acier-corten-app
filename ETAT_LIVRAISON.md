@@ -1,5 +1,7 @@
 # État de livraison — Linux, 27 septembre 2026
 
+**Actualisation du 28 septembre 2026 :** consulter le [bilan courant](docs/implementation/BILAN_APP_2026-09-28.md) et les [missions Grok R1–R9](MISSIONS_GROK_2026-09-28.md). La synthèse ci-dessous conserve des états historiques antérieurs aux commits G0–G8 et au correctif `34b615e`.
+
 Référence applicative actuelle : [PRO112 — threads explicites et traçabilité](docs/implementation/PRO112_THREAD_DIAGNOSTIC.md), installation `release-a815ed6fceb140f7`. Défaut à un thread conservé. Les correctifs [PRO110 — preuves des comparaisons](docs/implementation/PRO110_COMPARISON_EVIDENCE.md) sont inclus. 50 tests ciblés réussis ; paquet historique relu sans modification, copies incohérentes refusées par le worker installé. Frontend inchangé depuis PRO106.
 
 Ce document sert de point d’entrée pour la prochaine tâche. Les roadmaps définissent toujours le périmètre ; les anciens bilans décrivent leur date de livraison, pas nécessairement les limites actuelles. **Le pilote professionnel n’est pas déclaré terminé. Mac est exclu de la suite demandée.**

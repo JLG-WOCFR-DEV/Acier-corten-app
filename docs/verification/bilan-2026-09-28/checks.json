@@ -1,0 +1,10 @@
+{
+  "source_commit": "34b615e",
+  "python_targeted_passed": 35,
+  "frontend_tests": 87,
+  "frontend_passed": 87,
+  "frontend_failed": 0,
+  "typescript_no_emit_exit_code": 0,
+  "solver_runs": 0,
+  "scope": "targeted Python, frontend tests and TypeScript; no fresh native recipe or installed upgrade"
+}
