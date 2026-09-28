@@ -100,6 +100,33 @@ def test_html_escapes_project_labels(tmp_path,monkeypatch):
     assert '&lt;img src=x onerror=alert(1)&gt;' in page and '<img src=x' not in page
 
 
+def test_refreshed_manifest_cannot_publish_panel_markup(tmp_path,monkeypatch):
+    payload='<img src=x onerror=alert(1)>'
+    a=calculate(tmp_path/'a',monkeypatch);b=calculate(tmp_path/'b',monkeypatch)
+    dest=tmp_path/'package';package.export_package(*selections(a,b),str(dest))
+    data=read_json(dest/'comparison.json')
+    data['results'][0]['panel']=payload
+    page=package._render_index_v1(data)
+    assert payload not in page and '&lt;img src=x onerror=alert(1)&gt;' in page
+    (dest/'index.html').write_text(page,encoding='utf-8')
+    write_json(dest/'comparison.json',data)
+    manifest(dest)
+    with pytest.raises(InputError,match='panneau'):
+        package.inspect_package(dest)
+
+
+def test_external_geometry_link_is_refused(tmp_path,monkeypatch):
+    a=calculate(tmp_path/'a',monkeypatch);b=calculate(tmp_path/'b',monkeypatch)
+    dest=tmp_path/'package';package.export_package(*selections(a,b),str(dest))
+    copied=(dest/'A'/'geometry.wkt').read_bytes()
+    outside=tmp_path/'outside.wkt';outside.write_bytes(copied)
+    link=dest/'A'/'geometry.wkt'
+    link.unlink();link.symlink_to(outside)
+    a.rename(a.with_name('source-unavailable'));b.rename(b.with_name('source-unavailable'))
+    with pytest.raises(InputError,match='Lien ou fichier hors'):
+        package.inspect_package(dest)
+
+
 def test_selection_changed_during_export_is_not_published(tmp_path,monkeypatch):
     from oxypanel import projects
     a=calculate(tmp_path/'a',monkeypatch);b=calculate(tmp_path/'b',monkeypatch)

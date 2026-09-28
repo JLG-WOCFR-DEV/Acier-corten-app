@@ -136,6 +136,8 @@ def _inspect(root,allow_incomplete=False):
     if data.get('schema_version')!=1 or data.get('kind')!=KIND or data.get('purpose')!='review_only_not_approved_for_manufacturing' or len(data.get('results',[]))!=2:
         raise InputError('Format de comparaison non pris en charge')
     for side,row in zip(('A','B'),data['results']):
+        if type(row.get('panel')) is not int or row['panel'] < 1:
+            raise InputError('Numéro de panneau incohérent')
         case_file = inside(root,side+'/case.json')
         if read_json(case_file).get('source')!='geometry.wkt':
             raise InputError('Source du cas hors du dossier de comparaison')
@@ -210,7 +212,7 @@ def _render_index_v1(data,*,legacy=False):
     for side,row in zip(('A','B'),(a,b)):
         case = row['case'];material = case['material'];loads = case['loads']
         cards.append(f'''<section><h2>{side} · {esc(row['name'])}</h2><img src="{side}/geometry.svg" alt="Géométrie calculée du panneau {side}"><p>{fmt(case['width_mm'])} × {fmt(case['height_mm'])} mm · épaisseur calculée {fmt(case['thickness_mm'])} mm</p>
-<p>Calcul <code>{esc(row['id'])}</code> · panneau {row['panel']} · {esc(row['solver'])}<br>Révision <code>{esc(row['revision'])}</code> · {'Configuration courante lors de l’export' if row['current'] else 'Calcul historique ; réglages du projet modifiés'}</p>
+<p>Calcul <code>{esc(row['id'])}</code> · panneau {esc(row['panel'])} · {esc(row['solver'])}<br>Révision <code>{esc(row['revision'])}</code> · {'Configuration courante lors de l’export' if row['current'] else 'Calcul historique ; réglages du projet modifiés'}</p>
 <p>{'Étude de convergence' if row['study'] else 'Calcul isolé, convergence non étudiée'} · état numérique enregistré : <strong>{esc(statuses.get(row['numerical_status'],row['numerical_status']))}</strong></p>
 <p>Matière : {esc(material['name'])} · E {fmt(material['E_MPa'])} MPa · ν {fmt(material['poisson'])} · ρ {fmt(material['density_kg_m3'])} kg/m³<br>Appuis : {esc(supports.get(case['support'],case['support']))}<br>Pression signée : {fmt(loads['pressure_MPa'])} MPa · gravité X/Y/Z : {esc(tuple(loads['gravity_m_s2'])) if legacy else ' ; '.join(fmt(value) for value in loads['gravity_m_s2'])} m/s²</p>
 <p>Méthode de contraintes : {esc(row['stress_method'])}</p><p><a href="{side}/case.json">Cas transportable</a> · <a href="{side}/geometry.wkt">Géométrie exacte</a> · <a href="{side}/result/{'study.json' if row['study'] else 'run.json'}">Résultat et état numérique</a> · <a href="{side}/result/manifest.json">Preuves du calcul</a></p><details><summary>Toutes les hypothèses calculées</summary><pre>{esc(json.dumps(case,ensure_ascii=False,indent=2))}</pre></details></section>''')
