@@ -62,6 +62,9 @@
  .is-workbench .view3d-stage{min-height:200px}
  .is-workbench .view3d-controls>div{flex-wrap:wrap}
  .is-workbench .parameters .view3d-source{max-width:100%;margin-bottom:12px}
+ .is-workbench .mode-results .view3d{min-height:0}
+ .is-workbench .mode-results .view3d-stage{flex:1 1 auto;min-height:220px}
+ .is-workbench .mode-results .stress-legend{padding:4px 8px}
 }
 .app summary,.app .statusbar>div>span{color:var(--text-secondary)}
 .app .model-assessment summary{color:inherit}
