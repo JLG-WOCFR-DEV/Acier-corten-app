@@ -48,6 +48,47 @@ def test_project_complete_calculation_and_invalidated_history(tmp_path):
     assert (Path(result['runs'][0]['report_path'])).is_file()
 
 
+def test_simulated_cancel_keeps_the_previous_result(tmp_path,monkeypatch):
+    """KeyboardInterrupt inside run_case. This is not a native window cancellation."""
+    root=tmp_path/'project'
+    projects.new_project(root,source(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+    projects.analyze_project(root)
+    _,project=projects.load(root)
+    kept=root/'calculations'/'calculation-kept'
+    (kept/'result').mkdir(parents=True)
+    marker=kept/'result'/'run.json'
+    marker.write_text('{"execution_status":"completed","kept":true}\n')
+    project['history'].append({'id':'calculation-kept','directory':str(kept.relative_to(root)),
+        'revision':project['active_revision'],'panel':1,'solver':'aster','study':False,
+        'created_utc':projects.stamp(),'configuration_sha256':projects.digest({'settings':project['settings'],'mechanical':project['mechanical']}),
+        'execution_status':'completed'})
+    projects.save(root,project)
+    before=marker.read_bytes()
+    def interrupt(case_path,solver,out,override=None):
+        out.mkdir(parents=True,exist_ok=True)
+        (out/'partial.txt').write_text('incomplete')
+        raise KeyboardInterrupt
+    monkeypatch.setattr(projects,'run_case',interrupt)
+    snapshot=projects.calculate_project(root,1,'aster',study=False)
+    _,stored=projects.load(root)
+    kept_record=next(item for item in stored['history'] if item['id']=='calculation-kept')
+    assert kept_record['execution_status']=='completed'
+    assert marker.read_bytes()==before
+    runs={run['id']:run for run in snapshot['runs']}
+    assert runs['calculation-kept']['execution_status']=='unreadable'
+    assert runs['calculation-kept']['read_error']
+    cancelled=next(run for run in snapshot['runs'] if run['id']!='calculation-kept')
+    assert cancelled['execution_status']=='cancelled'
+    assert cancelled['numerical_status']!='satisfactory'
+    assert (root/cancelled['directory']/'result'/'partial.txt').read_text()=='incomplete'
+    assert not (kept/'result'/'partial.txt').exists()
+    review=tmp_path/'review'
+    projects.export_review(root,review)
+    refused={item['id'] for item in read_json(review/'review.json')['refused_results']}
+    assert cancelled['id'] in refused
+    assert marker.read_bytes()==before
+
+
 @pytest.mark.docker
 def test_worker_cancellation_preserves_project(tmp_path):
     import json,signal,subprocess,sys,time
