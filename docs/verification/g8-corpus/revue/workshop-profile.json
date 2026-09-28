@@ -1,0 +1,78 @@
+{
+  "schema_version": 2,
+  "kind": "WorkshopProfile",
+  "revision": 1,
+  "name": "Atelier non désigné",
+  "rules": {
+    "material": {
+      "value": "Non fournie. Le catalogue de démonstration indique 7 850 kg/m³, sans nuance.",
+      "source": "Référence géométrique du catalogue, pas une fiche matière.",
+      "date": "2026-09-28",
+      "confirmed_by": "",
+      "status": "provisional"
+    },
+    "thicknesses": {
+      "value": "Non fournies. Les références du catalogue sont dessinées à 3 mm.",
+      "source": "Champ reference.thicknessMm du catalogue intégré.",
+      "date": "2026-09-28",
+      "confirmed_by": "",
+      "status": "provisional"
+    },
+    "dxf": {
+      "value": "Convention non fournie.",
+      "source": "Aucune consigne d’atelier.",
+      "date": "2026-09-28",
+      "confirmed_by": "",
+      "status": "provisional"
+    },
+    "bridges": {
+      "value": "Largeur minimale non fournie.",
+      "source": "Aucune consigne d’atelier.",
+      "date": "2026-09-28",
+      "confirmed_by": "",
+      "status": "provisional"
+    },
+    "holes": {
+      "value": "Dimensions minimales non fournies.",
+      "source": "Aucune consigne d’atelier.",
+      "date": "2026-09-28",
+      "confirmed_by": "",
+      "status": "provisional"
+    },
+    "borders": {
+      "value": "Distances aux bords non fournies.",
+      "source": "Aucune consigne d’atelier.",
+      "date": "2026-09-28",
+      "confirmed_by": "",
+      "status": "provisional"
+    },
+    "tolerance": {
+      "value": "Tolérance de découpe non fournie.",
+      "source": "Aucune consigne d’atelier.",
+      "date": "2026-09-28",
+      "confirmed_by": "",
+      "status": "provisional"
+    },
+    "finish": {
+      "value": "Finition non fournie.",
+      "source": "Aucune consigne d’atelier.",
+      "date": "2026-09-28",
+      "confirmed_by": "",
+      "status": "provisional"
+    },
+    "handling": {
+      "value": "Manutention et pose non fournies.",
+      "source": "Aucune consigne d’atelier.",
+      "date": "2026-09-28",
+      "confirmed_by": "",
+      "status": "provisional"
+    },
+    "quantities": {
+      "value": "Quantités non fournies.",
+      "source": "Aucune commande d’atelier.",
+      "date": "2026-09-28",
+      "confirmed_by": "",
+      "status": "provisional"
+    }
+  }
+}

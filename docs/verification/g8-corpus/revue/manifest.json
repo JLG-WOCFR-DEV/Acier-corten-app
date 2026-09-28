@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "files": {
+    "README.txt": "2f5612e6f29e00298dd764a3d492cd62ca2fd753c9aa4a9c831e14f0b73b6ae0",
+    "geometry-report.html": "89d4a2cc0451452a9dee3f36d033438be467b13609330f8b308a269a34f6eba5",
+    "geometry-report.json": "95b830adccf5413f282a8c4c531c6eee182cd498c76c31dfff3a361e05bf7c2a",
+    "index.html": "81d2641c9975396f37c5c66df5469dfc46286412cfbfae29a97cdc8de97a81cb",
+    "overview-dimensioned.svg": "8a2bc9ba8ebb0a58107a5c78620b22e2cd56c7513ae0ef99a27a89c272f40de3",
+    "overview.svg": "933c38e94541c088c083888da61c14a1c63fbe426dd3bed6d2091b7e007c1bc6",
+    "panel-01.dxf": "42c1b0fb752ba3abd263cc519d0b1d9134107d09be8ebb5db2c44c7ab11029d9",
+    "panel-01.svg": "933c38e94541c088c083888da61c14a1c63fbe426dd3bed6d2091b7e007c1bc6",
+    "panel-01.wkt": "6ef1876c9d68ba41ddbeacd2f467234df398967555775b92b84181f4bd45f10e",
+    "review.json": "6093c1973d4ee52c62abec13ad0401599449a0db7e50cbd84ecc7fbdeb97cff1",
+    "workshop-profile.json": "cd314247934c2c4e4ecd3c7980ca81e665c0599f16ff327e6fb6ea7282f03d90"
+  }
+}

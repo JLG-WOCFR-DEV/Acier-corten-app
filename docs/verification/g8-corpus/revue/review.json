@@ -1,0 +1,90 @@
+{
+  "schema_version": 2,
+  "kind": "AcierCortenReview",
+  "purpose": "review_only_not_approved_for_manufacturing",
+  "refused_results": [],
+  "mechanical_runs": [],
+  "mechanical": {
+    "support": "clamped_perimeter",
+    "loads": {
+      "pressure_MPa": 1e-05,
+      "gravity_m_s2": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "application": "unspecified",
+      "cycles": null
+    },
+    "material": {
+      "name": "Acier élastique générique expérimental",
+      "E_MPa": 210000.0,
+      "poisson": 0.3,
+      "density_kg_m3": 7850.0,
+      "qualification": "experimental",
+      "yield_strength_MPa": null,
+      "yield_strength_source": null,
+      "yield_thickness_min_mm": null,
+      "yield_thickness_max_mm": null
+    },
+    "mesh": {
+      "size_mm": 50,
+      "local_size_mm": null,
+      "refine_distance_mm": 20.0,
+      "algorithm": 6,
+      "max_triangles": 200000,
+      "timeout_seconds": 120.0,
+      "levels": 3,
+      "max_levels": 4
+    },
+    "resources": {
+      "cpus": 2.0,
+      "memory_mb": 3072,
+      "timeout_seconds": 360.0
+    }
+  },
+  "project": "Plein",
+  "revision": "revision-e9e88637d8a8",
+  "settings": {
+    "panel_width_mm": 900,
+    "panel_height_mm": 1800,
+    "panels": 1,
+    "gap_mm": 30,
+    "thickness_mm": 3.0,
+    "density_kg_m3": 7850.0,
+    "tolerance_mm": 0.15,
+    "ligament_alert_mm": 8,
+    "hole_alert_mm": 3,
+    "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+  },
+  "material": {
+    "name": "Acier élastique générique expérimental",
+    "E_MPa": 210000.0,
+    "poisson": 0.3,
+    "density_kg_m3": 7850.0,
+    "qualification": "experimental",
+    "yield_strength_MPa": null,
+    "yield_strength_source": null,
+    "yield_thickness_min_mm": null,
+    "yield_thickness_max_mm": null
+  },
+  "quantity": 1,
+  "pieces": [
+    {
+      "panel": 1,
+      "quantity": 1,
+      "thickness_mm": 3.0,
+      "width_mm": 900,
+      "height_mm": 1800,
+      "mass_kg": 38.151,
+      "dxf": "panel-01.dxf",
+      "dxf_sha256": "42c1b0fb752ba3abd263cc519d0b1d9134107d09be8ebb5db2c44c7ab11029d9",
+      "wkt_sha256": "6ef1876c9d68ba41ddbeacd2f467234df398967555775b92b84181f4bd45f10e",
+      "geometry_status": "checked_in_supported_scope"
+    }
+  ],
+  "source_sha256": "dfb165ee45cfcb562e16f397804d053535369b25ba413189abdf65ac0576f77b",
+  "supplier_profile_confirmed": false,
+  "workshop_profile_sha256": "35fd6fa159b9a51a6ab9ca99ef0c08665016de8c6712a7f3273f76fdddd580f8",
+  "qualification_status": "not_evaluated"
+}
