@@ -1,0 +1,83 @@
+{
+  "viewport": "1280x720",
+  "base": "http://127.0.0.1:4175",
+  "product": {
+    "rootFontSize": "13px",
+    "htmlClass": "",
+    "stylesheets": [
+      "http://127.0.0.1:4175/assets/main-DJVxAbg5.css"
+    ],
+    "rootFontRules": [
+      {
+        "href": "http://127.0.0.1:4175/assets/main-DJVxAbg5.css",
+        "fontSize": "81.25%"
+      },
+      {
+        "href": "http://127.0.0.1:4175/assets/main-DJVxAbg5.css",
+        "fontSize": "var(--font-body)"
+      }
+    ],
+    "button": {
+      "text": "Capacités",
+      "background": "rgb(255, 254, 251)",
+      "color": "rgb(48, 58, 49)"
+    },
+    "storage": {
+      "theme": null,
+      "product": null,
+      "probe": null
+    }
+  },
+  "probeClosed": {
+    "htmlClass": "light",
+    "probe": "f01",
+    "title": "Sonde shadcn",
+    "stylesheets": [
+      "http://127.0.0.1:4175/assets/probe-WiikQuxt.css"
+    ]
+  },
+  "dialogOpen": {
+    "title": true,
+    "inRoot": false,
+    "chain": [
+      "div#_r_0_[data-slot=dialog-content]",
+      "div#_r_2_[data-slot=dialog-portal]",
+      "body",
+      "html"
+    ]
+  },
+  "afterEscape": {
+    "visibleDialogs": 0,
+    "activeId": "open-probe",
+    "activeText": "Ouvrir le dialogue"
+  },
+  "afterBareD": {
+    "htmlClass": "dark",
+    "theme": null,
+    "product": null,
+    "probe": "dark"
+  },
+  "productAfterProbe": {
+    "htmlClass": "",
+    "rootFontSize": "13px",
+    "background": "rgb(255, 254, 251)",
+    "text": "Capacités",
+    "theme": null,
+    "product": null,
+    "probe": "dark"
+  },
+  "rootFontWinner": {
+    "before": "13px",
+    "afterSettingFontBodyTo21px": "21px",
+    "restored": "13px",
+    "winningDeclaration": "font-size: var(--font-body)"
+  },
+  "dialogColors": {
+    "title": "oklch(0.145 0 0)",
+    "description": "oklch(0.556 0 0)",
+    "content": "oklch(0.145 0 0)",
+    "note": "Capture reprise après 300 ms, une fois l’animation d’ouverture terminée."
+  },
+  "productCss": "assets/main-DJVxAbg5.css",
+  "probeCss": "assets/probe-WiikQuxt.css"
+}
