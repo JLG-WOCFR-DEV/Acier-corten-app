@@ -1,0 +1,3 @@
+/* Atelier entry only. Theme tokens and utilities, without preflight, the shadcn base layer, or Geist. */
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css";

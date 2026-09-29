@@ -1,0 +1,320 @@
+{
+  "passed": 21,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "light reload class",
+      "ok": true,
+      "detail": {
+        "className": "light",
+        "dataTheme": "light",
+        "background": "rgb(244, 244, 241)",
+        "color": "rgb(28, 29, 26)",
+        "fontSize": "13px",
+        "title": "31.9995px",
+        "titleText": "Un motif pour commencer.",
+        "card": "rgb(255, 255, 255)",
+        "stored": "light",
+        "keys": [
+          "oxypanel.theme"
+        ],
+        "fontRules": [
+          {
+            "sel": ":root",
+            "fontSize": "81.25%"
+          }
+        ],
+        "overflow": 0,
+        "tauri": false
+      }
+    },
+    {
+      "name": "light background",
+      "ok": true,
+      "detail": {
+        "background": "rgb(244, 244, 241)",
+        "card": "rgb(255, 255, 255)"
+      }
+    },
+    {
+      "name": "one root font-size",
+      "ok": true,
+      "detail": [
+        {
+          "sel": ":root",
+          "fontSize": "81.25%"
+        }
+      ]
+    },
+    {
+      "name": "root 13px and title about 32px",
+      "ok": true,
+      "detail": {
+        "fontSize": "13px",
+        "title": "31.9995px"
+      }
+    },
+    {
+      "name": "no horizontal overflow at 1280",
+      "ok": true,
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "name": "doubled root scales the library title",
+      "ok": true,
+      "detail": {
+        "root": "26px",
+        "title": "63.999px"
+      }
+    },
+    {
+      "name": "dark start before full idle",
+      "ok": true,
+      "detail": {
+        "className": "dark",
+        "dataTheme": "dark",
+        "background": "rgb(22, 23, 22)",
+        "color": "rgb(236, 234, 228)",
+        "fontSize": "13px",
+        "title": "31.9995px",
+        "titleText": "Un motif pour commencer.",
+        "card": "rgb(34, 35, 32)",
+        "stored": "dark",
+        "keys": [
+          "oxypanel.theme"
+        ],
+        "fontRules": [
+          {
+            "sel": ":root",
+            "fontSize": "81.25%"
+          }
+        ],
+        "overflow": 0,
+        "tauri": false
+      }
+    },
+    {
+      "name": "dark card and text",
+      "ok": true,
+      "detail": {
+        "card": "rgb(34, 35, 32)",
+        "color": "rgb(236, 234, 228)"
+      }
+    },
+    {
+      "name": "reload keeps dark",
+      "ok": true,
+      "detail": {
+        "dataTheme": "dark",
+        "stored": "dark",
+        "className": "dark"
+      }
+    },
+    {
+      "name": "dark command palette",
+      "ok": true,
+      "detail": {
+        "background": "rgb(34, 35, 32)",
+        "color": "rgb(236, 234, 228)"
+      }
+    },
+    {
+      "name": "invalid preference becomes system",
+      "ok": true,
+      "detail": {
+        "className": "light",
+        "dataTheme": "system",
+        "background": "rgb(244, 244, 241)",
+        "color": "rgb(28, 29, 26)",
+        "fontSize": "13px",
+        "title": "31.9995px",
+        "titleText": "Un motif pour commencer.",
+        "card": "rgb(255, 255, 255)",
+        "stored": "system",
+        "keys": [
+          "oxypanel.theme"
+        ],
+        "fontRules": [
+          {
+            "sel": ":root",
+            "fontSize": "81.25%"
+          }
+        ],
+        "overflow": 0,
+        "tauri": false
+      }
+    },
+    {
+      "name": "system follows dark",
+      "ok": true,
+      "detail": {
+        "className": "dark",
+        "dataTheme": "system",
+        "background": "rgb(22, 23, 22)",
+        "color": "rgb(236, 234, 228)",
+        "fontSize": "13px",
+        "title": "31.9995px",
+        "titleText": "Un motif pour commencer.",
+        "card": "rgb(34, 35, 32)",
+        "stored": null,
+        "keys": [],
+        "fontRules": [
+          {
+            "sel": ":root",
+            "fontSize": "81.25%"
+          }
+        ],
+        "overflow": 0,
+        "tauri": false
+      }
+    },
+    {
+      "name": "system follows a later light change",
+      "ok": true,
+      "detail": {
+        "className": "light",
+        "dataTheme": "system",
+        "background": "rgb(244, 244, 241)",
+        "color": "rgb(28, 29, 26)",
+        "fontSize": "13px",
+        "title": "31.9995px",
+        "titleText": "Un motif pour commencer.",
+        "card": "rgb(255, 255, 255)",
+        "stored": null,
+        "keys": [],
+        "fontRules": [
+          {
+            "sel": ":root",
+            "fontSize": "81.25%"
+          }
+        ],
+        "overflow": 0,
+        "tauri": false
+      }
+    },
+    {
+      "name": "explicit dark ignores the system",
+      "ok": true,
+      "detail": {
+        "className": "dark",
+        "dataTheme": "dark",
+        "background": "rgb(22, 23, 22)",
+        "color": "rgb(236, 234, 228)",
+        "fontSize": "13px",
+        "title": "31.9995px",
+        "titleText": "Un motif pour commencer.",
+        "card": "rgb(34, 35, 32)",
+        "stored": "dark",
+        "keys": [
+          "oxypanel.theme"
+        ],
+        "fontRules": [
+          {
+            "sel": ":root",
+            "fontSize": "81.25%"
+          }
+        ],
+        "overflow": 0,
+        "tauri": false
+      }
+    },
+    {
+      "name": "explicit light ignores the system",
+      "ok": true,
+      "detail": {
+        "className": "light",
+        "dataTheme": "light",
+        "background": "rgb(244, 244, 241)",
+        "color": "rgb(28, 29, 26)",
+        "fontSize": "13px",
+        "title": "31.9995px",
+        "titleText": "Un motif pour commencer.",
+        "card": "rgb(255, 255, 255)",
+        "stored": "light",
+        "keys": [
+          "oxypanel.theme"
+        ],
+        "fontRules": [
+          {
+            "sel": ":root",
+            "fontSize": "81.25%"
+          }
+        ],
+        "overflow": 0,
+        "tauri": false
+      }
+    },
+    {
+      "name": "storage error stays on system without crashing",
+      "ok": true,
+      "detail": {
+        "blockedState": {
+          "className": "light",
+          "dataTheme": "system",
+          "heading": "Un motif pour commencer."
+        },
+        "errors": []
+      }
+    },
+    {
+      "name": "theme change keeps the edited thickness, unsaved flag and scene key",
+      "ok": true,
+      "detail": {
+        "original": "1",
+        "valueAfter": "7.5",
+        "sceneBefore": "Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels:2026-09-20T12:22:41.262018+00:00:1:geometry",
+        "sceneAfter": "Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels:2026-09-20T12:22:41.262018+00:00:1:geometry",
+        "keptVisible": true
+      }
+    },
+    {
+      "name": "preference stays out of the editing copy and project.json",
+      "ok": true,
+      "detail": {
+        "keys": [
+          "oxypanel.theme",
+          "oxypanel.editing:Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels"
+        ],
+        "theme": "dark",
+        "panels": null,
+        "editingKey": "oxypanel.editing:Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels",
+        "thickness": 7.5,
+        "editingHasTheme": false
+      }
+    },
+    {
+      "name": "theme change emits no worker request",
+      "ok": true,
+      "detail": {
+        "requests": [],
+        "tauri": false
+      }
+    },
+    {
+      "name": "theme change keeps the 3d canvas, clip and probe text",
+      "ok": true,
+      "detail": {
+        "kept": "theme-proof",
+        "clip": "x",
+        "position": "0.4",
+        "probeBefore": "Glisser : tourner · molette : zoomer · clic : sonde persistante",
+        "probeAfter": "Glisser : tourner · molette : zoomer · clic : sonde persistante"
+      }
+    },
+    {
+      "name": "narrow library keeps the theme control on screen",
+      "ok": true,
+      "detail": {
+        "overflow": 0,
+        "themeBox": {
+          "x": 63.359375,
+          "y": 98,
+          "width": 85,
+          "height": 30
+        }
+      }
+    }
+  ]
+}

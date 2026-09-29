@@ -8,17 +8,17 @@
 .project-comparison-scroll{overflow:auto;max-width:100%;margin:16px 0}
 .project-comparison-scroll table{border-collapse:collapse;width:100%;min-width:560px;table-layout:fixed;font-size:1.0769rem}
 .project-comparison-scroll caption{text-align:left;margin-bottom:8px;overflow-wrap:anywhere}
-.project-comparison-scroll th,.project-comparison-scroll td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #d4d8ce;overflow-wrap:anywhere}
-.project-comparison-scroll thead{background:#e9ede3}.project-comparison-scroll .is-different{background:#fff1da}
-.project-comparison-scroll .is-different small{color:#744316;font-weight:600}
+.project-comparison-scroll th,.project-comparison-scroll td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.project-comparison-scroll thead{background:var(--surface-muted)}.project-comparison-scroll .is-different{background:var(--warning-bg)}
+.project-comparison-scroll .is-different small{color:var(--warning-text);font-weight:600}
 @media(max-width:600px){.library-drafts li{align-items:flex-start;flex-direction:column}.local-project-actions{max-width:100%;justify-content:flex-start}}
 .project-difference-filter{display:flex;align-items:center;gap:8px;font-size:1.0769rem}.library-actions a{align-self:center;color:var(--text-primary,#283322);text-underline-offset:3px}
 
-.project-results-comparison{margin:24px 0;padding-top:16px;border-top:1px solid #d4d8ce;min-width:0}
+.project-results-comparison{margin:24px 0;padding-top:16px;border-top:1px solid var(--border);min-width:0}
 .project-results-comparison>p{font-size:1.0769rem;line-height:1.6;max-width:80ch}
 .project-result-selectors,.project-result-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:16px 0}
 .project-result-selectors label{display:grid;gap:8px;font-size:1.0769rem;font-weight:600}
-.project-result-selectors select{width:100%;min-width:0;padding:10px;background:#fffefb;border:1px solid #a7b09f;border-radius:4px}
+.project-result-selectors select{width:100%;min-width:0;padding:10px;background:var(--surface-raised);color:var(--text);border:1px solid var(--border);border-radius:4px}
 .project-result-views>section{min-width:0;display:flex;flex-direction:column}
 .project-results-comparison ul li{display:list-item;padding:6px 0;border:0}
 @media(max-width:1000px){.project-result-selectors,.project-result-views{grid-template-columns:1fr}}

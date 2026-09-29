@@ -16,6 +16,64 @@ export function readThemePreference(stored: string | null | undefined): ThemePre
   return 'system';
 }
 
+/** Enough of Storage for the preference. A thrown method is a storage error, not a crash. */
+export type ThemeStorage = {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+};
+
+export function loadThemePreference(storage: ThemeStorage | null | undefined): ThemePreference {
+  if (!storage) return 'system';
+  try {
+    return readThemePreference(storage.getItem(THEME_STORAGE_KEY));
+  } catch {
+    return 'system';
+  }
+}
+
+/** Writes only oxypanel.theme. Returns false when storage refuses the write. */
+export function saveThemePreference(storage: ThemeStorage | null | undefined, preference: ThemePreference): boolean {
+  if (!storage) return false;
+  try {
+    storage.setItem(THEME_STORAGE_KEY, preference);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Absent key: leave storage alone.
+ * Any other value that is not exactly light, dark, or system: write system.
+ * A thrown read or write does not crash.
+ */
+export function repairedThemeWrite(storage: ThemeStorage | null | undefined): 'unchanged' | 'repaired' | 'unavailable' {
+  if (!storage) return 'unavailable';
+  let stored: string | null;
+  try {
+    stored = storage.getItem(THEME_STORAGE_KEY);
+  } catch {
+    return 'unavailable';
+  }
+  if (stored === null || stored === 'light' || stored === 'dark' || stored === 'system') return 'unchanged';
+  try {
+    storage.setItem(THEME_STORAGE_KEY, 'system');
+    return 'repaired';
+  } catch {
+    return 'unavailable';
+  }
+}
+
+export function resolveTheme(preference: ThemePreference, systemIsDark: boolean): 'light' | 'dark' {
+  if (preference === 'system') return systemIsDark ? 'dark' : 'light';
+  return preference;
+}
+
+/** Light and dark stay put when the system preference changes. */
+export function themeTracksSystem(preference: ThemePreference): boolean {
+  return preference === 'system';
+}
+
 export type WorkspaceMode = 'geometry' | 'mechanics' | 'results' | 'variants';
 export type MetalView = '2d' | '3d';
 

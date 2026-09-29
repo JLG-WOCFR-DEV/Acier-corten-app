@@ -1,6 +1,15 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {PANEL_WIDTH_STORAGE_KEY, PROBE_THEME_STORAGE_KEY, THEME_STORAGE_KEY, cancellationDisplay, navigationKeepsEditing, presentResult, readThemePreference, sceneReadOperation, tabChangeOperations, themeChangeKeepsState} from '../src/shellContract.ts';
+import {PANEL_WIDTH_STORAGE_KEY, PROBE_THEME_STORAGE_KEY, THEME_STORAGE_KEY, cancellationDisplay, loadThemePreference, navigationKeepsEditing, presentResult, readThemePreference, repairedThemeWrite, resolveTheme, saveThemePreference, sceneReadOperation, tabChangeOperations, themeChangeKeepsState, themeTracksSystem} from '../src/shellContract.ts';
+
+function memoryStorage(initial = {}) {
+  const data = {...initial};
+  return {
+    getItem(key) { return Object.prototype.hasOwnProperty.call(data, key) ? data[key] : null; },
+    setItem(key, value) { data[key] = String(value); },
+    dump() { return {...data}; },
+  };
+}
 
 test('an invalid theme preference recovers to system', () => {
   assert.equal(readThemePreference(null), 'system');
@@ -11,6 +20,45 @@ test('an invalid theme preference recovers to system', () => {
   assert.equal(readThemePreference('light'), 'light');
   assert.equal(readThemePreference('dark'), 'dark');
   assert.equal(readThemePreference('system'), 'system');
+});
+
+test('theme storage writes only the display preference and survives a storage error', () => {
+  assert.equal(loadThemePreference(null), 'system');
+  assert.equal(loadThemePreference(memoryStorage()), 'system');
+  assert.equal(loadThemePreference(memoryStorage({[THEME_STORAGE_KEY]: 'dark'})), 'dark');
+  assert.equal(loadThemePreference(memoryStorage({[THEME_STORAGE_KEY]: 'clair'})), 'system');
+
+  const storage = memoryStorage({[PANEL_WIDTH_STORAGE_KEY]: '{"parameters":280}', notes: 'keep'});
+  assert.equal(saveThemePreference(storage, 'light'), true);
+  assert.deepEqual(storage.dump(), {[PANEL_WIDTH_STORAGE_KEY]: '{"parameters":280}', notes: 'keep', [THEME_STORAGE_KEY]: 'light'});
+  assert.equal(Object.hasOwn(storage.dump(), 'project.json'), false);
+
+  const absent = memoryStorage();
+  assert.equal(repairedThemeWrite(absent), 'unchanged');
+  assert.equal(Object.hasOwn(absent.dump(), THEME_STORAGE_KEY), false);
+  const invalid = memoryStorage({[THEME_STORAGE_KEY]: 'dark '});
+  assert.equal(repairedThemeWrite(invalid), 'repaired');
+  assert.equal(invalid.getItem(THEME_STORAGE_KEY), 'system');
+  const valid = memoryStorage({[THEME_STORAGE_KEY]: 'dark'});
+  assert.equal(repairedThemeWrite(valid), 'unchanged');
+  assert.equal(valid.getItem(THEME_STORAGE_KEY), 'dark');
+
+  const broken = {
+    getItem() { throw new Error('storage blocked'); },
+    setItem() { throw new Error('storage blocked'); },
+  };
+  assert.equal(loadThemePreference(broken), 'system');
+  assert.equal(saveThemePreference(broken, 'dark'), false);
+  assert.equal(repairedThemeWrite(broken), 'unavailable');
+  assert.equal(saveThemePreference(null, 'dark'), false);
+
+  assert.equal(resolveTheme('system', true), 'dark');
+  assert.equal(resolveTheme('system', false), 'light');
+  assert.equal(resolveTheme('light', true), 'light');
+  assert.equal(resolveTheme('dark', false), 'dark');
+  assert.equal(themeTracksSystem('system'), true);
+  assert.equal(themeTracksSystem('light'), false);
+  assert.equal(themeTracksSystem('dark'), false);
 });
 
 test('a theme change keeps the draft and emits no worker operation', () => {

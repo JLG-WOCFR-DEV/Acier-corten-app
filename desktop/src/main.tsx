@@ -3,9 +3,11 @@ import { createRoot } from 'react-dom/client';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { open, save as saveDialog } from '@tauri-apps/plugin-dialog';
+import './theme/atelier.css';
 import './style.css';
 import './view3d.css';
 import './workbench.css';
+import {loadThemePreference, readThemePreference, resolveTheme, saveThemePreference, themeTracksSystem, type ThemePreference} from './shellContract';
 import type {ViewData} from './plateGeometry';
 import AssessmentCard,{assessmentTitle} from './ModelAssessment';
 import NumericalStatus from './NumericalStatus';
@@ -53,10 +55,11 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  const [contourTolerance,setContourTolerance]=useState(.05);
  const [correction,setCorrection]=useState('bridge'),[points,setPoints]=useState({x:40,y:80,x2:70,y2:80,width:8,radius:30,amount:3});
  const [view,setView]=useState('3d'),[runChoice,setRunChoice]=useState(''),[palette,setPalette]=useState(false),[debugOpen,setDebugOpen]=useState(false),[motifsOpen,setMotifsOpen]=useState(true);
+ const [themePreference,setThemePreference]=useState<ThemePreference>(()=>loadThemePreference(typeof localStorage==='undefined'?null:localStorage));
  const [drafts,setDrafts]=useState<Draft[]>([]);
  const [variantDialog,setVariantDialog]=useState(false);
  const paletteReturn=useRef<HTMLElement|null>(null),paletteOpen=useRef(false);
- const [panelWidths,setPanelWidths]=useState(()=>readPanelWidths(typeof localStorage==='undefined'?null:localStorage.getItem('oxypanel.panels'),typeof window==='undefined'?1400:window.innerWidth));
+ const [panelWidths,setPanelWidths]=useState(()=>{let stored:string|null=null;try{stored=localStorage.getItem('oxypanel.panels')}catch{stored=null}return readPanelWidths(stored,typeof window==='undefined'?1400:window.innerWidth)});
  const [wideLayout,setWideLayout]=useState(()=>typeof window!=='undefined'&&window.innerWidth>=PANEL_BREAKPOINT);
  const [scene,setScene]=useState<{key:string;data:ViewData}|null>(null),[sceneError,setSceneError]=useState('');
  const attempted=useRef('');
@@ -81,6 +84,21 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  },[]);
  useEffect(()=>{setProposal(null)},[points,correction,panel]);
  useEffect(()=>{const onResize=()=>{setWideLayout(window.innerWidth>=PANEL_BREAKPOINT);setPanelWidths(current=>fitPanelWidths(current,window.innerWidth));};window.addEventListener('resize',onResize);return()=>window.removeEventListener('resize',onResize);},[]);
+ useEffect(()=>{
+  const media=window.matchMedia('(prefers-color-scheme: dark)');
+  const apply=()=>{
+   const resolved=resolveTheme(themePreference,media.matches);
+   const root=document.documentElement;
+   root.classList.remove('light','dark');
+   root.classList.add(resolved);
+   root.dataset.theme=themePreference;
+   root.style.colorScheme=resolved;
+  };
+  apply();
+  if(!themeTracksSystem(themePreference))return;
+  media.addEventListener('change',apply);
+  return()=>media.removeEventListener('change',apply);
+ },[themePreference]);
  useEffect(()=>{
   if(!active||variantDialog||workshopOpen)return;
   function onKey(event:KeyboardEvent){
@@ -131,6 +149,12 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
   window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);
  }
  const edit=(section:string,key:string,value:any)=>{setConfig(c=>c?({...c,[section]:{...c[section],[key]:value}}):null);setUnsaved(true)};
+ function chooseTheme(value:string){
+  const next=readThemePreference(value);
+  if(next!==value)return;
+  setThemePreference(next);
+  saveThemePreference(typeof localStorage==='undefined'?null:localStorage,next);
+ }
  const mechanical=(key:string,value:any)=>edit('mechanical',key,value);
  const nested=(section:string,key:string,value:any)=>mechanical(section,{...config!.mechanical[section],[key]:value});
  async function create(){
@@ -217,10 +241,10 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
   {id:'machine-capabilities',label:'Capacités de la machine',enabled:true,reason:''},
   {id:'debug-log',label:'Journal de débogage',shortcut:'Alt+D',enabled:true,reason:''},
  ];
- return <div className={"app "+(!motifsOpen&&data?"is-workbench":"is-library")}>
+ return <div className={"app "+(!motifsOpen&&data?"is-workbench":"is-library")} data-scene-key={sceneKey}>
  <header className="topbar"><div className="brand"><span className="brand-mark">AC</span><div>ACIER CORTEN<small>ATELIER EXPÉRIMENTAL</small></div></div>
  <div className="project-title">{data?.project.name??'Votre prochain panneau'}<small>{data?'Projet local · '+data.project.revisions.length+' révision(s)':'Concevoir, examiner, comparer'}</small></div>
- <div className="header-actions"><button className="capability" aria-expanded={capOpen} aria-controls="machine-diagnostic" onClick={()=>setCapOpen(!capOpen)}>Capacités</button><button onClick={()=>{paletteReturn.current=document.activeElement as HTMLElement;setPalette(true);}}>Outils & commandes</button><button disabled={busy} onClick={()=>void showLibrary()}>Bibliothèque</button><button disabled={busy||!native} onClick={openProject}>Ouvrir</button><button disabled={busy||!data||!native} onClick={()=>setWorkshopOpen(true)}>Profil atelier</button><button disabled={busy||!usable||!native} onClick={exportReview}>Exporter la revue ↗</button></div></header>
+ <div className="header-actions"><button className="capability" aria-expanded={capOpen} aria-controls="machine-diagnostic" onClick={()=>setCapOpen(!capOpen)}>Capacités</button><button onClick={()=>{paletteReturn.current=document.activeElement as HTMLElement;setPalette(true);}}>Outils & commandes</button><button disabled={busy} onClick={()=>void showLibrary()}>Bibliothèque</button><button disabled={busy||!native} onClick={openProject}>Ouvrir</button><button disabled={busy||!data||!native} onClick={()=>setWorkshopOpen(true)}>Profil atelier</button><button disabled={busy||!usable||!native} onClick={exportReview}>Exporter la revue ↗</button><label className="theme-choice">Thème<select aria-label="Thème" value={themePreference} onChange={event=>chooseTheme(event.target.value)}><option value="system">Système</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label></div></header>
  {!native&&!motifsOpen&&<div className="preview-banner">Mode découverte · explorez les motifs et le projet de démonstration. Le calcul et l’enregistrement nécessitent l’application installée.</div>}
  {!motifsOpen&&data&&<nav className="tabs" aria-label="Étapes de travail"><div>{[['geometry','01','Motif & géométrie'],['mechanics','02','Configuration mécanique'],['results','03','Résultats & historique'],['variants','04','Épaisseurs']].map(([id,n,label])=><button className={mode===id?'active':''} aria-pressed={mode===id} key={id} onClick={()=>{setMode(id);setView(id==='results'?'3d':'2d');}}><span>{n}</span>{label}</button>)}</div></nav>}
  {capOpen&&<MachineCapabilities diagnostic={capabilities} native={native} diagnosing={diagnosing} busy={busy} onRefresh={()=>void refreshCapabilities()}/>}
