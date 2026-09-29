@@ -1,0 +1,51 @@
+{
+  "url": "http://127.0.0.1:5173",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "solver": false,
+  "closed": {
+    "rootPx": "13px",
+    "titlePx": "31.9995px",
+    "actionPx": "12.0003px",
+    "horizontalOverflow": 0
+  },
+  "open": {
+    "focused": "Ramures",
+    "image": {
+      "top": 110.28125,
+      "bottom": 203.875,
+      "left": 997,
+      "right": 1188,
+      "text": ""
+    },
+    "action": {
+      "top": 649.6875,
+      "bottom": 689.28125,
+      "left": 979,
+      "right": 1221,
+      "text": "Création de projet disponible dans l’application installée."
+    },
+    "density": {
+      "top": 311.875,
+      "bottom": 329.875,
+      "left": 1110.78125,
+      "right": 1206,
+      "text": "7 850 kg/m³"
+    },
+    "imageVisible": true,
+    "actionVisible": true,
+    "densityVisible": true,
+    "detailOverflow": 0
+  },
+  "escapeDialog": {
+    "dialogOpen": false,
+    "detailOpen": true
+  },
+  "escapePreview": {
+    "detailOpen": false,
+    "focused": "Voir Ramures"
+  },
+  "ok": true
+}

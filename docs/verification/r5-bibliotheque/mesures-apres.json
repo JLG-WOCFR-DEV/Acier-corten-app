@@ -1,0 +1,131 @@
+[
+  {
+    "scene": "defaut-1280x720",
+    "closed": {
+      "titlePx": 31.9995,
+      "actionPx": 12.0003,
+      "rootPx": 13,
+      "actionText": "Voir le motif ↗",
+      "horizontalOverflow": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "open": {
+      "focused": "Ramures",
+      "titlePx": 17.9998,
+      "units": [
+        "Ajourage",
+        "Masse du métal",
+        "Épaisseur choisie",
+        "Masse volumique",
+        "Géométrie de référence",
+        "DXF relu"
+      ],
+      "imageTop": 92,
+      "imageBottom": 222,
+      "buttonTop": 650,
+      "buttonBottom": 689,
+      "buttonVisible": true,
+      "imageVisible": true,
+      "viewportHeight": 720,
+      "detailOverflow": 0,
+      "thicknessVisible": true,
+      "massVisible": {
+        "visible": true,
+        "text": "7 850 kg/m³",
+        "clipped": 0,
+        "overlapsAction": false
+      }
+    },
+    "escape": {
+      "detailOpen": false,
+      "focused": "Voir Ramures"
+    }
+  },
+  {
+    "scene": "court-1280x560",
+    "closed": {
+      "titlePx": 31.9995,
+      "actionPx": 12.0003,
+      "rootPx": 13,
+      "actionText": "Voir le motif ↗",
+      "horizontalOverflow": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 560
+      }
+    },
+    "open": {
+      "focused": "Ramures",
+      "titlePx": 17.9998,
+      "units": [
+        "Ajourage",
+        "Masse du métal",
+        "Épaisseur choisie",
+        "Masse volumique",
+        "Géométrie de référence",
+        "DXF relu"
+      ],
+      "imageTop": 92,
+      "imageBottom": 193,
+      "buttonTop": 490,
+      "buttonBottom": 529,
+      "buttonVisible": true,
+      "imageVisible": true,
+      "viewportHeight": 560,
+      "detailOverflow": 0,
+      "thicknessVisible": true,
+      "massVisible": {
+        "visible": true,
+        "text": "7 850 kg/m³",
+        "clipped": 0,
+        "overlapsAction": false
+      }
+    },
+    "escape": null
+  },
+  {
+    "scene": "texte-200-1280x720",
+    "closed": {
+      "titlePx": 63.999,
+      "actionPx": 24.0006,
+      "rootPx": 26,
+      "actionText": "Voir le motif ↗",
+      "horizontalOverflow": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "open": {
+      "focused": "Ramures",
+      "titlePx": 35.9996,
+      "units": [
+        "Ajourage",
+        "Masse du métal",
+        "Épaisseur choisie",
+        "Masse volumique",
+        "Géométrie de référence",
+        "DXF relu"
+      ],
+      "imageTop": 114,
+      "imageBottom": 243,
+      "buttonTop": 558,
+      "buttonBottom": 677,
+      "buttonVisible": true,
+      "imageVisible": true,
+      "viewportHeight": 720,
+      "detailOverflow": 0,
+      "thicknessVisible": true,
+      "massVisible": {
+        "visible": true,
+        "text": "7 850 kg/m³",
+        "clipped": 0,
+        "overlapsAction": false
+      }
+    },
+    "escape": null
+  }
+]

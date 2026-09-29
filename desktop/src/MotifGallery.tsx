@@ -24,10 +24,24 @@ export default function MotifGallery({native,busy,onPick,onImport,onClose,drafts
   const [selected,setSelected]=useState<Motif|null>(null);
   const title=useRef<HTMLHeadingElement>(null);
   useEffect(()=>{title.current?.focus({preventScroll:true});},[]);
-  const detailTitle=useRef<HTMLHeadingElement>(null), selectionReturn=useRef<HTMLElement|null>(null);
-  useEffect(()=>{if(selected)detailTitle.current?.focus();},[selected]);
+  const detailTitle=useRef<HTMLHeadingElement>(null), detailPanel=useRef<HTMLElement>(null), selectionReturn=useRef<HTMLElement|null>(null);
   function selectMotif(row:Motif){selectionReturn.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setSelected(row)}
   function closeDetail(){setSelected(null);selectionReturn.current?.focus()}
+  useEffect(()=>{
+    if(!selected)return;
+    detailTitle.current?.focus({preventScroll:true});
+    detailPanel.current?.scrollIntoView({block:'nearest'});
+    function onKey(event:KeyboardEvent){
+      if(event.key!=='Escape'||event.altKey||event.ctrlKey||event.metaKey)return;
+      const target=event.target;
+      if(target instanceof Element&&target.closest('dialog,[role="dialog"]'))return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeDetail();
+    }
+    window.addEventListener('keydown',onKey,true);
+    return()=>window.removeEventListener('keydown',onKey,true);
+  },[selected]);
   const entries=motifCatalog.entries.filter(row=>inCollection(row)&&(family==='all'||row.family===family));
   const availableFamilies=[...new Set(motifCatalog.entries.filter(row=>inCollection(row)).map(row=>row.family))];
   return <main className="motif-library">
@@ -45,7 +59,7 @@ export default function MotifGallery({native,busy,onPick,onImport,onClose,drafts
         <button className="motif-image-button" aria-label={'Voir '+row.title} aria-pressed={selected?.id===row.id} onClick={()=>selectMotif(row)}>{picture(row)}<span>{row.panels>1?row.panels+' panneaux':'1 panneau'}</span></button>
         <div className="motif-caption"><p>{families[row.family]}</p><h2>{row.title}</h2><span>{row.panelWidthMm} × {row.panelHeightMm} mm / panneau</span>{row.reference&&<span className="motif-properties">{fmt(row.reference.openAreaPercent)} % ajouré · {mass(row)}{row.panels>1?' au total':''}<small>{valid?`À ${parameter(thickness)} mm · ${parameter(density)} kg/m³`:'Paramètres à corriger'}</small></span>}<button disabled={busy||(native&&!valid)} onClick={()=>native?onPick(row.id,options):selectMotif(row)}>{native?'Utiliser ce motif':'Voir le motif'} <span aria-hidden="true">↗</span></button></div>
       </article></li>)}</ul>
-      {selected&&<aside className="motif-detail" aria-label={'Aperçu de '+selected.title}><div className="detail-heading"><h2 ref={detailTitle} tabIndex={-1}>{selected.title}</h2><button onClick={closeDetail} aria-label="Fermer l’aperçu">×</button></div>{picture(selected,true)}<p>{selected.summary}</p>{selected.reference&&<><dl><dt>Ajourage</dt><dd>{fmt(selected.reference.openAreaPercent)} %</dd><dt>Masse du métal{selected.panels>1?' · ensemble':''}</dt><dd>{mass(selected)}</dd><dt>Épaisseur choisie</dt><dd>{valid?parameter(thickness):'—'} mm</dd><dt>Masse volumique</dt><dd>{valid?parameter(density):'—'} kg/m³</dd><dt>Géométrie de référence</dt><dd>{selected.reference.geometryStatus==='checked_in_supported_scope'?'Contrôles passés':'À examiner'}</dd><dt>DXF relu</dt><dd>{selected.reference.dxfRoundtrip?'Concordant':'Non vérifié'}</dd></dl><p className="detail-note">Masse estimée par surface de métal × épaisseur × densité, hors cadre et fixations. La surface et l’ajourage proviennent de la géométrie de référence aux dimensions indiquées ; ils sont à recalculer après modification du dessin ou des dimensions. La découpe reste à confirmer avec l’atelier.</p></>}<p className="detail-note">Motif original du projet, sans validation mécanique. La vue d’ambiance ne représente ni un cadre calculé ni un montage qualifié.</p>{native?<button className="primary" disabled={busy||!valid} onClick={()=>onPick(selected.id,options)}>Utiliser ce motif</button>:<p className="detail-note">Création de projet disponible dans l’application installée.</p>}</aside>}
+      {selected&&<aside ref={detailPanel} className="motif-detail" aria-label={'Aperçu de '+selected.title}><div className="detail-heading"><h2 ref={detailTitle} tabIndex={-1}>{selected.title}</h2><button onClick={closeDetail} aria-label="Fermer l’aperçu">×</button></div><div className="detail-body">{picture(selected,true)}{selected.reference&&<dl><dt>Ajourage</dt><dd>{fmt(selected.reference.openAreaPercent)} %</dd><dt>Masse du métal{selected.panels>1?' · ensemble':''}</dt><dd>{mass(selected)}</dd><dt>Épaisseur choisie</dt><dd>{valid?parameter(thickness):'—'} mm</dd><dt>Masse volumique</dt><dd>{valid?parameter(density):'—'} kg/m³</dd><dt>Géométrie de référence</dt><dd>{selected.reference.geometryStatus==='checked_in_supported_scope'?'Contrôles passés':'À examiner'}</dd><dt>DXF relu</dt><dd>{selected.reference.dxfRoundtrip?'Concordant':'Non vérifié'}</dd></dl>}<div className="detail-scroll"><p>{selected.summary}</p>{selected.reference&&<p className="detail-note">Masse estimée par surface de métal × épaisseur × densité, hors cadre et fixations. La surface et l’ajourage proviennent de la géométrie de référence aux dimensions indiquées ; ils sont à recalculer après modification du dessin ou des dimensions. La découpe reste à confirmer avec l’atelier.</p>}<p className="detail-note">Motif original du projet, sans validation mécanique. La vue d’ambiance ne représente ni un cadre calculé ni un montage qualifié.</p></div></div>{native?<button className="primary" disabled={busy||!valid} onClick={()=>onPick(selected.id,options)}>Utiliser ce motif</button>:<p className="detail-note detail-action">Création de projet disponible dans l’application installée.</p>}</aside>}
     </div>
     <p className="library-footnote">Collection de démonstration · motifs originaux du projet · aucun calcul lancé à l’ouverture.</p>
     {native&&<LocalProjects drafts={drafts} busy={busy} onOpen={onOpenDraft} onRefresh={onRefreshDrafts} perform={perform}/>}

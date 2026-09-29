@@ -1,0 +1,19 @@
+{
+  "task_id": "R5",
+  "date": "2026-09-29",
+  "screen": "bibliotheque",
+  "solver_started": false,
+  "installed_release_replaced": false,
+  "installed_release_unchanged": "release-58ba79ab89a0432c",
+  "screen_reader": "orca absent",
+  "impeccable": "absent",
+  "method": "Chromium, page Vite, tailles calculées et rectangles",
+  "default_font": {"root_px": 13, "title_px": 32.0, "action_px": 12.0},
+  "text_200": {"root_px": 26, "title_px": 64.0, "action_px": 24.0, "detail_title_px": 36.0, "horizontal_overflow_px": 0},
+  "preview": {
+    "1280x720": {"command_visible": true, "thickness_visible": true, "density_text": "7 850 kg/m³", "density_clipped_px": 0},
+    "1280x560": {"command_visible": true, "thickness_visible": true, "density_clipped_px": 0},
+    "1280x720_text_200": {"command_visible": true, "thickness_visible": true, "density_overlaps_command": false}
+  },
+  "escape_closes_preview_and_restores_focus": "Voir Ramures"
+}

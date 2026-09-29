@@ -1,0 +1,110 @@
+[
+  {
+    "scene": "defaut-1280x720",
+    "closed": {
+      "titlePx": 32,
+      "actionPx": 12,
+      "rootPx": 13,
+      "actionText": "Voir le motif ↗",
+      "horizontalOverflow": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "open": {
+      "focused": "Ramures",
+      "titlePx": 18,
+      "units": [
+        "Ajourage",
+        "Masse du métal",
+        "Épaisseur choisie",
+        "Masse volumique",
+        "Géométrie de référence",
+        "DXF relu"
+      ],
+      "imageTop": 612,
+      "imageBottom": 912,
+      "buttonTop": 1421,
+      "buttonBottom": 1461,
+      "buttonVisible": false,
+      "imageVisible": true,
+      "viewportHeight": 720,
+      "detailOverflow": 0
+    },
+    "escape": {
+      "detailOpen": true,
+      "focused": "Ramures"
+    }
+  },
+  {
+    "scene": "court-1280x560",
+    "closed": {
+      "titlePx": 32,
+      "actionPx": 12,
+      "rootPx": 13,
+      "actionText": "Voir le motif ↗",
+      "horizontalOverflow": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 560
+      }
+    },
+    "open": {
+      "focused": "Ramures",
+      "titlePx": 18,
+      "units": [
+        "Ajourage",
+        "Masse du métal",
+        "Épaisseur choisie",
+        "Masse volumique",
+        "Géométrie de référence",
+        "DXF relu"
+      ],
+      "imageTop": 312,
+      "imageBottom": 612,
+      "buttonTop": 1121,
+      "buttonBottom": 1161,
+      "buttonVisible": false,
+      "imageVisible": true,
+      "viewportHeight": 560,
+      "detailOverflow": 0
+    },
+    "escape": null
+  },
+  {
+    "scene": "texte-200-1280x720",
+    "closed": {
+      "titlePx": 32,
+      "actionPx": 12,
+      "rootPx": 26,
+      "actionText": "Voir le motif ↗",
+      "horizontalOverflow": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "open": {
+      "focused": "Ramures",
+      "titlePx": 18,
+      "units": [
+        "Ajourage",
+        "Masse du métal",
+        "Épaisseur choisie",
+        "Masse volumique",
+        "Géométrie de référence",
+        "DXF relu"
+      ],
+      "imageTop": 626,
+      "imageBottom": 926,
+      "buttonTop": 1435,
+      "buttonBottom": 1475,
+      "buttonVisible": false,
+      "imageVisible": true,
+      "viewportHeight": 720,
+      "detailOverflow": 0
+    },
+    "escape": null
+  }
+]
