@@ -14,6 +14,8 @@ test('worker envelope and legacy failures retain original cause without executin
 test('import failures and explicit recovery retain distinct guidance',()=>{
  const envelope=(operation,code,message)=>JSON.stringify({kind:'worker_error',operation,code,message});
  assert.equal(operationIssue(envelope('analyze',null,'Chemin SVG ouvert')).title,'Analyse interrompue');
+ assert.equal(operationIssue(envelope('analyze',null,"Rapport largeur/hauteur différent : recadrer explicitement l'image, sans déformation automatique.")).title,'Proportions refusées');
+ assert.match(operationIssue(envelope('analyze',null,'Rapport largeur/hauteur différent')).next,/Largeur et Hauteur/);
  assert.match(operationIssue(envelope('analyze',null,'Chemin SVG ouvert')).detail,/Chemin SVG ouvert/);
  assert.equal(operationIssue(envelope('new_project','file_missing','source.png')).title,'Fichier introuvable');
  assert.equal(operationIssue(envelope('export_review','permission_denied','dossier')).title,'Accès au fichier refusé');

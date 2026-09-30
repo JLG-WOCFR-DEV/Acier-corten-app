@@ -1,0 +1,67 @@
+{
+  "status": "passed",
+  "passed": 12,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "dimensions group and millimetre units",
+      "ok": true,
+      "detail": "Dimensions\nLargeur / panneau\nmm\nHauteur\nmm\nPanneaux\n1\n2\n3\nIntervalle\nmm\nÉpaisseur\nmm"
+    },
+    {
+      "name": "empty width is incomplete and not sent as zero",
+      "ok": true,
+      "detail": "Saisie incomplète. Cette valeur n’est pas envoyée et aucune conversion n’est appliquée."
+    },
+    {
+      "name": "point and comma follow the number input",
+      "ok": true,
+      "detail": "{\"point\":1.5,\"comma\":{\"value\":\"15\",\"n\":15},\"note\":\"type=number, no comma parser\"}"
+    },
+    {
+      "name": "abandon returns the recorded dimensions",
+      "ok": true,
+      "detail": "saved"
+    },
+    {
+      "name": "proportion notice cites both dimensions and the correction",
+      "ok": true,
+      "detail": "Largeur 150 mm et hauteur 100 mm ne reprennent pas le rapport de la dernière analyse acceptée, 100 mm × 100 mm. L’application ne déforme pas l’image. Correction disponible : rétablir ces dimensions, puis enregistrer.\n\nRétablir les proportions"
+    },
+    {
+      "name": "restore proportions keeps thickness and does not save",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "unsaved draft is not the launch summary",
+      "ok": true,
+      "detail": "Valeurs affichées non enregistrées. Elles ne sont pas envoyées. Le calcul portera sur le panneau 1 sur 1 : 100 × 100 mm, épaisseur 1 mm, Acier de démonstration non qualifié, Pourtour encastré, pression 0,1 MPa, gravité 0 ; 0 ; 0 m/s², Code_Aster, étude de convergence. Unités : mm, MPa, m/s², kg/m³. Le poids de référence n’est pas une charge."
+    },
+    {
+      "name": "mechanics groups, units, panel and closed advanced settings",
+      "ok": true,
+      "detail": "Lancer sur le panneau 1 →"
+    },
+    {
+      "name": "theme keeps thickness and scene key",
+      "ok": true,
+      "detail": "{\"thickness\":\"1\",\"scene\":\"Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels:2026-09-20T12:22:41.262018+00:00:1:geometry\",\"background\":\"rgb(34, 35, 32)\"}"
+    },
+    {
+      "name": "library still opens and the project form returns",
+      "ok": true,
+      "detail": "Motifs puis Dimensions"
+    },
+    {
+      "name": "short window keeps the groups in the parameters sheet",
+      "ok": true,
+      "detail": "{\"x\":16,\"y\":159.171875,\"width\":279,\"height\":21.421875}"
+    },
+    {
+      "name": "no worker operation from the preview",
+      "ok": true,
+      "detail": "requests 0, overflow 0"
+    }
+  ]
+}
