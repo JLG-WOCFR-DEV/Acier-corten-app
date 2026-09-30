@@ -162,6 +162,8 @@ export type SceneReadInput = {
   busy: boolean;
   alreadyAttempted: boolean;
   hasSceneRun: boolean;
+  /** False when the selected calculation has no completed stress map. Omitted for geometry. */
+  stressMap?: boolean;
 };
 
 /**
@@ -169,6 +171,7 @@ export type SceneReadInput = {
  * Theme is not an input. calculate, analyze, and configure are not outputs.
  */
 export function sceneReadOperation(input: SceneReadInput): 'view_3d' | null {
+  if (input.hasSceneRun && input.stressMap === false) return null;
   const wantsScene = input.view === '3d' || (input.mode === 'results' && input.hasSceneRun);
   if (!wantsScene || (input.mode !== 'geometry' && input.mode !== 'results') || !input.hasData || !input.sceneKey) return null;
   if (input.busy || input.alreadyAttempted) return null;
@@ -176,12 +179,11 @@ export function sceneReadOperation(input: SceneReadInput): 'view_3d' | null {
 }
 
 /**
- * Display required from F08, and the behavior calculate() has today.
- * F01 records both. It does not change the window or the worker.
+ * F08 keeps the last valid view. The worker cancel command is unchanged.
  */
 export const cancellationDisplay = {
   required: 'keep-last-valid-view',
-  current: 'opens-3d-and-reports-interruption',
+  current: 'keep-last-valid-view',
   history: 'show-cancelled-attempt',
   relaunch: 'new-execution-id',
   fictitiousDisplacement: false,

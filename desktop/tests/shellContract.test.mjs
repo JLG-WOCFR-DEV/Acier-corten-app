@@ -94,6 +94,9 @@ test('entering the selected scene may read view_3d once', () => {
   assert.equal(sceneReadOperation({...base, view: '3d', alreadyAttempted: true}), null);
   assert.equal(sceneReadOperation({...base, view: '3d', sceneKey: ''}), null);
   assert.equal(sceneReadOperation({...base, view: '3d', hasData: false}), null);
+  assert.equal(sceneReadOperation({...base, mode: 'results', view: '3d', hasSceneRun: true, stressMap: false}), null);
+  assert.equal(sceneReadOperation({...base, mode: 'results', view: '2d', hasSceneRun: true, stressMap: false}), null);
+  assert.equal(sceneReadOperation({...base, view: '3d', hasSceneRun: false, stressMap: false}), 'view_3d');
 });
 
 test('a finished calculation stays physically unqualified', () => {
@@ -101,7 +104,7 @@ test('a finished calculation stays physically unqualified', () => {
   assert.equal(presented.executionStatus, 'completed');
   assert.equal(presented.qualification, 'Non évaluée');
   assert.equal(cancellationDisplay.required, 'keep-last-valid-view');
-  assert.equal(cancellationDisplay.current, 'opens-3d-and-reports-interruption');
+  assert.equal(cancellationDisplay.current, 'keep-last-valid-view');
   assert.equal(cancellationDisplay.history, 'show-cancelled-attempt');
   assert.equal(cancellationDisplay.relaunch, 'new-execution-id');
   assert.equal(cancellationDisplay.fictitiousDisplacement, false);

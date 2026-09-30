@@ -1,0 +1,91 @@
+{
+  "passed": 17,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "la vue initiale reste le dernier calcul terminé",
+      "ok": true,
+      "detail": "{\"calculation\":\"calculation-f622eb0a8ec3\",\"displacement\":\"0.658747\",\"thickness\":\"1\",\"freshness\":\"courante\"}"
+    },
+    {
+      "name": "aucune carte absente au chargement",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Relancer est affiché et indisponible dans l’aperçu",
+      "ok": true,
+      "detail": "Relancer / Aperçu en lecture seule."
+    },
+    {
+      "name": "l’historique montre la tentative sans déplacement et avec la raison unique",
+      "ok": true,
+      "detail": "aster · t 1 mm · 30/09/2026 | — mm | — kg · Configuration courante · Annulé · Annulé par l’utilisateur"
+    },
+    {
+      "name": "la ligne annulée n’est pas sélectionnée",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "le calcul terminé reste sélectionné",
+      "ok": true,
+      "detail": "aster · t 1 mm · 20/09/2026\n0,65875 mm\n0,0785 kg · Configuration courante · Terminé"
+    },
+    {
+      "name": "un autre calcul terminé garde ses propres chiffres",
+      "ok": true,
+      "detail": "{\"calculation\":\"calculation-9b2393f02841\",\"displacement\":\"0.024398\",\"thickness\":\"3\"}"
+    },
+    {
+      "name": "ouvrir la tentative ne publie pas le déplacement résiduel",
+      "ok": true,
+      "detail": "{\"interrupted\":{\"calculation\":\"calculation-cancelled-f08\",\"displacement\":\"\"},\"figure\":\"—\"}"
+    },
+    {
+      "name": "la carte absente est remplacée par la raison harmonisée",
+      "ok": true,
+      "detail": "Cette tentative n’a pas de carte de contraintes. Annulé par l’utilisateur. Choisissez un calcul terminé dans l’historique pour retrouver sa carte."
+    },
+    {
+      "name": "le détail et l’historique disent la même phrase",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "le thème sombre laisse la raison lisible",
+      "ok": true,
+      "detail": "{\"color\":\"rgb(180, 178, 168)\",\"background\":\"rgba(0, 0, 0, 0)\",\"text\":true}"
+    },
+    {
+      "name": "la fenêtre basse garde l’explication visible",
+      "ok": true,
+      "detail": "{\"x\":32,\"y\":311,\"width\":936,\"height\":120.796875}"
+    },
+    {
+      "name": "les paramètres passent dans le volet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "la fenêtre étroite garde l’explication dans la page",
+      "ok": true,
+      "detail": "{\"x\":16,\"y\":497.390625,\"width\":358,\"height\":160.390625}"
+    },
+    {
+      "name": "revenir au calcul terminé retrouve ses chiffres",
+      "ok": true,
+      "detail": "{\"calculation\":\"calculation-f622eb0a8ec3\",\"displacement\":\"0.658747\",\"thickness\":\"1\"}"
+    },
+    {
+      "name": "la carte absente ne reste pas affichée",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "aucune erreur de page",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

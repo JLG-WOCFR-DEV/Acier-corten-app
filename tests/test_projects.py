@@ -89,6 +89,52 @@ def test_simulated_cancel_keeps_the_previous_result(tmp_path,monkeypatch):
     assert marker.read_bytes()==before
 
 
+def test_cancelled_attempt_survives_reopen_and_relaunch_is_new(tmp_path,monkeypatch):
+    """Two KeyboardInterrupt returns. This is not a native window cancellation."""
+    root=tmp_path/'project'
+    projects.new_project(root,source(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+    projects.analyze_project(root)
+    _,project=projects.load(root)
+    kept=root/'calculations'/'calculation-kept'
+    (kept/'result').mkdir(parents=True)
+    marker=kept/'result'/'run.json'
+    marker.write_text('{"execution_status":"completed","kept":true}\n')
+    project['history'].append({'id':'calculation-kept','directory':str(kept.relative_to(root)),
+        'revision':project['active_revision'],'panel':1,'solver':'aster','study':False,
+        'created_utc':projects.stamp(),'configuration_sha256':projects.digest({'settings':project['settings'],'mechanical':project['mechanical']}),
+        'execution_status':'completed'})
+    projects.save(root,project)
+    before=marker.read_bytes()
+    def interrupt(case_path,solver,out,override=None):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(projects,'run_case',interrupt)
+    first=projects.calculate_project(root,1,'aster',study=False)
+    cancelled_id=next(run['id'] for run in first['runs'] if run['id']!='calculation-kept')
+    _,stored=projects.load(root)
+    cancelled=next(item for item in stored['history'] if item['id']==cancelled_id)
+    assert cancelled['execution_status']=='cancelled'
+    assert cancelled['reason']=='Annulation utilisateur'
+    reopened=projects.snapshot(root)
+    shown=next(run for run in reopened['runs'] if run['id']==cancelled_id)
+    assert shown['execution_status']=='cancelled'
+    assert shown['reason']=='Annulation utilisateur'
+    _,reread=projects.load(root)
+    assert next(item for item in reread['history'] if item['id']==cancelled_id)['execution_status']=='cancelled'
+    assert next(item for item in reread['history'] if item['id']=='calculation-kept')['execution_status']=='completed'
+    assert marker.read_bytes()==before
+    second=projects.calculate_project(root,1,'aster',study=False)
+    _,final=projects.load(root)
+    identities=[item['id'] for item in final['history']]
+    relaunched=next(item['id'] for item in final['history'] if item['id'] not in ('calculation-kept',cancelled_id))
+    assert relaunched!=cancelled_id
+    assert next(item for item in final['history'] if item['id']==cancelled_id)['execution_status']=='cancelled'
+    assert next(item for item in final['history'] if item['id']==cancelled_id)['reason']=='Annulation utilisateur'
+    assert next(item for item in final['history'] if item['id']==relaunched)['execution_status']=='cancelled'
+    assert next(run['id'] for run in second['runs'] if run['id']==relaunched)
+    assert marker.read_bytes()==before
+    assert identities.count(cancelled_id)==1
+
+
 def test_interrupted_review_export_is_not_published(tmp_path,monkeypatch):
     """OSError while writing the review index. This is not a native folder-dialog failure."""
     root=tmp_path/'project'

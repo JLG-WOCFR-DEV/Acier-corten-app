@@ -7,7 +7,8 @@ import './theme/atelier.css';
 import './style.css';
 import './view3d.css';
 import './workbench.css';
-import {loadThemePreference, readThemePreference, resolveTheme, saveThemePreference, targetInsideDialog, themeTracksSystem, type ThemePreference} from './shellContract';
+import {calculationJournal, displayedCalculationChoice, historyReason, outcomeView} from './cancellationDisplay';
+import {loadThemePreference, readThemePreference, resolveTheme, saveThemePreference, sceneReadOperation, targetInsideDialog, themeTracksSystem, type ThemePreference} from './shellContract';
 import {isShortWindow, saveStatusLabel, shellPrimary, toolEntries} from './shellFrame';
 import {DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger} from '@/components/ui/dropdown-menu';
 import {Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger} from '@/components/ui/sheet';
@@ -77,7 +78,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  async function perform(payload:Data){
    if(!native)return;const operation=String(payload.operation??'opération');setBusy(true);setError('');setMessages([]);
    recordDebug('info',`${operation} demandé`);
-   try { const response=await invoke<Data>('request',{payload});if(response.project)adopt(response);recordDebug('info',`${operation} terminé`);return response; }
+   try { const response=await invoke<Data>('request',{payload});if(response.project)adopt(response);if(operation==='calculate'){const run=Array.isArray(response?.runs)?response.runs.find((item:Data)=>item.panel===payload.panel):undefined;const line=calculationJournal(run);recordDebug(line.level,line.text);if(line.level==='error')setMessages(current=>[...current,line.text]);}else recordDebug('info',`${operation} terminé`);return response; }
    catch(e){const message=String(e);recordDebug('error',`${operation} : ${errorMessage(e)}`);setRecoveryPath(typeof payload.path==='string'?payload.path:'');setError(message);}finally{setBusy(false)}
  }
  const [diagnosticState,setDiagnosticState]=useState(emptyDiagnostic);
@@ -199,7 +200,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  function restoreProportions(){if(!config||!proportions?.accepted)return;const next=restoredProportions({widthMm:config.settings.panel_width_mm,heightMm:config.settings.panel_height_mm,thicknessMm:config.settings.thickness_mm},proportions.accepted);setConfig(current=>current?({...current,settings:{...current.settings,panel_width_mm:next.widthMm,panel_height_mm:next.heightMm}}):null);setUnsaved(true);if(parsedIssue&&isProportionRefusal(parsedIssue.message))setError('');}
  function requireSaved(){const block=explicitSaveBlock(unsaved);if(block)setError(block);return !block;}
  async function analyze(){if(!requireSaved())return;await perform({operation:'analyze',path:data!.path});}
- async function calculate(){if(!requireSaved())return;setMode('results');setView('3d');setRunChoice('');await perform({operation:'calculate',path:data!.path,panel,solver,study});}
+ async function calculate(){if(!requireSaved())return;const before=panelRuns;const previous={mode,view,runChoice};const response=await perform({operation:'calculate',path:data!.path,panel,solver,study});if(!response)return;const after=(response.runs??[]).filter((run:Data)=>run.panel===panel);const next=outcomeView(previous,before,after);setMode(next.mode);setView(next.view);setRunChoice(next.runChoice);}
  async function exportReview(){const parent=await open({directory:true,multiple:false,title:'Dossier parent de l’export de revue'});if(typeof parent!=='string')return;
    const response=await perform({operation:'export_review',path:data!.path,destination:parent+'/Revue-Acier-'+Date.now()});if(response)setMessages(['Dossier de revue créé : '+response.directory]);}
  async function backupProject(){if(!data||!requireSaved())return;
@@ -226,15 +227,21 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  const drawn=data?.project.revisions.find((r:Data)=>r.id===data?.project.active_revision)?.settings??settings;
  const usable=configurationReady(!!data?.project.dirty,unsaved,!!data?.project.active_revision,data?.panels.length??0);
  const panelRuns=data?.runs.filter((r:Data)=>r.panel===panel)??[];
- const chosen=panelRuns.find((r:Data)=>r.id===runChoice)??panelRuns[0];
- const latest=runChoice==='geometry'?null:chosen;
+ const shownChoice=displayedCalculationChoice(panelRuns,runChoice);
+ const chosen=shownChoice==='geometry'?undefined:panelRuns.find((r:Data)=>r.id===shownChoice);
+ const latest=chosen??null;
+ const unfinished=!!latest&&(latest.data?.execution_status??latest.execution_status)!=='completed';
+ const newestStatus=panelRuns[0]?.data?.execution_status??panelRuns[0]?.execution_status;
  const summary=presentCalculation(latest,unsaved),results=summary.usable?latest?.results:null;
- const sceneRun=runChoice==='geometry'||mode!=='results'?null:chosen;
+ const sceneRun=mode==='results'?latest:null;
  const sceneKey=data?`${data.path}:${data.project.updated_utc}:${panel}:${sceneRun?.id??'geometry'}`:'';
  const sceneRequest=useRef('');
  const visibleScene=displayedScene(scene,sceneKey);
  useEffect(()=>{
-  if((view!=='3d'&&!(mode==='results'&&sceneRun))||!['geometry','results'].includes(mode)||!data||!sceneKey)return;
+  const stressMap=!sceneRun||(sceneRun.data?.execution_status??sceneRun.execution_status)==='completed';
+  const wantsScene=sceneReadOperation({mode:mode as 'geometry'|'mechanics'|'results'|'variants',view:view as '2d'|'3d',hasData:!!data,sceneKey,busy:false,alreadyAttempted:false,hasSceneRun:!!sceneRun,stressMap});
+  if(!wantsScene||!data)return;
+  // The key is recorded before the busy return so a late response cannot attach to a newer selection.
   sceneRequest.current=sceneKey;
   if(busy||attempted.current===sceneKey)return;
   const requestKey=sceneKey;
@@ -247,7 +254,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  },[view,data,busy,sceneKey,mode]);
  const unavailable=!native?'Aperçu en lecture seule.':busy?'Opération en cours.':'';
  const solverAvailable=capabilities?.solvers?.[solver]?.available!==false;
- const primary=shellPrimary({mode,native,busy,hasProject:!!data,unsaved,usable,solverAvailable});
+ const primary=shellPrimary({mode,native,busy,hasProject:!!data,unsaved,usable,solverAvailable,interrupted:newestStatus==='cancelled'});
  const tools=toolEntries({native,busy,hasProject:!!data,usable});
  const diagnosticTools=tools.filter(entry=>entry.group==='diagnostic');
  const atelierTools=tools.filter(entry=>entry.group==='atelier');
@@ -263,7 +270,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
   {id:'open-project',label:'Ouvrir un projet',enabled:native&&!busy,reason:unavailable},
   {id:'analyze',label:'Analyser la géométrie',enabled:native&&!busy&&!!data&&!unsaved,reason:unavailable||(!data?'Ouvrez un projet.':unsaved?UNSAVED_MESSAGE:'')},
   {id:'save-config',label:'Enregistrer la configuration',enabled:native&&!busy&&!!unsaved,reason:unavailable||(!unsaved?'Aucun réglage à enregistrer.':'')},
-  {id:'calculate',label:'Lancer le calcul',enabled:native&&!busy&&usable&&capabilities?.solvers?.[solver]?.available!==false,reason:!native?'Aperçu en lecture seule.':busy?'Opération en cours.':!usable?'Enregistrez et analysez la géométrie.':capabilities?.solvers?.[solver]?.available===false?'Solveur indisponible sur cette machine.':''},
+  {id:'calculate',label:newestStatus==='cancelled'?'Relancer':'Lancer le calcul',enabled:native&&!busy&&usable&&capabilities?.solvers?.[solver]?.available!==false,reason:!native?'Aperçu en lecture seule.':busy?'Opération en cours.':!usable?'Enregistrez et analysez la géométrie.':capabilities?.solvers?.[solver]?.available===false?'Solveur indisponible sur cette machine.':''},
   {id:'export-review',label:'Exporter la revue',enabled:native&&!busy&&usable,reason:!native?'Aperçu en lecture seule.':busy?'Opération en cours.':!usable?'Enregistrez et analysez la géométrie.':''},
   {id:'backup-project',label:'Sauvegarder le projet complet…',enabled:native&&!busy&&!!data&&!unsaved,reason:unavailable||(!data?'Ouvrez un projet.':unsaved?UNSAVED_MESSAGE:'')},
   {id:'duplicate-project',label:'Créer une variante indépendante du projet',enabled:native&&!busy&&!!data&&!unsaved,reason:unavailable||(!data?'Ouvrez un projet.':unsaved?UNSAVED_MESSAGE:'')},
@@ -342,7 +349,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  <div className="view-switch" role="group" aria-label="Type de vue"><button aria-pressed={view==='2d'} className={view==='2d'?'selected':''} onClick={()=>setView('2d')}>Dessin 2D</button><button aria-pressed={view==='3d'} className={view==='3d'?'selected':''} onClick={()=>setView('3d')}>3D · masse & contraintes</button></div></div>
 
  {mode==='results'&&latest&&<p className={'result-context '+(summary.current?'':'is-old')} role="status" data-result="f07" data-calculation={summary.id??''} data-freshness={summary.freshness} data-displacement={summary.displacementMm??''} data-thickness={summary.thicknessMm??''}>Calcul {summary.id} · révision {summary.revision??'non renseignée'} · {resultContext(!!latest.current,unsaved).long}.{!summary.current&&' Les valeurs conservées ne décrivent pas les réglages actuels.'}</p>}
- {view==='2d'&&mode==='results'&&latest?(visibleScene?<ResultDrawing data={visibleScene.data}/>:<p role="status">{sceneError||'Chargement du contour du calcul sélectionné…'}</p>):view==='3d'?visibleScene?<View3DBoundary key={sceneKey} onExit={()=>setView('2d')}><Suspense fallback={<div className="view3d-loading">Chargement du rendu 3D…</div>}><Plate3D key={sceneKey} data={visibleScene.data} unsaved={unsaved} showContextWarning={!(mode==='results'&&latest)} onExit={()=>setView('2d')}/></Suspense></View3DBoundary>:<div className="view3d-loading" role="status">{sceneError||'Préparation de la tôle 3D…'}<button onClick={()=>setView('2d')}>Revenir au dessin 2D</button></div>:<><div className="drawing"><div className="dimension horizontal">{number(drawn.panel_width_mm)} mm</div><div className="plate" style={{aspectRatio:drawn.panel_width_mm/drawn.panel_height_mm}}>
+ {unfinished?<div className="quiet-state" role="status" data-cancellation="f08"><p>Cette tentative n’a pas de carte de contraintes. {historyReason(latest)||runStatus(latest)}. Choisissez un calcul terminé dans l’historique pour retrouver sa carte.</p></div>:view==='2d'&&mode==='results'&&latest?(visibleScene?<ResultDrawing data={visibleScene.data}/>:<p role="status">{sceneError||'Chargement du contour du calcul sélectionné…'}</p>):view==='3d'?visibleScene?<View3DBoundary key={sceneKey} onExit={()=>setView('2d')}><Suspense fallback={<div className="view3d-loading">Chargement du rendu 3D…</div>}><Plate3D key={sceneKey} data={visibleScene.data} unsaved={unsaved} showContextWarning={!(mode==='results'&&latest)} onExit={()=>setView('2d')}/></Suspense></View3DBoundary>:<div className="view3d-loading" role="status">{sceneError||'Préparation de la tôle 3D…'}<button onClick={()=>setView('2d')}>Revenir au dessin 2D</button></div>:<><div className="drawing"><div className="dimension horizontal">{number(drawn.panel_width_mm)} mm</div><div className="plate" style={{aspectRatio:drawn.panel_width_mm/drawn.panel_height_mm}}>
  {selected?<div className="metal-preview"><img src={svgImage(selected.preview_svg)} alt={`Métal conservé du panneau ${panel}`}/></div>:catalogueSource?<div className="metal-preview"><img src={motifImage(catalogueSource)} alt="Source du catalogue, avant analyse géométrique"/><span className="source-preview-note">Source du catalogue · analyse à effectuer</span></div>:<div className="empty-preview">Analyser le motif<br/>pour afficher le métal</div>}
  {mode==='mechanics'&&<svg className="overlay" viewBox={`0 0 ${drawn.panel_width_mm} ${drawn.panel_height_mm}`}><path d={mechanics.support==='clamped_bottom'?`M0 ${drawn.panel_height_mm}H${drawn.panel_width_mm}`:`M0 0H${drawn.panel_width_mm}V${drawn.panel_height_mm}H0Z`} stroke="#346b8f" fill="none" strokeDasharray="12 8" strokeWidth={drawn.panel_width_mm/80}/></svg>}
  {finding?.position_mm&&<svg className="overlay" viewBox={`0 0 ${drawn.panel_width_mm} ${drawn.panel_height_mm}`}><circle cx={finding.position_mm[0]} cy={finding.position_mm[1]} r={drawn.panel_width_mm/30} fill="#f4b04e88" stroke="#f5a623" strokeWidth={drawn.panel_width_mm/150}/></svg>}
@@ -353,7 +360,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  </section>
  {wideLayout&&!shortWindow&&<div className="panel-resize" role="separator" aria-orientation="vertical" aria-label="Largeur des résultats" tabIndex={0} aria-valuemin={200} aria-valuemax={420} aria-valuenow={panelWidths.inspection} onKeyDown={event=>resizeWithKey('inspection',event)} onPointerDown={event=>beginDrag('inspection',event)}/>}
  <aside className="inspection">{mode==='results'?<><span className="eyebrow">MÉCANIQUE EXPÉRIMENTALE</span><h2>Résultats du panneau {panel}</h2>{latest?<><span className={'badge '+(resultContext(!!latest.current,unsaved).short==='courant'?'neutral':'warning')}>{resultContext(!!latest.current,unsaved).long}</span><div className="result-main"><strong>{number(summary.displacementMm,5)}</strong><span>mm · déplacement maximal</span></div><dl><dt>Exécution</dt><dd>{runStatus(latest)}</dd><dt>Vérification numérique</dt><dd>{summary.numerical}</dd><dt>Qualification physique</dt><dd>{summary.qualification}</dd><dt>Hypothèses du modèle</dt><dd>{assessmentTitle[summary.modelStatus??'']??'Non évaluées'}</dd><dt>Contraintes maximales</dt><dd>{number(summary.stressMPa)} MPa</dd></dl><NumericalStatus run={latest}/><IssueNotice issue={runIssue(latest)}/>{view==='2d'&&<AssessmentCard value={results?.model_assessment}/>}<p className="helper">Les contraintes dépendent de la méthode d’extraction. Elles ne constituent pas un verdict de résistance.</p><button className="full" disabled={!native||!latest.report_path||!!latest.read_error} onClick={()=>invoke('open_report',{path:latest.report_path}).catch(e=>setError(String(e)))}>Ouvrir le rapport détaillé ↗</button></>:<p className="helper">Sélectionnez un calcul dans la liste 3D ou lancez-en un depuis la configuration mécanique.</p>}
- <div className="divider"/><button type="button" className="history-toggle" aria-expanded={historyOpen} aria-controls="run-history" onClick={()=>setHistoryOpen(open=>!open)}>Historique conservé</button>{historyOpen&&<div id="run-history">{data.runs.filter((r:Data)=>r.panel===panel).map((r:Data)=>{const row=presentCalculation(r,unsaved);return <button className={"history-row "+(sceneRun?.id===r.id?"selected":"")} aria-pressed={sceneRun?.id===r.id} key={r.id} disabled={busy} onClick={()=>{setRunChoice(r.id);setView("3d")}}><span>{r.solver} · t {number(row.caseThicknessMm)} mm · {new Date(r.created_utc).toLocaleDateString('fr-FR')}</span><strong>{number(row.displacementMm,5)} mm</strong><small>{number(row.massKg)} kg · {resultContext(!!r.current,unsaved).long} · {runStatus(r)}{r.read_error?` · ${r.read_error}`:''}</small></button>})}</div>}</>:
+ <div className="divider"/><button type="button" className="history-toggle" aria-expanded={historyOpen} aria-controls="run-history" onClick={()=>setHistoryOpen(open=>!open)}>Historique conservé</button>{historyOpen&&<div id="run-history">{data.runs.filter((r:Data)=>r.panel===panel).map((r:Data)=>{const row=presentCalculation(r,unsaved);const reason=historyReason(r);return <button className={"history-row "+(sceneRun?.id===r.id?"selected":"")} aria-pressed={sceneRun?.id===r.id} data-execution={r.execution_status} key={r.id} disabled={busy} onClick={()=>{setRunChoice(r.id);if((r.data?.execution_status??r.execution_status)==='completed'&&!r.read_error&&r.results)setView('3d')}}><span>{r.solver} · t {number(row.caseThicknessMm)} mm · {new Date(r.created_utc).toLocaleDateString('fr-FR')}</span><strong>{number(row.displacementMm,5)} mm</strong><small>{number(row.massKg)} kg · {resultContext(!!r.current,unsaved).long} · {runStatus(r)}{reason?` · ${reason}`:''}{r.read_error?` · ${r.read_error}`:''}</small></button>})}</div>}</>:
  <><span className="eyebrow">CONTRÔLE GÉOMÉTRIQUE</span><h2>Points à examiner</h2>{selected?<><span className={'badge '+(selected.geometry_status==='rejected'?'danger':selected.findings.length?'warning':'neutral')}>{selected.geometry_status==='rejected'?'Géométrie refusée':selected.findings.length?selected.findings.length+' observation(s)':'Contrôles géométriques passés'}</span><div className="finding-list">{selected.findings.map((f:Data,i:number)=><button key={i} className={'finding '+(finding===f?'focused':'')} onClick={()=>{setFinding(f);setView('2d')}}><span>{f.severity==='error'?'●':'◐'} {f.code.replaceAll('_',' ')}</span><p>{f.message}</p><small>{f.position_mm?'Localiser sur le panneau ↗':'Observation globale'}</small></button>)}</div>{selected.findings.length===0&&<div className="quiet-state"><span>✓</span><p>Métal continu et contours contrôlés dans le périmètre pris en charge.</p></div>}<button className="full" disabled={!native||busy} onClick={()=>invoke('open_report',{path:selected.report_path}).catch(e=>setError(String(e)))}>Rapport géométrique ↗</button></>:<p className="helper">Les observations apparaîtront après l’analyse du motif.</p>}<div className="scope-note"><strong>Un dossier de revue</strong><p>Les règles atelier restent provisoires. Le maillage et la géométrie ne suffisent pas à vérifier la résistance d’un montage réel.</p></div></>}
  </aside></>}</main>}
  {palette&&<CommandPalette commands={commandList} onRun={runCommand} onClose={closePalette}/>}

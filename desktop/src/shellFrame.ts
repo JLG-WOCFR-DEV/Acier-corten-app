@@ -17,6 +17,8 @@ export type ShellPrimaryInput = {
   unsaved: boolean;
   usable: boolean;
   solverAvailable: boolean;
+  /** The newest attempt on this panel was cancelled. The label changes; the command stays calculate. */
+  interrupted?: boolean;
 };
 
 const READ_ONLY = 'Aperçu en lecture seule.';
@@ -39,7 +41,7 @@ export function shellPrimary(input: ShellPrimaryInput): ShellAction {
   if (input.mode === 'geometry') return {id: 'analyze', label: 'Analyser la géométrie', enabled: input.native && !input.busy, reason: gate};
   if (input.mode === 'mechanics' || input.mode === 'results') {
     const enabled = input.native && !input.busy && input.usable && input.solverAvailable;
-    return {id: 'calculate', label: 'Lancer le calcul', enabled, reason: gate || (!input.usable ? NEED_ANALYSIS : !input.solverAvailable ? SOLVER : '')};
+    return {id: 'calculate', label: input.interrupted ? 'Relancer' : 'Lancer le calcul', enabled, reason: gate || (!input.usable ? NEED_ANALYSIS : !input.solverAvailable ? SOLVER : '')};
   }
   return {id: 'variants-view', label: 'Comparer les épaisseurs', enabled: false, reason: 'Le comparatif se règle dans la vue. L’en-tête ne lance pas de calcul.'};
 }

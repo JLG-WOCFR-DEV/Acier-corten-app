@@ -1,3 +1,4 @@
+import {harmonizedCancellationReason} from './cancellationDisplay.ts';
 import {recoveryActions} from './recoveryActions.ts';
 
 export type Issue = {title:string; consequence:string; next:string; detail:string};
@@ -41,7 +42,7 @@ export function runIssue(run:Record<string,any>|null|undefined):Issue|null {
   const status=run.data?.execution_status??run.execution_status;
   const detail=String(run.data?.reason??run.reason??'Aucun détail supplémentaire enregistré.');
   if(status==='timed_out')return {title:'Délai de calcul dépassé',consequence:'Cette tentative ne fournit pas de résultat complet accepté.',next:'Examinez le rapport et les limites configurées. Réduisez le coût du cas ou ajustez explicitement une limite avant un nouveau calcul.',detail};
-  if(status==='cancelled')return {title:'Calcul annulé',consequence:'Cette tentative ne constitue pas un calcul terminé.',next:'Consultez le rapport s’il est disponible. Relancez explicitement le calcul lorsque vous êtes prêt.',detail};
+  if(status==='cancelled')return {title:'Calcul annulé',consequence:'Cette tentative ne constitue pas un calcul terminé.',next:'Consultez le rapport s’il est disponible. Relancez explicitement le calcul lorsque vous êtes prêt.',detail:harmonizedCancellationReason(run.reason, run.data?.reason)};
   const diagnostic=run.data?.failure_diagnostic??run.failure_diagnostic;
   const titles:Record<string,string>={mesh_resource_limit:'Maillage trop volumineux',mesh_quality_refused:'Qualité du maillage insuffisante',mesh_process_failed:'Maillage interrompu',solver_feature_unavailable:'Méthode indisponible dans le solveur',solver_precision_refused:'Précision du solveur insuffisante',solver_killed:'Processus solveur arrêté',solver_output_refused:'Sorties du solveur refusées'};
   if(status==='failed'&&diagnostic?.schema_version===1&&Object.hasOwn(titles,diagnostic.code)&&typeof diagnostic.message==='string'&&typeof diagnostic.action==='string')return {
