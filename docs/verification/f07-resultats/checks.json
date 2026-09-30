@@ -1,0 +1,72 @@
+{
+  "status": "passed",
+  "passed": 13,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "current calculation keeps its identity",
+      "ok": true,
+      "detail": "{\"calculation\":\"calculation-f622eb0a8ec3\",\"freshness\":\"courante\",\"displacement\":\"0.658747\",\"thickness\":\"1\",\"text\":\"Calcul calculation-f622eb0a8ec3 · révision revision-716ee7672e3a · Configuration courante.\"}"
+    },
+    {
+      "name": "three states stay distinct",
+      "ok": true,
+      "detail": "MÉCANIQUE EXPÉRIMENTALE\nRésultats du panneau 1\nConfiguration courante\n0,65875\nmm · déplacement maximal\nExécution\nTerminé\nVérification numérique\nNon étudiée · calcul isolé\nQualification physique\nNon évaluée\nHypothèses du modèle\nLimite élastique atteinte\nContraintes maximales\n270,4 MPa\nPoints à examiner\nCalcul isolé : la précision liée au maillage n’est pas établie.\nLimite élastique atteinte : la réponse linéaire ne prédit pas le pli permanent.\nÉquilibre global\nCritère enregistré satisfait\nConverg"
+    },
+    {
+      "name": "reference weight stays separate from applied gravity",
+      "ok": true,
+      "detail": "RÉVISION CALCULÉE\nmm · N · MPa\nLe calcul affiché\n\nLes valeurs appartiennent à la révision sélectionnée.\n\nGéométrie analysée · sans contraintes\naster · t 1 mm · 20/09/2026 14:22:36 · courant · Terminé\ncalculix · t 1 mm · 20/09/2026 14:22:35 · courant · Terminé\naster · t 3 mm · 20/09/2026 14:22:31 · ancien · Terminé\ncalculix · t 3 mm · 20/09/2026 14:22:29 · ancien · Terminé\nÉpaisseur calculée\n1 mm\nMasse du métal\n0,0785 kg\nPoids de référence\n0,7698 N\nSolveur\naster\n\nPoids de référence à 9,80665 m/s², hors cadre et fixations. Il n’ajoute aucune charge au calcul.\n\nIdentité et poids propre appliqué\nCalcul\ncalculation-f622eb0a8ec3\nRévision calculée\nrevision-716ee7672e3a\nPoids propre [X, Y, Z]\n0 ; 0 "
+    },
+    {
+      "name": "headline displacement matches the selected calculation",
+      "ok": true,
+      "detail": "0,65875"
+    },
+    {
+      "name": "old revision shows its own thickness and displacement",
+      "ok": true,
+      "detail": "{\"calculation\":\"calculation-9b2393f02841\",\"freshness\":\"ancienne\",\"displacement\":\"0.024398\",\"thickness\":\"3\",\"text\":\"Calcul calculation-9b2393f02841 · révision revision-af634f4b9566 · Ancienne configuration. Les valeurs conservées ne décrivent pas les réglages actuels.\"}"
+    },
+    {
+      "name": "headline follows the old calculation",
+      "ok": true,
+      "detail": "0,024398"
+    },
+    {
+      "name": "history stays available",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "history displacement comes from each calculation",
+      "ok": true,
+      "detail": "aster · t 3 mm · 20/09/2026\n0,024398 mm\n0,2355 kg · Ancienne configuration · Terminé"
+    },
+    {
+      "name": "dark theme keeps the selected figures",
+      "ok": true,
+      "detail": "{\"calculation\":\"calculation-9b2393f02841\",\"displacement\":\"0.024398\",\"thickness\":\"3\",\"freshness\":\"ancienne\",\"background\":\"rgb(58, 50, 32)\"}"
+    },
+    {
+      "name": "calculation menu stays readable in dark mode",
+      "ok": true,
+      "detail": "{\"color\":\"rgb(236, 234, 228)\",\"background\":\"rgb(34, 35, 32)\",\"text\":\"aster · t 3 mm · 20/09/2026 14:22:31 · ancien · Terminé\"}"
+    },
+    {
+      "name": "returning to the first calculation drops the other displacement",
+      "ok": true,
+      "detail": "{\"calculation\":\"calculation-f622eb0a8ec3\",\"displacement\":\"0.658747\",\"thickness\":\"1\"}"
+    },
+    {
+      "name": "no worker operation from the preview",
+      "ok": true,
+      "detail": "requests 0, overflow 0"
+    },
+    {
+      "name": "primary action is still the result action",
+      "ok": true,
+      "detail": "calculate"
+    }
+  ]
+}
