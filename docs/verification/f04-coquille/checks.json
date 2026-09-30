@@ -1,0 +1,189 @@
+{
+  "checks": [
+    {
+      "name": "projet et enregistrement visibles",
+      "ok": true,
+      "detail": "Démonstration limites — 3 mm / 1 mm\nEnregistré"
+    },
+    {
+      "name": "action principale visible",
+      "ok": true,
+      "detail": "Aperçu en lecture seule."
+    },
+    {
+      "name": "historique replié au clavier",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "saisie conservée comme non enregistrée",
+      "ok": true,
+      "detail": "Enregistrer"
+    },
+    {
+      "name": "la scène de départ change seulement avec le contexte",
+      "ok": true,
+      "detail": "Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels:2026-09-20T12:22:41.262018+00:00:1:geometry"
+    },
+    {
+      "name": "navigation de contexte garde l’épaisseur",
+      "ok": true,
+      "detail": "{\"scrollWidth\":1280,\"clientWidth\":1280,\"scrollHeight\":720,\"clientHeight\":720,\"theme\":\"light\",\"scene\":\"Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels:2026-09-20T12:22:41.262018+00:00:1:geometry\",\"thickness\":\"7.5\",\"save\":\"unsaved\",\"primary\":\"ACACIER CORTENATELIERDémonstration limites — 3 mm / 1 mmModifications non enregistréesEnregistrerAperçu en lecture seule.ThèmeSystèmeClairSombre\",\"primaryDisabled\":true}"
+    },
+    {
+      "name": "Bibliothèque puis Projets garde la saisie",
+      "ok": true,
+      "detail": "7.5"
+    },
+    {
+      "name": "le thème ne change ni la saisie ni la scène",
+      "ok": true,
+      "detail": "{\"scrollWidth\":1280,\"clientWidth\":1280,\"scrollHeight\":720,\"clientHeight\":720,\"theme\":\"dark\",\"scene\":\"Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels:2026-09-20T12:22:41.262018+00:00:1:geometry\",\"thickness\":\"7.5\",\"save\":\"unsaved\",\"primary\":\"ACACIER CORTENATELIERDémonstration limites — 3 mm / 1 mmModifications non enregistréesEnregistrerAperçu en lecture seule.ThèmeSystèmeClairSombre\",\"primaryDisabled\":true}"
+    },
+    {
+      "name": "atelier 1440×900 sans défilement horizontal",
+      "ok": true,
+      "detail": "{\"scrollWidth\":1440,\"clientWidth\":1440,\"scrollHeight\":900,\"clientHeight\":900,\"theme\":\"light\",\"scene\":\"Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels:2026-09-20T12:22:41.262018+00:00:1:geometry\",\"thickness\":\"7.5\",\"save\":\"unsaved\",\"primary\":\"ACACIER CORTENATELIERDémonstration limites — 3 mm / 1 mmModifications non enregistréesEnregistrerAperçu en lecture seule.ThèmeSystèmeClairSombre\",\"primaryDisabled\":true}"
+    },
+    {
+      "name": "projet et action dans 1440×900",
+      "ok": true,
+      "detail": "{\"title\":{\"x\":169.34375,\"y\":7,\"width\":873.296875,\"height\":33},\"action\":{\"x\":1054.640625,\"y\":6,\"width\":91.578125,\"height\":35},\"save\":\"unsaved\"}"
+    },
+    {
+      "name": "épaisseur intacte à 1440×900",
+      "ok": true,
+      "detail": "7.5"
+    },
+    {
+      "name": "atelier 1280×720 sans défilement horizontal",
+      "ok": true,
+      "detail": "{\"scrollWidth\":1280,\"clientWidth\":1280,\"scrollHeight\":720,\"clientHeight\":720,\"theme\":\"light\",\"scene\":\"Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels:2026-09-20T12:22:41.262018+00:00:1:geometry\",\"thickness\":\"7.5\",\"save\":\"unsaved\",\"primary\":\"ACACIER CORTENATELIERDémonstration limites — 3 mm / 1 mmModifications non enregistréesEnregistrerAperçu en lecture seule.ThèmeSystèmeClairSombre\",\"primaryDisabled\":true}"
+    },
+    {
+      "name": "projet et action dans 1280×720",
+      "ok": true,
+      "detail": "{\"title\":{\"x\":169.34375,\"y\":7,\"width\":713.296875,\"height\":33},\"action\":{\"x\":894.640625,\"y\":6,\"width\":91.578125,\"height\":35},\"save\":\"unsaved\"}"
+    },
+    {
+      "name": "épaisseur intacte à 1280×720",
+      "ok": true,
+      "detail": "7.5"
+    },
+    {
+      "name": "atelier 1280×560 sans défilement horizontal",
+      "ok": true,
+      "detail": "{\"scrollWidth\":1280,\"clientWidth\":1280,\"scrollHeight\":560,\"clientHeight\":560,\"theme\":\"light\",\"scene\":\"Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels:2026-09-20T12:22:41.262018+00:00:1:geometry\",\"thickness\":\"7.5\",\"save\":\"unsaved\",\"primary\":\"ACACIER CORTENATELIERDémonstration limites — 3 mm / 1 mmModifications non enregistréesEnregistrerAperçu en lecture seule.ThèmeSystèmeClairSombre\",\"primaryDisabled\":true}"
+    },
+    {
+      "name": "projet et action dans 1280×560",
+      "ok": true,
+      "detail": "{\"title\":{\"x\":169.34375,\"y\":7,\"width\":713.296875,\"height\":33},\"action\":{\"x\":894.640625,\"y\":6,\"width\":91.578125,\"height\":35},\"save\":\"unsaved\"}"
+    },
+    {
+      "name": "épaisseur intacte à 1280×560",
+      "ok": true,
+      "detail": "7.5"
+    },
+    {
+      "name": "atelier 1024×768 sans défilement horizontal",
+      "ok": true,
+      "detail": "{\"scrollWidth\":1024,\"clientWidth\":1024,\"scrollHeight\":768,\"clientHeight\":768,\"theme\":\"light\",\"scene\":\"Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels:2026-09-20T12:22:41.262018+00:00:1:geometry\",\"thickness\":\"7.5\",\"save\":\"unsaved\",\"primary\":\"ACACIER CORTENATELIERDémonstration limites — 3 mm / 1 mmModifications non enregistréesEnregistrerAperçu en lecture seule.ThèmeSystèmeClairSombre\",\"primaryDisabled\":true}"
+    },
+    {
+      "name": "projet et action dans 1024×768",
+      "ok": true,
+      "detail": "{\"title\":{\"x\":174,\"y\":8,\"width\":452.640625,\"height\":31},\"action\":{\"x\":638.640625,\"y\":6,\"width\":91.578125,\"height\":35},\"save\":\"unsaved\"}"
+    },
+    {
+      "name": "épaisseur intacte à 1024×768",
+      "ok": true,
+      "detail": "7.5"
+    },
+    {
+      "name": "fenêtre basse sans colonne de paramètres",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "volet paramètres ouvert au clavier",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "le volet montre l’épaisseur saisie",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Échap ferme le volet et rend le focus",
+      "ok": true,
+      "detail": "Paramètres"
+    },
+    {
+      "name": "fermer le volet garde l’épaisseur",
+      "ok": true,
+      "detail": "7.5"
+    },
+    {
+      "name": "après agrandissement la colonne retrouve 7,5",
+      "ok": true,
+      "detail": "7.5"
+    },
+    {
+      "name": "l’historique reste replié après redimensionnement",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "Outils regroupe capacités et journal",
+      "ok": true,
+      "detail": "Diagnostic\nCapacités de la machine\nJournal de débogage\nAtelier\nToutes les commandes\nOuvrir un projet\nAperçu en lecture seule.\nProfil atelier\nAperçu en lecture seule.\nExporter la revue\nAperçu en lecture seule."
+    },
+    {
+      "name": "action indisponible avec sa raison",
+      "ok": true,
+      "detail": "Diagnostic\nCapacités de la machine\nJournal de débogage\nAtelier\nToutes les commandes\nOuvrir un projet\nAperçu en lecture seule.\nProfil atelier\nAperçu en lecture seule.\nExporter la revue\nAperçu en lecture seule."
+    },
+    {
+      "name": "Échap ferme Outils",
+      "ok": true,
+      "detail": "Outils"
+    },
+    {
+      "name": "le journal s’ouvre une fois",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "les capacités s’ouvrent dans la page haute",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fenêtre basse : capacités dans un volet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Échap ferme le diagnostic",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "aucune commande de calcul",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Échap ferme l’aperçu et reste dans la bibliothèque",
+      "ok": true,
+      "detail": "{\"preview\":false,\"library\":true,\"focus\":\"Voir Ramures\"}"
+    }
+  ],
+  "requests": [
+    "http://127.0.0.1:4176/",
+    "http://127.0.0.1:4176/theme-init.js",
+    "http://127.0.0.1:4176/preview-project.json"
+  ]
+}

@@ -1,3 +1,23 @@
 /* Atelier entry only. Theme tokens and utilities, without preflight, the shadcn base layer, or Geist. */
 @import "tailwindcss/theme.css";
 @import "tailwindcss/utilities.css";
+
+/* Names used by the official menu and drawer. Values stay the atelier tokens. */
+@theme inline {
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
