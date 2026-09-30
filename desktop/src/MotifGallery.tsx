@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {motifCatalog, motifImage} from './motifLibrary';
+import {motifPreviewStaysOpen, targetInsideDialog} from './shellContract';
 import type {Motif} from './motifCatalog';
 import {motifMass,motifOptionsValid,type MotifOptions} from './motifProperties';
 import './motifGallery.css';
@@ -32,9 +33,7 @@ export default function MotifGallery({native,busy,onPick,onImport,onClose,drafts
     detailTitle.current?.focus({preventScroll:true});
     detailPanel.current?.scrollIntoView({block:'nearest'});
     function onKey(event:KeyboardEvent){
-      if(event.key!=='Escape'||event.altKey||event.ctrlKey||event.metaKey)return;
-      const target=event.target;
-      if(target instanceof Element&&target.closest('dialog,[role="dialog"]'))return;
+      if(motifPreviewStaysOpen(event.key,event.altKey,event.ctrlKey,event.metaKey,targetInsideDialog(event.target)))return;
       event.preventDefault();
       event.stopPropagation();
       closeDetail();

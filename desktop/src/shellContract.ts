@@ -186,3 +186,17 @@ export const cancellationDisplay = {
   relaunch: 'new-execution-id',
   fictitiousDisplacement: false,
 } as const;
+
+/**
+ * MotifGallery closes its preview on Escape unless the target is inside a dialog.
+ * The same decision guards the probe preview, so a portaled dialog keeps the preview open.
+ */
+export function motifPreviewStaysOpen(key: string, alt: boolean, ctrl: boolean, meta: boolean, targetInsideDialog: boolean): boolean {
+  if (key !== 'Escape' || alt || ctrl || meta) return true;
+  return targetInsideDialog;
+}
+
+/** True when Escape belongs to a dialog or an element with role=dialog, including a portal. */
+export function targetInsideDialog(target: EventTarget | null): boolean {
+  return typeof Element !== 'undefined' && target instanceof Element && target.closest('dialog,[role="dialog"]') !== null;
+}

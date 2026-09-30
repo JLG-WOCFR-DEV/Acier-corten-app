@@ -1,0 +1,295 @@
+{
+  "passed": 21,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "accessible names are present",
+      "ok": true,
+      "detail": {
+        "command": "Lancer la commande",
+        "disabled": true,
+        "loading": "true",
+        "thickness": "Épaisseur (mm)",
+        "family": "Famille affichée"
+      }
+    },
+    {
+      "name": "each click emits one command",
+      "ok": true,
+      "detail": {
+        "commandCount": "2"
+      }
+    },
+    {
+      "name": "disabled and loading emit no command",
+      "ok": true,
+      "detail": {
+        "rejected": "0",
+        "loadingText": "Calcul en cours"
+      }
+    },
+    {
+      "name": "dark command, heading, disabled and loading stay readable",
+      "ok": true,
+      "detail": {
+        "root": "dark",
+        "command": {
+          "contrast": 14.231935591755258,
+          "color": "oklch(0.205 0 0)",
+          "background": "oklch(0.922 0 0)",
+          "opacity": 1,
+          "boxShadow": "none"
+        },
+        "disabled": {
+          "contrast": 3.22281116013375,
+          "color": "oklch(0.205 0 0)",
+          "background": "oklch(0.922 0 0)",
+          "opacity": 0.5,
+          "boxShadow": "none"
+        },
+        "loading": {
+          "contrast": 3.22281116013375,
+          "color": "oklch(0.205 0 0)",
+          "background": "oklch(0.922 0 0)",
+          "opacity": 0.5,
+          "boxShadow": "none"
+        },
+        "heading": {
+          "contrast": 18.96800669384249,
+          "color": "oklch(0.985 0 0)",
+          "background": "oklch(0.145 0 0)",
+          "opacity": 1,
+          "boxShadow": "none"
+        },
+        "hoverChanged": true,
+        "hoverBefore": "oklch(0.922 0 0)",
+        "hoverAfter": "oklab(0.922 0 0 / 0.8)",
+        "focus": {
+          "id": "command",
+          "focusVisible": true,
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.556 0 0 / 0.5) 0px 0px 0px 3px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+          "outline": "none",
+          "border": "oklch(0.556 0 0)",
+          "spread": 3
+        }
+      }
+    },
+    {
+      "name": "light command, heading, disabled and loading stay readable",
+      "ok": true,
+      "detail": {
+        "root": "light",
+        "command": {
+          "contrast": 17.176123405576867,
+          "color": "oklch(0.985 0 0)",
+          "background": "oklch(0.205 0 0)",
+          "opacity": 1,
+          "boxShadow": "none"
+        },
+        "disabled": {
+          "contrast": 5.091083285118026,
+          "color": "oklch(0.985 0 0)",
+          "background": "oklch(0.205 0 0)",
+          "opacity": 0.5,
+          "boxShadow": "none"
+        },
+        "loading": {
+          "contrast": 5.091083285118026,
+          "color": "oklch(0.985 0 0)",
+          "background": "oklch(0.205 0 0)",
+          "opacity": 0.5,
+          "boxShadow": "none"
+        },
+        "heading": {
+          "contrast": 19.79814571052481,
+          "color": "oklch(0.145 0 0)",
+          "background": "oklch(1 0 0)",
+          "opacity": 1,
+          "boxShadow": "none"
+        },
+        "hoverChanged": true,
+        "hoverBefore": "oklch(0.205 0 0)",
+        "hoverAfter": "oklab(0.205 0 0 / 0.8)",
+        "focus": {
+          "id": "command",
+          "focusVisible": true,
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.708 0 0 / 0.5) 0px 0px 0px 3px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+          "outline": "none",
+          "border": "oklch(0.708 0 0)",
+          "spread": 3
+        }
+      }
+    },
+    {
+      "name": "a decimal thickness stays in millimetres",
+      "ok": true,
+      "detail": {
+        "value": "7.5",
+        "reading": "Épaisseur retenue : 7,5 mm",
+        "invalid": null,
+        "unit": "Unité : mm. Une valeur vide n’est pas une épaisseur."
+      }
+    },
+    {
+      "name": "an empty thickness is not zero and shows an error",
+      "ok": true,
+      "detail": {
+        "value": "",
+        "reading": "Épaisseur retenue : aucune",
+        "invalid": "true",
+        "alert": "Épaisseur refusée\nSaisissez une épaisseur positive et finie. L’unité reste le mm.",
+        "contrast": 4.7698900124065196,
+        "color": "oklch(0.577 0.245 27.325)",
+        "background": "oklch(1 0 0)"
+      }
+    },
+    {
+      "name": "a negative thickness is refused and the unit stays",
+      "ok": true,
+      "detail": {
+        "value": "-1",
+        "reading": "Épaisseur retenue : aucune",
+        "unit": "Unité : mm. Une valeur vide n’est pas une épaisseur."
+      }
+    },
+    {
+      "name": "one select choice keeps the thickness and its unit",
+      "ok": true,
+      "detail": {
+        "family": "geometrique",
+        "changes": "1",
+        "unit": "Unité : mm. Une valeur vide n’est pas une épaisseur.",
+        "value": "7.5"
+      }
+    },
+    {
+      "name": "one menu item emits one action",
+      "ok": true,
+      "detail": {
+        "menuCount": "1"
+      }
+    },
+    {
+      "name": "the tooltip names the millimetre and is readable",
+      "ok": true,
+      "detail": {
+        "tooltip": "L’épaisseur reste en millimètres.",
+        "contrast": 19.79814571052481,
+        "color": "oklch(1 0 0)",
+        "background": "oklch(0.145 0 0)"
+      }
+    },
+    {
+      "name": "the table is reachable from its tab",
+      "ok": true,
+      "detail": {
+        "tableName": "États montrés sur cette page\nComposant\tÉtat\nÉpaisseur\t7.5 mm\nCommande\t2 envoi"
+      }
+    },
+    {
+      "name": "escape closes the dialog, keeps the preview, and returns focus",
+      "ok": true,
+      "detail": {
+        "previewFocus": "Ramures",
+        "portal": {
+          "htmlClass": "dark",
+          "role": "dialog",
+          "containedByHtml": true,
+          "insideMain": false,
+          "background": "oklch(0.205 0 0)",
+          "color": "oklch(0.985 0 0)"
+        },
+        "portalContrast": 17.176123405576867,
+        "afterEscape": {
+          "dialog": 0,
+          "preview": 1,
+          "focus": "open-probe"
+        }
+      }
+    },
+    {
+      "name": "the open portal follows documentElement from dark to light",
+      "ok": true,
+      "detail": {
+        "dark": "oklch(0.205 0 0)",
+        "light": {
+          "htmlClass": "light",
+          "background": "oklch(1 0 0)",
+          "color": "oklch(0.145 0 0)"
+        }
+      }
+    },
+    {
+      "name": "escape then closes the preview and returns to the motif button",
+      "ok": true,
+      "detail": {
+        "previewAfterDialog": 1,
+        "previewClosed": {
+          "preview": 0,
+          "focus": "open-preview"
+        }
+      }
+    },
+    {
+      "name": "escape closes the sheet and returns focus",
+      "ok": true,
+      "detail": {
+        "sheet": {
+          "role": "dialog",
+          "htmlClass": "light",
+          "insideMain": false,
+          "background": "oklch(1 0 0)",
+          "color": "oklch(0.145 0 0)"
+        },
+        "sheetFocus": "open-sheet"
+      }
+    },
+    {
+      "name": "the probe theme does not write the product preference",
+      "ok": true,
+      "detail": {
+        "probe": "light",
+        "product": null
+      }
+    },
+    {
+      "name": "the narrow probe does not overflow horizontally",
+      "ok": true,
+      "detail": {
+        "overflow": 0,
+        "heading": true,
+        "field": true
+      }
+    },
+    {
+      "name": "the error stays readable in the dark theme",
+      "ok": true,
+      "detail": {
+        "contrast": 6.207064877222629,
+        "color": "oklch(0.704 0.191 22.216)",
+        "background": "oklch(0.205 0 0)"
+      }
+    },
+    {
+      "name": "the probe sends no worker request",
+      "ok": true,
+      "detail": {
+        "requests": []
+      }
+    },
+    {
+      "name": "the motif preview ignores escape while a dialog has focus",
+      "ok": true,
+      "detail": {
+        "libraryGuarded": {
+          "preview": 1,
+          "focus": "injected-dialog"
+        },
+        "libraryClosed": {
+          "preview": 0,
+          "focusLabel": "Voir Ramures"
+        }
+      }
+    }
+  ]
+}
