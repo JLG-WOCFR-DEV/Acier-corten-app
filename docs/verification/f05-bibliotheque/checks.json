@@ -1,0 +1,142 @@
+{
+  "viewport": "1280x720",
+  "passed": 23,
+  "failed": 0,
+  "forbidden": [],
+  "checks": [
+    {
+      "name": "premiers motifs visibles",
+      "ok": true,
+      "y": 264.78125,
+      "height": 290.5,
+      "visible": 290.5
+    },
+    {
+      "name": "démonstrations repliées",
+      "ok": true
+    },
+    {
+      "name": "épaisseur repliée",
+      "ok": true
+    },
+    {
+      "name": "collection atelier",
+      "ok": true
+    },
+    {
+      "name": "pas de défilement horizontal",
+      "ok": true,
+      "overflow": 0
+    },
+    {
+      "name": "aucun best-seller",
+      "ok": true
+    },
+    {
+      "name": "import distinct et désactivé",
+      "ok": true
+    },
+    {
+      "name": "usage distinct en aperçu",
+      "ok": true
+    },
+    {
+      "name": "famille puis recherche",
+      "ok": true,
+      "named": [
+        "Ramures"
+      ]
+    },
+    {
+      "name": "résultat vide",
+      "ok": true
+    },
+    {
+      "name": "remise à zéro",
+      "ok": true
+    },
+    {
+      "name": "filtre deux panneaux vide",
+      "ok": true
+    },
+    {
+      "name": "un motif triptyque",
+      "ok": true,
+      "triptychTitles": [
+        "Canopée",
+        "Horizon"
+      ],
+      "triptychPanels": [
+        "3 panneaux",
+        "3 panneaux"
+      ]
+    },
+    {
+      "name": "silhouette",
+      "ok": true,
+      "silhouette": "Découpe : Ramures"
+    },
+    {
+      "name": "ambiance",
+      "ok": true,
+      "ambiance": "Ambiance schématique : Ramures"
+    },
+    {
+      "name": "dimensions masse ajourage",
+      "ok": true,
+      "excerpt": "Ramures\n×\nDimensions\n900 × 1800 mm\nPanneaux\n1\nAjourage\n68,4 %\nMasse\n12 kg\nÉpaisseur\n3 mm\nDensité\n7 850 kg/m³\n\nTrois branches élancées dessinent une ramure reliée au pourtour.\n\nMasse estimée par surface de métal × épaisseur × densité, hors c"
+    },
+    {
+      "name": "échap retour focus",
+      "ok": true,
+      "focus": "Voir Ramures"
+    },
+    {
+      "name": "zoom texte 200",
+      "ok": true,
+      "zoom": {
+        "root": 26,
+        "overflow": 0
+      },
+      "zoomDetail": {
+        "density": "7 850 kg/m³",
+        "densityClip": 0,
+        "commandTop": 542.21875,
+        "commandBottom": 661,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "bibliothèque sombre",
+      "ok": true
+    },
+    {
+      "name": "atelier clair et sombre sans changer la scène",
+      "ok": true,
+      "lightAtelier": {
+        "thickness": "1",
+        "scene": "Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels:2026-09-20T12:22:41.262018+00:00:1:calculation-f622eb0a8ec3",
+        "theme": "light"
+      },
+      "darkAtelier": {
+        "thickness": "1",
+        "scene": "Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels:2026-09-20T12:22:41.262018+00:00:1:calculation-f622eb0a8ec3",
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "atelier sans défilement horizontal",
+      "ok": true,
+      "atelierOverflow": 0
+    },
+    {
+      "name": "retour bibliothèque",
+      "ok": true
+    },
+    {
+      "name": "aucune requête mécanique",
+      "ok": true,
+      "forbidden": []
+    }
+  ]
+}

@@ -28,6 +28,7 @@ import {UNSAVED_MESSAGE,acceptSceneResponse,configurationReady,displayedScene,ex
 import ResultDrawing from './ResultDrawing';
 import {summarizeRun} from './resultSummary';
 import type {MotifOptions} from './motifProperties';
+import {libraryOpenRequest, motifDraftRequest, reopenDraftRequest} from './motifLibraryQuery';
 import {recoveryActions} from './recoveryActions';
 import {operationIssue,runIssue,errorMessage} from './actionableError';
 import IssueNotice from './IssueNotice';
@@ -83,7 +84,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  const [refreshCapabilities]=useState(()=>createDiagnosticRefresh(()=>diagnosisProbe.current(),setDiagnosticState));
  useEffect(()=>{let unlisten:(()=>void)|undefined;
    if(native){listen<Data>('worker-progress',e=>setMessages(m=>[...m.slice(-30),String(e.payload.message??e.payload.stage)])).then(f=>unlisten=f);
-     refreshCapabilities().then(async()=>{const library=await perform({operation:'list_drafts'});if(library)setDrafts(library.drafts);const path=await invoke<string|null>('initial_project');if(path)await perform({operation:'open_project',path});});
+     refreshCapabilities().then(async()=>{const library=await perform(libraryOpenRequest());if(library)setDrafts(library.drafts);const path=await invoke<string|null>('initial_project');if(path)await perform({operation:'open_project',path});});
    }
    return()=>unlisten?.();
  },[]);
@@ -174,7 +175,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  }
  async function showLibrary(){
    setMotifsOpen(true);
-   if(native){const response=await perform({operation:'list_drafts'});if(response)setDrafts(response.drafts);}
+   if(native){const response=await perform(libraryOpenRequest());if(response)setDrafts(response.drafts);}
  }
  function showProjects(){
   if(data){setMotifsOpen(false);return;}
@@ -183,10 +184,10 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  }
  async function startMotif(id:string,options:MotifOptions){
    if(!requireSaved())return;
-   const response=await perform({operation:'create_motif_draft',motif:id,options});
+   const response=await perform(motifDraftRequest(id,options));
    if(response){setMode('geometry');setView('2d');setMessages(['Copie enregistrée localement. Vous pouvez régler les dimensions puis analyser le motif.']);}
  }
- async function resumeDraft(path:string){if(!requireSaved())return;const response=await perform({operation:'open_project',path});if(response){setMode('geometry');setView('2d');}}
+ async function resumeDraft(path:string){if(!requireSaved())return;const response=await perform(reopenDraftRequest(path));if(response){setMode('geometry');setView('2d');}}
  async function demo(kind:'limits'|'variants'='limits'){try{const response=await fetch(kind==='variants'?'/preview-variants.json':'/preview-project.json');if(!response.ok)throw new Error('Projet de démonstration indisponible.');const value=await response.json();adopt(value);setMode(kind==='variants'?'variants':value.runs.length?'results':'geometry');}catch(e){setError(String(e));}}
  function addMotif(){void create();}
  async function openProject(){if(!requireSaved())return;const path=await open({directory:true,multiple:false,title:'Ouvrir un dossier de projet Acier Corten'});if(typeof path!=='string')return;const response=await perform({operation:'open_project',path});if(response)setRecoveryPath('');else setRecoveryPath(path);}
