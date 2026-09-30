@@ -1,4 +1,4 @@
-.project-variant-dialog{width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--border,#d9dbd4);border-radius:8px;padding:24px;background:var(--surface,#fffefb);color:inherit}
+.project-variant-dialog{width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--border);border-radius:8px;padding:24px;background:var(--surface);color:var(--text)}
 .project-variant-dialog::backdrop{background:#2c282266}
 .project-variant-dialog p{line-height:1.6}.project-variant-dialog label{display:grid;gap:8px;font-weight:600}
 .project-variant-dialog input{width:100%;min-width:0;border:1px solid var(--border);border-radius:4px;padding:10px;background:var(--surface-raised);color:var(--text)}

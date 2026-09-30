@@ -4,6 +4,7 @@ import {open} from '@tauri-apps/plugin-dialog';
 import type {SharedCamera} from './Plate3D';
 import View3DBoundary from './View3DBoundary';
 import type {ViewData} from './plateGeometry';
+import {projectExportSelection} from './comparisonDisplay';
 const Plate3D=lazy(()=>import('./Plate3D'));
 type Data=Record<string,any>;
 const labels:Record<string,string>={completed:'Terminé',failed:'Échoué',cancelled:'Annulé',not_evaluated:'Non évaluée',satisfactory:'Satisfaisante',insufficient:'Insuffisante',not_converged:'Non convergée',timed_out:'Délai dépassé'};
@@ -19,16 +20,15 @@ export default function ProjectResultsComparison({paths,busy,perform}:{paths:str
   const selections=choices.map((project,i)=>({path:project.path,run_id:ids[i],signature:project.runs.find((row:Data)=>row.id===ids[i])?.signature}));
   try{const result=await perform({operation:'compare_project_results',left:selections[0],right:selections[1]});if(result)setComparison(result);else setError('Comparaison indisponible : actualisez les résultats avant de réessayer.');}
   catch(e){setError(String(e));}}
- async function exportComparison(){if(!comparison||busy)return;setError('');setExportNotice('');
+ async function exportComparison(){if(!comparison||busy)return;const selection=projectExportSelection(comparison);if(!selection)return;setError('');setExportNotice('');
   try{const folder=await open({directory:true,multiple:false,title:'Dossier parent de la comparaison exportée'});if(typeof folder!=='string')return;
-   const selections=comparison.results.map((row:Data)=>({path:row.path,run_id:row.id,signature:row.signature}));
-   const result=await perform({operation:'export_project_comparison',left:selections[0],right:selections[1],destination:folder+'/Comparaison-'+Date.now()});
+   const result=await perform({operation:'export_project_comparison',left:selection.left,right:selection.right,destination:folder+'/Comparaison-'+Date.now()});
    if(result)setExportNotice('Dossier autonome vérifié : '+result.package+' · ouvrir index.html.');
    else{setComparison(null);setError('Export interrompu : consultez le diagnostic, puis actualisez les résultats.');}
   }catch(e){setError(String(e));}}
  const yieldAllowed=comparison?.views?.every((view:ViewData)=>typeof view.model_assessment?.yield.ratio==='number'&&Number.isFinite(view.model_assessment.yield.ratio));
  const ready=choices?.every((project,i)=>project.runs.some((row:Data)=>row.id===ids[i]&&row.usable));
- return <section className="project-results-comparison" aria-labelledby="project-results-title"><h3 id="project-results-title">Comparer les résultats enregistrés</h3>
+ return <section className="project-results-comparison" aria-labelledby="project-results-title" data-comparison="f10"><h3 id="project-results-title">Comparer les résultats enregistrés</h3>
  <p>Choisissez un calcul dans chaque historique. Les paramètres ci-dessus peuvent différer de ceux du calcul sélectionné.</p>
  <button disabled={busy} onClick={()=>void load()}>{choices?'Actualiser les résultats':'Charger les résultats enregistrés'}</button>
  {busy&&<p role="status">Lecture et vérification des fichiers…</p>}{error&&<p role="alert">{error}</p>}
@@ -38,7 +38,7 @@ export default function ProjectResultsComparison({paths,busy,perform}:{paths:str
  {[['material','Matériau calculé'],['support','Appui calculé'],['pressure','Pression calculée (MPa)'],['gravity','Gravité X, Y, Z (m/s²)']].map(([key,label])=><tr key={key}><th scope="row">{label}</th>{comparison.results.map((row:Data,i:number)=><td key={i}>{key==='material'?`${row.case.material.name} · E ${fmt(row.case.material.E_MPa)} MPa`:key==='support'?({clamped_bottom:'Bord inférieur encastré',clamped_perimeter:'Pourtour encastré',simply_supported_perimeter:'Pourtour simplement appuyé'} as Record<string,string>)[row.case.support]??row.case.support:key==='pressure'?fmt(row.case.loads.pressure_MPa):row.case.loads.gravity_m_s2.map(fmt).join(' ; ')}</td>)}{comparison.compatible&&<td>—</td>}</tr>)}
  {metrics.map(([key,label])=><tr key={key}><th scope="row">{label}</th>{comparison.results.map((row:Data,i:number)=><td key={i}>{fmt(row.metrics[key])}</td>)}{comparison.compatible&&<td>{fmt(comparison.delta_b_minus_a[key])}</td>}</tr>)}</tbody></table></div>
  <p>Poids de référence à 9,80665 m/s². Un calcul isolé ne prouve pas la convergence. La qualification physique reste non évaluée ; les maxima de contraintes ne sont pas un verdict de résistance.</p>
- {!comparison.compatible&&<div role="status"><strong>Comparaison commune refusée : écarts automatiques et vues communes indisponibles.</strong><ul>{comparison.differences.map((reason:string)=><li key={reason}>{reason}</li>)}</ul></div>}
+ {!comparison.compatible&&<div role="status" data-refusal="rules"><strong>Comparaison commune refusée : écarts automatiques et vues communes indisponibles.</strong><ul>{comparison.differences.map((reason:string)=><li key={reason}>{reason}</li>)}</ul></div>}
  {comparison.view_reasons.length>0&&<details><summary>Pourquoi la comparaison 3D est indisponible</summary><ul>{comparison.view_reasons.map((reason:string)=><li key={reason}>{reason}</li>)}</ul></details>}
  {comparison.views&&<><button onClick={()=>setViewsOpen(!viewsOpen)} aria-expanded={viewsOpen}>{viewsOpen?'Masquer les vues 3D':'Afficher les deux vues 3D'}</button>{viewsOpen&&<><p>Échelle de contraintes commune · déplacements réellement calculés · amplification identique dans les deux vues.</p><div className="view3d-options"><button onClick={()=>setAmplification(0)}>Non déformées</button><button onClick={()=>setAmplification(1)}>Déformées réelles ×1</button></div><div className="project-result-views">{comparison.views.map((view:ViewData,i:number)=><View3DBoundary key={i} onExit={()=>setViewsOpen(false)} exitLabel="Revenir au tableau des résultats"><Suspense fallback={<p>Chargement de la 3D…</p>}><section><h4>{i===0?'A':'B'} · {comparison.results[i].name}</h4><Plate3D data={view} unsaved={false} yieldComparison={!!yieldAllowed} viewId={`project-${i}`} colorMaximum={comparison.shared_stress_max_MPa} amplification={amplification} onAmplification={setAmplification} fieldValue={field} onField={setField} camera={camera} onCamera={pose=>setCamera(previous=>({...pose,owner:`project-${i}`,revision:(previous?.revision??0)+1}))}/></section></Suspense></View3DBoundary>)}</div></>}</>}
  </>}

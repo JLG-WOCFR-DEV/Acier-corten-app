@@ -1,0 +1,195 @@
+{
+  "date": "2026-09-30",
+  "browser": "152.0.7977.82",
+  "url": "http://127.0.0.1:4182",
+  "passed": 33,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "épaisseurs du lot conservé",
+      "ok": true,
+      "detail": "1 / 1,5 / 2 / 3 mm"
+    },
+    {
+      "name": "matière identifiable",
+      "ok": true,
+      "detail": "Acier élastique générique expérimental · 7 850 kg/m³"
+    },
+    {
+      "name": "charges identifiables",
+      "ok": true,
+      "detail": "Pression 1E-5 MPa · gravité 0 ; 0 ; 0 m/s²"
+    },
+    {
+      "name": "appuis identifiables",
+      "ok": true,
+      "detail": "Pourtour encastré"
+    },
+    {
+      "name": "révision identifiable",
+      "ok": true,
+      "detail": "revision-fbba2e46a339"
+    },
+    {
+      "name": "ordre enregistré au départ",
+      "ok": true,
+      "detail": "[\"1\",\"2\",\"3\",\"4\"]"
+    },
+    {
+      "name": "préparation des épaisseurs inchangée",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "noms conservés entiers",
+      "ok": true,
+      "detail": "[\"Fine · 1 mm\",\"Légère · 1,5 mm\",\"Intermédiaire · 2 mm\",\"Épaisse · 3 mm\"]"
+    },
+    {
+      "name": "le nom peut passer à la ligne",
+      "ok": true,
+      "detail": "{\"whiteSpace\":\"normal\",\"overflowWrap\":\"anywhere\",\"text\":\"Fine · 1 mm\"}"
+    },
+    {
+      "name": "unités séparées dans les en-têtes",
+      "ok": true,
+      "detail": "[\"Comparaison\",\"Variante\",\"Épaisseur mm\",\"Exécution\",\"Masse kg\",\"Poids de référence N\",\"Déplacement maximal mm\",\"Uz minimal mm\",\"Uz maximal mm\",\"Contrainte de von Mises MPa\",\"Rapport à la limite σ/fy\",\"Contrôles élémentaires\",\"Temps solveur s\"]"
+    },
+    {
+      "name": "masses, déplacements et contraintes conservés",
+      "ok": true,
+      "detail": "[{\"mass\":\"0,05809\",\"displacement\":\"4,0488E-5\",\"stress\":\"0,02148\",\"ratio\":\"—\",\"reason\":\"Limite élastique absente : σ/fy non calculé.\"},{\"mass\":\"0,08714\",\"displacement\":\"1,1997E-5\",\"stress\":\"0,009548\",\"ratio\":\"—\",\"reason\":\"Limite élastique absente : σ/fy non calculé.\"},{\"mass\":\"0,1162\",\"displacement\":\"5,061E-6\",\"stress\":\"0,005371\",\"ratio\":\"—\",\"reason\":\"Limite élastique absente : σ/fy non calculé.\"},{\"mass\":\"0,1743\",\"displacement\":\"1,4996E-6\",\"stress\":\"0,002387\",\"ratio\":\"—\",\"reason\":\"Limite élastique absente : σ/fy non calculé.\"}]"
+    },
+    {
+      "name": "σ/fy absent reste absent",
+      "ok": true,
+      "detail": "[\"—\",\"—\",\"—\",\"—\"]"
+    },
+    {
+      "name": "tri croissant sur le déplacement réel",
+      "ok": true,
+      "detail": "[\"4\",\"3\",\"2\",\"1\"]"
+    },
+    {
+      "name": "la liste préparée ne suit pas le tri",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "retour à l’ordre du lot",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "légende des points calculés",
+      "ok": true,
+      "detail": "Fine · 1 mm · 1 mm · 4,0488E-5"
+    },
+    {
+      "name": "aucun absent dans ce lot terminé",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "la courbe ne reprend pas le rouge rouille",
+      "ok": true,
+      "detail": "rgb(44, 45, 42)"
+    },
+    {
+      "name": "fond clair du tableau",
+      "ok": true,
+      "detail": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "contraste de la révision en clair",
+      "ok": true,
+      "detail": "5.30 rgb(92, 94, 88) sur rgb(231, 231, 227)"
+    },
+    {
+      "name": "sélection A et B visible",
+      "ok": true,
+      "detail": "1/2"
+    },
+    {
+      "name": "comparaison A et B affichée",
+      "ok": true,
+      "detail": "[\"A · Fine · 1 mm · 1 mm\",\"B · Légère · 1,5 mm · 1,5 mm\"]"
+    },
+    {
+      "name": "changer B retire la comparaison précédente",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "export natif indisponible dans l’aperçu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "champs du lot en sombre",
+      "ok": true,
+      "detail": "rgb(34, 35, 32)"
+    },
+    {
+      "name": "fond sombre du tableau",
+      "ok": true,
+      "detail": "rgb(34, 35, 32)"
+    },
+    {
+      "name": "contraste de la révision en sombre",
+      "ok": true,
+      "detail": "6.70 rgb(180, 178, 168) sur rgb(42, 43, 39)"
+    },
+    {
+      "name": "la courbe suit le thème",
+      "ok": true,
+      "detail": "rgb(44, 45, 42) -> rgb(236, 234, 228)"
+    },
+    {
+      "name": "les chiffres du lot ne changent pas avec le thème",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fenêtre basse garde le tableau",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fenêtre étroite sans défilement horizontal de la page",
+      "ok": true,
+      "detail": "{\"doc\":390,\"client\":390}"
+    },
+    {
+      "name": "fenêtre étroite garde l’identité",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "aucune requête calculate, analyze ou view_3d",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "requests": [
+    "http://127.0.0.1:4182/",
+    "http://127.0.0.1:4182/theme-init.js",
+    "http://127.0.0.1:4182/assets/main-CnvN-39n.js",
+    "http://127.0.0.1:4182/assets/rolldown-runtime-CbXtAM7H.js",
+    "http://127.0.0.1:4182/assets/motifProperties-CqMz5hZO.js",
+    "http://127.0.0.1:4182/assets/main-CFtLSmfb.css",
+    "http://127.0.0.1:4182/assets/atelier-ramures-DHENcIYW.svg",
+    "http://127.0.0.1:4182/assets/atelier-feuilles-DMIe2Pbq.svg",
+    "http://127.0.0.1:4182/assets/atelier-frondes-CCpvEp1j.svg",
+    "http://127.0.0.1:4182/assets/atelier-bambou-DBSbjrAS.svg",
+    "http://127.0.0.1:4182/assets/atelier-chevrons-Cknnw2W_.svg",
+    "http://127.0.0.1:4182/assets/atelier-cellules-CnQk6G2C.svg",
+    "http://127.0.0.1:4182/assets/atelier-fentes-Brd9eyKY.svg",
+    "http://127.0.0.1:4182/assets/atelier-vagues-BMQAJG1O.svg",
+    "http://127.0.0.1:4182/assets/atelier-gradient-DoZO3wxP.svg",
+    "http://127.0.0.1:4182/assets/atelier-canopee-Da_PpGoW.svg",
+    "http://127.0.0.1:4182/assets/atelier-horizon-ToBQ0kMq.svg",
+    "http://127.0.0.1:4182/preview-variants.json",
+    "http://127.0.0.1:4182/assets/Plate3D-ClvYnDMa.js"
+  ]
+}

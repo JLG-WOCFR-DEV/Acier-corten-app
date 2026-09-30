@@ -96,11 +96,35 @@ html.dark{
 
 .load-overlay-control{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:5px 10px;font-size:11px;color:var(--text-secondary);flex-shrink:0}.load-overlay-control label{display:flex;align-items:center;gap:5px}.load-overlay-control details{width:100%;margin:0;padding:0;border:0}.load-overlay-control summary{font-size:11px}.load-overlay-control p{margin:6px 0;line-height:1.5}
 
-.app .variant-table th{white-space:nowrap;font-size:11px;color:var(--text-secondary)}
-.app .variant-table td{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px}
-.app .variant-table td:nth-child(3){white-space:normal;min-width:80px}
+.app .variant-table th{white-space:normal;font-size:11px;color:var(--text-secondary);vertical-align:bottom}
+.app .variant-table th button{background:transparent;border:0;border-radius:0;padding:0;font:inherit;font-weight:600;color:inherit;text-align:left;white-space:normal;line-height:1.3}
+.app .variant-table th button:hover:not(:disabled){background:transparent}
+.app .variant-unit{display:block;font-weight:500;color:var(--text-secondary)}
+.app .variant-table td{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px;color:var(--text)}
+.app .variant-table td.variant-name{white-space:normal;overflow-wrap:anywhere;min-width:8rem;max-width:18rem;font-variant-numeric:normal}
+.app .variant-table tr.is-a td:first-child{box-shadow:inset 3px 0 0 var(--action)}
+.app .variant-table tr.is-b{background:var(--surface-muted)}
+.app .variant-table caption{caption-side:bottom}
+.variant-table-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0}
+.variant-table-tools .helper{margin:0;flex:1;min-width:12rem}
+.app .variant-layout>div{min-width:0}
+.app .variant-layout :is(.field input,.field select,select){background:var(--surface-raised);color:var(--text);border-color:var(--border)}
+.app .variant-layout .field small{color:var(--text-secondary)}
+.variant-identity{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:8px 16px;margin:8px 0 14px;padding:10px 12px;background:var(--surface-muted);border:1px solid var(--border);border-radius:6px}
+.variant-identity div{min-width:0}
+.variant-identity dt{margin:0;text-align:left;color:var(--text-secondary);font-size:11px}
+.variant-identity dd{margin:2px 0 0;text-align:left;color:var(--text);font-size:13px;overflow-wrap:anywhere}
 .variant-view{min-width:0}.variant-view h3{font-size:14px;color:var(--text);margin:8px 0}
-.app .variant-curve p{font-size:12px;color:var(--text-secondary)}.app .variant-curve svg{height:150px;color:var(--text-secondary)}
+.app .variant-curve p{font-size:12px;color:var(--text-secondary)}.app .variant-curve svg{height:150px;color:var(--text)}
+.app .variant-curve svg text{fill:currentColor}
+.app .variant-curve-line{fill:none;stroke:var(--action)}
+.app .variant-curve-point{fill:var(--action)}
+.variant-legend{list-style:none;margin:8px 0 0;padding:0}
+.variant-legend li{display:flex;gap:6px;align-items:baseline;margin:2px 0;overflow-wrap:anywhere;color:var(--text);font-size:12px}
+.variant-legend-mark{width:12px;height:3px;background:var(--action);flex:none}
+.variant-legend .is-absent{color:var(--text-secondary)}
+.variant-legend .is-absent .variant-legend-mark{background:transparent;border-bottom:1px dashed var(--text-secondary);height:0}
+@media(max-height:599px){.app .variant-layout{padding:12px;gap:12px}.app .variant-table-wrap{max-height:min(240px,40vh)}}
 
 .numerical-alert{background:var(--warning-bg);border-left:3px solid var(--warning-text);padding:12px;font-size:12px;line-height:1.5;color:var(--text)}
 .numerical-alert ul{margin:8px 0 0;padding-left:18px}
