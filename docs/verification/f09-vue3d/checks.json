@@ -1,0 +1,142 @@
+{
+  "passed": 27,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "calcul affiché",
+      "pass": true,
+      "detail": "{\"id\":\"calculation-f622eb0a8ec3\",\"displacement\":\"0.658747\",\"thickness\":\"1\",\"scene\":\"Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels:2026-09-20T12:22:41.262018+00:00:1:calculation-f622eb0a8ec3\",\"notice\":\"Carte de von Mises. Les chants ne portent pas cette carte.\",\"legend\":\"linear-gradient(90deg, rgb(36, 67, 162), rgb(23, 134, 186), rgb(84, 199, 183), rgb(241, 212, 93), rgb(223, 110, 50), rgb(169, 29, 57))\",\"filter\":\"none\",\"groups\":[\"Lieux\",\"Contexte de travail\",\"Panneau affiché\",\"Type de vue\",\"Orientation de la tôle\",\"Déplacement affiché\",\"Champ affiché\"],\"caption\":\"Déplacement non amplifié · géométrie non déformée · épaisseur réelleProjection perspective · mm · X rouge · Y vert · Z bleu\",\"legendColor\":\"rgb(28, 29, 26)\",\"stageColor\":\"rgb(244, 244, 241)\"}"
+    },
+    {
+      "name": "avis von Mises",
+      "pass": true,
+      "detail": "Carte de von Mises. Les chants ne portent pas cette carte."
+    },
+    {
+      "name": "légende scientifique",
+      "pass": true,
+      "detail": "linear-gradient(90deg, rgb(36, 67, 162), rgb(23, 134, 186), rgb(84, 199, 183), rgb(241, 212, 93), rgb(223, 110, 50), rgb(169, 29, 57))"
+    },
+    {
+      "name": "filtre neutre",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "outils regroupés",
+      "pass": true,
+      "detail": "Lieux | Contexte de travail | Panneau affiché | Type de vue | Orientation de la tôle | Déplacement affiché | Champ affiché"
+    },
+    {
+      "name": "déplacement nommé au repos",
+      "pass": true,
+      "detail": "Déplacement non amplifié · géométrie non déformée · épaisseur réelleProjection perspective · mm · X rouge · Y vert · Z bleu"
+    },
+    {
+      "name": "contraste légende clair",
+      "pass": true,
+      "detail": "rgb(28, 29, 26) / rgb(244, 244, 241)"
+    },
+    {
+      "name": "face +Z",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "face −Z",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "côté +X",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "chant sans contrainte",
+      "pass": true,
+      "detail": "Sonde mémorisée · Chant : aucune contrainte calculée. Les valeurs sont limitées aux faces +Z et −Z."
+    },
+    {
+      "name": "vide sans valeur",
+      "pass": true,
+      "detail": "Sonde mémorisée · Aucune face de métal visible à cet endroit."
+    },
+    {
+      "name": "sonde sur le métal",
+      "pass": true,
+      "detail": "Sonde mémorisée · Élément 674 du maillage affiché · face +Z · interpolation linéaire des sommets de la face, sans interpolation quadratique S6 ni rotation des normales · Ux 0 mm · Uy 0 mm · Uz 0,6379 mm · norme 0,6379 mm · σVM 133,7 MPa · F"
+    },
+    {
+      "name": "thème sans remontage",
+      "pass": true,
+      "detail": "Démonstration — pression d’essai et limite matière fictive, quatre calculs statiques réels:2026-09-20T12:22:41.262018+00:00:1:calculation-f622eb0a8ec3"
+    },
+    {
+      "name": "thème sans nouveau calcul",
+      "pass": true,
+      "detail": "0.658747"
+    },
+    {
+      "name": "sonde inchangée",
+      "pass": true,
+      "detail": "Sonde mémorisée · Élément 674 du maillage affiché · face +Z · interpolation linéaire des sommets de la face, sans interpolation quadratique S6 ni rotation des normales · Ux 0 mm · "
+    },
+    {
+      "name": "coupe et amplification conservées",
+      "pass": true,
+      "detail": "1 / 0"
+    },
+    {
+      "name": "palette inchangée au sombre",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "contraste légende sombre",
+      "pass": true,
+      "detail": "rgb(236, 234, 228) / rgb(22, 23, 22) / dark"
+    },
+    {
+      "name": "déplacement réel ×1",
+      "pass": true,
+      "detail": "Déplacement réel ×1 · épaisseur réelle\nProjection perspective · mm · X rouge · Y vert · Z bleu"
+    },
+    {
+      "name": "amplification du déplacement",
+      "pass": true,
+      "detail": "15 Déplacement amplifié ×15 pour l’examen · épaisseur réelle\nProjection perspective · mm · X rouge · Y vert · Z bleu"
+    },
+    {
+      "name": "coupe signalée",
+      "pass": true,
+      "detail": "Voir le maillage\nRéférence non déformée\nCoupe\nX\nY\nZ\nPlan Z\nPlan Z = 1,676 mm. La face coupée n’est pas une contrainte calculée.\nCapture annotée"
+    },
+    {
+      "name": "fenêtre basse",
+      "pass": true,
+      "detail": "{\"height\":20.390625,\"parameters\":true}"
+    },
+    {
+      "name": "fenêtre étroite",
+      "pass": true,
+      "detail": "{\"width\":358}"
+    },
+    {
+      "name": "aucune commande de calcul",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "message WebGL compact",
+      "pass": true,
+      "detail": "La vue 3D nécessite WebGL 2. Les valeurs et le rapport restent disponibles.\n\nRevenir au dessin 2D"
+    },
+    {
+      "name": "retour au dessin 2D",
+      "pass": true,
+      "detail": "{\"pressed\":\"Dessin 2D\",\"drawing\":true,\"webgl\":false}"
+    }
+  ],
+  "errors": []
+}

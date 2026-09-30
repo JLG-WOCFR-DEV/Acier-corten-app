@@ -8,6 +8,7 @@ import './style.css';
 import './view3d.css';
 import './workbench.css';
 import {calculationJournal, displayedCalculationChoice, historyReason, outcomeView} from './cancellationDisplay';
+import {viewSceneKey} from './view3dChrome';
 import {loadThemePreference, readThemePreference, resolveTheme, saveThemePreference, sceneReadOperation, targetInsideDialog, themeTracksSystem, type ThemePreference} from './shellContract';
 import {isShortWindow, saveStatusLabel, shellPrimary, toolEntries} from './shellFrame';
 import {DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger} from '@/components/ui/dropdown-menu';
@@ -234,7 +235,7 @@ function App({onRamuresStudy,active}:{onRamuresStudy:()=>void;active:boolean}){
  const newestStatus=panelRuns[0]?.data?.execution_status??panelRuns[0]?.execution_status;
  const summary=presentCalculation(latest,unsaved),results=summary.usable?latest?.results:null;
  const sceneRun=mode==='results'?latest:null;
- const sceneKey=data?`${data.path}:${data.project.updated_utc}:${panel}:${sceneRun?.id??'geometry'}`:'';
+ const sceneKey=data?viewSceneKey(String(data.path??''),String(data.project.updated_utc??''),panel,sceneRun?.id??'geometry'):'';
  const sceneRequest=useRef('');
  const visibleScene=displayedScene(scene,sceneKey);
  useEffect(()=>{
