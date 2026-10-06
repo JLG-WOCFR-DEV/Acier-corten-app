@@ -22,7 +22,7 @@
 .motif-card.is-selected{outline:2px solid var(--focus);outline-offset:2px}
 .motif-image-button{width:100%;height:132px;border:0;border-bottom:1px solid var(--border);border-radius:0;display:flex;align-items:center;justify-content:center;position:relative;background:var(--surface-muted);padding:8px 12px 26px}
 .motif-image-button img{display:block;width:100%;height:100%;object-fit:contain}
-.motif-image-button>span{position:absolute;bottom:10px;left:12px;font-size:0.8462rem;color:var(--text-secondary)}
+.motif-image-button>span{position:absolute;bottom:10px;left:12px;font-size:0.8462rem;color:var(--secondary-foreground)}
 .motif-caption{padding:8px 10px}
 .motif-caption>p{font-size:0.8462rem;color:var(--text-secondary);margin:0 0 2px}
 .motif-caption h2{font-size:1rem;margin:0 0 4px;font-weight:600}
@@ -58,13 +58,13 @@
 
 /* Keep discovery ahead of optional demonstration and material explanations. */
 .library-heading{margin-bottom:8px}
-.library-browser-note{font-size:0.8462rem;line-height:1.4;color:var(--text-secondary,#53614e);margin:0 0 6px}
+.library-browser-note{font-size:0.8462rem;line-height:1.4;color:var(--text-secondary);margin:0 0 6px}
 .library-secondary{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 10px}
 .library-secondary>details{border:0;padding:0;margin:0;background:transparent;min-width:0}
 .library-empty{margin:0 0 12px;padding:12px;background:var(--surface-muted);color:var(--text);font-size:0.9231rem;line-height:1.5}
 .library-empty button{margin-left:8px}
 .library-examples{padding:0 0 14px;border:0}
-.library-examples summary,.library-material summary{font-size:0.9231rem;line-height:1.5;color:var(--text-secondary,#53614e)}
+.library-examples summary,.library-material summary{font-size:0.9231rem;line-height:1.5;color:var(--text-secondary)}
 .library-examples>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .library-examples p{font-size:0.9231rem;line-height:1.5;margin:8px 0 0}
 .library-toolbar{margin-bottom:8px;padding:8px 0}
@@ -74,7 +74,7 @@
 .library-material{padding:12px;margin-bottom:0;gap:10px 20px;min-width:0}
 .library-material details{flex-basis:100%;border:0;padding:0}
 .library-material details p{margin-top:8px}
-.detail-heading h2:focus{outline:2px solid var(--focus,#236798);outline-offset:4px}
+.detail-heading h2:focus{outline:2px solid var(--focus);outline-offset:4px}
 @media(max-width:440px){.motif-grid,.has-selection .motif-grid{grid-template-columns:1fr}.library-material label,.library-material input{width:100%}}
 
 /* The preview stays inside the window: the picture and the command remain on screen, and the notes scroll between them. */
@@ -86,3 +86,10 @@
 .detail-scroll{min-height:0;overflow:auto;flex:1 1 auto;scrollbar-gutter:stable}
 .motif-detail dd{text-align:start}
 .motif-detail>.primary,.motif-detail>.detail-action{flex:none;margin-top:12px}
+
+/* Black source silhouettes require light paper even when the surrounding card is dark. */
+.motif-image-button:not(:has(.is-scene)),.motif-image-button:not(:has(.is-scene)):hover:not(:disabled),.motif-picture.is-detail:not(.is-scene){background:var(--drawing-background);color:var(--drawing-foreground)}
+.motif-image-button:not(:has(.is-scene))>span{color:var(--drawing-muted-foreground)}
+.library-material input{color:var(--text)}
+
+.app .library-secondary :is(.library-material,.library-examples)[open] :is(summary,label,p){color:var(--foreground)}

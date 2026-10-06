@@ -12,7 +12,7 @@
 .project-comparison-scroll thead{background:var(--surface-muted)}.project-comparison-scroll .is-different{background:var(--warning-bg)}
 .project-comparison-scroll .is-different small{color:var(--warning-text);font-weight:600}
 @media(max-width:600px){.library-drafts li{align-items:flex-start;flex-direction:column}.local-project-actions{max-width:100%;justify-content:flex-start}}
-.project-difference-filter{display:flex;align-items:center;gap:8px;font-size:1.0769rem}.library-actions a{align-self:center;color:var(--text-primary,#283322);text-underline-offset:3px}
+.project-difference-filter{display:flex;align-items:center;gap:8px;font-size:1.0769rem}.library-actions a{align-self:center;color:var(--text);text-underline-offset:3px}
 
 .project-results-comparison{margin:24px 0;padding-top:16px;border-top:1px solid var(--border);min-width:0}
 .project-results-comparison>p{font-size:1.0769rem;line-height:1.6;max-width:80ch}

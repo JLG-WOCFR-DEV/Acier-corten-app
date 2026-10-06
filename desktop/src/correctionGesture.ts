@@ -1,5 +1,18 @@
 export type MillimetrePoint = {x: number; y: number}
 
+/** A proposal can only be applied to the controls which produced its preview. */
+export function proposalMatches(proposal:Record<string,any>|null, panel:number, operation:string,
+  points:{x:number;y:number;x2:number;y2:number;width:number;radius:number;amount:number}, tolerance:number) {
+  if(!proposal||proposal.panel!==panel||proposal.operation!==operation)return false;
+  const p=proposal.parameters;
+  if(operation==='bridge_group')return Array.isArray(p.bridges)&&p.bridges.length>0&&p.bridges.every((b:Record<string,any>)=>b.width_mm===points.width);
+  const at=(value:unknown,x:number,y:number)=>Array.isArray(value)&&value[0]===x&&value[1]===y;
+  if(operation==='bridge')return at(p.start,points.x,points.y)&&at(p.end,points.x2,points.y2)&&p.width_mm===points.width;
+  if(operation==='thicken')return at(p.center,points.x,points.y)&&p.radius_mm===points.radius&&p.amount_mm===points.amount;
+  if(operation==='remove_hole')return at(p.center,points.x,points.y);
+  return operation==='simplify_contours'&&p.tolerance_mm===tolerance;
+}
+
 export type PreviewQueue = {
   generation: number
   context: string

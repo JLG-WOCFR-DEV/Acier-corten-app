@@ -1,8 +1,11 @@
-/* Atelier entry only. Theme tokens and utilities, without preflight, the shadcn base layer, or Geist. */
+/* App utilities without preflight. Both entries share the default shadcn neutral palette. */
 @import "tailwindcss/theme.css";
 @import "tailwindcss/utilities.css";
+@import "./tokens.css";
 
-/* Names used by the official menu and drawer. Values stay the atelier tokens. */
+@custom-variant dark (&:is(.dark *));
+
+/* Semantic utilities used by the shadcn menu and drawer. */
 @theme inline {
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
@@ -20,4 +23,24 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+}
+
+/* Legacy layout names resolve to shadcn semantics; they do not define another palette. */
+:root {
+  --surface: var(--background);
+  --surface-raised: var(--card);
+  --surface-muted: var(--muted);
+  --text: var(--foreground);
+  --text-secondary: var(--muted-foreground);
+  --action: var(--primary);
+  --on-action: var(--primary-foreground);
+  --focus: var(--ring);
+  --warning-bg: var(--muted);
+  --warning-text: var(--foreground);
+  --danger-bg: var(--card);
+  --danger-text: var(--destructive);
+  /* Drawings and source silhouettes stay on neutral paper in both themes. */
+  --drawing-background: oklch(1 0 0);
+  --drawing-foreground: oklch(0.145 0 0);
+  --drawing-muted-foreground: oklch(0.439 0 0);
 }

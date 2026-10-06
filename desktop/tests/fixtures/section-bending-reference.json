@@ -1,0 +1,388 @@
+{
+  "source": "oxypanel.bending_reference: reference and section_stress; positive moment gives negative w-second-derivative, opposite to section lab curvature",
+  "strip": {
+    "thicknessMm": 1,
+    "widthMm": 5,
+    "lengthMm": 10
+  },
+  "cases": [
+    {
+      "moment_ratio": -1.45,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": -302.0833333333333,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": 0.007529232524210408,
+        "residual_curvature_per_mm": 0.0040768515718294564,
+        "tip_z_mm": 0.3764616262105204,
+        "residual_tip_z_mm": 0.2038425785914728,
+        "yield_tip_scale_mm": 0.11904761904761905,
+        "surface_yielded": true
+      },
+      "profile": [
+        {
+          "z_mm": -0.5,
+          "loaded_MPa": 250.0,
+          "unloaded_MPa": -112.49999999999994
+        },
+        {
+          "z_mm": -0.25,
+          "loaded_MPa": 250.0,
+          "unloaded_MPa": 68.75000000000003
+        },
+        {
+          "z_mm": 0,
+          "loaded_MPa": -0.0,
+          "unloaded_MPa": 0.0
+        },
+        {
+          "z_mm": 0.25,
+          "loaded_MPa": -250.0,
+          "unloaded_MPa": -68.75000000000003
+        },
+        {
+          "z_mm": 0.5,
+          "loaded_MPa": -250.0,
+          "unloaded_MPa": 112.49999999999994
+        }
+      ]
+    },
+    {
+      "moment_ratio": -1.25,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": -260.4166666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": 0.003367175148507369,
+        "residual_curvature_per_mm": 0.00039098467231689273,
+        "tip_z_mm": 0.16835875742536846,
+        "residual_tip_z_mm": 0.01954923361584464,
+        "yield_tip_scale_mm": 0.11904761904761905,
+        "surface_yielded": true
+      },
+      "profile": [
+        {
+          "z_mm": -0.5,
+          "loaded_MPa": 250.0,
+          "unloaded_MPa": -62.5
+        },
+        {
+          "z_mm": -0.25,
+          "loaded_MPa": 176.7766952966369,
+          "unloaded_MPa": 20.526695296636888
+        },
+        {
+          "z_mm": 0,
+          "loaded_MPa": -0.0,
+          "unloaded_MPa": 0.0
+        },
+        {
+          "z_mm": 0.25,
+          "loaded_MPa": -176.7766952966369,
+          "unloaded_MPa": -20.526695296636888
+        },
+        {
+          "z_mm": 0.5,
+          "loaded_MPa": -250.0,
+          "unloaded_MPa": 62.5
+        }
+      ]
+    },
+    {
+      "moment_ratio": -1,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": -208.33333333333334,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": 0.002380952380952381,
+        "residual_curvature_per_mm": 0.0,
+        "tip_z_mm": 0.11904761904761905,
+        "residual_tip_z_mm": 0.0,
+        "yield_tip_scale_mm": 0.11904761904761905,
+        "surface_yielded": false
+      },
+      "profile": [
+        {
+          "z_mm": -0.5,
+          "loaded_MPa": 250.0,
+          "unloaded_MPa": 0.0
+        },
+        {
+          "z_mm": -0.25,
+          "loaded_MPa": 125.00000000000001,
+          "unloaded_MPa": 1.4210854715202004e-14
+        },
+        {
+          "z_mm": 0,
+          "loaded_MPa": -0.0,
+          "unloaded_MPa": 0.0
+        },
+        {
+          "z_mm": 0.25,
+          "loaded_MPa": -125.00000000000001,
+          "unloaded_MPa": -1.4210854715202004e-14
+        },
+        {
+          "z_mm": 0.5,
+          "loaded_MPa": -250.0,
+          "unloaded_MPa": 0.0
+        }
+      ]
+    },
+    {
+      "moment_ratio": -0.5,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": -104.16666666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": 0.0011904761904761906,
+        "residual_curvature_per_mm": 0.0,
+        "tip_z_mm": 0.05952380952380953,
+        "residual_tip_z_mm": 0.0,
+        "yield_tip_scale_mm": 0.11904761904761905,
+        "surface_yielded": false
+      },
+      "profile": [
+        {
+          "z_mm": -0.5,
+          "loaded_MPa": 125.00000000000001,
+          "unloaded_MPa": 1.4210854715202004e-14
+        },
+        {
+          "z_mm": -0.25,
+          "loaded_MPa": 62.50000000000001,
+          "unloaded_MPa": 7.105427357601002e-15
+        },
+        {
+          "z_mm": 0,
+          "loaded_MPa": -0.0,
+          "unloaded_MPa": 0.0
+        },
+        {
+          "z_mm": 0.25,
+          "loaded_MPa": -62.50000000000001,
+          "unloaded_MPa": -7.105427357601002e-15
+        },
+        {
+          "z_mm": 0.5,
+          "loaded_MPa": -125.00000000000001,
+          "unloaded_MPa": -1.4210854715202004e-14
+        }
+      ]
+    },
+    {
+      "moment_ratio": 0,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 0.0,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": -0.0,
+        "residual_curvature_per_mm": 0.0,
+        "tip_z_mm": -0.0,
+        "residual_tip_z_mm": 0.0,
+        "yield_tip_scale_mm": 0.11904761904761905,
+        "surface_yielded": false
+      },
+      "profile": [
+        {
+          "z_mm": -0.5,
+          "loaded_MPa": -0.0,
+          "unloaded_MPa": 0.0
+        },
+        {
+          "z_mm": -0.25,
+          "loaded_MPa": -0.0,
+          "unloaded_MPa": 0.0
+        },
+        {
+          "z_mm": 0,
+          "loaded_MPa": 0.0,
+          "unloaded_MPa": 0.0
+        },
+        {
+          "z_mm": 0.25,
+          "loaded_MPa": 0.0,
+          "unloaded_MPa": 0.0
+        },
+        {
+          "z_mm": 0.5,
+          "loaded_MPa": 0.0,
+          "unloaded_MPa": 0.0
+        }
+      ]
+    },
+    {
+      "moment_ratio": 0.5,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 104.16666666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": -0.0011904761904761906,
+        "residual_curvature_per_mm": 0.0,
+        "tip_z_mm": -0.05952380952380953,
+        "residual_tip_z_mm": 0.0,
+        "yield_tip_scale_mm": 0.11904761904761905,
+        "surface_yielded": false
+      },
+      "profile": [
+        {
+          "z_mm": -0.5,
+          "loaded_MPa": -125.00000000000001,
+          "unloaded_MPa": -1.4210854715202004e-14
+        },
+        {
+          "z_mm": -0.25,
+          "loaded_MPa": -62.50000000000001,
+          "unloaded_MPa": -7.105427357601002e-15
+        },
+        {
+          "z_mm": 0,
+          "loaded_MPa": 0.0,
+          "unloaded_MPa": 0.0
+        },
+        {
+          "z_mm": 0.25,
+          "loaded_MPa": 62.50000000000001,
+          "unloaded_MPa": 7.105427357601002e-15
+        },
+        {
+          "z_mm": 0.5,
+          "loaded_MPa": 125.00000000000001,
+          "unloaded_MPa": 1.4210854715202004e-14
+        }
+      ]
+    },
+    {
+      "moment_ratio": 1,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 208.33333333333334,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": -0.002380952380952381,
+        "residual_curvature_per_mm": 0.0,
+        "tip_z_mm": -0.11904761904761905,
+        "residual_tip_z_mm": 0.0,
+        "yield_tip_scale_mm": 0.11904761904761905,
+        "surface_yielded": false
+      },
+      "profile": [
+        {
+          "z_mm": -0.5,
+          "loaded_MPa": -250.0,
+          "unloaded_MPa": 0.0
+        },
+        {
+          "z_mm": -0.25,
+          "loaded_MPa": -125.00000000000001,
+          "unloaded_MPa": -1.4210854715202004e-14
+        },
+        {
+          "z_mm": 0,
+          "loaded_MPa": 0.0,
+          "unloaded_MPa": 0.0
+        },
+        {
+          "z_mm": 0.25,
+          "loaded_MPa": 125.00000000000001,
+          "unloaded_MPa": 1.4210854715202004e-14
+        },
+        {
+          "z_mm": 0.5,
+          "loaded_MPa": 250.0,
+          "unloaded_MPa": 0.0
+        }
+      ]
+    },
+    {
+      "moment_ratio": 1.25,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 260.4166666666667,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": -0.003367175148507369,
+        "residual_curvature_per_mm": -0.00039098467231689273,
+        "tip_z_mm": -0.16835875742536846,
+        "residual_tip_z_mm": -0.01954923361584464,
+        "yield_tip_scale_mm": 0.11904761904761905,
+        "surface_yielded": true
+      },
+      "profile": [
+        {
+          "z_mm": -0.5,
+          "loaded_MPa": -250.0,
+          "unloaded_MPa": 62.5
+        },
+        {
+          "z_mm": -0.25,
+          "loaded_MPa": -176.7766952966369,
+          "unloaded_MPa": -20.526695296636888
+        },
+        {
+          "z_mm": 0,
+          "loaded_MPa": 0.0,
+          "unloaded_MPa": 0.0
+        },
+        {
+          "z_mm": 0.25,
+          "loaded_MPa": 176.7766952966369,
+          "unloaded_MPa": 20.526695296636888
+        },
+        {
+          "z_mm": 0.5,
+          "loaded_MPa": 250.0,
+          "unloaded_MPa": -62.5
+        }
+      ]
+    },
+    {
+      "moment_ratio": 1.45,
+      "reference": {
+        "kind": "analytical_reference_not_solver_result",
+        "moment_y_Nmm": 302.0833333333333,
+        "yield_moment_Nmm": 208.33333333333334,
+        "plastic_moment_Nmm": 312.5,
+        "curvature_per_mm": -0.007529232524210408,
+        "residual_curvature_per_mm": -0.0040768515718294564,
+        "tip_z_mm": -0.3764616262105204,
+        "residual_tip_z_mm": -0.2038425785914728,
+        "yield_tip_scale_mm": 0.11904761904761905,
+        "surface_yielded": true
+      },
+      "profile": [
+        {
+          "z_mm": -0.5,
+          "loaded_MPa": -250.0,
+          "unloaded_MPa": 112.49999999999994
+        },
+        {
+          "z_mm": -0.25,
+          "loaded_MPa": -250.0,
+          "unloaded_MPa": -68.75000000000003
+        },
+        {
+          "z_mm": 0,
+          "loaded_MPa": 0.0,
+          "unloaded_MPa": 0.0
+        },
+        {
+          "z_mm": 0.25,
+          "loaded_MPa": 250.0,
+          "unloaded_MPa": 68.75000000000003
+        },
+        {
+          "z_mm": 0.5,
+          "loaded_MPa": 250.0,
+          "unloaded_MPa": -112.49999999999994
+        }
+      ]
+    }
+  ]
+}

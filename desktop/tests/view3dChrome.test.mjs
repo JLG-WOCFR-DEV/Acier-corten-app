@@ -19,8 +19,8 @@ test('theme changes the stage and leaves the scientific palette in place', () =>
   const dark = sceneChrome('dark');
   assert.notEqual(light.clear, dark.clear);
   assert.notEqual(light.grid, dark.grid);
-  assert.equal(light.clear, '#f4f4f1');
-  assert.equal(dark.clear, '#161716');
+  assert.equal(light.clear, '#ffffff');
+  assert.equal(dark.clear, '#0a0a0a');
   const before = stressColor(6, 12).toArray();
   const after = stressColor(6, 12).toArray();
   assert.deepEqual(before, after);

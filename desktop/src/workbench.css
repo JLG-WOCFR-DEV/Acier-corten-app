@@ -1,30 +1,15 @@
 /* Shared semantic foundations. Scientific palettes keep their own scales. */
 .command-help{font-size:0.9231rem;line-height:1.6;color:var(--text-secondary);margin:10px 0}
 :root{
- --surface:#f4f4f1;--surface-raised:#ffffff;--surface-muted:#e7e7e3;
- --text:#1c1d1a;--text-secondary:#5c5e58;--border:#d0d0ca;
- --action:#2c2d2a;--on-action:#f7f7f4;--warning-bg:#f4efe4;--warning-text:#6a4e12;
- --danger-bg:#f8e8e4;--danger-text:#8a3324;--focus:#2f5f88;
- --popover:var(--surface-raised);--popover-foreground:var(--text);--foreground:var(--text);--background:var(--surface);
- --muted:var(--surface-muted);--muted-foreground:var(--text-secondary);--accent:var(--surface-muted);--accent-foreground:var(--text);
- --primary:var(--action);--primary-foreground:var(--on-action);--secondary:var(--surface-muted);--secondary-foreground:var(--text);
- --destructive:var(--danger-text);--ring:var(--focus);--input:var(--border);
  --font-small:0.9231rem;--font-body:1rem;--font-title:1.3846rem;
  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;
- color:var(--text);background:var(--surface);color-scheme:light
-}
-html.dark{
- --surface:#161716;--surface-raised:#222320;--surface-muted:#2a2b27;
- --text:#eceae4;--text-secondary:#b4b2a8;--border:#3a3b36;
- --action:#eceae4;--on-action:#1c1d1a;--warning-bg:#3a3220;--warning-text:#f0d7a0;
- --danger-bg:#3a2420;--danger-text:#f0b2a6;--focus:#8eb4d4;
- color:var(--text);background:var(--surface);color-scheme:dark
+ color:var(--text);background:var(--surface)
 }
 .app button.primary{background:var(--action);border-color:var(--action);color:var(--on-action)}
 .app :is(button,input,select,summary,[role=separator]):focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.app :is(.helper,.check,.field>span,.field small,.eyebrow,.section-heading,.dimension,.axis,.axis small,.metrics span,.project-location span,.project-location small,.brand small,.project-title small,.statusbar,.finding small,.quiet-state,.scope-note strong,.scope-note p,dt,dd,.history-row small,.tabs button,.panel-tabs button,.preview-banner){color:var(--text-secondary)}
+.app :is(.helper,.check,.field>span,.field small,.eyebrow,.section-heading,.dimension,.axis,.axis small,.metrics span,.project-location span,.project-location small,.brand small,.project-title small,.statusbar,.finding small,.quiet-state,.scope-note strong,.scope-note p,dt,.history-row small,.tabs button,.panel-tabs button){color:var(--text-secondary)}
 .app :is(.helper,.field>span,.check,.field small,.history-row small,.project-location small,.metrics span,.statusbar,.dimension,.eyebrow,.section-heading,.scope-note p,.view3d-note,.stress-legend p){font-size:var(--font-small)}
-.app .badge{font-size:0.8462rem;color:var(--text-secondary);background:var(--surface-muted);border-color:var(--border)}
+.app .badge{font-size:0.8462rem;color:var(--secondary-foreground);background:var(--surface-muted);border-color:var(--border)}
 .app .badge.warning{color:var(--warning-text);background:var(--warning-bg)}
 .app .badge.danger,.app .error{color:var(--danger-text);background:var(--danger-bg)}
 .app dl{font-size:var(--font-small);gap:12px 8px}.app h2{font-size:var(--font-title)}
@@ -84,13 +69,13 @@ html.dark{
 .is-workbench .view3d,.is-workbench .canvas-area{overflow-x:hidden}
 
 /* Selected result identity remains visible even when WebGL is unavailable. */
-.result-context {margin:0 0 10px;padding:8px 12px;background:var(--surface-muted,#e9ece3);color:var(--text-primary,#303a31);font-size:12px;line-height:1.5;overflow-wrap:anywhere;flex-shrink:0}
+.result-context {margin:0 0 10px;padding:8px 12px;background:var(--surface-muted);color:var(--text);font-size:12px;line-height:1.5;overflow-wrap:anywhere;flex-shrink:0}
 .result-context.is-old {background:var(--warning-bg);color:var(--text);border-left:3px solid var(--warning-text)}
 .result-identifier {overflow-wrap:anywhere}
 
-.result-plan {display:flex;flex-direction:column;align-items:center;min-height:160px;flex:1;gap:12px;padding:12px;background:#fffefb;overflow:hidden}
+.result-plan {display:flex;flex-direction:column;align-items:center;min-height:160px;flex:1;gap:12px;padding:12px;background:var(--drawing-background);overflow:hidden}
 .result-plan svg {display:block;flex:1;min-height:0;max-width:100%;width:100%}
-.result-plan p,.result-plan-dimensions {margin:0;font-size:12px;line-height:1.5;color:#53614e;text-align:center;flex-shrink:0}
+.result-plan p,.result-plan-dimensions {margin:0;font-size:12px;line-height:1.5;color:var(--drawing-muted-foreground);text-align:center;flex-shrink:0}
 
 .view-switch button.selected:hover:not(:disabled) {background:var(--action);color:var(--on-action)}
 
@@ -112,7 +97,7 @@ html.dark{
 .app .variant-layout .field small{color:var(--text-secondary)}
 .variant-identity{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:8px 16px;margin:8px 0 14px;padding:10px 12px;background:var(--surface-muted);border:1px solid var(--border);border-radius:6px}
 .variant-identity div{min-width:0}
-.variant-identity dt{margin:0;text-align:left;color:var(--text-secondary);font-size:11px}
+.app .variant-identity dt{margin:0;text-align:left;color:var(--secondary-foreground);font-size:11px}
 .variant-identity dd{margin:2px 0 0;text-align:left;color:var(--text);font-size:13px;overflow-wrap:anywhere}
 .variant-view{min-width:0}.variant-view h3{font-size:14px;color:var(--text);margin:8px 0}
 .app .variant-curve p{font-size:12px;color:var(--text-secondary)}.app .variant-curve svg{height:150px;color:var(--text)}
@@ -165,3 +150,29 @@ html.dark{
  .app.is-workbench .panel-resize{display:none}
  .app .topbar,.app .shell-nav,.app .preview-banner,.app .statusbar{flex-shrink:0}
 }
+
+/* Pair selected and notice surfaces with their own foreground, including nested labels. */
+.app .panel-tabs button.selected{background:var(--accent);color:var(--accent-foreground);border-color:var(--border)}
+.app .history-row.selected small{color:var(--accent-foreground)}
+.app .preview-banner{background:var(--muted);color:var(--foreground)}
+.app .scope-note :is(strong,p){color:var(--foreground)}
+
+.app .settings-recovery :is(.helper,summary){color:var(--foreground)}
+.app button:hover:not(:disabled) :is(small,em){color:inherit}
+[data-slot=dropdown-menu-item]:is([data-highlighted],:focus){background:var(--accent);color:var(--accent-foreground)}
+[data-slot=dropdown-menu-item]:is([data-highlighted],:focus) .shell-reason{color:inherit}
+.export-readiness{margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-raised)}
+.export-readiness .helper{margin:10px 0}
+.export-actions{display:grid;gap:8px}
+.bridge-plan{padding-left:20px;font-size:11px;line-height:1.8;color:var(--text-secondary);overflow-wrap:anywhere}
+.bridge-plan li{margin:6px 0}
+.app .form-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.app .form-pair.action-pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr))}
+.correction-differences,.correction-delta {position:absolute;inset:0;pointer-events:none}
+.correction-delta {mask-size:100% 100%;mask-repeat:no-repeat;mask-position:center}
+.correction-delta.added {background:#2563eb}
+.correction-delta.removed {background:#b91c1c}
+.difference-legend {color:var(--foreground);font-size:.8rem;display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 1rem}
+.difference-legend span::before {content:'';display:inline-block;width:.8em;height:.8em;margin-right:.35em;border:1px solid var(--foreground)}
+.difference-legend span:first-child::before {background:#2563eb}
+.difference-legend span:nth-child(2)::before {background:#b91c1c}

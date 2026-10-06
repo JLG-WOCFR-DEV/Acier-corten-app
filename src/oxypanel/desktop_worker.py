@@ -27,6 +27,15 @@ def dispatch(request):
         raise InputError('Opération texte requise', code='schema')
     emit('progress',{'stage':operation,'message':'Traitement : '+str(operation)})
     if operation=='doctor':return diagnose()
+    if operation in ('check_generated_svg', 'create_generated_svg_draft'):
+        from . import cutting_workflow
+        if operation == 'check_generated_svg':
+            return cutting_workflow.check_svg(request.get('svg'), request.get('spec'))
+        return cutting_workflow.create_svg_draft(request.get('svg'), request.get('spec'), request.get('prompt'),
+                                                repair_disconnected=request.get('repair_disconnected', False),description=request.get('description',''))
+    if operation=='resume_cutting_workflow':
+        from .cutting_workflow import resume_workflow
+        return resume_workflow(request['path'])
     if operation == 'export_project_comparison':
         from .project_comparison_package import export_package
         return export_package(request.get('left'), request.get('right'), request.get('destination'))
@@ -80,6 +89,18 @@ def dispatch(request):
             raise InputError('study : booléen requis', code='schema')
         return projects.calculate_project(request['path'],request['panel'],request['solver'],request.get('study',True),lambda data:emit('progress',data))
     if operation=='export_review':return projects.export_review(request['path'],request['destination'])
+    if operation=='export_cutting_package':
+        from .cutting_package import export_package
+        return export_package(request['path'],request['destination'],request.get('expected_revision'),request.get('quantity',1))
+    if operation in ('export_panel_dxf','export_panel_svg'):
+        from .panel_export import export_dxf, export_svg
+        export = export_dxf if operation=='export_panel_dxf' else export_svg
+        return export(request['path'], request['panel'], request['destination'], request.get('expected_revision'))
+    if operation in ('suggest_bridge','suggest_bridges'):
+        from .corrections import suggest_bridge
+        return suggest_bridge(request['path'], request['panel'], center=request.get('center'),
+                              width_mm=request.get('width_mm'), expected_revision=request.get('expected_revision'),
+                              all_islands=operation=='suggest_bridges')
     if operation in ('load_workshop_profile','save_workshop_profile'):
         from . import workshop_profile
         projects.load(request['path'])

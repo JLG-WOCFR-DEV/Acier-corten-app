@@ -64,6 +64,7 @@ export function toolEntries(input: {native: boolean; busy: boolean; hasProject: 
     {group: 'diagnostic', id: 'machine-capabilities', label: 'Capacités de la machine', enabled: true, reason: ''},
     {group: 'diagnostic', id: 'debug-log', label: 'Journal de débogage', enabled: true, reason: ''},
     {group: 'atelier', id: 'commands', label: 'Toutes les commandes', enabled: true, reason: ''},
+    {group: 'atelier', id: 'cutting-prompt', label: 'Créer un motif avec ChatGPT', enabled: !input.busy, reason: input.busy ? BUSY : ''},
     {group: 'atelier', id: 'open-project', label: 'Ouvrir un projet', enabled: input.native && !input.busy, reason: gate},
     {group: 'atelier', id: 'workshop-profile', label: 'Profil atelier', enabled: input.native && !input.busy && input.hasProject, reason: gate || (!input.hasProject ? NEED_PROJECT : '')},
     {group: 'atelier', id: 'export-review', label: 'Exporter la revue', enabled: input.native && !input.busy && input.usable, reason: gate || (!input.usable ? NEED_ANALYSIS : '')},

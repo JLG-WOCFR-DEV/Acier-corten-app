@@ -275,6 +275,8 @@ def _analyze_project(root):
     target=root/'revisions'/identifier
     process(local_file(root,project['source']['path']),target,strict(Settings,project['settings']),
             threshold=project['raster']['threshold'],invert=project['raster']['invert'])
+    from .cutting_workflow import apply_project_brief
+    apply_project_brief(root, target, project)
     revision={'id':identifier,'directory':str(target.relative_to(root)),'created_utc':stamp(),
               'settings':project['settings'],'raster':project['raster'],'source_sha256':project['source']['sha256'],
               'report_sha256':file_digest(target/'report.json')}

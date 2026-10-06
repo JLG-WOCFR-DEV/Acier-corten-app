@@ -13,8 +13,8 @@ const fmt = (value: number) => new Intl.NumberFormat('fr-FR', {maximumSignifican
 
 /** Same surface tokens as the atelier. Axis colors stay X red, Y green, Z blue. */
 export function sceneChrome(theme: ResolvedTheme): SceneChrome {
-  if (theme === 'dark') return {clear: '#161716', grid: '#3a3b36', sky: '#d8d6ce', ground: '#2a2b27'};
-  return {clear: '#f4f4f1', grid: '#d0d0ca', sky: '#ffffff', ground: '#c8c6be'};
+  if (theme === 'dark') return {clear: '#0a0a0a', grid: '#262626', sky: '#d8d6ce', ground: '#2a2b27'};
+  return {clear: '#ffffff', grid: '#e5e5e5', sky: '#ffffff', ground: '#c8c6be'};
 }
 
 export function resolvedSceneTheme(className: string): ResolvedTheme {

@@ -3,13 +3,14 @@ from pathlib import Path
 import uuid
 from shapely import wkt, affinity
 from shapely.geometry import Point, LineString, Polygon, box
-from shapely.ops import unary_union
+from shapely.ops import unary_union, nearest_points
 from . import projects
-from .geometry import analyze, polygons
+from .geometry import polygons
 from .model import InputError
 from .mechanical_case import number, read_json, write_json, file_digest, strict
 from .model import Settings
 from .svg import write_svg
+from .cutting_workflow import analyze_project_geometry
 
 
 def position(value,settings):
@@ -20,7 +21,19 @@ def position(value,settings):
 def transform_panel(geometry, settings, operation, parameters):
     """Change one panel in its own plane. Plate thickness is not an input."""
     bounds=box(0,0,settings.panel_width_mm,settings.panel_height_mm)
-    if operation=='simplify_contours':
+    if operation=='bridge_group':
+        bridges=parameters.get('bridges')
+        if not isinstance(bridges,list) or not 1<=len(bridges)<=64:
+            raise InputError('Une proposition groupée contient de 1 à 64 ponts.')
+        changed=geometry
+        for bridge in bridges:
+            if not isinstance(bridge,dict) or set(bridge)!={'start','end','width_mm'}:
+                raise InputError('Paramètres de pont groupé incomplets ou inconnus.')
+            next_geometry=transform_panel(changed,settings,'bridge',bridge)
+            if len(polygons(next_geometry))>=len(polygons(changed)):
+                raise InputError('Chaque pont du groupe doit relier des pièces distinctes.')
+            changed=next_geometry
+    elif operation=='simplify_contours':
         tolerance=number(parameters.get('tolerance_mm'),'tolérance de simplification',.001,.15)
         changed=geometry.simplify(tolerance,preserve_topology=True)
         topology=lambda g:sorted(len(p.interiors) for p in polygons(g))
@@ -79,17 +92,88 @@ def preview(root, panel, operation, parameters):
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         svg = write_svg(Path(tmp)/'preview.svg', changed, settings.panel_width_mm, settings.panel_height_mm)
-    before, after = analyze(geometry, settings), analyze(changed, settings)
+    before, after = analyze_project_geometry(_root,geometry,settings), analyze_project_geometry(_root,changed,settings)
     return {'schema_version':1,'purpose':'transient_preview_not_a_revision','base_revision':revision['id'],
             'change_metrics':change_metrics(geometry,changed),
             'panel':panel,'operation':operation,'parameters':parameters,'difference_area_mm2':difference,
             'added_metal_mm2':changed.difference(geometry).area,'removed_metal_mm2':geometry.difference(changed).area,
-            'before':before,'after':after,'preview_svg':svg,'persisted':False}
+            'before':before,'after':after,'preview_svg':svg,**difference_layers(geometry,changed,settings),'persisted':False}
+
+
+def difference_layers(before,after,settings):
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        added=write_svg(Path(tmp)/'added.svg',after.difference(before),settings.panel_width_mm,settings.panel_height_mm)
+        removed=write_svg(Path(tmp)/'removed.svg',before.difference(after),settings.panel_width_mm,settings.panel_height_mm)
+    return {'added_svg':added,'removed_svg':removed}
 
 
 def propose(root,panel,operation,parameters):
     with projects.project_writer(root):
         return _propose(root, panel, operation, parameters)
+
+
+def _bridge_parameters(geometry, settings, center, width_mm):
+    # Match analyze()'s stable choice of the main piece, including equal areas.
+    pieces = sorted(polygons(geometry), key=lambda p: p.area)
+    if len(pieces) < 2:
+        raise InputError('Aucun îlot détaché à relier sur ce panneau.')
+    island = pieces[0]
+    if center is not None:
+        point = Point(position(center, settings))
+        matches = [p for p in pieces[:-1] if p.covers(point)]
+        if len(matches) != 1:
+            raise InputError('Choisissez un point dans un îlot détaché, hors de la pièce principale.')
+        island = matches[0]
+    width = number(settings.ligament_alert_mm if width_mm is None else width_mm,
+                   'largeur de pont', .01, min(settings.panel_width_mm, settings.panel_height_mm)/4)
+    inner_island = island.buffer(-width/2)
+    if inner_island.is_empty:
+        raise InputError('Une des pièces est trop étroite pour ancrer ce pont ; épaississez le métal ou préparez une correction manuelle.')
+    # Prefer the nearest piece which can actually receive a full-width anchor.
+    candidates = [(p, p.buffer(-width/2)) for p in pieces if p is not island]
+    candidates = [(p, inset) for p, inset in candidates if not inset.is_empty]
+    if not candidates:
+        raise InputError('Une des pièces est trop étroite pour ancrer ce pont ; épaississez le métal ou préparez une correction manuelle.')
+    target, inner_target = min(candidates, key=lambda row: (island.distance(row[0]), -row[0].area, row[0].bounds))
+    # Boundary endpoints at a corner can leave a half-width neck: embed both ends.
+    start, end = nearest_points(inner_island, inner_target)
+    parameters = {'start': list(start.coords[0]), 'end': list(end.coords[0]), 'width_mm': width}
+    changed = transform_panel(geometry, settings, 'bridge', parameters)
+    if len(polygons(changed)) >= len(pieces):
+        raise InputError('Le pont proposé ne relie pas les pièces ; placez ses extrémités manuellement.')
+    return parameters, changed
+
+
+def suggest_bridge(root, panel, *, center=None, width_mm=None, expected_revision=None, all_islands=False):
+    """Prepare, but never apply, one bridge or a bounded group of bridges."""
+    with projects.project_writer(root):
+        root, project = projects.load(root)
+        revision, folder, report = projects.active(root, project)
+        if expected_revision is not None and expected_revision != revision['id']:
+            raise InputError('Le dessin a changé : actualisez les observations avant de proposer un pont.')
+        if type(panel) is not int or not 1 <= panel <= len(report['panels']):
+            raise InputError('Panneau inconnu')
+        settings = strict(Settings, project['settings'])
+        geometry = wkt.loads((folder/f'panel-{panel:02d}.wkt').read_text())
+        if type(all_islands) is not bool:
+            raise InputError('all_islands : booléen requis.')
+        if not all_islands:
+            parameters, _ = _bridge_parameters(geometry, settings, center, width_mm)
+            return _propose(root, panel, 'bridge', parameters)
+        if center is not None:
+            raise InputError('Un groupe de ponts vise tous les îlots, sans point de sélection.')
+        count = len(polygons(geometry))
+        if count < 2:
+            raise InputError('Aucun îlot détaché à relier sur ce panneau.')
+        if count > 65:
+            raise InputError('Plus de 64 îlots : simplifiez le motif ou corrigez-le par étapes.')
+        bridges = []
+        while len(polygons(geometry)) > 1:
+            parameters, geometry = _bridge_parameters(geometry, settings, None, width_mm)
+            bridges.append(parameters)
+        # A failure above leaves no partial proposal, source change or revision.
+        return _propose(root, panel, 'bridge_group', {'bridges': bridges})
 
 
 def _propose(root,panel,operation,parameters):
@@ -101,10 +185,10 @@ def _propose(root,panel,operation,parameters):
           'change_metrics':change_metrics(geometry,changed),
           'panel':panel,'operation':operation,'parameters':parameters,'difference_area_mm2':difference,
           'added_metal_mm2':changed.difference(geometry).area,'removed_metal_mm2':geometry.difference(changed).area,
-          'before':analyze(geometry,settings),'after':analyze(changed,settings),'geometry_sha256':file_digest(dest/'geometry.wkt'),
+          'before':analyze_project_geometry(root,geometry,settings),'after':analyze_project_geometry(root,changed,settings),'geometry_sha256':file_digest(dest/'geometry.wkt'),
           'purpose':'proposal_only_not_applied'}
     write_json(dest/'proposal.json',data)
-    return {**data,'preview_svg':(dest/'preview.svg').read_text()}
+    return {**data,'preview_svg':(dest/'preview.svg').read_text(),**difference_layers(geometry,changed,settings)}
 
 
 def apply(root,identifier):

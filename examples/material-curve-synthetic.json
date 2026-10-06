@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "kind": "MonotonicMaterialCurve",
+  "units": {
+    "stress": "MPa",
+    "strain": "1"
+  },
+  "stress_measure": "cauchy",
+  "strain_measure": "equivalent_plastic_logarithmic",
+  "grade": "MATIÈRE FICTIVE — RECETTE",
+  "delivery_state": "SYNTHÉTIQUE",
+  "source": "Exemple de recette logicielle — aucune mesure matière réelle",
+  "provenance": "synthetic",
+  "E_MPa": 210000,
+  "poisson": 0.3,
+  "thickness_range_mm": [
+    0.5,
+    10
+  ],
+  "test_orientation": "unknown",
+  "temperature_C": null,
+  "points": [
+    [
+      0,
+      250
+    ],
+    [
+      0.01,
+      275
+    ],
+    [
+      0.04,
+      320
+    ],
+    [
+      0.1,
+      360
+    ]
+  ]
+}

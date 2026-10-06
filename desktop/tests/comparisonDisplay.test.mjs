@@ -148,7 +148,7 @@ test('variant chrome follows the theme and the 2D paper stays light', () => {
   assert.equal(variant.includes('#985236'), false);
   assert.match(variant, /var\(--surface\)/);
   assert.match(variant, /var\(--surface-raised\)/);
-  assert.match(workbench, /\.result-plan \{[^}]*#fffefb/);
+  assert.match(workbench, /\.result-plan \{[^}]*var\(--drawing-background\)/);
   assert.equal(panel.includes('#985236'), false);
   assert.equal(panel.includes('stroke="#985236"'), false);
   assert.equal(/filter\s*:\s*invert/.test(workbench), false);

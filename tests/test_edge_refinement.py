@@ -31,9 +31,10 @@ def test_refinement_is_nested_and_retains_inner_mesh_and_physical_load(level,num
 def test_resource_extension_is_explicit_and_bounded():
     with pytest.raises(InputError):mesh_and_load((16,16,6),4.)
     assert len(mesh_and_load((16,16,6),4.,element_limit=1536)['elements'])==1536
-    # PRO92 permits an explicit 2,592-element thickness diagnostic; the default
-    # remains bounded separately above, and anything beyond that cap is refused.
-    for bad in (True,0,2593,1000000):
+    # The combined diagnostic permits an explicit 5,408-element budget; the
+    # default remains bounded separately above, and a larger budget is refused.
+    assert len(mesh_and_load((4,4,2),4.,element_limit=5408)['elements'])==32
+    for bad in (True,0,5409,1000000):
         with pytest.raises(InputError):mesh_and_load((4,4,2),4.,element_limit=bad)
     for bad in (-1,3,True):
         with pytest.raises(InputError):edge_refined_topology(bad)

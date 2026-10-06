@@ -19,7 +19,7 @@ export default function CorrectionOverlay({width,height,panel,path,correction,po
  }
  useEffect(()=>()=>{window.clearTimeout(timer.current);queue.current=invalidate(queue.current);},[]);
  useEffect(()=>{if(queue.current.context===context)return;drop();queue.current=invalidate(queue.current,context);},[context]);
- useEffect(()=>{if(busy)drop('Calcul en cours : le geste est annulé.');},[busy]);
+ useEffect(()=>{if(busy)drop(draft?'Opération en cours : le geste est annulé.':'');},[busy]);
  useEffect(()=>{
   if(!draft)return;
   function onKey(event:KeyboardEvent){if(event.key==='Escape'){event.preventDefault();drop('Geste annulé.');}}
@@ -40,7 +40,7 @@ export default function CorrectionOverlay({width,height,panel,path,correction,po
   });
  }
  function schedule(value:Data){
-  if(!native||busy){setNote(native?'Calcul en cours : aperçu différé.':'Aperçu disponible dans l’application native.');return;}
+  if(!native||busy){setNote(native?'Opération en cours : aperçu différé.':'Aperçu disponible dans l’application native.');return;}
   window.clearTimeout(timer.current);
   timer.current=window.setTimeout(()=>{
     const queued=enqueue(queue.current,context,value);queue.current=queued.queue;

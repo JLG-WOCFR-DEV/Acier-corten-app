@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="300mm" viewBox="0 0 200 300">
+  <title>Arbre relié à une bordure — exemple de contrôle, seuils atelier à confirmer</title>
+  <rect width="200" height="300" fill="black"/>
+  <rect x="20" y="20" width="160" height="260" fill="white"/>
+  <path fill="black" fill-rule="evenodd" d="M 94 280 L 106 280 L 106 185 L 170 105 L 158 97 L 106 160 L 106 110 L 143 62 L 132 54 L 106 88 L 106 40 L 94 40 L 94 88 L 68 54 L 57 62 L 94 110 L 94 160 L 42 97 L 30 105 L 94 185 Z"/>
+</svg>
