@@ -38,3 +38,11 @@ Build et reçu concordants, worker doctor/list_drafts réussis. [Résultats nati
 Résultats après correction B1 : **950 tests Python réussis, 1 ignoré, 16 désélectionnés** ; **10 tests Rust réussis**. Après extraction : **252 tests Node réussis**, **13 contrôles React StrictMode réussis** dans T3 et compilation TypeScript/Vite réussie. [Recette des hooks](hooks-browser-checks.json). Aucun solveur modifié ; pas de campagne mécanique. Le nouveau binaire complet sera reconstruit après les extractions et la recette responsive (C0.10/C0.11) ; le reçu C0.03 documente sa version testée antérieure.
 
 Modèle réel pour ces tâches : `gpt-6.1-sol`, effort `high`, y compris les tâches planifiées LM/SM. Aucune commutation de modèle ou revue indépendante simulée.
+
+## C0.09 — extraction des vues
+
+`main.tsx` passe de 2 576 à 25 lignes. `App.tsx` conserve les commandes et le shell ; `views/` contient Library, Geometry (paramètres et inspection), Mechanics, Results (contexte et historique), Variants et l’aperçu commun. Field et les fonctions de présentation sont partagés dans `workbench/`. Les vues ne réimportent ni App ni main ; aucun cycle ajouté. Les enregistrements dynamiques du worker conservent leur type `WorkerData`, tandis que les setters, rappels et contrats de présentation sont explicites.
+
+[Huit comparaisons AST](views-equivalence.json) confirment le contenu et les actions des blocs extraits et des deux vues déjà autonomes. Les assertions TypeScript sans effet runtime sont retirées pour cette comparaison ; les chemins d’imports sont redirigés. 252 tests Node et build TypeScript/Vite réussis. [32 contrôles du véritable App](views-browser-checks.json) vérifient recherche, saisie conservée entre vues, abandon, paramètres mécaniques, résultats/historique, canvas 3D, variantes et retour bibliothèque/projet. Le projet est la démonstration ; aucun solveur ou export natif lancé dans cette recette navigateur.
+
+Écart au séquencement prévu : les blocs de vues ont été déplacés au même point de contrôle, puis comparés séparément par AST et parcourus dans le navigateur. Les captures T3 avant/après ont échoué avec `PreviewAutomationExecutionError`, malgré réinitialisation du preview ; elles ne sont pas prétendues réalisées. La recette native de C0.10/C0.11 complète cette preuve.

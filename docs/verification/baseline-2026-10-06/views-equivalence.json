@@ -1,0 +1,16 @@
+{
+  "date": "2026-10-07",
+  "source_commit": "29ef61b",
+  "checks": [
+    "GeometryParameters",
+    "GeometryInspection",
+    "MechanicsParameters",
+    "ResultsParameters",
+    "ResultsInspection",
+    "WorkbenchPreview",
+    "LibraryView",
+    "VariantsView"
+  ],
+  "passed": 8,
+  "method": "Normalized Babel/React JSX AST, comments/positions/type annotations omitted. The only non-null assertion is erased. Existing Library/Variants bodies unchanged apart from component names; imports redirected."
+}

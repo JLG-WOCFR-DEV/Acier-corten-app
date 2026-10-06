@@ -141,7 +141,7 @@ test('a project export copies the two displayed calculations', () => {
 test('variant chrome follows the theme and the 2D paper stays light', () => {
   const style = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
   const workbench = readFileSync(new URL('../src/workbench.css', import.meta.url), 'utf8');
-  const panel = readFileSync(new URL('../src/VariantStudyPanel.tsx', import.meta.url), 'utf8');
+  const panel = readFileSync(new URL('../src/views/VariantsView.tsx', import.meta.url), 'utf8');
   const variant = style.slice(style.search(/\.variant-layout\s*\{/), style.search(/@media\s*\(max-width:\s*1100px\)\s*\{\s*\.variant-layout/));
   assert.equal(variant.includes('#f7f6f1'), false);
   assert.equal(variant.includes('#fffefb'), false);

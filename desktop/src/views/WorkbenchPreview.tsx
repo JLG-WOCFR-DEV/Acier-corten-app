@@ -1,0 +1,341 @@
+import type { ReactNode } from 'react';
+import type { Data, Setter, CorrectionPoints } from '../workbench/types';
+import type { ResultPresentation } from '../resultPresentation';
+import type { ViewData } from '../plateGeometry';
+import type { Motif } from '../motifCatalog';
+import { Suspense } from 'react';
+import { historyReason } from '../cancellationDisplay';
+import CorrectionOverlay from '../CorrectionOverlay';
+import { motifImage } from '../motifLibrary';
+import { resultContext } from '../sessionState';
+import ResultDrawing from '../ResultDrawing';
+import View3DBoundary from '../View3DBoundary';
+import { number, runStatus, svgImage } from '../workbench/display';
+import { lazy } from 'react';
+const Plate3D = lazy(() => import('../Plate3D'));
+type WorkbenchPreviewProps = {
+  mode: string;
+  proposal: Data | null | undefined;
+  showProposal: boolean;
+  data: Data;
+  unsaved: boolean;
+  settings: Data;
+  panel: number;
+  setPanel: Setter<number>;
+  setFinding: Setter<Data | null>;
+  view: string;
+  setView: Setter<string>;
+  latest: Data | null | undefined;
+  summary: ResultPresentation;
+  unfinished: boolean;
+  visibleScene: { key: string; data: ViewData } | null;
+  sceneError: string;
+  retrySceneButton: ReactNode;
+  sceneKey: string;
+  mechanics: Data;
+  drawn: Data;
+  selected: Data | null | undefined;
+  catalogueSource: Motif | undefined;
+  showDifferences: boolean;
+  differences: Data | null | undefined;
+  finding: Data | null | undefined;
+  correctionsOpen: boolean;
+  correction: string;
+  points: CorrectionPoints;
+  native: boolean;
+  busy: boolean;
+  setLivePreview: Setter<Data | null>;
+  setPoints: Setter<CorrectionPoints>;
+  perform: (payload: Data) => Promise<Data | undefined>;
+  setProposal: Setter<Data | null>;
+  setShowProposal: Setter<boolean>;
+};
+export function WorkbenchPreview({
+  mode,
+  proposal,
+  showProposal,
+  data,
+  unsaved,
+  settings,
+  panel,
+  setPanel,
+  setFinding,
+  view,
+  setView,
+  latest,
+  summary,
+  unfinished,
+  visibleScene,
+  sceneError,
+  retrySceneButton,
+  sceneKey,
+  mechanics,
+  drawn,
+  selected,
+  catalogueSource,
+  showDifferences,
+  differences,
+  finding,
+  correctionsOpen,
+  correction,
+  points,
+  native,
+  busy,
+  setLivePreview,
+  setPoints,
+  perform,
+  setProposal,
+  setShowProposal,
+}: WorkbenchPreviewProps) {
+  return (
+    <section className="canvas-area">
+      <div className="canvas-toolbar">
+        <div>
+          <span className="eyebrow">
+            {mode === 'results'
+              ? 'EXAMEN DES RÉSULTATS'
+              : mode === 'geometry' && proposal && showProposal
+                ? 'PROPOSITION NON APPLIQUÉE'
+                : 'APERÇU DU MÉTAL'}
+          </span>
+          <h2>{data.project.name}</h2>
+        </div>
+        <span className={'badge ' + (data.project.dirty || unsaved ? 'warning' : 'neutral')}>
+          {unsaved ? 'Réglages non enregistrés' : data.project.dirty ? 'Analyse à refaire' : 'Révision conservée'}
+        </span>
+      </div>
+      <div className="scene-tools">
+        <div className="panel-tabs" role="group" aria-label="Panneau affiché">
+          {Array.from({ length: settings.panels }, (_, i) => (
+            <button
+              className={panel === i + 1 ? 'selected' : ''}
+              aria-pressed={panel === i + 1}
+              key={i}
+              onClick={() => {
+                setPanel(i + 1);
+                setFinding(null);
+              }}
+            >
+              Panneau {String(i + 1).padStart(2, '0')}
+            </button>
+          ))}
+        </div>
+        <div className="view-switch" role="group" aria-label="Type de vue">
+          <button
+            aria-pressed={view === '2d'}
+            className={view === '2d' ? 'selected' : ''}
+            onClick={() => setView('2d')}
+          >
+            Dessin 2D
+          </button>
+          <button
+            aria-pressed={view === '3d'}
+            className={view === '3d' ? 'selected' : ''}
+            onClick={() => setView('3d')}
+          >
+            3D · masse & contraintes
+          </button>
+        </div>
+      </div>
+
+      {mode === 'results' && latest && (
+        <p
+          className={'result-context ' + (summary.current ? '' : 'is-old')}
+          role="status"
+          data-result="f07"
+          data-calculation={summary.id ?? ''}
+          data-freshness={summary.freshness}
+          data-displacement={summary.displacementMm ?? ''}
+          data-thickness={summary.thicknessMm ?? ''}
+        >
+          Calcul {summary.id} · révision {summary.revision ?? 'non renseignée'} ·{' '}
+          {resultContext(!!latest.current, unsaved).long}.
+          {!summary.current && ' Les valeurs conservées ne décrivent pas les réglages actuels.'}
+        </p>
+      )}
+      {unfinished ? (
+        <div className="quiet-state" role="status" data-cancellation="f08">
+          <p>
+            Cette tentative n’a pas de carte de contraintes. {historyReason(latest) || runStatus(latest!)}. Choisissez
+            un calcul terminé dans l’historique pour retrouver sa carte.
+          </p>
+        </div>
+      ) : view === '2d' && mode === 'results' && latest ? (
+        visibleScene ? (
+          <ResultDrawing data={visibleScene.data} />
+        ) : (
+          <div className="view3d-loading" role="status">
+            {sceneError || 'Chargement du contour du calcul sélectionné…'}
+            {retrySceneButton}
+          </div>
+        )
+      ) : view === '3d' ? (
+        visibleScene ? (
+          <View3DBoundary key={sceneKey} onExit={() => setView('2d')}>
+            <Suspense fallback={<div className="view3d-loading">Chargement du rendu 3D…</div>}>
+              <Plate3D
+                key={sceneKey}
+                data={visibleScene.data}
+                unsaved={unsaved}
+                materialName={mechanics.material?.name ?? ''}
+                showContextWarning={!(mode === 'results' && latest)}
+                onExit={() => setView('2d')}
+              />
+            </Suspense>
+          </View3DBoundary>
+        ) : (
+          <div className="view3d-loading" role="status">
+            {sceneError || 'Préparation de la tôle 3D…'}
+            {retrySceneButton}
+            <button onClick={() => setView('2d')}>Revenir au dessin 2D</button>
+          </div>
+        )
+      ) : (
+        <>
+          <div className="drawing">
+            <div className="dimension horizontal">{number(drawn.panel_width_mm)} mm</div>
+            <div className="plate" style={{ aspectRatio: drawn.panel_width_mm / drawn.panel_height_mm }}>
+              {selected ? (
+                <div className="metal-preview">
+                  <img src={svgImage(selected.preview_svg)} alt={`Métal conservé du panneau ${panel}`} />
+                </div>
+              ) : catalogueSource ? (
+                <div className="metal-preview">
+                  <img src={motifImage(catalogueSource)} alt="Source du catalogue, avant analyse géométrique" />
+                  <span className="source-preview-note">Source du catalogue · analyse à effectuer</span>
+                </div>
+              ) : (
+                <div className="empty-preview">
+                  Analyser le motif
+                  <br />
+                  pour afficher le métal
+                </div>
+              )}
+              {showDifferences && differences && (
+                <div className="correction-differences" aria-label="Surfaces modifiées par la correction">
+                  {[
+                    ['added_svg', 'added'],
+                    ['removed_svg', 'removed'],
+                  ].map(
+                    ([key, kind]) =>
+                      differences[key] && (
+                        <div
+                          key={key}
+                          className={'correction-delta ' + kind}
+                          style={{ maskImage: `url("${svgImage(differences[key])}")` }}
+                        />
+                      ),
+                  )}
+                </div>
+              )}
+              {mode === 'mechanics' && (
+                <svg className="overlay" viewBox={`0 0 ${drawn.panel_width_mm} ${drawn.panel_height_mm}`}>
+                  <path
+                    d={
+                      mechanics.support === 'clamped_bottom'
+                        ? `M0 ${drawn.panel_height_mm}H${drawn.panel_width_mm}`
+                        : `M0 0H${drawn.panel_width_mm}V${drawn.panel_height_mm}H0Z`
+                    }
+                    stroke="#346b8f"
+                    fill="none"
+                    strokeDasharray="12 8"
+                    strokeWidth={drawn.panel_width_mm / 80}
+                  />
+                </svg>
+              )}
+              {finding?.position_mm && (
+                <svg className="overlay" viewBox={`0 0 ${drawn.panel_width_mm} ${drawn.panel_height_mm}`}>
+                  <circle
+                    cx={finding.position_mm[0]}
+                    cy={finding.position_mm[1]}
+                    r={drawn.panel_width_mm / 30}
+                    fill="#f4b04e88"
+                    stroke="#f5a623"
+                    strokeWidth={drawn.panel_width_mm / 150}
+                  />
+                </svg>
+              )}
+              {mode === 'geometry' &&
+                correctionsOpen &&
+                !['simplify_contours', 'bridge_group'].includes(correction) &&
+                selected && (
+                  <CorrectionOverlay
+                    width={drawn.panel_width_mm}
+                    height={drawn.panel_height_mm}
+                    panel={panel}
+                    path={data.path}
+                    correction={correction}
+                    points={points}
+                    bridgeWidth={points.width}
+                    radius={points.radius}
+                    amount={points.amount}
+                    native={native}
+                    busy={busy}
+                    onPreview={setLivePreview}
+                    onPoints={(next) => setPoints((current) => ({ ...current, ...next }))}
+                    onCommit={(parameters) => {
+                      setLivePreview(null);
+                      void perform({
+                        operation: 'propose_correction',
+                        path: data.path,
+                        panel,
+                        correction,
+                        parameters,
+                      }).then((value) => {
+                        if (value) {
+                          setProposal(value);
+                          setShowProposal(true);
+                          setView('2d');
+                        }
+                      });
+                    }}
+                  />
+                )}
+            </div>
+            <div className="dimension vertical">{number(drawn.panel_height_mm)} mm</div>
+            <div className="axis">
+              Y ↑<br />
+              └── X →<br />
+              <small>Z ⊙</small>
+            </div>
+          </div>
+          {showDifferences && differences && (
+            <p className="difference-legend">
+              <span>Bleu : métal ajouté</span>
+              <span>Rouge : métal retiré</span> · calques d’aperçu uniquement
+            </p>
+          )}
+          {mode === 'mechanics' && (
+            <div className="load-caption">
+              <span>▬ Appui idéal en bleu</span>
+              <span>
+                {mechanics.loads.pressure_MPa >= 0 ? '⊙ +Z' : '⊗ −Z'} · {number(mechanics.loads.pressure_MPa)} MPa
+              </span>
+            </div>
+          )}
+          <div className="metrics">
+            <div>
+              <strong>{number(selected?.metrics.mass_kg)}</strong>
+              <span>kg · métal seul</span>
+            </div>
+            <div>
+              <strong>
+                {number(selected?.metrics.open_area_percent, 3)}
+                <small> %</small>
+              </strong>
+              <span>surface ajourée</span>
+            </div>
+            <div>
+              <strong>{number(selected?.metrics.holes)}</strong>
+              <span>évidements</span>
+            </div>
+            <div>
+              <strong>{number((selected?.metrics.cut_length_mm ?? NaN) / 1000, 3)}</strong>
+              <span>m · contour de coupe</span>
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
