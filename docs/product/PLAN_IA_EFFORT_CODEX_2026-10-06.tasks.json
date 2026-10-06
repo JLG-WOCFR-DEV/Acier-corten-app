@@ -64,7 +64,12 @@
       ],
       "delivery": "Reconstruire avec `scripts/build-desktop.sh`, vérifier le reçu puis lancer `scripts/start-desktop.sh`. Reprendre `docs/verification/study-transfer-2026-10-06/` : export/import du dossier complet, aperçu, remplacement et reprise après fermeture dans Tauri.",
       "checks": "Binaire et sources concordants ; worker `doctor` et `list_drafts` répondent. Import/export et refus d’un dossier incompatible vérifiés dans WebKit natif. Une fenêtre visible seule ne suffit pas à déclarer ce parcours testé.",
-      "status": "in_progress"
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/native-checks.json"
+      ],
+      "actual_model": "gpt-6.1-sol",
+      "actual_effort": "high"
     },
     {
       "id": "C0.04",
@@ -81,7 +86,7 @@
       ],
       "delivery": "Compléter `desktop_worker.py` et `tests/test_worker_errors.py` : validation explicite des entrées, erreur interne structurée, code et opération. Préserver les erreurs métier et `KeyboardInterrupt`. Diagnostiquer aussi le retour d’un worker mort sans JSON côté Rust.",
       "checks": "Requêtes sans path, JSON invalide, RuntimeError, GEOSException, BadZipFile et erreur métier ; aucun succès après erreur. Debug désactivé : pas de traceback public. Débogage : secret sentinelle absent des traces. SIGKILL/pipe fermé traités par le parent sans promesse d’émission JSON.",
-      "status": "planned"
+      "status": "in_progress"
     },
     {
       "id": "C0.05",

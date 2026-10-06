@@ -6,7 +6,7 @@ Application locale de conception de panneaux ajourés et **moteur mécanique exp
 - [Roadmap atelier du 2 octobre : reprise des motifs, calques de correction et dossier ZIP](docs/product/ROADMAP_ATELIER_2026-10-02.md)
 - [Rendu des matériaux : finitions, textures et vérifications du 2 octobre](docs/verification/materials-2026-10-02/README.md)
 - [Pliage atelier : aperçu géométrique, matrice de tests et validation à poursuivre](docs/product/ROADMAP_PLIAGE_ATELIER_2026-10-04.md)
-- [Transfert du dossier matière/outillage : export/import JSON vérifié, reconstruction native différée](docs/verification/study-transfer-2026-10-06/README.md)
+- [Transfert du dossier matière/outillage : export/import JSON vérifié dans le navigateur et Tauri Linux](docs/verification/study-transfer-2026-10-06/README.md)
 - [Roadmap détaillée IA / effort et état de chaque tâche](PLAN_EXECUTION.md)
 - [Bilan mesuré et limites restantes](BILAN_EXECUTION.md)
 - [Bilan du lot professionnel du 25 septembre et vérifications](docs/implementation/PRO67_RELEASE_REVIEW_2026-09-25.md)

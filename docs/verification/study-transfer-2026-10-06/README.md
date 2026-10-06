@@ -1,6 +1,6 @@
 # Transfert du dossier matière et outillage — 6 octobre 2026
 
-Lot implémenté et vérifié côté frontend. À la demande de l’utilisateur, arrêt après validation : reconstruction et lancement de cette version native différés.
+Lot vérifié côté frontend, puis livré en natif lors de la reprise autorisée du 6 octobre. L’arrêt initial avait différé cette dernière étape.
 
 ## Parcours
 
@@ -43,3 +43,7 @@ await (await import('/tests/materialCurve.browser.mjs')).exerciseMaterialCurveIm
 ```
 
 À la reprise : `bash scripts/build-desktop.sh`, puis `bash scripts/start-desktop.sh` et recette native du transfert. La compilation frontend seule ne remplace pas le binaire actuellement installé ou lancé.
+
+## Reprise native — C0.03
+
+Binaire reconstruit avec le script officiel, reçu vérifié (160 entrées), worker `doctor`/`list_drafts` et lancement réussis. Recette Tauri/WebKitGTK Linux x86_64 sur un panneau synthétique 200 × 300 × 3 mm : téléchargement JSON avec courbe, aperçu sans mutation, remplacement explicite des références, réouverture du dialogue et conservation locale. Un fichier de 4 mm désactive le remplacement ; annuler conserve le dossier. Les essais utilisent AT-SPI et le sélecteur GTK sous X11, sans changer la configuration d’accessibilité du bureau. macOS, Windows et Linux ARM restent non testés. [Preuves natives](../baseline-2026-10-06/native-checks.json) et [reçu](../baseline-2026-10-06/native-receipt.json).

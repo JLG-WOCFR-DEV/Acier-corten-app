@@ -1,0 +1,29 @@
+{
+  "native_runtime": "Tauri / WebKitGTK, Linux x86_64, forced X11",
+  "automation": "AT-SPI actions/text + X11 file-chooser shortcut",
+  "synthetic_stock_mm": [
+    200,
+    300,
+    3
+  ],
+  "checks": [
+    "JSON download with stock and 4-point synthetic curve",
+    "preview does not mutate current dossier",
+    "explicit replace restores grade, delivery state, certificate",
+    "dossier restored on dialog reopen and app restart",
+    "4 mm incompatible stock disables replacement",
+    "cancel import retains current dossier",
+    "doctor and list_drafts return success",
+    "build receipt matches binary and sources"
+  ],
+  "platforms_not_tested": [
+    "macOS",
+    "Windows",
+    "Linux ARM"
+  ],
+  "notes": [
+    "Earlier recent-directory selection was refused without replacing the dossier; actual existing JSON file selection succeeds.",
+    "File chooser requires completion before confirming a new path.",
+    "AT-SPI enabled only in app process; desktop accessibility configuration unchanged."
+  ]
+}

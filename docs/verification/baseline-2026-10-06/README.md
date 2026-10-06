@@ -22,3 +22,7 @@ Q0 : tests Python hors marqueurs mesh/docker/campaign, tests Node et build TypeS
 Résultat Q0 courant : **927 passed, 1 skipped, 16 deselected** (51,36 s), **236 tests Node réussis**, build réussi. `git diff --check` des fichiers suivis réussi. Le contrôle indexé des nouveaux fichiers a détecté une ligne vide terminale dans `tokens.css` ; elle a été retirée avant commit (unique modification de la baseline, sans effet CSS). Les empreintes des 214 entrées sont restées identiques pendant les vérifications.
 
 Les journaux bruts historiques sont conservés, y compris les échecs datés du dossier `pro87-grok-tests` et les espaces générés par Vite/pytest. Le contrôle indexé sans les `*.log` passe ; les espaces des logs ne sont pas corrigés pour préserver ces preuves. Sources versionnées dans `9ddc8b8` ; la documentation et les preuves constituent le commit de baseline suivant.
+
+## C0.03 — livraison native
+
+Build et reçu concordants, worker doctor/list_drafts réussis. [Résultats natifs](native-checks.json), [JSON exporté synthétique](native-export.json), [reçu](native-receipt.json) et [build](native-build.log). La recette a réellement utilisé le dialogue Tauri et le sélecteur GTK sous X11 : aperçu, remplacement, fermeture/réouverture, incompatibilité 4 mm et annulation vérifiés. La capture montre l’aperçu partiellement visible dans le dialogue défilable ; elle ne constitue pas un audit exhaustif du responsive. Aucun dossier utilisateur modifié ; projet synthétique temporaire et téléchargements de recette uniquement.

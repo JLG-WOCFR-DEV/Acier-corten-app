@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "kind": "BendingStudyTransfer",
+  "units": "mm",
+  "stock": {
+    "width_mm": 200,
+    "height_mm": 300,
+    "thickness_mm": 3
+  },
+  "study": {
+    "grade": "C0-SYNTHETIC",
+    "deliveryState": "Recette fictive",
+    "certificate": "C0-CERT-FICTIF",
+    "rolling": "unknown",
+    "edges": "",
+    "curveSource": "",
+    "cyclicSource": "",
+    "damageSource": "",
+    "method": "unknown",
+    "dieOpeningMm": null,
+    "punchRadiusMm": null,
+    "toolSource": "",
+    "minRadiusMm": null,
+    "minFlangeMm": null,
+    "limitSource": "",
+    "limitsApplicable": false,
+    "materialCurve": {
+      "schema_version": 1,
+      "kind": "MonotonicMaterialCurve",
+      "units": {
+        "stress": "MPa",
+        "strain": "1"
+      },
+      "stress_measure": "cauchy",
+      "strain_measure": "equivalent_plastic_logarithmic",
+      "grade": "MATIÈRE FICTIVE — RECETTE",
+      "delivery_state": "SYNTHÉTIQUE",
+      "source": "Exemple de recette logicielle — aucune mesure matière réelle",
+      "provenance": "synthetic",
+      "E_MPa": 210000,
+      "poisson": 0.3,
+      "thickness_range_mm": [
+        0.5,
+        10
+      ],
+      "test_orientation": "unknown",
+      "temperature_C": null,
+      "points": [
+        [
+          0,
+          250
+        ],
+        [
+          0.01,
+          275
+        ],
+        [
+          0.04,
+          320
+        ],
+        [
+          0.1,
+          360
+        ]
+      ]
+    }
+  }
+}
