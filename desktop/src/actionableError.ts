@@ -17,6 +17,8 @@ export const errorMessage=(value:unknown)=>parseError(value).message;
 export function operationIssue(value:unknown):Issue {
   const {message,code,operation}=parseError(value);
   const detail=message;
+  if(code==='internal')return {title:'Erreur interne de l’application',consequence:'Cette opération ne fournit pas de nouvelle réponse vérifiée.',next:'Consultez le journal de débogage. Rouvrez le projet pour vérifier son état avant de réessayer.',detail};
+  if(code==='worker_terminated'||code==='worker_io'||code==='worker_protocol')return {title:'Communication avec le worker interrompue',consequence:'La réussite de l’opération n’est pas confirmée.',next:'Rouvrez le projet pour vérifier son état enregistré, puis consultez le diagnostic de la machine avant de réessayer.',detail};
   if(code==='file_missing')return {title:'Fichier introuvable',consequence:'Un fichier nécessaire à cette opération est absent.',next:'Vérifiez le chemin indiqué et restaurez le fichier depuis sa source ou une sauvegarde, puis recommencez.',detail};
   if(code==='permission_denied')return {title:'Accès au fichier refusé',consequence:'L’opération ne peut pas lire ou écrire à cet emplacement.',next:'Vérifiez les droits du dossier indiqué ou choisissez un emplacement accessible.',detail};
   if(code==='future_schema')return {title:'Version du projet plus récente',consequence:'Ce format ne peut pas être ouvert par cette version.',next:'Ouvrez une copie avec une version compatible de l’application.',detail};

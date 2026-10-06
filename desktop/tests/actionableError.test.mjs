@@ -51,3 +51,13 @@ test('structured mechanical failures keep causes distinct and never override int
  }
  assert.equal(runIssue({execution_status:'failed',failure_diagnostic:{schema_version:1,code:'constructor'}}).title,'Calcul échoué');
 });
+
+
+test('internal and transport errors guide verification without claiming rollback',()=>{
+ for(const code of ['internal','worker_terminated','worker_io','worker_protocol']){
+  const issue=operationIssue(JSON.stringify({kind:'worker_error',code,operation:'analyze',message:'Opération interrompue'}));
+  assert.match(issue.next,/Rouvrez le projet/);
+  assert.doesNotMatch(issue.consequence,/nouvelle géométrie contrôlée|restauré|annulé/);
+  assert.equal(issue.detail,'Opération interrompue');
+ }
+});

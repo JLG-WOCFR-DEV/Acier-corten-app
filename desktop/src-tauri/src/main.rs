@@ -63,55 +63,72 @@ fn reap(child: &mut Child) {
     let _ = child.wait();
 }
 
-fn exchange(child: &mut Child, app: &tauri::AppHandle, payload: &serde_json::Value) -> Result<serde_json::Value, String> {
-    let mut input = child.stdin.take().ok_or("Entrée worker indisponible")?;
-    if let Err(error) = writeln!(input, "{payload}") {
+fn transport_error(message: &str, code: &str, payload: &serde_json::Value) -> String {
+    worker_error(&serde_json::json!({"message": message, "code": code, "operation": payload["operation"].as_str()}))
+}
+
+fn exchange(child: &mut Child, payload: &serde_json::Value, mut progress: impl FnMut(serde_json::Value)) -> Result<serde_json::Value, String> {
+    let mut input = match child.stdin.take() {
+        Some(input) => input,
+        None => {
+            reap(child);
+            return Err(transport_error("Entrée worker indisponible", "worker_io", payload));
+        }
+    };
+    if writeln!(input, "{payload}").is_err() {
         drop(input);
         reap(child);
-        return Err(error.to_string());
+        return Err(transport_error("Envoi de la requête au worker interrompu", "worker_io", payload));
     }
     drop(input);
     let stderr = match child.stderr.take() {
         Some(stderr) => stderr,
-        None => { reap(child); return Err("Journal worker indisponible".into()); }
+        None => { reap(child); return Err(transport_error("Journal worker indisponible", "worker_io", payload)); }
     };
+    // Drain even on failure to avoid a blocked subprocess. Never expose raw
+    // stderr as a public error: native crashes and libraries may print secrets.
     let stderr_reader = std::thread::spawn(move || drain_bounded(stderr, 32_768));
     let output = match child.stdout.take() {
         Some(output) => output,
         None => {
-            let _ = child.kill();
+            reap(child);
             let _ = stderr_reader.join();
-            let _ = child.wait();
-            return Err("Sortie worker indisponible".into());
+            return Err(transport_error("Sortie worker indisponible", "worker_io", payload));
         }
     };
     let mut answer = None;
     let mut error = None;
-    let mut read_error = None;
+    let mut read_failed = false;
     for line in BufReader::new(output).lines() {
         let line = match line {
             Ok(line) => line,
-            Err(cause) => { read_error = Some(cause.to_string()); break; }
+            Err(_) => { read_failed = true; break; }
         };
         match serde_json::from_str::<serde_json::Value>(&line) {
             Ok(event) => match event["event"].as_str() {
                 Some("result") => answer = Some(event["data"].clone()),
                 Some("error") => error = Some(worker_error(&event["data"])),
-                _ => { let _ = app.emit("worker-progress", event["data"].clone()); }
+                Some("progress") => progress(event["data"].clone()),
+                _ => {},
             },
-            Err(_) => { let _ = app.emit("worker-progress", serde_json::json!({"message": line})); }
+            Err(_) => {},
         }
     }
+    if read_failed { reap(child); }
     let status = child.wait();
-    let log = stderr_reader.join().unwrap_or_default();
-    if let Some(cause) = read_error {
-        return Err(cause);
+    let _ = stderr_reader.join();
+    if read_failed {
+        return Err(transport_error("Lecture de la réponse worker interrompue", "worker_io", payload));
     }
-    let status = status.map_err(|cause| cause.to_string())?;
+    let status = match status {
+        Ok(status) => status,
+        Err(_) => { reap(child); return Err(transport_error("État de fin du worker indisponible", "worker_io", payload)); }
+    };
+    if let Some(error) = error { return Err(error); }
     if !status.success() {
-        return Err(error.unwrap_or_else(|| format!("Worker arrêté : {status}. {log}")));
+        return Err(transport_error(&format!("Worker arrêté : {status}. Aucune réussite confirmée."), "worker_terminated", payload));
     }
-    answer.ok_or_else(|| error.unwrap_or_else(|| "Aucune réponse structurée du worker".into()))
+    answer.ok_or_else(|| transport_error("Aucune réponse structurée du worker", "worker_protocol", payload))
 }
 
 #[tauri::command]
@@ -127,7 +144,7 @@ async fn request(app: tauri::AppHandle, state: tauri::State<'_, Worker>, payload
             .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()
             .map_err(|e| format!("Worker Python indisponible : {e}"))?;
         *slot = Some(child.id()); drop(slot);
-        let result = exchange(&mut child, &app, &payload);
+        let result = exchange(&mut child, &payload, |data| { let _ = app.emit("worker-progress", data); });
         if let Ok(mut slot) = worker.0.lock() { *slot = None; }
         let operation = payload["operation"].as_str().unwrap_or("unknown");
         let detail = match &result { Ok(_) => String::new(), Err(message) => message.clone() };
@@ -284,4 +301,52 @@ mod tests {
             .stdout(super::Stdio::null()).stderr(super::Stdio::null()).status().unwrap();
         assert!(!probe.success());
     }
+
+    fn scripted_exchange(script: &str) -> Result<serde_json::Value, String> {
+        let mut child = super::Command::new("python3").args(["-c", script])
+            .stdin(super::Stdio::piped()).stdout(super::Stdio::piped()).stderr(super::Stdio::piped()).spawn().unwrap();
+        super::exchange(&mut child, &serde_json::json!({"operation":"analyze"}), |_| {})
+    }
+
+    #[test]
+    fn raw_crash_output_is_not_a_public_error() {
+        let error = scripted_exchange("import sys; sys.stdin.readline(); sys.stderr.write('secret-sentinel'); sys.exit(3)").unwrap_err();
+        let data: serde_json::Value = serde_json::from_str(&error).unwrap();
+        assert_eq!(data["code"], "worker_terminated");
+        assert_eq!(data["operation"], "analyze");
+        assert!(!error.contains("secret-sentinel"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn sigkill_without_json_is_reported_by_the_parent() {
+        let error = scripted_exchange("import sys, os, signal; sys.stdin.readline(); os.kill(os.getpid(), signal.SIGKILL)").unwrap_err();
+        let data: serde_json::Value = serde_json::from_str(&error).unwrap();
+        assert_eq!(data["code"], "worker_terminated");
+    }
+
+    #[test]
+    fn empty_success_is_a_protocol_error() {
+        let error = scripted_exchange("import sys; sys.stdin.readline()").unwrap_err();
+        let data: serde_json::Value = serde_json::from_str(&error).unwrap();
+        assert_eq!(data["code"], "worker_protocol");
+    }
+
+    #[test]
+    fn an_error_event_wins_over_a_result_and_a_zero_exit() {
+        let error = scripted_exchange("import sys; sys.stdin.readline(); print('{\"event\":\"result\",\"data\":{}}'); print('{\"event\":\"error\",\"data\":{\"message\":\"Refus\",\"code\":\"schema\",\"operation\":\"analyze\"}}')").unwrap_err();
+        let data: serde_json::Value = serde_json::from_str(&error).unwrap();
+        assert_eq!(data["code"], "schema");
+        assert_eq!(data["message"], "Refus");
+    }
+
+    #[test]
+    fn missing_input_pipe_is_structured_and_reaps_the_child() {
+        let mut child = super::Command::new("sleep").arg("30").stdin(super::Stdio::null()).spawn().unwrap();
+        let error = super::exchange(&mut child, &serde_json::json!({"operation":"analyze"}), |_| {}).unwrap_err();
+        let data: serde_json::Value = serde_json::from_str(&error).unwrap();
+        assert_eq!(data["code"], "worker_io");
+        assert!(child.try_wait().unwrap().is_some());
+    }
+
 }

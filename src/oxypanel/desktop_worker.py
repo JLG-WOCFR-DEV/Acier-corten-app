@@ -1,4 +1,5 @@
 """One structured request on stdin; JSON line events on stdout. No HTTP server."""
+
 import json
 import os
 import sys
@@ -9,162 +10,349 @@ from .model import InputError
 
 
 def emit(event, data):
-    print(json.dumps({'event':event,'data':data},ensure_ascii=False,allow_nan=False),flush=True)
+    print(json.dumps({"event": event, "data": data}, ensure_ascii=False, allow_nan=False), flush=True)
+
+
+def _required_value(request, key):
+    if key not in request:
+        raise InputError(f"{key} : champ requis", code="schema")
+    return request[key]
 
 
 def _required_text(request, key):
     value = request.get(key)
     if not isinstance(value, str) or not value.strip():
-        raise InputError(f'{key} : texte requis', code='schema')
+        raise InputError(f"{key} : texte requis", code="schema")
     return value
 
 
 def dispatch(request):
     if not isinstance(request, dict):
-        raise InputError('Requête JSON objet requise', code='schema')
-    operation=request.get('operation')
+        raise InputError("Requête JSON objet requise", code="schema")
+    operation = request.get("operation")
     if not isinstance(operation, str) or not operation:
-        raise InputError('Opération texte requise', code='schema')
-    emit('progress',{'stage':operation,'message':'Traitement : '+str(operation)})
-    if operation=='doctor':return diagnose()
-    if operation in ('check_generated_svg', 'create_generated_svg_draft'):
+        raise InputError("Opération texte requise", code="schema")
+    emit("progress", {"stage": operation, "message": "Traitement : " + str(operation)})
+    if operation == "doctor":
+        return diagnose()
+    if operation in ("check_generated_svg", "create_generated_svg_draft"):
         from . import cutting_workflow
-        if operation == 'check_generated_svg':
-            return cutting_workflow.check_svg(request.get('svg'), request.get('spec'))
-        return cutting_workflow.create_svg_draft(request.get('svg'), request.get('spec'), request.get('prompt'),
-                                                repair_disconnected=request.get('repair_disconnected', False),description=request.get('description',''))
-    if operation=='resume_cutting_workflow':
+
+        if operation == "check_generated_svg":
+            return cutting_workflow.check_svg(request.get("svg"), request.get("spec"))
+        return cutting_workflow.create_svg_draft(
+            request.get("svg"),
+            request.get("spec"),
+            request.get("prompt"),
+            repair_disconnected=request.get("repair_disconnected", False),
+            description=request.get("description", ""),
+        )
+    if operation == "resume_cutting_workflow":
         from .cutting_workflow import resume_workflow
-        return resume_workflow(request['path'])
-    if operation == 'export_project_comparison':
+
+        return resume_workflow(_required_text(request, "path"))
+    if operation == "export_project_comparison":
         from .project_comparison_package import export_package
-        return export_package(request.get('left'), request.get('right'), request.get('destination'))
-    if operation in ('project_result_choices', 'compare_project_results'):
+
+        return export_package(request.get("left"), request.get("right"), request.get("destination"))
+    if operation in ("project_result_choices", "compare_project_results"):
         from . import project_comparison
-        if operation == 'project_result_choices':
-            return project_comparison.choices(request.get('paths'))
-        return project_comparison.compare(request.get('left'), request.get('right'), request.get('with_views', True))
-    if operation=='duplicate_project':
+
+        if operation == "project_result_choices":
+            return project_comparison.choices(request.get("paths"))
+        return project_comparison.compare(request.get("left"), request.get("right"), request.get("with_views", True))
+    if operation == "duplicate_project":
         from .project_variants import duplicate_project
-        return duplicate_project(_required_text(request, 'path'), _required_text(request, 'expected_updated_utc'), name=request.get('name'))
-    if operation in ('backup_project','restore_project'):
+
+        return duplicate_project(
+            _required_text(request, "path"), _required_text(request, "expected_updated_utc"), name=request.get("name")
+        )
+    if operation in ("backup_project", "restore_project"):
         from .project_backup import backup_project, restore_project
-        if operation=='backup_project':return backup_project(request['path'],request['destination'])
-        return restore_project(request['archive'],request['destination'])
-    if operation=='list_drafts':
+
+        if operation == "backup_project":
+            return backup_project(_required_text(request, "path"), _required_text(request, "destination"))
+        return restore_project(_required_text(request, "archive"), _required_text(request, "destination"))
+    if operation == "list_drafts":
         from .drafts import list_drafts
+
         return list_drafts()
-    if operation=='create_motif_draft':
+    if operation == "create_motif_draft":
         from .drafts import create_draft
-        return create_draft(_required_text(request, 'motif'), options=request.get('options'))
-    if operation=='motif_catalog':
+
+        return create_draft(_required_text(request, "motif"), options=request.get("options"))
+    if operation == "motif_catalog":
         from .motif_catalog import read_catalog
+
         return read_catalog()
-    if operation=='new_project_from_motif':
+    if operation == "new_project_from_motif":
         from .motif_catalog import open_motif
-        return open_motif(_required_text(request, 'path'), _required_text(request, 'motif'))
-    if operation=='new_project':return projects.new_project(request['path'],request['source'],request.get('settings'))
-    if operation=='new_project_from_trial':
+
+        return open_motif(_required_text(request, "path"), _required_text(request, "motif"))
+    if operation == "new_project":
+        return projects.new_project(
+            _required_text(request, "path"), _required_text(request, "source"), request.get("settings")
+        )
+    if operation == "new_project_from_trial":
         from .privacy_trials import open_trial
-        return open_trial(request['path'], _required_text(request, 'trial'))
-    if operation=='new_project_from_preset':
+
+        return open_trial(_required_text(request, "path"), _required_text(request, "trial"))
+    if operation == "new_project_from_preset":
         from .motif_presets import open_preset
-        return open_preset(request['path'], _required_text(request, 'preset'))
-    if operation=='open_project':return projects.snapshot(request['path'])
-    if operation=='save_settings_draft':
+
+        return open_preset(_required_text(request, "path"), _required_text(request, "preset"))
+    if operation == "open_project":
+        return projects.snapshot(_required_text(request, "path"))
+    if operation == "save_settings_draft":
         from .settings_drafts import save_draft
-        return save_draft(request['path'], request['id'], request['sequence'], request['base_sha256'], request['values'])
-    if operation=='dismiss_settings_draft':
+
+        return save_draft(
+            _required_text(request, "path"),
+            _required_text(request, "id"),
+            _required_value(request, "sequence"),
+            _required_text(request, "base_sha256"),
+            _required_value(request, "values"),
+        )
+    if operation == "dismiss_settings_draft":
         from .settings_drafts import dismiss
-        return dismiss(request['path'], request['id'])
-    if operation=='recover_project':return projects.recover_project(request['path'])
-    if operation=='resume_pending_project':return projects.resume_pending(request['path'])
-    if operation=='view_3d':
+
+        return dismiss(_required_text(request, "path"), _required_text(request, "id"))
+    if operation == "recover_project":
+        return projects.recover_project(_required_text(request, "path"))
+    if operation == "resume_pending_project":
+        return projects.resume_pending(_required_text(request, "path"))
+    if operation == "view_3d":
         from .view3d import project_view
-        return project_view(request['path'],request['panel'],request.get('run_id'))
-    if operation=='configure':return projects.configure(request['path'],request['settings'],request['mechanical'],request['raster'])
-    if operation=='analyze':return projects.analyze_project(request['path'])
-    if operation=='calculate':
-        if 'study' in request and type(request.get('study')) is not bool:
-            raise InputError('study : booléen requis', code='schema')
-        return projects.calculate_project(request['path'],request['panel'],request['solver'],request.get('study',True),lambda data:emit('progress',data))
-    if operation=='export_review':return projects.export_review(request['path'],request['destination'])
-    if operation=='export_cutting_package':
+
+        return project_view(_required_text(request, "path"), _required_value(request, "panel"), request.get("run_id"))
+    if operation == "configure":
+        return projects.configure(
+            _required_text(request, "path"),
+            _required_value(request, "settings"),
+            _required_value(request, "mechanical"),
+            _required_value(request, "raster"),
+        )
+    if operation == "analyze":
+        return projects.analyze_project(_required_text(request, "path"))
+    if operation == "calculate":
+        if "study" in request and type(request.get("study")) is not bool:
+            raise InputError("study : booléen requis", code="schema")
+        return projects.calculate_project(
+            _required_text(request, "path"),
+            _required_value(request, "panel"),
+            _required_text(request, "solver"),
+            request.get("study", True),
+            lambda data: emit("progress", data),
+        )
+    if operation == "export_review":
+        return projects.export_review(_required_text(request, "path"), _required_text(request, "destination"))
+    if operation == "export_cutting_package":
         from .cutting_package import export_package
-        return export_package(request['path'],request['destination'],request.get('expected_revision'),request.get('quantity',1))
-    if operation in ('export_panel_dxf','export_panel_svg'):
+
+        return export_package(
+            _required_text(request, "path"),
+            _required_text(request, "destination"),
+            request.get("expected_revision"),
+            request.get("quantity", 1),
+        )
+    if operation in ("export_panel_dxf", "export_panel_svg"):
         from .panel_export import export_dxf, export_svg
-        export = export_dxf if operation=='export_panel_dxf' else export_svg
-        return export(request['path'], request['panel'], request['destination'], request.get('expected_revision'))
-    if operation in ('suggest_bridge','suggest_bridges'):
+
+        export = export_dxf if operation == "export_panel_dxf" else export_svg
+        return export(
+            _required_text(request, "path"),
+            _required_value(request, "panel"),
+            _required_text(request, "destination"),
+            request.get("expected_revision"),
+        )
+    if operation in ("suggest_bridge", "suggest_bridges"):
         from .corrections import suggest_bridge
-        return suggest_bridge(request['path'], request['panel'], center=request.get('center'),
-                              width_mm=request.get('width_mm'), expected_revision=request.get('expected_revision'),
-                              all_islands=operation=='suggest_bridges')
-    if operation in ('load_workshop_profile','save_workshop_profile'):
+
+        return suggest_bridge(
+            _required_text(request, "path"),
+            _required_value(request, "panel"),
+            center=request.get("center"),
+            width_mm=request.get("width_mm"),
+            expected_revision=request.get("expected_revision"),
+            all_islands=operation == "suggest_bridges",
+        )
+    if operation in ("load_workshop_profile", "save_workshop_profile"):
         from . import workshop_profile
-        projects.load(request['path'])
-        return (workshop_profile.load(request['path']) if operation=='load_workshop_profile'
-                else workshop_profile.save(request['path'],request['expected'],request['profile']))
-    if operation in ('rename_variant_study','variant_names_history','duplicate_variant_study'):
+
+        projects.load(_required_text(request, "path"))
+        return (
+            workshop_profile.load(_required_text(request, "path"))
+            if operation == "load_workshop_profile"
+            else workshop_profile.save(
+                _required_text(request, "path"),
+                _required_value(request, "expected"),
+                _required_value(request, "profile"),
+            )
+        )
+    if operation in ("rename_variant_study", "variant_names_history", "duplicate_variant_study"):
         from . import variant_identity
-        if operation=='duplicate_variant_study':return variant_identity.duplicate(request['path'],request['study'])
-        return variant_identity.edit(request['path'],request['study'],request['expected_version'],
-                                     names=request.get('names'),direction=request.get('direction') if operation=='variant_names_history' else None)
-    if operation in ('create_variant_study','launch_variant_study','resume_variant_study','export_variant_study','variant_comparison','variant_view'):
+
+        if operation == "duplicate_variant_study":
+            return variant_identity.duplicate(_required_text(request, "path"), _required_value(request, "study"))
+        return variant_identity.edit(
+            _required_text(request, "path"),
+            _required_value(request, "study"),
+            _required_value(request, "expected_version"),
+            names=request.get("names"),
+            direction=request.get("direction") if operation == "variant_names_history" else None,
+        )
+    if operation in (
+        "create_variant_study",
+        "launch_variant_study",
+        "resume_variant_study",
+        "export_variant_study",
+        "variant_comparison",
+        "variant_view",
+    ):
         from . import variant_study
-        path=request['path']
-        if operation=='create_variant_study':
-            return variant_study.create_from_project(path,request['panel'],request['solver'],request['mode'],request.get('thicknesses'))
-        if operation=='launch_variant_study':
-            return variant_study.launch_from_project(path,request['study'],lambda data:emit('progress',data))
-        if operation=='resume_variant_study':
-            return variant_study.resume_from_project(path,request['study'],lambda data:emit('progress',data))
-        if operation=='export_variant_study':
-            return variant_study.export_from_project(path,request['study'],request['destination'],request.get('contents','light'),request.get('capture'))
-        if operation=='variant_view':
-            return variant_study.variant_view(path,request['study'],request['index'])
-        return variant_study.comparison_from_project(path,request['study'],request['index_a'],request['index_b'],request.get('with_views',True))
-    if operation in ('propose_correction','preview_correction','apply_correction','undo','redo'):
+
+        path = _required_text(request, "path")
+        if operation == "create_variant_study":
+            return variant_study.create_from_project(
+                path,
+                _required_value(request, "panel"),
+                _required_text(request, "solver"),
+                _required_text(request, "mode"),
+                request.get("thicknesses"),
+            )
+        if operation == "launch_variant_study":
+            return variant_study.launch_from_project(
+                path, _required_value(request, "study"), lambda data: emit("progress", data)
+            )
+        if operation == "resume_variant_study":
+            return variant_study.resume_from_project(
+                path, _required_value(request, "study"), lambda data: emit("progress", data)
+            )
+        if operation == "export_variant_study":
+            return variant_study.export_from_project(
+                path,
+                _required_value(request, "study"),
+                _required_text(request, "destination"),
+                request.get("contents", "light"),
+                request.get("capture"),
+            )
+        if operation == "variant_view":
+            return variant_study.variant_view(
+                path, _required_value(request, "study"), _required_value(request, "index")
+            )
+        return variant_study.comparison_from_project(
+            path,
+            _required_value(request, "study"),
+            _required_value(request, "index_a"),
+            _required_value(request, "index_b"),
+            request.get("with_views", True),
+        )
+    if operation in ("propose_correction", "preview_correction", "apply_correction", "undo", "redo"):
         from . import corrections
-        if operation=='propose_correction':return corrections.propose(request['path'],request['panel'],request['correction'],request['parameters'])
-        if operation=='preview_correction':return corrections.preview(request['path'],request['panel'],request['correction'],request['parameters'])
-        if operation=='apply_correction':return corrections.apply(request['path'],request['proposal'])
-        return corrections.history(request['path'],-1 if operation=='undo' else 1)
-    if operation in ('adopt_recipe','add_recipe_step','update_recipe_step','duplicate_recipe_step','preview_recipe_step','designate_output','undo_recipe','apply_recipe'):
+
+        if operation == "propose_correction":
+            return corrections.propose(
+                _required_text(request, "path"),
+                _required_value(request, "panel"),
+                _required_text(request, "correction"),
+                _required_value(request, "parameters"),
+            )
+        if operation == "preview_correction":
+            return corrections.preview(
+                _required_text(request, "path"),
+                _required_value(request, "panel"),
+                _required_text(request, "correction"),
+                _required_value(request, "parameters"),
+            )
+        if operation == "apply_correction":
+            return corrections.apply(_required_text(request, "path"), _required_text(request, "proposal"))
+        return corrections.history(_required_text(request, "path"), -1 if operation == "undo" else 1)
+    if operation in (
+        "adopt_recipe",
+        "add_recipe_step",
+        "update_recipe_step",
+        "duplicate_recipe_step",
+        "preview_recipe_step",
+        "designate_output",
+        "undo_recipe",
+        "apply_recipe",
+    ):
         from . import recipe
-        path=request['path']
-        if operation=='adopt_recipe':return recipe.adopt(path)
-        if operation=='add_recipe_step':return recipe.add_step(path,request['correction'],request['panel'],request['parameters'],request.get('after'))
-        if operation=='update_recipe_step':return recipe.update_step(path,request['step'],request.get('parameters'),request.get('enabled'))
-        if operation=='duplicate_recipe_step':return recipe.duplicate_step(path,request['step'])
-        if operation=='preview_recipe_step':return recipe.select_preview(path,request['step'])
-        if operation=='designate_output':return recipe.designate_output(path,request['step'])
-        if operation=='undo_recipe':return recipe.undo(path,request['direction'])
+
+        path = _required_text(request, "path")
+        if operation == "adopt_recipe":
+            return recipe.adopt(path)
+        if operation == "add_recipe_step":
+            return recipe.add_step(
+                path,
+                _required_text(request, "correction"),
+                _required_value(request, "panel"),
+                _required_value(request, "parameters"),
+                request.get("after"),
+            )
+        if operation == "update_recipe_step":
+            return recipe.update_step(
+                path, _required_text(request, "step"), request.get("parameters"), request.get("enabled")
+            )
+        if operation == "duplicate_recipe_step":
+            return recipe.duplicate_step(path, _required_text(request, "step"))
+        if operation == "preview_recipe_step":
+            return recipe.select_preview(path, _required_text(request, "step"))
+        if operation == "designate_output":
+            return recipe.designate_output(path, _required_text(request, "step"))
+        if operation == "undo_recipe":
+            return recipe.undo(path, _required_value(request, "direction"))
         return recipe.apply_output(path)
-    raise InputError('Commande worker inconnue', code='schema')
+    raise InputError("Commande worker inconnue", code="schema")
+
+
+def _operation(request):
+    value = request.get("operation") if isinstance(request, dict) else None
+    return value if isinstance(value, str) else None
+
+
+def _report_error(exc, request, *, internal=False):
+    # Trace locations only: exception messages, source lines and locals can contain
+    # request data or secrets. They are never copied into the debug trace.
+    message = "Erreur interne du worker. Consultez le journal de débogage puis réessayez." if internal else str(exc)
+    payload = {"message": message, "operation": _operation(request)}
+    code = "internal" if internal else getattr(exc, "code", None)
+    if not code and isinstance(exc, FileNotFoundError):
+        code = "file_missing"
+    if not code and isinstance(exc, PermissionError):
+        code = "permission_denied"
+    if not code and isinstance(exc, json.JSONDecodeError):
+        code = "schema"
+    if code:
+        payload["code"] = code
+    print("Worker error: " + ("internal" if internal else code or "input"), file=sys.stderr, flush=True)
+    if os.environ.get("ACIER_CORTEN_DEBUG", "").lower() not in ("", "0", "false"):
+        print(f"Worker traceback ({type(exc).__name__}, messages and locals omitted):", file=sys.stderr)
+        for frame in traceback.extract_tb(exc.__traceback__):
+            print(f"  {os.path.basename(frame.filename)}:{frame.lineno} in {frame.name}", file=sys.stderr)
+    emit("error", payload)
+    return 2
 
 
 def main():
     request = {}
     try:
-        line=sys.stdin.readline(2*1024*1024)
-        request=json.loads(line)
-        if not isinstance(request,dict):raise ValueError('Requête JSON objet requise')
-        result=dispatch(request);emit('result',result);return 0
+        line = sys.stdin.readline(2 * 1024 * 1024)
+        request = json.loads(line)
+        if not isinstance(request, dict):
+            raise InputError("Requête JSON objet requise", code="schema")
+        result = dispatch(request)
+        emit("result", result)
+        return 0
     except KeyboardInterrupt:
-        print('Worker error: Opération annulée', file=sys.stderr, flush=True)
-        emit('error',{'message':'Opération annulée','code':'cancelled','operation':request.get('operation') if isinstance(request,dict) else None});return 130
-    except (ValueError,OSError,KeyError,TypeError,StopIteration) as exc:
-        print(f'Worker error: {exc}', file=sys.stderr, flush=True)
-        if os.environ.get('ACIER_CORTEN_DEBUG') not in (None, '', '0', 'false'):
-            traceback.print_exc(file=sys.stderr)
-        payload={'message':str(exc),'operation':request.get('operation') if isinstance(request,dict) else None}
-        code=getattr(exc,'code',None)
-        if not code and isinstance(exc,FileNotFoundError):code='file_missing'
-        if not code and isinstance(exc,PermissionError):code='permission_denied'
-        if code:payload['code']=code
-        emit('error',payload);return 2
+        print("Worker error: Opération annulée", file=sys.stderr, flush=True)
+        emit("error", {"message": "Opération annulée", "code": "cancelled", "operation": _operation(request)})
+        return 130
+    except (ValueError, OSError) as exc:
+        return _report_error(exc, request)
+    except Exception as exc:
+        return _report_error(exc, request, internal=True)
 
 
-if __name__=='__main__':raise SystemExit(main())
+if __name__ == "__main__":
+    raise SystemExit(main())
