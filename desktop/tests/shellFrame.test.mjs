@@ -27,8 +27,11 @@ test('navigation keeps the editing copy and a short window is only a height deci
   assert.equal(kept.draft.settings.thickness_mm, 7.5);
   assert.equal(kept.unsaved, true);
   assert.equal(isShortWindow(560), true);
-  assert.equal(isShortWindow(600), false);
-  assert.equal(isShortWindow(768), false);
+  assert.equal(isShortWindow(600), true);
+  assert.equal(isShortWindow(768), true);
+  assert.equal(isShortWindow(799), true);
+  assert.equal(isShortWindow(800), false);
+  assert.equal(isShortWindow(940), false);
 });
 
 test('Outils groups capabilities and journals, and a blocked action carries a reason', () => {

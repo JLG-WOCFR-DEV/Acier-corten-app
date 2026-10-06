@@ -1,6 +1,6 @@
 /** Shell decisions for the atelier frame. Display only: no worker operation. */
 
-export const SHORT_WINDOW_HEIGHT = 600;
+export const SHORT_WINDOW_HEIGHT = 800;
 
 export type ShellAction = {
   id: string;
