@@ -1,0 +1,6 @@
+desktop/src/workerSession.ts 67ms
+desktop/src/projectSession.ts 11ms
+desktop/src/hooks/useWorker.ts 9ms
+desktop/src/hooks/useProject.ts 8ms
+desktop/src/SettingsRecovery.tsx 38ms
+desktop/tests/workbenchLifecycle.fixture.tsx 17ms

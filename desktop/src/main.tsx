@@ -2,7 +2,9 @@ import React, { useEffect, useState, useRef, lazy, Suspense } from 'react';
 import { ActionIcon } from './ActionIcon';
 import { createRoot } from 'react-dom/client';
 import { invoke, isTauri } from '@tauri-apps/api/core';
-import { listen } from '@tauri-apps/api/event';
+import { useWorker } from './hooks/useWorker';
+import { useProject } from './hooks/useProject';
+import type { ProjectContext } from './projectSession';
 import { open, save as saveDialog } from '@tauri-apps/plugin-dialog';
 import './theme/atelier.css';
 import './style.css';
@@ -160,12 +162,10 @@ function Field({
   );
 }
 function App({ onRamuresStudy, active }: { onRamuresStudy: () => void; active: boolean }) {
-  const [data, setData] = useState<Data | null>(null),
-    [config, setConfig] = useState<Data | null>(null);
+  const projectState = useProject();
+  const { data, config, unsaved, setConfig, setUnsaved } = projectState;
   const [mode, setMode] = useState('geometry'),
-    [panel, setPanel] = useState(1),
-    [busy, setBusy] = useState(false),
-    [unsaved, setUnsaved] = useState(false);
+    [panel, setPanel] = useState(1);
   const [workshopOpen, setWorkshopOpen] = useState(false);
   const [cuttingOpen, setCuttingOpen] = useState(false);
   const [error, setError] = useState(''),
@@ -219,28 +219,31 @@ function App({ onRamuresStudy, active }: { onRamuresStudy: () => void; active: b
     [failedSceneKey, setFailedSceneKey] = useState('');
   const attempted = useRef('');
   const native = isTauri();
-  function adopt(value: Data) {
+  function adopt(value: Data, context?: ProjectContext) {
+    if (!projectState.adopt(value, context)) return false;
     setMotifsOpen(false);
-    if (!data) {
-      setMode(value.runs.length ? 'results' : 'geometry');
-    }
-    setData(value);
-    setConfig(structuredClone(value.project));
-    setUnsaved(false);
+    if (!data) setMode(value.runs.length ? 'results' : 'geometry');
     setProposal(null);
     setLivePreview(null);
     setPanel((p) => Math.min(p, value.project.settings.panels));
+    return true;
   }
-  async function perform(payload: Data) {
-    if (!native) return;
-    const operation = String(payload.operation ?? 'opération');
-    setBusy(true);
-    setError('');
-    setMessages([]);
-    recordDebug('info', `${operation} demandé`);
-    try {
-      const response = await invoke<Data>('request', { payload });
-      if (response.project) adopt(response);
+  const { busy, perform, background, cancel } = useWorker(native, {
+    capture: projectState.capture,
+    current: projectState.matches,
+    start: (payload) => {
+      setError('');
+      setMessages([]);
+      recordDebug('info', `${String(payload.operation ?? 'opération')} demandé`);
+    },
+    result: (response, payload, context) => {
+      const operation = String(payload.operation ?? 'opération');
+      if (response.project && !adopt(response, context)) {
+        setError(
+          'Le projet reçu n’a pas remplacé votre saisie modifiée pendant le chargement. Enregistrez ou abandonnez cette copie, puis rouvrez le projet.',
+        );
+        return false;
+      }
       if (operation === 'calculate') {
         const run = Array.isArray(response?.runs)
           ? response.runs.find((item: Data) => item.panel === payload.panel)
@@ -249,16 +252,15 @@ function App({ onRamuresStudy, active }: { onRamuresStudy: () => void; active: b
         recordDebug(line.level, line.text);
         if (line.level === 'error') setMessages((current) => [...current, line.text]);
       } else recordDebug('info', `${operation} terminé`);
-      return response;
-    } catch (e) {
-      const message = String(e);
-      recordDebug('error', `${operation} : ${errorMessage(e)}`);
+      return true;
+    },
+    error: (error, payload) => {
+      recordDebug('error', `${String(payload.operation ?? 'opération')} : ${errorMessage(error)}`);
       setRecoveryPath(typeof payload.path === 'string' ? payload.path : '');
-      setError(message);
-    } finally {
-      setBusy(false);
-    }
-  }
+      setError(String(error));
+    },
+    progress: (data) => setMessages((messages) => [...messages.slice(-30), String(data.message ?? data.stage)]),
+  });
   const [diagnosticState, setDiagnosticState] = useState(emptyDiagnostic);
   const capabilities = diagnosticState.diagnostic,
     diagnosing = diagnosticState.phase === 'loading';
@@ -272,19 +274,24 @@ function App({ onRamuresStudy, active }: { onRamuresStudy: () => void; active: b
     createDiagnosticRefresh(() => diagnosisProbe.current(), setDiagnosticState),
   );
   useEffect(() => {
-    let unlisten: (() => void) | undefined;
+    let current = true;
     if (native) {
-      listen<Data>('worker-progress', (e) =>
-        setMessages((m) => [...m.slice(-30), String(e.payload.message ?? e.payload.stage)]),
-      ).then((f) => (unlisten = f));
-      refreshCapabilities().then(async () => {
-        const library = await perform(libraryOpenRequest());
-        if (library) setDrafts(library.drafts);
-        const path = await invoke<string | null>('initial_project');
-        if (path) await perform({ operation: 'open_project', path });
-      });
+      void refreshCapabilities()
+        .then(async () => {
+          if (!current) return;
+          const library = await perform(libraryOpenRequest());
+          if (!current) return;
+          if (library) setDrafts(library.drafts);
+          const path = await invoke<string | null>('initial_project');
+          if (current && path) await perform({ operation: 'open_project', path });
+        })
+        .catch((error) => {
+          if (current) setError(String(error));
+        });
     }
-    return () => unlisten?.();
+    return () => {
+      current = false;
+    };
   }, []);
   useEffect(() => {
     setProposal((current) => (proposalMatches(current, panel, correction, points, contourTolerance) ? current : null));
@@ -511,14 +518,15 @@ function App({ onRamuresStudy, active }: { onRamuresStudy: () => void; active: b
     }
   }
   async function demo(kind: 'limits' | 'variants' = 'limits') {
+    const context = projectState.beginSelection();
     try {
       const response = await fetch(kind === 'variants' ? '/preview-variants.json' : '/preview-project.json');
       if (!response.ok) throw new Error('Projet de démonstration indisponible.');
       const value = await response.json();
-      adopt(value);
+      if (!adopt(value, context)) return;
       setMode(kind === 'variants' ? 'variants' : value.runs.length ? 'results' : 'geometry');
     } catch (e) {
-      setError(String(e));
+      if (projectState.matches(context)) setError(String(e));
     }
   }
   function addMotif() {
@@ -1974,7 +1982,7 @@ function App({ onRamuresStudy, active }: { onRamuresStudy: () => void; active: b
           unsaved={unsaved}
           native={native}
           busy={busy}
-          onBusy={setBusy}
+          request={background}
           onRestore={(values) => {
             setConfig({ ...structuredClone(data.project), ...values });
             setUnsaved(true);
@@ -2541,7 +2549,7 @@ function App({ onRamuresStudy, active }: { onRamuresStudy: () => void; active: b
         {busy && (
           <button
             onClick={() =>
-              invoke('cancel')
+              cancel()
                 .then(() => setMessages((m) => [...m, 'Annulation demandée ; nettoyage du calcul en cours…']))
                 .catch((e) => setError(String(e)))
             }

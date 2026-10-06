@@ -1,0 +1,13 @@
+{
+  "date": "2026-10-07",
+  "source_commit": "d4c3ecb",
+  "method": "Execute the actual pre-extraction effect and perform function with deferred transport; no duplicated implementation",
+  "source_sha256": "1f20dda6b7ac9864ba006f0140aab8d661f685d2965ab7489285d4ea5c11341a",
+  "late_listener_cleanup_calls": 0,
+  "duplicate_launch_invocations": 2,
+  "idle_while_first_request_pending": true,
+  "confirmed": [
+    "Listener resolving after cleanup is not unsubscribed",
+    "A second rejected invoke clears busy while the first request is pending"
+  ]
+}

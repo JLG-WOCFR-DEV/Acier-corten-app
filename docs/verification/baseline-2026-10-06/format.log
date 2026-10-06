@@ -1,0 +1,19 @@
+
+> acier-corten-desktop@0.1.0 format
+> node scripts/format.mjs --write
+
+src/main.tsx 311ms
+src/RecipePanel.tsx 46ms
+src/CuttingPromptWorkflow.tsx 35ms
+src/WorkshopBending.tsx 41ms
+src/BendingStudyForm.tsx 17ms
+src/BendingStudyTransfer.tsx 25ms
+src/MaterialCurveForm.tsx 19ms
+src/SectionBendingBench.tsx 31ms
+src/SectionCouponPreview.tsx 8ms
+src/SectionUnloadComparison.tsx 5ms
+src/workshopBending.css 67ms
+src/cuttingPrompt.css 11ms
+src/actionIcon.css 3ms
+src/workbench.css 96ms
+src/style.css 72ms

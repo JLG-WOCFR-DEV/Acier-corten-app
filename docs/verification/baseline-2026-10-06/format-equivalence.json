@@ -1,0 +1,126 @@
+{
+  "date": "2026-10-07",
+  "method": "Babel TypeScript/JSX AST, normalized React JSX text via buildChildren; adjacent text merged only for intrinsic tags/fragments; PostCSS ordered nodes, selectors and declarations; comments/locations omitted",
+  "files": [
+    {
+      "name": "main.tsx",
+      "before_sha256": "0a75c76dc239db489fb6d9d8f869790c7b848fec5f9bd0828b06b2d576c06e07",
+      "after_sha256": "1f20dda6b7ac9864ba006f0140aab8d661f685d2965ab7489285d4ea5c11341a",
+      "before_lines": 449,
+      "after_lines": 2576,
+      "ast_equivalent": true
+    },
+    {
+      "name": "RecipePanel.tsx",
+      "before_sha256": "68899ca87b7af75b8a8ae7b5ab1f63ff94f54bc94ff4b922ce8d2999de24829a",
+      "after_sha256": "bc0b9d22c9170186ab5066693a242746e171ee7bf4bffc3302b0367bfb24211d",
+      "before_lines": 56,
+      "after_lines": 770,
+      "ast_equivalent": true
+    },
+    {
+      "name": "CuttingPromptWorkflow.tsx",
+      "before_sha256": "ceb53145a0bc0250a2477925761af3632ab7252a698f80ddf6685c6a5219dc55",
+      "after_sha256": "5623a9feca424265fb020a8b154ffb056243db44a2029c9346e32cc34f1549f8",
+      "before_lines": 91,
+      "after_lines": 435,
+      "ast_equivalent": true
+    },
+    {
+      "name": "WorkshopBending.tsx",
+      "before_sha256": "30d47181177eda6f8025511c5df55074f6e3876a9c9677620fa62234c6b53e96",
+      "after_sha256": "71d0fbe0a19eed28dee386d8010b1f2b54a16d6737066359dd51ba25ca6fdc0d",
+      "before_lines": 113,
+      "after_lines": 573,
+      "ast_equivalent": true
+    },
+    {
+      "name": "BendingStudyForm.tsx",
+      "before_sha256": "9dc82757e717aded464b59d9293c9b438729f6e6cca9baf40b2248648b512619",
+      "after_sha256": "1855a89af903a5a55da3c532c063911c8162928731bba3aa4050820dad512f98",
+      "before_lines": 24,
+      "after_lines": 177,
+      "ast_equivalent": true
+    },
+    {
+      "name": "BendingStudyTransfer.tsx",
+      "before_sha256": "d631e1cfcce55441d8961bc094f2a0af276b3978c03f1d7ac7e1e44794ce9dad",
+      "after_sha256": "6a60dfcc5728172e62298cd5d0fdb3b17fc51f2401885e6c3338ed9307795c02",
+      "before_lines": 74,
+      "after_lines": 250,
+      "ast_equivalent": true
+    },
+    {
+      "name": "MaterialCurveForm.tsx",
+      "before_sha256": "de3e65f66d7f8db52658e60c450d7364c2dd382d3b5fb421dc87b83f1cd472ec",
+      "after_sha256": "1467318323e433d76685b524008669773d3132e1164852c6b9d86ea4a6b0f0ce",
+      "before_lines": 52,
+      "after_lines": 339,
+      "ast_equivalent": true
+    },
+    {
+      "name": "SectionBendingBench.tsx",
+      "before_sha256": "4b86e0cf8806c08f86b5e7761200bc91c8cc316d5ee6ea29335f52ece7c86b47",
+      "after_sha256": "96ac223ef2e11f966109c3d934756b3c1884f62e227b831fe51a9a70c9507566",
+      "before_lines": 67,
+      "after_lines": 430,
+      "ast_equivalent": true
+    },
+    {
+      "name": "SectionCouponPreview.tsx",
+      "before_sha256": "7d5eb5c2776ef3087644d34667fd8777bc33fd466d8411f87cac41e01d7ae14e",
+      "after_sha256": "705fef0d342f348eccc720e43a7ce940c20920a34df9891af4660918a1ae32ed",
+      "before_lines": 28,
+      "after_lines": 133,
+      "ast_equivalent": true
+    },
+    {
+      "name": "SectionUnloadComparison.tsx",
+      "before_sha256": "76302634bbddbd34166242f9d2c069089631f599900b1cedbe8b440b797a41dc",
+      "after_sha256": "ef3541d45adc50649ff9f35f46fafa574dae44e47d2c432901a65e9fffc8915c",
+      "before_lines": 11,
+      "after_lines": 50,
+      "ast_equivalent": true
+    },
+    {
+      "name": "workshopBending.css",
+      "before_sha256": "a2dc57dc45adb9298eacf4a7e75367e0528505c2de428fd63cdfb5f6fcd073d7",
+      "after_sha256": "0c492c1839053c84e273c2376ba59eb6a29b006a44932c47d001cc6f9a74a0e7",
+      "before_lines": 28,
+      "after_lines": 528,
+      "ast_equivalent": true
+    },
+    {
+      "name": "cuttingPrompt.css",
+      "before_sha256": "f730fccb300d9f205e14f244df5a70db0c0538febcc4227a68544f6209dca03a",
+      "after_sha256": "9a4280d547fd6c827827952f7b8df16ffd3d972bce44a449e85434ddc026c91a",
+      "before_lines": 12,
+      "after_lines": 155,
+      "ast_equivalent": true
+    },
+    {
+      "name": "actionIcon.css",
+      "before_sha256": "76da492bb23acfcdc1cc41383a73e70a6420c71d1ee788cfcd11e68acabdacca",
+      "after_sha256": "12ee229408e986ee3b0e9522b1de54b4e5d9957a904824ebdba4204a9382b3bb",
+      "before_lines": 5,
+      "after_lines": 36,
+      "ast_equivalent": true
+    },
+    {
+      "name": "workbench.css",
+      "before_sha256": "345bf14067141725a50f64a061f2ce303ba37bb824cf0df62a7bf0bcedcba4df",
+      "after_sha256": "a40b308bc236b10ac06ac141a1cac4d849b56e66f56d571121cadf74f910b607",
+      "before_lines": 178,
+      "after_lines": 1258,
+      "ast_equivalent": true
+    },
+    {
+      "name": "style.css",
+      "before_sha256": "8adef7158e36ff38750f3b42a0a6f8270ee04c84cacf9e0a4b1430e85cfdd21e",
+      "after_sha256": "48b97e09c5293564525e3bbdaa945999f8285ee59423ada2db4a2772a342d484",
+      "before_lines": 12,
+      "after_lines": 1192,
+      "ast_equivalent": true
+    }
+  ]
+}

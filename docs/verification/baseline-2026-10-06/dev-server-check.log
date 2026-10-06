@@ -1,0 +1,21 @@
+
+> acier-corten-desktop@0.1.0 dev
+> vite --host 127.0.0.1
+
+
+  VITE v8.3.0  ready in 170 ms
+
+  ➜  Local:   http://127.0.0.1:5173/
+
+Occupied-port attempt correctly failed:
+
+> acier-corten-desktop@0.1.0 dev
+> vite --host 127.0.0.1
+
+error when starting dev server:
+Error: Port 5173 is already in use
+    at httpServerStart (file:///home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/vite/dist/node/chunks/node.js:14167:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async startServer (file:///home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/vite/dist/node/chunks/node.js:24582:30)
+    at async Object.listen (file:///home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/vite/dist/node/chunks/node.js:24396:4)
+    at async CAC.<anonymous> (file:///home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/vite/dist/node/cli.js:725:3)

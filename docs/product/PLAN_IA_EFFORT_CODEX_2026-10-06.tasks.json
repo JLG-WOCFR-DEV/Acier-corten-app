@@ -86,7 +86,14 @@
       ],
       "delivery": "Compléter `desktop_worker.py` et `tests/test_worker_errors.py` : validation explicite des entrées, erreur interne structurée, code et opération. Préserver les erreurs métier et `KeyboardInterrupt`. Diagnostiquer aussi le retour d’un worker mort sans JSON côté Rust.",
       "checks": "Requêtes sans path, JSON invalide, RuntimeError, GEOSException, BadZipFile et erreur métier ; aucun succès après erreur. Debug désactivé : pas de traceback public. Débogage : secret sentinelle absent des traces. SIGKILL/pipe fermé traités par le parent sans promesse d’émission JSON.",
-      "status": "in_progress"
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/worker-python-tests.log",
+        "docs/verification/baseline-2026-10-06/worker-rust-tests.log",
+        "docs/verification/baseline-2026-10-06/worker-frontend-tests.log"
+      ],
+      "actual_model": "gpt-6.1-sol",
+      "actual_effort": "high"
     },
     {
       "id": "C0.05",
@@ -103,7 +110,13 @@
       ],
       "delivery": "Aligner `tauri.conf.json` sur `127.0.0.1:5173`. Utiliser la découverte Node des `.test.mjs`, au départ en concurrence 1. Tester séparément les recettes navigateur. Garder `strictPort` pour éviter un port silencieusement changé.",
       "checks": "Un échec artificiel dans un dépôt temporaire produit un code non nul et ne masque pas les fichiers suivants. Même corpus découvert ; aucune fixture navigateur exécutée comme test Node. Démarrage dev et port occupé correctement signalés.",
-      "status": "planned"
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/dev-server-check.log",
+        "docs/verification/baseline-2026-10-06/worker-frontend-tests.log"
+      ],
+      "actual_model": "gpt-6.1-sol",
+      "actual_effort": "high"
     },
     {
       "id": "C0.06",
@@ -120,7 +133,14 @@
       ],
       "delivery": "Ajouter une version Ruff compatible à l’extra test et aux contraintes verrouillées, puis une commande et un job CI ciblés. Faire l’inventaire initial des erreurs et établir un périmètre explicite avant élargissement. Séparer formatage et corrections sémantiques.",
       "checks": "Installation propre reproductible ; règle témoin détectée en CI. Aucune suppression globale de règles pour masquer l’héritage ; pas de réécriture des solveurs ou conventions physiques.",
-      "status": "planned"
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/ruff-inventory.json",
+        "docs/verification/baseline-2026-10-06/ruff-clean-install.log",
+        "docs/verification/baseline-2026-10-06/ruff-sentinel.log"
+      ],
+      "actual_model": "gpt-6.1-sol",
+      "actual_effort": "high"
     },
     {
       "id": "C0.07",
@@ -138,7 +158,15 @@
       ],
       "delivery": "Fixer Prettier et sa configuration 120 colonnes ; formater `main.tsx`, `RecipePanel.tsx`, les nouveaux formulaires et CSS ciblés. Ne changer ni logique ni dépendances runtime dans ce commit. Garder les noms et attributs utilisés par les tests.",
       "checks": "Diff de formatage isolé, contrôle AST lorsque disponible, tests et build. Deuxième passage du formateur sans diff. Aucun remplacement de CSS par une autre bibliothèque.",
-      "status": "planned"
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/format-equivalence.json",
+        "docs/verification/baseline-2026-10-06/format-check.log",
+        "docs/verification/baseline-2026-10-06/format-frontend-tests.log",
+        "docs/verification/baseline-2026-10-06/format-frontend-build.log"
+      ],
+      "actual_model": "gpt-6.1-sol",
+      "actual_effort": "high"
     },
     {
       "id": "C0.08",
@@ -155,7 +183,15 @@
       ],
       "delivery": "Extraire progressivement `hooks/useWorker.ts` et `hooks/useProject.ts` depuis `main.tsx` : abonnements, identifiant de requête, annulation, sélection de projet et invalidation. Capturer d’abord le comportement existant dans des scénarios reproductibles.",
       "checks": "Ouvrir A puis B avec réponse A tardive ; double lancement ; annulation pendant fermeture ; démontages répétés ; une seule réception d’événement. Compter listeners/requests et vérifier le nettoyage. Aucun diagnostic de fuite sans reproduction.",
-      "status": "planned"
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/lifecycle-before.json",
+        "docs/verification/baseline-2026-10-06/hooks-browser-checks.json",
+        "docs/verification/baseline-2026-10-06/hooks-tests.log",
+        "docs/verification/baseline-2026-10-06/hooks-build.log"
+      ],
+      "actual_model": "gpt-6.1-sol",
+      "actual_effort": "high"
     },
     {
       "id": "C0.09",
@@ -172,7 +208,7 @@
       ],
       "delivery": "Créer `App.tsx` et les vues Library, Geometry, Mechanics, Results, Variants selon les responsabilités réelles. Garder le shell et les commandes existants ; déplacer une vue à la fois. Les calculs et exports continuent à passer par les mêmes fonctions.",
       "checks": "Parcours de chaque vue, saisie non enregistrée, sélection, export, erreurs et reprise. Captures comparables avant/après ; aucune dépendance circulaire nouvelle. Une extraction validée avant la suivante.",
-      "status": "planned"
+      "status": "in_progress"
     },
     {
       "id": "C0.10",

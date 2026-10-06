@@ -1,0 +1,7 @@
+F821 Undefined name `unknown_lint_sentinel`
+ --> src/oxypanel/desktop_worker.py:1:1
+  |
+1 | unknown_lint_sentinel()
+  | ^^^^^^^^^^^^^^^^^^^^^
+
+Found 1 error.

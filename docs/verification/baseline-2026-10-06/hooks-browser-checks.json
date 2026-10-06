@@ -1,0 +1,20 @@
+{
+  "checks": [
+    "real React harness ready",
+    "StrictMode late listener cleaned up",
+    "same-tick double launch invokes once",
+    "pending request stays busy",
+    "one live listener delivers one event",
+    "late A does not replace B",
+    "completed stale request unlocks transport",
+    "close requests cancellation once",
+    "late result does not restore closed session",
+    "remount has one active listener",
+    "edit during response remains in real hook",
+    "edit remains unsaved",
+    "all resolved subscriptions removed on close"
+  ],
+  "native": false,
+  "passed": 13,
+  "scope": "real useWorker/useProject in React StrictMode with deferred transport"
+}
