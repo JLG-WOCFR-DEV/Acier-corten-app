@@ -28,7 +28,7 @@ La reproductibilité satisfait ce protocole. Cela ne démontre ni la convergence
 - Réextraction des déplacements et champs depuis les sorties brutes, recomparaison à la référence et égalité avec le résumé enregistré, **sans nouveau solveur**. Il s’agit d’une relecture par les mêmes fonctions de comparaison, complétées par leurs tests numériques ; pas d’un troisième solveur indépendant.
 - Installation **`release-a815ed6fceb140f7`**, précédente `release-506cc00163844ed2` conservée. Intégrité de **89 fichiers worker** vérifiée. Python installé exécuté avec `-I` hors dépôt : source identique, défaut à un thread, budget invalide refusé avant toute sortie ou appel Docker. Frontend inchangé.
 
-Preuves légères : [dossier PRO112](../verification/pro112-thread-diagnostic/). Sorties complètes : `artifacts/pro112-thread-diagnostic-2026-09-27/`.
+Preuves légères : [dossier PRO112](../verification/pro112-thread-diagnostic). Sorties complètes : `artifacts/pro112-thread-diagnostic-2026-09-27/`.
 
 Relecture à sources identiques :
 

@@ -18,7 +18,7 @@ Les calculs restent associés à leurs entrées historiques. Modifier épaisseur
 - Protocole avec le worker installé et un projet contenant de vrais résultats préexistants : 80 fichiers originaux inchangés, deux calculs lisibles dans la copie, tous deux anciens après changement d’épaisseur et de module d’Young. Aucun recalcul. Le premier essai du script avait résolu le lien symbolique de Python et perdu le contexte du venv ; script corrigé puis essai réussi dans un nouveau dossier.
 - Version installée : release-396e4bef7b8443a1 ; précédente : release-1add86a3f0e84853. Reçu de construction et 81 fichiers worker vérifiés.
 
-Preuves : [dossier PRO84](../verification/pro84-project-variants/), dont le script reproductible, les journaux, la capture et les résumés JSON. Les projets volumineux restent dans artifacts/pro84-variants-installed-2026-09-26-r2/. Le build conserve l’avertissement existant sur la taille du module 3D.
+Preuves : [dossier PRO84](../verification/pro84-project-variants), dont le script reproductible, les journaux, la capture et les résumés JSON. Les projets volumineux restent dans artifacts/pro84-variants-installed-2026-09-26-r2/. Le build conserve l’avertissement existant sur la taille du module 3D.
 
 ## Limites et suite
 

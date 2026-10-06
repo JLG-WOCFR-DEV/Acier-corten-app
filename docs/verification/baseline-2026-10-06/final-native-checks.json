@@ -1,0 +1,50 @@
+{
+  "date": "2026-10-07",
+  "source": "synthetic 200 x 300 x 3 mm panel with one opening, temporary project",
+  "native_actions": [
+    "launch current custom-protocol binary with explicit project",
+    "save DXF through GTK Save dialog",
+    "save SVG through GTK Save dialog",
+    "save workshop ZIP through GTK Save dialog"
+  ],
+  "revision": "revision-fae0f5eb3a04",
+  "rereads": {
+    "svg": {
+      "passed": true,
+      "symmetric_difference_mm2": 0.0,
+      "boundary_deviation_mm": 0.0,
+      "tolerance_mm": 0.15,
+      "topology_before": [
+        1,
+        1
+      ],
+      "topology_after": [
+        1,
+        1
+      ]
+    },
+    "dxf": {
+      "passed": true,
+      "symmetric_difference_mm2": 0.0,
+      "boundary_deviation_mm": 0.0,
+      "tolerance_mm": 0.15,
+      "topology_before": [
+        1,
+        1
+      ],
+      "topology_after": [
+        1,
+        1
+      ]
+    }
+  },
+  "package": {
+    "schema_version": 1,
+    "purpose": "review_and_quote_not_manufacturing_authorization",
+    "files_verified": 7
+  },
+  "build_receipt_verified": true,
+  "binary_sha256": "fde24860f822578929e1724c08294e9fc69fb1b4d42d9dc51b21bc5d186d7855",
+  "platform": "Linux x86_64, XWayland, GDK_SCALE=1",
+  "solvers_run": false
+}

@@ -1,6 +1,6 @@
 # Missions Grok — état vérifié du 28 septembre 2026
 
-Référence : [bilan actuel](docs/implementation/BILAN_APP_2026-09-28.md), code examiné `34b615e`, branche `codex/professional-workbench`. Liste préparée, **aucune mission lancée**. Le développement autonome reste en pause. Mac exclu.
+Référence : [bilan actuel](../implementation/BILAN_APP_2026-09-28.md), code examiné `34b615e`, branche `codex/professional-workbench`. Liste préparée, **aucune mission lancée**. Le développement autonome reste en pause. Mac exclu.
 
 Ne pas reprendre aveuglément G0–G8 : plusieurs tâches ont avancé. Les tests de sélection modifiée, l’échappement HTML du panneau, le refus du lien extérieur et les deux pannes simulées sont présents et viennent d’être testés. Les séances natives G2/G3 sont partielles ; G4 n’est pas installé ; G5 est une proposition à revoir ; G7 et G8 ne ferment pas les dépendances matérielles ou métier.
 

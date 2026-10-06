@@ -1,0 +1,233 @@
+{
+  "moved": [
+    {
+      "from": "BILAN_EXECUTION.md",
+      "to": "docs/archive/BILAN_EXECUTION.md"
+    },
+    {
+      "from": "DOSSIER_CONFRONTATION_CLAUDE.md",
+      "to": "docs/archive/DOSSIER_CONFRONTATION_CLAUDE.md"
+    },
+    {
+      "from": "ETAT_LIVRAISON.md",
+      "to": "docs/archive/ETAT_LIVRAISON.md"
+    },
+    {
+      "from": "GROK_REVIEW_PRO109.md",
+      "to": "docs/archive/GROK_REVIEW_PRO109.md"
+    },
+    {
+      "from": "GROK_START.md",
+      "to": "docs/archive/GROK_START.md"
+    },
+    {
+      "from": "GROK_TESTS_PRO81.md",
+      "to": "docs/archive/GROK_TESTS_PRO81.md"
+    },
+    {
+      "from": "GROK_TESTS_PRO87.md",
+      "to": "docs/archive/GROK_TESTS_PRO87.md"
+    },
+    {
+      "from": "MISSIONS_GROK_2026-09-28.md",
+      "to": "docs/archive/MISSIONS_GROK_2026-09-28.md"
+    },
+    {
+      "from": "MISSIONS_GROK_APRES_PAUSE.md",
+      "to": "docs/archive/MISSIONS_GROK_APRES_PAUSE.md"
+    },
+    {
+      "from": "PIPELINE_IMAGES.md",
+      "to": "docs/archive/PIPELINE_IMAGES.md"
+    },
+    {
+      "from": "ROADMAP_GROK_4_7.md",
+      "to": "docs/archive/ROADMAP_GROK_4_7.md"
+    },
+    {
+      "from": "ROADMAP_GROK_4_7_SUITE.md",
+      "to": "docs/archive/ROADMAP_GROK_4_7_SUITE.md"
+    },
+    {
+      "from": "ROADMAP_REFONTE_2026-09-29.md",
+      "to": "docs/archive/ROADMAP_REFONTE_2026-09-29.md"
+    }
+  ],
+  "link_updates": [
+    {
+      "document": "docs/archive/BILAN_EXECUTION.md",
+      "updated_links": 36
+    },
+    {
+      "document": "docs/archive/ETAT_LIVRAISON.md",
+      "updated_links": 47
+    },
+    {
+      "document": "docs/archive/MISSIONS_GROK_2026-09-28.md",
+      "updated_links": 1
+    },
+    {
+      "document": "PLAN_EXECUTION.md",
+      "updated_links": 4
+    },
+    {
+      "document": "README.md",
+      "updated_links": 3
+    },
+    {
+      "document": "ROADMAP.md",
+      "updated_links": 8
+    },
+    {
+      "document": "docs/archive/ROADMAP_GROK_4_7.md",
+      "updated_links": 7
+    },
+    {
+      "document": "docs/archive/ROADMAP_GROK_4_7_SUITE.md",
+      "updated_links": 3
+    },
+    {
+      "document": "docs/archive/ROADMAP_REFONTE_2026-09-29.md",
+      "updated_links": 2
+    },
+    {
+      "document": "docs/implementation/BILAN_2026-09-23.md",
+      "updated_links": 1
+    },
+    {
+      "document": "docs/implementation/BILAN_APP_2026-09-27.md",
+      "updated_links": 3
+    },
+    {
+      "document": "docs/implementation/BILAN_APP_2026-09-28.md",
+      "updated_links": 1
+    },
+    {
+      "document": "docs/implementation/BILAN_APP_2026-09-29.md",
+      "updated_links": 1
+    },
+    {
+      "document": "docs/implementation/PRO109_GROK_REVIEW.md",
+      "updated_links": 1
+    },
+    {
+      "document": "docs/implementation/PRO110_COMPARISON_EVIDENCE.md",
+      "updated_links": 1
+    },
+    {
+      "document": "docs/implementation/PRO112_THREAD_DIAGNOSTIC.md",
+      "updated_links": 1
+    },
+    {
+      "document": "docs/implementation/PRO84_PROJECT_VARIANTS.md",
+      "updated_links": 1
+    },
+    {
+      "document": "docs/implementation/PRO85_PROJECT_COMPARISON.md",
+      "updated_links": 1
+    },
+    {
+      "document": "docs/implementation/PRO86_PROJECT_RESULTS.md",
+      "updated_links": 1
+    },
+    {
+      "document": "docs/implementation/PRO95_RELEASE_CHECK.md",
+      "updated_links": 1
+    },
+    {
+      "document": "docs/implementation/PRO96_WORKSHOP_PROFILE.md",
+      "updated_links": 1
+    },
+    {
+      "document": "docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.md",
+      "updated_links": 1
+    },
+    {
+      "document": "docs/product/ROADMAP_PRO_2026-09-25.md",
+      "updated_links": 1
+    },
+    {
+      "document": "docs/guide/UTILISATION.md",
+      "updated_links": 31
+    }
+  ],
+  "before_missing": [
+    {
+      "document": "docs/mechanics/BILAN_2026-09-19.md",
+      "target": "artifacts/demo-02/index.html",
+      "resolved": "docs/mechanics/artifacts/demo-02/index.html"
+    },
+    {
+      "document": "docs/mechanics/BILAN_2026-09-19.md",
+      "target": "artifacts/demo-02/summary.json",
+      "resolved": "docs/mechanics/artifacts/demo-02/summary.json"
+    },
+    {
+      "document": "docs/mechanics/BILAN_2026-09-19.md",
+      "target": "README.md",
+      "resolved": "docs/mechanics/README.md"
+    },
+    {
+      "document": "docs/mechanics/BILAN_2026-09-19.md",
+      "target": "artifacts/solver-study/calculix-summary.json",
+      "resolved": "docs/mechanics/artifacts/solver-study/calculix-summary.json"
+    },
+    {
+      "document": "docs/mechanics/BILAN_2026-09-19.md",
+      "target": "artifacts/solver-study/aster-platform-failure.json",
+      "resolved": "docs/mechanics/artifacts/solver-study/aster-platform-failure.json"
+    },
+    {
+      "document": "docs/mechanics/BILAN_2026-09-19.md",
+      "target": "PLAN_EXECUTION.md",
+      "resolved": "docs/mechanics/PLAN_EXECUTION.md"
+    },
+    {
+      "document": "docs/mechanics/BILAN_2026-09-19.md",
+      "target": "docs/LINUX_ARM.md",
+      "resolved": "docs/mechanics/docs/LINUX_ARM.md"
+    }
+  ],
+  "after_missing": [
+    {
+      "document": "docs/mechanics/BILAN_2026-09-19.md",
+      "target": "artifacts/demo-02/index.html",
+      "resolved": "docs/mechanics/artifacts/demo-02/index.html"
+    },
+    {
+      "document": "docs/mechanics/BILAN_2026-09-19.md",
+      "target": "artifacts/demo-02/summary.json",
+      "resolved": "docs/mechanics/artifacts/demo-02/summary.json"
+    },
+    {
+      "document": "docs/mechanics/BILAN_2026-09-19.md",
+      "target": "README.md",
+      "resolved": "docs/mechanics/README.md"
+    },
+    {
+      "document": "docs/mechanics/BILAN_2026-09-19.md",
+      "target": "artifacts/solver-study/calculix-summary.json",
+      "resolved": "docs/mechanics/artifacts/solver-study/calculix-summary.json"
+    },
+    {
+      "document": "docs/mechanics/BILAN_2026-09-19.md",
+      "target": "artifacts/solver-study/aster-platform-failure.json",
+      "resolved": "docs/mechanics/artifacts/solver-study/aster-platform-failure.json"
+    },
+    {
+      "document": "docs/mechanics/BILAN_2026-09-19.md",
+      "target": "PLAN_EXECUTION.md",
+      "resolved": "docs/mechanics/PLAN_EXECUTION.md"
+    },
+    {
+      "document": "docs/mechanics/BILAN_2026-09-19.md",
+      "target": "docs/LINUX_ARM.md",
+      "resolved": "docs/mechanics/docs/LINUX_ARM.md"
+    }
+  ],
+  "new_missing": [],
+  "final_missing": [],
+  "checked_markdown_files": 200,
+  "legacy_links_repaired": 7,
+  "limits": "Inline Markdown local paths only; excludes anchors, external URLs and ignored files from input inventory. Historical targets may be locally generated or ignored artifacts."
+}

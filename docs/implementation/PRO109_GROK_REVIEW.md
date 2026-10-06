@@ -6,7 +6,7 @@ Base : `9102b02`. La première inspection depuis l’environnement isolé ne mon
 
 ## Mission préparée
 
-[GROK_REVIEW_PRO109.md](../../GROK_REVIEW_PRO109.md) : revue de six fichiers, trois propositions de tests au maximum, huit tours, Grok 4.7 demandé. Outils limités à lecture/recherche, aucune modification de production, aucun test ni solveur exécuté par Grok. Le lanceur local conserve sortie et code de fin ; sa syntaxe Bash a été vérifiée.
+[GROK_REVIEW_PRO109.md](../archive/GROK_REVIEW_PRO109.md) : revue de six fichiers, trois propositions de tests au maximum, huit tours, Grok 4.7 demandé. Outils limités à lecture/recherche, aucune modification de production, aucun test ni solveur exécuté par Grok. Le lanceur local conserve sortie et code de fin ; sa syntaxe Bash a été vérifiée.
 
 ## Lancement refusé
 

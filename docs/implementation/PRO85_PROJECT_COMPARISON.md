@@ -19,4 +19,4 @@ Cette comparaison concerne les réglages enregistrés. Elle ne conclut pas à l�
 - Worker installé exécuté hors dépôt avec stockage isolé : création d’un motif, duplication, changement d’épaisseur/module puis liste de deux projets concordante. Huit fichiers inchangés par la lecture, aucun solveur démarré.
 - Installation release-063e660bd0e04fc8 ; précédente release-396e4bef7b8443a1. Reçu de construction et 81 fichiers worker vérifiés.
 
-[Preuves et protocole reproductible](../verification/pro85-project-comparison/). Les projets de recette restent dans artifacts/pro85-installed-2026-09-26/. La recette graphique Tauri complète, le lecteur d’écran et le zoom texte 200 % restent ouverts. Partie Mac exclue.
+[Preuves et protocole reproductible](../verification/pro85-project-comparison). Les projets de recette restent dans artifacts/pro85-installed-2026-09-26/. La recette graphique Tauri complète, le lecteur d’écran et le zoom texte 200 % restent ouverts. Partie Mac exclue.

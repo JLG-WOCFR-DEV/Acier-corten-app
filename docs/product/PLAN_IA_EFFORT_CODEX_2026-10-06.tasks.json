@@ -208,7 +208,13 @@
       ],
       "delivery": "Créer `App.tsx` et les vues Library, Geometry, Mechanics, Results, Variants selon les responsabilités réelles. Garder le shell et les commandes existants ; déplacer une vue à la fois. Les calculs et exports continuent à passer par les mêmes fonctions.",
       "checks": "Parcours de chaque vue, saisie non enregistrée, sélection, export, erreurs et reprise. Captures comparables avant/après ; aucune dépendance circulaire nouvelle. Une extraction validée avant la suivante.",
-      "status": "in_progress"
+      "status": "verified",
+      "actual_model": "gpt-6.1-sol",
+      "actual_effort": "high",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/views-equivalence.json",
+        "docs/verification/baseline-2026-10-06/views-browser-checks.json"
+      ]
     },
     {
       "id": "C0.10",
@@ -226,7 +232,14 @@
       ],
       "delivery": "Mesurer fenêtre et viewport CSS réels à 1050×700, 1440×940 et 1920×1080, thèmes clair/sombre, zoom 100/200 %. Relever les contraintes de l’écran disponible. Ajuster `shellFrame.ts`, `workbench.css`, `studyPreview.css` selon ces mesures.",
       "checks": "Actions accessibles, panneau visible, focus et scroll cohérents ; aucun contenu indispensable coupé. Un zoom ou facteur d’échelle peut modifier la correspondance pixels fenêtre/CSS. Une dimension native impossible à mesurer reste explicitement non testée ; les captures navigateur restent une preuve complémentaire.",
-      "status": "planned"
+      "status": "verified",
+      "actual_model": "gpt-6.1-sol",
+      "actual_effort": "high",
+      "evidence": [
+        "docs/verification/native-audit-2026-10/README.md",
+        "docs/verification/native-audit-2026-10/matrix.json"
+      ],
+      "verification_limits": "Native Linux XWayland only; system keyboard/focus and zoom hotkeys not exercised after DPMS off. AT-SPI actions, scrolling and native zoom buttons exercised. No full WCAG claim."
     },
     {
       "id": "C0.11",
@@ -248,7 +261,14 @@
       ],
       "delivery": "Indexer le guide, les preuves et les roadmaps historiques ; archiver les documents désignés avec mise à jour des liens entrants. Garder le plan produit et le présent registre comme références de cette tranche. Exécuter la recette de fin de lot et consigner le point de reprise.",
       "checks": "Liens relatifs résolus, aucune preuve détruite, README orienté installation/lancement. Q0 et QN sur l’état final ; statut précis pour les plateformes non vérifiées. Réestimer les lots restants avec l’effort réellement observé.",
-      "status": "planned"
+      "status": "verified",
+      "actual_model": "gpt-6.1-sol",
+      "actual_effort": "high",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/README.md",
+        "docs/verification/baseline-2026-10-06/docs-link-check.json",
+        "docs/verification/baseline-2026-10-06/final-native-checks.json"
+      ]
     },
     {
       "id": "C1.01",
@@ -1295,5 +1315,26 @@
       "LM": 4,
       "LL": 2
     }
+  },
+  "progress": {
+    "as_of": "2026-10-07",
+    "verified_tasks": 11,
+    "remaining_tasks": 56,
+    "remaining_hours_low": 190,
+    "remaining_hours_high": 318,
+    "remaining_hours_with_reserve": [
+      237.5,
+      397.5
+    ],
+    "next_task": "C1.01",
+    "estimate_basis": "Engineering estimates retained after lot 0; no per-task engineering time or billed API cost measured. Native discovery and concurrency work do not support a uniform speed multiplier for geometry or transaction tasks.",
+    "open_findings": [
+      {
+        "id": "DEP-2026-10-07",
+        "status": "open",
+        "evidence": "docs/verification/baseline-2026-10-06/final-dependency-audit.json",
+        "description": "npm audit: 7 high dependency packages, 2 advisory roots; targeted compatible dependency remediation pending, not included as a delivered lot-0 fix."
+      }
+    ]
   }
 }

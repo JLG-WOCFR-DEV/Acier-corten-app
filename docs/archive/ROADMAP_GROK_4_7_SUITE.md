@@ -4,7 +4,7 @@
 
 **Statut : à exécuter.** Point de départ : commit applicatif `0ee1549`, puis correctifs de conditionnement publiés à sa suite sur `main`. Cette tranche remplace l'ordre de démarrage IF du 22 septembre, sans effacer son historique.
 
-Références : [bilan consolidé](docs/implementation/BILAN_2026-09-23.md), [validation](docs/implementation/VALIDATION_2026-09-23.json), [plan général](PLAN_EXECUTION.md), [plan IF historique](ROADMAP_GROK_4_7.md), [prompt Grok](GROK_START.md).
+Références : [bilan consolidé](../implementation/BILAN_2026-09-23.md), [validation](../implementation/VALIDATION_2026-09-23.json), [plan général](../../PLAN_EXECUTION.md), [plan IF historique](ROADMAP_GROK_4_7.md), [prompt Grok](GROK_START.md).
 
 ## 1. Mission et point de départ
 

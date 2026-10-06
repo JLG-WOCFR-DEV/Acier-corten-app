@@ -1,0 +1,18 @@
+{
+  "date": "2026-10-07",
+  "binary_sha256": "fde24860f822578929e1724c08294e9fc69fb1b4d42d9dc51b21bc5d186d7855",
+  "platform": "Linux x86_64 / XWayland / WebKitGTK",
+  "source": "precomputed Ramures example, no new solver run",
+  "native_checks": {
+    "canvas_at_100_percent": true,
+    "canvas_at_200_percent": true,
+    "load_error_absent": true,
+    "stored_results_visible": true,
+    "return_to_project": true
+  },
+  "screenshots": [
+    "study-preview-native.png",
+    "study-preview-native-200.png"
+  ],
+  "keyboard_focus_verified": false
+}

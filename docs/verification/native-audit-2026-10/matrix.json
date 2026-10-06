@@ -1,0 +1,324 @@
+{
+  "date": "2026-10-07",
+  "platform": "Linux x86_64 / XWayland / WebKitGTK",
+  "capture": "ImageMagick import of the exact X11 native window, PID/title matched",
+  "rows": [
+    {
+      "requested_native_pixels": [
+        1050,
+        700
+      ],
+      "native_pixels": [
+        1050,
+        700
+      ],
+      "compositor_logical_size": [
+        700,
+        467
+      ],
+      "pid": 2724214,
+      "gtk_scale": 1,
+      "webview_zoom": 1,
+      "css_viewport": [
+        1050,
+        700
+      ],
+      "device_pixel_ratio": 1.0,
+      "horizontal_overflow_px": 0,
+      "theme": "Clair",
+      "screenshot": "1050-700-clair-100.png"
+    },
+    {
+      "requested_native_pixels": [
+        1050,
+        700
+      ],
+      "native_pixels": [
+        1050,
+        700
+      ],
+      "compositor_logical_size": [
+        700,
+        467
+      ],
+      "pid": 2724214,
+      "gtk_scale": 1,
+      "webview_zoom": 2,
+      "css_viewport": [
+        525,
+        350
+      ],
+      "device_pixel_ratio": 2.0,
+      "horizontal_overflow_px": 0,
+      "theme": "Clair",
+      "screenshot": "1050-700-clair-200.png"
+    },
+    {
+      "requested_native_pixels": [
+        1050,
+        700
+      ],
+      "native_pixels": [
+        1050,
+        700
+      ],
+      "compositor_logical_size": [
+        700,
+        467
+      ],
+      "pid": 2724214,
+      "gtk_scale": 1,
+      "webview_zoom": 1,
+      "css_viewport": [
+        1050,
+        700
+      ],
+      "device_pixel_ratio": 1.0,
+      "horizontal_overflow_px": 0,
+      "theme": "Sombre",
+      "screenshot": "1050-700-sombre-100.png"
+    },
+    {
+      "requested_native_pixels": [
+        1050,
+        700
+      ],
+      "native_pixels": [
+        1050,
+        700
+      ],
+      "compositor_logical_size": [
+        700,
+        467
+      ],
+      "pid": 2724214,
+      "gtk_scale": 1,
+      "webview_zoom": 2,
+      "css_viewport": [
+        525,
+        350
+      ],
+      "device_pixel_ratio": 2.0,
+      "horizontal_overflow_px": 0,
+      "theme": "Sombre",
+      "screenshot": "1050-700-sombre-200.png"
+    },
+    {
+      "requested_native_pixels": [
+        1440,
+        940
+      ],
+      "native_pixels": [
+        1440,
+        941
+      ],
+      "compositor_logical_size": [
+        960,
+        627
+      ],
+      "pid": 2724214,
+      "gtk_scale": 1,
+      "webview_zoom": 1,
+      "css_viewport": [
+        1440,
+        941
+      ],
+      "device_pixel_ratio": 1.0,
+      "horizontal_overflow_px": 0,
+      "theme": "Clair",
+      "screenshot": "1440-940-clair-100.png"
+    },
+    {
+      "requested_native_pixels": [
+        1440,
+        940
+      ],
+      "native_pixels": [
+        1440,
+        940
+      ],
+      "compositor_logical_size": [
+        960,
+        627
+      ],
+      "pid": 2724214,
+      "gtk_scale": 1,
+      "webview_zoom": 2,
+      "css_viewport": [
+        720,
+        470
+      ],
+      "device_pixel_ratio": 2.0,
+      "horizontal_overflow_px": 0,
+      "theme": "Clair",
+      "screenshot": "1440-940-clair-200.png"
+    },
+    {
+      "requested_native_pixels": [
+        1440,
+        940
+      ],
+      "native_pixels": [
+        1440,
+        940
+      ],
+      "compositor_logical_size": [
+        960,
+        627
+      ],
+      "pid": 2724214,
+      "gtk_scale": 1,
+      "webview_zoom": 1,
+      "css_viewport": [
+        1440,
+        940
+      ],
+      "device_pixel_ratio": 1.0,
+      "horizontal_overflow_px": 0,
+      "theme": "Sombre",
+      "screenshot": "1440-940-sombre-100.png"
+    },
+    {
+      "requested_native_pixels": [
+        1440,
+        940
+      ],
+      "native_pixels": [
+        1440,
+        940
+      ],
+      "compositor_logical_size": [
+        960,
+        627
+      ],
+      "pid": 2724214,
+      "gtk_scale": 1,
+      "webview_zoom": 2,
+      "css_viewport": [
+        720,
+        470
+      ],
+      "device_pixel_ratio": 2.0,
+      "horizontal_overflow_px": 0,
+      "theme": "Sombre",
+      "screenshot": "1440-940-sombre-200.png"
+    },
+    {
+      "requested_native_pixels": [
+        1920,
+        1080
+      ],
+      "native_pixels": [
+        1920,
+        1080
+      ],
+      "compositor_logical_size": [
+        1280,
+        720
+      ],
+      "pid": 2724214,
+      "gtk_scale": 1,
+      "webview_zoom": 1,
+      "css_viewport": [
+        1920,
+        1080
+      ],
+      "device_pixel_ratio": 1.0,
+      "horizontal_overflow_px": 0,
+      "theme": "Clair",
+      "screenshot": "1920-1080-clair-100.png"
+    },
+    {
+      "requested_native_pixels": [
+        1920,
+        1080
+      ],
+      "native_pixels": [
+        1920,
+        1080
+      ],
+      "compositor_logical_size": [
+        1280,
+        720
+      ],
+      "pid": 2724214,
+      "gtk_scale": 1,
+      "webview_zoom": 2,
+      "css_viewport": [
+        960,
+        540
+      ],
+      "device_pixel_ratio": 2.0,
+      "horizontal_overflow_px": 0,
+      "theme": "Clair",
+      "screenshot": "1920-1080-clair-200.png"
+    },
+    {
+      "requested_native_pixels": [
+        1920,
+        1080
+      ],
+      "native_pixels": [
+        1920,
+        1080
+      ],
+      "compositor_logical_size": [
+        1280,
+        720
+      ],
+      "pid": 2724214,
+      "gtk_scale": 1,
+      "webview_zoom": 1,
+      "css_viewport": [
+        1920,
+        1080
+      ],
+      "device_pixel_ratio": 1.0,
+      "horizontal_overflow_px": 0,
+      "theme": "Sombre",
+      "screenshot": "1920-1080-sombre-100.png"
+    },
+    {
+      "requested_native_pixels": [
+        1920,
+        1080
+      ],
+      "native_pixels": [
+        1920,
+        1080
+      ],
+      "compositor_logical_size": [
+        1280,
+        720
+      ],
+      "pid": 2724214,
+      "gtk_scale": 1,
+      "webview_zoom": 2,
+      "css_viewport": [
+        960,
+        540
+      ],
+      "device_pixel_ratio": 2.0,
+      "horizontal_overflow_px": 0,
+      "theme": "Sombre",
+      "screenshot": "1920-1080-sombre-200.png"
+    }
+  ],
+  "checks": [
+    "12 native theme/zoom/dimension cases",
+    "actual CSS viewport measured by DebugPanel",
+    "exact window selected by unique PID/title; image dimensions match X11 window",
+    "fractional compositor scaling may round native height by one pixel",
+    "no horizontal document overflow",
+    "primary action exists",
+    "parameters Sheet accessible at minimum size"
+  ],
+  "limits": [
+    "GTK scale 1 controlled for this matrix; inherited GTK scale 2 measured separately",
+    "keyboard hotkeys not exercised: displays entered DPMS off during this session",
+    "Windows/macOS untested",
+    "screenshots and AT-SPI checks do not prove full accessibility compliance"
+  ],
+  "layout_binary_sha256": "0146f2b4c0327ca6626de9cefae2d4b319c9d18d534e1e1953028018ec616bfb",
+  "subsequent_change": "connect-src self added for same-origin JSON loading; layout sources unchanged"
+}

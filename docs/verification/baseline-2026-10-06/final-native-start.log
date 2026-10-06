@@ -1,0 +1,30 @@
+Worker doctor: completed
+Worker list_drafts: completed
+Worker open_project: completed
+Worker view_3d: completed
+Vue3D: {"kind":"geometry","solver":null,"status":"rendered","triangles":66}
+Worker list_drafts: completed
+Vue3D: {"kind":"result","solver":"aster","status":"rendered","triangles":83580}
+Vue3D: {"kind":"geometry","solver":null,"status":"rendered","triangles":66}
+
+** (acier-corten-desktop:2750021): CRITICAL **: 00:42:00.248: impl_GetText: assertion 'ATK_IS_TEXT (user_data)' failed
+
+** (acier-corten-desktop:2750021): CRITICAL **: 00:42:00.248: impl_GetText: assertion 'ATK_IS_TEXT (user_data)' failed
+
+** (acier-corten-desktop:2750021): CRITICAL **: 00:42:00.248: impl_GetText: assertion 'ATK_IS_TEXT (user_data)' failed
+
+** (acier-corten-desktop:2750021): CRITICAL **: 00:42:00.249: impl_GetText: assertion 'ATK_IS_TEXT (user_data)' failed
+Worker list_drafts: completed
+Vue3D: {"kind":"result","solver":"aster","status":"rendered","triangles":83580}
+Vue3D: {"kind":"geometry","solver":null,"status":"rendered","triangles":66}
+
+** (acier-corten-desktop:2750021): CRITICAL **: 00:42:03.408: impl_GetText: assertion 'ATK_IS_TEXT (user_data)' failed
+
+** (acier-corten-desktop:2750021): CRITICAL **: 00:42:03.408: impl_GetText: assertion 'ATK_IS_TEXT (user_data)' failed
+
+** (acier-corten-desktop:2750021): CRITICAL **: 00:42:03.409: impl_GetText: assertion 'ATK_IS_TEXT (user_data)' failed
+
+** (acier-corten-desktop:2750021): CRITICAL **: 00:42:03.409: impl_GetText: assertion 'ATK_IS_TEXT (user_data)' failed
+Worker export_panel_dxf: completed
+Worker export_panel_svg: completed
+Worker export_cutting_package: completed

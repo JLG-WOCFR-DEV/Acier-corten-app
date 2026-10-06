@@ -34,4 +34,4 @@ Le rapport autonome a été inspecté dans le navigateur : valeurs, source/date/
 
 ## Suite
 
-Obtenir les règles réelles avec leurs sources et les saisir avec l’atelier. Recetter l’ouverture et l’enregistrement depuis Tauri, ainsi que l’accessibilité réelle. La confirmation déclarée n’établit pas la résistance du montage. Les autres chantiers restent ceux de [l’état de livraison](../../ETAT_LIVRAISON.md), notamment convergence du pli permanent et SSH réel. Mac exclu. Modèle effectif et tokens non mesurés ; aucune exécution Grok ni escalade Astra revendiquée.
+Obtenir les règles réelles avec leurs sources et les saisir avec l’atelier. Recetter l’ouverture et l’enregistrement depuis Tauri, ainsi que l’accessibilité réelle. La confirmation déclarée n’établit pas la résistance du montage. Les autres chantiers restent ceux de [l’état de livraison](../archive/ETAT_LIVRAISON.md), notamment convergence du pli permanent et SSH réel. Mac exclu. Modèle effectif et tokens non mesurés ; aucune exécution Grok ni escalade Astra revendiquée.

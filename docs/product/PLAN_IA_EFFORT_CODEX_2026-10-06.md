@@ -1,6 +1,6 @@
 # Plan détaillé IA et effort pour le Studio de découpe
 
-Version du 6 octobre 2026. Ce plan transforme le [plan produit ajusté](PLAN_CODEX_2026-10-06.md) en tâches exécutables, depuis l’assainissement jusqu’au paquet préparé pour Oxymax. Il fixe les contrats, affectations IA, dépendances, charges et preuves attendues. **Statut : exécution autorisée le 6 octobre.** C0.01 à C0.08 vérifiés ; C0.09 en cours (7 octobre). Le [registre JSON](PLAN_IA_EFFORT_CODEX_2026-10-06.tasks.json) porte les statuts courants, et la [baseline](../verification/baseline-2026-10-06/README.md) porte les preuves. Les tâches restantes ne sont pas réputées livrées.
+Version du 6 octobre 2026. Ce plan transforme le [plan produit ajusté](PLAN_CODEX_2026-10-06.md) en tâches exécutables, depuis l’assainissement jusqu’au paquet préparé pour Oxymax. Il fixe les contrats, affectations IA, dépendances, charges et preuves attendues. **Statut : exécution autorisée le 6 octobre.** **Lot 0 vérifié le 7 octobre** (C0.01 à C0.11), avec les limites de recette native consignées dans les preuves. Prochaine tâche : C1.01 ; les lots 1 à 6 restent planifiés. Le [registre JSON](PLAN_IA_EFFORT_CODEX_2026-10-06.tasks.json) porte les statuts courants, et la [baseline](../verification/baseline-2026-10-06/README.md) porte les preuves. Les tâches restantes ne sont pas réputées livrées.
 
 Le premier résultat recherché est un parcours complet avec fournisseur factice ou image importée, deux revues utilisateur correctement périmées après modification et un ZIP relu. Le fournisseur réel est une extension conditionnée par un choix et un budget. L’envoi automatique, l’identité authentifiée, la signature cryptographique et la qualification physique ne font pas partie du socle chiffré.
 
@@ -28,7 +28,7 @@ Les fichiers `src/oxypanel/mechanical*.py`, `solver*.py` et `mesh_worker.py` ne 
 | Tâches, dépendances, affectations et estimations de cette tranche | Présent document ; [registre machine](PLAN_IA_EFFORT_CODEX_2026-10-06.tasks.json) |
 | Comportement réellement livré | Code et tests du commit concerné, preuves dans `docs/verification/` |
 | Historique avant cette tranche | [Plan IA du 25 septembre](PLAN_IA_EFFORT_2026-09-25.md), [index d’exécution](../../PLAN_EXECUTION.md) |
-| Flux image et conventions de dessin | [Pipeline images](../../PIPELINE_IMAGES.md), précisé par les contrats C2.01 et C3.01 |
+| Flux image et conventions de dessin | [Pipeline images](../archive/PIPELINE_IMAGES.md), précisé par les contrats C2.01 et C3.01 |
 
 Le présent routage IA remplace celui du 25 septembre **uniquement pour les tâches C0 à C6**. Le registre JSON reprend les champs de ces tâches pour additionner les charges et vérifier le graphe ; modifier simultanément ses données et le document si le périmètre change.
 
@@ -711,7 +711,7 @@ Le chemin d’intégration principal est **baseline → contrats et invalidation
 
 La galerie peut avancer avec le fournisseur factice pendant la préparation géométrique une fois C2.01/C3.01 fixés. Le plan coté et certains composants peuvent avancer avec des fixtures une fois leur contrat stable. Si une exécution parallèle est demandée ultérieurement, attribuer des branches/fichiers distincts et un responsable d’intégration ; préserver un point unique d’écriture pour `main.tsx`/`App.tsx`, les schémas et les verrous projet. Aucune réduction de calendrier fondée sur ce parallélisme n’est incluse dans l’estimation.
 
-### Séquence de la prochaine reprise
+### Séquence du lot 0 exécuté
 
 1. C0.01 : lire l’état réel, préserver les modifications et enregistrer l’inventaire.
 2. C0.02 : exécuter la baseline et créer les commits locaux cohérents.
@@ -954,4 +954,14 @@ Fournir l’ID, la question unique, les fichiers/symboles, le cas réduit, la co
 
 Le comportement demandé est utilisable ; ses dépendances et données sont actuelles ; les cas de refus et de reprise annoncés passent ; les tests pertinents sont réussis ; les preuves sont reliées au code testé ; les modifications sont relues et versionnées selon le jalon ; les effets restants ou conditions externes sont écrits. Le routage IA, le nombre de lignes ou un intitulé « livré » ne constituent pas des preuves de résultat.
 
-Pour cette demande documentaire, l’issue attendue est le plan corrigé et le présent découpage vérifié. La prochaine exécution applicative commence à C0.01, sans considérer les opérations listées comme déjà réalisées.
+Le lot 0 est terminé et versionné localement. La prochaine exécution commence à **C1.01**, contrats des deux approbations, puis C1.02/C1.03. Le fournisseur réel et le canal Oxymax restent à déterminer ; ces choix ne bloquent pas les contrats backend. Les approbations, la génération intégrée et le Studio des lots suivants ne sont pas livrés par le lot 0.
+
+## 11 Point de reprise après le lot 0 — 7 octobre
+
+C0.01 à C0.11 sont vérifiés dans la [preuve de clôture](../verification/baseline-2026-10-06/README.md). Le modèle réellement utilisé est `gpt-6.1-sol`, effort `high`, pour toutes les tâches ; aucune revue indépendante ni comparaison de modèles n’a été exécutée. Le journal utilisateur est intact. Les solveurs n’ont pas été modifiés, et aucune campagne lourde n’a été lancée.
+
+Réestimation : **56 tâches, 190–318 heures d’ingénierie**, soit **237,5–397,5 heures avec la réserve de 25 %** (environ 34–57 journées de 7 heures). Les fourchettes initiales des lots 1 à 6 sont conservées après revue : les courses et les particularités natives rencontrées confirment la nécessité de la réserve, sans fournir un facteur mesuré applicable à la géométrie ou aux transactions. Le temps actif par tâche, la consommation facturée et le coût API n’ont pas été mesurés ; aucune durée d’exécution de cette session n’est convertie en charge humaine. Réexaminer ces estimations après le premier parcours vertical J2.
+
+À reprendre : C1.01, puis les empreintes et le journal sous verrou. Lire les contrats du §3 et cartographier les mutations avant de créer les écrans d’approbation. Le clavier natif/focus, Windows/macOS et Wayland sans XWayland restent des recettes ouvertes ; la matrice native et ses limites doivent être reprises lors de C4.09/C6.02.
+
+Point ouvert supplémentaire : l’[audit npm](../verification/baseline-2026-10-06/final-dependency-audit.json) relève sept paquets `high` (deux avis propagés). Prévoir une passe ciblée sur les dépendances shadcn et source-map-js avant une livraison connectée. Elle requiert une estimation séparée après analyse de compatibilité ; les 56 tâches restantes n’incluent pas une résolution déjà réalisée de ces alertes.

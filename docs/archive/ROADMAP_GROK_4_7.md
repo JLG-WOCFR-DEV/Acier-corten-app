@@ -2,9 +2,9 @@
 
 **Prochaine exécution : [ROADMAP_GROK_4_7_SUITE.md](ROADMAP_GROK_4_7_SUITE.md).** Le présent document conserve le plan IF d'origine et son historique ; ne pas reprendre son ordre initial comme si les fonctions n'existaient pas.
 
-**Revue du 23 septembre :** voir le [bilan consolidé](docs/implementation/BILAN_2026-09-23.md). Les incréments IF sont présents, mais la recette R1 convergée, certaines interactions natives et l'édition complète des recettes restent partielles. Les descriptions de réussite du journal ci-dessous doivent être lues avec leurs limites, sans assimiler un lot terminé à une étude convergée.
+**Revue du 23 septembre :** voir le [bilan consolidé](../implementation/BILAN_2026-09-23.md). Les incréments IF sont présents, mais la recette R1 convergée, certaines interactions natives et l'édition complète des recettes restent partielles. Les descriptions de réussite du journal ci-dessous doivent être lues avec leurs limites, sans assimiler un lot terminé à une étude convergée.
 
-Date : **22 septembre 2026**. Statut d'exécution : **IF0–IF6 ont des preuves dans le journal**, avec trois écrans de feuillage (`examples/10` à `12`). **IF7 a sa recette Linux** : palette, panneaux, profil, cache d’extrusion, et dans Tauri un lot Code_Aster annulé puis repris, une comparaison, une correction qui comble une fente, un export de revue et une réouverture. Le Mac n’est pas testé. **M6.3–M6.5 bloqués**, voir [docs/mechanics/M6_NONLINEAIRE.md](docs/mechanics/M6_NONLINEAIRE.md). Le texte des lots ci-dessous reste le plan d'origine. L'état vérifié est dans [docs/implementation/grok-worklog.jsonl](docs/implementation/grok-worklog.jsonl).
+Date : **22 septembre 2026**. Statut d'exécution : **IF0–IF6 ont des preuves dans le journal**, avec trois écrans de feuillage (`examples/10` à `12`). **IF7 a sa recette Linux** : palette, panneaux, profil, cache d’extrusion, et dans Tauri un lot Code_Aster annulé puis repris, une comparaison, une correction qui comble une fente, un export de revue et une réouverture. Le Mac n’est pas testé. **M6.3–M6.5 bloqués**, voir [docs/mechanics/M6_NONLINEAIRE.md](../mechanics/M6_NONLINEAIRE.md). Le texte des lots ci-dessous reste le plan d'origine. L'état vérifié est dans [docs/implementation/grok-worklog.jsonl](../implementation/grok-worklog.jsonl).
 
 Exécutant demandé par l'utilisateur : **Grok 4.7**. Ce nom désigne l'exécutant souhaité ; ce document ne vérifie pas sa disponibilité, ne configure aucune API et ne déclenche aucun agent. Le prompt de démarrage est dans [GROK_START.md](GROK_START.md).
 
@@ -20,10 +20,10 @@ Le besoin de l'utilisateur concernant une tôle qui reste pliée demeure dans la
 
 Hiérarchie documentaire :
 
-1. [PLAN_EXECUTION.md](PLAN_EXECUTION.md) : référence générale, conventions, lots M0–M6/P1–P4/Q1.
+1. [PLAN_EXECUTION.md](../../PLAN_EXECUTION.md) : référence générale, conventions, lots M0–M6/P1–P4/Q1.
 2. Ce document : séquencement détaillé de la nouvelle tranche **IF0–IF7** et articulation avec M6.
 3. [BILAN_EXECUTION.md](BILAN_EXECUTION.md) : résultats effectivement obtenus.
-4. [PROTOCOL.md](docs/mechanics/PROTOCOL.md), [VUE_3D.md](docs/mechanics/VUE_3D.md), [LIMITES_ELASTIQUES.md](docs/mechanics/LIMITES_ELASTIQUES.md) : méthodes et limites à préserver.
+4. [PROTOCOL.md](../mechanics/PROTOCOL.md), [VUE_3D.md](../mechanics/VUE_3D.md), [LIMITES_ELASTIQUES.md](../mechanics/LIMITES_ELASTIQUES.md) : méthodes et limites à préserver.
 
 En cas de différence entre une ancienne description et le code, reproduire le comportement, documenter l'écart et corriger le document concerné. Ne pas marquer un lot livré sur la seule présence de fichiers.
 

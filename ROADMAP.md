@@ -1,5 +1,8 @@
 # Panneaux Corten — roadmap produit, calcul et effort
 
+**Point de reprise actuel — 7 octobre 2026 :** [plan IA/effort](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.md), [registre des tâches](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.tasks.json) et [preuves du lot 0](docs/verification/baseline-2026-10-06/README.md). Le texte ci-dessous conserve les jalons historiques.
+
+
 **5 octobre — icônes et actions :** vocabulaire Lucide partagé, fermeture/recentrage compacts avec infobulles, libellés métier conservés, 16 px pour les icônes et cibles tactiles de 44 px. 225 tests frontend, 51 contrôles du banc/import et 29 contrôles UX réussis. [Audit et captures](docs/verification/icons-2026-10-05/README.md).
 
 **4 octobre — comparaison de décharge :** étape mémorisée et étape consultée, quatre écarts signés, référence invalidée avec le coupon ou la matière, rapport JSON v3. 225 tests frontend et 51 contrôles navigateur réussis ; contraste clair/sombre vérifié. [Recette](docs/verification/section-comparison-2026-10-04/README.md).
@@ -24,7 +27,7 @@
 
 **27 septembre — PRO96 :** [profil atelier sourcé](docs/implementation/PRO96_WORKSHOP_PROFILE.md). Formulaire, dix rubriques, provenance et confirmation déclarée, récupération locale, historique et export versionné ; anciens dossiers lisibles. 48 tests Python et 85 frontend, construction Linux et sauvegarde/restauration installée vérifiées. `release-04b24efc20e04cb8`, 87 fichiers worker. Données fictives uniquement ; règles métier et recette native restantes.
 
-**État courant au 27 septembre : [synthèse de livraison et travaux restants](ETAT_LIVRAISON.md).** Les sections datées ci-dessous conservent l’historique ; leurs anciennes limites ne remplacent pas les preuves plus récentes.
+**État courant au 27 septembre : [synthèse de livraison et travaux restants](docs/archive/ETAT_LIVRAISON.md).** Les sections datées ci-dessous conservent l’historique ; leurs anciennes limites ne remplacent pas les preuves plus récentes.
 
 **27 septembre — PRO94 :** [complétude des dossiers de revue](docs/implementation/PRO94_REVIEW_COMPLETENESS.md). Documents liés et dépendances exigés dans l’inventaire ; mentions de qualification non prises en charge refusées. Huit défauts reproduits, 28 tests réussis (2 Docker désélectionnés). Linux `release-ad442a4f09f94a6b`, export réel déplacé et relu ; profil manquant refusé, 81 fichiers source inchangés. Aucun solveur lancé ; recette Tauri restante.
 
@@ -68,15 +71,15 @@ PRO-6.4-A — [surface solide préparée pour la 3D](docs/implementation/PRO79_S
 
 **25 septembre — pilote plaque non linéaire :** [bilan PRO73](docs/implementation/PRO73_PLATE_PILOT_2026-09-25.md). Huit calculs Aster/CalculiX terminés et comparés ; résidu fin commun, mais forte sensibilité au maillage. Pilote global insuffisant, aucune qualification ni intégration 3D anticipée.
 
-**Prochaine tranche : [roadmap Grok G0–G8 du 23 septembre](ROADMAP_GROK_4_7_SUITE.md).** Elle remplace le séquencement IF pour la suite, après correction et bilan de l'application existante. [Prompt de reprise](GROK_START.md).
+**Prochaine tranche : [roadmap Grok G0–G8 du 23 septembre](docs/archive/ROADMAP_GROK_4_7_SUITE.md).** Elle remplace le séquencement IF pour la suite, après correction et bilan de l'application existante. [Prompt de reprise](docs/archive/GROK_START.md).
 
-**Suite planifiée le 22 septembre 2026 :** [roadmap d'exécution pour Grok 4.7](ROADMAP_GROK_4_7.md), inspirée d'ImplicitForge et adaptée au moteur existant. Première livraison : comparaison de 1/1,5/2/3 mm avec calculs réels et vues 3D synchronisées ; puis édition visuelle, historique paramétrique, coupes/sondes, motifs gradués et confort d'utilisation. [Prompt de démarrage](GROK_START.md). Les tâches nouvelles restent à réaliser ; plasticité et fatigue conservent leurs dépendances M6.
+**Suite planifiée le 22 septembre 2026 :** [roadmap d'exécution pour Grok 4.7](docs/archive/ROADMAP_GROK_4_7.md), inspirée d'ImplicitForge et adaptée au moteur existant. Première livraison : comparaison de 1/1,5/2/3 mm avec calculs réels et vues 3D synchronisées ; puis édition visuelle, historique paramétrique, coupes/sondes, motifs gradués et confort d'utilisation. [Prompt de démarrage](docs/archive/GROK_START.md). Les tâches nouvelles restent à réaliser ; plasticité et fatigue conservent leurs dépendances M6.
 
-**Mise à jour du 20 septembre 2026 :** mécanique d’abord, Linux x86 puis Mac ARM. Le [plan détaillé d’exécution](PLAN_EXECUTION.md) fait autorité pour les lots M0–M5, P1–P4 et Q1 et leurs états. Le [bilan actuel](BILAN_EXECUTION.md) décrit le moteur, l’application Linux et les validations réellement exécutées. Les estimations historiques ci-dessous concernent une V1 métier plus large et ne remplacent pas l’enveloppe du prototype.
+**Mise à jour du 20 septembre 2026 :** mécanique d’abord, Linux x86 puis Mac ARM. Le [plan détaillé d’exécution](PLAN_EXECUTION.md) fait autorité pour les lots M0–M5, P1–P4 et Q1 et leurs états. Le [bilan actuel](docs/archive/BILAN_EXECUTION.md) décrit le moteur, l’application Linux et les validations réellement exécutées. Les estimations historiques ci-dessous concernent une V1 métier plus large et ne remplacent pas l’enveloppe du prototype.
 
-Version 3 du 19 septembre 2026, intégrant les références Yarra Outdoors / Metal Decor et la génération d'images demandée. Basée sur le document fourni et les sources citées ci-dessous. Les charges annoncées sont des estimations de planification, pas des devis. Le premier prototype a été exécuté : voir le [plan IA / effort](PLAN_EXECUTION.md) et le [bilan mesuré](BILAN_EXECUTION.md). Aucun panneau de jardin n'a été dimensionné ou déclaré fabricable.
+Version 3 du 19 septembre 2026, intégrant les références Yarra Outdoors / Metal Decor et la génération d'images demandée. Basée sur le document fourni et les sources citées ci-dessous. Les charges annoncées sont des estimations de planification, pas des devis. Le premier prototype a été exécuté : voir le [plan IA / effort](PLAN_EXECUTION.md) et le [bilan mesuré](docs/archive/BILAN_EXECUTION.md). Aucun panneau de jardin n'a été dimensionné ou déclaré fabricable.
 
-Le [pipeline image → SVG → DXF et les choix open source](PIPELINE_IMAGES.md) détaillent le parcours de création, les échanges Illustrator/Inkscape et la répartition Mac/Linux/NVIDIA.
+Le [pipeline image → SVG → DXF et les choix open source](docs/archive/PIPELINE_IMAGES.md) détaillent le parcours de création, les échanges Illustrator/Inkscape et la répartition Mac/Linux/NVIDIA.
 
 ## Cadrage produit historique (priorités remplacées par le plan du 20 septembre)
 

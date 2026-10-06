@@ -1,6 +1,6 @@
 # PRO95 — vérification globale et état de livraison consolidé
 
-27 septembre 2026. [État courant des 38 tâches](../../ETAT_LIVRAISON.md).
+27 septembre 2026. [État courant des 38 tâches](../archive/ETAT_LIVRAISON.md).
 
 La vérification rapide globale a trouvé un test obsolète : `test_edge_refinement.py` refusait toute limite de ressources supérieure à 1 944 éléments, alors que PRO92 avait introduit un plafond expérimental explicite de 2 592 éléments pour son diagnostic d’épaisseur. L’échec est conservé dans [before.log](../verification/pro95-release-check/before.log).
 

@@ -16,6 +16,6 @@ La relecture d’un paquet de comparaison pouvait déclarer `verified` une silho
 - Paquet historique PRO87 relu : **76 fichiers inchangés**, inspection favorable, qualification toujours non évaluée.
 - Installation **`release-506cc00163844ed2`**, précédente `release-d159e7583b1f481e` conservée. Vérification depuis le Python installé avec `-I`, hors dépôt : paquet historique accepté, copies à silhouette fausse ou inventaire incomplet refusées avec code 2. Source historique inchangée.
 
-Journaux et recette reproductible : [preuves PRO110](../verification/pro110-comparison-evidence/). Interface inchangée, aucune nouvelle compilation frontend nécessaire. La validation native/GPU et les limites mécaniques restent ouvertes. Le refus d’une altération n’est pas une signature cryptographique ni une qualification de fabrication.
+Journaux et recette reproductible : [preuves PRO110](../verification/pro110-comparison-evidence). Interface inchangée, aucune nouvelle compilation frontend nécessaire. La validation native/GPU et les limites mécaniques restent ouvertes. Le refus d’une altération n’est pas une signature cryptographique ni une qualification de fabrication.
 
 Travail local Codex : aucune transmission à Grok/xAI dans ce lot ; PRO109 attend l’autorisation demandée.

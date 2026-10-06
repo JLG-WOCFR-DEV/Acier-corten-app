@@ -22,7 +22,7 @@ Aucun solveur, analyse ou écriture de projet n’est lancé par ces deux comman
 - Protocole avec le worker installé en mode isolé, depuis un dossier hors dépôt : deux lectures du même calcul historique, écarts nuls attendus, deux champs de 15 702 triangles. 163 fichiers de projet inchangés. Cette vérification prouve la conservation des résultats ; elle ne constitue pas une seconde résolution indépendante.
 - Version installée release-6a61b4a15f1146de, précédente release-063e660bd0e04fc8. Reçu de construction et 82 fichiers worker vérifiés.
 
-[Preuves, captures et scripts](../verification/pro86-project-results/). Les captures 02 et 04 montrent la disposition finale ; la capture 01 précède la correction de hauteur et de styles de fixture. Les gros JSON restent locaux dans artifacts/pro86-project-results/. Le script prepare_fixture.py régénère desktop/tests/projectResults.data.json (ignoré par Git) depuis deux projets ; démarrer ensuite Vite et ouvrir /tests/projectResults.fixture.html. Le script verify_installed.py accepte le Python installé, les deux projets et un dossier de sortie inexistant.
+[Preuves, captures et scripts](../verification/pro86-project-results). Les captures 02 et 04 montrent la disposition finale ; la capture 01 précède la correction de hauteur et de styles de fixture. Les gros JSON restent locaux dans artifacts/pro86-project-results/. Le script prepare_fixture.py régénère desktop/tests/projectResults.data.json (ignoré par Git) depuis deux projets ; démarrer ensuite Vite et ouvrir /tests/projectResults.fixture.html. Le script verify_installed.py accepte le Python installé, les deux projets et un dossier de sortie inexistant.
 
 ## Limites restantes
 

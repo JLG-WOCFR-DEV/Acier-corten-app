@@ -1,6 +1,6 @@
 # Refonte professionnelle — roadmap exécutable pour Grok, Sol et Astra
 
-Date : 29 septembre 2026. Référence : [bilan et audit](docs/implementation/BILAN_APP_2026-09-29.md). Base examinée : `4882e8b` + modifications locales R5 de Grok. [Direction visuelle clair/sombre](docs/verification/refonte-2026-09-29/proposition-clair-sombre.png).
+Date : 29 septembre 2026. Référence : [bilan et audit](../implementation/BILAN_APP_2026-09-29.md). Base examinée : `4882e8b` + modifications locales R5 de Grok. [Direction visuelle clair/sombre](../verification/refonte-2026-09-29/proposition-clair-sombre.png).
 
 **Objectif : remplacer le style crème/rouille par un système shadcn neutre, avec modes clair/sombre/système, et rendre le parcours motif → configuration → calcul → comparaison → export plus direct.** Conserver React, Tauri, Three et le worker Python. La maquette est une proposition, pas une implémentation ni une preuve mécanique.
 
