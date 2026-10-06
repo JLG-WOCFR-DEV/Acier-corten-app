@@ -1,0 +1,43 @@
+{
+  "task_id": "R2",
+  "date": "2026-09-29",
+  "release": "release-58ba79ab89a0432c",
+  "source_commit": "4882e8b6d92d0a440862a28e6c6cab2a3b5db2c0",
+  "native_window": true,
+  "solver_runs": 0,
+  "plein": {
+    "path": "/home/legoussejerome/.local/share/acier-corten-app/projects/plein-20260928-053206-mtq12ubh",
+    "project_json_sha256": "c99ed3021864fc5b58e75781e0375792570348566751161dd53932e1bb7060a3",
+    "unchanged": true,
+    "settings_mm": {"width": 450, "height": 900, "thickness": 2, "gap": 30, "panels": 1},
+    "revision": "revision-82ec2eaa9b2a",
+    "runs_after_reopen": ["calculation-5a1c6f3c2771", "calculation-460bd96cbd8d"],
+    "package": "/tmp/r2-revue-parent/Revue-Acier-1790635389174",
+    "created_utc": "2026-09-28T22:43:09.174000+00:00",
+    "inspect": "verified",
+    "files": 78,
+    "mechanical_runs": 2,
+    "purpose": "review_only_not_approved_for_manufacturing"
+  },
+  "fentes": {
+    "path": "/home/legoussejerome/.local/share/acier-corten-app/projects/fentes-decalees-20260928-224722-mtc1yr0i",
+    "file_dialog_at_creation": false,
+    "settings_mm": {"width": 900, "height": 1800, "thickness": 3, "gap": 30, "panels": 1},
+    "exported_revision": "revision-977200baefcb",
+    "package": "/tmp/r2-revue-parent/Revue-Acier-1790635666876",
+    "created_utc": "2026-09-28T22:47:46.876000+00:00",
+    "inspect": "verified",
+    "files": 12,
+    "mechanical_runs": 0,
+    "purpose": "review_only_not_approved_for_manufacturing",
+    "active_revision_after_ratio_restore": "revision-1a48fda7f3ae",
+    "dirty_after_reopen": false
+  },
+  "proportion_refusal": {
+    "saved_mm": {"width": 600, "height": 1800},
+    "new_revision": false,
+    "worker_message": "Rapport largeur/hauteur différent : recadrer explicitement l'image, sans déformation automatique.",
+    "banner_title": "Analyse interrompue",
+    "primary_next_step_names_ratio": false
+  }
+}

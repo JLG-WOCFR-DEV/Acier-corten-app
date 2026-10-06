@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-05",
+  "frontend": {
+    "passed": 225,
+    "failed": 0
+  },
+  "browser": {
+    "evidence": "headless-checks.json",
+    "regression_checks": 51,
+    "ux_checks": 29,
+    "uncaught_errors": [],
+    "isolated_profile_closed": true,
+    "clipboard_intercepted_in_isolated_profile": true
+  },
+  "t3": {
+    "disconnected": true,
+    "library_prompt_final_capture_failed": true,
+    "final_prompt_close_not_confirmed": true,
+    "new_tab_close_not_confirmed": true,
+    "user_theme_or_draft_not_modified": true
+  },
+  "native": {
+    "receipt_verified": true,
+    "binary_sha256": "a0813d2ee4aef392f33aec35f3e09b604dccb044fe035db197cacbc9128009d9",
+    "inputs": 160,
+    "native_ui_tested": false,
+    "windows": [
+      {
+        "pid": 1283778,
+        "title": "Acier Corten — atelier expérimental",
+        "class": "acier-corten-desktop",
+        "mapped": true,
+        "hidden": false,
+        "xwayland": false
+      }
+    ]
+  }
+}

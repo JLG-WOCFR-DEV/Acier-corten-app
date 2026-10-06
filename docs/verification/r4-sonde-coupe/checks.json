@@ -1,0 +1,32 @@
+{
+  "task_id": "R4",
+  "date": "2026-09-29",
+  "release": "release-58ba79ab89a0432c",
+  "project": "/home/legoussejerome/.local/share/acier-corten-app/projects/plein-20260928-053206-mtq12ubh",
+  "revision": "revision-82ec2eaa9b2a",
+  "displayed_calculation": "calculation-c02d458484d4",
+  "solver_started": false,
+  "source_changed": false,
+  "project_json_sha256": "dc16821828a29d865af4893a878e13ce25eec3700181a5cba01049228ade4ed2",
+  "previous_run_json_unchanged": {
+    "calculation-5a1c6f3c2771": "356a7fda557e8306f9f8bd146b790d2bb48ebe03573cf20fd1ea304b98971473",
+    "calculation-460bd96cbd8d": "f80afc06a5d5a3170de587222ae711b9f5285c5fc957f7da06b900f683d0667b"
+  },
+  "probe": {
+    "face_plus_z_undeformed": {"element": 292, "face": "+Z", "uz_mm": 0.00519, "von_mises_MPa": 0.07238, "position_mm": [299.7, 367.4, 1]},
+    "face_plus_z_scale_1": {"element": 182, "face": "+Z", "uz_mm": 0.006555, "von_mises_MPa": 0.106, "position_mm": [207.4, 400.5, 1]},
+    "face_plus_z_scale_1000": {"element": 191, "face": "+Z", "uz_mm": 0.006601, "von_mises_MPa": 0.1067, "position_mm": [207.5, 427.1, 1], "reported_displacement_is_unscaled": true},
+    "iso_scale_1": {"element": 282, "face": "+Z", "uz_mm": 0.006658, "von_mises_MPa": 0.108, "position_mm": [215.2, 472.6, 1]},
+    "face_minus_z_scale_1": {"element": 81, "face": "-Z", "uz_mm": 0.003365, "von_mises_MPa": 0.0225, "position_mm": [104.4, 541.5, -1]},
+    "top_plus_y": "Chant : aucune contrainte calculée. Les valeurs sont limitées aux faces +Z et −Z.",
+    "side_plus_x": "Chant : aucune contrainte calculée. Les valeurs sont limitées aux faces +Z et −Z.",
+    "empty": "Aucune face de métal visible à cet endroit.",
+    "clip": {
+      "axis": "X",
+      "label": "Plan X = 0 mm",
+      "remaining": {"element": 68, "face": "-Z", "uz_mm": 0.004425, "von_mises_MPa": 0.04952, "position_mm": [128.3, 510.2, -1]},
+      "removed": "Aucune face de métal visible à cet endroit."
+    }
+  },
+  "renderer_journal": ["00:20:38 Rendu Apple GPU", "00:20:55 Rendu Apple GPU"]
+}

@@ -1,0 +1,35 @@
+................F..................s                                     [100%]
+=================================== FAILURES ===================================
+_____________ test_refreshed_manifest_cannot_publish_panel_markup ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-51/test_refreshed_manifest_cannot2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74c70e14d270>
+
+    def test_refreshed_manifest_cannot_publish_panel_markup(tmp_path,monkeypatch):
+        payload='<img src=x onerror=alert(1)>'
+        a=calculate(tmp_path/'a',monkeypatch);b=calculate(tmp_path/'b',monkeypatch)
+        dest=tmp_path/'package';package.export_package(*selections(a,b),str(dest))
+        data=read_json(dest/'comparison.json')
+        data['results'][0]['panel']=payload
+        write_json(dest/'comparison.json',data)
+        (dest/'index.html').write_text(package._render_index_v1(data),encoding='utf-8')
+        manifest(dest)  # The canonical renderer itself currently writes this panel unescaped.
+        try:package.inspect_package(dest)
+        except InputError:return
+>       assert payload not in (dest/'index.html').read_text()
+E       AssertionError: assert '<img src=x ...or=alert(1)>' not in '<!doctype h...body></html>'
+E         
+E         '<img src=x onerror=alert(1)>' is contained here:
+E           · panneau <img src=x onerror=alert(1)> · aster<br>Révision <code>revision-f7cfe367045a</code> · Configuration courante lors de l’export</p>
+E         ?           ++++++++++++++++++++++++++++
+E           <p>Calcul isolé, convergence non étudiée · état numérique enregistré : <strong>Critères enregistrés satisfaits</strong></p>
+E           <p>Matière : Acier élastique générique expérimental · E 210000 MPa · ν 0,3 · ρ 7850 kg/m³<br>Appuis : Pourtour encastré<br>Pression signée : 1e-05 MPa · gravité X/Y/Z : 0 ; 0 ; 0 m/s²</p>
+E           <p>Méthode de contraintes : mé...
+E         
+E         ...Full output truncated (101 lines hidden), use '-vv' to show
+
+tests/test_project_comparison_package.py:152: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_project_comparison_package.py::test_refreshed_manifest_cannot_publish_panel_markup
+1 failed, 34 passed, 1 skipped in 3.26s
+EXIT:1

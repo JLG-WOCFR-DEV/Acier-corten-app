@@ -1,0 +1,80 @@
+{
+  "date": "2026-10-04",
+  "scope": "Source-aware preparatory dossier; no press bending solver or real material qualification",
+  "frontend": {
+    "passed": 173,
+    "failed": 0,
+    "new_study_tests": 13,
+    "geometry_matrix_cases": 2646
+  },
+  "browser": {
+    "tool": "T3 collaborative preview",
+    "synthetic_fixture": "desktop/tests/workshopBending.fixture.html",
+    "complete_references": "documented, qualification not_evaluated",
+    "unreferenced_limits": "not compared, missing information shown",
+    "declared_applicable_limit": "radius target 6 mm < declared minimum 20 mm shown as conflict",
+    "cyclic_sequence": "cyclic and damage references requested",
+    "applicability_reset": [
+      "repeat",
+      "target angle",
+      "material grade",
+      "certificate reference",
+      "reopen"
+    ],
+    "draft_restore": true,
+    "corrupt_storage": "empty form, explanatory message, original record retained",
+    "unavailable_storage": "edited value retained in memory; prior record retained; persistence failure shown",
+    "text_export": {
+      "length": 2602,
+      "references": true,
+      "missing_cyclic_data": true,
+      "conflicts": true,
+      "scope": true,
+      "geometry_usable": true
+    },
+    "contrast": [
+      {
+        "theme": "dark",
+        "checked": 91,
+        "failures": []
+      },
+      {
+        "theme": "light",
+        "checked": 91,
+        "failures": []
+      }
+    ],
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "dialog_width": 341,
+      "dialog_scroll_width": 341,
+      "horizontal_overflow": false,
+      "columns": 1
+    },
+    "escape": "dialog closed, opener focused",
+    "cleanup": "synthetic storage records removed; viewport 1280x800; main app restored"
+  },
+  "native": {
+    "pid": 145312,
+    "binary_sha256": "47f15d5f0af614bab81746f6c1c3a613b7f563bae21861286fcd6778ef78e115",
+    "source_inputs": 150,
+    "receipt_verified": true,
+    "native_ui_tested": false,
+    "command": "bash scripts/start-desktop.sh",
+    "worker_doctor": "completed",
+    "worker_list_drafts": "completed",
+    "direct_binary_launch": "Wayland protocol error; repository launcher with WEBKIT_DISABLE_DMABUF_RENDERER=1 starts successfully",
+    "window": {
+      "title": "Acier Corten — atelier expérimental",
+      "class": "acier-corten-desktop",
+      "mapped": true,
+      "hidden": false,
+      "xwayland": false
+    },
+    "environment": {
+      "GDK_BACKEND": "wayland",
+      "WEBKIT_DISABLE_DMABUF_RENDERER": "1"
+    }
+  }
+}

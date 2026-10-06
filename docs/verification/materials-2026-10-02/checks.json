@@ -1,0 +1,85 @@
+{
+  "frontend_passed": 152,
+  "frontend_failed": 0,
+  "python": {
+    "passed": 927,
+    "skipped": 1,
+    "deselected": 16,
+    "scope": "not mesh and not docker and not campaign"
+  },
+  "fixture_files_checked": 5,
+  "fixture_changed_files": [],
+  "capture": {
+    "type": "image/png",
+    "name": "inspection-panneau-1-geometrie-sans-calcul.png",
+    "export_intercepted_in_memory": true
+  },
+  "browser_capture_limitations": [
+    "preview_snapshot failed",
+    "preview_resize timed out; mobile checked in same-origin iframe"
+  ],
+  "native_graphical_full_acceptance": false,
+  "browser_audits": {
+    "light": {
+      "checked": 95,
+      "failures": [],
+      "theme": "light"
+    },
+    "mobile": {
+      "body": 375,
+      "contrast": {
+        "checked": 95,
+        "failures": [],
+        "theme": "light"
+      },
+      "lost": false,
+      "overflow": false,
+      "panel": {
+        "bottom": 955.5208740234375,
+        "height": 296.79168701171875,
+        "left": 26.666667938232422,
+        "right": 348.0000114440918,
+        "top": 658.7291870117188,
+        "width": 321.3333435058594,
+        "x": 26.666667938232422,
+        "y": 658.7291870117188
+      },
+      "width": 390
+    },
+    "stress": {
+      "audit": {
+        "checked": 172,
+        "failures": [],
+        "theme": "dark"
+      },
+      "contextLost": false,
+      "legend": "Contrainte équivalente de von Mises · MPa\n0\n135,2\n270,4\nMéthode et échelle",
+      "materialDisabled": true,
+      "scene": "studio"
+    },
+    "geometry_dark": {
+      "theme": "dark",
+      "checked": 95,
+      "failures": []
+    }
+  },
+  "build_receipt": {
+    "valid": true,
+    "binary_sha256": "9b03fc242510b0dad78b94d18c901f46adadcfb3c88fbfacbdced8581067732c",
+    "input_count": 144,
+    "native_ui_tested": false
+  },
+  "native_windows": [
+    {
+      "title": "Acier Corten — atelier expérimental",
+      "class": "acier-corten-desktop",
+      "pid": 3424495,
+      "mapped": true,
+      "visible": true
+    }
+  ],
+  "native_worker_smoke": [
+    "Worker doctor: completed",
+    "Worker list_drafts: completed"
+  ]
+}

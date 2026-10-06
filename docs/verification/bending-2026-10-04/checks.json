@@ -1,0 +1,83 @@
+{
+  "frontend_pass": 160,
+  "frontend_fail": 0,
+  "python": {
+    "passed": 47,
+    "deselected": 1,
+    "scope": "bending_reference, bending_fields, bending_diagnostics; not docker and not campaign"
+  },
+  "geometric_matrix_cases": 2646,
+  "mechanical_prediction_added": false,
+  "build_receipt": {
+    "valid": true,
+    "binary_sha256": "3e5971075a3e80d59a66c39f0fc29923bee49114ac81f0bb96146d2c4fefaedd",
+    "input_count": 148,
+    "native_ui_tested": false
+  },
+  "native_windows": [
+    {
+      "pid": 74385,
+      "title": "Acier Corten — atelier expérimental",
+      "class": "acier-corten-desktop",
+      "visible": true,
+      "mapped": true
+    }
+  ],
+  "native_worker_smoke": [
+    "Worker doctor: completed",
+    "Worker list_drafts: completed"
+  ],
+  "browser_checks": {
+    "mobile": {
+      "contrast": {
+        "checked": 49,
+        "failures": [],
+        "theme": "dark"
+      },
+      "dialogWidth": 358,
+      "overflow": false,
+      "stage": "Étape géométrique :\nRetour à plat prescrit · rotation 0°",
+      "width": 390
+    },
+    "light": {
+      "checked": 47,
+      "failures": [],
+      "theme": "light"
+    },
+    "lost_context": {
+      "error": "L’aperçu 3D est indisponible. Les réglages et la fiche atelier restent accessibles.",
+      "exportsEnabled": true,
+      "lost": true
+    },
+    "absent_webgl": {
+      "canvas": false,
+      "error": "L’aperçu 3D est indisponible. Les réglages et la fiche atelier restent accessibles.",
+      "exportsEnabled": true
+    },
+    "invalid_input": {
+      "radius": 0,
+      "canvas_removed": true,
+      "exports_disabled": true
+    },
+    "keyboard": {
+      "escape_closes": true,
+      "focus_returned": true
+    },
+    "export": {
+      "filename": "pliage-atelier-panneau-1.txt",
+      "bytes": 1261,
+      "scope_preserved": true,
+      "repeat_request_present": true,
+      "machine_program": false
+    },
+    "playback": {
+      "observed_intermediate_angle_deg": 53.25,
+      "final_angle_deg": 90,
+      "stopped_at_end": true
+    },
+    "recovery": {
+      "reopened_with_valid_context": true,
+      "gl_error": 0
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "date": "2026-10-04",
+  "bench": {
+    "checks": [
+      "synthetic curve opens independent plastic section with residual stresses",
+      "zero curvature displays elastic section and exact zero residual",
+      "negative curvature reverses moment with stable profile",
+      "empty input removes stale results and disables export",
+      "large strain is refused instead of presenting a result",
+      "coupon outside imported thickness domain is refused",
+      "geometric repeat mode explicitly leaves mechanical cycles uncomputed",
+      "export includes full curve, source, dimensions and unqualified model scope",
+      "reverse yielding suppresses residual graph and predictions",
+      "exported reverse-yield case retains loading and null residual values",
+      "removing material curve removes the bench entirely"
+    ],
+    "passed": 11
+  },
+  "imports": {
+    "checks": [
+      "file import and schema-2 persistence",
+      "invalid units retain previous curve",
+      "oversized file retains previous curve",
+      "async import preserves concurrent dossier edits",
+      "late previous file cannot overwrite latest selection",
+      "identity adoption affects preparatory dossier explicitly",
+      "curve restored after reopening",
+      "late import after dialog close cannot write storage"
+    ],
+    "passed": 8
+  },
+  "contrast": {
+    "dark": {
+      "checked": 205,
+      "failures": [],
+      "theme": "dark"
+    },
+    "light": {
+      "checked": 205,
+      "failures": [],
+      "theme": "light"
+    }
+  },
+  "svg": {
+    "dark": {
+      "loaded": 12.013684458555023,
+      "text": 14.498978405673947,
+      "theme": "dark",
+      "unloaded": 14.498978405673947
+    },
+    "light": {
+      "loaded": 16.44407502596064,
+      "text": 18.159588039824865,
+      "theme": "light",
+      "unloaded": 18.159588039824865
+    }
+  },
+  "mobile": {
+    "bench": {
+      "client": 312,
+      "scroll": 312
+    },
+    "chart": {
+      "bottom": 600.09375,
+      "height": 144,
+      "left": 43.333335876464844,
+      "right": 331.33333587646484,
+      "top": 456.09375,
+      "width": 288,
+      "x": 43.333335876464844,
+      "y": 456.09375
+    },
+    "dialog": {
+      "client": 341,
+      "scroll": 341
+    }
+  },
+  "native_ui_tested": false,
+  "frontend": {
+    "passed": 200,
+    "failed": 0
+  },
+  "python_reference": {
+    "passed": 16,
+    "deselected_docker": 1
+  },
+  "native": {
+    "receipt_verified": true,
+    "binary_sha256": "e26002253d7a2279d46f7ebd9f87b41c57ee55811de105396bfc6211bd9d75b9",
+    "inputs": 154,
+    "native_ui_tested": false,
+    "windows": [
+      {
+        "pid": 787035,
+        "title": "Acier Corten — atelier expérimental",
+        "class": "acier-corten-desktop",
+        "mapped": true,
+        "hidden": false,
+        "xwayland": false
+      }
+    ]
+  },
+  "mobile_labels": {
+    "overflowingText": [],
+    "renderedSvgFontPx": 12.342857142857143
+  }
+}

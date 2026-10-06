@@ -1,0 +1,145 @@
+{
+  "date": "2026-10-04",
+  "browser": "T3 collaborative Chromium",
+  "bench": {
+    "checks": [
+      "synthetic curve opens independent plastic section with residual stresses",
+      "comparison starts empty with clear action disabled",
+      "coupon shape initially compares physical loaded and residual displacement",
+      "changing coupon curvature immediately removes remembered comparison",
+      "zero curvature displays elastic section and exact zero residual",
+      "undeformed coupon displays exact zero displacement at both states",
+      "negative curvature reverses moment with stable profile",
+      "negative section curvature produces positive physical displacement",
+      "empty input removes stale results and disables export",
+      "large strain is refused instead of presenting a result",
+      "coupon outside imported thickness domain is refused",
+      "geometric repeat mode explicitly leaves mechanical cycles uncomputed",
+      "peak selection reproduces loaded moment without a false residual label",
+      "loaded step overlays both coupon centrelines exactly",
+      "remembering loaded step gives four exact zero signed differences",
+      "partial unload has remaining moment and interactive stress profile",
+      "moving unload cursor keeps peak reference and shows signed recovery",
+      "remembered comparison has sufficient text contrast in light theme",
+      "remembered comparison has sufficient text contrast in dark theme",
+      "visual amplification changes only projection, not physical shape values or mechanics",
+      "visual amplification preserves all remembered comparison values",
+      "complete unload shows zero external moment and residual stresses",
+      "unload cursor leaves peak shape and plot frame fixed",
+      "export includes full curve, source, dimensions and unqualified model scope",
+      "export keeps selected half-unload and full admissible path with explicit units",
+      "report comparison retains same history, convention and independent recovery values",
+      "replacing reference with current selection clears all differences",
+      "consulting an earlier step reverses signed differences without a cyclic claim",
+      "clearing reference removes comparison from view and export",
+      "dimension changes invalidate comparison while new mechanics stay accessible",
+      "material curve replacement removes previous comparison",
+      "reverse yielding suppresses residual graph and predictions",
+      "reverse-yield case offers bounded partial unload and no complete-unload button",
+      "comparison at inverse-yield boundary retains intermediate external moment",
+      "exported reverse-yield case retains loading and null residual values",
+      "export stops path at first inverse-yield event without fabricating unloaded freedom",
+      "inverse-yield comparison report never fabricates a fully unloaded state",
+      "reopening keeps material dossier but never restores remembered comparison",
+      "unusable numerical knots keep dialog alive with no stale state or export",
+      "removing material curve removes the bench entirely"
+    ],
+    "passed": 40
+  },
+  "extremes": {
+    "cases": [
+      {
+        "clipped": [],
+        "lengthMm": 0.01,
+        "thicknessMm": 0.001
+      },
+      {
+        "clipped": [],
+        "lengthMm": 60,
+        "thicknessMm": 3
+      },
+      {
+        "clipped": [],
+        "lengthMm": 10000,
+        "thicknessMm": 100
+      }
+    ],
+    "checks": [
+      "mobile shape axes fit for thickness 0.001 mm / length 0.01 mm",
+      "mobile shape axes fit for thickness 3 mm / length 60 mm",
+      "mobile shape axes fit for thickness 100 mm / length 10000 mm"
+    ],
+    "passed": 3
+  },
+  "imports": {
+    "checks": [
+      "file import and schema-2 persistence",
+      "invalid units retain previous curve",
+      "oversized file retains previous curve",
+      "async import preserves concurrent dossier edits",
+      "late previous file cannot overwrite latest selection",
+      "identity adoption affects preparatory dossier explicitly",
+      "curve restored after reopening",
+      "late import after dialog close cannot write storage"
+    ],
+    "passed": 8
+  },
+  "ok": true,
+  "light": {
+    "contrast": {
+      "checked": 296,
+      "failures": [],
+      "theme": "light"
+    },
+    "mobile": {
+      "client": 341,
+      "scroll": 341
+    },
+    "values": [
+      "-3 321,1 N·mm",
+      "-0,00046858 mm⁻¹",
+      "-0,028115 rad",
+      "0,84345 mm"
+    ]
+  },
+  "dark": {
+    "contrast": {
+      "checked": 296,
+      "failures": [],
+      "theme": "dark"
+    },
+    "desktop": {
+      "client": 1103,
+      "scroll": 1103
+    }
+  },
+  "frontend": {
+    "passed": 225,
+    "failed": 0
+  },
+  "native_ui_tested": false,
+  "native": {
+    "receipt_verified": true,
+    "inputs": 158,
+    "binary_sha256": "ce238a056a0037c720da50cf3525d66c6bfedb70334cea55c0767b356b321661",
+    "native_ui_tested": false,
+    "windows": [
+      {
+        "pid": 1197432,
+        "title": "Acier Corten — atelier expérimental",
+        "class": "acier-corten-desktop",
+        "mapped": true,
+        "hidden": false,
+        "xwayland": false
+      }
+    ]
+  },
+  "cleanup": {
+    "fixture_storage_restored": true,
+    "main_navigation_url": "http://localhost:5175/",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  }
+}

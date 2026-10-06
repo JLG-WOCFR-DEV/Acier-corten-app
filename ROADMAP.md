@@ -1,5 +1,25 @@
 # Panneaux Corten — roadmap produit, calcul et effort
 
+**5 octobre — icônes et actions :** vocabulaire Lucide partagé, fermeture/recentrage compacts avec infobulles, libellés métier conservés, 16 px pour les icônes et cibles tactiles de 44 px. 225 tests frontend, 51 contrôles du banc/import et 29 contrôles UX réussis. [Audit et captures](docs/verification/icons-2026-10-05/README.md).
+
+**4 octobre — comparaison de décharge :** étape mémorisée et étape consultée, quatre écarts signés, référence invalidée avec le coupon ou la matière, rapport JSON v3. 225 tests frontend et 51 contrôles navigateur réussis ; contraste clair/sombre vérifié. [Recette](docs/verification/section-comparison-2026-10-04/README.md).
+
+**4 octobre — forme du coupon :** ligne médiane chargée et déchargée, déplacements signés en millimètres, amplification d’affichage explicite et cadre fixe. 216 tests frontend et 35 contrôles navigateur (banc, import, dimensions mobiles) réussis. [Recette](docs/verification/section-shape-2026-10-04/README.md).
+
+**4 octobre — décharge progressive :** parcours du coupon plein avec contraintes et courbure intermédiaires, état plastique conservé, arrêt au premier seuil inverse et rapport v2 avec unités. 207 tests frontend et 26 scénarios React (banc + import) réussis. [Recette](docs/verification/section-unloading-2026-10-04/README.md).
+
+**4 octobre — banc de section :** plastification monotone et décharge élastique d’un coupon plein indépendant ; courbure résiduelle et contraintes, export complet, refus si plastification inverse. 200 tests frontend et 19 scénarios React (banc + import), contraste clair/sombre corrigé. Pliage réel et repliage restent à modéliser. [Recette](docs/verification/section-bending-2026-10-04/README.md).
+
+**4 octobre — courbes matière :** import JSON strict, provenance synthétique/externe déclarée, contrôle d’identité/épaisseur, exploration sans extrapolation, stockage v2 et exports. 186 tests frontend et 8 scénarios d’import dans le navigateur. Aucun nouveau solveur de presse. [Recette](docs/verification/material-curves-2026-10-04/README.md).
+
+**4 octobre — dossier de pliage :** préparation matière/outillage, stockage par révision, limites sourcées et portée à reconfirmer, manques spécifiques au repliage, fiche Oxymax enrichie. Qualification mécanique toujours non évaluée. [Recette](docs/verification/bending-study-2026-10-04/README.md).
+
+**4 octobre — pliage atelier :** [matrice et validation](docs/product/ROADMAP_PLIAGE_ATELIER_2026-10-04.md). Un pli droit prescrit, angles/rayons/position, ajours conservés, séquence de dépliage/repliage et fiche Oxymax. 2 646 combinaisons géométriques ; effort, retour élastique et rupture annoncés non calculés. [Preuves](docs/verification/bending-2026-10-04/README.md).
+
+**2 octobre — matériaux et ambiances :** [rendu et preuves](docs/verification/materials-2026-10-02/README.md) : neuf finitions indicatives, éclairage PBR stable, textures à échelle physique, brossage orienté, chants distincts, ombres, ambiance Jardin et PNG annoté. Propriétés physiques et découpe préservées ; 152 tests frontend et 927 Python réussis. Interface clair/sombre et cadre de 390 px contrôlés ; finition réelle à confirmer avec l’atelier.
+
+**2 octobre — parcours atelier :** [roadmap exécutée](docs/product/ROADMAP_ATELIER_2026-10-02.md) : brouillons ChatGPT locaux, reprise du SVG courant, calques de métal ajouté/retiré et dossier ZIP vérifié avec quantités.
+
 **27 septembre — PRO97 :** [relecture de tous les nœuds communs](docs/implementation/PRO97_COMMON_NODAL_FIELDS.md), sans nouveau solveur. Le résidu reste à 1,649 % sur 7 565 positions communes ; six/huit couches à 0,6833 % sur 3 857 positions. 41 tests réussis, 34 574 lignes CSV relues et figure inspectée. Refus spatial conservé, aucune convergence globale ni qualification ajoutée ; installation PRO96 inchangée.
 
 **27 septembre — PRO96 :** [profil atelier sourcé](docs/implementation/PRO96_WORKSHOP_PROFILE.md). Formulaire, dix rubriques, provenance et confirmation déclarée, récupération locale, historique et export versionné ; anciens dossiers lisibles. 48 tests Python et 85 frontend, construction Linux et sauvegarde/restauration installée vérifiées. `release-04b24efc20e04cb8`, 87 fichiers worker. Données fictives uniquement ; règles métier et recette native restantes.

@@ -1,0 +1,94 @@
+{
+  "date": "2026-10-04",
+  "scope": "Curve import, data preparation and interpolation; no press-bending solver or real-material qualification",
+  "frontend": {
+    "passed": 186,
+    "failed": 0,
+    "new_curve_tests": 13,
+    "analytical_curve_samples": 1296,
+    "existing_geometric_matrix_cases": 2646
+  },
+  "browser": {
+    "tool": "T3 collaborative preview",
+    "fixture": "desktop/tests/workshopBending.fixture.html",
+    "all_data": "synthetic; declared_external used only to test provenance display",
+    "automated_import_checks": {
+      "passed": 8,
+      "checks": [
+        "JSON file import and schema-2 persistence",
+        "invalid units retain previous curve",
+        "oversized file retains previous curve",
+        "async import preserves concurrent dossier edits",
+        "late previous file cannot overwrite latest selection",
+        "identity adoption affects preparatory dossier explicitly",
+        "curve restored after reopening",
+        "late import after dialog close cannot write storage"
+      ]
+    },
+    "picker_button": "invokes hidden file input click; native chooser selection not tested",
+    "synthetic_explorer": "source and origin visible; project material not changed",
+    "slider": {
+      "plastic_strain": 0.07,
+      "interpolated_true_stress_MPa": 340,
+      "extrapolation": false
+    },
+    "contrast": [
+      {
+        "theme": "dark",
+        "checked": 137,
+        "failures": [],
+        "axis_text_ratio": 14.498978405673947,
+        "curve_line_ratio": 12.013684458555023
+      },
+      {
+        "theme": "light",
+        "checked": 137,
+        "failures": [],
+        "axis_text_ratio": 18.159588039824865,
+        "curve_line_ratio": 16.44407502596064
+      }
+    ],
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "dialog_client_width": 341,
+      "dialog_scroll_width": 341,
+      "chart_width": 313.3333435058594,
+      "horizontal_overflow": false,
+      "finite_svg_coordinates": true
+    },
+    "export_json": {
+      "characters": 653,
+      "points": 4,
+      "measures_retained": true,
+      "provenance_retained": true,
+      "source_retained": true
+    },
+    "export_workshop_note": {
+      "characters": 3138,
+      "all_points": true,
+      "not_applied_to_solver": true,
+      "non_assessment_visible": true
+    },
+    "snapshot": "final desktop and mobile captures succeeded with the styled chooser button and hidden file input",
+    "cleanup": "synthetic scoped draft removed; original File.text restored; main app and 1280x800 viewport restored"
+  },
+  "native": {
+    "receipt_verified": true,
+    "binary_sha256": "988ab13192722c88abfe212604393f82ce36a223192fae6244d873e4b0b9d5f1",
+    "inputs": 152,
+    "native_ui_tested": false,
+    "command": "bash scripts/start-desktop.sh",
+    "windows": [
+      {
+        "pid": 200436,
+        "title": "Acier Corten — atelier expérimental",
+        "class": "acier-corten-desktop",
+        "mapped": true,
+        "hidden": false,
+        "xwayland": false
+      }
+    ],
+    "worker_log": "Worker doctor: completed\nWorker list_drafts: completed"
+  }
+}

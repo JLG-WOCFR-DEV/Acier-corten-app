@@ -1,5 +1,7 @@
 # Acier-corten-app — référence d'exécution IA / effort
 
+**6 octobre — prochaine tranche Studio :** [plan produit ajusté](docs/product/PLAN_CODEX_2026-10-06.md) et [plan détaillé IA/effort](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.md), avec 67 tâches, dépendances, recettes et charges recalculées. Cette affectation prévaut pour les tâches C0–C6 uniquement. Les validations utilisateur, la génération connectée et les nouveaux paquets restent planifiés. Prochaine exécution : C0.01 ; reconstruction native du transfert de pliage encore à terminer dans C0.03. Les entrées ci-dessous conservent l’historique des autres tranches.
+
 **27 septembre — PRO97 :** [relecture de tous les nœuds communs](docs/implementation/PRO97_COMMON_NODAL_FIELDS.md), sans nouveau solveur. Le résidu reste à 1,649 % sur 7 565 positions communes ; six/huit couches à 0,6833 % sur 3 857 positions. 41 tests réussis, 34 574 lignes CSV relues et figure inspectée. Refus spatial conservé, aucune convergence globale ni qualification ajoutée ; installation PRO96 inchangée.
 
 **27 septembre — PRO96 :** [profil atelier sourcé](docs/implementation/PRO96_WORKSHOP_PROFILE.md). Formulaire, dix rubriques, provenance et confirmation déclarée, récupération locale, historique et export versionné ; anciens dossiers lisibles. 48 tests Python et 85 frontend, construction Linux et sauvegarde/restauration installée vérifiées. `release-04b24efc20e04cb8`, 87 fichiers worker. Données fictives uniquement ; règles métier et recette native restantes.

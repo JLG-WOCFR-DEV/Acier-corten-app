@@ -1,0 +1,41 @@
+{
+  "task_id": "R3",
+  "date": "2026-09-29",
+  "release": "release-58ba79ab89a0432c",
+  "project": "/home/legoussejerome/.local/share/acier-corten-app/projects/plein-20260928-053206-mtq12ubh",
+  "study_checkbox": false,
+  "solver_completed_runs_this_session": 1,
+  "previous_run_json_unchanged": {
+    "calculation-5a1c6f3c2771": "356a7fda557e8306f9f8bd146b790d2bb48ebe03573cf20fd1ea304b98971473",
+    "calculation-460bd96cbd8d": "f80afc06a5d5a3170de587222ae711b9f5285c5fc957f7da06b900f683d0667b"
+  },
+  "mesh_cancel": {
+    "id": "calculation-ae6c9d85c4aa",
+    "created_utc": "2026-09-28T23:53:46.965719+00:00",
+    "cancel_click_utc": "2026-09-28T23:53:47.190270+00:00",
+    "execution_status": "cancelled",
+    "total_seconds": 0.23678701100016042,
+    "docker_seen": false,
+    "results": false
+  },
+  "container_cancel": {
+    "id": "calculation-0db93ee6ff56",
+    "created_utc": "2026-09-28T23:54:37.005199+00:00",
+    "container": "acier-corten-759b1fbd18b24eb4af35cc98f042a18f",
+    "container_seen_utc": "2026-09-28T23:54:37.588106+00:00",
+    "cancel_click_utc": "2026-09-28T23:54:37.624965+00:00",
+    "container_gone_and_cancelled_utc": "2026-09-28T23:54:38.023230+00:00",
+    "solver_seconds": 0.7641142870006661,
+    "container_return_code": null,
+    "results": false
+  },
+  "distinct_relaunch": {
+    "id": "calculation-c02d458484d4",
+    "created_utc": "2026-09-28T23:55:03.795129+00:00",
+    "execution_status": "completed",
+    "solver_seconds": 3.698863718999746,
+    "max_displacement_mm": 0.0067887,
+    "same_input_sha256_as_2026_09_28_run": true
+  },
+  "reopen_shows_two_cancelled_and_three_completed": true
+}

@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-02",
+  "transport": "Tauri IPC simulated in collaborative browser, actual Python dispatch on temporary projects",
+  "viewports": [
+    [
+      1440,
+      960
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "contrast": {
+    "draft_dialog_desktop": {
+      "light": 48,
+      "dark": 48
+    },
+    "correction_proposal_desktop": {
+      "light": 130,
+      "dark": 130
+    },
+    "applied_workbench_mobile": {
+      "light": 95,
+      "dark": 95
+    },
+    "resumed_checked_dialog_mobile": {
+      "light": 63,
+      "dark": 63
+    },
+    "failures": []
+  },
+  "flows_passed": [
+    "explicit draft save, reload and restore without verdict",
+    "3 metal components rejected; SVG/DXF/ZIP export blocked",
+    "grouped bridges preview; added metal mask visible; export blocked until application",
+    "apply and reanalyse; no delta layers retained",
+    "ZIP export quantity 4; verified archive message",
+    "resume current applied SVG and description without old verdict",
+    "new check: 1 metal component",
+    "no horizontal overflow at 390px"
+  ],
+  "frontend_tests": 146,
+  "frontend_passed": 146,
+  "cleanup": "browser draft and theme restored; Tauri mocks removed; temporary adapter stopped"
+}

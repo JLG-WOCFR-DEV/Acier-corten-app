@@ -1,0 +1,946 @@
+{
+  "date": "2026-10-05",
+  "mode": "isolated_headless_chromium",
+  "bench": {
+    "passed": 40,
+    "checks": [
+      "synthetic curve opens independent plastic section with residual stresses",
+      "comparison starts empty with clear action disabled",
+      "coupon shape initially compares physical loaded and residual displacement",
+      "changing coupon curvature immediately removes remembered comparison",
+      "zero curvature displays elastic section and exact zero residual",
+      "undeformed coupon displays exact zero displacement at both states",
+      "negative curvature reverses moment with stable profile",
+      "negative section curvature produces positive physical displacement",
+      "empty input removes stale results and disables export",
+      "large strain is refused instead of presenting a result",
+      "coupon outside imported thickness domain is refused",
+      "geometric repeat mode explicitly leaves mechanical cycles uncomputed",
+      "peak selection reproduces loaded moment without a false residual label",
+      "loaded step overlays both coupon centrelines exactly",
+      "remembering loaded step gives four exact zero signed differences",
+      "partial unload has remaining moment and interactive stress profile",
+      "moving unload cursor keeps peak reference and shows signed recovery",
+      "remembered comparison has sufficient text contrast in light theme",
+      "remembered comparison has sufficient text contrast in dark theme",
+      "visual amplification changes only projection, not physical shape values or mechanics",
+      "visual amplification preserves all remembered comparison values",
+      "complete unload shows zero external moment and residual stresses",
+      "unload cursor leaves peak shape and plot frame fixed",
+      "export includes full curve, source, dimensions and unqualified model scope",
+      "export keeps selected half-unload and full admissible path with explicit units",
+      "report comparison retains same history, convention and independent recovery values",
+      "replacing reference with current selection clears all differences",
+      "consulting an earlier step reverses signed differences without a cyclic claim",
+      "clearing reference removes comparison from view and export",
+      "dimension changes invalidate comparison while new mechanics stay accessible",
+      "material curve replacement removes previous comparison",
+      "reverse yielding suppresses residual graph and predictions",
+      "reverse-yield case offers bounded partial unload and no complete-unload button",
+      "comparison at inverse-yield boundary retains intermediate external moment",
+      "exported reverse-yield case retains loading and null residual values",
+      "export stops path at first inverse-yield event without fabricating unloaded freedom",
+      "inverse-yield comparison report never fabricates a fully unloaded state",
+      "reopening keeps material dossier but never restores remembered comparison",
+      "unusable numerical knots keep dialog alive with no stale state or export",
+      "removing material curve removes the bench entirely"
+    ]
+  },
+  "imports": {
+    "passed": 8,
+    "checks": [
+      "file import and schema-2 persistence",
+      "invalid units retain previous curve",
+      "oversized file retains previous curve",
+      "async import preserves concurrent dossier edits",
+      "late previous file cannot overwrite latest selection",
+      "identity adoption affects preparatory dossier explicitly",
+      "curve restored after reopening",
+      "late import after dialog close cannot write storage"
+    ]
+  },
+  "extremes": {
+    "passed": 3,
+    "checks": [
+      "mobile shape axes fit for thickness 0.001 mm / length 0.01 mm",
+      "mobile shape axes fit for thickness 3 mm / length 60 mm",
+      "mobile shape axes fit for thickness 100 mm / length 10000 mm"
+    ],
+    "cases": [
+      {
+        "thicknessMm": 0.001,
+        "lengthMm": 0.01,
+        "clipped": []
+      },
+      {
+        "thicknessMm": 3,
+        "lengthMm": 60,
+        "clipped": []
+      },
+      {
+        "thicknessMm": 100,
+        "lengthMm": 10000,
+        "clipped": []
+      }
+    ]
+  },
+  "ux": {
+    "passed": 29,
+    "checks": [
+      "library desktop dark: decorative icons, action names, dimensions and contrast",
+      "library desktop dark: text contrast and horizontal overflow",
+      "preview close tooltip appears on keyboard focus",
+      "preview close works with Enter and restores motif focus",
+      "library desktop light: decorative icons, action names, dimensions and contrast",
+      "library desktop light: text contrast and horizontal overflow",
+      "prompt desktop light: decorative icons, action names, dimensions and contrast",
+      "prompt desktop light: text contrast and horizontal overflow",
+      "prompt mobile light: decorative icons, action names, dimensions and contrast",
+      "prompt mobile light: text contrast and horizontal overflow",
+      "clicking copy glyph calls existing handler once with complete prompt",
+      "read-only SVG verification stays disabled",
+      "prompt closes with Enter and returns focus to creation action",
+      "library mobile light: decorative icons, action names, dimensions and contrast",
+      "library mobile light: text contrast and horizontal overflow",
+      "bending mobile light: decorative icons, action names, dimensions and contrast",
+      "bending mobile light: text contrast and horizontal overflow",
+      "recenter glyph remains legible over 3D viewport",
+      "play glyph follows actual running state",
+      "pause restores play glyph without changing prescribed controls",
+      "tooltip remains painted inside native modal top layer",
+      "Escape dismisses tooltip then modal and restores opening focus",
+      "icon-only modal close activates with Space",
+      "bending mobile dark: decorative icons, action names, dimensions and contrast",
+      "bending mobile dark: text contrast and horizontal overflow",
+      "bending desktop dark: decorative icons, action names, dimensions and contrast",
+      "bending desktop dark: text contrast and horizontal overflow",
+      "desktop compact controls have 36px targets",
+      "no uncaught browser errors"
+    ]
+  },
+  "libraryDark": {
+    "icons": {
+      "theme": "dark",
+      "checked": 19,
+      "failures": [],
+      "icons": [
+        {
+          "name": "open",
+          "label": "Ouvrir un projet",
+          "contrast": null,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "open",
+          "label": "Projets",
+          "contrast": 6.938930345767489,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "library",
+          "label": "Bibliothèque",
+          "contrast": 14.231935591755258,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "tools",
+          "label": "Outils",
+          "contrast": 6.938930345767489,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "prompt",
+          "label": "Créer avec ChatGPT",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "import",
+          "label": "Importer mon fichier…",
+          "contrast": null,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "search",
+          "label": null,
+          "contrast": 6.957366330793539,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        }
+      ]
+    },
+    "text": {
+      "theme": "dark",
+      "checked": 180,
+      "failures": []
+    },
+    "width": {
+      "client": 1280,
+      "scroll": 1280
+    }
+  },
+  "libraryLight": {
+    "icons": {
+      "theme": "light",
+      "checked": 19,
+      "failures": [],
+      "icons": [
+        {
+          "name": "open",
+          "label": "Ouvrir un projet",
+          "contrast": null,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "open",
+          "label": "Projets",
+          "contrast": 4.741667181590045,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "library",
+          "label": "Bibliothèque",
+          "contrast": 17.9278402530276,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "tools",
+          "label": "Outils",
+          "contrast": 4.741667181590045,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "prompt",
+          "label": "Créer avec ChatGPT",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "import",
+          "label": "Importer mon fichier…",
+          "contrast": null,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "search",
+          "label": null,
+          "contrast": 4.741667181590045,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 18.159588039824865,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        }
+      ]
+    },
+    "text": {
+      "theme": "light",
+      "checked": 180,
+      "failures": []
+    },
+    "width": {
+      "client": 1280,
+      "scroll": 1280
+    }
+  },
+  "libraryMobile": {
+    "icons": {
+      "theme": "light",
+      "checked": 19,
+      "failures": [],
+      "icons": [
+        {
+          "name": "open",
+          "label": "Ouvrir un projet",
+          "contrast": null,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "open",
+          "label": "Projets",
+          "contrast": 4.741667181590045,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "library",
+          "label": "Bibliothèque",
+          "contrast": 17.9278402530276,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "tools",
+          "label": "Outils",
+          "contrast": 4.741667181590045,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "prompt",
+          "label": "Créer avec ChatGPT",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "import",
+          "label": "Importer mon fichier…",
+          "contrast": null,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "search",
+          "label": null,
+          "contrast": 4.741667181590045,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "next",
+          "label": "Voir le motif",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        }
+      ]
+    },
+    "text": {
+      "theme": "light",
+      "checked": 180,
+      "failures": []
+    },
+    "width": {
+      "client": 390,
+      "scroll": 390
+    }
+  },
+  "promptDesktop": {
+    "icons": {
+      "theme": "light",
+      "checked": 5,
+      "failures": [],
+      "icons": [
+        {
+          "name": "close",
+          "label": "Fermer",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": {
+            "width": 36,
+            "height": 36
+          }
+        },
+        {
+          "name": "save",
+          "label": "Enregistrer le brouillon local",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "remove",
+          "label": "Effacer le brouillon local",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "copy",
+          "label": "Copier le prompt",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "check",
+          "label": "Vérifier le SVG",
+          "contrast": null,
+          "width": 16,
+          "height": 16,
+          "target": null
+        }
+      ]
+    },
+    "text": {
+      "theme": "light",
+      "checked": 46,
+      "failures": []
+    },
+    "width": {
+      "client": 1078,
+      "scroll": 1078
+    }
+  },
+  "promptMobile": {
+    "icons": {
+      "theme": "light",
+      "checked": 5,
+      "failures": [],
+      "icons": [
+        {
+          "name": "close",
+          "label": "Fermer",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": {
+            "width": 44,
+            "height": 44
+          }
+        },
+        {
+          "name": "save",
+          "label": "Enregistrer le brouillon local",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "remove",
+          "label": "Effacer le brouillon local",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "copy",
+          "label": "Copier le prompt",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "check",
+          "label": "Vérifier le SVG",
+          "contrast": null,
+          "width": 16,
+          "height": 16,
+          "target": null
+        }
+      ]
+    },
+    "text": {
+      "theme": "light",
+      "checked": 46,
+      "failures": []
+    },
+    "width": {
+      "client": 356,
+      "scroll": 356
+    }
+  },
+  "bendingLight": {
+    "icons": {
+      "theme": "light",
+      "checked": 5,
+      "failures": [],
+      "icons": [
+        {
+          "name": "close",
+          "label": "Fermer",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": {
+            "width": 44,
+            "height": 44
+          }
+        },
+        {
+          "name": "frame",
+          "label": "Recentrer",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": {
+            "width": 44,
+            "height": 44
+          }
+        },
+        {
+          "name": "play",
+          "label": "Lire la séquence",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "copy",
+          "label": "Copier la fiche pour Oxymax",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "download",
+          "label": "Télécharger la fiche",
+          "contrast": 19.79814571052481,
+          "width": 16,
+          "height": 16,
+          "target": null
+        }
+      ]
+    },
+    "text": {
+      "theme": "light",
+      "checked": 47,
+      "failures": []
+    },
+    "width": {
+      "client": 356,
+      "scroll": 356
+    }
+  },
+  "bendingDark": {
+    "icons": {
+      "theme": "dark",
+      "checked": 5,
+      "failures": [],
+      "icons": [
+        {
+          "name": "close",
+          "label": "Fermer",
+          "contrast": 18.96800669384249,
+          "width": 16,
+          "height": 16,
+          "target": {
+            "width": 44,
+            "height": 44
+          }
+        },
+        {
+          "name": "frame",
+          "label": "Recentrer",
+          "contrast": 18.96800669384249,
+          "width": 16,
+          "height": 16,
+          "target": {
+            "width": 44,
+            "height": 44
+          }
+        },
+        {
+          "name": "play",
+          "label": "Lire la séquence",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "copy",
+          "label": "Copier la fiche pour Oxymax",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "download",
+          "label": "Télécharger la fiche",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        }
+      ]
+    },
+    "text": {
+      "theme": "dark",
+      "checked": 48,
+      "failures": []
+    },
+    "width": {
+      "client": 356,
+      "scroll": 356
+    }
+  },
+  "bendingDesktop": {
+    "icons": {
+      "theme": "dark",
+      "checked": 5,
+      "failures": [],
+      "icons": [
+        {
+          "name": "close",
+          "label": "Fermer",
+          "contrast": 18.96800669384249,
+          "width": 16,
+          "height": 16,
+          "target": {
+            "width": 36,
+            "height": 36
+          }
+        },
+        {
+          "name": "frame",
+          "label": "Recentrer",
+          "contrast": 18.96800669384249,
+          "width": 16,
+          "height": 16,
+          "target": {
+            "width": 36,
+            "height": 36
+          }
+        },
+        {
+          "name": "play",
+          "label": "Lire la séquence",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "copy",
+          "label": "Copier la fiche pour Oxymax",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        },
+        {
+          "name": "download",
+          "label": "Télécharger la fiche",
+          "contrast": 17.176123405576867,
+          "width": 16,
+          "height": 16,
+          "target": null
+        }
+      ]
+    },
+    "text": {
+      "theme": "dark",
+      "checked": 48,
+      "failures": []
+    },
+    "width": {
+      "client": 1118,
+      "scroll": 1118
+    }
+  },
+  "pageErrors": []
+}

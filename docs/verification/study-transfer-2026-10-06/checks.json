@@ -1,0 +1,173 @@
+{
+  "date": "2026-10-06",
+  "frontendTests": {
+    "passed": 236,
+    "failed": 0
+  },
+  "browser": {
+    "bench": {
+      "checks": [
+        "synthetic curve opens independent plastic section with residual stresses",
+        "comparison starts empty with clear action disabled",
+        "coupon shape initially compares physical loaded and residual displacement",
+        "changing coupon curvature immediately removes remembered comparison",
+        "zero curvature displays elastic section and exact zero residual",
+        "undeformed coupon displays exact zero displacement at both states",
+        "negative curvature reverses moment with stable profile",
+        "negative section curvature produces positive physical displacement",
+        "empty input removes stale results and disables export",
+        "large strain is refused instead of presenting a result",
+        "coupon outside imported thickness domain is refused",
+        "geometric repeat mode explicitly leaves mechanical cycles uncomputed",
+        "peak selection reproduces loaded moment without a false residual label",
+        "loaded step overlays both coupon centrelines exactly",
+        "remembering loaded step gives four exact zero signed differences",
+        "partial unload has remaining moment and interactive stress profile",
+        "moving unload cursor keeps peak reference and shows signed recovery",
+        "remembered comparison has sufficient text contrast in light theme",
+        "remembered comparison has sufficient text contrast in dark theme",
+        "visual amplification changes only projection, not physical shape values or mechanics",
+        "visual amplification preserves all remembered comparison values",
+        "complete unload shows zero external moment and residual stresses",
+        "unload cursor leaves peak shape and plot frame fixed",
+        "export includes full curve, source, dimensions and unqualified model scope",
+        "export keeps selected half-unload and full admissible path with explicit units",
+        "report comparison retains same history, convention and independent recovery values",
+        "replacing reference with current selection clears all differences",
+        "consulting an earlier step reverses signed differences without a cyclic claim",
+        "clearing reference removes comparison from view and export",
+        "dimension changes invalidate comparison while new mechanics stay accessible",
+        "material curve replacement removes previous comparison",
+        "reverse yielding suppresses residual graph and predictions",
+        "reverse-yield case offers bounded partial unload and no complete-unload button",
+        "comparison at inverse-yield boundary retains intermediate external moment",
+        "exported reverse-yield case retains loading and null residual values",
+        "export stops path at first inverse-yield event without fabricating unloaded freedom",
+        "inverse-yield comparison report never fabricates a fully unloaded state",
+        "reopening keeps material dossier but never restores remembered comparison",
+        "unusable numerical knots keep dialog alive with no stale state or export",
+        "removing material curve removes the bench entirely"
+      ],
+      "passed": 40
+    },
+    "imports": {
+      "checks": [
+        "file import and schema-2 persistence",
+        "invalid units retain previous curve",
+        "oversized file retains previous curve",
+        "async import preserves concurrent dossier edits",
+        "late previous file cannot overwrite latest selection",
+        "identity adoption affects preparatory dossier explicitly",
+        "curve restored after reopening",
+        "late import after dialog close cannot write storage"
+      ],
+      "passed": 8
+    },
+    "transfer": {
+      "checks": [
+        "valid file shows preview without changing draft",
+        "comparison covers all fields and empty replacements",
+        "cancel retains every previous value",
+        "editing current dossier invalidates pending replacement",
+        "incompatible stock prevents replacement",
+        "malformed JSON retains previous draft",
+        "oversized file retains previous draft",
+        "duplicate keys refused in real file picker path",
+        "late read cannot overwrite concurrent edit or leave a pending preview",
+        "cancelled read cannot create replacement preview",
+        "latest file wins even if first selection finishes last",
+        "explicit replacement persists complete dossier with applicability reset",
+        "successful import explains remaining confirmation",
+        "download contains complete portable dossier with unchanged storage",
+        "complete dossier replacement cancels earlier curve-file read",
+        "imported references survive reopening without applicability",
+        "late read after closure cannot change storage"
+      ],
+      "passed": 17
+    }
+  },
+  "ux": {
+    "darkDesktop": {
+      "contrast": {
+        "checked": 73,
+        "failures": [],
+        "theme": "dark"
+      },
+      "icons": {
+        "checked": 3,
+        "failures": [],
+        "icons": [
+          {
+            "contrast": 17.176123405576867,
+            "height": 16,
+            "label": "Exporter le dossier JSON",
+            "name": "download",
+            "target": null,
+            "width": 16
+          },
+          {
+            "contrast": 17.176123405576867,
+            "height": 16,
+            "label": "Choisir un dossier JSON",
+            "name": "import",
+            "target": null,
+            "width": 16
+          },
+          {
+            "contrast": 17.176123405576867,
+            "height": 16,
+            "label": "Remplacer le dossier courant",
+            "name": "import",
+            "target": null,
+            "width": 16
+          }
+        ],
+        "theme": "dark"
+      },
+      "overflow": false
+    },
+    "lightMobile": {
+      "contrast": {
+        "checked": 73,
+        "failures": [],
+        "theme": "light"
+      },
+      "icons": {
+        "checked": 3,
+        "failures": [],
+        "icons": [
+          {
+            "contrast": 19.79814571052481,
+            "height": 16,
+            "label": "Exporter le dossier JSON",
+            "name": "download",
+            "target": null,
+            "width": 16
+          },
+          {
+            "contrast": 19.79814571052481,
+            "height": 16,
+            "label": "Choisir un dossier JSON",
+            "name": "import",
+            "target": null,
+            "width": 16
+          },
+          {
+            "contrast": 19.79814571052481,
+            "height": 16,
+            "label": "Remplacer le dossier courant",
+            "name": "import",
+            "target": null,
+            "width": 16
+          }
+        ],
+        "theme": "light"
+      },
+      "overflow": false
+    }
+  },
+  "frontendBuild": "passed",
+  "nativeBuild": "deferred_at_user_request",
+  "status": "paused_before_native_build",
+  "fixtureStorageRestored": true
+}

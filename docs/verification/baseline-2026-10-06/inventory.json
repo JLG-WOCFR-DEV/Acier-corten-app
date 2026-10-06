@@ -1,0 +1,1298 @@
+{
+  "date": "2026-10-06",
+  "head": "a1143dc0ac5649c6ea13edcea0244da178d10902",
+  "branch": "codex/professional-workbench",
+  "actual_model": "gpt-6.1-sol",
+  "actual_effort": "high",
+  "entries": [
+    {
+      "path": "PLAN_EXECUTION.md",
+      "bytes": 38893,
+      "sha256": "bebd75d1b229f1a751545843d5c453494f91071338d7cfae2ed361cc57ed8618",
+      "category": "documentation"
+    },
+    {
+      "path": "README.md",
+      "bytes": 21325,
+      "sha256": "6d44759bbdda6a7517d132903addf306d89965038be0d2e8d18faa8aaeefe909",
+      "category": "documentation"
+    },
+    {
+      "path": "ROADMAP.md",
+      "bytes": 43291,
+      "sha256": "c469ec33598654cb4301e213bae9984f22b34f696cf0de4a3840a0962984abdb",
+      "category": "documentation"
+    },
+    {
+      "path": "ROADMAP_REFONTE_2026-09-29.md",
+      "bytes": 23465,
+      "sha256": "89a7962f14386517d3027149e2e24b4b41b3878d6868555f76b53cbba08a1b33",
+      "category": "documentation"
+    },
+    {
+      "path": "desktop/package.json",
+      "bytes": 2547,
+      "sha256": "6b141153892aa16472408ae4518fc07b49ea0bdafeed74e889c1709e16777016",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/ActionIcon.tsx",
+      "bytes": 2019,
+      "sha256": "b78cf73b0a4b03d4d4fe8e80690483c7dba51362252c9a4c806d85497a278e3a",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/BendingStudyForm.tsx",
+      "bytes": 4702,
+      "sha256": "9dc82757e717aded464b59d9293c9b438729f6e6cca9baf40b2248648b512619",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/BendingStudyTransfer.tsx",
+      "bytes": 7173,
+      "sha256": "d631e1cfcce55441d8961bc094f2a0af276b3978c03f1d7ac7e1e44794ce9dad",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/CorrectionOverlay.tsx",
+      "bytes": 7788,
+      "sha256": "caae5fdafa6f6be85f572ac33a5f0e708b38a8f70737eb43e70c5da48bb2f2c0",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/CuttingPromptWorkflow.tsx",
+      "bytes": 11875,
+      "sha256": "ceb53145a0bc0250a2477925761af3632ab7252a698f80ddf6685c6a5219dc55",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/MaterialCurveForm.tsx",
+      "bytes": 8707,
+      "sha256": "de3e65f66d7f8db52658e60c450d7364c2dd382d3b5fb421dc87b83f1cd472ec",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/MotifGallery.tsx",
+      "bytes": 12540,
+      "sha256": "db8d274308ddc104e88e931d07d82832bc4f8029154333c72d5f978dc4bce42e",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/Plate3D.tsx",
+      "bytes": 37218,
+      "sha256": "190e8b19b4f55757c4b6a86d81e14588b3a31752cda6ede17008edab0bd07779",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/SectionBendingBench.tsx",
+      "bytes": 12782,
+      "sha256": "4b86e0cf8806c08f86b5e7761200bc91c8cc316d5ee6ea29335f52ece7c86b47",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/SectionCouponPreview.tsx",
+      "bytes": 4245,
+      "sha256": "7d5eb5c2776ef3087644d34667fd8777bc33fd466d8411f87cac41e01d7ae14e",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/SectionUnloadComparison.tsx",
+      "bytes": 1576,
+      "sha256": "76302634bbddbd34166242f9d2c069089631f599900b1cedbe8b440b797a41dc",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/WorkshopBending.tsx",
+      "bytes": 14552,
+      "sha256": "30d47181177eda6f8025511c5df55074f6e3876a9c9677620fa62234c6b53e96",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/actionIcon.css",
+      "bytes": 633,
+      "sha256": "76da492bb23acfcdc1cc41383a73e70a6420c71d1ee788cfcd11e68acabdacca",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/bendGeometry.ts",
+      "bytes": 5645,
+      "sha256": "69125b511478970765461cc5dbbc313eb744e3d878d29c7d7417030d90e69137",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/bendingStudy.ts",
+      "bytes": 9341,
+      "sha256": "c69b34b5430f0a75643eef4664c26ee9676775f1054c28db9c952e843ad1c202",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/bendingStudyTransfer.ts",
+      "bytes": 3130,
+      "sha256": "d5cb9c64919a822637d82a737a7580d39efddd344376ae12c8c28d34cc02601f",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/components/ui/tooltip.tsx",
+      "bytes": 2934,
+      "sha256": "30ff7f9a50239c7c08ec6a53943c9aae79b614348e2150d3b8d662e75b76fe0f",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/correctionGesture.ts",
+      "bytes": 3175,
+      "sha256": "7c6512abb4d69b557f823aaacfd403cf879ca3b5e70d5521dc519a95a4380eac",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/cuttingDraft.ts",
+      "bytes": 1909,
+      "sha256": "25fbeb3a136f5201a126a61f29b29ef8776e18f30955f49a71ec717149e99836",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/cuttingPrompt.css",
+      "bytes": 2509,
+      "sha256": "f730fccb300d9f205e14f244df5a70db0c0538febcc4227a68544f6209dca03a",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/cuttingPrompt.ts",
+      "bytes": 9432,
+      "sha256": "63b17bbabab4467ec8b7d4c7b83099e131038b470b558eeea8948ebaf8c0f11e",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/cuttingReadiness.ts",
+      "bytes": 2239,
+      "sha256": "07f11067c918287e14621382ba2a9fae9aab28d6dfc397458269957b573ef9c3",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/localProjects.css",
+      "bytes": 2489,
+      "sha256": "34eeffb41256c6f04e82da8e3dcb0e6d8da6030b42b37cd41b1436513cd2f986",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/main.tsx",
+      "bytes": 70462,
+      "sha256": "0a75c76dc239db489fb6d9d8f869790c7b848fec5f9bd0828b06b2d576c06e07",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/materialAppearance.ts",
+      "bytes": 3628,
+      "sha256": "be73904d0f385b05279cb91b6dc9fa03302a0c7e6f248be86c58242a3cdd56de",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/materialCurve.ts",
+      "bytes": 9434,
+      "sha256": "c75b7e33d8b48da59041e7f7fb7070a84fe11f3d22532b2d570183e3c63e4c22",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/metalRendering.ts",
+      "bytes": 7545,
+      "sha256": "405846240fbbcd7b5d361660b908697bdcbfd13346682bf84eff182706363944",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/motifGallery.css",
+      "bytes": 11740,
+      "sha256": "ae4aaa47170301c0189868d5972b967ea2de60dfbc3ebedabd6227de1c2a7310",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/probe/shadcn.css",
+      "bytes": 2176,
+      "sha256": "edbc453a6bc103d009d35170034dc894e8c5eb700a2b6496fad6a421ed4a937d",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/sectionBending.ts",
+      "bytes": 10575,
+      "sha256": "ad39c0b30ed8c5208ddf7c6bae3e62ecd6196e5bcb41d816494a45fbb3382e2d",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/sectionComparison.ts",
+      "bytes": 1230,
+      "sha256": "6fa3f2adc6c378a274a600d6bc09a9c77096ea08b4e9c89fd40c846989fa0c55",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/sectionShape.ts",
+      "bytes": 2616,
+      "sha256": "9087b3885d829bd75bcbb112c0a4763b52d476f7fae9b1b27ce7f3166c1d12f4",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/shellFrame.ts",
+      "bytes": 3678,
+      "sha256": "a545204f46485fd6e0e79360c372b788f0e836170066ebdb555e4a85e56b31f8",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/strictJson.ts",
+      "bytes": 1016,
+      "sha256": "dc98e50c398a9e78c521def1543cf97058cfbd17c94a2ec811290b2d461966dd",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/style.css",
+      "bytes": 17506,
+      "sha256": "8adef7158e36ff38750f3b42a0a6f8270ee04c84cacf9e0a4b1430e85cfdd21e",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/theme/atelier.css",
+      "bytes": 1687,
+      "sha256": "f1432f08cdcde2abb1fb05e77fd50293068d65e832660aef647816ded02a3384",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/theme/tokens.css",
+      "bytes": 2506,
+      "sha256": "de421638b49d9203c9bc1b1ec2c472cc6ed9d89ba287e605759d20b41f6f90d5",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/view3d.css",
+      "bytes": 6451,
+      "sha256": "1014c982613f4f5386da878ffa8f4431afe81252b1b8fb8950a3d85fb1143f41",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/view3dChrome.ts",
+      "bytes": 1942,
+      "sha256": "f3ce1e5656f1559cb2113fdcad9e02b40fcab6cd0fbcc4bc5fa675455cd72729",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/workbench.css",
+      "bytes": 20117,
+      "sha256": "345bf14067141725a50f64a061f2ce303ba37bb824cf0df62a7bf0bcedcba4df",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/workshopBending.css",
+      "bytes": 8108,
+      "sha256": "a2dc57dc45adb9298eacf4a7e75367e0528505c2de428fd63cdfb5f6fcd073d7",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/workshopBending.ts",
+      "bytes": 6728,
+      "sha256": "a90586eef9e749e2b48c9ff1d05a5b42939905de188d08a00d3566cb3f3857be",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/src/workshopProfile.css",
+      "bytes": 1174,
+      "sha256": "f0892cf8cf239b80195903b9e9f68df260044d7ac900f140b305f84644064cea",
+      "category": "sources"
+    },
+    {
+      "path": "desktop/tests/actionIcons.browser.mjs",
+      "bytes": 3009,
+      "sha256": "67746317ca5e2193159ac06426a23461447a2ade427380bbef8ee63ffa2de093",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/bendingStudy.test.mjs",
+      "bytes": 7407,
+      "sha256": "6d2c0a3d0c552a807cecf3095049323e3961edff8dcc0a3fbdb0a18a60f67d35",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/bendingStudyTransfer.browser.mjs",
+      "bytes": 8676,
+      "sha256": "51679aef4d1318a1a55778945d56084e8e55afc79dec03659f8e34495f30ffa2",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/bendingStudyTransfer.test.mjs",
+      "bytes": 5746,
+      "sha256": "fa7a8d44cc34a9b533c35f9f2e914448cd2d2447427798a5759a36ac9200f080",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/comparisonDisplay.test.mjs",
+      "bytes": 8683,
+      "sha256": "1c83404657d41a51a15b00e79b8b0ca37691fc3a72775b0d2da3654b0d22d807",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/correctionGesture.test.mjs",
+      "bytes": 3320,
+      "sha256": "ecb58481613ea7f827c703e9aefd8ecd7f7f2771eb0bcf797184919d49ac08a2",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/cuttingDraft.test.mjs",
+      "bytes": 1989,
+      "sha256": "35f192ea0b7669e1309ff2e65b3732537597a13c0227b8d11723b9cd40e1f58a",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/cuttingPrompt.test.mjs",
+      "bytes": 3528,
+      "sha256": "c550dd99794f9636b28945b67f3fe53d465558b38c4bad795d1e2bcc967e0a20",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/cuttingReadiness.test.mjs",
+      "bytes": 1971,
+      "sha256": "889890b150adc27235716da4fd8ffbdf820f34ca30d1d8a4cdc034fb8300aff9",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/fixtures/section-bending-reference.json",
+      "bytes": 10519,
+      "sha256": "4c6aaeec26188e3749df589f78071a6125d709459b70bb7c0ee05b90686318f8",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/materialCurve.browser.mjs",
+      "bytes": 5092,
+      "sha256": "b657149ec4d5c06ac99446ac2cd3d7742f6626954ed4e1a8a0d34b7e8df9f611",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/materialCurve.test.mjs",
+      "bytes": 8670,
+      "sha256": "ec3f1aea299f9f586d4893b1a400d7d3fff7a4b624c1b12d02165f5844b8d887",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/metalRendering.test.mjs",
+      "bytes": 5966,
+      "sha256": "16920b8490cb48b4e63062913e6b4eff7f4409d4b479c2ae2155a980395c904b",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/sectionBending.browser.mjs",
+      "bytes": 20641,
+      "sha256": "7cc6ffb46b4df40380b3f118f4f587dbfb6fc7db14868a763016968336e6b34f",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/sectionBending.test.mjs",
+      "bytes": 12756,
+      "sha256": "9ebce16b07a8b94661853bfd6c7aafd7b962045b8a35f672b4a7d356e2563ab6",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/sectionComparison.test.mjs",
+      "bytes": 4288,
+      "sha256": "01253e3e88430551f09ec39341784f986a11448199960cdb5e9700bd9e477759",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/sectionShape.test.mjs",
+      "bytes": 5374,
+      "sha256": "e180698effa6e11f7cff7774bcc5c1d793ebbeb6b7a2a4e30871a65a7fa495e1",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/themeContrast.browser.mjs",
+      "bytes": 4197,
+      "sha256": "a4c45cd0ab836b1dbc1a59dd6e677e713d88cf9756b2ab65c65dc976b910a47f",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/view3dChrome.test.mjs",
+      "bytes": 4098,
+      "sha256": "8044950a3454a3e8263b1bc34849bff0f711d0be07c4c9914e22345973abcde6",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/workshopBending.fixture.html",
+      "bytes": 280,
+      "sha256": "acdd0697d3acd135bd2d4282f957dabe3811e1f224dd17590da51ccc623806d6",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/workshopBending.fixture.tsx",
+      "bytes": 1854,
+      "sha256": "a68680fb0daf90b490f0ad2b5acaa60ad25e3cade6997610e6584836a6d999d5",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "desktop/tests/workshopBending.test.mjs",
+      "bytes": 8254,
+      "sha256": "07f171c2b877c2c76349d22f4f0a5dc0dcd0e40ecb464327348c406563cc14cc",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "docs/implementation/BILAN_APP_2026-09-29.md",
+      "bytes": 16837,
+      "sha256": "45f1ae00886ce0d80e0c541e00d41cc3f134a4bfe497cd92a85f17d9658b2e9e",
+      "category": "documentation"
+    },
+    {
+      "path": "docs/implementation/PRO87_GROK_REVIEW.md",
+      "bytes": 4297,
+      "sha256": "10f116d318b09f4f8434ccc78e4eacd03abe0bf1ea17cfaa1945594453a91d3b",
+      "category": "documentation"
+    },
+    {
+      "path": "docs/implementation/grok-worklog.jsonl",
+      "bytes": 80857,
+      "sha256": "2f035dc31ed6adf9616090b5a04fa271d01a06eb52db7b256d201ee28a1a53a0",
+      "category": "documentation"
+    },
+    {
+      "path": "docs/product/PLAN_CODEX_2026-10-06.md",
+      "bytes": 35572,
+      "sha256": "204e987741afc4b911040db74678159f99adaf601ebbc3aa1eb760c2d50e6850",
+      "category": "documentation"
+    },
+    {
+      "path": "docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.md",
+      "bytes": 84346,
+      "sha256": "d0106817fc435d98abe87437beaa9ae684795259d40b22dc868f6959dff960f9",
+      "category": "documentation"
+    },
+    {
+      "path": "docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.tasks.json",
+      "bytes": 55611,
+      "sha256": "8fca2e6c6cbd1e5bb231e5e9c7d8c54e52955818a10aab4b68a989fa8c37d185",
+      "category": "documentation"
+    },
+    {
+      "path": "docs/product/ROADMAP_ATELIER_2026-10-02.md",
+      "bytes": 3536,
+      "sha256": "a45594a15d189b94854e47acc12ad6a252192d92046af55a20396efbfb0fdf4d",
+      "category": "documentation"
+    },
+    {
+      "path": "docs/product/ROADMAP_PLIAGE_ATELIER_2026-10-04.md",
+      "bytes": 12387,
+      "sha256": "2fda9a018711d16133b4b5ecb305e0ba4ae933a640a228d76851664d7c140c57",
+      "category": "documentation"
+    },
+    {
+      "path": "docs/verification/atelier-2026-10-02/README.md",
+      "bytes": 2430,
+      "sha256": "f9988e798c7546cdda7451797561ca84447558cafa909d1b6389353ce1045678",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/atelier-2026-10-02/browser-checks.json",
+      "bytes": 1222,
+      "sha256": "d81eac8357dad98fd1eae3e03ff0887a56a35d42103bbfd732f64559b032cfef",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/atelier-2026-10-02/frontend-tests.log",
+      "bytes": 18589,
+      "sha256": "68eaf338d00821ae99b786be667fb64f8a4d908548842f03a39eb092cb0d23f3",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/atelier-2026-10-02/native-build.log",
+      "bytes": 3994,
+      "sha256": "b5737e6b1fa7126f5487487fa951ee3c0356b1381aaa9d3f5d797c990e09a722",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/atelier-2026-10-02/native-launch.log",
+      "bytes": 55,
+      "sha256": "53b343bfb2190c7bca152085030415f9a711ab593832e33a5e6c62a2bc8bc495",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/atelier-2026-10-02/python-tests.log",
+      "bytes": 1087,
+      "sha256": "c4c093e5606fe01cafebd70ba5f35d53351cadad23732f40c7da1154e5c06038",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/atelier-2026-10-02/targeted-tests.log",
+      "bytes": 99,
+      "sha256": "6496261129ac484e13da252998f902ff3af09ecefeae76eb85f8adaf399dff2b",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/bending-2026-10-04/README.md",
+      "bytes": 4256,
+      "sha256": "aa07a7f2eda13830cb26339987721516ce21ddb48bc5190027ee50b2082ea3e6",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/bending-2026-10-04/checks.json",
+      "bytes": 2133,
+      "sha256": "4c5303b927fd8ed1c49f7d2f4394009462e80e3a2308bea3c1f68b584b8ae31c",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/bending-2026-10-04/folded.png",
+      "bytes": 177252,
+      "sha256": "1912b7ee6f5544176b85f56b8d18b0012b3fed5fae53efa4cf64dc6590e10a4b",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/bending-2026-10-04/frontend-tests.log",
+      "bytes": 20317,
+      "sha256": "5493b5936aa32e89093385c836e41317b4c1db8ccf433f36058352a34719d2d7",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/bending-2026-10-04/mobile.png",
+      "bytes": 165273,
+      "sha256": "666a09adbf8c18231ef1feaf65d9cf12f0c096a60d26338da3dfd8793f7d61f0",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/bending-2026-10-04/native-build.log",
+      "bytes": 4292,
+      "sha256": "84234d72a1176ef1b007b13958d2fc52b3aba80c06f61dba8d945ae5dc265ca9",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/bending-2026-10-04/native-start.log",
+      "bytes": 55,
+      "sha256": "53b343bfb2190c7bca152085030415f9a711ab593832e33a5e6c62a2bc8bc495",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/bending-2026-10-04/python-tests.log",
+      "bytes": 113,
+      "sha256": "d3ee17e016dba1cb98828d21f32a71ba20f753c50026e97f3720391ef5e7878f",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/bending-study-2026-10-04/README.md",
+      "bytes": 5017,
+      "sha256": "9a5205bebbe1b08200e126c5308ebf47035c9f31aca6b92fd2ce021406f884bc",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/bending-study-2026-10-04/checks.json",
+      "bytes": 2512,
+      "sha256": "c85889ab86b0f21d20cd81c5a1e547586d24436ce9fcd00c11aa0420c095795d",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/bending-study-2026-10-04/frontend-tests.log",
+      "bytes": 21711,
+      "sha256": "38f0f52769d809a4147c9b71ec66cbdd70706ee23e5b223f108d0f8a77367f93",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/bending-study-2026-10-04/native-build.log",
+      "bytes": 4292,
+      "sha256": "c794132dfd1e689a7dd621cc5f7023f85822018db6240fc33477bf50629a7ea1",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/bending-study-2026-10-04/native-start.log",
+      "bytes": 55,
+      "sha256": "53b343bfb2190c7bca152085030415f9a711ab593832e33a5e6c62a2bc8bc495",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/bending-study-2026-10-04/study-desktop.png",
+      "bytes": 129134,
+      "sha256": "fc77668337b3a3163d58dc00ad4eb73a90395be766e0a3698d9590a547ae85e9",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/bending-study-2026-10-04/study-mobile.png",
+      "bytes": 114416,
+      "sha256": "898ac07f8fab82eb80b0cfdf04a38255fb7edc7eebc790309d9c438894274e8a",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/icons-2026-10-05/01-library-after-dark.png",
+      "bytes": 77752,
+      "sha256": "716c56f9f5509252ae1504bff005da1365e41e77df451156290dd73970f1d7e0",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/icons-2026-10-05/01-library-before.png",
+      "bytes": 218941,
+      "sha256": "38aaaa1ffe1309f23b9b648e8c5c19f40a4c8d000a913d71eb44d1de9e5840cc",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/icons-2026-10-05/02-prompt-after-light-mobile.png",
+      "bytes": 41020,
+      "sha256": "45d88a1ed440f71041b711ee9796ea1d818775220f60f52bc26588f974ccba43",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/icons-2026-10-05/02-prompt-before.png",
+      "bytes": 242875,
+      "sha256": "d36c5067f6b74fbe904ee638689732a1cd9640e6ad9452ff5107fcae832ca990",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/icons-2026-10-05/03-bending-after-light-mobile.png",
+      "bytes": 67184,
+      "sha256": "3b4fbb8cd179c5710420d5475b26c1fc51decb69eaaddb371a48c9859c3a5485",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/icons-2026-10-05/03-bending-before.png",
+      "bytes": 122283,
+      "sha256": "f8bc7d4995837423b7539248ea58a39dbe01d8341c33560412b8245f0722a24d",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/icons-2026-10-05/README.md",
+      "bytes": 7663,
+      "sha256": "c372f54f5af6b5ebe6f8a1d83e950547739c9ccb9f8163b428224d40eae87103",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/icons-2026-10-05/browser-recipe.cjs",
+      "bytes": 8342,
+      "sha256": "2fcfd2b92ac904441a78731252015999512cf343649a47a9aad25f1ceeef8db6",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/icons-2026-10-05/checks.json",
+      "bytes": 959,
+      "sha256": "b34cacf5d23b8a180701c199e6b4644533ca9f8d5985cd8c46e3c7ca15d57634",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/icons-2026-10-05/frontend-tests.log",
+      "bytes": 27388,
+      "sha256": "9c1c3efc045b1e1334d4a948c2ca9a0e3cba7883e9eedf7a2d90d2ccb8dad8c4",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/icons-2026-10-05/headless-browser.log",
+      "bytes": 62,
+      "sha256": "48201698f453feccaf83015767ebced1f80c8374c972337330bea09873a61a01",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/icons-2026-10-05/headless-checks.json",
+      "bytes": 25207,
+      "sha256": "7be6cd4ab05e89df9983c2d127b8a5e191d9989eb19af7d1a9e39fb996086c25",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/icons-2026-10-05/native-build.log",
+      "bytes": 4292,
+      "sha256": "2e8d3cabdb9a03e42a962634e287c4783ba50d4116d0cf90e92e061228f2fbc3",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/icons-2026-10-05/native-start.log",
+      "bytes": 55,
+      "sha256": "53b343bfb2190c7bca152085030415f9a711ab593832e33a5e6c62a2bc8bc495",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/material-curves-2026-10-04/README.md",
+      "bytes": 7405,
+      "sha256": "dca45abf90f5413b0edb99a49fe77d4b4f3382af970cecba2a348bf1c61eb4a5",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/material-curves-2026-10-04/checks.json",
+      "bytes": 3104,
+      "sha256": "72516814f74698814a3e1face972921812e69a38dcea1f7e2dc252c3c492a102",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/material-curves-2026-10-04/curve-desktop.png",
+      "bytes": 112809,
+      "sha256": "5a89c6ada4b67f9398cb36ca05a6e537b8979ad8b40c573a09d5d86944efad38",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/material-curves-2026-10-04/curve-mobile.png",
+      "bytes": 151558,
+      "sha256": "7c4bea278343bf5d0d14609be6140b95845332c206e0a14d4df4c9db59fbb157",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/material-curves-2026-10-04/frontend-tests.log",
+      "bytes": 23206,
+      "sha256": "81505a37c2722f85c7fccf32209d5c0d4c9c4dcc14a4ed7a0f364537d9b9f1e1",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/material-curves-2026-10-04/native-build.log",
+      "bytes": 4292,
+      "sha256": "13f4aee4d19d8a9f088975a50589a29e3f89cb74d14d874956414fb01f557cc5",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/material-curves-2026-10-04/native-start.log",
+      "bytes": 55,
+      "sha256": "53b343bfb2190c7bca152085030415f9a711ab593832e33a5e6c62a2bc8bc495",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/materials-2026-10-02/README.md",
+      "bytes": 4763,
+      "sha256": "b76571fead537d374b0dcdd2c72557dda558aa4c17ebb502d941903f08d4f6fa",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/materials-2026-10-02/checks.json",
+      "bytes": 2101,
+      "sha256": "9e826e5e15f5f7e93286508909de9c47ac08b28029ff9b13c1107902bd406f6a",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/materials-2026-10-02/frontend-tests.log",
+      "bytes": 19317,
+      "sha256": "40517de51e606124d13bfac3bb6f2262cf369b920554e927f189d12e396ac0d3",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/materials-2026-10-02/garden.jpg",
+      "bytes": 7318,
+      "sha256": "59831f301e2148e81a4c51ea132ddcfbd4d17b8e846d173e6916588f8236e028",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/materials-2026-10-02/inox-brushed.jpg",
+      "bytes": 5995,
+      "sha256": "e4c2cb3190c53c415494f24e6400a68b4de802bed4f4382e761e187955ebcc5f",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/materials-2026-10-02/native-build.log",
+      "bytes": 3994,
+      "sha256": "518bb9f96fd5ac2753be3333948273864ea25293b5c1faefe1558c7deaa1dc30",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/materials-2026-10-02/native-start.log",
+      "bytes": 55,
+      "sha256": "53b343bfb2190c7bca152085030415f9a711ab593832e33a5e6c62a2bc8bc495",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/materials-2026-10-02/python-tests.log",
+      "bytes": 1087,
+      "sha256": "f2ead95174737fd6e010fe2f96168e406ff541d05cef2bc481377c4666faa1ee",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/materials-2026-10-02/stress.jpg",
+      "bytes": 9583,
+      "sha256": "d343a717b082de249476e277a6a720953aa3a967ddc44092814078a38f56e190",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/pro87-grok-tests/python-tests.log",
+      "bytes": 2329,
+      "sha256": "159a89211ab761ac23c7cb0ec3b18b31bb3d0092f44fe1296dfb05ea9891b567",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r1-installation/NOTE.md",
+      "bytes": 4143,
+      "sha256": "1a8abdfeabbd13024af48cd5d50c2728b1b726444630c47568c1e2787e30c24c",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r1-installation/checks.json",
+      "bytes": 1921,
+      "sha256": "26394ff3baee7fe5e97282c17e60cf7f9a6a9df15dd4d2e53ebee27e76f38465",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r2-parcours-natif/COMPTE_RENDU.md",
+      "bytes": 3749,
+      "sha256": "6c0407784b3eb9ff4832d401d159b193ea4611aedb05bd3b04bfab2368294479",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r2-parcours-natif/alerte-proportions.png",
+      "bytes": 193643,
+      "sha256": "9fb447114f8edcae95b8ac2cdf1ae59c84f842b18a42771da035000c4e05b783",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r2-parcours-natif/checks.json",
+      "bytes": 1883,
+      "sha256": "26d50feae408360b13c4dd65ab52d3111e9dc5602fd1cf8d1db2fa2f78345a38",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r2-parcours-natif/statut-export-plein.png",
+      "bytes": 19468,
+      "sha256": "60967c4462d4c813c196eebecba02851aae1ba3fb26a38b867a6b3797266b1a1",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r3-annulation/COMPTE_RENDU.md",
+      "bytes": 2856,
+      "sha256": "25e5de92f2aee854675f614ae2a10a0f17f267a2bff940d63bbd2a8968cff9f0",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r3-annulation/checks.json",
+      "bytes": 1635,
+      "sha256": "f82674cc031407b873d842bfedc3e6352bd104b07b49280a67361b269856239c",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r4-sonde-coupe/COMPTE_RENDU.md",
+      "bytes": 3658,
+      "sha256": "111721d629242e326196162e64e0d5c0e7350c9bc6bdc8beb6fc3bd40acfdffa",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r4-sonde-coupe/checks.json",
+      "bytes": 2040,
+      "sha256": "4d0021bdb73b581040700dde776d007141f84395810ffb10fd34b9c90f173ebb",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r4-sonde-coupe/cote-chant.png",
+      "bytes": 19104,
+      "sha256": "7d8ef99cde3c4e994b4be9c2d636f8a301c015a29e7e59270c5400394dbfd0b9",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r4-sonde-coupe/coupe-metal.png",
+      "bytes": 74952,
+      "sha256": "cdb6d1df283c574a009ddab8544fd854cb50a8cf7e1ff5aa59dd5faa87dc2d00",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r4-sonde-coupe/coupe-retire.png",
+      "bytes": 50567,
+      "sha256": "e556a758fdb0c1ff0ac3ff7ba7efd5e9c8a0ecd713883356fb3d91c67ff845ba",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r4-sonde-coupe/dessus-chant.png",
+      "bytes": 30180,
+      "sha256": "1662b7fb06950b64599e22103c8420aa2f50e7e4dfe25083922dc5e17c79bf0d",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r4-sonde-coupe/face-moins-z.png",
+      "bytes": 91830,
+      "sha256": "acd64af82a15cec215ac81d5a8930ea7f4bdae3a8d2d269f1e84e2badb32b984",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r4-sonde-coupe/face-plus-z-x1.png",
+      "bytes": 112265,
+      "sha256": "2995f57e9a2553bdfaae2e21d5934c73ef4bf2c63474e57cf61ce0881ef24d39",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r4-sonde-coupe/face-plus-z-x1000.png",
+      "bytes": 110551,
+      "sha256": "d21bc73f1897c2f0f0df6d563e20ba5a8cb8a1457c54d7aaa6874e25a5a7089e",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/r4-sonde-coupe/vide.png",
+      "bytes": 54121,
+      "sha256": "29c3ace8921697660e8c102fc7bbb34da8c94c4a312839dd747b43fd4fe46af0",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/01-bibliotheque.png",
+      "bytes": 51938,
+      "sha256": "4e300b35f14dda084d398e097e7b13720627c30a8bb21c17c6a16eaea513ae7a",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/02-bibliotheque-complete.png",
+      "bytes": 150515,
+      "sha256": "f8a93fbf8c1173deebdb325a4333ed17fb50b7d0c203dc6dc62f8feb4e8d52cd",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/03-apercu-motif.png",
+      "bytes": 64622,
+      "sha256": "5be55a9fc9bcd834bcfb4fde9bdac963eab2516878a7c63af1897f7a02c121b1",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/04-resultats-3d.png",
+      "bytes": 38654,
+      "sha256": "bca6970abc24b689b95e13c0bfba1b8287549be5d98fd326d1c1d8cb194e0216",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/05-repli-sans-webgl.png",
+      "bytes": 33521,
+      "sha256": "51ba947f62ad30be66648429d1b1a445862283a99722d4b0866ec23a2f24af82",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/06-atelier-resultats.png",
+      "bytes": 46948,
+      "sha256": "4767f9e95f74cb98133d84c20cfe07d3c961c2817406f02903adc29884442107",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/07-resultats-2d.png",
+      "bytes": 46812,
+      "sha256": "a1df376328e5d94a38d8b8b213b69f8cb8bb608478764c51be98748d8fd3bc5c",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/08-configuration.png",
+      "bytes": 40950,
+      "sha256": "b49e8531a8838d978b0353e42cb2e807dc8172b82d052eb5d67f5e62b50b227d",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/09-configuration-1440.png",
+      "bytes": 79978,
+      "sha256": "6f9a6a2465ae73282236c6abede7d86f63e2c493205fb2e4356c6890d4525eac",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/README.md",
+      "bytes": 2486,
+      "sha256": "3c33c6f16d384bf28e4ed20695a784f5c12c9c32076e5bdb84e49222951cf668",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/checks.json",
+      "bytes": 515,
+      "sha256": "51c149a63fe57b87ed0e4e33d7bb46b397689d48985f092e7e70394f259cb76e",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/design-prompt.txt",
+      "bytes": 2573,
+      "sha256": "61cc260ff63aadc58bb927525480b946f1ec7911ab63d7d763851b582a5c08f5",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/frontend-tests.log",
+      "bytes": 11752,
+      "sha256": "5350ffff86e4b26ce529f4d0302d2f1a663412d27d5c20082ae9cffab2ef8763",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/proposition-clair-sombre.png",
+      "bytes": 1363095,
+      "sha256": "c80be9dd4ecb2684bf1139e805116db10cf693ecb65d1ed6398fbf656e274df8",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/source-fingerprints.json",
+      "bytes": 789,
+      "sha256": "e2175821a7d132a360a2fbccfb7d9bac8a49c94693d47443931be0a9f861419d",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/refonte-2026-09-29/typescript.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-bending-2026-10-04/README.md",
+      "bytes": 6853,
+      "sha256": "2c41f73378fed4053fe3562c1a0a87e399b15f9fd143a253e8033eb29328ab24",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-bending-2026-10-04/bench-desktop-dark.png",
+      "bytes": 129613,
+      "sha256": "89c6d3fc5be0e171a654102fc69f8ed0d3aae2eb5f6a7569bcb3b9c2d487759c",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-bending-2026-10-04/bench-mobile-light.png",
+      "bytes": 127731,
+      "sha256": "0bb5cbfe119122c8800edbdd702e51b39768245a652847a9e77ef3a0bd23a996",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-bending-2026-10-04/checks.json",
+      "bytes": 2916,
+      "sha256": "fa26a048817471a95f79698afa3bf7d3793458e4a0cc0d471a267b3e0a8464bc",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-bending-2026-10-04/frontend-tests.log",
+      "bytes": 24681,
+      "sha256": "64e62171540d78d906abb3600557d447fe11ec95e4e6c2a0ece56c81a7dd02c9",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-bending-2026-10-04/native-build.log",
+      "bytes": 4292,
+      "sha256": "22ef1040258e0d26c36a572724b5e43d133b0e127692e471edfaaf6564e15cf9",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-bending-2026-10-04/native-start.log",
+      "bytes": 55,
+      "sha256": "53b343bfb2190c7bca152085030415f9a711ab593832e33a5e6c62a2bc8bc495",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-bending-2026-10-04/python-reference-tests.log",
+      "bytes": 113,
+      "sha256": "7f3950fc8059eb3770385eb11d6ec0b3cd3a346bebcaea9abc0d273b1ed2eb76",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-comparison-2026-10-04/README.md",
+      "bytes": 5425,
+      "sha256": "f4bb1fcd1a3be1042f865018f8476545af60ad0ae808cc3bf33233007b670064",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-comparison-2026-10-04/checks.json",
+      "bytes": 5376,
+      "sha256": "e21846a22650a907c33160d1c253939242e263f9affa1f5f732239fa5e603de7",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-comparison-2026-10-04/comparison-desktop-dark.png",
+      "bytes": 187551,
+      "sha256": "d6f9b2016b28798f8bd26410885e260997e906e39b36a3e4177aa9a75d140fad",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-comparison-2026-10-04/comparison-mobile-light.png",
+      "bytes": 104270,
+      "sha256": "909c7e2fcdae7265e5b17c5781143f53200d4fbb1d1c55307d6590733a710468",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-comparison-2026-10-04/frontend-tests.log",
+      "bytes": 27409,
+      "sha256": "9e1518e33162741559c5c8ee645b45ba7a9cdbda939e106cef1c17c773f7c028",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-comparison-2026-10-04/native-build.log",
+      "bytes": 4292,
+      "sha256": "c341ac96fcb29cbb00f2379b4e8e685c46c8db0b38c95b6e67125e8f7130098b",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-comparison-2026-10-04/native-start.log",
+      "bytes": 55,
+      "sha256": "53b343bfb2190c7bca152085030415f9a711ab593832e33a5e6c62a2bc8bc495",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-shape-2026-10-04/README.md",
+      "bytes": 7320,
+      "sha256": "2bd54081842aa4ae0a154aa370800ce5fd86ea4fca0edbdcd436f74f017f4806",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-shape-2026-10-04/checks.json",
+      "bytes": 8704,
+      "sha256": "d70fb588a060016af616956af90716ee78ddd6004dd54b5ffc400e63491d881a",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-shape-2026-10-04/coupon-desktop-dark.png",
+      "bytes": 60615,
+      "sha256": "c2bd45ba689a1168caf58d706b52fcade3a5122200ee71ac8911f7ef4c1af03d",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-shape-2026-10-04/coupon-mobile-light.png",
+      "bytes": 51938,
+      "sha256": "1a1c372cccef26a756424711025e075798cb43c716210b841d47b66ca69da4ba",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-shape-2026-10-04/frontend-tests.log",
+      "bytes": 26385,
+      "sha256": "59fb51cadb347dc38e3ae2a3ff09e99e990a15f64c5a95a46e8b93c387656573",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-shape-2026-10-04/headless-browser.log",
+      "bytes": 476,
+      "sha256": "8a48e21fce25cb57d624419df16f830d2a614472c79d922556cac7572e1ce424",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-shape-2026-10-04/headless-checks.json",
+      "bytes": 3588,
+      "sha256": "fc71b8f9ae1b79fd6e8b6c2b775cca526684d40d282c57ed4ff38f62f2070824",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-shape-2026-10-04/native-build.log",
+      "bytes": 4292,
+      "sha256": "a459c468a0b06867babb9d29d94706db801cd2db20014cd1fd4a2a94103b0188",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-shape-2026-10-04/native-start.log",
+      "bytes": 55,
+      "sha256": "53b343bfb2190c7bca152085030415f9a711ab593832e33a5e6c62a2bc8bc495",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-unloading-2026-10-04/README.md",
+      "bytes": 7179,
+      "sha256": "2ac82f0676374a15ff5e067e2c69033a832bd5a74d487af80df0bcc78fea43c6",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-unloading-2026-10-04/checks.json",
+      "bytes": 4101,
+      "sha256": "af31b1b622fe19f4e8c770c1608499d7f7819208d1360884da4f833923ae204a",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-unloading-2026-10-04/frontend-tests.log",
+      "bytes": 25395,
+      "sha256": "157fd92a6b8401acdee0259605cd11a9e57479662badf7d4330c52ed10c42560",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-unloading-2026-10-04/native-build.log",
+      "bytes": 4292,
+      "sha256": "afeba549eaafb02467dc69cc2cdcb820974169fbd9b0d5e7597e26b888b3e473",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/section-unloading-2026-10-04/native-start.log",
+      "bytes": 55,
+      "sha256": "53b343bfb2190c7bca152085030415f9a711ab593832e33a5e6c62a2bc8bc495",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/study-transfer-2026-10-06/01-preview-dark-desktop.png",
+      "bytes": 145711,
+      "sha256": "faebbbfe46202c24515fb83acf6f284f6d8f4e5a61cf7d8d335aff512a3996ee",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/study-transfer-2026-10-06/02-comparison-light-mobile.png",
+      "bytes": 116613,
+      "sha256": "3d631a1900cf29586221ac2d2d0633f64b87f203111a12b6c48e58d92d6ff05a",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/study-transfer-2026-10-06/README.md",
+      "bytes": 3940,
+      "sha256": "6c1ef060ab2c10e6e9564eb014cfcfed6d1d9d19625bbd9088e747c813c7a799",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/study-transfer-2026-10-06/checks.json",
+      "bytes": 7024,
+      "sha256": "5c0c184c05918b3e4e2356e81cab6494c18c817f5a2a6dbd528878a0e459f219",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/study-transfer-2026-10-06/frontend-build.log",
+      "bytes": 3846,
+      "sha256": "23a704c67d492f5d9d6187de546ade1f50aa049d7227a47700ab189df26eb4a1",
+      "category": "verification"
+    },
+    {
+      "path": "docs/verification/study-transfer-2026-10-06/frontend-tests.log",
+      "bytes": 28584,
+      "sha256": "c41125964693da790cb68433662ddbab6bcca0ae7c7285e5faa249789f9ec7dd",
+      "category": "verification"
+    },
+    {
+      "path": "docs/workflows/PROMPTS_DECOUPE_LASER.md",
+      "bytes": 10390,
+      "sha256": "92e336eb93157670aca1a8e7659263e0e2a68edcc94e6b9bd5c4b52862ef4484",
+      "category": "documentation"
+    },
+    {
+      "path": "examples/laser-tree-brief.svg",
+      "bytes": 537,
+      "sha256": "61082920d630c7dcc5894705efe2af5fe92a33b6aa4bb9a06e34d145e33b6e95",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "examples/material-curve-synthetic.json",
+      "bytes": 687,
+      "sha256": "7910503fe47d73e3fa7e43c17142e771ccf0f6946e1d22e88e409c581476c77b",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "src/oxypanel/corrections.py",
+      "bytes": 14801,
+      "sha256": "3a4db4152576a959fb0668b893581a72a7e5618c5ab0b6d4ee86d92d4282d35c",
+      "category": "sources"
+    },
+    {
+      "path": "src/oxypanel/cutting_package.py",
+      "bytes": 10566,
+      "sha256": "3403281d38f63f226d735809e7e409f4dacfd88993a9193231d37daf739dc7be",
+      "category": "sources"
+    },
+    {
+      "path": "src/oxypanel/cutting_workflow.py",
+      "bytes": 12517,
+      "sha256": "77463b31df25a0d7c68dde7a6f3efd3aef5776d30dc33b109519a14f38e57634",
+      "category": "sources"
+    },
+    {
+      "path": "src/oxypanel/desktop_worker.py",
+      "bytes": 11023,
+      "sha256": "3f3be5ee9ea99ca64c3f973e3b9a5115f92de7c07f78e1b3c5697d4c345f71f5",
+      "category": "sources"
+    },
+    {
+      "path": "src/oxypanel/panel_export.py",
+      "bytes": 3953,
+      "sha256": "86687daf1da826d736958de714781136173859d4b348857f779658cefe03bb68",
+      "category": "sources"
+    },
+    {
+      "path": "src/oxypanel/projects.py",
+      "bytes": 30390,
+      "sha256": "57ded8ed41444c9cf391c6c97ce8542efc5e9d7ddc51a3fa1da7e4edc70745b2",
+      "category": "sources"
+    },
+    {
+      "path": "tests/test_cutting_package.py",
+      "bytes": 11850,
+      "sha256": "c8c47de85ee7c919e70b899be000f63c1bef3d926dd6f31f92df148f91667817",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "tests/test_cutting_workflow.py",
+      "bytes": 7443,
+      "sha256": "872607f8949810dfca5a2da8fea7a893b599922fe790135939265ad4ff22ee02",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "tests/test_edge_refinement.py",
+      "bytes": 3820,
+      "sha256": "6f2aefb6033ba8cd4aa7dd118599d75b4f9ffe7fec016f1a03122ec81b2fb0a6",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "tests/test_grouped_bridges.py",
+      "bytes": 7007,
+      "sha256": "91d550e231643b73f7e0ee027e3581d326fb8219eb9b78b9397cbe82c7fd9cf7",
+      "category": "tests_and_fixtures"
+    },
+    {
+      "path": "tests/test_svg_bridge_export.py",
+      "bytes": 9435,
+      "sha256": "69349ab8375de7cfa631c64eb1813ca2407d03e7d612b0ff89b08bfe1415edd0",
+      "category": "tests_and_fixtures"
+    }
+  ],
+  "alerts": [],
+  "excluded": [
+    "Git-ignored virtualenv, node_modules, targets, caches, build outputs and local environments"
+  ],
+  "policy": "Preserve original bytes; no reset, deletion, push or secret values in report."
+}

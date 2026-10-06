@@ -1,0 +1,127 @@
+{
+  "date": "2026-10-04",
+  "bench": {
+    "checks": [
+      "synthetic curve opens independent plastic section with residual stresses",
+      "zero curvature displays elastic section and exact zero residual",
+      "negative curvature reverses moment with stable profile",
+      "empty input removes stale results and disables export",
+      "large strain is refused instead of presenting a result",
+      "coupon outside imported thickness domain is refused",
+      "geometric repeat mode explicitly leaves mechanical cycles uncomputed",
+      "peak selection reproduces loaded moment without a false residual label",
+      "partial unload has remaining moment and interactive stress profile",
+      "complete unload shows zero external moment and residual stresses",
+      "export includes full curve, source, dimensions and unqualified model scope",
+      "export keeps selected half-unload and full admissible path with explicit units",
+      "reverse yielding suppresses residual graph and predictions",
+      "reverse-yield case offers bounded partial unload and no complete-unload button",
+      "exported reverse-yield case retains loading and null residual values",
+      "export stops path at first inverse-yield event without fabricating unloaded freedom",
+      "unusable numerical knots keep dialog alive with no stale state or export",
+      "removing material curve removes the bench entirely"
+    ],
+    "passed": 18
+  },
+  "imports": {
+    "checks": [
+      "file import and schema-2 persistence",
+      "invalid units retain previous curve",
+      "oversized file retains previous curve",
+      "async import preserves concurrent dossier edits",
+      "late previous file cannot overwrite latest selection",
+      "identity adoption affects preparatory dossier explicitly",
+      "curve restored after reopening",
+      "late import after dialog close cannot write storage"
+    ],
+    "passed": 8
+  },
+  "contrast": {
+    "dark": {
+      "contrast": {
+        "checked": 228,
+        "failures": [],
+        "theme": "dark"
+      },
+      "state": "Moment initial retiré : 50 %. État intermédiaire : un moment extérieur reste appliqué.",
+      "values": "Moment encore appliqué3 321,1 N·mmCourbure à cette étape0,00052348 mm⁻¹Rotation à cette étape0,031409 radDéformation totale en surface0,078522 %"
+    },
+    "light": {
+      "checked": 228,
+      "failures": [],
+      "theme": "light"
+    },
+    "tableLight": {
+      "checked": 295,
+      "failures": [],
+      "theme": "light"
+    },
+    "invalidLight": {
+      "checked": 184,
+      "failures": [],
+      "theme": "light"
+    }
+  },
+  "mobile": {
+    "bench": {
+      "client": 312,
+      "scroll": 312
+    },
+    "controls": [
+      {
+        "label": "Avancement du déchargement admis",
+        "width": 288
+      },
+      {
+        "label": "Sous charge",
+        "width": 104.32292175292969
+      },
+      {
+        "label": "Décharge complète",
+        "width": 147.84375
+      }
+    ],
+    "dialog": {
+      "client": 341,
+      "scroll": 341
+    },
+    "overflowingSvgText": [],
+    "renderedSvgFontPx": 12.342857142857143
+  },
+  "snapshot": {
+    "verified": false,
+    "error": {
+      "_tag": "PreviewAutomationExecutionError",
+      "operation": "snapshot",
+      "failureCount": 1,
+      "message": "Preview automation snapshot failed on client preview-8bae8d70390b20182db30d1b4705af61."
+    }
+  },
+  "native_ui_tested": false,
+  "frontend": {
+    "passed": 207,
+    "failed": 0
+  },
+  "native": {
+    "receipt_verified": true,
+    "binary_sha256": "247d15c82906a6a51ea8aaf70973660666456baef4b9aa56293b7bad9c791728",
+    "inputs": 154,
+    "native_ui_tested": false,
+    "windows": [
+      {
+        "pid": 831895,
+        "title": "Acier Corten — atelier expérimental",
+        "class": "acier-corten-desktop",
+        "mapped": true,
+        "hidden": false,
+        "xwayland": false
+      }
+    ]
+  },
+  "browser_cleanup": {
+    "fixture_storage_restored": true,
+    "dialog_closed": true,
+    "preview_disconnected_after_cleanup": true,
+    "final_viewport_not_confirmed": true
+  }
+}

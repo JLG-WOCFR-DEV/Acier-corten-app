@@ -1,0 +1,101 @@
+{
+  "mode": "isolated_headless_chromium",
+  "webgl_intentionally_unavailable": true,
+  "bench": {
+    "passed": 24,
+    "checks": [
+      "synthetic curve opens independent plastic section with residual stresses",
+      "coupon shape initially compares physical loaded and residual displacement",
+      "zero curvature displays elastic section and exact zero residual",
+      "undeformed coupon displays exact zero displacement at both states",
+      "negative curvature reverses moment with stable profile",
+      "negative section curvature produces positive physical displacement",
+      "empty input removes stale results and disables export",
+      "large strain is refused instead of presenting a result",
+      "coupon outside imported thickness domain is refused",
+      "geometric repeat mode explicitly leaves mechanical cycles uncomputed",
+      "peak selection reproduces loaded moment without a false residual label",
+      "loaded step overlays both coupon centrelines exactly",
+      "partial unload has remaining moment and interactive stress profile",
+      "visual amplification changes only projection, not physical shape values or mechanics",
+      "complete unload shows zero external moment and residual stresses",
+      "unload cursor leaves peak shape and plot frame fixed",
+      "export includes full curve, source, dimensions and unqualified model scope",
+      "export keeps selected half-unload and full admissible path with explicit units",
+      "reverse yielding suppresses residual graph and predictions",
+      "reverse-yield case offers bounded partial unload and no complete-unload button",
+      "exported reverse-yield case retains loading and null residual values",
+      "export stops path at first inverse-yield event without fabricating unloaded freedom",
+      "unusable numerical knots keep dialog alive with no stale state or export",
+      "removing material curve removes the bench entirely"
+    ]
+  },
+  "imports": {
+    "passed": 8,
+    "checks": [
+      "file import and schema-2 persistence",
+      "invalid units retain previous curve",
+      "oversized file retains previous curve",
+      "async import preserves concurrent dossier edits",
+      "late previous file cannot overwrite latest selection",
+      "identity adoption affects preparatory dossier explicitly",
+      "curve restored after reopening",
+      "late import after dialog close cannot write storage"
+    ]
+  },
+  "extremes": {
+    "passed": 3,
+    "checks": [
+      "mobile shape axes fit for thickness 0.001 mm / length 0.01 mm",
+      "mobile shape axes fit for thickness 3 mm / length 60 mm",
+      "mobile shape axes fit for thickness 100 mm / length 10000 mm"
+    ],
+    "cases": [
+      {
+        "thicknessMm": 0.001,
+        "lengthMm": 0.01,
+        "clipped": []
+      },
+      {
+        "thicknessMm": 3,
+        "lengthMm": 60,
+        "clipped": []
+      },
+      {
+        "thicknessMm": 100,
+        "lengthMm": 10000,
+        "clipped": []
+      }
+    ]
+  },
+  "dark": {
+    "theme": "dark",
+    "checked": 245,
+    "failures": []
+  },
+  "light": {
+    "theme": "light",
+    "checked": 245,
+    "failures": []
+  },
+  "darkSvg": {
+    "theme": "dark",
+    "text": 14.498978405673947,
+    "peak": 12.013684458555023,
+    "current": 14.498978405673947,
+    "flat": 5.857398603056878
+  },
+  "lightSvg": {
+    "theme": "light",
+    "text": 18.159588039824865,
+    "peak": 16.44407502596064,
+    "current": 18.159588039824865,
+    "flat": 4.34923168556426
+  },
+  "mobile": {
+    "client": 356,
+    "scroll": 356,
+    "clipped": []
+  },
+  "pageErrors": []
+}

@@ -1,0 +1,1258 @@
+{
+  "schema_version": 1,
+  "kind": "EngineeringTaskPlan",
+  "date": "2026-10-06",
+  "status": "in_progress",
+  "hours_per_day": 7,
+  "reserve_fraction": 0.25,
+  "scope": "one remote image provider plus manual dispatch preparation; excludes direct sending, authentication, cryptographic signing and physical qualification",
+  "tasks": [
+    {
+      "id": "C0.01",
+      "lot": 0,
+      "title": "Inventorier et protéger la baseline",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        2,
+        3
+      ],
+      "depends": [],
+      "delivery": "Inventaire git daté, provenance des modifications, fichiers privés/volumineux et état des outils. Lire les instructions applicables ; distinguer sources, fixtures et preuves. Conserver le journal utilisateur `docs/implementation/grok-worklog.jsonl`. Relever les versions Node/Python/Rust et le SHA courant.",
+      "checks": "Liste explicite des chemins retenus et exclus ; aucune suppression ni réinitialisation. Comparer les modifications avant/après inventaire. Les comptages du bilan initial ne deviennent pas une constante du script.",
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/README.md"
+      ],
+      "actual_model": "gpt-6.1-sol",
+      "actual_effort": "high"
+    },
+    {
+      "id": "C0.02",
+      "lot": 0,
+      "title": "Vérifier et versionner les acquis",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C0.01"
+      ],
+      "delivery": "Exécuter Q0, grouper les fichiers cohérents dans des commits locaux thématiques, sans `[skip ci]`. Conserver les preuves utiles et leurs liens. Créer un tag de baseline uniquement sur le commit testé et si son nom est libre. Aucun push automatique.",
+      "checks": "Q0 vert ; relecture du diff indexé, absence de secrets et d’artefacts ignorés. Les résultats CI distants restent distincts des tests locaux. Aucun changement utilisateur oublié ou inclus sans examen.",
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/README.md"
+      ],
+      "actual_model": "gpt-6.1-sol",
+      "actual_effort": "high"
+    },
+    {
+      "id": "C0.03",
+      "lot": 0,
+      "title": "Terminer la livraison native du transfert de pliage",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        2,
+        4
+      ],
+      "depends": [
+        "C0.02"
+      ],
+      "delivery": "Reconstruire avec `scripts/build-desktop.sh`, vérifier le reçu puis lancer `scripts/start-desktop.sh`. Reprendre `docs/verification/study-transfer-2026-10-06/` : export/import du dossier complet, aperçu, remplacement et reprise après fermeture dans Tauri.",
+      "checks": "Binaire et sources concordants ; worker `doctor` et `list_drafts` répondent. Import/export et refus d’un dossier incompatible vérifiés dans WebKit natif. Une fenêtre visible seule ne suffit pas à déclarer ce parcours testé.",
+      "status": "in_progress"
+    },
+    {
+      "id": "C0.04",
+      "lot": 0,
+      "title": "Corriger le protocole des erreurs B1",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C0.02"
+      ],
+      "delivery": "Compléter `desktop_worker.py` et `tests/test_worker_errors.py` : validation explicite des entrées, erreur interne structurée, code et opération. Préserver les erreurs métier et `KeyboardInterrupt`. Diagnostiquer aussi le retour d’un worker mort sans JSON côté Rust.",
+      "checks": "Requêtes sans path, JSON invalide, RuntimeError, GEOSException, BadZipFile et erreur métier ; aucun succès après erreur. Debug désactivé : pas de traceback public. Débogage : secret sentinelle absent des traces. SIGKILL/pipe fermé traités par le parent sans promesse d’émission JSON.",
+      "status": "planned"
+    },
+    {
+      "id": "C0.05",
+      "lot": 0,
+      "title": "Aligner le serveur et le lanceur de tests B7 B8",
+      "model": "LM",
+      "review": "SM",
+      "hours": [
+        1,
+        2
+      ],
+      "depends": [
+        "C0.02"
+      ],
+      "delivery": "Aligner `tauri.conf.json` sur `127.0.0.1:5173`. Utiliser la découverte Node des `.test.mjs`, au départ en concurrence 1. Tester séparément les recettes navigateur. Garder `strictPort` pour éviter un port silencieusement changé.",
+      "checks": "Un échec artificiel dans un dépôt temporaire produit un code non nul et ne masque pas les fichiers suivants. Même corpus découvert ; aucune fixture navigateur exécutée comme test Node. Démarrage dev et port occupé correctement signalés.",
+      "status": "planned"
+    },
+    {
+      "id": "C0.06",
+      "lot": 0,
+      "title": "Installer un lint Python progressif B9",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        2,
+        3
+      ],
+      "depends": [
+        "C0.02"
+      ],
+      "delivery": "Ajouter une version Ruff compatible à l’extra test et aux contraintes verrouillées, puis une commande et un job CI ciblés. Faire l’inventaire initial des erreurs et établir un périmètre explicite avant élargissement. Séparer formatage et corrections sémantiques.",
+      "checks": "Installation propre reproductible ; règle témoin détectée en CI. Aucune suppression globale de règles pour masquer l’héritage ; pas de réécriture des solveurs ou conventions physiques.",
+      "status": "planned"
+    },
+    {
+      "id": "C0.07",
+      "lot": 0,
+      "title": "Formater les fichiers denses",
+      "model": "LM",
+      "review": "SM",
+      "hours": [
+        2,
+        3
+      ],
+      "depends": [
+        "C0.04",
+        "C0.05"
+      ],
+      "delivery": "Fixer Prettier et sa configuration 120 colonnes ; formater `main.tsx`, `RecipePanel.tsx`, les nouveaux formulaires et CSS ciblés. Ne changer ni logique ni dépendances runtime dans ce commit. Garder les noms et attributs utilisés par les tests.",
+      "checks": "Diff de formatage isolé, contrôle AST lorsque disponible, tests et build. Deuxième passage du formateur sans diff. Aucun remplacement de CSS par une autre bibliothèque.",
+      "status": "planned"
+    },
+    {
+      "id": "C0.08",
+      "lot": 0,
+      "title": "Extraire le transport et les états projet",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        5,
+        8
+      ],
+      "depends": [
+        "C0.07"
+      ],
+      "delivery": "Extraire progressivement `hooks/useWorker.ts` et `hooks/useProject.ts` depuis `main.tsx` : abonnements, identifiant de requête, annulation, sélection de projet et invalidation. Capturer d’abord le comportement existant dans des scénarios reproductibles.",
+      "checks": "Ouvrir A puis B avec réponse A tardive ; double lancement ; annulation pendant fermeture ; démontages répétés ; une seule réception d’événement. Compter listeners/requests et vérifier le nettoyage. Aucun diagnostic de fuite sans reproduction.",
+      "status": "planned"
+    },
+    {
+      "id": "C0.09",
+      "lot": 0,
+      "title": "Extraire les vues sans refaire le produit",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C0.08"
+      ],
+      "delivery": "Créer `App.tsx` et les vues Library, Geometry, Mechanics, Results, Variants selon les responsabilités réelles. Garder le shell et les commandes existants ; déplacer une vue à la fois. Les calculs et exports continuent à passer par les mêmes fonctions.",
+      "checks": "Parcours de chaque vue, saisie non enregistrée, sélection, export, erreurs et reprise. Captures comparables avant/après ; aucune dépendance circulaire nouvelle. Une extraction validée avant la suivante.",
+      "status": "planned"
+    },
+    {
+      "id": "C0.10",
+      "lot": 0,
+      "title": "Reproduire puis corriger le responsive natif B2",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C0.03",
+        "C0.09"
+      ],
+      "delivery": "Mesurer fenêtre et viewport CSS réels à 1050×700, 1440×940 et 1920×1080, thèmes clair/sombre, zoom 100/200 %. Relever les contraintes de l’écran disponible. Ajuster `shellFrame.ts`, `workbench.css`, `studyPreview.css` selon ces mesures.",
+      "checks": "Actions accessibles, panneau visible, focus et scroll cohérents ; aucun contenu indispensable coupé. Un zoom ou facteur d’échelle peut modifier la correspondance pixels fenêtre/CSS. Une dimension native impossible à mesurer reste explicitement non testée ; les captures navigateur restent une preuve complémentaire.",
+      "status": "planned"
+    },
+    {
+      "id": "C0.11",
+      "lot": 0,
+      "title": "Organiser les documents et fermer la baseline",
+      "model": "LL",
+      "review": "SM",
+      "hours": [
+        2,
+        3
+      ],
+      "depends": [
+        "C0.03",
+        "C0.04",
+        "C0.05",
+        "C0.06",
+        "C0.09",
+        "C0.10"
+      ],
+      "delivery": "Indexer le guide, les preuves et les roadmaps historiques ; archiver les documents désignés avec mise à jour des liens entrants. Garder le plan produit et le présent registre comme références de cette tranche. Exécuter la recette de fin de lot et consigner le point de reprise.",
+      "checks": "Liens relatifs résolus, aucune preuve détruite, README orienté installation/lancement. Q0 et QN sur l’état final ; statut précis pour les plateformes non vérifiées. Réestimer les lots restants avec l’effort réellement observé.",
+      "status": "planned"
+    },
+    {
+      "id": "C1.01",
+      "lot": 1,
+      "title": "Fixer les contrats des deux approbations",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "C0.11"
+      ],
+      "delivery": "Définir `workflow_context.py` et les schémas versionnés : contexte C1/C2, identités locales, politique de relecture, états et raisons. Fixer la matrice d’invalidation de la section 3 avant d’écrire le journal. Cartographier les chemins de modification existants.",
+      "checks": "Exemples JSON complets pour création, correction, profil modifié, quantité seule, undo et copie de projet. Chaque entrée des portes a une source backend. Relecture produit des libellés et de la mécanique informative.",
+      "status": "planned"
+    },
+    {
+      "id": "C1.02",
+      "lot": 1,
+      "title": "Construire les empreintes du contexte courant",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C1.01"
+      ],
+      "delivery": "Canonicalisation documentée des objets JSON et empreintes des octets SVG/DXF/WKT, rapports et pièces retenues. Inclure unités, paramètres, versions de contrôles, révision et identité du projet. Refuser NaN/Inf, clés dupliquées, champs inconnus et fichiers attendus absents.",
+      "checks": "Mutations isolées de chaque entrée de la matrice ; ordre des clés sans effet ; valeurs réellement distinctes jamais fusionnées par arrondi. Référence de digest calculée indépendamment, pas uniquement par la fonction testée.",
+      "status": "planned"
+    },
+    {
+      "id": "C1.03",
+      "lot": 1,
+      "title": "Écrire le journal avec contrôle de concurrence",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        5,
+        8
+      ],
+      "depends": [
+        "C1.01",
+        "C1.02"
+      ],
+      "delivery": "Implémenter `approvals.py` : lecture bornée, numéro monotone, previous hash, schéma strict et ajout sous `project_writer`. Recevoir expected head/context/revision et request_id. Définir fsync, queue de journal partielle et politique de récupération.",
+      "checks": "Chaîne interne cassée, clé dupliquée, séquence manquante, ligne tronquée, version inconnue. Deux processus sur la même tête : un refus explicite. Même requête rejouée : réponse identique sans nouvelle entrée ; même identifiant avec contenu différent : refus.",
+      "status": "planned"
+    },
+    {
+      "id": "C1.04",
+      "lot": 1,
+      "title": "Rendre les mutations et reprises cohérentes",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        5,
+        9
+      ],
+      "depends": [
+        "C1.03"
+      ],
+      "delivery": "Intégrer une génération de contexte persistée et les événements de mutation aux réglages, corrections, undo/redo et autres écritures utiles. Préparer un protocole transactionnel compatible avec le stockage actuel ; états partiels fermés à l’approbation et reprise explicite.",
+      "checks": "Injection d’arrêts à chaque frontière d’écriture/publication. Le simple verrou ne sert pas de preuve d’atomicité. Après undo/redo, aucune ancienne approbation ne redevient actuelle automatiquement. Une copie de projet a une nouvelle identité et aucun accord courant hérité.",
+      "status": "planned"
+    },
+    {
+      "id": "C1.05",
+      "lot": 1,
+      "title": "Implémenter la revue découpe courante",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C1.02",
+        "C1.03",
+        "C1.04"
+      ],
+      "delivery": "`validate_cut` exige une analyse complète et actuelle de tous les panneaux, un statut autorisé et les identifiants/empreintes de chaque observation. Créer d’abord le projet, y compris s’il faut corriger le candidat ; la porte reste fermée tant que les critères ne passent pas.",
+      "checks": "Observation omise, inconnue, changée ou accusée sur un autre panneau : refus. Statut manquant ou non reconnu : refus. Cas sans observation approuvable avec source et contrôles valides ; aucun contournement par appel worker direct.",
+      "status": "planned"
+    },
+    {
+      "id": "C1.06",
+      "lot": 1,
+      "title": "Persister le contexte matière et pliage utile",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C1.01",
+        "C1.04"
+      ],
+      "delivery": "Intégrer au projet les déclarations matière, quantités par panneau et, si un pli est demandé, la fiche préparatoire persistée avec son BendSpec, séquence et révision. Réutiliser les parseurs du dossier et de transfert existants ; importer la saisie locale sur action explicite.",
+      "checks": "Ancien projet sans ces champs encore ouvrable ; zéro, quantité invalide et champ vide refusés où requis. Fiche d’une autre révision/épaisseur périmée ; courbe synthétique identifiée. Les fichiers SVG/DXF ne deviennent pas des développés de pliage.",
+      "status": "planned"
+    },
+    {
+      "id": "C1.07",
+      "lot": 1,
+      "title": "Calculer la checklist et la seconde porte",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C1.05",
+        "C1.06"
+      ],
+      "delivery": "`validate_preindustrial` calcule les critères backend ; le client ne fournit que les accusés de revue et commentaires. Exiger C1 courant, fichiers relus, profil renseigné, matière/quantités et fiche si pli. Résultats mécaniques sélectionnés actuels ou exclus explicitement.",
+      "checks": "Matrice profil absent/provisoire, sans calcul/avec calcul ancien, plein/ajouré, avec/sans pli. Un rapport absent n’est pas favorable. Modifier quantité ou document invalide C2 ; modifier la géométrie invalide C1 et C2.",
+      "status": "planned"
+    },
+    {
+      "id": "C1.08",
+      "lot": 1,
+      "title": "Ajouter auteur relecteur et révocation",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C1.03",
+        "C1.05",
+        "C1.07"
+      ],
+      "delivery": "Préférences d’identité locale stable, nom d’affichage et politique optionnelle de relecteur distinct. Validation sous la politique courante, commentaire limité et révocation par nouvel événement. Aucun texte libre d’auteur ne devient une identité authentifiée.",
+      "checks": "Même identifiant avec nom modifié ne compte pas comme second relecteur. Politique modifiée rend l’accord concerné périmé. Révocation visible sans suppression de l’entrée initiale. Texte échappé dans les rapports.",
+      "status": "planned"
+    },
+    {
+      "id": "C1.09",
+      "lot": 1,
+      "title": "Exposer les états et opérations du worker",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C1.05",
+        "C1.07",
+        "C1.08"
+      ],
+      "delivery": "Étendre `desktop_worker.py` et `projects.snapshot()` : état courant, raisons, contexte attendu et journal consultable. Ajouter des types frontend et erreurs lisibles. Les vérifications de mutation demeurent côté backend, y compris sans interface.",
+      "checks": "Contrat JSON réel via processus worker ; requête périmée, journal invalide et opération inconnue. Aucune fuite de chemin privé ou de contenu secret dans le payload public. Relecture du contexte à chaque action sensible.",
+      "status": "planned"
+    },
+    {
+      "id": "C1.10",
+      "lot": 1,
+      "title": "Spécifier les schémas des paquets sans collision",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C1.01",
+        "C1.07"
+      ],
+      "delivery": "Inventorier chaque kind/version/purpose existant. Définir CuttingReviewPackage v2 et son contexte approuvé ; garder CuttingReviewPackage v1 revue/devis, AcierCortenReview v1/v2 et comparaisons existantes. Définir le périmètre exact des empreintes sans cycle entre accord et ZIP.",
+      "checks": "Fixtures anciennes acceptées ; purpose nouveau injecté dans un ancien schéma refusé. Tableau exhaustif des versions prises en charge. Le futur lecteur ne cherche pas une approbation dans un nom de fichier ou un texte libre.",
+      "status": "planned"
+    },
+    {
+      "id": "C1.11",
+      "lot": 1,
+      "title": "Geler et relire le contenu approuvé",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        5,
+        8
+      ],
+      "depends": [
+        "C1.03",
+        "C1.04",
+        "C1.07",
+        "C1.10"
+      ],
+      "delivery": "Préparer un bundle immuable des pièces déterministes ; C2 couvre son inventaire et C1. Joindre ensuite les preuves d’accord et l’inventaire extérieur au paquet. Vérifier sous verrou avant publication exclusive, sans réexport différent de la pièce approuvée.",
+      "checks": "Fichier modifié pendant préparation, nouvel accord concurrent, destination existante, espace disque insuffisant et interruption avant/après publication. Aucun ZIP approuvé avec bytes différents. Une préparation incompletement journalisée n’est jamais déclarée envoyée.",
+      "status": "planned"
+    },
+    {
+      "id": "C1.12",
+      "lot": 1,
+      "title": "Recetter le domaine des approbations",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "C1.09",
+        "C1.10",
+        "C1.11"
+      ],
+      "delivery": "Ajouter le corpus `test_approvals.py`, la matrice d’invalidation et les tests multiprocessus. Refaire Q0 après intégration, conserver fixtures v1 et preuves des refus. Geler le contrat pour les interfaces.",
+      "checks": "V1 → correction → réanalyse : V2 refusée jusqu’à nouvelle V1. Changement externe observé : accord périmé. Journal réécrit entièrement : limite documentée, aucune revendication de protection anti-fraude. Résultats détaillés par scénario, pas seulement un nombre total.",
+      "status": "planned"
+    },
+    {
+      "id": "C2.01",
+      "lot": 2,
+      "title": "Fixer le brief image et la composition",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C0.11",
+        "C1.01"
+      ],
+      "delivery": "Contrat de brief partagé avec vectorisation : panneau unique ou image maîtresse pour 1–3 panneaux, dimensions, intervalles, bordures, zones réservées et polarité. Distinguer dimensions demandées, dimensions réellement obtenues et transformation choisie.",
+      "checks": "Composition continue avec fenêtres de coupe par panneau ; intervalles non traités comme métal. Source externe sans fournisseur valide possible. Un résultat du fournisseur ne certifie aucune largeur minimale.",
+      "status": "planned"
+    },
+    {
+      "id": "C2.02",
+      "lot": 2,
+      "title": "Implémenter fournisseur factice et capacités",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C2.01"
+      ],
+      "delivery": "Créer `imagegen/base.py` et `fake.py`, modèle de résultat et capacités explicites. Le faux fournisseur produit plusieurs fixtures déterministes et permet timeout, erreur et interruption. Les options non supportées ne sont pas silencieusement ignorées.",
+      "checks": "1 et 8 candidats, demande hors limites, graine non supportée, sortie partielle et erreur contrôlée. Aucun accès réseau dans la suite par défaut ; galerie/testables sans clé.",
+      "status": "planned"
+    },
+    {
+      "id": "C2.03",
+      "lot": 2,
+      "title": "Conserver les générations et leur provenance",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "C2.01",
+        "C2.02",
+        "C1.04"
+      ],
+      "delivery": "Publication atomique de `generations/<id>/`, image originale et normalisée, métadonnées, hashes et droits déclarés. Distinguer generated/imported/synthetic ; source absente reste inconnue. Import externe, consultation, favoris et archivage explicite.",
+      "checks": "Crash avant publication, ID concurrent, image substituée, dossier incomplet ; pas de candidat prêt si contenu invalide. Aucun effacement d’une image référencée par révision/accord/paquet ; le retrait l’archive.",
+      "status": "planned"
+    },
+    {
+      "id": "C2.04",
+      "lot": 2,
+      "title": "Protéger les clés et sorties sensibles",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C2.02"
+      ],
+      "delivery": "Clé issue du trousseau système ou de l’environnement, backend seulement. Choisir et tester le backend de trousseau par OS ; variable d’environnement comme solution documentée si indisponible. Réponses HTTP, logs et URL nettoyés.",
+      "checks": "Secret sentinelle recherché dans tout arbre projet, journaux, stderr, captures et ZIP ; keyring absent ; clé vide/révoquée. Aucun stockage clair de remplacement ni clé incluse dans le prompt ou la commande affichée.",
+      "status": "planned"
+    },
+    {
+      "id": "C2.05",
+      "lot": 2,
+      "title": "Gérer jobs annulation et limites de dépenses",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C2.03",
+        "C2.04"
+      ],
+      "delivery": "IDs de jobs/request, timeout, taille/pixels/quantité bornés, nombre d’appels borné et état indéterminé si annulation après soumission. Reprise sûre, retry uniquement si absence de double facturation démontrée ; conserver l’ID fournisseur s’il existe.",
+      "checks": "Annulation avant/après requête, réponse tardive sur candidat quitté, timeout après paiement possible, quota, 429/5xx, réponse trop grosse. Un timeout ne crée pas de retry payant automatique. Le plafond de l’app ne prétend pas borner une facturation non observable.",
+      "status": "planned"
+    },
+    {
+      "id": "C2.06",
+      "lot": 2,
+      "title": "Construire les prompts et normaliser les images",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C2.01",
+        "C2.03"
+      ],
+      "delivery": "Gabarit image frontal binaire sans patine, dimensions/ratio, noir métal et zones réservées. Corriger EXIF et transparence sur une politique explicite, conserver les transformations. Décoder avec limites avant de publier le candidat.",
+      "checks": "Image retournée au mauvais ratio : elle est conservée et signalée pour cadrage. Formats corrompus, image démesurée, orientation EXIF, canal alpha et refus fournisseur. Le contenu généré est traité comme donnée, sans commandes exécutables.",
+      "status": "planned"
+    },
+    {
+      "id": "C2.07",
+      "lot": 2,
+      "title": "Choisir et brancher un fournisseur réel",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C2.04",
+        "C2.05",
+        "C2.06",
+        "D1"
+      ],
+      "delivery": "Après décision D1, consulter la documentation officielle du fournisseur retenu et figer l’identifiant de modèle configurable. Ajouter un seul adaptateur distant dans le socle chiffré ; convertir capacités, erreurs, usage et réponses vers le contrat interne.",
+      "checks": "Tests contractuels sur réponses enregistrées et appels limités au budget accepté. Dimensions et formats annoncés vérifiés contre réponses réelles. Aucun engagement ici sur Google/xAI/local ni tarif inventé ; un moteur local complet relève de l’option O1.",
+      "status": "planned"
+    },
+    {
+      "id": "C2.08",
+      "lot": 2,
+      "title": "Relier les opérations au worker",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        2,
+        4
+      ],
+      "depends": [
+        "C2.03",
+        "C2.05",
+        "C2.06"
+      ],
+      "delivery": "Opérations generate/list/import/archive avec progression et annulation selon le transport existant. Renvoi de références de fichiers autorisées plutôt que de secrets ou chemins arbitraires. Garantir le parcours factice indépendamment de C2.07.",
+      "checks": "Requêtes invalides, parcours hors dossier, réponses tardives et candidat archivé. Un processus worker réel crée puis recharge les mêmes métadonnées. Favori/renommage cosmétique ne modifie pas le résultat géométrique.",
+      "status": "planned"
+    },
+    {
+      "id": "C2.09",
+      "lot": 2,
+      "title": "Recetter les candidats et le fournisseur",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C2.08"
+      ],
+      "delivery": "Corpus hors ligne pour toutes les pannes plus recette réelle après C2.07. Mesurer coût par image acceptée et taux de candidats convertibles sur un même brief. Journaliser modèle et paramètres réellement renvoyés ; graine inconnue à null.",
+      "checks": "Au moins silhouette, arbre et motif dense ; comparer provenance, polarité et ratio. La partie réelle reste en attente si D1 absent. Ni une belle image ni une réponse API réussie ne constitue une validation découpe.",
+      "status": "planned"
+    },
+    {
+      "id": "C3.01",
+      "lot": 3,
+      "title": "Définir le contrat de transformation physique",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "C1.01",
+        "C2.01"
+      ],
+      "delivery": "`vectorization.py` et schéma des paramètres : dimensions en mm, repère image/panneau, ROI, modes cadrer/ajuster, marges, seuil, polarité et versions. Une unique échelle uniforme ; expliciter la couleur des marges et son effet métal/vide.",
+      "checks": "Dériver indépendamment mm/pixel X et Y après EXIF et cadrage. Tolérance de ratio documentée, zéro déformation anisotrope implicite. Les unités physiques ne dépendent pas du zoom écran.",
+      "status": "planned"
+    },
+    {
+      "id": "C3.02",
+      "lot": 3,
+      "title": "Implémenter cadrage et ajustement explicites",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C3.01",
+        "C2.06"
+      ],
+      "delivery": "Appliquer les transformations validées à l’image normalisée sans écraser la source. Pour un triptyque, cadrer l’image maîtresse puis produire les fenêtres de chaque panneau avec leurs intervalles. Journaliser tout contenu éliminé ou marge ajoutée.",
+      "checks": "Portrait vers paysage, image carrée, cadrage hors image, EXIF tourné, transparence, ratio proche de la limite. Rectangle de référence connu conserve ses proportions. Le bouton appliquer exige le choix visible du mode.",
+      "status": "planned"
+    },
+    {
+      "id": "C3.03",
+      "lot": 3,
+      "title": "Définir le nettoyage en unités physiques",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C3.01",
+        "C3.02"
+      ],
+      "delivery": "Filtrage des poussières en mm² et simplification en mm après définition de l’échelle. Distinguer poussières de métal, petits trous et ponts ; exposer l’effet sur la topologie. Conserver paramètres et masque binaire de référence.",
+      "checks": "Même motif à deux résolutions : effet physique comparable sous tolérance définie. Un pont ou trou utile supprimé est signalé et recontrôlé ; négatif/NaN/hors borne refusés. Aucun seuil présenté comme règle Oxymax sans source.",
+      "status": "planned"
+    },
+    {
+      "id": "C3.04",
+      "lot": 3,
+      "title": "Encapsuler VTracer sans perdre le contournement existant",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C3.01"
+      ],
+      "delivery": "Adapter `raster.py` par options nommées internes traduites en arguments positionnels testés. Garder subprocess et version verrouillée ; mesurer stdout/stderr et limites. Établir les fixtures avant tout changement de moteur.",
+      "checks": "Contrat comportemental de chaque paramètre, timeout et crash du sous-processus ; sorties absentes/incomplètes rejetées. Vérification Linux native ; Mac signalé non vérifié si non disponible. Pas de remplacement aveugle par kwargs.",
+      "status": "planned"
+    },
+    {
+      "id": "C3.05",
+      "lot": 3,
+      "title": "Produire un aperçu géométrique contrôlé",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C3.02",
+        "C3.03",
+        "C3.04",
+        "C1.02"
+      ],
+      "delivery": "`preview_vectorization` réutilise normalisation, topologie et préflight existants. Retourner SVG, géométrie, unités, rapport et provenance du calcul. Reconstituer les trous réels ; l’ordre de couches visuelles ne suffit pas.",
+      "checks": "Îlot, col fin, bordure interrompue, longue languette, trous imbriqués et contour rejeté. Comparer à un corpus géométrique indépendant, SVG/DXF relus. Aucune approbation persistée par l’aperçu.",
+      "status": "planned"
+    },
+    {
+      "id": "C3.06",
+      "lot": 3,
+      "title": "Rendre les aperçus asynchrones fiables",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C3.05",
+        "C2.05"
+      ],
+      "delivery": "Jeton de demande et empreinte d’entrées, debounce, annulation et cache borné. Inclure pixels normalisés, transformations, dimensions, seuils, profil et versions. Éviter le recalcul lors d’un simple changement de zoom ; invalider lors d’une entrée métier modifiée.",
+      "checks": "Réponse N après N+1, changement de panneau, fermeture, profil modifié à image égale, échec cache, quota disque. Aucun ancien aperçu présenté comme actuel ; fichiers temporaires nettoyés après annulation.",
+      "status": "planned"
+    },
+    {
+      "id": "C3.07",
+      "lot": 3,
+      "title": "Projeter les défauts dans le bon repère",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C3.05",
+        "C3.06"
+      ],
+      "delivery": "Coordonnées des défauts en mm et transformation vers image/viewport ; surbrillance, focus depuis la liste et légende métal/vide. Reprendre CorrectionOverlay et les gestes existants avec résultats du vrai worker.",
+      "checks": "Point connu avant/après crop, zoom, pan et redimensionnement. Les zones hors ROI ne sont pas projetées dans le panneau. Différence entre approximation visuelle et localisation géométrique explicitée.",
+      "status": "planned"
+    },
+    {
+      "id": "C3.08",
+      "lot": 3,
+      "title": "Appliquer le candidat et recontrôler chaque panneau",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C3.05",
+        "C1.04",
+        "C1.05",
+        "C2.03"
+      ],
+      "delivery": "Créer une révision depuis le candidat et son contexte attendu. Découpe de l’image maîtresse, ponts locaux et réanalyse utilisent les opérations existantes. Toute application modifie les générations de contexte nécessaires et rend les anciens accords historiques.",
+      "checks": "Double clic applique au plus une fois ; paramètre changé depuis l’aperçu refuse l’application. Connexité de l’ensemble n’implique pas celle des panneaux séparés. Aucun pont à travers l’espace entre tôles.",
+      "status": "planned"
+    },
+    {
+      "id": "C3.09",
+      "lot": 3,
+      "title": "Améliorer la normalisation du SVG manuel B5",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C3.01",
+        "C1.04"
+      ],
+      "delivery": "Proposer dans le parcours manuel la normalisation mm/viewBox d’un SVG déterminable, avec aperçu et source conservée. Garder les refus pour éléments non supportés, géométrie ambiguë et changement de proportions. Reprendre cutting_workflow plutôt qu’un second validateur.",
+      "checks": "Origine viewBox non nulle, unités compatibles, ratio différent, transformations imbriquées, image incorporée et script. Même normalisé, le SVG est contrôlé avant application ; aucun contournement des règles de découpe.",
+      "status": "planned"
+    },
+    {
+      "id": "C3.10",
+      "lot": 3,
+      "title": "Mesurer qualité et latence de vectorisation",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C3.06",
+        "C3.07",
+        "C3.08",
+        "C3.09"
+      ],
+      "delivery": "Corpus versionné silhouette/arbre/dense/bruité/transparence/ratios/triptyque ; machine, taille image, nombre de contours et versions enregistrés. Mesurer latence complète froide/chaude p50/p95 et pire cas sur protocole fixé.",
+      "checks": "Cible proposée p95 <1,5 s pour cas usuels 2048 px ; dépassements explicités, interface réactive et annulation obligatoire. Comparaison de surfaces/topologie et déterminisme à versions identiques ; aucun objectif de temps validé à partir d’un seul exemple.",
+      "status": "planned"
+    },
+    {
+      "id": "C4.01",
+      "lot": 4,
+      "title": "Définir les écrans et la charte des actions",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C0.10",
+        "C1.01",
+        "C2.01",
+        "C3.01"
+      ],
+      "delivery": "Inventaire des actions et maquettes dans les composants existants : Brief, Générer, Découpe, Atelier, Pré-industriel. Distinguer icônes connues, décisions métier et messages contextuels. Définir états absent/en cours/à revoir/périmé et unités.",
+      "checks": "Chaque action a une destination et une conséquence ; aucun quota de 60 icônes ni suppression générale de libellés. Une action primaire dominante et secondaires compréhensibles. Ne pas commencer par réécrire tout le CSS.",
+      "status": "planned"
+    },
+    {
+      "id": "C4.02",
+      "lot": 4,
+      "title": "Construire la coque Studio et ses transitions",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C4.01",
+        "C0.09",
+        "C1.09"
+      ],
+      "delivery": "App, navigation en cinq étapes, barre contextuelle via shellPrimary et garde des saisies. Conserver les vues mécaniques et variantes. La navigation peut rester dans Atelier quand une approbation expire ; l’état de porte est affiché séparément.",
+      "checks": "Retour arrière, ouverture d’ancien projet, projet sans génération, approbation périmée et tâche en cours. Aucun bouton d’étape ne fabrique une validation. Les états viennent du snapshot et des commandes backend.",
+      "status": "planned"
+    },
+    {
+      "id": "C4.03",
+      "lot": 4,
+      "title": "Construire brief et galerie de candidats",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "C4.02",
+        "C2.08"
+      ],
+      "delivery": "Brief compact, grille candidats, favoris, origine, état de génération et mode externe/factice. Préserver le chemin ChatGPT SVG et l’import classique. Les boutons régénérer/varier dépendent des capacités réelles ; afficher le coût estimé ou inconnu avant action payante.",
+      "checks": "Grille vide, 1/8 candidats, chargement partiel, erreur, annulation, clavier et image hors ratio. Les métadonnées manquantes restent inconnues. Aucune galerie statique de démo présentée comme connecteur réel.",
+      "status": "planned"
+    },
+    {
+      "id": "C4.04",
+      "lot": 4,
+      "title": "Construire l’inspecteur de vectorisation",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C4.03",
+        "C3.06",
+        "C3.07"
+      ],
+      "delivery": "Image source/masque/résultat, cadrage explicite, polarité, seuil et poussières en mm². Champs et slider partagent les mêmes paramètres. Informations secondaires dans des panneaux dépliables ; appliquer devient possible uniquement pour le contexte courant.",
+      "checks": "Changer vite trois réglages, quitter puis revenir, zoomer et appliquer. Aperçu en attente clairement séparé du résultat validé. Aucune perte de paramètres par réponse tardive ; commandes clavier des réglages accessibles.",
+      "status": "planned"
+    },
+    {
+      "id": "C4.05",
+      "lot": 4,
+      "title": "Construire la revue découpe et les corrections",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C4.04",
+        "C3.08",
+        "C1.05",
+        "C1.09"
+      ],
+      "delivery": "Dialogue de revue par panneau, observations individuelles et bouton textuel Approuver la revue découpe. Relier propositions de ponts et retour à l’analyse. Mettre en évidence la raison d’un refus backend arrivé après affichage.",
+      "checks": "Observation non examinée, révision changée pendant dialogue, correction appliquée et seconde revue. Nom accessible et libellé visible pour l’approbation ; aucun état favorable sur simple fermeture de la fenêtre.",
+      "status": "planned"
+    },
+    {
+      "id": "C4.06",
+      "lot": 4,
+      "title": "Construire la checklist pré-industrielle",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C4.05",
+        "C1.07",
+        "C1.08",
+        "C1.09"
+      ],
+      "delivery": "Checklist calculée, liens vers champs à corriger, auteur déclaré et option de relecteur. Matière, quantités, profil et pliage éditables via les contrats persistés. Afficher la portée de l’approbation et les données provisoires.",
+      "checks": "Chaque ligne bloquante pointe vers une correction utile. Mécanique non sélectionnée n’impose pas de calcul ; rapport périmé sélectionné bloque le dossier jusqu’à exclusion/recalcul. Même identité renommée refusée comme deuxième relecteur.",
+      "status": "planned"
+    },
+    {
+      "id": "C4.07",
+      "lot": 4,
+      "title": "Adapter les commandes et dialogues existants",
+      "model": "LM",
+      "review": "SM",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C4.01",
+        "C4.02"
+      ],
+      "delivery": "Appliquer ActionIcon/Button/Tooltip aux actions retenues et centraliser tailles/couleurs. Choisir le système de dialogue après preuve du focus, portails et tests existants ; migrer par groupe cohérent, sans mélange accidentel top-layer/portal.",
+      "checks": "Fermer/Escape, focus de retour, disabled, double clic, cible tactile et nom accessible. Les actions métier gardent leurs mots. Géométrie scientifique SVG distincte des icônes dans les sélecteurs de test.",
+      "status": "planned"
+    },
+    {
+      "id": "C4.08",
+      "lot": 4,
+      "title": "Relier le plan coté et la préparation de paquet",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C4.06",
+        "C5.02",
+        "C5.03"
+      ],
+      "delivery": "Vue du plan dimensionné, choix de téléchargement, pièces du dossier et action Préparer le paquet. Le panneau d’envoi utilise les statuts de paquet ; le verso reste une vue explicitement étiquetée.",
+      "checks": "Export physique en mm, lien vers le bon panneau et paquet courant. Une vue 3D ne devient pas une preuve de développé. Pas de statut envoyé après téléchargement ou ouverture de messagerie.",
+      "status": "planned"
+    },
+    {
+      "id": "C4.09",
+      "lot": 4,
+      "title": "Recetter thèmes accessibilité et fenêtres",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C4.04",
+        "C4.05",
+        "C4.06",
+        "C4.07",
+        "C4.08"
+      ],
+      "delivery": "Recette clavier complète, modes clair/sombre/système, zoom 200 %, reduced motion, dialogues et lecteurs accessibles disponibles. Vérifier les vues natives cibles et les vues navigateur étroites, chaque preuve identifiée.",
+      "checks": "Texte courant ≥4,5:1 et icônes utiles ≥3:1 dans le protocole de contrôle ; focus visible ; cible compacte 36 px bureau/44 px tactile selon charte existante. Les couples background/foreground sont mesurés, y compris muted et overlays.",
+      "status": "planned"
+    },
+    {
+      "id": "C4.10",
+      "lot": 4,
+      "title": "Recetter le parcours Studio avec le vrai worker",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C4.09",
+        "C1.12",
+        "C2.08",
+        "C3.10"
+      ],
+      "delivery": "Enchaîner création factice/externe, traitement, revue, correction, nouvelle revue et préparation via le transport worker réel. Recettes spécifiques fermeture/reprise et anciennes données. Documenter temps de prise en main et ambiguïtés rencontrées.",
+      "checks": "Pas de backend remplacé par des états favorables simulés ; seul le fournisseur image peut être factice. Assertions sur journal, empreintes, sorties et état réouvert. Aucun clic utilisateur de validation inventé par le système.",
+      "status": "planned"
+    },
+    {
+      "id": "C5.01",
+      "lot": 5,
+      "title": "Construire le contenu préparatoire du paquet",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C1.06",
+        "C1.10",
+        "C1.11",
+        "C3.08"
+      ],
+      "delivery": "Assembler pièces SVG/DXF relues, contexte, profil, quantités, provenance source, fiche de pliage si requise et sélection documentaire. Garder les annotations hors contours de coupe. Inventorier tailles, MIME attendus et dépendances.",
+      "checks": "1–3 panneaux, quantités différentes, source externe, profil provisoire et fichier absent. Aucun chemin utilisateur ou secret dans l’archive ; fichiers de fabrication et documents explicatifs identifiables sans ambiguïté.",
+      "status": "planned"
+    },
+    {
+      "id": "C5.02",
+      "lot": 5,
+      "title": "Produire le plan coté imprimable",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C5.01"
+      ],
+      "delivery": "Plan vectoriel en mm réutilisant le dessin existant, cotes, panneau/révision, orientation et témoin de mesure. Mode 1:1 documenté ; aperçu écran indiqué comme aperçu. Si PDF ajouté, validation du rendu et du format physique dans la recette dédiée.",
+      "checks": "Relecture largeur/hauteur avec un outil indépendant, cotes cohérentes avec DXF, absence d’inversion silencieuse, marges d’impression et instruction 100 %. Aucun développé ou tolérance atelier inventé.",
+      "status": "planned"
+    },
+    {
+      "id": "C5.03",
+      "lot": 5,
+      "title": "Finaliser export et inspecteur du ZIP v2",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C5.01",
+        "C5.02",
+        "C1.11"
+      ],
+      "delivery": "Assembler le paquet extérieur à partir du bundle approuvé et des preuves, contrôler inventaire, contextes et portes ; publier exclusivement après relecture. Rendre disponibles export revue/devis et export pré-industriel comme deux intentions explicites.",
+      "checks": "ZIP v1 toujours relu ; v2 falsifié refusé même si ses hashes simples ont été recalculés mais que les relations contexte/accord/pièces divergent. Doublons, traversée de chemin, archives excessives et champs inconnus refusés. Aucune prétention de signature cryptographique.",
+      "status": "planned"
+    },
+    {
+      "id": "C5.04",
+      "lot": 5,
+      "title": "Journaliser préparation et reprise d’export",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C5.03",
+        "C1.03",
+        "C1.04"
+      ],
+      "delivery": "Événement dispatch_prepared avec hash ZIP, inventaire, accord C2, date et chemin local conservé hors paquet si nécessaire. Prévoir idempotence et réconciliation si le processus s’arrête après publication avant le journal.",
+      "checks": "Interruption à chaque frontière, chemin existant, fichier déplacé et fichier substitué. Relance ne duplique pas un événement confirmé. Un ZIP orphelin n’est ni envoyé ni approuvé par déduction du nom.",
+      "status": "planned"
+    },
+    {
+      "id": "C5.05",
+      "lot": 5,
+      "title": "Construire les aides à la transmission manuelle",
+      "model": "LM",
+      "review": "SM",
+      "hours": [
+        2,
+        3
+      ],
+      "depends": [
+        "C5.04"
+      ],
+      "delivery": "Résumé copiable pour Oxymax, chemin du ZIP et son empreinte, ouverture facultative mailto sans pièce jointe automatique. Champ destinataire renseigné par l’utilisateur quand disponible, sans adresse supposée.",
+      "checks": "Clipboard indisponible, caractères réservés dans mailto, texte long et paquet périmé. Ouvrir le courriel ou copier le résumé laisse l’état prepared. Aucune communication externe réellement envoyée par les tests.",
+      "status": "planned"
+    },
+    {
+      "id": "C5.06",
+      "lot": 5,
+      "title": "Enregistrer une transmission déclarée",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C5.04",
+        "C5.05"
+      ],
+      "delivery": "Action explicite Déclarer la transmission avec canal/date/commentaire, liée au hash du paquet contrôlé. Afficher sent_declared dans l’historique et réserver sent_confirmed à un reçu d’intégration future.",
+      "checks": "Paquet manquant/modifié, double clic, date/identité invalide, projet modifié après préparation. Une transmission historique reste visible mais ne valide pas le nouvel état du projet. Aucune assimilation à une acceptation fournisseur.",
+      "status": "planned"
+    },
+    {
+      "id": "C5.07",
+      "lot": 5,
+      "title": "Préparer le contrat d’un futur connecteur",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        2,
+        3
+      ],
+      "depends": [
+        "C5.06"
+      ],
+      "delivery": "Interface Dispatcher et types de reçu/échec/état inconnu, uniquement avec faux transport de recette. Identifier ce que devra apporter le canal retenu : idempotence, accès, taille max, identité du destinataire et preuve de transmission.",
+      "checks": "Faux succès/refus/timeout après soumission ; statut inconnu conservé au lieu d’un retry non contrôlé. Aucun SMTP/SFTP/portail réel implémenté ou configuré dans cette tâche ; cela relève de D2 et O2.",
+      "status": "planned"
+    },
+    {
+      "id": "C5.08",
+      "lot": 5,
+      "title": "Recetter les paquets et compatibilités",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C5.03",
+        "C5.04",
+        "C5.06",
+        "C5.07"
+      ],
+      "delivery": "Matrice de tous les kinds/versions/purpose historiques et nouveaux, paquets copiés hors projet et relecture autonome. Dossier avec pli et sans pli, image synthétique/externe, source modifiée et retour à une ancienne révision.",
+      "checks": "ZIP autonome lisible après déplacement ; checksums et relations sémantiques contrôlés ; export revue/devis utilisable sans approbation. Q0 puis preuve des limites du journal local conservée dans la documentation produit.",
+      "status": "planned"
+    },
+    {
+      "id": "C6.01",
+      "lot": 6,
+      "title": "Recetter le parcours complet hors ligne",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "C4.10",
+        "C5.08"
+      ],
+      "delivery": "Automatiser brief → fournisseur factice → candidat → vectorisation → V1 → correction → réanalyse → nouvelle V1 → V2 → paquet préparé → relecture. Refaire avec import externe et anciens projets, en navigateur et sur l’application native.",
+      "checks": "Assertions backend après chaque étape ; aucune étape favorable simulée. Tester fermeture/réouverture entre deux portes. Si l’automatisation native est limitée, distinguer les clics vérifiés manuellement des contrôles navigateur.",
+      "status": "planned"
+    },
+    {
+      "id": "C6.02",
+      "lot": 6,
+      "title": "Recetter pannes et concurrence de bout en bout",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "C6.01"
+      ],
+      "delivery": "Interrompre worker/vectorisation/export, modifier source/profil pendant un dialogue, relancer deux commandes, bloquer stockage et changer de projet avec réponse tardive. Utiliser les points d’injection créés dans les lots, pas des attentes chronométrées fragiles.",
+      "checks": "Pas d’écrasement silencieux, de statut courant injustifié ni de double approbation/envoi déclaré. Reprise reproductible et absence de données temporaires publiées comme sorties définitives.",
+      "status": "planned"
+    },
+    {
+      "id": "C6.03",
+      "lot": 6,
+      "title": "Comparer trois cas réels avec un fournisseur",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C6.01",
+        "C2.07",
+        "D1"
+      ],
+      "delivery": "Exécuter silhouette simple, composition trois panneaux et motif dense avec le fournisseur réel choisi, sous budget. Relever qualité, temps, erreurs, nombre de reprises et coût connu. Ouvrir DXF dans un lecteur indépendant ; atelier si disponible.",
+      "checks": "Le faux fournisseur ne valide ni disponibilité API ni qualité réelle. Les seuils restent provisoires si Oxymax ne les a pas confirmés. Sans accès atelier, indiquer ouverture indépendante et conserver la qualification fournisseur en attente.",
+      "status": "planned"
+    },
+    {
+      "id": "C6.04",
+      "lot": 6,
+      "title": "Exécuter la matrice native et de compatibilité",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "C6.01",
+        "C6.02"
+      ],
+      "delivery": "Build reproductible Linux x86, reçu interface/worker, installation hors checkout, anciennes données, zoom et tailles ciblées. Matrice Mac/ARM séparée selon matériel disponible ; aucune campagne mécanique ou Docker ajoutée au périmètre.",
+      "checks": "Q0, QN et sélection QA nécessaires. Vérifier export/import du dossier de pliage dans le binaire final. Les plateformes indisponibles restent non testées ; version navigateur et version native identifiées dans chaque preuve.",
+      "status": "planned"
+    },
+    {
+      "id": "C6.05",
+      "lot": 6,
+      "title": "Relire le produit avec un utilisateur",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        2,
+        4
+      ],
+      "depends": [
+        "C6.01",
+        "C6.04"
+      ],
+      "delivery": "Protocole observable : retrouver une erreur, poser un pont, reprendre après fermeture, comprendre deux approbations et préparer la transmission. Chronométrer et noter hésitations sans dicter les clics. Revue produit humaine requise pour l’acceptation ergonomique.",
+      "checks": "Aucune confusion entre fiche renseignée, mécanique vérifiée, utilisateur approbateur et acceptation Oxymax. Prioriser les blocages et corriger dans des tickets bornés ; ne pas déduire la qualité UX du nombre d’icônes.",
+      "status": "planned"
+    },
+    {
+      "id": "C6.06",
+      "lot": 6,
+      "title": "Documenter et versionner la livraison",
+      "model": "LL",
+      "review": "SM",
+      "hours": [
+        2,
+        3
+      ],
+      "depends": [
+        "C6.02",
+        "C6.04",
+        "C6.05"
+      ],
+      "delivery": "Guide concis, captures finales, formats, limites, commandes de reprise, journal d’exécution et références de commits. README/ROADMAP/PLAN_EXECUTION pointent vers le bilan actuel. Liste séparée des scénarios réels encore dépendants de D1/D2.",
+      "checks": "Liens vérifiés, aucune fonctionnalité future marquée livrée, compte rendu séparant tests réussis/non exécutés. Tag local seulement après contrôles ; aucune suppression du dossier d’origine ni des fixtures historiques.",
+      "status": "planned"
+    },
+    {
+      "id": "C6.07",
+      "lot": 6,
+      "title": "Clore le jalon selon ses preuves",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        2,
+        3
+      ],
+      "depends": [
+        "C6.06"
+      ],
+      "delivery": "Comparer les critères du jalon hors ligne ou connecté aux résultats, inventorier défauts ouverts et décisions différées. Fournir un handoff exécutable indiquant ce qui peut être repris sans réanalyse du dépôt et où sont les preuves.",
+      "checks": "Jalon hors ligne peut être clos sans fournisseur réel si annoncé ainsi ; livraison connectée ne peut l’être sans C6.03. Envoi direct et acceptation Oxymax restent exclus tant que leurs travaux et preuves manquent. Aucun goal marqué complet avec recette requise encore ouverte.",
+      "status": "planned"
+    }
+  ],
+  "totals": {
+    "task_count": 67,
+    "hours_low": 219,
+    "hours_high": 366,
+    "starts_by_model": {
+      "SM": 32,
+      "SH": 29,
+      "LM": 4,
+      "LL": 2
+    }
+  }
+}

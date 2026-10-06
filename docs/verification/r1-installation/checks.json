@@ -1,0 +1,49 @@
+{
+  "task_id": "R1",
+  "date": "2026-09-28",
+  "source_commit": "4882e8b6d92d0a440862a28e6c6cab2a3b5db2c0",
+  "current": "release-58ba79ab89a0432c",
+  "previous": "release-a815ed6fceb140f7",
+  "created_utc": "2026-09-28T19:05:17.148969+00:00",
+  "version": "0.1.0",
+  "doctor": {
+    "cwd": "/tmp",
+    "state": "verified",
+    "python": "3.14.7",
+    "host": "Linux x86_64",
+    "gmsh": "4.15.2",
+    "docker": "linux/x86_64",
+    "qualification_status": "not_evaluated",
+    "package": "/home/legoussejerome/.local/opt/acier-corten/releases/release-58ba79ab89a0432c/lib/acier-corten/lib/python3.14/site-packages/oxypanel"
+  },
+  "fingerprints_match": true,
+  "worker_files_match_head": 89,
+  "desktop_binary_sha256": "8bf10dfc0bb740e697fa8ce1dc1f7458bba9444369e10c86768e23093b6dff79",
+  "desktop_binary_bytes": 203572280,
+  "stylesheet_asset": "/assets/index-VHNipKw4.css",
+  "stylesheet_rule": ".is-workbench .mode-results .view3d-stage{flex:auto;min-height:220px}",
+  "stylesheet_embedded_in_current": true,
+  "stylesheet_embedded_in_previous": false,
+  "export": {
+    "status": "verified",
+    "files": 75,
+    "runs": ["calculation-460bd96cbd8d", "calculation-460bd96cbd8d"],
+    "html_name_escaped": true,
+    "external_geometry_link": "Lien ou fichier hors du dossier de revue",
+    "panel_markup": "Numéro de panneau incohérent"
+  },
+  "legacy_packages_verified": [
+    "artifacts/pro87-installed-2026-09-27/package-moved",
+    "artifacts/pro87-installed-2026-09-27-r2/package-moved"
+  ],
+  "recovery_doctor": {
+    "previous_activated": "release-a815ed6fceb140f7",
+    "restored_current": "release-58ba79ab89a0432c"
+  },
+  "plein_project_json_sha256": "c99ed3021864fc5b58e75781e0375792570348566751161dd53932e1bb7060a3",
+  "plein_project_unchanged": true,
+  "previous_release_bytes_unchanged": true,
+  "release_506cc00163844ed2_fingerprints_match": true,
+  "native_window_opened": false,
+  "solver_runs": 0
+}
