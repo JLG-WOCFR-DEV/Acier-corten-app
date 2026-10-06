@@ -1,113 +1,573 @@
-import {ActionIcon,IconButton} from './ActionIcon';
-import {useEffect,useMemo,useRef,useState} from 'react';
+import { ActionIcon, IconButton } from './ActionIcon';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import type {ViewData} from './plateGeometry';
-import {createMetalMaterials,createStudioEnvironment} from './metalRendering';
-import {appearanceKey,defaultAppearance,parseAppearance} from './materialAppearance';
-import {bendProgress,bendSetup,bendStage,bendingScope,defaultBend,workshopBendNote,type BendSpec} from './workshopBending';
-import {bendEnvelope,deformBendGeometry,prepareBendGeometry,type PreparedBend} from './bendGeometry';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import type { ViewData } from './plateGeometry';
+import { createMetalMaterials, createStudioEnvironment } from './metalRendering';
+import { appearanceKey, defaultAppearance, parseAppearance } from './materialAppearance';
+import {
+  bendProgress,
+  bendSetup,
+  bendStage,
+  bendingScope,
+  defaultBend,
+  workshopBendNote,
+  type BendSpec,
+} from './workshopBending';
+import { bendEnvelope, deformBendGeometry, prepareBendGeometry, type PreparedBend } from './bendGeometry';
 import BendingStudyForm from './BendingStudyForm';
-import {bendingStudyNote,emptyBendingStudy,readStudyDraft,serializeStudyDraft,studyStorageKey,type BendingStudy} from './bendingStudy';
+import {
+  bendingStudyNote,
+  emptyBendingStudy,
+  readStudyDraft,
+  serializeStudyDraft,
+  studyStorageKey,
+  type BendingStudy,
+} from './bendingStudy';
 import './workshopBending.css';
 
-const fmt=(v:number)=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(v);
-function BendingViewport({data,spec,progress}:{data:ViewData;spec:BendSpec;progress:number}){
- const host=useRef<HTMLDivElement>(null),state=useRef<any>(null);
- const latest=useRef({data,spec,progress});latest.current={data,spec,progress};
- const [error,setError]=useState('');
- useEffect(()=>{
-  const el=host.current!;let renderer:THREE.WebGLRenderer|undefined,controls:OrbitControls|undefined,disposeEnv:(()=>void)|undefined,materials:ReturnType<typeof createMetalMaterials>|undefined,light:THREE.DirectionalLight|undefined,observer:ResizeObserver|undefined,closing=false;
-  const failed=()=>setError('L’aperçu 3D est indisponible. Les réglages et la fiche atelier restent accessibles.');
-  const lost=(event:Event)=>{event.preventDefault();if(!closing){if(state.current)state.current.lost=true;failed();}};
-  try{
-   renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setClearColor('#e4e4e2');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
-   renderer.domElement.setAttribute('aria-label','Pliage géométrique en 3D : glisser pour tourner, molette pour zoomer');renderer.domElement.tabIndex=0;renderer.domElement.addEventListener('webglcontextlost',lost);el.append(renderer.domElement);
-   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.01,100000);
-   controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;
-   let appearance;try{appearance=parseAppearance(localStorage.getItem(appearanceKey));}catch{appearance=defaultAppearance;}
-   materials=createMetalMaterials(appearance,new THREE.Plane(new THREE.Vector3(0,0,-1),1e6),renderer.capabilities.getMaxAnisotropy());disposeEnv=createStudioEnvironment(renderer,scene);
-   scene.add(new THREE.HemisphereLight('#ffffff','#77736c',.6));light=new THREE.DirectionalLight('#ffffff',2.2);scene.add(light);
-   const mesh=new THREE.Mesh(new THREE.BufferGeometry(),[materials.face,materials.edge]);scene.add(mesh);
-   const s={renderer,scene,camera,controls,mesh,materials,prepared:null as PreparedBend|null,envelope:null as THREE.Box3|null,lost:false,light,render:()=>{if(!s.lost)s.renderer.render(scene,camera);}};state.current=s;
-   const span=Math.max(data.width_mm,data.height_mm,1);light.position.set(span,span,span*2);controls.minDistance=span*.03;controls.maxDistance=span*15;
-   const resize=()=>{if(s.lost)return;const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);renderer!.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();if(s.prepared)frame(s);s.render();};
-   observer=new ResizeObserver(resize);observer.observe(el);controls.addEventListener('change',s.render);resize();
-  }catch{failed();}
-  return()=>{closing=true;const s=state.current;if(s)s.lost=true;observer?.disconnect();controls?.dispose();s?.mesh.geometry.dispose();light?.dispose();materials?.dispose();disposeEnv?.();renderer?.domElement.removeEventListener('webglcontextlost',lost);renderer?.dispose();renderer?.forceContextLoss();renderer?.domElement.remove();state.current=null;};
- },[]);
- useEffect(()=>{
-  const s=state.current;if(!s||s.lost)return;
-  try{
-   const next=prepareBendGeometry(data,spec,s.materials.tileMm);s.mesh.geometry.dispose();s.mesh.geometry=next.geometry;s.prepared=next;
-   s.envelope=bendEnvelope(data,spec);deformBendGeometry(next,latest.current.progress);frame(s);setError('');s.render();
-  }catch(e){s.mesh.visible=false;setError(e instanceof Error?e.message:'Aperçu géométrique indisponible.');}
- },[data,spec.axis,spec.positionMm,spec.angleDeg,spec.radiusMm]);
- useEffect(()=>{const s=state.current;if(!s?.prepared||s.lost)return;deformBendGeometry(s.prepared,progress);s.render();},[progress]);
- function frame(s:any){
-  s.mesh.visible=true;
-  const box=(s.envelope??s.mesh.geometry.boundingBox) as THREE.Box3,center=box.getCenter(new THREE.Vector3());
-  // A fixed envelope avoids zooming in and out while the prescribed path runs.
-  const span=Math.max(data.width_mm,data.height_mm,1),radius=box.getBoundingSphere(new THREE.Sphere()).radius;
-  const halfFov=Math.min(Math.PI/10,Math.atan(Math.tan(Math.PI/10)*s.camera.aspect)),distance=radius*1.1/Math.sin(halfFov);
-  const sign=Math.sign(spec.angleDeg)||1,direction=spec.axis==='vertical'?new THREE.Vector3(-.8,.35,sign):new THREE.Vector3(.35,-.8,sign);
-  s.camera.near=span/10000;s.camera.far=span*100;s.camera.updateProjectionMatrix();s.camera.position.copy(center).add(direction.normalize().multiplyScalar(distance));s.controls.target.copy(center);s.controls.update();
- }
- return <div className="bend-viewport" ref={host}>{error?<p role="alert" className="bend-view-error">{error}</p>:<IconButton className="bend-frame" label="Recentrer" icon="frame" onClick={()=>{if(state.current?.prepared&&!state.current.lost)frame(state.current)}}/>}</div>;
+const fmt = (v: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(v);
+function BendingViewport({ data, spec, progress }: { data: ViewData; spec: BendSpec; progress: number }) {
+  const host = useRef<HTMLDivElement>(null),
+    state = useRef<any>(null);
+  const latest = useRef({ data, spec, progress });
+  latest.current = { data, spec, progress };
+  const [error, setError] = useState('');
+  useEffect(() => {
+    const el = host.current!;
+    let renderer: THREE.WebGLRenderer | undefined,
+      controls: OrbitControls | undefined,
+      disposeEnv: (() => void) | undefined,
+      materials: ReturnType<typeof createMetalMaterials> | undefined,
+      light: THREE.DirectionalLight | undefined,
+      observer: ResizeObserver | undefined,
+      closing = false;
+    const failed = () =>
+      setError('L’aperçu 3D est indisponible. Les réglages et la fiche atelier restent accessibles.');
+    const lost = (event: Event) => {
+      event.preventDefault();
+      if (!closing) {
+        if (state.current) state.current.lost = true;
+        failed();
+      }
+    };
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+      renderer.setClearColor('#e4e4e2');
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.domElement.setAttribute(
+        'aria-label',
+        'Pliage géométrique en 3D : glisser pour tourner, molette pour zoomer',
+      );
+      renderer.domElement.tabIndex = 0;
+      renderer.domElement.addEventListener('webglcontextlost', lost);
+      el.append(renderer.domElement);
+      const scene = new THREE.Scene(),
+        camera = new THREE.PerspectiveCamera(36, 1, 0.01, 100000);
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = false;
+      let appearance;
+      try {
+        appearance = parseAppearance(localStorage.getItem(appearanceKey));
+      } catch {
+        appearance = defaultAppearance;
+      }
+      materials = createMetalMaterials(
+        appearance,
+        new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e6),
+        renderer.capabilities.getMaxAnisotropy(),
+      );
+      disposeEnv = createStudioEnvironment(renderer, scene);
+      scene.add(new THREE.HemisphereLight('#ffffff', '#77736c', 0.6));
+      light = new THREE.DirectionalLight('#ffffff', 2.2);
+      scene.add(light);
+      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), [materials.face, materials.edge]);
+      scene.add(mesh);
+      const s = {
+        renderer,
+        scene,
+        camera,
+        controls,
+        mesh,
+        materials,
+        prepared: null as PreparedBend | null,
+        envelope: null as THREE.Box3 | null,
+        lost: false,
+        light,
+        render: () => {
+          if (!s.lost) s.renderer.render(scene, camera);
+        },
+      };
+      state.current = s;
+      const span = Math.max(data.width_mm, data.height_mm, 1);
+      light.position.set(span, span, span * 2);
+      controls.minDistance = span * 0.03;
+      controls.maxDistance = span * 15;
+      const resize = () => {
+        if (s.lost) return;
+        const w = Math.max(1, el.clientWidth),
+          h = Math.max(1, el.clientHeight);
+        renderer!.setSize(w, h);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        if (s.prepared) frame(s);
+        s.render();
+      };
+      observer = new ResizeObserver(resize);
+      observer.observe(el);
+      controls.addEventListener('change', s.render);
+      resize();
+    } catch {
+      failed();
+    }
+    return () => {
+      closing = true;
+      const s = state.current;
+      if (s) s.lost = true;
+      observer?.disconnect();
+      controls?.dispose();
+      s?.mesh.geometry.dispose();
+      light?.dispose();
+      materials?.dispose();
+      disposeEnv?.();
+      renderer?.domElement.removeEventListener('webglcontextlost', lost);
+      renderer?.dispose();
+      renderer?.forceContextLoss();
+      renderer?.domElement.remove();
+      state.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    const s = state.current;
+    if (!s || s.lost) return;
+    try {
+      const next = prepareBendGeometry(data, spec, s.materials.tileMm);
+      s.mesh.geometry.dispose();
+      s.mesh.geometry = next.geometry;
+      s.prepared = next;
+      s.envelope = bendEnvelope(data, spec);
+      deformBendGeometry(next, latest.current.progress);
+      frame(s);
+      setError('');
+      s.render();
+    } catch (e) {
+      s.mesh.visible = false;
+      setError(e instanceof Error ? e.message : 'Aperçu géométrique indisponible.');
+    }
+  }, [data, spec.axis, spec.positionMm, spec.angleDeg, spec.radiusMm]);
+  useEffect(() => {
+    const s = state.current;
+    if (!s?.prepared || s.lost) return;
+    deformBendGeometry(s.prepared, progress);
+    s.render();
+  }, [progress]);
+  function frame(s: any) {
+    s.mesh.visible = true;
+    const box = (s.envelope ?? s.mesh.geometry.boundingBox) as THREE.Box3,
+      center = box.getCenter(new THREE.Vector3());
+    // A fixed envelope avoids zooming in and out while the prescribed path runs.
+    const span = Math.max(data.width_mm, data.height_mm, 1),
+      radius = box.getBoundingSphere(new THREE.Sphere()).radius;
+    const halfFov = Math.min(Math.PI / 10, Math.atan(Math.tan(Math.PI / 10) * s.camera.aspect)),
+      distance = (radius * 1.1) / Math.sin(halfFov);
+    const sign = Math.sign(spec.angleDeg) || 1,
+      direction = spec.axis === 'vertical' ? new THREE.Vector3(-0.8, 0.35, sign) : new THREE.Vector3(0.35, -0.8, sign);
+    s.camera.near = span / 10000;
+    s.camera.far = span * 100;
+    s.camera.updateProjectionMatrix();
+    s.camera.position.copy(center).add(direction.normalize().multiplyScalar(distance));
+    s.controls.target.copy(center);
+    s.controls.update();
+  }
+  return (
+    <div className="bend-viewport" ref={host}>
+      {error ? (
+        <p role="alert" className="bend-view-error">
+          {error}
+        </p>
+      ) : (
+        <IconButton
+          className="bend-frame"
+          label="Recentrer"
+          icon="frame"
+          onClick={() => {
+            if (state.current?.prepared && !state.current.lost) frame(state.current);
+          }}
+        />
+      )}
+    </div>
+  );
 }
 
-export default function WorkshopBending({data,materialName,onClose}:{data:ViewData;materialName:string;onClose:()=>void}){
- const dialog=useRef<HTMLDialogElement>(null),[spec,setSpec]=useState(()=>defaultBend(data));
- const [stage,setStage]=useState(1),[playing,setPlaying]=useState(false),[repeat,setRepeat]=useState(false),[message,setMessage]=useState('');
- const storageKey=studyStorageKey(data);
- const [studyDraft,setStudyDraft]=useState(()=>{
-  try{const saved=storageKey?localStorage.getItem(storageKey):null;return {study:readStudyDraft(saved),message:saved?'Dossier restauré pour cette révision ; portée des limites à reconfirmer.':storageKey?'Les saisies seront conservées localement pour cette révision du panneau.':'Dossier disponible dans cette fenêtre ; aucune révision enregistrée.'};}
-  catch{return {study:emptyBendingStudy(),message:'Le dossier local est illisible ou indisponible. Il n’a pas été remplacé ; une nouvelle saisie tentera de l’enregistrer.'};}
- });
- function editStudy(study:BendingStudy){
-  const contextKeys=['materialCurve','grade','deliveryState','certificate','curveSource','cyclicSource','damageSource','rolling','edges','method','dieOpeningMm','punchRadiusMm','toolSource','minRadiusMm','minFlangeMm','limitSource'] as const;
-  if(contextKeys.some(key=>study[key]!==studyDraft.study[key]))study={...study,limitsApplicable:false};
-  let message='Dossier disponible dans cette fenêtre ; aucune révision enregistrée.';
-  if(storageKey){try{localStorage.setItem(storageKey,serializeStudyDraft(study));message='Dossier enregistré localement pour cette révision du panneau.';}catch{message='Cette saisie n’a pas été enregistrée : vérifiez les valeurs ou la disponibilité du stockage local.';}}
-  setStudyDraft({study,message});setMessage('');
- }
- const setup=useMemo(()=>bendSetup(data,spec),[data,spec]);
- const duration=repeat?3:1,progress=bendProgress(Math.min(stage,3));
- useEffect(()=>{const previous=document.activeElement as HTMLElement|null;dialog.current?.showModal();return()=>{dialog.current?.close();previous?.focus();};},[]);
- useEffect(()=>{
-  if(!playing||!setup.valid)return;let frame=0,last=0;
-  const tick=(time:number)=>{if(last){const delta=Math.min(.1,(time-last)/1000);setStage(s=>{const next=Math.min(duration,s+delta/2);return next;});}last=time;frame=requestAnimationFrame(tick);};
-  frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);
- },[playing,setup.valid,duration]);
- useEffect(()=>{if(stage>=duration)setPlaying(false);},[stage,duration]);
- function edit(key:keyof BendSpec,value:BendSpec[keyof BendSpec]){setStudyDraft(d=>({...d,study:{...d.study,limitsApplicable:false}}));setPlaying(false);setMessage('');setSpec(s=>({...s,[key]:value}));}
- function number(key:'positionMm'|'angleDeg'|'radiusMm',label:string,unit:string,min?:number,max?:number){return <label>{label}<div className="bend-number"><input aria-label={label} type="number" value={Number.isFinite(spec[key])?spec[key]:''} step="any" min={min} max={max} onChange={e=>edit(key,e.target.value===''?Number.NaN:e.target.valueAsNumber)}/><span>{unit}</span></div></label>;}
- function note(){return workshopBendNote(data,spec,materialName,repeat)+'\n\n'+bendingStudyNote(data,spec,repeat,studyDraft.study);}
- async function copy(){try{await navigator.clipboard.writeText(note());setMessage('Fiche copiée. Vous pouvez la transmettre à l’atelier.');}catch{setMessage('Copie indisponible ; utilisez Télécharger la fiche.');}}
- function download(){const text=note(),url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download=`pliage-atelier-panneau-${data.panel}.txt`;link.click();setTimeout(()=>URL.revokeObjectURL(url),0);}
- return <dialog ref={dialog} className="workshop-bending" aria-labelledby="bend-title" onCancel={e=>{e.preventDefault();onClose()}}>
-  <header><div><h2 id="bend-title">Pliage atelier</h2><p>Un pli droit · aperçu géométrique sur le panneau analysé</p></div><IconButton autoFocus label="Fermer" icon="close" onClick={onClose}/></header>
-  <p className="bend-scope" role="note">{bendingScope}</p>
-  <div className="bend-workspace"><section className="bend-form" aria-label="Réglages du pli">
-   <p>Panneau {data.panel} · {fmt(data.width_mm)} × {fmt(data.height_mm)} mm · {fmt(data.thickness_mm)} mm d’épaisseur.</p>
-   <p>Matière du projet : <strong>{materialName||'non renseignée'}</strong>. La finition 3D ne renseigne pas la nuance réelle.</p>
-   <label>Direction du pli<select aria-label="Direction du pli" value={spec.axis} onChange={e=>{const axis=e.target.value as BendSpec['axis'];setStudyDraft(d=>({...d,study:{...d.study,limitsApplicable:false}}));setPlaying(false);setSpec(s=>({...s,axis,positionMm:(axis==='vertical'?data.width_mm:data.height_mm)/2}));}}><option value="vertical">Vertical · parallèle à Y</option><option value="horizontal">Horizontal · parallèle à X</option></select></label>
-   {number('positionMm',spec.axis==='vertical'?'Centre du pli depuis le bord gauche':'Centre du pli depuis le bord inférieur','mm',0,setup.extent)}
-   {number('angleDeg','Rotation depuis le panneau à plat','°',-150,150)}
-   {number('radiusMm','Rayon intérieur cible','mm',.001)}
-   <p>Le côté {spec.axis==='vertical'?'droit':'supérieur'} se rabat. Le rayon initial est un réglage d’aperçu, pas un minimum admissible. L’angle négatif plie vers −Z.</p>
-   <label className="bend-check"><input type="checkbox" checked={repeat} onChange={e=>{setStudyDraft(d=>({...d,study:{...d.study,limitsApplicable:false}}));setPlaying(false);setRepeat(e.target.checked);setStage(s=>Math.min(s,e.target.checked?3:1));}}/>Explorer pliage → dépliage → repliage</label>
-   <p>Le retour à plat est imposé pour explorer les formes. Il ne démontre pas qu’un redressement est possible sans fissure.</p>
-   {setup.errors.length>0&&<ul className="bend-errors" role="alert">{setup.errors.map(e=><li key={e}>{e}</li>)}</ul>}
-   {setup.warnings.length>0&&<ul className="bend-warnings">{setup.warnings.map(e=><li key={e}>{e}</li>)}</ul>}
-  </section><section className="bend-preview" aria-label="Séquence de pliage">
-   {setup.valid?<BendingViewport data={data} spec={spec} progress={progress}/>:<div className="bend-placeholder">Corrigez les réglages pour afficher le pli.</div>}
-   <label className="bend-stage">Étape géométrique : <strong>{bendStage(stage)} · rotation {Number.isFinite(spec.angleDeg)?fmt(spec.angleDeg*progress):'—'}°</strong><input aria-label="Étape géométrique du pliage" type="range" min={0} max={duration} step={.01} value={Math.min(stage,duration)} disabled={!setup.valid} onChange={e=>{setPlaying(false);setStage(Number(e.target.value));}}/></label>
-   <div className="bend-actions"><button type="button" disabled={!setup.valid} onClick={()=>{if(!playing&&stage>=duration)setStage(0);setPlaying(p=>!p)}}><ActionIcon name={playing?'pause':'play'}/>{playing?'Pause':'Lire la séquence'}</button><button type="button" onClick={()=>{setPlaying(false);setStage(0)}}>À plat</button><button type="button" disabled={!setup.valid} onClick={()=>{setPlaying(false);setStage(1)}}>Plié</button>{repeat&&<><button type="button" disabled={!setup.valid} onClick={()=>{setPlaying(false);setStage(2)}}>Déplié prescrit</button><button type="button" disabled={!setup.valid} onClick={()=>{setPlaying(false);setStage(3)}}>Replié prescrit</button></>}</div>
-   <p>Les ajours suivent le pli. Le panneau à plat, sa masse et ses fichiers SVG/DXF restent inchangés. Aucun développé de fabrication n’est produit.</p>
-  </section></div>
-  <BendingStudyForm data={data} spec={spec} repeat={repeat} study={studyDraft.study} onChange={editStudy} storageMessage={studyDraft.message}/>
-  <details className="bend-validation"><summary>Ce qu’il faut vérifier pour plier sans casser</summary><p>La nuance et son état de livraison, l’épaisseur, le sens de laminage, les bords découpés, le rayon admissible, les outils et la proximité des ajours doivent être confirmés avec Oxymax.</p><p>Un repliage exige une évaluation spécifique : la limite élastique et l’allongement de la fiche matière ne suffisent pas à garantir l’absence de fissure. Plusieurs plis, contact avec poinçon/matrice, effort de presse et fatigue ne sont pas simulés dans cet aperçu.</p></details>
-  <footer><button type="button" disabled={!setup.valid} onClick={()=>void copy()}><ActionIcon name="copy"/>Copier la fiche pour Oxymax</button><button type="button" disabled={!setup.valid} onClick={download}><ActionIcon name="download"/>Télécharger la fiche</button><span role="status">{message}</span></footer>
- </dialog>;
+export default function WorkshopBending({
+  data,
+  materialName,
+  onClose,
+}: {
+  data: ViewData;
+  materialName: string;
+  onClose: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null),
+    [spec, setSpec] = useState(() => defaultBend(data));
+  const [stage, setStage] = useState(1),
+    [playing, setPlaying] = useState(false),
+    [repeat, setRepeat] = useState(false),
+    [message, setMessage] = useState('');
+  const storageKey = studyStorageKey(data);
+  const [studyDraft, setStudyDraft] = useState(() => {
+    try {
+      const saved = storageKey ? localStorage.getItem(storageKey) : null;
+      return {
+        study: readStudyDraft(saved),
+        message: saved
+          ? 'Dossier restauré pour cette révision ; portée des limites à reconfirmer.'
+          : storageKey
+            ? 'Les saisies seront conservées localement pour cette révision du panneau.'
+            : 'Dossier disponible dans cette fenêtre ; aucune révision enregistrée.',
+      };
+    } catch {
+      return {
+        study: emptyBendingStudy(),
+        message:
+          'Le dossier local est illisible ou indisponible. Il n’a pas été remplacé ; une nouvelle saisie tentera de l’enregistrer.',
+      };
+    }
+  });
+  function editStudy(study: BendingStudy) {
+    const contextKeys = [
+      'materialCurve',
+      'grade',
+      'deliveryState',
+      'certificate',
+      'curveSource',
+      'cyclicSource',
+      'damageSource',
+      'rolling',
+      'edges',
+      'method',
+      'dieOpeningMm',
+      'punchRadiusMm',
+      'toolSource',
+      'minRadiusMm',
+      'minFlangeMm',
+      'limitSource',
+    ] as const;
+    if (contextKeys.some((key) => study[key] !== studyDraft.study[key])) study = { ...study, limitsApplicable: false };
+    let message = 'Dossier disponible dans cette fenêtre ; aucune révision enregistrée.';
+    if (storageKey) {
+      try {
+        localStorage.setItem(storageKey, serializeStudyDraft(study));
+        message = 'Dossier enregistré localement pour cette révision du panneau.';
+      } catch {
+        message = 'Cette saisie n’a pas été enregistrée : vérifiez les valeurs ou la disponibilité du stockage local.';
+      }
+    }
+    setStudyDraft({ study, message });
+    setMessage('');
+  }
+  const setup = useMemo(() => bendSetup(data, spec), [data, spec]);
+  const duration = repeat ? 3 : 1,
+    progress = bendProgress(Math.min(stage, 3));
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    dialog.current?.showModal();
+    return () => {
+      dialog.current?.close();
+      previous?.focus();
+    };
+  }, []);
+  useEffect(() => {
+    if (!playing || !setup.valid) return;
+    let frame = 0,
+      last = 0;
+    const tick = (time: number) => {
+      if (last) {
+        const delta = Math.min(0.1, (time - last) / 1000);
+        setStage((s) => {
+          const next = Math.min(duration, s + delta / 2);
+          return next;
+        });
+      }
+      last = time;
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [playing, setup.valid, duration]);
+  useEffect(() => {
+    if (stage >= duration) setPlaying(false);
+  }, [stage, duration]);
+  function edit(key: keyof BendSpec, value: BendSpec[keyof BendSpec]) {
+    setStudyDraft((d) => ({ ...d, study: { ...d.study, limitsApplicable: false } }));
+    setPlaying(false);
+    setMessage('');
+    setSpec((s) => ({ ...s, [key]: value }));
+  }
+  function number(
+    key: 'positionMm' | 'angleDeg' | 'radiusMm',
+    label: string,
+    unit: string,
+    min?: number,
+    max?: number,
+  ) {
+    return (
+      <label>
+        {label}
+        <div className="bend-number">
+          <input
+            aria-label={label}
+            type="number"
+            value={Number.isFinite(spec[key]) ? spec[key] : ''}
+            step="any"
+            min={min}
+            max={max}
+            onChange={(e) => edit(key, e.target.value === '' ? Number.NaN : e.target.valueAsNumber)}
+          />
+          <span>{unit}</span>
+        </div>
+      </label>
+    );
+  }
+  function note() {
+    return (
+      workshopBendNote(data, spec, materialName, repeat) +
+      '\n\n' +
+      bendingStudyNote(data, spec, repeat, studyDraft.study)
+    );
+  }
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(note());
+      setMessage('Fiche copiée. Vous pouvez la transmettre à l’atelier.');
+    } catch {
+      setMessage('Copie indisponible ; utilisez Télécharger la fiche.');
+    }
+  }
+  function download() {
+    const text = note(),
+      url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `pliage-atelier-panneau-${data.panel}.txt`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+  return (
+    <dialog
+      ref={dialog}
+      className="workshop-bending"
+      aria-labelledby="bend-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+    >
+      <header>
+        <div>
+          <h2 id="bend-title">Pliage atelier</h2>
+          <p>Un pli droit · aperçu géométrique sur le panneau analysé</p>
+        </div>
+        <IconButton autoFocus label="Fermer" icon="close" onClick={onClose} />
+      </header>
+      <p className="bend-scope" role="note">
+        {bendingScope}
+      </p>
+      <div className="bend-workspace">
+        <section className="bend-form" aria-label="Réglages du pli">
+          <p>
+            Panneau {data.panel} · {fmt(data.width_mm)} × {fmt(data.height_mm)} mm · {fmt(data.thickness_mm)} mm
+            d’épaisseur.
+          </p>
+          <p>
+            Matière du projet : <strong>{materialName || 'non renseignée'}</strong>. La finition 3D ne renseigne pas la
+            nuance réelle.
+          </p>
+          <label>
+            Direction du pli
+            <select
+              aria-label="Direction du pli"
+              value={spec.axis}
+              onChange={(e) => {
+                const axis = e.target.value as BendSpec['axis'];
+                setStudyDraft((d) => ({ ...d, study: { ...d.study, limitsApplicable: false } }));
+                setPlaying(false);
+                setSpec((s) => ({
+                  ...s,
+                  axis,
+                  positionMm: (axis === 'vertical' ? data.width_mm : data.height_mm) / 2,
+                }));
+              }}
+            >
+              <option value="vertical">Vertical · parallèle à Y</option>
+              <option value="horizontal">Horizontal · parallèle à X</option>
+            </select>
+          </label>
+          {number(
+            'positionMm',
+            spec.axis === 'vertical' ? 'Centre du pli depuis le bord gauche' : 'Centre du pli depuis le bord inférieur',
+            'mm',
+            0,
+            setup.extent,
+          )}
+          {number('angleDeg', 'Rotation depuis le panneau à plat', '°', -150, 150)}
+          {number('radiusMm', 'Rayon intérieur cible', 'mm', 0.001)}
+          <p>
+            Le côté {spec.axis === 'vertical' ? 'droit' : 'supérieur'} se rabat. Le rayon initial est un réglage
+            d’aperçu, pas un minimum admissible. L’angle négatif plie vers −Z.
+          </p>
+          <label className="bend-check">
+            <input
+              type="checkbox"
+              checked={repeat}
+              onChange={(e) => {
+                setStudyDraft((d) => ({ ...d, study: { ...d.study, limitsApplicable: false } }));
+                setPlaying(false);
+                setRepeat(e.target.checked);
+                setStage((s) => Math.min(s, e.target.checked ? 3 : 1));
+              }}
+            />
+            Explorer pliage → dépliage → repliage
+          </label>
+          <p>
+            Le retour à plat est imposé pour explorer les formes. Il ne démontre pas qu’un redressement est possible
+            sans fissure.
+          </p>
+          {setup.errors.length > 0 && (
+            <ul className="bend-errors" role="alert">
+              {setup.errors.map((e) => (
+                <li key={e}>{e}</li>
+              ))}
+            </ul>
+          )}
+          {setup.warnings.length > 0 && (
+            <ul className="bend-warnings">
+              {setup.warnings.map((e) => (
+                <li key={e}>{e}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="bend-preview" aria-label="Séquence de pliage">
+          {setup.valid ? (
+            <BendingViewport data={data} spec={spec} progress={progress} />
+          ) : (
+            <div className="bend-placeholder">Corrigez les réglages pour afficher le pli.</div>
+          )}
+          <label className="bend-stage">
+            Étape géométrique :{' '}
+            <strong>
+              {bendStage(stage)} · rotation {Number.isFinite(spec.angleDeg) ? fmt(spec.angleDeg * progress) : '—'}°
+            </strong>
+            <input
+              aria-label="Étape géométrique du pliage"
+              type="range"
+              min={0}
+              max={duration}
+              step={0.01}
+              value={Math.min(stage, duration)}
+              disabled={!setup.valid}
+              onChange={(e) => {
+                setPlaying(false);
+                setStage(Number(e.target.value));
+              }}
+            />
+          </label>
+          <div className="bend-actions">
+            <button
+              type="button"
+              disabled={!setup.valid}
+              onClick={() => {
+                if (!playing && stage >= duration) setStage(0);
+                setPlaying((p) => !p);
+              }}
+            >
+              <ActionIcon name={playing ? 'pause' : 'play'} />
+              {playing ? 'Pause' : 'Lire la séquence'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPlaying(false);
+                setStage(0);
+              }}
+            >
+              À plat
+            </button>
+            <button
+              type="button"
+              disabled={!setup.valid}
+              onClick={() => {
+                setPlaying(false);
+                setStage(1);
+              }}
+            >
+              Plié
+            </button>
+            {repeat && (
+              <>
+                <button
+                  type="button"
+                  disabled={!setup.valid}
+                  onClick={() => {
+                    setPlaying(false);
+                    setStage(2);
+                  }}
+                >
+                  Déplié prescrit
+                </button>
+                <button
+                  type="button"
+                  disabled={!setup.valid}
+                  onClick={() => {
+                    setPlaying(false);
+                    setStage(3);
+                  }}
+                >
+                  Replié prescrit
+                </button>
+              </>
+            )}
+          </div>
+          <p>
+            Les ajours suivent le pli. Le panneau à plat, sa masse et ses fichiers SVG/DXF restent inchangés. Aucun
+            développé de fabrication n’est produit.
+          </p>
+        </section>
+      </div>
+      <BendingStudyForm
+        data={data}
+        spec={spec}
+        repeat={repeat}
+        study={studyDraft.study}
+        onChange={editStudy}
+        storageMessage={studyDraft.message}
+      />
+      <details className="bend-validation">
+        <summary>Ce qu’il faut vérifier pour plier sans casser</summary>
+        <p>
+          La nuance et son état de livraison, l’épaisseur, le sens de laminage, les bords découpés, le rayon admissible,
+          les outils et la proximité des ajours doivent être confirmés avec Oxymax.
+        </p>
+        <p>
+          Un repliage exige une évaluation spécifique : la limite élastique et l’allongement de la fiche matière ne
+          suffisent pas à garantir l’absence de fissure. Plusieurs plis, contact avec poinçon/matrice, effort de presse
+          et fatigue ne sont pas simulés dans cet aperçu.
+        </p>
+      </details>
+      <footer>
+        <button type="button" disabled={!setup.valid} onClick={() => void copy()}>
+          <ActionIcon name="copy" />
+          Copier la fiche pour Oxymax
+        </button>
+        <button type="button" disabled={!setup.valid} onClick={download}>
+          <ActionIcon name="download" />
+          Télécharger la fiche
+        </button>
+        <span role="status">{message}</span>
+      </footer>
+    </dialog>
+  );
 }
