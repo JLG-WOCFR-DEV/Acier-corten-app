@@ -3,7 +3,7 @@
   "productName": "Acier Corten",
   "version": "0.1.0",
   "identifier": "fr.aciercorten.app",
-  "build": {"beforeDevCommand": "npm run dev", "devUrl": "http://localhost:5173", "beforeBuildCommand": "npm run build", "frontendDist": "../dist"},
+  "build": {"beforeDevCommand": "npm run dev", "devUrl": "http://127.0.0.1:5173", "beforeBuildCommand": "npm run build", "frontendDist": "../dist"},
   "app": {"windows": [{"label":"main","title":"Acier Corten — atelier expérimental","width":1440,"height":940,"minWidth":1050,"minHeight":700}], "security": {"csp":"default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost"}},
   "bundle": {"active":false}
 }
