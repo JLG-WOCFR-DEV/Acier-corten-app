@@ -1,23 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { invoke } from '@tauri-apps/api/core';
-import { listen } from '@tauri-apps/api/event';
 import { createWorkerSession, type WorkerCallbacks, type WorkerData, type WorkerTransport } from '../workerSession';
-
-const nativeTransport: WorkerTransport = {
-  request: (payload) => invoke<WorkerData>('request', { payload }),
-  cancel: () => invoke('cancel'),
-  listen: (receive) => listen<WorkerData>('worker-progress', (event) => receive(event.payload)),
-};
+import { createNativeWorkerTransport } from '../services/nativeWorker';
 export function useWorker<Context>(
   native: boolean,
-  callbacks: Omit<WorkerCallbacks<Context>, 'busy'>,
-  transport = nativeTransport,
+  callbacks: Omit<WorkerCallbacks<Context>, 'busy'> & { prepare?: (payload: WorkerData) => WorkerData },
+  transport?: WorkerTransport,
 ) {
   const [busy, setBusy] = useState(false);
   const latest = useRef(callbacks);
   latest.current = callbacks;
   const [session] = useState(() =>
-    createWorkerSession(transport, {
+    createWorkerSession(transport ?? createNativeWorkerTransport(), {
       capture: () => latest.current.capture(),
       current: (context) => latest.current.current(context),
       busy: setBusy,
@@ -27,6 +20,12 @@ export function useWorker<Context>(
       progress: (data) => latest.current.progress(data),
     }),
   );
+  const [perform] = useState(
+    () => (payload: WorkerData) => session.perform(latest.current.prepare?.(payload) ?? payload),
+  );
+  const [background] = useState(
+    () => (payload: WorkerData) => session.background(latest.current.prepare?.(payload) ?? payload),
+  );
   useEffect(() => {
     if (!native) return;
     session.mount();
@@ -35,8 +34,8 @@ export function useWorker<Context>(
   }, [native, session]);
   return {
     busy,
-    perform: session.perform,
-    background: session.background,
+    perform,
+    background,
     cancel: session.cancel,
     alive: session.alive,
   };

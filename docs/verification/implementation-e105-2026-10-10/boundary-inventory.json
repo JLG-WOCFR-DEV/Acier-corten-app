@@ -1,0 +1,139 @@
+{
+  "status": "production_boundaries_centralized",
+  "rows": [
+    {
+      "file": "desktop/src/services/browserFiles.ts",
+      "line": 139,
+      "boundary": "file_text"
+    },
+    {
+      "file": "desktop/src/services/browserFiles.ts",
+      "line": 140,
+      "boundary": "clipboard"
+    },
+    {
+      "file": "desktop/src/services/browserFiles.ts",
+      "line": 141,
+      "boundary": "object_url"
+    },
+    {
+      "file": "desktop/src/services/browserFiles.ts",
+      "line": 142,
+      "boundary": "object_url"
+    },
+    {
+      "file": "desktop/src/services/browserFiles.ts",
+      "line": 146,
+      "boundary": "download_dom"
+    },
+    {
+      "file": "desktop/src/services/demoResources.ts",
+      "line": 130,
+      "boundary": "fetch"
+    },
+    {
+      "file": "desktop/src/services/desktopService.ts",
+      "line": 2,
+      "boundary": "tauri_sdk"
+    },
+    {
+      "file": "desktop/src/services/desktopService.ts",
+      "line": 2,
+      "boundary": "invoke"
+    },
+    {
+      "file": "desktop/src/services/desktopService.ts",
+      "line": 3,
+      "boundary": "tauri_sdk"
+    },
+    {
+      "file": "desktop/src/services/desktopService.ts",
+      "line": 4,
+      "boundary": "tauri_sdk"
+    },
+    {
+      "file": "desktop/src/services/desktopService.ts",
+      "line": 197,
+      "boundary": "invoke"
+    },
+    {
+      "file": "desktop/src/services/desktopService.ts",
+      "line": 198,
+      "boundary": "invoke"
+    },
+    {
+      "file": "desktop/src/services/desktopService.ts",
+      "line": 199,
+      "boundary": "invoke"
+    },
+    {
+      "file": "desktop/src/services/desktopService.ts",
+      "line": 200,
+      "boundary": "invoke"
+    },
+    {
+      "file": "desktop/src/services/nativeWorker.ts",
+      "line": 1,
+      "boundary": "tauri_sdk"
+    },
+    {
+      "file": "desktop/src/services/nativeWorker.ts",
+      "line": 1,
+      "boundary": "invoke"
+    },
+    {
+      "file": "desktop/src/services/nativeWorker.ts",
+      "line": 2,
+      "boundary": "tauri_sdk"
+    },
+    {
+      "file": "desktop/src/services/nativeWorker.ts",
+      "line": 14,
+      "boundary": "invoke"
+    },
+    {
+      "file": "desktop/src/services/nativeWorker.ts",
+      "line": 15,
+      "boundary": "invoke"
+    },
+    {
+      "file": "desktop/src/services/nativeWorker.ts",
+      "line": 16,
+      "boundary": "listen_sdk"
+    },
+    {
+      "file": "desktop/src/services/preferencesStore.ts",
+      "line": 102,
+      "boundary": "local_storage"
+    },
+    {
+      "file": "desktop/src/services/preferencesStore.ts",
+      "line": 103,
+      "boundary": "local_storage"
+    },
+    {
+      "file": "desktop/src/services/preferencesStore.ts",
+      "line": 104,
+      "boundary": "local_storage"
+    },
+    {
+      "file": "desktop/src/services/preferencesStore.ts",
+      "line": 105,
+      "boundary": "local_storage"
+    }
+  ],
+  "allowed_adapters": [
+    "desktop/src/services/nativeWorker.ts",
+    "desktop/src/services/desktopService.ts",
+    "desktop/src/services/preferencesStore.ts",
+    "desktop/src/services/demoResources.ts",
+    "desktop/src/services/browserFiles.ts"
+  ],
+  "remaining_direct_production_calls": 0,
+  "ui_effects_retained": [
+    "React state/focus and DOM subscriptions",
+    "Three.js/canvas rendering, screenshot composition and camera gestures",
+    "file metadata size gates and pure domain parsers"
+  ],
+  "scope": "SDK/storage/network/file/clipboard/download access; transport.listen forwarding is not a direct Tauri listener; enforced automatically in E1.06"
+}

@@ -1,3 +1,5 @@
+import { downloadText } from './services/browserFiles';
+import { errorMessage } from './actionableError';
 import { ActionIcon } from './ActionIcon';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MaterialCurve } from './materialCurve';
@@ -26,6 +28,7 @@ export default function SectionBendingBench({
   panelThicknessMm: number;
   repeat: boolean;
 }) {
+  const [downloadError, setDownloadError] = useState('');
   const [spec, setSpec] = useState(() => defaultSection(curve, panelThicknessMm));
   const [unloadProgress, setUnloadProgress] = useState(1);
   const [remembered, setRemembered] = useState<{
@@ -98,9 +101,10 @@ export default function SectionBendingBench({
       />
     </label>
   );
-  function download() {
+  async function download() {
     if (!r || !selected || comparison.error) return;
-    const document = {
+    try {
+      const report = {
         schema_version: 3,
         kind: 'SectionBendingLabReport',
         units: { length: 'mm', moment: 'N.mm', stress: 'MPa', curvature: 'mm^-1', rotation: 'rad', strain: '1' },
@@ -109,20 +113,18 @@ export default function SectionBendingBench({
         unloadingPath: calculation.path,
         selectedUnloadState: selected,
         unloadComparison: comparison.result,
-      },
-      url = URL.createObjectURL(
-        new Blob([JSON.stringify(document, null, 2) + '\n'], { type: 'application/json;charset=utf-8' }),
-      ),
-      a = window.document.createElement('a');
-    a.href = url;
-    a.download = 'banc-section-flexion-experimental.json';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+      };
+      await downloadText(JSON.stringify(report, null, 2) + '\n', 'banc-section-flexion-experimental.json');
+      setDownloadError('');
+    } catch (error) {
+      setDownloadError(errorMessage(error));
+    }
   }
   return (
     <details className="section-bench">
       <summary>Banc mécanique expérimental · section pleine indépendante</summary>
       <p className="bend-scope">{sectionScope}</p>
+      {downloadError && <p role="alert">{downloadError}</p>}
       <p>
         La courbe jointe est utilisée ici pour un coupon rectangulaire. Les ajours, le pli prescrit et l’outillage du
         projet ne sont pas représentés. L’épaisseur initiale reprend celle du panneau ; largeur et longueur sont des

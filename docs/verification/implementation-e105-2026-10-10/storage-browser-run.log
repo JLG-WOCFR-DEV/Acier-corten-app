@@ -1,0 +1,14 @@
+{
+  passed: 6,
+  checks: [
+    'denied storage does not prevent the library from rendering',
+    'optional theme remains usable without persistence',
+    'denied recovery storage does not prevent opening decoded demonstration',
+    'storage failure is readable without private causes or raw JSON',
+    'variant recovery presents a storage failure without losing the saved names',
+    'no unhandled browser errors under storage denial'
+  ],
+  page_errors: [],
+  native: false,
+  scope: 'actual App and VariantNames with storage getter denied before module initialization; no user storage accessed'
+}

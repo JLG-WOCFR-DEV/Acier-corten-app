@@ -1,0 +1,31 @@
+{
+  "passed": 23,
+  "checks": [
+    "real React harness ready",
+    "StrictMode late listener cleaned up",
+    "same-tick double launch invokes once",
+    "pending request stays busy",
+    "one live listener delivers one event",
+    "progress from A is ignored after selecting B",
+    "late A does not replace B",
+    "completed stale request unlocks transport",
+    "native cancel refusal reaches the caller",
+    "cancel refusal keeps the pending operation busy",
+    "cancel refusal does not claim a confirmed signal",
+    "explicit cancel retry uses the same request ID",
+    "signal acknowledgement still waits for completion",
+    "close does not duplicate an acknowledged cancel request",
+    "late result does not restore closed session",
+    "remount has one active listener",
+    "each physical request has a distinct ID",
+    "old request progress cannot enter the remounted session",
+    "edit during response remains in real hook",
+    "edit remains unsaved",
+    "all resolved subscriptions removed on close",
+    "Effect cleanup has no errors",
+    "correlated protocol has no unexpected errors"
+  ],
+  "native": false,
+  "scope": "real useWorker/useProject with Effect ManagedRuntime and correlated native envelopes in React StrictMode, deferred physical driver",
+  "page_errors": []
+}

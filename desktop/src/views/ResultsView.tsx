@@ -1,6 +1,6 @@
 import type { Data, Setter } from '../workbench/types';
 import type { ResultPresentation } from '../resultPresentation';
-import { invoke } from '@tauri-apps/api/core';
+import { openReport } from '../services/desktopService';
 import { historyReason } from '../cancellationDisplay';
 import AssessmentCard, { assessmentTitle } from '../ModelAssessment';
 import NumericalStatus from '../NumericalStatus';
@@ -172,7 +172,7 @@ export function ResultsInspection({
           <button
             className="full"
             disabled={!native || !latest.report_path || !!latest.read_error}
-            onClick={() => invoke('open_report', { path: latest.report_path }).catch((e) => setError(String(e)))}
+            onClick={() => openReport(latest.report_path).catch((e) => setError(String(e)))}
           >
             Ouvrir le rapport détaillé ↗
           </button>

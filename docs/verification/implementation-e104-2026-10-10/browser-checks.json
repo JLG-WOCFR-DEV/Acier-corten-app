@@ -1,0 +1,77 @@
+{
+  "passed": 45,
+  "results": [
+    {
+      "fixture": "correctionPreview",
+      "passed": 14,
+      "checks": [
+        "four compact icon controls have accessible names",
+        "keyboard preview passes through correlated Effect service",
+        "rapid gestures keep one physical request",
+        "obsolete response is never drawn",
+        "latest queued position is used",
+        "busy preserves last requested preview without dispatch",
+        "ending busy resumes only the latest gesture",
+        "project change cancels own preview and suppresses its late response",
+        "new context targets the new project",
+        "unmount ignores late preview",
+        "StrictMode remount retains a working scoped service",
+        "Enter submits once and removes the preview",
+        "no protocol or cleanup failures",
+        "real pointer release outside cancels the gesture without a commit or late preview"
+      ],
+      "native": false,
+      "scope": "real CorrectionOverlay, shared scheduler, correlated Effect service and React StrictMode; native responses injected",
+      "page_errors": []
+    },
+    {
+      "fixture": "correctionKeyboard",
+      "passed": 8,
+      "checks": [
+        "double Enter submits the same parameters once",
+        "Enter, arrow, Enter submits distinct positions",
+        "Escape does not submit",
+        "new width rearms once",
+        "busy blocks submit",
+        "new position can submit after busy",
+        "new project can submit the same parameters",
+        "clamped arrow does not submit identical parameters twice"
+      ],
+      "native": false,
+      "scope": "real CorrectionOverlay in React StrictMode, mocked onCommit",
+      "page_errors": []
+    },
+    {
+      "fixture": "workbenchEffect",
+      "passed": 23,
+      "checks": [
+        "real React harness ready",
+        "StrictMode late listener cleaned up",
+        "same-tick double launch invokes once",
+        "pending request stays busy",
+        "one live listener delivers one event",
+        "progress from A is ignored after selecting B",
+        "late A does not replace B",
+        "completed stale request unlocks transport",
+        "native cancel refusal reaches the caller",
+        "cancel refusal keeps the pending operation busy",
+        "cancel refusal does not claim a confirmed signal",
+        "explicit cancel retry uses the same request ID",
+        "signal acknowledgement still waits for completion",
+        "close does not duplicate an acknowledged cancel request",
+        "late result does not restore closed session",
+        "remount has one active listener",
+        "each physical request has a distinct ID",
+        "old request progress cannot enter the remounted session",
+        "edit during response remains in real hook",
+        "edit remains unsaved",
+        "all resolved subscriptions removed on close",
+        "Effect cleanup has no errors",
+        "correlated protocol has no unexpected errors"
+      ],
+      "native": false,
+      "scope": "real useWorker/useProject with Effect ManagedRuntime and correlated native envelopes in React StrictMode, deferred physical driver",
+      "page_errors": []
+    }
+  ]
+}

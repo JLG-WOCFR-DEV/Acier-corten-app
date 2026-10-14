@@ -1,3 +1,4 @@
+import { downloadText, readLocalText } from './services/browserFiles';
 import { useEffect, useRef, useState } from 'react';
 import { ActionIcon } from './ActionIcon';
 import { methodLabels, studyFields, studyNumbers, type BendingStudy } from './bendingStudy';
@@ -81,7 +82,7 @@ export default function BendingStudyTransfer({
       latest.current.study === base &&
       latest.current.context === baseContext;
     try {
-      const transfer = readStudyTransfer(await file.text());
+      const transfer = readStudyTransfer(await readLocalText(file));
       if (current()) {
         setPending({ transfer, base, context: baseContext });
         setMessage('Fichier lu. Vérifiez les différences avant de remplacer le dossier courant.');
@@ -92,18 +93,11 @@ export default function BendingStudyTransfer({
       if (current()) setReading(false);
     }
   }
-  function download() {
+  async function download() {
     try {
-      const text = serializeStudyTransfer(study, data),
-        url = URL.createObjectURL(new Blob([text], { type: 'application/json;charset=utf-8' })),
-        a = document.createElement('a');
-      a.href = url;
-      a.download = `dossier-pliage-panneau-${data.panel}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 0);
-      setMessage(
-        'Dossier exporté avec ses dimensions et sa courbe éventuelle. La portée des limites devra être reconfirmée à l’import.',
-      );
+      const text = serializeStudyTransfer(study, data);
+      await downloadText(text, `dossier-pliage-panneau-${data.panel}.json`);
+      setMessage('Téléchargement proposé. Les limites atelier restent à reconfirmer à l’import.');
     } catch (error) {
       setMessage(`Export refusé : ${errorText(error)}`);
     }

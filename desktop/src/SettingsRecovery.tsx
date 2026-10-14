@@ -1,4 +1,6 @@
-import { errorMessage } from './actionableError';
+import IssueNotice from './IssueNotice';
+import { preferencesStorage } from './services/preferencesStore';
+import { errorMessage, operationIssue } from './actionableError';
 import { useEffect, useRef, useState } from 'react';
 import {
   editingKey,
@@ -51,7 +53,7 @@ export default function SettingsRecovery({
     attempted.current = '';
     setIgnored([]);
     try {
-      setCopy(readEditingCopy(localStorage.getItem(key), data.project));
+      setCopy(readEditingCopy(preferencesStorage.getItem(key), data.project));
       setIssue('');
     } catch (e) {
       setIssue(errorMessage(e));
@@ -62,7 +64,7 @@ export default function SettingsRecovery({
     const encoded = JSON.stringify(editingValues(config));
     if (lastValue.current === base + encoded) return;
     try {
-      const existing = readEditingCopy(localStorage.getItem(key), data.project);
+      const existing = readEditingCopy(preferencesStorage.getItem(key), data.project);
       // Do not replace a previous session silently; restore/dismiss it first.
       if (existing && existing.id !== session.current.id && editingStatus(existing, data.project, base) !== 'applied') {
         setIssue(
@@ -71,7 +73,7 @@ export default function SettingsRecovery({
         return;
       }
       const next = makeEditingCopy(config, base, session.current.id, ++session.current.sequence);
-      localStorage.setItem(key, JSON.stringify(next));
+      preferencesStorage.setItem(key, JSON.stringify(next));
       setCopy(next);
       setIssue('');
       setDiskStatus('');
@@ -136,9 +138,9 @@ export default function SettingsRecovery({
     if (busy) return;
     try {
       if (native) await request({ operation: 'dismiss_settings_draft', path: data.path, id: row.id });
-      const stored = readEditingCopy(localStorage.getItem(key), data.project);
+      const stored = readEditingCopy(preferencesStorage.getItem(key), data.project);
       if (stored?.id === row.id) {
-        localStorage.removeItem(key);
+        preferencesStorage.removeItem(key);
         setCopy(null);
       }
       setIgnored((values) => [...values, row.id]);
@@ -153,7 +155,7 @@ export default function SettingsRecovery({
     try {
       const id = crypto.randomUUID(),
         next = makeEditingCopy({ ...data.project, ...row.values }, base, id, 1);
-      localStorage.setItem(key, JSON.stringify(next));
+      preferencesStorage.setItem(key, JSON.stringify(next));
       session.current = { id, sequence: 1 };
       lastValue.current = '';
       setCopy(next);
@@ -169,7 +171,7 @@ export default function SettingsRecovery({
     <section className="settings-recovery" aria-label="Récupération des réglages">
       {unsaved && (
         <p role="status">
-          {issue ||
+          {(issue ? 'Copie locale à vérifier.' : '') ||
             diskStatus ||
             (native
               ? 'Copie locale conservée ; écriture dans le projet après la saisie.'
@@ -188,7 +190,7 @@ export default function SettingsRecovery({
           )}
         </p>
       )}
-      {!unsaved && issue && <p role="status">{issue}</p>}
+      {issue && <IssueNotice alert issue={operationIssue(issue)} />}
       {rows.map((row) => (
         <div key={row.id}>
           <strong>
@@ -198,7 +200,7 @@ export default function SettingsRecovery({
                 ? 'Copie d’une autre configuration'
                 : 'Copie illisible conservée'}
           </strong>
-          <span>{row.saved_utc ? new Date(row.saved_utc).toLocaleString('fr-FR') : row.reason}</span>
+          <span>{row.saved_utc ? new Date(row.saved_utc).toLocaleString('fr-FR') : 'Copie à examiner'}</span>
           {row.status === 'recoverable' ? (
             <>
               <button disabled={busy || unsaved} onClick={() => restore(row)}>

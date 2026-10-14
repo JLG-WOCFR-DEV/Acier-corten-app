@@ -1,11 +1,149 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-use std::{io::{BufRead, BufReader, Read, Write}, process::{Child, Command, Stdio}, sync::{Arc, Mutex}};
+use std::{
+    collections::{HashSet, VecDeque},
+    io::{BufRead, BufReader, Read, Write},
+    process::{Child, Command, Stdio},
+    sync::{Arc, Mutex, MutexGuard},
+};
 use tauri::{Emitter, Manager};
 
 #[derive(Default, Clone)]
-struct Worker(Arc<Mutex<Option<u32>>>);
+struct Worker(Arc<Mutex<WorkerState>>);
 
-fn resolve_worker(explicit: Option<&std::ffi::OsStr>, executable: &std::path::Path) -> Result<std::path::PathBuf, String> {
+#[derive(Default)]
+struct WorkerState {
+    job: Option<WorkerJob>,
+    pending_cancellations: HashSet<String>,
+    completed: VecDeque<String>,
+    closing: bool,
+}
+
+struct RequestCompletion {
+    worker: Worker,
+    request_id: Option<String>,
+}
+impl Drop for RequestCompletion {
+    fn drop(&mut self) {
+        if let (Some(id), Ok(mut state)) = (self.request_id.as_ref(), self.worker.0.lock()) {
+            state.pending_cancellations.remove(id);
+            if !state.completed.contains(id) {
+                state.completed.push_back(id.clone());
+            }
+            while state.completed.len() > 64 {
+                state.completed.pop_front();
+            }
+        }
+    }
+}
+
+fn prepare_request<'a>(
+    worker: &'a Worker,
+    payload: &serde_json::Value,
+    request_id: Option<&str>,
+) -> Result<MutexGuard<'a, WorkerState>, String> {
+    let mut state = worker
+        .0
+        .lock()
+        .map_err(|_| transport_error("État du moteur indisponible", "worker_io", payload))?;
+    if state.closing {
+        return Err(transport_error(
+            "La fenêtre est fermée. Aucune opération n’a démarré.",
+            "service_closed",
+            payload,
+        ));
+    }
+    if let Some(id) = request_id {
+        if state.pending_cancellations.remove(id) {
+            return Err(transport_error(
+                "Opération annulée avant démarrage.",
+                "cancelled",
+                payload,
+            ));
+        }
+        let creation_receipt = matches!(payload["operation"].as_str(),
+            Some("new_project" | "new_project_from_motif" | "new_project_from_trial" | "new_project_from_preset" | "restore_project" | "create_motif_draft" | "create_generated_svg_draft" | "duplicate_project" | "resolve_project_creation_repair"));
+        if state.completed.iter().any(|done| done == id) && payload["expected_context"].as_str().is_none() && !creation_receipt {
+            return Err(transport_error(
+                "Identifiant de requête déjà utilisé",
+                "worker_protocol",
+                payload,
+            ));
+        }
+    }
+    if state.job.is_some() {
+        return Err(transport_error(
+            "Une opération est déjà en cours",
+            "worker_busy",
+            payload,
+        ));
+    }
+    Ok(state)
+}
+
+#[derive(Clone, PartialEq)]
+struct WorkerJob {
+    pid: u32,
+    request_id: Option<String>,
+}
+
+// The process and native lock have the same lifetime, including unwinding.
+struct ActiveChild {
+    child: Child,
+    worker: Worker,
+    job: WorkerJob,
+}
+impl Drop for ActiveChild {
+    fn drop(&mut self) {
+        reap(&mut self.child);
+        if let Ok(mut slot) = self.worker.0.lock() {
+            if slot.job.as_ref() == Some(&self.job) {
+                slot.job = None;
+            }
+        }
+    }
+}
+
+fn valid_request_id(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() <= 128
+        && id
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
+}
+
+fn python_request(payload: &serde_json::Value, id: Option<&str>) -> serde_json::Value {
+    let Some(id) = id else { return payload.clone(); };
+    let mut domain = payload.clone();
+    let expected = domain.as_object_mut().and_then(|object| object.remove("expected_context"));
+    let mut frame = serde_json::json!({"protocol_version": 1, "request_id": id, "payload": domain});
+    if let Some(expected) = expected { frame["expected_context"] = expected; }
+    frame
+}
+
+fn correlated_frame(id: &str, operation: &str, data: serde_json::Value) -> serde_json::Value {
+    serde_json::json!({"protocol_version":1, "request_id":id, "operation":operation, "data":data})
+}
+
+fn correlated_error(error: String, id: Option<&str>, operation: &str) -> String {
+    let Some(id) = id else {
+        return error;
+    };
+    let mut value = match serde_json::from_str::<serde_json::Value>(&error) {
+        Ok(value) if value.is_object() && value["kind"] == "worker_error" => value,
+        _ => {
+            serde_json::json!({"kind":"worker_error", "code":"worker_io", "message":"Communication avec le moteur interrompue."})
+        }
+    };
+    value["protocol_version"] = serde_json::json!(1);
+    value["request_id"] = serde_json::json!(id);
+    value["operation"] = serde_json::json!(operation);
+    value.to_string()
+}
+
+fn resolve_worker(
+    explicit: Option<&std::ffi::OsStr>,
+    executable: &std::path::Path,
+) -> Result<std::path::PathBuf, String> {
     if let Some(value) = explicit {
         if value.is_empty() {
             return Err("ACIER_CORTEN_PYTHON est vide. Le .venv du dépôt de développement n'est pas utilisé.".into());
@@ -14,7 +152,10 @@ fn resolve_worker(explicit: Option<&std::ffi::OsStr>, executable: &std::path::Pa
         if path.is_file() {
             return Ok(path);
         }
-        return Err(format!("Worker introuvable : {}. Le .venv du dépôt de développement n'est pas utilisé.", path.display()));
+        return Err(format!(
+            "Worker introuvable : {}. Le .venv du dépôt de développement n'est pas utilisé.",
+            path.display()
+        ));
     }
     if let Some(parent) = executable.parent() {
         let bundled = parent.join("../lib/acier-corten/bin/python");
@@ -64,26 +205,48 @@ fn reap(child: &mut Child) {
 }
 
 fn transport_error(message: &str, code: &str, payload: &serde_json::Value) -> String {
-    worker_error(&serde_json::json!({"message": message, "code": code, "operation": payload["operation"].as_str()}))
+    let operation = payload["operation"].as_str().or_else(|| payload["payload"]["operation"].as_str());
+    worker_error(
+        &serde_json::json!({"message": message, "code": code, "operation": operation}),
+    )
 }
 
-fn exchange(child: &mut Child, payload: &serde_json::Value, mut progress: impl FnMut(serde_json::Value)) -> Result<serde_json::Value, String> {
+fn exchange(
+    child: &mut Child,
+    payload: &serde_json::Value,
+    mut progress: impl FnMut(serde_json::Value),
+) -> Result<serde_json::Value, String> {
     let mut input = match child.stdin.take() {
         Some(input) => input,
         None => {
             reap(child);
-            return Err(transport_error("Entrée worker indisponible", "worker_io", payload));
+            return Err(transport_error(
+                "Entrée worker indisponible",
+                "worker_io",
+                payload,
+            ));
         }
     };
     if writeln!(input, "{payload}").is_err() {
         drop(input);
         reap(child);
-        return Err(transport_error("Envoi de la requête au worker interrompu", "worker_io", payload));
+        return Err(transport_error(
+            "Envoi de la requête au worker interrompu",
+            "worker_io",
+            payload,
+        ));
     }
     drop(input);
     let stderr = match child.stderr.take() {
         Some(stderr) => stderr,
-        None => { reap(child); return Err(transport_error("Journal worker indisponible", "worker_io", payload)); }
+        None => {
+            reap(child);
+            return Err(transport_error(
+                "Journal worker indisponible",
+                "worker_io",
+                payload,
+            ));
+        }
     };
     // Drain even on failure to avoid a blocked subprocess. Never expose raw
     // stderr as a public error: native crashes and libraries may print secrets.
@@ -93,7 +256,11 @@ fn exchange(child: &mut Child, payload: &serde_json::Value, mut progress: impl F
         None => {
             reap(child);
             let _ = stderr_reader.join();
-            return Err(transport_error("Sortie worker indisponible", "worker_io", payload));
+            return Err(transport_error(
+                "Sortie worker indisponible",
+                "worker_io",
+                payload,
+            ));
         }
     };
     let mut answer = None;
@@ -102,58 +269,114 @@ fn exchange(child: &mut Child, payload: &serde_json::Value, mut progress: impl F
     for line in BufReader::new(output).lines() {
         let line = match line {
             Ok(line) => line,
-            Err(_) => { read_failed = true; break; }
+            Err(_) => {
+                read_failed = true;
+                break;
+            }
         };
         match serde_json::from_str::<serde_json::Value>(&line) {
             Ok(event) => match event["event"].as_str() {
                 Some("result") => answer = Some(event["data"].clone()),
                 Some("error") => error = Some(worker_error(&event["data"])),
                 Some("progress") => progress(event["data"].clone()),
-                _ => {},
+                _ => {}
             },
-            Err(_) => {},
+            Err(_) => {}
         }
     }
-    if read_failed { reap(child); }
+    if read_failed {
+        reap(child);
+    }
     let status = child.wait();
     let _ = stderr_reader.join();
     if read_failed {
-        return Err(transport_error("Lecture de la réponse worker interrompue", "worker_io", payload));
+        return Err(transport_error(
+            "Lecture de la réponse worker interrompue",
+            "worker_io",
+            payload,
+        ));
     }
     let status = match status {
         Ok(status) => status,
-        Err(_) => { reap(child); return Err(transport_error("État de fin du worker indisponible", "worker_io", payload)); }
+        Err(_) => {
+            reap(child);
+            return Err(transport_error(
+                "État de fin du worker indisponible",
+                "worker_io",
+                payload,
+            ));
+        }
     };
-    if let Some(error) = error { return Err(error); }
-    if !status.success() {
-        return Err(transport_error(&format!("Worker arrêté : {status}. Aucune réussite confirmée."), "worker_terminated", payload));
+    if let Some(error) = error {
+        return Err(error);
     }
-    answer.ok_or_else(|| transport_error("Aucune réponse structurée du worker", "worker_protocol", payload))
+    if !status.success() {
+        return Err(transport_error(
+            &format!("Worker arrêté : {status}. Aucune réussite confirmée."),
+            "worker_terminated",
+            payload,
+        ));
+    }
+    answer.ok_or_else(|| {
+        transport_error(
+            "Aucune réponse structurée du worker",
+            "worker_protocol",
+            payload,
+        )
+    })
 }
 
 #[tauri::command]
-async fn request(app: tauri::AppHandle, state: tauri::State<'_, Worker>, payload: serde_json::Value) -> Result<serde_json::Value, String> {
+async fn request(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, Worker>,
+    payload: serde_json::Value,
+    request_id: Option<String>,
+) -> Result<serde_json::Value, String> {
     let worker = state.inner().clone();
+    let operation = payload["operation"]
+        .as_str()
+        .unwrap_or("unknown")
+        .to_owned();
+    if request_id.as_ref().is_some_and(|id| !valid_request_id(id)) {
+        return Err(correlated_error(
+            transport_error(
+                "Identifiant de requête invalide",
+                "worker_protocol",
+                &payload,
+            ),
+            request_id.as_deref(),
+            &operation,
+        ));
+    }
+    let id_for_join = request_id.clone();
+    let operation_for_join = operation.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let mut slot = worker.0.lock().map_err(|_| "État worker indisponible")?;
-        if slot.is_some() { return Err("Une opération est déjà en cours".into()); }
-        let interpreter = python()?;
-        let mut child = Command::new(interpreter).args(["-I", "-u", "-m", "oxypanel.desktop_worker"])
+        let _completion = RequestCompletion { worker: worker.clone(), request_id: request_id.clone() };
+        let boundary_error = |message: &str, code: &str| correlated_error(transport_error(message, code, &payload), request_id.as_deref(), &operation);
+        let mut slot = prepare_request(&worker, &payload, request_id.as_deref()).map_err(|error| correlated_error(error, request_id.as_deref(), &operation))?;
+        let interpreter = python().map_err(|message| boundary_error(&message, "worker_unavailable"))?;
+        let child = Command::new(interpreter).args(["-I", "-u", "-m", "oxypanel.desktop_worker"])
             .env_remove("PYTHONPATH").env_remove("PYTHONHOME")
             .env("XDG_CACHE_HOME", std::env::temp_dir().join("acier-corten-cache"))
             .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()
-            .map_err(|e| format!("Worker Python indisponible : {e}"))?;
-        *slot = Some(child.id()); drop(slot);
-        let result = exchange(&mut child, &payload, |data| { let _ = app.emit("worker-progress", data); });
-        if let Ok(mut slot) = worker.0.lock() { *slot = None; }
-        let operation = payload["operation"].as_str().unwrap_or("unknown");
+            .map_err(|_| boundary_error("Le moteur Python ne peut pas démarrer. Vérifiez le diagnostic.", "worker_unavailable"))?;
+        let job = WorkerJob { pid: child.id(), request_id: request_id.clone() };
+        slot.job = Some(job.clone()); drop(slot);
+        let mut process = ActiveChild { child, worker: worker.clone(), job };
+        let input = python_request(&payload, request_id.as_deref());
+        let result = exchange(&mut process.child, &input, |data| {
+            let event = request_id.as_deref().map_or_else(|| data.clone(), |id| correlated_frame(id, &operation, data.clone()));
+            let _ = app.emit("worker-progress", event);
+        });
         let detail = match &result { Ok(_) => String::new(), Err(message) => message.clone() };
-        let line = worker_trace(operation, result.is_ok(), &detail);
+        let line = worker_trace(&operation, result.is_ok(), &detail);
         #[cfg(debug_assertions)]
         eprintln!("{line}");
         write_debug_log(&line);
-        result
-    }).await.map_err(|e| e.to_string())?
+        result.map(|data| request_id.as_deref().map_or_else(|| data.clone(), |id| correlated_frame(id, &operation, data.clone())))
+            .map_err(|error| correlated_error(error, request_id.as_deref(), &operation))
+    }).await.map_err(|_| correlated_error(worker_error(&serde_json::json!({"message":"Communication avec le moteur interrompue.","code":"worker_io"})), id_for_join.as_deref(), &operation_for_join))?
 }
 
 fn worker_error(data: &serde_json::Value) -> String {
@@ -162,7 +385,9 @@ fn worker_error(data: &serde_json::Value) -> String {
 }
 
 fn worker_trace(operation: &str, ok: bool, detail: &str) -> String {
-    if ok { return format!("Worker {operation}: completed"); }
+    if ok {
+        return format!("Worker {operation}: completed");
+    }
     let flat = detail.split_whitespace().collect::<Vec<_>>().join(" ");
     let mut chars = flat.chars();
     let short: String = chars.by_ref().take(400).collect();
@@ -171,33 +396,124 @@ fn worker_trace(operation: &str, ok: bool, detail: &str) -> String {
 }
 
 fn write_debug_log(line: &str) {
-    let Some(target) = std::env::var_os("ACIER_CORTEN_DEBUG") else { return };
+    let Some(target) = std::env::var_os("ACIER_CORTEN_DEBUG") else {
+        return;
+    };
     let target = target.to_string_lossy();
-    if target.is_empty() || target == "0" || target == "false" { return; }
-    let path = if target == "1" || target == "true" { std::path::PathBuf::from("acier-corten-debug.log") } else { std::path::PathBuf::from(target.as_ref()) };
-    if let Some(parent) = path.parent() { if !parent.as_os_str().is_empty() { let _ = std::fs::create_dir_all(parent); } }
-    if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+    if target.is_empty() || target == "0" || target == "false" {
+        return;
+    }
+    let path = if target == "1" || target == "true" {
+        std::path::PathBuf::from("acier-corten-debug.log")
+    } else {
+        std::path::PathBuf::from(target.as_ref())
+    };
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+    }
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+    {
         use std::io::Write;
         let _ = writeln!(file, "{line}");
     }
 }
 
-fn interrupt(worker: &Worker) -> Result<(), String> {
-    let pid = *worker.0.lock().map_err(|_| "État worker indisponible")?;
-    if let Some(pid) = pid {
-        let status = Command::new("kill").args(["-INT", &pid.to_string()]).status().map_err(|e| e.to_string())?;
-        if !status.success() { return Err("Le processus est déjà arrêté ou inaccessible".into()); }
+fn interrupt_with(
+    worker: &Worker,
+    request_id: Option<&str>,
+    send: impl FnOnce(u32) -> bool,
+) -> Result<serde_json::Value, String> {
+    let error = |message: &str, code: &str| {
+        correlated_error(
+            worker_error(&serde_json::json!({"message":message, "code":code,"operation":"cancel"})),
+            request_id,
+            "cancel",
+        )
+    };
+    if request_id.is_some_and(|id| !valid_request_id(id)) {
+        return Err(error(
+            "Identifiant d’annulation invalide",
+            "worker_protocol",
+        ));
     }
-    Ok(())
+    // Keep the slot held during signalling. The next child cannot occupy it
+    // between checking the request ID and sending SIGINT to this exact process.
+    let mut slot = worker
+        .0
+        .lock()
+        .map_err(|_| error("État du moteur indisponible", "worker_io"))?;
+    let status = if request_id.is_some_and(|id| slot.completed.iter().any(|done| done == id)) {
+        "already_finished"
+    } else if let Some(job) = slot.job.as_ref() {
+        if request_id.is_some() && request_id != job.request_id.as_deref() {
+            return Err(error(
+                "Cette opération a changé. Son annulation n’a pas été envoyée.",
+                "cancel_mismatch",
+            ));
+        }
+        if !send(job.pid) {
+            return Err(error(
+                "Annulation non confirmée. Attendez la fin de l’opération puis rouvrez le projet.",
+                "worker_cancel",
+            ));
+        }
+        "interrupt_requested"
+    } else if let Some(id) = request_id {
+        // cancel can reach Tauri before request's blocking task is scheduled.
+        // Record the intent; this is not a claim that a signal was delivered.
+        if slot.pending_cancellations.len() >= 64 && !slot.pending_cancellations.contains(id) {
+            return Err(error(
+                "Annulation non confirmée. Trop de demandes sont en attente.",
+                "worker_cancel",
+            ));
+        }
+        slot.pending_cancellations.insert(id.to_owned());
+        "cancellation_recorded"
+    } else {
+        "already_finished"
+    };
+    Ok(serde_json::json!({"protocol_version":1,"request_id":request_id,"status":status}))
+}
+
+fn interrupt(worker: &Worker, request_id: Option<&str>) -> Result<serde_json::Value, String> {
+    interrupt_with(worker, request_id, |pid| {
+        Command::new("kill")
+            .args(["-INT", &pid.to_string()])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .is_ok_and(|status| status.success())
+    })
+}
+
+fn close_worker(worker: &Worker) -> Result<serde_json::Value, String> {
+    worker
+        .0
+        .lock()
+        .map_err(|_| "État du moteur indisponible")?
+        .closing = true;
+    interrupt(worker, None)
 }
 
 #[tauri::command]
-fn cancel(state: tauri::State<'_,Worker>) -> Result<(),String> { interrupt(&state) }
+fn cancel(
+    state: tauri::State<'_, Worker>,
+    request_id: Option<String>,
+) -> Result<serde_json::Value, String> {
+    interrupt(&state, request_id.as_deref())
+}
 
 #[tauri::command]
 fn initial_project() -> Option<String> {
     let args: Vec<String> = std::env::args().collect();
-    args.windows(2).find(|pair| pair[0] == "--project").map(|pair| pair[1].clone())
+    args.windows(2)
+        .find(|pair| pair[0] == "--project")
+        .map(|pair| pair[1].clone())
 }
 
 // Local graphics diagnostics only; no file or network access.
@@ -210,28 +526,500 @@ fn viewer_diagnostic(payload: serde_json::Value) {
 }
 
 #[tauri::command]
-fn open_report(path: String) -> Result<(),String> {
+fn open_report(path: String) -> Result<(), String> {
     let p = std::path::Path::new(&path);
-    if !p.is_file() || p.extension().and_then(|x| x.to_str()) != Some("html") { return Err("Rapport HTML introuvable".into()); }
-    #[cfg(target_os = "macos")] let opener = "open";
-    #[cfg(not(target_os = "macos"))] let opener = "xdg-open";
-    Command::new(opener).arg(p).spawn().map_err(|e| e.to_string())?; Ok(())
+    if !p.is_file() || p.extension().and_then(|x| x.to_str()) != Some("html") {
+        return Err("Rapport HTML introuvable".into());
+    }
+    #[cfg(target_os = "macos")]
+    let opener = "open";
+    #[cfg(not(target_os = "macos"))]
+    let opener = "xdg-open";
+    Command::new(opener)
+        .arg(p)
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 fn main() {
-    tauri::Builder::default().plugin(tauri_plugin_dialog::init()).manage(Worker::default())
-        .invoke_handler(tauri::generate_handler![request,cancel,open_report,initial_project,viewer_diagnostic,runtime_identity])
-        .on_window_event(|window,event| { if let tauri::WindowEvent::CloseRequested { .. } = event {
-            let state = window.state::<Worker>(); let _ = interrupt(&state);
-        }})
-        .run(tauri::generate_context!()).expect("Impossible de démarrer Acier Corten");
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .manage(Worker::default())
+        .invoke_handler(tauri::generate_handler![
+            request,
+            cancel,
+            open_report,
+            initial_project,
+            viewer_diagnostic,
+            runtime_identity
+        ])
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { .. } = event {
+                let state = window.state::<Worker>();
+                if close_worker(&state).is_err() {
+                    write_debug_log("Worker cancel on close: not confirmed");
+                }
+            }
+        })
+        .run(tauri::generate_context!())
+        .expect("Impossible de démarrer Acier Corten");
 }
 
 #[cfg(test)]
 mod tests {
     #[test]
+    fn coordinate_echo_keeps_the_exact_decimal_across_native_json() {
+        // This pointer coordinate used to change by one ULP in the native JSON
+        // parser, making the frontend reject an otherwise current preview.
+        let input = r#"{"parameters":{"start":[110.08264005969985,150.08977321903745],"end":[9.963793151101406,150.08977321903745]}}"#;
+        let value: serde_json::Value = serde_json::from_str(input).unwrap();
+        assert_eq!(value["parameters"]["start"][0].as_f64().unwrap(), 110.08264005969985_f64);
+        let encoded = serde_json::to_string(&value).unwrap();
+        assert!(encoded.contains("110.08264005969986"));
+        let response: serde_json::Value = serde_json::from_str(&encoded).unwrap();
+        assert_eq!(response, value);
+    }
+
+    fn job(worker: &super::Worker, pid: u32, id: &str) {
+        worker.0.lock().unwrap().job = Some(super::WorkerJob {
+            pid,
+            request_id: Some(id.into()),
+        });
+    }
+
+    #[test]
+    fn stale_cancellation_cannot_signal_the_next_request() {
+        let worker = super::Worker::default();
+        job(&worker, 77, "request-B");
+        let error =
+            super::interrupt_with(&worker, Some("request-A"), |_| panic!("must not signal B"))
+                .unwrap_err();
+        let value: serde_json::Value = serde_json::from_str(&error).unwrap();
+        assert_eq!(value["code"], "cancel_mismatch");
+        assert_eq!(value["request_id"], "request-A");
+        assert_eq!(value["operation"], "cancel");
+        assert_eq!(
+            worker
+                .0
+                .lock()
+                .unwrap()
+                .job
+                .as_ref()
+                .unwrap()
+                .request_id
+                .as_deref(),
+            Some("request-B")
+        );
+    }
+
+    #[test]
+    fn refused_cancellation_retains_the_lock_and_allows_an_explicit_retry() {
+        let worker = super::Worker::default();
+        job(&worker, 77, "request-A");
+        let error = super::interrupt_with(&worker, Some("request-A"), |_| false).unwrap_err();
+        let value: serde_json::Value = serde_json::from_str(&error).unwrap();
+        assert_eq!(value["code"], "worker_cancel");
+        assert!(worker.0.lock().unwrap().job.is_some());
+        let ack = super::interrupt_with(&worker, Some("request-A"), |pid| {
+            assert_eq!(pid, 77);
+            true
+        })
+        .unwrap();
+        assert_eq!(ack["status"], "interrupt_requested");
+        assert_eq!(ack["request_id"], "request-A");
+        assert!(
+            worker.0.lock().unwrap().job.is_some(),
+            "a signal acknowledgement is not process completion"
+        );
+    }
+
+    #[test]
+    fn finished_cancellation_does_not_send_a_signal() {
+        let worker = super::Worker::default();
+        drop(super::RequestCompletion {
+            worker: worker.clone(),
+            request_id: Some("request-A".into()),
+        });
+        let ack =
+            super::interrupt_with(&worker, Some("request-A"), |_| panic!("no running process"))
+                .unwrap();
+        assert_eq!(ack["status"], "already_finished");
+        assert_eq!(ack["request_id"], "request-A");
+    }
+
+    #[test]
+    fn cancellation_before_scheduling_prevents_a_process_from_starting() {
+        let worker = super::Worker::default();
+        let ack = super::interrupt_with(&worker, Some("request-queued"), |_| {
+            panic!("no process exists yet")
+        })
+        .unwrap();
+        assert_eq!(ack["status"], "cancellation_recorded");
+        let preparation = super::prepare_request(
+            &worker,
+            &serde_json::json!({"operation":"analyze"}),
+            Some("request-queued"),
+        );
+        let error = match preparation {
+            Err(error) => error,
+            Ok(_) => panic!("cancelled request must not spawn"),
+        };
+        let value: serde_json::Value = serde_json::from_str(&error).unwrap();
+        assert_eq!(value["code"], "cancelled");
+        assert!(worker.0.lock().unwrap().job.is_none());
+        assert!(worker.0.lock().unwrap().pending_cancellations.is_empty());
+    }
+
+    #[test]
+    fn close_prevents_correlated_and_legacy_queued_requests_from_starting() {
+        let worker = super::Worker::default();
+        super::close_worker(&worker).unwrap();
+        for id in [Some("queued"), None] {
+            let preparation =
+                super::prepare_request(&worker, &serde_json::json!({"operation":"analyze"}), id);
+            let error = match preparation {
+                Err(error) => error,
+                Ok(_) => panic!("closed window must not spawn"),
+            };
+            let value: serde_json::Value = serde_json::from_str(&error).unwrap();
+            assert_eq!(value["code"], "service_closed");
+        }
+    }
+
+    #[test]
+    fn cancellation_intents_are_bounded_and_completion_rejects_replayed_ids() {
+        let worker = super::Worker::default();
+        for n in 0..64 {
+            super::interrupt_with(&worker, Some(&format!("unknown-{n}")), |_| {
+                panic!("no process")
+            })
+            .unwrap();
+        }
+        let error =
+            super::interrupt_with(&worker, Some("overflow"), |_| panic!("no process")).unwrap_err();
+        let value: serde_json::Value = serde_json::from_str(&error).unwrap();
+        assert_eq!(value["code"], "worker_cancel");
+        assert_eq!(worker.0.lock().unwrap().pending_cancellations.len(), 64);
+        drop(super::RequestCompletion {
+            worker: worker.clone(),
+            request_id: Some("unknown-0".into()),
+        });
+        assert_eq!(worker.0.lock().unwrap().pending_cancellations.len(), 63);
+        assert!(super::prepare_request(
+            &worker,
+            &serde_json::json!({"operation":"analyze"}),
+            Some("unknown-0")
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn request_frames_keep_metadata_outside_domain_payloads() {
+        assert!(super::valid_request_id("request-A_123"));
+        for id in ["", "bad id", "é", &"x".repeat(129)] {
+            assert!(!super::valid_request_id(id));
+        }
+        let data = serde_json::json!({"path":"/fixture","operation":"analyze"});
+        let input = super::python_request(&data, Some("request-A"));
+        assert_eq!(input["payload"], data);
+        assert_eq!(input["request_id"], "request-A");
+        assert_eq!(input["protocol_version"], 1);
+        assert!(input.get("operation").is_none());
+        let wire_error: serde_json::Value = serde_json::from_str(&super::transport_error("Test", "worker_io", &input)).unwrap();
+        assert_eq!(wire_error["operation"], "analyze");
+        assert_eq!(super::python_request(&data, None), data);
+        let frame = super::correlated_frame("request-A", "analyze", data.clone());
+        assert_eq!(frame["data"], data);
+        assert_eq!(frame["request_id"], "request-A");
+        let error = super::correlated_error(
+            "\"raw-secret-sentinel\"".into(),
+            Some("request-A"),
+            "analyze",
+        );
+        assert!(!error.contains("raw-secret-sentinel"));
+        let value: serde_json::Value = serde_json::from_str(&error).unwrap();
+        assert_eq!(value["protocol_version"], 1);
+        assert_eq!(value["code"], "worker_io");
+    }
+
+    #[test]
+    fn native_frame_reaches_real_python_and_persistent_request_origin() {
+        struct Fixture(std::path::PathBuf);
+        impl Drop for Fixture {
+            fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.0); }
+        }
+        let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let base = std::env::temp_dir().join(format!("acier-native-origin-{}-{unique}", std::process::id()));
+        std::fs::create_dir(&base).unwrap();
+        let fixture = Fixture(base);
+        let python = std::env::var_os("ACIER_CORTEN_BASE_PYTHON").map(std::path::PathBuf::from)
+            .unwrap_or_else(|| std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.venv/bin/python"));
+        let setup = "from pathlib import Path; import sys; from oxypanel import projects; base=Path(sys.argv[1]); source=base/'source.svg'; source.write_text('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 200\"><path d=\"M0 0H100V200H0Z\"/></svg>'); projects.new_project(base/'project',source,{'panel_width_mm':100,'panel_height_mm':200}); projects.analyze_project(base/'project'); from oxypanel import review_journal; import json; (base/'context.json').write_text(json.dumps(review_journal.inspect(base/'project')))";
+        let prepared = super::Command::new(&python).args(["-I", "-c", setup]).arg(&fixture.0).output().unwrap();
+        assert!(prepared.status.success(), "Install the isolated worker before this integration test");
+        let root = fixture.0.join("project");
+        let project: serde_json::Value = serde_json::from_slice(&std::fs::read(root.join("project.json")).unwrap()).unwrap();
+        let context: serde_json::Value = serde_json::from_slice(&std::fs::read(fixture.0.join("context.json")).unwrap()).unwrap();
+        let mut settings = project["settings"].clone();
+        settings["panel_width_mm"] = serde_json::json!(110);
+        let payload = serde_json::json!({"operation":"configure", "path":root,
+            "settings":settings,"mechanical":project["mechanical"],"raster":project["raster"],"expected_context":context["state_sha256"]});
+        let frame = super::python_request(&payload, Some("native-real-origin"));
+        let mut child = super::Command::new(&python).args(["-I","-u","-m","oxypanel.desktop_worker"])
+            .stdin(super::Stdio::piped()).stdout(super::Stdio::piped()).stderr(super::Stdio::piped()).spawn().unwrap();
+        let mut progress = Vec::new();
+        let response = super::exchange(&mut child, &frame, |value| progress.push(value)).unwrap();
+        assert_eq!(response["project"]["settings"]["panel_width_mm"], 110);
+        assert!(progress.iter().any(|value| value["stage"] == "configure"));
+        let mut matched = 0;
+        for entry in std::fs::read_dir(root.join("review-journal/transactions")).unwrap() {
+            let plan: serde_json::Value = serde_json::from_slice(&std::fs::read(entry.unwrap().path().join("manifest.json")).unwrap()).unwrap();
+            if plan["origin"]["request_id"] == "native-real-origin" {
+                assert_eq!(plan["request_id"], "native-real-origin");
+                assert_eq!(plan["origin"]["operation"], "configure");
+                assert_eq!(plan["origin"]["publication_index"], 1);
+                matched += 1;
+            }
+        }
+        assert_eq!(matched, 1);
+        let saved = std::fs::read(root.join("project.json")).unwrap();
+        let count = std::fs::read_dir(root.join("review-journal/events")).unwrap().count();
+        let mut replay = super::Command::new(&python).args(["-I","-u","-m","oxypanel.desktop_worker"])
+            .stdin(super::Stdio::piped()).stdout(super::Stdio::piped()).stderr(super::Stdio::piped()).spawn().unwrap();
+        let repeated = super::exchange(&mut replay, &frame, |_| {}).unwrap();
+        assert_eq!(repeated, response);
+        assert_eq!(std::fs::read(root.join("project.json")).unwrap(), saved);
+        assert_eq!(std::fs::read_dir(root.join("review-journal/events")).unwrap().count(), count);
+        let state = super::Worker::default();
+        state.0.lock().unwrap().completed.push_back("native-real-origin".into());
+        assert!(super::prepare_request(&state, &payload, Some("native-real-origin")).is_ok());
+        let creation = serde_json::json!({"operation":"new_project", "path":fixture.0.join("created"),
+            "source":fixture.0.join("source.svg"), "settings":{"panel_width_mm":100,"panel_height_mm":200}});
+        let frame = super::python_request(&creation, Some("native-real-creation"));
+        let mut child = super::Command::new(&python).args(["-I","-u","-m","oxypanel.desktop_worker"])
+            .stdin(super::Stdio::piped()).stdout(super::Stdio::piped()).stderr(super::Stdio::piped()).spawn().unwrap();
+        let created = super::exchange(&mut child, &frame, |_| {}).unwrap();
+        let created_root = fixture.0.join("created");
+        let saved = std::fs::read(created_root.join("project.json")).unwrap();
+        let count = std::fs::read_dir(created_root.join("review-journal/events")).unwrap().count();
+        state.0.lock().unwrap().completed.push_back("native-real-creation".into());
+        assert!(super::prepare_request(&state, &creation, Some("native-real-creation")).is_ok());
+        let mut replay = super::Command::new(&python).args(["-I","-u","-m","oxypanel.desktop_worker"])
+            .stdin(super::Stdio::piped()).stdout(super::Stdio::piped()).stderr(super::Stdio::piped()).spawn().unwrap();
+        assert_eq!(super::exchange(&mut replay, &frame, |_| {}).unwrap(), created);
+        assert_eq!(std::fs::read(created_root.join("project.json")).unwrap(), saved);
+        assert_eq!(std::fs::read_dir(created_root.join("review-journal/events")).unwrap().count(), count);
+        let data = fixture.0.join("data");
+        let managed_payload = serde_json::json!({"operation":"create_motif_draft","motif":"preset-rounds"});
+        let managed_frame = super::python_request(&managed_payload, Some("native-real-managed"));
+        let invoke = |frame: &serde_json::Value| {
+            let mut child = super::Command::new(&python).args(["-I","-u","-m","oxypanel.desktop_worker"])
+                .env("XDG_DATA_HOME", &data).stdin(super::Stdio::piped()).stdout(super::Stdio::piped()).stderr(super::Stdio::piped()).spawn().unwrap();
+            super::exchange(&mut child, frame, |_| {}).unwrap()
+        };
+        let managed = invoke(&managed_frame);
+        let managed_root = std::path::PathBuf::from(managed["path"].as_str().unwrap());
+        let source_saved = std::fs::read(managed_root.join("project.json")).unwrap();
+        state.0.lock().unwrap().completed.push_back("native-real-managed".into());
+        assert!(super::prepare_request(&state, &managed_payload, Some("native-real-managed")).is_ok());
+        assert_eq!(invoke(&managed_frame), managed);
+        let duplicate_payload = serde_json::json!({"operation":"duplicate_project","path":managed["path"],
+            "expected_updated_utc":managed["project"]["updated_utc"],"expected_context":managed["journal_context_sha256"],"name":"Variante native"});
+        let duplicate_frame = super::python_request(&duplicate_payload, Some("native-real-duplicate"));
+        let duplicate = invoke(&duplicate_frame);
+        assert_ne!(duplicate["path"], managed["path"]);
+        assert_eq!(duplicate["project"]["name"], "Variante native");
+        assert_eq!(std::fs::read(managed_root.join("project.json")).unwrap(), source_saved);
+        assert_eq!(invoke(&duplicate_frame), duplicate);
+        let receipt = std::fs::read_dir(fixture.0.join(".project-creations")).unwrap()
+            .map(|entry| entry.unwrap().path()).find(|folder| {
+                let value: serde_json::Value = serde_json::from_slice(&std::fs::read(folder.join("intent.json")).unwrap()).unwrap();
+                value["destination"] == created_root.to_str().unwrap()
+            }).unwrap();
+        std::fs::remove_file(receipt.join("intent.json")).unwrap();
+        let inspect = super::python_request(&serde_json::json!({"operation":"inspect_project_creation_repair","path":receipt}), Some("native-repair-inspect"));
+        let offer = invoke(&inspect);
+        let repair_payload = serde_json::json!({"operation":"resolve_project_creation_repair","path":receipt,
+            "expected_repair_context":offer["repair"]["context_sha256"],"mode":"recover","project_copy":"published"});
+        let repair_frame = super::python_request(&repair_payload,Some("native-repair-receipt"));
+        let recovered = invoke(&repair_frame);
+        assert_ne!(recovered["path"],created["path"]);
+        assert_eq!(std::fs::read(created_root.join("project.json")).unwrap(),saved);
+        state.0.lock().unwrap().completed.push_back("native-repair-receipt".into());
+        assert!(super::prepare_request(&state,&repair_payload,Some("native-repair-receipt")).is_ok());
+        assert_eq!(invoke(&repair_frame),recovered);
+        // Backend decisions below are fixtures in a disposable recovered copy;
+        // this is never a UI approval or a decision about a user's project.
+        let analysed = invoke(&super::python_request(&serde_json::json!({"operation":"analyze",
+            "path":recovered["path"],"expected_context":recovered["journal_context_sha256"]}),Some("native-review-analysis")));
+        let offer = invoke(&super::python_request(&serde_json::json!({"operation":"inspect_cutting_review",
+            "path":analysed["path"]}),Some("native-review-inspect")));
+        let review = &offer["review"];
+        assert_eq!(review["can_accept"],false);
+        let examined = invoke(&super::python_request(&serde_json::json!({"operation":"examine_cutting_item",
+            "path":analysed["path"],"expected_context":analysed["journal_context_sha256"],
+            "review_context_sha256":review["context"]["context_sha256"],"review_epoch":review["epoch"],
+            "journal_id":review["journal_id"],"item_id":review["items"][0]["id"],"examined":true}),Some("native-review-examined")));
+        assert_eq!(examined["cutting_review"]["can_accept"],false);
+        let identity_payload = serde_json::json!({"operation":"update_review_people","path":examined["path"],
+            "expected_context":examined["journal_context_sha256"],
+            "expected_identity_sha256":examined["review_people"]["etag"],
+            "change":{"action":"create","name":"Auteur de recette native"}});
+        let identity_frame = super::python_request(&identity_payload,Some("native-declared-person"));
+        let examined = invoke(&identity_frame);
+        assert_eq!(invoke(&identity_frame),examined);
+        assert_eq!(examined["review_people"]["value"]["people"].as_array().unwrap().len(),1);
+        assert_eq!(examined["cutting_review"]["can_accept"],true);
+        let accept_payload = serde_json::json!({"operation":"accept_cutting_review","path":examined["path"],
+            "expected_context":examined["journal_context_sha256"],
+            "expected_identity_sha256":examined["review_people"]["etag"],
+            "review_context_sha256":review["context"]["context_sha256"],"review_epoch":review["epoch"],
+            "journal_id":review["journal_id"]});
+        let accept_frame = super::python_request(&accept_payload,Some("native-review-api-fixture"));
+        let accepted = invoke(&accept_frame);
+        assert_eq!(accepted["cutting_review"]["status"],"accepted");
+        assert_eq!(accepted["cutting_review"]["authorizes_export"],false);
+        assert_eq!(accepted["cutting_review"]["author"]["declared_name"],"Auteur de recette native");
+        assert_eq!(invoke(&accept_frame),accepted);
+        let prepare_frozen = r#"import sys
+from oxypanel import projects,dossier_inputs,dossier_choices,workshop_profile,dossier_review
+root=sys.argv[1]
+_,project=projects.load(root)
+inputs=dossier_inputs.describe(root)
+inputs['inputs']['quantities']={'panel_count':project['settings']['panels'],'values':[1]*project['settings']['panels'],'unit':'piece'}
+dossier_inputs.save(root,inputs['etag'],inputs['inputs'])
+choices=dossier_choices.describe(projects.load(root)[1])
+dossier_choices.save(root,choices['etag'],choices['choices'])
+profile=workshop_profile.load(root)
+profile['profile']['name']='Atelier de recette native'
+profile['profile']['rules']['material'].update(value='S355 déclarée',source='Fixture native',date='2026-10-12')
+workshop_profile.save(root,profile['etag'],profile['profile'])
+review=dossier_review.describe(root)
+fields=(review['context']['context_sha256'],review['epoch'],review['journal_id'])
+for item in review['items']:
+    if item['requires_examination']:dossier_review.examine(root,*fields,item['id'],True)
+dossier_review.accept(root,*fields)
+"#;
+        let prepared = super::Command::new(&python).args(["-I","-c",prepare_frozen])
+            .arg(accepted["path"].as_str().unwrap()).output().unwrap();
+        assert!(prepared.status.success(),"{}",String::from_utf8_lossy(&prepared.stderr));
+        let snapshot=invoke(&super::python_request(&serde_json::json!({"operation":"open_project","path":accepted["path"]}),Some("native-freeze-current")));
+        let preparation=invoke(&super::python_request(&serde_json::json!({"operation":"inspect_workshop_preparation","path":accepted["path"]}),Some("native-freeze-offer")));
+        assert_eq!(preparation["state"],"ready");
+        let freeze_frame=super::python_request(&serde_json::json!({"operation":"freeze_workshop_pieces","path":accepted["path"],
+            "expected_context":snapshot["journal_context_sha256"],"expected_revision":preparation["revision"],
+            "expected_approval_sha256":preparation["approval_sha256"]}),Some("native-freeze-pieces"));
+        let frozen=invoke(&freeze_frame);
+        assert_eq!(invoke(&freeze_frame),frozen);
+        assert_eq!(frozen["project"]["frozen_pieces"].as_array().unwrap().len(),1);
+        assert_eq!(frozen["dossier_review"]["status"],"accepted");
+        let directory=std::path::Path::new(frozen["path"].as_str().unwrap()).join(frozen["project"]["frozen_pieces"][0]["directory"].as_str().unwrap());
+        let inspected=invoke(&super::python_request(&serde_json::json!({"operation":"inspect_frozen_pieces","directory":directory}),Some("native-inspect-frozen")));
+        assert_eq!(inspected["purpose"],"preindustrial_validated_by_user");
+        assert_eq!(inspected["authorizes_export"],false);
+        let plan_path=fixture.0.join("native-plan.pdf");
+        let plan=invoke(&super::python_request(&serde_json::json!({"operation":"export_frozen_plan","directory":directory,
+            "expected_manifest_sha256":inspected["manifest_sha256"],"destination":plan_path}),Some("native-export-plan")));
+        assert_eq!(plan["pages"],1);
+        assert_eq!(plan["views_per_panel"],2);
+        assert_eq!(plan["unit"],"mm");
+        assert!(std::fs::read(&plan_path).unwrap().starts_with(b"%PDF-"));
+        let package_path=fixture.0.join("native-workshop.zip");
+        let package=invoke(&super::python_request(&serde_json::json!({"operation":"export_frozen_package","directory":directory,
+            "expected_manifest_sha256":inspected["manifest_sha256"],"destination":package_path}),Some("native-export-package")));
+        let moved=fixture.0.join("moved-workshop.zip");
+        std::fs::rename(&package_path,&moved).unwrap();
+        let package_inspection=invoke(&super::python_request(&serde_json::json!({"operation":"inspect_workshop_package",
+            "file":moved,"expected_archive_sha256":package["sha256"]}),Some("native-inspect-package")));
+        assert_eq!(package_inspection["archive_verified"],true);
+        assert_eq!(package_inspection["panels"],1);
+        assert_eq!(package_inspection["authorizes_export"],false);
+        assert_eq!(package_inspection["frozen_manifest_sha256"],inspected["manifest_sha256"]);
+        let prepared_export=invoke(&super::python_request(&serde_json::json!({"operation":"prepare_workshop_export","path":frozen["path"],
+            "expected_context":frozen["journal_context_sha256"],"frozen_id":frozen["project"]["frozen_pieces"][0]["id"],
+            "expected_manifest_sha256":inspected["manifest_sha256"]}),Some("native-prepare-workshop-export")));
+        let export_row=&prepared_export["workshop_exports"]["entries"][0];
+        assert_eq!(export_row["current"],true);
+        let published_path=fixture.0.join("journalled-workshop.zip");
+        let publication_frame=super::python_request(&serde_json::json!({"operation":"publish_workshop_export","path":frozen["path"],
+            "expected_context":prepared_export["journal_context_sha256"],"export_id":export_row["id"],
+            "expected_record_sha256":export_row["record_sha256"],"destination":published_path}),Some("native-publish-workshop-export"));
+        let published_export=invoke(&publication_frame);
+        assert_eq!(published_export["workshop_exports"]["entries"][0]["state"],"published");
+        assert_eq!(invoke(&publication_frame),published_export);
+        assert_eq!(std::fs::read(created_root.join("project.json")).unwrap(),saved);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn process_lease_reaps_the_child_before_releasing_the_slot() {
+        let worker = super::Worker::default();
+        let child = super::Command::new("sleep").arg("30").spawn().unwrap();
+        let pid = child.id();
+        job(&worker, pid, "request-A");
+        let running = worker.0.lock().unwrap().job.as_ref().unwrap().clone();
+        drop(super::ActiveChild {
+            child,
+            worker: worker.clone(),
+            job: running,
+        });
+        assert!(worker.0.lock().unwrap().job.is_none());
+        assert!(!super::Command::new("kill")
+            .args(["-0", &pid.to_string()])
+            .stdout(super::Stdio::null())
+            .stderr(super::Stdio::null())
+            .status()
+            .unwrap()
+            .success());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn real_sigint_is_acknowledged_then_the_worker_failure_is_reaped() {
+        let worker = super::Worker::default();
+        let script = "import sys,json,signal,time\ndef stop(*args):\n print(json.dumps({'event':'error','data':{'message':'Opération annulée','code':'cancelled','operation':'analyze'}}),flush=True)\n sys.exit(130)\nsignal.signal(signal.SIGINT,stop)\nsys.stdin.readline()\nprint(json.dumps({'event':'progress','data':{'stage':'analyze','message':'ready'}}),flush=True)\ntime.sleep(30)";
+        let child = super::Command::new("python3")
+            .args(["-u", "-c", script])
+            .stdin(super::Stdio::piped())
+            .stdout(super::Stdio::piped())
+            .stderr(super::Stdio::piped())
+            .spawn()
+            .unwrap();
+        job(&worker, child.id(), "request-real");
+        let running = worker.0.lock().unwrap().job.as_ref().unwrap().clone();
+        let worker_for_thread = worker.clone();
+        let (send, receive) = std::sync::mpsc::channel();
+        let thread = std::thread::spawn(move || {
+            let mut process = super::ActiveChild {
+                child,
+                worker: worker_for_thread,
+                job: running,
+            };
+            super::exchange(
+                &mut process.child,
+                &serde_json::json!({"operation":"analyze"}),
+                |event| {
+                    send.send(event).unwrap();
+                },
+            )
+        });
+        receive
+            .recv_timeout(std::time::Duration::from_secs(3))
+            .unwrap();
+        let ack = super::interrupt(&worker, Some("request-real")).unwrap();
+        assert_eq!(ack["status"], "interrupt_requested");
+        let error = thread.join().unwrap().unwrap_err();
+        let value: serde_json::Value = serde_json::from_str(&error).unwrap();
+        assert_eq!(value["code"], "cancelled");
+        assert!(worker.0.lock().unwrap().job.is_none());
+    }
+
+    #[test]
     fn error_envelope_preserves_code_and_operation() {
-        let text = super::worker_error(&serde_json::json!({"message":"Version future", "code":"future_schema", "operation":"open_project"}));
+        let text = super::worker_error(
+            &serde_json::json!({"message":"Version future", "code":"future_schema", "operation":"open_project"}),
+        );
         let value: serde_json::Value = serde_json::from_str(&text).unwrap();
         assert_eq!(value["kind"], "worker_error");
         assert_eq!(value["code"], "future_schema");
@@ -240,8 +1028,15 @@ mod tests {
     }
     #[test]
     fn failure_trace_keeps_the_worker_message() {
-        let line = super::worker_trace("propose_correction", false, "La proposition ne change pas le motif");
-        assert_eq!(line, "Worker propose_correction: failed: La proposition ne change pas le motif");
+        let line = super::worker_trace(
+            "propose_correction",
+            false,
+            "La proposition ne change pas le motif",
+        );
+        assert_eq!(
+            line,
+            "Worker propose_correction: failed: La proposition ne change pas le motif"
+        );
         assert!(super::worker_trace("open_project", true, "").ends_with("completed"));
     }
 
@@ -249,8 +1044,15 @@ mod tests {
     fn stderr_drain_reads_everything_and_keeps_the_tail() {
         let text = super::drain_bounded(&b"abcdefghijklmnopqrstuvwxyz"[..], 4);
         assert_eq!(text, "wxyz");
-        let mut child = super::Command::new("python3").args(["-c", "import sys; sys.stderr.write('x'*200000); sys.stdout.write('ok\\n')"])
-            .stdout(super::Stdio::piped()).stderr(super::Stdio::piped()).spawn().unwrap();
+        let mut child = super::Command::new("python3")
+            .args([
+                "-c",
+                "import sys; sys.stderr.write('x'*200000); sys.stdout.write('ok\\n')",
+            ])
+            .stdout(super::Stdio::piped())
+            .stderr(super::Stdio::piped())
+            .spawn()
+            .unwrap();
         let stderr = child.stderr.take().unwrap();
         let reader = std::thread::spawn(move || super::drain_bounded(stderr, 1024));
         let mut stdout = String::new();
@@ -277,10 +1079,12 @@ mod tests {
         let resolved = super::resolve_worker(None, &binary).unwrap();
         assert!(resolved.is_file());
         assert!(resolved.ends_with("lib/acier-corten/bin/python"));
-        let missing = super::resolve_worker(Some(std::ffi::OsStr::new("/absent/python")), &binary).unwrap_err();
+        let missing = super::resolve_worker(Some(std::ffi::OsStr::new("/absent/python")), &binary)
+            .unwrap_err();
         assert!(missing.contains("introuvable"));
         assert!(missing.contains(".venv"));
-        let elsewhere = std::env::temp_dir().join(format!("acier-worker-bare-{}", std::process::id()));
+        let elsewhere =
+            std::env::temp_dir().join(format!("acier-worker-bare-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&elsewhere);
         let bare = elsewhere.join("bin/app");
         std::fs::create_dir_all(bare.parent().unwrap()).unwrap();
@@ -294,23 +1098,43 @@ mod tests {
 
     #[test]
     fn ipc_failure_reaps_the_child() {
-        let mut child = super::Command::new("sleep").arg("30").stdin(super::Stdio::null()).spawn().unwrap();
+        let mut child = super::Command::new("sleep")
+            .arg("30")
+            .stdin(super::Stdio::null())
+            .spawn()
+            .unwrap();
         let pid = child.id();
         super::reap(&mut child);
-        let probe = super::Command::new("kill").args(["-0", &pid.to_string()])
-            .stdout(super::Stdio::null()).stderr(super::Stdio::null()).status().unwrap();
+        let probe = super::Command::new("kill")
+            .args(["-0", &pid.to_string()])
+            .stdout(super::Stdio::null())
+            .stderr(super::Stdio::null())
+            .status()
+            .unwrap();
         assert!(!probe.success());
     }
 
     fn scripted_exchange(script: &str) -> Result<serde_json::Value, String> {
-        let mut child = super::Command::new("python3").args(["-c", script])
-            .stdin(super::Stdio::piped()).stdout(super::Stdio::piped()).stderr(super::Stdio::piped()).spawn().unwrap();
-        super::exchange(&mut child, &serde_json::json!({"operation":"analyze"}), |_| {})
+        let mut child = super::Command::new("python3")
+            .args(["-c", script])
+            .stdin(super::Stdio::piped())
+            .stdout(super::Stdio::piped())
+            .stderr(super::Stdio::piped())
+            .spawn()
+            .unwrap();
+        super::exchange(
+            &mut child,
+            &serde_json::json!({"operation":"analyze"}),
+            |_| {},
+        )
     }
 
     #[test]
     fn raw_crash_output_is_not_a_public_error() {
-        let error = scripted_exchange("import sys; sys.stdin.readline(); sys.stderr.write('secret-sentinel'); sys.exit(3)").unwrap_err();
+        let error = scripted_exchange(
+            "import sys; sys.stdin.readline(); sys.stderr.write('secret-sentinel'); sys.exit(3)",
+        )
+        .unwrap_err();
         let data: serde_json::Value = serde_json::from_str(&error).unwrap();
         assert_eq!(data["code"], "worker_terminated");
         assert_eq!(data["operation"], "analyze");
@@ -320,7 +1144,10 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn sigkill_without_json_is_reported_by_the_parent() {
-        let error = scripted_exchange("import sys, os, signal; sys.stdin.readline(); os.kill(os.getpid(), signal.SIGKILL)").unwrap_err();
+        let error = scripted_exchange(
+            "import sys, os, signal; sys.stdin.readline(); os.kill(os.getpid(), signal.SIGKILL)",
+        )
+        .unwrap_err();
         let data: serde_json::Value = serde_json::from_str(&error).unwrap();
         assert_eq!(data["code"], "worker_terminated");
     }
@@ -342,11 +1169,19 @@ mod tests {
 
     #[test]
     fn missing_input_pipe_is_structured_and_reaps_the_child() {
-        let mut child = super::Command::new("sleep").arg("30").stdin(super::Stdio::null()).spawn().unwrap();
-        let error = super::exchange(&mut child, &serde_json::json!({"operation":"analyze"}), |_| {}).unwrap_err();
+        let mut child = super::Command::new("sleep")
+            .arg("30")
+            .stdin(super::Stdio::null())
+            .spawn()
+            .unwrap();
+        let error = super::exchange(
+            &mut child,
+            &serde_json::json!({"operation":"analyze"}),
+            |_| {},
+        )
+        .unwrap_err();
         let data: serde_json::Value = serde_json::from_str(&error).unwrap();
         assert_eq!(data["code"], "worker_io");
         assert!(child.try_wait().unwrap().is_some());
     }
-
 }

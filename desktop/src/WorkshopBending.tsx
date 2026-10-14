@@ -1,3 +1,6 @@
+import { copyText, downloadText } from './services/browserFiles';
+import { errorMessage } from './actionableError';
+import { preferencesStorage } from './services/preferencesStore';
 import { ActionIcon, IconButton } from './ActionIcon';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -20,11 +23,14 @@ import {
   bendingStudyNote,
   emptyBendingStudy,
   readStudyDraft,
+  parseBendingStudy,
   serializeStudyDraft,
   studyStorageKey,
   type BendingStudy,
 } from './bendingStudy';
 import './workshopBending.css';
+import { savedBending, type BendingProject } from './bendingDossier';
+import { useBendingDossier } from './hooks/useBendingDossier';
 
 const fmt = (v: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(v);
 function BendingViewport({ data, spec, progress }: { data: ViewData; spec: BendSpec; progress: number }) {
@@ -70,7 +76,7 @@ function BendingViewport({ data, spec, progress }: { data: ViewData; spec: BendS
       controls.enableDamping = false;
       let appearance;
       try {
-        appearance = parseAppearance(localStorage.getItem(appearanceKey));
+        appearance = parseAppearance(preferencesStorage.getItem(appearanceKey));
       } catch {
         appearance = defaultAppearance;
       }
@@ -205,21 +211,33 @@ export default function WorkshopBending({
   data,
   materialName,
   onClose,
+  project,
 }: {
   data: ViewData;
   materialName: string;
   onClose: () => void;
+  project?: BendingProject;
 }) {
+  const stored = savedBending(data, project);
+  const dossier = useBendingDossier(data, project);
   const dialog = useRef<HTMLDialogElement>(null),
-    [spec, setSpec] = useState(() => defaultBend(data));
+    [spec, setSpec] = useState(() => (stored ? { ...stored.spec } : defaultBend(data)));
   const [stage, setStage] = useState(1),
     [playing, setPlaying] = useState(false),
-    [repeat, setRepeat] = useState(false),
+    [repeat, setRepeat] = useState(stored?.repeat ?? false),
     [message, setMessage] = useState('');
   const storageKey = studyStorageKey(data);
-  const [studyDraft, setStudyDraft] = useState(() => {
+  const legacyRaw = useRef(dossier.local.raw);
+  const [studyDraft, setStudyDraft] = useState<{ study: BendingStudy; message: string }>(() => {
+    if (project)
+      return {
+        study: stored ? parseBendingStudy(stored.study) : emptyBendingStudy(),
+        message: stored
+          ? 'Pliage enregistré dans le projet.'
+          : 'Enregistrez le pliage pour le conserver dans le projet.',
+      };
     try {
-      const saved = storageKey ? localStorage.getItem(storageKey) : null;
+      const saved = storageKey ? preferencesStorage.getItem(storageKey) : null;
       return {
         study: readStudyDraft(saved),
         message: saved
@@ -231,12 +249,12 @@ export default function WorkshopBending({
     } catch {
       return {
         study: emptyBendingStudy(),
-        message:
-          'Le dossier local est illisible ou indisponible. Il n’a pas été remplacé ; une nouvelle saisie tentera de l’enregistrer.',
+        message: 'Le dossier local est illisible ou indisponible. Il reste conservé.',
       };
     }
   });
   function editStudy(study: BendingStudy) {
+    dossier.edited();
     const contextKeys = [
       'materialCurve',
       'grade',
@@ -257,9 +275,14 @@ export default function WorkshopBending({
     ] as const;
     if (contextKeys.some((key) => study[key] !== studyDraft.study[key])) study = { ...study, limitsApplicable: false };
     let message = 'Dossier disponible dans cette fenêtre ; aucune révision enregistrée.';
-    if (storageKey) {
+    if (project) {
+      message = 'Saisie à enregistrer dans le projet.';
+    } else if (storageKey && !dossier.local.issue) {
       try {
-        localStorage.setItem(storageKey, serializeStudyDraft(study));
+        if (preferencesStorage.getItem(storageKey) !== legacyRaw.current) throw Error('Local copy changed');
+        const next = serializeStudyDraft(study);
+        preferencesStorage.setItem(storageKey, next);
+        legacyRaw.current = next;
         message = 'Dossier enregistré localement pour cette révision du panneau.';
       } catch {
         message = 'Cette saisie n’a pas été enregistrée : vérifiez les valeurs ou la disponibilité du stockage local.';
@@ -301,7 +324,12 @@ export default function WorkshopBending({
     if (stage >= duration) setPlaying(false);
   }, [stage, duration]);
   function edit(key: keyof BendSpec, value: BendSpec[keyof BendSpec]) {
-    setStudyDraft((d) => ({ ...d, study: { ...d.study, limitsApplicable: false } }));
+    dossier.edited();
+    setStudyDraft((d) => ({
+      ...d,
+      message: project ? 'Pliage à enregistrer.' : d.message,
+      study: { ...d.study, limitsApplicable: false },
+    }));
     setPlaying(false);
     setMessage('');
     setSpec((s) => ({ ...s, [key]: value }));
@@ -340,20 +368,19 @@ export default function WorkshopBending({
   }
   async function copy() {
     try {
-      await navigator.clipboard.writeText(note());
+      await copyText(note());
       setMessage('Fiche copiée. Vous pouvez la transmettre à l’atelier.');
     } catch {
       setMessage('Copie indisponible ; utilisez Télécharger la fiche.');
     }
   }
-  function download() {
-    const text = note(),
-      url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `pliage-atelier-panneau-${data.panel}.txt`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+  async function download() {
+    try {
+      await downloadText(note(), `pliage-atelier-panneau-${data.panel}.txt`, 'text/plain;charset=utf-8');
+      setMessage('Téléchargement proposé.');
+    } catch (error) {
+      setMessage(errorMessage(error));
+    }
   }
   return (
     <dialog
@@ -362,7 +389,7 @@ export default function WorkshopBending({
       aria-labelledby="bend-title"
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        if (!dossier.pending) onClose();
       }}
     >
       <header>
@@ -370,181 +397,240 @@ export default function WorkshopBending({
           <h2 id="bend-title">Pliage atelier</h2>
           <p>Un pli droit · aperçu géométrique sur le panneau analysé</p>
         </div>
-        <IconButton autoFocus label="Fermer" icon="close" onClick={onClose} />
+        <IconButton autoFocus label="Fermer" icon="close" disabled={dossier.pending} onClick={onClose} />
       </header>
-      <p className="bend-scope" role="note">
-        {bendingScope}
-      </p>
-      <div className="bend-workspace">
-        <section className="bend-form" aria-label="Réglages du pli">
-          <p>
-            Panneau {data.panel} · {fmt(data.width_mm)} × {fmt(data.height_mm)} mm · {fmt(data.thickness_mm)} mm
-            d’épaisseur.
-          </p>
-          <p>
-            Matière du projet : <strong>{materialName || 'non renseignée'}</strong>. La finition 3D ne renseigne pas la
-            nuance réelle.
-          </p>
-          <label>
-            Direction du pli
-            <select
-              aria-label="Direction du pli"
-              value={spec.axis}
-              onChange={(e) => {
-                const axis = e.target.value as BendSpec['axis'];
-                setStudyDraft((d) => ({ ...d, study: { ...d.study, limitsApplicable: false } }));
-                setPlaying(false);
-                setSpec((s) => ({
-                  ...s,
-                  axis,
-                  positionMm: (axis === 'vertical' ? data.width_mm : data.height_mm) / 2,
-                }));
-              }}
-            >
-              <option value="vertical">Vertical · parallèle à Y</option>
-              <option value="horizontal">Horizontal · parallèle à X</option>
-            </select>
-          </label>
-          {number(
-            'positionMm',
-            spec.axis === 'vertical' ? 'Centre du pli depuis le bord gauche' : 'Centre du pli depuis le bord inférieur',
-            'mm',
-            0,
-            setup.extent,
-          )}
-          {number('angleDeg', 'Rotation depuis le panneau à plat', '°', -150, 150)}
-          {number('radiusMm', 'Rayon intérieur cible', 'mm', 0.001)}
-          <p>
-            Le côté {spec.axis === 'vertical' ? 'droit' : 'supérieur'} se rabat. Le rayon initial est un réglage
-            d’aperçu, pas un minimum admissible. L’angle négatif plie vers −Z.
-          </p>
-          <label className="bend-check">
-            <input
-              type="checkbox"
-              checked={repeat}
-              onChange={(e) => {
-                setStudyDraft((d) => ({ ...d, study: { ...d.study, limitsApplicable: false } }));
-                setPlaying(false);
-                setRepeat(e.target.checked);
-                setStage((s) => Math.min(s, e.target.checked ? 3 : 1));
-              }}
-            />
-            Explorer pliage → dépliage → repliage
-          </label>
-          <p>
-            Le retour à plat est imposé pour explorer les formes. Il ne démontre pas qu’un redressement est possible
-            sans fissure.
-          </p>
-          {setup.errors.length > 0 && (
-            <ul className="bend-errors" role="alert">
-              {setup.errors.map((e) => (
-                <li key={e}>{e}</li>
-              ))}
-            </ul>
-          )}
-          {setup.warnings.length > 0 && (
-            <ul className="bend-warnings">
-              {setup.warnings.map((e) => (
-                <li key={e}>{e}</li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <section className="bend-preview" aria-label="Séquence de pliage">
-          {setup.valid ? (
-            <BendingViewport data={data} spec={spec} progress={progress} />
-          ) : (
-            <div className="bend-placeholder">Corrigez les réglages pour afficher le pli.</div>
-          )}
-          <label className="bend-stage">
-            Étape géométrique :{' '}
-            <strong>
-              {bendStage(stage)} · rotation {Number.isFinite(spec.angleDeg) ? fmt(spec.angleDeg * progress) : '—'}°
-            </strong>
-            <input
-              aria-label="Étape géométrique du pliage"
-              type="range"
-              min={0}
-              max={duration}
-              step={0.01}
-              value={Math.min(stage, duration)}
-              disabled={!setup.valid}
-              onChange={(e) => {
-                setPlaying(false);
-                setStage(Number(e.target.value));
-              }}
-            />
-          </label>
-          <div className="bend-actions">
-            <button
-              type="button"
-              disabled={!setup.valid}
-              onClick={() => {
-                if (!playing && stage >= duration) setStage(0);
-                setPlaying((p) => !p);
-              }}
-            >
-              <ActionIcon name={playing ? 'pause' : 'play'} />
-              {playing ? 'Pause' : 'Lire la séquence'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPlaying(false);
-                setStage(0);
-              }}
-            >
-              À plat
-            </button>
-            <button
-              type="button"
-              disabled={!setup.valid}
-              onClick={() => {
-                setPlaying(false);
-                setStage(1);
-              }}
-            >
-              Plié
-            </button>
-            {repeat && (
-              <>
-                <button
-                  type="button"
-                  disabled={!setup.valid}
-                  onClick={() => {
-                    setPlaying(false);
-                    setStage(2);
-                  }}
-                >
-                  Déplié prescrit
-                </button>
-                <button
-                  type="button"
-                  disabled={!setup.valid}
-                  onClick={() => {
-                    setPlaying(false);
-                    setStage(3);
-                  }}
-                >
-                  Replié prescrit
-                </button>
-              </>
+      <details className="bend-scope">
+        <summary>Portée de l’aperçu</summary>
+        <p>{bendingScope}</p>
+      </details>
+      <fieldset disabled={dossier.pending || !!project?.busy} className="bend-editable">
+        <div className="bend-workspace">
+          <section className="bend-form" aria-label="Réglages du pli">
+            <p>
+              Panneau {data.panel} · {fmt(data.width_mm)} × {fmt(data.height_mm)} mm · {fmt(data.thickness_mm)} mm
+              d’épaisseur.
+            </p>
+            <p>
+              Matière : <strong>{materialName || 'non renseignée'}</strong>.
+            </p>
+            <label>
+              Direction du pli
+              <select
+                aria-label="Direction du pli"
+                value={spec.axis}
+                onChange={(e) => {
+                  dossier.edited();
+                  const axis = e.target.value as BendSpec['axis'];
+                  setStudyDraft((d) => ({
+                    ...d,
+                    message: project ? 'Pliage à enregistrer.' : d.message,
+                    study: { ...d.study, limitsApplicable: false },
+                  }));
+                  setPlaying(false);
+                  setSpec((s) => ({
+                    ...s,
+                    axis,
+                    positionMm: (axis === 'vertical' ? data.width_mm : data.height_mm) / 2,
+                  }));
+                }}
+              >
+                <option value="vertical">Vertical · parallèle à Y</option>
+                <option value="horizontal">Horizontal · parallèle à X</option>
+              </select>
+            </label>
+            {number(
+              'positionMm',
+              spec.axis === 'vertical'
+                ? 'Centre du pli depuis le bord gauche'
+                : 'Centre du pli depuis le bord inférieur',
+              'mm',
+              0,
+              setup.extent,
             )}
-          </div>
-          <p>
-            Les ajours suivent le pli. Le panneau à plat, sa masse et ses fichiers SVG/DXF restent inchangés. Aucun
-            développé de fabrication n’est produit.
-          </p>
+            {number('angleDeg', 'Rotation depuis le panneau à plat', '°', -150, 150)}
+            {number('radiusMm', 'Rayon intérieur cible', 'mm', 0.001)}
+            <p>
+              Le côté {spec.axis === 'vertical' ? 'droit' : 'supérieur'} se rabat. Le rayon initial est un réglage
+              d’aperçu, pas un minimum admissible. L’angle négatif plie vers −Z.
+            </p>
+            <label className="bend-check">
+              <input
+                type="checkbox"
+                checked={repeat}
+                onChange={(e) => {
+                  dossier.edited();
+                  setStudyDraft((d) => ({
+                    ...d,
+                    message: project ? 'Pliage à enregistrer.' : d.message,
+                    study: { ...d.study, limitsApplicable: false },
+                  }));
+                  setPlaying(false);
+                  setRepeat(e.target.checked);
+                  setStage((s) => Math.min(s, e.target.checked ? 3 : 1));
+                }}
+              />
+              Explorer pliage → dépliage → repliage
+            </label>
+            <p>
+              Le retour à plat est imposé pour explorer les formes. Il ne démontre pas qu’un redressement est possible
+              sans fissure.
+            </p>
+            {setup.errors.length > 0 && (
+              <ul className="bend-errors" role="alert">
+                {setup.errors.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            )}
+            {setup.warnings.length > 0 && (
+              <ul className="bend-warnings">
+                {setup.warnings.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section className="bend-preview" aria-label="Séquence de pliage">
+            {setup.valid ? (
+              <BendingViewport data={data} spec={spec} progress={progress} />
+            ) : (
+              <div className="bend-placeholder">Corrigez les réglages pour afficher le pli.</div>
+            )}
+            <label className="bend-stage">
+              Étape géométrique :{' '}
+              <strong>
+                {bendStage(stage)} · rotation {Number.isFinite(spec.angleDeg) ? fmt(spec.angleDeg * progress) : '—'}°
+              </strong>
+              <input
+                aria-label="Étape géométrique du pliage"
+                type="range"
+                min={0}
+                max={duration}
+                step={0.01}
+                value={Math.min(stage, duration)}
+                disabled={!setup.valid}
+                onChange={(e) => {
+                  setPlaying(false);
+                  setStage(Number(e.target.value));
+                }}
+              />
+            </label>
+            <div className="bend-actions">
+              <button
+                type="button"
+                disabled={!setup.valid}
+                onClick={() => {
+                  if (!playing && stage >= duration) setStage(0);
+                  setPlaying((p) => !p);
+                }}
+              >
+                <ActionIcon name={playing ? 'pause' : 'play'} />
+                {playing ? 'Pause' : 'Lire la séquence'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPlaying(false);
+                  setStage(0);
+                }}
+              >
+                À plat
+              </button>
+              <button
+                type="button"
+                disabled={!setup.valid}
+                onClick={() => {
+                  setPlaying(false);
+                  setStage(1);
+                }}
+              >
+                Plié
+              </button>
+              {repeat && (
+                <>
+                  <button
+                    type="button"
+                    disabled={!setup.valid}
+                    onClick={() => {
+                      setPlaying(false);
+                      setStage(2);
+                    }}
+                  >
+                    Déplié prescrit
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!setup.valid}
+                    onClick={() => {
+                      setPlaying(false);
+                      setStage(3);
+                    }}
+                  >
+                    Replié prescrit
+                  </button>
+                </>
+              )}
+            </div>
+            <p>
+              Les ajours suivent le pli. Le panneau à plat, sa masse et ses fichiers SVG/DXF restent inchangés. Aucun
+              développé de fabrication n’est produit.
+            </p>
+          </section>
+        </div>
+        <BendingStudyForm
+          data={data}
+          spec={spec}
+          repeat={repeat}
+          study={studyDraft.study}
+          onChange={editStudy}
+          storageMessage={studyDraft.message}
+        />
+      </fieldset>
+      {project && (
+        <section aria-label="Enregistrement du pliage" className="bend-save">
+          <button
+            type="button"
+            disabled={dossier.locked || !setup.valid}
+            onClick={async () => {
+              if (await dossier.save(spec, repeat, studyDraft.study))
+                setStudyDraft((d) => ({ ...d, message: 'Pliage enregistré dans le projet.' }));
+            }}
+          >
+            <ActionIcon name="save" />
+            Enregistrer le pliage
+          </button>
+          {dossier.saved && !dossier.conflicted && <p role="status">Pliage enregistré.</p>}
+          {dossier.conflicted && (
+            <p role="alert">Le projet a changé. Votre saisie reste affichée ; rouvrez le pliage avant d’enregistrer.</p>
+          )}
+          {project.unsaved && <p role="status">Enregistrez les réglages du panneau avant le pliage.</p>}
+          {dossier.local.study && (
+            <details>
+              <summary>Ancienne copie locale</summary>
+              <p>
+                Reprendre ses références pour ce pli. Les limites seront à confirmer ; la copie originale sera
+                conservée.
+              </p>
+              <button
+                type="button"
+                disabled={dossier.locked || !setup.valid}
+                onClick={async () => {
+                  if (await dossier.save(spec, repeat, studyDraft.study, true))
+                    setStudyDraft({
+                      study: dossier.local.study!,
+                      message: 'Copie locale reprise et conservée dans le projet.',
+                    });
+                }}
+              >
+                <ActionIcon name="copy" />
+                Reprendre et enregistrer
+              </button>
+            </details>
+          )}
+          {dossier.local.issue && <p role="status">{dossier.local.issue}</p>}
+          {dossier.issue && <p role="alert">{dossier.issue}</p>}
         </section>
-      </div>
-      <BendingStudyForm
-        data={data}
-        spec={spec}
-        repeat={repeat}
-        study={studyDraft.study}
-        onChange={editStudy}
-        storageMessage={studyDraft.message}
-      />
+      )}
       <details className="bend-validation">
         <summary>Ce qu’il faut vérifier pour plier sans casser</summary>
         <p>
@@ -560,7 +646,7 @@ export default function WorkshopBending({
       <footer>
         <button type="button" disabled={!setup.valid} onClick={() => void copy()}>
           <ActionIcon name="copy" />
-          Copier la fiche pour Oxymax
+          Copier la fiche
         </button>
         <button type="button" disabled={!setup.valid} onClick={download}>
           <ActionIcon name="download" />

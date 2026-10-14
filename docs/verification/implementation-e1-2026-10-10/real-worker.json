@@ -1,0 +1,25 @@
+{
+  "real_worker": true,
+  "operation": "open_project",
+  "requests_direct": 3,
+  "requests_effect": 3,
+  "progress_events": 3,
+  "subscriptions": 1,
+  "released": 1,
+  "snapshot_equal": true,
+  "timings_ms": {
+    "direct": [
+      641.1906319999999,
+      611.7640710000001,
+      588.0941439999997
+    ],
+    "effect": [
+      589.3732960000002,
+      597.2495309999999,
+      583.0811169999997
+    ]
+  },
+  "payload_bytes": 3644,
+  "solvers_run": false,
+  "timing_scope": "three sequential Python process launches per path; descriptive sample, no performance gain asserted"
+}

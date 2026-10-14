@@ -1,0 +1,11 @@
+{
+  "sha256": {
+    "desktop/scripts/check-service-boundaries.mjs": "a64287495cdefc3ab212f82c8710fa3377db80eeee1874eb156c8865bbdc9abf",
+    "desktop/scripts/check-worker-operations.mjs": "36002ed6314212ca5a920ba2ef3707c00013c20ebe462dab37d283a486f5111a",
+    "desktop/scripts/worker-operation-inventory.py": "2c2f73c12a9e987954782e99f8bea56794d111df5f3bf70ee0ab5808b4b9f8c1",
+    "desktop/tests/serviceBoundaries.test.mjs": "5bad464aa444f5897604f239608549f0a93c71f1567e004d8b640c3a43a74c94",
+    ".github/workflows/ci.yml": "e8946b5f224ee8b2c3dd76bf40451fded28aa9246bb70f2db435228671502552",
+    "desktop/package.json": "3cfd0ce3cb1cfe3f04654b717fdf7be38019640df96e0a4ea5521d0040e0b330"
+  },
+  "scope": "policy and local CI configuration; separate from the native UI receipt"
+}

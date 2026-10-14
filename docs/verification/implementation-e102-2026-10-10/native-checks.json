@@ -1,0 +1,22 @@
+{
+  "native": true,
+  "physical_fields": [
+    "Largeur / panneau 200 mm",
+    "Hauteur 300 mm",
+    "\u00c9paisseur 3 mm",
+    "source",
+    "Analyser la g\u00e9om\u00e9trie \u2192"
+  ],
+  "worker_operations_completed": [
+    "doctor",
+    "list_drafts",
+    "open_project",
+    "view_3d"
+  ],
+  "binary_sha256": "104ca261229850024b36a2a4445291811ad01f186dde91b836ca87b132b13849",
+  "ui_process_id": 1909649,
+  "window_id": 10485763,
+  "scope": "real Tauri reads through Effect + operation-specific Schema; AT-SPI checks and direct X11 window screenshot",
+  "platform": "Linux x86_64 / XWayland, GDK_BACKEND=x11, GDK_SCALE=1",
+  "solvers_run": false
+}

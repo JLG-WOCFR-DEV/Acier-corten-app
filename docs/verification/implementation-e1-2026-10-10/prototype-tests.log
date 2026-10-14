@@ -1,0 +1,15 @@
+✔ project contract retains historical JSON fields and rejects incompatible physical data (5.669028ms)
+✔ managed runtime releases an acquired subscription exactly once (2.002189ms)
+✔ subscription acquired after close is finalized; remount keeps its own scope (1.4103ms)
+✔ frontend interruption leaves physical operation locked until its real settlement (4.290891ms)
+✔ closing an active session still dispatches native cancellation once (1.234426ms)
+✔ invalid request is refused before IPC and business error preserves actionable envelope (1.028677ms)
+✔ malformed response is not accepted as a worker success and is never retried (0.410297ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 340.944837

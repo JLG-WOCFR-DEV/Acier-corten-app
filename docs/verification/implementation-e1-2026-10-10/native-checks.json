@@ -1,0 +1,20 @@
+{
+  "native": true,
+  "project": "/tmp/acier-r0-native/project",
+  "physical_fields": [
+    "Largeur / panneau 200 mm",
+    "Hauteur 300 mm",
+    "\u00c9paisseur 3 mm",
+    "source"
+  ],
+  "worker_operations_completed": [
+    "doctor",
+    "list_drafts",
+    "open_project"
+  ],
+  "binary_sha256": "0b00c442eb4d92d4e026d9656efe4fe05c34ec2497273208be7fdcb80d6ebc93",
+  "ui_process_id": 1790373,
+  "scope": "real Tauri open_project through useWorker / Effect service; field values checked through AT-SPI",
+  "platform": "Linux x86_64 / XWayland, GDK_SCALE=1, repository launcher",
+  "solvers_run": false
+}

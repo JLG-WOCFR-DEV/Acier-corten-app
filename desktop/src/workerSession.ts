@@ -1,6 +1,9 @@
 /** Single native worker with a mount generation and synchronous request lock. */
 export type WorkerData = Record<string, any>;
 export type WorkerTransport = {
+  mount?: () => void;
+  dispose?: () => void;
+  reportCleanup?: (error: unknown) => void;
   request: (payload: WorkerData) => Promise<WorkerData>;
   cancel: () => Promise<unknown>;
   listen: (receive: (data: WorkerData) => void) => Promise<() => void>;
@@ -28,9 +31,10 @@ export function createWorkerSession<Context>(transport: WorkerTransport, callbac
     if (mounted) return;
     mounted = true;
     const token = ++generation;
+    transport.mount?.();
     void transport
       .listen((data) => {
-        if (alive(token) && active) callbacks.progress(data);
+        if (alive(token) && active && callbacks.current(active.context)) callbacks.progress(data);
       })
       .then((stop) => {
         if (!alive(token)) stop();
@@ -41,25 +45,33 @@ export function createWorkerSession<Context>(transport: WorkerTransport, callbac
       });
   }
   async function cancel() {
-    if (!active || active.cancelling) return;
+    if (!active) return { status: 'already_finished' };
+    if (active.cancelling) return { status: 'already_requested' };
     const task = active;
     task.cancelling = true;
+    const current = () => alive(task.generation) && active === task && callbacks.current(task.context);
     try {
-      return await transport.cancel();
+      const ack = await transport.cancel();
+      return current() ? ack : { status: 'stale_acknowledgement' };
     } catch (error) {
       task.cancelling = false;
+      if (!current()) {
+        transport.reportCleanup?.(error);
+        return { status: 'stale_acknowledgement' };
+      }
       throw error;
     }
   }
   function dispose() {
     // Cancellation is a request, not a guarantee of rollback. A late response
     // after unmount is ignored; persisted state is re-read on the next mount.
-    if (active) void cancel().catch(() => {});
+    if (active) void cancel().catch((error) => transport.reportCleanup?.(error));
     mounted = false;
     generation++;
     active = null;
     unsubscribe?.();
     unsubscribe = null;
+    transport.dispose?.();
   }
   async function run(payload: WorkerData, background = false): Promise<WorkerData | undefined> {
     if (!mounted || active) {

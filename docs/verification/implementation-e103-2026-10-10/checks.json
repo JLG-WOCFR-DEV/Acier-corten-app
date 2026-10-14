@@ -1,0 +1,26 @@
+{
+  "task": "E1.03",
+  "node_tests_passed": 276,
+  "correlation_tests_passed": 9,
+  "rust_tests_passed": 19,
+  "strict_mode_browser_checks_passed": 23,
+  "native_checks_passed": 7,
+  "native_ui_tested": true,
+  "source_receipt_verified": true,
+  "binary_sha256": "90c7417d17ae1cf60187d080784e386147b55eed1496f640de8aff1a1c324e16",
+  "source_commit": "61b8fd237b3b61475a5287f9bbe1f371831e990e",
+  "solvers_run": false,
+  "independent_agent_review_performed": false,
+  "delivery": [
+    "shared correlated driver, versioned Tauri envelopes, request and mount identity checked",
+    "native cancellation fenced by request ID; refusal preserves busy and physical lock",
+    "pre-start cancellation recorded before spawning; close rejects queued starts; bounded completion/intent metadata",
+    "RAII child reaping before native slot release; late cancellation outcomes suppressed after selection changes"
+  ],
+  "limits": [
+    "CorrectionOverlay still uses the transitional legacy request path until E1.04",
+    "other non-worker invoke/dialog/fetch/storage boundaries remain E1.05\u2013E1.06",
+    "native refusal is fault-injected; actual SIGINT tested on an isolated process in Rust; no solver campaign",
+    "frontend interruption does not promise rollback of Python writes; native recipe on Linux x86_64/XWayland"
+  ]
+}

@@ -1,0 +1,228 @@
+import { Schema } from 'effect';
+import {
+  boundedText,
+  finite,
+  integer,
+  natural,
+  nonnegative,
+  nullable,
+  optional,
+  panel,
+  point,
+  positive,
+  record,
+  Settings,
+  sha256,
+  text,
+} from './primitives.ts';
+
+export const geometryStatus = Schema.Literals(['rejected', 'review_required', 'checked_in_supported_scope']);
+export const manufacturingStatus = Schema.Literal('not_evaluated_supplier_profile_unconfirmed');
+export const Finding = record({
+  code: text,
+  severity: Schema.Literals(['error', 'warning', 'info']),
+  message: text,
+  position_mm: optional(nullable(point)),
+});
+export const Metrics = record({
+  metal_area_mm2: nonnegative,
+  open_area_percent: finite.check(Schema.isBetween({ minimum: 0, maximum: 100 })),
+  mass_kg: nonnegative,
+  centroid_mm: optional(nullable(point)),
+  cut_length_mm: nonnegative,
+  metal_components: natural,
+  holes: natural,
+  closed_cut_contours: optional(natural),
+});
+export const Roundtrip = record({
+  passed: Schema.Boolean,
+  symmetric_difference_mm2: nonnegative,
+  boundary_deviation_mm: nonnegative,
+  tolerance_mm: positive,
+  topology_before: Schema.Tuple([natural, natural]),
+  topology_after: Schema.Tuple([natural, natural]),
+});
+export const geometryFields = {
+  geometry_status: geometryStatus,
+  manufacturing_status: manufacturingStatus,
+  mechanical_status: Schema.Literal('not_evaluated'),
+  metrics: Metrics,
+  findings: Schema.Array(Finding),
+  limitations: Schema.Array(Schema.String),
+};
+export const GeometryAnalysis = record(geometryFields);
+export const PanelReport = record({
+  ...geometryFields,
+  index: panel,
+  preview_svg: text,
+  report_path: Schema.String,
+  dxf_roundtrip: optional(Roundtrip),
+  dxf_file: optional(text),
+  dxf_sha256: optional(sha256),
+  export_purpose: optional(Schema.Literal('review_only_not_approved_for_manufacturing')),
+});
+
+export const Bridge = Schema.Struct({
+  start: point,
+  end: point,
+  width_mm: positive,
+  center: optional(point),
+  radius_mm: optional(positive),
+  amount_mm: optional(positive),
+});
+export const Thicken = Schema.Struct({
+  center: point,
+  radius_mm: positive,
+  amount_mm: positive,
+  start: optional(point),
+  end: optional(point),
+  width_mm: optional(positive),
+});
+export const RemoveHole = Schema.Struct({
+  center: point,
+  start: optional(point),
+  end: optional(point),
+  width_mm: optional(positive),
+  radius_mm: optional(positive),
+  amount_mm: optional(positive),
+});
+export const Simplify = Schema.Struct({ tolerance_mm: positive });
+export const BridgeGroup = Schema.Struct({
+  bridges: Schema.Array(Bridge).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
+});
+export const correctionFields = {
+  bridge: Bridge,
+  thicken: Thicken,
+  remove_hole: RemoveHole,
+  simplify_contours: Simplify,
+  bridge_group: BridgeGroup,
+};
+export const correction = Schema.Literals(['bridge', 'thicken', 'remove_hole', 'simplify_contours', 'bridge_group']);
+export const CorrectionParameters = Schema.Union([Bridge, Thicken, RemoveHole, Simplify, BridgeGroup]);
+
+const changeMetrics = record({
+  boundary_deviation_mm: nonnegative,
+  vertices_before: natural,
+  vertices_after: natural,
+  difference_fraction_of_metal: nonnegative,
+});
+const previewFields = {
+  schema_version: Schema.Literal(1),
+  base_revision: text,
+  change_metrics: changeMetrics,
+  panel,
+  difference_area_mm2: nonnegative,
+  added_metal_mm2: nonnegative,
+  removed_metal_mm2: nonnegative,
+  before: GeometryAnalysis,
+  after: GeometryAnalysis,
+  preview_svg: text,
+  added_svg: Schema.String,
+  removed_svg: Schema.String,
+};
+const variants = <F extends Schema.Struct.Fields>(fields: F) =>
+  Schema.Union([
+    record({ ...fields, operation: Schema.Literal('bridge'), parameters: Bridge }),
+    record({ ...fields, operation: Schema.Literal('thicken'), parameters: Thicken }),
+    record({ ...fields, operation: Schema.Literal('remove_hole'), parameters: RemoveHole }),
+    record({ ...fields, operation: Schema.Literal('simplify_contours'), parameters: Simplify }),
+    record({ ...fields, operation: Schema.Literal('bridge_group'), parameters: BridgeGroup }),
+  ]);
+export const CorrectionPreview = variants({
+  ...previewFields,
+  purpose: Schema.Literal('transient_preview_not_a_revision'),
+  persisted: Schema.Literal(false),
+});
+export const CorrectionProposal = variants({
+  ...previewFields,
+  id: text,
+  base_source_sha256: sha256,
+  geometry_sha256: sha256,
+  purpose: Schema.Literal('proposal_only_not_applied'),
+});
+
+export const CuttingSpec = Schema.Struct({
+  width_mm: positive,
+  height_mm: positive,
+  thickness_mm: positive,
+  bridge_mm: positive,
+  hole_mm: positive,
+  border_mm: positive,
+  tolerance_mm: positive,
+  process: Schema.Literals(['laser', 'plasma', 'to_confirm']),
+  material: text.check(Schema.isMaxLength(120)),
+  supplier: text.check(Schema.isMaxLength(120)),
+}).check(
+  Schema.makeFilter(
+    (value) =>
+      Math.max(value.bridge_mm, value.hole_mm, value.border_mm) * 2 < Math.min(value.width_mm, value.height_mm) &&
+      value.tolerance_mm <= Math.min(value.width_mm, value.height_mm) / 100,
+  ),
+);
+export const SvgText = text.check(Schema.makeFilter((value) => new TextEncoder().encode(value).length <= 300_000));
+export const SvgCheck = record({
+  ...geometryFields,
+  preview_svg: SvgText,
+  source_sha256: sha256,
+  settings: Settings,
+  spec: CuttingSpec,
+});
+export const CuttingResume = record({
+  svg: SvgText,
+  spec: CuttingSpec,
+  description: boundedText(2000),
+  saved_prompt: text,
+  revision: text,
+  settings_changed: Schema.Boolean,
+  source_changed: Schema.Boolean,
+});
+
+export const PatternParameters = Schema.Struct({
+  kind: Schema.Literals(['rounds', 'slots', 'foliage']),
+  margin_mm: positive,
+  pitch_mm: positive,
+  orientation_deg: finite.check(Schema.isBetween({ minimum: 0, maximum: 180 })),
+  columns: integer,
+  rows: integer,
+  radius_mm: optional(positive),
+  slot_length_mm: optional(nonnegative),
+  motif: optional(nullable(Schema.Literals(['leaves', 'fronds']))),
+  leaf_length_mm: optional(nullable(positive)),
+  leaf_width_mm: optional(nullable(positive)),
+  row_pitch_mm: optional(nullable(positive)),
+  stagger: optional(Schema.Boolean),
+  gradient: optional(
+    Schema.Struct({
+      enabled: Schema.Boolean,
+      axis: optional(nullable(Schema.Literals(['x', 'y']))),
+      radius_min_mm: optional(positive),
+      radius_max_mm: optional(positive),
+      scale_min: optional(positive),
+      scale_max: optional(positive),
+    }),
+  ),
+  generator_version: optional(Schema.Literal(1)),
+  rule: optional(Schema.Literal('provisional_workshop')),
+}).check(
+  Schema.makeFilter((value) => {
+    const gradient = value.gradient;
+    if (gradient?.enabled && gradient.axis == null) return false;
+    if (value.kind === 'foliage')
+      return (
+        value.motif != null &&
+        value.leaf_length_mm != null &&
+        value.leaf_width_mm != null &&
+        value.row_pitch_mm != null &&
+        (!gradient?.enabled ||
+          (gradient.scale_min != null && gradient.scale_max != null && gradient.scale_max >= gradient.scale_min))
+      );
+    return (
+      (value.kind !== 'slots' || value.slot_length_mm != null) &&
+      (gradient?.enabled
+        ? gradient.radius_min_mm != null &&
+          gradient.radius_max_mm != null &&
+          gradient.radius_max_mm >= gradient.radius_min_mm
+        : value.radius_mm != null)
+    );
+  }),
+);

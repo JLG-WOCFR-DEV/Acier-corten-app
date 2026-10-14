@@ -1,6 +1,6 @@
 import type { ViewData } from '../plateGeometry';
 import { lazy, Suspense, useState } from 'react';
-import { open } from '@tauri-apps/plugin-dialog';
+import { openDialog as open } from '../services/desktopService';
 
 import type { SharedCamera } from '../Plate3D';
 import { defaultThicknesses, variantMetric, thicknessErrors, comparisonMatches } from '../variantForm';

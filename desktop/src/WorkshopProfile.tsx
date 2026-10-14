@@ -1,81 +1,415 @@
-import {useEffect,useRef,useState} from 'react';
-import {errorMessage} from './actionableError';
-import {changeWorkshopRule,readWorkshopDraft,workshopDraftKey,type WorkshopState,type WorkshopProfile as Profile,type WorkshopRule} from './workshopForm';
+import IssueNotice from './IssueNotice';
+import { preferencesStorage } from './services/preferencesStore';
+import { useEffect, useRef, useState } from 'react';
+import { errorMessage, operationIssue } from './actionableError';
+import {
+  changeWorkshopRule,
+  changeWorkshopMeasurement,
+  enableNumericWorkshop,
+  numericWorkshopKeys,
+  workshopInputsValid,
+  workshopMeasurementValid,
+  readWorkshopDraft,
+  workshopDraftKey,
+  type WorkshopState,
+  type WorkshopProfile as Profile,
+  type WorkshopRule,
+} from './workshopForm';
 import './workshopProfile.css';
-type Data=Record<string,any>;
-export default function WorkshopProfile({path,perform,onClose,error}:{path:string;perform:(payload:Data)=>Promise<Data|undefined>;onClose:()=>void;error?:string}){
- const dialog=useRef<HTMLDialogElement>(null),alive=useRef(true),raw=useRef<string|null>(null);
- const nameInput=useRef<HTMLInputElement>(null),returnToName=useRef(false);
- const [saved,setSaved]=useState<WorkshopState|null>(null),[profile,setProfile]=useState<Profile|null>(null);
- const [pending,setPending]=useState<ReturnType<typeof readWorkshopDraft>>(null),[unreadable,setUnreadable]=useState(false);
- const [busy,setBusy]=useState(false),[issue,setIssue]=useState(''),[notice,setNotice]=useState('');
- const key=workshopDraftKey(path),dirty=!!saved&&JSON.stringify(profile)!==JSON.stringify(saved.profile);
- useEffect(()=>{
-  alive.current=true;const previous=document.activeElement as HTMLElement|null;dialog.current?.showModal();
-  void load();return()=>{alive.current=false;dialog.current?.close();previous?.focus();};
- },[]);
- useEffect(()=>{if(returnToName.current&&!busy&&!pending&&!unreadable){returnToName.current=false;nameInput.current?.focus();}},[busy,pending,unreadable,profile]);
- async function load(){
-  setBusy(true);setIssue('');
-  const response=await perform({operation:'load_workshop_profile',path}) as WorkshopState|undefined;
-  if(!alive.current)return;
-  if(response){
-   setSaved(response);setProfile(response.profile);setPending(null);setUnreadable(false);
-   try{raw.current=localStorage.getItem(key);const draft=readWorkshopDraft(raw.current,response.fields);
-    if(draft&&JSON.stringify(draft.profile)!==JSON.stringify(response.profile))setPending(draft);
-   }catch(e){setUnreadable(true);setIssue(errorMessage(e));}
-  }else setIssue('Profil non chargé. Le fichier existant reste conservé.');
-  setBusy(false);
- }
- function edit(next:Profile){
-  setProfile(next);setNotice('');
-  try{
-   if(localStorage.getItem(key)!==raw.current)throw Error('Une autre fenêtre a changé la copie locale. Votre saisie reste affichée.');
-   const nextRaw=JSON.stringify({base:saved!.etag,profile:next});localStorage.setItem(key,nextRaw);raw.current=nextRaw;setIssue('');
-  }catch(e){setIssue('Copie de récupération non enregistrée : '+errorMessage(e));}
- }
- function clearCopy(){
-  if(localStorage.getItem(key)!==raw.current)throw Error('Copie modifiée dans une autre fenêtre ; rechargez le profil.');
-  localStorage.removeItem(key);raw.current=null;
- }
- function discard(){try{clearCopy();setPending(null);setUnreadable(false);setProfile(saved!.profile);setIssue('');}catch(e){setIssue(errorMessage(e));}}
- async function save(){
-  if(!saved||!profile||busy||pending||unreadable)return;
-  setBusy(true);setIssue('');setNotice('');
-  const response=await perform({operation:'save_workshop_profile',path,expected:saved.etag,profile}) as WorkshopState|undefined;
-  if(!alive.current)return;
-  if(response){
-   returnToName.current=true;setSaved(response);setProfile(response.profile);setNotice('Profil enregistré dans le projet. Il sera joint au prochain export de revue.');
-   try{clearCopy();}catch(e){setIssue('Profil enregistré ; ancienne copie locale conservée : '+errorMessage(e));}
-  }else setIssue('Enregistrement refusé ou interrompu. Votre saisie est conservée ; rechargez en cas de conflit.');
-  setBusy(false);
- }
- const locked=busy||!!pending||unreadable;
- return <dialog ref={dialog} className="workshop-dialog" aria-labelledby="workshop-title" onCancel={e=>{e.preventDefault();if(!busy)onClose();}}>
-  <header><div><p className="eyebrow">DOSSIER DE REVUE</p><h2 id="workshop-title">Profil atelier</h2></div><button type="button" disabled={busy} onClick={onClose}>Fermer</button></header>
-  <p>Consignez les règles et leur domaine d’application, avec unités dans les valeurs. Elles ne changent pas automatiquement les contrôles géométriques, les quantités ou la matière du calcul.</p>
-  <p className="helper">Une confirmation est une déclaration sourcée de l’atelier. Elle ne qualifie ni la résistance du panneau ni ses fixations.</p>
-  {issue&&<p role="alert">{issue}{error?' '+errorMessage(error):''}</p>}{notice&&<p role="status">{notice}</p>}
-  {!saved&&<button type="button" disabled={busy} onClick={()=>void load()}>Recharger le profil</button>}
-  {saved&&profile&&<>
-   {(pending||unreadable)&&<section className="settings-recovery" aria-label="Récupération du profil atelier">
-    <p>{pending?.base===saved.etag?'Une saisie locale est à récupérer.':'La copie locale est incompatible ou le profil enregistré a changé. Elle reste consultable.'}</p>
-    <details><summary>Consulter la copie locale</summary><pre>{raw.current}</pre></details>
-    {pending?.base===saved.etag&&<button type="button" disabled={busy} onClick={()=>{returnToName.current=true;setProfile(pending.profile);setPending(null);setIssue('');}}>Restaurer la saisie</button>}
-    <button type="button" disabled={busy} onClick={discard}>Écarter cette copie locale</button>
-   </section>}
-   <form onSubmit={e=>{e.preventDefault();void save();}}>
-    <fieldset disabled={locked}><label className="field"><span>Nom de l’atelier</span><input ref={nameInput} maxLength={120} value={profile.name} onChange={e=>edit({...profile,name:e.target.value,rules:Object.fromEntries(Object.entries(profile.rules).map(([k,r])=>[k,{...r,status:'provisional'}]))})}/></label>
-    <p>{Object.values(profile.rules).filter(r=>r.status==='confirmed').length}/{Object.keys(saved.fields).length} confirmations déclarées · révision enregistrée {saved.profile.revision}</p>
-    {Object.entries(saved.fields).map(([key,label])=>{const row=profile.rules[key];const change=(field:keyof WorkshopRule,value:string)=>edit(changeWorkshopRule(profile,key,field,value));return <details key={key} className="workshop-rule"><summary>{label}<span>{row.status==='confirmed'?'Confirmation déclarée':row.value?'Provisoire':'À renseigner'}</span></summary>
-     <label className="field"><span>Valeur et domaine — {label}</span><textarea rows={3} maxLength={2000} value={row.value} onChange={e=>change('value',e.target.value)}/></label>
-     <label className="field"><span>Source — {label}</span><input maxLength={1000} value={row.source} placeholder="Document, référence ou échange identifié" onChange={e=>change('source',e.target.value)}/></label>
-     <div className="form-pair"><label className="field"><span>Date de la source — {label}</span><input type="date" value={row.date} onChange={e=>change('date',e.target.value)}/></label><label className="field"><span>Confirmée par — {label}</span><input maxLength={120} value={row.confirmed_by} onChange={e=>change('confirmed_by',e.target.value)}/></label></div>
-     <label className="field"><span>Statut — {label}</span><select value={row.status} onChange={e=>change('status',e.target.value)}><option value="provisional">Provisoire</option><option value="confirmed" disabled={![profile.name,row.value,row.source,row.date,row.confirmed_by].every(v=>v.trim())}>Confirmation déclarée par l’atelier</option></select></label>
-     <p className="helper">Modifier une valeur ou sa provenance remet la règle en provisoire.</p>
-    </details>})}</fieldset>
-    <footer><p className="helper">{dirty?'Saisie non appliquée. La copie locale permet la reprise après fermeture, sauf erreur signalée. Elle ne fait pas partie du ZIP avant enregistrement.':'Profil enregistré ; aucune modification en attente.'}</p><button type="submit" className="primary" disabled={locked||!dirty}>Enregistrer le profil</button><button type="button" disabled={busy} onClick={()=>void load()}>Recharger la version enregistrée</button>{dirty&&<button type="button" disabled={busy} onClick={discard}>Abandonner la saisie</button>}</footer>
-   </form>
-  </>}
- </dialog>;
+import { ActionIcon, IconButton } from './ActionIcon';
+type Data = Record<string, any>;
+export default function WorkshopProfile({
+  path,
+  perform,
+  onClose,
+  error,
+  initialField = 'workshop',
+}: {
+  path: string;
+  perform: (payload: Data) => Promise<Data | undefined>;
+  onClose: () => void;
+  error?: string;
+  initialField?: 'material' | 'workshop';
+}) {
+  const dialog = useRef<HTMLDialogElement>(null),
+    alive = useRef(true),
+    raw = useRef<string | null>(null);
+  const nameInput = useRef<HTMLInputElement>(null),
+    returnToName = useRef(true);
+  const materialInput = useRef<HTMLTextAreaElement>(null);
+  const [saved, setSaved] = useState<WorkshopState | null>(null),
+    [profile, setProfile] = useState<Profile | null>(null);
+  const [pending, setPending] = useState<ReturnType<typeof readWorkshopDraft>>(null),
+    [unreadable, setUnreadable] = useState(false);
+  const [busy, setBusy] = useState(false),
+    [issue, setIssue] = useState(''),
+    [notice, setNotice] = useState('');
+  const key = workshopDraftKey(path),
+    dirty = !!saved && JSON.stringify(profile) !== JSON.stringify(saved.profile);
+  useEffect(() => {
+    alive.current = true;
+    const previous = document.activeElement as HTMLElement | null;
+    dialog.current?.showModal();
+    void load();
+    return () => {
+      alive.current = false;
+      dialog.current?.close();
+      previous?.focus();
+    };
+  }, []);
+  useEffect(() => {
+    if (returnToName.current && !busy && !pending && !unreadable) {
+      returnToName.current = false;
+      (initialField === 'material' ? materialInput : nameInput).current?.focus();
+    }
+  }, [busy, pending, unreadable, profile]);
+  async function load() {
+    setBusy(true);
+    setIssue('');
+    const response = (await perform({ operation: 'load_workshop_profile', path })) as WorkshopState | undefined;
+    if (!alive.current) return;
+    if (response) {
+      setSaved(response);
+      setProfile(response.profile);
+      setPending(null);
+      setUnreadable(false);
+      try {
+        raw.current = preferencesStorage.getItem(key);
+        const draft = readWorkshopDraft(raw.current, response.fields);
+        if (draft && JSON.stringify(draft.profile) !== JSON.stringify(response.profile)) setPending(draft);
+      } catch (e) {
+        setUnreadable(true);
+        setIssue(errorMessage(e));
+      }
+    } else setIssue('Profil non chargé. Le fichier existant reste conservé.');
+    setBusy(false);
+  }
+  function edit(next: Profile) {
+    setProfile(next);
+    setNotice('');
+    try {
+      if (preferencesStorage.getItem(key) !== raw.current)
+        throw Error('Une autre fenêtre a changé la copie locale. Votre saisie reste affichée.');
+      const nextRaw = JSON.stringify({ base: saved!.etag, profile: next });
+      preferencesStorage.setItem(key, nextRaw);
+      raw.current = nextRaw;
+      setIssue('');
+    } catch (e) {
+      setIssue('Copie de récupération non enregistrée : ' + errorMessage(e));
+    }
+  }
+  function clearCopy() {
+    if (preferencesStorage.getItem(key) !== raw.current)
+      throw Error('Copie modifiée dans une autre fenêtre ; rechargez le profil.');
+    preferencesStorage.removeItem(key);
+    raw.current = null;
+  }
+  function discard() {
+    try {
+      clearCopy();
+      setPending(null);
+      setUnreadable(false);
+      setProfile(saved!.profile);
+      setIssue('');
+    } catch (e) {
+      setIssue(errorMessage(e));
+    }
+  }
+  async function save() {
+    if (!saved || !profile || busy || pending || unreadable || !workshopInputsValid(profile)) return;
+    setBusy(true);
+    setIssue('');
+    setNotice('');
+    const response = (await perform({ operation: 'save_workshop_profile', path, expected: saved.etag, profile })) as
+      WorkshopState | undefined;
+    if (!alive.current) return;
+    if (response) {
+      returnToName.current = true;
+      setSaved(response);
+      setProfile(response.profile);
+      setNotice('Profil enregistré dans le projet. Il sera joint au prochain export de revue.');
+      try {
+        clearCopy();
+      } catch (e) {
+        setIssue('Profil enregistré ; ancienne copie locale conservée : ' + errorMessage(e));
+      }
+    } else setIssue('Enregistrement refusé ou interrompu. Votre saisie est conservée ; rechargez en cas de conflit.');
+    setBusy(false);
+  }
+  const locked = busy || !!pending || unreadable;
+  return (
+    <dialog
+      ref={dialog}
+      className="workshop-dialog"
+      aria-labelledby="workshop-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) onClose();
+      }}
+    >
+      <header>
+        <div>
+          <p className="eyebrow">DOSSIER DE REVUE</p>
+          <h2 id="workshop-title">Profil atelier</h2>
+        </div>
+        <IconButton label="Fermer" icon="close" disabled={busy} onClick={onClose} />
+      </header>
+      <p>Règles déclarées pour la revue et le devis.</p>
+      <details>
+        <summary>Portée des confirmations</summary>
+        <p>
+          Les règles restent à vérifier avec l’atelier. Elles ne modifient pas les contrôles du dessin ni la matière du
+          calcul.
+        </p>
+      </details>
+      {issue && (
+        <IssueNotice
+          alert
+          issue={
+            error
+              ? operationIssue(error)
+              : saved && issue.startsWith('Profil enregistré ;')
+                ? {
+                    title: 'Copie locale conservée',
+                    consequence: 'Le profil a bien été enregistré.',
+                    next: 'Gardez la copie jusqu’à la vérification du stockage.',
+                    detail: issue,
+                  }
+                : operationIssue(issue)
+          }
+        />
+      )}
+      {notice && <p role="status">{notice}</p>}
+      {!saved && (
+        <button type="button" disabled={busy} onClick={() => void load()}>
+          Recharger le profil
+        </button>
+      )}
+      {saved && profile && (
+        <>
+          {(pending || unreadable) && (
+            <section className="settings-recovery" aria-label="Récupération du profil atelier">
+              <p>
+                {pending?.base === saved.etag
+                  ? 'Une saisie locale est à récupérer.'
+                  : 'La copie locale est incompatible ou le profil enregistré a changé. Elle reste consultable.'}
+              </p>
+              <details>
+                <summary>Consulter la copie locale</summary>
+                <pre>{raw.current}</pre>
+              </details>
+              {pending?.base === saved.etag && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    returnToName.current = true;
+                    setProfile(pending.profile);
+                    setPending(null);
+                    setIssue('');
+                  }}
+                >
+                  Restaurer la saisie
+                </button>
+              )}
+              <button type="button" disabled={busy} onClick={discard}>
+                Écarter cette copie locale
+              </button>
+            </section>
+          )}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void save();
+            }}
+          >
+            <fieldset disabled={locked}>
+              <label className="field">
+                <span>Nom de l’atelier</span>
+                <input
+                  ref={nameInput}
+                  maxLength={120}
+                  value={profile.name}
+                  onChange={(e) =>
+                    edit({
+                      ...profile,
+                      name: e.target.value,
+                      rules: Object.fromEntries(
+                        Object.entries(profile.rules).map(([k, r]) => [k, { ...r, status: 'provisional' }]),
+                      ),
+                    })
+                  }
+                />
+              </label>
+              <p>
+                {Object.values(profile.rules).filter((r) => r.status === 'confirmed').length}/
+                {Object.keys(saved.fields).length} confirmations déclarées · révision enregistrée{' '}
+                {saved.profile.revision}
+              </p>
+              {profile.schema_version === 2 && (
+                <>
+                  <button type="button" disabled={locked} onClick={() => edit(enableNumericWorkshop(profile))}>
+                    <ActionIcon name="measure" />
+                    Renseigner les seuils chiffrés
+                  </button>
+                  <p className="helper">
+                    Les confirmations des seuils seront à reprendre. L’ancien profil restera dans l’historique après
+                    enregistrement.
+                  </p>
+                </>
+              )}
+              {Object.entries(saved.fields).map(([key, label]) => {
+                const row = profile.rules[key];
+                const change = (field: keyof WorkshopRule, value: string) =>
+                  edit(changeWorkshopRule(profile, key, field, value));
+                return (
+                  <details
+                    key={key}
+                    className="workshop-rule"
+                    open={initialField === 'material' && key === 'material' ? true : undefined}
+                  >
+                    <summary>
+                      {label}
+                      <span>
+                        {row.status === 'confirmed'
+                          ? 'Confirmation déclarée'
+                          : row.value || row.measurement
+                            ? 'Provisoire'
+                            : 'À renseigner'}
+                      </span>
+                    </summary>
+                    {profile.schema_version === 3 &&
+                      numericWorkshopKeys.includes(key) &&
+                      (key === 'thicknesses' ? (
+                        <div className="form-pair">
+                          {(['minimum', 'maximum'] as const).map((bound) => (
+                            <label className="field" key={bound}>
+                              <span>Épaisseur {bound === 'minimum' ? 'minimale' : 'maximale'} (mm)</span>
+                              <input
+                                type="number"
+                                step="any"
+                                min="0"
+                                value={
+                                  row.measurement && 'minimum' in row.measurement ? (row.measurement[bound] ?? '') : ''
+                                }
+                                onChange={(e) => {
+                                  const old =
+                                    row.measurement && 'minimum' in row.measurement
+                                      ? row.measurement
+                                      : { unit: 'mm' as const, minimum: null, maximum: null };
+                                  edit(
+                                    changeWorkshopMeasurement(profile, key, {
+                                      ...old,
+                                      [bound]: e.target.value === '' ? null : e.target.valueAsNumber,
+                                    }),
+                                  );
+                                }}
+                              />
+                            </label>
+                          ))}
+                        </div>
+                      ) : (
+                        <label className="field">
+                          <span>
+                            {key === 'tolerance' ? 'Tolérance déclarée' : 'Minimum déclaré'} (mm) — {label}
+                          </span>
+                          <input
+                            type="number"
+                            step="any"
+                            min="0"
+                            value={row.measurement && 'value' in row.measurement ? row.measurement.value : ''}
+                            onChange={(e) =>
+                              edit(
+                                changeWorkshopMeasurement(
+                                  profile,
+                                  key,
+                                  e.target.value === '' ? null : { unit: 'mm', value: e.target.valueAsNumber },
+                                ),
+                              )
+                            }
+                          />
+                        </label>
+                      ))}
+                    <label className="field">
+                      <span>Valeur et domaine — {label}</span>
+                      <textarea
+                        ref={key === 'material' ? materialInput : undefined}
+                        rows={3}
+                        maxLength={2000}
+                        value={row.value}
+                        onChange={(e) => change('value', e.target.value)}
+                      />
+                    </label>
+                    <label className="field">
+                      <span>Source — {label}</span>
+                      <input
+                        maxLength={1000}
+                        value={row.source}
+                        placeholder="Document, référence ou échange identifié"
+                        onChange={(e) => change('source', e.target.value)}
+                      />
+                    </label>
+                    <div className="form-pair">
+                      <label className="field">
+                        <span>Date de la source — {label}</span>
+                        <input type="date" value={row.date} onChange={(e) => change('date', e.target.value)} />
+                      </label>
+                      <label className="field">
+                        <span>Confirmée par — {label}</span>
+                        <input
+                          maxLength={120}
+                          value={row.confirmed_by}
+                          onChange={(e) => change('confirmed_by', e.target.value)}
+                        />
+                      </label>
+                    </div>
+                    <label className="field">
+                      <span>Statut — {label}</span>
+                      <select value={row.status} onChange={(e) => change('status', e.target.value)}>
+                        <option value="provisional">Provisoire</option>
+                        <option
+                          value="confirmed"
+                          disabled={
+                            ![profile.name, row.value, row.source, row.date, row.confirmed_by].every((v) => v.trim()) ||
+                            (profile.schema_version === 3 &&
+                              numericWorkshopKeys.includes(key) &&
+                              (!row.measurement || !workshopMeasurementValid(row.measurement, key)))
+                          }
+                        >
+                          Confirmation déclarée par l’atelier
+                        </option>
+                      </select>
+                    </label>
+                    <p className="helper">Modifier une valeur ou sa provenance remet la règle en provisoire.</p>
+                  </details>
+                );
+              })}
+            </fieldset>
+            <footer>
+              <p className="helper">
+                {dirty
+                  ? 'Saisie non appliquée. La copie locale permet la reprise après fermeture, sauf erreur signalée. Elle ne fait pas partie du ZIP avant enregistrement.'
+                  : 'Profil enregistré ; aucune modification en attente.'}
+              </p>
+              {!workshopInputsValid(profile) && (
+                <p role="alert">Vérifiez les valeurs en mm et l’intervalle d’épaisseurs.</p>
+              )}
+              <button type="submit" className="primary" disabled={locked || !dirty || !workshopInputsValid(profile)}>
+                <ActionIcon name="save" />
+                Enregistrer le profil
+              </button>
+              <button type="button" disabled={busy} onClick={() => void load()}>
+                Recharger la version enregistrée
+              </button>
+              {dirty && (
+                <button type="button" disabled={busy} onClick={discard}>
+                  Abandonner la saisie
+                </button>
+              )}
+            </footer>
+          </form>
+        </>
+      )}
+    </dialog>
+  );
 }

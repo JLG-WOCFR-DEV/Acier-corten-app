@@ -1,0 +1,24 @@
+const {chromium}=require(process.env.ACIER_PLAYWRIGHT_MODULE || 'playwright');
+const fs=require('node:fs');
+(async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});try{
+ const page=await browser.newPage({viewport:{width:1440,height:940}}),errors=[],checks=[];
+ page.on('pageerror',error=>errors.push(String(error)));
+ await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('private storage detail','SecurityError');}}));
+ const check=(name,condition)=>{if(!condition)throw Error(name);checks.push(name);};
+ await page.goto('http://127.0.0.1:5173/');await page.locator('.motif-card').first().waitFor();
+ check('denied storage does not prevent the library from rendering',await page.locator('.motif-card').count()===12);
+ await page.locator('[aria-label="Thème"]').selectOption('light');
+ check('optional theme remains usable without persistence',await page.locator('html').getAttribute('data-theme')==='light');
+ await page.getByText('Démonstrations et exemples techniques',{exact:true}).click();await page.getByRole('button',{name:'Voir un projet de démonstration',exact:true}).click();await page.locator('.workspace').waitFor();
+ await page.getByRole('button',{name:'Dessin 2D',exact:true}).click();
+ const text=await page.locator('body').innerText();
+ check('denied recovery storage does not prevent opening decoded demonstration',await page.locator('.parameters').count()===1);
+ check('storage failure is readable without private causes or raw JSON',text.includes('Stockage local inaccessible')&&!text.includes('private storage detail')&&!text.includes('ApplicationServiceError'));
+ await page.goto('http://127.0.0.1:5173/tests/variantNames.fixture.html');await page.getByRole('heading',{name:'Recette — récupération des noms'}).waitFor();
+ await page.getByText('Nommer ou dupliquer ce lot',{exact:true}).click();
+ const namesText=await page.locator('body').innerText();
+ check('variant recovery presents a storage failure without losing the saved names',namesText.includes('Stockage local inaccessible')&&namesText.includes('Lot enregistré'));
+ check('no unhandled browser errors under storage denial',errors.length===0);
+ const result={passed:checks.length,checks,page_errors:errors,native:false,scope:'actual App and VariantNames with storage getter denied before module initialization; no user storage accessed'};
+ fs.writeFileSync('docs/verification/implementation-e105-2026-10-10/storage-browser-checks.json',JSON.stringify(result,null,2));console.log(result);
+}finally{await browser.close();}})().catch(error=>{console.error(error);process.exit(1)});

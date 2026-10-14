@@ -1,5 +1,6 @@
-import { isTauri } from '@tauri-apps/api/core';
-import { getCurrentWebview } from '@tauri-apps/api/webview';
+import { copyText } from './services/browserFiles';
+import { errorMessage } from './actionableError';
+import { isNativeDesktop as isTauri, setWebviewZoom } from './services/desktopService';
 import { useEffect, useState } from 'react';
 import { currentDebug, formatDebug, subscribeDebug, type DebugEvent } from './debugLog';
 
@@ -19,21 +20,23 @@ export default function DebugPanel({ onClose }: { onClose: () => void }) {
   const [zoomError, setZoomError] = useState('');
   async function zoom(value: number) {
     try {
-      await getCurrentWebview().setZoom(value);
+      await setWebviewZoom(value);
       setZoomError('');
       setViewport(readViewport());
     } catch (error) {
-      setZoomError(String(error));
+      setZoomError(errorMessage(error));
     }
   }
   const [rows, setRows] = useState<DebugEvent[]>(currentDebug);
+  const [copyError, setCopyError] = useState('');
   useEffect(() => subscribeDebug(setRows), []);
   async function copy() {
     const text = formatDebug(rows);
     try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      /* presse-papiers refusé */
+      await copyText(text);
+      setCopyError('');
+    } catch (error) {
+      setCopyError(errorMessage(error));
     }
   }
   return (
@@ -46,6 +49,7 @@ export default function DebugPanel({ onClose }: { onClose: () => void }) {
         <button onClick={copy}>Copier</button>
         <button onClick={onClose}>Fermer</button>
       </header>
+      {copyError && <p role="alert">{copyError}</p>}
       <p>
         Les opérations du worker et le rendu 3D. Avec <code>ACIER_CORTEN_DEBUG</code>, la même cause d’échec est aussi
         écrite dans le fichier indiqué.

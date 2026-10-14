@@ -1,0 +1,9 @@
+{
+  "asset": "main-DM-FgFdZ.js",
+  "bytes": 414292,
+  "gzip_bytes": 122469,
+  "gzip_method": "Python gzip level 9",
+  "e103_main_bytes": 405456,
+  "e103_main_gzip_bytes": 119251,
+  "scope": "descriptive build measurement; scheduling and exact cache verified functionally, no latency or bundle reduction claimed"
+}

@@ -1,3 +1,5 @@
+import { downloadText, readLocalText } from './services/browserFiles';
+import { errorMessage } from './actionableError';
 import { ActionIcon } from './ActionIcon';
 import SectionBendingBench from './SectionBendingBench';
 import { useEffect, useRef, useState } from 'react';
@@ -15,15 +17,11 @@ const fmt = (value: number) =>
     maximumSignificantDigits: 5,
     notation: value !== 0 && (Math.abs(value) < 0.0001 || Math.abs(value) >= 1e6) ? 'scientific' : 'standard',
   }).format(value);
-function saveCurve(curve: MaterialCurve) {
-  const url = URL.createObjectURL(
-      new Blob([serializeMaterialCurve(curve)], { type: 'application/json;charset=utf-8' }),
-    ),
-    a = document.createElement('a');
-  a.href = url;
-  a.download = curve.provenance === 'synthetic' ? 'courbe-synthetique-recette.json' : 'courbe-matiere-declaree.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+async function saveCurve(curve: MaterialCurve) {
+  await downloadText(
+    serializeMaterialCurve(curve),
+    curve.provenance === 'synthetic' ? 'courbe-synthetique-recette.json' : 'courbe-matiere-declaree.json',
+  );
 }
 export default function MaterialCurveForm({
   curve,
@@ -94,7 +92,7 @@ export default function MaterialCurveForm({
     setReading(true);
     setMessage('Lecture du fichier…');
     try {
-      const text = await file.text();
+      const text = await readLocalText(file);
       if (alive.current && token === request.current) attach(text);
     } catch {
       if (alive.current && token === request.current)
@@ -122,7 +120,10 @@ export default function MaterialCurveForm({
         conventionnelles, en pourcentage ou en déformation totale ne sont pas converties.
       </p>
       <div className="bend-actions">
-        <button type="button" onClick={() => saveCurve(syntheticMaterialCurve())}>
+        <button
+          type="button"
+          onClick={() => void saveCurve(syntheticMaterialCurve()).catch((error) => setMessage(errorMessage(error)))}
+        >
           <ActionIcon name="download" />
           Télécharger le modèle JSON fictif
         </button>
@@ -308,7 +309,10 @@ export default function MaterialCurveForm({
             >
               Reporter nuance, état et source
             </button>
-            <button type="button" onClick={() => saveCurve(curve)}>
+            <button
+              type="button"
+              onClick={() => void saveCurve(curve).catch((error) => setMessage(errorMessage(error)))}
+            >
               <ActionIcon name="download" />
               Exporter la courbe JSON
             </button>

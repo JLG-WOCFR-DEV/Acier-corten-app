@@ -1,0 +1,26 @@
+{
+  "task": "E1.04",
+  "node_tests_passed": 288,
+  "preview_coordination_tests_passed": 14,
+  "rust_tests_passed": 19,
+  "strict_mode_browser_checks_passed": 45,
+  "native_checks_passed": 10,
+  "native_ui_tested": true,
+  "source_receipt_verified": true,
+  "binary_sha256": "2390cc7e7dc4956b7d4a5a73fe9127e17d8d7a96603b9f7900d72da822c9725c",
+  "source_commit": "61b8fd237b3b61475a5287f9bbe1f371831e990e",
+  "solvers_run": false,
+  "independent_agent_review_performed": false,
+  "delivery": [
+    "CorrectionOverlay uses decoded correlated Effect WorkerService and shared bounded priority scheduler",
+    "latest preview generation, exact eight-entry cache, scoped cancellation and frontend deadline without early physical unlock",
+    "preview-only one safe transient retry; mutations/calculations/exports never auto-retried; cancellation fences the same mount successor",
+    "native corrected preview and its measurements/findings match; abandoned gestures restore stored geometry; four accessible icon controls"
+  ],
+  "limits": [
+    "other non-worker invoke/dialog/fetch/storage boundaries remain E1.05–E1.06",
+    "browser driver responses injected; native test delays real transient reads 0.7s; no solver or paid generation executed",
+    "timeout reduced to 25ms in tests; native ten-second timeout not exercised; cache requires reopening after external file changes",
+    "frontend interruption does not guarantee rollback of Python writes; native UI on Linux x86_64/XWayland"
+  ]
+}

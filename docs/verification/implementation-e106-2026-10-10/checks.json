@@ -1,0 +1,25 @@
+{
+  "task": "E1.06",
+  "node_tests_passed": 314,
+  "new_guard_tests_passed": 8,
+  "rust_tests_passed": 19,
+  "browser_checks_passed": 41,
+  "repeated_mounts": 8,
+  "subscriptions_remaining": 0,
+  "native_checks_passed": 11,
+  "production_sources_checked": 128,
+  "worker_operations_checked": 56,
+  "real_worker_requests": 6,
+  "real_worker_snapshot_equal": true,
+  "ci_configured": true,
+  "remote_ci_run": false,
+  "solvers_run": false,
+  "independent_agent_review_performed": false,
+  "binary_sha256": "8e46660fa8ee590e28e82e2f79d124bb6d272a55a8f9d465feaf86716fcf66ac",
+  "limits": [
+    "Static architecture checks prevent the tested direct and aliased I/O patterns; they are not a security boundary against arbitrary reflection.",
+    "CI commands have passed locally; the hosted workflow has not been run.",
+    "Repeated React mounts use a deferred injected native driver; the separate native recipe executes real Tauri and Python previews.",
+    "No solve, OS-dialog matrix, paid generation or independent agent review."
+  ]
+}

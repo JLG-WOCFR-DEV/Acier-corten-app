@@ -1,0 +1,109 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createDemoResources } from '../src/services/demoResources.ts';
+import { ApplicationServiceError } from '../src/services/applicationErrors.ts';
+const read = (name) => JSON.parse(readFileSync(new URL(`../public/preview-${name}.json`, import.meta.url), 'utf8'));
+const project = read('project'),
+  variants = read('variants'),
+  study = read('ramures');
+test('recorded project, variant and standalone study resources retain their full JSON through Effect contracts', async () => {
+  const paths = [],
+    data = { '/preview-project.json': project, '/preview-variants.json': variants, '/preview-ramures.json': study };
+  const resources = createDemoResources({
+    read: async (path) => {
+      paths.push(path);
+      return { status: 200, body: JSON.stringify(data[path]) };
+    },
+  });
+  assert.deepEqual(await resources.project('project'), project);
+  assert.deepEqual(await resources.project('variants'), variants);
+  assert.deepEqual(await resources.study(), study);
+  assert.deepEqual(paths, Object.keys(data));
+});
+
+test('future versions, mutable standalone studies and invalid geometry/case contexts are rejected before display', async () => {
+  for (const change of [
+    (value) => {
+      value.schema_version = 2;
+    },
+    (value) => {
+      value.read_only = false;
+    },
+    (value) => {
+      value.case.units = 'm,kN,Pa,s';
+    },
+    (value) => {
+      value.scene.schema_version = 2;
+    },
+    (value) => {
+      value.scene.triangles[0][0] = value.scene.positions_mm.length;
+    },
+    (value) => {
+      value.case.width_mm += 1;
+    },
+    (value) => {
+      value.scene.qualification_status = 'qualified';
+    },
+  ]) {
+    const value = structuredClone(study);
+    change(value);
+    const resources = createDemoResources({ read: async () => ({ status: 200, body: JSON.stringify(value) }) });
+    await assert.rejects(
+      resources.study(),
+      (error) => error instanceof ApplicationServiceError && error.code === 'resource_contract',
+    );
+  }
+  const value = structuredClone(project);
+  Object.values(value.preview_3d)[0].width_mm = -1;
+  await assert.rejects(
+    createDemoResources({ read: async () => ({ status: 200, body: JSON.stringify(value) }) }).project('project'),
+    ApplicationServiceError,
+  );
+});
+
+test('HTTP failure, invalid JSON and unknown resource names never yield a project or retry the read', async () => {
+  for (const response of [
+    { status: 404, body: 'private html' },
+    { status: 200, body: 'private invalid json' },
+    { status: 200, body: 'null' },
+  ]) {
+    let count = 0;
+    const resources = createDemoResources({
+      read: async () => {
+        count++;
+        return response;
+      },
+    });
+    await assert.rejects(resources.project('project'), (error) => !String(error).includes('private'));
+    assert.equal(count, 1);
+  }
+  let count = 0;
+  const resources = createDemoResources({
+    read: async () => {
+      count++;
+      throw Error('should not read');
+    },
+  });
+  await assert.rejects(resources.project('/external-url'), ApplicationServiceError);
+  assert.equal(count, 0);
+});
+
+test('closing a resource wait aborts its HTTP signal and ignores the late body', async () => {
+  let signal, reply;
+  const controller = new AbortController();
+  const resources = createDemoResources({
+    read: (_, input) => {
+      signal = input;
+      return new Promise((resolve) => {
+        reply = resolve;
+      });
+    },
+  });
+  const pending = resources.project('project', controller.signal).catch((error) => error);
+  assert.ok(reply);
+  controller.abort();
+  assert.equal((await pending).code, 'service_closed');
+  assert.equal(signal.aborted, true);
+  reply({ status: 200, body: JSON.stringify(project) });
+});

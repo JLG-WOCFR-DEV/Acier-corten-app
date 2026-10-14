@@ -1,0 +1,25 @@
+✔ project contract retains historical JSON fields and rejects incompatible physical data (5.228385ms)
+✔ managed runtime releases an acquired subscription exactly once (1.949549ms)
+✔ subscription acquired after close is finalized; remount keeps its own scope (1.401282ms)
+✔ frontend interruption leaves physical operation locked until its real settlement (4.835752ms)
+✖ closing an active session still dispatches native cancellation once (1.583176ms)
+✔ invalid request is refused before IPC and business error preserves actionable envelope (1.767145ms)
+✔ malformed response is not accepted as a worker success and is never retried (0.624191ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 275.282457
+
+✖ failing tests:
+
+test at desktop/tests/workerEffect.test.mjs:155:1
+✖ closing an active session still dispatches native cancellation once (1.583176ms)
+  Error: Effect did not settle
+      at until (file:///home/legoussejerome/dev/clones/Acier-corten-app/desktop/tests/workerEffect.test.mjs:24:9)
+      at async TestContext.<anonymous> (file:///home/legoussejerome/dev/clones/Acier-corten-app/desktop/tests/workerEffect.test.mjs:165:3)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7)

@@ -1,0 +1,32 @@
+{
+  "task": "E1.05",
+  "node_tests_passed": 306,
+  "new_service_tests_passed": 18,
+  "rust_tests_passed": 19,
+  "browser_checks_passed": 122,
+  "browser_groups": {
+    "workbench": 48,
+    "files_and_bending": 68,
+    "storage_denied": 6
+  },
+  "native_checks_passed": 11,
+  "native_ui_tested": true,
+  "source_receipt_verified": true,
+  "binary_sha256": "8e46660fa8ee590e28e82e2f79d124bb6d272a55a8f9d465feaf86716fcf66ac",
+  "source_commit": "61b8fd237b3b61475a5287f9bbe1f371831e990e",
+  "remaining_direct_production_calls": 0,
+  "solvers_run": false,
+  "independent_agent_review_performed": false,
+  "delivery": [
+    "all production SDK/dialog/storage/fetch/file/clipboard/download access routed through Effect services",
+    "typed native responses and transient demo/study contracts; source and recovered JSON unchanged",
+    "sync preferences facade preserves cross-window copy checks, optional rendering fallback and actionable storage failures",
+    "scoped temporary object URLs released after dispatch/failure; no automatic replay of shell or file side effects"
+  ],
+  "limits": [
+    "native smoke verifies initial-project opening and real worker/preview integration; shell/dialog/clipboard/file failure responses exercised with injected drivers",
+    "no solver or paid generation run; recorded standalone study remains numerically recorded and physically not qualified",
+    "browser import/download regressions use synthetic dossiers and scoped file/download mocks; an offered download is not a confirmed saved file",
+    "per-call shell scopes can abort frontend waits, but do not guarantee closing a native OS dialog or rollback of a dispatched operation; E1.06 CI frontier guard remains planned"
+  ]
+}
