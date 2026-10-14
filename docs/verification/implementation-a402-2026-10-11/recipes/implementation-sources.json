@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "kind": "ImplementationSources",
+  "scope": "A4.02 recipes (partial task)",
+  "files": {
+    "src/oxypanel/recipe.py": "07b088f0293f94eb2c0d57026f5b5297dbda6358eab888e7e470470c05461de6",
+    "src/oxypanel/review_journal.py": "68754586c9eede0afafef2d5a146d0749317b0d4d5599356cd8fa39360e2bbd9",
+    "src/oxypanel/desktop_worker.py": "56c891c877b84ca9d387abaccd8c3d0a6f90669da442563f14891484d482cd10",
+    "desktop/src/RecipePanel.tsx": "17dd63f20f131d150aca862cdb567c32db385678e36883a5ceb44817a5c0bed6",
+    "desktop/src/services/contracts/requests.ts": "3096ec6cdee2c146790e60899a290ed2ade53619bfba1c9120345d108cb3bd08",
+    "desktop/src/services/contracts/responses.ts": "a3431aab56dd2fdff2a3c55df862b28a4918a03db73aeb981fbdf86a9d9e54ea",
+    "desktop/src/journeyMessages.ts": "b925f67110762d41f1cf4784cef0a0116d94a3f5721f8fa21b98c1c982520f27",
+    "desktop/scripts/worker-contract-corpus.py": "239506a06e98b37de1461d4112b85a2ed58ecb106cf6406166f1beab7d445484",
+    "desktop/scripts/worker-operation-inventory.py": "2c2f73c12a9e987954782e99f8bea56794d111df5f3bf70ee0ab5808b4b9f8c1",
+    "desktop/tests/workerContracts.test.mjs": "0ff87dd67491cfe8b576ab156e83ceeb854bf219da081cf4edfa113b65ae1bc9",
+    "tests/test_journal_recipes.py": "026cda89ce7903fcf52f77f0f81ebda48d324974567e51fe845f54e47eca3c94",
+    "tests/test_recipe.py": "c928c55428ac8e2b372f4ba7f848ef0a0518a44c3130a94f80a773af146ed0a3",
+    "tests/test_integrity.py": "fa74453f5dbb19673173f434e17e6e76b2ac4c27a0dc7377e2e48caf30a39764",
+    "tests/test_review_journal.py": "7efc92e8941fbf33fdf707a352f53a17a865360d0165bbfcb18660bbcdeba69e",
+    "tests/test_journal_producers.py": "fd01b6442215e48777b852fff1c88ec3fd0f736649ddd67de6b432cfdfc81610",
+    "scripts/lint-python.sh": "b7a5cf2cae842a32cefa99f63c40df8f4ad231793ee2e9dbaee0000742f15a95"
+  }
+}

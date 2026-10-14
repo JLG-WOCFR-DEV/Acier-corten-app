@@ -1,0 +1,36 @@
+{
+  "directory": "/tmp/acier-receipt-ui-20261012-v2/data/acier-corten-app/projects",
+  "drafts": [],
+  "pending_creations": [
+    {
+      "path": "/tmp/acier-receipt-ui-20261012-v2/data/acier-corten-app/projects/motif-37be3626f8bac4bc8399e47b9919b532",
+      "creation": {
+        "request_id": "browser-preparation",
+        "operation": "create_motif_draft",
+        "state": "prepared",
+        "context_sha256": "ca01ee729be4b263ffaace71a515d1905c8d14031d2e9c7afb12cf83ba49a2ce",
+        "can_finish": true,
+        "can_abandon": true
+      },
+      "name": "Trous ronds"
+    }
+  ],
+  "unreadable_creations": [
+    {
+      "path": "/tmp/acier-receipt-ui-20261012-v2/data/acier-corten-app/projects/.project-creations/d2dadb4accef40b316f977928be1529ebd3f5b995811f48823cd31cb2c453598",
+      "reason": "Journal illisible, copie conservée",
+      "repair": {
+        "name": "Trous ronds",
+        "state": "needed",
+        "context_sha256": "376410af5377329d5d7fbca7e35b324bf3f4a0c9838b057ffd35f9fff9474a78",
+        "choices": [
+          "prepared"
+        ],
+        "can_recover": true,
+        "can_quarantine": true,
+        "can_resume": false,
+        "can_stop": false
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@ from pathlib import Path
 import shutil
 import tempfile
 
-from .mechanical_case import file_digest, read_json, write_json
+from .mechanical_case import file_digest, read_json
 from .model import InputError
 
 
@@ -34,6 +34,10 @@ def load(directory, study):
     if path.is_symlink() or path.stat().st_size > 512*1024:
         raise InputError('Identité du lot refusée')
     data = read_json(path)
+    return validate(data,study)
+
+
+def validate(data,study):
     if (not isinstance(data, dict) or data.get('schema_version') != 1 or data.get('kind') != 'VariantIdentity'
             or data.get('study_id') != study['id'] or type(data.get('version')) is not int or data['version'] < 0
             or not isinstance(data.get('history'), list) or not 1 <= len(data['history']) <= 256
@@ -51,12 +55,19 @@ def summary(directory, study):
             'can_undo': data['cursor'] > 0, 'can_redo': data['cursor']+1 < len(data['history'])}
 
 
-def initialize(directory, study, source=None, names=None, parent=None):
+def initial_data(directory, study, source=None, names=None, parent=None):
     data = load(directory, study)
     data['origin'] = {'source': source, 'parent_study_id': parent}
     if names is not None:
         data['history'] = [_names(names, study)]
-    write_json(directory/'identity.json', data)
+    return data
+
+
+def initialize(directory, study, source=None, names=None, parent=None):
+    from .review_auxiliary import write
+    root = directory.parent.parent
+    data = initial_data(directory, study, source, names, parent)
+    write(root, {str((directory/'identity.json').relative_to(root)): data})
 
 
 def edit(root, identifier, expected_version, names=None, direction=None):
@@ -79,7 +90,8 @@ def edit(root, identifier, expected_version, names=None, direction=None):
                     raise InputError('Historique des noms plein ; créer une copie indépendante')
                 data['cursor'] += 1
         data['version'] += 1
-        write_json(directory/'identity.json', data)
+        from .review_auxiliary import write
+        write(root,{str((directory/'identity.json').relative_to(root)):data})
         result = projects.snapshot(root)
         result['variant_study_id'] = identifier
         return result
@@ -131,11 +143,17 @@ def duplicate(root, identifier):
                       numerical_status='per_variant', qualification_status='not_evaluated', reason=None, pid=None)
         for variant in copied['variants']:
             variant.update(status='pending', reason=None, attempts=[], active_attempt=None)
-        batches._write_stored(staging, copied)
+        copied['updated_utc'] = batches.now()
         batches.manifest(staging/'inputs')
-        initialize(staging, copied, identity['origin'].get('source'),
-                   {'name': identity['name'][:112]+' — copie', 'variants': identity['variants']}, identifier)
-        staging.rename(root/'variant-studies'/new_id)
+        metadata = initial_data(staging, copied, identity['origin'].get('source'),
+                                {'name': identity['name'][:112]+' — copie', 'variants': identity['variants']}, identifier)
+        destination = root/'variant-studies'/new_id
+        from .project_creation import _rename_noreplace
+        _rename_noreplace(staging,destination)
+        from .review_auxiliary import write
+        batches._sync_evidence(destination/'inputs',root)
+        write(root, {str((destination/'study.json').relative_to(root)):copied,
+                     str((destination/'identity.json').relative_to(root)):metadata})
         result = projects.snapshot(root)
         result['variant_study_id'] = new_id
         return result

@@ -77,7 +77,10 @@ def test_recipe_undo_and_corrupt_file_keep_the_last_valid_version(tmp_path):
     (directory/'recipe.json').write_text('{')
     recovered = recipe.public_summary(root)
     assert recovered['id'] == adopted['recipe']['id']
-    assert len(recovered['steps']) == 2
+    assert recovered['status'] == 'unreadable'
+    assert (directory/'recipe.json').read_text() == '{'
+    restored = recipe.recover(root)
+    assert len(restored['recipe']['steps']) == 1
     with pytest.raises(InputError, match='cycl'):
         recipe._edges([
             {'id':'a','type':'import','version':1,'depends_on':[]},
@@ -117,7 +120,9 @@ def test_recipe_adopts_analyzed_geometry_for_every_import(suffix, tmp_path):
     original = wkt.loads((folder/'panel-01.wkt').read_text())
     adopted = recipe.adopt(root)
     assert adopted['recipe']['output_ready'] is True
-    imported = root/'recipes'/adopted['recipe']['id']/'steps'/'step-import'/'panel-01.wkt'
+    directory = root/'recipes'/adopted['recipe']['id']
+    stored = read_json(directory/'recipe.json')
+    imported = recipe._evaluation_directory(directory, stored)/'steps'/'step-import'/'panel-01.wkt'
     assert wkt.loads(imported.read_text()).equals(original)
     applied = recipe.apply_output(root)
     restored = root/applied['project']['revisions'][-1]['directory']/'panel-01.wkt'

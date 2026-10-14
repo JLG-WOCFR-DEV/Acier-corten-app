@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
+import { ActionIcon } from './ActionIcon';
 import { draftFromStep, sameDraft } from './recipeDraft';
 type Data = Record<string, any>;
 const labels: Record<string, string> = {
-  ok: 'évaluée',
+  ok: 'prête',
   failed: 'impossible',
   blocked: 'bloquée',
   disabled: 'désactivée',
   pending: 'en attente',
-  import: 'Import de la source',
+  import: 'Motif initial',
   pattern: 'Motif',
   rounds: 'Trous ronds',
   slots: 'Fentes arrondies',
@@ -125,18 +126,20 @@ export default function RecipePanel({
   if (recipe && (recipe.status === 'future' || recipe.status === 'unreadable' || recipe.status === 'missing')) {
     return (
       <div className="recipe-panel">
-        <h2>Recette de construction</h2>
+        <h2>Étapes du motif</h2>
         <p role="alert">{recipe.reason}</p>
+        {recipe.status !== 'future' && (
+          <button disabled={!native || busy || !usable} onClick={() => perform({ operation: 'recover_recipe', path })}>
+            <ActionIcon name="reset" /> Restaurer la copie précédente
+          </button>
+        )}
       </div>
     );
   }
   return (
     <div className="recipe-panel">
-      <h2>Recette de construction</h2>
-      <p className="helper">
-        Liste ordonnée. L’aperçu d’une étape ne change pas la sortie exportée. Une source adoptée sans paramètres ne
-        reconstitue pas un historique absent.
-      </p>
+      <h2>Étapes du motif</h2>
+      <p className="helper">Ajustez les étapes, puis appliquez le résultat.</p>
       {recipe?.recovery && (
         <p className="helper" role="status">
           {recipe.recovery}
@@ -148,10 +151,18 @@ export default function RecipePanel({
           disabled={!native || busy || !usable}
           onClick={() => perform({ operation: 'adopt_recipe', path })}
         >
-          Adopter la source analysée
+          Créer une recette
         </button>
       ) : (
         <>
+          {(recipe.steps ?? []).some((step: Data) => step.status === 'pending') && (
+            <button
+              disabled={!native || busy || !usable}
+              onClick={() => perform({ operation: 'evaluate_recipe', path })}
+            >
+              <ActionIcon name="check" /> Recalculer l’aperçu
+            </button>
+          )}
           <ol className="recipe-steps">
             {(recipe.steps ?? []).map((step: Data) => (
               <li key={step.id}>
@@ -185,7 +196,7 @@ export default function RecipePanel({
                       onPreview(value?.preview_svg ?? null);
                     }}
                   >
-                    Aperçu
+                    <ActionIcon name="search" /> Aperçu
                   </button>
                   <button
                     disabled={!native || busy || !usable || step.status !== 'ok' || recipe.output_step_id === step.id}
@@ -198,7 +209,7 @@ export default function RecipePanel({
                       disabled={!native || busy || !usable}
                       onClick={() => perform({ operation: 'duplicate_recipe_step', path, step: step.id })}
                     >
-                      Dupliquer
+                      <ActionIcon name="copy" /> Dupliquer
                     </button>
                   )}
                   {step.type !== 'import' && (
@@ -412,7 +423,7 @@ export default function RecipePanel({
             </div>
           )}
           <p className="helper">
-            Sortie désignée : {recipe.output_ready ? 'prête' : 'indisponible'}. {recipe.output_reason ?? ''}
+            Résultat : {recipe.output_ready ? 'prêt' : 'indisponible'}. {recipe.output_reason ?? ''}
           </p>
           <button
             className="full"
@@ -431,13 +442,13 @@ export default function RecipePanel({
               disabled={!native || busy || !usable || !(recipe.history_cursor > 0)}
               onClick={() => perform({ operation: 'undo_recipe', path, direction: -1 })}
             >
-              Recette précédente
+              <ActionIcon name="undo" /> Annuler
             </button>
             <button
               disabled={!native || busy || !usable || recipe.history_cursor >= recipe.history_length - 1}
               onClick={() => perform({ operation: 'undo_recipe', path, direction: 1 })}
             >
-              Recette suivante
+              <ActionIcon name="redo" /> Rétablir
             </button>
           </div>
           <button
@@ -445,7 +456,7 @@ export default function RecipePanel({
             disabled={!native || busy || !usable || !recipe.output_ready}
             onClick={() => perform({ operation: 'apply_recipe', path })}
           >
-            Appliquer la sortie et réanalyser
+            <ActionIcon name="check" /> Appliquer au motif
           </button>
         </>
       )}

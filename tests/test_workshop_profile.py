@@ -1,7 +1,7 @@
 from copy import deepcopy
 from pathlib import Path
 import pytest
-from oxypanel import workshop_profile as workshop, projects
+from oxypanel import workshop_profile as workshop, projects, review_journal
 from oxypanel.mechanical_case import read_json,write_json,file_digest
 from oxypanel.mechanical import manifest
 from oxypanel.motif_catalog import open_motif
@@ -23,13 +23,18 @@ def confirmed():
 
 
 def test_names_rules_and_history_survive_without_changing_mechanics(project):
-    before=(project/'project.json').read_bytes();first=workshop.load(project)
+    before=projects.load(project)[1]; epochs=review_journal.inspect(project)['epochs'];first=workshop.load(project)
     assert first['confirmed_count']==0 and len(first['missing'])==10
     saved=workshop.save(project,first['etag'],confirmed())
     assert saved==workshop.load(project) and saved['profile']['revision']==1 and saved['status']=='confirmed'
-    assert (project/'project.json').read_bytes()==before
+    after=projects.load(project)[1]
+    assert {k:v for k,v in after.items() if k not in ('review_journal','updated_utc')} == {
+        k:v for k,v in before.items() if k not in ('review_journal','updated_utc')}
+    assert review_journal.inspect(project)['epochs'] == {'cutting':epochs['cutting'],'dossier':epochs['dossier']+1}
     assert len(list((project/'workshop-history').glob('*.json')))==1
+    unchanged=review_journal.inspect(project)
     assert workshop.save(project,saved['etag'],saved['profile'])==saved  # Idempotent unchanged save.
+    assert review_journal.inspect(project)==unchanged
     with pytest.raises(InputError,match='changé'):workshop.save(project,first['etag'],confirmed())
     assert workshop.load(project)==saved
 
@@ -62,14 +67,16 @@ def test_future_or_broken_profile_is_not_overwritten(project):
 def test_interrupted_write_preserves_live_profile_and_history(project,monkeypatch):
     first=workshop.load(project);saved=workshop.save(project,first['etag'],confirmed())
     changed=deepcopy(saved['profile']);changed['rules']['holes']['value']='Autre valeur fictive';changed['rules']['holes']['status']='provisional'
-    original=workshop.write_json
-    def fail(path,data):
-        if Path(path).name=='workshop-profile.json':raise OSError('interruption simulée')
-        return original(path,data)
-    monkeypatch.setattr(workshop,'write_json',fail)
-    with pytest.raises(OSError):workshop.save(project,saved['etag'],changed)
+    def fail(phase):
+        if phase=='intent':raise OSError('interruption simulée')
+    with monkeypatch.context() as stopped:
+        stopped.setattr(review_journal,'_checkpoint',fail)
+        with pytest.raises(OSError):workshop.save(project,saved['etag'],changed)
     assert workshop.load(project)==saved
     assert any(read_json(p)==saved['profile'] for p in (project/'workshop-history').glob('*.json'))
+    assert review_journal.inspect(project)['state']=='pending'
+    projects.resume_pending(project)
+    assert workshop.load(project)['profile']['rules']['holes']['value']=='Autre valeur fictive'
 
 
 def test_profile_and_history_travel_in_backup_and_export(project,tmp_path):

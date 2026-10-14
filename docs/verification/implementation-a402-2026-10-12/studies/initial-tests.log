@@ -1,0 +1,36 @@
+........F............s..........................                         [100%]
+=================================== FAILURES ===================================
+________ test_reopen_marks_a_dead_running_batch_and_does_not_resume_it _________
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-88/test_reopen_marks_a_dead_runni0')
+
+    def test_reopen_marks_a_dead_running_batch_and_does_not_resume_it(tmp_path):
+        root = prepared(tmp_path)
+        created = create_from_project(root, 1, 'aster', 'run', [1, 2])
+        identifier = created['variant_study_id']
+        path = root/'variant-studies'/identifier/'study.json'
+        stored = read_json(path)
+        stored['execution_status'] = 'running'
+        stored['variants'][0]['status'] = 'running'
+        stored['variants'][1]['status'] = 'pending'
+        write_json(path, stored)
+        before = {str(p.relative_to(root)): p.read_bytes() for p in root.rglob('*.json')}
+        reopened = projects.snapshot(root)
+        study = next(item for item in reopened['variant_studies'] if item['id'] == identifier)
+        assert study['execution_status'] == 'interrupted'
+        assert [row['status'] for row in study['variants']] == ['interrupted', 'not_started']
+        assert study['batch_complete'] is False
+        assert {str(p.relative_to(root)): p.read_bytes() for p in root.rglob('*.json')} == before
+        from oxypanel.variant_study import comparison_from_project
+        comparison_from_project(root, identifier, 1, 2, with_views=False)
+        assert {str(p.relative_to(root)): p.read_bytes() for p in root.rglob('*.json')} == before
+>       with pytest.raises(InputError, match='reprise'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'reprise'
+E         Actual message: 'Le projet ou ses copies ont changé'
+
+tests/test_variant_study.py:249: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_variant_study.py::test_reopen_marks_a_dead_running_batch_and_does_not_resume_it
+1 failed, 46 passed, 1 skipped in 15.99s

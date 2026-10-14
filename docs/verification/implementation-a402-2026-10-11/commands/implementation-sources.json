@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "kind": "ImplementationSources",
+  "scope": "A4.02 existing-project native command receipts (partial task)",
+  "files": {
+    "src/oxypanel/worker_commands.py": "549c09498dc87ee0416c5acf05d92a4973b83601de11d5419efe9703738dc5b5",
+    "src/oxypanel/worker_execution.py": "b1fc52c811f1e6eeb6a9f8bb1d6f920f5f8d179279c3bb12a64bddd2a95152d2",
+    "src/oxypanel/review_journal.py": "db6ee031f7ee3ca8b67c198a645f14755f52bf2cdfdc4d706a983a6f616b92f1",
+    "src/oxypanel/desktop_worker.py": "4c9e84f1a418fab56a7dde9817c3474ac0be48eb08b288175fb76824462bdb16",
+    "src/oxypanel/projects.py": "f7baa45f355373b805fa398d0bdad5276abfbcbd9c86b685429b9439eb74d69b",
+    "desktop/src/App.tsx": "d393af9aa4bfe8a0c826c56603bcf62b123efbcc2aa72dd1deffe29fe4993272",
+    "desktop/src/journeyMessages.ts": "88dbe21f29c5bc284741bcaa8178f2c1ff67ce1e4abefd49de7d03a742942a5d",
+    "desktop/src/services/contracts/project.ts": "07df907cecce26dc01cbc6ead5a7acbe709c0382d60ecf4a6ad060515f23f846",
+    "desktop/src/services/contracts/requests.ts": "fa35a3f162a8c267eea42b785eb259c6970aad8efed3dd9802088cee7a2e88a2",
+    "desktop/src/services/contracts/responses.ts": "0f6cec2d6e777884e11a17cf3412d6d440771767afeacaaaa1f24556cad293b5",
+    "desktop/src-tauri/src/main.rs": "92b6b3b6379b1bdc0758bf3184debc896b60f0c55e085eb1374220138b1406b4",
+    "desktop/scripts/worker-contract-corpus.py": "7ed00bd0bef242f774456a113ffcb13ea7860226387512dfe53a29afbcbfadd5",
+    "desktop/scripts/worker-operation-inventory.py": "2c2f73c12a9e987954782e99f8bea56794d111df5f3bf70ee0ab5808b4b9f8c1",
+    "desktop/tests/workerContracts.test.mjs": "f40a0ed8a038257e292c7f22114d107956cf083b5257e32adbbb7ec19b406feb",
+    "desktop/tests/journalTransport.test.mjs": "23e883a2e887003683fa13aadf1d22a0273112cba19418e28ff03fbe47cdb9fb",
+    "tests/test_worker_commands.py": "7c70ddc1badc0e5a2a23c06c3b9d98cd2a086cb1159eba056a1b712050006833",
+    "tests/test_worker_execution.py": "e9a0bb51245d6a6c8ca52d628dae815ff6c59a4b3aff54a2c3b30584b7e35869",
+    "tests/test_review_journal.py": "7efc92e8941fbf33fdf707a352f53a17a865360d0165bbfcb18660bbcdeba69e",
+    "scripts/lint-python.sh": "e5c6ef24eff4f3c168c07eb64c62d5b96d0033122e77137e61127802aa8a9175"
+  }
+}

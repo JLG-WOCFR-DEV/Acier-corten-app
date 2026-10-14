@@ -5,6 +5,7 @@ import {
   editProjectConfig,
   emptyProjectSession,
   projectContext,
+  refreshProjectMetadata,
   type ProjectContext,
   type ProjectSession,
 } from '../projectSession';
@@ -46,6 +47,16 @@ export function useProject() {
     [commit],
   );
   const capture = useCallback(() => projectContext(current.current), []);
+  const refreshMetadata = useCallback(
+    (value: WorkerData, context: ProjectContext) => {
+      if (!mounted.current) return false;
+      const next = refreshProjectMetadata(current.current, value, context);
+      if (next === current.current) return false;
+      commit(next);
+      return true;
+    },
+    [commit],
+  );
   const matches = useCallback(
     (context: ProjectContext) => mounted.current && currentProjectContext(current.current, context),
     [],
@@ -54,5 +65,5 @@ export function useProject() {
     commit({ ...current.current, selection: current.current.selection + 1 });
     return projectContext(current.current);
   }, [commit]);
-  return { ...state, setConfig, setUnsaved, adopt, capture, matches, beginSelection };
+  return { ...state, setConfig, setUnsaved, adopt, refreshMetadata, capture, matches, beginSelection };
 }

@@ -1,0 +1,20 @@
+✔ 69 operation contracts cover the real dispatcher; 63 operations decode real responses without JSON changes (58.484457ms)
+✔ real project journal bindings remain lossless and reject incompatible epochs and identities (2.116179ms)
+✔ restoration and workshop save carry fresh review bindings rather than an inferred approval (0.888002ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (15.754957ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (37.62486ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (3.802544ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (1.527303ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (0.724693ms)
+✔ interrupted native commands decode recovery choices and reject malformed flags (2.24844ms)
+✔ journal repair contracts expose explicit copies and reject invalid choices or contexts (0.524905ms)
+✔ creation receipts expose explicit finish and preservation choices without a rerun mode (0.548369ms)
+✔ the library decodes real managed preparations and rejects inconsistent recovery choices (1.014191ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5037.843661

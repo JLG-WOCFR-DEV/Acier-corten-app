@@ -1,0 +1,59 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+.......................................s................................ [ 24%]
+........................................................................ [ 30%]
+........................................................................ [ 36%]
+........................................................................ [ 42%]
+........................................................................ [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 84%]
+.....................F.................................................. [ 90%]
+........................................................................ [ 96%]
+......................................                                   [100%]
+=================================== FAILURES ===================================
+_ test_legacy_project_is_read_without_rewrite_and_unknown_provenance_is_explicit _
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-45/test_legacy_project_is_read_wi0')
+
+    def test_legacy_project_is_read_without_rewrite_and_unknown_provenance_is_explicit(tmp_path):
+        root = tmp_path / "project"
+        projects.new_project(root, svg(tmp_path), {"panel_width_mm": 100, "panel_height_mm": 200})
+        path = root / "project.json"
+        data = json.loads(path.read_text())
+        del data["import_origin"]
+        path.write_text(json.dumps(data))
+        before = path.read_bytes()
+        projects.snapshot(root)
+        assert path.read_bytes() == before
+>       analyzed = projects.analyze_project(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_source_import.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/oxypanel/projects.py:320: in analyze_project
+    return _analyze_project(root)
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/oxypanel/projects.py:343: in _analyze_project
+    save(root,project);return snapshot(root)
+    ^^^^^^^^^^^^^^^^^^
+src/oxypanel/projects.py:162: in save
+    saved = write_project(root, project, request_id=request_id, expected_context=expected_context,
+src/oxypanel/review_journal.py:502: in write_project
+    _error("Le projet et son journal diffèrent", "review_journal_conflict")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+message = 'Le projet et son journal diffèrent', code = 'review_journal_conflict'
+
+    def _error(message, code="review_journal"):
+>       raise InputError(message, code=code)
+E       oxypanel.model.InputError: Le projet et son journal diffèrent
+
+src/oxypanel/review_journal.py:28: InputError
+=========================== short test summary info ============================
+FAILED tests/test_source_import.py::test_legacy_project_is_read_without_rewrite_and_unknown_provenance_is_explicit
+1 failed, 1188 passed, 1 skipped, 12 deselected in 97.28s (0:01:37)

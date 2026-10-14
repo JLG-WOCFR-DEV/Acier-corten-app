@@ -1,0 +1,38 @@
+✔ raster conversion failures keep engine details secondary and suggest a usable import action (1.243806ms)
+✔ worker envelope and legacy failures retain original cause without executing its content (0.207223ms)
+✔ import failures and explicit recovery retain distinct guidance (0.362247ms)
+✔ availability failures remain distinct and do not request automatic solver substitution (0.23772ms)
+✔ run diagnostics prioritize integrity and the verified execution state (0.289809ms)
+✔ structured mechanical failures keep causes distinct and never override integrity or success (0.304527ms)
+✔ internal and transport errors guide verification without claiming rollback (0.246767ms)
+✔ an Error wrapping a worker envelope keeps its code and action metadata (0.160594ms)
+✔ cancellation of a write never masquerades as a completed calculation or a rollback (0.24272ms)
+✔ typed contract errors keep the default protocol code for direct rendering (0.377705ms)
+✔ legacy source-change errors give a file recovery action instead of contour advice (0.191112ms)
+✔ Effect decodes current contexts, persists correlated request IDs and refuses stale writes before execution (7239.600601ms)
+✔ a ready dossier never overrides stale data, a preview, missing panel checks or quantity errors (0.903541ms)
+✔ old raw progress can never become an idle status, and unknown operations remain readable (0.147539ms)
+✔ whole dossier readiness depends on all panels and the quantity, while observations remain visible (0.169692ms)
+✔ new, prototype-named and known findings do not leak their code in the primary message (0.195089ms)
+✔ every known service/business code gives an action without echoing raw diagnostic data (0.803241ms)
+✔ literal Python business error codes remain covered without importing or executing the worker (338.886303ms)
+✔ an interrupted write requires verification, but busy, pre-start cancellation and optional calculation errors do not (0.350944ms)
+✔ 67 operation contracts cover the real dispatcher; 61 operations decode real responses without JSON changes (54.590927ms)
+✔ real project journal bindings remain lossless and reject incompatible epochs and identities (2.378225ms)
+✔ restoration and workshop save carry fresh review bindings rather than an inferred approval (1.032245ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (22.363707ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (38.104942ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (4.182762ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (1.649374ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (0.725163ms)
+✔ interrupted native commands decode recovery choices and reject malformed flags (2.558476ms)
+✔ journal repair contracts expose explicit copies and reject invalid choices or contexts (0.620685ms)
+✔ creation receipts expose explicit finish and preservation choices without a rerun mode (0.488936ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7604.209573

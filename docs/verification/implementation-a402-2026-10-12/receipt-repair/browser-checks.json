@@ -1,0 +1,57 @@
+{
+  "keyboardRequest": {
+    "operation": "resolve_project_creation_repair",
+    "path": "/tmp/acier-receipt-ui-20261012-v2/data/acier-corten-app/projects/.project-creations/d2dadb4accef40b316f977928be1529ebd3f5b995811f48823cd31cb2c453598",
+    "expected_repair_context": "376410af5377329d5d7fbca7e35b324bf3f4a0c9838b057ffd35f9fff9474a78",
+    "mode": "recover",
+    "project_copy": "prepared"
+  },
+  "unsaved": {
+    "recoverEnabled": false,
+    "quarantineEnabled": true
+  },
+  "busy": {
+    "recoverEnabled": false,
+    "quarantineEnabled": false
+  },
+  "quarantineRequest": {
+    "operation": "resolve_project_creation_repair",
+    "path": "/tmp/acier-receipt-ui-20261012-v2/data/acier-corten-app/projects/.project-creations/d2dadb4accef40b316f977928be1529ebd3f5b995811f48823cd31cb2c453598",
+    "expected_repair_context": "376410af5377329d5d7fbca7e35b324bf3f4a0c9838b057ffd35f9fff9474a78",
+    "mode": "quarantine"
+  },
+  "narrow": {
+    "client": 685,
+    "font": "26px",
+    "scroll": 685,
+    "width": 700
+  },
+  "narrowFinal": {
+    "client": 685,
+    "font": "26px",
+    "rows": [
+      {
+        "height": 156.33334350585938,
+        "width": 652.6666870117188,
+        "x": 16,
+        "y": 347.3333435058594
+      },
+      {
+        "height": 100.65625,
+        "width": 652.6666870117188,
+        "x": 16,
+        "y": 521.6666870117188
+      }
+    ],
+    "scroll": 685,
+    "width": 700
+  },
+  "final": {
+    "client": 1265,
+    "font": "26px",
+    "scroll": 1265,
+    "width": 1280
+  },
+  "ui_requests_capture_only": true,
+  "native_ui_tested": false
+}

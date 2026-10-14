@@ -22,6 +22,9 @@ def row(result, key):
 
 def test_names_reopen_undo_redo_conflict_without_changing_calculations(tmp_path):
     root, key, folder = setup(tmp_path)
+    from oxypanel import review_journal
+    saved_project = (root/'project.json').read_bytes()
+    context = review_journal.inspect(root)
     before = file_digest(folder/'study.json')
     original = row(projects.snapshot(root), key)
     names = {'name': 'Essai feuillage', 'variants': {'1':'Fine', '2':'Rigide'}}
@@ -40,6 +43,9 @@ def test_names_reopen_undo_redo_conflict_without_changing_calculations(tmp_path)
     identity.edit(root, key, 3, direction=-1)
     new = row(identity.edit(root, key, 4, {**names,'name':'Autre choix'}), key)
     assert not new['identity']['can_redo']
+    assert (root/'project.json').read_bytes() == saved_project
+    assert review_journal.inspect(root)['epochs'] == context['epochs']
+    assert review_journal.inspect(root)['state_sha256'] == context['state_sha256']
 
 
 def test_duplicate_frozen_inputs_without_results_after_project_changes(tmp_path):
@@ -102,7 +108,8 @@ def test_invalid_names_and_failed_write_preserve_previous_identity(tmp_path,monk
                   {'name':'x\ny','variants':{'1':'a','2':'b'}}):
         with pytest.raises(InputError):identity.edit(root,key,0,names)
     def fail(*args,**kwargs):raise OSError('disk full')
-    monkeypatch.setattr(identity,'write_json',fail)
+    from oxypanel import review_journal
+    monkeypatch.setattr(review_journal,'_exclusive',fail)
     with pytest.raises(OSError):identity.edit(root,key,0,{'name':'x','variants':{'1':'a','2':'b'}})
     assert (folder/'identity.json').read_bytes() == before
 

@@ -1,0 +1,34 @@
+✔ Effect decodes current contexts, persists correlated request IDs and refuses stale writes before execution (2580.262949ms)
+✔ a ready dossier never overrides stale data, a preview, missing panel checks or quantity errors (0.833729ms)
+✔ old raw progress can never become an idle status, and unknown operations remain readable (0.141227ms)
+✔ whole dossier readiness depends on all panels and the quantity, while observations remain visible (0.165343ms)
+✔ new, prototype-named and known findings do not leak their code in the primary message (0.191342ms)
+✔ every known service/business code gives an action without echoing raw diagnostic data (0.747887ms)
+✔ literal Python business error codes remain covered without importing or executing the worker (246.566006ms)
+✔ an interrupted write requires verification, but busy, pre-start cancellation and optional calculation errors do not (0.308834ms)
+✔ a project creates an independent editable copy (0.808001ms)
+✔ a late response for A cannot replace the selected B (0.162407ms)
+✔ edits made during saving survive the new recorded snapshot and stay unsaved (0.16377ms)
+✔ a new project loading cannot discard edits made in the current copy (0.131068ms)
+✔ explicit saving without a later edit adopts the saved configuration (0.151978ms)
+✔ a sidecar snapshot refreshes recorded metadata and preserves an already unsaved copy (0.693934ms)
+✔ a sidecar refresh cannot rebase a local edit onto changed physical data or a different project (0.595938ms)
+✔ a sidecar refresh preserves edits made during the request and adopts the saved copy when none exists (0.173759ms)
+✔ a native mutation carries the context of its loaded project without changing domain settings (40.439428ms)
+✔ 65 operation contracts cover the real dispatcher; 59 operations decode real responses without JSON changes (52.560631ms)
+✔ real project journal bindings remain lossless and reject incompatible epochs and identities (2.349228ms)
+✔ restoration and workshop save carry fresh review bindings rather than an inferred approval (1.023879ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (20.942999ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (37.260468ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (3.920504ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (1.674711ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (0.734882ms)
+✔ interrupted native commands decode recovery choices and reject malformed flags (2.241515ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7345.739428

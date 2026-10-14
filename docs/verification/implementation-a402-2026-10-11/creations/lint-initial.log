@@ -1,0 +1,74 @@
+F401 [*] `hashlib.sha256` imported but unused
+ --> src/oxypanel/project_creation.py:3:21
+  |
+1 | """Durable native creation receipts; prepare once, publish without replacement."""
+2 | from copy import deepcopy
+3 | from hashlib import sha256
+  |                     ^^^^^^
+4 | from pathlib import Path
+5 | import ctypes
+  |
+help: Remove unused import: `hashlib.sha256`
+  |
+2 | from copy import deepcopy
+  - from hashlib import sha256
+3 | from pathlib import Path
+  |
+
+E701 Multiple statements on one line (colon)
+   --> tests/test_project_creation.py:148:39
+    |
+146 |     def stop(phase):
+147 |         if phase=='creation_before_publication':
+148 |             if race=='empty_directory':root.mkdir()
+    |                                       ^
+149 |             elif race=='file':root.write_text('foreign content')
+150 |             else:root.symlink_to(outside)
+    |
+
+E701 Multiple statements on one line (colon)
+   --> tests/test_project_creation.py:149:30
+    |
+147 |         if phase=='creation_before_publication':
+148 |             if race=='empty_directory':root.mkdir()
+149 |             elif race=='file':root.write_text('foreign content')
+    |                              ^
+150 |             else:root.symlink_to(outside)
+151 |     monkeypatch.setattr(journal,'_checkpoint',stop)
+    |
+
+E701 Multiple statements on one line (colon)
+   --> tests/test_project_creation.py:150:17
+    |
+148 |             if race=='empty_directory':root.mkdir()
+149 |             elif race=='file':root.write_text('foreign content')
+150 |             else:root.symlink_to(outside)
+    |                 ^
+151 |     monkeypatch.setattr(journal,'_checkpoint',stop)
+152 |     with pytest.raises(OSError):
+    |
+
+E701 Multiple statements on one line (colon)
+   --> tests/test_project_creation.py:167:38
+    |
+165 |     root = destination(creation_request)
+166 |     def stop(phase):
+167 |         if phase=='creation_prepared':raise RuntimeError('Owned interruption')
+    |                                      ^
+168 |     with monkeypatch.context() as owned:
+169 |         owned.setattr(journal,'_checkpoint',stop)
+    |
+
+E701 Multiple statements on one line (colon)
+   --> tests/test_project_creation.py:170:41
+    |
+168 |     with monkeypatch.context() as owned:
+169 |         owned.setattr(journal,'_checkpoint',stop)
+170 |         with pytest.raises(RuntimeError):run(creation_request,'damage-one',None,dispatch)
+    |                                         ^
+171 |     state = creation.inspect(root)['creation']
+172 |     folder = creation._folder(root)
+    |
+
+Found 6 errors.
+[*] 1 fixable with the `--fix` option.

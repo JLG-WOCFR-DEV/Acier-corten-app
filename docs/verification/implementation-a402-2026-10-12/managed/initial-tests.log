@@ -1,0 +1,101 @@
+..F........F..F..Fs...........................                           [100%]
+=================================== FAILURES ===================================
+_ test_native_managed_creation_replays_one_copy_with_original_source_unchanged[duplicate_project] _
+
+managed = (PosixPath('/tmp/pytest-of-legoussejerome/pytest-76/test_native_managed_creation_r2/source-project'), 'a5bc041662285e4...ive_managed_creation_r2/source-project', 'expected_updated_utc': '2026-10-11T22:12:06.319308+00:00', 'name': 'Essai'}})
+operation = 'duplicate_project'
+
+    @pytest.mark.parametrize('operation',sorted(creation.MANAGED))
+    def test_native_managed_creation_replays_one_copy_with_original_source_unchanged(managed,operation):
+        source, expected, payloads = managed
+        request = frame(payloads[operation],expected if operation=='duplicate_project' else None)
+        before = bytes_in(source)
+        state = journal.inspect(source)
+        result,response = call(request)
+>       assert result.returncode == 0,result.stderr+' '+str(response)
+E       AssertionError: Worker error: variant_creation
+E          {'message': 'Création de variante interrompue : Identifiant déjà utilisé pour une autre demande. Préparation conservée : /tmp/pytest-of-legoussejerome/pytest-76/test_native_managed_creation_r2/data/acier-corten-app/projects/.project-creations/be4ad74c05f19bf8cd027957f14426912059888c9a723f372fef229449fb1165 ; /tmp/pytest-of-legoussejerome/pytest-76/test_native_managed_creation_r2/data/acier-corten-app/projects/.project-creations/be4ad74c05f19bf8cd027957f14426912059888c9a723f372fef229449fb1165', 'operation': 'duplicate_project', 'code': 'variant_creation'}
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/home/legoussejerome/dev/clones/Acier-corten-app/.venv/bin/python', '-I', '-m', 'oxypanel.desk...9fb1165", "operation": "duplicate_project", "code": "variant_creation"}}\n', stderr='Worker error: variant_creation\n').returncode
+
+tests/test_managed_creation.py:57: AssertionError
+_ test_sigkill_managed_creation_preserves_source_and_never_repeats_domain[creation_prepared-duplicate_project] _
+
+managed = (PosixPath('/tmp/pytest-of-legoussejerome/pytest-76/test_sigkill_managed_creation_8/source-project'), 'f83dc931f3914e2...kill_managed_creation_8/source-project', 'expected_updated_utc': '2026-10-11T22:12:16.589626+00:00', 'name': 'Essai'}})
+operation = 'duplicate_project', phase = 'creation_prepared'
+
+    @pytest.mark.parametrize('operation',sorted(creation.MANAGED))
+    @pytest.mark.parametrize('phase',['creation_started','intent','creation_prepared','creation_published'])
+    def test_sigkill_managed_creation_preserves_source_and_never_repeats_domain(managed,operation,phase):
+        source,expected,payloads = managed
+        payload = payloads[operation]
+        request = frame(payload,expected if operation=='duplicate_project' else None)
+        source_before = bytes_in(source)
+        program = '''
+    import os,signal,sys
+    from oxypanel import desktop_worker,review_journal
+    phase=sys.argv[1]
+    def stop(value):
+        if value==phase: os.kill(os.getpid(),signal.SIGKILL)
+    review_journal._checkpoint=stop
+    raise SystemExit(desktop_worker.main())
+    '''
+        result = subprocess.run([sys.executable,'-I','-c',program,phase],input=json.dumps(request),text=True,capture_output=True,timeout=30)
+>       assert result.returncode==-signal.SIGKILL,result.stderr
+E       AssertionError: Worker error: variant_creation
+E         
+E       assert 2 == -<Signals.SIGKILL: 9>
+E        +  where 2 = CompletedProcess(args=['/home/legoussejerome/dev/clones/Acier-corten-app/.venv/bin/python', '-I', '-c', '\nimport os,s...72926fc", "operation": "duplicate_project", "code": "variant_creation"}}\n', stderr='Worker error: variant_creation\n').returncode
+E        +  and   <Signals.SIGKILL: 9> = signal.SIGKILL
+
+tests/test_managed_creation.py:98: AssertionError
+_ test_sigkill_managed_creation_preserves_source_and_never_repeats_domain[creation_published-duplicate_project] _
+
+managed = (PosixPath('/tmp/pytest-of-legoussejerome/pytest-76/test_sigkill_managed_creation_11/source-project'), 'ab623d2d395ce5...ill_managed_creation_11/source-project', 'expected_updated_utc': '2026-10-11T22:12:19.778711+00:00', 'name': 'Essai'}})
+operation = 'duplicate_project', phase = 'creation_published'
+
+    @pytest.mark.parametrize('operation',sorted(creation.MANAGED))
+    @pytest.mark.parametrize('phase',['creation_started','intent','creation_prepared','creation_published'])
+    def test_sigkill_managed_creation_preserves_source_and_never_repeats_domain(managed,operation,phase):
+        source,expected,payloads = managed
+        payload = payloads[operation]
+        request = frame(payload,expected if operation=='duplicate_project' else None)
+        source_before = bytes_in(source)
+        program = '''
+    import os,signal,sys
+    from oxypanel import desktop_worker,review_journal
+    phase=sys.argv[1]
+    def stop(value):
+        if value==phase: os.kill(os.getpid(),signal.SIGKILL)
+    review_journal._checkpoint=stop
+    raise SystemExit(desktop_worker.main())
+    '''
+        result = subprocess.run([sys.executable,'-I','-c',program,phase],input=json.dumps(request),text=True,capture_output=True,timeout=30)
+>       assert result.returncode==-signal.SIGKILL,result.stderr
+E       AssertionError: Worker error: variant_creation
+E         
+E       assert 2 == -<Signals.SIGKILL: 9>
+E        +  where 2 = CompletedProcess(args=['/home/legoussejerome/dev/clones/Acier-corten-app/.venv/bin/python', '-I', '-c', '\nimport os,s...be007db", "operation": "duplicate_project", "code": "variant_creation"}}\n', stderr='Worker error: variant_creation\n').returncode
+E        +  and   <Signals.SIGKILL: 9> = signal.SIGKILL
+
+tests/test_managed_creation.py:98: AssertionError
+____ test_duplicate_receipt_refuses_same_id_changed_body_or_changed_source _____
+
+managed = (PosixPath('/tmp/pytest-of-legoussejerome/pytest-76/test_duplicate_receipt_refuses0/source-project'), '2fa4463828ff88c...licate_receipt_refuses0/source-project', 'expected_updated_utc': '2026-10-11T22:12:22.474648+00:00', 'name': 'Essai'}})
+
+    def test_duplicate_receipt_refuses_same_id_changed_body_or_changed_source(managed):
+        source,expected,payloads = managed
+        payload = payloads['duplicate_project']
+        request = frame(payload,expected)
+        result,response = call(request)
+>       assert result.returncode==0
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/home/legoussejerome/dev/clones/Acier-corten-app/.venv/bin/python', '-I', '-m', 'oxypanel.desk...100cac5", "operation": "duplicate_project", "code": "variant_creation"}}\n', stderr='Worker error: variant_creation\n').returncode
+
+tests/test_managed_creation.py:161: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_managed_creation.py::test_native_managed_creation_replays_one_copy_with_original_source_unchanged[duplicate_project]
+FAILED tests/test_managed_creation.py::test_sigkill_managed_creation_preserves_source_and_never_repeats_domain[creation_prepared-duplicate_project]
+FAILED tests/test_managed_creation.py::test_sigkill_managed_creation_preserves_source_and_never_repeats_domain[creation_published-duplicate_project]
+FAILED tests/test_managed_creation.py::test_duplicate_receipt_refuses_same_id_changed_body_or_changed_source
+4 failed, 41 passed, 1 skipped in 46.71s

@@ -1,0 +1,113 @@
+✔ Effect decodes current contexts, persists correlated request IDs and refuses stale writes before execution (2805.308697ms)
+✔ a ready dossier never overrides stale data, a preview, missing panel checks or quantity errors (0.95041ms)
+✔ old raw progress can never become an idle status, and unknown operations remain readable (0.147209ms)
+✔ whole dossier readiness depends on all panels and the quantity, while observations remain visible (0.165343ms)
+✔ new, prototype-named and known findings do not leak their code in the primary message (0.201271ms)
+✔ every known service/business code gives an action without echoing raw diagnostic data (0.749149ms)
+✔ literal Python business error codes remain covered without importing or executing the worker (252.232848ms)
+✔ an interrupted write requires verification, but busy, pre-start cancellation and optional calculation errors do not (0.314676ms)
+✔ a project creates an independent editable copy (0.853907ms)
+✔ a late response for A cannot replace the selected B (0.167939ms)
+✔ edits made during saving survive the new recorded snapshot and stay unsaved (0.163079ms)
+✔ a new project loading cannot discard edits made in the current copy (0.14265ms)
+✔ explicit saving without a later edit adopts the saved configuration (0.156396ms)
+✔ a sidecar snapshot refreshes recorded metadata and preserves an already unsaved copy (0.705666ms)
+✔ a sidecar refresh cannot rebase a local edit onto changed physical data or a different project (0.805074ms)
+✔ a sidecar refresh preserves edits made during the request and adopts the saved copy when none exists (0.182465ms)
+✔ a native mutation carries the context of its loaded project without changing domain settings (41.891697ms)
+Traceback (most recent call last):
+  File "/home/legoussejerome/dev/clones/Acier-corten-app/desktop/scripts/worker-contract-corpus.py", line 153, in <module>
+    result = capture_corpus(Path(temporary))
+  File "/home/legoussejerome/dev/clones/Acier-corten-app/desktop/scripts/worker-contract-corpus.py", line 102, in capture_corpus
+    call('repair_journal', path=root, expected_repair_context=damaged['recovery']['context_sha256'], project_copy='current')
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/legoussejerome/dev/clones/Acier-corten-app/desktop/scripts/worker-contract-corpus.py", line 22, in call
+    response = dispatch(request)
+  File "/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/desktop_worker.py", line 52, in dispatch
+    return repair(_required_text(request, 'path'), _required_text(request, 'expected_repair_context'), request.get('project_copy', 'current'))
+  File "/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/journal_recovery.py", line 329, in repair
+    journal._error('Copie non récupérable ; fichiers conservés')
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/review_journal.py", line 28, in _error
+    raise InputError(message, code=code)
+oxypanel.model.InputError: Copie non récupérable ; fichiers conservés
+node:internal/errors:999
+  const err = new Error(message);
+              ^
+
+Error: Command failed: /home/legoussejerome/dev/clones/Acier-corten-app/.venv/bin/python /home/legoussejerome/dev/clones/Acier-corten-app/desktop/scripts/worker-contract-corpus.py
+Traceback (most recent call last):
+  File "/home/legoussejerome/dev/clones/Acier-corten-app/desktop/scripts/worker-contract-corpus.py", line 153, in <module>
+    result = capture_corpus(Path(temporary))
+  File "/home/legoussejerome/dev/clones/Acier-corten-app/desktop/scripts/worker-contract-corpus.py", line 102, in capture_corpus
+    call('repair_journal', path=root, expected_repair_context=damaged['recovery']['context_sha256'], project_copy='current')
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/legoussejerome/dev/clones/Acier-corten-app/desktop/scripts/worker-contract-corpus.py", line 22, in call
+    response = dispatch(request)
+  File "/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/desktop_worker.py", line 52, in dispatch
+    return repair(_required_text(request, 'path'), _required_text(request, 'expected_repair_context'), request.get('project_copy', 'current'))
+  File "/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/journal_recovery.py", line 329, in repair
+    journal._error('Copie non récupérable ; fichiers conservés')
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/review_journal.py", line 28, in _error
+    raise InputError(message, code=code)
+oxypanel.model.InputError: Copie non récupérable ; fichiers conservés
+
+    at genericNodeError (node:internal/errors:999:15)
+    at wrappedFn (node:internal/errors:544:14)
+    at checkExecSyncError (node:child_process:942:11)
+    at execFileSync (node:child_process:978:15)
+    at file:///home/legoussejerome/dev/clones/Acier-corten-app/desktop/tests/workerContracts.test.mjs:20:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    Buffer(0) [Uint8Array] [],
+    Buffer(1455) [Uint8Array] [
+       84, 114,  97,  99, 101,  98,  97,  99, 107,  32,  40, 109,
+      111, 115, 116,  32, 114, 101,  99, 101, 110, 116,  32,  99,
+       97, 108, 108,  32, 108,  97, 115, 116,  41,  58,  10,  32,
+       32,  70, 105, 108, 101,  32,  34,  47, 104, 111, 109, 101,
+       47, 108, 101, 103, 111, 117, 115, 115, 101, 106, 101, 114,
+      111, 109, 101,  47, 100, 101, 118,  47,  99, 108, 111, 110,
+      101, 115,  47,  65,  99, 105, 101, 114,  45,  99, 111, 114,
+      116, 101, 110,  45,  97, 112, 112,  47, 100, 101, 115, 107,
+      116, 111, 112,  47,
+      ... 1355 more items
+    ]
+  ],
+  pid: 3051835,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(1455) [Uint8Array] [
+     84, 114,  97,  99, 101,  98,  97,  99, 107,  32,  40, 109,
+    111, 115, 116,  32, 114, 101,  99, 101, 110, 116,  32,  99,
+     97, 108, 108,  32, 108,  97, 115, 116,  41,  58,  10,  32,
+     32,  70, 105, 108, 101,  32,  34,  47, 104, 111, 109, 101,
+     47, 108, 101, 103, 111, 117, 115, 115, 101, 106, 101, 114,
+    111, 109, 101,  47, 100, 101, 118,  47,  99, 108, 111, 110,
+    101, 115,  47,  65,  99, 105, 101, 114,  45,  99, 111, 114,
+    116, 101, 110,  45,  97, 112, 112,  47, 100, 101, 115, 107,
+    116, 111, 112,  47,
+    ... 1355 more items
+  ]
+}
+
+Node.js v26.7.0
+✖ tests/workerContracts.test.mjs (2355.880518ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 17
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5928.031383
+
+✖ failing tests:
+
+test at tests/workerContracts.test.mjs:1:1
+✖ tests/workerContracts.test.mjs (2355.880518ms)
+  'test failed'

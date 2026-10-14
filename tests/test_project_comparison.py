@@ -9,7 +9,8 @@ from oxypanel.model import InputError
 from test_variant_study import prepared, write_result
 
 
-def calculate(root, monkeypatch, thickness=3, pressure=None, material=None, hole=False, study=False):
+def calculate(root, monkeypatch, thickness=3, pressure=None, material=None, hole=False, study=False,
+              stress_method=None, numerical_status=None):
     root = prepared(root, hole=hole)
     p = projects.load(root)[1]
     p['settings']['thickness_mm'] = thickness
@@ -22,7 +23,15 @@ def calculate(root, monkeypatch, thickness=3, pressure=None, material=None, hole
     def run(case_path, solver, out):
         case, source = MechanicalCase.load(case_path)
         write_result(out, case, read_geometry(case, source), 'study' if study else 'run')
-        return read_json(out/('study.json' if study else 'run.json'))
+        result = out/('study.json' if study else 'run.json')
+        value = read_json(result)
+        if stress_method is not None:
+            value['results']['stress_method'] = stress_method
+        if numerical_status is not None:
+            value['numerical_status'] = numerical_status
+        write_json(result, value)
+        manifest(out)
+        return value
     monkeypatch.setattr(projects, 'run_study' if study else 'run_case', run)
     projects.calculate_project(root, 1, 'aster', study=study)
     return root
@@ -118,32 +127,29 @@ def test_same_project_and_invalid_selection_are_refused(tmp_path, monkeypatch):
     with pytest.raises(InputError):comparison.compare({}, {}, False)
 
 
-def test_changed_proof_manifest_requires_a_new_selection(tmp_path, monkeypatch):
+def test_changed_proof_manifest_is_refused_even_with_a_new_selection(tmp_path, monkeypatch):
     a = calculate(tmp_path/'a',monkeypatch); b = calculate(tmp_path/'b',monkeypatch)
     left,right = selections(a,b)
     folder = next(b.glob('calculations/*/result'))
     (folder/'extra.txt').write_text('additional recorded evidence')
     manifest(folder)
-    with pytest.raises(InputError,match='actualisez'):
+    row = comparison.choices([str(a), str(b)])['projects'][1]['runs'][0]
+    assert not row['usable'] and row['signature'] is None
+    with pytest.raises(InputError):
         comparison.compare(left,right,False)
 
 
 def test_stress_method_change_blocks_automatic_deltas(tmp_path, monkeypatch):
-    a = calculate(tmp_path/'a',monkeypatch); b = calculate(tmp_path/'b',monkeypatch)
-    result = next(b.glob('calculations/*/result/run.json'))
-    value = read_json(result);value['results']['stress_method']='different extraction'
-    write_json(result,value);manifest(result.parent)
+    a = calculate(tmp_path/'a',monkeypatch)
+    b = calculate(tmp_path/'b',monkeypatch,stress_method='different extraction')
     compared = comparison.compare(*selections(a,b),with_views=False)
     assert not compared['compatible'] and compared['delta_b_minus_a'] is None
     assert any('Méthodes' in reason for reason in compared['differences'])
 
 
 def test_nonconverged_study_stays_nonconverged_in_comparison(tmp_path, monkeypatch):
-    a = calculate(tmp_path/'a',monkeypatch,study=True);b = calculate(tmp_path/'b',monkeypatch,study=True)
-    for root in (a,b):
-        result = next(root.glob('calculations/*/result/study.json'))
-        value = read_json(result);value['numerical_status']='not_converged'
-        write_json(result,value);manifest(result.parent)
+    a = calculate(tmp_path/'a',monkeypatch,study=True,numerical_status='not_converged')
+    b = calculate(tmp_path/'b',monkeypatch,study=True,numerical_status='not_converged')
     compared = comparison.compare(*selections(a,b),with_views=False)
     assert compared['compatible']
     assert [row['numerical_status'] for row in compared['results']] == ['not_converged','not_converged']

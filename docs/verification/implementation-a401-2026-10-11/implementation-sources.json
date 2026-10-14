@@ -1,0 +1,12 @@
+{
+  "src/oxypanel/review_context.py": "70987bb60f34dfb442aeb56fd2614c7cbfd28fc51b0902db012ff68b45d60ab6",
+  "tests/test_review_context.py": "1117c5b60a69f3d1631461acc816a706dae604a293f10473230cc2661d881707",
+  "desktop/src/services/contracts/reviewContext.ts": "319160b513cc75a10edcb866d988bcb0f0c20ca935ee1fff4711893f51d33942",
+  "desktop/tests/reviewContext.fixture.py": "0e3a8ac495007986f35ab65c61154d58fbf8acc85073815c1ad6747f1f6d9992",
+  "desktop/tests/reviewContext.test.mjs": "c8b60fcc97ee2a92e571f6130b372841477ff40eb9fac0b1ece1dcabe4f9a979",
+  "desktop/src/actionableError.ts": "cab8f9099d7f08526d9bde5afd8f7c24ea9db8f69f223d54a7df44dd19adb2da",
+  "desktop/scripts/format.mjs": "9a76148dda9f7baca65457aebc64decd55772a001077d64b9bd22e44e14e97d3",
+  "scripts/lint-python.sh": "1dde70e47224f8f46093752fc43f3bc8af9608514405c74aa2a0c559a4e5730a",
+  "docs/implementation/REVIEW_INVALIDATION_V1.json": "469df291e80254b2395660b2659f787b46224e4bbac4d3372b8f55e5ae3616be",
+  "docs/implementation/REVIEW_CONTEXTS_2026-10-11.md": "41945e09270fa4a8aced84d57b57666bbbc6ea6854be7b39f89ac0b52c3b484c"
+}

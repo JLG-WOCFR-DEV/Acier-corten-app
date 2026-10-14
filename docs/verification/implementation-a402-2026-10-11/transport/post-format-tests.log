@@ -1,0 +1,15 @@
+✔ a ready dossier never overrides stale data, a preview, missing panel checks or quantity errors (0.828289ms)
+✔ old raw progress can never become an idle status, and unknown operations remain readable (0.140636ms)
+✔ whole dossier readiness depends on all panels and the quantity, while observations remain visible (0.188247ms)
+✔ new, prototype-named and known findings do not leak their code in the primary message (0.192595ms)
+✔ every known service/business code gives an action without echoing raw diagnostic data (0.715005ms)
+✔ literal Python business error codes remain covered without importing or executing the worker (240.704179ms)
+✔ an interrupted write requires verification, but busy, pre-start cancellation and optional calculation errors do not (0.289789ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 346.266412

@@ -1,0 +1,111 @@
+F401 [*] `json` imported but unused
+ --> src/oxypanel/journal_recovery.py:4:8
+  |
+2 | from copy import deepcopy
+3 | from hashlib import sha256
+4 | import json
+  |        ^^^^
+5 | from pathlib import Path
+6 | import shutil
+  |
+help: Remove unused import: `json`
+  |
+3 | from hashlib import sha256
+  - import json
+4 | from pathlib import Path
+  |
+
+F401 [*] `shutil` imported but unused
+ --> src/oxypanel/journal_recovery.py:6:8
+  |
+4 | import json
+5 | from pathlib import Path
+6 | import shutil
+  |        ^^^^^^
+7 | import uuid
+  |
+help: Remove unused import: `shutil`
+  |
+5 | from pathlib import Path
+  - import shutil
+6 | import uuid
+  |
+
+F401 [*] `copy.deepcopy` imported but unused
+ --> tests/test_journal_recovery.py:2:18
+  |
+1 | """Preserved damaged evidence, new lineage, and actual interrupted repair phases."""
+2 | from copy import deepcopy
+  |                  ^^^^^^^^
+3 | import json
+4 | from pathlib import Path
+  |
+help: Remove unused import: `copy.deepcopy`
+  |
+1 | """Preserved damaged evidence, new lineage, and actual interrupted repair phases."""
+  - from copy import deepcopy
+2 | import json
+  |
+
+F401 [*] `pathlib.Path` imported but unused
+ --> tests/test_journal_recovery.py:4:21
+  |
+2 | from copy import deepcopy
+3 | import json
+4 | from pathlib import Path
+  |                     ^^^^
+5 | import signal
+6 | import subprocess
+  |
+help: Remove unused import: `pathlib.Path`
+  |
+3 | import json
+  - from pathlib import Path
+4 | import signal
+  |
+
+E702 Multiple statements on one line (semicolon)
+  --> tests/test_journal_recovery.py:49:37
+   |
+47 |     elif damage == 'bad_hash':
+48 |         events = sorted((root/journal.FOLDER/'events').glob('*.json'))
+49 |         value = read_json(events[0]); value['utc'] = 'modified'
+   |                                     ^
+50 |         events[0].write_text(json.dumps(value))
+51 |     else:
+   |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_journal_recovery.py:122:45
+    |
+120 |     with pytest.raises(FutureSchema):
+121 |         recovery._future_and_seed(root,projects.load(root)[1])
+122 |     project = read_json(root/'project.json'); project['schema_version'] = 2
+    |                                             ^
+123 |     (root/'project.json').write_text(json.dumps(project))
+124 |     with pytest.raises(FutureSchema):
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_journal_recovery.py:151:45
+    |
+149 |         with pytest.raises(RuntimeError):
+150 |             recovery.repair(root,description['context_sha256'])
+151 |     project = read_json(root/'project.json'); project['name'] = 'Foreign edit'
+    |                                             ^
+152 |     (root/'project.json').write_text(json.dumps(project))
+153 |     description = recovery.describe(root)
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_journal_recovery.py:160:37
+    |
+159 | def test_linked_journal_is_never_followed_or_modified_by_recovery(root,tmp_path):
+160 |     target = tmp_path/'outside.json'; target.write_text('private sentinel')
+    |                                     ^
+161 |     (root/journal.FOLDER/'linked.json').symlink_to(target)
+162 |     with pytest.raises(InputError,match='Lien'):
+    |
+
+Found 8 errors.
+[*] 4 fixable with the `--fix` option.

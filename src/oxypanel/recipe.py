@@ -6,7 +6,9 @@ from pathlib import Path
 import copy
 import re
 import shutil
+import tempfile
 import uuid
+from shapely.errors import ShapelyError
 from shapely import wkt
 from shapely.ops import unary_union
 from shapely import affinity
@@ -14,7 +16,7 @@ from . import projects
 from .corrections import transform_panel
 from .patterns import cut_pattern
 from .geometry import split_panels
-from .mechanical_case import copy_atomic, digest, file_digest, read_json, require_keys, schema_of, write_json, strict
+from .mechanical_case import digest, file_digest, read_json, require_keys, schema_of, write_json, strict
 from .model import FutureSchema, InputError, Settings
 from .svg import read_svg, write_svg
 
@@ -30,9 +32,13 @@ def _now():
 
 
 def _directory(root, identifier):
-    if not isinstance(identifier, str) or not identifier.startswith('recipe-') or not identifier[7:].isalnum():
+    if not isinstance(identifier, str) or not identifier.startswith('recipe-') or not re.fullmatch(r'[A-Za-z0-9]+', identifier[7:]):
         raise InputError('Identifiant de recette invalide')
-    directory = (Path(root)/'recipes'/identifier).resolve()
+    base = Path(root).resolve()
+    directory = base/'recipes'/identifier
+    if any(part.is_symlink() for part in (base/'recipes', directory)):
+        raise InputError('Lien symbolique de recette refusé')
+    directory = directory.resolve()
     if not directory.is_relative_to(Path(root).resolve()):
         raise InputError('Recette hors du projet')
     return directory
@@ -96,10 +102,17 @@ def _hash_panels(panels):
     return digest([panel.wkt for panel in panels])
 
 
-def evaluate(root, identifier):
+def _evaluate(root, identifier):
     root = Path(root).resolve()
     directory = _directory(root, identifier)
-    recipe = _load(directory)
+    recipe = _definition(_load(directory, evaluated=False))
+    definition_sha = digest(recipe)
+    evaluations = directory/'evaluations'
+    if evaluations.is_symlink():
+        raise InputError('Lien symbolique d’aperçu refusé')
+    evaluations.mkdir(exist_ok=True)
+    # An interrupted computation only leaves a derived staging directory.
+    staging = Path(tempfile.mkdtemp(prefix='.evaluating-', dir=evaluations))
     _edges(recipe['steps'])
     settings = strict(Settings, recipe['settings'])
     source = projects.local_file(directory, recipe['source']['path'])
@@ -133,7 +146,7 @@ def evaluate(root, identifier):
             step['status'] = 'ok'
             step['reason'] = None
             outputs[step['id']] = text
-            folder = directory/'steps'/step['id']
+            folder = staging/'steps'/step['id']
             if folder.exists():
                 shutil.rmtree(folder)
             folder.mkdir(parents=True)
@@ -150,7 +163,18 @@ def evaluate(root, identifier):
     else:
         recipe['output_reason'] = None
         recipe['output_sha256'] = output['output_sha256']
-    _save(directory, recipe)
+    write_json(staging/'evaluation.json', {'schema_version': 1, 'kind': 'RecipeEvaluation',
+               'definition_sha256': definition_sha, 'recipe': recipe})
+    target = evaluations/definition_sha
+    if target.is_symlink():
+        raise InputError('Lien symbolique d’aperçu refusé')
+    if target.exists():
+        previous = evaluations/('.replaced-'+uuid.uuid4().hex)
+        target.rename(previous)
+        staging.rename(target)
+        shutil.rmtree(previous)
+    else:
+        staging.rename(target)
     return recipe
 
 
@@ -197,18 +221,29 @@ def _validate_recipe(recipe):
     require_keys(recipe, ('id', 'source', 'settings', 'steps', 'output_step_id', 'history', 'history_cursor'))
     if not isinstance(recipe['id'], str) or not recipe['id'].startswith('recipe-'):
         raise InputError('Identifiant de recette invalide', code='schema')
-    if type(recipe['history_cursor']) is not int or not isinstance(recipe['history'], list):
+    if (type(recipe['history_cursor']) is not int or not isinstance(recipe['history'], list)
+            or not 0 <= recipe['history_cursor'] < len(recipe['history'])):
         raise InputError('Historique de recette illisible', code='schema')
     source = recipe['source']
     if not isinstance(source, dict) or not isinstance(source.get('path'), str) or not isinstance(source.get('sha256'), str):
         raise InputError('Source de recette illisible', code='schema')
     if not source['path'] or Path(source['path']).is_absolute() or '..' in Path(source['path']).parts:
         raise InputError('Chemin de recette refusé', code='schema')
+    if not re.fullmatch(r'[a-f0-9]{64}', source['sha256']):
+        raise InputError('Empreinte de recette illisible', code='schema')
     strict(Settings, recipe['settings'])
     _edges(recipe['steps'])
+    for entry in recipe['history']:
+        if not isinstance(entry, dict) or set(entry) != {'steps', 'output_step_id'}:
+            raise InputError('Version d’historique de recette illisible', code='schema')
+        _edges(entry['steps'])
+        if entry['output_step_id'] not in {step['id'] for step in entry['steps']}:
+            raise InputError('Sortie d’historique de recette absente', code='schema')
     if not isinstance(recipe['output_step_id'], str) or not recipe['output_step_id']:
         raise InputError('Sortie de recette illisible', code='schema')
-    for step in recipe['steps']:
+    if recipe['output_step_id'] not in {step['id'] for step in recipe['steps']}:
+        raise InputError('Sortie de recette absente', code='schema')
+    for step in recipe['steps'] + [step for entry in recipe['history'] for step in entry['steps']]:
         if type(step.get('version')) is not int or type(step.get('enabled')) is not bool:
             raise InputError('Version ou activation d’étape illisible', code='schema')
         if not isinstance(step.get('parameters'), dict) or not isinstance(step.get('units'), str) or not step['units']:
@@ -218,59 +253,133 @@ def _validate_recipe(recipe):
     return recipe
 
 
-def _restore_recipe(directory, path, reason):
-    previous = directory/'recipe.previous.json'
-    if not previous.is_file():
-        raise InputError(f'Recette illisible ({reason}). Aucune copie précédente.')
+def _definition(recipe):
+    value = copy.deepcopy(recipe)
+    value.pop('_recovery', None)
+    for step in value['steps']:
+        _blank(step)
+    for entry in value['history']:
+        for step in entry['steps']:
+            _blank(step)
+    value.update(output_ready=False, output_sha256=None, output_reason=None)
+    return value
+
+
+def _evaluation_directory(directory, recipe):
+    folder = directory/'evaluations'/digest(_definition(recipe))
+    if any(part.is_symlink() for part in (directory/'evaluations', folder)):
+        raise InputError('Lien symbolique d’aperçu refusé')
+    return folder
+
+
+def _evaluation_panels(directory, recipe, step):
+    folder = _evaluation_directory(directory, recipe)/'steps'/step['id']
+    if folder.parent.is_symlink() or folder.is_symlink():
+        raise InputError('Lien symbolique d’aperçu refusé')
+    settings = strict(Settings, recipe['settings'])
+    paths = [folder/f'panel-{index:02d}.wkt' for index in range(1, settings.panels+1)]
+    if any(path.is_symlink() for path in paths):
+        raise InputError('Lien symbolique de géométrie refusé')
+    panels = [wkt.loads(path.read_text()) for path in paths]
+    if _hash_panels(panels) != step['output_sha256']:
+        raise InputError('Géométrie d’aperçu modifiée')
+    return panels
+
+
+def _with_evaluation(directory, definition):
+    blank = _definition(definition)
+    path = _evaluation_directory(directory, blank)/'evaluation.json'
+    if not path.exists():
+        # Legacy evaluated fields alone are not evidence of a current preview.
+        return blank
     try:
-        recipe = read_json(previous)
-    except (InputError, OSError, ValueError) as exc:
-        raise InputError(f'Recette illisible ({reason}). Copie précédente refusée : {exc}') from exc
-    if isinstance(recipe, dict) and type(recipe.get('schema_version')) is int and recipe['schema_version'] > SCHEMA:
-        raise FutureSchema('La copie précédente est une version future. Aucun fichier n’est remplacé.')
-    _validate_recipe(recipe)
-    root = directory.parent.parent
-    with projects.project_writer(root):
-        if path.is_file():
-            try:
-                current = read_json(path)
-            except InputError:
-                raise
-            except (OSError, ValueError):
-                current = None
-            if isinstance(current, dict) and type(current.get('schema_version')) is int and current['schema_version'] > SCHEMA:
-                raise FutureSchema('Version de recette future conservée. Le fichier n’est pas remplacé par une copie plus ancienne.')
-        write_json(path, recipe)
-        note = f'recipe.json illisible ({reason}). La copie précédente a été validée, puis restaurée.'
-        write_json(directory/'recovery.json', {'schema_version': 1, 'kind': 'RecoveryNote', 'file': 'recipe.json', 'note': note, 'utc': _now()})
-    return recipe
+        if path.is_symlink():
+            raise InputError('Lien symbolique d’aperçu refusé')
+        cache = read_json(path)
+        schema_of(cache, kind='RecipeEvaluation', version=1)
+        evaluated = _validate_recipe(cache['recipe'])
+        if cache.get('definition_sha256') != digest(blank) or _definition(evaluated) != blank:
+            raise InputError('Aperçu d’une autre recette')
+        source = projects.local_file(directory, evaluated['source']['path'])
+        if file_digest(source) != evaluated['source']['sha256']:
+            raise InputError('Source de recette modifiée')
+        for step in evaluated['steps']:
+            if step.get('status') not in ('pending', 'ok', 'failed', 'blocked', 'disabled'):
+                raise InputError('État d’aperçu illisible')
+            if step.get('status') == 'ok':
+                _evaluation_panels(directory, evaluated, step)
+        output = next((step for step in evaluated['steps'] if step['id'] == evaluated['output_step_id']), None)
+        ready = bool(output and output.get('status') == 'ok')
+        if evaluated.get('output_ready') is not ready or evaluated.get('output_sha256') != (output['output_sha256'] if ready else None):
+            raise InputError('Sortie d’aperçu incohérente')
+        return evaluated
+    except (InputError, OSError, ValueError, KeyError, TypeError, ShapelyError):
+        blank['output_reason'] = 'Aperçu indisponible. Réévaluer la recette.'
+        return blank
 
 
-def _load(directory):
+def _load(directory, *, evaluated=True):
     path = directory/'recipe.json'
+    if path.is_symlink():
+        raise InputError('Lien symbolique de recette refusé')
     if not path.is_file():
-        return _restore_recipe(directory, path, 'Recette absente')
-    try:
-        recipe = read_json(path)
-    except InputError:
-        raise
-    except (OSError, ValueError) as exc:
-        return _restore_recipe(directory, path, str(exc))
-    if isinstance(recipe, dict) and type(recipe.get('schema_version')) is int and recipe['schema_version'] > SCHEMA:
-        raise FutureSchema('Version de recette future conservée. Le fichier n’est pas remplacé par une copie plus ancienne.')
-    return _validate_recipe(recipe)
+        raise InputError('Fichier de recette absent. La copie précédente reste conservée.')
+    value = _validate_recipe(read_json(path))
+    if value['id'] != directory.name:
+        raise InputError('Identité de recette différente du dossier')
+    return _with_evaluation(directory, value) if evaluated else value
 
 
-def _save(directory, recipe):
-    recipe.pop('_recovery', None)
-    recipe['updated_utc'] = _now()
+def _save(directory, recipe, project=None, *, recovery=False):
+    root = directory.parent.parent
+    if project is None:
+        root, project = projects.load(root)
+    value = _definition(recipe)
+    value['updated_utc'] = _now()
+    _validate_recipe(value)
+    source = projects.local_file(directory, value['source']['path'])
+    if file_digest(source) != value['source']['sha256']:
+        raise InputError('Source immuable de la recette modifiée')
     current = directory/'recipe.json'
-    if current.is_file():
-        copy_atomic(current, directory/'recipe.previous.json')
-    write_json(current, recipe)
-    note = directory/'recovery.json'
-    if note.is_file():
-        note.unlink()
+    relative = str(current.relative_to(root))
+    sidecars = {relative: value}
+    if not recovery:
+        previous = _load(directory, evaluated=False) if current.exists() else value
+        sidecars[str((directory/'recipe.previous.json').relative_to(root))] = previous
+    projects.save(root, project, sidecars=sidecars, recovery=recovery, force_revoke=recovery)
+
+
+def recover(root):
+    """Explicit, journalled restoration; opening a recipe never restores it."""
+    from . import review_journal
+    with projects.project_writer(root) as root:
+        root, project = projects.load(root)
+        directory = _directory(root, project.get('recipe_id'))
+        current = directory/'recipe.json'
+        if current.is_symlink():
+            raise InputError('Lien symbolique de recette refusé')
+        if current.is_file():
+            try:
+                value = read_json(current)
+            except (InputError, OSError, ValueError):
+                value = None
+            if isinstance(value, dict) and type(value.get('schema_version')) is int and value['schema_version'] > SCHEMA:
+                raise FutureSchema('Version de recette future conservée. Aucun fichier remplacé.')
+        previous = directory/'recipe.previous.json'
+        if previous.is_symlink():
+            raise InputError('Copie précédente liée refusée')
+        value = _validate_recipe(read_json(previous))
+        if value['id'] != directory.name:
+            raise InputError('Copie précédente d’une autre recette')
+        review_journal.validate_recovery_targets(root, {str(current.relative_to(root))})
+        _save(directory, value, project, recovery=True)
+        evaluate(root, value['id'])
+        return projects.snapshot(root)
+
+
+def evaluate(root, identifier):
+    with projects.project_writer(root) as root:
+        return _evaluate(root, identifier)
 
 
 def _remember(recipe):
@@ -284,7 +393,8 @@ def adopt(root):
         root, project = projects.load(root)
         revision, analyzed, _report = projects.active(root, project)
         identifier = 'recipe-'+uuid.uuid4().hex[:12]
-        directory = root/'recipes'/identifier
+        from .review_journal import _safe
+        directory = _safe(root,'recipes/'+identifier)
         (directory/'source').mkdir(parents=True)
         settings = project['settings']
         # Preserve the actual analysed geometry, including DXF/raster conversion,
@@ -301,9 +411,8 @@ def adopt(root):
                   'settings':settings,'steps':[step],'output_step_id':step['id'],'output_ready':False,'output_sha256':None,
                   'output_reason':None,'history':[],'history_cursor':-1}
         _remember(recipe)
-        _save(directory, recipe)
         project['recipe_id'] = identifier
-        projects.save(root, project)
+        _save(directory, recipe, project)
         evaluate(root, identifier)
         return projects.snapshot(root)
 
@@ -435,9 +544,8 @@ def select_preview(root, step_id):
     if step is None or step.get('status') != 'ok':
         raise InputError('Cette étape n’a pas de géométrie à prévisualiser')
     directory = _directory(root, recipe['id'])
-    folder = directory/'steps'/step_id
     settings = strict(Settings, recipe['settings'])
-    panels = [wkt.loads((folder/f'panel-{index:02d}.wkt').read_text()) for index in range(1, settings.panels+1)]
+    panels = _evaluation_panels(directory, recipe, step)
     pieces = [affinity.translate(panel, xoff=(index)*(settings.panel_width_mm+settings.gap_mm)) for index, panel in enumerate(panels)]
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
@@ -488,21 +596,25 @@ def apply_output(root):
         if not recipe.get('output_ready'):
             raise InputError(recipe.get('output_reason') or 'Sortie de recette indisponible')
         step = next(item for item in recipe['steps'] if item['id']==recipe['output_step_id'])
-        folder = directory/'steps'/step['id']
         settings = strict(Settings, recipe['settings'])
-        panels = [wkt.loads((folder/f'panel-{index:02d}.wkt').read_text()) for index in range(1, settings.panels+1)]
+        panels = _evaluation_panels(directory, recipe, step)
         if digest([panel.wkt for panel in panels]) != step['output_sha256']:
             raise InputError('Géométrie de sortie modifiée')
         definition = {'schema_version':1,'kind':'RecipeDefinition','recipe_id':recipe['id'],
                       'output_step_id':step['id'],'geometry_sha256':step['output_sha256'],
                       'steps':copy.deepcopy(recipe['steps'])}
-        definitions = directory/'definitions'
+        from .review_journal import _safe
+        definitions = _safe(root,str((directory/'definitions').relative_to(root)))
         definitions.mkdir(exist_ok=True)
-        definition_path = definitions/f'{step["output_sha256"]}.json'
-        write_json(definition_path, definition)
+        definition_path = _safe(root,str((definitions/f'{digest(definition)}.json').relative_to(root)))
+        if definition_path.exists():
+            if read_json(definition_path) != definition:
+                raise InputError('Définition appliquée modifiée')
+        else:
+            write_json(definition_path, definition)
         pieces = [affinity.translate(panel, xoff=index*(settings.panel_width_mm+settings.gap_mm)) for index, panel in enumerate(panels)]
         identifier = 'recipe-output-'+uuid.uuid4().hex[:10]
-        source = root/'sources'/(identifier+'.svg')
+        source = _safe(root,'sources/'+identifier+'.svg')
         write_svg(source, unary_union(pieces), settings.width_mm, settings.panel_height_mm)
         versions = project.setdefault('source_versions', [project['source']])
         cursor = project.get('source_cursor', len(versions)-1)

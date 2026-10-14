@@ -36,9 +36,8 @@ def test_incompatible_inputs_export_individual_values_without_delta(tmp_path,mon
 
 
 def test_studies_include_final_level_and_keep_numeric_status(tmp_path,monkeypatch):
-    a=calculate(tmp_path/'a',monkeypatch,study=True);b=calculate(tmp_path/'b',monkeypatch,study=True)
-    result=next(a.glob('calculations/*/result/study.json'))
-    payload=read_json(result);payload['numerical_status']='not_converged';write_json(result,payload);manifest(result.parent)
+    a=calculate(tmp_path/'a',monkeypatch,study=True,numerical_status='not_converged')
+    b=calculate(tmp_path/'b',monkeypatch,study=True)
     package.export_package(*selections(a,b),str(tmp_path/'package'))
     assert (tmp_path/'package'/'A'/'result'/'level-1'/'run.json').is_file()
     assert read_json(tmp_path/'package'/'comparison.json')['results'][0]['numerical_status']=='not_converged'

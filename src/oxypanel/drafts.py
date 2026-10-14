@@ -32,12 +32,16 @@ def create_draft(identifier, *, root=None, options=None):
     staging = None
     try:
         root.mkdir(parents=True, exist_ok=True)
+        from .project_creation import prepared_target
+        managed = prepared_target('create_motif_draft')
         # mkdir is exclusive even when two processes start at the same time.
-        staging = Path(tempfile.mkdtemp(prefix=f'.creating-{slug}-{stamp}-', dir=root))
+        staging = managed or Path(tempfile.mkdtemp(prefix=f'.creating-{slug}-{stamp}-', dir=root))
         open_motif(staging, identifier, options=properties)
         _, project = projects.load(staging)
         project['name'] = row['title']
         projects.save(staging, project)
+        if managed is not None:
+            return projects.snapshot(staging)
         destination = root / staging.name.removeprefix('.creating-')
         if destination.exists():
             raise InputError('Destination déjà présente ; aucune donnée remplacée.')
@@ -54,7 +58,7 @@ def list_drafts(*, root=None):
     if not root.exists():
         return {'directory': str(root), 'drafts': []}
     try:
-        folders = sorted((p for p in root.iterdir() if p.is_dir() and not p.is_symlink()),
+        folders = sorted((p for p in root.iterdir() if p.is_dir() and not p.is_symlink() and p.name not in ('.project-creations','.creation-repairs')),
                          key=lambda p: p.stat().st_mtime, reverse=True)
     except OSError as error:
         raise InputError(f'Bibliothèque locale inaccessible : {root} : {error}', code='draft_access') from error
@@ -77,4 +81,5 @@ def list_drafts(*, root=None):
                          'state': 'recoverable' if folder.name.startswith('.creating-') else 'ready'})
         except (InputError, OSError, ValueError) as error:
             rows.append({'path': str(folder), 'name': folder.name, 'state': 'incomplete', 'error': str(error)})
-    return {'directory': str(root), 'drafts': rows}
+    from .project_creation import library_preparations
+    return {'directory': str(root), 'drafts': rows, **(library_preparations(root) or {})}

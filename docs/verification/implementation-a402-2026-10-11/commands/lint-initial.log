@@ -1,0 +1,74 @@
+F401 [*] `pathlib.Path` imported but unused
+ --> tests/test_worker_commands.py:4:21
+  |
+2 | from copy import deepcopy
+3 | import json
+4 | from pathlib import Path
+  |                     ^^^^
+5 | import signal
+6 | import subprocess
+  |
+help: Remove unused import: `pathlib.Path`
+  |
+3 | import json
+  - from pathlib import Path
+4 | import signal
+  |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_worker_commands.py:145:32
+    |
+143 |         path.unlink()
+144 |     elif damage == 'changed_result':
+145 |         value = read_json(path); value['response']['project']['name'] = 'Forged'; path.write_text(json.dumps(value))
+    |                                ^
+146 |     elif damage == 'future_result':
+147 |         value = read_json(path); value['schema_version'] = 2; path.write_text(json.dumps(value))
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_worker_commands.py:145:81
+    |
+143 |         path.unlink()
+144 |     elif damage == 'changed_result':
+145 |         value = read_json(path); value['response']['project']['name'] = 'Forged'; path.write_text(json.dumps(value))
+    |                                                                                 ^
+146 |     elif damage == 'future_result':
+147 |         value = read_json(path); value['schema_version'] = 2; path.write_text(json.dumps(value))
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_worker_commands.py:147:32
+    |
+145 |         value = read_json(path); value['response']['project']['name'] = 'Forged'; path.write_text(json.dumps(value))
+146 |     elif damage == 'future_result':
+147 |         value = read_json(path); value['schema_version'] = 2; path.write_text(json.dumps(value))
+    |                                ^
+148 |     else:
+149 |         target = tmp_path/'intent-copy.json'
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_worker_commands.py:147:61
+    |
+145 |         value = read_json(path); value['response']['project']['name'] = 'Forged'; path.write_text(json.dumps(value))
+146 |     elif damage == 'future_result':
+147 |         value = read_json(path); value['schema_version'] = 2; path.write_text(json.dumps(value))
+    |                                                             ^
+148 |     else:
+149 |         target = tmp_path/'intent-copy.json'
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_worker_commands.py:151:40
+    |
+149 |         target = tmp_path/'intent-copy.json'
+150 |         target.write_bytes((folder/'intent.json').read_bytes())
+151 |         (folder/'intent.json').unlink(); (folder/'intent.json').symlink_to(target)
+    |                                        ^
+152 |     before = (root/'project.json').read_bytes()
+153 |     result, _ = call(request)
+    |
+
+Found 6 errors.
+[*] 1 fixable with the `--fix` option.

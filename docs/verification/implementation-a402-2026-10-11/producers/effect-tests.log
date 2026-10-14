@@ -1,0 +1,24 @@
+✔ a project creates an independent editable copy (0.811597ms)
+✔ a late response for A cannot replace the selected B (0.161586ms)
+✔ edits made during saving survive the new recorded snapshot and stay unsaved (0.160073ms)
+✔ a new project loading cannot discard edits made in the current copy (0.133442ms)
+✔ explicit saving without a later edit adopts the saved configuration (0.187205ms)
+✔ a sidecar snapshot refreshes recorded metadata and preserves an already unsaved copy (0.709664ms)
+✔ a sidecar refresh cannot rebase a local edit onto changed physical data or a different project (0.157388ms)
+✔ a sidecar refresh preserves edits made during the request and adopts the saved copy when none exists (0.172918ms)
+✔ 60 operation contracts cover the real dispatcher; 54 operations decode real responses without JSON changes (49.058482ms)
+✔ real project journal bindings remain lossless and reject incompatible epochs and identities (2.367123ms)
+✔ restoration and workshop save carry fresh review bindings rather than an inferred approval (0.958355ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (20.952502ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (38.153448ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (4.11305ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (1.799678ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (0.711518ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2863.438678

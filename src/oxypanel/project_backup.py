@@ -7,6 +7,8 @@ import json
 import os
 import stat
 import tempfile
+import shutil
+import uuid
 import zipfile
 
 from .mechanical_case import file_digest
@@ -204,14 +206,46 @@ def restore_project(archive_path, destination):
         with zipfile.ZipFile(archive_path) as archive:
             manifest = _manifest(archive)
             _verify(archive,manifest,staging)
-        projects.load(staging)  # Future schemas and changed sources fail closed.
+        _, restored_project = projects.load(staging)  # Future schemas and changed sources fail closed.
         if file_digest(archive_path) != archive_sha:
             raise InputError('Archive modifiée pendant la restauration')
+        # Preserve every archive byte that publication will replace. History,
+        # sources and artifacts stay in place; the active binding is new.
+        from .review_journal import inspect as inspect_journal
+        journal_before = inspect_journal(staging)
+        if journal_before['state'] not in ('current', 'legacy'):
+            raise InputError('La sauvegarde contient une écriture à reprendre. Copie conservée avant toute publication.',
+                             code='review_journal_pending')
+        preservation_name = '.restore-' + uuid.uuid4().hex
+        preserved = staging / preservation_name
+        preserved.mkdir()
+        replaced = {}
+        for filename in ('project.json', 'project.previous.json'):
+            source = staging / filename
+            if source.is_file():
+                shutil.copyfile(source, preserved / filename)
+                replaced[filename] = file_digest(source)
+        (preserved / 'archive-manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
+        restored_project['restoration'] = {'schema_version': 1, 'kind': 'ProjectRestoration',
+            'archive_sha256': archive_sha, 'preserved_directory': preservation_name,
+            'replaced_files_sha256': replaced, 'review_status': 'revalidation_required'}
+        projects.save(staging, restored_project, force_revoke=True, recovery=True)
+        journal_after = inspect_journal(staging)
+        if (journal_after['state'] != 'current' or any(journal_after['epochs'][key] <= journal_before['epochs'][key]
+                                                   for key in ('cutting', 'dossier'))):
+            raise InputError('Restauration sans nouvelle liaison de revue refusée', code='review_journal')
+        if file_digest(archive_path) != archive_sha:
+            raise InputError('Archive modifiée pendant la préparation restaurée')
         if destination.exists() or destination.is_symlink():
             raise InputError('La destination vient d’être créée ; elle reste intacte')
         staging.rename(destination)
+        from .worker_execution import moved_root
+        moved_root(staging, destination)
         # Opening performs the usual independent geometry/result checks and recovery diagnosis.
         return {**checked,'directory':str(destination),'archive':str(Path(archive_path).resolve()),'sha256':archive_sha,
-                'message':'Projet restauré. Ouvrez-le pour examiner ses contrôles et les éventuelles reprises.'}
+                'preserved_directory':str(destination / preservation_name),
+                'review_status':'revalidation_required', 'review_epochs':journal_after['epochs'],
+                'message':'Projet restauré. Les anciennes revues restent historiques ; une nouvelle revue est nécessaire.'}
     except Exception as exc:
-        raise InputError(f'Restauration interrompue : {exc}. Copie de préparation conservée : {staging}') from exc
+        raise InputError(f'Restauration interrompue : {exc}. Copie de préparation conservée : {staging}',
+                         code=getattr(exc, 'code', None)) from exc

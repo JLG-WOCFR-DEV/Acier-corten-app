@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "scope": "Existing native persistent mutations and their referenced artifacts, A4.02",
+  "native_mutations": [
+    "add_recipe_step",
+    "adopt_recipe",
+    "analyze",
+    "apply_correction",
+    "apply_import_candidate",
+    "apply_recipe",
+    "calculate",
+    "configure",
+    "create_variant_study",
+    "designate_output",
+    "dismiss_settings_draft",
+    "duplicate_project",
+    "duplicate_recipe_step",
+    "duplicate_variant_study",
+    "launch_variant_study",
+    "recover_recipe",
+    "redo",
+    "rename_variant_study",
+    "resume_variant_study",
+    "save_settings_draft",
+    "save_workshop_profile",
+    "set_import_framing",
+    "undo",
+    "undo_recipe",
+    "update_recipe_step",
+    "variant_names_history"
+  ],
+  "creation_operations": [
+    "create_generated_svg_draft",
+    "create_motif_draft",
+    "duplicate_project",
+    "new_project",
+    "new_project_from_motif",
+    "new_project_from_preset",
+    "new_project_from_trial",
+    "restore_project"
+  ],
+  "groups": [
+    {
+      "group": "configuration_import_analysis",
+      "operations": [
+        "configure",
+        "set_import_framing",
+        "analyze",
+        "apply_import_candidate"
+      ],
+      "test_files": [
+        "tests/test_worker_execution.py",
+        "tests/test_import_candidates.py",
+        "tests/test_project_artifacts.py"
+      ]
+    },
+    {
+      "group": "correction_history",
+      "operations": [
+        "apply_correction",
+        "undo",
+        "redo"
+      ],
+      "test_files": [
+        "tests/test_corrections.py",
+        "tests/test_review_journal.py",
+        "tests/test_project_artifacts.py"
+      ]
+    },
+    {
+      "group": "calculations",
+      "operations": [
+        "calculate"
+      ],
+      "test_files": [
+        "tests/test_projects.py",
+        "tests/test_project_comparison.py",
+        "tests/test_project_artifacts.py"
+      ]
+    },
+    {
+      "group": "workshop",
+      "operations": [
+        "save_workshop_profile"
+      ],
+      "test_files": [
+        "tests/test_journal_producers.py",
+        "tests/test_project_artifacts.py"
+      ]
+    },
+    {
+      "group": "auxiliary",
+      "operations": [
+        "save_settings_draft",
+        "dismiss_settings_draft",
+        "rename_variant_study",
+        "variant_names_history"
+      ],
+      "test_files": [
+        "tests/test_review_auxiliary.py",
+        "tests/test_settings_drafts.py",
+        "tests/test_variant_identity.py"
+      ]
+    },
+    {
+      "group": "studies",
+      "operations": [
+        "duplicate_variant_study",
+        "create_variant_study",
+        "launch_variant_study",
+        "resume_variant_study"
+      ],
+      "test_files": [
+        "tests/test_journal_studies.py",
+        "tests/test_variant_study.py"
+      ]
+    },
+    {
+      "group": "recipes",
+      "operations": [
+        "adopt_recipe",
+        "add_recipe_step",
+        "update_recipe_step",
+        "duplicate_recipe_step",
+        "designate_output",
+        "undo_recipe",
+        "apply_recipe",
+        "recover_recipe"
+      ],
+      "test_files": [
+        "tests/test_journal_recipes.py",
+        "tests/test_worker_commands.py",
+        "tests/test_project_artifacts.py"
+      ]
+    },
+    {
+      "group": "duplicate_creation",
+      "operations": [
+        "duplicate_project"
+      ],
+      "test_files": [
+        "tests/test_project_creation.py",
+        "tests/test_managed_creation.py"
+      ]
+    }
+  ],
+  "explicit_recovery_test_files": [
+    "tests/test_journal_recovery.py",
+    "tests/test_creation_receipt_recovery.py",
+    "tests/test_worker_commands.py",
+    "tests/test_review_auxiliary.py"
+  ],
+  "derived_unselected_data": [
+    "import previews and candidates",
+    "correction proposals",
+    "recipe evaluations"
+  ],
+  "external_outputs": [
+    "backup ZIP",
+    "review-only dossier"
+  ],
+  "external_output_authority": "No manufacturing approval; reviewed export gate belongs to A4.07",
+  "legacy_calculation_policy": "No invented hash migration; original consumer validates readability; new records bind input and output inventory",
+  "human_session_deferred": true,
+  "independent_review_performed": false
+}

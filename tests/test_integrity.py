@@ -126,9 +126,11 @@ def test_unreadable_recipe_restores_only_a_validated_previous_copy(tmp_path):
     adopted = recipe.adopt(other)
     directory = other/'recipes'/adopted['recipe']['id']
     (directory/'recipe.json').write_text('{')
-    restored = recipe.public_summary(other)
-    assert len(restored['steps']) == 1
-    assert 'validée' in restored['recovery']
+    refused = recipe.public_summary(other)
+    assert refused['status'] == 'unreadable'
+    assert (directory/'recipe.json').read_text() == '{'
+    restored = recipe.recover(other)
+    assert len(restored['recipe']['steps']) == 1
     assert read_json(directory/'recipe.json')['schema_version'] == 1
 
 

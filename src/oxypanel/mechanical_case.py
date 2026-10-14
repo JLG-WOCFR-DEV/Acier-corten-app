@@ -23,7 +23,11 @@ def digest(value):
 
 
 def file_digest(path):
-    return sha256(Path(path).read_bytes()).hexdigest()
+    result = sha256()
+    with Path(path).open('rb') as stream:
+        while block := stream.read(1024*1024):
+            result.update(block)
+    return result.hexdigest()
 
 
 def read_json(path):

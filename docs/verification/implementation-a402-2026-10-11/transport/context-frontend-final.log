@@ -1,0 +1,25 @@
+✔ Effect decodes current contexts, persists correlated request IDs and refuses stale writes before execution (2552.673429ms)
+✔ a ready dossier never overrides stale data, a preview, missing panel checks or quantity errors (0.856211ms)
+✔ old raw progress can never become an idle status, and unknown operations remain readable (0.145696ms)
+✔ whole dossier readiness depends on all panels and the quantity, while observations remain visible (0.164411ms)
+✔ new, prototype-named and known findings do not leak their code in the primary message (0.191673ms)
+✔ every known service/business code gives an action without echoing raw diagnostic data (0.750031ms)
+✔ literal Python business error codes remain covered without importing or executing the worker (241.386486ms)
+✔ an interrupted write requires verification, but busy, pre-start cancellation and optional calculation errors do not (0.315488ms)
+✔ a project creates an independent editable copy (0.830383ms)
+✔ a late response for A cannot replace the selected B (0.161977ms)
+✔ edits made during saving survive the new recorded snapshot and stay unsaved (0.215679ms)
+✔ a new project loading cannot discard edits made in the current copy (0.192976ms)
+✔ explicit saving without a later edit adopts the saved configuration (0.219386ms)
+✔ a sidecar snapshot refreshes recorded metadata and preserves an already unsaved copy (0.764388ms)
+✔ a sidecar refresh cannot rebase a local edit onto changed physical data or a different project (0.160714ms)
+✔ a sidecar refresh preserves edits made during the request and adopts the saved copy when none exists (0.173849ms)
+✔ a native mutation carries the context of its loaded project without changing domain settings (42.774629ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3303.248037

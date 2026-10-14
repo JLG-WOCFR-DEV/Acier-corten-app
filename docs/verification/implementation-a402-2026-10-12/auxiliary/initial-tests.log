@@ -1,0 +1,23 @@
+.......................F.............................................    [100%]
+=================================== FAILURES ===================================
+________ test_invalid_names_and_failed_write_preserve_previous_identity ________
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-82/test_invalid_names_and_failed_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73082759f820>
+
+    def test_invalid_names_and_failed_write_preserve_previous_identity(tmp_path,monkeypatch):
+        root, key, folder = setup(tmp_path)
+        before = (folder/'identity.json').read_bytes()
+        for names in ({'name':'','variants':{'1':'a','2':'b'}}, {'name':'x','variants':{'1':'a'}},
+                      {'name':'x\ny','variants':{'1':'a','2':'b'}}):
+            with pytest.raises(InputError):identity.edit(root,key,0,names)
+        def fail(*args,**kwargs):raise OSError('disk full')
+        monkeypatch.setattr(identity,'write_json',fail)
+>       with pytest.raises(OSError):identity.edit(root,key,0,{'name':'x','variants':{'1':'a','2':'b'}})
+             ^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE OSError
+
+tests/test_variant_identity.py:106: Failed
+=========================== short test summary info ============================
+FAILED tests/test_variant_identity.py::test_invalid_names_and_failed_write_preserve_previous_identity
+1 failed, 68 passed in 30.31s

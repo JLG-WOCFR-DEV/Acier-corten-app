@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "kind": "ImplementationSources",
+  "scope": "A4.02 explicit preserved journal repair (partial task)",
+  "files": {
+    "desktop/scripts/worker-contract-corpus.py": "271deba26941f873326d9962719ba43f56155bc9934e0840ce269a64e0a1e4fd",
+    "desktop/scripts/worker-operation-inventory.py": "2c2f73c12a9e987954782e99f8bea56794d111df5f3bf70ee0ab5808b4b9f8c1",
+    "desktop/src-tauri/src/main.rs": "92b6b3b6379b1bdc0758bf3184debc896b60f0c55e085eb1374220138b1406b4",
+    "desktop/src/App.tsx": "9de4f7abbc846b02ab4e01a34d94c4f787d9ded7fcdd427dfc14491a81622ffe",
+    "desktop/src/journeyMessages.ts": "be1081383aaa9b2f1301ca30b7cd725c20bee6acc05f2e42770625af651e48a1",
+    "desktop/src/projectSession.ts": "9656737a8ee37a41061050f8091b2550227417d17482a4f79bf4c4b8a19c748e",
+    "desktop/src/services/contracts/project.ts": "21559dd2d22e3edad5bcbb2bb4882ea06b303d0d0b900d55b352b7f5b7c2f7ae",
+    "desktop/src/services/contracts/requests.ts": "2ab999aa3ffc7e6f6c65be1364ac3f72ceac3cc25dc7239541fefa71579e2b8c",
+    "desktop/src/services/contracts/responses.ts": "3f6e4bae400c7f778a225cd426ec33fb022d84bbf7d81ba53c1e454faa577ac6",
+    "desktop/tests/journalTransport.test.mjs": "24dfe33e20e71feaba54a6b7101032cc0d26ea91f743a92450fc3b1871712919",
+    "desktop/tests/journeyMessages.test.mjs": "0129f8d44673183ca91281983690a629dcef8229ea4124643a8cd93583234355",
+    "desktop/tests/projectSession.test.mjs": "b91fe9b6873e909b6c799943ba6c3f944b3b07002edca1fa5ce12d42e6e97984",
+    "desktop/tests/workerContracts.test.mjs": "e792285acf3d8edf0aa50c7ff25986939fbeead863df439c1d1a4d8c21bab4ec",
+    "scripts/lint-python.sh": "5db03a9f7e32687abe4a4ff1bbe35a57f34ec7628fb56f0688e2d5789b724911",
+    "src/oxypanel/desktop_worker.py": "b57b3156f7b0a8797b3666ff67595ab16a44b9960eddb840abd6487c4d3ccf02",
+    "src/oxypanel/journal_recovery.py": "30ec1d238dfb63a4bbc7bdc65f2dd91fa72809e264c001ad6b24c99446281b2e",
+    "src/oxypanel/projects.py": "a5854d4774ed944505ac9205ebdb4d6f7f0f6b913e645711979f5fe7b923f827",
+    "src/oxypanel/review_journal.py": "2d3ea04ac3177c9fd3c59badce6c26891f9902e015c38bb9e05f04a16cf51d9f",
+    "src/oxypanel/worker_commands.py": "f7b198bf79eedb06129a7046f7d24158085beff22ba6f940c26463d4477e1b4d",
+    "src/oxypanel/worker_execution.py": "b1fc52c811f1e6eeb6a9f8bb1d6f920f5f8d179279c3bb12a64bddd2a95152d2",
+    "tests/test_journal_recovery.py": "4e8ab9e8c3c8ebe8b30647c4e06398f532dc049a7270ae5c872e9ef21c4673de",
+    "tests/test_review_journal.py": "7efc92e8941fbf33fdf707a352f53a17a865360d0165bbfcb18660bbcdeba69e",
+    "tests/test_worker_commands.py": "473c7bc9b4e2b7cddcfc610c34c7bef05a502a730ba87466a921aca0715df34b",
+    "tests/test_worker_execution.py": "e9a0bb51245d6a6c8ca52d628dae815ff6c59a4b3aff54a2c3b30584b7e35869"
+  }
+}

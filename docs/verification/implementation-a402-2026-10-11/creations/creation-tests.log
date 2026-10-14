@@ -1,0 +1,9 @@
+
+==================================== ERRORS ====================================
+_______________ ERROR collecting tests/test_project_creation.py ________________
+'request' is a reserved word for fixtures, use another name:
+  /home/legoussejerome/dev/clones/Acier-corten-app/tests/test_project_creation.py:19
+=========================== short test summary info ============================
+ERROR tests/test_project_creation.py - Failed: 'request' is a reserved word f...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.60s

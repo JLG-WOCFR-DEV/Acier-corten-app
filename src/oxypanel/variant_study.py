@@ -98,7 +98,8 @@ def _check_id(identifier):
 
 
 def _study_dir(root, identifier):
-    directory = (Path(root)/'variant-studies'/_check_id(identifier)).resolve()
+    from .review_journal import _safe
+    directory = _safe(Path(root).resolve(),'variant-studies/'+_check_id(identifier))
     if not directory.is_relative_to(Path(root).resolve()):
         raise InputError('Chemin de lot hors du projet')
     return directory
@@ -117,9 +118,13 @@ def _load_stored(directory):
     if not path.is_file():
         raise InputError('Lot introuvable')
     data = read_json(path)
+    return validate_stored(data,directory.name)
+
+
+def validate_stored(data,identifier):
     if not isinstance(data, dict) or set(data) != STORED_KEYS:
         raise InputError('Schéma de lot refusé')
-    if data['schema_version'] != SCHEMA or data['kind'] != KIND or data['id'] != directory.name:
+    if data['schema_version'] != SCHEMA or data['kind'] != KIND or data['id'] != identifier:
         raise InputError('Version ou identité de lot refusée')
     for key in ('inputs', 'context', 'variants', 'estimate'):
         if not isinstance(data[key], dict if key != 'variants' else list):
@@ -131,7 +136,95 @@ def _write_stored(directory, study):
     if set(study) != STORED_KEYS:
         raise InputError('Schéma de lot refusé à l’écriture')
     study['updated_utc'] = now()
-    write_json(directory/'study.json', study)
+    from .review_auxiliary import write
+    root = directory.parent.parent
+    write(root, {str((directory/'study.json').relative_to(root)):study})
+
+
+def _sync_evidence(directory, root):
+    from .review_journal import _safe, _sync
+    directory = Path(directory)
+    _safe(root,str(directory.relative_to(root)))
+    folders = {directory, Path(root)}
+    parent = directory.parent
+    while parent != Path(root):
+        folders.add(parent)
+        parent = parent.parent
+    for item in directory.rglob('*'):
+        _safe(directory,str(item.relative_to(directory)))
+        if item.is_dir():
+            folders.add(item)
+        elif item.is_file():
+            with item.open('rb') as stream:
+                os.fsync(stream.fileno())
+        else:
+            raise InputError('Preuve du lot incompatible')
+    for folder in sorted(folders,key=lambda folder:len(folder.parts),reverse=True):
+        _sync(folder)
+
+
+def validate_evidence(directory, study):
+    """A metadata publication can only point to the frozen, verified inputs."""
+    try:
+        _validate_evidence(directory,study)
+    except (KeyError,TypeError,ValueError,AttributeError,IndexError,OSError) as exc:
+        raise InputError('Preuves du lot incompatibles ou absentes ; fichiers conservés') from exc
+
+
+def _validate_evidence(directory, study):
+    from .review_journal import _safe, _read
+    from .review_package import verified_files
+    validate_request(study['solver'], study['mode'], study['thicknesses_mm'])
+    variants = study['variants']
+    if ([v['thickness_mm'] for v in variants] != study['thicknesses_mm']
+            or [v['index'] for v in variants] != list(range(1,len(variants)+1))):
+        raise InputError('Liste de variantes incohérente')
+    inputs = _safe(directory,'inputs')
+    inventory = _read(_safe(inputs,'manifest.json'))
+    if (set(inventory) != {'schema_version','files'} or type(inventory.get('schema_version')) is not int
+            or inventory['schema_version'] != 1):
+        raise InputError('Inventaire des entrées incompatible')
+    for name in inventory.get('files',{}):
+        _safe(inputs,name)
+    files = dict(verified_files(inputs, inventory))
+    required = {'geometry.wkt':study['inputs']['geometry_sha256'],
+                'base-case.json':study['inputs']['base_case_sha256']}
+    if (study['inputs'].get('geometry') != 'inputs/geometry.wkt'
+            or study['inputs'].get('base_case') != 'inputs/base-case.json'):
+        raise InputError('Chemin des entrées figées incompatible')
+    required.update({v['case']:v['case_sha256'] for v in variants})
+    for name, expected in required.items():
+        if name not in files or file_digest(_safe(inputs,name)) != expected:
+            raise InputError('Entrée figée modifiée ou absente : '+name)
+    base, source = MechanicalCase.load(files['base-case.json'])
+    if source.resolve() != (inputs/'geometry.wkt').resolve():
+        raise InputError('Source du cas hors des entrées figées')
+    context, sha = _context(base, file_digest(source), study['solver'], study['mode'])
+    if context != study['context'] or sha != study['context_sha256']:
+        raise InputError('Contexte figé incohérent')
+    for variant in variants:
+        case, geometry = MechanicalCase.load(files[variant['case']])
+        if (geometry.resolve() != (inputs/'geometry.wkt').resolve()
+                or case.thickness_mm != variant['thickness_mm']
+                or _context(case, required['geometry.wkt'], study['solver'], study['mode'])[0] != context):
+            raise InputError('Cas de variante incohérent')
+        for number_, attempt in enumerate(variant['attempts'],1):
+            if (attempt.get('number') != number_
+                    or attempt.get('directory') != f'variants/{variant["index"]:02d}/attempt-{number_}'):
+                raise InputError('Identité de tentative incompatible')
+            if attempt.get('result_sha256') is None:
+                continue
+            result_dir = _safe(directory,attempt['directory']+'/result')
+            filename = 'study.json' if study['mode']=='study' else 'run.json'
+            if file_digest(_safe(result_dir,filename)) != attempt['result_sha256']:
+                raise InputError('Résultat de tentative modifié')
+            inventory = _read(_safe(result_dir,'manifest.json'))
+            if (set(inventory) != {'schema_version','files'} or type(inventory.get('schema_version')) is not int
+                    or inventory['schema_version'] != 1):
+                raise InputError('Inventaire des résultats incompatible')
+            for name in inventory.get('files',{}):
+                _safe(result_dir,name)
+            verified_json(result_dir,filename)
 
 
 @contextmanager
@@ -412,15 +505,9 @@ def list_summaries(root):
             continue
         try:
             study = _load_stored(child)
-            study, changed = _refresh_interrupted(child, study)
-            if changed:
-                from . import projects
-                with projects.project_writer(root):
-                    current = _load_stored(child)
-                    current, changed = _refresh_interrupted(child, current)
-                    if changed:
-                        _write_stored(child, current)
-                        study = current
+            # Opening a project diagnoses the dead writer in memory. Only an
+            # explicit execution/recovery action may persist a new study state.
+            study, _ = _refresh_interrupted(child, study)
             found.append(public_summary(root, study, child))
         except (InputError, OSError, ValueError, KeyError) as exc:
             found.append({'schema_version': SCHEMA, 'kind': KIND, 'id': child.name,
@@ -437,7 +524,7 @@ def create_from_project(root, panel, solver, mode, thicknesses):
         case, source = built['case'], built['source']
         geometry_sha = file_digest(source)
         identifier = _identifier(root)
-        directory = root/'variant-studies'/identifier
+        directory = _study_dir(root,identifier)
         (directory/'inputs'/'cases').mkdir(parents=True)
         geometry = directory/'inputs'/'geometry.wkt'
         shutil.copyfile(source, geometry)
@@ -473,11 +560,14 @@ def create_from_project(root, panel, solver, mode, thicknesses):
             },
             'context': context, 'context_sha256': context_sha, 'variants': variants, 'pid': None,
         }
-        _write_stored(directory, study)
         manifest(directory/'inputs')
-        from .variant_identity import initialize
+        _sync_evidence(directory/'inputs',root)
+        from .variant_identity import initial_data
         _root, project = projects.load(root)
-        initialize(directory, study, {'project_name': project['name'], 'source': project['source']})
+        metadata = initial_data(directory, study, {'project_name': project['name'], 'source': project['source']})
+        from .review_auxiliary import write
+        write(root, {str((directory/'study.json').relative_to(root)):study,
+                     str((directory/'identity.json').relative_to(root)):metadata})
         snapshot = projects.snapshot(root)
         snapshot['variant_study_id'] = identifier
         return snapshot
@@ -573,6 +663,7 @@ def _record_attempt(directory, study, variant, mode, runner, emit, index, count)
         return
     try:
         payload = verified_json(result_dir, filename)
+        _sync_evidence(result_dir,directory.parent.parent)
     except (InputError, OSError, ValueError, KeyError) as exc:
         attempt.update(status='failed', reason=str(exc), finished_utc=now())
         variant.update(status='failed', reason=str(exc))
@@ -657,7 +748,9 @@ def _execute(root, identifier, resume, emit, runner):
                     study['batch_complete'] = False
                     study['reason'] = study.get('reason') or 'Exécution interrompue sans état final'
                 study['pid'] = None
-                _write_stored(directory, study)
+                from .review_journal import inspect
+                if inspect(root)['state'] != 'pending':
+                    _write_stored(directory, study)
         snapshot = projects.snapshot(root)
         snapshot['variant_study_id'] = identifier
         return snapshot
@@ -739,9 +832,7 @@ def comparison_from_project(root, identifier, index_a, index_b, with_views=True)
     root, _project = projects.load(root)
     directory = _study_dir(root, identifier)
     study = _load_stored(directory)
-    study, changed = _refresh_interrupted(directory, study)
-    if changed:
-        _write_stored(directory, study)
+    study, _ = _refresh_interrupted(directory, study)
     summary = public_summary(root, study, directory)
     compared = compare_summary(summary, index_a, index_b)
     compared['views'] = None

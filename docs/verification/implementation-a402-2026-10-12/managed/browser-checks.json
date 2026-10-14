@@ -1,0 +1,27 @@
+{
+  "fixture": "real Python receipt metadata; UI requests captured without backend mutation",
+  "cssViewport4k": {
+    "width": 3840,
+    "height": 2160,
+    "font": "26px",
+    "overflow": false
+  },
+  "cssViewportNarrow": {
+    "width": 700,
+    "height": 860,
+    "font": "26px",
+    "overflow": false,
+    "longNameLength": 120
+  },
+  "unsaved": {
+    "finishEnabled": false,
+    "stopEnabled": true
+  },
+  "busy": {
+    "finishEnabled": false,
+    "stopEnabled": false
+  },
+  "keyboardFinish": true,
+  "viewportReset": true,
+  "screenshotSurface": "IAB image size can differ from CSS viewport; no native 4K visual claim"
+}

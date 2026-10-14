@@ -1,0 +1,18 @@
+F401 [*] `oxypanel.model.InputError` imported but unused
+  --> tests/test_managed_creation.py:13:28
+   |
+11 | from oxypanel import drafts, projects, project_creation as creation, review_journal as journal
+12 | from oxypanel.desktop_worker import dispatch
+13 | from oxypanel.model import InputError
+   |                            ^^^^^^^^^^
+14 | from oxypanel.worker_commands import run
+   |
+help: Remove unused import: `oxypanel.model.InputError`
+   |
+12 | from oxypanel.desktop_worker import dispatch
+   - from oxypanel.model import InputError
+13 | from oxypanel.worker_commands import run
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

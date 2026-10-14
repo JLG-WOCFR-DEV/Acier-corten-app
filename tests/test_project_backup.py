@@ -39,7 +39,19 @@ def test_roundtrip_keeps_all_files_and_reopens_without_original(tmp_path):
     result=dispatch({'operation':'restore_project','archive':str(archive),'destination':str(destination)})
     assert result['verified']
     actual={str(p.relative_to(destination)):p.read_bytes() for p in destination.rglob('*') if p.is_file()}
-    assert actual==expected
+    for name, data in expected.items():
+        if name not in ('project.json', 'project.previous.json'):
+            assert actual[name] == data
+    preserved = Path(result['preserved_directory'])
+    for name in ('project.json', 'project.previous.json'):
+        if name in expected:
+            assert (preserved/name).read_bytes() == expected[name]
+    original_project = json.loads(expected['project.json'])
+    current_project = projects.load(destination)[1]
+    assert {k:v for k,v in current_project.items() if k not in ('review_journal','updated_utc','restoration')} == {
+        k:v for k,v in original_project.items() if k not in ('review_journal','updated_utc','restoration')}
+    assert result['review_status'] == 'revalidation_required'
+    assert result['review_epochs'] == {k:v+1 for k,v in original_project['review_journal']['epochs'].items()}
     shown=projects.snapshot(destination)
     assert shown['variant_studies'][0]['name']=='Avant mise à jour'
     assert shown['variant_studies'][0]['variants_verified']==2

@@ -1,0 +1,21 @@
+✖ Effect decodes current contexts, persists correlated request IDs and refuses stale writes before execution (14242.585251ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14537.790326
+
+✖ failing tests:
+
+test at tests/journalTransport.test.mjs:15:1
+✖ Effect decodes current contexts, persists correlated request IDs and refuses stale writes before execution (14242.585251ms)
+  {
+    message: 'Analyser la version actuelle avant le calcul',
+    code: 'input',
+    operation: 'create_variant_study',
+    _tag: 'WorkerBusinessError',
+    kind: 'worker_error'
+  }

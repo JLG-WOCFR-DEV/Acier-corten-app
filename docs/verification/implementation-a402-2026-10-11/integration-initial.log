@@ -1,0 +1,84 @@
+..FF.................................................................... [ 88%]
+.........                                                                [100%]
+=================================== FAILURES ===================================
+_______________ test_simulated_cancel_keeps_the_previous_result ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-40/test_simulated_cancel_keeps_th0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72719b752780>
+
+    def test_simulated_cancel_keeps_the_previous_result(tmp_path,monkeypatch):
+        """KeyboardInterrupt inside run_case. This is not a native window cancellation."""
+        root=tmp_path/'project'
+        projects.new_project(root,source(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+        projects.analyze_project(root)
+        _,project=projects.load(root)
+        kept=root/'calculations'/'calculation-kept'
+        (kept/'result').mkdir(parents=True)
+        marker=kept/'result'/'run.json'
+        marker.write_text('{"execution_status":"completed","kept":true}\n')
+        project['history'].append({'id':'calculation-kept','directory':str(kept.relative_to(root)),
+            'revision':project['active_revision'],'panel':1,'solver':'aster','study':False,
+            'created_utc':projects.stamp(),'configuration_sha256':projects.digest({'settings':project['settings'],'mechanical':project['mechanical']}),
+            'execution_status':'completed'})
+        projects.save(root,project)
+        before=marker.read_bytes()
+        def interrupt(case_path,solver,out,override=None):
+            out.mkdir(parents=True,exist_ok=True)
+            (out/'partial.txt').write_text('incomplete')
+            raise KeyboardInterrupt
+        monkeypatch.setattr(projects,'run_case',interrupt)
+        snapshot=projects.calculate_project(root,1,'aster',study=False)
+        _,stored=projects.load(root)
+        kept_record=next(item for item in stored['history'] if item['id']=='calculation-kept')
+        assert kept_record['execution_status']=='completed'
+        assert marker.read_bytes()==before
+        runs={run['id']:run for run in snapshot['runs']}
+        assert runs['calculation-kept']['execution_status']=='unreadable'
+        assert runs['calculation-kept']['read_error']
+        cancelled=next(run for run in snapshot['runs'] if run['id']!='calculation-kept')
+>       assert cancelled['execution_status']=='cancelled'
+E       AssertionError: assert 'running' == 'cancelled'
+E         
+E         - cancelled
+E         + running
+
+tests/test_projects.py:81: AssertionError
+__________ test_cancelled_attempt_survives_reopen_and_relaunch_is_new __________
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-40/test_cancelled_attempt_survive0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72719b752190>
+
+    def test_cancelled_attempt_survives_reopen_and_relaunch_is_new(tmp_path,monkeypatch):
+        """Two KeyboardInterrupt returns. This is not a native window cancellation."""
+        root=tmp_path/'project'
+        projects.new_project(root,source(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+        projects.analyze_project(root)
+        _,project=projects.load(root)
+        kept=root/'calculations'/'calculation-kept'
+        (kept/'result').mkdir(parents=True)
+        marker=kept/'result'/'run.json'
+        marker.write_text('{"execution_status":"completed","kept":true}\n')
+        project['history'].append({'id':'calculation-kept','directory':str(kept.relative_to(root)),
+            'revision':project['active_revision'],'panel':1,'solver':'aster','study':False,
+            'created_utc':projects.stamp(),'configuration_sha256':projects.digest({'settings':project['settings'],'mechanical':project['mechanical']}),
+            'execution_status':'completed'})
+        projects.save(root,project)
+        before=marker.read_bytes()
+        def interrupt(case_path,solver,out,override=None):
+            raise KeyboardInterrupt
+        monkeypatch.setattr(projects,'run_case',interrupt)
+        first=projects.calculate_project(root,1,'aster',study=False)
+        cancelled_id=next(run['id'] for run in first['runs'] if run['id']!='calculation-kept')
+        _,stored=projects.load(root)
+        cancelled=next(item for item in stored['history'] if item['id']==cancelled_id)
+>       assert cancelled['execution_status']=='cancelled'
+E       AssertionError: assert 'running' == 'cancelled'
+E         
+E         - cancelled
+E         + running
+
+tests/test_projects.py:115: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_projects.py::test_simulated_cancel_keeps_the_previous_result
+FAILED tests/test_projects.py::test_cancelled_attempt_survives_reopen_and_relaunch_is_new
+2 failed, 79 passed, 2 deselected in 6.00s

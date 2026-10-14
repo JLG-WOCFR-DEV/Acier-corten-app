@@ -1,0 +1,18 @@
+............F..........................................                  [100%]
+=================================== FAILURES ===================================
+________ test_linked_journal_is_never_followed_or_modified_by_recovery _________
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-68/test_linked_journal_is_never_f0/project')
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-68/test_linked_journal_is_never_f0')
+
+    def test_linked_journal_is_never_followed_or_modified_by_recovery(root,tmp_path):
+        target = tmp_path/'outside.json'; target.write_text('private sentinel')
+        (root/journal.FOLDER/'linked.json').symlink_to(target)
+>       with pytest.raises(InputError,match='Lien'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_journal_recovery.py:162: Failed
+=========================== short test summary info ============================
+FAILED tests/test_journal_recovery.py::test_linked_journal_is_never_followed_or_modified_by_recovery
+1 failed, 54 passed in 31.60s

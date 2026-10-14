@@ -1,0 +1,56 @@
+.............F.........................                                  [100%]
+=================================== FAILURES ===================================
+_________ test_previous_workshop_profile_is_synced_before_publication __________
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-106/test_previous_workshop_profile0/project')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff2e9caad50>
+
+    def test_previous_workshop_profile_is_synced_before_publication(root, monkeypatch):
+        current = workshop_profile.load(root)
+        files = set()
+        fsync = os.fsync
+    
+        def track(fd):
+            files.add(Path(os.readlink(f"/proc/self/fd/{fd}")))
+            fsync(fd)
+    
+        def checkpoint(phase):
+            if phase == "intent":
+                history = list((root / "workshop-history").glob("*.json"))
+                assert len(history) == 1 and history[0] in files
+                assert read_json(history[0]) == current["profile"]
+    
+        monkeypatch.setattr(os, "fsync", track)
+        monkeypatch.setattr(journal, "_checkpoint", checkpoint)
+        profile = current["profile"]
+        profile["name"] = "Atelier"
+>       workshop_profile.save(root, current["etag"], profile)
+
+tests/test_project_artifacts.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/oxypanel/workshop_profile.py:113: in save
+    save_project(root, project, sidecars={FILENAME: saved})
+src/oxypanel/projects.py:164: in save
+    saved = write_project(root, project, request_id=request_id, expected_context=expected_context,
+src/oxypanel/review_journal.py:702: in write_project
+    _checkpoint("intent")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+phase = 'intent'
+
+    def checkpoint(phase):
+        if phase == "intent":
+            history = list((root / "workshop-history").glob("*.json"))
+            assert len(history) == 1 and history[0] in files
+>           assert read_json(history[0]) == current["profile"]
+E           AssertionError: assert {'schema_vers...ame': '', ...} == {'schema_vers...Atelier', ...}
+E             
+E             Omitting 4 identical items, use -vv to show
+E             Differing items:
+E             {'name': ''} != {'name': 'Atelier'}
+E             Use -v to get more diff
+
+tests/test_project_artifacts.py:187: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_project_artifacts.py::test_previous_workshop_profile_is_synced_before_publication
+1 failed, 38 passed in 6.37s

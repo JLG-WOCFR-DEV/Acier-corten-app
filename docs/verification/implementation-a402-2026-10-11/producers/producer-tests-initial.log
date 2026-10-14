@@ -1,0 +1,41 @@
+F.......F............................................................... [ 54%]
+............................................................             [100%]
+=================================== FAILURES ===================================
+_______ test_names_rules_and_history_survive_without_changing_mechanics ________
+
+project = PosixPath('/tmp/pytest-of-legoussejerome/pytest-50/test_names_rules_and_history_s0/project')
+
+    def test_names_rules_and_history_survive_without_changing_mechanics(project):
+        before=(project/'project.json').read_bytes();first=workshop.load(project)
+        assert first['confirmed_count']==0 and len(first['missing'])==10
+        saved=workshop.save(project,first['etag'],confirmed())
+        assert saved==workshop.load(project) and saved['profile']['revision']==1 and saved['status']=='confirmed'
+>       assert (project/'project.json').read_bytes()==before
+E       assert b'{\n  "activ...4+00:00"\n}\n' == b'{\n  "activ...2+00:00"\n}\n'
+E         
+E         At index 2169 diff: b'2' != b'1'
+E         Use -v to get more diff
+
+tests/test_workshop_profile.py:30: AssertionError
+__________ test_interrupted_write_preserves_live_profile_and_history ___________
+
+project = PosixPath('/tmp/pytest-of-legoussejerome/pytest-50/test_interrupted_write_preserv0/project')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76e14d230b00>
+
+    def test_interrupted_write_preserves_live_profile_and_history(project,monkeypatch):
+        first=workshop.load(project);saved=workshop.save(project,first['etag'],confirmed())
+        changed=deepcopy(saved['profile']);changed['rules']['holes']['value']='Autre valeur fictive';changed['rules']['holes']['status']='provisional'
+        original=workshop.write_json
+        def fail(path,data):
+            if Path(path).name=='workshop-profile.json':raise OSError('interruption simulée')
+            return original(path,data)
+        monkeypatch.setattr(workshop,'write_json',fail)
+>       with pytest.raises(OSError):workshop.save(project,saved['etag'],changed)
+             ^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE OSError
+
+tests/test_workshop_profile.py:70: Failed
+=========================== short test summary info ============================
+FAILED tests/test_workshop_profile.py::test_names_rules_and_history_survive_without_changing_mechanics
+FAILED tests/test_workshop_profile.py::test_interrupted_write_preserves_live_profile_and_history
+2 failed, 130 passed in 8.49s

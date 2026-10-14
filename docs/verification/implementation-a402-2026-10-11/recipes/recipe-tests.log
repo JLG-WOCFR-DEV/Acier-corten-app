@@ -1,0 +1,20 @@
+.F.....................................................................  [100%]
+=================================== FAILURES ===================================
+_ test_recipe_mutation_and_undo_redo_have_monotonic_epochs_without_applying_geometry _
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-57/test_recipe_mutation_and_undo_0/project')
+
+    def test_recipe_mutation_and_undo_redo_have_monotonic_epochs_without_applying_geometry(root):
+        context = cutting_context(root)
+        before = review_journal.inspect(root)
+        directory, original = stored(root)
+        added = recipe.add_step(root, 'remove_hole', 1, {'center': [50, 35]})
+        for result in (added, recipe.undo(root, -1), recipe.undo(root, 1)):
+>           assert result['project']['active_revision'] == context['revision_id']
+                                                           ^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'revision_id'
+
+tests/test_journal_recipes.py:59: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_journal_recipes.py::test_recipe_mutation_and_undo_redo_have_monotonic_epochs_without_applying_geometry
+1 failed, 70 passed in 15.50s

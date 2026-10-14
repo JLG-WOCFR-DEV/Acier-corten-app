@@ -1,0 +1,19 @@
+{
+  "src/oxypanel/project_backup.py": "df5cbf068bd015ddaa9a96688f3b509887a71aeb14ef6fedb880e4ebc35147b2",
+  "src/oxypanel/workshop_profile.py": "fb6eee9bfd3d0cae4c28d4c0b6551d1d0d1033b56786692706e06ed436219730",
+  "src/oxypanel/cutting_workflow.py": "f21aa346b3eaea1c0fed85475627ccc21e0b57899a72210366a91aea79ed8cef",
+  "src/oxypanel/desktop_worker.py": "96498c5cb996f19cdb332c76c8f8329cd5bf3fcdb28a1e6208cb54a77ea3ad4f",
+  "tests/test_project_backup.py": "9bc267b987a18f56126aa066b672abd613d4997107c1e16f934eeb61bd9f1d2a",
+  "tests/test_workshop_profile.py": "dd8d8ae486d7658e843600a8f4589f6dd87cbb024307be659ed5df1417f1731a",
+  "tests/test_journal_producers.py": "fd01b6442215e48777b852fff1c88ec3fd0f736649ddd67de6b432cfdfc81610",
+  "desktop/src/projectSession.ts": "bb5eea528533bdce4c3c83ae240c0f8b06fb7ee1ce4faa22c57d08dcd00d5d41",
+  "desktop/src/hooks/useProject.ts": "3ef50b55ac467ea2f0b974fcdbab790e6b2f46a07b22191284c23e46fcc767c5",
+  "desktop/src/App.tsx": "5d77d917be98d62d541b968a3287eff0948980ededfa59ce02078408f49bf62a",
+  "desktop/src/journeyMessages.ts": "e9bccbdef97e9143ec0515d174d98eafc5fe87f69f543f4b2c9c2a43c6e52961",
+  "desktop/src/services/contracts/workshop.ts": "930018a03115bada4c93dfdb2e17f787a3ee273474b696a59d3cf450c16b5723",
+  "desktop/src/services/contracts/responses.ts": "e9799672ba4f9fec23490a3f0d02d3d4e2496b5ca7238da745f69bc6bb2bba9e",
+  "desktop/tests/projectSession.test.mjs": "a7ee18e09f53c6bfe3a2a31ccc9ec8f97ce82be5db68c6e1058f8544da9a8862",
+  "desktop/tests/workerContracts.test.mjs": "6c487f801ee67fbd723f0a02cd33984aa02c2259fe7907c7c3acd48704e016ed",
+  "desktop/scripts/format.mjs": "53511c25f33c28375c7f7d3574e7ae3d22912e88e640e5e186f43abb075d8cd8",
+  "scripts/lint-python.sh": "ea3a0b6668b169eb760b115d896fb61260e283632bd7e1b182d5d2af000bed5e"
+}

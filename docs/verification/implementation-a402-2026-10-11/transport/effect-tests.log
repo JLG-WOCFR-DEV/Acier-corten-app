@@ -1,0 +1,34 @@
+✔ a project creates an independent editable copy (0.822789ms)
+✔ a late response for A cannot replace the selected B (0.159102ms)
+✔ edits made during saving survive the new recorded snapshot and stay unsaved (0.158901ms)
+✔ a new project loading cannot discard edits made in the current copy (0.144884ms)
+✔ explicit saving without a later edit adopts the saved configuration (0.156747ms)
+✔ a sidecar snapshot refreshes recorded metadata and preserves an already unsaved copy (0.727969ms)
+✔ a sidecar refresh cannot rebase a local edit onto changed physical data or a different project (0.160293ms)
+✔ a sidecar refresh preserves edits made during the request and adopts the saved copy when none exists (0.2008ms)
+✔ a native mutation carries the context of its loaded project without changing domain settings (43.067124ms)
+✔ 62 operation contracts cover the real dispatcher; 56 operations decode real responses without JSON changes (46.709534ms)
+✔ real project journal bindings remain lossless and reject incompatible epochs and identities (2.244301ms)
+✔ restoration and workshop save carry fresh review bindings rather than an inferred approval (0.993492ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (19.276532ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (37.175766ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (4.132638ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (1.585193ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (0.713752ms)
+✔ correlated replies keep IDs out of domain payloads; stale progress is ignored within the same mount (11.569565ms)
+✔ remount cannot consume old progress or cancel its predecessor; the physical lock waits for the raw reply (5.429825ms)
+✔ wrong IDs, operations, future protocol versions and mismatched error envelopes are refused without retry (3.03047ms)
+✔ a refused cancellation leaves the session busy, permits an explicit retry and accepts the eventual actual outcome (1.602946ms)
+✔ cancel refusal at close is reported, without any late UI update or early physical unlock (2.193635ms)
+✔ a late cancellation acknowledgement or failure does not leak into a changed project selection (1.674602ms)
+✔ native transport failures remain distinct from worker business failures (1.947589ms)
+✔ cancellation messages do not invent interruption, rollback, or a confirmed signal (0.480209ms)
+✔ a pre-start cancellation intent keeps busy until the actual cancelled request settles (0.728129ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3937.508769

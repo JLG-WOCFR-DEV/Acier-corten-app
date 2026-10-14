@@ -1,0 +1,11 @@
+✔ creation recovery remains available with a native driver that rejects overlapping requests (2.928146ms)
+✔ a valid project repair takes priority over its historical creation receipt (0.261295ms)
+✔ a changed screen context stops further recovery reads (0.162047ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.614729

@@ -1,0 +1,14 @@
+{
+  "src/oxypanel/review_journal.py": "accd687d7092f1582afbe942d27d38699596920d52311744b2d8759914558ab7",
+  "src/oxypanel/projects.py": "22b5bd04addf7e5cd580aabbc7c52db6a777fcaccb01acbd9df51e2b98f1fe02",
+  "tests/test_review_journal.py": "7efc92e8941fbf33fdf707a352f53a17a865360d0165bbfcb18660bbcdeba69e",
+  "tests/test_source_import.py": "1cf9bb26f8a278ed8ccd565f215cd062bba240e3a010404745c799b70a9c7b59",
+  "desktop/src/services/contracts/reviewJournal.ts": "37e020527ad6f9228d89b9dba93c549fa728f96d1f027f422a62eb4de897168f",
+  "desktop/src/services/contracts/project.ts": "5d8c4d2c9db3b5a5c5d45cbea7327532995ee8fbe4ae2ad29445dcf7728387ae",
+  "desktop/src/actionableError.ts": "244853fa9560822f54df4746ad571170dc296a147e5e3282de25ad261330b54b",
+  "desktop/src/journeyMessages.ts": "47da9a549d1eec12d3dc7f498236129b55836857eb3ec87049ace444275d7467",
+  "desktop/tests/workerContracts.test.mjs": "cccd4a47c863fa60f9df8e7c6c23f2d2128f70e33f8b018488730cdbef879cce",
+  "desktop/tests/journeyMessages.test.mjs": "362ea6f1a2df9077949a2579caead814388a326b5adf9a99a9da69dfe524dc40",
+  "desktop/scripts/format.mjs": "8d7152296961d8d0c59a44c20f1ade4e5da8d71896f95464753fc6805ede5964",
+  "scripts/lint-python.sh": "3dac94c799cab110206bf0b608d7675b863b80524e8101fd2382ce492fc2b6f1"
+}

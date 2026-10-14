@@ -1,0 +1,16 @@
+✔ a project creates an independent editable copy (0.847845ms)
+✔ a late response for A cannot replace the selected B (0.159402ms)
+✔ edits made during saving survive the new recorded snapshot and stay unsaved (0.163369ms)
+✔ a new project loading cannot discard edits made in the current copy (0.133082ms)
+✔ explicit saving without a later edit adopts the saved configuration (0.167888ms)
+✔ a sidecar snapshot refreshes recorded metadata and preserves an already unsaved copy (0.713802ms)
+✔ a sidecar refresh cannot rebase a local edit onto changed physical data or a different project (0.153891ms)
+✔ a sidecar refresh preserves edits made during the request and adopts the saved copy when none exists (0.175763ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 99.781008

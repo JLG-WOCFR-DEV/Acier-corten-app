@@ -1,0 +1,36 @@
+..........................F............................................. [ 91%]
+.......                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_native_independent_variant_preserves_recorded_results_without_recalculation _
+
+managed = (PosixPath('/tmp/pytest-of-legoussejerome/pytest-78/test_native_independent_varian0/source-project'), '4edde9848740779...ive_independent_varian0/source-project', 'expected_updated_utc': '2026-10-11T22:17:20.352482+00:00', 'name': 'Essai'}})
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-78/test_native_independent_varian0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x740a967580c0>
+
+    def test_native_independent_variant_preserves_recorded_results_without_recalculation(managed,tmp_path,monkeypatch):
+        from test_variant_study import prepared,runner
+        from oxypanel import variant_study
+        source = prepared(tmp_path/'numeric-source',hole=True)
+        batch = variant_study.create_from_project(source,1,'aster','run',[1,3])['variant_study_id']
+        variant_study.launch_from_project(source,batch,runner=runner(lambda case,seen:None))
+        original = projects.snapshot(source)
+        before = bytes_in(source)
+        def forbidden(*args,**kwargs):
+            pytest.fail('Duplication must not launch a new calculation')
+        monkeypatch.setattr(projects,'run_case',forbidden)
+        monkeypatch.setattr(projects,'run_study',forbidden)
+        copied = run({'operation':'duplicate_project','path':str(source),'expected_updated_utc':original['project']['updated_utc'],'name':'Copie calculée'},
+                     'numeric-copy',journal.inspect(source)['state_sha256'],dispatch)
+        assert copied['project']['history']==original['project']['history']
+        assert copied['project']['active_revision']==original['project']['active_revision']
+        assert copied['variant_studies'][0]['variants_verified']==2
+>       assert copied['runs'][0]['results']==original['runs'][0]['results']
+               ^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/test_managed_creation.py:278: IndexError
+----------------------------- Captured stdout call -----------------------------
+{"event": "progress", "data": {"stage": "duplicate_project", "message": "Traitement : duplicate_project"}}
+=========================== short test summary info ============================
+FAILED tests/test_managed_creation.py::test_native_independent_variant_preserves_recorded_results_without_recalculation
+1 failed, 78 passed in 28.25s

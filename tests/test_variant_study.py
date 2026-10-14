@@ -235,12 +235,18 @@ def test_reopen_marks_a_dead_running_batch_and_does_not_resume_it(tmp_path):
     stored['execution_status'] = 'running'
     stored['variants'][0]['status'] = 'running'
     stored['variants'][1]['status'] = 'pending'
-    write_json(path, stored)
+    from oxypanel.variant_study import _write_stored
+    _write_stored(path.parent, stored)
+    before = {str(p.relative_to(root)): p.read_bytes() for p in root.rglob('*.json')}
     reopened = projects.snapshot(root)
     study = next(item for item in reopened['variant_studies'] if item['id'] == identifier)
     assert study['execution_status'] == 'interrupted'
     assert [row['status'] for row in study['variants']] == ['interrupted', 'not_started']
     assert study['batch_complete'] is False
+    assert {str(p.relative_to(root)): p.read_bytes() for p in root.rglob('*.json')} == before
+    from oxypanel.variant_study import comparison_from_project
+    comparison_from_project(root, identifier, 1, 2, with_views=False)
+    assert {str(p.relative_to(root)): p.read_bytes() for p in root.rglob('*.json')} == before
     with pytest.raises(InputError, match='reprise'):
         launch_from_project(root, identifier, runner=runner(lambda case, seen: 'ok'))
 
@@ -252,7 +258,8 @@ def test_live_lock_is_not_declared_interrupted(tmp_path):
     path = root/'variant-studies'/identifier/'study.json'
     stored = read_json(path)
     stored['execution_status'] = 'running'
-    write_json(path, stored)
+    from oxypanel.variant_study import _write_stored
+    _write_stored(path.parent, stored)
     lock = root/'variant-studies'/identifier/'.running.lock'
     code = 'import fcntl,sys,time; f=open(sys.argv[1],"a+"); fcntl.flock(f,fcntl.LOCK_EX); print("held",flush=True); time.sleep(30)'
     process = subprocess.Popen([sys.executable, '-c', code, str(lock)], stdout=subprocess.PIPE, text=True)

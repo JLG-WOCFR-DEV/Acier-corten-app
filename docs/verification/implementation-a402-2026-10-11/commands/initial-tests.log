@@ -1,0 +1,28 @@
+..............F.....................................................     [100%]
+=================================== FAILURES ===================================
+___ test_real_framed_worker_publishes_the_native_id_and_payload_fingerprint ____
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-64/test_real_framed_worker_publis0/project')
+
+    def test_real_framed_worker_publishes_the_native_id_and_payload_fingerprint(root):
+        project = projects.load(root)[1]
+        settings = {**project['settings'], 'panel_width_mm': 110}
+        payload = {'operation': 'configure', 'path': str(root), 'settings': settings,
+                   'mechanical': project['mechanical'], 'raster': project['raster']}
+        before = review_journal.inspect(root)
+        result, events = call_worker(framed(payload))
+        assert result.returncode == 0, result.stderr
+        final = next(event['data'] for event in events if event['event'] == 'result')
+        assert final['project']['settings']['panel_width_mm'] == 110
+        plans = origins(root, 'native-request-A')
+        assert len(plans) == 1 and plans[0]['request_id'] == 'native-request-A'
+        assert plans[0]['origin'] == {'schema_version': 1, 'kind': 'NativeRequestOrigin', 'request_id': 'native-request-A',
+                                     'request_sha256': digest({**payload, 'expected_context': before['state_sha256']}),
+                                     'expected_context': before['state_sha256'], 'operation': 'configure', 'publication_index': 1}
+>       assert review_journal.inspect(root)['sequence'] == before['sequence'] + 2
+E       assert 8 == (4 + 2)
+
+tests/test_worker_execution.py:66: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_worker_execution.py::test_real_framed_worker_publishes_the_native_id_and_payload_fingerprint
+1 failed, 67 passed in 30.55s

@@ -22,7 +22,9 @@ def duplicate_project(source, expected_updated_utc, *, name=None, root=None):
         if library.resolve().is_relative_to(source):
             raise InputError('La bibliothèque de variantes doit être hors du projet source')
         library.mkdir(parents=True, exist_ok=True)
-        staging = Path(tempfile.mkdtemp(prefix='.creating-variant-', dir=library))
+        from .project_creation import prepared_target
+        managed = prepared_target('duplicate_project')
+        staging = managed.parent if managed is not None else Path(tempfile.mkdtemp(prefix='.creating-variant-', dir=library))
         archive = staging/'source.acier.zip'
         copy = staging/'project'
         try:
@@ -38,6 +40,8 @@ def duplicate_project(source, expected_updated_utc, *, name=None, root=None):
             project['created_utc'] = origin['created_utc']
             project['variant_origin'] = origin
             projects.save(copy, project)
+            if managed is not None:
+                return projects.snapshot(copy)
             # Publish into an exclusively reserved directory. project.json is the
             # last file moved, so an interrupted publication is never a ready copy.
             destination = Path(tempfile.mkdtemp(prefix='variante-', dir=library))

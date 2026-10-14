@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "ImplementationSources",
+  "scope": "A4.02 native origin and expected context (partial task)",
+  "files": {
+    "src/oxypanel/worker_execution.py": "a4d3ddf9a883001e3f6275c99d1a410c1cb80fc0d8afb701ee65a69b340a8745",
+    "src/oxypanel/desktop_worker.py": "c9e2ce15f2a04a4eb576d2988aa2364de49cabdc66bc72b454a57747632676ec",
+    "src/oxypanel/review_journal.py": "2e7f4198c6c6c9c398b66d624e2e71ac5650b13eb58fe054cec7b11645e243a0",
+    "src/oxypanel/projects.py": "16e0ed188e9ec6946bf519dba7589f1e1caef6c8220a7065087d0cc7eef3a10d",
+    "desktop/src-tauri/src/main.rs": "9c1a7aa072b1e11cd141551baf02ca63d89ca18cee957c24dc603e2b74b38014",
+    "desktop/src/App.tsx": "8d18ad2051df411871c93502da97cda6ca3c6862ebb74167c891ef398ff13ce6",
+    "desktop/src/hooks/useWorker.ts": "837d6dcfe55b2423bd52943ba43b55b35dfb7976c1659817eda4bae3d4f1989f",
+    "desktop/src/projectSession.ts": "9656737a8ee37a41061050f8091b2550227417d17482a4f79bf4c4b8a19c748e",
+    "desktop/src/journeyMessages.ts": "edf5b648e38c8167eb8e4aa9ac9c41bf85fde6ceef1c2b0fbc7d3ca2a6f15c49",
+    "desktop/src/services/contracts/requests.ts": "1d893428a6ff5adfd347b80a84cee2c475091a21ceefb0863ffecc8674714e14",
+    "desktop/src/services/contracts/project.ts": "c34f476068625feadeb1bf6c846819a1b65fa438baff2bfdadf3d7930897f954",
+    "desktop/src/services/correlatedWorker.ts": "9c2ab71e9d651506a25e22cc88999553ed71c42515ca1e0ade2827e009a1c4ee",
+    "desktop/src/services/workerService.ts": "108195c05d3e50d6fbe72d3890c413713a772fec7bebd2887b85275922872da3",
+    "desktop/tests/projectSession.test.mjs": "b91fe9b6873e909b6c799943ba6c3f944b3b07002edca1fa5ce12d42e6e97984",
+    "desktop/tests/journalTransport.test.mjs": "23e883a2e887003683fa13aadf1d22a0273112cba19418e28ff03fbe47cdb9fb",
+    "desktop/tests/workerCorrelation.test.mjs": "6d904932aa402b10649e9cd9d67679fc607d63a8f116bf0e76d4e93e6c68135e",
+    "desktop/tests/journeyMessages.test.mjs": "0129f8d44673183ca91281983690a629dcef8229ea4124643a8cd93583234355",
+    "desktop/scripts/format.mjs": "a9121cf56a5ef125933242b94fb4db801dfdf948a48a2445a56d282c3e09881d",
+    "scripts/lint-python.sh": "781140939321c16230c8af8316532d3261274d290bfd17be03b11b665ebf3750",
+    "tests/test_worker_execution.py": "0968ad7c5a7f6050eff83eced14fdd5b8188acc0a0bf155381b48ccd5245c0fb"
+  }
+}

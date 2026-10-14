@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "kind": "ReviewInvalidationMatrix",
+  "matrix_version": 1,
+  "context_schema_version": 1,
+  "rules": [
+    {"change": "source_or_import_contract", "cutting": true, "dossier": true},
+    {"change": "settings_raster_cleanup_framing_or_brief", "cutting": true, "dossier": true},
+    {"change": "revision_or_any_panel_geometry", "cutting": true, "dossier": true},
+    {"change": "control_versions_metrics_status_or_dxf_roundtrip", "cutting": true, "dossier": true},
+    {"change": "observations_code_severity_text_or_position", "cutting": true, "dossier": true},
+    {"change": "material_except_density_or_thickness", "cutting": false, "dossier": true},
+    {"change": "material_density_or_thickness", "cutting": true, "dossier": true},
+    {"change": "workshop_profile", "cutting": false, "dossier": true},
+    {"change": "per_panel_quantities", "cutting": false, "dossier": true},
+    {"change": "camera_theme_hdpi_selection_zoom", "cutting": false, "dossier": false},
+    {"change": "project_name_timestamp_or_root_location", "cutting": false, "dossier": false}
+  ],
+  "closed_states": ["missing", "future", "rejected", "revoked", "stale", "invalid", "blocked"],
+  "export_authority": false,
+  "restore_rule": "A matching content context cannot reactivate an approval. A4.02 must verify journal epoch/sequence and revocation after restore or undo/redo.",
+  "extension_rule": "Adding selected reports, bending declarations or other reviewed inputs requires a versioned context/matrix change and invalidates bindings from unsupported versions. Their persistence and checklist belong to A4.04/A4.05."
+}

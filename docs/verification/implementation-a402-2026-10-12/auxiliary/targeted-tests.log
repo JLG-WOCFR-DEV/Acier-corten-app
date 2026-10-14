@@ -1,0 +1,40 @@
+.................F...................................................... [ 82%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+__ test_native_interruption_never_reexecutes_autosave[command_result_staged] ___
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-83/test_native_interruption_never2/project')
+phase = 'command_result_staged'
+
+        name, value = proposal(root)
+        before = journal.inspect(root)
+        with pytest.raises(InputError):
+            auxiliary.write(root, {name: value}, expected_context="f" * 64)
+        for bad in ("project.json", "../outside.json", "editing-drafts/" + ("a-" * 18) + ".json"):
+            with pytest.raises(InputError):
+                auxiliary.write(root, {bad: value})
+        assert not (root / name).exists()
+        assert journal.inspect(root) == before
+    
+    
+    def test_native_autosaves_share_physical_context_and_replay_saved_receipt(root):
+        name, value = proposal(root)
+        saved = (root / "project.json").read_bytes()
+        before = journal.inspect(root)
+        request = frame(
+            root,
+            "save_settings_draft",
+            id=value["id"],
+            sequence=1,
+            base_sha256=value["base_sha256"],
+            values=value["values"],
+        )
+        result, original = call(request)
+>       assert result.returncode == 0, result.stderr
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'saved'
+
+tests/test_review_auxiliary.py:173: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_review_auxiliary.py::test_native_interruption_never_reexecutes_autosave[command_result_staged]
+1 failed, 86 passed in 38.81s

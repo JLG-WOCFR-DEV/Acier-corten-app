@@ -1,0 +1,151 @@
+F401 [*] `test_review_journal.root` imported but unused
+  --> tests/test_project_artifacts.py:16:33
+   |
+14 | from oxypanel.model import InputError
+15 | from test_project_comparison import calculate
+16 | from test_review_journal import root
+   |                                 ^^^^
+help: Remove unused import: `test_review_journal.root`
+   |
+15 | from test_project_comparison import calculate
+   - from test_review_journal import root
+16 |
+   |
+
+F811 Redefinition of unused `root` from line 16
+  --> tests/test_project_artifacts.py:19:67
+   |
+19 | def test_every_referenced_file_and_parent_is_synced_before_intent(root, monkeypatch):
+   |                                                                   ^^^^ `root` redefined here
+20 |     project = projects.load(root)[1]
+21 |     expected = project_artifacts.validate(root, project)
+   |
+  ::: tests/test_project_artifacts.py:16:33
+   |
+14 | from oxypanel.model import InputError
+15 | from test_project_comparison import calculate
+16 | from test_review_journal import root
+   |                                 ---- previous definition of `root` here
+help: Remove definition: `root`
+
+F811 Redefinition of unused `root` from line 16
+  --> tests/test_project_artifacts.py:47:60
+   |
+46 | @pytest.mark.parametrize("missing", [False, True])
+47 | def test_bad_historical_revision_cannot_be_published_again(root, missing):
+   |                                                            ^^^^ `root` redefined here
+48 |     projects.analyze_project(root)
+49 |     project = projects.load(root)[1]
+   |
+  ::: tests/test_project_artifacts.py:16:33
+   |
+14 | from oxypanel.model import InputError
+15 | from test_project_comparison import calculate
+16 | from test_review_journal import root
+   |                                 ---- previous definition of `root` here
+help: Remove definition: `root`
+
+F811 Redefinition of unused `root` from line 16
+  --> tests/test_project_artifacts.py:64:62
+   |
+63 | @pytest.mark.parametrize("kind", ["revisions", "calculations"])
+64 | def test_linked_artifact_parent_is_refused_before_production(root, tmp_path, kind):
+   |                                                              ^^^^ `root` redefined here
+65 |     outside = tmp_path / "outside"
+66 |     outside.mkdir()
+   |
+  ::: tests/test_project_artifacts.py:16:33
+   |
+14 | from oxypanel.model import InputError
+15 | from test_project_comparison import calculate
+16 | from test_review_journal import root
+   |                                 ---- previous definition of `root` here
+help: Remove definition: `root`
+
+F811 Redefinition of unused `root` from line 16
+  --> tests/test_project_artifacts.py:83:5
+   |
+81 | @pytest.mark.parametrize("study", [False, True])
+82 | def test_new_calculation_binds_input_and_recursive_result_inventory(tmp_path, monkeypatch, study):
+83 |     root = calculate(tmp_path, monkeypatch, study=study)
+   |     ^^^^ `root` redefined here
+84 |     project = projects.load(root)[1]
+85 |     record = project["history"][-1]
+   |
+  ::: tests/test_project_artifacts.py:16:33
+   |
+14 | from oxypanel.model import InputError
+15 | from test_project_comparison import calculate
+16 | from test_review_journal import root
+   |                                 ---- previous definition of `root` here
+help: Remove definition: `root`
+
+F811 Redefinition of unused `root` from line 16
+  --> tests/test_project_artifacts.py:96:5
+   |
+94 | @pytest.mark.parametrize("change", ["input", "rehashed_result"])
+95 | def test_changed_calculation_is_unreadable_and_cannot_be_republished(tmp_path, monkeypatch, change):
+96 |     root = calculate(tmp_path, monkeypatch)
+   |     ^^^^ `root` redefined here
+97 |     project = projects.load(root)[1]
+98 |     folder = root / project["history"][-1]["directory"]
+   |
+  ::: tests/test_project_artifacts.py:16:33
+   |
+14 | from oxypanel.model import InputError
+15 | from test_project_comparison import calculate
+16 | from test_review_journal import root
+   |                                 ---- previous definition of `root` here
+help: Remove definition: `root`
+
+F811 Redefinition of unused `root` from line 16
+   --> tests/test_project_artifacts.py:116:74
+    |
+116 | def test_cancelled_partial_output_is_preserved_without_a_success_binding(root, monkeypatch):
+    |                                                                          ^^^^ `root` redefined here
+117 |     def cancel(case, solver, out):
+118 |         out.mkdir()
+    |
+   ::: tests/test_project_artifacts.py:16:33
+    |
+ 14 | from oxypanel.model import InputError
+ 15 | from test_project_comparison import calculate
+ 16 | from test_review_journal import root
+    |                                 ---- previous definition of `root` here
+help: Remove definition: `root`
+
+F811 Redefinition of unused `root` from line 16
+   --> tests/test_project_artifacts.py:131:76
+    |
+131 | def test_invalid_completed_result_is_recorded_as_failure_without_rebinding(root, monkeypatch):
+    |                                                                            ^^^^ `root` redefined here
+132 |     def invalid(case, solver, out):
+133 |         out.mkdir()
+    |
+   ::: tests/test_project_artifacts.py:16:33
+    |
+ 14 | from oxypanel.model import InputError
+ 15 | from test_project_comparison import calculate
+ 16 | from test_review_journal import root
+    |                                 ---- previous definition of `root` here
+help: Remove definition: `root`
+
+F811 Redefinition of unused `root` from line 16
+   --> tests/test_project_artifacts.py:148:60
+    |
+147 | @pytest.mark.parametrize("alter", [False, True])
+148 | def test_sigkill_analysis_resume_rechecks_referenced_files(root, alter):
+    |                                                            ^^^^ `root` redefined here
+149 |     code = """
+150 | import os,signal,sys
+    |
+   ::: tests/test_project_artifacts.py:16:33
+    |
+ 14 | from oxypanel.model import InputError
+ 15 | from test_project_comparison import calculate
+ 16 | from test_review_journal import root
+    |                                 ---- previous definition of `root` here
+help: Remove definition: `root`
+
+Found 9 errors.
+[*] 1 fixable with the `--fix` option.

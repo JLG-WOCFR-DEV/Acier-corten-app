@@ -1,0 +1,14 @@
+F841 Local variable `folder` is assigned to but never used
+   --> src/oxypanel/settings_drafts.py:118:9
+    |
+116 |         if len(json.dumps(draft, allow_nan=False)) > 65536:
+117 |             raise InputError('Copie de saisie trop volumineuse')
+118 |         folder = projects.local_file(root, 'editing-drafts')
+    |         ^^^^^^
+119 |         path = projects.local_file(root, 'editing-drafts/'+identifier+'.json')
+120 |         if path.exists():
+    |
+help: Remove assignment to unused variable `folder`
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

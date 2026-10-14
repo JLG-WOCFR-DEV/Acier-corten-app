@@ -1,0 +1,24 @@
+✔ Effect decodes current contexts, persists correlated request IDs and refuses stale writes before execution (2564.015035ms)
+✔ a ready dossier never overrides stale data, a preview, missing panel checks or quantity errors (0.817287ms)
+✔ old raw progress can never become an idle status, and unknown operations remain readable (0.140957ms)
+✔ whole dossier readiness depends on all panels and the quantity, while observations remain visible (0.16393ms)
+✔ new, prototype-named and known findings do not leak their code in the primary message (0.197765ms)
+✔ every known service/business code gives an action without echoing raw diagnostic data (0.742556ms)
+✔ literal Python business error codes remain covered without importing or executing the worker (244.509727ms)
+✔ an interrupted write requires verification, but busy, pre-start cancellation and optional calculation errors do not (0.294437ms)
+✔ 63 operation contracts cover the real dispatcher; 57 operations decode real responses without JSON changes (51.618713ms)
+✔ real project journal bindings remain lossless and reject incompatible epochs and identities (2.269717ms)
+✔ restoration and workshop save carry fresh review bindings rather than an inferred approval (1.011075ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (19.752028ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (38.867491ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (4.046512ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (1.614096ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (0.747466ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7328.195669
