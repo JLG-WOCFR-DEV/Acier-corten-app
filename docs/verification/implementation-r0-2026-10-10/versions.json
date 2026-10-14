@@ -1,0 +1,7 @@
+{
+  "node": "v26.7.0",
+  "npm": "11.19.0",
+  "python": "Python 3.14.7",
+  "cargo": "cargo 1.98.0 (797e8a9bc 2026-08-05)",
+  "platform": "Linux x86_64"
+}

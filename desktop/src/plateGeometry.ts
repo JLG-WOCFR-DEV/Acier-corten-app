@@ -50,11 +50,10 @@ export function resultGeometry(data:ViewData,scale=0,ratioField=false,colorMaxim
 }
 const solidCache=new Map<string,THREE.BufferGeometry>();
 export function solidKey(data:ViewData){
- let hash=2166136261;
- const mix=(value:number)=>{hash^=value;hash=Math.imul(hash,16777619);};
- mix(Math.round((data.thickness_mm??0)*1000));mix(Math.round(data.width_mm*100));mix(Math.round(data.height_mm*100));
- for(const poly of data.polygons??[])for(const ring of [poly.outer,...poly.holes]){mix(ring.length);for(const point of ring){mix(Math.round(point[0]*100));mix(Math.round(point[1]*100));}}
- return String(hash>>>0);
+ // Exact physical inputs and ring boundaries: neither rounding nor a hash
+ // alone can establish that two cached solids are the same shape.
+ return JSON.stringify([data.width_mm,data.height_mm,data.thickness_mm,
+   (data.polygons??[]).map(poly=>[poly.outer,poly.holes])]);
 }
 export function cachedSolidGeometry(data:ViewData){
  const key=solidKey(data);let cached=solidCache.get(key);

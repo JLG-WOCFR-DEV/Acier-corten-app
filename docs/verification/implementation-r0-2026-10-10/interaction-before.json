@@ -1,0 +1,17 @@
+{
+  "source_commit": "61b8fd2",
+  "native": false,
+  "old_marker_survives_project_change": true,
+  "resize": {
+    "pointercancel": {
+      "before": 310,
+      "after": 370,
+      "still_changes": true
+    },
+    "blur": {
+      "before": 410,
+      "after": 420,
+      "still_changes": true
+    }
+  }
+}

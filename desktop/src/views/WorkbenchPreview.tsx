@@ -1,3 +1,5 @@
+import IssueNotice from '../IssueNotice';
+import { operationIssue } from '../actionableError';
 import type { ReactNode } from 'react';
 import type { Data, Setter, CorrectionPoints } from '../workbench/types';
 import type { ResultPresentation } from '../resultPresentation';
@@ -6,6 +8,8 @@ import type { Motif } from '../motifCatalog';
 import { Suspense } from 'react';
 import { historyReason } from '../cancellationDisplay';
 import CorrectionOverlay from '../CorrectionOverlay';
+import DrawingCanvas from '../DrawingCanvas';
+import type { DrawingActions } from '../DrawingToolbar';
 import { motifImage } from '../motifLibrary';
 import { resultContext } from '../sessionState';
 import ResultDrawing from '../ResultDrawing';
@@ -40,6 +44,8 @@ type WorkbenchPreviewProps = {
   differences: Data | null | undefined;
   finding: Data | null | undefined;
   correctionsOpen: boolean;
+  drawingActions?: DrawingActions;
+  onLeaveCorrection: () => void;
   correction: string;
   points: CorrectionPoints;
   native: boolean;
@@ -77,6 +83,8 @@ export function WorkbenchPreview({
   differences,
   finding,
   correctionsOpen,
+  drawingActions,
+  onLeaveCorrection,
   correction,
   points,
   native,
@@ -148,24 +156,35 @@ export function WorkbenchPreview({
           data-displacement={summary.displacementMm ?? ''}
           data-thickness={summary.thicknessMm ?? ''}
         >
-          Calcul {summary.id} · révision {summary.revision ?? 'non renseignée'} ·{' '}
-          {resultContext(!!latest.current, unsaved).long}.
-          {!summary.current && ' Les valeurs conservées ne décrivent pas les réglages actuels.'}
+          {summary.current ? 'Résultat du projet enregistré' : 'Résultat à actualiser'}
+          {!summary.current && ' · Relancez le calcul pour ces réglages.'}
         </p>
+      )}
+      {mode === 'results' && latest && (
+        <details className="result-context-details">
+          <summary>Détails du calcul</summary>
+          <p>
+            Calcul {summary.id} · révision {summary.revision ?? 'non renseignée'} ·{' '}
+            {resultContext(!!latest.current, unsaved).long}.
+          </p>
+        </details>
       )}
       {unfinished ? (
         <div className="quiet-state" role="status" data-cancellation="f08">
-          <p>
-            Cette tentative n’a pas de carte de contraintes. {historyReason(latest) || runStatus(latest!)}. Choisissez
-            un calcul terminé dans l’historique pour retrouver sa carte.
-          </p>
+          <div>
+            Ce calcul n’a pas de résultat complet. Choisissez un calcul terminé dans l’historique.
+            <details>
+              <summary>Détails</summary>
+              <p>{historyReason(latest) || runStatus(latest!)}</p>
+            </details>
+          </div>
         </div>
       ) : view === '2d' && mode === 'results' && latest ? (
         visibleScene ? (
           <ResultDrawing data={visibleScene.data} />
         ) : (
           <div className="view3d-loading" role="status">
-            {sceneError || 'Chargement du contour du calcul sélectionné…'}
+            {sceneError ? <IssueNotice alert issue={operationIssue(sceneError)} /> : 'Chargement du dessin…'}
             {retrySceneButton}
           </div>
         )
@@ -174,6 +193,7 @@ export function WorkbenchPreview({
           <View3DBoundary key={sceneKey} onExit={() => setView('2d')}>
             <Suspense fallback={<div className="view3d-loading">Chargement du rendu 3D…</div>}>
               <Plate3D
+                bendingProject={{ snapshot: data, native, busy, unsaved, perform }}
                 key={sceneKey}
                 data={visibleScene.data}
                 unsaved={unsaved}
@@ -185,120 +205,137 @@ export function WorkbenchPreview({
           </View3DBoundary>
         ) : (
           <div className="view3d-loading" role="status">
-            {sceneError || 'Préparation de la tôle 3D…'}
+            {sceneError ? <IssueNotice alert issue={operationIssue(sceneError)} /> : 'Préparation de l’aperçu 3D…'}
             {retrySceneButton}
             <button onClick={() => setView('2d')}>Revenir au dessin 2D</button>
           </div>
         )
       ) : (
         <>
-          <div className="drawing">
-            <div className="dimension horizontal">{number(drawn.panel_width_mm)} mm</div>
-            <div className="plate" style={{ aspectRatio: drawn.panel_width_mm / drawn.panel_height_mm }}>
-              {selected ? (
-                <div className="metal-preview">
-                  <img src={svgImage(selected.preview_svg)} alt={`Métal conservé du panneau ${panel}`} />
-                </div>
-              ) : catalogueSource ? (
-                <div className="metal-preview">
-                  <img src={motifImage(catalogueSource)} alt="Source du catalogue, avant analyse géométrique" />
-                  <span className="source-preview-note">Source du catalogue · analyse à effectuer</span>
-                </div>
-              ) : (
-                <div className="empty-preview">
-                  Analyser le motif
-                  <br />
-                  pour afficher le métal
-                </div>
-              )}
-              {showDifferences && differences && (
-                <div className="correction-differences" aria-label="Surfaces modifiées par la correction">
-                  {[
-                    ['added_svg', 'added'],
-                    ['removed_svg', 'removed'],
-                  ].map(
-                    ([key, kind]) =>
-                      differences[key] && (
-                        <div
-                          key={key}
-                          className={'correction-delta ' + kind}
-                          style={{ maskImage: `url("${svgImage(differences[key])}")` }}
-                        />
-                      ),
-                  )}
-                </div>
-              )}
-              {mode === 'mechanics' && (
-                <svg className="overlay" viewBox={`0 0 ${drawn.panel_width_mm} ${drawn.panel_height_mm}`}>
-                  <path
-                    d={
-                      mechanics.support === 'clamped_bottom'
-                        ? `M0 ${drawn.panel_height_mm}H${drawn.panel_width_mm}`
-                        : `M0 0H${drawn.panel_width_mm}V${drawn.panel_height_mm}H0Z`
-                    }
-                    stroke="#346b8f"
-                    fill="none"
-                    strokeDasharray="12 8"
-                    strokeWidth={drawn.panel_width_mm / 80}
-                  />
-                </svg>
-              )}
-              {finding?.position_mm && (
-                <svg className="overlay" viewBox={`0 0 ${drawn.panel_width_mm} ${drawn.panel_height_mm}`}>
-                  <circle
-                    cx={finding.position_mm[0]}
-                    cy={finding.position_mm[1]}
-                    r={drawn.panel_width_mm / 30}
-                    fill="#f4b04e88"
-                    stroke="#f5a623"
-                    strokeWidth={drawn.panel_width_mm / 150}
-                  />
-                </svg>
-              )}
-              {mode === 'geometry' &&
-                correctionsOpen &&
-                !['simplify_contours', 'bridge_group'].includes(correction) &&
-                selected && (
-                  <CorrectionOverlay
-                    width={drawn.panel_width_mm}
-                    height={drawn.panel_height_mm}
-                    panel={panel}
-                    path={data.path}
-                    correction={correction}
-                    points={points}
-                    bridgeWidth={points.width}
-                    radius={points.radius}
-                    amount={points.amount}
-                    native={native}
-                    busy={busy}
-                    onPreview={setLivePreview}
-                    onPoints={(next) => setPoints((current) => ({ ...current, ...next }))}
-                    onCommit={(parameters) => {
-                      setLivePreview(null);
-                      void perform({
-                        operation: 'propose_correction',
-                        path: data.path,
-                        panel,
-                        correction,
-                        parameters,
-                      }).then((value) => {
-                        if (value) {
-                          setProposal(value);
-                          setShowProposal(true);
-                          setView('2d');
-                        }
-                      });
-                    }}
-                  />
+          <DrawingCanvas
+            key={JSON.stringify([
+              data.path,
+              panel,
+              data.project.active_revision,
+              drawn.panel_width_mm,
+              drawn.panel_height_mm,
+            ])}
+            width={drawn.panel_width_mm}
+            height={drawn.panel_height_mm}
+            panel={panel}
+            findings={selected?.findings ?? []}
+            onFinding={setFinding}
+            selectedFinding={finding}
+            actions={drawingActions}
+            correctionsActive={correctionsOpen}
+            onLeaveCorrection={onLeaveCorrection}
+            correctionOverlay={(viewport) =>
+              mode === 'geometry' &&
+              correctionsOpen &&
+              !['simplify_contours', 'bridge_group'].includes(correction) &&
+              selected ? (
+                <CorrectionOverlay
+                  viewport={viewport}
+                  width={drawn.panel_width_mm}
+                  height={drawn.panel_height_mm}
+                  panel={panel}
+                  path={data.path}
+                  revision={data.project.active_revision ?? ''}
+                  previewIdentity={JSON.stringify([
+                    data.project.source,
+                    data.project.settings,
+                    data.settings_base_sha256,
+                  ])}
+                  correction={correction}
+                  points={points}
+                  bridgeWidth={points.width}
+                  radius={points.radius}
+                  amount={points.amount}
+                  native={native}
+                  busy={busy}
+                  onPreview={setLivePreview}
+                  onPoints={(next) => setPoints((current) => ({ ...current, ...next }))}
+                  onCommit={(parameters) => {
+                    setLivePreview(null);
+                    void perform({
+                      operation: 'propose_correction',
+                      path: data.path,
+                      panel,
+                      correction,
+                      parameters,
+                    }).then((value) => {
+                      if (value) {
+                        setProposal(value);
+                        setShowProposal(true);
+                        setView('2d');
+                      }
+                    });
+                  }}
+                />
+              ) : null
+            }
+          >
+            {selected ? (
+              <div className="metal-preview">
+                <img src={svgImage(selected.preview_svg)} alt={`Métal conservé du panneau ${panel}`} />
+              </div>
+            ) : catalogueSource ? (
+              <div className="metal-preview">
+                <img src={motifImage(catalogueSource)} alt="Source du catalogue, avant analyse géométrique" />
+                <span className="source-preview-note">Source du catalogue · analyse à effectuer</span>
+              </div>
+            ) : (
+              <div className="empty-preview">
+                Analyser le motif
+                <br />
+                pour afficher le métal
+              </div>
+            )}
+            {showDifferences && differences && (
+              <div className="correction-differences" aria-label="Surfaces modifiées par la correction">
+                {[
+                  ['added_svg', 'added'],
+                  ['removed_svg', 'removed'],
+                ].map(
+                  ([key, kind]) =>
+                    differences[key] && (
+                      <div
+                        key={key}
+                        className={'correction-delta ' + kind}
+                        style={{ maskImage: `url("${svgImage(differences[key])}")` }}
+                      />
+                    ),
                 )}
-            </div>
-            <div className="dimension vertical">{number(drawn.panel_height_mm)} mm</div>
-            <div className="axis">
-              Y ↑<br />
-              └── X →<br />
-              <small>Z ⊙</small>
-            </div>
-          </div>
+              </div>
+            )}
+            {mode === 'mechanics' && (
+              <svg className="overlay" viewBox={`0 0 ${drawn.panel_width_mm} ${drawn.panel_height_mm}`}>
+                <path
+                  d={
+                    mechanics.support === 'clamped_bottom'
+                      ? `M0 ${drawn.panel_height_mm}H${drawn.panel_width_mm}`
+                      : `M0 0H${drawn.panel_width_mm}V${drawn.panel_height_mm}H0Z`
+                  }
+                  stroke="#346b8f"
+                  fill="none"
+                  strokeDasharray="12 8"
+                  strokeWidth={drawn.panel_width_mm / 80}
+                />
+              </svg>
+            )}
+            {finding?.position_mm && (
+              <svg className="overlay" viewBox={`0 0 ${drawn.panel_width_mm} ${drawn.panel_height_mm}`}>
+                <circle
+                  cx={finding.position_mm[0]}
+                  cy={finding.position_mm[1]}
+                  r={drawn.panel_width_mm / 30}
+                  fill="#f4b04e88"
+                  stroke="#f5a623"
+                  strokeWidth={drawn.panel_width_mm / 150}
+                />
+              </svg>
+            )}
+          </DrawingCanvas>
           {showDifferences && differences && (
             <p className="difference-legend">
               <span>Bleu : métal ajouté</span>

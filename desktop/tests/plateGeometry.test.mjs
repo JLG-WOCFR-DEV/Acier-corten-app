@@ -1,9 +1,35 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {solidGeometry,resultGeometry,stressColor} from '../src/plateGeometry.ts';
+import {BufferGeometry} from 'three';
+import {solidGeometry,resultGeometry,stressColor,solidKey,cachedSolidGeometry} from '../src/plateGeometry.ts';
 
 const base={kind:'geometry',width_mm:10,height_mm:20,thickness_mm:2,mass_kg:.003,weight_N:.029,
  polygons:[{outer:[[0,0],[10,0],[10,20],[0,20]],holes:[[[4,5],[6,5],[6,15],[4,15]]]}]};
+
+test('cache distinguishes sub-hundredth-millimetre contour changes and exact physical inputs',()=>{
+ const changed=structuredClone(base);changed.polygons[0].outer[1][0]=9.996;
+ assert.notEqual(solidKey(base),solidKey(changed));
+ for(const update of [{width_mm:10.0001},{height_mm:20.0001},{thickness_mm:2.0001},
+   {polygons:[{...base.polygons[0],holes:[]}]}])assert.notEqual(solidKey(base),solidKey({...base,...update}));
+ const first=cachedSolidGeometry(base),next=cachedSolidGeometry(changed),fresh=solidGeometry(changed);
+ assert.deepEqual(next.getAttribute('position').array,fresh.getAttribute('position').array);
+ assert.notDeepEqual(first.getAttribute('position').array,next.getAttribute('position').array);
+ first.getAttribute('position').array.fill(0);first.dispose();
+ const untouched=cachedSolidGeometry(base),expected=solidGeometry(base);
+ assert.deepEqual(untouched.getAttribute('position').array,expected.getAttribute('position').array);
+ for(const g of [next,fresh,untouched,expected])g.dispose();
+});
+
+test('bounded cache disposes evicted originals and keeps independent caller copies',()=>{
+ const original=BufferGeometry.prototype.dispose,disposed=[],copies=[];
+ BufferGeometry.prototype.dispose=function(){disposed.push(this);return original.call(this);};
+ try {
+   for(let i=0;i<5;i++)copies.push(cachedSolidGeometry({...base,thickness_mm:100+i}));
+   assert.ok(disposed.length>=2);
+   assert.ok(disposed.every(g=>!copies.includes(g)));
+   copies.forEach((g,i)=>{g.computeBoundingBox();assert.equal(g.boundingBox.max.z-g.boundingBox.min.z,100+i);});
+ } finally {BufferGeometry.prototype.dispose=original;copies.forEach(g=>g.dispose());}
+});
 
 test('extrusion preserves the hole, physical thickness and volume',()=>{
  const g=solidGeometry(base),p=g.getAttribute('position');g.computeBoundingBox();

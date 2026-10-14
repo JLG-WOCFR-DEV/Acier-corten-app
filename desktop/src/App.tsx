@@ -1,20 +1,39 @@
+import { journalMutationRequest } from './projectSession';
+import { cuttingReviewSelection } from './cuttingReviewSelection';
+import { projectRecoveryOffers } from './projectRecovery';
+import type { CreationPreparation, UnreadableCreation } from './CreationPreparations';
+import { loadDemoProject } from './services/demoResources';
+import { preferencesStorage } from './services/preferencesStore';
 import type { ProjectContext } from './projectSession';
 import type { MotifOptions } from './motifProperties';
 import type { CuttingSpec } from './cuttingPrompt';
 import type { Command } from './commands';
-import { useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState, useRef, lazy, Suspense, type SetStateAction } from 'react';
 import { ActionIcon } from './ActionIcon';
-import { invoke, isTauri } from '@tauri-apps/api/core';
+import {
+  isNativeDesktop as isTauri,
+  openDialog as open,
+  saveDialog,
+  runtimeIdentity,
+  initialProject,
+} from './services/desktopService';
 import { useWorker } from './hooks/useWorker';
 import { useProject } from './hooks/useProject';
+import { useDossierQuantity } from './hooks/useDossierQuantity';
+import { useDisplayScale } from './hooks/useDisplayScale';
+import { DISPLAY_SCALES, displayViewport } from './displayScale';
 
-import { open, save as saveDialog } from '@tauri-apps/plugin-dialog';
 import './theme/atelier.css';
 import './style.css';
 import './view3d.css';
 import './workbench.css';
-import { calculationJournal, displayedCalculationChoice, outcomeView } from './cancellationDisplay';
-import { viewSceneKey } from './view3dChrome';
+import {
+  calculationJournal,
+  cancellationMessage,
+  displayedCalculationChoice,
+  outcomeView,
+} from './cancellationDisplay';
+import { projectSceneKey } from './view3dChrome';
 import {
   loadThemePreference,
   readThemePreference,
@@ -39,11 +58,13 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from 
 import type { ViewData } from './plateGeometry';
 
 import VariantsView from './views/VariantsView';
+import DossierView from './views/DossierView';
+import { JOURNEY_STEPS, journeyPrimary, journeyState, type JourneyStep } from './journeyContract';
 
 import { proposalMatches } from './correctionGesture';
 
 import CommandPalette from './CommandPalette';
-import LibraryView, { type Draft } from './views/LibraryView';
+import LibraryView, { type Draft, type LibrarySession, initialLibrarySession } from './views/LibraryView';
 
 import { motifCatalog } from './motifLibrary';
 import DebugPanel from './DebugPanel';
@@ -73,11 +94,16 @@ import {
   restoredProportions,
 } from './configurationForm';
 import IssueNotice from './IssueNotice';
+import { journeyStatus, projectNeedsVerification } from './journeyMessages';
 import SettingsRecovery from './SettingsRecovery';
 import MachineCapabilities from './MachineCapabilities';
 
 import ProjectVariantDialog from './ProjectVariantDialog';
+import ImportFramingDialog from './ImportFramingDialog';
+import ImportPreviewDialog from './ImportPreviewDialog';
+import type { FramingOptions, FrameDimensions } from './importFraming';
 import WorkshopProfile from './WorkshopProfile';
+const WorkshopBending = lazy(() => import('./WorkshopBending'));
 import CuttingPromptWorkflow from './CuttingPromptWorkflow';
 
 import { cuttingReadiness } from './cuttingReadiness';
@@ -91,22 +117,46 @@ import type { Data } from './workbench/types';
 export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => void; active: boolean }) {
   const projectState = useProject();
   const { data, config, unsaved, setConfig, setUnsaved } = projectState;
+  const { scale: displayScale, chooseScale, issue: displayScaleIssue } = useDisplayScale();
   const [mode, setMode] = useState('geometry'),
     [panel, setPanel] = useState(1);
+  const [journeyStep, setJourneyStep] = useState<JourneyStep>('motif');
+  function goStep(step: JourneyStep) {
+    setJourneyStep(step);
+    setMode('geometry');
+    setView('2d');
+    setMotifsOpen(false);
+  }
   const [workshopOpen, setWorkshopOpen] = useState(false);
+  const [workshopField, setWorkshopField] = useState<'material' | 'workshop'>('workshop');
+  const [dossierBending, setDossierBending] = useState<{ path: string; view: ViewData } | null>(null);
   const [cuttingOpen, setCuttingOpen] = useState(false);
+  const [librarySession, setLibrarySession] = useState<LibrarySession>(initialLibrarySession);
   const [error, setError] = useState(''),
     [messages, setMessages] = useState<string[]>([]),
+    [currentOperation, setCurrentOperation] = useState(''),
+    [unconfirmedProject, setUnconfirmedProject] = useState(false),
     [solver, setSolver] = useState('aster'),
     [study, setStudy] = useState(true),
     [recoveryPath, setRecoveryPath] = useState('');
-  const [finding, setFinding] = useState<Data | null>(null),
+  const [findingSelection, setFindingSelection] = useState<{ context: string; value: Data } | null>(null),
     [capOpen, setCapOpen] = useState(false);
   const [proposal, setProposal] = useState<Data | null>(null),
     [showProposal, setShowProposal] = useState(true),
     [livePreview, setLivePreview] = useState<Data | null>(null);
-  const [showDifferences, setShowDifferences] = useState(false),
-    [packageQuantity, setPackageQuantity] = useState(1);
+  const [showDifferences, setShowDifferences] = useState(false);
+  const {
+    quantity: packageQuantity,
+    setQuantity: setPackageQuantity,
+    issue: packageQuantityIssue,
+  } = useDossierQuantity(data?.path);
+  const [quantityDraft, setQuantityDraft] = useState<{ path: string; dirty: boolean } | null>(null);
+  const onQuantityDraftChange = useCallback(
+    (dirty: boolean) => {
+      if (data?.path) setQuantityDraft({ path: data.path, dirty });
+    },
+    [data?.path],
+  );
   const [correctionsOpen, setCorrectionsOpen] = useState(false);
   const [contourTolerance, setContourTolerance] = useState(0.05);
   const [correction, setCorrection] = useState('bridge'),
@@ -117,26 +167,36 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     [debugOpen, setDebugOpen] = useState(false),
     [motifsOpen, setMotifsOpen] = useState(true);
   const [themePreference, setThemePreference] = useState<ThemePreference>(() =>
-    loadThemePreference(typeof localStorage === 'undefined' ? null : localStorage),
+    loadThemePreference(preferencesStorage),
   );
   const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [preparations, setPreparations] = useState<CreationPreparation[]>([]);
+  const [unreadableCreations, setUnreadableCreations] = useState<UnreadableCreation[]>([]);
+  const [managedCreationInterrupted, setManagedCreationInterrupted] = useState(false);
   const [variantDialog, setVariantDialog] = useState(false);
+  const [framingOpen, setFramingOpen] = useState(false);
+  const [importPreviewOpen, setImportPreviewOpen] = useState(false);
   const paletteReturn = useRef<HTMLElement | null>(null),
     paletteOpen = useRef(false);
+  const resizeCleanup = useRef<(() => void) | null>(null);
+  useEffect(() => () => resizeCleanup.current?.(), []);
   const [panelWidths, setPanelWidths] = useState(() => {
     let stored: string | null = null;
     try {
-      stored = localStorage.getItem('oxypanel.panels');
+      stored = preferencesStorage.getItem('oxypanel.panels');
     } catch {
       stored = null;
     }
-    return readPanelWidths(stored, typeof window === 'undefined' ? 1400 : window.innerWidth);
+    return readPanelWidths(stored, typeof window === 'undefined' ? 1400 : window.innerWidth / displayScale);
   });
   const [wideLayout, setWideLayout] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth >= PANEL_BREAKPOINT,
+    () => typeof window !== 'undefined' && window.innerWidth / displayScale >= PANEL_BREAKPOINT,
+  );
+  const [stackedLayout, setStackedLayout] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth / displayScale < 900,
   );
   const [shortWindow, setShortWindow] = useState(
-    () => typeof window !== 'undefined' && isShortWindow(window.innerHeight),
+    () => typeof window !== 'undefined' && isShortWindow(window.innerHeight / displayScale),
   );
   const [settingsOpen, setSettingsOpen] = useState(false),
     [historyOpen, setHistoryOpen] = useState(true);
@@ -148,24 +208,48 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
   const native = isTauri();
   function adopt(value: Data, context?: ProjectContext) {
     if (!projectState.adopt(value, context)) return false;
+    setUnconfirmedProject(false);
     setMotifsOpen(false);
-    if (!data) setMode(value.runs.length ? 'results' : 'geometry');
+    if (!data) goStep('motif');
     setProposal(null);
     setLivePreview(null);
     setPanel((p) => Math.min(p, value.project.settings.panels));
     return true;
   }
   const { busy, perform, background, cancel } = useWorker(native, {
+    prepare: (payload) => journalMutationRequest(data, payload),
     capture: projectState.capture,
     current: projectState.matches,
     start: (payload) => {
+      setCurrentOperation(String(payload.operation ?? ''));
       setError('');
       setMessages([]);
       recordDebug('info', `${String(payload.operation ?? 'opération')} demandé`);
     },
     result: (response, payload, context) => {
       const operation = String(payload.operation ?? 'opération');
-      if (response.project && !adopt(response, context)) {
+      if (
+        (['save_workshop_profile', 'save_dossier_inputs'].includes(operation) && response.project_snapshot) ||
+        (operation === 'repair_journal' && payload.project_copy !== 'previous' && data?.path === response.path)
+      ) {
+        if (!projectState.refreshMetadata(response.project_snapshot ?? response, context)) {
+          setUnconfirmedProject(true);
+          setError(
+            operation === 'repair_journal'
+              ? 'Le projet est récupéré. Votre saisie reste conservée ; rouvrez le projet pour vérifier ses données.'
+              : 'Les données sont enregistrées. Votre saisie reste conservée ; rouvrez le projet pour vérifier ses données.',
+          );
+        } else {
+          if (operation === 'repair_journal') setUnconfirmedProject(false);
+          setProposal(null);
+          setLivePreview(null);
+        }
+      }
+      if (
+        response.project &&
+        (operation !== 'repair_journal' || payload.project_copy === 'previous' || data?.path !== response.path) &&
+        !adopt(response, context)
+      ) {
         setError(
           'Le projet reçu n’a pas remplacé votre saisie modifiée pendant le chargement. Enregistrez ou abandonnez cette copie, puis rouvrez le projet.',
         );
@@ -182,12 +266,56 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
       return true;
     },
     error: (error, payload) => {
+      const parsed = parseError(error);
+      setManagedCreationInterrupted(
+        String(payload.operation) === 'resolve_project_creation_repair' ||
+          (['create_motif_draft', 'create_generated_svg_draft', 'duplicate_project'].includes(
+            String(payload.operation),
+          ) &&
+            !['review_journal_pending', 'review_journal_conflict'].includes(parsed.code ?? '')),
+      );
+      if (projectNeedsVerification(String(payload.operation ?? ''), parsed.code, parsed.message))
+        setUnconfirmedProject(true);
       recordDebug('error', `${String(payload.operation ?? 'opération')} : ${errorMessage(error)}`);
-      setRecoveryPath(typeof payload.path === 'string' ? payload.path : '');
+      setRecoveryPath(
+        String(payload.operation) === 'resolve_project_creation_repair'
+          ? ''
+          : typeof payload.path === 'string'
+            ? payload.path
+            : typeof payload.destination === 'string'
+              ? payload.destination
+              : '',
+      );
       setError(String(error));
     },
     progress: (data) => setMessages((messages) => [...messages.slice(-30), String(data.message ?? data.stage)]),
   });
+  const [repairOffer, setRepairOffer] = useState<Data | null>(null);
+  const [creationOffer, setCreationOffer] = useState<Data | null>(null);
+  useEffect(() => {
+    if (
+      !native ||
+      !error ||
+      !recoveryPath ||
+      managedCreationInterrupted ||
+      (data?.path === recoveryPath && data?.journal_recovery)
+    ) {
+      setRepairOffer(null);
+      setCreationOffer(null);
+      return;
+    }
+    let current = true;
+    setRepairOffer(null);
+    setCreationOffer(null);
+    projectRecoveryOffers(recoveryPath, background, () => current).then(({ repair, creation }) => {
+      if (!current) return;
+      setRepairOffer(repair);
+      setCreationOffer(creation);
+    });
+    return () => {
+      current = false;
+    };
+  }, [native, error, recoveryPath, managedCreationInterrupted, data?.path, data?.journal_recovery, background]);
   const [diagnosticState, setDiagnosticState] = useState(emptyDiagnostic);
   const capabilities = diagnosticState.diagnostic,
     diagnosing = diagnosticState.phase === 'loading';
@@ -195,7 +323,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
   diagnosisProbe.current = () =>
     runtimeDiagnostic(
       () => perform({ operation: 'doctor' }),
-      () => invoke('runtime_identity'),
+      () => runtimeIdentity(),
     );
   const [refreshCapabilities] = useState(() =>
     createDiagnosticRefresh(() => diagnosisProbe.current(), setDiagnosticState),
@@ -208,8 +336,12 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
           if (!current) return;
           const library = await perform(libraryOpenRequest());
           if (!current) return;
-          if (library) setDrafts(library.drafts);
-          const path = await invoke<string | null>('initial_project');
+          if (library) {
+            setDrafts(library.drafts);
+            setPreparations(library.pending_creations ?? []);
+            setUnreadableCreations(library.unreadable_creations ?? []);
+          }
+          const path = await initialProject();
           if (current && path) await perform({ operation: 'open_project', path });
         })
         .catch((error) => {
@@ -225,15 +357,18 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
   }, [points, correction, panel, contourTolerance]);
   useEffect(() => {
     const onResize = () => {
-      const short = isShortWindow(window.innerHeight);
-      setWideLayout(window.innerWidth >= PANEL_BREAKPOINT);
+      const viewport = displayViewport(window.innerWidth, window.innerHeight, displayScale);
+      const short = isShortWindow(viewport.height);
+      setWideLayout(viewport.width >= PANEL_BREAKPOINT);
+      setStackedLayout(viewport.width < 900);
       setShortWindow(short);
       if (!short) setSettingsOpen(false);
-      setPanelWidths((current) => fitPanelWidths(current, window.innerWidth));
+      setPanelWidths((current) => fitPanelWidths(current, viewport.width));
     };
+    onResize();
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, []);
+  }, [displayScale]);
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
@@ -250,7 +385,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     return () => media.removeEventListener('change', apply);
   }, [themePreference]);
   useEffect(() => {
-    if (!active || variantDialog || workshopOpen || cuttingOpen) return;
+    if (!active || variantDialog || framingOpen || importPreviewOpen || workshopOpen || cuttingOpen) return;
     function onKey(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
@@ -285,25 +420,36 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
           setMode(next);
           setView(next === 'results' ? '3d' : '2d');
         };
-        if (event.key === '1') go('geometry');
-        if (event.key === '2') go('mechanics');
-        if (event.key === '3') go('results');
+        if (!data) return;
+        if (event.key === '1') {
+          event.preventDefault();
+          goStep('motif');
+        }
+        if (event.key === '2') {
+          event.preventDefault();
+          goStep('cutting');
+        }
+        if (event.key === '3') {
+          event.preventDefault();
+          goStep('dossier');
+        }
         if (event.key === '4') go('variants');
       }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [active, variantDialog, workshopOpen, cuttingOpen, motifsOpen, !!data]);
+  }, [active, variantDialog, framingOpen, importPreviewOpen, workshopOpen, cuttingOpen, motifsOpen, !!data]);
   function closePalette() {
     setPalette(false);
     paletteReturn.current?.focus();
   }
   paletteOpen.current = palette;
   function runCommand(id: string) {
-    if (id === 'go-geometry') {
-      setMode('geometry');
-      setView('2d');
-    }
+    if (data && ['go-mechanics', 'go-results', 'go-variants'].includes(id)) setMotifsOpen(false);
+    if (id === 'go-motif') goStep('motif');
+    if (id === 'go-geometry' || id === 'go-cutting') goStep('cutting');
+    if (id === 'go-dossier') goStep('dossier');
+    if (id === 'export-cutting-package') void exportCuttingPackage();
     if (id === 'go-mechanics') {
       setMode('mechanics');
       setView('2d');
@@ -346,40 +492,55 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     const delta = (event.key === 'ArrowRight' ? 16 : -16) * (role === 'inspection' ? -1 : 1);
     setPanelWidths((current) => {
       const next = fitPanelWidths(
-        { ...current, [role]: clampPanelWidth(current[role] + delta, window.innerWidth, role) },
-        window.innerWidth,
+        { ...current, [role]: clampPanelWidth(current[role] + delta, window.innerWidth / displayScale, role) },
+        window.innerWidth / displayScale,
       );
       try {
-        localStorage.setItem('oxypanel.panels', JSON.stringify(next));
+        preferencesStorage.setItem('oxypanel.panels', JSON.stringify(next));
       } catch {}
       return next;
     });
   }
   function beginDrag(role: 'parameters' | 'inspection', event: React.PointerEvent) {
+    resizeCleanup.current?.();
     event.preventDefault();
     const start = event.clientX,
       initial = panelWidths[role];
     function move(pointer: PointerEvent) {
+      if (pointer.pointerId !== event.pointerId) return;
       const delta = role === 'parameters' ? pointer.clientX - start : start - pointer.clientX;
       setPanelWidths((current) => {
         const next = fitPanelWidths(
-          { ...current, [role]: clampPanelWidth(initial + delta, window.innerWidth, role) },
-          window.innerWidth,
+          {
+            ...current,
+            [role]: clampPanelWidth(initial + delta / displayScale, window.innerWidth / displayScale, role),
+          },
+          window.innerWidth / displayScale,
         );
         try {
-          localStorage.setItem('oxypanel.panels', JSON.stringify(next));
+          preferencesStorage.setItem('oxypanel.panels', JSON.stringify(next));
         } catch {
           /* navigation privée */
         }
         return next;
       });
     }
-    function up() {
+    function up(pointer?: PointerEvent) {
+      if (pointer && pointer.pointerId !== event.pointerId) return;
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      window.removeEventListener('blur', blur);
+      resizeCleanup.current = null;
     }
+    function blur() {
+      up();
+    }
+    resizeCleanup.current = () => up();
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    window.addEventListener('blur', blur);
   }
   const edit = (section: string, key: string, value: any) => {
     setConfig((c) => (c ? { ...c, [section]: { ...c[section], [key]: value } } : null));
@@ -389,7 +550,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     const next = readThemePreference(value);
     if (next !== value) return;
     setThemePreference(next);
-    saveThemePreference(typeof localStorage === 'undefined' ? null : localStorage, next);
+    saveThemePreference(preferencesStorage, next);
   }
   const mechanical = (key: string, value: any) => edit('mechanical', key, value);
   const nested = (section: string, key: string, value: any) =>
@@ -408,15 +569,18 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     });
     if (typeof parent !== 'string') return;
     const name = 'Acier-Corten-' + new Date().toISOString().replace(/[:.]/g, '-');
-    await perform({ operation: 'new_project', source, path: parent + '/' + name });
-    setMode('geometry');
-    setView('2d');
+    const response = await perform({ operation: 'new_project', source, path: parent + '/' + name });
+    if (response) goStep('motif');
   }
   async function showLibrary() {
     setMotifsOpen(true);
     if (native) {
       const response = await perform(libraryOpenRequest());
-      if (response) setDrafts(response.drafts);
+      if (response) {
+        setDrafts(response.drafts);
+        setPreparations(response.pending_creations ?? []);
+        setUnreadableCreations(response.unreadable_creations ?? []);
+      }
     }
   }
   function showProjects() {
@@ -431,8 +595,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     if (!requireSaved()) return;
     const response = await perform(motifDraftRequest(id, options));
     if (response) {
-      setMode('geometry');
-      setView('2d');
+      goStep('motif');
       setMessages(['Copie enregistrée localement. Vous pouvez régler les dimensions puis analyser le motif.']);
     }
   }
@@ -440,18 +603,16 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     if (!requireSaved()) return;
     const response = await perform(reopenDraftRequest(path));
     if (response) {
-      setMode('geometry');
-      setView('2d');
+      goStep('motif');
     }
   }
   async function demo(kind: 'limits' | 'variants' = 'limits') {
     const context = projectState.beginSelection();
     try {
-      const response = await fetch(kind === 'variants' ? '/preview-variants.json' : '/preview-project.json');
-      if (!response.ok) throw new Error('Projet de démonstration indisponible.');
-      const value = await response.json();
+      const value = await loadDemoProject(kind === 'variants' ? 'variants' : 'project');
       if (!adopt(value, context)) return;
-      setMode(kind === 'variants' ? 'variants' : value.runs.length ? 'results' : 'geometry');
+      if (kind === 'variants') setMode('variants');
+      else goStep('motif');
     } catch (e) {
       if (projectState.matches(context)) setError(String(e));
     }
@@ -477,8 +638,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
       repair_disconnected: repairDisconnected,
     });
     if (!response) return false;
-    setMode('geometry');
-    setView('2d');
+    goStep(repairDisconnected ? 'cutting' : 'motif');
     setFinding(null);
     if (repairDisconnected) setCorrectionsOpen(true);
     setMessages([
@@ -534,6 +694,18 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     setUnsaved(true);
     if (parsedIssue && isProportionRefusal(parsedIssue.message)) setError('');
   }
+  function inspectImport() {
+    if (!data || !native || busy || unconfirmedProject || proposal || livePreview) return;
+    setError('');
+    setCorrectionsOpen(false);
+    setImportPreviewOpen(true);
+  }
+  function frameImport() {
+    if (!data || !native || busy || unconfirmedProject || proposal || livePreview || !requireSaved()) return;
+    setError('');
+    setImportPreviewOpen(false);
+    setFramingOpen(true);
+  }
   function requireSaved() {
     const block = explicitSaveBlock(unsaved);
     if (block) setError(block);
@@ -542,6 +714,24 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
   async function analyze() {
     if (!requireSaved()) return;
     await perform({ operation: 'analyze', path: data!.path });
+  }
+  async function applyFraming(
+    base: { path: string; updated_utc: string; source_sha256: string },
+    options: FramingOptions,
+    dimensions: FrameDimensions,
+  ) {
+    const response = await perform({
+      operation: 'set_import_framing',
+      path: base.path,
+      expected_updated_utc: base.updated_utc,
+      expected_source_sha256: base.source_sha256,
+      options,
+      dimensions,
+    });
+    if (!response) return false;
+    setFramingOpen(false);
+    await perform({ operation: 'analyze', path: base.path });
+    return true;
   }
   async function calculate() {
     if (!requireSaved()) return;
@@ -595,9 +785,16 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
   }
   async function exportCuttingPackage() {
     if (!data || !requireSaved() || proposal || livePreview) return;
+    if (
+      data.dossier_inputs?.quantity_state !== 'current' ||
+      (quantityDraft?.path === data.path && quantityDraft?.dirty)
+    ) {
+      setError('Enregistrez les quantités de chaque panneau avant l’export.');
+      return;
+    }
     const path = data.path,
       expected_revision = data.project.active_revision,
-      quantity = packageQuantity;
+      quantities = [...data.dossier_inputs.inputs.quantities.values];
     try {
       const destination = await saveDialog({
         title: 'Exporter le dossier atelier pour revue et devis',
@@ -610,11 +807,11 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
         path,
         destination,
         expected_revision,
-        quantity,
+        quantities,
       });
       if (response)
         setMessages([
-          `Dossier atelier exporté et archive vérifiée : ${response.file}. ${response.panels} panneau(x), quantité ${response.quantity_per_panel} par panneau. Revue fournisseur à confirmer.`,
+          `Dossier exporté : ${response.file}. Quantités : ${response.quantities_by_panel.join(', ')}. Revue fournisseur à confirmer.`,
         ]);
     } catch (e) {
       setError(String(e));
@@ -645,7 +842,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     setProposal(response);
     setShowProposal(true);
     setCorrectionsOpen(true);
-    setView('2d');
+    goStep('cutting');
     setMessages([
       'Pont vers la pièce la plus proche préparé. Examinez sa position et sa largeur, puis appliquez-le pour réanalyser.',
     ]);
@@ -667,7 +864,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     setProposal(response);
     setShowProposal(true);
     setCorrectionsOpen(true);
-    setView('2d');
+    goStep('cutting');
     setMessages([
       `${response.parameters.bridges.length} pont(s) préparé(s). Examinez chaque liaison et les observations avant d’appliquer le groupe.`,
     ]);
@@ -728,8 +925,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     });
     if (response) {
       setVariantDialog(false);
-      setMode('geometry');
-      setView('2d');
+      goStep('motif');
       setRunChoice('');
       setMessages([
         'Variante indépendante créée dans la bibliothèque locale. Les calculs copiés restent liés à leurs anciens réglages ; toute modification doit être réanalysée ou recalculée.',
@@ -770,10 +966,26 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
   const differences = mode === 'geometry' ? (livePreview ?? (proposalCurrent ? proposal : null)) : null;
   const selected =
     mode === 'geometry' && livePreview?.preview_svg
-      ? { ...original, preview_svg: livePreview.preview_svg }
+      ? { ...original, ...livePreview.after, preview_svg: livePreview.preview_svg }
       : mode === 'geometry' && proposal && showProposal && proposalCurrent
         ? { ...original, ...proposal.after, preview_svg: proposal.preview_svg }
         : original;
+  const findingContext = JSON.stringify([data?.path, data?.project.active_revision, panel]);
+  // A selection belongs to an actual finding in this project's current report.
+  // A new revision, preview or snapshot must not retain an old marker.
+  const finding =
+    findingSelection?.context === findingContext && selected?.findings?.includes(findingSelection.value)
+      ? findingSelection.value
+      : null;
+  useEffect(() => {
+    setFindingSelection((current) =>
+      current?.context === findingContext && selected?.findings?.includes(current.value) ? current : null,
+    );
+  }, [findingContext, selected?.findings]);
+  function setFinding(value: SetStateAction<Data | null>) {
+    const next = typeof value === 'function' ? value(finding) : value;
+    setFindingSelection(next ? { context: findingContext, value: next } : null);
+  }
   const settings = config?.settings,
     mechanics = config?.mechanical;
   const parsedIssue = error ? parseError(error) : null;
@@ -783,14 +995,17 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     data?.project.revisions,
     catalogueSource ? { widthMm: catalogueSource.panelWidthMm, heightMm: catalogueSource.panelHeightMm } : null,
   );
-  const proportions = settings
-    ? proportionNotice(
-        Number.isFinite(settings.panel_width_mm) ? settings.panel_width_mm : null,
-        Number.isFinite(settings.panel_height_mm) ? settings.panel_height_mm : null,
-        proportionReference,
-        parsedIssue && isProportionRefusal(parsedIssue.message) ? parsedIssue.message : null,
-      )
-    : null;
+  const activeFraming =
+    data?.project.import_framing?.source_sha256 === data?.project.source.sha256 ? data?.project.import_framing : null;
+  const proportions =
+    settings && !(activeFraming && activeFraming.options.mode !== 'adapt')
+      ? proportionNotice(
+          Number.isFinite(settings.panel_width_mm) ? settings.panel_width_mm : null,
+          Number.isFinite(settings.panel_height_mm) ? settings.panel_height_mm : null,
+          proportionReference,
+          parsedIssue && isProportionRefusal(parsedIssue.message) ? parsedIssue.message : null,
+        )
+      : null;
   const savedProject = data?.project;
   const calculSummary = savedProject
     ? launchSummary({
@@ -808,31 +1023,124 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
         unsaved,
       })
     : '';
-  const issueBlock = error ? (
-    <IssueNotice alert issue={operationIssue(error)}>
-      {recoveryPath &&
-        recoveryActions(errorMessage(error)).map((action) => (
-          <button key={action} onClick={() => perform({ operation: action, path: recoveryPath })}>
-            {action === 'recover_project' ? 'Restaurer la copie validée' : 'Reprendre l’écriture en attente'}
+  const issueBlock =
+    error && !cuttingOpen ? (
+      <IssueNotice alert issue={operationIssue(error)}>
+        {native && managedCreationInterrupted && (
+          <button disabled={busy} onClick={() => void showLibrary()}>
+            <ActionIcon name="library" />
+            Voir les préparations
           </button>
-        ))}
-      <button onClick={() => setDebugOpen(true)}>Consulter le journal</button>
-      <button onClick={() => setError('')}>Fermer</button>
-    </IssueNotice>
-  ) : null;
+        )}
+        {creationOffer?.creation && (
+          <>
+            {creationOffer.creation.can_finish && (
+              <button
+                disabled={busy || unsaved}
+                onClick={() =>
+                  perform({
+                    operation: 'resolve_project_creation',
+                    path: creationOffer.path,
+                    expected_creation_context: creationOffer.creation.context_sha256,
+                    mode: 'finish',
+                  })
+                }
+              >
+                <ActionIcon name="reset" /> Terminer la création
+              </button>
+            )}
+            {creationOffer.creation.can_abandon && (
+              <button
+                disabled={busy}
+                onClick={() =>
+                  perform({
+                    operation: 'resolve_project_creation',
+                    path: creationOffer.path,
+                    expected_creation_context: creationOffer.creation.context_sha256,
+                    mode: 'abandon',
+                  })
+                }
+              >
+                <ActionIcon name="pause" /> Conserver la préparation et arrêter
+              </button>
+            )}
+            {creationOffer.creation.state === 'published' && (
+              <button
+                disabled={busy || unsaved}
+                onClick={() => perform({ operation: 'open_project', path: creationOffer.path })}
+              >
+                <ActionIcon name="open" /> Ouvrir le projet créé
+              </button>
+            )}
+          </>
+        )}
+        {repairOffer?.recovery && (
+          <>
+            {(repairOffer.recovery.state === 'interrupted' || repairOffer.recovery.can_current) && (
+              <button
+                disabled={busy || unsaved}
+                onClick={() =>
+                  perform({
+                    operation: 'repair_journal',
+                    path: repairOffer.path,
+                    expected_repair_context: repairOffer.recovery.context_sha256,
+                    project_copy: 'current',
+                  })
+                }
+              >
+                <ActionIcon name="reset" /> Récupérer le projet
+              </button>
+            )}
+            {repairOffer.recovery.can_previous && (
+              <button
+                disabled={busy || unsaved}
+                onClick={() =>
+                  perform({
+                    operation: 'repair_journal',
+                    path: repairOffer.path,
+                    expected_repair_context: repairOffer.recovery.context_sha256,
+                    project_copy: 'previous',
+                  })
+                }
+              >
+                <ActionIcon name="reset" /> Récupérer la copie précédente
+              </button>
+            )}
+          </>
+        )}
+        {recoveryPath &&
+          !repairOffer &&
+          !creationOffer &&
+          !managedCreationInterrupted &&
+          recoveryActions(errorMessage(error)).map((action) => (
+            <button key={action} onClick={() => perform({ operation: action, path: recoveryPath })}>
+              {action === 'recover_project' ? 'Restaurer la copie validée' : 'Reprendre l’écriture en attente'}
+            </button>
+          ))}
+        {native && data && unconfirmedProject && (
+          <button
+            disabled={busy || unsaved}
+            onClick={() => void perform({ operation: 'open_project', path: data.path })}
+          >
+            Vérifier le projet
+          </button>
+        )}
+        <button onClick={() => setDebugOpen(true)}>Consulter le journal</button>
+        <button onClick={() => setError('')}>Fermer</button>
+      </IssueNotice>
+    ) : null;
   const drawn = data?.project.revisions.find((r: Data) => r.id === data?.project.active_revision)?.settings ?? settings;
-  const usable = configurationReady(
-    !!data?.project.dirty,
-    unsaved,
-    !!data?.project.active_revision,
-    data?.panels.length ?? 0,
-  );
+  const usable =
+    configurationReady(!!data?.project.dirty, unsaved, !!data?.project.active_revision, data?.panels.length ?? 0) &&
+    !unconfirmedProject;
   const packagePanelsReady =
     !!data?.panels?.length &&
     data.panels.every((p: Data) => p.geometry_status !== 'rejected' && p.dxf_roundtrip?.passed);
-  const packageQuantityReady = Number.isInteger(packageQuantity) && packageQuantity >= 1 && packageQuantity <= 999;
+  const packageQuantityReady =
+    data?.dossier_inputs?.quantity_state === 'current' && !(quantityDraft?.path === data?.path && quantityDraft?.dirty);
   const exportState = cuttingReadiness({
     native,
+    unconfirmed: unconfirmedProject,
     busy,
     unsaved,
     dirty: !!data?.project.dirty,
@@ -849,9 +1157,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
   const summary = presentCalculation(latest, unsaved),
     results = summary.usable ? latest?.results : null;
   const sceneRun = mode === 'results' ? latest : null;
-  const sceneKey = data
-    ? viewSceneKey(String(data.path ?? ''), String(data.project.updated_utc ?? ''), panel, sceneRun?.id ?? 'geometry')
-    : '';
+  const sceneKey = data ? projectSceneKey(data.path, data.project, panel, sceneRun?.id ?? 'geometry') : '';
   const sceneRequest = useRef('');
   const visibleScene = displayedScene(scene, sceneKey);
   useEffect(() => {
@@ -915,38 +1221,71 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     ) : null;
   const unavailable = !native ? 'Aperçu en lecture seule.' : busy ? 'Opération en cours.' : '';
   const solverAvailable = capabilities?.solvers?.[solver]?.available !== false;
-  const primary = shellPrimary({
-    mode,
+  const journeyContext = {
+    hasProject: !!data,
     native,
     busy,
-    hasProject: !!data,
     unsaved,
-    usable,
-    solverAvailable,
-    interrupted: newestStatus === 'cancelled',
+    dirty: !!data?.project.dirty,
+    hasRevision: !!data?.project.active_revision,
+    pendingPreview: !!proposal || !!livePreview,
+    canExport: exportState.canExport,
+    packagePanelsReady,
+    packageQuantityReady,
+    error: !!error,
+    unconfirmed: unconfirmedProject,
+  };
+  const footerStatus = journeyStatus({
+    ...journeyContext,
+    step: journeyStep,
+    mode,
+    operation: currentOperation,
+    observations:
+      journeyStep === 'dossier'
+        ? (data?.panels?.reduce((sum: number, p: Data) => sum + (p.findings?.length ?? 0), 0) ?? 0)
+        : (selected?.findings?.length ?? 0),
   });
+  const primary =
+    mode === 'geometry' || !data
+      ? journeyPrimary(journeyStep, journeyContext)
+      : shellPrimary({
+          mode,
+          native,
+          busy,
+          hasProject: !!data,
+          unsaved,
+          usable,
+          solverAvailable,
+          interrupted: newestStatus === 'cancelled',
+        });
   const tools = toolEntries({ native, busy, hasProject: !!data, usable });
   const diagnosticTools = tools.filter((entry) => entry.group === 'diagnostic');
   const atelierTools = tools.filter((entry) => entry.group === 'atelier');
   const commandList: Command[] = [
+    { id: 'go-motif', label: 'Motif', shortcut: 'Alt+1', enabled: !!data, reason: data ? '' : 'Ouvrez un projet.' },
+    {
+      id: 'go-dossier',
+      label: 'Dossier atelier',
+      shortcut: 'Alt+3',
+      enabled: !!data,
+      reason: data ? '' : 'Ouvrez un projet.',
+    },
     {
       id: 'go-geometry',
-      label: 'Motif et géométrie',
-      shortcut: 'Alt+1',
+      label: 'Découpe',
+      shortcut: 'Alt+2',
       enabled: !!data,
       reason: data ? '' : 'Ouvrez un projet.',
     },
     {
       id: 'go-mechanics',
       label: 'Configuration mécanique',
-      shortcut: 'Alt+2',
       enabled: !!data,
       reason: data ? '' : 'Ouvrez un projet.',
     },
     {
       id: 'go-results',
       label: 'Résultats et historique',
-      shortcut: 'Alt+3',
       enabled: !!data,
       reason: data ? '' : 'Ouvrez un projet.',
     },
@@ -963,7 +1302,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     { id: 'import-file', label: 'Importer mon fichier…', enabled: native && !busy, reason: unavailable },
     {
       id: 'cutting-prompt',
-      label: 'Créer un motif avec ChatGPT',
+      label: 'Décrire une idée',
       enabled: !busy,
       reason: busy ? 'Opération en cours.' : '',
     },
@@ -1034,7 +1373,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
           <span>
             {mode === 'mechanics' ? 'LE CAS MÉCANIQUE' : mode === 'results' ? 'RÉVISION CALCULÉE' : 'VOTRE COMPOSITION'}
           </span>
-          <span>{mode === 'results' ? 'mm · N · MPa' : 'mm · MPa · m/s² · kg/m³'}</span>
+          <span>{mode === 'geometry' ? 'mm' : mode === 'results' ? 'mm · N · MPa' : 'mm · MPa · m/s² · kg/m³'}</span>
         </div>
         {unsaved && mode !== 'results' && (
           <p className="form-unsaved" role="status">
@@ -1057,6 +1396,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
           />
         ) : mode === 'geometry' ? (
           <GeometryParameters
+            stage={journeyStep === 'motif' ? 'motif' : 'cutting'}
             settings={settings}
             edit={edit}
             proportions={proportions}
@@ -1066,15 +1406,8 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
             busy={busy}
             native={native}
             unsaved={unsaved}
-            analyze={analyze}
             exportState={exportState}
-            exportPanel={exportPanel}
             panel={panel}
-            packageQuantity={packageQuantity}
-            setPackageQuantity={setPackageQuantity}
-            packageQuantityReady={packageQuantityReady}
-            packagePanelsReady={packagePanelsReady}
-            exportCuttingPackage={exportCuttingPackage}
             correctionsOpen={correctionsOpen}
             setCorrectionsOpen={setCorrectionsOpen}
             correction={correction}
@@ -1088,6 +1421,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
             usable={usable}
             previewCorrection={previewCorrection}
             proposal={proposal}
+            livePreview={livePreview}
             setFinding={setFinding}
             showDifferences={showDifferences}
             setShowDifferences={setShowDifferences}
@@ -1095,6 +1429,31 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
             setShowProposal={setShowProposal}
             proposalCurrent={proposalCurrent}
             perform={perform}
+            onCompare={inspectImport}
+            importBlocked={unconfirmedProject}
+            onReviewLocate={(index, selectedFinding) => {
+              setFindingSelection(
+                cuttingReviewSelection(
+                  { path: data.path, project: { active_revision: data.project.active_revision }, panels: data.panels },
+                  index,
+                  selectedFinding
+                    ? {
+                        code: selectedFinding.code,
+                        message: selectedFinding.message,
+                        severity: selectedFinding.severity,
+                        position_mm: selectedFinding.position_mm,
+                      }
+                    : null,
+                ),
+              );
+              setPanel(index);
+              setView('2d');
+            }}
+            onFrame={
+              data.input_metadata?.format === 'raster' && data.input_metadata.status === 'known' && data.original_image
+                ? frameImport
+                : undefined
+            }
           />
         ) : (
           <MechanicsParameters
@@ -1133,15 +1492,25 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
         <div className="project-location">
           <span>SOURCE CONSERVÉE</span>
           <strong>{data.project.source.original_name}</strong>
-          <small>{data.path}</small>
+          <details>
+            <summary>Détails du projet</summary>
+            <small>{data.path}</small>
+          </details>
         </div>
       </aside>
     ) : null;
   return (
     <div
-      className={'app ' + (!motifsOpen && data ? 'is-workbench' : 'is-library')}
+      className={
+        'app ' +
+        (!motifsOpen && data ? 'is-workbench' : 'is-library') +
+        (stackedLayout ? ' layout-stacked' : '') +
+        (shortWindow ? ' layout-short' : '')
+      }
       data-scene-key={sceneKey}
       data-thickness={config?.settings?.thickness_mm ?? ''}
+      data-journey-step={mode === 'geometry' ? journeyStep : 'advanced'}
+      data-journey-state={journeyState(journeyContext)}
     >
       <header
         className="topbar"
@@ -1167,13 +1536,19 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
         >
           <ActionIcon
             name={
-              primary.id === 'open-project'
-                ? 'open'
-                : primary.id === 'save-config'
-                  ? 'save'
-                  : primary.id === 'calculate'
-                    ? 'play'
-                    : 'check'
+              primary.id === 'export-cutting-package'
+                ? 'download'
+                : primary.id === 'go-cutting' || primary.id === 'go-dossier'
+                  ? 'next'
+                  : primary.id === 'create-project'
+                    ? 'library'
+                    : primary.id === 'open-project'
+                      ? 'open'
+                      : primary.id === 'save-config'
+                        ? 'save'
+                        : primary.id === 'calculate'
+                          ? 'play'
+                          : 'check'
             }
           />
           {primary.label}
@@ -1191,7 +1566,26 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
             <option value="dark">Sombre</option>
           </select>
         </label>
+        <label className="display-choice">
+          HDPI
+          <select
+            aria-label="Taille de l’interface (HDPI)"
+            value={String(displayScale)}
+            onChange={(event) => chooseScale(event.target.value)}
+          >
+            {DISPLAY_SCALES.map((scale) => (
+              <option key={scale} value={String(scale)}>
+                {Math.round(scale * 100)} %
+              </option>
+            ))}
+          </select>
+        </label>
       </header>
+      {displayScaleIssue && (
+        <p className="display-scale-notice" role="status">
+          {displayScaleIssue}
+        </p>
+      )}
       {!native && !motifsOpen && (
         <div className="preview-banner">
           Mode découverte · explorez les motifs et le projet de démonstration. Le calcul et l’enregistrement nécessitent
@@ -1210,37 +1604,59 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
           </button>
         </div>
         {!motifsOpen && data && (
-          <div className="shell-context" role="group" aria-label="Contexte de travail">
-            {[
-              ['geometry', 'Géométrie'],
-              ['mechanics', 'Mécanique'],
-              ['results', 'Résultats'],
-              ['variants', 'Variantes'],
-            ].map(([id, label]) => (
-              <button
-                className={mode === id ? 'active' : ''}
-                aria-pressed={mode === id}
-                key={id}
-                onClick={() => {
-                  setMode(id);
-                  setView(id === 'results' ? '3d' : '2d');
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <>
+            <div className="shell-context" role="group" aria-label="Étapes du projet">
+              {JOURNEY_STEPS.map((step) => (
+                <button
+                  key={step.id}
+                  aria-pressed={mode === 'geometry' && journeyStep === step.id}
+                  aria-current={mode === 'geometry' && journeyStep === step.id ? 'step' : undefined}
+                  onClick={() => goStep(step.id)}
+                >
+                  <ActionIcon name={step.icon} />
+                  {step.label}
+                </button>
+              ))}
+            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger className="shell-advanced" aria-pressed={mode !== 'geometry'}>
+                <ActionIcon name="tools" />
+                Avancé
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="shell-menu">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Études facultatives</DropdownMenuLabel>
+                  {[
+                    ['go-mechanics', 'Mécanique'],
+                    ['go-results', 'Résultats'],
+                    ['go-variants', 'Épaisseurs'],
+                  ].map(([id, label]) => (
+                    <DropdownMenuItem key={id} onClick={() => runCommand(id)}>
+                      {label}
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuItem disabled={!native || busy} onClick={() => runCommand('workshop-profile')}>
+                    Profil atelier et pliage
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
         )}
-        {shortWindow && !motifsOpen && data && mode !== 'variants' && (
-          <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
-            <SheetTrigger className="shell-settings">Paramètres</SheetTrigger>
-            <SheetContent side="left" className="shell-drawer">
-              <SheetTitle>Paramètres</SheetTitle>
-              <SheetDescription>Réglages du contexte affiché. Fermer ce volet conserve la saisie.</SheetDescription>
-              {parametersColumn}
-            </SheetContent>
-          </Sheet>
-        )}
+        {shortWindow &&
+          !motifsOpen &&
+          data &&
+          mode !== 'variants' &&
+          !(mode === 'geometry' && journeyStep === 'dossier') && (
+            <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
+              <SheetTrigger className="shell-settings">Paramètres</SheetTrigger>
+              <SheetContent side="left" className="shell-drawer">
+                <SheetTitle>Paramètres</SheetTitle>
+                <SheetDescription>Réglages du contexte affiché. Fermer ce volet conserve la saisie.</SheetDescription>
+                {parametersColumn}
+              </SheetContent>
+            </Sheet>
+          )}
         <DropdownMenu>
           <DropdownMenuTrigger className="shell-tools">
             <ActionIcon name="tools" />
@@ -1293,23 +1709,113 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
         </Sheet>
       )}
       {!issueInParameters && issueBlock}
-      {data?.pending_save && (
+      {data?.journal_recovery && (
         <div role="status" className="error">
-          <strong>Écriture en attente</strong>
-          <span>{data.pending_save}</span>
-          <button onClick={() => perform({ operation: 'resume_pending_project', path: data.path })}>
-            Reprendre explicitement
+          <strong>
+            {data.journal_recovery.state === 'interrupted' ? 'Récupération à terminer' : 'Historique à récupérer'}
+          </strong>
+          <p>Les fichiers d’origine seront conservés. Une nouvelle revue sera nécessaire.</p>
+          {(data.journal_recovery.state === 'interrupted' || data.journal_recovery.can_current) && (
+            <button
+              disabled={busy}
+              onClick={() =>
+                perform({
+                  operation: 'repair_journal',
+                  path: data.path,
+                  expected_repair_context: data.journal_recovery.context_sha256,
+                  project_copy: 'current',
+                })
+              }
+            >
+              <ActionIcon name="reset" />{' '}
+              {data.journal_recovery.state === 'interrupted'
+                ? 'Terminer la récupération'
+                : 'Récupérer le projet affiché'}
+            </button>
+          )}
+          {data.journal_recovery.can_previous && (
+            <button
+              disabled={busy || unsaved}
+              onClick={() =>
+                perform({
+                  operation: 'repair_journal',
+                  path: data.path,
+                  expected_repair_context: data.journal_recovery.context_sha256,
+                  project_copy: 'previous',
+                })
+              }
+            >
+              <ActionIcon name="reset" /> Récupérer la copie précédente
+            </button>
+          )}
+        </div>
+      )}
+      {data?.pending_command && !data.journal_recovery && (
+        <div role="status" className="error">
+          <strong>Action interrompue</strong>
+          <p>La demande reste conservée. Vérifiez le projet avant de continuer.</p>
+          {data.pending_command.can_finish && (
+            <button
+              onClick={() =>
+                perform({
+                  operation: 'resolve_command',
+                  path: data.path,
+                  command_id: data.pending_command.request_id,
+                  mode: 'finish',
+                })
+              }
+            >
+              Terminer l’enregistrement
+            </button>
+          )}
+          <button
+            disabled={data.pending_command.publication_pending}
+            onClick={() =>
+              perform({
+                operation: 'resolve_command',
+                path: data.path,
+                command_id: data.pending_command.request_id,
+                mode: 'abandon',
+              })
+            }
+          >
+            Conserver l’état et arrêter la demande
           </button>
         </div>
       )}
+      {data?.pending_save &&
+        !data.journal_recovery &&
+        (!data.pending_command || data.pending_command.publication_pending) && (
+          <div role="status" className="error">
+            <strong>Écriture en attente</strong>
+            <details>
+              <summary>Détails</summary>
+              <span>{data.pending_save}</span>
+            </details>
+            <button onClick={() => perform({ operation: 'resume_pending_project', path: data.path })}>
+              Reprendre explicitement
+            </button>
+          </div>
+        )}
       {data && workshopOpen && (
         <WorkshopProfile
           key={data.path}
           path={data.path}
           perform={perform}
           error={error}
+          initialField={workshopField}
           onClose={() => setWorkshopOpen(false)}
         />
+      )}
+      {data && dossierBending && dossierBending.path === data.path && (
+        <Suspense fallback={<p role="status">Chargement du pliage…</p>}>
+          <WorkshopBending
+            data={dossierBending.view}
+            project={{ snapshot: data, native, busy, unsaved, perform }}
+            materialName={data.project.mechanical.material.name}
+            onClose={() => setDossierBending(null)}
+          />
+        </Suspense>
       )}
       <CuttingPromptWorkflow
         open={cuttingOpen}
@@ -1336,14 +1842,15 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
             setUnsaved(true);
             setProposal(null);
             setLivePreview(null);
-            setMode('geometry');
-            setView('2d');
+            goStep('motif');
             setMotifsOpen(false);
           }}
         />
       )}
       {motifsOpen || !data || !config ? (
         <LibraryView
+          session={librarySession}
+          onSessionChange={setLibrarySession}
           native={native}
           busy={busy}
           onPick={(id, options) => void startMotif(id, options)}
@@ -1351,6 +1858,9 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
           onPrompt={() => runCommand('cutting-prompt')}
           onClose={data ? () => setMotifsOpen(false) : undefined}
           drafts={drafts}
+          preparations={preparations}
+          unreadableCreations={unreadableCreations}
+          unsaved={unsaved}
           perform={perform}
           onRefreshDrafts={() => void showLibrary()}
           onOpenDraft={(path) => void resumeDraft(path)}
@@ -1362,14 +1872,53 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
         <main
           className={'workspace mode-' + mode}
           style={
-            wideLayout && !shortWindow && mode !== 'variants'
+            wideLayout && !shortWindow && mode !== 'variants' && !(mode === 'geometry' && journeyStep === 'dossier')
               ? {
-                  gridTemplateColumns: `${panelWidths.parameters}px 8px minmax(340px,1fr) 8px ${panelWidths.inspection}px`,
+                  gridTemplateColumns: `${panelWidths.parameters * displayScale}px 8px minmax(340px,1fr) 8px ${panelWidths.inspection * displayScale}px`,
                 }
               : undefined
           }
         >
-          {mode === 'variants' ? (
+          {mode === 'geometry' && journeyStep === 'dossier' ? (
+            <DossierView
+              onQuantityDraftChange={onQuantityDraftChange}
+              data={data}
+              settings={settings!}
+              exportState={exportState}
+              packagePanelsReady={packagePanelsReady}
+              packageQuantity={packageQuantity}
+              packageQuantityReady={packageQuantityReady}
+              quantityIssue={packageQuantityIssue}
+              setPackageQuantity={setPackageQuantity}
+              unsaved={unsaved}
+              perform={perform}
+              onCutting={(index) => {
+                goStep('cutting');
+                if (index) setPanel(index);
+              }}
+              onWorkshop={(field = 'workshop') => {
+                setWorkshopField(field);
+                setWorkshopOpen(true);
+              }}
+              onBending={(index) => {
+                void perform({ operation: 'view_3d', path: data.path, panel: index }).then((result) => {
+                  if (result) setDossierBending({ path: data.path, view: result as ViewData });
+                });
+              }}
+              onMechanics={(index) => {
+                setPanel(index);
+                setMode('results');
+                setView('2d');
+                const choice = data.dossier_choices?.choices.pieces.find(
+                  (p: Data) => p.panel === index,
+                )?.selected_report_id;
+                if (choice) setRunChoice(choice);
+                setHistoryOpen(true);
+              }}
+              native={native}
+              busy={busy}
+            />
+          ) : mode === 'variants' ? (
             <VariantsView
               key={data.path}
               configurationReady={usable}
@@ -1406,6 +1955,74 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
               )}
               <WorkbenchPreview
                 mode={mode}
+                drawingActions={
+                  mode === 'geometry'
+                    ? {
+                        bridgeActive: correctionsOpen && correction === 'bridge' && journeyStep === 'cutting',
+                        bridgeReason: unconfirmedProject
+                          ? 'Vérifiez le projet avant de corriger.'
+                          : busy
+                            ? 'Une tâche est en cours.'
+                            : !usable || !selected
+                              ? 'Enregistrez et analysez le panneau.'
+                              : '',
+                        undoReason: unconfirmedProject
+                          ? 'Vérifiez le projet avant de restaurer une source.'
+                          : !native
+                            ? 'Disponible dans l’application installée.'
+                            : busy
+                              ? 'Une tâche est en cours.'
+                              : unsaved
+                                ? 'Enregistrez ou abandonnez votre saisie.'
+                                : !data.import_history_state?.can_undo && !(config.source_cursor > 0)
+                                  ? 'Aucune correction à annuler.'
+                                  : '',
+                        redoReason: unconfirmedProject
+                          ? 'Vérifiez le projet avant de restaurer une source.'
+                          : !native
+                            ? 'Disponible dans l’application installée.'
+                            : busy
+                              ? 'Une tâche est en cours.'
+                              : unsaved
+                                ? 'Enregistrez ou abandonnez votre saisie.'
+                                : !data.import_history_state?.can_redo &&
+                                    (!config.source_versions ||
+                                      config.source_cursor >= config.source_versions.length - 1)
+                                  ? 'Aucune correction à rétablir.'
+                                  : '',
+                        onBridge: () => {
+                          goStep('cutting');
+                          setCorrection('bridge');
+                          setCorrectionsOpen(true);
+                          setProposal(null);
+                          setLivePreview(null);
+                        },
+                        onUndo: () => {
+                          void perform({ operation: 'undo', path: data.path });
+                        },
+                        onRedo: () => {
+                          void perform({ operation: 'redo', path: data.path });
+                        },
+                        exportState,
+                        exportPanel,
+                        onDossier: () => goStep('dossier'),
+                        onInspect: inspectImport,
+                        inspectReason: unconfirmedProject
+                          ? 'Vérifiez le projet.'
+                          : !native
+                            ? 'Disponible dans l’application installée.'
+                            : busy
+                              ? 'Une tâche est en cours.'
+                              : proposal || livePreview
+                                ? 'Appliquez ou quittez la proposition.'
+                                : '',
+                      }
+                    : undefined
+                }
+                onLeaveCorrection={() => {
+                  setCorrectionsOpen(false);
+                  setLivePreview(null);
+                }}
                 proposal={proposal}
                 showProposal={showProposal}
                 data={data}
@@ -1430,7 +2047,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
                 showDifferences={showDifferences}
                 differences={differences}
                 finding={finding}
-                correctionsOpen={correctionsOpen}
+                correctionsOpen={mode === 'geometry' && journeyStep === 'cutting' && correctionsOpen}
                 correction={correction}
                 points={points}
                 native={native}
@@ -1498,35 +2115,99 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
         </main>
       )}
       {palette && <CommandPalette commands={commandList} onRun={runCommand} onClose={closePalette} />}
+      {importPreviewOpen && data && config && (
+        <ImportPreviewDialog
+          data={data}
+          config={config}
+          panel={panel}
+          setPanel={setPanel}
+          edit={edit}
+          busy={busy}
+          perform={perform}
+          error={error}
+          returnTo={journeyStep === 'cutting' ? 'cutting' : 'motif'}
+          onFrame={
+            data.input_metadata?.format === 'raster' && data.input_metadata.status === 'known' && data.original_image
+              ? frameImport
+              : undefined
+          }
+          frameDisabled={unsaved || unconfirmedProject}
+          onApplied={() => {
+            setImportPreviewOpen(false);
+            goStep('cutting');
+          }}
+          onClose={() => setImportPreviewOpen(false)}
+        />
+      )}
       {variantDialog && data && (
         <ProjectVariantDialog
           name={data.project.name}
           busy={busy}
-          error={error ? errorMessage(error) : ''}
+          error={error}
           onCreate={(name) => void duplicateProject(name)}
           onClose={() => setVariantDialog(false)}
         />
       )}
+      {framingOpen &&
+        data?.input_metadata?.format === 'raster' &&
+        data.input_metadata.width &&
+        data.input_metadata.height &&
+        data.original_image && (
+          <ImportFramingDialog
+            key={`${data.path}:${data.project.source.sha256}`}
+            input={{
+              width: data.input_metadata.width,
+              height: data.input_metadata.height,
+              image: data.original_image,
+              invert: data.project.raster.invert,
+            }}
+            base={{ path: data.path, updated_utc: data.project.updated_utc, source_sha256: data.project.source.sha256 }}
+            dimensions={{
+              panel_width_mm: data.project.settings.panel_width_mm,
+              panel_height_mm: data.project.settings.panel_height_mm,
+              panels: data.project.settings.panels,
+              gap_mm: data.project.settings.gap_mm,
+            }}
+            saved={activeFraming?.options}
+            busy={busy}
+            error={error}
+            onClose={() => setFramingOpen(false)}
+            onApply={applyFraming}
+          />
+        )}
       {debugOpen && <DebugPanel onClose={() => setDebugOpen(false)} />}
       <footer className="statusbar">
-        <div>
+        <div role="status" aria-live="polite" data-journey-status={footerStatus.tone}>
           <span className={busy ? 'pulse' : ''}>●</span>
-          {busy
-            ? (messages.at(-1) ?? 'Opération en cours…')
-            : (messages.at(-1) ?? 'Prêt · fichiers conservés localement')}
+          {footerStatus.text}
         </div>
         {busy && (
           <button
             onClick={() =>
               cancel()
-                .then(() => setMessages((m) => [...m, 'Annulation demandée ; nettoyage du calcul en cours…']))
+                .then((ack) => {
+                  const message = cancellationMessage(ack);
+                  if (message) setMessages((m) => [...m, message]);
+                })
                 .catch((e) => setError(String(e)))
             }
           >
             Annuler
           </button>
         )}
-        <span>Expérimental · qualification physique non évaluée</span>
+        <span>Pour revue et devis</span>
+        <details className="status-details">
+          <summary>Détails</summary>
+          {messages.length > 0 && (
+            <ul>
+              {messages.map((message, index) => (
+                <li key={index}>{message}</li>
+              ))}
+            </ul>
+          )}
+          <p>Application expérimentale. Qualification physique non évaluée.</p>
+          <button onClick={() => setDebugOpen(true)}>Ouvrir le journal</button>
+        </details>
       </footer>
     </div>
   );

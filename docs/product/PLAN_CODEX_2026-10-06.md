@@ -1,5 +1,7 @@
 # Plan Codex — du prompt IA à l'envoi Oxymax avec deux validations — 6 octobre 2026
 
+**Planification remplacée le 10 octobre.** La [roadmap courante](ROADMAP_IA_EFFORT_2026-10-10.md) et son [registre](ROADMAP_IA_EFFORT_2026-10-10.tasks.json) prennent en charge le reste à faire, Effect TS et une navigation en trois étapes. Ce document conserve les contrats des revues, l’invalidation, les paquets et l’historique. Les travaux C0 livrés restent acquis ; les constats initiaux ci-dessous sont datés.
+
 Document d'exécution pour Codex, ajusté le 6 octobre après relecture. Il fixe les règles produit ; le [plan détaillé IA et effort](PLAN_IA_EFFORT_CODEX_2026-10-06.md) fixe les tâches, dépendances, modèles, charges et critères de recette. Chaque lot est livrable seul. La présente mise à jour porte sur la planification ; les fonctionnalités ci-dessous restent à réaliser.
 
 **Objectif produit.** Un utilisateur décrit un motif, l'IA génère des images, il en choisit une, l'app la vectorise et contrôle la découpe en direct.

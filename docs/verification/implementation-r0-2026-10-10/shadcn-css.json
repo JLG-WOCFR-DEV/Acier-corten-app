@@ -1,0 +1,9 @@
+{
+  "package": "shadcn",
+  "version": "4.21.0",
+  "asset": "dist/tailwind.css",
+  "sha256": "bc7d83425702955b4cb67cb14ede9d603f9d912376d57a2d81d661094d2a782a",
+  "vendored_unchanged": true,
+  "license": "MIT",
+  "reason": "Only CSS was imported; no build or app code needs the component CLI"
+}

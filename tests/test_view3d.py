@@ -43,6 +43,18 @@ def test_geometry_preserves_holes_y_flip_and_mass_without_solver(tmp_path):
     snap=projects.analyze_project(root);data=project_view(root,1)
     assert len(data['polygons'])==1 and len(data['polygons'][0]['holes'])==1
     assert sorted({p[1] for p in data['polygons'][0]['holes'][0]})==[150,180]
+    # The same asymmetric opening stays in SVG Y down for editing, and is
+    # reflected once into Y up for both mechanical presentation and DXF.
+    from oxypanel.dxf import write_dxf, read_dxf
+    from shapely import wkt
+    import ezdxf
+    revision = root / snap['project']['revisions'][-1]['directory']
+    geometry = wkt.loads((revision / 'panel-01.wkt').read_text())
+    target = tmp_path / 'coordinates.dxf'
+    write_dxf(target, geometry, 200)
+    contours = [list(entity.get_points('xy')) for entity in ezdxf.readfile(target).modelspace()]
+    assert any((20, 180) in ring and (40, 150) in ring for ring in contours)
+    assert geometry.equals(read_dxf(target, 200))
     assert data['mass_kg']==pytest.approx((20000-600)*3*7850*1e-9)
     assert data['weight_N']==pytest.approx(data['mass_kg']*STANDARD_GRAVITY)
     assert 'stress' not in data

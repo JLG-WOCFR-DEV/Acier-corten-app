@@ -1,0 +1,110 @@
+{
+  "date": "2026-10-09",
+  "source_commit": "61b8fd2",
+  "scope": "code review, browser preview, synthetic reproductions; no native app interaction or new solver campaign",
+  "python": {
+    "passed": 950,
+    "skipped": 1,
+    "deselected": 16,
+    "duration_seconds": 51.44
+  },
+  "node": {
+    "passed": 252,
+    "failed": 0
+  },
+  "typescript_vite": {
+    "passed": true,
+    "chunks_kb": {
+      "main": 285.65,
+      "motifProperties": 402.96,
+      "Plate3D": 647.26
+    },
+    "warning": "chunk exceeds 500 kB"
+  },
+  "ruff": {
+    "passed": true,
+    "scope": "desktop_worker.py, test_worker_errors.py, test_desktop_debug.py"
+  },
+  "prettier": {
+    "passed": true,
+    "scope": "explicit list in desktop/scripts/format.mjs"
+  },
+  "effect_ts": {
+    "installed": false,
+    "imports": false
+  },
+  "npm_audit": {
+    "packages_high": 7,
+    "packages_critical": 0,
+    "underlying_advisories": [
+      "GHSA-vfj7-8cjw-p6xm",
+      "GHSA-68fv-2mgg-jv7q"
+    ],
+    "runtime_exploitability_demonstrated": false
+  },
+  "reproductions": {
+    "alpha_preview": {
+      "input": "fully transparent RGBA PNG, RGB=(0,0,0)",
+      "actual_preview_pixel": [
+        0,
+        0,
+        0
+      ],
+      "vectorizer_background": [
+        255,
+        255,
+        255
+      ]
+    },
+    "exif_preview": {
+      "input_size": [
+        10,
+        20
+      ],
+      "orientation": 6,
+      "preview_size": [
+        10,
+        20
+      ],
+      "vectorizer_size": [
+        20,
+        10
+      ]
+    },
+    "solid_cache": {
+      "key_a": "639873825",
+      "key_b": "639873825",
+      "input_changed_x_mm": [
+        10,
+        9.996
+      ],
+      "cached_max_x": 5,
+      "fresh_max_x": 4.996000289916992,
+      "production_module": true
+    },
+    "keyboard_correction": {
+      "sequence": [
+        "Enter",
+        "ArrowRight",
+        "Enter"
+      ],
+      "commit_count": 1,
+      "first_start": [
+        10,
+        10
+      ],
+      "new_handle_x": 11,
+      "production_component": true,
+      "mocked_onCommit": true,
+      "native_worker_called": false
+    },
+    "generated_svg_viewbox": {
+      "canonical": "checked_in_supported_scope",
+      "equivalent_scaled_viewbox": "refused; requires 0 0 width height"
+    }
+  },
+  "rust": {
+    "passed": true,
+    "expected_tests": 10
+  }
+}

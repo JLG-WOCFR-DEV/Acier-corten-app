@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-10",
+  "core_tasks": 51,
+  "optional_tasks": 5,
+  "acquired_tasks": 11,
+  "old_planned_covered_once": 56,
+  "task_history_unchanged": true,
+  "dependency_graph_acyclic": true,
+  "milestones_dependency_closed": true,
+  "offline_milestones_have_no_external_gate": true,
+  "totals_recomputed": {
+    "task_count": 51,
+    "hours": [
+      196,
+      320
+    ],
+    "starts_by_model": {
+      "SM": 19,
+      "SH": 29,
+      "LM": 2,
+      "LL": 1
+    },
+    "hours_with_reserve": [
+      245.0,
+      400.0
+    ],
+    "days_with_reserve": [
+      35.0,
+      57.1
+    ]
+  },
+  "markdown_task_rows_match_json": true,
+  "local_links_missing": [],
+  "first_ready_task": "R0.01",
+  "app_implementation_performed": false
+}

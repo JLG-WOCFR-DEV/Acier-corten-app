@@ -1,0 +1,32 @@
+{
+  "passed": 4,
+  "checks": [
+    "native bridge proposal exists",
+    "native apply creates new revision and geometry",
+    "native undo restores original geometry in a new revision",
+    "native redo restores corrected geometry in a new revision"
+  ],
+  "first_parameters": {
+    "start": [
+      74.0,
+      84.0
+    ],
+    "end": [
+      16.0,
+      84.0
+    ],
+    "width_mm": 8.0
+  },
+  "second_parameters": null,
+  "revision_before": "revision-fcb79516116b",
+  "revision_after": "revision-b36ceec9e85c",
+  "revision_undo": "revision-4e56176bd4b0",
+  "revision_redo": "revision-75e7d493ff4b",
+  "native": true,
+  "platform": "Linux x86_64, XWayland, GDK_SCALE=1, WEBKIT_DISABLE_DMABUF_RENDERER=1",
+  "binary_sha256": "6673225a427f7df94152e3bb08bd26beeef650f6c9b5007a9eb9109a12ef03fe",
+  "source_project": "/tmp/acier-r0-native/project",
+  "solvers_run": false,
+  "keyboard_native_verified": false,
+  "keyboard_limitation": "AT-SPI focus succeeds but synthesized keys are not consistently delivered; keyboard sequence proved in real React StrictMode browser fixture"
+}

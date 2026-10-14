@@ -1,0 +1,2420 @@
+{
+  "schema_version": 2,
+  "kind": "EngineeringTaskPlan",
+  "date": "2026-10-10",
+  "status": "in_progress",
+  "source_commit": "61b8fd2",
+  "supersedes": "docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.tasks.json",
+  "hours_per_day": 7,
+  "reserve_fraction": 0.25,
+  "scope": "Effect TS in frontend services; simplified three-step journey; assisted import; two persisted reviews; verified workshop package; one image provider; measured performance; HDPI text and control sizing requested on 2026-10-11",
+  "excluded": [
+    "machine NC postprocessors",
+    "direct supplier sending",
+    "cryptographic identity or signatures",
+    "structural qualification",
+    "full local image model",
+    "optional growth backlog"
+  ],
+  "estimate_basis": "New estimates by consolidated deliverable, including targeted tests and listed review. Prior 56 planned tasks mapped without adding their estimates. Acquired C0 work excluded. Not measured elapsed time or token cost.",
+  "models": {
+    "LL": {
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "use": "documentation et liens après preuves"
+    },
+    "LM": {
+      "model": "gpt-6-luna",
+      "effort": "medium",
+      "use": "libellés et composants au contrat fixé"
+    },
+    "SM": {
+      "model": "gpt-6.1-sol",
+      "effort": "medium",
+      "use": "développement courant et intégration"
+    },
+    "SH": {
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "use": "Effect, géométrie, concurrence, intégrité"
+    },
+    "SX": {
+      "model": "gpt-6.1-sol",
+      "effort": "xhigh",
+      "use": "escalade locale après cas réduit"
+    },
+    "AH": {
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "use": "arbitrage transversal après blocage étayé"
+    }
+  },
+  "acquired": [
+    {
+      "id": "C0.01",
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/README.md"
+      ]
+    },
+    {
+      "id": "C0.02",
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/README.md"
+      ]
+    },
+    {
+      "id": "C0.03",
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/native-checks.json"
+      ]
+    },
+    {
+      "id": "C0.04",
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/worker-python-tests.log",
+        "docs/verification/baseline-2026-10-06/worker-rust-tests.log",
+        "docs/verification/baseline-2026-10-06/worker-frontend-tests.log"
+      ]
+    },
+    {
+      "id": "C0.05",
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/dev-server-check.log",
+        "docs/verification/baseline-2026-10-06/worker-frontend-tests.log"
+      ]
+    },
+    {
+      "id": "C0.06",
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/ruff-inventory.json",
+        "docs/verification/baseline-2026-10-06/ruff-clean-install.log",
+        "docs/verification/baseline-2026-10-06/ruff-sentinel.log"
+      ]
+    },
+    {
+      "id": "C0.07",
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/format-equivalence.json",
+        "docs/verification/baseline-2026-10-06/format-check.log",
+        "docs/verification/baseline-2026-10-06/format-frontend-tests.log",
+        "docs/verification/baseline-2026-10-06/format-frontend-build.log"
+      ]
+    },
+    {
+      "id": "C0.08",
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/lifecycle-before.json",
+        "docs/verification/baseline-2026-10-06/hooks-browser-checks.json",
+        "docs/verification/baseline-2026-10-06/hooks-tests.log",
+        "docs/verification/baseline-2026-10-06/hooks-build.log"
+      ]
+    },
+    {
+      "id": "C0.09",
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/views-equivalence.json",
+        "docs/verification/baseline-2026-10-06/views-browser-checks.json"
+      ]
+    },
+    {
+      "id": "C0.10",
+      "status": "verified",
+      "evidence": [
+        "docs/verification/native-audit-2026-10/README.md",
+        "docs/verification/native-audit-2026-10/matrix.json"
+      ]
+    },
+    {
+      "id": "C0.11",
+      "status": "verified",
+      "evidence": [
+        "docs/verification/baseline-2026-10-06/README.md",
+        "docs/verification/baseline-2026-10-06/docs-link-check.json",
+        "docs/verification/baseline-2026-10-06/final-native-checks.json"
+      ]
+    }
+  ],
+  "external_gates": [
+    {
+      "id": "D1",
+      "status": "pending",
+      "needed_for": [
+        "G6.05",
+        "G6.07"
+      ],
+      "description": "Choix du fournisseur image, accès secret et plafond de dépenses ; le jalon hors ligne reste indépendant."
+    },
+    {
+      "id": "D2",
+      "status": "pending",
+      "needed_for": [
+        "O8.02"
+      ],
+      "description": "Données/tarifs atelier confirmés pour calibrer les estimations ; pas requis pour exporter pour revue."
+    }
+  ],
+  "lots": [
+    {
+      "lot": 0,
+      "title": "Fiabilisation",
+      "task_count": 8,
+      "hours": [
+        15,
+        27
+      ]
+    },
+    {
+      "lot": 1,
+      "title": "Socle Effect TS",
+      "task_count": 6,
+      "hours": [
+        28,
+        46
+      ]
+    },
+    {
+      "lot": 2,
+      "title": "Parcours simple",
+      "task_count": 7,
+      "hours": [
+        25,
+        40
+      ]
+    },
+    {
+      "lot": 3,
+      "title": "Import et découpe assistés",
+      "task_count": 7,
+      "hours": [
+        29,
+        47
+      ]
+    },
+    {
+      "lot": 4,
+      "title": "Revues et contexte atelier",
+      "task_count": 7,
+      "hours": [
+        32,
+        51
+      ]
+    },
+    {
+      "lot": 5,
+      "title": "Dossier exportable",
+      "task_count": 5,
+      "hours": [
+        20,
+        32
+      ]
+    },
+    {
+      "lot": 6,
+      "title": "Génération intégrée",
+      "task_count": 7,
+      "hours": [
+        30,
+        48
+      ]
+    },
+    {
+      "lot": 7,
+      "title": "Performances et livraison",
+      "task_count": 5,
+      "hours": [
+        21,
+        35
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "R0.01",
+      "lot": 0,
+      "title": "Conserver la baseline et le corpus de défauts",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        1,
+        2
+      ],
+      "depends": [],
+      "external_gates": [],
+      "delivery": "Inventorier le diff, préserver le bilan et les preuves du 9 octobre ; fixer fixtures alpha, EXIF, cache et gestes clavier. Relever le commit et les versions sans recommencer les travaux acquis C0.",
+      "checks": "Inventaire explicite ; aucun fichier utilisateur supprimé ; reproductions liées au code courant.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-r0-2026-10-10/inventory.json",
+        "docs/verification/implementation-r0-2026-10-10/versions.json",
+        "docs/verification/implementation-r0-2026-10-10/raster-before.log",
+        "docs/verification/implementation-r0-2026-10-10/cache-before.log"
+      ],
+      "verified_date": "2026-10-10"
+    },
+    {
+      "id": "R0.02",
+      "lot": 0,
+      "title": "Corriger les dépendances signalées",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        2,
+        4
+      ],
+      "depends": [
+        "R0.01"
+      ],
+      "external_gates": [],
+      "delivery": "Traiter source-map-js ; retirer le CLI shadcn des dépendances produit et vérifier sa nécessité en développement. Examiner braces sans mise à jour majeure forcée.",
+      "checks": "Installation propre, audit npm comparé avant/après, build et thèmes conservés ; une alerte sans correctif reste documentée avec exposition et décision.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-r0-2026-10-10/audit-before.json",
+        "docs/verification/implementation-r0-2026-10-10/audit-after.json",
+        "docs/verification/implementation-r0-2026-10-10/shadcn-css.json",
+        "docs/verification/implementation-r0-2026-10-10/native-build.log",
+        "docs/verification/implementation-r0-2026-10-10/browser-checks.json"
+      ],
+      "verified_date": "2026-10-10"
+    },
+    {
+      "id": "R0.03",
+      "lot": 0,
+      "title": "Aligner aperçu raster et vectorisation",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        2,
+        4
+      ],
+      "depends": [
+        "R0.01"
+      ],
+      "external_gates": [],
+      "delivery": "Partager normalisation EXIF, composition alpha sur blanc et miniature, tout en conservant la source originale.",
+      "checks": "PNG transparent, JPEG EXIF 6 et inversion : aperçu, dimensions et masque cohérents.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-r0-2026-10-10/raster-before.log",
+        "docs/verification/implementation-r0-2026-10-10/raster-coordinate-after.log",
+        "docs/verification/implementation-r0-2026-10-10/python-tests.log"
+      ],
+      "verified_date": "2026-10-10"
+    },
+    {
+      "id": "R0.04",
+      "lot": 0,
+      "title": "Réarmer les corrections au clavier",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        1,
+        2
+      ],
+      "depends": [
+        "R0.01"
+      ],
+      "external_gates": [],
+      "delivery": "Autoriser une nouvelle proposition après déplacement de poignée ; conserver la protection contre les doubles validations identiques.",
+      "checks": "Entrée, flèche, Entrée donne deux propositions distinctes ; Escape annule ; double Entrée sans modification ne double pas une mutation.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-r0-2026-10-10/browser-checks.json",
+        "docs/verification/audit-app-2026-10-09/checks.json"
+      ],
+      "verified_date": "2026-10-10",
+      "verification_limits": [
+        "Keyboard sequence verified in real React StrictMode; native keyboard synthesis not established in this session. Native proposal/apply/undo/redo verified."
+      ]
+    },
+    {
+      "id": "R0.05",
+      "lot": 0,
+      "title": "Fiabiliser la clé du cache 3D",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        2,
+        3
+      ],
+      "depends": [
+        "R0.01"
+      ],
+      "external_gates": [],
+      "delivery": "Identité exacte ou vérification exacte du contenu à chaque hit ; cache borné avec libération des ressources.",
+      "checks": "Les contours X=10 et X=9,996 restent distincts ; dimensions, épaisseur, trous et eviction vérifiés.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-r0-2026-10-10/cache-before.log",
+        "docs/verification/implementation-r0-2026-10-10/cache-after.log",
+        "docs/verification/implementation-r0-2026-10-10/node-tests-final.log"
+      ],
+      "verified_date": "2026-10-10"
+    },
+    {
+      "id": "R0.06",
+      "lot": 0,
+      "title": "Corriger le repère du dessin",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        1,
+        2
+      ],
+      "depends": [
+        "R0.01"
+      ],
+      "external_gates": [],
+      "delivery": "Identifier le repère SVG Y vers le bas dans les corrections et le repère mécanique dans les résultats et exports.",
+      "checks": "Un même point est correctement localisé dans le dessin, la poignée et le DXF ; aucune transformation métier ajoutée pour un pictogramme.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-r0-2026-10-10/browser-checks.json",
+        "docs/verification/implementation-r0-2026-10-10/raster-coordinate-after.log",
+        "docs/verification/implementation-r0-2026-10-10/native-correction-final.png"
+      ],
+      "verified_date": "2026-10-10"
+    },
+    {
+      "id": "R0.07",
+      "lot": 0,
+      "title": "Vérifier les observations et gestes interrompus",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "R0.01"
+      ],
+      "external_gates": [],
+      "delivery": "Reproduire finding périmé, pointercancel et redimensionnement interrompu ; lier la sélection aux identités projet/révision/panneau et nettoyer les écouteurs si nécessaire.",
+      "checks": "Changement A vers B, reanalyse, undo/redo, perte de focus et démontage ; chaque correction est justifiée par un cas réduit.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-r0-2026-10-10/interaction-before.json",
+        "docs/verification/implementation-r0-2026-10-10/browser-checks.json",
+        "docs/verification/implementation-r0-2026-10-10/native-checks.json"
+      ],
+      "verified_date": "2026-10-10"
+    },
+    {
+      "id": "R0.08",
+      "lot": 0,
+      "title": "Recetter le lot de fiabilisation",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "R0.02",
+        "R0.03",
+        "R0.04",
+        "R0.05",
+        "R0.06",
+        "R0.07"
+      ],
+      "external_gates": [],
+      "delivery": "Suite de référence, tests ciblés et build natif avec reçu ; conserver les résultats et défauts ouverts.",
+      "checks": "Python hors campagnes, Node, Rust selon code touché, build et parcours natif des corrections ; aucune campagne mécanique nouvelle.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-r0-2026-10-10/checks.json",
+        "docs/verification/implementation-r0-2026-10-10/python-tests.log",
+        "docs/verification/implementation-r0-2026-10-10/node-tests-final.log",
+        "docs/verification/implementation-r0-2026-10-10/rust-tests.log",
+        "docs/verification/implementation-r0-2026-10-10/native-receipt.json",
+        "docs/verification/implementation-r0-2026-10-10/native-checks.json",
+        "docs/verification/implementation-r0-2026-10-10/native-build.log",
+        "docs/verification/implementation-r0-2026-10-10/ruff.log",
+        "docs/verification/implementation-r0-2026-10-10/format.log"
+      ],
+      "verified_date": "2026-10-10",
+      "verification_limits": [
+        "Keyboard sequence verified in real React StrictMode; native keyboard synthesis not established in this session. Native proposal/apply/undo/redo verified."
+      ]
+    },
+    {
+      "id": "E1.01",
+      "lot": 1,
+      "title": "Fixer le périmètre et la version Effect TS",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "R0.08"
+      ],
+      "external_gates": [],
+      "delivery": "Choisir et verrouiller une version stable compatible TypeScript/Tauri. Décision écrite sur runtime, services, frontière React et stratégie de migration sans mélanger les API v3/v4.",
+      "checks": "Prototype réel lecture projet et abonnement avec fermeture ; versions/documents concordants et baseline de poids/latence.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+        "docs/verification/implementation-e1-2026-10-10/README.md",
+        "docs/verification/implementation-e1-2026-10-10/effect-registry.json",
+        "docs/verification/implementation-e1-2026-10-10/prototype-tests.log",
+        "docs/verification/implementation-e1-2026-10-10/cancel-close-before.log",
+        "docs/verification/implementation-e1-2026-10-10/browser-checks.json",
+        "docs/verification/implementation-e1-2026-10-10/real-worker.json",
+        "docs/verification/implementation-e1-2026-10-10/node-tests-final.log",
+        "docs/verification/implementation-e1-2026-10-10/native-build.log",
+        "docs/verification/implementation-e1-2026-10-10/native-receipt.json",
+        "docs/verification/implementation-e1-2026-10-10/native-checks.json",
+        "docs/verification/implementation-e1-2026-10-10/bundle-metrics.json",
+        "docs/verification/implementation-e1-2026-10-10/npm-audit.json"
+      ],
+      "verified_date": "2026-10-10",
+      "verification_limits": [
+        "Prototype and native project read verified; other operation/domain schemas and non-worker adapters remain E1.02–E1.06."
+      ]
+    },
+    {
+      "id": "E1.02",
+      "lot": 1,
+      "title": "Typer les contrats et erreurs avec Schema",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        5,
+        8
+      ],
+      "depends": [
+        "E1.01"
+      ],
+      "external_gates": [],
+      "delivery": "Schémas discriminés par opération pour requêtes, réponses, progression et fichiers importés. Entrées unknown décodées avant usage ; erreurs métier distinctes des pannes de transport.",
+      "checks": "Champ absent, statut futur, NaN, unités et version incompatibles refusés ; corpus worker réel ; aucun succès obtenu par cast ou catch vide.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-e102-2026-10-10/README.md",
+        "docs/verification/implementation-e102-2026-10-10/checks.json",
+        "docs/verification/implementation-e102-2026-10-10/corpus-summary.json",
+        "docs/verification/implementation-e102-2026-10-10/node-tests.log",
+        "docs/verification/implementation-e102-2026-10-10/browser-checks.json",
+        "docs/verification/implementation-e102-2026-10-10/real-worker.json",
+        "docs/verification/implementation-e102-2026-10-10/native-build.log",
+        "docs/verification/implementation-e102-2026-10-10/native-receipt.json",
+        "docs/verification/implementation-e102-2026-10-10/native-checks.json",
+        "docs/verification/implementation-e102-2026-10-10/native-project.png",
+        "docs/verification/implementation-e102-2026-10-10/bundle-metrics.json"
+      ],
+      "verified_date": "2026-10-10",
+      "verification_limits": [
+        "50 dispatcher operations executed in disposable projects; numerical operations not launched",
+        "recorded solver examples validate response compatibility; comparison/export responses additionally use descriptive presentation fixtures",
+        "other invoke/fetch/dialog/storage boundaries and request-id correlation remain E1.03–E1.06"
+      ]
+    },
+    {
+      "id": "E1.03",
+      "lot": 1,
+      "title": "Migrer le transport Tauri et son cycle de vie",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        6,
+        10
+      ],
+      "depends": [
+        "E1.02"
+      ],
+      "external_gates": [],
+      "delivery": "Services Effect typés, couches injectables et runtime lié au montage. Centraliser invoke/listen, fermeture des scopes, verrou unique, ID de requête, sélection et annulation native.",
+      "checks": "StrictMode, abonnement tardif, réponse A après B, fermeture pendant tâche, cancel refusé et libération du verrou ; interruption frontend distincte du rollback Python.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-e103-2026-10-10/README.md",
+        "docs/verification/implementation-e103-2026-10-10/checks.json",
+        "docs/verification/implementation-e103-2026-10-10/node-tests.log",
+        "docs/verification/implementation-e103-2026-10-10/rust-tests.log",
+        "docs/verification/implementation-e103-2026-10-10/browser-checks.json",
+        "docs/verification/implementation-e103-2026-10-10/native-build.log",
+        "docs/verification/implementation-e103-2026-10-10/native-receipt.json",
+        "docs/verification/implementation-e103-2026-10-10/native-checks.json",
+        "docs/verification/implementation-e103-2026-10-10/native-run.log",
+        "docs/verification/implementation-e103-2026-10-10/native.log",
+        "docs/verification/implementation-e103-2026-10-10/native-cancel-refused.png",
+        "docs/verification/implementation-e103-2026-10-10/bundle-metrics.json"
+      ],
+      "verified_date": "2026-10-10",
+      "verification_limits": [
+        "CorrectionOverlay still uses the transitional legacy request path until E1.04",
+        "other non-worker invoke/dialog/fetch/storage boundaries remain E1.05–E1.06",
+        "native refusal is fault-injected; actual SIGINT tested on an isolated process in Rust; no solver campaign",
+        "frontend interruption does not promise rollback of Python writes; native recipe on Linux x86_64/XWayland"
+      ]
+    },
+    {
+      "id": "E1.04",
+      "lot": 1,
+      "title": "Coordonner les aperçus et les délais",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "E1.03"
+      ],
+      "external_gates": [],
+      "delivery": "Faire passer CorrectionOverlay et aperçus par le même service ; file bornée, dernier aperçu demandé, annulation, cache exact et politique de retry des seules lectures sûres.",
+      "checks": "Double geste, calcul concurrent, réponse N après N+1, timeout et démontage ; aucune mutation ou facturation relancée automatiquement.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-e104-2026-10-10/README.md",
+        "docs/verification/implementation-e104-2026-10-10/checks.json",
+        "docs/verification/implementation-e104-2026-10-10/node-tests.log",
+        "docs/verification/implementation-e104-2026-10-10/rust-tests.log",
+        "docs/verification/implementation-e104-2026-10-10/browser-checks.json",
+        "docs/verification/implementation-e104-2026-10-10/native-build.log",
+        "docs/verification/implementation-e104-2026-10-10/native-receipt.json",
+        "docs/verification/implementation-e104-2026-10-10/native-checks.json",
+        "docs/verification/implementation-e104-2026-10-10/native-run.log",
+        "docs/verification/implementation-e104-2026-10-10/native.log",
+        "docs/verification/implementation-e104-2026-10-10/native-preview.png",
+        "docs/verification/implementation-e104-2026-10-10/bundle-metrics.json",
+        "docs/verification/implementation-e104-2026-10-10/format-check.log",
+        "docs/verification/implementation-e104-2026-10-10/service-format-check.log"
+      ],
+      "verified_date": "2026-10-10",
+      "verification_limits": [
+        "other non-worker invoke/dialog/fetch/storage boundaries remain E1.05–E1.06",
+        "browser driver responses injected; native test delays real transient reads 0.7s; no solver or paid generation executed",
+        "timeout reduced to 25ms in tests; native ten-second timeout not exercised; cache requires reopening after external file changes",
+        "frontend interruption does not guarantee rollback of Python writes; native UI on Linux x86_64/XWayland"
+      ]
+    },
+    {
+      "id": "E1.05",
+      "lot": 1,
+      "title": "Migrer les services existants vers Effect",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        6,
+        10
+      ],
+      "depends": [
+        "E1.04"
+      ],
+      "external_gates": [],
+      "delivery": "Inventorier puis migrer projets, diagnostics, dialogs natifs, stockage, fichiers, sauvegardes, exports et ressources de démonstration. Aucun chemin de production direct ne contourne les adaptateurs.",
+      "checks": "Inventaire invoke/listen/fetch/localStorage traité, réponses décodées, erreurs actionnables ; exception autorisée uniquement avec justification et test. React garde ses états visuels.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-e105-2026-10-10/README.md",
+        "docs/verification/implementation-e105-2026-10-10/checks.json",
+        "docs/verification/implementation-e105-2026-10-10/boundary-inventory.json",
+        "docs/verification/implementation-e105-2026-10-10/node-tests.log",
+        "docs/verification/implementation-e105-2026-10-10/rust-tests.log",
+        "docs/verification/implementation-e105-2026-10-10/workbench-checks.json",
+        "docs/verification/implementation-e105-2026-10-10/files-browser-checks.json",
+        "docs/verification/implementation-e105-2026-10-10/storage-browser-checks.json",
+        "docs/verification/implementation-e105-2026-10-10/native-build.log",
+        "docs/verification/implementation-e105-2026-10-10/native-receipt.json",
+        "docs/verification/implementation-e105-2026-10-10/native-checks.json",
+        "docs/verification/implementation-e105-2026-10-10/native-run.log",
+        "docs/verification/implementation-e105-2026-10-10/native.log",
+        "docs/verification/implementation-e105-2026-10-10/native-preview.png",
+        "docs/verification/implementation-e105-2026-10-10/bundle-metrics.json",
+        "docs/verification/implementation-e105-2026-10-10/format-check.log"
+      ],
+      "verified_date": "2026-10-10",
+      "verification_limits": [
+        "native smoke verifies initial-project opening and real worker/preview integration; shell/dialog/clipboard/file failure responses exercised with injected drivers",
+        "no solver or paid generation run; recorded standalone study remains numerically recorded and physically not qualified",
+        "browser import/download regressions use synthetic dossiers and scoped file/download mocks; an offered download is not a confirmed saved file",
+        "per-call shell scopes can abort frontend waits, but do not guarantee closing a native OS dialog or rollback of a dispatched operation; E1.06 CI frontier guard remains planned"
+      ]
+    },
+    {
+      "id": "E1.06",
+      "lot": 1,
+      "title": "Empêcher les contournements et recetter Effect",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "E1.05"
+      ],
+      "external_gates": [],
+      "delivery": "Contrôle CI des imports natifs hors adaptateurs, typage strict des services et preuve de nettoyage/concurrence. Les opérations ajoutées ensuite doivent étendre les schémas existants.",
+      "checks": "Import interdit témoin détecté ; aucune fuite d’abonnement dans montages répétés ; vraie requête worker et recette native avec contrat inchangé.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-e106-2026-10-10/README.md",
+        "docs/verification/implementation-e106-2026-10-10/checks.json",
+        "docs/verification/implementation-e106-2026-10-10/boundary-checks.json",
+        "docs/verification/implementation-e106-2026-10-10/operation-checks.json",
+        "docs/verification/implementation-e106-2026-10-10/node-tests.log",
+        "docs/verification/implementation-e106-2026-10-10/real-worker.json",
+        "docs/verification/implementation-e106-2026-10-10/cleanup-browser-checks.json",
+        "docs/verification/implementation-e106-2026-10-10/native-checks.json",
+        "docs/verification/implementation-e106-2026-10-10/native-receipt.json",
+        "docs/verification/implementation-e106-2026-10-10/native-build.log",
+        "docs/verification/implementation-e106-2026-10-10/rust-tests.log",
+        "docs/verification/implementation-e106-2026-10-10/policy-sources.json"
+      ],
+      "verified_date": "2026-10-10",
+      "verification_limits": [
+        "Static architecture checks prevent the tested direct and aliased I/O patterns; they are not a security boundary against arbitrary reflection.",
+        "CI commands have passed locally; the hosted workflow has not been run.",
+        "Repeated React mounts use a deferred injected native driver; the separate native recipe executes real Tauri and Python previews.",
+        "No solve, OS-dialog matrix, paid generation or independent agent review."
+      ]
+    },
+    {
+      "id": "U2.01",
+      "lot": 2,
+      "title": "Définir les trois écrans et leurs états",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "E1.06"
+      ],
+      "external_gates": [],
+      "delivery": "Contrat UX Motif, Découpe, Dossier atelier avec états vide/chargement/erreur/périmé ; une action principale et détails progressifs. Conserver mécanique et pliage dans Avancé.",
+      "checks": "Parcours import et bibliothèque complets sans générateur ; carte des actions, libellés et transitions ; retour sans perte de saisie.",
+      "replaces": [
+        "C4.01"
+      ],
+      "status": "verified",
+      "evidence": [
+        "docs/product/PARCOURS_TROIS_ETAPES_2026-10-10.md",
+        "docs/verification/implementation-u2-2026-10-10/README.md",
+        "docs/verification/implementation-u2-2026-10-10/checks.json",
+        "docs/verification/implementation-u2-2026-10-10/node-tests.log",
+        "docs/verification/implementation-u2-2026-10-10/rust-tests.log",
+        "docs/verification/implementation-u2-2026-10-10/browser-checks.json",
+        "docs/verification/implementation-u2-2026-10-10/native-checks.json",
+        "docs/verification/implementation-u2-2026-10-10/native-receipt.json",
+        "docs/verification/implementation-u2-2026-10-10/native-build.log",
+        "docs/verification/implementation-u2-2026-10-10/implementation-sources.json"
+      ],
+      "verified_date": "2026-10-11",
+      "verification_limits": [
+        "Native recipe uses isolated SVG project and app data, actual Tauri/Python analysis and copies; no OS import/export dialog walkthrough.",
+        "Browser recovery base is synthetic; archived demonstration data remains read-only.",
+        "Persistent reviews and a newly frozen dossier remain A4/D5; current export is for review/quotation.",
+        "Shorter messages and library simplification remain planned; toolbar and HDPI are verified separately in U2.03/U2.07."
+      ]
+    },
+    {
+      "id": "U2.02",
+      "lot": 2,
+      "title": "Construire la navigation et préserver les saisies",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        5,
+        8
+      ],
+      "depends": [
+        "U2.01"
+      ],
+      "external_gates": [],
+      "delivery": "Remplacer les cinq étapes techniques par les trois étapes métier, conserver les vues existantes accessibles et brancher la coque sur les services Effect.",
+      "checks": "Ancien projet, navigation arrière, tâche active, fermeture/reprise ; les futures revues ont un état absent explicite jusqu’au lot A4.",
+      "replaces": [
+        "C4.02"
+      ],
+      "status": "verified",
+      "evidence": [
+        "docs/product/PARCOURS_TROIS_ETAPES_2026-10-10.md",
+        "docs/verification/implementation-u2-2026-10-10/README.md",
+        "docs/verification/implementation-u2-2026-10-10/checks.json",
+        "docs/verification/implementation-u2-2026-10-10/node-tests.log",
+        "docs/verification/implementation-u2-2026-10-10/rust-tests.log",
+        "docs/verification/implementation-u2-2026-10-10/browser-checks.json",
+        "docs/verification/implementation-u2-2026-10-10/native-checks.json",
+        "docs/verification/implementation-u2-2026-10-10/native-receipt.json",
+        "docs/verification/implementation-u2-2026-10-10/native-build.log",
+        "docs/verification/implementation-u2-2026-10-10/implementation-sources.json"
+      ],
+      "verified_date": "2026-10-11",
+      "verification_limits": [
+        "Native recipe uses isolated SVG project and app data, actual Tauri/Python analysis and copies; no OS import/export dialog walkthrough.",
+        "Browser recovery base is synthetic; archived demonstration data remains read-only.",
+        "Persistent reviews and a newly frozen dossier remain A4/D5; current export is for review/quotation.",
+        "Shorter messages and library simplification remain planned; toolbar and HDPI are verified separately in U2.03/U2.07."
+      ]
+    },
+    {
+      "id": "U2.07",
+      "lot": 2,
+      "title": "Ajouter un mode HDPI pour les écrans 4K",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "U2.02"
+      ],
+      "external_gates": [],
+      "delivery": "Réglage de taille du texte et des contrôles de 100 à 200 %, mémorisé via Effect et accessible sans journal technique. Les panneaux suivent le réglage ; aucune modification des unités physiques ou des fichiers exportés.",
+      "checks": "Captures 4K à 100/150/200 %, menus et dialogues lisibles, absence de texte tronqué, retour au réglage standard et préférence retrouvée après fermeture ; stockage refusé sans bloquer le rendu ; coordonnées du dessin inchangées.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-hdpi-2026-10-11/README.md",
+        "docs/verification/implementation-hdpi-2026-10-11/checks.json",
+        "docs/verification/implementation-hdpi-2026-10-11/node-tests.log",
+        "docs/verification/implementation-hdpi-2026-10-11/browser-checks.json",
+        "docs/verification/implementation-hdpi-2026-10-11/native-checks.json",
+        "docs/verification/implementation-hdpi-2026-10-11/native-receipt.json",
+        "docs/verification/implementation-hdpi-2026-10-11/native-build.log",
+        "docs/verification/implementation-hdpi-2026-10-11/implementation-sources.json",
+        "docs/verification/implementation-hdpi-2026-10-11/boundary-checks.json",
+        "docs/verification/implementation-hdpi-2026-10-11/operation-checks.json"
+      ],
+      "requested_date": "2026-10-11",
+      "verified_date": "2026-10-11",
+      "verification_limits": [
+        "Native validation on Linux x86_64 / XWayland, GDK_SCALE=1; Windows/macOS and OS import/export dialogs were not walked through.",
+        "Browser scenarios use a read-only demonstration; native scenarios use an isolated project and app data with actual Python analysis/previews.",
+        "No solver, paid generation, remote CI or independent agent review.",
+        "The 60 navigation regression checks were run before the final compact-title CSS adjustment; the final HDPI checks and native receipt include that adjustment."
+      ]
+    },
+    {
+      "id": "U2.03",
+      "lot": 2,
+      "title": "Rendre les outils compacts et accessibles",
+      "model": "LM",
+      "review": "SM",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "U2.02"
+      ],
+      "external_gates": [],
+      "delivery": "Barre sélection/déplacement/zoom/cadrage/mesure/pont/undo/redo ; un menu Exporter ; icônes Lucide avec infobulles ; dialogues cohérents et fermeture traduite.",
+      "checks": "Clavier, focus visible et restauré, Escape, disabled expliqué, icônes nommées ; décisions métier avec texte visible.",
+      "replaces": [
+        "C4.07"
+      ],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-u203-2026-10-11/README.md",
+        "docs/verification/implementation-u203-2026-10-11/checks.json",
+        "docs/verification/implementation-u203-2026-10-11/node-tests.log",
+        "docs/verification/implementation-u203-2026-10-11/browser-checks.json",
+        "docs/verification/implementation-u203-2026-10-11/correction-regression-checks.json",
+        "docs/verification/implementation-u203-2026-10-11/navigation-regression-checks.json",
+        "docs/verification/implementation-u203-2026-10-11/native-checks.json",
+        "docs/verification/implementation-u203-2026-10-11/native-receipt.json",
+        "docs/verification/implementation-u203-2026-10-11/native-build.log",
+        "docs/verification/implementation-u203-2026-10-11/implementation-sources.json"
+      ],
+      "verified_date": "2026-10-11",
+      "verification_limits": [
+        "Native UI was driven through the owned WebKit HTTP inspector with synthetic DOM click/keyboard events, real Tauri IPC and Python worker; not an OS pointer or file-dialog walkthrough.",
+        "AT-SPI/XTest automation attempts did not qualify the new native path under the desktop scale; their partial checks are not counted.",
+        "Browser toolbar uses a read-only demo with an injected local finding; worker regression fixtures use an injected deferred driver.",
+        "No solver, paid provider, remote CI or independent agent review; final OS/platform matrix remains Q7."
+      ]
+    },
+    {
+      "id": "U2.04",
+      "lot": 2,
+      "title": "Raccourcir les statuts et messages",
+      "model": "LM",
+      "review": "SM",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "U2.02"
+      ],
+      "external_gates": [],
+      "delivery": "Statut compact et messages cause/action ; codes, traces, empreintes et détails numériques dans Détails. Distinguer analyse à refaire, observations et dossier prêt.",
+      "checks": "Aucun code interne dans le message principal ; une alerte bloquante reste visible ; chaque erreur connue mène à une action utile.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-u204-2026-10-11/README.md",
+        "docs/verification/implementation-u204-2026-10-11/checks.json",
+        "docs/verification/implementation-u204-2026-10-11/node-tests.log",
+        "docs/verification/implementation-u204-2026-10-11/browser-checks.json",
+        "docs/verification/implementation-u204-2026-10-11/correction-regression-checks.json",
+        "docs/verification/implementation-u204-2026-10-11/navigation-regression-checks.json",
+        "docs/verification/implementation-u204-2026-10-11/native-checks.json",
+        "docs/verification/implementation-u204-2026-10-11/native-receipt.json",
+        "docs/verification/implementation-u204-2026-10-11/native-build.log",
+        "docs/verification/implementation-u204-2026-10-11/implementation-sources.json",
+        "docs/verification/implementation-u204-2026-10-11/boundary-checks.json",
+        "docs/verification/implementation-u204-2026-10-11/operation-checks.json"
+      ],
+      "verified_date": "2026-10-11",
+      "verification_limits": [
+        "Native UI driven through the owned WebKit inspector with synthetic DOM events and real Tauri/Python/files; no OS pointer or file-dialog walkthrough.",
+        "Browser message diagnostics and panel states are explicit fixtures; the actual App is a read-only demo.",
+        "Navigation/correction regressions preceded the final legacy source-error message; final Node and native checks include it.",
+        "No solver, paid provider, remote CI or independent agent review; final user/platform matrix remains U2.06/Q7."
+      ]
+    },
+    {
+      "id": "U2.05",
+      "lot": 2,
+      "title": "Simplifier bibliothèque et création manuelle",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "U2.03",
+        "U2.04"
+      ],
+      "external_gates": [],
+      "delivery": "Choix Motif existant, Importer, Décrire ; cartes sobres avec image/taille/masse ; prompt SVG en étapes. La génération intégrée est présentée selon ses capacités réelles.",
+      "checks": "État vide, recherche, filtres, saisie conservée et aucun bouton IA présenté comme connecté avant G6.",
+      "replaces": [],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-u205-2026-10-11/README.md",
+        "docs/verification/implementation-u205-2026-10-11/checks.json",
+        "docs/verification/implementation-u205-2026-10-11/node-tests.log",
+        "docs/verification/implementation-u205-2026-10-11/browser-checks.json",
+        "docs/verification/implementation-u205-2026-10-11/navigation-regression-checks.json",
+        "docs/verification/implementation-u205-2026-10-11/correction-regression-checks.json",
+        "docs/verification/implementation-u205-2026-10-11/native-checks.json",
+        "docs/verification/implementation-u205-2026-10-11/native-receipt.json",
+        "docs/verification/implementation-u205-2026-10-11/native-build.log",
+        "docs/verification/implementation-u205-2026-10-11/implementation-sources.json",
+        "docs/verification/implementation-u205-2026-10-11/boundary-checks.json",
+        "docs/verification/implementation-u205-2026-10-11/operation-checks.json"
+      ],
+      "verified_date": "2026-10-11",
+      "verification_limits": [
+        "Native UI uses owned WebKit inspector with synthetic DOM events and real Effect/Tauri/Python/files, isolated app data and project; no OS file-dialog or pointer walkthrough and no modification of the user clipboard.",
+        "Browser App is a read-only demo; clipboard and deferred check/create states are explicit fixtures.",
+        "Navigation/correction regressions preceded the final alert placement and WebKit disclosure style; final workflow and native checks include them.",
+        "No paid provider, solver, remote CI or independent agent review; U2.06 user session and Q7 platform matrix remain distinct."
+      ]
+    },
+    {
+      "id": "U2.06",
+      "lot": 2,
+      "title": "Recetter le premier parcours simplifié",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "U2.05"
+      ],
+      "external_gates": [],
+      "delivery": "Scénarios trouver un motif, importer, localiser un défaut, préparer un pont et exporter pour revue ; capture et protocole de test utilisateur sans dicter les clics.",
+      "checks": "Un utilisateur rejoint le fichier exporté sans documentation technique ; blocages corrigés, temps et hésitations relevés ; recette navigateur et native distinctes.",
+      "replaces": [],
+      "status": "planned",
+      "evidence": [],
+      "partial_evidence": [
+        "docs/verification/implementation-u206-2026-10-11/README.md",
+        "docs/verification/implementation-u206-2026-10-11/audit-notes.md",
+        "docs/verification/implementation-u206-2026-10-11/capture-manifest.json",
+        "docs/verification/implementation-u206-2026-10-11/backend-checks.json",
+        "docs/verification/implementation-u206-2026-10-11/backend-requests.json",
+        "docs/verification/implementation-u206-2026-10-11/PROTOCOLE_UTILISATEUR.md",
+        "docs/verification/implementation-u206-2026-10-11/SESSION_UTILISATEUR.md",
+        "docs/verification/implementation-u206-2026-10-11/node-tests.log",
+        "docs/verification/implementation-u206-2026-10-11/native-receipt.json"
+      ],
+      "remaining_checks": [
+        "Parcours réel des dialogues natifs d’import et d’export et localisation/confirmation du pont dans cette interface.",
+        "Session humaine sans documentation technique : archive retrouvée, portée comprise, reprise, temps et hésitations observés.",
+        "Reproduire et corriger les blocages de cette session, puis refaire les étapes concernées."
+      ],
+      "progress_note": "Recette navigateur en lecture seule et 11 assertions du vrai worker réalisées ; protocole prêt, session utilisateur non réalisée. Bandeau de Motif corrigé ; compilation native vérifiée, aucune recette UI native dans cette livraison. Session humaine reportée à la demande de l’utilisateur le 11 octobre ; reste requise pour clore les jalons.",
+      "user_session_plan": {
+        "status": "deferred_by_user",
+        "date": "2026-10-11",
+        "request": "Session à organiser plus tard",
+        "scheduled_date": null,
+        "participant": null,
+        "milestone_gate_retained": true,
+        "latest_confirmation_date": "2026-10-12"
+      }
+    },
+    {
+      "id": "I3.01",
+      "lot": 3,
+      "title": "Figer source et transformation physique",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "E1.06"
+      ],
+      "external_gates": [],
+      "delivery": "Contrat unique original/normalisé/candidat avec empreintes, provenance importée/générée, pixels, mm, unités, ratio, panneaux et transformations réversibles.",
+      "checks": "Source originale conservée ; un pixel vers mm uniforme ; gap multi-panneaux exact ; données manquantes explicites.",
+      "replaces": [
+        "C3.01"
+      ],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-i301-2026-10-11/README.md",
+        "docs/verification/implementation-i301-2026-10-11/checks.json",
+        "docs/verification/implementation-i301-2026-10-11/python-tests.log",
+        "docs/verification/implementation-i301-2026-10-11/node-tests.log",
+        "docs/verification/implementation-i301-2026-10-11/backend-checks.json",
+        "docs/verification/implementation-i301-2026-10-11/backend-requests.json",
+        "docs/verification/implementation-i301-2026-10-11/original-source-import.json",
+        "docs/verification/implementation-i301-2026-10-11/corrected-source-import.json",
+        "docs/verification/implementation-i301-2026-10-11/effect-real-worker.json",
+        "docs/verification/implementation-i301-2026-10-11/native-build.log",
+        "docs/verification/implementation-i301-2026-10-11/native-receipt.json",
+        "docs/verification/implementation-i301-2026-10-11/boundary-checks.json",
+        "docs/verification/implementation-i301-2026-10-11/operation-checks.json",
+        "docs/verification/implementation-i301-2026-10-11/implementation-sources.json",
+        "docs/verification/implementation-i301-2026-10-11/ci-lint-scope.log"
+      ],
+      "verified_date": "2026-10-11",
+      "verification_limits": [
+        "Contrat et fichiers du vrai worker, réponse du vrai dispatcher décodée par Effect et transport vers des processus Python ; aucun nouveau parcours de dialogues/UI natifs.",
+        "Matrices physiques inversibles ; composition RGB, vectorisation et découpe de fenêtres sont déclarées avec perte, avec récupération depuis les sources conservées.",
+        "Les anciennes révisions restent inchangées ; la prochaine analyse d’un ancien projet déclare la provenance inconnue.",
+        "Aucun solveur, fournisseur, workflow distant ou agent de revue indépendant ; recadrage et inspecteur restent I3.02/I3.07 et session humaine U2.06 distincte."
+      ]
+    },
+    {
+      "id": "I3.02",
+      "lot": 3,
+      "title": "Ajouter recadrage marges et format assisté",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        5,
+        8
+      ],
+      "depends": [
+        "I3.01",
+        "U2.05"
+      ],
+      "external_gates": [],
+      "delivery": "Choix explicites recadrer, ajouter des marges ou adapter le format ; manipulation visuelle et valeurs chiffrées secondaires.",
+      "checks": "Image hors ratio, EXIF, alpha, trois panneaux ; pas de déformation silencieuse ni d’échelle physique inventée.",
+      "replaces": [
+        "C3.02"
+      ],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-i302-2026-10-11/README.md",
+        "docs/verification/implementation-i302-2026-10-11/framing-tests.log",
+        "docs/verification/implementation-i302-2026-10-11/python-tests.log",
+        "docs/verification/implementation-i302-2026-10-11/node-tests.log",
+        "docs/verification/implementation-i302-2026-10-11/framing-effect-tests.log",
+        "docs/verification/implementation-i302-2026-10-11/browser-checks.json",
+        "docs/verification/implementation-i302-2026-10-11/capture-manifest.json",
+        "docs/verification/implementation-i302-2026-10-11/backend-checks.json",
+        "docs/verification/implementation-i302-2026-10-11/backend-requests.json",
+        "docs/verification/implementation-i302-2026-10-11/framed-source-import.json",
+        "docs/verification/implementation-i302-2026-10-11/package-manifest.json",
+        "docs/verification/implementation-i302-2026-10-11/native-receipt.json",
+        "docs/verification/implementation-i302-2026-10-11/implementation-sources.json",
+        "docs/verification/implementation-i302-2026-10-11/completion-checks.json"
+      ],
+      "verified_date": "2026-10-11",
+      "verification_limits": [
+        "Composant React recetté dans le navigateur avec snapshots du vrai dispatcher et application simulée ; choix ensuite exécutés par le vrai worker JSON avec les identités de son projet temporaire.",
+        "Compilation native vérifiée, aucune nouvelle recette de dialogues natifs ni session humaine.",
+        "Cadrage PNG/JPEG ; SVG manuel I3.06, nettoyage I3.03 et aperçu vectorisé I3.05 restent planifiés.",
+        "Recadrage déclaré avec perte, original conservé ; marges vides sans métal ajouté. Aucun solveur, fournisseur ou workflow distant."
+      ]
+    },
+    {
+      "id": "I3.03",
+      "lot": 3,
+      "title": "Exprimer le nettoyage en unités physiques",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "I3.02"
+      ],
+      "external_gates": [],
+      "delivery": "Seuil/polarité, poussières en mm², lissage et simplification en mm ; paramètres réversibles et bornés.",
+      "checks": "Même motif à deux résolutions, petits ajours et bordures ; comparaison de surface/topologie dans les tolérances fixées.",
+      "replaces": [
+        "C3.03"
+      ],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-i303-2026-10-11/README.md",
+        "docs/verification/implementation-i303-2026-10-11/python-tests.log",
+        "docs/verification/implementation-i303-2026-10-11/node-tests.log",
+        "docs/verification/implementation-i303-2026-10-11/final-ui-tests.log",
+        "docs/verification/implementation-i303-2026-10-11/browser-checks.json",
+        "docs/verification/implementation-i303-2026-10-11/browser-configure-request.json",
+        "docs/verification/implementation-i303-2026-10-11/backend-checks.json",
+        "docs/verification/implementation-i303-2026-10-11/backend-requests.json",
+        "docs/verification/implementation-i303-2026-10-11/source-import.json",
+        "docs/verification/implementation-i303-2026-10-11/package-inspection.json",
+        "docs/verification/implementation-i303-2026-10-11/native-build.log",
+        "docs/verification/implementation-i303-2026-10-11/native-receipt.json",
+        "docs/verification/implementation-i303-2026-10-11/implementation-sources.json",
+        "docs/verification/implementation-i303-2026-10-11/completion-checks.json"
+      ],
+      "verified_date": "2026-10-11",
+      "verification_limits": [
+        "Vrais composants React et validation Effect dans une page de recette ; application et préférence HDPI simulées. Les valeurs sont ensuite rejouées dans le vrai worker JSON avec le contexte de son projet temporaire.",
+        "Compilation native vérifiée ; aucune recette de l’interface native ni session humaine. U2.06 reste différée.",
+        "Nettoyage après cadrage, avant les intervalles ; suppression explicite des petits îlots, budgets de topologie, contour et surface, retour à zéro depuis l’entrée.",
+        "VTracer : récupération limitée aux pixels noirs isolés vérifiés par le masque ; autres contours dégénérés refusés. Aperçus I3.05 et recette/performance I3.07 restent planifiés."
+      ]
+    },
+    {
+      "id": "I3.04",
+      "lot": 3,
+      "title": "Encapsuler VTracer et normaliser ses sorties",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "I3.01"
+      ],
+      "external_gates": [],
+      "delivery": "Conserver le contournement positionnel documenté, versions fixées, limites pixels/temps/taille et erreurs structurées.",
+      "checks": "Worker de vectorisation isolé, raster invalide, timeout et annulation sans résultat accepté.",
+      "replaces": [
+        "C3.04"
+      ],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-i304-2026-10-11/README.md",
+        "docs/verification/implementation-i304-2026-10-11/raster-tests.log",
+        "docs/verification/implementation-i304-2026-10-11/python-tests.log",
+        "docs/verification/implementation-i304-2026-10-11/node-tests.log",
+        "docs/verification/implementation-i304-2026-10-11/effect-contract-tests.log",
+        "docs/verification/implementation-i304-2026-10-11/backend-checks.json",
+        "docs/verification/implementation-i304-2026-10-11/backend-run.log",
+        "docs/verification/implementation-i304-2026-10-11/raster-receipt.json",
+        "docs/verification/implementation-i304-2026-10-11/effect-real-worker.json",
+        "docs/verification/implementation-i304-2026-10-11/native-receipt.json",
+        "docs/verification/implementation-i304-2026-10-11/implementation-sources.json",
+        "docs/verification/implementation-i304-2026-10-11/completion-checks.json"
+      ],
+      "progress_note": "Adaptateur positionnel 0.6.15 isolé, pixels/taille/temps bornés, SVG normalisé et relu, reçu décodé par Effect et erreurs actionnables. 36 cas raster dont délai/SIGINT déclarés ; 11 assertions du vrai worker. Compilation native vérifiée, aucune recette UI native ni session humaine."
+    },
+    {
+      "id": "I3.05",
+      "lot": 3,
+      "title": "Produire les aperçus courants avec Effect",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        5,
+        8
+      ],
+      "depends": [
+        "I3.03",
+        "I3.04",
+        "E1.04"
+      ],
+      "external_gates": [],
+      "delivery": "Comparaison source/masque/contours ; demandes liées aux entrées et versions via la file Effect. Réutiliser la géométrie contrôlée existante.",
+      "checks": "Réponse tardive, profil changé, zoom seul, démontage et quota cache ; aucun aperçu périmé applicable.",
+      "replaces": [
+        "C3.05",
+        "C3.06"
+      ],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-i305-2026-10-11/README.md",
+        "docs/verification/implementation-i305-2026-10-11/python-tests.log",
+        "docs/verification/implementation-i305-2026-10-11/node-tests.log",
+        "docs/verification/implementation-i305-2026-10-11/backend-checks.json",
+        "docs/verification/implementation-i305-2026-10-11/backend-requests.json",
+        "docs/verification/implementation-i305-2026-10-11/checked-preview.json",
+        "docs/verification/implementation-i305-2026-10-11/browser-checks.json",
+        "docs/verification/implementation-i305-2026-10-11/capture-manifest.json",
+        "docs/verification/implementation-i305-2026-10-11/native-build.log",
+        "docs/verification/implementation-i305-2026-10-11/native-receipt.json",
+        "docs/verification/implementation-i305-2026-10-11/boundary-checks.json",
+        "docs/verification/implementation-i305-2026-10-11/operation-checks.json",
+        "docs/verification/implementation-i305-2026-10-11/implementation-sources.json",
+        "docs/verification/implementation-i305-2026-10-11/completion-checks.json"
+      ],
+      "verified_date": "2026-10-11",
+      "verification_limits": [
+        "Composants React dans le navigateur avec file Effect et réponses du vrai dispatcher ; transport, application et préférences simulés. Worker JSON réel vérifié séparément.",
+        "Compilation native vérifiée ; aucune recette de l’interface native ni session humaine. U2.06 reste différée.",
+        "Aperçus temporaires non publiés ; géométrie analysée réutilisée à contexte exact, aucune conversion supplémentaire pour le zoom ou les couches. I3.06 poursuit la publication et la localisation.",
+        "Quotas en octets de JSON UTF-8, avec clés de cache comprises ; latences p50/p95 et mémoire restent à mesurer sur le corpus I3.07."
+      ]
+    },
+    {
+      "id": "I3.06",
+      "lot": 3,
+      "title": "Appliquer et localiser les défauts de chaque panneau",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "I3.05"
+      ],
+      "external_gates": [],
+      "delivery": "Carte de défauts et corrections ; publier le candidat en révision persistée et recontrôler tous les panneaux. Normalisation SVG manuel explicite lorsque unités/ratio sont déterminés.",
+      "checks": "Composition connexe avec îlot dans un panneau ; original et avant/après conservés ; SVG équivalent accepté après normalisation ; unité ambiguë refusée.",
+      "replaces": [
+        "C3.07",
+        "C3.08",
+        "C3.09"
+      ],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-i306-2026-10-11/README.md",
+        "docs/verification/implementation-i306-2026-10-11/python-tests.log",
+        "docs/verification/implementation-i306-2026-10-11/node-tests.log",
+        "docs/verification/implementation-i306-2026-10-11/backend-checks.json",
+        "docs/verification/implementation-i306-2026-10-11/backend-requests.json",
+        "docs/verification/implementation-i306-2026-10-11/checked-candidate.json",
+        "docs/verification/implementation-i306-2026-10-11/browser-checks.json",
+        "docs/verification/implementation-i306-2026-10-11/capture-manifest.json",
+        "docs/verification/implementation-i306-2026-10-11/native-build.log",
+        "docs/verification/implementation-i306-2026-10-11/native-receipt.json",
+        "docs/verification/implementation-i306-2026-10-11/boundary-checks.json",
+        "docs/verification/implementation-i306-2026-10-11/operation-checks.json",
+        "docs/verification/implementation-i306-2026-10-11/implementation-sources.json",
+        "docs/verification/implementation-i306-2026-10-11/completion-checks.json"
+      ],
+      "verified_date": "2026-10-11",
+      "verification_limits": [
+        "Composants React et Effect dans le navigateur avec réponses du vrai dispatcher ; transport, application et préférences simulés. Publication du vrai worker JSON vérifiée séparément.",
+        "Compilation native vérifiée ; aucune recette de l’interface native ni session humaine. U2.06 reste différée.",
+        "Original et états avant/après conservés ; historique d’import disponible uniquement à état exact. Un candidat appliqué peut rester rejeté et demander une correction ; aucune approbation de fabrication.",
+        "Normalisation SVG explicite limitée aux dimensions physiques déclarées et au rendu pris en charge. Observations sans position laissées globales ; mesures p50/p95 et mémoire poursuivies par I3.07."
+      ]
+    },
+    {
+      "id": "I3.07",
+      "lot": 3,
+      "title": "Livrer l’inspecteur et mesurer la conversion",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "I3.06"
+      ],
+      "external_gates": [],
+      "delivery": "Brancher les outils dans Découpe ; corpus silhouette/dense/bruit/transparence/triptyque ; mesurer latence froide/chaude p50/p95 et mémoire.",
+      "checks": "Réglages successifs, abandon/reprise, clavier et pixels vers mm exacts ; budgets de performance fixés depuis mesures, pas depuis un seul exemple.",
+      "replaces": [
+        "C3.10",
+        "C4.04"
+      ],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-i307-2026-10-11/README.md",
+        "docs/verification/implementation-i307-2026-10-11/node-tests.log",
+        "docs/verification/implementation-i307-2026-10-11/browser-checks.json",
+        "docs/verification/implementation-i307-2026-10-11/capture-manifest.json",
+        "docs/verification/implementation-i307-2026-10-11/quality.json",
+        "docs/verification/implementation-i307-2026-10-11/cancellation-checks.json",
+        "docs/verification/implementation-i307-2026-10-11/measurements/benchmark.json",
+        "docs/verification/implementation-i307-2026-10-11/measurements/samples.json",
+        "docs/verification/implementation-i307-2026-10-11/measurement-checks.json",
+        "docs/verification/implementation-i307-2026-10-11/local-regression-budgets.json",
+        "docs/verification/implementation-i307-2026-10-11/backend-unchanged.json",
+        "docs/verification/implementation-i307-2026-10-11/native-build.log",
+        "docs/verification/implementation-i307-2026-10-11/native-receipt.json",
+        "docs/verification/implementation-i307-2026-10-11/boundary-checks.json",
+        "docs/verification/implementation-i307-2026-10-11/operation-checks.json",
+        "docs/verification/implementation-i307-2026-10-11/implementation-sources.json",
+        "docs/verification/implementation-i307-2026-10-11/completion-checks.json"
+      ],
+      "verified_date": "2026-10-11",
+      "verification_limits": [
+        "Recette navigateur des composants et services Effect avec réponses du dispatcher réel ; transport/publication/cadrage/préférences simulés. Compilation native vérifiée sans recette UI native ni session humaine.",
+        "280 demandes réelles, 20 par famille et mode à 2048 pixels ; corpus synthétique, machine et versions consignées, cache système conservé. Chronométrage lancement à fin du worker, émission JSON incluse et décodage client exclu ; RSS échantillonné de l’arbre de processus, sans mémoire JS/native/GPU.",
+        "Budgets locaux de non-régression issus du p95 et du RSS maximum avec marge d’ingénierie de 25 %. La cible froide de 1,5 s est dépassée pour arbre, dense et bruit. Q7.01 reste planifiée et requiert U2.06.",
+        "Qualité numérique de 14 cas avec enveloppe de surface d’un pixel aux bords ; écart de l’arbre documenté. Aucune conservation parfaite des pixels ni validation de fabrication.",
+        "368 tests frontend actuels ; suite backend de 1116 tests héritée de I3.06, six sources backend enregistrées inchangées ; qualité et annulation du vrai worker contrôlées dans cette livraison."
+      ]
+    },
+    {
+      "id": "A4.01",
+      "lot": 4,
+      "title": "Définir les contextes des deux revues",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "I3.01",
+        "U2.01"
+      ],
+      "external_gates": [],
+      "delivery": "Empreintes de source, paramètres, géométrie, contrôles et observations pour revue découpe ; pièces, matière/profil/quantités pour dossier. Matrice d’invalidation versionnée.",
+      "checks": "Statut absent/futur/rejected/périmé ferme la porte ; modification de caméra ne périme pas la revue ; quantité seule périme le dossier.",
+      "replaces": [
+        "C1.01",
+        "C1.02"
+      ],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-a401-2026-10-11/README.md",
+        "docs/verification/implementation-a401-2026-10-11/python-tests.log",
+        "docs/verification/implementation-a401-2026-10-11/context-inventory.log",
+        "docs/verification/implementation-a401-2026-10-11/node-tests.log",
+        "docs/verification/implementation-a401-2026-10-11/effect-context-tests.log",
+        "docs/verification/implementation-a401-2026-10-11/real-contexts.json",
+        "docs/verification/implementation-a401-2026-10-11/format-check.log",
+        "docs/verification/implementation-a401-2026-10-11/ci-lint-scope.log",
+        "docs/verification/implementation-a401-2026-10-11/native-build.log",
+        "docs/verification/implementation-a401-2026-10-11/native-receipt.json",
+        "docs/verification/implementation-a401-2026-10-11/boundary-checks.json",
+        "docs/verification/implementation-a401-2026-10-11/operation-checks.json",
+        "docs/verification/implementation-a401-2026-10-11/implementation-sources.json",
+        "docs/verification/implementation-a401-2026-10-11/completion-checks.json"
+      ],
+      "verified_date": "2026-10-11",
+      "verification_limits": [
+        "Contrats backend en lecture seule et schemas Effect ; aucune nouvelle opération IPC, décision persistée, action de revue ou porte d’export. Leur intégration appartient à A4.02–A4.07.",
+        "La correspondance d’une liaison de contenu renvoie toujours authorizes_export=false ; journal/epoch/révocation à vérifier avant toute autorité. Une empreinte locale n’est pas une signature ni une identité certifiée.",
+        "Quantités explicites par panneau pour le contexte, sans migration ni persistance de copies locales. Profil provisoire conservé ; fiches de pliage et rapports sélectionnés à ajouter par extension versionnée dans A4.04/A4.05.",
+        "1166 tests Python et 371 frontend passent ; projets/révisions/fichiers réels pour les 46 nouveaux cas et trois nouveaux décodages Effect. Certains rapports sont réécrits explicitement dans les tests, sans mécanisme de réparation produit.",
+        "Compilation native vérifiée, sans recette de l’interface native ni session humaine ; U2.06 reste différée et obligatoire pour les jalons."
+      ]
+    },
+    {
+      "id": "A4.02",
+      "lot": 4,
+      "title": "Persister le journal et les reprises",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        7,
+        11
+      ],
+      "depends": [
+        "A4.01",
+        "I3.06"
+      ],
+      "external_gates": [],
+      "delivery": "Journal append-only cohérent, séquence/hash/request_id, contexte attendu, verrou et protocole intent/staging/publication/reprise pour les mutations existantes.",
+      "checks": "Double requête, payload distinct même ID, journal tronqué, crash avant/après publication, restauration et undo/redo ; ancien accord non réactivé. Auteur/hash locaux sans signature de confiance.",
+      "replaces": [
+        "C1.03",
+        "C1.04"
+      ],
+      "status": "verified",
+      "evidence": [
+        "docs/verification/implementation-a402-2026-10-11/README.md",
+        "docs/verification/implementation-a402-2026-10-11/journal-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/integration-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/python-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/node-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/native-build.log",
+        "docs/verification/implementation-a402-2026-10-11/native-receipt.json",
+        "docs/verification/implementation-a402-2026-10-11/implementation-sources.json",
+        "docs/verification/implementation-a402-2026-10-11/progress-checks.json",
+        "docs/verification/implementation-a402-2026-10-11/producers/README.md",
+        "docs/verification/implementation-a402-2026-10-11/producers/producer-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/producers/python-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/producers/node-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/producers/native-receipt.json",
+        "docs/verification/implementation-a402-2026-10-11/producers/implementation-sources.json",
+        "docs/verification/implementation-a402-2026-10-11/producers/progress-checks.json",
+        "docs/verification/implementation-a402-2026-10-11/recipes/README.md",
+        "docs/verification/implementation-a402-2026-10-11/recipes/python-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/recipes/node-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/recipes/native-receipt.json",
+        "docs/verification/implementation-a402-2026-10-11/recipes/implementation-sources.json",
+        "docs/verification/implementation-a402-2026-10-11/recipes/progress-checks.json",
+        "docs/verification/implementation-a402-2026-10-11/transport/README.md",
+        "docs/verification/implementation-a402-2026-10-11/transport/python-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/transport/node-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/transport/native-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/transport/native-receipt.json",
+        "docs/verification/implementation-a402-2026-10-11/transport/implementation-sources.json",
+        "docs/verification/implementation-a402-2026-10-11/transport/progress-checks.json",
+        "docs/verification/implementation-a402-2026-10-11/commands/README.md",
+        "docs/verification/implementation-a402-2026-10-11/commands/python-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/commands/node-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/commands/native-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/commands/native-receipt.json",
+        "docs/verification/implementation-a402-2026-10-11/commands/implementation-sources.json",
+        "docs/verification/implementation-a402-2026-10-11/commands/progress-checks.json",
+        "docs/verification/implementation-a402-2026-10-11/repair/README.md",
+        "docs/verification/implementation-a402-2026-10-11/repair/targeted-complete.log",
+        "docs/verification/implementation-a402-2026-10-11/repair/python-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/repair/node-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/repair/native-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/repair/native-build.log",
+        "docs/verification/implementation-a402-2026-10-11/repair/native-receipt.json",
+        "docs/verification/implementation-a402-2026-10-11/repair/implementation-sources.json",
+        "docs/verification/implementation-a402-2026-10-11/repair/progress-checks.json",
+        "docs/verification/implementation-a402-2026-10-11/repair/boundary-checks.json",
+        "docs/verification/implementation-a402-2026-10-11/repair/operation-checks.json",
+        "docs/verification/implementation-a402-2026-10-11/creations/README.md",
+        "docs/verification/implementation-a402-2026-10-11/creations/targeted-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/creations/python-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/creations/node-tests-final.log",
+        "docs/verification/implementation-a402-2026-10-11/creations/native-tests.log",
+        "docs/verification/implementation-a402-2026-10-11/creations/native-build.log",
+        "docs/verification/implementation-a402-2026-10-11/creations/native-receipt.json",
+        "docs/verification/implementation-a402-2026-10-11/creations/implementation-sources.json",
+        "docs/verification/implementation-a402-2026-10-11/creations/progress-checks.json",
+        "docs/verification/implementation-a402-2026-10-11/creations/boundary-checks-final.json",
+        "docs/verification/implementation-a402-2026-10-11/creations/operation-checks.json",
+        "docs/verification/implementation-a402-2026-10-11/creations/recovery-offers-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/managed/README.md",
+        "docs/verification/implementation-a402-2026-10-12/managed/transport-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/managed/producer-tests-final.log",
+        "docs/verification/implementation-a402-2026-10-12/managed/python-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/managed/node-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/managed/native-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/managed/native-build.log",
+        "docs/verification/implementation-a402-2026-10-12/managed/native-receipt.json",
+        "docs/verification/implementation-a402-2026-10-12/managed/implementation-sources.json",
+        "docs/verification/implementation-a402-2026-10-12/managed/progress-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/managed/browser-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/managed/boundary-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/managed/operation-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/auxiliary/README.md",
+        "docs/verification/implementation-a402-2026-10-12/auxiliary/final-producers-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/auxiliary/python-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/auxiliary/node-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/auxiliary/native-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/auxiliary/native-build.log",
+        "docs/verification/implementation-a402-2026-10-12/auxiliary/native-receipt.json",
+        "docs/verification/implementation-a402-2026-10-12/auxiliary/implementation-sources.json",
+        "docs/verification/implementation-a402-2026-10-12/auxiliary/progress-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/auxiliary/effect-tests-final.log",
+        "docs/verification/implementation-a402-2026-10-12/auxiliary/studies-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/auxiliary/lint-final.log",
+        "docs/verification/implementation-a402-2026-10-12/auxiliary/format-check.log",
+        "docs/verification/implementation-a402-2026-10-12/auxiliary/boundary-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/auxiliary/operation-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/studies/README.md",
+        "docs/verification/implementation-a402-2026-10-12/studies/journal-tests-final.log",
+        "docs/verification/implementation-a402-2026-10-12/studies/targeted-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/studies/python-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/studies/node-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/studies/native-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/studies/native-build.log",
+        "docs/verification/implementation-a402-2026-10-12/studies/native-receipt.json",
+        "docs/verification/implementation-a402-2026-10-12/studies/implementation-sources.json",
+        "docs/verification/implementation-a402-2026-10-12/studies/progress-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/studies/effect-tests-final.log",
+        "docs/verification/implementation-a402-2026-10-12/studies/lint-final.log",
+        "docs/verification/implementation-a402-2026-10-12/studies/format-check.log",
+        "docs/verification/implementation-a402-2026-10-12/studies/boundary-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/studies/operation-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/README.md",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/targeted-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/crash-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/python-tests-final.log",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/last-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/node-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/native-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/native-build.log",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/native-receipt.json",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/implementation-sources.json",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/progress-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/effect-tests.log",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/lint-final.log",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/format-check.log",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/boundary-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/operation-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/browser-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/recovery-200-final.png",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/recovery-narrow-200-final.png",
+        "docs/verification/implementation-a402-2026-10-12/receipt-repair/streaming-hash-benchmark.json",
+        "docs/verification/implementation-a402-2026-10-12/artifacts/README.md",
+        "docs/verification/implementation-a402-2026-10-12/artifacts/producer-inventory.json",
+        "docs/verification/implementation-a402-2026-10-12/artifacts/producer-tests-complete.log",
+        "docs/verification/implementation-a402-2026-10-12/artifacts/comparison-tests-final.log",
+        "docs/verification/implementation-a402-2026-10-12/artifacts/python-tests-complete.log",
+        "docs/verification/implementation-a402-2026-10-12/artifacts/node-tests-final.log",
+        "docs/verification/implementation-a402-2026-10-12/artifacts/native-tests-final.log",
+        "docs/verification/implementation-a402-2026-10-12/artifacts/native-build.log",
+        "docs/verification/implementation-a402-2026-10-12/artifacts/native-receipt.json",
+        "docs/verification/implementation-a402-2026-10-12/artifacts/implementation-sources.json",
+        "docs/verification/implementation-a402-2026-10-12/artifacts/progress-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/artifacts/lint-final.log",
+        "docs/verification/implementation-a402-2026-10-12/artifacts/format-check.log",
+        "docs/verification/implementation-a402-2026-10-12/artifacts/boundary-checks.json",
+        "docs/verification/implementation-a402-2026-10-12/artifacts/operation-checks.json"
+      ],
+      "implementation_state": "verified",
+      "implementation_progress": "Journal, reçus natifs et créations/restaurations raccordés ; reprises explicites conservant les octets et révoquant les anciens accords. Producteurs persistés inventoriés, fichiers référencés synchronisés avant intention et publication, calculs nouveaux liés à leurs entrées et résultats ; branches historiques de recettes contrôlées. Décisions de revue et porte d’export restent A4.03–A4.07.",
+      "verified_date": "2026-10-12",
+      "verification_limits": [
+        "Backend complet : 1 412 réussis avant le dernier contrôle des définitions référencées uniquement par une révision historique ; 84 tests ciblés réussis sur les sources finales, incluant ce contrôle.",
+        "23 nouveaux tests d’artefacts, deux processus temporaires réellement arrêtés par SIGKILL ; aucun nouveau résultat de solveur.",
+        "Anciennes entrées de calcul sans empreintes conservées avec les contrôles de leurs consommateurs ; aucune migration inventée.",
+        "Construction native et empreintes vérifiées ; aucune nouvelle recette visuelle native ou 4K. Les preuves HDPI antérieures restent distinctes.",
+        "Aucune revue indépendante, CI distante ou session humaine ; U2.06 reste différée et nécessaire aux jalons.",
+        "Aucune décision de revue persistée ni autorité de fabrication ; leur intégration reste A4.03–A4.07."
+      ]
+    },
+    {
+      "id": "A4.03",
+      "lot": 4,
+      "title": "Brancher la revue de découpe dans les corrections",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "A4.02",
+        "I3.07"
+      ],
+      "external_gates": [],
+      "delivery": "Backend recontrôle les préconditions sous verrou ; observations examinées par panneau ; action visible Revoir la découpe puis décision Valider la découpe.",
+      "checks": "Observation non examinée, dialogue pendant changement de révision, correction et seconde revue ; aucun clic d’approbation simulé.",
+      "replaces": [
+        "C1.05",
+        "C4.05"
+      ],
+      "status": "planned",
+      "evidence": [
+        "docs/verification/implementation-a403-2026-10-12/README.md",
+        "docs/verification/implementation-a403-2026-10-12/review-tests-complete.log",
+        "docs/verification/implementation-a403-2026-10-12/python-tests.log",
+        "docs/verification/implementation-a403-2026-10-12/node-tests.log",
+        "docs/verification/implementation-a403-2026-10-12/effect-tests-complete.log",
+        "docs/verification/implementation-a403-2026-10-12/selection-tests.log",
+        "docs/verification/implementation-a403-2026-10-12/native-tests.log",
+        "docs/verification/implementation-a403-2026-10-12/native-build.log",
+        "docs/verification/implementation-a403-2026-10-12/native-receipt.json",
+        "docs/verification/implementation-a403-2026-10-12/implementation-sources.json",
+        "docs/verification/implementation-a403-2026-10-12/lint-final.log",
+        "docs/verification/implementation-a403-2026-10-12/format-check.log",
+        "docs/verification/implementation-a403-2026-10-12/boundary-checks.json",
+        "docs/verification/implementation-a403-2026-10-12/operation-checks.json",
+        "docs/verification/implementation-a403-2026-10-12/browser-checks.json",
+        "docs/verification/implementation-a403-2026-10-12/browser-fixture.json",
+        "docs/verification/implementation-a403-2026-10-12/review-100.png",
+        "docs/verification/implementation-a403-2026-10-12/review-4k-200.png",
+        "docs/verification/implementation-a403-2026-10-12/review-narrow-200-final.png",
+        "docs/verification/implementation-a403-2026-10-12/review-narrow-footer-200-final.png",
+        "docs/verification/implementation-a403-2026-10-12/progress-checks.json"
+      ],
+      "implementation_state": "in_progress",
+      "implementation_progress": "Examens par panneau et observation, décisions locales liées au contexte/epoch/journal et à leur publication, historiques conservés ; corrections, archives et réparation imposent une nouvelle revue. Contrats Effect, dialogue compact et localisation, états occupés/non enregistrés/périmés, clavier et HDPI recettés en navigateur ; protocole Rust/Python et compilation vérifiés. Parcours dans la WebView native restant avant validation complète ; aucune approbation humaine ni clic d’approbation automatisé."
+    },
+    {
+      "id": "A4.04",
+      "lot": 4,
+      "title": "Persister matière profil et dossier de pliage",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        5,
+        8
+      ],
+      "depends": [
+        "A4.02"
+      ],
+      "external_gates": [],
+      "delivery": "Profil chiffré avec provenance et confirmation distinctes ; stocker les saisies de pliage utiles dans le projet et migrer explicitement les copies localStorage ; sauvegarde transportable.",
+      "checks": "Copie locale conflictuelle conservée, profil incomplet, déplacement/restauration sur autre environnement et unités cohérentes.",
+      "replaces": [
+        "C1.06"
+      ],
+      "status": "planned",
+      "evidence": [
+        "docs/verification/implementation-a404-2026-10-12/README.md",
+        "docs/verification/implementation-a404-2026-10-12/bending/README.md"
+      ],
+      "implementation_state": "in_progress",
+      "implementation_progress": "Quantités, pliage lié à la révision/géométrie/dimensions et profil atelier chiffré transportables. Interface de pliage raccordée à Effect, anciennes copies locales reprises explicitement et archivées ; profils version 2 conservés, passage explicite en version 3 et confirmations numériques remises en provisoire. Sauvegardes/restaurations, unités, conflits et HDPI recettés ; recette WebView native restante avant validation complète."
+    },
+    {
+      "id": "A4.05",
+      "lot": 4,
+      "title": "Calculer la checklist du dossier atelier",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        5,
+        8
+      ],
+      "depends": [
+        "A4.03",
+        "A4.04"
+      ],
+      "external_gates": [],
+      "delivery": "Seconde revue dans Dossier atelier : lignes à compléter et liens vers corrections, toutes pièces courantes. Mécanique informative et facultative si aucun rapport n’est sélectionné.",
+      "checks": "Rapport ancien sélectionné, pli déclaré sans fiche, quantité/profil changé et géométrie corrigée ; aucune qualification fournisseur déduite.",
+      "replaces": [
+        "C1.07",
+        "C4.06"
+      ],
+      "status": "planned",
+      "evidence": [
+        "docs/verification/implementation-a405-2026-10-12/README.md"
+      ],
+      "implementation_state": "in_progress",
+      "implementation_progress": "Checklist dossier matrice 2, choix explicites de plis et rapports par panneau, liens de correction et seconde revue locale persistée via Effect. Rapports anciens/modifiés et fiches de pliage absentes bloquent la revue ; mécanique facultative sans sélection. Conflits, restauration, révocation, reçus natifs, clavier et HDPI testés séparément. Recette WebView native restante avant validation complète ; aucune qualification fournisseur ou autorisation de fabrication déduite.",
+      "remaining_checks": [
+        "Recette des liens, saisies et seconde revue dans la WebView native, après vérification native de A4.03/A4.04."
+      ]
+    },
+    {
+      "id": "A4.06",
+      "lot": 4,
+      "title": "Ajouter auteurs relecteur et révocation",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "A4.05"
+      ],
+      "external_gates": [],
+      "delivery": "Identité locale déclarée stable, date, révocation et second relecteur optionnel ; historique consultable dans Détails.",
+      "checks": "Renommer une identité ne satisfait pas un relecteur distinct ; accord historique consultable mais non courant.",
+      "replaces": [
+        "C1.08"
+      ],
+      "status": "planned",
+      "evidence": [
+        "docs/verification/implementation-a406-2026-10-12/README.md"
+      ],
+      "implementation_state": "in_progress",
+      "implementation_progress": "Identités locales déclarées stables, auteur et dates conservés, seconde relecture par une autre identité et retrait sans effacement. Historique replié, contrôles concurrents, schemas Effect et reçus natifs intégrés ; restauration, interruptions et HDPI recettés séparément. Construction native vérifiée ; parcours WebView restant.",
+      "remaining_checks": [
+        "Parcourir identité, relecture et retrait dans la WebView native après recette native de A4.03–A4.05."
+      ]
+    },
+    {
+      "id": "A4.07",
+      "lot": 4,
+      "title": "Exposer et recetter les états de revue",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "A4.06"
+      ],
+      "external_gates": [],
+      "delivery": "Étendre schemas Effect et snapshots avec état/raisons/journal ; intégration backend indépendante de React et recette des deux revues.",
+      "checks": "Requête périmée, journal incohérent, champs absents, mutation hors UI ; matrice d’invalidation vérifiée sur fichiers réels.",
+      "replaces": [
+        "C1.09",
+        "C1.12"
+      ],
+      "status": "planned",
+      "evidence": [
+        "docs/verification/implementation-a407-2026-10-12/README.md"
+      ],
+      "implementation_state": "in_progress",
+      "implementation_progress": "Diagnostics backend versionnés, états/causes/journal de publication et cohérence Effect des deux revues. Lecture conservée sous écriture concurrente avec revues fermées ; répétitions de reçus stables. Messages courts et détails repliés, clés React distinctes. 1 564 tests Python complets, 131 revues ciblées, 410 frontend et 21 Rust passent ; construction finale vérifiée. Recette WebView native restante.",
+      "remaining_checks": [
+        "Recetter les deux revues dans la WebView native après vérification native de A4.03–A4.06."
+      ]
+    },
+    {
+      "id": "D5.01",
+      "lot": 5,
+      "title": "Geler les pièces et versionner les paquets",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        5,
+        8
+      ],
+      "depends": [
+        "A4.07"
+      ],
+      "external_gates": [],
+      "delivery": "Contrats par kind/schema_version/purpose ; gel des bytes, relectures et contexte approuvé sans dépendance circulaire des hashes. Préserver exports revue/devis et formats historiques.",
+      "checks": "Ancien paquet encore lisible ; purpose futur refusé ; fichier remplacé après gel détecté ; annotations hors contours.",
+      "replaces": [
+        "C1.10",
+        "C1.11",
+        "C5.01"
+      ],
+      "status": "planned",
+      "evidence": [
+        "docs/verification/implementation-d501-2026-10-12/README.md"
+      ],
+      "implementation_state": "in_progress",
+      "implementation_progress": "Gel des octets SVG/DXF/WKT relus, rapports sélectionnés, déclarations et deux accords locaux courants ; références de manifeste sans dépendance circulaire. Inspection autonome/empreinte attendue, contrats Effect et reçus natifs. Exports revue/devis v1/v2 conservés avec usage explicite. 1 595 tests Python, 412 frontend et 21 Rust passent ; construction finale vérifiée. Recette des portes natives restante ; plan et assemblage ZIP dans D5.02/D5.03.",
+      "remaining_checks": [
+        "Recette native des portes A4.03–A4.07 avant validation de la préparation dans le parcours complet."
+      ]
+    },
+    {
+      "id": "D5.02",
+      "lot": 5,
+      "title": "Produire le plan coté imprimable",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "D5.01"
+      ],
+      "external_gates": [],
+      "delivery": "Plan par panneau avec dimensions, épaisseur, repère, quantité et révision ; annotations séparées du SVG/DXF de coupe.",
+      "checks": "Impression PDF et lisibilité visuelle, unités mm, trois panneaux et verso explicitement étiqueté ; une 3D n’est pas un développé.",
+      "replaces": [
+        "C5.02"
+      ],
+      "status": "planned",
+      "evidence": [
+        "docs/verification/implementation-d502-2026-10-12/README.md"
+      ],
+      "implementation_state": "in_progress",
+      "implementation_progress": "Plan PDF vectoriel depuis les octets gelés vérifiés : cotes nominales mm, épaisseur, quantité, repère, révision, face/verso, polices embarquées et annotations hors contours. Commandes courtes avec icônes via Effect ; annulation et modification pendant le dialogue contrôlées. Trois pages inspectées, recette navigateur HDPI 4K/700 px à 200 %. 1 604 tests Python, 414 frontend et 21 Rust passent ; construction finale et 157 empreintes de sources vérifiées. Recette native du parcours restante.",
+      "remaining_checks": [
+        "Recette native des portes précédentes, sélection de destination et ouverture/impression du plan dans le parcours complet."
+      ]
+    },
+    {
+      "id": "D5.03",
+      "lot": 5,
+      "title": "Assembler et inspecter le ZIP autonome",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        5,
+        8
+      ],
+      "depends": [
+        "D5.02"
+      ],
+      "external_gates": [],
+      "delivery": "SVG/DXF relus, profil, provenance, plan, fiche de pliage utile et preuves de décisions dans le ZIP v2 ; inspecteur strict des fichiers et relations.",
+      "checks": "Paquet déplacé sans projet source, corruption/manquant, ancien format, nouvelle version/purpose ; export revue/devis reste disponible.",
+      "replaces": [
+        "C5.03",
+        "C5.08"
+      ],
+      "status": "planned",
+      "evidence": [
+        "docs/verification/implementation-d503-2026-10-13/README.md"
+      ],
+      "implementation_state": "in_progress",
+      "implementation_progress": "ZIP autonome v2 à usage préindustriel depuis les octets gelés : PDF, profil, provenance, décisions, rapports et fiches de pliage liés aux pièces ; inspection stricte et contrats Effect. Copie déplacée inspectée sans projet, trois pages PDF et lecture HTML vérifiées. 1 633 tests Python, 416 frontend et 21 Rust passent avant la correction de libellés ; 29 tests paquet et 17 contrats repassent après cette correction. Construction finale et 163 empreintes de sources vérifiées. Parcours des portes natives restant ; journalisation/reprise et téléchargement dans D5.04/D5.05.",
+      "remaining_checks": [
+        "Recette des portes natives précédentes avant validation du parcours complet."
+      ]
+    },
+    {
+      "id": "D5.04",
+      "lot": 5,
+      "title": "Journaliser préparation et reprise des exports",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "D5.03"
+      ],
+      "external_gates": [],
+      "delivery": "Préparation liée au contexte et paquet identifié ; publication exclusive, annulation et récupération après interruption.",
+      "checks": "Destination existante, crash après fichier avant journal, deux exports simultanés ; pas de paquet courant sur résultat incertain.",
+      "replaces": [
+        "C5.04"
+      ],
+      "status": "planned",
+      "evidence": [
+        "docs/verification/implementation-d504-2026-10-13/README.md"
+      ],
+      "implementation_state": "in_progress",
+      "implementation_progress": "Préparations liées aux pièces et accords courants, ZIP synchronisé, publication exclusive avec preuve d’appartenance du fichier. Reprise explicite des copies sans reconstruction, y compris reçu natif manquant. Annulation avec conservation ; projections courantes/anciennes et contrats Effect recoupés avec les références. 1 651 tests Python, 418 frontend et 21 Rust passent, dont 18 cas export et arrêts SIGKILL ; construction finale et 170 empreintes vérifiées. Recette native du parcours restante, téléchargement/transmission dans D5.05.",
+      "remaining_checks": [
+        "Recette native des portes précédentes et du parcours de reprise."
+      ]
+    },
+    {
+      "id": "D5.05",
+      "lot": 5,
+      "title": "Simplifier téléchargement et transmission",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "D5.04"
+      ],
+      "external_gates": [],
+      "delivery": "Action Préparer le dossier puis Télécharger ; résumé copiable et transmission manuelle déclarée, contrat réservé pour un futur reçu de connecteur. Brancher les états Effect.",
+      "checks": "Téléchargement ou mailto ne crée pas envoyé ; nouvelle quantité périme le dossier ; prepared/sent_declared/sent_confirmed distincts de réception/acceptation.",
+      "replaces": [
+        "C5.05",
+        "C5.06",
+        "C5.07",
+        "C4.08"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G6.01",
+      "lot": 6,
+      "title": "Définir le générateur et un fournisseur factice",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "I3.07",
+        "A4.01"
+      ],
+      "external_gates": [],
+      "delivery": "Contrat de brief court et composition partagé avec imports ; capacités du fournisseur ; faux adaptateur déterministe pour les tests sans appel payant.",
+      "checks": "Ratios, formats, 1 à 8 candidats et capacités inconnues ; aucune démo affichée comme génération réelle.",
+      "replaces": [
+        "C2.01",
+        "C2.02"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G6.02",
+      "lot": 6,
+      "title": "Conserver candidats prompts et provenance",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "G6.01",
+        "A4.02"
+      ],
+      "external_gates": [],
+      "delivery": "Stocker chaque original/normalisé, fournisseur/modèle/prompt et champs disponibles ; réutiliser la normalisation I3 et préserver les générations précédentes.",
+      "checks": "Candidat réutilisé dans paquet, reprise, manque de métadonnées et sélection remplacée ; aucune seed ou modèle inventé.",
+      "replaces": [
+        "C2.03",
+        "C2.06"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G6.03",
+      "lot": 6,
+      "title": "Protéger secrets et sorties sensibles",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "G6.01"
+      ],
+      "external_gates": [],
+      "delivery": "Stockage sécurisé disponible côté natif, aucun secret dans frontend/localStorage/export/log ; règles de taille des images et de rédaction des diagnostics.",
+      "checks": "Jeton sentinelle absent des traces et paquets ; clé absente/expirée gérée ; mode hors ligne utilisable.",
+      "replaces": [
+        "C2.04"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G6.04",
+      "lot": 6,
+      "title": "Gérer les tâches de génération avec Effect",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        5,
+        8
+      ],
+      "depends": [
+        "G6.02",
+        "G6.03",
+        "E1.06"
+      ],
+      "external_gates": [],
+      "delivery": "Service Effect pour lancer/suivre/annuler ; worker backend maître des jobs persistés et préconditions ; délais, nombre d’appels et budget déclarés.",
+      "checks": "429, timeout après facturation possible, réponse tardive, quota et fermeture ; état incertain conservé sans retry payant automatique.",
+      "replaces": [
+        "C2.05",
+        "C2.08"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G6.05",
+      "lot": 6,
+      "title": "Brancher un fournisseur réel",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        5,
+        8
+      ],
+      "depends": [
+        "G6.04"
+      ],
+      "external_gates": [
+        "D1"
+      ],
+      "delivery": "Un adaptateur et modèle configurable après choix de fournisseur et plafond ; consulter sa documentation courante et vérifier les capacités annoncées.",
+      "checks": "Contrats enregistrés et appels réels sous budget ; dimensions/formats/usage réels ; aucun autre fournisseur promis.",
+      "replaces": [
+        "C2.07"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G6.06",
+      "lot": 6,
+      "title": "Intégrer la galerie dans Motif",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "G6.04",
+        "U2.05"
+      ],
+      "external_gates": [],
+      "delivery": "Décrire, Générer puis Choisir dans Motif ; plusieurs candidats, favoris, variations selon capacités, coût estimé ou inconnu avant action payante. Import toujours accessible.",
+      "checks": "Galerie vide/partielle, erreur, annulation, clavier, candidat hors ratio et retour à Découpe ; copie de prompt SVG reste une option secondaire.",
+      "replaces": [
+        "C4.03"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "G6.07",
+      "lot": 6,
+      "title": "Recetter génération factice et réelle",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "depends": [
+        "G6.05",
+        "G6.06",
+        "D5.05"
+      ],
+      "external_gates": [
+        "D1"
+      ],
+      "delivery": "Trois cas représentatifs simple/dense/triptyque avec fournisseur retenu ; qualité des candidats, nombre de reprises, coût connu et export dans lecteur indépendant.",
+      "checks": "Aucune donnée factice utilisée pour prouver API réelle ; candidat conservé et correctement contrôlé ; volet réel requis pour jalon connecté.",
+      "replaces": [
+        "C2.09",
+        "C6.03"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "Q7.01",
+      "lot": 7,
+      "title": "Fixer les budgets de performance mesurés",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "I3.07",
+        "U2.06"
+      ],
+      "external_gates": [],
+      "delivery": "Scènes petites/moyennes/grandes, mémoire CPU/GPU, cold start worker, snapshots et interactions ; fixer budgets depuis baseline et relever conditions.",
+      "checks": "Mesures répétées p50/p95 comparables ; objectifs distincts Chromium et WebKitGTK, aucun facteur de vitesse IA supposé.",
+      "replaces": [],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "Q7.02",
+      "lot": 7,
+      "title": "Réduire les reconstructions 3D",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        5,
+        8
+      ],
+      "depends": [
+        "Q7.01",
+        "R0.05"
+      ],
+      "external_gates": [],
+      "delivery": "Séparer géométrie, couleurs, matériaux et visibilité ; tableaux typés et sonde/index spatial seulement si profilage le justifie.",
+      "checks": "Même volumes, trous, couleurs et discontinuités de contraintes ; nettoyage GPU ; comparaison latence/mémoire sur scènes de référence.",
+      "replaces": [],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "Q7.03",
+      "lot": 7,
+      "title": "Alléger snapshots chargement et stockage",
+      "model": "SM",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "depends": [
+        "Q7.01",
+        "E1.06"
+      ],
+      "external_gates": [],
+      "delivery": "Cache de miniature et détails par empreinte, historique à la demande, imports différés secondaires, persistance des largeurs en fin de geste ; profilage avant worker persistant.",
+      "checks": "Cache invalide après contenu changé, reprise fiable, payload réduit mesuré et pas de régression de poids/latence du runtime Effect.",
+      "replaces": [],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "Q7.04",
+      "lot": 7,
+      "title": "Recetter le parcours complet et la version native",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        6,
+        10
+      ],
+      "depends": [
+        "D5.05",
+        "Q7.02",
+        "Q7.03"
+      ],
+      "external_gates": [],
+      "delivery": "Import/bibliothèque, correction, revue, reprise, dossier, deux portes et ZIP avec worker réel ; pannes/concurrence et recette clavier/thèmes/zoom ; lecture utilisateur.",
+      "checks": "Build Tauri/reçu, Linux natif, ancien projet et backup déplacé ; garde des unités et résultats ; autres plateformes disponibles seulement. Génération réelle relève de G6.07.",
+      "replaces": [
+        "C4.09",
+        "C4.10",
+        "C6.01",
+        "C6.02",
+        "C6.04",
+        "C6.05"
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "Q7.05",
+      "lot": 7,
+      "title": "Documenter et fermer les jalons prouvés",
+      "model": "LL",
+      "review": "SM",
+      "hours": [
+        3,
+        5
+      ],
+      "depends": [
+        "Q7.04"
+      ],
+      "external_gates": [],
+      "delivery": "Guide court, captures, formats, étapes de reprise, commits et défauts ouverts ; registre et liens actualisés.",
+      "checks": "Hors ligne clos après recette ; connecté clos uniquement avec G6.07 ; aucun envoi automatique ou accord atelier inventé.",
+      "replaces": [
+        "C6.06",
+        "C6.07"
+      ],
+      "status": "planned",
+      "evidence": []
+    }
+  ],
+  "optional_backlog": [
+    {
+      "id": "O8.01",
+      "title": "Comparer moteurs et profils pour coût et nesting",
+      "model": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "status": "optional",
+      "depends": [
+        "Q7.05"
+      ],
+      "delivery": "Corpus, contraintes de grain/rotation/marges/kerf, licence et benchmark de moteurs ; choix architecture.",
+      "checks": "Cas multi-pièces et chutes, paramètres machine connus ou inconnus explicites.",
+      "external_gates": []
+    },
+    {
+      "id": "O8.02",
+      "title": "Estimer coût et temps de découpe",
+      "model": "SM",
+      "hours": [
+        8,
+        14
+      ],
+      "status": "conditional_estimate",
+      "depends": [
+        "O8.01"
+      ],
+      "delivery": "Tarifs atelier, masse, longueur de coupe, quantité et hypothèses d’amorçage.",
+      "checks": "Comparaison devis réel ; erreur annoncée et double compensation évitée.",
+      "external_gates": [
+        "D2"
+      ]
+    },
+    {
+      "id": "O8.03",
+      "title": "Imbriquer quantités panneaux et chutes",
+      "model": "SH",
+      "hours": [
+        16,
+        28
+      ],
+      "status": "conditional_estimate",
+      "depends": [
+        "O8.01"
+      ],
+      "delivery": "Première version sur formats stock et formes planes ; marges, grain et rotations autorisées, export relu.",
+      "checks": "Pas de chevauchement, quantités exactes, identités conservées ; rendement comparé au corpus.",
+      "external_gates": []
+    },
+    {
+      "id": "O8.04",
+      "title": "Créer motifs paramétriques et textes stencil",
+      "model": "SM",
+      "hours": [
+        10,
+        18
+      ],
+      "status": "conditional_estimate",
+      "depends": [
+        "Q7.05"
+      ],
+      "delivery": "Familles de motifs bornées, paramètres de densité/bordure, texte avec ponts.",
+      "checks": "Continuité du métal et contrôles découpe à chaque variante.",
+      "external_gates": []
+    },
+    {
+      "id": "O8.05",
+      "title": "Préparer fixations assemblage et mise en situation",
+      "model": "SM",
+      "hours": [
+        8,
+        14
+      ],
+      "status": "conditional_estimate",
+      "depends": [
+        "Q7.05"
+      ],
+      "delivery": "Fixations déclarées, entraxes et nomenclature, aperçu de pose à échelle connue.",
+      "checks": "Plans et trous cohérents ; aperçu sans qualification structurelle déduite.",
+      "external_gates": []
+    }
+  ],
+  "totals": {
+    "task_count": 52,
+    "hours": [
+      200,
+      326
+    ],
+    "starts_by_model": {
+      "SM": 20,
+      "SH": 29,
+      "LM": 2,
+      "LL": 1
+    },
+    "hours_with_reserve": [
+      250.0,
+      407.5
+    ],
+    "days_with_reserve": [
+      35.7,
+      58.2
+    ]
+  },
+  "progress": {
+    "verified_tasks": 29,
+    "planned_tasks": 23,
+    "next_task": "A4.03",
+    "evidence_root": "docs/verification/implementation-a402-2026-10-12/artifacts",
+    "independent_agent_review_performed": false,
+    "planned_model_routing_changed": false,
+    "pending_user_tasks": [
+      "U2.06"
+    ],
+    "active_task_evidence_root": "docs/verification/implementation-d504-2026-10-13"
+  },
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Parcours simple et import assisté",
+      "requires": [
+        "R0.01",
+        "R0.02",
+        "R0.03",
+        "R0.04",
+        "R0.05",
+        "R0.06",
+        "R0.07",
+        "R0.08",
+        "E1.01",
+        "E1.02",
+        "E1.03",
+        "E1.04",
+        "E1.05",
+        "E1.06",
+        "U2.01",
+        "U2.02",
+        "U2.07",
+        "U2.03",
+        "U2.04",
+        "U2.05",
+        "U2.06",
+        "I3.01",
+        "I3.02",
+        "I3.03",
+        "I3.04",
+        "I3.05",
+        "I3.06",
+        "I3.07"
+      ],
+      "estimated_hours": [
+        97,
+        160
+      ],
+      "estimated_hours_with_reserve": [
+        121.25,
+        200.0
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Dossier atelier local livré",
+      "requires": [
+        "R0.01",
+        "R0.02",
+        "R0.03",
+        "R0.04",
+        "R0.05",
+        "R0.06",
+        "R0.07",
+        "R0.08",
+        "E1.01",
+        "E1.02",
+        "E1.03",
+        "E1.04",
+        "E1.05",
+        "E1.06",
+        "U2.01",
+        "U2.02",
+        "U2.07",
+        "U2.03",
+        "U2.04",
+        "U2.05",
+        "U2.06",
+        "I3.01",
+        "I3.02",
+        "I3.03",
+        "I3.04",
+        "I3.05",
+        "I3.06",
+        "I3.07",
+        "A4.01",
+        "A4.02",
+        "A4.03",
+        "A4.04",
+        "A4.05",
+        "A4.06",
+        "A4.07",
+        "D5.01",
+        "D5.02",
+        "D5.03",
+        "D5.04",
+        "D5.05",
+        "Q7.01",
+        "Q7.02",
+        "Q7.03",
+        "Q7.04",
+        "Q7.05"
+      ],
+      "estimated_hours": [
+        170,
+        278
+      ],
+      "estimated_hours_with_reserve": [
+        212.5,
+        347.5
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Génération réelle livrée",
+      "requires": [
+        "R0.01",
+        "R0.02",
+        "R0.03",
+        "R0.04",
+        "R0.05",
+        "R0.06",
+        "R0.07",
+        "R0.08",
+        "E1.01",
+        "E1.02",
+        "E1.03",
+        "E1.04",
+        "E1.05",
+        "E1.06",
+        "U2.01",
+        "U2.02",
+        "U2.07",
+        "U2.03",
+        "U2.04",
+        "U2.05",
+        "U2.06",
+        "I3.01",
+        "I3.02",
+        "I3.03",
+        "I3.04",
+        "I3.05",
+        "I3.06",
+        "I3.07",
+        "A4.01",
+        "A4.02",
+        "A4.03",
+        "A4.04",
+        "A4.05",
+        "A4.06",
+        "A4.07",
+        "D5.01",
+        "D5.02",
+        "D5.03",
+        "D5.04",
+        "D5.05",
+        "G6.01",
+        "G6.02",
+        "G6.03",
+        "G6.04",
+        "G6.05",
+        "G6.06",
+        "G6.07",
+        "Q7.01",
+        "Q7.02",
+        "Q7.03",
+        "Q7.04",
+        "Q7.05"
+      ],
+      "estimated_hours": [
+        200,
+        326
+      ],
+      "estimated_hours_with_reserve": [
+        250.0,
+        407.5
+      ]
+    }
+  ],
+  "scope_changes": [
+    {
+      "date": "2026-10-11",
+      "request": "Mode HDPI avec texte agrandi sur écran 4K",
+      "task": "U2.07",
+      "additional_estimated_hours": [
+        4,
+        6
+      ],
+      "changes_existing_model_routing": false
+    },
+    {
+      "date": "2026-10-11",
+      "request": "Session à organiser plus tard",
+      "task": "U2.06",
+      "additional_estimated_hours": [
+        0,
+        0
+      ],
+      "changes_existing_model_routing": false,
+      "change": "Session humaine différée sans validation automatique. I3.02 dépend du parcours livré U2.05 et du contrat I3.01 ; U2.06 reste obligatoire pour M1/M2/M3. Les développements réversibles d’import peuvent avancer avant cette session."
+    }
+  ]
+}

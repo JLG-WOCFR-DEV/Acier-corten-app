@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "EngineeringTaskPlan",
   "date": "2026-10-06",
-  "status": "in_progress",
+  "status": "superseded",
   "hours_per_day": 7,
   "reserve_fraction": 0.25,
   "scope": "one remote image provider plus manual dispatch preparation; excludes direct sending, authentication, cryptographic signing and physical qualification",
@@ -1336,5 +1336,7 @@
         "description": "npm audit: 7 high dependency packages, 2 advisory roots; targeted compatible dependency remediation pending, not included as a delivered lot-0 fix."
       }
     ]
-  }
+  },
+  "superseded_by": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.tasks.json",
+  "superseded_as_of": "2026-10-10"
 }

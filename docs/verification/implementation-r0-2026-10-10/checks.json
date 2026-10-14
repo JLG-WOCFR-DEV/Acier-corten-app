@@ -1,0 +1,76 @@
+{
+  "source_commit": "61b8fd237b3b61475a5287f9bbe1f371831e990e",
+  "preserved_audit_files": [
+    "docs/product/BILAN_APP_2026-10-09.md",
+    "docs/verification/audit-app-2026-10-09/build.log",
+    "docs/verification/audit-app-2026-10-09/checks.json",
+    "docs/verification/audit-app-2026-10-09/dependencies.json",
+    "docs/verification/audit-app-2026-10-09/format.log",
+    "docs/verification/audit-app-2026-10-09/geometry-1280x800.png",
+    "docs/verification/audit-app-2026-10-09/node.log",
+    "docs/verification/audit-app-2026-10-09/python.log",
+    "docs/verification/audit-app-2026-10-09/rust.log"
+  ],
+  "python": {
+    "passed": 955,
+    "skipped": 1,
+    "deselected": 16
+  },
+  "node": {
+    "passed": 254,
+    "failed": 0
+  },
+  "rust": {
+    "passed": 10
+  },
+  "browser": {
+    "passed": 48,
+    "page_errors": []
+  },
+  "native": {
+    "passed": 4,
+    "checks": [
+      "native bridge proposal exists",
+      "native apply creates new revision and geometry",
+      "native undo restores original geometry in a new revision",
+      "native redo restores corrected geometry in a new revision"
+    ],
+    "first_parameters": {
+      "start": [
+        74.0,
+        84.0
+      ],
+      "end": [
+        16.0,
+        84.0
+      ],
+      "width_mm": 8.0
+    },
+    "second_parameters": null,
+    "revision_before": "revision-fcb79516116b",
+    "revision_after": "revision-b36ceec9e85c",
+    "revision_undo": "revision-4e56176bd4b0",
+    "revision_redo": "revision-75e7d493ff4b",
+    "native": true,
+    "platform": "Linux x86_64, XWayland, GDK_SCALE=1, WEBKIT_DISABLE_DMABUF_RENDERER=1",
+    "binary_sha256": "6673225a427f7df94152e3bb08bd26beeef650f6c9b5007a9eb9109a12ef03fe",
+    "source_project": "/tmp/acier-r0-native/project",
+    "solvers_run": false,
+    "keyboard_native_verified": false,
+    "keyboard_limitation": "AT-SPI focus succeeds but synthesized keys are not consistently delivered; keyboard sequence proved in real React StrictMode browser fixture"
+  },
+  "npm_vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "vendored_css_unchanged": true,
+  "native_receipt_sha256": "2c21a4b47af1b8331e84da4a3fa9a59f5a9247d77a0f78391e08870ca49baae5",
+  "ruff_blocking_scope": "existing worker scope; raster and new raster regression additionally checked",
+  "format_scope": "existing explicit file list",
+  "solver_campaigns": false,
+  "remaining": "Effect services and all subsequent roadmap lots remain planned; native keyboard synthesis not verified"
+}

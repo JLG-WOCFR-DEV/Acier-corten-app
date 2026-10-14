@@ -1,0 +1,54 @@
+
+> acier-corten-desktop@0.1.0 build
+> tsc && vite build
+
+vite v8.3.0 building client environment for production...
+transforming...
+✓ 2373 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/probe.html                                              0.52 kB │ gzip:   0.31 kB
+dist/index.html                                              0.66 kB │ gzip:   0.38 kB
+dist/assets/09-raster-B_pHi3B-.png                           6.25 kB
+dist/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2    7.42 kB
+dist/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2      8.00 kB
+dist/assets/13-privacy-sparse-C6qzufG2.svg                   9.06 kB │ gzip:   1.85 kB
+dist/assets/atelier-chevrons-Cknnw2W_.svg                   10.89 kB │ gzip:   1.75 kB
+dist/assets/16-privacy-island-CTvKdzNy.svg                  11.09 kB │ gzip:   2.34 kB
+dist/assets/03-botanical-D5cig9t8.svg                       12.60 kB │ gzip:   2.73 kB
+dist/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2       15.08 kB
+dist/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2      16.51 kB
+dist/assets/02-round-holes-CnDIy0Nf.svg                     17.81 kB │ gzip:   2.52 kB
+dist/assets/atelier-fentes-Brd9eyKY.svg                     25.10 kB │ gzip:   3.34 kB
+dist/assets/geist-latin-wght-normal-BgDaEnEv.woff2          29.40 kB
+dist/assets/atelier-feuilles-DMIe2Pbq.svg                   30.95 kB │ gzip:   5.32 kB
+dist/assets/atelier-ramures-DHENcIYW.svg                    40.60 kB │ gzip:  14.29 kB
+dist/assets/atelier-canopee-Da_PpGoW.svg                    43.17 kB │ gzip:  17.10 kB
+dist/assets/atelier-bambou-DBSbjrAS.svg                     51.48 kB │ gzip:  13.54 kB
+dist/assets/atelier-vagues-BMQAJG1O.svg                     65.83 kB │ gzip:   8.86 kB
+dist/assets/08-triptych-BkfsWmPE.svg                        68.59 kB │ gzip:   8.06 kB
+dist/assets/atelier-frondes-CCpvEp1j.svg                    76.26 kB │ gzip:  11.40 kB
+dist/assets/atelier-cellules-CnQk6G2C.svg                   94.29 kB │ gzip:  42.11 kB
+dist/assets/atelier-horizon-ToBQ0kMq.svg                   104.21 kB │ gzip:  16.08 kB
+dist/assets/10-privacy-leaves-CZ_-Yslh.svg                 158.14 kB │ gzip:  23.53 kB
+dist/assets/15-privacy-close-CyFG7h_H.svg                  158.44 kB │ gzip:  23.09 kB
+dist/assets/14-privacy-tight-BLwLDt4K.svg                  158.45 kB │ gzip:  23.53 kB
+dist/assets/07-dense-Hc5iW7Tu.svg                          175.23 kB │ gzip:  21.56 kB
+dist/assets/11-privacy-fronds-cPsqmDat.svg                 175.90 kB │ gzip:  26.61 kB
+dist/assets/atelier-gradient-DoZO3wxP.svg                  321.20 kB │ gzip:  84.04 kB
+dist/assets/WorkshopBending-D5x-2j8y.css                     8.07 kB │ gzip:   1.90 kB
+dist/assets/probe-BKyYgQ44.css                              64.51 kB │ gzip:  11.03 kB
+dist/assets/main-C76NxaGa.css                              116.84 kB │ gzip:  20.70 kB
+dist/assets/jsx-runtime-D3jfb0Ew.js                          8.90 kB │ gzip:   3.38 kB
+dist/assets/probe-CZ71MIGd.js                               65.96 kB │ gzip:  21.30 kB
+dist/assets/WorkshopBending-DYQaWvBt.js                     77.90 kB │ gzip:  24.30 kB
+dist/assets/main-BnvEZgz6.js                               286.39 kB │ gzip:  83.04 kB
+dist/assets/motifProperties-ZwHro7Vz.js                    402.96 kB │ gzip: 131.51 kB
+dist/assets/Plate3D-ClwWlFOm.js                            647.05 kB │ gzip: 166.71 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 804ms

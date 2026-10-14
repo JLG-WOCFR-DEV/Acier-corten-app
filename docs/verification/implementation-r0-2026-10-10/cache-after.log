@@ -1,0 +1,16 @@
+✔ cache distinguishes sub-hundredth-millimetre contour changes and exact physical inputs (9.768001ms)
+✔ bounded cache disposes evicted originals and keeps independent caller copies (3.262947ms)
+✔ extrusion preserves the hole, physical thickness and volume (0.484687ms)
+✔ element envelopes stay discontinuous and no wall is added on interior edges (0.83454ms)
+✔ deformation changes coordinates only, preserving stress and actual thickness (0.463427ms)
+✔ distinct DKT faces are retained and zero stress has a finite color (0.309456ms)
+✔ yield ratio colors use supplied strength without changing stress or geometry (0.596138ms)
+✔ a shared color scale changes only colors, including a zero maximum (0.581741ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 174.408858
