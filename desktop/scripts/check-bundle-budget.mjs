@@ -1,0 +1,33 @@
+import {readdirSync, statSync} from 'node:fs';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+// Budgets in KiB after minification, set from the 14 October build plus a small margin.
+// Lower them when a chunk shrinks; raising one requires a documented reason.
+const budgets = [
+  ['main', 520],
+  ['metalRendering', 640],
+  ['motifProperties', 420],
+  ['jsx-runtime', 110],
+  ['WorkshopBending', 70],
+  ['Plate3D', 40],
+];
+const defaultBudget = 120;
+const totalBudget = 1850;
+
+const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
+const failures = [];
+let total = 0;
+for (const file of readdirSync(dist).filter((name) => name.endsWith('.js'))) {
+  const size = statSync(join(dist, file)).size / 1024;
+  total += size;
+  const chunk = file.replace(/-[A-Za-z0-9_-]{8}\.js$/, '');
+  const budget = budgets.find(([name]) => name === chunk)?.[1] ?? defaultBudget;
+  if (size > budget) failures.push(`${file}: ${size.toFixed(1)} KiB > ${budget} KiB`);
+}
+if (total > totalBudget) failures.push(`total JS: ${total.toFixed(1)} KiB > ${totalBudget} KiB`);
+console.log(`Bundle JS total: ${total.toFixed(1)} KiB`);
+if (failures.length) {
+  console.error(failures.join('\n'));
+  process.exit(1);
+}
