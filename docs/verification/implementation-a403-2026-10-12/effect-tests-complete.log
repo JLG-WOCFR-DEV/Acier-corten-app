@@ -1,0 +1,40 @@
+✔ review localization selects the stored object in the target panel, independent of the old panel (0.734492ms)
+✔ a ready dossier never overrides stale data, a preview, missing panel checks or quantity errors (0.86003ms)
+✔ old raw progress can never become an idle status, and unknown operations remain readable (0.156947ms)
+✔ whole dossier readiness depends on all panels and the quantity, while observations remain visible (0.228914ms)
+✔ new, prototype-named and known findings do not leak their code in the primary message (0.292164ms)
+✔ every known service/business code gives an action without echoing raw diagnostic data (0.959628ms)
+✔ literal Python business error codes remain covered without importing or executing the worker (308.31903ms)
+✔ an interrupted write requires verification, but busy, pre-start cancellation and optional calculation errors do not (0.34276ms)
+✔ a project creates an independent editable copy (1.126334ms)
+✔ a late response for A cannot replace the selected B (0.168709ms)
+✔ edits made during saving survive the new recorded snapshot and stay unsaved (0.160314ms)
+✔ a new project loading cannot discard edits made in the current copy (0.133002ms)
+✔ explicit saving without a later edit adopts the saved configuration (0.171735ms)
+✔ a sidecar snapshot refreshes recorded metadata and preserves an already unsaved copy (0.710636ms)
+✔ a sidecar refresh cannot rebase a local edit onto changed physical data or a different project (0.166505ms)
+✔ a sidecar refresh preserves edits made during the request and adopts the saved copy when none exists (0.796579ms)
+✔ a native mutation carries the context of its loaded project without changing domain settings (43.320751ms)
+✔ 72 operation contracts cover the real dispatcher; 66 operations decode real responses without JSON changes (58.494855ms)
+✔ damaged receipt recovery decodes real choices and refuses contradictions before IPC (1.761969ms)
+✔ cutting examination and accepted API fixtures remain bound and never authorize export (2.734341ms)
+✔ cutting mutations reject incomplete review bindings and nonboolean examination before IPC (0.651224ms)
+✔ real project journal bindings remain lossless and reject incompatible epochs and identities (1.134359ms)
+✔ restoration and workshop save carry fresh review bindings rather than an inferred approval (0.827367ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (21.759833ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (35.496414ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (3.852049ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (1.548154ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (0.692082ms)
+✔ interrupted native commands decode recovery choices and reject malformed flags (2.537659ms)
+✔ journal repair contracts expose explicit copies and reject invalid choices or contexts (0.483887ms)
+✔ creation receipts expose explicit finish and preservation choices without a rerun mode (0.444563ms)
+✔ the library decodes real managed preparations and rejects inconsistent recovery choices (0.876801ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5920.391918

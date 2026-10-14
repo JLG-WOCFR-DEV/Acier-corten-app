@@ -1,0 +1,44 @@
+✔ saved quantities and archived local copy survive Effect without loss (16.3795ms)
+✔ quantities reject units, fractions, booleans, future schema, missing and contradictory states (5.175926ms)
+✔ per-panel exports and migration payloads refuse malformed values (2.13221ms)
+✔ a ready dossier never overrides stale data, a preview, missing panel checks or quantity errors (1.120633ms)
+✔ old raw progress can never become an idle status, and unknown operations remain readable (0.16345ms)
+✔ whole dossier readiness depends on all panels and the quantity, while observations remain visible (0.173939ms)
+✔ new, prototype-named and known findings do not leak their code in the primary message (0.198546ms)
+✔ every known service/business code gives an action without echoing raw diagnostic data (0.785809ms)
+✔ literal Python business error codes remain covered without importing or executing the worker (314.285996ms)
+✔ an interrupted write requires verification, but busy, pre-start cancellation and optional calculation errors do not (0.355604ms)
+✖ 74 operation contracts cover the real dispatcher; 68 operations decode real responses without JSON changes (62.696104ms)
+✔ damaged receipt recovery decodes real choices and refuses contradictions before IPC (1.458964ms)
+✔ cutting examination and accepted API fixtures remain bound and never authorize export (2.734681ms)
+✔ cutting mutations reject incomplete review bindings and nonboolean examination before IPC (0.49093ms)
+✔ real project journal bindings remain lossless and reject incompatible epochs and identities (1.104152ms)
+✔ restoration and workshop save carry fresh review bindings rather than an inferred approval (0.788444ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (22.278205ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (35.453434ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (3.96419ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (2.189608ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (0.692131ms)
+✔ interrupted native commands decode recovery choices and reject malformed flags (1.826249ms)
+✔ journal repair contracts expose explicit copies and reject invalid choices or contexts (0.387635ms)
+✔ creation receipts expose explicit finish and preservation choices without a rerun mode (0.413473ms)
+✔ the library decodes real managed preparations and rejects inconsistent recovery choices (0.858326ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 24
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5931.429367
+
+✖ failing tests:
+
+test at tests/workerContracts.test.mjs:36:1
+✖ 74 operation contracts cover the real dispatcher; 68 operations decode real responses without JSON changes (62.696104ms)
+  {
+    operation: 'load_dossier_inputs',
+    message: 'Format de réponse incompatible ou incomplet. Rouvrez le projet avec une version compatible.',
+    _tag: 'WorkerContractError',
+    kind: 'worker_error'
+  }

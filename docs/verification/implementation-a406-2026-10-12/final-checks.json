@@ -1,0 +1,12 @@
+{
+  "tasks": 52,
+  "verified": 29,
+  "planned": 23,
+  "dependency_graph_valid": true,
+  "models_valid": true,
+  "user_session_deferred": true,
+  "native_inputs": 239,
+  "source_guards": 128,
+  "browser_checks": 15,
+  "native_ui_observed": false
+}

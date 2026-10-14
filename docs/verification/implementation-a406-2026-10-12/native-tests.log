@@ -1,0 +1,44 @@
+   Compiling acier-corten-desktop v0.1.0 (/home/legoussejerome/dev/clones/Acier-corten-app/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.70s
+     Running unittests src/main.rs (desktop/src-tauri/target/debug/deps/acier_corten_desktop-711e63b0d8460c6c)
+
+running 21 tests
+test tests::cancellation_before_scheduling_prevents_a_process_from_starting ... ok
+test tests::coordinate_echo_keeps_the_exact_decimal_across_native_json ... ok
+test tests::close_prevents_correlated_and_legacy_queued_requests_from_starting ... ok
+test tests::cancellation_intents_are_bounded_and_completion_rejects_replayed_ids ... ok
+test tests::error_envelope_preserves_code_and_operation ... ok
+test tests::failure_trace_keeps_the_worker_message ... ok
+test tests::finished_cancellation_does_not_send_a_signal ... ok
+test tests::refused_cancellation_retains_the_lock_and_allows_an_explicit_retry ... ok
+test tests::request_frames_keep_metadata_outside_domain_payloads ... ok
+test tests::stale_cancellation_cannot_signal_the_next_request ... ok
+test tests::missing_input_pipe_is_structured_and_reaps_the_child ... ok
+test tests::worker_resolution_never_uses_the_development_environment ... ok
+test tests::process_lease_reaps_the_child_before_releasing_the_slot ... ok
+test tests::ipc_failure_reaps_the_child ... ok
+test tests::stderr_drain_reads_everything_and_keeps_the_tail ... ok
+test tests::an_error_event_wins_over_a_result_and_a_zero_exit ... ok
+test tests::raw_crash_output_is_not_a_public_error ... ok
+test tests::sigkill_without_json_is_reported_by_the_parent ... ok
+test tests::empty_success_is_a_protocol_error ... ok
+test tests::real_sigint_is_acknowledged_then_the_worker_failure_is_reaped ... ok
+test tests::native_frame_reaches_real_python_and_persistent_request_origin ... FAILED
+
+failures:
+
+---- tests::native_frame_reaches_real_python_and_persistent_request_origin stdout ----
+
+thread 'tests::native_frame_reaches_real_python_and_persistent_request_origin' (1469383) panicked at src/main.rs:864:9:
+assertion `left == right` failed
+  left: Bool(false)
+ right: true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::native_frame_reaches_real_python_and_persistent_request_origin
+
+test result: FAILED. 20 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.37s
+
+error: test failed, to rerun pass `--bin acier-corten-desktop`

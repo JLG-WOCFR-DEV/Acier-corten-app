@@ -1,0 +1,38 @@
+{
+  "initial_accept_disabled": true,
+  "initial_points": 4,
+  "partial_points": 3,
+  "approval_clicked": false,
+  "ready_accept_enabled": true,
+  "hdpi": {
+    "font": "26px",
+    "height": 2160,
+    "horizontalOverflow": false,
+    "width": 3840
+  },
+  "narrow": {
+    "dialogHorizontalOverflow": false,
+    "font": "26px",
+    "height": 900,
+    "horizontalOverflow": false,
+    "width": 700
+  },
+  "escape_restores_opener": true,
+  "unsaved_blocks_open": true,
+  "busy_blocks_open": true,
+  "captured_request": {
+    "operation": "examine_cutting_item",
+    "path": "/tmp/acier-cutting-review-ui-pb62vti0/project",
+    "review_context_sha256": "109fb6e100d506c481496f87a9219f2c0d777103932c8c2a935d4c6faaee62f5",
+    "review_epoch": 3,
+    "journal_id": "journal-59138f61c7c14535b1404f3f5d8813f7",
+    "item_id": "panel:1",
+    "examined": true
+  },
+  "changed_version_blocks_accept": true,
+  "changed_version_message": "Le dessin ou vos réglages ont changé. Fermez puis rouvrez la revue.",
+  "narrow_footer": {
+    "disabled": false,
+    "visibleInViewport": true
+  }
+}

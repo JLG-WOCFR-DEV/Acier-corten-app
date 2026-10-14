@@ -1,0 +1,52 @@
+{
+  "native_ui_observed": false,
+  "backend_called_from_browser": false,
+  "approval_clicked": false,
+  "read_only_fixture": true,
+  "checks": [
+    {
+      "check": "inconsistent_dossier_short_message_and_folded_details",
+      "passed": true
+    },
+    {
+      "check": "invalid_publication_short_message",
+      "passed": true
+    },
+    {
+      "check": "unreadable_journal_closes_cutting",
+      "passed": true
+    },
+    {
+      "check": "3840x2160_26px_no_horizontal_overflow",
+      "passed": true
+    },
+    {
+      "check": "700x900_26px_no_horizontal_overflow",
+      "passed": true
+    },
+    {
+      "check": "awaiting_second_reviewer_has_no_current_badge",
+      "passed": true
+    },
+    {
+      "check": "revoked_review_has_no_current_badge",
+      "passed": true
+    },
+    {
+      "check": "distinct_react_keys_no_warning_after_scope_state_changes",
+      "passed": true
+    },
+    {
+      "check": "writer_busy_readable_message",
+      "passed": true
+    },
+    {
+      "check": "no_publication_number_when_inspection_unavailable",
+      "passed": true
+    },
+    {
+      "check": "final_700x900_26px_no_horizontal_overflow",
+      "passed": true
+    }
+  ]
+}

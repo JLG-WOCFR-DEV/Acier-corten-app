@@ -1,0 +1,58 @@
+✔ review localization selects the stored object in the target panel, independent of the old panel (0.926065ms)
+✔ a ready dossier never overrides stale data, a preview, missing panel checks or quantity errors (1.114913ms)
+✔ old raw progress can never become an idle status, and unknown operations remain readable (0.151216ms)
+✔ whole dossier readiness depends on all panels and the quantity, while observations remain visible (0.195461ms)
+✔ new, prototype-named and known findings do not leak their code in the primary message (0.212934ms)
+✔ every known service/business code gives an action without echoing raw diagnostic data (1.01833ms)
+✖ literal Python business error codes remain covered without importing or executing the worker (410.325258ms)
+✔ an interrupted write requires verification, but busy, pre-start cancellation and optional calculation errors do not (1.712556ms)
+✔ a project creates an independent editable copy (1.365818ms)
+✔ a late response for A cannot replace the selected B (0.220869ms)
+✔ edits made during saving survive the new recorded snapshot and stay unsaved (0.260063ms)
+✔ a new project loading cannot discard edits made in the current copy (0.143633ms)
+✔ explicit saving without a later edit adopts the saved configuration (0.160675ms)
+✔ a sidecar snapshot refreshes recorded metadata and preserves an already unsaved copy (0.805677ms)
+✔ a sidecar refresh cannot rebase a local edit onto changed physical data or a different project (0.249814ms)
+✔ a sidecar refresh preserves edits made during the request and adopts the saved copy when none exists (0.183317ms)
+✔ a native mutation carries the context of its loaded project without changing domain settings (59.14624ms)
+✔ 72 operation contracts cover the real dispatcher; 66 operations decode real responses without JSON changes (132.043268ms)
+✔ damaged receipt recovery decodes real choices and refuses contradictions before IPC (1.895242ms)
+✔ real project journal bindings remain lossless and reject incompatible epochs and identities (1.379344ms)
+✔ restoration and workshop save carry fresh review bindings rather than an inferred approval (1.552121ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (22.936227ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (37.424884ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (4.068039ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (1.744937ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (1.055029ms)
+✔ interrupted native commands decode recovery choices and reject malformed flags (2.859659ms)
+✔ journal repair contracts expose explicit copies and reject invalid choices or contexts (0.553318ms)
+✔ creation receipts expose explicit finish and preservation choices without a rerun mode (0.462898ms)
+✔ the library decodes real managed preparations and rejects inconsistent recovery choices (0.933229ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 29
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6713.249398
+
+✖ failing tests:
+
+test at tests/journeyMessages.test.mjs:82:1
+✖ literal Python business error codes remain covered without importing or executing the worker (410.325258ms)
+  AssertionError [ERR_ASSERTION]: review_context_conflict
+      at TestContext.<anonymous> (file:///home/legoussejerome/dev/clones/Acier-corten-app/desktop/tests/journeyMessages.test.mjs:92:59)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

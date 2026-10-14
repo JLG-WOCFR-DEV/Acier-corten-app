@@ -1,0 +1,30 @@
+✔ a project creates an independent editable copy (0.809994ms)
+✔ a late response for A cannot replace the selected B (0.173088ms)
+✔ edits made during saving survive the new recorded snapshot and stay unsaved (0.166606ms)
+✔ a new project loading cannot discard edits made in the current copy (0.138443ms)
+✔ explicit saving without a later edit adopts the saved configuration (0.162849ms)
+✔ a sidecar snapshot refreshes recorded metadata and preserves an already unsaved copy (0.724502ms)
+✔ a sidecar refresh cannot rebase a local edit onto changed physical data or a different project (0.169922ms)
+✔ a sidecar refresh preserves edits made during the request and adopts the saved copy when none exists (0.182776ms)
+✔ a native mutation carries the context of its loaded project without changing domain settings (44.705931ms)
+✔ 72 operation contracts cover the real dispatcher; 66 operations decode real responses without JSON changes (60.899377ms)
+✔ damaged receipt recovery decodes real choices and refuses contradictions before IPC (2.006411ms)
+✔ real project journal bindings remain lossless and reject incompatible epochs and identities (1.380505ms)
+✔ restoration and workshop save carry fresh review bindings rather than an inferred approval (0.856562ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (21.979448ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (37.248092ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (3.841197ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (1.600582ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (0.813751ms)
+✔ interrupted native commands decode recovery choices and reject malformed flags (2.019196ms)
+✔ journal repair contracts expose explicit copies and reject invalid choices or contexts (0.464781ms)
+✔ creation receipts expose explicit finish and preservation choices without a rerun mode (0.445835ms)
+✔ the library decodes real managed preparations and rejects inconsistent recovery choices (0.894475ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6076.686484

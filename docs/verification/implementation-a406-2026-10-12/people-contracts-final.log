@@ -1,0 +1,12 @@
+✔ declared names and second reviews decode real snapshots while rename preserves author identity (25.460873ms)
+✔ review history preserves withdrawn decisions and dates without granting export authority (0.758868ms)
+✔ identity and action requests are strict before IPC (3.044198ms)
+✔ contradictory current reviewer flags and duplicate identity IDs fail closed (3.792576ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 357.587099

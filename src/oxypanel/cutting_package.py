@@ -23,14 +23,31 @@ def inspect_package(path):
         with zipfile.ZipFile(path) as archive:
             infos=archive.infolist()
             names=[item.filename for item in infos]
-            if (len(names)>100 or len(names)!=len(set(names)) or 'manifest.json' not in names
-                    or sum(item.file_size for item in infos)>100_000_000
+            if (len(names)>121 or len(names)!=len(set(names)) or 'manifest.json' not in names
+                    or sum(item.file_size for item in infos)>120_000_000
                     or any(item.file_size>20_000_000 for item in infos)
                     or any(PurePosixPath(name).is_absolute() or '..' in PurePosixPath(name).parts or '\\' in name for name in names)):
                 raise ValueError('Inventaire incompatible')
             manifest=json.loads(archive.read('manifest.json'))
-            if not isinstance(manifest,dict) or type(manifest.get('schema_version')) is not int or manifest.get('schema_version')!=1 or manifest.get('kind')!='CuttingReviewPackage':
+            if isinstance(manifest,dict) and manifest.get('purpose')=='preindustrial_validated_by_user':
+                from .workshop_package import inspect_manifest
+                return inspect_manifest(path)
+            if len(names)>100 or sum(item.file_size for item in infos)>100_000_000:
+                raise ValueError('Inventaire historique incompatible')
+            if not isinstance(manifest,dict) or type(manifest.get('schema_version')) is not int or manifest.get('schema_version') not in (1,2) or manifest.get('kind')!='CuttingReviewPackage':
                 raise ValueError('Manifest incompatible')
+            if manifest.get('purpose')!='review_and_quote_not_manufacturing_authorization':
+                raise ValueError('Objet de paquet incompatible')
+            if manifest['schema_version']==2:
+                quantities=manifest['quantities_by_panel']
+                panels=manifest['panels']
+                if (not isinstance(quantities,list) or not 1<=len(quantities)<=3
+                        or any(type(q) is not int or not 1<=q<=10000 for q in quantities)
+                        or not isinstance(panels,list) or len(panels)!=len(quantities)
+                        or any(not isinstance(p,dict) or type(p.get('panel')) is not int or p['panel']!=i+1
+                               or type(p.get('quantity')) is not int or p['quantity']!=quantities[i] for i,p in enumerate(panels))
+                        or manifest.get('quantity_per_panel')!=(quantities[0] if len(set(quantities))==1 else None)):
+                    raise ValueError('Quantités incompatibles')
             files=manifest['files']
             if not isinstance(files,dict) or not files or any(not isinstance(value,dict) or type(value.get('bytes')) is not int or value['bytes']<0 or not isinstance(value.get('sha256'),str) or len(value['sha256'])!=64 for value in files.values()):
                 raise ValueError('Empreintes incompatibles')
@@ -41,15 +58,24 @@ def inspect_package(path):
                 if len(value)!=expected['bytes'] or hashlib.sha256(value).hexdigest()!=expected['sha256']:
                     raise ValueError('Empreinte incorrecte : '+name)
             return manifest
+    except InputError:
+        raise
     except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, RuntimeError) as error:
         raise InputError('Archive atelier illisible ou modifiée : '+str(error)) from error
 
 
-def export_package(root, destination, expected_revision, quantity=1):
-    if type(quantity) is not int or not 1<=quantity<=999:
+def export_package(root, destination, expected_revision, quantity=1, quantities=None):
+    if quantities is None and (type(quantity) is not int or not 1<=quantity<=999):
         raise InputError('Quantité par panneau : entier de 1 à 999 requis.')
     with projects.project_writer(root):
         root, project=projects.load(root)
+        if quantities is not None:
+            from .dossier_inputs import describe
+            state=describe(root,project)
+            if (not isinstance(quantities,list) or any(type(q) is not int for q in quantities)
+                    or state['quantity_state']!='current' or quantities!=state['inputs']['quantities']['values']):
+                raise InputError('Les quantités ont changé. Enregistrez-les avant l’export.',code='dossier_conflict')
+            quantity=quantities[0] if len(set(quantities))==1 else None
         revision, folder, report=projects.active(root,project)
         if expected_revision!=revision['id']:
             raise InputError('La révision a changé : relancez l’export du dossier atelier.')
@@ -94,17 +120,18 @@ def export_package(root, destination, expected_revision, quantity=1):
                 files['cutting-brief.json']=value
             files['workshop-profile.json']=encoded(profile)
             settings=project['settings']
-            panels=[{'panel':p['index'],'quantity':quantity,'width_mm':settings['panel_width_mm'],
+            panels=[{'panel':p['index'],'quantity':quantities[p['index']-1] if quantities is not None else quantity,'width_mm':settings['panel_width_mm'],
                      'height_mm':settings['panel_height_mm'],'thickness_mm':settings['thickness_mm'],
                      'geometry_status':p['geometry_status'],'manufacturing_status':p['manufacturing_status'],
                      'metrics':p['metrics'],'findings':p['findings']} for p in report['panels']]
             supplier=profile['profile']['name'] or (brief['spec']['supplier'] if brief else 'Atelier à renseigner')
             material=brief['spec']['material'] if brief else profile['profile']['rules']['material']['value'] or 'Matière à confirmer'
-            manifest={'schema_version':1,'kind':'CuttingReviewPackage',
+            manifest={'schema_version':2 if quantities is not None else 1,'kind':'CuttingReviewPackage',
                       'purpose':'review_and_quote_not_manufacturing_authorization',
                       'revision':revision['id'],'project_name':project['name'],
                       'supplier':supplier,'material':material,'quantity_per_panel':quantity,
                       'panels':panels,'rereads':rereads,'workshop_status':profile['status']}
+            if quantities is not None:manifest['quantities_by_panel']=quantities
             files['index.html']=index_html(manifest).encode()
             manifest['files']={name:{'sha256':hashlib.sha256(value).hexdigest(),'bytes':len(value)} for name,value in files.items()}
             with tempfile.NamedTemporaryFile(prefix='.acier-atelier-',suffix='.zip',dir=target.parent,delete=False) as stream:
@@ -116,7 +143,8 @@ def export_package(root, destination, expected_revision, quantity=1):
             if encoded(inspect_package(temporary))!=encoded(manifest):raise InputError('Relecture de l’archive incohérente.')
             os.link(temporary,target)
             return {'file':str(target),'revision':revision['id'],'sha256':file_digest(target),
-                    'panels':len(panels),'quantity_per_panel':quantity,'archive_verified':True}
+                    'panels':len(panels),'quantity_per_panel':quantity,'archive_verified':True,
+                    **({'quantities_by_panel':quantities} if quantities is not None else {})}
         except OSError as error:
             raise InputError(f'Export atelier interrompu : {error}. Aucun fichier existant remplacé.') from error
         finally:

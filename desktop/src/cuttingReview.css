@@ -1,0 +1,70 @@
+.cutting-review-entry {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.cutting-review-dialog {
+  width: min(54rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1.2rem;
+  background: var(--surface-raised);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+.cutting-review-dialog::backdrop {
+  background: #0008;
+}
+.cutting-review-dialog > header,
+.cutting-review-dialog > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.cutting-review-dialog h2 {
+  margin: 0;
+}
+.cutting-review-panels {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.cutting-review-panels > section {
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+.cutting-review-item {
+  display: flex;
+  align-items: start;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.6rem 0;
+}
+.cutting-review-item label {
+  display: flex;
+  flex: 1 1 14rem;
+  align-items: start;
+  gap: 0.5rem;
+  min-width: 0;
+  cursor: pointer;
+}
+.cutting-review-item input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.15rem 0;
+  flex: 0 0 auto;
+}
+.cutting-review-item label span {
+  overflow-wrap: anywhere;
+}
+.cutting-review-item small {
+  display: block;
+  color: var(--text-secondary);
+}
+.cutting-review-item details {
+  flex-basis: 100%;
+}

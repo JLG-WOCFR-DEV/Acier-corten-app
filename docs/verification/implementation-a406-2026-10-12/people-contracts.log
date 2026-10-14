@@ -1,0 +1,21 @@
+✔ a project creates an independent editable copy (0.832307ms)
+✔ a late response for A cannot replace the selected B (0.162097ms)
+✔ edits made during saving survive the new recorded snapshot and stay unsaved (0.160213ms)
+✔ a new project loading cannot discard edits made in the current copy (0.133743ms)
+✔ explicit saving without a later edit adopts the saved configuration (0.159191ms)
+✔ a sidecar snapshot refreshes recorded metadata and preserves an already unsaved copy (0.697822ms)
+✔ a sidecar refresh cannot rebase a local edit onto changed physical data or a different project (0.160064ms)
+✔ a sidecar refresh preserves edits made during the request and adopts the saved copy when none exists (0.688114ms)
+✔ a native mutation carries the context of its loaded project without changing domain settings (43.768057ms)
+✔ declared names and second reviews decode real snapshots while rename preserves author identity (22.047563ms)
+✔ review history preserves withdrawn decisions and dates without granting export authority (0.692382ms)
+✔ identity and action requests are strict before IPC (3.059197ms)
+✔ contradictory current reviewer flags and duplicate identity IDs fail closed (3.332394ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 473.27917

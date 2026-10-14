@@ -125,9 +125,9 @@ export default function BendingStudyForm({
             La source couvre cette nuance, épaisseur, orientation, angle, procédé et séquence.
           </label>
           <p>
-            Les minima sont facultatifs. Reconfirmez leur portée après un changement de cas ou une réouverture. Le rayon
-            du poinçon et le rayon intérieur cible sont deux valeurs distinctes. Une distance axe/bord ne décrit pas
-            l’aile utile d’un panneau ajouré.
+            Les minima sont facultatifs. Reconfirmez leur portée après un changement de cas. Le rayon du poinçon et le
+            rayon intérieur cible sont deux valeurs distinctes. Une distance axe/bord ne décrit pas l’aile utile d’un
+            panneau ajouré.
           </p>
         </fieldset>
       </div>

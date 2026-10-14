@@ -1,0 +1,12 @@
+
+> acier-corten-desktop@0.1.0 dev
+> vite --host 127.0.0.1 --port 5199 --strictPort
+
+
+  VITE v8.3.0  ready in 168 ms
+
+  ➜  Local:   http://127.0.0.1:5199/
+2:55:51 PM [vite] (client) [console.error] Encountered two children with the same key, `/tmp/acier-dossier-checklist-ui-um41ivfc/empty/project`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+2:56:03 PM [vite] (client) [console.error] Encountered two children with the same key, `/tmp/acier-dossier-checklist-ui-um41ivfc/empty/project`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+2:56:03 PM [vite] (client) [console.error] Encountered two children with the same key, `/tmp/acier-dossier-checklist-ui-um41ivfc/empty/project`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+2:56:28 PM [vite] (client) [console.error] Encountered two children with the same key, `/tmp/acier-dossier-checklist-ui-um41ivfc/empty/project`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.

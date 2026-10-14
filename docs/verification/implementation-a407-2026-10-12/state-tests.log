@@ -1,0 +1,69 @@
+F...F....                                                                [100%]
+=================================== FAILURES ===================================
+______ test_snapshots_and_dispatch_are_readonly_and_explain_both_reviews _______
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-136/test_snapshots_and_dispatch_ar0/project')
+
+    def test_snapshots_and_dispatch_are_readonly_and_explain_both_reviews(root):
+        before = files(root)
+        snapshot = dispatch({"operation": "open_project", "path": str(root)})
+        assert snapshot["review_projection_version"] == 1
+        assert "identity_required" in check(snapshot["cutting_review"], "cutting", "missing")["codes"]
+        check(snapshot["dossier_review"], "dossier", "blocked")
+        assert files(root) == before
+        prepare(root)
+        current = examine_all(root)
+        assert check(current, "dossier", "reviewing")["codes"] == ["ready_to_confirm"]
+        result = dossier.accept(root, *expected(current))
+        check(result["cutting_review"], "cutting", "accepted")
+        check(result["dossier_review"], "dossier", "accepted")
+        before = files(root)
+>       assert dispatch({"operation": "inspect_dossier_review", "path": str(root)}) == result["dossier_review"]
+E       AssertionError: assert {'review': {'...och': 5, ...}} == {'status': 'a...poch': 5, ...}
+E         
+E         Left contains 1 more item:
+E         {'review': {'author': {'action': 'author',
+E                                'actor_id': 'actor-8ef13157eb5646ff867fba18434e7116',
+E                                'authorizes_export': False,
+E                                'created_utc': '2026-10-12T14:02:29.001095+00:00',
+E                                'declared_name': 'Auteur de recette',...
+E         
+E         ...Full output truncated (304 lines hidden), use '-vv' to show
+
+tests/test_review_states.py:51: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"event": "progress", "data": {"stage": "open_project", "message": "Traitement : open_project"}}
+{"event": "progress", "data": {"stage": "inspect_dossier_review", "message": "Traitement : inspect_dossier_review"}}
+______ test_external_mutations_close_both_reviews_without_repair[source] _______
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-136/test_external_mutations_close_1/project')
+damage = 'source'
+
+    @pytest.mark.parametrize("damage", ["project", "source", "event"])
+    def test_external_mutations_close_both_reviews_without_repair(root, damage):
+        accepted(root)
+        if damage == "project":
+            p = root / "project.json"
+            p.write_text(p.read_text() + " ")
+        elif damage == "source":
+            project = projects.load(root)[1]
+            p = root / project["source"]["path"]
+            p.write_text(p.read_text() + " ")
+        else:
+            p = sorted((root / journal.FOLDER / "events").glob("*.json"))[-1]
+            p.write_text("broken")
+        before = files(root)
+        for scope, engine in [("cutting", cutting), ("dossier", dossier)]:
+            value = engine.describe(root)
+            diag = check(value, scope, "blocked")
+>           assert diag["journal"]["state"] == ("unreadable" if damage == "event" else "inconsistent")
+E           AssertionError: assert 'current' == 'inconsistent'
+E             
+E             - inconsistent
+E             + current
+
+tests/test_review_states.py:103: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_review_states.py::test_snapshots_and_dispatch_are_readonly_and_explain_both_reviews
+FAILED tests/test_review_states.py::test_external_mutations_close_both_reviews_without_repair[source]
+2 failed, 7 passed in 18.43s

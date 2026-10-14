@@ -1,0 +1,43 @@
+✔ raster conversion failures keep engine details secondary and suggest a usable import action (1.24023ms)
+✔ worker envelope and legacy failures retain original cause without executing its content (0.199147ms)
+✔ import failures and explicit recovery retain distinct guidance (0.367887ms)
+✔ availability failures remain distinct and do not request automatic solver substitution (0.271534ms)
+✔ run diagnostics prioritize integrity and the verified execution state (0.247469ms)
+✔ structured mechanical failures keep causes distinct and never override integrity or success (0.278738ms)
+✔ internal and transport errors guide verification without claiming rollback (0.239474ms)
+✔ an Error wrapping a worker envelope keeps its code and action metadata (0.139084ms)
+✔ cancellation of a write never masquerades as a completed calculation or a rollback (0.203946ms)
+✔ typed contract errors keep the default protocol code for direct rendering (0.35351ms)
+✔ legacy source-change errors give a file recovery action instead of contour advice (0.172136ms)
+✔ bending binding follows applied geometry and preserves the saved row (1.236262ms)
+✔ real saved and imported bending snapshots decode without qualifying material (16.255066ms)
+✔ numeric profile upgrade preserves original and revokes old numeric confirmations (0.669488ms)
+✔ numeric workshop contracts retain provenance and refuse impossible units or confirmation (5.217485ms)
+✔ saved quantities and archived local copy survive Effect without loss (17.171071ms)
+✔ quantities reject units, fractions, booleans, future schema, missing and contradictory states (5.34167ms)
+✔ per-panel exports and migration payloads refuse malformed values (2.362987ms)
+✔ 74 operation contracts cover the real dispatcher; 68 operations decode real responses without JSON changes (59.431344ms)
+✔ damaged receipt recovery decodes real choices and refuses contradictions before IPC (1.80509ms)
+✔ cutting examination and accepted API fixtures remain bound and never authorize export (2.777773ms)
+✔ cutting mutations reject incomplete review bindings and nonboolean examination before IPC (0.515907ms)
+✔ real project journal bindings remain lossless and reject incompatible epochs and identities (1.159837ms)
+✔ restoration and workshop save carry fresh review bindings rather than an inferred approval (0.738699ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (21.765165ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (34.74248ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (4.583644ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (1.53597ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (0.642197ms)
+✔ interrupted native commands decode recovery choices and reject malformed flags (1.775834ms)
+✔ journal repair contracts expose explicit copies and reject invalid choices or contexts (0.412291ms)
+✔ creation receipts expose explicit finish and preservation choices without a rerun mode (0.409987ms)
+✔ the library decodes real managed preparations and rejects inconsistent recovery choices (0.852585ms)
+✔ editing a rule revokes its confirmation without changing the stored profile (0.710346ms)
+✔ draft keeps its exact base and rejects incompatible fields before restoration (1.011706ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5929.04282

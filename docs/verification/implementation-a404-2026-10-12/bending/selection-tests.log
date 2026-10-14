@@ -1,0 +1,13 @@
+✔ bending binding follows applied geometry and preserves the saved row (1.047886ms)
+✔ real saved and imported bending snapshots decode without qualifying material (13.212479ms)
+✔ numeric profile upgrade preserves original and revokes old numeric confirmations (0.617489ms)
+✔ numeric workshop contracts retain provenance and refuse impossible units or confirmation (3.981002ms)
+✔ quantity, review and profile metadata do not remount 3D, while physical changes do (1.350017ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 320.156379

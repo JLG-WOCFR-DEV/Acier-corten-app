@@ -1,0 +1,55 @@
+
+> acier-corten-desktop@0.1.0 dev
+> vite --host 127.0.0.1 --port 5199
+
+
+  VITE v8.3.0  ready in 164 ms
+
+  ➜  Local:   http://127.0.0.1:5199/
+1:56:06 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = yes, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+1:56:06 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = yes, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+1:56:06 PM [vite] (client) [console.error] THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.
+1:57:34 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = yes, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+1:57:34 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = yes, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+1:57:34 PM [vite] (client) [console.error] THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.
+1:58:21 PM [vite] (client) hmr update /src/WorkshopProfile.tsx, /src/theme/atelier.css
+1:58:21 PM [vite] (client) hmr update /src/BendingStudyForm.tsx, /src/theme/atelier.css
+1:58:21 PM [vite] (client) hmr update /tests/dossierBending.fixture.tsx, /src/theme/atelier.css
+1:58:21 PM [vite] (client) [console.error] You are calling ReactDOMClient.createRoot() on a container that has already been passed to createRoot() before. Instead, call root.render() on the existing root instead if you want to update it.
+1:58:21 PM [vite] (client) hmr invalidate /tests/dossierBending.fixture.tsx Could not Fast Refresh ("true" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+1:58:21 PM [vite] (client) page reload tests/dossierBending.fixture.tsx
+1:58:21 PM [vite] (client) [Unhandled error] NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.
+ > removeChildFromContainer node_modules/react-dom/cjs/react-dom-client.development.js:23987:8
+ > runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:1045:29
+ > commitDeletionEffectsOnFiber node_modules/react-dom/cjs/react-dom-client.development.js:15499:16
+ > recursivelyTraverseDeletionEffects node_modules/react-dom/cjs/react-dom-client.development.js:15409:8
+ > commitDeletionEffectsOnFiber node_modules/react-dom/cjs/react-dom-client.development.js:15573:10
+ > recursivelyTraverseMutationEffects node_modules/react-dom/cjs/react-dom-client.development.js:15773:10
+ > commitMutationEffectsOnFiber node_modules/react-dom/cjs/react-dom-client.development.js:16111:10
+ > flushMutationEffects node_modules/react-dom/cjs/react-dom-client.development.js:19680:12
+ > commitRoot node_modules/react-dom/cjs/react-dom-client.development.js:19605:11
+ > completeRoot node_modules/react-dom/cjs/react-dom-client.development.js:19509:8
+
+1:58:21 PM [vite] (client) [console.warn] An error occurred in the <main> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+1:58:21 PM [vite] (client) hmr update /src/BendingStudyForm.tsx, /src/theme/atelier.css
+1:58:21 PM [vite] (client) hmr update /tests/dossierBending.fixture.tsx, /src/theme/atelier.css
+1:58:22 PM [vite] (client) [console.error] You are calling ReactDOMClient.createRoot() on a container that has already been passed to createRoot() before. Instead, call root.render() on the existing root instead if you want to update it.
+1:58:22 PM [vite] (client) hmr invalidate /tests/dossierBending.fixture.tsx Could not Fast Refresh ("true" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+1:58:22 PM [vite] (client) page reload tests/dossierBending.fixture.tsx
+2:00:01 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = yes, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+2:00:01 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = yes, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+2:00:01 PM [vite] (client) [console.error] THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.
+2:01:26 PM [vite] (client) hmr update /src/WorkshopProfile.tsx, /src/theme/atelier.css
+2:01:44 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = yes, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+2:01:44 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = yes, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+2:01:44 PM [vite] (client) [console.error] THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.
+2:02:39 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = yes, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+2:02:39 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = yes, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+2:02:39 PM [vite] (client) [console.error] THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.
+2:03:11 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = yes, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+2:03:11 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = yes, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+2:03:11 PM [vite] (client) [console.error] THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.

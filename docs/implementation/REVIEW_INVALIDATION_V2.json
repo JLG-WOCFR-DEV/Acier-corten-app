@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "kind": "ReviewInvalidationMatrix",
+  "matrix_version": 2,
+  "context_schema_version": 1,
+  "rules": [
+    {
+      "change": "source_or_import_contract",
+      "cutting": true,
+      "dossier": true
+    },
+    {
+      "change": "settings_raster_cleanup_framing_or_brief",
+      "cutting": true,
+      "dossier": true
+    },
+    {
+      "change": "revision_or_any_panel_geometry",
+      "cutting": true,
+      "dossier": true
+    },
+    {
+      "change": "control_versions_metrics_status_or_dxf_roundtrip",
+      "cutting": true,
+      "dossier": true
+    },
+    {
+      "change": "observations_code_severity_text_or_position",
+      "cutting": true,
+      "dossier": true
+    },
+    {
+      "change": "material_except_density_or_thickness",
+      "cutting": false,
+      "dossier": true
+    },
+    {
+      "change": "material_density_or_thickness",
+      "cutting": true,
+      "dossier": true
+    },
+    {
+      "change": "workshop_profile",
+      "cutting": false,
+      "dossier": true
+    },
+    {
+      "change": "per_panel_quantities",
+      "cutting": false,
+      "dossier": true
+    },
+    {
+      "change": "camera_theme_hdpi_selection_zoom",
+      "cutting": false,
+      "dossier": false
+    },
+    {
+      "change": "project_name_timestamp_or_root_location",
+      "cutting": false,
+      "dossier": false
+    },
+    {
+      "change": "declared_bending_scope_or_current_bending_inputs",
+      "cutting": false,
+      "dossier": true
+    },
+    {
+      "change": "selected_report_identity_case_or_artifacts",
+      "cutting": false,
+      "dossier": true
+    },
+    {
+      "change": "mechanical_configuration_when_report_selected",
+      "cutting": false,
+      "dossier": true
+    },
+    {
+      "change": "cutting_review_decision_or_revocation",
+      "cutting": false,
+      "dossier": true
+    }
+  ],
+  "closed_states": [
+    "missing",
+    "future",
+    "rejected",
+    "revoked",
+    "stale",
+    "invalid",
+    "blocked"
+  ],
+  "export_authority": false,
+  "restore_rule": "A matching content context cannot reactivate an approval. A4.02 must verify journal epoch/sequence and revocation after restore or undo/redo.",
+  "extension_rule": "Dossier context matrix 2 binds declared pieces, required bending inputs, selected report identities/artifacts and the current cutting decision. Cutting contexts retain matrix 1. Historical matrix 1 dossier content bindings never become current matrix 2 decisions.",
+  "scope": "dossier",
+  "cutting_matrix_version": 1
+}

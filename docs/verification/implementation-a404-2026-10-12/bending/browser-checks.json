@@ -1,0 +1,255 @@
+{
+  "localNotAutomaticallyRestored": true,
+  "savedRequest": {
+    "operation": "save_dossier_inputs",
+    "path": "/tmp/acier-bending-dossier-ui-uk48kp6l/project",
+    "expected_dossier_sha256": "3dcb5300a37f98d1976a314b5ef062ea2ed82ff786f90c7d25cf0fccd08ad649",
+    "inputs": {
+      "schema_version": 1,
+      "kind": "DossierInputs",
+      "quantities": null,
+      "bending": [
+        {
+          "panel": 1,
+          "revision_id": "revision-007dfdc975bc",
+          "geometry_sha256": "33ef4a7a7328f5d8459f9ef744a570ee0af3edb8363f1eb3e6769bbb9ce0c656",
+          "dimensions": {
+            "width_mm": 200,
+            "height_mm": 310,
+            "thickness_mm": 3,
+            "unit": "mm"
+          },
+          "spec": {
+            "axis": "vertical",
+            "positionMm": 100,
+            "angleDeg": 90,
+            "radiusMm": 6
+          },
+          "repeat": false,
+          "study": {
+            "grade": "S355 recette",
+            "deliveryState": "",
+            "certificate": "",
+            "rolling": "unknown",
+            "edges": "",
+            "curveSource": "",
+            "cyclicSource": "",
+            "damageSource": "",
+            "method": "unknown",
+            "dieOpeningMm": null,
+            "punchRadiusMm": null,
+            "toolSource": "",
+            "minRadiusMm": null,
+            "minFlangeMm": null,
+            "limitSource": "",
+            "limitsApplicable": false,
+            "materialCurve": null
+          }
+        }
+      ],
+      "imports": []
+    }
+  },
+  "saveStatus": true,
+  "reopenedGrade": "S355 recette",
+  "migration": {
+    "request": {
+      "operation": "save_dossier_inputs",
+      "path": "/tmp/acier-bending-dossier-ui-uk48kp6l/project",
+      "expected_dossier_sha256": "afeaeb9e8435491a639dab60047fedf87d95f127f5651914301f8138d2a55a43",
+      "inputs": {
+        "bending": [
+          {
+            "panel": 1,
+            "revision_id": "revision-007dfdc975bc",
+            "geometry_sha256": "33ef4a7a7328f5d8459f9ef744a570ee0af3edb8363f1eb3e6769bbb9ce0c656",
+            "dimensions": {
+              "width_mm": 200,
+              "height_mm": 310,
+              "thickness_mm": 3,
+              "unit": "mm"
+            },
+            "spec": {
+              "angleDeg": 90,
+              "axis": "vertical",
+              "positionMm": 100,
+              "radiusMm": 6
+            },
+            "repeat": false,
+            "study": {
+              "grade": "S355 local",
+              "deliveryState": "",
+              "certificate": "",
+              "rolling": "unknown",
+              "edges": "",
+              "curveSource": "",
+              "cyclicSource": "",
+              "damageSource": "",
+              "method": "unknown",
+              "dieOpeningMm": null,
+              "punchRadiusMm": null,
+              "toolSource": "",
+              "minRadiusMm": 6,
+              "minFlangeMm": null,
+              "limitSource": "Déclaration de recette",
+              "limitsApplicable": false,
+              "materialCurve": null
+            }
+          }
+        ],
+        "imports": [],
+        "kind": "DossierInputs",
+        "quantities": null,
+        "schema_version": 1
+      },
+      "local_copy": {
+        "kind": "bending",
+        "panel": 1,
+        "key": "oxypanel:bending-study:v1:[\"revision-007dfdc975bc\",1,200,310,3]",
+        "raw": "{\"schema_version\": 2, \"kind\": \"BendingStudyDraft\", \"study\": {\"grade\": \"S355 local\", \"deliveryState\": \"\", \"certificate\": \"\", \"edges\": \"\", \"curveSource\": \"\", \"cyclicSource\": \"\", \"damageSource\": \"\", \"toolSource\": \"\", \"limitSource\": \"Déclaration de recette\", \"dieOpeningMm\": null, \"punchRadiusMm\": null, \"minRadiusMm\": 6, \"minFlangeMm\": null, \"rolling\": \"unknown\", \"method\": \"unknown\", \"limitsApplicable\": true, \"materialCurve\": null}}"
+      }
+    },
+    "raw": "{\"schema_version\": 2, \"kind\": \"BendingStudyDraft\", \"study\": {\"grade\": \"S355 local\", \"deliveryState\": \"\", \"certificate\": \"\", \"edges\": \"\", \"curveSource\": \"\", \"cyclicSource\": \"\", \"damageSource\": \"\", \"toolSource\": \"\", \"limitSource\": \"Déclaration de recette\", \"dieOpeningMm\": null, \"punchRadiusMm\": null, \"minRadiusMm\": 6, \"minFlangeMm\": null, \"rolling\": \"unknown\", \"method\": \"unknown\", \"limitsApplicable\": true, \"materialCurve\": null}}",
+    "grade": "S355 local",
+    "limitsApplicable": false
+  },
+  "numericRequest": {
+    "operation": "save_workshop_profile",
+    "path": "/tmp/acier-bending-dossier-ui-uk48kp6l/project",
+    "expected": "25b5fa78b325336248c61f09ae70fc5fe48c4c7bdaaf12036b1608bc0651ee54",
+    "profile": {
+      "schema_version": 3,
+      "kind": "WorkshopProfile",
+      "revision": 0,
+      "name": "",
+      "rules": {
+        "material": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional",
+          "measurement": null
+        },
+        "thicknesses": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional",
+          "measurement": null
+        },
+        "dxf": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional",
+          "measurement": null
+        },
+        "bridges": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional",
+          "measurement": {
+            "unit": "mm",
+            "value": 8
+          }
+        },
+        "holes": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional",
+          "measurement": null
+        },
+        "borders": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional",
+          "measurement": null
+        },
+        "tolerance": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional",
+          "measurement": null
+        },
+        "finish": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional",
+          "measurement": null
+        },
+        "handling": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional",
+          "measurement": null
+        },
+        "quantities": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional",
+          "measurement": null
+        }
+      }
+    }
+  },
+  "numericUnconfirmed": true,
+  "partialRangeSaveBlocked": true,
+  "invertedRangeSaveBlocked": true,
+  "conflict": {
+    "grade": "Saisie conservée",
+    "saveBlocked": true
+  },
+  "escapeFocus": "Ouvrir le pliage",
+  "busyBlocked": true,
+  "unsavedBlocked": true,
+  "workshopRecovery": {
+    "raw": "{\"base\":\"73248a29eb65f06d65632cf1d29ec1fa552d3a4ab41a75c8901a1efad231144d\",\"profile\":{\"schema_version\":3,\"kind\":\"WorkshopProfile\",\"revision\":1,\"name\":\"\",\"rules\":{\"material\":{\"value\":\"\",\"source\":\"\",\"date\":\"\",\"confirmed_by\":\"\",\"status\":\"provisional\",\"measurement\":null},\"thicknesses\":{\"value\":\"\",\"source\":\"\",\"date\":\"\",\"confirmed_by\":\"\",\"status\":\"provisional\",\"measurement\":{\"unit\":\"mm\",\"minimum\":6,\"maximum\":2}},\"dxf\":{\"value\":\"\",\"source\":\"\",\"date\":\"\",\"confirmed_by\":\"\",\"status\":\"provisional\",\"measurement\":null},\"bridges\":{\"value\":\"\",\"source\":\"\",\"date\":\"\",\"confirmed_by\":\"\",\"status\":\"provisional\",\"measurement\":{\"unit\":\"mm\",\"value\":8}},\"holes\":{\"value\":\"\",\"source\":\"\",\"date\":\"\",\"confirmed_by\":\"\",\"status\":\"provisional\",\"measurement\":null},\"borders\":{\"value\":\"\",\"source\":\"\",\"date\":\"\",\"confirmed_by\":\"\",\"status\":\"provisional\",\"measurement\":null},\"tolerance\":{\"value\":\"\",\"source\":\"\",\"date\":\"\",\"confirmed_by\":\"\",\"status\":\"provisional\",\"measurement\":null},\"finish\":{\"value\":\"\",\"source\":\"\",\"date\":\"\",\"confirmed_by\":\"\",\"status\":\"provisional\",\"measurement\":null},\"handling\":{\"value\":\"\",\"source\":\"\",\"date\":\"\",\"confirmed_by\":\"\",\"status\":\"provisional\",\"measurement\":null},\"quantities\":{\"value\":\"\",\"source\":\"\",\"date\":\"\",\"confirmed_by\":\"\",\"status\":\"provisional\",\"measurement\":null}}}}",
+    "saveBlocked": true
+  },
+  "hdpi4k": {
+    "dialogOverflow": false,
+    "documentOverflow": false,
+    "font": "26px",
+    "height": 2160,
+    "width": 3840
+  },
+  "profile4k": {
+    "dialogOverflow": false,
+    "documentOverflow": false,
+    "font": "26px",
+    "height": 2160,
+    "width": 3840
+  },
+  "hdpiSmall": {
+    "dialogOverflow": false,
+    "documentOverflow": false,
+    "font": "26px",
+    "height": 900,
+    "width": 700
+  },
+  "narrowSaveVisible": true,
+  "profileSmall": {
+    "dialogOverflow": false,
+    "documentOverflow": false,
+    "font": "26px",
+    "height": 900,
+    "width": 700
+  }
+}

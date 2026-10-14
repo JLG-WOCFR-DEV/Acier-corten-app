@@ -1,0 +1,46 @@
+.dossier-checklist {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+.dossier-checklist li {
+  display: flex;
+  align-items: start;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.dossier-checklist li > span:first-of-type {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dossier-checklist small {
+  display: block;
+  color: var(--text-secondary);
+}
+.dossier-choices {
+  margin-top: 1.2rem;
+}
+.dossier-choices fieldset {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  margin: 0.6rem 0;
+}
+.dossier-fold-choice {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+.dossier-fold-choice input {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+}
+.dossier-review-dialog .cutting-review-panels {
+  gap: 0.35rem;
+}

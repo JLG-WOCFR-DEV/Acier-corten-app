@@ -1,0 +1,94 @@
+
+> acier-corten-desktop@0.1.0 format:check
+> node scripts/format.mjs --check
+
+Checking formatting...
+[error] tests/reviewContext.test.mjs: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/plugins/babel.mjs' imported from /home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/index.mjs
+[error]     at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+[error]     at moduleResolve (node:internal/modules/esm/resolve:879:10)
+[error]     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+[error]     at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+[error]     at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+[error]     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+[error]     at #resolve (node:internal/modules/esm/loader:690:17)
+[error]     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+[error]     at node:internal/modules/esm/loader:639:32
+[error]     at TracingChannel.tracePromise (node:diagnostics_channel:538:22)
+[error] tests/projectRecovery.test.mjs: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/plugins/babel.mjs' imported from /home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/index.mjs
+[error]     at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+[error]     at moduleResolve (node:internal/modules/esm/resolve:879:10)
+[error]     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+[error]     at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+[error]     at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+[error]     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+[error]     at #resolve (node:internal/modules/esm/loader:690:17)
+[error]     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+[error]     at node:internal/modules/esm/loader:639:32
+[error]     at TracingChannel.tracePromise (node:diagnostics_channel:538:22)
+[error] tests/cuttingReviewSelection.test.mjs: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/plugins/babel.mjs' imported from /home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/index.mjs
+[error]     at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+[error]     at moduleResolve (node:internal/modules/esm/resolve:879:10)
+[error]     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+[error]     at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+[error]     at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+[error]     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+[error]     at #resolve (node:internal/modules/esm/loader:690:17)
+[error]     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+[error]     at node:internal/modules/esm/loader:639:32
+[error]     at TracingChannel.tracePromise (node:diagnostics_channel:538:22)
+[error] tests/bendingDossier.test.mjs: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/plugins/babel.mjs' imported from /home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/index.mjs
+[error]     at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+[error]     at moduleResolve (node:internal/modules/esm/resolve:879:10)
+[error]     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+[error]     at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+[error]     at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+[error]     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+[error]     at #resolve (node:internal/modules/esm/loader:690:17)
+[error]     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+[error]     at node:internal/modules/esm/loader:639:32
+[error]     at TracingChannel.tracePromise (node:diagnostics_channel:538:22)
+[error] tests/dossierInputs.test.mjs: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/plugins/babel.mjs' imported from /home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/index.mjs
+[error]     at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+[error]     at moduleResolve (node:internal/modules/esm/resolve:879:10)
+[error]     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+[error]     at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+[error]     at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+[error]     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+[error]     at #resolve (node:internal/modules/esm/loader:690:17)
+[error]     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+[error]     at node:internal/modules/esm/loader:639:32
+[error]     at TracingChannel.tracePromise (node:diagnostics_channel:538:22)
+[error] tests/dossierReview.test.mjs: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/plugins/babel.mjs' imported from /home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/index.mjs
+[error]     at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+[error]     at moduleResolve (node:internal/modules/esm/resolve:879:10)
+[error]     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+[error]     at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+[error]     at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+[error]     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+[error]     at #resolve (node:internal/modules/esm/loader:690:17)
+[error]     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+[error]     at node:internal/modules/esm/loader:639:32
+[error]     at TracingChannel.tracePromise (node:diagnostics_channel:538:22)
+[error] tests/journalTransport.test.mjs: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/plugins/babel.mjs' imported from /home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/index.mjs
+[error]     at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+[error]     at moduleResolve (node:internal/modules/esm/resolve:879:10)
+[error]     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+[error]     at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+[error]     at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+[error]     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+[error]     at #resolve (node:internal/modules/esm/loader:690:17)
+[error]     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+[error]     at node:internal/modules/esm/loader:639:32
+[error]     at TracingChannel.tracePromise (node:diagnostics_channel:538:22)
+[error] tests/projectSession.test.mjs: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/plugins/babel.mjs' imported from /home/legoussejerome/dev/clones/Acier-corten-app/desktop/node_modules/prettier/index.mjs
+[error]     at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+[error]     at moduleResolve (node:internal/modules/esm/resolve:879:10)
+[error]     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+[error]     at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+[error]     at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+[error]     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)
+[error]     at #resolve (node:internal/modules/esm/loader:690:17)
+[error]     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)
+[error]     at node:internal/modules/esm/loader:639:32
+[error]     at TracingChannel.tracePromise (node:diagnostics_channel:538:22)
+Error occurred when checking code style in 8 files.

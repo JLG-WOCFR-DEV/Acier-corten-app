@@ -1,0 +1,3031 @@
+{
+  "missing": {
+    "path": "/tmp/acier-dossier-ui-49wjji5w/project",
+    "project": {
+      "active_revision": "revision-cf7ca62a5ba4",
+      "created_utc": "2026-10-12T11:31:09.252252+00:00",
+      "dirty": false,
+      "history": [],
+      "import_origin": {
+        "kind": "ImportOrigin",
+        "metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 310.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "width": 620.0
+        },
+        "original": {
+          "bytes": 95,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "source.svg"
+        },
+        "schema_version": 1,
+        "sha256": "da220d100e03768ff7530503c2da6df195992858f04e15cde7d67100fd5c7633"
+      },
+      "kind": "AcierCortenProject",
+      "mechanical": {
+        "loads": {
+          "application": "unspecified",
+          "cycles": null,
+          "gravity_m_s2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pressure_MPa": 1e-05
+        },
+        "material": {
+          "E_MPa": 210000.0,
+          "density_kg_m3": 7850,
+          "name": "Acier élastique générique expérimental",
+          "poisson": 0.3,
+          "qualification": "experimental",
+          "yield_strength_MPa": null,
+          "yield_strength_source": null,
+          "yield_thickness_max_mm": null,
+          "yield_thickness_min_mm": null
+        },
+        "mesh": {
+          "algorithm": 6,
+          "levels": 3,
+          "local_size_mm": null,
+          "max_levels": 4,
+          "max_triangles": 200000,
+          "refine_distance_mm": 20.0,
+          "size_mm": 50,
+          "timeout_seconds": 120.0
+        },
+        "resources": {
+          "cpus": 2.0,
+          "memory_mb": 3072,
+          "timeout_seconds": 360.0
+        },
+        "support": "clamped_perimeter"
+      },
+      "name": "source",
+      "raster": {
+        "invert": false,
+        "threshold": 128
+      },
+      "review_journal": {
+        "epochs": {
+          "cutting": 2,
+          "dossier": 2
+        },
+        "intent_sequence": 3,
+        "journal_id": "journal-dd8e5ad518d04281bc24b586eeacb9a9",
+        "kind": "ReviewJournalBinding",
+        "schema_version": 1,
+        "transaction_id": "tx-dcbc49c2e18c4b1bbaff9af33bd98fca"
+      },
+      "revisions": [
+        {
+          "created_utc": "2026-10-12T11:31:09.304506+00:00",
+          "directory": "revisions/revision-cf7ca62a5ba4",
+          "id": "revision-cf7ca62a5ba4",
+          "raster": {
+            "invert": false,
+            "threshold": 128
+          },
+          "report_sha256": "e43b937e1e4a2a976d4a2041fedf1f1baf1ae8df483d84341c44de19f65a71d0",
+          "settings": {
+            "density_kg_m3": 7850,
+            "gap_mm": 10,
+            "hole_alert_mm": 3,
+            "ligament_alert_mm": 8,
+            "panel_height_mm": 310,
+            "panel_width_mm": 200,
+            "panels": 3,
+            "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+            "thickness_mm": 3,
+            "tolerance_mm": 0.15
+          },
+          "source_sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+        }
+      ],
+      "schema_version": 1,
+      "settings": {
+        "density_kg_m3": 7850,
+        "gap_mm": 10,
+        "hole_alert_mm": 3,
+        "ligament_alert_mm": 8,
+        "panel_height_mm": 310,
+        "panel_width_mm": 200,
+        "panels": 3,
+        "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+        "thickness_mm": 3,
+        "tolerance_mm": 0.15
+      },
+      "source": {
+        "original_name": "source.svg",
+        "path": "sources/original.svg",
+        "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+      },
+      "updated_utc": "2026-10-12T11:31:09.306930+00:00"
+    },
+    "panels": [
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 1,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-01.dxf",
+        "dxf_sha256": "3cb30f71e214b51eebfdd6ae293c017f3b1842022e1e1a46bb49a4d176432409",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-dossier-ui-49wjji5w/project/revisions/revision-cf7ca62a5ba4/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 2,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-02.dxf",
+        "dxf_sha256": "76c485ab71da27e0ce86c006a6220ffa604d9264feaf08c697cbcd928d65ec5c",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-dossier-ui-49wjji5w/project/revisions/revision-cf7ca62a5ba4/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 3,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-03.dxf",
+        "dxf_sha256": "690918e3d6d1b5e9133dcb7a4b7d476c7264a7b91fe3046b4f856c2724c495b4",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 200.000000000,0.000000000 L 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-dossier-ui-49wjji5w/project/revisions/revision-cf7ca62a5ba4/report.html"
+      }
+    ],
+    "runs": [],
+    "variant_studies": [],
+    "recipe": null,
+    "pending_save": null,
+    "settings_base_sha256": "dca993e33a47f21ea7897831392846b0b2afd1f80793e9a0b8bccb682587a6d1",
+    "settings_drafts": [],
+    "journal_context_sha256": "dee5776fb68b8c6d00dfedf7910e0b277a29e492acc91c36ba09f2bbac906519",
+    "pending_command": null,
+    "journal_recovery": null,
+    "cutting_review": {
+      "status": "missing",
+      "context": {
+        "bindings": {
+          "controls_sha256": "3c262769ec720a6b02612b19f37c4a10a0b9dcc7456633c6d73a6f89a4445fb8",
+          "geometry_sha256": "96afc94e3d22380d117dc80e28fd45f9953208f20c509064129ef93b67b7e11a",
+          "observations_sha256": "6a181acdfd1609f146f1f4902c4bc15f0d364915b663c857624bec1e3ad0cd48",
+          "panels": [
+            {
+              "dxf_sha256": "3cb30f71e214b51eebfdd6ae293c017f3b1842022e1e1a46bb49a4d176432409",
+              "panel": 1,
+              "svg_sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d",
+              "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+            },
+            {
+              "dxf_sha256": "76c485ab71da27e0ce86c006a6220ffa604d9264feaf08c697cbcd928d65ec5c",
+              "panel": 2,
+              "svg_sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d",
+              "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+            },
+            {
+              "dxf_sha256": "690918e3d6d1b5e9133dcb7a4b7d476c7264a7b91fe3046b4f856c2724c495b4",
+              "panel": 3,
+              "svg_sha256": "589079db652e74f35903a7a479df3ea11506466951078e81644d3d7e45a6fb4d",
+              "wkt_sha256": "7f52a6ed6e3f9c2600056cdb923e070a849217f82d348ac0fbb904313261071f"
+            }
+          ],
+          "parameters_sha256": "e68484011558a46f611042ac4c922f6139065fe2163536cd25e3b768dae7f130",
+          "report_sha256": "e43b937e1e4a2a976d4a2041fedf1f1baf1ae8df483d84341c44de19f65a71d0",
+          "revision_id": "revision-cf7ca62a5ba4",
+          "source_sha256": "896a6e6c4a5493707ff7f7473fb1fa8a35e1e410d0c10fdac110e2acc9dffa0e"
+        },
+        "geometry_eligible": true,
+        "kind": "ReviewContext",
+        "matrix_version": 1,
+        "reasons": [],
+        "schema_version": 1,
+        "scope": "cutting",
+        "context_sha256": "11f8b9878f4e151d3ae79bad2f180c1cd8ccf7cacf0a92a1a8cd7cd99d90bc19"
+      },
+      "journal_id": "journal-dd8e5ad518d04281bc24b586eeacb9a9",
+      "epoch": 2,
+      "items": [
+        {
+          "id": "panel:1",
+          "panel": 1,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        },
+        {
+          "id": "panel:2",
+          "panel": 2,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        },
+        {
+          "id": "panel:3",
+          "panel": 3,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        }
+      ],
+      "remaining": 3,
+      "can_accept": false,
+      "decision": null,
+      "reason": null,
+      "authorizes_export": false
+    },
+    "dossier_inputs": {
+      "inputs": {
+        "schema_version": 1,
+        "kind": "DossierInputs",
+        "quantities": null,
+        "bending": [],
+        "imports": []
+      },
+      "etag": "3dcb5300a37f98d1976a314b5ef062ea2ed82ff786f90c7d25cf0fccd08ad649",
+      "quantity_state": "missing",
+      "qualification_status": "not_evaluated"
+    },
+    "input_metadata": {
+      "status": "known",
+      "format": "svg",
+      "units": "svg_user_unit",
+      "width": 620.0,
+      "height": 310.0,
+      "viewport": [
+        0.0,
+        0.0,
+        620.0,
+        310.0
+      ],
+      "declared_width": null,
+      "declared_height": null,
+      "physical_size_from_file": null,
+      "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+    },
+    "import_history_state": {
+      "can_undo": false,
+      "can_redo": false
+    },
+    "source_import": {
+      "state": "current",
+      "revision_id": "revision-cf7ca62a5ba4",
+      "contract": {
+        "schema_version": 1,
+        "kind": "SourceImportContract",
+        "original": {
+          "bytes": 95,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+        },
+        "original_metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 310.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "width": 620.0
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "source.svg"
+        },
+        "input": {
+          "scope": "project",
+          "path": "sources/original.svg",
+          "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb",
+          "bytes": 95
+        },
+        "input_metadata": {
+          "status": "known",
+          "format": "svg",
+          "units": "svg_user_unit",
+          "width": 620.0,
+          "height": 310.0,
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "declared_width": null,
+          "declared_height": null,
+          "physical_size_from_file": null,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+        },
+        "input_version": {
+          "original_name": "source.svg",
+          "path": "sources/original.svg",
+          "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+        },
+        "normalized": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "6ffca9df588ef4f460c400d3e0412eae071db947f8faa94e3dbfbadeb40b5206",
+          "bytes": 255
+        },
+        "candidate": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "6ffca9df588ef4f460c400d3e0412eae071db947f8faa94e3dbfbadeb40b5206",
+          "bytes": 255
+        },
+        "physical": {
+          "units": "mm",
+          "width_mm": 620,
+          "height_mm": 310,
+          "panel_width_mm": 200,
+          "panels": 3,
+          "gap_mm": 10
+        },
+        "physical_mapping": {
+          "matrix": [
+            1.0,
+            0,
+            0,
+            1.0,
+            -0.0,
+            -0.0
+          ],
+          "inverse": [
+            1.0,
+            0,
+            0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "mm_per_unit": 1.0
+        },
+        "preprocessing": [],
+        "panel_windows": [
+          {
+            "panel": 1,
+            "bounds_mm": [
+              0,
+              0,
+              200,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "panel": 2,
+            "bounds_mm": [
+              210,
+              0,
+              410,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -210,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              210,
+              0
+            ]
+          },
+          {
+            "panel": 3,
+            "bounds_mm": [
+              420,
+              0,
+              620,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -420,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              420,
+              0
+            ]
+          }
+        ],
+        "gap_policy": "remove_from_master",
+        "gap_recovery": "candidate",
+        "context_sha256": "389ba806c379080526053870f095cf4a83383d28663bffb7fc94f88665972233",
+        "sha256": "a106e3a257d32f8b9b8971799df05a21cb0f48f241615975f1b92f8e5cfa7eab"
+      }
+    }
+  },
+  "saved": {
+    "path": "/tmp/acier-dossier-ui-49wjji5w/project",
+    "project": {
+      "active_revision": "revision-cf7ca62a5ba4",
+      "created_utc": "2026-10-12T11:31:09.252252+00:00",
+      "dirty": false,
+      "dossier": {
+        "bending": [],
+        "imports": [],
+        "kind": "DossierInputs",
+        "quantities": {
+          "panel_count": 3,
+          "unit": "piece",
+          "values": [
+            2,
+            4,
+            1
+          ]
+        },
+        "schema_version": 1
+      },
+      "history": [],
+      "import_origin": {
+        "kind": "ImportOrigin",
+        "metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 310.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "width": 620.0
+        },
+        "original": {
+          "bytes": 95,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "source.svg"
+        },
+        "schema_version": 1,
+        "sha256": "da220d100e03768ff7530503c2da6df195992858f04e15cde7d67100fd5c7633"
+      },
+      "kind": "AcierCortenProject",
+      "mechanical": {
+        "loads": {
+          "application": "unspecified",
+          "cycles": null,
+          "gravity_m_s2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pressure_MPa": 1e-05
+        },
+        "material": {
+          "E_MPa": 210000.0,
+          "density_kg_m3": 7850,
+          "name": "Acier élastique générique expérimental",
+          "poisson": 0.3,
+          "qualification": "experimental",
+          "yield_strength_MPa": null,
+          "yield_strength_source": null,
+          "yield_thickness_max_mm": null,
+          "yield_thickness_min_mm": null
+        },
+        "mesh": {
+          "algorithm": 6,
+          "levels": 3,
+          "local_size_mm": null,
+          "max_levels": 4,
+          "max_triangles": 200000,
+          "refine_distance_mm": 20.0,
+          "size_mm": 50,
+          "timeout_seconds": 120.0
+        },
+        "resources": {
+          "cpus": 2.0,
+          "memory_mb": 3072,
+          "timeout_seconds": 360.0
+        },
+        "support": "clamped_perimeter"
+      },
+      "name": "source",
+      "raster": {
+        "invert": false,
+        "threshold": 128
+      },
+      "review_journal": {
+        "epochs": {
+          "cutting": 2,
+          "dossier": 3
+        },
+        "intent_sequence": 5,
+        "journal_id": "journal-dd8e5ad518d04281bc24b586eeacb9a9",
+        "kind": "ReviewJournalBinding",
+        "schema_version": 1,
+        "transaction_id": "tx-ce87ad03f9ec42e9a85d37e5119c9a32"
+      },
+      "revisions": [
+        {
+          "created_utc": "2026-10-12T11:31:09.304506+00:00",
+          "directory": "revisions/revision-cf7ca62a5ba4",
+          "id": "revision-cf7ca62a5ba4",
+          "raster": {
+            "invert": false,
+            "threshold": 128
+          },
+          "report_sha256": "e43b937e1e4a2a976d4a2041fedf1f1baf1ae8df483d84341c44de19f65a71d0",
+          "settings": {
+            "density_kg_m3": 7850,
+            "gap_mm": 10,
+            "hole_alert_mm": 3,
+            "ligament_alert_mm": 8,
+            "panel_height_mm": 310,
+            "panel_width_mm": 200,
+            "panels": 3,
+            "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+            "thickness_mm": 3,
+            "tolerance_mm": 0.15
+          },
+          "source_sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+        }
+      ],
+      "schema_version": 1,
+      "settings": {
+        "density_kg_m3": 7850,
+        "gap_mm": 10,
+        "hole_alert_mm": 3,
+        "ligament_alert_mm": 8,
+        "panel_height_mm": 310,
+        "panel_width_mm": 200,
+        "panels": 3,
+        "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+        "thickness_mm": 3,
+        "tolerance_mm": 0.15
+      },
+      "source": {
+        "original_name": "source.svg",
+        "path": "sources/original.svg",
+        "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+      },
+      "updated_utc": "2026-10-12T11:31:09.336737+00:00"
+    },
+    "panels": [
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 1,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-01.dxf",
+        "dxf_sha256": "3cb30f71e214b51eebfdd6ae293c017f3b1842022e1e1a46bb49a4d176432409",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-dossier-ui-49wjji5w/project/revisions/revision-cf7ca62a5ba4/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 2,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-02.dxf",
+        "dxf_sha256": "76c485ab71da27e0ce86c006a6220ffa604d9264feaf08c697cbcd928d65ec5c",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-dossier-ui-49wjji5w/project/revisions/revision-cf7ca62a5ba4/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 3,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-03.dxf",
+        "dxf_sha256": "690918e3d6d1b5e9133dcb7a4b7d476c7264a7b91fe3046b4f856c2724c495b4",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 200.000000000,0.000000000 L 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-dossier-ui-49wjji5w/project/revisions/revision-cf7ca62a5ba4/report.html"
+      }
+    ],
+    "runs": [],
+    "variant_studies": [],
+    "recipe": null,
+    "pending_save": null,
+    "settings_base_sha256": "dca993e33a47f21ea7897831392846b0b2afd1f80793e9a0b8bccb682587a6d1",
+    "settings_drafts": [],
+    "journal_context_sha256": "d0c5ae5d495abcb5ad1bc9896d6694d2db1cf761a8474957a7947319464ec82a",
+    "pending_command": null,
+    "journal_recovery": null,
+    "cutting_review": {
+      "status": "missing",
+      "context": {
+        "bindings": {
+          "controls_sha256": "3c262769ec720a6b02612b19f37c4a10a0b9dcc7456633c6d73a6f89a4445fb8",
+          "geometry_sha256": "96afc94e3d22380d117dc80e28fd45f9953208f20c509064129ef93b67b7e11a",
+          "observations_sha256": "6a181acdfd1609f146f1f4902c4bc15f0d364915b663c857624bec1e3ad0cd48",
+          "panels": [
+            {
+              "dxf_sha256": "3cb30f71e214b51eebfdd6ae293c017f3b1842022e1e1a46bb49a4d176432409",
+              "panel": 1,
+              "svg_sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d",
+              "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+            },
+            {
+              "dxf_sha256": "76c485ab71da27e0ce86c006a6220ffa604d9264feaf08c697cbcd928d65ec5c",
+              "panel": 2,
+              "svg_sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d",
+              "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+            },
+            {
+              "dxf_sha256": "690918e3d6d1b5e9133dcb7a4b7d476c7264a7b91fe3046b4f856c2724c495b4",
+              "panel": 3,
+              "svg_sha256": "589079db652e74f35903a7a479df3ea11506466951078e81644d3d7e45a6fb4d",
+              "wkt_sha256": "7f52a6ed6e3f9c2600056cdb923e070a849217f82d348ac0fbb904313261071f"
+            }
+          ],
+          "parameters_sha256": "e68484011558a46f611042ac4c922f6139065fe2163536cd25e3b768dae7f130",
+          "report_sha256": "e43b937e1e4a2a976d4a2041fedf1f1baf1ae8df483d84341c44de19f65a71d0",
+          "revision_id": "revision-cf7ca62a5ba4",
+          "source_sha256": "896a6e6c4a5493707ff7f7473fb1fa8a35e1e410d0c10fdac110e2acc9dffa0e"
+        },
+        "geometry_eligible": true,
+        "kind": "ReviewContext",
+        "matrix_version": 1,
+        "reasons": [],
+        "schema_version": 1,
+        "scope": "cutting",
+        "context_sha256": "11f8b9878f4e151d3ae79bad2f180c1cd8ccf7cacf0a92a1a8cd7cd99d90bc19"
+      },
+      "journal_id": "journal-dd8e5ad518d04281bc24b586eeacb9a9",
+      "epoch": 2,
+      "items": [
+        {
+          "id": "panel:1",
+          "panel": 1,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        },
+        {
+          "id": "panel:2",
+          "panel": 2,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        },
+        {
+          "id": "panel:3",
+          "panel": 3,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        }
+      ],
+      "remaining": 3,
+      "can_accept": false,
+      "decision": null,
+      "reason": null,
+      "authorizes_export": false
+    },
+    "dossier_inputs": {
+      "inputs": {
+        "bending": [],
+        "imports": [],
+        "kind": "DossierInputs",
+        "quantities": {
+          "panel_count": 3,
+          "unit": "piece",
+          "values": [
+            2,
+            4,
+            1
+          ]
+        },
+        "schema_version": 1
+      },
+      "etag": "0b0d28e35240a7af897f43ee2891aa5b679c24875c59577f64c9e4baaf2ef0c3",
+      "quantity_state": "current",
+      "qualification_status": "not_evaluated"
+    },
+    "input_metadata": {
+      "status": "known",
+      "format": "svg",
+      "units": "svg_user_unit",
+      "width": 620.0,
+      "height": 310.0,
+      "viewport": [
+        0.0,
+        0.0,
+        620.0,
+        310.0
+      ],
+      "declared_width": null,
+      "declared_height": null,
+      "physical_size_from_file": null,
+      "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+    },
+    "import_history_state": {
+      "can_undo": false,
+      "can_redo": false
+    },
+    "source_import": {
+      "state": "current",
+      "revision_id": "revision-cf7ca62a5ba4",
+      "contract": {
+        "schema_version": 1,
+        "kind": "SourceImportContract",
+        "original": {
+          "bytes": 95,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+        },
+        "original_metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 310.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "width": 620.0
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "source.svg"
+        },
+        "input": {
+          "scope": "project",
+          "path": "sources/original.svg",
+          "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb",
+          "bytes": 95
+        },
+        "input_metadata": {
+          "status": "known",
+          "format": "svg",
+          "units": "svg_user_unit",
+          "width": 620.0,
+          "height": 310.0,
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "declared_width": null,
+          "declared_height": null,
+          "physical_size_from_file": null,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+        },
+        "input_version": {
+          "original_name": "source.svg",
+          "path": "sources/original.svg",
+          "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+        },
+        "normalized": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "6ffca9df588ef4f460c400d3e0412eae071db947f8faa94e3dbfbadeb40b5206",
+          "bytes": 255
+        },
+        "candidate": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "6ffca9df588ef4f460c400d3e0412eae071db947f8faa94e3dbfbadeb40b5206",
+          "bytes": 255
+        },
+        "physical": {
+          "units": "mm",
+          "width_mm": 620,
+          "height_mm": 310,
+          "panel_width_mm": 200,
+          "panels": 3,
+          "gap_mm": 10
+        },
+        "physical_mapping": {
+          "matrix": [
+            1.0,
+            0,
+            0,
+            1.0,
+            -0.0,
+            -0.0
+          ],
+          "inverse": [
+            1.0,
+            0,
+            0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "mm_per_unit": 1.0
+        },
+        "preprocessing": [],
+        "panel_windows": [
+          {
+            "panel": 1,
+            "bounds_mm": [
+              0,
+              0,
+              200,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "panel": 2,
+            "bounds_mm": [
+              210,
+              0,
+              410,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -210,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              210,
+              0
+            ]
+          },
+          {
+            "panel": 3,
+            "bounds_mm": [
+              420,
+              0,
+              620,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -420,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              420,
+              0
+            ]
+          }
+        ],
+        "gap_policy": "remove_from_master",
+        "gap_recovery": "candidate",
+        "context_sha256": "389ba806c379080526053870f095cf4a83383d28663bffb7fc94f88665972233",
+        "sha256": "a106e3a257d32f8b9b8971799df05a21cb0f48f241615975f1b92f8e5cfa7eab"
+      }
+    }
+  },
+  "response": {
+    "inputs": {
+      "bending": [],
+      "imports": [],
+      "kind": "DossierInputs",
+      "quantities": {
+        "panel_count": 3,
+        "unit": "piece",
+        "values": [
+          2,
+          4,
+          1
+        ]
+      },
+      "schema_version": 1
+    },
+    "etag": "0b0d28e35240a7af897f43ee2891aa5b679c24875c59577f64c9e4baaf2ef0c3",
+    "quantity_state": "current",
+    "qualification_status": "not_evaluated",
+    "project_snapshot": {
+      "path": "/tmp/acier-dossier-ui-49wjji5w/project",
+      "project": {
+        "active_revision": "revision-cf7ca62a5ba4",
+        "created_utc": "2026-10-12T11:31:09.252252+00:00",
+        "dirty": false,
+        "dossier": {
+          "bending": [],
+          "imports": [],
+          "kind": "DossierInputs",
+          "quantities": {
+            "panel_count": 3,
+            "unit": "piece",
+            "values": [
+              2,
+              4,
+              1
+            ]
+          },
+          "schema_version": 1
+        },
+        "history": [],
+        "import_origin": {
+          "kind": "ImportOrigin",
+          "metadata": {
+            "declared_height": null,
+            "declared_width": null,
+            "format": "svg",
+            "height": 310.0,
+            "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+            "physical_size_from_file": null,
+            "status": "known",
+            "units": "svg_user_unit",
+            "viewport": [
+              0.0,
+              0.0,
+              620.0,
+              310.0
+            ],
+            "width": 620.0
+          },
+          "original": {
+            "bytes": 95,
+            "path": "sources/original.svg",
+            "scope": "project",
+            "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+          },
+          "provenance": {
+            "kind": "imported",
+            "reference": "source.svg"
+          },
+          "schema_version": 1,
+          "sha256": "da220d100e03768ff7530503c2da6df195992858f04e15cde7d67100fd5c7633"
+        },
+        "kind": "AcierCortenProject",
+        "mechanical": {
+          "loads": {
+            "application": "unspecified",
+            "cycles": null,
+            "gravity_m_s2": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pressure_MPa": 1e-05
+          },
+          "material": {
+            "E_MPa": 210000.0,
+            "density_kg_m3": 7850,
+            "name": "Acier élastique générique expérimental",
+            "poisson": 0.3,
+            "qualification": "experimental",
+            "yield_strength_MPa": null,
+            "yield_strength_source": null,
+            "yield_thickness_max_mm": null,
+            "yield_thickness_min_mm": null
+          },
+          "mesh": {
+            "algorithm": 6,
+            "levels": 3,
+            "local_size_mm": null,
+            "max_levels": 4,
+            "max_triangles": 200000,
+            "refine_distance_mm": 20.0,
+            "size_mm": 50,
+            "timeout_seconds": 120.0
+          },
+          "resources": {
+            "cpus": 2.0,
+            "memory_mb": 3072,
+            "timeout_seconds": 360.0
+          },
+          "support": "clamped_perimeter"
+        },
+        "name": "source",
+        "raster": {
+          "invert": false,
+          "threshold": 128
+        },
+        "review_journal": {
+          "epochs": {
+            "cutting": 2,
+            "dossier": 3
+          },
+          "intent_sequence": 5,
+          "journal_id": "journal-dd8e5ad518d04281bc24b586eeacb9a9",
+          "kind": "ReviewJournalBinding",
+          "schema_version": 1,
+          "transaction_id": "tx-ce87ad03f9ec42e9a85d37e5119c9a32"
+        },
+        "revisions": [
+          {
+            "created_utc": "2026-10-12T11:31:09.304506+00:00",
+            "directory": "revisions/revision-cf7ca62a5ba4",
+            "id": "revision-cf7ca62a5ba4",
+            "raster": {
+              "invert": false,
+              "threshold": 128
+            },
+            "report_sha256": "e43b937e1e4a2a976d4a2041fedf1f1baf1ae8df483d84341c44de19f65a71d0",
+            "settings": {
+              "density_kg_m3": 7850,
+              "gap_mm": 10,
+              "hole_alert_mm": 3,
+              "ligament_alert_mm": 8,
+              "panel_height_mm": 310,
+              "panel_width_mm": 200,
+              "panels": 3,
+              "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+              "thickness_mm": 3,
+              "tolerance_mm": 0.15
+            },
+            "source_sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+          }
+        ],
+        "schema_version": 1,
+        "settings": {
+          "density_kg_m3": 7850,
+          "gap_mm": 10,
+          "hole_alert_mm": 3,
+          "ligament_alert_mm": 8,
+          "panel_height_mm": 310,
+          "panel_width_mm": 200,
+          "panels": 3,
+          "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+          "thickness_mm": 3,
+          "tolerance_mm": 0.15
+        },
+        "source": {
+          "original_name": "source.svg",
+          "path": "sources/original.svg",
+          "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+        },
+        "updated_utc": "2026-10-12T11:31:09.336737+00:00"
+      },
+      "panels": [
+        {
+          "geometry_status": "checked_in_supported_scope",
+          "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+          "mechanical_status": "not_evaluated",
+          "metrics": {
+            "metal_area_mm2": 62000.0,
+            "open_area_percent": 0.0,
+            "mass_kg": 1.4601000000000002,
+            "centroid_mm": [
+              100.0,
+              155.0
+            ],
+            "cut_length_mm": 1020.0,
+            "metal_components": 1,
+            "holes": 0,
+            "closed_cut_contours": 1
+          },
+          "findings": [],
+          "limitations": [
+            "Seuils de démonstration non approuvés par Oxymax.",
+            "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+            "Masse hors cadre, retours, poteaux et fixations.",
+            "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+          ],
+          "index": 1,
+          "dxf_roundtrip": {
+            "passed": true,
+            "symmetric_difference_mm2": 0.0,
+            "boundary_deviation_mm": 0.0,
+            "tolerance_mm": 0.15,
+            "topology_before": [
+              1,
+              0
+            ],
+            "topology_after": [
+              1,
+              0
+            ]
+          },
+          "dxf_file": "panel-01.dxf",
+          "dxf_sha256": "3cb30f71e214b51eebfdd6ae293c017f3b1842022e1e1a46bb49a4d176432409",
+          "export_purpose": "review_only_not_approved_for_manufacturing",
+          "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z\"/></svg>",
+          "report_path": "/tmp/acier-dossier-ui-49wjji5w/project/revisions/revision-cf7ca62a5ba4/report.html"
+        },
+        {
+          "geometry_status": "checked_in_supported_scope",
+          "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+          "mechanical_status": "not_evaluated",
+          "metrics": {
+            "metal_area_mm2": 62000.0,
+            "open_area_percent": 0.0,
+            "mass_kg": 1.4601000000000002,
+            "centroid_mm": [
+              100.0,
+              155.0
+            ],
+            "cut_length_mm": 1020.0,
+            "metal_components": 1,
+            "holes": 0,
+            "closed_cut_contours": 1
+          },
+          "findings": [],
+          "limitations": [
+            "Seuils de démonstration non approuvés par Oxymax.",
+            "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+            "Masse hors cadre, retours, poteaux et fixations.",
+            "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+          ],
+          "index": 2,
+          "dxf_roundtrip": {
+            "passed": true,
+            "symmetric_difference_mm2": 0.0,
+            "boundary_deviation_mm": 0.0,
+            "tolerance_mm": 0.15,
+            "topology_before": [
+              1,
+              0
+            ],
+            "topology_after": [
+              1,
+              0
+            ]
+          },
+          "dxf_file": "panel-02.dxf",
+          "dxf_sha256": "76c485ab71da27e0ce86c006a6220ffa604d9264feaf08c697cbcd928d65ec5c",
+          "export_purpose": "review_only_not_approved_for_manufacturing",
+          "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z\"/></svg>",
+          "report_path": "/tmp/acier-dossier-ui-49wjji5w/project/revisions/revision-cf7ca62a5ba4/report.html"
+        },
+        {
+          "geometry_status": "checked_in_supported_scope",
+          "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+          "mechanical_status": "not_evaluated",
+          "metrics": {
+            "metal_area_mm2": 62000.0,
+            "open_area_percent": 0.0,
+            "mass_kg": 1.4601000000000002,
+            "centroid_mm": [
+              100.0,
+              155.0
+            ],
+            "cut_length_mm": 1020.0,
+            "metal_components": 1,
+            "holes": 0,
+            "closed_cut_contours": 1
+          },
+          "findings": [],
+          "limitations": [
+            "Seuils de démonstration non approuvés par Oxymax.",
+            "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+            "Masse hors cadre, retours, poteaux et fixations.",
+            "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+          ],
+          "index": 3,
+          "dxf_roundtrip": {
+            "passed": true,
+            "symmetric_difference_mm2": 0.0,
+            "boundary_deviation_mm": 0.0,
+            "tolerance_mm": 0.15,
+            "topology_before": [
+              1,
+              0
+            ],
+            "topology_after": [
+              1,
+              0
+            ]
+          },
+          "dxf_file": "panel-03.dxf",
+          "dxf_sha256": "690918e3d6d1b5e9133dcb7a4b7d476c7264a7b91fe3046b4f856c2724c495b4",
+          "export_purpose": "review_only_not_approved_for_manufacturing",
+          "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 200.000000000,0.000000000 L 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 Z\"/></svg>",
+          "report_path": "/tmp/acier-dossier-ui-49wjji5w/project/revisions/revision-cf7ca62a5ba4/report.html"
+        }
+      ],
+      "runs": [],
+      "variant_studies": [],
+      "recipe": null,
+      "pending_save": null,
+      "settings_base_sha256": "dca993e33a47f21ea7897831392846b0b2afd1f80793e9a0b8bccb682587a6d1",
+      "settings_drafts": [],
+      "journal_context_sha256": "d0c5ae5d495abcb5ad1bc9896d6694d2db1cf761a8474957a7947319464ec82a",
+      "pending_command": null,
+      "journal_recovery": null,
+      "cutting_review": {
+        "status": "missing",
+        "context": {
+          "bindings": {
+            "controls_sha256": "3c262769ec720a6b02612b19f37c4a10a0b9dcc7456633c6d73a6f89a4445fb8",
+            "geometry_sha256": "96afc94e3d22380d117dc80e28fd45f9953208f20c509064129ef93b67b7e11a",
+            "observations_sha256": "6a181acdfd1609f146f1f4902c4bc15f0d364915b663c857624bec1e3ad0cd48",
+            "panels": [
+              {
+                "dxf_sha256": "3cb30f71e214b51eebfdd6ae293c017f3b1842022e1e1a46bb49a4d176432409",
+                "panel": 1,
+                "svg_sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d",
+                "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+              },
+              {
+                "dxf_sha256": "76c485ab71da27e0ce86c006a6220ffa604d9264feaf08c697cbcd928d65ec5c",
+                "panel": 2,
+                "svg_sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d",
+                "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+              },
+              {
+                "dxf_sha256": "690918e3d6d1b5e9133dcb7a4b7d476c7264a7b91fe3046b4f856c2724c495b4",
+                "panel": 3,
+                "svg_sha256": "589079db652e74f35903a7a479df3ea11506466951078e81644d3d7e45a6fb4d",
+                "wkt_sha256": "7f52a6ed6e3f9c2600056cdb923e070a849217f82d348ac0fbb904313261071f"
+              }
+            ],
+            "parameters_sha256": "e68484011558a46f611042ac4c922f6139065fe2163536cd25e3b768dae7f130",
+            "report_sha256": "e43b937e1e4a2a976d4a2041fedf1f1baf1ae8df483d84341c44de19f65a71d0",
+            "revision_id": "revision-cf7ca62a5ba4",
+            "source_sha256": "896a6e6c4a5493707ff7f7473fb1fa8a35e1e410d0c10fdac110e2acc9dffa0e"
+          },
+          "geometry_eligible": true,
+          "kind": "ReviewContext",
+          "matrix_version": 1,
+          "reasons": [],
+          "schema_version": 1,
+          "scope": "cutting",
+          "context_sha256": "11f8b9878f4e151d3ae79bad2f180c1cd8ccf7cacf0a92a1a8cd7cd99d90bc19"
+        },
+        "journal_id": "journal-dd8e5ad518d04281bc24b586eeacb9a9",
+        "epoch": 2,
+        "items": [
+          {
+            "id": "panel:1",
+            "panel": 1,
+            "kind": "panel",
+            "finding": null,
+            "examined": false
+          },
+          {
+            "id": "panel:2",
+            "panel": 2,
+            "kind": "panel",
+            "finding": null,
+            "examined": false
+          },
+          {
+            "id": "panel:3",
+            "panel": 3,
+            "kind": "panel",
+            "finding": null,
+            "examined": false
+          }
+        ],
+        "remaining": 3,
+        "can_accept": false,
+        "decision": null,
+        "reason": null,
+        "authorizes_export": false
+      },
+      "dossier_inputs": {
+        "inputs": {
+          "bending": [],
+          "imports": [],
+          "kind": "DossierInputs",
+          "quantities": {
+            "panel_count": 3,
+            "unit": "piece",
+            "values": [
+              2,
+              4,
+              1
+            ]
+          },
+          "schema_version": 1
+        },
+        "etag": "0b0d28e35240a7af897f43ee2891aa5b679c24875c59577f64c9e4baaf2ef0c3",
+        "quantity_state": "current",
+        "qualification_status": "not_evaluated"
+      },
+      "input_metadata": {
+        "status": "known",
+        "format": "svg",
+        "units": "svg_user_unit",
+        "width": 620.0,
+        "height": 310.0,
+        "viewport": [
+          0.0,
+          0.0,
+          620.0,
+          310.0
+        ],
+        "declared_width": null,
+        "declared_height": null,
+        "physical_size_from_file": null,
+        "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+      },
+      "import_history_state": {
+        "can_undo": false,
+        "can_redo": false
+      },
+      "source_import": {
+        "state": "current",
+        "revision_id": "revision-cf7ca62a5ba4",
+        "contract": {
+          "schema_version": 1,
+          "kind": "SourceImportContract",
+          "original": {
+            "bytes": 95,
+            "path": "sources/original.svg",
+            "scope": "project",
+            "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+          },
+          "original_metadata": {
+            "declared_height": null,
+            "declared_width": null,
+            "format": "svg",
+            "height": 310.0,
+            "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+            "physical_size_from_file": null,
+            "status": "known",
+            "units": "svg_user_unit",
+            "viewport": [
+              0.0,
+              0.0,
+              620.0,
+              310.0
+            ],
+            "width": 620.0
+          },
+          "provenance": {
+            "kind": "imported",
+            "reference": "source.svg"
+          },
+          "input": {
+            "scope": "project",
+            "path": "sources/original.svg",
+            "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb",
+            "bytes": 95
+          },
+          "input_metadata": {
+            "status": "known",
+            "format": "svg",
+            "units": "svg_user_unit",
+            "width": 620.0,
+            "height": 310.0,
+            "viewport": [
+              0.0,
+              0.0,
+              620.0,
+              310.0
+            ],
+            "declared_width": null,
+            "declared_height": null,
+            "physical_size_from_file": null,
+            "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+          },
+          "input_version": {
+            "original_name": "source.svg",
+            "path": "sources/original.svg",
+            "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+          },
+          "normalized": {
+            "scope": "revision",
+            "path": "source-candidate.svg",
+            "sha256": "6ffca9df588ef4f460c400d3e0412eae071db947f8faa94e3dbfbadeb40b5206",
+            "bytes": 255
+          },
+          "candidate": {
+            "scope": "revision",
+            "path": "source-candidate.svg",
+            "sha256": "6ffca9df588ef4f460c400d3e0412eae071db947f8faa94e3dbfbadeb40b5206",
+            "bytes": 255
+          },
+          "physical": {
+            "units": "mm",
+            "width_mm": 620,
+            "height_mm": 310,
+            "panel_width_mm": 200,
+            "panels": 3,
+            "gap_mm": 10
+          },
+          "physical_mapping": {
+            "matrix": [
+              1.0,
+              0,
+              0,
+              1.0,
+              -0.0,
+              -0.0
+            ],
+            "inverse": [
+              1.0,
+              0,
+              0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "mm_per_unit": 1.0
+          },
+          "preprocessing": [],
+          "panel_windows": [
+            {
+              "panel": 1,
+              "bounds_mm": [
+                0,
+                0,
+                200,
+                310
+              ],
+              "to_panel": [
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ],
+              "to_composition": [
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "panel": 2,
+              "bounds_mm": [
+                210,
+                0,
+                410,
+                310
+              ],
+              "to_panel": [
+                1,
+                0,
+                0,
+                1,
+                -210,
+                0
+              ],
+              "to_composition": [
+                1,
+                0,
+                0,
+                1,
+                210,
+                0
+              ]
+            },
+            {
+              "panel": 3,
+              "bounds_mm": [
+                420,
+                0,
+                620,
+                310
+              ],
+              "to_panel": [
+                1,
+                0,
+                0,
+                1,
+                -420,
+                0
+              ],
+              "to_composition": [
+                1,
+                0,
+                0,
+                1,
+                420,
+                0
+              ]
+            }
+          ],
+          "gap_policy": "remove_from_master",
+          "gap_recovery": "candidate",
+          "context_sha256": "389ba806c379080526053870f095cf4a83383d28663bffb7fc94f88665972233",
+          "sha256": "a106e3a257d32f8b9b8971799df05a21cb0f48f241615975f1b92f8e5cfa7eab"
+        }
+      }
+    }
+  },
+  "foreign": {
+    "path": "/tmp/acier-dossier-ui-49wjji5w/project",
+    "project": {
+      "active_revision": "revision-cf7ca62a5ba4",
+      "created_utc": "2026-10-12T11:31:09.252252+00:00",
+      "dirty": false,
+      "dossier": {
+        "bending": [],
+        "imports": [],
+        "kind": "DossierInputs",
+        "quantities": {
+          "panel_count": 3,
+          "unit": "piece",
+          "values": [
+            7,
+            8,
+            9
+          ]
+        },
+        "schema_version": 1
+      },
+      "history": [],
+      "import_origin": {
+        "kind": "ImportOrigin",
+        "metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 310.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "width": 620.0
+        },
+        "original": {
+          "bytes": 95,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "source.svg"
+        },
+        "schema_version": 1,
+        "sha256": "da220d100e03768ff7530503c2da6df195992858f04e15cde7d67100fd5c7633"
+      },
+      "kind": "AcierCortenProject",
+      "mechanical": {
+        "loads": {
+          "application": "unspecified",
+          "cycles": null,
+          "gravity_m_s2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pressure_MPa": 1e-05
+        },
+        "material": {
+          "E_MPa": 210000.0,
+          "density_kg_m3": 7850,
+          "name": "Acier élastique générique expérimental",
+          "poisson": 0.3,
+          "qualification": "experimental",
+          "yield_strength_MPa": null,
+          "yield_strength_source": null,
+          "yield_thickness_max_mm": null,
+          "yield_thickness_min_mm": null
+        },
+        "mesh": {
+          "algorithm": 6,
+          "levels": 3,
+          "local_size_mm": null,
+          "max_levels": 4,
+          "max_triangles": 200000,
+          "refine_distance_mm": 20.0,
+          "size_mm": 50,
+          "timeout_seconds": 120.0
+        },
+        "resources": {
+          "cpus": 2.0,
+          "memory_mb": 3072,
+          "timeout_seconds": 360.0
+        },
+        "support": "clamped_perimeter"
+      },
+      "name": "source",
+      "raster": {
+        "invert": false,
+        "threshold": 128
+      },
+      "review_journal": {
+        "epochs": {
+          "cutting": 2,
+          "dossier": 4
+        },
+        "intent_sequence": 7,
+        "journal_id": "journal-dd8e5ad518d04281bc24b586eeacb9a9",
+        "kind": "ReviewJournalBinding",
+        "schema_version": 1,
+        "transaction_id": "tx-cf793e004d85423ca8ed68f277c69760"
+      },
+      "revisions": [
+        {
+          "created_utc": "2026-10-12T11:31:09.304506+00:00",
+          "directory": "revisions/revision-cf7ca62a5ba4",
+          "id": "revision-cf7ca62a5ba4",
+          "raster": {
+            "invert": false,
+            "threshold": 128
+          },
+          "report_sha256": "e43b937e1e4a2a976d4a2041fedf1f1baf1ae8df483d84341c44de19f65a71d0",
+          "settings": {
+            "density_kg_m3": 7850,
+            "gap_mm": 10,
+            "hole_alert_mm": 3,
+            "ligament_alert_mm": 8,
+            "panel_height_mm": 310,
+            "panel_width_mm": 200,
+            "panels": 3,
+            "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+            "thickness_mm": 3,
+            "tolerance_mm": 0.15
+          },
+          "source_sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+        }
+      ],
+      "schema_version": 1,
+      "settings": {
+        "density_kg_m3": 7850,
+        "gap_mm": 10,
+        "hole_alert_mm": 3,
+        "ligament_alert_mm": 8,
+        "panel_height_mm": 310,
+        "panel_width_mm": 200,
+        "panels": 3,
+        "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+        "thickness_mm": 3,
+        "tolerance_mm": 0.15
+      },
+      "source": {
+        "original_name": "source.svg",
+        "path": "sources/original.svg",
+        "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+      },
+      "updated_utc": "2026-10-12T11:31:09.362600+00:00"
+    },
+    "panels": [
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 1,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-01.dxf",
+        "dxf_sha256": "3cb30f71e214b51eebfdd6ae293c017f3b1842022e1e1a46bb49a4d176432409",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-dossier-ui-49wjji5w/project/revisions/revision-cf7ca62a5ba4/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 2,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-02.dxf",
+        "dxf_sha256": "76c485ab71da27e0ce86c006a6220ffa604d9264feaf08c697cbcd928d65ec5c",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-dossier-ui-49wjji5w/project/revisions/revision-cf7ca62a5ba4/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 3,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-03.dxf",
+        "dxf_sha256": "690918e3d6d1b5e9133dcb7a4b7d476c7264a7b91fe3046b4f856c2724c495b4",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 200.000000000,0.000000000 L 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-dossier-ui-49wjji5w/project/revisions/revision-cf7ca62a5ba4/report.html"
+      }
+    ],
+    "runs": [],
+    "variant_studies": [],
+    "recipe": null,
+    "pending_save": null,
+    "settings_base_sha256": "dca993e33a47f21ea7897831392846b0b2afd1f80793e9a0b8bccb682587a6d1",
+    "settings_drafts": [],
+    "journal_context_sha256": "8ce4d0f91624dae352f11dcf4bae2e928db39469c8b4c23300212244265a7f2e",
+    "pending_command": null,
+    "journal_recovery": null,
+    "cutting_review": {
+      "status": "missing",
+      "context": {
+        "bindings": {
+          "controls_sha256": "3c262769ec720a6b02612b19f37c4a10a0b9dcc7456633c6d73a6f89a4445fb8",
+          "geometry_sha256": "96afc94e3d22380d117dc80e28fd45f9953208f20c509064129ef93b67b7e11a",
+          "observations_sha256": "6a181acdfd1609f146f1f4902c4bc15f0d364915b663c857624bec1e3ad0cd48",
+          "panels": [
+            {
+              "dxf_sha256": "3cb30f71e214b51eebfdd6ae293c017f3b1842022e1e1a46bb49a4d176432409",
+              "panel": 1,
+              "svg_sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d",
+              "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+            },
+            {
+              "dxf_sha256": "76c485ab71da27e0ce86c006a6220ffa604d9264feaf08c697cbcd928d65ec5c",
+              "panel": 2,
+              "svg_sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d",
+              "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+            },
+            {
+              "dxf_sha256": "690918e3d6d1b5e9133dcb7a4b7d476c7264a7b91fe3046b4f856c2724c495b4",
+              "panel": 3,
+              "svg_sha256": "589079db652e74f35903a7a479df3ea11506466951078e81644d3d7e45a6fb4d",
+              "wkt_sha256": "7f52a6ed6e3f9c2600056cdb923e070a849217f82d348ac0fbb904313261071f"
+            }
+          ],
+          "parameters_sha256": "e68484011558a46f611042ac4c922f6139065fe2163536cd25e3b768dae7f130",
+          "report_sha256": "e43b937e1e4a2a976d4a2041fedf1f1baf1ae8df483d84341c44de19f65a71d0",
+          "revision_id": "revision-cf7ca62a5ba4",
+          "source_sha256": "896a6e6c4a5493707ff7f7473fb1fa8a35e1e410d0c10fdac110e2acc9dffa0e"
+        },
+        "geometry_eligible": true,
+        "kind": "ReviewContext",
+        "matrix_version": 1,
+        "reasons": [],
+        "schema_version": 1,
+        "scope": "cutting",
+        "context_sha256": "11f8b9878f4e151d3ae79bad2f180c1cd8ccf7cacf0a92a1a8cd7cd99d90bc19"
+      },
+      "journal_id": "journal-dd8e5ad518d04281bc24b586eeacb9a9",
+      "epoch": 2,
+      "items": [
+        {
+          "id": "panel:1",
+          "panel": 1,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        },
+        {
+          "id": "panel:2",
+          "panel": 2,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        },
+        {
+          "id": "panel:3",
+          "panel": 3,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        }
+      ],
+      "remaining": 3,
+      "can_accept": false,
+      "decision": null,
+      "reason": null,
+      "authorizes_export": false
+    },
+    "dossier_inputs": {
+      "inputs": {
+        "bending": [],
+        "imports": [],
+        "kind": "DossierInputs",
+        "quantities": {
+          "panel_count": 3,
+          "unit": "piece",
+          "values": [
+            7,
+            8,
+            9
+          ]
+        },
+        "schema_version": 1
+      },
+      "etag": "840da56aa4f69bca6b5bf004097bd6bfec6ebe943f4fc0220e53ddc0869daa96",
+      "quantity_state": "current",
+      "qualification_status": "not_evaluated"
+    },
+    "input_metadata": {
+      "status": "known",
+      "format": "svg",
+      "units": "svg_user_unit",
+      "width": 620.0,
+      "height": 310.0,
+      "viewport": [
+        0.0,
+        0.0,
+        620.0,
+        310.0
+      ],
+      "declared_width": null,
+      "declared_height": null,
+      "physical_size_from_file": null,
+      "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+    },
+    "import_history_state": {
+      "can_undo": false,
+      "can_redo": false
+    },
+    "source_import": {
+      "state": "current",
+      "revision_id": "revision-cf7ca62a5ba4",
+      "contract": {
+        "schema_version": 1,
+        "kind": "SourceImportContract",
+        "original": {
+          "bytes": 95,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+        },
+        "original_metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 310.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "width": 620.0
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "source.svg"
+        },
+        "input": {
+          "scope": "project",
+          "path": "sources/original.svg",
+          "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb",
+          "bytes": 95
+        },
+        "input_metadata": {
+          "status": "known",
+          "format": "svg",
+          "units": "svg_user_unit",
+          "width": 620.0,
+          "height": 310.0,
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "declared_width": null,
+          "declared_height": null,
+          "physical_size_from_file": null,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+        },
+        "input_version": {
+          "original_name": "source.svg",
+          "path": "sources/original.svg",
+          "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+        },
+        "normalized": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "6ffca9df588ef4f460c400d3e0412eae071db947f8faa94e3dbfbadeb40b5206",
+          "bytes": 255
+        },
+        "candidate": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "6ffca9df588ef4f460c400d3e0412eae071db947f8faa94e3dbfbadeb40b5206",
+          "bytes": 255
+        },
+        "physical": {
+          "units": "mm",
+          "width_mm": 620,
+          "height_mm": 310,
+          "panel_width_mm": 200,
+          "panels": 3,
+          "gap_mm": 10
+        },
+        "physical_mapping": {
+          "matrix": [
+            1.0,
+            0,
+            0,
+            1.0,
+            -0.0,
+            -0.0
+          ],
+          "inverse": [
+            1.0,
+            0,
+            0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "mm_per_unit": 1.0
+        },
+        "preprocessing": [],
+        "panel_windows": [
+          {
+            "panel": 1,
+            "bounds_mm": [
+              0,
+              0,
+              200,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "panel": 2,
+            "bounds_mm": [
+              210,
+              0,
+              410,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -210,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              210,
+              0
+            ]
+          },
+          {
+            "panel": 3,
+            "bounds_mm": [
+              420,
+              0,
+              620,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -420,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              420,
+              0
+            ]
+          }
+        ],
+        "gap_policy": "remove_from_master",
+        "gap_recovery": "candidate",
+        "context_sha256": "389ba806c379080526053870f095cf4a83383d28663bffb7fc94f88665972233",
+        "sha256": "a106e3a257d32f8b9b8971799df05a21cb0f48f241615975f1b92f8e5cfa7eab"
+      }
+    }
+  },
+  "importResponse": {
+    "inputs": {
+      "bending": [],
+      "imports": [
+        {
+          "key": "oxypanel.dossier-quantity:/tmp/acier-dossier-ui-49wjji5w/project",
+          "kind": "quantity",
+          "raw": "{ \"schema_version\": 1, \"quantity\": 5 }",
+          "raw_sha256": "19688557164bcdf1d2a1b0fd2a1e1b851a729d481ca55a7718945366d98d3b0f"
+        }
+      ],
+      "kind": "DossierInputs",
+      "quantities": {
+        "panel_count": 3,
+        "unit": "piece",
+        "values": [
+          5,
+          5,
+          5
+        ]
+      },
+      "schema_version": 1
+    },
+    "etag": "cdb432f2e4aa58fa63c1502a6181794e6674857e2f1c8141e1789dec284f7e40",
+    "quantity_state": "current",
+    "qualification_status": "not_evaluated",
+    "project_snapshot": {
+      "path": "/tmp/acier-dossier-ui-49wjji5w/project",
+      "project": {
+        "active_revision": "revision-cf7ca62a5ba4",
+        "created_utc": "2026-10-12T11:31:09.252252+00:00",
+        "dirty": false,
+        "dossier": {
+          "bending": [],
+          "imports": [
+            {
+              "key": "oxypanel.dossier-quantity:/tmp/acier-dossier-ui-49wjji5w/project",
+              "kind": "quantity",
+              "raw": "{ \"schema_version\": 1, \"quantity\": 5 }",
+              "raw_sha256": "19688557164bcdf1d2a1b0fd2a1e1b851a729d481ca55a7718945366d98d3b0f"
+            }
+          ],
+          "kind": "DossierInputs",
+          "quantities": {
+            "panel_count": 3,
+            "unit": "piece",
+            "values": [
+              5,
+              5,
+              5
+            ]
+          },
+          "schema_version": 1
+        },
+        "history": [],
+        "import_origin": {
+          "kind": "ImportOrigin",
+          "metadata": {
+            "declared_height": null,
+            "declared_width": null,
+            "format": "svg",
+            "height": 310.0,
+            "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+            "physical_size_from_file": null,
+            "status": "known",
+            "units": "svg_user_unit",
+            "viewport": [
+              0.0,
+              0.0,
+              620.0,
+              310.0
+            ],
+            "width": 620.0
+          },
+          "original": {
+            "bytes": 95,
+            "path": "sources/original.svg",
+            "scope": "project",
+            "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+          },
+          "provenance": {
+            "kind": "imported",
+            "reference": "source.svg"
+          },
+          "schema_version": 1,
+          "sha256": "da220d100e03768ff7530503c2da6df195992858f04e15cde7d67100fd5c7633"
+        },
+        "kind": "AcierCortenProject",
+        "mechanical": {
+          "loads": {
+            "application": "unspecified",
+            "cycles": null,
+            "gravity_m_s2": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pressure_MPa": 1e-05
+          },
+          "material": {
+            "E_MPa": 210000.0,
+            "density_kg_m3": 7850,
+            "name": "Acier élastique générique expérimental",
+            "poisson": 0.3,
+            "qualification": "experimental",
+            "yield_strength_MPa": null,
+            "yield_strength_source": null,
+            "yield_thickness_max_mm": null,
+            "yield_thickness_min_mm": null
+          },
+          "mesh": {
+            "algorithm": 6,
+            "levels": 3,
+            "local_size_mm": null,
+            "max_levels": 4,
+            "max_triangles": 200000,
+            "refine_distance_mm": 20.0,
+            "size_mm": 50,
+            "timeout_seconds": 120.0
+          },
+          "resources": {
+            "cpus": 2.0,
+            "memory_mb": 3072,
+            "timeout_seconds": 360.0
+          },
+          "support": "clamped_perimeter"
+        },
+        "name": "source",
+        "raster": {
+          "invert": false,
+          "threshold": 128
+        },
+        "review_journal": {
+          "epochs": {
+            "cutting": 2,
+            "dossier": 5
+          },
+          "intent_sequence": 9,
+          "journal_id": "journal-dd8e5ad518d04281bc24b586eeacb9a9",
+          "kind": "ReviewJournalBinding",
+          "schema_version": 1,
+          "transaction_id": "tx-1929b12fecf44481b6c9699e5994d0b1"
+        },
+        "revisions": [
+          {
+            "created_utc": "2026-10-12T11:31:09.304506+00:00",
+            "directory": "revisions/revision-cf7ca62a5ba4",
+            "id": "revision-cf7ca62a5ba4",
+            "raster": {
+              "invert": false,
+              "threshold": 128
+            },
+            "report_sha256": "e43b937e1e4a2a976d4a2041fedf1f1baf1ae8df483d84341c44de19f65a71d0",
+            "settings": {
+              "density_kg_m3": 7850,
+              "gap_mm": 10,
+              "hole_alert_mm": 3,
+              "ligament_alert_mm": 8,
+              "panel_height_mm": 310,
+              "panel_width_mm": 200,
+              "panels": 3,
+              "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+              "thickness_mm": 3,
+              "tolerance_mm": 0.15
+            },
+            "source_sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+          }
+        ],
+        "schema_version": 1,
+        "settings": {
+          "density_kg_m3": 7850,
+          "gap_mm": 10,
+          "hole_alert_mm": 3,
+          "ligament_alert_mm": 8,
+          "panel_height_mm": 310,
+          "panel_width_mm": 200,
+          "panels": 3,
+          "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+          "thickness_mm": 3,
+          "tolerance_mm": 0.15
+        },
+        "source": {
+          "original_name": "source.svg",
+          "path": "sources/original.svg",
+          "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+        },
+        "updated_utc": "2026-10-12T11:31:09.391771+00:00"
+      },
+      "panels": [
+        {
+          "geometry_status": "checked_in_supported_scope",
+          "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+          "mechanical_status": "not_evaluated",
+          "metrics": {
+            "metal_area_mm2": 62000.0,
+            "open_area_percent": 0.0,
+            "mass_kg": 1.4601000000000002,
+            "centroid_mm": [
+              100.0,
+              155.0
+            ],
+            "cut_length_mm": 1020.0,
+            "metal_components": 1,
+            "holes": 0,
+            "closed_cut_contours": 1
+          },
+          "findings": [],
+          "limitations": [
+            "Seuils de démonstration non approuvés par Oxymax.",
+            "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+            "Masse hors cadre, retours, poteaux et fixations.",
+            "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+          ],
+          "index": 1,
+          "dxf_roundtrip": {
+            "passed": true,
+            "symmetric_difference_mm2": 0.0,
+            "boundary_deviation_mm": 0.0,
+            "tolerance_mm": 0.15,
+            "topology_before": [
+              1,
+              0
+            ],
+            "topology_after": [
+              1,
+              0
+            ]
+          },
+          "dxf_file": "panel-01.dxf",
+          "dxf_sha256": "3cb30f71e214b51eebfdd6ae293c017f3b1842022e1e1a46bb49a4d176432409",
+          "export_purpose": "review_only_not_approved_for_manufacturing",
+          "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z\"/></svg>",
+          "report_path": "/tmp/acier-dossier-ui-49wjji5w/project/revisions/revision-cf7ca62a5ba4/report.html"
+        },
+        {
+          "geometry_status": "checked_in_supported_scope",
+          "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+          "mechanical_status": "not_evaluated",
+          "metrics": {
+            "metal_area_mm2": 62000.0,
+            "open_area_percent": 0.0,
+            "mass_kg": 1.4601000000000002,
+            "centroid_mm": [
+              100.0,
+              155.0
+            ],
+            "cut_length_mm": 1020.0,
+            "metal_components": 1,
+            "holes": 0,
+            "closed_cut_contours": 1
+          },
+          "findings": [],
+          "limitations": [
+            "Seuils de démonstration non approuvés par Oxymax.",
+            "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+            "Masse hors cadre, retours, poteaux et fixations.",
+            "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+          ],
+          "index": 2,
+          "dxf_roundtrip": {
+            "passed": true,
+            "symmetric_difference_mm2": 0.0,
+            "boundary_deviation_mm": 0.0,
+            "tolerance_mm": 0.15,
+            "topology_before": [
+              1,
+              0
+            ],
+            "topology_after": [
+              1,
+              0
+            ]
+          },
+          "dxf_file": "panel-02.dxf",
+          "dxf_sha256": "76c485ab71da27e0ce86c006a6220ffa604d9264feaf08c697cbcd928d65ec5c",
+          "export_purpose": "review_only_not_approved_for_manufacturing",
+          "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z\"/></svg>",
+          "report_path": "/tmp/acier-dossier-ui-49wjji5w/project/revisions/revision-cf7ca62a5ba4/report.html"
+        },
+        {
+          "geometry_status": "checked_in_supported_scope",
+          "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+          "mechanical_status": "not_evaluated",
+          "metrics": {
+            "metal_area_mm2": 62000.0,
+            "open_area_percent": 0.0,
+            "mass_kg": 1.4601000000000002,
+            "centroid_mm": [
+              100.0,
+              155.0
+            ],
+            "cut_length_mm": 1020.0,
+            "metal_components": 1,
+            "holes": 0,
+            "closed_cut_contours": 1
+          },
+          "findings": [],
+          "limitations": [
+            "Seuils de démonstration non approuvés par Oxymax.",
+            "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+            "Masse hors cadre, retours, poteaux et fixations.",
+            "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+          ],
+          "index": 3,
+          "dxf_roundtrip": {
+            "passed": true,
+            "symmetric_difference_mm2": 0.0,
+            "boundary_deviation_mm": 0.0,
+            "tolerance_mm": 0.15,
+            "topology_before": [
+              1,
+              0
+            ],
+            "topology_after": [
+              1,
+              0
+            ]
+          },
+          "dxf_file": "panel-03.dxf",
+          "dxf_sha256": "690918e3d6d1b5e9133dcb7a4b7d476c7264a7b91fe3046b4f856c2724c495b4",
+          "export_purpose": "review_only_not_approved_for_manufacturing",
+          "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 200.000000000,0.000000000 L 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 Z\"/></svg>",
+          "report_path": "/tmp/acier-dossier-ui-49wjji5w/project/revisions/revision-cf7ca62a5ba4/report.html"
+        }
+      ],
+      "runs": [],
+      "variant_studies": [],
+      "recipe": null,
+      "pending_save": null,
+      "settings_base_sha256": "dca993e33a47f21ea7897831392846b0b2afd1f80793e9a0b8bccb682587a6d1",
+      "settings_drafts": [],
+      "journal_context_sha256": "5398f5e0d5cfaec38c0b76965e9a78b23bdb341c99ff76aa7fa5bc1b42e2aa5d",
+      "pending_command": null,
+      "journal_recovery": null,
+      "cutting_review": {
+        "status": "missing",
+        "context": {
+          "bindings": {
+            "controls_sha256": "3c262769ec720a6b02612b19f37c4a10a0b9dcc7456633c6d73a6f89a4445fb8",
+            "geometry_sha256": "96afc94e3d22380d117dc80e28fd45f9953208f20c509064129ef93b67b7e11a",
+            "observations_sha256": "6a181acdfd1609f146f1f4902c4bc15f0d364915b663c857624bec1e3ad0cd48",
+            "panels": [
+              {
+                "dxf_sha256": "3cb30f71e214b51eebfdd6ae293c017f3b1842022e1e1a46bb49a4d176432409",
+                "panel": 1,
+                "svg_sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d",
+                "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+              },
+              {
+                "dxf_sha256": "76c485ab71da27e0ce86c006a6220ffa604d9264feaf08c697cbcd928d65ec5c",
+                "panel": 2,
+                "svg_sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d",
+                "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+              },
+              {
+                "dxf_sha256": "690918e3d6d1b5e9133dcb7a4b7d476c7264a7b91fe3046b4f856c2724c495b4",
+                "panel": 3,
+                "svg_sha256": "589079db652e74f35903a7a479df3ea11506466951078e81644d3d7e45a6fb4d",
+                "wkt_sha256": "7f52a6ed6e3f9c2600056cdb923e070a849217f82d348ac0fbb904313261071f"
+              }
+            ],
+            "parameters_sha256": "e68484011558a46f611042ac4c922f6139065fe2163536cd25e3b768dae7f130",
+            "report_sha256": "e43b937e1e4a2a976d4a2041fedf1f1baf1ae8df483d84341c44de19f65a71d0",
+            "revision_id": "revision-cf7ca62a5ba4",
+            "source_sha256": "896a6e6c4a5493707ff7f7473fb1fa8a35e1e410d0c10fdac110e2acc9dffa0e"
+          },
+          "geometry_eligible": true,
+          "kind": "ReviewContext",
+          "matrix_version": 1,
+          "reasons": [],
+          "schema_version": 1,
+          "scope": "cutting",
+          "context_sha256": "11f8b9878f4e151d3ae79bad2f180c1cd8ccf7cacf0a92a1a8cd7cd99d90bc19"
+        },
+        "journal_id": "journal-dd8e5ad518d04281bc24b586eeacb9a9",
+        "epoch": 2,
+        "items": [
+          {
+            "id": "panel:1",
+            "panel": 1,
+            "kind": "panel",
+            "finding": null,
+            "examined": false
+          },
+          {
+            "id": "panel:2",
+            "panel": 2,
+            "kind": "panel",
+            "finding": null,
+            "examined": false
+          },
+          {
+            "id": "panel:3",
+            "panel": 3,
+            "kind": "panel",
+            "finding": null,
+            "examined": false
+          }
+        ],
+        "remaining": 3,
+        "can_accept": false,
+        "decision": null,
+        "reason": null,
+        "authorizes_export": false
+      },
+      "dossier_inputs": {
+        "inputs": {
+          "bending": [],
+          "imports": [
+            {
+              "key": "oxypanel.dossier-quantity:/tmp/acier-dossier-ui-49wjji5w/project",
+              "kind": "quantity",
+              "raw": "{ \"schema_version\": 1, \"quantity\": 5 }",
+              "raw_sha256": "19688557164bcdf1d2a1b0fd2a1e1b851a729d481ca55a7718945366d98d3b0f"
+            }
+          ],
+          "kind": "DossierInputs",
+          "quantities": {
+            "panel_count": 3,
+            "unit": "piece",
+            "values": [
+              5,
+              5,
+              5
+            ]
+          },
+          "schema_version": 1
+        },
+        "etag": "cdb432f2e4aa58fa63c1502a6181794e6674857e2f1c8141e1789dec284f7e40",
+        "quantity_state": "current",
+        "qualification_status": "not_evaluated"
+      },
+      "input_metadata": {
+        "status": "known",
+        "format": "svg",
+        "units": "svg_user_unit",
+        "width": 620.0,
+        "height": 310.0,
+        "viewport": [
+          0.0,
+          0.0,
+          620.0,
+          310.0
+        ],
+        "declared_width": null,
+        "declared_height": null,
+        "physical_size_from_file": null,
+        "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+      },
+      "import_history_state": {
+        "can_undo": false,
+        "can_redo": false
+      },
+      "source_import": {
+        "state": "current",
+        "revision_id": "revision-cf7ca62a5ba4",
+        "contract": {
+          "schema_version": 1,
+          "kind": "SourceImportContract",
+          "original": {
+            "bytes": 95,
+            "path": "sources/original.svg",
+            "scope": "project",
+            "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+          },
+          "original_metadata": {
+            "declared_height": null,
+            "declared_width": null,
+            "format": "svg",
+            "height": 310.0,
+            "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+            "physical_size_from_file": null,
+            "status": "known",
+            "units": "svg_user_unit",
+            "viewport": [
+              0.0,
+              0.0,
+              620.0,
+              310.0
+            ],
+            "width": 620.0
+          },
+          "provenance": {
+            "kind": "imported",
+            "reference": "source.svg"
+          },
+          "input": {
+            "scope": "project",
+            "path": "sources/original.svg",
+            "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb",
+            "bytes": 95
+          },
+          "input_metadata": {
+            "status": "known",
+            "format": "svg",
+            "units": "svg_user_unit",
+            "width": 620.0,
+            "height": 310.0,
+            "viewport": [
+              0.0,
+              0.0,
+              620.0,
+              310.0
+            ],
+            "declared_width": null,
+            "declared_height": null,
+            "physical_size_from_file": null,
+            "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+          },
+          "input_version": {
+            "original_name": "source.svg",
+            "path": "sources/original.svg",
+            "sha256": "ec1217656e193335a74dd13b790f8210f0ec4d9e25697b3d187e20b0734f38cb"
+          },
+          "normalized": {
+            "scope": "revision",
+            "path": "source-candidate.svg",
+            "sha256": "6ffca9df588ef4f460c400d3e0412eae071db947f8faa94e3dbfbadeb40b5206",
+            "bytes": 255
+          },
+          "candidate": {
+            "scope": "revision",
+            "path": "source-candidate.svg",
+            "sha256": "6ffca9df588ef4f460c400d3e0412eae071db947f8faa94e3dbfbadeb40b5206",
+            "bytes": 255
+          },
+          "physical": {
+            "units": "mm",
+            "width_mm": 620,
+            "height_mm": 310,
+            "panel_width_mm": 200,
+            "panels": 3,
+            "gap_mm": 10
+          },
+          "physical_mapping": {
+            "matrix": [
+              1.0,
+              0,
+              0,
+              1.0,
+              -0.0,
+              -0.0
+            ],
+            "inverse": [
+              1.0,
+              0,
+              0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "mm_per_unit": 1.0
+          },
+          "preprocessing": [],
+          "panel_windows": [
+            {
+              "panel": 1,
+              "bounds_mm": [
+                0,
+                0,
+                200,
+                310
+              ],
+              "to_panel": [
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ],
+              "to_composition": [
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "panel": 2,
+              "bounds_mm": [
+                210,
+                0,
+                410,
+                310
+              ],
+              "to_panel": [
+                1,
+                0,
+                0,
+                1,
+                -210,
+                0
+              ],
+              "to_composition": [
+                1,
+                0,
+                0,
+                1,
+                210,
+                0
+              ]
+            },
+            {
+              "panel": 3,
+              "bounds_mm": [
+                420,
+                0,
+                620,
+                310
+              ],
+              "to_panel": [
+                1,
+                0,
+                0,
+                1,
+                -420,
+                0
+              ],
+              "to_composition": [
+                1,
+                0,
+                0,
+                1,
+                420,
+                0
+              ]
+            }
+          ],
+          "gap_policy": "remove_from_master",
+          "gap_recovery": "candidate",
+          "context_sha256": "389ba806c379080526053870f095cf4a83383d28663bffb7fc94f88665972233",
+          "sha256": "a106e3a257d32f8b9b8971799df05a21cb0f48f241615975f1b92f8e5cfa7eab"
+        }
+      }
+    }
+  },
+  "raw": "{ \"schema_version\": 1, \"quantity\": 5 }"
+}

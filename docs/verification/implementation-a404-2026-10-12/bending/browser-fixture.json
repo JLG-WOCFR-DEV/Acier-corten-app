@@ -1,0 +1,3 @@
+{"event": "progress", "data": {"stage": "view_3d", "message": "Traitement : view_3d"}}
+{"event": "progress", "data": {"stage": "save_workshop_profile", "message": "Traitement : save_workshop_profile"}}
+{"owned_project": "/tmp/acier-bending-dossier-ui-uk48kp6l/project", "states": ["empty", "view", "saveResponse", "saved", "migrationResponse", "raw", "localKey", "foreign", "workshopInitial", "workshopResponse"]}

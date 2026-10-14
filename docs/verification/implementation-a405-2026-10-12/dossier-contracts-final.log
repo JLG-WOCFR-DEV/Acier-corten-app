@@ -1,0 +1,12 @@
+✔ real dossier checklist snapshots decode without treating supplier or mechanical results as qualified (24.285224ms)
+✔ dossier requests require native review context and strict per-panel choices (2.83404ms)
+✔ contradictory review summaries cannot advertise acceptance or examine optional mechanical work (2.11647ms)
+✔ snapshot choices must agree with saved per-panel scope and current panel count (3.876175ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 349.303172

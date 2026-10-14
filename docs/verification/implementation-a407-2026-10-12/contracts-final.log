@@ -1,0 +1,27 @@
+✔ real dispatcher snapshots expose the two review states, causes and publication journal (52.314646ms)
+✔ versioned snapshots refuse missing review, reason, journal and identity fields (9.90093ms)
+✔ contradictory states, causes, journal epochs and future projections fail closed (8.847855ms)
+✔ historical unversioned projections decode without invented diagnostics (3.902074ms)
+✔ 82 operation contracts cover the real dispatcher; 76 operations decode real responses without JSON changes (82.963508ms)
+✔ damaged receipt recovery decodes real choices and refuses contradictions before IPC (2.025719ms)
+✔ cutting examination and accepted API fixtures remain bound and never authorize export (4.975909ms)
+✔ cutting mutations reject incomplete review bindings and nonboolean examination before IPC (0.626718ms)
+✔ real project journal bindings remain lossless and reject incompatible epochs and identities (1.805611ms)
+✔ restoration and workshop save carry fresh review bindings rather than an inferred approval (0.956964ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (18.562642ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (23.517321ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (4.150103ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (1.696114ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (0.668597ms)
+✔ interrupted native commands decode recovery choices and reject malformed flags (2.194459ms)
+✔ journal repair contracts expose explicit copies and reject invalid choices or contexts (0.455043ms)
+✔ creation receipts expose explicit finish and preservation choices without a rerun mode (0.489136ms)
+✔ the library decodes real managed preparations and rejects inconsistent recovery choices (0.877222ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11560.275794

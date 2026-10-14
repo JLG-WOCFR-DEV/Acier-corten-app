@@ -1,0 +1,19 @@
+F401 [*] `oxypanel.review_people` imported but unused
+  --> desktop/tests/reviewPeople.fixture.py:9:32
+   |
+ 7 | import sys
+ 8 | import tempfile
+ 9 | from oxypanel import projects, review_people, review_actions
+   |                                ^^^^^^^^^^^^^
+10 | from oxypanel.desktop_worker import dispatch
+   |
+help: Remove unused import: `oxypanel.review_people`
+   |
+8  | import tempfile
+   - from oxypanel import projects, review_people, review_actions
+9  + from oxypanel import projects, review_actions
+10 | from oxypanel.desktop_worker import dispatch
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

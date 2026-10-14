@@ -1,0 +1,94 @@
+{
+  "initialExportBlocked": true,
+  "savedExportEnabled": true,
+  "savedRequest": {
+    "operation": "save_dossier_inputs",
+    "path": "/tmp/acier-dossier-ui-49wjji5w/project",
+    "expected_dossier_sha256": "3dcb5300a37f98d1976a314b5ef062ea2ed82ff786f90c7d25cf0fccd08ad649",
+    "inputs": {
+      "schema_version": 1,
+      "kind": "DossierInputs",
+      "quantities": {
+        "panel_count": 3,
+        "values": [
+          2,
+          4,
+          1
+        ],
+        "unit": "piece"
+      },
+      "bending": [],
+      "imports": []
+    }
+  },
+  "foreign": {
+    "values": [
+      "6",
+      "4",
+      "1"
+    ],
+    "saveBlocked": true,
+    "exportBlocked": true
+  },
+  "fractionBlocked": true,
+  "busyBlocked": true,
+  "unsavedBlocked": true,
+  "migration": {
+    "request": {
+      "operation": "save_dossier_inputs",
+      "path": "/tmp/acier-dossier-ui-49wjji5w/project",
+      "expected_dossier_sha256": "3dcb5300a37f98d1976a314b5ef062ea2ed82ff786f90c7d25cf0fccd08ad649",
+      "inputs": {
+        "schema_version": 1,
+        "kind": "DossierInputs",
+        "quantities": {
+          "panel_count": 3,
+          "values": [
+            5,
+            5,
+            5
+          ],
+          "unit": "piece"
+        },
+        "bending": [],
+        "imports": []
+      },
+      "local_copy": {
+        "kind": "quantity",
+        "key": "oxypanel.dossier-quantity:/tmp/acier-dossier-ui-49wjji5w/project",
+        "raw": "{ \"schema_version\": 1, \"quantity\": 5 }"
+      }
+    },
+    "localRaw": "{ \"schema_version\": 1, \"quantity\": 5 }",
+    "values": [
+      "5",
+      "5",
+      "5"
+    ],
+    "exportEnabled": true
+  },
+  "hdpi4k": {
+    "font": "26px",
+    "height": 720,
+    "overflow": false,
+    "width": 1280
+  },
+  "hdpiSmall": {
+    "font": "26px",
+    "height": 720,
+    "overflow": false,
+    "width": 1280
+  },
+  "hdpiSmallFinal": {
+    "font": "26px",
+    "height": 900,
+    "overflow": false,
+    "width": 700
+  },
+  "hdpi4kFinal": {
+    "font": "26px",
+    "height": 2160,
+    "overflow": false,
+    "width": 3840
+  }
+}

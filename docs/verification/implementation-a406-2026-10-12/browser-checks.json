@@ -1,0 +1,72 @@
+{
+  "native_ui_observed": false,
+  "real_backend_called_from_browser": false,
+  "approval_clicked": false,
+  "fixture_only_revocation_clicked": true,
+  "fixture_roots": [
+    "/tmp/acier-review-people-ui-1wknx6dt/project",
+    "/tmp/acier-review-people-ui-covhkzav/project"
+  ],
+  "checks": [
+    {
+      "check": "same_identity_rename_preserves_recorded_author_and_no_second_button",
+      "passed": true
+    },
+    {
+      "check": "different_identity_enables_optional_second_review_without_click",
+      "passed": true
+    },
+    {
+      "check": "history_read_shows_author_reviewer_and_dates",
+      "passed": true
+    },
+    {
+      "check": "revocation_removes_current_badge_and_preserves_original_in_history",
+      "passed": true
+    },
+    {
+      "check": "identity_change_locks_open_dossier_dialog",
+      "passed": true
+    },
+    {
+      "check": "escape_returns_focus_after_identity_change",
+      "passed": true
+    },
+    {
+      "check": "foreign_identity_conflict_preserves_name_draft_and_blocks_save",
+      "passed": true
+    },
+    {
+      "check": "3840x2160_root26_no_horizontal_overflow",
+      "passed": true
+    },
+    {
+      "check": "identity_change_detected_in_cutting_dialog",
+      "passed": true
+    },
+    {
+      "check": "700x900_root26_no_horizontal_overflow",
+      "passed": true
+    },
+    {
+      "check": "120_character_identity_wraps_at_700x900_root26",
+      "passed": true
+    },
+    {
+      "check": "long_identity_form_no_horizontal_overflow_at_200_percent",
+      "passed": true
+    },
+    {
+      "check": "explicit_first_name_creates_named_identity_in_fixture",
+      "passed": true
+    },
+    {
+      "check": "unsaved_physical_fields_disable_review_and_revocation",
+      "passed": true
+    },
+    {
+      "check": "busy_operation_disables_revocation",
+      "passed": true
+    }
+  ]
+}

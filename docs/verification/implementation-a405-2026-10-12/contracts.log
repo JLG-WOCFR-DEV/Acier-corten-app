@@ -1,0 +1,52 @@
+✖ real dossier checklist snapshots decode without treating supplier or mechanical results as qualified (20.826503ms)
+✔ dossier requests require native review context and strict per-panel choices (2.069201ms)
+✔ contradictory review summaries cannot advertise acceptance or examine optional mechanical work (1.804189ms)
+✔ snapshot choices must agree with saved per-panel scope and current panel count (3.187469ms)
+✔ 78 operation contracts cover the real dispatcher; 72 operations decode real responses without JSON changes (80.919931ms)
+✔ damaged receipt recovery decodes real choices and refuses contradictions before IPC (2.118876ms)
+✔ cutting examination and accepted API fixtures remain bound and never authorize export (4.009136ms)
+✔ cutting mutations reject incomplete review bindings and nonboolean examination before IPC (0.6119ms)
+✔ real project journal bindings remain lossless and reject incompatible epochs and identities (1.544186ms)
+✔ restoration and workshop save carry fresh review bindings rather than an inferred approval (0.898683ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (20.353747ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (23.164283ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (4.082986ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (1.677589ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (0.640914ms)
+✔ interrupted native commands decode recovery choices and reject malformed flags (1.804209ms)
+✔ journal repair contracts expose explicit copies and reject invalid choices or contexts (0.40104ms)
+✔ creation receipts expose explicit finish and preservation choices without a rerun mode (0.410278ms)
+✔ the library decodes real managed preparations and rejects inconsistent recovery choices (0.838338ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 18
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8438.965658
+
+✖ failing tests:
+
+test at tests/dossierReview.test.mjs:11:1
+✖ real dossier checklist snapshots decode without treating supplier or mechanical results as qualified (20.826503ms)
+  {
+    issue: Composite {
+      '~effect/SchemaIssue/Issue': '~effect/SchemaIssue/Issue',
+      _tag: 'Composite',
+      ast: Objects {
+        '~effect/Schema': '~effect/Schema',
+        annotations: undefined,
+        checks: [Array],
+        encoding: undefined,
+        context: undefined,
+        _tag: 'Objects',
+        propertySignatures: [Array],
+        indexSignatures: [Array],
+        encodingChecks: undefined
+      },
+      issues: [ [Pointer] ]
+    },
+    _tag: 'SchemaError',
+    '~effect/Schema/SchemaError': '~effect/Schema/SchemaError'
+  }

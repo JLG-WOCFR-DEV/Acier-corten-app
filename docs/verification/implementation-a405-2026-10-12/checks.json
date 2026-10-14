@@ -1,0 +1,17 @@
+{
+  "tasks": 52,
+  "verified": 29,
+  "planned": 23,
+  "dependency_graph_acyclic": true,
+  "user_session_deferred": true,
+  "native_ui_tested": false,
+  "native_input_count": 236,
+  "source_guards_verified": 117,
+  "python_passed": 1530,
+  "frontend_passed": 402,
+  "rust_passed": 21,
+  "targeted_reviews_passed": 47,
+  "dossier_contracts_passed": 4,
+  "worker_operations_typed": 78,
+  "worker_operations_real_corpus": 72
+}

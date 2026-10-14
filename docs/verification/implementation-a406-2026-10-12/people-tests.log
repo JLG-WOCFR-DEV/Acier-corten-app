@@ -1,0 +1,78 @@
+................F..FF.                                                   [100%]
+=================================== FAILURES ===================================
+____ test_names_actions_dates_travel_but_restored_approval_stays_historical ____
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-131/test_names_actions_dates_trave0/project')
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-131/test_names_actions_dates_trave0')
+
+    def test_names_actions_dates_travel_but_restored_approval_stays_historical(root, tmp_path):
+        snapshot = accepted(root)
+        archive = tmp_path / "people.zip"
+        backup_project(root, archive)
+        restored = tmp_path / "restored"
+        restore_project(archive, restored)
+        project = projects.load(restored)[1]
+        assert project[people.FIELD] == snapshot["project"][people.FIELD]
+        assert project[actions.FIELD] == snapshot["project"][actions.FIELD]
+>       assert dossier.describe(restored)["status"] == "stale"
+E       AssertionError: assert 'blocked' == 'stale'
+E         
+E         - stale
+E         + blocked
+
+tests/test_review_people.py:164: AssertionError
+_ test_interrupted_revocation_finishes_without_deleting_original[intent_durable] _
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-131/test_interrupted_revocation_fi0/project')
+phase = 'intent_durable'
+
+    @pytest.mark.parametrize("phase", ["intent_durable", "project_published"])
+    def test_interrupted_revocation_finishes_without_deleting_original(root, phase):
+        snapshot = accepted(root)
+        payload = request(snapshot, "revoke_review")
+        before = deepcopy(snapshot["project"]["dossier_review_history"])
+        script = '''import json,os,signal,sys
+    from oxypanel import review_journal
+    from oxypanel.desktop_worker import dispatch
+    def stop(current):
+        if current==sys.argv[2]:os.kill(os.getpid(),signal.SIGKILL)
+    review_journal._hook=stop
+    dispatch(json.loads(sys.argv[1]))
+    '''
+        child = subprocess.run([sys.executable, "-c", script, json.dumps(payload), phase], capture_output=True)
+>       assert child.returncode == -signal.SIGKILL
+E       assert 0 == -<Signals.SIGKILL: 9>
+E        +  where 0 = CompletedProcess(args=['/home/legoussejerome/dev/clones/Acier-corten-app/.venv/bin/python', '-c', 'import json,os,sign...ut=b'{"event": "progress", "data": {"stage": "revoke_review", "message": "Traitement : revoke_review"}}\n', stderr=b'').returncode
+E        +  and   <Signals.SIGKILL: 9> = signal.SIGKILL
+
+tests/test_review_people.py:197: AssertionError
+_ test_interrupted_revocation_finishes_without_deleting_original[project_published] _
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-131/test_interrupted_revocation_fi1/project')
+phase = 'project_published'
+
+    @pytest.mark.parametrize("phase", ["intent_durable", "project_published"])
+    def test_interrupted_revocation_finishes_without_deleting_original(root, phase):
+        snapshot = accepted(root)
+        payload = request(snapshot, "revoke_review")
+        before = deepcopy(snapshot["project"]["dossier_review_history"])
+        script = '''import json,os,signal,sys
+    from oxypanel import review_journal
+    from oxypanel.desktop_worker import dispatch
+    def stop(current):
+        if current==sys.argv[2]:os.kill(os.getpid(),signal.SIGKILL)
+    review_journal._hook=stop
+    dispatch(json.loads(sys.argv[1]))
+    '''
+        child = subprocess.run([sys.executable, "-c", script, json.dumps(payload), phase], capture_output=True)
+>       assert child.returncode == -signal.SIGKILL
+E       assert 0 == -<Signals.SIGKILL: 9>
+E        +  where 0 = CompletedProcess(args=['/home/legoussejerome/dev/clones/Acier-corten-app/.venv/bin/python', '-c', 'import json,os,sign...ut=b'{"event": "progress", "data": {"stage": "revoke_review", "message": "Traitement : revoke_review"}}\n', stderr=b'').returncode
+E        +  and   <Signals.SIGKILL: 9> = signal.SIGKILL
+
+tests/test_review_people.py:197: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_review_people.py::test_names_actions_dates_travel_but_restored_approval_stays_historical
+FAILED tests/test_review_people.py::test_interrupted_revocation_finishes_without_deleting_original[intent_durable]
+FAILED tests/test_review_people.py::test_interrupted_revocation_finishes_without_deleting_original[project_published]
+3 failed, 19 passed in 29.49s

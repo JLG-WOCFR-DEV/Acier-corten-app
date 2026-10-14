@@ -1,0 +1,95 @@
+{
+  "native_ui_tested": false,
+  "backend_called_by_browser": false,
+  "approval_clicked": false,
+  "checks": [
+    {
+      "check": "escape_and_focus",
+      "passed": true
+    },
+    {
+      "check": "1280_no_horizontal_overflow",
+      "passed": true
+    },
+    {
+      "check": "unsaved_choices_disable_review",
+      "passed": true
+    },
+    {
+      "check": "fold_missing_visible_and_link_panel_1",
+      "passed": true
+    },
+    {
+      "check": "old_report_visible_and_link_panel_1",
+      "passed": true
+    },
+    {
+      "check": "examine_request_has_path_context_epoch_and_journal",
+      "passed": true
+    },
+    {
+      "check": "optional_mechanics_no_checkbox",
+      "passed": true
+    },
+    {
+      "check": "foreign_context_disables_open_review",
+      "passed": true
+    },
+    {
+      "check": "quantity_link_focuses_panel_2",
+      "passed": true
+    },
+    {
+      "check": "material_link_destination",
+      "passed": true
+    },
+    {
+      "check": "scope_conflict_preserves_panel_2_draft_and_blocks_save",
+      "passed": true
+    },
+    {
+      "check": "3840x2160_root26_no_horizontal_overflow",
+      "passed": true
+    },
+    {
+      "check": "4k_review_root26_no_horizontal_overflow",
+      "passed": true
+    },
+    {
+      "check": "busy_locks_review_and_close",
+      "passed": true
+    },
+    {
+      "check": "700x900_root26_document_no_horizontal_overflow",
+      "passed": true
+    },
+    {
+      "check": "700x900_root26_review_no_horizontal_overflow",
+      "passed": true
+    },
+    {
+      "check": "keyboard_reaches_lower_review_commands",
+      "passed": true
+    },
+    {
+      "check": "app_frame_1280_100_two_columns_no_overflow",
+      "passed": true
+    },
+    {
+      "check": "app_frame_4k_200_scaled_columns_no_overflow",
+      "passed": true
+    },
+    {
+      "check": "all_examined_enables_confirmation_without_click",
+      "passed": true
+    },
+    {
+      "check": "app_frame_700x900_200_one_column_no_overflow",
+      "passed": true
+    },
+    {
+      "check": "app_frame_700x900_200_dialog_no_overflow",
+      "passed": true
+    }
+  ]
+}
