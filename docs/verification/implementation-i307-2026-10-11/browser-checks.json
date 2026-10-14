@@ -1,0 +1,71 @@
+{
+  "scope": "Actual React components, project/worker hooks, Effect and real dispatcher fixtures. Transport, native availability, publication, framing and display preference simulated; no native UI or human session.",
+  "checks": [
+    {
+      "check": "Inspecteur accessible au clavier depuis Découpe",
+      "passed": true
+    },
+    {
+      "check": "Curseur synchronisé avec le champ numérique",
+      "passed": true
+    },
+    {
+      "check": "Poussières physiques synchronisées au clavier",
+      "passed": true
+    },
+    {
+      "check": "Cadrage désactivé pendant les réglages non appliqués",
+      "passed": true
+    },
+    {
+      "check": "Quitter conserve les réglages sans les appliquer",
+      "passed": true
+    },
+    {
+      "check": "Reprise sans candidat ancien applicable",
+      "passed": true
+    },
+    {
+      "check": "Masque réel lié au dernier seuil et aux poussières",
+      "passed": true
+    },
+    {
+      "check": "Zoom local sans conversion supplémentaire",
+      "passed": true
+    },
+    {
+      "check": "Application terminée adopte le candidat et revient à Découpe",
+      "passed": true
+    },
+    {
+      "check": "Sélection du défaut du dessin synchronisée avec la liste",
+      "passed": true
+    },
+    {
+      "check": "Cadrage suivi du contrôle et aperçu dans la nouvelle matrice physique",
+      "passed": true
+    },
+    {
+      "check": "Inspecteur 4K à 200 %, police 26 px et curseurs agrandis",
+      "passed": true
+    },
+    {
+      "check": "Inspecteur étroit à 200 % sans débordement horizontal",
+      "passed": true
+    },
+    {
+      "check": "Champ incomplet retire l’aperçu et désactive le curseur",
+      "passed": true
+    },
+    {
+      "check": "Retour aux valeurs identiques réutilise le cache sans conversion",
+      "passed": true
+    },
+    {
+      "check": "Échap restitue le focus aux outils de Découpe",
+      "passed": true
+    }
+  ],
+  "passed": 16,
+  "captures": 8
+}

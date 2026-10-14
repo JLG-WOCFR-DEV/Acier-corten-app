@@ -1,0 +1,48 @@
+{
+  "scope": "real React component and Effect queue; transport uses real dispatcher replies; application and preferences are simulated; no native UI",
+  "checks": [
+    {
+      "name": "layer_and_zoom_do_not_reconvert",
+      "passed": true
+    },
+    {
+      "name": "changed_incomplete_input_hides_previous_layers_immediately",
+      "passed": true
+    },
+    {
+      "name": "incomplete_input_stops_before_transport",
+      "passed": true
+    },
+    {
+      "name": "restored_exact_inputs_reuse_cached_preview",
+      "passed": true
+    },
+    {
+      "name": "polarity_change_gets_new_checked_mask",
+      "passed": true
+    },
+    {
+      "name": "close_restores_opener_focus",
+      "passed": true
+    },
+    {
+      "name": "4k_200_percent_controls_fit",
+      "passed": true,
+      "font": "26px",
+      "height": 2160,
+      "overflow": false,
+      "width": 3840
+    },
+    {
+      "name": "compact_200_percent_controls_fit",
+      "passed": true,
+      "font": "26px",
+      "overflow": false,
+      "width": 760
+    },
+    {
+      "name": "escape_closes_transient_preview",
+      "passed": true
+    }
+  ]
+}

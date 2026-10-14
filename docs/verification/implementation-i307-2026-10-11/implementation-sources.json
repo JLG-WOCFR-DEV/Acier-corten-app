@@ -1,0 +1,19 @@
+{
+  "desktop/src/RasterPreviewControls.tsx": "8a1200fbea7b061b88d0eaa942f3efe54ccf3b1b1462226259427873b8f2be96",
+  "desktop/src/ImportPreviewDialog.tsx": "b8e546ffc8753d98842d22a785c707afdfd9a32c4811b980311adafb2cc28ba2",
+  "desktop/src/importPreview.css": "40b43b5d47edc013d066d50ad628f447d00bbf6d95152048e0ae8c4f4b10796a",
+  "desktop/src/DrawingToolbar.tsx": "6fc061e5b2135afa41ee2db2eda55149879c7b68828b65e04e54531fd8006e91",
+  "desktop/src/DrawingCanvas.tsx": "6ba27a75013bcc4b4a353925ab2fdfbb543031584a3f7721eaaf17265b4f63a0",
+  "desktop/src/views/WorkbenchPreview.tsx": "69a2b15f469f35be898e379d9e3375932959c7fa4c3032a7cac473a16e9ee97e",
+  "desktop/src/views/GeometryView.tsx": "50c0a8e33343f44865a766c68b69716d7e5383871182a4e25cfd9d345e85fe88",
+  "desktop/src/App.tsx": "78b58726b61bfcb54385b85551f75550b3a3462882863e187c47cd4c41394c06",
+  "desktop/scripts/format.mjs": "270bb2fe3afbe9b0de0f31053e1e6926d2fec6c79917bc9a94e727cd7e00a32a",
+  "scripts/lint-python.sh": "dcfbf700de7fe8c6098bdc91b83ff56ea78f312b6589cae42dcad8d114759bc1",
+  "scripts/benchmark_import_inspector.py": "d75ee0131ec28964c5e655dc84f54ab48c7022d4f670d7ed1a5ca3a4614420c2",
+  "benchmarks/import-inspector/corpus.json": "f8d94eb07e21f45ac135d9b4ea3cdcdf41f16b5c3af4ef0fa0d4821f1d55f244",
+  "desktop/tests/importInspector.fixture.py": "b80b4c3cde823ffe26f9cfc88893894c31eb7a389d8d6d4af3aa4278d4c66818",
+  "desktop/tests/importInspector.fixture.json": "dd509390e2152c05397a9cdc9e851d47279b4fe0fb367ead3c2ae4a2d0094ffc",
+  "desktop/tests/importInspector.fixture.tsx": "52194bfc380903e75eae5c8eef4ce5b4d4e29ad9b46a98e7a6e421658306fd7a",
+  "desktop/tests/importInspector.fixture.html": "f23991d0a35cf5b2b8359e3318945839976bd196679bb67463e34b01c7f29229",
+  "desktop/tests/importInspector.test.mjs": "db6bfbb348bedcbcba69fbad18577ca430ab981425ba80a104f33e59f81d4f3e"
+}

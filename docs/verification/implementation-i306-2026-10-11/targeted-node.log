@@ -1,0 +1,20 @@
+✔ zoom preserves the drawing point under a panned viewport centre including clamped limits (0.822737ms)
+✔ measurement stays in millimetres through non-square display, zoom and pan (0.145776ms)
+✔ selection retains the real report finding and ignores global, invalid and distant observations (0.167928ms)
+✔ real candidate, normalization, all-panel application and undo/redo responses survive Effect losslessly (20.266105ms)
+✔ wrong identities, incomplete panel coverage and ambiguous normalization never pass the response contract (5.943145ms)
+✔ candidate mutations never retry a lost reply and application requires explicit project verification (4.496027ms)
+✔ 60 operation contracts cover the real dispatcher; 54 operations decode real responses without JSON changes (44.256967ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (21.651126ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (41.191306ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (4.646812ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (1.701129ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (0.836433ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3898.976153

@@ -1,0 +1,67 @@
+[
+  {
+    "operation": "new_project",
+    "path": "/tmp/acier-i301-worker-wxsqzxb8/project",
+    "source": "/home/legoussejerome/dev/clones/Acier-corten-app/docs/verification/implementation-i301-2026-10-11/inputs/motif-a-relier.svg",
+    "settings": {
+      "panel_width_mm": 900,
+      "panel_height_mm": 1800,
+      "thickness_mm": 3
+    }
+  },
+  {
+    "operation": "analyze",
+    "path": "/tmp/acier-i301-worker-wxsqzxb8/project"
+  },
+  {
+    "operation": "export_cutting_package",
+    "path": "/tmp/acier-i301-worker-wxsqzxb8/project",
+    "destination": "/tmp/acier-i301-worker-wxsqzxb8/dossier-exercice.zip",
+    "expected_revision": "revision-3fc8a9d1c1e8",
+    "quantity": 2
+  },
+  {
+    "operation": "suggest_bridge",
+    "path": "/tmp/acier-i301-worker-wxsqzxb8/project",
+    "panel": 1,
+    "center": [
+      450,
+      900
+    ],
+    "expected_revision": "revision-3fc8a9d1c1e8"
+  },
+  {
+    "operation": "apply_correction",
+    "path": "/tmp/acier-i301-worker-wxsqzxb8/project",
+    "proposal": "proposal-69378fec4d81"
+  },
+  {
+    "operation": "undo",
+    "path": "/tmp/acier-i301-worker-wxsqzxb8/project"
+  },
+  {
+    "operation": "redo",
+    "path": "/tmp/acier-i301-worker-wxsqzxb8/project"
+  },
+  {
+    "operation": "backup_project",
+    "path": "/tmp/acier-i301-worker-wxsqzxb8/project",
+    "destination": "/tmp/acier-i301-worker-wxsqzxb8/trace.zip"
+  },
+  {
+    "operation": "restore_project",
+    "archive": "/tmp/acier-i301-worker-wxsqzxb8/trace.zip",
+    "destination": "/tmp/acier-i301-worker-wxsqzxb8/restored"
+  },
+  {
+    "operation": "open_project",
+    "path": "/tmp/acier-i301-worker-wxsqzxb8/restored"
+  },
+  {
+    "operation": "export_cutting_package",
+    "path": "/tmp/acier-i301-worker-wxsqzxb8/project",
+    "destination": "/tmp/acier-i301-worker-wxsqzxb8/dossier-exercice.zip",
+    "expected_revision": "revision-6facfe717759",
+    "quantity": 2
+  }
+]

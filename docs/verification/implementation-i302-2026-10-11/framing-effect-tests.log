@@ -1,0 +1,13 @@
+✔ all real framing requests and snapshots survive Effect without loss of identity or transform (20.999488ms)
+✔ stale mappings, changed sources, bounds, void semantics and incomplete framing cannot be accepted (9.533654ms)
+✔ illegal options and foreign physical changes stop before IPC (1.072421ms)
+✔ visual coordinates match real worker mappings for every mode and orientation (0.261204ms)
+✔ gesture deltas preserve physical scale, clamp at the image boundary and ignore an immovable axis (0.27474ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4306.694408

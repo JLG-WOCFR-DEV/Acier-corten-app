@@ -1,0 +1,96 @@
+{
+  "captures": [
+    {
+      "path": "01-crop.jpg",
+      "pixels": [
+        1280,
+        720
+      ],
+      "bytes": 47394,
+      "sha256": "aabb5fdf34d685f242433fb1e4bfe8e43bb47e9f7c98431aa673b83dbb109909",
+      "scope": "browser fixture; actual React component, real recorded dispatcher data, simulated application"
+    },
+    {
+      "path": "02-pad.jpg",
+      "pixels": [
+        1280,
+        720
+      ],
+      "bytes": 44410,
+      "sha256": "18a859b62fddc1d9ba05dcbef68fd54d7d4c622d3c97c938ad94d8db0a1e3240",
+      "scope": "browser fixture; actual React component, real recorded dispatcher data, simulated application"
+    },
+    {
+      "path": "03-adapt.jpg",
+      "pixels": [
+        1280,
+        720
+      ],
+      "bytes": 45551,
+      "sha256": "d0a0d8fb76bcfa129afc75c28eb475e2b863d2c334548bb45846b1aff7959aab",
+      "scope": "browser fixture; actual React component, real recorded dispatcher data, simulated application"
+    },
+    {
+      "path": "04-4k-200.jpg",
+      "pixels": [
+        3840,
+        2160
+      ],
+      "bytes": 217975,
+      "sha256": "5f50bb550a2ab1af4dfaa8e93e1004934ef3b6c7f8966ad6bed3ea6245d29e4c",
+      "scope": "browser fixture; actual React component, real recorded dispatcher data, simulated application"
+    },
+    {
+      "path": "05-compact-200.jpg",
+      "pixels": [
+        760,
+        900
+      ],
+      "bytes": 46356,
+      "sha256": "c864367fb2b0351ee85ab6a50c82501a6e7abc038bbc546ebaa927302ef77cb1",
+      "scope": "browser fixture; actual React component, real recorded dispatcher data, simulated application"
+    },
+    {
+      "path": "06-incomplete.jpg",
+      "pixels": [
+        1280,
+        720
+      ],
+      "bytes": 39581,
+      "sha256": "c2baa33980a9a3dc30609c5bb9dbcd854dada5410002774d20ca3dfa94b61d75",
+      "scope": "browser fixture; actual React component, real recorded dispatcher data, simulated application"
+    },
+    {
+      "path": "07-conflict.jpg",
+      "pixels": [
+        1280,
+        720
+      ],
+      "bytes": 51760,
+      "sha256": "4330b4dacf1874b466c7e6c8904aa9f5f5375a181938bcc56fb5e9f03de95de4",
+      "scope": "browser fixture; actual React component, real recorded dispatcher data, simulated application"
+    },
+    {
+      "path": "08-busy.jpg",
+      "pixels": [
+        1280,
+        720
+      ],
+      "bytes": 45420,
+      "sha256": "9b61699fcb7fa2c8a94d31bd589263a0e41a3a7ba138ab92fcfee85ec8ff66e8",
+      "scope": "browser fixture; actual React component, real recorded dispatcher data, simulated application"
+    },
+    {
+      "path": "09-compact-footer.jpg",
+      "pixels": [
+        760,
+        900
+      ],
+      "bytes": 42813,
+      "sha256": "3cc3ecbd9cd119992db240c3cb38a7872ff1801bae7816f4460eeb738a11efa9",
+      "scope": "browser fixture; actual React component, real recorded dispatcher data, simulated application"
+    }
+  ],
+  "native_ui_tested": false,
+  "human_session_performed": false
+}

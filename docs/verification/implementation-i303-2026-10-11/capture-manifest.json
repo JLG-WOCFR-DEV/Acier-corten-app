@@ -1,0 +1,37 @@
+[
+  {
+    "path": "01-cleanup-controls.jpg",
+    "width": 1264,
+    "height": 1042,
+    "format": "JPEG",
+    "sha256": "2e7b450f8cf7d18800e6dba8f92db52585996a3c21b125b6eab9f8b4e93e9ebb"
+  },
+  {
+    "path": "02-incomplete.jpg",
+    "width": 1264,
+    "height": 1216,
+    "format": "JPEG",
+    "sha256": "df43a9f60c063e285c33830cfcabb4c18251c98bd3848c5e3afe8bccd0adc145"
+  },
+  {
+    "path": "03-range.jpg",
+    "width": 1264,
+    "height": 1216,
+    "format": "JPEG",
+    "sha256": "18c9cc3d2c261b2b3406a824db226753b3d1480818b0bc3cfc606ac9ba26e16e"
+  },
+  {
+    "path": "04-4k-hdpi-200.jpg",
+    "width": 3840,
+    "height": 2049,
+    "format": "JPEG",
+    "sha256": "ad219ee14304bee5d5f7b2f65b24d8b1f6672d07c16a994869a368c4c3854306"
+  },
+  {
+    "path": "05-compact-hdpi-200.jpg",
+    "width": 745,
+    "height": 882,
+    "format": "JPEG",
+    "sha256": "7288cfe47956dce21b34a29950536a1cebb1258b9cbe2618927f2232922fe565"
+  }
+]

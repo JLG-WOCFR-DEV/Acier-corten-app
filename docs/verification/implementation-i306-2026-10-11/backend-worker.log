@@ -1,0 +1,9 @@
+Preparing a checked candidate preserves the project pointer and previous revision
+Connected master becomes a localized island only in the middle panel
+All three checked panel findings are persisted in the selected revision
+Undo and redo select preserved revisions without additional revisions
+Stale application is refused without replacing the current project
+Normalized SVG matches the explicit equivalent physical geometry
+Original SVG bytes are preserved separately from the canonical source
+Normalization is reversible even when the original has no analyzed revision
+Ambiguous physical units refuse normalization and preserve the project

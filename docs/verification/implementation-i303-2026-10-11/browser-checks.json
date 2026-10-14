@@ -1,0 +1,36 @@
+{
+  "scope": "real React controls and Effect request validation; application and preference persistence simulated in fixture; native UI not tested",
+  "checks": [
+    {
+      "name": "physical_values_pass_effect",
+      "passed": true
+    },
+    {
+      "name": "blank_stays_incomplete_and_unsent",
+      "passed": true
+    },
+    {
+      "name": "range_error_has_local_guidance",
+      "passed": true
+    },
+    {
+      "name": "keyboard_increment_in_mm",
+      "passed": true
+    },
+    {
+      "name": "4k_200_percent_readable_without_horizontal_overflow",
+      "passed": true,
+      "font": "26px",
+      "height": 2160,
+      "overflow": false,
+      "width": 3840
+    },
+    {
+      "name": "compact_200_percent_without_horizontal_overflow",
+      "passed": true,
+      "font": "26px",
+      "overflow": false,
+      "width": 760
+    }
+  ]
+}

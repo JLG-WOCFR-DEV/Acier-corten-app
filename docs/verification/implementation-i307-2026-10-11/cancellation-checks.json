@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "scope": "real JSON-line preview and raster child, observed live before SIGINT; no native UI",
+  "worker_returncode": 130,
+  "child_reaped": true,
+  "no_success_reply": true,
+  "project_unchanged": true,
+  "temporary_files_removed": true,
+  "events": [
+    {
+      "event": "progress",
+      "data": {
+        "stage": "preview_import",
+        "message": "Traitement : preview_import"
+      }
+    },
+    {
+      "event": "error",
+      "data": {
+        "message": "Opération annulée",
+        "code": "cancelled",
+        "operation": "preview_import"
+      }
+    }
+  ]
+}

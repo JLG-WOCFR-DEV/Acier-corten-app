@@ -130,8 +130,7 @@ def shape(element, tolerance, fill_rule):
     raise InputError(f"Élément SVG non pris en charge : {tag}")
 
 
-def read_svg(path, width_mm, height_mm, tolerance_mm=0.15):
-    root = ET.parse(path).getroot()
+def svg_viewport(root):
     if root.tag.rsplit("}",1)[-1] != "svg":
         raise InputError("Document non SVG.")
     viewport = numbers(root.get("viewBox", ""))
@@ -143,13 +142,17 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15):
                 raise InputError("SVG sans viewBox : dimensions numériques, px ou mm nécessaires.")
             return float(match[1])
         viewport = [0,0,dimension("width"),dimension("height")]
-    if len(viewport) != 4 or min(viewport[2:]) <= 0:
+    if len(viewport) != 4 or not all(math.isfinite(v) for v in viewport) or min(viewport[2:]) <= 0:
         raise InputError("viewBox invalide.")
-    x,y,w,h = viewport
-    sx,sy = width_mm/w,height_mm/h
-    if abs(sx/sy-1) > 0.005:
-        raise InputError("Rapport largeur/hauteur différent : recadrer explicitement l'image, sans déformation automatique.")
-    base = np.array([[sx,0,-x*sx],[0,sy,-y*sy],[0,0,1.]])
+    return viewport
+
+
+def read_svg(path, width_mm, height_mm, tolerance_mm=0.15):
+    from .source_import import uniform_mapping
+    root = ET.parse(path).getroot()
+    viewport = svg_viewport(root)
+    a,b,c,d,e,f = uniform_mapping(viewport,width_mm,height_mm)['matrix']
+    base = np.array([[a,c,e],[b,d,f],[0,0,1.]])
     metal = Polygon()
     supported_styles = {"fill","fill-rule","stroke","stroke-width","opacity","fill-opacity","display","visibility"}
     def walk(el, parent, inherited):
@@ -206,14 +209,16 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15):
             metal = metal.union(region)
     walk(root,base,{})
     envelope = box(0,0,width_mm,height_mm)
-    if not envelope.buffer(tolerance_mm).covers(metal):
+    if not metal.is_empty and not envelope.buffer(tolerance_mm).covers(metal):
         raise InputError("Le dessin dépasse le format déclaré ; recadrage explicite nécessaire.")
     # Coordinates are kept in SVG convention (y downward) throughout the worker;
     # DXF exporter reflects y to a conventional physical lower-left origin.
     return metal.intersection(envelope)
 
 
-def write_svg(path, geometry, width, height):
+def write_svg(path, geometry, width, height, *, units='mm'):
+    if units not in ('mm','px'):
+        raise InputError('Unité de sortie SVG non prise en charge.')
     paths = []
     for p in polygons(geometry):
         d = []
@@ -221,6 +226,6 @@ def write_svg(path, geometry, width, height):
             pts = list(ring.coords)
             d.append("M " + " L ".join(f"{x:.9f},{y:.9f}" for x,y in pts[:-1]) + " Z")
         paths.append(f'<path fill="black" fill-rule="evenodd" d="{" ".join(d)}"/>')
-    text = f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}mm" height="{height}mm" viewBox="0 0 {width} {height}">' + "".join(paths) + "</svg>"
+    text = f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}{units}" height="{height}{units}" viewBox="0 0 {width} {height}">' + "".join(paths) + "</svg>"
     path.write_text(text)
     return text

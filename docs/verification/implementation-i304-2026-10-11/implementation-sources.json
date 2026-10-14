@@ -1,0 +1,12 @@
+{
+  "src/oxypanel/raster.py": "b4be92376cc36297942d1af8607cacf562a87353fdab682d915c5172a2f1d6b6",
+  "src/oxypanel/source_import.py": "c9b591fcc3da4d1cfd10a91578b57f54f4d5659ff5c0cc984e0a7fbb6a30a4f9",
+  "src/oxypanel/svg.py": "6997a30d4df8cdc7056f99a4f2341b0018f8abf8a5720646373d5b776a5d24bd",
+  "desktop/src/services/contracts/sourceImport.ts": "815a811d11e6f7e1f7d7649a012c0d11fc9080df99477de2ed7e9772d4be6ac0",
+  "desktop/src/actionableError.ts": "eb558cb323f6fe500264a3bb41d90e0ba018a37de473a4a21d0e7fa279d292f8",
+  "tests/test_raster_adapter.py": "88280af327d508684c6730db514bb435ba0b1631b049a2c0302a9b1f6cc5b1f8",
+  "desktop/tests/sourceImport.test.mjs": "39dd2573e8960851aa60587f0c3496a28b30856625b35036e0eae2ebf5a37b52",
+  "desktop/tests/actionableError.test.mjs": "238df9546085a7af021ba75bd5760a5ad84e2da8f4f4db75b6bbef9c65a9a602",
+  "scripts/lint-python.sh": "a43b2ffcc6ae295d6bdc0d63ac66f70b0e307b91bdbb2a9dec523cbdfb2f5077",
+  "docs/verification/implementation-i304-2026-10-11/run-worker.py": "0a26f441db5d5b4f92c846bec5e056e2ff3639a97dc98d63ec2cb1b5ab9d0122"
+}

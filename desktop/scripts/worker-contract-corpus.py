@@ -1,0 +1,290 @@
+"""Capture real dispatcher responses in isolated projects, without starting solvers."""
+from contextlib import redirect_stdout
+from copy import deepcopy
+import io
+import json
+import os
+from pathlib import Path
+import tempfile
+import uuid
+
+from oxypanel.desktop_worker import dispatch
+
+
+def capture_corpus(base):
+    os.environ['XDG_DATA_HOME'] = str(base / 'data')
+    records = []
+
+    def call(operation, **fields):
+        request = {'operation': operation, **fields}
+        stream = io.StringIO()
+        with redirect_stdout(stream):
+            response = dispatch(request)
+        events = [json.loads(line)['data'] for line in stream.getvalue().splitlines() if line]
+        records.append({'request': request, 'response': response, 'progress': events})
+        return response
+
+    def native_call(operation, identifier, expected=None, **fields):
+        from oxypanel.worker_commands import run
+        request = {'operation':operation, **fields}
+        stream = io.StringIO()
+        with redirect_stdout(stream):
+            response = run(request, identifier, expected, dispatch)
+        events = [json.loads(line)['data'] for line in stream.getvalue().splitlines() if line]
+        records.append({'request':{**request, **({'expected_context':expected} if expected else {})}, 'response':response, 'progress':events})
+        return response
+
+    source = base / 'motif.svg'
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="300mm" viewBox="0 0 200 300"><path fill-rule="evenodd" d="M0 0H200V300H0Z M20 20H180V280H20Z M70 100H130V200H70Z"/></svg>'
+    source.write_text(svg)
+    root = str(base / 'project')
+    current = call('new_project', path=root, source=str(source), settings={'panel_width_mm': 200, 'panel_height_mm': 300})
+    current = call('configure', path=root, **{key: current['project'][key] for key in ('settings', 'mechanical', 'raster')})
+    current = call('analyze', path=root)
+    call('open_project', path=root)
+    call('preview_import', path=root, expected_updated_utc=current['project']['updated_utc'],
+         expected_source_sha256=current['project']['source']['sha256'],
+         expected_revision=current['project']['active_revision'], panel=1,
+         settings=current['project']['settings'], raster=current['project']['raster'])
+    p = current['project']
+    prepared = call('prepare_import_candidate', path=root, expected_updated_utc=p['updated_utc'],
+                    expected_source_sha256=p['source']['sha256'], expected_revision=p['active_revision'],
+                    settings=p['settings'], mechanical=p['mechanical'], raster=p['raster'], normalize_svg=False)
+    current = call('apply_import_candidate', path=root, candidate=prepared['id'], candidate_sha256=prepared['sha256'],
+                   expected_updated_utc=p['updated_utc'], expected_source_sha256=p['source']['sha256'],
+                   expected_revision=p['active_revision'])
+    call('view_3d', path=root, panel=1)
+    parameters = {'start': [10, 150], 'end': [80, 150], 'width_mm': 10}
+    call('preview_correction', path=root, panel=1, correction='bridge', parameters=parameters)
+    proposal = call('propose_correction', path=root, panel=1, correction='bridge', parameters=parameters)
+    call('suggest_bridge', path=root, panel=1, expected_revision=current['project']['active_revision'])
+    call('suggest_bridges', path=root, panel=1, expected_revision=current['project']['active_revision'])
+    current = call('apply_correction', path=root, proposal=proposal['id'])
+    call('undo', path=root)
+    current = call('redo', path=root)
+    revision = current['project']['active_revision']
+    for format in ('svg', 'dxf'):
+        call('export_panel_' + format, path=root, panel=1, expected_revision=revision, destination=str(base / ('panel.' + format)))
+    call('export_cutting_package', path=root, expected_revision=revision, quantity=2, destination=str(base / 'cutting.zip'))
+    profile = call('load_workshop_profile', path=root)
+    profile['profile']['name'] = 'Atelier de test'
+    call('save_workshop_profile', path=root, expected=profile['etag'], profile=profile['profile'])
+    values = deepcopy({key: current['project'][key] for key in ('settings', 'mechanical', 'raster')})
+    values['settings']['thickness_mm'] = None
+    identifier = str(uuid.uuid4())
+    draft = dict(path=root, id=identifier, base_sha256=current['settings_base_sha256'], values=values)
+    call('save_settings_draft', sequence=1, **draft)
+    call('save_settings_draft', sequence=1, **draft)
+    call('open_project', path=root)
+    call('dismiss_settings_draft', path=root, id=identifier)
+    current = call('adopt_recipe', path=root)
+    call('evaluate_recipe', path=root)
+    parameters = {'start': [10, 180], 'end': [80, 180], 'width_mm': 10}
+    current = call('add_recipe_step', path=root, panel=1, correction='bridge', parameters=parameters)
+    step = current['recipe']['steps'][-1]['id']
+    call('update_recipe_step', path=root, step=step, enabled=False)
+    call('update_recipe_step', path=root, step=step, enabled=True, parameters=parameters)
+    call('preview_recipe_step', path=root, step=step)
+    call('duplicate_recipe_step', path=root, step=step)
+    call('designate_output', path=root, step=step)
+    call('undo_recipe', path=root, direction=-1)
+    call('undo_recipe', path=root, direction=1)
+    current = call('apply_recipe', path=root)
+    recipe_file = Path(root)/'recipes'/current['recipe']['id']/'recipe.json'
+    recipe_file.write_text('{')
+    current = call('recover_recipe', path=root)
+    from oxypanel import worker_commands, review_journal, projects
+    expected = review_journal.inspect(root)['state_sha256']
+    def interrupted(request):
+        project = projects.load(root)[1]
+        project['name'] = 'Owned partial command'
+        projects.save(root, project)
+        raise RuntimeError('Owned corpus interruption')
+    try:
+        worker_commands.run({'operation':'configure','path':root}, 'corpus-interrupted', expected, interrupted)
+    except RuntimeError:
+        pass
+    call('open_project', path=root)
+    call('resolve_command', path=root, command_id='corpus-interrupted', mode='abandon')
+    events = sorted((Path(root)/'review-journal'/'events').glob('*.json'))
+    events[0].write_text('{')
+    damaged = call('inspect_journal_recovery', path=root)
+    call('repair_journal', path=root, expected_repair_context=damaged['recovery']['context_sha256'], project_copy='current')
+    creation_path = str(base/'native-creation')
+    checkpoint = review_journal._checkpoint
+    def interrupt_creation(phase):
+        if phase == 'creation_prepared':
+            raise RuntimeError('Owned prepared creation')
+    try:
+        review_journal._checkpoint = interrupt_creation
+        with redirect_stdout(io.StringIO()):
+            worker_commands.run({'operation':'new_project','path':creation_path,'source':str(source)}, 'corpus-creation', None, dispatch)
+    except RuntimeError:
+        pass
+    finally:
+        review_journal._checkpoint = checkpoint
+    created = call('inspect_project_creation', path=creation_path)
+    call('resolve_project_creation', path=creation_path, expected_creation_context=created['creation']['context_sha256'], mode='finish')
+    from oxypanel.project_creation import _folder as creation_folder
+    receipt = creation_folder(Path(creation_path))
+    (receipt/'intent.json').unlink()
+    damaged_creation = call('inspect_project_creation_repair',path=str(receipt))
+    call('resolve_project_creation_repair',path=str(receipt),expected_repair_context=damaged_creation['repair']['context_sha256'],mode='recover',project_copy='published')
+    call('export_review', path=root, destination=str(base / 'review'))
+    batch = call('create_variant_study', path=root, panel=1, solver='aster', mode='run', thicknesses=[1, 3])
+    study = batch['variant_study_id']
+    summary = next(row for row in batch['variant_studies'] if row['id'] == study)
+    names = {'name': 'Essai', 'variants': summary['identity']['variants']}
+    call('rename_variant_study', path=root, study=study, expected_version=summary['identity']['version'], names=names)
+    call('variant_names_history', path=root, study=study, expected_version=1, direction=-1)
+    call('variant_names_history', path=root, study=study, expected_version=2, direction=1)
+    call('duplicate_variant_study', path=root, study=study)
+    call('variant_comparison', path=root, study=study, index_a=1, index_b=2, with_views=False)
+    call('export_variant_study', path=root, study=study, destination=str(base / 'variants'))
+    backup = call('backup_project', path=root, destination=str(base / 'backup.zip'))
+    restored = call('restore_project', archive=backup['archive'], destination=str(base / 'restored'))
+    call('project_result_choices', paths=[root, restored['directory']])
+    current = call('open_project', path=root)
+    call('duplicate_project', path=root, expected_updated_utc=current['project']['updated_utc'], name='Copie de test')
+    catalog = call('motif_catalog')
+    motif = next(row for row in catalog['entries'] if row.get('legacy', {}).get('kind') == 'trial')
+    preset = next(row for row in catalog['entries'] if row.get('legacy', {}).get('kind') == 'preset')
+    call('new_project_from_motif', path=str(base / 'catalog'), motif=motif['id'])
+    call('new_project_from_trial', path=str(base / 'trial'), trial=motif['legacy']['id'])
+    call('new_project_from_preset', path=str(base / 'preset'), preset=preset['legacy']['id'])
+    call('create_motif_draft', motif=motif['id'], options={'thickness_mm': 3, 'density_kg_m3': 7850})
+    native_call('create_motif_draft', 'corpus-managed-motif', motif=motif['id'])
+    current = call('open_project', path=root)
+    native_call('duplicate_project', 'corpus-managed-variant', current['journal_context_sha256'], path=root, expected_updated_utc=current['project']['updated_utc'], name='Variante native')
+    call('list_drafts')
+    spec = {'width_mm': 200, 'height_mm': 300, 'thickness_mm': 3, 'bridge_mm': 8, 'hole_mm': 3,
+            'border_mm': 10, 'tolerance_mm': 0.15, 'material': 'acier', 'process': 'laser', 'supplier': 'à confirmer'}
+    call('check_generated_svg', svg=svg, spec=spec)
+    generated = call('create_generated_svg_draft', svg=svg, spec=spec, prompt='Créer ce motif', repair_disconnected=True)
+    native_call('create_generated_svg_draft', 'corpus-managed-svg', svg=svg, spec=spec, prompt='Créer ce motif', repair_disconnected=True)
+    previous_checkpoint = review_journal._checkpoint
+    def interrupt_managed(phase):
+        if phase=='creation_prepared':
+            raise RuntimeError('Owned managed preparation')
+    try:
+        review_journal._checkpoint = interrupt_managed
+        with redirect_stdout(io.StringIO()):
+            worker_commands.run({'operation':'create_motif_draft','motif':motif['id']}, 'corpus-managed-pending', None, dispatch)
+    except RuntimeError:
+        pass
+    finally:
+        review_journal._checkpoint = previous_checkpoint
+    call('list_drafts')
+    from oxypanel import project_creation
+    managed_destination = project_creation._destination({'operation':'create_motif_draft'},'corpus-managed-pending')
+    managed_receipt = project_creation._folder(managed_destination)
+    sorted((managed_receipt/'events').glob('*.json'))[-1].write_text('{')
+    call('list_drafts')
+    call('resume_cutting_workflow', path=generated['path'])
+    # Recovery operations act solely on this script's disposable project.
+    project_file = Path(root) / 'project.json'
+    (Path(root) / 'project.pending.json').write_bytes(project_file.read_bytes())
+    call('resume_pending_project', path=root)
+    project_file.write_text('{broken')
+    call('recover_project', path=root)
+    call('doctor')
+    from PIL import Image
+    picture = base / 'framing.png'
+    Image.new('RGB', (80, 40), 'black').save(picture)
+    framed = call('new_project', path=str(base/'framing'), source=str(picture))
+    call('set_import_framing', path=framed['path'], expected_updated_utc=framed['project']['updated_utc'],
+         expected_source_sha256=framed['project']['source']['sha256'],
+         options={'mode':'crop','position_x':.5,'position_y':.5,'zoom':1,'margin':0},
+         dimensions={'panel_width_mm':100,'panel_height_mm':200,'panels':3,'gap_mm':10})
+    call('analyze', path=framed['path'])
+    # Review decisions below are API fixtures in owned disposable files, never
+    # a UI approval click or a decision about the user's project.
+    review_source = base/'review-source.svg'
+    review_source.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200"><path d="M0 0H100V200H0Z"/></svg>')
+    review_project = call('new_project', path=str(base/'review-project'), source=str(review_source), settings={'panel_width_mm':100,'panel_height_mm':200})
+    review_project = call('analyze', path=review_project['path'])
+    review_project=call('update_review_people',path=review_project['path'],expected_identity_sha256=review_project['review_people']['etag'],
+                        change={'action':'create','name':'Auteur de recette'})
+    reviewed = call('inspect_cutting_review', path=review_project['path'])['review']
+    fields = {'path':review_project['path'], 'review_context_sha256':reviewed['context']['context_sha256'],
+              'review_epoch':reviewed['epoch'], 'journal_id':reviewed['journal_id']}
+    for index,item in enumerate(reviewed['items']):
+        review_project = native_call('examine_cutting_item', 'corpus-review-item-'+str(index), review_project['journal_context_sha256'],
+                                    **fields, item_id=item['id'], examined=True)
+    native_call('accept_cutting_review', 'corpus-review-decision', review_project['journal_context_sha256'], **fields)
+    dossier=call('load_dossier_inputs',path=review_project['path'])
+    prepared=deepcopy(dossier['inputs'])
+    count=review_project['project']['settings']['panels']
+    prepared['quantities']={'panel_count':count,'values':list(range(1,count+1)),'unit':'piece'}
+    call('save_dossier_inputs',path=review_project['path'],expected_dossier_sha256=dossier['etag'],inputs=prepared)
+    call('export_cutting_package',path=review_project['path'],destination=str(base/'prepared-quantities.zip'),
+         expected_revision=review_project['project']['active_revision'],quantities=prepared['quantities']['values'])
+    current=call('load_dossier_inputs',path=review_project['path'])
+    from oxypanel import dossier_inputs
+    view=call('view_3d',path=review_project['path'],panel=1)
+    study={key:'' for key in dossier_inputs.TEXT_FIELDS}
+    study.update({key:None for key in dossier_inputs.NUMBER_FIELDS})
+    study.update(rolling='unknown',method='unknown',limitsApplicable=False,materialCurve=None)
+    binding=review_project['cutting_review']['context']['bindings']['panels'][0]
+    row={'panel':1,'revision_id':review_project['project']['active_revision'],'geometry_sha256':binding['wkt_sha256'],
+         'dimensions':{'width_mm':view['width_mm'],'height_mm':view['height_mm'],'thickness_mm':view['thickness_mm'],'unit':'mm'},
+         'spec':{'axis':'vertical','positionMm':view['width_mm']/2,'angleDeg':90,'radiusMm':view['thickness_mm']*2},'repeat':False,'study':study}
+    prepared=deepcopy(current['inputs']);prepared['bending']=[row]
+    raw=json.dumps({'schema_version':2,'kind':'BendingStudyDraft','study':study})
+    key='oxypanel:bending-study:v1:'+json.dumps([row['revision_id'],1,view['width_mm'],view['height_mm'],view['thickness_mm']],separators=(',',':'))
+    call('save_dossier_inputs',path=review_project['path'],expected_dossier_sha256=current['etag'],inputs=prepared,
+         local_copy={'kind':'bending','panel':1,'key':key,'raw':raw})
+    profile=call('load_workshop_profile',path=review_project['path'])
+    numeric=deepcopy(profile['profile']);numeric['schema_version']=3
+    for key,rule in numeric['rules'].items():rule['measurement']=None
+    numeric['rules']['bridges']['measurement']={'unit':'mm','value':8}
+    numeric['name']='Atelier de recette'
+    numeric['rules']['material'].update(value='S355 déclarée',source='Recette locale',date='2026-10-12')
+    call('save_workshop_profile',path=review_project['path'],expected=profile['etag'],profile=numeric)
+    from oxypanel import dossier_choices, projects
+    selected=dossier_choices.describe(projects.load(review_project['path'])[1])
+    selected['choices']['pieces'][0]['bending_required']=True
+    review_project=call('save_dossier_choices',path=review_project['path'],expected_choices_sha256=selected['etag'],choices=selected['choices'])
+    dossier_review=call('inspect_dossier_review',path=review_project['path'])['review']
+    fields={'path':review_project['path'],'review_context_sha256':dossier_review['context']['context_sha256'],
+            'review_epoch':dossier_review['epoch'],'journal_id':dossier_review['journal_id']}
+    for index,item in enumerate(dossier_review['items']):
+        if item['requires_examination']:
+            review_project=native_call('examine_dossier_item','corpus-dossier-item-'+str(index),review_project['journal_context_sha256'],
+                                       **fields,item_id=item['id'],examined=True)
+    review_project=native_call('accept_dossier_review','corpus-dossier-decision',review_project['journal_context_sha256'],**fields)
+    review_project=call('update_review_people',path=review_project['path'],expected_identity_sha256=review_project['review_people']['etag'],
+                        change={'action':'create','name':'Relectrice de recette'})
+    decision=review_project['dossier_review']
+    action_fields={**fields,'scope':'dossier','expected_identity_sha256':review_project['review_people']['etag'],
+                   'record_sha256':decision['record_sha256']}
+    review_project=native_call('second_review','corpus-second-review',review_project['journal_context_sha256'],**action_fields)
+    ready=call('inspect_workshop_preparation',path=review_project['path'])
+    review_project=native_call('freeze_workshop_pieces','corpus-frozen-pieces',review_project['journal_context_sha256'],path=review_project['path'],expected_revision=ready['revision'],expected_approval_sha256=ready['approval_sha256'])
+    frozen_ref=review_project['project']['frozen_pieces'][-1]
+    call('export_frozen_plan',directory=str(Path(review_project['path'])/frozen_ref['directory']),expected_manifest_sha256=frozen_ref['manifest_sha256'],destination=str(base/'plan.pdf'))
+    package=call('export_frozen_package',directory=str(Path(review_project['path'])/frozen_ref['directory']),expected_manifest_sha256=frozen_ref['manifest_sha256'],destination=str(base/'workshop.zip'))
+    call('inspect_workshop_package',file=package['file'],expected_archive_sha256=package['sha256'])
+    export_project=native_call('prepare_workshop_export','corpus-prepare-export',review_project['journal_context_sha256'],
+        path=review_project['path'],frozen_id=frozen_ref['id'],expected_manifest_sha256=frozen_ref['manifest_sha256'])
+    export_row=export_project['workshop_exports']['entries'][0]
+    export_project=native_call('resume_workshop_export','corpus-resume-export',export_project['journal_context_sha256'],
+        path=review_project['path'],export_id=export_row['id'],expected_record_sha256=export_row['record_sha256'])
+    export_project=native_call('publish_workshop_export','corpus-publish-export',export_project['journal_context_sha256'],
+        path=review_project['path'],export_id=export_row['id'],expected_record_sha256=export_row['record_sha256'],destination=str(base/'journalled-workshop.zip'))
+    export_project=native_call('prepare_workshop_export','corpus-prepare-cancel-export',export_project['journal_context_sha256'],
+        path=review_project['path'],frozen_id=frozen_ref['id'],expected_manifest_sha256=frozen_ref['manifest_sha256'])
+    cancelled=export_project['workshop_exports']['entries'][-1]
+    review_project=native_call('cancel_workshop_export','corpus-cancel-export',export_project['journal_context_sha256'],
+        path=review_project['path'],export_id=cancelled['id'],expected_record_sha256=cancelled['record_sha256'])
+    call('inspect_workshop_exports',path=review_project['path'])
+    call('inspect_frozen_pieces',directory=str(Path(review_project['path'])/review_project['project']['frozen_pieces'][-1]['directory']))
+    call('inspect_review_history',path=review_project['path'],scope='dossier')
+    native_call('revoke_review','corpus-revoke-review',review_project['journal_context_sha256'],**action_fields)
+    return {'provenance': 'real Python desktop_worker.dispatch; disposable projects; no solver launch; review API fixtures only', 'records': records}
+
+
+if __name__ == '__main__':
+    with tempfile.TemporaryDirectory(prefix='acier-contracts-') as temporary:
+        result = capture_corpus(Path(temporary))
+    print(json.dumps(result, ensure_ascii=False, allow_nan=False))

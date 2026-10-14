@@ -1,0 +1,610 @@
+{
+  "passed": true,
+  "count": 151,
+  "links": [
+    {
+      "document": "README.md",
+      "target": "docs/LINUX_ARM.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/guide/UTILISATION.md#installation-pilote"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/guide/UTILISATION.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/MAC_ARM_SSH.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/guide/UTILISATION.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/workflows/PROMPTS_DECOUPE_LASER.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.tasks.json"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/product/BILAN_APP_2026-10-09.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/product/PLAN_CODEX_2026-10-06.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/baseline-2026-10-06/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/native-audit-2026-10/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-r0-2026-10-10/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/implementation/EFFECT_SERVICES_2026-10-10.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-e103-2026-10-10/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-e104-2026-10-10/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-e105-2026-10-10/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-e106-2026-10-10/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-u2-2026-10-10/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-hdpi-2026-10-11/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-u203-2026-10-11/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-u204-2026-10-11/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-u205-2026-10-11/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-u206-2026-10-11/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-i301-2026-10-11/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-i304-2026-10-11/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-i302-2026-10-11/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-i303-2026-10-11/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-i305-2026-10-11/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "docs/verification/implementation-i306-2026-10-11/README.md"
+    },
+    {
+      "document": "README.md",
+      "target": "ROADMAP.md"
+    },
+    {
+      "document": "README.md",
+      "target": "PLAN_EXECUTION.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "product/ROADMAP_IA_EFFORT_2026-10-10.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "product/ROADMAP_IA_EFFORT_2026-10-10.tasks.json"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-r0-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-e1-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-e102-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-e103-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-e104-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-e105-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-e106-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-u2-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-hdpi-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-u203-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-u204-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-u205-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-u206-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-i301-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-i304-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-i302-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-i303-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-i305-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/implementation-i306-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "implementation/EFFECT_SERVICES_2026-10-10.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "product/BILAN_APP_2026-10-09.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "product/PLAN_CODEX_2026-10-06.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "product/PLAN_IA_EFFORT_CODEX_2026-10-06.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "product/PLAN_IA_EFFORT_CODEX_2026-10-06.tasks.json"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "product/ROADMAP_IA_EFFORT_2026-10-10.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "product/ROADMAP_IA_EFFORT_2026-10-10.tasks.json"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "../README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "LINUX_ARM.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "MAC_ARM_SSH.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "guide/UTILISATION.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "workflows/PROMPTS_DECOUPE_LASER.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "mechanics/PROTOCOL.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "qualification/DONNEES_A_OBTENIR.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/baseline-2026-10-06/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/native-audit-2026-10/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/materials-2026-10-02/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/bending-study-2026-10-04/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "verification/study-transfer-2026-10-06/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "archive/README.md"
+    },
+    {
+      "document": "docs/README.md",
+      "target": "implementation/grok-worklog.jsonl"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "BILAN_APP_2026-10-09.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "ROADMAP_IA_EFFORT_2026-10-10.tasks.json"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-r0-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-e1-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-e102-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-e103-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-e104-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-e105-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-e106-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-u2-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-hdpi-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-u203-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-u204-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-u205-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-i301-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-i304-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-i302-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-i303-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-i305-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-i306-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "PLAN_CODEX_2026-10-06.md#3-cible--workflow-en-5-étapes-avec-2-portes"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-i301-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../implementation/EFFECT_SERVICES_2026-10-10.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "ROADMAP_IA_EFFORT_2026-10-10.tasks.json"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-u206-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-i301-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-i304-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-i302-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-i303-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-i305-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/implementation-i306-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/product/ROADMAP_IA_EFFORT_2026-10-10.md",
+      "target": "../verification/roadmap-2026-10-10/checks.json"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-e1-2026-10-10/effect-registry.json"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-e1-2026-10-10/real-worker.json"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-e1-2026-10-10/bundle-metrics.json"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-e1-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-e102-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-e103-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-e104-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-e105-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-e106-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-u2-2026-10-10/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-hdpi-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-u203-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-u204-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-u205-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-i301-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-i304-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-i302-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-i303-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-i305-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
+      "target": "../verification/implementation-i306-2026-10-11/README.md"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "python-tests.log"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "node-tests.log"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "backend-checks.json"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "run-worker.py"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "backend-worker.log"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "backend-requests.json"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "checked-candidate.json"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "browser-checks.json"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "native-build.log"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "native-receipt.json"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "boundary-checks.json"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "operation-checks.json"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "format-check.log"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "ci-lint-scope.log"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "implementation-sources.json"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "completion-checks.json"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "01-panel-2-defect.jpg"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "02-keyboard-defect.jpg"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "03-before.jpg"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "04-stale-candidate.jpg"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "05-4k-hdpi-200.jpg"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "06-compact-hdpi-200.jpg"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "07-applied.jpg"
+    },
+    {
+      "document": "docs/verification/implementation-i306-2026-10-11/README.md",
+      "target": "08-svg-normalized.jpg"
+    }
+  ]
+}

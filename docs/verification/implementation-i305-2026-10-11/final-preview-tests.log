@@ -1,0 +1,21 @@
+✔ all real transient and reused responses retain identity, mask and contour layers through Effect (11.775735ms)
+✔ invalid units, quota, revision kind and cleanup identities fail closed (2.451381ms)
+✔ latest settings win after a late reply and stale geometry never reaches the receiver (7.810247ms)
+✔ profile invalidation, pause and unmount cannot emit old or cached previews (2.219512ms)
+✔ exact cached inputs avoid conversion and byte quota evicts older entries (67.764419ms)
+✔ echo mismatches cannot pass a superficially valid response (1.086998ms)
+✔ Effect retries one transient read and times out without delivering a late result (51.997558ms)
+✔ 58 operation contracts cover the real dispatcher; 52 operations decode real responses without JSON changes (47.529408ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (23.145903ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (39.463827ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (3.897229ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (1.501543ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (0.745452ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3183.814636

@@ -4,7 +4,7 @@ import math
 import re
 from pathlib import Path
 from . import projects
-from .mechanical_case import digest, read_json, write_json, schema_of
+from .mechanical_case import digest, read_json, schema_of
 from .model import InputError
 
 SECTIONS = ('settings', 'mechanical', 'raster')
@@ -15,8 +15,10 @@ def values(project):
 
 
 def base_key(project):
-    return digest({'values': values(project), 'source': project['source']['sha256'],
-                   'revision': project['active_revision']})
+    context = {'values': values(project), 'source': project['source']['sha256'], 'revision': project['active_revision']}
+    if 'import_framing' in project:
+        context['import_framing'] = project['import_framing']
+    return digest(context)
 
 
 def _identifier(value):
@@ -39,7 +41,10 @@ def _shape(value, template, path=()):
         for key in set(value) | set(template):
             next_path = (*path, key)
             allowed = OPTIONAL_MECHANICAL.get(next_path)
-            if allowed is not None:
+            if path == ('raster',) and key in ('dust_area_mm2', 'smoothing_mm', 'simplify_mm'):
+                if key in value:
+                    _shape(value[key], 0, next_path)
+            elif allowed is not None:
                 if any(key in item and item[key] not in allowed for item in (value, template)):
                     raise InputError('Option mécanique de saisie inconnue', code='schema')
             elif key not in value or key not in template:
@@ -110,7 +115,6 @@ def save_draft(root, identifier, sequence, base, draft):
         _shape(draft, values(project))
         if len(json.dumps(draft, allow_nan=False)) > 65536:
             raise InputError('Copie de saisie trop volumineuse')
-        folder = projects.local_file(root, 'editing-drafts')
         path = projects.local_file(root, 'editing-drafts/'+identifier+'.json')
         if path.exists():
             prior = _read(path, project)
@@ -120,8 +124,8 @@ def save_draft(root, identifier, sequence, base, draft):
                 return {'saved': False, 'sequence': prior['sequence'], 'reason': 'older_or_duplicate'}
         data = {'schema_version': 1, 'kind': 'SettingsDraft', 'id': identifier, 'sequence': sequence,
                 'base_sha256': base, 'values': draft, 'state': 'editing', 'saved_utc': projects.stamp()}
-        folder.mkdir(exist_ok=True)
-        write_json(path, data)
+        from .review_auxiliary import write
+        write(root, {str(path.relative_to(root)):data})
         return {'saved': True, 'sequence': sequence, 'saved_utc': data['saved_utc']}
 
 
@@ -133,5 +137,6 @@ def dismiss(root, identifier):
         if path.exists():
             data = _read(path, project)
             data['state'] = 'dismissed'
-            write_json(path, data)
+            from .review_auxiliary import write
+            write(root, {str(path.relative_to(root)):data})
     return {'dismissed': identifier}

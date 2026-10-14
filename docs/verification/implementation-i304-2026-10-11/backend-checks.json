@@ -1,0 +1,21 @@
+{
+  "passed": 11,
+  "checks": [
+    "real worker accepts pinned isolated VTracer receipt",
+    "original bytes and receipt input identity are retained",
+    "physical mapping remains uniform and explicit",
+    "all three conversion pieces match their size and digest",
+    "canonical pixel SVG and physical panel preserve one hole",
+    "reopening preserves the verified receipt",
+    "portable backup restores the conversion pieces and receipt",
+    "real raster package remains reread and for review with exact quantity",
+    "broken returns structured refusal and publishes no revision",
+    "too-wide returns structured refusal and publishes no revision",
+    "unrelated valid project remains unchanged by refused imports"
+  ],
+  "scope": "real JSON worker and VTracer; temporary projects; no UI or human session",
+  "native_ui_tested": false,
+  "human_session_performed": false,
+  "solvers_run": false,
+  "original_sha256": "c41d18b062ecfc85dc14000744bfa9d3a30a98a0a9b58fc3cdc9427322cab310"
+}

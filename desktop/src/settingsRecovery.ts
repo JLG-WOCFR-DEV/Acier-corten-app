@@ -13,6 +13,7 @@ function shape(value:any,template:any,path=''):boolean{
   if(!value||typeof value!=='object'||Array.isArray(value))return false;
   return [...new Set([...Object.keys(value),...Object.keys(template)])].every(key=>{
    const next=path?`${path}.${key}`:key,allowed=optionalMechanical[next];
+   if(path==='raster'&&['dust_area_mm2','smoothing_mm','simplify_mm'].includes(key))return !Object.hasOwn(value,key)||shape(value[key],0,next);
    if(allowed)return (!Object.hasOwn(value,key)||allowed.includes(value[key]))&&(!Object.hasOwn(template,key)||allowed.includes(template[key]));
    return Object.hasOwn(value,key)&&Object.hasOwn(template,key)&&shape(value[key],template[key],next);
   });

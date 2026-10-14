@@ -1,0 +1,4 @@
+Extract from the final 342-test frontend run; three import-specific tests.
+✔ real SVG, oriented raster and DXF responses preserve the complete source contract through Effect (12.312896ms)
+✔ inconsistent scale, inverse, metadata, gaps, revisions and source identity are rejected (8.425137ms)
+✔ raster normalization and physical conversion cannot disagree with the frozen pixel dimensions (2.825008ms)

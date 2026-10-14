@@ -1,0 +1,23 @@
+✔ raster conversion failures keep engine details secondary and suggest a usable import action (1.116163ms)
+✔ worker envelope and legacy failures retain original cause without executing its content (0.184539ms)
+✔ import failures and explicit recovery retain distinct guidance (0.346206ms)
+✔ availability failures remain distinct and do not request automatic solver substitution (0.212151ms)
+✔ run diagnostics prioritize integrity and the verified execution state (0.238972ms)
+✔ structured mechanical failures keep causes distinct and never override integrity or success (0.230767ms)
+✔ internal and transport errors guide verification without claiming rollback (0.187094ms)
+✔ an Error wrapping a worker envelope keeps its code and action metadata (0.120148ms)
+✔ cancellation of a write never masquerades as a completed calculation or a rollback (0.172337ms)
+✔ typed contract errors keep the default protocol code for direct rendering (0.321639ms)
+✔ legacy source-change errors give a file recovery action instead of contour advice (0.145255ms)
+✔ real SVG, oriented raster and DXF responses preserve the complete source contract through Effect (13.938922ms)
+✔ inconsistent scale, inverse, metadata, gaps, revisions and source identity are rejected (8.267327ms)
+✔ raster normalization and physical conversion cannot disagree with the frozen pixel dimensions (3.331585ms)
+✔ new raster receipts require pinned parameters, bounded resources, source identity and verified contours (14.967097ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1518.05564

@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "samples": 280,
+  "case_modes": 14,
+  "samples_per_case_mode": 20,
+  "percentiles_recomputed": true,
+  "corpus_files_sha256_verified": 14,
+  "quality_cases": 14,
+  "deterministic_case_signatures": 7,
+  "all_measured_max_seconds_below_10": true,
+  "all_replies_below_2_mib": true,
+  "proposed_cold_p95_target_met_for_all_cases": false,
+  "target_exceeded_cases": [
+    "arbre-2048",
+    "dense-2048",
+    "bruit-2048"
+  ],
+  "rss_sample_scope": "Sampled RSS sum of owned worker tree; neither exact private memory nor native/JS/GPU memory",
+  "local_alert_budgets": 14,
+  "margin_is_not_a_confidence_interval": true
+}

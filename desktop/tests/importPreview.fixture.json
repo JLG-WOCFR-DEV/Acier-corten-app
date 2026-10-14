@@ -1,0 +1,1934 @@
+{
+  "scope": "real dispatcher and VTracer, temporary projects, no UI or solver",
+  "records": [
+    {
+      "request": {
+        "operation": "new_project",
+        "path": "/tmp/acier-preview-contracts-nmfxndg7/project",
+        "source": "/tmp/acier-preview-contracts-nmfxndg7/image.png",
+        "settings": {
+          "panel_width_mm": 200,
+          "panel_height_mm": 100
+        }
+      },
+      "response": {
+        "path": "/tmp/acier-preview-contracts-nmfxndg7/project",
+        "project": {
+          "schema_version": 1,
+          "kind": "AcierCortenProject",
+          "name": "image",
+          "created_utc": "2026-10-11T16:46:16.538839+00:00",
+          "source": {
+            "path": "sources/original.png",
+            "original_name": "image.png",
+            "sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170"
+          },
+          "settings": {
+            "panel_width_mm": 200,
+            "panel_height_mm": 100,
+            "panels": 1,
+            "gap_mm": 30,
+            "thickness_mm": 3,
+            "density_kg_m3": 7850,
+            "tolerance_mm": 0.15,
+            "ligament_alert_mm": 8,
+            "hole_alert_mm": 3,
+            "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+          },
+          "raster": {
+            "threshold": 128,
+            "invert": false
+          },
+          "mechanical": {
+            "support": "clamped_perimeter",
+            "loads": {
+              "pressure_MPa": 1e-05,
+              "gravity_m_s2": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "application": "unspecified",
+              "cycles": null
+            },
+            "material": {
+              "name": "Acier élastique générique expérimental",
+              "E_MPa": 210000.0,
+              "poisson": 0.3,
+              "density_kg_m3": 7850,
+              "qualification": "experimental",
+              "yield_strength_MPa": null,
+              "yield_strength_source": null,
+              "yield_thickness_min_mm": null,
+              "yield_thickness_max_mm": null
+            },
+            "mesh": {
+              "size_mm": 50,
+              "local_size_mm": null,
+              "refine_distance_mm": 20.0,
+              "algorithm": 6,
+              "max_triangles": 200000,
+              "timeout_seconds": 120.0,
+              "levels": 3,
+              "max_levels": 4
+            },
+            "resources": {
+              "cpus": 2.0,
+              "memory_mb": 3072,
+              "timeout_seconds": 360.0
+            }
+          },
+          "revisions": [],
+          "history": [],
+          "active_revision": null,
+          "dirty": true,
+          "import_origin": {
+            "schema_version": 1,
+            "kind": "ImportOrigin",
+            "original": {
+              "scope": "project",
+              "path": "sources/original.png",
+              "sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+              "bytes": 198
+            },
+            "metadata": {
+              "status": "known",
+              "format": "raster",
+              "units": "px",
+              "width": 200,
+              "height": 100,
+              "raw_pixels": [
+                200,
+                100
+              ],
+              "orientation": 1,
+              "physical_size_from_file": null,
+              "note": "EXIF appliqué ; DPI non utilisé pour déduire les millimètres."
+            },
+            "provenance": {
+              "kind": "imported",
+              "reference": "image.png"
+            },
+            "sha256": "be0c1fddb7a1051990b19c8f80009b4303423ed8168251ae50118a37cbfcdf97"
+          },
+          "updated_utc": "2026-10-11T16:46:16.539952+00:00"
+        },
+        "panels": [],
+        "runs": [],
+        "variant_studies": [],
+        "recipe": null,
+        "pending_save": null,
+        "settings_base_sha256": "af9d216b12352803ed519763f780a28518184034d25bcc4e0620098149c7ad6c",
+        "settings_drafts": [],
+        "input_metadata": {
+          "status": "known",
+          "format": "raster",
+          "units": "px",
+          "width": 200,
+          "height": 100,
+          "raw_pixels": [
+            200,
+            100
+          ],
+          "orientation": 1,
+          "physical_size_from_file": null,
+          "note": "EXIF appliqué ; DPI non utilisé pour déduire les millimètres."
+        },
+        "original_image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5OhcAAAAjUlEQVR4nO3SsRGAMBAEMZv+ezYdQOKFgZHSD+6DHQMAAAAAANhnXp/XWtXwvJnm0463H+CfhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI84AUK5Ayiqp7iQAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "request": {
+        "operation": "preview_import",
+        "path": "/tmp/acier-preview-contracts-nmfxndg7/project",
+        "expected_updated_utc": "2026-10-11T16:46:16.539952+00:00",
+        "expected_source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+        "expected_revision": null,
+        "panel": 1,
+        "settings": {
+          "panel_width_mm": 200,
+          "panel_height_mm": 100,
+          "panels": 1,
+          "gap_mm": 30,
+          "thickness_mm": 3,
+          "density_kg_m3": 7850,
+          "tolerance_mm": 0.15,
+          "ligament_alert_mm": 8,
+          "hole_alert_mm": 3,
+          "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+        },
+        "raster": {
+          "threshold": 128,
+          "invert": false
+        }
+      },
+      "response": {
+        "schema_version": 1,
+        "kind": "ImportPreview",
+        "purpose": "transient_import_preview_not_revision",
+        "persisted": false,
+        "path": "/tmp/acier-preview-contracts-nmfxndg7/project",
+        "updated_utc": "2026-10-11T16:46:16.539952+00:00",
+        "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+        "base_revision": null,
+        "settings": {
+          "panel_width_mm": 200,
+          "panel_height_mm": 100,
+          "panels": 1,
+          "gap_mm": 30,
+          "thickness_mm": 3,
+          "density_kg_m3": 7850,
+          "tolerance_mm": 0.15,
+          "ligament_alert_mm": 8,
+          "hole_alert_mm": 3,
+          "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+        },
+        "raster": {
+          "threshold": 128,
+          "invert": false
+        },
+        "context_sha256": "587c0e4d22c28753b717bedbd3e9e345820e5396a7e84f34dcf02bb2d5e4efdb",
+        "panel": 1,
+        "units": "mm",
+        "reused_geometry": false,
+        "layers": {
+          "source_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 100\" overflow=\"hidden\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><image x=\"0\" y=\"0\" width=\"200\" height=\"100\" transform=\"matrix(1.0 0 0 1.0 0.0 0.0)\" preserveAspectRatio=\"none\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5OhcAAAAjUlEQVR4nO3SsRGAMBAEMZv+ezYdQOKFgZHSD+6DHQMAAAAAANhnXp/XWtXwvJnm0463H+CfhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI84AUK5Ayiqp7iQAAAAAElFTkSuQmCC\"/></svg>",
+          "mask_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 100\" overflow=\"hidden\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><image x=\"0\" y=\"0\" width=\"200\" height=\"100\" transform=\"matrix(1.0 0 0 1.0 0.0 0.0)\" preserveAspectRatio=\"none\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5OhcAAAAjUlEQVR4nO3SsRGAMBAEMZv+ezYdQOKFgZHSD+6DHQMAAAAAANhnXp/XWtXwvJnm0463H+CfhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI84AUK5Ayiqp7iQAAAAAElFTkSuQmCC\"/></svg>",
+          "contours_svg": "<svg:svg xmlns:svg=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"100mm\" viewBox=\"0 0 200 100\"><svg:path fill=\"none\" fill-rule=\"evenodd\" d=\"M 0.000000000,100.000000000 L 200.000000000,100.000000000 L 200.000000000,0.000000000 L 0.000000000,0.000000000 Z M 40.000000000,10.000000000 L 40.000000000,30.000000000 L 10.000000000,30.000000000 L 10.000000000,10.000000000 Z\" stroke=\"#171717\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /></svg:svg>"
+        },
+        "limits": {
+          "response_bytes": 2097152,
+          "layer_chars": 1048576
+        },
+        "cleanup": {
+          "schema_version": 1,
+          "kind": "RasterCleanup",
+          "options": {
+            "dust_area_mm2": 0,
+            "smoothing_mm": 0,
+            "simplify_mm": 0
+          },
+          "units": "mm",
+          "position": "after_framing_before_panel_gaps",
+          "recovery": "input",
+          "limits": {
+            "dust_area_mm2": 100,
+            "smoothing_mm": 0.15,
+            "simplify_mm": 0.15,
+            "area_fraction": 0.001,
+            "boundary_deviation_mm": 0.15
+          },
+          "before": {
+            "area_mm2": 19400.0,
+            "components": 1,
+            "holes": 1,
+            "vertices": 8
+          },
+          "after": {
+            "area_mm2": 19400.0,
+            "components": 1,
+            "holes": 1,
+            "vertices": 8
+          },
+          "stages": [
+            {
+              "operation": "remove_metal_islands",
+              "before": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "after": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "removed_area_mm2": 0
+            },
+            {
+              "operation": "smooth",
+              "before": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "after": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "boundary_deviation_mm": 0.0,
+              "difference_area_mm2": 0.0
+            },
+            {
+              "operation": "simplify",
+              "before": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "after": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "boundary_deviation_mm": 0.0,
+              "difference_area_mm2": 0.0
+            }
+          ],
+          "boundary_deviation_mm": 0.0,
+          "difference_area_mm2_after_dust": 0.0,
+          "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170"
+        }
+      }
+    },
+    {
+      "request": {
+        "operation": "analyze",
+        "path": "/tmp/acier-preview-contracts-nmfxndg7/project"
+      },
+      "response": {
+        "path": "/tmp/acier-preview-contracts-nmfxndg7/project",
+        "project": {
+          "schema_version": 1,
+          "kind": "AcierCortenProject",
+          "name": "image",
+          "created_utc": "2026-10-11T16:46:16.538839+00:00",
+          "source": {
+            "path": "sources/original.png",
+            "original_name": "image.png",
+            "sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170"
+          },
+          "settings": {
+            "panel_width_mm": 200,
+            "panel_height_mm": 100,
+            "panels": 1,
+            "gap_mm": 30,
+            "thickness_mm": 3,
+            "density_kg_m3": 7850,
+            "tolerance_mm": 0.15,
+            "ligament_alert_mm": 8,
+            "hole_alert_mm": 3,
+            "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+          },
+          "raster": {
+            "threshold": 128,
+            "invert": false
+          },
+          "mechanical": {
+            "support": "clamped_perimeter",
+            "loads": {
+              "pressure_MPa": 1e-05,
+              "gravity_m_s2": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "application": "unspecified",
+              "cycles": null
+            },
+            "material": {
+              "name": "Acier élastique générique expérimental",
+              "E_MPa": 210000.0,
+              "poisson": 0.3,
+              "density_kg_m3": 7850,
+              "qualification": "experimental",
+              "yield_strength_MPa": null,
+              "yield_strength_source": null,
+              "yield_thickness_min_mm": null,
+              "yield_thickness_max_mm": null
+            },
+            "mesh": {
+              "size_mm": 50,
+              "local_size_mm": null,
+              "refine_distance_mm": 20.0,
+              "algorithm": 6,
+              "max_triangles": 200000,
+              "timeout_seconds": 120.0,
+              "levels": 3,
+              "max_levels": 4
+            },
+            "resources": {
+              "cpus": 2.0,
+              "memory_mb": 3072,
+              "timeout_seconds": 360.0
+            }
+          },
+          "revisions": [
+            {
+              "id": "revision-2fa9cebb6506",
+              "directory": "revisions/revision-2fa9cebb6506",
+              "created_utc": "2026-10-11T16:46:17.692821+00:00",
+              "settings": {
+                "panel_width_mm": 200,
+                "panel_height_mm": 100,
+                "panels": 1,
+                "gap_mm": 30,
+                "thickness_mm": 3,
+                "density_kg_m3": 7850,
+                "tolerance_mm": 0.15,
+                "ligament_alert_mm": 8,
+                "hole_alert_mm": 3,
+                "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+              },
+              "raster": {
+                "threshold": 128,
+                "invert": false
+              },
+              "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+              "report_sha256": "68c7ad286a4f665bc1348b8787af22adabedfeaf51db1c69441c6c1341191b51"
+            }
+          ],
+          "history": [],
+          "active_revision": "revision-2fa9cebb6506",
+          "dirty": false,
+          "import_origin": {
+            "schema_version": 1,
+            "kind": "ImportOrigin",
+            "original": {
+              "scope": "project",
+              "path": "sources/original.png",
+              "sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+              "bytes": 198
+            },
+            "metadata": {
+              "status": "known",
+              "format": "raster",
+              "units": "px",
+              "width": 200,
+              "height": 100,
+              "raw_pixels": [
+                200,
+                100
+              ],
+              "orientation": 1,
+              "physical_size_from_file": null,
+              "note": "EXIF appliqué ; DPI non utilisé pour déduire les millimètres."
+            },
+            "provenance": {
+              "kind": "imported",
+              "reference": "image.png"
+            },
+            "sha256": "be0c1fddb7a1051990b19c8f80009b4303423ed8168251ae50118a37cbfcdf97"
+          },
+          "updated_utc": "2026-10-11T16:46:17.692882+00:00"
+        },
+        "panels": [
+          {
+            "geometry_status": "checked_in_supported_scope",
+            "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+            "mechanical_status": "not_evaluated",
+            "metrics": {
+              "metal_area_mm2": 19400.0,
+              "open_area_percent": 3.0000000000000027,
+              "mass_kg": 0.45687000000000005,
+              "centroid_mm": [
+                102.31958762886597,
+                50.92783505154639
+              ],
+              "cut_length_mm": 700.0,
+              "metal_components": 1,
+              "holes": 1,
+              "closed_cut_contours": 2
+            },
+            "findings": [],
+            "limitations": [
+              "Seuils de démonstration non approuvés par Oxymax.",
+              "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+              "Masse hors cadre, retours, poteaux et fixations.",
+              "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+            ],
+            "index": 1,
+            "dxf_roundtrip": {
+              "passed": true,
+              "symmetric_difference_mm2": 0.0,
+              "boundary_deviation_mm": 0.0,
+              "tolerance_mm": 0.15,
+              "topology_before": [
+                1,
+                1
+              ],
+              "topology_after": [
+                1,
+                1
+              ]
+            },
+            "dxf_file": "panel-01.dxf",
+            "dxf_sha256": "fc19f40503b031ad610f237a9f2c750950aff1bdda70a3c704220ae9398923ff",
+            "export_purpose": "review_only_not_approved_for_manufacturing",
+            "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"100mm\" viewBox=\"0 0 200 100\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,100.000000000 L 200.000000000,100.000000000 L 200.000000000,0.000000000 L 0.000000000,0.000000000 Z M 40.000000000,10.000000000 L 40.000000000,30.000000000 L 10.000000000,30.000000000 L 10.000000000,10.000000000 Z\"/></svg>",
+            "report_path": "/tmp/acier-preview-contracts-nmfxndg7/project/revisions/revision-2fa9cebb6506/report.html"
+          }
+        ],
+        "runs": [],
+        "variant_studies": [],
+        "recipe": null,
+        "pending_save": null,
+        "settings_base_sha256": "8920b8918e3f9b8466534018f322decd80e7c2fd866ece1d5664f200fb19e8e3",
+        "settings_drafts": [],
+        "input_metadata": {
+          "status": "known",
+          "format": "raster",
+          "units": "px",
+          "width": 200,
+          "height": 100,
+          "raw_pixels": [
+            200,
+            100
+          ],
+          "orientation": 1,
+          "physical_size_from_file": null,
+          "note": "EXIF appliqué ; DPI non utilisé pour déduire les millimètres."
+        },
+        "original_image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5OhcAAAAjUlEQVR4nO3SsRGAMBAEMZv+ezYdQOKFgZHSD+6DHQMAAAAAANhnXp/XWtXwvJnm0463H+CfhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI84AUK5Ayiqp7iQAAAAAElFTkSuQmCC",
+        "source_import": {
+          "state": "current",
+          "revision_id": "revision-2fa9cebb6506",
+          "contract": {
+            "schema_version": 1,
+            "kind": "SourceImportContract",
+            "original": {
+              "scope": "project",
+              "path": "sources/original.png",
+              "sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+              "bytes": 198
+            },
+            "original_metadata": {
+              "status": "known",
+              "format": "raster",
+              "units": "px",
+              "width": 200,
+              "height": 100,
+              "raw_pixels": [
+                200,
+                100
+              ],
+              "orientation": 1,
+              "physical_size_from_file": null,
+              "note": "EXIF appliqué ; DPI non utilisé pour déduire les millimètres."
+            },
+            "provenance": {
+              "kind": "imported",
+              "reference": "image.png"
+            },
+            "input": {
+              "scope": "project",
+              "path": "sources/original.png",
+              "sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+              "bytes": 198
+            },
+            "input_metadata": {
+              "status": "known",
+              "format": "raster",
+              "units": "px",
+              "width": 200,
+              "height": 100,
+              "raw_pixels": [
+                200,
+                100
+              ],
+              "orientation": 1,
+              "physical_size_from_file": null,
+              "note": "EXIF appliqué ; DPI non utilisé pour déduire les millimètres."
+            },
+            "input_version": {
+              "path": "sources/original.png",
+              "original_name": "image.png",
+              "sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170"
+            },
+            "normalized": {
+              "scope": "revision",
+              "path": "source-normalized.png",
+              "sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+              "bytes": 198,
+              "pixels_sha256": "2fe15d8e84ece26bb925be54a709b7cef597e6d3262f8dd15983c4cf16bfb876",
+              "width_px": 200,
+              "height_px": 100,
+              "mode": "RGB"
+            },
+            "candidate": {
+              "scope": "revision",
+              "path": "source-candidate.svg",
+              "sha256": "cf13adf1a2c98ac7b9efec26e6170890a74394e8f5a8ebf4c6dfb26b6632eb4c",
+              "bytes": 369
+            },
+            "physical": {
+              "units": "mm",
+              "width_mm": 200,
+              "height_mm": 100,
+              "panel_width_mm": 200,
+              "panels": 1,
+              "gap_mm": 30
+            },
+            "physical_mapping": {
+              "matrix": [
+                1.0,
+                0,
+                0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              "inverse": [
+                1.0,
+                0,
+                0,
+                1.0,
+                0,
+                0
+              ],
+              "mm_per_unit": 1.0
+            },
+            "preprocessing": [
+              {
+                "operation": "exif_orientation",
+                "orientation": 1,
+                "orientation_applied": 1,
+                "matrix": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                "inverse": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "raw_pixels": [
+                  200,
+                  100
+                ],
+                "normalized_pixels": [
+                  200,
+                  100
+                ],
+                "recovery": "original"
+              },
+              {
+                "operation": "alpha_on_white_and_rgb",
+                "reversible_pixels": false,
+                "recovery": "original"
+              },
+              {
+                "operation": "vectorization",
+                "schema_version": 1,
+                "kind": "RasterVectorization",
+                "engine": "vtracer",
+                "version": "0.6.15",
+                "parameters": {
+                  "colormode": "binary",
+                  "hierarchical": "stacked",
+                  "mode": "polygon",
+                  "filter_speckle": 0,
+                  "color_precision": 6,
+                  "layer_difference": 16,
+                  "corner_threshold": 60,
+                  "length_threshold": 4.0,
+                  "max_iterations": 10,
+                  "splice_threshold": 45,
+                  "path_precision": 5
+                },
+                "limits": {
+                  "max_pixels": 16777216,
+                  "max_dimension": 8192,
+                  "max_input_bytes": 67108864,
+                  "max_output_bytes": 10485760,
+                  "max_protocol_bytes": 65536,
+                  "timeout_seconds": 90
+                },
+                "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+                "threshold": 128,
+                "source_black_is_metal": true,
+                "width_px": 200,
+                "height_px": 100,
+                "orientation": 1,
+                "normalization": {
+                  "version": 1,
+                  "units": "px",
+                  "reader": "strict_svg",
+                  "passed": true,
+                  "boundary_deviation_px": 0.0,
+                  "area_difference_px2": 0.0,
+                  "components": 1,
+                  "holes": 1
+                },
+                "artifacts": {
+                  "svg": {
+                    "path": "traced.svg",
+                    "sha256": "fa40a1cb8f370b779b032d4c508e6c8dd94732fa2dd634d2fd0bb31627b7b920",
+                    "bytes": 369
+                  },
+                  "raw_svg": {
+                    "path": "traced.raw.svg",
+                    "sha256": "477ddfe8246b9f2b9558b3719e8d07f701d5a36d76d0b8781600f9eb811ef8b7",
+                    "bytes": 289
+                  },
+                  "mask": {
+                    "path": "traced.binary.png",
+                    "sha256": "7c12e411cc80af5a61cee1c3c2b0d3d52029cbbc58920c5e064ff4f3847be854",
+                    "bytes": 98
+                  }
+                },
+                "note": "La précision physique de l'image source ne constitue pas une tolérance de fabrication.",
+                "mm_per_pixel_y": 1.0,
+                "mm_per_pixel": 1.0,
+                "reversible_pixels": false,
+                "recovery": "input"
+              }
+            ],
+            "panel_windows": [
+              {
+                "panel": 1,
+                "bounds_mm": [
+                  0,
+                  0,
+                  200,
+                  100
+                ],
+                "to_panel": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                "to_composition": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "gap_policy": "remove_from_master",
+            "gap_recovery": "candidate",
+            "context_sha256": "587c0e4d22c28753b717bedbd3e9e345820e5396a7e84f34dcf02bb2d5e4efdb",
+            "cleanup": {
+              "schema_version": 1,
+              "kind": "RasterCleanup",
+              "options": {
+                "dust_area_mm2": 0,
+                "smoothing_mm": 0,
+                "simplify_mm": 0
+              },
+              "units": "mm",
+              "position": "after_framing_before_panel_gaps",
+              "recovery": "input",
+              "limits": {
+                "dust_area_mm2": 100,
+                "smoothing_mm": 0.15,
+                "simplify_mm": 0.15,
+                "area_fraction": 0.001,
+                "boundary_deviation_mm": 0.15
+              },
+              "before": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "after": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "stages": [
+                {
+                  "operation": "remove_metal_islands",
+                  "before": {
+                    "area_mm2": 19400.0,
+                    "components": 1,
+                    "holes": 1,
+                    "vertices": 8
+                  },
+                  "after": {
+                    "area_mm2": 19400.0,
+                    "components": 1,
+                    "holes": 1,
+                    "vertices": 8
+                  },
+                  "removed_area_mm2": 0
+                },
+                {
+                  "operation": "smooth",
+                  "before": {
+                    "area_mm2": 19400.0,
+                    "components": 1,
+                    "holes": 1,
+                    "vertices": 8
+                  },
+                  "after": {
+                    "area_mm2": 19400.0,
+                    "components": 1,
+                    "holes": 1,
+                    "vertices": 8
+                  },
+                  "boundary_deviation_mm": 0.0,
+                  "difference_area_mm2": 0.0
+                },
+                {
+                  "operation": "simplify",
+                  "before": {
+                    "area_mm2": 19400.0,
+                    "components": 1,
+                    "holes": 1,
+                    "vertices": 8
+                  },
+                  "after": {
+                    "area_mm2": 19400.0,
+                    "components": 1,
+                    "holes": 1,
+                    "vertices": 8
+                  },
+                  "boundary_deviation_mm": 0.0,
+                  "difference_area_mm2": 0.0
+                }
+              ],
+              "boundary_deviation_mm": 0.0,
+              "difference_area_mm2_after_dust": 0.0,
+              "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170"
+            },
+            "sha256": "e79a00312bbd5a6ebf36aba49a47343d77a2ae368422e31f8321bfa710e4d39a"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "operation": "preview_import",
+        "path": "/tmp/acier-preview-contracts-nmfxndg7/project",
+        "expected_updated_utc": "2026-10-11T16:46:17.692882+00:00",
+        "expected_source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+        "expected_revision": "revision-2fa9cebb6506",
+        "panel": 1,
+        "settings": {
+          "panel_width_mm": 200,
+          "panel_height_mm": 100,
+          "panels": 1,
+          "gap_mm": 30,
+          "thickness_mm": 3,
+          "density_kg_m3": 7850,
+          "tolerance_mm": 0.15,
+          "ligament_alert_mm": 8,
+          "hole_alert_mm": 3,
+          "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+        },
+        "raster": {
+          "threshold": 128,
+          "invert": false
+        }
+      },
+      "response": {
+        "schema_version": 1,
+        "kind": "ImportPreview",
+        "purpose": "transient_import_preview_not_revision",
+        "persisted": false,
+        "path": "/tmp/acier-preview-contracts-nmfxndg7/project",
+        "updated_utc": "2026-10-11T16:46:17.692882+00:00",
+        "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+        "base_revision": "revision-2fa9cebb6506",
+        "settings": {
+          "panel_width_mm": 200,
+          "panel_height_mm": 100,
+          "panels": 1,
+          "gap_mm": 30,
+          "thickness_mm": 3,
+          "density_kg_m3": 7850,
+          "tolerance_mm": 0.15,
+          "ligament_alert_mm": 8,
+          "hole_alert_mm": 3,
+          "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+        },
+        "raster": {
+          "threshold": 128,
+          "invert": false
+        },
+        "context_sha256": "587c0e4d22c28753b717bedbd3e9e345820e5396a7e84f34dcf02bb2d5e4efdb",
+        "panel": 1,
+        "units": "mm",
+        "reused_geometry": true,
+        "layers": {
+          "source_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 100\" overflow=\"hidden\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><image x=\"0\" y=\"0\" width=\"200\" height=\"100\" transform=\"matrix(1.0 0 0 1.0 0.0 0.0)\" preserveAspectRatio=\"none\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5OhcAAAAjUlEQVR4nO3SsRGAMBAEMZv+ezYdQOKFgZHSD+6DHQMAAAAAANhnXp/XWtXwvJnm0463H+CfhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI84AUK5Ayiqp7iQAAAAAElFTkSuQmCC\"/></svg>",
+          "mask_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 100\" overflow=\"hidden\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><image x=\"0\" y=\"0\" width=\"200\" height=\"100\" transform=\"matrix(1.0 0 0 1.0 0.0 0.0)\" preserveAspectRatio=\"none\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5OhcAAAAjUlEQVR4nO3SsRGAMBAEMZv+ezYdQOKFgZHSD+6DHQMAAAAAANhnXp/XWtXwvJnm0463H+CfhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI84AUK5Ayiqp7iQAAAAAElFTkSuQmCC\"/></svg>",
+          "contours_svg": "<svg:svg xmlns:svg=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"100mm\" viewBox=\"0 0 200 100\"><svg:path fill=\"none\" fill-rule=\"evenodd\" d=\"M 0.000000000,100.000000000 L 200.000000000,100.000000000 L 200.000000000,0.000000000 L 0.000000000,0.000000000 Z M 40.000000000,10.000000000 L 40.000000000,30.000000000 L 10.000000000,30.000000000 L 10.000000000,10.000000000 Z\" stroke=\"#171717\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /></svg:svg>"
+        },
+        "limits": {
+          "response_bytes": 2097152,
+          "layer_chars": 1048576
+        },
+        "cleanup": {
+          "schema_version": 1,
+          "kind": "RasterCleanup",
+          "options": {
+            "dust_area_mm2": 0,
+            "smoothing_mm": 0,
+            "simplify_mm": 0
+          },
+          "units": "mm",
+          "position": "after_framing_before_panel_gaps",
+          "recovery": "input",
+          "limits": {
+            "dust_area_mm2": 100,
+            "smoothing_mm": 0.15,
+            "simplify_mm": 0.15,
+            "area_fraction": 0.001,
+            "boundary_deviation_mm": 0.15
+          },
+          "before": {
+            "area_mm2": 19400.0,
+            "components": 1,
+            "holes": 1,
+            "vertices": 8
+          },
+          "after": {
+            "area_mm2": 19400.0,
+            "components": 1,
+            "holes": 1,
+            "vertices": 8
+          },
+          "stages": [
+            {
+              "operation": "remove_metal_islands",
+              "before": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "after": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "removed_area_mm2": 0
+            },
+            {
+              "operation": "smooth",
+              "before": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "after": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "boundary_deviation_mm": 0.0,
+              "difference_area_mm2": 0.0
+            },
+            {
+              "operation": "simplify",
+              "before": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "after": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "boundary_deviation_mm": 0.0,
+              "difference_area_mm2": 0.0
+            }
+          ],
+          "boundary_deviation_mm": 0.0,
+          "difference_area_mm2_after_dust": 0.0,
+          "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170"
+        }
+      }
+    },
+    {
+      "request": {
+        "operation": "preview_import",
+        "path": "/tmp/acier-preview-contracts-nmfxndg7/project",
+        "expected_updated_utc": "2026-10-11T16:46:17.692882+00:00",
+        "expected_source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+        "expected_revision": "revision-2fa9cebb6506",
+        "panel": 1,
+        "settings": {
+          "panel_width_mm": 200,
+          "panel_height_mm": 100,
+          "panels": 1,
+          "gap_mm": 30,
+          "thickness_mm": 3,
+          "density_kg_m3": 7850,
+          "tolerance_mm": 0.15,
+          "ligament_alert_mm": 8,
+          "hole_alert_mm": 3,
+          "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+        },
+        "raster": {
+          "threshold": 128,
+          "invert": true
+        }
+      },
+      "response": {
+        "schema_version": 1,
+        "kind": "ImportPreview",
+        "purpose": "transient_import_preview_not_revision",
+        "persisted": false,
+        "path": "/tmp/acier-preview-contracts-nmfxndg7/project",
+        "updated_utc": "2026-10-11T16:46:17.692882+00:00",
+        "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+        "base_revision": "revision-2fa9cebb6506",
+        "settings": {
+          "panel_width_mm": 200,
+          "panel_height_mm": 100,
+          "panels": 1,
+          "gap_mm": 30,
+          "thickness_mm": 3,
+          "density_kg_m3": 7850,
+          "tolerance_mm": 0.15,
+          "ligament_alert_mm": 8,
+          "hole_alert_mm": 3,
+          "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+        },
+        "raster": {
+          "threshold": 128,
+          "invert": true
+        },
+        "context_sha256": "e3a970177f0d8655f8544c59b729d621069e5e332cbd7653b6f03f146e996250",
+        "panel": 1,
+        "units": "mm",
+        "reused_geometry": false,
+        "layers": {
+          "source_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 100\" overflow=\"hidden\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><image x=\"0\" y=\"0\" width=\"200\" height=\"100\" transform=\"matrix(1.0 0 0 1.0 0.0 0.0)\" preserveAspectRatio=\"none\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5OhcAAAAjUlEQVR4nO3SsRGAMBAEMZv+ezYdQOKFgZHSD+6DHQMAAAAAANhnXp/XWtXwvJnm0463H+CfhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI84AUK5Ayiqp7iQAAAAAElFTkSuQmCC\"/></svg>",
+          "mask_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 100\" overflow=\"hidden\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><image x=\"0\" y=\"0\" width=\"200\" height=\"100\" transform=\"matrix(1.0 0 0 1.0 0.0 0.0)\" preserveAspectRatio=\"none\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5OhcAAABKUlEQVR4nO3aMQrAIBAAwVzI/79sfpDKJSAzrYVXLFeIs9a6YLf77wE4k7BICIuEsEgIi4SwSAiLhLBICIvE8308M9HFXvzPZmOREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGRGH/PKdhYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkXhfPCcPtANMmAAAAAElFTkSuQmCC\"/></svg>",
+          "contours_svg": "<svg:svg xmlns:svg=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"100mm\" viewBox=\"0 0 200 100\"><svg:path fill=\"none\" fill-rule=\"evenodd\" d=\"M 10.000000000,30.000000000 L 40.000000000,30.000000000 L 40.000000000,10.000000000 L 10.000000000,10.000000000 Z\" stroke=\"#171717\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /></svg:svg>"
+        },
+        "limits": {
+          "response_bytes": 2097152,
+          "layer_chars": 1048576
+        },
+        "cleanup": {
+          "schema_version": 1,
+          "kind": "RasterCleanup",
+          "options": {
+            "dust_area_mm2": 0,
+            "smoothing_mm": 0,
+            "simplify_mm": 0
+          },
+          "units": "mm",
+          "position": "after_framing_before_panel_gaps",
+          "recovery": "input",
+          "limits": {
+            "dust_area_mm2": 100,
+            "smoothing_mm": 0.15,
+            "simplify_mm": 0.15,
+            "area_fraction": 0.001,
+            "boundary_deviation_mm": 0.15
+          },
+          "before": {
+            "area_mm2": 600.0,
+            "components": 1,
+            "holes": 0,
+            "vertices": 4
+          },
+          "after": {
+            "area_mm2": 600.0,
+            "components": 1,
+            "holes": 0,
+            "vertices": 4
+          },
+          "stages": [
+            {
+              "operation": "remove_metal_islands",
+              "before": {
+                "area_mm2": 600.0,
+                "components": 1,
+                "holes": 0,
+                "vertices": 4
+              },
+              "after": {
+                "area_mm2": 600.0,
+                "components": 1,
+                "holes": 0,
+                "vertices": 4
+              },
+              "removed_area_mm2": 0
+            },
+            {
+              "operation": "smooth",
+              "before": {
+                "area_mm2": 600.0,
+                "components": 1,
+                "holes": 0,
+                "vertices": 4
+              },
+              "after": {
+                "area_mm2": 600.0,
+                "components": 1,
+                "holes": 0,
+                "vertices": 4
+              },
+              "boundary_deviation_mm": 0.0,
+              "difference_area_mm2": 0.0
+            },
+            {
+              "operation": "simplify",
+              "before": {
+                "area_mm2": 600.0,
+                "components": 1,
+                "holes": 0,
+                "vertices": 4
+              },
+              "after": {
+                "area_mm2": 600.0,
+                "components": 1,
+                "holes": 0,
+                "vertices": 4
+              },
+              "boundary_deviation_mm": 0.0,
+              "difference_area_mm2": 0.0
+            }
+          ],
+          "boundary_deviation_mm": 0.0,
+          "difference_area_mm2_after_dust": 0.0,
+          "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170"
+        }
+      }
+    },
+    {
+      "request": {
+        "operation": "preview_import",
+        "path": "/tmp/acier-preview-contracts-nmfxndg7/project",
+        "expected_updated_utc": "2026-10-11T16:46:17.692882+00:00",
+        "expected_source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+        "expected_revision": "revision-2fa9cebb6506",
+        "panel": 1,
+        "settings": {
+          "panel_width_mm": 200,
+          "panel_height_mm": 100,
+          "panels": 1,
+          "gap_mm": 30,
+          "thickness_mm": 3,
+          "density_kg_m3": 7850,
+          "tolerance_mm": 0.15,
+          "ligament_alert_mm": 8,
+          "hole_alert_mm": 3,
+          "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+        },
+        "raster": {
+          "threshold": 128,
+          "invert": false,
+          "smoothing_mm": 0.02,
+          "simplify_mm": 0.01
+        }
+      },
+      "response": {
+        "schema_version": 1,
+        "kind": "ImportPreview",
+        "purpose": "transient_import_preview_not_revision",
+        "persisted": false,
+        "path": "/tmp/acier-preview-contracts-nmfxndg7/project",
+        "updated_utc": "2026-10-11T16:46:17.692882+00:00",
+        "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+        "base_revision": "revision-2fa9cebb6506",
+        "settings": {
+          "panel_width_mm": 200,
+          "panel_height_mm": 100,
+          "panels": 1,
+          "gap_mm": 30,
+          "thickness_mm": 3,
+          "density_kg_m3": 7850,
+          "tolerance_mm": 0.15,
+          "ligament_alert_mm": 8,
+          "hole_alert_mm": 3,
+          "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+        },
+        "raster": {
+          "threshold": 128,
+          "invert": false,
+          "smoothing_mm": 0.02,
+          "simplify_mm": 0.01
+        },
+        "context_sha256": "3ca7e58893111af4c69fdc21ac7fbf95b07950b67255c8a37911f2710064f080",
+        "panel": 1,
+        "units": "mm",
+        "reused_geometry": false,
+        "layers": {
+          "source_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 100\" overflow=\"hidden\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><image x=\"0\" y=\"0\" width=\"200\" height=\"100\" transform=\"matrix(1.0 0 0 1.0 0.0 0.0)\" preserveAspectRatio=\"none\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5OhcAAAAjUlEQVR4nO3SsRGAMBAEMZv+ezYdQOKFgZHSD+6DHQMAAAAAANhnXp/XWtXwvJnm0463H+CfhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI84AUK5Ayiqp7iQAAAAAElFTkSuQmCC\"/></svg>",
+          "mask_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 100\" overflow=\"hidden\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><image x=\"0\" y=\"0\" width=\"200\" height=\"100\" transform=\"matrix(1.0 0 0 1.0 0.0 0.0)\" preserveAspectRatio=\"none\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5OhcAAAAjUlEQVR4nO3SsRGAMBAEMZv+ezYdQOKFgZHSD+6DHQMAAAAAANhnXp/XWtXwvJnm0463H+CfhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI84AUK5Ayiqp7iQAAAAAElFTkSuQmCC\"/></svg>",
+          "contours_svg": "<svg:svg xmlns:svg=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"100mm\" viewBox=\"0 0 200 100\"><svg:path fill=\"none\" fill-rule=\"evenodd\" d=\"M 200.000000000,0.000000000 L 0.000000000,0.000000000 L 0.000000000,100.000000000 L 200.000000000,100.000000000 Z M 10.020245449,10.000000000 L 39.990690284,10.003118197 L 39.996881803,29.990690284 L 10.009309716,29.996881803 L 10.000072215,10.018530038 Z\" stroke=\"#171717\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /></svg:svg>"
+        },
+        "limits": {
+          "response_bytes": 2097152,
+          "layer_chars": 1048576
+        },
+        "cleanup": {
+          "schema_version": 1,
+          "kind": "RasterCleanup",
+          "options": {
+            "dust_area_mm2": 0,
+            "smoothing_mm": 0.02,
+            "simplify_mm": 0.01
+          },
+          "units": "mm",
+          "position": "after_framing_before_panel_gaps",
+          "recovery": "input",
+          "limits": {
+            "dust_area_mm2": 100,
+            "smoothing_mm": 0.15,
+            "simplify_mm": 0.15,
+            "area_fraction": 0.001,
+            "boundary_deviation_mm": 0.15
+          },
+          "before": {
+            "area_mm2": 19400.0,
+            "components": 1,
+            "holes": 1,
+            "vertices": 8
+          },
+          "after": {
+            "area_mm2": 19400.451263369174,
+            "components": 1,
+            "holes": 1,
+            "vertices": 9
+          },
+          "stages": [
+            {
+              "operation": "remove_metal_islands",
+              "before": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "after": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "removed_area_mm2": 0
+            },
+            {
+              "operation": "smooth",
+              "before": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "after": {
+                "area_mm2": 19400.000346101253,
+                "components": 1,
+                "holes": 1,
+                "vertices": 140
+              },
+              "boundary_deviation_mm": 0.008308362123363802,
+              "difference_area_mm2": 0.00034610125070813646
+            },
+            {
+              "operation": "simplify",
+              "before": {
+                "area_mm2": 19400.000346101253,
+                "components": 1,
+                "holes": 1,
+                "vertices": 140
+              },
+              "after": {
+                "area_mm2": 19400.451263369174,
+                "components": 1,
+                "holes": 1,
+                "vertices": 9
+              },
+              "boundary_deviation_mm": 0.009306179996596834,
+              "difference_area_mm2": 0.45091726792353215
+            }
+          ],
+          "boundary_deviation_mm": 0.013695565723392564,
+          "difference_area_mm2_after_dust": 0.4512633691742849,
+          "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170"
+        }
+      }
+    }
+  ],
+  "snapshot": {
+    "path": "/tmp/acier-preview-contracts-nmfxndg7/project",
+    "project": {
+      "schema_version": 1,
+      "kind": "AcierCortenProject",
+      "name": "image",
+      "created_utc": "2026-10-11T16:46:16.538839+00:00",
+      "source": {
+        "path": "sources/original.png",
+        "original_name": "image.png",
+        "sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170"
+      },
+      "settings": {
+        "panel_width_mm": 200,
+        "panel_height_mm": 100,
+        "panels": 1,
+        "gap_mm": 30,
+        "thickness_mm": 3,
+        "density_kg_m3": 7850,
+        "tolerance_mm": 0.15,
+        "ligament_alert_mm": 8,
+        "hole_alert_mm": 3,
+        "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+      },
+      "raster": {
+        "threshold": 128,
+        "invert": false
+      },
+      "mechanical": {
+        "support": "clamped_perimeter",
+        "loads": {
+          "pressure_MPa": 1e-05,
+          "gravity_m_s2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "application": "unspecified",
+          "cycles": null
+        },
+        "material": {
+          "name": "Acier élastique générique expérimental",
+          "E_MPa": 210000.0,
+          "poisson": 0.3,
+          "density_kg_m3": 7850,
+          "qualification": "experimental",
+          "yield_strength_MPa": null,
+          "yield_strength_source": null,
+          "yield_thickness_min_mm": null,
+          "yield_thickness_max_mm": null
+        },
+        "mesh": {
+          "size_mm": 50,
+          "local_size_mm": null,
+          "refine_distance_mm": 20.0,
+          "algorithm": 6,
+          "max_triangles": 200000,
+          "timeout_seconds": 120.0,
+          "levels": 3,
+          "max_levels": 4
+        },
+        "resources": {
+          "cpus": 2.0,
+          "memory_mb": 3072,
+          "timeout_seconds": 360.0
+        }
+      },
+      "revisions": [
+        {
+          "id": "revision-2fa9cebb6506",
+          "directory": "revisions/revision-2fa9cebb6506",
+          "created_utc": "2026-10-11T16:46:17.692821+00:00",
+          "settings": {
+            "panel_width_mm": 200,
+            "panel_height_mm": 100,
+            "panels": 1,
+            "gap_mm": 30,
+            "thickness_mm": 3,
+            "density_kg_m3": 7850,
+            "tolerance_mm": 0.15,
+            "ligament_alert_mm": 8,
+            "hole_alert_mm": 3,
+            "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+          },
+          "raster": {
+            "threshold": 128,
+            "invert": false
+          },
+          "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+          "report_sha256": "68c7ad286a4f665bc1348b8787af22adabedfeaf51db1c69441c6c1341191b51"
+        }
+      ],
+      "history": [],
+      "active_revision": "revision-2fa9cebb6506",
+      "dirty": false,
+      "import_origin": {
+        "schema_version": 1,
+        "kind": "ImportOrigin",
+        "original": {
+          "scope": "project",
+          "path": "sources/original.png",
+          "sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+          "bytes": 198
+        },
+        "metadata": {
+          "status": "known",
+          "format": "raster",
+          "units": "px",
+          "width": 200,
+          "height": 100,
+          "raw_pixels": [
+            200,
+            100
+          ],
+          "orientation": 1,
+          "physical_size_from_file": null,
+          "note": "EXIF appliqué ; DPI non utilisé pour déduire les millimètres."
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "image.png"
+        },
+        "sha256": "be0c1fddb7a1051990b19c8f80009b4303423ed8168251ae50118a37cbfcdf97"
+      },
+      "updated_utc": "2026-10-11T16:46:17.692882+00:00"
+    },
+    "panels": [
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 19400.0,
+          "open_area_percent": 3.0000000000000027,
+          "mass_kg": 0.45687000000000005,
+          "centroid_mm": [
+            102.31958762886597,
+            50.92783505154639
+          ],
+          "cut_length_mm": 700.0,
+          "metal_components": 1,
+          "holes": 1,
+          "closed_cut_contours": 2
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 1,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            1
+          ],
+          "topology_after": [
+            1,
+            1
+          ]
+        },
+        "dxf_file": "panel-01.dxf",
+        "dxf_sha256": "fc19f40503b031ad610f237a9f2c750950aff1bdda70a3c704220ae9398923ff",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"100mm\" viewBox=\"0 0 200 100\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,100.000000000 L 200.000000000,100.000000000 L 200.000000000,0.000000000 L 0.000000000,0.000000000 Z M 40.000000000,10.000000000 L 40.000000000,30.000000000 L 10.000000000,30.000000000 L 10.000000000,10.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-preview-contracts-nmfxndg7/project/revisions/revision-2fa9cebb6506/report.html"
+      }
+    ],
+    "runs": [],
+    "variant_studies": [],
+    "recipe": null,
+    "pending_save": null,
+    "settings_base_sha256": "8920b8918e3f9b8466534018f322decd80e7c2fd866ece1d5664f200fb19e8e3",
+    "settings_drafts": [],
+    "input_metadata": {
+      "status": "known",
+      "format": "raster",
+      "units": "px",
+      "width": 200,
+      "height": 100,
+      "raw_pixels": [
+        200,
+        100
+      ],
+      "orientation": 1,
+      "physical_size_from_file": null,
+      "note": "EXIF appliqué ; DPI non utilisé pour déduire les millimètres."
+    },
+    "original_image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5OhcAAAAjUlEQVR4nO3SsRGAMBAEMZv+ezYdQOKFgZHSD+6DHQMAAAAAANhnXp/XWtXwvJnm0463H+CfhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI84AUK5Ayiqp7iQAAAAAElFTkSuQmCC",
+    "source_import": {
+      "state": "current",
+      "revision_id": "revision-2fa9cebb6506",
+      "contract": {
+        "schema_version": 1,
+        "kind": "SourceImportContract",
+        "original": {
+          "scope": "project",
+          "path": "sources/original.png",
+          "sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+          "bytes": 198
+        },
+        "original_metadata": {
+          "status": "known",
+          "format": "raster",
+          "units": "px",
+          "width": 200,
+          "height": 100,
+          "raw_pixels": [
+            200,
+            100
+          ],
+          "orientation": 1,
+          "physical_size_from_file": null,
+          "note": "EXIF appliqué ; DPI non utilisé pour déduire les millimètres."
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "image.png"
+        },
+        "input": {
+          "scope": "project",
+          "path": "sources/original.png",
+          "sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+          "bytes": 198
+        },
+        "input_metadata": {
+          "status": "known",
+          "format": "raster",
+          "units": "px",
+          "width": 200,
+          "height": 100,
+          "raw_pixels": [
+            200,
+            100
+          ],
+          "orientation": 1,
+          "physical_size_from_file": null,
+          "note": "EXIF appliqué ; DPI non utilisé pour déduire les millimètres."
+        },
+        "input_version": {
+          "path": "sources/original.png",
+          "original_name": "image.png",
+          "sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170"
+        },
+        "normalized": {
+          "scope": "revision",
+          "path": "source-normalized.png",
+          "sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+          "bytes": 198,
+          "pixels_sha256": "2fe15d8e84ece26bb925be54a709b7cef597e6d3262f8dd15983c4cf16bfb876",
+          "width_px": 200,
+          "height_px": 100,
+          "mode": "RGB"
+        },
+        "candidate": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "cf13adf1a2c98ac7b9efec26e6170890a74394e8f5a8ebf4c6dfb26b6632eb4c",
+          "bytes": 369
+        },
+        "physical": {
+          "units": "mm",
+          "width_mm": 200,
+          "height_mm": 100,
+          "panel_width_mm": 200,
+          "panels": 1,
+          "gap_mm": 30
+        },
+        "physical_mapping": {
+          "matrix": [
+            1.0,
+            0,
+            0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "inverse": [
+            1.0,
+            0,
+            0,
+            1.0,
+            0,
+            0
+          ],
+          "mm_per_unit": 1.0
+        },
+        "preprocessing": [
+          {
+            "operation": "exif_orientation",
+            "orientation": 1,
+            "orientation_applied": 1,
+            "matrix": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "inverse": [
+              1.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "raw_pixels": [
+              200,
+              100
+            ],
+            "normalized_pixels": [
+              200,
+              100
+            ],
+            "recovery": "original"
+          },
+          {
+            "operation": "alpha_on_white_and_rgb",
+            "reversible_pixels": false,
+            "recovery": "original"
+          },
+          {
+            "operation": "vectorization",
+            "schema_version": 1,
+            "kind": "RasterVectorization",
+            "engine": "vtracer",
+            "version": "0.6.15",
+            "parameters": {
+              "colormode": "binary",
+              "hierarchical": "stacked",
+              "mode": "polygon",
+              "filter_speckle": 0,
+              "color_precision": 6,
+              "layer_difference": 16,
+              "corner_threshold": 60,
+              "length_threshold": 4.0,
+              "max_iterations": 10,
+              "splice_threshold": 45,
+              "path_precision": 5
+            },
+            "limits": {
+              "max_pixels": 16777216,
+              "max_dimension": 8192,
+              "max_input_bytes": 67108864,
+              "max_output_bytes": 10485760,
+              "max_protocol_bytes": 65536,
+              "timeout_seconds": 90
+            },
+            "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+            "threshold": 128,
+            "source_black_is_metal": true,
+            "width_px": 200,
+            "height_px": 100,
+            "orientation": 1,
+            "normalization": {
+              "version": 1,
+              "units": "px",
+              "reader": "strict_svg",
+              "passed": true,
+              "boundary_deviation_px": 0.0,
+              "area_difference_px2": 0.0,
+              "components": 1,
+              "holes": 1
+            },
+            "artifacts": {
+              "svg": {
+                "path": "traced.svg",
+                "sha256": "fa40a1cb8f370b779b032d4c508e6c8dd94732fa2dd634d2fd0bb31627b7b920",
+                "bytes": 369
+              },
+              "raw_svg": {
+                "path": "traced.raw.svg",
+                "sha256": "477ddfe8246b9f2b9558b3719e8d07f701d5a36d76d0b8781600f9eb811ef8b7",
+                "bytes": 289
+              },
+              "mask": {
+                "path": "traced.binary.png",
+                "sha256": "7c12e411cc80af5a61cee1c3c2b0d3d52029cbbc58920c5e064ff4f3847be854",
+                "bytes": 98
+              }
+            },
+            "note": "La précision physique de l'image source ne constitue pas une tolérance de fabrication.",
+            "mm_per_pixel_y": 1.0,
+            "mm_per_pixel": 1.0,
+            "reversible_pixels": false,
+            "recovery": "input"
+          }
+        ],
+        "panel_windows": [
+          {
+            "panel": 1,
+            "bounds_mm": [
+              0,
+              0,
+              200,
+              100
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          }
+        ],
+        "gap_policy": "remove_from_master",
+        "gap_recovery": "candidate",
+        "context_sha256": "587c0e4d22c28753b717bedbd3e9e345820e5396a7e84f34dcf02bb2d5e4efdb",
+        "cleanup": {
+          "schema_version": 1,
+          "kind": "RasterCleanup",
+          "options": {
+            "dust_area_mm2": 0,
+            "smoothing_mm": 0,
+            "simplify_mm": 0
+          },
+          "units": "mm",
+          "position": "after_framing_before_panel_gaps",
+          "recovery": "input",
+          "limits": {
+            "dust_area_mm2": 100,
+            "smoothing_mm": 0.15,
+            "simplify_mm": 0.15,
+            "area_fraction": 0.001,
+            "boundary_deviation_mm": 0.15
+          },
+          "before": {
+            "area_mm2": 19400.0,
+            "components": 1,
+            "holes": 1,
+            "vertices": 8
+          },
+          "after": {
+            "area_mm2": 19400.0,
+            "components": 1,
+            "holes": 1,
+            "vertices": 8
+          },
+          "stages": [
+            {
+              "operation": "remove_metal_islands",
+              "before": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "after": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "removed_area_mm2": 0
+            },
+            {
+              "operation": "smooth",
+              "before": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "after": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "boundary_deviation_mm": 0.0,
+              "difference_area_mm2": 0.0
+            },
+            {
+              "operation": "simplify",
+              "before": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "after": {
+                "area_mm2": 19400.0,
+                "components": 1,
+                "holes": 1,
+                "vertices": 8
+              },
+              "boundary_deviation_mm": 0.0,
+              "difference_area_mm2": 0.0
+            }
+          ],
+          "boundary_deviation_mm": 0.0,
+          "difference_area_mm2_after_dust": 0.0,
+          "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170"
+        },
+        "sha256": "e79a00312bbd5a6ebf36aba49a47343d77a2ae368422e31f8321bfa710e4d39a"
+      }
+    }
+  },
+  "preview": {
+    "schema_version": 1,
+    "kind": "ImportPreview",
+    "purpose": "transient_import_preview_not_revision",
+    "persisted": false,
+    "path": "/tmp/acier-preview-contracts-nmfxndg7/project",
+    "updated_utc": "2026-10-11T16:46:17.692882+00:00",
+    "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+    "base_revision": "revision-2fa9cebb6506",
+    "settings": {
+      "panel_width_mm": 200,
+      "panel_height_mm": 100,
+      "panels": 1,
+      "gap_mm": 30,
+      "thickness_mm": 3,
+      "density_kg_m3": 7850,
+      "tolerance_mm": 0.15,
+      "ligament_alert_mm": 8,
+      "hole_alert_mm": 3,
+      "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+    },
+    "raster": {
+      "threshold": 128,
+      "invert": false
+    },
+    "context_sha256": "587c0e4d22c28753b717bedbd3e9e345820e5396a7e84f34dcf02bb2d5e4efdb",
+    "panel": 1,
+    "units": "mm",
+    "reused_geometry": true,
+    "layers": {
+      "source_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 100\" overflow=\"hidden\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><image x=\"0\" y=\"0\" width=\"200\" height=\"100\" transform=\"matrix(1.0 0 0 1.0 0.0 0.0)\" preserveAspectRatio=\"none\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5OhcAAAAjUlEQVR4nO3SsRGAMBAEMZv+ezYdQOKFgZHSD+6DHQMAAAAAANhnXp/XWtXwvJnm0463H+CfhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI84AUK5Ayiqp7iQAAAAAElFTkSuQmCC\"/></svg>",
+      "mask_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 100\" overflow=\"hidden\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><image x=\"0\" y=\"0\" width=\"200\" height=\"100\" transform=\"matrix(1.0 0 0 1.0 0.0 0.0)\" preserveAspectRatio=\"none\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5OhcAAAAjUlEQVR4nO3SsRGAMBAEMZv+ezYdQOKFgZHSD+6DHQMAAAAAANhnXp/XWtXwvJnm0463H+CfhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgkhEVCWCSERUJYJIRFQlgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI84AUK5Ayiqp7iQAAAAAElFTkSuQmCC\"/></svg>",
+      "contours_svg": "<svg:svg xmlns:svg=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"100mm\" viewBox=\"0 0 200 100\"><svg:path fill=\"none\" fill-rule=\"evenodd\" d=\"M 0.000000000,100.000000000 L 200.000000000,100.000000000 L 200.000000000,0.000000000 L 0.000000000,0.000000000 Z M 40.000000000,10.000000000 L 40.000000000,30.000000000 L 10.000000000,30.000000000 L 10.000000000,10.000000000 Z\" stroke=\"#171717\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /></svg:svg>"
+    },
+    "limits": {
+      "response_bytes": 2097152,
+      "layer_chars": 1048576
+    },
+    "cleanup": {
+      "schema_version": 1,
+      "kind": "RasterCleanup",
+      "options": {
+        "dust_area_mm2": 0,
+        "smoothing_mm": 0,
+        "simplify_mm": 0
+      },
+      "units": "mm",
+      "position": "after_framing_before_panel_gaps",
+      "recovery": "input",
+      "limits": {
+        "dust_area_mm2": 100,
+        "smoothing_mm": 0.15,
+        "simplify_mm": 0.15,
+        "area_fraction": 0.001,
+        "boundary_deviation_mm": 0.15
+      },
+      "before": {
+        "area_mm2": 19400.0,
+        "components": 1,
+        "holes": 1,
+        "vertices": 8
+      },
+      "after": {
+        "area_mm2": 19400.0,
+        "components": 1,
+        "holes": 1,
+        "vertices": 8
+      },
+      "stages": [
+        {
+          "operation": "remove_metal_islands",
+          "before": {
+            "area_mm2": 19400.0,
+            "components": 1,
+            "holes": 1,
+            "vertices": 8
+          },
+          "after": {
+            "area_mm2": 19400.0,
+            "components": 1,
+            "holes": 1,
+            "vertices": 8
+          },
+          "removed_area_mm2": 0
+        },
+        {
+          "operation": "smooth",
+          "before": {
+            "area_mm2": 19400.0,
+            "components": 1,
+            "holes": 1,
+            "vertices": 8
+          },
+          "after": {
+            "area_mm2": 19400.0,
+            "components": 1,
+            "holes": 1,
+            "vertices": 8
+          },
+          "boundary_deviation_mm": 0.0,
+          "difference_area_mm2": 0.0
+        },
+        {
+          "operation": "simplify",
+          "before": {
+            "area_mm2": 19400.0,
+            "components": 1,
+            "holes": 1,
+            "vertices": 8
+          },
+          "after": {
+            "area_mm2": 19400.0,
+            "components": 1,
+            "holes": 1,
+            "vertices": 8
+          },
+          "boundary_deviation_mm": 0.0,
+          "difference_area_mm2": 0.0
+        }
+      ],
+      "boundary_deviation_mm": 0.0,
+      "difference_area_mm2_after_dust": 0.0,
+      "source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170"
+    }
+  },
+  "request": {
+    "operation": "preview_import",
+    "path": "/tmp/acier-preview-contracts-nmfxndg7/project",
+    "expected_updated_utc": "2026-10-11T16:46:17.692882+00:00",
+    "expected_source_sha256": "74d64d0f94e2e672872643a20e0b4710a45b5867284aa7651196d1ec1f279170",
+    "expected_revision": "revision-2fa9cebb6506",
+    "panel": 1,
+    "settings": {
+      "panel_width_mm": 200,
+      "panel_height_mm": 100,
+      "panels": 1,
+      "gap_mm": 30,
+      "thickness_mm": 3,
+      "density_kg_m3": 7850,
+      "tolerance_mm": 0.15,
+      "ligament_alert_mm": 8,
+      "hole_alert_mm": 3,
+      "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+    },
+    "raster": {
+      "threshold": 128,
+      "invert": false
+    }
+  }
+}

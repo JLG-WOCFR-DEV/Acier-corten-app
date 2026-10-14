@@ -1,0 +1,33 @@
+{
+  "python_passed": 988,
+  "python_skipped": 1,
+  "python_deselected": 16,
+  "source_import_python_cases": 33,
+  "frontend_passed": 342,
+  "import_effect_tests": 3,
+  "real_dispatch_snapshots": 10,
+  "invalid_effect_responses_refused": 20,
+  "worker_json_assertions": 15,
+  "backup_verified": true,
+  "workshop_package_verified": true,
+  "boundary_sources": 139,
+  "worker_operations": 56,
+  "native_binary_sha256": "588c73ec1e80643b02ba11b543d61f4c43de8f62f047810d0bdb9e98ad411dc3",
+  "native_ui_tested": false,
+  "human_session_performed": false,
+  "independent_agent_review_performed": false,
+  "solvers_run": false,
+  "remote_ci_run": false,
+  "task_status_counts": {
+    "verified": 21,
+    "planned": 31
+  },
+  "next_independent_task": "I3.04",
+  "u206_verified": false,
+  "missing_evidence_or_report_links": [],
+  "source_hashes_current": true,
+  "estimates_unchanged": [
+    200,
+    326
+  ]
+}

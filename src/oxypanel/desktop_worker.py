@@ -26,12 +26,70 @@ def _required_text(request, key):
     return value
 
 
+def _guard_mutation(request):
+    from .worker_execution import MUTATIONS
+
+    if request.get("operation") in MUTATIONS and isinstance(request.get("path"), str):
+        from .worker_commands import guard
+        from .journal_recovery import guard as guard_repair
+
+        guard_repair(request["path"])
+        guard(request["path"])
+
+
 def dispatch(request):
     if not isinstance(request, dict):
         raise InputError("Requête JSON objet requise", code="schema")
     operation = request.get("operation")
     if not isinstance(operation, str) or not operation:
         raise InputError("Opération texte requise", code="schema")
+    _guard_mutation(request)
+    if operation == "inspect_project_creation_repair":
+        from .creation_receipt_recovery import describe
+
+        path = _required_text(request, "path")
+        return {"path": path, "repair": describe(path)}
+    if operation == "resolve_project_creation_repair":
+        from .creation_receipt_recovery import resolve
+
+        return resolve(
+            _required_text(request, "path"),
+            _required_text(request, "expected_repair_context"),
+            _required_text(request, "mode"),
+            request.get("project_copy"),
+        )
+    if operation == "inspect_project_creation":
+        from .project_creation import inspect
+
+        return inspect(_required_text(request, "path"))
+    if operation == "resolve_project_creation":
+        from .project_creation import resolve
+
+        return resolve(
+            _required_text(request, "path"),
+            _required_text(request, "expected_creation_context"),
+            _required_text(request, "mode"),
+        )
+    if operation == "inspect_journal_recovery":
+        from .journal_recovery import describe
+        from pathlib import Path
+
+        path = Path(_required_text(request, "path")).resolve()
+        return {"path": str(path), "recovery": describe(path)}
+    if operation == "repair_journal":
+        from .journal_recovery import repair
+
+        return repair(
+            _required_text(request, "path"),
+            _required_text(request, "expected_repair_context"),
+            request.get("project_copy", "current"),
+        )
+    if operation == "resolve_command":
+        from .worker_commands import resolve
+
+        return resolve(
+            _required_text(request, "path"), _required_text(request, "command_id"), _required_text(request, "mode")
+        )
     emit("progress", {"stage": operation, "message": "Traitement : " + str(operation)})
     if operation == "doctor":
         return diagnose()
@@ -103,6 +161,138 @@ def dispatch(request):
         return open_preset(_required_text(request, "path"), _required_text(request, "preset"))
     if operation == "open_project":
         return projects.snapshot(_required_text(request, "path"))
+    if operation == "inspect_cutting_review":
+        from .cutting_review import describe
+
+        return {"review": describe(_required_text(request, "path"))}
+    if operation == "inspect_dossier_review":
+        from .dossier_review import describe
+
+        return {"review": describe(_required_text(request, "path"))}
+    if operation == "update_review_people":
+        from .review_people import update
+
+        return update(
+            _required_text(request, "path"),
+            _required_text(request, "expected_identity_sha256"),
+            _required_value(request, "change"),
+        )
+    if operation == "inspect_review_history":
+        from .review_actions import inspect_history
+
+        return inspect_history(_required_text(request, "path"), _required_text(request, "scope"))
+    if operation in ("second_review", "revoke_review"):
+        from .review_actions import act
+
+        return act(
+            _required_text(request, "path"),
+            _required_text(request, "scope"),
+            "second_review" if operation == "second_review" else "revoke",
+            _required_text(request, "review_context_sha256"),
+            _required_value(request, "review_epoch"),
+            _required_text(request, "journal_id"),
+            _required_text(request, "record_sha256"),
+            _required_text(request, "expected_identity_sha256"),
+        )
+    if operation == "save_dossier_choices":
+        from .dossier_choices import save
+
+        return save(
+            _required_text(request, "path"),
+            _required_text(request, "expected_choices_sha256"),
+            _required_value(request, "choices"),
+        )
+    if operation == "examine_dossier_item":
+        from .dossier_review import examine
+
+        return examine(
+            _required_text(request, "path"),
+            _required_text(request, "review_context_sha256"),
+            _required_value(request, "review_epoch"),
+            _required_text(request, "journal_id"),
+            _required_text(request, "item_id"),
+            _required_value(request, "examined"),
+        )
+    if operation == "accept_dossier_review":
+        from .dossier_review import accept
+
+        return accept(
+            _required_text(request, "path"),
+            _required_text(request, "review_context_sha256"),
+            _required_value(request, "review_epoch"),
+            _required_text(request, "journal_id"),
+            request.get("expected_identity_sha256"),
+        )
+    if operation == "load_dossier_inputs":
+        from .dossier_inputs import describe
+
+        return describe(_required_text(request, "path"))
+    if operation == "save_dossier_inputs":
+        from .dossier_inputs import save
+
+        return save(
+            _required_text(request, "path"),
+            _required_text(request, "expected_dossier_sha256"),
+            _required_value(request, "inputs"),
+            request.get("local_copy"),
+        )
+    if operation == "examine_cutting_item":
+        from .cutting_review import examine
+
+        return examine(
+            _required_text(request, "path"),
+            _required_text(request, "review_context_sha256"),
+            _required_value(request, "review_epoch"),
+            _required_text(request, "journal_id"),
+            _required_text(request, "item_id"),
+            _required_value(request, "examined"),
+        )
+    if operation == "accept_cutting_review":
+        from .cutting_review import accept
+
+        return accept(
+            _required_text(request, "path"),
+            _required_text(request, "review_context_sha256"),
+            _required_value(request, "review_epoch"),
+            _required_text(request, "journal_id"),
+            request.get("expected_identity_sha256"),
+        )
+    if operation == "preview_import":
+        from .import_preview import preview
+
+        return preview(
+            _required_text(request, "path"),
+            _required_text(request, "expected_updated_utc"),
+            _required_text(request, "expected_source_sha256"),
+            _required_value(request, "expected_revision"),
+            _required_value(request, "settings"),
+            _required_value(request, "raster"),
+            _required_value(request, "panel"),
+        )
+    if operation == "prepare_import_candidate":
+        from .import_candidates import prepare
+
+        return prepare(
+            _required_text(request, "path"),
+            _required_text(request, "expected_updated_utc"),
+            _required_text(request, "expected_source_sha256"),
+            _required_value(request, "expected_revision"),
+            _required_value(request, "settings"),
+            _required_value(request, "mechanical"),
+            _required_value(request, "raster"),
+            _required_value(request, "normalize_svg"),
+        )
+    if operation == "apply_import_candidate":
+        from .import_candidates import apply
+
+        return apply(
+            _required_text(request, "path"),
+            _required_text(request, "candidate"),
+            _required_text(request, "candidate_sha256"),
+            _required_text(request, "expected_updated_utc"),
+            _required_text(request, "expected_source_sha256"),
+            _required_value(request, "expected_revision"),
+        )
     if operation == "save_settings_draft":
         from .settings_drafts import save_draft
 
@@ -132,6 +322,16 @@ def dispatch(request):
             _required_value(request, "mechanical"),
             _required_value(request, "raster"),
         )
+    if operation == "set_import_framing":
+        from .import_framing import set_framing
+
+        return set_framing(
+            _required_text(request, "path"),
+            _required_text(request, "expected_updated_utc"),
+            _required_text(request, "expected_source_sha256"),
+            _required_value(request, "options"),
+            _required_value(request, "dimensions"),
+        )
     if operation == "analyze":
         return projects.analyze_project(_required_text(request, "path"))
     if operation == "calculate":
@@ -146,6 +346,61 @@ def dispatch(request):
         )
     if operation == "export_review":
         return projects.export_review(_required_text(request, "path"), _required_text(request, "destination"))
+    if operation == "inspect_workshop_preparation":
+        from .frozen_pieces import preparation
+
+        return preparation(_required_text(request, "path"))
+    if operation == "freeze_workshop_pieces":
+        from .frozen_pieces import freeze
+
+        return freeze(
+            _required_text(request, "path"),
+            _required_text(request, "expected_revision"),
+            _required_text(request, "expected_approval_sha256"),
+        )
+    if operation == "inspect_frozen_pieces":
+        from .frozen_pieces import inspect
+
+        return inspect(_required_text(request, "directory"), request.get("expected_manifest_sha256"))
+    if operation == "export_frozen_plan":
+        from .cutting_plan import export
+
+        return export(
+            _required_text(request, "directory"),
+            _required_text(request, "expected_manifest_sha256"),
+            _required_text(request, "destination"),
+        )
+    if operation == "export_frozen_package":
+        from .workshop_package import export
+
+        return export(
+            _required_text(request, "directory"),
+            _required_text(request, "expected_manifest_sha256"),
+            _required_text(request, "destination"),
+        )
+    if operation == "prepare_workshop_export":
+        from .workshop_exports import prepare
+        return prepare(_required_text(request, "path"), _required_text(request, "frozen_id"),
+                       _required_text(request, "expected_manifest_sha256"))
+    if operation == "publish_workshop_export":
+        from .workshop_exports import publish
+        return publish(_required_text(request, "path"), _required_text(request, "export_id"),
+                       _required_text(request, "expected_record_sha256"), _required_text(request, "destination"))
+    if operation == "cancel_workshop_export":
+        from .workshop_exports import cancel
+        return cancel(_required_text(request, "path"), _required_text(request, "export_id"),
+                      _required_text(request, "expected_record_sha256"))
+    if operation == "inspect_workshop_exports":
+        from .workshop_exports import describe
+        return describe(_required_text(request, "path"))
+    if operation == "resume_workshop_export":
+        from .workshop_exports import resume
+        return resume(_required_text(request, "path"), _required_text(request, "export_id"),
+                      _required_text(request, "expected_record_sha256"))
+    if operation == "inspect_workshop_package":
+        from .workshop_package import inspect
+
+        return inspect(_required_text(request, "file"), request.get("expected_archive_sha256"))
     if operation == "export_cutting_package":
         from .cutting_package import export_package
 
@@ -154,6 +409,7 @@ def dispatch(request):
             _required_text(request, "destination"),
             request.get("expected_revision"),
             request.get("quantity", 1),
+            request.get("quantities"),
         )
     if operation in ("export_panel_dxf", "export_panel_svg"):
         from .panel_export import export_dxf, export_svg
@@ -180,15 +436,12 @@ def dispatch(request):
         from . import workshop_profile
 
         projects.load(_required_text(request, "path"))
-        return (
-            workshop_profile.load(_required_text(request, "path"))
-            if operation == "load_workshop_profile"
-            else workshop_profile.save(
-                _required_text(request, "path"),
-                _required_value(request, "expected"),
-                _required_value(request, "profile"),
-            )
+        if operation == "load_workshop_profile":
+            return workshop_profile.load(_required_text(request, "path"))
+        result = workshop_profile.save(
+            _required_text(request, "path"), _required_value(request, "expected"), _required_value(request, "profile")
         )
+        return {**result, "project_snapshot": projects.snapshot(_required_text(request, "path"))}
     if operation in ("rename_variant_study", "variant_names_history", "duplicate_variant_study"):
         from . import variant_identity
 
@@ -269,6 +522,8 @@ def dispatch(request):
         return corrections.history(_required_text(request, "path"), -1 if operation == "undo" else 1)
     if operation in (
         "adopt_recipe",
+        "recover_recipe",
+        "evaluate_recipe",
         "add_recipe_step",
         "update_recipe_step",
         "duplicate_recipe_step",
@@ -280,6 +535,12 @@ def dispatch(request):
         from . import recipe
 
         path = _required_text(request, "path")
+        if operation == "evaluate_recipe":
+            root, project = projects.load(path)
+            recipe.evaluate(root, project.get("recipe_id"))
+            return projects.snapshot(root)
+        if operation == "recover_recipe":
+            return recipe.recover(path)
         if operation == "adopt_recipe":
             return recipe.adopt(path)
         if operation == "add_recipe_step":
@@ -341,7 +602,13 @@ def main():
         request = json.loads(line)
         if not isinstance(request, dict):
             raise InputError("Requête JSON objet requise", code="schema")
-        result = dispatch(request)
+        from .worker_execution import unwrap
+        from .worker_commands import run
+
+        native_input = request
+        request, identifier = unwrap(native_input)
+        expected = native_input.get("expected_context") if identifier is not None else None
+        result = run(request, identifier, expected, dispatch)
         emit("result", result)
         return 0
     except KeyboardInterrupt:

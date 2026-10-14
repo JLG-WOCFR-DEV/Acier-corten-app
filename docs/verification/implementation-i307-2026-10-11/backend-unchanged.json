@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "basis": "I3.06 implementation-sources.json and 1116-test backend log",
+  "files": {
+    "src/oxypanel/import_candidates.py": "0ac91f0cbd3c2aa4d5cedbea3ed3cad312f07f9a8d241465b14445d6b81678c4",
+    "src/oxypanel/svg_normalization.py": "af88fccfbb66a66ec45b2335da3c30578440f43f2bace9e0ad9d6fcbb292dd89",
+    "src/oxypanel/projects.py": "3d695461d37ffc33e5880daa52adc8194f6bb067a5f2d45cfa5eb2f13b646a47",
+    "src/oxypanel/corrections.py": "f36050e10324649a26be3b64466570afe72cf9b560ec2f0585a45267b335e739",
+    "src/oxypanel/source_import.py": "59b65592ef8fca2111d7008bd32b9cf15ddeeca898c694168bcd5c1351dc1fc8",
+    "src/oxypanel/desktop_worker.py": "5ad49b124716b47bf9793b8c3164c7694b9e7f593eebf5902fe72700556844bb"
+  }
+}

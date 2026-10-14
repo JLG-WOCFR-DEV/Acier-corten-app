@@ -1,0 +1,19 @@
+{
+  "operation": "set_import_framing",
+  "path": "/tmp/acier-framing-contracts-1g9apthz/alpha",
+  "expected_updated_utc": "2026-10-11T15:36:01.666909+00:00",
+  "expected_source_sha256": "9885fccccd9c7d3007edfdc2a24219236192df9434f39a83175627a88d308053",
+  "options": {
+    "mode": "adapt",
+    "position_x": 0.5,
+    "position_y": 0.5,
+    "zoom": 1,
+    "margin": 0
+  },
+  "dimensions": {
+    "panel_width_mm": 100,
+    "panel_height_mm": 160,
+    "panels": 3,
+    "gap_mm": 10
+  }
+}

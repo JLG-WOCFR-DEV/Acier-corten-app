@@ -1,0 +1,267 @@
+[
+  {
+    "operation": "new_project",
+    "path": "/tmp/acier-i306-worker-ngyin181/project",
+    "source": "/tmp/acier-i306-worker-ngyin181/master.svg",
+    "settings": {
+      "panel_width_mm": 100,
+      "panel_height_mm": 100,
+      "panels": 3,
+      "gap_mm": 10
+    }
+  },
+  {
+    "operation": "analyze",
+    "path": "/tmp/acier-i306-worker-ngyin181/project"
+  },
+  {
+    "operation": "prepare_import_candidate",
+    "path": "/tmp/acier-i306-worker-ngyin181/project",
+    "expected_updated_utc": "2026-10-11T17:59:55.768112+00:00",
+    "expected_source_sha256": "048c53c626b6d7f914cb5bc48b58b8666c3ecdc3c97bc4cf9bf24b9c16e32464",
+    "expected_revision": "revision-beb80be014c2",
+    "settings": {
+      "panel_width_mm": 100,
+      "panel_height_mm": 100,
+      "panels": 3,
+      "gap_mm": 10,
+      "thickness_mm": 3,
+      "density_kg_m3": 7850,
+      "tolerance_mm": 0.15,
+      "ligament_alert_mm": 8,
+      "hole_alert_mm": 3,
+      "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+    },
+    "mechanical": {
+      "support": "clamped_perimeter",
+      "loads": {
+        "pressure_MPa": 1e-05,
+        "gravity_m_s2": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "application": "unspecified",
+        "cycles": null
+      },
+      "material": {
+        "name": "Acier élastique générique expérimental",
+        "E_MPa": 210000.0,
+        "poisson": 0.3,
+        "density_kg_m3": 7850,
+        "qualification": "experimental",
+        "yield_strength_MPa": null,
+        "yield_strength_source": null,
+        "yield_thickness_min_mm": null,
+        "yield_thickness_max_mm": null
+      },
+      "mesh": {
+        "size_mm": 50,
+        "local_size_mm": null,
+        "refine_distance_mm": 20.0,
+        "algorithm": 6,
+        "max_triangles": 200000,
+        "timeout_seconds": 120.0,
+        "levels": 3,
+        "max_levels": 4
+      },
+      "resources": {
+        "cpus": 2.0,
+        "memory_mb": 3072,
+        "timeout_seconds": 360.0
+      }
+    },
+    "raster": {
+      "threshold": 128,
+      "invert": false
+    },
+    "normalize_svg": false
+  },
+  {
+    "operation": "apply_import_candidate",
+    "path": "/tmp/acier-i306-worker-ngyin181/project",
+    "candidate": "import-5d6d8e897e8547929de178a2",
+    "candidate_sha256": "f79737f778762715af0dfedb920283e3b2717326137336d447629651d901fd05",
+    "expected_updated_utc": "2026-10-11T17:59:55.768112+00:00",
+    "expected_source_sha256": "048c53c626b6d7f914cb5bc48b58b8666c3ecdc3c97bc4cf9bf24b9c16e32464",
+    "expected_revision": "revision-beb80be014c2"
+  },
+  {
+    "operation": "undo",
+    "path": "/tmp/acier-i306-worker-ngyin181/project"
+  },
+  {
+    "operation": "redo",
+    "path": "/tmp/acier-i306-worker-ngyin181/project"
+  },
+  {
+    "operation": "apply_import_candidate",
+    "path": "/tmp/acier-i306-worker-ngyin181/project",
+    "candidate": "import-5d6d8e897e8547929de178a2",
+    "candidate_sha256": "f79737f778762715af0dfedb920283e3b2717326137336d447629651d901fd05",
+    "expected_updated_utc": "2026-10-11T17:59:55.768112+00:00",
+    "expected_source_sha256": "048c53c626b6d7f914cb5bc48b58b8666c3ecdc3c97bc4cf9bf24b9c16e32464",
+    "expected_revision": "revision-beb80be014c2"
+  },
+  {
+    "operation": "new_project",
+    "path": "/tmp/acier-i306-worker-ngyin181/svg-project",
+    "source": "/tmp/acier-i306-worker-ngyin181/editor.svg",
+    "settings": {
+      "panel_width_mm": 200,
+      "panel_height_mm": 100
+    }
+  },
+  {
+    "operation": "prepare_import_candidate",
+    "path": "/tmp/acier-i306-worker-ngyin181/svg-project",
+    "expected_updated_utc": "2026-10-11T17:59:59.673769+00:00",
+    "expected_source_sha256": "d8607c561399a4f85711c9342ee72d366edc9b3332283ded7e7e7dafb8cd14c6",
+    "expected_revision": null,
+    "settings": {
+      "panel_width_mm": 200,
+      "panel_height_mm": 100,
+      "panels": 1,
+      "gap_mm": 30,
+      "thickness_mm": 3,
+      "density_kg_m3": 7850,
+      "tolerance_mm": 0.15,
+      "ligament_alert_mm": 8,
+      "hole_alert_mm": 3,
+      "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+    },
+    "mechanical": {
+      "support": "clamped_perimeter",
+      "loads": {
+        "pressure_MPa": 1e-05,
+        "gravity_m_s2": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "application": "unspecified",
+        "cycles": null
+      },
+      "material": {
+        "name": "Acier élastique générique expérimental",
+        "E_MPa": 210000.0,
+        "poisson": 0.3,
+        "density_kg_m3": 7850,
+        "qualification": "experimental",
+        "yield_strength_MPa": null,
+        "yield_strength_source": null,
+        "yield_thickness_min_mm": null,
+        "yield_thickness_max_mm": null
+      },
+      "mesh": {
+        "size_mm": 50,
+        "local_size_mm": null,
+        "refine_distance_mm": 20.0,
+        "algorithm": 6,
+        "max_triangles": 200000,
+        "timeout_seconds": 120.0,
+        "levels": 3,
+        "max_levels": 4
+      },
+      "resources": {
+        "cpus": 2.0,
+        "memory_mb": 3072,
+        "timeout_seconds": 360.0
+      }
+    },
+    "raster": {
+      "threshold": 128,
+      "invert": false
+    },
+    "normalize_svg": true
+  },
+  {
+    "operation": "apply_import_candidate",
+    "path": "/tmp/acier-i306-worker-ngyin181/svg-project",
+    "candidate": "import-bdd3893701d745c79f7e6576",
+    "candidate_sha256": "019b6cda5b5e9d69593705db194098c1622856f077f824d4060550d90c808e22",
+    "expected_updated_utc": "2026-10-11T17:59:59.673769+00:00",
+    "expected_source_sha256": "d8607c561399a4f85711c9342ee72d366edc9b3332283ded7e7e7dafb8cd14c6",
+    "expected_revision": null
+  },
+  {
+    "operation": "undo",
+    "path": "/tmp/acier-i306-worker-ngyin181/svg-project"
+  },
+  {
+    "operation": "redo",
+    "path": "/tmp/acier-i306-worker-ngyin181/svg-project"
+  },
+  {
+    "operation": "new_project",
+    "path": "/tmp/acier-i306-worker-ngyin181/ambiguous-project",
+    "source": "/tmp/acier-i306-worker-ngyin181/ambiguous.svg",
+    "settings": {
+      "panel_width_mm": 200,
+      "panel_height_mm": 100
+    }
+  },
+  {
+    "operation": "prepare_import_candidate",
+    "path": "/tmp/acier-i306-worker-ngyin181/ambiguous-project",
+    "expected_updated_utc": "2026-10-11T18:00:02.908298+00:00",
+    "expected_source_sha256": "1830955a56b26e49ecb5e8bcb7b2ebd4b6b0330999df3119c0bfa569cfc48c8f",
+    "expected_revision": null,
+    "settings": {
+      "panel_width_mm": 200,
+      "panel_height_mm": 100,
+      "panels": 1,
+      "gap_mm": 30,
+      "thickness_mm": 3,
+      "density_kg_m3": 7850,
+      "tolerance_mm": 0.15,
+      "ligament_alert_mm": 8,
+      "hole_alert_mm": 3,
+      "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+    },
+    "mechanical": {
+      "support": "clamped_perimeter",
+      "loads": {
+        "pressure_MPa": 1e-05,
+        "gravity_m_s2": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "application": "unspecified",
+        "cycles": null
+      },
+      "material": {
+        "name": "Acier élastique générique expérimental",
+        "E_MPa": 210000.0,
+        "poisson": 0.3,
+        "density_kg_m3": 7850,
+        "qualification": "experimental",
+        "yield_strength_MPa": null,
+        "yield_strength_source": null,
+        "yield_thickness_min_mm": null,
+        "yield_thickness_max_mm": null
+      },
+      "mesh": {
+        "size_mm": 50,
+        "local_size_mm": null,
+        "refine_distance_mm": 20.0,
+        "algorithm": 6,
+        "max_triangles": 200000,
+        "timeout_seconds": 120.0,
+        "levels": 3,
+        "max_levels": 4
+      },
+      "resources": {
+        "cpus": 2.0,
+        "memory_mb": 3072,
+        "timeout_seconds": 360.0
+      }
+    },
+    "raster": {
+      "threshold": 128,
+      "invert": false
+    },
+    "normalize_svg": true
+  }
+]

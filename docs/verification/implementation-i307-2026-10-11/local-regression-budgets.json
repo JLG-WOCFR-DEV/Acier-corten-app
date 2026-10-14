@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "kind": "ImportInspectorLocalRegressionBudgets",
+  "baseline": "measurements/benchmark.json",
+  "baseline_sha256": "6785fb6f2d9f31f628c7a5452eadcb1e28fbdc2304ffb183a96f86bc4bd8634b",
+  "corpus_sha256": "f8d94eb07e21f45ac135d9b4ea3cdcdf41f16b5c3af4ef0fa0d4821f1d55f244",
+  "benchmark_script_sha256": "d75ee0131ec28964c5e655dc84f54ab48c7022d4f670d7ed1a5ca3a4614420c2",
+  "machine_fingerprint": {
+    "system": "Linux-7.2.5-3-omarchy-x86_64-with-glibc2.44",
+    "python": "3.14.7",
+    "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+    "logical_cpus": 12,
+    "affinity_cpus": 12,
+    "cgroup_cpu_max": null,
+    "cgroup_memory_max": null,
+    "versions": {
+      "Pillow": "12.3.0",
+      "vtracer": "0.6.15",
+      "shapely": "2.1.2",
+      "numpy": "2.5.3",
+      "ezdxf": "1.4.4"
+    }
+  },
+  "protocol": {
+    "clock": "perf_counter",
+    "percentiles": "nearest rank",
+    "rss": "live worker + descendants RSS sampled every 10 ms; sampled maximum, not JS/native memory",
+    "cold": "fresh worker, imported source, no analyzed revision; full conversion and preview",
+    "warm": "fresh worker, unchanged analyzed revision reused; includes startup and file/contract checks",
+    "os_cache_reset": false,
+    "parallel_requests": false,
+    "scope": "worker JSON end to end after project import; no UI debounce or JS cache"
+  },
+  "timing_scope_clarification": "Before process launch until worker exit observed by 10 ms poll; includes process startup, conversion/reuse, worker JSON emission and exit. Client reading/parsing, UI debounce, JS cache and rendering excluded. OS cache not cleared.",
+  "policy": {
+    "margin_fraction": 0.25,
+    "latency_alert": "ceil(baseline p95 * 1.25, milliseconds)",
+    "rss_alert": "ceil(baseline observed max RSS * 1.25, KiB)",
+    "minimum_samples_per_case_mode": 20,
+    "meaning": "Machine/version/protocol-specific regression alerts, engineering margin rather than statistical confidence or user-experience acceptance. Rebenchmark at matching conditions; review load before interpreting alerts.",
+    "native_js_gpu_budgets": "Not measured here; Q7.01 remains planned and depends on deferred U2.06."
+  },
+  "proposed_cold_p95_target_seconds": 1.5,
+  "proposed_target_exceeded_cases": [
+    "arbre-2048",
+    "dense-2048",
+    "bruit-2048"
+  ],
+  "budgets": [
+    {
+      "case": "silhouette-2048",
+      "mode": "cold",
+      "p95_alert_seconds": 1.833,
+      "sampled_tree_peak_rss_alert_kib": 308285,
+      "baseline_p95_seconds": 1.4656328200071584,
+      "baseline_max_rss_kib": 246628
+    },
+    {
+      "case": "silhouette-2048",
+      "mode": "warm",
+      "p95_alert_seconds": 0.843,
+      "sampled_tree_peak_rss_alert_kib": 158625,
+      "baseline_p95_seconds": 0.6737220160139259,
+      "baseline_max_rss_kib": 126900
+    },
+    {
+      "case": "arbre-2048",
+      "mode": "cold",
+      "p95_alert_seconds": 1.903,
+      "sampled_tree_peak_rss_alert_kib": 298140,
+      "baseline_p95_seconds": 1.5219537249940913,
+      "baseline_max_rss_kib": 238512
+    },
+    {
+      "case": "arbre-2048",
+      "mode": "warm",
+      "p95_alert_seconds": 0.863,
+      "sampled_tree_peak_rss_alert_kib": 158510,
+      "baseline_p95_seconds": 0.6898103679995984,
+      "baseline_max_rss_kib": 126808
+    },
+    {
+      "case": "dense-2048",
+      "mode": "cold",
+      "p95_alert_seconds": 4.476,
+      "sampled_tree_peak_rss_alert_kib": 309245,
+      "baseline_p95_seconds": 3.580542085983325,
+      "baseline_max_rss_kib": 247396
+    },
+    {
+      "case": "dense-2048",
+      "mode": "warm",
+      "p95_alert_seconds": 0.861,
+      "sampled_tree_peak_rss_alert_kib": 158820,
+      "baseline_p95_seconds": 0.6886462849797681,
+      "baseline_max_rss_kib": 127056
+    },
+    {
+      "case": "bruit-2048",
+      "mode": "cold",
+      "p95_alert_seconds": 2.072,
+      "sampled_tree_peak_rss_alert_kib": 298790,
+      "baseline_p95_seconds": 1.657033355004387,
+      "baseline_max_rss_kib": 239032
+    },
+    {
+      "case": "bruit-2048",
+      "mode": "warm",
+      "p95_alert_seconds": 0.86,
+      "sampled_tree_peak_rss_alert_kib": 158760,
+      "baseline_p95_seconds": 0.6873372059781104,
+      "baseline_max_rss_kib": 127008
+    },
+    {
+      "case": "transparence-2048",
+      "mode": "cold",
+      "p95_alert_seconds": 1.828,
+      "sampled_tree_peak_rss_alert_kib": 297315,
+      "baseline_p95_seconds": 1.462044659012463,
+      "baseline_max_rss_kib": 237852
+    },
+    {
+      "case": "transparence-2048",
+      "mode": "warm",
+      "p95_alert_seconds": 0.851,
+      "sampled_tree_peak_rss_alert_kib": 158540,
+      "baseline_p95_seconds": 0.6800299149763305,
+      "baseline_max_rss_kib": 126832
+    },
+    {
+      "case": "portrait-2048",
+      "mode": "cold",
+      "p95_alert_seconds": 1.82,
+      "sampled_tree_peak_rss_alert_kib": 309030,
+      "baseline_p95_seconds": 1.45544040799723,
+      "baseline_max_rss_kib": 247224
+    },
+    {
+      "case": "portrait-2048",
+      "mode": "warm",
+      "p95_alert_seconds": 0.872,
+      "sampled_tree_peak_rss_alert_kib": 158525,
+      "baseline_p95_seconds": 0.6972650279931258,
+      "baseline_max_rss_kib": 126820
+    },
+    {
+      "case": "triptyque-2048",
+      "mode": "cold",
+      "p95_alert_seconds": 1.828,
+      "sampled_tree_peak_rss_alert_kib": 306915,
+      "baseline_p95_seconds": 1.4622059349785559,
+      "baseline_max_rss_kib": 245532
+    },
+    {
+      "case": "triptyque-2048",
+      "mode": "warm",
+      "p95_alert_seconds": 0.849,
+      "sampled_tree_peak_rss_alert_kib": 158630,
+      "baseline_p95_seconds": 0.6785834479960613,
+      "baseline_max_rss_kib": 126904
+    }
+  ]
+}

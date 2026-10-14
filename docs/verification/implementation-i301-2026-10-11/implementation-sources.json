@@ -1,0 +1,15 @@
+{
+  "src/oxypanel/source_import.py": "d4a82d5a5157ba46e4a3f5cdee8c1168c8640f7d7bf90335c8194d5ac8722af5",
+  "src/oxypanel/projects.py": "36a12683e65b87e3850f6d073a2a8f6f305969611f04108813ec0a88166f9332",
+  "src/oxypanel/cli.py": "b560dc18a0142ac0d478375fd0c2b3582678a205c8b1331f26870c113d6457cc",
+  "src/oxypanel/svg.py": "92801b525008a1bb7ba81799ecd0f99e58167365abc2220bca01b07b05a28c9d",
+  "src/oxypanel/cutting_workflow.py": "258a9647b1e255c066b26a134b46a0ed09a4b7c3d161a7f0c17dbd99384672ec",
+  "desktop/src/services/contracts/sourceImport.ts": "e26798f7142a177cc0ad2c8e867e2fd7b6dd307491b4863be79c4f23ee9ac97e",
+  "desktop/src/services/contracts/project.ts": "53fce33537a21c5a8000f16dc2e48923a7091732e8b8257b05c703b8005cfaa8",
+  "desktop/tests/sourceImport.fixture.py": "1128877ab799795eea666ec76126894c1c7ddc2c7eb73941d93fde25a11e3a75",
+  "desktop/tests/sourceImport.test.mjs": "3426219cf8a4d6abc4981f1a4a7ab46f41d4d485798bd2ff6a9d5d4b5666677a",
+  "tests/test_source_import.py": "e3ca9c5ab93c9069cb15b9fb617c84f3afa68d6789b12fab7b0dd14fcd19e447",
+  "desktop/scripts/format.mjs": "cdcb22144f971ed39d25b8b572d0794578de6c0fd81db00fee9a3a6f6ebd0542",
+  "scripts/lint-python.sh": "f78fd0a4948a8781e1b945d8548053a8d126b1b68e7e8e54df5015a9dcc45498",
+  "docs/verification/implementation-i301-2026-10-11/run-worker.py": "0b1641561ed6bec8a923ee548b6fac29a6384af6139d248c19adf06f1fd4630b"
+}

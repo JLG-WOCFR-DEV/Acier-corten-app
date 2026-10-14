@@ -1,0 +1,48 @@
+{
+  "case": "bruit-1024",
+  "settings": {
+    "panel_width_mm": 400,
+    "panel_height_mm": 200,
+    "panels": 1,
+    "gap_mm": 30
+  },
+  "pixel_to_mm": {
+    "matrix": [
+      0.390625,
+      0,
+      0,
+      0.390625,
+      0.0,
+      0.0
+    ],
+    "inverse": [
+      2.56,
+      0,
+      0,
+      2.56,
+      0,
+      0
+    ],
+    "mm_per_unit": 0.390625
+  },
+  "panels": [
+    {
+      "index": 1,
+      "status": "rejected",
+      "metrics": {
+        "metal_area_mm2": 22564.697265625,
+        "open_area_percent": 71.79412841796875,
+        "mass_kg": 0.5313986206054688,
+        "centroid_mm": [
+          200.2026875676224,
+          100.19249137814444
+        ],
+        "cut_length_mm": 2109.375,
+        "metal_components": 81,
+        "holes": 1,
+        "closed_cut_contours": 82
+      }
+    }
+  ],
+  "geometry_signature": "39b04576cee947ef472a699f12734502a8bc5eea46c025c47d1589ebe317a5da"
+}

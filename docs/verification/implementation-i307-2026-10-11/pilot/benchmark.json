@@ -1,0 +1,349 @@
+{
+  "schema_version": 1,
+  "kind": "ImportInspectorBenchmark",
+  "samples_per_case_mode": 1,
+  "machine": {
+    "system": "Linux-7.2.5-3-omarchy-x86_64-with-glibc2.44",
+    "python": "3.14.7",
+    "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+    "logical_cpus": 12,
+    "affinity_cpus": 12,
+    "load_start": [
+      0.52978515625,
+      0.875,
+      1.1728515625
+    ],
+    "versions": {
+      "Pillow": "12.3.0",
+      "vtracer": "0.6.15",
+      "shapely": "2.1.2",
+      "numpy": "2.5.3",
+      "ezdxf": "1.4.4"
+    },
+    "load_end": [
+      2.373046875,
+      1.33837890625,
+      1.31591796875
+    ]
+  },
+  "protocol": {
+    "clock": "perf_counter",
+    "percentiles": "nearest rank",
+    "rss": "live worker + descendants RSS sampled every 10 ms; sampled maximum, not JS/native memory",
+    "cold": "fresh worker, imported source, no analyzed revision; full conversion and preview",
+    "warm": "fresh worker, unchanged analyzed revision reused; includes startup and file/contract checks",
+    "os_cache_reset": false,
+    "parallel_requests": false,
+    "scope": "worker JSON end to end after project import; no UI debounce or JS cache"
+  },
+  "results": [
+    {
+      "case": "silhouette-1024",
+      "mode": "cold",
+      "samples": 1,
+      "p50_seconds": 1.244953869987512,
+      "p95_seconds": 1.244953869987512,
+      "max_seconds": 1.244953869987512,
+      "rss_p95_kib": 219204,
+      "rss_max_kib": 219204,
+      "reply_bytes_max": 6425
+    },
+    {
+      "case": "silhouette-1024",
+      "mode": "warm",
+      "samples": 1,
+      "p50_seconds": 0.65561874298146,
+      "p95_seconds": 0.65561874298146,
+      "max_seconds": 0.65561874298146,
+      "rss_p95_kib": 117596,
+      "rss_max_kib": 117596,
+      "reply_bytes_max": 6443
+    },
+    {
+      "case": "arbre-1024",
+      "mode": "cold",
+      "samples": 1,
+      "p50_seconds": 1.2166883730096743,
+      "p95_seconds": 1.2166883730096743,
+      "max_seconds": 1.2166883730096743,
+      "rss_p95_kib": 219240,
+      "rss_max_kib": 219240,
+      "reply_bytes_max": 16457
+    },
+    {
+      "case": "arbre-1024",
+      "mode": "warm",
+      "samples": 1,
+      "p50_seconds": 0.6444934769824613,
+      "p95_seconds": 0.6444934769824613,
+      "max_seconds": 0.6444934769824613,
+      "rss_p95_kib": 118440,
+      "rss_max_kib": 118440,
+      "reply_bytes_max": 16475
+    },
+    {
+      "case": "dense-1024",
+      "mode": "cold",
+      "samples": 1,
+      "p50_seconds": 2.9336678690160625,
+      "p95_seconds": 2.9336678690160625,
+      "max_seconds": 2.9336678690160625,
+      "rss_p95_kib": 223100,
+      "rss_max_kib": 223100,
+      "reply_bytes_max": 64120
+    },
+    {
+      "case": "dense-1024",
+      "mode": "warm",
+      "samples": 1,
+      "p50_seconds": 0.6346740729932208,
+      "p95_seconds": 0.6346740729932208,
+      "max_seconds": 0.6346740729932208,
+      "rss_p95_kib": 118772,
+      "rss_max_kib": 118772,
+      "reply_bytes_max": 64138
+    },
+    {
+      "case": "bruit-1024",
+      "mode": "cold",
+      "samples": 1,
+      "p50_seconds": 1.4227416159992572,
+      "p95_seconds": 1.4227416159992572,
+      "max_seconds": 1.4227416159992572,
+      "rss_p95_kib": 219892,
+      "rss_max_kib": 219892,
+      "reply_bytes_max": 28828
+    },
+    {
+      "case": "bruit-1024",
+      "mode": "warm",
+      "samples": 1,
+      "p50_seconds": 0.6700814889918547,
+      "p95_seconds": 0.6700814889918547,
+      "max_seconds": 0.6700814889918547,
+      "rss_p95_kib": 117368,
+      "rss_max_kib": 117368,
+      "reply_bytes_max": 28846
+    },
+    {
+      "case": "transparence-1024",
+      "mode": "cold",
+      "samples": 1,
+      "p50_seconds": 1.2188802039891016,
+      "p95_seconds": 1.2188802039891016,
+      "max_seconds": 1.2188802039891016,
+      "rss_p95_kib": 219080,
+      "rss_max_kib": 219080,
+      "reply_bytes_max": 7060
+    },
+    {
+      "case": "transparence-1024",
+      "mode": "warm",
+      "samples": 1,
+      "p50_seconds": 0.6488285030063707,
+      "p95_seconds": 0.6488285030063707,
+      "max_seconds": 0.6488285030063707,
+      "rss_p95_kib": 117216,
+      "rss_max_kib": 117216,
+      "reply_bytes_max": 7078
+    },
+    {
+      "case": "portrait-1024",
+      "mode": "cold",
+      "samples": 1,
+      "p50_seconds": 1.194501392019447,
+      "p95_seconds": 1.194501392019447,
+      "max_seconds": 1.194501392019447,
+      "rss_p95_kib": 219228,
+      "rss_max_kib": 219228,
+      "reply_bytes_max": 7663
+    },
+    {
+      "case": "portrait-1024",
+      "mode": "warm",
+      "samples": 1,
+      "p50_seconds": 0.6363503950124141,
+      "p95_seconds": 0.6363503950124141,
+      "max_seconds": 0.6363503950124141,
+      "rss_p95_kib": 116852,
+      "rss_max_kib": 116852,
+      "reply_bytes_max": 7681
+    },
+    {
+      "case": "triptyque-1024",
+      "mode": "cold",
+      "samples": 1,
+      "p50_seconds": 1.2444442200066987,
+      "p95_seconds": 1.2444442200066987,
+      "max_seconds": 1.2444442200066987,
+      "rss_p95_kib": 219456,
+      "rss_max_kib": 219456,
+      "reply_bytes_max": 6667
+    },
+    {
+      "case": "triptyque-1024",
+      "mode": "warm",
+      "samples": 1,
+      "p50_seconds": 0.6337968629959505,
+      "p95_seconds": 0.6337968629959505,
+      "max_seconds": 0.6337968629959505,
+      "rss_p95_kib": 117952,
+      "rss_max_kib": 117952,
+      "reply_bytes_max": 6685
+    },
+    {
+      "case": "silhouette-2048",
+      "mode": "cold",
+      "samples": 1,
+      "p50_seconds": 1.453653034986928,
+      "p95_seconds": 1.453653034986928,
+      "max_seconds": 1.453653034986928,
+      "rss_p95_kib": 245620,
+      "rss_max_kib": 245620,
+      "reply_bytes_max": 6503
+    },
+    {
+      "case": "silhouette-2048",
+      "mode": "warm",
+      "samples": 1,
+      "p50_seconds": 0.657536374987103,
+      "p95_seconds": 0.657536374987103,
+      "max_seconds": 0.657536374987103,
+      "rss_p95_kib": 123332,
+      "rss_max_kib": 123332,
+      "reply_bytes_max": 6521
+    },
+    {
+      "case": "arbre-2048",
+      "mode": "cold",
+      "samples": 1,
+      "p50_seconds": 1.5216654039977584,
+      "p95_seconds": 1.5216654039977584,
+      "max_seconds": 1.5216654039977584,
+      "rss_p95_kib": 237488,
+      "rss_max_kib": 237488,
+      "reply_bytes_max": 20318
+    },
+    {
+      "case": "arbre-2048",
+      "mode": "warm",
+      "samples": 1,
+      "p50_seconds": 0.6676423339813482,
+      "p95_seconds": 0.6676423339813482,
+      "max_seconds": 0.6676423339813482,
+      "rss_p95_kib": 125700,
+      "rss_max_kib": 125700,
+      "reply_bytes_max": 20336
+    },
+    {
+      "case": "dense-2048",
+      "mode": "cold",
+      "samples": 1,
+      "p50_seconds": 3.5458589009940624,
+      "p95_seconds": 3.5458589009940624,
+      "max_seconds": 3.5458589009940624,
+      "rss_p95_kib": 246180,
+      "rss_max_kib": 246180,
+      "reply_bytes_max": 89130
+    },
+    {
+      "case": "dense-2048",
+      "mode": "warm",
+      "samples": 1,
+      "p50_seconds": 0.6567957749939524,
+      "p95_seconds": 0.6567957749939524,
+      "max_seconds": 0.6567957749939524,
+      "rss_p95_kib": 125788,
+      "rss_max_kib": 125788,
+      "reply_bytes_max": 89148
+    },
+    {
+      "case": "bruit-2048",
+      "mode": "cold",
+      "samples": 1,
+      "p50_seconds": 1.6243752189911902,
+      "p95_seconds": 1.6243752189911902,
+      "max_seconds": 1.6243752189911902,
+      "rss_p95_kib": 237888,
+      "rss_max_kib": 237888,
+      "reply_bytes_max": 30090
+    },
+    {
+      "case": "bruit-2048",
+      "mode": "warm",
+      "samples": 1,
+      "p50_seconds": 0.6577844069979619,
+      "p95_seconds": 0.6577844069979619,
+      "max_seconds": 0.6577844069979619,
+      "rss_p95_kib": 125900,
+      "rss_max_kib": 125900,
+      "reply_bytes_max": 30108
+    },
+    {
+      "case": "transparence-2048",
+      "mode": "cold",
+      "samples": 1,
+      "p50_seconds": 1.4392043219995685,
+      "p95_seconds": 1.4392043219995685,
+      "max_seconds": 1.4392043219995685,
+      "rss_p95_kib": 237776,
+      "rss_max_kib": 237776,
+      "reply_bytes_max": 7126
+    },
+    {
+      "case": "transparence-2048",
+      "mode": "warm",
+      "samples": 1,
+      "p50_seconds": 0.6565771519963164,
+      "p95_seconds": 0.6565771519963164,
+      "max_seconds": 0.6565771519963164,
+      "rss_p95_kib": 125944,
+      "rss_max_kib": 125944,
+      "reply_bytes_max": 7144
+    },
+    {
+      "case": "portrait-2048",
+      "mode": "cold",
+      "samples": 1,
+      "p50_seconds": 1.4694633549952414,
+      "p95_seconds": 1.4694633549952414,
+      "max_seconds": 1.4694633549952414,
+      "rss_p95_kib": 245556,
+      "rss_max_kib": 245556,
+      "reply_bytes_max": 7741
+    },
+    {
+      "case": "portrait-2048",
+      "mode": "warm",
+      "samples": 1,
+      "p50_seconds": 0.6545380830066279,
+      "p95_seconds": 0.6545380830066279,
+      "max_seconds": 0.6545380830066279,
+      "rss_p95_kib": 125888,
+      "rss_max_kib": 125888,
+      "reply_bytes_max": 7759
+    },
+    {
+      "case": "triptyque-2048",
+      "mode": "cold",
+      "samples": 1,
+      "p50_seconds": 1.4168050180014689,
+      "p95_seconds": 1.4168050180014689,
+      "max_seconds": 1.4168050180014689,
+      "rss_p95_kib": 240024,
+      "rss_max_kib": 240024,
+      "reply_bytes_max": 6721
+    },
+    {
+      "case": "triptyque-2048",
+      "mode": "warm",
+      "samples": 1,
+      "p50_seconds": 0.6631924339744728,
+      "p95_seconds": 0.6631924339744728,
+      "max_seconds": 0.6631924339744728,
+      "rss_p95_kib": 125744,
+      "rss_max_kib": 125744,
+      "reply_bytes_max": 6739
+    }
+  ]
+}

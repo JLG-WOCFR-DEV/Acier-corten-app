@@ -1,0 +1,97 @@
+{
+  "scope": "actual React dialog in Codex browser; real dispatcher snapshots, simulated application in the browser fixture; pointer and keyboard input; no native dialogue or human session",
+  "passed": 10,
+  "checks": [
+    {
+      "check": "crop keyboard down moves source by 1 mm without changing its size",
+      "passed": true,
+      "observed": {
+        "x": 0,
+        "y": -29,
+        "width": 320,
+        "height": 160
+      }
+    },
+    {
+      "check": "real browser pointer drag changes placement only",
+      "passed": true,
+      "observed": {
+        "x": 88.46254657319565,
+        "y": 5,
+        "initialX": 70
+      }
+    },
+    {
+      "check": "adapt retains source ratio and emits the explicitly chosen three-panel format via Effect",
+      "passed": true,
+      "request": {
+        "operation": "set_import_framing",
+        "path": "/tmp/acier-framing-contracts-1g9apthz/alpha",
+        "expected_updated_utc": "2026-10-11T15:36:01.666909+00:00",
+        "expected_source_sha256": "9885fccccd9c7d3007edfdc2a24219236192df9434f39a83175627a88d308053",
+        "options": {
+          "mode": "adapt",
+          "position_x": 0.5,
+          "position_y": 0.5,
+          "zoom": 1,
+          "margin": 0
+        },
+        "dimensions": {
+          "panel_width_mm": 100,
+          "panel_height_mm": 160,
+          "panels": 3,
+          "gap_mm": 10
+        }
+      }
+    },
+    {
+      "check": "incomplete width cannot be applied",
+      "passed": true
+    },
+    {
+      "check": "a confirmed project conflict disables application and leaves details folded",
+      "passed": true
+    },
+    {
+      "check": "busy framing cannot apply or close with Escape",
+      "passed": true
+    },
+    {
+      "check": "compact HDPI 200 percent stacks controls and keeps footer reachable without horizontal overflow",
+      "passed": true,
+      "observed": {
+        "font": "26px",
+        "noHorizontalOverflow": true,
+        "scrolled": true
+      }
+    },
+    {
+      "check": "Escape restores the browser focus to the opener after StrictMode cleanup",
+      "passed": true,
+      "observed": "AX focused button Cadrer l’image"
+    },
+    {
+      "check": "4K at 200 percent renders 26 px text without horizontal overflow",
+      "passed": true,
+      "observed": {
+        "font": "26px",
+        "width": 1872,
+        "height": 1298.916748046875,
+        "viewport": [
+          3840,
+          2160
+        ]
+      }
+    },
+    {
+      "check": "the selected mode stays readable while hovered",
+      "passed": true,
+      "observed": {
+        "color": "oklch(0.985 0 0)",
+        "background": "oklch(0.205 0 0)"
+      }
+    }
+  ],
+  "native_ui_tested": false,
+  "human_session_performed": false
+}

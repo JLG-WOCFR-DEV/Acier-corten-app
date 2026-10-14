@@ -1,0 +1,184 @@
+.import-preview-dialog {
+  width: min(92vw, 88rem);
+  max-height: 94vh;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  overflow: auto;
+  margin: auto;
+}
+.import-preview-dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+.import-preview-dialog header,
+.import-preview-tools,
+.import-preview-tools > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.import-preview-dialog header {
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.import-preview-dialog h2 {
+  margin: 0;
+}
+.import-preview-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 1.25rem;
+}
+.import-preview-controls {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+.import-preview-viewport {
+  --preview-available-height: 58vh;
+  min-height: min(18rem, var(--preview-available-height));
+  max-height: var(--preview-available-height);
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: white;
+  margin-top: 0.75rem;
+}
+.import-preview-viewport img {
+  display: block;
+  height: auto;
+}
+.import-preview-viewport [role='status'] {
+  padding: 2rem;
+  color: #171717;
+}
+.import-preview-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.import-preview-tools button.selected {
+  background: var(--action);
+  color: var(--on-action);
+}
+.import-preview-dialog footer {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+@media (max-width: 60rem) {
+  .import-preview-layout {
+    grid-template-columns: 1fr;
+  }
+  .import-preview-viewport {
+    --preview-available-height: 42vh;
+  }
+}
+.import-preview-image {
+  margin-inline: auto;
+  position: relative;
+}
+.import-defect-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.finding-markers > g {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.finding-markers circle {
+  fill: #fff;
+  stroke: #ad3c12;
+  stroke-width: 2;
+}
+.finding-markers text {
+  fill: #171717;
+  stroke: none;
+  font-weight: 700;
+}
+.finding-markers .selected circle,
+.finding-markers > g:focus circle {
+  fill: #ffe5b7;
+  stroke: #171717;
+  stroke-width: 3;
+}
+.import-defect-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.import-defect-list button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.import-defect-list [aria-pressed='true'] {
+  border-color: var(--action);
+}
+.import-preview-dialog fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.import-preview-dialog footer {
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.import-preview-tools [hidden] {
+  display: none;
+}
+
+.raster-slider-field {
+  display: grid;
+  gap: 0.25rem;
+}
+.raster-slider-field input[type='range'] {
+  width: 100%;
+  min-width: 0;
+  height: 1.5rem;
+  accent-color: var(--action);
+}
+.raster-contour-controls .field {
+  margin-top: 0.75rem;
+}
+
+.raster-slider-field input[type='range'] {
+  appearance: none;
+  background: transparent;
+}
+.raster-slider-field input[type='range']::-webkit-slider-runnable-track {
+  height: 0.2rem;
+  border-radius: 1rem;
+  background: var(--border);
+}
+.raster-slider-field input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  height: 1.2rem;
+  width: 1.2rem;
+  margin-top: -0.5rem;
+  border-radius: 50%;
+  background: var(--action);
+  border: 1px solid var(--border);
+}
+.raster-slider-field input[type='range']::-moz-range-track {
+  height: 0.2rem;
+  border-radius: 1rem;
+  background: var(--border);
+}
+.raster-slider-field input[type='range']::-moz-range-thumb {
+  height: 1.2rem;
+  width: 1.2rem;
+  border-radius: 50%;
+  background: var(--action);
+  border: 1px solid var(--border);
+}
+.raster-slider-field input[type='range']:disabled {
+  opacity: 0.5;
+}

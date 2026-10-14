@@ -22,7 +22,12 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, invert=False):
+def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, invert=False,
+            *, import_origin=None, source_root=None, input_version=None, import_framing=None, raster_options=None):
+    from .raster_cleanup import validate as validate_raster, clean
+    raster_options = validate_raster(raster_options if raster_options is not None else {'threshold':threshold,'invert':invert})
+    if raster_options['threshold'] != threshold or raster_options['invert'] != invert:
+        raise InputError('Réglages image incohérents', code='schema')
     source,out = Path(source).resolve(),Path(out).resolve()
     if not source.is_file():
         raise InputError(f"Source introuvable : {source}")
@@ -37,10 +42,25 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
         "versions":{p:importlib.metadata.version(p) for p in ("shapely","ezdxf","vtracer","svgpathtools")}}
     suffix = source.suffix.lower()
     if suffix in (".png",".jpg",".jpeg"):
+        from .source_import import metadata, uniform_mapping
+        dimensions = metadata(source)
+        if dimensions['status'] == 'known' and import_framing is None:
+            uniform_mapping([0,0,dimensions['width'],dimensions['height']],settings.width_mm,settings.panel_height_mm)
         traced = out/"traced.svg"
         report["raster"] = vectorize(source,traced,threshold,not invert)
-        report["raster"]["mm_per_pixel_y"] = settings.panel_height_mm/report["raster"]["height_px"]
-        geometry = read_svg(traced,settings.width_mm,settings.panel_height_mm,settings.tolerance_mm)
+        if import_framing is not None:
+            from .import_framing import mapping as framing_mapping, transform as framing_transform
+            framed = framing_mapping(dimensions, settings, import_framing)
+            pixel_geometry = read_svg(traced, dimensions['width'], dimensions['height'], .001)
+            geometry = framing_transform(pixel_geometry, framed, settings)
+            scale = framed['physical_mapping']['mm_per_unit']
+        else:
+            geometry = read_svg(traced,settings.width_mm,settings.panel_height_mm,settings.tolerance_mm)
+            scale = settings.width_mm/report["raster"]["width_px"]
+        report["raster"]["mm_per_pixel_y"] = scale
+        report["raster"]["mm_per_pixel"] = scale
+        geometry, report['raster_cleanup'] = clean(geometry, raster_options, settings)
+        report['raster_cleanup']['source_sha256'] = report['source']['sha256']
     elif suffix == ".svg":
         geometry = read_svg(source,settings.width_mm,settings.panel_height_mm,settings.tolerance_mm)
     elif suffix == ".dxf":
@@ -49,6 +69,12 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
             raise InputError("Le DXF dépasse le format de panneau déclaré.")
     else:
         raise InputError("Formats acceptés : SVG, DXF, PNG, JPEG.")
+    from .source_import import record_contract
+    report['source_import'] = record_contract(source, out, settings, raster_options, geometry,
+        origin=import_origin, source_root=source_root, input_version=input_version, vectorization=report.get('raster'),
+        framing=import_framing, cleanup=report.get('raster_cleanup'))
+    if report['source_import']['input']['sha256'] != report['source']['sha256']:
+        raise InputError('Source modifiée pendant l’import : recommencer avec un fichier stable.')
     previews = []
     pieces = split_panels(geometry,settings)
     report["composition"] = {"source_metal_area_mm2":geometry.area,
@@ -102,6 +128,9 @@ def main(argv=None):
     p.add_argument("--thickness",type=float,default=3); p.add_argument("--tolerance",type=float,default=.15)
     p.add_argument("--ligament-alert",type=float,default=8); p.add_argument("--hole-alert",type=float,default=3)
     p.add_argument("--threshold",type=int,default=128); p.add_argument("--invert",action="store_true")
+    p.add_argument('--dust-area-mm2', type=float)
+    p.add_argument('--smoothing-mm', type=float)
+    p.add_argument('--simplify-mm', type=float)
     p.add_argument("--mesh",action="store_true"); p.add_argument("--mesh-size",type=float,default=40)
     deck = sub.add_parser("solver-decks")
     deck.add_argument("mesh"); deck.add_argument("--out",required=True)
@@ -221,7 +250,12 @@ def main(argv=None):
             settings = Settings(panel_width_mm=args.width,panel_height_mm=args.height,panels=args.panels,
                 gap_mm=args.gap,thickness_mm=args.thickness,tolerance_mm=args.tolerance,
                 ligament_alert_mm=args.ligament_alert,hole_alert_mm=args.hole_alert)
-            result = process(args.source,args.out,settings,args.mesh,args.mesh_size,args.threshold,args.invert)
+            raster = {'threshold':args.threshold, 'invert':args.invert}
+            for key in ('dust_area_mm2', 'smoothing_mm', 'simplify_mm'):
+                if getattr(args, key) is not None:
+                    raster[key] = getattr(args, key)
+            result = process(args.source,args.out,settings,args.mesh,args.mesh_size,args.threshold,args.invert,
+                             raster_options=raster)
         print(json.dumps(result,ensure_ascii=False,indent=2))
         if result.get('execution_status') in ('failed','cancelled','timed_out','interrupted','partial','connection_interrupted_or_submission_unknown'):
             return 3

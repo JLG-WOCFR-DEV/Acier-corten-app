@@ -1,0 +1,211 @@
+E702 Multiple statements on one line (semicolon)
+  --> tests/test_source_import.py:79:43
+   |
+77 | def test_exif_raster_retains_bytes_normalized_pixels_and_uniform_scale(tmp_path):
+78 |     source=tmp_path/'portrait.jpg'
+79 |     image=Image.new('RGB',(40,20),'black'); exif=image.getexif(); exif[274]=6
+   |                                           ^
+80 |     image.save(source,exif=exif,dpi=(300,300)); original=source.read_bytes()
+81 |     root=tmp_path/'project'
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> tests/test_source_import.py:79:65
+   |
+77 | def test_exif_raster_retains_bytes_normalized_pixels_and_uniform_scale(tmp_path):
+78 |     source=tmp_path/'portrait.jpg'
+79 |     image=Image.new('RGB',(40,20),'black'); exif=image.getexif(); exif[274]=6
+   |                                                                 ^
+80 |     image.save(source,exif=exif,dpi=(300,300)); original=source.read_bytes()
+81 |     root=tmp_path/'project'
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> tests/test_source_import.py:80:47
+   |
+78 |     source=tmp_path/'portrait.jpg'
+79 |     image=Image.new('RGB',(40,20),'black'); exif=image.getexif(); exif[274]=6
+80 |     image.save(source,exif=exif,dpi=(300,300)); original=source.read_bytes()
+   |                                               ^
+81 |     root=tmp_path/'project'
+82 |     projects.new_project(root,source,{'panel_width_mm':100,'panel_height_mm':200})
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> tests/test_source_import.py:83:43
+   |
+81 |     root=tmp_path/'project'
+82 |     projects.new_project(root,source,{'panel_width_mm':100,'panel_height_mm':200})
+83 |     current=projects.analyze_project(root); contract=current['source_import']['contract']
+   |                                           ^
+84 |     assert contract['input_metadata']['raw_pixels']==[40,20]
+85 |     assert (contract['normalized']['width_px'],contract['normalized']['height_px'])==(20,40)
+   |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_source_import.py:113:31
+    |
+112 | def test_dxf_keeps_mm_without_rescaling_and_inverts_y(tmp_path):
+113 |     source=tmp_path/'part.dxf'; write_dxf(source,box(10,20,90,180),200)
+    |                               ^
+114 |     report=process(source,tmp_path/'out',Settings(panel_width_mm=100,panel_height_mm=200))
+115 |     contract=report['source_import']
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_source_import.py:122:34
+    |
+121 | def test_missing_source_dimensions_are_explicit_and_do_not_approve_import(tmp_path):
+122 |     source=tmp_path/'missing.svg'; source.write_text('<svg xmlns="http://www.w3.org/2000/svg"><rect width="20" height="40"/></svg>')
+    |                                  ^
+123 |     assert metadata(source)['status']=='unreadable'
+124 |     created=projects.new_project(tmp_path/'project',source)
+    |
+
+E701 Multiple statements on one line (colon)
+   --> tests/test_source_import.py:127:35
+    |
+125 |     assert created['project']['import_origin']['metadata']['width'] is None
+126 |     assert created['project']['dirty'] and not created['panels']
+127 |     with pytest.raises(InputError): projects.analyze_project(tmp_path/'project')
+    |                                   ^
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_source_import.py:133:28
+    |
+131 |     source=tmp_path/'source.svg'
+132 |     source.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200"><rect width="100" height="200"/><rect x="40" y="…
+133 |     root=tmp_path/'project'; projects.new_project(root,source,{'panel_width_mm':100,'panel_height_mm':200})
+    |                            ^
+134 |     first=projects.analyze_project(root); origin=first['source_import']['contract']['original']
+135 |     proposal=corrections.propose(root,1,'bridge',{'start':[10,100],'end':[90,100],'width_mm':8})
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_source_import.py:134:41
+    |
+132 |     source.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200"><rect width="100" height="200"/><rect x="40" y="…
+133 |     root=tmp_path/'project'; projects.new_project(root,source,{'panel_width_mm':100,'panel_height_mm':200})
+134 |     first=projects.analyze_project(root); origin=first['source_import']['contract']['original']
+    |                                         ^
+135 |     proposal=corrections.propose(root,1,'bridge',{'start':[10,100],'end':[90,100],'width_mm':8})
+136 |     corrected=corrections.apply(root,proposal['id'])
+    |
+
+E701 Multiple statements on one line (colon)
+   --> tests/test_source_import.py:143:62
+    |
+141 |     corrections.history(root,1)
+142 |     (root/origin['path']).write_text('tampered')
+143 |     with pytest.raises(InputError,match='originale modifiée'): projects.snapshot(root)
+    |                                                              ^
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_source_import.py:147:28
+    |
+146 | def test_changed_configuration_marks_frozen_contract_stale(tmp_path):
+147 |     root=tmp_path/'project'; projects.new_project(root,svg(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+    |                            ^
+148 |     first=projects.analyze_project(root); project=first['project']; project['settings']['panel_width_mm']=200; project['settings']['p…
+149 |     changed=projects.configure(root,project['settings'],project['mechanical'],project['raster'])
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_source_import.py:148:41
+    |
+146 | def test_changed_configuration_marks_frozen_contract_stale(tmp_path):
+147 |     root=tmp_path/'project'; projects.new_project(root,svg(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+148 |     first=projects.analyze_project(root); project=first['project']; project['settings']['panel_width_mm']=200; project['settings']['p…
+    |                                         ^
+149 |     changed=projects.configure(root,project['settings'],project['mechanical'],project['raster'])
+150 |     assert changed['source_import']['state']=='stale'
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_source_import.py:148:67
+    |
+146 | def test_changed_configuration_marks_frozen_contract_stale(tmp_path):
+147 |     root=tmp_path/'project'; projects.new_project(root,svg(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+148 |     first=projects.analyze_project(root); project=first['project']; project['settings']['panel_width_mm']=200; project['settings']['p…
+    |                                                                   ^
+149 |     changed=projects.configure(root,project['settings'],project['mechanical'],project['raster'])
+150 |     assert changed['source_import']['state']=='stale'
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_source_import.py:148:110
+    |
+146 | def test_changed_configuration_marks_frozen_contract_stale(tmp_path):
+147 |     root=tmp_path/'project'; projects.new_project(root,svg(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+148 |     first=projects.analyze_project(root); project=first['project']; project['settings']['panel_width_mm']=200; project['settings']['p…
+    |                                                                                                              ^
+149 |     changed=projects.configure(root,project['settings'],project['mechanical'],project['raster'])
+150 |     assert changed['source_import']['state']=='stale'
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_source_import.py:158:28
+    |
+157 | def test_legacy_project_is_read_without_rewrite_and_unknown_provenance_is_explicit(tmp_path):
+158 |     root=tmp_path/'project'; projects.new_project(root,svg(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+    |                            ^
+159 |     path=root/'project.json'; data=json.loads(path.read_text()); del data['import_origin']; path.write_text(json.dumps(data)); before…
+160 |     projects.snapshot(root); assert path.read_bytes()==before
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_source_import.py:159:29
+    |
+157 | def test_legacy_project_is_read_without_rewrite_and_unknown_provenance_is_explicit(tmp_path):
+158 |     root=tmp_path/'project'; projects.new_project(root,svg(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+159 |     path=root/'project.json'; data=json.loads(path.read_text()); del data['import_origin']; path.write_text(json.dumps(data)); before…
+    |                             ^
+160 |     projects.snapshot(root); assert path.read_bytes()==before
+161 |     analyzed=projects.analyze_project(root)
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_source_import.py:159:64
+    |
+157 | def test_legacy_project_is_read_without_rewrite_and_unknown_provenance_is_explicit(tmp_path):
+158 |     root=tmp_path/'project'; projects.new_project(root,svg(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+159 |     path=root/'project.json'; data=json.loads(path.read_text()); del data['import_origin']; path.write_text(json.dumps(data)); before…
+    |                                                                ^
+160 |     projects.snapshot(root); assert path.read_bytes()==before
+161 |     analyzed=projects.analyze_project(root)
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_source_import.py:159:91
+    |
+157 | def test_legacy_project_is_read_without_rewrite_and_unknown_provenance_is_explicit(tmp_path):
+158 |     root=tmp_path/'project'; projects.new_project(root,svg(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+159 |     path=root/'project.json'; data=json.loads(path.read_text()); del data['import_origin']; path.write_text(json.dumps(data)); before…
+    |                                                                                           ^
+160 |     projects.snapshot(root); assert path.read_bytes()==before
+161 |     analyzed=projects.analyze_project(root)
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_source_import.py:159:126
+    |
+157 | def test_legacy_project_is_read_without_rewrite_and_unknown_provenance_is_explicit(tmp_path):
+158 |     root=tmp_path/'project'; projects.new_project(root,svg(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+159 |     path=root/'project.json'; data=json.loads(path.read_text()); del data['import_origin']; path.write_text(json.dumps(data)); before…
+    |                                                                                                                              ^
+160 |     projects.snapshot(root); assert path.read_bytes()==before
+161 |     analyzed=projects.analyze_project(root)
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> tests/test_source_import.py:160:28
+    |
+158 |     root=tmp_path/'project'; projects.new_project(root,svg(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+159 |     path=root/'project.json'; data=json.loads(path.read_text()); del data['import_origin']; path.write_text(json.dumps(data)); before…
+160 |     projects.snapshot(root); assert path.read_bytes()==before
+    |                            ^
+161 |     analyzed=projects.analyze_project(root)
+162 |     assert analyzed['source_import']['contract']['provenance']['kind']=='unknown'
+    |
+
+Found 22 errors (2 fixed, 20 remaining).

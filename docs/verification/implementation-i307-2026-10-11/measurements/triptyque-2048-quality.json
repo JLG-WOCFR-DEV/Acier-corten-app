@@ -1,0 +1,82 @@
+{
+  "case": "triptyque-2048",
+  "settings": {
+    "panel_width_mm": 200,
+    "panel_height_mm": 310,
+    "panels": 3,
+    "gap_mm": 10
+  },
+  "pixel_to_mm": {
+    "matrix": [
+      0.302734375,
+      0,
+      0,
+      0.302734375,
+      0.0,
+      0.0
+    ],
+    "inverse": [
+      3.303225806451613,
+      0,
+      0,
+      3.303225806451613,
+      0,
+      0
+    ],
+    "mm_per_unit": 0.302734375
+  },
+  "panels": [
+    {
+      "index": 1,
+      "status": "checked_in_supported_scope",
+      "metrics": {
+        "metal_area_mm2": 62000.0,
+        "open_area_percent": 0.0,
+        "mass_kg": 1.4601000000000002,
+        "centroid_mm": [
+          100.0,
+          155.0
+        ],
+        "cut_length_mm": 1020.0,
+        "metal_components": 1,
+        "holes": 0,
+        "closed_cut_contours": 1
+      }
+    },
+    {
+      "index": 2,
+      "status": "rejected",
+      "metrics": {
+        "metal_area_mm2": 11859.326457977295,
+        "open_area_percent": 80.87205410003662,
+        "mass_kg": 0.2792871380853653,
+        "centroid_mm": [
+          94.27090740204072,
+          197.57902223674876
+        ],
+        "cut_length_mm": 906.97265625,
+        "metal_components": 2,
+        "holes": 0,
+        "closed_cut_contours": 2
+      }
+    },
+    {
+      "index": 3,
+      "status": "checked_in_supported_scope",
+      "metrics": {
+        "metal_area_mm2": 6236.328125,
+        "open_area_percent": 89.94140625,
+        "mass_kg": 0.14686552734375,
+        "centroid_mm": [
+          100.0,
+          155.1513671875
+        ],
+        "cut_length_mm": 462.36328125,
+        "metal_components": 1,
+        "holes": 0,
+        "closed_cut_contours": 1
+      }
+    }
+  ],
+  "geometry_signature": "cd683e65bca07044e47331493f53a2822368bb8c3c8050354c6325375d7146dc"
+}

@@ -1,0 +1,15 @@
+{
+  "scope": "real isolated JSON-line worker, VTracer and export rereads; no native UI or solver",
+  "checks": [
+    "single-pixel island recovered from the actual frozen mask",
+    "browser parameters saved without pixel conversion and previous result marked stale",
+    "10 square millimeters removed and both small holes kept",
+    "physical cleanup remains within the recorded cumulative area and contour budgets",
+    "real workshop review package and DXF rereads pass",
+    "returning to zero replays the input, restoring the exact original metrics",
+    "dust area follows the uniform physical scale after framing",
+    "original bytes remain intact through thresholding, framing and cleanup",
+    "out-of-range request refused before any project write"
+  ],
+  "passed": 9
+}

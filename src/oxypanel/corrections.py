@@ -178,7 +178,8 @@ def suggest_bridge(root, panel, *, center=None, width_mm=None, expected_revision
 
 def _propose(root,panel,operation,parameters):
     root, settings, revision, project, changed, difference, geometry = _geometry_change(root, panel, operation, parameters)
-    identifier='proposal-'+uuid.uuid4().hex[:12];dest=root/'proposals'/identifier;dest.mkdir(parents=True)
+    from .review_journal import _safe
+    identifier='proposal-'+uuid.uuid4().hex[:12];dest=_safe(root,'proposals/'+identifier);dest.mkdir(parents=True)
     (dest/'geometry.wkt').write_text(changed.wkt)
     write_svg(dest/'preview.svg',changed,settings.panel_width_mm,settings.panel_height_mm)
     data={'schema_version':1,'id':identifier,'base_revision':revision['id'],'base_source_sha256':project['source']['sha256'],
@@ -199,15 +200,17 @@ def apply(root,identifier):
 def _apply(root,identifier):
     root,project=projects.load(root);revision,folder,report=projects.active(root,project)
     if not isinstance(identifier,str) or not identifier.startswith('proposal-') or not identifier[9:].isalnum():raise InputError('Identifiant de proposition invalide')
-    dest=root/'proposals'/identifier;data=read_json(dest/'proposal.json')
+    from .review_journal import _safe
+    dest=_safe(root,'proposals/'+identifier);data=read_json(_safe(root,'proposals/'+identifier+'/proposal.json'))
     if data['base_revision']!=revision['id'] or data['base_source_sha256']!=project['source']['sha256']:
         raise InputError('Proposition obsolète : la version du dessin a changé')
-    if file_digest(dest/'geometry.wkt')!=data['geometry_sha256']:raise InputError('Proposition modifiée')
+    proposed_geometry=_safe(root,'proposals/'+identifier+'/geometry.wkt')
+    if file_digest(proposed_geometry)!=data['geometry_sha256']:raise InputError('Proposition modifiée')
     settings=strict(Settings,project['settings']);pieces=[]
     for index in range(1,settings.panels+1):
-        geometry=wkt.loads((dest/'geometry.wkt' if index==data['panel'] else folder/f'panel-{index:02d}.wkt').read_text())
+        geometry=wkt.loads((proposed_geometry if index==data['panel'] else folder/f'panel-{index:02d}.wkt').read_text())
         pieces.append(affinity.translate(geometry,xoff=(index-1)*(settings.panel_width_mm+settings.gap_mm)))
-    combined=unary_union(pieces);source=root/'sources'/(identifier+'.svg')
+    combined=unary_union(pieces);source=_safe(root,'sources/'+identifier+'.svg')
     write_svg(source,combined,settings.width_mm,settings.panel_height_mm)
     versions=project.setdefault('source_versions',[project['source']]);cursor=project.get('source_cursor',len(versions)-1)
     project['source_versions']=versions[:cursor+1]+[{'path':str(source.relative_to(root)),'original_name':project['source']['original_name'],
@@ -226,6 +229,9 @@ def history(root,direction):
 def _history(root,direction):
     root,project=projects.load(root);versions=project.get('source_versions',[project['source']]);cursor=project.get('source_cursor',len(versions)-1)
     if direction not in (-1,1):raise InputError('Direction annuler/rétablir invalide')
+    from .import_candidates import restore_history
+    restored = restore_history(root, project, direction)
+    if restored is not None:return restored
     target=cursor+direction
     if not 0<=target<len(versions):raise InputError('Aucune version dans cette direction')
     version=versions[target]

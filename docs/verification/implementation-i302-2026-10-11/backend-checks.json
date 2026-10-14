@@ -1,0 +1,20 @@
+{
+  "passed": 11,
+  "checks": [
+    "raster DPI does not assign physical dimensions",
+    "crop uses a uniform reversible physical mapping and declares clipping",
+    "all three panels and exact gaps are checked",
+    "real quote package contains three panels with two copies and reread files",
+    "stale project context refuses writes without replacing the recorded framing",
+    "a changed framing leaves the previous contract stale until analysis",
+    "stale geometry cannot produce an accepted quote package",
+    "pad keeps the complete source and declares void margins",
+    "the browser selected adapted format is really analyzed by the JSON worker",
+    "no framing rewrites original pixels or source identity",
+    "backup restores the selected framing and its complete contract"
+  ],
+  "scope": "real JSON-line Python worker and VTracer, isolated filesystem; browser choices reused with current project identity",
+  "native_ui_tested": false,
+  "human_session_performed": false,
+  "solvers_run": false
+}

@@ -1,0 +1,192 @@
+from dataclasses import asdict
+
+from PIL import Image, ImageDraw
+import pytest
+from shapely.geometry import box
+
+from oxypanel import projects, corrections
+from oxypanel.import_framing import Framing, mapping, set_framing, transform
+from oxypanel.mechanical_case import file_digest
+from oxypanel.model import InputError, Settings
+from oxypanel.project_backup import backup_project, restore_project
+from oxypanel.source_import import metadata
+from oxypanel.svg import read_svg
+
+
+def picture(tmp_path, kind="alpha"):
+    path = tmp_path / ("image.jpg" if kind == "exif" else "image.png")
+    image = Image.new("RGBA" if kind == "alpha" else "RGB", (80, 40), (0, 0, 0, 0) if kind == "alpha" else "white")
+    ImageDraw.Draw(image).rectangle((5, 5, 74, 34), fill=(0, 0, 0, 255) if kind == "alpha" else "black")
+    if kind == "exif":
+        exif = Image.Exif()
+        exif[274] = 6
+        image.save(path, exif=exif, quality=100)
+    else:
+        image.save(path)
+    return path
+
+
+def apply(root, snapshot, mode, dimensions=None, **options):
+    project = snapshot["project"]
+    return set_framing(
+        root,
+        project["updated_utc"],
+        project["source"]["sha256"],
+        asdict(Framing(mode, **options)),
+        dimensions or {"panel_width_mm": 100, "panel_height_mm": 100, "panels": 3, "gap_mm": 10},
+    )
+
+
+@pytest.mark.parametrize("kind", ["alpha", "exif"])
+@pytest.mark.parametrize("mode", ["crop", "pad", "adapt"])
+def test_real_pixels_uniform_mapping_three_panels_and_source_recovery(tmp_path, kind, mode):
+    source = picture(tmp_path, kind)
+    original = source.read_bytes()
+    root = tmp_path / "project"
+    created = projects.new_project(root, source)
+    info = metadata(source)
+    dimensions = {"panel_width_mm": 100, "panel_height_mm": 100, "panels": 3, "gap_mm": 10}
+    if mode == "adapt":
+        dimensions["panel_height_mm"] = 320 * info["height"] / info["width"]
+    configured = apply(root, created, mode, dimensions, margin=0.1 if mode == "pad" else 0)
+    assert configured["project"]["dirty"] and configured["project"]["active_revision"] is None
+    current = projects.analyze_project(root)
+    contract = current["source_import"]["contract"]
+    framing = contract["framing"]
+    matrix = contract["physical_mapping"]["matrix"]
+    scale = matrix[0]
+    assert matrix[3] == scale and matrix[1] == matrix[2] == 0
+    assert framing["clipped"] is (mode == "crop")
+    assert framing["margin_fill"] == "void" and framing["recovery"] == "input"
+    assert len(current["panels"]) == len(contract["panel_windows"]) == 3
+    assert [w["bounds_mm"][0] for w in contract["panel_windows"]] == [0, 110, 220]
+    _, folder, report = projects.active(*projects.load(root))
+    pixel = read_svg(folder / "traced.svg", info["width"], info["height"], 0.001)
+    expected = transform(
+        pixel, {"physical_mapping": contract["physical_mapping"]}, Settings(**current["project"]["settings"])
+    )
+    candidate = read_svg(folder / contract["candidate"]["path"], 320, dimensions["panel_height_mm"], 0.001)
+    assert candidate.symmetric_difference(expected).area < 1e-6
+    assert report["raster"]["mm_per_pixel"] == report["raster"]["mm_per_pixel_y"] == scale
+    if mode == "pad":
+        assert candidate.area == pytest.approx(pixel.area * scale * scale)
+        assert (
+            box(32, dimensions["panel_height_mm"] * 0.1, 288, dimensions["panel_height_mm"] * 0.9)
+            .buffer(1e-8)
+            .covers(candidate)
+        )
+    assert original == source.read_bytes() == (root / current["project"]["source"]["path"]).read_bytes()
+    assert current["source_import"]["state"] == "current"
+    assert projects.snapshot(root)["source_import"] == current["source_import"]
+    backup = backup_project(root, tmp_path / "backup.zip")
+    restored = restore_project(backup["archive"], tmp_path / "restored")
+    assert projects.snapshot(restored["directory"])["source_import"] == current["source_import"]
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"mode": "stretch"},
+        {"mode": "crop", "zoom": 0},
+        {"mode": "crop", "zoom": 11},
+        {"mode": "pad", "margin": 0.46},
+        {"mode": "crop", "margin": 0.1},
+        {"mode": "pad", "zoom": 2},
+        {"mode": "adapt", "position_x": 0},
+        {"mode": "crop", "position_y": float("nan")},
+        {"mode": "crop", "zoom": True},
+    ],
+)
+def test_invalid_framing_is_refused_without_saving(tmp_path, options):
+    source = picture(tmp_path)
+    root = tmp_path / "project"
+    created = projects.new_project(root, source)
+    before = (root / "project.json").read_bytes()
+    with pytest.raises(InputError):
+        set_framing(
+            root,
+            created["project"]["updated_utc"],
+            file_digest(source),
+            options,
+            {"panel_width_mm": 100, "panel_height_mm": 100, "panels": 1, "gap_mm": 0},
+        )
+    assert (root / "project.json").read_bytes() == before
+
+
+def test_conflict_prevents_apply_and_another_users_settings_are_kept(tmp_path):
+    source = picture(tmp_path)
+    root = tmp_path / "project"
+    created = projects.new_project(root, source)
+    configured = apply(root, created, "crop")
+    before = (root / "project.json").read_bytes()
+    with pytest.raises(InputError) as error:
+        apply(root, created, "pad")
+    assert error.value.code == "import_framing_conflict"
+    assert (root / "project.json").read_bytes() == before
+    assert projects.snapshot(root)["project"]["import_framing"] == configured["project"]["import_framing"]
+
+
+def test_adapt_requires_explicit_correct_physical_format_and_foreign_fields_are_rejected(tmp_path):
+    source = picture(tmp_path)
+    root = tmp_path / "project"
+    created = projects.new_project(root, source)
+    before = (root / "project.json").read_bytes()
+    with pytest.raises(InputError) as error:
+        apply(root, created, "adapt")
+    assert error.value.code == "import_framing_ratio"
+    for extra in ({"panels": 1.5}, {"panel_width_mm": True}, {"gap_mm": float("inf")}, {"thickness_mm": 4}):
+        dimensions = {"panel_width_mm": 100, "panel_height_mm": 100, "panels": 1, "gap_mm": 0, **extra}
+        with pytest.raises(InputError):
+            apply(root, created, "crop", dimensions)
+    assert (root / "project.json").read_bytes() == before
+
+
+def test_crop_translation_inverse_zoom_and_gap_removal_are_exact():
+    info = {"status": "known", "format": "raster", "units": "px", "width": 80, "height": 40}
+    settings = Settings(panel_width_mm=100, panel_height_mm=100, panels=3, gap_mm=10)
+    framed = mapping(
+        info,
+        settings,
+        {"schema_version": 1, "source_sha256": "a" * 64, "options": asdict(Framing("crop", 0.25, 0.75, 2))},
+    )
+    forward = framed["physical_mapping"]["matrix"]
+    inverse = framed["physical_mapping"]["inverse"]
+    assert forward == [8, 0, 0, 8, -80, -165]
+    for x, y in [(0, 0), (80, 40), (37.5, 22)]:
+        tx, ty = forward[0] * x + forward[4], forward[3] * y + forward[5]
+        assert (inverse[0] * tx + inverse[4], inverse[3] * ty + inverse[5]) == pytest.approx((x, y))
+    result = transform(box(0, 0, 80, 40), framed, settings)
+    assert result.bounds == (0, 0, 320, 100)
+
+
+def test_framing_survives_correction_undo_redo_without_being_applied_twice(tmp_path):
+    source = tmp_path / "full.png"
+    image = Image.new("RGB", (80, 40), "black")
+    ImageDraw.Draw(image).rectangle((35, 15, 44, 24), fill="white")
+    image.save(source)
+    root = tmp_path / "project"
+    created = projects.new_project(root, source)
+    apply(root, created, "crop", {"panel_width_mm": 100, "panel_height_mm": 100, "panels": 1, "gap_mm": 0}, zoom=2)
+    original = projects.analyze_project(root)
+    proposal = corrections.propose(root, 1, "remove_hole", {"center": [50, 50]})
+    corrected = corrections.apply(root, proposal["id"])
+    assert "framing" not in corrected["source_import"]["contract"]
+    assert corrected["panels"][0]["metrics"]["metal_area_mm2"] == pytest.approx(10000)
+    undone = corrections.history(root, -1)
+    assert undone["source_import"]["contract"]["framing"] == original["source_import"]["contract"]["framing"]
+    redone = corrections.history(root, 1)
+    assert "framing" not in redone["source_import"]["contract"]
+
+
+def test_new_layout_invalidates_old_analysis_and_recoverable_draft_base(tmp_path):
+    source = picture(tmp_path)
+    root = tmp_path / "project"
+    created = projects.new_project(root, source)
+    first = apply(root, created, "crop")
+    analyzed = projects.analyze_project(root)
+    second = apply(root, analyzed, "crop", zoom=2)
+    assert second["source_import"]["state"] == "stale"
+    assert first["settings_base_sha256"] != second["settings_base_sha256"]
+    assert second["project"]["active_revision"] == analyzed["project"]["active_revision"]
+    with pytest.raises(InputError, match="Analyser"):
+        projects.active(*projects.load(root))

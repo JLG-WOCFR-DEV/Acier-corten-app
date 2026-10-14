@@ -1,0 +1,48 @@
+{
+  "case": "transparence-2048",
+  "settings": {
+    "panel_width_mm": 400,
+    "panel_height_mm": 200,
+    "panels": 1,
+    "gap_mm": 30
+  },
+  "pixel_to_mm": {
+    "matrix": [
+      0.1953125,
+      0,
+      0,
+      0.1953125,
+      0.0,
+      0.0
+    ],
+    "inverse": [
+      5.12,
+      0,
+      0,
+      5.12,
+      0,
+      0
+    ],
+    "mm_per_unit": 0.1953125
+  },
+  "panels": [
+    {
+      "index": 1,
+      "status": "rejected",
+      "metrics": {
+        "metal_area_mm2": 36602.89764404297,
+        "open_area_percent": 54.24637794494629,
+        "mass_kg": 0.861998239517212,
+        "centroid_mm": [
+          191.63187693992876,
+          100.09765625
+        ],
+        "cut_length_mm": 1970.3125,
+        "metal_components": 2,
+        "holes": 1,
+        "closed_cut_contours": 3
+      }
+    }
+  ],
+  "geometry_signature": "46e9956a34d236f64f5cb2f132e0fbf3f91cbd8eda9a64709f7af20d67835f4b"
+}

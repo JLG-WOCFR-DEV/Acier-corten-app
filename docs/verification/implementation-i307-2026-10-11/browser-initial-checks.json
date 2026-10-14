@@ -1,0 +1,30 @@
+[
+  {
+    "check": "Inspecteur accessible au clavier depuis Découpe",
+    "passed": true
+  },
+  {
+    "check": "Curseur au clavier synchronisé avec le champ numérique",
+    "passed": true
+  },
+  {
+    "check": "Trois changements successifs affichent le masque réel du dernier seuil",
+    "passed": true
+  },
+  {
+    "check": "Poussières en mm² synchronisées au clavier",
+    "passed": true
+  },
+  {
+    "check": "Cadrage bloqué tant que les réglages sont non appliqués",
+    "passed": false
+  },
+  {
+    "check": "Sortie sans application conserve le brouillon et la version enregistrée",
+    "passed": true
+  },
+  {
+    "check": "Reprise retrouve les réglages sans publier un ancien aperçu",
+    "passed": true
+  }
+]

@@ -1,0 +1,62 @@
+{
+  "operation": "configure",
+  "path": "/tmp/acier-cleanup-contracts-ja4w4iev/project-1",
+  "settings": {
+    "panel_width_mm": 200,
+    "panel_height_mm": 100,
+    "panels": 1,
+    "gap_mm": 30,
+    "thickness_mm": 3,
+    "density_kg_m3": 7850,
+    "tolerance_mm": 0.15,
+    "ligament_alert_mm": 8,
+    "hole_alert_mm": 3,
+    "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+  },
+  "mechanical": {
+    "support": "clamped_perimeter",
+    "loads": {
+      "pressure_MPa": 0.00001,
+      "gravity_m_s2": [
+        0,
+        0,
+        0
+      ],
+      "application": "unspecified",
+      "cycles": null
+    },
+    "material": {
+      "name": "Acier élastique générique expérimental",
+      "E_MPa": 210000,
+      "poisson": 0.3,
+      "density_kg_m3": 7850,
+      "qualification": "experimental",
+      "yield_strength_MPa": null,
+      "yield_strength_source": null,
+      "yield_thickness_min_mm": null,
+      "yield_thickness_max_mm": null
+    },
+    "mesh": {
+      "size_mm": 50,
+      "local_size_mm": null,
+      "refine_distance_mm": 20,
+      "algorithm": 6,
+      "max_triangles": 200000,
+      "timeout_seconds": 120,
+      "levels": 3,
+      "max_levels": 4
+    },
+    "resources": {
+      "cpus": 2,
+      "memory_mb": 3072,
+      "timeout_seconds": 360
+    }
+  },
+  "raster": {
+    "threshold": 128,
+    "invert": false,
+    "dust_area_mm2": 10,
+    "smoothing_mm": 0.03,
+    "simplify_mm": 0.01
+  }
+}

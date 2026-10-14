@@ -1,0 +1,23 @@
+✔ invalid numbers stay unsent and a comma is not parsed as a decimal (15.190863ms)
+✔ incompatible proportions cite the dimensions and the available correction (1.469874ms)
+✔ abandon returns the recorded project and leaves the source unchanged (0.190441ms)
+✔ worker refusals and resource limits stay next to the configuration they concern (0.613301ms)
+✔ the launch summary names the recorded panel and does not send unsaved values (0.79705ms)
+✔ real SVG, oriented raster and DXF responses preserve the complete source contract through Effect (15.573889ms)
+✔ inconsistent scale, inverse, metadata, gaps, revisions and source identity are rejected (9.426505ms)
+✔ raster normalization and physical conversion cannot disagree with the frozen pixel dimensions (3.780942ms)
+✔ new raster receipts require pinned parameters, bounded resources, source identity and verified contours (15.644813ms)
+✔ 57 operation contracts cover the real dispatcher; 51 operations decode real responses without JSON changes (43.816313ms)
+✔ recorded numerical examples retain their results, 3D faces, envelopes and variant contexts (23.392017ms)
+✔ future statuses, schema versions, wrong units, non-finite values and incomplete files fail closed (39.979796ms)
+✔ invalid requests never reach IPC; incomplete editing values can be saved but cannot be configured (3.959029ms)
+✔ exports require their own proof and never accept an arbitrary JSON success object (1.66821ms)
+✔ comparison response families decode descriptive fixtures and reject invented qualification (0.922497ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2454.329122

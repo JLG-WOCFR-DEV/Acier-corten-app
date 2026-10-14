@@ -1,0 +1,48 @@
+{
+  "case": "dense-1024",
+  "settings": {
+    "panel_width_mm": 400,
+    "panel_height_mm": 200,
+    "panels": 1,
+    "gap_mm": 30
+  },
+  "pixel_to_mm": {
+    "matrix": [
+      0.390625,
+      0,
+      0,
+      0.390625,
+      0.0,
+      0.0
+    ],
+    "inverse": [
+      2.56,
+      0,
+      0,
+      2.56,
+      0,
+      0
+    ],
+    "mm_per_unit": 0.390625
+  },
+  "panels": [
+    {
+      "index": 1,
+      "status": "checked_in_supported_scope",
+      "metrics": {
+        "metal_area_mm2": 50102.691650390625,
+        "open_area_percent": 37.37163543701172,
+        "mass_kg": 1.1799183883666993,
+        "centroid_mm": [
+          200.24620570791953,
+          100.66063202654612
+        ],
+        "cut_length_mm": 4715.587150272628,
+        "metal_components": 1,
+        "holes": 160,
+        "closed_cut_contours": 161
+      }
+    }
+  ],
+  "geometry_signature": "8ab8c6de56faf219f5a8683600865af4d408949fc999a6fcb4acb4fb6add9453"
+}

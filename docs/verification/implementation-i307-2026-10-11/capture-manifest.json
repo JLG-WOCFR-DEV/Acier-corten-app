@@ -1,0 +1,58 @@
+[
+  {
+    "path": "01-cutting-tools.jpg",
+    "width": 1265,
+    "height": 712,
+    "format": "JPEG",
+    "sha256": "0068a41e3821e9140a1528ba55d60359fcf4226781d4aa083c238f7560da4313"
+  },
+  {
+    "path": "02-latest-mask.jpg",
+    "width": 1265,
+    "height": 712,
+    "format": "JPEG",
+    "sha256": "328ecf7752c3f40983000e7ae48ab9de64aad111c6def8f44ac360ddb38db932"
+  },
+  {
+    "path": "03-current-candidate.jpg",
+    "width": 1265,
+    "height": 712,
+    "format": "JPEG",
+    "sha256": "170c458a9bdba95bcf1e51fe09344da43590283e12c54fbab2ae043e8778df7b"
+  },
+  {
+    "path": "04-cutting-findings.jpg",
+    "width": 1265,
+    "height": 712,
+    "format": "JPEG",
+    "sha256": "8f4c51447df641dacbd3b849281751c3b503f28f18a9934c8fc81a1bc5ae816d"
+  },
+  {
+    "path": "05-framing-from-cutting.jpg",
+    "width": 1265,
+    "height": 712,
+    "format": "JPEG",
+    "sha256": "1eaa78b39e4a409bde55007a3bd8bf226be9d96f57cb25793bbf4ea877dce4bd"
+  },
+  {
+    "path": "06-framed-mask.jpg",
+    "width": 1265,
+    "height": 712,
+    "format": "JPEG",
+    "sha256": "cabb00181ca6a9398b4b2976cd7fc8cd962797548244af0876ea241b2c9a3d62"
+  },
+  {
+    "path": "07-4k-hdpi-200.jpg",
+    "width": 3825,
+    "height": 2041,
+    "format": "JPEG",
+    "sha256": "1c73af740b461ec7c4aa5c189423dde9257d813e3eaadd37d30ba95ac95dfeb3"
+  },
+  {
+    "path": "08-compact-hdpi-200.jpg",
+    "width": 745,
+    "height": 397,
+    "format": "JPEG",
+    "sha256": "1227ed68680dba9d7e82f76d26b939a4d933cb7d955e0fc3a0bb6484238c0bec"
+  }
+]

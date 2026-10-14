@@ -1,0 +1,6 @@
+
+> acier-corten-desktop@0.1.0 format:check
+> node scripts/format.mjs --check
+
+Checking formatting...
+All matched files use Prettier code style!

@@ -1,0 +1,58 @@
+[
+  {
+    "path": "01-panel-2-defect.jpg",
+    "width": 760,
+    "height": 900,
+    "format": "JPEG",
+    "sha256": "267d62463d4cf50efe408606ecbdcc994278bd54892869fb7a3d85d49c45cd5c"
+  },
+  {
+    "path": "02-keyboard-defect.jpg",
+    "width": 1280,
+    "height": 720,
+    "format": "JPEG",
+    "sha256": "5d614269c0b27c46958e27372abcf989afb5dafcc6239164fed75cbda7d6e9e4"
+  },
+  {
+    "path": "03-before.jpg",
+    "width": 1280,
+    "height": 720,
+    "format": "JPEG",
+    "sha256": "14da3300d7036ecda2290c1b0ed9420e5b74b2a080b850bd9b00a9f58f44d70f"
+  },
+  {
+    "path": "04-stale-candidate.jpg",
+    "width": 1280,
+    "height": 720,
+    "format": "JPEG",
+    "sha256": "f331944b6ab3966caa5c79770b933357153c649c0711cf0554b901520eca2293"
+  },
+  {
+    "path": "05-4k-hdpi-200.jpg",
+    "width": 3840,
+    "height": 2049,
+    "format": "JPEG",
+    "sha256": "d98cf716d7e72061cd579f82be6b3c9fc6791b6e4642e5e58daa5b71f0441946"
+  },
+  {
+    "path": "06-compact-hdpi-200.jpg",
+    "width": 760,
+    "height": 900,
+    "format": "JPEG",
+    "sha256": "6ab643610f76ae00371a40733f573f6bffeb4054a4f894a7f04ee4ec048f3922"
+  },
+  {
+    "path": "07-applied.jpg",
+    "width": 760,
+    "height": 900,
+    "format": "JPEG",
+    "sha256": "b0f5ace6fcf546705c2ac2f9780a1c9840d15b13739b409aa0456704c7a157bc"
+  },
+  {
+    "path": "08-svg-normalized.jpg",
+    "width": 760,
+    "height": 900,
+    "format": "JPEG",
+    "sha256": "cd256745697e1bb09eda0e013dafcafd64fc6bb59967db07d7822635b039ed32"
+  }
+]

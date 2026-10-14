@@ -1,0 +1,294 @@
+[
+  {
+    "operation": "new_project",
+    "path": "/tmp/acier-i303-worker-68957j71/project",
+    "source": "/tmp/acier-i303-worker-68957j71/motif.png",
+    "settings": {
+      "panel_width_mm": 200,
+      "panel_height_mm": 100
+    }
+  },
+  {
+    "operation": "analyze",
+    "path": "/tmp/acier-i303-worker-68957j71/project"
+  },
+  {
+    "operation": "configure",
+    "settings": {
+      "panel_width_mm": 200,
+      "panel_height_mm": 100,
+      "panels": 1,
+      "gap_mm": 30,
+      "thickness_mm": 3,
+      "density_kg_m3": 7850,
+      "tolerance_mm": 0.15,
+      "ligament_alert_mm": 8,
+      "hole_alert_mm": 3,
+      "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+    },
+    "mechanical": {
+      "support": "clamped_perimeter",
+      "loads": {
+        "pressure_MPa": 1e-05,
+        "gravity_m_s2": [
+          0,
+          0,
+          0
+        ],
+        "application": "unspecified",
+        "cycles": null
+      },
+      "material": {
+        "name": "Acier élastique générique expérimental",
+        "E_MPa": 210000,
+        "poisson": 0.3,
+        "density_kg_m3": 7850,
+        "qualification": "experimental",
+        "yield_strength_MPa": null,
+        "yield_strength_source": null,
+        "yield_thickness_min_mm": null,
+        "yield_thickness_max_mm": null
+      },
+      "mesh": {
+        "size_mm": 50,
+        "local_size_mm": null,
+        "refine_distance_mm": 20,
+        "algorithm": 6,
+        "max_triangles": 200000,
+        "timeout_seconds": 120,
+        "levels": 3,
+        "max_levels": 4
+      },
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      }
+    },
+    "raster": {
+      "threshold": 128,
+      "invert": false,
+      "dust_area_mm2": 10,
+      "smoothing_mm": 0.02,
+      "simplify_mm": 0.01
+    },
+    "path": "/tmp/acier-i303-worker-68957j71/project"
+  },
+  {
+    "operation": "analyze",
+    "path": "/tmp/acier-i303-worker-68957j71/project"
+  },
+  {
+    "operation": "export_cutting_package",
+    "path": "/tmp/acier-i303-worker-68957j71/project",
+    "destination": "/tmp/acier-i303-worker-68957j71/dossier.zip",
+    "expected_revision": "revision-d42a2e1b3df3",
+    "quantity": 1
+  },
+  {
+    "operation": "configure",
+    "path": "/tmp/acier-i303-worker-68957j71/project",
+    "settings": {
+      "panel_width_mm": 200,
+      "panel_height_mm": 100,
+      "panels": 1,
+      "gap_mm": 30,
+      "thickness_mm": 3,
+      "density_kg_m3": 7850,
+      "tolerance_mm": 0.15,
+      "ligament_alert_mm": 8,
+      "hole_alert_mm": 3,
+      "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+    },
+    "mechanical": {
+      "support": "clamped_perimeter",
+      "loads": {
+        "pressure_MPa": 1e-05,
+        "gravity_m_s2": [
+          0,
+          0,
+          0
+        ],
+        "application": "unspecified",
+        "cycles": null
+      },
+      "material": {
+        "name": "Acier élastique générique expérimental",
+        "E_MPa": 210000,
+        "poisson": 0.3,
+        "density_kg_m3": 7850,
+        "qualification": "experimental",
+        "yield_strength_MPa": null,
+        "yield_strength_source": null,
+        "yield_thickness_min_mm": null,
+        "yield_thickness_max_mm": null
+      },
+      "mesh": {
+        "size_mm": 50,
+        "local_size_mm": null,
+        "refine_distance_mm": 20,
+        "algorithm": 6,
+        "max_triangles": 200000,
+        "timeout_seconds": 120,
+        "levels": 3,
+        "max_levels": 4
+      },
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      }
+    },
+    "raster": {
+      "threshold": 128,
+      "invert": false
+    }
+  },
+  {
+    "operation": "analyze",
+    "path": "/tmp/acier-i303-worker-68957j71/project"
+  },
+  {
+    "operation": "set_import_framing",
+    "path": "/tmp/acier-i303-worker-68957j71/project",
+    "expected_updated_utc": "2026-10-11T16:29:57.871797+00:00",
+    "expected_source_sha256": "99df898e41e76413686c1757dd9471f06e54833c1789f79053a37bfff9a3ffcc",
+    "options": {
+      "mode": "pad",
+      "position_x": 0.5,
+      "position_y": 0.5,
+      "zoom": 1,
+      "margin": 0.1
+    },
+    "dimensions": {
+      "panel_width_mm": 200,
+      "panel_height_mm": 100,
+      "panels": 1,
+      "gap_mm": 0
+    }
+  },
+  {
+    "operation": "configure",
+    "path": "/tmp/acier-i303-worker-68957j71/project",
+    "settings": {
+      "panel_width_mm": 200,
+      "panel_height_mm": 100,
+      "panels": 1,
+      "gap_mm": 0,
+      "thickness_mm": 3,
+      "density_kg_m3": 7850,
+      "tolerance_mm": 0.15,
+      "ligament_alert_mm": 8,
+      "hole_alert_mm": 3,
+      "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+    },
+    "mechanical": {
+      "support": "clamped_perimeter",
+      "loads": {
+        "pressure_MPa": 1e-05,
+        "gravity_m_s2": [
+          0,
+          0,
+          0
+        ],
+        "application": "unspecified",
+        "cycles": null
+      },
+      "material": {
+        "name": "Acier élastique générique expérimental",
+        "E_MPa": 210000,
+        "poisson": 0.3,
+        "density_kg_m3": 7850,
+        "qualification": "experimental",
+        "yield_strength_MPa": null,
+        "yield_strength_source": null,
+        "yield_thickness_min_mm": null,
+        "yield_thickness_max_mm": null
+      },
+      "mesh": {
+        "size_mm": 50,
+        "local_size_mm": null,
+        "refine_distance_mm": 20,
+        "algorithm": 6,
+        "max_triangles": 200000,
+        "timeout_seconds": 120,
+        "levels": 3,
+        "max_levels": 4
+      },
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      }
+    },
+    "raster": {
+      "threshold": 128,
+      "invert": false,
+      "dust_area_mm2": 0.7
+    }
+  },
+  {
+    "operation": "analyze",
+    "path": "/tmp/acier-i303-worker-68957j71/project"
+  },
+  {
+    "operation": "configure",
+    "path": "/tmp/acier-i303-worker-68957j71/project",
+    "settings": {
+      "panel_width_mm": 200,
+      "panel_height_mm": 100,
+      "panels": 1,
+      "gap_mm": 0,
+      "thickness_mm": 3,
+      "density_kg_m3": 7850,
+      "tolerance_mm": 0.15,
+      "ligament_alert_mm": 8,
+      "hole_alert_mm": 3,
+      "profile_name": "DEMONSTRATION — règles Oxymax non confirmées"
+    },
+    "mechanical": {
+      "support": "clamped_perimeter",
+      "loads": {
+        "pressure_MPa": 1e-05,
+        "gravity_m_s2": [
+          0,
+          0,
+          0
+        ],
+        "application": "unspecified",
+        "cycles": null
+      },
+      "material": {
+        "name": "Acier élastique générique expérimental",
+        "E_MPa": 210000,
+        "poisson": 0.3,
+        "density_kg_m3": 7850,
+        "qualification": "experimental",
+        "yield_strength_MPa": null,
+        "yield_strength_source": null,
+        "yield_thickness_min_mm": null,
+        "yield_thickness_max_mm": null
+      },
+      "mesh": {
+        "size_mm": 50,
+        "local_size_mm": null,
+        "refine_distance_mm": 20,
+        "algorithm": 6,
+        "max_triangles": 200000,
+        "timeout_seconds": 120,
+        "levels": 3,
+        "max_levels": 4
+      },
+      "resources": {
+        "cpus": 2,
+        "memory_mb": 3072,
+        "timeout_seconds": 360
+      }
+    },
+    "raster": {
+      "threshold": 128,
+      "invert": false,
+      "smoothing_mm": 0.2
+    }
+  }
+]

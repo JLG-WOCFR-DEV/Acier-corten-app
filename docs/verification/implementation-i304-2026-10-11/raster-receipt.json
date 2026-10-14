@@ -1,0 +1,66 @@
+{
+  "operation": "vectorization",
+  "schema_version": 1,
+  "kind": "RasterVectorization",
+  "engine": "vtracer",
+  "version": "0.6.15",
+  "parameters": {
+    "colormode": "binary",
+    "hierarchical": "stacked",
+    "mode": "polygon",
+    "filter_speckle": 0,
+    "color_precision": 6,
+    "layer_difference": 16,
+    "corner_threshold": 60,
+    "length_threshold": 4.0,
+    "max_iterations": 10,
+    "splice_threshold": 45,
+    "path_precision": 5
+  },
+  "limits": {
+    "max_pixels": 16777216,
+    "max_dimension": 8192,
+    "max_input_bytes": 67108864,
+    "max_output_bytes": 10485760,
+    "max_protocol_bytes": 65536,
+    "timeout_seconds": 90
+  },
+  "source_sha256": "c41d18b062ecfc85dc14000744bfa9d3a30a98a0a9b58fc3cdc9427322cab310",
+  "threshold": 128,
+  "source_black_is_metal": true,
+  "width_px": 40,
+  "height_px": 80,
+  "orientation": 1,
+  "normalization": {
+    "version": 1,
+    "units": "px",
+    "reader": "strict_svg",
+    "passed": true,
+    "boundary_deviation_px": 0.0,
+    "area_difference_px2": 0.0,
+    "components": 1,
+    "holes": 1
+  },
+  "artifacts": {
+    "svg": {
+      "path": "traced.svg",
+      "sha256": "d97aae087673a0d8ad68a2b712b7d7182cf24dc81ba4033d3c8ad87d3065ee8f",
+      "bytes": 361
+    },
+    "raw_svg": {
+      "path": "traced.raw.svg",
+      "sha256": "62acc4c348ae3d4cbb533bb246c51253268bd20e71654dea162ef6294830dd67",
+      "bytes": 283
+    },
+    "mask": {
+      "path": "traced.binary.png",
+      "sha256": "20b027e3d619f6d5d2069fe1f9d2f9d169120dabe950ca9610421844c69550bc",
+      "bytes": 83
+    }
+  },
+  "note": "La précision physique de l'image source ne constitue pas une tolérance de fabrication.",
+  "mm_per_pixel_y": 2.5,
+  "mm_per_pixel": 2.5,
+  "reversible_pixels": false,
+  "recovery": "input"
+}

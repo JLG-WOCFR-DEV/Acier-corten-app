@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "kind": "CuttingReviewPackage",
+  "purpose": "review_and_quote_not_manufacturing_authorization",
+  "revision": "revision-48fb22e97082",
+  "project_name": "motif",
+  "supplier": "Atelier à renseigner",
+  "material": "Matière à confirmer",
+  "quantity_per_panel": 2,
+  "panels": [
+    {
+      "panel": 1,
+      "quantity": 2,
+      "width_mm": 100,
+      "height_mm": 100,
+      "thickness_mm": 3,
+      "geometry_status": "checked_in_supported_scope",
+      "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+      "metrics": {
+        "metal_area_mm2": 6989.777777777777,
+        "open_area_percent": 30.10222222222223,
+        "mass_kg": 0.16460926666666667,
+        "centroid_mm": [
+          48.42091095992027,
+          49.85644645090183
+        ],
+        "cut_length_mm": 600.0089878273374,
+        "metal_components": 1,
+        "holes": 1,
+        "closed_cut_contours": 2
+      },
+      "findings": []
+    },
+    {
+      "panel": 2,
+      "quantity": 2,
+      "width_mm": 100,
+      "height_mm": 100,
+      "thickness_mm": 3,
+      "geometry_status": "checked_in_supported_scope",
+      "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+      "metrics": {
+        "metal_area_mm2": 6989.777777777777,
+        "open_area_percent": 30.10222222222223,
+        "mass_kg": 0.16460926666666667,
+        "centroid_mm": [
+          49.85644645090182,
+          49.85644645090185
+        ],
+        "cut_length_mm": 600.0089878273375,
+        "metal_components": 1,
+        "holes": 1,
+        "closed_cut_contours": 2
+      },
+      "findings": []
+    },
+    {
+      "panel": 3,
+      "quantity": 2,
+      "width_mm": 100,
+      "height_mm": 100,
+      "thickness_mm": 3,
+      "geometry_status": "checked_in_supported_scope",
+      "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+      "metrics": {
+        "metal_area_mm2": 6989.777777777777,
+        "open_area_percent": 30.10222222222223,
+        "mass_kg": 0.16460926666666667,
+        "centroid_mm": [
+          51.291981941883414,
+          49.85644645090188
+        ],
+        "cut_length_mm": 600.0089878273374,
+        "metal_components": 1,
+        "holes": 1,
+        "closed_cut_contours": 2
+      },
+      "findings": []
+    }
+  ],
+  "rereads": [
+    {
+      "panel": 1,
+      "svg": {
+        "passed": true,
+        "symmetric_difference_mm2": 4.0041145585621795e-08,
+        "boundary_deviation_mm": 4.7141963268282e-10,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          1
+        ],
+        "topology_after": [
+          1,
+          1
+        ]
+      },
+      "dxf": {
+        "passed": true,
+        "symmetric_difference_mm2": 3.315866100213799e-14,
+        "boundary_deviation_mm": 7.105427357601002e-15,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          1
+        ],
+        "topology_after": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "panel": 2,
+      "svg": {
+        "passed": true,
+        "symmetric_difference_mm2": 3.659018271337325e-08,
+        "boundary_deviation_mm": 4.713995359277506e-10,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          1
+        ],
+        "topology_after": [
+          1,
+          1
+        ]
+      },
+      "dxf": {
+        "passed": true,
+        "symmetric_difference_mm2": 3.315866100213794e-14,
+        "boundary_deviation_mm": 7.105427357601002e-15,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          1
+        ],
+        "topology_after": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "panel": 3,
+      "svg": {
+        "passed": true,
+        "symmetric_difference_mm2": 3.716226361293059e-08,
+        "boundary_deviation_mm": 4.5477864144588234e-10,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          1
+        ],
+        "topology_after": [
+          1,
+          1
+        ]
+      },
+      "dxf": {
+        "passed": true,
+        "symmetric_difference_mm2": 3.3158661002138143e-14,
+        "boundary_deviation_mm": 7.105427357601002e-15,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          1
+        ],
+        "topology_after": [
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "workshop_status": "provisional",
+  "files": {
+    "geometry/panel-01.dxf": {
+      "sha256": "f3803dafbfbd7e06b2c07bfcd2fdc522caf823d83950d1ee6d5047f828214a3b",
+      "bytes": 16462
+    },
+    "geometry/panel-01.svg": {
+      "sha256": "8e71c8fae71e077f3e9b861a5840b0945774d5dda77309c71103e9bf50a5ab80",
+      "bytes": 929
+    },
+    "geometry/panel-01.wkt": {
+      "sha256": "10111854fb8a2b62285c81d77e045655df1ea6479247f6fd747d6381bb3b4b4b",
+      "bytes": 711
+    },
+    "geometry/panel-02.dxf": {
+      "sha256": "dd2a95e1c8f2702f8faada91638a8b16898e9b4d2103dce14a79cc91b99419dd",
+      "bytes": 16465
+    },
+    "geometry/panel-02.svg": {
+      "sha256": "c71b566ef0f7f1f97779739b875c2465f300372638fc63820493c97376f36749",
+      "bytes": 929
+    },
+    "geometry/panel-02.wkt": {
+      "sha256": "7af43950a8839e8e1a9741572209feab9250838f6ffb54649a854b20fa306a18",
+      "bytes": 699
+    },
+    "geometry/panel-03.dxf": {
+      "sha256": "837e778164fcf62433b16dc972ecda4bd30a528b689443df9fe4d988a9654256",
+      "bytes": 16506
+    },
+    "geometry/panel-03.svg": {
+      "sha256": "fc91254faca332bfd16b2ba3251cd24f3f7a88da6aca733e04ff8ada6ce34466",
+      "bytes": 929
+    },
+    "geometry/panel-03.wkt": {
+      "sha256": "07ad0b13c6816e0a11799b00470d5bb73a834956104a7ad17f16595395e8ae5c",
+      "bytes": 761
+    },
+    "geometry/source-candidate.svg": {
+      "sha256": "de2db6d8e2d0a0b7ab00de05b1104e14ff479447ff4fb97888bf57eedc77ff2c",
+      "bytes": 2325
+    },
+    "geometry/source-import.json": {
+      "sha256": "f72069d8f9c6c245a3387072617fb17f548fa9da81921d46686bdc97603254b2",
+      "bytes": 6602
+    },
+    "geometry/source-normalized.png": {
+      "sha256": "344fd7a5c47e38ec9c1770eda1ceac9595081abb9b3d4aaba3e2a90b5af14ac4",
+      "bytes": 1526
+    },
+    "geometry/traced.binary.png": {
+      "sha256": "96aee96fb93147198efda920d112c6e9b7840954b4f784080119a17b6c61b671",
+      "bytes": 543
+    },
+    "geometry/traced.raw.svg": {
+      "sha256": "05f98be0214822c084a01a9d475005e7ad206ad50f11f06551fa458bfef97cb9",
+      "bytes": 870
+    },
+    "geometry/traced.svg": {
+      "sha256": "a96fcf09d25e61e46232977d4064daeffe24c15ada54bae5043dd3a2f93ce509",
+      "bytes": 2378
+    },
+    "geometry/report.json": {
+      "sha256": "ba30824e82ddab4d36a425912a9945cd09d5fdca0ab59e96433a18ed07aaeed7",
+      "bytes": 15912
+    },
+    "geometry/report.html": {
+      "sha256": "47677d4d1792e65d9b297e216447c45d993dfa68250834284a40bd80b24d9157",
+      "bytes": 27130
+    },
+    "workshop-profile.json": {
+      "sha256": "d1a79fcc61cdb873bc48b02325cf0b639a793ad668b9d8636effe16c00b74551",
+      "bytes": 2390
+    },
+    "index.html": {
+      "sha256": "a8cfe42e756a69da5946533930b20d3cb832d3e7f4387fa66811fa626911f85d",
+      "bytes": 1842
+    }
+  }
+}

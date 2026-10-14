@@ -1,0 +1,48 @@
+{
+  "case": "arbre-1024",
+  "settings": {
+    "panel_width_mm": 400,
+    "panel_height_mm": 200,
+    "panels": 1,
+    "gap_mm": 30
+  },
+  "pixel_to_mm": {
+    "matrix": [
+      0.390625,
+      0,
+      0,
+      0.390625,
+      0.0,
+      0.0
+    ],
+    "inverse": [
+      2.56,
+      0,
+      0,
+      2.56,
+      0,
+      0
+    ],
+    "mm_per_unit": 0.390625
+  },
+  "panels": [
+    {
+      "index": 1,
+      "status": "checked_in_supported_scope",
+      "metrics": {
+        "metal_area_mm2": 19193.344116210938,
+        "open_area_percent": 76.00831985473633,
+        "mass_kg": 0.4520032539367676,
+        "centroid_mm": [
+          200.346003836889,
+          119.6736566789296
+        ],
+        "cut_length_mm": 4553.068536791881,
+        "metal_components": 1,
+        "holes": 0,
+        "closed_cut_contours": 1
+      }
+    }
+  ],
+  "geometry_signature": "43878f0b1fa19eaa78325f8f8e46da3535082d9a70c150eee9df21db336e49de"
+}

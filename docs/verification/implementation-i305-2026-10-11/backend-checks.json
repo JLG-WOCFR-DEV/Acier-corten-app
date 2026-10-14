@@ -1,0 +1,14 @@
+{
+  "scope": "real isolated JSON-line worker and VTracer; no native UI or solver",
+  "checks": [
+    "preview before first analysis creates no revision or project file",
+    "same inputs reuse the checked geometry without writing files",
+    "draft polarity is previewed without saving the draft or replacing the revision",
+    "real source and binary mask show the correct reversed pixel polarity in the same mapping",
+    "three panels keep uniform physical scale and exact interval offsets",
+    "all layer comparisons keep the persistent project byte-for-byte unchanged",
+    "old supplier profile context is rejected without project writes",
+    "new supplier profile context has a distinct preview identity"
+  ],
+  "passed": 8
+}

@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "kind": "CuttingReviewPackage",
+  "purpose": "review_and_quote_not_manufacturing_authorization",
+  "revision": "revision-d42a2e1b3df3",
+  "project_name": "motif",
+  "supplier": "Atelier à renseigner",
+  "material": "Matière à confirmer",
+  "quantity_per_panel": 1,
+  "panels": [
+    {
+      "panel": 1,
+      "quantity": 1,
+      "width_mm": 200,
+      "height_mm": 100,
+      "thickness_mm": 3,
+      "geometry_status": "review_required",
+      "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+      "metrics": {
+        "metal_area_mm2": 17396.486589480835,
+        "open_area_percent": 13.017567052595824,
+        "mass_kg": 0.4096872591822737,
+        "centroid_mm": [
+          92.24440930450645,
+          51.03587818014855
+        ],
+        "cut_length_mm": 667.9047213392586,
+        "metal_components": 1,
+        "holes": 2,
+        "closed_cut_contours": 3
+      },
+      "findings": [
+        {
+          "code": "SMALL_CUTOUT",
+          "severity": "warning",
+          "message": "Ouverture étroite à vérifier avec l'atelier.",
+          "evidence": {
+            "enclosing_width_mm": 1.9937105482416098,
+            "provisional_threshold_mm": 3
+          },
+          "position_mm": [
+            71.001363389016,
+            40.99384580636101
+          ]
+        }
+      ]
+    }
+  ],
+  "rereads": [
+    {
+      "panel": 1,
+      "svg": {
+        "passed": true,
+        "symmetric_difference_mm2": 3.617680225065173e-08,
+        "boundary_deviation_mm": 6.536558478114799e-10,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          2
+        ],
+        "topology_after": [
+          1,
+          2
+        ]
+      },
+      "dxf": {
+        "passed": true,
+        "symmetric_difference_mm2": 2.397690831228347e-13,
+        "boundary_deviation_mm": 7.105427357601002e-15,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          2
+        ],
+        "topology_after": [
+          1,
+          2
+        ]
+      }
+    }
+  ],
+  "workshop_status": "provisional",
+  "files": {
+    "geometry/panel-01.dxf": {
+      "sha256": "e9b14a467e5ac764f82741b80f89bfc32fca822833bf27560b6242fa072800bd",
+      "bytes": 16121
+    },
+    "geometry/panel-01.svg": {
+      "sha256": "5eb8efc9d0229f487de274b0292826a60b290749f6ff63b9bb9a40645a947585",
+      "bytes": 539
+    },
+    "geometry/panel-01.wkt": {
+      "sha256": "25465657865cefdfbab48b58988eb2426828525cefbd32cf986aa60412e34c75",
+      "bytes": 433
+    },
+    "geometry/source-candidate.svg": {
+      "sha256": "b9ad36f0eb4552cc90d757cdbf7ec1b60e0a77f00271357072bb62ca2c7de153",
+      "bytes": 539
+    },
+    "geometry/source-import.json": {
+      "sha256": "52f9acdd6c906c10ecdd7a4b505ce618cb8df8a36956b3b84b359267d11e46a8",
+      "bytes": 7561
+    },
+    "geometry/source-normalized.png": {
+      "sha256": "99df898e41e76413686c1757dd9471f06e54833c1789f79053a37bfff9a3ffcc",
+      "bytes": 394
+    },
+    "geometry/traced.binary.png": {
+      "sha256": "5ae17baf3fb1b1a2351b64e599f209feaaab1af3bc475bd7ad9904c1dcca3729",
+      "bytes": 138
+    },
+    "geometry/traced.raw.svg": {
+      "sha256": "382d7ea3c1ecac56c9f0d07d20da6be5ef49028dddb1194f8db71708a69c41c8",
+      "bytes": 464
+    },
+    "geometry/traced.svg": {
+      "sha256": "fb5f5327ddfac400d1e192e2129fbb8853a8d39654b243ee96dccdc192e30130",
+      "bytes": 807
+    },
+    "geometry/report.json": {
+      "sha256": "26afa8dfda89f451cdf021c6b0b49de938ec93417a55df2539a6579dcb87c9b3",
+      "bytes": 15934
+    },
+    "geometry/report.html": {
+      "sha256": "e2f6b8cf0f0e1ed1f9ec6195e59caa2d99e965fcc98d8db88df281882b430210",
+      "bytes": 24156
+    },
+    "workshop-profile.json": {
+      "sha256": "d1a79fcc61cdb873bc48b02325cf0b639a793ad668b9d8636effe16c00b74551",
+      "bytes": 2390
+    },
+    "index.html": {
+      "sha256": "bdb3f0ae50dd4ff01d103229df3ee8fea440f7d4ce7f93464aafbbbd146bc93e",
+      "bytes": 1737
+    }
+  }
+}

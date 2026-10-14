@@ -1,0 +1,5 @@
+
+> acier-corten-desktop@0.1.0 verify:effect
+> node scripts/verify-effect-worker.mjs ../docs/verification/implementation-i304-2026-10-11/effect-real-worker.json
+
+{"real_worker":true,"operation":"open_project","requests_direct":3,"requests_effect":3,"progress_events":3,"subscriptions":1,"released":1,"snapshot_equal":true,"timings_ms":{"direct":[727.7581629999999,694.6802289999998,736.778957],"effect":[685.1745269999997,726.0909380000003,653.2359889999998]},"payload_bytes":6320,"solvers_run":false,"timing_scope":"three sequential Python process launches per path; descriptive sample, no performance gain asserted"}

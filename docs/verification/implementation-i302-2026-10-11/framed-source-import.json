@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "kind": "SourceImportContract",
+  "original": {
+    "scope": "project",
+    "path": "sources/original.png",
+    "sha256": "808be8659375ffcaa5f5582b4226cbfeff9591fb968b2cc47e51dbcfa8a2ba15",
+    "bytes": 2007
+  },
+  "original_metadata": {
+    "status": "known",
+    "format": "raster",
+    "units": "px",
+    "width": 480,
+    "height": 240,
+    "raw_pixels": [
+      480,
+      240
+    ],
+    "orientation": 1,
+    "physical_size_from_file": null,
+    "note": "EXIF appliqué ; DPI non utilisé pour déduire les millimètres."
+  },
+  "provenance": {
+    "kind": "imported",
+    "reference": "motif.png"
+  },
+  "input": {
+    "scope": "project",
+    "path": "sources/original.png",
+    "sha256": "808be8659375ffcaa5f5582b4226cbfeff9591fb968b2cc47e51dbcfa8a2ba15",
+    "bytes": 2007
+  },
+  "input_metadata": {
+    "status": "known",
+    "format": "raster",
+    "units": "px",
+    "width": 480,
+    "height": 240,
+    "raw_pixels": [
+      480,
+      240
+    ],
+    "orientation": 1,
+    "physical_size_from_file": null,
+    "note": "EXIF appliqué ; DPI non utilisé pour déduire les millimètres."
+  },
+  "input_version": {
+    "path": "sources/original.png",
+    "original_name": "motif.png",
+    "sha256": "808be8659375ffcaa5f5582b4226cbfeff9591fb968b2cc47e51dbcfa8a2ba15"
+  },
+  "normalized": {
+    "scope": "revision",
+    "path": "source-normalized.png",
+    "sha256": "344fd7a5c47e38ec9c1770eda1ceac9595081abb9b3d4aaba3e2a90b5af14ac4",
+    "bytes": 1526,
+    "pixels_sha256": "fe58a0dc177174ffa457730fae746b9e604f3fc108cd7712d377bf0b2f44ad23",
+    "width_px": 480,
+    "height_px": 240,
+    "mode": "RGB"
+  },
+  "candidate": {
+    "scope": "revision",
+    "path": "source-candidate.svg",
+    "sha256": "a1a9c574e51ca5e66b981d8aeb46402648b059a5a3a373247ecc9259de7fc7d0",
+    "bytes": 2346
+  },
+  "physical": {
+    "units": "mm",
+    "width_mm": 320,
+    "height_mm": 160,
+    "panel_width_mm": 100,
+    "panels": 3,
+    "gap_mm": 10
+  },
+  "physical_mapping": {
+    "matrix": [
+      0.6666666666666666,
+      0,
+      0,
+      0.6666666666666666,
+      0,
+      0
+    ],
+    "inverse": [
+      1.5,
+      0,
+      0,
+      1.5,
+      0.0,
+      0.0
+    ],
+    "mm_per_unit": 0.6666666666666666
+  },
+  "preprocessing": [
+    {
+      "operation": "exif_orientation",
+      "orientation": 1,
+      "orientation_applied": 1,
+      "matrix": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "inverse": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "raw_pixels": [
+        480,
+        240
+      ],
+      "normalized_pixels": [
+        480,
+        240
+      ],
+      "recovery": "original"
+    },
+    {
+      "operation": "alpha_on_white_and_rgb",
+      "reversible_pixels": false,
+      "recovery": "original"
+    },
+    {
+      "operation": "vectorization",
+      "schema_version": 1,
+      "kind": "RasterVectorization",
+      "engine": "vtracer",
+      "version": "0.6.15",
+      "parameters": {
+        "colormode": "binary",
+        "hierarchical": "stacked",
+        "mode": "polygon",
+        "filter_speckle": 0,
+        "color_precision": 6,
+        "layer_difference": 16,
+        "corner_threshold": 60,
+        "length_threshold": 4.0,
+        "max_iterations": 10,
+        "splice_threshold": 45,
+        "path_precision": 5
+      },
+      "limits": {
+        "max_pixels": 16777216,
+        "max_dimension": 8192,
+        "max_input_bytes": 67108864,
+        "max_output_bytes": 10485760,
+        "max_protocol_bytes": 65536,
+        "timeout_seconds": 90
+      },
+      "source_sha256": "808be8659375ffcaa5f5582b4226cbfeff9591fb968b2cc47e51dbcfa8a2ba15",
+      "threshold": 128,
+      "source_black_is_metal": true,
+      "width_px": 480,
+      "height_px": 240,
+      "orientation": 1,
+      "normalization": {
+        "version": 1,
+        "units": "px",
+        "reader": "strict_svg",
+        "passed": true,
+        "boundary_deviation_px": 0.0,
+        "area_difference_px2": 0.0,
+        "components": 1,
+        "holes": 3
+      },
+      "artifacts": {
+        "svg": {
+          "path": "traced.svg",
+          "sha256": "a96fcf09d25e61e46232977d4064daeffe24c15ada54bae5043dd3a2f93ce509",
+          "bytes": 2378
+        },
+        "raw_svg": {
+          "path": "traced.raw.svg",
+          "sha256": "05f98be0214822c084a01a9d475005e7ad206ad50f11f06551fa458bfef97cb9",
+          "bytes": 870
+        },
+        "mask": {
+          "path": "traced.binary.png",
+          "sha256": "96aee96fb93147198efda920d112c6e9b7840954b4f784080119a17b6c61b671",
+          "bytes": 543
+        }
+      },
+      "note": "La précision physique de l'image source ne constitue pas une tolérance de fabrication.",
+      "mm_per_pixel_y": 0.6666666666666666,
+      "mm_per_pixel": 0.6666666666666666,
+      "reversible_pixels": false,
+      "recovery": "input"
+    }
+  ],
+  "panel_windows": [
+    {
+      "panel": 1,
+      "bounds_mm": [
+        0,
+        0,
+        100,
+        160
+      ],
+      "to_panel": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "to_composition": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "panel": 2,
+      "bounds_mm": [
+        110,
+        0,
+        210,
+        160
+      ],
+      "to_panel": [
+        1,
+        0,
+        0,
+        1,
+        -110,
+        0
+      ],
+      "to_composition": [
+        1,
+        0,
+        0,
+        1,
+        110,
+        0
+      ]
+    },
+    {
+      "panel": 3,
+      "bounds_mm": [
+        220,
+        0,
+        320,
+        160
+      ],
+      "to_panel": [
+        1,
+        0,
+        0,
+        1,
+        -220,
+        0
+      ],
+      "to_composition": [
+        1,
+        0,
+        0,
+        1,
+        220,
+        0
+      ]
+    }
+  ],
+  "gap_policy": "remove_from_master",
+  "gap_recovery": "candidate",
+  "context_sha256": "6cd1d99d30ff139d70be4a45cd40d5dcf38856e017659212ab592238686f5f89",
+  "framing": {
+    "schema_version": 1,
+    "source_sha256": "808be8659375ffcaa5f5582b4226cbfeff9591fb968b2cc47e51dbcfa8a2ba15",
+    "options": {
+      "mode": "adapt",
+      "position_x": 0.5,
+      "position_y": 0.5,
+      "zoom": 1,
+      "margin": 0
+    },
+    "kind": "ImportFraming",
+    "source_bounds_mm": [
+      0,
+      0,
+      320.0,
+      160.0
+    ],
+    "visible_input_box": [
+      0,
+      0,
+      480,
+      240
+    ],
+    "clipped": false,
+    "margin_fill": "void",
+    "recovery": "input"
+  },
+  "sha256": "42f85581e7373fdb78f68df024fac8e47bc365e231e055de04d0f6b336eca56d"
+}

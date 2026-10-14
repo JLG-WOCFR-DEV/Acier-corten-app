@@ -1,0 +1,67 @@
+{
+  "scope": "Actual React components and Effect with real dispatcher fixtures; transport, application and display preferences simulated. No native UI or human session.",
+  "checks": [
+    {
+      "check": "Application initialement désactivée",
+      "passed": true
+    },
+    {
+      "check": "Repère local sélectionnable au clavier",
+      "passed": true
+    },
+    {
+      "check": "Avant relu et conservé",
+      "passed": true
+    },
+    {
+      "check": "Zoom et panneau du candidat sans reconversion",
+      "passed": true
+    },
+    {
+      "check": "Modification des options invalide immédiatement l’application",
+      "passed": true
+    },
+    {
+      "check": "Fermeture rend le focus au bouton d’ouverture",
+      "passed": true
+    },
+    {
+      "check": "Focus sur Appliquer après contrôle",
+      "passed": true
+    },
+    {
+      "check": "4K à 200 %, police 26 px sans débordement horizontal",
+      "passed": true
+    },
+    {
+      "check": "Fenêtre étroite à 200 % sans débordement horizontal",
+      "passed": true
+    },
+    {
+      "check": "Panneau entier et repère visibles au zoom initial en fenêtre étroite",
+      "passed": true
+    },
+    {
+      "check": "Application ferme la comparaison et adopte le résultat",
+      "passed": true
+    },
+    {
+      "check": "SVG initial non analysé annoncé sans faux aperçu",
+      "passed": true
+    },
+    {
+      "check": "SVG normalisé explicitement contrôlé et applicable",
+      "passed": true
+    },
+    {
+      "check": "Carte contrôlée annoncée disponible aux lecteurs d’écran",
+      "passed": true
+    },
+    {
+      "check": "Échap ferme la comparaison sans appliquer",
+      "passed": true
+    }
+  ],
+  "passed": 15,
+  "captures": 8
+}

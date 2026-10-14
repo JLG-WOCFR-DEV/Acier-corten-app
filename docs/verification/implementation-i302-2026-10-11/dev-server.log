@@ -1,0 +1,19 @@
+
+> acier-corten-desktop@0.1.0 dev
+> vite --host 127.0.0.1 --force
+
+5:45:43 PM [vite] (client) Forced re-optimization of dependencies
+
+  VITE v8.3.0  ready in 173 ms
+
+  ➜  Local:   http://127.0.0.1:5173/
+5:47:04 PM [vite] (client) hmr update /src/ImportFramingDialog.tsx, /src/theme/atelier.css, /src/probe/shadcn.css
+5:47:04 PM [vite] (client) hmr update /src/ImportFramingDialog.tsx, /src/theme/atelier.css, /src/probe/shadcn.css
+5:48:06 PM [vite] (client) hmr update /src/ImportFramingDialog.tsx, /src/theme/atelier.css, /src/probe/shadcn.css
+5:53:12 PM [vite] (client) hmr update /src/theme/atelier.css, /src/probe/shadcn.css
+5:53:12 PM [vite] (client) hmr update /tests/importFraming.fixture.tsx, /src/theme/atelier.css, /src/probe/shadcn.css
+5:53:12 PM [vite] (client) [console.error] You are calling ReactDOMClient.createRoot() on a container that has already been passed to createRoot() before. Instead, call root.render() on the existing root instead if you want to update it.
+5:53:12 PM [vite] (client) hmr invalidate /tests/importFraming.fixture.tsx Could not Fast Refresh ("true" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+5:53:12 PM [vite] (client) page reload tests/importFraming.fixture.tsx
+5:53:12 PM [vite] (client) hmr update /src/theme/atelier.css, /src/probe/shadcn.css
+5:55:26 PM [vite] (client) hmr update /src/ImportFramingDialog.tsx, /src/theme/atelier.css, /src/probe/shadcn.css

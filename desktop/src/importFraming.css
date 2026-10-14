@@ -1,0 +1,105 @@
+.import-framing-dialog {
+  margin: auto;
+  width: min(72rem, 94vw);
+  max-height: 94vh;
+  padding: 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--surface-raised);
+  color: var(--text);
+  overflow: auto;
+}
+.import-framing-dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+.import-framing-dialog header,
+.import-framing-dialog footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.import-framing-dialog footer {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+.framing-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.framing-modes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.framing-modes button[aria-pressed='true'] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--on-action);
+}
+.framing-modes button[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--action);
+  color: var(--on-action);
+  border-color: var(--action);
+}
+.framing-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem);
+  gap: 1.2rem;
+}
+.framing-preview {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.6rem;
+}
+.framing-preview svg {
+  display: block;
+  width: 100%;
+  height: clamp(18rem, 45vh, 32rem);
+  cursor: grab;
+}
+.framing-preview svg:active {
+  cursor: grabbing;
+}
+.framing-preview svg:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.framing-preview p {
+  margin: 0.5rem 0;
+}
+.framing-controls {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+}
+.framing-controls legend {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 0.6rem;
+}
+.framing-controls input[type='range'] {
+  width: 100%;
+}
+.framing-controls output {
+  display: block;
+  padding: 0.6rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.framing-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+@media (max-width: 56rem) {
+  .framing-body {
+    grid-template-columns: 1fr;
+  }
+  .framing-preview svg {
+    height: clamp(14rem, 32vh, 24rem);
+  }
+}

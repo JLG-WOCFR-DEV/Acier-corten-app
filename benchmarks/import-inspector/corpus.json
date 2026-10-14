@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "kind": "ImportInspectorCorpus",
+  "seed": 20261011,
+  "rows": [
+    {
+      "id": "silhouette-1024",
+      "category": "silhouette",
+      "path": "silhouette-1024.png",
+      "width_px": 1024,
+      "height_px": 512,
+      "bytes": 2748,
+      "sha256": "e2fecf27bb3d01922f7c0acf5ba854874b73866f68eeb5eff7cc3f47313b15d0",
+      "settings": {
+        "panel_width_mm": 400,
+        "panel_height_mm": 200,
+        "panels": 1,
+        "gap_mm": 30
+      },
+      "raster": {
+        "threshold": 128,
+        "invert": false
+      }
+    },
+    {
+      "id": "arbre-1024",
+      "category": "arbre",
+      "path": "arbre-1024.png",
+      "width_px": 1024,
+      "height_px": 512,
+      "bytes": 6848,
+      "sha256": "07c1c5c456d47833a86a256a7f2811636fbff4cf14c5cd996f7b90d527fc6feb",
+      "settings": {
+        "panel_width_mm": 400,
+        "panel_height_mm": 200,
+        "panels": 1,
+        "gap_mm": 30
+      },
+      "raster": {
+        "threshold": 128,
+        "invert": false
+      }
+    },
+    {
+      "id": "dense-1024",
+      "category": "dense",
+      "path": "dense-1024.png",
+      "width_px": 1024,
+      "height_px": 512,
+      "bytes": 4474,
+      "sha256": "33c2977724dcfda0a45960d9c9e44c9843cb3ce197fe1af6d41cc674c847d382",
+      "settings": {
+        "panel_width_mm": 400,
+        "panel_height_mm": 200,
+        "panels": 1,
+        "gap_mm": 30
+      },
+      "raster": {
+        "threshold": 128,
+        "invert": false
+      }
+    },
+    {
+      "id": "bruit-1024",
+      "category": "bruit",
+      "path": "bruit-1024.png",
+      "width_px": 1024,
+      "height_px": 512,
+      "bytes": 3427,
+      "sha256": "d4f3d6cd1da8c2b9a17572f7de6b3935b696c0a0104966c5f3865e6109542e95",
+      "settings": {
+        "panel_width_mm": 400,
+        "panel_height_mm": 200,
+        "panels": 1,
+        "gap_mm": 30
+      },
+      "raster": {
+        "threshold": 128,
+        "invert": false
+      }
+    },
+    {
+      "id": "transparence-1024",
+      "category": "transparence",
+      "path": "transparence-1024.png",
+      "width_px": 1024,
+      "height_px": 512,
+      "bytes": 3131,
+      "sha256": "ebb1a1f100b501648122a244f7fc40b222264f7fdbf5f9178532fe108e08b225",
+      "settings": {
+        "panel_width_mm": 400,
+        "panel_height_mm": 200,
+        "panels": 1,
+        "gap_mm": 30
+      },
+      "raster": {
+        "threshold": 128,
+        "invert": false
+      }
+    },
+    {
+      "id": "portrait-1024",
+      "category": "portrait",
+      "path": "portrait-1024.png",
+      "width_px": 512,
+      "height_px": 1024,
+      "bytes": 3705,
+      "sha256": "81ad543a55f6ad7b42ea6d5a6384dc2af4adfc316d5bc8ff51bd1bb45e64738a",
+      "settings": {
+        "panel_width_mm": 200,
+        "panel_height_mm": 400,
+        "panels": 1,
+        "gap_mm": 30
+      },
+      "raster": {
+        "threshold": 128,
+        "invert": false
+      }
+    },
+    {
+      "id": "triptyque-1024",
+      "category": "triptyque",
+      "path": "triptyque-1024.png",
+      "width_px": 1024,
+      "height_px": 512,
+      "bytes": 2656,
+      "sha256": "bc7568dd9eef4a439af15c707c3e6383129924df2bfd8406d7fcbbc906d9937d",
+      "settings": {
+        "panel_width_mm": 200,
+        "panel_height_mm": 310,
+        "panels": 3,
+        "gap_mm": 10
+      },
+      "raster": {
+        "threshold": 128,
+        "invert": false
+      }
+    },
+    {
+      "id": "silhouette-2048",
+      "category": "silhouette",
+      "path": "silhouette-2048.png",
+      "width_px": 2048,
+      "height_px": 1024,
+      "bytes": 8572,
+      "sha256": "f74017e391e63665bfa24a673e9771eaa2fe7332f4e3f5071348b10940909bce",
+      "settings": {
+        "panel_width_mm": 400,
+        "panel_height_mm": 200,
+        "panels": 1,
+        "gap_mm": 30
+      },
+      "raster": {
+        "threshold": 128,
+        "invert": false
+      }
+    },
+    {
+      "id": "arbre-2048",
+      "category": "arbre",
+      "path": "arbre-2048.png",
+      "width_px": 2048,
+      "height_px": 1024,
+      "bytes": 17189,
+      "sha256": "adc036416efd148b6446ea7aa8865f42f58ea0da5e5c6c8f90e993038634147d",
+      "settings": {
+        "panel_width_mm": 400,
+        "panel_height_mm": 200,
+        "panels": 1,
+        "gap_mm": 30
+      },
+      "raster": {
+        "threshold": 128,
+        "invert": false
+      }
+    },
+    {
+      "id": "dense-2048",
+      "category": "dense",
+      "path": "dense-2048.png",
+      "width_px": 2048,
+      "height_px": 1024,
+      "bytes": 14483,
+      "sha256": "9eeba9cfd1469b5b07b221faaf75c8f96e6257e7da5e6a33b13a1bfe88aed119",
+      "settings": {
+        "panel_width_mm": 400,
+        "panel_height_mm": 200,
+        "panels": 1,
+        "gap_mm": 30
+      },
+      "raster": {
+        "threshold": 128,
+        "invert": false
+      }
+    },
+    {
+      "id": "bruit-2048",
+      "category": "bruit",
+      "path": "bruit-2048.png",
+      "width_px": 2048,
+      "height_px": 1024,
+      "bytes": 9446,
+      "sha256": "cb565eba691ddd7a760a36f1e84b4cab9433f60f6defc0d3624f6e0dd7a3d886",
+      "settings": {
+        "panel_width_mm": 400,
+        "panel_height_mm": 200,
+        "panels": 1,
+        "gap_mm": 30
+      },
+      "raster": {
+        "threshold": 128,
+        "invert": false
+      }
+    },
+    {
+      "id": "transparence-2048",
+      "category": "transparence",
+      "path": "transparence-2048.png",
+      "width_px": 2048,
+      "height_px": 1024,
+      "bytes": 10289,
+      "sha256": "728f879294ecf80a96ae97eba558768993a6cfa78226af4519e4b7a202d9a8e7",
+      "settings": {
+        "panel_width_mm": 400,
+        "panel_height_mm": 200,
+        "panels": 1,
+        "gap_mm": 30
+      },
+      "raster": {
+        "threshold": 128,
+        "invert": false
+      }
+    },
+    {
+      "id": "portrait-2048",
+      "category": "portrait",
+      "path": "portrait-2048.png",
+      "width_px": 1024,
+      "height_px": 2048,
+      "bytes": 10620,
+      "sha256": "c4a263e257f4b28ef3b7551b6ae143b9d135c6620eeeca05784f4a35e27f3983",
+      "settings": {
+        "panel_width_mm": 200,
+        "panel_height_mm": 400,
+        "panels": 1,
+        "gap_mm": 30
+      },
+      "raster": {
+        "threshold": 128,
+        "invert": false
+      }
+    },
+    {
+      "id": "triptyque-2048",
+      "category": "triptyque",
+      "path": "triptyque-2048.png",
+      "width_px": 2048,
+      "height_px": 1024,
+      "bytes": 8354,
+      "sha256": "fb3734061b5f34010e8e85a931b623473b26d8682f7f70744849fb894ed6a218",
+      "settings": {
+        "panel_width_mm": 200,
+        "panel_height_mm": 310,
+        "panels": 3,
+        "gap_mm": 10
+      },
+      "raster": {
+        "threshold": 128,
+        "invert": false
+      }
+    }
+  ],
+  "scope": "synthetic fixed PNGs; seven motif families, two resolutions, no solver or supplier qualification"
+}

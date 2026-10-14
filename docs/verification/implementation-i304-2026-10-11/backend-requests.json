@@ -1,0 +1,62 @@
+[
+  {
+    "operation": "new_project",
+    "path": "/tmp/acier-i304-worker-a49gvcny/project",
+    "source": "/tmp/acier-i304-worker-a49gvcny/source.png",
+    "settings": {
+      "panel_width_mm": 100,
+      "panel_height_mm": 200
+    }
+  },
+  {
+    "operation": "analyze",
+    "path": "/tmp/acier-i304-worker-a49gvcny/project"
+  },
+  {
+    "operation": "open_project",
+    "path": "/tmp/acier-i304-worker-a49gvcny/project"
+  },
+  {
+    "operation": "backup_project",
+    "path": "/tmp/acier-i304-worker-a49gvcny/project",
+    "destination": "/tmp/acier-i304-worker-a49gvcny/backup.zip"
+  },
+  {
+    "operation": "restore_project",
+    "archive": "/tmp/acier-i304-worker-a49gvcny/backup.zip",
+    "destination": "/tmp/acier-i304-worker-a49gvcny/restored"
+  },
+  {
+    "operation": "open_project",
+    "path": "/tmp/acier-i304-worker-a49gvcny/restored"
+  },
+  {
+    "operation": "export_cutting_package",
+    "path": "/tmp/acier-i304-worker-a49gvcny/project",
+    "destination": "/tmp/acier-i304-worker-a49gvcny/dossier.zip",
+    "expected_revision": "revision-72fdc693584b",
+    "quantity": 2
+  },
+  {
+    "operation": "new_project",
+    "path": "/tmp/acier-i304-worker-a49gvcny/broken",
+    "source": "/tmp/acier-i304-worker-a49gvcny/broken.png"
+  },
+  {
+    "operation": "analyze",
+    "path": "/tmp/acier-i304-worker-a49gvcny/broken"
+  },
+  {
+    "operation": "new_project",
+    "path": "/tmp/acier-i304-worker-a49gvcny/too-wide",
+    "source": "/tmp/acier-i304-worker-a49gvcny/too-wide.png"
+  },
+  {
+    "operation": "analyze",
+    "path": "/tmp/acier-i304-worker-a49gvcny/too-wide"
+  },
+  {
+    "operation": "open_project",
+    "path": "/tmp/acier-i304-worker-a49gvcny/project"
+  }
+]

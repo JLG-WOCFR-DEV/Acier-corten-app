@@ -177,16 +177,24 @@ def create_svg_draft(value, spec, prompt, *, root=None, repair_disconnected=Fals
     staging = None
     try:
         root.mkdir(parents=True, exist_ok=True)
-        staging = Path(mkdtemp(prefix='.creating-chatgpt-', dir=root))
+        from .project_creation import prepared_target
+        managed = prepared_target('create_generated_svg_draft')
+        staging = managed or Path(mkdtemp(prefix='.creating-chatgpt-', dir=root))
         with TemporaryDirectory(prefix='acier-svg-source-') as temporary:
             source = Path(temporary) / 'motif-chatgpt.svg'
             source.write_text(svg_text(value), encoding='utf-8')
-            projects.new_project(staging, source, checked['settings'])
-        write_json(staging/'cutting-brief.json', {'schema_version': 1, 'kind': 'CuttingBrief',
+            projects.new_project(staging, source, checked['settings'],
+                                 source_provenance={'kind':'generated_manual','reference':'ChatGPT copier-coller',
+                                                    'provider_connected':False})
+        brief = {'schema_version': 1, 'kind': 'CuttingBrief',
                    'prompt': prompt, 'description':description,'spec': spec, 'source_sha256': checked['source_sha256'],
                    'opened_for_bridge_repair': repair_disconnected and repairable,
-                   'preflight': {key: checked[key] for key in ('geometry_status', 'manufacturing_status', 'findings')}})
+                   'preflight': {key: checked[key] for key in ('geometry_status', 'manufacturing_status', 'findings')}}
+        _, project = projects.load(staging)
+        projects.save(staging, project, sidecars={'cutting-brief.json': brief})
         projects.analyze_project(staging)
+        if managed is not None:
+            return projects.snapshot(staging)
         destination = root/staging.name.removeprefix('.creating-')
         if destination.exists():
             raise InputError('Destination déjà présente ; aucune donnée remplacée.')

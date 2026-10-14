@@ -6,6 +6,7 @@ from pathlib import Path
 import base64
 import fcntl
 import io
+import re
 import shutil
 import threading
 import uuid
@@ -37,7 +38,7 @@ def project_writer(root):
         fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         handle.close()
-        raise InputError('Une écriture est déjà en cours sur ce projet') from None
+        raise InputError('Une écriture est déjà en cours sur ce projet', code='project_busy') from None
     held.add(root)
     try:
         yield root
@@ -52,6 +53,25 @@ def stamp():
 
 
 def _validate_project(root, project):
+    from .workshop_exports import validate_records
+    validate_records(project)
+    from .frozen_pieces import validate_refs
+    validate_refs(project)
+    if 'dossier' in project:
+        from .dossier_inputs import validate as validate_dossier
+        validate_dossier(project['dossier'])
+    from .cutting_review import validate_history
+    validate_history(project)
+    from .dossier_review import validate_history as validate_dossier_history
+    validate_dossier_history(project)
+    from .review_actions import validate as validate_review_actions
+    validate_review_actions(project)
+    if 'review_people' in project:
+        from .review_people import validate as validate_review_people
+        validate_review_people(project['review_people'])
+    if 'dossier_review_choices' in project:
+        from .dossier_choices import validate as validate_choices
+        validate_choices(project['dossier_review_choices'])
     schema_of(project, kind='AcierCortenProject', version=1)
     require_keys(project, ('name', 'source', 'settings', 'raster', 'mechanical', 'revisions', 'history', 'active_revision', 'dirty'))
     if not isinstance(project['name'], str) or not project['name'].strip():
@@ -82,8 +102,8 @@ def _validate_project(root, project):
             raise InputError('Provenance du catalogue incohérente avec la source', code='schema')
     strict(Settings, project['settings'])
     raster = project['raster']
-    if not isinstance(raster, dict) or type(raster.get('threshold')) is not int or not 1 <= raster['threshold'] <= 254 or type(raster.get('invert')) is not bool:
-        raise InputError('Réglages image invalides', code='schema')
+    from .raster_cleanup import validate as validate_raster
+    validate_raster(raster)
     mechanical = project['mechanical']
     if not isinstance(mechanical, dict) or mechanical.get('support') not in ('clamped_bottom', 'clamped_perimeter', 'simply_supported_perimeter'):
         raise InputError('Appui non pris en charge', code='schema')
@@ -99,6 +119,38 @@ def _validate_project(root, project):
     file = local_file(root, source['path'])
     if not file.is_file() or file_digest(file) != source['sha256']:
         raise InputError('Source du projet modifiée : réimporter comme nouvelle variante')
+    if 'import_origin' in project:
+        from .source_import import validate_origin
+        validate_origin(root, project['import_origin'])
+    if 'import_framing' in project:
+        from .import_framing import validate
+        validate(project['import_framing'])
+        bound = [item for item in project.get('source_versions',[source]) if item.get('sha256') == project['import_framing']['source_sha256']]
+        if not bound or any(Path(item['path']).suffix.lower() not in ('.png','.jpg','.jpeg') for item in bound):
+            raise InputError('Le cadrage doit rester lié à une image conservée.', code='schema')
+    versions = project.get('source_versions')
+    last_candidate = project.get('last_import_candidate')
+    if last_candidate is not None:
+        from .import_candidates import _id
+        if not isinstance(last_candidate, dict):
+            raise InputError('Historique d’import illisible.', code='schema')
+        _id(last_candidate.get('id'))
+        if not isinstance(last_candidate.get('sha256'), str) or not re.fullmatch(r'[a-f0-9]{64}', last_candidate['sha256']):
+            raise InputError('Empreinte d’import illisible.', code='schema')
+    if versions is not None:
+        cursor = project.get('source_cursor', len(versions)-1) if isinstance(versions, list) else None
+        if (not isinstance(versions, list) or not versions or type(cursor) is not int or
+                not 0 <= cursor < len(versions) or versions[cursor] != source):
+            raise InputError('Historique de sources incohérent', code='schema')
+        original = versions[0]
+        if 'import_origin' in project and any(original[key] != project['import_origin']['original'][key] for key in ('path','sha256')):
+            raise InputError('Historique incompatible avec la source originale', code='schema')
+        original_file = local_file(root, original['path'])
+        if not original_file.is_file() or file_digest(original_file) != original['sha256']:
+            raise InputError('Source originale modifiée : réimporter dans un nouveau projet')
+    if 'review_journal' in project:
+        from .review_journal import validate_marker
+        validate_marker(project['review_journal'])
     return project
 
 
@@ -123,21 +175,17 @@ def _read_state(root, path):
     return 'ok', data
 
 
-def save(root, project):
+def save(root, project, *, request_id=None, expected_context=None, force_revoke=False, recovery=False, sidecars=None):
     with project_writer(root) as root:
-        project['updated_utc']=stamp()
-        state, _payload = _read_state(root, root/'project.json')
-        if state == 'future':
-            raise FutureSchema('Version de projet future conservée. Elle n’est pas remplacée.')
-        if state == 'ok':
-            copy_atomic(root/'project.json', root/'project.previous.json')
-        temporary=root/'project.pending.json'
-        write_json(temporary, project)
-        pending_state, pending = _read_state(root, temporary)
-        if pending_state != 'ok':
-            temporary.unlink(missing_ok=True)
-            raise InputError(f'Écriture refusée : {pending}', code='schema')
-        temporary.replace(root/'project.json')
+        from .review_journal import write_project
+        from .worker_execution import publication
+        request_id, origin = publication(root, request_id)
+        saved = write_project(root, project, request_id=request_id, expected_context=expected_context,
+                              force_revoke=force_revoke, recovery=recovery, sidecars=sidecars, origin=origin)
+        # Callers can retain references to history entries across successive
+        # saves (notably cancellation). Preserve those nested objects.
+        project['updated_utc'] = saved['updated_utc']
+        project['review_journal'] = saved['review_journal']
 
 
 def local_file(root, relative):
@@ -172,9 +220,9 @@ def _install_copy(root, source_path, reason):
     current, _current_payload = _read_state(root, root/'project.json')
     if current == 'future':
         raise FutureSchema('Version de projet future conservée. Elle n’est pas remplacée par une copie plus ancienne.')
-    if current == 'ok':
-        copy_atomic(root/'project.json', root/'project.previous.json')
-    copy_atomic(source_path, root/'project.json')
+    # Restoring content creates a new journal binding and revokes both reviews.
+    # Historical journal metadata from the copy is never installed as authority.
+    save(root, payload, force_revoke=True, recovery=True)
     write_json(root/'recovery.json', {'schema_version': 1, 'kind': 'RecoveryNote', 'file': 'project.json', 'note': reason, 'utc': stamp()})
     if Path(source_path).name == 'project.pending.json':
         Path(source_path).unlink(missing_ok=True)
@@ -200,6 +248,12 @@ def recover_project(root):
 def resume_pending(root):
     """Install a complete pending write. A partial or future file stays aside."""
     with project_writer(root) as root:
+        from .journal_recovery import guard as guard_repair
+        guard_repair(root)
+        from .review_journal import inspect as inspect_journal, resume as resume_journal
+        if inspect_journal(root)['state'] == 'pending':
+            resume_journal(root)
+            return snapshot(root)
         pending = root/'project.pending.json'
         if not pending.is_file():
             raise InputError('Aucune écriture en attente.')
@@ -213,6 +267,22 @@ def resume_pending(root):
 
 
 def pending_notice(root):
+    from .journal_recovery import PENDING as repair_pending
+    if (Path(root)/repair_pending).exists():
+        return 'Récupération interrompue. Reprenez-la avant de modifier le projet.'
+    from .review_journal import inspect as inspect_journal
+    try:
+        state = inspect_journal(root)['state']
+    except (InputError, OSError, ValueError, KeyError, TypeError):
+        return 'Enregistrement à vérifier. Les copies sont conservées.'
+    if state == 'command_pending':
+        from .worker_execution import owned_request_id
+        if inspect_journal(root)['pending_command']['request_id'] != owned_request_id():
+            return 'Action interrompue. Résolvez la demande avant une nouvelle modification.'
+    if state == 'pending':
+        return 'Enregistrement en attente. Reprenez-le avant de modifier le projet.'
+    if state == 'inconsistent':
+        return 'Enregistrement à vérifier. Examinez les copies avant une nouvelle modification.'
     path = Path(root)/'project.pending.json'
     if not path.is_file():
         return None
@@ -224,7 +294,7 @@ def pending_notice(root):
     return 'Une écriture en attente est illisible. Le projet ouvert est conservé.'
 
 
-def new_project(folder, source, settings=None, *, catalog_origin=None):
+def new_project(folder, source, settings=None, *, catalog_origin=None, source_provenance=None):
     root=Path(folder).resolve();source=Path(source).resolve()
     if not source.is_file() or source.suffix.lower() not in ('.svg','.dxf','.png','.jpg','.jpeg'):
         raise InputError('Source SVG, DXF, PNG ou JPEG requise')
@@ -240,6 +310,10 @@ def new_project(folder, source, settings=None, *, catalog_origin=None):
              'revisions':[],'history':[],'active_revision':None,'dirty':True}
     if catalog_origin is not None:
         project['source']['catalog'] = catalog_origin
+    from .source_import import import_origin
+    provenance = source_provenance or ({'kind':'catalog','reference':catalog_origin['id']} if catalog_origin
+                                      else {'kind':'imported','reference':source.name})
+    project['import_origin'] = import_origin(root, target, provenance)
     save(root,project);return snapshot(root)
 
 
@@ -249,7 +323,15 @@ def configure(root, settings, mechanical, raster):
 
 
 def _configure(root, settings, mechanical, raster):
-    root,project=load(root);settings=asdict(strict(Settings,settings))
+    root,project=load(root)
+    settings=validated_configuration(settings,mechanical,raster)
+    project['dirty']=project['dirty'] or project['settings']!=settings or project['raster']!=raster
+    project.update(settings=settings,mechanical=mechanical,raster=raster)
+    save(root,project);return snapshot(root)
+
+
+def validated_configuration(settings, mechanical, raster):
+    settings=asdict(strict(Settings,settings))
     for key,kind in [('loads',Loads),('material',Material),('mesh',MeshSettings),('resources',Resources)]:
         if key not in mechanical:raise InputError(f'Paramètre mécanique absent : {key}')
         strict(kind,mechanical[key])
@@ -258,11 +340,9 @@ def _configure(root, settings, mechanical, raster):
     MechanicalCase('configuration','pending.svg',settings['panel_width_mm'],settings['panel_height_mm'],
                    settings['thickness_mm'],mechanical['support'],strict(Loads,mechanical['loads']),
                    aster_postprocessing=mechanical.get('aster_postprocessing','auto'))
-    if type(raster.get('threshold')) is not int or not 1<=raster['threshold']<=254 or type(raster.get('invert')) is not bool:
-        raise InputError('Réglages image invalides')
-    project['dirty']=project['dirty'] or project['settings']!=settings or project['raster']!=raster
-    project.update(settings=settings,mechanical=mechanical,raster=raster)
-    save(root,project);return snapshot(root)
+    from .raster_cleanup import validate as validate_raster
+    validate_raster(raster)
+    return settings
 
 
 def analyze_project(root):
@@ -272,9 +352,19 @@ def analyze_project(root):
 
 def _analyze_project(root):
     root,project=load(root);identifier='revision-'+uuid.uuid4().hex[:12]
-    target=root/'revisions'/identifier
+    from .review_journal import _safe
+    target=_safe(root,'revisions/'+identifier)
+    from .source_import import import_origin
+    from .import_framing import active as active_framing
+    origin = project.get('import_origin')
+    if origin is None:
+        original = project.get('source_versions', [project['source']])[0]
+        origin = import_origin(root, local_file(root, original['path']),
+                               {'kind':'unknown','reference':'Ancien projet sans provenance déclarée'})
     process(local_file(root,project['source']['path']),target,strict(Settings,project['settings']),
-            threshold=project['raster']['threshold'],invert=project['raster']['invert'])
+            threshold=project['raster']['threshold'],invert=project['raster']['invert'],
+            import_origin=origin, source_root=root,
+            input_version=project['source'], import_framing=active_framing(project), raster_options=project['raster'])
     from .cutting_workflow import apply_project_brief
     apply_project_brief(root, target, project)
     revision={'id':identifier,'directory':str(target.relative_to(root)),'created_utc':stamp(),
@@ -327,16 +417,23 @@ def _calculate_project(root, panel, solver, study, emit):
     root, project, revision = built['root'], built['project'], built['revision']
     case = built['case']
     settings, m = built['settings'], built['mechanical']
-    identifier='calculation-'+uuid.uuid4().hex[:12];job=root/'calculations'/identifier;job.mkdir(parents=True)
+    from .review_journal import _safe
+    identifier='calculation-'+uuid.uuid4().hex[:12];job=_safe(root,'calculations/'+identifier);job.mkdir(parents=True)
     write_json(job/'input-case.json',case.to_dict())
     record={'id':identifier,'directory':str(job.relative_to(root)),'revision':revision['id'],'panel':panel,
             'solver':solver,'study':bool(study),'created_utc':stamp(),'configuration_sha256':digest({'settings':settings,'mechanical':m}),
-            'execution_status':'running'}
+            'execution_status':'running','input_sha256':file_digest(job/'input-case.json')}
     project['history'].append(record);save(root,project)
     emit({'stage':'calculation','message':f'Calcul {solver}, panneau {panel} ; journaux dans {job}'})
     try:
         result=(run_study if study else run_case)(job/'input-case.json',solver,job/'result')
         record.update(execution_status=result['execution_status'],numerical_status=result['numerical_status'],qualification_status='not_evaluated')
+        manifest=_safe(root,str((job/'result/manifest.json').relative_to(root)))
+        if manifest.is_file():
+            bound_result(root,project,record)
+            record['result_manifest_sha256']=file_digest(manifest)
+        elif record['execution_status']=='completed':
+            raise InputError('Calcul terminé sans inventaire de résultats')
     except KeyboardInterrupt:
         record.update(execution_status='cancelled',numerical_status='not_evaluated',reason='Annulation utilisateur')
     except (ValueError,OSError) as exc:
@@ -350,7 +447,12 @@ def assert_result_binding(root, project, record, data, level=None):
         raise InputError('Résultat d’un autre solveur')
     if type(record.get('panel')) is not int or type(record.get('study')) is not bool:
         raise InputError('Identité de calcul illisible', code='schema')
-    stored = read_json(local_file(root, record['directory'])/'input-case.json')
+    input_file = local_file(root, record['directory'])/'input-case.json'
+    if record.get('input_sha256') is not None and file_digest(input_file)!=record['input_sha256']:
+        raise InputError('Entrée de calcul modifiée')
+    if record.get('result_manifest_sha256') is not None and file_digest(local_file(root,record['directory'])/'result/manifest.json')!=record['result_manifest_sha256']:
+        raise InputError('Inventaire de calcul modifié')
+    stored = read_json(input_file)
     if case_identity(stored) != case_identity(data.get('case')):
         raise InputError('Résultat d’un autre cas')
     expected = stored.get('source_sha256')
@@ -422,6 +524,23 @@ def _present_run(root, project, run, configuration):
 
 
 def snapshot(root):
+    lease = project_writer(root)
+    try:
+        locked_root = lease.__enter__()
+    except InputError as error:
+        if error.code != 'project_busy':
+            raise
+        # Preserve read-only access while another process writes. Such a read
+        # cannot establish current review authority, even if the writer exits
+        # between the two projections.
+        return _snapshot(root, review_unavailable=True)
+    try:
+        return _snapshot(locked_root)
+    finally:
+        lease.__exit__(None, None, None)
+
+
+def _snapshot(root, review_unavailable=False):
     root,project=load(root)
     from .settings_drafts import base_key, list_drafts as editing_drafts
     from .variant_study import list_summaries
@@ -429,16 +548,64 @@ def snapshot(root):
     result={'path':str(root),'project':project,'panels':[],'runs':[],'variant_studies':list_summaries(root),'recipe':public_summary(root),
             'pending_save':pending_notice(root), 'settings_base_sha256':base_key(project),
             'settings_drafts':editing_drafts(root,project)}
+    from .review_journal import inspect as inspect_journal
+    try:
+        journal_state = inspect_journal(root)
+        result['journal_context_sha256'] = journal_state['state_sha256']
+        from .worker_execution import owned_request_id
+        command = journal_state['pending_command']
+        result['pending_command'] = command if command and command['request_id'] != owned_request_id() else None
+    except (InputError, OSError, ValueError, KeyError, TypeError):
+        pass
+    from .journal_recovery import describe as describe_recovery
+    try:
+        result['journal_recovery'] = describe_recovery(root)
+    except (InputError, OSError, ValueError, KeyError, TypeError):
+        result['journal_recovery'] = None
+    from .cutting_review import describe as describe_cutting_review
+    result['cutting_review'] = describe_cutting_review(root, project)
+    from .dossier_inputs import describe as describe_dossier
+    result['dossier_inputs'] = describe_dossier(root, project)
+    from .dossier_choices import describe as describe_choices
+    result['dossier_choices'] = describe_choices(project)
+    from .dossier_review import describe as describe_dossier_review
+    result['dossier_review'] = describe_dossier_review(root, project)
+    if review_unavailable:
+        from .review_diagnostics import unavailable
+        for scope in ('cutting', 'dossier'):
+            result[scope + '_review'] = unavailable(scope, 'Une écriture est en cours. Actualisez le projet après sa fin.', 'busy')
+    result['review_projection_version'] = 1
+    from .review_people import describe as describe_review_people
+    result['review_people'] = describe_review_people(project)
+    from .workshop_exports import describe as describe_workshop_exports
+    if project.get('workshop_exports'):
+        result['workshop_exports'] = describe_workshop_exports(root, project)
+    from .source_import import metadata
+    result['input_metadata'] = metadata(local_file(root, project['source']['path']))
+    from .import_candidates import history_state
+    result['import_history_state'] = history_state(root, project)
     original=project.get('source_versions',[project['source']])[0]
     original_path=local_file(root,original['path'])
-    if original_path.suffix.lower() in ('.png','.jpg','.jpeg'):
-        from PIL import Image
-        with Image.open(original_path) as picture:
-            picture.thumbnail((800,800));buffer=io.BytesIO();picture.convert('RGB').save(buffer,format='PNG')
+    origin_metadata=project.get('import_origin',{}).get('metadata',{})
+    if original_path.suffix.lower() in ('.png','.jpg','.jpeg') and origin_metadata.get('status','known')=='known':
+        from .raster import normalized_image
+        with normalized_image(original_path) as picture:
+            picture.thumbnail((800,800));buffer=io.BytesIO();picture.save(buffer,format='PNG')
         result['original_image']='data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()
     if project['active_revision']:
         revision=next(r for r in project['revisions'] if r['id']==project['active_revision'])
         folder=local_file(root,revision['directory']);report=read_json(folder/'report.json')
+        if 'source_import' in report:
+            from .source_import import validate_contract
+            contract = report['source_import']
+            if file_digest(folder/'report.json') != revision['report_sha256']:
+                raise InputError('Rapport géométrique modifié')
+            validate_contract(root, folder, contract)
+            from .import_framing import active as active_framing, context as import_context
+            current = (contract['input']['sha256'] == project['source']['sha256'] and
+                       contract['context_sha256'] == digest(import_context(project['settings'],project['raster'],active_framing(project))))
+            result['source_import'] = {'state':'current' if current and not project['dirty'] else 'stale',
+                                       'revision_id':revision['id'], 'contract':contract}
         for panel in report['panels']:
             index=panel['index'];preview=folder/f'panel-{index:02d}.svg'
             result['panels'].append({**panel,'preview_svg':preview.read_text(),'report_path':str(folder/'report.html')})

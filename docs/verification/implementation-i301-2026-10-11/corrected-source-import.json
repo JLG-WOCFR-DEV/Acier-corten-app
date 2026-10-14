@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "kind": "SourceImportContract",
+  "original": {
+    "scope": "project",
+    "path": "sources/original.svg",
+    "sha256": "39dca3018cfe3065bfe292b645e58218d18f174236458649bd57e34f0e1ba6ee",
+    "bytes": 2346
+  },
+  "original_metadata": {
+    "status": "known",
+    "format": "svg",
+    "units": "svg_user_unit",
+    "width": 900.0,
+    "height": 1800.0,
+    "viewport": [
+      0.0,
+      0.0,
+      900.0,
+      1800.0
+    ],
+    "declared_width": "900mm",
+    "declared_height": "1800mm",
+    "physical_size_from_file": {
+      "width_mm": 900.0,
+      "height_mm": 1800.0
+    },
+    "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+  },
+  "provenance": {
+    "kind": "imported",
+    "reference": "motif-a-relier.svg"
+  },
+  "input": {
+    "scope": "project",
+    "path": "sources/proposal-69378fec4d81.svg",
+    "sha256": "a13e18139000dff86d1c6391b4525661a798397e82f04422ceb44af4c5ff7953",
+    "bytes": 2390
+  },
+  "input_metadata": {
+    "status": "known",
+    "format": "svg",
+    "units": "svg_user_unit",
+    "width": 900.0,
+    "height": 1800.0,
+    "viewport": [
+      0.0,
+      0.0,
+      900.0,
+      1800.0
+    ],
+    "declared_width": "900mm",
+    "declared_height": "1800mm",
+    "physical_size_from_file": {
+      "width_mm": 900.0,
+      "height_mm": 1800.0
+    },
+    "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+  },
+  "input_version": {
+    "path": "sources/proposal-69378fec4d81.svg",
+    "original_name": "motif-a-relier.svg",
+    "sha256": "a13e18139000dff86d1c6391b4525661a798397e82f04422ceb44af4c5ff7953",
+    "correction": "proposal-69378fec4d81"
+  },
+  "normalized": {
+    "scope": "revision",
+    "path": "source-candidate.svg",
+    "sha256": "614c0f0187a70d4f7df24c8259ea6982f94d5037c3ae16e8806d1831d7f056cc",
+    "bytes": 2390
+  },
+  "candidate": {
+    "scope": "revision",
+    "path": "source-candidate.svg",
+    "sha256": "614c0f0187a70d4f7df24c8259ea6982f94d5037c3ae16e8806d1831d7f056cc",
+    "bytes": 2390
+  },
+  "physical": {
+    "units": "mm",
+    "width_mm": 900,
+    "height_mm": 1800,
+    "panel_width_mm": 900,
+    "panels": 1,
+    "gap_mm": 30
+  },
+  "physical_mapping": {
+    "matrix": [
+      1.0,
+      0,
+      0,
+      1.0,
+      -0.0,
+      -0.0
+    ],
+    "inverse": [
+      1.0,
+      0,
+      0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    "mm_per_unit": 1.0
+  },
+  "preprocessing": [],
+  "panel_windows": [
+    {
+      "panel": 1,
+      "bounds_mm": [
+        0,
+        0,
+        900,
+        1800
+      ],
+      "to_panel": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "to_composition": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "gap_policy": "remove_from_master",
+  "gap_recovery": "candidate",
+  "context_sha256": "63ac26db91cdeec5508239045b4191acfda44d4e264900699ec65876f044cc64",
+  "sha256": "96fd72d2fc93400bab87a3af0f33048eb9364bc8ff9e02df3e4ef187478d24c9"
+}

@@ -1,0 +1,65 @@
+[
+  {
+    "path": "01-contours.jpg",
+    "width": 1280,
+    "height": 720,
+    "format": "JPEG",
+    "sha256": "202f3a6abbad1a71b670fb019ddd211e0f2fea434238f4a4f189b365f8f00e84"
+  },
+  {
+    "path": "02-source.jpg",
+    "width": 1280,
+    "height": 720,
+    "format": "JPEG",
+    "sha256": "ad2c0b82f8c4ff46db8c76ae744c8cd919cc8d14dbb618e2accf0b9f208f926d"
+  },
+  {
+    "path": "03-mask.jpg",
+    "width": 1280,
+    "height": 720,
+    "format": "JPEG",
+    "sha256": "fa8ab625f671f3109c961ff6e2df7541ccc001f7379eecc2609b8ef2cd6e37c7"
+  },
+  {
+    "path": "04-zoom.jpg",
+    "width": 1280,
+    "height": 720,
+    "format": "JPEG",
+    "sha256": "3b5a0382f6b78d46876736eed8f47680a73f47e2e6e61b4cf1a2ac26eb3f59ac"
+  },
+  {
+    "path": "05-incomplete.jpg",
+    "width": 1280,
+    "height": 720,
+    "format": "JPEG",
+    "sha256": "f69e4b0384df0c7f6777e07abfa25c258c5003be494fa11817d4f07f9bb17877"
+  },
+  {
+    "path": "06-inverted-mask.jpg",
+    "width": 1280,
+    "height": 720,
+    "format": "JPEG",
+    "sha256": "c851bfb70bf613a28565f20ae6b078c052d3aba36c310f459b1840804aecad58"
+  },
+  {
+    "path": "07-4k-hdpi-200.jpg",
+    "width": 3840,
+    "height": 2049,
+    "format": "JPEG",
+    "sha256": "7bea29927798b3015ce4988808a12d12d670c91dad842c0d17d76d872ddbe185"
+  },
+  {
+    "path": "08-compact-hdpi-200.jpg",
+    "width": 760,
+    "height": 900,
+    "format": "JPEG",
+    "sha256": "752b81b167544d5a594ad1434b55d9d03b38d06bba53159617501aeb171dd36f"
+  },
+  {
+    "path": "09-compact-controls.jpg",
+    "width": 760,
+    "height": 900,
+    "format": "JPEG",
+    "sha256": "903c6361b3b5d19cffc06f06a5060a1f76871b45b2312977e7c687c6a654ed42"
+  }
+]

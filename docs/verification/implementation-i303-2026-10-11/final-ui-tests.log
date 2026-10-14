@@ -1,0 +1,28 @@
+✔ raster conversion failures keep engine details secondary and suggest a usable import action (1.253583ms)
+✔ worker envelope and legacy failures retain original cause without executing its content (0.207153ms)
+✔ import failures and explicit recovery retain distinct guidance (0.375881ms)
+✔ availability failures remain distinct and do not request automatic solver substitution (0.270863ms)
+✔ run diagnostics prioritize integrity and the verified execution state (0.241627ms)
+✔ structured mechanical failures keep causes distinct and never override integrity or success (0.26921ms)
+✔ internal and transport errors guide verification without claiming rollback (0.199177ms)
+✔ an Error wrapping a worker envelope keeps its code and action metadata (0.122632ms)
+✔ cancellation of a write never masquerades as a completed calculation or a rollback (0.223283ms)
+✔ typed contract errors keep the default protocol code for direct rendering (0.35904ms)
+✔ legacy source-change errors give a file recovery action instead of contour advice (0.169481ms)
+✔ invalid numbers stay unsent and a comma is not parsed as a decimal (15.755627ms)
+✔ incompatible proportions cite the dimensions and the available correction (1.506282ms)
+✔ abandon returns the recorded project and leaves the source unchanged (0.230376ms)
+✔ worker refusals and resource limits stay next to the configuration they concern (0.540202ms)
+✔ the launch summary names the recorded panel and does not send unsaved values (0.684185ms)
+✔ 12 real cleanup requests and snapshots survive Effect including current and stale receipts (21.511413ms)
+✔ out of range, unknown and incomplete physical values cannot be sent (2.232596ms)
+✔ changed sources, topology, units, limits and receipts inconsistent with current controls are rejected (6.938766ms)
+✔ incomplete physical controls survive recovery and old raster shapes remain usable (15.940777ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3900.119808

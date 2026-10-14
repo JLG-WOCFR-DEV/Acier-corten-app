@@ -1,0 +1,90 @@
+..................F..................................................... [ 80%]
+.................                                                        [100%]
+=================================== FAILURES ===================================
+____ test_framing_survives_correction_undo_redo_without_being_applied_twice ____
+
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-16/test_framing_survives_correcti0')
+
+    def test_framing_survives_correction_undo_redo_without_being_applied_twice(tmp_path):
+        source = tmp_path / "full.png"
+        Image.new("RGB", (80, 40), "black").save(source)
+        root = tmp_path / "project"
+        created = projects.new_project(root, source)
+        apply(root, created, "crop", {"panel_width_mm": 100, "panel_height_mm": 100, "panels": 1, "gap_mm": 0}, zoom=2)
+        original = projects.analyze_project(root)
+>       proposal = corrections.propose(root, 1, "simplify_contours", {"tolerance_mm": 0.01})
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_import_framing.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/oxypanel/corrections.py:113: in propose
+    return _propose(root, panel, operation, parameters)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/oxypanel/corrections.py:180: in _propose
+    root, settings, revision, project, changed, difference, geometry = _geometry_change(root, panel, operation, parameters)
+                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/oxypanel/corrections.py:84: in _geometry_change
+    changed=transform_panel(geometry, settings, operation, parameters)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+geometry = <POLYGON ((0 100, 100 100, 100 0, 0 0, 0 100))>
+settings = Settings(panel_width_mm=100, panel_height_mm=100, panels=1, gap_mm=0, thickness_mm=3, density_kg_m3=7850, tolerance_mm=0.15, ligament_alert_mm=8, hole_alert_mm=3, profile_name='DEMONSTRATION — règles Oxymax non confirmées')
+operation = 'simplify_contours', parameters = {'tolerance_mm': 0.01}
+
+    def transform_panel(geometry, settings, operation, parameters):
+        """Change one panel in its own plane. Plate thickness is not an input."""
+        bounds=box(0,0,settings.panel_width_mm,settings.panel_height_mm)
+        if operation=='bridge_group':
+            bridges=parameters.get('bridges')
+            if not isinstance(bridges,list) or not 1<=len(bridges)<=64:
+                raise InputError('Une proposition groupée contient de 1 à 64 ponts.')
+            changed=geometry
+            for bridge in bridges:
+                if not isinstance(bridge,dict) or set(bridge)!={'start','end','width_mm'}:
+                    raise InputError('Paramètres de pont groupé incomplets ou inconnus.')
+                next_geometry=transform_panel(changed,settings,'bridge',bridge)
+                if len(polygons(next_geometry))>=len(polygons(changed)):
+                    raise InputError('Chaque pont du groupe doit relier des pièces distinctes.')
+                changed=next_geometry
+        elif operation=='simplify_contours':
+            tolerance=number(parameters.get('tolerance_mm'),'tolérance de simplification',.001,.15)
+            changed=geometry.simplify(tolerance,preserve_topology=True)
+            topology=lambda g:sorted(len(p.interiors) for p in polygons(g))
+            if topology(changed)!=topology(geometry):raise InputError('La simplification modifierait les régions ou évidements')
+            if any(abs(a-b)>1e-9 for a,b in zip(changed.bounds,geometry.bounds)):
+                raise InputError('La simplification modifierait les dimensions extérieures')
+            deviation=geometry.boundary.hausdorff_distance(changed.boundary)
+            if not changed.is_valid or deviation>tolerance+1e-9:
+                raise InputError('Simplification invalide ou écart de contour excessif')
+            if changed.symmetric_difference(geometry).area>geometry.area*.001:
+                raise InputError('La simplification modifierait plus de 0,1 % de la surface métallique')
+        elif operation=='bridge':
+            start=position(parameters.get('start'),settings);end=position(parameters.get('end'),settings)
+            width=number(parameters.get('width_mm'),'largeur de pont',.01,min(settings.panel_width_mm,settings.panel_height_mm)/4)
+            if start==end:raise InputError('Deux points distincts sont nécessaires')
+            patch=LineString([start,end]).buffer(width/2,cap_style='square').intersection(bounds)
+            if not patch.intersects(geometry):raise InputError('Le pont proposé ne rejoint aucun métal')
+            changed=geometry.union(patch)
+        elif operation=='thicken':
+            center=position(parameters.get('center'),settings)
+            radius=number(parameters.get('radius_mm'),'rayon',.01,min(settings.panel_width_mm,settings.panel_height_mm)/4)
+            amount=number(parameters.get('amount_mm'),'épaississement dans le plan',.01,radius/2)
+            patch=geometry.buffer(amount).intersection(Point(center).buffer(radius)).intersection(bounds)
+            changed=geometry.union(patch)
+        elif operation=='remove_hole':
+            point=Point(position(parameters.get('center'),settings))
+            candidates=[Polygon(r) for polygon in ([geometry] if geometry.geom_type=='Polygon' else geometry.geoms) for r in polygon.interiors if Polygon(r).covers(point)]
+            if len(candidates)!=1:raise InputError('Choisir un point dans un seul évidement fermé')
+            changed=geometry.union(candidates[0])
+        else:raise InputError('Correction non prise en charge')
+        if not changed.is_valid or changed.is_empty:raise InputError('Proposition géométrique invalide')
+        difference=changed.symmetric_difference(geometry).area
+>       if difference<=1e-8:raise InputError('La proposition ne change pas le motif')
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       oxypanel.model.InputError: La proposition ne change pas le motif
+
+src/oxypanel/corrections.py:69: InputError
+=========================== short test summary info ============================
+FAILED tests/test_import_framing.py::test_framing_survives_correction_undo_redo_without_being_applied_twice
+1 failed, 88 passed in 9.49s
