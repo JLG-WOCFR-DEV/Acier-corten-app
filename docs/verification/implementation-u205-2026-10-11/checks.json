@@ -1,0 +1,30 @@
+{
+  "tasks": [
+    "U2.05"
+  ],
+  "state": "verified",
+  "verified_date": "2026-10-11",
+  "node_tests_passed": 339,
+  "browser_library_workflow_checks_passed": 33,
+  "browser_navigation_regression_checks_passed": 60,
+  "browser_correction_regression_checks_passed": 45,
+  "browser_checks_passed": 138,
+  "native_checks_passed": 22,
+  "production_sources_checked": 138,
+  "worker_operations_checked": 56,
+  "binary_sha256": "8a318308f128ae2708e3e8ccfae6ce72b36d6a2cf84a8d77d5dda16cb57bb7a6",
+  "source_receipt_verified": true,
+  "native_explicit_motif_and_svg_copies": true,
+  "native_saved_svg_recovered_without_check": true,
+  "native_preference_recovered": true,
+  "solvers_run": false,
+  "paid_provider_run": false,
+  "remote_ci_run": false,
+  "independent_agent_review_performed": false,
+  "limits": [
+    "Native UI uses owned WebKit inspector with synthetic DOM events and real Effect/Tauri/Python/files, isolated app data and project; no OS file-dialog or pointer walkthrough and no modification of the user clipboard.",
+    "Browser App is a read-only demo; clipboard and deferred check/create states are explicit fixtures.",
+    "Navigation/correction regressions preceded the final alert placement and WebKit disclosure style; final workflow and native checks include them.",
+    "No paid provider, solver, remote CI or independent agent review; U2.06 user session and Q7 platform matrix remain distinct."
+  ]
+}

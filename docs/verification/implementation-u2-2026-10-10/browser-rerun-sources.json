@@ -1,0 +1,11 @@
+{
+  "date": "2026-10-11",
+  "scope": "browser-only rerun after HDPI integration at 100%; prior native receipt remains historical",
+  "sha256": {
+    "desktop/src/App.tsx": "b7c5bfad9930147d6d5f914c07476ffce236e5fe21d2b2047993b3603e990495",
+    "desktop/src/workbench.css": "92b53cc0923d06caf0d81a4a7af158159661e684133a8ea6d11aa46660e4b2d9",
+    "desktop/src/style.css": "9b5b2adba4b7d0942568ca8e0570f0771e6c6820fb9679456457e471f345ea0c",
+    "desktop/src/displayScale.ts": "bf4efc40d0c5f9ecc782667f37c49b99ba3fed4f8c3a5119aae4c71ac987a8bd",
+    "desktop/src/hooks/useDisplayScale.ts": "70d2f9cf7e0ce72b8b96c4bafac8f6be077c90aecf484e0a046239b0b9ec5386"
+  }
+}

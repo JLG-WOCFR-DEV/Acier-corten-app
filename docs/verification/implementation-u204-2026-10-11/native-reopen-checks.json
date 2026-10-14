@@ -1,0 +1,14 @@
+{
+  "passed": 3,
+  "checks": [
+    "native inspector targets the Tauri app with its native bridge",
+    "native close and reopen recover the HDPI preference",
+    "reopened native project has the corrected source"
+  ],
+  "identity": {
+    "href": "tauri://localhost",
+    "native": true,
+    "width": 3834,
+    "height": 2046
+  }
+}

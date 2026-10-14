@@ -1,0 +1,18 @@
+{
+  "surface": "Codex in-app browser, localhost real application in read-only demonstration mode",
+  "date": "2026-10-11",
+  "fresh_captures": {
+    "01-bibliotheque.jpg": "3f58fabe175d3fc574da38cd316991a08b00510775f014e85e9d01fced0a3cb1",
+    "02-apercu-motif.jpg": "9b99ffc13799922dc1b2c2c473c15c20a7c3421e548ac03339e3fccb8b27eb61",
+    "03-motif-demo.jpg": "3d7398ca3cde12c7515052bb957d6d8fe1186534721852ce980cf6851e88f452",
+    "03b-parametres.jpg": "f05819f0a5d5893478a006006ff247e89ee23f7d05868b5012e1cf7f4c2372d0",
+    "04-decoupe-demo.jpg": "793a4adff26190bd6d1a0cc57aa41c13eef88ad9f5e3fefe89e6df6bd4abbdf9",
+    "05-dossier-demo.jpg": "cec8063ec00d6e1ec4e3095691d4fb7f0e111c2595971daa3c81f1faa4d48255",
+    "06-dossier-hdpi.jpg": "71318a377a78867d44dcc9965dcea0bc6511afc2b86fbc9685f0a755a6c1eb42",
+    "07-parametres-corriges.jpg": "87bae21720575428d057c0468dec83ed54e573eee2c338aa0ee4b312499cebe9",
+    "08-parametres-build-courant.jpg": "adab50218ef32b681f8874bb6be4fcdbd887c5dfd3d02ff0b02e5e0464e30ca2",
+    "09-unites-mecanique.jpg": "fa59b02023b33efc2276757d0423855c0a8c63bee471e0155974f191a016f081"
+  },
+  "human_session_performed": false,
+  "native_ui_walkthrough_performed": false
+}

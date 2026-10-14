@@ -1,0 +1,15 @@
+Worker doctor: completed
+Worker list_drafts: completed
+Worker open_project: completed
+Worker preview_correction: completed
+Worker preview_correction: completed
+Worker propose_correction: completed
+Worker apply_correction: completed
+Worker undo: completed
+Worker redo: completed
+Worker analyze: failed: {"code":null,"kind":"worker_error","message":"Source du projet modifiée : réimporter comme nouvelle variante","operation":"analyze"}
+Worker analyze: failed: {"code":null,"kind":"worker_error","message":"Source du projet modifiée : réimporter comme nouvelle variante","operation":"analyze"}
+Worker open_project: completed
+Worker doctor: completed
+Worker list_drafts: completed
+Worker open_project: completed

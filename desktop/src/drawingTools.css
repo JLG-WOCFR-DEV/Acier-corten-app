@@ -1,0 +1,88 @@
+.drawing-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.8rem;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+}
+.drawing-tools button[aria-pressed='true'] {
+  color: var(--on-action);
+  background: var(--action);
+  border-color: var(--action);
+}
+.drawing-tools button:focus-visible,
+.drawing-interaction:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.drawing-zoom {
+  font-size: var(--font-small);
+  color: var(--text-secondary);
+  margin-inline: 0.4rem;
+}
+.drawing-export {
+  margin-left: auto;
+}
+.drawing-export-menu {
+  width: max-content;
+  max-width: min(26rem, calc(100vw - 2rem));
+}
+.drawing-export-reason {
+  max-width: 22rem;
+  margin: 0.4rem;
+  font-size: var(--font-small);
+  color: var(--text-secondary);
+}
+.drawing-interaction {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  overflow: hidden;
+  cursor: crosshair;
+}
+.plate.drawing-viewport {
+  overflow: hidden;
+}
+.drawing-interaction.tool-pan {
+  cursor: grab;
+}
+.drawing-interaction.tool-pan:active {
+  cursor: grabbing;
+}
+.plate > .overlay,
+.plate > .correction-differences,
+.drawing-marks {
+  transform: var(--plate-transform, none);
+  transform-origin: center center;
+}
+.drawing-marks {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.drawing-marks line,
+.drawing-marks circle {
+  stroke: var(--drawing-foreground);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  fill: var(--drawing-background);
+}
+.drawing-marks .drawing-cursor {
+  fill: none;
+  stroke-dasharray: 3 2;
+  opacity: 0;
+}
+.drawing-interaction:focus-visible .drawing-cursor,
+.drawing-interaction.tool-measure .drawing-cursor {
+  opacity: 1;
+}
+.drawing-instructions {
+  font-size: var(--font-small);
+  color: var(--text-secondary);
+  min-height: 1.6rem;
+  padding: 0.3rem 1rem;
+  flex-shrink: 0;
+}

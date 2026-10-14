@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  findingMessage,
+  journeyStatus,
+  dossierReadiness,
+  operationLabel,
+  projectNeedsVerification,
+} from '../src/journeyMessages.ts';
+import { operationIssue, KNOWN_ISSUE_CODES } from '../src/actionableError.ts';
+import { spawnSync } from 'node:child_process';
+const ready = {
+  native: true,
+  busy: false,
+  hasProject: true,
+  error: false,
+  unsaved: false,
+  dirty: false,
+  hasRevision: true,
+  pendingPreview: false,
+  canExport: true,
+  packagePanelsReady: true,
+  packageQuantityReady: true,
+  step: 'dossier',
+  operation: 'undo',
+  observations: 0,
+};
+test('a ready dossier never overrides stale data, a preview, missing panel checks or quantity errors', () => {
+  assert.equal(journeyStatus(ready).text, 'Dossier prêt pour revue');
+  for (const [patch, text] of [
+    [{ dirty: true }, 'Analyse à refaire'],
+    [{ unsaved: true }, 'Saisie à enregistrer'],
+    [{ pendingPreview: true }, 'Aperçu non appliqué'],
+    [{ packagePanelsReady: false }, 'Panneaux à vérifier'],
+    [{ packageQuantityReady: false }, 'Quantité à corriger'],
+    [{ error: true }, 'Action interrompue'],
+  ])
+    assert.equal(journeyStatus({ ...ready, ...patch }).text, text);
+  assert.match(journeyStatus({ ...ready, observations: 3 }).text, /3 observations/);
+  assert.equal(journeyStatus({ ...ready, step: 'cutting', observations: 1 }).text, '1 observation à examiner');
+  assert.equal(journeyStatus({ ...ready, native: false }).text, 'Aperçu en lecture seule');
+});
+test('old raw progress can never become an idle status, and unknown operations remain readable', () => {
+  assert.equal(journeyStatus({ ...ready, busy: true, operation: 'undo' }).text, 'Restauration et analyse…');
+  assert.equal(journeyStatus({ ...ready, busy: true, operation: 'ERROR_PRIV_PATH' }).text, 'Action en cours…');
+  assert.equal(operationLabel('export_cutting_package'), 'Préparation des fichiers…');
+  assert.equal(journeyStatus({ ...ready, mode: 'results' }).text, 'Résultats à examiner');
+});
+test('whole dossier readiness depends on all panels and the quantity, while observations remain visible', () => {
+  const state = { canExport: true, title: 'Fichiers prêts', next: '', tone: 'neutral' };
+  assert.equal(dossierReadiness(state, false, true, 0).canExport, false);
+  assert.equal(dossierReadiness(state, true, false, 0).canExport, false);
+  assert.match(dossierReadiness(state, true, true, 2).next, /2 observations/);
+  const rejected = { ...state, canExport: false, title: 'Découpe à corriger' };
+  assert.equal(dossierReadiness(rejected, true, true, 0), rejected);
+});
+test('new, prototype-named and known findings do not leak their code in the primary message', () => {
+  for (const code of ['DISCONNECTED_METAL', 'CLOSE_CUTS', 'UNKNOWN_INTERNAL_CODE', 'constructor', '__proto__']) {
+    const message = findingMessage(code);
+    assert.ok(message.next);
+    assert.doesNotMatch(Object.values(message).join(' '), new RegExp(code));
+  }
+  assert.equal(findingMessage('constructor').title, 'Observation à examiner');
+});
+test('every known service/business code gives an action without echoing raw diagnostic data', () => {
+  for (const code of KNOWN_ISSUE_CODES) {
+    const issue = operationIssue({
+      kind: 'worker_error',
+      code,
+      operation: 'open_project',
+      message: 'request_id /private/example sha256 SECRET_TAG',
+    });
+    assert.ok(issue.title && issue.next, code);
+    assert.doesNotMatch(
+      [issue.title, issue.consequence, issue.next].join(' '),
+      /request_id|sha256|SECRET_TAG|\/private/,
+    );
+    assert.equal(issue.detail, 'request_id /private/example sha256 SECRET_TAG');
+    assert.equal(issue.code, code);
+  }
+});
+test('literal Python business error codes remain covered without importing or executing the worker', () => {
+  const inventory = spawnSync(
+    'python',
+    [
+      '-c',
+      "import ast,json;from pathlib import Path;print(json.dumps(sorted({k.value.value for p in Path('../src/oxypanel').rglob('*.py') for n in ast.walk(ast.parse(p.read_text())) if isinstance(n,ast.Call) for k in n.keywords if k.arg=='code' and isinstance(k.value,ast.Constant) and isinstance(k.value.value,str)})))",
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.equal(inventory.status, 0, inventory.stderr);
+  for (const code of JSON.parse(inventory.stdout)) assert.ok(KNOWN_ISSUE_CODES.includes(code), code);
+});
+
+test('an interrupted write requires verification, but busy, pre-start cancellation and optional calculation errors do not', () => {
+  for (const op of ['configure', 'calculate', 'apply_correction', 'undo', 'redo'])
+    assert.equal(projectNeedsVerification(op, 'worker_io', 'transport lost'), true);
+  for (const op of ['rename_variant_study', 'create_variant_study', 'save_settings_draft', 'dismiss_settings_draft'])
+    assert.equal(projectNeedsVerification(op, 'review_journal_conflict', 'stale context'), true);
+  assert.equal(projectNeedsVerification('calculate', 'solver_failed', 'solver result'), false);
+  assert.equal(projectNeedsVerification('analyze', 'file_missing', 'source.svg'), true);
+  for (const op of ['export_cutting_package', 'doctor'])
+    assert.equal(projectNeedsVerification(op, 'worker_io', 'transport lost'), false);
+  assert.equal(projectNeedsVerification('apply_correction', 'worker_busy', 'busy'), false);
+  for (const op of ['open_project','analyze','apply_correction']) assert.equal(projectNeedsVerification(op,'project_busy','writer lease held'),false);
+  assert.equal(projectNeedsVerification('apply_correction', 'cancelled', 'Opération annulée avant démarrage.'), false);
+  assert.equal(journeyStatus({ ...ready, unconfirmed: true }).text, 'Projet à vérifier');
+  for (const code of ['review_journal', 'review_journal_pending', 'review_journal_conflict', 'review_request_conflict'])
+    assert.equal(projectNeedsVerification('configure', code, 'details'), true);
+});

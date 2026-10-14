@@ -78,7 +78,7 @@ button.primary:hover:not(:disabled) {
   display: flex;
   align-items: center;
   gap: 13px;
-  font-size: 14px;
+  font-size: 1.076923rem;
   font-weight: 720;
   letter-spacing: 1.5px;
   min-width: 230px;
@@ -87,7 +87,7 @@ button.primary:hover:not(:disabled) {
   display: grid;
   place-items: center;
   font-family: Georgia, serif;
-  font-size: 22px;
+  font-size: 1.692308rem;
   font-weight: 400;
   letter-spacing: -2px;
   width: 44px;
@@ -99,19 +99,19 @@ button.primary:hover:not(:disabled) {
 .brand small,
 .project-title small {
   display: block;
-  font-size: 9px;
+  font-size: 0.692308rem;
   font-weight: 500;
   letter-spacing: 1.65px;
   color: var(--text-secondary);
   margin-top: 5px;
 }
 .project-title {
-  font-size: 16px;
+  font-size: 1.230769rem;
   font-weight: 570;
   flex: 1;
 }
 .project-title small {
-  font-size: 11px;
+  font-size: 0.846154rem;
   letter-spacing: 0;
 }
 .header-actions {
@@ -138,14 +138,14 @@ button.primary:hover:not(:disabled) {
   border-radius: 0;
   color: var(--text-secondary);
   padding: 0 5px;
-  font-size: 12px;
+  font-size: 0.923077rem;
 }
 .tabs button.active {
   border-bottom: 3px solid var(--action);
   color: var(--action);
 }
 .tabs button span {
-  font-size: 10px;
+  font-size: 0.769231rem;
   margin-right: 10px;
   opacity: 0.6;
 }
@@ -167,13 +167,13 @@ button.primary:hover:not(:disabled) {
   display: flex;
   justify-content: space-between;
   gap: 5px;
-  font-size: 8px;
+  font-size: 0.615385rem;
   letter-spacing: 1.25px;
   color: var(--text-secondary);
   margin-bottom: 24px;
 }
 h2 {
-  font-size: 15px;
+  font-size: 1.153846rem;
   letter-spacing: -0.3px;
   margin: 0 0 17px;
   font-weight: 600;
@@ -184,7 +184,7 @@ h2 {
 }
 .field > span {
   display: block;
-  font-size: 11px;
+  font-size: 0.846154rem;
   color: var(--text-secondary);
   margin-bottom: 7px;
 }
@@ -208,7 +208,7 @@ h2 {
   position: absolute;
   right: 10px;
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 0.769231rem;
   pointer-events: none;
 }
 .field input {
@@ -224,7 +224,7 @@ h2 {
   gap: 12px;
 }
 .helper {
-  font-size: 11px;
+  font-size: 0.846154rem;
   line-height: 1.65;
   color: var(--text-secondary);
   margin: 10px 0 15px;
@@ -238,7 +238,7 @@ h2 {
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  font-size: 11px;
+  font-size: 0.846154rem;
   color: var(--text-secondary);
   line-height: 1.5;
   margin: 15px 0;
@@ -253,19 +253,19 @@ h2 {
   margin-top: 28px;
 }
 .project-location span {
-  font-size: 8px;
+  font-size: 0.615385rem;
   letter-spacing: 1.3px;
   color: var(--text-secondary);
 }
 .project-location strong {
   display: block;
-  font-size: 11px;
+  font-size: 0.846154rem;
   margin: 9px 0;
   font-weight: 500;
 }
 .project-location small {
   display: block;
-  font-size: 9px;
+  font-size: 0.692308rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
   color: var(--text-secondary);
@@ -283,19 +283,19 @@ h2 {
   gap: 8px;
 }
 .eyebrow {
-  font-size: 8px;
+  font-size: 0.615385rem;
   letter-spacing: 1.5px;
   color: var(--text-secondary);
   display: block;
   margin-bottom: 10px;
 }
 .canvas-toolbar h2 {
-  font-size: 19px;
+  font-size: 1.461538rem;
   font-weight: 500;
 }
 .badge {
   display: inline-block;
-  font-size: 9px;
+  font-size: 0.692308rem;
   padding: 6px 8px;
   border-radius: 3px;
   border: 1px solid var(--border);
@@ -319,7 +319,7 @@ h2 {
   margin: 18px 0 15px;
 }
 .panel-tabs button {
-  font-size: 10px;
+  font-size: 0.769231rem;
   color: var(--text-secondary);
   border-color: transparent;
   background: transparent;
@@ -374,13 +374,13 @@ h2 {
   text-align: center;
   padding: 15px;
   color: var(--drawing-muted-foreground);
-  font-size: 11px;
+  font-size: 0.846154rem;
   line-height: 1.8;
   min-width: 150px;
 }
 .dimension {
   position: absolute;
-  font-size: 9px;
+  font-size: 0.692308rem;
   letter-spacing: 0.6px;
   color: var(--text-secondary);
 }
@@ -405,7 +405,7 @@ h2 {
   bottom: 0;
   left: 0;
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 0.769231rem;
   line-height: 1.7;
 }
 .axis small {
@@ -428,19 +428,19 @@ h2 {
   border: 0;
 }
 .metrics strong {
-  font-size: 22px;
+  font-size: 1.692308rem;
   font-weight: 400;
   display: block;
   letter-spacing: -0.8px;
   color: var(--text);
 }
 .metrics strong small {
-  font-size: 11px;
+  font-size: 0.846154rem;
 }
 .metrics span {
   display: block;
   color: var(--text-secondary);
-  font-size: 8px;
+  font-size: 0.615385rem;
   margin-top: 8px;
 }
 .inspection {
@@ -449,7 +449,7 @@ h2 {
   padding: 28px 22px;
 }
 .inspection h2 {
-  font-size: 15px;
+  font-size: 1.153846rem;
   margin-bottom: 19px;
 }
 .finding-list {
@@ -464,17 +464,17 @@ h2 {
   border-color: var(--border);
 }
 .finding > span {
-  font-size: 8px;
+  font-size: 0.615385rem;
   letter-spacing: 0.8px;
   color: var(--warning-text);
 }
 .finding p {
-  font-size: 11px;
+  font-size: 0.846154rem;
   line-height: 1.7;
   margin: 10px 0;
 }
 .finding small {
-  font-size: 9px;
+  font-size: 0.692308rem;
   color: var(--text-secondary);
 }
 .finding.focused {
@@ -487,7 +487,7 @@ h2 {
   color: var(--text-secondary);
 }
 .quiet-state > span {
-  font-size: 28px;
+  font-size: 2.153846rem;
   display: inline-grid;
   place-items: center;
   background: var(--muted);
@@ -496,7 +496,7 @@ h2 {
   border-radius: 50%;
 }
 .quiet-state p {
-  font-size: 11px;
+  font-size: 0.846154rem;
   line-height: 1.8;
   margin-top: 20px;
 }
@@ -507,12 +507,12 @@ h2 {
   margin-top: 28px;
 }
 .scope-note strong {
-  font-size: 11px;
+  font-size: 0.846154rem;
   color: var(--text-secondary);
   font-weight: 500;
 }
 .scope-note p {
-  font-size: 10px;
+  font-size: 0.769231rem;
   line-height: 1.75;
   color: var(--text-secondary);
   margin: 10px 0 0;
@@ -525,7 +525,7 @@ h2 {
   align-items: center;
   gap: 12px;
   padding: 11px 24px;
-  font-size: 9px;
+  font-size: 0.692308rem;
   color: var(--text-secondary);
   min-height: 42px;
 }
@@ -540,7 +540,7 @@ h2 {
   margin-right: 8px;
 }
 .statusbar button {
-  font-size: 10px;
+  font-size: 0.769231rem;
   padding: 5px 15px;
 }
 .pulse {
@@ -563,7 +563,7 @@ h2 {
 }
 .error span {
   flex: 1;
-  font-size: 11px;
+  font-size: 0.846154rem;
   overflow-wrap: anywhere;
 }
 .capabilities {
@@ -578,15 +578,15 @@ h2 {
   flex: 1;
 }
 .capabilities strong {
-  font-size: 12px;
+  font-size: 0.923077rem;
 }
 .capabilities p {
-  font-size: 10px;
+  font-size: 0.769231rem;
   color: var(--text-secondary);
 }
 .preview-banner {
   padding: 8px 28px;
-  font-size: 10px;
+  font-size: 0.769231rem;
   color: var(--text-secondary);
   background: var(--muted);
 }
@@ -598,7 +598,7 @@ h2 {
 }
 .welcome h1 {
   font-family: Georgia, serif;
-  font-size: 54px;
+  font-size: 4.153846rem;
   font-weight: 400;
   line-height: 1.15;
   color: var(--text);
@@ -606,7 +606,7 @@ h2 {
 }
 .welcome > p {
   max-width: 500px;
-  font-size: 14px;
+  font-size: 1.076923rem;
   line-height: 1.9;
   color: var(--text-secondary);
 }
@@ -621,12 +621,12 @@ h2 {
   padding-top: 25px;
 }
 .welcome-grid b {
-  font-size: 12px;
+  font-size: 0.923077rem;
   font-weight: 500;
   color: var(--text);
 }
 .welcome-grid p {
-  font-size: 12px;
+  font-size: 0.923077rem;
   line-height: 1.9;
   color: var(--text-secondary);
 }
@@ -636,7 +636,7 @@ details {
 }
 summary {
   cursor: pointer;
-  font-size: 11px;
+  font-size: 0.846154rem;
   font-weight: 500;
   color: var(--text-secondary);
 }
@@ -661,7 +661,7 @@ summary {
   display: flex;
   justify-content: center;
   gap: 20px;
-  font-size: 10px;
+  font-size: 0.769231rem;
   color: var(--text-secondary);
   margin-top: 12px;
 }
@@ -670,17 +670,17 @@ summary {
 }
 .result-main strong {
   display: block;
-  font-size: 37px;
+  font-size: 2.846154rem;
   font-weight: 350;
   color: var(--text);
   letter-spacing: -1.5px;
 }
 .result-main > span {
-  font-size: 10px;
+  font-size: 0.769231rem;
   color: var(--text-secondary);
 }
 dl {
-  font-size: 10px;
+  font-size: 0.769231rem;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px 10px;
@@ -701,7 +701,7 @@ dd {
   padding: 13px;
   margin: 10px 0;
   background: var(--surface-raised);
-  font-size: 10px;
+  font-size: 0.769231rem;
 }
 .history-row span,
 .history-row strong,
@@ -709,13 +709,13 @@ dd {
   display: block;
 }
 .history-row strong {
-  font-size: 17px;
+  font-size: 1.307692rem;
   font-weight: 400;
   margin: 9px 0;
   color: var(--text);
 }
 .history-row small {
-  font-size: 8px;
+  font-size: 0.615385rem;
   color: var(--text-secondary);
 }
 @media (min-width: 1600px) {
@@ -734,7 +734,7 @@ dd {
     grid-template-columns: 235px minmax(300px, 1fr) 245px;
   }
   .header-actions button {
-    font-size: 10px;
+    font-size: 0.769231rem;
   }
   .topbar {
     gap: 16px;
@@ -784,7 +784,7 @@ dd {
 .variant-table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 11px;
+  font-size: 0.846154rem;
   color: var(--text);
 }
 .variant-table th,
@@ -795,7 +795,7 @@ dd {
   vertical-align: top;
 }
 .variant-table th {
-  font-size: 9px;
+  font-size: 0.692308rem;
   color: var(--text-secondary);
   font-weight: 500;
 }
@@ -814,11 +814,11 @@ dd {
   color: var(--text);
 }
 .variant-curve figcaption {
-  font-size: 11px;
+  font-size: 0.846154rem;
   margin-bottom: 6px;
 }
 .variant-curve p {
-  font-size: 10px;
+  font-size: 0.769231rem;
   color: var(--text-secondary);
   line-height: 1.5;
 }
@@ -869,7 +869,7 @@ dd {
   transform: scale(calc(1 / var(--correction-zoom, 1)));
   z-index: 2;
 }
-.correction-overlay p {
+.correction-overlay > p {
   position: absolute;
   left: 8px;
   bottom: 8px;
@@ -877,7 +877,7 @@ dd {
   margin: 0;
   background: var(--surface-raised);
   padding: 6px 8px;
-  font-size: 10px;
+  font-size: 0.769231rem;
   color: var(--text);
   z-index: 2;
 }
@@ -899,7 +899,7 @@ dd {
 }
 .correction-handles text {
   fill: var(--drawing-foreground);
-  font-size: 8px;
+  font-size: 0.615385rem;
   pointer-events: none;
 }
 .correction-handle {
@@ -975,7 +975,7 @@ dd {
 .palette li button em {
   color: var(--text-secondary);
   font-style: normal;
-  font-size: 10px;
+  font-size: 0.769231rem;
 }
 .palette li button em {
   grid-column: 1/-1;
@@ -1007,14 +1007,14 @@ dd {
 .debug-panel header span {
   flex: 1;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 0.846154rem;
 }
 .debug-panel p {
-  font-size: 11px;
+  font-size: 0.846154rem;
   color: var(--text-secondary);
 }
 .debug-panel code {
-  font-size: 11px;
+  font-size: 0.846154rem;
 }
 .debug-panel ol {
   list-style: none;
@@ -1022,7 +1022,7 @@ dd {
   padding: 0;
 }
 .debug-panel li {
-  font-size: 11px;
+  font-size: 0.846154rem;
   line-height: 1.45;
   padding: 4px 0;
   border-top: 1px solid var(--border);
@@ -1042,7 +1042,7 @@ dd {
 .recipe-steps li {
   border-top: 1px solid var(--border);
   padding: 8px 0;
-  font-size: 11px;
+  font-size: 0.846154rem;
 }
 .recipe-steps strong,
 .recipe-steps span,
@@ -1059,7 +1059,7 @@ dd {
   margin-top: 6px;
 }
 .recipe-actions button {
-  font-size: 10px;
+  font-size: 0.769231rem;
   padding: 4px 6px;
 }
 @media (max-width: 760px) {
@@ -1093,7 +1093,7 @@ dd {
     padding: 0 16px;
   }
   .welcome h1 {
-    font-size: 36px;
+    font-size: 2.769231rem;
   }
   .welcome-grid {
     flex-direction: column;
@@ -1108,19 +1108,19 @@ dd {
 }
 .trials h2,
 .trials h3 {
-  font-size: 22px;
+  font-size: 1.692308rem;
   font-weight: 500;
   margin: 0 0 8px;
   color: var(--text);
 }
 .trials h3 {
-  font-size: 16px;
+  font-size: 1.230769rem;
   margin-top: 8px;
 }
 .trials > p,
 .trials-dialog > p {
   max-width: 680px;
-  font-size: 13px;
+  font-size: 1rem;
   line-height: 1.7;
   color: var(--text-secondary);
 }
@@ -1148,7 +1148,7 @@ dd {
 }
 .trials span,
 .trials em {
-  font-size: 12px;
+  font-size: 0.923077rem;
   line-height: 1.5;
   color: var(--text-secondary);
   font-style: normal;
@@ -1164,7 +1164,7 @@ dd {
 }
 .trials-dialog h2 {
   margin: 4px 0 8px;
-  font-size: 18px;
+  font-size: 1.384615rem;
 }
 .trials-dialog .trials {
   margin-top: 12px;

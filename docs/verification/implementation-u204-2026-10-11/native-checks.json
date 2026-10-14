@@ -1,0 +1,79 @@
+{
+  "passed": 40,
+  "checks": [
+    "native inspector targets the Tauri app with its native bridge",
+    "native typography at 100% follows the preference",
+    "native scale 100% leaves project bytes unchanged",
+    "native typography at 150% follows the preference",
+    "native scale 150% leaves project bytes unchanged",
+    "native typography at 200% follows the preference",
+    "native scale 200% leaves project bytes unchanged",
+    "native selection selects the actual local observation",
+    "native free pan moves in both axes",
+    "native zoom scales the panned viewport consistently",
+    "native keyboard measurement remains ten millimetres after pan, zoom and HDPI",
+    "native Escape clears the temporary measurement",
+    "native framing resets the viewport",
+    "native selection, pan and measurement never write the project",
+    "native bridge tool opens Cutting and correction handles",
+    "native successive keyboard positions coalesce into two real previews",
+    "native latest preview uses the final physical coordinates",
+    "native previews do not change the active project revision",
+    "native transient bridge is painted in the owned window",
+    "native Escape restores the stored report without proposing a correction",
+    "native Enter creates one proposal without applying it",
+    "native apply publishes a new corrected source",
+    "native toolbar undo restores the original source and analyzes it",
+    "native toolbar redo restores the corrected source and analyzes it",
+    "native export menu names the two cutting formats and the dossier",
+    "native export menu closes with Escape",
+    "native idle footer does not display a completed operation as ongoing",
+    "real missing source displays a human cause and action",
+    "failed native analysis blocks correction and export of the old snapshot",
+    "native technical details retain the actual worker error",
+    "dismissing the issue keeps the project verification requirement",
+    "explicit verification reads the restored project without replaying a write",
+    "native dossier names its review scope",
+    "native invalid quantity replaces the ready dossier status",
+    "native toolbar sends each explicit mutation once",
+    "native toolbar sends neither calculation nor implicit exports",
+    "native worker payloads contain no UI or Tauri correlation metadata",
+    "native inspector targets the Tauri app with its native bridge",
+    "native close and reopen recover the HDPI preference",
+    "reopened native project has the corrected source"
+  ],
+  "native": true,
+  "identity": {
+    "href": "tauri://localhost",
+    "native": true,
+    "width": 3834,
+    "height": 2046
+  },
+  "pixels": {
+    "bridge": [
+      142,
+      83,
+      56
+    ],
+    "frame": [
+      142,
+      83,
+      56
+    ],
+    "painted": true
+  },
+  "geometry": {
+    "x": 1458.578125,
+    "y": 465.359375,
+    "width": 876.828125,
+    "height": 1315.25,
+    "viewport": {
+      "width": 3834,
+      "height": 2046
+    }
+  },
+  "solvers_run": false,
+  "scope": "actual Tauri/WebKit app driven through owned remote inspector with DOM click/keyboard events; actual Python worker and isolated project/app data; no OS pointer or file-dialog walkthrough",
+  "binary_sha256": "3ee2479d6af282a08513087623a14d4d239a0b6544ff94c00df09196aafbb633",
+  "native_preference_recovered": true
+}

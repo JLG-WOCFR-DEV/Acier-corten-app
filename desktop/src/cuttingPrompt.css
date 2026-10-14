@@ -69,7 +69,7 @@
 }
 .cutting-dialog .cutting-code {
   font-family: ui-monospace, monospace;
-  font-size: 12px;
+  font-size: 0.923077rem;
   line-height: 1.5;
 }
 .cutting-dialog button {
@@ -100,7 +100,7 @@
   margin-top: 16px;
 }
 .cutting-verdict h4 {
-  font-size: 15px;
+  font-size: 1.153846rem;
   margin: 0;
 }
 .cutting-verdict img {
@@ -152,4 +152,67 @@
 .cutting-draft-actions .helper {
   flex-basis: 100%;
   margin: 0;
+}
+
+.cutting-dialog {
+  width: min(72rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+}
+.cutting-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.75rem;
+}
+.cutting-steps button[aria-current='step'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.cutting-dialog h3:focus {
+  outline: 2px solid var(--ring);
+  outline-offset: 0.25rem;
+}
+.cutting-dialog .cutting-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0 1rem;
+}
+.cutting-dialog .cutting-check {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.cutting-dialog details {
+  padding: 0.7rem 0;
+  border: 0;
+}
+.cutting-dialog summary {
+  cursor: pointer;
+  color: var(--muted-foreground);
+}
+.cutting-dialog .cutting-draft-actions {
+  display: block;
+  border-top: 1px solid var(--border);
+  margin-top: 1.5rem;
+}
+.cutting-draft-actions > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+.cutting-session-note {
+  font-size: 0.923077rem;
+  color: var(--muted-foreground);
+}
+.cutting-verdict li[data-finding-severity='error'] {
+  border-left: 3px solid var(--destructive);
+  padding-left: 0.75rem;
+}
+.cutting-verdict li p {
+  margin: 0.3rem 0;
+}
+.cutting-dialog .cutting-verdict {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
 }

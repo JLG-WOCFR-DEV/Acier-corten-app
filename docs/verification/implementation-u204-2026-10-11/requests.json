@@ -1,0 +1,106 @@
+[
+  {
+    "operation": "doctor"
+  },
+  {
+    "operation": "list_drafts"
+  },
+  {
+    "operation": "open_project",
+    "path": "/tmp/acier-tools-inspector-5ef7if9y/project"
+  },
+  {
+    "correction": "bridge",
+    "operation": "preview_correction",
+    "panel": 1,
+    "parameters": {
+      "amount_mm": 3,
+      "center": [
+        111,
+        150
+      ],
+      "end": [
+        10,
+        150
+      ],
+      "radius_mm": 30,
+      "start": [
+        111,
+        150
+      ],
+      "width_mm": 8
+    },
+    "path": "/tmp/acier-tools-inspector-5ef7if9y/project"
+  },
+  {
+    "correction": "bridge",
+    "operation": "preview_correction",
+    "panel": 1,
+    "parameters": {
+      "amount_mm": 3,
+      "center": [
+        110,
+        150
+      ],
+      "end": [
+        10,
+        150
+      ],
+      "radius_mm": 30,
+      "start": [
+        110,
+        150
+      ],
+      "width_mm": 8
+    },
+    "path": "/tmp/acier-tools-inspector-5ef7if9y/project"
+  },
+  {
+    "correction": "bridge",
+    "operation": "propose_correction",
+    "panel": 1,
+    "parameters": {
+      "amount_mm": 3,
+      "center": [
+        110,
+        150
+      ],
+      "end": [
+        10,
+        150
+      ],
+      "radius_mm": 30,
+      "start": [
+        110,
+        150
+      ],
+      "width_mm": 8
+    },
+    "path": "/tmp/acier-tools-inspector-5ef7if9y/project"
+  },
+  {
+    "operation": "apply_correction",
+    "path": "/tmp/acier-tools-inspector-5ef7if9y/project",
+    "proposal": "proposal-031a1b2e02f1"
+  },
+  {
+    "operation": "undo",
+    "path": "/tmp/acier-tools-inspector-5ef7if9y/project"
+  },
+  {
+    "operation": "redo",
+    "path": "/tmp/acier-tools-inspector-5ef7if9y/project"
+  },
+  {
+    "operation": "analyze",
+    "path": "/tmp/acier-tools-inspector-5ef7if9y/project"
+  },
+  {
+    "operation": "analyze",
+    "path": "/tmp/acier-tools-inspector-5ef7if9y/project"
+  },
+  {
+    "operation": "open_project",
+    "path": "/tmp/acier-tools-inspector-5ef7if9y/project"
+  }
+]

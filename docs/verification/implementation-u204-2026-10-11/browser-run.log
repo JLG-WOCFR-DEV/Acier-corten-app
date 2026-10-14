@@ -1,0 +1,58 @@
+primary guidance hides exact diagnostic for worker_cancel
+primary guidance hides exact diagnostic for cancel_mismatch
+primary guidance hides exact diagnostic for internal
+primary guidance hides exact diagnostic for worker_io
+primary guidance hides exact diagnostic for worker_terminated
+primary guidance hides exact diagnostic for worker_protocol
+primary guidance hides exact diagnostic for worker_busy
+primary guidance hides exact diagnostic for worker_unavailable
+primary guidance hides exact diagnostic for service_closed
+primary guidance hides exact diagnostic for preview_timeout
+primary guidance hides exact diagnostic for file_missing
+primary guidance hides exact diagnostic for permission_denied
+primary guidance hides exact diagnostic for future_schema
+primary guidance hides exact diagnostic for recovery
+primary guidance hides exact diagnostic for draft_conflict
+primary guidance hides exact diagnostic for identity_conflict
+primary guidance hides exact diagnostic for variant_conflict
+primary guidance hides exact diagnostic for workshop_conflict
+primary guidance hides exact diagnostic for comparison_conflict
+primary guidance hides exact diagnostic for comparison_export
+primary guidance hides exact diagnostic for draft_creation
+primary guidance hides exact diagnostic for variant_creation
+primary guidance hides exact diagnostic for draft_access
+primary guidance hides exact diagnostic for storage_quota
+primary guidance hides exact diagnostic for storage_unavailable
+primary guidance hides exact diagnostic for storage_contract
+primary guidance hides exact diagnostic for resource_contract
+primary guidance hides exact diagnostic for resource_unavailable
+primary guidance hides exact diagnostic for native_contract
+primary guidance hides exact diagnostic for native_shell
+primary guidance hides exact diagnostic for file_contract
+primary guidance hides exact diagnostic for file_read
+primary guidance hides exact diagnostic for clipboard_copy
+primary guidance hides exact diagnostic for file_download
+primary guidance hides exact diagnostic for file_cleanup
+primary guidance hides exact diagnostic for schema
+primary guidance hides exact diagnostic for input
+primary guidance hides exact diagnostic for cancelled
+unconfirmed cancellation keeps the continued-action risk visible
+keyboard opens the complete exact diagnostic
+diagnostic text cannot execute markup
+keyboard closes the technical detail
+unknown blocking finding has a human title
+blocking finding remains visible
+finding code and evidence start collapsed
+finding details retain the code, raw message and measured evidence
+ready dossier remains explicitly for review
+invalid quantity replaces ready status
+missing panel checks replace ready status
+actual idle footer uses a current human status
+exact source location is collapsed by default
+export format policy is available on demand
+workshop scope is available on demand
+result identity remains available without occupying the principal message
+result details retain the exact calculation identity
+editing updates the current footer status
+messages and footer remain usable at HDPI 200 percent
+no browser exception in message scenarios

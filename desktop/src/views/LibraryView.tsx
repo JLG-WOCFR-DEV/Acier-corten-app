@@ -19,7 +19,22 @@ import {
 import '../motifGallery.css';
 
 import LocalProjects from '../LocalProjects';
+import CreationPreparations, { type CreationPreparation, type UnreadableCreation } from '../CreationPreparations';
 export type { Draft } from '../LocalProjects';
+export type LibrarySession = {
+  query: LibraryQuery;
+  ambience: boolean;
+  thickness: number;
+  density: number;
+  selectedId: string | null;
+};
+export const initialLibrarySession = (): LibrarySession => ({
+  query: initialLibraryQuery(),
+  ambience: false,
+  thickness: 3,
+  density: 7850,
+  selectedId: null,
+});
 const families: Record<Motif['family'], string> = {
   botanical: 'Végétal',
   geometric: 'Géométrique',
@@ -40,13 +55,20 @@ export default function LibraryView({
   onPrompt,
   onClose,
   drafts,
+  preparations = [],
+  unreadableCreations = [],
+  unsaved = false,
   onOpenDraft,
   onDemo,
   onVariantDemo,
   onRamuresDemo,
   onRefreshDrafts,
   perform,
+  session,
+  onSessionChange,
 }: {
+  session?: LibrarySession;
+  onSessionChange?: (session: LibrarySession) => void;
   native: boolean;
   busy: boolean;
   onPick: (id: string, options: MotifOptions) => void;
@@ -54,6 +76,9 @@ export default function LibraryView({
   onPrompt?: () => void;
   onClose?: () => void;
   drafts: Draft[];
+  preparations?: CreationPreparation[];
+  unreadableCreations?: UnreadableCreation[];
+  unsaved?: boolean;
   onOpenDraft: (path: string) => void;
   onDemo: () => void;
   onVariantDemo?: () => void;
@@ -61,10 +86,10 @@ export default function LibraryView({
   onRefreshDrafts?: () => void;
   perform?: (payload: Record<string, any>) => Promise<Record<string, any> | undefined>;
 }) {
-  const [query, setQuery] = useState<LibraryQuery>(initialLibraryQuery);
-  const [ambience, setAmbience] = useState(false);
-  const [thickness, setThickness] = useState(3),
-    [density, setDensity] = useState(7850);
+  const [query, setQuery] = useState<LibraryQuery>(() => session?.query ?? initialLibraryQuery());
+  const [ambience, setAmbience] = useState(session?.ambience ?? false);
+  const [thickness, setThickness] = useState(session?.thickness ?? 3),
+    [density, setDensity] = useState(session?.density ?? 7850);
   const options = { thickness_mm: thickness, density_kg_m3: density },
     valid = motifOptionsValid(options);
   const mass = (row: Motif) => {
@@ -98,7 +123,13 @@ export default function LibraryView({
       </div>
     );
   }
-  const [selected, setSelected] = useState<Motif | null>(null);
+  const [selected, setSelected] = useState<Motif | null>(
+    () => motifCatalog.entries.find((row) => row.id === session?.selectedId) ?? null,
+  );
+  const search = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    onSessionChange?.({ query, ambience, thickness, density, selectedId: selected?.id ?? null });
+  }, [query, ambience, thickness, density, selected, onSessionChange]);
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
@@ -151,10 +182,7 @@ export default function LibraryView({
           <h1 ref={title} tabIndex={-1}>
             Motifs
           </h1>
-          <p>
-            Choisissez une découpe de l’atelier. Utiliser un motif crée une copie ; importer un fichier est une autre
-            action.
-          </p>
+          <p>Un motif, votre fichier ou une idée.</p>
         </div>
         <div className="library-actions">
           {native && drafts.length > 0 && <a href="#local-projects-title">Vos projets ({drafts.length})</a>}
@@ -164,81 +192,117 @@ export default function LibraryView({
               Retour à l’atelier
             </button>
           )}
-          {onPrompt && (
-            <button disabled={busy} onClick={onPrompt}>
-              <ActionIcon name="prompt" />
-              Créer avec ChatGPT
-            </button>
-          )}
-          <button data-action="import" disabled={!native || busy} onClick={onImport}>
-            <ActionIcon name="import" />
-            {libraryImport.label}
-          </button>
         </div>
       </header>
-      {!native && (
-        <p className="library-browser-note">Aperçu navigateur : la copie se crée dans l’application installée.</p>
-      )}
+      <nav className="library-entrypoints" aria-label="Commencer un motif">
+        <button
+          onClick={() => {
+            search.current?.scrollIntoView({ block: 'nearest' });
+            search.current?.focus();
+          }}
+          aria-label="Choisir un motif existant"
+        >
+          <ActionIcon name="library" />
+          <span>
+            Motif existant<small>Parcourir la collection</small>
+          </span>
+        </button>
+        <button data-action="import" disabled={!native || busy} onClick={onImport} aria-label={libraryImport.label}>
+          <ActionIcon name="import" />
+          <span>
+            Importer un fichier<small>{native ? 'SVG, DXF ou image' : 'Dans l’application installée'}</small>
+          </span>
+        </button>
+        {onPrompt && (
+          <button disabled={busy} onClick={onPrompt} aria-label="Décrire une idée">
+            <ActionIcon name="prompt" />
+            <span>
+              Décrire une idée<small>Copier-coller avec ChatGPT</small>
+            </span>
+          </button>
+        )}
+      </nav>
       <div className="library-toolbar">
         <label className="library-search">
           <ActionIcon name="search" />
           Rechercher
-          <input type="search" value={query.name} onChange={(event) => revise({ name: event.target.value })} />
+          <input
+            ref={search}
+            type="search"
+            value={query.name}
+            onChange={(event) => revise({ name: event.target.value })}
+          />
         </label>
-        <label>
-          Famille
-          <select
-            aria-label="Famille"
-            value={query.family}
-            onChange={(event) => revise({ family: event.target.value })}
-          >
-            <option value="all">Toutes</option>
-            {availableFamilies.map((key) => (
-              <option key={key} value={key}>
-                {families[key]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Panneaux
-          <select
-            aria-label="Nombre de panneaux"
-            value={String(query.panels)}
-            onChange={(event) =>
-              revise({ panels: (event.target.value === 'all' ? 'all' : Number(event.target.value)) as PanelFilter })
-            }
-          >
-            <option value="all">Tous</option>
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-          </select>
-        </label>
-        <div role="group" aria-label="Collection">
-          {collections.map(([id, label]) => (
-            <button
-              key={id}
-              aria-pressed={query.collection === id}
-              onClick={() => revise({ collection: id, family: 'all', panels: 'all' })}
-            >
-              {label}
+        <details className="library-filters">
+          <summary>Filtres</summary>
+          <div>
+            <label>
+              Famille
+              <select
+                aria-label="Famille"
+                value={query.family}
+                onChange={(event) => revise({ family: event.target.value })}
+              >
+                <option value="all">Toutes</option>
+                {availableFamilies.map((key) => (
+                  <option key={key} value={key}>
+                    {families[key]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Panneaux
+              <select
+                aria-label="Nombre de panneaux"
+                value={String(query.panels)}
+                onChange={(event) =>
+                  revise({ panels: (event.target.value === 'all' ? 'all' : Number(event.target.value)) as PanelFilter })
+                }
+              >
+                <option value="all">Tous</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </label>
+            <div role="group" aria-label="Collection">
+              {collections.map(([id, label]) => (
+                <button
+                  key={id}
+                  aria-pressed={query.collection === id}
+                  onClick={() => revise({ collection: id, family: 'all', panels: 'all' })}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </details>
+        <details className="library-display">
+          <summary>Affichage</summary>
+          <div className="library-preview-options" role="group" aria-label="Présentation des motifs">
+            <button aria-pressed={!ambience} onClick={() => setAmbience(false)}>
+              Silhouettes
             </button>
-          ))}
-        </div>
-        <div className="library-preview-options" role="group" aria-label="Présentation des motifs">
-          <button aria-pressed={!ambience} onClick={() => setAmbience(false)}>
-            Silhouettes
-          </button>
-          <button aria-pressed={ambience} onClick={() => setAmbience(true)}>
-            En situation
-          </button>
-        </div>
+            <button aria-pressed={ambience} onClick={() => setAmbience(true)}>
+              En situation
+            </button>
+          </div>
+        </details>
         <span aria-live="polite">
           {entries.length} motif{entries.length > 1 ? 's' : ''}
         </span>
       </div>
+      {!valid && (
+        <p role="alert" className="library-settings-issue">
+          Corrigez les valeurs dans Épaisseur et masse.
+        </p>
+      )}
       <div className="library-secondary">
+        <span className="library-mass-basis">
+          Masses estimées à {Number.isFinite(thickness) ? parameter(thickness) : '—'} mm
+        </span>
         <details className="library-material">
           <summary>Épaisseur et masse</summary>
           <label>
@@ -344,18 +408,13 @@ export default function LibraryView({
                   <span>{row.panels > 1 ? row.panels + ' panneaux' : '1 panneau'}</span>
                 </button>
                 <div className="motif-caption">
-                  <p>{families[row.family]}</p>
                   <h2>{row.title}</h2>
                   <span>
-                    {row.panelWidthMm} × {row.panelHeightMm} mm / panneau
+                    {row.panelWidthMm} × {row.panelHeightMm} mm{row.panels > 1 ? ' / panneau' : ''}
                   </span>
                   {row.reference && (
                     <span className="motif-properties">
-                      {fmt(row.reference.openAreaPercent)} % ajouré · {mass(row)}
-                      {row.panels > 1 ? ' au total' : ''}
-                      <small>
-                        {valid ? `À ${parameter(thickness)} mm · ${parameter(density)} kg/m³` : 'Paramètres à corriger'}
-                      </small>
+                      {valid ? `${mass(row)} estimés${row.panels > 1 ? ' au total' : ''}` : 'Masse à recalculer'}
                     </span>
                   )}
                   <button
@@ -401,20 +460,25 @@ export default function LibraryView({
             </dl>
             <div className="detail-scroll">
               <p>{shown.summary}</p>
-              {shown.reference && (
+              <details>
+                <summary>Détails du motif</summary>
+                {shown.reference && (
+                  <p className="detail-note">
+                    Masse estimée par surface de métal × épaisseur × densité, hors cadre et fixations. La surface et
+                    l’ajourage proviennent de la géométrie de référence aux dimensions indiquées ; ils sont à recalculer
+                    après modification du dessin ou des dimensions. Géométrie de référence :{' '}
+                    {shown.reference.geometryStatus === 'checked_in_supported_scope'
+                      ? 'contrôles passés'
+                      : 'à examiner'}
+                    . DXF relu : {shown.reference.dxfRoundtrip ? 'concordant' : 'non vérifié'}. La découpe reste à
+                    confirmer avec l’atelier.
+                  </p>
+                )}
                 <p className="detail-note">
-                  Masse estimée par surface de métal × épaisseur × densité, hors cadre et fixations. La surface et
-                  l’ajourage proviennent de la géométrie de référence aux dimensions indiquées ; ils sont à recalculer
-                  après modification du dessin ou des dimensions. Géométrie de référence :{' '}
-                  {shown.reference.geometryStatus === 'checked_in_supported_scope' ? 'contrôles passés' : 'à examiner'}.
-                  DXF relu : {shown.reference.dxfRoundtrip ? 'concordant' : 'non vérifié'}. La découpe reste à confirmer
-                  avec l’atelier.
+                  Motif original du projet, sans validation mécanique. La vue d’ambiance ne représente ni un cadre
+                  calculé ni un montage qualifié.
                 </p>
-              )}
-              <p className="detail-note">
-                Motif original du projet, sans validation mécanique. La vue d’ambiance ne représente ni un cadre calculé
-                ni un montage qualifié.
-              </p>
+              </details>
             </div>
             {native ? (
               <button
@@ -432,9 +496,23 @@ export default function LibraryView({
           </aside>
         )}
       </div>
-      <p className="library-footnote">
-        Collection de démonstration · motifs originaux du projet · aucun calcul lancé à l’ouverture.
-      </p>
+      <details className="library-footnote">
+        <summary>À propos des motifs</summary>
+        <p>
+          Motifs originaux du projet. Utiliser un motif crée une copie locale ; les contrôles restent à examiner avec
+          l’atelier.
+        </p>
+      </details>
+      {native && (
+        <CreationPreparations
+          preparations={preparations}
+          unreadable={unreadableCreations}
+          busy={busy}
+          unsaved={unsaved}
+          perform={perform}
+          onRefresh={onRefreshDrafts}
+        />
+      )}
       {native && (
         <LocalProjects drafts={drafts} busy={busy} onOpen={onOpenDraft} onRefresh={onRefreshDrafts} perform={perform} />
       )}

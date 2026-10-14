@@ -14,7 +14,8 @@ export function auditActionIcons(root=document.body){
   if(!visible(e))continue;
   const name=e.dataset.actionIcon,rect=e.getBoundingClientRect(),button=e.closest('button'),label=button?.getAttribute('aria-label')??button?.textContent.trim();
   if(e.getAttribute('aria-hidden')!=='true'||e.getAttribute('focusable')!=='false')failures.push({name,reason:'decorative icon exposed to assistive technology'});
-  if(Math.abs(rect.width-16)>.1||Math.abs(rect.height-16)>.1)failures.push({name,reason:'inconsistent icon size',width:rect.width,height:rect.height});
+  const expectedSize=parseFloat(getComputedStyle(document.documentElement).fontSize)*16/13;
+  if(Math.abs(rect.width-expectedSize)>.1||Math.abs(rect.height-expectedSize)>.1)failures.push({name,reason:'inconsistent icon size',width:rect.width,height:rect.height});
   if(button&&!label)failures.push({name,reason:'button missing accessible name'});
   let contrast=null;
   if(!e.closest(':disabled,[aria-disabled=true],[data-disabled]')){

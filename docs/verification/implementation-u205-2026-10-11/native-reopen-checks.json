@@ -1,0 +1,15 @@
+{
+  "passed": 4,
+  "checks": [
+    "native proof targets the owned Tauri app and bridge",
+    "HDPI 200 percent survives native restart",
+    "saved manual SVG survives restart with its full content",
+    "restart never restores a previous check as current"
+  ],
+  "identity": {
+    "href": "tauri://localhost",
+    "native": true,
+    "width": 2556,
+    "height": 1364
+  }
+}

@@ -1,0 +1,14 @@
+Worker doctor: completed
+Worker list_drafts: completed
+Worker open_project: completed
+Worker list_drafts: completed
+Worker create_motif_draft: completed
+Worker list_drafts: completed
+Worker check_generated_svg: completed
+Worker check_generated_svg: failed: {"code":null,"kind":"worker_error","message":"Le SVG doit déclarer width et height en mm, aux dimensions du brief.","operation":"check_generated_svg"}
+Worker check_generated_svg: completed
+Worker create_generated_svg_draft: completed
+Worker doctor: completed
+Worker list_drafts: completed
+Worker open_project: completed
+Worker list_drafts: completed

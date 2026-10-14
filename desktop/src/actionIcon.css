@@ -1,8 +1,8 @@
 .action-icon[data-action-icon] {
   display: inline-block;
   vertical-align: middle;
-  width: 16px;
-  height: 16px;
+  width: 1.230769rem;
+  height: 1.230769rem;
   flex-shrink: 0;
   pointer-events: none;
 }
@@ -13,10 +13,10 @@ button:has(> .action-icon) {
   gap: 6px;
 }
 button.app-icon-button[aria-label] {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  width: 2.769231rem;
+  height: 2.769231rem;
+  min-width: 2.769231rem;
+  min-height: 2.769231rem;
   flex-shrink: 0;
   padding: 0;
   color: var(--foreground);
@@ -28,9 +28,13 @@ button.app-icon-button[aria-label]:hover:not(:disabled) {
 }
 @media (max-width: 720px), (pointer: coarse) {
   button.app-icon-button[aria-label] {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
+    width: 3.384615rem;
+    height: 3.384615rem;
+    min-width: 3.384615rem;
+    min-height: 3.384615rem;
   }
+}
+button.app-icon-button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

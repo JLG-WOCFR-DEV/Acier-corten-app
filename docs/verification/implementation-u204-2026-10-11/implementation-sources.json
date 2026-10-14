@@ -1,0 +1,27 @@
+{
+  "sha256": {
+    "desktop/src/App.tsx": "da239e72bc415bcdcaab0dc1b6663da5bc08afb2f18fb04ff13b0611bfd29ee5",
+    "desktop/src/journeyMessages.ts": "2dc3c2ab5a23ee6ea0ef1984315cc7112de2eec5ac99e3ebfb25fec03e77eaa9",
+    "desktop/src/journeyContract.ts": "7575d20f5670d5756bb296dbf14292fd596d0cafb4fbd7c0bce45565d861ebed",
+    "desktop/src/actionableError.ts": "43a14edd90ddef22741dcab9369d1d49f443fceca4fb0ca0f5c426b1bf3f8556",
+    "desktop/src/IssueNotice.tsx": "e62e78ade8702ea560e39b4ee7596cb213b9e883e7d8837a99677c8d0db4f7ba",
+    "desktop/src/cuttingReadiness.ts": "571d1d67b32fdc9e31129d41d2a5168d826adffd4680df63d81f2d8bb63d5404",
+    "desktop/src/cuttingPrompt.ts": "5005d59277f96c9e252bc1113fa3418469322430074983efeb57144dc2a8da50",
+    "desktop/src/CorrectionOverlay.tsx": "d10e8ae081ff7d652e8442ecfb892e2fa3eaff0d3380640095a321ee35740adb",
+    "desktop/src/CuttingPromptWorkflow.tsx": "a7c83c6e0975de559fc135193adab351ebc14eb9a6169596c0c0cbf7152792db",
+    "desktop/src/ProjectVariantDialog.tsx": "58d7a76676db2b900c6e65d6ea575f99f0dd60951dbf35b235b7062eab7aa266",
+    "desktop/src/WorkshopProfile.tsx": "0d76382ec3f72c159991cc825927879edcb6e42b319e0d00f3df38df4211601e",
+    "desktop/src/SettingsRecovery.tsx": "d06e9406dacaf2ef238c4eb9d1eed07705fb82ef427579b7366b113b32f34ee7",
+    "desktop/src/views/GeometryView.tsx": "f922356663233d293cfcce471ac5e4e46903fe3fe2b3d4543d663bfcd9807099",
+    "desktop/src/views/WorkbenchPreview.tsx": "72ff7a6e0cfca1614c18147e25a4ee07505227110b4f40615206ed5af1cb5e4a",
+    "desktop/src/views/DossierView.tsx": "c75b40136d2cb14f438b63ee68910955886db15d7b4c002ac786b9769f6d9d5e",
+    "desktop/src/workbench.css": "972abf75ec4a2fd55e35912704e4ca3147070a6cef01dd48c3370ab6f7e0a9a0",
+    "desktop/src/style.css": "0130c9cdc565c7667df6a186589f7a74d34928ea247c93557a13a3ca3d2bfdd7",
+    "desktop/tests/actionableError.test.mjs": "f2ab9c8a36a63ec1b3c209528ca0a83e4609db7c553b6588737c3906a9124690",
+    "desktop/tests/journeyMessages.test.mjs": "cd22a89303407c8ffc25dca6be682ebdef0771250d19d07bf248ecbefb99b0ea",
+    "desktop/tests/cuttingReadiness.test.mjs": "b4a340b363bf903a36d870dd8cb10ca5f5ea0129bb7ef45feaa9da769418df71",
+    "desktop/tests/journeyMessages.fixture.html": "569ca424342b5f88a586401e160c77095f51795ef540156df134a452fcd3ca01",
+    "desktop/tests/journeyMessages.fixture.tsx": "d347bf4b5f7ab65ac647facb543df5453a2bce28d392a19a50ad39561baaca35",
+    "desktop/scripts/format.mjs": "d9801f5ffed051b4621ef91f38798a1912529ae46b69db594b4fc8057ac0bb1a"
+  }
+}

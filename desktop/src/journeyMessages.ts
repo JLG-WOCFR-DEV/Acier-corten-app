@@ -1,0 +1,207 @@
+import { journalMutationOperations } from './projectSession.ts';
+import type { JourneyContext, JourneyStep } from './journeyContract';
+export type FindingMessage = { title: string; explanation: string; next: string };
+const findingMessages: Record<string, FindingMessage> = {
+  EMPTY: {
+    title: 'Aucun métal',
+    explanation: 'Le motif ne conserve aucune pièce.',
+    next: 'Modifiez le motif ou le seuil de l’image.',
+  },
+  INVALID: {
+    title: 'Contour invalide',
+    explanation: 'Un contour ne peut pas être utilisé.',
+    next: 'Corrigez le dessin, puis réanalysez.',
+  },
+  DISCONNECTED_METAL: {
+    title: 'Métal détaché',
+    explanation: 'Ce morceau doit être relié à la pièce.',
+    next: 'Ajoutez un pont, puis appliquez-le.',
+  },
+  CLOSE_CUTS: {
+    title: 'Découpes trop proches',
+    explanation: 'L’espace entre deux découpes est réduit.',
+    next: 'Vérifiez cet écart avec l’atelier.',
+  },
+  SMALL_CUTOUT: {
+    title: 'Ouverture étroite',
+    explanation: 'Cette ouverture peut être trop petite.',
+    next: 'Élargissez ou supprimez l’ouverture.',
+  },
+  EROSION_DISCONNECTION: {
+    title: 'Pont à vérifier',
+    explanation: 'Une liaison peut être trop étroite.',
+    next: 'Épaississez la liaison ou vérifiez la règle atelier.',
+  },
+  EROSION_COLLAPSE: {
+    title: 'Métal trop fin',
+    explanation: 'Une zone est trop fine pour le contrôle actuel.',
+    next: 'Épaississez le métal ou adaptez le motif.',
+  },
+  BORDER_INTERRUPTED: {
+    title: 'Bordure incomplète',
+    explanation: 'La bordure demandée contient une interruption.',
+    next: 'Rétablissez le métal sur la bordure.',
+  },
+  BRIEF_SETTINGS_CHANGED: {
+    title: 'Brief à actualiser',
+    explanation: 'Les dimensions ou les règles ont changé.',
+    next: 'Vérifiez le brief, puis réanalysez.',
+  },
+};
+export function findingMessage(code: string): FindingMessage {
+  return Object.hasOwn(findingMessages, code)
+    ? findingMessages[code]
+    : {
+        title: 'Observation à examiner',
+        explanation: 'Un contrôle demande votre attention.',
+        next: 'Consultez Détails ou le rapport pour traiter cette observation.',
+      };
+}
+const operations: Record<string, string> = {
+  analyze: 'Analyse en cours…',
+  configure: 'Enregistrement…',
+  examine_cutting_item: 'Enregistrement de l’examen…',
+  accept_cutting_review: 'Validation de la découpe…',
+  save_dossier_choices: 'Enregistrement des choix…',
+  examine_dossier_item: 'Enregistrement de l’examen…',
+  accept_dossier_review: 'Enregistrement de la revue…',
+  update_review_people: 'Enregistrement du nom…',
+  second_review: 'Enregistrement de la relecture…',
+  revoke_review: 'Retrait de la revue…',
+  freeze_workshop_pieces: 'Préparation des pièces…',
+  export_frozen_plan: 'Préparation du plan…',
+  export_frozen_package: 'Préparation du dossier…',
+  prepare_workshop_export: 'Préparation du dossier…',
+  publish_workshop_export: 'Enregistrement du dossier…',
+  cancel_workshop_export: 'Préparation arrêtée…',
+  inspect_workshop_exports: 'Vérification des préparations…',
+  resume_workshop_export: 'Reprise du dossier…',
+  inspect_workshop_package: 'Vérification du dossier…',
+  calculate: 'Calcul en cours…',
+  doctor: 'Vérification de la machine…',
+  open_project: 'Ouverture du projet…',
+  view_3d: 'Préparation de la vue…',
+  preview_correction: 'Préparation de l’aperçu…',
+  propose_correction: 'Préparation de la correction…',
+  apply_correction: 'Application et analyse…',
+  suggest_bridge: 'Préparation du pont…',
+  suggest_bridges: 'Préparation des ponts…',
+  undo: 'Restauration et analyse…',
+  redo: 'Restauration et analyse…',
+  recover_project: 'Récupération du projet…',
+  resume_pending_project: 'Reprise du projet…',
+  resolve_project_creation: 'Récupération de la copie…',
+  resolve_project_creation_repair: 'Récupération de la copie…',
+};
+export function operationLabel(operation: string) {
+  if (Object.hasOwn(operations, operation)) return operations[operation];
+  if (operation.startsWith('export_')) return 'Préparation des fichiers…';
+  if (operation.startsWith('new_project') || operation.startsWith('create_') || operation.startsWith('duplicate_'))
+    return 'Création de la copie…';
+  if (operation.startsWith('save_') || operation.startsWith('update_') || operation.startsWith('rename_'))
+    return 'Enregistrement…';
+  return 'Action en cours…';
+}
+export function journeyStatus(
+  context: JourneyContext & { step: JourneyStep; operation: string; observations: number; mode?: string },
+) {
+  if (context.busy) return { text: operationLabel(context.operation), tone: 'neutral' };
+  if (context.error) return { text: 'Action interrompue', tone: 'danger' };
+  if (!context.hasProject) return { text: 'Choisissez un motif', tone: 'neutral' };
+  if (context.unsaved) return { text: 'Saisie à enregistrer', tone: 'warning' };
+  if (!context.native) return { text: 'Aperçu en lecture seule', tone: 'neutral' };
+  if (context.unconfirmed) return { text: 'Projet à vérifier', tone: 'warning' };
+  if (context.dirty || !context.hasRevision) return { text: 'Analyse à refaire', tone: 'warning' };
+  if (context.mode && context.mode !== 'geometry')
+    return {
+      text:
+        context.mode === 'results'
+          ? 'Résultats à examiner'
+          : context.mode === 'variants'
+            ? 'Études d’épaisseur'
+            : 'Réglages mécaniques',
+      tone: 'neutral',
+    };
+  if (context.pendingPreview) return { text: 'Aperçu non appliqué', tone: 'warning' };
+  if (!context.canExport) return { text: 'Découpe à vérifier', tone: 'warning' };
+  if (context.step === 'dossier') {
+    if (!context.packagePanelsReady) return { text: 'Panneaux à vérifier', tone: 'warning' };
+    if (!context.packageQuantityReady) return { text: 'Quantité à corriger', tone: 'warning' };
+    return {
+      text:
+        'Dossier prêt pour revue' +
+        (context.observations ? ` · ${context.observations} observation${context.observations > 1 ? 's' : ''}` : ''),
+      tone: context.observations ? 'warning' : 'neutral',
+    };
+  }
+  return context.observations
+    ? { text: `${context.observations} observation${context.observations > 1 ? 's' : ''} à examiner`, tone: 'warning' }
+    : { text: 'Découpe prête pour revue', tone: 'neutral' };
+}
+
+export function dossierReadiness(
+  state: { canExport: boolean; title: string; next: string; tone: string },
+  panelsReady: boolean,
+  quantityReady: boolean,
+  observations: number,
+) {
+  if (!state.canExport) return state;
+  if (!panelsReady)
+    return {
+      canExport: false,
+      title: 'Panneaux à vérifier',
+      next: 'Terminez les contrôles de tous les panneaux.',
+      tone: 'warning',
+    };
+  if (!quantityReady)
+    return {
+      canExport: false,
+      title: 'Quantités à enregistrer',
+      next: 'Enregistrez les quantités de chaque panneau.',
+      tone: 'warning',
+    };
+  return {
+    canExport: true,
+    title: 'Dossier prêt pour revue',
+    next: observations
+      ? `${observations} observation${observations > 1 ? 's' : ''} ${observations > 1 ? 'restent' : 'reste'} à examiner avec l’atelier.`
+      : 'Fichiers pour revue et devis. L’atelier reste à consulter.',
+    tone: observations ? 'warning' : 'neutral',
+  };
+}
+
+/** Refuse to present the old project snapshot as confirmed after a failed refresh/write. */
+export function projectNeedsVerification(operation: string, code: string | undefined, message: string) {
+  if (
+    code === 'worker_busy' ||
+    code === 'project_busy' ||
+    (code === 'cancelled' && message === 'Opération annulée avant démarrage.')
+  )
+    return false;
+  if (operation === 'analyze' || operation === 'open_project' || operation === 'evaluate_recipe') return true;
+  return (
+    [
+      ...journalMutationOperations,
+      'restore_project',
+      'recover_project',
+      'resume_pending_project',
+      'resolve_command',
+      'repair_journal',
+      'resolve_project_creation',
+    ].includes(operation) &&
+    [
+      'worker_io',
+      'worker_terminated',
+      'worker_protocol',
+      'internal',
+      'cancelled',
+      'service_closed',
+      'review_journal',
+      'review_journal_pending',
+      'review_journal_conflict',
+      'review_request_conflict',
+      'review_context',
+      'review_context_conflict',
+    ].includes(code ?? '')
+  );
+}

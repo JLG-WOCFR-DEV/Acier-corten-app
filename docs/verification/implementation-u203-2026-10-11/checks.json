@@ -1,0 +1,30 @@
+{
+  "tasks": [
+    "U2.03"
+  ],
+  "state": "verified",
+  "verified_date": "2026-10-11",
+  "node_tests_passed": 327,
+  "new_drawing_physics_tests_passed": 3,
+  "browser_toolbar_checks_passed": 29,
+  "browser_correction_regression_checks_passed": 45,
+  "browser_navigation_regression_checks_passed": 60,
+  "browser_checks_passed": 134,
+  "native_checks_passed": 32,
+  "production_sources_checked": 137,
+  "worker_operations_checked": 56,
+  "binary_sha256": "db403e33694c44e12651e1e09611b8db5cc27751aac7b37b51c31b5d141c11a5",
+  "source_receipt_verified": true,
+  "native_transient_bridge_painted": true,
+  "native_apply_undo_redo_verified": true,
+  "native_preference_recovered": true,
+  "solvers_run": false,
+  "remote_ci_run": false,
+  "independent_agent_review_performed": false,
+  "limits": [
+    "Native UI was driven through the owned WebKit HTTP inspector with synthetic DOM click/keyboard events, real Tauri IPC and Python worker; not an OS pointer or file-dialog walkthrough.",
+    "AT-SPI/XTest automation attempts did not qualify the new native path under the desktop scale; their partial checks are not counted.",
+    "Browser toolbar uses a read-only demo with an injected local finding; worker regression fixtures use an injected deferred driver.",
+    "No solver, paid provider, remote CI or independent agent review; final OS/platform matrix remains Q7."
+  ]
+}

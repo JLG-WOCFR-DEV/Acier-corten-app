@@ -1,0 +1,16 @@
+{
+  "sha256": {
+    "desktop/src/App.tsx": "55aa6db48aaae402fe5e56edcc1e571aaf7d00eeda116b946a802c025472a10c",
+    "desktop/src/views/LibraryView.tsx": "7325f5cf8fb833c029e23a03514360cb3268c420426f2bbe81607ac15e197217",
+    "desktop/src/CuttingPromptWorkflow.tsx": "25c075ecebda42d157a1b10812df2fc63548e83fed3627034ef5f97a63c9068a",
+    "desktop/src/motifGallery.css": "6650d6060595bea5c54ed00a458769259141efb442f19c3c51b8a30f13c364a1",
+    "desktop/src/cuttingPrompt.css": "0a903638c023a0c2e5909c4b09ddc8c160dc113f134a9e845659ee2a3d699391",
+    "desktop/src/shellFrame.ts": "69fc6d3778630042219ea0f3e2c47423a9f9a1f356c66e1d5be5b6015e64af82",
+    "desktop/tests/libraryJourney.fixture.html": "8aba94b8b0873d0745834c20ef81b86546d7b09603d7c1f7a41fa9d473495e13",
+    "desktop/tests/libraryJourney.fixture.tsx": "4f0f718693fe3be52cde283faa7d49712b8aa39297117d3560a71822eb9501df",
+    "desktop/scripts/format.mjs": "57cae8801628bf7185e6e871bc00fc1ab1c927be4f8d0d4b715b5f9ba21540c5",
+    "docs/verification/implementation-u205-2026-10-11/run-browser.cjs": "4eb2aa5af9ade9db76be175e218e61cd1685421e8005092023ed89f87ff0fcbe",
+    "docs/verification/implementation-u205-2026-10-11/run-native.py": "0d921329153d49cffd7039170def53b6b54291f76624e28e76f69002562d13a9",
+    "docs/verification/implementation-u205-2026-10-11/native-ui.cjs": "736b0efedb3c763886f095298784c2c2d330a734c32f84a605be7d3a1513134d"
+  }
+}

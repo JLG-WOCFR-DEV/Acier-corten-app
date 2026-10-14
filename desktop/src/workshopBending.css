@@ -19,11 +19,11 @@
   gap: 16px;
 }
 .workshop-bending h2 {
-  font-size: 20px;
+  font-size: 1.538462rem;
   margin: 0 0 6px;
 }
 .workshop-bending p {
-  font-size: 12px;
+  font-size: 0.923077rem;
   line-height: 1.6;
   color: var(--muted-foreground);
   margin: 8px 0;
@@ -48,7 +48,7 @@
 .bend-stage {
   display: grid;
   gap: 6px;
-  font-size: 12px;
+  font-size: 0.923077rem;
   margin: 12px 0;
 }
 .bend-number {
@@ -70,7 +70,7 @@
   font: inherit;
 }
 .bend-number span {
-  font-size: 12px;
+  font-size: 0.923077rem;
 }
 .bend-form .bend-check {
   display: flex;
@@ -109,7 +109,7 @@
 }
 .bend-errors,
 .bend-warnings {
-  font-size: 12px;
+  font-size: 0.923077rem;
   line-height: 1.6;
   padding: 12px 12px 12px 28px;
   border-radius: var(--radius);
@@ -130,7 +130,7 @@
   box-sizing: border-box;
   background: var(--muted);
   color: var(--foreground);
-  font-size: 13px;
+  font-size: 1rem;
 }
 .bend-view-error {
   position: absolute;
@@ -146,7 +146,7 @@
   padding-top: 12px;
 }
 .bend-validation summary {
-  font-size: 12px;
+  font-size: 0.923077rem;
   cursor: pointer;
 }
 .workshop-bending footer {
@@ -157,7 +157,7 @@
   padding-top: 16px;
   margin-top: 16px;
   border-top: 1px solid var(--border);
-  font-size: 12px;
+  font-size: 0.923077rem;
 }
 .workshop-bending :is(button, input, select, summary):focus-visible {
   outline: 2px solid var(--ring);
@@ -189,7 +189,7 @@
   padding: 14px 0;
 }
 .bend-study summary {
-  font-size: 13px;
+  font-size: 1rem;
   cursor: pointer;
 }
 .bend-study-grid {
@@ -206,12 +206,12 @@
   border-radius: var(--radius);
 }
 .bend-study legend {
-  font-size: 13px;
+  font-size: 1rem;
 }
 .bend-study label {
   display: grid;
   gap: 6px;
-  font-size: 12px;
+  font-size: 0.923077rem;
   margin: 12px 0;
 }
 .bend-study :is(input[type='text'], input[type='number'], select) {
@@ -232,7 +232,7 @@
 }
 .bend-study-missing,
 .bend-study-notes {
-  font-size: 12px;
+  font-size: 0.923077rem;
   line-height: 1.6;
 }
 .bend-study-missing {
@@ -259,7 +259,7 @@
   margin: 12px 0;
 }
 .material-curve h3 {
-  font-size: 15px;
+  font-size: 1.153846rem;
   margin: 0 0 8px;
 }
 .material-curve input[type='file'] {
@@ -279,7 +279,7 @@
   font: 12px/1.5 monospace;
 }
 .material-curve summary {
-  font-size: 12px;
+  font-size: 0.923077rem;
 }
 .curve-paste {
   padding: 12px 0;
@@ -326,7 +326,7 @@
 .curve-table {
   overflow: auto;
   max-height: 300px;
-  font-size: 12px;
+  font-size: 0.923077rem;
 }
 .curve-table table {
   width: 100%;
@@ -352,14 +352,14 @@
 .curve-file-actions {
   align-items: center;
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 0.923077rem;
 }
 .curve-file-actions span {
   color: var(--muted-foreground);
 }
 @media (max-width: 720px) {
   .curve-chart text {
-    font-size: 18px;
+    font-size: 1.384615rem;
   }
 }
 
@@ -370,7 +370,7 @@
   margin: 16px 0;
 }
 .section-bench > summary {
-  font-size: 13px;
+  font-size: 1rem;
 }
 .bench-fields {
   display: grid;
@@ -381,7 +381,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  font-size: 12px;
+  font-size: 0.923077rem;
 }
 .bench-results > div {
   padding: 10px;
@@ -423,7 +423,7 @@
     grid-template-columns: 1fr;
   }
   .bench-chart text {
-    font-size: 24px;
+    font-size: 1.846154rem;
   }
 }
 .bench-current {
@@ -438,7 +438,7 @@
   margin: 16px 0;
 }
 .bench-unload h4 {
-  font-size: 13px;
+  font-size: 1rem;
   margin: 0;
 }
 .bench-unload label {
@@ -453,7 +453,7 @@
   margin: 16px 0;
 }
 .coupon-preview h4 {
-  font-size: 13px;
+  font-size: 1rem;
   margin: 0;
 }
 .coupon-preview label {
@@ -472,7 +472,7 @@
 }
 @media (max-width: 720px) {
   .coupon-chart text {
-    font-size: 24px;
+    font-size: 1.846154rem;
   }
 }
 .bench-comparison {
@@ -481,7 +481,7 @@
   margin: 16px 0;
 }
 .bench-comparison h4 {
-  font-size: 13px;
+  font-size: 1rem;
   margin: 0;
 }
 .workshop-bending .bench-comparison-results .bench-results p {
@@ -495,11 +495,11 @@
   border-radius: var(--radius);
 }
 .study-transfer h3 {
-  font-size: 15px;
+  font-size: 1.153846rem;
   margin: 0 0 8px;
 }
 .study-transfer h4 {
-  font-size: 13px;
+  font-size: 1rem;
   margin: 0 0 8px;
 }
 .study-transfer-preview {
@@ -525,4 +525,23 @@
 }
 .workshop-bending .study-transfer-preview :is(p, summary) {
   color: var(--foreground);
+}
+.bend-editable {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.bend-save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: center;
+  padding-block: 0.7rem;
+}
+.bend-save p {
+  margin: 0;
+}
+.bend-save details {
+  flex-basis: 100%;
 }

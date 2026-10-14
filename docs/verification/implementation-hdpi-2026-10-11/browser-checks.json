@@ -1,0 +1,60 @@
+{
+  "passed": 26,
+  "checks": [
+    "standard typography uses the existing baseline",
+    "font at 100% follows the setting",
+    "4K view at 100% has no horizontal overflow",
+    "scene identity at 100% stays unchanged",
+    "font at 150% follows the setting",
+    "4K view at 150% has no horizontal overflow",
+    "scene identity at 150% stays unchanged",
+    "font at 200% follows the setting",
+    "4K view at 200% has no horizontal overflow",
+    "scene identity at 200% stays unchanged",
+    "cutting remains reachable at 200%",
+    "advanced menu is readable and reachable at 200%",
+    "advanced form remains usable at 200%",
+    "dossier is readable at 200%",
+    "compact window stacks the enlarged interface",
+    "compact dossier at 200% has no horizontal overflow",
+    "compact project title keeps a readable line width",
+    "resized dossier at 900px and 200% has no horizontal overflow",
+    "resized dossier at 1024px and 200% has no horizontal overflow",
+    "resized dossier at 1920px and 200% has no horizontal overflow",
+    "compact drawer keeps fields readable",
+    "drawer closes with Escape at 200%",
+    "display setting survives a reload",
+    "standard size is restored",
+    "storage refusal still applies the chosen size visibly",
+    "no browser error in HDPI scenarios"
+  ],
+  "measurements": [
+    {
+      "scale": 1,
+      "font": 13,
+      "viewport": {
+        "width": 3840,
+        "height": 2160
+      }
+    },
+    {
+      "scale": 1.5,
+      "font": 19.5,
+      "viewport": {
+        "width": 3840,
+        "height": 2160
+      }
+    },
+    {
+      "scale": 2,
+      "font": 26,
+      "viewport": {
+        "width": 3840,
+        "height": 2160
+      }
+    }
+  ],
+  "native": false,
+  "page_errors": [],
+  "scope": "actual App at 4K, scaling, compact drawer, advanced form, reload and denied preference write; read-only demonstration, no solver/export"
+}

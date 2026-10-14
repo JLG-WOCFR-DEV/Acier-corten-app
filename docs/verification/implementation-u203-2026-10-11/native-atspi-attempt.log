@@ -1,0 +1,7 @@
+font baseline control and glyph height 38 16
+scale option action 100 % 1
+requested native scale 100 control height 38
+scale option action 150 % 1
+requested native scale 150 control height 52
+scale option action 200 % 1
+requested native scale 200 control height 68

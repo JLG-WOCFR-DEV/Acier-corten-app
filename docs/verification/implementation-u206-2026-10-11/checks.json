@@ -1,0 +1,18 @@
+{
+  "task_status_counts": {
+    "verified": 20,
+    "planned": 32
+  },
+  "u206_verified": false,
+  "next_independent_task": "I3.01",
+  "human_session_performed": false,
+  "native_ui_walkthrough_performed": false,
+  "backend_assertions": 11,
+  "frontend_tests": 339,
+  "capture_count": 10,
+  "missing_evidence_or_report_links": [],
+  "estimates_unchanged": [
+    200,
+    326
+  ]
+}

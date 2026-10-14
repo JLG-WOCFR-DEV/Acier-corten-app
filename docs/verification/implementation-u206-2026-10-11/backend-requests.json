@@ -1,0 +1,45 @@
+[
+  {
+    "operation": "new_project",
+    "path": "/tmp/acier-u206-worker-u4f9n8nx/project",
+    "source": "/home/legoussejerome/dev/clones/Acier-corten-app/docs/verification/implementation-u206-2026-10-11/inputs/motif-a-relier.svg",
+    "settings": {
+      "panel_width_mm": 900,
+      "panel_height_mm": 1800,
+      "thickness_mm": 3
+    }
+  },
+  {
+    "operation": "analyze",
+    "path": "/tmp/acier-u206-worker-u4f9n8nx/project"
+  },
+  {
+    "operation": "export_cutting_package",
+    "path": "/tmp/acier-u206-worker-u4f9n8nx/project",
+    "destination": "/tmp/acier-u206-worker-u4f9n8nx/dossier-exercice.zip",
+    "expected_revision": "revision-dba19c5feb52",
+    "quantity": 2
+  },
+  {
+    "operation": "suggest_bridge",
+    "path": "/tmp/acier-u206-worker-u4f9n8nx/project",
+    "panel": 1,
+    "center": [
+      450,
+      900
+    ],
+    "expected_revision": "revision-dba19c5feb52"
+  },
+  {
+    "operation": "apply_correction",
+    "path": "/tmp/acier-u206-worker-u4f9n8nx/project",
+    "proposal": "proposal-6ba8b57a09bf"
+  },
+  {
+    "operation": "export_cutting_package",
+    "path": "/tmp/acier-u206-worker-u4f9n8nx/project",
+    "destination": "/tmp/acier-u206-worker-u4f9n8nx/dossier-exercice.zip",
+    "expected_revision": "revision-1a5389a4e3d2",
+    "quantity": 2
+  }
+]

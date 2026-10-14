@@ -1,0 +1,94 @@
+[
+  {
+    "operation": "doctor"
+  },
+  {
+    "operation": "list_drafts"
+  },
+  {
+    "operation": "open_project",
+    "path": "/tmp/acier-tools-inspector-m4l24ski/project"
+  },
+  {
+    "correction": "bridge",
+    "operation": "preview_correction",
+    "panel": 1,
+    "parameters": {
+      "amount_mm": 3,
+      "center": [
+        111,
+        150
+      ],
+      "end": [
+        10,
+        150
+      ],
+      "radius_mm": 30,
+      "start": [
+        111,
+        150
+      ],
+      "width_mm": 8
+    },
+    "path": "/tmp/acier-tools-inspector-m4l24ski/project"
+  },
+  {
+    "correction": "bridge",
+    "operation": "preview_correction",
+    "panel": 1,
+    "parameters": {
+      "amount_mm": 3,
+      "center": [
+        110,
+        150
+      ],
+      "end": [
+        10,
+        150
+      ],
+      "radius_mm": 30,
+      "start": [
+        110,
+        150
+      ],
+      "width_mm": 8
+    },
+    "path": "/tmp/acier-tools-inspector-m4l24ski/project"
+  },
+  {
+    "correction": "bridge",
+    "operation": "propose_correction",
+    "panel": 1,
+    "parameters": {
+      "amount_mm": 3,
+      "center": [
+        110,
+        150
+      ],
+      "end": [
+        10,
+        150
+      ],
+      "radius_mm": 30,
+      "start": [
+        110,
+        150
+      ],
+      "width_mm": 8
+    },
+    "path": "/tmp/acier-tools-inspector-m4l24ski/project"
+  },
+  {
+    "operation": "apply_correction",
+    "path": "/tmp/acier-tools-inspector-m4l24ski/project",
+    "proposal": "proposal-cf1a53957e8e"
+  },
+  {
+    "operation": "undo",
+    "path": "/tmp/acier-tools-inspector-m4l24ski/project"
+  },
+  {
+    "operation": "redo",
+    "path": "/tmp/acier-tools-inspector-m4l24ski/project"
+  }
+]

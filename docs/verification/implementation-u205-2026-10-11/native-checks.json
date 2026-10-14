@@ -1,0 +1,38 @@
+{
+  "passed": 22,
+  "checks": [
+    "native proof targets the owned Tauri app and bridge",
+    "native library offers existing import and manual idea separately",
+    "native material disclosure keeps its summary before its fields",
+    "native search and material changes do not mutate the original project",
+    "native use creates a distinct local motif copy with the chosen thickness",
+    "native library return preserves query and thickness",
+    "native idea starts without a connected generator claim",
+    "native prompt includes the actual selected project dimensions and thickness",
+    "native pending SVG check locks modal closure",
+    "native explicit SVG check uses the real Python parser and one connected metal piece",
+    "native editing invalidates a checked creation action",
+    "native refusal gives a human action with technical detail collapsed",
+    "native modal has one actionable refusal without a duplicate background alert",
+    "native generated project is a separate real local copy with the checked source",
+    "native creation keeps the original project intact",
+    "native generated copy is written only in owned temporary application data",
+    "native SVG creation sends one explicit write after its checks",
+    "native library and SVG path never launch a solver provider or export",
+    "native proof targets the owned Tauri app and bridge",
+    "HDPI 200 percent survives native restart",
+    "saved manual SVG survives restart with its full content",
+    "restart never restores a previous check as current"
+  ],
+  "identity": {
+    "href": "tauri://localhost",
+    "native": true,
+    "width": 2556,
+    "height": 1364
+  },
+  "native": true,
+  "solvers_run": false,
+  "scope": "owned Tauri/WebKit inspector with synthetic DOM events; real Effect/Python/parser/native filesystem; temporary project and app data; no clipboard modification or file dialogs",
+  "binary_sha256": "8a318308f128ae2708e3e8ccfae6ce72b36d6a2cf84a8d77d5dda16cb57bb7a6",
+  "native_preference_recovered": true
+}

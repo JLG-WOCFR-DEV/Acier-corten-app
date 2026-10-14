@@ -1,0 +1,27 @@
+{
+  "tasks": [
+    "U2.07"
+  ],
+  "state": "verified",
+  "verified_date": "2026-10-11",
+  "node_tests_passed": 324,
+  "new_display_scale_tests_passed": 2,
+  "browser_checks_passed": 26,
+  "native_checks_passed": 30,
+  "supplemental_journey_regression_checks_passed": 60,
+  "production_sources_checked": 134,
+  "worker_operations_checked": 56,
+  "binary_sha256": "1d45bb9caeaf8ca6b9b94f057084c905ccfa7a68db122523e2793f54244e5f6c",
+  "source_receipt_verified": true,
+  "native_preference_recovered": true,
+  "display_did_not_write_project_data": true,
+  "solvers_run": false,
+  "remote_ci_run": false,
+  "independent_agent_review_performed": false,
+  "limits": [
+    "Native validation on Linux x86_64 / XWayland, GDK_SCALE=1; Windows/macOS and OS import/export dialogs were not walked through.",
+    "Browser scenarios use a read-only demonstration; native scenarios use an isolated project and app data with actual Python analysis/previews.",
+    "No solver, paid generation, remote CI or independent agent review.",
+    "The 60 navigation regression checks were run before the final compact-title CSS adjustment; the final HDPI checks and native receipt include that adjustment."
+  ]
+}

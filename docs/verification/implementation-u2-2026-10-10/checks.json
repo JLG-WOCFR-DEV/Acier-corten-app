@@ -1,0 +1,27 @@
+{
+  "tasks": [
+    "U2.01",
+    "U2.02"
+  ],
+  "state": "verified",
+  "verified_date": "2026-10-11",
+  "node_tests_passed": 322,
+  "new_contract_and_copy_tests_passed": 8,
+  "rust_tests_passed": 20,
+  "native_checks_passed": 20,
+  "browser_checks_passed": 60,
+  "production_sources_checked": 132,
+  "worker_operations_checked": 56,
+  "binary_sha256": "0ceadf18c16c50505a7be96ed0626729ea647295d7624a7b3e88757bc837e379",
+  "source_receipt_verified": true,
+  "real_worker_snapshot_equal": true,
+  "solvers_run": false,
+  "remote_ci_run": false,
+  "independent_agent_review_performed": false,
+  "limits": [
+    "Native recipe uses isolated SVG project and app data, actual Tauri/Python analysis and copies; no OS import/export dialog walkthrough.",
+    "Browser recovery base is synthetic; archived demonstration data remains read-only.",
+    "Persistent reviews and a newly frozen dossier remain A4/D5; current export is for review/quotation.",
+    "Toolbar, shorter messages, library simplification and newly requested HDPI remain planned."
+  ]
+}

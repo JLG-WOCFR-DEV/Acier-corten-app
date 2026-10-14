@@ -1,36 +1,153 @@
-.study-preview-layout{flex:1;padding:16px;display:grid;gap:16px;min-width:0}
-.study-preview-info{min-width:0;padding:4px 8px;color:var(--text);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
-.study-preview-info:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
-.study-preview-info h1{font-size:26px;line-height:1.2;margin:0 0 8px;font-weight:550}
-.study-preview-info h2{font-size:15px;margin:20px 0 8px}
-.study-preview-info p{margin:10px 0}
-.study-preview-info summary{font-size:13px;line-height:1.5}
-.study-preview-dimensions{color:var(--text-secondary)}
-.study-preview-info .study-preview-values{grid-template-columns:minmax(0,1fr) auto;gap:12px 10px;font-size:13px;padding:16px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:18px 0}
-.study-preview-values dd{font-variant-numeric:tabular-nums;font-weight:600;color:var(--text);white-space:nowrap}
-.study-preview-scene{min-width:0}
-.study-preview .view3d-controls>div{flex-wrap:wrap}
-@media(min-width:900px) and (min-height:600px){
- .app.study-preview{height:100dvh;min-height:0;overflow:hidden}
- .study-preview-layout{grid-template-columns:260px minmax(0,1fr);min-height:0;overflow:hidden}
- .study-preview-info{overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
- .study-preview-scene{display:flex;min-height:0}
- .study-preview-scene .view3d{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overflow-x:hidden}
- .study-preview-scene .view3d>*{flex-shrink:0}
- .study-preview-scene .view3d-stats{display:none}
- .study-preview-scene .view3d-stage{flex:1;min-height:240px;height:auto;display:flex;flex-direction:column}
- .study-preview-scene .view3d-canvas{position:relative;inset:auto;flex:1;min-height:140px;order:1}
- .study-preview-scene .view3d-caption,.study-preview-scene .view3d-probe{position:static;max-width:none;flex-shrink:0;margin:0;border:0;border-radius:0;padding:5px 10px}
- .study-preview-scene .view3d-caption{order:0}
- .study-preview-scene .view3d-probe{order:2}
- .study-preview-scene .view3d-controls{padding:8px;gap:6px}
- .study-preview-scene .stress-legend{padding:8px 12px}
- .study-preview-scene .stress-legend>div:first-of-type{margin-top:6px}
- .study-preview-scene .stress-legend details{padding:4px 0 0;border:0}
- .study-preview-scene .view3d-advanced{padding:8px 12px}
+.study-preview-layout {
+  flex: 1;
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
 }
-@media(max-width:899px),(max-height:599px){
- .study-preview-layout{grid-template-columns:minmax(0,1fr)}
- .study-preview-info{padding:0}
- .study-preview-info .study-preview-values{max-width:420px}
+.study-preview-info {
+  min-width: 0;
+  padding: 4px 8px;
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.study-preview-info:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.study-preview-info h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  margin: 0 0 8px;
+  font-weight: 550;
+}
+.study-preview-info h2 {
+  font-size: 1.153846rem;
+  margin: 20px 0 8px;
+}
+.study-preview-info p {
+  margin: 10px 0;
+}
+.study-preview-info summary {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.study-preview-dimensions {
+  color: var(--text-secondary);
+}
+.study-preview-info .study-preview-values {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 10px;
+  font-size: 1rem;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin: 18px 0;
+}
+.study-preview-values dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+.study-preview-scene {
+  min-width: 0;
+}
+.study-preview .view3d-controls > div {
+  flex-wrap: wrap;
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .app.study-preview {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .study-preview-layout {
+    grid-template-columns: 260px minmax(0, 1fr);
+    min-height: 0;
+    overflow: hidden;
+  }
+  .study-preview-info {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  .study-preview-scene {
+    display: flex;
+    min-height: 0;
+  }
+  .study-preview-scene .view3d {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .study-preview-scene .view3d > * {
+    flex-shrink: 0;
+  }
+  .study-preview-scene .view3d-stats {
+    display: none;
+  }
+  .study-preview-scene .view3d-stage {
+    flex: 1;
+    min-height: 240px;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .study-preview-scene .view3d-canvas {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 140px;
+    order: 1;
+  }
+  .study-preview-scene .view3d-caption,
+  .study-preview-scene .view3d-probe {
+    position: static;
+    max-width: none;
+    flex-shrink: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    padding: 5px 10px;
+  }
+  .study-preview-scene .view3d-caption {
+    order: 0;
+  }
+  .study-preview-scene .view3d-probe {
+    order: 2;
+  }
+  .study-preview-scene .view3d-controls {
+    padding: 8px;
+    gap: 6px;
+  }
+  .study-preview-scene .stress-legend {
+    padding: 8px 12px;
+  }
+  .study-preview-scene .stress-legend > div:first-of-type {
+    margin-top: 6px;
+  }
+  .study-preview-scene .stress-legend details {
+    padding: 4px 0 0;
+    border: 0;
+  }
+  .study-preview-scene .view3d-advanced {
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 899px), (max-height: 599px) {
+  .study-preview-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .study-preview-info {
+    padding: 0;
+  }
+  .study-preview-info .study-preview-values {
+    max-width: 420px;
+  }
 }

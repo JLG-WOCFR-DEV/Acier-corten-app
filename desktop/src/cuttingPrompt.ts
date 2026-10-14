@@ -1,3 +1,4 @@
+import { findingMessage } from './journeyMessages.ts';
 import type {WorkshopProfile} from './workshopForm';
 
 export type CuttingSpec = {
@@ -91,8 +92,7 @@ export function checkedInputKey(svg:string,spec:CuttingSpec):string {
 }
 
 export function cuttingFindingTitle(code:string):string {
-  const titles:Record<string,string>={EMPTY:'Aucun métal',INVALID:'Contour invalide',DISCONNECTED_METAL:'Métal détaché',CLOSE_CUTS:'Découpes trop proches',SMALL_CUTOUT:'Ouverture étroite',EROSION_DISCONNECTION:'Pont étroit possible',EROSION_COLLAPSE:'Métal trop fin au contrôle',BORDER_INTERRUPTED:'Bordure interrompue',BRIEF_SETTINGS_CHANGED:'Brief à actualiser'};
-  return titles[code]??code;
+  return findingMessage(code).title;
 }
 
 export function cuttingEvidence(evidence:Record<string,unknown>):string {

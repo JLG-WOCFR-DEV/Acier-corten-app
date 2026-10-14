@@ -1,0 +1,7 @@
+Verified 2026-10-11: 339 Node tests, 138 browser checks (33 workflow, 60 navigation, 45 corrections), 22 native checks.
+138 sources and 56 operations accepted.
+Native receipt and implementation hashes coherent.
+Roadmap 20/52 verified, 32 planned, next U2.06; estimates 200–326h unchanged.
+Current evidence and documentation links valid.
+Native process and temporary data cleaned by owned recipe.
+No solver, paid provider, remote CI or independent agent review.

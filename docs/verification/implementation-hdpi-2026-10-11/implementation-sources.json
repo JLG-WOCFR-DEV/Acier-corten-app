@@ -1,0 +1,21 @@
+{
+  "sha256": {
+    "desktop/src/App.tsx": "b7c5bfad9930147d6d5f914c07476ffce236e5fe21d2b2047993b3603e990495",
+    "desktop/src/actionIcon.css": "12ee229408e986ee3b0e9522b1de54b4e5d9957a904824ebdba4204a9382b3bb",
+    "desktop/src/cuttingPrompt.css": "f900dc854f8ff100b484d15863f238741c4bba1707a0c205cc777146c66ca0cf",
+    "desktop/src/displayScale.ts": "bf4efc40d0c5f9ecc782667f37c49b99ba3fed4f8c3a5119aae4c71ac987a8bd",
+    "desktop/src/hooks/useDisplayScale.ts": "70d2f9cf7e0ce72b8b96c4bafac8f6be077c90aecf484e0a046239b0b9ec5386",
+    "desktop/src/localProjects.css": "34eeffb41256c6f04e82da8e3dcb0e6d8da6030b42b37cd41b1436513cd2f986",
+    "desktop/src/machineCapabilities.css": "133e9be82b6cfce1dffee5f1c53a2a71267da01673afc136c3d0fb4318e970cd",
+    "desktop/src/motifGallery.css": "ae4aaa47170301c0189868d5972b967ea2de60dfbc3ebedabd6227de1c2a7310",
+    "desktop/src/projectVariantDialog.css": "4e13bd8e625803c75a2400220c6099d2eeb27dd995089964b17b2c14824e7501",
+    "desktop/src/services/preferencesStore.ts": "5f37ef7f9a53621ebd97cee786e53d1b8668d1fdfa5492e3f9b2f2505d3a2494",
+    "desktop/src/studyPreview.css": "402cac49295407048f1c53b42e70812279f4d6029192224449fe5e13cf4d7a31",
+    "desktop/src/style.css": "9b5b2adba4b7d0942568ca8e0570f0771e6c6820fb9679456457e471f345ea0c",
+    "desktop/src/view3d.css": "07f712eefea10dc548642b0b17bb4490eff716a23e84be4a4468c4da9a5e6263",
+    "desktop/src/workbench.css": "b4a6be4228b131184c9f82ae8830df42d640b5637cee440d23d06c2b531ae91f",
+    "desktop/src/workshopBending.css": "521fb389e8822570912d75b90ecb14365ba42b37a8285eee967a329e513863d8",
+    "desktop/src/workshopProfile.css": "ebeb33619a1e27e2bf22d430164fa8cbd970aef5fef325da03ba201d7d5f7cec",
+    "desktop/tests/displayScale.test.mjs": "133a04e9edb88985ff0dc1abc6f2b5b5e511dff944ca73165f473da3e45c5495"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "sha256": {
+    "desktop/src/App.tsx": "0fcae1a6a387fede629784f33cc9aa33455924e1e5b55235cbec32fa789e1d1b",
+    "desktop/src/journeyContract.ts": "d1770163bc2bf5793a54b32f6913004dc4cebbc87c56a709372c3c57a9b585a2",
+    "desktop/src/views/DossierView.tsx": "75a38f41c4bc5c096fe61ac38f7c305e77af8dba5bb0683ea085027f3f1c4bd2",
+    "desktop/src/views/GeometryView.tsx": "64f4d99562e4671d1214e423f2e9e63136749f41a2653eb70f85711823ef9d9c",
+    "desktop/src/dossierDraft.ts": "8d5648f5fbbe47c8dc7d9fc890d856b488d4fefb528362410bd3fa6699704bd6",
+    "desktop/src/hooks/useDossierQuantity.ts": "41e24a16580b3ddae2f693de51d5d7d7a26362af4894aacc4883ff1ce6301118",
+    "desktop/src-tauri/Cargo.toml": "2e2cdca806bab05a124d046db7b0835c756684459a285eee64cd5e844f37a27f",
+    "desktop/src-tauri/src/main.rs": "872925a485ad65deb0e52bf45d20d00de70a89a0b044f7a8cda0ebf7665dbee6"
+  }
+}

@@ -1,0 +1,93 @@
+[
+  {
+    "operation": "doctor"
+  },
+  {
+    "operation": "list_drafts"
+  },
+  {
+    "operation": "open_project",
+    "path": "/tmp/acier-tools-inspector-l61ekwzv/project"
+  },
+  {
+    "operation": "list_drafts"
+  },
+  {
+    "motif": "atelier-ramures",
+    "operation": "create_motif_draft",
+    "options": {
+      "density_kg_m3": 7850,
+      "thickness_mm": 5
+    }
+  },
+  {
+    "operation": "list_drafts"
+  },
+  {
+    "operation": "check_generated_svg",
+    "spec": {
+      "border_mm": 20,
+      "bridge_mm": 8,
+      "height_mm": 300,
+      "hole_mm": 3,
+      "material": "Acier Corten — nuance à confirmer",
+      "process": "laser",
+      "supplier": "Oxymax (Bretagne)",
+      "thickness_mm": 3,
+      "tolerance_mm": 0.15,
+      "width_mm": 200
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"300mm\" viewBox=\"0 0 200 300\">\n  <title>Arbre relié à une bordure — exemple de contrôle, seuils atelier à confirmer</title>\n  <rect width=\"200\" height=\"300\" fill=\"black\"/>\n  <rect x=\"20\" y=\"20\" width=\"160\" height=\"260\" fill=\"white\"/>\n  <path fill=\"black\" fill-rule=\"evenodd\" d=\"M 94 280 L 106 280 L 106 185 L 170 105 L 158 97 L 106 160 L 106 110 L 143 62 L 132 54 L 106 88 L 106 40 L 94 40 L 94 88 L 68 54 L 57 62 L 94 110 L 94 160 L 42 97 L 30 105 L 94 185 Z\"/>\n</svg>\n"
+  },
+  {
+    "operation": "check_generated_svg",
+    "spec": {
+      "border_mm": 20,
+      "bridge_mm": 8,
+      "height_mm": 300,
+      "hole_mm": 3,
+      "material": "Acier Corten — nuance à confirmer",
+      "process": "laser",
+      "supplier": "Oxymax (Bretagne)",
+      "thickness_mm": 3,
+      "tolerance_mm": 0.15,
+      "width_mm": 200
+    },
+    "svg": "<svg>invalid</svg>"
+  },
+  {
+    "operation": "check_generated_svg",
+    "spec": {
+      "border_mm": 20,
+      "bridge_mm": 8,
+      "height_mm": 300,
+      "hole_mm": 3,
+      "material": "Acier Corten — nuance à confirmer",
+      "process": "laser",
+      "supplier": "Oxymax (Bretagne)",
+      "thickness_mm": 3,
+      "tolerance_mm": 0.15,
+      "width_mm": 200
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"300mm\" viewBox=\"0 0 200 300\">\n  <title>Arbre relié à une bordure — exemple de contrôle, seuils atelier à confirmer</title>\n  <rect width=\"200\" height=\"300\" fill=\"black\"/>\n  <rect x=\"20\" y=\"20\" width=\"160\" height=\"260\" fill=\"white\"/>\n  <path fill=\"black\" fill-rule=\"evenodd\" d=\"M 94 280 L 106 280 L 106 185 L 170 105 L 158 97 L 106 160 L 106 110 L 143 62 L 132 54 L 106 88 L 106 40 L 94 40 L 94 88 L 68 54 L 57 62 L 94 110 L 94 160 L 42 97 L 30 105 L 94 185 Z\"/>\n</svg>\n"
+  },
+  {
+    "description": "Un arbre de vie avec un tronc robuste et des branches arrondies, reliés à la bordure. Les feuilles font partie du métal continu, sans îlots détachés.",
+    "operation": "create_generated_svg_draft",
+    "prompt": "Conçois un motif vectoriel pour un panneau ajouré découpé au laser.\nMotif souhaité : Un arbre de vie avec un tronc robuste et des branches arrondies, reliés à la bordure. Les feuilles font partie du métal continu, sans îlots détachés.\n\nPARAMÈTRES DU BRIEF\n- Atelier cible : Oxymax (Bretagne). Ses règles chiffrées restent à confirmer ; ne leur attribue pas de valeurs sans source.\n- Un seul panneau, largeur 200 mm, hauteur 300 mm.\n- Matière : Acier Corten — nuance à confirmer. Épaisseur : 3 mm.\n- Largeur minimale des ponts de métal : 8 mm.\n- Largeur minimale des ouvertures : 3 mm.\n- Bordure extérieure pleine, continue sur les quatre côtés : 20 mm minimum.\n- Tolérance de discrétisation des courbes pour le contrôle : 0.15 mm. Ce n’est pas une tolérance de fabrication.\nCes seuils sont des exigences du brief, à faire confirmer par l’atelier pour cette matière et cette épaisseur ; ne les présente pas comme une norme universelle.\n\nCONCEPTION POUR LA DÉCOUPE\n- Noir = métal conservé ; blanc ou vide = matière retirée. Un fond blanc ne conserve aucun métal.\n- Conserve une seule pièce de métal connectée à la bordure : aucun îlot flottant, feuille isolée ou branche détachée. Pour un arbre, relie le tronc et toutes les branches et feuilles conservées entre eux et à la bordure par des ponts suffisamment larges.\n- Arrondis les transitions et évite les pointes, fentes fines et étranglements. Respecte les seuils en tout point, y compris entre deux évidements et entre un évidement et le bord.\n- Aucun contour ouvert, auto-intersection, doublon, contour tangent ou croisé. Pas de trait de coupe commun entre deux contours. Simplifie le motif si les détails empêchent de respecter ces contraintes.\n- Dessine les dimensions nominales ; n’applique aucune compensation du trait de coupe (kerf), sauf consigne explicite de l’atelier.\n\nFORMAT SVG ACCEPTÉ PAR L’APPLICATION\n- Fournis du code SVG vectoriel, pas une image raster ni une illustration seulement visuelle.\n- Racine : <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"300mm\" viewBox=\"0 0 200 300\">. Une unité de coordonnées = un mm ; aucun dessin hors de ce format.\n- Privilégie un chemin composé <path fill=\"black\" fill-rule=\"evenodd\" d=\"…\"/> : contour extérieur fermé, puis évidements fermés. Chaque sous-chemin finit explicitement par Z. Aucun chevauchement ambigu.\n- Les seuls autres éléments de dessin autorisés sont rect, circle, ellipse et polygon, remplis en noir ou blanc, ainsi que g. Les évidements blancs se placent après le métal noir.\n- Aucun stroke, texte, image, dégradé, transparence, CSS, masque, filtre, clipPath, use, script, lien externe ou SVG imbriqué. Convertis les traits en surfaces fermées.\n- Ne mets ni cote, légende, décor ni repère dans les surfaces du fichier.\n\nVÉRIFICATION ET LIVRAISON\nAvant de répondre, contrôle les dimensions, la connectivité du métal et les seuils du brief. Ne prétends pas avoir exécuté un contrôle géométrique ou obtenu une certification si tu ne l’as pas fait.\nRenvoie uniquement un document SVG complet, éventuellement dans un unique bloc de code svg, sans explication autour. Le fichier sera vérifié dans Acier Corten avant revue atelier ; le prompt seul ne valide ni la fabrication ni la résistance mécanique.",
+    "repair_disconnected": false,
+    "spec": {
+      "border_mm": 20,
+      "bridge_mm": 8,
+      "height_mm": 300,
+      "hole_mm": 3,
+      "material": "Acier Corten — nuance à confirmer",
+      "process": "laser",
+      "supplier": "Oxymax (Bretagne)",
+      "thickness_mm": 3,
+      "tolerance_mm": 0.15,
+      "width_mm": 200
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"300mm\" viewBox=\"0 0 200 300\">\n  <title>Arbre relié à une bordure — exemple de contrôle, seuils atelier à confirmer</title>\n  <rect width=\"200\" height=\"300\" fill=\"black\"/>\n  <rect x=\"20\" y=\"20\" width=\"160\" height=\"260\" fill=\"white\"/>\n  <path fill=\"black\" fill-rule=\"evenodd\" d=\"M 94 280 L 106 280 L 106 185 L 170 105 L 158 97 L 106 160 L 106 110 L 143 62 L 132 54 L 106 88 L 106 40 L 94 40 L 94 88 L 68 54 L 57 62 L 94 110 L 94 160 L 42 97 L 30 105 L 94 185 Z\"/>\n</svg>\n"
+  }
+]

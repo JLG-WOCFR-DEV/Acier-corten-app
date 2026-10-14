@@ -1,0 +1,24 @@
+   Compiling acier-corten-desktop v0.1.0 (/home/legoussejerome/dev/clones/Acier-corten-app/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.25s
+     Running unittests src/main.rs (desktop/src-tauri/target/debug/deps/acier_corten_desktop-0281556c208dd7a9)
+
+running 1 test
+test tests::coordinate_echo_keeps_the_exact_decimal_across_native_json ... FAILED
+
+failures:
+
+---- tests::coordinate_echo_keeps_the_exact_decimal_across_native_json stdout ----
+
+thread 'tests::coordinate_echo_keeps_the_exact_decimal_across_native_json' (1268668) panicked at src/main.rs:564:9:
+assertion `left == right` failed
+  left: 110.08264005969984
+ right: 110.08264005969986
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::coordinate_echo_keeps_the_exact_decimal_across_native_json
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--bin acier-corten-desktop`

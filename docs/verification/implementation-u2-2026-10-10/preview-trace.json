@@ -1,0 +1,275 @@
+{
+  "requests": [
+    {
+      "correction": "bridge",
+      "operation": "preview_correction",
+      "panel": 1,
+      "parameters": {
+        "amount_mm": 3,
+        "center": [
+          109.96884735202492,
+          150.00146852941464
+        ],
+        "end": [
+          49.96767178040322,
+          150.00146852941464
+        ],
+        "radius_mm": 30,
+        "start": [
+          109.96884735202492,
+          150.00146852941464
+        ],
+        "width_mm": 8
+      },
+      "path": "/tmp/acier-u202-native-xh_66qnc/project"
+    },
+    {
+      "correction": "bridge",
+      "operation": "preview_correction",
+      "panel": 1,
+      "parameters": {
+        "amount_mm": 3,
+        "center": [
+          109.96884735202492,
+          150.00146852941464
+        ],
+        "end": [
+          9.904190912831364,
+          150.00146852941464
+        ],
+        "radius_mm": 30,
+        "start": [
+          109.96884735202492,
+          150.00146852941464
+        ],
+        "width_mm": 8
+      },
+      "path": "/tmp/acier-u202-native-xh_66qnc/project"
+    }
+  ],
+  "responses": [
+    {
+      "schema_version": 1,
+      "purpose": "transient_preview_not_a_revision",
+      "base_revision": "revision-bd7ca837a8c2",
+      "change_metrics": {
+        "boundary_deviation_mm": 24.032328219596778,
+        "vertices_before": 12,
+        "vertices_after": 17,
+        "difference_fraction_of_metal": 0.007879451875277632
+      },
+      "panel": 1,
+      "operation": "bridge",
+      "parameters": {
+        "amount_mm": 3,
+        "center": [
+          109.96884735202492,
+          150.00146852941464
+        ],
+        "end": [
+          49.96767178040322,
+          150.00146852941464
+        ],
+        "radius_mm": 30,
+        "start": [
+          109.96884735202492,
+          150.00146852941464
+        ],
+        "width_mm": 8
+      },
+      "difference_area_mm2": 192.25862575677422,
+      "added_metal_mm2": 192.25862575677422,
+      "removed_metal_mm2": 0.0,
+      "before": {
+        "geometry_status": "rejected",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 24400.0,
+          "open_area_percent": 59.33333333333333,
+          "mass_kg": 0.57462,
+          "centroid_mm": [
+            100.0,
+            150.0
+          ],
+          "cut_length_mm": 2160.0,
+          "metal_components": 2,
+          "holes": 1,
+          "closed_cut_contours": 3
+        },
+        "findings": [
+          {
+            "code": "DISCONNECTED_METAL",
+            "severity": "error",
+            "message": "Morceau de m\u00e9tal d\u00e9tach\u00e9 : il ne fait pas partie d'une pi\u00e8ce continue.",
+            "evidence": {
+              "area_mm2": 6000.0
+            },
+            "position_mm": [
+              100.0,
+              150.0
+            ]
+          }
+        ],
+        "limitations": [
+          "Seuils de d\u00e9monstration non approuv\u00e9s par Oxymax.",
+          "Les distances entre contours et l'\u00e9rosion ne d\u00e9tectent pas toutes les faiblesses m\u00e9caniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre r\u00e9el d'amor\u00e7ages choisi par la FAO."
+        ]
+      },
+      "after": {
+        "geometry_status": "rejected",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 24592.258625756775,
+          "open_area_percent": 59.01290229040538,
+          "mass_kg": 0.579147690636572,
+          "centroid_mm": [
+            99.67152386878118,
+            150.00001148074483
+          ],
+          "cut_length_mm": 2208.0646564391936,
+          "metal_components": 2,
+          "holes": 1,
+          "closed_cut_contours": 3
+        },
+        "findings": [
+          {
+            "code": "DISCONNECTED_METAL",
+            "severity": "error",
+            "message": "Morceau de m\u00e9tal d\u00e9tach\u00e9 : il ne fait pas partie d'une pi\u00e8ce continue.",
+            "evidence": {
+              "area_mm2": 6192.258625756775
+            },
+            "position_mm": [
+              87.98383589020162,
+              150.00146852941464
+            ]
+          }
+        ],
+        "limitations": [
+          "Seuils de d\u00e9monstration non approuv\u00e9s par Oxymax.",
+          "Les distances entre contours et l'\u00e9rosion ne d\u00e9tectent pas toutes les faiblesses m\u00e9caniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre r\u00e9el d'amor\u00e7ages choisi par la FAO."
+        ]
+      },
+      "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"300mm\" viewBox=\"0 0 200 300\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,300.000000000 L 200.000000000,300.000000000 L 200.000000000,0.000000000 L 0.000000000,0.000000000 Z M 180.000000000,20.000000000 L 180.000000000,280.000000000 L 20.000000000,280.000000000 L 20.000000000,20.000000000 Z\"/><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 70.000000000,146.001468529 L 49.967671780,146.001468529 L 45.967671780,146.001468529 L 45.967671780,154.001468529 L 70.000000000,154.001468529 L 70.000000000,200.000000000 L 130.000000000,200.000000000 L 130.000000000,100.000000000 L 70.000000000,100.000000000 Z\"/></svg>",
+      "added_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"300mm\" viewBox=\"0 0 200 300\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 49.967671780,146.001468529 L 45.967671780,146.001468529 L 45.967671780,154.001468529 L 70.000000000,154.001468529 L 70.000000000,146.001468529 Z\"/></svg>",
+      "removed_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"300mm\" viewBox=\"0 0 200 300\"></svg>",
+      "persisted": false
+    },
+    {
+      "schema_version": 1,
+      "purpose": "transient_preview_not_a_revision",
+      "base_revision": "revision-bd7ca837a8c2",
+      "change_metrics": {
+        "boundary_deviation_mm": 2.842170943040401e-14,
+        "vertices_before": 12,
+        "vertices_after": 16,
+        "difference_fraction_of_metal": 0.01639344262295082
+      },
+      "panel": 1,
+      "operation": "bridge",
+      "parameters": {
+        "amount_mm": 3,
+        "center": [
+          109.96884735202492,
+          150.00146852941464
+        ],
+        "end": [
+          9.904190912831364,
+          150.00146852941464
+        ],
+        "radius_mm": 30,
+        "start": [
+          109.96884735202492,
+          150.00146852941464
+        ],
+        "width_mm": 8
+      },
+      "difference_area_mm2": 400.0,
+      "added_metal_mm2": 400.0,
+      "removed_metal_mm2": 0.0,
+      "before": {
+        "geometry_status": "rejected",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 24400.0,
+          "open_area_percent": 59.33333333333333,
+          "mass_kg": 0.57462,
+          "centroid_mm": [
+            100.0,
+            150.0
+          ],
+          "cut_length_mm": 2160.0,
+          "metal_components": 2,
+          "holes": 1,
+          "closed_cut_contours": 3
+        },
+        "findings": [
+          {
+            "code": "DISCONNECTED_METAL",
+            "severity": "error",
+            "message": "Morceau de m\u00e9tal d\u00e9tach\u00e9 : il ne fait pas partie d'une pi\u00e8ce continue.",
+            "evidence": {
+              "area_mm2": 6000.0
+            },
+            "position_mm": [
+              100.0,
+              150.0
+            ]
+          }
+        ],
+        "limitations": [
+          "Seuils de d\u00e9monstration non approuv\u00e9s par Oxymax.",
+          "Les distances entre contours et l'\u00e9rosion ne d\u00e9tectent pas toutes les faiblesses m\u00e9caniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre r\u00e9el d'amor\u00e7ages choisi par la FAO."
+        ]
+      },
+      "after": {
+        "geometry_status": "review_required",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 24800.0,
+          "open_area_percent": 58.666666666666664,
+          "mass_kg": 0.58404,
+          "centroid_mm": [
+            99.11290322580645,
+            150.00002368595827
+          ],
+          "cut_length_mm": 2244.0,
+          "metal_components": 1,
+          "holes": 1,
+          "closed_cut_contours": 2
+        },
+        "findings": [
+          {
+            "code": "EROSION_DISCONNECTION",
+            "severity": "warning",
+            "message": "L'\u00e9rosion du m\u00e9tal s\u00e9pare la pi\u00e8ce : pont \u00e9troit possible. Analyse heuristique.",
+            "evidence": {
+              "radius_mm": 4.0,
+              "components_after": 2
+            }
+          }
+        ],
+        "limitations": [
+          "Seuils de d\u00e9monstration non approuv\u00e9s par Oxymax.",
+          "Les distances entre contours et l'\u00e9rosion ne d\u00e9tectent pas toutes les faiblesses m\u00e9caniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre r\u00e9el d'amor\u00e7ages choisi par la FAO."
+        ]
+      },
+      "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"300mm\" viewBox=\"0 0 200 300\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,300.000000000 L 200.000000000,300.000000000 L 200.000000000,0.000000000 L 0.000000000,0.000000000 Z M 180.000000000,20.000000000 L 180.000000000,280.000000000 L 20.000000000,280.000000000 L 20.000000000,154.001468529 L 70.000000000,154.001468529 L 70.000000000,200.000000000 L 130.000000000,200.000000000 L 130.000000000,100.000000000 L 70.000000000,100.000000000 L 70.000000000,146.001468529 L 20.000000000,146.001468529 L 20.000000000,20.000000000 Z\"/></svg>",
+      "added_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"300mm\" viewBox=\"0 0 200 300\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 70.000000000,154.001468529 L 70.000000000,146.001468529 L 20.000000000,146.001468529 L 20.000000000,154.001468529 Z\"/></svg>",
+      "removed_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"300mm\" viewBox=\"0 0 200 300\"></svg>",
+      "persisted": false
+    }
+  ]
+}

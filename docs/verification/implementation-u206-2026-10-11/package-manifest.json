@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "kind": "CuttingReviewPackage",
+  "purpose": "review_and_quote_not_manufacturing_authorization",
+  "revision": "revision-1a5389a4e3d2",
+  "project_name": "motif-a-relier",
+  "supplier": "Atelier à renseigner",
+  "material": "Matière à confirmer",
+  "quantity_per_panel": 2,
+  "panels": [
+    {
+      "panel": 1,
+      "quantity": 2,
+      "width_mm": 900,
+      "height_mm": 1800,
+      "thickness_mm": 3,
+      "geometry_status": "review_required",
+      "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+      "metrics": {
+        "metal_area_mm2": 217986.2709349955,
+        "open_area_percent": 86.54405734969164,
+        "mass_kg": 5.133576680519145,
+        "centroid_mm": [
+          452.97715332571164,
+          900.0000000000056
+        ],
+        "cut_length_mm": 11762.44959821658,
+        "metal_components": 1,
+        "holes": 1,
+        "closed_cut_contours": 2
+      },
+      "findings": [
+        {
+          "code": "EROSION_DISCONNECTION",
+          "severity": "warning",
+          "message": "L'érosion du métal sépare la pièce : pont étroit possible. Analyse heuristique.",
+          "evidence": {
+            "radius_mm": 4.0,
+            "components_after": 2
+          }
+        }
+      ]
+    }
+  ],
+  "rereads": [
+    {
+      "panel": 1,
+      "svg": {
+        "passed": true,
+        "symmetric_difference_mm2": 0.0,
+        "boundary_deviation_mm": 0.0,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          1
+        ],
+        "topology_after": [
+          1,
+          1
+        ]
+      },
+      "dxf": {
+        "passed": true,
+        "symmetric_difference_mm2": 0.0,
+        "boundary_deviation_mm": 0.0,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          1
+        ],
+        "topology_after": [
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "workshop_status": "provisional",
+  "files": {
+    "geometry/panel-01.dxf": {
+      "sha256": "7873551950b43505a5ce3fe43341151fcd6349f2c6aeb46be1a82a94ec3331c9",
+      "bytes": 18013
+    },
+    "geometry/panel-01.svg": {
+      "sha256": "0263e94ac4d12cba9efc3c1261da59bd55b95307c3123edcb78269bbc0b96a16",
+      "bytes": 2390
+    },
+    "geometry/panel-01.wkt": {
+      "sha256": "3a9213f9c46640ddb01712afa864a7255edbbdd216a011b0d36d6627a22b07a8",
+      "bytes": 1911
+    },
+    "geometry/report.json": {
+      "sha256": "ecf9b97313ccad3bb7a5b4d3e800e0c0cb8f63cd2fd0218ffeae7a9e66783c53",
+      "bytes": 3073
+    },
+    "geometry/report.html": {
+      "sha256": "2c1969d0b9857bb92c118a660eb4923ae34858c77fd57f0964c6ac962a4a1b1c",
+      "bytes": 8837
+    },
+    "workshop-profile.json": {
+      "sha256": "d1a79fcc61cdb873bc48b02325cf0b639a793ad668b9d8636effe16c00b74551",
+      "bytes": 2390
+    },
+    "index.html": {
+      "sha256": "89b0ae951185df6c207c3da114a8fb4e442d4be38378dabd1eb122ebaee24227",
+      "bytes": 1793
+    }
+  }
+}

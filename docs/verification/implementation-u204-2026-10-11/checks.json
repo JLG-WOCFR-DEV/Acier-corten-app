@@ -1,0 +1,29 @@
+{
+  "tasks": [
+    "U2.04"
+  ],
+  "state": "verified",
+  "verified_date": "2026-10-11",
+  "node_tests_passed": 339,
+  "browser_message_checks_passed": 58,
+  "browser_correction_regression_checks_passed": 45,
+  "browser_navigation_regression_checks_passed": 60,
+  "browser_checks_passed": 163,
+  "native_checks_passed": 40,
+  "production_sources_checked": 138,
+  "worker_operations_checked": 56,
+  "binary_sha256": "3ee2479d6af282a08513087623a14d4d239a0b6544ff94c00df09196aafbb633",
+  "source_receipt_verified": true,
+  "native_failed_refresh_guard_verified": true,
+  "native_read_verification_no_write_replay": true,
+  "native_preference_recovered": true,
+  "solvers_run": false,
+  "remote_ci_run": false,
+  "independent_agent_review_performed": false,
+  "limits": [
+    "Native UI driven through the owned WebKit inspector with synthetic DOM events and real Tauri/Python/files; no OS pointer or file-dialog walkthrough.",
+    "Browser message diagnostics and panel states are explicit fixtures; the actual App is a read-only demo.",
+    "Navigation/correction regressions preceded the final legacy source-error message; final Node and native checks include it.",
+    "No solver, paid provider, remote CI or independent agent review; final user/platform matrix remains U2.06/Q7."
+  ]
+}

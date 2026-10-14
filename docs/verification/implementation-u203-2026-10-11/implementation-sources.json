@@ -1,0 +1,19 @@
+{
+  "sha256": {
+    "desktop/src/App.tsx": "e49eca0e9d8ebbd12b969c43450f737eb425a7889fbca5d76edd4fde6a3ff696",
+    "desktop/src/views/WorkbenchPreview.tsx": "7bfdb03c1d8a85f9e3a57a872d156258668969f47b5fec12d5ee90d9927a7963",
+    "desktop/src/views/GeometryView.tsx": "a3cb62cf494a044af68d9e386ba7a0f32062b25f426fac8bc1f3e1cb782b5ee2",
+    "desktop/src/CorrectionOverlay.tsx": "b788cdaa57ee8851b33b0ba62cfb433143683cc282333caab7acb1d0c8fddb45",
+    "desktop/src/DrawingCanvas.tsx": "cbf809ebd2a8ad543189034a4529af5552d31e8c23adde7da74ac2177b3ea241",
+    "desktop/src/DrawingToolbar.tsx": "a36d8c66d85c2bcbb968ea2e36d1f58f56b8fdd6298f951884b8163f90f8efd4",
+    "desktop/src/drawingTools.ts": "f384b51d22f457f68565f181658bda24206b3c3e251af31eacf378f393175d6c",
+    "desktop/src/drawingTools.css": "6b0ac55af1210269c5f22a0dfc1630144e5dd502d8e7d2a29ad23c896432b3d2",
+    "desktop/src/ActionIcon.tsx": "d4a3d6f453fd0c3cd9a8455ca2d15c5c6d7a94d35720e377007c4d8bfbb6288b",
+    "desktop/src/actionIcon.css": "5480cb830cd2960fce72fbab8ea869144ea60ff0a9556f0767f4bfae571e26ba",
+    "desktop/src/components/ui/dialog.tsx": "795b6dbd02ef5bc29a8444d2f0bfc14cc04d5ceae01eaac7614c5500b6cec1cb",
+    "desktop/src/components/ui/sheet.tsx": "82009f95e4c4240d52ac14d5368ef35a6cc0b58d28d4c5949952ae852769bde2",
+    "desktop/tests/drawingTools.test.mjs": "bdab9d537dd0c7036e6c56caf85b13bf67d8ec5c521f7bd58be997fffbdabaa1",
+    "desktop/tests/actionIcons.browser.mjs": "3cd9d0b23a5e2e5de71f7a2403069bcccf8808414dc4fc4a9caef2291684cd04",
+    "desktop/scripts/format.mjs": "fbf688bb8370c1af491a8f2408c9c5bd011a53542c7e8a4fa9a807a9f3162b37"
+  }
+}
