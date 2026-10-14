@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "FrozenCuttingPlan",
+  "purpose": "preindustrial_validated_by_user",
+  "source_manifest_sha256": "1ef6e6d57bf2d1e9e71d3d8c5fe010061dbd76b37e8161cb85676a067cadd893",
+  "revision": "revision-71c5ae3c0dd8",
+  "file": "/home/legoussejerome/dev/clones/Acier-corten-app/output/pdf/plan-panneaux-recette-v2.pdf",
+  "sha256": "9dbc2e6df33fbe64536bc14768c4e97865ec7f8f957d8a15f745ce26d9972ae9",
+  "panels": 3,
+  "pages": 3,
+  "views_per_panel": 2,
+  "unit": "mm",
+  "paper": "A4_landscape",
+  "scale_denominators": [
+    5.0,
+    5.0,
+    5.0
+  ],
+  "authorizes_export": false
+}

@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "kind": "SourceImportContract",
+  "original": {
+    "bytes": 132,
+    "path": "sources/original.svg",
+    "scope": "project",
+    "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+  },
+  "original_metadata": {
+    "declared_height": null,
+    "declared_width": null,
+    "format": "svg",
+    "height": 310.0,
+    "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+    "physical_size_from_file": null,
+    "status": "known",
+    "units": "svg_user_unit",
+    "viewport": [
+      0.0,
+      0.0,
+      620.0,
+      310.0
+    ],
+    "width": 620.0
+  },
+  "provenance": {
+    "kind": "imported",
+    "reference": "source.svg"
+  },
+  "input": {
+    "scope": "project",
+    "path": "sources/original.svg",
+    "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13",
+    "bytes": 132
+  },
+  "input_metadata": {
+    "status": "known",
+    "format": "svg",
+    "units": "svg_user_unit",
+    "width": 620.0,
+    "height": 310.0,
+    "viewport": [
+      0.0,
+      0.0,
+      620.0,
+      310.0
+    ],
+    "declared_width": null,
+    "declared_height": null,
+    "physical_size_from_file": null,
+    "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+  },
+  "input_version": {
+    "original_name": "source.svg",
+    "path": "sources/original.svg",
+    "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+  },
+  "normalized": {
+    "scope": "revision",
+    "path": "source-candidate.svg",
+    "sha256": "bce586e845bc06f625b6a5c2acfe4ae8020e841746bb3bc53522c0ca09622da2",
+    "bytes": 369
+  },
+  "candidate": {
+    "scope": "revision",
+    "path": "source-candidate.svg",
+    "sha256": "bce586e845bc06f625b6a5c2acfe4ae8020e841746bb3bc53522c0ca09622da2",
+    "bytes": 369
+  },
+  "physical": {
+    "units": "mm",
+    "width_mm": 620,
+    "height_mm": 310,
+    "panel_width_mm": 200,
+    "panels": 3,
+    "gap_mm": 10
+  },
+  "physical_mapping": {
+    "matrix": [
+      1.0,
+      0,
+      0,
+      1.0,
+      -0.0,
+      -0.0
+    ],
+    "inverse": [
+      1.0,
+      0,
+      0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    "mm_per_unit": 1.0
+  },
+  "preprocessing": [],
+  "panel_windows": [
+    {
+      "panel": 1,
+      "bounds_mm": [
+        0,
+        0,
+        200,
+        310
+      ],
+      "to_panel": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "to_composition": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "panel": 2,
+      "bounds_mm": [
+        210,
+        0,
+        410,
+        310
+      ],
+      "to_panel": [
+        1,
+        0,
+        0,
+        1,
+        -210,
+        0
+      ],
+      "to_composition": [
+        1,
+        0,
+        0,
+        1,
+        210,
+        0
+      ]
+    },
+    {
+      "panel": 3,
+      "bounds_mm": [
+        420,
+        0,
+        620,
+        310
+      ],
+      "to_panel": [
+        1,
+        0,
+        0,
+        1,
+        -420,
+        0
+      ],
+      "to_composition": [
+        1,
+        0,
+        0,
+        1,
+        420,
+        0
+      ]
+    }
+  ],
+  "gap_policy": "remove_from_master",
+  "gap_recovery": "candidate",
+  "context_sha256": "389ba806c379080526053870f095cf4a83383d28663bffb7fc94f88665972233",
+  "sha256": "09e8931441f174b499aec4985911714f7702cf244673151d0f33f5cd4fd8f0d4"
+}

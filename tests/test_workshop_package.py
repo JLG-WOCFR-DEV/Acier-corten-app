@@ -1,0 +1,300 @@
+"""Autonomous ZIPs from real disposable projects; local declared decisions only."""
+
+import json
+from pathlib import Path
+import shutil
+import stat
+import zipfile
+import pytest
+from oxypanel import workshop_package as package, cutting_package, frozen_pieces as frozen, projects
+from oxypanel import dossier_inputs, dossier_choices, dossier_review
+from oxypanel.desktop_worker import dispatch
+from oxypanel.mechanical_case import file_digest
+from oxypanel.model import InputError, FutureSchema
+from test_frozen_pieces import root as root, freeze, folder, update_file
+from test_dossier_review import prepare, examine_all, expected
+from test_dossier_inputs import bending
+
+
+def frozen_source(root, bend=False):
+    if not bend:
+        snapshot = freeze(root)
+    else:
+        prepare(root)
+        c = dossier_choices.describe(projects.load(root)[1])
+        c["choices"]["pieces"][0]["bending_required"] = True
+        dossier_choices.save(root, c["etag"], c["choices"])
+        d = dossier_inputs.describe(root)
+        d["inputs"]["bending"] = [bending(root)]
+        d["inputs"]["bending"][0]["study"]["toolSource"] = '<script>alert("test")</script>'
+        dossier_inputs.save(root, d["etag"], d["inputs"])
+        review = examine_all(root)
+        dossier_review.accept(root, *expected(review))
+        offer = frozen.preparation(root)
+        snapshot = frozen.freeze(root, offer["revision"], offer["approval_sha256"])
+    ref = snapshot["project"]["frozen_pieces"][-1]
+    return folder(root, snapshot), ref
+
+
+def exported(root, tmp_path, bend=False):
+    directory, ref = frozen_source(root, bend)
+    result = package.export(directory, ref["manifest_sha256"], str(tmp_path / "workshop.zip"))
+    return directory, ref, result
+
+
+def repack(path, change, rehash=False):
+    with zipfile.ZipFile(path) as archive:
+        files = {n: archive.read(n) for n in archive.namelist()}
+    manifest = json.loads(files.pop("manifest.json"))
+    change(manifest, files)
+    if rehash:
+        manifest["files"] = {n: {"bytes": len(v), "sha256": package.sha(v)} for n, v in files.items()}
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, value in files.items():
+            archive.writestr(name, value)
+        archive.writestr("manifest.json", cutting_package.encoded(manifest))
+
+
+def test_zip_moves_without_the_project_and_keeps_exact_cutting_bytes_and_decisions(root, tmp_path):
+    directory, ref, result = exported(root, tmp_path)
+    before = {str(p.relative_to(directory)): file_digest(p) for p in directory.rglob("*") if p.is_file()}
+    with zipfile.ZipFile(result["file"]) as archive:
+        for panel in range(1, 4):
+            for suffix in ("svg", "dxf", "wkt"):
+                name = f"geometry/panel-{panel:02d}.{suffix}"
+                assert archive.read("frozen/" + name) == (directory / name).read_bytes()
+        assert archive.read("reviews.json") == (directory / "reviews.json").read_bytes()
+        assert archive.read("plan.pdf").startswith(b"%PDF-")
+        assert not any(n.startswith("bending/") for n in archive.namelist())
+    again = package.export(directory, ref["manifest_sha256"], str(tmp_path / "again.zip"))
+    assert again["sha256"] == result["sha256"]
+    assert before == {str(p.relative_to(directory)): file_digest(p) for p in directory.rglob("*") if p.is_file()}
+    moved = tmp_path / "moved.zip"
+    Path(result["file"]).rename(moved)
+    root.rename(tmp_path / "hidden-project")
+    shown = dispatch(
+        {"operation": "inspect_workshop_package", "file": str(moved), "expected_archive_sha256": result["sha256"]}
+    )
+    assert shown == {**result, "file": str(moved)}
+    assert shown["pages"] == shown["panels"] == 3 and shown["quantities_by_panel"] == [2, 2, 2]
+    assert not shown["authorizes_export"] and shown["archive_verified"]
+    assert cutting_package.inspect_package(moved)["purpose"] == frozen.PURPOSE
+
+
+def test_required_bending_sheet_is_bound_to_the_approved_input_and_escaped(root, tmp_path):
+    directory, _, result = exported(root, tmp_path, True)
+    assert result["bending_panels"] == [1]
+    manifest = package.inspect_manifest(result["file"])
+    with zipfile.ZipFile(result["file"]) as archive:
+        sheet = archive.read("bending/panel-01.html").decode()
+        assert "Position (mm)" in sheet and "Angle déclaré" in sheet and "90" in sheet
+        assert "&lt;script&gt;" in sheet and "<script>" not in sheet
+        assert "unknown" not in sheet and "Vertical" in sheet and "À renseigner" in sheet
+        assert "aucun développé" in sheet
+    data = json.loads((directory / "inputs.json").read_text())
+    row = data["dossier"]["inputs"]["bending"][0]
+    assert manifest["bending"][0]["input_sha256"] == package.digest(row)
+    update_file(
+        directory,
+        "inputs.json",
+        lambda b: cutting_package.encoded(
+            {
+                **json.loads(b),
+                "dossier": {
+                    **json.loads(b)["dossier"],
+                    "inputs": {
+                        **json.loads(b)["dossier"]["inputs"],
+                        "bending": [{**row, "spec": {**row["spec"], "angleDeg": 45}}],
+                    },
+                },
+            }
+        ),
+    )
+    with pytest.raises(InputError, match="Pliage différent"):
+        frozen.inspect(directory)
+
+
+@pytest.mark.parametrize("name", ["plan.pdf", "provenance.json", "workshop-profile.json", "reviews.json", "index.html"])
+def test_derived_files_cannot_be_substituted_even_after_inventory_is_rehashed(root, tmp_path, name):
+    _, _, result = exported(root, tmp_path)
+    repack(result["file"], lambda m, f: f.__setitem__(name, f[name] + b"\nreplacement"), True)
+    with pytest.raises(InputError):
+        package.inspect(result["file"])
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["missing", "corrupt", "extra_file", "quantity", "plan_binding", "purpose", "future", "kind", "extra_field"],
+)
+def test_archive_inventory_relations_and_future_contracts_are_strict(root, tmp_path, change):
+    _, _, result = exported(root, tmp_path)
+
+    def edit(m, files):
+        if change == "missing":
+            files.pop("frozen/geometry/panel-02.dxf")
+        if change == "corrupt":
+            files["frozen/geometry/panel-01.svg"] += b"corrupt"
+        if change == "extra_file":
+            files["unexpected.txt"] = b"unexpected"
+        if change == "quantity":
+            m["quantities_by_panel"][0] = 7
+        if change == "plan_binding":
+            m["plan"]["source_manifest_sha256"] = "0" * 64
+        if change == "purpose":
+            m["purpose"] = "future_purpose"
+        if change == "future":
+            m["schema_version"] = 3
+        if change == "kind":
+            m["kind"] = "FuturePackage"
+        if change == "extra_field":
+            m["sent_confirmed"] = True
+
+    repack(result["file"], edit, change in ("extra_file", "corrupt"))
+    before = Path(result["file"]).read_bytes()
+    with pytest.raises(FutureSchema if change == "future" else InputError):
+        cutting_package.inspect_package(result["file"])
+    assert Path(result["file"]).read_bytes() == before
+
+
+def test_bending_sheet_missing_or_rehashed_replacement_is_rejected(root, tmp_path):
+    _, _, result = exported(root, tmp_path, True)
+    repack(result["file"], lambda m, f: f.__setitem__("bending/panel-01.html", b"other sheet"), True)
+    with pytest.raises(InputError):
+        package.inspect(result["file"])
+    repack(result["file"], lambda m, f: f.pop("bending/panel-01.html"), True)
+    with pytest.raises(InputError):
+        package.inspect(result["file"])
+
+
+@pytest.mark.parametrize("mode", ["duplicate", "traversal", "link", "drive"])
+def test_unsafe_zip_entries_are_rejected_without_extraction(root, tmp_path, mode):
+    _, _, result = exported(root, tmp_path)
+    with zipfile.ZipFile(result["file"], "a") as archive:
+        if mode == "duplicate":
+            with pytest.warns(UserWarning):
+                archive.writestr("plan.pdf", b"duplicate")
+        elif mode == "traversal":
+            archive.writestr("../escaped.txt", b"bad")
+        elif mode == "drive":
+            archive.writestr("C:/escaped.txt", b"bad")
+        else:
+            entry = zipfile.ZipInfo("link")
+            entry.external_attr = (stat.S_IFLNK | 0o777) << 16
+            archive.writestr(entry, "outside")
+    with pytest.raises(InputError):
+        package.inspect(result["file"])
+    assert not (tmp_path.parent / "escaped.txt").exists()
+
+
+def test_pinned_source_and_output_races_preserve_existing_files(root, tmp_path, monkeypatch):
+    directory, ref = frozen_source(root)
+    with pytest.raises(InputError):
+        package.export(directory, "0" * 64, str(tmp_path / "wrong.zip"))
+    destination = tmp_path / "race.zip"
+    link = package.os.link
+
+    def race(a, b):
+        if Path(b) == destination:
+            destination.write_bytes(b"other writer")
+            raise FileExistsError("race")
+        return link(a, b)
+
+    monkeypatch.setattr(package.os, "link", race)
+    with pytest.raises(InputError):
+        package.export(directory, ref["manifest_sha256"], str(destination))
+    assert destination.read_bytes() == b"other writer" and not list(tmp_path.glob(".acier-package-*"))
+    existing = tmp_path / "existing.zip"
+    existing.write_bytes(b"original")
+    with pytest.raises(InputError):
+        package.export(directory, ref["manifest_sha256"], str(existing))
+    assert existing.read_bytes() == b"original"
+    symlink = tmp_path / "link.zip"
+    symlink.symlink_to(tmp_path / "absent.zip")
+    with pytest.raises(InputError):
+        package.export(directory, ref["manifest_sha256"], str(symlink))
+    assert symlink.is_symlink() and not symlink.exists()
+
+
+def test_capture_checks_bytes_replaced_after_initial_inspection(root, tmp_path, monkeypatch):
+    directory, ref = frozen_source(root)
+    initial = package.frozen.inspect
+
+    def changed(*args):
+        result = initial(*args)
+        (directory / "geometry/panel-01.svg").write_bytes(b"changed")
+        return result
+
+    monkeypatch.setattr(package.frozen, "inspect", changed)
+    with pytest.raises(InputError):
+        package.export(directory, ref["manifest_sha256"], str(tmp_path / "race.zip"))
+    assert not (tmp_path / "race.zip").exists()
+
+
+def test_historical_copy_can_be_packaged_without_reactivating_reviews(root, tmp_path):
+    directory, ref = frozen_source(root)
+    copied = tmp_path / "frozen-copy"
+    shutil.copytree(directory, copied)
+    projects.save(root, projects.load(root)[1], force_revoke=True)
+    result = package.export(copied, ref["manifest_sha256"], str(tmp_path / "historical.zip"))
+    with pytest.raises(InputError):
+        package.inspect(result["file"], "0" * 64)
+    assert frozen.preparation(root)["state"] == "blocked"
+    assert package.inspect(result["file"])["frozen_manifest_sha256"] == ref["manifest_sha256"]
+
+
+@pytest.mark.parametrize("study", [False, True])
+def test_selected_reports_and_their_inputs_remain_inspectable_in_the_zip(tmp_path, monkeypatch, study):
+    from test_project_comparison import calculate
+    from test_dossier_review import selected_report
+
+    root = calculate(tmp_path, monkeypatch, study=study)
+    prepare(root)
+    selected_report(root)
+    dossier_review.accept(root, *expected(examine_all(root)))
+    offer = frozen.preparation(root)
+    snapshot = frozen.freeze(root, offer["revision"], offer["approval_sha256"])
+    directory = folder(root, snapshot)
+    ref = snapshot["project"]["frozen_pieces"][-1]
+    result = package.export(directory, ref["manifest_sha256"], str(tmp_path / "reports.zip"))
+    record = projects.load(root)[1]["history"][-1]
+    with zipfile.ZipFile(result["file"]) as archive:
+        name = f"reports/{record['id']}/result/{'study.json' if study else 'run.json'}"
+        assert archive.read("frozen/" + name) == (directory / name).read_bytes()
+        assert json.loads(archive.read("provenance.json"))["reports"][0]["run_id"] == record["id"]
+    root.rename(tmp_path / "unavailable")
+    assert package.inspect(result["file"], result["sha256"])["archive_verified"]
+
+
+def test_inspection_returns_the_digest_of_captured_archive_bytes_when_the_path_is_replaced(root, tmp_path, monkeypatch):
+    _, _, result = exported(root, tmp_path)
+    original = package.zipfile.ZipFile
+
+    def replace(stream, *args, **kwargs):
+        opened = original(stream, *args, **kwargs)
+        if isinstance(stream, package.io.BytesIO):
+            Path(result["file"]).write_bytes(b"replaced during inspection")
+        return opened
+
+    monkeypatch.setattr(package.zipfile, "ZipFile", replace)
+    shown = package.inspect(result["file"], result["sha256"])
+    assert shown["sha256"] == result["sha256"] and file_digest(result["file"]) != shown["sha256"]
+
+
+def test_duplicate_json_header_is_rejected_even_if_its_last_value_is_valid(root, tmp_path):
+    _, _, result = exported(root, tmp_path)
+    with zipfile.ZipFile(result["file"]) as archive:
+        files = {n: archive.read(n) for n in archive.namelist()}
+    files["manifest.json"] = b'{"schema_version":2,' + files["manifest.json"][1:]
+    with zipfile.ZipFile(result["file"], "w") as archive:
+        for name, value in files.items():
+            archive.writestr(name, value)
+    with pytest.raises(InputError):
+        package.inspect(result["file"])
+
+
+def test_archive_cannot_add_annotations_or_other_files_to_its_frozen_source(root):
+    directory, ref = frozen_source(root)
+    with pytest.raises(InputError):
+        package.export(directory, ref["manifest_sha256"], str(directory / "dossier.zip"))
+    assert not (directory / "dossier.zip").exists()
+    assert frozen.inspect(directory, ref["manifest_sha256"])["panels"] == 3

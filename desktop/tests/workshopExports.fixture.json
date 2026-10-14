@@ -1,0 +1,4369 @@
+{
+  "prepareRequest": {
+    "operation": "prepare_workshop_export",
+    "path": "/tmp/acier-export-fixture-dvbtqo2w/project",
+    "frozen_id": "frozen-4441e73001c247dbbdafb5a99da3e462",
+    "expected_manifest_sha256": "7ab278ade041c3262c69769ceaacccd92806e963ddae74ee8a0e0a91f6ecef67"
+  },
+  "prepared": {
+    "path": "/tmp/acier-export-fixture-dvbtqo2w/project",
+    "project": {
+      "active_revision": "revision-140bfe0bd305",
+      "created_utc": "2026-10-13T19:26:37.660006+00:00",
+      "cutting_review_history": [
+        {
+          "context_sha256": "86d0c853bce675fdb3d55d8ce2e5bab45bb54c3738f1c7cb8dcd9c1ee1d498ba",
+          "decision": {
+            "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+            "authorizes_export": false,
+            "created_utc": "2026-10-13T19:26:38.156131+00:00",
+            "status": "accepted"
+          },
+          "epoch": 2,
+          "examined": [
+            "panel:1",
+            "panel:2",
+            "panel:3"
+          ],
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "kind": "CuttingReview",
+          "matrix_version": 1,
+          "publication_sequence": 19,
+          "schema_version": 1
+        }
+      ],
+      "dirty": false,
+      "dossier": {
+        "bending": [],
+        "imports": [],
+        "kind": "DossierInputs",
+        "quantities": {
+          "panel_count": 3,
+          "unit": "piece",
+          "values": [
+            2,
+            2,
+            2
+          ]
+        },
+        "schema_version": 1
+      },
+      "dossier_review_choices": {
+        "kind": "DossierReviewChoices",
+        "panel_count": 3,
+        "pieces": [
+          {
+            "bending_required": false,
+            "panel": 1,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 2,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 3,
+            "selected_report_id": null
+          }
+        ],
+        "schema_version": 1
+      },
+      "dossier_review_history": [
+        {
+          "context_sha256": "8fafd2e1055f811781f784be4b70a6c493619ac15100c22ca619a2ebf06f2caa",
+          "decision": {
+            "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+            "authorizes_export": false,
+            "created_utc": "2026-10-13T19:26:39.468887+00:00",
+            "status": "accepted"
+          },
+          "epoch": 5,
+          "examined": [
+            "cutting",
+            "piece:1",
+            "piece:2",
+            "piece:3",
+            "material",
+            "workshop",
+            "choices"
+          ],
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "kind": "DossierReview",
+          "matrix_version": 2,
+          "publication_sequence": 35,
+          "schema_version": 1
+        }
+      ],
+      "frozen_pieces": [
+        {
+          "approval_sha256": "4363e386f92b79713487c86fb4829e68ae70c824bfb35efaca3ad831ceb0dd54",
+          "authorizes_export": false,
+          "created_utc": "2026-10-13T19:26:39.853490+00:00",
+          "directory": "frozen-pieces/frozen-4441e73001c247dbbdafb5a99da3e462",
+          "id": "frozen-4441e73001c247dbbdafb5a99da3e462",
+          "kind": "FrozenWorkshopPiecesReference",
+          "manifest_sha256": "7ab278ade041c3262c69769ceaacccd92806e963ddae74ee8a0e0a91f6ecef67",
+          "purpose": "preindustrial_validated_by_user",
+          "revision": "revision-140bfe0bd305",
+          "schema_version": 1
+        }
+      ],
+      "history": [],
+      "import_origin": {
+        "kind": "ImportOrigin",
+        "metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 310.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "width": 620.0
+        },
+        "original": {
+          "bytes": 132,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "source.svg"
+        },
+        "schema_version": 1,
+        "sha256": "2dd9ecd32a0e11efc77c9333c30dd5b3042bc7f2e6bd28294b4a11c2c01fdb2c"
+      },
+      "kind": "AcierCortenProject",
+      "mechanical": {
+        "loads": {
+          "application": "unspecified",
+          "cycles": null,
+          "gravity_m_s2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pressure_MPa": 1e-05
+        },
+        "material": {
+          "E_MPa": 210000.0,
+          "density_kg_m3": 7850,
+          "name": "Acier élastique générique expérimental",
+          "poisson": 0.3,
+          "qualification": "experimental",
+          "yield_strength_MPa": null,
+          "yield_strength_source": null,
+          "yield_thickness_max_mm": null,
+          "yield_thickness_min_mm": null
+        },
+        "mesh": {
+          "algorithm": 6,
+          "levels": 3,
+          "local_size_mm": null,
+          "max_levels": 4,
+          "max_triangles": 200000,
+          "refine_distance_mm": 20.0,
+          "size_mm": 50,
+          "timeout_seconds": 120.0
+        },
+        "resources": {
+          "cpus": 2.0,
+          "memory_mb": 3072,
+          "timeout_seconds": 360.0
+        },
+        "support": "clamped_perimeter"
+      },
+      "name": "source",
+      "raster": {
+        "invert": false,
+        "threshold": 128
+      },
+      "review_actions": [
+        {
+          "action": "author",
+          "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+          "authorizes_export": false,
+          "created_utc": "2026-10-13T19:26:38.156219+00:00",
+          "declared_name": "Auteur de recette",
+          "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+          "kind": "ReviewAction",
+          "publication_sequence": 19,
+          "record_sha256": "efe55e95cfc4d76511e6db6b08ee86450a84b64d8bf83155bce6a0c6bbee5f86",
+          "require_second_reviewer": false,
+          "schema_version": 1,
+          "scope": "cutting"
+        },
+        {
+          "action": "author",
+          "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+          "authorizes_export": false,
+          "created_utc": "2026-10-13T19:26:39.469014+00:00",
+          "declared_name": "Auteur de recette",
+          "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+          "kind": "ReviewAction",
+          "publication_sequence": 35,
+          "record_sha256": "b75010ff5bd40dbd50460e2f66af24c9612c6923a40bcf2558aa6e684f493326",
+          "require_second_reviewer": false,
+          "schema_version": 1,
+          "scope": "dossier"
+        }
+      ],
+      "review_journal": {
+        "epochs": {
+          "cutting": 2,
+          "dossier": 5
+        },
+        "intent_sequence": 41,
+        "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+        "kind": "ReviewJournalBinding",
+        "schema_version": 1,
+        "transaction_id": "tx-8596ccd48fb64b8ca49bf6f17b1ca913"
+      },
+      "review_people": {
+        "active_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewPeople",
+        "people": [
+          {
+            "created_utc": "2026-10-13T19:26:37.746028+00:00",
+            "id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+            "name": "Auteur de recette"
+          }
+        ],
+        "require_second_reviewer": false,
+        "schema_version": 1
+      },
+      "revisions": [
+        {
+          "created_utc": "2026-10-13T19:26:37.713930+00:00",
+          "directory": "revisions/revision-140bfe0bd305",
+          "id": "revision-140bfe0bd305",
+          "raster": {
+            "invert": false,
+            "threshold": 128
+          },
+          "report_sha256": "4f01c56186193b010802c3e69d4733f6bc65f8ebb40304260a8b93b7a5a9c7f2",
+          "settings": {
+            "density_kg_m3": 7850,
+            "gap_mm": 10,
+            "hole_alert_mm": 3,
+            "ligament_alert_mm": 8,
+            "panel_height_mm": 310,
+            "panel_width_mm": 200,
+            "panels": 3,
+            "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+            "thickness_mm": 3,
+            "tolerance_mm": 0.15
+          },
+          "source_sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        }
+      ],
+      "schema_version": 1,
+      "settings": {
+        "density_kg_m3": 7850,
+        "gap_mm": 10,
+        "hole_alert_mm": 3,
+        "ligament_alert_mm": 8,
+        "panel_height_mm": 310,
+        "panel_width_mm": 200,
+        "panels": 3,
+        "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+        "thickness_mm": 3,
+        "tolerance_mm": 0.15
+      },
+      "source": {
+        "original_name": "source.svg",
+        "path": "sources/original.svg",
+        "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+      },
+      "updated_utc": "2026-10-13T19:26:40.606865+00:00",
+      "workshop_exports": [
+        {
+          "approval_sha256": "4363e386f92b79713487c86fb4829e68ae70c824bfb35efaca3ad831ceb0dd54",
+          "archive_sha256": "7763837944c648dc09c42d0c19c29f702fa706dcbb210d6e0f39ab60c488cb03",
+          "cancelled_utc": null,
+          "context": {
+            "decisions_sha256": "5384a24dc309f03862263290f287822f860e8f004c963e29e3a11ce34f557200",
+            "epochs": {
+              "cutting": 2,
+              "dossier": 5
+            },
+            "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+            "profile_sha256": "18e39d647159fa18d6e6d76ae1ef0499ffb945f99db6d613f086642ebea8c392",
+            "relevance_sha256": "c0e3303dabcd8c6ea5f41a1d459e15c4dce8328c046d310448d27fb5625e4479"
+          },
+          "created_utc": "2026-10-13T19:26:40.276385+00:00",
+          "destination": null,
+          "destination_identity": null,
+          "directory": "workshop-exports/export-af62dc594a544b6881b1f3ce4c5a738d",
+          "frozen_id": "frozen-4441e73001c247dbbdafb5a99da3e462",
+          "frozen_manifest_sha256": "7ab278ade041c3262c69769ceaacccd92806e963ddae74ee8a0e0a91f6ecef67",
+          "id": "export-af62dc594a544b6881b1f3ce4c5a738d",
+          "kind": "WorkshopExport",
+          "prepare_request_id": null,
+          "prepared_utc": "2026-10-13T19:26:40.583565+00:00",
+          "publication_token": null,
+          "published_utc": null,
+          "purpose": "preindustrial_validated_by_user",
+          "revision": "revision-140bfe0bd305",
+          "schema_version": 1,
+          "state": "prepared"
+        }
+      ]
+    },
+    "panels": [
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 60400.0,
+          "open_area_percent": 2.580645161290318,
+          "mass_kg": 1.42242,
+          "centroid_mm": [
+            101.32450331125828,
+            157.7814569536424
+          ],
+          "cut_length_mm": 1180.0,
+          "metal_components": 1,
+          "holes": 1,
+          "closed_cut_contours": 2
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 1,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            1
+          ],
+          "topology_after": [
+            1,
+            1
+          ]
+        },
+        "dxf_file": "panel-01.dxf",
+        "dxf_sha256": "c0f9641544ee6e40a642652cec8cfe6bb3404578b35c1b9f294c666cc2953a5b",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z M 30.000000000,70.000000000 L 30.000000000,30.000000000 L 70.000000000,30.000000000 L 70.000000000,70.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-export-fixture-dvbtqo2w/project/revisions/revision-140bfe0bd305/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 2,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-02.dxf",
+        "dxf_sha256": "392b4df5edbb9d9fc2ba3b59a77fd4ab1c76510816e37ba6fe40e3caef4fff66",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-export-fixture-dvbtqo2w/project/revisions/revision-140bfe0bd305/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 3,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-03.dxf",
+        "dxf_sha256": "f07e47aeeb78280ab128818838b81e3d35961afde5c8a6002e9acf67b22696c4",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 200.000000000,0.000000000 L 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-export-fixture-dvbtqo2w/project/revisions/revision-140bfe0bd305/report.html"
+      }
+    ],
+    "runs": [],
+    "variant_studies": [],
+    "recipe": null,
+    "pending_save": null,
+    "settings_base_sha256": "a1a8d125ce5477b83132d9e16888f0a30473b8b574944b7c9707494f93f6d44c",
+    "settings_drafts": [],
+    "journal_context_sha256": "41ad179ee8175b9f5d75ce5338d359e903217d5f70f22354cc9bb60df06afe25",
+    "pending_command": null,
+    "journal_recovery": null,
+    "cutting_review": {
+      "status": "accepted",
+      "context": {
+        "bindings": {
+          "controls_sha256": "9160a8d4a59c9c427818cd585ce60e81b93703034288f1b54df7aae30abebdcc",
+          "geometry_sha256": "f78907f19d5c64992117ef2724dcbca31a19fba3195382433ce80d4b9c2f647e",
+          "observations_sha256": "6a181acdfd1609f146f1f4902c4bc15f0d364915b663c857624bec1e3ad0cd48",
+          "panels": [
+            {
+              "dxf_sha256": "c0f9641544ee6e40a642652cec8cfe6bb3404578b35c1b9f294c666cc2953a5b",
+              "panel": 1,
+              "svg_sha256": "db7a174ad978738c5cff5e52637c516252fde0eb36742dadfe91f0bc8d6e6dee",
+              "wkt_sha256": "33ef4a7a7328f5d8459f9ef744a570ee0af3edb8363f1eb3e6769bbb9ce0c656"
+            },
+            {
+              "dxf_sha256": "392b4df5edbb9d9fc2ba3b59a77fd4ab1c76510816e37ba6fe40e3caef4fff66",
+              "panel": 2,
+              "svg_sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d",
+              "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+            },
+            {
+              "dxf_sha256": "f07e47aeeb78280ab128818838b81e3d35961afde5c8a6002e9acf67b22696c4",
+              "panel": 3,
+              "svg_sha256": "589079db652e74f35903a7a479df3ea11506466951078e81644d3d7e45a6fb4d",
+              "wkt_sha256": "7f52a6ed6e3f9c2600056cdb923e070a849217f82d348ac0fbb904313261071f"
+            }
+          ],
+          "parameters_sha256": "e68484011558a46f611042ac4c922f6139065fe2163536cd25e3b768dae7f130",
+          "report_sha256": "4f01c56186193b010802c3e69d4733f6bc65f8ebb40304260a8b93b7a5a9c7f2",
+          "revision_id": "revision-140bfe0bd305",
+          "source_sha256": "239401a7ce88d342fbca9eb19d2c5fac70d89b987a34a5c760641dfc1637a847"
+        },
+        "geometry_eligible": true,
+        "kind": "ReviewContext",
+        "matrix_version": 1,
+        "reasons": [],
+        "schema_version": 1,
+        "scope": "cutting",
+        "context_sha256": "86d0c853bce675fdb3d55d8ce2e5bab45bb54c3738f1c7cb8dcd9c1ee1d498ba"
+      },
+      "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+      "epoch": 2,
+      "items": [
+        {
+          "id": "panel:1",
+          "panel": 1,
+          "kind": "panel",
+          "finding": null,
+          "examined": true
+        },
+        {
+          "id": "panel:2",
+          "panel": 2,
+          "kind": "panel",
+          "finding": null,
+          "examined": true
+        },
+        {
+          "id": "panel:3",
+          "panel": 3,
+          "kind": "panel",
+          "finding": null,
+          "examined": true
+        }
+      ],
+      "remaining": 0,
+      "can_accept": false,
+      "decision": {
+        "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+        "authorizes_export": false,
+        "created_utc": "2026-10-13T19:26:38.156131+00:00",
+        "status": "accepted"
+      },
+      "reason": null,
+      "authorizes_export": false,
+      "author": {
+        "action": "author",
+        "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+        "authorizes_export": false,
+        "created_utc": "2026-10-13T19:26:38.156219+00:00",
+        "declared_name": "Auteur de recette",
+        "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewAction",
+        "publication_sequence": 19,
+        "record_sha256": "efe55e95cfc4d76511e6db6b08ee86450a84b64d8bf83155bce6a0c6bbee5f86",
+        "require_second_reviewer": false,
+        "schema_version": 1,
+        "scope": "cutting"
+      },
+      "second_review": null,
+      "can_second_review": false,
+      "can_revoke": true,
+      "record_sha256": "efe55e95cfc4d76511e6db6b08ee86450a84b64d8bf83155bce6a0c6bbee5f86",
+      "diagnostics": {
+        "schema_version": 1,
+        "kind": "ReviewDiagnostics",
+        "scope": "cutting",
+        "state": "accepted",
+        "codes": [
+          "current_decision"
+        ],
+        "journal": {
+          "state": "current",
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "sequence": 42,
+          "head_sha256": "b93cd05a11524f095f1bfd1ecd780bb36fd95ccb1176fb4205d0aeff48259c37",
+          "epochs": {
+            "cutting": 2,
+            "dossier": 5
+          }
+        },
+        "authorizes_export": false
+      }
+    },
+    "dossier_inputs": {
+      "inputs": {
+        "bending": [],
+        "imports": [],
+        "kind": "DossierInputs",
+        "quantities": {
+          "panel_count": 3,
+          "unit": "piece",
+          "values": [
+            2,
+            2,
+            2
+          ]
+        },
+        "schema_version": 1
+      },
+      "etag": "f43a13acc71d9ab5441d976c872c8106280d670c7145b61ff331aa85c4d556d4",
+      "quantity_state": "current",
+      "qualification_status": "not_evaluated"
+    },
+    "dossier_choices": {
+      "choices": {
+        "kind": "DossierReviewChoices",
+        "panel_count": 3,
+        "pieces": [
+          {
+            "bending_required": false,
+            "panel": 1,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 2,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 3,
+            "selected_report_id": null
+          }
+        ],
+        "schema_version": 1
+      },
+      "etag": "53a22d116e8d4ff7c6b575f422a2fc15a695eb5ffbc7bd1a7f36d88892e63588",
+      "state": "current"
+    },
+    "dossier_review": {
+      "status": "accepted",
+      "context": {
+        "schema_version": 1,
+        "kind": "ReviewContext",
+        "scope": "dossier",
+        "matrix_version": 2,
+        "geometry_eligible": true,
+        "reasons": [],
+        "bindings": {
+          "cutting_context_sha256": "86d0c853bce675fdb3d55d8ce2e5bab45bb54c3738f1c7cb8dcd9c1ee1d498ba",
+          "pieces": [
+            {
+              "panel": 1,
+              "quantity": 2,
+              "width_mm": 200,
+              "height_mm": 310,
+              "thickness_mm": 3,
+              "wkt_sha256": "33ef4a7a7328f5d8459f9ef744a570ee0af3edb8363f1eb3e6769bbb9ce0c656"
+            },
+            {
+              "panel": 2,
+              "quantity": 2,
+              "width_mm": 200,
+              "height_mm": 310,
+              "thickness_mm": 3,
+              "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+            },
+            {
+              "panel": 3,
+              "quantity": 2,
+              "width_mm": 200,
+              "height_mm": 310,
+              "thickness_mm": 3,
+              "wkt_sha256": "7f52a6ed6e3f9c2600056cdb923e070a849217f82d348ac0fbb904313261071f"
+            }
+          ],
+          "pieces_sha256": "c9087b4593d9fedd122d2a2c25a1f5ba8dc1210d63adcc9f710fc1ada670a953",
+          "material_sha256": "f543de37a3b8287e2c4107ef01e2448856cec8ad298ac1a5b75fae881bd2b6e9",
+          "workshop_profile_sha256": "18e39d647159fa18d6e6d76ae1ef0499ffb945f99db6d613f086642ebea8c392",
+          "choices_sha256": "49222bb53ca6fc46c752ef464e96f9d5ae62643d9ae78aa690cb097cbd4745b2",
+          "bending_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "reports_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "checklist_sha256": "f855b1c3f37cd270cef139091ccbf999e0131af17d2eca22c30e3c2cf6cb16e2",
+          "cutting_review_sha256": "6b84063a1623e6d7a22b307b10775d8c561cfabe2c59b3fd35dc4851a322e8dd"
+        },
+        "context_sha256": "8fafd2e1055f811781f784be4b70a6c493619ac15100c22ca619a2ebf06f2caa"
+      },
+      "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+      "epoch": 5,
+      "items": [
+        {
+          "id": "cutting",
+          "kind": "cutting",
+          "label": "Découpe",
+          "state": "complete",
+          "message": "Découpe revue.",
+          "action": "cutting",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "piece:1",
+          "kind": "piece",
+          "label": "Panneau 1",
+          "state": "complete",
+          "message": "2 pièce(s) · 200 × 310 mm · 3 mm",
+          "action": null,
+          "panel": 1,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "piece:2",
+          "kind": "piece",
+          "label": "Panneau 2",
+          "state": "complete",
+          "message": "2 pièce(s) · 200 × 310 mm · 3 mm",
+          "action": null,
+          "panel": 2,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "piece:3",
+          "kind": "piece",
+          "label": "Panneau 3",
+          "state": "complete",
+          "message": "2 pièce(s) · 200 × 310 mm · 3 mm",
+          "action": null,
+          "panel": 3,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "material",
+          "kind": "material",
+          "label": "Matière déclarée",
+          "state": "complete",
+          "message": "S355 déclarée",
+          "action": "material",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "workshop",
+          "kind": "workshop",
+          "label": "Atelier",
+          "state": "warning",
+          "message": "Atelier de recette · règles à confirmer",
+          "action": "workshop",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "choices",
+          "kind": "choices",
+          "label": "Contenu du dossier",
+          "state": "complete",
+          "message": "Plis et rapports choisis pour tous les panneaux.",
+          "action": "choices",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "mechanics:optional",
+          "kind": "mechanics",
+          "label": "Mécanique facultative",
+          "state": "not_required",
+          "message": "Aucun rapport sélectionné.",
+          "action": "choices",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": false,
+          "examined": false
+        }
+      ],
+      "remaining": 0,
+      "can_accept": false,
+      "decision": {
+        "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+        "authorizes_export": false,
+        "created_utc": "2026-10-13T19:26:39.468887+00:00",
+        "status": "accepted"
+      },
+      "reason": null,
+      "qualification_status": "not_evaluated",
+      "authorizes_export": false,
+      "author": {
+        "action": "author",
+        "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+        "authorizes_export": false,
+        "created_utc": "2026-10-13T19:26:39.469014+00:00",
+        "declared_name": "Auteur de recette",
+        "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewAction",
+        "publication_sequence": 35,
+        "record_sha256": "b75010ff5bd40dbd50460e2f66af24c9612c6923a40bcf2558aa6e684f493326",
+        "require_second_reviewer": false,
+        "schema_version": 1,
+        "scope": "dossier"
+      },
+      "second_review": null,
+      "can_second_review": false,
+      "can_revoke": true,
+      "record_sha256": "b75010ff5bd40dbd50460e2f66af24c9612c6923a40bcf2558aa6e684f493326",
+      "diagnostics": {
+        "schema_version": 1,
+        "kind": "ReviewDiagnostics",
+        "scope": "dossier",
+        "state": "accepted",
+        "codes": [
+          "current_decision"
+        ],
+        "journal": {
+          "state": "current",
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "sequence": 42,
+          "head_sha256": "b93cd05a11524f095f1bfd1ecd780bb36fd95ccb1176fb4205d0aeff48259c37",
+          "epochs": {
+            "cutting": 2,
+            "dossier": 5
+          }
+        },
+        "authorizes_export": false
+      }
+    },
+    "review_projection_version": 1,
+    "review_people": {
+      "value": {
+        "active_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewPeople",
+        "people": [
+          {
+            "created_utc": "2026-10-13T19:26:37.746028+00:00",
+            "id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+            "name": "Auteur de recette"
+          }
+        ],
+        "require_second_reviewer": false,
+        "schema_version": 1
+      },
+      "etag": "09ff4e2222e4fb2356fb1ea7612ca47c73459e7ffbb5a97c9735c3dc8c849ecd"
+    },
+    "workshop_exports": {
+      "schema_version": 1,
+      "kind": "WorkshopExports",
+      "entries": [
+        {
+          "id": "export-af62dc594a544b6881b1f3ce4c5a738d",
+          "state": "prepared",
+          "record_sha256": "2affa60a20a2947724fb9407f9704d2d2a612b1c074e63879b82090614bf4e0d",
+          "revision": "revision-140bfe0bd305",
+          "archive_sha256": "7763837944c648dc09c42d0c19c29f702fa706dcbb210d6e0f39ab60c488cb03",
+          "destination": null,
+          "current": true,
+          "issue": null
+        }
+      ],
+      "authorizes_export": false
+    },
+    "input_metadata": {
+      "status": "known",
+      "format": "svg",
+      "units": "svg_user_unit",
+      "width": 620.0,
+      "height": 310.0,
+      "viewport": [
+        0.0,
+        0.0,
+        620.0,
+        310.0
+      ],
+      "declared_width": null,
+      "declared_height": null,
+      "physical_size_from_file": null,
+      "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+    },
+    "import_history_state": {
+      "can_undo": false,
+      "can_redo": false
+    },
+    "source_import": {
+      "state": "current",
+      "revision_id": "revision-140bfe0bd305",
+      "contract": {
+        "schema_version": 1,
+        "kind": "SourceImportContract",
+        "original": {
+          "bytes": 132,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        },
+        "original_metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 310.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "width": 620.0
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "source.svg"
+        },
+        "input": {
+          "scope": "project",
+          "path": "sources/original.svg",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13",
+          "bytes": 132
+        },
+        "input_metadata": {
+          "status": "known",
+          "format": "svg",
+          "units": "svg_user_unit",
+          "width": 620.0,
+          "height": 310.0,
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "declared_width": null,
+          "declared_height": null,
+          "physical_size_from_file": null,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+        },
+        "input_version": {
+          "original_name": "source.svg",
+          "path": "sources/original.svg",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        },
+        "normalized": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "bce586e845bc06f625b6a5c2acfe4ae8020e841746bb3bc53522c0ca09622da2",
+          "bytes": 369
+        },
+        "candidate": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "bce586e845bc06f625b6a5c2acfe4ae8020e841746bb3bc53522c0ca09622da2",
+          "bytes": 369
+        },
+        "physical": {
+          "units": "mm",
+          "width_mm": 620,
+          "height_mm": 310,
+          "panel_width_mm": 200,
+          "panels": 3,
+          "gap_mm": 10
+        },
+        "physical_mapping": {
+          "matrix": [
+            1.0,
+            0,
+            0,
+            1.0,
+            -0.0,
+            -0.0
+          ],
+          "inverse": [
+            1.0,
+            0,
+            0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "mm_per_unit": 1.0
+        },
+        "preprocessing": [],
+        "panel_windows": [
+          {
+            "panel": 1,
+            "bounds_mm": [
+              0,
+              0,
+              200,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "panel": 2,
+            "bounds_mm": [
+              210,
+              0,
+              410,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -210,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              210,
+              0
+            ]
+          },
+          {
+            "panel": 3,
+            "bounds_mm": [
+              420,
+              0,
+              620,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -420,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              420,
+              0
+            ]
+          }
+        ],
+        "gap_policy": "remove_from_master",
+        "gap_recovery": "candidate",
+        "context_sha256": "389ba806c379080526053870f095cf4a83383d28663bffb7fc94f88665972233",
+        "sha256": "09e8931441f174b499aec4985911714f7702cf244673151d0f33f5cd4fd8f0d4"
+      }
+    }
+  },
+  "publishRequest": {
+    "operation": "publish_workshop_export",
+    "path": "/tmp/acier-export-fixture-dvbtqo2w/project",
+    "export_id": "export-af62dc594a544b6881b1f3ce4c5a738d",
+    "expected_record_sha256": "2affa60a20a2947724fb9407f9704d2d2a612b1c074e63879b82090614bf4e0d",
+    "destination": "/tmp/acier-export-fixture-dvbtqo2w/published.zip"
+  },
+  "published": {
+    "path": "/tmp/acier-export-fixture-dvbtqo2w/project",
+    "project": {
+      "active_revision": "revision-140bfe0bd305",
+      "created_utc": "2026-10-13T19:26:37.660006+00:00",
+      "cutting_review_history": [
+        {
+          "context_sha256": "86d0c853bce675fdb3d55d8ce2e5bab45bb54c3738f1c7cb8dcd9c1ee1d498ba",
+          "decision": {
+            "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+            "authorizes_export": false,
+            "created_utc": "2026-10-13T19:26:38.156131+00:00",
+            "status": "accepted"
+          },
+          "epoch": 2,
+          "examined": [
+            "panel:1",
+            "panel:2",
+            "panel:3"
+          ],
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "kind": "CuttingReview",
+          "matrix_version": 1,
+          "publication_sequence": 19,
+          "schema_version": 1
+        }
+      ],
+      "dirty": false,
+      "dossier": {
+        "bending": [],
+        "imports": [],
+        "kind": "DossierInputs",
+        "quantities": {
+          "panel_count": 3,
+          "unit": "piece",
+          "values": [
+            2,
+            2,
+            2
+          ]
+        },
+        "schema_version": 1
+      },
+      "dossier_review_choices": {
+        "kind": "DossierReviewChoices",
+        "panel_count": 3,
+        "pieces": [
+          {
+            "bending_required": false,
+            "panel": 1,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 2,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 3,
+            "selected_report_id": null
+          }
+        ],
+        "schema_version": 1
+      },
+      "dossier_review_history": [
+        {
+          "context_sha256": "8fafd2e1055f811781f784be4b70a6c493619ac15100c22ca619a2ebf06f2caa",
+          "decision": {
+            "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+            "authorizes_export": false,
+            "created_utc": "2026-10-13T19:26:39.468887+00:00",
+            "status": "accepted"
+          },
+          "epoch": 5,
+          "examined": [
+            "cutting",
+            "piece:1",
+            "piece:2",
+            "piece:3",
+            "material",
+            "workshop",
+            "choices"
+          ],
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "kind": "DossierReview",
+          "matrix_version": 2,
+          "publication_sequence": 35,
+          "schema_version": 1
+        }
+      ],
+      "frozen_pieces": [
+        {
+          "approval_sha256": "4363e386f92b79713487c86fb4829e68ae70c824bfb35efaca3ad831ceb0dd54",
+          "authorizes_export": false,
+          "created_utc": "2026-10-13T19:26:39.853490+00:00",
+          "directory": "frozen-pieces/frozen-4441e73001c247dbbdafb5a99da3e462",
+          "id": "frozen-4441e73001c247dbbdafb5a99da3e462",
+          "kind": "FrozenWorkshopPiecesReference",
+          "manifest_sha256": "7ab278ade041c3262c69769ceaacccd92806e963ddae74ee8a0e0a91f6ecef67",
+          "purpose": "preindustrial_validated_by_user",
+          "revision": "revision-140bfe0bd305",
+          "schema_version": 1
+        }
+      ],
+      "history": [],
+      "import_origin": {
+        "kind": "ImportOrigin",
+        "metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 310.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "width": 620.0
+        },
+        "original": {
+          "bytes": 132,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "source.svg"
+        },
+        "schema_version": 1,
+        "sha256": "2dd9ecd32a0e11efc77c9333c30dd5b3042bc7f2e6bd28294b4a11c2c01fdb2c"
+      },
+      "kind": "AcierCortenProject",
+      "mechanical": {
+        "loads": {
+          "application": "unspecified",
+          "cycles": null,
+          "gravity_m_s2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pressure_MPa": 1e-05
+        },
+        "material": {
+          "E_MPa": 210000.0,
+          "density_kg_m3": 7850,
+          "name": "Acier élastique générique expérimental",
+          "poisson": 0.3,
+          "qualification": "experimental",
+          "yield_strength_MPa": null,
+          "yield_strength_source": null,
+          "yield_thickness_max_mm": null,
+          "yield_thickness_min_mm": null
+        },
+        "mesh": {
+          "algorithm": 6,
+          "levels": 3,
+          "local_size_mm": null,
+          "max_levels": 4,
+          "max_triangles": 200000,
+          "refine_distance_mm": 20.0,
+          "size_mm": 50,
+          "timeout_seconds": 120.0
+        },
+        "resources": {
+          "cpus": 2.0,
+          "memory_mb": 3072,
+          "timeout_seconds": 360.0
+        },
+        "support": "clamped_perimeter"
+      },
+      "name": "source",
+      "raster": {
+        "invert": false,
+        "threshold": 128
+      },
+      "review_actions": [
+        {
+          "action": "author",
+          "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+          "authorizes_export": false,
+          "created_utc": "2026-10-13T19:26:38.156219+00:00",
+          "declared_name": "Auteur de recette",
+          "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+          "kind": "ReviewAction",
+          "publication_sequence": 19,
+          "record_sha256": "efe55e95cfc4d76511e6db6b08ee86450a84b64d8bf83155bce6a0c6bbee5f86",
+          "require_second_reviewer": false,
+          "schema_version": 1,
+          "scope": "cutting"
+        },
+        {
+          "action": "author",
+          "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+          "authorizes_export": false,
+          "created_utc": "2026-10-13T19:26:39.469014+00:00",
+          "declared_name": "Auteur de recette",
+          "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+          "kind": "ReviewAction",
+          "publication_sequence": 35,
+          "record_sha256": "b75010ff5bd40dbd50460e2f66af24c9612c6923a40bcf2558aa6e684f493326",
+          "require_second_reviewer": false,
+          "schema_version": 1,
+          "scope": "dossier"
+        }
+      ],
+      "review_journal": {
+        "epochs": {
+          "cutting": 2,
+          "dossier": 5
+        },
+        "intent_sequence": 45,
+        "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+        "kind": "ReviewJournalBinding",
+        "schema_version": 1,
+        "transaction_id": "tx-ba67d1bf06684720bd00455a5d67987e"
+      },
+      "review_people": {
+        "active_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewPeople",
+        "people": [
+          {
+            "created_utc": "2026-10-13T19:26:37.746028+00:00",
+            "id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+            "name": "Auteur de recette"
+          }
+        ],
+        "require_second_reviewer": false,
+        "schema_version": 1
+      },
+      "revisions": [
+        {
+          "created_utc": "2026-10-13T19:26:37.713930+00:00",
+          "directory": "revisions/revision-140bfe0bd305",
+          "id": "revision-140bfe0bd305",
+          "raster": {
+            "invert": false,
+            "threshold": 128
+          },
+          "report_sha256": "4f01c56186193b010802c3e69d4733f6bc65f8ebb40304260a8b93b7a5a9c7f2",
+          "settings": {
+            "density_kg_m3": 7850,
+            "gap_mm": 10,
+            "hole_alert_mm": 3,
+            "ligament_alert_mm": 8,
+            "panel_height_mm": 310,
+            "panel_width_mm": 200,
+            "panels": 3,
+            "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+            "thickness_mm": 3,
+            "tolerance_mm": 0.15
+          },
+          "source_sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        }
+      ],
+      "schema_version": 1,
+      "settings": {
+        "density_kg_m3": 7850,
+        "gap_mm": 10,
+        "hole_alert_mm": 3,
+        "ligament_alert_mm": 8,
+        "panel_height_mm": 310,
+        "panel_width_mm": 200,
+        "panels": 3,
+        "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+        "thickness_mm": 3,
+        "tolerance_mm": 0.15
+      },
+      "source": {
+        "original_name": "source.svg",
+        "path": "sources/original.svg",
+        "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+      },
+      "updated_utc": "2026-10-13T19:26:41.287922+00:00",
+      "workshop_exports": [
+        {
+          "approval_sha256": "4363e386f92b79713487c86fb4829e68ae70c824bfb35efaca3ad831ceb0dd54",
+          "archive_sha256": "7763837944c648dc09c42d0c19c29f702fa706dcbb210d6e0f39ab60c488cb03",
+          "cancelled_utc": null,
+          "context": {
+            "decisions_sha256": "5384a24dc309f03862263290f287822f860e8f004c963e29e3a11ce34f557200",
+            "epochs": {
+              "cutting": 2,
+              "dossier": 5
+            },
+            "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+            "profile_sha256": "18e39d647159fa18d6e6d76ae1ef0499ffb945f99db6d613f086642ebea8c392",
+            "relevance_sha256": "c0e3303dabcd8c6ea5f41a1d459e15c4dce8328c046d310448d27fb5625e4479"
+          },
+          "created_utc": "2026-10-13T19:26:40.276385+00:00",
+          "destination": "/tmp/acier-export-fixture-dvbtqo2w/published.zip",
+          "destination_identity": {
+            "device": "57",
+            "inode": "269578"
+          },
+          "directory": "workshop-exports/export-af62dc594a544b6881b1f3ce4c5a738d",
+          "frozen_id": "frozen-4441e73001c247dbbdafb5a99da3e462",
+          "frozen_manifest_sha256": "7ab278ade041c3262c69769ceaacccd92806e963ddae74ee8a0e0a91f6ecef67",
+          "id": "export-af62dc594a544b6881b1f3ce4c5a738d",
+          "kind": "WorkshopExport",
+          "prepare_request_id": null,
+          "prepared_utc": "2026-10-13T19:26:40.583565+00:00",
+          "publication_token": "f01bfbeac558481b8a75bc9827dba3ea",
+          "published_utc": "2026-10-13T19:26:41.261575+00:00",
+          "purpose": "preindustrial_validated_by_user",
+          "revision": "revision-140bfe0bd305",
+          "schema_version": 1,
+          "state": "published"
+        }
+      ]
+    },
+    "panels": [
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 60400.0,
+          "open_area_percent": 2.580645161290318,
+          "mass_kg": 1.42242,
+          "centroid_mm": [
+            101.32450331125828,
+            157.7814569536424
+          ],
+          "cut_length_mm": 1180.0,
+          "metal_components": 1,
+          "holes": 1,
+          "closed_cut_contours": 2
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 1,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            1
+          ],
+          "topology_after": [
+            1,
+            1
+          ]
+        },
+        "dxf_file": "panel-01.dxf",
+        "dxf_sha256": "c0f9641544ee6e40a642652cec8cfe6bb3404578b35c1b9f294c666cc2953a5b",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z M 30.000000000,70.000000000 L 30.000000000,30.000000000 L 70.000000000,30.000000000 L 70.000000000,70.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-export-fixture-dvbtqo2w/project/revisions/revision-140bfe0bd305/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 2,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-02.dxf",
+        "dxf_sha256": "392b4df5edbb9d9fc2ba3b59a77fd4ab1c76510816e37ba6fe40e3caef4fff66",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-export-fixture-dvbtqo2w/project/revisions/revision-140bfe0bd305/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 3,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-03.dxf",
+        "dxf_sha256": "f07e47aeeb78280ab128818838b81e3d35961afde5c8a6002e9acf67b22696c4",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 200.000000000,0.000000000 L 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-export-fixture-dvbtqo2w/project/revisions/revision-140bfe0bd305/report.html"
+      }
+    ],
+    "runs": [],
+    "variant_studies": [],
+    "recipe": null,
+    "pending_save": null,
+    "settings_base_sha256": "a1a8d125ce5477b83132d9e16888f0a30473b8b574944b7c9707494f93f6d44c",
+    "settings_drafts": [],
+    "journal_context_sha256": "48fc700bf194d58126fbebb576591a1484ede4a113d22c228049cb7fa8382f33",
+    "pending_command": null,
+    "journal_recovery": null,
+    "cutting_review": {
+      "status": "accepted",
+      "context": {
+        "bindings": {
+          "controls_sha256": "9160a8d4a59c9c427818cd585ce60e81b93703034288f1b54df7aae30abebdcc",
+          "geometry_sha256": "f78907f19d5c64992117ef2724dcbca31a19fba3195382433ce80d4b9c2f647e",
+          "observations_sha256": "6a181acdfd1609f146f1f4902c4bc15f0d364915b663c857624bec1e3ad0cd48",
+          "panels": [
+            {
+              "dxf_sha256": "c0f9641544ee6e40a642652cec8cfe6bb3404578b35c1b9f294c666cc2953a5b",
+              "panel": 1,
+              "svg_sha256": "db7a174ad978738c5cff5e52637c516252fde0eb36742dadfe91f0bc8d6e6dee",
+              "wkt_sha256": "33ef4a7a7328f5d8459f9ef744a570ee0af3edb8363f1eb3e6769bbb9ce0c656"
+            },
+            {
+              "dxf_sha256": "392b4df5edbb9d9fc2ba3b59a77fd4ab1c76510816e37ba6fe40e3caef4fff66",
+              "panel": 2,
+              "svg_sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d",
+              "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+            },
+            {
+              "dxf_sha256": "f07e47aeeb78280ab128818838b81e3d35961afde5c8a6002e9acf67b22696c4",
+              "panel": 3,
+              "svg_sha256": "589079db652e74f35903a7a479df3ea11506466951078e81644d3d7e45a6fb4d",
+              "wkt_sha256": "7f52a6ed6e3f9c2600056cdb923e070a849217f82d348ac0fbb904313261071f"
+            }
+          ],
+          "parameters_sha256": "e68484011558a46f611042ac4c922f6139065fe2163536cd25e3b768dae7f130",
+          "report_sha256": "4f01c56186193b010802c3e69d4733f6bc65f8ebb40304260a8b93b7a5a9c7f2",
+          "revision_id": "revision-140bfe0bd305",
+          "source_sha256": "239401a7ce88d342fbca9eb19d2c5fac70d89b987a34a5c760641dfc1637a847"
+        },
+        "geometry_eligible": true,
+        "kind": "ReviewContext",
+        "matrix_version": 1,
+        "reasons": [],
+        "schema_version": 1,
+        "scope": "cutting",
+        "context_sha256": "86d0c853bce675fdb3d55d8ce2e5bab45bb54c3738f1c7cb8dcd9c1ee1d498ba"
+      },
+      "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+      "epoch": 2,
+      "items": [
+        {
+          "id": "panel:1",
+          "panel": 1,
+          "kind": "panel",
+          "finding": null,
+          "examined": true
+        },
+        {
+          "id": "panel:2",
+          "panel": 2,
+          "kind": "panel",
+          "finding": null,
+          "examined": true
+        },
+        {
+          "id": "panel:3",
+          "panel": 3,
+          "kind": "panel",
+          "finding": null,
+          "examined": true
+        }
+      ],
+      "remaining": 0,
+      "can_accept": false,
+      "decision": {
+        "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+        "authorizes_export": false,
+        "created_utc": "2026-10-13T19:26:38.156131+00:00",
+        "status": "accepted"
+      },
+      "reason": null,
+      "authorizes_export": false,
+      "author": {
+        "action": "author",
+        "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+        "authorizes_export": false,
+        "created_utc": "2026-10-13T19:26:38.156219+00:00",
+        "declared_name": "Auteur de recette",
+        "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewAction",
+        "publication_sequence": 19,
+        "record_sha256": "efe55e95cfc4d76511e6db6b08ee86450a84b64d8bf83155bce6a0c6bbee5f86",
+        "require_second_reviewer": false,
+        "schema_version": 1,
+        "scope": "cutting"
+      },
+      "second_review": null,
+      "can_second_review": false,
+      "can_revoke": true,
+      "record_sha256": "efe55e95cfc4d76511e6db6b08ee86450a84b64d8bf83155bce6a0c6bbee5f86",
+      "diagnostics": {
+        "schema_version": 1,
+        "kind": "ReviewDiagnostics",
+        "scope": "cutting",
+        "state": "accepted",
+        "codes": [
+          "current_decision"
+        ],
+        "journal": {
+          "state": "current",
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "sequence": 46,
+          "head_sha256": "d472a71d94ea9234c46bf805213ec7e1fdf6d64a947f01dc11e49e89adc591a6",
+          "epochs": {
+            "cutting": 2,
+            "dossier": 5
+          }
+        },
+        "authorizes_export": false
+      }
+    },
+    "dossier_inputs": {
+      "inputs": {
+        "bending": [],
+        "imports": [],
+        "kind": "DossierInputs",
+        "quantities": {
+          "panel_count": 3,
+          "unit": "piece",
+          "values": [
+            2,
+            2,
+            2
+          ]
+        },
+        "schema_version": 1
+      },
+      "etag": "f43a13acc71d9ab5441d976c872c8106280d670c7145b61ff331aa85c4d556d4",
+      "quantity_state": "current",
+      "qualification_status": "not_evaluated"
+    },
+    "dossier_choices": {
+      "choices": {
+        "kind": "DossierReviewChoices",
+        "panel_count": 3,
+        "pieces": [
+          {
+            "bending_required": false,
+            "panel": 1,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 2,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 3,
+            "selected_report_id": null
+          }
+        ],
+        "schema_version": 1
+      },
+      "etag": "53a22d116e8d4ff7c6b575f422a2fc15a695eb5ffbc7bd1a7f36d88892e63588",
+      "state": "current"
+    },
+    "dossier_review": {
+      "status": "accepted",
+      "context": {
+        "schema_version": 1,
+        "kind": "ReviewContext",
+        "scope": "dossier",
+        "matrix_version": 2,
+        "geometry_eligible": true,
+        "reasons": [],
+        "bindings": {
+          "cutting_context_sha256": "86d0c853bce675fdb3d55d8ce2e5bab45bb54c3738f1c7cb8dcd9c1ee1d498ba",
+          "pieces": [
+            {
+              "panel": 1,
+              "quantity": 2,
+              "width_mm": 200,
+              "height_mm": 310,
+              "thickness_mm": 3,
+              "wkt_sha256": "33ef4a7a7328f5d8459f9ef744a570ee0af3edb8363f1eb3e6769bbb9ce0c656"
+            },
+            {
+              "panel": 2,
+              "quantity": 2,
+              "width_mm": 200,
+              "height_mm": 310,
+              "thickness_mm": 3,
+              "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+            },
+            {
+              "panel": 3,
+              "quantity": 2,
+              "width_mm": 200,
+              "height_mm": 310,
+              "thickness_mm": 3,
+              "wkt_sha256": "7f52a6ed6e3f9c2600056cdb923e070a849217f82d348ac0fbb904313261071f"
+            }
+          ],
+          "pieces_sha256": "c9087b4593d9fedd122d2a2c25a1f5ba8dc1210d63adcc9f710fc1ada670a953",
+          "material_sha256": "f543de37a3b8287e2c4107ef01e2448856cec8ad298ac1a5b75fae881bd2b6e9",
+          "workshop_profile_sha256": "18e39d647159fa18d6e6d76ae1ef0499ffb945f99db6d613f086642ebea8c392",
+          "choices_sha256": "49222bb53ca6fc46c752ef464e96f9d5ae62643d9ae78aa690cb097cbd4745b2",
+          "bending_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "reports_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "checklist_sha256": "f855b1c3f37cd270cef139091ccbf999e0131af17d2eca22c30e3c2cf6cb16e2",
+          "cutting_review_sha256": "6b84063a1623e6d7a22b307b10775d8c561cfabe2c59b3fd35dc4851a322e8dd"
+        },
+        "context_sha256": "8fafd2e1055f811781f784be4b70a6c493619ac15100c22ca619a2ebf06f2caa"
+      },
+      "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+      "epoch": 5,
+      "items": [
+        {
+          "id": "cutting",
+          "kind": "cutting",
+          "label": "Découpe",
+          "state": "complete",
+          "message": "Découpe revue.",
+          "action": "cutting",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "piece:1",
+          "kind": "piece",
+          "label": "Panneau 1",
+          "state": "complete",
+          "message": "2 pièce(s) · 200 × 310 mm · 3 mm",
+          "action": null,
+          "panel": 1,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "piece:2",
+          "kind": "piece",
+          "label": "Panneau 2",
+          "state": "complete",
+          "message": "2 pièce(s) · 200 × 310 mm · 3 mm",
+          "action": null,
+          "panel": 2,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "piece:3",
+          "kind": "piece",
+          "label": "Panneau 3",
+          "state": "complete",
+          "message": "2 pièce(s) · 200 × 310 mm · 3 mm",
+          "action": null,
+          "panel": 3,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "material",
+          "kind": "material",
+          "label": "Matière déclarée",
+          "state": "complete",
+          "message": "S355 déclarée",
+          "action": "material",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "workshop",
+          "kind": "workshop",
+          "label": "Atelier",
+          "state": "warning",
+          "message": "Atelier de recette · règles à confirmer",
+          "action": "workshop",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "choices",
+          "kind": "choices",
+          "label": "Contenu du dossier",
+          "state": "complete",
+          "message": "Plis et rapports choisis pour tous les panneaux.",
+          "action": "choices",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "mechanics:optional",
+          "kind": "mechanics",
+          "label": "Mécanique facultative",
+          "state": "not_required",
+          "message": "Aucun rapport sélectionné.",
+          "action": "choices",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": false,
+          "examined": false
+        }
+      ],
+      "remaining": 0,
+      "can_accept": false,
+      "decision": {
+        "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+        "authorizes_export": false,
+        "created_utc": "2026-10-13T19:26:39.468887+00:00",
+        "status": "accepted"
+      },
+      "reason": null,
+      "qualification_status": "not_evaluated",
+      "authorizes_export": false,
+      "author": {
+        "action": "author",
+        "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+        "authorizes_export": false,
+        "created_utc": "2026-10-13T19:26:39.469014+00:00",
+        "declared_name": "Auteur de recette",
+        "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewAction",
+        "publication_sequence": 35,
+        "record_sha256": "b75010ff5bd40dbd50460e2f66af24c9612c6923a40bcf2558aa6e684f493326",
+        "require_second_reviewer": false,
+        "schema_version": 1,
+        "scope": "dossier"
+      },
+      "second_review": null,
+      "can_second_review": false,
+      "can_revoke": true,
+      "record_sha256": "b75010ff5bd40dbd50460e2f66af24c9612c6923a40bcf2558aa6e684f493326",
+      "diagnostics": {
+        "schema_version": 1,
+        "kind": "ReviewDiagnostics",
+        "scope": "dossier",
+        "state": "accepted",
+        "codes": [
+          "current_decision"
+        ],
+        "journal": {
+          "state": "current",
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "sequence": 46,
+          "head_sha256": "d472a71d94ea9234c46bf805213ec7e1fdf6d64a947f01dc11e49e89adc591a6",
+          "epochs": {
+            "cutting": 2,
+            "dossier": 5
+          }
+        },
+        "authorizes_export": false
+      }
+    },
+    "review_projection_version": 1,
+    "review_people": {
+      "value": {
+        "active_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewPeople",
+        "people": [
+          {
+            "created_utc": "2026-10-13T19:26:37.746028+00:00",
+            "id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+            "name": "Auteur de recette"
+          }
+        ],
+        "require_second_reviewer": false,
+        "schema_version": 1
+      },
+      "etag": "09ff4e2222e4fb2356fb1ea7612ca47c73459e7ffbb5a97c9735c3dc8c849ecd"
+    },
+    "workshop_exports": {
+      "schema_version": 1,
+      "kind": "WorkshopExports",
+      "entries": [
+        {
+          "id": "export-af62dc594a544b6881b1f3ce4c5a738d",
+          "state": "published",
+          "record_sha256": "ad18147686b766955742c2f9796818f3993e9d67180d1afac5a2cc9c842d9c29",
+          "revision": "revision-140bfe0bd305",
+          "archive_sha256": "7763837944c648dc09c42d0c19c29f702fa706dcbb210d6e0f39ab60c488cb03",
+          "destination": "/tmp/acier-export-fixture-dvbtqo2w/published.zip",
+          "current": true,
+          "issue": null
+        }
+      ],
+      "authorizes_export": false
+    },
+    "input_metadata": {
+      "status": "known",
+      "format": "svg",
+      "units": "svg_user_unit",
+      "width": 620.0,
+      "height": 310.0,
+      "viewport": [
+        0.0,
+        0.0,
+        620.0,
+        310.0
+      ],
+      "declared_width": null,
+      "declared_height": null,
+      "physical_size_from_file": null,
+      "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+    },
+    "import_history_state": {
+      "can_undo": false,
+      "can_redo": false
+    },
+    "source_import": {
+      "state": "current",
+      "revision_id": "revision-140bfe0bd305",
+      "contract": {
+        "schema_version": 1,
+        "kind": "SourceImportContract",
+        "original": {
+          "bytes": 132,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        },
+        "original_metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 310.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "width": 620.0
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "source.svg"
+        },
+        "input": {
+          "scope": "project",
+          "path": "sources/original.svg",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13",
+          "bytes": 132
+        },
+        "input_metadata": {
+          "status": "known",
+          "format": "svg",
+          "units": "svg_user_unit",
+          "width": 620.0,
+          "height": 310.0,
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "declared_width": null,
+          "declared_height": null,
+          "physical_size_from_file": null,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+        },
+        "input_version": {
+          "original_name": "source.svg",
+          "path": "sources/original.svg",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        },
+        "normalized": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "bce586e845bc06f625b6a5c2acfe4ae8020e841746bb3bc53522c0ca09622da2",
+          "bytes": 369
+        },
+        "candidate": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "bce586e845bc06f625b6a5c2acfe4ae8020e841746bb3bc53522c0ca09622da2",
+          "bytes": 369
+        },
+        "physical": {
+          "units": "mm",
+          "width_mm": 620,
+          "height_mm": 310,
+          "panel_width_mm": 200,
+          "panels": 3,
+          "gap_mm": 10
+        },
+        "physical_mapping": {
+          "matrix": [
+            1.0,
+            0,
+            0,
+            1.0,
+            -0.0,
+            -0.0
+          ],
+          "inverse": [
+            1.0,
+            0,
+            0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "mm_per_unit": 1.0
+        },
+        "preprocessing": [],
+        "panel_windows": [
+          {
+            "panel": 1,
+            "bounds_mm": [
+              0,
+              0,
+              200,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "panel": 2,
+            "bounds_mm": [
+              210,
+              0,
+              410,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -210,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              210,
+              0
+            ]
+          },
+          {
+            "panel": 3,
+            "bounds_mm": [
+              420,
+              0,
+              620,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -420,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              420,
+              0
+            ]
+          }
+        ],
+        "gap_policy": "remove_from_master",
+        "gap_recovery": "candidate",
+        "context_sha256": "389ba806c379080526053870f095cf4a83383d28663bffb7fc94f88665972233",
+        "sha256": "09e8931441f174b499aec4985911714f7702cf244673151d0f33f5cd4fd8f0d4"
+      }
+    }
+  },
+  "cancelRequest": {
+    "operation": "cancel_workshop_export",
+    "path": "/tmp/acier-export-fixture-dvbtqo2w/project",
+    "export_id": "export-18019322af2e452ea0077d91b2a8eb1e",
+    "expected_record_sha256": "ad4b3e0a05a61d2afc500ee2725ccc2d2a03865a42051f3907251369de5c3c2d"
+  },
+  "cancelled": {
+    "path": "/tmp/acier-export-fixture-dvbtqo2w/project",
+    "project": {
+      "active_revision": "revision-140bfe0bd305",
+      "created_utc": "2026-10-13T19:26:37.660006+00:00",
+      "cutting_review_history": [
+        {
+          "context_sha256": "86d0c853bce675fdb3d55d8ce2e5bab45bb54c3738f1c7cb8dcd9c1ee1d498ba",
+          "decision": {
+            "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+            "authorizes_export": false,
+            "created_utc": "2026-10-13T19:26:38.156131+00:00",
+            "status": "accepted"
+          },
+          "epoch": 2,
+          "examined": [
+            "panel:1",
+            "panel:2",
+            "panel:3"
+          ],
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "kind": "CuttingReview",
+          "matrix_version": 1,
+          "publication_sequence": 19,
+          "schema_version": 1
+        }
+      ],
+      "dirty": false,
+      "dossier": {
+        "bending": [],
+        "imports": [],
+        "kind": "DossierInputs",
+        "quantities": {
+          "panel_count": 3,
+          "unit": "piece",
+          "values": [
+            2,
+            2,
+            2
+          ]
+        },
+        "schema_version": 1
+      },
+      "dossier_review_choices": {
+        "kind": "DossierReviewChoices",
+        "panel_count": 3,
+        "pieces": [
+          {
+            "bending_required": false,
+            "panel": 1,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 2,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 3,
+            "selected_report_id": null
+          }
+        ],
+        "schema_version": 1
+      },
+      "dossier_review_history": [
+        {
+          "context_sha256": "8fafd2e1055f811781f784be4b70a6c493619ac15100c22ca619a2ebf06f2caa",
+          "decision": {
+            "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+            "authorizes_export": false,
+            "created_utc": "2026-10-13T19:26:39.468887+00:00",
+            "status": "accepted"
+          },
+          "epoch": 5,
+          "examined": [
+            "cutting",
+            "piece:1",
+            "piece:2",
+            "piece:3",
+            "material",
+            "workshop",
+            "choices"
+          ],
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "kind": "DossierReview",
+          "matrix_version": 2,
+          "publication_sequence": 35,
+          "schema_version": 1
+        }
+      ],
+      "frozen_pieces": [
+        {
+          "approval_sha256": "4363e386f92b79713487c86fb4829e68ae70c824bfb35efaca3ad831ceb0dd54",
+          "authorizes_export": false,
+          "created_utc": "2026-10-13T19:26:39.853490+00:00",
+          "directory": "frozen-pieces/frozen-4441e73001c247dbbdafb5a99da3e462",
+          "id": "frozen-4441e73001c247dbbdafb5a99da3e462",
+          "kind": "FrozenWorkshopPiecesReference",
+          "manifest_sha256": "7ab278ade041c3262c69769ceaacccd92806e963ddae74ee8a0e0a91f6ecef67",
+          "purpose": "preindustrial_validated_by_user",
+          "revision": "revision-140bfe0bd305",
+          "schema_version": 1
+        }
+      ],
+      "history": [],
+      "import_origin": {
+        "kind": "ImportOrigin",
+        "metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 310.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "width": 620.0
+        },
+        "original": {
+          "bytes": 132,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "source.svg"
+        },
+        "schema_version": 1,
+        "sha256": "2dd9ecd32a0e11efc77c9333c30dd5b3042bc7f2e6bd28294b4a11c2c01fdb2c"
+      },
+      "kind": "AcierCortenProject",
+      "mechanical": {
+        "loads": {
+          "application": "unspecified",
+          "cycles": null,
+          "gravity_m_s2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pressure_MPa": 1e-05
+        },
+        "material": {
+          "E_MPa": 210000.0,
+          "density_kg_m3": 7850,
+          "name": "Acier élastique générique expérimental",
+          "poisson": 0.3,
+          "qualification": "experimental",
+          "yield_strength_MPa": null,
+          "yield_strength_source": null,
+          "yield_thickness_max_mm": null,
+          "yield_thickness_min_mm": null
+        },
+        "mesh": {
+          "algorithm": 6,
+          "levels": 3,
+          "local_size_mm": null,
+          "max_levels": 4,
+          "max_triangles": 200000,
+          "refine_distance_mm": 20.0,
+          "size_mm": 50,
+          "timeout_seconds": 120.0
+        },
+        "resources": {
+          "cpus": 2.0,
+          "memory_mb": 3072,
+          "timeout_seconds": 360.0
+        },
+        "support": "clamped_perimeter"
+      },
+      "name": "source",
+      "raster": {
+        "invert": false,
+        "threshold": 128
+      },
+      "review_actions": [
+        {
+          "action": "author",
+          "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+          "authorizes_export": false,
+          "created_utc": "2026-10-13T19:26:38.156219+00:00",
+          "declared_name": "Auteur de recette",
+          "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+          "kind": "ReviewAction",
+          "publication_sequence": 19,
+          "record_sha256": "efe55e95cfc4d76511e6db6b08ee86450a84b64d8bf83155bce6a0c6bbee5f86",
+          "require_second_reviewer": false,
+          "schema_version": 1,
+          "scope": "cutting"
+        },
+        {
+          "action": "author",
+          "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+          "authorizes_export": false,
+          "created_utc": "2026-10-13T19:26:39.469014+00:00",
+          "declared_name": "Auteur de recette",
+          "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+          "kind": "ReviewAction",
+          "publication_sequence": 35,
+          "record_sha256": "b75010ff5bd40dbd50460e2f66af24c9612c6923a40bcf2558aa6e684f493326",
+          "require_second_reviewer": false,
+          "schema_version": 1,
+          "scope": "dossier"
+        }
+      ],
+      "review_journal": {
+        "epochs": {
+          "cutting": 2,
+          "dossier": 5
+        },
+        "intent_sequence": 51,
+        "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+        "kind": "ReviewJournalBinding",
+        "schema_version": 1,
+        "transaction_id": "tx-17cb32f48e974c378ccf9d858f89c956"
+      },
+      "review_people": {
+        "active_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewPeople",
+        "people": [
+          {
+            "created_utc": "2026-10-13T19:26:37.746028+00:00",
+            "id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+            "name": "Auteur de recette"
+          }
+        ],
+        "require_second_reviewer": false,
+        "schema_version": 1
+      },
+      "revisions": [
+        {
+          "created_utc": "2026-10-13T19:26:37.713930+00:00",
+          "directory": "revisions/revision-140bfe0bd305",
+          "id": "revision-140bfe0bd305",
+          "raster": {
+            "invert": false,
+            "threshold": 128
+          },
+          "report_sha256": "4f01c56186193b010802c3e69d4733f6bc65f8ebb40304260a8b93b7a5a9c7f2",
+          "settings": {
+            "density_kg_m3": 7850,
+            "gap_mm": 10,
+            "hole_alert_mm": 3,
+            "ligament_alert_mm": 8,
+            "panel_height_mm": 310,
+            "panel_width_mm": 200,
+            "panels": 3,
+            "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+            "thickness_mm": 3,
+            "tolerance_mm": 0.15
+          },
+          "source_sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        }
+      ],
+      "schema_version": 1,
+      "settings": {
+        "density_kg_m3": 7850,
+        "gap_mm": 10,
+        "hole_alert_mm": 3,
+        "ligament_alert_mm": 8,
+        "panel_height_mm": 310,
+        "panel_width_mm": 200,
+        "panels": 3,
+        "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+        "thickness_mm": 3,
+        "tolerance_mm": 0.15
+      },
+      "source": {
+        "original_name": "source.svg",
+        "path": "sources/original.svg",
+        "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+      },
+      "updated_utc": "2026-10-13T19:26:42.731083+00:00",
+      "workshop_exports": [
+        {
+          "approval_sha256": "4363e386f92b79713487c86fb4829e68ae70c824bfb35efaca3ad831ceb0dd54",
+          "archive_sha256": "7763837944c648dc09c42d0c19c29f702fa706dcbb210d6e0f39ab60c488cb03",
+          "cancelled_utc": null,
+          "context": {
+            "decisions_sha256": "5384a24dc309f03862263290f287822f860e8f004c963e29e3a11ce34f557200",
+            "epochs": {
+              "cutting": 2,
+              "dossier": 5
+            },
+            "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+            "profile_sha256": "18e39d647159fa18d6e6d76ae1ef0499ffb945f99db6d613f086642ebea8c392",
+            "relevance_sha256": "c0e3303dabcd8c6ea5f41a1d459e15c4dce8328c046d310448d27fb5625e4479"
+          },
+          "created_utc": "2026-10-13T19:26:40.276385+00:00",
+          "destination": "/tmp/acier-export-fixture-dvbtqo2w/published.zip",
+          "destination_identity": {
+            "device": "57",
+            "inode": "269578"
+          },
+          "directory": "workshop-exports/export-af62dc594a544b6881b1f3ce4c5a738d",
+          "frozen_id": "frozen-4441e73001c247dbbdafb5a99da3e462",
+          "frozen_manifest_sha256": "7ab278ade041c3262c69769ceaacccd92806e963ddae74ee8a0e0a91f6ecef67",
+          "id": "export-af62dc594a544b6881b1f3ce4c5a738d",
+          "kind": "WorkshopExport",
+          "prepare_request_id": null,
+          "prepared_utc": "2026-10-13T19:26:40.583565+00:00",
+          "publication_token": "f01bfbeac558481b8a75bc9827dba3ea",
+          "published_utc": "2026-10-13T19:26:41.261575+00:00",
+          "purpose": "preindustrial_validated_by_user",
+          "revision": "revision-140bfe0bd305",
+          "schema_version": 1,
+          "state": "published"
+        },
+        {
+          "approval_sha256": "4363e386f92b79713487c86fb4829e68ae70c824bfb35efaca3ad831ceb0dd54",
+          "archive_sha256": "7763837944c648dc09c42d0c19c29f702fa706dcbb210d6e0f39ab60c488cb03",
+          "cancelled_utc": "2026-10-13T19:26:42.701489+00:00",
+          "context": {
+            "decisions_sha256": "5384a24dc309f03862263290f287822f860e8f004c963e29e3a11ce34f557200",
+            "epochs": {
+              "cutting": 2,
+              "dossier": 5
+            },
+            "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+            "profile_sha256": "18e39d647159fa18d6e6d76ae1ef0499ffb945f99db6d613f086642ebea8c392",
+            "relevance_sha256": "c0e3303dabcd8c6ea5f41a1d459e15c4dce8328c046d310448d27fb5625e4479"
+          },
+          "created_utc": "2026-10-13T19:26:41.775277+00:00",
+          "destination": null,
+          "destination_identity": null,
+          "directory": "workshop-exports/export-18019322af2e452ea0077d91b2a8eb1e",
+          "frozen_id": "frozen-4441e73001c247dbbdafb5a99da3e462",
+          "frozen_manifest_sha256": "7ab278ade041c3262c69769ceaacccd92806e963ddae74ee8a0e0a91f6ecef67",
+          "id": "export-18019322af2e452ea0077d91b2a8eb1e",
+          "kind": "WorkshopExport",
+          "prepare_request_id": null,
+          "prepared_utc": "2026-10-13T19:26:42.115987+00:00",
+          "publication_token": null,
+          "published_utc": null,
+          "purpose": "preindustrial_validated_by_user",
+          "revision": "revision-140bfe0bd305",
+          "schema_version": 1,
+          "state": "cancelled"
+        }
+      ]
+    },
+    "panels": [
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 60400.0,
+          "open_area_percent": 2.580645161290318,
+          "mass_kg": 1.42242,
+          "centroid_mm": [
+            101.32450331125828,
+            157.7814569536424
+          ],
+          "cut_length_mm": 1180.0,
+          "metal_components": 1,
+          "holes": 1,
+          "closed_cut_contours": 2
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 1,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            1
+          ],
+          "topology_after": [
+            1,
+            1
+          ]
+        },
+        "dxf_file": "panel-01.dxf",
+        "dxf_sha256": "c0f9641544ee6e40a642652cec8cfe6bb3404578b35c1b9f294c666cc2953a5b",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z M 30.000000000,70.000000000 L 30.000000000,30.000000000 L 70.000000000,30.000000000 L 70.000000000,70.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-export-fixture-dvbtqo2w/project/revisions/revision-140bfe0bd305/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 2,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-02.dxf",
+        "dxf_sha256": "392b4df5edbb9d9fc2ba3b59a77fd4ab1c76510816e37ba6fe40e3caef4fff66",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-export-fixture-dvbtqo2w/project/revisions/revision-140bfe0bd305/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 3,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-03.dxf",
+        "dxf_sha256": "f07e47aeeb78280ab128818838b81e3d35961afde5c8a6002e9acf67b22696c4",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 200.000000000,0.000000000 L 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-export-fixture-dvbtqo2w/project/revisions/revision-140bfe0bd305/report.html"
+      }
+    ],
+    "runs": [],
+    "variant_studies": [],
+    "recipe": null,
+    "pending_save": null,
+    "settings_base_sha256": "a1a8d125ce5477b83132d9e16888f0a30473b8b574944b7c9707494f93f6d44c",
+    "settings_drafts": [],
+    "journal_context_sha256": "dffc24b2d4e4fb22b96f73df42711b3e08d56fa76d19d8d94500825373abbbe9",
+    "pending_command": null,
+    "journal_recovery": null,
+    "cutting_review": {
+      "status": "accepted",
+      "context": {
+        "bindings": {
+          "controls_sha256": "9160a8d4a59c9c427818cd585ce60e81b93703034288f1b54df7aae30abebdcc",
+          "geometry_sha256": "f78907f19d5c64992117ef2724dcbca31a19fba3195382433ce80d4b9c2f647e",
+          "observations_sha256": "6a181acdfd1609f146f1f4902c4bc15f0d364915b663c857624bec1e3ad0cd48",
+          "panels": [
+            {
+              "dxf_sha256": "c0f9641544ee6e40a642652cec8cfe6bb3404578b35c1b9f294c666cc2953a5b",
+              "panel": 1,
+              "svg_sha256": "db7a174ad978738c5cff5e52637c516252fde0eb36742dadfe91f0bc8d6e6dee",
+              "wkt_sha256": "33ef4a7a7328f5d8459f9ef744a570ee0af3edb8363f1eb3e6769bbb9ce0c656"
+            },
+            {
+              "dxf_sha256": "392b4df5edbb9d9fc2ba3b59a77fd4ab1c76510816e37ba6fe40e3caef4fff66",
+              "panel": 2,
+              "svg_sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d",
+              "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+            },
+            {
+              "dxf_sha256": "f07e47aeeb78280ab128818838b81e3d35961afde5c8a6002e9acf67b22696c4",
+              "panel": 3,
+              "svg_sha256": "589079db652e74f35903a7a479df3ea11506466951078e81644d3d7e45a6fb4d",
+              "wkt_sha256": "7f52a6ed6e3f9c2600056cdb923e070a849217f82d348ac0fbb904313261071f"
+            }
+          ],
+          "parameters_sha256": "e68484011558a46f611042ac4c922f6139065fe2163536cd25e3b768dae7f130",
+          "report_sha256": "4f01c56186193b010802c3e69d4733f6bc65f8ebb40304260a8b93b7a5a9c7f2",
+          "revision_id": "revision-140bfe0bd305",
+          "source_sha256": "239401a7ce88d342fbca9eb19d2c5fac70d89b987a34a5c760641dfc1637a847"
+        },
+        "geometry_eligible": true,
+        "kind": "ReviewContext",
+        "matrix_version": 1,
+        "reasons": [],
+        "schema_version": 1,
+        "scope": "cutting",
+        "context_sha256": "86d0c853bce675fdb3d55d8ce2e5bab45bb54c3738f1c7cb8dcd9c1ee1d498ba"
+      },
+      "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+      "epoch": 2,
+      "items": [
+        {
+          "id": "panel:1",
+          "panel": 1,
+          "kind": "panel",
+          "finding": null,
+          "examined": true
+        },
+        {
+          "id": "panel:2",
+          "panel": 2,
+          "kind": "panel",
+          "finding": null,
+          "examined": true
+        },
+        {
+          "id": "panel:3",
+          "panel": 3,
+          "kind": "panel",
+          "finding": null,
+          "examined": true
+        }
+      ],
+      "remaining": 0,
+      "can_accept": false,
+      "decision": {
+        "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+        "authorizes_export": false,
+        "created_utc": "2026-10-13T19:26:38.156131+00:00",
+        "status": "accepted"
+      },
+      "reason": null,
+      "authorizes_export": false,
+      "author": {
+        "action": "author",
+        "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+        "authorizes_export": false,
+        "created_utc": "2026-10-13T19:26:38.156219+00:00",
+        "declared_name": "Auteur de recette",
+        "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewAction",
+        "publication_sequence": 19,
+        "record_sha256": "efe55e95cfc4d76511e6db6b08ee86450a84b64d8bf83155bce6a0c6bbee5f86",
+        "require_second_reviewer": false,
+        "schema_version": 1,
+        "scope": "cutting"
+      },
+      "second_review": null,
+      "can_second_review": false,
+      "can_revoke": true,
+      "record_sha256": "efe55e95cfc4d76511e6db6b08ee86450a84b64d8bf83155bce6a0c6bbee5f86",
+      "diagnostics": {
+        "schema_version": 1,
+        "kind": "ReviewDiagnostics",
+        "scope": "cutting",
+        "state": "accepted",
+        "codes": [
+          "current_decision"
+        ],
+        "journal": {
+          "state": "current",
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "sequence": 52,
+          "head_sha256": "ac7458284e654732d3f88af68c0cd8b5f0190b309e8807f79d7d6badc83e7429",
+          "epochs": {
+            "cutting": 2,
+            "dossier": 5
+          }
+        },
+        "authorizes_export": false
+      }
+    },
+    "dossier_inputs": {
+      "inputs": {
+        "bending": [],
+        "imports": [],
+        "kind": "DossierInputs",
+        "quantities": {
+          "panel_count": 3,
+          "unit": "piece",
+          "values": [
+            2,
+            2,
+            2
+          ]
+        },
+        "schema_version": 1
+      },
+      "etag": "f43a13acc71d9ab5441d976c872c8106280d670c7145b61ff331aa85c4d556d4",
+      "quantity_state": "current",
+      "qualification_status": "not_evaluated"
+    },
+    "dossier_choices": {
+      "choices": {
+        "kind": "DossierReviewChoices",
+        "panel_count": 3,
+        "pieces": [
+          {
+            "bending_required": false,
+            "panel": 1,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 2,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 3,
+            "selected_report_id": null
+          }
+        ],
+        "schema_version": 1
+      },
+      "etag": "53a22d116e8d4ff7c6b575f422a2fc15a695eb5ffbc7bd1a7f36d88892e63588",
+      "state": "current"
+    },
+    "dossier_review": {
+      "status": "accepted",
+      "context": {
+        "schema_version": 1,
+        "kind": "ReviewContext",
+        "scope": "dossier",
+        "matrix_version": 2,
+        "geometry_eligible": true,
+        "reasons": [],
+        "bindings": {
+          "cutting_context_sha256": "86d0c853bce675fdb3d55d8ce2e5bab45bb54c3738f1c7cb8dcd9c1ee1d498ba",
+          "pieces": [
+            {
+              "panel": 1,
+              "quantity": 2,
+              "width_mm": 200,
+              "height_mm": 310,
+              "thickness_mm": 3,
+              "wkt_sha256": "33ef4a7a7328f5d8459f9ef744a570ee0af3edb8363f1eb3e6769bbb9ce0c656"
+            },
+            {
+              "panel": 2,
+              "quantity": 2,
+              "width_mm": 200,
+              "height_mm": 310,
+              "thickness_mm": 3,
+              "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+            },
+            {
+              "panel": 3,
+              "quantity": 2,
+              "width_mm": 200,
+              "height_mm": 310,
+              "thickness_mm": 3,
+              "wkt_sha256": "7f52a6ed6e3f9c2600056cdb923e070a849217f82d348ac0fbb904313261071f"
+            }
+          ],
+          "pieces_sha256": "c9087b4593d9fedd122d2a2c25a1f5ba8dc1210d63adcc9f710fc1ada670a953",
+          "material_sha256": "f543de37a3b8287e2c4107ef01e2448856cec8ad298ac1a5b75fae881bd2b6e9",
+          "workshop_profile_sha256": "18e39d647159fa18d6e6d76ae1ef0499ffb945f99db6d613f086642ebea8c392",
+          "choices_sha256": "49222bb53ca6fc46c752ef464e96f9d5ae62643d9ae78aa690cb097cbd4745b2",
+          "bending_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "reports_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "checklist_sha256": "f855b1c3f37cd270cef139091ccbf999e0131af17d2eca22c30e3c2cf6cb16e2",
+          "cutting_review_sha256": "6b84063a1623e6d7a22b307b10775d8c561cfabe2c59b3fd35dc4851a322e8dd"
+        },
+        "context_sha256": "8fafd2e1055f811781f784be4b70a6c493619ac15100c22ca619a2ebf06f2caa"
+      },
+      "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+      "epoch": 5,
+      "items": [
+        {
+          "id": "cutting",
+          "kind": "cutting",
+          "label": "Découpe",
+          "state": "complete",
+          "message": "Découpe revue.",
+          "action": "cutting",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "piece:1",
+          "kind": "piece",
+          "label": "Panneau 1",
+          "state": "complete",
+          "message": "2 pièce(s) · 200 × 310 mm · 3 mm",
+          "action": null,
+          "panel": 1,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "piece:2",
+          "kind": "piece",
+          "label": "Panneau 2",
+          "state": "complete",
+          "message": "2 pièce(s) · 200 × 310 mm · 3 mm",
+          "action": null,
+          "panel": 2,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "piece:3",
+          "kind": "piece",
+          "label": "Panneau 3",
+          "state": "complete",
+          "message": "2 pièce(s) · 200 × 310 mm · 3 mm",
+          "action": null,
+          "panel": 3,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "material",
+          "kind": "material",
+          "label": "Matière déclarée",
+          "state": "complete",
+          "message": "S355 déclarée",
+          "action": "material",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "workshop",
+          "kind": "workshop",
+          "label": "Atelier",
+          "state": "warning",
+          "message": "Atelier de recette · règles à confirmer",
+          "action": "workshop",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "choices",
+          "kind": "choices",
+          "label": "Contenu du dossier",
+          "state": "complete",
+          "message": "Plis et rapports choisis pour tous les panneaux.",
+          "action": "choices",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": true
+        },
+        {
+          "id": "mechanics:optional",
+          "kind": "mechanics",
+          "label": "Mécanique facultative",
+          "state": "not_required",
+          "message": "Aucun rapport sélectionné.",
+          "action": "choices",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": false,
+          "examined": false
+        }
+      ],
+      "remaining": 0,
+      "can_accept": false,
+      "decision": {
+        "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+        "authorizes_export": false,
+        "created_utc": "2026-10-13T19:26:39.468887+00:00",
+        "status": "accepted"
+      },
+      "reason": null,
+      "qualification_status": "not_evaluated",
+      "authorizes_export": false,
+      "author": {
+        "action": "author",
+        "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+        "authorizes_export": false,
+        "created_utc": "2026-10-13T19:26:39.469014+00:00",
+        "declared_name": "Auteur de recette",
+        "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewAction",
+        "publication_sequence": 35,
+        "record_sha256": "b75010ff5bd40dbd50460e2f66af24c9612c6923a40bcf2558aa6e684f493326",
+        "require_second_reviewer": false,
+        "schema_version": 1,
+        "scope": "dossier"
+      },
+      "second_review": null,
+      "can_second_review": false,
+      "can_revoke": true,
+      "record_sha256": "b75010ff5bd40dbd50460e2f66af24c9612c6923a40bcf2558aa6e684f493326",
+      "diagnostics": {
+        "schema_version": 1,
+        "kind": "ReviewDiagnostics",
+        "scope": "dossier",
+        "state": "accepted",
+        "codes": [
+          "current_decision"
+        ],
+        "journal": {
+          "state": "current",
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "sequence": 52,
+          "head_sha256": "ac7458284e654732d3f88af68c0cd8b5f0190b309e8807f79d7d6badc83e7429",
+          "epochs": {
+            "cutting": 2,
+            "dossier": 5
+          }
+        },
+        "authorizes_export": false
+      }
+    },
+    "review_projection_version": 1,
+    "review_people": {
+      "value": {
+        "active_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewPeople",
+        "people": [
+          {
+            "created_utc": "2026-10-13T19:26:37.746028+00:00",
+            "id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+            "name": "Auteur de recette"
+          }
+        ],
+        "require_second_reviewer": false,
+        "schema_version": 1
+      },
+      "etag": "09ff4e2222e4fb2356fb1ea7612ca47c73459e7ffbb5a97c9735c3dc8c849ecd"
+    },
+    "workshop_exports": {
+      "schema_version": 1,
+      "kind": "WorkshopExports",
+      "entries": [
+        {
+          "id": "export-af62dc594a544b6881b1f3ce4c5a738d",
+          "state": "published",
+          "record_sha256": "ad18147686b766955742c2f9796818f3993e9d67180d1afac5a2cc9c842d9c29",
+          "revision": "revision-140bfe0bd305",
+          "archive_sha256": "7763837944c648dc09c42d0c19c29f702fa706dcbb210d6e0f39ab60c488cb03",
+          "destination": "/tmp/acier-export-fixture-dvbtqo2w/published.zip",
+          "current": true,
+          "issue": null
+        },
+        {
+          "id": "export-18019322af2e452ea0077d91b2a8eb1e",
+          "state": "cancelled",
+          "record_sha256": "3a6794707da2997a79e6513dcf177facc37584c2eea1045edbda78b3dd7f4828",
+          "revision": "revision-140bfe0bd305",
+          "archive_sha256": "7763837944c648dc09c42d0c19c29f702fa706dcbb210d6e0f39ab60c488cb03",
+          "destination": null,
+          "current": false,
+          "issue": null
+        }
+      ],
+      "authorizes_export": false
+    },
+    "input_metadata": {
+      "status": "known",
+      "format": "svg",
+      "units": "svg_user_unit",
+      "width": 620.0,
+      "height": 310.0,
+      "viewport": [
+        0.0,
+        0.0,
+        620.0,
+        310.0
+      ],
+      "declared_width": null,
+      "declared_height": null,
+      "physical_size_from_file": null,
+      "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+    },
+    "import_history_state": {
+      "can_undo": false,
+      "can_redo": false
+    },
+    "source_import": {
+      "state": "current",
+      "revision_id": "revision-140bfe0bd305",
+      "contract": {
+        "schema_version": 1,
+        "kind": "SourceImportContract",
+        "original": {
+          "bytes": 132,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        },
+        "original_metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 310.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "width": 620.0
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "source.svg"
+        },
+        "input": {
+          "scope": "project",
+          "path": "sources/original.svg",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13",
+          "bytes": 132
+        },
+        "input_metadata": {
+          "status": "known",
+          "format": "svg",
+          "units": "svg_user_unit",
+          "width": 620.0,
+          "height": 310.0,
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "declared_width": null,
+          "declared_height": null,
+          "physical_size_from_file": null,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+        },
+        "input_version": {
+          "original_name": "source.svg",
+          "path": "sources/original.svg",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        },
+        "normalized": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "bce586e845bc06f625b6a5c2acfe4ae8020e841746bb3bc53522c0ca09622da2",
+          "bytes": 369
+        },
+        "candidate": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "bce586e845bc06f625b6a5c2acfe4ae8020e841746bb3bc53522c0ca09622da2",
+          "bytes": 369
+        },
+        "physical": {
+          "units": "mm",
+          "width_mm": 620,
+          "height_mm": 310,
+          "panel_width_mm": 200,
+          "panels": 3,
+          "gap_mm": 10
+        },
+        "physical_mapping": {
+          "matrix": [
+            1.0,
+            0,
+            0,
+            1.0,
+            -0.0,
+            -0.0
+          ],
+          "inverse": [
+            1.0,
+            0,
+            0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "mm_per_unit": 1.0
+        },
+        "preprocessing": [],
+        "panel_windows": [
+          {
+            "panel": 1,
+            "bounds_mm": [
+              0,
+              0,
+              200,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "panel": 2,
+            "bounds_mm": [
+              210,
+              0,
+              410,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -210,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              210,
+              0
+            ]
+          },
+          {
+            "panel": 3,
+            "bounds_mm": [
+              420,
+              0,
+              620,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -420,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              420,
+              0
+            ]
+          }
+        ],
+        "gap_policy": "remove_from_master",
+        "gap_recovery": "candidate",
+        "context_sha256": "389ba806c379080526053870f095cf4a83383d28663bffb7fc94f88665972233",
+        "sha256": "09e8931441f174b499aec4985911714f7702cf244673151d0f33f5cd4fd8f0d4"
+      }
+    }
+  },
+  "inspectRequest": {
+    "operation": "inspect_workshop_exports",
+    "path": "/tmp/acier-export-fixture-dvbtqo2w/project"
+  },
+  "inspection": {
+    "schema_version": 1,
+    "kind": "WorkshopExports",
+    "entries": [
+      {
+        "id": "export-af62dc594a544b6881b1f3ce4c5a738d",
+        "state": "published",
+        "record_sha256": "ad18147686b766955742c2f9796818f3993e9d67180d1afac5a2cc9c842d9c29",
+        "revision": "revision-140bfe0bd305",
+        "archive_sha256": "7763837944c648dc09c42d0c19c29f702fa706dcbb210d6e0f39ab60c488cb03",
+        "destination": "/tmp/acier-export-fixture-dvbtqo2w/published.zip",
+        "current": true,
+        "issue": null
+      },
+      {
+        "id": "export-18019322af2e452ea0077d91b2a8eb1e",
+        "state": "cancelled",
+        "record_sha256": "3a6794707da2997a79e6513dcf177facc37584c2eea1045edbda78b3dd7f4828",
+        "revision": "revision-140bfe0bd305",
+        "archive_sha256": "7763837944c648dc09c42d0c19c29f702fa706dcbb210d6e0f39ab60c488cb03",
+        "destination": null,
+        "current": false,
+        "issue": null
+      }
+    ],
+    "authorizes_export": false
+  },
+  "stale": {
+    "path": "/tmp/acier-export-fixture-dvbtqo2w/project",
+    "project": {
+      "active_revision": "revision-140bfe0bd305",
+      "created_utc": "2026-10-13T19:26:37.660006+00:00",
+      "cutting_review_history": [
+        {
+          "context_sha256": "86d0c853bce675fdb3d55d8ce2e5bab45bb54c3738f1c7cb8dcd9c1ee1d498ba",
+          "decision": {
+            "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+            "authorizes_export": false,
+            "created_utc": "2026-10-13T19:26:38.156131+00:00",
+            "status": "accepted"
+          },
+          "epoch": 2,
+          "examined": [
+            "panel:1",
+            "panel:2",
+            "panel:3"
+          ],
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "kind": "CuttingReview",
+          "matrix_version": 1,
+          "publication_sequence": 19,
+          "schema_version": 1
+        }
+      ],
+      "dirty": false,
+      "dossier": {
+        "bending": [],
+        "imports": [],
+        "kind": "DossierInputs",
+        "quantities": {
+          "panel_count": 3,
+          "unit": "piece",
+          "values": [
+            2,
+            2,
+            2
+          ]
+        },
+        "schema_version": 1
+      },
+      "dossier_review_choices": {
+        "kind": "DossierReviewChoices",
+        "panel_count": 3,
+        "pieces": [
+          {
+            "bending_required": false,
+            "panel": 1,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 2,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 3,
+            "selected_report_id": null
+          }
+        ],
+        "schema_version": 1
+      },
+      "dossier_review_history": [
+        {
+          "context_sha256": "8fafd2e1055f811781f784be4b70a6c493619ac15100c22ca619a2ebf06f2caa",
+          "decision": {
+            "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+            "authorizes_export": false,
+            "created_utc": "2026-10-13T19:26:39.468887+00:00",
+            "status": "accepted"
+          },
+          "epoch": 5,
+          "examined": [
+            "cutting",
+            "piece:1",
+            "piece:2",
+            "piece:3",
+            "material",
+            "workshop",
+            "choices"
+          ],
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "kind": "DossierReview",
+          "matrix_version": 2,
+          "publication_sequence": 35,
+          "schema_version": 1
+        }
+      ],
+      "frozen_pieces": [
+        {
+          "approval_sha256": "4363e386f92b79713487c86fb4829e68ae70c824bfb35efaca3ad831ceb0dd54",
+          "authorizes_export": false,
+          "created_utc": "2026-10-13T19:26:39.853490+00:00",
+          "directory": "frozen-pieces/frozen-4441e73001c247dbbdafb5a99da3e462",
+          "id": "frozen-4441e73001c247dbbdafb5a99da3e462",
+          "kind": "FrozenWorkshopPiecesReference",
+          "manifest_sha256": "7ab278ade041c3262c69769ceaacccd92806e963ddae74ee8a0e0a91f6ecef67",
+          "purpose": "preindustrial_validated_by_user",
+          "revision": "revision-140bfe0bd305",
+          "schema_version": 1
+        }
+      ],
+      "history": [],
+      "import_origin": {
+        "kind": "ImportOrigin",
+        "metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 310.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "width": 620.0
+        },
+        "original": {
+          "bytes": 132,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "source.svg"
+        },
+        "schema_version": 1,
+        "sha256": "2dd9ecd32a0e11efc77c9333c30dd5b3042bc7f2e6bd28294b4a11c2c01fdb2c"
+      },
+      "kind": "AcierCortenProject",
+      "mechanical": {
+        "loads": {
+          "application": "unspecified",
+          "cycles": null,
+          "gravity_m_s2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pressure_MPa": 1e-05
+        },
+        "material": {
+          "E_MPa": 210000.0,
+          "density_kg_m3": 7850,
+          "name": "Acier élastique générique expérimental",
+          "poisson": 0.3,
+          "qualification": "experimental",
+          "yield_strength_MPa": null,
+          "yield_strength_source": null,
+          "yield_thickness_max_mm": null,
+          "yield_thickness_min_mm": null
+        },
+        "mesh": {
+          "algorithm": 6,
+          "levels": 3,
+          "local_size_mm": null,
+          "max_levels": 4,
+          "max_triangles": 200000,
+          "refine_distance_mm": 20.0,
+          "size_mm": 50,
+          "timeout_seconds": 120.0
+        },
+        "resources": {
+          "cpus": 2.0,
+          "memory_mb": 3072,
+          "timeout_seconds": 360.0
+        },
+        "support": "clamped_perimeter"
+      },
+      "name": "source",
+      "raster": {
+        "invert": false,
+        "threshold": 128
+      },
+      "review_actions": [
+        {
+          "action": "author",
+          "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+          "authorizes_export": false,
+          "created_utc": "2026-10-13T19:26:38.156219+00:00",
+          "declared_name": "Auteur de recette",
+          "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+          "kind": "ReviewAction",
+          "publication_sequence": 19,
+          "record_sha256": "efe55e95cfc4d76511e6db6b08ee86450a84b64d8bf83155bce6a0c6bbee5f86",
+          "require_second_reviewer": false,
+          "schema_version": 1,
+          "scope": "cutting"
+        },
+        {
+          "action": "author",
+          "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+          "authorizes_export": false,
+          "created_utc": "2026-10-13T19:26:39.469014+00:00",
+          "declared_name": "Auteur de recette",
+          "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+          "kind": "ReviewAction",
+          "publication_sequence": 35,
+          "record_sha256": "b75010ff5bd40dbd50460e2f66af24c9612c6923a40bcf2558aa6e684f493326",
+          "require_second_reviewer": false,
+          "schema_version": 1,
+          "scope": "dossier"
+        }
+      ],
+      "review_journal": {
+        "epochs": {
+          "cutting": 3,
+          "dossier": 6
+        },
+        "intent_sequence": 53,
+        "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+        "kind": "ReviewJournalBinding",
+        "schema_version": 1,
+        "transaction_id": "tx-d2f9ee155e5b4d8692880df3fdcece1b"
+      },
+      "review_people": {
+        "active_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewPeople",
+        "people": [
+          {
+            "created_utc": "2026-10-13T19:26:37.746028+00:00",
+            "id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+            "name": "Auteur de recette"
+          }
+        ],
+        "require_second_reviewer": false,
+        "schema_version": 1
+      },
+      "revisions": [
+        {
+          "created_utc": "2026-10-13T19:26:37.713930+00:00",
+          "directory": "revisions/revision-140bfe0bd305",
+          "id": "revision-140bfe0bd305",
+          "raster": {
+            "invert": false,
+            "threshold": 128
+          },
+          "report_sha256": "4f01c56186193b010802c3e69d4733f6bc65f8ebb40304260a8b93b7a5a9c7f2",
+          "settings": {
+            "density_kg_m3": 7850,
+            "gap_mm": 10,
+            "hole_alert_mm": 3,
+            "ligament_alert_mm": 8,
+            "panel_height_mm": 310,
+            "panel_width_mm": 200,
+            "panels": 3,
+            "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+            "thickness_mm": 3,
+            "tolerance_mm": 0.15
+          },
+          "source_sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        }
+      ],
+      "schema_version": 1,
+      "settings": {
+        "density_kg_m3": 7850,
+        "gap_mm": 10,
+        "hole_alert_mm": 3,
+        "ligament_alert_mm": 8,
+        "panel_height_mm": 310,
+        "panel_width_mm": 200,
+        "panels": 3,
+        "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+        "thickness_mm": 3,
+        "tolerance_mm": 0.15
+      },
+      "source": {
+        "original_name": "source.svg",
+        "path": "sources/original.svg",
+        "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+      },
+      "updated_utc": "2026-10-13T19:26:43.377193+00:00",
+      "workshop_exports": [
+        {
+          "approval_sha256": "4363e386f92b79713487c86fb4829e68ae70c824bfb35efaca3ad831ceb0dd54",
+          "archive_sha256": "7763837944c648dc09c42d0c19c29f702fa706dcbb210d6e0f39ab60c488cb03",
+          "cancelled_utc": null,
+          "context": {
+            "decisions_sha256": "5384a24dc309f03862263290f287822f860e8f004c963e29e3a11ce34f557200",
+            "epochs": {
+              "cutting": 2,
+              "dossier": 5
+            },
+            "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+            "profile_sha256": "18e39d647159fa18d6e6d76ae1ef0499ffb945f99db6d613f086642ebea8c392",
+            "relevance_sha256": "c0e3303dabcd8c6ea5f41a1d459e15c4dce8328c046d310448d27fb5625e4479"
+          },
+          "created_utc": "2026-10-13T19:26:40.276385+00:00",
+          "destination": "/tmp/acier-export-fixture-dvbtqo2w/published.zip",
+          "destination_identity": {
+            "device": "57",
+            "inode": "269578"
+          },
+          "directory": "workshop-exports/export-af62dc594a544b6881b1f3ce4c5a738d",
+          "frozen_id": "frozen-4441e73001c247dbbdafb5a99da3e462",
+          "frozen_manifest_sha256": "7ab278ade041c3262c69769ceaacccd92806e963ddae74ee8a0e0a91f6ecef67",
+          "id": "export-af62dc594a544b6881b1f3ce4c5a738d",
+          "kind": "WorkshopExport",
+          "prepare_request_id": null,
+          "prepared_utc": "2026-10-13T19:26:40.583565+00:00",
+          "publication_token": "f01bfbeac558481b8a75bc9827dba3ea",
+          "published_utc": "2026-10-13T19:26:41.261575+00:00",
+          "purpose": "preindustrial_validated_by_user",
+          "revision": "revision-140bfe0bd305",
+          "schema_version": 1,
+          "state": "published"
+        },
+        {
+          "approval_sha256": "4363e386f92b79713487c86fb4829e68ae70c824bfb35efaca3ad831ceb0dd54",
+          "archive_sha256": "7763837944c648dc09c42d0c19c29f702fa706dcbb210d6e0f39ab60c488cb03",
+          "cancelled_utc": "2026-10-13T19:26:42.701489+00:00",
+          "context": {
+            "decisions_sha256": "5384a24dc309f03862263290f287822f860e8f004c963e29e3a11ce34f557200",
+            "epochs": {
+              "cutting": 2,
+              "dossier": 5
+            },
+            "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+            "profile_sha256": "18e39d647159fa18d6e6d76ae1ef0499ffb945f99db6d613f086642ebea8c392",
+            "relevance_sha256": "c0e3303dabcd8c6ea5f41a1d459e15c4dce8328c046d310448d27fb5625e4479"
+          },
+          "created_utc": "2026-10-13T19:26:41.775277+00:00",
+          "destination": null,
+          "destination_identity": null,
+          "directory": "workshop-exports/export-18019322af2e452ea0077d91b2a8eb1e",
+          "frozen_id": "frozen-4441e73001c247dbbdafb5a99da3e462",
+          "frozen_manifest_sha256": "7ab278ade041c3262c69769ceaacccd92806e963ddae74ee8a0e0a91f6ecef67",
+          "id": "export-18019322af2e452ea0077d91b2a8eb1e",
+          "kind": "WorkshopExport",
+          "prepare_request_id": null,
+          "prepared_utc": "2026-10-13T19:26:42.115987+00:00",
+          "publication_token": null,
+          "published_utc": null,
+          "purpose": "preindustrial_validated_by_user",
+          "revision": "revision-140bfe0bd305",
+          "schema_version": 1,
+          "state": "cancelled"
+        }
+      ]
+    },
+    "panels": [
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 60400.0,
+          "open_area_percent": 2.580645161290318,
+          "mass_kg": 1.42242,
+          "centroid_mm": [
+            101.32450331125828,
+            157.7814569536424
+          ],
+          "cut_length_mm": 1180.0,
+          "metal_components": 1,
+          "holes": 1,
+          "closed_cut_contours": 2
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 1,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            1
+          ],
+          "topology_after": [
+            1,
+            1
+          ]
+        },
+        "dxf_file": "panel-01.dxf",
+        "dxf_sha256": "c0f9641544ee6e40a642652cec8cfe6bb3404578b35c1b9f294c666cc2953a5b",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z M 30.000000000,70.000000000 L 30.000000000,30.000000000 L 70.000000000,30.000000000 L 70.000000000,70.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-export-fixture-dvbtqo2w/project/revisions/revision-140bfe0bd305/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 2,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-02.dxf",
+        "dxf_sha256": "392b4df5edbb9d9fc2ba3b59a77fd4ab1c76510816e37ba6fe40e3caef4fff66",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 L 200.000000000,0.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-export-fixture-dvbtqo2w/project/revisions/revision-140bfe0bd305/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 62000.0,
+          "open_area_percent": 0.0,
+          "mass_kg": 1.4601000000000002,
+          "centroid_mm": [
+            100.0,
+            155.0
+          ],
+          "cut_length_mm": 1020.0,
+          "metal_components": 1,
+          "holes": 0,
+          "closed_cut_contours": 1
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 3,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            0
+          ],
+          "topology_after": [
+            1,
+            0
+          ]
+        },
+        "dxf_file": "panel-03.dxf",
+        "dxf_sha256": "f07e47aeeb78280ab128818838b81e3d35961afde5c8a6002e9acf67b22696c4",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200mm\" height=\"310mm\" viewBox=\"0 0 200 310\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 200.000000000,0.000000000 L 0.000000000,0.000000000 L 0.000000000,310.000000000 L 200.000000000,310.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-export-fixture-dvbtqo2w/project/revisions/revision-140bfe0bd305/report.html"
+      }
+    ],
+    "runs": [],
+    "variant_studies": [],
+    "recipe": null,
+    "pending_save": null,
+    "settings_base_sha256": "a1a8d125ce5477b83132d9e16888f0a30473b8b574944b7c9707494f93f6d44c",
+    "settings_drafts": [],
+    "journal_context_sha256": "09a55e4189f375a7e8e42ee44883bdbfa746b25b7ad86791353c16c6cf3ab6d3",
+    "pending_command": null,
+    "journal_recovery": null,
+    "cutting_review": {
+      "status": "stale",
+      "context": {
+        "bindings": {
+          "controls_sha256": "9160a8d4a59c9c427818cd585ce60e81b93703034288f1b54df7aae30abebdcc",
+          "geometry_sha256": "f78907f19d5c64992117ef2724dcbca31a19fba3195382433ce80d4b9c2f647e",
+          "observations_sha256": "6a181acdfd1609f146f1f4902c4bc15f0d364915b663c857624bec1e3ad0cd48",
+          "panels": [
+            {
+              "dxf_sha256": "c0f9641544ee6e40a642652cec8cfe6bb3404578b35c1b9f294c666cc2953a5b",
+              "panel": 1,
+              "svg_sha256": "db7a174ad978738c5cff5e52637c516252fde0eb36742dadfe91f0bc8d6e6dee",
+              "wkt_sha256": "33ef4a7a7328f5d8459f9ef744a570ee0af3edb8363f1eb3e6769bbb9ce0c656"
+            },
+            {
+              "dxf_sha256": "392b4df5edbb9d9fc2ba3b59a77fd4ab1c76510816e37ba6fe40e3caef4fff66",
+              "panel": 2,
+              "svg_sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d",
+              "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+            },
+            {
+              "dxf_sha256": "f07e47aeeb78280ab128818838b81e3d35961afde5c8a6002e9acf67b22696c4",
+              "panel": 3,
+              "svg_sha256": "589079db652e74f35903a7a479df3ea11506466951078e81644d3d7e45a6fb4d",
+              "wkt_sha256": "7f52a6ed6e3f9c2600056cdb923e070a849217f82d348ac0fbb904313261071f"
+            }
+          ],
+          "parameters_sha256": "e68484011558a46f611042ac4c922f6139065fe2163536cd25e3b768dae7f130",
+          "report_sha256": "4f01c56186193b010802c3e69d4733f6bc65f8ebb40304260a8b93b7a5a9c7f2",
+          "revision_id": "revision-140bfe0bd305",
+          "source_sha256": "239401a7ce88d342fbca9eb19d2c5fac70d89b987a34a5c760641dfc1637a847"
+        },
+        "geometry_eligible": true,
+        "kind": "ReviewContext",
+        "matrix_version": 1,
+        "reasons": [],
+        "schema_version": 1,
+        "scope": "cutting",
+        "context_sha256": "86d0c853bce675fdb3d55d8ce2e5bab45bb54c3738f1c7cb8dcd9c1ee1d498ba"
+      },
+      "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+      "epoch": 3,
+      "items": [
+        {
+          "id": "panel:1",
+          "panel": 1,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        },
+        {
+          "id": "panel:2",
+          "panel": 2,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        },
+        {
+          "id": "panel:3",
+          "panel": 3,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        }
+      ],
+      "remaining": 3,
+      "can_accept": false,
+      "decision": null,
+      "reason": null,
+      "authorizes_export": false,
+      "author": {
+        "action": "author",
+        "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+        "authorizes_export": false,
+        "created_utc": "2026-10-13T19:26:38.156219+00:00",
+        "declared_name": "Auteur de recette",
+        "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewAction",
+        "publication_sequence": 19,
+        "record_sha256": "efe55e95cfc4d76511e6db6b08ee86450a84b64d8bf83155bce6a0c6bbee5f86",
+        "require_second_reviewer": false,
+        "schema_version": 1,
+        "scope": "cutting"
+      },
+      "second_review": null,
+      "can_second_review": false,
+      "can_revoke": false,
+      "record_sha256": "efe55e95cfc4d76511e6db6b08ee86450a84b64d8bf83155bce6a0c6bbee5f86",
+      "diagnostics": {
+        "schema_version": 1,
+        "kind": "ReviewDiagnostics",
+        "scope": "cutting",
+        "state": "stale",
+        "codes": [
+          "context_changed"
+        ],
+        "journal": {
+          "state": "current",
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "sequence": 54,
+          "head_sha256": "70ed1351cadf4e83292cedd6c0420ee6b2eeb855b58fbeb629c7226640ca3acf",
+          "epochs": {
+            "cutting": 3,
+            "dossier": 6
+          }
+        },
+        "authorizes_export": false
+      }
+    },
+    "dossier_inputs": {
+      "inputs": {
+        "bending": [],
+        "imports": [],
+        "kind": "DossierInputs",
+        "quantities": {
+          "panel_count": 3,
+          "unit": "piece",
+          "values": [
+            2,
+            2,
+            2
+          ]
+        },
+        "schema_version": 1
+      },
+      "etag": "f43a13acc71d9ab5441d976c872c8106280d670c7145b61ff331aa85c4d556d4",
+      "quantity_state": "current",
+      "qualification_status": "not_evaluated"
+    },
+    "dossier_choices": {
+      "choices": {
+        "kind": "DossierReviewChoices",
+        "panel_count": 3,
+        "pieces": [
+          {
+            "bending_required": false,
+            "panel": 1,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 2,
+            "selected_report_id": null
+          },
+          {
+            "bending_required": false,
+            "panel": 3,
+            "selected_report_id": null
+          }
+        ],
+        "schema_version": 1
+      },
+      "etag": "53a22d116e8d4ff7c6b575f422a2fc15a695eb5ffbc7bd1a7f36d88892e63588",
+      "state": "current"
+    },
+    "dossier_review": {
+      "status": "blocked",
+      "context": {
+        "schema_version": 1,
+        "kind": "ReviewContext",
+        "scope": "dossier",
+        "matrix_version": 2,
+        "geometry_eligible": true,
+        "reasons": [],
+        "bindings": {
+          "cutting_context_sha256": "86d0c853bce675fdb3d55d8ce2e5bab45bb54c3738f1c7cb8dcd9c1ee1d498ba",
+          "pieces": [
+            {
+              "panel": 1,
+              "quantity": 2,
+              "width_mm": 200,
+              "height_mm": 310,
+              "thickness_mm": 3,
+              "wkt_sha256": "33ef4a7a7328f5d8459f9ef744a570ee0af3edb8363f1eb3e6769bbb9ce0c656"
+            },
+            {
+              "panel": 2,
+              "quantity": 2,
+              "width_mm": 200,
+              "height_mm": 310,
+              "thickness_mm": 3,
+              "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+            },
+            {
+              "panel": 3,
+              "quantity": 2,
+              "width_mm": 200,
+              "height_mm": 310,
+              "thickness_mm": 3,
+              "wkt_sha256": "7f52a6ed6e3f9c2600056cdb923e070a849217f82d348ac0fbb904313261071f"
+            }
+          ],
+          "pieces_sha256": "c9087b4593d9fedd122d2a2c25a1f5ba8dc1210d63adcc9f710fc1ada670a953",
+          "material_sha256": "f543de37a3b8287e2c4107ef01e2448856cec8ad298ac1a5b75fae881bd2b6e9",
+          "workshop_profile_sha256": "18e39d647159fa18d6e6d76ae1ef0499ffb945f99db6d613f086642ebea8c392",
+          "choices_sha256": "49222bb53ca6fc46c752ef464e96f9d5ae62643d9ae78aa690cb097cbd4745b2",
+          "bending_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "reports_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "checklist_sha256": "53d6fbded0a8fcf782965a694f87e097ad2497f32fe987cba3c2abb8fb879d9e",
+          "cutting_review_sha256": "8b2c6008383e2d85a4bb021c77ce7f175e101be7e4b17d4d0906371403f3820d"
+        },
+        "context_sha256": "12b8a05bbc82b6b843df53b5426b4b26b59a24f8c98ed3ec607b73b682dbb5b3"
+      },
+      "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+      "epoch": 6,
+      "items": [
+        {
+          "id": "cutting",
+          "kind": "cutting",
+          "label": "Découpe",
+          "state": "missing",
+          "message": "Revoir la découpe de tous les panneaux.",
+          "action": "cutting",
+          "panel": null,
+          "blocking": true,
+          "requires_examination": true,
+          "examined": false
+        },
+        {
+          "id": "piece:1",
+          "kind": "piece",
+          "label": "Panneau 1",
+          "state": "complete",
+          "message": "2 pièce(s) · 200 × 310 mm · 3 mm",
+          "action": null,
+          "panel": 1,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": false
+        },
+        {
+          "id": "piece:2",
+          "kind": "piece",
+          "label": "Panneau 2",
+          "state": "complete",
+          "message": "2 pièce(s) · 200 × 310 mm · 3 mm",
+          "action": null,
+          "panel": 2,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": false
+        },
+        {
+          "id": "piece:3",
+          "kind": "piece",
+          "label": "Panneau 3",
+          "state": "complete",
+          "message": "2 pièce(s) · 200 × 310 mm · 3 mm",
+          "action": null,
+          "panel": 3,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": false
+        },
+        {
+          "id": "material",
+          "kind": "material",
+          "label": "Matière déclarée",
+          "state": "complete",
+          "message": "S355 déclarée",
+          "action": "material",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": false
+        },
+        {
+          "id": "workshop",
+          "kind": "workshop",
+          "label": "Atelier",
+          "state": "warning",
+          "message": "Atelier de recette · règles à confirmer",
+          "action": "workshop",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": false
+        },
+        {
+          "id": "choices",
+          "kind": "choices",
+          "label": "Contenu du dossier",
+          "state": "complete",
+          "message": "Plis et rapports choisis pour tous les panneaux.",
+          "action": "choices",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": true,
+          "examined": false
+        },
+        {
+          "id": "mechanics:optional",
+          "kind": "mechanics",
+          "label": "Mécanique facultative",
+          "state": "not_required",
+          "message": "Aucun rapport sélectionné.",
+          "action": "choices",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": false,
+          "examined": false
+        }
+      ],
+      "remaining": 7,
+      "can_accept": false,
+      "decision": null,
+      "reason": "Complétez les points manquants.",
+      "qualification_status": "not_evaluated",
+      "authorizes_export": false,
+      "author": {
+        "action": "author",
+        "actor_id": "actor-c75d221022b54ef69b91545e49bd2228",
+        "authorizes_export": false,
+        "created_utc": "2026-10-13T19:26:39.469014+00:00",
+        "declared_name": "Auteur de recette",
+        "identity_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewAction",
+        "publication_sequence": 35,
+        "record_sha256": "b75010ff5bd40dbd50460e2f66af24c9612c6923a40bcf2558aa6e684f493326",
+        "require_second_reviewer": false,
+        "schema_version": 1,
+        "scope": "dossier"
+      },
+      "second_review": null,
+      "can_second_review": false,
+      "can_revoke": false,
+      "record_sha256": "b75010ff5bd40dbd50460e2f66af24c9612c6923a40bcf2558aa6e684f493326",
+      "diagnostics": {
+        "schema_version": 1,
+        "kind": "ReviewDiagnostics",
+        "scope": "dossier",
+        "state": "blocked",
+        "codes": [
+          "inputs_incomplete"
+        ],
+        "journal": {
+          "state": "current",
+          "journal_id": "journal-8ceaf911085b4acfab98d647d93b1ff5",
+          "sequence": 54,
+          "head_sha256": "70ed1351cadf4e83292cedd6c0420ee6b2eeb855b58fbeb629c7226640ca3acf",
+          "epochs": {
+            "cutting": 3,
+            "dossier": 6
+          }
+        },
+        "authorizes_export": false
+      }
+    },
+    "review_projection_version": 1,
+    "review_people": {
+      "value": {
+        "active_id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+        "kind": "ReviewPeople",
+        "people": [
+          {
+            "created_utc": "2026-10-13T19:26:37.746028+00:00",
+            "id": "person-261c0f4ab0134f8e98edaed01dc93f21",
+            "name": "Auteur de recette"
+          }
+        ],
+        "require_second_reviewer": false,
+        "schema_version": 1
+      },
+      "etag": "09ff4e2222e4fb2356fb1ea7612ca47c73459e7ffbb5a97c9735c3dc8c849ecd"
+    },
+    "workshop_exports": {
+      "schema_version": 1,
+      "kind": "WorkshopExports",
+      "entries": [
+        {
+          "id": "export-af62dc594a544b6881b1f3ce4c5a738d",
+          "state": "published",
+          "record_sha256": "ad18147686b766955742c2f9796818f3993e9d67180d1afac5a2cc9c842d9c29",
+          "revision": "revision-140bfe0bd305",
+          "archive_sha256": "7763837944c648dc09c42d0c19c29f702fa706dcbb210d6e0f39ab60c488cb03",
+          "destination": "/tmp/acier-export-fixture-dvbtqo2w/published.zip",
+          "current": false,
+          "issue": "Préparation interrompue, ancienne ou modifiée. Vérifiez les revues et les fichiers."
+        },
+        {
+          "id": "export-18019322af2e452ea0077d91b2a8eb1e",
+          "state": "cancelled",
+          "record_sha256": "3a6794707da2997a79e6513dcf177facc37584c2eea1045edbda78b3dd7f4828",
+          "revision": "revision-140bfe0bd305",
+          "archive_sha256": "7763837944c648dc09c42d0c19c29f702fa706dcbb210d6e0f39ab60c488cb03",
+          "destination": null,
+          "current": false,
+          "issue": "Préparation interrompue, ancienne ou modifiée. Vérifiez les revues et les fichiers."
+        }
+      ],
+      "authorizes_export": false
+    },
+    "input_metadata": {
+      "status": "known",
+      "format": "svg",
+      "units": "svg_user_unit",
+      "width": 620.0,
+      "height": 310.0,
+      "viewport": [
+        0.0,
+        0.0,
+        620.0,
+        310.0
+      ],
+      "declared_width": null,
+      "declared_height": null,
+      "physical_size_from_file": null,
+      "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+    },
+    "import_history_state": {
+      "can_undo": false,
+      "can_redo": false
+    },
+    "source_import": {
+      "state": "current",
+      "revision_id": "revision-140bfe0bd305",
+      "contract": {
+        "schema_version": 1,
+        "kind": "SourceImportContract",
+        "original": {
+          "bytes": 132,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        },
+        "original_metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 310.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "width": 620.0
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "source.svg"
+        },
+        "input": {
+          "scope": "project",
+          "path": "sources/original.svg",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13",
+          "bytes": 132
+        },
+        "input_metadata": {
+          "status": "known",
+          "format": "svg",
+          "units": "svg_user_unit",
+          "width": 620.0,
+          "height": 310.0,
+          "viewport": [
+            0.0,
+            0.0,
+            620.0,
+            310.0
+          ],
+          "declared_width": null,
+          "declared_height": null,
+          "physical_size_from_file": null,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+        },
+        "input_version": {
+          "original_name": "source.svg",
+          "path": "sources/original.svg",
+          "sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13"
+        },
+        "normalized": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "bce586e845bc06f625b6a5c2acfe4ae8020e841746bb3bc53522c0ca09622da2",
+          "bytes": 369
+        },
+        "candidate": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "bce586e845bc06f625b6a5c2acfe4ae8020e841746bb3bc53522c0ca09622da2",
+          "bytes": 369
+        },
+        "physical": {
+          "units": "mm",
+          "width_mm": 620,
+          "height_mm": 310,
+          "panel_width_mm": 200,
+          "panels": 3,
+          "gap_mm": 10
+        },
+        "physical_mapping": {
+          "matrix": [
+            1.0,
+            0,
+            0,
+            1.0,
+            -0.0,
+            -0.0
+          ],
+          "inverse": [
+            1.0,
+            0,
+            0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "mm_per_unit": 1.0
+        },
+        "preprocessing": [],
+        "panel_windows": [
+          {
+            "panel": 1,
+            "bounds_mm": [
+              0,
+              0,
+              200,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "panel": 2,
+            "bounds_mm": [
+              210,
+              0,
+              410,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -210,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              210,
+              0
+            ]
+          },
+          {
+            "panel": 3,
+            "bounds_mm": [
+              420,
+              0,
+              620,
+              310
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -420,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              420,
+              0
+            ]
+          }
+        ],
+        "gap_policy": "remove_from_master",
+        "gap_recovery": "candidate",
+        "context_sha256": "389ba806c379080526053870f095cf4a83383d28663bffb7fc94f88665972233",
+        "sha256": "09e8931441f174b499aec4985911714f7702cf244673151d0f33f5cd4fd8f0d4"
+      }
+    }
+  }
+}

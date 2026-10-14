@@ -1,0 +1,24 @@
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_backup_restore_keeps_staged_zip_but_not_its_current_approval _______
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-9/test_backup_restore_keeps_stag0/project')
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-9/test_backup_restore_keeps_stag0')
+
+    def test_backup_restore_keeps_staged_zip_but_not_its_current_approval(root, tmp_path):
+        from oxypanel.project_backup import backup_project, restore_project
+    
+        snapshot = dispatch(preparation(root))
+        record = snapshot["project"]["workshop_exports"][0]
+        original = exports.archive_path(root, record).read_bytes()
+        backup = backup_project(root, str(tmp_path / "backup.zip"))
+>       restored = restore_project(backup["file"], str(tmp_path / "restored"))
+                                   ^^^^^^^^^^^^^^
+E       KeyError: 'file'
+
+tests/test_workshop_exports.py:339: KeyError
+----------------------------- Captured stdout call -----------------------------
+{"event": "progress", "data": {"stage": "prepare_workshop_export", "message": "Traitement : prepare_workshop_export"}}
+=========================== short test summary info ============================
+FAILED tests/test_workshop_exports.py::test_backup_restore_keeps_staged_zip_but_not_its_current_approval
+1 failed, 2 passed, 13 deselected in 15.14s

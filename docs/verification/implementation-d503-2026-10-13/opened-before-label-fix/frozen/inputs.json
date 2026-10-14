@@ -1,0 +1,251 @@
+{
+  "settings": {
+    "density_kg_m3": 7850,
+    "gap_mm": 10,
+    "hole_alert_mm": 3,
+    "ligament_alert_mm": 8,
+    "panel_height_mm": 310,
+    "panel_width_mm": 200,
+    "panels": 3,
+    "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+    "thickness_mm": 3,
+    "tolerance_mm": 0.15
+  },
+  "raster": {
+    "invert": false,
+    "threshold": 128
+  },
+  "mechanical": {
+    "loads": {
+      "application": "unspecified",
+      "cycles": null,
+      "gravity_m_s2": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pressure_MPa": 1e-05
+    },
+    "material": {
+      "E_MPa": 210000.0,
+      "density_kg_m3": 7850,
+      "name": "Acier élastique générique expérimental",
+      "poisson": 0.3,
+      "qualification": "experimental",
+      "yield_strength_MPa": null,
+      "yield_strength_source": null,
+      "yield_thickness_max_mm": null,
+      "yield_thickness_min_mm": null
+    },
+    "mesh": {
+      "algorithm": 6,
+      "levels": 3,
+      "local_size_mm": null,
+      "max_levels": 4,
+      "max_triangles": 200000,
+      "refine_distance_mm": 20.0,
+      "size_mm": 50,
+      "timeout_seconds": 120.0
+    },
+    "resources": {
+      "cpus": 2.0,
+      "memory_mb": 3072,
+      "timeout_seconds": 360.0
+    },
+    "support": "clamped_perimeter"
+  },
+  "dossier": {
+    "inputs": {
+      "bending": [
+        {
+          "dimensions": {
+            "height_mm": 310,
+            "thickness_mm": 3,
+            "unit": "mm",
+            "width_mm": 200
+          },
+          "geometry_sha256": "33ef4a7a7328f5d8459f9ef744a570ee0af3edb8363f1eb3e6769bbb9ce0c656",
+          "panel": 1,
+          "repeat": false,
+          "revision_id": "revision-e47beb5860e8",
+          "spec": {
+            "angleDeg": 90,
+            "axis": "vertical",
+            "positionMm": 100,
+            "radiusMm": 6
+          },
+          "study": {
+            "certificate": "",
+            "curveSource": "",
+            "cyclicSource": "",
+            "damageSource": "",
+            "deliveryState": "",
+            "dieOpeningMm": null,
+            "edges": "",
+            "grade": "",
+            "limitSource": "",
+            "limitsApplicable": false,
+            "materialCurve": null,
+            "method": "unknown",
+            "minFlangeMm": null,
+            "minRadiusMm": null,
+            "punchRadiusMm": null,
+            "rolling": "unknown",
+            "toolSource": "<script>alert(\"test\")</script>"
+          }
+        }
+      ],
+      "imports": [],
+      "kind": "DossierInputs",
+      "quantities": {
+        "panel_count": 3,
+        "unit": "piece",
+        "values": [
+          2,
+          2,
+          2
+        ]
+      },
+      "schema_version": 1
+    },
+    "etag": "1727fef469b21c72e186b9764ba90df3bb93000f13be05a03a07944ae7154879",
+    "quantity_state": "current",
+    "qualification_status": "not_evaluated"
+  },
+  "choices": {
+    "choices": {
+      "kind": "DossierReviewChoices",
+      "panel_count": 3,
+      "pieces": [
+        {
+          "bending_required": true,
+          "panel": 1,
+          "selected_report_id": null
+        },
+        {
+          "bending_required": false,
+          "panel": 2,
+          "selected_report_id": null
+        },
+        {
+          "bending_required": false,
+          "panel": 3,
+          "selected_report_id": null
+        }
+      ],
+      "schema_version": 1
+    },
+    "etag": "f9b2e29bf07ba1ccd7aefe7f3a70d8f52f0f6e8b850dae3aa621c51e47ed7c79",
+    "state": "current"
+  },
+  "workshop": {
+    "profile": {
+      "kind": "WorkshopProfile",
+      "name": "Atelier de recette",
+      "revision": 1,
+      "rules": {
+        "material": {
+          "value": "S355 déclarée",
+          "source": "Document de recette",
+          "date": "2026-10-12",
+          "confirmed_by": "",
+          "status": "provisional"
+        },
+        "thicknesses": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional"
+        },
+        "dxf": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional"
+        },
+        "bridges": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional"
+        },
+        "holes": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional"
+        },
+        "borders": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional"
+        },
+        "tolerance": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional"
+        },
+        "finish": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional"
+        },
+        "handling": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional"
+        },
+        "quantities": {
+          "value": "",
+          "source": "",
+          "date": "",
+          "confirmed_by": "",
+          "status": "provisional"
+        }
+      },
+      "schema_version": 2
+    },
+    "etag": "18e39d647159fa18d6e6d76ae1ef0499ffb945f99db6d613f086642ebea8c392",
+    "fields": {
+      "material": "Nuance et référence matière",
+      "thicknesses": "Épaisseurs disponibles",
+      "dxf": "Convention DXF",
+      "bridges": "Largeur minimale des ponts",
+      "holes": "Dimensions minimales des évidements",
+      "borders": "Bordures et distances aux bords",
+      "tolerance": "Tolérances de découpe",
+      "finish": "Finition",
+      "handling": "Manutention et pose",
+      "quantities": "Quantités finales"
+    },
+    "confirmed_count": 0,
+    "status": "provisional",
+    "missing": [
+      "thicknesses",
+      "dxf",
+      "bridges",
+      "holes",
+      "borders",
+      "tolerance",
+      "finish",
+      "handling",
+      "quantities"
+    ]
+  },
+  "framing": null,
+  "source_sha256": "59ec146cb54f56c610cd1662d381d4b8d7619f2574ed5c6fbcd89a812e569b13",
+  "brief_sha256": null,
+  "reports": []
+}

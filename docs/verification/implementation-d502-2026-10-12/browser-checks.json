@@ -1,0 +1,33 @@
+{
+  "scope": "FrozenPlans React fixture; real dispatcher responses, simulated save dialog",
+  "native_ui_observed": false,
+  "human_session_observed": false,
+  "checks": {
+    "freeze_requires_two_current_reviews": true,
+    "historical_pdf_enabled_after_saved_project_change": true,
+    "unsaved_disables_actions": true,
+    "pending_disables_actions": true,
+    "dialog_cancel_no_export": true,
+    "unsaved_during_dialog_no_export": true,
+    "selected_manifest_in_request": true
+  },
+  "viewports": [
+    {
+      "width": 3840,
+      "height": 2160,
+      "font_px": 26,
+      "horizontal_overflow": false,
+      "screenshot": "plans-4k-200.png"
+    },
+    {
+      "width": 700,
+      "height": 900,
+      "font_px": 26,
+      "horizontal_overflow": false,
+      "screenshot": "plans-narrow-200.png"
+    }
+  ],
+  "browser_tab_closed": true,
+  "viewport_reset": true,
+  "owned_vite_stopped_exit": 143
+}

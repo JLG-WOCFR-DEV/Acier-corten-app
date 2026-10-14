@@ -1,0 +1,79 @@
+EEEEEEEE                                                                 [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_pdf_is_vector_deterministic_with_nominal_dimensions_and_untouched_cutting_files _
+file /home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py, line 19
+  def test_pdf_is_vector_deterministic_with_nominal_dimensions_and_untouched_cutting_files(root, tmp_path):
+E       fixture 'root' not found
+>       available fixtures: cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py:19
+_ ERROR at setup of test_known_manifest_and_used_bytes_are_checked_before_pdf_publication _
+file /home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py, line 38
+  def test_known_manifest_and_used_bytes_are_checked_before_pdf_publication(root, tmp_path, monkeypatch):
+E       fixture 'root' not found
+>       available fixtures: cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py:38
+_ ERROR at setup of test_existing_destination_and_publication_race_preserve_outputs _
+file /home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py, line 55
+  def test_existing_destination_and_publication_race_preserve_outputs(root, tmp_path, monkeypatch):
+E       fixture 'root' not found
+>       available fixtures: cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py:55
+_ ERROR at setup of test_plan_can_be_printed_from_a_portable_copy_without_reactivating_the_project _
+file /home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py, line 77
+  def test_plan_can_be_printed_from_a_portable_copy_without_reactivating_the_project(root, tmp_path):
+E       fixture 'root' not found
+>       available fixtures: cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py:77
+_____ ERROR at setup of test_only_pdf_destinations_are_accepted[plan.svg] ______
+file /home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py, line 88
+  @pytest.mark.parametrize("destination", ["plan.svg", "plan.json", ""])
+  def test_only_pdf_destinations_are_accepted(root, tmp_path, destination):
+E       fixture 'root' not found
+>       available fixtures: cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py:88
+_____ ERROR at setup of test_only_pdf_destinations_are_accepted[plan.json] _____
+file /home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py, line 88
+  @pytest.mark.parametrize("destination", ["plan.svg", "plan.json", ""])
+  def test_only_pdf_destinations_are_accepted(root, tmp_path, destination):
+E       fixture 'root' not found
+>       available fixtures: cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py:88
+_________ ERROR at setup of test_only_pdf_destinations_are_accepted[] __________
+file /home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py, line 88
+  @pytest.mark.parametrize("destination", ["plan.svg", "plan.json", ""])
+  def test_only_pdf_destinations_are_accepted(root, tmp_path, destination):
+E       fixture 'root' not found
+>       available fixtures: cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py:88
+___ ERROR at setup of test_annotations_cannot_be_added_to_the_frozen_source ____
+file /home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py, line 95
+  def test_annotations_cannot_be_added_to_the_frozen_source(root):
+E       fixture 'root' not found
+>       available fixtures: cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/legoussejerome/dev/clones/Acier-corten-app/tests/test_cutting_plan.py:95
+=========================== short test summary info ============================
+ERROR tests/test_cutting_plan.py::test_pdf_is_vector_deterministic_with_nominal_dimensions_and_untouched_cutting_files
+ERROR tests/test_cutting_plan.py::test_known_manifest_and_used_bytes_are_checked_before_pdf_publication
+ERROR tests/test_cutting_plan.py::test_existing_destination_and_publication_race_preserve_outputs
+ERROR tests/test_cutting_plan.py::test_plan_can_be_printed_from_a_portable_copy_without_reactivating_the_project
+ERROR tests/test_cutting_plan.py::test_only_pdf_destinations_are_accepted[plan.svg]
+ERROR tests/test_cutting_plan.py::test_only_pdf_destinations_are_accepted[plan.json]
+ERROR tests/test_cutting_plan.py::test_only_pdf_destinations_are_accepted[]
+ERROR tests/test_cutting_plan.py::test_annotations_cannot_be_added_to_the_frozen_source
+8 errors in 0.53s

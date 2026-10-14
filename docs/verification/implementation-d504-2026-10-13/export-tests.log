@@ -1,0 +1,42 @@
+............F.                                                           [100%]
+=================================== FAILURES ===================================
+________ test_external_source_replacement_is_never_reported_as_current _________
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-8/test_external_source_replaceme0/project')
+
+    def test_external_source_replacement_is_never_reported_as_current(root):
+        snapshot = dispatch(preparation(root))
+        source = projects.local_file(root, snapshot["project"]["source"]["path"])
+        source.write_bytes(source.read_bytes() + b" changed")
+>       shown = exports.describe(root)
+                ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_workshop_exports.py:246: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/oxypanel/workshop_exports.py:397: in describe
+    root, project = projects.load(root)
+                    ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-8/test_external_source_replaceme0/project')
+
+    def load(root):
+        root=Path(root).resolve()
+        state, payload = _read_state(root, root/'project.json')
+        if state == 'missing':
+            raise InputError('Dossier de projet introuvable')
+        if state == 'future':
+            raise FutureSchema('Version de projet future conservée. Elle n’est pas remplacée par une copie plus ancienne.')
+        if state == 'unreadable':
+            raise InputError(f'project.json illisible ({payload}). Le dernier état cohérent n’est pas remplacé automatiquement. Reprise explicite : recover_project.', code='recovery')
+        if state != 'ok':
+            if isinstance(payload, str) and payload.startswith('Source du projet'):
+>               raise InputError(payload)
+E               oxypanel.model.InputError: Source du projet modifiée : réimporter comme nouvelle variante
+
+src/oxypanel/projects.py:209: InputError
+----------------------------- Captured stdout call -----------------------------
+{"event": "progress", "data": {"stage": "prepare_workshop_export", "message": "Traitement : prepare_workshop_export"}}
+=========================== short test summary info ============================
+FAILED tests/test_workshop_exports.py::test_external_source_replacement_is_never_reported_as_current
+1 failed, 13 passed in 85.45s (0:01:25)

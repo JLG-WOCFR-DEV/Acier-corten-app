@@ -1,0 +1,25 @@
+{
+  "source": "python-tests.log",
+  "cases": 18,
+  "passed": true,
+  "rows": [
+    "tests/test_workshop_exports.py::test_prepare_publish_and_duplicate_native_receipts_keep_reviews_and_exact_zip PASSED [ 95%]",
+    "tests/test_workshop_exports.py::test_sigkill_preparation_is_explicitly_finished_from_existing_bytes_without_rebuilding[workshop_preparation_registered-False] PASSED [ 95%]",
+    "tests/test_workshop_exports.py::test_sigkill_preparation_is_explicitly_finished_from_existing_bytes_without_rebuilding[workshop_archive_staged-True] PASSED [ 95%]",
+    "tests/test_workshop_exports.py::test_sigkill_preparation_is_explicitly_finished_from_existing_bytes_without_rebuilding[workshop_preparation_committed-True] PASSED [ 95%]",
+    "tests/test_workshop_exports.py::test_sigkill_publication_retains_owned_proof_and_never_claims_an_uncertain_file[workshop_publication_registered-False] PASSED [ 95%]",
+    "tests/test_workshop_exports.py::test_sigkill_publication_retains_owned_proof_and_never_claims_an_uncertain_file[workshop_external_staged-True] PASSED [ 96%]",
+    "tests/test_workshop_exports.py::test_sigkill_publication_retains_owned_proof_and_never_claims_an_uncertain_file[workshop_external_published-True] PASSED [ 96%]",
+    "tests/test_workshop_exports.py::test_sigkill_publication_retains_owned_proof_and_never_claims_an_uncertain_file[workshop_export_committed-True] PASSED [ 96%]",
+    "tests/test_workshop_exports.py::test_sigkill_publication_retains_owned_proof_and_never_claims_an_uncertain_file[workshop_recovery_result_staged-True] PASSED [ 96%]",
+    "tests/test_workshop_exports.py::test_changed_quantity_and_cancelled_preparation_never_become_current PASSED [ 96%]",
+    "tests/test_workshop_exports.py::test_existing_destination_and_racing_identical_zip_are_preserved_without_adoption PASSED [ 96%]",
+    "tests/test_workshop_exports.py::test_corrupt_staging_can_be_preserved_by_cancellation_but_not_published PASSED [ 96%]",
+    "tests/test_workshop_exports.py::test_external_source_replacement_is_never_reported_as_current PASSED [ 96%]",
+    "tests/test_workshop_exports.py::test_output_symlink_is_preserved_and_cancellation_keeps_the_prepared_zip PASSED [ 96%]",
+    "tests/test_workshop_exports.py::test_two_simultaneous_exports_keep_one_writer_and_do_not_share_a_publication PASSED [ 96%]",
+    "tests/test_workshop_exports.py::test_backup_restore_keeps_staged_zip_but_not_its_current_approval PASSED [ 96%]",
+    "tests/test_workshop_exports.py::test_publication_journal_is_resumed_before_an_export_command_can_be_abandoned[intent] PASSED [ 96%]",
+    "tests/test_workshop_exports.py::test_publication_journal_is_resumed_before_an_export_command_can_be_abandoned[published:project.json] PASSED [ 96%]"
+  ]
+}

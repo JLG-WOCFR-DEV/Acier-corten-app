@@ -1,0 +1,21 @@
+{
+  "tasks": 52,
+  "verified": 29,
+  "planned": 23,
+  "dependency_graph_valid": true,
+  "models_valid": true,
+  "user_session_deferred": true,
+  "python_passed": 1651,
+  "frontend_passed": 418,
+  "rust_passed": 21,
+  "export_cases_in_full_suite": 18,
+  "typed_operations": 93,
+  "dispatcher_operations": 87,
+  "native_inputs": 245,
+  "source_guards": 170,
+  "native_binary_sha256": "dd9b0b37f53194d6b0794a4b53be7f9216d029e20706361c88de6c94a1791a18",
+  "native_ui_observed": false,
+  "human_session_observed": false,
+  "export_journal_complete": true,
+  "download_transmission_flow_complete": false
+}

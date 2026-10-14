@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "kind": "FrozenWorkshopPieces",
+  "purpose": "preindustrial_validated_by_user",
+  "revision": "revision-094406c39816",
+  "created_utc": "2026-10-13T18:56:06.010610+00:00",
+  "approval_sha256": "affd13a86ea01e76564f1bd0bbda20d371afd08fd48eef200c765dc2630f2b20",
+  "rereads": [
+    {
+      "panel": 1,
+      "wkt_sha256": "33ef4a7a7328f5d8459f9ef744a570ee0af3edb8363f1eb3e6769bbb9ce0c656",
+      "svg": {
+        "passed": true,
+        "symmetric_difference_mm2": 0.0,
+        "boundary_deviation_mm": 0.0,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          1
+        ],
+        "topology_after": [
+          1,
+          1
+        ],
+        "sha256": "db7a174ad978738c5cff5e52637c516252fde0eb36742dadfe91f0bc8d6e6dee"
+      },
+      "dxf": {
+        "passed": true,
+        "symmetric_difference_mm2": 0.0,
+        "boundary_deviation_mm": 0.0,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          1
+        ],
+        "topology_after": [
+          1,
+          1
+        ],
+        "sha256": "f4a194f9b928ce4ba6460957f921f72c68e799577d379b2e9c6176dc0febbc50"
+      }
+    },
+    {
+      "panel": 2,
+      "wkt_sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d",
+      "svg": {
+        "passed": true,
+        "symmetric_difference_mm2": 0.0,
+        "boundary_deviation_mm": 0.0,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          0
+        ],
+        "topology_after": [
+          1,
+          0
+        ],
+        "sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d"
+      },
+      "dxf": {
+        "passed": true,
+        "symmetric_difference_mm2": 0.0,
+        "boundary_deviation_mm": 0.0,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          0
+        ],
+        "topology_after": [
+          1,
+          0
+        ],
+        "sha256": "00d8461c55f88a10b1c7d0ef9ebb7eb9079e16bc59acbd673d8126392c844a55"
+      }
+    },
+    {
+      "panel": 3,
+      "wkt_sha256": "7f52a6ed6e3f9c2600056cdb923e070a849217f82d348ac0fbb904313261071f",
+      "svg": {
+        "passed": true,
+        "symmetric_difference_mm2": 0.0,
+        "boundary_deviation_mm": 0.0,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          0
+        ],
+        "topology_after": [
+          1,
+          0
+        ],
+        "sha256": "589079db652e74f35903a7a479df3ea11506466951078e81644d3d7e45a6fb4d"
+      },
+      "dxf": {
+        "passed": true,
+        "symmetric_difference_mm2": 0.0,
+        "boundary_deviation_mm": 0.0,
+        "tolerance_mm": 0.15,
+        "topology_before": [
+          1,
+          0
+        ],
+        "topology_after": [
+          1,
+          0
+        ],
+        "sha256": "ed4f8717f988ee91d1963f7b00051bdafeb5f02058f33ecf7be0155c3444e86c"
+      }
+    }
+  ],
+  "files": {
+    "geometry/panel-01.dxf": {
+      "bytes": 15707,
+      "sha256": "f4a194f9b928ce4ba6460957f921f72c68e799577d379b2e9c6176dc0febbc50"
+    },
+    "geometry/panel-01.svg": {
+      "bytes": 369,
+      "sha256": "db7a174ad978738c5cff5e52637c516252fde0eb36742dadfe91f0bc8d6e6dee"
+    },
+    "geometry/panel-01.wkt": {
+      "bytes": 80,
+      "sha256": "33ef4a7a7328f5d8459f9ef744a570ee0af3edb8363f1eb3e6769bbb9ce0c656"
+    },
+    "geometry/panel-02.dxf": {
+      "bytes": 15550,
+      "sha256": "00d8461c55f88a10b1c7d0ef9ebb7eb9079e16bc59acbd673d8126392c844a55"
+    },
+    "geometry/panel-02.svg": {
+      "bytes": 255,
+      "sha256": "b4a990818cb259b6eaa83fe09fa25444bbfae1976f86825147f35e8c5dfdb12d"
+    },
+    "geometry/panel-02.wkt": {
+      "bytes": 43,
+      "sha256": "2488f0b04a85f97bfdea52f4076691b50e6a152cda6692c1908dd3a83fb53a3d"
+    },
+    "geometry/panel-03.dxf": {
+      "bytes": 15550,
+      "sha256": "ed4f8717f988ee91d1963f7b00051bdafeb5f02058f33ecf7be0155c3444e86c"
+    },
+    "geometry/panel-03.svg": {
+      "bytes": 255,
+      "sha256": "589079db652e74f35903a7a479df3ea11506466951078e81644d3d7e45a6fb4d"
+    },
+    "geometry/panel-03.wkt": {
+      "bytes": 45,
+      "sha256": "7f52a6ed6e3f9c2600056cdb923e070a849217f82d348ac0fbb904313261071f"
+    },
+    "geometry/report.json": {
+      "bytes": 9968,
+      "sha256": "1637fecb1ad327c2e6d47f45d58d5230ac9884e6c36d80c13b6f6dc9208981d9"
+    },
+    "geometry/source-candidate.svg": {
+      "bytes": 369,
+      "sha256": "bce586e845bc06f625b6a5c2acfe4ae8020e841746bb3bc53522c0ca09622da2"
+    },
+    "geometry/source-import.json": {
+      "bytes": 3403,
+      "sha256": "9ede6e59a741a36ceb48a0d1a23d37a03cad0db69954318360b54d624d14e508"
+    },
+    "inputs.json": {
+      "bytes": 6294,
+      "sha256": "dead6034ec1ab8ab11b4fcf42031af11d31f5d2b7bbbe86540a8da82a6619645"
+    },
+    "reviews.json": {
+      "bytes": 7594,
+      "sha256": "78ba77b71c8cfa5682013403b21a3b54087c738b869bca02afdd67f70a6b6da4"
+    }
+  },
+  "authorizes_export": false
+}

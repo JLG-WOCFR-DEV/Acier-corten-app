@@ -1,0 +1,57 @@
+{
+  "request": {
+    "operation": "export_frozen_package",
+    "directory": "/tmp/acier-package-fixture-rib_byo5/project/frozen-pieces/frozen-9adb7e5dd5f3427091c15483b91e5f79",
+    "expected_manifest_sha256": "a7601b6baf8755bf1bcaa809e0699e58825c4ccb4528dc65de72c9e9724fcec7",
+    "destination": "/home/legoussejerome/dev/clones/Acier-corten-app/docs/verification/implementation-d503-2026-10-13/dossier-recette.zip"
+  },
+  "response": {
+    "schema_version": 2,
+    "kind": "CuttingReviewPackage",
+    "purpose": "preindustrial_validated_by_user",
+    "file": "/home/legoussejerome/dev/clones/Acier-corten-app/docs/verification/implementation-d503-2026-10-13/dossier-recette.zip",
+    "sha256": "5791a3c6f72f48a8eb2c645de2b8a7d6f54a1cbe3aafe4dcdace381012ba1c25",
+    "revision": "revision-094406c39816",
+    "panels": 3,
+    "quantities_by_panel": [
+      2,
+      2,
+      2
+    ],
+    "pages": 3,
+    "bending_panels": [
+      1
+    ],
+    "frozen_manifest_sha256": "a7601b6baf8755bf1bcaa809e0699e58825c4ccb4528dc65de72c9e9724fcec7",
+    "approval_sha256": "affd13a86ea01e76564f1bd0bbda20d371afd08fd48eef200c765dc2630f2b20",
+    "archive_verified": true,
+    "authorizes_export": false
+  },
+  "inspectRequest": {
+    "operation": "inspect_workshop_package",
+    "file": "/tmp/acier-package-fixture-rib_byo5/moved-workshop.zip",
+    "expected_archive_sha256": "5791a3c6f72f48a8eb2c645de2b8a7d6f54a1cbe3aafe4dcdace381012ba1c25"
+  },
+  "inspection": {
+    "schema_version": 2,
+    "kind": "CuttingReviewPackage",
+    "purpose": "preindustrial_validated_by_user",
+    "file": "/tmp/acier-package-fixture-rib_byo5/moved-workshop.zip",
+    "sha256": "5791a3c6f72f48a8eb2c645de2b8a7d6f54a1cbe3aafe4dcdace381012ba1c25",
+    "revision": "revision-094406c39816",
+    "panels": 3,
+    "quantities_by_panel": [
+      2,
+      2,
+      2
+    ],
+    "pages": 3,
+    "bending_panels": [
+      1
+    ],
+    "frozen_manifest_sha256": "a7601b6baf8755bf1bcaa809e0699e58825c4ccb4528dc65de72c9e9724fcec7",
+    "approval_sha256": "affd13a86ea01e76564f1bd0bbda20d371afd08fd48eef200c765dc2630f2b20",
+    "archive_verified": true,
+    "authorizes_export": false
+  }
+}

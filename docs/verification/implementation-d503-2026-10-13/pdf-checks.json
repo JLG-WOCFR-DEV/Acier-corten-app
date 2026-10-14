@@ -1,0 +1,47 @@
+{
+  "sha256": "c7d5ee48bd426efde866a843391685b7b011c2fec1cc3735ae17a5ea57b81344",
+  "pages": [
+    {
+      "page": 1,
+      "paper_mm": [
+        297,
+        210
+      ],
+      "embedded_fonts": [
+        "/AAAAAA+BitstreamVeraSans-Bold",
+        "/AAAAAA+BitstreamVeraSans-Roman"
+      ],
+      "labels_checked": true
+    },
+    {
+      "page": 2,
+      "paper_mm": [
+        297,
+        210
+      ],
+      "embedded_fonts": [
+        "/AAAAAA+BitstreamVeraSans-Bold",
+        "/AAAAAA+BitstreamVeraSans-Roman"
+      ],
+      "labels_checked": true
+    },
+    {
+      "page": 3,
+      "paper_mm": [
+        297,
+        210
+      ],
+      "embedded_fonts": [
+        "/AAAAAA+BitstreamVeraSans-Bold",
+        "/AAAAAA+BitstreamVeraSans-Roman"
+      ],
+      "labels_checked": true
+    }
+  ],
+  "rendered_pages_inspected": [
+    1,
+    2,
+    3
+  ],
+  "physical_print_observed": false
+}

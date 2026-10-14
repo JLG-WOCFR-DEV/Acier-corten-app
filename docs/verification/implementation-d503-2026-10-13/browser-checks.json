@@ -1,0 +1,15 @@
+{
+  "scope": "read-only archive index and bending sheet from the exported ZIP, served on loopback",
+  "native_ui_observed": false,
+  "human_approval": false,
+  "index_opened": true,
+  "bending_link_opened": true,
+  "unknown_visible_after_fix": false,
+  "vertical_label_localized": true,
+  "script_elements": 0,
+  "horizontal_overflow": false,
+  "first_vite_fs_route_blocked": true,
+  "owned_tabs_closed": true,
+  "owned_vite_exit": 143,
+  "owned_artifact_server_stopped": true
+}

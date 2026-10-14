@@ -1,0 +1,106 @@
+{
+  "profile": {
+    "kind": "WorkshopProfile",
+    "name": "Atelier de recette",
+    "revision": 1,
+    "rules": {
+      "material": {
+        "value": "S355 déclarée",
+        "source": "Document de recette",
+        "date": "2026-10-12",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "thicknesses": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "dxf": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "bridges": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "holes": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "borders": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "tolerance": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "finish": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "handling": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      },
+      "quantities": {
+        "value": "",
+        "source": "",
+        "date": "",
+        "confirmed_by": "",
+        "status": "provisional"
+      }
+    },
+    "schema_version": 2
+  },
+  "etag": "18e39d647159fa18d6e6d76ae1ef0499ffb945f99db6d613f086642ebea8c392",
+  "fields": {
+    "material": "Nuance et référence matière",
+    "thicknesses": "Épaisseurs disponibles",
+    "dxf": "Convention DXF",
+    "bridges": "Largeur minimale des ponts",
+    "holes": "Dimensions minimales des évidements",
+    "borders": "Bordures et distances aux bords",
+    "tolerance": "Tolérances de découpe",
+    "finish": "Finition",
+    "handling": "Manutention et pose",
+    "quantities": "Quantités finales"
+  },
+  "confirmed_count": 0,
+  "status": "provisional",
+  "missing": [
+    "thicknesses",
+    "dxf",
+    "bridges",
+    "holes",
+    "borders",
+    "tolerance",
+    "finish",
+    "handling",
+    "quantities"
+  ]
+}

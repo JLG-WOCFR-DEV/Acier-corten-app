@@ -1,0 +1,33 @@
+..........................F............................                  [100%]
+=================================== FAILURES ===================================
+_ test_pinned_manifest_detects_a_replacement_even_with_self_consistent_file_hashes _
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-150/test_pinned_manifest_detects_a0/project')
+
+    def test_pinned_manifest_detects_a_replacement_even_with_self_consistent_file_hashes(root):
+        s = freeze(root)
+        ref = s["project"]["frozen_pieces"][0]
+        directory = root / ref["directory"]
+        repack(directory, lambda manifest: manifest.update(created_utc="2026-10-12T00:00:00+00:00"))
+        assert frozen.inspect(directory)["manifest_sha256"] != ref["manifest_sha256"]
+        with pytest.raises(InputError) as caught:
+            dispatch(
+                {
+                    "operation": "inspect_frozen_pieces",
+                    "directory": str(directory),
+                    "expected_manifest_sha256": ref["manifest_sha256"],
+                }
+            )
+>       assert caught.value.code == "review_context_conflict"
+E       AssertionError: assert 'review_context' == 'review_context_conflict'
+E         
+E         - review_context_conflict
+E         ?               ---------
+E         + review_context
+
+tests/test_frozen_pieces.py:320: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"event": "progress", "data": {"stage": "inspect_frozen_pieces", "message": "Traitement : inspect_frozen_pieces"}}
+=========================== short test summary info ============================
+FAILED tests/test_frozen_pieces.py::test_pinned_manifest_detects_a_replacement_even_with_self_consistent_file_hashes
+1 failed, 54 passed in 69.27s (0:01:09)

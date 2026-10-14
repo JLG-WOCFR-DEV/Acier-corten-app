@@ -1,0 +1,48 @@
+{
+  "file": "output/pdf/plan-panneaux-recette-v2.pdf",
+  "sha256": "9dbc2e6df33fbe64536bc14768c4e97865ec7f8f957d8a15f745ce26d9972ae9",
+  "pages": [
+    {
+      "page": 1,
+      "paper_mm": [
+        297,
+        210
+      ],
+      "embedded_fonts": [
+        "/AAAAAA+BitstreamVeraSans-Bold",
+        "/AAAAAA+BitstreamVeraSans-Roman"
+      ],
+      "labels_checked": true
+    },
+    {
+      "page": 2,
+      "paper_mm": [
+        297,
+        210
+      ],
+      "embedded_fonts": [
+        "/AAAAAA+BitstreamVeraSans-Bold",
+        "/AAAAAA+BitstreamVeraSans-Roman"
+      ],
+      "labels_checked": true
+    },
+    {
+      "page": 3,
+      "paper_mm": [
+        297,
+        210
+      ],
+      "embedded_fonts": [
+        "/AAAAAA+BitstreamVeraSans-Bold",
+        "/AAAAAA+BitstreamVeraSans-Roman"
+      ],
+      "labels_checked": true
+    }
+  ],
+  "rendered_pages_inspected": [
+    1,
+    2,
+    3
+  ],
+  "physical_print_observed": false
+}

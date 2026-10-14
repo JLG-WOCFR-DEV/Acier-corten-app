@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "kind": "FrozenWorkshopPieces",
+  "purpose": "preindustrial_validated_by_user",
+  "manifest_sha256": "1ef6e6d57bf2d1e9e71d3d8c5fe010061dbd76b37e8161cb85676a067cadd893",
+  "approval_sha256": "4415a929be9ba110c33af47218da48784927eabf3ab4691c96f71e1c6b9c0448",
+  "revision": "revision-71c5ae3c0dd8",
+  "panels": 3,
+  "files": 14,
+  "authorizes_export": false
+}

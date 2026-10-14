@@ -1,0 +1,14 @@
+
+> acier-corten-desktop@0.1.0 dev
+> vite --host 127.0.0.1 --host 127.0.0.1 --port 5199
+
+
+  VITE v8.3.0  ready in 301 ms
+
+  ➜  Local:   http://127.0.0.1:5199/
+The request id "/home/legoussejerome/dev/clones/Acier-corten-app/docs/verification/implementation-d503-2026-10-13/opened/index.html" is outside of Vite serving allow list.
+
+- /home/legoussejerome/dev/clones/Acier-corten-app/desktop
+
+Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+

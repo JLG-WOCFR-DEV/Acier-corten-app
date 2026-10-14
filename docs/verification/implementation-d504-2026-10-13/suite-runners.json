@@ -1,0 +1,17 @@
+{
+  "python": {
+    "pid": 1605179,
+    "command": ".venv/bin/python -m pytest -vv -m 'not docker and not campaign'",
+    "exit_file": "docs/verification/implementation-d504-2026-10-13/python-tests.exit"
+  },
+  "node": {
+    "pid": 1605180,
+    "command": "npm --prefix desktop test",
+    "exit_file": "docs/verification/implementation-d504-2026-10-13/node-tests.exit"
+  },
+  "native": {
+    "pid": 1605181,
+    "command": "ACIER_CORTEN_BASE_PYTHON=/home/legoussejerome/dev/clones/Acier-corten-app/.venv/bin/python cargo test --locked -j 2 --features custom-protocol --manifest-path desktop/src-tauri/Cargo.toml",
+    "exit_file": "docs/verification/implementation-d504-2026-10-13/native-tests.exit"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "tasks": 52,
+  "verified": 29,
+  "planned": 23,
+  "dependency_graph_valid": true,
+  "models_valid": true,
+  "user_session_deferred": true,
+  "python_passed": 1595,
+  "frontend_passed": 412,
+  "rust_passed": 21,
+  "targeted_cases_in_full_suite": 55,
+  "native_inputs": 242,
+  "source_guards": 145,
+  "native_ui_observed": false,
+  "zip_assembly_complete": false,
+  "human_session_observed": false
+}

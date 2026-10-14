@@ -1,0 +1,44 @@
+....FF..........                                                         [100%]
+=================================== FAILURES ===================================
+_ test_changed_bytes_are_refused_even_after_inventory_is_rehashed[inputs.json] _
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-144/test_changed_bytes_are_refused2/project')
+name = 'inputs.json'
+
+    @pytest.mark.parametrize("name", ["geometry/panel-01.svg", "geometry/panel-02.dxf", "inputs.json", "reviews.json"])
+    def test_changed_bytes_are_refused_even_after_inventory_is_rehashed(root, name):
+        s = freeze(root)
+        directory = folder(root, s)
+        if name.endswith(".json"):
+            update_file(directory, name, lambda b: cutting_package.encoded({**json.loads(b), "unexpected": "replacement"}))
+        else:
+            update_file(directory, name, lambda b: b + b"\nANNOTATION")
+        # JSON extensions also cannot silently change the frozen input/evidence contract.
+>       with pytest.raises(InputError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_frozen_pieces.py:101: Failed
+_ test_changed_bytes_are_refused_even_after_inventory_is_rehashed[reviews.json] _
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-144/test_changed_bytes_are_refused3/project')
+name = 'reviews.json'
+
+    @pytest.mark.parametrize("name", ["geometry/panel-01.svg", "geometry/panel-02.dxf", "inputs.json", "reviews.json"])
+    def test_changed_bytes_are_refused_even_after_inventory_is_rehashed(root, name):
+        s = freeze(root)
+        directory = folder(root, s)
+        if name.endswith(".json"):
+            update_file(directory, name, lambda b: cutting_package.encoded({**json.loads(b), "unexpected": "replacement"}))
+        else:
+            update_file(directory, name, lambda b: b + b"\nANNOTATION")
+        # JSON extensions also cannot silently change the frozen input/evidence contract.
+>       with pytest.raises(InputError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InputError
+
+tests/test_frozen_pieces.py:101: Failed
+=========================== short test summary info ============================
+FAILED tests/test_frozen_pieces.py::test_changed_bytes_are_refused_even_after_inventory_is_rehashed[inputs.json]
+FAILED tests/test_frozen_pieces.py::test_changed_bytes_are_refused_even_after_inventory_is_rehashed[reviews.json]
+2 failed, 14 passed in 42.46s

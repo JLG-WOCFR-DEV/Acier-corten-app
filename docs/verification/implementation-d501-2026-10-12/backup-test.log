@@ -1,0 +1,24 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_backup_restores_frozen_bytes_but_not_current_approvals __________
+
+root = PosixPath('/tmp/pytest-of-legoussejerome/pytest-147/test_backup_restores_frozen_by0/project')
+tmp_path = PosixPath('/tmp/pytest-of-legoussejerome/pytest-147/test_backup_restores_frozen_by0')
+
+    def test_backup_restores_frozen_bytes_but_not_current_approvals(root, tmp_path):
+        from oxypanel.project_backup import backup_project, restore_project
+    
+        s = freeze(root)
+        ref = s["project"]["frozen_pieces"][0]
+        before = frozen.inspect(root / ref["directory"])
+        archive = tmp_path / "frozen-backup.zip"
+        backup_project(root, str(archive))
+        restored = restore_project(str(archive), str(tmp_path / "restored-frozen"))
+>       copied = Path(restored["path"])
+                      ^^^^^^^^^^^^^^^^
+E       KeyError: 'path'
+
+tests/test_frozen_pieces.py:301: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_frozen_pieces.py::test_backup_restores_frozen_bytes_but_not_current_approvals
+1 failed in 3.54s

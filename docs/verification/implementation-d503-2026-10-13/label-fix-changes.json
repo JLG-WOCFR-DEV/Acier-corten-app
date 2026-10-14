@@ -1,0 +1,9 @@
+{
+  "full_suites_completed_before_edit": true,
+  "changed_files": [
+    "desktop/tests/workshopPackage.fixture.json",
+    "src/oxypanel/workshop_package.py",
+    "tests/test_workshop_package.py"
+  ],
+  "scope": "French presentation labels, the corresponding assertion and regenerated real dispatcher fixture; no change to operations, archive shape or validation"
+}
