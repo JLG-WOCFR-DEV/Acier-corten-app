@@ -6,8 +6,8 @@ Source : [registre](ROADMAP_IA_EFFORT_2026-10-10.tasks.json), ordre et règles :
 
 | État | Tâches |
 |---|---|
-| vérifiée | 30 |
-| livrée, recette attendue | 12 |
+| vérifiée | 32 |
+| livrée, recette attendue | 10 |
 | en cours | 0 |
 | à faire | 26 |
 
@@ -15,7 +15,7 @@ Source : [registre](ROADMAP_IA_EFFORT_2026-10-10.tasks.json), ordre et règles :
 
 | Jalon | Vérifiées | Livrées, recette attendue | Restantes |
 |---|---|---|---|
-| **M0** Travail sécurisé | 1/3 | 2 | 0 |
+| **M0** Travail sécurisé | 3/3 | 0 | 0 |
 | **M1** Parcours simple et import assisté | 27/34 | 0 | 7 |
 | **M2** Dossier atelier local livré | 29/56 | 10 | 17 |
 | **MV** Estimation pour devis | 0/2 | 0 | 2 |
@@ -25,9 +25,9 @@ Source : [registre](ROADMAP_IA_EFFORT_2026-10-10.tasks.json), ordre et règles :
 
 | ID | Tâche | État | Porte | Estimé (h) | Réel (h) | Preuve |
 |---|---|---|---|---|---|---|
-| S0.01 | Committer l’arbre de travail par lots | livrée, recette attendue | — | 1–2 | 0,5 | [preuve](../../docs/verification/implementation-s002-2026-10-14/README.md) |
+| S0.01 | Committer l’arbre de travail par lots | vérifiée | — | 1–2 | 0,5 | [preuve](../../docs/verification/implementation-s001-2026-10-15/README.md) |
 | S0.02 | Réparer la CI | vérifiée | — | 2–4 | — | [preuve](../../docs/verification/implementation-s002-2026-10-14/README.md) |
-| S0.03 | Rendre le registre lisible | livrée, recette attendue | — | 1–2 | — | [preuve](../../docs/verification/implementation-s003-2026-10-14/README.md) |
+| S0.03 | Rendre le registre lisible | vérifiée | — | 1–2 | — | [preuve](../../docs/verification/implementation-s003-2026-10-14/README.md) |
 
 ## Phase F — Fermer M2
 

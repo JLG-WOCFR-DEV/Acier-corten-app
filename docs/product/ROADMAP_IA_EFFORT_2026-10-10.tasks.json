@@ -1995,6 +1995,9 @@
       "gate": "native",
       "evidence": [
         "docs/verification/implementation-d505-2026-10-14/README.md"
+      ],
+      "commits": [
+        "32a4e076006da63ff36b1b85a5af40ac8e442f7c"
       ]
     },
     {
@@ -2347,10 +2350,10 @@
       "delivery": "Commits cohérents R0, E1, U2, I3, A4.01–02, A4.03–07, D5.01–04 et documents du 14 octobre ; branche poussée.",
       "checks": "Arbre propre ; aucun secret, artefact ni fichier > 1 Mo ; suites Node et build passent sur HEAD.",
       "replaces": [],
-      "status": "implemented",
+      "status": "verified",
       "gate": null,
       "evidence": [
-        "docs/verification/implementation-s002-2026-10-14/README.md"
+        "docs/verification/implementation-s001-2026-10-15/README.md"
       ],
       "commits": [
         "54e8b08",
@@ -2360,7 +2363,8 @@
         "2ee9e59",
         "161f7fd",
         "2092515",
-        "cb307b0"
+        "cb307b0",
+        "32a4e076006da63ff36b1b85a5af40ac8e442f7c"
       ]
     },
     {
@@ -2412,10 +2416,13 @@
       "delivery": "États implemented et porte attendue, actual_hours et sessions, tableau d’état généré, README allégés.",
       "checks": "Tableau généré identique au registre, vérifié par la suite rapide.",
       "replaces": [],
-      "status": "implemented",
+      "status": "verified",
       "gate": null,
       "evidence": [
         "docs/verification/implementation-s003-2026-10-14/README.md"
+      ],
+      "commits": [
+        "32a4e076006da63ff36b1b85a5af40ac8e442f7c"
       ]
     },
     {
@@ -2854,8 +2861,8 @@
     "by_status": {
       "planned": 26,
       "in_progress": 0,
-      "implemented": 12,
-      "verified": 30
+      "implemented": 10,
+      "verified": 32
     },
     "next_task": "F1.01",
     "pending_user_tasks": [

@@ -20,7 +20,7 @@ Le [premier passage frontend](node-tests-first.log) échoue pendant la générat
 
 La [construction](build.log) réussit après les suites. Les [contrôles finaux](final-checks.json) confirment 183 fichiers sources inchangés, 248 entrées natives et les 43 fichiers frontend du [reçu](native-receipt.json). Empreinte du binaire : `54fedd6ac5911129c7d4391b97cd082d9cf8d3fa414f5948b02475cfbd54dcdb`. Les avertissements de taille de chunks demeurent couverts par T3.02 ; aucun gain de performance n’est déduit de cette construction.
 
-D5.05 est **implémentée, porte native en attente**. Aucun commit poussé ni résultat CI distant n’est revendiqué pour ce lot.
+D5.05 est **implémentée, porte native en attente**. Le commit `32a4e076006da63ff36b1b85a5af40ac8e442f7c` contient désormais ce lot et sa [CI du 15 octobre](https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38745065931) est verte. Cette preuve distante ne ferme pas la porte native.
 
 La roadmap du 14 octobre remplace l’ordre de conduite précédent. Ce lot D5.05, déjà engagé à sa découverte, est vérifié avant de reprendre cet ordre. Aucun autre lot de développement n’est ouvert. Le registre et son tableau généré portent l’état courant ; aucune durée réelle antérieure au début du chronométrage n’est inventée.
 

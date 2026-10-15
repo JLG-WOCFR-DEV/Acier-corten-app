@@ -1,0 +1,57 @@
+{
+  "headSha": "32a4e076006da63ff36b1b85a5af40ac8e442f7c",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38745065931",
+  "jobs": [
+    {
+      "name": "python-lint",
+      "conclusion": "success",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38745065931/job/116456464287",
+      "startedAt": "2026-10-15T13:43:04Z",
+      "completedAt": "2026-10-15T13:43:16Z"
+    },
+    {
+      "name": "Python 3.12 (fast suite)",
+      "conclusion": "success",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38745065931/job/116456464721",
+      "startedAt": "2026-10-15T13:43:03Z",
+      "completedAt": "2026-10-15T14:03:53Z"
+    },
+    {
+      "name": "Rust bridge and Tauri compilation",
+      "conclusion": "success",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38745065931/job/116456464798",
+      "startedAt": "2026-10-15T13:43:03Z",
+      "completedAt": "2026-10-15T13:46:13Z"
+    },
+    {
+      "name": "desktop-web",
+      "conclusion": "success",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38745065931/job/116456464807",
+      "startedAt": "2026-10-15T13:43:03Z",
+      "completedAt": "2026-10-15T13:46:22Z"
+    },
+    {
+      "name": "Mesh and demo (ubuntu-24.04)",
+      "conclusion": "success",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38745065931/job/116456464821",
+      "startedAt": "2026-10-15T13:43:03Z",
+      "completedAt": "2026-10-15T13:44:50Z"
+    },
+    {
+      "name": "Mesh and demo (ubuntu-24.04-arm)",
+      "conclusion": "success",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38745065931/job/116456464977",
+      "startedAt": "2026-10-15T13:43:06Z",
+      "completedAt": "2026-10-15T13:44:55Z"
+    },
+    {
+      "name": "Python 3.14 (fast suite)",
+      "conclusion": "success",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38745065931/job/116456465042",
+      "startedAt": "2026-10-15T13:43:03Z",
+      "completedAt": "2026-10-15T13:59:23Z"
+    }
+  ]
+}

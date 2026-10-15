@@ -4,7 +4,7 @@
 
 ## Préparer la séance
 
-Utiliser un répertoire d’exercice distinct et le lancement habituel `bash scripts/start-desktop.sh`. Le build local préparé porte l’empreinte `54fedd6ac5911129c7d4391b97cd082d9cf8d3fa414f5948b02475cfbd54dcdb` ; son [reçu](../implementation-d505-2026-10-14/native-receipt.json) comporte 248 entrées natives. Il concorde encore avec les sources lors de cette préparation. Si elles changent, reconstruire et relever le nouveau reçu avant la séance. La [CI réussie](../implementation-s002-2026-10-14/README.md) concerne le commit antérieur `f9654cd` ; elle ne couvre pas S0.03/D5.05 encore locaux.
+Utiliser un répertoire d’exercice distinct et le lancement habituel `bash scripts/start-desktop.sh`. Le build local préparé porte l’empreinte `54fedd6ac5911129c7d4391b97cd082d9cf8d3fa414f5948b02475cfbd54dcdb` ; son [reçu](../implementation-d505-2026-10-14/native-receipt.json) comporte 248 entrées natives. Il concorde encore avec les sources lors de cette préparation. Si elles changent, reconstruire et relever le nouveau reçu avant la séance. La [CI du commit poussé `32a4e07`](https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38745065931) couvre désormais S0.03 et D5.05. Ses sept jobs passent ; la recette WebView reste non exécutée.
 
 Prévoir les motifs du dépôt `examples/04-island.svg` (900 × 1 800 mm, îlot à relier), un motif simple et un triptyque. Relever OS, écran, facteur système, taille d’interface, version, empreinte du binaire et date. Garder une capture de chaque résultat observé, la copie d’exercice et le ZIP final ; noter les erreurs réelles plutôt qu’un succès présumé.
 
