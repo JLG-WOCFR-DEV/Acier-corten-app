@@ -1,0 +1,17 @@
+✔ all real transient and reused responses retain identity, mask and contour layers through Effect (55.269521ms)
+✔ invalid units, quota, revision kind and cleanup identities fail closed (10.075151ms)
+✔ latest settings win after a late reply and stale geometry never reaches the receiver (33.657819ms)
+✔ profile invalidation, pause and unmount cannot emit old or cached previews (11.74683ms)
+✔ an identical request during a pause waits for resume and cannot revive the running reply (5.123653ms)
+✔ exact cached inputs avoid conversion and byte quota evicts older entries (147.755968ms)
+✔ echo mismatches cannot pass a superficially valid response (2.381685ms)
+✔ cache quota includes long context keys, not only the rendered layers (1.828115ms)
+✔ Effect retries one transient read and times out without delivering a late result (54.913686ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6445.85457

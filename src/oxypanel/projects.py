@@ -53,6 +53,8 @@ def stamp():
 
 
 def _validate_project(root, project):
+    from .workshop_delivery import validate as validate_transmissions
+    validate_transmissions(project)
     from .workshop_exports import validate_records
     validate_records(project)
     from .frozen_pieces import validate_refs
@@ -580,6 +582,8 @@ def _snapshot(root, review_unavailable=False):
     from .workshop_exports import describe as describe_workshop_exports
     if project.get('workshop_exports'):
         result['workshop_exports'] = describe_workshop_exports(root, project)
+        from .workshop_delivery import describe as describe_delivery
+        result['workshop_delivery'] = describe_delivery(project, result['workshop_exports'])
     from .source_import import metadata
     result['input_metadata'] = metadata(local_file(root, project['source']['path']))
     from .import_candidates import history_state

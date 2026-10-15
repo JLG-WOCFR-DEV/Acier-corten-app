@@ -1,0 +1,12 @@
+tests/test_workshop_delivery.py::test_prepared_downloaded_and_summary_copied_do_not_declare_or_confirm_transmission PASSED [ 95%]
+tests/test_workshop_delivery.py::test_explicit_manual_declaration_is_persisted_with_exact_archive_and_native_receipt PASSED [ 95%]
+tests/test_workshop_delivery.py::test_invalid_or_spoofed_declaration_preserves_the_project[archive] PASSED [ 95%]
+tests/test_workshop_delivery.py::test_invalid_or_spoofed_declaration_preserves_the_project[record] PASSED [ 95%]
+tests/test_workshop_delivery.py::test_invalid_or_spoofed_declaration_preserves_the_project[recipient] PASSED [ 95%]
+tests/test_workshop_delivery.py::test_invalid_or_spoofed_declaration_preserves_the_project[channel] PASSED [ 95%]
+tests/test_workshop_delivery.py::test_invalid_or_spoofed_declaration_preserves_the_project[confirmed] PASSED [ 95%]
+tests/test_workshop_delivery.py::test_invalid_or_spoofed_declaration_preserves_the_project[receipt] PASSED [ 95%]
+tests/test_workshop_delivery.py::test_changed_quantity_makes_old_declaration_historical_and_blocks_new_one PASSED [ 95%]
+tests/test_workshop_delivery.py::test_replaced_download_and_future_receipt_are_never_accepted_as_local_confirmation PASSED [ 95%]
+tests/test_workshop_delivery.py::test_older_native_receipt_without_delivery_projection_remains_replayable PASSED [ 95%]
+========= 1664 passed, 1 skipped, 12 deselected in 1052.99s (0:17:32) ==========

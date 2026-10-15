@@ -1,0 +1,21 @@
+
+> acier-corten-desktop@0.1.0 dev
+> vite --host 127.0.0.1 --host 127.0.0.1 --port 5199
+
+9:24:14 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.3.0  ready in 624 ms
+
+  ➜  Local:   http://127.0.0.1:5199/
+9:24:15 PM [vite] (client) [optimizer] scanning dependencies...
+9:24:17 PM [vite] (client) [optimizer] bundling dependencies...
+9:24:50 PM [vite] (client) hmr update /src/WorkshopDelivery.tsx
+9:27:57 PM [vite] (client) hmr update /tests/workshopDelivery.fixture.tsx
+9:27:57 PM [vite] (client) [console.error] You are calling ReactDOMClient.createRoot() on a container that has already been passed to createRoot() before. Instead, call root.render() on the existing root instead if you want to update it.
+9:27:57 PM [vite] (client) hmr invalidate /tests/workshopDelivery.fixture.tsx Could not Fast Refresh ("true" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+9:27:57 PM [vite] (client) page reload tests/workshopDelivery.fixture.tsx
+9:28:00 PM [vite] (client) hmr update /tests/workshopDelivery.fixture.tsx
+9:28:01 PM [vite] (client) [console.error] You are calling ReactDOMClient.createRoot() on a container that has already been passed to createRoot() before. Instead, call root.render() on the existing root instead if you want to update it.
+9:28:01 PM [vite] (client) hmr invalidate /tests/workshopDelivery.fixture.tsx Could not Fast Refresh ("true" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+9:28:01 PM [vite] (client) page reload tests/workshopDelivery.fixture.tsx
+9:31:46 PM [vite] (client) hmr update /src/WorkshopDelivery.tsx

@@ -1,0 +1,8 @@
+{
+  "pid": 1145065,
+  "sequence": [
+    "wait for existing Python suite",
+    "Node full retry on unchanged sources",
+    "build only after passing suites"
+  ]
+}

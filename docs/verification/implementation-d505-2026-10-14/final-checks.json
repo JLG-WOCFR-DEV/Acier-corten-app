@@ -1,0 +1,18 @@
+{
+  "source_guards": 183,
+  "source_changes": [],
+  "native_inputs": 248,
+  "frontend_files": 43,
+  "binary_sha256": "54fedd6ac5911129c7d4391b97cd082d9cf8d3fa414f5948b02475cfbd54dcdb",
+  "python_passed": 1664,
+  "python_skipped": 1,
+  "python_deselected": 12,
+  "frontend_passed": 420,
+  "rust_passed": 21,
+  "delivery_python_cases": 11,
+  "typed_operations": 95,
+  "real_dispatcher_operations": 89,
+  "native_ui_tested": false,
+  "human_session_tested": false,
+  "initial_frontend_failure": "import raster subprocess produced no JSON; cause undetermined; isolated and full reruns passed without source edits"
+}

@@ -1,0 +1,267 @@
+{
+  "headSha": "f9654cd7bf3d021a92c62c837f75143a9b9d11f7",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38570683051",
+  "jobs": [
+    {
+      "name": "python-lint",
+      "conclusion": "success",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38570683051/job/115874754921",
+      "startedAt": "2026-10-14T13:18:28Z",
+      "completedAt": "2026-10-14T13:18:39Z",
+      "steps": [
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install -c requirements.lock ruff",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run ACIER_CORTEN_BASE_PYTHON=python bash scripts/lint-python.sh",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "Mesh and demo (ubuntu-24.04)",
+      "conclusion": "success",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38570683051/job/115874755319",
+      "startedAt": "2026-10-14T13:18:28Z",
+      "completedAt": "2026-10-14T13:20:10Z",
+      "steps": [
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "System libraries",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native Gmsh on Linux ARM",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install",
+          "conclusion": "success"
+        },
+        {
+          "name": "Mesh tests and demo",
+          "conclusion": "success"
+        },
+        {
+          "name": "Motif library installed outside the checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "Mesh and demo (ubuntu-24.04-arm)",
+      "conclusion": "success",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38570683051/job/115874755345",
+      "startedAt": "2026-10-14T13:18:31Z",
+      "completedAt": "2026-10-14T13:20:12Z",
+      "steps": [
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "System libraries",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native Gmsh on Linux ARM",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install",
+          "conclusion": "success"
+        },
+        {
+          "name": "Mesh tests and demo",
+          "conclusion": "success"
+        },
+        {
+          "name": "Motif library installed outside the checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "Python 3.12 (fast suite)",
+      "conclusion": "success",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38570683051/job/115874755440",
+      "startedAt": "2026-10-14T13:18:29Z",
+      "completedAt": "2026-10-14T13:39:28Z",
+      "steps": [
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install",
+          "conclusion": "success"
+        },
+        {
+          "name": "Tests without mesh, Docker or campaigns",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "Rust bridge and Tauri compilation",
+      "conclusion": "success",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38570683051/job/115874755490",
+      "startedAt": "2026-10-14T13:18:28Z",
+      "completedAt": "2026-10-14T13:23:38Z",
+      "steps": [
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Tauri system libraries",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install real worker used by the Rust tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run dtolnay/rust-toolchain@stable",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/cache@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Frontend assets embedded by Tauri",
+          "conclusion": "success"
+        },
+        {
+          "name": "Rust tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Release binary compiles",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "desktop-web",
+      "conclusion": "success",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38570683051/job/115874755554",
+      "startedAt": "2026-10-14T13:18:29Z",
+      "completedAt": "2026-10-14T13:21:07Z",
+      "steps": [
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install real worker for Effect integration",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run format:check",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm test",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Bundle size budget",
+          "conclusion": "success"
+        },
+        {
+          "name": "Real worker contract and scoped subscription",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "Python 3.14 (fast suite)",
+      "conclusion": "success",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38570683051/job/115874755612",
+      "startedAt": "2026-10-14T13:18:29Z",
+      "completedAt": "2026-10-14T13:29:08Z",
+      "steps": [
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install",
+          "conclusion": "success"
+        },
+        {
+          "name": "Tests without mesh, Docker or campaigns",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}

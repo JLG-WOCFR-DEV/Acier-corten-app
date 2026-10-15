@@ -10,6 +10,8 @@ const files=[
  'tests/workshopPackage.test.mjs',
  'src/services/contracts/workshopExports.ts',
  'tests/workshopExports.test.mjs',
+ 'src/services/contracts/workshopDelivery.ts','src/WorkshopDelivery.tsx','src/workshopDelivery.css',
+ 'tests/workshopDelivery.test.mjs','tests/workshopDelivery.fixture.tsx',
  'src/main.tsx','src/DebugPanel.tsx','src/App.tsx','src/views/GeometryView.tsx','src/views/MechanicsView.tsx',
  'src/views/ResultsView.tsx','src/views/WorkbenchPreview.tsx','src/views/LibraryView.tsx',
  'src/views/VariantsView.tsx','src/workbench/Field.tsx','src/workbench/display.ts','src/workbench/types.ts','src/RecipePanel.tsx','src/CuttingPromptWorkflow.tsx',

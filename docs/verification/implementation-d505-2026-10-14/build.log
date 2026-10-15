@@ -1,0 +1,78 @@
+
+added 70 packages, and audited 71 packages in 5s
+
+18 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> acier-corten-desktop@0.1.0 build
+> npm run check:services && tsc && vite build
+
+
+> acier-corten-desktop@0.1.0 check:services
+> npm run check:boundaries && npm run check:operations
+
+
+> acier-corten-desktop@0.1.0 check:boundaries
+> node scripts/check-service-boundaries.mjs
+
+{"passed":true,"files_checked":172,"files":["src/ActionIcon.tsx","src/App.tsx","src/BendingStudyForm.tsx","src/BendingStudyTransfer.tsx","src/CommandPalette.tsx","src/CorrectionOverlay.tsx","src/CreationPreparations.tsx","src/CuttingPromptWorkflow.tsx","src/CuttingReview.tsx","src/DebugPanel.tsx","src/DossierChoices.tsx","src/DossierQuantities.tsx","src/DossierReview.tsx","src/DrawingCanvas.tsx","src/DrawingToolbar.tsx","src/FindingMarkers.tsx","src/FrozenPlans.tsx","src/ImportFramingDialog.tsx","src/ImportPreviewDialog.tsx","src/IssueNotice.tsx","src/LocalProjects.tsx","src/MachineCapabilities.tsx","src/MaterialCurveForm.tsx","src/ModelAssessment.tsx","src/MotifMenu.tsx","src/NumericalStatus.tsx","src/Plate3D.tsx","src/PrivacyTrials.tsx","src/ProjectResultsComparison.tsx","src/ProjectVariantDialog.tsx","src/RasterPreviewControls.tsx","src/RecipePanel.tsx","src/ResultDrawing.tsx","src/ReviewPeople.tsx","src/ReviewStateNotice.tsx","src/SectionBendingBench.tsx","src/SectionCouponPreview.tsx","src/SectionUnloadComparison.tsx","src/SettingsRecovery.tsx","src/StudyPreview.tsx","src/VariantNames.tsx","src/View3DBoundary.tsx","src/WorkshopBending.tsx","src/WorkshopDelivery.tsx","src/WorkshopProfile.tsx","src/actionableError.ts","src/bendGeometry.ts","src/bendingDossier.ts","src/bendingStudy.ts","src/bendingStudyTransfer.ts","src/cancellationDisplay.ts","src/commands.ts","src/comparisonDisplay.ts","src/components/theme-provider.tsx","src/components/ui/alert.tsx","src/components/ui/badge.tsx","src/components/ui/button.tsx","src/components/ui/dialog.tsx","src/components/ui/dropdown-menu.tsx","src/components/ui/field.tsx","src/components/ui/input.tsx","src/components/ui/label.tsx","src/components/ui/select.tsx","src/components/ui/separator.tsx","src/components/ui/sheet.tsx","src/components/ui/table.tsx","src/components/ui/tabs.tsx","src/components/ui/tooltip.tsx","src/configurationForm.ts","src/correctionGesture.ts","src/cuttingDraft.ts","src/cuttingPrompt.ts","src/cuttingReadiness.ts","src/cuttingReviewSelection.ts","src/debugLog.ts","src/displayScale.ts","src/dossierDraft.ts","src/drawingTools.ts","src/hooks/useBendingDossier.ts","src/hooks/useDisplayScale.ts","src/hooks/useDossierQuantity.ts","src/hooks/useProject.ts","src/hooks/useWorker.ts","src/importFraming.ts","src/inspection.ts","src/journeyContract.ts","src/journeyMessages.ts","src/lib/utils.ts","src/loadOverlay.ts","src/machineCapabilities.ts","src/main.tsx","src/materialAppearance.ts","src/materialCurve.ts","src/metalRendering.ts","src/motifCatalog.ts","src/motifLibrary.ts","src/motifLibraryQuery.ts","src/motifProperties.ts","src/numericalVerdict.ts","src/panelCoordinates.ts","src/plateGeometry.ts","src/privacyTrials.ts","src/probe/main.tsx","src/probe/thicknessField.ts","src/profileView.ts","src/projectRecovery.ts","src/projectSession.ts","src/recipeDraft.ts","src/recoveryActions.ts","src/resultDrawing.ts","src/resultPresentation.ts","src/resultSummary.ts","src/sectionBending.ts","src/sectionComparison.ts","src/sectionShape.ts","src/services/applicationErrors.ts","src/services/browserFiles.ts","src/services/contracts/cuttingReview.ts","src/services/contracts/dossierInputs.ts","src/services/contracts/dossierReview.ts","src/services/contracts/framing.ts","src/services/contracts/frozenPieces.ts","src/services/contracts/geometry.ts","src/services/contracts/importCandidate.ts","src/services/contracts/importPreview.ts","src/services/contracts/mechanics.ts","src/services/contracts/primitives.ts","src/services/contracts/project.ts","src/services/contracts/rasterCleanup.ts","src/services/contracts/requests.ts","src/services/contracts/responses.ts","src/services/contracts/reviewContext.ts","src/services/contracts/reviewDiagnostics.ts","src/services/contracts/reviewJournal.ts","src/services/contracts/reviewPeople.ts","src/services/contracts/sourceImport.ts","src/services/contracts/workshop.ts","src/services/contracts/workshopDelivery.ts","src/services/contracts/workshopExports.ts","src/services/correctionPreview.ts","src/services/correlatedWorker.ts","src/services/demoResources.ts","src/services/desktopService.ts","src/services/importPreview.ts","src/services/nativeWorker.ts","src/services/preferencesStore.ts","src/services/workerContracts.ts","src/services/workerErrors.ts","src/services/workerScheduler.ts","src/services/workerService.ts","src/sessionState.ts","src/settingsRecovery.ts","src/shellContract.ts","src/shellFrame.ts","src/strictJson.ts","src/variantForm.ts","src/variantNameDraft.ts","src/view3dChrome.ts","src/views/DossierView.tsx","src/views/GeometryView.tsx","src/views/LibraryView.tsx","src/views/MechanicsView.tsx","src/views/ResultsView.tsx","src/views/VariantsView.tsx","src/views/WorkbenchPreview.tsx","src/vite-env.d.ts","src/workbench/Field.tsx","src/workbench/display.ts","src/workbench/types.ts","src/workerSession.ts","src/workshopBending.ts","src/workshopForm.ts"],"violations":[]}
+
+> acier-corten-desktop@0.1.0 check:operations
+> node scripts/check-worker-operations.mjs
+
+{"passed":true,"source":"/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel/desktop_worker.py","operations":["accept_cutting_review","accept_dossier_review","add_recipe_step","adopt_recipe","analyze","apply_correction","apply_import_candidate","apply_recipe","backup_project","calculate","cancel_workshop_export","check_generated_svg","compare_project_results","configure","create_generated_svg_draft","create_motif_draft","create_variant_study","declare_workshop_sent","designate_output","dismiss_settings_draft","doctor","duplicate_project","duplicate_recipe_step","duplicate_variant_study","evaluate_recipe","examine_cutting_item","examine_dossier_item","export_cutting_package","export_frozen_package","export_frozen_plan","export_panel_dxf","export_panel_svg","export_project_comparison","export_review","export_variant_study","freeze_workshop_pieces","inspect_cutting_review","inspect_dossier_review","inspect_frozen_pieces","inspect_journal_recovery","inspect_project_creation","inspect_project_creation_repair","inspect_review_history","inspect_workshop_exports","inspect_workshop_package","inspect_workshop_preparation","launch_variant_study","list_drafts","load_dossier_inputs","load_workshop_profile","motif_catalog","new_project","new_project_from_motif","new_project_from_preset","new_project_from_trial","open_project","prepare_import_candidate","prepare_workshop_export","preview_correction","preview_import","preview_recipe_step","project_result_choices","propose_correction","publish_workshop_export","recover_project","recover_recipe","redo","rename_variant_study","repair_journal","resolve_command","resolve_project_creation","resolve_project_creation_repair","restore_project","resume_cutting_workflow","resume_pending_project","resume_variant_study","resume_workshop_export","revoke_review","save_dossier_choices","save_dossier_inputs","save_settings_draft","save_workshop_profile","second_review","set_import_framing","suggest_bridge","suggest_bridges","undo","undo_recipe","update_recipe_step","update_review_people","variant_comparison","variant_names_history","variant_view","view_3d","workshop_delivery_summary"],"missing_requests":[],"missing_responses":[],"obsolete_requests":[],"obsolete_responses":[],"worker_executed":false}
+vite v8.3.0 building client environment for production...
+transforming...
+✓ 2662 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/probe.html                                              0.52 kB │ gzip:   0.31 kB
+dist/index.html                                              0.66 kB │ gzip:   0.38 kB
+dist/assets/09-raster-B_pHi3B-.png                           6.25 kB
+dist/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2    7.42 kB
+dist/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2      8.00 kB
+dist/assets/13-privacy-sparse-C6qzufG2.svg                   9.06 kB │ gzip:   1.85 kB
+dist/assets/atelier-chevrons-Cknnw2W_.svg                   10.89 kB │ gzip:   1.75 kB
+dist/assets/16-privacy-island-CTvKdzNy.svg                  11.09 kB │ gzip:   2.34 kB
+dist/assets/03-botanical-D5cig9t8.svg                       12.60 kB │ gzip:   2.73 kB
+dist/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2       15.08 kB
+dist/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2      16.51 kB
+dist/assets/02-round-holes-CnDIy0Nf.svg                     17.81 kB │ gzip:   2.52 kB
+dist/assets/atelier-fentes-Brd9eyKY.svg                     25.10 kB │ gzip:   3.34 kB
+dist/assets/geist-latin-wght-normal-BgDaEnEv.woff2          29.40 kB
+dist/assets/atelier-feuilles-DMIe2Pbq.svg                   30.95 kB │ gzip:   5.32 kB
+dist/assets/atelier-ramures-DHENcIYW.svg                    40.60 kB │ gzip:  14.29 kB
+dist/assets/atelier-canopee-Da_PpGoW.svg                    43.17 kB │ gzip:  17.10 kB
+dist/assets/atelier-bambou-DBSbjrAS.svg                     51.48 kB │ gzip:  13.54 kB
+dist/assets/atelier-vagues-BMQAJG1O.svg                     65.83 kB │ gzip:   8.86 kB
+dist/assets/08-triptych-BkfsWmPE.svg                        68.59 kB │ gzip:   8.06 kB
+dist/assets/atelier-frondes-CCpvEp1j.svg                    76.26 kB │ gzip:  11.40 kB
+dist/assets/atelier-cellules-CnQk6G2C.svg                   94.29 kB │ gzip:  42.11 kB
+dist/assets/atelier-horizon-ToBQ0kMq.svg                   104.21 kB │ gzip:  16.08 kB
+dist/assets/10-privacy-leaves-CZ_-Yslh.svg                 158.14 kB │ gzip:  23.53 kB
+dist/assets/15-privacy-close-CyFG7h_H.svg                  158.44 kB │ gzip:  23.09 kB
+dist/assets/14-privacy-tight-BLwLDt4K.svg                  158.45 kB │ gzip:  23.53 kB
+dist/assets/07-dense-Hc5iW7Tu.svg                          175.23 kB │ gzip:  21.56 kB
+dist/assets/11-privacy-fronds-cPsqmDat.svg                 175.90 kB │ gzip:  26.61 kB
+dist/assets/atelier-gradient-DoZO3wxP.svg                  321.20 kB │ gzip:  84.04 kB
+dist/assets/WorkshopBending-B7cBCVnC.css                     8.37 kB │ gzip:   1.97 kB
+dist/assets/probe-C0-p0zi1.css                              65.25 kB │ gzip:  11.14 kB
+dist/assets/main-BgPRrbml.css                              135.89 kB │ gzip:  23.87 kB
+dist/assets/Plate3D-DTJQI79O.js                             36.24 kB │ gzip:  12.65 kB
+dist/assets/WorkshopBending-D8-tj13c.js                     64.09 kB │ gzip:  19.74 kB
+dist/assets/probe-BeY13Dvm.js                               65.91 kB │ gzip:  21.31 kB
+dist/assets/jsx-runtime-D8m-_MiO.js                        102.93 kB │ gzip:  34.17 kB
+dist/assets/motifProperties-DZO2jyuQ.js                    402.96 kB │ gzip: 131.52 kB
+dist/assets/main-B31wiP_-.js                               503.66 kB │ gzip: 145.99 kB
+dist/assets/metalRendering-DwkcfAD0.js                     611.33 kB │ gzip: 154.98 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 639ms
+   Compiling acier-corten-desktop v0.1.0 (/home/legoussejerome/dev/clones/Acier-corten-app/desktop/src-tauri)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.17s

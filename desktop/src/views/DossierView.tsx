@@ -1,4 +1,5 @@
 import FrozenPlans from '../FrozenPlans';
+import WorkshopDelivery from '../WorkshopDelivery';
 import { dossierReadiness } from '../journeyMessages';
 import { ActionIcon } from '../ActionIcon';
 import type { CuttingReadiness } from '../cuttingReadiness';
@@ -81,6 +82,16 @@ export default function DossierView({
         <h1 id="dossier-title">Dossier atelier</h1>
         <p>Fichiers pour revue et devis.</p>
       </header>
+      {perform && (
+        <WorkshopDelivery
+          key={'delivery-' + data.path}
+          data={data}
+          native={native}
+          busy={busy}
+          unsaved={unsaved || quantityDirty || choicesDirty}
+          perform={perform}
+        />
+      )}
       <div className="dossier-grid">
         <section aria-labelledby="dossier-pieces-title">
           <h2 id="dossier-pieces-title">Vos panneaux</h2>
@@ -177,14 +188,19 @@ export default function DossierView({
         </section>
       </div>
       {perform && (
-        <FrozenPlans
-          key={data.path}
-          data={data}
-          native={native}
-          busy={busy}
-          unsaved={unsaved || quantityDirty || choicesDirty}
-          perform={perform}
-        />
+        <>
+          <details className="dossier-plan-details">
+            <summary>Plans et versions</summary>
+            <FrozenPlans
+              key={data.path}
+              data={data}
+              native={native}
+              busy={busy}
+              unsaved={unsaved || quantityDirty || choicesDirty}
+              perform={perform}
+            />
+          </details>
+        </>
       )}
     </section>
   );

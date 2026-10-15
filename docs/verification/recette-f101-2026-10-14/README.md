@@ -1,0 +1,33 @@
+# F1.01 — Recette native groupée à exécuter
+
+**Non exécutée.** Le contrôle des applications natives est désactivé dans les outils de cette session. Une fixture navigateur, le worker réel ou un test Rust ne remplacent pas l’observation des fenêtres et dialogues Tauri. Aucun résultat de cette liste n’est acquis.
+
+## Préparer la séance
+
+Utiliser un répertoire d’exercice distinct et le lancement habituel `bash scripts/start-desktop.sh`. Le build local préparé porte l’empreinte `54fedd6ac5911129c7d4391b97cd082d9cf8d3fa414f5948b02475cfbd54dcdb` ; son [reçu](../implementation-d505-2026-10-14/native-receipt.json) comporte 248 entrées natives. Il concorde encore avec les sources lors de cette préparation. Si elles changent, reconstruire et relever le nouveau reçu avant la séance. La [CI réussie](../implementation-s002-2026-10-14/README.md) concerne le commit antérieur `f9654cd` ; elle ne couvre pas S0.03/D5.05 encore locaux.
+
+Prévoir les motifs du dépôt `examples/04-island.svg` (900 × 1 800 mm, îlot à relier), un motif simple et un triptyque. Relever OS, écran, facteur système, taille d’interface, version, empreinte du binaire et date. Garder une capture de chaque résultat observé, la copie d’exercice et le ZIP final ; noter les erreurs réelles plutôt qu’un succès présumé.
+
+## Parcours sur le même build
+
+| Référence | Action dans la fenêtre native | Résultat attendu | Observé |
+|---|---|---|---|
+| U2.06 — dialogues | Importer le SVG par le sélecteur système, puis annuler une seconde sélection. | Source et dimensions conservées ; annulation sans mutation ni message d’erreur. | À faire |
+| A4.03 | Analyser l’îlot, préparer une liaison dans Découpe, relire avant/après puis confirmer. Ouvrir « Revoir la découpe ». | Défaut localisé et changement explicite ; revue liée au dessin courant. | À faire |
+| A4.04 | Renseigner le profil atelier et les paramètres de pliage utiles, fermer puis rouvrir le projet. | Valeurs conservées ; confirmation à renouveler après modification pertinente. | À faire |
+| A4.05 | Ouvrir « Revoir le dossier » avant puis après renseignement de ses champs requis. | Checklist explicable et validation indisponible tant qu’une exigence manque. | À faire |
+| A4.06 | Déclarer l’auteur et le relecteur d’exercice, valider puis retirer une revue. | Identités et historique visibles ; retrait explicite et accord rendu non courant. | À faire |
+| A4.07 | Refaire les accords, modifier la quantité, enregistrer, puis reprendre la relecture. Observer aussi une erreur réelle et une action en cours si elles surviennent. | Accord périmé après changement ; consigne courte ; aucun ancien accord réactivé par erreur. Les états non rencontrés restent non recettés. | À faire |
+| D5.01–02 | Après les accords courants, préparer le dossier puis ouvrir « Plans et versions ». Exporter et ouvrir le plan PDF. | Même révision, dimensions, unités, quantité et pièces ; cotations lisibles. | À faire |
+| D5.03 | Télécharger le ZIP, le déplacer dans un autre dossier et l’ouvrir hors du projet. | PDF, SVG/DXF, manifeste et fiches accessibles ; contrôle du paquet déplacé cohérent. | À faire |
+| D5.04 | Si une préparation/publication est réellement interrompue sur l’exercice, relancer et utiliser la reprise proposée. Consigner le point atteint. | Copie préservée, issue explicite, pas de faux succès ni seconde publication involontaire. Une simple annulation ne valide pas ce cas. | À faire |
+| D5.05 | Préparer, annuler le dialogue Télécharger, télécharger effectivement, copier le résumé puis déclarer une transmission d’exercice. | Annulation silencieuse ; téléchargement/copie sans envoi ; déclaration séparée ; réception et accord atelier non confirmés. Aucun envoi réel. | À faire |
+| HDPI et clavier | Refaire les actions principales à 200 %, en 4K puis fenêtre étroite ; utiliser Tab et rouvrir le projet. | Commandes lisibles et atteignables ; choix de taille conservé ; aucun contrôle masqué. | À faire |
+
+## Consigner et décider
+
+Pour chaque ligne : résultat, capture, révision/projet, message exact en cas d’échec, étapes de reproduction et correction nécessaire F1.02. Un cas non rencontré reste à faire. Les captures navigateur et résultats automatiques déjà disponibles peuvent aider au diagnostic, sans remplir la colonne Observé.
+
+Les dix tâches A4.03–A4.07/D5.01–D5.05 gardent leur porte native tant que leurs critères ne sont pas observés. Le passage à `verified` exige aussi commit poussé et CI verte sur le travail concerné. Aucun de ces statuts n’est changé par la préparation de cette liste.
+
+La session utilisateur U2.06 reste séparée, à organiser plus tard selon la demande de l’utilisateur. Cette recette technique ne compte pas comme test autonome par une personne sans aide.

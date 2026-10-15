@@ -1,0 +1,22 @@
+E401 [*] Multiple imports on one line
+ --> desktop/tests/workshopDelivery.fixture.py:5:1
+  |
+3 | from contextlib import redirect_stdout
+4 | from copy import deepcopy
+5 | import io, json, sys, tempfile
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 | from pathlib import Path
+  |
+help: Split imports
+  |
+4 | from copy import deepcopy
+  - import io, json, sys, tempfile
+5 + import io
+6 + import json
+7 + import sys
+8 + import tempfile
+9 | from pathlib import Path
+  |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

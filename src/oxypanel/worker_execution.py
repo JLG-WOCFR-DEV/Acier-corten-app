@@ -28,6 +28,7 @@ MUTATIONS = frozenset((
     'update_review_people', 'second_review', 'revoke_review', 'freeze_workshop_pieces',
     'prepare_workshop_export', 'publish_workshop_export', 'cancel_workshop_export',
     'resume_workshop_export',
+    'declare_workshop_sent',
 ))
 
 _current = ContextVar('native_worker_execution', default=None)

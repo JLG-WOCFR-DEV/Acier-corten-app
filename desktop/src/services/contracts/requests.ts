@@ -356,6 +356,19 @@ export const RequestContracts = {
     expected_record_sha256: sha256,
   }),
   inspect_workshop_exports: request('inspect_workshop_exports', { path: text }),
+  declare_workshop_sent: request('declare_workshop_sent', {
+    path: text,
+    export_id: text,
+    expected_record_sha256: sha256,
+    expected_archive_sha256: sha256,
+    recipient: text,
+    channel: Schema.Literals(['email', 'manual']),
+  }),
+  workshop_delivery_summary: request('workshop_delivery_summary', {
+    path: text,
+    export_id: text,
+    expected_archive_sha256: sha256,
+  }),
   resume_workshop_export: request('resume_workshop_export', {
     path: text,
     export_id: text,

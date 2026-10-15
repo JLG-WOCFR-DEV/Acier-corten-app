@@ -397,6 +397,16 @@ def dispatch(request):
         from .workshop_exports import resume
         return resume(_required_text(request, "path"), _required_text(request, "export_id"),
                       _required_text(request, "expected_record_sha256"))
+    if operation == "declare_workshop_sent":
+        from .workshop_delivery import declare
+        if set(request) != {'operation','path','export_id','expected_record_sha256','expected_archive_sha256','recipient','channel'}:
+            raise InputError('Déclaration manuelle incompatible ; aucun envoi confirmé déduit.')
+        return declare(_required_text(request,'path'),_required_text(request,'export_id'),
+                       _required_text(request,'expected_record_sha256'),_required_text(request,'expected_archive_sha256'),
+                       _required_text(request,'recipient'),_required_text(request,'channel'))
+    if operation == "workshop_delivery_summary":
+        from .workshop_delivery import summary
+        return summary(_required_text(request,'path'),_required_text(request,'export_id'),_required_text(request,'expected_archive_sha256'))
     if operation == "inspect_workshop_package":
         from .workshop_package import inspect
 

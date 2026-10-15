@@ -1,0 +1,34 @@
+{
+  "scope": "WorkshopDelivery React component with real dispatcher snapshots, simulated save and clipboard",
+  "native_ui_observed": false,
+  "human_session_observed": false,
+  "automatic_sending": false,
+  "checks": {
+    "prepare_one_action_including_freeze": true,
+    "save_cancel_no_publication": true,
+    "download_no_sent_declaration": true,
+    "summary_copy_no_sent_declaration": true,
+    "explicit_manual_declaration_only": true,
+    "changed_quantity_disables_download": true,
+    "unsaved_and_busy_disable_actions": true,
+    "native_lost_during_dialog_no_publication": true,
+    "tab_from_prepare_to_download": true
+  },
+  "viewports": [
+    {
+      "width": 3840,
+      "height": 2160,
+      "font_px": 26,
+      "horizontal_overflow": false
+    },
+    {
+      "width": 700,
+      "height": 900,
+      "font_px": 26,
+      "horizontal_overflow": false
+    }
+  ],
+  "tabs_closed": true,
+  "viewport_reset": true,
+  "owned_server_exit": 143
+}

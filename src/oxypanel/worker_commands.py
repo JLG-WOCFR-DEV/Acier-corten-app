@@ -11,7 +11,7 @@ from .model import InputError
 MAX_RESULT_BYTES = 32 * 1024 * 1024
 SNAPSHOT_KEYS = frozenset(('path', 'project', 'panels', 'runs', 'variant_studies', 'recipe', 'pending_save',
                          'settings_base_sha256', 'settings_drafts', 'input_metadata', 'import_history_state',
-                         'source_import', 'original_image', 'pending_command', 'cutting_review', 'dossier_inputs', 'dossier_choices', 'dossier_review', 'review_people', 'review_projection_version', 'workshop_exports'))
+                         'source_import', 'original_image', 'pending_command', 'cutting_review', 'dossier_inputs', 'dossier_choices', 'dossier_review', 'review_people', 'review_projection_version', 'workshop_exports', 'workshop_delivery'))
 
 
 def _folder(root, identifier):
@@ -118,7 +118,8 @@ def _snapshots(value):
 
 
 def _snapshot_content(value):
-    return {key: value[key] for key in SNAPSHOT_KEYS if key in value}
+    return {key: value[key] for key in SNAPSHOT_KEYS if key in value
+            and (key != 'workshop_delivery' or value.get('project', {}).get('workshop_transmissions'))}
 
 
 def _validate_result_state(root, result):

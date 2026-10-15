@@ -948,6 +948,17 @@ dossier_review.accept(root,*fields)
         let published_export=invoke(&publication_frame);
         assert_eq!(published_export["workshop_exports"]["entries"][0]["state"],"published");
         assert_eq!(invoke(&publication_frame),published_export);
+        let delivered_row=&published_export["workshop_exports"]["entries"][0];
+        let summary=invoke(&super::python_request(&serde_json::json!({"operation":"workshop_delivery_summary","path":frozen["path"],
+            "export_id":delivered_row["id"],"expected_archive_sha256":delivered_row["archive_sha256"]}),Some("native-delivery-summary")));
+        assert_eq!(summary["received"],"not_confirmed");
+        assert_eq!(published_export["workshop_delivery"]["entries"][0]["state"],"prepared");
+        let declared=invoke(&super::python_request(&serde_json::json!({"operation":"declare_workshop_sent","path":frozen["path"],
+            "expected_context":published_export["journal_context_sha256"],"export_id":delivered_row["id"],
+            "expected_record_sha256":delivered_row["record_sha256"],"expected_archive_sha256":delivered_row["archive_sha256"],
+            "recipient":"Atelier de recette","channel":"email"}),Some("native-declare-delivery")));
+        assert_eq!(declared["workshop_delivery"]["entries"][0]["state"],"sent_declared");
+        assert_eq!(declared["workshop_delivery"]["entries"][0]["accepted"],"not_confirmed");
         assert_eq!(std::fs::read(created_root.join("project.json")).unwrap(),saved);
     }
 

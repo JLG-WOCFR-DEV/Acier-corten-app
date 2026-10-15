@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "kind": "EngineeringTaskPlan",
   "date": "2026-10-10",
   "status": "in_progress",
@@ -160,6 +160,22 @@
         "O8.02"
       ],
       "description": "Données/tarifs atelier confirmés pour calibrer les estimations ; pas requis pour exporter pour revue."
+    },
+    {
+      "id": "D3",
+      "status": "pending",
+      "needed_for": [
+        "U2.06"
+      ],
+      "description": "Date de la session U2.06 et participant."
+    },
+    {
+      "id": "D4",
+      "status": "pending",
+      "needed_for": [
+        "P2.05"
+      ],
+      "description": "Le mode « seul » peut-il être le réglage par défaut ?"
     }
   ],
   "lots": [
@@ -239,6 +255,7 @@
   "tasks": [
     {
       "id": "R0.01",
+      "phase": null,
       "lot": 0,
       "title": "Conserver la baseline et le corpus de défauts",
       "model": "SM",
@@ -247,12 +264,15 @@
         1,
         2
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [],
       "external_gates": [],
       "delivery": "Inventorier le diff, préserver le bilan et les preuves du 9 octobre ; fixer fixtures alpha, EXIF, cache et gestes clavier. Relever le commit et les versions sans recommencer les travaux acquis C0.",
       "checks": "Inventaire explicite ; aucun fichier utilisateur supprimé ; reproductions liées au code courant.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-r0-2026-10-10/inventory.json",
         "docs/verification/implementation-r0-2026-10-10/versions.json",
@@ -263,6 +283,7 @@
     },
     {
       "id": "R0.02",
+      "phase": null,
       "lot": 0,
       "title": "Corriger les dépendances signalées",
       "model": "SM",
@@ -271,6 +292,8 @@
         2,
         4
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "R0.01"
       ],
@@ -279,6 +302,7 @@
       "checks": "Installation propre, audit npm comparé avant/après, build et thèmes conservés ; une alerte sans correctif reste documentée avec exposition et décision.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-r0-2026-10-10/audit-before.json",
         "docs/verification/implementation-r0-2026-10-10/audit-after.json",
@@ -290,6 +314,7 @@
     },
     {
       "id": "R0.03",
+      "phase": null,
       "lot": 0,
       "title": "Aligner aperçu raster et vectorisation",
       "model": "SM",
@@ -298,6 +323,8 @@
         2,
         4
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "R0.01"
       ],
@@ -306,6 +333,7 @@
       "checks": "PNG transparent, JPEG EXIF 6 et inversion : aperçu, dimensions et masque cohérents.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-r0-2026-10-10/raster-before.log",
         "docs/verification/implementation-r0-2026-10-10/raster-coordinate-after.log",
@@ -315,6 +343,7 @@
     },
     {
       "id": "R0.04",
+      "phase": null,
       "lot": 0,
       "title": "Réarmer les corrections au clavier",
       "model": "SM",
@@ -323,6 +352,8 @@
         1,
         2
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "R0.01"
       ],
@@ -331,6 +362,7 @@
       "checks": "Entrée, flèche, Entrée donne deux propositions distinctes ; Escape annule ; double Entrée sans modification ne double pas une mutation.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-r0-2026-10-10/browser-checks.json",
         "docs/verification/audit-app-2026-10-09/checks.json"
@@ -342,6 +374,7 @@
     },
     {
       "id": "R0.05",
+      "phase": null,
       "lot": 0,
       "title": "Fiabiliser la clé du cache 3D",
       "model": "SH",
@@ -350,6 +383,8 @@
         2,
         3
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "R0.01"
       ],
@@ -358,6 +393,7 @@
       "checks": "Les contours X=10 et X=9,996 restent distincts ; dimensions, épaisseur, trous et eviction vérifiés.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-r0-2026-10-10/cache-before.log",
         "docs/verification/implementation-r0-2026-10-10/cache-after.log",
@@ -367,6 +403,7 @@
     },
     {
       "id": "R0.06",
+      "phase": null,
       "lot": 0,
       "title": "Corriger le repère du dessin",
       "model": "SM",
@@ -375,6 +412,8 @@
         1,
         2
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "R0.01"
       ],
@@ -383,6 +422,7 @@
       "checks": "Un même point est correctement localisé dans le dessin, la poignée et le DXF ; aucune transformation métier ajoutée pour un pictogramme.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-r0-2026-10-10/browser-checks.json",
         "docs/verification/implementation-r0-2026-10-10/raster-coordinate-after.log",
@@ -392,6 +432,7 @@
     },
     {
       "id": "R0.07",
+      "phase": null,
       "lot": 0,
       "title": "Vérifier les observations et gestes interrompus",
       "model": "SH",
@@ -400,6 +441,8 @@
         3,
         5
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "R0.01"
       ],
@@ -408,6 +451,7 @@
       "checks": "Changement A vers B, reanalyse, undo/redo, perte de focus et démontage ; chaque correction est justifiée par un cas réduit.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-r0-2026-10-10/interaction-before.json",
         "docs/verification/implementation-r0-2026-10-10/browser-checks.json",
@@ -417,6 +461,7 @@
     },
     {
       "id": "R0.08",
+      "phase": null,
       "lot": 0,
       "title": "Recetter le lot de fiabilisation",
       "model": "SM",
@@ -425,6 +470,8 @@
         3,
         5
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "R0.02",
         "R0.03",
@@ -438,6 +485,7 @@
       "checks": "Python hors campagnes, Node, Rust selon code touché, build et parcours natif des corrections ; aucune campagne mécanique nouvelle.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-r0-2026-10-10/checks.json",
         "docs/verification/implementation-r0-2026-10-10/python-tests.log",
@@ -456,6 +504,7 @@
     },
     {
       "id": "E1.01",
+      "phase": null,
       "lot": 1,
       "title": "Fixer le périmètre et la version Effect TS",
       "model": "SH",
@@ -464,6 +513,8 @@
         3,
         5
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "R0.08"
       ],
@@ -472,6 +523,7 @@
       "checks": "Prototype réel lecture projet et abonnement avec fermeture ; versions/documents concordants et baseline de poids/latence.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/implementation/EFFECT_SERVICES_2026-10-10.md",
         "docs/verification/implementation-e1-2026-10-10/README.md",
@@ -494,6 +546,7 @@
     },
     {
       "id": "E1.02",
+      "phase": null,
       "lot": 1,
       "title": "Typer les contrats et erreurs avec Schema",
       "model": "SH",
@@ -502,6 +555,8 @@
         5,
         8
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "E1.01"
       ],
@@ -510,6 +565,7 @@
       "checks": "Champ absent, statut futur, NaN, unités et version incompatibles refusés ; corpus worker réel ; aucun succès obtenu par cast ou catch vide.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-e102-2026-10-10/README.md",
         "docs/verification/implementation-e102-2026-10-10/checks.json",
@@ -532,6 +588,7 @@
     },
     {
       "id": "E1.03",
+      "phase": null,
       "lot": 1,
       "title": "Migrer le transport Tauri et son cycle de vie",
       "model": "SH",
@@ -540,6 +597,8 @@
         6,
         10
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "E1.02"
       ],
@@ -548,6 +607,7 @@
       "checks": "StrictMode, abonnement tardif, réponse A après B, fermeture pendant tâche, cancel refusé et libération du verrou ; interruption frontend distincte du rollback Python.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-e103-2026-10-10/README.md",
         "docs/verification/implementation-e103-2026-10-10/checks.json",
@@ -572,6 +632,7 @@
     },
     {
       "id": "E1.04",
+      "phase": null,
       "lot": 1,
       "title": "Coordonner les aperçus et les délais",
       "model": "SH",
@@ -580,6 +641,8 @@
         4,
         7
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "E1.03"
       ],
@@ -588,6 +651,7 @@
       "checks": "Double geste, calcul concurrent, réponse N après N+1, timeout et démontage ; aucune mutation ou facturation relancée automatiquement.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-e104-2026-10-10/README.md",
         "docs/verification/implementation-e104-2026-10-10/checks.json",
@@ -614,6 +678,7 @@
     },
     {
       "id": "E1.05",
+      "phase": null,
       "lot": 1,
       "title": "Migrer les services existants vers Effect",
       "model": "SH",
@@ -622,6 +687,8 @@
         6,
         10
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "E1.04"
       ],
@@ -630,6 +697,7 @@
       "checks": "Inventaire invoke/listen/fetch/localStorage traité, réponses décodées, erreurs actionnables ; exception autorisée uniquement avec justification et test. React garde ses états visuels.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-e105-2026-10-10/README.md",
         "docs/verification/implementation-e105-2026-10-10/checks.json",
@@ -658,6 +726,7 @@
     },
     {
       "id": "E1.06",
+      "phase": null,
       "lot": 1,
       "title": "Empêcher les contournements et recetter Effect",
       "model": "SH",
@@ -666,6 +735,8 @@
         4,
         6
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "E1.05"
       ],
@@ -674,6 +745,7 @@
       "checks": "Import interdit témoin détecté ; aucune fuite d’abonnement dans montages répétés ; vraie requête worker et recette native avec contrat inchangé.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-e106-2026-10-10/README.md",
         "docs/verification/implementation-e106-2026-10-10/checks.json",
@@ -698,6 +770,7 @@
     },
     {
       "id": "U2.01",
+      "phase": null,
       "lot": 2,
       "title": "Définir les trois écrans et leurs états",
       "model": "SM",
@@ -706,6 +779,8 @@
         3,
         5
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "E1.06"
       ],
@@ -716,6 +791,7 @@
         "C4.01"
       ],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/product/PARCOURS_TROIS_ETAPES_2026-10-10.md",
         "docs/verification/implementation-u2-2026-10-10/README.md",
@@ -738,6 +814,7 @@
     },
     {
       "id": "U2.02",
+      "phase": null,
       "lot": 2,
       "title": "Construire la navigation et préserver les saisies",
       "model": "SM",
@@ -746,6 +823,8 @@
         5,
         8
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "U2.01"
       ],
@@ -756,6 +835,7 @@
         "C4.02"
       ],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/product/PARCOURS_TROIS_ETAPES_2026-10-10.md",
         "docs/verification/implementation-u2-2026-10-10/README.md",
@@ -778,6 +858,7 @@
     },
     {
       "id": "U2.07",
+      "phase": null,
       "lot": 2,
       "title": "Ajouter un mode HDPI pour les écrans 4K",
       "model": "SM",
@@ -786,6 +867,8 @@
         4,
         6
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "U2.02"
       ],
@@ -794,6 +877,7 @@
       "checks": "Captures 4K à 100/150/200 %, menus et dialogues lisibles, absence de texte tronqué, retour au réglage standard et préférence retrouvée après fermeture ; stockage refusé sans bloquer le rendu ; coordonnées du dessin inchangées.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-hdpi-2026-10-11/README.md",
         "docs/verification/implementation-hdpi-2026-10-11/checks.json",
@@ -817,6 +901,7 @@
     },
     {
       "id": "U2.03",
+      "phase": null,
       "lot": 2,
       "title": "Rendre les outils compacts et accessibles",
       "model": "LM",
@@ -825,6 +910,8 @@
         4,
         6
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "U2.02"
       ],
@@ -835,6 +922,7 @@
         "C4.07"
       ],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-u203-2026-10-11/README.md",
         "docs/verification/implementation-u203-2026-10-11/checks.json",
@@ -857,6 +945,7 @@
     },
     {
       "id": "U2.04",
+      "phase": null,
       "lot": 2,
       "title": "Raccourcir les statuts et messages",
       "model": "LM",
@@ -865,6 +954,8 @@
         3,
         5
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "U2.02"
       ],
@@ -873,6 +964,7 @@
       "checks": "Aucun code interne dans le message principal ; une alerte bloquante reste visible ; chaque erreur connue mène à une action utile.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-u204-2026-10-11/README.md",
         "docs/verification/implementation-u204-2026-10-11/checks.json",
@@ -897,6 +989,7 @@
     },
     {
       "id": "U2.05",
+      "phase": null,
       "lot": 2,
       "title": "Simplifier bibliothèque et création manuelle",
       "model": "SM",
@@ -905,6 +998,8 @@
         3,
         5
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "U2.03",
         "U2.04"
@@ -914,6 +1009,7 @@
       "checks": "État vide, recherche, filtres, saisie conservée et aucun bouton IA présenté comme connecté avant G6.",
       "replaces": [],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-u205-2026-10-11/README.md",
         "docs/verification/implementation-u205-2026-10-11/checks.json",
@@ -938,6 +1034,7 @@
     },
     {
       "id": "U2.06",
+      "phase": "P",
       "lot": 2,
       "title": "Recetter le premier parcours simplifié",
       "model": "SM",
@@ -946,14 +1043,23 @@
         3,
         5
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
-        "U2.05"
+        "U2.05",
+        "P2.01",
+        "P2.02",
+        "P2.03",
+        "P2.04"
       ],
-      "external_gates": [],
+      "external_gates": [
+        "D3"
+      ],
       "delivery": "Scénarios trouver un motif, importer, localiser un défaut, préparer un pont et exporter pour revue ; capture et protocole de test utilisateur sans dicter les clics.",
       "checks": "Un utilisateur rejoint le fichier exporté sans documentation technique ; blocages corrigés, temps et hésitations relevés ; recette navigateur et native distinctes.",
       "replaces": [],
       "status": "planned",
+      "gate": "human",
       "evidence": [],
       "partial_evidence": [
         "docs/verification/implementation-u206-2026-10-11/README.md",
@@ -984,6 +1090,7 @@
     },
     {
       "id": "I3.01",
+      "phase": null,
       "lot": 3,
       "title": "Figer source et transformation physique",
       "model": "SH",
@@ -992,6 +1099,8 @@
         4,
         6
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "E1.06"
       ],
@@ -1002,6 +1111,7 @@
         "C3.01"
       ],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-i301-2026-10-11/README.md",
         "docs/verification/implementation-i301-2026-10-11/checks.json",
@@ -1029,6 +1139,7 @@
     },
     {
       "id": "I3.02",
+      "phase": null,
       "lot": 3,
       "title": "Ajouter recadrage marges et format assisté",
       "model": "SH",
@@ -1037,6 +1148,8 @@
         5,
         8
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "I3.01",
         "U2.05"
@@ -1048,6 +1161,7 @@
         "C3.02"
       ],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-i302-2026-10-11/README.md",
         "docs/verification/implementation-i302-2026-10-11/framing-tests.log",
@@ -1074,6 +1188,7 @@
     },
     {
       "id": "I3.03",
+      "phase": null,
       "lot": 3,
       "title": "Exprimer le nettoyage en unités physiques",
       "model": "SH",
@@ -1082,6 +1197,8 @@
         4,
         7
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "I3.02"
       ],
@@ -1092,6 +1209,7 @@
         "C3.03"
       ],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-i303-2026-10-11/README.md",
         "docs/verification/implementation-i303-2026-10-11/python-tests.log",
@@ -1118,6 +1236,7 @@
     },
     {
       "id": "I3.04",
+      "phase": null,
       "lot": 3,
       "title": "Encapsuler VTracer et normaliser ses sorties",
       "model": "SM",
@@ -1126,6 +1245,8 @@
         3,
         5
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "I3.01"
       ],
@@ -1136,6 +1257,7 @@
         "C3.04"
       ],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-i304-2026-10-11/README.md",
         "docs/verification/implementation-i304-2026-10-11/raster-tests.log",
@@ -1154,6 +1276,7 @@
     },
     {
       "id": "I3.05",
+      "phase": null,
       "lot": 3,
       "title": "Produire les aperçus courants avec Effect",
       "model": "SH",
@@ -1162,6 +1285,8 @@
         5,
         8
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "I3.03",
         "I3.04",
@@ -1175,6 +1300,7 @@
         "C3.06"
       ],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-i305-2026-10-11/README.md",
         "docs/verification/implementation-i305-2026-10-11/python-tests.log",
@@ -1201,6 +1327,7 @@
     },
     {
       "id": "I3.06",
+      "phase": null,
       "lot": 3,
       "title": "Appliquer et localiser les défauts de chaque panneau",
       "model": "SH",
@@ -1209,6 +1336,8 @@
         4,
         7
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "I3.05"
       ],
@@ -1221,6 +1350,7 @@
         "C3.09"
       ],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-i306-2026-10-11/README.md",
         "docs/verification/implementation-i306-2026-10-11/python-tests.log",
@@ -1247,6 +1377,7 @@
     },
     {
       "id": "I3.07",
+      "phase": null,
       "lot": 3,
       "title": "Livrer l’inspecteur et mesurer la conversion",
       "model": "SM",
@@ -1255,6 +1386,8 @@
         4,
         6
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "I3.06"
       ],
@@ -1266,6 +1399,7 @@
         "C4.04"
       ],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-i307-2026-10-11/README.md",
         "docs/verification/implementation-i307-2026-10-11/node-tests.log",
@@ -1296,6 +1430,7 @@
     },
     {
       "id": "A4.01",
+      "phase": null,
       "lot": 4,
       "title": "Définir les contextes des deux revues",
       "model": "SH",
@@ -1304,6 +1439,8 @@
         4,
         6
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "I3.01",
         "U2.01"
@@ -1316,6 +1453,7 @@
         "C1.02"
       ],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-a401-2026-10-11/README.md",
         "docs/verification/implementation-a401-2026-10-11/python-tests.log",
@@ -1343,6 +1481,7 @@
     },
     {
       "id": "A4.02",
+      "phase": null,
       "lot": 4,
       "title": "Persister le journal et les reprises",
       "model": "SH",
@@ -1351,6 +1490,8 @@
         7,
         11
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "A4.01",
         "I3.06"
@@ -1363,6 +1504,7 @@
         "C1.04"
       ],
       "status": "verified",
+      "gate": null,
       "evidence": [
         "docs/verification/implementation-a402-2026-10-11/README.md",
         "docs/verification/implementation-a402-2026-10-11/journal-tests.log",
@@ -1502,7 +1644,6 @@
         "docs/verification/implementation-a402-2026-10-12/artifacts/boundary-checks.json",
         "docs/verification/implementation-a402-2026-10-12/artifacts/operation-checks.json"
       ],
-      "implementation_state": "verified",
       "implementation_progress": "Journal, reçus natifs et créations/restaurations raccordés ; reprises explicites conservant les octets et révoquant les anciens accords. Producteurs persistés inventoriés, fichiers référencés synchronisés avant intention et publication, calculs nouveaux liés à leurs entrées et résultats ; branches historiques de recettes contrôlées. Décisions de revue et porte d’export restent A4.03–A4.07.",
       "verified_date": "2026-10-12",
       "verification_limits": [
@@ -1516,6 +1657,7 @@
     },
     {
       "id": "A4.03",
+      "phase": "F",
       "lot": 4,
       "title": "Brancher la revue de découpe dans les corrections",
       "model": "SH",
@@ -1524,6 +1666,8 @@
         4,
         7
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "A4.02",
         "I3.07"
@@ -1535,7 +1679,8 @@
         "C1.05",
         "C4.05"
       ],
-      "status": "planned",
+      "status": "implemented",
+      "gate": "native",
       "evidence": [
         "docs/verification/implementation-a403-2026-10-12/README.md",
         "docs/verification/implementation-a403-2026-10-12/review-tests-complete.log",
@@ -1559,11 +1704,11 @@
         "docs/verification/implementation-a403-2026-10-12/review-narrow-footer-200-final.png",
         "docs/verification/implementation-a403-2026-10-12/progress-checks.json"
       ],
-      "implementation_state": "in_progress",
       "implementation_progress": "Examens par panneau et observation, décisions locales liées au contexte/epoch/journal et à leur publication, historiques conservés ; corrections, archives et réparation imposent une nouvelle revue. Contrats Effect, dialogue compact et localisation, états occupés/non enregistrés/périmés, clavier et HDPI recettés en navigateur ; protocole Rust/Python et compilation vérifiés. Parcours dans la WebView native restant avant validation complète ; aucune approbation humaine ni clic d’approbation automatisé."
     },
     {
       "id": "A4.04",
+      "phase": "F",
       "lot": 4,
       "title": "Persister matière profil et dossier de pliage",
       "model": "SH",
@@ -1572,6 +1717,8 @@
         5,
         8
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "A4.02"
       ],
@@ -1581,16 +1728,17 @@
       "replaces": [
         "C1.06"
       ],
-      "status": "planned",
+      "status": "implemented",
+      "gate": "native",
       "evidence": [
         "docs/verification/implementation-a404-2026-10-12/README.md",
         "docs/verification/implementation-a404-2026-10-12/bending/README.md"
       ],
-      "implementation_state": "in_progress",
       "implementation_progress": "Quantités, pliage lié à la révision/géométrie/dimensions et profil atelier chiffré transportables. Interface de pliage raccordée à Effect, anciennes copies locales reprises explicitement et archivées ; profils version 2 conservés, passage explicite en version 3 et confirmations numériques remises en provisoire. Sauvegardes/restaurations, unités, conflits et HDPI recettés ; recette WebView native restante avant validation complète."
     },
     {
       "id": "A4.05",
+      "phase": "F",
       "lot": 4,
       "title": "Calculer la checklist du dossier atelier",
       "model": "SH",
@@ -1599,6 +1747,8 @@
         5,
         8
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "A4.03",
         "A4.04"
@@ -1610,11 +1760,11 @@
         "C1.07",
         "C4.06"
       ],
-      "status": "planned",
+      "status": "implemented",
+      "gate": "native",
       "evidence": [
         "docs/verification/implementation-a405-2026-10-12/README.md"
       ],
-      "implementation_state": "in_progress",
       "implementation_progress": "Checklist dossier matrice 2, choix explicites de plis et rapports par panneau, liens de correction et seconde revue locale persistée via Effect. Rapports anciens/modifiés et fiches de pliage absentes bloquent la revue ; mécanique facultative sans sélection. Conflits, restauration, révocation, reçus natifs, clavier et HDPI testés séparément. Recette WebView native restante avant validation complète ; aucune qualification fournisseur ou autorisation de fabrication déduite.",
       "remaining_checks": [
         "Recette des liens, saisies et seconde revue dans la WebView native, après vérification native de A4.03/A4.04."
@@ -1622,6 +1772,7 @@
     },
     {
       "id": "A4.06",
+      "phase": "F",
       "lot": 4,
       "title": "Ajouter auteurs relecteur et révocation",
       "model": "SM",
@@ -1630,6 +1781,8 @@
         3,
         5
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "A4.05"
       ],
@@ -1639,11 +1792,11 @@
       "replaces": [
         "C1.08"
       ],
-      "status": "planned",
+      "status": "implemented",
+      "gate": "native",
       "evidence": [
         "docs/verification/implementation-a406-2026-10-12/README.md"
       ],
-      "implementation_state": "in_progress",
       "implementation_progress": "Identités locales déclarées stables, auteur et dates conservés, seconde relecture par une autre identité et retrait sans effacement. Historique replié, contrôles concurrents, schemas Effect et reçus natifs intégrés ; restauration, interruptions et HDPI recettés séparément. Construction native vérifiée ; parcours WebView restant.",
       "remaining_checks": [
         "Parcourir identité, relecture et retrait dans la WebView native après recette native de A4.03–A4.05."
@@ -1651,6 +1804,7 @@
     },
     {
       "id": "A4.07",
+      "phase": "F",
       "lot": 4,
       "title": "Exposer et recetter les états de revue",
       "model": "SH",
@@ -1659,6 +1813,8 @@
         4,
         6
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "A4.06"
       ],
@@ -1669,11 +1825,11 @@
         "C1.09",
         "C1.12"
       ],
-      "status": "planned",
+      "status": "implemented",
+      "gate": "native",
       "evidence": [
         "docs/verification/implementation-a407-2026-10-12/README.md"
       ],
-      "implementation_state": "in_progress",
       "implementation_progress": "Diagnostics backend versionnés, états/causes/journal de publication et cohérence Effect des deux revues. Lecture conservée sous écriture concurrente avec revues fermées ; répétitions de reçus stables. Messages courts et détails repliés, clés React distinctes. 1 564 tests Python complets, 131 revues ciblées, 410 frontend et 21 Rust passent ; construction finale vérifiée. Recette WebView native restante.",
       "remaining_checks": [
         "Recetter les deux revues dans la WebView native après vérification native de A4.03–A4.06."
@@ -1681,6 +1837,7 @@
     },
     {
       "id": "D5.01",
+      "phase": "F",
       "lot": 5,
       "title": "Geler les pièces et versionner les paquets",
       "model": "SH",
@@ -1689,6 +1846,8 @@
         5,
         8
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "A4.07"
       ],
@@ -1700,11 +1859,11 @@
         "C1.11",
         "C5.01"
       ],
-      "status": "planned",
+      "status": "implemented",
+      "gate": "native",
       "evidence": [
         "docs/verification/implementation-d501-2026-10-12/README.md"
       ],
-      "implementation_state": "in_progress",
       "implementation_progress": "Gel des octets SVG/DXF/WKT relus, rapports sélectionnés, déclarations et deux accords locaux courants ; références de manifeste sans dépendance circulaire. Inspection autonome/empreinte attendue, contrats Effect et reçus natifs. Exports revue/devis v1/v2 conservés avec usage explicite. 1 595 tests Python, 412 frontend et 21 Rust passent ; construction finale vérifiée. Recette des portes natives restante ; plan et assemblage ZIP dans D5.02/D5.03.",
       "remaining_checks": [
         "Recette native des portes A4.03–A4.07 avant validation de la préparation dans le parcours complet."
@@ -1712,6 +1871,7 @@
     },
     {
       "id": "D5.02",
+      "phase": "F",
       "lot": 5,
       "title": "Produire le plan coté imprimable",
       "model": "SM",
@@ -1720,6 +1880,8 @@
         4,
         6
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "D5.01"
       ],
@@ -1729,11 +1891,11 @@
       "replaces": [
         "C5.02"
       ],
-      "status": "planned",
+      "status": "implemented",
+      "gate": "native",
       "evidence": [
         "docs/verification/implementation-d502-2026-10-12/README.md"
       ],
-      "implementation_state": "in_progress",
       "implementation_progress": "Plan PDF vectoriel depuis les octets gelés vérifiés : cotes nominales mm, épaisseur, quantité, repère, révision, face/verso, polices embarquées et annotations hors contours. Commandes courtes avec icônes via Effect ; annulation et modification pendant le dialogue contrôlées. Trois pages inspectées, recette navigateur HDPI 4K/700 px à 200 %. 1 604 tests Python, 414 frontend et 21 Rust passent ; construction finale et 157 empreintes de sources vérifiées. Recette native du parcours restante.",
       "remaining_checks": [
         "Recette native des portes précédentes, sélection de destination et ouverture/impression du plan dans le parcours complet."
@@ -1741,6 +1903,7 @@
     },
     {
       "id": "D5.03",
+      "phase": "F",
       "lot": 5,
       "title": "Assembler et inspecter le ZIP autonome",
       "model": "SH",
@@ -1749,6 +1912,8 @@
         5,
         8
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "D5.02"
       ],
@@ -1759,11 +1924,11 @@
         "C5.03",
         "C5.08"
       ],
-      "status": "planned",
+      "status": "implemented",
+      "gate": "native",
       "evidence": [
         "docs/verification/implementation-d503-2026-10-13/README.md"
       ],
-      "implementation_state": "in_progress",
       "implementation_progress": "ZIP autonome v2 à usage préindustriel depuis les octets gelés : PDF, profil, provenance, décisions, rapports et fiches de pliage liés aux pièces ; inspection stricte et contrats Effect. Copie déplacée inspectée sans projet, trois pages PDF et lecture HTML vérifiées. 1 633 tests Python, 416 frontend et 21 Rust passent avant la correction de libellés ; 29 tests paquet et 17 contrats repassent après cette correction. Construction finale et 163 empreintes de sources vérifiées. Parcours des portes natives restant ; journalisation/reprise et téléchargement dans D5.04/D5.05.",
       "remaining_checks": [
         "Recette des portes natives précédentes avant validation du parcours complet."
@@ -1771,6 +1936,7 @@
     },
     {
       "id": "D5.04",
+      "phase": "F",
       "lot": 5,
       "title": "Journaliser préparation et reprise des exports",
       "model": "SH",
@@ -1779,6 +1945,8 @@
         3,
         5
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "D5.03"
       ],
@@ -1788,11 +1956,11 @@
       "replaces": [
         "C5.04"
       ],
-      "status": "planned",
+      "status": "implemented",
+      "gate": "native",
       "evidence": [
         "docs/verification/implementation-d504-2026-10-13/README.md"
       ],
-      "implementation_state": "in_progress",
       "implementation_progress": "Préparations liées aux pièces et accords courants, ZIP synchronisé, publication exclusive avec preuve d’appartenance du fichier. Reprise explicite des copies sans reconstruction, y compris reçu natif manquant. Annulation avec conservation ; projections courantes/anciennes et contrats Effect recoupés avec les références. 1 651 tests Python, 418 frontend et 21 Rust passent, dont 18 cas export et arrêts SIGKILL ; construction finale et 170 empreintes vérifiées. Recette native du parcours restante, téléchargement/transmission dans D5.05.",
       "remaining_checks": [
         "Recette native des portes précédentes et du parcours de reprise."
@@ -1800,6 +1968,7 @@
     },
     {
       "id": "D5.05",
+      "phase": "F",
       "lot": 5,
       "title": "Simplifier téléchargement et transmission",
       "model": "SM",
@@ -1808,6 +1977,8 @@
         3,
         5
       ],
+      "actual_hours": null,
+      "sessions": 1,
       "depends": [
         "D5.04"
       ],
@@ -1820,11 +1991,15 @@
         "C5.07",
         "C4.08"
       ],
-      "status": "planned",
-      "evidence": []
+      "status": "implemented",
+      "gate": "native",
+      "evidence": [
+        "docs/verification/implementation-d505-2026-10-14/README.md"
+      ]
     },
     {
       "id": "G6.01",
+      "phase": "G",
       "lot": 6,
       "title": "Définir le générateur et un fournisseur factice",
       "model": "SH",
@@ -1833,6 +2008,8 @@
         4,
         6
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "I3.07",
         "A4.01"
@@ -1845,10 +2022,12 @@
         "C2.02"
       ],
       "status": "planned",
+      "gate": null,
       "evidence": []
     },
     {
       "id": "G6.02",
+      "phase": "G",
       "lot": 6,
       "title": "Conserver candidats prompts et provenance",
       "model": "SH",
@@ -1857,6 +2036,8 @@
         4,
         6
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "G6.01",
         "A4.02"
@@ -1869,10 +2050,12 @@
         "C2.06"
       ],
       "status": "planned",
+      "gate": null,
       "evidence": []
     },
     {
       "id": "G6.03",
+      "phase": "G",
       "lot": 6,
       "title": "Protéger secrets et sorties sensibles",
       "model": "SH",
@@ -1881,6 +2064,8 @@
         4,
         7
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "G6.01"
       ],
@@ -1891,10 +2076,12 @@
         "C2.04"
       ],
       "status": "planned",
+      "gate": null,
       "evidence": []
     },
     {
       "id": "G6.04",
+      "phase": "G",
       "lot": 6,
       "title": "Gérer les tâches de génération avec Effect",
       "model": "SH",
@@ -1903,6 +2090,8 @@
         5,
         8
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "G6.02",
         "G6.03",
@@ -1916,10 +2105,12 @@
         "C2.08"
       ],
       "status": "planned",
+      "gate": null,
       "evidence": []
     },
     {
       "id": "G6.05",
+      "phase": "G",
       "lot": 6,
       "title": "Brancher un fournisseur réel",
       "model": "SH",
@@ -1928,6 +2119,8 @@
         5,
         8
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "G6.04"
       ],
@@ -1940,10 +2133,12 @@
         "C2.07"
       ],
       "status": "planned",
+      "gate": "external",
       "evidence": []
     },
     {
       "id": "G6.06",
+      "phase": "G",
       "lot": 6,
       "title": "Intégrer la galerie dans Motif",
       "model": "SM",
@@ -1952,6 +2147,8 @@
         4,
         7
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "G6.04",
         "U2.05"
@@ -1963,10 +2160,12 @@
         "C4.03"
       ],
       "status": "planned",
+      "gate": null,
       "evidence": []
     },
     {
       "id": "G6.07",
+      "phase": "G",
       "lot": 6,
       "title": "Recetter génération factice et réelle",
       "model": "SM",
@@ -1975,6 +2174,8 @@
         4,
         6
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "G6.05",
         "G6.06",
@@ -1990,10 +2191,12 @@
         "C6.03"
       ],
       "status": "planned",
+      "gate": "external",
       "evidence": []
     },
     {
       "id": "Q7.01",
+      "phase": "T",
       "lot": 7,
       "title": "Fixer les budgets de performance mesurés",
       "model": "SM",
@@ -2002,6 +2205,8 @@
         3,
         5
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "I3.07",
         "U2.06"
@@ -2011,10 +2216,12 @@
       "checks": "Mesures répétées p50/p95 comparables ; objectifs distincts Chromium et WebKitGTK, aucun facteur de vitesse IA supposé.",
       "replaces": [],
       "status": "planned",
+      "gate": null,
       "evidence": []
     },
     {
       "id": "Q7.02",
+      "phase": "T",
       "lot": 7,
       "title": "Réduire les reconstructions 3D",
       "model": "SH",
@@ -2023,6 +2230,8 @@
         5,
         8
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "Q7.01",
         "R0.05"
@@ -2032,10 +2241,12 @@
       "checks": "Même volumes, trous, couleurs et discontinuités de contraintes ; nettoyage GPU ; comparaison latence/mémoire sur scènes de référence.",
       "replaces": [],
       "status": "planned",
+      "gate": null,
       "evidence": []
     },
     {
       "id": "Q7.03",
+      "phase": "T",
       "lot": 7,
       "title": "Alléger snapshots chargement et stockage",
       "model": "SM",
@@ -2044,6 +2255,8 @@
         4,
         7
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "Q7.01",
         "E1.06"
@@ -2053,10 +2266,12 @@
       "checks": "Cache invalide après contenu changé, reprise fiable, payload réduit mesuré et pas de régression de poids/latence du runtime Effect.",
       "replaces": [],
       "status": "planned",
+      "gate": null,
       "evidence": []
     },
     {
       "id": "Q7.04",
+      "phase": "T",
       "lot": 7,
       "title": "Recetter le parcours complet et la version native",
       "model": "SH",
@@ -2065,6 +2280,8 @@
         6,
         10
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "D5.05",
         "Q7.02",
@@ -2082,10 +2299,12 @@
         "C6.05"
       ],
       "status": "planned",
+      "gate": null,
       "evidence": []
     },
     {
       "id": "Q7.05",
+      "phase": "T",
       "lot": 7,
       "title": "Documenter et fermer les jalons prouvés",
       "model": "LL",
@@ -2094,6 +2313,8 @@
         3,
         5
       ],
+      "actual_hours": null,
+      "sessions": null,
       "depends": [
         "Q7.04"
       ],
@@ -2105,6 +2326,422 @@
         "C6.07"
       ],
       "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
+      "id": "S0.01",
+      "phase": "S",
+      "lot": null,
+      "title": "Committer l’arbre de travail par lots",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        1,
+        2
+      ],
+      "actual_hours": 0.5,
+      "sessions": 1,
+      "depends": [],
+      "external_gates": [],
+      "delivery": "Commits cohérents R0, E1, U2, I3, A4.01–02, A4.03–07, D5.01–04 et documents du 14 octobre ; branche poussée.",
+      "checks": "Arbre propre ; aucun secret, artefact ni fichier > 1 Mo ; suites Node et build passent sur HEAD.",
+      "replaces": [],
+      "status": "implemented",
+      "gate": null,
+      "evidence": [
+        "docs/verification/implementation-s002-2026-10-14/README.md"
+      ],
+      "commits": [
+        "54e8b08",
+        "8a48eb0",
+        "96d0e66",
+        "e20205b",
+        "2ee9e59",
+        "161f7fd",
+        "2092515",
+        "cb307b0"
+      ]
+    },
+    {
+      "id": "S0.02",
+      "phase": "S",
+      "lot": null,
+      "title": "Réparer la CI",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        2,
+        4
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "S0.01"
+      ],
+      "external_gates": [],
+      "delivery": "Tests rapides séparés de mesh/démo, Python 3.12 et 3.14, cargo test et build Tauri, budget de bundle.",
+      "checks": "Workflow distant vert sur la branche.",
+      "replaces": [],
+      "status": "verified",
+      "gate": null,
+      "evidence": [
+        "docs/verification/implementation-s002-2026-10-14/README.md"
+      ],
+      "commits": [
+        "f9654cd"
+      ]
+    },
+    {
+      "id": "S0.03",
+      "phase": "S",
+      "lot": null,
+      "title": "Rendre le registre lisible",
+      "model": "LM",
+      "review": "LM",
+      "hours": [
+        1,
+        2
+      ],
+      "actual_hours": null,
+      "sessions": 1,
+      "depends": [
+        "S0.01"
+      ],
+      "external_gates": [],
+      "delivery": "États implemented et porte attendue, actual_hours et sessions, tableau d’état généré, README allégés.",
+      "checks": "Tableau généré identique au registre, vérifié par la suite rapide.",
+      "replaces": [],
+      "status": "implemented",
+      "gate": null,
+      "evidence": [
+        "docs/verification/implementation-s003-2026-10-14/README.md"
+      ]
+    },
+    {
+      "id": "F1.01",
+      "phase": "F",
+      "lot": null,
+      "title": "Recetter A4.03–D5.04 dans la WebView native",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        6,
+        10
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "S0.02",
+        "A4.03",
+        "A4.04",
+        "A4.05",
+        "A4.06",
+        "A4.07",
+        "D5.01",
+        "D5.02",
+        "D5.03",
+        "D5.04"
+      ],
+      "external_gates": [],
+      "delivery": "Une séance native sur un même build : revue de découpe, profil/pliage, checklist, auteurs, états, gel, plan PDF, ZIP, reprise d’export ; dialogues natifs d’import/export de U2.06.",
+      "checks": "Même build identifié ; observations dans la WebView des revues, profil/pliage, checklist, auteurs, états, gel, PDF, ZIP et reprise ; dialogues natifs import/export. Inclure D5.05 (préparer, télécharger, déclaration) ; aucune preuve navigateur ou RPC seule ne valide la séance.",
+      "replaces": [],
+      "status": "planned",
+      "gate": "native",
+      "evidence": [],
+      "partial_evidence": [
+        "docs/verification/recette-f101-2026-10-14/README.md"
+      ]
+    },
+    {
+      "id": "F1.02",
+      "phase": "F",
+      "lot": null,
+      "title": "Corriger les défauts de la recette native",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        8
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "F1.01"
+      ],
+      "external_gates": [],
+      "delivery": "Corriger les défauts trouvés par F1.01 et repasser les parcours touchés.",
+      "checks": "",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
+      "id": "P2.01",
+      "phase": "P",
+      "lot": null,
+      "title": "Distinguer Motif et Découpe",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        4,
+        6
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "F1.02"
+      ],
+      "external_gates": [],
+      "delivery": "Motif montre aperçu, dimensions, panneaux et « Garder / Changer » ; outils de dessin seulement en Découpe (U01).",
+      "checks": "",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
+      "id": "P2.02",
+      "phase": "P",
+      "lot": null,
+      "title": "Réduire la navigation",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        2,
+        4
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "P2.01"
+      ],
+      "external_gates": [],
+      "delivery": "Avancé, Paramètres et Outils dans un seul menu ; une action principale par étape (U02).",
+      "checks": "",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
+      "id": "P2.03",
+      "phase": "P",
+      "lot": null,
+      "title": "Rendre la démonstration utile",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        3,
+        5
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "P2.01"
+      ],
+      "external_gates": [],
+      "delivery": "Motif réel à deux îlots et passage étroit, éditable en mémoire dans l’aperçu navigateur (U04, U09).",
+      "checks": "",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
+      "id": "P2.04",
+      "phase": "P",
+      "lot": null,
+      "title": "Appliquer les libellés cibles",
+      "model": "LM",
+      "review": "LM",
+      "hours": [
+        1,
+        2
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "P2.01"
+      ],
+      "external_gates": [],
+      "delivery": "Aperçu 3D / Résultats 3D, nom de projet sans épaisseur, passe de jargon (U03, U05, U06).",
+      "checks": "",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
+      "id": "P2.05",
+      "phase": "P",
+      "lot": null,
+      "title": "Ajouter le mode « seul »",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        7
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "U2.06"
+      ],
+      "external_gates": [
+        "D4"
+      ],
+      "delivery": "Une validation explicite couvre découpe et dossier ; seconde relecture en option d’équipe, mêmes contrôles et révocations (U07).",
+      "checks": "",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
+      "id": "P2.06",
+      "phase": "P",
+      "lot": null,
+      "title": "Corriger les blocages de U2.06",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        4,
+        8
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "U2.06"
+      ],
+      "external_gates": [],
+      "delivery": "Corriger les blocages relevés par U2.06 ; checklist cliquable vers chaque champ (U08).",
+      "checks": "",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
+      "id": "T3.01",
+      "phase": "T",
+      "lot": null,
+      "title": "Découper l’état de App.tsx",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        8,
+        14
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "Q7.01"
+      ],
+      "external_gates": [],
+      "delivery": "État par domaine : parcours, correction, scène, dialogues, mise en page ; tests de transitions ; cible < 600 lignes.",
+      "checks": "",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
+      "id": "T3.02",
+      "phase": "T",
+      "lot": null,
+      "title": "Alléger le bundle",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        2,
+        4
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "S0.02"
+      ],
+      "external_gates": [],
+      "delivery": "Retirer probe.html du build produit, différer les dialogues revue/dossier, analyser motifProperties et metalRendering ; budget vérifié en CI.",
+      "checks": "",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
+      "id": "T3.03",
+      "phase": "T",
+      "lot": null,
+      "title": "Généraliser Ruff et Prettier",
+      "model": "LM",
+      "review": "LM",
+      "hours": [
+        1,
+        3
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "S0.02"
+      ],
+      "external_gates": [],
+      "delivery": "Ruff et Prettier par défaut sur le dépôt, avec une liste d’exclusions héritées qui ne peut que diminuer.",
+      "checks": "",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
+      "id": "V1.01",
+      "phase": "V",
+      "lot": null,
+      "title": "Estimer coupe, amorçages et matière",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        5,
+        8
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "D5.04"
+      ],
+      "external_gates": [],
+      "delivery": "Longueur de coupe, amorçages minimaux signalés comme minorant, masse, quantité ; tarifs déclarés dans le profil atelier, origine « À confirmer ».",
+      "checks": "",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
+      "id": "V1.02",
+      "phase": "V",
+      "lot": null,
+      "title": "Exposer l’estimation dans le dossier",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        3,
+        6
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "V1.01"
+      ],
+      "external_gates": [],
+      "delivery": "Estimation dans Dossier atelier et dans le ZIP comme hypothèse, jamais comme devis ; comparaison de deux épaisseurs.",
+      "checks": "",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
       "evidence": []
     }
   ],
@@ -2193,39 +2830,58 @@
     }
   ],
   "totals": {
-    "task_count": 52,
+    "task_count": 68,
     "hours": [
-      200,
-      326
+      251,
+      419
     ],
     "starts_by_model": {
-      "SM": 20,
-      "SH": 29,
-      "LM": 2,
+      "SM": 29,
+      "SH": 33,
+      "LM": 5,
       "LL": 1
     },
     "hours_with_reserve": [
-      250.0,
-      407.5
+      313.75,
+      523.75
     ],
     "days_with_reserve": [
-      35.7,
-      58.2
+      44.8,
+      74.8
     ]
   },
   "progress": {
-    "verified_tasks": 29,
-    "planned_tasks": 23,
-    "next_task": "A4.03",
-    "evidence_root": "docs/verification/implementation-a402-2026-10-12/artifacts",
-    "independent_agent_review_performed": false,
-    "planned_model_routing_changed": false,
+    "by_status": {
+      "planned": 26,
+      "in_progress": 0,
+      "implemented": 12,
+      "verified": 30
+    },
+    "next_task": "F1.01",
     "pending_user_tasks": [
       "U2.06"
     ],
-    "active_task_evidence_root": "docs/verification/implementation-d504-2026-10-13"
+    "independent_agent_review_performed": false,
+    "planned_model_routing_changed": false
   },
   "milestones": [
+    {
+      "id": "M0",
+      "title": "Travail sécurisé",
+      "requires": [
+        "S0.01",
+        "S0.02",
+        "S0.03"
+      ],
+      "estimated_hours": [
+        4,
+        8
+      ],
+      "estimated_hours_with_reserve": [
+        5.0,
+        10.0
+      ]
+    },
     {
       "id": "M1",
       "title": "Parcours simple et import assisté",
@@ -2257,15 +2913,21 @@
         "I3.04",
         "I3.05",
         "I3.06",
-        "I3.07"
+        "I3.07",
+        "P2.01",
+        "P2.02",
+        "P2.03",
+        "P2.04",
+        "P2.05",
+        "P2.06"
       ],
       "estimated_hours": [
-        97,
-        160
+        115,
+        192
       ],
       "estimated_hours_with_reserve": [
-        121.25,
-        200.0
+        143.75,
+        240.0
       ]
     },
     {
@@ -2316,15 +2978,42 @@
         "Q7.02",
         "Q7.03",
         "Q7.04",
-        "Q7.05"
+        "Q7.05",
+        "P2.01",
+        "P2.02",
+        "P2.03",
+        "P2.04",
+        "P2.05",
+        "P2.06",
+        "F1.01",
+        "F1.02",
+        "T3.01",
+        "T3.02",
+        "T3.03"
       ],
       "estimated_hours": [
-        170,
-        278
+        209,
+        349
       ],
       "estimated_hours_with_reserve": [
-        212.5,
-        347.5
+        261.25,
+        436.25
+      ]
+    },
+    {
+      "id": "MV",
+      "title": "Estimation pour devis",
+      "requires": [
+        "V1.01",
+        "V1.02"
+      ],
+      "estimated_hours": [
+        8,
+        14
+      ],
+      "estimated_hours_with_reserve": [
+        10.0,
+        17.5
       ]
     },
     {
@@ -2382,15 +3071,26 @@
         "Q7.02",
         "Q7.03",
         "Q7.04",
-        "Q7.05"
+        "Q7.05",
+        "P2.01",
+        "P2.02",
+        "P2.03",
+        "P2.04",
+        "P2.05",
+        "P2.06",
+        "F1.01",
+        "F1.02",
+        "T3.01",
+        "T3.02",
+        "T3.03"
       ],
       "estimated_hours": [
-        200,
-        326
+        239,
+        397
       ],
       "estimated_hours_with_reserve": [
-        250.0,
-        407.5
+        298.75,
+        496.25
       ]
     }
   ],
@@ -2415,6 +3115,58 @@
       ],
       "changes_existing_model_routing": false,
       "change": "Session humaine différée sans validation automatique. I3.02 dépend du parcours livré U2.05 et du contrat I3.01 ; U2.06 reste obligatoire pour M1/M2/M3. Les développements réversibles d’import peuvent avancer avant cette session."
+    },
+    {
+      "date": "2026-10-14",
+      "request": "Roadmap du 14 octobre",
+      "task": "S0.03",
+      "change": "Ajout des phases S, F, P, T, V et des jalons M0 et MV ; états implemented et portes ; heures réelles.",
+      "changes_existing_model_routing": false
+    }
+  ],
+  "roadmap": "docs/product/ROADMAP_2026-10-14.md",
+  "status_table": "docs/product/ETAT_REGISTRE.md",
+  "statuses": {
+    "planned": "non commencée",
+    "in_progress": "en cours de développement",
+    "implemented": "livrée dans le code, recette encore attendue (porte `gate`)",
+    "verified": "recette faite, preuve liée, commit poussé"
+  },
+  "gates": {
+    "native": "recette dans la WebView native",
+    "human": "session avec un utilisateur",
+    "external": "décision ou ressource hors de l’équipe (`external_gates`)"
+  },
+  "phases": [
+    {
+      "id": "S",
+      "title": "Sécuriser",
+      "milestone": "M0"
+    },
+    {
+      "id": "F",
+      "title": "Fermer M2",
+      "milestone": null
+    },
+    {
+      "id": "P",
+      "title": "Parcours visible",
+      "milestone": "M1"
+    },
+    {
+      "id": "T",
+      "title": "Qualité et performances",
+      "milestone": "M2"
+    },
+    {
+      "id": "V",
+      "title": "Valeur devis",
+      "milestone": "MV"
+    },
+    {
+      "id": "G",
+      "title": "Génération intégrée",
+      "milestone": "M3"
     }
   ]
 }

@@ -76,6 +76,8 @@ const operations: Record<string, string> = {
   cancel_workshop_export: 'Préparation arrêtée…',
   inspect_workshop_exports: 'Vérification des préparations…',
   resume_workshop_export: 'Reprise du dossier…',
+  declare_workshop_sent: 'Enregistrement de votre déclaration…',
+  workshop_delivery_summary: 'Préparation du résumé…',
   inspect_workshop_package: 'Vérification du dossier…',
   calculate: 'Calcul en cours…',
   doctor: 'Vérification de la machine…',

@@ -1,5 +1,6 @@
 import { FrozenPiecesReferences } from './frozenPieces.ts';
 import { WorkshopExportRecords, WorkshopExports } from './workshopExports.ts';
+import { TransmissionDeclarations, WorkshopDelivery } from './workshopDelivery.ts';
 import { Schema } from 'effect';
 import { ReviewPeople, ReviewPeopleState, ReviewAction } from './reviewPeople.ts';
 import {
@@ -224,6 +225,7 @@ export const ProjectFile = record({
   dossier: optional(DossierInputs),
   frozen_pieces: optional(FrozenPiecesReferences),
   workshop_exports: optional(WorkshopExportRecords),
+  workshop_transmissions: optional(TransmissionDeclarations),
   cutting_review_history: optional(Schema.Array(CuttingReviewRecord).check(Schema.isMaxLength(256))),
   review_journal: optional(ReviewJournalBinding),
   schema_version: Schema.Literal(1),
@@ -283,6 +285,7 @@ export const JournalRecovery = record({
   can_previous: Schema.Boolean,
 });
 export const ProjectSnapshot = record({
+  workshop_delivery: optional(WorkshopDelivery),
   workshop_exports: optional(WorkshopExports),
   review_people: optional(ReviewPeopleState),
   dossier_choices: optional(DossierChoicesState),
@@ -317,6 +320,28 @@ export const ProjectSnapshot = record({
   input_metadata: optional(SourceMetadata),
 }).check(
   Schema.makeFilter((value) => {
+    if (value.workshop_delivery) {
+      const rows = value.workshop_exports?.entries ?? [];
+      if (
+        rows.length !== value.workshop_delivery.entries.length ||
+        value.workshop_delivery.entries.some((r) => {
+          const job = rows.find((j) => j.id === r.export_id);
+          const declaration = [...(value.project.workshop_transmissions ?? [])]
+            .reverse()
+            .find((d) => d.export_id === r.export_id && d.archive_sha256 === r.archive_sha256);
+          return (
+            !job ||
+            job.archive_sha256 !== r.archive_sha256 ||
+            job.current !== r.current ||
+            (declaration?.id ?? null) !== (r.declaration?.id ?? null) ||
+            (!!declaration &&
+              !!r.declaration &&
+              (['recipient', 'channel', 'declared_utc'] as const).some((k) => declaration[k] !== r.declaration![k]))
+          );
+        })
+      )
+        return false;
+    }
     if (value.workshop_exports) {
       const records = value.project.workshop_exports ?? [];
       if (

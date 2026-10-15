@@ -272,6 +272,11 @@ def capture_corpus(base):
         path=review_project['path'],export_id=export_row['id'],expected_record_sha256=export_row['record_sha256'])
     export_project=native_call('publish_workshop_export','corpus-publish-export',export_project['journal_context_sha256'],
         path=review_project['path'],export_id=export_row['id'],expected_record_sha256=export_row['record_sha256'],destination=str(base/'journalled-workshop.zip'))
+    export_row=export_project['workshop_exports']['entries'][0]
+    call('workshop_delivery_summary',path=review_project['path'],export_id=export_row['id'],expected_archive_sha256=export_row['archive_sha256'])
+    export_project=native_call('declare_workshop_sent','corpus-declare-sent',export_project['journal_context_sha256'],
+        path=review_project['path'],export_id=export_row['id'],expected_record_sha256=export_row['record_sha256'],
+        expected_archive_sha256=export_row['archive_sha256'],recipient='Atelier de recette',channel='email')
     export_project=native_call('prepare_workshop_export','corpus-prepare-cancel-export',export_project['journal_context_sha256'],
         path=review_project['path'],frozen_id=frozen_ref['id'],expected_manifest_sha256=frozen_ref['manifest_sha256'])
     cancelled=export_project['workshop_exports']['entries'][-1]
