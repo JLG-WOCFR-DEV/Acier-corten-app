@@ -8,7 +8,16 @@ import type { ProjectContext } from './projectSession';
 import type { MotifOptions } from './motifProperties';
 import type { CuttingSpec } from './cuttingPrompt';
 import type { Command } from './commands';
-import { useCallback, useEffect, useState, useRef, lazy, Suspense, type SetStateAction } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useState,
+  useRef,
+  lazy,
+  Suspense,
+  type CSSProperties,
+  type SetStateAction,
+} from 'react';
 import { ActionIcon } from './ActionIcon';
 import {
   isNativeDesktop as isTauri,
@@ -56,7 +65,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import type { ViewData } from './plateGeometry';
 
 import VariantsView from './views/VariantsView';
@@ -204,6 +213,8 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
   const [shortWindow, setShortWindow] = useState(
     () => typeof window !== 'undefined' && isShortWindow(window.innerHeight / displayScale),
   );
+  const resizablePanels =
+    wideLayout && !shortWindow && mode !== 'variants' && !(mode === 'geometry' && journeyStep === 'dossier');
   const [settingsOpen, setSettingsOpen] = useState(false),
     [historyOpen, setHistoryOpen] = useState(true);
   const [scene, setScene] = useState<{ key: string; data: ViewData } | null>(null),
@@ -1656,11 +1667,11 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
               ))}
             </div>
             <DropdownMenu>
-              <DropdownMenuTrigger className="shell-advanced" aria-pressed={mode !== 'geometry'}>
+              <DropdownMenuTrigger aria-pressed={mode !== 'geometry'}>
                 <ActionIcon name="tools" />
                 Avancé
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="shell-menu">
+              <DropdownMenuContent align="end" className="w-auto min-w-72 max-w-sm">
                 <DropdownMenuGroup>
                   <DropdownMenuLabel>Études facultatives</DropdownMenuLabel>
                   {[
@@ -1686,20 +1697,22 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
           mode !== 'variants' &&
           !(mode === 'geometry' && journeyStep === 'dossier') && (
             <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
-              <SheetTrigger className="shell-settings">Paramètres</SheetTrigger>
-              <SheetContent side="left" className="shell-drawer">
-                <SheetTitle>Paramètres</SheetTitle>
-                <SheetDescription>Réglages du contexte affiché. Fermer ce volet conserve la saisie.</SheetDescription>
-                {parametersColumn}
+              <SheetTrigger>Paramètres</SheetTrigger>
+              <SheetContent side="left" className="sm:max-w-md">
+                <SheetHeader>
+                  <SheetTitle>Paramètres</SheetTitle>
+                  <SheetDescription>Réglages du contexte affiché. Fermer ce volet conserve la saisie.</SheetDescription>
+                </SheetHeader>
+                <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pb-6">{parametersColumn}</div>
               </SheetContent>
             </Sheet>
           )}
         <DropdownMenu>
-          <DropdownMenuTrigger className="shell-tools">
+          <DropdownMenuTrigger>
             <ActionIcon name="tools" />
             Outils
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="shell-menu">
+          <DropdownMenuContent align="end" className="w-auto min-w-72 max-w-sm">
             <DropdownMenuGroup>
               <DropdownMenuLabel>Diagnostic</DropdownMenuLabel>
               {diagnosticTools.map((entry) => (
@@ -1730,8 +1743,12 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
               <DropdownMenuLabel>Atelier</DropdownMenuLabel>
               {atelierTools.map((entry) => (
                 <DropdownMenuItem key={entry.id} disabled={!entry.enabled} onClick={() => runCommand(entry.id)}>
-                  <span>{entry.label}</span>
-                  {!entry.enabled && entry.reason ? <span className="shell-reason">{entry.reason}</span> : null}
+                  <div className="flex min-w-0 flex-col">
+                    <span>{entry.label}</span>
+                    {!entry.enabled && entry.reason ? (
+                      <span className="text-xs text-muted-foreground">{entry.reason}</span>
+                    ) : null}
+                  </div>
                 </DropdownMenuItem>
               ))}
             </DropdownMenuGroup>
@@ -1749,16 +1766,20 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
       )}
       {capOpen && shortWindow && (
         <Sheet open={capOpen} onOpenChange={setCapOpen}>
-          <SheetContent side="right" className="shell-drawer shell-diagnostic">
-            <SheetTitle>Capacités de la machine</SheetTitle>
-            <SheetDescription>Diagnostic local. Aucun calcul n’est lancé.</SheetDescription>
-            <MachineCapabilities
-              diagnostic={capabilities}
-              native={native}
-              diagnosing={diagnosing}
-              busy={busy}
-              onRefresh={() => void refreshCapabilities()}
-            />
+          <SheetContent side="right" className="sm:max-w-md">
+            <SheetHeader>
+              <SheetTitle>Capacités de la machine</SheetTitle>
+              <SheetDescription>Diagnostic local. Aucun calcul n’est lancé.</SheetDescription>
+            </SheetHeader>
+            <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pb-6">
+              <MachineCapabilities
+                diagnostic={capabilities}
+                native={native}
+                diagnosing={diagnosing}
+                busy={busy}
+                onRefresh={() => void refreshCapabilities()}
+              />
+            </div>
           </SheetContent>
         </Sheet>
       )}
@@ -1924,12 +1945,13 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
         />
       ) : (
         <main
-          className={'workspace mode-' + mode}
+          className={'workspace mode-' + mode + (resizablePanels ? ' has-panel-widths' : '')}
           style={
-            wideLayout && !shortWindow && mode !== 'variants' && !(mode === 'geometry' && journeyStep === 'dossier')
-              ? {
-                  gridTemplateColumns: `${panelWidths.parameters * displayScale}px 8px minmax(340px,1fr) 8px ${panelWidths.inspection * displayScale}px`,
-                }
+            resizablePanels
+              ? ({
+                  '--parameters-width': `${panelWidths.parameters * displayScale}px`,
+                  '--inspection-width': `${panelWidths.inspection * displayScale}px`,
+                } as CSSProperties)
               : undefined
           }
         >

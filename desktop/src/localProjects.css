@@ -122,11 +122,8 @@
 .project-result-selectors select {
   width: 100%;
   min-width: 0;
-  padding: 10px;
   background: var(--surface-raised);
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 4px;
 }
 .project-result-views > section {
   min-width: 0;

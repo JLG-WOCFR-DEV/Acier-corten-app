@@ -1,7 +1,7 @@
 import { downloadImage } from './services/browserFiles';
 import { errorMessage } from './actionableError';
 import { preferencesStorage } from './services/preferencesStore';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { isNativeDesktop as isTauri, reportViewerDiagnostic } from './services/desktopService';
@@ -1160,7 +1160,7 @@ export default function Plate3D({
           {field !== 'yield' && field !== 'metal' && (
             <div className="stress-legend">
               <strong>Contrainte équivalente de von Mises · MPa</strong>
-              <div style={{ background: legendGradient }} />
+              <div style={{ '--legend-gradient': legendGradient } as CSSProperties} />
               <div className="legend-values">
                 <span>0</span>
                 <span>{fmt(shownMax / 2)}</span>
@@ -1180,7 +1180,7 @@ export default function Plate3D({
           {field === 'yield' && yieldAllowed && (
             <div className="stress-legend">
               <strong>Rapport élastique σVM / limite renseignée · sans unité</strong>
-              <div style={{ background: ratioGradient }} />
+              <div style={{ '--legend-gradient': ratioGradient } as CSSProperties} />
               <div className="legend-values">
                 <span>0</span>
                 <span>1 · limite atteinte</span>

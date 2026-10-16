@@ -114,8 +114,7 @@ export default function LibraryView({
             style={
               {
                 '--motif-aspect': (row.panelWidthMm * row.panels + (row.panels - 1) * 30) / row.panelHeightMm,
-                maskImage: `url("${motifImage(row)}")`,
-                WebkitMaskImage: `url("${motifImage(row)}")`,
+                '--motif-mask': `url("${motifImage(row)}")`,
               } as CSSProperties
             }
           />
@@ -225,10 +224,11 @@ export default function LibraryView({
       <div className="library-toolbar">
         <label className="library-search">
           <ActionIcon name="search" />
-          Rechercher
+          <span className="sr-only">Rechercher</span>
           <input
             ref={search}
             type="search"
+            placeholder="Rechercher un motif"
             value={query.name}
             onChange={(event) => revise({ name: event.target.value })}
           />

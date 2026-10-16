@@ -139,15 +139,11 @@ export default function DrawingToolbar({
         {Math.round(viewport.zoom * 100)} %
       </span>
       <DropdownMenu>
-        <DropdownMenuTrigger
-          data-drawing-tool="export"
-          tabIndex={focus === 'export' ? 0 : -1}
-          className="drawing-export"
-        >
+        <DropdownMenuTrigger data-drawing-tool="export" tabIndex={focus === 'export' ? 0 : -1} className="ml-auto">
           <ActionIcon name="download" />
           Exporter
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="drawing-export-menu">
+        <DropdownMenuContent className="w-max max-w-md">
           <DropdownMenuGroup>
             <DropdownMenuLabel>Panneau affiché</DropdownMenuLabel>
             {!actions.exportState.canExport && <p className="drawing-export-reason">{actions.exportState.next}</p>}

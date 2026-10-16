@@ -22,13 +22,6 @@
   color: var(--text-secondary);
   margin-inline: 0.4rem;
 }
-.drawing-export {
-  margin-left: auto;
-}
-.drawing-export-menu {
-  width: max-content;
-  max-width: min(26rem, calc(100vw - 2rem));
-}
 .drawing-export-reason {
   max-width: 22rem;
   margin: 0.4rem;

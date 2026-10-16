@@ -230,75 +230,77 @@ export default function DrawingCanvas({
         />
       )}
       <div className="drawing" data-drawing-tool={tool} data-drawing-zoom={viewport.zoom}>
-        <div className="dimension horizontal">{number(width)} mm</div>
-        <div
-          ref={plate}
-          className={`plate${actions ? ' drawing-viewport' : ''}`}
-          style={
-            {
-              aspectRatio: width / height,
-              '--plate-transform': transform,
-              '--correction-zoom': viewport.zoom,
-            } as CSSProperties
-          }
-        >
-          {children}
-          {actions && tool !== 'correction' && (
-            <div
-              ref={interaction}
-              className={`drawing-interaction tool-${tool}`}
-              tabIndex={0}
-              role="group"
-              aria-label={
-                tool === 'pan'
-                  ? 'Déplacement du dessin'
-                  : tool === 'measure'
-                    ? 'Mesure sur le panneau'
-                    : 'Sélection sur le panneau'
-              }
-              aria-describedby="drawing-instructions"
-              onPointerDown={down}
-              onPointerMove={move}
-              onPointerUp={up}
-              onPointerCancel={cancel}
-              onLostPointerCapture={() => {
-                if (drag.current || measuring.current !== null) cancel();
-              }}
-              onKeyDown={key}
-            >
-              <svg
-                className="drawing-marks"
-                viewBox={`0 0 ${width} ${height}`}
-                aria-label="Carte des observations du panneau"
+        <div className="plate-frame">
+          <div className="dimension horizontal">{number(width)} mm</div>
+          <div
+            ref={plate}
+            className={`plate${actions ? ' drawing-viewport' : ''}`}
+            style={
+              {
+                '--plate-aspect': width / height,
+                '--plate-transform': transform,
+                '--correction-zoom': viewport.zoom,
+              } as CSSProperties
+            }
+          >
+            {children}
+            {actions && tool !== 'correction' && (
+              <div
+                ref={interaction}
+                className={`drawing-interaction tool-${tool}`}
+                tabIndex={0}
+                role="group"
+                aria-label={
+                  tool === 'pan'
+                    ? 'Déplacement du dessin'
+                    : tool === 'measure'
+                      ? 'Mesure sur le panneau'
+                      : 'Sélection sur le panneau'
+                }
+                aria-describedby="drawing-instructions"
+                onPointerDown={down}
+                onPointerMove={move}
+                onPointerUp={up}
+                onPointerCancel={cancel}
+                onLostPointerCapture={() => {
+                  if (drag.current || measuring.current !== null) cancel();
+                }}
+                onKeyDown={key}
               >
-                <FindingMarkers
-                  findings={findings}
-                  width={width}
-                  height={height}
-                  onSelect={onFinding}
-                  selected={selectedFinding}
-                />
-                {measurement && (
-                  <>
-                    <line
-                      x1={measurement.start.x}
-                      y1={measurement.start.y}
-                      x2={measurement.end.x}
-                      y2={measurement.end.y}
-                    />
-                    <circle cx={measurement.start.x} cy={measurement.start.y} r={Math.max(width, height) / 100} />
-                    <circle cx={measurement.end.x} cy={measurement.end.y} r={Math.max(width, height) / 100} />
-                  </>
-                )}
-                {(tool === 'measure' || tool === 'select') && (
-                  <circle className="drawing-cursor" cx={cursor.x} cy={cursor.y} r={Math.max(width, height) / 80} />
-                )}
-              </svg>
-            </div>
-          )}
-          {tool === 'correction' && correctionOverlay(viewport)}
+                <svg
+                  className="drawing-marks"
+                  viewBox={`0 0 ${width} ${height}`}
+                  aria-label="Carte des observations du panneau"
+                >
+                  <FindingMarkers
+                    findings={findings}
+                    width={width}
+                    height={height}
+                    onSelect={onFinding}
+                    selected={selectedFinding}
+                  />
+                  {measurement && (
+                    <>
+                      <line
+                        x1={measurement.start.x}
+                        y1={measurement.start.y}
+                        x2={measurement.end.x}
+                        y2={measurement.end.y}
+                      />
+                      <circle cx={measurement.start.x} cy={measurement.start.y} r={Math.max(width, height) / 100} />
+                      <circle cx={measurement.end.x} cy={measurement.end.y} r={Math.max(width, height) / 100} />
+                    </>
+                  )}
+                  {(tool === 'measure' || tool === 'select') && (
+                    <circle className="drawing-cursor" cx={cursor.x} cy={cursor.y} r={Math.max(width, height) / 80} />
+                  )}
+                </svg>
+              </div>
+            )}
+            {tool === 'correction' && correctionOverlay(viewport)}
+          </div>
+          <div className="dimension vertical">{number(height)} mm</div>
         </div>
-        <div className="dimension vertical">{number(height)} mm</div>
         <div className="axis">
           X → · Y ↓<br />
           <small>Repère du dessin</small>

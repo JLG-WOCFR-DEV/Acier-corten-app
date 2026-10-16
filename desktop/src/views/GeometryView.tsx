@@ -253,7 +253,7 @@ export function GeometryParameters({
               <img
                 src={data.original_image}
                 alt="Image importée avant vectorisation, composition complète"
-                style={{ width: '100%', marginTop: 12 }}
+                className="geometry-original"
               />
               <p className="helper">
                 L’aperçu central montre le panneau vectorisé. Cette image est la composition originale complète.

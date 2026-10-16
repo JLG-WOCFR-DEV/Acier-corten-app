@@ -56,9 +56,7 @@
 .library-toolbar button {
   border-color: transparent;
   background: transparent;
-  min-height: 36px;
   color: var(--text-secondary);
-  padding: 6px 10px;
 }
 .library-toolbar button[aria-pressed='true'] {
   color: var(--on-action);
@@ -75,11 +73,6 @@
 }
 .library-toolbar select,
 .library-search input {
-  background: var(--surface-raised);
-  color: var(--text);
-  padding: 6px 8px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
   max-width: 100%;
 }
 .library-search input {
@@ -174,8 +167,6 @@
   justify-content: space-between;
   width: 100%;
   margin-top: 8px;
-  font-size: 0.9231rem;
-  min-height: 36px;
   background: var(--surface-raised);
   border-color: var(--border);
 }
@@ -199,11 +190,6 @@
   font-size: 1.3846rem;
   margin: 0;
 }
-.detail-heading button {
-  font-size: 1.5385rem;
-  min-width: 40px;
-  padding: 4px;
-}
 .motif-detail > img {
   display: block;
   width: 100%;
@@ -223,7 +209,6 @@
 }
 .motif-detail > .primary {
   width: 100%;
-  min-height: 42px;
 }
 .library-notice {
   font-size: 1rem;
@@ -235,7 +220,6 @@
   margin: 0 0 24px;
 }
 .library-notice button {
-  font-size: 0.9231rem;
   margin-left: 8px;
   background: transparent;
   border-color: var(--border);
@@ -294,7 +278,6 @@
   border: 0;
 }
 .library-drafts summary {
-  font-size: 0.9231rem;
   color: var(--text-secondary);
 }
 .library-drafts code {
@@ -365,10 +348,6 @@
   .motif-caption > span {
     font-size: 0.8462rem;
   }
-  .motif-caption > button {
-    padding: 8px;
-    font-size: 0.8462rem;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .motif-library button {
@@ -391,10 +370,6 @@
   align-items: center;
   flex-wrap: wrap;
   margin: 0;
-}
-.library-preview-options button {
-  font-size: 0.9231rem;
-  min-height: 36px;
 }
 .library-preview-options button[aria-pressed='true'] {
   background: var(--action);
@@ -452,6 +427,8 @@
     radial-gradient(ellipse at 80% 90%, #6b805a80 0 45%, transparent 46%);
 }
 .scene-metal {
+  mask-image: var(--motif-mask);
+  -webkit-mask-image: var(--motif-mask);
   position: absolute;
   left: 50%;
   bottom: 20%;
@@ -471,10 +448,6 @@
 @media (max-width: 760px) {
   .library-toolbar > div {
     gap: 3px;
-  }
-  .library-toolbar button {
-    font-size: 0.8462rem;
-    padding: 7px;
   }
   .library-preview-options span {
     width: 100%;
@@ -513,10 +486,6 @@
 .library-material input {
   width: 160px;
   max-width: 100%;
-  padding: 10px;
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: 4px;
   font-variant-numeric: tabular-nums;
 }
 .library-material p {
@@ -571,8 +540,6 @@
 }
 .library-examples summary,
 .library-material summary {
-  font-size: 0.9231rem;
-  line-height: 1.5;
   color: var(--text-secondary);
 }
 .library-examples > div {
@@ -736,24 +703,42 @@
 }
 .library-toolbar details {
   border: 0;
-  padding: 0.3rem;
+  padding: 0;
   min-width: 0;
 }
 .library-toolbar summary {
-  cursor: pointer;
-  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--control-padding-x);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  user-select: none;
+}
+.library-toolbar summary:hover,
+.library-toolbar details[open] > summary {
+  background: var(--surface-muted);
 }
 .library-display .library-preview-options {
   margin-top: 0.7rem;
 }
 .library-toolbar .library-search {
+  position: relative;
   flex: 1 1 22rem;
   min-width: 0;
+}
+.library-search > .action-icon {
+  position: absolute;
+  left: 0.6154rem;
+  color: var(--text-secondary);
 }
 .library-search input {
   flex: 1;
   min-width: 0;
   width: auto;
+  padding-left: 2.154rem;
 }
 .library-mass-basis {
   color: var(--text-secondary);
@@ -770,8 +755,6 @@
   padding: 0;
 }
 .motif-detail details summary {
-  cursor: pointer;
-  font-size: 0.9231rem;
   color: var(--text-secondary);
 }
 .motif-caption .motif-properties {

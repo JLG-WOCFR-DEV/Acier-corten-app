@@ -1,6 +1,6 @@
 import IssueNotice from '../IssueNotice';
 import { operationIssue } from '../actionableError';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { Data, Setter, CorrectionPoints } from '../workbench/types';
 import type { ResultPresentation } from '../resultPresentation';
 import type { ViewData } from '../plateGeometry';
@@ -329,7 +329,7 @@ export function WorkbenchPreview({
                           <div
                             key={key}
                             className={'correction-delta ' + kind}
-                            style={{ maskImage: `url("${svgImage(differences[key])}")` }}
+                            style={{ '--delta-mask': `url("${svgImage(differences[key])}")` } as CSSProperties}
                           />
                         ),
                     )}

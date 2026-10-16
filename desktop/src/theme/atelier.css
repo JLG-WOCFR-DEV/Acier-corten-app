@@ -1,12 +1,41 @@
 /* App utilities without preflight. Both entries share the default shadcn neutral palette. */
+@layer theme, base, components, utilities;
 @import "tailwindcss/theme.css";
 @import "tailwindcss/utilities.css";
 @import "./tokens.css";
 
 @custom-variant dark (&:is(.dark *));
 
-/* Semantic utilities used by the shadcn menu and drawer. */
+/* Tailwind's preflight stays off for the atelier; its few resets apply to shadcn parts only so their variants
+   render as designed. Unlayered atelier rules still win over this layer. */
+@layer base {
+  :where([data-slot]) {
+    border: 0 solid var(--border);
+  }
+  :where(button[data-slot]) {
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    background-color: transparent;
+    background-image: none;
+    border-radius: 0;
+    cursor: pointer;
+  }
+}
+
+/* Semantic utilities and radii shared with the shadcn entry. The root is 13px here, so the two smallest
+   text steps are raised to match the atelier's native control text. */
 @theme inline {
+  --text-xs: 0.8462rem;
+  --text-sm: 0.9231rem;
+  --spacing-control: var(--control-height);
+  --spacing-control-sm: var(--control-height-sm);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-foreground: var(--foreground);
@@ -43,4 +72,10 @@
   --drawing-background: oklch(1 0 0);
   --drawing-foreground: oklch(0.145 0 0);
   --drawing-muted-foreground: oklch(0.439 0 0);
+  /* Technical drawing marks: weathered steel, plate frame, support line and located observation. */
+  --drawing-corten: #8e5338;
+  --drawing-frame: #cd7d38;
+  --drawing-support: #346b8f;
+  --drawing-finding: #f5a623;
+  --drawing-finding-fill: #f4b04e88;
 }

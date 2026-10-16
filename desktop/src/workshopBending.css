@@ -62,12 +62,8 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 9px;
-  border: 1px solid var(--input);
-  border-radius: 4px;
   background: var(--background);
   color: var(--foreground);
-  font: inherit;
 }
 .bend-number span {
   font-size: 0.923077rem;
@@ -91,12 +87,6 @@
 .bend-viewport canvas {
   display: block;
   touch-action: none;
-}
-.bend-frame {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  z-index: 1;
 }
 .bend-actions {
   display: flex;
@@ -218,12 +208,8 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 9px;
-  border: 1px solid var(--input);
-  border-radius: 4px;
   background: var(--background);
   color: var(--foreground);
-  font: inherit;
 }
 .bend-study .bend-check {
   display: flex;

@@ -77,8 +77,16 @@
   }
 }
 .import-preview-image {
+  width: min(
+    calc(var(--preview-zoom) * 100%),
+    calc((var(--preview-available-height) - 0.25rem) * var(--panel-aspect) * var(--preview-zoom))
+  );
   margin-inline: auto;
   position: relative;
+}
+.import-preview-image > img {
+  width: 100%;
+  max-width: none;
 }
 .import-defect-map {
   position: absolute;

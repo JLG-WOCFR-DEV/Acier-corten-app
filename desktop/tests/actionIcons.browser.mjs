@@ -25,7 +25,7 @@ export function auditActionIcons(root=document.body){
    contrast=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
    if(contrast<3)failures.push({name,reason:'icon contrast below 3',contrast});
   }
-  const target=button?.classList.contains('app-icon-button')?button.getBoundingClientRect():null;
+  const target=button?.hasAttribute('data-compact-action')?button.getBoundingClientRect():null;
   if(target){const minimum=matchMedia('(max-width:720px),(pointer:coarse)').matches?44:36;if(target.width<minimum-.1||target.height<minimum-.1)failures.push({name,reason:'compact button too small',width:target.width,height:target.height});}
   icons.push({name,label:label??null,contrast,width:rect.width,height:rect.height,target:target?{width:target.width,height:target.height}:null});
  }

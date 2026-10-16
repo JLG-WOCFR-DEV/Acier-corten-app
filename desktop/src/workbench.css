@@ -130,10 +130,6 @@
   gap: 6px;
   flex-shrink: 0;
 }
-.app .header-actions button {
-  font-size: 0.9231rem;
-  padding: 8px 10px;
-}
 .app .theme-choice {
   display: flex;
   align-items: center;
@@ -141,13 +137,6 @@
   font-size: 0.9231rem;
   color: var(--text-secondary);
   white-space: nowrap;
-}
-.app .theme-choice select {
-  background: var(--surface-raised);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 6px 8px;
 }
 .app .tabs {
   height: auto;
@@ -255,27 +244,13 @@
     margin: 0;
     flex-shrink: 0;
   }
-  .is-workbench .panel-tabs button {
-    font-size: 0.846154rem;
-    padding: 5px 9px;
-  }
   .is-workbench .view-switch {
     margin: 0;
     flex-shrink: 0;
   }
-  .is-workbench .view-switch button {
-    padding: 6px 10px;
-    font-size: 0.923077rem;
-  }
   .is-workbench .view3d-source {
     margin: 0;
-    font-size: 0.923077rem;
-    padding: 6px;
     flex-shrink: 0;
-    background: var(--surface-raised);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 4px;
   }
   .is-workbench .drawing {
     flex: 1;
@@ -283,6 +258,7 @@
     padding: 24px 28px 26px;
     overflow: hidden;
   }
+  .is-workbench .plate-frame,
   .is-workbench .plate {
     height: 100%;
     max-height: 100%;
@@ -332,13 +308,10 @@
     padding: 6px 8px;
     gap: 5px;
   }
-  .is-workbench .view3d-controls button {
-    padding: 5px 7px;
-    font-size: 0.846154rem;
-  }
-  .is-workbench .view3d-controls select {
-    padding: 5px;
-    font-size: 0.846154rem;
+  .is-workbench .view3d-controls :is(button, select) {
+    min-height: var(--control-height-sm);
+    padding: 0 var(--control-padding-x-sm);
+    font-size: var(--control-font-sm);
   }
   .is-workbench .view3d-controls label {
     color: var(--text-secondary);
@@ -439,15 +412,12 @@
   gap: 5px;
 }
 .deformation-controls input {
-  width: 50px;
-  padding: 5px;
-  border: 1px solid var(--border);
-  background: var(--surface-raised);
-  color: var(--text);
+  width: 4.615rem;
 }
-.deformation-controls button {
-  padding: 5px 7px;
-  font-size: 0.846154rem;
+.deformation-controls :is(button, input) {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--control-padding-x-sm);
+  font-size: var(--control-font-sm);
 }
 .view3d-caption,
 .view3d-probe {
@@ -486,10 +456,6 @@
   }
   .app .project-title {
     font-size: 0.923077rem;
-  }
-  .app .header-actions button {
-    font-size: 0.846154rem;
-    padding: 7px;
   }
   .app .tabs > div {
     gap: 8px;
@@ -895,10 +861,6 @@
 .settings-recovery > div + div {
   margin-top: 8px;
 }
-.settings-recovery button {
-  padding: 6px 10px;
-  font-size: 0.923077rem;
-}
 .settings-recovery pre {
   white-space: pre-wrap;
   max-height: 180px;
@@ -1105,78 +1067,11 @@
   white-space: nowrap;
   border: 0;
 }
-.shell-drawer {
-  position: fixed;
-  z-index: 50;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: min(26rem, 100vw);
-  max-width: 100vw;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: var(--surface-raised);
-  color: var(--text);
-  border-right: 1px solid var(--border);
-  overflow: auto;
-  padding: 16px 16px 24px;
-  box-shadow: 8px 0 24px #202a2526;
-}
-.shell-drawer.shell-diagnostic {
-  left: auto;
-  right: 0;
-  border-right: 0;
-  border-left: 1px solid var(--border);
-}
-.shell-drawer .parameters {
+[data-slot='sheet-content'] .parameters {
   border: 0;
   background: transparent;
   padding: 0;
   min-width: 0;
-}
-[data-slot='sheet-overlay'] {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: #202a2540;
-}
-[data-slot='dropdown-menu-content'] {
-  background: var(--surface-raised);
-  color: var(--text);
-  border: 1px solid var(--border);
-  min-width: 18rem;
-  max-width: min(24rem, calc(100vw - 16px));
-  z-index: 60;
-  padding: 4px;
-  border-radius: 6px;
-}
-[data-slot='dropdown-menu-item'] {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  color: inherit;
-  border: 0;
-  border-radius: 4px;
-  padding: 8px 10px;
-}
-[data-slot='dropdown-menu-item'][data-disabled] {
-  opacity: 1;
-}
-[data-slot='dropdown-menu-label'] {
-  color: var(--text-secondary);
-  font-size: var(--font-small);
-  padding: 6px 10px 2px;
-}
-[data-slot='dropdown-menu-item']:focus-visible,
-[data-slot='sheet-content']:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
 }
 @media (min-width: 900px) and (max-height: 799px) {
   .app.is-workbench {
@@ -1234,13 +1129,6 @@
 .app button:hover:not(:disabled) :is(small, em) {
   color: inherit;
 }
-[data-slot='dropdown-menu-item']:is([data-highlighted], :focus) {
-  background: var(--accent);
-  color: var(--accent-foreground);
-}
-[data-slot='dropdown-menu-item']:is([data-highlighted], :focus) .shell-reason {
-  color: inherit;
-}
 .export-readiness {
   margin: 14px 0;
   padding: 14px;
@@ -1271,6 +1159,9 @@
 .app .form-pair.action-pair {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
 }
+.app .workspace.has-panel-widths {
+  grid-template-columns: var(--parameters-width) 8px minmax(340px, 1fr) 8px var(--inspection-width);
+}
 .correction-differences,
 .correction-delta {
   position: absolute;
@@ -1278,6 +1169,7 @@
   pointer-events: none;
 }
 .correction-delta {
+  mask-image: var(--delta-mask);
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
   mask-position: center;
@@ -1334,13 +1226,6 @@
   height: auto;
   flex-wrap: wrap;
   min-height: 3rem;
-}
-.app :is(button, input, select),
-[data-slot='sheet-content'] :is(button, input, select),
-[data-slot='dropdown-menu-content'] [role='menuitem'] {
-  min-height: 2.6rem;
-  height: auto;
-  line-height: 1.35;
 }
 .app.layout-short .workspace {
   min-height: 0;

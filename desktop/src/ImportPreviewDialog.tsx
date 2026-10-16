@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ActionIcon, IconButton } from './ActionIcon';
 import RasterPreviewControls from './RasterPreviewControls';
 import IssueNotice from './IssueNotice';
@@ -274,14 +274,16 @@ export default function ImportPreviewDialog({
             {selected ? (
               <div
                 className="import-preview-image"
-                style={{
-                  width: `min(${zoom * 100}%, calc((var(--preview-available-height) - .25rem) * ${imageSettings.panel_width_mm / imageSettings.panel_height_mm} * ${zoom}))`,
-                }}
+                style={
+                  {
+                    '--preview-zoom': zoom,
+                    '--panel-aspect': imageSettings.panel_width_mm / imageSettings.panel_height_mm,
+                  } as CSSProperties
+                }
               >
                 <img
                   src={svgImage(selected)}
                   alt={`${candidate ? (comparison === 'before' ? 'Avant' : 'Après') : layer === 'source_svg' ? 'Source' : layer === 'mask_svg' ? 'Masque' : 'Contours'} du panneau ${panel}`}
-                  style={{ width: '100%', maxWidth: 'none' }}
                 />
                 {checkedPanel && checkedSettings && (
                   <svg

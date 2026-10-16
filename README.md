@@ -43,10 +43,11 @@ Les calculs utilisent des images Docker à installer explicitement, sans téléc
 bash scripts/lint-python.sh
 npm --prefix desktop test
 npm --prefix desktop run format:check
+npm --prefix desktop run lint
 npm --prefix desktop run build
 ```
 
-La découverte Node exécute tous les `*.test.mjs`, même après un échec. Les recettes `*.browser.mjs` se lancent séparément dans le navigateur. Ruff bloque sur un périmètre explicite du worker ; l’inventaire des autres constats est conservé dans la baseline.
+`lint` applique [`@shadcn/lint`](https://github.com/shadcn-ui/lint) via oxlint : les composants `ui/` ne se restylent pas depuis l’appelant (seule la mise en page est permise), sans couleur brute, valeur arbitraire ni style inline. Les hauteurs de contrôle (`--control-height`, 36 px) sont partagées entre boutons natifs, champs et variantes shadcn ; une variante se modifie dans `components/ui/`. La découverte Node exécute tous les `*.test.mjs`, même après un échec. Les recettes `*.browser.mjs` se lancent séparément dans le navigateur. Ruff bloque sur un périmètre explicite du worker ; l’inventaire des autres constats est conservé dans la baseline.
 
 ## Plan et état de livraison
 

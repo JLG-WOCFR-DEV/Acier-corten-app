@@ -195,7 +195,7 @@ function BendingViewport({ data, spec, progress }: { data: ViewData; spec: BendS
         </p>
       ) : (
         <IconButton
-          className="bend-frame"
+          className="absolute top-2.5 right-2.5 z-1"
           label="Recentrer"
           icon="frame"
           onClick={() => {

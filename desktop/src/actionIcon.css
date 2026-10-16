@@ -1,40 +1,8 @@
 .action-icon[data-action-icon] {
   display: inline-block;
   vertical-align: middle;
-  width: 1.230769rem;
-  height: 1.230769rem;
+  width: 1.231rem;
+  height: 1.231rem;
   flex-shrink: 0;
   pointer-events: none;
-}
-button:has(> .action-icon) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-button.app-icon-button[aria-label] {
-  width: 2.769231rem;
-  height: 2.769231rem;
-  min-width: 2.769231rem;
-  min-height: 2.769231rem;
-  flex-shrink: 0;
-  padding: 0;
-  color: var(--foreground);
-  background: var(--background);
-}
-button.app-icon-button[aria-label]:hover:not(:disabled) {
-  background: var(--muted);
-  color: var(--foreground);
-}
-@media (max-width: 720px), (pointer: coarse) {
-  button.app-icon-button[aria-label] {
-    width: 3.384615rem;
-    height: 3.384615rem;
-    min-width: 3.384615rem;
-    min-height: 3.384615rem;
-  }
-}
-button.app-icon-button[aria-disabled='true'] {
-  opacity: 0.5;
-  cursor: not-allowed;
 }

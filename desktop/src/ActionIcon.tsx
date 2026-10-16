@@ -91,7 +91,7 @@ type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' 
   icon: ActionIconName;
   disabledReason?: string;
 };
-export function IconButton({ label, icon, disabledReason, className = '', ...props }: IconButtonProps) {
+export function IconButton({ label, icon, disabledReason, ...props }: IconButtonProps) {
   const [container, setContainer] = useState<HTMLElement | null>(null);
   const ref = useCallback((node: HTMLButtonElement | null) => {
     setContainer(node?.closest('dialog') ?? null);
@@ -115,8 +115,8 @@ export function IconButton({ label, icon, disabledReason, className = '', ...pro
               ref={ref}
               type="button"
               variant="outline"
-              size="icon-lg"
-              className={`app-icon-button ${className}`}
+              size="icon"
+              data-compact-action=""
               aria-label={label}
             />
           }
