@@ -2,24 +2,24 @@
 
 <!-- Généré par scripts/registry_status.py depuis ROADMAP_IA_EFFORT_2026-10-10.tasks.json ; ne pas modifier à la main. -->
 
-Source : [registre](ROADMAP_IA_EFFORT_2026-10-10.tasks.json), ordre et règles : [roadmap du 14 octobre](ROADMAP_2026-10-14.md). Prochaine tâche : **F1.01**.
+Source : [registre](ROADMAP_IA_EFFORT_2026-10-10.tasks.json), ordre et règles : [roadmap du 14 octobre](ROADMAP_2026-10-14.md). Prochaine tâche : **C0.03**.
 
 | État | Tâches |
 |---|---|
 | vérifiée | 32 |
 | livrée, recette attendue | 10 |
-| en cours | 0 |
-| à faire | 26 |
+| en cours | 3 |
+| à faire | 32 |
 
 ## Jalons
 
 | Jalon | Vérifiées | Livrées, recette attendue | Restantes |
 |---|---|---|---|
-| **M0** Travail sécurisé | 3/3 | 0 | 0 |
-| **M1** Parcours simple et import assisté | 27/34 | 0 | 7 |
-| **M2** Dossier atelier local livré | 29/56 | 10 | 17 |
+| **M0** Travail sécurisé | 3/6 | 0 | 3 |
+| **M1** Parcours simple et import assisté | 27/39 | 0 | 12 |
+| **M2** Dossier atelier local livré | 29/65 | 10 | 26 |
 | **MV** Estimation pour devis | 0/2 | 0 | 2 |
-| **M3** Génération réelle livrée | 29/63 | 10 | 24 |
+| **M3** Génération réelle livrée | 29/72 | 10 | 33 |
 
 ## Phase S — Sécuriser → M0
 
@@ -28,6 +28,9 @@ Source : [registre](ROADMAP_IA_EFFORT_2026-10-10.tasks.json), ordre et règles :
 | S0.01 | Committer l’arbre de travail par lots | vérifiée | — | 1–2 | 0,5 | [preuve](../../docs/verification/implementation-s001-2026-10-15/README.md) |
 | S0.02 | Réparer la CI | vérifiée | — | 2–4 | — | [preuve](../../docs/verification/implementation-s002-2026-10-14/README.md) |
 | S0.03 | Rendre le registre lisible | vérifiée | — | 1–2 | — | [preuve](../../docs/verification/implementation-s003-2026-10-14/README.md) |
+| C0.01 | Commiter le placement SVG, le dossier automatique et l’aperçu 3D | en cours | — | 2–3 | 0,62 | [preuve](../../docs/verification/c001-2026-10-16/README.md) |
+| C0.02 | Aligner les styles du placement sur le lint shadcn | en cours | — | 1–2 | 0,14 | [preuve](../../docs/verification/c002-2026-10-16/README.md) |
+| C0.03 | Pousser les commits locaux après accord | en cours | — | 0.5–0.5 | — | [preuve](../../docs/verification/c003-2026-10-16/README.md) |
 
 ## Phase F — Fermer M2
 
@@ -50,6 +53,11 @@ Source : [registre](ROADMAP_IA_EFFORT_2026-10-10.tasks.json), ordre et règles :
 
 | ID | Tâche | État | Porte | Estimé (h) | Réel (h) | Preuve |
 |---|---|---|---|---|---|---|
+| I4.01 | Expliquer et réparer un contour auto-intersecté | à faire | — | 4–6 | — | — |
+| I4.02 | Compléter le placement sur la plaque | à faire | WebView native | 4–7 | — | — |
+| I4.03 | Fiabiliser l’aperçu 3D des plaques | à faire | WebView native | 3–5 | — | — |
+| I4.04 | Fiabiliser le dossier de projets automatique | à faire | — | 2–3 | — | — |
+| I4.05 | Placer les SVG volumineux | à faire | — | 1–3 | — | — |
 | U2.06 | Recetter le premier parcours simplifié | à faire | session utilisateur | 3–5 | — | [preuve](../../docs/verification/implementation-u206-2026-10-11/README.md) |
 | P2.01 | Distinguer Motif et Découpe | à faire | — | 4–6 | — | — |
 | P2.02 | Réduire la navigation | à faire | — | 2–4 | — | — |
@@ -62,6 +70,7 @@ Source : [registre](ROADMAP_IA_EFFORT_2026-10-10.tasks.json), ordre et règles :
 
 | ID | Tâche | État | Porte | Estimé (h) | Réel (h) | Preuve |
 |---|---|---|---|---|---|---|
+| T3.04 | Accélérer la suite Python locale | à faire | — | 2–4 | — | — |
 | Q7.01 | Fixer les budgets de performance mesurés | à faire | — | 3–5 | — | — |
 | Q7.02 | Réduire les reconstructions 3D | à faire | — | 5–8 | — | — |
 | Q7.03 | Alléger snapshots chargement et stockage | à faire | — | 4–7 | — | — |

@@ -1033,6 +1033,126 @@
       ]
     },
     {
+      "id": "I4.01",
+      "phase": "P",
+      "lot": null,
+      "title": "Expliquer et réparer un contour auto-intersecté",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        4,
+        6
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "F1.02"
+      ],
+      "external_gates": [],
+      "delivery": "Le refus d’un contour auto-intersecté ne dit ni quel contour est fautif ni comment le réparer ; proposer un diagnostic structuré et une réparation acceptée explicitement.",
+      "checks": "baseten-icon.svg et deux fixtures auto-intersectées donnent un diagnostic localisé ; réparation acceptée importable, annulation sans mutation, source originale conservée.",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
+      "id": "I4.02",
+      "phase": "P",
+      "lot": null,
+      "title": "Compléter le placement sur la plaque",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        4,
+        7
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "F1.02"
+      ],
+      "external_gates": [],
+      "delivery": "Le placement actuel couvre déplacement et mise à l’échelle ; ajouter aimantation aux bords, rotation, miroir, annulation, alignements et marge de sécurité.",
+      "checks": "Les six fonctions marchent au clavier et à la souris ; un projet antérieur à I4.02 se rouvre sans erreur d’intégrité ; matrices front/backend testées.",
+      "replaces": [],
+      "status": "planned",
+      "gate": "native",
+      "evidence": []
+    },
+    {
+      "id": "I4.03",
+      "phase": "P",
+      "lot": null,
+      "title": "Fiabiliser l’aperçu 3D des plaques",
+      "model": "SH",
+      "review": "SH",
+      "hours": [
+        3,
+        5
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "F1.02"
+      ],
+      "external_gates": [],
+      "delivery": "L’aperçu crée un renderer par instance et identifie les images par longueur et extraits ; fiabiliser identité, textures, cycle de vie, perte de contexte et rendu à la demande.",
+      "checks": "Aucune fuite mesurée sur vingt montages/démontages ; CPU au repos proche de zéro ; rendu correct après perte et restauration simulées du contexte WebGL.",
+      "replaces": [],
+      "status": "planned",
+      "gate": "native",
+      "evidence": []
+    },
+    {
+      "id": "I4.04",
+      "phase": "P",
+      "lot": null,
+      "title": "Fiabiliser le dossier de projets automatique",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        2,
+        3
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "F1.02"
+      ],
+      "external_gates": [],
+      "delivery": "Documents peut être absent ou mal configuré ; prévoir le repli, les droits insuffisants, les collisions atomiques et les préférences périmées.",
+      "checks": "Aucun cas ne laisse l’utilisateur sans projet créé ni explication ; tests de noms, préférences, Documents indisponible, droits et collisions.",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
+      "id": "I4.05",
+      "phase": "P",
+      "lot": null,
+      "title": "Placer les SVG volumineux",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        1,
+        3
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [
+        "I4.02"
+      ],
+      "external_gates": [],
+      "delivery": "Au-delà de 2 Mio, le snapshot n’intègre plus d’image SVG ; produire une vignette raster côté worker et signaler l’aperçu simplifié.",
+      "checks": "Un SVG de 10 Mo se place ; le snapshot reste sous 1 Mo.",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
       "id": "U2.06",
       "phase": "P",
       "lot": 2,
@@ -1050,7 +1170,12 @@
         "P2.01",
         "P2.02",
         "P2.03",
-        "P2.04"
+        "P2.04",
+        "I4.01",
+        "I4.02",
+        "I4.03",
+        "I4.04",
+        "I4.05"
       ],
       "external_gates": [
         "D3"
@@ -2198,6 +2323,28 @@
       "evidence": []
     },
     {
+      "id": "T3.04",
+      "phase": "T",
+      "lot": null,
+      "title": "Accélérer la suite Python locale",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        2,
+        4
+      ],
+      "actual_hours": null,
+      "sessions": null,
+      "depends": [],
+      "external_gates": [],
+      "delivery": "Les 1 663 tests rapides prennent 13 min 48 s en séquentiel sur douze cœurs ; mesurer les tests lents puis paralléliser localement avec pytest-xdist sans modifier la CI.",
+      "checks": "Suite rapide sous quatre minutes en local ; deux exécutions consécutives sous -n auto vertes ; même nombre de tests qu’en séquentiel.",
+      "replaces": [],
+      "status": "planned",
+      "gate": null,
+      "evidence": []
+    },
+    {
       "id": "Q7.01",
       "phase": "T",
       "lot": 7,
@@ -2212,7 +2359,8 @@
       "sessions": null,
       "depends": [
         "I3.07",
-        "U2.06"
+        "U2.06",
+        "T3.04"
       ],
       "external_gates": [],
       "delivery": "Scènes petites/moyennes/grandes, mémoire CPU/GPU, cold start worker, snapshots et interactions ; fixer budgets depuis baseline et relever conditions.",
@@ -2426,6 +2574,93 @@
       ]
     },
     {
+      "id": "C0.01",
+      "phase": "S",
+      "lot": null,
+      "title": "Commiter le placement SVG, le dossier automatique et l’aperçu 3D",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        2,
+        3
+      ],
+      "actual_hours": 0.62,
+      "sessions": 1,
+      "depends": [],
+      "external_gates": [],
+      "delivery": "Le placement SVG, le dossier automatique et l’aperçu 3D sont mélangés au chantier B dans onze fichiers partagés. Attendre le feu vert utilisateur et la fin du chantier B avant de préparer trois commits autonomes.",
+      "checks": "Trois commits passent chacun tsc, npm test, check:services, check:bundle et les tests Python d’import ; le diff résiduel ne contient que le chantier B ou rien.",
+      "replaces": [],
+      "status": "in_progress",
+      "gate": null,
+      "evidence": [],
+      "commits": [
+        "7bcf9e5",
+        "54b58b9",
+        "5f55bd2"
+      ],
+      "partial_evidence": [
+        "docs/verification/c001-2026-10-16/README.md"
+      ]
+    },
+    {
+      "id": "C0.02",
+      "phase": "S",
+      "lot": null,
+      "title": "Aligner les styles du placement sur le lint shadcn",
+      "model": "LM",
+      "review": "LM",
+      "hours": [
+        1,
+        2
+      ],
+      "actual_hours": 0.14,
+      "sessions": 1,
+      "depends": [
+        "C0.01"
+      ],
+      "external_gates": [],
+      "delivery": "Le chantier B introduit shadcn/no-raw-colors, no-arbitrary-values et no-inline-styles ; les styles du placement et de l’aperçu doivent utiliser les jetons du thème.",
+      "checks": "npm run lint sans erreur ; rendu identique, avec captures avant/après du dialogue de placement et de l’aperçu 3D.",
+      "replaces": [],
+      "status": "in_progress",
+      "gate": null,
+      "evidence": [],
+      "commits": [
+        "ec99ec1"
+      ],
+      "partial_evidence": [
+        "docs/verification/c002-2026-10-16/README.md"
+      ]
+    },
+    {
+      "id": "C0.03",
+      "phase": "S",
+      "lot": null,
+      "title": "Pousser les commits locaux après accord",
+      "model": "SM",
+      "review": "SM",
+      "hours": [
+        0.5,
+        0.5
+      ],
+      "actual_hours": null,
+      "sessions": 1,
+      "depends": [
+        "C0.02"
+      ],
+      "external_gates": [],
+      "delivery": "Regrouper les commits locaux et demander l’accord explicite de l’utilisateur avant tout push, puis suivre la CI existante.",
+      "checks": "Accord explicite obtenu et sept jobs existants verts sur le commit poussé ; registre et preuves mis à jour.",
+      "replaces": [],
+      "status": "in_progress",
+      "gate": null,
+      "evidence": [],
+      "partial_evidence": [
+        "docs/verification/c003-2026-10-16/README.md"
+      ]
+    },
+    {
       "id": "F1.01",
       "phase": "F",
       "lot": null,
@@ -2448,7 +2683,8 @@
         "D5.01",
         "D5.02",
         "D5.03",
-        "D5.04"
+        "D5.04",
+        "C0.03"
       ],
       "external_gates": [],
       "delivery": "Une séance native sur un même build : revue de découpe, profil/pliage, checklist, auteurs, états, gel, plan PDF, ZIP, reprise d’export ; dialogues natifs d’import/export de U2.06.",
@@ -2669,7 +2905,8 @@
       "actual_hours": null,
       "sessions": null,
       "depends": [
-        "S0.02"
+        "S0.02",
+        "T3.04"
       ],
       "external_gates": [],
       "delivery": "Retirer probe.html du build produit, différer les dialogues revue/dossier, analyser motifProperties et metalRendering ; budget vérifié en CI.",
@@ -2693,7 +2930,8 @@
       "actual_hours": null,
       "sessions": null,
       "depends": [
-        "S0.02"
+        "S0.02",
+        "T3.04"
       ],
       "external_gates": [],
       "delivery": "Ruff et Prettier par défaut sur le dépôt, avec une liste d’exclusions héritées qui ne peut que diminuer.",
@@ -2837,34 +3075,34 @@
     }
   ],
   "totals": {
-    "task_count": 68,
+    "task_count": 77,
     "hours": [
-      251,
-      419
+      270.5,
+      452.5
     ],
     "starts_by_model": {
-      "SM": 29,
-      "SH": 33,
-      "LM": 5,
+      "SM": 35,
+      "SH": 35,
+      "LM": 6,
       "LL": 1
     },
     "hours_with_reserve": [
-      313.75,
-      523.75
+      338.125,
+      565.625
     ],
     "days_with_reserve": [
-      44.8,
-      74.8
+      48.3,
+      80.8
     ]
   },
   "progress": {
     "by_status": {
-      "planned": 26,
-      "in_progress": 0,
+      "planned": 32,
+      "in_progress": 3,
       "implemented": 10,
       "verified": 32
     },
-    "next_task": "F1.01",
+    "next_task": "C0.03",
     "pending_user_tasks": [
       "U2.06"
     ],
@@ -2878,15 +3116,18 @@
       "requires": [
         "S0.01",
         "S0.02",
-        "S0.03"
+        "S0.03",
+        "C0.01",
+        "C0.02",
+        "C0.03"
       ],
       "estimated_hours": [
-        4,
-        8
+        7.5,
+        13.5
       ],
       "estimated_hours_with_reserve": [
-        5.0,
-        10.0
+        9.375,
+        16.875
       ]
     },
     {
@@ -2926,15 +3167,20 @@
         "P2.03",
         "P2.04",
         "P2.05",
-        "P2.06"
+        "P2.06",
+        "I4.01",
+        "I4.02",
+        "I4.03",
+        "I4.04",
+        "I4.05"
       ],
       "estimated_hours": [
-        115,
-        192
+        129,
+        216
       ],
       "estimated_hours_with_reserve": [
-        143.75,
-        240.0
+        161.25,
+        270.0
       ]
     },
     {
@@ -2996,15 +3242,24 @@
         "F1.02",
         "T3.01",
         "T3.02",
-        "T3.03"
+        "T3.03",
+        "C0.01",
+        "C0.02",
+        "C0.03",
+        "I4.01",
+        "I4.02",
+        "I4.03",
+        "I4.04",
+        "I4.05",
+        "T3.04"
       ],
       "estimated_hours": [
-        209,
-        349
+        228.5,
+        382.5
       ],
       "estimated_hours_with_reserve": [
-        261.25,
-        436.25
+        285.625,
+        478.125
       ]
     },
     {
@@ -3089,15 +3344,24 @@
         "F1.02",
         "T3.01",
         "T3.02",
-        "T3.03"
+        "T3.03",
+        "C0.01",
+        "C0.02",
+        "C0.03",
+        "I4.01",
+        "I4.02",
+        "I4.03",
+        "I4.04",
+        "I4.05",
+        "T3.04"
       ],
       "estimated_hours": [
-        239,
-        397
+        258.5,
+        430.5
       ],
       "estimated_hours_with_reserve": [
-        298.75,
-        496.25
+        323.125,
+        538.125
       ]
     }
   ],
@@ -3129,6 +3393,27 @@
       "task": "S0.03",
       "change": "Ajout des phases S, F, P, T, V et des jalons M0 et MV ; états implemented et portes ; heures réelles.",
       "changes_existing_model_routing": false
+    },
+    {
+      "date": "2026-10-16",
+      "request": "Complément d’exécution Codex du 16 octobre",
+      "tasks": [
+        "C0.01",
+        "C0.02",
+        "C0.03",
+        "I4.01",
+        "I4.02",
+        "I4.03",
+        "I4.04",
+        "I4.05",
+        "T3.04"
+      ],
+      "additional_estimated_hours": [
+        19.5,
+        33.5
+      ],
+      "changes_existing_model_routing": false,
+      "change": "Ajout de neuf tâches C0, I4 et T3.04, toutes planned ; portes existantes et D1–D4 conservées. Les identifiants C0 de tasks désignent la remise au propre du 16 octobre ; les entrées C0 historiques de acquired restent la baseline du 6 octobre. F1 attend C0.03, U2.06 attend I4 et T3.04 précède les contrôles du lot T."
     }
   ],
   "roadmap": "docs/product/ROADMAP_2026-10-14.md",
@@ -3175,5 +3460,8 @@
       "title": "Génération intégrée",
       "milestone": "M3"
     }
+  ],
+  "supplemental_roadmaps": [
+    "docs/product/ROADMAP_CODEX_2026-10-16.md"
   ]
 }

@@ -1,0 +1,51 @@
+{
+  ".framing-gap": {
+    "background": "none",
+    "border": "oklch(1 0 0 / 0.1)",
+    "color": "oklch(0.985 0 0)",
+    "fill": "oklch(0.145 0 0)",
+    "stroke": "none"
+  },
+  ".framing-handle": {
+    "background": "none",
+    "border": "oklch(1 0 0 / 0.1)",
+    "color": "oklch(0.985 0 0)",
+    "fill": "oklch(0.205 0 0)",
+    "stroke": "oklch(0.922 0 0)"
+  },
+  ".framing-metal": {
+    "background": "none",
+    "border": "oklch(1 0 0 / 0.1)",
+    "color": "oklch(0.985 0 0)",
+    "fill": "rgb(154, 85, 45)",
+    "stroke": "none"
+  },
+  ".framing-plate": {
+    "background": "none",
+    "border": "oklch(1 0 0 / 0.1)",
+    "color": "oklch(0.985 0 0)",
+    "fill": "rgb(236, 231, 224)",
+    "stroke": "none"
+  },
+  ".framing-selection rect": {
+    "background": "none",
+    "border": "oklch(1 0 0 / 0.1)",
+    "color": "oklch(0.985 0 0)",
+    "fill": "none",
+    "stroke": "oklch(0.922 0 0)"
+  },
+  ".plates-preview": {
+    "background": "linear-gradient(rgb(44, 41, 37), rgb(31, 29, 26))",
+    "border": "oklch(1 0 0 / 0.1)",
+    "color": "oklch(0.985 0 0)",
+    "fill": "rgb(0, 0, 0)",
+    "stroke": "none"
+  },
+  ".plates-preview figcaption": {
+    "background": "none",
+    "border": "oklch(1 0 0 / 0.1)",
+    "color": "rgb(232, 224, 214)",
+    "fill": "rgb(0, 0, 0)",
+    "stroke": "none"
+  }
+}
