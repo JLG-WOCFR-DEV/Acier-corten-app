@@ -60,6 +60,22 @@ with tempfile.TemporaryDirectory(prefix="acier-framing-contracts-") as directory
                 dimensions=dimensions,
             )
             current = call("analyze", path=current["path"])
+    logo = base / "logo.svg"
+    logo.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="256px" height="256px" viewBox="10 10 256 256">'
+        '<path d="M10 10H266V266H10Z M60 60V216H216V60Z" fill-rule="evenodd"/></svg>'
+    )
+    current = call("new_project", path=str(base / "svg"), source=str(logo))
+    for motif in ("cut", "metal"):
+        current = call(
+            "set_import_framing",
+            path=current["path"],
+            expected_updated_utc=current["project"]["updated_utc"],
+            expected_source_sha256=current["project"]["source"]["sha256"],
+            options=asdict(Framing("place", 0.4, 0.3, 0.5, motif=motif)),
+            dimensions={"panel_width_mm": 900, "panel_height_mm": 1800, "panels": 2, "gap_mm": 30},
+        )
+        current = call("analyze", path=current["path"])
 data = {
     "scope": "real dispatcher and VTracer, temporary projects, no UI or solver",
     "records": records,

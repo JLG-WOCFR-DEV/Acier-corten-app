@@ -103,7 +103,7 @@ import MachineCapabilities from './MachineCapabilities';
 import ProjectVariantDialog from './ProjectVariantDialog';
 import ImportFramingDialog from './ImportFramingDialog';
 import ImportPreviewDialog from './ImportPreviewDialog';
-import type { FramingOptions, FrameDimensions } from './importFraming';
+import { framingInput, type FramingOptions, type FrameDimensions } from './importFraming';
 import WorkshopProfile from './WorkshopProfile';
 const WorkshopBending = lazy(() => import('./WorkshopBending'));
 import CuttingPromptWorkflow from './CuttingPromptWorkflow';
@@ -576,6 +576,10 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     const response = await perform({ operation: 'new_project', source, path: newProjectPath(parent, source) });
     if (!response) return;
     goStep('motif');
+    if (['svg', 'raster'].includes(response.input_metadata?.format) && response.original_image) {
+      setError('');
+      setFramingOpen(true);
+    }
   }
   async function chooseProjectsFolder() {
     const folder = await open({ directory: true, multiple: false, title: 'Dossier où ranger les nouveaux projets' });
@@ -1010,6 +1014,8 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     data?.project.revisions,
     catalogueSource ? { widthMm: catalogueSource.panelWidthMm, heightMm: catalogueSource.panelHeightMm } : null,
   );
+  const framingSource = framingInput(data);
+  const framingAvailable = !!framingSource;
   const activeFraming =
     data?.project.import_framing?.source_sha256 === data?.project.source.sha256 ? data?.project.import_framing : null;
   const proportions =
@@ -1464,11 +1470,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
               setPanel(index);
               setView('2d');
             }}
-            onFrame={
-              data.input_metadata?.format === 'raster' && data.input_metadata.status === 'known' && data.original_image
-                ? frameImport
-                : undefined
-            }
+            onFrame={framingAvailable ? frameImport : undefined}
           />
         ) : (
           <MechanicsParameters
@@ -2158,11 +2160,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
           perform={perform}
           error={error}
           returnTo={journeyStep === 'cutting' ? 'cutting' : 'motif'}
-          onFrame={
-            data.input_metadata?.format === 'raster' && data.input_metadata.status === 'known' && data.original_image
-              ? frameImport
-              : undefined
-          }
+          onFrame={framingAvailable ? frameImport : undefined}
           frameDisabled={unsaved || unconfirmedProject}
           onApplied={() => {
             setImportPreviewOpen(false);
@@ -2180,33 +2178,24 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
           onClose={() => setVariantDialog(false)}
         />
       )}
-      {framingOpen &&
-        data?.input_metadata?.format === 'raster' &&
-        data.input_metadata.width &&
-        data.input_metadata.height &&
-        data.original_image && (
-          <ImportFramingDialog
-            key={`${data.path}:${data.project.source.sha256}`}
-            input={{
-              width: data.input_metadata.width,
-              height: data.input_metadata.height,
-              image: data.original_image,
-              invert: data.project.raster.invert,
-            }}
-            base={{ path: data.path, updated_utc: data.project.updated_utc, source_sha256: data.project.source.sha256 }}
-            dimensions={{
-              panel_width_mm: data.project.settings.panel_width_mm,
-              panel_height_mm: data.project.settings.panel_height_mm,
-              panels: data.project.settings.panels,
-              gap_mm: data.project.settings.gap_mm,
-            }}
-            saved={activeFraming?.options}
-            busy={busy}
-            error={error}
-            onClose={() => setFramingOpen(false)}
-            onApply={applyFraming}
-          />
-        )}
+      {framingOpen && data && framingAvailable && framingSource && (
+        <ImportFramingDialog
+          key={`${data.path}:${data.project.source.sha256}`}
+          input={framingSource}
+          base={{ path: data.path, updated_utc: data.project.updated_utc, source_sha256: data.project.source.sha256 }}
+          dimensions={{
+            panel_width_mm: data.project.settings.panel_width_mm,
+            panel_height_mm: data.project.settings.panel_height_mm,
+            panels: data.project.settings.panels,
+            gap_mm: data.project.settings.gap_mm,
+          }}
+          saved={activeFraming?.options}
+          busy={busy}
+          error={error}
+          onClose={() => setFramingOpen(false)}
+          onApply={applyFraming}
+        />
+      )}
       {debugOpen && <DebugPanel onClose={() => setDebugOpen(false)} />}
       <footer className="statusbar">
         <div role="status" aria-live="polite" data-journey-status={footerStatus.tone}>

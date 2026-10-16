@@ -5,7 +5,19 @@ import { fileURLToPath } from 'node:url';
 import { Effect } from 'effect';
 import { decodeWorkerPayload, decodeWorkerResponse } from '../src/services/workerContracts.ts';
 import { WorkerContractError } from '../src/services/workerErrors.ts';
-import { adaptDimensions, changeFramingMode, frameLayout, initialFraming, moveFraming } from '../src/importFraming.ts';
+import {
+  adaptDimensions,
+  changeFramingMode,
+  fillPlacement,
+  fitPlacement,
+  frameLayout,
+  framingInput,
+  initialFraming,
+  initialPlacement,
+  moveFraming,
+  placeAt,
+  resizePlacement,
+} from '../src/importFraming.ts';
 
 const python =
   process.env.ACIER_CORTEN_BASE_PYTHON ?? fileURLToPath(new URL('../../.venv/bin/python', import.meta.url));
@@ -16,7 +28,7 @@ const data = JSON.parse(
   }),
 );
 test('all real framing requests and snapshots survive Effect without loss of identity or transform', async () => {
-  assert.equal(data.records.length, 14);
+  assert.equal(data.records.length, 19);
   for (const { request, response } of data.records) {
     assert.deepEqual(await Effect.runPromise(decodeWorkerPayload(request)), request);
     assert.deepEqual(await Effect.runPromise(decodeWorkerResponse(response, request.operation)), response);
@@ -25,7 +37,7 @@ test('all real framing requests and snapshots survive Effect without loss of ide
     data.records
       .filter((r) => r.request.operation === 'analyze')
       .map((r) => r.response.source_import.contract.framing.options.mode),
-    ['crop', 'pad', 'adapt', 'crop', 'pad', 'adapt'],
+    ['crop', 'pad', 'adapt', 'crop', 'pad', 'adapt', 'place', 'place'],
   );
 });
 test('stale mappings, changed sources, bounds, void semantics and incomplete framing cannot be accepted', async () => {
@@ -108,8 +120,10 @@ test('visual coordinates match real worker mappings for every mode and orientati
       panels: p.panels,
       gap_mm: p.gap_mm,
     };
+    const [vx, vy] = c.input_metadata.viewport ?? [0, 0];
     const layout = frameLayout(c.input_metadata.width, c.input_metadata.height, dimensions, f.options);
-    assert.deepEqual([layout.scale, 0, 0, layout.scale, layout.x, layout.y], c.physical_mapping.matrix);
+    const expected = [layout.scale, 0, 0, layout.scale, layout.x - vx * layout.scale, layout.y - vy * layout.scale];
+    expected.forEach((v, i) => assert.ok(Math.abs(v - c.physical_mapping.matrix[i]) < 1e-9, `${i}`));
     assert.deepEqual(layout.visible, f.visible_input_box);
     assert.equal(layout.clipped, f.clipped);
   }
@@ -127,4 +141,43 @@ test('gesture deltas preserve physical scale, clamp at the image boundary and ig
   assert.deepEqual(moveFraming(adapt, 10, 10, frameLayout(80, 40, adapted, adapt)), adapt);
   assert.equal(frameLayout(80, 40, { ...dimensions, panel_width_mm: NaN }, options), null);
   assert.equal(frameLayout(80, 40, dimensions, { ...options, position_x: NaN }), null);
+});
+test('a placed SVG keeps its proportions, follows the pointer in mm and can be fitted, filled or sized', () => {
+  const dimensions = { panel_width_mm: 900, panel_height_mm: 1800, panels: 1, gap_mm: 0 };
+  const placed = { ...initialPlacement(), zoom: 0.5 };
+  const layout = frameLayout(256, 128, dimensions, placed);
+  assert.equal(layout.imageWidth, 450);
+  assert.equal(layout.imageHeight, 225);
+  assert.deepEqual([layout.x, layout.y], [225, 787.5]);
+  const moved = moveFraming(placed, 90, -180, layout);
+  assert.deepEqual([moved.position_x, moved.position_y], [0.6, 0.4]);
+  assert.equal(moveFraming(placed, 5000, 0, layout).position_x, 1);
+  assert.equal(frameLayout(256, 128, dimensions, resizePlacement(placed, 300, layout)).imageWidth, 300);
+  assert.equal(frameLayout(256, 128, dimensions, fitPlacement(placed)).imageWidth, 900);
+  const filled = frameLayout(256, 128, dimensions, fillPlacement(placed, 256, 128, dimensions));
+  assert.equal(filled.imageHeight, 1800);
+  assert.equal(filled.clipped, true);
+  const corner = frameLayout(256, 128, dimensions, placeAt(placed, 10, 20, layout));
+  assert.ok(Math.abs(corner.x - 10) < 1e-9 && Math.abs(corner.y - 20) < 1e-9);
+  assert.equal(frameLayout(256, 128, dimensions, { ...placed, zoom: 0.01 }), null);
+  assert.equal(frameLayout(256, 128, dimensions, { ...placed, motif: 'hole' }), null);
+});
+test('only a readable image or SVG with a preview can be placed', () => {
+  const project = { raster: { invert: true } };
+  const svg = { status: 'known', format: 'svg', width: 256, height: 128, viewport: [10, 10, 256, 128] };
+  assert.deepEqual(framingInput({ input_metadata: svg, original_image: 'data:x', project }), {
+    width: 256,
+    height: 128,
+    image: 'data:x',
+    invert: false,
+    kind: 'svg',
+  });
+  assert.equal(framingInput({ input_metadata: svg, project }), null);
+  assert.equal(framingInput({ input_metadata: { ...svg, status: 'unreadable' }, original_image: 'data:x', project }), null);
+  assert.equal(
+    framingInput({ input_metadata: { status: 'known', format: 'dxf' }, original_image: 'data:x', project }),
+    null,
+  );
+  const raster = { status: 'known', format: 'raster', width: 80, height: 40 };
+  assert.equal(framingInput({ input_metadata: raster, original_image: 'data:x', project }).invert, true);
 });

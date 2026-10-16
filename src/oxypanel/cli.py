@@ -61,6 +61,14 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
         report["raster"]["mm_per_pixel"] = scale
         geometry, report['raster_cleanup'] = clean(geometry, raster_options, settings)
         report['raster_cleanup']['source_sha256'] = report['source']['sha256']
+    elif suffix == ".svg" and import_framing is not None:
+        from .source_import import metadata
+        from .import_framing import mapping as framing_mapping, transform as framing_transform
+        dimensions = metadata(source)
+        framed = framing_mapping(dimensions, settings, import_framing)
+        _, _, sw, sh = dimensions['viewport']
+        scale = framed['physical_mapping']['mm_per_unit']
+        geometry = framing_transform(read_svg(source, sw, sh, settings.tolerance_mm/scale), framed, settings)
     elif suffix == ".svg":
         geometry = read_svg(source,settings.width_mm,settings.panel_height_mm,settings.tolerance_mm)
     elif suffix == ".dxf":

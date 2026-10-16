@@ -18,6 +18,7 @@ from .mechanical import run_case, run_study, manifest
 from .model import Settings, InputError, FutureSchema
 
 _writers = threading.local()
+MAX_SVG_PREVIEW_BYTES = 2 * 1024 * 1024
 
 
 @contextmanager
@@ -128,8 +129,8 @@ def _validate_project(root, project):
         from .import_framing import validate
         validate(project['import_framing'])
         bound = [item for item in project.get('source_versions',[source]) if item.get('sha256') == project['import_framing']['source_sha256']]
-        if not bound or any(Path(item['path']).suffix.lower() not in ('.png','.jpg','.jpeg') for item in bound):
-            raise InputError('Le cadrage doit rester lié à une image conservée.', code='schema')
+        if not bound or any(Path(item['path']).suffix.lower() not in ('.png','.jpg','.jpeg','.svg') for item in bound):
+            raise InputError('Le cadrage doit rester lié à une image ou un SVG conservé.', code='schema')
     versions = project.get('source_versions')
     last_candidate = project.get('last_import_candidate')
     if last_candidate is not None:
@@ -596,6 +597,8 @@ def _snapshot(root, review_unavailable=False):
         with normalized_image(original_path) as picture:
             picture.thumbnail((800,800));buffer=io.BytesIO();picture.save(buffer,format='PNG')
         result['original_image']='data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()
+    elif original_path.suffix.lower()=='.svg' and result['input_metadata'].get('status')=='known' and original_path.stat().st_size<=MAX_SVG_PREVIEW_BYTES:
+        result['original_image']='data:image/svg+xml;base64,'+base64.b64encode(original_path.read_bytes()).decode()
     if project['active_revision']:
         revision=next(r for r in project['revisions'] if r['id']==project['active_revision'])
         folder=local_file(root,revision['directory']);report=read_json(folder/'report.json')

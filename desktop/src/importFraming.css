@@ -49,6 +49,47 @@
   grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem);
   gap: 1.2rem;
 }
+.framing-role {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin: -0.4rem 0 1rem;
+}
+.framing-role label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.framing-side {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  min-width: 0;
+}
+.framing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0.6rem;
+}
+.framing-plate {
+  fill: #ece7e0;
+  stroke: none;
+}
+.framing-metal {
+  fill: #9a552d;
+}
+.framing-gap {
+  fill: var(--surface, #fff);
+  fill-opacity: 0.85;
+}
+.framing-selection rect {
+  stroke: var(--action, #2f6db5);
+}
+.framing-handle {
+  fill: var(--surface-raised, #fff);
+  cursor: nwse-resize;
+}
 .framing-preview {
   min-width: 0;
   background: var(--surface);
@@ -56,7 +97,11 @@
   border-radius: 0.5rem;
   padding: 0.6rem;
 }
+.framing-outline {
+  stroke: var(--drawing-frame);
+}
 .framing-preview svg {
+  touch-action: none;
   display: block;
   width: 100%;
   height: clamp(18rem, 45vh, 32rem);

@@ -1,4 +1,4 @@
-"""Explicit uniform raster framing; source pixels are never resampled or rewritten."""
+"""Explicit uniform framing of an image or SVG; the source is never resampled or rewritten."""
 
 from dataclasses import asdict, dataclass
 import math
@@ -10,6 +10,9 @@ from .mechanical_case import strict
 from .model import InputError, Settings
 
 
+MIN_PLACE_ZOOM = 0.02
+
+
 @dataclass(frozen=True)
 class Framing:
     mode: str
@@ -17,21 +20,24 @@ class Framing:
     position_y: float = 0.5
     zoom: float = 1
     margin: float = 0
+    motif: str = "metal"
 
     def __post_init__(self):
-        if self.mode not in ("crop", "pad", "adapt"):
+        if self.mode not in ("crop", "pad", "adapt", "place"):
             raise InputError("Choix de cadrage inconnu.", code="schema")
+        if self.motif not in ("metal", "cut"):
+            raise InputError("Rôle du motif inconnu.", code="schema")
         for key, value in asdict(self).items():
-            if key == "mode":
+            if key in ("mode", "motif"):
                 continue
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
                 raise InputError("Valeur de cadrage invalide.", code="schema")
         if (
             not 0 <= self.position_x <= 1
             or not 0 <= self.position_y <= 1
-            or not 1 <= self.zoom <= 10
+            or not (MIN_PLACE_ZOOM if self.mode == "place" else 1) <= self.zoom <= 10
             or not 0 <= self.margin <= 0.45
-            or (self.mode != "crop" and self.zoom != 1)
+            or (self.mode not in ("crop", "place") and self.zoom != 1)
             or (self.mode != "pad" and self.margin != 0)
             or (self.mode == "adapt" and (self.position_x != 0.5 or self.position_y != 0.5))
         ):
@@ -65,13 +71,20 @@ def context(settings, raster, framing=None):
     return value
 
 
+def source_box(info):
+    """Source extent in its own units: pixels for an image, user units of the viewBox for an SVG."""
+    if info.get("status") == "known" and info.get("format") == "raster" and info.get("units") == "px":
+        return 0, 0, info["width"], info["height"]
+    if info.get("status") == "known" and info.get("format") == "svg" and info.get("viewport"):
+        return tuple(info["viewport"])
+    raise InputError("Cadrage disponible pour une image PNG/JPEG ou un SVG lisible.", code="raster_invalid")
+
+
 def mapping(info, settings, framing):
     options = validate(framing)
-    if info["status"] != "known" or info["format"] != "raster" or info["units"] != "px":
-        raise InputError("Cadrage disponible pour une image PNG/JPEG lisible.", code="raster_invalid")
-    sw, sh = info["width"], info["height"]
+    vx, vy, sw, sh = source_box(info)
     width, height = settings.width_mm, settings.panel_height_mm
-    if not all(math.isfinite(v) and v > 0 for v in (sw, sh, width, height)):
+    if not all(math.isfinite(v) and v > 0 for v in (sw, sh, width, height)) or not all(map(math.isfinite, (vx, vy))):
         raise InputError("Dimensions de cadrage hors limites numériques.", code="schema")
     if options.mode == "adapt":
         scale = width / sw
@@ -81,34 +94,45 @@ def mapping(info, settings, framing):
     elif options.mode == "crop":
         scale = max(width / sw, height / sh) * options.zoom
         x, y = (width - sw * scale) * options.position_x, (height - sh * scale) * options.position_y
+    elif options.mode == "place":
+        scale = min(width / sw, height / sh) * options.zoom
+        x, y = width * options.position_x - sw * scale / 2, height * options.position_y - sh * scale / 2
     else:
         margin = options.margin
         scale = min(width * (1 - 2 * margin) / sw, height * (1 - 2 * margin) / sh)
         x = width * margin + (width * (1 - 2 * margin) - sw * scale) * options.position_x
         y = height * margin + (height * (1 - 2 * margin) - sh * scale) * options.position_y
-    forward = [scale, 0, 0, scale, x, y]
+    local = [scale, 0, 0, scale, x, y]
+    forward = [scale, 0, 0, scale, x - vx * scale, y - vy * scale]
     if not all(math.isfinite(v) for v in forward) or scale <= 0:
         raise InputError("Échelle de cadrage hors limites numériques.", code="schema")
-    inverse = [1 / scale, 0, 0, 1 / scale, -x / scale, -y / scale]
+    inverse = [1 / scale, 0, 0, 1 / scale, vx - x / scale, vy - y / scale]
     visible = [max(0, -x / scale), max(0, -y / scale), min(sw, (width - x) / scale), min(sh, (height - y) / scale)]
+    if visible[0] >= visible[2] or visible[1] >= visible[3]:
+        raise InputError("Le motif est entièrement hors de la plaque.", code="import_framing_outside")
     return {
         "physical_mapping": {"matrix": forward, "inverse": inverse, "mm_per_unit": scale},
+        "source_matrix": local,
         "framing": {
             **framing,
             "kind": "ImportFraming",
             "source_bounds_mm": [x, y, x + sw * scale, y + sh * scale],
             "visible_input_box": visible,
             "clipped": any(abs(a - b) > 1e-8 for a, b in zip(visible, [0, 0, sw, sh])),
-            "margin_fill": "void",
+            "margin_fill": "metal" if options.motif == "cut" else "void",
             "recovery": "input",
         },
     }
 
 
 def transform(geometry, mapping_record, settings):
-    a, b, c, d, e, f = mapping_record["physical_mapping"]["matrix"]
+    """Map geometry read relative to the source box onto the composition, then clip it to the plate."""
+    a, b, c, d, e, f = mapping_record.get("source_matrix", mapping_record["physical_mapping"]["matrix"])
     transformed = affine_transform(geometry, [a, c, b, d, e, f])
-    return transformed.intersection(box(0, 0, settings.width_mm, settings.panel_height_mm))
+    plate = box(0, 0, settings.width_mm, settings.panel_height_mm)
+    if mapping_record.get("framing", {}).get("options", {}).get("motif") == "cut":
+        return plate.difference(transformed)
+    return transformed.intersection(plate)
 
 
 def set_framing(root, expected_updated_utc, expected_source_sha256, options, dimensions):

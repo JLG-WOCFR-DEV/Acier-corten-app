@@ -164,7 +164,12 @@ const guidance: Record<string, Guidance> = {
   import_framing_ratio: {
     title: 'Format à adapter',
     consequence: 'Le dessin n’a pas été étiré.',
-    next: 'Rouvrez le cadrage et choisissez Recadrer, Marges vides ou Adapter le format.',
+    next: 'Rouvrez le placement et choisissez Placer, Recadrer, Marges vides ou Adapter le format.',
+  },
+  import_framing_outside: {
+    title: 'Motif hors de la plaque',
+    consequence: 'Le placement n’a pas été appliqué.',
+    next: 'Ramenez le motif sur la plaque, ou cliquez sur Ajuster.',
   },
   raster_invalid: {
     title: 'Image illisible',
@@ -431,7 +436,7 @@ export function operationIssue(value: unknown): Issue {
     return wrap({
       title: 'Proportions refusées',
       consequence: 'Le dessin ne peut pas garder ces dimensions.',
-      next: 'Corrigez Largeur et Hauteur ou préparez un recadrage.',
+      next: 'Placez le motif sur la plaque, ou corrigez Largeur et Hauteur.',
     });
   if (/sans viewBox|viewBox invalide|dimensions.*nécessaires/i.test(message))
     return wrap({

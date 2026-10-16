@@ -224,7 +224,8 @@ export const SourceImportContract = record({
     )
       return false;
     const info = value.input_metadata;
-    if ((value.framing || value.cleanup) && info.format !== 'raster') return false;
+    if (value.cleanup && info.format !== 'raster') return false;
+    if (value.framing && info.format !== 'raster' && info.format !== 'svg') return false;
     if (value.cleanup && value.cleanup.source_sha256 !== value.input.sha256) return false;
     if (!['svg', 'raster', 'dxf'].includes(info.format)) return false;
     if (info.format === 'raster') {
@@ -266,22 +267,31 @@ export const SourceImportContract = record({
       )
         return false;
     } else if (value.framing) {
+      const box = info.format === 'svg' ? info.viewport : [0, 0, info.width, info.height];
       if (
-        info.format !== 'raster' ||
-        info.width === null ||
-        info.height === null ||
-        value.framing.source_sha256 !== value.input.sha256
+        !box ||
+        box.some((v) => v === null) ||
+        value.framing.source_sha256 !== value.input.sha256 ||
+        value.framing.margin_fill !== (value.framing.options.motif === 'cut' ? 'metal' : 'void')
       )
         return false;
+      const [vx, vy, sw, sh] = box as number[];
       const expected = frameLayout(
-        info.width,
-        info.height,
+        sw,
+        sh,
         { panel_width_mm: p.panel_width_mm, panel_height_mm: p.height_mm, panels: p.panels, gap_mm: p.gap_mm },
         value.framing.options,
       );
       if (
         !expected ||
-        !mapping.matrix.every((v, i) => close(v, [expected.scale, 0, 0, expected.scale, expected.x, expected.y][i])) ||
+        !mapping.matrix.every((v, i) =>
+          close(
+            v,
+            [expected.scale, 0, 0, expected.scale, expected.x - vx * expected.scale, expected.y - vy * expected.scale][
+              i
+            ],
+          ),
+        ) ||
         !value.framing.source_bounds_mm.every((v, i) =>
           close(v, [expected.x, expected.y, expected.x + expected.imageWidth, expected.y + expected.imageHeight][i]),
         ) ||

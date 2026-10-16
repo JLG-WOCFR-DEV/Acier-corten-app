@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 import { ActionIcon, IconButton } from './ActionIcon';
 import Field from './workbench/Field';
 import IssueNotice from './IssueNotice';
@@ -6,16 +6,41 @@ import { operationIssue, parseError } from './actionableError';
 import {
   adaptDimensions,
   changeFramingMode,
+  fillPlacement,
+  fitPlacement,
   frameLayout,
+  frameWidth,
   initialFraming,
+  initialPlacement,
   moveFraming,
+  placeAt,
+  resizePlacement,
   type FrameDimensions,
   type FramingOptions,
 } from './importFraming';
 import './importFraming.css';
 
-type Input = { width: number; height: number; image: string; invert: boolean };
+type Input = { width: number; height: number; image: string; invert: boolean; kind?: 'svg' | 'raster' };
 type Base = { path: string; updated_utc: string; source_sha256: string };
+type Layout = NonNullable<ReturnType<typeof frameLayout>>;
+type Gesture = {
+  id: number;
+  x: number;
+  y: number;
+  options: FramingOptions;
+  layout: Layout;
+  resize: boolean;
+};
+const sameRatio = (input: Input, d: FrameDimensions) =>
+  Math.abs((input.width / input.height) * (d.panel_height_mm / frameWidth(d)) - 1) < 1e-6;
+/** First placement: a drawing already in the plate's proportions fills it as metal; otherwise it is cut out, smaller. */
+export function firstPlacement(input: Input, dimensions: FrameDimensions): FramingOptions {
+  if (input.kind !== 'svg') return initialFraming();
+  return sameRatio(input, dimensions)
+    ? { ...initialPlacement(), zoom: 1, motif: 'metal' }
+    : { ...initialPlacement(), zoom: 0.6, motif: 'cut' };
+}
+const mm = (v: number) => (Number.isFinite(v) ? v.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) : '—');
 export default function ImportFramingDialog({
   input,
   base,
@@ -37,23 +62,22 @@ export default function ImportFramingDialog({
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
     svg = useRef<SVGSVGElement>(null),
-    clip = useId();
+    ids = useId();
+  const clip = ids + 'clip',
+    plateMask = ids + 'plate',
+    metalFilter = ids + 'invert';
   const opener = useRef<HTMLElement | null>(null);
   const [identity] = useState(() => ({ ...base }));
-  const [options, setOptions] = useState(() => (saved ? { ...saved } : initialFraming()));
+  const [options, setOptions] = useState(() => (saved ? { ...saved } : firstPlacement(input, dimensions)));
   const [size, setSize] = useState(() => ({ ...dimensions }));
   const [applying, setApplying] = useState(false);
-  const drag = useRef<{
-    id: number;
-    x: number;
-    y: number;
-    options: FramingOptions;
-    layout: NonNullable<ReturnType<typeof frameLayout>>;
-  } | null>(null);
+  const drag = useRef<Gesture | null>(null);
   const target = options.mode === 'adapt' ? adaptDimensions(input.width, input.height, size) : size;
   const layout = frameLayout(input.width, input.height, target, options);
   const locked = busy || applying;
   const conflict = !!error && parseError(error).code === 'import_framing_conflict';
+  const cut = options.motif === 'cut';
+  const placing = options.mode === 'place';
   const changed =
     base.path !== identity.path ||
     base.source_sha256 !== identity.source_sha256 ||
@@ -76,6 +100,25 @@ export default function ImportFramingDialog({
     const p = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse());
     return { x: p.x, y: p.y };
   };
+  const startGesture = (event: PointerEvent, resize: boolean) => {
+    if (locked || options.mode === 'adapt' || event.button !== 0 || !event.isPrimary || !layout) return;
+    const p = point(event.clientX, event.clientY);
+    if (!p) return;
+    event.stopPropagation();
+    svg.current?.setPointerCapture(event.pointerId);
+    drag.current = { id: event.pointerId, ...p, options: { ...options }, layout, resize };
+  };
+  // Dark areas of the drawing are its metal, unless the image settings invert it.
+  const darkIsMetal = !input.invert;
+  const handle = layout ? Math.max(layout.width, layout.height) / 70 : 0;
+  const corners = layout
+    ? [
+        [layout.x, layout.y],
+        [layout.x + layout.imageWidth, layout.y],
+        [layout.x, layout.y + layout.imageHeight],
+        [layout.x + layout.imageWidth, layout.y + layout.imageHeight],
+      ]
+    : [];
   return (
     <dialog
       ref={dialog}
@@ -99,14 +142,15 @@ export default function ImportFramingDialog({
         }}
       >
         <header>
-          <h2 id="framing-title">Cadrer l’image</h2>
-          <IconButton icon="close" label="Fermer le cadrage" disabled={locked} onClick={onClose} />
+          <h2 id="framing-title">Placer le motif sur la plaque</h2>
+          <IconButton icon="close" label="Fermer le placement" disabled={locked} onClick={onClose} />
         </header>
         <div className="framing-modes" role="group" aria-label="Choix de cadrage">
           {(
             [
+              ['place', 'move', 'Placer'],
               ['crop', 'crop', 'Recadrer'],
-              ['pad', 'border', 'Marges vides'],
+              ['pad', 'border', 'Marges'],
               ['adapt', 'format', 'Adapter le format'],
             ] as const
           ).map(([mode, icon, label]) => (
@@ -125,28 +169,48 @@ export default function ImportFramingDialog({
             </button>
           ))}
         </div>
+        <div className="framing-role" role="radiogroup" aria-label="Rôle du motif">
+          {(
+            [
+              ['cut', 'Évider le motif dans la plaque'],
+              ['metal', 'Garder le motif en métal'],
+            ] as const
+          ).map(([role, label]) => (
+            <label key={role}>
+              <input
+                type="radio"
+                name={ids + 'role'}
+                checked={(options.motif ?? 'metal') === role}
+                disabled={locked}
+                onChange={() => setOptions((current) => ({ ...current, motif: role }))}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
         <div className="framing-body">
-          <section className="framing-preview" aria-label="Aperçu du cadrage">
+          <section className="framing-preview" aria-label="Aperçu du placement">
             {layout ? (
               <svg
                 ref={svg}
                 viewBox={`${-layout.width * 0.05} ${-layout.height * 0.05} ${layout.width * 1.1} ${layout.height * 1.1}`}
                 tabIndex={0}
                 role="img"
-                aria-label="Image dans le format choisi. Glissez ou utilisez les flèches pour la déplacer."
-                style={{ touchAction: 'none' }}
-                onPointerDown={(event) => {
-                  if (locked || options.mode === 'adapt' || event.button !== 0 || !event.isPrimary) return;
-                  const p = point(event.clientX, event.clientY);
-                  if (!p) return;
-                  event.currentTarget.setPointerCapture(event.pointerId);
-                  drag.current = { id: event.pointerId, ...p, options: { ...options }, layout };
-                }}
+                aria-label="Motif sur la plaque. Glissez pour le déplacer, tirez un coin pour changer sa taille ; flèches pour déplacer, + et − pour la taille."
+                onPointerDown={(event) => startGesture(event, false)}
                 onPointerMove={(event) => {
                   const start = drag.current,
                     p = point(event.clientX, event.clientY);
                   if (!start || !p || locked || event.pointerId !== start.id) return;
-                  setOptions(moveFraming(start.options, p.x - start.x, p.y - start.y, start.layout));
+                  if (start.resize) {
+                    const cx = start.layout.x + start.layout.imageWidth / 2,
+                      cy = start.layout.y + start.layout.imageHeight / 2;
+                    const half = Math.max(
+                      Math.abs(p.x - cx),
+                      (Math.abs(p.y - cy) * start.layout.imageWidth) / start.layout.imageHeight,
+                    );
+                    setOptions(resizePlacement(start.options, half * 2, start.layout));
+                  } else setOptions(moveFraming(start.options, p.x - start.x, p.y - start.y, start.layout));
                 }}
                 onPointerUp={() => {
                   drag.current = null;
@@ -159,6 +223,12 @@ export default function ImportFramingDialog({
                 }}
                 onKeyDown={(event) => {
                   if (locked) return;
+                  if (placing && (event.key === '+' || event.key === '-' || event.key === '=')) {
+                    event.preventDefault();
+                    const factor = event.key === '-' ? 1 / 1.05 : 1.05;
+                    setOptions((current) => resizePlacement(current, layout.imageWidth * factor, layout));
+                    return;
+                  }
                   const vectors: Record<string, number[]> = {
                     ArrowLeft: [-1, 0],
                     ArrowRight: [1, 0],
@@ -176,6 +246,28 @@ export default function ImportFramingDialog({
                   <clipPath id={clip}>
                     <rect width={layout.width} height={layout.height} />
                   </clipPath>
+                  <filter id={metalFilter} colorInterpolationFilters="sRGB">
+                    <feColorMatrix type="matrix" values="-1 0 0 0 1 0 -1 0 0 1 0 0 -1 0 1 0 0 0 1 0" />
+                  </filter>
+                  <mask
+                    id={plateMask}
+                    maskUnits="userSpaceOnUse"
+                    x={0}
+                    y={0}
+                    width={layout.width}
+                    height={layout.height}
+                  >
+                    <rect width={layout.width} height={layout.height} fill={cut ? 'white' : 'black'} />
+                    <image
+                      href={input.image}
+                      x={layout.x}
+                      y={layout.y}
+                      width={layout.imageWidth}
+                      height={layout.imageHeight}
+                      preserveAspectRatio="none"
+                      filter={cut === darkIsMetal ? undefined : `url(#${metalFilter})`}
+                    />
+                  </mask>
                 </defs>
                 <image
                   href={input.image}
@@ -183,19 +275,16 @@ export default function ImportFramingDialog({
                   y={layout.y}
                   width={layout.imageWidth}
                   height={layout.imageHeight}
-                  preserveAspectRatio="xMidYMid meet"
-                  opacity=".18"
+                  preserveAspectRatio="none"
+                  opacity=".15"
                 />
-                <rect width={layout.width} height={layout.height} fill="white" />
+                <rect width={layout.width} height={layout.height} className="framing-plate" />
                 <g clipPath={`url(#${clip})`}>
-                  <image
-                    href={input.image}
-                    x={layout.x}
-                    y={layout.y}
-                    width={layout.imageWidth}
-                    height={layout.imageHeight}
-                    preserveAspectRatio="xMidYMid meet"
-                    style={{ filter: input.invert ? 'invert(1)' : undefined }}
+                  <rect
+                    width={layout.width}
+                    height={layout.height}
+                    className="framing-metal"
+                    mask={`url(#${plateMask})`}
                   />
                 </g>
                 {Array.from({ length: target.panels - 1 }, (_, i) => (
@@ -204,111 +293,190 @@ export default function ImportFramingDialog({
                     x={(i + 1) * target.panel_width_mm + i * target.gap_mm}
                     width={target.gap_mm}
                     height={layout.height}
-                    fill="#d68b48"
-                    fillOpacity=".45"
+                    className="framing-gap"
                   />
                 ))}
                 <rect
                   width={layout.width}
                   height={layout.height}
                   fill="none"
-                  stroke="#cd7d38"
+                  className="framing-outline"
                   strokeWidth={Math.max(layout.width, layout.height) / 300}
                 />
+                {placing && (
+                  <g className="framing-selection">
+                    <rect
+                      x={layout.x}
+                      y={layout.y}
+                      width={layout.imageWidth}
+                      height={layout.imageHeight}
+                      fill="none"
+                      strokeWidth={handle / 4}
+                      strokeDasharray={`${handle} ${handle / 2}`}
+                    />
+                    {corners.map(([x, y], i) => (
+                      <rect
+                        key={i}
+                        className="framing-handle"
+                        x={x - handle / 2}
+                        y={y - handle / 2}
+                        width={handle}
+                        height={handle}
+                        strokeWidth={handle / 6}
+                        onPointerDown={(event) => startGesture(event, true)}
+                      />
+                    ))}
+                  </g>
+                )}
               </svg>
             ) : (
-              <p role="status">Complétez les dimensions pour voir le cadrage.</p>
+              <p role="status">
+                {options.mode === 'place'
+                  ? 'Le motif est hors de la plaque. Cliquez sur Ajuster.'
+                  : 'Complétez les dimensions pour voir le cadrage.'}
+              </p>
             )}
             {layout && (
               <p>
                 {options.mode === 'adapt'
-                  ? 'Le format suit les proportions de l’image.'
-                  : 'Glissez l’image • flèches pour déplacer.'}
+                  ? 'Le format suit les proportions du motif.'
+                  : placing
+                    ? 'Glissez le motif • tirez un coin pour la taille • flèches, + et −.'
+                    : 'Glissez le motif • flèches pour déplacer.'}
               </p>
             )}
-            <span className="helper">Aperçu de l’image source ; les contours seront contrôlés après application.</span>
           </section>
-          <fieldset disabled={locked} className="framing-controls">
-            <legend>Format en mm</legend>
-            <div className="form-pair">
-              <Field
-                label="Largeur / panneau"
-                value={size.panel_width_mm}
-                unit="mm"
-                min={1}
-                required
-                onChange={(value) => setSize((current) => ({ ...current, panel_width_mm: value }))}
-              />
-              {options.mode === 'adapt' ? (
-                <label className="field">
-                  <span>Hauteur adaptée</span>
-                  <output>
-                    {Number.isFinite(target.panel_height_mm)
-                      ? target.panel_height_mm.toLocaleString('fr-FR', { maximumFractionDigits: 2 })
-                      : '—'}{' '}
-                    mm
-                  </output>
-                </label>
-              ) : (
+          <div className="framing-side">
+            <fieldset disabled={locked} className="framing-controls">
+              <legend>Plaques en mm</legend>
+              <div className="form-pair">
                 <Field
-                  label="Hauteur"
-                  value={size.panel_height_mm}
+                  label="Largeur / panneau"
+                  value={size.panel_width_mm}
                   unit="mm"
                   min={1}
                   required
-                  onChange={(value) => setSize((current) => ({ ...current, panel_height_mm: value }))}
+                  onChange={(value) => setSize((current) => ({ ...current, panel_width_mm: value }))}
                 />
+                {options.mode === 'adapt' ? (
+                  <label className="field">
+                    <span>Hauteur adaptée</span>
+                    <output>{mm(target.panel_height_mm)} mm</output>
+                  </label>
+                ) : (
+                  <Field
+                    label="Hauteur"
+                    value={size.panel_height_mm}
+                    unit="mm"
+                    min={1}
+                    required
+                    onChange={(value) => setSize((current) => ({ ...current, panel_height_mm: value }))}
+                  />
+                )}
+              </div>
+              <div className="form-pair">
+                <label className="field">
+                  <span>Panneaux</span>
+                  <select
+                    value={size.panels}
+                    onChange={(event) => setSize((current) => ({ ...current, panels: Number(event.target.value) }))}
+                  >
+                    {[1, 2, 3].map((n) => (
+                      <option key={n}>{n}</option>
+                    ))}
+                  </select>
+                </label>
+                <Field
+                  label="Intervalle"
+                  value={size.gap_mm}
+                  unit="mm"
+                  min={0}
+                  required
+                  onChange={(value) => setSize((current) => ({ ...current, gap_mm: value }))}
+                />
+              </div>
+              {placing && (
+                <>
+                  <div className="framing-actions">
+                    <button type="button" onClick={() => setOptions((current) => fitPlacement(current))}>
+                      <ActionIcon name="fit" />
+                      Ajuster
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOptions((current) => fillPlacement(current, input.width, input.height, target))}
+                    >
+                      <ActionIcon name="fill" />
+                      Remplir
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOptions((current) => ({ ...current, position_x: 0.5, position_y: 0.5 }))}
+                    >
+                      <ActionIcon name="frame" />
+                      Centrer
+                    </button>
+                  </div>
+                  {layout && (
+                    <>
+                      <div className="form-pair">
+                        <Field
+                          label="X (bord gauche)"
+                          value={Math.round(layout.x * 10) / 10}
+                          unit="mm"
+                          onChange={(value) => setOptions((current) => placeAt(current, value, layout.y, layout))}
+                        />
+                        <Field
+                          label="Y (bord haut)"
+                          value={Math.round(layout.y * 10) / 10}
+                          unit="mm"
+                          onChange={(value) => setOptions((current) => placeAt(current, layout.x, value, layout))}
+                        />
+                      </div>
+                      <div className="form-pair">
+                        <Field
+                          label="Largeur du motif"
+                          value={Math.round(layout.imageWidth * 10) / 10}
+                          unit="mm"
+                          min={1}
+                          onChange={(value) => setOptions((current) => resizePlacement(current, value, layout))}
+                        />
+                        <label className="field">
+                          <span>Hauteur du motif</span>
+                          <output>{mm(layout.imageHeight)} mm</output>
+                        </label>
+                      </div>
+                    </>
+                  )}
+                </>
               )}
-            </div>
-            <div className="form-pair">
-              <label className="field">
-                <span>Panneaux</span>
-                <select
-                  value={size.panels}
-                  onChange={(event) => setSize((current) => ({ ...current, panels: Number(event.target.value) }))}
-                >
-                  {[1, 2, 3].map((n) => (
-                    <option key={n}>{n}</option>
-                  ))}
-                </select>
-              </label>
-              <Field
-                label="Intervalle"
-                value={size.gap_mm}
-                unit="mm"
-                min={0}
-                required
-                onChange={(value) => setSize((current) => ({ ...current, gap_mm: value }))}
-              />
-            </div>
-            {options.mode === 'crop' && (
-              <label className="field">
-                <span>Zoom · {Math.round(options.zoom * 100)} %</span>
-                <input
-                  type="range"
-                  min="1"
-                  max="10"
-                  step=".05"
-                  value={options.zoom}
-                  onChange={(event) => setOptions((current) => ({ ...current, zoom: Number(event.target.value) }))}
-                />
-              </label>
-            )}
-            {options.mode === 'pad' && (
-              <label className="field">
-                <span>Marges · {Math.round(options.margin * 100)} %</span>
-                <input
-                  type="range"
-                  min="0"
-                  max=".45"
-                  step=".01"
-                  value={options.margin}
-                  onChange={(event) => setOptions((current) => ({ ...current, margin: Number(event.target.value) }))}
-                />
-              </label>
-            )}
-            {options.mode !== 'adapt' && (
-              <>
+              {options.mode === 'crop' && (
+                <label className="field">
+                  <span>Zoom · {Math.round(options.zoom * 100)} %</span>
+                  <input
+                    type="range"
+                    min="1"
+                    max="10"
+                    step=".05"
+                    value={options.zoom}
+                    onChange={(event) => setOptions((current) => ({ ...current, zoom: Number(event.target.value) }))}
+                  />
+                </label>
+              )}
+              {options.mode === 'pad' && (
+                <label className="field">
+                  <span>Marges · {Math.round(options.margin * 100)} %</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max=".45"
+                    step=".01"
+                    value={options.margin}
+                    onChange={(event) => setOptions((current) => ({ ...current, margin: Number(event.target.value) }))}
+                  />
+                </label>
+              )}
+              {(options.mode === 'crop' || options.mode === 'pad') && (
                 <button
                   type="button"
                   onClick={() => setOptions((current) => ({ ...current, position_x: 0.5, position_y: 0.5 }))}
@@ -316,42 +484,20 @@ export default function ImportFramingDialog({
                   <ActionIcon name="frame" />
                   Centrer
                 </button>
-                <details>
-                  <summary>Position précise</summary>
-                  <Field
-                    label="Position horizontale"
-                    value={options.position_x * 100}
-                    unit="%"
-                    min={0}
-                    onChange={(value) =>
-                      setOptions((current) => ({ ...current, position_x: Math.max(0, Math.min(1, value / 100)) }))
-                    }
-                  />
-                  <Field
-                    label="Position verticale"
-                    value={options.position_y * 100}
-                    unit="%"
-                    min={0}
-                    onChange={(value) =>
-                      setOptions((current) => ({ ...current, position_y: Math.max(0, Math.min(1, value / 100)) }))
-                    }
-                  />
-                </details>
-              </>
-            )}
-            <p className="helper">
-              {options.mode === 'pad'
-                ? 'Les marges sont du vide, sans ajout de métal.'
-                : !layout
-                  ? 'Le cadrage reste à compléter.'
+              )}
+              <p className="helper">
+                {!layout
+                  ? 'Le placement reste à compléter.'
                   : layout.clipped
-                    ? 'Ce cadrage retire une partie de l’image.'
-                    : 'L’image reste entière.'}{' '}
-              L’original est conservé.
-            </p>
-          </fieldset>
+                    ? 'Une partie du motif dépasse : elle sera coupée au bord de la plaque.'
+                    : 'Le motif reste entier.'}{' '}
+                {cut ? 'Le motif sera découpé dans la plaque.' : 'Hors du motif, la plaque reste vide.'} L’original est
+                conservé.
+              </p>
+            </fieldset>
+          </div>
         </div>
-        {changed && <p role="alert">Le projet a changé. Fermez et rouvrez le cadrage.</p>}
+        {changed && <p role="alert">Le projet a changé. Fermez et rouvrez le placement.</p>}
         {error && <IssueNotice alert issue={operationIssue(error)} />}
         <footer>
           <button type="button" disabled={locked} onClick={onClose}>

@@ -190,3 +190,47 @@ def test_new_layout_invalidates_old_analysis_and_recoverable_draft_base(tmp_path
     assert second["project"]["active_revision"] == analyzed["project"]["active_revision"]
     with pytest.raises(InputError, match="Analyser"):
         projects.active(*projects.load(root))
+
+
+def logo(tmp_path):
+    path = tmp_path / "logo.svg"
+    path.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="256px" height="256px" viewBox="10 10 256 256">'
+        '<path d="M10 10H266V266H10Z M60 60V216H216V60Z" fill-rule="evenodd"/></svg>'
+    )
+    return path
+
+
+@pytest.mark.parametrize("motif", ["metal", "cut"])
+def test_svg_with_other_proportions_is_placed_freely_on_the_plate(tmp_path, motif):
+    source = logo(tmp_path)
+    root = tmp_path / "project"
+    created = projects.new_project(root, source)
+    assert created["original_image"].startswith("data:image/svg+xml;base64,")
+    plate = {"panel_width_mm": 900, "panel_height_mm": 1800, "panels": 1, "gap_mm": 0}
+    apply(root, created, "place", plate, position_x=0.5, position_y=0.25, zoom=0.5, motif=motif)
+    current = projects.analyze_project(root)
+    contract = current["source_import"]["contract"]
+    side = 900 * 0.5
+    assert contract["framing"]["source_bounds_mm"] == pytest.approx([225, 450 - side / 2, 675, 450 + side / 2])
+    assert contract["framing"]["margin_fill"] == ("metal" if motif == "cut" else "void")
+    scale = side / 256
+    assert contract["physical_mapping"]["matrix"] == pytest.approx([scale, 0, 0, scale, 225 - 10 * scale, 225 - 10 * scale])
+    ring = side**2 - (156 * scale) ** 2
+    expected = 900 * 1800 - ring if motif == "cut" else ring
+    assert current["panels"][0]["metrics"]["metal_area_mm2"] == pytest.approx(expected, rel=1e-6)
+    assert current["source_import"]["state"] == "current"
+
+
+def test_placed_motif_is_clipped_at_the_plate_edge_and_invalid_placements_are_refused():
+    info = {"status": "known", "format": "svg", "units": "svg_user_unit", "width": 100, "height": 50,
+            "viewport": [0, 0, 100, 50]}
+    settings = Settings(panel_width_mm=200, panel_height_mm=200, panels=1, gap_mm=0)
+    framing = {"schema_version": 1, "source_sha256": "a" * 64,
+               "options": asdict(Framing("place", 1, 0.5, 1, motif="metal"))}
+    framed = mapping(info, settings, framing)
+    assert framed["framing"]["clipped"] is True
+    assert transform(box(0, 0, 100, 50), framed, settings).bounds == pytest.approx((100, 50, 200, 150))
+    for options in ({"mode": "place", "zoom": 0.01}, {"mode": "place", "margin": 0.1}, {"mode": "crop", "motif": "hole"}):
+        with pytest.raises(InputError):
+            Framing(**options)
