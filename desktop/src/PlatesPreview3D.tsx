@@ -15,7 +15,6 @@ import {
 import './platesPreview.css';
 
 const MM = 1 / 1000;
-const CORTEN = '#8b4a26';
 
 type Stage = {
   renderer: THREE.WebGLRenderer;
@@ -83,6 +82,7 @@ function clearPlates(group: THREE.Group) {
 
 function buildPlates(stage: Stage, config: PlatesConfig, alpha: HTMLCanvasElement | null, outline: boolean) {
   clearPlates(stage.plates);
+  const corten = getComputedStyle(document.documentElement).getPropertyValue('--corten').trim();
   const total = compositionWidth(config);
   const w = config.panel_width_mm * MM,
     h = config.panel_height_mm * MM,
@@ -96,7 +96,7 @@ function buildPlates(stage: Stage, config: PlatesConfig, alpha: HTMLCanvasElemen
       map.offset.set(offset / total, 0);
     }
     const material = new THREE.MeshStandardMaterial({
-      color: CORTEN,
+      color: corten,
       roughness: 0.82,
       metalness: 0.25,
       side: THREE.DoubleSide,

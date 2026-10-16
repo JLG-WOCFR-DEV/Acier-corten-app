@@ -5,9 +5,9 @@
   gap: 0.35rem;
   margin: 0;
   min-height: 14rem;
-  border: 1px solid var(--border, #d6cfc6);
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
-  background: linear-gradient(#f4f1ec, #e6e0d8);
+  background: linear-gradient(var(--plates-preview-top), var(--plates-preview-bottom));
   overflow: hidden;
 }
 .plates-preview.is-compact {
@@ -36,11 +36,5 @@
 .plates-preview figcaption {
   padding: 0 0.6rem 0.45rem;
   font-size: 0.82em;
-  color: #3a332d;
-}
-[data-theme='dark'] .plates-preview {
-  background: linear-gradient(#2c2925, #1f1d1a);
-}
-[data-theme='dark'] .plates-preview figcaption {
-  color: #e8e0d6;
+  color: var(--plates-preview-caption);
 }

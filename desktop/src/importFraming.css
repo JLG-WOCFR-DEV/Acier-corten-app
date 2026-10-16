@@ -10,7 +10,7 @@
   overflow: auto;
 }
 .import-framing-dialog::backdrop {
-  background: rgb(0 0 0 / 65%);
+  background: var(--framing-backdrop);
 }
 .import-framing-dialog header,
 .import-framing-dialog footer {
@@ -73,21 +73,21 @@
   margin: 0.4rem 0 0.6rem;
 }
 .framing-plate {
-  fill: #ece7e0;
+  fill: var(--plate-paper);
   stroke: none;
 }
 .framing-metal {
-  fill: #9a552d;
+  fill: var(--plate-metal);
 }
 .framing-gap {
-  fill: var(--surface, #fff);
+  fill: var(--plate-gap);
   fill-opacity: 0.85;
 }
 .framing-selection rect {
-  stroke: var(--action, #2f6db5);
+  stroke: var(--selection);
 }
 .framing-handle {
-  fill: var(--surface-raised, #fff);
+  fill: var(--plate-handle);
   cursor: nwse-resize;
 }
 .framing-preview {
