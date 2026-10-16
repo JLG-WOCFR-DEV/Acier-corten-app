@@ -4,11 +4,14 @@ import {fileURLToPath} from 'node:url';
 
 // Budgets in KiB after minification, set from the 14 October build plus a small margin.
 // Lower them when a chunk shrinks; raising one requires a documented reason.
+// 16 October: three moved from metalRendering to its own `three` chunk and React from jsx-runtime to
+// motifProperties when a second lazy 3D view (PlatesPreview3D) was added; the total budget is unchanged.
 const budgets = [
   ['main', 520],
-  ['metalRendering', 640],
-  ['motifProperties', 420],
-  ['jsx-runtime', 110],
+  ['three', 600],
+  ['metalRendering', 20],
+  ['motifProperties', 500],
+  ['jsx-runtime', 20],
   ['WorkshopBending', 70],
   ['Plate3D', 40],
 ];

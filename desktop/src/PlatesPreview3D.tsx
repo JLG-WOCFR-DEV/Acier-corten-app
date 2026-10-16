@@ -1,0 +1,260 @@
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {
+  canvasSize,
+  compositionWidth,
+  darkIsOpaque,
+  motifKey as identity,
+  panelOffsets,
+  summary,
+  validPlates,
+  type PlatesConfig,
+  type PlatesMotif,
+} from './platesPreview';
+import './platesPreview.css';
+
+const MM = 1 / 1000;
+const CORTEN = '#8b4a26';
+
+type Stage = {
+  renderer: THREE.WebGLRenderer;
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  controls: OrbitControls;
+  plates: THREE.Group;
+  render: () => void;
+};
+
+async function loadImage(href: string) {
+  const image = new Image();
+  image.decoding = 'async';
+  image.src = href;
+  await image.decode();
+  return image;
+}
+
+/** Opaque where there is metal, on the whole composition; `null` when the drawing cannot be read. */
+async function alphaCanvas(config: PlatesConfig, motif: PlatesMotif) {
+  if (!motif) return null;
+  const width = compositionWidth(config),
+    height = config.panel_height_mm;
+  const size = canvasSize(width, height);
+  const canvas = document.createElement('canvas');
+  canvas.width = size.width;
+  canvas.height = size.height;
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  const k = size.width / width;
+  context.fillStyle = 'white';
+  context.fillRect(0, 0, size.width, size.height);
+  if (motif.kind === 'composition') {
+    const image = await loadImage(motif.href);
+    context.drawImage(image, motif.x * k, motif.y * k, motif.width * k, motif.height * k);
+  } else {
+    const offsets = panelOffsets(config);
+    const images = await Promise.all(motif.hrefs.map(loadImage));
+    images.forEach((image, i) => {
+      if (i < offsets.length)
+        context.drawImage(image, offsets[i] * k, 0, config.panel_width_mm * k, config.panel_height_mm * k);
+    });
+  }
+  if (darkIsOpaque(motif)) {
+    context.globalCompositeOperation = 'difference';
+    context.fillStyle = 'white';
+    context.fillRect(0, 0, size.width, size.height);
+  }
+  return canvas;
+}
+
+function clearPlates(group: THREE.Group) {
+  for (const child of [...group.children]) {
+    group.remove(child);
+    child.traverse((node) => {
+      if (node instanceof THREE.Mesh || node instanceof THREE.LineSegments) {
+        node.geometry.dispose();
+        const material = node.material as THREE.Material & { alphaMap?: THREE.Texture | null };
+        material.alphaMap?.dispose();
+        material.dispose();
+      }
+    });
+  }
+}
+
+function buildPlates(stage: Stage, config: PlatesConfig, alpha: HTMLCanvasElement | null, outline: boolean) {
+  clearPlates(stage.plates);
+  const total = compositionWidth(config);
+  const w = config.panel_width_mm * MM,
+    h = config.panel_height_mm * MM,
+    t = Math.max(config.thickness_mm, 1) * MM;
+  panelOffsets(config).forEach((offset) => {
+    let map: THREE.Texture | null = null;
+    if (alpha) {
+      map = new THREE.CanvasTexture(alpha);
+      map.colorSpace = THREE.NoColorSpace;
+      map.repeat.set(config.panel_width_mm / total, 1);
+      map.offset.set(offset / total, 0);
+    }
+    const material = new THREE.MeshStandardMaterial({
+      color: CORTEN,
+      roughness: 0.82,
+      metalness: 0.25,
+      side: THREE.DoubleSide,
+      alphaMap: map,
+      alphaTest: map ? 0.5 : 0,
+    });
+    const panel = new THREE.Group();
+    for (const z of [t / 2, -t / 2]) {
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material.clone());
+      face.position.z = z;
+      panel.add(face);
+    }
+    material.dispose();
+    if (outline) {
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, t)),
+        new THREE.LineBasicMaterial({ color: '#5a2c14' }),
+      );
+      panel.add(edges);
+    }
+    panel.position.set((offset + config.panel_width_mm / 2 - total / 2) * MM, h / 2, 0);
+    stage.plates.add(panel);
+  });
+}
+
+function frame(stage: Stage, config: PlatesConfig) {
+  const width = compositionWidth(config) * MM,
+    height = config.panel_height_mm * MM;
+  const fov = THREE.MathUtils.degToRad(stage.camera.fov);
+  const fit = Math.max(height, width / Math.max(stage.camera.aspect, 0.1)) / (2 * Math.tan(fov / 2));
+  const distance = fit * 1.35;
+  stage.controls.target.set(0, height / 2, 0);
+  stage.camera.position.set(distance * 0.42, height * 0.62, distance * 0.9);
+  stage.camera.near = distance / 100;
+  stage.camera.far = distance * 20;
+  stage.camera.updateProjectionMatrix();
+  stage.controls.update();
+}
+
+export default function PlatesPreview3D({
+  config,
+  motif,
+  compact = false,
+}: {
+  config: PlatesConfig;
+  motif: PlatesMotif;
+  compact?: boolean;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  const stage = useRef<Stage | null>(null);
+  const [failure, setFailure] = useState('');
+  const [unreadable, setUnreadable] = useState(false);
+  const valid = validPlates(config);
+
+  useEffect(() => {
+    const element = host.current;
+    if (!element) return;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      setFailure('Aperçu 3D indisponible sur cet affichage.');
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    element.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight('#fff7ea', '#5b5048', 1.6));
+    const sun = new THREE.DirectionalLight('#ffffff', 2.2);
+    sun.position.set(2, 4, 5);
+    scene.add(sun);
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(30, 48),
+      new THREE.MeshStandardMaterial({ color: '#c9c2b8', roughness: 1 }),
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.001;
+    scene.add(ground);
+    const plates = new THREE.Group();
+    scene.add(plates);
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = false;
+    controls.maxPolarAngle = Math.PI / 2 - 0.02;
+    const render = () => renderer.render(scene, camera);
+    controls.addEventListener('change', render);
+    const current: Stage = { renderer, scene, camera, controls, plates, render };
+    stage.current = current;
+    const resize = () => {
+      const { width, height } = element.getBoundingClientRect();
+      if (width < 1 || height < 1) return;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      render();
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(element);
+    resize();
+    return () => {
+      observer.disconnect();
+      controls.removeEventListener('change', render);
+      controls.dispose();
+      clearPlates(plates);
+      ground.geometry.dispose();
+      (ground.material as THREE.Material).dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
+      stage.current = null;
+    };
+  }, []);
+
+  const sizeKey = [config.panels, config.panel_width_mm, config.panel_height_mm, config.gap_mm].join('|');
+  useEffect(() => {
+    const current = stage.current;
+    if (!current || !valid) return;
+    frame(current, config);
+    current.render();
+    // Only a change of overall size moves the camera; motif changes keep the user's viewpoint.
+  }, [sizeKey, valid]);
+
+  const motifKey = identity(motif);
+  useEffect(() => {
+    const current = stage.current;
+    if (!current || !valid) return;
+    let cancelled = false;
+    const outline = !motif || (motif.kind === 'composition' && motif.motif === 'cut');
+    buildPlates(current, config, null, outline);
+    current.render();
+    alphaCanvas(config, motif)
+      .then((alpha) => {
+        if (cancelled || !alpha) return;
+        buildPlates(current, config, alpha, outline);
+        current.render();
+        setUnreadable(false);
+      })
+      .catch(() => {
+        if (!cancelled) setUnreadable(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [motifKey, sizeKey, config.thickness_mm, valid]);
+
+  return (
+    <figure className={'plates-preview' + (compact ? ' is-compact' : '')} aria-label="Aperçu 3D des plaques">
+      <div ref={host} className="plates-preview-canvas" />
+      {(failure || !valid) && (
+        <p className="plates-preview-notice" role="status">
+          {failure || 'Complétez les dimensions pour voir les plaques.'}
+        </p>
+      )}
+      <figcaption>
+        {valid ? summary(config) : 'Dimensions à compléter'}
+        {unreadable && ' · motif non affichable en 3D'}
+        <span className="helper"> · Aperçu indicatif, glisser pour tourner</span>
+      </figcaption>
+    </figure>
+  );
+}

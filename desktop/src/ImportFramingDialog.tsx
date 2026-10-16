@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 import { ActionIcon, IconButton } from './ActionIcon';
 import Field from './workbench/Field';
 import IssueNotice from './IssueNotice';
@@ -19,6 +19,7 @@ import {
   type FramingOptions,
 } from './importFraming';
 import './importFraming.css';
+const PlatesPreview3D = lazy(() => import('./PlatesPreview3D'));
 
 type Input = { width: number; height: number; image: string; invert: boolean; kind?: 'svg' | 'raster' };
 type Base = { path: string; updated_utc: string; source_sha256: string };
@@ -45,6 +46,7 @@ export default function ImportFramingDialog({
   input,
   base,
   dimensions,
+  thickness,
   saved,
   busy,
   error,
@@ -54,6 +56,7 @@ export default function ImportFramingDialog({
   input: Input;
   base: Base;
   dimensions: FrameDimensions;
+  thickness: number;
   saved?: FramingOptions;
   busy: boolean;
   error: string;
@@ -347,6 +350,26 @@ export default function ImportFramingDialog({
             )}
           </section>
           <div className="framing-side">
+            <Suspense fallback={<div className="plates-preview is-compact" />}>
+              <PlatesPreview3D
+                compact
+                config={{ ...target, thickness_mm: thickness }}
+                motif={
+                  layout
+                    ? {
+                        kind: 'composition',
+                        href: input.image,
+                        x: layout.x,
+                        y: layout.y,
+                        width: layout.imageWidth,
+                        height: layout.imageHeight,
+                        motif: options.motif ?? 'metal',
+                        invert: input.invert,
+                      }
+                    : null
+                }
+              />
+            </Suspense>
             <fieldset disabled={locked} className="framing-controls">
               <legend>Plaques en mm</legend>
               <div className="form-pair">

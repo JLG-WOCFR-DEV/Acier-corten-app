@@ -82,6 +82,15 @@ data = {
     "snapshot": records[0]["response"],
 }
 if len(sys.argv) > 1:
-    Path(sys.argv[1]).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    browser = {
+        "scope": data["scope"],
+        "snapshot": data["snapshot"],
+        "svg_snapshot": next(
+            row["response"] for row in records
+            if row["request"]["operation"] == "new_project"
+            and row["response"].get("input_metadata", {}).get("format") == "svg"
+        ),
+    }
+    Path(sys.argv[1]).write_text(json.dumps(browser, ensure_ascii=False, indent=2) + "\n")
 else:
     print(json.dumps(data, ensure_ascii=False))

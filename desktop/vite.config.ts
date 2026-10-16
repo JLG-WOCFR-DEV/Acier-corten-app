@@ -12,6 +12,10 @@ export default defineConfig({
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         probe: fileURLToPath(new URL('./probe.html', import.meta.url)),
       },
+      output: {
+        // three is shared by several lazy views; a named chunk keeps its budget stable.
+        codeSplitting: {groups: [{name: (id: string) => (/[\\/]node_modules[\\/]three[\\/]/.test(id) ? 'three' : null)}]},
+      },
     },
   },
   server: {port: 5173, strictPort: true, host: '127.0.0.1'},

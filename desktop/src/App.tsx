@@ -68,7 +68,7 @@ import { proposalMatches } from './correctionGesture';
 import CommandPalette from './CommandPalette';
 import LibraryView, { type Draft, type LibrarySession, initialLibrarySession } from './views/LibraryView';
 
-import { motifCatalog } from './motifLibrary';
+import { motifCatalog, motifImage } from './motifLibrary';
 import DebugPanel from './DebugPanel';
 import { recordDebug } from './debugLog';
 import { PANEL_BREAKPOINT, clampPanelWidth, fitPanelWidths, isTypingTarget, readPanelWidths } from './commands';
@@ -104,6 +104,8 @@ import ProjectVariantDialog from './ProjectVariantDialog';
 import ImportFramingDialog from './ImportFramingDialog';
 import ImportPreviewDialog from './ImportPreviewDialog';
 import { framingInput, type FramingOptions, type FrameDimensions } from './importFraming';
+import { overviewMotif, type PlatesConfig } from './platesPreview';
+import { svgImage } from './workbench/display';
 import WorkshopProfile from './WorkshopProfile';
 const WorkshopBending = lazy(() => import('./WorkshopBending'));
 import CuttingPromptWorkflow from './CuttingPromptWorkflow';
@@ -1027,6 +1029,24 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
           parsedIssue && isProportionRefusal(parsedIssue.message) ? parsedIssue.message : null,
         )
       : null;
+  const platesConfig: PlatesConfig | null = settings
+    ? {
+        panels: settings.panels,
+        panel_width_mm: settings.panel_width_mm,
+        panel_height_mm: settings.panel_height_mm,
+        gap_mm: settings.gap_mm,
+        thickness_mm: settings.thickness_mm,
+      }
+    : null;
+  const platesMotif = platesConfig
+    ? overviewMotif(
+        platesConfig,
+        unsaved ? { ...data, project: { ...data?.project, dirty: true } } : data,
+        activeFraming?.options,
+        svgImage,
+        catalogueSource ? motifImage(catalogueSource) : undefined,
+      )
+    : null;
   const savedProject = data?.project;
   const calculSummary = savedProject
     ? launchSummary({
@@ -2091,6 +2111,8 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
                 perform={perform}
                 setProposal={setProposal}
                 setShowProposal={setShowProposal}
+                platesConfig={platesConfig}
+                platesMotif={platesMotif}
               />
               {wideLayout && !shortWindow && (
                 <div
@@ -2182,6 +2204,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
         <ImportFramingDialog
           key={`${data.path}:${data.project.source.sha256}`}
           input={framingSource}
+          thickness={data.project.settings.thickness_mm}
           base={{ path: data.path, updated_utc: data.project.updated_utc, source_sha256: data.project.source.sha256 }}
           dimensions={{
             panel_width_mm: data.project.settings.panel_width_mm,
