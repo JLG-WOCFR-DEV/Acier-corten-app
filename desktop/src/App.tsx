@@ -16,7 +16,9 @@ import {
   saveDialog,
   runtimeIdentity,
   initialProject,
+  documentsDir,
 } from './services/desktopService';
+import { defaultProjectsPath, loadProjectsFolder, newProjectPath, saveProjectsFolder } from './projectsFolder';
 import { useWorker } from './hooks/useWorker';
 import { useProject } from './hooks/useProject';
 import { useDossierQuantity } from './hooks/useDossierQuantity';
@@ -158,6 +160,8 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     [data?.path],
   );
   const [correctionsOpen, setCorrectionsOpen] = useState(false);
+  const [projectsFolder, setProjectsFolder] = useState(() => loadProjectsFolder(preferencesStorage));
+  const defaultProjectsFolder = async () => defaultProjectsPath(await documentsDir());
   const [contourTolerance, setContourTolerance] = useState(0.05);
   const [correction, setCorrection] = useState('bridge'),
     [points, setPoints] = useState({ x: 40, y: 80, x2: 70, y2: 80, width: 8, radius: 30, amount: 3 });
@@ -562,15 +566,26 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
       filters: [{ name: 'Motif', extensions: ['svg', 'dxf', 'png', 'jpg', 'jpeg'] }],
     });
     if (typeof source !== 'string') return;
-    const parent = await open({
-      directory: true,
-      multiple: false,
-      title: 'Choisir le dossier parent du nouveau projet',
-    });
-    if (typeof parent !== 'string') return;
-    const name = 'Acier-Corten-' + new Date().toISOString().replace(/[:.]/g, '-');
-    const response = await perform({ operation: 'new_project', source, path: parent + '/' + name });
-    if (response) goStep('motif');
+    let parent: string;
+    try {
+      parent = projectsFolder || (await defaultProjectsFolder());
+    } catch (e) {
+      setError(String(e));
+      return;
+    }
+    const response = await perform({ operation: 'new_project', source, path: newProjectPath(parent, source) });
+    if (!response) return;
+    goStep('motif');
+  }
+  async function chooseProjectsFolder() {
+    const folder = await open({ directory: true, multiple: false, title: 'Dossier où ranger les nouveaux projets' });
+    if (typeof folder !== 'string') return;
+    setProjectsFolder(folder);
+    saveProjectsFolder(preferencesStorage, folder);
+  }
+  function resetProjectsFolder() {
+    setProjectsFolder('');
+    saveProjectsFolder(preferencesStorage, '');
   }
   async function showLibrary() {
     setMotifsOpen(true);
@@ -1670,6 +1685,23 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
                   <span>{entry.label}</span>
                 </DropdownMenuItem>
               ))}
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Nouveaux projets</DropdownMenuLabel>
+              <DropdownMenuItem disabled={!native || busy} onClick={() => void chooseProjectsFolder()}>
+                <div className="flex min-w-0 flex-col">
+                  <span>Choisir le dossier des projets…</span>
+                  <span className="text-xs text-muted-foreground">
+                    {projectsFolder || 'Documents/Acier Corten (par défaut)'}
+                  </span>
+                </div>
+              </DropdownMenuItem>
+              {projectsFolder && (
+                <DropdownMenuItem disabled={busy} onClick={resetProjectsFolder}>
+                  <span>Revenir au dossier par défaut</span>
+                </DropdownMenuItem>
+              )}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>

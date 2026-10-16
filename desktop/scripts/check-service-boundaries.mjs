@@ -6,7 +6,12 @@ import { SyntaxKind as K } from 'typescript/unstable/ast';
 
 const adapters = {
   'src/services/nativeWorker.ts': ['@tauri-apps/api/core', '@tauri-apps/api/event'],
-  'src/services/desktopService.ts': ['@tauri-apps/api/core', '@tauri-apps/api/webview', '@tauri-apps/plugin-dialog'],
+  'src/services/desktopService.ts': [
+    '@tauri-apps/api/core',
+    '@tauri-apps/api/webview',
+    '@tauri-apps/api/path',
+    '@tauri-apps/plugin-dialog',
+  ],
 };
 const capabilities = {
   fetch: ['src/services/demoResources.ts'],

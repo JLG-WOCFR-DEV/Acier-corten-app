@@ -119,3 +119,24 @@ test('aborted dialog scope rejects the frontend wait and cannot adopt a late nat
   resolve('/late/file');
   assert.equal(f.calls.length, 0);
 });
+
+test('Documents directory is decoded through Effect without invoking a folder dialog or retrying', async () => {
+  const f = fixture();
+  let calls = 0;
+  f.driver.documentsDir = async () => {
+    calls++;
+    return '/home/u/Documents';
+  };
+  assert.equal(await f.make().documentsDir(), '/home/u/Documents');
+  assert.equal(calls, 1);
+  assert.deepEqual(f.calls, []);
+  for (const value of ['', null, {}, 42]) {
+    f.driver.documentsDir = async () => value;
+    await assert.rejects(
+      f.make().documentsDir(),
+      (error) => error instanceof ApplicationServiceError && error.code === 'native_contract',
+    );
+  }
+  delete f.driver.documentsDir;
+  await assert.rejects(f.make().documentsDir(), ApplicationServiceError);
+});

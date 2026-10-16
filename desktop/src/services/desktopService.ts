@@ -2,6 +2,7 @@ import { Context, Effect, Layer, Schema } from 'effect';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
+import { documentDir } from '@tauri-apps/api/path';
 import { recordDebug } from '../debugLog.ts';
 import { ApplicationServiceError } from './applicationErrors.ts';
 import { natural, positive, text } from './contracts/primitives.ts';
@@ -42,6 +43,7 @@ export type DesktopDriver = {
   openReport: (path: string) => Promise<unknown>;
   viewerDiagnostic: (payload: Diagnostic) => Promise<unknown>;
   setZoom: (value: number) => Promise<unknown>;
+  documentsDir?: () => Promise<unknown>;
 };
 type Result<A> = Effect.Effect<A, ApplicationServiceError>;
 type Service = {
@@ -53,6 +55,7 @@ type Service = {
   openReport: (path: string) => Result<void>;
   viewerDiagnostic: (payload: unknown) => Result<void>;
   setZoom: (value: number) => Result<void>;
+  documentsDir: Result<string>;
 };
 export class DesktopService extends Context.Service<DesktopService, Service>()('acier/DesktopService') {}
 const failure = (operation: string, contract = false) =>
@@ -70,6 +73,7 @@ const failure = (operation: string, contract = false) =>
             initial_project: 'Projet de démarrage non confirmé.',
             viewer_diagnostic: 'Diagnostic graphique non confirmé.',
             webview_zoom: 'Zoom non modifié. Réessayez.',
+            documents_dir: 'Dossier Documents introuvable. Choisissez le dossier des projets dans Paramètres.',
             native_capability: 'Fonction native indisponible.',
           } as Record<string, string>
         )[operation] ?? 'Opération native non confirmée.'),
@@ -140,6 +144,9 @@ export function desktopLayer(driver: DesktopDriver) {
         );
         yield* decode(unit, yield* request('webview_zoom', () => driver.setZoom(input)), 'webview_zoom');
       }),
+    documentsDir: request('documents_dir', () =>
+      driver.documentsDir ? driver.documentsDir() : Promise.reject(new Error('unavailable')),
+    ).pipe(Effect.flatMap((value) => decode(text, value, 'documents_dir'))),
   });
 }
 /** Per-call Effect scope; no command is retried, including shell side effects. */
@@ -186,6 +193,7 @@ export function createDesktopServices(driver: DesktopDriver) {
     viewerDiagnostic: (payload: unknown) =>
       run(Effect.flatMap(DesktopService, (service) => service.viewerDiagnostic(payload))),
     setZoom: (value: number) => run(Effect.flatMap(DesktopService, (service) => service.setZoom(value))),
+    documentsDir: () => run(Effect.flatMap(DesktopService, (service) => service.documentsDir)),
   };
 }
 const filters = (options: Save) =>
@@ -199,6 +207,7 @@ const native = createDesktopServices({
   openReport: (path) => invoke('open_report', { path }),
   viewerDiagnostic: (payload) => invoke('viewer_diagnostic', { payload }),
   setZoom: (value) => getCurrentWebview().setZoom(value),
+  documentsDir: () => documentDir(),
 });
 export const isNativeDesktop = native.isNative;
 export const openDialog = native.open;
@@ -207,6 +216,7 @@ export const initialProject = native.initialProject;
 export const runtimeIdentity = native.runtimeIdentity;
 export const openReport = native.openReport;
 export const setWebviewZoom = native.setZoom;
+export const documentsDir = native.documentsDir;
 export function reportViewerDiagnostic(payload: unknown) {
   return native.viewerDiagnostic(payload).catch(() => recordDebug('error', 'Diagnostic graphique non confirmé.'));
 }

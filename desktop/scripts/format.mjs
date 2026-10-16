@@ -22,6 +22,7 @@ const files=[
  'src/DrawingCanvas.tsx','src/DrawingToolbar.tsx','src/drawingTools.ts','src/drawingTools.css','src/CorrectionOverlay.tsx','src/ActionIcon.tsx',
  'src/actionIcon.css','src/workbench.css','src/style.css','src/motifGallery.css',
  'src/services/contracts/sourceImport.ts','src/services/contracts/project.ts','src/services/contracts/mechanics.ts',
+ 'src/projectsFolder.ts','tests/projectsFolder.test.mjs','src/services/desktopService.ts','tests/desktopService.test.mjs',
  'src/ImportFramingDialog.tsx','src/importFraming.ts','src/importFraming.css','src/services/contracts/framing.ts',
  'src/services/contracts/requests.ts','src/services/contracts/responses.ts','src/configurationForm.ts',
  'src/services/contracts/rasterCleanup.ts','src/services/contracts/primitives.ts','tests/rasterCleanup.fixture.tsx',
