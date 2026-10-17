@@ -79,6 +79,24 @@ def flatten(segment, tolerance, depth=0):
     return flatten(left,tolerance,depth+1)[:-1]+flatten(right,tolerance,depth+1)
 
 
+def rounded_rect(x, y, w, h, rx, ry, tolerance):
+    radius = max(rx, ry)
+    step = 2*math.acos(max(-1, 1-min(tolerance/radius, 1)))
+    count = max(4, math.ceil((math.pi/2)/max(step, 1e-6)))
+    if count > 25000:
+        raise InputError("Rectangle arrondi trop complexe.")
+    points = []
+    for cx, cy, start in ((x+w-rx, y+ry, -math.pi/2), (x+w-rx, y+h-ry, 0),
+                          (x+rx, y+h-ry, math.pi/2), (x+rx, y+ry, math.pi)):
+        for i in range(count+1):
+            a = start + (math.pi/2)*i/count
+            points.append((cx+rx*math.cos(a), cy+ry*math.sin(a)))
+    region = Polygon(points).buffer(0)
+    if not region.is_valid or region.area <= 0:
+        raise InputError("Rectangle arrondi invalide.")
+    return region
+
+
 def shape(element, tolerance, fill_rule):
     tag = element.tag.rsplit("}",1)[-1]
     def val(key, default="0"):
@@ -88,12 +106,18 @@ def shape(element, tolerance, fill_rule):
             raise InputError(f"Attribut SVG invalide : {key}")
         return vals[0]
     if tag == "rect":
-        if val("rx") or val("ry"):
-            raise InputError("Convertir les rectangles arrondis en chemins avant import.")
         x,y,w,h = val("x"),val("y"),val("width"),val("height")
         if w <= 0 or h <= 0:
             raise InputError("Rectangle de taille nulle ou négative.")
-        return box(x,y,x+w,y+h)
+        # SVG 1.1: a missing radius takes the other one; both are clamped to half the side.
+        rx = val("rx") if element.get("rx") is not None else val("ry")
+        ry = val("ry") if element.get("ry") is not None else rx
+        if rx < 0 or ry < 0:
+            raise InputError("Rayon d'arrondi négatif.")
+        rx, ry = min(rx, w/2), min(ry, h/2)
+        if not rx or not ry:
+            return box(x,y,x+w,y+h)
+        return rounded_rect(x, y, w, h, rx, ry, tolerance)
     if tag in ("circle", "ellipse"):
         rx = val("r") if tag == "circle" else val("rx")
         ry = rx if tag == "circle" else val("ry")
@@ -147,63 +171,172 @@ def svg_viewport(root):
     return viewport
 
 
+SUPPORTED_STYLES = {"fill","fill-rule","stroke","stroke-width","stroke-opacity","opacity","fill-opacity",
+                    "display","visibility","color"}
+# Stroke cosmetics with no effect once a stroke is absent or ignored as a hairline.
+IGNORED_STYLES = {"stroke-miterlimit","stroke-linecap","stroke-linejoin","stroke-dasharray","stroke-dashoffset",
+                  "clip-rule","enable-background","isolation"}
+FORBIDDEN = {"script","foreignObject","animate","animateTransform","animateMotion","set"}
+CLASS_SELECTOR = re.compile(r"\.[A-Za-z_][\w-]*")
+
+
+def declarations(text, origin):
+    result = {}
+    for declaration in text.split(";"):
+        if declaration.strip():
+            key,sep,value = declaration.partition(":")
+            key,value = key.strip(),value.strip()
+            if not sep or key not in SUPPORTED_STYLES | IGNORED_STYLES:
+                raise InputError(f"Style non pris en charge ({origin}) : {key}")
+            if key in SUPPORTED_STYLES:
+                result[key] = value
+    return result
+
+
+def stylesheet(root):
+    """Class rules of embedded <style> elements, as exported by Illustrator or Figma.
+
+    Only plain class selectors are interpreted: any other selector could match
+    elements in ways this reader does not reproduce, so it is refused."""
+    rules = {}
+    for el in root.iter():
+        if el.tag.rsplit("}",1)[-1] != "style":
+            continue
+        if el.get("type", "text/css") != "text/css" or el.get("media"):
+            raise InputError("Feuille de style SVG non prise en charge.")
+        css = re.sub(r"/\*.*?\*/", "", el.text or "", flags=re.S)
+        position = 0
+        for match in re.finditer(r"([^{}]*)\{([^{}]*)\}", css):
+            if css[position:match.start()].strip():
+                raise InputError("Feuille de style SVG illisible.")
+            position = match.end()
+            selectors = [s.strip() for s in match[1].split(",")]
+            if not all(CLASS_SELECTOR.fullmatch(s) for s in selectors):
+                raise InputError(f"Sélecteur CSS non pris en charge : {match[1].strip()[:60]}")
+            values = declarations(match[2], "feuille de style")
+            for selector in selectors:
+                rules.setdefault(selector[1:], {}).update(values)
+        if css[position:].strip():
+            raise InputError("Feuille de style SVG illisible.")
+    return rules
+
+
+def opacity(value):
+    match = re.fullmatch(rf"\s*({NUMBER})(%?)\s*", str(value))
+    if not match:
+        raise InputError(f"Opacité SVG illisible : {value}")
+    return float(match[1]) / (100 if match[2] else 1)
+
+
+def length(value):
+    match = re.fullmatch(rf"\s*({NUMBER})(px)?\s*", str(value))
+    if not match:
+        raise InputError(f"Épaisseur de trait illisible : {value}")
+    return float(match[1])
+
+
+def tone(value, current):
+    """'metal', 'void' or None for a neutral fill; chromatic or mid-grey fills are refused.
+
+    Design tools often export a rich black (#1D1D1B, #231F20) or an off-white:
+    a neutral colour within 1/8 of black or white keeps its obvious meaning."""
+    color = value.lower().replace(" ","")
+    if color == "none":
+        return None
+    if color == "currentcolor":
+        color = current.lower().replace(" ","")
+    named = {"black": (0,0,0), "white": (255,255,255)}
+    if color in named:
+        rgb = named[color]
+    elif re.fullmatch(r"#[0-9a-f]{3}", color):
+        rgb = tuple(int(c*2, 16) for c in color[1:])
+    elif re.fullmatch(r"#[0-9a-f]{6}", color):
+        rgb = tuple(int(color[i:i+2], 16) for i in (1,3,5))
+    elif match := re.fullmatch(r"rgb\((\d{1,3}%?),(\d{1,3}%?),(\d{1,3}%?)\)", color):
+        rgb = tuple(round(int(c[:-1])*2.55) if c.endswith("%") else int(c) for c in match.groups())
+        if max(rgb) > 255:
+            raise InputError(f"Couleur invalide : {value}")
+    else:
+        raise InputError(f"Aplat non binaire : {value}. Utiliser noir et blanc.")
+    if max(rgb) - min(rgb) <= 32:
+        if max(rgb) <= 48:
+            return "metal"
+        if min(rgb) >= 207:
+            return "void"
+    raise InputError(f"Aplat non binaire : {value}. Utiliser noir et blanc.")
+
+
 def read_svg(path, width_mm, height_mm, tolerance_mm=0.15):
     from .source_import import uniform_mapping
     root = ET.parse(path).getroot()
     viewport = svg_viewport(root)
     a,b,c,d,e,f = uniform_mapping(viewport,width_mm,height_mm)['matrix']
     base = np.array([[a,c,e],[b,d,f],[0,0,1.]])
+    for el in root.iter():
+        if el.tag.rsplit("}",1)[-1] in FORBIDDEN:
+            raise InputError(f"Élément {el.tag.rsplit('}',1)[-1]} non pris en charge.")
+    classes = stylesheet(root)
+    ids = {el.get("id"): el for el in root.iter() if el.get("id")}
     metal = Polygon()
-    supported_styles = {"fill","fill-rule","stroke","stroke-width","opacity","fill-opacity","display","visibility"}
-    def walk(el, parent, inherited):
+    def walk(el, parent, inherited, using=()):
         nonlocal metal
         tag = el.tag.rsplit("}",1)[-1]
-        if tag in ("title","desc","metadata"):
+        if el.tag.startswith("{") and not el.tag.startswith("{http://www.w3.org/2000/svg}"):
+            # Editor data (Inkscape namedview, Illustrator variables) is never rendered.
             return
-        if tag in ("defs",):
-            if len(el):
-                raise InputError("Définitions SVG non prises en charge ; aplatir le document.")
+        if tag in ("title","desc","metadata","style","defs"):
+            # Definitions are drawn only through <use>; unreferenced ones have no effect.
             return
-        if tag in ("style","clipPath","mask","filter","image","text","use","symbol","foreignObject","script"):
+        if tag in ("clipPath","mask","filter","image","text","symbol"):
             raise InputError(f"Élément {tag} à convertir en surfaces avant import.")
         for key in el.attrib:
-            if key in ("clip-path","mask","filter","class") or key.startswith("on"):
+            if key in ("clip-path","mask","filter") or key.startswith("on"):
                 raise InputError(f"Attribut {key} non pris en charge.")
         style = dict(inherited)
-        for key in supported_styles:
+        for key in SUPPORTED_STYLES:
             if key in el.attrib:
                 style[key] = el.attrib[key]
-        for declaration in el.get("style","").split(";"):
-            if declaration.strip():
-                key,sep,value = declaration.partition(":")
-                key,value = key.strip(),value.strip()
-                if not sep or key not in supported_styles:
-                    raise InputError(f"Style non pris en charge : {key}")
-                style[key] = value
+        for name in el.get("class","").split():
+            style.update(classes.get(name, {}))
+        style.update(declarations(el.get("style",""), "attribut style"))
         if style.get("display") == "none" or style.get("visibility") == "hidden":
             return
         for key in ("opacity","fill-opacity"):
-            if float(style.get(key,1)) != 1:
+            if opacity(style.get(key,1)) != 1:
                 raise InputError("Transparence non prise en charge ; aplatir en noir/blanc.")
-        if style.get("stroke","none") != "none":
-            raise InputError("Convertir les traits graphiques en surfaces avant import.")
         matrix = parent @ transform(el.get("transform",""))
+        norm = float(np.linalg.norm(matrix[:2,:2],2))
+        if style.get("stroke","none") != "none":
+            # A hairline outline (common in exports) does not change the cut beyond the tolerance.
+            visible = opacity(style.get("stroke-opacity",1)) != 0
+            if visible and length(style.get("stroke-width",1)) * norm > tolerance_mm:
+                raise InputError("Convertir les traits graphiques en surfaces avant import.")
+        if tag == "use":
+            target = ids.get((el.get("href") or el.get("{http://www.w3.org/1999/xlink}href") or "").removeprefix("#"))
+            if target is None or not (el.get("href") or el.get("{http://www.w3.org/1999/xlink}href","")).startswith("#"):
+                raise InputError("Référence <use> introuvable ou externe.")
+            if target in using or len(using) >= 16:
+                raise InputError("Références <use> circulaires ou trop profondes.")
+            offset = np.eye(3)
+            offset[:2,2] = [float(numbers(el.get("x","0"))[0]), float(numbers(el.get("y","0"))[0])]
+            if target.tag.rsplit("}",1)[-1] in ("svg","defs"):
+                raise InputError("Référence <use> vers un document ou des définitions.")
+            # A referenced element ignores its position in <defs> and inherits from the <use>.
+            walk(target, matrix @ offset, style, (*using, el, target))
+            return
         if tag in ("svg","g"):
             if tag == "svg" and el is not root:
                 raise InputError("SVG imbriqué non pris en charge.")
             for child in el:
-                walk(child,matrix,style)
+                walk(child,matrix,style,using)
             return
-        color = style.get("fill","black").lower().replace(" ","")
-        if color == "none":
+        kind = tone(style.get("fill","black"), style.get("color","black"))
+        if kind is None:
             return
-        if color not in ("black","#000","#000000","rgb(0,0,0)","white","#fff","#ffffff","rgb(255,255,255)"):
-            raise InputError(f"Aplat non binaire : {color}. Utiliser noir et blanc.")
-        norm = float(np.linalg.norm(matrix[:2,:2],2))
         region = apply(shape(el,tolerance_mm/norm,style.get("fill-rule","nonzero")),matrix)
         if not region.is_valid:
             raise InputError("Surface invalide après transformation.")
-        if color in ("white","#fff","#ffffff","rgb(255,255,255)"):
+        if kind == "void":
             metal = metal.difference(region)
         else:
             metal = metal.union(region)

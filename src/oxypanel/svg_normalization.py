@@ -75,17 +75,26 @@ def normalize(source, target, settings):
     removed_defs, removed_editor = 0, 0
     for element in root.iter():
         tag = element.tag.rsplit('}', 1)[-1]
-        if tag in ('script', 'style', 'animate', 'animateTransform', 'animateMotion', 'set'):
-            raise InputError('SVG dynamique ou styles à aplatir avant normalisation.', code='svg_normalization_unsupported')
+        if tag in ('script', 'animate', 'animateTransform', 'animateMotion', 'set'):
+            raise InputError('SVG dynamique à aplatir avant normalisation.', code='svg_normalization_unsupported')
+    # Class stylesheets and internal <use> references are interpreted by read_svg,
+    # which refuses any selector or reference it cannot reproduce exactly.
+    ids = {e.get('id') for e in root.iter() if e.get('id')}
+    uses = [e for e in root.iter() if e.tag.rsplit('}', 1)[-1] == 'use']
     rendered = [e for e in root.iter() if e.tag.rsplit('}', 1)[-1] != 'defs']
-    if any('url(' in value or key.rsplit('}', 1)[-1] == 'href'
-           for e in rendered for key, value in e.attrib.items()):
+    def unsupported(element, key, value):
+        if 'url(' in value:
+            return True
+        if key.rsplit('}', 1)[-1] != 'href':
+            return False
+        return element not in uses or not value.startswith('#') or value[1:] not in ids
+    if any(unsupported(e, key, value) for e in rendered for key, value in e.attrib.items()):
         raise InputError('Références SVG à aplatir avant normalisation.', code='svg_normalization_unsupported')
     for parent in list(root.iter()):
         for child in list(parent):
             namespace = child.tag.split('}')[0][1:] if child.tag.startswith('{') else ''
             tag = child.tag.rsplit('}', 1)[-1]
-            if tag == 'defs' and namespace in ('', SVG):
+            if tag == 'defs' and namespace in ('', SVG) and not uses:
                 parent.remove(child)
                 removed_defs += 1
             elif namespace in EDITORS and tag == 'namedview':
