@@ -25,6 +25,17 @@ La [capture navigateur](paired-views-browser.jpg) montre le plan du panneau 3 av
 
 Relancer avec `bash scripts/start-desktop.sh`, reprendre une copie d’exercice analysée, puis vérifier les trois plans, la vue de face/Perspective, le bouton Recentrer et une fenêtre étroite. Vérifier aussi le dialogue de placement. Les lignes F1.01 et les dix tâches A4/D5 gardent leur porte native ; aucune tâche n’est promue à `verified` par cette correction locale.
 
+## Copies d’exercice prêtes dans Projets
+
+Deux copies distinctes ont été créées le 17 octobre par le dispatcher existant, dans le stockage de projets local. Aucune copie préexistante n’est remplacée. Le [manifeste des exercices](native-exercises.json) conserve leurs chemins, configurations, révisions, métriques et empreintes des plans SVG.
+
+- **RECETTE Codex - Carre evide 450 mm** : source du dépôt `examples/mechanical/elastic-limit-square.svg`, plaque de 900 × 1 800 × 3 mm, carré de 450 mm centré et évidé. Ajourage 12,5 %, un évidement, métal 1 417 500 mm².
+- **RECETTE Codex - Triptyque decoupe** : trois panneaux de 900 × 1 800 × 3 mm, espacés de 30 mm. Un évidement rectangulaire, un triangulaire, puis deux rectangles ; ajourages respectifs de 37,037 %, 18,519 % et 30,864 %.
+
+L’analyse est enregistrée et le chargement `view_3d` passe pour les quatre panneaux. Les surfaces et nombres d’évidements de ses polygones concordent avec le rapport de chaque plan 2D. `list_drafts` présente les deux copies comme prêtes, sans analyse à refaire. Ces vérifications backend ne prouvent pas l’ouverture dans Tauri ni la lisibilité du rendu GPU. Les copies sont rangées dans le stockage géré de la bibliothèque pour faciliter leur reprise ; leur création ne valide pas R16-1 ni le choix natif du dossier Documents.
+
+Dans la fenêtre native, cliquer sur **Projets**, puis **Reprendre** pour la copie souhaitée. Une observation de la lisibilité du carré évidé a été demandée à l’utilisateur ; elle reste en attente. Ne pas déclarer de relecture, accord ou transmission à partir de ces données préparées.
+
 ## Rejouer les contrôles sans CI supplémentaire
 
 ```bash

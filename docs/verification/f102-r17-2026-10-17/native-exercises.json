@@ -1,0 +1,103 @@
+{
+  "created_at": "2026-10-17T12:56:10.285411+02:00",
+  "scope": "Deux copies d’exercice créées par le dispatcher existant ; analyse et concordance géométrique 2D/3D vérifiées, aucune observation de fenêtre native ni revue humaine présumée.",
+  "native_ui_tested": false,
+  "projects": [
+    {
+      "name": "RECETTE Codex - Carre evide 450 mm",
+      "path": "/home/legoussejerome/.local/share/acier-corten-app/projects/recette-codex-b4554f4db725",
+      "settings": {
+        "panel_width_mm": 900,
+        "panel_height_mm": 1800,
+        "panels": 1,
+        "gap_mm": 30,
+        "thickness_mm": 3
+      },
+      "framing": {
+        "mode": "place",
+        "position_x": 0.5,
+        "position_y": 0.5,
+        "zoom": 0.5,
+        "margin": 0,
+        "motif": "cut"
+      },
+      "source_sha256": "b010df0e0ebef6412d75dc77d03300743eee73ea6489a6a28f794ffcb03a7a44",
+      "active_revision": "revision-8cd4968502d5",
+      "panels": [
+        {
+          "panel": 1,
+          "open_area_percent": 12.5,
+          "holes": 1,
+          "metal_area_mm2": 1417500.0,
+          "preview_svg_sha256": "40374dd19c6694bcf32234b872d290e86b44151dadb32c62ae34e3bd8c1ebcb3",
+          "scene_revision": "revision-8cd4968502d5"
+        }
+      ]
+    },
+    {
+      "name": "RECETTE Codex - Triptyque decoupe",
+      "path": "/home/legoussejerome/.local/share/acier-corten-app/projects/recette-codex-c3f4248a2977",
+      "settings": {
+        "panel_width_mm": 900,
+        "panel_height_mm": 1800,
+        "panels": 3,
+        "gap_mm": 30,
+        "thickness_mm": 3
+      },
+      "framing": {
+        "mode": "place",
+        "position_x": 0.5,
+        "position_y": 0.5,
+        "zoom": 1,
+        "margin": 0,
+        "motif": "metal"
+      },
+      "source_sha256": "c2abf4d2ebc8c669fbd227b4d5cc11010da8c9e8bd2051afe3cf34d7427c7a81",
+      "active_revision": "revision-1aea43c80332",
+      "panels": [
+        {
+          "panel": 1,
+          "open_area_percent": 37.03703703703704,
+          "holes": 1,
+          "metal_area_mm2": 1020000.0,
+          "preview_svg_sha256": "1a41e4228dfca4826aaabdc1125c4be409181bed8961dfda1e64f0a0851f380e",
+          "scene_revision": "revision-1aea43c80332"
+        },
+        {
+          "panel": 2,
+          "open_area_percent": 18.518518518518523,
+          "holes": 1,
+          "metal_area_mm2": 1320000.0,
+          "preview_svg_sha256": "2617249462e649db86bc9230f3e9d67ba5b303b3970c44addd94b2588b1a5a66",
+          "scene_revision": "revision-1aea43c80332"
+        },
+        {
+          "panel": 3,
+          "open_area_percent": 30.864197530864203,
+          "holes": 2,
+          "metal_area_mm2": 1120000.0,
+          "preview_svg_sha256": "626c23319767df009a935e107050005dc2149cf722635d61c69ba99fa7740955",
+          "scene_revision": "revision-1aea43c80332"
+        }
+      ]
+    }
+  ],
+  "library_listing": {
+    "operation": "list_drafts",
+    "ready_projects": [
+      {
+        "name": "RECETTE Codex - Carre evide 450 mm",
+        "state": "ready",
+        "revision": "revision-8cd4968502d5",
+        "dirty": false
+      },
+      {
+        "name": "RECETTE Codex - Triptyque decoupe",
+        "state": "ready",
+        "revision": "revision-1aea43c80332",
+        "dirty": false
+      }
+    ],
+    "native_ui_observed": false
+  }
+}

@@ -34,6 +34,8 @@ Une notification WebKit est examinée avec la compétence `diagnose-crash`. Le [
 
 **Reprise du 17 octobre :** le défaut de lisibilité R17-1 ci-dessous a conduit à une correction F1.02 et à un nouveau build. Son [relevé et son reçu](../f102-r17-2026-10-17/README.md) portent l’empreinte `fa72d157…43b72e2`. Les retours du 16 octobre restent associés à leur ancien build ; les critères touchés doivent être observés de nouveau sur celui du 17 octobre.
 
+Deux [copies d’exercice analysées](../f102-r17-2026-10-17/native-exercises.json) sont prêtes dans Projets : **RECETTE Codex - Carre evide 450 mm** et **RECETTE Codex - Triptyque decoupe**. Les données backend confirment 12,5 % d’ajourage pour le carré et la concordance des évidements entre plans SVG et polygones 3D. La reprise de ces copies dans la fenêtre native reste à observer ; elles ne remplacent pas la recette du sélecteur de fichiers, du dossier par défaut ni une revue humaine.
+
 | Référence | Action dans la fenêtre native | Résultat attendu | Observé |
 |---|---|---|---|
 | U2.06 — dialogues | Importer le SVG par le sélecteur système, puis annuler une seconde sélection. | Source et dimensions conservées ; annulation sans mutation ni message d’erreur. | **KO** le 16 octobre (Omarchy/Hyprland, portail de fichiers `flea`). L’import demande un dossier parent sans dire que le dossier du projet est créé automatiquement ; le sélecteur ne permet pas d’en créer un. Un SVG carré (`baseten-icon.svg`) est refusé sur la plaque 900 × 1 800 mm : « Rapport largeur/hauteur différent ». Le cadrage n’existe que pour PNG/JPEG ; aucun placement ni mise à l’échelle d’un SVG sur la plaque. |
