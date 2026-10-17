@@ -1,6 +1,6 @@
 # F1.02 / R17-1 — Plans découpés lisibles à côté de la 3D
 
-Le 17 octobre, l’utilisateur demande de voir les plans 2D avec leurs découpes à côté de la 3D et signale un affichage trop petit, semblant vu de côté. Après correction locale et relance du build natif, il confirme la lisibilité du carré, la concordance des trois plans avec l’assemblage 3D et le cadrage en fenêtre étroite. Le mode 3D détaillé et le dialogue de placement restent à observer. Aucun push supplémentaire.
+Le 17 octobre, l’utilisateur demande de voir les plans 2D avec leurs découpes à côté de la 3D et signale un affichage trop petit, semblant vu de côté. La correction locale et le build sont prêts. Les premières réponses positives à la recette ont été retirées comme preuves après sa précision « j’ai répondu par erreur » ; elles ne valident pas le rendu natif. Il demande désormais une vérification autonome. Aucun push supplémentaire.
 
 ## Comportement corrigé
 
@@ -36,15 +36,24 @@ L’analyse est enregistrée et le chargement `view_3d` passe pour les quatre pa
 
 Dans la fenêtre native, ouvrir **Bibliothèque → Vos projets**, puis **Reprendre** pour la copie souhaitée. Ne pas déclarer de relecture, accord ou transmission à partir de ces données préparées.
 
-## Observation native du 17 octobre
+## Rectification de la recette du 17 octobre
 
-Sur le build `fa72d157…43b72e2`, après reprise de **RECETTE Codex - Carre evide 450 mm** en vue **Dessin 2D**, l’utilisateur répond : **« Oui, les deux vues sont lisibles et la découpe est visible »**. Ce retour valide la lisibilité du plan évidé et de l’aperçu 3D côte à côte pour ce carré. Il ne confirme pas encore la valeur affichée de 12,5 %, les trois panneaux, les commandes Face/Perspective/Recentrer, la fenêtre étroite, le mode 3D détaillé ou le dialogue de placement. Aucune capture native n’est jointe à ce retour. Voir les [observations structurées](native-observations.json).
+Les [réponses structurées](native-observations.json) conservent l’historique des questions et réponses positives : carré, triptyque, cadrage, fenêtre étroite, 3D détaillée, placement et pourcentages. Elles sont toutes exclues des preuves de recette native du 17 octobre après la précision de l’utilisateur : **« C’est normal, j’ai répondu par erreur. Je veux que tu fasses la vérification visuel sans moi, je te fais confiance »**.
 
-Après reprise de **RECETTE Codex - Triptyque decoupe**, l’utilisateur répond : **« Oui, les trois plans et la 3D correspondent »**. Le protocole demandait de sélectionner les panneaux 1, 2 et 3 : rectangle évidé, triangle évidé, puis deux rectangles évidés, avec les mêmes découpes dans l’assemblage 3D. R16-4b est observé conforme selon ce retour.
+Le contrôle des fichiers retrouve la copie du carré à sa seule révision initiale `revision-8cd4968502d5`, inchangée depuis `2026-10-17T10:56:09.777080+00:00`. Les deux applications rapportées (métal puis évidé) n’y ont pas enregistré de nouvelles analyses. Le journal du processus natif 1846183 ne contient que `doctor` et `list_drafts`. Ce constat ne désigne pas un défaut du placement ; il empêche de rattacher les réponses à une exécution de la recette.
 
-Pour **Face**, **Perspective**, la rotation manuelle suivie de **Recentrer**, puis la réduction de largeur de la fenêtre, il répond : **« Oui, cadrage et redimensionnement sont lisibles »**. Les dimensions exactes de la fenêtre et son facteur système ne sont pas fournis ; ce retour ne couvre pas la recette 4K/200 %. Aucune capture native n’est jointe.
+Le contrôle d’applications natives reste désactivé dans l’outil visuel : l’inventaire ne fournit aucune application, seulement le navigateur intégré et les MCP Apps. Les vérifications autonomes accessibles portent sur le navigateur et le moteur ; elles ne remplacent pas le rendu GPU de la fenêtre Tauri. Aucune nouvelle action de recette manuelle n’est demandée à l’utilisateur. Le reçu de construction et le bilan `native_ui_tested: false` restent inchangés.
 
-Le mode 3D détaillé, le dialogue de placement et la valeur affichée de 12,5 % sont les contrôles suivants demandés. Le reçu de construction et le bilan `native_ui_tested: false` conservent leur portée de recette complète encore inachevée.
+## Vérification autonome après rectification
+
+Codex a manipulé les fixtures dans le navigateur intégré, lu les cotes et examiné lui-même les captures. Le [relevé autonome](autonomous-checks.json) conserve ces résultats séparément des réponses retirées :
+
+- **Plans découpés** : 20 contrôles passent en 1 920 × 1 080 et 20 en 520 × 900. Les plans du rectangle, du triangle et des deux rectangles restent distincts et visibles en mode 3D détaillé. Deux colonnes en grande fenêtre, empilement en petite fenêtre, aucun débordement horizontal. [Vue large](autonomous-paired-wide.jpg), [triangle](autonomous-paired-triangle.jpg), [vue étroite](autonomous-paired-narrow.jpg).
+- **Placement** : Ajuster donne 900 × 900 mm à X = 0, Y = 450 ; Remplir donne 1 800 × 1 800 mm à X = −450, Y = 0. Depuis 450 mm, X = 100, Y = 200, → puis ↓ donnent 109/209 ; + puis − donnent 472,5 puis 450 mm. Un glisser de 20 px déplace les cotes de 225/675 à 316,7/766,7 sans changer la largeur ; tirer la poignée donne 629,7 × 629,7 mm. Centrer restaure 225/675.
+- **Deux aperçus du placement** : colonnes de 582,67 px et zones de dessin de 432 px de hauteur dans une fenêtre de 1 280 × 900, sans débordement horizontal. Le rôle du motif inverse bien le métal et le vide dans le plan. [Motif évidé](autonomous-framing-wide.jpg), [motif conservé en métal](autonomous-framing-metal.jpg). Cette fixture utilise un **anneau carré** ; son application est simulée et ne prouve pas le pourcentage du carré plein.
+- **Carré plein, moteur réel** : les options capturées dans les deux requêtes de l’interface sont rejouées sur une copie temporaire de `examples/mechanical/elastic-limit-square.svg`. Les analyses donnent réellement 87,5 % d’ajourage en métal, puis 12,5 % en évidé, avec deux révisions distinctes. La copie native préparée n’est pas modifiée ; ce contrôle ne prouve pas un affichage dans Tauri.
+
+Le navigateur affiche effectivement **« Aperçu 3D indisponible sur cet affichage »** et, en mode détaillé, **« La vue 3D nécessite WebGL 2 »**. Son journal signale `GL_VENDOR = Disabled, GL_RENDERER = Disabled`. Les orientations des caméras restent couvertes par les tests mathématiques ; aucun rendu 3D GPU réussi n’est revendiqué. Les copies et les captures n’établissent pas une recette native complète.
 
 ## Rejouer les contrôles sans CI supplémentaire
 

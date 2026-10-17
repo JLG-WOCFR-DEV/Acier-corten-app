@@ -1,5 +1,4 @@
 {
-  "binary_sha256": "fa72d15723d146bdbab294d93c0f48dbafecad6ad893e208dad6166fa43b72e2",
   "full_native_recipe_completed": false,
   "observations": [
     {
@@ -10,12 +9,13 @@
       "view": "Dessin 2D with 3D overview",
       "prompt": "Dans l’application native relancée, cliquez sur « Projets », puis « Reprendre » pour « RECETTE Codex - Carre evide 450 mm ». En vue « Dessin 2D », le plan avec son carré évidé et la vue 3D sont-ils maintenant lisibles côte à côte ? Si la 3D est masquée, cliquez sur « Afficher l’aperçu 3D ».",
       "reply": "Oui, les deux vues sont lisibles et la découpe est visible",
-      "observed": [
+      "screenshot": null,
+      "limits": "No numeric metric, panel switching, camera controls, resize, detailed 3D mode or placement-dialog result inferred from this reply. Prepared revision is not independently read from the native window.",
+      "reported": [
         "readable cut 2D plan beside native 3D overview on square exercise",
         "cut visible"
       ],
-      "screenshot": null,
-      "limits": "No numeric metric, panel switching, camera controls, resize, detailed 3D mode or placement-dialog result inferred from this reply. Prepared revision is not independently read from the native window."
+      "verification_status": "not_evidence_after_user_correction"
     },
     {
       "date": "2026-10-17",
@@ -26,13 +26,14 @@
       "screenshot": null,
       "prompt": "Dans « Bibliothèque » → « Vos projets », reprenez « RECETTE Codex - Triptyque decoupe ». En sélectionnant successivement les panneaux 1, 2 et 3, le plan 2D montre-t-il un rectangle évidé, un triangle évidé, puis deux rectangles évidés ? La vue 3D montre-t-elle les mêmes découpes sur les trois panneaux ?",
       "reply": "Oui, les trois plans et la 3D correspondent",
-      "observed": [
+      "limits": "Detailed 3D mode and numeric metrics not covered. Prepared revision is not independently read from the native window.",
+      "reported": [
         "panel 1 rectangular cut",
         "panel 2 triangular cut",
         "panel 3 two rectangular cuts",
         "matching cuts in native 3D assembly overview"
       ],
-      "limits": "Detailed 3D mode and numeric metrics not covered. Prepared revision is not independently read from the native window."
+      "verification_status": "not_evidence_after_user_correction"
     },
     {
       "date": "2026-10-17",
@@ -43,12 +44,91 @@
       "screenshot": null,
       "prompt": "Sur ce triptyque, essayez « Face », « Perspective », faites tourner la 3D puis cliquez sur « Recentrer ». Les panneaux restent-ils bien visibles ? Réduisez ensuite la largeur de la fenêtre : les vues restent-elles lisibles, en s’empilant si nécessaire ?",
       "reply": "Oui, cadrage et redimensionnement sont lisibles",
-      "observed": [
+      "limits": "Exact window dimensions and system scaling not supplied; HDPI/4K acceptance not inferred. Detailed 3D mode and placement dialog not covered.",
+      "reported": [
         "readable framing with Face and Perspective",
         "readable recentering after manual rotation",
         "readable paired views when narrowing the native window"
       ],
-      "limits": "Exact window dimensions and system scaling not supplied; HDPI/4K acceptance not inferred. Detailed 3D mode and placement dialog not covered."
+      "verification_status": "not_evidence_after_user_correction"
+    },
+    {
+      "date": "2026-10-17",
+      "source": "human_user_reply",
+      "screenshot": null,
+      "project": "RECETTE Codex - Triptyque decoupe",
+      "prepared_revision": "revision-1aea43c80332",
+      "view": "3D · masse & contraintes",
+      "prompt": "Sur le triptyque, cliquez sur « 3D · masse & contraintes », puis sélectionnez les panneaux 2 et 3. Le plan 2D reste-t-il lisible à côté de la 3D détaillée, avec le triangle évidé pour le panneau 2 puis les deux rectangles évidés pour le panneau 3 ? Revenez ensuite à « Dessin 2D ». ",
+      "reply": "Oui, les deux découpes restent correctes dans les deux vues",
+      "reported": [
+        "readable matching 2D and detailed 3D cuts for panels 2 and 3"
+      ],
+      "verification_status": "not_evidence_after_user_correction"
+    },
+    {
+      "date": "2026-10-17",
+      "source": "human_user_reply",
+      "screenshot": null,
+      "project": "RECETTE Codex - Carre evide 450 mm",
+      "prepared_revision": "revision-8cd4968502d5",
+      "view": "Dessin 2D then placement dialog",
+      "prompt": "Reprenez « RECETTE Codex - Carre evide 450 mm » depuis Bibliothèque → Vos projets. Sous le dessin, la « surface ajourée » affiche-t-elle 12,5 % ? Cliquez ensuite sur « Cadrer l’image » dans les réglages : le dialogue présente-t-il un plan 2D et une 3D assez grands pour lire le carré évidé ? Gardez ce dialogue ouvert.",
+      "reply": "Oui, 12,5 % et les deux aperçus sont lisibles",
+      "reported": [
+        "12.5% displayed",
+        "readable cut previews in placement dialog"
+      ],
+      "verification_status": "not_evidence_after_user_correction"
+    },
+    {
+      "date": "2026-10-17",
+      "source": "human_user_reply",
+      "screenshot": null,
+      "project": "RECETTE Codex - Carre evide 450 mm",
+      "prepared_revision": "revision-8cd4968502d5",
+      "view": "placement dialog",
+      "prompt": "Dans le placement du carré, vérifiez sur ce nouveau build : glisser et poignée d’angle sans déformation ; « Ajuster » donne 900 × 900 mm, X = 0, Y = 450 ; « Remplir » donne 1 800 × 1 800 mm, X = −450, Y = 0. Saisissez ensuite largeur 450, X = 100, Y = 200 : une fois → puis ↓ doit donner X = 109, Y = 209 ; + puis − doit donner 472,5 puis 450 mm. Ces contrôles sont-ils conformes ?",
+      "reply": "Oui, tous ces contrôles sont conformes",
+      "reported": [
+        "drag, corner sizing, fit, fill, coordinates, arrows and +/- as prompted"
+      ],
+      "verification_status": "not_evidence_after_user_correction"
+    },
+    {
+      "date": "2026-10-17",
+      "source": "human_user_reply",
+      "screenshot": null,
+      "project": "RECETTE Codex - Carre evide 450 mm",
+      "prepared_revision": "revision-8cd4968502d5",
+      "view": "placement dialog and analysed drawing",
+      "prompt": "Toujours sur le carré de 450 mm : cliquez sur « Centrer », choisissez « Garder le motif en métal », puis « Appliquer et vérifier ». La surface ajourée passe-t-elle à 87,5 %, avec seulement le carré en métal ? Rouvrez ensuite « Cadrer l’image », choisissez « Évider le motif dans la plaque » et appliquez : retrouvez-vous 12,5 % et le carré évidé ?",
+      "reply": "Oui, 87,5 % en métal puis 12,5 % en évidé",
+      "reported": [
+        "87.5% metal then 12.5% cut"
+      ],
+      "verification_status": "not_evidence_after_user_correction"
     }
-  ]
+  ],
+  "target_binary_sha256": "fa72d15723d146bdbab294d93c0f48dbafecad6ad893e208dad6166fa43b72e2",
+  "user_correction": {
+    "date": "2026-10-17",
+    "reply": "C'est normal, j'ai répondu par erreur. Je veux que tu fasses la vérification visuel sans moi, je te fais confiance",
+    "effect": "The preceding 17 October positive replies are retained as reported history only and excluded from native acceptance evidence. Resume autonomous checks without requesting manual recipe actions."
+  },
+  "correlation_check": {
+    "checked_at": "2026-10-17T13:46:06.278981+02:00",
+    "square_revision": "revision-8cd4968502d5",
+    "square_revision_count": 1,
+    "square_updated_utc": "2026-10-17T10:56:09.777080+00:00",
+    "square_dirty": false,
+    "square_open_area_percent": 12.5,
+    "native_pid": 1846183,
+    "native_worker_log": "/tmp/acier-f102-paired-desktop.log",
+    "worker_operations_present": [
+      "doctor",
+      "list_drafts"
+    ],
+    "conclusion": "The two reported placement applications and analyses were not recorded in the prepared exercise. No native visual acceptance is established."
+  }
 }

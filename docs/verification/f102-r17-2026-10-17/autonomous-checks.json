@@ -1,0 +1,428 @@
+{
+  "date": "2026-10-17",
+  "scope": "Agent-operated IAB browser fixtures; simulated framing submission; native control unavailable and WebGL disabled.",
+  "native": false,
+  "webgl_render_verified": false,
+  "paired_views": [
+    {
+      "height": 1080,
+      "scrollWidth": 1905,
+      "width": 1920,
+      "checks": {
+        "passed": 20,
+        "checks": [
+          "Commande disponible : Dessin 2D",
+          "Commande disponible : Panneau 01",
+          "Commande disponible : 3D · masse & contraintes",
+          "Plan découpé 1 conservé en mode 3D",
+          "Deux vues lisibles, panneau 1",
+          "Ouverture de face, panneau 1",
+          "Commande disponible : Dessin 2D",
+          "Commande disponible : Panneau 02",
+          "Commande disponible : 3D · masse & contraintes",
+          "Plan découpé 2 conservé en mode 3D",
+          "Deux vues lisibles, panneau 2",
+          "Ouverture de face, panneau 2",
+          "Commande disponible : Dessin 2D",
+          "Commande disponible : Panneau 03",
+          "Commande disponible : 3D · masse & contraintes",
+          "Plan découpé 3 conservé en mode 3D",
+          "Deux vues lisibles, panneau 3",
+          "Ouverture de face, panneau 3",
+          "Chaque panneau conserve sa propre découpe",
+          "Aucun débordement horizontal"
+        ],
+        "native": false,
+        "webgl_render_verified": false
+      }
+    },
+    {
+      "height": 900,
+      "panes": [
+        {
+          "height": 574,
+          "width": 472.6666870117187,
+          "x": 16,
+          "y": 559.96875
+        },
+        {
+          "height": 938.5833740234376,
+          "width": 472.6666870117187,
+          "x": 16,
+          "y": 1146.96875
+        }
+      ],
+      "scrollWidth": 505,
+      "width": 520,
+      "checks": {
+        "passed": 20,
+        "checks": [
+          "Commande disponible : Dessin 2D",
+          "Commande disponible : Panneau 01",
+          "Commande disponible : 3D · masse & contraintes",
+          "Plan découpé 1 conservé en mode 3D",
+          "Deux vues lisibles, panneau 1",
+          "Ouverture de face, panneau 1",
+          "Commande disponible : Dessin 2D",
+          "Commande disponible : Panneau 02",
+          "Commande disponible : 3D · masse & contraintes",
+          "Plan découpé 2 conservé en mode 3D",
+          "Deux vues lisibles, panneau 2",
+          "Ouverture de face, panneau 2",
+          "Commande disponible : Dessin 2D",
+          "Commande disponible : Panneau 03",
+          "Commande disponible : 3D · masse & contraintes",
+          "Plan découpé 3 conservé en mode 3D",
+          "Deux vues lisibles, panneau 3",
+          "Ouverture de face, panneau 3",
+          "Chaque panneau conserve sa propre découpe",
+          "Aucun débordement horizontal"
+        ],
+        "native": false,
+        "webgl_render_verified": false
+      }
+    }
+  ],
+  "framing": {
+    "source": "SVG square ring fixture, not the solid square native exercise",
+    "layout": {
+      "dialogWidth": 1228.791748046875,
+      "drawingHeight": 432,
+      "height": 900,
+      "overviewHeight": 432,
+      "panes": [
+        {
+          "height": 517.2083740234375,
+          "width": 582.6666870117188,
+          "x": 41.86458587646485,
+          "y": 172.05209350585938
+        },
+        {
+          "height": 517.2083740234375,
+          "width": 582.6771240234375,
+          "x": 640.125,
+          "y": 172.05209350585938
+        }
+      ],
+      "scrollWidth": 1280,
+      "width": 1280
+    },
+    "interactions": [
+      {
+        "action": "fit",
+        "fields": [
+          {
+            "label": "Largeur / panneaumm",
+            "value": "900"
+          },
+          {
+            "label": "Hauteurmm",
+            "value": "1800"
+          },
+          {
+            "label": "Intervallemm",
+            "value": "30"
+          },
+          {
+            "label": "X (bord gauche)mm",
+            "value": "0"
+          },
+          {
+            "label": "Y (bord haut)mm",
+            "value": "450"
+          },
+          {
+            "label": "Largeur du motifmm",
+            "value": "900"
+          }
+        ],
+        "role": "Évider le motif dans la plaque"
+      },
+      {
+        "action": "fill",
+        "fields": [
+          {
+            "label": "Largeur / panneaumm",
+            "value": "900"
+          },
+          {
+            "label": "Hauteurmm",
+            "value": "1800"
+          },
+          {
+            "label": "Intervallemm",
+            "value": "30"
+          },
+          {
+            "label": "X (bord gauche)mm",
+            "value": "-450"
+          },
+          {
+            "label": "Y (bord haut)mm",
+            "value": "0"
+          },
+          {
+            "label": "Largeur du motifmm",
+            "value": "1800"
+          }
+        ],
+        "role": "Évider le motif dans la plaque"
+      },
+      {
+        "action": "right_down",
+        "fields": [
+          {
+            "label": "Largeur / panneaumm",
+            "value": "900"
+          },
+          {
+            "label": "Hauteurmm",
+            "value": "1800"
+          },
+          {
+            "label": "Intervallemm",
+            "value": "30"
+          },
+          {
+            "label": "X (bord gauche)mm",
+            "value": "109"
+          },
+          {
+            "label": "Y (bord haut)mm",
+            "value": "209"
+          },
+          {
+            "label": "Largeur du motifmm",
+            "value": "450"
+          }
+        ],
+        "role": "Évider le motif dans la plaque"
+      },
+      {
+        "action": "plus",
+        "fields": [
+          {
+            "label": "Largeur / panneaumm",
+            "value": "900"
+          },
+          {
+            "label": "Hauteurmm",
+            "value": "1800"
+          },
+          {
+            "label": "Intervallemm",
+            "value": "30"
+          },
+          {
+            "label": "X (bord gauche)mm",
+            "value": "97.8"
+          },
+          {
+            "label": "Y (bord haut)mm",
+            "value": "197.8"
+          },
+          {
+            "label": "Largeur du motifmm",
+            "value": "472.5"
+          }
+        ],
+        "role": "Évider le motif dans la plaque"
+      },
+      {
+        "action": "minus",
+        "fields": [
+          {
+            "label": "Largeur / panneaumm",
+            "value": "900"
+          },
+          {
+            "label": "Hauteurmm",
+            "value": "1800"
+          },
+          {
+            "label": "Intervallemm",
+            "value": "30"
+          },
+          {
+            "label": "X (bord gauche)mm",
+            "value": "109"
+          },
+          {
+            "label": "Y (bord haut)mm",
+            "value": "209"
+          },
+          {
+            "label": "Largeur du motifmm",
+            "value": "450"
+          }
+        ],
+        "role": "Évider le motif dans la plaque"
+      },
+      {
+        "action": "mouse_drag_20px",
+        "before": {
+          "fields": [
+            {
+              "label": "Largeur / panneaumm",
+              "value": "900"
+            },
+            {
+              "label": "Hauteurmm",
+              "value": "1800"
+            },
+            {
+              "label": "Intervallemm",
+              "value": "30"
+            },
+            {
+              "label": "X (bord gauche)mm",
+              "value": "225"
+            },
+            {
+              "label": "Y (bord haut)mm",
+              "value": "675"
+            },
+            {
+              "label": "Largeur du motifmm",
+              "value": "450"
+            }
+          ],
+          "role": "Évider le motif dans la plaque"
+        },
+        "after": {
+          "fields": [
+            {
+              "label": "Largeur / panneaumm",
+              "value": "900"
+            },
+            {
+              "label": "Hauteurmm",
+              "value": "1800"
+            },
+            {
+              "label": "Intervallemm",
+              "value": "30"
+            },
+            {
+              "label": "X (bord gauche)mm",
+              "value": "316.7"
+            },
+            {
+              "label": "Y (bord haut)mm",
+              "value": "766.7"
+            },
+            {
+              "label": "Largeur du motifmm",
+              "value": "450"
+            }
+          ],
+          "role": "Évider le motif dans la plaque"
+        }
+      },
+      {
+        "action": "corner_resize_20px",
+        "fields": [
+          {
+            "label": "Largeur / panneaumm",
+            "value": "900"
+          },
+          {
+            "label": "Hauteurmm",
+            "value": "1800"
+          },
+          {
+            "label": "Intervallemm",
+            "value": "30"
+          },
+          {
+            "label": "X (bord gauche)mm",
+            "value": "135.1"
+          },
+          {
+            "label": "Y (bord haut)mm",
+            "value": "585.1"
+          },
+          {
+            "label": "Largeur du motifmm",
+            "value": "629.7"
+          }
+        ],
+        "role": "Évider le motif dans la plaque",
+        "outputs": [
+          "629,7 mm"
+        ]
+      }
+    ],
+    "cut_request": {
+      "operation": "set_import_framing",
+      "path": "/tmp/acier-framing-contracts-0tkjxftg/svg",
+      "expected_updated_utc": "2026-10-16T12:47:38.263396+00:00",
+      "expected_source_sha256": "9e43e499bb15396e3eaca6e1d2f47c496553ccf5b24b7955ce458dded45a170b",
+      "options": {
+        "mode": "place",
+        "position_x": 0.5,
+        "position_y": 0.5,
+        "zoom": 0.5,
+        "margin": 0,
+        "motif": "cut"
+      },
+      "dimensions": {
+        "panel_width_mm": 900,
+        "panel_height_mm": 1800,
+        "panels": 1,
+        "gap_mm": 30
+      }
+    },
+    "metal_request": {
+      "operation": "set_import_framing",
+      "path": "/tmp/acier-framing-contracts-0tkjxftg/svg",
+      "expected_updated_utc": "2026-10-16T12:47:38.263396+00:00",
+      "expected_source_sha256": "9e43e499bb15396e3eaca6e1d2f47c496553ccf5b24b7955ce458dded45a170b",
+      "options": {
+        "mode": "place",
+        "position_x": 0.5,
+        "position_y": 0.5,
+        "zoom": 0.5,
+        "margin": 0,
+        "motif": "metal"
+      },
+      "dimensions": {
+        "panel_width_mm": 900,
+        "panel_height_mm": 1800,
+        "panels": 1,
+        "gap_mm": 30
+      }
+    }
+  },
+  "screenshots": [
+    "autonomous-paired-wide.jpg",
+    "autonomous-paired-triangle.jpg",
+    "autonomous-paired-narrow.jpg",
+    "autonomous-framing-wide.jpg",
+    "autonomous-framing-metal.jpg"
+  ],
+  "backend_solid_square": {
+    "scope": "Same framing options as captured from the browser, replayed on a temporary solid square with the real dispatcher; not a UI or native observation.",
+    "source": "examples/mechanical/elastic-limit-square.svg",
+    "user_project_modified": false,
+    "results": [
+      {
+        "motif": "metal",
+        "open_area_percent": 87.5,
+        "metal_area_mm2": 202500.0,
+        "holes": 0,
+        "revision": "revision-5ba034e64304",
+        "revision_count": 1
+      },
+      {
+        "motif": "cut",
+        "open_area_percent": 12.5,
+        "metal_area_mm2": 1417500.0,
+        "holes": 1,
+        "revision": "revision-dac3be298372",
+        "revision_count": 2
+      }
+    ]
+  },
+  "checked_at": "2026-10-17T13:52:05.136809+02:00"
+}

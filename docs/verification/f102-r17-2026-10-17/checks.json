@@ -48,5 +48,12 @@
     "passed": 2,
     "failed": 0
   },
-  "frontend_files_verified": 46
+  "frontend_files_verified": 46,
+  "autonomous_recheck": {
+    "evidence": "autonomous-checks.json",
+    "paired_view_checks": 40,
+    "native": false,
+    "webgl_render_verified": false,
+    "human_replies_2026_10_17_accepted_as_evidence": false
+  }
 }
