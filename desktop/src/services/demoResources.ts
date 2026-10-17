@@ -63,10 +63,17 @@ const HttpReply = Schema.Struct({
   status: integer.check(Schema.isLessThanOrEqualTo(599)),
   body: Schema.String.check(Schema.isMaxLength(4 * 1024 * 1024)),
 });
+/** Workshop: a real privacy screen with two deliberate defects. Project: the mechanical 3/1 mm comparison. */
+export type DemoKind = 'project' | 'variants' | 'workshop';
+const DEMO_PATHS: Record<DemoKind, string> = {
+  project: '/preview-project.json',
+  variants: '/preview-variants.json',
+  workshop: '/preview-workshop.json',
+};
 export type DemoDriver = { read: (path: string, signal: AbortSignal) => Promise<unknown> };
 type Result<A> = Effect.Effect<A, ApplicationServiceError>;
 type Service = {
-  project: (kind: 'project' | 'variants') => Result<typeof DemoProject.Type>;
+  project: (kind: DemoKind) => Result<typeof DemoProject.Type>;
   study: Result<typeof StudyPreview.Type>;
 };
 export class DemoResources extends Context.Service<DemoResources, Service>()('acier/DemoResources') {}
@@ -92,10 +99,8 @@ export function demoLayer(driver: DemoDriver) {
   }
   return Layer.succeed(DemoResources, {
     project: (kind) =>
-      decode(Schema.Literals(['project', 'variants']), kind).pipe(
-        Effect.flatMap((kind) =>
-          read(kind === 'project' ? '/preview-project.json' : '/preview-variants.json', DemoProject),
-        ),
+      decode(Schema.Literals(['project', 'variants', 'workshop']), kind).pipe(
+        Effect.flatMap((kind) => read(DEMO_PATHS[kind], DemoProject)),
       ),
     study: read('/preview-ramures.json', StudyPreview),
   });
@@ -113,7 +118,7 @@ export function createDemoResources(driver: DemoDriver) {
       throw cause;
     });
   return {
-    project: (kind: 'project' | 'variants', signal?: AbortSignal) =>
+    project: (kind: DemoKind, signal?: AbortSignal) =>
       run(
         Effect.flatMap(DemoResources, (service) => service.project(kind)),
         signal,

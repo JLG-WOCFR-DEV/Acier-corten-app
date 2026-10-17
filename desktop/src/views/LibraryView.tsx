@@ -61,6 +61,7 @@ export default function LibraryView({
   onOpenDraft,
   onDemo,
   onVariantDemo,
+  onLimitsDemo,
   onRamuresDemo,
   onRefreshDrafts,
   perform,
@@ -82,6 +83,7 @@ export default function LibraryView({
   onOpenDraft: (path: string) => void;
   onDemo: () => void;
   onVariantDemo?: () => void;
+  onLimitsDemo?: () => void;
   onRamuresDemo?: () => void;
   onRefreshDrafts?: () => void;
   perform?: (payload: Record<string, any>) => Promise<Record<string, any> | undefined>;
@@ -358,6 +360,7 @@ export default function LibraryView({
                 <>
                   <button onClick={onDemo}>Voir un projet de démonstration</button>
                   {onVariantDemo && <button onClick={onVariantDemo}>Comparer des épaisseurs · démo</button>}
+                  {onLimitsDemo && <button onClick={onLimitsDemo}>Calculs mécaniques · démo</button>}
                 </>
               )}
               {onRamuresDemo && <button onClick={onRamuresDemo}>Ramures · étude et vue 3D</button>}

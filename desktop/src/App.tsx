@@ -639,10 +639,10 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
       goStep('motif');
     }
   }
-  async function demo(kind: 'limits' | 'variants' = 'limits') {
+  async function demo(kind: 'workshop' | 'limits' | 'variants' = 'workshop') {
     const context = projectState.beginSelection();
     try {
-      const value = await loadDemoProject(kind === 'variants' ? 'variants' : 'project');
+      const value = await loadDemoProject(kind === 'limits' ? 'project' : kind);
       if (!adopt(value, context)) return;
       if (kind === 'variants') setMode('variants');
       else goStep('motif');
@@ -1942,6 +1942,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
           onOpenDraft={(path) => void resumeDraft(path)}
           onDemo={() => void demo()}
           onVariantDemo={() => void demo('variants')}
+          onLimitsDemo={() => void demo('limits')}
           onRamuresDemo={onRamuresStudy}
         />
       ) : (

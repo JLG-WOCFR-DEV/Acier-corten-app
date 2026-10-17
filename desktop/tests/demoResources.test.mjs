@@ -6,10 +6,16 @@ import { ApplicationServiceError } from '../src/services/applicationErrors.ts';
 const read = (name) => JSON.parse(readFileSync(new URL(`../public/preview-${name}.json`, import.meta.url), 'utf8'));
 const project = read('project'),
   variants = read('variants'),
+  workshop = read('workshop'),
   study = read('ramures');
 test('recorded project, variant and standalone study resources retain their full JSON through Effect contracts', async () => {
   const paths = [],
-    data = { '/preview-project.json': project, '/preview-variants.json': variants, '/preview-ramures.json': study };
+    data = {
+      '/preview-project.json': project,
+      '/preview-variants.json': variants,
+      '/preview-workshop.json': workshop,
+      '/preview-ramures.json': study,
+    };
   const resources = createDemoResources({
     read: async (path) => {
       paths.push(path);
@@ -18,8 +24,25 @@ test('recorded project, variant and standalone study resources retain their full
   });
   assert.deepEqual(await resources.project('project'), project);
   assert.deepEqual(await resources.project('variants'), variants);
+  assert.deepEqual(await resources.project('workshop'), workshop);
   assert.deepEqual(await resources.study(), study);
   assert.deepEqual(paths, Object.keys(data));
+});
+
+test('the workshop demo is a real privacy screen with exactly a thin bridge and a fragile tongue', () => {
+  const [panel] = workshop.panels;
+  assert.deepEqual(panel.findings.map((finding) => finding.code).sort(), ['CLOSE_CUTS', 'THIN_METAL']);
+  assert.deepEqual(
+    [
+      workshop.project.settings.panel_width_mm,
+      workshop.project.settings.panel_height_mm,
+      workshop.project.settings.thickness_mm,
+    ],
+    [900, 1800, 3],
+  );
+  assert.equal(workshop.preview_3d['geometry-1'].thickness_mm, 3);
+  // No local path is published with the browser demo.
+  assert.ok(!/\/(home|tmp|Users)\//.test(JSON.stringify(workshop)));
 });
 
 test('future versions, mutable standalone studies and invalid geometry/case contexts are rejected before display', async () => {

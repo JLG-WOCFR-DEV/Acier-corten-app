@@ -53,7 +53,7 @@ test('a cut through a vertex counts it once', () => {
   assert.deepEqual(sectionAt(diamond, 100), [[0, 100]]);
 });
 
-test('the chosen section crosses the most bridges, then the thinnest', () => {
+test('the chosen section goes through the thinnest bridge, then the most bridges', () => {
   const y = chooseSection(plate);
   // Middle of the band of equivalent cuts, not its grazing edge at y = 120.
   assert.ok(Math.abs(y - 140) < 2, `y = ${y}`);

@@ -106,21 +106,23 @@ function narrowest(metal: Interval[]): Interval | null {
 }
 
 /**
- * The most informative horizontal cut: the one crossing the most bridges, the
- * thinnest bridge breaking ties. Equivalent cuts form bands; the middle of the
- * band nearest to mid-height is returned, so the cut never grazes an outline.
+ * The most informative horizontal cut: the one through the thinnest metal (the
+ * bridge or tongue most likely to bend), the number of bridges crossed breaking
+ * ties. Equivalent cuts form bands; the middle of the band nearest to
+ * mid-height is returned, so the cut never grazes an outline.
  */
-export function chooseSection(data: ViewData, samples = 240): number {
+export function chooseSection(data: ViewData, samples = 360): number {
   const scores = Array.from({ length: samples - 1 }, (_, index) => {
     const y = (data.height_mm * (index + 1)) / samples;
     const metal = sectionAt(data, y);
     const thin = narrowest(metal);
     return { y, count: metal.length, thinnest: thin ? thin[1] - thin[0] : Infinity };
   });
-  const count = Math.max(0, ...scores.map((score) => score.count));
-  if (!count) return data.height_mm / 2;
-  const thinnest = Math.min(...scores.filter((score) => score.count === count).map((score) => score.thinnest));
-  const best = scores.map((score) => score.count === count && Math.abs(score.thinnest - thinnest) <= 1e-9);
+  const thinnest = Math.min(...scores.map((score) => score.thinnest));
+  if (!Number.isFinite(thinnest)) return data.height_mm / 2;
+  const thin = (score: (typeof scores)[number]) => Math.abs(score.thinnest - thinnest) <= 1e-9;
+  const count = Math.max(...scores.filter(thin).map((score) => score.count));
+  const best = scores.map((score) => thin(score) && score.count === count);
   let choice = data.height_mm / 2,
     distance = Infinity;
   for (let start = 0; start < best.length; start++) {
