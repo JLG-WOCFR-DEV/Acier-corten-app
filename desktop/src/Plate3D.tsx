@@ -33,18 +33,18 @@ import {
   appearanceCaption,
   defaultAppearance,
   materialPreset,
-  materialPresets,
   parseAppearance,
   serializeAppearance,
   type MaterialAppearance,
 } from './materialAppearance';
 import { createMetalMaterials, createPresentation, createStudioEnvironment, physicalUVs } from './metalRendering';
 import './view3d.css';
+import { AppearancePanel } from './view3d/AppearancePanel';
+import { OrientationControls } from './view3d/OrientationControls';
+import { View3DStats, fmt } from './view3d/View3DStats';
 const WorkshopBending = lazy(() => import('./WorkshopBending'));
 import type { BendingProject } from './bendingDossier';
 
-const fmt = (v: number | undefined) =>
-  v === undefined ? '—' : new Intl.NumberFormat('fr-FR', { maximumSignificantDigits: 4 }).format(v);
 export type SharedCamera = {
   revision: number;
   owner: string;
@@ -138,10 +138,12 @@ export default function Plate3D({
   const field = fieldValue ?? fieldState,
     scale = amplification ?? scaleState;
   const setField = (value: string) => {
-    onField ? onField(value) : setFieldState(value);
+    if (onField) onField(value);
+    else setFieldState(value);
   };
   const setScale = (value: number) => {
-    onAmplification ? onAmplification(value) : setScaleState(value);
+    if (onAmplification) onAmplification(value);
+    else setScaleState(value);
   };
   const metalVisible = data.kind === 'geometry' || field === 'metal';
   const renderedAppearance = { ...appearance, scene: metalVisible ? appearance.scene : 'studio' };
@@ -871,26 +873,7 @@ export default function Plate3D({
       data-presentation={metalVisible ? appearance.scene : 'studio'}
     >
       {captureError && <p role="alert">{captureError}</p>}
-      <div className="view3d-stats">
-        <div>
-          <span>Masse de la tôle</span>
-          <strong>
-            {fmt(data.mass_kg)} <small>kg</small>
-          </strong>
-        </div>
-        <div>
-          <span>Poids à 9,80665 m/s²</span>
-          <strong>
-            {fmt(data.weight_N)} <small>N</small>
-          </strong>
-        </div>
-        <div>
-          <span>Épaisseur réelle</span>
-          <strong>
-            {fmt(data.thickness_mm)} <small>mm</small>
-          </strong>
-        </div>
-      </div>
+      <View3DStats data={data} />
       {showContextWarning && (!data.current || unsaved) && (
         <p className="view3d-warning">
           Version enregistrée antérieure aux réglages actuels. La forme, la masse et les contraintes affichées
@@ -899,55 +882,16 @@ export default function Plate3D({
       )}
       <AssessmentCard value={data.model_assessment} compact />
       <div className="view3d-controls">
-        <div role="group" aria-label="Orientation de la tôle">
-          <button disabled={!!failure} aria-pressed={aimed === 'iso'} onClick={() => actions.current?.camera('iso')}>
-            3/4
-          </button>
-          <button
-            disabled={!!failure}
-            aria-pressed={aimed === 'front'}
-            onClick={() => actions.current?.camera('front')}
-            title="Face avant (+Z)"
-          >
-            Face
-          </button>
-          <button
-            disabled={!!failure}
-            aria-pressed={aimed === 'back'}
-            onClick={() => actions.current?.camera('back')}
-            title="Face arrière (−Z)"
-          >
-            Dos
-          </button>
-          <button
-            disabled={!!failure}
-            aria-pressed={aimed === 'top'}
-            onClick={() => actions.current?.camera('top')}
-            title="Chant supérieur (+Y)"
-          >
-            Dessus
-          </button>
-          <button
-            disabled={!!failure}
-            aria-pressed={aimed === 'side'}
-            onClick={() => actions.current?.camera('side')}
-            title="Chant latéral (+X)"
-          >
-            Côté
-          </button>
-          <button
-            disabled={!!failure}
-            onClick={() => setProjection((value) => (value === 'perspective' ? 'orthographic' : 'perspective'))}
-          >
-            {projection === 'perspective' ? 'Ortho' : 'Perspective'}
-          </button>
-          <button disabled={!!failure} aria-label="Zoom avant" onClick={() => actions.current?.zoom(0.8)}>
-            ＋
-          </button>
-          <button disabled={!!failure} aria-label="Zoom arrière" onClick={() => actions.current?.zoom(1.25)}>
-            −
-          </button>
-        </div>
+        <OrientationControls
+          aimed={aimed}
+          disabled={!!failure}
+          projection={projection}
+          onAim={(view) => actions.current?.camera(view)}
+          onToggleProjection={() =>
+            setProjection((value) => (value === 'perspective' ? 'orthographic' : 'perspective'))
+          }
+          onZoom={(factor) => actions.current?.zoom(factor)}
+        />
         {data.kind === 'result' && (
           <div
             role="group"
@@ -1075,62 +1019,13 @@ export default function Plate3D({
           )}
         </div>
       )}
-      <details className="material-appearance">
-        <summary>Apparence du matériau</summary>
-        <div className="material-appearance-controls">
-          <label>
-            Finition de l’aperçu
-            <select
-              aria-label="Finition de l’aperçu"
-              disabled={!!failure || !metalVisible}
-              value={appearance.preset}
-              onChange={(e) => setAppearance((a) => ({ ...a, preset: e.target.value }))}
-            >
-              {materialPresets.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Sens du brossage
-            <select
-              aria-label="Sens du brossage"
-              value={appearance.grain}
-              disabled={!!failure || !metalVisible || materialPreset(appearance.preset).finish !== 'brushed'}
-              onChange={(e) => setAppearance((a) => ({ ...a, grain: e.target.value as MaterialAppearance['grain'] }))}
-            >
-              <option value="vertical">Vertical</option>
-              <option value="horizontal">Horizontal</option>
-            </select>
-          </label>
-          <label>
-            Ambiance
-            <select
-              aria-label="Ambiance 3D"
-              value={metalVisible ? appearance.scene : 'studio'}
-              disabled={!!failure || !metalVisible}
-              onChange={(e) => setAppearance((a) => ({ ...a, scene: e.target.value as MaterialAppearance['scene'] }))}
-            >
-              <option value="studio">Studio</option>
-              <option value="garden">Jardin</option>
-            </select>
-          </label>
-          {data.kind === 'geometry' && (
-            <button type="button" disabled={!!failure} onClick={capture}>
-              Exporter l’aperçu PNG
-            </button>
-          )}
-        </div>
-        <p>
-          Apparence indicative, indépendante de la matière, de la masse et des calculs du projet. Les finitions sont à
-          confirmer avec l’atelier.{!metalVisible ? ' Sélectionnez l’affichage Métal pour comparer les finitions.' : ''}
-          {metalVisible && appearance.scene === 'garden'
-            ? ' Ambiance illustrative ; cadre et fixations non représentés.'
-            : ''}
-        </p>
-      </details>
+      <AppearancePanel
+        appearance={appearance}
+        setAppearance={setAppearance}
+        disabled={!!failure}
+        metalVisible={metalVisible}
+        onCapture={data.kind === 'geometry' ? capture : undefined}
+      />
       {data.kind === 'geometry' && (
         <div className="view3d-options">
           <button type="button" disabled={unsaved || !data.current} onClick={() => setBendingOpen(true)}>

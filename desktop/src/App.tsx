@@ -1,9 +1,12 @@
 import { journalMutationRequest } from './projectSession';
+
 import { cuttingReviewSelection } from './cuttingReviewSelection';
-import { projectRecoveryOffers } from './projectRecovery';
+
 import type { CreationPreparation, UnreadableCreation } from './CreationPreparations';
 import { loadDemoProject } from './services/demoResources';
+
 import { preferencesStorage } from './services/preferencesStore';
+
 import type { ProjectContext } from './projectSession';
 import type { MotifOptions } from './motifProperties';
 import type { CuttingSpec } from './cuttingPrompt';
@@ -18,21 +21,37 @@ import {
   type CSSProperties,
   type SetStateAction,
 } from 'react';
+
 import { ActionIcon } from './ActionIcon';
+
 import {
   isNativeDesktop as isTauri,
   openDialog as open,
   saveDialog,
-  runtimeIdentity,
   initialProject,
   documentsDir,
 } from './services/desktopService';
 import { defaultProjectsPath, loadProjectsFolder, newProjectPath, saveProjectsFolder } from './projectsFolder';
+
 import { useWorker } from './hooks/useWorker';
+
 import { useProject } from './hooks/useProject';
+
 import { useDossierQuantity } from './hooks/useDossierQuantity';
+
 import { useDisplayScale } from './hooks/useDisplayScale';
-import { DISPLAY_SCALES, displayViewport } from './displayScale';
+
+import { usePanelLayout } from './hooks/usePanelLayout';
+
+import { useThemePreference } from './hooks/useThemePreference';
+
+import { useProjectScene } from './hooks/useProjectScene';
+
+import { useMachineDiagnostic } from './hooks/useMachineDiagnostic';
+
+import { useRecoveryOffers } from './hooks/useRecoveryOffers';
+
+import { DISPLAY_SCALES } from './displayScale';
 
 import './theme/atelier.css';
 import './style.css';
@@ -44,19 +63,10 @@ import {
   displayedCalculationChoice,
   outcomeView,
 } from './cancellationDisplay';
-import { projectSceneKey } from './view3dChrome';
-import {
-  loadThemePreference,
-  readThemePreference,
-  resolveTheme,
-  saveThemePreference,
-  sceneReadOperation,
-  targetInsideDialog,
-  themeTracksSystem,
-  type MetalView,
-  type ThemePreference,
-} from './shellContract';
-import { isShortWindow, saveStatusLabel, shellPrimary, toolEntries } from './shellFrame';
+
+import { targetInsideDialog } from './shellContract';
+import { saveStatusLabel, shellPrimary, toolEntries } from './shellFrame';
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -66,7 +76,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+
 import type { ViewData } from './plateGeometry';
 
 import VariantsView from './views/VariantsView';
@@ -79,23 +91,22 @@ import CommandPalette from './CommandPalette';
 import LibraryView, { type Draft, type LibrarySession, initialLibrarySession } from './views/LibraryView';
 
 import { motifCatalog, motifImage } from './motifLibrary';
+
 import DebugPanel from './DebugPanel';
 import { recordDebug } from './debugLog';
-import { PANEL_BREAKPOINT, clampPanelWidth, fitPanelWidths, isTypingTarget, readPanelWidths } from './commands';
-import {
-  UNSAVED_MESSAGE,
-  acceptSceneResponse,
-  configurationReady,
-  displayedScene,
-  explicitSaveBlock,
-  geometryViewMessage,
-} from './sessionState';
+
+import { isTypingTarget } from './commands';
+
+import { UNSAVED_MESSAGE, configurationReady, explicitSaveBlock } from './sessionState';
 
 import { presentCalculation } from './resultPresentation';
 
 import { libraryOpenRequest, motifDraftRequest, reopenDraftRequest } from './motifLibraryQuery';
+
 import { recoveryActions } from './recoveryActions';
+
 import { parseError, operationIssue, errorMessage } from './actionableError';
+
 import {
   formIssuePlace,
   isProportionRefusal,
@@ -105,8 +116,10 @@ import {
   restoredDraft,
   restoredProportions,
 } from './configurationForm';
+
 import IssueNotice from './IssueNotice';
 import { journeyStatus, projectNeedsVerification } from './journeyMessages';
+
 import SettingsRecovery from './SettingsRecovery';
 import MachineCapabilities from './MachineCapabilities';
 
@@ -114,24 +127,31 @@ import ProjectVariantDialog from './ProjectVariantDialog';
 import ImportFramingDialog from './ImportFramingDialog';
 import ImportPreviewDialog from './ImportPreviewDialog';
 import { framingInput, type FramingOptions, type FrameDimensions } from './importFraming';
+
 import { overviewMotif, type PlatesConfig } from './platesPreview';
+
 import { svgImage } from './workbench/display';
+
 import WorkshopProfile from './WorkshopProfile';
 const WorkshopBending = lazy(() => import('./WorkshopBending'));
 import CuttingPromptWorkflow from './CuttingPromptWorkflow';
 
 import { cuttingReadiness } from './cuttingReadiness';
-import { createDiagnosticRefresh, emptyDiagnostic, runtimeDiagnostic } from './machineCapabilities';
 
 import { GeometryParameters, GeometryInspection } from './views/GeometryView';
+
 import { MechanicsParameters } from './views/MechanicsView';
+
 import { ResultsParameters, ResultsInspection } from './views/ResultsView';
+
 import { WorkbenchPreview } from './views/WorkbenchPreview';
+
 import type { Data } from './workbench/types';
 export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => void; active: boolean }) {
   const projectState = useProject();
   const { data, config, unsaved, setConfig, setUnsaved } = projectState;
   const { scale: displayScale, chooseScale, issue: displayScaleIssue } = useDisplayScale();
+  const { themePreference, chooseTheme } = useThemePreference();
   const [mode, setMode] = useState('geometry'),
     [panel, setPanel] = useState(1);
   const [journeyStep, setJourneyStep] = useState<JourneyStep>('motif');
@@ -182,9 +202,6 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     [palette, setPalette] = useState(false),
     [debugOpen, setDebugOpen] = useState(false),
     [motifsOpen, setMotifsOpen] = useState(true);
-  const [themePreference, setThemePreference] = useState<ThemePreference>(() =>
-    loadThemePreference(preferencesStorage),
-  );
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [preparations, setPreparations] = useState<CreationPreparation[]>([]);
   const [unreadableCreations, setUnreadableCreations] = useState<UnreadableCreation[]>([]);
@@ -194,35 +211,14 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
   const [importPreviewOpen, setImportPreviewOpen] = useState(false);
   const paletteReturn = useRef<HTMLElement | null>(null),
     paletteOpen = useRef(false);
-  const resizeCleanup = useRef<(() => void) | null>(null);
-  useEffect(() => () => resizeCleanup.current?.(), []);
-  const [panelWidths, setPanelWidths] = useState(() => {
-    let stored: string | null = null;
-    try {
-      stored = preferencesStorage.getItem('oxypanel.panels');
-    } catch {
-      stored = null;
-    }
-    return readPanelWidths(stored, typeof window === 'undefined' ? 1400 : window.innerWidth / displayScale);
-  });
-  const [wideLayout, setWideLayout] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth / displayScale >= PANEL_BREAKPOINT,
-  );
-  const [stackedLayout, setStackedLayout] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth / displayScale < 900,
-  );
-  const [shortWindow, setShortWindow] = useState(
-    () => typeof window !== 'undefined' && isShortWindow(window.innerHeight / displayScale),
+  const [settingsOpen, setSettingsOpen] = useState(false),
+    [historyOpen, setHistoryOpen] = useState(true);
+  const { panelWidths, wideLayout, stackedLayout, shortWindow, resizeWithKey, beginDrag } = usePanelLayout(
+    displayScale,
+    () => setSettingsOpen(false),
   );
   const resizablePanels =
     wideLayout && !shortWindow && mode !== 'variants' && !(mode === 'geometry' && journeyStep === 'dossier');
-  const [settingsOpen, setSettingsOpen] = useState(false),
-    [historyOpen, setHistoryOpen] = useState(true);
-  const [scene, setScene] = useState<{ key: string; data: ViewData } | null>(null),
-    [sceneError, setSceneError] = useState('');
-  const [sceneRetry, setSceneRetry] = useState(0),
-    [failedSceneKey, setFailedSceneKey] = useState('');
-  const attempted = useRef('');
   const native = isTauri();
   function adopt(value: Data, context?: ProjectContext) {
     if (!projectState.adopt(value, context)) return false;
@@ -308,44 +304,15 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     },
     progress: (data) => setMessages((messages) => [...messages.slice(-30), String(data.message ?? data.stage)]),
   });
-  const [repairOffer, setRepairOffer] = useState<Data | null>(null);
-  const [creationOffer, setCreationOffer] = useState<Data | null>(null);
-  useEffect(() => {
-    if (
-      !native ||
-      !error ||
-      !recoveryPath ||
-      managedCreationInterrupted ||
-      (data?.path === recoveryPath && data?.journal_recovery)
-    ) {
-      setRepairOffer(null);
-      setCreationOffer(null);
-      return;
-    }
-    let current = true;
-    setRepairOffer(null);
-    setCreationOffer(null);
-    projectRecoveryOffers(recoveryPath, background, () => current).then(({ repair, creation }) => {
-      if (!current) return;
-      setRepairOffer(repair);
-      setCreationOffer(creation);
-    });
-    return () => {
-      current = false;
-    };
-  }, [native, error, recoveryPath, managedCreationInterrupted, data?.path, data?.journal_recovery, background]);
-  const [diagnosticState, setDiagnosticState] = useState(emptyDiagnostic);
-  const capabilities = diagnosticState.diagnostic,
-    diagnosing = diagnosticState.phase === 'loading';
-  const diagnosisProbe = useRef<() => Promise<Data | undefined>>(() => perform({ operation: 'doctor' }));
-  diagnosisProbe.current = () =>
-    runtimeDiagnostic(
-      () => perform({ operation: 'doctor' }),
-      () => runtimeIdentity(),
-    );
-  const [refreshCapabilities] = useState(() =>
-    createDiagnosticRefresh(() => diagnosisProbe.current(), setDiagnosticState),
-  );
+  const { repairOffer, creationOffer } = useRecoveryOffers({
+    native,
+    error,
+    recoveryPath,
+    managedCreationInterrupted,
+    data,
+    background,
+  });
+  const { capabilities, diagnosing, refreshCapabilities } = useMachineDiagnostic(perform);
   useEffect(() => {
     let current = true;
     if (native) {
@@ -373,35 +340,6 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
   useEffect(() => {
     setProposal((current) => (proposalMatches(current, panel, correction, points, contourTolerance) ? current : null));
   }, [points, correction, panel, contourTolerance]);
-  useEffect(() => {
-    const onResize = () => {
-      const viewport = displayViewport(window.innerWidth, window.innerHeight, displayScale);
-      const short = isShortWindow(viewport.height);
-      setWideLayout(viewport.width >= PANEL_BREAKPOINT);
-      setStackedLayout(viewport.width < 900);
-      setShortWindow(short);
-      if (!short) setSettingsOpen(false);
-      setPanelWidths((current) => fitPanelWidths(current, viewport.width));
-    };
-    onResize();
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, [displayScale]);
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const apply = () => {
-      const resolved = resolveTheme(themePreference, media.matches);
-      const root = document.documentElement;
-      root.classList.remove('light', 'dark');
-      root.classList.add(resolved);
-      root.dataset.theme = themePreference;
-      root.style.colorScheme = resolved;
-    };
-    apply();
-    if (!themeTracksSystem(themePreference)) return;
-    media.addEventListener('change', apply);
-    return () => media.removeEventListener('change', apply);
-  }, [themePreference]);
   useEffect(() => {
     if (!active || variantDialog || framingOpen || importPreviewOpen || workshopOpen || cuttingOpen) return;
     function onKey(event: KeyboardEvent) {
@@ -504,72 +442,10 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     if (id === 'save-config') void save();
     if (id === 'calculate') void calculate();
   }
-  function resizeWithKey(role: 'parameters' | 'inspection', event: React.KeyboardEvent) {
-    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-    event.preventDefault();
-    const delta = (event.key === 'ArrowRight' ? 16 : -16) * (role === 'inspection' ? -1 : 1);
-    setPanelWidths((current) => {
-      const next = fitPanelWidths(
-        { ...current, [role]: clampPanelWidth(current[role] + delta, window.innerWidth / displayScale, role) },
-        window.innerWidth / displayScale,
-      );
-      try {
-        preferencesStorage.setItem('oxypanel.panels', JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-  }
-  function beginDrag(role: 'parameters' | 'inspection', event: React.PointerEvent) {
-    resizeCleanup.current?.();
-    event.preventDefault();
-    const start = event.clientX,
-      initial = panelWidths[role];
-    function move(pointer: PointerEvent) {
-      if (pointer.pointerId !== event.pointerId) return;
-      const delta = role === 'parameters' ? pointer.clientX - start : start - pointer.clientX;
-      setPanelWidths((current) => {
-        const next = fitPanelWidths(
-          {
-            ...current,
-            [role]: clampPanelWidth(initial + delta / displayScale, window.innerWidth / displayScale, role),
-          },
-          window.innerWidth / displayScale,
-        );
-        try {
-          preferencesStorage.setItem('oxypanel.panels', JSON.stringify(next));
-        } catch {
-          /* navigation privée */
-        }
-        return next;
-      });
-    }
-    function up(pointer?: PointerEvent) {
-      if (pointer && pointer.pointerId !== event.pointerId) return;
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', up);
-      window.removeEventListener('blur', blur);
-      resizeCleanup.current = null;
-    }
-    function blur() {
-      up();
-    }
-    resizeCleanup.current = () => up();
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', up);
-    window.addEventListener('blur', blur);
-  }
   const edit = (section: string, key: string, value: any) => {
     setConfig((c) => (c ? { ...c, [section]: { ...c[section], [key]: value } } : null));
     setUnsaved(true);
   };
-  function chooseTheme(value: string) {
-    const next = readThemePreference(value);
-    if (next !== value) return;
-    setThemePreference(next);
-    saveThemePreference(preferencesStorage, next);
-  }
   const mechanical = (key: string, value: any) => edit('mechanical', key, value);
   const nested = (section: string, key: string, value: any) =>
     mechanical(section, { ...config!.mechanical[section], [key]: value });
@@ -1210,68 +1086,27 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
   const summary = presentCalculation(latest, unsaved),
     results = summary.usable ? latest?.results : null;
   const sceneRun = mode === 'results' ? latest : null;
-  const sceneKey = data ? projectSceneKey(data.path, data.project, panel, sceneRun?.id ?? 'geometry') : '';
-  const sceneRequest = useRef('');
-  const visibleScene = displayedScene(scene, sceneKey);
-  useEffect(() => {
-    const stressMap = !sceneRun || (sceneRun.data?.execution_status ?? sceneRun.execution_status) === 'completed';
-    const wantsScene = sceneReadOperation({
-      mode: mode as 'geometry' | 'mechanics' | 'results' | 'variants',
-      view: view as MetalView,
-      hasData: !!data,
-      sceneKey,
-      busy: false,
-      alreadyAttempted: false,
-      hasSceneRun: !!sceneRun,
-      stressMap,
-    });
-    if (!wantsScene || !data) return;
-    // The key is recorded before the busy return so a late response cannot attach to a newer selection.
-    sceneRequest.current = sceneKey;
-    if (busy || attempted.current === sceneKey) return;
-    const requestKey = sceneKey;
-    attempted.current = requestKey;
-    setSceneError('');
-    setFailedSceneKey('');
-    const waiting = geometryViewMessage(!!data.project.active_revision || !!sceneRun);
-    if (waiting) {
-      setSceneError(waiting);
-      return;
-    }
-    if (sceneRun?.read_error) {
-      setSceneError(String(sceneRun.read_error));
-      return;
-    }
-    if (native) {
-      perform({ operation: 'view_3d', path: data.path, panel, run_id: sceneRun?.id ?? null }).then((value) => {
-        if (!acceptSceneResponse(requestKey, sceneRequest.current)) return;
-        if (value) setScene({ key: requestKey, data: value as ViewData });
-        else {
-          setSceneError('Vue 3D indisponible pour cette sélection. Le détail figure dans le message d’erreur.');
-          setFailedSceneKey(requestKey);
-        }
-      });
-    } else {
-      const preview = data.preview_3d?.[sceneRun?.id ?? `geometry-${panel}`];
-      if (!acceptSceneResponse(requestKey, sceneRequest.current)) return;
-      if (preview) setScene({ key: requestKey, data: preview });
-      else setSceneError('Cette démonstration ne contient pas les données 3D de cette sélection.');
-    }
-  }, [view, data, busy, sceneKey, mode, sceneRetry]);
-  const retrySceneButton =
-    native && failedSceneKey === sceneKey ? (
-      <button
-        disabled={busy}
-        onClick={() => {
-          if (busy) return;
-          attempted.current = '';
-          setFailedSceneKey('');
-          setSceneRetry((retry) => retry + 1);
-        }}
-      >
-        Réessayer le chargement
-      </button>
-    ) : null;
+  const {
+    sceneKey,
+    visibleScene,
+    sceneError,
+    canRetry,
+    retry: retryScene,
+  } = useProjectScene({
+    native,
+    data,
+    mode,
+    view,
+    panel,
+    sceneRun,
+    busy,
+    perform,
+  });
+  const retrySceneButton = canRetry ? (
+    <button disabled={busy} onClick={retryScene}>
+      Réessayer le chargement
+    </button>
+  ) : null;
   const unavailable = !native ? 'Aperçu en lecture seule.' : busy ? 'Opération en cours.' : '';
   const solverAvailable = capabilities?.solvers?.[solver]?.available !== false;
   const journeyContext = {

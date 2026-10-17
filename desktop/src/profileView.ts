@@ -38,11 +38,12 @@ export function profileCachedSolid(data: ViewData, count = 3): Sample {
 export function profileResult(data: ViewData, count = 3): Sample {
   return repeat('buffers-contraintes', count, () => {
     const built = resultGeometry(data, 1, false);
+    // Reading the stress attribute is part of the measured work; only positions are counted.
     const vertices = built.faces.getAttribute('position').count;
-    const stress = built.faces.getAttribute('stress').count;
+    built.faces.getAttribute('stress');
     built.faces.dispose();
     built.walls.dispose();
-    return { vertices: vertices + stress * 0 };
+    return { vertices };
   });
 }
 
