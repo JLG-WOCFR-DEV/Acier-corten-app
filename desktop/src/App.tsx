@@ -53,6 +53,7 @@ import {
   sceneReadOperation,
   targetInsideDialog,
   themeTracksSystem,
+  type MetalView,
   type ThemePreference,
 } from './shellContract';
 import { isShortWindow, saveStatusLabel, shellPrimary, toolEntries } from './shellFrame';
@@ -1216,7 +1217,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     const stressMap = !sceneRun || (sceneRun.data?.execution_status ?? sceneRun.execution_status) === 'completed';
     const wantsScene = sceneReadOperation({
       mode: mode as 'geometry' | 'mechanics' | 'results' | 'variants',
-      view: view as '2d' | '3d',
+      view: view as MetalView,
       hasData: !!data,
       sceneKey,
       busy: false,

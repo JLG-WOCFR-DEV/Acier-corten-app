@@ -1,0 +1,89 @@
+.view-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+  color: var(--drawing-foreground);
+  background: var(--drawing-background);
+}
+
+.view-sheet > * {
+  flex: none;
+}
+
+.view-sheet svg {
+  width: 100%;
+  height: auto;
+  font-size: 13px;
+}
+
+.view-sheet .sheet-face,
+.view-sheet .sheet-metal rect,
+.view-sheet .sheet-section rect {
+  fill: var(--drawing-corten);
+}
+
+.view-sheet .sheet-section rect {
+  stroke: var(--drawing-foreground);
+  stroke-width: 0.6;
+}
+
+.view-sheet .sheet-title {
+  fill: var(--drawing-foreground);
+  font-weight: 600;
+}
+
+.view-sheet .sheet-note,
+.view-sheet .sheet-dimension text,
+.view-sheet .sheet-dimension-label {
+  fill: var(--drawing-muted-foreground);
+}
+
+.view-sheet .sheet-dimension line {
+  stroke: var(--drawing-muted-foreground);
+  stroke-width: 0.8;
+}
+
+.view-sheet .sheet-cut-line line {
+  stroke: var(--drawing-foreground);
+  stroke-width: 1;
+  stroke-dasharray: 10 4 2 4;
+}
+
+.view-sheet .sheet-cut-line text,
+.view-sheet .sheet-detail-mark text {
+  fill: var(--drawing-foreground);
+  font-weight: 600;
+}
+
+.view-sheet .sheet-detail-mark rect {
+  fill: none;
+  stroke: var(--drawing-foreground);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.view-sheet-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.view-sheet-controls label {
+  display: flex;
+  flex: 1 1 260px;
+  gap: 8px;
+  align-items: center;
+}
+
+.view-sheet-controls input {
+  flex: 1;
+}
+
+.view-sheet-summary {
+  margin: 0;
+  color: var(--drawing-muted-foreground);
+}

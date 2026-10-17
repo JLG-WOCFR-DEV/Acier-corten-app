@@ -22,7 +22,7 @@ const files=[
  'src/DrawingCanvas.tsx','src/DrawingToolbar.tsx','src/drawingTools.ts','src/drawingTools.css','src/CorrectionOverlay.tsx','src/ActionIcon.tsx',
  'src/actionIcon.css','src/workbench.css','src/style.css','src/motifGallery.css',
  'src/services/contracts/sourceImport.ts','src/services/contracts/project.ts','src/services/contracts/mechanics.ts',
- 'src/Plate3D.tsx','src/PlatesPreview3D.tsx','src/platesPreview.ts','src/platesPreview.css','tests/platesPreview.test.mjs','tests/importFraming.fixture.tsx','tests/pairedViews.fixture.tsx','tests/pairedViews.browser.mjs',
+ 'src/Plate3D.tsx','src/PlatesPreview3D.tsx','src/ViewSheet.tsx','src/viewSheet.ts','src/viewSheet.css','tests/viewSheet.test.mjs','src/platesPreview.ts','src/platesPreview.css','tests/platesPreview.test.mjs','tests/importFraming.fixture.tsx','tests/pairedViews.fixture.tsx','tests/pairedViews.browser.mjs',
  'src/projectsFolder.ts','tests/projectsFolder.test.mjs','src/services/desktopService.ts','tests/desktopService.test.mjs',
  'src/ImportFramingDialog.tsx','src/importFraming.ts','src/importFraming.css','src/services/contracts/framing.ts',
  'src/services/contracts/requests.ts','src/services/contracts/responses.ts','src/configurationForm.ts',

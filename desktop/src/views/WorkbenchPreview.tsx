@@ -21,6 +21,7 @@ import { useState } from 'react';
 import { preferencesStorage } from '../services/preferencesStore';
 const Plate3D = lazy(() => import('../Plate3D'));
 const PlatesPreview3D = lazy(() => import('../PlatesPreview3D'));
+const ViewSheet = lazy(() => import('../ViewSheet'));
 const OVERVIEW_KEY = 'oxypanel.platesOverview';
 function readOverview() {
   try {
@@ -289,6 +290,13 @@ export function WorkbenchPreview({
           >
             3D · masse & contraintes
           </button>
+          <button
+            aria-pressed={view === 'sheet'}
+            className={view === 'sheet' ? 'selected' : ''}
+            onClick={() => setView('sheet')}
+          >
+            Planche cotée
+          </button>
         </div>
       </div>
 
@@ -332,6 +340,18 @@ export function WorkbenchPreview({
           <div className="view3d-loading" role="status">
             {sceneError ? <IssueNotice alert issue={operationIssue(sceneError)} /> : 'Chargement du dessin…'}
             {retrySceneButton}
+          </div>
+        )
+      ) : view === 'sheet' ? (
+        visibleScene ? (
+          <Suspense fallback={<div className="view3d-loading">Préparation de la planche…</div>}>
+            <ViewSheet key={sceneKey} data={visibleScene.data} />
+          </Suspense>
+        ) : (
+          <div className="view3d-loading" role="status">
+            {sceneError ? <IssueNotice alert issue={operationIssue(sceneError)} /> : 'Préparation de la planche…'}
+            {retrySceneButton}
+            <button onClick={() => setView('2d')}>Revenir au dessin 2D</button>
           </div>
         )
       ) : view === '3d' ? (
