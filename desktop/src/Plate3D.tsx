@@ -901,23 +901,39 @@ export default function Plate3D({
       <div className="view3d-controls">
         <div role="group" aria-label="Orientation de la tôle">
           <button disabled={!!failure} aria-pressed={aimed === 'iso'} onClick={() => actions.current?.camera('iso')}>
-            Iso
+            3/4
           </button>
           <button
             disabled={!!failure}
             aria-pressed={aimed === 'front'}
             onClick={() => actions.current?.camera('front')}
+            title="Face avant (+Z)"
           >
-            Face +Z
+            Face
           </button>
-          <button disabled={!!failure} aria-pressed={aimed === 'back'} onClick={() => actions.current?.camera('back')}>
-            Face −Z
+          <button
+            disabled={!!failure}
+            aria-pressed={aimed === 'back'}
+            onClick={() => actions.current?.camera('back')}
+            title="Face arrière (−Z)"
+          >
+            Dos
           </button>
-          <button disabled={!!failure} aria-pressed={aimed === 'top'} onClick={() => actions.current?.camera('top')}>
-            Dessus +Y
+          <button
+            disabled={!!failure}
+            aria-pressed={aimed === 'top'}
+            onClick={() => actions.current?.camera('top')}
+            title="Chant supérieur (+Y)"
+          >
+            Dessus
           </button>
-          <button disabled={!!failure} aria-pressed={aimed === 'side'} onClick={() => actions.current?.camera('side')}>
-            Côté +X
+          <button
+            disabled={!!failure}
+            aria-pressed={aimed === 'side'}
+            onClick={() => actions.current?.camera('side')}
+            title="Chant latéral (+X)"
+          >
+            Côté
           </button>
           <button
             disabled={!!failure}

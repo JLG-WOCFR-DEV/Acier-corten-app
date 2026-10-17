@@ -41,7 +41,7 @@ export async function exercisePairedViews() {
         ? Math.abs(leftBox.width - rightBox.width) < 2 && leftBox.right <= rightBox.left
         : leftBox.bottom <= rightBox.top,
     );
-    const front = [...right.querySelectorAll('button')].find((node) => node.textContent.trim() === 'Face +Z');
+    const front = [...right.querySelectorAll('button')].find((node) => node.textContent.trim() === 'Face');
     check(`Ouverture de face, panneau ${panel}`, front?.getAttribute('aria-pressed') === 'true');
   }
   check('Chaque panneau conserve sa propre découpe', images.size === 3);
