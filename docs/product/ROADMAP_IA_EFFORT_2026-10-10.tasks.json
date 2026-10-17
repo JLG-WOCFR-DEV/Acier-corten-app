@@ -2677,7 +2677,7 @@
         10
       ],
       "actual_hours": null,
-      "sessions": 1,
+      "sessions": 2,
       "depends": [
         "S0.02",
         "A4.03",

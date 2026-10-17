@@ -1,0 +1,21 @@
+{
+  "binary_sha256": "fa72d15723d146bdbab294d93c0f48dbafecad6ad893e208dad6166fa43b72e2",
+  "full_native_recipe_completed": false,
+  "observations": [
+    {
+      "date": "2026-10-17",
+      "source": "human_user_reply",
+      "project": "RECETTE Codex - Carre evide 450 mm",
+      "prepared_revision": "revision-8cd4968502d5",
+      "view": "Dessin 2D with 3D overview",
+      "prompt": "Dans l’application native relancée, cliquez sur « Projets », puis « Reprendre » pour « RECETTE Codex - Carre evide 450 mm ». En vue « Dessin 2D », le plan avec son carré évidé et la vue 3D sont-ils maintenant lisibles côte à côte ? Si la 3D est masquée, cliquez sur « Afficher l’aperçu 3D ».",
+      "reply": "Oui, les deux vues sont lisibles et la découpe est visible",
+      "observed": [
+        "readable cut 2D plan beside native 3D overview on square exercise",
+        "cut visible"
+      ],
+      "screenshot": null,
+      "limits": "No numeric metric, panel switching, camera controls, resize, detailed 3D mode or placement-dialog result inferred from this reply. Prepared revision is not independently read from the native window."
+    }
+  ]
+}

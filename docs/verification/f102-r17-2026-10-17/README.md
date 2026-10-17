@@ -1,6 +1,6 @@
 # F1.02 / R17-1 — Plans découpés lisibles à côté de la 3D
 
-Le 17 octobre, l’utilisateur demande de voir les plans 2D avec leurs découpes à côté de la 3D et signale un affichage trop petit, semblant vu de côté. Correction locale préparée ; observation du nouveau build natif encore attendue. Aucun push supplémentaire.
+Le 17 octobre, l’utilisateur demande de voir les plans 2D avec leurs découpes à côté de la 3D et signale un affichage trop petit, semblant vu de côté. Après correction locale et relance du build natif, il confirme la lisibilité des deux vues et de la découpe sur le carré d’exercice. Les autres contrôles natifs restent à observer. Aucun push supplémentaire.
 
 ## Comportement corrigé
 
@@ -34,7 +34,13 @@ Deux copies distinctes ont été créées le 17 octobre par le dispatcher exista
 
 L’analyse est enregistrée et le chargement `view_3d` passe pour les quatre panneaux. Les surfaces et nombres d’évidements de ses polygones concordent avec le rapport de chaque plan 2D. `list_drafts` présente les deux copies comme prêtes, sans analyse à refaire. Ces vérifications backend ne prouvent pas l’ouverture dans Tauri ni la lisibilité du rendu GPU. Les copies sont rangées dans le stockage géré de la bibliothèque pour faciliter leur reprise ; leur création ne valide pas R16-1 ni le choix natif du dossier Documents.
 
-Dans la fenêtre native, cliquer sur **Projets**, puis **Reprendre** pour la copie souhaitée. Une observation de la lisibilité du carré évidé a été demandée à l’utilisateur ; elle reste en attente. Ne pas déclarer de relecture, accord ou transmission à partir de ces données préparées.
+Dans la fenêtre native, ouvrir **Bibliothèque → Vos projets**, puis **Reprendre** pour la copie souhaitée. Ne pas déclarer de relecture, accord ou transmission à partir de ces données préparées.
+
+## Observation native du 17 octobre
+
+Sur le build `fa72d157…43b72e2`, après reprise de **RECETTE Codex - Carre evide 450 mm** en vue **Dessin 2D**, l’utilisateur répond : **« Oui, les deux vues sont lisibles et la découpe est visible »**. Ce retour valide la lisibilité du plan évidé et de l’aperçu 3D côte à côte pour ce carré. Il ne confirme pas encore la valeur affichée de 12,5 %, les trois panneaux, les commandes Face/Perspective/Recentrer, la fenêtre étroite, le mode 3D détaillé ou le dialogue de placement. Aucune capture native n’est jointe à ce retour. Voir les [observations structurées](native-observations.json).
+
+Les contrôles du triptyque, des commandes de cadrage et de la fenêtre étroite sont demandés à l’utilisateur. Le reçu de construction et le bilan `native_ui_tested: false` conservent leur portée de recette complète encore inachevée.
 
 ## Rejouer les contrôles sans CI supplémentaire
 
