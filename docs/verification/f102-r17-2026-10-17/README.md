@@ -1,6 +1,6 @@
 # F1.02 / R17-1 — Plans découpés lisibles à côté de la 3D
 
-Le 17 octobre, l’utilisateur demande de voir les plans 2D avec leurs découpes à côté de la 3D et signale un affichage trop petit, semblant vu de côté. Après correction locale et relance du build natif, il confirme la lisibilité des deux vues et de la découpe sur le carré d’exercice. Les autres contrôles natifs restent à observer. Aucun push supplémentaire.
+Le 17 octobre, l’utilisateur demande de voir les plans 2D avec leurs découpes à côté de la 3D et signale un affichage trop petit, semblant vu de côté. Après correction locale et relance du build natif, il confirme la lisibilité du carré, la concordance des trois plans avec l’assemblage 3D et le cadrage en fenêtre étroite. Le mode 3D détaillé et le dialogue de placement restent à observer. Aucun push supplémentaire.
 
 ## Comportement corrigé
 
@@ -40,7 +40,11 @@ Dans la fenêtre native, ouvrir **Bibliothèque → Vos projets**, puis **Repren
 
 Sur le build `fa72d157…43b72e2`, après reprise de **RECETTE Codex - Carre evide 450 mm** en vue **Dessin 2D**, l’utilisateur répond : **« Oui, les deux vues sont lisibles et la découpe est visible »**. Ce retour valide la lisibilité du plan évidé et de l’aperçu 3D côte à côte pour ce carré. Il ne confirme pas encore la valeur affichée de 12,5 %, les trois panneaux, les commandes Face/Perspective/Recentrer, la fenêtre étroite, le mode 3D détaillé ou le dialogue de placement. Aucune capture native n’est jointe à ce retour. Voir les [observations structurées](native-observations.json).
 
-Les contrôles du triptyque, des commandes de cadrage et de la fenêtre étroite sont demandés à l’utilisateur. Le reçu de construction et le bilan `native_ui_tested: false` conservent leur portée de recette complète encore inachevée.
+Après reprise de **RECETTE Codex - Triptyque decoupe**, l’utilisateur répond : **« Oui, les trois plans et la 3D correspondent »**. Le protocole demandait de sélectionner les panneaux 1, 2 et 3 : rectangle évidé, triangle évidé, puis deux rectangles évidés, avec les mêmes découpes dans l’assemblage 3D. R16-4b est observé conforme selon ce retour.
+
+Pour **Face**, **Perspective**, la rotation manuelle suivie de **Recentrer**, puis la réduction de largeur de la fenêtre, il répond : **« Oui, cadrage et redimensionnement sont lisibles »**. Les dimensions exactes de la fenêtre et son facteur système ne sont pas fournis ; ce retour ne couvre pas la recette 4K/200 %. Aucune capture native n’est jointe.
+
+Le mode 3D détaillé, le dialogue de placement et la valeur affichée de 12,5 % sont les contrôles suivants demandés. Le reçu de construction et le bilan `native_ui_tested: false` conservent leur portée de recette complète encore inachevée.
 
 ## Rejouer les contrôles sans CI supplémentaire
 

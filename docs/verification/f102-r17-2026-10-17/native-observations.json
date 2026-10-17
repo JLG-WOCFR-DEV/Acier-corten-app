@@ -16,6 +16,39 @@
       ],
       "screenshot": null,
       "limits": "No numeric metric, panel switching, camera controls, resize, detailed 3D mode or placement-dialog result inferred from this reply. Prepared revision is not independently read from the native window."
+    },
+    {
+      "date": "2026-10-17",
+      "source": "human_user_reply",
+      "project": "RECETTE Codex - Triptyque decoupe",
+      "prepared_revision": "revision-1aea43c80332",
+      "view": "Dessin 2D with 3D overview",
+      "screenshot": null,
+      "prompt": "Dans « Bibliothèque » → « Vos projets », reprenez « RECETTE Codex - Triptyque decoupe ». En sélectionnant successivement les panneaux 1, 2 et 3, le plan 2D montre-t-il un rectangle évidé, un triangle évidé, puis deux rectangles évidés ? La vue 3D montre-t-elle les mêmes découpes sur les trois panneaux ?",
+      "reply": "Oui, les trois plans et la 3D correspondent",
+      "observed": [
+        "panel 1 rectangular cut",
+        "panel 2 triangular cut",
+        "panel 3 two rectangular cuts",
+        "matching cuts in native 3D assembly overview"
+      ],
+      "limits": "Detailed 3D mode and numeric metrics not covered. Prepared revision is not independently read from the native window."
+    },
+    {
+      "date": "2026-10-17",
+      "source": "human_user_reply",
+      "project": "RECETTE Codex - Triptyque decoupe",
+      "prepared_revision": "revision-1aea43c80332",
+      "view": "Dessin 2D with 3D overview",
+      "screenshot": null,
+      "prompt": "Sur ce triptyque, essayez « Face », « Perspective », faites tourner la 3D puis cliquez sur « Recentrer ». Les panneaux restent-ils bien visibles ? Réduisez ensuite la largeur de la fenêtre : les vues restent-elles lisibles, en s’empilant si nécessaire ?",
+      "reply": "Oui, cadrage et redimensionnement sont lisibles",
+      "observed": [
+        "readable framing with Face and Perspective",
+        "readable recentering after manual rotation",
+        "readable paired views when narrowing the native window"
+      ],
+      "limits": "Exact window dimensions and system scaling not supplied; HDPI/4K acceptance not inferred. Detailed 3D mode and placement dialog not covered."
     }
   ]
 }

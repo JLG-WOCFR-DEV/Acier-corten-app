@@ -1,0 +1,147 @@
+{
+  "prepared_at": "2026-10-17T13:37:19.447962+02:00",
+  "scope": "Owned native recipe copy created and analysed through the existing dispatcher. No correction or human review applied.",
+  "source": "examples/04-island.svg",
+  "source_sha256": "39dca3018cfe3065bfe292b645e58218d18f174236458649bd57e34f0e1ba6ee",
+  "path": "/home/legoussejerome/.local/share/acier-corten-app/projects/recette-codex-676fa358b163",
+  "name": "RECETTE Codex - Ilot a relier",
+  "revision": "revision-4f9c44ef96d7",
+  "settings": {
+    "density_kg_m3": 7850,
+    "gap_mm": 30,
+    "hole_alert_mm": 3,
+    "ligament_alert_mm": 8,
+    "panel_height_mm": 1800,
+    "panel_width_mm": 900,
+    "panels": 1,
+    "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+    "thickness_mm": 3,
+    "tolerance_mm": 0.15
+  },
+  "library_state": "ready",
+  "dirty": false,
+  "cutting_review": {
+    "review": {
+      "status": "blocked",
+      "context": {
+        "bindings": {
+          "controls_sha256": "0d451746b26cb798246ca111f00d8af26f0d0979fa228265f2f54f9ea725db88",
+          "geometry_sha256": "4e8792e511e351c6e1e05ddba2c32415b4dce8d8935c0a63501d026faac2979f",
+          "observations_sha256": "d3c5c593e0c73057cbe1671f305c36230cd9e396cb71bbaf73921f7129ccbb64",
+          "panels": [
+            {
+              "dxf_sha256": null,
+              "panel": 1,
+              "svg_sha256": "b56c6403b776f4615ffc88afdc7987c27f7975f83163298f43a794ebdd6dbca7",
+              "wkt_sha256": "164fc910c286e9e4c61fd2d5c3ddb8fcae164c2d8aa4297d7f3c9db01256e41c"
+            }
+          ],
+          "parameters_sha256": "1b18307431d6e595fddd3d66a0a4f685f167edd40754611a6a14f9953459fca1",
+          "report_sha256": "8118f99bf1621c320636fcd3e1d5ec6c9760426e7805f41797f0d6f828e59251",
+          "revision_id": "revision-4f9c44ef96d7",
+          "source_sha256": "c8c85ae9859231008e2e1f72e08aed715893aa4ec4f118199e23a23f8f9ab481"
+        },
+        "geometry_eligible": false,
+        "kind": "ReviewContext",
+        "matrix_version": 1,
+        "reasons": [
+          "panel:1:geometry_not_supported",
+          "panel:1:geometry_error",
+          "panel:1:dxf_not_verified",
+          "panel:1:dxf_binding_missing"
+        ],
+        "schema_version": 1,
+        "scope": "cutting",
+        "context_sha256": "b9e120ae646e881157d7f88e565da3c741e30e813a719363b1e8f45df929630c"
+      },
+      "journal_id": "journal-650f42a4910e4640a98bdfac528b6b16",
+      "epoch": 2,
+      "items": [
+        {
+          "id": "panel:1",
+          "panel": 1,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        },
+        {
+          "id": "finding:1:0:82d7459f7eb0dfb21cd71431001b60591fd1c306ff58b93b05daf837dc2fdb87",
+          "panel": 1,
+          "kind": "finding",
+          "finding": {
+            "code": "DISCONNECTED_METAL",
+            "severity": "error",
+            "message": "Morceau de métal détaché : il ne fait pas partie d'une pièce continue.",
+            "evidence": {
+              "area_mm2": 31365.484905398058
+            },
+            "position_mm": [
+              450.0,
+              904.9008570165
+            ]
+          },
+          "examined": false
+        }
+      ],
+      "remaining": 2,
+      "can_accept": false,
+      "decision": null,
+      "reason": "Renseignez votre nom avant de confirmer.",
+      "authorizes_export": false,
+      "author": null,
+      "second_review": null,
+      "can_second_review": false,
+      "can_revoke": false,
+      "record_sha256": null,
+      "diagnostics": {
+        "schema_version": 1,
+        "kind": "ReviewDiagnostics",
+        "scope": "cutting",
+        "state": "blocked",
+        "codes": [
+          "inputs_incomplete"
+        ],
+        "journal": {
+          "state": "current",
+          "journal_id": "journal-650f42a4910e4640a98bdfac528b6b16",
+          "sequence": 4,
+          "head_sha256": "0d2f0d3985627c68b785be2cf8ed6a18dd52a14e8598efb92f123c6b854f23be",
+          "epochs": {
+            "cutting": 2,
+            "dossier": 2
+          }
+        },
+        "authorizes_export": false
+      }
+    }
+  },
+  "native_ui_observed": false,
+  "stored_source_sha256": "39dca3018cfe3065bfe292b645e58218d18f174236458649bd57e34f0e1ba6ee",
+  "initial_metrics": {
+    "metal_area_mm2": 215465.48490539804,
+    "open_area_percent": 86.69966142559271,
+    "mass_kg": 5.0742121695221245,
+    "centroid_mm": [
+      450.0000000000001,
+      900.000000000001
+    ],
+    "cut_length_mm": 11148.066231390336,
+    "metal_components": 2,
+    "holes": 1,
+    "closed_cut_contours": 3
+  },
+  "initial_findings": [
+    {
+      "code": "DISCONNECTED_METAL",
+      "severity": "error",
+      "message": "Morceau de métal détaché : il ne fait pas partie d'une pièce continue.",
+      "evidence": {
+        "area_mm2": 31365.484905398058
+      },
+      "position_mm": [
+        450.0,
+        904.9008570165
+      ]
+    }
+  ]
+}
