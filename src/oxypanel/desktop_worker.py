@@ -605,8 +605,28 @@ def _report_error(exc, request, *, internal=False):
     return 2
 
 
+# Modules most requests need. A worker prepared ahead of time by the native shell
+# imports them while it waits for its single request, so the action does not pay
+# for them. The request itself, its isolation and its process stay unchanged.
+PRELOADED = ("worker_execution", "worker_commands", "geometry", "flatness", "svg", "view3d",
+             "cutting_workflow", "review_context", "motif_catalog")
+
+
+def preload():
+    import importlib
+
+    for name in PRELOADED:
+        try:
+            importlib.import_module(f"{__package__}.{name}")
+        except Exception:
+            # The same import fails again inside the request, where it is reported.
+            pass
+
+
 def main():
     request = {}
+    if os.environ.get("ACIER_CORTEN_PRELOAD") == "1":
+        preload()
     try:
         line = sys.stdin.readline(2 * 1024 * 1024)
         request = json.loads(line)

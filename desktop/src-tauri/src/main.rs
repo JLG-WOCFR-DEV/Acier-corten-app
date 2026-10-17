@@ -4,6 +4,7 @@ use std::{
     io::{BufRead, BufReader, Read, Write},
     process::{Child, Command, Stdio},
     sync::{Arc, Mutex, MutexGuard},
+    time::{Duration, Instant},
 };
 use tauri::{Emitter, Manager};
 
@@ -16,6 +17,64 @@ struct WorkerState {
     pending_cancellations: HashSet<String>,
     completed: VecDeque<String>,
     closing: bool,
+    warm: Option<WarmChild>,
+}
+// A worker started ahead of time with its modules imported, waiting for its
+// single request. It is still one process per request, cancelled by SIGINT and
+// finished at end of output; only the import time is paid while the user is idle.
+struct WarmChild {
+    child: Child,
+    interpreter: std::path::PathBuf,
+    started: Instant,
+}
+// Bounds how stale the imported code of a prepared worker can be.
+const WARM_MAX_AGE: Duration = Duration::from_secs(600);
+fn spawn_worker(interpreter: &std::path::Path, preload: bool) -> std::io::Result<Child> {
+    let mut command = Command::new(interpreter);
+    command
+        .args(["-I", "-u", "-m", "oxypanel.desktop_worker"])
+        .env_remove("PYTHONPATH")
+        .env_remove("PYTHONHOME")
+        .env("XDG_CACHE_HOME", std::env::temp_dir().join("acier-corten-cache"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    if preload {
+        command.env("ACIER_CORTEN_PRELOAD", "1");
+    }
+    command.spawn()
+}
+/// The prepared worker, if it is still waiting, comes from this interpreter and is recent.
+/// Any other prepared worker is stopped: it is never reused.
+fn take_warm(slot: &mut WorkerState, interpreter: &std::path::Path, now: Instant) -> Option<Child> {
+    let mut warm = slot.warm.take()?;
+    let waiting = matches!(warm.child.try_wait(), Ok(None));
+    let recent = now.saturating_duration_since(warm.started) < WARM_MAX_AGE;
+    if waiting && recent && warm.interpreter == interpreter {
+        return Some(warm.child);
+    }
+    reap(&mut warm.child);
+    None
+}
+/// Keeps a prepared worker unless the window is closing or one is already kept.
+fn store_warm(worker: &Worker, mut child: Child, interpreter: std::path::PathBuf, started: Instant) -> bool {
+    if let Ok(mut slot) = worker.0.lock() {
+        if !slot.closing && slot.warm.is_none() {
+            slot.warm = Some(WarmChild { child, interpreter, started });
+            return true;
+        }
+    }
+    reap(&mut child);
+    false
+}
+fn prewarm(worker: &Worker, interpreter: std::path::PathBuf) {
+    let worker = worker.clone();
+    std::thread::spawn(move || {
+        let started = Instant::now();
+        if let Ok(child) = spawn_worker(&interpreter, true) {
+            store_warm(&worker, child, interpreter, started);
+        }
+    });
 }
 
 struct RequestCompletion {
@@ -356,13 +415,14 @@ async fn request(
         let boundary_error = |message: &str, code: &str| correlated_error(transport_error(message, code, &payload), request_id.as_deref(), &operation);
         let mut slot = prepare_request(&worker, &payload, request_id.as_deref()).map_err(|error| correlated_error(error, request_id.as_deref(), &operation))?;
         let interpreter = python().map_err(|message| boundary_error(&message, "worker_unavailable"))?;
-        let child = Command::new(interpreter).args(["-I", "-u", "-m", "oxypanel.desktop_worker"])
-            .env_remove("PYTHONPATH").env_remove("PYTHONHOME")
-            .env("XDG_CACHE_HOME", std::env::temp_dir().join("acier-corten-cache"))
-            .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()
-            .map_err(|_| boundary_error("Le moteur Python ne peut pas démarrer. Vérifiez le diagnostic.", "worker_unavailable"))?;
+        let child = match take_warm(&mut slot, &interpreter, Instant::now()) {
+            Some(child) => child,
+            None => spawn_worker(&interpreter, false)
+                .map_err(|_| boundary_error("Le moteur Python ne peut pas démarrer. Vérifiez le diagnostic.", "worker_unavailable"))?,
+        };
         let job = WorkerJob { pid: child.id(), request_id: request_id.clone() };
         slot.job = Some(job.clone()); drop(slot);
+        prewarm(&worker, interpreter);
         let mut process = ActiveChild { child, worker: worker.clone(), job };
         let input = python_request(&payload, request_id.as_deref());
         let result = exchange(&mut process.child, &input, |data| {
@@ -492,11 +552,14 @@ fn interrupt(worker: &Worker, request_id: Option<&str>) -> Result<serde_json::Va
 }
 
 fn close_worker(worker: &Worker) -> Result<serde_json::Value, String> {
-    worker
-        .0
-        .lock()
-        .map_err(|_| "État du moteur indisponible")?
-        .closing = true;
+    let warm = {
+        let mut slot = worker.0.lock().map_err(|_| "État du moteur indisponible")?;
+        slot.closing = true;
+        slot.warm.take()
+    };
+    if let Some(mut warm) = warm {
+        reap(&mut warm.child);
+    }
     interrupt(worker, None)
 }
 
@@ -546,6 +609,13 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(Worker::default())
+        .setup(|app| {
+            // The first action of the session also finds a prepared worker.
+            if let Ok(interpreter) = python() {
+                prewarm(&app.state::<Worker>(), interpreter);
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             request,
             cancel,
@@ -579,6 +649,66 @@ mod tests {
         assert!(encoded.contains("110.08264005969986"));
         let response: serde_json::Value = serde_json::from_str(&encoded).unwrap();
         assert_eq!(response, value);
+    }
+
+    fn sleeper() -> std::process::Child {
+        std::process::Command::new("sleep").arg("30").spawn().unwrap()
+    }
+
+    fn warm(worker: &super::Worker, child: std::process::Child, interpreter: &str, age_s: u64) {
+        let started = std::time::Instant::now()
+            .checked_sub(std::time::Duration::from_secs(age_s))
+            .unwrap();
+        worker.0.lock().unwrap().warm = Some(super::WarmChild {
+            child,
+            interpreter: interpreter.into(),
+            started,
+        });
+    }
+
+    #[test]
+    fn a_recent_waiting_worker_from_the_same_interpreter_is_used_once() {
+        let worker = super::Worker::default();
+        let expected = sleeper();
+        let pid = expected.id();
+        warm(&worker, expected, "/py", 5);
+        let mut slot = worker.0.lock().unwrap();
+        let mut child = super::take_warm(&mut slot, std::path::Path::new("/py"), std::time::Instant::now()).unwrap();
+        assert_eq!(child.id(), pid);
+        assert!(slot.warm.is_none(), "a prepared worker serves a single request");
+        assert!(super::take_warm(&mut slot, std::path::Path::new("/py"), std::time::Instant::now()).is_none());
+        super::reap(&mut child);
+    }
+
+    #[test]
+    fn stale_foreign_or_finished_prepared_workers_are_stopped_not_reused() {
+        let now = std::time::Instant::now;
+        let worker = super::Worker::default();
+        warm(&worker, sleeper(), "/py", 601);
+        assert!(super::take_warm(&mut worker.0.lock().unwrap(), std::path::Path::new("/py"), now()).is_none());
+        warm(&worker, sleeper(), "/other-python", 1);
+        assert!(super::take_warm(&mut worker.0.lock().unwrap(), std::path::Path::new("/py"), now()).is_none());
+        let mut finished = std::process::Command::new("true").spawn().unwrap();
+        while finished.try_wait().unwrap().is_none() {
+            std::thread::yield_now();
+        }
+        warm(&worker, finished, "/py", 1);
+        assert!(super::take_warm(&mut worker.0.lock().unwrap(), std::path::Path::new("/py"), now()).is_none());
+        assert!(worker.0.lock().unwrap().warm.is_none());
+    }
+
+    #[test]
+    fn closing_stops_the_prepared_worker_and_refuses_new_ones() {
+        let worker = super::Worker::default();
+        assert!(super::store_warm(&worker, sleeper(), "/py".into(), std::time::Instant::now()));
+        assert!(
+            !super::store_warm(&worker, sleeper(), "/py".into(), std::time::Instant::now()),
+            "only one prepared worker is kept"
+        );
+        super::close_worker(&worker).unwrap();
+        assert!(worker.0.lock().unwrap().warm.is_none());
+        assert!(!super::store_warm(&worker, sleeper(), "/py".into(), std::time::Instant::now()));
+        assert!(worker.0.lock().unwrap().warm.is_none());
     }
 
     fn job(worker: &super::Worker, pid: u32, id: &str) {
