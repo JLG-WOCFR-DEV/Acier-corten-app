@@ -15,6 +15,8 @@ import { resultContext } from '../sessionState';
 import ResultDrawing from '../ResultDrawing';
 import View3DBoundary from '../View3DBoundary';
 import { number, runStatus, svgImage } from '../workbench/display';
+import { flatnessRows } from '../flatnessDisplay';
+import '../flatnessDisplay.css';
 import { lazy } from 'react';
 import type { PlatesConfig, PlatesMotif } from '../platesPreview';
 import { useState } from 'react';
@@ -113,6 +115,7 @@ export function WorkbenchPreview({
   platesMotif,
 }: WorkbenchPreviewProps) {
   const [overview, setOverview] = useState(readOverview);
+  const flatness = flatnessRows(selected?.metrics);
   const showOverview = (visible: boolean) => {
     setOverview(visible);
     try {
@@ -459,6 +462,26 @@ export function WorkbenchPreview({
               <span>m · contour de coupe</span>
             </div>
           </div>
+          {flatness && (
+            <details className="flatness-indicators" open={flatness.some((row) => row.alert)}>
+              <summary>
+                Tenue et planéité
+                {flatness.some((row) => row.alert) ? ' · à examiner' : ' · indicateurs rapides'}
+              </summary>
+              <dl>
+                {flatness.map((row) => (
+                  <div key={row.label} className={row.alert ? 'is-alert' : ''}>
+                    <dt>{row.label}</dt>
+                    <dd>
+                      <strong>{row.value}</strong>
+                      <span>{row.detail}</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p>Ordres de grandeur provisoires, à confirmer avec l’atelier et un calcul pour le site.</p>
+            </details>
+          )}
         </>
       )}
     </section>

@@ -1,9 +1,9 @@
 {
   "snapshot": {
-    "path": "/tmp/acier-paired-views-2hhvq8cl/project",
+    "path": "/tmp/acier-paired-views-75oldkl9/project",
     "project": {
-      "active_revision": "revision-dda6d92e3807",
-      "created_utc": "2026-10-17T10:42:34.898550+00:00",
+      "active_revision": "revision-3fe1e4e4213e",
+      "created_utc": "2026-10-17T17:41:45.699281+00:00",
       "dirty": false,
       "history": [],
       "import_origin": {
@@ -89,21 +89,21 @@
           "dossier": 2
         },
         "intent_sequence": 3,
-        "journal_id": "journal-2821b4b97dee44eabefa6aea2a0d2dc9",
+        "journal_id": "journal-202f30a222654d2aafba7a6689fbfa85",
         "kind": "ReviewJournalBinding",
         "schema_version": 1,
-        "transaction_id": "tx-661071237310430c85d58f243e9455bb"
+        "transaction_id": "tx-58e40b5b014149a79a07174b305b3d1c"
       },
       "revisions": [
         {
-          "created_utc": "2026-10-17T10:42:34.956382+00:00",
-          "directory": "revisions/revision-dda6d92e3807",
-          "id": "revision-dda6d92e3807",
+          "created_utc": "2026-10-17T17:41:45.936403+00:00",
+          "directory": "revisions/revision-3fe1e4e4213e",
+          "id": "revision-3fe1e4e4213e",
           "raster": {
             "invert": false,
             "threshold": 128
           },
-          "report_sha256": "d7d137657da0a25b8a3701aae2f22943b760107e882622abe88122594aab8f55",
+          "report_sha256": "c931a40b90bb490e3076cd08dc3778c4696c739bfe4b253de1167ba2b8f9e65d",
           "settings": {
             "density_kg_m3": 7850,
             "gap_mm": 30,
@@ -137,7 +137,7 @@
         "path": "sources/original.svg",
         "sha256": "c2abf4d2ebc8c669fbd227b4d5cc11010da8c9e8bd2051afe3cf34d7427c7a81"
       },
-      "updated_utc": "2026-10-17T10:42:34.958806+00:00"
+      "updated_utc": "2026-10-17T17:41:45.938929+00:00"
     },
     "panels": [
       {
@@ -155,13 +155,92 @@
           "cut_length_mm": 8800.0,
           "metal_components": 1,
           "holes": 1,
-          "closed_cut_contours": 2
+          "closed_cut_contours": 2,
+          "flatness": {
+            "window_mm": 150.83798882681566,
+            "raster_step_mm": 2.011173184357542,
+            "max_local_open_percent": 100.0,
+            "max_local_open_at_mm": [
+              276.2276785714286,
+              375.0837988826816
+            ],
+            "cut_density_m_per_m2": 5.432098765432099,
+            "max_local_cut_density_m_per_m2": 13.259259259259562,
+            "max_local_cut_density_at_mm": [
+              75.33482142857143,
+              1724.5810055865923
+            ],
+            "cut_density_limit_m_per_m2": 60.0,
+            "wind_pressure_kN_m2": 0.6,
+            "deflection_ratio": 100.0,
+            "yield_MPa": 355.0,
+            "safety_factor": null,
+            "supports": {
+              "vertical_edges": {
+                "label": "deux bords verticaux (poteaux)",
+                "span_mm": 900,
+                "deflection_mm": 30.00516795528324,
+                "deflection_limit_mm": 9.0,
+                "max_stress_MPa": 121.63529999402104,
+                "critical_mm": 448.9955357142857,
+                "yield_ratio": 0.3426346478704818
+              },
+              "horizontal_edges": {
+                "label": "bords haut et bas (rails)",
+                "span_mm": 1800,
+                "deflection_mm": 377.6760863791097,
+                "deflection_limit_mm": 18.0,
+                "max_stress_MPa": 362.8799999999999,
+                "critical_mm": 900.0,
+                "yield_ratio": 1.0221971830985912
+              }
+            },
+            "mass_kg": 24.021,
+            "handling": "one_person",
+            "handling_limit_kg": 25.0
+          }
+        },
+        "rules": {
+          "process": "to_confirm",
+          "thickness_mm": 3,
+          "bridges": {
+            "threshold_mm": 8.0,
+            "source": "default",
+            "status": "provisional",
+            "governing_term": "absolute",
+            "absolute_mm": 8.0,
+            "absolute_source": "default",
+            "thickness_factor": 1.0,
+            "thickness_term_mm": 3.0
+          },
+          "holes": {
+            "threshold_mm": 3.0,
+            "source": "default",
+            "status": "provisional",
+            "governing_term": "absolute",
+            "absolute_mm": 3.0,
+            "absolute_source": "default",
+            "thickness_factor": 1.0,
+            "thickness_term_mm": 3.0
+          },
+          "borders": {
+            "threshold_mm": 8.0,
+            "source": "default",
+            "status": "provisional",
+            "governing_term": "absolute",
+            "absolute_mm": 8.0,
+            "absolute_source": "default",
+            "thickness_factor": 1.0,
+            "thickness_term_mm": 3.0
+          },
+          "thicknesses": null
         },
         "findings": [],
         "limitations": [
           "Seuils de démonstration non approuvés par Oxymax.",
           "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
           "Masse hors cadre, retours, poteaux et fixations.",
+          "Flèche et contrainte au vent : poutre entre deux appuis, vent de référence 0,6 kN/m², sans coefficient de sécurité ni effet de plaque ; à confirmer par un calcul pour le site.",
           "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
         ],
         "index": 1,
@@ -180,10 +259,10 @@
           ]
         },
         "dxf_file": "panel-01.dxf",
-        "dxf_sha256": "418657d1a490894c9b4d2bfdecf7f23677394acf65fc3a8ed8e1751efeb49cd5",
+        "dxf_sha256": "f8fca77f22a3d9fca6054c296d388c5d9b658235aff7dac5565832fe47aea951",
         "export_purpose": "review_only_not_approved_for_manufacturing",
         "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900mm\" height=\"1800mm\" viewBox=\"0 0 900 1800\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,1800.000000000 L 900.000000000,1800.000000000 L 900.000000000,0.000000000 Z M 200.000000000,1500.000000000 L 200.000000000,300.000000000 L 700.000000000,300.000000000 L 700.000000000,1500.000000000 Z\"/></svg>",
-        "report_path": "/tmp/acier-paired-views-2hhvq8cl/project/revisions/revision-dda6d92e3807/report.html"
+        "report_path": "/tmp/acier-paired-views-75oldkl9/project/revisions/revision-3fe1e4e4213e/report.html"
       },
       {
         "geometry_status": "checked_in_supported_scope",
@@ -200,13 +279,92 @@
           "cut_length_mm": 8162.0499351813305,
           "metal_components": 1,
           "holes": 1,
-          "closed_cut_contours": 2
+          "closed_cut_contours": 2,
+          "flatness": {
+            "window_mm": 150.83798882681566,
+            "raster_step_mm": 2.011173184357542,
+            "max_local_open_percent": 100.0,
+            "max_local_open_at_mm": [
+              276.2276785714286,
+              556.0893854748604
+            ],
+            "cut_density_m_per_m2": 5.038302429124278,
+            "max_local_cut_density_m_per_m2": 15.279985923924741,
+            "max_local_cut_density_at_mm": [
+              262.1651785714286,
+              1410.8379888268157
+            ],
+            "cut_density_limit_m_per_m2": 60.0,
+            "wind_pressure_kN_m2": 0.6,
+            "deflection_ratio": 100.0,
+            "yield_MPa": 355.0,
+            "safety_factor": null,
+            "supports": {
+              "vertical_edges": {
+                "label": "deux bords verticaux (poteaux)",
+                "span_mm": 900,
+                "deflection_mm": 16.63569687511497,
+                "deflection_limit_mm": 9.0,
+                "max_stress_MPa": 84.12873527072121,
+                "critical_mm": 203.90625,
+                "yield_ratio": 0.236982352875271
+              },
+              "horizontal_edges": {
+                "label": "bords haut et bas (rails)",
+                "span_mm": 1800,
+                "deflection_mm": 271.65542452970715,
+                "deflection_limit_mm": 18.0,
+                "max_stress_MPa": 362.8799999999999,
+                "critical_mm": 900.0,
+                "yield_ratio": 1.0221971830985912
+              }
+            },
+            "mass_kg": 31.086000000000002,
+            "handling": "two_people",
+            "handling_limit_kg": 25.0
+          }
+        },
+        "rules": {
+          "process": "to_confirm",
+          "thickness_mm": 3,
+          "bridges": {
+            "threshold_mm": 8.0,
+            "source": "default",
+            "status": "provisional",
+            "governing_term": "absolute",
+            "absolute_mm": 8.0,
+            "absolute_source": "default",
+            "thickness_factor": 1.0,
+            "thickness_term_mm": 3.0
+          },
+          "holes": {
+            "threshold_mm": 3.0,
+            "source": "default",
+            "status": "provisional",
+            "governing_term": "absolute",
+            "absolute_mm": 3.0,
+            "absolute_source": "default",
+            "thickness_factor": 1.0,
+            "thickness_term_mm": 3.0
+          },
+          "borders": {
+            "threshold_mm": 8.0,
+            "source": "default",
+            "status": "provisional",
+            "governing_term": "absolute",
+            "absolute_mm": 8.0,
+            "absolute_source": "default",
+            "thickness_factor": 1.0,
+            "thickness_term_mm": 3.0
+          },
+          "thicknesses": null
         },
         "findings": [],
         "limitations": [
           "Seuils de démonstration non approuvés par Oxymax.",
           "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
           "Masse hors cadre, retours, poteaux et fixations.",
+          "Flèche et contrainte au vent : poutre entre deux appuis, vent de référence 0,6 kN/m², sans coefficient de sécurité ni effet de plaque ; à confirmer par un calcul pour le site.",
           "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
         ],
         "index": 2,
@@ -225,10 +383,10 @@
           ]
         },
         "dxf_file": "panel-02.dxf",
-        "dxf_sha256": "de003438a41ed9cd5859ffbc6694751395eb05f3825cd7be2f565c5bb5cad188",
+        "dxf_sha256": "76618d82da137b3f8352aa33ee1c04d508dc041d539501cdd87b89b0cc9bc5b9",
         "export_purpose": "review_only_not_approved_for_manufacturing",
         "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900mm\" height=\"1800mm\" viewBox=\"0 0 900 1800\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,1800.000000000 L 900.000000000,1800.000000000 L 900.000000000,0.000000000 Z M 200.000000000,300.000000000 L 700.000000000,900.000000000 L 200.000000000,1500.000000000 Z\"/></svg>",
-        "report_path": "/tmp/acier-paired-views-2hhvq8cl/project/revisions/revision-dda6d92e3807/report.html"
+        "report_path": "/tmp/acier-paired-views-75oldkl9/project/revisions/revision-3fe1e4e4213e/report.html"
       },
       {
         "geometry_status": "checked_in_supported_scope",
@@ -245,13 +403,92 @@
           "cut_length_mm": 9400.0,
           "metal_components": 1,
           "holes": 2,
-          "closed_cut_contours": 3
+          "closed_cut_contours": 3,
+          "flatness": {
+            "window_mm": 150.83798882681566,
+            "raster_step_mm": 2.011173184357542,
+            "max_local_open_percent": 100.0,
+            "max_local_open_at_mm": [
+              276.2276785714286,
+              375.0837988826816
+            ],
+            "cut_density_m_per_m2": 5.802469135802469,
+            "max_local_cut_density_m_per_m2": 13.259259259259562,
+            "max_local_cut_density_at_mm": [
+              75.33482142857143,
+              1724.5810055865923
+            ],
+            "cut_density_limit_m_per_m2": 60.0,
+            "wind_pressure_kN_m2": 0.6,
+            "deflection_ratio": 100.0,
+            "yield_MPa": 355.0,
+            "safety_factor": null,
+            "supports": {
+              "vertical_edges": {
+                "label": "deux bords verticaux (poteaux)",
+                "span_mm": 900,
+                "deflection_mm": 22.84339858972726,
+                "deflection_limit_mm": 9.0,
+                "max_stress_MPa": 91.30307153203593,
+                "critical_mm": 448.9955357142857,
+                "yield_ratio": 0.25719175079446743
+              },
+              "horizontal_edges": {
+                "label": "bords haut et bas (rails)",
+                "span_mm": 1800,
+                "deflection_mm": 323.911807882268,
+                "deflection_limit_mm": 18.0,
+                "max_stress_MPa": 358.3498043132236,
+                "critical_mm": 799.4413407821229,
+                "yield_ratio": 1.0094360684879538
+              }
+            },
+            "mass_kg": 26.376,
+            "handling": "two_people",
+            "handling_limit_kg": 25.0
+          }
+        },
+        "rules": {
+          "process": "to_confirm",
+          "thickness_mm": 3,
+          "bridges": {
+            "threshold_mm": 8.0,
+            "source": "default",
+            "status": "provisional",
+            "governing_term": "absolute",
+            "absolute_mm": 8.0,
+            "absolute_source": "default",
+            "thickness_factor": 1.0,
+            "thickness_term_mm": 3.0
+          },
+          "holes": {
+            "threshold_mm": 3.0,
+            "source": "default",
+            "status": "provisional",
+            "governing_term": "absolute",
+            "absolute_mm": 3.0,
+            "absolute_source": "default",
+            "thickness_factor": 1.0,
+            "thickness_term_mm": 3.0
+          },
+          "borders": {
+            "threshold_mm": 8.0,
+            "source": "default",
+            "status": "provisional",
+            "governing_term": "absolute",
+            "absolute_mm": 8.0,
+            "absolute_source": "default",
+            "thickness_factor": 1.0,
+            "thickness_term_mm": 3.0
+          },
+          "thicknesses": null
         },
         "findings": [],
         "limitations": [
           "Seuils de démonstration non approuvés par Oxymax.",
           "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
           "Masse hors cadre, retours, poteaux et fixations.",
+          "Flèche et contrainte au vent : poutre entre deux appuis, vent de référence 0,6 kN/m², sans coefficient de sécurité ni effet de plaque ; à confirmer par un calcul pour le site.",
           "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
         ],
         "index": 3,
@@ -270,51 +507,51 @@
           ]
         },
         "dxf_file": "panel-03.dxf",
-        "dxf_sha256": "6ab26ecbcde0375c09610d03f2d5eafe80ea8e93d02d9370da0927734135bdc4",
+        "dxf_sha256": "6abc2e79e99eac7cd94a19cbd9ba043104067b2d6469b8db0267f29c8e34afba",
         "export_purpose": "review_only_not_approved_for_manufacturing",
         "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900mm\" height=\"1800mm\" viewBox=\"0 0 900 1800\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 900.000000000,0.000000000 L 0.000000000,0.000000000 L 0.000000000,1800.000000000 L 900.000000000,1800.000000000 Z M 200.000000000,800.000000000 L 200.000000000,300.000000000 L 700.000000000,300.000000000 L 700.000000000,800.000000000 Z M 200.000000000,1500.000000000 L 200.000000000,1000.000000000 L 700.000000000,1000.000000000 L 700.000000000,1500.000000000 Z\"/></svg>",
-        "report_path": "/tmp/acier-paired-views-2hhvq8cl/project/revisions/revision-dda6d92e3807/report.html"
+        "report_path": "/tmp/acier-paired-views-75oldkl9/project/revisions/revision-3fe1e4e4213e/report.html"
       }
     ],
     "runs": [],
     "variant_studies": [],
     "recipe": null,
     "pending_save": null,
-    "settings_base_sha256": "fabd473256f875a9b384089d6075c2dae137d51606d3e64c592d847168525413",
+    "settings_base_sha256": "22895cce4ad65277b9a4cbac60af3eec5170fb080011e43cb9743f731fd06aca",
     "settings_drafts": [],
-    "journal_context_sha256": "60d5d5004151bfb545d02b31531993acbc2bb19ea92d167a067f35afffa01394",
+    "journal_context_sha256": "1f6ae10c2a9ad6be7890e1e57b26b4a965a9ddc831dd8cce9d55ff33f27b146c",
     "pending_command": null,
     "journal_recovery": null,
     "cutting_review": {
       "status": "missing",
       "context": {
         "bindings": {
-          "controls_sha256": "3b08ee655c8cc36990fcb0f548cb4e4ea7d6a4cad02966b1157f82fc7c2d377b",
-          "geometry_sha256": "aa0995c74c3d0949cd67f9fc8ef9cfc514fab7a4950a6731d8ad6e7cd5267a16",
+          "controls_sha256": "92367993e91b92fda748cb6a354c745d3bb3f2ace835d6426b940b26211955fe",
+          "geometry_sha256": "e341af81733a7a370d8ef4a295b7939cd31332c875f3dbd3a199366b1f205a8e",
           "observations_sha256": "6a181acdfd1609f146f1f4902c4bc15f0d364915b663c857624bec1e3ad0cd48",
           "panels": [
             {
-              "dxf_sha256": "418657d1a490894c9b4d2bfdecf7f23677394acf65fc3a8ed8e1751efeb49cd5",
+              "dxf_sha256": "f8fca77f22a3d9fca6054c296d388c5d9b658235aff7dac5565832fe47aea951",
               "panel": 1,
               "svg_sha256": "173038cbaa9b34a9018bbaa1efe6ff427aa231b828235828e15fe420844e2e4a",
               "wkt_sha256": "2d3225b80317d6097e6927eb808468f42a664a939e93ace8a5de2a137dd13bed"
             },
             {
-              "dxf_sha256": "de003438a41ed9cd5859ffbc6694751395eb05f3825cd7be2f565c5bb5cad188",
+              "dxf_sha256": "76618d82da137b3f8352aa33ee1c04d508dc041d539501cdd87b89b0cc9bc5b9",
               "panel": 2,
               "svg_sha256": "0b29cfefbceca3501f42e52099c8c0d04db655b0a85d276f15c316f70d19bca5",
               "wkt_sha256": "b6ce4fb4c8ae4461a9687c3d343b49215e8a22cb6f3ea0964c42305e51867c11"
             },
             {
-              "dxf_sha256": "6ab26ecbcde0375c09610d03f2d5eafe80ea8e93d02d9370da0927734135bdc4",
+              "dxf_sha256": "6abc2e79e99eac7cd94a19cbd9ba043104067b2d6469b8db0267f29c8e34afba",
               "panel": 3,
               "svg_sha256": "39d87dbe42e42646a10b2e18c21c074c41a3c1f37f6d9cbbb84e3657324e59c0",
               "wkt_sha256": "7919644756568546734ba51e206fad44ad1352b608e0f9bced912a04e12390d7"
             }
           ],
           "parameters_sha256": "c6cc9e0aabaf926c0f1c48a9553ff093db050dc3bea71dbe754818cd13eebafe",
-          "report_sha256": "d7d137657da0a25b8a3701aae2f22943b760107e882622abe88122594aab8f55",
-          "revision_id": "revision-dda6d92e3807",
+          "report_sha256": "c931a40b90bb490e3076cd08dc3778c4696c739bfe4b253de1167ba2b8f9e65d",
+          "revision_id": "revision-3fe1e4e4213e",
           "source_sha256": "273f7f05f9ed794f880a88b4a0ea9b6dadb5f2ba2e1cd9302f92a334db6bedcc"
         },
         "geometry_eligible": true,
@@ -323,9 +560,9 @@
         "reasons": [],
         "schema_version": 1,
         "scope": "cutting",
-        "context_sha256": "f03dc65c5a3207afda5f9d6d00b4841c739b96b1537388da12d0c00329dcea61"
+        "context_sha256": "d655d2543bc998cd42abadbf7f3fc3bdb71019384c5900eb3fff3b03e7b17899"
       },
-      "journal_id": "journal-2821b4b97dee44eabefa6aea2a0d2dc9",
+      "journal_id": "journal-202f30a222654d2aafba7a6689fbfa85",
       "epoch": 2,
       "items": [
         {
@@ -371,9 +608,9 @@
         ],
         "journal": {
           "state": "current",
-          "journal_id": "journal-2821b4b97dee44eabefa6aea2a0d2dc9",
+          "journal_id": "journal-202f30a222654d2aafba7a6689fbfa85",
           "sequence": 4,
-          "head_sha256": "08e02f706f764c8f87652982906233757edcfe16375a9a03aa3a5e0b65e8617d",
+          "head_sha256": "05ad0f0bccbaf758ab00610c48ee0299c3a6b9c2bb848a691e414d7fa4f5c6c1",
           "epochs": {
             "cutting": 2,
             "dossier": 2
@@ -430,7 +667,7 @@
         "geometry_eligible": true,
         "reasons": [],
         "bindings": {
-          "cutting_context_sha256": "f03dc65c5a3207afda5f9d6d00b4841c739b96b1537388da12d0c00329dcea61",
+          "cutting_context_sha256": "d655d2543bc998cd42abadbf7f3fc3bdb71019384c5900eb3fff3b03e7b17899",
           "pieces": [
             {
               "panel": 1,
@@ -464,11 +701,11 @@
           "bending_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "reports_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "checklist_sha256": "4742f3de7ca2bef42715549df140d19fd63fc4346f2fd85bedebf9e4828c1039",
-          "cutting_review_sha256": "4260bbe44296e0f9890a324f7d103836439db5de6dc7d2f5c7817ca9f3ef53ba"
+          "cutting_review_sha256": "0101185978aa70f92988825c14d4a44a30f2f325d851856889bd4dcbcf4cc5e2"
         },
-        "context_sha256": "5dccd3dbae5da77589800705a49f8cf5359c63a0862a239d9ab08d5fb4c0e07a"
+        "context_sha256": "c3f7d1fa4982b95fb29be7c971817542d43c04a62ea05ae7733cdc7139fc5a7b"
       },
-      "journal_id": "journal-2821b4b97dee44eabefa6aea2a0d2dc9",
+      "journal_id": "journal-202f30a222654d2aafba7a6689fbfa85",
       "epoch": 2,
       "items": [
         {
@@ -589,9 +826,9 @@
         ],
         "journal": {
           "state": "current",
-          "journal_id": "journal-2821b4b97dee44eabefa6aea2a0d2dc9",
+          "journal_id": "journal-202f30a222654d2aafba7a6689fbfa85",
           "sequence": 4,
-          "head_sha256": "08e02f706f764c8f87652982906233757edcfe16375a9a03aa3a5e0b65e8617d",
+          "head_sha256": "05ad0f0bccbaf758ab00610c48ee0299c3a6b9c2bb848a691e414d7fa4f5c6c1",
           "epochs": {
             "cutting": 2,
             "dossier": 2
@@ -635,7 +872,7 @@
     "original_image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNzYwIDE4MDAiPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTAgMEgyNzYwVjE4MDBIMFogTTIwMCAzMDBINzAwVjE1MDBIMjAwWiBNMTEzMCAzMDBMMTYzMCA5MDBMMTEzMCAxNTAwWiBNMjA2MCAzMDBIMjU2MFY4MDBIMjA2MFogTTIwNjAgMTAwMEgyNTYwVjE1MDBIMjA2MFoiLz48L3N2Zz4=",
     "source_import": {
       "state": "current",
-      "revision_id": "revision-dda6d92e3807",
+      "revision_id": "revision-3fe1e4e4213e",
       "contract": {
         "schema_version": 1,
         "kind": "SourceImportContract",
@@ -823,7 +1060,7 @@
       "schema_version": 1,
       "kind": "geometry",
       "panel": 1,
-      "revision_id": "revision-dda6d92e3807",
+      "revision_id": "revision-3fe1e4e4213e",
       "current": true,
       "width_mm": 900,
       "height_mm": 1800,
@@ -886,7 +1123,7 @@
       "schema_version": 1,
       "kind": "geometry",
       "panel": 2,
-      "revision_id": "revision-dda6d92e3807",
+      "revision_id": "revision-3fe1e4e4213e",
       "current": true,
       "width_mm": 900,
       "height_mm": 1800,
@@ -945,7 +1182,7 @@
       "schema_version": 1,
       "kind": "geometry",
       "panel": 3,
-      "revision_id": "revision-dda6d92e3807",
+      "revision_id": "revision-3fe1e4e4213e",
       "current": true,
       "width_mm": 900,
       "height_mm": 1800,

@@ -26,7 +26,11 @@ def test_decorative_source_topology_border_metrics_and_dxf(tmp_path,identifier,t
     report=process(path,tmp_path/'report',settings)
     assert len(report['panels'])==count
     for panel in report['panels']:
-        assert panel['geometry_status']=='checked_in_supported_scope'
+        assert panel['geometry_status']==row['expectedGeometry']
+        if row['expectedGeometry']=='review_required':
+            # Tall vertical stems: between two posts the wind moment only crosses
+            # the top and bottom borders, beyond the elastic limit at 3 mm.
+            assert {f['code'] for f in panel['findings']}=={'WIND_YIELD'}
         assert panel['metrics']['metal_components']==1
         assert panel['dxf_roundtrip']['passed']
         assert panel['mechanical_status']=='not_evaluated'

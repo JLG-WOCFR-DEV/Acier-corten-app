@@ -1,0 +1,175 @@
+"""Indicateurs rapides de planéité et de rigidité, toujours calculés.
+
+Ils ne remplacent ni la FEM ni l'avis de l'atelier : ce sont des ordres de
+grandeur pour repérer, avant tout calcul, un panneau trop ajouré, trop dense
+en découpes (voile thermique à la découpe) ou trop souple sous le vent.
+
+- Ajour local : part de vide dans une fenêtre carrée glissante.
+- Densité de coupe : longueur de coupe par m² dans la même fenêtre. Une forte
+  densité concentre la chaleur de découpe et voile les tôles minces.
+- Flèche et contrainte sous vent : poutre d'Euler-Bernoulli de la largeur du
+  panneau, entre deux appuis linéaires. L'inertie de chaque section suit le
+  métal réellement traversé (I(x) = t³/12 × hauteur de métal en x) ; la flèche
+  à mi-portée vient de la méthode de la charge unité. Même calcul entre les
+  bords haut et bas. Les effets de plaque (bords libres, appuis ponctuels) et
+  la transmission locale des efforts par les ponts sont ignorés.
+"""
+
+import math
+
+import numpy as np
+import shapely
+
+from .geometry import finding, polygons
+
+# Valeurs par défaut explicites, toutes provisoires et citées comme telles.
+DEFAULTS = {
+    "window_mm": 150.0,
+    "wind_pressure_kN_m2": 0.6,
+    "E_MPa": 210000.0,
+    # S355J2W (acier autopatinable, EN 10025-5), épaisseurs ≤ 16 mm.
+    "yield_MPa": 355.0,
+    "deflection_ratio": 100.0,
+    # Densité de coupe tolérée par mm d'épaisseur (3 mm → 60 m/m², 2 mm → 40 m/m²) :
+    # ordre de grandeur choisi pour ne viser que les réseaux extrêmes, à confirmer par Oxymax.
+    "cut_density_m_per_m2_per_mm": 20.0,
+    "handling_kg": 25.0,
+}
+MAX_CELLS = 400_000
+
+
+def _grid(width, height, window):
+    """Raster couvrant exactement le panneau : au plus MAX_CELLS cellules, au moins 10 par fenêtre."""
+    step = min(max(math.sqrt(width * height / MAX_CELLS), 0.5), window / 10)
+    nx, ny = max(1, math.ceil(width / step)), max(1, math.ceil(height / step))
+    return width / nx, height / ny, nx, ny
+
+
+def metal_mask(geometry, dx, dy, nx, ny):
+    """Centre de chaque cellule dans le métal ; lignes = y croissant."""
+    gx, gy = np.meshgrid((np.arange(nx) + 0.5) * dx, (np.arange(ny) + 0.5) * dy)
+    shapely.prepare(geometry)
+    return shapely.contains_xy(geometry, gx, gy)
+
+
+def cut_lengths(geometry, dx, dy, nx, ny):
+    """Longueur de contour par cellule (mm) ; les longs segments sont d'abord redécoupés au pas du raster."""
+    xs, ys, ls = [], [], []
+    for part in polygons(geometry):
+        for ring in (part.exterior, *part.interiors):
+            xy = shapely.get_coordinates(shapely.segmentize(ring, min(dx, dy)))
+            seg = np.diff(xy, axis=0)
+            xs.append((xy[:-1, 0] + xy[1:, 0]) / 2)
+            ys.append((xy[:-1, 1] + xy[1:, 1]) / 2)
+            ls.append(np.hypot(seg[:, 0], seg[:, 1]))
+    grid = np.zeros((ny, nx))
+    if xs:
+        ix = np.clip((np.concatenate(xs) / dx).astype(int), 0, nx - 1)
+        iy = np.clip((np.concatenate(ys) / dy).astype(int), 0, ny - 1)
+        np.add.at(grid, (iy, ix), np.concatenate(ls))
+    return grid
+
+
+def window_sums(grid, size):
+    """Somme sur toutes les fenêtres size × size entièrement dans le panneau."""
+    ny, nx = grid.shape
+    size_y, size_x = min(size, ny), min(size, nx)
+    integral = np.zeros((ny + 1, nx + 1))
+    integral[1:, 1:] = grid.cumsum(0).cumsum(1)
+    return (integral[size_y:, size_x:] - integral[:-size_y, size_x:]
+            - integral[size_y:, :-size_x] + integral[:-size_y, :-size_x]), size_x, size_y
+
+
+def beam(metal_height_mm, span_mm, loaded_width_mm, thickness_mm, pressure_MPa, E_MPa):
+    """Flèche à mi-portée et contrainte maximale d'une poutre à inertie variable.
+
+    metal_height_mm[i] : métal traversé par la section i (sections régulières sur la portée).
+    """
+    n = len(metal_height_mm)
+    x = (np.arange(n) + 0.5) * span_mm / n
+    q = pressure_MPa * loaded_width_mm  # N/mm le long de la portée
+    moment = q * x * (span_mm - x) / 2
+    unit = np.where(x <= span_mm / 2, x, span_mm - x) / 2
+    inertia = thickness_mm ** 3 / 12 * metal_height_mm
+    if np.any(inertia <= 0):
+        return math.inf, math.inf, float(x[int(np.argmin(metal_height_mm))])
+    deflection = float(np.sum(moment * unit / (E_MPa * inertia)) * span_mm / n)
+    stress = moment * 6 / (thickness_mm ** 2 * metal_height_mm)
+    worst = int(np.argmax(stress))
+    return deflection, float(stress[worst]), float(x[worst])
+
+
+def flatness(geometry, settings, options=None):
+    """Indicateurs et constats ; `options` remplace des valeurs de DEFAULTS."""
+    o = {**DEFAULTS, **(options or {})}
+    width, height, t = settings.panel_width_mm, settings.panel_height_mm, settings.thickness_mm
+    dx, dy, nx, ny = _grid(width, height, o["window_mm"])
+    mask = metal_mask(geometry, dx, dy, nx, ny)
+    size = max(1, round(o["window_mm"] / max(dx, dy)))
+
+    metal_cells, sx, sy = window_sums(mask.astype(float), size)
+    window_area = sx * sy
+    open_local = 100 * (1 - metal_cells / window_area)
+    iy, ix = np.unravel_index(int(np.argmax(open_local)), open_local.shape)
+    open_at = ((ix + sx / 2) * dx, (iy + sy / 2) * dy)
+
+    cuts, _, _ = window_sums(cut_lengths(geometry, dx, dy, nx, ny), size)
+    density = cuts / (window_area * dx * dy) * 1000  # mm/mm² → m/m²
+    jy, jx = np.unravel_index(int(np.argmax(density)), density.shape)
+    density_at = ((jx + sx / 2) * dx, (jy + sy / 2) * dy)
+    density_limit = o["cut_density_m_per_m2_per_mm"] * t
+
+    pressure = o["wind_pressure_kN_m2"] * 1e-3  # kN/m² → N/mm²
+    columns = mask.sum(axis=0) * dy  # métal de chaque section verticale
+    rows = mask.sum(axis=1) * dx
+    posts = beam(columns, width, height, t, pressure, o["E_MPa"])
+    rails = beam(rows, height, width, t, pressure, o["E_MPa"])
+    def case(label, span, result):
+        # Une section sans métal ne porte rien : flèche et contrainte non bornées (None en JSON).
+        deflection, stress, critical = result
+        finite = math.isfinite(deflection)
+        return {"label": label, "span_mm": span, "deflection_mm": deflection if finite else None,
+                "deflection_limit_mm": span / o["deflection_ratio"],
+                "max_stress_MPa": stress if finite else None, "critical_mm": critical,
+                "yield_ratio": stress / o["yield_MPa"] if finite else None}
+
+    supports = {"vertical_edges": case("deux bords verticaux (poteaux)", width, posts),
+                "horizontal_edges": case("bords haut et bas (rails)", height, rails)}
+    mass = geometry.area * t * settings.density_kg_m3 * 1e-9
+    source = {"rule_source": "default", "rule_status": "provisional"}
+    findings = []
+    if density.max() > density_limit:
+        findings.append(finding("CUT_DENSITY", "warning",
+            "Découpes très denses pour cette épaisseur : risque de voile thermique à la découpe.",
+            density_at, cut_density_m_per_m2=float(density.max()), window_mm=size * max(dx, dy),
+            threshold_m_per_m2=density_limit, **source))
+    # Seuls les poteaux, montage le plus courant, produisent un constat ; la flèche
+    # et l'autre appui restent des indicateurs. Dépasser la limite élastique, c'est
+    # garder une déformation après la rafale : le panneau reste plié.
+    posts_case = supports["vertical_edges"]
+    if posts_case["yield_ratio"] is None or posts_case["yield_ratio"] > 1:
+        findings.append(finding("WIND_YIELD", "warning",
+            "Sous le vent de référence, entre deux poteaux, la flexion dépasse la limite élastique : "
+            "le panneau resterait déformé. Réduire l'ajour de cette bande, épaissir ou ajouter des appuis.",
+            (posts_case["critical_mm"], height / 2), max_stress_MPa=posts_case["max_stress_MPa"],
+            yield_MPa=o["yield_MPa"], deflection_mm=posts_case["deflection_mm"],
+            wind_pressure_kN_m2=o["wind_pressure_kN_m2"], **source))
+    metrics = {
+        "window_mm": size * max(dx, dy),
+        "raster_step_mm": max(dx, dy),
+        "max_local_open_percent": float(open_local.max()),
+        "max_local_open_at_mm": [float(v) for v in open_at],
+        "cut_density_m_per_m2": float(geometry.boundary.length / (width * height) * 1000),
+        "max_local_cut_density_m_per_m2": float(density.max()),
+        "max_local_cut_density_at_mm": [float(v) for v in density_at],
+        "cut_density_limit_m_per_m2": density_limit,
+        "wind_pressure_kN_m2": o["wind_pressure_kN_m2"],
+        "deflection_ratio": o["deflection_ratio"],
+        "yield_MPa": o["yield_MPa"],
+        "safety_factor": None,
+        "supports": supports,
+        "mass_kg": mass,
+        "handling": "two_people" if mass > o["handling_kg"] else "one_person",
+        "handling_limit_kg": o["handling_kg"],
+    }
+    return metrics, findings

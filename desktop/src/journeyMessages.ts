@@ -57,6 +57,16 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'Une zone est trop fine pour le contrôle actuel.',
     next: 'Épaississez le métal ou adaptez le motif.',
   },
+  WIND_YIELD: {
+    title: 'Pliage au vent',
+    explanation: 'Entre deux poteaux, le vent de référence plierait durablement le panneau.',
+    next: 'Réduisez l’ajour de la bande signalée, épaississez ou ajoutez des appuis.',
+  },
+  CUT_DENSITY: {
+    title: 'Découpes très denses',
+    explanation: 'La chaleur de découpe peut voiler une tôle de cette épaisseur.',
+    next: 'Espacez les découpes ou demandez l’avis de l’atelier.',
+  },
   BORDER_INTERRUPTED: {
     title: 'Bordure incomplète',
     explanation: 'La bordure demandée contient une interruption.',

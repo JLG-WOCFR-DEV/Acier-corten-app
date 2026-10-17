@@ -342,6 +342,10 @@ def analyze(geometry, settings, rules=None):
             radius_mm=radius, **_cites(bridge)))
     if parts:
         findings.extend(_thin_metal(parts, erosion, bridge))
+    # Planéité et rigidité : indicateurs rapides, voir flatness.py.
+    from .flatness import flatness
+    flat, flat_findings = flatness(geometry, settings) if parts else (None, [])
+    findings.extend(flat_findings)
     area = geometry.area
     gross = settings.panel_width_mm * settings.panel_height_mm
     center = list(geometry.centroid.coords[0]) if area else None
@@ -356,11 +360,13 @@ def analyze(geometry, settings, rules=None):
             "mass_kg": area * settings.thickness_mm * settings.density_kg_m3 * 1e-9,
             "centroid_mm": center, "cut_length_mm": geometry.boundary.length,
             "metal_components": len(parts), "holes": len(cutouts),
-            "closed_cut_contours": len(parts)+len(cutouts)},
+            "closed_cut_contours": len(parts)+len(cutouts), "flatness": flat},
         "rules": rules,
         "findings": findings,
         "limitations": ["Seuils du profil atelier confirmé, sans accord de fabrication." if confirmed
                 else "Seuils de démonstration non approuvés par Oxymax.",
             "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
             "Masse hors cadre, retours, poteaux et fixations.",
+            "Flèche et contrainte au vent : poutre entre deux appuis, vent de référence 0,6 kN/m², "
+            "sans coefficient de sécurité ni effet de plaque ; à confirmer par un calcul pour le site.",
             "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."]}
