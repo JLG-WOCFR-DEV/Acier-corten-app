@@ -57,7 +57,9 @@ def test_svg_to_bridge_to_dxf_roundtrip_and_undo_redo(tmp_path, monkeypatch):
     assert result['revision'] == applied['project']['active_revision']
     doc = ezdxf.readfile(target)
     assert doc.units == 4
-    assert all(e.dxftype()=='LWPOLYLINE' and e.closed and e.dxf.layer=='CUT' for e in doc.modelspace())
+    found = list(doc.modelspace())
+    assert all(e.dxftype()=='CIRCLE' or (e.dxftype()=='LWPOLYLINE' and e.closed) for e in found)
+    assert {e.dxf.layer for e in found[:-1]} <= {'DECOUPE_INTERIEURE'} and found[-1].dxf.layer == 'DECOUPE_EXTERIEURE'
     _, folder, _ = projects.active(root, applied['project'])
     geom = wkt.loads((folder/'panel-01.wkt').read_text())
     assert compare(geom, read_dxf(target, 300), .15)['passed']

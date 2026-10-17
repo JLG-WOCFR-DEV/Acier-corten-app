@@ -8,11 +8,12 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+from shapely.errors import GEOSException
 from shapely.geometry import box
 from . import __version__
 from .model import Settings, InputError
 from .svg import read_svg, write_svg
-from .dxf import read_dxf, write_dxf, compare
+from .dxf import read_dxf, write_dxf, compare, dxf_arcs
 from .geometry import split_panels, analyze, polygons
 from .raster import vectorize
 from .report import write_html
@@ -100,9 +101,21 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
         base.with_suffix(".wkt").write_text(g.wkt)
         if panel["geometry_status"] != "rejected":
             dxf = base.with_suffix(".dxf")
-            write_dxf(dxf,g,settings.panel_height_mm)
-            reread = read_dxf(dxf,settings.panel_height_mm,settings.tolerance_mm)
-            panel["dxf_roundtrip"] = compare(g,reread,settings.tolerance_mm)
+            # Workshop DXF: true arcs, checked by the reread; a file that does not reread exactly
+            # is written again with finer arcs, then with plain vertices, which decide.
+            for arcs in (settings.tolerance_mm/4, settings.tolerance_mm/8, None):
+                write_dxf(dxf,g,settings.panel_height_mm,arc_tolerance_mm=arcs)
+                try:
+                    panel["dxf_roundtrip"] = compare(g,read_dxf(dxf,settings.panel_height_mm,settings.tolerance_mm),
+                                                     settings.tolerance_mm)
+                except (InputError, GEOSException):
+                    # An arc may leave a degenerate reread; the plain file has no such arc.
+                    if arcs is None:
+                        raise
+                    panel["dxf_roundtrip"] = {"passed": False}
+                if panel["dxf_roundtrip"]["passed"]:
+                    break
+            panel["dxf_arcs"] = dxf_arcs(dxf)
             if not panel["dxf_roundtrip"]["passed"]:
                 raise InputError("Échec de la comparaison DXF : export non validé.")
             panel["dxf_file"] = dxf.name

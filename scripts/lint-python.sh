@@ -27,4 +27,4 @@ exec "$lint_python" -m ruff check src/oxypanel/desktop_worker.py tests/test_work
     src/oxypanel/workshop_exports.py tests/test_workshop_exports.py desktop/tests/workshopExports.fixture.py \
     scripts/registry_status.py tests/test_registry_status.py \
     src/oxypanel/workshop_delivery.py tests/test_workshop_delivery.py desktop/tests/workshopDelivery.fixture.py \
-    src/oxypanel/flatness.py tests/test_flatness.py tests/test_svg_design_exports.py tests/test_worker_preload.py
+    src/oxypanel/flatness.py tests/test_flatness.py tests/test_svg_design_exports.py tests/test_worker_preload.py src/oxypanel/dxf.py tests/test_dxf_export.py
