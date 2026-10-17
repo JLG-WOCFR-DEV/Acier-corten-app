@@ -1,6 +1,6 @@
 # C0.01 — Trois commits locaux préparés
 
-Préparation du 16 octobre 2026, après le feu vert utilisateur : « Chantier B terminé : feu vert pour préparer les trois commits locaux ». Aucun push effectué. Après un second accord utilisateur, le chantier B a été enregistré séparément dans `e96296b`, puis les couleurs du thème dans `ec99ec1`.
+Préparation du 16 octobre 2026, après le feu vert utilisateur : « Chantier B terminé : feu vert pour préparer les trois commits locaux ». Lot publié dans `b6881b8` après l’accord utilisateur. Après un second accord utilisateur, le chantier B a été enregistré séparément dans `e96296b`, puis les couleurs du thème dans `ec99ec1`.
 
 ## Découpage et contrôles indépendants
 
@@ -52,3 +52,7 @@ Le dialogue s’ouvre sur le SVG carré avec une plaque de 900 × 1 800 mm, un m
 ![Placement du SVG et repli WebGL du navigateur intégré](browser-svg-placement.jpg)
 
 Cette capture n’est pas une observation Tauri et ne valide aucune ligne de F1.01. Le nouveau reçu est consigné dans C0.02 et l’accord de push est obtenu ; les contrôles natifs et la CI du travail courant restent attendus. Le [suivi C0.03](../c003-2026-10-16/README.md) consignera la publication et la CI. Les contrôles locaux de C0.01 sont prêts pour C0.03 ; aucun nouveau statut `verified` n’est déclaré avant push et CI verte.
+
+## Suivi du push
+
+La [CI de `b6881b8`](https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38915079603) passe sur les sept jobs existants. Le [relevé C0.03](../c003-2026-10-16/ci-run.json) conserve leurs résultats. La recette native reste distincte.

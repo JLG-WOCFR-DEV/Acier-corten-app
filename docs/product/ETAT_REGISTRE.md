@@ -2,24 +2,24 @@
 
 <!-- Généré par scripts/registry_status.py depuis ROADMAP_IA_EFFORT_2026-10-10.tasks.json ; ne pas modifier à la main. -->
 
-Source : [registre](ROADMAP_IA_EFFORT_2026-10-10.tasks.json), ordre et règles : [roadmap du 14 octobre](ROADMAP_2026-10-14.md). Prochaine tâche : **C0.03**.
+Source : [registre](ROADMAP_IA_EFFORT_2026-10-10.tasks.json), ordre et règles : [roadmap du 14 octobre](ROADMAP_2026-10-14.md). Prochaine tâche : **F1.01**.
 
 | État | Tâches |
 |---|---|
-| vérifiée | 32 |
+| vérifiée | 34 |
 | livrée, recette attendue | 10 |
-| en cours | 3 |
-| à faire | 32 |
+| en cours | 2 |
+| à faire | 31 |
 
 ## Jalons
 
 | Jalon | Vérifiées | Livrées, recette attendue | Restantes |
 |---|---|---|---|
-| **M0** Travail sécurisé | 3/6 | 0 | 3 |
+| **M0** Travail sécurisé | 5/6 | 0 | 1 |
 | **M1** Parcours simple et import assisté | 27/39 | 0 | 12 |
-| **M2** Dossier atelier local livré | 29/65 | 10 | 26 |
+| **M2** Dossier atelier local livré | 31/65 | 10 | 24 |
 | **MV** Estimation pour devis | 0/2 | 0 | 2 |
-| **M3** Génération réelle livrée | 29/72 | 10 | 33 |
+| **M3** Génération réelle livrée | 31/72 | 10 | 31 |
 
 ## Phase S — Sécuriser → M0
 
@@ -28,9 +28,9 @@ Source : [registre](ROADMAP_IA_EFFORT_2026-10-10.tasks.json), ordre et règles :
 | S0.01 | Committer l’arbre de travail par lots | vérifiée | — | 1–2 | 0,5 | [preuve](../../docs/verification/implementation-s001-2026-10-15/README.md) |
 | S0.02 | Réparer la CI | vérifiée | — | 2–4 | — | [preuve](../../docs/verification/implementation-s002-2026-10-14/README.md) |
 | S0.03 | Rendre le registre lisible | vérifiée | — | 1–2 | — | [preuve](../../docs/verification/implementation-s003-2026-10-14/README.md) |
-| C0.01 | Commiter le placement SVG, le dossier automatique et l’aperçu 3D | en cours | — | 2–3 | 0,62 | [preuve](../../docs/verification/c001-2026-10-16/README.md) |
-| C0.02 | Aligner les styles du placement sur le lint shadcn | en cours | — | 1–2 | 0,14 | [preuve](../../docs/verification/c002-2026-10-16/README.md) |
-| C0.03 | Pousser les commits locaux après accord | en cours | — | 0.5–0.5 | — | [preuve](../../docs/verification/c003-2026-10-16/README.md) |
+| C0.01 | Commiter le placement SVG, le dossier automatique et l’aperçu 3D | vérifiée | — | 2–3 | 0,62 | [preuve](../../docs/verification/c001-2026-10-16/README.md) |
+| C0.02 | Aligner les styles du placement sur le lint shadcn | en cours | WebView native | 1–2 | 0,14 | [preuve](../../docs/verification/c002-2026-10-16/README.md) |
+| C0.03 | Pousser les commits locaux après accord | vérifiée | — | 0.5–0.5 | 0,32 | [preuve](../../docs/verification/c003-2026-10-16/README.md) |
 
 ## Phase F — Fermer M2
 
@@ -46,7 +46,7 @@ Source : [registre](ROADMAP_IA_EFFORT_2026-10-10.tasks.json), ordre et règles :
 | D5.03 | Assembler et inspecter le ZIP autonome | livrée, recette attendue | WebView native | 5–8 | — | [preuve](../../docs/verification/implementation-d503-2026-10-13/README.md) |
 | D5.04 | Journaliser préparation et reprise des exports | livrée, recette attendue | WebView native | 3–5 | — | [preuve](../../docs/verification/implementation-d504-2026-10-13/README.md) |
 | D5.05 | Simplifier téléchargement et transmission | livrée, recette attendue | WebView native | 3–5 | — | [preuve](../../docs/verification/implementation-d505-2026-10-14/README.md) |
-| F1.01 | Recetter A4.03–D5.04 dans la WebView native | à faire | WebView native | 6–10 | — | [preuve](../../docs/verification/recette-f101-2026-10-14/README.md) |
+| F1.01 | Recetter A4.03–D5.04 dans la WebView native | en cours | WebView native | 6–10 | — | [preuve](../../docs/verification/recette-f101-2026-10-14/README.md) |
 | F1.02 | Corriger les défauts de la recette native | à faire | — | 4–8 | — | — |
 
 ## Phase P — Parcours visible → M1

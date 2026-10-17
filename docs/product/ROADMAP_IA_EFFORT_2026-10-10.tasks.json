@@ -2501,7 +2501,8 @@
       "status": "verified",
       "gate": null,
       "evidence": [
-        "docs/verification/implementation-s001-2026-10-15/README.md"
+        "docs/verification/implementation-s001-2026-10-15/README.md",
+        "docs/verification/c003-2026-10-16/ci-run.json"
       ],
       "commits": [
         "54e8b08",
@@ -2567,7 +2568,8 @@
       "status": "verified",
       "gate": null,
       "evidence": [
-        "docs/verification/implementation-s003-2026-10-14/README.md"
+        "docs/verification/implementation-s003-2026-10-14/README.md",
+        "docs/verification/c003-2026-10-16/ci-run.json"
       ],
       "commits": [
         "32a4e076006da63ff36b1b85a5af40ac8e442f7c"
@@ -2591,16 +2593,16 @@
       "delivery": "Le placement SVG, le dossier automatique et l’aperçu 3D sont mélangés au chantier B dans onze fichiers partagés. Attendre le feu vert utilisateur et la fin du chantier B avant de préparer trois commits autonomes.",
       "checks": "Trois commits passent chacun tsc, npm test, check:services, check:bundle et les tests Python d’import ; le diff résiduel ne contient que le chantier B ou rien.",
       "replaces": [],
-      "status": "in_progress",
+      "status": "verified",
       "gate": null,
-      "evidence": [],
+      "evidence": [
+        "docs/verification/c001-2026-10-16/README.md",
+        "docs/verification/c003-2026-10-16/ci-run.json"
+      ],
       "commits": [
         "7bcf9e5",
         "54b58b9",
         "5f55bd2"
-      ],
-      "partial_evidence": [
-        "docs/verification/c001-2026-10-16/README.md"
       ]
     },
     {
@@ -2624,7 +2626,7 @@
       "checks": "npm run lint sans erreur ; rendu identique, avec captures avant/après du dialogue de placement et de l’aperçu 3D.",
       "replaces": [],
       "status": "in_progress",
-      "gate": null,
+      "gate": "native",
       "evidence": [],
       "commits": [
         "ec99ec1"
@@ -2644,7 +2646,7 @@
         0.5,
         0.5
       ],
-      "actual_hours": null,
+      "actual_hours": 0.32,
       "sessions": 1,
       "depends": [
         "C0.02"
@@ -2653,11 +2655,14 @@
       "delivery": "Regrouper les commits locaux et demander l’accord explicite de l’utilisateur avant tout push, puis suivre la CI existante.",
       "checks": "Accord explicite obtenu et sept jobs existants verts sur le commit poussé ; registre et preuves mis à jour.",
       "replaces": [],
-      "status": "in_progress",
+      "status": "verified",
       "gate": null,
-      "evidence": [],
-      "partial_evidence": [
-        "docs/verification/c003-2026-10-16/README.md"
+      "evidence": [
+        "docs/verification/c003-2026-10-16/README.md",
+        "docs/verification/c003-2026-10-16/ci-run.json"
+      ],
+      "commits": [
+        "b6881b8"
       ]
     },
     {
@@ -2672,7 +2677,7 @@
         10
       ],
       "actual_hours": null,
-      "sessions": null,
+      "sessions": 1,
       "depends": [
         "S0.02",
         "A4.03",
@@ -2690,7 +2695,7 @@
       "delivery": "Une séance native sur un même build : revue de découpe, profil/pliage, checklist, auteurs, états, gel, plan PDF, ZIP, reprise d’export ; dialogues natifs d’import/export de U2.06.",
       "checks": "Même build identifié ; observations dans la WebView des revues, profil/pliage, checklist, auteurs, états, gel, PDF, ZIP et reprise ; dialogues natifs import/export. Inclure D5.05 (préparer, télécharger, déclaration) ; aucune preuve navigateur ou RPC seule ne valide la séance.",
       "replaces": [],
-      "status": "planned",
+      "status": "in_progress",
       "gate": "native",
       "evidence": [],
       "partial_evidence": [
@@ -3097,13 +3102,14 @@
   },
   "progress": {
     "by_status": {
-      "planned": 32,
-      "in_progress": 3,
+      "planned": 31,
+      "in_progress": 2,
       "implemented": 10,
-      "verified": 32
+      "verified": 34
     },
-    "next_task": "C0.03",
+    "next_task": "F1.01",
     "pending_user_tasks": [
+      "F1.01",
       "U2.06"
     ],
     "independent_agent_review_performed": false,

@@ -2,7 +2,7 @@
 
 Préparation du 16 octobre 2026, après l’accord explicite de l’utilisateur pour commiter B séparément et poursuivre C0.02. B est conservé dans `e96296b` ; aucune de ses modifications n’a été incluse dans les trois commits A.
 
-Commit local des couleurs : `ec99ec1`. Aucun push effectué.
+Commit local des couleurs : `ec99ec1`. Lot publié dans `b6881b8` après l’accord utilisateur.
 
 ## Changement
 
@@ -38,3 +38,7 @@ Le navigateur intégré désactive WebGL. Les captures et relevés vérifient le
 - `native_ui_tested: false` : une construction cohérente ne remplace pas l’observation native.
 
 La recette F1.01 pointe sur ce build. L’accord de push est obtenu ; le [suivi C0.03](../c003-2026-10-16/README.md) consignera la publication et la CI. Aucun succès de CI du travail courant n’est présumé.
+
+## Suivi du push
+
+La [CI de `b6881b8`](https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38915079603) passe sur les sept jobs existants. Le [relevé C0.03](../c003-2026-10-16/ci-run.json) conserve leurs résultats. La recette native reste distincte.

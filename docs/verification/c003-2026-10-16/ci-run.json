@@ -1,0 +1,76 @@
+{
+  "databaseId": 38915079603,
+  "name": "Linux x86 and ARM",
+  "headSha": "b6881b810e657ff7a0299b87a491d8ed11b54a34",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38915079603",
+  "createdAt": "2026-10-16T14:21:19Z",
+  "updatedAt": "2026-10-16T14:39:57Z",
+  "observed_utc": "2026-10-16T14:40:34.120568+00:00",
+  "jobs": [
+    {
+      "databaseId": 117020353626,
+      "name": "desktop-web",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-10-16T14:21:23Z",
+      "completedAt": "2026-10-16T14:25:00Z",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38915079603/job/117020353626"
+    },
+    {
+      "databaseId": 117020353864,
+      "name": "Rust bridge and Tauri compilation",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-10-16T14:21:22Z",
+      "completedAt": "2026-10-16T14:26:55Z",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38915079603/job/117020353864"
+    },
+    {
+      "databaseId": 117020353988,
+      "name": "Python 3.12 (fast suite)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-10-16T14:21:22Z",
+      "completedAt": "2026-10-16T14:36:51Z",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38915079603/job/117020353988"
+    },
+    {
+      "databaseId": 117020354040,
+      "name": "Mesh and demo (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-10-16T14:21:22Z",
+      "completedAt": "2026-10-16T14:22:35Z",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38915079603/job/117020354040"
+    },
+    {
+      "databaseId": 117020354099,
+      "name": "Python 3.14 (fast suite)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-10-16T14:21:22Z",
+      "completedAt": "2026-10-16T14:39:56Z",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38915079603/job/117020354099"
+    },
+    {
+      "databaseId": 117020354109,
+      "name": "python-lint",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-10-16T14:21:22Z",
+      "completedAt": "2026-10-16T14:21:36Z",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38915079603/job/117020354109"
+    },
+    {
+      "databaseId": 117020354280,
+      "name": "Mesh and demo (ubuntu-24.04-arm)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-10-16T14:21:25Z",
+      "completedAt": "2026-10-16T14:23:16Z",
+      "url": "https://github.com/JLG-WOCFR-DEV/Acier-corten-app/actions/runs/38915079603/job/117020354280"
+    }
+  ]
+}
