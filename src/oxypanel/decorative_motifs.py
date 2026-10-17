@@ -45,8 +45,8 @@ def fillet(metal, radius=4):
     return metal.union(metal.buffer(radius).buffer(-radius))
 
 
-def frame(x=0):
-    return box(x,0,x+WIDTH,HEIGHT).difference(box(x+MARGIN,MARGIN,x+WIDTH-MARGIN,HEIGHT-MARGIN))
+def frame(x=0, top=MARGIN, bottom=MARGIN):
+    return box(x,0,x+WIDTH,HEIGHT).difference(box(x+MARGIN,top,x+WIDTH-MARGIN,HEIGHT-bottom))
 
 
 def _ramures():
@@ -74,6 +74,10 @@ def _bambou():
             end=(x(y)+side*70,y-65)
             metal.append(stroke([(x(y),y),end],20))
             metal.append(leaf(end[0]+side*25,end[1]-20,105,38,-38 if side>0 else 218))
+    # Two bindings, as on a bamboo palisade: between two posts the wind moment
+    # crosses the panel through them, below the elastic limit at 3 mm.
+    for y in (620,1180):
+        metal.append(stroke([(0,y),(WIDTH,y)],40))
     return unary_union(metal).intersection(box(0,0,WIDTH,HEIGHT))
 
 
@@ -81,8 +85,10 @@ def _canopy():
     width=3*WIDTH+2*GAP
     plates=unary_union([box(i*(WIDTH+GAP),0,i*(WIDTH+GAP)+WIDTH,HEIGHT) for i in range(3)])
     def y(x):return 1250-700*x/width+110*sin(x/520)
-    metal=[frame(i*(WIDTH+GAP)) for i in range(3)]
-    metal.append(stroke([(x,y(x)) for x in range(0,width+1,20)],52))
+    # A ground strip, a slightly stronger top and a fuller trunk carry the wind
+    # moment of each panel between two posts below the elastic limit at 3 mm.
+    metal=[frame(i*(WIDTH+GAP),top=60,bottom=90) for i in range(3)]
+    metal.append(stroke([(x,y(x)) for x in range(0,width+1,20)],64))
     for i,x in enumerate(range(180,width-100,210)):
         sign=-1 if i%2 else 1
         end=(x+55,y(x)+sign*(310+70*sin(x/330)))

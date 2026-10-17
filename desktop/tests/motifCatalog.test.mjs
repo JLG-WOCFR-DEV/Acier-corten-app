@@ -18,11 +18,7 @@ test('frontend reads the packaged catalog and verifies sources and thumbnails', 
   }
   assert.deepEqual(legacyEntries(value,'preset').map(x=>x.id), ['solid','rounds','botanical','island','bridge','slots','dense','triptych','raster']);
   assert.deepEqual(legacyEntries(value,'trial').map(x=>x.id), ['sparse','leaves','fronds','tight','close','island']);
-  // No decorative motif is refused. Bambou and Canopée stay "to review": at 3 mm between two posts,
-  // their vertical stems leave the wind moment to the borders (WIND_YIELD), a design choice to confirm.
-  const decorative=value.entries.filter(x=>x.category==='decorative');
-  assert.ok(decorative.every(x=>x.expectedGeometry!=='rejected'));
-  assert.deepEqual(decorative.filter(x=>x.expectedGeometry==='review_required').map(x=>x.id).sort(),['atelier-bambou','atelier-canopee']);
+  assert.ok(value.entries.filter(x=>x.category==='decorative').every(x=>!['review_required','rejected'].includes(x.expectedGeometry)));
 });
 
 test('incomplete or incoherent metadata never enters the gallery', () => {
