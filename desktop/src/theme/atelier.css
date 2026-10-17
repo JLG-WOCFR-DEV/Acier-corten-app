@@ -1,8 +1,8 @@
 /* App utilities without preflight. Both entries share the default shadcn neutral palette. */
 @layer theme, base, components, utilities;
-@import "tailwindcss/theme.css";
-@import "tailwindcss/utilities.css";
-@import "./tokens.css";
+@import 'tailwindcss/theme.css';
+@import 'tailwindcss/utilities.css';
+@import './tokens.css';
 
 @custom-variant dark (&:is(.dark *));
 

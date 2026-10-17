@@ -1,21 +1,28 @@
 export type PanelFrame = {
-  left: number; top: number; width: number; height: number;
-  panelWidthMm: number; panelHeightMm: number;
-  zoom: number; panX: number; panY: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  panelWidthMm: number;
+  panelHeightMm: number;
+  zoom: number;
+  panX: number;
+  panY: number;
 };
 
 /** Map a screen point to SVG millimetres, Y downward, for one selected panel. */
 export function screenToPanel(clientX: number, clientY: number, frame: PanelFrame, panelIndex: number) {
   if (!(frame.width > 0) || !(frame.height > 0) || !(frame.zoom > 0) || panelIndex < 1) return null;
-  const dx = clientX - frame.left, dy = clientY - frame.top;
+  const dx = clientX - frame.left,
+    dy = clientY - frame.top;
   if (dx < -1e-9 || dy < -1e-9 || dx > frame.width + 1e-9 || dy > frame.height + 1e-9) return null;
   const localX = (dx - frame.width / 2 - frame.panX) / frame.zoom + frame.width / 2;
   const localY = (dy - frame.height / 2 - frame.panY) / frame.zoom + frame.height / 2;
   if (localX < -1e-9 || localY < -1e-9 || localX > frame.width + 1e-9 || localY > frame.height + 1e-9) return null;
   return {
     panel: panelIndex,
-    x: localX / frame.width * frame.panelWidthMm,
-    y: localY / frame.height * frame.panelHeightMm,
-    mechanicalY: frame.panelHeightMm - localY / frame.height * frame.panelHeightMm,
+    x: (localX / frame.width) * frame.panelWidthMm,
+    y: (localY / frame.height) * frame.panelHeightMm,
+    mechanicalY: frame.panelHeightMm - (localY / frame.height) * frame.panelHeightMm,
   };
 }

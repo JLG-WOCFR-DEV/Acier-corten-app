@@ -129,7 +129,7 @@ export type ResultContext = {
 };
 
 export function presentResult(input: Omit<ResultContext, 'qualification'>): ResultContext {
-  return {...input, qualification: 'Non évaluée'};
+  return { ...input, qualification: 'Non évaluée' };
 }
 
 export type KeptState = {
@@ -140,8 +140,8 @@ export type KeptState = {
 };
 
 /** A theme change emits no worker operation and keeps the editing copy and the scene key. */
-export function themeChangeKeepsState(state: EditingState & {sceneKey: string}): KeptState {
-  return {operations: [], draft: state.draft, unsaved: state.unsaved, sceneKey: state.sceneKey};
+export function themeChangeKeepsState(state: EditingState & { sceneKey: string }): KeptState {
+  return { operations: [], draft: state.draft, unsaved: state.unsaved, sceneKey: state.sceneKey };
 }
 
 /** Alt+1–4 and the tab buttons only change mode and view. The editing copy stays. */
@@ -173,7 +173,8 @@ export type SceneReadInput = {
 export function sceneReadOperation(input: SceneReadInput): 'view_3d' | null {
   if (input.hasSceneRun && input.stressMap === false) return null;
   const wantsScene = input.view === '3d' || input.view === 'sheet' || (input.mode === 'results' && input.hasSceneRun);
-  if (!wantsScene || (input.mode !== 'geometry' && input.mode !== 'results') || !input.hasData || !input.sceneKey) return null;
+  if (!wantsScene || (input.mode !== 'geometry' && input.mode !== 'results') || !input.hasData || !input.sceneKey)
+    return null;
   if (input.busy || input.alreadyAttempted) return null;
   return 'view_3d';
 }
@@ -193,12 +194,20 @@ export const cancellationDisplay = {
  * MotifGallery closes its preview on Escape unless the target is inside a dialog.
  * The same decision guards the probe preview, so a portaled dialog keeps the preview open.
  */
-export function motifPreviewStaysOpen(key: string, alt: boolean, ctrl: boolean, meta: boolean, targetInsideDialog: boolean): boolean {
+export function motifPreviewStaysOpen(
+  key: string,
+  alt: boolean,
+  ctrl: boolean,
+  meta: boolean,
+  targetInsideDialog: boolean,
+): boolean {
   if (key !== 'Escape' || alt || ctrl || meta) return true;
   return targetInsideDialog;
 }
 
 /** True when Escape belongs to a dialog or an element with role=dialog, including a portal. */
 export function targetInsideDialog(target: EventTarget | null): boolean {
-  return typeof Element !== 'undefined' && target instanceof Element && target.closest('dialog,[role="dialog"]') !== null;
+  return (
+    typeof Element !== 'undefined' && target instanceof Element && target.closest('dialog,[role="dialog"]') !== null
+  );
 }

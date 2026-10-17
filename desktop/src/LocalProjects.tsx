@@ -1,49 +1,261 @@
-import {useState} from 'react';
+import { useState } from 'react';
 import './localProjects.css';
 import ProjectResultsComparison from './ProjectResultsComparison';
 
-type Fields = Record<string,string|number|boolean|number[]|null>;
-export type Draft = {path:string;name:string;state:'ready'|'recoverable'|'incomplete';error?:string;summary?:{
- updated_utc?:string;source_name:string;source_sha256:string;origin_name?:string|null;revision:string|null;dirty:boolean;
- settings:Fields;raster:Fields;material:Fields;support:string;loads:Fields;
-}};
-const supports:Record<string,string>={clamped_bottom:'Bord inférieur encastré',clamped_perimeter:'Pourtour encastré',simply_supported_perimeter:'Pourtour simplement appuyé'};
-const fields:[string,(s:NonNullable<Draft['summary']>)=>unknown][]=[
- ['Source importée',s=>s.source_name],['Empreinte de la source importée',s=>s.source_sha256],['Origine de la variante',s=>s.origin_name],['Révision géométrique',s=>s.revision],
- ['Analyse de la configuration',s=>s.dirty?'À refaire':'Enregistrée · contrôles à consulter'],
- ['Largeur / panneau (mm)',s=>s.settings.panel_width_mm],['Hauteur / panneau (mm)',s=>s.settings.panel_height_mm],
- ['Nombre de panneaux',s=>s.settings.panels],['Intervalle (mm)',s=>s.settings.gap_mm],['Épaisseur (mm)',s=>s.settings.thickness_mm],
- ['Matériau expérimental',s=>s.material.name],['Module E (MPa)',s=>s.material.E_MPa],['Coefficient de Poisson',s=>s.material.poisson],
- ['Masse volumique mécanique (kg/m³)',s=>s.material.density_kg_m3],['Masse volumique géométrique (kg/m³)',s=>s.settings.density_kg_m3],
- ['Limite élastique renseignée (MPa)',s=>s.material.yield_strength_MPa],['Source de la limite élastique',s=>s.material.yield_strength_source],
- ['Épaisseur minimale de validité (mm)',s=>s.material.yield_thickness_min_mm],['Épaisseur maximale de validité (mm)',s=>s.material.yield_thickness_max_mm],
- ['Appui',s=>supports[s.support]??s.support],['Pression signée (MPa)',s=>s.loads.pressure_MPa],['Gravité X, Y, Z (m/s²)',s=>s.loads.gravity_m_s2],
- ['Usage de la charge',s=>s.loads.application],['Cycles renseignés',s=>s.loads.cycles],['Profil atelier',s=>s.settings.profile_name],
- ['Tolérance géométrique (mm)',s=>s.settings.tolerance_mm],['Alerte pont (mm)',s=>s.settings.ligament_alert_mm],['Alerte trou (mm)',s=>s.settings.hole_alert_mm],
- ['Seuil image',s=>s.raster.threshold],['Image inversée',s=>s.raster.invert],
+type Fields = Record<string, string | number | boolean | number[] | null>;
+export type Draft = {
+  path: string;
+  name: string;
+  state: 'ready' | 'recoverable' | 'incomplete';
+  error?: string;
+  summary?: {
+    updated_utc?: string;
+    source_name: string;
+    source_sha256: string;
+    origin_name?: string | null;
+    revision: string | null;
+    dirty: boolean;
+    settings: Fields;
+    raster: Fields;
+    material: Fields;
+    support: string;
+    loads: Fields;
+  };
+};
+const supports: Record<string, string> = {
+  clamped_bottom: 'Bord inférieur encastré',
+  clamped_perimeter: 'Pourtour encastré',
+  simply_supported_perimeter: 'Pourtour simplement appuyé',
+};
+const fields: [string, (s: NonNullable<Draft['summary']>) => unknown][] = [
+  ['Source importée', (s) => s.source_name],
+  ['Empreinte de la source importée', (s) => s.source_sha256],
+  ['Origine de la variante', (s) => s.origin_name],
+  ['Révision géométrique', (s) => s.revision],
+  ['Analyse de la configuration', (s) => (s.dirty ? 'À refaire' : 'Enregistrée · contrôles à consulter')],
+  ['Largeur / panneau (mm)', (s) => s.settings.panel_width_mm],
+  ['Hauteur / panneau (mm)', (s) => s.settings.panel_height_mm],
+  ['Nombre de panneaux', (s) => s.settings.panels],
+  ['Intervalle (mm)', (s) => s.settings.gap_mm],
+  ['Épaisseur (mm)', (s) => s.settings.thickness_mm],
+  ['Matériau expérimental', (s) => s.material.name],
+  ['Module E (MPa)', (s) => s.material.E_MPa],
+  ['Coefficient de Poisson', (s) => s.material.poisson],
+  ['Masse volumique mécanique (kg/m³)', (s) => s.material.density_kg_m3],
+  ['Masse volumique géométrique (kg/m³)', (s) => s.settings.density_kg_m3],
+  ['Limite élastique renseignée (MPa)', (s) => s.material.yield_strength_MPa],
+  ['Source de la limite élastique', (s) => s.material.yield_strength_source],
+  ['Épaisseur minimale de validité (mm)', (s) => s.material.yield_thickness_min_mm],
+  ['Épaisseur maximale de validité (mm)', (s) => s.material.yield_thickness_max_mm],
+  ['Appui', (s) => supports[s.support] ?? s.support],
+  ['Pression signée (MPa)', (s) => s.loads.pressure_MPa],
+  ['Gravité X, Y, Z (m/s²)', (s) => s.loads.gravity_m_s2],
+  ['Usage de la charge', (s) => s.loads.application],
+  ['Cycles renseignés', (s) => s.loads.cycles],
+  ['Profil atelier', (s) => s.settings.profile_name],
+  ['Tolérance géométrique (mm)', (s) => s.settings.tolerance_mm],
+  ['Alerte pont (mm)', (s) => s.settings.ligament_alert_mm],
+  ['Alerte trou (mm)', (s) => s.settings.hole_alert_mm],
+  ['Seuil image', (s) => s.raster.threshold],
+  ['Image inversée', (s) => s.raster.invert],
 ];
-function display(value:unknown):string{
- if(value===null||value===undefined)return 'Non renseigné';
- if(typeof value==='boolean')return value?'Oui':'Non';
- if(typeof value==='number')return Number.isFinite(value)?new Intl.NumberFormat('fr-FR',{maximumSignificantDigits:12}).format(value):'Non renseigné';
- if(Array.isArray(value))return value.map(display).join(' ; ');
- return String(value);
+function display(value: unknown): string {
+  if (value === null || value === undefined) return 'Non renseigné';
+  if (typeof value === 'boolean') return value ? 'Oui' : 'Non';
+  if (typeof value === 'number')
+    return Number.isFinite(value)
+      ? new Intl.NumberFormat('fr-FR', { maximumSignificantDigits: 12 }).format(value)
+      : 'Non renseigné';
+  if (Array.isArray(value)) return value.map(display).join(' ; ');
+  return String(value);
 }
-export default function LocalProjects({drafts,busy,onOpen,onRefresh,perform}:{drafts:Draft[];busy:boolean;onOpen:(path:string)=>void;onRefresh?:()=>void;perform?:(payload:Record<string,any>)=>Promise<Record<string,any>|undefined>}){
- const [selected,setSelected]=useState<string[]>([]),[onlyDifferences,setOnlyDifferences]=useState(true);
- const chosen=drafts.filter(row=>selected.includes(row.path)&&row.summary&&row.state==='ready');
- function toggle(path:string){setSelected(chosen.some(row=>row.path===path)?chosen.filter(row=>row.path!==path).map(row=>row.path):[...chosen.map(row=>row.path),path]);}
- return <section className="library-drafts" aria-labelledby="local-projects-title">
- <div className="local-projects-heading"><h2 id="local-projects-title" tabIndex={-1}>Vos projets et variantes</h2>{onRefresh&&<button disabled={busy} onClick={onRefresh}>Actualiser les projets</button>}</div>
- <p>Choisissez deux projets pour comparer leurs réglages enregistrés. Aucun calcul n’est lancé.</p>
- {!drafts.length?<p>Vos copies apparaîtront ici automatiquement.</p>:<ul>{drafts.map(row=><li key={row.path}>
- <div><strong>{row.name}</strong><small>{row.state==='recoverable'?'Création interrompue · copie récupérable':row.state==='incomplete'?'Création incomplète · fichiers conservés':'Copie enregistrée localement'}</small>
- {row.summary&&<><p className="local-project-properties">{display(row.summary.settings.thickness_mm)} mm · {display(row.summary.material.name)}<br/>{display(row.summary.settings.panels)} panneau(x) · {display(row.summary.settings.panel_width_mm)} × {display(row.summary.settings.panel_height_mm)} mm</p>{row.summary.origin_name&&<small>Variante de {row.summary.origin_name}</small>}</>}
- {row.error&&<p>{row.error}</p>}<details><summary>Source et emplacement</summary>{row.summary&&<><p>Source importée : {row.summary.source_name}<br/>Révision : {row.summary.revision??'Non analysée'}<br/>{row.summary.dirty?'Analyse à refaire.':'Analyse enregistrée ; consulter ses contrôles.'}</p><p>État enregistré : {row.summary.updated_utc??'Date non renseignée'}</p></>}<code>{row.path}</code></details></div>
- <div className="local-project-actions"><label><input type="checkbox" checked={chosen.some(item=>item.path===row.path)} disabled={busy||row.state!=='ready'||!row.summary||(chosen.length===2&&!chosen.some(item=>item.path===row.path))} onChange={()=>toggle(row.path)}/>Comparer {row.name}</label><button disabled={busy||row.state==='incomplete'} onClick={()=>onOpen(row.path)} aria-label={'Reprendre '+row.name}>Reprendre</button></div>
- </li>)}</ul>}
- <p role="status">{chosen.length} / 2 projets sélectionnés</p>
- {chosen.length===2&&<div className="project-configuration-comparison"><h3>Comparaison des réglages</h3><p>Les différences sont signalées dans la première colonne. Ce tableau ne compare ni les géométries corrigées ni les résultats mécaniques ; il ne conclut pas à leur compatibilité.</p><label className="project-difference-filter"><input type="checkbox" checked={onlyDifferences} onChange={event=>setOnlyDifferences(event.target.checked)}/>Afficher uniquement les différences</label><div className="project-comparison-scroll" tabIndex={0} role="region" aria-label="Tableau des réglages comparés"><table><caption>{chosen[0].name} / {chosen[1].name}</caption><thead><tr><th scope="col">Réglage</th>{chosen.map((row,i)=><th scope="col" key={row.path}>{i===0?'A':'B'} · {row.name}</th>)}</tr></thead><tbody>{fields.map(([label,get])=>{const values=chosen.map(row=>get(row.summary!));const differs=JSON.stringify(values[0]??null)!==JSON.stringify(values[1]??null);if(onlyDifferences&&!differs)return null;return <tr key={label} className={differs?'is-different':''}><th scope="row">{label}{differs&&<small>Différent</small>}</th>{values.map((value,i)=><td key={i}>{display(value)}</td>)}</tr>})}{onlyDifferences&&!fields.some(([,get])=>JSON.stringify(get(chosen[0].summary!)??null)!==JSON.stringify(get(chosen[1].summary!)??null))&&<tr><td colSpan={3}>Aucune différence parmi les réglages affichables. Les géométries corrigées et les résultats ne sont pas comparés.</td></tr>}</tbody></table></div><button onClick={()=>setSelected([])}>Effacer la sélection</button></div>}
- {chosen.length===2&&perform&&<ProjectResultsComparison key={JSON.stringify(chosen.map(row=>[row.path,row.summary?.updated_utc]))} paths={chosen.map(row=>row.path)} busy={busy} perform={perform}/>}
- </section>;
+export default function LocalProjects({
+  drafts,
+  busy,
+  onOpen,
+  onRefresh,
+  perform,
+}: {
+  drafts: Draft[];
+  busy: boolean;
+  onOpen: (path: string) => void;
+  onRefresh?: () => void;
+  perform?: (payload: Record<string, any>) => Promise<Record<string, any> | undefined>;
+}) {
+  const [selected, setSelected] = useState<string[]>([]),
+    [onlyDifferences, setOnlyDifferences] = useState(true);
+  const chosen = drafts.filter((row) => selected.includes(row.path) && row.summary && row.state === 'ready');
+  function toggle(path: string) {
+    setSelected(
+      chosen.some((row) => row.path === path)
+        ? chosen.filter((row) => row.path !== path).map((row) => row.path)
+        : [...chosen.map((row) => row.path), path],
+    );
+  }
+  return (
+    <section className="library-drafts" aria-labelledby="local-projects-title">
+      <div className="local-projects-heading">
+        <h2 id="local-projects-title" tabIndex={-1}>
+          Vos projets et variantes
+        </h2>
+        {onRefresh && (
+          <button disabled={busy} onClick={onRefresh}>
+            Actualiser les projets
+          </button>
+        )}
+      </div>
+      <p>Choisissez deux projets pour comparer leurs réglages enregistrés. Aucun calcul n’est lancé.</p>
+      {!drafts.length ? (
+        <p>Vos copies apparaîtront ici automatiquement.</p>
+      ) : (
+        <ul>
+          {drafts.map((row) => (
+            <li key={row.path}>
+              <div>
+                <strong>{row.name}</strong>
+                <small>
+                  {row.state === 'recoverable'
+                    ? 'Création interrompue · copie récupérable'
+                    : row.state === 'incomplete'
+                      ? 'Création incomplète · fichiers conservés'
+                      : 'Copie enregistrée localement'}
+                </small>
+                {row.summary && (
+                  <>
+                    <p className="local-project-properties">
+                      {display(row.summary.settings.thickness_mm)} mm · {display(row.summary.material.name)}
+                      <br />
+                      {display(row.summary.settings.panels)} panneau(x) · {display(row.summary.settings.panel_width_mm)}{' '}
+                      × {display(row.summary.settings.panel_height_mm)} mm
+                    </p>
+                    {row.summary.origin_name && <small>Variante de {row.summary.origin_name}</small>}
+                  </>
+                )}
+                {row.error && <p>{row.error}</p>}
+                <details>
+                  <summary>Source et emplacement</summary>
+                  {row.summary && (
+                    <>
+                      <p>
+                        Source importée : {row.summary.source_name}
+                        <br />
+                        Révision : {row.summary.revision ?? 'Non analysée'}
+                        <br />
+                        {row.summary.dirty ? 'Analyse à refaire.' : 'Analyse enregistrée ; consulter ses contrôles.'}
+                      </p>
+                      <p>État enregistré : {row.summary.updated_utc ?? 'Date non renseignée'}</p>
+                    </>
+                  )}
+                  <code>{row.path}</code>
+                </details>
+              </div>
+              <div className="local-project-actions">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={chosen.some((item) => item.path === row.path)}
+                    disabled={
+                      busy ||
+                      row.state !== 'ready' ||
+                      !row.summary ||
+                      (chosen.length === 2 && !chosen.some((item) => item.path === row.path))
+                    }
+                    onChange={() => toggle(row.path)}
+                  />
+                  Comparer {row.name}
+                </label>
+                <button
+                  disabled={busy || row.state === 'incomplete'}
+                  onClick={() => onOpen(row.path)}
+                  aria-label={'Reprendre ' + row.name}
+                >
+                  Reprendre
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p role="status">{chosen.length} / 2 projets sélectionnés</p>
+      {chosen.length === 2 && (
+        <div className="project-configuration-comparison">
+          <h3>Comparaison des réglages</h3>
+          <p>
+            Les différences sont signalées dans la première colonne. Ce tableau ne compare ni les géométries corrigées
+            ni les résultats mécaniques ; il ne conclut pas à leur compatibilité.
+          </p>
+          <label className="project-difference-filter">
+            <input
+              type="checkbox"
+              checked={onlyDifferences}
+              onChange={(event) => setOnlyDifferences(event.target.checked)}
+            />
+            Afficher uniquement les différences
+          </label>
+          <div
+            className="project-comparison-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label="Tableau des réglages comparés"
+          >
+            <table>
+              <caption>
+                {chosen[0].name} / {chosen[1].name}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Réglage</th>
+                  {chosen.map((row, i) => (
+                    <th scope="col" key={row.path}>
+                      {i === 0 ? 'A' : 'B'} · {row.name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {fields.map(([label, get]) => {
+                  const values = chosen.map((row) => get(row.summary!));
+                  const differs = JSON.stringify(values[0] ?? null) !== JSON.stringify(values[1] ?? null);
+                  if (onlyDifferences && !differs) return null;
+                  return (
+                    <tr key={label} className={differs ? 'is-different' : ''}>
+                      <th scope="row">
+                        {label}
+                        {differs && <small>Différent</small>}
+                      </th>
+                      {values.map((value, i) => (
+                        <td key={i}>{display(value)}</td>
+                      ))}
+                    </tr>
+                  );
+                })}
+                {onlyDifferences &&
+                  !fields.some(
+                    ([, get]) =>
+                      JSON.stringify(get(chosen[0].summary!) ?? null) !==
+                      JSON.stringify(get(chosen[1].summary!) ?? null),
+                  ) && (
+                    <tr>
+                      <td colSpan={3}>
+                        Aucune différence parmi les réglages affichables. Les géométries corrigées et les résultats ne
+                        sont pas comparés.
+                      </td>
+                    </tr>
+                  )}
+              </tbody>
+            </table>
+          </div>
+          <button onClick={() => setSelected([])}>Effacer la sélection</button>
+        </div>
+      )}
+      {chosen.length === 2 && perform && (
+        <ProjectResultsComparison
+          key={JSON.stringify(chosen.map((row) => [row.path, row.summary?.updated_utc]))}
+          paths={chosen.map((row) => row.path)}
+          busy={busy}
+          perform={perform}
+        />
+      )}
+    </section>
+  );
 }

@@ -1,7 +1,7 @@
 /** One presentation for the selected calculation. No theme, no worker, no new qualification. */
 
-import {numericalVerdict} from './numericalVerdict.ts';
-import {summarizeRun} from './resultSummary.ts';
+import { numericalVerdict } from './numericalVerdict.ts';
+import { summarizeRun } from './resultSummary.ts';
 
 type CalculationRun = NonNullable<Parameters<typeof summarizeRun>[0]> & {
   solver?: string;
@@ -9,15 +9,16 @@ type CalculationRun = NonNullable<Parameters<typeof summarizeRun>[0]> & {
   numerical_status?: string;
   data?: {
     numerical_status?: string;
-    case?: {thickness_mm?: number; loads?: {gravity_m_s2?: number[]}};
+    case?: { thickness_mm?: number; loads?: { gravity_m_s2?: number[] } };
     convergence?: unknown[];
     runs?: unknown[];
-    tolerances?: {convergence?: number};
+    tolerances?: { convergence?: number };
     case_mesh_levels?: unknown;
   } | null;
 };
 
-export type ExecutionClass = 'terminée' | 'annulée' | 'échouée' | 'délai dépassé' | 'en cours' | 'incomplète' | 'illisible';
+export type ExecutionClass =
+  'terminée' | 'annulée' | 'échouée' | 'délai dépassé' | 'en cours' | 'incomplète' | 'illisible';
 export type NumericalClass = 'isolé' | 'convergée' | 'non convergée' | 'preuves incomplètes' | 'non évaluée';
 export type MaterialLimit = 'absente' | 'renseignée' | 'non lue';
 
@@ -60,12 +61,16 @@ function numericalClass(convergence: string, usable: boolean): NumericalClass {
   return 'non évaluée';
 }
 
-function modelOf(run: CalculationRun | null | undefined, usable: boolean): {status: string | null; limit: MaterialLimit} {
-  if (!usable || !run?.results) return {status: null, limit: 'non lue'};
-  const assessment = (run.results as {model_assessment?: {status?: unknown; yield?: {strength_MPa?: unknown}}}).model_assessment;
+function modelOf(
+  run: CalculationRun | null | undefined,
+  usable: boolean,
+): { status: string | null; limit: MaterialLimit } {
+  if (!usable || !run?.results) return { status: null, limit: 'non lue' };
+  const assessment = (run.results as { model_assessment?: { status?: unknown; yield?: { strength_MPa?: unknown } } })
+    .model_assessment;
   const status = typeof assessment?.status === 'string' ? assessment.status : null;
   const strength = assessment?.yield?.strength_MPa;
-  return {status, limit: typeof strength === 'number' && Number.isFinite(strength) ? 'renseignée' : 'absente'};
+  return { status, limit: typeof strength === 'number' && Number.isFinite(strength) ? 'renseignée' : 'absente' };
 }
 
 /** Figures, states and identity come from this run alone. */
@@ -89,19 +94,31 @@ export function presentCalculation(run: CalculationRun | null | undefined, unsav
 }
 
 /** A named calculation is returned only when that id belongs to the panel. */
-export function selectedCalculation<T extends {id?: string; panel?: number}>(runs: readonly T[], panel: number, choice: string): T | null {
-  const onPanel = runs.filter(run => run.panel === panel);
+export function selectedCalculation<T extends { id?: string; panel?: number }>(
+  runs: readonly T[],
+  panel: number,
+  choice: string,
+): T | null {
+  const onPanel = runs.filter((run) => run.panel === panel);
   if (choice === 'geometry') return null;
-  if (choice) return onPanel.find(run => run.id === choice) ?? null;
+  if (choice) return onPanel.find((run) => run.id === choice) ?? null;
   return onPanel[0] ?? null;
 }
 
-export function figuresForChoice<T extends CalculationRun>(runs: readonly T[], panel: number, choice: string, unsaved = false): ResultPresentation {
+export function figuresForChoice<T extends CalculationRun>(
+  runs: readonly T[],
+  panel: number,
+  choice: string,
+  unsaved = false,
+): ResultPresentation {
   return presentCalculation(selectedCalculation(runs, panel, choice), unsaved);
 }
 
 /** Geometry stays with the calculation that produced it. */
-export function pairedGeometry<T extends {calculationId: string | null}>(presentation: Pick<ResultPresentation, 'calculationId'>, geometry: T | null | undefined): T | null {
+export function pairedGeometry<T extends { calculationId: string | null }>(
+  presentation: Pick<ResultPresentation, 'calculationId'>,
+  geometry: T | null | undefined,
+): T | null {
   if (!geometry || !presentation.calculationId || geometry.calculationId !== presentation.calculationId) return null;
   return geometry;
 }
