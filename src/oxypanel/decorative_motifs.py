@@ -39,6 +39,12 @@ def stroke(points, width):
     return LineString(points).buffer(width/2, quad_segs=8)
 
 
+def fillet(metal, radius=4):
+    # Rounds the metal crotches and closes near-contacts, so no cutout keeps
+    # a tip or neck narrower than the minimum opening; never removes metal.
+    return metal.union(metal.buffer(radius).buffer(-radius))
+
+
 def frame(x=0):
     return box(x,0,x+WIDTH,HEIGHT).difference(box(x+MARGIN,MARGIN,x+WIDTH-MARGIN,HEIGHT-MARGIN))
 
@@ -53,7 +59,7 @@ def _ramures():
             start=(x(y),y);end=(min(730,max(170,start[0]+side*125)),y-100)
             metal.append(stroke([start,end],24))
             metal.append(leaf(end[0]+side*25,end[1]-18,105,48,-35 if side>0 else 215))
-    return unary_union(metal).intersection(box(0,0,WIDTH,HEIGHT))
+    return fillet(unary_union(metal)).intersection(box(0,0,WIDTH,HEIGHT))
 
 
 def _bambou():
@@ -83,7 +89,7 @@ def _canopy():
         metal.append(stroke([(x,y(x)),(x+30,y(x)+sign*140),end],30))
         metal.append(leaf(end[0]+45,end[1]+sign*30,200,90,sign*35))
         metal.append(leaf(x+18,y(x)+sign*155,145,62,sign*150))
-    return unary_union(metal).intersection(plates)
+    return fillet(unary_union(metal)).intersection(plates)
 
 
 def build(identifier):

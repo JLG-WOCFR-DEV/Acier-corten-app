@@ -18,9 +18,7 @@ test('frontend reads the packaged catalog and verifies sources and thumbnails', 
   }
   assert.deepEqual(legacyEntries(value,'preset').map(x=>x.id), ['solid','rounds','botanical','island','bridge','slots','dense','triptych','raster']);
   assert.deepEqual(legacyEntries(value,'trial').map(x=>x.id), ['sparse','leaves','fronds','tight','close','island']);
-  // Ramures and Canopée keep cutout tips narrower than the minimum opening; no other decorative motif may need review.
-  assert.ok(value.entries.filter(x=>x.category==='decorative').every(x=>x.expectedGeometry!=='rejected'));
-  assert.deepEqual(value.entries.filter(x=>x.category==='decorative'&&x.expectedGeometry==='review_required').map(x=>x.id), ['atelier-ramures','atelier-canopee']);
+  assert.ok(value.entries.filter(x=>x.category==='decorative').every(x=>!['review_required','rejected'].includes(x.expectedGeometry)));
 });
 
 test('incomplete or incoherent metadata never enters the gallery', () => {
