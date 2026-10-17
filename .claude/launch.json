@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "desktop-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--prefix", "desktop", "vite", "desktop", "--host", "127.0.0.1", "--port", "5180", "--strictPort"],
+      "port": 5180
+    }
+  ]
+}
