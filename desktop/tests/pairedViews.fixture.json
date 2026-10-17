@@ -1,0 +1,1030 @@
+{
+  "snapshot": {
+    "path": "/tmp/acier-paired-views-2hhvq8cl/project",
+    "project": {
+      "active_revision": "revision-dda6d92e3807",
+      "created_utc": "2026-10-17T10:42:34.898550+00:00",
+      "dirty": false,
+      "history": [],
+      "import_origin": {
+        "kind": "ImportOrigin",
+        "metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 1800.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            2760.0,
+            1800.0
+          ],
+          "width": 2760.0
+        },
+        "original": {
+          "bytes": 224,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "c2abf4d2ebc8c669fbd227b4d5cc11010da8c9e8bd2051afe3cf34d7427c7a81"
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "paired-slots.svg"
+        },
+        "schema_version": 1,
+        "sha256": "80d73bba0fc6ee4bda2fd2cecc97fe0b70a300fa054a5d37a0be0dad20eeaf0e"
+      },
+      "kind": "AcierCortenProject",
+      "mechanical": {
+        "loads": {
+          "application": "unspecified",
+          "cycles": null,
+          "gravity_m_s2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pressure_MPa": 1e-05
+        },
+        "material": {
+          "E_MPa": 210000.0,
+          "density_kg_m3": 7850,
+          "name": "Acier élastique générique expérimental",
+          "poisson": 0.3,
+          "qualification": "experimental",
+          "yield_strength_MPa": null,
+          "yield_strength_source": null,
+          "yield_thickness_max_mm": null,
+          "yield_thickness_min_mm": null
+        },
+        "mesh": {
+          "algorithm": 6,
+          "levels": 3,
+          "local_size_mm": null,
+          "max_levels": 4,
+          "max_triangles": 200000,
+          "refine_distance_mm": 20.0,
+          "size_mm": 50,
+          "timeout_seconds": 120.0
+        },
+        "resources": {
+          "cpus": 2.0,
+          "memory_mb": 3072,
+          "timeout_seconds": 360.0
+        },
+        "support": "clamped_perimeter"
+      },
+      "name": "paired-slots",
+      "raster": {
+        "invert": false,
+        "threshold": 128
+      },
+      "review_journal": {
+        "epochs": {
+          "cutting": 2,
+          "dossier": 2
+        },
+        "intent_sequence": 3,
+        "journal_id": "journal-2821b4b97dee44eabefa6aea2a0d2dc9",
+        "kind": "ReviewJournalBinding",
+        "schema_version": 1,
+        "transaction_id": "tx-661071237310430c85d58f243e9455bb"
+      },
+      "revisions": [
+        {
+          "created_utc": "2026-10-17T10:42:34.956382+00:00",
+          "directory": "revisions/revision-dda6d92e3807",
+          "id": "revision-dda6d92e3807",
+          "raster": {
+            "invert": false,
+            "threshold": 128
+          },
+          "report_sha256": "d7d137657da0a25b8a3701aae2f22943b760107e882622abe88122594aab8f55",
+          "settings": {
+            "density_kg_m3": 7850,
+            "gap_mm": 30,
+            "hole_alert_mm": 3,
+            "ligament_alert_mm": 8,
+            "panel_height_mm": 1800,
+            "panel_width_mm": 900,
+            "panels": 3,
+            "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+            "thickness_mm": 3,
+            "tolerance_mm": 0.15
+          },
+          "source_sha256": "c2abf4d2ebc8c669fbd227b4d5cc11010da8c9e8bd2051afe3cf34d7427c7a81"
+        }
+      ],
+      "schema_version": 1,
+      "settings": {
+        "density_kg_m3": 7850,
+        "gap_mm": 30,
+        "hole_alert_mm": 3,
+        "ligament_alert_mm": 8,
+        "panel_height_mm": 1800,
+        "panel_width_mm": 900,
+        "panels": 3,
+        "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+        "thickness_mm": 3,
+        "tolerance_mm": 0.15
+      },
+      "source": {
+        "original_name": "paired-slots.svg",
+        "path": "sources/original.svg",
+        "sha256": "c2abf4d2ebc8c669fbd227b4d5cc11010da8c9e8bd2051afe3cf34d7427c7a81"
+      },
+      "updated_utc": "2026-10-17T10:42:34.958806+00:00"
+    },
+    "panels": [
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 1020000.0,
+          "open_area_percent": 37.03703703703704,
+          "mass_kg": 24.021,
+          "centroid_mm": [
+            450.0,
+            900.0
+          ],
+          "cut_length_mm": 8800.0,
+          "metal_components": 1,
+          "holes": 1,
+          "closed_cut_contours": 2
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 1,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            1
+          ],
+          "topology_after": [
+            1,
+            1
+          ]
+        },
+        "dxf_file": "panel-01.dxf",
+        "dxf_sha256": "418657d1a490894c9b4d2bfdecf7f23677394acf65fc3a8ed8e1751efeb49cd5",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900mm\" height=\"1800mm\" viewBox=\"0 0 900 1800\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,1800.000000000 L 900.000000000,1800.000000000 L 900.000000000,0.000000000 Z M 200.000000000,1500.000000000 L 200.000000000,300.000000000 L 700.000000000,300.000000000 L 700.000000000,1500.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-paired-views-2hhvq8cl/project/revisions/revision-dda6d92e3807/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 1320000.0,
+          "open_area_percent": 18.518518518518523,
+          "mass_kg": 31.086000000000002,
+          "centroid_mm": [
+            468.93939393939394,
+            900.0
+          ],
+          "cut_length_mm": 8162.0499351813305,
+          "metal_components": 1,
+          "holes": 1,
+          "closed_cut_contours": 2
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 2,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            1
+          ],
+          "topology_after": [
+            1,
+            1
+          ]
+        },
+        "dxf_file": "panel-02.dxf",
+        "dxf_sha256": "de003438a41ed9cd5859ffbc6694751395eb05f3825cd7be2f565c5bb5cad188",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900mm\" height=\"1800mm\" viewBox=\"0 0 900 1800\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 0.000000000,0.000000000 L 0.000000000,1800.000000000 L 900.000000000,1800.000000000 L 900.000000000,0.000000000 Z M 200.000000000,300.000000000 L 700.000000000,900.000000000 L 200.000000000,1500.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-paired-views-2hhvq8cl/project/revisions/revision-dda6d92e3807/report.html"
+      },
+      {
+        "geometry_status": "checked_in_supported_scope",
+        "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
+        "mechanical_status": "not_evaluated",
+        "metrics": {
+          "metal_area_mm2": 1120000.0,
+          "open_area_percent": 30.864197530864203,
+          "mass_kg": 26.376,
+          "centroid_mm": [
+            450.0,
+            900.0
+          ],
+          "cut_length_mm": 9400.0,
+          "metal_components": 1,
+          "holes": 2,
+          "closed_cut_contours": 3
+        },
+        "findings": [],
+        "limitations": [
+          "Seuils de démonstration non approuvés par Oxymax.",
+          "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
+          "Masse hors cadre, retours, poteaux et fixations.",
+          "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."
+        ],
+        "index": 3,
+        "dxf_roundtrip": {
+          "passed": true,
+          "symmetric_difference_mm2": 0.0,
+          "boundary_deviation_mm": 0.0,
+          "tolerance_mm": 0.15,
+          "topology_before": [
+            1,
+            2
+          ],
+          "topology_after": [
+            1,
+            2
+          ]
+        },
+        "dxf_file": "panel-03.dxf",
+        "dxf_sha256": "6ab26ecbcde0375c09610d03f2d5eafe80ea8e93d02d9370da0927734135bdc4",
+        "export_purpose": "review_only_not_approved_for_manufacturing",
+        "preview_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900mm\" height=\"1800mm\" viewBox=\"0 0 900 1800\"><path fill=\"black\" fill-rule=\"evenodd\" d=\"M 900.000000000,0.000000000 L 0.000000000,0.000000000 L 0.000000000,1800.000000000 L 900.000000000,1800.000000000 Z M 200.000000000,800.000000000 L 200.000000000,300.000000000 L 700.000000000,300.000000000 L 700.000000000,800.000000000 Z M 200.000000000,1500.000000000 L 200.000000000,1000.000000000 L 700.000000000,1000.000000000 L 700.000000000,1500.000000000 Z\"/></svg>",
+        "report_path": "/tmp/acier-paired-views-2hhvq8cl/project/revisions/revision-dda6d92e3807/report.html"
+      }
+    ],
+    "runs": [],
+    "variant_studies": [],
+    "recipe": null,
+    "pending_save": null,
+    "settings_base_sha256": "fabd473256f875a9b384089d6075c2dae137d51606d3e64c592d847168525413",
+    "settings_drafts": [],
+    "journal_context_sha256": "60d5d5004151bfb545d02b31531993acbc2bb19ea92d167a067f35afffa01394",
+    "pending_command": null,
+    "journal_recovery": null,
+    "cutting_review": {
+      "status": "missing",
+      "context": {
+        "bindings": {
+          "controls_sha256": "3b08ee655c8cc36990fcb0f548cb4e4ea7d6a4cad02966b1157f82fc7c2d377b",
+          "geometry_sha256": "aa0995c74c3d0949cd67f9fc8ef9cfc514fab7a4950a6731d8ad6e7cd5267a16",
+          "observations_sha256": "6a181acdfd1609f146f1f4902c4bc15f0d364915b663c857624bec1e3ad0cd48",
+          "panels": [
+            {
+              "dxf_sha256": "418657d1a490894c9b4d2bfdecf7f23677394acf65fc3a8ed8e1751efeb49cd5",
+              "panel": 1,
+              "svg_sha256": "173038cbaa9b34a9018bbaa1efe6ff427aa231b828235828e15fe420844e2e4a",
+              "wkt_sha256": "2d3225b80317d6097e6927eb808468f42a664a939e93ace8a5de2a137dd13bed"
+            },
+            {
+              "dxf_sha256": "de003438a41ed9cd5859ffbc6694751395eb05f3825cd7be2f565c5bb5cad188",
+              "panel": 2,
+              "svg_sha256": "0b29cfefbceca3501f42e52099c8c0d04db655b0a85d276f15c316f70d19bca5",
+              "wkt_sha256": "b6ce4fb4c8ae4461a9687c3d343b49215e8a22cb6f3ea0964c42305e51867c11"
+            },
+            {
+              "dxf_sha256": "6ab26ecbcde0375c09610d03f2d5eafe80ea8e93d02d9370da0927734135bdc4",
+              "panel": 3,
+              "svg_sha256": "39d87dbe42e42646a10b2e18c21c074c41a3c1f37f6d9cbbb84e3657324e59c0",
+              "wkt_sha256": "7919644756568546734ba51e206fad44ad1352b608e0f9bced912a04e12390d7"
+            }
+          ],
+          "parameters_sha256": "c6cc9e0aabaf926c0f1c48a9553ff093db050dc3bea71dbe754818cd13eebafe",
+          "report_sha256": "d7d137657da0a25b8a3701aae2f22943b760107e882622abe88122594aab8f55",
+          "revision_id": "revision-dda6d92e3807",
+          "source_sha256": "273f7f05f9ed794f880a88b4a0ea9b6dadb5f2ba2e1cd9302f92a334db6bedcc"
+        },
+        "geometry_eligible": true,
+        "kind": "ReviewContext",
+        "matrix_version": 1,
+        "reasons": [],
+        "schema_version": 1,
+        "scope": "cutting",
+        "context_sha256": "f03dc65c5a3207afda5f9d6d00b4841c739b96b1537388da12d0c00329dcea61"
+      },
+      "journal_id": "journal-2821b4b97dee44eabefa6aea2a0d2dc9",
+      "epoch": 2,
+      "items": [
+        {
+          "id": "panel:1",
+          "panel": 1,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        },
+        {
+          "id": "panel:2",
+          "panel": 2,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        },
+        {
+          "id": "panel:3",
+          "panel": 3,
+          "kind": "panel",
+          "finding": null,
+          "examined": false
+        }
+      ],
+      "remaining": 3,
+      "can_accept": false,
+      "decision": null,
+      "reason": "Renseignez votre nom avant de confirmer.",
+      "authorizes_export": false,
+      "author": null,
+      "second_review": null,
+      "can_second_review": false,
+      "can_revoke": false,
+      "record_sha256": null,
+      "diagnostics": {
+        "schema_version": 1,
+        "kind": "ReviewDiagnostics",
+        "scope": "cutting",
+        "state": "missing",
+        "codes": [
+          "not_started",
+          "identity_required"
+        ],
+        "journal": {
+          "state": "current",
+          "journal_id": "journal-2821b4b97dee44eabefa6aea2a0d2dc9",
+          "sequence": 4,
+          "head_sha256": "08e02f706f764c8f87652982906233757edcfe16375a9a03aa3a5e0b65e8617d",
+          "epochs": {
+            "cutting": 2,
+            "dossier": 2
+          }
+        },
+        "authorizes_export": false
+      }
+    },
+    "dossier_inputs": {
+      "inputs": {
+        "schema_version": 1,
+        "kind": "DossierInputs",
+        "quantities": null,
+        "bending": [],
+        "imports": []
+      },
+      "etag": "3dcb5300a37f98d1976a314b5ef062ea2ed82ff786f90c7d25cf0fccd08ad649",
+      "quantity_state": "missing",
+      "qualification_status": "not_evaluated"
+    },
+    "dossier_choices": {
+      "choices": {
+        "schema_version": 1,
+        "kind": "DossierReviewChoices",
+        "panel_count": 3,
+        "pieces": [
+          {
+            "panel": 1,
+            "bending_required": false,
+            "selected_report_id": null
+          },
+          {
+            "panel": 2,
+            "bending_required": false,
+            "selected_report_id": null
+          },
+          {
+            "panel": 3,
+            "bending_required": false,
+            "selected_report_id": null
+          }
+        ]
+      },
+      "etag": "53a22d116e8d4ff7c6b575f422a2fc15a695eb5ffbc7bd1a7f36d88892e63588",
+      "state": "missing"
+    },
+    "dossier_review": {
+      "status": "blocked",
+      "context": {
+        "schema_version": 1,
+        "kind": "ReviewContext",
+        "scope": "dossier",
+        "matrix_version": 2,
+        "geometry_eligible": true,
+        "reasons": [],
+        "bindings": {
+          "cutting_context_sha256": "f03dc65c5a3207afda5f9d6d00b4841c739b96b1537388da12d0c00329dcea61",
+          "pieces": [
+            {
+              "panel": 1,
+              "quantity": null,
+              "width_mm": 900,
+              "height_mm": 1800,
+              "thickness_mm": 3,
+              "wkt_sha256": "2d3225b80317d6097e6927eb808468f42a664a939e93ace8a5de2a137dd13bed"
+            },
+            {
+              "panel": 2,
+              "quantity": null,
+              "width_mm": 900,
+              "height_mm": 1800,
+              "thickness_mm": 3,
+              "wkt_sha256": "b6ce4fb4c8ae4461a9687c3d343b49215e8a22cb6f3ea0964c42305e51867c11"
+            },
+            {
+              "panel": 3,
+              "quantity": null,
+              "width_mm": 900,
+              "height_mm": 1800,
+              "thickness_mm": 3,
+              "wkt_sha256": "7919644756568546734ba51e206fad44ad1352b608e0f9bced912a04e12390d7"
+            }
+          ],
+          "pieces_sha256": "0bddcb5b02096835ade4d6a16b34c8b0319e5f64eae5806e233eb2468e584557",
+          "material_sha256": "f543de37a3b8287e2c4107ef01e2448856cec8ad298ac1a5b75fae881bd2b6e9",
+          "workshop_profile_sha256": "25b5fa78b325336248c61f09ae70fc5fe48c4c7bdaaf12036b1608bc0651ee54",
+          "choices_sha256": "db2a5f80a9282f86a1fdc3b3bf8e20d68758c6ed7021bf6a46360463b08d1a7f",
+          "bending_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "reports_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "checklist_sha256": "4742f3de7ca2bef42715549df140d19fd63fc4346f2fd85bedebf9e4828c1039",
+          "cutting_review_sha256": "4260bbe44296e0f9890a324f7d103836439db5de6dc7d2f5c7817ca9f3ef53ba"
+        },
+        "context_sha256": "5dccd3dbae5da77589800705a49f8cf5359c63a0862a239d9ab08d5fb4c0e07a"
+      },
+      "journal_id": "journal-2821b4b97dee44eabefa6aea2a0d2dc9",
+      "epoch": 2,
+      "items": [
+        {
+          "id": "cutting",
+          "kind": "cutting",
+          "label": "Découpe",
+          "state": "missing",
+          "message": "Revoir la découpe de tous les panneaux.",
+          "action": "cutting",
+          "panel": null,
+          "blocking": true,
+          "requires_examination": true,
+          "examined": false
+        },
+        {
+          "id": "piece:1",
+          "kind": "piece",
+          "label": "Panneau 1",
+          "state": "missing",
+          "message": "Enregistrer les quantités.",
+          "action": "quantities",
+          "panel": 1,
+          "blocking": true,
+          "requires_examination": true,
+          "examined": false
+        },
+        {
+          "id": "piece:2",
+          "kind": "piece",
+          "label": "Panneau 2",
+          "state": "missing",
+          "message": "Enregistrer les quantités.",
+          "action": "quantities",
+          "panel": 2,
+          "blocking": true,
+          "requires_examination": true,
+          "examined": false
+        },
+        {
+          "id": "piece:3",
+          "kind": "piece",
+          "label": "Panneau 3",
+          "state": "missing",
+          "message": "Enregistrer les quantités.",
+          "action": "quantities",
+          "panel": 3,
+          "blocking": true,
+          "requires_examination": true,
+          "examined": false
+        },
+        {
+          "id": "material",
+          "kind": "material",
+          "label": "Matière déclarée",
+          "state": "missing",
+          "message": "Renseigner la matière du dossier.",
+          "action": "material",
+          "panel": null,
+          "blocking": true,
+          "requires_examination": true,
+          "examined": false
+        },
+        {
+          "id": "workshop",
+          "kind": "workshop",
+          "label": "Atelier",
+          "state": "missing",
+          "message": "Renseigner le nom de l’atelier.",
+          "action": "workshop",
+          "panel": null,
+          "blocking": true,
+          "requires_examination": true,
+          "examined": false
+        },
+        {
+          "id": "choices",
+          "kind": "choices",
+          "label": "Contenu du dossier",
+          "state": "missing",
+          "message": "Enregistrer les plis et les rapports à joindre.",
+          "action": "choices",
+          "panel": null,
+          "blocking": true,
+          "requires_examination": true,
+          "examined": false
+        },
+        {
+          "id": "mechanics:optional",
+          "kind": "mechanics",
+          "label": "Mécanique facultative",
+          "state": "not_required",
+          "message": "Aucun rapport sélectionné.",
+          "action": "choices",
+          "panel": null,
+          "blocking": false,
+          "requires_examination": false,
+          "examined": false
+        }
+      ],
+      "remaining": 7,
+      "can_accept": false,
+      "decision": null,
+      "reason": "Renseignez votre nom avant de confirmer.",
+      "qualification_status": "not_evaluated",
+      "authorizes_export": false,
+      "author": null,
+      "second_review": null,
+      "can_second_review": false,
+      "can_revoke": false,
+      "record_sha256": null,
+      "diagnostics": {
+        "schema_version": 1,
+        "kind": "ReviewDiagnostics",
+        "scope": "dossier",
+        "state": "blocked",
+        "codes": [
+          "inputs_incomplete"
+        ],
+        "journal": {
+          "state": "current",
+          "journal_id": "journal-2821b4b97dee44eabefa6aea2a0d2dc9",
+          "sequence": 4,
+          "head_sha256": "08e02f706f764c8f87652982906233757edcfe16375a9a03aa3a5e0b65e8617d",
+          "epochs": {
+            "cutting": 2,
+            "dossier": 2
+          }
+        },
+        "authorizes_export": false
+      }
+    },
+    "review_projection_version": 1,
+    "review_people": {
+      "value": {
+        "schema_version": 1,
+        "kind": "ReviewPeople",
+        "people": [],
+        "active_id": null,
+        "require_second_reviewer": false
+      },
+      "etag": "ef17ca809dead591a793f6247f9cb6c41bad3433c3fe9dc54662d4918808bd0d"
+    },
+    "input_metadata": {
+      "status": "known",
+      "format": "svg",
+      "units": "svg_user_unit",
+      "width": 2760.0,
+      "height": 1800.0,
+      "viewport": [
+        0.0,
+        0.0,
+        2760.0,
+        1800.0
+      ],
+      "declared_width": null,
+      "declared_height": null,
+      "physical_size_from_file": null,
+      "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+    },
+    "import_history_state": {
+      "can_undo": false,
+      "can_redo": false
+    },
+    "original_image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNzYwIDE4MDAiPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTAgMEgyNzYwVjE4MDBIMFogTTIwMCAzMDBINzAwVjE1MDBIMjAwWiBNMTEzMCAzMDBMMTYzMCA5MDBMMTEzMCAxNTAwWiBNMjA2MCAzMDBIMjU2MFY4MDBIMjA2MFogTTIwNjAgMTAwMEgyNTYwVjE1MDBIMjA2MFoiLz48L3N2Zz4=",
+    "source_import": {
+      "state": "current",
+      "revision_id": "revision-dda6d92e3807",
+      "contract": {
+        "schema_version": 1,
+        "kind": "SourceImportContract",
+        "original": {
+          "bytes": 224,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "c2abf4d2ebc8c669fbd227b4d5cc11010da8c9e8bd2051afe3cf34d7427c7a81"
+        },
+        "original_metadata": {
+          "declared_height": null,
+          "declared_width": null,
+          "format": "svg",
+          "height": 1800.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            0.0,
+            0.0,
+            2760.0,
+            1800.0
+          ],
+          "width": 2760.0
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "paired-slots.svg"
+        },
+        "input": {
+          "scope": "project",
+          "path": "sources/original.svg",
+          "sha256": "c2abf4d2ebc8c669fbd227b4d5cc11010da8c9e8bd2051afe3cf34d7427c7a81",
+          "bytes": 224
+        },
+        "input_metadata": {
+          "status": "known",
+          "format": "svg",
+          "units": "svg_user_unit",
+          "width": 2760.0,
+          "height": 1800.0,
+          "viewport": [
+            0.0,
+            0.0,
+            2760.0,
+            1800.0
+          ],
+          "declared_width": null,
+          "declared_height": null,
+          "physical_size_from_file": null,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+        },
+        "input_version": {
+          "original_name": "paired-slots.svg",
+          "path": "sources/original.svg",
+          "sha256": "c2abf4d2ebc8c669fbd227b4d5cc11010da8c9e8bd2051afe3cf34d7427c7a81"
+        },
+        "normalized": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "12c22980277c9428bf12ce821ff06667cac9e393bfc45869f00842d670e5e1ff",
+          "bytes": 739
+        },
+        "candidate": {
+          "scope": "revision",
+          "path": "source-candidate.svg",
+          "sha256": "12c22980277c9428bf12ce821ff06667cac9e393bfc45869f00842d670e5e1ff",
+          "bytes": 739
+        },
+        "physical": {
+          "units": "mm",
+          "width_mm": 2760,
+          "height_mm": 1800,
+          "panel_width_mm": 900,
+          "panels": 3,
+          "gap_mm": 30
+        },
+        "physical_mapping": {
+          "matrix": [
+            1.0,
+            0,
+            0,
+            1.0,
+            -0.0,
+            -0.0
+          ],
+          "inverse": [
+            1.0,
+            0,
+            0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "mm_per_unit": 1.0
+        },
+        "preprocessing": [],
+        "panel_windows": [
+          {
+            "panel": 1,
+            "bounds_mm": [
+              0,
+              0,
+              900,
+              1800
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "panel": 2,
+            "bounds_mm": [
+              930,
+              0,
+              1830,
+              1800
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -930,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              930,
+              0
+            ]
+          },
+          {
+            "panel": 3,
+            "bounds_mm": [
+              1860,
+              0,
+              2760,
+              1800
+            ],
+            "to_panel": [
+              1,
+              0,
+              0,
+              1,
+              -1860,
+              0
+            ],
+            "to_composition": [
+              1,
+              0,
+              0,
+              1,
+              1860,
+              0
+            ]
+          }
+        ],
+        "gap_policy": "remove_from_master",
+        "gap_recovery": "candidate",
+        "context_sha256": "d0b5f0a965ad18438089906273308db5115806bf32f47c040e8e77b08d73fc27",
+        "sha256": "b35d58b70b9f7b97b18ccda908bc26a3babf4bea41fb0356a3f251b7384899ae"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "schema_version": 1,
+      "kind": "geometry",
+      "panel": 1,
+      "revision_id": "revision-dda6d92e3807",
+      "current": true,
+      "width_mm": 900,
+      "height_mm": 1800,
+      "thickness_mm": 3,
+      "mass_kg": 24.021,
+      "weight_N": 235.56553965,
+      "weight_reference_m_s2": 9.80665,
+      "polygons": [
+        {
+          "outer": [
+            [
+              0.0,
+              1800.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              900.0,
+              0.0
+            ],
+            [
+              900.0,
+              1800.0
+            ],
+            [
+              0.0,
+              1800.0
+            ]
+          ],
+          "holes": [
+            [
+              [
+                200.0,
+                300.0
+              ],
+              [
+                200.0,
+                1500.0
+              ],
+              [
+                700.0,
+                1500.0
+              ],
+              [
+                700.0,
+                300.0
+              ],
+              [
+                200.0,
+                300.0
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "kind": "geometry",
+      "panel": 2,
+      "revision_id": "revision-dda6d92e3807",
+      "current": true,
+      "width_mm": 900,
+      "height_mm": 1800,
+      "thickness_mm": 3,
+      "mass_kg": 31.086000000000002,
+      "weight_N": 304.8495219,
+      "weight_reference_m_s2": 9.80665,
+      "polygons": [
+        {
+          "outer": [
+            [
+              0.0,
+              1800.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              900.0,
+              0.0
+            ],
+            [
+              900.0,
+              1800.0
+            ],
+            [
+              0.0,
+              1800.0
+            ]
+          ],
+          "holes": [
+            [
+              [
+                200.0,
+                1500.0
+              ],
+              [
+                700.0,
+                900.0
+              ],
+              [
+                200.0,
+                300.0
+              ],
+              [
+                200.0,
+                1500.0
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "kind": "geometry",
+      "panel": 3,
+      "revision_id": "revision-dda6d92e3807",
+      "current": true,
+      "width_mm": 900,
+      "height_mm": 1800,
+      "thickness_mm": 3,
+      "mass_kg": 26.376,
+      "weight_N": 258.6602004,
+      "weight_reference_m_s2": 9.80665,
+      "polygons": [
+        {
+          "outer": [
+            [
+              900.0,
+              1800.0
+            ],
+            [
+              0.0,
+              1800.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              900.0,
+              0.0
+            ],
+            [
+              900.0,
+              1800.0
+            ]
+          ],
+          "holes": [
+            [
+              [
+                200.0,
+                1000.0
+              ],
+              [
+                200.0,
+                1500.0
+              ],
+              [
+                700.0,
+                1500.0
+              ],
+              [
+                700.0,
+                1000.0
+              ],
+              [
+                200.0,
+                1000.0
+              ]
+            ],
+            [
+              [
+                200.0,
+                300.0
+              ],
+              [
+                200.0,
+                800.0
+              ],
+              [
+                700.0,
+                800.0
+              ],
+              [
+                700.0,
+                300.0
+              ],
+              [
+                200.0,
+                300.0
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -193,6 +193,7 @@ export default function ImportFramingDialog({
         </div>
         <div className="framing-body">
           <section className="framing-preview" aria-label="Aperçu du placement">
+            <h3 className="eyebrow">PLAN 2D · DÉCOUPE</h3>
             {layout ? (
               <svg
                 ref={svg}
@@ -370,155 +371,155 @@ export default function ImportFramingDialog({
                 }
               />
             </Suspense>
-            <fieldset disabled={locked} className="framing-controls">
-              <legend>Plaques en mm</legend>
-              <div className="form-pair">
+          </div>
+          <fieldset disabled={locked} className="framing-controls">
+            <legend>Plaques en mm</legend>
+            <div className="form-pair">
+              <Field
+                label="Largeur / panneau"
+                value={size.panel_width_mm}
+                unit="mm"
+                min={1}
+                required
+                onChange={(value) => setSize((current) => ({ ...current, panel_width_mm: value }))}
+              />
+              {options.mode === 'adapt' ? (
+                <label className="field">
+                  <span>Hauteur adaptée</span>
+                  <output>{mm(target.panel_height_mm)} mm</output>
+                </label>
+              ) : (
                 <Field
-                  label="Largeur / panneau"
-                  value={size.panel_width_mm}
+                  label="Hauteur"
+                  value={size.panel_height_mm}
                   unit="mm"
                   min={1}
                   required
-                  onChange={(value) => setSize((current) => ({ ...current, panel_width_mm: value }))}
+                  onChange={(value) => setSize((current) => ({ ...current, panel_height_mm: value }))}
                 />
-                {options.mode === 'adapt' ? (
-                  <label className="field">
-                    <span>Hauteur adaptée</span>
-                    <output>{mm(target.panel_height_mm)} mm</output>
-                  </label>
-                ) : (
-                  <Field
-                    label="Hauteur"
-                    value={size.panel_height_mm}
-                    unit="mm"
-                    min={1}
-                    required
-                    onChange={(value) => setSize((current) => ({ ...current, panel_height_mm: value }))}
-                  />
-                )}
-              </div>
-              <div className="form-pair">
-                <label className="field">
-                  <span>Panneaux</span>
-                  <select
-                    value={size.panels}
-                    onChange={(event) => setSize((current) => ({ ...current, panels: Number(event.target.value) }))}
-                  >
-                    {[1, 2, 3].map((n) => (
-                      <option key={n}>{n}</option>
-                    ))}
-                  </select>
-                </label>
-                <Field
-                  label="Intervalle"
-                  value={size.gap_mm}
-                  unit="mm"
-                  min={0}
-                  required
-                  onChange={(value) => setSize((current) => ({ ...current, gap_mm: value }))}
-                />
-              </div>
-              {placing && (
-                <>
-                  <div className="framing-actions">
-                    <button type="button" onClick={() => setOptions((current) => fitPlacement(current))}>
-                      <ActionIcon name="fit" />
-                      Ajuster
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setOptions((current) => fillPlacement(current, input.width, input.height, target))}
-                    >
-                      <ActionIcon name="fill" />
-                      Remplir
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setOptions((current) => ({ ...current, position_x: 0.5, position_y: 0.5 }))}
-                    >
-                      <ActionIcon name="frame" />
-                      Centrer
-                    </button>
-                  </div>
-                  {layout && (
-                    <>
-                      <div className="form-pair">
-                        <Field
-                          label="X (bord gauche)"
-                          value={Math.round(layout.x * 10) / 10}
-                          unit="mm"
-                          onChange={(value) => setOptions((current) => placeAt(current, value, layout.y, layout))}
-                        />
-                        <Field
-                          label="Y (bord haut)"
-                          value={Math.round(layout.y * 10) / 10}
-                          unit="mm"
-                          onChange={(value) => setOptions((current) => placeAt(current, layout.x, value, layout))}
-                        />
-                      </div>
-                      <div className="form-pair">
-                        <Field
-                          label="Largeur du motif"
-                          value={Math.round(layout.imageWidth * 10) / 10}
-                          unit="mm"
-                          min={1}
-                          onChange={(value) => setOptions((current) => resizePlacement(current, value, layout))}
-                        />
-                        <label className="field">
-                          <span>Hauteur du motif</span>
-                          <output>{mm(layout.imageHeight)} mm</output>
-                        </label>
-                      </div>
-                    </>
-                  )}
-                </>
               )}
-              {options.mode === 'crop' && (
-                <label className="field">
-                  <span>Zoom · {Math.round(options.zoom * 100)} %</span>
-                  <input
-                    type="range"
-                    min="1"
-                    max="10"
-                    step=".05"
-                    value={options.zoom}
-                    onChange={(event) => setOptions((current) => ({ ...current, zoom: Number(event.target.value) }))}
-                  />
-                </label>
-              )}
-              {options.mode === 'pad' && (
-                <label className="field">
-                  <span>Marges · {Math.round(options.margin * 100)} %</span>
-                  <input
-                    type="range"
-                    min="0"
-                    max=".45"
-                    step=".01"
-                    value={options.margin}
-                    onChange={(event) => setOptions((current) => ({ ...current, margin: Number(event.target.value) }))}
-                  />
-                </label>
-              )}
-              {(options.mode === 'crop' || options.mode === 'pad') && (
-                <button
-                  type="button"
-                  onClick={() => setOptions((current) => ({ ...current, position_x: 0.5, position_y: 0.5 }))}
+            </div>
+            <div className="form-pair">
+              <label className="field">
+                <span>Panneaux</span>
+                <select
+                  value={size.panels}
+                  onChange={(event) => setSize((current) => ({ ...current, panels: Number(event.target.value) }))}
                 >
-                  <ActionIcon name="frame" />
-                  Centrer
-                </button>
-              )}
-              <p className="helper">
-                {!layout
-                  ? 'Le placement reste à compléter.'
-                  : layout.clipped
-                    ? 'Une partie du motif dépasse : elle sera coupée au bord de la plaque.'
-                    : 'Le motif reste entier.'}{' '}
-                {cut ? 'Le motif sera découpé dans la plaque.' : 'Hors du motif, la plaque reste vide.'} L’original est
-                conservé.
-              </p>
-            </fieldset>
-          </div>
+                  {[1, 2, 3].map((n) => (
+                    <option key={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+              <Field
+                label="Intervalle"
+                value={size.gap_mm}
+                unit="mm"
+                min={0}
+                required
+                onChange={(value) => setSize((current) => ({ ...current, gap_mm: value }))}
+              />
+            </div>
+            {placing && (
+              <>
+                <div className="framing-actions">
+                  <button type="button" onClick={() => setOptions((current) => fitPlacement(current))}>
+                    <ActionIcon name="fit" />
+                    Ajuster
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOptions((current) => fillPlacement(current, input.width, input.height, target))}
+                  >
+                    <ActionIcon name="fill" />
+                    Remplir
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOptions((current) => ({ ...current, position_x: 0.5, position_y: 0.5 }))}
+                  >
+                    <ActionIcon name="frame" />
+                    Centrer
+                  </button>
+                </div>
+                {layout && (
+                  <>
+                    <div className="form-pair">
+                      <Field
+                        label="X (bord gauche)"
+                        value={Math.round(layout.x * 10) / 10}
+                        unit="mm"
+                        onChange={(value) => setOptions((current) => placeAt(current, value, layout.y, layout))}
+                      />
+                      <Field
+                        label="Y (bord haut)"
+                        value={Math.round(layout.y * 10) / 10}
+                        unit="mm"
+                        onChange={(value) => setOptions((current) => placeAt(current, layout.x, value, layout))}
+                      />
+                    </div>
+                    <div className="form-pair">
+                      <Field
+                        label="Largeur du motif"
+                        value={Math.round(layout.imageWidth * 10) / 10}
+                        unit="mm"
+                        min={1}
+                        onChange={(value) => setOptions((current) => resizePlacement(current, value, layout))}
+                      />
+                      <label className="field">
+                        <span>Hauteur du motif</span>
+                        <output>{mm(layout.imageHeight)} mm</output>
+                      </label>
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+            {options.mode === 'crop' && (
+              <label className="field">
+                <span>Zoom · {Math.round(options.zoom * 100)} %</span>
+                <input
+                  type="range"
+                  min="1"
+                  max="10"
+                  step=".05"
+                  value={options.zoom}
+                  onChange={(event) => setOptions((current) => ({ ...current, zoom: Number(event.target.value) }))}
+                />
+              </label>
+            )}
+            {options.mode === 'pad' && (
+              <label className="field">
+                <span>Marges · {Math.round(options.margin * 100)} %</span>
+                <input
+                  type="range"
+                  min="0"
+                  max=".45"
+                  step=".01"
+                  value={options.margin}
+                  onChange={(event) => setOptions((current) => ({ ...current, margin: Number(event.target.value) }))}
+                />
+              </label>
+            )}
+            {(options.mode === 'crop' || options.mode === 'pad') && (
+              <button
+                type="button"
+                onClick={() => setOptions((current) => ({ ...current, position_x: 0.5, position_y: 0.5 }))}
+              >
+                <ActionIcon name="frame" />
+                Centrer
+              </button>
+            )}
+            <p className="helper">
+              {!layout
+                ? 'Le placement reste à compléter.'
+                : layout.clipped
+                  ? 'Une partie du motif dépasse : elle sera coupée au bord de la plaque.'
+                  : 'Le motif reste entier.'}{' '}
+              {cut ? 'Le motif sera découpé dans la plaque.' : 'Hors du motif, la plaque reste vide.'} L’original est
+              conservé.
+            </p>
+          </fieldset>
         </div>
         {changed && <p role="alert">Le projet a changé. Fermez et rouvrez le placement.</p>}
         {error && <IssueNotice alert issue={operationIssue(error)} />}

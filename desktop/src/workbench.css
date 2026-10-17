@@ -1348,19 +1348,55 @@
   overflow-wrap: anywhere;
 }
 .drawing-and-overview {
+  --paired-view-height: clamp(32rem, 60vh, 52rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
-  align-items: stretch;
+  align-items: start;
+  flex: 1 0 auto;
 }
 .drawing-and-overview.has-overview {
-  grid-template-columns: minmax(0, 1fr) minmax(15rem, 34%);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .drawing-column {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+}
+.drawing-column > .eyebrow {
+  margin: 0;
+  min-height: var(--control-height-sm);
+  display: flex;
+  align-items: center;
+}
+.drawing-column .drawing {
+  flex: none;
+  height: var(--paired-view-height);
+  min-height: var(--paired-view-height);
+}
+.drawing-column .plate-frame {
+  height: auto;
+  width: min(100%, calc((var(--paired-view-height) - 4rem) * var(--plate-aspect)));
+  aspect-ratio: var(--plate-aspect);
+  max-height: 100%;
+}
+.drawing-column .plate {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+.drawing-column .result-plan {
+  min-height: var(--paired-view-height);
+}
+.is-detailed .view3d .view3d-stage {
+  flex: none;
+  height: var(--paired-view-height);
+  min-height: 24rem;
+}
+.canvas-area {
+  container-type: inline-size;
+  container-name: workbench-preview;
 }
 .plates-overview {
   display: grid;
@@ -1379,11 +1415,8 @@
   justify-self: end;
   align-self: start;
 }
-@media (max-width: 70rem) {
+@container workbench-preview (max-width: 44rem) {
   .drawing-and-overview.has-overview {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .plates-overview {
-    min-height: 16rem;
   }
 }

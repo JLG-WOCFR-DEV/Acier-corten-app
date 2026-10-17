@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import {
   canvasSize,
   compositionWidth,
   darkIsOpaque,
   motifKey,
   overviewMotif,
+  overviewCamera,
   panelOffsets,
   summary,
   validPlates,
@@ -13,6 +15,33 @@ import {
 
 const config = { panels: 3, panel_width_mm: 900, panel_height_mm: 1800, gap_mm: 30, thickness_mm: 3 };
 const image = (svg) => 'data:' + svg;
+
+test('overview framing fills the viewport and keeps every cut plate in view after resizing', () => {
+  for (const panels of [1, 3]) {
+    for (const aspect of [0.3, 0.6, 1, 2.5]) {
+      for (const view of ['front', 'perspective']) {
+        const plate = { ...config, panels };
+        const pose = overviewCamera(plate, aspect, view);
+        const camera = new THREE.PerspectiveCamera(35, aspect, pose.near, pose.far);
+        camera.position.fromArray(pose.position);
+        camera.lookAt(...pose.target);
+        camera.updateMatrixWorld();
+        const w = compositionWidth(plate) / 1000;
+        const h = plate.panel_height_mm / 1000;
+        const t = plate.thickness_mm / 1000;
+        const points = [-w / 2, w / 2].flatMap((x) =>
+          [0, h].flatMap((y) => [-t / 2, t / 2].map((z) => new THREE.Vector3(x, y, z).project(camera))),
+        );
+        assert.ok(points.every((p) => Math.abs(p.x) < 0.94 && Math.abs(p.y) < 0.94 && Math.abs(p.z) < 1));
+        const spanX = Math.max(...points.map((p) => p.x)) - Math.min(...points.map((p) => p.x));
+        const spanY = Math.max(...points.map((p) => p.y)) - Math.min(...points.map((p) => p.y));
+        assert.ok(Math.max(spanX, spanY) > 1.5, `preview too small: ${panels} plates, aspect ${aspect}, ${view}`);
+        // Neither preset can open on the thin edge of the plate.
+        assert.ok(pose.position[2] > Math.abs(pose.position[0]) * 2);
+      }
+    }
+  }
+});
 
 test('plates are laid out side by side with their gaps and a readable summary', () => {
   assert.equal(compositionWidth(config), 2760);

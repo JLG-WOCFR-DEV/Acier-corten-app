@@ -1,24 +1,50 @@
 .plates-preview {
   position: relative;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 0.35rem;
   margin: 0;
-  min-height: 14rem;
+  min-height: 28rem;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   background: linear-gradient(var(--plates-preview-top), var(--plates-preview-bottom));
   overflow: hidden;
 }
 .plates-preview.is-compact {
-  min-height: 11rem;
+  min-height: 24rem;
+}
+.plates-preview-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem;
+}
+.plates-preview-toolbar .eyebrow {
+  margin: 0 auto 0 0;
+}
+.plates-preview-toolbar button {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--control-padding-x-sm);
+  font-size: var(--control-font-sm);
+}
+.plates-preview-toolbar button[aria-pressed='true'] {
+  background: var(--action);
+  border-color: var(--action);
+  color: var(--on-action);
 }
 .plates-preview-canvas {
   position: relative;
   min-height: 0;
+  height: var(--paired-view-height, clamp(24rem, 52vh, 42rem));
   cursor: grab;
 }
+.is-compact .plates-preview-canvas {
+  height: clamp(22rem, 48vh, 38rem);
+}
 .plates-preview-canvas > canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;

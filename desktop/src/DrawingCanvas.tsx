@@ -230,14 +230,13 @@ export default function DrawingCanvas({
         />
       )}
       <div className="drawing" data-drawing-tool={tool} data-drawing-zoom={viewport.zoom}>
-        <div className="plate-frame">
+        <div className="plate-frame" style={{ '--plate-aspect': width / height } as CSSProperties}>
           <div className="dimension horizontal">{number(width)} mm</div>
           <div
             ref={plate}
             className={`plate${actions ? ' drawing-viewport' : ''}`}
             style={
               {
-                '--plate-aspect': width / height,
                 '--plate-transform': transform,
                 '--correction-zoom': viewport.zoom,
               } as CSSProperties

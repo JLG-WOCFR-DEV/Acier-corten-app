@@ -8,8 +8,8 @@ Source : [registre](ROADMAP_IA_EFFORT_2026-10-10.tasks.json), ordre et règles :
 |---|---|
 | vérifiée | 34 |
 | livrée, recette attendue | 10 |
-| en cours | 2 |
-| à faire | 31 |
+| en cours | 3 |
+| à faire | 30 |
 
 ## Jalons
 
@@ -47,7 +47,7 @@ Source : [registre](ROADMAP_IA_EFFORT_2026-10-10.tasks.json), ordre et règles :
 | D5.04 | Journaliser préparation et reprise des exports | livrée, recette attendue | WebView native | 3–5 | — | [preuve](../../docs/verification/implementation-d504-2026-10-13/README.md) |
 | D5.05 | Simplifier téléchargement et transmission | livrée, recette attendue | WebView native | 3–5 | — | [preuve](../../docs/verification/implementation-d505-2026-10-14/README.md) |
 | F1.01 | Recetter A4.03–D5.04 dans la WebView native | en cours | WebView native | 6–10 | — | [preuve](../../docs/verification/recette-f101-2026-10-14/README.md) |
-| F1.02 | Corriger les défauts de la recette native | à faire | — | 4–8 | — | — |
+| F1.02 | Corriger les défauts de la recette native | en cours | WebView native | 4–8 | 0,5 | [preuve](../../docs/verification/f102-r17-2026-10-17/README.md) |
 
 ## Phase P — Parcours visible → M1
 

@@ -38,6 +38,41 @@ export const compositionWidth = (c: PlatesConfig) => c.panels * c.panel_width_mm
 /** Left edge of each panel in composition mm. */
 export const panelOffsets = (c: PlatesConfig) =>
   Array.from({ length: c.panels }, (_, i) => i * (c.panel_width_mm + c.gap_mm));
+export type OverviewView = 'front' | 'perspective';
+/** Fit every corner of the assembly in the actual viewport, with a small readable margin. Units are metres. */
+export function overviewCamera(config: PlatesConfig, aspect: number, view: OverviewView = 'front') {
+  const width = compositionWidth(config) / 1000;
+  const height = config.panel_height_mm / 1000;
+  const thickness = config.thickness_mm / 1000;
+  const yaw = view === 'perspective' ? Math.PI / 10 : 0;
+  const pitch = view === 'perspective' ? Math.PI / 24 : 0;
+  const right = [Math.cos(yaw), 0, -Math.sin(yaw)];
+  const up = [-Math.sin(yaw) * Math.sin(pitch), Math.cos(pitch), -Math.cos(yaw) * Math.sin(pitch)];
+  const direction = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
+  const tanY = Math.tan((35 * Math.PI) / 360);
+  const tanX = tanY * (Number.isFinite(aspect) && aspect > 0 ? aspect : 1);
+  const dot = (point: number[], axis: number[]) => point.reduce((sum, value, i) => sum + value * axis[i], 0);
+  let distance = 0;
+  for (const x of [-width / 2, width / 2])
+    for (const y of [-height / 2, height / 2])
+      for (const z of [-thickness / 2, thickness / 2]) {
+        const point = [x, y, z];
+        distance = Math.max(
+          distance,
+          dot(point, direction) + 1.1 * Math.max(Math.abs(dot(point, right)) / tanX, Math.abs(dot(point, up)) / tanY),
+        );
+      }
+  return {
+    position: [direction[0] * distance, height / 2 + direction[1] * distance, direction[2] * distance] as [
+      number,
+      number,
+      number,
+    ],
+    target: [0, height / 2, 0] as [number, number, number],
+    near: distance / 100,
+    far: distance * 20,
+  };
+}
 /** Pixel size of the alpha canvas: longest side `maxSide`, proportions kept. */
 export function canvasSize(width: number, height: number, maxSide = 1024) {
   const scale = maxSide / Math.max(width, height);

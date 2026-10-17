@@ -32,6 +32,8 @@ Une notification WebKit est examinée avec la compétence `diagnose-crash`. Le [
 
 ## Parcours sur le même build
 
+**Reprise du 17 octobre :** le défaut de lisibilité R17-1 ci-dessous a conduit à une correction F1.02 et à un nouveau build. Son [relevé et son reçu](../f102-r17-2026-10-17/README.md) portent l’empreinte `fa72d157…43b72e2`. Les retours du 16 octobre restent associés à leur ancien build ; les critères touchés doivent être observés de nouveau sur celui du 17 octobre.
+
 | Référence | Action dans la fenêtre native | Résultat attendu | Observé |
 |---|---|---|---|
 | U2.06 — dialogues | Importer le SVG par le sélecteur système, puis annuler une seconde sélection. | Source et dimensions conservées ; annulation sans mutation ni message d’erreur. | **KO** le 16 octobre (Omarchy/Hyprland, portail de fichiers `flea`). L’import demande un dossier parent sans dire que le dossier du projet est créé automatiquement ; le sélecteur ne permet pas d’en créer un. Un SVG carré (`baseten-icon.svg`) est refusé sur la plaque 900 × 1 800 mm : « Rapport largeur/hauteur différent ». Le cadrage n’existe que pour PNG/JPEG ; aucun placement ni mise à l’échelle d’un SVG sur la plaque. |
@@ -42,6 +44,7 @@ Une notification WebKit est examinée avec la compétence `diagnose-crash`. Le [
 | R16-3b | Basculer « Évider le motif » / « Garder le motif en métal », confirmer, puis Analyser. | Le pourcentage de surface ajourée correspond au choix. | À faire sur le nouveau build |
 | R16-4 | Modifier largeur, hauteur, nombre de panneaux et écart dans l’établi ; masquer puis afficher l’aperçu. | L’aperçu 3D suit sans saccade ; le choix Masquer / Afficher est mémorisé. | **Partiel, 16 octobre 2026 — retour utilisateur :** aperçu 3D visible dans le dialogue de placement et suit les changements du carré. Configuration dans l’établi, fluidité et mémorisation de Masquer/Afficher encore à observer. Capture native non fournie. |
 | R16-4b | Ouvrir un projet de trois panneaux analysés. | L’aperçu montre les panneaux analysés, pas la source brute. | À faire sur le nouveau build |
+| R17-1 | Examiner les plans 2D avec leurs découpes à côté de l’aperçu et du mode 3D détaillé ; changer de panneau, recentrer et réduire la fenêtre. | Plans et 3D lisibles, découpe du panneau sélectionné conservée, vue de face disponible et absence de débordement. | **KO signalé le 17 octobre :** affichage trop petit, semblant vu de côté. [Correction locale F1.02](../f102-r17-2026-10-17/README.md) et build prêts ; nouvelle observation native en attente. La vérification navigateur ne valide pas le rendu GPU. |
 | A4.03 | Analyser l’îlot, préparer une liaison dans Découpe, relire avant/après puis confirmer. Ouvrir « Revoir la découpe ». | Défaut localisé et changement explicite ; revue liée au dessin courant. | À faire |
 | A4.04 | Renseigner le profil atelier et les paramètres de pliage utiles, fermer puis rouvrir le projet. | Valeurs conservées ; confirmation à renouveler après modification pertinente. | À faire |
 | A4.05 | Ouvrir « Revoir le dossier » avant puis après renseignement de ses champs requis. | Checklist explicable et validation indisponible tant qu’une exigence manque. | À faire |

@@ -120,6 +120,127 @@ export function WorkbenchPreview({
       // The choice still applies to this session.
     }
   };
+  const drawing2D = (
+    <DrawingCanvas
+      key={JSON.stringify([
+        data.path,
+        panel,
+        data.project.active_revision,
+        drawn.panel_width_mm,
+        drawn.panel_height_mm,
+      ])}
+      width={drawn.panel_width_mm}
+      height={drawn.panel_height_mm}
+      panel={panel}
+      findings={selected?.findings ?? []}
+      onFinding={setFinding}
+      selectedFinding={finding}
+      actions={drawingActions}
+      correctionsActive={correctionsOpen}
+      onLeaveCorrection={onLeaveCorrection}
+      correctionOverlay={(viewport) =>
+        mode === 'geometry' &&
+        correctionsOpen &&
+        !['simplify_contours', 'bridge_group'].includes(correction) &&
+        selected ? (
+          <CorrectionOverlay
+            viewport={viewport}
+            width={drawn.panel_width_mm}
+            height={drawn.panel_height_mm}
+            panel={panel}
+            path={data.path}
+            revision={data.project.active_revision ?? ''}
+            previewIdentity={JSON.stringify([data.project.source, data.project.settings, data.settings_base_sha256])}
+            correction={correction}
+            points={points}
+            bridgeWidth={points.width}
+            radius={points.radius}
+            amount={points.amount}
+            native={native}
+            busy={busy}
+            onPreview={setLivePreview}
+            onPoints={(next) => setPoints((current) => ({ ...current, ...next }))}
+            onCommit={(parameters) => {
+              setLivePreview(null);
+              void perform({
+                operation: 'propose_correction',
+                path: data.path,
+                panel,
+                correction,
+                parameters,
+              }).then((value) => {
+                if (value) {
+                  setProposal(value);
+                  setShowProposal(true);
+                  setView('2d');
+                }
+              });
+            }}
+          />
+        ) : null
+      }
+    >
+      {selected ? (
+        <div className="metal-preview">
+          <img src={svgImage(selected.preview_svg)} alt={`Métal conservé du panneau ${panel}`} />
+        </div>
+      ) : catalogueSource ? (
+        <div className="metal-preview">
+          <img src={motifImage(catalogueSource)} alt="Source du catalogue, avant analyse géométrique" />
+          <span className="source-preview-note">Source du catalogue · analyse à effectuer</span>
+        </div>
+      ) : (
+        <div className="empty-preview">
+          Analyser le motif
+          <br />
+          pour afficher le métal
+        </div>
+      )}
+      {showDifferences && differences && (
+        <div className="correction-differences" aria-label="Surfaces modifiées par la correction">
+          {[
+            ['added_svg', 'added'],
+            ['removed_svg', 'removed'],
+          ].map(
+            ([key, kind]) =>
+              differences[key] && (
+                <div
+                  key={key}
+                  className={'correction-delta ' + kind}
+                  style={{ '--delta-mask': `url("${svgImage(differences[key])}")` } as CSSProperties}
+                />
+              ),
+          )}
+        </div>
+      )}
+      {mode === 'mechanics' && (
+        <svg className="overlay" viewBox={`0 0 ${drawn.panel_width_mm} ${drawn.panel_height_mm}`}>
+          <path
+            d={
+              mechanics.support === 'clamped_bottom'
+                ? `M0 ${drawn.panel_height_mm}H${drawn.panel_width_mm}`
+                : `M0 0H${drawn.panel_width_mm}V${drawn.panel_height_mm}H0Z`
+            }
+            className="support-outline"
+            fill="none"
+            strokeDasharray="12 8"
+            strokeWidth={drawn.panel_width_mm / 80}
+          />
+        </svg>
+      )}
+      {finding?.position_mm && (
+        <svg className="overlay" viewBox={`0 0 ${drawn.panel_width_mm} ${drawn.panel_height_mm}`}>
+          <circle
+            cx={finding.position_mm[0]}
+            cy={finding.position_mm[1]}
+            r={drawn.panel_width_mm / 30}
+            className="finding-spot"
+            strokeWidth={drawn.panel_width_mm / 150}
+          />
+        </svg>
+      )}
+    </DrawingCanvas>
+  );
   return (
     <section className="canvas-area">
       <div className="canvas-toolbar">
@@ -214,154 +335,55 @@ export function WorkbenchPreview({
           </div>
         )
       ) : view === '3d' ? (
-        visibleScene ? (
-          <View3DBoundary key={sceneKey} onExit={() => setView('2d')}>
-            <Suspense fallback={<div className="view3d-loading">Chargement du rendu 3D…</div>}>
-              <Plate3D
-                bendingProject={{ snapshot: data, native, busy, unsaved, perform }}
-                key={sceneKey}
-                data={visibleScene.data}
-                unsaved={unsaved}
-                materialName={mechanics.material?.name ?? ''}
-                showContextWarning={!(mode === 'results' && latest)}
-                onExit={() => setView('2d')}
-              />
-            </Suspense>
-          </View3DBoundary>
-        ) : (
-          <div className="view3d-loading" role="status">
-            {sceneError ? <IssueNotice alert issue={operationIssue(sceneError)} /> : 'Préparation de l’aperçu 3D…'}
-            {retrySceneButton}
-            <button onClick={() => setView('2d')}>Revenir au dessin 2D</button>
+        <div className="drawing-and-overview has-overview is-detailed">
+          <div className="drawing-column" aria-label="Plan 2D avec les découpes">
+            <span className="eyebrow">PLAN 2D · DÉCOUPE</span>
+            {mode === 'results' && latest ? (
+              visibleScene ? (
+                <ResultDrawing data={visibleScene.data} />
+              ) : (
+                <p role="status">
+                  {sceneError
+                    ? 'Plan du calcul sélectionné indisponible.'
+                    : 'Chargement du plan du calcul sélectionné…'}
+                </p>
+              )
+            ) : (
+              drawing2D
+            )}
           </div>
-        )
+          <div className="drawing-column" aria-label="Vue 3D détaillée">
+            <span className="eyebrow">VUE 3D</span>
+            {visibleScene ? (
+              <View3DBoundary key={sceneKey} onExit={() => setView('2d')}>
+                <Suspense fallback={<div className="view3d-loading">Chargement du rendu 3D…</div>}>
+                  <Plate3D
+                    initialView={mode === 'results' ? undefined : 'front'}
+                    bendingProject={{ snapshot: data, native, busy, unsaved, perform }}
+                    key={sceneKey}
+                    data={visibleScene.data}
+                    unsaved={unsaved}
+                    materialName={mechanics.material?.name ?? ''}
+                    showContextWarning={!(mode === 'results' && latest)}
+                    onExit={() => setView('2d')}
+                  />
+                </Suspense>
+              </View3DBoundary>
+            ) : (
+              <div className="view3d-loading" role="status">
+                {sceneError ? <IssueNotice alert issue={operationIssue(sceneError)} /> : 'Préparation de l’aperçu 3D…'}
+                {retrySceneButton}
+                <button onClick={() => setView('2d')}>Revenir au dessin 2D</button>
+              </div>
+            )}
+          </div>
+        </div>
       ) : (
         <>
           <div className={'drawing-and-overview' + (overview && platesConfig ? ' has-overview' : '')}>
-            <div className="drawing-column">
-              <DrawingCanvas
-                key={JSON.stringify([
-                  data.path,
-                  panel,
-                  data.project.active_revision,
-                  drawn.panel_width_mm,
-                  drawn.panel_height_mm,
-                ])}
-                width={drawn.panel_width_mm}
-                height={drawn.panel_height_mm}
-                panel={panel}
-                findings={selected?.findings ?? []}
-                onFinding={setFinding}
-                selectedFinding={finding}
-                actions={drawingActions}
-                correctionsActive={correctionsOpen}
-                onLeaveCorrection={onLeaveCorrection}
-                correctionOverlay={(viewport) =>
-                  mode === 'geometry' &&
-                  correctionsOpen &&
-                  !['simplify_contours', 'bridge_group'].includes(correction) &&
-                  selected ? (
-                    <CorrectionOverlay
-                      viewport={viewport}
-                      width={drawn.panel_width_mm}
-                      height={drawn.panel_height_mm}
-                      panel={panel}
-                      path={data.path}
-                      revision={data.project.active_revision ?? ''}
-                      previewIdentity={JSON.stringify([
-                        data.project.source,
-                        data.project.settings,
-                        data.settings_base_sha256,
-                      ])}
-                      correction={correction}
-                      points={points}
-                      bridgeWidth={points.width}
-                      radius={points.radius}
-                      amount={points.amount}
-                      native={native}
-                      busy={busy}
-                      onPreview={setLivePreview}
-                      onPoints={(next) => setPoints((current) => ({ ...current, ...next }))}
-                      onCommit={(parameters) => {
-                        setLivePreview(null);
-                        void perform({
-                          operation: 'propose_correction',
-                          path: data.path,
-                          panel,
-                          correction,
-                          parameters,
-                        }).then((value) => {
-                          if (value) {
-                            setProposal(value);
-                            setShowProposal(true);
-                            setView('2d');
-                          }
-                        });
-                      }}
-                    />
-                  ) : null
-                }
-              >
-                {selected ? (
-                  <div className="metal-preview">
-                    <img src={svgImage(selected.preview_svg)} alt={`Métal conservé du panneau ${panel}`} />
-                  </div>
-                ) : catalogueSource ? (
-                  <div className="metal-preview">
-                    <img src={motifImage(catalogueSource)} alt="Source du catalogue, avant analyse géométrique" />
-                    <span className="source-preview-note">Source du catalogue · analyse à effectuer</span>
-                  </div>
-                ) : (
-                  <div className="empty-preview">
-                    Analyser le motif
-                    <br />
-                    pour afficher le métal
-                  </div>
-                )}
-                {showDifferences && differences && (
-                  <div className="correction-differences" aria-label="Surfaces modifiées par la correction">
-                    {[
-                      ['added_svg', 'added'],
-                      ['removed_svg', 'removed'],
-                    ].map(
-                      ([key, kind]) =>
-                        differences[key] && (
-                          <div
-                            key={key}
-                            className={'correction-delta ' + kind}
-                            style={{ '--delta-mask': `url("${svgImage(differences[key])}")` } as CSSProperties}
-                          />
-                        ),
-                    )}
-                  </div>
-                )}
-                {mode === 'mechanics' && (
-                  <svg className="overlay" viewBox={`0 0 ${drawn.panel_width_mm} ${drawn.panel_height_mm}`}>
-                    <path
-                      d={
-                        mechanics.support === 'clamped_bottom'
-                          ? `M0 ${drawn.panel_height_mm}H${drawn.panel_width_mm}`
-                          : `M0 0H${drawn.panel_width_mm}V${drawn.panel_height_mm}H0Z`
-                      }
-                      className="support-outline"
-                      fill="none"
-                      strokeDasharray="12 8"
-                      strokeWidth={drawn.panel_width_mm / 80}
-                    />
-                  </svg>
-                )}
-                {finding?.position_mm && (
-                  <svg className="overlay" viewBox={`0 0 ${drawn.panel_width_mm} ${drawn.panel_height_mm}`}>
-                    <circle
-                      cx={finding.position_mm[0]}
-                      cy={finding.position_mm[1]}
-                      r={drawn.panel_width_mm / 30}
-                      className="finding-spot"
-                      strokeWidth={drawn.panel_width_mm / 150}
-                    />
-                  </svg>
-                )}
-              </DrawingCanvas>
+            <div className="drawing-column" aria-label="Plan 2D avec les découpes">
+              <span className="eyebrow">PLAN 2D · DÉCOUPE</span>
+              {drawing2D}
             </div>
             {platesConfig &&
               (overview ? (

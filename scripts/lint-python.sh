@@ -8,7 +8,7 @@ cd "$project_dir"
 exec "$lint_python" -m ruff check src/oxypanel/desktop_worker.py tests/test_worker_errors.py tests/test_desktop_debug.py \
     src/oxypanel/source_import.py tests/test_source_import.py desktop/tests/sourceImport.fixture.py \
     src/oxypanel/raster.py tests/test_raster_adapter.py \
-    src/oxypanel/import_framing.py tests/test_import_framing.py desktop/tests/importFraming.fixture.py \
+    src/oxypanel/import_framing.py tests/test_import_framing.py desktop/tests/importFraming.fixture.py desktop/tests/pairedViews.fixture.py \
     src/oxypanel/raster_cleanup.py tests/test_raster_cleanup.py desktop/tests/rasterCleanup.fixture.py \
     src/oxypanel/import_preview.py tests/test_import_preview.py desktop/tests/importPreview.fixture.py \
     src/oxypanel/import_candidates.py src/oxypanel/svg_normalization.py tests/test_import_candidates.py tests/test_svg_normalization.py desktop/tests/importCandidate.fixture.py desktop/tests/importInspector.fixture.py scripts/benchmark_import_inspector.py \

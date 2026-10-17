@@ -72,6 +72,7 @@ type Props = {
   viewId?: string;
   yieldComparison?: boolean;
   onExit?: () => void;
+  initialView?: 'front' | 'iso';
 };
 const storedView = () => {
   try {
@@ -105,6 +106,7 @@ export default function Plate3D({
   viewId = 'solo',
   yieldComparison = true,
   onExit,
+  initialView,
 }: Props) {
   const host = useRef<HTMLDivElement>(null),
     actions = useRef<{ camera: (view: string) => void; zoom: (factor: number) => void } | undefined>(undefined);
@@ -112,7 +114,7 @@ export default function Plate3D({
     applying = useRef(false),
     cameraSink = useRef(onCamera);
   cameraSink.current = onCamera;
-  const preference = useRef(storedView());
+  const preference = useRef({ ...storedView(), ...(initialView ? { view: initialView } : {}) });
   const projectionRef = useRef(preference.current.projection);
   const [aimed, setAimed] = useState(preference.current.view);
   const aimSink = useRef(setAimed);

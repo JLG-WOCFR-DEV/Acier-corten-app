@@ -2713,8 +2713,8 @@
         4,
         8
       ],
-      "actual_hours": null,
-      "sessions": null,
+      "actual_hours": 0.5,
+      "sessions": 1,
       "depends": [
         "F1.01"
       ],
@@ -2722,9 +2722,12 @@
       "delivery": "Corriger les défauts trouvés par F1.01 et repasser les parcours touchés.",
       "checks": "",
       "replaces": [],
-      "status": "planned",
-      "gate": null,
-      "evidence": []
+      "status": "in_progress",
+      "gate": "native",
+      "evidence": [],
+      "partial_evidence": [
+        "docs/verification/f102-r17-2026-10-17/README.md"
+      ]
     },
     {
       "id": "P2.01",
@@ -3102,8 +3105,8 @@
   },
   "progress": {
     "by_status": {
-      "planned": 31,
-      "in_progress": 2,
+      "planned": 30,
+      "in_progress": 3,
       "implemented": 10,
       "verified": 34
     },

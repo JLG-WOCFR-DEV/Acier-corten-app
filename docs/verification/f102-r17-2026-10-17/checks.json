@@ -1,0 +1,52 @@
+{
+  "scope": "F1.02 / R17-1 : plans 2D découpés lisibles à côté des vues 3D",
+  "node_suite": {
+    "passed": 430,
+    "failed": 0,
+    "duration_ms": 82782.233178
+  },
+  "targeted_after_drawing_resize": {
+    "passed": 21,
+    "failed": 0
+  },
+  "camera_regression": {
+    "before": "preview too small: 1 plates, aspect 0.3, front",
+    "after": "5 tests du module platesPreview passent ; coins projetés testés pour 1/3 plaques, quatre rapports de vue, Face/Perspective"
+  },
+  "lint": {
+    "errors": 0,
+    "existing_warnings": 13
+  },
+  "python_lint": "passed",
+  "format": "passed",
+  "fixture_typescript": "passed with --ignoreConfig --allowJs",
+  "build": "passed",
+  "service_boundaries_and_operations": "passed",
+  "bundle_js_kib": 1765.3,
+  "native_build": "passed",
+  "binary_sha256": "fa72d15723d146bdbab294d93c0f48dbafecad6ad893e208dad6166fa43b72e2",
+  "receipt_inputs": 252,
+  "native_ui_tested": false,
+  "workflow_changes": false,
+  "push_performed": false,
+  "framing_check": {
+    "scope": "fixture navigateur, envoi simulé",
+    "paired_panes_width_px": [
+      582.67,
+      582.68
+    ],
+    "paired_panes_height_px": 430.8,
+    "horizontal_overflow": false,
+    "applied_width_mm": 450,
+    "position_x": 0.5,
+    "position_y": 0.5,
+    "zoom": 0.5,
+    "motif": "cut"
+  },
+  "limits": "WebGL désactivé dans le navigateur de contrôle ; la capture prouve la disposition et les évidements 2D, pas le rendu GPU natif ni la résolution du crash WebKit/NVIDIA.",
+  "result_plan_regressions": {
+    "passed": 2,
+    "failed": 0
+  },
+  "frontend_files_verified": 46
+}

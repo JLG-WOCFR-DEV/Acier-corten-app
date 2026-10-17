@@ -1,0 +1,95 @@
+{
+  "wide": {
+    "width": 1920,
+    "height": 1080,
+    "result": {
+      "passed": 20,
+      "checks": [
+        "Commande disponible : Dessin 2D",
+        "Commande disponible : Panneau 01",
+        "Commande disponible : 3D · masse & contraintes",
+        "Plan découpé 1 conservé en mode 3D",
+        "Deux vues lisibles, panneau 1",
+        "Ouverture de face, panneau 1",
+        "Commande disponible : Dessin 2D",
+        "Commande disponible : Panneau 02",
+        "Commande disponible : 3D · masse & contraintes",
+        "Plan découpé 2 conservé en mode 3D",
+        "Deux vues lisibles, panneau 2",
+        "Ouverture de face, panneau 2",
+        "Commande disponible : Dessin 2D",
+        "Commande disponible : Panneau 03",
+        "Commande disponible : 3D · masse & contraintes",
+        "Plan découpé 3 conservé en mode 3D",
+        "Deux vues lisibles, panneau 3",
+        "Ouverture de face, panneau 3",
+        "Chaque panneau conserve sa propre découpe",
+        "Aucun débordement horizontal"
+      ],
+      "native": false,
+      "webgl_render_verified": false
+    }
+  },
+  "medium": {
+    "width": 800,
+    "height": 900,
+    "result": {
+      "passed": 20,
+      "checks": [
+        "Commande disponible : Dessin 2D",
+        "Commande disponible : Panneau 01",
+        "Commande disponible : 3D · masse & contraintes",
+        "Plan découpé 1 conservé en mode 3D",
+        "Deux vues lisibles, panneau 1",
+        "Ouverture de face, panneau 1",
+        "Commande disponible : Dessin 2D",
+        "Commande disponible : Panneau 02",
+        "Commande disponible : 3D · masse & contraintes",
+        "Plan découpé 2 conservé en mode 3D",
+        "Deux vues lisibles, panneau 2",
+        "Ouverture de face, panneau 2",
+        "Commande disponible : Dessin 2D",
+        "Commande disponible : Panneau 03",
+        "Commande disponible : 3D · masse & contraintes",
+        "Plan découpé 3 conservé en mode 3D",
+        "Deux vues lisibles, panneau 3",
+        "Ouverture de face, panneau 3",
+        "Chaque panneau conserve sa propre découpe",
+        "Aucun débordement horizontal"
+      ],
+      "native": false,
+      "webgl_render_verified": false
+    }
+  },
+  "narrow": {
+    "width": 520,
+    "height": 900,
+    "result": {
+      "passed": 20,
+      "checks": [
+        "Commande disponible : Dessin 2D",
+        "Commande disponible : Panneau 01",
+        "Commande disponible : 3D · masse & contraintes",
+        "Plan découpé 1 conservé en mode 3D",
+        "Deux vues lisibles, panneau 1",
+        "Ouverture de face, panneau 1",
+        "Commande disponible : Dessin 2D",
+        "Commande disponible : Panneau 02",
+        "Commande disponible : 3D · masse & contraintes",
+        "Plan découpé 2 conservé en mode 3D",
+        "Deux vues lisibles, panneau 2",
+        "Ouverture de face, panneau 2",
+        "Commande disponible : Dessin 2D",
+        "Commande disponible : Panneau 03",
+        "Commande disponible : 3D · masse & contraintes",
+        "Plan découpé 3 conservé en mode 3D",
+        "Deux vues lisibles, panneau 3",
+        "Ouverture de face, panneau 3",
+        "Chaque panneau conserve sa propre découpe",
+        "Aucun débordement horizontal"
+      ],
+      "native": false,
+      "webgl_render_verified": false
+    }
+  }
+}

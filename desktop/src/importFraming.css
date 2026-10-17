@@ -1,6 +1,6 @@
 .import-framing-dialog {
   margin: auto;
-  width: min(72rem, 94vw);
+  width: min(100rem, 96vw);
   max-height: 94vh;
   padding: 1.2rem;
   border: 1px solid var(--border);
@@ -46,7 +46,7 @@
 }
 .framing-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.2rem;
 }
 .framing-role {
@@ -67,6 +67,7 @@
   min-width: 0;
 }
 .framing-actions {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
@@ -97,6 +98,12 @@
   border-radius: 0.5rem;
   padding: 0.6rem;
 }
+.framing-preview > .eyebrow {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height-sm);
+  margin: 0 0 0.6rem;
+}
 .framing-outline {
   stroke: var(--drawing-frame);
 }
@@ -104,7 +111,7 @@
   touch-action: none;
   display: block;
   width: 100%;
-  height: clamp(18rem, 45vh, 32rem);
+  height: clamp(22rem, 48vh, 38rem);
   cursor: grab;
 }
 .framing-preview svg:active {
@@ -118,9 +125,18 @@
   margin: 0.5rem 0;
 }
 .framing-controls {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem 1.2rem;
   border: 0;
   min-width: 0;
   padding: 0;
+}
+.framing-controls > .helper,
+.framing-controls > button,
+.framing-controls > label {
+  grid-column: 1 / -1;
 }
 .framing-controls legend {
   font-weight: 600;
@@ -145,6 +161,9 @@
     grid-template-columns: 1fr;
   }
   .framing-preview svg {
-    height: clamp(14rem, 32vh, 24rem);
+    height: clamp(22rem, 48vh, 38rem);
+  }
+  .framing-controls {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

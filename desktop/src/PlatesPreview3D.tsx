@@ -6,11 +6,13 @@ import {
   compositionWidth,
   darkIsOpaque,
   motifKey as identity,
+  overviewCamera,
   panelOffsets,
   summary,
   validPlates,
   type PlatesConfig,
   type PlatesMotif,
+  type OverviewView,
 } from './platesPreview';
 import './platesPreview.css';
 
@@ -23,6 +25,7 @@ type Stage = {
   controls: OrbitControls;
   plates: THREE.Group;
   render: () => void;
+  userAimed: boolean;
 };
 
 async function loadImage(href: string) {
@@ -122,16 +125,12 @@ function buildPlates(stage: Stage, config: PlatesConfig, alpha: HTMLCanvasElemen
   });
 }
 
-function frame(stage: Stage, config: PlatesConfig) {
-  const width = compositionWidth(config) * MM,
-    height = config.panel_height_mm * MM;
-  const fov = THREE.MathUtils.degToRad(stage.camera.fov);
-  const fit = Math.max(height, width / Math.max(stage.camera.aspect, 0.1)) / (2 * Math.tan(fov / 2));
-  const distance = fit * 1.35;
-  stage.controls.target.set(0, height / 2, 0);
-  stage.camera.position.set(distance * 0.42, height * 0.62, distance * 0.9);
-  stage.camera.near = distance / 100;
-  stage.camera.far = distance * 20;
+function frame(stage: Stage, config: PlatesConfig, view: OverviewView) {
+  const pose = overviewCamera(config, stage.camera.aspect, view);
+  stage.controls.target.fromArray(pose.target);
+  stage.camera.position.fromArray(pose.position);
+  stage.camera.near = pose.near;
+  stage.camera.far = pose.far;
   stage.camera.updateProjectionMatrix();
   stage.controls.update();
 }
@@ -147,6 +146,10 @@ export default function PlatesPreview3D({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
+  const currentConfig = useRef(config);
+  currentConfig.current = config;
+  const orientation = useRef<OverviewView>('front');
+  const [aimed, setAimed] = useState<OverviewView | null>('front');
   const [failure, setFailure] = useState('');
   const [unreadable, setUnreadable] = useState(false);
   const valid = validPlates(config);
@@ -184,14 +187,21 @@ export default function PlatesPreview3D({
     controls.maxPolarAngle = Math.PI / 2 - 0.02;
     const render = () => renderer.render(scene, camera);
     controls.addEventListener('change', render);
-    const current: Stage = { renderer, scene, camera, controls, plates, render };
+    const current: Stage = { renderer, scene, camera, controls, plates, render, userAimed: false };
     stage.current = current;
+    const aimManually = () => {
+      current.userAimed = true;
+      setAimed(null);
+    };
+    controls.addEventListener('start', aimManually);
     const resize = () => {
       const { width, height } = element.getBoundingClientRect();
       if (width < 1 || height < 1) return;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+      if (!current.userAimed && validPlates(currentConfig.current))
+        frame(current, currentConfig.current, orientation.current);
       render();
     };
     const observer = new ResizeObserver(resize);
@@ -200,6 +210,7 @@ export default function PlatesPreview3D({
     return () => {
       observer.disconnect();
       controls.removeEventListener('change', render);
+      controls.removeEventListener('start', aimManually);
       controls.dispose();
       clearPlates(plates);
       ground.geometry.dispose();
@@ -214,7 +225,9 @@ export default function PlatesPreview3D({
   useEffect(() => {
     const current = stage.current;
     if (!current || !valid) return;
-    frame(current, config);
+    current.userAimed = false;
+    frame(current, config, orientation.current);
+    setAimed(orientation.current);
     current.render();
     // Only a change of overall size moves the camera; motif changes keep the user's viewpoint.
   }, [sizeKey, valid]);
@@ -242,8 +255,40 @@ export default function PlatesPreview3D({
     };
   }, [motifKey, sizeKey, config.thickness_mm, valid]);
 
+  function aim(view: OverviewView) {
+    orientation.current = view;
+    setAimed(view);
+    const current = stage.current;
+    if (!current || !valid) return;
+    current.userAimed = false;
+    frame(current, config, view);
+    current.render();
+  }
+
   return (
     <figure className={'plates-preview' + (compact ? ' is-compact' : '')} aria-label="Aperçu 3D des plaques">
+      <div className="plates-preview-toolbar" role="group" aria-label="Cadrage de l’aperçu 3D">
+        <span className="eyebrow">VUE 3D</span>
+        <button
+          type="button"
+          disabled={!!failure || !valid}
+          aria-pressed={aimed === 'front'}
+          onClick={() => aim('front')}
+        >
+          Face
+        </button>
+        <button
+          type="button"
+          disabled={!!failure || !valid}
+          aria-pressed={aimed === 'perspective'}
+          onClick={() => aim('perspective')}
+        >
+          Perspective
+        </button>
+        <button type="button" disabled={!!failure || !valid} onClick={() => aim(orientation.current)}>
+          Recentrer
+        </button>
+      </div>
       <div ref={host} className="plates-preview-canvas" />
       {(failure || !valid) && (
         <p className="plates-preview-notice" role="status">
