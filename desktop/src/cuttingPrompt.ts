@@ -95,11 +95,13 @@ export function cuttingFindingTitle(code:string):string {
   return findingMessage(code).title;
 }
 
+const ruleSources:Record<string,string>={workshop_profile:'profil atelier',cutting_brief:'brief de découpe',default:'valeur par défaut'};
+
 export function cuttingEvidence(evidence:Record<string,unknown>):string {
-  const labels:Record<string,[string,string]>={measured_gap_mm:['Distance mesurée','mm'],provisional_threshold_mm:['Seuil du brief','mm'],enclosing_width_mm:['Largeur de l’enveloppe de l’ouverture','mm'],area_mm2:['Surface détachée','mm²'],radius_mm:['Rayon d’érosion','mm'],components_after:['Pièces après érosion',''],required_border_mm:['Bordure demandée','mm'],missing_metal_mm2:['Métal manquant dans la bordure','mm²']};
+  const labels:Record<string,[string,string]>={measured_gap_mm:['Distance mesurée','mm'],threshold_mm:['Seuil appliqué','mm'],rule_source:['Source de la règle',''],inscribed_width_mm:['Largeur inscrite de l’ouverture','mm'],length_mm:['Longueur de la zone','mm'],mean_width_mm:['Largeur moyenne','mm'],thickness_mm:['Épaisseur du projet','mm'],minimum_mm:['Épaisseur minimale du profil','mm'],maximum_mm:['Épaisseur maximale du profil','mm'],area_mm2:['Surface détachée','mm²'],radius_mm:['Rayon d’érosion','mm'],components_after:['Pièces après érosion',''],required_border_mm:['Bordure demandée','mm'],missing_metal_mm2:['Métal manquant dans la bordure','mm²']};
   return Object.entries(evidence).filter(([key])=>key in labels).map(([key,value])=>{
     const [label,unit]=labels[key];
-    const formatted=typeof value==='number'?new Intl.NumberFormat('fr-FR',{maximumFractionDigits:3}).format(value):String(value);
+    const formatted=key==='rule_source'?(ruleSources[String(value)]??String(value)):typeof value==='number'?new Intl.NumberFormat('fr-FR',{maximumFractionDigits:3}).format(value):String(value);
     return `${label} : ${formatted}${unit?' '+unit:''}`;
   }).join(' · ');
 }

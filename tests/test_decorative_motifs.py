@@ -25,8 +25,12 @@ def test_decorative_source_topology_border_metrics_and_dxf(tmp_path,identifier,t
         assert panel.is_valid and panel.geom_type=='Polygon'
     report=process(path,tmp_path/'report',settings)
     assert len(report['panels'])==count
+    # Ramures and Canopée keep cutout tips narrower than the minimum opening.
+    statuses=[p['geometry_status'] for p in report['panels']]
+    assert row['expectedGeometry']==('review_required' if identifier in ('ramures','canopee') else 'checked_in_supported_scope')
+    assert ('review_required' if 'review_required' in statuses else 'checked_in_supported_scope')==row['expectedGeometry']
+    assert {f['code'] for p in report['panels'] for f in p['findings']} <= {'CUTOUT_TIP','CUTOUT_NECK'}
     for panel in report['panels']:
-        assert panel['geometry_status']=='checked_in_supported_scope'
         assert panel['metrics']['metal_components']==1
         assert panel['dxf_roundtrip']['passed']
         assert panel['mechanical_status']=='not_evaluated'

@@ -101,9 +101,9 @@ def test_publication_rechecks_every_panel_without_vectorizing_again(project, mon
     import oxypanel.geometry
     real = oxypanel.geometry.analyze
     calls = []
-    def counted(g, s):
+    def counted(g, s, rules=None):
         calls.append(g.area)
-        return real(g, s)
+        return real(g, s, rules)
     monkeypatch.setattr(oxypanel.geometry, 'analyze', counted)
     monkeypatch.setattr('oxypanel.cli.process', lambda *a, **k: pytest.fail('vectorization repeated'))
     publish(root, current, prepared)

@@ -27,6 +27,26 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'Cette ouverture peut être trop petite.',
     next: 'Élargissez ou supprimez l’ouverture.',
   },
+  CUTOUT_NECK: {
+    title: 'Col d’ouverture étroit',
+    explanation: 'L’ouverture se resserre sous la largeur minimale.',
+    next: 'Élargissez le col ou séparez l’ouverture.',
+  },
+  CUTOUT_TIP: {
+    title: 'Pointe d’ouverture fine',
+    explanation: 'La pointe est plus fine que la largeur minimale.',
+    next: 'Émoussez la pointe ou vérifiez-la avec l’atelier.',
+  },
+  THIN_METAL: {
+    title: 'Métal fin',
+    explanation: 'Une languette, une pointe ou un porte-à-faux peut plier.',
+    next: 'Élargissez la zone ou reliez-la à la pièce.',
+  },
+  THICKNESS_OUTSIDE_PROFILE: {
+    title: 'Épaisseur hors profil',
+    explanation: 'Le profil atelier ne couvre pas cette épaisseur.',
+    next: 'Choisissez une épaisseur du profil ou faites-le compléter.',
+  },
   EROSION_DISCONNECTION: {
     title: 'Pont à vérifier',
     explanation: 'Une liaison peut être trop étroite.',

@@ -10,7 +10,7 @@ from defusedxml.common import DefusedXmlException
 from shapely.geometry import box
 
 from . import drafts, projects
-from .geometry import analyze, finding
+from .geometry import analysis_rules, analyze, finding
 from .mechanical_case import file_digest, read_json, write_json
 from .model import InputError, Settings
 from .svg import read_svg, write_svg
@@ -64,9 +64,17 @@ def brief_findings(geometry, settings, brief):
     return findings
 
 
+def project_rules(root, settings):
+    """Thresholds from the workshop profile measurements, else the brief, else settings."""
+    from . import workshop_profile
+    brief=load_project_brief(root)
+    return analysis_rules(settings, workshop=workshop_profile.load(root)['profile'],
+                          brief=brief['spec'] if brief else None)
+
+
 def analyze_project_geometry(root, geometry, settings):
     """Use the same brief requirements in transient previews and applied revisions."""
-    result=analyze(geometry,settings)
+    result=analyze(geometry,settings,project_rules(root,settings))
     brief=load_project_brief(root)
     if brief:
         result['findings'].extend(brief_findings(geometry,settings,brief))
@@ -145,7 +153,7 @@ def check_svg(value, spec):
             source = Path(temporary) / 'motif.svg'
             source.write_text(value, encoding='utf-8')
             geometry = read_svg(source, settings.width_mm, settings.panel_height_mm, settings.tolerance_mm)
-            result = analyze(geometry, settings)
+            result = analyze(geometry, settings, analysis_rules(settings, brief=spec))
             result['findings'].extend(check_border(geometry, settings, spec['border_mm']))
             result['geometry_status'] = ('rejected' if any(f['severity']=='error' for f in result['findings'])
                                          else 'review_required' if result['findings'] else 'checked_in_supported_scope')

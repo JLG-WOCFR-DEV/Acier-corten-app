@@ -41,18 +41,20 @@ def _read(root, identifier, sha):
     return folder, metadata
 
 
-def recheck(folder, candidate):
+def recheck(folder, candidate, root):
     """Recompute each panel's findings and verify both interchange formats."""
     from shapely import wkt
+    from .cutting_workflow import project_rules
     from .geometry import analyze
     from .svg import read_svg
     from .dxf import read_dxf, compare
     settings = Settings(**candidate['settings'])
+    rules = project_rules(root, settings)
     for panel in candidate['after_panels']:
         base = folder / f'panel-{panel["index"]:02d}'
         geometry = wkt.loads(base.with_suffix('.wkt').read_text())
-        analysis = analyze(geometry, settings)
-        if any(analysis[key] != panel[key] for key in analysis):
+        analysis = analyze(geometry, settings, rules)
+        if any(analysis[key] != panel.get(key) for key in analysis):
             raise InputError('Les contrôles du candidat ont changé.', code='import_candidate_changed')
         reread = read_svg(base.with_suffix('.svg'), settings.panel_width_mm, settings.panel_height_mm, settings.tolerance_mm)
         if not compare(geometry, reread, settings.tolerance_mm)['passed']:
@@ -179,7 +181,7 @@ def apply(root, identifier, sha, updated, source_sha, revision):
         if (candidate['expected_updated_utc'] != updated or candidate['expected_source_sha256'] != source_sha
                 or candidate['expected_revision'] != revision or digest(state(project)) != candidate['before_sha256']):
             raise InputError('Le candidat appartient à une autre version du projet.', code='import_candidate_conflict')
-        recheck(folder / 'revision', candidate)
+        recheck(folder / 'revision', candidate, root)
         from .review_journal import _safe
         target = _safe(root, candidate['revision']['directory'])
         if target.exists():

@@ -1,0 +1,155 @@
+"""Fragile shapes, workshop-profile thresholds and analysis cost (audit of 2026-10-17, C1-C3, C5, C6)."""
+
+import time
+
+import pytest
+from shapely import affinity
+from shapely.geometry import Point, Polygon, box
+from shapely.ops import unary_union
+
+from oxypanel import workshop_profile as workshop
+from oxypanel.cutting_workflow import analyze_project_geometry, project_rules
+from oxypanel.geometry import analysis_rules, analyze, rings_to_region
+from oxypanel.model import InputError, Settings
+from test_workshop_numeric import numeric
+from test_workshop_profile import project as prepared_project
+
+PLATE = box(0, 0, 900, 1800)
+WINDOW = box(200, 200, 700, 1000)
+SPEC = dict(width_mm=900, height_mm=1800, thickness_mm=3, bridge_mm=8, hole_mm=3, border_mm=20,
+            tolerance_mm=.15, process='laser', material='Corten à confirmer', supplier='Atelier fictif')
+
+
+def codes(result):
+    return [f['code'] for f in result['findings']]
+
+
+def only(result, code):
+    rows = [f for f in result['findings'] if f['code'] == code]
+    assert len(rows) == 1, codes(result)
+    return rows[0]
+
+
+FRAGILE = {
+    # Metal finger 2 x 300 mm hanging in a large cutout.
+    'finger': (PLATE.difference(WINDOW).union(box(449, 200, 451, 500)), 'THIN_METAL', box(449, 200, 451, 500)),
+    # Pointed metal leaf thinner than the bridge rule over most of its length.
+    'metal_spike': (PLATE.difference(WINDOW).union(Polygon([(440, 200), (460, 200), (450, 600)])), 'THIN_METAL',
+                    Polygon([(440, 200), (460, 200), (450, 600)])),
+    # Hourglass cutout with a 1 mm neck.
+    'hourglass': (PLATE.difference(affinity.translate(
+        Polygon([(0, 0), (40, 0), (20.5, 40), (40, 80), (0, 80), (19.5, 40)]), 400, 800)), 'CUTOUT_NECK',
+        box(410, 830, 450, 850)),
+    # Slender triangular cutout whose tip is thinner than the laser kerf.
+    'tapered_triangle': (PLATE.difference(affinity.translate(Polygon([(0, 0), (200, 0), (0, 6)]), 300, 800)),
+                         'CUTOUT_TIP', box(380, 800, 500, 806)),
+}
+
+
+@pytest.mark.parametrize('name', FRAGILE)
+def test_fragile_shapes_are_no_longer_reported_as_checked(name):
+    geometry, code, zone = FRAGILE[name]
+    result = analyze(geometry, Settings())
+    assert result['geometry_status'] == 'review_required'
+    row = only(result, code)
+    assert zone.buffer(1).contains(Point(row['position_mm']))
+    assert row['evidence']['rule_source'] == 'default'
+
+
+def test_finger_is_measured_as_a_slender_cantilever():
+    evidence = only(analyze(FRAGILE['finger'][0], Settings()), 'THIN_METAL')['evidence']
+    assert evidence['length_mm'] == pytest.approx(300, abs=1)
+    assert evidence['mean_width_mm'] == pytest.approx(2, abs=.1)
+    assert evidence['slenderness'] > 100
+
+
+def test_ordinary_corners_round_holes_and_wide_cutouts_stay_checked():
+    holes = [Point(100 + 60 * x, 100 + 60 * y).buffer(20) for x in range(12) for y in range(25)]
+    for geometry in (PLATE, PLATE.difference(WINDOW), PLATE.difference(unary_union(holes)),
+                     PLATE.difference(Polygon([(300, 300), (600, 300), (450, 560)]))):
+        assert analyze(geometry, Settings())['findings'] == []
+
+
+def test_small_cutout_is_measured_by_its_inscribed_width_not_its_envelope():
+    # A 50 mm wide but 2 mm thin slot, and a long 2 mm slot: both narrower than 3 mm everywhere.
+    for hole in (box(400, 800, 450, 802), box(400, 800, 402, 1100)):
+        row = only(analyze(PLATE.difference(hole), Settings()), 'SMALL_CUTOUT')
+        assert row['evidence']['inscribed_width_mm'] == pytest.approx(2, abs=.05)
+
+
+def test_dense_pattern_is_analyzed_within_budget():
+    # The audit measured 113 s for 3 200 holes with pairwise comparisons.
+    holes = [Point(20 + 14.5 * x, 20 + 14.5 * y).buffer(5) for x in range(60) for y in range(50)]
+    geometry = PLATE.difference(unary_union(holes))
+    assert len(geometry.interiors) == 3000
+    started = time.perf_counter()
+    result = analyze(geometry, Settings())
+    assert time.perf_counter() - started < 20
+    gaps = [f for f in result['findings'] if f['code'] == 'CLOSE_CUTS']
+    # 59 x 50 horizontal + 60 x 49 vertical neighbours, all 4.5 mm apart.
+    assert len(gaps) == 59 * 50 + 60 * 49
+    assert {round(f['evidence']['measured_gap_mm'], 6) for f in gaps} == {4.5}
+
+
+def test_ring_classification_is_not_pairwise():
+    rings = [list(Point(20 + 14.5 * x, 20 + 14.5 * y).buffer(5).exterior.coords)
+             for x in range(60) for y in range(50)]
+    started = time.perf_counter()
+    region = rings_to_region([list(PLATE.exterior.coords)] + rings)
+    assert time.perf_counter() - started < 20
+    assert len(region.interiors) == 3000
+    with pytest.raises(InputError, match='dupliqué'):
+        rings_to_region([list(PLATE.exterior.coords)] + rings + rings[:1])
+    with pytest.raises(InputError, match='croisés'):
+        rings_to_region([list(PLATE.exterior.coords), list(box(-10, 10, 20, 20).exterior.coords)])
+
+
+def test_thresholds_scale_with_thickness_and_process():
+    # C3: the same 9 mm bridges pass at 1.5 mm but not at 10 mm of laser-cut steel.
+    bridges = PLATE.difference(unary_union([box(100 + 21 * k, 100, 112 + 21 * k, 200) for k in range(20)]))
+    thin = analyze(bridges, Settings(thickness_mm=1.5))
+    thick = analyze(bridges, Settings(thickness_mm=10))
+    assert thin['rules']['bridges']['threshold_mm'] == 8
+    rule = thick['rules']['bridges']
+    assert (rule['threshold_mm'], rule['governing_term'], rule['source'], rule['absolute_mm']) == (10, 'thickness', 'default', 8)
+    assert codes(thin).count('CLOSE_CUTS') == 0
+    assert codes(thick).count('CLOSE_CUTS') == 19
+    plasma = analysis_rules(Settings(thickness_mm=6), brief=dict(SPEC, thickness_mm=6, process='plasma'))
+    assert (plasma['bridges']['threshold_mm'], plasma['holes']['threshold_mm']) == (12, 9)
+    laser = analysis_rules(Settings(), brief=SPEC)
+    assert laser['bridges']['source'] == laser['holes']['source'] == 'cutting_brief'
+
+
+@pytest.fixture
+def project(tmp_path):
+    return prepared_project.__wrapped__(tmp_path)
+
+
+def save_profile(project, change):
+    profile = numeric()
+    change(profile['rules'])
+    workshop.save(project, workshop.load(project)['etag'], profile)
+
+
+def test_workshop_measurements_drive_the_verdict(project):
+    gap = PLATE.difference(unary_union([box(300, 300, 400, 400), box(410, 300, 500, 400)]))
+    assert analyze_project_geometry(project, gap, Settings())['geometry_status'] == 'checked_in_supported_scope'
+
+    def wider(rules):
+        rules['bridges']['measurement'] = {'unit': 'mm', 'value': 12}
+    save_profile(project, wider)
+    result = analyze_project_geometry(project, gap, Settings())
+    row = only(result, 'CLOSE_CUTS')
+    assert row['evidence'] | {'measured_gap_mm': 10} == row['evidence']
+    assert (row['evidence']['threshold_mm'], row['evidence']['rule_source'],
+            row['evidence']['rule_status']) == (12, 'workshop_profile', 'provisional')
+    assert result['rules']['holes']['source'] == 'workshop_profile'
+
+
+def test_thickness_outside_the_profile_range_is_reported(project):
+    save_profile(project, lambda rules: None)  # Fixture range: 2 to 6 mm.
+    assert project_rules(project, Settings())['thicknesses']['maximum_mm'] == 6
+    assert 'THICKNESS_OUTSIDE_PROFILE' not in codes(analyze_project_geometry(project, PLATE, Settings()))
+    row = only(analyze_project_geometry(project, PLATE, Settings(thickness_mm=8)), 'THICKNESS_OUTSIDE_PROFILE')
+    assert row['evidence'] == dict(thickness_mm=8, minimum_mm=2, maximum_mm=6,
+                                   rule_source='workshop_profile', rule_status='provisional')

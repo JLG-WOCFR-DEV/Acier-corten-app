@@ -88,8 +88,12 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
     report["composition"] = {"source_metal_area_mm2":geometry.area,
         "metal_removed_in_gaps_mm2":max(0,geometry.area-sum(p.area for p in pieces)),
         "note":"Les intervalles entre panneaux sont des zones supprimées de l'image maîtresse."}
+    rules = None
+    if source_root is not None:
+        from .cutting_workflow import project_rules
+        rules = project_rules(source_root, settings)
     for i,g in enumerate(pieces,1):
-        panel = analyze(g,settings); panel["index"] = i
+        panel = analyze(g,settings,rules); panel["index"] = i
         base = out/f"panel-{i:02d}"
         preview = write_svg(base.with_suffix(".svg"),g,settings.panel_width_mm,settings.panel_height_mm)
         previews.append(preview)
