@@ -2,7 +2,7 @@
 import math
 
 import pytest
-from shapely.geometry import box
+from shapely.geometry import Polygon, box
 
 from oxypanel.model import InputError, Settings
 from oxypanel.svg import read_svg
@@ -94,3 +94,36 @@ def test_normalization_keeps_definitions_used_by_reference(tmp_path):
     receipt = normalize(source, tmp_path/'normalized.svg', Settings(panel_width_mm=200, panel_height_mm=100))
     assert receipt['removed_unused_defs'] == 0
     assert read_svg(tmp_path/'normalized.svg', 200, 100).equals(box(0, 0, 200, 100))
+
+
+def test_without_viewbox_physical_sizes_use_css_pixels_like_the_normalizer(tmp_path):
+    # width="100mm" spans 377.95 user units: a 50 px circle is a 26.46 mm hole.
+    path = tmp_path / "px.svg"
+    path.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="200mm">'
+                    '<rect width="377.95" height="755.9"/><circle cx="188.98" cy="377.95" r="50" fill="white"/></svg>')
+    geometry = read_svg(path, 100, 200, .01)
+    hole = Polygon(geometry.interiors[0])
+    assert hole.bounds[2] - hole.bounds[0] == pytest.approx(100 * 25.4 / 96, abs=0.05)
+
+
+@pytest.mark.parametrize("text,reason", [
+    ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200"><rect width="100"', 'XML mal formé'),
+    ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200"><defs><rect id="a" width="9" height="9"/></defs>'
+     '<use href="#a" x=""/></svg>', 'Attribut SVG invalide'),
+])
+def test_unreadable_files_are_refused_as_input_not_as_internal_errors(tmp_path, text, reason):
+    path = tmp_path / "bad.svg"
+    path.write_text(text)
+    with pytest.raises(InputError, match=reason):
+        read_svg(path, 100, 200)
+
+
+def test_strokes_are_judged_on_drawn_shapes_and_accept_absolute_units(tmp_path):
+    grouped = svg(tmp_path, '<g stroke="#000" stroke-width="2"><path stroke="none" d="M10 10H90V190H10Z"/></g>')
+    assert read_svg(grouped, 100, 200).symmetric_difference(PLATE).area < 1e-6
+    # CSS mm are 96/25.4 user units: here 0.03mm is 0.11 user unit, so 0.11 mm on the plate.
+    hairline = svg(tmp_path, '<path stroke="black" stroke-width="0.03mm" d="M10 10H90V190H10Z"/>')
+    assert read_svg(hairline, 100, 200).symmetric_difference(PLATE).area < 1e-6
+    thick = svg(tmp_path, '<path stroke="black" stroke-width="0.1mm" d="M10 10H90V190H10Z"/>')
+    with pytest.raises(InputError, match='traits'):
+        read_svg(thick, 100, 200)

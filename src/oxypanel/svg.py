@@ -13,6 +13,7 @@ from .geometry import rings_to_region, polygons
 from .model import InputError
 
 NUMBER = r"[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?"
+CSS_PX_PER_UNIT = {"px": 1, "mm": 96 / 25.4, "cm": 96 / 2.54, "in": 96, "pt": 96 / 72, "pc": 16}
 
 
 def numbers(text):
@@ -159,12 +160,14 @@ def svg_viewport(root):
         raise InputError("Document non SVG.")
     viewport = numbers(root.get("viewBox", ""))
     if not viewport:
+        # Without viewBox, user units are CSS px whatever unit the size uses:
+        # width="900mm" spans 3 401.6 user units, as browsers and normalize() read it.
         def dimension(name):
             value = root.get(name, "")
-            match = re.fullmatch(f"({NUMBER})(?:px|mm)?",value)
+            match = re.fullmatch(rf"\s*({NUMBER})(px|mm|cm|in|pt|pc)?\s*", value)
             if not match:
-                raise InputError("SVG sans viewBox : dimensions numériques, px ou mm nécessaires.")
-            return float(match[1])
+                raise InputError("SVG sans viewBox : dimensions numériques, px, mm, cm, in, pt ou pc nécessaires.")
+            return float(match[1]) * CSS_PX_PER_UNIT[match[2] or "px"]
         viewport = [0,0,dimension("width"),dimension("height")]
     if len(viewport) != 4 or not all(math.isfinite(v) for v in viewport) or min(viewport[2:]) <= 0:
         raise InputError("viewBox invalide.")
@@ -229,10 +232,26 @@ def opacity(value):
 
 
 def length(value):
-    match = re.fullmatch(rf"\s*({NUMBER})(px)?\s*", str(value))
+    """A stroke width in user units; absolute CSS units convert at 96 px per inch."""
+    match = re.fullmatch(rf"\s*({NUMBER})(px|mm|cm|in|pt|pc)?\s*", str(value))
     if not match:
         raise InputError(f"Épaisseur de trait illisible : {value}")
-    return float(match[1])
+    return float(match[1]) * CSS_PX_PER_UNIT[match[2] or "px"]
+
+
+def single(value, name):
+    found = numbers(value)
+    if len(found) != 1:
+        raise InputError(f"Attribut SVG invalide : {name}")
+    return found[0]
+
+
+def parse_document(source):
+    """The XML root of an SVG file, or a refusal that names the file as unreadable."""
+    try:
+        return ET.parse(source).getroot()
+    except ET.ParseError as exc:
+        raise InputError(f"SVG illisible : XML mal formé ({exc}).") from exc
 
 
 def tone(value, current):
@@ -268,7 +287,7 @@ def tone(value, current):
 
 def read_svg(path, width_mm, height_mm, tolerance_mm=0.15):
     from .source_import import uniform_mapping
-    root = ET.parse(path).getroot()
+    root = parse_document(path)
     viewport = svg_viewport(root)
     a,b,c,d,e,f = uniform_mapping(viewport,width_mm,height_mm)['matrix']
     base = np.array([[a,c,e],[b,d,f],[0,0,1.]])
@@ -306,7 +325,8 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15):
                 raise InputError("Transparence non prise en charge ; aplatir en noir/blanc.")
         matrix = parent @ transform(el.get("transform",""))
         norm = float(np.linalg.norm(matrix[:2,:2],2))
-        if style.get("stroke","none") != "none":
+        # Strokes are judged on the drawn shapes, where inheritance is resolved.
+        if tag not in ("svg","g","use") and style.get("stroke","none") != "none":
             # A hairline outline (common in exports) does not change the cut beyond the tolerance.
             visible = opacity(style.get("stroke-opacity",1)) != 0
             if visible and length(style.get("stroke-width",1)) * norm > tolerance_mm:
@@ -318,7 +338,7 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15):
             if target in using or len(using) >= 16:
                 raise InputError("Références <use> circulaires ou trop profondes.")
             offset = np.eye(3)
-            offset[:2,2] = [float(numbers(el.get("x","0"))[0]), float(numbers(el.get("y","0"))[0])]
+            offset[:2,2] = [single(el.get("x","0"), "x"), single(el.get("y","0"), "y")]
             if target.tag.rsplit("}",1)[-1] in ("svg","defs"):
                 raise InputError("Référence <use> vers un document ou des définitions.")
             # A referenced element ignores its position in <defs> and inherits from the <use>.

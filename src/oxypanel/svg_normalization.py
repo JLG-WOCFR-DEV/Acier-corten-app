@@ -7,7 +7,7 @@ from defusedxml import ElementTree as ET
 
 from .mechanical_case import file_digest
 from .model import InputError
-from .svg import NUMBER, numbers, read_svg, write_svg
+from .svg import NUMBER, numbers, parse_document, read_svg, write_svg
 
 SVG = 'http://www.w3.org/2000/svg'
 EDITORS = {'http://www.inkscape.org/namespaces/inkscape', 'http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd'}
@@ -32,7 +32,7 @@ def normalize(source, target, settings):
     source, target = Path(source), Path(target)
     if source.stat().st_size > 10 * 1024 * 1024:
         raise InputError('SVG trop volumineux.', code='svg_normalization_limit')
-    root = ET.parse(source).getroot()
+    root = parse_document(source)
     if root.tag not in ('svg', f'{{{SVG}}}svg'):
         raise InputError('Document SVG requis.', code='schema')
     width, height = physical_size(root)

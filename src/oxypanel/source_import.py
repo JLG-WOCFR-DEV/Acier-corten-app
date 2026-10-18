@@ -71,10 +71,9 @@ def metadata(source):
                 "note": "EXIF appliqué ; DPI non utilisé pour déduire les millimètres.",
             }
         if source.suffix.lower() == ".svg":
-            from defusedxml import ElementTree as ET
-            from .svg import svg_viewport
+            from .svg import parse_document, svg_viewport
 
-            root = ET.parse(source).getroot()
+            root = parse_document(source)
             from .svg_normalization import physical_size as svg_physical_size
             try:
                 width_mm, height_mm = svg_physical_size(root)
