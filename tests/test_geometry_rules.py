@@ -111,7 +111,7 @@ def test_thresholds_scale_with_thickness_and_process():
     thick = analyze(bridges, Settings(thickness_mm=10))
     assert thin['rules']['bridges']['threshold_mm'] == 8
     rule = thick['rules']['bridges']
-    assert (rule['threshold_mm'], rule['governing_term'], rule['source'], rule['absolute_mm']) == (10, 'thickness', 'default', 8)
+    assert (rule['threshold_mm'], rule['governing_term'], rule['source'], rule['absolute_mm']) == (10, 'thickness', 'thickness_factor', 8)
     assert codes(thin).count('CLOSE_CUTS') == 0
     assert codes(thick).count('CLOSE_CUTS') == 19
     plasma = analysis_rules(Settings(thickness_mm=6), brief=dict(SPEC, thickness_mm=6, process='plasma'))
@@ -153,3 +153,19 @@ def test_thickness_outside_the_profile_range_is_reported(project):
     row = only(analyze_project_geometry(project, PLATE, Settings(thickness_mm=8)), 'THICKNESS_OUTSIDE_PROFILE')
     assert row['evidence'] == dict(thickness_mm=8, minimum_mm=2, maximum_mm=6,
                                    rule_source='workshop_profile', rule_status='provisional')
+
+
+def test_a_confirmed_profile_stays_cited_when_the_thickness_factor_governs():
+    # D4: confirmed 2 mm bridges on a 4 mm sheet: k × t = 4 mm governs, but the
+    # profile is not relabelled as demonstration values.
+    confirmed = {'rules': {key: {'measurement': {'unit': 'mm', 'value': 2}, 'status': 'confirmed'}
+                           for key in ('bridges', 'holes', 'borders')}}
+    rules = analysis_rules(Settings(thickness_mm=4), workshop=confirmed)
+    assert (rules['bridges']['threshold_mm'], rules['bridges']['source']) == (4, 'thickness_factor')
+    assert (rules['bridges']['absolute_source'], rules['bridges']['absolute_status']) == ('workshop_profile', 'confirmed')
+    gap = PLATE.difference(unary_union([box(300, 300, 400, 400), box(403, 300, 500, 400)]))
+    result = analyze(gap, Settings(thickness_mm=4), rules)
+    assert "facteur d'épaisseur provisoire" in only(result, 'CLOSE_CUTS')['message']
+    assert result['limitations'][0].startswith("Seuils du profil atelier confirmé ; facteurs d'épaisseur provisoires")
+    thin = analyze(gap, Settings(thickness_mm=1.5), analysis_rules(Settings(thickness_mm=1.5), workshop=confirmed))
+    assert thin['limitations'][0] == 'Seuils du profil atelier confirmé, sans accord de fabrication.'

@@ -19,7 +19,7 @@
         "kind": "original_deterministic_design",
         "reference": "src/oxypanel/decorative_motifs.py:ramures"
       },
-      "expectedGeometry": "checked_in_supported_scope",
+      "expectedGeometry": "review_required",
       "panels": 1,
       "panelWidthMm": 900,
       "panelHeightMm": 1800,
@@ -34,7 +34,7 @@
         "metalAreaMm2": 512192.1329207009,
         "massKg": 12.062124730282507,
         "openAreaPercent": 68.38320167156166,
-        "geometryStatus": "checked_in_supported_scope",
+        "geometryStatus": "review_required",
         "dxfRoundtrip": true
       }
     },
@@ -127,7 +127,7 @@
         "kind": "original_deterministic_design",
         "reference": "src/oxypanel/decorative_motifs.py:bambou"
       },
-      "expectedGeometry": "checked_in_supported_scope",
+      "expectedGeometry": "review_required",
       "panels": 1,
       "panelWidthMm": 900,
       "panelHeightMm": 1800,
@@ -142,7 +142,7 @@
         "metalAreaMm2": 602306.0063853922,
         "massKg": 14.184306450375987,
         "openAreaPercent": 62.820616889790614,
-        "geometryStatus": "checked_in_supported_scope",
+        "geometryStatus": "review_required",
         "dxfRoundtrip": true
       }
     },

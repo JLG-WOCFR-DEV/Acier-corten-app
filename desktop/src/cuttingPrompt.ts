@@ -150,6 +150,7 @@ const ruleSources: Record<string, string> = {
   workshop_profile: 'profil atelier',
   cutting_brief: 'brief de découpe',
   default: 'valeur par défaut',
+  thickness_factor: 'facteur d’épaisseur provisoire',
 };
 
 export function cuttingEvidence(evidence: Record<string, unknown>): string {

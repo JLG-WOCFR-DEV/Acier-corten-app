@@ -2,7 +2,7 @@ import json
 import time
 
 import pytest
-from shapely.geometry import Point, box
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 from oxypanel.flatness import DEFAULTS, flatness
@@ -86,3 +86,33 @@ def test_analysis_carries_flatness_metrics_and_stays_fast_on_dense_motifs():
     assert report["metrics"]["flatness"]["handling"] == "two_people"
     assert report["metrics"]["flatness"]["mass_kg"] == pytest.approx(report["metrics"]["mass_kg"])
     json.dumps(report, allow_nan=False)
+
+
+@pytest.mark.parametrize("width,length", [(12, 400), (20, 600)])
+def test_a_tongue_wider_than_the_bridge_rule_still_bends_by_hand(width, length):
+    # Audit D1: wider than the 8 mm bridge, so not thin metal, yet 50 N at its tip bends it.
+    tongue = PLATE.difference(box(100, 100, 800, 1700)).union(box(450 - width / 2, 100, 450 + width / 2, 100 + length))
+    report = analyze(tongue, Settings())
+    rows = [f for f in report["findings"] if f["code"] == "CANTILEVER"]
+    assert len(rows) == 1 and "THIN_METAL" not in codes(report["findings"])
+    evidence = rows[0]["evidence"]
+    assert evidence["root_width_mm"] == pytest.approx(width, abs=0.5)
+    assert evidence["stress_MPa"] == pytest.approx(6 * 50 * length / (width * 9), rel=0.05)
+
+
+def test_overlapping_teeth_do_not_carry_the_wind_between_posts():
+    # Audit D2: teeth overlap every column, but only the two 40 mm rails cross the span.
+    frame = PLATE.difference(box(40, 40, 860, 1760))
+    teeth = [box(x, 40, x + 30, 900) for x in range(60, 840, 40)] + [box(x + 20, 940, x + 50, 1760) for x in range(60, 820, 40)]
+    metrics, findings = flatness(unary_union([frame, *teeth]), Settings())
+    posts = metrics["supports"]["vertical_edges"]
+    assert posts["yield_ratio"] > 2
+    assert posts["all_metal_max_stress_MPa"] < 355
+    assert "WIND_YIELD" in codes(findings)
+
+
+def test_tapered_leaf_tips_are_not_cantilever_alarms():
+    leaves = unary_union([PLATE.difference(box(45, 45, 855, 1755))] +
+                         [Polygon([(450, 45), (520, 300), (450, 400), (380, 300)])])
+    _, findings = flatness(leaves, Settings(), thin_metal_mm=8)
+    assert "CANTILEVER" not in codes(findings)

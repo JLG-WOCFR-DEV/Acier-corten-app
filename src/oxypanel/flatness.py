@@ -34,8 +34,16 @@ DEFAULTS = {
     # ordre de grandeur choisi pour ne viser que les réseaux extrêmes, à confirmer par Oxymax.
     "cut_density_m_per_m2_per_mm": 20.0,
     "handling_kg": 25.0,
+    # Un tronçon ne porte la flexion que s'il est continu dans le sens de la portée
+    # sur au moins portée / 15 (60 mm pour 900 mm) : dents, feuilles et tiges ne comptent pas.
+    "load_path_fraction": 1 / 15,
+    # Poussée de la main en bout de languette ou de branche, et largeur jusqu'à laquelle
+    # une partie mince est examinée comme un porte-à-faux.
+    "hand_force_N": 50.0,
+    "cantilever_width_mm": 40.0,
 }
 MAX_CELLS = 400_000
+CONTACT_MM = 0.5
 
 
 def _grid(width, height, window):
@@ -80,6 +88,45 @@ def window_sums(grid, size):
             - integral[size_y:, :-size_x] + integral[:-size_y, :-size_x]), size_x, size_y
 
 
+def continuous(mask, axis, min_cells):
+    """Cells belonging to runs of at least `min_cells` along `axis` (1: horizontal runs)."""
+    grid = mask if axis == 1 else mask.T
+    kept = np.zeros_like(grid)
+    for index, row in enumerate(grid):
+        edges = np.diff(np.concatenate([[0], row.astype(np.int8), [0]]))
+        for start, end in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1)):
+            if end - start >= min_cells:
+                kept[index, start:end] = True
+    return kept if axis == 1 else kept.T
+
+
+def cantilevers(geometry, thickness_mm, force_N, yield_MPa, width_mm, below_mm):
+    """Parts thinner than `width_mm` held on one side only, with their root stress under `force_N` at the tip.
+
+    The stress uses the width of the attachment, so a tapered tip is not judged by
+    its narrow end. Parts thinner than `below_mm` are already reported as thin metal.
+    """
+    from .geometry import _length
+
+    radius = width_mm / 2
+    core = geometry.buffer(-radius).buffer(radius)
+    found = []
+    for part in polygons(geometry.difference(core)):
+        length = _length(part)
+        if length < width_mm or part.area / length < 1:
+            continue  # convex corners and arc slivers
+        contacts = polygons(part.buffer(CONTACT_MM).intersection(core))
+        if len(contacts) != 1:
+            continue  # held on two sides: a bridge, not a cantilever
+        root = _length(contacts[0]) - 2 * CONTACT_MM  # the contact strip overhangs by its width on each side
+        if root < below_mm:
+            continue
+        stress = 6 * force_N * length / (root * thickness_mm ** 2)
+        found.append({"position": part.representative_point().coords[0], "length_mm": length,
+                      "root_width_mm": root, "stress_MPa": stress, "yield_ratio": stress / yield_MPa})
+    return found
+
+
 def beam(metal_height_mm, span_mm, loaded_width_mm, thickness_mm, pressure_MPa, E_MPa):
     """Flèche à mi-portée et contrainte maximale d'une poutre à inertie variable.
 
@@ -99,8 +146,10 @@ def beam(metal_height_mm, span_mm, loaded_width_mm, thickness_mm, pressure_MPa, 
     return deflection, float(stress[worst]), float(x[worst])
 
 
-def flatness(geometry, settings, options=None):
-    """Indicateurs et constats ; `options` remplace des valeurs de DEFAULTS."""
+def flatness(geometry, settings, options=None, thin_metal_mm=0.0):
+    """Indicateurs et constats ; `options` remplace des valeurs de DEFAULTS.
+
+    `thin_metal_mm` : largeur sous laquelle une partie est déjà signalée comme métal fin."""
     o = {**DEFAULTS, **(options or {})}
     width, height, t = settings.panel_width_mm, settings.panel_height_mm, settings.thickness_mm
     dx, dy, nx, ny = _grid(width, height, o["window_mm"])
@@ -120,21 +169,27 @@ def flatness(geometry, settings, options=None):
     density_limit = o["cut_density_m_per_m2_per_mm"] * t
 
     pressure = o["wind_pressure_kN_m2"] * 1e-3  # kN/m² → N/mm²
-    columns = mask.sum(axis=0) * dy  # métal de chaque section verticale
-    rows = mask.sum(axis=1) * dx
-    posts = beam(columns, width, height, t, pressure, o["E_MPa"])
-    rails = beam(rows, height, width, t, pressure, o["E_MPa"])
-    def case(label, span, result):
-        # Une section sans métal ne porte rien : flèche et contrainte non bornées (None en JSON).
+    # Borne prudente : seul le métal continu dans le sens de la portée porte la flexion.
+    # La borne haute (tout le métal de la section) reste publiée pour comparaison.
+    along_x = continuous(mask, 1, max(1, round(width * o["load_path_fraction"] / dx)))
+    along_y = continuous(mask, 0, max(1, round(height * o["load_path_fraction"] / dy)))
+    posts = beam(along_x.sum(axis=0) * dy, width, height, t, pressure, o["E_MPa"])
+    rails = beam(along_y.sum(axis=1) * dx, height, width, t, pressure, o["E_MPa"])
+    posts_all = beam(mask.sum(axis=0) * dy, width, height, t, pressure, o["E_MPa"])
+    rails_all = beam(mask.sum(axis=1) * dx, height, width, t, pressure, o["E_MPa"])
+    def case(label, span, result, upper):
+        # Une section sans métal porteur ne porte rien : flèche et contrainte non bornées (None en JSON).
         deflection, stress, critical = result
         finite = math.isfinite(deflection)
         return {"label": label, "span_mm": span, "deflection_mm": deflection if finite else None,
                 "deflection_limit_mm": span / o["deflection_ratio"],
                 "max_stress_MPa": stress if finite else None, "critical_mm": critical,
-                "yield_ratio": stress / o["yield_MPa"] if finite else None}
+                "yield_ratio": stress / o["yield_MPa"] if finite else None,
+                "all_metal_max_stress_MPa": upper[1] if math.isfinite(upper[1]) else None}
 
-    supports = {"vertical_edges": case("deux bords verticaux (poteaux)", width, posts),
-                "horizontal_edges": case("bords haut et bas (rails)", height, rails)}
+    supports = {"vertical_edges": case("deux bords verticaux (poteaux)", width, posts, posts_all),
+                "horizontal_edges": case("bords haut et bas (rails)", height, rails, rails_all)}
+    held = cantilevers(geometry, t, o["hand_force_N"], o["yield_MPa"], o["cantilever_width_mm"], thin_metal_mm)
     mass = geometry.area * t * settings.density_kg_m3 * 1e-9
     source = {"rule_source": "default", "rule_status": "provisional"}
     findings = []
@@ -154,6 +209,13 @@ def flatness(geometry, settings, options=None):
             (posts_case["critical_mm"], height / 2), max_stress_MPa=posts_case["max_stress_MPa"],
             yield_MPa=o["yield_MPa"], deflection_mm=posts_case["deflection_mm"],
             wind_pressure_kN_m2=o["wind_pressure_kN_m2"], **source))
+    for item in held:
+        if item["yield_ratio"] > 1:
+            findings.append(finding("CANTILEVER", "warning",
+                "Partie tenue d'un seul côté : une poussée de la main en bout la plierait. "
+                "Élargir sa base, la raccourcir ou la relier au reste de la pièce.",
+                item["position"], length_mm=item["length_mm"], root_width_mm=item["root_width_mm"],
+                stress_MPa=item["stress_MPa"], force_N=o["hand_force_N"], yield_MPa=o["yield_MPa"], **source))
     metrics = {
         "window_mm": size * max(dx, dy),
         "raster_step_mm": max(dx, dy),
@@ -168,6 +230,10 @@ def flatness(geometry, settings, options=None):
         "yield_MPa": o["yield_MPa"],
         "safety_factor": None,
         "supports": supports,
+        "load_path_min_mm": width * o["load_path_fraction"],
+        "cantilevers": len(held),
+        "max_cantilever_yield_ratio": max((item["yield_ratio"] for item in held), default=None),
+        "hand_force_N": o["hand_force_N"],
         "mass_kg": mass,
         "handling": "two_people" if mass > o["handling_kg"] else "one_person",
         "handling_limit_kg": o["handling_kg"],

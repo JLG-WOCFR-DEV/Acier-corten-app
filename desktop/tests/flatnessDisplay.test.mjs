@@ -33,6 +33,14 @@ test('indicators read in plain French with the wind case first', () => {
   assert.ok(rows.every((row) => !row.alert));
 });
 
+test('a wind ratio above two thirds is an alert even below the elastic limit', () => {
+  const rows = flatnessRows({
+    flatness: { ...flatness, supports: { vertical_edges: { ...flatness.supports.vertical_edges, yield_ratio: 0.82 } } },
+  });
+  assert.ok(rows[0].alert);
+  assert.match(rows[0].detail, /Marge faible/);
+});
+
 test('yield beyond the limit, dense cuts and an unsupported section are alerts', () => {
   const rows = flatnessRows({
     flatness: {

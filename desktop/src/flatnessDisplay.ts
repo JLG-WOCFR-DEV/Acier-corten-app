@@ -7,7 +7,10 @@ type Support = {
   deflection_limit_mm?: unknown;
   max_stress_MPa?: unknown;
   yield_ratio?: unknown;
+  all_metal_max_stress_MPa?: unknown;
 };
+// The reference wind carries no load factor: beyond 1/1.5 of the elastic limit the margin is gone.
+const WIND_MARGIN = 2 / 3;
 
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const fr = (value: number, digits = 0) =>
@@ -27,16 +30,24 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
         label: 'Vent entre deux poteaux',
         value: `${fr(Math.round(posts.yield_ratio * 100))} % de la limite élastique`,
         detail:
-          `Vent de référence ${wind} kN/m², sans coefficient de sécurité : contrainte ${fr(posts.max_stress_MPa)} MPa, ` +
-          `flèche ${fr(posts.deflection_mm, 1)} mm` +
-          (Number.isFinite(span) && posts.deflection_mm > 0 ? ` (portée / ${fr(span / posts.deflection_mm)}).` : '.'),
-        alert: posts.yield_ratio > 1,
+          `Vent de référence ${wind} kN/m², sans coefficient de sécurité : contrainte ${fr(posts.max_stress_MPa)} MPa ` +
+          `dans le métal continu entre les poteaux` +
+          (finite(posts.all_metal_max_stress_MPa)
+            ? ` (${fr(posts.all_metal_max_stress_MPa)} MPa si tout le métal portait)`
+            : '') +
+          `, flèche ${fr(posts.deflection_mm, 1)} mm` +
+          (Number.isFinite(span) && posts.deflection_mm > 0 ? ` (portée / ${fr(span / posts.deflection_mm)}).` : '.') +
+          (posts.yield_ratio > WIND_MARGIN && posts.yield_ratio <= 1
+            ? ' Marge faible : un coefficient de 1,5 la dépasserait.'
+            : ''),
+        alert: posts.yield_ratio > WIND_MARGIN,
       });
     } else {
       rows.push({
         label: 'Vent entre deux poteaux',
         value: 'Non porté',
-        detail: 'Une section verticale ne traverse aucun métal : le panneau ne peut pas porter entre deux poteaux.',
+        detail:
+          'Une section verticale ne croise aucun métal continu : le panneau ne peut pas porter entre deux poteaux.',
         alert: true,
       });
     }

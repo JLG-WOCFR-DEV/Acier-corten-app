@@ -18,7 +18,11 @@ test('frontend reads the packaged catalog and verifies sources and thumbnails', 
   }
   assert.deepEqual(legacyEntries(value,'preset').map(x=>x.id), ['solid','rounds','botanical','island','bridge','slots','dense','triptych','raster']);
   assert.deepEqual(legacyEntries(value,'trial').map(x=>x.id), ['sparse','leaves','fronds','tight','close','island']);
-  assert.ok(value.entries.filter(x=>x.category==='decorative').every(x=>!['review_required','rejected'].includes(x.expectedGeometry)));
+  // No decorative motif is refused. Bambou and Ramures stay "to review": between two posts only
+  // their borders (and Bambou's bindings) carry the wind moment at 3 mm (WIND_YIELD).
+  const decorative=value.entries.filter(x=>x.category==='decorative');
+  assert.ok(decorative.every(x=>x.expectedGeometry!=='rejected'));
+  assert.deepEqual(decorative.filter(x=>x.expectedGeometry==='review_required').map(x=>x.id).sort(),['atelier-bambou','atelier-ramures']);
 });
 
 test('incomplete or incoherent metadata never enters the gallery', () => {

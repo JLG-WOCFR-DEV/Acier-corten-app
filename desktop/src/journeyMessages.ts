@@ -62,6 +62,11 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'Entre deux poteaux, le vent de référence plierait durablement le panneau.',
     next: 'Réduisez l’ajour de la bande signalée, épaississez ou ajoutez des appuis.',
   },
+  CANTILEVER: {
+    title: 'Porte-à-faux fragile',
+    explanation: 'Cette partie tenue d’un seul côté plierait sous une poussée de la main.',
+    next: 'Élargissez sa base, raccourcissez-la ou reliez-la au reste de la pièce.',
+  },
   CUT_DENSITY: {
     title: 'Découpes très denses',
     explanation: 'La chaleur de découpe peut voiler une tôle de cette épaisseur.',

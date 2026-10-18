@@ -86,7 +86,7 @@ THICKNESS_FACTORS = {
     "plasma": {"bridges": 2.0, "holes": 1.5, "borders": 2.0},
 }
 SOURCE_PHRASES = {"workshop_profile": "du profil atelier", "cutting_brief": "du brief",
-                  "default": "de démonstration"}
+                  "default": "de démonstration", "thickness_factor": "du facteur d'épaisseur provisoire"}
 
 
 def _rule(key, settings_value, brief_value, workshop, thickness, process):
@@ -101,9 +101,9 @@ def _rule(key, settings_value, brief_value, workshop, thickness, process):
     factor = THICKNESS_FACTORS.get(process, THICKNESS_FACTORS["laser"])[key]
     term = factor * thickness
     governed = "thickness" if term > absolute else "absolute"
-    return {"threshold_mm": max(absolute, term), "source": source if governed == "absolute" else "default",
+    return {"threshold_mm": max(absolute, term), "source": source if governed == "absolute" else "thickness_factor",
             "status": status if governed == "absolute" else "provisional", "governing_term": governed,
-            "absolute_mm": absolute, "absolute_source": source, "thickness_factor": factor,
+            "absolute_mm": absolute, "absolute_source": source, "absolute_status": status, "thickness_factor": factor,
             "thickness_term_mm": term}
 
 
@@ -344,13 +344,18 @@ def analyze(geometry, settings, rules=None):
         findings.extend(_thin_metal(parts, erosion, bridge))
     # Planéité et rigidité : indicateurs rapides, voir flatness.py.
     from .flatness import flatness
-    flat, flat_findings = flatness(geometry, settings) if parts else (None, [])
+    flat, flat_findings = flatness(geometry, settings, thin_metal_mm=bridge["threshold_mm"]) if parts else (None, [])
     findings.extend(flat_findings)
     area = geometry.area
     gross = settings.panel_width_mm * settings.panel_height_mm
     center = list(geometry.centroid.coords[0]) if area else None
     sources = {rules[key]["source"] for key in ("bridges", "holes", "borders")}
-    confirmed = sources == {"workshop_profile"} and all(rules[k]["status"] == "confirmed" for k in ("bridges", "holes", "borders"))
+    keys = ("bridges", "holes", "borders")
+    # A confirmed profile stays confirmed when k × thickness governs; only the factor is provisional.
+    profile = all(rules[k]["absolute_source"] == "workshop_profile" and rules[k].get("absolute_status", rules[k]["status"]) == "confirmed"
+                  for k in keys)
+    confirmed = profile and sources == {"workshop_profile"}
+    profile_with_factors = profile and not confirmed
     return {
         "geometry_status": "rejected" if any(f["severity"] == "error" for f in findings)
             else "review_required" if findings else "checked_in_supported_scope",
@@ -364,7 +369,8 @@ def analyze(geometry, settings, rules=None):
         "rules": rules,
         "findings": findings,
         "limitations": ["Seuils du profil atelier confirmé, sans accord de fabrication." if confirmed
-                else "Seuils de démonstration non approuvés par Oxymax.",
+                else "Seuils du profil atelier confirmé ; facteurs d'épaisseur provisoires, à confirmer par Oxymax."
+                if profile_with_factors else "Seuils de démonstration non approuvés par Oxymax.",
             "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
             "Masse hors cadre, retours, poteaux et fixations.",
             "Flèche et contrainte au vent : poutre entre deux appuis, vent de référence 0,6 kN/m², "
