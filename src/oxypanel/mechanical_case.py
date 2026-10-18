@@ -3,6 +3,7 @@ from dataclasses import asdict, dataclass, field
 from hashlib import sha256
 import json
 import math
+import os
 import uuid
 from pathlib import Path
 
@@ -41,13 +42,24 @@ def read_json(path):
     return json.loads(Path(path).read_text(), object_pairs_hook=unique)
 
 
+def _replace_durably(temporary, path, data):
+    """Write, flush to disk, then rename: after a crash the file is either the old or the new one, whole.
+
+    Without the fsync, a power cut after the rename can leave an empty file on
+    file systems that delay allocation."""
+    with temporary.open('wb') as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    temporary.replace(path)
+
+
 def write_json(path, value):
     path = Path(path)
     encoded = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n'
     temporary = path.with_name(path.name + '.tmp-' + uuid.uuid4().hex)
     try:
-        temporary.write_text(encoded)
-        temporary.replace(path)
+        _replace_durably(temporary, path, encoded.encode())
     finally:
         temporary.unlink(missing_ok=True)
 
@@ -57,8 +69,7 @@ def copy_atomic(source, dest):
     source, dest = Path(source), Path(dest)
     temporary = dest.with_name(dest.name + '.tmp-' + uuid.uuid4().hex)
     try:
-        temporary.write_bytes(source.read_bytes())
-        temporary.replace(dest)
+        _replace_durably(temporary, dest, source.read_bytes())
     finally:
         temporary.unlink(missing_ok=True)
 

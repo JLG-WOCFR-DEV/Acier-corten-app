@@ -94,3 +94,18 @@ test('a shared color scale changes only colors, including a zero maximum',()=>{
  assert.deepEqual(zero.faces.getAttribute('stress').array,local.faces.getAttribute('stress').array);
  for(const o of [local,shared,zero]){o.faces.dispose();o.walls.dispose();}
 });
+
+test('re-rendering the same view reuses its ring key without serialising the contours again',()=>{
+ const rings=Array.from({length:2000},(_,i)=>[[i,0],[i+.5,0],[i+.5,1],[i,1]]);
+ const big={...base,width_mm:3000,polygons:[{outer:[[0,0],[3000,0],[3000,20],[0,20]],holes:rings}]};
+ const first=solidKey(big);
+ const original=JSON.stringify,lengths=[];
+ JSON.stringify=function(...args){const text=original.apply(this,args);lengths.push(text.length);return text;};
+ try{
+  assert.equal(solidKey(big),first);
+  assert.notEqual(solidKey({...big,thickness_mm:3}),first);
+ }finally{JSON.stringify=original;}
+ // Only the three physical scalars were serialised again, never the 2 000 rings.
+ assert.equal(lengths.length,2);
+ assert.ok(lengths.every(n=>n<40));
+});

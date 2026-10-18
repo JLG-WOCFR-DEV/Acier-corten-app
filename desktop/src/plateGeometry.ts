@@ -156,15 +156,22 @@ export function resultGeometry(data: ViewData, scale = 0, ratioField = false, co
   return { faces, walls };
 }
 const solidCache = new Map<string, THREE.BufferGeometry>();
+// View data is never mutated in place, so the exact ring text of one polygons
+// array can be kept: a re-render no longer serialises every contour again.
+const ringKeys = new WeakMap<object, string>();
+function ringsKey(polygons: ViewData['polygons']) {
+  if (!polygons) return '[]';
+  let key = ringKeys.get(polygons);
+  if (key === undefined) {
+    key = JSON.stringify(polygons.map((poly) => [poly.outer, poly.holes]));
+    ringKeys.set(polygons, key);
+  }
+  return key;
+}
 export function solidKey(data: ViewData) {
   // Exact physical inputs and ring boundaries: neither rounding nor a hash
   // alone can establish that two cached solids are the same shape.
-  return JSON.stringify([
-    data.width_mm,
-    data.height_mm,
-    data.thickness_mm,
-    (data.polygons ?? []).map((poly) => [poly.outer, poly.holes]),
-  ]);
+  return JSON.stringify([data.width_mm, data.height_mm, data.thickness_mm]) + ringsKey(data.polygons);
 }
 export function cachedSolidGeometry(data: ViewData) {
   const key = solidKey(data);
