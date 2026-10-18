@@ -1,0 +1,575 @@
+import { useState, type SetStateAction } from 'react';
+import { openDialog as open, saveDialog, documentsDir } from '../services/desktopService';
+import { loadDemoProject } from '../services/demoResources';
+import { preferencesStorage } from '../services/preferencesStore';
+import { defaultProjectsPath, loadProjectsFolder, newProjectPath, saveProjectsFolder } from '../projectsFolder';
+import type { CreationPreparation, UnreadableCreation } from '../CreationPreparations';
+import type { ProjectContext } from '../projectSession';
+import type { MotifOptions } from '../motifProperties';
+import type { CuttingSpec } from '../cuttingPrompt';
+import type { JourneyStep } from '../journeyContract';
+import type { Draft } from '../views/LibraryView';
+import type { FramingOptions, FrameDimensions } from '../importFraming';
+import type { parseError } from '../actionableError';
+import { libraryOpenRequest, motifDraftRequest, reopenDraftRequest } from '../motifLibraryQuery';
+import { explicitSaveBlock } from '../sessionState';
+import { outcomeView } from '../cancellationDisplay';
+import { isProportionRefusal, restoredDraft, restoredProportions, type ProportionNotice } from '../configurationForm';
+import type { CorrectionPoints, Data, Setter } from '../workbench/types';
+
+export type ProjectActionDeps = {
+  native: boolean;
+  busy: boolean;
+  data: Data | null;
+  config: Data | null;
+  unsaved: boolean;
+  unconfirmedProject: boolean;
+  perform: (payload: Data) => Promise<Data | undefined>;
+  beginSelection: () => ProjectContext;
+  selectionMatches: (context: ProjectContext) => boolean;
+  adopt: (value: Data, context?: ProjectContext) => boolean;
+  goStep: (step: JourneyStep) => void;
+  // Displayed workbench state the actions read.
+  mode: string;
+  view: string;
+  runChoice: string;
+  panel: number;
+  panelRuns: Data[];
+  solver: string;
+  study: boolean;
+  correction: string;
+  points: CorrectionPoints;
+  contourTolerance: number;
+  proposal: Data | null;
+  livePreview: Data | null;
+  quantityDraft: { path: string; dirty: boolean } | null;
+  proportions: ProportionNotice | null;
+  parsedIssue: ReturnType<typeof parseError> | null;
+  // Setters the actions drive.
+  setConfig: (value: SetStateAction<Data | null>) => void;
+  setUnsaved: (value: boolean) => void;
+  setError: Setter<string>;
+  setMessages: Setter<string[]>;
+  setRecoveryPath: Setter<string>;
+  setMode: Setter<string>;
+  setView: Setter<string>;
+  setRunChoice: Setter<string>;
+  setCorrection: Setter<string>;
+  setPoints: Setter<CorrectionPoints>;
+  setProposal: Setter<Data | null>;
+  setShowProposal: Setter<boolean>;
+  setLivePreview: Setter<Data | null>;
+  setFinding: (value: SetStateAction<Data | null>) => void;
+  setCorrectionsOpen: Setter<boolean>;
+  setMotifsOpen: Setter<boolean>;
+  setFramingOpen: Setter<boolean>;
+  setImportPreviewOpen: Setter<boolean>;
+  setVariantDialog: Setter<boolean>;
+};
+
+/** Project actions (create, open, save, analyse, export, corrections, backups) and the library lists they refresh. */
+export function useProjectActions(deps: ProjectActionDeps) {
+  const {
+    native,
+    busy,
+    data,
+    config,
+    unsaved,
+    unconfirmedProject,
+    perform,
+    adopt,
+    goStep,
+    mode,
+    view,
+    runChoice,
+    panel,
+    panelRuns,
+    solver,
+    study,
+    correction,
+    points,
+    contourTolerance,
+    proposal,
+    livePreview,
+    quantityDraft,
+    proportions,
+    parsedIssue,
+    setConfig,
+    setUnsaved,
+    setError,
+    setMessages,
+    setRecoveryPath,
+    setMode,
+    setView,
+    setRunChoice,
+    setCorrection,
+    setPoints,
+    setProposal,
+    setShowProposal,
+    setLivePreview,
+    setFinding,
+    setCorrectionsOpen,
+    setMotifsOpen,
+    setFramingOpen,
+    setImportPreviewOpen,
+    setVariantDialog,
+  } = deps;
+  const [projectsFolder, setProjectsFolder] = useState(() => loadProjectsFolder(preferencesStorage));
+  const defaultProjectsFolder = async () => defaultProjectsPath(await documentsDir());
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [preparations, setPreparations] = useState<CreationPreparation[]>([]);
+  const [unreadableCreations, setUnreadableCreations] = useState<UnreadableCreation[]>([]);
+  function adoptLibrary(library: Data) {
+    setDrafts(library.drafts);
+    setPreparations(library.pending_creations ?? []);
+    setUnreadableCreations(library.unreadable_creations ?? []);
+  }
+  function requireSaved() {
+    const block = explicitSaveBlock(unsaved);
+    if (block) setError(block);
+    return !block;
+  }
+  async function create() {
+    if (!requireSaved()) return;
+    const source = await open({
+      multiple: false,
+      filters: [{ name: 'Motif', extensions: ['svg', 'dxf', 'png', 'jpg', 'jpeg'] }],
+    });
+    if (typeof source !== 'string') return;
+    let parent: string;
+    try {
+      parent = projectsFolder || (await defaultProjectsFolder());
+    } catch (e) {
+      setError(String(e));
+      return;
+    }
+    const response = await perform({ operation: 'new_project', source, path: newProjectPath(parent, source) });
+    if (!response) return;
+    goStep('motif');
+    if (['svg', 'raster'].includes(response.input_metadata?.format) && response.original_image) {
+      setError('');
+      setFramingOpen(true);
+    }
+  }
+  async function chooseProjectsFolder() {
+    const folder = await open({ directory: true, multiple: false, title: 'Dossier où ranger les nouveaux projets' });
+    if (typeof folder !== 'string') return;
+    setProjectsFolder(folder);
+    saveProjectsFolder(preferencesStorage, folder);
+  }
+  function resetProjectsFolder() {
+    setProjectsFolder('');
+    saveProjectsFolder(preferencesStorage, '');
+  }
+  async function showLibrary() {
+    setMotifsOpen(true);
+    if (native) {
+      const response = await perform(libraryOpenRequest());
+      if (response) adoptLibrary(response);
+    }
+  }
+  function showProjects() {
+    if (data) {
+      setMotifsOpen(false);
+      return;
+    }
+    void showLibrary();
+    requestAnimationFrame(() => document.getElementById('local-projects-title')?.focus());
+  }
+  async function startMotif(id: string, options: MotifOptions) {
+    if (!requireSaved()) return;
+    const response = await perform(motifDraftRequest(id, options));
+    if (response) {
+      goStep('motif');
+      setMessages(['Copie enregistrée localement. Vous pouvez régler les dimensions puis analyser le motif.']);
+    }
+  }
+  async function resumeDraft(path: string) {
+    if (!requireSaved()) return;
+    const response = await perform(reopenDraftRequest(path));
+    if (response) {
+      goStep('motif');
+    }
+  }
+  async function demo(kind: 'workshop' | 'limits' | 'variants' = 'workshop') {
+    const context = deps.beginSelection();
+    try {
+      const value = await loadDemoProject(kind === 'limits' ? 'project' : kind);
+      if (!adopt(value, context)) return;
+      if (kind === 'variants') setMode('variants');
+      else goStep('motif');
+    } catch (e) {
+      if (deps.selectionMatches(context)) setError(String(e));
+    }
+  }
+  async function createGenerated(
+    svg: string,
+    spec: CuttingSpec,
+    prompt: string,
+    repairDisconnected = false,
+    description = '',
+  ) {
+    if (!requireSaved()) return false;
+    setView('2d');
+    const response = await perform({
+      operation: 'create_generated_svg_draft',
+      svg,
+      spec,
+      prompt,
+      description,
+      repair_disconnected: repairDisconnected,
+    });
+    if (!response) return false;
+    goStep(repairDisconnected ? 'cutting' : 'motif');
+    setFinding(null);
+    if (repairDisconnected) setCorrectionsOpen(true);
+    setMessages([
+      repairDisconnected
+        ? 'SVG original conservé. Reliez les îlots puis appliquez les ponts avant l’export DXF.'
+        : 'SVG conservé dans un nouveau projet local. Analyse géométrique effectuée ; examinez les observations avant la revue atelier.',
+    ]);
+    return true;
+  }
+  async function openProject() {
+    if (!requireSaved()) return;
+    const path = await open({ directory: true, multiple: false, title: 'Ouvrir un dossier de projet Acier Corten' });
+    if (typeof path !== 'string') return;
+    const response = await perform({ operation: 'open_project', path });
+    if (response) setRecoveryPath('');
+    else setRecoveryPath(path);
+  }
+  async function save() {
+    if (!data || !config) return;
+    return perform({
+      operation: 'configure',
+      path: data.path,
+      settings: config.settings,
+      mechanical: config.mechanical,
+      raster: config.raster,
+    });
+  }
+  function abandon() {
+    if (!data) return;
+    const restored = restoredDraft(data.project);
+    setConfig(restored.values);
+    setUnsaved(restored.unsaved);
+    setError('');
+  }
+  function restoreProportions() {
+    if (!config || !proportions?.accepted) return;
+    const next = restoredProportions(
+      {
+        widthMm: config.settings.panel_width_mm,
+        heightMm: config.settings.panel_height_mm,
+        thicknessMm: config.settings.thickness_mm,
+      },
+      proportions.accepted,
+    );
+    setConfig((current) =>
+      current
+        ? {
+            ...current,
+            settings: { ...current.settings, panel_width_mm: next.widthMm, panel_height_mm: next.heightMm },
+          }
+        : null,
+    );
+    setUnsaved(true);
+    if (parsedIssue && isProportionRefusal(parsedIssue.message)) setError('');
+  }
+  function inspectImport() {
+    if (!data || !native || busy || unconfirmedProject || proposal || livePreview) return;
+    setError('');
+    setCorrectionsOpen(false);
+    setImportPreviewOpen(true);
+  }
+  function frameImport() {
+    if (!data || !native || busy || unconfirmedProject || proposal || livePreview || !requireSaved()) return;
+    setError('');
+    setImportPreviewOpen(false);
+    setFramingOpen(true);
+  }
+  async function analyze() {
+    if (!requireSaved()) return;
+    await perform({ operation: 'analyze', path: data!.path });
+  }
+  async function applyFraming(
+    base: { path: string; updated_utc: string; source_sha256: string },
+    options: FramingOptions,
+    dimensions: FrameDimensions,
+  ) {
+    const response = await perform({
+      operation: 'set_import_framing',
+      path: base.path,
+      expected_updated_utc: base.updated_utc,
+      expected_source_sha256: base.source_sha256,
+      options,
+      dimensions,
+    });
+    if (!response) return false;
+    setFramingOpen(false);
+    await perform({ operation: 'analyze', path: base.path });
+    return true;
+  }
+  async function calculate() {
+    if (!requireSaved()) return;
+    const before = panelRuns;
+    const previous = { mode, view, runChoice };
+    const response = await perform({ operation: 'calculate', path: data!.path, panel, solver, study });
+    if (!response) return;
+    const after = (response.runs ?? []).filter((run: Data) => run.panel === panel);
+    const next = outcomeView(previous, before, after);
+    setMode(next.mode);
+    setView(next.view);
+    setRunChoice(next.runChoice);
+  }
+  async function exportReview() {
+    const parent = await open({ directory: true, multiple: false, title: 'Dossier parent de l’export de revue' });
+    if (typeof parent !== 'string') return;
+    const response = await perform({
+      operation: 'export_review',
+      path: data!.path,
+      destination: parent + '/Revue-Acier-' + Date.now(),
+    });
+    if (response) setMessages(['Dossier de revue créé : ' + response.directory]);
+  }
+  async function exportPanel(format: 'svg' | 'dxf') {
+    if (!data || !requireSaved() || proposal || livePreview) return;
+    const path = data.path,
+      expected_revision = data.project.active_revision,
+      chosenPanel = panel;
+    try {
+      const label = format.toUpperCase();
+      const destination = await saveDialog({
+        title: `Exporter le ${label} du panneau appliqué`,
+        defaultPath: `Panneau-${String(chosenPanel).padStart(2, '0')}.${format}`,
+        filters: [{ name: label + ' de découpe', extensions: [format] }],
+      });
+      if (!destination) return;
+      const response = await perform({
+        operation: 'export_panel_' + format,
+        path,
+        panel: chosenPanel,
+        destination,
+        expected_revision,
+      });
+      if (response)
+        setMessages([
+          `${label} du panneau ${response.panel} exporté et relu : ${response.file}. ${response.findings.length ? 'Observations géométriques à examiner. ' : ''}Revue atelier à confirmer.`,
+        ]);
+    } catch (e) {
+      setError(String(e));
+    }
+  }
+  async function exportCuttingPackage() {
+    if (!data || !requireSaved() || proposal || livePreview) return;
+    if (
+      data.dossier_inputs?.quantity_state !== 'current' ||
+      (quantityDraft?.path === data.path && quantityDraft?.dirty)
+    ) {
+      setError('Enregistrez les quantités de chaque panneau avant l’export.');
+      return;
+    }
+    const path = data.path,
+      expected_revision = data.project.active_revision,
+      quantities = [...data.dossier_inputs.inputs.quantities.values];
+    try {
+      const destination = await saveDialog({
+        title: 'Exporter le dossier atelier pour revue et devis',
+        defaultPath: 'Dossier-atelier-' + Date.now() + '.zip',
+        filters: [{ name: 'Archive atelier', extensions: ['zip'] }],
+      });
+      if (!destination) return;
+      const response = await perform({
+        operation: 'export_cutting_package',
+        path,
+        destination,
+        expected_revision,
+        quantities,
+      });
+      if (response)
+        setMessages([
+          `Dossier exporté : ${response.file}. Quantités : ${response.quantities_by_panel.join(', ')}. Revue fournisseur à confirmer.`,
+        ]);
+    } catch (e) {
+      setError(String(e));
+    }
+  }
+  async function prepareBridge(center?: number[]) {
+    if (!data || !requireSaved()) return;
+    const response = await perform({
+      operation: 'suggest_bridge',
+      path: data.path,
+      panel,
+      center,
+      expected_revision: data.project.active_revision,
+    });
+    if (!response) return;
+    const p = response.parameters;
+    setCorrection('bridge');
+    setPoints((current) => ({
+      ...current,
+      x: p.start[0],
+      y: p.start[1],
+      x2: p.end[0],
+      y2: p.end[1],
+      width: p.width_mm,
+    }));
+    setLivePreview(null);
+    setFinding(null);
+    setProposal(response);
+    setShowProposal(true);
+    setCorrectionsOpen(true);
+    goStep('cutting');
+    setMessages([
+      'Pont vers la pièce la plus proche préparé. Examinez sa position et sa largeur, puis appliquez-le pour réanalyser.',
+    ]);
+  }
+  async function prepareBridges(width_mm?: number) {
+    if (!data || !requireSaved()) return;
+    const response = await perform({
+      operation: 'suggest_bridges',
+      path: data.path,
+      panel,
+      width_mm,
+      expected_revision: data.project.active_revision,
+    });
+    if (!response) return;
+    setCorrection('bridge_group');
+    setPoints((current) => ({ ...current, width: response.parameters.bridges[0].width_mm }));
+    setLivePreview(null);
+    setFinding(null);
+    setProposal(response);
+    setShowProposal(true);
+    setCorrectionsOpen(true);
+    goStep('cutting');
+    setMessages([
+      `${response.parameters.bridges.length} pont(s) préparé(s). Examinez chaque liaison et les observations avant d’appliquer le groupe.`,
+    ]);
+  }
+  async function previewCorrection() {
+    if (correction === 'bridge_group') {
+      await prepareBridges(points.width);
+      return;
+    }
+    const value = await perform({
+      operation: 'propose_correction',
+      path: data!.path,
+      panel,
+      correction,
+      parameters:
+        correction === 'simplify_contours'
+          ? { tolerance_mm: contourTolerance }
+          : {
+              start: [points.x, points.y],
+              end: [points.x2, points.y2],
+              center: [points.x, points.y],
+              width_mm: points.width,
+              radius_mm: points.radius,
+              amount_mm: points.amount,
+            },
+    });
+    if (value) {
+      setProposal(value);
+      setShowProposal(true);
+      setView('2d');
+    }
+  }
+  async function backupProject() {
+    if (!data || !requireSaved()) return;
+    try {
+      const destination = await saveDialog({
+        title: 'Sauvegarder le projet complet',
+        defaultPath: 'Acier-Corten-' + Date.now() + '.acier.zip',
+        filters: [{ name: 'Sauvegarde Acier Corten', extensions: ['zip'] }],
+      });
+      if (!destination) return;
+      const response = await perform({ operation: 'backup_project', path: data.path, destination });
+      if (response)
+        setMessages([
+          `Sauvegarde vérifiée : ${response.archive} · ${response.files} fichiers. Les états mécaniques sont conservés.`,
+        ]);
+    } catch (e) {
+      setError(String(e));
+    }
+  }
+  async function duplicateProject(name: string) {
+    if (!data || busy || !requireSaved()) return;
+    const response = await perform({
+      operation: 'duplicate_project',
+      path: data.path,
+      expected_updated_utc: data.project.updated_utc,
+      name,
+    });
+    if (response) {
+      setVariantDialog(false);
+      goStep('motif');
+      setRunChoice('');
+      setMessages([
+        'Variante indépendante créée dans la bibliothèque locale. Les calculs copiés restent liés à leurs anciens réglages ; toute modification doit être réanalysée ou recalculée.',
+      ]);
+    }
+  }
+  async function restoreProject() {
+    if (!requireSaved()) return;
+    try {
+      const archive = await open({
+        title: 'Choisir une sauvegarde complète',
+        multiple: false,
+        filters: [{ name: 'Sauvegarde Acier Corten', extensions: ['zip'] }],
+      });
+      if (typeof archive !== 'string') return;
+      const parent = await open({ directory: true, multiple: false, title: 'Dossier parent du projet restauré' });
+      if (typeof parent !== 'string') return;
+      const response = await perform({
+        operation: 'restore_project',
+        archive,
+        destination: parent + '/Acier-restaure-' + Date.now(),
+      });
+      if (response?.directory) {
+        await perform({ operation: 'open_project', path: response.directory });
+        setMessages([
+          `Copie restaurée : ${response.directory}. Les contrôles mécaniques restent ceux des calculs conservés.`,
+        ]);
+      }
+    } catch (e) {
+      setError(String(e));
+    }
+  }
+  return {
+    projectsFolder,
+    drafts,
+    preparations,
+    unreadableCreations,
+    adoptLibrary,
+    requireSaved,
+    create,
+    chooseProjectsFolder,
+    resetProjectsFolder,
+    showLibrary,
+    showProjects,
+    startMotif,
+    resumeDraft,
+    demo,
+    createGenerated,
+    openProject,
+    save,
+    abandon,
+    restoreProportions,
+    inspectImport,
+    frameImport,
+    analyze,
+    applyFraming,
+    calculate,
+    exportReview,
+    exportPanel,
+    exportCuttingPackage,
+    prepareBridge,
+    prepareBridges,
+    previewCorrection,
+    backupProject,
+    duplicateProject,
+    restoreProject,
+  };
+}
+
+export type ProjectActions = ReturnType<typeof useProjectActions>;

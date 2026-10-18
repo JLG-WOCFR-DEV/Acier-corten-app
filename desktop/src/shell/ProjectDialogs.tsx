@@ -1,0 +1,103 @@
+import { lazy, Suspense } from 'react';
+import type { CuttingSpec } from '../cuttingPrompt';
+import CuttingPromptWorkflow from '../CuttingPromptWorkflow';
+import type { ViewData } from '../plateGeometry';
+import SettingsRecovery from '../SettingsRecovery';
+import type { Data } from '../workbench/types';
+import WorkshopProfile from '../WorkshopProfile';
+const WorkshopBending = lazy(() => import('../WorkshopBending'));
+
+type ProjectDialogsProps = {
+  data: Data | null;
+  config: Data | null;
+  native: boolean;
+  busy: boolean;
+  unsaved: boolean;
+  error: string;
+  perform: (payload: Data) => Promise<Data | undefined>;
+  background: (payload: Data) => Promise<Data>;
+  workshopOpen: boolean;
+  workshopField: 'material' | 'workshop';
+  onWorkshopClose: () => void;
+  dossierBending: { path: string; view: ViewData } | null;
+  onBendingClose: () => void;
+  cuttingOpen: boolean;
+  onCuttingClose: () => void;
+  onCreateGenerated: (
+    svg: string,
+    spec: CuttingSpec,
+    prompt: string,
+    repairDisconnected?: boolean,
+    description?: string,
+  ) => Promise<boolean>;
+  onSettingsRestore: (config: Data) => void;
+};
+
+/** Dialogs and recovery that act on the open project, rendered before the workspace: workshop profile, bending, idea prompt, settings copies. */
+export function ProjectDialogs({
+  data,
+  config,
+  native,
+  busy,
+  unsaved,
+  error,
+  perform,
+  background,
+  workshopOpen,
+  workshopField,
+  onWorkshopClose,
+  dossierBending,
+  onBendingClose,
+  cuttingOpen,
+  onCuttingClose,
+  onCreateGenerated,
+  onSettingsRestore,
+}: ProjectDialogsProps) {
+  return (
+    <>
+      {data && workshopOpen && (
+        <WorkshopProfile
+          key={data.path}
+          path={data.path}
+          perform={perform}
+          error={error}
+          initialField={workshopField}
+          onClose={onWorkshopClose}
+        />
+      )}
+      {data && dossierBending && dossierBending.path === data.path && (
+        <Suspense fallback={<p role="status">Chargement du pliage…</p>}>
+          <WorkshopBending
+            data={dossierBending.view}
+            project={{ snapshot: data, native, busy, unsaved, perform }}
+            materialName={data.project.mechanical.material.name}
+            onClose={onBendingClose}
+          />
+        </Suspense>
+      )}
+      <CuttingPromptWorkflow
+        open={cuttingOpen}
+        onClose={onCuttingClose}
+        native={native}
+        busy={busy}
+        error={error}
+        settings={config?.settings}
+        path={data?.path}
+        perform={perform}
+        onCreate={onCreateGenerated}
+      />
+      {data && config && (
+        <SettingsRecovery
+          key={data.path}
+          data={data}
+          config={config}
+          unsaved={unsaved}
+          native={native}
+          busy={busy}
+          request={background}
+          onRestore={(values) => onSettingsRestore({ ...structuredClone(data.project), ...values })}
+        />
+      )}
+    </>
+  );
+}
