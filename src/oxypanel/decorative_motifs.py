@@ -50,7 +50,9 @@ def frame(x=0, top=MARGIN, bottom=MARGIN):
 
 
 def _ramures():
-    metal=[frame()]
+    # Wider top and ground borders: between two posts only they cross the span,
+    # so they carry the wind moment at 3 mm (about 65 % of the elastic limit).
+    metal=[frame(top=125,bottom=150)]
     for stem,phase in [(200,0),(450,1),(700,2)]:
         def x(y): return stem+45*sin(y/410+phase)
         metal.append(stroke([(x(y),y) for y in range(0,1801,30)],32))
@@ -63,7 +65,7 @@ def _ramures():
 
 
 def _bambou():
-    metal=[frame()]
+    metal=[frame(top=95,bottom=115)]
     for i,base in enumerate([130,340,550,770]):
         slope=[.02,-.025,.03,-.018][i]
         def x(y):return base+slope*(y-900)
@@ -75,9 +77,10 @@ def _bambou():
             metal.append(stroke([(x(y),y),end],20))
             metal.append(leaf(end[0]+side*25,end[1]-20,105,38,-38 if side>0 else 218))
     # Two bindings, as on a bamboo palisade: between two posts the wind moment
-    # crosses the panel through them, below the elastic limit at 3 mm.
+    # crosses the panel only through them and the borders (about 65 % of the
+    # elastic limit at 3 mm).
     for y in (620,1180):
-        metal.append(stroke([(0,y),(WIDTH,y)],40))
+        metal.append(stroke([(0,y),(WIDTH,y)],55))
     return unary_union(metal).intersection(box(0,0,WIDTH,HEIGHT))
 
 
