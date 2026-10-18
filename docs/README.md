@@ -1,12 +1,12 @@
 # Documentation
 
-La planification courante est la [roadmap du 14 octobre](product/ROADMAP_2026-10-14.md), fondée sur le [bilan du 14 octobre](product/BILAN_APP_2026-10-14.md). L’état de chaque tâche vit dans le [registre](product/ROADMAP_IA_EFFORT_2026-10-10.tasks.json) ; l’[état du registre](product/ETAT_REGISTRE.md) en est généré, avec le lien vers la preuve datée de chaque livraison. Après une modification du registre, régénérer le tableau avec `python scripts/registry_status.py` ; la suite rapide refuse un tableau périmé.
+La planification courante est la [roadmap du 18 octobre](product/ROADMAP_2026-10-18.md), fondée sur le [bilan du 17 octobre](product/BILAN_APP_2026-10-17.md) et son audit indépendant ; la [roadmap du 14 octobre](product/ROADMAP_2026-10-14.md) garde les règles de conduite et les jalons. L’état de chaque tâche vit dans le [registre](product/ROADMAP_IA_EFFORT_2026-10-10.tasks.json) ; l’[état du registre](product/ETAT_REGISTRE.md) en est généré, avec le lien vers la preuve datée de chaque livraison. Après une modification du registre, régénérer le tableau avec `python scripts/registry_status.py` ; la suite rapide refuse un tableau périmé.
 
 La [roadmap du 10 octobre](product/ROADMAP_IA_EFFORT_2026-10-10.md) garde les contrats, garanties et affectations IA des tâches existantes ; la [décision Effect](implementation/EFFECT_SERVICES_2026-10-10.md) définit les frontières et la version utilisées. Le [bilan du 9 octobre](product/BILAN_APP_2026-10-09.md) fournit les constats et la comparaison laser. Le [plan produit du 6 octobre](product/PLAN_CODEX_2026-10-06.md) conserve les contrats métier et l’historique ; son [ancien plan IA](product/PLAN_IA_EFFORT_CODEX_2026-10-06.md) et son [registre](product/PLAN_IA_EFFORT_CODEX_2026-10-06.tasks.json) conservent notamment les acquis du lot 0.
 
 | Besoin | Point d’entrée |
 | --- | --- |
-| État des tâches, preuves et prochaines tâches | [État du registre](product/ETAT_REGISTRE.md), [roadmap courante](product/ROADMAP_2026-10-14.md), [registre](product/ROADMAP_IA_EFFORT_2026-10-10.tasks.json) |
+| État des tâches, preuves et prochaines tâches | [État du registre](product/ETAT_REGISTRE.md), [roadmap courante](product/ROADMAP_2026-10-18.md), [registre](product/ROADMAP_IA_EFFORT_2026-10-10.tasks.json) |
 | Installation et lancement | [README du projet](../README.md), [Linux/ARM](LINUX_ARM.md), [Mac/SSH](MAC_ARM_SSH.md) |
 | Utilisation et commandes détaillées | [Guide](guide/UTILISATION.md) |
 | ChatGPT, SVG et découpe laser | [Workflow](workflows/PROMPTS_DECOUPE_LASER.md) |

@@ -34,7 +34,7 @@ Les calculs utilisent des images Docker à installer explicitement, sans téléc
 - [Prompts SVG, découpe laser et portée des contrôles](docs/workflows/PROMPTS_DECOUPE_LASER.md)
 - [Index des documents, preuves et archives](docs/README.md)
 
-**Outils → Journal de débogage** affiche les opérations, erreurs et mesures du viewport CSS. Le zoom natif propose Ctrl/⌘ + `=` / `−` ; le journal offre aussi 100 % et 200 %. Sous 800 px de hauteur CSS, les paramètres passent dans un volet. Le thème propose clair, sombre et système. Le réglage **Taille de l’interface**, de 100 à 200 %, agrandit texte et contrôles sur écran 4K et conserve le choix. L’[inspecteur de découpe et ses mesures](docs/verification/implementation-i307-2026-10-11/README.md) utilisent les services Effect ; la [roadmap courante](docs/product/ROADMAP_2026-10-14.md) fixe l’ordre des tâches restantes.
+**Outils → Journal de débogage** affiche les opérations, erreurs et mesures du viewport CSS. Le zoom natif propose Ctrl/⌘ + `=` / `−` ; le journal offre aussi 100 % et 200 %. Sous 800 px de hauteur CSS, les paramètres passent dans un volet. Le thème propose clair, sombre et système. Le réglage **Taille de l’interface**, de 100 à 200 %, agrandit texte et contrôles sur écran 4K et conserve le choix. L’[inspecteur de découpe et ses mesures](docs/verification/implementation-i307-2026-10-11/README.md) utilisent les services Effect ; la [roadmap courante](docs/product/ROADMAP_2026-10-18.md) fixe l’ordre des tâches restantes.
 
 ## Vérifier les changements
 
@@ -52,7 +52,8 @@ npm --prefix desktop run build
 ## Plan et état de livraison
 
 - **[État du registre](docs/product/ETAT_REGISTRE.md)** : statut, porte de recette et preuve de chaque tâche, généré depuis le [registre](docs/product/ROADMAP_IA_EFFORT_2026-10-10.tasks.json)
-- **[Roadmap du 14 octobre](docs/product/ROADMAP_2026-10-14.md)** : ordre et règles de conduite courants, issus du [bilan du 14 octobre](docs/product/BILAN_APP_2026-10-14.md)
+- **[Roadmap du 18 octobre](docs/product/ROADMAP_2026-10-18.md)** : ordre courant, issu du [bilan du 17 octobre](docs/product/BILAN_APP_2026-10-17.md) et de son audit indépendant
+- [Roadmap du 14 octobre](docs/product/ROADMAP_2026-10-14.md) : règles de conduite et jalons, issus du [bilan du 14 octobre](docs/product/BILAN_APP_2026-10-14.md)
 - [Roadmap IA et effort du 10 octobre](docs/product/ROADMAP_IA_EFFORT_2026-10-10.md) : contrats, garanties et affectations des tâches existantes
 - [Bilan de l’app et concurrence laser](docs/product/BILAN_APP_2026-10-09.md)
 - [Contrats produit et historique du 6 octobre](docs/product/PLAN_CODEX_2026-10-06.md)
