@@ -107,12 +107,13 @@ def _rule(key, settings_value, brief_value, workshop, thickness, process):
             "thickness_term_mm": term}
 
 
-def analysis_rules(settings, workshop=None, brief=None):
+def analysis_rules(settings, workshop=None, brief=None, material=None):
     """Seuils d'analyse : mesures du profil atelier, sinon brief, sinon réglages.
 
     `workshop` est un profil validé (`workshop_profile.describe()["profile"]`),
     `brief` la spécification du brief de découpe. Chaque seuil vaut
-    max(valeur absolue, k × épaisseur) selon le procédé.
+    max(valeur absolue, k × épaisseur) selon le procédé. `material` (Material du
+    projet) accompagne les seuils jusqu'aux indicateurs de tenue, qui la citent.
     """
     process = brief["process"] if brief else "to_confirm"
     t = settings.thickness_mm
@@ -127,7 +128,7 @@ def analysis_rules(settings, workshop=None, brief=None):
         thicknesses = {"minimum_mm": float(measured["minimum"]), "maximum_mm": float(measured["maximum"]),
                        "source": "workshop_profile", "status": workshop["rules"]["thicknesses"]["status"]}
     return {"process": process, "thickness_mm": t, "bridges": bridges, "holes": holes, "borders": borders,
-            "thicknesses": thicknesses}
+            "thicknesses": thicknesses, "material": material.to_dict() if material is not None else None}
 
 
 def _cites(rule):
@@ -301,8 +302,12 @@ def _thin_metal(parts, core, rule):
     return out
 
 
-def analyze(geometry, settings, rules=None):
+def analyze(geometry, settings, rules=None, material=None):
+    """Constats et métriques d'un panneau. La matière vient de `material`, sinon des seuils
+    (`rules["material"]`), sinon des défauts provisoires des indicateurs de tenue."""
     rules = rules or analysis_rules(settings)
+    if material is None:
+        material = rules.get("material")
     bridge, cutout, border = rules["bridges"], rules["holes"], rules["borders"]
     parts = polygons(geometry)
     findings = []
@@ -344,8 +349,11 @@ def analyze(geometry, settings, rules=None):
         findings.extend(_thin_metal(parts, erosion, bridge))
     # Planéité et rigidité : indicateurs rapides, voir flatness.py.
     from .flatness import flatness
-    flat, flat_findings = flatness(geometry, settings, thin_metal_mm=bridge["threshold_mm"]) if parts else (None, [])
+    flat, flat_findings = (flatness(geometry, settings, thin_metal_mm=bridge["threshold_mm"], material=material)
+                           if parts else (None, []))
     findings.extend(flat_findings)
+    # Une seule densité, donc un seul chiffre de masse, pour le rapport et les indicateurs.
+    density_kg_m3 = flat["density_kg_m3"] if flat else settings.density_kg_m3
     area = geometry.area
     gross = settings.panel_width_mm * settings.panel_height_mm
     center = list(geometry.centroid.coords[0]) if area else None
@@ -362,7 +370,7 @@ def analyze(geometry, settings, rules=None):
         "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
         "mechanical_status": "not_evaluated",
         "metrics": {"metal_area_mm2": area, "open_area_percent": 100*(1-area/gross),
-            "mass_kg": area * settings.thickness_mm * settings.density_kg_m3 * 1e-9,
+            "mass_kg": area * settings.thickness_mm * density_kg_m3 * 1e-9,
             "centroid_mm": center, "cut_length_mm": geometry.boundary.length,
             "metal_components": len(parts), "holes": len(cutouts),
             "closed_cut_contours": len(parts)+len(cutouts), "flatness": flat},
@@ -374,5 +382,6 @@ def analyze(geometry, settings, rules=None):
             "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
             "Masse hors cadre, retours, poteaux et fixations.",
             "Flèche et contrainte au vent : poutre entre deux appuis, vent de référence 0,6 kN/m², "
-            "sans coefficient de sécurité ni effet de plaque ; à confirmer par un calcul pour le site.",
+            "sans coefficient de sécurité ni effet de plaque ; à confirmer par un calcul pour le site."
+            + (f" Limite élastique : {flat['yield_source_text']}." if flat else ""),
             "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."]}

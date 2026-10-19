@@ -169,3 +169,20 @@ def test_a_confirmed_profile_stays_cited_when_the_thickness_factor_governs():
     assert result['limitations'][0].startswith("Seuils du profil atelier confirmé ; facteurs d'épaisseur provisoires")
     thin = analyze(gap, Settings(thickness_mm=1.5), analysis_rules(Settings(thickness_mm=1.5), workshop=confirmed))
     assert thin['limitations'][0] == 'Seuils du profil atelier confirmé, sans accord de fabrication.'
+
+
+def test_project_analysis_uses_and_cites_the_project_material(project):
+    from oxypanel import projects
+    state = projects.snapshot(project)['project']
+    # A new project declares no yield strength: the stress is published, compared to nothing.
+    before = analyze_project_geometry(project, PLATE, Settings())['metrics']['flatness']
+    assert (before['yield_source'], before['yield_MPa']) == ('missing_from_project_material', None)
+    strength = dict(yield_strength_MPa=235.0, yield_strength_source='Certificat fictif 3.1, essai', yield_thickness_min_mm=2.0,
+                    yield_thickness_max_mm=6.0)
+    mechanical = {**state['mechanical'], 'material': {**state['mechanical']['material'], **strength}}
+    projects.configure(project, state['settings'], mechanical, state['raster'])
+    result = analyze_project_geometry(project, PLATE, Settings())
+    assert result['rules']['material']['yield_strength_MPa'] == 235
+    flat = result['metrics']['flatness']
+    assert (flat['yield_source'], flat['yield_MPa'], flat['yield_source_text']) == (
+        'project_material', 235, 'Certificat fictif 3.1, essai')

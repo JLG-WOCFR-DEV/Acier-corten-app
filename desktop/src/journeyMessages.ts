@@ -47,6 +47,11 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'Le profil atelier ne couvre pas cette épaisseur.',
     next: 'Choisissez une épaisseur du profil ou faites-le compléter.',
   },
+  MATERIAL_THICKNESS_OUTSIDE_SOURCE: {
+    title: 'Épaisseur hors source matière',
+    explanation: 'La limite élastique de la matière n’est donnée que pour une autre plage d’épaisseurs.',
+    next: 'Choisissez une épaisseur couverte ou complétez la matière avec sa source.',
+  },
   EROSION_DISCONNECTION: {
     title: 'Pont à vérifier',
     explanation: 'Une liaison peut être trop étroite.',

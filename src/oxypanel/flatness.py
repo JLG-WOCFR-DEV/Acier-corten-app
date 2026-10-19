@@ -25,8 +25,10 @@ import numpy as np
 import shapely
 
 from .geometry import finding, polygons
+from .mechanical_case import Material, strict
 
-# Valeurs par défaut explicites, toutes provisoires et citées comme telles.
+# Valeurs par défaut explicites, toutes provisoires et citées comme telles. La matière du
+# projet, quand elle est fournie, remplace le module, la limite élastique et la densité.
 DEFAULTS = {
     "window_mm": 150.0,
     "wind_pressure_kN_m2": 0.6,
@@ -51,6 +53,10 @@ DEFAULTS = {
 }
 MAX_CELLS = 400_000
 CONTACT_MM = 0.5
+YIELD_SOURCES = {
+    "provisional_default": "S355J2W (EN 10025-5, t ≤ 16 mm) : valeur provisoire par défaut, pas celle du projet",
+    "missing_from_project_material": "Limite élastique non renseignée dans la matière du projet",
+}
 
 
 def _grid(width, height, window):
@@ -165,6 +171,7 @@ def cantilevers(geometry, thickness_mm, force_N, yield_MPa, width_mm, below_mm):
 
     The stress uses the width of the attachment, so a tapered tip is not judged by
     its narrow end. Parts thinner than `below_mm` are already reported as thin metal.
+    Without a yield strength (`yield_MPa` None) the ratio is None.
     """
     from .geometry import _length
 
@@ -183,7 +190,8 @@ def cantilevers(geometry, thickness_mm, force_N, yield_MPa, width_mm, below_mm):
             continue
         stress = 6 * force_N * length / (root * thickness_mm ** 2)
         found.append({"position": part.representative_point().coords[0], "length_mm": length,
-                      "root_width_mm": root, "stress_MPa": stress, "yield_ratio": stress / yield_MPa})
+                      "root_width_mm": root, "stress_MPa": stress,
+                      "yield_ratio": stress / yield_MPa if yield_MPa else None})
     return found
 
 
@@ -206,12 +214,24 @@ def beam(metal_height_mm, span_mm, loaded_width_mm, thickness_mm, pressure_MPa, 
     return deflection, float(stress[worst]), float(x[worst])
 
 
-def flatness(geometry, settings, options=None, thin_metal_mm=0.0):
+def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None):
     """Indicateurs et constats ; `options` remplace des valeurs de DEFAULTS.
 
-    `thin_metal_mm` : largeur sous laquelle une partie est déjà signalée comme métal fin."""
+    `thin_metal_mm` : largeur sous laquelle une partie est déjà signalée comme métal fin.
+    `material` : matière du projet (Material ou son dictionnaire). Son module, sa densité et
+    sa limite élastique remplacent les défauts provisoires ; sans limite élastique, la
+    contrainte reste publiée mais n'est comparée à rien."""
     o = {**DEFAULTS, **(options or {})}
     width, height, t = settings.panel_width_mm, settings.panel_height_mm, settings.thickness_mm
+    density_kg_m3 = settings.density_kg_m3
+    if material is not None:
+        material = material if isinstance(material, Material) else strict(Material, material)
+        o["E_MPa"], o["yield_MPa"], density_kg_m3 = material.E_MPa, material.yield_strength_MPa, material.density_kg_m3
+        yield_source = "project_material" if material.yield_strength_MPa is not None else "missing_from_project_material"
+    else:
+        yield_source = "provisional_default"
+    yield_MPa = o["yield_MPa"]
+    yield_text = material.yield_strength_source if yield_source == "project_material" else YIELD_SOURCES[yield_source]
     dx, dy, nx, ny = _grid(width, height, o["window_mm"])
     mask = metal_mask(geometry, dx, dy, nx, ny)
     size = max(1, round(o["window_mm"] / max(dx, dy)))
@@ -246,15 +266,24 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0):
         return {"label": label, "span_mm": span, "deflection_mm": deflection if finite else None,
                 "deflection_limit_mm": span / o["deflection_ratio"],
                 "max_stress_MPa": stress if finite else None, "critical_mm": critical,
-                "yield_ratio": stress / o["yield_MPa"] if finite else None,
+                "yield_ratio": stress / yield_MPa if finite and yield_MPa else None,
                 "all_metal_max_stress_MPa": upper[1] if math.isfinite(upper[1]) else None}
 
     supports = {"vertical_edges": case("deux bords verticaux (poteaux)", width, posts, posts_all),
                 "horizontal_edges": case("bords haut et bas (rails)", height, rails, rails_all)}
-    held = cantilevers(geometry, t, o["hand_force_N"], o["yield_MPa"], o["cantilever_width_mm"], thin_metal_mm)
-    mass = geometry.area * t * settings.density_kg_m3 * 1e-9
+    held = cantilevers(geometry, t, o["hand_force_N"], yield_MPa, o["cantilever_width_mm"], thin_metal_mm)
+    mass = geometry.area * t * density_kg_m3 * 1e-9
     source = {"rule_source": "default", "rule_status": "provisional"}
+    # Matière d'essai (qualification « experimental ») : sa limite élastique reste provisoire.
+    strength = {"rule_source": "project_material" if yield_source == "project_material" else "default",
+                "rule_status": "provisional", "yield_source": yield_source}
     findings = []
+    if (yield_source == "project_material"
+            and not material.yield_thickness_min_mm <= t <= material.yield_thickness_max_mm):
+        findings.append(finding("MATERIAL_THICKNESS_OUTSIDE_SOURCE", "warning",
+            "Épaisseur du projet hors de la plage où la limite élastique de la matière est donnée.",
+            thickness_mm=t, minimum_mm=material.yield_thickness_min_mm, maximum_mm=material.yield_thickness_max_mm,
+            yield_strength_source=yield_text, rule_source="project_material", rule_status="provisional"))
     if density.max() > density_limit:
         findings.append(finding("CUT_DENSITY", "warning",
             "Découpes très denses pour cette épaisseur : risque de voile thermique à la découpe.",
@@ -263,21 +292,24 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0):
     # Seuls les poteaux, montage le plus courant, produisent un constat ; la flèche
     # et l'autre appui restent des indicateurs. Dépasser la limite élastique, c'est
     # garder une déformation après la rafale : le panneau reste plié.
+    # Sans limite élastique, seule une section sans métal porteur reste un constat :
+    # une contrainte non bornée dépasse toute limite.
     posts_case = supports["vertical_edges"]
-    if posts_case["yield_ratio"] is None or posts_case["yield_ratio"] > 1:
+    unbounded = posts_case["max_stress_MPa"] is None
+    if unbounded or (posts_case["yield_ratio"] or 0) > 1:
         findings.append(finding("WIND_YIELD", "warning",
             "Sous le vent de référence, entre deux poteaux, la flexion dépasse la limite élastique : "
             "le panneau resterait déformé. Réduire l'ajour de cette bande, épaissir ou ajouter des appuis.",
             (posts_case["critical_mm"], height / 2), max_stress_MPa=posts_case["max_stress_MPa"],
-            yield_MPa=o["yield_MPa"], deflection_mm=posts_case["deflection_mm"],
-            wind_pressure_kN_m2=o["wind_pressure_kN_m2"], **source))
+            yield_MPa=yield_MPa, deflection_mm=posts_case["deflection_mm"],
+            wind_pressure_kN_m2=o["wind_pressure_kN_m2"], **strength))
     for item in held:
-        if item["yield_ratio"] > 1:
+        if (item["yield_ratio"] or 0) > 1:
             findings.append(finding("CANTILEVER", "warning",
                 "Partie tenue d'un seul côté : une poussée de la main en bout la plierait. "
                 "Élargir sa base, la raccourcir ou la relier au reste de la pièce.",
                 item["position"], length_mm=item["length_mm"], root_width_mm=item["root_width_mm"],
-                stress_MPa=item["stress_MPa"], force_N=o["hand_force_N"], yield_MPa=o["yield_MPa"], **source))
+                stress_MPa=item["stress_MPa"], force_N=o["hand_force_N"], yield_MPa=yield_MPa, **strength))
     metrics = {
         "window_mm": size * max(dx, dy),
         "raster_step_mm": max(dx, dy),
@@ -290,12 +322,18 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0):
         "cut_density_limit_m_per_m2": density_limit,
         "wind_pressure_kN_m2": o["wind_pressure_kN_m2"],
         "deflection_ratio": o["deflection_ratio"],
-        "yield_MPa": o["yield_MPa"],
+        "yield_MPa": yield_MPa,
+        "yield_source": yield_source,
+        "yield_source_text": yield_text,
+        "E_MPa": o["E_MPa"],
+        "density_kg_m3": density_kg_m3,
+        "material_name": material.name if material is not None else None,
         "safety_factor": None,
         "supports": supports,
         "load_path_min_mm": width * o["load_path_fraction"],
         "cantilevers": len(held),
-        "max_cantilever_yield_ratio": max((item["yield_ratio"] for item in held), default=None),
+        "max_cantilever_yield_ratio": max((item["yield_ratio"] for item in held if item["yield_ratio"] is not None),
+                                          default=None),
         "hand_force_N": o["hand_force_N"],
         "mass_kg": mass,
         "handling": "two_people" if mass > o["handling_kg"] else "one_person",

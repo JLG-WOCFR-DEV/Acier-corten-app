@@ -214,6 +214,13 @@ def load(root):
     return root, payload
 
 
+def project_material(root):
+    """Matière déclarée du projet pour l'analyse ; None hors d'un dossier de projet (défauts provisoires)."""
+    if not (Path(root) / 'project.json').exists():
+        return None
+    return strict(Material, load(root)[1]['mechanical']['material'])
+
+
 def _install_copy(root, source_path, reason):
     state, payload = _read_state(root, source_path)
     if state == 'future':

@@ -1,12 +1,14 @@
 import json
 import time
+from dataclasses import asdict
 
 import pytest
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 from oxypanel.flatness import DEFAULTS, _edges, flatness, sections
-from oxypanel.geometry import analyze
+from oxypanel.geometry import analysis_rules, analyze
+from oxypanel.mechanical_case import Material, grade_yield
 from oxypanel.model import Settings
 
 PLATE = box(0, 0, 900, 1800)
@@ -155,3 +157,78 @@ def test_exact_sections_stay_fast_on_a_dense_grid():
     assert time.perf_counter() - started < 1
     # Sections through the holes still find metal running continuously across the span.
     assert crossed.min() < 1000 and (carried > 0).all() and (carried <= crossed + 1e-9).all()
+
+
+STEMS = PLATE.difference(box(45, 45, 855, 1755)).union(unary_union([box(x, 45, x + 10, 1755) for x in range(75, 830, 60)]))
+
+
+def material(**changes):
+    strength = {key: value for key, value in grade_yield("S355J2W", 3).items() if key != "grade"}
+    return Material(name="Corten du projet", **{**strength, **changes})
+
+
+def test_the_project_yield_strength_replaces_the_provisional_default():
+    # Audit D8: one material for the whole analysis.
+    default, _ = flatness(STEMS, Settings())
+    assert (default["yield_source"], default["yield_MPa"]) == ("provisional_default", 355)
+    assert "provisoire" in default["yield_source_text"]
+    project, findings = flatness(STEMS, Settings(), material=material(yield_strength_MPa=235.0))
+    ratio = project["supports"]["vertical_edges"]["yield_ratio"] / default["supports"]["vertical_edges"]["yield_ratio"]
+    assert ratio == pytest.approx(355 / 235) and round(ratio, 2) == 1.51
+    assert (project["yield_source"], project["yield_MPa"]) == ("project_material", 235)
+    assert project["yield_source_text"].startswith("EN 10025-5:2019, S355J2W")
+    [wind] = [f for f in findings if f["code"] == "WIND_YIELD"]
+    assert (wind["evidence"]["yield_MPa"], wind["evidence"]["rule_source"]) == (235, "project_material")
+
+
+def test_without_a_yield_strength_the_stress_is_shown_but_judged_against_nothing():
+    bare = Material(name="Acier sans limite")
+    metrics, findings = flatness(STEMS, Settings(), material=bare)
+    posts = metrics["supports"]["vertical_edges"]
+    assert posts["max_stress_MPa"] > 355 and posts["yield_ratio"] is None
+    assert metrics["yield_source"] == "missing_from_project_material" and metrics["yield_MPa"] is None
+    assert metrics["yield_source_text"] == "Limite élastique non renseignée dans la matière du projet"
+    tongue = PLATE.difference(box(100, 100, 800, 1700)).union(box(444, 100, 456, 500))
+    report = analyze(tongue, Settings(), material=bare)
+    assert not codes(findings) & {"WIND_YIELD", "CANTILEVER"}
+    assert not codes(report["findings"]) & {"WIND_YIELD", "CANTILEVER"}
+    assert report["metrics"]["flatness"]["cantilevers"] == 1
+    # A section without any carrying metal exceeds every limit, known or not.
+    split = box(0, 0, 440, 1800).union(box(460, 0, 900, 1800))
+    assert "WIND_YIELD" in codes(flatness(split, Settings(), material=bare)[1])
+
+
+def test_a_thickness_outside_the_yield_source_is_reported():
+    _, inside = flatness(PLATE, Settings(thickness_mm=3), material=material())
+    assert "MATERIAL_THICKNESS_OUTSIDE_SOURCE" not in codes(inside)
+    _, outside = flatness(PLATE, Settings(thickness_mm=20), material=material())
+    [row] = [f for f in outside if f["code"] == "MATERIAL_THICKNESS_OUTSIDE_SOURCE"]
+    assert row["severity"] == "warning"
+    assert (row["evidence"]["minimum_mm"], row["evidence"]["maximum_mm"], row["evidence"]["thickness_mm"]) == (0.5, 16, 20)
+
+
+def test_project_density_and_modulus_feed_the_mass_and_the_beam():
+    light = material(density_kg_m3=7000.0, E_MPa=190000.0)
+    settings = Settings(thickness_mm=3)  # settings keep 7850 kg/m³: the material decides
+    report = analyze(STEMS, settings, analysis_rules(settings, material=light))
+    flat = report["metrics"]["flatness"]
+    assert report["rules"]["material"]["density_kg_m3"] == 7000
+    assert report["metrics"]["mass_kg"] == flat["mass_kg"] == pytest.approx(STEMS.area * 3 * 7000e-9)
+    default, _ = flatness(STEMS, settings)
+    deflection = flat["supports"]["vertical_edges"]["deflection_mm"] / default["supports"]["vertical_edges"]["deflection_mm"]
+    assert deflection == pytest.approx(210000 / 190000)
+    assert (flat["E_MPa"], flat["density_kg_m3"], flat["material_name"]) == (190000, 7000, "Corten du projet")
+    assert "Limite élastique : EN 10025-5:2019" in report["limitations"][3]
+
+
+def test_grade_catalogue_cites_its_standard_per_thickness_band():
+    assert grade_yield("S355J2W", 3)["yield_strength_MPa"] == 355
+    band = grade_yield("S355J2W", 20)
+    assert (band["yield_strength_MPa"], band["yield_thickness_min_mm"], band["yield_thickness_max_mm"]) == (345, 16, 40)
+    assert "16 < t ≤ 40 mm" in band["yield_strength_source"] and "certificat" in band["yield_strength_source"]
+    assert grade_yield("S235JR", 3)["yield_strength_source"].startswith("EN 10025-2:2019, S235JR")
+    assert grade_yield("S355J2WP", 13) is None
+    chosen = Material(name="Corten", **grade_yield("S355J2W", 3))
+    assert chosen.grade == "S355J2W" and chosen.to_dict()["grade"] == "S355J2W"
+    # The grade stays out of the digests of cases and frozen dossiers.
+    assert "grade" not in asdict(chosen) and "grade" not in Material().to_dict()

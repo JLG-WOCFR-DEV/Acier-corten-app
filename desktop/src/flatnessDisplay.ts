@@ -24,24 +24,40 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
   const posts = (flat.supports as { vertical_edges?: Support } | undefined)?.vertical_edges;
   const wind = finite(flat.wind_pressure_kN_m2) ? fr(flat.wind_pressure_kN_m2, 2) : '—';
   if (posts) {
-    if (finite(posts.max_stress_MPa) && finite(posts.yield_ratio) && finite(posts.deflection_mm)) {
-      const span = finite(posts.span_mm) ? posts.span_mm : NaN;
-      rows.push({
-        label: 'Vent entre deux poteaux',
-        value: `${fr(Math.round(posts.yield_ratio * 100))} % de la limite élastique`,
-        detail:
-          `Vent de référence ${wind} kN/m², sans coefficient de sécurité : contrainte ${fr(posts.max_stress_MPa)} MPa ` +
-          `dans le métal continu entre les poteaux` +
-          (finite(posts.all_metal_max_stress_MPa)
-            ? ` (${fr(posts.all_metal_max_stress_MPa)} MPa si tout le métal portait)`
-            : '') +
-          `, flèche ${fr(posts.deflection_mm, 1)} mm` +
-          (Number.isFinite(span) && posts.deflection_mm > 0 ? ` (portée / ${fr(span / posts.deflection_mm)}).` : '.') +
-          (posts.yield_ratio > WIND_MARGIN && posts.yield_ratio <= 1
-            ? ' Marge faible : un coefficient de 1,5 la dépasserait.'
-            : ''),
-        alert: posts.yield_ratio > WIND_MARGIN,
-      });
+    const span = finite(posts.span_mm) ? posts.span_mm : NaN;
+    // Older analyses carry no source: their limit was the provisional default.
+    const source = typeof flat.yield_source === 'string' ? flat.yield_source : 'provisional_default';
+    const sourceText =
+      typeof flat.yield_source_text === 'string' ? ` Limite élastique : ${flat.yield_source_text}.` : '';
+    if (finite(posts.max_stress_MPa) && finite(posts.deflection_mm)) {
+      const load =
+        `Vent de référence ${wind} kN/m², sans coefficient de sécurité : contrainte ${fr(posts.max_stress_MPa)} MPa ` +
+        `dans le métal continu entre les poteaux` +
+        (finite(posts.all_metal_max_stress_MPa)
+          ? ` (${fr(posts.all_metal_max_stress_MPa)} MPa si tout le métal portait)`
+          : '') +
+        `, flèche ${fr(posts.deflection_mm, 1)} mm` +
+        (Number.isFinite(span) && posts.deflection_mm > 0 ? ` (portée / ${fr(span / posts.deflection_mm)}).` : '.');
+      if (source !== 'missing_from_project_material' && finite(posts.yield_ratio)) {
+        rows.push({
+          label: 'Vent entre deux poteaux',
+          value: `${fr(Math.round(posts.yield_ratio * 100))} % de la limite élastique`,
+          detail:
+            load +
+            (posts.yield_ratio > WIND_MARGIN && posts.yield_ratio <= 1
+              ? ' Marge faible : un coefficient de 1,5 la dépasserait.'
+              : '') +
+            sourceText,
+          alert: posts.yield_ratio > WIND_MARGIN,
+        });
+      } else {
+        rows.push({
+          label: 'Vent entre deux poteaux',
+          value: `${fr(posts.max_stress_MPa)} MPa`,
+          detail: `${load} Limite élastique non renseignée dans la matière du projet : contrainte comparée à aucune limite.`,
+          alert: false,
+        });
+      }
     } else {
       rows.push({
         label: 'Vent entre deux poteaux',
