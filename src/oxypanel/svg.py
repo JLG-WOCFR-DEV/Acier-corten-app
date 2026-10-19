@@ -43,10 +43,12 @@ def transform(text):
             a,b,c,d,e,f = v
             m = np.array([[a,c,e],[b,d,f],[0,0,1.]])
         elif name == "rotate" and len(v) in (1, 3):
-            a = math.radians(v[0]); c,s = math.cos(a), math.sin(a)
+            a = math.radians(v[0])
+            c,s = math.cos(a), math.sin(a)
             m[:2,:2] = [[c,-s],[s,c]]
             if len(v) == 3:
-                center = np.array(v[1:]); m[:2,2] = center - m[:2,:2] @ center
+                center = np.array(v[1:])
+                m[:2,2] = center - m[:2,:2] @ center
         else:
             raise InputError(f"Transformation non prise en charge : {name}")
         result = result @ m
@@ -133,7 +135,8 @@ def shape(element, tolerance, fill_rule):
         pts = numbers(element.get("points",""))
         if len(pts) < 6 or len(pts)%2:
             raise InputError("Polygone incomplet.")
-        ring = list(zip(pts[::2],pts[1::2])); ring.append(ring[0])
+        ring = list(zip(pts[::2],pts[1::2]))
+        ring.append(ring[0])
         return rings_to_region([ring], fill_rule)
     if tag == "path":
         try:

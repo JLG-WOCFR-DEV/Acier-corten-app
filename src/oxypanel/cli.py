@@ -94,7 +94,8 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
         from .cutting_workflow import project_rules
         rules = project_rules(source_root, settings)
     for i,g in enumerate(pieces,1):
-        panel = analyze(g,settings,rules); panel["index"] = i
+        panel = analyze(g,settings,rules)
+        panel["index"] = i
         base = out/f"panel-{i:02d}"
         preview = write_svg(base.with_suffix(".svg"),g,settings.panel_width_mm,settings.panel_height_mm)
         previews.append(preview)
@@ -147,19 +148,28 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Acier-corten-app : contrôle expérimental, sans certification ni accord atelier.")
     sub = parser.add_subparsers(dest="command",required=True)
     p = sub.add_parser("analyze")
-    p.add_argument("source"); p.add_argument("--out",required=True)
-    p.add_argument("--width",type=float,default=900); p.add_argument("--height",type=float,default=1800)
-    p.add_argument("--panels",type=int,default=1); p.add_argument("--gap",type=float,default=30)
-    p.add_argument("--thickness",type=float,default=3); p.add_argument("--tolerance",type=float,default=.15)
-    p.add_argument("--ligament-alert",type=float,default=8); p.add_argument("--hole-alert",type=float,default=3)
-    p.add_argument("--threshold",type=int,default=128); p.add_argument("--invert",action="store_true")
+    p.add_argument("source")
+    p.add_argument("--out",required=True)
+    p.add_argument("--width",type=float,default=900)
+    p.add_argument("--height",type=float,default=1800)
+    p.add_argument("--panels",type=int,default=1)
+    p.add_argument("--gap",type=float,default=30)
+    p.add_argument("--thickness",type=float,default=3)
+    p.add_argument("--tolerance",type=float,default=.15)
+    p.add_argument("--ligament-alert",type=float,default=8)
+    p.add_argument("--hole-alert",type=float,default=3)
+    p.add_argument("--threshold",type=int,default=128)
+    p.add_argument("--invert",action="store_true")
     p.add_argument('--dust-area-mm2', type=float)
     p.add_argument('--smoothing-mm', type=float)
     p.add_argument('--simplify-mm', type=float)
-    p.add_argument("--mesh",action="store_true"); p.add_argument("--mesh-size",type=float,default=40)
+    p.add_argument("--mesh",action="store_true")
+    p.add_argument("--mesh-size",type=float,default=40)
     deck = sub.add_parser("solver-decks")
-    deck.add_argument("mesh"); deck.add_argument("--out",required=True)
-    deck.add_argument("--thickness",type=float,default=3); deck.add_argument("--pressure",type=float,default=.0000001)
+    deck.add_argument("mesh")
+    deck.add_argument("--out",required=True)
+    deck.add_argument("--thickness",type=float,default=3)
+    deck.add_argument("--pressure",type=float,default=.0000001)
     sub.add_parser('doctor')
     review = sub.add_parser('review-inspect')
     review.add_argument('--package', required=True)
@@ -204,12 +214,16 @@ def main(argv=None):
     exported.add_argument('--study', required=True)
     exported.add_argument('--out', required=True)
     packet = sub.add_parser('mechanical-pack')
-    packet.add_argument('--case', required=True); packet.add_argument('--out', required=True)
+    packet.add_argument('--case', required=True)
+    packet.add_argument('--out', required=True)
     remote = sub.add_parser('remote-submit')
-    remote.add_argument('--case', required=True); remote.add_argument('--connection', required=True)
-    remote.add_argument('--solver', choices=('aster','calculix'), required=True); remote.add_argument('--out', required=True)
+    remote.add_argument('--case', required=True)
+    remote.add_argument('--connection', required=True)
+    remote.add_argument('--solver', choices=('aster','calculix'), required=True)
+    remote.add_argument('--out', required=True)
     for name in ('remote-status','remote-fetch'):
-        remote = sub.add_parser(name);remote.add_argument('folder')
+        remote = sub.add_parser(name)
+        remote.add_argument('folder')
     args = parser.parse_args(argv)
     try:
         if args.command == 'doctor':
@@ -232,9 +246,12 @@ def main(argv=None):
             result = inspect_backup(args.archive)
         elif args.command in ('installation-list','installation-activate','installation-recover'):
             from .releases import listing, activate, recover
-            if args.command=='installation-list':result=listing(args.prefix)
-            elif args.command=='installation-recover':result=recover(args.prefix)
-            else:result=activate(args.prefix,args.release)
+            if args.command=='installation-list':
+                result=listing(args.prefix)
+            elif args.command=='installation-recover':
+                result=recover(args.prefix)
+            else:
+                result=activate(args.prefix,args.release)
         elif args.command == 'mechanical-pack':
             from .transport import pack_case
             result = pack_case(args.case,args.out)
