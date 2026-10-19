@@ -5,11 +5,12 @@ import pytest
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from oxypanel.flatness import DEFAULTS, flatness
+from oxypanel.flatness import DEFAULTS, _edges, flatness, sections
 from oxypanel.geometry import analyze
 from oxypanel.model import Settings
 
 PLATE = box(0, 0, 900, 1800)
+SQUARE = Settings(panel_width_mm=2000, panel_height_mm=2000, thickness_mm=3)
 
 
 def codes(findings):
@@ -24,8 +25,8 @@ def test_solid_plate_matches_the_closed_form_beam():
     expected_deflection = 5 * q * 900**4 / (384 * DEFAULTS["E_MPa"] * inertia)
     expected_stress = q * 900**2 / 8 / (1800 * 3**2 / 6)
     posts = metrics["supports"]["vertical_edges"]
-    assert posts["deflection_mm"] == pytest.approx(expected_deflection, rel=0.01)
-    assert posts["max_stress_MPa"] == pytest.approx(expected_stress, rel=0.01)
+    assert posts["deflection_mm"] == pytest.approx(expected_deflection, rel=1e-3)
+    assert posts["max_stress_MPa"] == pytest.approx(expected_stress, rel=1e-3)
     assert posts["critical_mm"] == pytest.approx(450, abs=5)
     assert metrics["max_local_open_percent"] == pytest.approx(0, abs=1e-9)
     assert findings == []
@@ -116,3 +117,41 @@ def test_tapered_leaf_tips_are_not_cantilever_alarms():
                          [Polygon([(450, 45), (520, 300), (450, 400), (380, 300)])])
     _, findings = flatness(leaves, Settings(), thin_metal_mm=8)
     assert "CANTILEVER" not in codes(findings)
+
+
+@pytest.mark.parametrize("y0", [1000.1, 1001.0])
+def test_a_bridge_thinner_than_the_raster_step_keeps_its_exact_section(y0):
+    # Audit D6: at 2 × 2 m the raster step is 3.16 mm, and a 3 mm bridge between two of its
+    # rows used to read as a section without metal. Sections are now measured on the contours.
+    halves = unary_union([box(0, 0, 990, 2000), box(1010, 0, 2000, 2000), box(985, y0, 1015, y0 + 3)])
+    metrics, findings = flatness(halves, SQUARE)
+    assert metrics["raster_step_mm"] > 3 and metrics["section_samples"] == 360
+    posts = metrics["supports"]["vertical_edges"]
+    q = DEFAULTS["wind_pressure_kN_m2"] * 1e-3 * 2000
+    assert posts["max_stress_MPa"] == pytest.approx(q * 1000 * 1000 / 2 * 6 / (3**2 * 3), rel=1e-3)
+    assert 990 < posts["critical_mm"] < 1010
+    # The 3 mm bridge really yields: the finding is bounded, not the "no metal" case.
+    [wind] = [f for f in findings if f["code"] == "WIND_YIELD"]
+    assert wind["evidence"]["max_stress_MPa"] == pytest.approx(posts["max_stress_MPa"])
+
+
+def test_a_bridge_across_the_other_span_raises_no_false_wind_alarm():
+    halves = unary_union([box(0, 0, 2000, 990), box(0, 1010, 2000, 2000), box(1000.1, 985, 1003.1, 1015)])
+    report = analyze(halves, SQUARE)
+    flat = report["metrics"]["flatness"]
+    assert flat["supports"]["vertical_edges"]["yield_ratio"] < 1
+    assert flat["supports"]["horizontal_edges"]["yield_ratio"] is not None
+    assert codes(report["findings"]) == {"EROSION_DISCONNECTION", "THIN_METAL"}
+
+
+def test_exact_sections_stay_fast_on_a_dense_grid():
+    holes = unary_union([Point(15 + i * 15.2, 15 + j * 15.2).buffer(5) for i in range(57) for j in range(117)])
+    shape = PLATE.difference(holes)
+    assert len(shape.interiors) == 6669
+    started = time.perf_counter()
+    edges = _edges(shape)
+    carried, crossed = sections(edges, 900, 1800, 360, 60, 0.5)
+    sections(edges[:, [1, 0, 3, 2]], 1800, 900, 360, 120, 0.5)
+    assert time.perf_counter() - started < 1
+    # Sections through the holes still find metal running continuously across the span.
+    assert crossed.min() < 1000 and (carried > 0).all() and (carried <= crossed + 1e-9).all()

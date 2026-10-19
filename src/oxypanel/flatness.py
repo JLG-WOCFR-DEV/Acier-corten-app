@@ -13,6 +13,10 @@ en découpes (voile thermique à la découpe) ou trop souple sous le vent.
   à mi-portée vient de la méthode de la charge unité. Même calcul entre les
   bords haut et bas. Les effets de plaque (bords libres, appuis ponctuels) et
   la transmission locale des efforts par les ponts sont ignorés.
+
+Les deux premiers indicateurs sont des moyennes par fenêtre, lues sur un
+raster. Les sections de la poutre sont mesurées sur les contours eux-mêmes :
+un pont plus fin que le pas du raster compte pour sa largeur exacte.
 """
 
 import math
@@ -41,6 +45,9 @@ DEFAULTS = {
     # une partie mince est examinée comme un porte-à-faux.
     "hand_force_N": 50.0,
     "cantilever_width_mm": 40.0,
+    # Sections de la poutre sur chaque portée, et pas des lignes qui jugent la continuité.
+    "section_samples": 360,
+    "continuity_step_mm": 0.5,
 }
 MAX_CELLS = 400_000
 CONTACT_MM = 0.5
@@ -88,16 +95,69 @@ def window_sums(grid, size):
             - integral[size_y:, :-size_x] + integral[:-size_y, :-size_x]), size_x, size_y
 
 
-def continuous(mask, axis, min_cells):
-    """Cells belonging to runs of at least `min_cells` along `axis` (1: horizontal runs)."""
-    grid = mask if axis == 1 else mask.T
-    kept = np.zeros_like(grid)
-    for index, row in enumerate(grid):
-        edges = np.diff(np.concatenate([[0], row.astype(np.int8), [0]]))
-        for start, end in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1)):
-            if end - start >= min_cells:
-                kept[index, start:end] = True
-    return kept if axis == 1 else kept.T
+def _edges(geometry):
+    """Arêtes de tous les contours, en lignes (x1, y1, x2, y2)."""
+    parts = polygons(geometry)
+    if not parts:
+        return np.empty((0, 4))
+    xy, ring = shapely.get_coordinates(shapely.get_rings(parts), return_index=True)
+    same = ring[:-1] == ring[1:]
+    return np.hstack([xy[:-1][same], xy[1:][same]])
+
+
+def _crossings(edges, step, count):
+    """Métal coupé par les droites u = (k + 0.5) × step, k < count, exact le long de ces droites.
+
+    `edges` porte (u1, v1, u2, v2). Renvoie (k, début, fin) pour chaque segment de métal."""
+    u1, v1, u2, v2 = edges.T
+    # Demi-ouvert, lo ≤ u < hi : un sommet sur la droite n'est compté qu'une fois.
+    first = np.clip(np.ceil(np.minimum(u1, u2) / step - 0.5), 0, count).astype(int)
+    stop = np.clip(np.ceil(np.maximum(u1, u2) / step - 0.5), 0, count).astype(int)
+    n = stop - first
+    edge = np.repeat(np.arange(len(n)), n)
+    k = first[edge] + np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
+    u = (k + 0.5) * step
+    v = v1[edge] + (u - u1[edge]) * (v2[edge] - v1[edge]) / (u2[edge] - u1[edge])
+    order = np.lexsort((v, k))
+    k, v = k[order], v[order]
+    # Une droite traverse les contours fermés un nombre pair de fois : le métal est entre deux passages.
+    if np.any(k[0::2] != k[1::2]):
+        raise ValueError("Contours non fermés : sections de métal non mesurables.")
+    return k[0::2], v[0::2], v[1::2]
+
+
+def sections(edges, span, depth, samples, min_run, step):
+    """Métal traversé par `samples` sections régulières d'une portée, avec et sans critère de continuité.
+
+    `edges` porte (u1, v1, u2, v2), la portée suivant u. Chaque section est mesurée
+    exactement sur les contours. Une portion ne porte la flexion que si le métal y est
+    continu dans le sens de la portée sur au moins `min_run` : cette continuité est
+    lue sur des droites parallèles à la portée, espacées d'environ `step`, exactes
+    le long de chaque droite. Renvoie (hauteur portante, hauteur de tout le métal)."""
+    pitch = span / samples
+    lines = max(1, math.ceil(depth / step))
+    gap = depth / lines
+    section, low, high = _crossings(edges, pitch, samples)
+    row, start, end = _crossings(edges[:, [1, 0, 3, 2]], gap, lines)
+    long = end - start >= min_run
+    row, start, end = row[long], start[long], end[long]
+    # carried[j, i] : la droite j est continue à travers la section i.
+    first = np.clip(np.ceil(start / pitch - 0.5), 0, samples).astype(int)
+    stop = np.clip(np.floor(end / pitch - 0.5) + 1, 0, samples).astype(int)
+    marks = np.zeros((lines, samples + 1))
+    np.add.at(marks, (row, first), 1)
+    np.add.at(marks, (row, np.maximum(first, stop)), -1)
+    carried = marks.cumsum(axis=1)[:, :samples] > 0
+    below = np.vstack([np.zeros((1, samples)), carried.cumsum(axis=0)])
+    j0 = np.clip(np.ceil(low / gap - 0.5), 0, lines).astype(int)
+    j1 = np.clip(np.ceil(high / gap - 0.5), 0, lines).astype(int)
+    crossed = j1 - j0
+    kept = below[j1, section] - below[j0, section]
+    # Segment plus mince que l'écart des droites : la droite la plus proche décide.
+    nearest = np.clip(np.floor((low + high) / 2 / gap), 0, lines - 1).astype(int)
+    share = np.where(crossed > 0, kept / np.maximum(crossed, 1), carried[nearest, section])
+    length = high - low
+    return (np.bincount(section, length * share, samples), np.bincount(section, length, samples))
 
 
 def cantilevers(geometry, thickness_mm, force_N, yield_MPa, width_mm, below_mm):
@@ -171,12 +231,14 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0):
     pressure = o["wind_pressure_kN_m2"] * 1e-3  # kN/m² → N/mm²
     # Borne prudente : seul le métal continu dans le sens de la portée porte la flexion.
     # La borne haute (tout le métal de la section) reste publiée pour comparaison.
-    along_x = continuous(mask, 1, max(1, round(width * o["load_path_fraction"] / dx)))
-    along_y = continuous(mask, 0, max(1, round(height * o["load_path_fraction"] / dy)))
-    posts = beam(along_x.sum(axis=0) * dy, width, height, t, pressure, o["E_MPa"])
-    rails = beam(along_y.sum(axis=1) * dx, height, width, t, pressure, o["E_MPa"])
-    posts_all = beam(mask.sum(axis=0) * dy, width, height, t, pressure, o["E_MPa"])
-    rails_all = beam(mask.sum(axis=1) * dx, height, width, t, pressure, o["E_MPa"])
+    edges, n = _edges(geometry), int(o["section_samples"])
+    along_x, all_x = sections(edges, width, height, n, width * o["load_path_fraction"], o["continuity_step_mm"])
+    along_y, all_y = sections(edges[:, [1, 0, 3, 2]], height, width, n, height * o["load_path_fraction"],
+                              o["continuity_step_mm"])
+    posts = beam(along_x, width, height, t, pressure, o["E_MPa"])
+    rails = beam(along_y, height, width, t, pressure, o["E_MPa"])
+    posts_all = beam(all_x, width, height, t, pressure, o["E_MPa"])
+    rails_all = beam(all_y, height, width, t, pressure, o["E_MPa"])
     def case(label, span, result, upper):
         # Une section sans métal porteur ne porte rien : flèche et contrainte non bornées (None en JSON).
         deflection, stress, critical = result
@@ -219,6 +281,7 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0):
     metrics = {
         "window_mm": size * max(dx, dy),
         "raster_step_mm": max(dx, dy),
+        "section_samples": n,
         "max_local_open_percent": float(open_local.max()),
         "max_local_open_at_mm": [float(v) for v in open_at],
         "cut_density_m_per_m2": float(geometry.boundary.length / (width * height) * 1000),
