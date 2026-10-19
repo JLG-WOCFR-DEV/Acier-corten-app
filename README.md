@@ -47,7 +47,7 @@ npm --prefix desktop run lint
 npm --prefix desktop run build
 ```
 
-`lint` applique [`@shadcn/lint`](https://github.com/shadcn-ui/lint) via oxlint : les composants `ui/` ne se restylent pas depuis l’appelant (seule la mise en page est permise), sans couleur brute, valeur arbitraire ni style inline. Les hauteurs de contrôle (`--control-height`, 36 px) sont partagées entre boutons natifs, champs et variantes shadcn ; une variante se modifie dans `components/ui/`. La découverte Node exécute tous les `*.test.mjs`, même après un échec. Les recettes `*.browser.mjs` se lancent séparément dans le navigateur. Ruff bloque sur un périmètre explicite du worker ; l’inventaire des autres constats est conservé dans la baseline.
+`lint` applique [`@shadcn/lint`](https://github.com/shadcn-ui/lint) via oxlint : les composants `ui/` ne se restylent pas depuis l’appelant (seule la mise en page est permise), sans couleur brute, valeur arbitraire ni style inline. Les hauteurs de contrôle (`--control-height`, 36 px) sont partagées entre boutons natifs, champs et variantes shadcn ; une variante se modifie dans `components/ui/`. La découverte Node exécute tous les `*.test.mjs`, même après un échec. Les recettes `*.browser.mjs` se lancent séparément dans le navigateur. Ruff vérifie `src`, `tests`, `scripts` et les fixtures Python de `desktop/tests` avec la sélection de `pyproject.toml` ; les fichiers hérités figurent dans `extend-exclude`, une liste qui ne peut que diminuer : le script échoue si elle grossit ou si un fichier listé passe sans constat (il faut alors le retirer et baisser `legacy_count`).
 
 ## Plan et état de livraison
 
