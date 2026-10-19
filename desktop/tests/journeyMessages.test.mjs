@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   findingMessage,
+  findingSummary,
   journeyStatus,
   dossierReadiness,
   operationLabel,
@@ -102,9 +103,27 @@ test('an interrupted write requires verification, but busy, pre-start cancellati
   for (const op of ['export_cutting_package', 'doctor'])
     assert.equal(projectNeedsVerification(op, 'worker_io', 'transport lost'), false);
   assert.equal(projectNeedsVerification('apply_correction', 'worker_busy', 'busy'), false);
-  for (const op of ['open_project','analyze','apply_correction']) assert.equal(projectNeedsVerification(op,'project_busy','writer lease held'),false);
+  for (const op of ['open_project', 'analyze', 'apply_correction'])
+    assert.equal(projectNeedsVerification(op, 'project_busy', 'writer lease held'), false);
   assert.equal(projectNeedsVerification('apply_correction', 'cancelled', 'Opération annulée avant démarrage.'), false);
   assert.equal(journeyStatus({ ...ready, unconfirmed: true }).text, 'Projet à vérifier');
   for (const code of ['review_journal', 'review_journal_pending', 'review_journal_conflict', 'review_request_conflict'])
     assert.equal(projectNeedsVerification('configure', code, 'details'), true);
+});
+test('grouped gaps read as one zone with their range, single findings keep their explanation', () => {
+  const zone = { code: 'CLOSE_CUTS', evidence: { count: 128, min_gap_mm: 2.94, max_gap_mm: 3.8 } };
+  assert.equal(findingSummary(zone), '128 écarts entre 2,9 et 3,8 mm dans cette zone.');
+  assert.equal(
+    findingSummary({ code: 'CLOSE_CUTS', evidence: { count: 4, min_gap_mm: 5.2, max_gap_mm: 5.2 } }),
+    '4 écarts de 5,2 mm dans cette zone.',
+  );
+  assert.equal(
+    findingSummary({ code: 'CLOSE_CUTS_MORE', evidence: { count: 900, zones: 40, min_gap_mm: 6, max_gap_mm: 7.5 } }),
+    '900 autres écarts entre 6 et 7,5 mm, dans 40 zones moins serrées.',
+  );
+  assert.equal(
+    findingSummary({ code: 'CLOSE_CUTS', evidence: { measured_gap_mm: 4 } }),
+    findingMessage('CLOSE_CUTS').explanation,
+  );
+  assert.equal(findingMessage('CLOSE_CUTS_MORE').title, 'Autres découpes proches');
 });

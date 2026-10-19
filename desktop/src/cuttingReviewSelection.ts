@@ -1,4 +1,5 @@
-type Finding = { code: string; message: string; severity: string; position_mm?: unknown };
+type Finding = { code: string; message: string; severity: string; position_mm?: unknown; cluster_bounds_mm?: unknown };
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 export function cuttingReviewSelection(
   data: {
     path: string;
@@ -16,7 +17,9 @@ export function cuttingReviewSelection(
         item.code === finding.code &&
         item.message === finding.message &&
         item.severity === finding.severity &&
-        JSON.stringify(item.position_mm) === JSON.stringify(finding.position_mm),
+        same(item.position_mm, finding.position_mm) &&
+        // A grouped finding is examined as one zone: its extent belongs to its identity.
+        same(item.cluster_bounds_mm, finding.cluster_bounds_mm),
     );
   return stored ? { context: JSON.stringify([data.path, data.project.active_revision, panel]), value: stored } : null;
 }
