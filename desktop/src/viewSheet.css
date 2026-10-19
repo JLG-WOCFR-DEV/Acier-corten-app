@@ -16,7 +16,7 @@
 .view-sheet svg {
   width: 100%;
   height: auto;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .view-sheet .sheet-face,
@@ -65,6 +65,37 @@
   stroke-dasharray: 4 3;
 }
 
+.view-sheet .sheet-frame,
+.view-sheet .sheet-cartouche rect,
+.view-sheet .sheet-cartouche line,
+.view-sheet .sheet-symbol * {
+  fill: none;
+  stroke: var(--drawing-foreground);
+  stroke-width: 1;
+}
+
+.view-sheet .sheet-frame {
+  stroke: var(--drawing-muted-foreground);
+}
+
+.view-sheet .sheet-symbol .sheet-axis {
+  stroke-width: 0.5;
+  stroke-dasharray: 6 2 1 2;
+}
+
+.view-sheet .sheet-cartouche text {
+  font-size: 10.5px;
+  fill: var(--drawing-foreground);
+}
+
+.view-sheet .sheet-cartouche .sheet-title {
+  font-size: 13px;
+}
+
+.view-sheet .sheet-cartouche .sheet-note {
+  fill: var(--drawing-muted-foreground);
+}
+
 .view-sheet-controls {
   display: flex;
   flex-wrap: wrap;
@@ -77,6 +108,13 @@
   flex: 1 1 260px;
   gap: 8px;
   align-items: center;
+}
+
+/* The controls sit on the drawing paper in both themes. */
+.view-sheet-controls button {
+  color: var(--drawing-foreground);
+  background: var(--drawing-background);
+  border: 1px solid var(--drawing-muted-foreground);
 }
 
 .view-sheet-controls input {

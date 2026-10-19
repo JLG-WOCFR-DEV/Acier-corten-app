@@ -29,6 +29,10 @@ struct WarmChild {
 }
 // Bounds how stale the imported code of a prepared worker can be.
 const WARM_MAX_AGE: Duration = Duration::from_secs(600);
+// The guard looks at the prepared worker this often and replaces it a little
+// before WARM_MAX_AGE, so the first action after a pause never finds it expired.
+const WARM_CHECK_EVERY: Duration = Duration::from_secs(30);
+const WARM_REFRESH_AGE: Duration = Duration::from_secs(WARM_MAX_AGE.as_secs() - 2 * WARM_CHECK_EVERY.as_secs());
 fn spawn_worker(interpreter: &std::path::Path, preload: bool) -> std::io::Result<Child> {
     let mut command = Command::new(interpreter);
     command
@@ -75,6 +79,37 @@ fn prewarm(worker: &Worker, interpreter: std::path::PathBuf) {
             store_warm(&worker, child, interpreter, started);
         }
     });
+}
+type Spawn = fn(&std::path::Path) -> std::io::Result<Child>;
+/// Replaces a prepared worker that has reached `refresh_age` by a new one from the
+/// same interpreter, without waiting for a request. Returns whether one is kept.
+fn refresh_warm(worker: &Worker, now: Instant, refresh_age: Duration, spawn: Spawn) -> bool {
+    let mut stale = {
+        let Ok(mut slot) = worker.0.lock() else { return false };
+        let due = slot.warm.as_ref().is_some_and(|warm| now.saturating_duration_since(warm.started) >= refresh_age);
+        if slot.closing || !due {
+            return false;
+        }
+        let Some(warm) = slot.warm.take() else { return false };
+        warm
+    };
+    reap(&mut stale.child);
+    let started = Instant::now();
+    match spawn(&stale.interpreter) {
+        Ok(child) => store_warm(worker, child, stale.interpreter, started),
+        Err(_) => false,
+    }
+}
+/// Keeps the prepared worker fresh while the window is open; ends once it closes.
+fn guard_warm(worker: &Worker, every: Duration, refresh_age: Duration, spawn: Spawn) -> std::thread::JoinHandle<()> {
+    let worker = worker.clone();
+    std::thread::spawn(move || loop {
+        std::thread::sleep(every);
+        if worker.0.lock().map_or(true, |slot| slot.closing) {
+            return;
+        }
+        refresh_warm(&worker, Instant::now(), refresh_age, spawn);
+    })
 }
 
 struct RequestCompletion {
@@ -611,9 +646,12 @@ fn main() {
         .manage(Worker::default())
         .setup(|app| {
             // The first action of the session also finds a prepared worker.
+            let worker = app.state::<Worker>();
             if let Ok(interpreter) = python() {
-                prewarm(&app.state::<Worker>(), interpreter);
+                prewarm(&worker, interpreter);
             }
+            // A pause longer than WARM_MAX_AGE also ends on a prepared worker.
+            guard_warm(&worker, WARM_CHECK_EVERY, WARM_REFRESH_AGE, |interpreter| spawn_worker(interpreter, true));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -708,6 +746,105 @@ mod tests {
         super::close_worker(&worker).unwrap();
         assert!(worker.0.lock().unwrap().warm.is_none());
         assert!(!super::store_warm(&worker, sleeper(), "/py".into(), std::time::Instant::now()));
+        assert!(worker.0.lock().unwrap().warm.is_none());
+    }
+
+    fn alive(pid: u32) -> bool {
+        super::Command::new("kill")
+            .args(["-0", &pid.to_string()])
+            .stderr(super::Stdio::null())
+            .status()
+            .is_ok_and(|status| status.success())
+    }
+
+    fn warm_pid(worker: &super::Worker) -> Option<u32> {
+        worker.0.lock().unwrap().warm.as_ref().map(|warm| warm.child.id())
+    }
+
+    #[test]
+    fn an_expired_prepared_worker_is_replaced_without_a_request() {
+        let now = std::time::Instant::now;
+        assert!(super::WARM_REFRESH_AGE < super::WARM_MAX_AGE, "replaced before a request could find it expired");
+        let worker = super::Worker::default();
+        let old = sleeper();
+        let old_pid = old.id();
+        warm(&worker, old, "/py", 11 * 60);
+        assert!(super::refresh_warm(&worker, now(), super::WARM_REFRESH_AGE, |_| Ok(sleeper())));
+        let pid = warm_pid(&worker).unwrap();
+        assert_ne!(pid, old_pid);
+        assert!(!alive(old_pid), "the expired worker is stopped");
+        assert_eq!(worker.0.lock().unwrap().warm.as_ref().unwrap().interpreter, std::path::Path::new("/py"));
+        // The new worker is recent: it is kept, and a request takes it.
+        assert!(!super::refresh_warm(&worker, now(), super::WARM_REFRESH_AGE, |_| panic!("a recent worker is kept")));
+        assert_eq!(warm_pid(&worker), Some(pid));
+        super::close_worker(&worker).unwrap();
+        assert!(!alive(pid), "no prepared worker survives closing");
+        warm(&worker, sleeper(), "/py", 11 * 60);
+        assert!(!super::refresh_warm(&worker, now(), super::WARM_REFRESH_AGE, |_| panic!("nothing starts after closing")));
+        let mut left = worker.0.lock().unwrap().warm.take().unwrap();
+        super::reap(&mut left.child);
+    }
+
+    #[test]
+    fn the_guard_refreshes_the_prepared_worker_until_the_window_closes() {
+        let worker = super::Worker::default();
+        let old = sleeper();
+        let old_pid = old.id();
+        warm(&worker, old, "/py", 11 * 60);
+        let guard = super::guard_warm(
+            &worker,
+            std::time::Duration::from_millis(10),
+            super::WARM_REFRESH_AGE,
+            |_| Ok(sleeper()),
+        );
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let pid = loop {
+            match warm_pid(&worker) {
+                Some(pid) if pid != old_pid => break pid,
+                _ => assert!(std::time::Instant::now() < deadline, "the guard replaces the expired worker"),
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        };
+        super::close_worker(&worker).unwrap();
+        guard.join().unwrap();
+        assert!(worker.0.lock().unwrap().warm.is_none());
+        assert!(!alive(old_pid) && !alive(pid), "no process survives closing");
+    }
+
+    #[test]
+    fn after_a_pause_the_first_action_finds_a_prepared_worker() {
+        // The pause stands for 15 minutes of inactivity: the refresh age is
+        // shortened to 3 s here, the delivered constants are unchanged. The
+        // worker replaced at 3 s has 2 s to import its modules, as it would
+        // have minutes in the application.
+        let python = std::env::var_os("ACIER_CORTEN_BASE_PYTHON").map(std::path::PathBuf::from)
+            .unwrap_or_else(|| std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.venv/bin/python"));
+        let worker = super::Worker::default();
+        let first = super::spawn_worker(&python, true).expect("Install the isolated worker before this integration test");
+        let first_pid = first.id();
+        assert!(super::store_warm(&worker, first, python.clone(), std::time::Instant::now()));
+        let refresh = std::time::Duration::from_secs(3);
+        let guard = super::guard_warm(&worker, std::time::Duration::from_millis(50), refresh, |interpreter| {
+            super::spawn_worker(interpreter, true)
+        });
+        std::thread::sleep(std::time::Duration::from_secs(5));
+        let mut prepared = super::take_warm(&mut worker.0.lock().unwrap(), &python, std::time::Instant::now())
+            .expect("a prepared worker is waiting after the pause");
+        assert_ne!(prepared.id(), first_pid, "the expired worker was replaced during the pause");
+        assert!(!alive(first_pid));
+        let frame = serde_json::json!({"operation": "motif_catalog"});
+        let started = std::time::Instant::now();
+        let warm = super::exchange(&mut prepared, &frame, |_| {}).unwrap();
+        let warm_time = started.elapsed();
+        let mut cold = super::spawn_worker(&python, false).unwrap();
+        let started = std::time::Instant::now();
+        let fresh = super::exchange(&mut cold, &frame, |_| {}).unwrap();
+        let cold_time = started.elapsed();
+        eprintln!("first action after the pause: prepared worker {warm_time:?}, cold start {cold_time:?}");
+        assert_eq!(warm, fresh);
+        assert!(warm_time < cold_time, "prepared {warm_time:?} is not faster than cold {cold_time:?}");
+        super::close_worker(&worker).unwrap();
+        guard.join().unwrap();
         assert!(worker.0.lock().unwrap().warm.is_none());
     }
 
