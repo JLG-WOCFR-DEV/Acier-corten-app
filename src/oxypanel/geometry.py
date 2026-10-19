@@ -107,12 +107,13 @@ def _rule(key, settings_value, brief_value, workshop, thickness, process):
             "thickness_term_mm": term}
 
 
-def analysis_rules(settings, workshop=None, brief=None):
+def analysis_rules(settings, workshop=None, brief=None, material=None):
     """Seuils d'analyse : mesures du profil atelier, sinon brief, sinon réglages.
 
     `workshop` est un profil validé (`workshop_profile.describe()["profile"]`),
     `brief` la spécification du brief de découpe. Chaque seuil vaut
-    max(valeur absolue, k × épaisseur) selon le procédé.
+    max(valeur absolue, k × épaisseur) selon le procédé. `material` (Material du
+    projet) accompagne les seuils jusqu'aux indicateurs de tenue, qui la citent.
     """
     process = brief["process"] if brief else "to_confirm"
     t = settings.thickness_mm
@@ -127,7 +128,7 @@ def analysis_rules(settings, workshop=None, brief=None):
         thicknesses = {"minimum_mm": float(measured["minimum"]), "maximum_mm": float(measured["maximum"]),
                        "source": "workshop_profile", "status": workshop["rules"]["thicknesses"]["status"]}
     return {"process": process, "thickness_mm": t, "bridges": bridges, "holes": holes, "borders": borders,
-            "thicknesses": thicknesses}
+            "thicknesses": thicknesses, "material": material.to_dict() if material is not None else None}
 
 
 def _cites(rule):
@@ -200,7 +201,10 @@ def _thin_zones(pieces, radius, admit=None):
 
 
 def _close_cuts(part, bridge, border):
-    """Écarts entre contours d'une même pièce, candidats trouvés par STRtree."""
+    """Écarts entre contours d'une même pièce, candidats trouvés par STRtree.
+
+    Une paire de découpes ne compte qu'une fois ; le bord extérieur est à part.
+    Renvoie (libellé, règle, écart, milieu de l'écart)."""
     rings = [LinearRing(r) for r in part.interiors]
     if not rings:
         return []
@@ -217,9 +221,71 @@ def _close_cuts(part, bridge, border):
             d = rings[i].distance(boundary)
             if d < rule["threshold_mm"]:
                 a, b = nearest_points(rings[i], boundary)
-                out.append(finding("CLOSE_CUTS", "warning",
-                    f"Découpe proche d'un {label} : seuil {SOURCE_PHRASES[rule['source']]} dépassé.",
-                    ((a.x+b.x)/2, (a.y+b.y)/2), measured_gap_mm=d, **_cites(rule)))
+                out.append((label, rule, d, ((a.x+b.x)/2, (a.y+b.y)/2)))
+    return out
+
+
+# Au-delà, les zones les moins serrées d'un même code sont résumées en un constat.
+MAX_FINDINGS_PER_CODE = 200
+GAP_PHRASES = {"autre découpe": "entre découpes", "bord extérieur": "avec le bord extérieur"}
+
+
+def _bounds(points):
+    xy = np.asarray(points)
+    return [float(v) for v in (*xy.min(axis=0), *xy.max(axis=0))]
+
+
+def _close_cut_findings(gaps):
+    """Un constat par zone, pas par paire.
+
+    Les écarts de même nature distants de moins de deux fois le seuil sont fusionnés
+    de proche en proche ; le constat porte leur nombre, le plus serré (sa position) et
+    leur emprise. Un écart isolé garde son constat d'origine. Au-delà de
+    MAX_FINDINGS_PER_CODE zones, les moins serrées sont résumées par CLOSE_CUTS_MORE."""
+    zones = []
+    for label in GAP_PHRASES:
+        members = [k for k, gap in enumerate(gaps) if gap[0] == label]
+        if not members:
+            continue
+        points = shapely.points([gaps[k][3] for k in members])
+        near = STRtree(points).query(points, predicate="dwithin", distance=2 * gaps[members[0]][1]["threshold_mm"])
+        parent = list(range(len(members)))
+
+        def root(i):
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+        for i, j in near.T:
+            parent[root(int(i))] = root(int(j))
+        grouped = {}
+        for i, k in enumerate(members):
+            grouped.setdefault(root(i), []).append(k)
+        zones.extend(grouped.values())
+    tightest = {id(zone): min(zone, key=lambda k: gaps[k][2]) for zone in zones}
+    ranked = sorted(zones, key=lambda zone: gaps[tightest[id(zone)]][2])
+    kept, rest = ranked[:MAX_FINDINGS_PER_CODE], ranked[MAX_FINDINGS_PER_CODE:]
+    out = []
+    for zone in sorted(kept, key=lambda zone: zone[0]):
+        label, rule, d, position = gaps[tightest[id(zone)]]
+        if len(zone) == 1:
+            out.append(finding("CLOSE_CUTS", "warning",
+                f"Découpe proche d'un {label} : seuil {SOURCE_PHRASES[rule['source']]} dépassé.",
+                position, measured_gap_mm=d, **_cites(rule)))
+            continue
+        widest = max(gaps[k][2] for k in zone)
+        out.append(finding("CLOSE_CUTS", "warning",
+            f"{len(zone)} écarts {GAP_PHRASES[label]} sous le seuil {SOURCE_PHRASES[rule['source']]} dans cette zone.",
+            position, measured_gap_mm=d, count=len(zone), min_gap_mm=d, max_gap_mm=widest, **_cites(rule)))
+        out[-1]["cluster_bounds_mm"] = _bounds([gaps[k][3] for k in zone])
+    if rest:
+        members = [k for zone in rest for k in zone]
+        label, rule, d, _ = gaps[min(members, key=lambda k: gaps[k][2])]
+        out.append(finding("CLOSE_CUTS_MORE", "warning",
+            f"{len(members)} autres écarts du même type, dans {len(rest)} zones moins serrées.",
+            count=len(members), zones=len(rest), min_gap_mm=d, max_gap_mm=max(gaps[k][2] for k in members),
+            **_cites(rule)))
+        out[-1]["cluster_bounds_mm"] = _bounds([gaps[k][3] for k in members])
     return out
 
 
@@ -301,8 +367,12 @@ def _thin_metal(parts, core, rule):
     return out
 
 
-def analyze(geometry, settings, rules=None):
+def analyze(geometry, settings, rules=None, material=None):
+    """Constats et métriques d'un panneau. La matière vient de `material`, sinon des seuils
+    (`rules["material"]`), sinon des défauts provisoires des indicateurs de tenue."""
     rules = rules or analysis_rules(settings)
+    if material is None:
+        material = rules.get("material")
     bridge, cutout, border = rules["bridges"], rules["holes"], rules["borders"]
     parts = polygons(geometry)
     findings = []
@@ -324,8 +394,8 @@ def analyze(geometry, settings, rules=None):
     # Distances entre contours distincts : vrais espacements géométriques ;
     # les cols internes d'un même contour relèvent de l'érosion ci-dessous.
     cutouts = [Polygon(r) for p in parts for r in p.interiors]
+    findings.extend(_close_cut_findings([gap for p in parts for gap in _close_cuts(p, bridge, border)]))
     for p in parts:
-        findings.extend(_close_cuts(p, bridge, border))
         for hole in (Polygon(r) for r in p.interiors):
             findings.extend(_cutout_findings(hole, cutout))
     # Érosion = indicateur de fragilité, pas une mesure FEM,
@@ -344,8 +414,11 @@ def analyze(geometry, settings, rules=None):
         findings.extend(_thin_metal(parts, erosion, bridge))
     # Planéité et rigidité : indicateurs rapides, voir flatness.py.
     from .flatness import flatness
-    flat, flat_findings = flatness(geometry, settings, thin_metal_mm=bridge["threshold_mm"]) if parts else (None, [])
+    flat, flat_findings = (flatness(geometry, settings, thin_metal_mm=bridge["threshold_mm"], material=material)
+                           if parts else (None, []))
     findings.extend(flat_findings)
+    # Une seule densité, donc un seul chiffre de masse, pour le rapport et les indicateurs.
+    density_kg_m3 = flat["density_kg_m3"] if flat else settings.density_kg_m3
     area = geometry.area
     gross = settings.panel_width_mm * settings.panel_height_mm
     center = list(geometry.centroid.coords[0]) if area else None
@@ -362,7 +435,7 @@ def analyze(geometry, settings, rules=None):
         "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
         "mechanical_status": "not_evaluated",
         "metrics": {"metal_area_mm2": area, "open_area_percent": 100*(1-area/gross),
-            "mass_kg": area * settings.thickness_mm * settings.density_kg_m3 * 1e-9,
+            "mass_kg": area * settings.thickness_mm * density_kg_m3 * 1e-9,
             "centroid_mm": center, "cut_length_mm": geometry.boundary.length,
             "metal_components": len(parts), "holes": len(cutouts),
             "closed_cut_contours": len(parts)+len(cutouts), "flatness": flat},
@@ -374,5 +447,6 @@ def analyze(geometry, settings, rules=None):
             "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
             "Masse hors cadre, retours, poteaux et fixations.",
             "Flèche et contrainte au vent : poutre entre deux appuis, vent de référence 0,6 kN/m², "
-            "sans coefficient de sécurité ni effet de plaque ; à confirmer par un calcul pour le site.",
+            "sans coefficient de sécurité ni effet de plaque ; à confirmer par un calcul pour le site."
+            + (f" Limite élastique : {flat['yield_source_text']}." if flat else ""),
             "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."]}

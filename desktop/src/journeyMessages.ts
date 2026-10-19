@@ -22,6 +22,11 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'L’espace entre deux découpes est réduit.',
     next: 'Vérifiez cet écart avec l’atelier.',
   },
+  CLOSE_CUTS_MORE: {
+    title: 'Autres découpes proches',
+    explanation: 'D’autres zones, moins serrées, ont des écarts sous le seuil.',
+    next: 'Traitez d’abord les zones listées, puis réanalysez.',
+  },
   SMALL_CUTOUT: {
     title: 'Ouverture étroite',
     explanation: 'Cette ouverture peut être trop petite.',
@@ -46,6 +51,11 @@ const findingMessages: Record<string, FindingMessage> = {
     title: 'Épaisseur hors profil',
     explanation: 'Le profil atelier ne couvre pas cette épaisseur.',
     next: 'Choisissez une épaisseur du profil ou faites-le compléter.',
+  },
+  MATERIAL_THICKNESS_OUTSIDE_SOURCE: {
+    title: 'Épaisseur hors source matière',
+    explanation: 'La limite élastique de la matière n’est donnée que pour une autre plage d’épaisseurs.',
+    next: 'Choisissez une épaisseur couverte ou complétez la matière avec sa source.',
   },
   EROSION_DISCONNECTION: {
     title: 'Pont à vérifier',
@@ -83,6 +93,19 @@ const findingMessages: Record<string, FindingMessage> = {
     next: 'Vérifiez le brief, puis réanalysez.',
   },
 };
+const mm = (value: number) => value.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+/** Grouped gaps read as one zone: "128 écarts entre 2,9 et 3,8 mm dans cette zone". */
+export function findingSummary(finding: { code?: unknown; evidence?: unknown }): string {
+  const evidence = (finding.evidence ?? {}) as Record<string, unknown>;
+  const { count, min_gap_mm: low, max_gap_mm: high, zones } = evidence;
+  const code = String(finding.code);
+  if (typeof count !== 'number' || count < 2 || typeof low !== 'number' || typeof high !== 'number')
+    return findingMessage(code).explanation;
+  const range = mm(low) === mm(high) ? `de ${mm(low)} mm` : `entre ${mm(low)} et ${mm(high)} mm`;
+  if (code === 'CLOSE_CUTS_MORE' && typeof zones === 'number')
+    return `${count} autres écarts ${range}, dans ${zones} ${zones === 1 ? 'zone' : 'zones'} moins serrées.`;
+  return `${count} écarts ${range} dans cette zone.`;
+}
 export function findingMessage(code: string): FindingMessage {
   return Object.hasOwn(findingMessages, code)
     ? findingMessages[code]

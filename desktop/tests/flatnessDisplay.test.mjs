@@ -61,3 +61,44 @@ test('older analyses without indicators show nothing', () => {
   assert.equal(flatnessRows({ mass_kg: 3 }), null);
   assert.equal(flatnessRows(undefined), null);
 });
+
+test('the wind row names the source of the elastic limit', () => {
+  const posts = { ...flatness.supports.vertical_edges, max_stress_MPa: 40.5, yield_ratio: 0.172 };
+  const project = flatnessRows({
+    flatness: {
+      ...flatness,
+      supports: { vertical_edges: posts },
+      yield_MPa: 235,
+      yield_source: 'project_material',
+      yield_source_text: 'EN 10025-2:2019, S235JR, ReH minimale pour t ≤ 16 mm',
+    },
+  });
+  assert.equal(project[0].value, '17 % de la limite élastique');
+  assert.match(project[0].detail, /Limite élastique : EN 10025-2:2019, S235JR/);
+  const fallback = flatnessRows({
+    flatness: {
+      ...flatness,
+      yield_MPa: 355,
+      yield_source: 'provisional_default',
+      yield_source_text: 'S355J2W (EN 10025-5, t ≤ 16 mm) : valeur provisoire par défaut, pas celle du projet',
+    },
+  });
+  assert.equal(fallback[0].value, '11 % de la limite élastique');
+  assert.match(fallback[0].detail, /valeur provisoire par défaut/);
+});
+
+test('without a yield strength the wind row shows the stress alone, without alert', () => {
+  const rows = flatnessRows({
+    flatness: {
+      ...flatness,
+      supports: { vertical_edges: { ...flatness.supports.vertical_edges, max_stress_MPa: 454, yield_ratio: null } },
+      yield_MPa: null,
+      yield_source: 'missing_from_project_material',
+      yield_source_text: 'Limite élastique non renseignée dans la matière du projet',
+    },
+  });
+  assert.equal(rows[0].value, '454 MPa');
+  assert.match(rows[0].detail, /Limite élastique non renseignée dans la matière du projet/);
+  assert.doesNotMatch(rows[0].detail, /%/);
+  assert.equal(rows[0].alert, false);
+});

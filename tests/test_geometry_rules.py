@@ -1,5 +1,7 @@
 """Fragile shapes, workshop-profile thresholds and analysis cost (audit of 2026-10-17, C1-C3, C5, C6)."""
 
+import json
+import random
 import time
 
 import pytest
@@ -9,7 +11,7 @@ from shapely.ops import unary_union
 
 from oxypanel import workshop_profile as workshop
 from oxypanel.cutting_workflow import analyze_project_geometry, project_rules
-from oxypanel.geometry import analysis_rules, analyze, rings_to_region
+from oxypanel.geometry import MAX_FINDINGS_PER_CODE, _close_cut_findings, _close_cuts, analysis_rules, analyze, rings_to_region
 from oxypanel.model import InputError, Settings
 from test_workshop_numeric import numeric
 from test_workshop_profile import project as prepared_project
@@ -86,9 +88,9 @@ def test_dense_pattern_is_analyzed_within_budget():
     result = analyze(geometry, Settings())
     assert time.perf_counter() - started < 20
     gaps = [f for f in result['findings'] if f['code'] == 'CLOSE_CUTS']
-    # 59 x 50 horizontal + 60 x 49 vertical neighbours, all 4.5 mm apart.
-    assert len(gaps) == 59 * 50 + 60 * 49
-    assert {round(f['evidence']['measured_gap_mm'], 6) for f in gaps} == {4.5}
+    # 59 x 50 horizontal + 60 x 49 vertical neighbours, all 4.5 mm apart, in one zone.
+    assert len(gaps) == 1 and gaps[0]['evidence']['count'] == 59 * 50 + 60 * 49
+    assert round(gaps[0]['evidence']['min_gap_mm'], 6) == round(gaps[0]['evidence']['max_gap_mm'], 6) == 4.5
 
 
 def test_ring_classification_is_not_pairwise():
@@ -169,3 +171,80 @@ def test_a_confirmed_profile_stays_cited_when_the_thickness_factor_governs():
     assert result['limitations'][0].startswith("Seuils du profil atelier confirmé ; facteurs d'épaisseur provisoires")
     thin = analyze(gap, Settings(thickness_mm=1.5), analysis_rules(Settings(thickness_mm=1.5), workshop=confirmed))
     assert thin['limitations'][0] == 'Seuils du profil atelier confirmé, sans accord de fabrication.'
+
+
+def test_project_analysis_uses_and_cites_the_project_material(project):
+    from oxypanel import projects
+    state = projects.snapshot(project)['project']
+    # A new project declares no yield strength: the stress is published, compared to nothing.
+    before = analyze_project_geometry(project, PLATE, Settings())['metrics']['flatness']
+    assert (before['yield_source'], before['yield_MPa']) == ('missing_from_project_material', None)
+    strength = dict(yield_strength_MPa=235.0, yield_strength_source='Certificat fictif 3.1, essai', yield_thickness_min_mm=2.0,
+                    yield_thickness_max_mm=6.0)
+    mechanical = {**state['mechanical'], 'material': {**state['mechanical']['material'], **strength}}
+    projects.configure(project, state['settings'], mechanical, state['raster'])
+    result = analyze_project_geometry(project, PLATE, Settings())
+    assert result['rules']['material']['yield_strength_MPa'] == 235
+    flat = result['metrics']['flatness']
+    assert (flat['yield_source'], flat['yield_MPa'], flat['yield_source_text']) == (
+        'project_material', 235, 'Certificat fictif 3.1, essai')
+
+
+def grid(jitter=0.0, seed=1):
+    """6 669 holes on a 15.2 mm pitch: 13 164 neighbouring pairs closer than the 8 mm bridge."""
+    rng = random.Random(seed)
+    holes = [Point(15 + i * 15.2 + rng.uniform(-jitter, jitter), 15 + j * 15.2 + rng.uniform(-jitter, jitter))
+             .buffer(5 - rng.uniform(0, 3) * bool(jitter)) for i in range(57) for j in range(117)]
+    return PLATE.difference(unary_union(holes))
+
+
+def close_cuts(geometry, settings=Settings()):
+    rules = analysis_rules(settings)
+    gaps = _close_cuts(geometry, rules['bridges'], rules['borders'])
+    return gaps, _close_cut_findings(gaps)
+
+
+def test_a_dense_grid_gives_one_finding_per_zone_not_per_pair():
+    # Audit D10: 13 164 CLOSE_CUTS for 6 669 holes, one per neighbouring pair.
+    geometry = grid()
+    assert len(geometry.interiors) == 6669
+    gaps, findings = close_cuts(geometry)
+    assert len(gaps) == 57 * 116 + 56 * 117
+    assert len({tuple(round(v, 6) for v in gap[3]) for gap in gaps}) == len(gaps)  # no pair twice
+    [zone] = findings
+    assert zone['evidence']['count'] == len(gaps) and zone['message'].startswith('13164 écarts entre découpes')
+    x0, y0, x1, y1 = zone['cluster_bounds_mm']
+    assert x0 < 30 and y0 < 30 and x1 > 850 and y1 > 1750
+    assert len(json.dumps(findings)) < 10_000
+
+
+def test_scattered_zones_are_capped_with_a_summary():
+    gaps, findings = close_cuts(grid(jitter=2))
+    zones = [f for f in findings if f['code'] == 'CLOSE_CUTS']
+    [more] = [f for f in findings if f['code'] == 'CLOSE_CUTS_MORE']
+    assert len(zones) == MAX_FINDINGS_PER_CODE and findings[-1] is more
+    # Every gap is counted once, and the tightest zones are the ones listed.
+    assert sum(f['evidence'].get('count', 1) for f in zones) + more['evidence']['count'] == len(gaps)
+    assert max(f['evidence']['measured_gap_mm'] for f in zones) <= more['evidence']['min_gap_mm']
+    assert more['evidence']['zones'] > 0 and 'position_mm' not in more and len(more['cluster_bounds_mm']) == 4
+    assert len(json.dumps(findings)) < 1_000_000
+
+
+def test_isolated_gaps_keep_their_own_finding_and_the_outer_edge_stays_apart():
+    far = PLATE.difference(unary_union([box(100, 100, 200, 200), box(205, 100, 300, 200),
+                                        box(600, 1500, 700, 1600), box(705, 1500, 800, 1600)]))
+    result = analyze(far, Settings())
+    gaps = [f for f in result['findings'] if f['code'] == 'CLOSE_CUTS']
+    assert len(gaps) == 2
+    assert all('count' not in f['evidence'] and 'cluster_bounds_mm' not in f for f in gaps)
+    assert gaps[0]['message'] == "Découpe proche d'un autre découpe : seuil de démonstration dépassé."
+    # Three 8 mm slots 5 mm apart, the first 5 mm from the outer edge: one inter-cut zone, one edge gap.
+    near = PLATE.difference(unary_union([box(5, 300, 13, 400), box(18, 300, 26, 400), box(31, 300, 39, 400)]))
+    rows = [f for f in analyze(near, Settings())['findings'] if f['code'] == 'CLOSE_CUTS']
+    assert len(rows) == 2
+    zone = next(f for f in rows if 'count' in f['evidence'])
+    assert zone['evidence']['count'] == 2 and zone['message'].startswith('2 écarts entre découpes')
+    x0, _, x1, _ = zone['cluster_bounds_mm']
+    assert (x0, x1) == pytest.approx((15.5, 28.5))
+    edge = next(f for f in rows if 'count' not in f['evidence'])
+    assert 'bord extérieur' in edge['message']

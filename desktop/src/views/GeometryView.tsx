@@ -5,7 +5,7 @@ import { openReport } from '../services/desktopService';
 import RecipePanel from '../RecipePanel';
 import { CONFIGURATION_GROUPS } from '../configurationForm';
 import { cuttingFindingTitle, cuttingEvidence } from '../cuttingPrompt';
-import { findingMessage } from '../journeyMessages';
+import { findingMessage, findingSummary } from '../journeyMessages';
 import { ActionIcon } from '../ActionIcon';
 import { number } from '../workbench/display';
 import Field from '../workbench/Field';
@@ -573,8 +573,14 @@ export function GeometryInspection({
                   <span>
                     {f.severity === 'error' ? '●' : '◐'} {cuttingFindingTitle(f.code)}
                   </span>
-                  <p>{findingMessage(f.code).explanation}</p>
-                  <small>{f.position_mm ? 'Localiser ↗' : 'Observation globale'}</small>
+                  <p>{findingSummary(f)}</p>
+                  <small>
+                    {f.position_mm
+                      ? f.cluster_bounds_mm
+                        ? 'Localiser le plus serré ↗'
+                        : 'Localiser ↗'
+                      : 'Observation globale'}
+                  </small>
                 </button>
                 <p className="finding-next">{findingMessage(f.code).next}</p>
                 <details>

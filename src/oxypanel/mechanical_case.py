@@ -1,5 +1,5 @@
 """Versioned, strict experimental mechanical cases. mm / N / MPa / s."""
-from dataclasses import asdict, dataclass, field
+from dataclasses import InitVar, asdict, dataclass, field
 from hashlib import sha256
 import json
 import math
@@ -123,8 +123,14 @@ class Material:
     yield_strength_source: str | None = None
     yield_thickness_min_mm: float | None = None
     yield_thickness_max_mm: float | None = None
+    # Nuance déclarée (S355J2W…). Hors des empreintes (asdict) des cas et des dossiers déjà
+    # gelés : la limite élastique et sa source, qui y entrent, portent déjà la nuance.
+    grade: InitVar[str | None] = None
 
-    def __post_init__(self):
+    def __post_init__(self, grade):
+        if grade is not None and (not isinstance(grade, str) or not grade.strip() or len(grade) > 40):
+            raise InputError('Nuance : texte court requis (40 caractères maximum)')
+        object.__setattr__(self, 'grade', grade)
         if not isinstance(self.name, str) or not self.name.strip() or self.qualification != 'experimental':
             raise InputError('Matériau expérimental nommé requis ; qualification physique non prise en charge')
         number(self.E_MPa, 'E_MPa', 1e-12)
@@ -140,6 +146,45 @@ class Material:
                 raise InputError('Une source explicite de la limite élastique est requise (2 000 caractères maximum)')
             number(self.yield_thickness_min_mm, 'yield_thickness_min_mm', 1e-6)
             number(self.yield_thickness_max_mm, 'yield_thickness_max_mm', self.yield_thickness_min_mm)
+
+    def to_dict(self):
+        data = asdict(self)
+        if self.grade is not None:
+            data['grade'] = self.grade
+        return data
+
+
+# Nuances courantes : limite d'élasticité minimale ReH (MPa) par plage d'épaisseur nominale,
+# chaque plage allant de la borne précédente (exclue) à la sienne (incluse). Valeurs
+# normatives minimales, à confirmer par le certificat matière (EN 10204 3.1) de la tôle
+# livrée par Oxymax. Proposées à l'utilisateur, jamais appliquées sans sa confirmation.
+STEEL_GRADES = {
+    'S355J2W': ('EN 10025-5:2019', ((16, 355), (40, 345), (63, 335), (80, 325), (100, 315))),
+    'S355J2WP': ('EN 10025-5:2019', ((12, 355),)),
+    'S235J2W': ('EN 10025-5:2019', ((16, 235), (40, 225), (63, 215), (80, 215), (100, 215))),
+    'S355JR': ('EN 10025-2:2019', ((16, 355), (40, 345), (63, 335), (80, 325), (100, 315))),
+    'S235JR': ('EN 10025-2:2019', ((16, 235), (40, 225), (63, 215), (80, 215), (100, 215))),
+}
+# La norme ne borne la première plage que par le haut ; Material exige une borne basse positive.
+GRADE_THICKNESS_FLOOR_MM = 0.5
+
+
+def grade_yield(grade, thickness_mm):
+    """Champs de résistance d'une nuance du catalogue à cette épaisseur, source citée ; None hors des plages."""
+    if grade not in STEEL_GRADES:
+        raise InputError(f'Nuance absente du catalogue : {grade}')
+    thickness = number(thickness_mm, 'thickness_mm', 1e-6)
+    standard, bands = STEEL_GRADES[grade]
+    low = GRADE_THICKNESS_FLOOR_MM
+    for high, value in bands:
+        if thickness <= high:
+            scope = f't ≤ {high:g} mm' if low == GRADE_THICKNESS_FLOOR_MM else f'{low:g} < t ≤ {high:g} mm'
+            return {'grade': grade, 'yield_strength_MPa': float(value),
+                    'yield_strength_source': f'{standard}, {grade}, ReH minimale pour {scope} ; '
+                                             'valeur normative à confirmer par le certificat matière d’Oxymax',
+                    'yield_thickness_min_mm': low, 'yield_thickness_max_mm': float(high)}
+        low = float(high)
+    return None
 
 
 @dataclass(frozen=True)

@@ -23,6 +23,8 @@ export const Finding = record({
   severity: Schema.Literals(['error', 'warning', 'info']),
   message: text,
   position_mm: optional(nullable(point)),
+  // Extent of a group of gaps (x0, y0, x1, y1), with its count in evidence.
+  cluster_bounds_mm: optional(Schema.Tuple([finite, finite, finite, finite])),
 });
 export const Metrics = record({
   metal_area_mm2: nonnegative,
