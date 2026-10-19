@@ -17,4 +17,13 @@ La [roadmap du 10 octobre](product/ROADMAP_IA_EFFORT_2026-10-10.md) garde les co
 | Dossier de pliage et transfert JSON | [Recette du dossier](verification/bending-study-2026-10-04/README.md), [transfert](verification/study-transfer-2026-10-06/README.md) |
 | Historique des travaux | [Archives](archive/README.md), [journal utilisateur conservé](implementation/grok-worklog.jsonl) |
 
+## Périmètres gelés
+
+Depuis le 18 octobre 2026 ([bilan du 17 octobre](product/BILAN_APP_2026-10-17.md), constat A4), deux périmètres sont **gelés** :
+
+- la **FEM** expérimentale, ≈ 4 700 lignes : maillage Gmsh, decks et exécution CalculiX/Code_Aster, champs de plaque et campagnes (notamment `mesh_*`, `mechanical*`, `solver*`, `plate_*`, `graded_plate`, `solid_plate_reference`, `nonlinear_experiment`, `remote_worker` et les scripts `run_*`/`verify_*` associés) ;
+- la **traçabilité**, ≈ 5 000 lignes : journal de revue, reçus, révocations et reprises (notamment `review_*`, `journal_recovery`, `creation_receipt_recovery`).
+
+Toute modification de ces périmètres répond à un **incident observé** ou à une **demande d’Oxymax**, citée dans le message de commit. Le reste de l’effort va au cœur métier : import, géométrie, verdict et export.
+
 Les protocoles et rapports anciens restent datés. Un succès numérique, une relecture DXF ou une empreinte de paquet ne prouvent pas une qualification mécanique ou l’acceptation d’Oxymax.
