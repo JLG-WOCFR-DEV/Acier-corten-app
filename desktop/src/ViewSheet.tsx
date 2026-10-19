@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ViewData } from './plateGeometry';
-import { chooseSection, formatMm, viewSheet, type Interval } from './viewSheet';
+import { chooseCuts, chooseSection, formatMm, viewSheet, type Interval } from './viewSheet';
 import './viewSheet.css';
 
 // Sheet coordinates: a fixed 1000-unit wide drawing that the SVG scales to its column.
@@ -84,15 +84,29 @@ function Strip({
   );
 }
 
+type Finding = { code?: unknown; position_mm?: unknown; evidence?: unknown };
+
+const NO_FINDINGS: readonly Finding[] = [];
+const LETTERS = ['A', 'B'];
+const AXIS_WORDS = {
+  horizontal: { slider: 'Hauteur de la coupe', from: 'du bas' },
+  vertical: { slider: 'Abscisse de la coupe', from: 'du bord gauche' },
+} as const;
+
 /**
- * Orthographic sheet of one panel: front, back, both edges, a section through
- * the most bridges and a true-proportion detail of its thinnest bridge.
+ * Orthographic sheet of one panel: front, back, both edges, sections through
+ * the thinnest metal or the most severe bending finding, and a true-proportion
+ * detail of the bridge they aim at.
  */
-export default function ViewSheet({ data }: { data: ViewData }) {
-  const automatic = useMemo(() => chooseSection(data), [data]);
-  const [chosen, setChosen] = useState<number | null>(null);
-  const cutY = chosen ?? automatic;
-  const sheet = useMemo(() => viewSheet(data, cutY), [data, cutY]);
+export default function ViewSheet({ data, findings = NO_FINDINGS }: { data: ViewData; findings?: readonly Finding[] }) {
+  const automatic = useMemo(() => chooseCuts(data, findings), [data, findings]);
+  const [chosenA, setChosenA] = useState<number | null>(null);
+  const [chosenB, setChosenB] = useState<number | null>(null);
+  const cuts = useMemo(
+    () => ({ a_mm: chosenA ?? automatic.a_mm, b_mm: chosenB ?? automatic.b_mm, target: automatic.target }),
+    [automatic, chosenA, chosenB],
+  );
+  const sheet = useMemo(() => viewSheet(data, cuts), [data, cuts]);
   const { width_mm: w, height_mm: h, thickness_mm: t } = sheet;
   if (!(data.polygons ?? []).length || !(w > 0 && h > 0 && t > 0)) {
     return <p role="status">Aucun contour de métal à représenter pour ce panneau.</p>;
@@ -106,32 +120,46 @@ export default function ViewSheet({ data }: { data: ViewData }) {
     fh = h * s;
   const xSide = MARGIN + fw + 12 + BAND / 2;
   const xBack = MARGIN + fw + 12 + BAND + GAP;
-  const yCut = yFace + (h - sheet.section.y_mm) * s;
 
   const sectionLength = WIDTH - 1.5 * MARGIN;
-  const sx = sectionLength / w;
-  const exaggeration = SECTION_HEIGHT / (t * sx);
-  const ySection = yFace + fh + 92;
+  const sectionStep = SECTION_HEIGHT + 82;
+  const strips = sheet.sections.map((cut, index) => {
+    const length = cut.axis === 'horizontal' ? w : h;
+    const sx = sectionLength / length;
+    return { cut, letter: LETTERS[index], sx, y: yFace + fh + 92 + index * sectionStep };
+  });
+  const lastSection = strips[strips.length - 1].y;
 
   const detail = sheet.detail;
+  const detailLetter = LETTERS.length > strips.length ? LETTERS[strips.length] : 'C';
+  const focus = strips.find((strip) => strip.cut.axis === detail?.axis)!;
   const d = detail ? DETAIL_WIDTH / (detail.x1 - detail.x0) : 0;
-  const yDetail = ySection + SECTION_HEIGHT + 86;
+  const yDetail = lastSection + SECTION_HEIGHT + 86;
   const detailThickness = t * d;
-  const height = detail ? yDetail + detailThickness + 70 : ySection + SECTION_HEIGHT + 50;
+  const height = detail ? yDetail + detailThickness + 70 : lastSection + SECTION_HEIGHT + 50;
 
-  const narrowest = sheet.section.narrowest;
-  const bridgeInDetail = !!(detail && narrowest && narrowest[0] >= detail.x0 && narrowest[1] <= detail.x1);
-  const bridge = narrowest ? narrowest[1] - narrowest[0] : null;
-  const summary = narrowest
-    ? `Coupe A-A à ${formatMm(sheet.section.y_mm)} mm du bas : ${sheet.section.metal.length} ${sheet.section.metal.length > 1 ? 'parties' : 'partie'} de métal, la plus fine fait ${formatMm(bridge!)} mm, soit ${formatMm(bridge! / t)} fois l’épaisseur de ${formatMm(t)} mm.`
-    : `La coupe à ${formatMm(sheet.section.y_mm)} mm ne traverse pas de métal.`;
+  const bridge = detail ? detail.bridge[1] - detail.bridge[0] : null;
+  const bridgeInDetail = !!(detail && detail.bridge[0] >= detail.x0 && detail.bridge[1] <= detail.x1);
+  const describe = ({ cut, letter }: (typeof strips)[number]) => {
+    const where = `Coupe ${letter}-${letter} à ${formatMm(cut.at_mm)} mm ${AXIS_WORDS[cut.axis].from}`;
+    if (!cut.narrowest) return `${where} : aucun métal traversé.`;
+    const thin = cut.narrowest[1] - cut.narrowest[0];
+    const parts = `${cut.metal.length} ${cut.metal.length > 1 ? 'parties' : 'partie'} de métal`;
+    return `${where} : ${parts}, la plus fine fait ${formatMm(thin)} mm, soit ${formatMm(thin / t)} fois l’épaisseur de ${formatMm(t)} mm.`;
+  };
+  const target = sheet.sections.some((cut) => cut.target) ? automatic.target : null;
+  const summary = [
+    ...strips.map(describe),
+    ...(target ? [`La coupe passe par le constat ${target.code} le plus sévère.`] : []),
+  ].join(' ');
+  const setters = [setChosenA, setChosenB];
 
   return (
     <section className="view-sheet" aria-label="Planche des vues cotées">
       <svg
         viewBox={`0 0 ${WIDTH} ${height}`}
         role="img"
-        aria-label={`Planche du panneau ${data.panel} : face, dos, dessus, côté, coupe A-A et détail B. ${summary}`}
+        aria-label={`Planche du panneau ${data.panel} : face, dos, dessus, côté, ${strips.map(({ letter }) => `coupe ${letter}-${letter}`).join(', ')}${detail ? ` et détail ${detailLetter}` : ''}. ${summary}`}
       >
         <text className="sheet-title" x={MARGIN} y={yTop - 10}>
           Dessus
@@ -157,15 +185,34 @@ export default function ViewSheet({ data }: { data: ViewData }) {
           Face
         </text>
 
-        <g className="sheet-cut-line">
-          <line x1={MARGIN - 6} y1={yCut} x2={MARGIN + fw + 6} y2={yCut} />
-          <text x={MARGIN - 6} y={yCut - 4} textAnchor="end">
-            A
-          </text>
-          <text x={MARGIN + fw + 6} y={yCut - 4}>
-            A
-          </text>
-        </g>
+        {strips.map(({ cut, letter }) =>
+          cut.axis === 'horizontal' ? (
+            <g key={letter} className="sheet-cut-line">
+              <line
+                x1={MARGIN - 6}
+                y1={yFace + (h - cut.at_mm) * s}
+                x2={MARGIN + fw + 6}
+                y2={yFace + (h - cut.at_mm) * s}
+              />
+              <text x={MARGIN - 6} y={yFace + (h - cut.at_mm) * s - 4} textAnchor="end">
+                {letter}
+              </text>
+              <text x={MARGIN + fw + 6} y={yFace + (h - cut.at_mm) * s - 4}>
+                {letter}
+              </text>
+            </g>
+          ) : (
+            <g key={letter} className="sheet-cut-line">
+              <line x1={MARGIN + cut.at_mm * s} y1={yFace - 6} x2={MARGIN + cut.at_mm * s} y2={yFace + fh + 6} />
+              <text x={MARGIN + cut.at_mm * s + 4} y={yFace - 4}>
+                {letter}
+              </text>
+              <text x={MARGIN + cut.at_mm * s + 4} y={yFace + fh + 14}>
+                {letter}
+              </text>
+            </g>
+          ),
+        )}
 
         <Strip
           intervals={sheet.side}
@@ -192,35 +239,40 @@ export default function ViewSheet({ data }: { data: ViewData }) {
           Dos
         </text>
 
-        <text className="sheet-title" x={MARGIN} y={ySection - 14}>
-          Coupe A-A
-        </text>
-        <text className="sheet-note" x={MARGIN + sectionLength} y={ySection - 14} textAnchor="end">
-          longueur ×{formatMm(sx / s)} · épaisseur ×{formatMm(exaggeration)}
-        </text>
-        <g className="sheet-section">
-          {sheet.section.metal.map(([a, b]) => (
-            <rect key={a} x={MARGIN + a * sx} y={ySection} width={(b - a) * sx} height={SECTION_HEIGHT} />
-          ))}
-        </g>
+        {strips.map(({ cut, letter, sx, y }) => (
+          <g key={letter}>
+            <text className="sheet-title" x={MARGIN} y={y - 14}>
+              Coupe {letter}-{letter}
+            </text>
+            <text className="sheet-note" x={MARGIN + sectionLength} y={y - 14} textAnchor="end">
+              {cut.axis === 'vertical' && 'tournée, bas du panneau à gauche · '}
+              longueur ×{formatMm(sx / s)} · épaisseur ×{formatMm(SECTION_HEIGHT / (t * sx))}
+            </text>
+            <g className="sheet-section">
+              {cut.metal.map(([a, b]) => (
+                <rect key={a} x={MARGIN + a * sx} y={y} width={(b - a) * sx} height={SECTION_HEIGHT} />
+              ))}
+            </g>
+          </g>
+        ))}
         {detail && (
           <g className="sheet-detail-mark">
             <rect
-              x={MARGIN + detail.x0 * sx - 3}
-              y={ySection - 5}
-              width={(detail.x1 - detail.x0) * sx + 6}
+              x={MARGIN + detail.x0 * focus.sx - 3}
+              y={focus.y - 5}
+              width={(detail.x1 - detail.x0) * focus.sx + 6}
               height={SECTION_HEIGHT + 10}
             />
-            <text x={MARGIN + detail.x1 * sx + 6} y={ySection + SECTION_HEIGHT + 18}>
-              B
+            <text x={MARGIN + detail.x1 * focus.sx + 6} y={focus.y + SECTION_HEIGHT + 18}>
+              {detailLetter}
             </text>
           </g>
         )}
 
-        {detail && narrowest && (
+        {detail && (
           <>
             <text className="sheet-title" x={MARGIN} y={yDetail - 40}>
-              Détail B
+              Détail {detailLetter}
             </text>
             <text className="sheet-note" x={MARGIN + DETAIL_WIDTH} y={yDetail - 40} textAnchor="end">
               proportions réelles · ×{formatMm(d / s)} par rapport à la face
@@ -254,15 +306,15 @@ export default function ViewSheet({ data }: { data: ViewData }) {
             {bridgeInDetail ? (
               <>
                 <Dimension
-                  x1={MARGIN + (narrowest[0] - detail.x0) * d}
+                  x1={MARGIN + (detail.bridge[0] - detail.x0) * d}
                   y1={yDetail - 12}
-                  x2={MARGIN + (narrowest[1] - detail.x0) * d}
+                  x2={MARGIN + (detail.bridge[1] - detail.x0) * d}
                   y2={yDetail - 12}
                   label=""
                 />
                 <text
                   className="sheet-dimension-label"
-                  x={MARGIN + ((narrowest[0] + narrowest[1]) / 2 - detail.x0) * d}
+                  x={MARGIN + ((detail.bridge[0] + detail.bridge[1]) / 2 - detail.x0) * d}
                   y={yDetail - 18}
                   textAnchor="middle"
                 >
@@ -271,32 +323,50 @@ export default function ViewSheet({ data }: { data: ViewData }) {
               </>
             ) : (
               <text className="sheet-dimension-label" x={MARGIN} y={yDetail - 14}>
-                Partie la plus fine : {formatMm(bridge!)} mm, plus large que le détail (bord côté découpe montré)
+                Partie {detail.bridge === focus.cut.target ? 'visée' : 'la plus fine'} : {formatMm(bridge!)} mm, plus
+                large que le détail (bord côté découpe montré)
               </text>
             )}
             <text className="sheet-note" x={MARGIN} y={yDetail + detailThickness + 24}>
-              x = {formatMm(detail.x0)} mm
+              {detail.axis === 'horizontal' ? 'x' : 'y'} = {formatMm(detail.x0)} mm
             </text>
             <text className="sheet-note" x={MARGIN + DETAIL_WIDTH} y={yDetail + detailThickness + 24} textAnchor="end">
-              x = {formatMm(detail.x1)} mm
+              {detail.axis === 'horizontal' ? 'x' : 'y'} = {formatMm(detail.x1)} mm
             </text>
           </>
         )}
       </svg>
       <div className="view-sheet-controls">
-        <label>
-          Hauteur de la coupe A-A
-          <input
-            type="range"
-            min={0}
-            max={h}
-            step={Math.max(h / 1000, 0.1)}
-            value={cutY}
-            onChange={(event) => setChosen(Number(event.target.value))}
-          />
-          <output>{formatMm(cutY)} mm</output>
-        </label>
-        <button type="button" disabled={chosen === null} onClick={() => setChosen(null)}>
+        {strips.map(({ cut, letter }, index) => {
+          const span = cut.axis === 'horizontal' ? h : w;
+          return (
+            <label key={letter}>
+              {AXIS_WORDS[cut.axis].slider} {letter}-{letter}
+              <input
+                type="range"
+                min={0}
+                max={span}
+                step={Math.max(span / 1000, 0.1)}
+                value={cut.at_mm}
+                onChange={(event) => setters[index](Number(event.target.value))}
+              />
+              <output>{formatMm(cut.at_mm)} mm</output>
+            </label>
+          );
+        })}
+        {strips.length < 2 && (
+          <button type="button" onClick={() => setChosenB(chooseSection(data, 360, 'vertical'))}>
+            Ajouter la coupe B-B
+          </button>
+        )}
+        <button
+          type="button"
+          disabled={chosenA === null && chosenB === null}
+          onClick={() => {
+            setChosenA(null);
+            setChosenB(null);
+          }}
+        >
           Coupe automatique
         </button>
       </div>
