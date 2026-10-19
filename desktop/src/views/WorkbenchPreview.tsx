@@ -348,7 +348,7 @@ export function WorkbenchPreview({
       ) : view === 'sheet' ? (
         visibleScene ? (
           <Suspense fallback={<div className="view3d-loading">Préparation de la planche…</div>}>
-            <ViewSheet key={sceneKey} data={visibleScene.data} findings={selected?.findings} />
+            <ViewSheet key={sceneKey} data={visibleScene.data} findings={selected?.findings} project={data} />
           </Suspense>
         ) : (
           <div className="view3d-loading" role="status">

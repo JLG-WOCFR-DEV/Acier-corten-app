@@ -305,3 +305,229 @@ export function formatMm(value: number) {
   const digits = Math.abs(value) < 100 ? 1 : 0;
   return value.toLocaleString('fr-FR', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 }
+
+// Sheet layout, in sheet units: a fixed 1000-unit wide drawing that the
+// screen scales to its column and the SVG export prints on an A3 width.
+export const SHEET_WIDTH = 1000;
+/** Printed width of the exported sheet: an A3 landscape page. */
+export const PAPER_WIDTH_MM = 420;
+const UNIT_MM = PAPER_WIDTH_MM / SHEET_WIDTH;
+const FRAME = 12;
+const MARGIN = 72;
+const GAP = 48;
+export const SECTION_HEIGHT = 18;
+const DETAIL_WIDTH = 400;
+const CARTOUCHE_WIDTH = 390;
+const CARTOUCHE_HEIGHT = 150;
+/** Room for the face: two faces and the left view side by side, at most this high. */
+const FACE_ROOM_WIDTH = (SHEET_WIDTH - MARGIN - FRAME - 24 - 2 * GAP) / 2;
+const FACE_ROOM_HEIGHT = 460;
+/** ISO 5455 reductions and full size, as denominators. */
+const SCALES = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
+
+export type Box = { x: number; y: number; width: number; height: number };
+
+/**
+ * ISO 5456-2 first-angle symbol: a truncated cone seen from the front (a
+ * trapezoid, its wide end towards the circles) to the right of the same cone
+ * seen from its wide end (two concentric circles).
+ */
+export type ProjectionSymbol = {
+  circles: { cx: number; cy: number; r: number }[];
+  trapezoid: number[][];
+  axis: { x1: number; x2: number; y: number };
+};
+
+export type SheetLayout = {
+  width: number;
+  height: number;
+  /** Denominator of the face scale on the printed sheet (10 for 1:10). */
+  scale: number;
+  /** Sheet units per millimetre of panel, for every orthographic view. */
+  s: number;
+  frame: Box;
+  face: Box;
+  /** Left edge view: first angle draws it to the right of the face. */
+  left: Box;
+  /** View from above: first angle draws it below the face. */
+  top: Box;
+  back: Box;
+  sections: { box: Box; sx: number }[];
+  detail: { box: Box; d: number } | null;
+  cartouche: Box;
+  symbol: ProjectionSymbol;
+};
+
+/** Largest standard scale at which the face fits its room on the printed sheet. */
+export function faceScale(width: number, height: number) {
+  const fit = Math.min(FACE_ROOM_WIDTH / width, FACE_ROOM_HEIGHT / height) * UNIT_MM;
+  return SCALES.find((denominator) => 1 / denominator <= fit + 1e-12) ?? SCALES[SCALES.length - 1];
+}
+
+export function projectionSymbol(x: number, y: number, size: number): ProjectionSymbol {
+  const big = size / 2,
+    small = size / 4,
+    cy = y + big;
+  const left = x + size + size * 0.4,
+    right = left + size * 1.2;
+  return {
+    circles: [
+      { cx: x + big, cy, r: big },
+      { cx: x + big, cy, r: small },
+    ],
+    trapezoid: [
+      [left, cy - big],
+      [right, cy - small],
+      [right, cy + small],
+      [left, cy + big],
+    ],
+    axis: { x1: x - size * 0.15, x2: right + size * 0.15, y: cy },
+  };
+}
+
+export function sheetLayout(sheet: ViewSheet): SheetLayout {
+  const { width_mm: w, height_mm: h, thickness_mm: t } = sheet;
+  const scale = faceScale(w, h);
+  const s = 1 / scale / UNIT_MM;
+  const edge = Math.max(t * s, 2);
+  const face = { x: MARGIN, y: FRAME + 52, width: w * s, height: h * s };
+  const left = { x: face.x + face.width + GAP - edge / 2, y: face.y, width: edge, height: face.height };
+  const back = { ...face, x: face.x + face.width + 2 * GAP };
+  const top = { x: face.x, y: face.y + face.height + GAP - edge / 2, width: face.width, height: edge };
+
+  const length = SHEET_WIDTH - MARGIN - FRAME - 20;
+  let y = top.y + edge / 2 + 84;
+  const sections = sheet.sections.map((cut) => {
+    const box = { x: MARGIN, y, width: length, height: SECTION_HEIGHT };
+    y += SECTION_HEIGHT + 64;
+    return { box, sx: length / (cut.axis === 'horizontal' ? w : h) };
+  });
+  const block = y - 8;
+  let bottom = block + 20;
+  let detail: SheetLayout['detail'] = null;
+  if (sheet.detail) {
+    const d = DETAIL_WIDTH / (sheet.detail.x1 - sheet.detail.x0);
+    detail = { box: { x: MARGIN, y: block + 48, width: DETAIL_WIDTH, height: t * d }, d };
+    bottom = block + 48 + t * d + 30;
+  }
+  const cartouche = {
+    x: SHEET_WIDTH - FRAME - 10 - CARTOUCHE_WIDTH,
+    y: block - 16,
+    width: CARTOUCHE_WIDTH,
+    height: CARTOUCHE_HEIGHT,
+  };
+  const height = Math.max(bottom, cartouche.y + cartouche.height) + 10 + FRAME;
+  return {
+    width: SHEET_WIDTH,
+    height,
+    scale,
+    s,
+    frame: { x: FRAME, y: FRAME, width: SHEET_WIDTH - 2 * FRAME, height: height - 2 * FRAME },
+    face,
+    left,
+    top,
+    back,
+    sections,
+    detail,
+    cartouche,
+    symbol: projectionSymbol(cartouche.x + 12, cartouche.y + cartouche.height - 30, 22),
+  };
+}
+
+/** What the title block says about the project, read from a project snapshot. */
+export type SheetCaption = {
+  project: string | null;
+  panel: number;
+  panels: number | null;
+  material: string | null;
+  grade: string | null;
+  quantity: number | null;
+  date: string;
+};
+
+type ProjectSnapshot = {
+  project?: {
+    name?: unknown;
+    settings?: { panels?: unknown };
+    mechanical?: { material?: { name?: unknown; grade?: unknown } };
+  };
+  dossier_inputs?: { quantity_state?: unknown; inputs?: { quantities?: { values?: unknown } | null } };
+};
+
+const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : null);
+
+export function sheetCaption(snapshot: ProjectSnapshot | null | undefined, panel: number, today: Date): SheetCaption {
+  const project = snapshot?.project;
+  const material = project?.mechanical?.material;
+  const panels = project?.settings?.panels;
+  // Only a quantity saved for the current panel count belongs to this panel.
+  const dossier = snapshot?.dossier_inputs;
+  const values = dossier?.quantity_state === 'current' ? dossier.inputs?.quantities?.values : null;
+  const quantity = Array.isArray(values) ? values[panel - 1] : null;
+  return {
+    project: text(project?.name),
+    panel,
+    panels: Number.isInteger(panels) ? (panels as number) : null,
+    material: text(material?.name),
+    grade: text(material?.grade),
+    quantity: Number.isInteger(quantity) && quantity > 0 ? quantity : null,
+    date: today.toLocaleDateString('fr-FR'),
+  };
+}
+
+const clip = (value: string, length: number) => (value.length > length ? value.slice(0, length - 1) + '…' : value);
+
+/** Lines of the title block. */
+export function cartoucheText(caption: SheetCaption, sheet: ViewSheet, scale: number) {
+  const { width_mm: w, height_mm: h, thickness_mm: t } = sheet;
+  return {
+    project: clip(caption.project ?? 'Projet sans nom', 34),
+    panel: `Panneau ${caption.panel}${caption.panels ? ` / ${caption.panels}` : ''}`,
+    size: `Dimensions : ${formatMm(w)} × ${formatMm(h)} mm`,
+    thickness: `Épaisseur ${formatMm(t)} mm`,
+    material: caption.material
+      ? clip(`Matière : ${caption.material}${caption.grade ? ` · nuance ${caption.grade}` : ''}`, 60)
+      : 'Matière non renseignée',
+    quantity: caption.quantity ? `Quantité : ${caption.quantity} (dossier)` : 'Quantité : non saisie au dossier',
+    date: `Date : ${caption.date}`,
+    scale: `Échelle de la face 1:${scale} · A3 (${PAPER_WIDTH_MM} mm)`,
+    projection: '1ᵉʳ dièdre · méthode E',
+    note: 'Cotes en mm — contours non compensés du trait de coupe',
+  };
+}
+
+/** Fixed colours and system fonts: the exported file depends on nothing else. */
+const EXPORT_STYLE = [
+  'text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:12px;fill:#222}',
+  '.sheet-face,.sheet-metal rect,.sheet-section rect{fill:#8e5338}',
+  '.sheet-section rect{stroke:#222;stroke-width:.6}',
+  '.sheet-title{font-weight:600}',
+  '.sheet-note,.sheet-dimension text,.sheet-dimension-label,.sheet-cartouche .sheet-note{fill:#555}',
+  '.sheet-dimension line{stroke:#555;stroke-width:.8}',
+  '.sheet-cut-line line{stroke:#222;stroke-width:1;stroke-dasharray:10 4 2 4}',
+  '.sheet-cut-line text,.sheet-detail-mark text{font-weight:600}',
+  '.sheet-detail-mark rect{fill:none;stroke:#222;stroke-width:1;stroke-dasharray:4 3}',
+  '.sheet-frame,.sheet-cartouche rect,.sheet-cartouche line{fill:none;stroke:#222;stroke-width:1}',
+  '.sheet-symbol *{fill:none;stroke:#222;stroke-width:1}',
+  '.sheet-symbol .sheet-axis{stroke-width:.5;stroke-dasharray:6 2 1 2}',
+  '.sheet-cartouche text{font-size:10.5px}',
+  '.sheet-cartouche .sheet-title{font-size:13px}',
+].join('');
+
+function escapeXml(value: string) {
+  return value.replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]!);
+}
+
+/**
+ * A self-contained SVG file of the sheet, printed at its true face scale on an
+ * A3 width. `drawing` is the serialized markup of the drawing group.
+ */
+export function standaloneSheet(drawing: string, layout: SheetLayout, title: string) {
+  const height = round(layout.height * UNIT_MM);
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${PAPER_WIDTH_MM}mm" height="${height}mm" viewBox="0 0 ${layout.width} ${round(layout.height)}">\n` +
+    `<title>${escapeXml(title)}</title>\n<style>${EXPORT_STYLE}</style>\n` +
+    `<rect width="100%" height="100%" fill="#fff"/>\n${drawing}\n</svg>\n`
+  );
+}

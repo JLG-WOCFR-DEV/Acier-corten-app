@@ -2,13 +2,19 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   chooseCuts,
+  PAPER_WIDTH_MM,
+  cartoucheText,
   chooseSection,
   cutTarget,
+  faceScale,
   detailWindow,
   findingSeverity,
   formatMm,
   mergeIntervals,
   sectionAt,
+  sheetCaption,
+  sheetLayout,
+  standaloneSheet,
   viewSheet,
 } from '../src/viewSheet.ts';
 
@@ -184,6 +190,127 @@ test('the most severe bending finding sets the cut through its own metal', () =>
   assert.deepEqual(aimed.sections[0].target, [48, 52]);
   // Moving A-A off the finding drops the aim.
   assert.equal(viewSheet(plate, { ...chooseCuts(plate, upright), a_mm: 100 }).sections[0].target, null);
+});
+
+const inside = (inner, outer) =>
+  inner.x >= outer.x &&
+  inner.y >= outer.y &&
+  inner.x + inner.width <= outer.x + outer.width &&
+  inner.y + inner.height <= outer.y + outer.height;
+
+test('the sheet is laid out in first angle: top view below the face, left edge to its right', () => {
+  const sheet = viewSheet(stacked);
+  const layout = sheetLayout(sheet);
+  const { face, top, left, back } = layout;
+  // View from above: under the face, same abscissae.
+  assert.ok(top.y > face.y + face.height);
+  assert.equal(top.x, face.x);
+  assert.equal(top.width, face.width);
+  // View from the left: right of the face, same heights; the back beyond it.
+  assert.ok(left.x > face.x + face.width);
+  assert.equal(left.y, face.y);
+  assert.equal(left.height, face.height);
+  assert.ok(back.x > left.x + left.width);
+  assert.equal(back.y, face.y);
+  assert.deepEqual([back.width, back.height], [face.width, face.height]);
+  // Sections below the views, in order; the title block in the bottom-right corner of the frame.
+  assert.equal(layout.sections.length, 2);
+  assert.ok(layout.sections[0].box.y > top.y + top.height);
+  assert.ok(layout.sections[1].box.y > layout.sections[0].box.y + layout.sections[0].box.height);
+  assert.ok(inside(layout.cartouche, layout.frame));
+  assert.ok(layout.cartouche.x + layout.cartouche.width > layout.frame.x + layout.frame.width - 20);
+  assert.ok(layout.cartouche.y + layout.cartouche.height > layout.frame.y + layout.frame.height - 20);
+  assert.ok(!layout.detail || layout.detail.box.x + layout.detail.box.width + 100 < layout.cartouche.x);
+  // Every view and section fits in the frame.
+  for (const box of [face, top, left, back, ...layout.sections.map((section) => section.box)])
+    assert.ok(inside(box, layout.frame));
+});
+
+test('the title block carries the first-angle symbol: circles left of the cone, wide end towards them', () => {
+  const layout = sheetLayout(viewSheet(plate));
+  const { circles, trapezoid } = layout.symbol;
+  assert.equal(circles.length, 2);
+  assert.equal(circles[0].cx, circles[1].cx);
+  assert.equal(circles[0].r, 2 * circles[1].r);
+  const xs = trapezoid.map(([x]) => x);
+  assert.ok(Math.max(...circles.map((circle) => circle.cx + circle.r)) < Math.min(...xs));
+  const height = (x) =>
+    Math.max(...trapezoid.filter((p) => p[0] === x).map((p) => p[1])) -
+    Math.min(...trapezoid.filter((p) => p[0] === x).map((p) => p[1]));
+  // The wide end, as high as the large circle, faces the circles; the narrow end matches the small one.
+  assert.equal(height(Math.min(...xs)), 2 * circles[0].r);
+  assert.equal(height(Math.max(...xs)), 2 * circles[1].r);
+  for (const circle of circles) {
+    const box = { x: circle.cx - circle.r, y: circle.cy - circle.r, width: 2 * circle.r, height: 2 * circle.r };
+    assert.ok(inside(box, layout.cartouche));
+  }
+});
+
+test('the face takes the largest standard scale that fits the A3 sheet', () => {
+  assert.equal(faceScale(900, 1800), 10);
+  assert.equal(faceScale(2000, 2000), 20);
+  assert.equal(faceScale(100, 200), 2);
+  assert.equal(faceScale(20, 20), 1);
+  assert.equal(faceScale(1e6, 1e6), 1000);
+  const layout = sheetLayout(viewSheet({ ...plate, width_mm: 900, height_mm: 1800 }));
+  // 1:10 printed on 420 mm for 1000 sheet units.
+  assert.ok(Math.abs((layout.s * PAPER_WIDTH_MM) / 1000 - 0.1) < 1e-12);
+});
+
+test('the title block reads the project, its quantity for this panel and the material grade', () => {
+  const today = new Date(2026, 9, 19);
+  const snapshot = {
+    project: {
+      name: 'Brise-vue terrasse',
+      settings: { panels: 3 },
+      mechanical: { material: { name: 'Acier corten', grade: 'S355J2W' } },
+    },
+    dossier_inputs: { quantity_state: 'current', inputs: { quantities: { values: [2, 4, 1] } } },
+  };
+  const caption = sheetCaption(snapshot, 2, today);
+  assert.deepEqual(caption, {
+    project: 'Brise-vue terrasse',
+    panel: 2,
+    panels: 3,
+    material: 'Acier corten',
+    grade: 'S355J2W',
+    quantity: 4,
+    date: '19/10/2026',
+  });
+  const words = cartoucheText(caption, viewSheet({ ...plate, width_mm: 900, height_mm: 1800 }), 10);
+  assert.equal(words.panel, 'Panneau 2 / 3');
+  assert.equal(words.size, `Dimensions : 900 × ${formatMm(1800)} mm`);
+  assert.equal(words.thickness, 'Épaisseur 3 mm');
+  assert.equal(words.material, 'Matière : Acier corten · nuance S355J2W');
+  assert.equal(words.quantity, 'Quantité : 4 (dossier)');
+  assert.equal(words.date, 'Date : 19/10/2026');
+  assert.match(words.scale, /1:10/);
+  assert.match(words.projection, /dièdre/);
+  assert.equal(words.note, 'Cotes en mm — contours non compensés du trait de coupe');
+  // Quantities saved for another panel count do not belong to this panel; nothing is invented.
+  const stale = sheetCaption({ ...snapshot, dossier_inputs: { quantity_state: 'stale', inputs: {} } }, 2, today);
+  assert.equal(stale.quantity, null);
+  const bare = sheetCaption(undefined, 1, today);
+  const blank = cartoucheText(bare, viewSheet(plate), 2);
+  assert.equal(blank.project, 'Projet sans nom');
+  assert.equal(blank.panel, 'Panneau 1');
+  assert.equal(blank.material, 'Matière non renseignée');
+  assert.equal(blank.quantity, 'Quantité : non saisie au dossier');
+});
+
+test('the exported sheet is a standalone SVG printed on an A3 width', () => {
+  const layout = sheetLayout(viewSheet(plate));
+  const file = standaloneSheet('<g><text class="sheet-title">Face</text></g>', layout, 'Planche <1> & co');
+  assert.ok(file.startsWith('<?xml'));
+  assert.match(
+    file,
+    /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="420mm" height="[\d.]+mm" viewBox="0 0 1000 [\d.]+">/,
+  );
+  assert.match(file, /<title>Planche &lt;1&gt; &amp; co<\/title>/);
+  assert.match(file, /font-family:system-ui/);
+  assert.ok(!file.includes('var(--'));
+  assert.ok(!/@import|url\(|<script/.test(file));
+  assert.ok(file.includes('<g><text class="sheet-title">Face</text></g>'));
 });
 
 test('intervals merge when they touch and dimensions read in French', () => {
