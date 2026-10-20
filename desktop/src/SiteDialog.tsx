@@ -1,0 +1,203 @@
+import { useEffect, useRef, useState } from 'react';
+import { ActionIcon, IconButton } from './ActionIcon';
+import {
+  designPressure,
+  fr,
+  provisionalFields,
+  SITE_DEFAULTS,
+  SITE_FIELDS,
+  SITE_SUPPORTS,
+  siteIssue,
+  siteOf,
+  type Site,
+  type SiteSupports,
+} from './siteForm';
+import './workshopProfile.css';
+
+type Data = Record<string, any>;
+
+/** « Site et pose » : wind, pressure coefficient, load factor, supports and deflection of the open project. */
+export default function SiteDialog({
+  data,
+  native,
+  busy,
+  unsaved,
+  perform,
+  onClose,
+}: {
+  data: Data;
+  native: boolean;
+  busy: boolean;
+  unsaved: boolean;
+  perform: (payload: Data) => Promise<Data | undefined>;
+  onClose: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const first = useRef<HTMLInputElement>(null);
+  const stored = siteOf(data.project);
+  const [site, setSite] = useState<Site>(stored);
+  const [notice, setNotice] = useState('');
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    dialog.current?.showModal();
+    first.current?.focus();
+    return () => {
+      dialog.current?.close();
+      previous?.focus();
+    };
+  }, []);
+  const issue = siteIssue(site);
+  const dirty = JSON.stringify(site) !== JSON.stringify(stored);
+  const provisional = provisionalFields(site);
+  const blocked = !native
+    ? 'Aperçu : l’enregistrement se fait dans l’application installée.'
+    : unsaved
+      ? 'Enregistrez ou abandonnez d’abord les paramètres modifiés.'
+      : '';
+  async function save() {
+    if (issue || blocked || busy || saving || !dirty) return;
+    setSaving(true);
+    setNotice('');
+    const response = await perform({
+      operation: 'configure',
+      path: data.path,
+      settings: data.project.settings,
+      mechanical: data.project.mechanical,
+      raster: data.project.raster,
+      site: { ...site, source: site.source.trim() },
+    });
+    setSaving(false);
+    if (response) setNotice('Site et pose enregistrés. Relancez l’analyse : les indicateurs de tenue en dépendent.');
+  }
+  const number = (key: (typeof SITE_FIELDS)[number]['key'], value: string) =>
+    setSite({ ...site, [key]: value === '' ? NaN : Number(value) });
+  return (
+    <dialog
+      ref={dialog}
+      className="workshop-dialog site-dialog"
+      aria-labelledby="site-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!saving) onClose();
+      }}
+    >
+      <header>
+        <div>
+          <p className="eyebrow">INDICATEURS DE TENUE</p>
+          <h2 id="site-title">Site et pose</h2>
+        </div>
+        <IconButton label="Fermer" icon="close" disabled={saving} onClick={onClose} />
+      </header>
+      <p>
+        Le vent de calcul vaut vent × cp_net × γ ; il juge la contrainte entre les appuis déclarés. Ces valeurs ne
+        remplacent pas une étude du site.
+      </p>
+      {notice && <p role="status">{notice}</p>}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+      >
+        <fieldset disabled={saving}>
+          {SITE_FIELDS.map((field, i) => (
+            <label className="field" key={field.key}>
+              <span>
+                {field.label}
+                {field.unit ? ` (${field.unit})` : ''}
+              </span>
+              <input
+                ref={i === 0 ? first : undefined}
+                type="number"
+                step="any"
+                min={field.min}
+                max={field.max}
+                value={Number.isFinite(site[field.key]) ? site[field.key] : ''}
+                onChange={(e) => number(field.key, e.target.value)}
+              />
+              <small className="helper">{field.cite}</small>
+            </label>
+          ))}
+          <label className="field">
+            <span>Appuis</span>
+            <select
+              value={site.supports}
+              onChange={(e) => {
+                const supports = e.target.value as SiteSupports;
+                setSite({
+                  ...site,
+                  supports,
+                  brackets_per_edge: supports === 'posts_with_brackets' ? (site.brackets_per_edge ?? 3) : null,
+                });
+              }}
+            >
+              {SITE_SUPPORTS.map(([id, label]) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <small className="helper">
+              Défaut provisoire : deux poteaux. Les pattes sont assimilées à un appui continu ; l’effort par patte est
+              publié.
+            </small>
+          </label>
+          {site.supports === 'posts_with_brackets' && (
+            <label className="field">
+              <span>Pattes par bord</span>
+              <input
+                type="number"
+                min={2}
+                max={12}
+                step={1}
+                value={site.brackets_per_edge ?? ''}
+                onChange={(e) =>
+                  setSite({ ...site, brackets_per_edge: e.target.value === '' ? null : Number(e.target.value) })
+                }
+              />
+            </label>
+          )}
+          <label className="field">
+            <span>Source des valeurs du site</span>
+            <textarea
+              rows={2}
+              maxLength={1000}
+              value={site.source}
+              placeholder="Étude de vent, carte EN 1991-1-4 du département, note du poseur…"
+              onChange={(e) => setSite({ ...site, source: e.target.value })}
+            />
+          </label>
+        </fieldset>
+        <p className="site-summary" aria-live="polite">
+          {issue ||
+            `Vent de calcul : ${fr(site.wind_pressure_kN_m2)} × ${fr(site.cp_net)} × ${fr(site.load_factor)} = ${fr(
+              designPressure(site),
+            )} kN/m².`}
+        </p>
+        {!issue && provisional.length > 0 && (
+          <p className="helper">Valeurs provisoires (défaut sans source) : {provisional.join(', ')}.</p>
+        )}
+        <footer>
+          {blocked && <p className="helper">{blocked}</p>}
+          <button type="submit" className="primary" disabled={!!issue || !!blocked || busy || saving || !dirty}>
+            <ActionIcon name="save" />
+            Enregistrer le site
+          </button>
+          <button
+            type="button"
+            disabled={saving || JSON.stringify(site) === JSON.stringify(SITE_DEFAULTS)}
+            onClick={() => setSite({ ...SITE_DEFAULTS })}
+          >
+            Revenir aux valeurs provisoires
+          </button>
+          {dirty && (
+            <button type="button" disabled={saving} onClick={() => setSite(stored)}>
+              Abandonner la saisie
+            </button>
+          )}
+        </footer>
+      </form>
+    </dialog>
+  );
+}

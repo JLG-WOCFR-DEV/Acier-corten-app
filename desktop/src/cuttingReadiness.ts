@@ -53,7 +53,7 @@ export function cuttingReadiness(context: Context): CuttingReadiness {
     title: observations ? 'Observations à examiner' : 'Découpe prête pour revue',
     next: observations
       ? `${observations} observation${observations > 1 ? 's' : ''} ${observations > 1 ? 'restent' : 'reste'} à examiner avec l’atelier.`
-      : 'Fichiers vérifiés. La revue atelier reste à confirmer.',
+      : 'Fichiers relus. La revue atelier reste à confirmer.',
     tone: observations ? 'warning' : 'neutral',
   };
 }

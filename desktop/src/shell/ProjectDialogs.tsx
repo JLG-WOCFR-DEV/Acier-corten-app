@@ -4,6 +4,7 @@ import CuttingPromptWorkflow from '../CuttingPromptWorkflow';
 import type { ViewData } from '../plateGeometry';
 import SettingsRecovery from '../SettingsRecovery';
 import type { Data } from '../workbench/types';
+import SiteDialog from '../SiteDialog';
 import WorkshopProfile from '../WorkshopProfile';
 const WorkshopBending = lazy(() => import('../WorkshopBending'));
 
@@ -19,6 +20,8 @@ type ProjectDialogsProps = {
   workshopOpen: boolean;
   workshopField: 'material' | 'workshop';
   onWorkshopClose: () => void;
+  siteOpen: boolean;
+  onSiteClose: () => void;
   dossierBending: { path: string; view: ViewData } | null;
   onBendingClose: () => void;
   cuttingOpen: boolean;
@@ -33,7 +36,7 @@ type ProjectDialogsProps = {
   onSettingsRestore: (config: Data) => void;
 };
 
-/** Dialogs and recovery that act on the open project, rendered before the workspace: workshop profile, bending, idea prompt, settings copies. */
+/** Dialogs and recovery that act on the open project, rendered before the workspace: workshop profile, site and mounting, bending, idea prompt, settings copies. */
 export function ProjectDialogs({
   data,
   config,
@@ -46,6 +49,8 @@ export function ProjectDialogs({
   workshopOpen,
   workshopField,
   onWorkshopClose,
+  siteOpen,
+  onSiteClose,
   dossierBending,
   onBendingClose,
   cuttingOpen,
@@ -63,6 +68,17 @@ export function ProjectDialogs({
           error={error}
           initialField={workshopField}
           onClose={onWorkshopClose}
+        />
+      )}
+      {data && siteOpen && (
+        <SiteDialog
+          key={data.path}
+          data={data}
+          native={native}
+          busy={busy}
+          unsaved={unsaved}
+          perform={perform}
+          onClose={onSiteClose}
         />
       )}
       {data && dossierBending && dossierBending.path === data.path && (

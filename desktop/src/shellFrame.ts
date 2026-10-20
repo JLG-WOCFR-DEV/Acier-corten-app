@@ -110,6 +110,13 @@ export function toolEntries(input: {
     },
     {
       group: 'atelier',
+      id: 'site-mounting',
+      label: 'Site et pose',
+      enabled: !input.busy && input.hasProject,
+      reason: input.busy ? BUSY : !input.hasProject ? NEED_PROJECT : '',
+    },
+    {
+      group: 'atelier',
       id: 'export-review',
       label: 'Exporter la revue',
       enabled: input.native && !input.busy && input.usable,

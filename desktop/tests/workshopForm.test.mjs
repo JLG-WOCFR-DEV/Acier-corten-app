@@ -17,3 +17,42 @@ test('draft keeps its exact base and rejects incompatible fields before restorat
  assert.equal(readWorkshopDraft(null,{holes:'Trous'}),null);
  assert.notEqual(workshopDraftKey('/a'),workshopDraftKey('/b'));
 });
+import {enableNumericWorkshop,workshopFields,workshopInputsValid,workshopMeasurementValid,measuredWorkshopKeys,changeWorkshopMeasurement} from '../src/workshopForm.ts';
+import {designPressure,provisionalFields,SITE_DEFAULTS,siteIssue,siteOf} from '../src/siteForm.ts';
+const v3={schema_version:3,kind:'WorkshopProfile',revision:2,name:'Fixture',rules:{
+ holes:{value:'8 mm',source:'Fixture',date:'2026-09-27',confirmed_by:'Test',status:'confirmed',measurement:{unit:'mm',value:8}},
+ material:{value:'S355J2W',source:'Fixture',date:'2026-09-27',confirmed_by:'Test',status:'confirmed',measurement:null}}};
+test('schema 4 keeps every v3 rule and adds empty provisional rubrics',()=>{
+ const v4=enableNumericWorkshop(v3);
+ assert.equal(v4.schema_version,4);assert.equal(v4.revision,2);
+ assert.deepEqual(v4.rules.holes,v3.rules.holes);assert.deepEqual(v4.rules.material,v3.rules.material);
+ assert.deepEqual(Object.keys(v4.rules).filter(k=>!(k in v3.rules)),['process','sheet_formats','inner_radius','lead_in','thickness_factors','cut_density']);
+ assert.ok(['process','sheet_formats'].every(k=>v4.rules[k].measurement===null&&v4.rules[k].status==='provisional'));
+ assert.equal(enableNumericWorkshop(v4),v4);
+ assert.deepEqual(Object.keys(workshopFields({holes:'Trous',material:'Matière'},4)).length,8);
+ assert.deepEqual(Object.keys(workshopFields({holes:'Trous',process:'Procédé'},3)),['holes']);
+ assert.ok(measuredWorkshopKeys(4).includes('sheet_formats')&&!measuredWorkshopKeys(3).includes('sheet_formats'));
+});
+test('schema 4 measurements are checked before saving and the draft keeps its version',()=>{
+ assert.ok(workshopMeasurementValid({process:'jet_eau'},'process'));
+ assert.ok(!workshopMeasurementValid({process:'laser'},'process'));
+ assert.ok(workshopMeasurementValid({unit:'mm',formats:[{width_mm:1250,height_mm:2500}]},'sheet_formats'));
+ assert.ok(!workshopMeasurementValid({unit:'mm',formats:[{width_mm:null,height_mm:2500}]},'sheet_formats'));
+ assert.ok(!workshopMeasurementValid({bridges:1,holes:11,borders:1},'thickness_factors'));
+ assert.ok(workshopMeasurementValid({unit:'m/m2',value:45},'cut_density'));
+ assert.ok(!workshopMeasurementValid({outer_layer:'A',inner_layer:'A',direction:'any'},'dxf'));
+ const v4=changeWorkshopMeasurement(v3,'process',{process:'plasma'});
+ assert.equal(v4.rules.process.measurement.process,'plasma');assert.ok(workshopInputsValid(v4));
+ const raw=JSON.stringify({base:'b'.repeat(64),profile:v4});
+ assert.equal(readWorkshopDraft(raw,{holes:'Trous',material:'Matière'}).profile.schema_version,4);
+});
+test('site entry: provisional defaults, bounds and design pressure',()=>{
+ assert.deepEqual(siteOf({}),SITE_DEFAULTS);
+ assert.ok(Math.abs(designPressure(SITE_DEFAULTS)-1.17)<1e-9);
+ assert.equal(provisionalFields(SITE_DEFAULTS).length,4);
+ assert.deepEqual(provisionalFields({...SITE_DEFAULTS,source:'Étude fictive'}),[]);
+ assert.equal(siteIssue(SITE_DEFAULTS),'');
+ assert.match(siteIssue({...SITE_DEFAULTS,cp_net:0}),/cp_net/);
+ assert.match(siteIssue({...SITE_DEFAULTS,supports:'posts_with_brackets',brackets_per_edge:null}),/Pattes/);
+ assert.equal(siteIssue({...SITE_DEFAULTS,supports:'posts_with_brackets',brackets_per_edge:3}),'');
+});

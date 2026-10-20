@@ -68,6 +68,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     setMotifsOpen(false);
   }
   const [workshopOpen, setWorkshopOpen] = useState(false);
+  const [siteOpen, setSiteOpen] = useState(false);
   const [workshopField, setWorkshopField] = useState<'material' | 'workshop'>('workshop');
   const [dossierBending, setDossierBending] = useState<{ path: string; view: ViewData } | null>(null);
   const [cuttingOpen, setCuttingOpen] = useState(false);
@@ -245,7 +246,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
   }, [points, correction, panel, contourTolerance]);
   const { palette, closePalette, runCommand } = useShellCommands({
     active,
-    dialogOpen: variantDialog || framingOpen || importPreviewOpen || workshopOpen || cuttingOpen,
+    dialogOpen: variantDialog || framingOpen || importPreviewOpen || workshopOpen || siteOpen || cuttingOpen,
     data,
     native,
     busy,
@@ -259,6 +260,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     setDebugOpen,
     setCapOpen,
     setWorkshopOpen,
+    setSiteOpen,
     setCuttingOpen,
     setVariantDialog,
   });
@@ -465,6 +467,8 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
         workshopOpen={workshopOpen}
         workshopField={workshopField}
         onWorkshopClose={() => setWorkshopOpen(false)}
+        siteOpen={siteOpen}
+        onSiteClose={() => setSiteOpen(false)}
         dossierBending={dossierBending}
         onBendingClose={() => setDossierBending(null)}
         cuttingOpen={cuttingOpen}

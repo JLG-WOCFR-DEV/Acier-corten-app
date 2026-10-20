@@ -1,0 +1,95 @@
+/** Site and mounting of a project (site_conditions.py): defaults, bounds and their cited provenance. */
+export type SiteSupports = 'two_posts' | 'top_bottom_rails' | 'four_edges' | 'posts_with_brackets';
+export type Site = {
+  schema_version: 1;
+  wind_pressure_kN_m2: number;
+  cp_net: number;
+  load_factor: number;
+  supports: SiteSupports;
+  brackets_per_edge: number | null;
+  deflection_ratio: number;
+  source: string;
+};
+type NumericKey = 'wind_pressure_kN_m2' | 'cp_net' | 'load_factor' | 'deflection_ratio';
+
+/** Provisional defaults, each cited until a site study or Oxymax confirms it. */
+export const SITE_DEFAULTS: Site = {
+  schema_version: 1,
+  wind_pressure_kN_m2: 0.6,
+  cp_net: 1.3,
+  load_factor: 1.5,
+  supports: 'two_posts',
+  brackets_per_edge: null,
+  deflection_ratio: 100,
+  source: '',
+};
+export const SITE_FIELDS: { key: NumericKey; label: string; unit: string; min: number; max: number; cite: string }[] = [
+  {
+    key: 'wind_pressure_kN_m2',
+    label: 'Vent de référence',
+    unit: 'kN/m²',
+    min: 0.05,
+    max: 5,
+    cite: 'Défaut provisoire 0,6 kN/m² : ordre de grandeur d’un jardin peu exposé, à établir pour le site.',
+  },
+  {
+    key: 'cp_net',
+    label: 'Coefficient de pression cp_net',
+    unit: '',
+    min: 0.1,
+    max: 4,
+    cite: 'Défaut provisoire 1,3 : mur isolé plein, EN 1991-1-4 §7.4.1, à confirmer.',
+  },
+  {
+    key: 'load_factor',
+    label: 'Coefficient de charge γ',
+    unit: '',
+    min: 1,
+    max: 3,
+    cite: 'Défaut provisoire 1,5 : action variable à l’état limite ultime (EN 1990). La flèche se lit sans γ.',
+  },
+  {
+    key: 'deflection_ratio',
+    label: 'Flèche admissible, portée /',
+    unit: '',
+    min: 20,
+    max: 1000,
+    cite: 'Défaut provisoire L/100, indicateur seulement : la poutre ignore l’effet de membrane de la tôle.',
+  },
+];
+export const SITE_SUPPORTS: [SiteSupports, string][] = [
+  ['two_posts', 'Deux poteaux (bords verticaux)'],
+  ['top_bottom_rails', 'Rails haut et bas (bords horizontaux)'],
+  ['four_edges', 'Cadre sur les quatre bords'],
+  ['posts_with_brackets', 'Poteaux avec pattes de fixation'],
+];
+
+export const siteOf = (project: { site?: Site | null } | null | undefined): Site =>
+  project?.site ? { ...project.site } : { ...SITE_DEFAULTS };
+
+/** First problem of the entry, or '' when the server would accept it. */
+export function siteIssue(site: Site): string {
+  for (const field of SITE_FIELDS) {
+    const value = site[field.key];
+    if (!Number.isFinite(value) || value < field.min || value > field.max)
+      return `${field.label} : entre ${fr(field.min)} et ${fr(field.max)}.`;
+  }
+  if (site.supports === 'posts_with_brackets') {
+    if (!Number.isInteger(site.brackets_per_edge) || site.brackets_per_edge! < 2 || site.brackets_per_edge! > 12)
+      return 'Pattes : 2 à 12 par bord.';
+  } else if (site.brackets_per_edge !== null) return 'Pattes : réservées aux poteaux avec pattes.';
+  if (site.source.length > 1000) return 'Source : 1 000 caractères au plus.';
+  return '';
+}
+
+export const designPressure = (site: Site) => site.wind_pressure_kN_m2 * site.cp_net * site.load_factor;
+
+/** Values still on their provisional default, with no named source to vouch for them. */
+export function provisionalFields(site: Site): string[] {
+  if (site.source.trim()) return [];
+  return SITE_FIELDS.filter((field) => site[field.key] === SITE_DEFAULTS[field.key]).map((field) => field.label);
+}
+
+export function fr(value: number, digits = 2) {
+  return value.toLocaleString('fr-FR', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+}

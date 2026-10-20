@@ -55,7 +55,8 @@ def test_fragile_shapes_are_no_longer_reported_as_checked(name):
     assert result['geometry_status'] == 'review_required'
     row = only(result, code)
     assert zone.buffer(1).contains(Point(row['position_mm']))
-    assert row['evidence']['rule_source'] == 'default'
+    # Unknown process: the strictest factor (plasma) may govern the demonstration value.
+    assert row['evidence']['rule_source'] in ('default', 'thickness_factor')
 
 
 def test_finger_is_measured_as_a_slender_cantilever():
@@ -109,11 +110,16 @@ def test_ring_classification_is_not_pairwise():
 def test_thresholds_scale_with_thickness_and_process():
     # C3: the same 9 mm bridges pass at 1.5 mm but not at 10 mm of laser-cut steel.
     bridges = PLATE.difference(unary_union([box(100 + 21 * k, 100, 112 + 21 * k, 200) for k in range(20)]))
+    laser = {'rules': {'process': {'measurement': {'process': 'laser_fibre'}, 'status': 'provisional'}}}
     thin = analyze(bridges, Settings(thickness_mm=1.5))
-    thick = analyze(bridges, Settings(thickness_mm=10))
+    thick = analyze(bridges, Settings(thickness_mm=10), analysis_rules(Settings(thickness_mm=10), workshop=laser))
     assert thin['rules']['bridges']['threshold_mm'] == 8
     rule = thick['rules']['bridges']
     assert (rule['threshold_mm'], rule['governing_term'], rule['source'], rule['absolute_mm']) == (10, 'thickness', 'thickness_factor', 8)
+    assert (thick['rules']['process'], thick['rules']['process_source']) == ('laser_fibre', 'workshop_profile')
+    # No declared process: the strictest factor (plasma, 2 × t) applies, not the laser floor.
+    unknown = analysis_rules(Settings(thickness_mm=10))
+    assert (unknown['process'], unknown['bridges']['threshold_mm'], unknown['holes']['threshold_mm']) == ('to_confirm', 20, 15)
     assert codes(thin).count('CLOSE_CUTS') == 0
     assert codes(thick).count('CLOSE_CUTS') == 19
     plasma = analysis_rules(Settings(thickness_mm=6), brief=dict(SPEC, thickness_mm=6, process='plasma'))
@@ -160,8 +166,9 @@ def test_thickness_outside_the_profile_range_is_reported(project):
 def test_a_confirmed_profile_stays_cited_when_the_thickness_factor_governs():
     # D4: confirmed 2 mm bridges on a 4 mm sheet: k × t = 4 mm governs, but the
     # profile is not relabelled as demonstration values.
-    confirmed = {'rules': {key: {'measurement': {'unit': 'mm', 'value': 2}, 'status': 'confirmed'}
-                           for key in ('bridges', 'holes', 'borders')}}
+    confirmed = {'rules': {**{key: {'measurement': {'unit': 'mm', 'value': 2}, 'status': 'confirmed'}
+                              for key in ('bridges', 'holes', 'borders')},
+                           'process': {'measurement': {'process': 'laser_fibre'}, 'status': 'confirmed'}}}
     rules = analysis_rules(Settings(thickness_mm=4), workshop=confirmed)
     assert (rules['bridges']['threshold_mm'], rules['bridges']['source']) == (4, 'thickness_factor')
     assert (rules['bridges']['absolute_source'], rules['bridges']['absolute_status']) == ('workshop_profile', 'confirmed')

@@ -17,6 +17,9 @@ test('a controlled applied revision enables exports without claiming workshop ap
   assert.equal(value.canExport, true);
   assert.match(value.title, /revue/);
   assert.match(value.next, /atelier reste à confirmer/);
+  // Only the DXF reread is a strong guarantee: the files are reread, not "verified".
+  assert.match(value.next, /^Fichiers relus\./);
+  assert.doesNotMatch(value.next, /vérifiés/);
 });
 
 test('every export blocker gives an actionable explanation', () => {

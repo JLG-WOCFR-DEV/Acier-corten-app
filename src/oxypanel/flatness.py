@@ -8,7 +8,9 @@ en découpes (voile thermique à la découpe) ou trop souple sous le vent.
 - Densité de coupe : longueur de coupe par m² dans la même fenêtre. Une forte
   densité concentre la chaleur de découpe et voile les tôles minces.
 - Flèche et contrainte sous vent : poutre d'Euler-Bernoulli de la largeur du
-  panneau, entre deux appuis linéaires. L'inertie de chaque section suit le
+  panneau, entre deux appuis linéaires. La contrainte est calculée sous la pression
+  de calcul vent × cp_net × γ, la flèche sous vent × cp_net (sans γ) ; ces valeurs
+  et les appuis viennent du bloc « Site et pose » du projet (site_conditions.py). L'inertie de chaque section suit le
   métal réellement traversé (I(x) = t³/12 × hauteur de métal en x) ; la flèche
   à mi-portée vient de la méthode de la charge unité. Même calcul entre les
   bords haut et bas. Les effets de plaque (bords libres, appuis ponctuels) et
@@ -26,6 +28,7 @@ import shapely
 
 from .geometry import finding, polygons
 from .mechanical_case import Material, strict
+from .site_conditions import SUPPORTS, describe as describe_site, resolve as resolve_site
 
 # Valeurs par défaut explicites, toutes provisoires et citées comme telles. La matière du
 # projet, quand elle est fournie, remplace le module, la limite élastique et la densité.
@@ -214,14 +217,41 @@ def beam(metal_height_mm, span_mm, loaded_width_mm, thickness_mm, pressure_MPa, 
     return deflection, float(stress[worst]), float(x[worst])
 
 
-def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None):
+def governing(kind, supports):
+    """Cas de poutre qui juge la pose déclarée.
+
+    Sur quatre bords, la plaque est au moins aussi raide que la meilleure des deux poutres
+    à une portée : la plus faible contrainte des deux reste une borne prudente."""
+    if kind == "top_bottom_rails":
+        return "horizontal_edges"
+    if kind == "four_edges":
+        stresses = {key: case["max_stress_MPa"] for key, case in supports.items()}
+        if any(value is not None for value in stresses.values()):
+            return min((key for key in stresses if stresses[key] is not None), key=lambda key: stresses[key])
+    return "vertical_edges"
+
+
+def bracket_force(site, width_mm, height_mm, design_pressure_kN_m2):
+    """Effort moyen par patte de fixation sous la pression de calcul (N), panneau supposé plein."""
+    if site["supports"] != "posts_with_brackets":
+        return None
+    return design_pressure_kN_m2 * 1e-3 * width_mm * height_mm / (2 * site["brackets_per_edge"])
+
+
+def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None, site=None, cut_density=None):
     """Indicateurs et constats ; `options` remplace des valeurs de DEFAULTS.
 
     `thin_metal_mm` : largeur sous laquelle une partie est déjà signalée comme métal fin.
     `material` : matière du projet (Material ou son dictionnaire). Son module, sa densité et
     sa limite élastique remplacent les défauts provisoires ; sans limite élastique, la
-    contrainte reste publiée mais n'est comparée à rien."""
-    o = {**DEFAULTS, **(options or {})}
+    contrainte reste publiée mais n'est comparée à rien.
+    `site` : bloc « Site et pose » du projet, brut ou résolu ; sinon ses défauts provisoires
+    (vent 0,6 kN/m², cp_net 1,3, γ 1,5, deux poteaux, L/100).
+    `cut_density` : densité de coupe maximale du profil atelier ({"value", "source", "status"}),
+    qui remplace le repère provisoire par mm d'épaisseur quand elle est déclarée."""
+    site = site if site is not None and "origins" in site else resolve_site(site)
+    o = {**DEFAULTS, "wind_pressure_kN_m2": site["wind_pressure_kN_m2"],
+         "deflection_ratio": site["deflection_ratio"], **(options or {})}
     width, height, t = settings.panel_width_mm, settings.panel_height_mm, settings.thickness_mm
     density_kg_m3 = settings.density_kg_m3
     if material is not None:
@@ -246,9 +276,12 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None)
     density = cuts / (window_area * dx * dy) * 1000  # mm/mm² → m/m²
     jy, jx = np.unravel_index(int(np.argmax(density)), density.shape)
     density_at = ((jx + sx / 2) * dx, (jy + sy / 2) * dy)
-    density_limit = o["cut_density_m_per_m2_per_mm"] * t
+    declared_density = cut_density is not None and cut_density.get("value") is not None
+    density_limit = cut_density["value"] if declared_density else o["cut_density_m_per_m2_per_mm"] * t
 
-    pressure = o["wind_pressure_kN_m2"] * 1e-3  # kN/m² → N/mm²
+    # Contrainte sous la pression de calcul (ELU) ; la flèche, sans γ, se lit à l'état de service.
+    gamma = site["load_factor"]
+    pressure = o["wind_pressure_kN_m2"] * site["cp_net"] * gamma * 1e-3  # kN/m² → N/mm²
     # Borne prudente : seul le métal continu dans le sens de la portée porte la flexion.
     # La borne haute (tout le métal de la section) reste publiée pour comparaison.
     edges, n = _edges(geometry), int(o["section_samples"])
@@ -263,7 +296,7 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None)
         # Une section sans métal porteur ne porte rien : flèche et contrainte non bornées (None en JSON).
         deflection, stress, critical = result
         finite = math.isfinite(deflection)
-        return {"label": label, "span_mm": span, "deflection_mm": deflection if finite else None,
+        return {"label": label, "span_mm": span, "deflection_mm": deflection / gamma if finite else None,
                 "deflection_limit_mm": span / o["deflection_ratio"],
                 "max_stress_MPa": stress if finite else None, "critical_mm": critical,
                 "yield_ratio": stress / yield_MPa if finite and yield_MPa else None,
@@ -271,9 +304,12 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None)
 
     supports = {"vertical_edges": case("deux bords verticaux (poteaux)", width, posts, posts_all),
                 "horizontal_edges": case("bords haut et bas (rails)", height, rails, rails_all)}
+    governing_key = governing(site["supports"], supports)
     held = cantilevers(geometry, t, o["hand_force_N"], yield_MPa, o["cantilever_width_mm"], thin_metal_mm)
     mass = geometry.area * t * density_kg_m3 * 1e-9
     source = {"rule_source": "default", "rule_status": "provisional"}
+    density_source = ({"rule_source": cut_density["source"], "rule_status": cut_density["status"]}
+                      if declared_density else source)
     # Matière d'essai (qualification « experimental ») : sa limite élastique reste provisoire.
     strength = {"rule_source": "project_material" if yield_source == "project_material" else "default",
                 "rule_status": "provisional", "yield_source": yield_source}
@@ -288,21 +324,24 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None)
         findings.append(finding("CUT_DENSITY", "warning",
             "Découpes très denses pour cette épaisseur : risque de voile thermique à la découpe.",
             density_at, cut_density_m_per_m2=float(density.max()), window_mm=size * max(dx, dy),
-            threshold_m_per_m2=density_limit, **source))
-    # Seuls les poteaux, montage le plus courant, produisent un constat ; la flèche
-    # et l'autre appui restent des indicateurs. Dépasser la limite élastique, c'est
-    # garder une déformation après la rafale : le panneau reste plié.
-    # Sans limite élastique, seule une section sans métal porteur reste un constat :
-    # une contrainte non bornée dépasse toute limite.
-    posts_case = supports["vertical_edges"]
-    unbounded = posts_case["max_stress_MPa"] is None
-    if unbounded or (posts_case["yield_ratio"] or 0) > 1:
+            threshold_m_per_m2=density_limit, **density_source))
+    # Seuls les appuis déclarés pour la pose produisent un constat ; l'autre cas et la flèche
+    # (poutre sans effet de membrane, très prudente pour une tôle mince) restent des indicateurs. Dépasser la limite élastique, c'est garder une déformation après la
+    # rafale : le panneau reste plié. Sans limite élastique, seule une section sans métal
+    # porteur reste un constat : une contrainte non bornée dépasse toute limite.
+    held_case = supports[governing_key]
+    critical_at = ((held_case["critical_mm"], height / 2) if governing_key == "vertical_edges"
+                   else (width / 2, held_case["critical_mm"]))
+    load = dict(wind_pressure_kN_m2=o["wind_pressure_kN_m2"], cp_net=site["cp_net"], load_factor=gamma,
+                design_pressure_kN_m2=o["wind_pressure_kN_m2"] * site["cp_net"] * gamma, supports=site["supports"])
+    unbounded = held_case["max_stress_MPa"] is None
+    if unbounded or (held_case["yield_ratio"] or 0) > 1:
         findings.append(finding("WIND_YIELD", "warning",
-            "Sous le vent de référence, entre deux poteaux, la flexion dépasse la limite élastique : "
+            f"Sous le vent de calcul (vent × cp_net × γ, valeurs provisoires sauf déclaration du site), "
+            f"{SUPPORTS[site['supports']]}, la flexion dépasse la limite élastique : "
             "le panneau resterait déformé. Réduire l'ajour de cette bande, épaissir ou ajouter des appuis.",
-            (posts_case["critical_mm"], height / 2), max_stress_MPa=posts_case["max_stress_MPa"],
-            yield_MPa=yield_MPa, deflection_mm=posts_case["deflection_mm"],
-            wind_pressure_kN_m2=o["wind_pressure_kN_m2"], **strength))
+            critical_at, max_stress_MPa=held_case["max_stress_MPa"],
+            yield_MPa=yield_MPa, deflection_mm=held_case["deflection_mm"], **load, **strength))
     for item in held:
         if (item["yield_ratio"] or 0) > 1:
             findings.append(finding("CANTILEVER", "warning",
@@ -320,7 +359,17 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None)
         "max_local_cut_density_m_per_m2": float(density.max()),
         "max_local_cut_density_at_mm": [float(v) for v in density_at],
         "cut_density_limit_m_per_m2": density_limit,
+        "cut_density_source": density_source["rule_source"],
         "wind_pressure_kN_m2": o["wind_pressure_kN_m2"],
+        "cp_net": site["cp_net"],
+        "load_factor": gamma,
+        "design_pressure_kN_m2": o["wind_pressure_kN_m2"] * site["cp_net"] * gamma,
+        "site_supports": site["supports"],
+        "brackets_per_edge": site["brackets_per_edge"],
+        "governing_support": governing_key,
+        "site_origins": dict(site["origins"]),
+        "site_text": describe_site(site),
+        "bracket_force_N": bracket_force(site, width, height, o["wind_pressure_kN_m2"] * site["cp_net"] * gamma),
         "deflection_ratio": o["deflection_ratio"],
         "yield_MPa": yield_MPa,
         "yield_source": yield_source,
@@ -328,7 +377,7 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None)
         "E_MPa": o["E_MPa"],
         "density_kg_m3": density_kg_m3,
         "material_name": material.name if material is not None else None,
-        "safety_factor": None,
+        "safety_factor": gamma,
         "supports": supports,
         "load_path_min_mm": width * o["load_path_fraction"],
         "cantilevers": len(held),

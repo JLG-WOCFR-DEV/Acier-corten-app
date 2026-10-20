@@ -89,13 +89,105 @@ const NumericWorkshopProfile = Schema.Struct({
     ),
   ),
 );
-export const WorkshopProfile = Schema.Union([LegacyWorkshopProfile, NumericWorkshopProfile]);
+const bounded = (maximum: number) => positive.check(Schema.isLessThanOrEqualTo(maximum));
+const layer = Schema.String.check(Schema.makeFilter((value) => /^[A-Za-z0-9_-]{1,31}$/.test(value)));
+export const workshopV4Keys = [
+  ...workshopKeys,
+  'process',
+  'sheet_formats',
+  'inner_radius',
+  'lead_in',
+  'thickness_factors',
+  'cut_density',
+] as const;
+const measuredV4 = new Set<string>([
+  'thicknesses',
+  'bridges',
+  'holes',
+  'borders',
+  'tolerance',
+  'process',
+  'sheet_formats',
+  'inner_radius',
+  'lead_in',
+  'thickness_factors',
+  'cut_density',
+]);
+/** Schema 4: process, sheet formats, minimal radius, lead-in, k factors and cut density, each with its status. */
+const CompleteWorkshopProfile = Schema.Struct({
+  schema_version: Schema.Literal(4),
+  kind: Schema.Literal('WorkshopProfile'),
+  revision: natural,
+  name: boundedText(120),
+  rules: Schema.Struct({
+    material: numericRule(Schema.Null),
+    thicknesses: numericRule(thickness),
+    dxf: Schema.Struct({
+      ...rule.fields,
+      measurement: nullable(
+        Schema.Struct({
+          outer_layer: layer,
+          inner_layer: layer,
+          direction: Schema.Literals(['outer_ccw_inner_cw', 'outer_cw_inner_ccw', 'any']),
+        }),
+      ),
+    }),
+    bridges: numericRule(length),
+    holes: numericRule(length),
+    borders: numericRule(length),
+    tolerance: numericRule(length),
+    finish: Schema.Struct({
+      ...rule.fields,
+      measurement: nullable(Schema.Struct({ finish: Schema.Literals(['raw', 'pre_weathered', 'other']) })),
+    }),
+    handling: numericRule(Schema.Null),
+    quantities: numericRule(Schema.Null),
+    process: Schema.Struct({
+      ...rule.fields,
+      measurement: nullable(
+        Schema.Struct({ process: Schema.Literals(['laser_fibre', 'plasma', 'jet_eau', 'to_confirm']) }),
+      ),
+    }),
+    sheet_formats: Schema.Struct({
+      ...rule.fields,
+      measurement: nullable(
+        Schema.Struct({
+          unit: Schema.Literal('mm'),
+          formats: Schema.Array(Schema.Struct({ width_mm: bounded(20000), height_mm: bounded(20000) })).check(
+            Schema.isMinLength(1),
+            Schema.isMaxLength(12),
+          ),
+        }),
+      ),
+    }),
+    inner_radius: numericRule(length),
+    lead_in: numericRule(length),
+    thickness_factors: Schema.Struct({
+      ...rule.fields,
+      measurement: nullable(Schema.Struct({ bridges: bounded(10), holes: bounded(10), borders: bounded(10) })),
+    }),
+    cut_density: Schema.Struct({
+      ...rule.fields,
+      measurement: nullable(Schema.Struct({ unit: Schema.Literal('m/m2'), value: bounded(1000) })),
+    }),
+  }),
+}).check(
+  Schema.makeFilter((value) =>
+    Object.entries(value.rules).every(
+      ([key, row]) =>
+        row.status !== 'confirmed' ||
+        ([value.name, row.value, row.source, row.date, row.confirmed_by].every((part) => part.trim().length > 0) &&
+          (!measuredV4.has(key) || row.measurement !== null)),
+    ),
+  ),
+);
+export const WorkshopProfile = Schema.Union([LegacyWorkshopProfile, NumericWorkshopProfile, CompleteWorkshopProfile]);
 export const workshopResponseFields = {
   profile: WorkshopProfile,
   etag: sha256,
   fields: Schema.Record(Schema.String, Schema.String),
-  confirmed_count: natural.check(Schema.isLessThanOrEqualTo(10)),
+  confirmed_count: natural.check(Schema.isLessThanOrEqualTo(workshopV4Keys.length)),
   status: Schema.Literals(['provisional', 'confirmed']),
-  missing: Schema.Array(Schema.Literals(workshopKeys)),
+  missing: Schema.Array(Schema.Literals(workshopV4Keys)),
 };
 export const WorkshopResponse = record(workshopResponseFields);

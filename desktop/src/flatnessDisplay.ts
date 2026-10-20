@@ -9,8 +9,15 @@ type Support = {
   yield_ratio?: unknown;
   all_metal_max_stress_MPa?: unknown;
 };
-// The reference wind carries no load factor: beyond 1/1.5 of the elastic limit the margin is gone.
+// Older analyses used the reference wind without load factor: beyond 1/1.5 of the elastic
+// limit their margin was gone. Newer ones already include cp_net × γ, so the limit itself alerts.
 const WIND_MARGIN = 2 / 3;
+const SUPPORT_LABELS: Record<string, string> = {
+  two_posts: 'Vent entre deux poteaux',
+  top_bottom_rails: 'Vent entre rails haut et bas',
+  four_edges: 'Vent sur cadre (quatre bords)',
+  posts_with_brackets: 'Vent entre poteaux à pattes',
+};
 
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const fr = (value: number, digits = 0) =>
@@ -21,8 +28,21 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
   const flat = (metrics as { flatness?: Record<string, unknown> } | null | undefined)?.flatness;
   if (!flat || typeof flat !== 'object') return null;
   const rows: FlatnessRow[] = [];
-  const posts = (flat.supports as { vertical_edges?: Support } | undefined)?.vertical_edges;
+  const designed = finite(flat.load_factor) && finite(flat.cp_net);
+  const governing = typeof flat.governing_support === 'string' ? flat.governing_support : 'vertical_edges';
+  const posts = (flat.supports as Record<string, Support> | undefined)?.[governing];
+  const label = SUPPORT_LABELS[typeof flat.site_supports === 'string' ? flat.site_supports : 'two_posts'];
+  const between = governing === 'horizontal_edges' ? 'entre les rails' : 'entre les poteaux';
   const wind = finite(flat.wind_pressure_kN_m2) ? fr(flat.wind_pressure_kN_m2, 2) : '—';
+  const margin = designed ? 1 : WIND_MARGIN;
+  const loadText = designed
+    ? `Vent de calcul ${wind} × ${fr(flat.cp_net as number, 2)} × ${fr(flat.load_factor as number, 2)} = ${fr(
+        flat.design_pressure_kN_m2 as number,
+        2,
+      )} kN/m² (vent × cp_net × γ) : contrainte`
+    : `Vent de référence ${wind} kN/m², sans coefficient de sécurité : contrainte`;
+  const siteText = designed && typeof flat.site_text === 'string' ? ` Site et pose : ${flat.site_text}.` : '';
+  const bracket = finite(flat.bracket_force_N) ? ` Effort moyen par patte : ${fr(flat.bracket_force_N)} N.` : '';
   if (posts) {
     const span = finite(posts.span_mm) ? posts.span_mm : NaN;
     // Older analyses carry no source: their limit was the provisional default.
@@ -31,28 +51,30 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
       typeof flat.yield_source_text === 'string' ? ` Limite élastique : ${flat.yield_source_text}.` : '';
     if (finite(posts.max_stress_MPa) && finite(posts.deflection_mm)) {
       const load =
-        `Vent de référence ${wind} kN/m², sans coefficient de sécurité : contrainte ${fr(posts.max_stress_MPa)} MPa ` +
-        `dans le métal continu entre les poteaux` +
+        `${loadText} ${fr(posts.max_stress_MPa)} MPa dans le métal continu ${between}` +
         (finite(posts.all_metal_max_stress_MPa)
           ? ` (${fr(posts.all_metal_max_stress_MPa)} MPa si tout le métal portait)`
           : '') +
         `, flèche ${fr(posts.deflection_mm, 1)} mm` +
-        (Number.isFinite(span) && posts.deflection_mm > 0 ? ` (portée / ${fr(span / posts.deflection_mm)}).` : '.');
+        (Number.isFinite(span) && posts.deflection_mm > 0 ? ` (portée / ${fr(span / posts.deflection_mm)})` : '') +
+        (designed ? ', sans γ ; la flèche reste un indicateur.' : '.') +
+        bracket +
+        siteText;
       if (source !== 'missing_from_project_material' && finite(posts.yield_ratio)) {
         rows.push({
-          label: 'Vent entre deux poteaux',
+          label,
           value: `${fr(Math.round(posts.yield_ratio * 100))} % de la limite élastique`,
           detail:
             load +
-            (posts.yield_ratio > WIND_MARGIN && posts.yield_ratio <= 1
+            (!designed && posts.yield_ratio > WIND_MARGIN && posts.yield_ratio <= 1
               ? ' Marge faible : un coefficient de 1,5 la dépasserait.'
               : '') +
             sourceText,
-          alert: posts.yield_ratio > WIND_MARGIN,
+          alert: posts.yield_ratio > margin,
         });
       } else {
         rows.push({
-          label: 'Vent entre deux poteaux',
+          label,
           value: `${fr(posts.max_stress_MPa)} MPa`,
           detail: `${load} Limite élastique non renseignée dans la matière du projet : contrainte comparée à aucune limite.`,
           alert: false,
@@ -60,10 +82,9 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
       }
     } else {
       rows.push({
-        label: 'Vent entre deux poteaux',
+        label,
         value: 'Non porté',
-        detail:
-          'Une section verticale ne croise aucun métal continu : le panneau ne peut pas porter entre deux poteaux.',
+        detail: `Une section ne croise aucun métal continu : le panneau ne peut pas porter ${between}.`,
         alert: true,
       });
     }
@@ -72,7 +93,12 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
     rows.push({
       label: 'Densité de coupe',
       value: `${fr(flat.max_local_cut_density_m_per_m2)} m/m² au plus dense`,
-      detail: `Seuil indicatif ${fr(flat.cut_density_limit_m_per_m2)} m/m² pour cette épaisseur, au-delà duquel la tôle risque de se voiler à la découpe.`,
+      detail:
+        `Seuil ${fr(flat.cut_density_limit_m_per_m2)} m/m² ` +
+        (flat.cut_density_source === 'workshop_profile'
+          ? 'déclaré dans le profil atelier'
+          : 'provisoire pour cette épaisseur (20 m/m² par mm, à confirmer par Oxymax)') +
+        ', au-delà duquel la tôle risque de se voiler à la découpe.',
       alert: flat.max_local_cut_density_m_per_m2 > flat.cut_density_limit_m_per_m2,
     });
   }
