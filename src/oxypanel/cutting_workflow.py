@@ -66,11 +66,12 @@ def brief_findings(geometry, settings, brief):
 
 def project_rules(root, settings):
     """Thresholds from the workshop profile measurements, else the brief, else settings,
-    with the project material that the stiffness indicators use and cite."""
+    with the project material and site that the stiffness indicators use and cite."""
     from . import workshop_profile
     brief=load_project_brief(root)
     return analysis_rules(settings, workshop=workshop_profile.load(root)['profile'],
-                          brief=brief['spec'] if brief else None, material=projects.project_material(root))
+                          brief=brief['spec'] if brief else None, material=projects.project_material(root),
+                          site=projects.project_site(root))
 
 
 def analyze_project_geometry(root, geometry, settings):

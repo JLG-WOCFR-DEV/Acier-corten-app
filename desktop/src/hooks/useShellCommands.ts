@@ -23,6 +23,7 @@ type Input = {
   setDebugOpen: Setter<boolean>;
   setCapOpen: Setter<boolean>;
   setWorkshopOpen: Setter<boolean>;
+  setSiteOpen: Setter<boolean>;
   setCuttingOpen: Setter<boolean>;
   setVariantDialog: Setter<boolean>;
 };
@@ -44,6 +45,7 @@ export function useShellCommands({
   setDebugOpen,
   setCapOpen,
   setWorkshopOpen,
+  setSiteOpen,
   setCuttingOpen,
   setVariantDialog,
 }: Input) {
@@ -144,6 +146,8 @@ export function useShellCommands({
       setPalette(true);
     }
     if (id === 'workshop-profile' && data && !busy && native) setWorkshopOpen(true);
+    // Readable in the browser preview too; saving needs the installed application.
+    if (id === 'site-mounting' && data && !busy) setSiteOpen(true);
     if (id === 'cutting-prompt' && !busy) {
       setError('');
       setCuttingOpen(true);

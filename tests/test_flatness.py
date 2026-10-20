@@ -13,6 +13,10 @@ from oxypanel.model import Settings
 
 PLATE = box(0, 0, 900, 1800)
 SQUARE = Settings(panel_width_mm=2000, panel_height_mm=2000, thickness_mm=3)
+# Provisional pressure coefficient and load factor of the site defaults.
+DESIGN = 1.3 * 1.5
+CALM = {"schema_version": 1, "wind_pressure_kN_m2": 0.6, "cp_net": 1.0, "load_factor": 1.0, "supports": "two_posts",
+        "brackets_per_edge": None, "deflection_ratio": 100.0, "source": "Essai sans coefficients"}
 
 
 def codes(findings):
@@ -22,10 +26,11 @@ def codes(findings):
 def test_solid_plate_matches_the_closed_form_beam():
     settings = Settings(thickness_mm=3)
     metrics, findings = flatness(PLATE, settings)
-    q = DEFAULTS["wind_pressure_kN_m2"] * 1e-3 * 1800  # N/mm along the 900 mm span
+    # Stress under wind × cp_net × γ (provisional 1.3 and 1.5), deflection without γ.
+    q = DEFAULTS["wind_pressure_kN_m2"] * 1.3 * 1e-3 * 1800  # N/mm along the 900 mm span
     inertia = 1800 * 3**3 / 12
     expected_deflection = 5 * q * 900**4 / (384 * DEFAULTS["E_MPa"] * inertia)
-    expected_stress = q * 900**2 / 8 / (1800 * 3**2 / 6)
+    expected_stress = 1.5 * q * 900**2 / 8 / (1800 * 3**2 / 6)
     posts = metrics["supports"]["vertical_edges"]
     assert posts["deflection_mm"] == pytest.approx(expected_deflection, rel=1e-3)
     assert posts["max_stress_MPa"] == pytest.approx(expected_stress, rel=1e-3)
@@ -110,7 +115,7 @@ def test_overlapping_teeth_do_not_carry_the_wind_between_posts():
     metrics, findings = flatness(unary_union([frame, *teeth]), Settings())
     posts = metrics["supports"]["vertical_edges"]
     assert posts["yield_ratio"] > 2
-    assert posts["all_metal_max_stress_MPa"] < 355
+    assert posts["all_metal_max_stress_MPa"] < 355 * DESIGN
     assert "WIND_YIELD" in codes(findings)
 
 
@@ -129,7 +134,7 @@ def test_a_bridge_thinner_than_the_raster_step_keeps_its_exact_section(y0):
     metrics, findings = flatness(halves, SQUARE)
     assert metrics["raster_step_mm"] > 3 and metrics["section_samples"] == 360
     posts = metrics["supports"]["vertical_edges"]
-    q = DEFAULTS["wind_pressure_kN_m2"] * 1e-3 * 2000
+    q = DEFAULTS["wind_pressure_kN_m2"] * DESIGN * 1e-3 * 2000
     assert posts["max_stress_MPa"] == pytest.approx(q * 1000 * 1000 / 2 * 6 / (3**2 * 3), rel=1e-3)
     assert 990 < posts["critical_mm"] < 1010
     # The 3 mm bridge really yields: the finding is bounded, not the "no metal" case.
@@ -139,11 +144,13 @@ def test_a_bridge_thinner_than_the_raster_step_keeps_its_exact_section(y0):
 
 def test_a_bridge_across_the_other_span_raises_no_false_wind_alarm():
     halves = unary_union([box(0, 0, 2000, 990), box(0, 1010, 2000, 2000), box(1000.1, 985, 1003.1, 1015)])
-    report = analyze(halves, SQUARE)
+    # Without cp_net and γ: a solid 2 m span of 3 mm steel would yield under the design wind anyway.
+    report = analyze(halves, SQUARE, analysis_rules(SQUARE, site=CALM))
     flat = report["metrics"]["flatness"]
     assert flat["supports"]["vertical_edges"]["yield_ratio"] < 1
     assert flat["supports"]["horizontal_edges"]["yield_ratio"] is not None
-    assert codes(report["findings"]) == {"EROSION_DISCONNECTION", "THIN_METAL"}
+    # 2 × 2 m does not fit the provisional sheet formats (1 500 × 3 000 mm at most).
+    assert codes(report["findings"]) == {"EROSION_DISCONNECTION", "THIN_METAL", "SHEET_FORMAT"}
 
 
 def test_exact_sections_stay_fast_on_a_dense_grid():

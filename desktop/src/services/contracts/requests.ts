@@ -17,6 +17,7 @@ import {
   Raster,
   SettingsInput,
   Settings,
+  Site,
   sha256,
   solver,
   text,
@@ -278,7 +279,13 @@ export const RequestContracts = {
   }),
   dismiss_settings_draft: request('dismiss_settings_draft', { ...path, id: draftId }),
   view_3d: request('view_3d', { ...path, panel, run_id: optional(nullable(text)) }),
-  configure: request('configure', { ...path, settings: SettingsInput, mechanical: MechanicalInput, raster: Raster }),
+  configure: request('configure', {
+    ...path,
+    settings: SettingsInput,
+    mechanical: MechanicalInput,
+    raster: Raster,
+    site: optional(Site),
+  }),
   set_import_framing: request('set_import_framing', {
     ...path,
     expected_updated_utc: text,

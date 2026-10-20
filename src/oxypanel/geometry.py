@@ -78,19 +78,31 @@ def finding(code, severity, message, position=None, **evidence):
     return out
 
 
-# Ordres de grandeur usuels (bilan du 17/10/2026, §C3), à faire confirmer par
-# Oxymax. Un procédé inconnu reçoit le plancher laser, jamais une valeur plus
-# tolérante que l'absolu déclaré.
+# Ordres de grandeur usuels (bilan du 17/10/2026, §C3), provisoires tant qu'Oxymax ne
+# les a pas confirmés. Le jet d'eau, sans effet thermique, reprend le laser. Un procédé
+# inconnu reçoit le facteur le plus strict (plasma), jamais une valeur plus tolérante.
 THICKNESS_FACTORS = {
-    "laser": {"bridges": 1.0, "holes": 1.0, "borders": 1.0},
+    "laser_fibre": {"bridges": 1.0, "holes": 1.0, "borders": 1.0},
     "plasma": {"bridges": 2.0, "holes": 1.5, "borders": 2.0},
+    "jet_eau": {"bridges": 1.0, "holes": 1.0, "borders": 1.0},
 }
+STRICTEST_PROCESS = "plasma"
+# Le brief de découpe nomme le laser sans préciser sa source.
+PROCESS_ALIASES = {"laser": "laser_fibre"}
+# Formats de tôle courants et marge de bord, provisoires : à remplacer par ceux d'Oxymax.
+DEFAULT_SHEET_FORMATS = ({"width_mm": 1000.0, "height_mm": 2000.0}, {"width_mm": 1250.0, "height_mm": 2500.0},
+                         {"width_mm": 1500.0, "height_mm": 3000.0})
+SHEET_MARGIN_MM = 10.0
 SOURCE_PHRASES = {"workshop_profile": "du profil atelier", "cutting_brief": "du brief",
                   "default": "de démonstration", "thickness_factor": "du facteur d'épaisseur provisoire"}
 
 
+def _profile_rule(workshop, key):
+    return (workshop or {}).get("rules", {}).get(key, {})
+
+
 def _rule(key, settings_value, brief_value, workshop, thickness, process):
-    measured = (workshop or {}).get("rules", {}).get(key, {}).get("measurement")
+    measured = _profile_rule(workshop, key).get("measurement")
     if measured is not None:
         absolute, source = float(measured["value"]), "workshop_profile"
         status = workshop["rules"][key]["status"]
@@ -98,24 +110,56 @@ def _rule(key, settings_value, brief_value, workshop, thickness, process):
         absolute, source, status = float(settings_value), "cutting_brief", "provisional"
     else:
         absolute, source, status = float(settings_value), "default", "provisional"
-    factor = THICKNESS_FACTORS.get(process, THICKNESS_FACTORS["laser"])[key]
+    # Facteur déclaré par l'atelier pour son procédé, sinon la table provisoire.
+    declared = _profile_rule(workshop, "thickness_factors").get("measurement")
+    if declared is not None:
+        factor, factor_source = float(declared[key]), "workshop_profile"
+        factor_status = workshop["rules"]["thickness_factors"]["status"]
+    else:
+        factor = THICKNESS_FACTORS.get(process, THICKNESS_FACTORS[STRICTEST_PROCESS])[key]
+        factor_source, factor_status = "default", "provisional"
     term = factor * thickness
     governed = "thickness" if term > absolute else "absolute"
-    return {"threshold_mm": max(absolute, term), "source": source if governed == "absolute" else "thickness_factor",
-            "status": status if governed == "absolute" else "provisional", "governing_term": governed,
+    if governed == "absolute":
+        cited, cited_status = source, status
+    elif factor_source == "workshop_profile":
+        cited, cited_status = "workshop_profile", factor_status
+    else:
+        cited, cited_status = "thickness_factor", "provisional"
+    return {"threshold_mm": max(absolute, term), "source": cited, "status": cited_status, "governing_term": governed,
             "absolute_mm": absolute, "absolute_source": source, "absolute_status": status, "thickness_factor": factor,
-            "thickness_term_mm": term}
+            "factor_source": factor_source, "factor_status": factor_status, "thickness_term_mm": term}
 
 
-def analysis_rules(settings, workshop=None, brief=None, material=None):
+def _process(workshop, brief):
+    """Procédé du profil atelier, sinon du brief, sinon à confirmer, avec sa provenance."""
+    declared = _profile_rule(workshop, "process").get("measurement")
+    if declared is not None and declared["process"] != "to_confirm":
+        return declared["process"], "workshop_profile", workshop["rules"]["process"]["status"]
+    if brief and brief["process"] != "to_confirm":
+        return PROCESS_ALIASES.get(brief["process"], brief["process"]), "cutting_brief", "provisional"
+    return "to_confirm", "default", "provisional"
+
+
+def _declared(workshop, key, convert, fallback):
+    """Mesure d'une rubrique du profil, convertie, avec sa provenance ; sinon la valeur provisoire."""
+    measured = _profile_rule(workshop, key).get("measurement")
+    if measured is None:
+        return {"value": fallback, "source": "default", "status": "provisional"}
+    return {"value": convert(measured), "source": "workshop_profile", "status": workshop["rules"][key]["status"]}
+
+
+def analysis_rules(settings, workshop=None, brief=None, material=None, site=None):
     """Seuils d'analyse : mesures du profil atelier, sinon brief, sinon réglages.
 
     `workshop` est un profil validé (`workshop_profile.describe()["profile"]`),
     `brief` la spécification du brief de découpe. Chaque seuil vaut
     max(valeur absolue, k × épaisseur) selon le procédé. `material` (Material du
-    projet) accompagne les seuils jusqu'aux indicateurs de tenue, qui la citent.
+    projet) et `site` (bloc « Site et pose » du projet) accompagnent les seuils
+    jusqu'aux indicateurs de tenue, qui les citent.
     """
-    process = brief["process"] if brief else "to_confirm"
+    from .site_conditions import resolve as resolve_site
+    process, process_source, process_status = _process(workshop, brief)
     t = settings.thickness_mm
     bridges = _rule("bridges", settings.ligament_alert_mm, brief and brief["bridge_mm"], workshop, t, process)
     holes = _rule("holes", settings.hole_alert_mm, brief and brief["hole_mm"], workshop, t, process)
@@ -127,8 +171,32 @@ def analysis_rules(settings, workshop=None, brief=None, material=None):
     if measured is not None:
         thicknesses = {"minimum_mm": float(measured["minimum"]), "maximum_mm": float(measured["maximum"]),
                        "source": "workshop_profile", "status": workshop["rules"]["thicknesses"]["status"]}
-    return {"process": process, "thickness_mm": t, "bridges": bridges, "holes": holes, "borders": borders,
-            "thicknesses": thicknesses, "material": material.to_dict() if material is not None else None}
+    formats = _declared(workshop, "sheet_formats", lambda m: [dict(f) for f in m["formats"]],
+                        [dict(f) for f in DEFAULT_SHEET_FORMATS])
+    density = _declared(workshop, "cut_density", lambda m: float(m["value"]), None)
+    return {"process": process, "process_source": process_source, "process_status": process_status,
+            "thickness_mm": t, "bridges": bridges, "holes": holes, "borders": borders,
+            "thicknesses": thicknesses, "material": material.to_dict() if material is not None else None,
+            "sheet_formats": {"formats": formats["value"], "margin_mm": SHEET_MARGIN_MM, "source": formats["source"],
+                              "status": formats["status"]},
+            "cut_density": density, "site": resolve_site(site)}
+
+
+def sheet_fit(width_mm, height_mm, sheets):
+    """Plus petit format de tôle qui contient le panneau, marge de bord comprise, et son
+    orientation ("portrait" : panneau dans le sens du format, "rotated" : tourné d'un quart
+    de tour) ; None si aucun ne convient."""
+    margin = 2 * sheets["margin_mm"]
+    fits = []
+    for sheet in sheets["formats"]:
+        w, h = sheet["width_mm"] - margin, sheet["height_mm"] - margin
+        for orientation, (a, b) in (("portrait", (width_mm, height_mm)), ("rotated", (height_mm, width_mm))):
+            if a <= w + 1e-9 and b <= h + 1e-9:
+                fits.append((sheet["width_mm"] * sheet["height_mm"], orientation != "portrait", dict(sheet), orientation))
+    if not fits:
+        return None
+    _, _, sheet, orientation = min(fits, key=lambda item: item[:2])
+    return {"sheet": sheet, "orientation": orientation}
 
 
 def _cites(rule):
@@ -412,9 +480,19 @@ def analyze(geometry, settings, rules=None, material=None):
             radius_mm=radius, **_cites(bridge)))
     if parts:
         findings.extend(_thin_metal(parts, erosion, bridge))
+    sheets = rules.get("sheet_formats")
+    if parts and sheets and sheet_fit(settings.panel_width_mm, settings.panel_height_mm, sheets) is None:
+        largest = max(sheets["formats"], key=lambda f: f["width_mm"] * f["height_mm"])
+        findings.append(finding("SHEET_FORMAT", "warning",
+            "Panneau plus grand que les formats de tôle " + ("du profil atelier." if sheets["source"] == "workshop_profile"
+                                                             else "courants (liste provisoire)."),
+            width_mm=settings.panel_width_mm, height_mm=settings.panel_height_mm,
+            largest_sheet_mm=[largest["width_mm"], largest["height_mm"]], margin_mm=sheets["margin_mm"],
+            rule_source=sheets["source"], rule_status=sheets["status"]))
     # Planéité et rigidité : indicateurs rapides, voir flatness.py.
     from .flatness import flatness
-    flat, flat_findings = (flatness(geometry, settings, thin_metal_mm=bridge["threshold_mm"], material=material)
+    flat, flat_findings = (flatness(geometry, settings, thin_metal_mm=bridge["threshold_mm"], material=material,
+                                    site=rules.get("site"), cut_density=rules.get("cut_density"))
                            if parts else (None, []))
     findings.extend(flat_findings)
     # Une seule densité, donc un seul chiffre de masse, pour le rapport et les indicateurs.
@@ -422,12 +500,13 @@ def analyze(geometry, settings, rules=None, material=None):
     area = geometry.area
     gross = settings.panel_width_mm * settings.panel_height_mm
     center = list(geometry.centroid.coords[0]) if area else None
-    sources = {rules[key]["source"] for key in ("bridges", "holes", "borders")}
     keys = ("bridges", "holes", "borders")
-    # A confirmed profile stays confirmed when k × thickness governs; only the factor is provisional.
+    # A confirmed profile stays confirmed when k × thickness governs; only the factor is provisional,
+    # unless the profile declares and confirms its own factors.
     profile = all(rules[k]["absolute_source"] == "workshop_profile" and rules[k].get("absolute_status", rules[k]["status"]) == "confirmed"
                   for k in keys)
-    confirmed = profile and sources == {"workshop_profile"}
+    confirmed = profile and all(rules[k]["source"] == "workshop_profile" and rules[k]["status"] == "confirmed"
+                                for k in keys)
     profile_with_factors = profile and not confirmed
     return {
         "geometry_status": "rejected" if any(f["severity"] == "error" for f in findings)
@@ -446,7 +525,8 @@ def analyze(geometry, settings, rules=None, material=None):
                 if profile_with_factors else "Seuils de démonstration non approuvés par Oxymax.",
             "Les distances entre contours et l'érosion ne détectent pas toutes les faiblesses mécaniques.",
             "Masse hors cadre, retours, poteaux et fixations.",
-            "Flèche et contrainte au vent : poutre entre deux appuis, vent de référence 0,6 kN/m², "
-            "sans coefficient de sécurité ni effet de plaque ; à confirmer par un calcul pour le site."
+            "Flèche et contrainte au vent : poutre entre appuis linéaires, sans effet de plaque ni fatigue ; "
+            "à confirmer par un calcul pour le site."
+            + (f" Site et pose : {flat['site_text']}." if flat else "")
             + (f" Limite élastique : {flat['yield_source_text']}." if flat else ""),
             "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."]}

@@ -44,3 +44,10 @@ test('Outils groups capabilities and journals, and a blocked action carries a re
   assert.equal(journal.enabled, true);
   assert.equal(journal.reason, '');
 });
+
+test('Site et pose opens on any open project, even in the read-only preview', () => {
+  const site = toolEntries({native: false, busy: false, hasProject: true, usable: false}).find(entry => entry.id === 'site-mounting');
+  assert.deepEqual([site.label, site.enabled, site.reason], ['Site et pose', true, '']);
+  const closed = toolEntries({native: true, busy: false, hasProject: false, usable: false}).find(entry => entry.id === 'site-mounting');
+  assert.deepEqual([closed.enabled, closed.reason], [false, 'Ouvrez un projet.']);
+});

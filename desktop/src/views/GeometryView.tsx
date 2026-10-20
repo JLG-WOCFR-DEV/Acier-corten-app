@@ -10,6 +10,7 @@ import { ActionIcon } from '../ActionIcon';
 import { number } from '../workbench/display';
 import Field from '../workbench/Field';
 import CuttingReview from '../CuttingReview';
+import { verdictBadge, verdictRows, type Verdict } from '../verdictDisplay';
 type GeometryParametersProps = {
   stage: 'motif' | 'cutting';
   settings: Data;
@@ -529,24 +530,76 @@ export function GeometryInspection({
   prepareBridge,
   setError,
 }: GeometryInspectionProps) {
+  const rows = selected ? verdictRows<Data>(selected.verdict as Verdict | undefined, selected.findings) : null;
+  const badge = selected?.verdict && rows ? verdictBadge(selected.verdict as Verdict) : null;
+  const findingItem = (f: Data, i: number) => (
+    <div key={i} className="finding-item" data-finding-severity={f.severity}>
+      <button
+        className={'finding ' + (finding === f ? 'focused' : '')}
+        onClick={() => {
+          setFinding(f);
+          setView('2d');
+        }}
+      >
+        <span>
+          {f.severity === 'error' ? '●' : '◐'} {cuttingFindingTitle(f.code)}
+        </span>
+        <p>{findingSummary(f)}</p>
+        <small>
+          {f.position_mm ? (f.cluster_bounds_mm ? 'Localiser le plus serré ↗' : 'Localiser ↗') : 'Observation globale'}
+        </small>
+      </button>
+      <p className="finding-next">{findingMessage(f.code).next}</p>
+      <details>
+        <summary>Détails</summary>
+        <p>{f.message}</p>
+        <dl>
+          <dt>Code</dt>
+          <dd>{f.code}</dd>
+        </dl>
+        {f.evidence && (
+          <>
+            <p>{cuttingEvidence(f.evidence)}</p>
+            <pre>{JSON.stringify(f.evidence, null, 2)}</pre>
+          </>
+        )}
+      </details>
+      {f.code === 'DISCONNECTED_METAL' && (
+        <button
+          className="full"
+          disabled={!native || busy || !usable || !!proposal || !!livePreview}
+          onClick={() => void prepareBridge(f.position_mm)}
+        >
+          <ActionIcon name="bridge" />
+          Relier l’îlot
+        </button>
+      )}
+    </div>
+  );
   return (
     <>
       <span className="eyebrow">CONTRÔLE GÉOMÉTRIQUE</span>
-      <h2>Points à examiner</h2>
+      <h2>{rows ? 'Verdict par critère' : 'Points à examiner'}</h2>
       {selected ? (
         <>
-          <span
-            className={
-              'badge ' +
-              (selected.geometry_status === 'rejected' ? 'danger' : selected.findings.length ? 'warning' : 'neutral')
-            }
-          >
-            {selected.geometry_status === 'rejected'
-              ? 'Découpe à corriger'
-              : selected.findings.length
-                ? selected.findings.length + (selected.findings.length === 1 ? ' observation' : ' observations')
-                : 'Contours vérifiés'}
-          </span>
+          {badge ? (
+            <span className={'badge ' + badge.tone} data-verdict-status={selected.verdict.status}>
+              {badge.label}
+            </span>
+          ) : (
+            <span
+              className={
+                'badge ' +
+                (selected.geometry_status === 'rejected' ? 'danger' : selected.findings.length ? 'warning' : 'neutral')
+              }
+            >
+              {selected.geometry_status === 'rejected'
+                ? 'Découpe à corriger'
+                : selected.findings.length
+                  ? selected.findings.length + (selected.findings.length === 1 ? ' observation' : ' observations')
+                  : 'Aucune observation'}
+            </span>
+          )}
           {original?.metrics?.metal_components > 2 && (
             <button
               className="full"
@@ -560,57 +613,38 @@ export function GeometryInspection({
           {mode === 'geometry' && (!!proposal || !!livePreview) && (
             <p className="helper">Aperçu non appliqué. Appliquez la correction pour la conserver.</p>
           )}
-          <div className="finding-list">
-            {selected.findings.map((f: Data, i: number) => (
-              <div key={i} className="finding-item" data-finding-severity={f.severity}>
-                <button
-                  className={'finding ' + (finding === f ? 'focused' : '')}
-                  onClick={() => {
-                    setFinding(f);
-                    setView('2d');
-                  }}
-                >
-                  <span>
-                    {f.severity === 'error' ? '●' : '◐'} {cuttingFindingTitle(f.code)}
-                  </span>
-                  <p>{findingSummary(f)}</p>
-                  <small>
-                    {f.position_mm
-                      ? f.cluster_bounds_mm
-                        ? 'Localiser le plus serré ↗'
-                        : 'Localiser ↗'
-                      : 'Observation globale'}
-                  </small>
-                </button>
-                <p className="finding-next">{findingMessage(f.code).next}</p>
-                <details>
-                  <summary>Détails</summary>
-                  <p>{f.message}</p>
-                  <dl>
-                    <dt>Code</dt>
-                    <dd>{f.code}</dd>
-                  </dl>
-                  {f.evidence && (
-                    <>
-                      <p>{cuttingEvidence(f.evidence)}</p>
-                      <pre>{JSON.stringify(f.evidence, null, 2)}</pre>
-                    </>
-                  )}
-                </details>
-                {f.code === 'DISCONNECTED_METAL' && (
-                  <button
-                    className="full"
-                    disabled={!native || busy || !usable || !!proposal || !!livePreview}
-                    onClick={() => void prepareBridge(f.position_mm)}
-                  >
-                    <ActionIcon name="bridge" />
-                    Relier l’îlot
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-          {selected.findings.length === 0 && (
+          {rows ? (
+            <ul className="verdict-lines" aria-label="Verdict par critère">
+              {rows.map((row) => (
+                <li key={row.criterion} data-verdict-criterion={row.criterion} data-verdict-status={row.status}>
+                  <details open={row.status !== 'ok' && row.findings.length > 0 ? true : undefined}>
+                    <summary>
+                      <span className={'verdict-icon ' + row.tone} aria-hidden="true">
+                        {row.icon}
+                      </span>
+                      <strong>{row.label}</strong>
+                      <span className="verdict-status">{row.statusLabel}</span>
+                      {row.findings.length > 0 && (
+                        <span className="verdict-count">
+                          {row.findings.length} constat{row.findings.length > 1 ? 's' : ''}
+                        </span>
+                      )}
+                    </summary>
+                    <p className="helper">{row.source}</p>
+                    <p>{row.detail}</p>
+                    {row.findings.length > 0 && (
+                      <div className="finding-list">
+                        {row.findings.map((f) => findingItem(f, selected.findings.indexOf(f)))}
+                      </div>
+                    )}
+                  </details>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="finding-list">{selected.findings.map(findingItem)}</div>
+          )}
+          {!rows && selected.findings.length === 0 && (
             <div className="quiet-state">
               <span>✓</span>
               <p>Aucune observation géométrique.</p>

@@ -102,3 +102,31 @@ test('without a yield strength the wind row shows the stress alone, without aler
   assert.doesNotMatch(rows[0].detail, /%/);
   assert.equal(rows[0].alert, false);
 });
+
+test('a design wind with cp_net and γ alerts at the elastic limit and cites the site', () => {
+  const designed = {
+    ...flatness,
+    cp_net: 1.3,
+    load_factor: 1.5,
+    design_pressure_kN_m2: 1.17,
+    site_supports: 'top_bottom_rails',
+    governing_support: 'horizontal_edges',
+    site_text:
+      'vent 0,6 kN/m² (vent de référence provisoire, à établir pour le site); cp_net 1,3 (mur isolé plein, EN 1991-1-4 §7.4.1, à confirmer)',
+    supports: { horizontal_edges: { ...flatness.supports.vertical_edges, span_mm: 1800, yield_ratio: 0.82 } },
+  };
+  const [row] = flatnessRows({ flatness: designed });
+  assert.equal(row.label, 'Vent entre rails haut et bas');
+  assert.equal(row.alert, false);
+  assert.match(row.detail, /Vent de calcul 0,6 × 1,3 × 1,5 = 1,17 kN\/m² \(vent × cp_net × γ\)/);
+  assert.match(row.detail, /entre les rails/);
+  assert.match(row.detail, /EN 1991-1-4 §7.4.1, à confirmer/);
+  assert.doesNotMatch(row.detail, /Marge faible/);
+  const over = flatnessRows({
+    flatness: {
+      ...designed,
+      supports: { horizontal_edges: { ...designed.supports.horizontal_edges, yield_ratio: 1.2 } },
+    },
+  });
+  assert.ok(over[0].alert);
+});

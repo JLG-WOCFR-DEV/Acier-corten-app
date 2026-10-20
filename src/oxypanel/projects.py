@@ -72,6 +72,9 @@ def _validate_project(root, project):
     if 'review_people' in project:
         from .review_people import validate as validate_review_people
         validate_review_people(project['review_people'])
+    if 'site' in project:
+        from .site_conditions import validate as validate_site
+        validate_site(project['site'])
     if 'dossier_review_choices' in project:
         from .dossier_choices import validate as validate_choices
         validate_choices(project['dossier_review_choices'])
@@ -221,6 +224,13 @@ def project_material(root):
     return strict(Material, load(root)[1]['mechanical']['material'])
 
 
+def project_site(root):
+    """Bloc « Site et pose » du projet ; None sans projet ou sans saisie (défauts provisoires)."""
+    if not (Path(root) / 'project.json').exists():
+        return None
+    return load(root)[1].get('site')
+
+
 def _install_copy(root, source_path, reason):
     state, payload = _read_state(root, source_path)
     if state == 'future':
@@ -327,16 +337,23 @@ def new_project(folder, source, settings=None, *, catalog_origin=None, source_pr
     save(root,project);return snapshot(root)
 
 
-def configure(root, settings, mechanical, raster):
+def configure(root, settings, mechanical, raster, site=None):
     with project_writer(root) as root:
-        return _configure(root, settings, mechanical, raster)
+        return _configure(root, settings, mechanical, raster, site)
 
 
-def _configure(root, settings, mechanical, raster):
+def _configure(root, settings, mechanical, raster, site=None):
+    """Sans `site`, le bloc « Site et pose » enregistré est conservé ; le changer rend l'analyse à refaire."""
     root,project=load(root)
     settings=validated_configuration(settings,mechanical,raster)
-    project['dirty']=project['dirty'] or project['settings']!=settings or project['raster']!=raster
+    if site is not None:
+        from .site_conditions import validate as validate_site
+        site=validate_site(site)
+    changed_site=site is not None and project.get('site')!=site
+    project['dirty']=project['dirty'] or project['settings']!=settings or project['raster']!=raster or changed_site
     project.update(settings=settings,mechanical=mechanical,raster=raster)
+    if site is not None:
+        project['site']=site
     save(root,project);return snapshot(root)
 
 

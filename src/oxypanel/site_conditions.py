@@ -1,0 +1,124 @@
+"""Site and mounting of a project: wind, pressure coefficient, load factor, supports, deflection.
+
+Every default is provisional, cited as such, until a site study or Oxymax confirms it.
+The stiffness indicators (flatness.py) read the resolved values and cite their source.
+"""
+
+import math
+
+from .model import InputError
+
+SUPPORTS = {
+    "two_posts": "deux poteaux (bords verticaux)",
+    "top_bottom_rails": "rails haut et bas (bords horizontaux)",
+    "four_edges": "cadre sur les quatre bords",
+    "posts_with_brackets": "poteaux avec pattes de fixation",
+}
+# Valeurs provisoires, à confirmer pour chaque site :
+# - vent de référence 0,6 kN/m² : ordre de grandeur d'une pression de pointe en jardin peu exposé ;
+# - cp_net 1,3 : mur isolé plein, EN 1991-1-4 §7.4.1, valeur moyenne des zones, à confirmer ;
+# - γ 1,5 : coefficient de charge variable à l'état limite ultime (EN 1990) ;
+# - flèche admissible L/100 sous le vent sans coefficient de charge.
+DEFAULTS = {
+    "wind_pressure_kN_m2": 0.6,
+    "cp_net": 1.3,
+    "load_factor": 1.5,
+    "supports": "two_posts",
+    "brackets_per_edge": None,
+    "deflection_ratio": 100.0,
+    "source": "",
+}
+SOURCES = {
+    "wind_pressure_kN_m2": "vent de référence provisoire, à établir pour le site",
+    "cp_net": "mur isolé plein, EN 1991-1-4 §7.4.1, à confirmer",
+    "load_factor": "coefficient de charge provisoire (EN 1990, action variable)",
+    "supports": "appuis supposés, à confirmer à la pose",
+    "deflection_ratio": "flèche admissible provisoire L/100",
+}
+KEYS = set(DEFAULTS) | {"schema_version"}
+BOUNDS = {
+    "wind_pressure_kN_m2": (0.05, 5.0),
+    "cp_net": (0.1, 4.0),
+    "load_factor": (1.0, 3.0),
+    "deflection_ratio": (20.0, 1000.0),
+}
+
+
+def _number(value, key):
+    low, high = BOUNDS[key]
+    try:
+        valid = type(value) in (int, float) and math.isfinite(value) and low <= value <= high
+    except OverflowError:
+        valid = False
+    if not valid:
+        raise InputError(f"Site et pose : {key} entre {low:g} et {high:g} requis", code="schema")
+    return float(value)
+
+
+def validate(site):
+    """Bloc `site` d'un projet, complet et borné."""
+    if not isinstance(site, dict) or set(site) != KEYS or site["schema_version"] != 1:
+        raise InputError("Site et pose : bloc incomplet ou inconnu", code="schema")
+    result = {"schema_version": 1, **{key: _number(site[key], key) for key in BOUNDS}}
+    if site["supports"] not in SUPPORTS:
+        raise InputError("Site et pose : appuis inconnus", code="schema")
+    brackets = site["brackets_per_edge"]
+    if site["supports"] == "posts_with_brackets":
+        if type(brackets) is not int or not 2 <= brackets <= 12:
+            raise InputError("Site et pose : 2 à 12 pattes par bord requises", code="schema")
+    elif brackets is not None:
+        raise InputError("Site et pose : nombre de pattes réservé aux poteaux avec pattes", code="schema")
+    source = site["source"]
+    if not isinstance(source, str) or len(source) > 1000 or any(ord(c) < 32 and c not in "\n\t" for c in source):
+        raise InputError("Site et pose : source, au plus 1 000 caractères", code="schema")
+    return {**result, "supports": site["supports"], "brackets_per_edge": brackets, "source": source.strip()}
+
+
+def default_site():
+    return {"schema_version": 1, **DEFAULTS}
+
+
+def resolve(site=None):
+    """Valeurs utilisées par les indicateurs, chacune avec sa provenance.
+
+    Une valeur égale au défaut provisoire reste citée comme provisoire, sauf si le projet
+    nomme la source de ses valeurs de site (étude de vent, note du poseur…)."""
+    values = validate(site) if site is not None else default_site()
+    declared = site is not None
+    origins = {
+        key: "project_site"
+        if declared and (values[key] != DEFAULTS[key] or values["source"])
+        else "provisional_default"
+        for key in ("wind_pressure_kN_m2", "cp_net", "load_factor", "supports", "deflection_ratio")
+    }
+    return {
+        **values,
+        "origins": origins,
+        "declared": declared,
+        "design_pressure_kN_m2": values["wind_pressure_kN_m2"] * values["cp_net"] * values["load_factor"],
+    }
+
+
+def fr(value):
+    return f"{value:g}".replace(".", ",")
+
+
+def describe(resolved):
+    """Phrase qui cite les valeurs de site et leur provenance."""
+
+    def cite(key, text):
+        origin = resolved["origins"][key]
+        return text + (" (déclaré pour le site)" if origin == "project_site" else f" ({SOURCES[key]})")
+
+    supports = SUPPORTS[resolved["supports"]]
+    if resolved["supports"] == "posts_with_brackets":
+        supports += f", {resolved['brackets_per_edge']} pattes par bord"
+    return "; ".join(
+        [
+            cite("wind_pressure_kN_m2", f"vent {fr(resolved['wind_pressure_kN_m2'])} kN/m²"),
+            cite("cp_net", f"cp_net {fr(resolved['cp_net'])}"),
+            cite("load_factor", f"γ {fr(resolved['load_factor'])}"),
+            cite("supports", f"appuis : {supports}"),
+            cite("deflection_ratio", f"flèche admissible L/{fr(resolved['deflection_ratio'])}"),
+        ]
+    )

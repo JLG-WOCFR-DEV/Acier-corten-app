@@ -44,6 +44,33 @@ export const Roundtrip = record({
   topology_before: Schema.Tuple([natural, natural]),
   topology_after: Schema.Tuple([natural, natural]),
 });
+const verdictStatus = Schema.Literals(['ok', 'review', 'blocked']);
+const verdictSource = Schema.Literals(['confirmed', 'declared', 'default']);
+export const verdictCriteria = ['cutting', 'stiffness', 'flatness', 'format', 'thickness', 'handling'] as const;
+const VerdictLine = record({
+  criterion: Schema.Literals(verdictCriteria),
+  label: text,
+  status: verdictStatus,
+  status_label: text,
+  source: verdictSource,
+  source_text: text,
+  finding_indices: Schema.Array(natural),
+  codes: Schema.Array(text),
+  detail: Schema.String,
+});
+/** Per-criterion verdict (verdict.py): six lines, the worst one decides, sources cited. */
+export const Verdict = record({
+  schema_version: Schema.Literal(1),
+  status: verdictStatus,
+  label: text,
+  source: verdictSource,
+  criteria: Schema.Array(VerdictLine).check(
+    Schema.makeFilter(
+      (lines) =>
+        lines.length === verdictCriteria.length && lines.every((line, i) => line.criterion === verdictCriteria[i]),
+    ),
+  ),
+});
 export const geometryFields = {
   geometry_status: geometryStatus,
   manufacturing_status: manufacturingStatus,
@@ -51,6 +78,8 @@ export const geometryFields = {
   metrics: Metrics,
   findings: Schema.Array(Finding),
   limitations: Schema.Array(Schema.String),
+  // Older analyses predate the per-criterion verdict; geometry_status stays for them.
+  verdict: optional(Verdict),
 };
 export const GeometryAnalysis = record(geometryFields);
 export const PanelReport = record({
