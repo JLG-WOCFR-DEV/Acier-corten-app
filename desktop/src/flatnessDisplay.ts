@@ -35,11 +35,17 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
   const between = governing === 'horizontal_edges' ? 'entre les rails' : 'entre les poteaux';
   const wind = finite(flat.wind_pressure_kN_m2) ? fr(flat.wind_pressure_kN_m2, 2) : '—';
   const margin = designed ? 1 : WIND_MARGIN;
+  // A porous panel (below 80 % solid) takes the lattice coefficient 2.0 × solidity instead of cp_net.
+  const porous = flat.pressure_coefficient_rule === 'porous_lattice' && finite(flat.solidity);
+  const coefficient = finite(flat.pressure_coefficient) ? flat.pressure_coefficient : (flat.cp_net as number);
+  const coefficientText = porous
+    ? `coefficient de paroi ajourée 2 × ${fr(Math.round((flat.solidity as number) * 100))} % de plein`
+    : 'cp_net';
   const loadText = designed
-    ? `Vent de calcul ${wind} × ${fr(flat.cp_net as number, 2)} × ${fr(flat.load_factor as number, 2)} = ${fr(
+    ? `Vent de calcul ${wind} × ${fr(coefficient, 2)} × ${fr(flat.load_factor as number, 2)} = ${fr(
         flat.design_pressure_kN_m2 as number,
         2,
-      )} kN/m² (vent × cp_net × γ) : contrainte`
+      )} kN/m² (vent × ${coefficientText} × γ) : contrainte`
     : `Vent de référence ${wind} kN/m², sans coefficient de sécurité : contrainte`;
   const siteText = designed && typeof flat.site_text === 'string' ? ` Site et pose : ${flat.site_text}.` : '';
   const bracket = finite(flat.bracket_force_N) ? ` Effort moyen par patte : ${fr(flat.bracket_force_N)} N.` : '';

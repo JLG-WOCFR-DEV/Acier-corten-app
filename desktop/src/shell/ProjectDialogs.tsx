@@ -4,8 +4,9 @@ import CuttingPromptWorkflow from '../CuttingPromptWorkflow';
 import type { ViewData } from '../plateGeometry';
 import SettingsRecovery from '../SettingsRecovery';
 import type { Data } from '../workbench/types';
-import SiteDialog from '../SiteDialog';
-import WorkshopProfile from '../WorkshopProfile';
+// Opened from Outils only: kept out of the main bundle.
+const SiteDialog = lazy(() => import('../SiteDialog'));
+const WorkshopProfile = lazy(() => import('../WorkshopProfile'));
 const WorkshopBending = lazy(() => import('../WorkshopBending'));
 
 type ProjectDialogsProps = {
@@ -61,25 +62,29 @@ export function ProjectDialogs({
   return (
     <>
       {data && workshopOpen && (
-        <WorkshopProfile
-          key={data.path}
-          path={data.path}
-          perform={perform}
-          error={error}
-          initialField={workshopField}
-          onClose={onWorkshopClose}
-        />
+        <Suspense fallback={<p role="status">Chargement du profil atelier…</p>}>
+          <WorkshopProfile
+            key={data.path}
+            path={data.path}
+            perform={perform}
+            error={error}
+            initialField={workshopField}
+            onClose={onWorkshopClose}
+          />
+        </Suspense>
       )}
       {data && siteOpen && (
-        <SiteDialog
-          key={data.path}
-          data={data}
-          native={native}
-          busy={busy}
-          unsaved={unsaved}
-          perform={perform}
-          onClose={onSiteClose}
-        />
+        <Suspense fallback={<p role="status">Chargement du site et de la pose…</p>}>
+          <SiteDialog
+            key={data.path}
+            data={data}
+            native={native}
+            busy={busy}
+            unsaved={unsaved}
+            perform={perform}
+            onClose={onSiteClose}
+          />
+        </Suspense>
       )}
       {data && dossierBending && dossierBending.path === data.path && (
         <Suspense fallback={<p role="status">Chargement du pliage…</p>}>

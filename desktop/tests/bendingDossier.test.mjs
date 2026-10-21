@@ -50,7 +50,7 @@ test('numeric profile upgrade preserves original and revokes old numeric confirm
   const next = enableNumericWorkshop(old);
   assert.equal(old.schema_version, 2);
   assert.equal(old.rules.bridges.status, 'confirmed');
-  assert.equal(next.schema_version, 3);
+  assert.equal(next.schema_version, 4);
   assert.equal(next.rules.bridges.status, 'provisional');
   const edited = changeWorkshopMeasurement(next, 'bridges', { unit: 'mm', value: 8 });
   assert.equal(edited.rules.bridges.status, 'provisional');

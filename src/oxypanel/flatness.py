@@ -9,7 +9,10 @@ en découpes (voile thermique à la découpe) ou trop souple sous le vent.
   densité concentre la chaleur de découpe et voile les tôles minces.
 - Flèche et contrainte sous vent : poutre d'Euler-Bernoulli de la largeur du
   panneau, entre deux appuis linéaires. La contrainte est calculée sous la pression
-  de calcul vent × cp_net × γ, la flèche sous vent × cp_net (sans γ) ; ces valeurs
+  de calcul vent × coefficient × γ, la flèche sous vent × coefficient (sans γ). Le
+  coefficient vaut cp_net pour un panneau à 80 % de plein ou plus (mur plein), et
+  2,0 × taux de plein en dessous (paroi ajourée traitée en treillis, EN 1991-1-4
+  §7.4.3 et §7.11), sans dépasser cp_net ; ces valeurs
   et les appuis viennent du bloc « Site et pose » du projet (site_conditions.py). L'inertie de chaque section suit le
   métal réellement traversé (I(x) = t³/12 × hauteur de métal en x) ; la flèche
   à mi-portée vient de la méthode de la charge unité. Même calcul entre les
@@ -238,6 +241,21 @@ def bracket_force(site, width_mm, height_mm, design_pressure_kN_m2):
     return design_pressure_kN_m2 * 1e-3 * width_mm * height_mm / (2 * site["brackets_per_edge"])
 
 
+# Paroi ajourée (EN 1991-1-4 §7.4.3) : sous 80 % de plein, elle se calcule comme un treillis
+# plan (§7.11), dont l'effort s'applique à la seule surface de métal. 2,0 majore le coefficient
+# de force des treillis à barres plates aux taux de plein d'un brise-vue ; valeur provisoire.
+SOLID_WALL_SOLIDITY = 0.8
+LATTICE_FORCE_COEFFICIENT = 2.0
+
+
+def pressure_coefficient(cp_net, solidity):
+    """Coefficient appliqué à la surface brute du panneau, et la règle qui l'a donné."""
+    if solidity >= SOLID_WALL_SOLIDITY:
+        return cp_net, "solid_wall"
+    lattice = LATTICE_FORCE_COEFFICIENT * solidity
+    return (cp_net, "solid_wall") if lattice >= cp_net else (lattice, "porous_lattice")
+
+
 def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None, site=None, cut_density=None):
     """Indicateurs et constats ; `options` remplace des valeurs de DEFAULTS.
 
@@ -281,7 +299,10 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
 
     # Contrainte sous la pression de calcul (ELU) ; la flèche, sans γ, se lit à l'état de service.
     gamma = site["load_factor"]
-    pressure = o["wind_pressure_kN_m2"] * site["cp_net"] * gamma * 1e-3  # kN/m² → N/mm²
+    solidity = geometry.area / (width * height)
+    cp, cp_rule = pressure_coefficient(site["cp_net"], solidity)
+    design_pressure = o["wind_pressure_kN_m2"] * cp * gamma
+    pressure = design_pressure * 1e-3  # kN/m² → N/mm²
     # Borne prudente : seul le métal continu dans le sens de la portée porte la flexion.
     # La borne haute (tout le métal de la section) reste publiée pour comparaison.
     edges, n = _edges(geometry), int(o["section_samples"])
@@ -333,11 +354,12 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
     critical_at = ((held_case["critical_mm"], height / 2) if governing_key == "vertical_edges"
                    else (width / 2, held_case["critical_mm"]))
     load = dict(wind_pressure_kN_m2=o["wind_pressure_kN_m2"], cp_net=site["cp_net"], load_factor=gamma,
-                design_pressure_kN_m2=o["wind_pressure_kN_m2"] * site["cp_net"] * gamma, supports=site["supports"])
+                pressure_coefficient=cp, pressure_coefficient_rule=cp_rule, solidity=solidity,
+                design_pressure_kN_m2=design_pressure, supports=site["supports"])
     unbounded = held_case["max_stress_MPa"] is None
     if unbounded or (held_case["yield_ratio"] or 0) > 1:
         findings.append(finding("WIND_YIELD", "warning",
-            f"Sous le vent de calcul (vent × cp_net × γ, valeurs provisoires sauf déclaration du site), "
+            f"Sous le vent de calcul (vent × coefficient de pression × γ, valeurs provisoires sauf déclaration du site), "
             f"{SUPPORTS[site['supports']]}, la flexion dépasse la limite élastique : "
             "le panneau resterait déformé. Réduire l'ajour de cette bande, épaissir ou ajouter des appuis.",
             critical_at, max_stress_MPa=held_case["max_stress_MPa"],
@@ -362,14 +384,17 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
         "cut_density_source": density_source["rule_source"],
         "wind_pressure_kN_m2": o["wind_pressure_kN_m2"],
         "cp_net": site["cp_net"],
+        "solidity": solidity,
+        "pressure_coefficient": cp,
+        "pressure_coefficient_rule": cp_rule,
         "load_factor": gamma,
-        "design_pressure_kN_m2": o["wind_pressure_kN_m2"] * site["cp_net"] * gamma,
+        "design_pressure_kN_m2": design_pressure,
         "site_supports": site["supports"],
         "brackets_per_edge": site["brackets_per_edge"],
         "governing_support": governing_key,
         "site_origins": dict(site["origins"]),
         "site_text": describe_site(site),
-        "bracket_force_N": bracket_force(site, width, height, o["wind_pressure_kN_m2"] * site["cp_net"] * gamma),
+        "bracket_force_N": bracket_force(site, width, height, design_pressure),
         "deflection_ratio": o["deflection_ratio"],
         "yield_MPa": yield_MPa,
         "yield_source": yield_source,

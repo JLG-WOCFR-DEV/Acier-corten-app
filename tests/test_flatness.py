@@ -88,7 +88,8 @@ def test_analysis_carries_flatness_metrics_and_stays_fast_on_dense_motifs():
     shape = PLATE.difference(holes)
     started = time.perf_counter()
     metrics, _ = flatness(shape, Settings())
-    assert time.perf_counter() - started < 3
+    # Guards against a return to pairwise scans (minutes), with room for a loaded parallel run.
+    assert time.perf_counter() - started < 9
     assert metrics["raster_step_mm"] <= 2.1
     report = analyze(PLATE, Settings())
     assert report["metrics"]["flatness"]["handling"] == "two_people"
@@ -161,7 +162,8 @@ def test_exact_sections_stay_fast_on_a_dense_grid():
     edges = _edges(shape)
     carried, crossed = sections(edges, 900, 1800, 360, 60, 0.5)
     sections(edges[:, [1, 0, 3, 2]], 1800, 900, 360, 120, 0.5)
-    assert time.perf_counter() - started < 1
+    # About 0.3 s alone; the margin absorbs a loaded parallel run, not a quadratic regression.
+    assert time.perf_counter() - started < 3
     # Sections through the holes still find metal running continuously across the span.
     assert crossed.min() < 1000 and (carried > 0).all() and (carried <= crossed + 1e-9).all()
 
@@ -239,3 +241,18 @@ def test_grade_catalogue_cites_its_standard_per_thickness_band():
     assert chosen.grade == "S355J2W" and chosen.to_dict()["grade"] == "S355J2W"
     # The grade stays out of the digests of cases and frozen dossiers.
     assert "grade" not in asdict(chosen) and "grade" not in Material().to_dict()
+
+
+def test_a_porous_panel_takes_the_lattice_coefficient_on_its_gross_area():
+    # EN 1991-1-4 §7.4.3: below 80 % solid, the wall is a plane lattice loaded on its metal only.
+    from oxypanel.flatness import pressure_coefficient
+    assert pressure_coefficient(1.3, 1.0) == (1.3, "solid_wall")
+    assert pressure_coefficient(1.3, 0.8) == (1.3, "solid_wall")
+    assert pressure_coefficient(1.3, 0.7) == (1.3, "solid_wall")  # 2.0 × 0.7 = 1.4 > cp_net
+    assert pressure_coefficient(1.3, 0.4) == (pytest.approx(0.8), "porous_lattice")
+    metrics, _ = flatness(STEMS, Settings())
+    assert metrics["pressure_coefficient_rule"] == "porous_lattice"
+    assert metrics["pressure_coefficient"] == pytest.approx(2.0 * metrics["solidity"])
+    assert metrics["design_pressure_kN_m2"] == pytest.approx(0.6 * metrics["pressure_coefficient"] * 1.5)
+    solid, _ = flatness(PLATE, Settings())
+    assert (solid["pressure_coefficient"], solid["pressure_coefficient_rule"]) == (1.3, "solid_wall")

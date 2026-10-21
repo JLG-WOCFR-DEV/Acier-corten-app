@@ -130,3 +130,22 @@ test('a design wind with cp_net and γ alerts at the elastic limit and cites the
   });
   assert.ok(over[0].alert);
 });
+
+test('a porous panel cites the lattice coefficient instead of cp_net', () => {
+  const rows = flatnessRows({
+    flatness: {
+      wind_pressure_kN_m2: 0.6,
+      cp_net: 1.3,
+      load_factor: 1.5,
+      solidity: 0.43,
+      pressure_coefficient: 0.86,
+      pressure_coefficient_rule: 'porous_lattice',
+      design_pressure_kN_m2: 0.774,
+      supports: { vertical_edges: { span_mm: 900, deflection_mm: 12, max_stress_MPa: 300, yield_ratio: 0.84 } },
+    },
+  });
+  assert.match(
+    rows[0].detail,
+    /0,6 × 0,86 × 1,5 = 0,77 kN\/m² \(vent × coefficient de paroi ajourée 2 × 43 % de plein × γ\)/,
+  );
+});

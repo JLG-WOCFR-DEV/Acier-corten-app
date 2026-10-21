@@ -25,12 +25,12 @@
     "id": "fronds",
     "title": "Frondes",
     "summary": "Frondes étroites, plus d’amorces, une autre répartition du métal.",
-    "lookFor": "La découpe reste acceptée ; la forme change plus que le taux d’ouverture.",
+    "lookFor": "Presque plein (74 %), le panneau prend le vent comme un mur : entre deux poteaux, la flexion dépasse la limite élastique sous le vent de calcul. La découpe, elle, reste acceptée.",
     "source": "11-privacy-fronds.svg",
     "panels": 1,
     "panelWidthMm": 900,
     "panelHeightMm": 1800,
-    "expectedGeometry": "checked_in_supported_scope"
+    "expectedGeometry": "review_required"
   },
   {
     "id": "tight",
