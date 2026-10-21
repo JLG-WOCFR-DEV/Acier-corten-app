@@ -1,4 +1,5 @@
 import { findingMessage } from './journeyMessages.ts';
+import type { Verdict } from './verdictDisplay';
 import type { WorkshopProfile } from './workshopForm';
 
 export type CuttingSpec = {
@@ -22,7 +23,16 @@ export type CuttingCheck = {
   spec: CuttingSpec;
   findings: CuttingFinding[];
   metrics: { metal_components: number; holes: number; open_area_percent: number; mass_kg: number };
+  // Absent from a check made before the per-criterion verdict.
+  verdict?: Verdict;
 };
+
+/** Heading of a check: the verdict label (qualified while thresholds are provisional), never a bare « vérifié ». */
+export function checkHeading(check: Pick<CuttingCheck, 'geometry_status' | 'findings' | 'verdict'>): string {
+  if (check.verdict?.label) return check.verdict.label;
+  if (check.geometry_status === 'rejected') return 'Motif à corriger';
+  return check.findings.length ? 'Observations à examiner' : 'Aucune observation, seuils provisoires';
+}
 
 export function canRepairWithBridges(check: Pick<CuttingCheck, 'geometry_status' | 'findings'>): boolean {
   const errors = check.findings.filter((f) => f.severity === 'error');

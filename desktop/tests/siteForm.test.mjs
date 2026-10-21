@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  SITE_DEFAULTS,
+  SITE_FIELDS,
+  designPressure,
+  provisionalFields,
+  siteIssue,
+  siteOf,
+} from '../src/siteForm.ts';
+
+const site = (changes = {}) => ({ ...SITE_DEFAULTS, ...changes });
+
+test('defaults match the provisional site of site_conditions.py and pass their own bounds', () => {
+  assert.equal(siteIssue(site()), '');
+  const python = readFileSync(new URL('../../src/oxypanel/site_conditions.py', import.meta.url), 'utf8');
+  for (const field of SITE_FIELDS) {
+    const bounds = python.match(new RegExp(`"${field.key}": \\(([\\d.]+), ([\\d.]+)\\)`));
+    assert.ok(bounds, field.key);
+    assert.deepEqual([Number(bounds[1]), Number(bounds[2])], [field.min, field.max], field.key);
+    const fallback = python.match(new RegExp(`"${field.key}": ([\\d.]+),`));
+    assert.equal(Number(fallback[1]), SITE_DEFAULTS[field.key], field.key);
+  }
+});
+
+test('each numeric field is refused outside its bounds and accepted on them', () => {
+  for (const field of SITE_FIELDS) {
+    assert.equal(siteIssue(site({ [field.key]: field.min })), '', field.key);
+    assert.equal(siteIssue(site({ [field.key]: field.max })), '', field.key);
+    for (const wrong of [field.min / 2, field.max * 2, Number.NaN, Number.POSITIVE_INFINITY])
+      assert.match(siteIssue(site({ [field.key]: wrong })), new RegExp(field.label.replace(/[()]/g, '.')), field.key);
+  }
+});
+
+test('brackets belong to posts with brackets only, 2 to 12 per edge', () => {
+  assert.equal(siteIssue(site({ supports: 'posts_with_brackets', brackets_per_edge: 3 })), '');
+  for (const wrong of [null, 1, 13, 2.5])
+    assert.equal(siteIssue(site({ supports: 'posts_with_brackets', brackets_per_edge: wrong })), 'Pattes : 2 à 12 par bord.');
+  assert.equal(
+    siteIssue(site({ supports: 'top_bottom_rails', brackets_per_edge: 4 })),
+    'Pattes : réservées aux poteaux avec pattes.',
+  );
+  assert.equal(siteIssue(site({ supports: 'four_edges' })), '');
+});
+
+test('the source is bounded and vouches for default values', () => {
+  assert.equal(siteIssue(site({ source: 'x'.repeat(1001) })), 'Source : 1 000 caractères au plus.');
+  assert.deepEqual(provisionalFields(site()), SITE_FIELDS.map((field) => field.label));
+  assert.deepEqual(provisionalFields(site({ wind_pressure_kN_m2: 0.9 })).length, SITE_FIELDS.length - 1);
+  assert.deepEqual(provisionalFields(site({ source: 'Étude de vent du 12 octobre' })), []);
+  assert.deepEqual(provisionalFields(site({ source: '   ' })).length, SITE_FIELDS.length);
+});
+
+test('a project without site gets a copy of the defaults, never the shared object', () => {
+  const fresh = siteOf(null);
+  assert.deepEqual(fresh, SITE_DEFAULTS);
+  fresh.cp_net = 2;
+  assert.equal(SITE_DEFAULTS.cp_net, 1.3);
+  const declared = site({ wind_pressure_kN_m2: 0.8 });
+  const copy = siteOf({ site: declared });
+  assert.deepEqual(copy, declared);
+  assert.notEqual(copy, declared);
+});
+
+test('design pressure multiplies wind, cp_net and the load factor', () => {
+  assert.ok(Math.abs(designPressure(site()) - 0.6 * 1.3 * 1.5) < 1e-12);
+  assert.ok(Math.abs(designPressure(site({ wind_pressure_kN_m2: 0.8, load_factor: 1 })) - 1.04) < 1e-12);
+});

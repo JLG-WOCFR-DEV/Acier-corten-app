@@ -336,7 +336,9 @@ export default function ImportPreviewDialog({
                   {i + 1}. {cuttingFindingTitle(f.code)} · {f.position_mm ? 'Localisé' : 'Global'}
                 </button>
               ))}
-              {!checkedPanel.findings.length && <p role="status">Contours vérifiés</p>}
+              {!checkedPanel.findings.length && (
+                <p role="status">{checkedPanel.verdict?.label ?? 'Aucune observation, seuils provisoires'}</p>
+              )}
               {selectedFinding && checkedPanel.findings.includes(selectedFinding) && (
                 <p role="status">{findingMessage(selectedFinding.code).next}</p>
               )}

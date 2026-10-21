@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialCuttingSpec,cuttingSpecIssue,buildCuttingPrompt,buildRepairPrompt,buildRefusalRepairPrompt,checkedInputKey,cuttingEvidence,canRepairWithBridges} from '../src/cuttingPrompt.ts';
+import {initialCuttingSpec,cuttingSpecIssue,buildCuttingPrompt,buildRepairPrompt,buildRefusalRepairPrompt,checkedInputKey,cuttingEvidence,canRepairWithBridges,checkHeading} from '../src/cuttingPrompt.ts';
 
 test('laser Oxymax brief uses the selected physical dimensions and actual check thresholds',()=>{
   const spec=initialCuttingSpec({panel_width_mm:200,panel_height_mm:300,thickness_mm:2,ligament_alert_mm:12,hole_alert_mm:5,tolerance_mm:.08});
@@ -56,4 +56,15 @@ test('only disconnected metal offers opening for bridge repair',()=>{
   for(const findings of [[],[{code:'EMPTY',severity:'error'}],[disconnected,{code:'INVALID',severity:'error'}]])
     assert.equal(canRepairWithBridges({geometry_status:'rejected',findings}),false);
   assert.equal(canRepairWithBridges({geometry_status:'checked_in_supported_scope',findings:[]}),false);
+});
+
+test('a check heading shows the verdict label and never a bare « vérifié »',()=>{
+  const verdict={schema_version:1,status:'ok',label:'Découpable selon les seuils provisoires',source:'default',criteria:[]};
+  assert.equal(checkHeading({geometry_status:'checked_in_supported_scope',findings:[],verdict}),'Découpable selon les seuils provisoires');
+  // Older checks without a verdict.
+  assert.equal(checkHeading({geometry_status:'rejected',findings:[{code:'EMPTY',severity:'error',message:'',evidence:{}}]}),'Motif à corriger');
+  assert.equal(checkHeading({geometry_status:'review_required',findings:[{code:'THIN_METAL',severity:'warning',message:'',evidence:{}}]}),'Observations à examiner');
+  const quiet=checkHeading({geometry_status:'checked_in_supported_scope',findings:[]});
+  assert.doesNotMatch(quiet,/vérifié/);
+  assert.match(quiet,/provisoires/);
 });

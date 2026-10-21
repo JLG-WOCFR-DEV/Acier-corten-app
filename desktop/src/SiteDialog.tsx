@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActionIcon, IconButton } from './ActionIcon';
 import {
   designPressure,
+  LATTICE_NOTE,
   fr,
   provisionalFields,
   SITE_DEFAULTS,
@@ -171,9 +172,9 @@ export default function SiteDialog({
         </fieldset>
         <p className="site-summary" aria-live="polite">
           {issue ||
-            `Vent de calcul : ${fr(site.wind_pressure_kN_m2)} × ${fr(site.cp_net)} × ${fr(site.load_factor)} = ${fr(
-              designPressure(site),
-            )} kN/m².`}
+            `Vent de calcul d’un panneau presque plein : ${fr(site.wind_pressure_kN_m2)} × ${fr(site.cp_net)} × ${fr(
+              site.load_factor,
+            )} = ${fr(designPressure(site))} kN/m². ${LATTICE_NOTE}`}
         </p>
         {!issue && provisional.length > 0 && (
           <p className="helper">Valeurs provisoires (défaut sans source) : {provisional.join(', ')}.</p>

@@ -82,7 +82,10 @@ export function siteIssue(site: Site): string {
   return '';
 }
 
+/** Design pressure of a nearly solid panel (≥ 80 % metal); flatness.py lowers it for an open one. */
 export const designPressure = (site: Site) => site.wind_pressure_kN_m2 * site.cp_net * site.load_factor;
+export const LATTICE_NOTE =
+  'Sous 80 % de plein, l’analyse prend 2 × la part de plein au lieu de cp_net quand c’est moins (paroi ajourée, EN 1991-1-4 §7.11, provisoire).';
 
 /** Values still on their provisional default, with no named source to vouch for them. */
 export function provisionalFields(site: Site): string[] {

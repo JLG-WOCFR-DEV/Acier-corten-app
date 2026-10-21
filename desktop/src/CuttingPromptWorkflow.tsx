@@ -8,6 +8,7 @@ import {
   buildRefusalRepairPrompt,
   buildRepairPrompt,
   canRepairWithBridges,
+  checkHeading,
   checkedInputKey,
   cuttingEvidence,
   cuttingSpecIssue,
@@ -381,13 +382,7 @@ export default function CuttingPromptWorkflow({
           {current && (
             <div className="cutting-verdict">
               <div>
-                <h4>
-                  {current.geometry_status === 'rejected'
-                    ? 'Motif à corriger'
-                    : current.findings.length
-                      ? 'Observations à examiner'
-                      : 'Contours vérifiés'}
-                </h4>
+                <h4>{checkHeading(current)}</h4>
                 <p>
                   {current.metrics.metal_components} pièce(s) de métal · {current.metrics.holes} ouverture(s)
                 </p>
