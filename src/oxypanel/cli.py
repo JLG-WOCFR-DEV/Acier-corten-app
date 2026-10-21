@@ -17,6 +17,7 @@ from .dxf import read_dxf, write_dxf, compare, dxf_arcs
 from .geometry import split_panels, analyze, polygons
 from .raster import vectorize
 from .report import write_html
+from .verdict import combine as combine_verdicts
 
 
 def sha(path):
@@ -137,6 +138,7 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
             except subprocess.TimeoutExpired:
                 panel["mesh"] = {"status":"timeout","limit_seconds":120}
         report["panels"].append(panel)
+    report["verdict"] = combine_verdicts([panel["verdict"] for panel in report["panels"]])
     report["elapsed_seconds"] = time.perf_counter()-started
     report["artifacts"] = {str(p.relative_to(out)):sha(p) for p in sorted(out.rglob("*")) if p.is_file()}
     (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False))

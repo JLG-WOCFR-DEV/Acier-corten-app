@@ -54,7 +54,8 @@ def recheck(folder, candidate, root):
         base = folder / f'panel-{panel["index"]:02d}'
         geometry = wkt.loads(base.with_suffix('.wkt').read_text())
         analysis = analyze(geometry, settings, rules)
-        if any(analysis[key] != panel.get(key) for key in analysis):
+        # A candidate prepared before the per-criterion verdict has none to compare.
+        if any(analysis[key] != panel.get(key) for key in analysis if key in panel or key != 'verdict'):
             raise InputError('Les contrôles du candidat ont changé.', code='import_candidate_changed')
         reread = read_svg(base.with_suffix('.svg'), settings.panel_width_mm, settings.panel_height_mm, settings.tolerance_mm)
         if not compare(geometry, reread, settings.tolerance_mm)['passed']:

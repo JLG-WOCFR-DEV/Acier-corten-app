@@ -137,13 +137,14 @@ def dimensioned_overview(root, settings):
 
 
 def write_index(root, review):
+    from .report import verdict_html
     esc=html.escape
     def fmt(value):return f'{value:.4g}'.replace('.',',')
     rows=[]
     statuses={'checked_in_supported_scope':'Contrôles exécutés','review_required':'À examiner','rejected':'Rejetée'}
     for piece in review['pieces']:
         index=piece['panel'];dxf=f'<a href="{esc(piece["dxf"],quote=True)}">DXF P{index:02d}</a>' if piece.get('dxf') else 'DXF non fourni'
-        rows.append(f'<tr><th>P{index:02d}</th><td>{piece["quantity"]}</td><td>{fmt(piece["width_mm"])} × {fmt(piece["height_mm"])}</td><td>{fmt(piece["thickness_mm"])}</td><td>{fmt(piece["mass_kg"])}</td><td>{statuses.get(piece["geometry_status"],esc(piece["geometry_status"]))}</td><td>{dxf} · <a href="panel-{index:02d}.svg">SVG</a></td></tr>')
+        rows.append(f'<tr><th>P{index:02d}</th><td>{piece["quantity"]}</td><td>{fmt(piece["width_mm"])} × {fmt(piece["height_mm"])}</td><td>{fmt(piece["thickness_mm"])}</td><td>{fmt(piece["mass_kg"])}</td><td>{statuses.get(piece["geometry_status"],esc(piece["geometry_status"]))}</td><td>{esc(piece.get("verdict") or "—")}</td><td>{dxf} · <a href="panel-{index:02d}.svg">SVG</a></td></tr>')
     calculations=[]
     for run in review['mechanical_runs']:
         labels={'completed':'Terminée','failed':'Échouée','cancelled':'Annulée','timed_out':'Délai dépassé','satisfactory':'Critères enregistrés satisfaits','not_converged':'Non convergée','insufficient':'Insuffisante','not_evaluated':'Non évaluée'}
@@ -167,7 +168,7 @@ def write_index(root, review):
 <p class="notice"><strong>Dossier de revue — aucun accord de fabrication.</strong><br>Les confirmations atelier sont des déclarations documentées. Qualification physique non évaluée. Les appuis communs, le cadre et les fixations ne sont pas vérifiés.</p>
 <h2>Composition et dimensions</h2><img src="overview-dimensioned.svg" alt="Composition des panneaux et dimensions en millimètres"><p><a href="overview-dimensioned.svg">Ouvrir le plan coté</a> · <a href="overview.svg">Aperçu sans cotes</a></p>
 <p>Matière déclarée : <strong>{esc(material['name'])}</strong> · densité {fmt(material['density_kg_m3'])} kg/m³ · épaisseur {fmt(settings['thickness_mm'])} mm. Hors cadre et fixations. Les données déclarées ne constituent pas un certificat matière.</p>
-<h2>Pièces et fichiers de revue</h2><div class="table"><table><thead><tr><th>Pièce</th><th>Qté</th><th>Largeur × hauteur mm</th><th>Épaisseur mm</th><th>Masse kg</th><th>Géométrie</th><th>Fichiers</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div><p><a href="geometry-report.html">Contrôles géométriques détaillés</a></p>
+<h2>Pièces et fichiers de revue</h2><div class="table"><table><thead><tr><th>Pièce</th><th>Qté</th><th>Largeur × hauteur mm</th><th>Épaisseur mm</th><th>Masse kg</th><th>Géométrie</th><th>Verdict</th><th>Fichiers</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>{verdict_html(review.get('verdict'))}<p><a href="geometry-report.html">Contrôles géométriques détaillés</a></p>
 <h2>Calculs de cette configuration</h2>{'<ul>'+''.join(calculations)+'</ul>' if calculations else '<p>Aucun calcul mécanique joint pour cette configuration.</p>'}<p>Un calcul terminé ne suffit pas à établir sa convergence. Les contraintes dépendent de la méthode d’extraction ; aucune résistance du montage réel n’est validée ici.</p>
 {'<h3>Résultats refusés</h3><ul>'+refused+'</ul>' if refused else ''}
 <h2>Profil atelier</h2>{workshop_html}<p>Règles consignées pour revue ; elles ne modifient pas automatiquement les seuils géométriques, la matière du calcul ou les quantités du tableau des pièces. Vérifier leur concordance avant fabrication.</p>

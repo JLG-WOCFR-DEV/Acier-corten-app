@@ -508,7 +508,7 @@ def analyze(geometry, settings, rules=None, material=None):
     confirmed = profile and all(rules[k]["source"] == "workshop_profile" and rules[k]["status"] == "confirmed"
                                 for k in keys)
     profile_with_factors = profile and not confirmed
-    return {
+    result = {
         "geometry_status": "rejected" if any(f["severity"] == "error" for f in findings)
             else "review_required" if findings else "checked_in_supported_scope",
         "manufacturing_status": "not_evaluated_supplier_profile_unconfirmed",
@@ -530,3 +530,6 @@ def analyze(geometry, settings, rules=None, material=None):
             + (f" Site et pose : {flat['site_text']}." if flat else "")
             + (f" Limite élastique : {flat['yield_source_text']}." if flat else ""),
             "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."]}
+    # Verdict par critère ; à recalculer par verdict.attach quand un appelant ajoute des constats.
+    from .verdict import attach
+    return attach(result, (settings.panel_width_mm, settings.panel_height_mm))

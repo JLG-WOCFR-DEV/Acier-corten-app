@@ -235,7 +235,8 @@ def governing(kind, supports):
 
 
 def bracket_force(site, width_mm, height_mm, design_pressure_kN_m2):
-    """Effort moyen par patte de fixation sous la pression de calcul (N), panneau supposé plein."""
+    """Effort moyen par patte de fixation (N) : pression de calcul sur la surface brute, coefficient
+    de pression déjà réduit pour une paroi ajourée."""
     if site["supports"] != "posts_with_brackets":
         return None
     return design_pressure_kN_m2 * 1e-3 * width_mm * height_mm / (2 * site["brackets_per_edge"])

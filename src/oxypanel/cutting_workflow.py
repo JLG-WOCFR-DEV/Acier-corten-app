@@ -9,7 +9,7 @@ from defusedxml import ElementTree as ET
 from defusedxml.common import DefusedXmlException
 from shapely.geometry import box
 
-from . import drafts, projects
+from . import drafts, projects, verdict
 from .geometry import analysis_rules, analyze, finding
 from .mechanical_case import file_digest, read_json, write_json
 from .model import InputError, Settings
@@ -82,6 +82,7 @@ def analyze_project_geometry(root, geometry, settings):
         result['findings'].extend(brief_findings(geometry,settings,brief))
         if result['geometry_status']!='rejected' and result['findings']:
             result['geometry_status']='review_required'
+        verdict.attach(result, (settings.panel_width_mm, settings.panel_height_mm))
     return result
 
 
@@ -102,6 +103,8 @@ def apply_project_brief(root, folder, project):
         panel['findings'].extend(brief_findings(geometry, settings, brief))
         if panel['geometry_status'] != 'rejected' and panel['findings']:
             panel['geometry_status'] = 'review_required'
+        verdict.attach(panel, (settings.panel_width_mm, settings.panel_height_mm))
+    report['verdict'] = verdict.combine([panel['verdict'] for panel in report['panels']])
     write_json(folder/'report.json', report)
     write_html(folder/'report.html', report, [(folder/f'panel-{p["index"]:02d}.svg').read_text() for p in report['panels']])
 
@@ -159,6 +162,7 @@ def check_svg(value, spec):
             result['findings'].extend(check_border(geometry, settings, spec['border_mm']))
             result['geometry_status'] = ('rejected' if any(f['severity']=='error' for f in result['findings'])
                                          else 'review_required' if result['findings'] else 'checked_in_supported_scope')
+            verdict.attach(result, (settings.panel_width_mm, settings.panel_height_mm))
             normalized = Path(temporary) / 'preview.svg'
             write_svg(normalized, geometry, settings.width_mm, settings.panel_height_mm)
             result.update(preview_svg=normalized.read_text(), source_sha256=file_digest(source),

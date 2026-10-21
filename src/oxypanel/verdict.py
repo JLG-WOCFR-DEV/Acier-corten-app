@@ -108,7 +108,7 @@ def _stiffness(flat):
     case = flat["supports"].get(flat.get("governing_support", "vertical_edges"), {})
     pressure = flat.get("design_pressure_kN_m2", flat.get("wind_pressure_kN_m2"))
     load = (
-        f"vent de calcul {_fr(pressure, 2)} kN/m² (vent × cp_net × γ)"
+        f"vent de calcul {_fr(pressure, 2)} kN/m² (vent × coefficient de pression × γ)"
         if flat.get("load_factor")
         else f"vent {_fr(pressure, 2)} kN/m²"
     )

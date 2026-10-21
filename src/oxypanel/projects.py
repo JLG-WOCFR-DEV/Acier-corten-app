@@ -701,7 +701,9 @@ def _export_review(root,destination):
             'quantity':len(report['panels']),'pieces':[{'panel':p['index'],'quantity':1,'thickness_mm':settings.thickness_mm,
                 'width_mm':settings.panel_width_mm,'height_mm':settings.panel_height_mm,
                 'mass_kg':p['metrics']['mass_kg'],'dxf':p.get('dxf_file'),'dxf_sha256':p.get('dxf_sha256'),
-                'wkt_sha256':file_digest(dest/f'panel-{p["index"]:02d}.wkt'),'geometry_status':p['geometry_status']} for p in report['panels']],
+                'wkt_sha256':file_digest(dest/f'panel-{p["index"]:02d}.wkt'),'geometry_status':p['geometry_status'],
+                'verdict':(p.get('verdict') or {}).get('label')} for p in report['panels']],
+            'verdict':report.get('verdict'),
             'source_sha256':project['source']['sha256'],'supplier_profile_confirmed':workshop['status']=='confirmed',
             'workshop_profile_sha256':workshop['etag'],'qualification_status':'not_evaluated'}
         write_json(dest/'review.json',review)
