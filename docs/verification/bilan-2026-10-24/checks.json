@@ -1,0 +1,81 @@
+{
+  "date": "2026-10-24",
+  "base_commit": "d827104",
+  "branch": "codex/professional-workbench",
+  "corrections": 4,
+  "native_visual_acceptance": false,
+  "python": {
+    "passed": 1814,
+    "skipped": 1,
+    "failed": 0,
+    "workers": 6,
+    "temporary_signal_instrumentation": true,
+    "command": "PYTHONPATH=/tmp .venv/bin/python -m pytest -q -n 6 -p acier_bilan_killtrace -m 'not mesh and not docker and not campaign'",
+    "log": "python-final.log",
+    "instrumentation_source": "signal_probe.py"
+  },
+  "frontend": {
+    "passed": 471,
+    "failed": 0,
+    "command": "npm --prefix desktop test",
+    "log": "frontend-final.log"
+  },
+  "rust": {
+    "passed": 27,
+    "failed": 0,
+    "command": "cargo test --locked -j 2 --manifest-path desktop/src-tauri/Cargo.toml",
+    "log": "native.log"
+  },
+  "targeted_python": {
+    "passed": 74,
+    "command": ".venv/bin/python -m pytest -q tests/test_verdict.py tests/test_flatness.py tests/test_workshop_v4.py",
+    "log": "verdict-apres.log"
+  },
+  "lint_warnings": 10,
+  "bundle_KiB": 1818.0,
+  "bundle_budget_KiB": 1850,
+  "build": {
+    "command": "bash scripts/build-desktop.sh",
+    "exit_code": 0,
+    "receipt_valid": true,
+    "log": "construction.log"
+  },
+  "initial_process_stops": {
+    "cause": "undetermined",
+    "reproduced_in_final_instrumented_suite": false,
+    "fixed": false,
+    "sequential_modules_exit_code": 137
+  },
+  "excluded": [
+    "native GPU acceptance",
+    "native file-dialog acceptance",
+    "new solver runs",
+    "mesh and FEM campaigns"
+  ],
+  "evidence": [
+    "bundle.log",
+    "construction.log",
+    "doctor.json",
+    "effect.json",
+    "effect.log",
+    "format.log",
+    "frontend-final.log",
+    "frontend-initial.log",
+    "inspecteur-corrige.png",
+    "lint.log",
+    "manutention-apres.log",
+    "manutention-avant.log",
+    "native.log",
+    "python-final.log",
+    "python-initial.log",
+    "python-modules-interrompus.log",
+    "python-reprise.log",
+    "python-test-isole.log",
+    "recu-construction.txt",
+    "ruff.log",
+    "signal_probe.py",
+    "signals.json",
+    "verdict-apres.log",
+    "verdict-avant.log"
+  ]
+}

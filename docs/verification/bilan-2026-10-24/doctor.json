@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "python": {
+    "version": "3.14.8",
+    "executable": "/home/legoussejerome/dev/clones/Acier-corten-app/.venv/bin/python",
+    "supported": true
+  },
+  "host": {
+    "system": "Linux",
+    "architecture": "x86_64"
+  },
+  "worker_runtime": {
+    "version": "0.1.0",
+    "package": "/home/legoussejerome/dev/clones/Acier-corten-app/src/oxypanel",
+    "environment": "/home/legoussejerome/dev/clones/Acier-corten-app/.venv",
+    "executable": "/home/legoussejerome/dev/clones/Acier-corten-app/.venv/bin/python",
+    "state": "unversioned",
+    "release_id": null
+  },
+  "gmsh": {
+    "available": true,
+    "detail": "4.15.2"
+  },
+  "docker": {
+    "available": true,
+    "detail": "linux/x86_64"
+  },
+  "solvers": {
+    "aster": {
+      "image": "simvia/code_aster@sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435",
+      "available": true,
+      "reason": "available",
+      "detail": "linux/amd64 sha256:4629a21a109309bb97fbdc27d750445cc869e151e2e2ed6290f69539614e4435"
+    },
+    "calculix": {
+      "image": "oxypanel-calculix:2.20",
+      "available": true,
+      "reason": "available",
+      "detail": "linux/amd64 sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+    }
+  },
+  "ready_for_geometry": true,
+  "ready_for_meshing": true,
+  "qualification_status": "not_evaluated"
+}

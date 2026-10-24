@@ -1,0 +1,1 @@
+{'build_receipt_valid': True, 'native_ui_tested': False, 'input_count': 286}

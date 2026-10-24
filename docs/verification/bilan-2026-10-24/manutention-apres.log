@@ -1,0 +1,17 @@
+✔ indicators read in plain French with the wind case first (21.304879ms)
+✔ a wind ratio above two thirds is an alert even below the elastic limit (0.672873ms)
+✔ yield beyond the limit, dense cuts and an unsupported section are alerts (0.895966ms)
+✔ older analyses without indicators show nothing (0.152509ms)
+✔ handling agrees with the verdict at one-person, two-person and lifting limits (0.928086ms)
+✔ the wind row names the source of the elastic limit (1.248582ms)
+✔ without a yield strength the wind row shows the stress alone, without alert (2.060609ms)
+✔ a design wind with cp_net and γ alerts at the elastic limit and cites the site (1.549922ms)
+✔ a porous panel cites the lattice coefficient instead of cp_net (1.155687ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 225.0604
