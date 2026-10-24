@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200">
+  <style>/* Illustrator rich black */ .st0{fill:#1D1D1B;} .cut{fill:white;}</style>
+  <path class="st0" d="M10 10H90V190H10Z"/>
+  <rect class="cut" x="30" y="50" width="40" height="100"/>
+</svg>

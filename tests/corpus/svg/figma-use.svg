@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200">
+  <defs><rect id="metal" width="80" height="180"/></defs>
+  <use href="#metal" x="10" y="10" fill="black"/>
+</svg>

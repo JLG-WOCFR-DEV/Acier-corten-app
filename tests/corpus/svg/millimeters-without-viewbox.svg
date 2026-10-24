@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="25.4mm" height="50.8mm">
+  <!-- Without viewBox, 96 CSS pixels span 25.4 mm. -->
+  <rect x="12" y="24" width="72" height="144"/>
+</svg>
