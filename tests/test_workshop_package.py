@@ -7,13 +7,14 @@ import stat
 import zipfile
 import pytest
 from oxypanel import workshop_package as package, cutting_package, frozen_pieces as frozen, projects
-from oxypanel import dossier_inputs, dossier_choices, dossier_review
+from oxypanel import dossier_inputs, dossier_choices, dossier_review, quotation
 from oxypanel.desktop_worker import dispatch
 from oxypanel.mechanical_case import file_digest
 from oxypanel.model import InputError, FutureSchema
 from test_frozen_pieces import root as root, freeze, folder, update_file
 from test_dossier_review import prepare, examine_all, expected
 from test_dossier_inputs import bending
+from test_review_context import rewrite_report
 
 
 def frozen_source(root, bend=False):
@@ -298,3 +299,52 @@ def test_archive_cannot_add_annotations_or_other_files_to_its_frozen_source(root
         package.export(directory, ref["manifest_sha256"], str(directory / "dossier.zip"))
     assert not (directory / "dossier.zip").exists()
     assert frozen.inspect(directory, ref["manifest_sha256"])["panels"] == 3
+
+
+def test_quotation_is_in_the_inventory_with_all_other_attachment_hashes(root, tmp_path):
+    _, _, result = exported(root, tmp_path)
+    manifest = package.inspect_manifest(result["file"])
+    with zipfile.ZipFile(result["file"]) as archive:
+        sheet = json.loads(archive.read(quotation.JSON_NAME))
+        assert archive.read(quotation.PDF_NAME).startswith(b"%PDF-")
+        assert sheet["quantity"] == 6 and [p["quantity"] for p in sheet["panels"]] == [2, 2, 2]
+        assert sheet["requester"] == "à préciser"  # No requester identity in frozen inputs.
+        assert sheet["totals"]["mass_kg"] == sum(p["total_mass_kg"] for p in sheet["panels"])
+        excluded = {"manifest.json", quotation.JSON_NAME, quotation.PDF_NAME}
+        assert {item["file"] for item in sheet["attachments"]} == set(archive.namelist()) - excluded
+        for item in sheet["attachments"]:
+            assert item["sha256"] == manifest["files"][item["file"]]["sha256"]
+            assert item["sha256"] == package.sha(archive.read(item["file"]))
+        for name in (quotation.JSON_NAME, quotation.PDF_NAME):
+            assert manifest["files"][name]["sha256"] == package.sha(archive.read(name))
+        index = archive.read("index.html").decode()
+        assert 'href="demande-de-devis.pdf">Demande de devis (PDF)' in index
+        assert 'href="demande-de-devis.json"' in index
+
+
+@pytest.mark.parametrize("name", [quotation.JSON_NAME, quotation.PDF_NAME])
+@pytest.mark.parametrize("mode", ["missing", "replaced"])
+def test_quotation_cannot_be_removed_or_replaced_even_with_rehashed_inventory(root, tmp_path, name, mode):
+    _, _, result = exported(root, tmp_path)
+
+    def change(manifest, files):
+        if mode == "missing":
+            files.pop(name)
+        else:
+            files[name] = b"{}" if name.endswith(".json") else b"%PDF-replacement"
+
+    repack(result["file"], change, True)
+    with pytest.raises(InputError):
+        package.inspect(result["file"])
+
+
+def test_legacy_analysis_without_one_panel_verdict_refuses_package_and_preserves_frozen_files(root, tmp_path):
+    rewrite_report(root, lambda report: report["panels"][1].pop("verdict"))
+    directory, ref = frozen_source(root)
+    before = {str(p.relative_to(directory)): file_digest(p) for p in directory.rglob("*") if p.is_file()}
+    destination = tmp_path / "legacy.zip"
+    with pytest.raises(InputError, match="Réanalyser le projet") as caught:
+        package.export(directory, ref["manifest_sha256"], str(destination))
+    assert caught.value.code == "review_context"
+    assert not destination.exists()
+    assert before == {str(p.relative_to(directory)): file_digest(p) for p in directory.rglob("*") if p.is_file()}
