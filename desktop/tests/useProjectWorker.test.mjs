@@ -1,0 +1,91 @@
+import './sourceLoader.mjs';
+import assert from 'node:assert/strict';
+const { test } = await import('node:test');
+const { createProjectWorkerCallbacks } = await import('../src/hooks/useProjectWorker.ts');
+function fixture(overrides = {}) {
+  const state = { messages: [] },
+    calls = [];
+  const input = {
+    native: true,
+    project: {
+      data: { path: '/A', journal_context_sha256: 'a'.repeat(64) },
+      capture: () => 'context',
+      matches: () => true,
+      refreshMetadata: () => true,
+    },
+    adopt: (...args) => {
+      calls.push(args);
+      return true;
+    },
+    ...overrides,
+  };
+  for (const field of ['Error', 'Messages', 'UnconfirmedProject', 'Proposal', 'LivePreview', 'RecoveryPath'])
+    input['set' + field] = (value) => {
+      const key = field[0].toLowerCase() + field.slice(1);
+      state[key] = typeof value === 'function' ? value(state[key]) : value;
+    };
+  const callbacks = createProjectWorkerCallbacks(input, {
+    setCurrentOperation: (value) => (state.operation = value),
+    setManagedCreationInterrupted: (value) => (state.interrupted = value),
+  });
+  return { callbacks, input, state, calls };
+}
+test('worker callbacks capture the current project and prepare an existing journal context', () => {
+  const f = fixture();
+  assert.equal(f.callbacks.capture(), 'context');
+  assert.equal(f.callbacks.current('context'), true);
+  const request = { operation: 'configure', path: '/A' };
+  assert.equal(f.callbacks.prepare(request).expected_context, 'a'.repeat(64));
+  f.callbacks.start(request);
+  assert.equal(f.state.operation, 'configure');
+  assert.equal(f.state.error, '');
+  assert.deepEqual(f.state.messages, []);
+});
+test('refused snapshot adoption preserves the editable copy and reports why it was retained', () => {
+  const f = fixture({ adopt: () => false });
+  assert.equal(f.callbacks.result({ project: {} }, { operation: 'open_project' }, 'captured'), false);
+  assert.match(f.state.error, /saisie modifiée/);
+});
+test('sidecar metadata refresh preserves its dedicated adoption path and invalidates old previews', () => {
+  const f = fixture();
+  const snapshot = { project: {} };
+  const seen = [];
+  f.input.project.refreshMetadata = (...args) => {
+    seen.push(args);
+    return true;
+  };
+  f.callbacks.result({ project_snapshot: snapshot }, { operation: 'save_workshop_profile' }, 'captured');
+  assert.deepEqual(seen, [[snapshot, 'captured']]);
+  assert.deepEqual(f.calls, []);
+  assert.equal(f.state.proposal, null);
+  assert.equal(f.state.livePreview, null);
+  f.input.project.refreshMetadata = () => false;
+  f.callbacks.result({ project_snapshot: snapshot }, { operation: 'save_dossier_inputs' }, 'captured');
+  assert.equal(f.state.unconfirmedProject, true);
+  assert.match(f.state.error, /saisie reste conservée/);
+});
+test('cancelled calculations keep an explicit interruption message and progress remains bounded', () => {
+  const f = fixture();
+  f.callbacks.result(
+    { runs: [{ panel: 2, execution_status: 'cancelled' }] },
+    { operation: 'calculate', panel: 2 },
+    null,
+  );
+  assert.match(f.state.messages[0], /Calcul interrompu/);
+  for (let index = 0; index < 40; index++) f.callbacks.progress({ message: 'step ' + index });
+  assert.equal(f.state.messages.length, 31);
+  assert.equal(f.state.messages.at(-1), 'step 39');
+});
+test('creation errors retain recovery paths while journal conflicts do not claim an interrupted creation', () => {
+  const f = fixture();
+  f.callbacks.error('worker stopped', { operation: 'duplicate_project', destination: '/copy' });
+  assert.equal(f.state.interrupted, true);
+  assert.equal(f.state.recoveryPath, '/copy');
+  assert.equal(f.state.error, 'worker stopped');
+  f.callbacks.error(JSON.stringify({ kind: 'worker_error', code: 'review_journal_conflict', message: 'conflict' }), {
+    operation: 'duplicate_project',
+    path: '/A',
+  });
+  assert.equal(f.state.interrupted, false);
+  assert.equal(f.state.recoveryPath, '/A');
+});

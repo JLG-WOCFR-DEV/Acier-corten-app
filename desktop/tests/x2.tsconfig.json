@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "allowJs": true, "checkJs": false },
+  "include": [
+    "../src/vite-env.d.ts",
+    "viewSheet.fixture.tsx",
+    "platesPreview.fixture.tsx",
+    "journey.fixture.tsx",
+    "siteDialog.fixture.tsx",
+    "workshopMeasurementInput.fixture.tsx",
+    "projectDialogs.fixture.tsx",
+    "workbenchFlatness.fixture.tsx"
+  ]
+}
