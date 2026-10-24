@@ -4,7 +4,7 @@ says « Découpable » or « Conforme » without a qualifier while a source is n
 from pathlib import Path
 
 import pytest
-from shapely.geometry import box
+from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
 from oxypanel import verdict
@@ -109,6 +109,33 @@ def test_declared_but_unconfirmed_values_stay_qualified():
     rows = lines(analyze(PLATE, DEMO, rules)["verdict"])
     assert rows["cutting"]["source"] == "declared"
     assert rows["cutting"]["status_label"] == "Découpable" + verdict.QUALIFIER
+
+
+@pytest.mark.parametrize(("profile_status", "source"), [
+    ("confirmed", "confirmed"),
+    ("to_confirm", "declared"),
+    ("provisional", "declared"),
+])
+@pytest.mark.parametrize(("density_limit", "status"), [(45, "ok"), (1, "review")])
+def test_flatness_cites_the_confirmation_of_the_applied_workshop_threshold(profile_status, source, density_limit, status):
+    profile = complete_v4(profile_status)
+    profile["rules"]["cut_density"]["measurement"]["value"] = density_limit
+    rules = analysis_rules(DEMO, workshop=profile)
+    row = lines(analyze(PLATE, DEMO, rules)["verdict"])["flatness"]
+    assert row["status"] == status
+    assert row["source"] == source
+    assert row["source_text"] == verdict.SOURCE_TEXTS[source]
+    if status == "ok":
+        assert row["status_label"] == "Conforme" + ("" if source == "confirmed" else verdict.QUALIFIER)
+
+
+def test_uncalculated_indicators_do_not_claim_stiffness_or_flatness_compliance():
+    rows = lines(analyze(Polygon(), DEMO)["verdict"])
+    assert rows["cutting"]["status"] == "blocked"
+    for criterion in ("stiffness", "flatness"):
+        assert rows[criterion]["status"] == "review"
+        assert rows[criterion]["status_label"] == "À faire valider"
+        assert "non calculés" in rows[criterion]["detail"]
 
 
 def test_the_weakest_source_and_the_worst_status_decide_the_whole():
