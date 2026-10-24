@@ -39,7 +39,7 @@ Les calculs utilisent des images Docker à installer explicitement, sans téléc
 ## Vérifier les changements
 
 ```sh
-.venv/bin/python -m pytest -q -n auto -m 'not mesh and not docker and not campaign'
+.venv/bin/python -m pytest -q -n auto -m 'not mesh and not docker and not campaign and not budget'
 bash scripts/lint-python.sh
 npm --prefix desktop test
 npm --prefix desktop run format:check
@@ -47,7 +47,13 @@ npm --prefix desktop run lint
 npm --prefix desktop run build
 ```
 
-`-n auto` répartit la suite rapide sur un processus `pytest-xdist` par cœur : 2 min 38 s au lieu de 14 min 21 s en séquentiel sur 12 cœurs (machine au repos, 19 octobre 2026). Chaque test travaille dans son propre `tmp_path` ; sans `-n`, la suite reste séquentielle.
+`-n auto` répartit la suite rapide sur un processus `pytest-xdist` par cœur : 2 min 38 s au lieu de 14 min 21 s en séquentiel sur 12 cœurs (machine au repos, 19 octobre 2026). Chaque test travaille dans son propre `tmp_path` ; sans `-n`, la suite reste séquentielle. Les tests `budget` se mesurent seuls, sans parallélisme, machine au repos :
+
+```sh
+OXYPANEL_BUDGET_OUTPUT=docs/verification/budgets-<date>.json .venv/bin/python -m pytest -q -n 0 -m budget
+```
+
+Le fichier de mesures n'est écrit que si `OXYPANEL_BUDGET_OUTPUT` est déclaré. Les seuils physiques utilisés restent provisoires, sans confirmation d'Oxymax. Les corpus se vérifient sans réécriture ; leur régénération est explicite : `.venv/bin/python scripts/check_svg_corpus.py --update`, `.venv/bin/python scripts/update_dxf_corpus.py --update` et `.venv/bin/python scripts/update_catalog_wind_snapshot.py --update`.
 
 `lint` applique [`@shadcn/lint`](https://github.com/shadcn-ui/lint) via oxlint : les composants `ui/` ne se restylent pas depuis l’appelant (seule la mise en page est permise), sans couleur brute, valeur arbitraire ni style inline. Les hauteurs de contrôle (`--control-height`, 36 px) sont partagées entre boutons natifs, champs et variantes shadcn ; une variante se modifie dans `components/ui/`. La découverte Node exécute tous les `*.test.mjs`, même après un échec. Les recettes `*.browser.mjs` se lancent séparément dans le navigateur. Ruff vérifie `src`, `tests`, `scripts` et les fixtures Python de `desktop/tests` avec la sélection de `pyproject.toml` ; les fichiers hérités figurent dans `extend-exclude`, une liste qui ne peut que diminuer : le script échoue si elle grossit ou si un fichier listé passe sans constat (il faut alors le retirer et baisser `legacy_count`).
 

@@ -34,6 +34,7 @@ markers = [
   "mesh: intégration Gmsh native dans un processus séparé",
   "docker: intégration réelle nécessitant les images des solveurs",
   "campaign: campagne numérique longue, lancement explicite",
+  "budget: performance budgets measured in a single process, excluded from the fast suite",
 ]
 
 [tool.ruff]
