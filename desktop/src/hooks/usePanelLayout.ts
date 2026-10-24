@@ -7,12 +7,43 @@ import { isShortWindow } from '../shellFrame';
 type Role = 'parameters' | 'inspection';
 const STORAGE_KEY = 'oxypanel.panels';
 
-function savePanelWidths(widths: unknown) {
+export function savePanelWidths(widths: unknown, storage = preferencesStorage) {
   try {
-    preferencesStorage.setItem(STORAGE_KEY, JSON.stringify(widths));
+    storage.setItem(STORAGE_KEY, JSON.stringify(widths));
   } catch {
     /* navigation privée */
   }
+}
+
+export function loadPanelWidths(viewport: number, storage = preferencesStorage) {
+  let stored: string | null = null;
+  try {
+    stored = storage.getItem(STORAGE_KEY);
+  } catch {
+    stored = null;
+  }
+  return readPanelWidths(stored, viewport);
+}
+
+export function panelLayoutViewport(width: number, height: number, displayScale: DisplayScale) {
+  const viewport = displayViewport(width, height, displayScale);
+  return {
+    ...viewport,
+    wideLayout: viewport.width >= PANEL_BREAKPOINT,
+    stackedLayout: viewport.width < 900,
+    shortWindow: isShortWindow(viewport.height),
+  };
+}
+
+export function panelWidthKey(
+  widths: { parameters: number; inspection: number },
+  role: Role,
+  key: string,
+  viewport: number,
+) {
+  if (!['ArrowLeft', 'ArrowRight'].includes(key)) return null;
+  const delta = (key === 'ArrowRight' ? 16 : -16) * (role === 'inspection' ? -1 : 1);
+  return fitPanelWidths({ ...widths, [role]: clampPanelWidth(widths[role] + delta, viewport, role) }, viewport);
 }
 
 /**
@@ -21,15 +52,9 @@ function savePanelWidths(widths: unknown) {
  * for the settings to leave their sheet.
  */
 export function usePanelLayout(displayScale: DisplayScale, onTallWindow: () => void) {
-  const [panelWidths, setPanelWidths] = useState(() => {
-    let stored: string | null = null;
-    try {
-      stored = preferencesStorage.getItem(STORAGE_KEY);
-    } catch {
-      stored = null;
-    }
-    return readPanelWidths(stored, typeof window === 'undefined' ? 1400 : window.innerWidth / displayScale);
-  });
+  const [panelWidths, setPanelWidths] = useState(() =>
+    loadPanelWidths(typeof window === 'undefined' ? 1400 : window.innerWidth / displayScale),
+  );
   const [wideLayout, setWideLayout] = useState(
     () => typeof window !== 'undefined' && window.innerWidth / displayScale >= PANEL_BREAKPOINT,
   );
@@ -45,12 +70,11 @@ export function usePanelLayout(displayScale: DisplayScale, onTallWindow: () => v
   useEffect(() => () => resizeCleanup.current?.(), []);
   useEffect(() => {
     const onResize = () => {
-      const viewport = displayViewport(window.innerWidth, window.innerHeight, displayScale);
-      const short = isShortWindow(viewport.height);
-      setWideLayout(viewport.width >= PANEL_BREAKPOINT);
-      setStackedLayout(viewport.width < 900);
-      setShortWindow(short);
-      if (!short) tallSink.current();
+      const viewport = panelLayoutViewport(window.innerWidth, window.innerHeight, displayScale);
+      setWideLayout(viewport.wideLayout);
+      setStackedLayout(viewport.stackedLayout);
+      setShortWindow(viewport.shortWindow);
+      if (!viewport.shortWindow) tallSink.current();
       setPanelWidths((current) => fitPanelWidths(current, viewport.width));
     };
     onResize();
@@ -61,12 +85,8 @@ export function usePanelLayout(displayScale: DisplayScale, onTallWindow: () => v
   function resizeWithKey(role: Role, event: KeyboardEvent) {
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
-    const delta = (event.key === 'ArrowRight' ? 16 : -16) * (role === 'inspection' ? -1 : 1);
     setPanelWidths((current) => {
-      const next = fitPanelWidths(
-        { ...current, [role]: clampPanelWidth(current[role] + delta, window.innerWidth / displayScale, role) },
-        window.innerWidth / displayScale,
-      );
+      const next = panelWidthKey(current, role, event.key, window.innerWidth / displayScale)!;
       savePanelWidths(next);
       return next;
     });

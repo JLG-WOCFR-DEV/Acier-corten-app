@@ -67,8 +67,20 @@ export type ProjectActionDeps = {
   setVariantDialog: Setter<boolean>;
 };
 
-/** Project actions (create, open, save, analyse, export, corrections, backups) and the library lists they refresh. */
-export function useProjectActions(deps: ProjectActionDeps) {
+type ActionState = {
+  projectsFolder: string;
+  setProjectsFolder: Setter<string>;
+  drafts: Draft[];
+  setDrafts: Setter<Draft[]>;
+  preparations: CreationPreparation[];
+  setPreparations: Setter<CreationPreparation[]>;
+  unreadableCreations: UnreadableCreation[];
+  setUnreadableCreations: Setter<UnreadableCreation[]>;
+};
+const actionServices = { open, saveDialog, documentsDir, loadDemoProject, preferencesStorage };
+
+/** State-free action closures, shared by the React hook and local regression tests. */
+export function createProjectActions(deps: ProjectActionDeps, state: ActionState, services = actionServices) {
   const {
     native,
     busy,
@@ -114,11 +126,18 @@ export function useProjectActions(deps: ProjectActionDeps) {
     setImportPreviewOpen,
     setVariantDialog,
   } = deps;
-  const [projectsFolder, setProjectsFolder] = useState(() => loadProjectsFolder(preferencesStorage));
+  const {
+    projectsFolder,
+    setProjectsFolder,
+    drafts,
+    setDrafts,
+    preparations,
+    setPreparations,
+    unreadableCreations,
+    setUnreadableCreations,
+  } = state;
+  const { open, saveDialog, documentsDir, loadDemoProject, preferencesStorage } = services;
   const defaultProjectsFolder = async () => defaultProjectsPath(await documentsDir());
-  const [drafts, setDrafts] = useState<Draft[]>([]);
-  const [preparations, setPreparations] = useState<CreationPreparation[]>([]);
-  const [unreadableCreations, setUnreadableCreations] = useState<UnreadableCreation[]>([]);
   function adoptLibrary(library: Data) {
     setDrafts(library.drafts);
     setPreparations(library.pending_creations ?? []);
@@ -570,6 +589,24 @@ export function useProjectActions(deps: ProjectActionDeps) {
     duplicateProject,
     restoreProject,
   };
+}
+
+/** Project actions and the library lists they refresh. */
+export function useProjectActions(deps: ProjectActionDeps) {
+  const [projectsFolder, setProjectsFolder] = useState(() => loadProjectsFolder(preferencesStorage));
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [preparations, setPreparations] = useState<CreationPreparation[]>([]);
+  const [unreadableCreations, setUnreadableCreations] = useState<UnreadableCreation[]>([]);
+  return createProjectActions(deps, {
+    projectsFolder,
+    setProjectsFolder,
+    drafts,
+    setDrafts,
+    preparations,
+    setPreparations,
+    unreadableCreations,
+    setUnreadableCreations,
+  });
 }
 
 export type ProjectActions = ReturnType<typeof useProjectActions>;
