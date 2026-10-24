@@ -1,0 +1,169 @@
+{
+  "entries": {
+    "atelier-bambou": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 0.868,
+        "rule": "porous_lattice",
+        "solidity": 0.434,
+        "yield_ratio": 0.84
+      }
+    ],
+    "atelier-canopee": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 0.5193,
+        "rule": "porous_lattice",
+        "solidity": 0.2596,
+        "yield_ratio": 0.63
+      },
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 0.5243,
+        "rule": "porous_lattice",
+        "solidity": 0.2622,
+        "yield_ratio": 0.65
+      },
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 0.5203,
+        "rule": "porous_lattice",
+        "solidity": 0.2601,
+        "yield_ratio": 0.64
+      }
+    ],
+    "atelier-cellules": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 0.7884,
+        "rule": "porous_lattice",
+        "solidity": 0.3942,
+        "yield_ratio": 0.72
+      }
+    ],
+    "atelier-chevrons": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.8207,
+        "yield_ratio": 0.3
+      }
+    ],
+    "atelier-fentes": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.7525,
+        "yield_ratio": 0.87
+      }
+    ],
+    "atelier-feuilles": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.8187,
+        "yield_ratio": 0.43
+      }
+    ],
+    "atelier-frondes": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.8743,
+        "yield_ratio": 0.31
+      }
+    ],
+    "atelier-gradient": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.8292,
+        "yield_ratio": 0.4
+      }
+    ],
+    "atelier-horizon": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.7949,
+        "yield_ratio": 0.29
+      },
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.7941,
+        "yield_ratio": 0.29
+      },
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.7943,
+        "yield_ratio": 0.29
+      }
+    ],
+    "atelier-ramures": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 0.7846,
+        "rule": "porous_lattice",
+        "solidity": 0.3923,
+        "yield_ratio": 0.77
+      }
+    ],
+    "atelier-treillis": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.7537,
+        "yield_ratio": 0.77
+      }
+    ],
+    "atelier-vagues": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.7554,
+        "yield_ratio": 0.59
+      }
+    ],
+    "trial-leaves": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.6624,
+        "yield_ratio": 0.77
+      }
+    ],
+    "trial-sparse": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.964,
+        "yield_ratio": 0.25
+      }
+    ],
+    "trial-tight": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.6972,
+        "yield_ratio": 0.8
+      }
+    ]
+  },
+  "schema_version": 1,
+  "status": "provisional_not_confirmed_by_oxymax"
+}
