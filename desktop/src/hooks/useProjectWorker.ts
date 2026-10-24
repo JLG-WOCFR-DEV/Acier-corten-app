@@ -7,6 +7,7 @@ import { journalMutationRequest, type ProjectContext } from '../projectSession';
 import type { Data, Setter } from '../workbench/types';
 import type { useProject } from './useProject';
 import { useWorker } from './useWorker';
+import type { WorkerCallbacks } from '../workerSession';
 
 type Input = {
   native: boolean;
@@ -20,21 +21,18 @@ type Input = {
   setRecoveryPath: Setter<string>;
 };
 
-/** The worker session bound to the open project: journaled requests, adopted responses, logged errors and progress. */
-export function useProjectWorker({
-  native,
-  project,
-  adopt,
-  setError,
-  setMessages,
-  setUnconfirmedProject,
-  setProposal,
-  setLivePreview,
-  setRecoveryPath,
-}: Input) {
-  const [currentOperation, setCurrentOperation] = useState('');
-  const [managedCreationInterrupted, setManagedCreationInterrupted] = useState(false);
-  const worker = useWorker(native, {
+/** Project-bound worker callbacks, independent of the React subscription. */
+export function createProjectWorkerCallbacks(
+  { project, adopt, setError, setMessages, setUnconfirmedProject, setProposal, setLivePreview, setRecoveryPath }: Input,
+  {
+    setCurrentOperation,
+    setManagedCreationInterrupted,
+  }: {
+    setCurrentOperation: Setter<string>;
+    setManagedCreationInterrupted: Setter<boolean>;
+  },
+): Omit<WorkerCallbacks<ProjectContext>, 'busy'> & { prepare: (payload: Data) => Data } {
+  return {
     prepare: (payload) => journalMutationRequest(project.data, payload),
     capture: project.capture,
     current: project.matches,
@@ -109,6 +107,19 @@ export function useProjectWorker({
       setError(String(error));
     },
     progress: (data) => setMessages((messages) => [...messages.slice(-30), String(data.message ?? data.stage)]),
-  });
+  };
+}
+
+/** The worker session bound to the open project. */
+export function useProjectWorker(input: Input) {
+  const [currentOperation, setCurrentOperation] = useState('');
+  const [managedCreationInterrupted, setManagedCreationInterrupted] = useState(false);
+  const worker = useWorker(
+    input.native,
+    createProjectWorkerCallbacks(input, {
+      setCurrentOperation,
+      setManagedCreationInterrupted,
+    }),
+  );
   return { ...worker, currentOperation, managedCreationInterrupted };
 }

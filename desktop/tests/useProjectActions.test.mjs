@@ -1,0 +1,263 @@
+import './sourceLoader.mjs';
+import assert from 'node:assert/strict';
+const { test } = await import('node:test');
+const { createProjectActions } = await import('../src/hooks/useProjectActions.ts');
+import { snapshot, points } from './modelFixture.mjs';
+function fixture(overrides = {}, responses = []) {
+  const data = snapshot(),
+    calls = [],
+    dialogs = [],
+    state = { error: '', messages: [], points: { ...points } };
+  const deps = {
+    native: true,
+    busy: false,
+    data,
+    config: structuredClone(data.project),
+    unsaved: false,
+    unconfirmedProject: false,
+    mode: 'geometry',
+    view: '2d',
+    runChoice: 'geometry',
+    panel: 2,
+    panelRuns: [],
+    solver: 'calculix',
+    study: false,
+    correction: 'bridge',
+    points,
+    contourTolerance: 0.2,
+    proposal: null,
+    livePreview: null,
+    quantityDraft: null,
+    proportions: null,
+    parsedIssue: null,
+    beginSelection: () => ({}),
+    selectionMatches: () => true,
+    adopt: () => true,
+    goStep: (value) => (state.step = value),
+    perform: async (payload) => {
+      calls.push(payload);
+      return responses.shift();
+    },
+    ...overrides,
+  };
+  for (const key of [
+    'Config',
+    'Unsaved',
+    'Error',
+    'Messages',
+    'RecoveryPath',
+    'Mode',
+    'View',
+    'RunChoice',
+    'Correction',
+    'Points',
+    'Proposal',
+    'ShowProposal',
+    'LivePreview',
+    'Finding',
+    'CorrectionsOpen',
+    'MotifsOpen',
+    'FramingOpen',
+    'ImportPreviewOpen',
+    'VariantDialog',
+  ])
+    deps['set' + key] = (value) => {
+      const field = key[0].toLowerCase() + key.slice(1);
+      state[field] = typeof value === 'function' ? value(state[field]) : value;
+    };
+  const library = {
+    projectsFolder: '/projects',
+    drafts: [],
+    preparations: [],
+    unreadableCreations: [],
+    setProjectsFolder() {},
+    setDrafts() {},
+    setPreparations() {},
+    setUnreadableCreations() {},
+  };
+  const service = {
+    open: async (options) => {
+      dialogs.push(options);
+      return '/chosen';
+    },
+    saveDialog: async (options) => {
+      dialogs.push(options);
+      return '/export.zip';
+    },
+    documentsDir: async () => '/documents',
+    loadDemoProject: async () => data,
+    preferencesStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+  };
+  return { deps, calls, dialogs, state, service, make: () => createProjectActions(deps, library, service) };
+}
+test('recording sends the editable settings and abandoning restores an independent saved copy', async () => {
+  const f = fixture();
+  f.deps.config.settings.thickness_mm = 7;
+  await f.make().save();
+  assert.equal(f.calls[0].operation, 'configure');
+  assert.equal(f.calls[0].settings.thickness_mm, 7);
+  f.make().abandon();
+  assert.equal(f.state.config.settings.thickness_mm, 3);
+  assert.equal(f.state.unsaved, false);
+  f.state.config.settings.thickness_mm = 99;
+  assert.equal(f.deps.data.project.settings.thickness_mm, 3);
+});
+test('unsaved guards stop actions before either a worker call or a native dialog', async () => {
+  for (const [name, args] of [
+    ['analyze', []],
+    ['calculate', []],
+    ['exportPanel', ['dxf']],
+    ['prepareBridge', []],
+    ['prepareBridges', []],
+    ['backupProject', []],
+    ['restoreProject', []],
+    ['duplicateProject', ['variant']],
+    ['create', []],
+    ['openProject', []],
+    ['startMotif', ['id', {}]],
+    ['resumeDraft', ['/draft']],
+    ['createGenerated', ['<svg/>', {}, 'idea']],
+    ['exportCuttingPackage', []],
+  ]) {
+    const f = fixture({ unsaved: true });
+    await f.make()[name](...args);
+    assert.equal(f.calls.length, 0, name);
+    assert.equal(f.dialogs.length, 0, name);
+    assert.match(f.state.error, /Enregistrez/, name);
+  }
+});
+test('analysis uses the selected project and failed calculations preserve the current view', async () => {
+  const f = fixture({}, [{}, undefined]);
+  await f.make().analyze();
+  assert.deepEqual(f.calls[0], { operation: 'analyze', path: f.deps.data.path });
+  await f.make().calculate();
+  assert.equal(f.state.view, undefined);
+  assert.equal(f.state.runChoice, undefined);
+});
+test('completed calculations open their own 3D result; interrupted attempts keep the previous map', async () => {
+  for (const status of ['completed', 'cancelled', 'failed']) {
+    const f = fixture({}, [
+      {
+        runs: [
+          { id: 'other', panel: 1, execution_status: 'completed', results: {} },
+          { id: 'new', panel: 2, execution_status: status, ...(status === 'completed' ? { results: {} } : {}) },
+        ],
+      },
+    ]);
+    await f.make().calculate();
+    assert.deepEqual(f.calls[0], {
+      operation: 'calculate',
+      path: f.deps.data.path,
+      panel: 2,
+      solver: 'calculix',
+      study: false,
+    });
+    assert.equal(f.state.mode, 'results');
+    assert.equal(f.state.view, status === 'completed' ? '3d' : '2d');
+    assert.equal(f.state.runChoice, status === 'completed' ? 'new' : 'geometry');
+  }
+});
+test('panel export carries the captured revision and selected panel and keeps review qualification', async () => {
+  const f = fixture({}, [{ panel: 2, file: '/panel.dxf', findings: [{}] }]);
+  await f.make().exportPanel('dxf');
+  assert.deepEqual(f.calls[0], {
+    operation: 'export_panel_dxf',
+    path: f.deps.data.path,
+    panel: 2,
+    destination: '/export.zip',
+    expected_revision: f.deps.data.project.active_revision,
+  });
+  assert.match(f.state.messages[0], /Revue atelier à confirmer/);
+  for (const override of [{ proposal: {} }, { livePreview: {} }]) {
+    const blocked = fixture(override);
+    await blocked.make().exportPanel('svg');
+    assert.equal(blocked.calls.length + blocked.dialogs.length, 0);
+  }
+});
+test(
+  'panel export without a reread revision should stop before opening a destination',
+  {
+    todo: 'Product defect: exportPanel delegates revision/DXF readiness entirely to the disabled UI; guard is absent in useProjectActions.',
+  },
+  async () => {
+    const f = fixture();
+    f.deps.data.project.active_revision = null;
+    f.deps.data.panels[1].dxf_roundtrip.passed = false;
+    await f.make().exportPanel('dxf');
+    assert.equal(f.dialogs.length, 0);
+    assert.equal(f.calls.length, 0);
+  },
+);
+test('bridge preparation replaces a proposal and clears live preview and finding only after success', async () => {
+  const response = { parameters: { start: [1, 2], end: [3, 4], width_mm: 9 } };
+  const f = fixture({ proposal: { old: true } }, [response]);
+  await f.make().prepareBridge([5, 6]);
+  assert.equal(f.calls[0].expected_revision, f.deps.data.project.active_revision);
+  assert.deepEqual(f.calls[0].center, [5, 6]);
+  assert.equal(f.state.proposal, response);
+  assert.equal(f.state.livePreview, null);
+  assert.equal(f.state.finding, null);
+  assert.equal(f.state.correctionsOpen, true);
+  assert.equal(f.state.step, 'cutting');
+  assert.deepEqual(f.state.points, { ...points, x: 1, y: 2, x2: 3, y2: 4, width: 9 });
+  const failed = fixture({ proposal: response }, [undefined]);
+  await failed.make().prepareBridge();
+  assert.equal(failed.state.proposal, undefined);
+  assert.equal(failed.deps.proposal, response);
+});
+test('correction previews preserve the old proposal on failure and send the right geometry parameters', async () => {
+  const response = { preview_svg: '<svg/>' };
+  const f = fixture({ correction: 'simplify_contours' }, [response]);
+  await f.make().previewCorrection();
+  assert.deepEqual(f.calls[0].parameters, { tolerance_mm: 0.2 });
+  assert.equal(f.state.proposal, response);
+  assert.equal(f.state.view, '2d');
+  const failed = fixture({ proposal: response });
+  await failed.make().previewCorrection();
+  assert.equal(failed.state.proposal, undefined);
+  assert.equal(failed.deps.proposal, response);
+});
+test(
+  'correction previews should also honor the unsaved guard',
+  { todo: 'Product defect: previewCorrection bypasses requireSaved for individual corrections.' },
+  async () => {
+    const f = fixture({ unsaved: true });
+    await f.make().previewCorrection();
+    assert.equal(f.calls.length, 0);
+  },
+);
+test('backups, restore then reopen and independent duplication retain their operation boundaries', async () => {
+  const backup = fixture({}, [{ archive: '/backup', files: 5 }]);
+  await backup.make().backupProject();
+  assert.equal(backup.calls[0].operation, 'backup_project');
+  assert.match(backup.state.messages[0], /5 fichiers/);
+  const restore = fixture({}, [{ directory: '/restored' }, {}]);
+  await restore.make().restoreProject();
+  assert.equal(restore.calls[0].operation, 'restore_project');
+  assert.match(restore.calls[0].destination, /^\/chosen\/Acier-restaure-\d+$/);
+  assert.deepEqual(restore.calls[1], { operation: 'open_project', path: '/restored' });
+  const duplicate = fixture({}, [{}]);
+  await duplicate.make().duplicateProject('Independent variant');
+  assert.deepEqual(duplicate.calls[0], {
+    operation: 'duplicate_project',
+    path: duplicate.deps.data.path,
+    expected_updated_utc: duplicate.deps.data.project.updated_utc,
+    name: 'Independent variant',
+  });
+  assert.equal(duplicate.state.variantDialog, false);
+  assert.equal(duplicate.state.step, 'motif');
+  assert.equal(duplicate.state.runChoice, '');
+});
+test('cancelled native dialogs launch nothing and rejected dialogs expose the error', async () => {
+  for (const name of ['backupProject', 'restoreProject', 'exportPanel']) {
+    const f = fixture();
+    f.service.open = f.service.saveDialog = async () => null;
+    await f.make()[name]('svg');
+    assert.equal(f.calls.length, 0);
+    f.service.open = f.service.saveDialog = async () => {
+      throw Error('Destination unavailable');
+    };
+    await f.make()[name]('svg');
+    assert.match(f.state.error, /Destination unavailable/);
+  }
+});
