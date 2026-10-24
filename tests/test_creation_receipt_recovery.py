@@ -312,3 +312,115 @@ def test_unreadable_project_is_only_preserved_and_links_are_refused(damaged):
     (receipt / "linked").symlink_to(receipt / "project")
     with pytest.raises(InputError):
         recovery.describe(receipt)
+
+
+@pytest.fixture
+def complete_receipt(tmp_path):
+    """A completed creation is independent of its recoverable parent receipt."""
+    source = tmp_path / "complete-source.svg"
+    source.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200"><rect width="100" height="200"/></svg>')
+    destination = tmp_path / "complete-project"
+    creation.run({"operation": "new_project", "path": str(destination), "source": str(source)},
+                 "complete-receipt", None, dispatch)
+    return destination, creation._folder(destination)
+
+
+def test_complete_receipt_recovers_an_independent_copy_without_rewriting_original_journal(complete_receipt):
+    destination, receipt = complete_receipt
+    (destination / "user-notes.txt").write_text("User-owned notes must survive recovery.\n")
+    original = files(destination)
+    receipt_before = files(receipt)
+    offer = recovery.describe(receipt)
+    assert offer["choices"] == ["published"] and offer["can_recover"]
+    assert files(destination) == original and files(receipt) == receipt_before
+    result = recovery.resolve(receipt, offer["context_sha256"], "recover", "published")
+    recovered = Path(result["path"])
+    assert recovered != destination and recovered.is_dir()
+    assert files(destination) == original  # Includes every original journal event and identity.
+    assert (recovered / "user-notes.txt").read_bytes() == (destination / "user-notes.txt").read_bytes()
+    record = recovery.quarantine_record(receipt)
+    assert files(receipt.parent.parent / record["directory"]) == receipt_before
+    assert not journal.inspect(recovered)["authorizes_export"]
+
+
+@pytest.mark.parametrize("part", ["intent.json", "prepared.json", "result.json", "last-event"])
+def test_each_truncated_receipt_part_is_preserved_byte_for_byte(damaged, part):
+    destination, receipt = damaged
+    target = sorted((receipt / "events").glob("*.json"))[-1] if part == "last-event" else receipt / part
+    target.write_bytes(b'{"schema_version":1,"unfinished":')
+    (receipt / "user-original.txt").write_text("Unrecognized user data stays preserved.")
+    original = files(receipt)
+    journal_before = files(receipt / "project" / journal.FOLDER)
+    offer = recovery.describe(receipt)
+    assert offer["choices"] == ["prepared"]
+    result = recovery.resolve(receipt, offer["context_sha256"], "recover", "prepared")
+    record = recovery.quarantine_record(receipt)
+    preserved = receipt.parent.parent / record["directory"]
+    assert files(preserved) == original
+    assert files(preserved / "project" / journal.FOLDER) == journal_before
+    assert not destination.exists() and Path(result["path"]).is_dir()
+
+
+def test_receipt_of_a_moved_project_only_quarantines_without_searching_or_rewriting_it(complete_receipt):
+    destination, receipt = complete_receipt
+    moved = destination.with_name("user-moved-project")
+    destination.rename(moved)
+    (moved / "user-notes.txt").write_text("Moved by the user, not a recovery destination.")
+    original = files(moved)
+    receipt_before = files(receipt)
+    offer = recovery.describe(receipt)
+    # _sources deliberately recognizes only a prepared copy or the original destination hash.
+    assert offer["choices"] == [] and not offer["can_recover"] and offer["can_quarantine"]
+    with pytest.raises(InputError):
+        recovery.resolve(receipt, offer["context_sha256"], "recover", "published")
+    assert files(moved) == original and files(receipt) == receipt_before
+    recovery.resolve(receipt, offer["context_sha256"], "quarantine")
+    preserved = receipt.parent.parent / recovery.quarantine_record(receipt)["directory"]
+    assert files(preserved) == receipt_before and files(moved) == original
+    assert not destination.exists()
+
+
+def test_two_receipts_cannot_compete_with_an_interrupted_parent_recovery(damaged, monkeypatch):
+    _, first = damaged
+    source = first.parent.parent / "source.svg"
+    second_destination = first.parent.parent / "other-prepared"
+
+    def stop_preparation(phase):
+        if phase == "creation_prepared":
+            raise RuntimeError("second preparation interrupted")
+
+    with monkeypatch.context() as stopped:
+        stopped.setattr(journal, "_checkpoint", stop_preparation)
+        with pytest.raises(RuntimeError):
+            creation.run({"operation": "new_project", "path": str(second_destination), "source": str(source)},
+                         "competing-creation", None, dispatch)
+    second = creation._folder(second_destination)
+    offers = [recovery.describe(receipt) for receipt in (first, second)]
+    originals = [files(receipt) for receipt in (first, second)]
+    user_file = first.parent.parent / "unrelated-user-file.txt"
+    user_file.write_bytes(b"Preserve unrelated sibling files.\n")
+
+    def stop_repair(phase):
+        if phase == "receipt_repair_intent":
+            raise RuntimeError("first repair interrupted")
+
+    with monkeypatch.context() as stopped:
+        stopped.setattr(journal, "_checkpoint", stop_repair)
+        with pytest.raises(RuntimeError):
+            recovery.resolve(first, offers[0]["context_sha256"], "recover", "prepared")
+    parent_before = files(first.parent.parent)
+    assert recovery.describe(second) is None
+    with pytest.raises(InputError):
+        recovery.resolve(second, offers[1]["context_sha256"], "recover", "prepared")
+    assert files(first.parent.parent) == parent_before
+    pending = recovery.describe(first)
+    assert pending["can_resume"]
+    recovery.resolve(first, pending["context_sha256"], "resume")
+    preserved = first.parent.parent / recovery.quarantine_record(first)["directory"]
+    assert files(preserved) == originals[0] and files(second) == originals[1]
+    assert user_file.read_bytes() == b"Preserve unrelated sibling files.\n"
+    next_offer = recovery.describe(second)
+    assert next_offer["can_recover"]
+    recovery.resolve(second, next_offer["context_sha256"], "quarantine")
+    preserved_second = second.parent.parent / recovery.quarantine_record(second)["directory"]
+    assert files(preserved_second) == originals[1]
