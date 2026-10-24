@@ -1,0 +1,232 @@
+{
+  "entries": {
+    "atelier-bambou": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 21,
+        "arc_segments": 189
+      }
+    ],
+    "atelier-canopee": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 4,
+        "arc_segments": 207
+      },
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 5,
+        "arc_segments": 236
+      },
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 4,
+        "arc_segments": 199
+      }
+    ],
+    "atelier-cellules": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 46,
+        "arc_segments": 264
+      }
+    ],
+    "atelier-chevrons": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 10,
+        "arc_segments": 0
+      }
+    ],
+    "atelier-fentes": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 25,
+        "arc_segments": 0
+      }
+    ],
+    "atelier-feuilles": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 22,
+        "arc_segments": 168
+      }
+    ],
+    "atelier-frondes": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 53,
+        "arc_segments": 350
+      }
+    ],
+    "atelier-gradient": [
+      {
+        "CIRCLE": 220,
+        "LWPOLYLINE": 1,
+        "arc_segments": 0
+      }
+    ],
+    "atelier-horizon": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 10,
+        "arc_segments": 162
+      },
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 10,
+        "arc_segments": 171
+      },
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 10,
+        "arc_segments": 162
+      }
+    ],
+    "atelier-ramures": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 17,
+        "arc_segments": 356
+      }
+    ],
+    "atelier-treillis": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 29,
+        "arc_segments": 0
+      }
+    ],
+    "atelier-vagues": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 9,
+        "arc_segments": 264
+      }
+    ],
+    "demo-atelier-feuilles": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 22,
+        "arc_segments": 168
+      }
+    ],
+    "preset-botanical": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 3,
+        "arc_segments": 1
+      }
+    ],
+    "preset-bridge": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 1,
+        "arc_segments": 0
+      }
+    ],
+    "preset-dense": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 241,
+        "arc_segments": 0
+      }
+    ],
+    "preset-island": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 3,
+        "arc_segments": 0
+      }
+    ],
+    "preset-raster": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 10,
+        "arc_segments": 0
+      }
+    ],
+    "preset-rounds": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 13,
+        "arc_segments": 0
+      }
+    ],
+    "preset-slots": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 19,
+        "arc_segments": 0
+      }
+    ],
+    "preset-solid": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 1,
+        "arc_segments": 0
+      }
+    ],
+    "preset-triptych": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 16,
+        "arc_segments": 0
+      },
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 16,
+        "arc_segments": 0
+      },
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 16,
+        "arc_segments": 0
+      }
+    ],
+    "trial-close": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 217,
+        "arc_segments": 0
+      }
+    ],
+    "trial-fronds": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 241,
+        "arc_segments": 0
+      }
+    ],
+    "trial-island": [
+      {
+        "CIRCLE": 1,
+        "LWPOLYLINE": 13,
+        "arc_segments": 0
+      }
+    ],
+    "trial-leaves": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 217,
+        "arc_segments": 0
+      }
+    ],
+    "trial-sparse": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 13,
+        "arc_segments": 0
+      }
+    ],
+    "trial-tight": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 217,
+        "arc_segments": 0
+      }
+    ]
+  },
+  "purpose": "provisional_review_only",
+  "schema_version": 1
+}
