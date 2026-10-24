@@ -324,3 +324,32 @@ projects.analyze_project(sys.argv[1])
         assert journal.inspect(root)["state"] == "current"
         assert projects.load(root)[1]["active_revision"] == prepared.name
         assert (root / "project.json").read_bytes() != before
+
+
+def test_direct_inventory_returns_unique_local_files_without_mutating_project(root):
+    project = projects.load(root)[1]
+    before = {str(p.relative_to(root)): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    inventory = project_artifacts.validate(root, project)
+    assert inventory and len(inventory) == len(set(inventory))
+    assert project["source"]["path"] in inventory
+    assert all(not Path(name).is_absolute() and (root / name).is_file() for name in inventory)
+    assert before == {str(p.relative_to(root)): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
+@pytest.mark.parametrize("limit", ["MAX_FILES", "MAX_BYTES", "MAX_FILE_BYTES"])
+def test_direct_inventory_enforces_each_resource_limit_without_writes(root, monkeypatch, limit):
+    before = (root / "project.json").read_bytes()
+    monkeypatch.setattr(project_artifacts, limit, 0)
+    with pytest.raises(InputError, match="volumineux"):
+        project_artifacts.validate(root, projects.load(root)[1])
+    assert (root / "project.json").read_bytes() == before
+
+
+@pytest.mark.parametrize("reference", ["../outside.svg", "/tmp/outside.svg"])
+def test_direct_inventory_rejects_source_paths_outside_project(root, reference):
+    project = deepcopy(projects.load(root)[1])
+    project["source"]["path"] = reference
+    before = (root / "project.json").read_bytes()
+    with pytest.raises(InputError):
+        project_artifacts.validate(root, project)
+    assert (root / "project.json").read_bytes() == before
