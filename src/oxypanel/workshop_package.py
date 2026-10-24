@@ -11,7 +11,7 @@ import stat
 import tempfile
 import zipfile
 
-from . import frozen_pieces as frozen, cutting_plan
+from . import frozen_pieces as frozen, cutting_plan, quotation
 from .cutting_package import encoded
 from .mechanical_case import digest, file_digest
 from .model import InputError, FutureSchema
@@ -199,6 +199,8 @@ def index_html(manifest, inputs):
         f"<title>Dossier atelier</title>{style()}<h1>Dossier atelier</h1><p>Révision : <code>{esc(manifest['revision'])}</code></p>"
         f"<p>Atelier déclaré : {esc(inputs['workshop']['profile']['name'])}</p>"
         '<p><a href="plan.pdf">Plan coté PDF</a> · <a href="workshop-profile.json">Profil atelier</a> · '
+        '<a href="demande-de-devis.pdf">Demande de devis (PDF)</a> · '
+        '<a href="demande-de-devis.json">Demande de devis (JSON)</a> · '
         '<a href="provenance.json">Provenance</a> · <a href="reviews.json">Décisions locales</a></p>'
         f"<ul>{links}</ul><p>Copie des pièces approuvées localement au moment du gel. "
         "Les noms et décisions sont des déclarations locales, sans signature ni vérification indépendante. "
@@ -211,6 +213,8 @@ def index_html(manifest, inputs):
 
 def assemble(raw, frozen_manifest, files):
     inputs = load_json(files["inputs.json"])
+    report = load_json(files["geometry/report.json"])
+    quotation.require_verdicts(report)
     proof = load_json(files["reviews.json"])
     pieces = proof["approval"]["dossier"]["context"]["bindings"]["pieces"]
     bends = frozen.bending_bindings(inputs, pieces, frozen_manifest["revision"])
@@ -260,6 +264,7 @@ def assemble(raw, frozen_manifest, files):
         "authorizes_export": False,
     }
     result["index.html"] = index_html(manifest, inputs)
+    result.update(quotation.documents(report, inputs["workshop"]["profile"], pieces, result))
     manifest["files"] = {n: {"bytes": len(v), "sha256": sha(v)} for n, v in sorted(result.items())}
     check_inventory(manifest["files"])
     return manifest, result
@@ -336,7 +341,7 @@ def _inspect_manifest(path, expected_archive=None):
         inspect_frozen_bytes(raw, files, manifest["frozen_manifest_sha256"])
         expected_manifest, expected_files = assemble(raw, inner, files)
         if encoded(manifest) != encoded(expected_manifest) or values != expected_files:
-            raise InputError("Plan, pliage ou déclarations différents des pièces approuvées.", code="review_context")
+            raise InputError("Plan, devis, pliage ou déclarations différents des pièces approuvées.", code="review_context")
         return manifest, actual_sha
     except InputError:
         raise

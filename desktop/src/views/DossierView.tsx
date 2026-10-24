@@ -179,6 +179,11 @@ export default function DossierView({
           </button>
           <details>
             <summary>Contenu et revues</summary>
+            <ul>
+              <li>Demande de devis (PDF)</li>
+              <li>Demande de devis (JSON)</li>
+              <li>Dessins des panneaux (DXF et SVG), plan coté et profil atelier</li>
+            </ul>
             <p>
               Le ZIP contient les dessins relus, les quantités enregistrées et le profil atelier. Il sert à la revue et
               au devis. L’autorisation de fabrication reste à obtenir.
