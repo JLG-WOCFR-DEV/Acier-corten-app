@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
+import shapely
 from oxypanel import projects
-from oxypanel.view3d import project_view,mesh_payload,result_payload,STANDARD_GRAVITY
+from oxypanel.view3d import project_view,mesh_payload,result_payload,tile_polygons,STANDARD_GRAVITY,TILE_MM
 from oxypanel.model import InputError
 from oxypanel.mechanical import manifest
 from oxypanel.mechanical_case import read_json, write_json
@@ -43,6 +44,9 @@ def test_geometry_preserves_holes_y_flip_and_mass_without_solver(tmp_path):
     snap=projects.analyze_project(root);data=project_view(root,1)
     assert len(data['polygons'])==1 and len(data['polygons'][0]['holes'])==1
     assert sorted({p[1] for p in data['polygons'][0]['holes'][0]})==[150,180]
+    def shape(rings):return shapely.Polygon(rings['outer'],rings['holes'])
+    tiles=data['tiles'];assert tiles['size_mm']==TILE_MM and tiles['x_mm']==[0,100] and tiles['y_mm']==[0,100,200]
+    assert shapely.union_all([shape(t) for t in tiles['polygons']]).symmetric_difference(shape(data['polygons'][0])).area<1e-6
     # The same asymmetric opening stays in SVG Y down for editing, and is
     # reflected once into Y up for both mechanical presentation and DXF.
     from oxypanel.dxf import write_dxf, read_dxf
@@ -64,6 +68,27 @@ def test_geometry_preserves_holes_y_flip_and_mass_without_solver(tmp_path):
     old=project_view(root,1);assert not old['current'] and old['thickness_mm']==3
     with pytest.raises(InputError):project_view(root,2)
     with pytest.raises(InputError,match='absent'):project_view(root,1,'not-a-calculation')
+
+
+def test_tiles_cover_a_dense_plate_exactly_and_stay_inside_their_cells():
+    width,height=900,1800
+    holes=[shapely.Point((i+.5)*width/57,(j+.5)*height/117).buffer(5,quad_segs=4).exterior.coords
+           for i in range(57) for j in range(117)]
+    plate=shapely.Polygon([(0,0),(width,0),(width,height),(0,height)],holes)
+    # A second, separate piece crossing a grid line checks multi-part geometry too.
+    geometry=shapely.MultiPolygon([plate,shapely.box(1000,140,1100,170)])
+    pieces,xs,ys=tile_polygons(geometry)
+    assert len(xs)==9 and len(ys)==13 and np.allclose(np.diff(xs),1100/8) and np.allclose(np.diff(ys),1800/12)
+    assert all(p.geom_type=='Polygon' and p.is_valid for p in pieces)
+    assert shapely.union_all(pieces).symmetric_difference(geometry).area<1e-6
+    assert abs(sum(p.area for p in pieces)-geometry.area)<1e-6
+    for p in pieces:
+        x0,y0,x1,y1=p.bounds
+        i=np.searchsorted(xs,(x0+x1)/2)-1;j=np.searchsorted(ys,(y0+y1)/2)-1
+        assert xs[i]-1e-9<=x0 and x1<=xs[i+1]+1e-9 and ys[j]-1e-9<=y0 and y1<=ys[j+1]+1e-9
+    # Pieces only meet along the grid: their overlap has no area.
+    assert sum(p.area for p in pieces)-shapely.union_all(pieces).area<1e-6
+    assert sum(len(p.interiors) for p in pieces)<6669
 
 
 def save_result(folder):
