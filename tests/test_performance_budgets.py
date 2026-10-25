@@ -73,10 +73,6 @@ def dense():
 
 
 @pytest.mark.parametrize("nx,ny,spacing,limit", [(60, 50, 14.5, 5), (57, 117, 15.2, 15)])
-@pytest.mark.xfail(strict=False, raises=AssertionError, reason=(
-    "X1.07: full analyze is at the edge of its budget (5.2 s for 3 000 holes, 12.5 s for 6 669, "
-    "machine at rest); not strict, a faster run may pass. See budgets-2026-10-24.json."
-))
 def test_full_analysis_budget(measure, nx, ny, spacing, limit):
     geometry = dense_grid(nx, ny, spacing)
     report = measure(f"analyze_{nx * ny}_holes", limit, lambda: analyze(geometry, Settings()))
@@ -84,10 +80,6 @@ def test_full_analysis_budget(measure, nx, ny, spacing, limit):
     assert report["mechanical_status"] == "not_evaluated"
 
 
-@pytest.mark.xfail(strict=False, raises=AssertionError, reason=(
-    "X1.07: dense flatness takes 1.8 s for a 1 s budget (machine at rest); "
-    "product optimization is outside this test-only lot. See budgets-2026-10-24.json."
-))
 def test_flatness_budget(measure):
     geometry = dense_grid(40, 80, 21.75)
     metrics, _ = measure("flatness_3200_holes", 1, lambda: flatness(geometry, Settings()))

@@ -28,7 +28,7 @@ import math
 
 import numpy as np
 import shapely
-from shapely.geometry import MultiPolygon
+from shapely.geometry import MultiPolygon, Polygon
 
 from .geometry import finding, polygons
 from .mechanical_case import Material, strict
@@ -185,6 +185,7 @@ def cantilevers(geometry, thickness_mm, force_N, yield_MPa, width_mm, below_mm, 
 
     radius = width_mm / 2
     core = MultiPolygon((openings or Openings(geometry)).opened(radius))
+    shapely.prepare(core)
     found = []
     for part in polygons(geometry.difference(core)):
         length = _length(part)
@@ -194,7 +195,15 @@ def cantilevers(geometry, thickness_mm, force_N, yield_MPa, width_mm, below_mm, 
         # inside the true one. Skips buffering a whole perforated panel when the core is empty.
         if not shapely.dwithin(part, core, CONTACT_MM):
             continue
-        contacts = polygons(part.buffer(CONTACT_MM).intersection(core))
+        # A hole farther than twice CONTACT_MM from the core changes nothing the buffer brings into
+        # it: filling such holes spares buffering a residue that still holds thousands of them.
+        rings = list(part.interiors)
+        if rings:
+            kept = shapely.dwithin(shapely.polygons(rings), core, 2 * CONTACT_MM)
+            part_near = Polygon(part.exterior, [ring for ring, keep in zip(rings, kept) if keep])
+        else:
+            part_near = part
+        contacts = polygons(part_near.buffer(CONTACT_MM).intersection(core))
         if len(contacts) != 1:
             continue  # held on two sides: a bridge, not a cantilever
         root = _length(contacts[0]) - 2 * CONTACT_MM  # the contact strip overhangs by its width on each side
