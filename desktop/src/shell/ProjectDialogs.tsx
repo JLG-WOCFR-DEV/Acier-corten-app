@@ -1,6 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { CuttingSpec } from '../cuttingPrompt';
-import CuttingPromptWorkflow from '../CuttingPromptWorkflow';
 import type { ViewData } from '../plateGeometry';
 import SettingsRecovery from '../SettingsRecovery';
 import type { Data } from '../workbench/types';
@@ -8,6 +7,8 @@ import type { Data } from '../workbench/types';
 const SiteDialog = lazy(() => import('../SiteDialog'));
 const WorkshopProfile = lazy(() => import('../WorkshopProfile'));
 const WorkshopBending = lazy(() => import('../WorkshopBending'));
+// Loaded at its first opening, then kept mounted so its draft survives closing it.
+const CuttingPromptWorkflow = lazy(() => import('../CuttingPromptWorkflow'));
 
 type ProjectDialogsProps = {
   data: Data | null;
@@ -59,6 +60,8 @@ export function ProjectDialogs({
   onCreateGenerated,
   onSettingsRestore,
 }: ProjectDialogsProps) {
+  const [cuttingLoaded, setCuttingLoaded] = useState(cuttingOpen);
+  if (cuttingOpen && !cuttingLoaded) setCuttingLoaded(true);
   return (
     <>
       {data && workshopOpen && (
@@ -96,17 +99,21 @@ export function ProjectDialogs({
           />
         </Suspense>
       )}
-      <CuttingPromptWorkflow
-        open={cuttingOpen}
-        onClose={onCuttingClose}
-        native={native}
-        busy={busy}
-        error={error}
-        settings={config?.settings}
-        path={data?.path}
-        perform={perform}
-        onCreate={onCreateGenerated}
-      />
+      {cuttingLoaded && (
+        <Suspense fallback={cuttingOpen ? <p role="status">Chargement de l’assistant de motif…</p> : null}>
+          <CuttingPromptWorkflow
+            open={cuttingOpen}
+            onClose={onCuttingClose}
+            native={native}
+            busy={busy}
+            error={error}
+            settings={config?.settings}
+            path={data?.path}
+            perform={perform}
+            onCreate={onCreateGenerated}
+          />
+        </Suspense>
+      )}
       {data && config && (
         <SettingsRecovery
           key={data.path}
