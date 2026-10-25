@@ -34,6 +34,9 @@ export function validPlates(config: PlatesConfig) {
     config.gap_mm >= 0
   );
 }
+/** Thin sheets are drawn at least this thick so their edges stay visible; the summary says so. */
+export const MIN_SHOWN_THICKNESS_MM = 1;
+export const shownThickness = (c: PlatesConfig) => Math.max(c.thickness_mm, MIN_SHOWN_THICKNESS_MM);
 export const compositionWidth = (c: PlatesConfig) => c.panels * c.panel_width_mm + (c.panels - 1) * c.gap_mm;
 /** Left edge of each panel in composition mm. */
 export const panelOffsets = (c: PlatesConfig) =>
@@ -43,7 +46,7 @@ export type OverviewView = 'front' | 'perspective';
 export function overviewCamera(config: PlatesConfig, aspect: number, view: OverviewView = 'front') {
   const width = compositionWidth(config) / 1000;
   const height = config.panel_height_mm / 1000;
-  const thickness = config.thickness_mm / 1000;
+  const thickness = shownThickness(config) / 1000;
   const yaw = view === 'perspective' ? Math.PI / 10 : 0;
   const pitch = view === 'perspective' ? Math.PI / 24 : 0;
   const right = [Math.cos(yaw), 0, -Math.sin(yaw)];
@@ -72,6 +75,14 @@ export function overviewCamera(config: PlatesConfig, aspect: number, view: Overv
     near: distance / 100,
     far: distance * 20,
   };
+}
+/** Orthographic box of the sun's shadow camera, in metres, around the assembly's centre.
+ *
+ * A point and its shadow on the ground lie on the same light ray, so covering the plates seen from the
+ * sun covers their shadow too; the depth range reaches the ground behind them. */
+export function shadowCamera(config: PlatesConfig) {
+  const reach = Math.hypot(compositionWidth(config), config.panel_height_mm) / 1000;
+  return { half: reach * 0.55, distance: reach * 2, far: reach * 5 };
 }
 /** Pixel size of the alpha canvas: longest side `maxSide`, proportions kept. */
 export function canvasSize(width: number, height: number, maxSide = 1024) {
@@ -161,5 +172,6 @@ export function summary(c: PlatesConfig) {
   const n = (v: number) => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
   const plates = c.panels === 1 ? '1 plaque' : `${c.panels} plaques`;
   const gap = c.panels > 1 ? ` · écart ${n(c.gap_mm)} mm` : '';
-  return `${plates} ${n(c.panel_width_mm)} × ${n(c.panel_height_mm)} mm · ép. ${n(c.thickness_mm)} mm${gap} · ensemble ${n(compositionWidth(c))} mm`;
+  const floor = c.thickness_mm < MIN_SHOWN_THICKNESS_MM ? ` (affichée à ${MIN_SHOWN_THICKNESS_MM} mm minimum)` : '';
+  return `${plates} ${n(c.panel_width_mm)} × ${n(c.panel_height_mm)} mm · ép. ${n(c.thickness_mm)} mm${floor}${gap} · ensemble ${n(compositionWidth(c))} mm`;
 }

@@ -9,6 +9,8 @@ import {
   overviewMotif,
   overviewCamera,
   panelOffsets,
+  shadowCamera,
+  shownThickness,
   summary,
   validPlates,
 } from '../src/platesPreview.ts';
@@ -51,6 +53,26 @@ test('plates are laid out side by side with their gaps and a readable summary', 
   assert.equal(summary(config), `3 plaques 900 × ${n(1800)} mm · ép. 3 mm · écart 30 mm · ensemble ${n(2760)} mm`);
   assert.equal(validPlates({ ...config, panels: 4 }), false);
   assert.equal(validPlates({ ...config, thickness_mm: 0 }), false);
+});
+test('sheets thinner than 1 mm are drawn at 1 mm and the summary says so', () => {
+  const thin = { ...config, panels: 1, thickness_mm: 0.8 };
+  assert.equal(shownThickness(thin), 1);
+  assert.equal(shownThickness(config), 3);
+  assert.match(summary(thin), /ép\. 0,8 mm \(affichée à 1 mm minimum\)/);
+  assert.doesNotMatch(summary(config), /minimum/);
+});
+test('the shadow box covers every plate corner seen from the sun and reaches the ground behind', () => {
+  for (const plate of [config, { ...config, panels: 1, panel_width_mm: 400, panel_height_mm: 2400 }]) {
+    const box = shadowCamera(plate);
+    const w = compositionWidth(plate) / 1000,
+      h = plate.panel_height_mm / 1000;
+    // Corners relative to the box centre (0, h/2, 0): their distance bounds any projection.
+    for (const x of [-w / 2, w / 2])
+      for (const y of [-h / 2, h / 2]) assert.ok(Math.hypot(x, y) < box.half, `corner outside: ${plate.panels}`);
+    // The sun stands 4 up for 5 forward: the top's shadow lies h / sin(elevation) behind it.
+    const elevation = 4 / Math.hypot(2, 4, 5);
+    assert.ok(box.distance + Math.hypot(w, h) / 2 + h / elevation < box.far);
+  }
 });
 test('dark drawing areas are metal unless the motif is cut out of the plate', () => {
   const base = { kind: 'composition', href: 'x', x: 0, y: 0, width: 1, height: 1 };

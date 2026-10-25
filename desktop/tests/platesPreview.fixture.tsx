@@ -57,3 +57,9 @@ function Fixture() {
   );
 }
 createRoot(document.getElementById('root')!).render(<Fixture />);
+// ?view=perspective presses the preset once mounted, for headless captures that cannot click.
+if (new URLSearchParams(location.search).get('view') === 'perspective')
+  setTimeout(
+    () => [...document.querySelectorAll('button')].find((b) => b.textContent === 'Perspective')?.click(),
+    2000,
+  );

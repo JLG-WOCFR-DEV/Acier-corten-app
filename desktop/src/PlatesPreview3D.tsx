@@ -8,6 +8,8 @@ import {
   motifKey as identity,
   overviewCamera,
   panelOffsets,
+  shadowCamera,
+  shownThickness,
   summary,
   validPlates,
   type PlatesConfig,
@@ -24,6 +26,7 @@ type Stage = {
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
   plates: THREE.Group;
+  sun: THREE.DirectionalLight;
   render: () => void;
   userAimed: boolean;
 };
@@ -75,9 +78,11 @@ function clearPlates(group: THREE.Group) {
     child.traverse((node) => {
       if (node instanceof THREE.Mesh || node instanceof THREE.LineSegments) {
         node.geometry.dispose();
-        const material = node.material as THREE.Material & { alphaMap?: THREE.Texture | null };
-        material.alphaMap?.dispose();
-        material.dispose();
+        for (const material of [node.material, (node as THREE.Mesh).customDepthMaterial].flat()) {
+          if (!material) continue;
+          (material as THREE.Material & { alphaMap?: THREE.Texture | null }).alphaMap?.dispose();
+          material.dispose();
+        }
       }
     });
   }
@@ -89,7 +94,9 @@ function buildPlates(stage: Stage, config: PlatesConfig, alpha: HTMLCanvasElemen
   const total = compositionWidth(config);
   const w = config.panel_width_mm * MM,
     h = config.panel_height_mm * MM,
-    t = Math.max(config.thickness_mm, 1) * MM;
+    t = shownThickness(config) * MM;
+  // Outer edge of the sheet, a little darker than the faces; its own faces along z stay hidden.
+  const edge = new THREE.Color(corten).multiplyScalar(0.6);
   panelOffsets(config).forEach((offset) => {
     let map: THREE.Texture | null = null;
     if (alpha) {
@@ -110,9 +117,29 @@ function buildPlates(stage: Stage, config: PlatesConfig, alpha: HTMLCanvasElemen
     for (const z of [t / 2, -t / 2]) {
       const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material.clone());
       face.position.z = z;
+      face.castShadow = true;
+      // The shadow keeps the cut-outs: the depth pass reads the same alpha map.
+      if (map)
+        face.customDepthMaterial = new THREE.MeshDepthMaterial({
+          depthPacking: THREE.RGBADepthPacking,
+          alphaMap: map,
+          alphaTest: 0.5,
+        });
       panel.add(face);
     }
     material.dispose();
+    const sides = new THREE.MeshStandardMaterial({ color: edge, roughness: 0.9, metalness: 0.2 }),
+      hidden = new THREE.MeshBasicMaterial({ visible: false });
+    const rim = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), [
+      sides,
+      sides.clone(),
+      sides.clone(),
+      sides.clone(),
+      hidden,
+      hidden.clone(),
+    ]);
+    rim.castShadow = true;
+    panel.add(rim);
     if (outline) {
       const edges = new THREE.LineSegments(
         new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, t)),
@@ -123,6 +150,16 @@ function buildPlates(stage: Stage, config: PlatesConfig, alpha: HTMLCanvasElemen
     panel.position.set((offset + config.panel_width_mm / 2 - total / 2) * MM, h / 2, 0);
     stage.plates.add(panel);
   });
+  const box = shadowCamera(config),
+    shadow = stage.sun.shadow.camera;
+  stage.sun.target.position.set(0, h / 2, 0);
+  stage.sun.position
+    .copy(new THREE.Vector3(2, 4, 5).normalize().multiplyScalar(box.distance))
+    .add(stage.sun.target.position);
+  [shadow.left, shadow.right, shadow.bottom, shadow.top] = [-box.half, box.half, -box.half, box.half];
+  shadow.near = box.distance / 20;
+  shadow.far = box.far;
+  shadow.updateProjectionMatrix();
 }
 
 function frame(stage: Stage, config: PlatesConfig, view: OverviewView) {
@@ -166,18 +203,24 @@ export default function PlatesPreview3D({
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     element.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     scene.add(new THREE.HemisphereLight('#fff7ea', '#5b5048', 1.6));
     const sun = new THREE.DirectionalLight('#ffffff', 2.2);
     sun.position.set(2, 4, 5);
-    scene.add(sun);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.bias = -0.0005;
+    scene.add(sun, sun.target);
     const ground = new THREE.Mesh(
       new THREE.CircleGeometry(30, 48),
       new THREE.MeshStandardMaterial({ color: '#c9c2b8', roughness: 1 }),
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.001;
+    ground.receiveShadow = true;
     scene.add(ground);
     const plates = new THREE.Group();
     scene.add(plates);
@@ -187,7 +230,7 @@ export default function PlatesPreview3D({
     controls.maxPolarAngle = Math.PI / 2 - 0.02;
     const render = () => renderer.render(scene, camera);
     controls.addEventListener('change', render);
-    const current: Stage = { renderer, scene, camera, controls, plates, render, userAimed: false };
+    const current: Stage = { renderer, scene, camera, controls, plates, sun, render, userAimed: false };
     stage.current = current;
     const aimManually = () => {
       current.userAimed = true;
@@ -215,6 +258,7 @@ export default function PlatesPreview3D({
       clearPlates(plates);
       ground.geometry.dispose();
       (ground.material as THREE.Material).dispose();
+      sun.dispose();
       renderer.dispose();
       renderer.domElement.remove();
       stage.current = null;
