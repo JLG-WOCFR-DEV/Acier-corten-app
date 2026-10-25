@@ -4,12 +4,14 @@ import { runIssue } from '../src/actionableError.ts';
 import {
   ADVANCED_CALCUL_LABEL,
   CONFIGURATION_GROUPS,
+  DEFAULT_GRADE_NOTE,
   INCOMPLETE_NUMBER,
   dimensionMessage,
   formIssuePlace,
   formatQuantity,
   isProportionRefusal,
   launchSummary,
+  proposedGradeNotice,
   proportionNotice,
   readConfigurationNumber,
   referencePanelSize,
@@ -147,4 +149,14 @@ test('the launch summary names the recorded panel and does not send unsaved valu
   assert.deepEqual(reference, { widthMm: 100, heightMm: 100, source: 'revision' });
   assert.equal(referencePanelSize([], { widthMm: 900, heightMm: 1800 }).source, 'catalog');
   assert.equal(referencePanelSize([], null), null);
+});
+
+test('the grade proposed at creation says it awaits Oxymax until its source is replaced', () => {
+  const proposed = {
+    yield_strength_source: `${DEFAULT_GRADE_NOTE}. EN 10025-5:2019, S355J2W, ReH minimale pour t ≤ 16 mm`,
+  };
+  assert.match(proposedGradeNotice(proposed) ?? '', /proposées par défaut.*à confirmer avec Oxymax/);
+  assert.equal(proposedGradeNotice({ yield_strength_source: 'Certificat 3.1 de la coulée 1234' }), null);
+  assert.equal(proposedGradeNotice({ yield_strength_source: null }), null);
+  assert.equal(proposedGradeNotice({}), null);
 });

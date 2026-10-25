@@ -183,9 +183,10 @@ def test_a_confirmed_profile_stays_cited_when_the_thickness_factor_governs():
 def test_project_analysis_uses_and_cites_the_project_material(project):
     from oxypanel import projects
     state = projects.snapshot(project)['project']
-    # A new project declares no yield strength: the stress is published, compared to nothing.
+    # A new project proposes S355J2W: its normative yield strength is cited as still to be confirmed.
     before = analyze_project_geometry(project, PLATE, Settings())['metrics']['flatness']
-    assert (before['yield_source'], before['yield_MPa']) == ('missing_from_project_material', None)
+    assert (before['yield_source'], before['yield_MPa']) == ('project_material', 355)
+    assert before['yield_source_text'].startswith(projects.DEFAULT_GRADE_NOTE)
     strength = dict(yield_strength_MPa=235.0, yield_strength_source='Certificat fictif 3.1, essai', yield_thickness_min_mm=2.0,
                     yield_thickness_max_mm=6.0)
     mechanical = {**state['mechanical'], 'material': {**state['mechanical']['material'], **strength}}

@@ -61,7 +61,9 @@ def test_gallery_choices_survive_worker_creation_and_reopening(tmp_path, monkeyp
     assert project['settings']['thickness_mm'] == 1.5
     assert project['settings']['density_kg_m3'] == 8000
     assert project['mechanical']['material']['density_kg_m3'] == 8000
-    assert project['mechanical']['material']['yield_strength_MPa'] is None
+    # A new project proposes S355J2W at its thickness, still to be confirmed with Oxymax.
+    assert project['mechanical']['material']['yield_strength_MPa'] == 355
+    assert project['mechanical']['material']['yield_strength_source'].startswith(projects.DEFAULT_GRADE_NOTE)
     assert project['settings']['panels'] == 3
     assert not copy['panels'] and not copy['runs']
     assert project['source']['catalog']['id'] == 'atelier-canopee'

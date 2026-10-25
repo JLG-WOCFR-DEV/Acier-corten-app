@@ -1,7 +1,12 @@
 import type { Data, Setter } from '../workbench/types';
 import type { MachineDiagnostic } from '../machineCapabilities';
 import { runIssue } from '../actionableError';
-import { ADVANCED_CALCUL_LABEL, CONFIGURATION_GROUPS, resourceLimitText } from '../configurationForm';
+import {
+  ADVANCED_CALCUL_LABEL,
+  CONFIGURATION_GROUPS,
+  proposedGradeNotice,
+  resourceLimitText,
+} from '../configurationForm';
 import IssueNotice from '../IssueNotice';
 import Field from '../workbench/Field';
 type MechanicsParametersProps = {
@@ -116,6 +121,11 @@ export function MechanicsParameters({
       </section>
       <section className="form-group" data-form-group="matiere" aria-labelledby="group-matiere">
         <h2 id="group-matiere">{CONFIGURATION_GROUPS[1]}</h2>
+        {proposedGradeNotice(mechanics.material) && (
+          <p className="helper" role="note" data-default-grade>
+            {proposedGradeNotice(mechanics.material)}
+          </p>
+        )}
         <label className="field">
           <span>Nom / nuance renseignée</span>
           <input value={mechanics.material.name} onChange={(e) => nested('material', 'name', e.target.value)} />

@@ -1,3 +1,4 @@
+from dataclasses import asdict
 import signal
 import subprocess
 import sys
@@ -9,7 +10,7 @@ from oxypanel import projects
 from oxypanel.cli import main
 from oxypanel.desktop_worker import dispatch
 from oxypanel.mechanical import manifest
-from oxypanel.mechanical_case import MechanicalCase, file_digest, read_json, write_json, read_geometry
+from oxypanel.mechanical_case import Material, MechanicalCase, file_digest, read_json, write_json, read_geometry
 from oxypanel.mechanical_limits import assess_limits
 from oxypanel.model import InputError
 from oxypanel.variant_study import (
@@ -24,12 +25,12 @@ def plate(path, hole=False):
     return path
 
 
-def prepared(tmp_path, hole=False, gravity=None, yield_range=None):
+def prepared(tmp_path, hole=False, gravity=None, yield_range=None, without_yield=False):
     tmp_path.mkdir(parents=True, exist_ok=True)
     root = tmp_path/'project'
     projects.new_project(root, plate(tmp_path/'motif.svg', hole), {'panel_width_mm':100,'panel_height_mm':80,'thickness_mm':3})
     projects.analyze_project(root)
-    if gravity is not None or yield_range is not None:
+    if gravity is not None or yield_range is not None or without_yield:
         current = projects.snapshot(root)['project']
         mechanical = current['mechanical']
         if gravity is not None:
@@ -38,6 +39,9 @@ def prepared(tmp_path, hole=False, gravity=None, yield_range=None):
         if yield_range is not None:
             mechanical['material'].update(yield_strength_MPa=250, yield_strength_source='donnée fictive de test, hors certificat',
                                            yield_thickness_min_mm=yield_range[0], yield_thickness_max_mm=yield_range[1])
+        if without_yield:
+            # Generic material of the projects created before the default grade.
+            mechanical['material'] = asdict(Material())
         projects.configure(root, current['settings'], mechanical, current['raster'])
     return root
 
@@ -364,7 +368,7 @@ def test_package_opens_after_the_project_is_gone_and_refuses_tampering(tmp_path)
 
 def test_complete_package_keeps_signed_uz_and_rejects_a_swapped_thickness(tmp_path):
     import shutil
-    root = prepared(tmp_path)
+    root = prepared(tmp_path, without_yield=True)
     created = create_from_project(root, 1, 'aster', 'run', [1, 2])
     done = launch_from_project(root, created['variant_study_id'], runner=runner(lambda case, seen: 'ok'))
     study = study_of(done)
