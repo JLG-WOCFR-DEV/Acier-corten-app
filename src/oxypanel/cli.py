@@ -70,9 +70,11 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
         framed = framing_mapping(dimensions, settings, import_framing)
         _, _, sw, sh = dimensions['viewport']
         scale = framed['physical_mapping']['mm_per_unit']
-        geometry = framing_transform(read_svg(source, sw, sh, settings.tolerance_mm/scale), framed, settings)
+        geometry, report['svg_read'] = read_svg(source, sw, sh, settings.tolerance_mm/scale, return_report=True)
+        geometry = framing_transform(geometry, framed, settings)
     elif suffix == ".svg":
-        geometry = read_svg(source,settings.width_mm,settings.panel_height_mm,settings.tolerance_mm)
+        geometry, report['svg_read'] = read_svg(source,settings.width_mm,settings.panel_height_mm,
+                                              settings.tolerance_mm,return_report=True)
     elif suffix == ".dxf":
         geometry = read_dxf(source,settings.panel_height_mm,settings.tolerance_mm)
         if not box(0,0,settings.width_mm,settings.panel_height_mm).buffer(settings.tolerance_mm).covers(geometry):

@@ -42,6 +42,7 @@ def test_transient_without_revision_has_three_aligned_layers_and_leaves_no_proje
     assert 'data:image/png;base64,' in result['layers']['mask_svg']
     assert 'fill="none"' in result['layers']['contours_svg']
     assert result['cleanup']['after']['holes'] == 1
+    assert 'svg_read' not in result
     assert tree(root) == before
 
 
@@ -131,6 +132,31 @@ def test_svg_has_source_and_contours_without_inventing_a_mask(tmp_path):
     result = call(root, current)
     assert result['layers']['mask_svg'] is None and result['cleanup'] is None
     assert 'fill="black"' in result['layers']['source_svg']
+    assert result['svg_read'] == {'strokes_converted': 0, 'strokes_ignored': 0, 'symbols_resolved': 0}
+
+
+@pytest.mark.parametrize('reused', [False, True])
+@pytest.mark.parametrize('framed', [False, True])
+def test_svg_read_counts_survive_framing_and_revision_reuse(tmp_path, monkeypatch, reused, framed):
+    source = tmp_path / 'symbol.svg'
+    source.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10">'
+                      '<symbol id="s" viewBox="0 0 20 10"><rect width="20" height="10"/></symbol>'
+                      '<use href="#s" width="20" height="10"/></svg>')
+    root = tmp_path / 'project'
+    current = projects.new_project(root, source, {'panel_width_mm': 200, 'panel_height_mm': 100})
+    if framed:
+        p = current['project']
+        current = set_framing(root, p['updated_utc'], p['source']['sha256'],
+                              {'mode': 'pad', 'position_x': .5, 'position_y': .5, 'zoom': 1, 'margin': .1},
+                              {'panel_width_mm': 200, 'panel_height_mm': 100, 'panels': 1, 'gap_mm': 10})
+    if reused:
+        current = projects.analyze_project(root)
+        monkeypatch.setattr('oxypanel.cli.read_svg', lambda *a, **k: pytest.fail('SVG read repeated'))
+    before = tree(root)
+    result = call(root, current)
+    assert result['reused_geometry'] is reused
+    assert result['svg_read'] == {'strokes_converted': 0, 'strokes_ignored': 0, 'symbols_resolved': 1}
+    assert tree(root) == before
 
 
 def test_output_quota_and_invalid_panel_never_create_a_revision(project, monkeypatch):
