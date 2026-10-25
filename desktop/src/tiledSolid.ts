@@ -20,9 +20,13 @@ export type SolidBuffers = {
 };
 
 // Rings arrive closed (first point repeated); triangulation and walls want them open.
-function open(ring: number[][]) {
+function openLength(ring: number[][]) {
   const last = ring.length - 1;
-  return last > 0 && ring[0][0] === ring[last][0] && ring[0][1] === ring[last][1] ? ring.slice(0, last) : ring;
+  return last > 0 && ring[0][0] === ring[last][0] && ring[0][1] === ring[last][1] ? last : ring.length;
+}
+function open(ring: number[][]) {
+  const length = openLength(ring);
+  return length < ring.length ? ring.slice(0, length) : ring;
 }
 function signedArea(ring: number[][]) {
   let area = 0;
@@ -71,7 +75,8 @@ export function tiledSolidBuffers(data: SolidInput): SolidBuffers {
     segments = 0;
   for (const piece of tiles.polygons) {
     let points = 0;
-    for (const ring of [piece.outer, ...piece.holes]) points += open(ring).length;
+    points += openLength(piece.outer);
+    for (const hole of piece.holes) points += openLength(hole);
     faceVertices += points;
     // Earcut gives at most n + 2h - 2 triangles for n points and h holes.
     faceBound += 6 * (points + 2 * piece.holes.length);
@@ -96,9 +101,11 @@ export function tiledSolidBuffers(data: SolidInput): SolidBuffers {
   for (const piece of tiles.polygons) {
     flat.length = 0;
     holeStarts.length = 0;
-    for (const [r, ring] of [piece.outer, ...piece.holes].entries()) {
-      if (r > 0) holeStarts.push(flat.length / 2);
-      for (const [x, y] of open(ring)) flat.push(x, y);
+    for (let r = 0; r <= piece.holes.length; r++) {
+      const ring = r ? piece.holes[r - 1] : piece.outer,
+        length = openLength(ring);
+      if (r) holeStarts.push(flat.length / 2);
+      for (let i = 0; i < length; i++) flat.push(ring[i][0], ring[i][1]);
     }
     const base = vertex,
       count = flat.length / 2;
