@@ -66,6 +66,8 @@ export async function exerciseWorkshopMeasurementInput() {
       saved.profile.rules.sheet_formats.measurement.formats[0].width_mm === 1500,
   );
   check('saved measurement remains provisional', saved.profile.rules.inner_radius.status === 'provisional');
+  // Closing is disabled while the save is in flight.
+  await until(() => !button('Fermer')?.disabled, 'save did not finish');
   await click('Fermer');
   check('no browser or console errors', f.errors.length === 0);
   return result({

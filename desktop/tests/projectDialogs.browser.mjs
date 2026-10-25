@@ -1,4 +1,4 @@
-import { assertions, click, until } from './browserHarness.mjs';
+import { assertions, button, click, until } from './browserHarness.mjs';
 /** Run in a fresh fixture page: React caches lazy imports after the first opening. */
 export async function exerciseProjectDialogs() {
   const { fixtureControl: f } = await import('/tests/projectDialogs.fixture.tsx');
@@ -15,6 +15,8 @@ export async function exerciseProjectDialogs() {
       'loading fallback disappears after chunk resolution: ' + title,
       ![...document.querySelectorAll('[role=status]')].some((node) => node.textContent === fallback),
     );
+    // The workshop dialog keeps closing disabled while it reads the profile.
+    await until(() => button('Fermer') && !button('Fermer').disabled, 'dialog stayed busy');
     await click('Fermer');
     check('dialog closes after loading: ' + title, !document.getElementById(title));
   }

@@ -28,6 +28,8 @@ export async function exerciseSiteDialog() {
       f.requests[0].site.wind_pressure_kN_m2 === 0.8 &&
       f.requests[0].site.brackets_per_edge === 4,
   );
+  // Closing is disabled while the save is in flight.
+  await until(() => !button('Fermer', root())?.disabled, 'save did not finish');
   await click('Fermer', root());
   await click('Open site');
   check(

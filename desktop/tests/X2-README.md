@@ -37,11 +37,14 @@ Reload before repeating the lazy-dialog recipe because React caches imports.
 | `workshopMeasurementInput` | `exerciseWorkshopMeasurementInput` | Number/units, declared confirmation, invalidation after edit, sheet-format list and simulated save                                            |
 | `projectDialogs`           | `exerciseProjectDialogs`           | Real lazy SiteDialog/WorkshopProfile chunks, committed Suspense fallbacks, closing, console errors                                            |
 
-All seven browser recipes remain **unexecuted in the X2 sandbox**: listening on
-`127.0.0.1:5180` is denied (`EPERM`). Their TypeScript types, module syntax and Vite
-fixture transforms were checked. Two server-rendering tests also exercise the
-actual sheet titles, title block, projection symbol and vertical B-B branch. Syntax/transform checks do not prove DOM,
-WebGL rendering or browser interactions. The journey uses recorded browser
-preview data; native import, solver, workshop archive and quotation-sheet export
-remain part of installed-app acceptance. All synthetic physical values are
+Executed on 25 October 2026 in the Vite preview of the integration branch: siteDialog
+(12/12 checks), workshopMeasurementInput (11/11), projectDialogs (10/10), viewSheet
+(17/17, light and dark contrast included), workbenchFlatness (5/5). The preview pane
+had no WebGL (`GL_VENDOR = Disabled`): platesPreview could not mount its canvas, and
+journey stopped at its 3D step; the rest of the journey (library, two markers,
+sheet, cutting, dossier) passed when run by hand. Both need a browser with WebGL 2,
+which the installed application provides. In a hidden pane `requestAnimationFrame`
+does not fire; the harness ticks then need a `MessageChannel` substitute. The journey
+uses recorded browser preview data; native import, solver, workshop archive and
+quotation-sheet export remain part of installed-app acceptance. All synthetic physical values are
 provisional and unconfirmed by Oxymax.
