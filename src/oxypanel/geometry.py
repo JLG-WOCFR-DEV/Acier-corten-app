@@ -408,14 +408,16 @@ def _close_cuts(part, bridge, border):
     pairs = tree.query(rings, predicate="dwithin", distance=bridge["threshold_mm"])
     for i, j in sorted((int(i), int(j)) for i, j in pairs.T if i < j):
         near.setdefault(i, []).append((rings[j], "autre découpe", bridge))
-    out = []
-    for i in sorted(near):
-        for boundary, label, rule in near[i]:
-            d = rings[i].distance(boundary)
-            if d < rule["threshold_mm"]:
-                a, b = nearest_points(rings[i], boundary)
-                out.append((label, rule, d, ((a.x+b.x)/2, (a.y+b.y)/2)))
-    return out
+    candidates = [(i, *entry) for i in sorted(near) for entry in near[i]]
+    # Distances et plus courts segments de toutes les paires d'un coup, comme distance et nearest_points.
+    mine = np.array([rings[i] for i, *_ in candidates], dtype=object)
+    other = np.array([boundary for _, boundary, _, _ in candidates], dtype=object)
+    gaps = shapely.distance(mine, other)
+    close = gaps < np.array([rule["threshold_mm"] for *_, rule in candidates])
+    ends = shapely.get_coordinates(shapely.shortest_line(mine[close], other[close])).reshape(-1, 2, 2)
+    middles = ((ends[:, 0] + ends[:, 1]) / 2).tolist()
+    kept = [(label, rule, d) for (_, _, label, rule), d, keep in zip(candidates, gaps.tolist(), close) if keep]
+    return [(label, rule, d, tuple(middle)) for (label, rule, d), middle in zip(kept, middles)]
 
 
 # Au-delà, les zones les moins serrées d'un même code sont résumées en un constat.
