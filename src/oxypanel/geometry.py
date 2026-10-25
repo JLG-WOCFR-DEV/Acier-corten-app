@@ -41,6 +41,16 @@ def _groups(pairs, count):
 WORKERS = min(8, os.cpu_count() or 1)
 
 
+def _buffers(geometries, distance):
+    """Geometry.buffer(distance) of each geometry (16 segments per quarter circle, not shapely.buffer's 8), in threads."""
+    geometries = np.asarray(geometries, dtype=object)
+    if len(geometries) < 2:
+        return shapely.buffer(geometries, distance, quad_segs=16)
+    chunks = np.array_split(geometries, min(len(geometries), 4 * WORKERS))
+    with ThreadPoolExecutor(WORKERS) as pool:
+        return np.concatenate(list(pool.map(lambda chunk: shapely.buffer(chunk, distance, quad_segs=16), chunks)))
+
+
 def dilate(geometry, radius):
     """Polygons of geometry.buffer(radius), the same vertex for vertex, without one buffer of the whole.
 
@@ -61,10 +71,7 @@ def dilate(geometry, radius):
     near = shapely.dwithin(parts[np.where(larger, i, j)], parts[np.where(larger, j, i)], reach)
     groups = [parts[g[0]] if len(g) == 1 else MultiPolygon(list(parts[g]))
               for g in _groups(zip(i[near], j[near]), len(parts))]
-    # Geometry.buffer's 16 segments per quarter circle, not the 8 of shapely.buffer.
-    chunks = np.array_split(np.array(groups, dtype=object), min(len(groups), 4 * WORKERS))
-    with ThreadPoolExecutor(WORKERS) as pool:
-        dilated = np.concatenate(list(pool.map(lambda chunk: shapely.buffer(chunk, radius, quad_segs=16), chunks)))
+    dilated = _buffers(groups, radius)
     if _reduced_precision(dilated):
         # GEOS retried a group on a coarser grid; the whole buffer would have been retried on its own grid.
         return polygons(geometry.buffer(radius))
@@ -477,10 +484,40 @@ def _blunt_convex(polygon, minimum_angle_deg=60):
     return bool(np.all(cosine <= math.cos(math.radians(minimum_angle_deg))))
 
 
-def _cutout_findings(hole, rule):
-    """Érosion de l'ouverture de la moitié de l'ouverture minimale."""
+def _blunt_convex_all(holes, minimum_angle_deg=60):
+    """_blunt_convex de chaque ouverture, en une passe sur tous les sommets."""
+    holes = np.asarray(holes, dtype=object)
+    area = shapely.area(holes)
+    convex = shapely.area(shapely.convex_hull(holes)) - area <= 1e-9 * area
+    xy, ring = shapely.get_coordinates(shapely.get_exterior_ring(holes), return_index=True)
+    # Sans le point de fermeture ; voisins pris en boucle sur chaque contour, comme np.roll.
+    closing = np.r_[ring[1:] != ring[:-1], True]
+    xy, ring = xy[~closing], ring[~closing]
+    _, first, count = np.unique(ring, return_index=True, return_counts=True)
+    start, size = np.repeat(first, count), np.repeat(count, count)
+    position = np.arange(len(xy)) - start
+    before = xy[start + (position - 1) % size] - xy
+    after = xy[start + (position + 1) % size] - xy
+    with np.errstate(divide="ignore", invalid="ignore"):
+        cosine = (before * after).sum(axis=1) / (np.linalg.norm(before, axis=1) * np.linalg.norm(after, axis=1))
+    sharp = np.bincount(ring, ~(cosine <= math.cos(math.radians(minimum_angle_deg))), len(holes)) > 0
+    return convex & ~sharp
+
+
+def _all_cutout_findings(holes, rule):
+    """_cutout_findings de chaque ouverture, dans l'ordre. Les érosions sont calculées ensemble ;
+    une ouverture convexe émoussée qui garde un seul lobe n'a pas de constat."""
+    if not holes:
+        return []
+    cores = _buffers(holes, -rule["threshold_mm"] / 2)
+    plain = ~shapely.is_empty(cores) & (shapely.get_num_geometries(cores) == 1) & _blunt_convex_all(holes)
+    return [row for hole, core, skip in zip(holes, cores, plain) if not skip for row in _cutout_findings(hole, rule, core)]
+
+
+def _cutout_findings(hole, rule, core=None):
+    """Érosion de l'ouverture de la moitié de l'ouverture minimale (`core`, si déjà calculée)."""
     radius = rule["threshold_mm"] / 2
-    core = hole.buffer(-radius)
+    core = hole.buffer(-radius) if core is None else core
     lobes = polygons(core)
     if not lobes:
         inscribed = shapely.maximum_inscribed_circle(hole, radius / 50).length * 2
@@ -575,9 +612,7 @@ def analyze(geometry, settings, rules=None, material=None):
     # les cols internes d'un même contour relèvent de l'érosion ci-dessous.
     cutouts = [Polygon(r) for p in parts for r in p.interiors]
     findings.extend(_close_cut_findings([gap for p in parts for gap in _close_cuts(p, bridge, border)]))
-    for p in parts:
-        for hole in (Polygon(r) for r in p.interiors):
-            findings.extend(_cutout_findings(hole, cutout))
+    findings.extend(_all_cutout_findings(cutouts, cutout))
     # Érosion = indicateur de fragilité, pas une mesure FEM,
     # ni un certificat de largeur minimale de tous les ligaments.
     radius = bridge["threshold_mm"]/2
