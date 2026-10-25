@@ -35,6 +35,15 @@ export const Metrics = record({
   metal_components: natural,
   holes: natural,
   closed_cut_contours: optional(natural),
+  // Share of sight lines stopped per horizontal angle (occlusion.py); absent from older analyses.
+  occlusion: optional(
+    record({
+      angles_deg: Schema.Array(finite),
+      occluded: Schema.Array(finite.check(Schema.isBetween({ minimum: 0, maximum: 1 }))),
+      thickness_mm: positive,
+      step_mm: positive,
+    }),
+  ),
 });
 export const Roundtrip = record({
   passed: Schema.Boolean,

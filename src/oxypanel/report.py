@@ -20,6 +20,12 @@ def verdict_html(verdict):
             f'<th>Détail</th></tr></thead><tbody>{rows}</tbody></table>')
 
 
+def occlusion_text(occlusion):
+    """« 62 % de face · 73 % à 45° »: share of the view stopped, edges included (occlusion.py)."""
+    return " · ".join(f"{round(value * 100)} % " + ("de face" if angle == 0 else f"à {angle}°")
+                      for angle, value in zip(occlusion["angles_deg"], occlusion["occluded"]))
+
+
 def write_html(path, report, previews):
     esc = html.escape
     cards = []
@@ -32,10 +38,11 @@ def write_html(path, report, previews):
         meshtext = f'{mesh.get("triangles", "—")} triangles · {mesh.get("seconds",0):.2f} s' if mesh.get("passed_basic_checks") else "Non effectué ou à revoir"
         if mesh.get("triangles") and not mesh.get("passed_basic_checks"):
             meshtext = f'À revoir : angle minimal {mesh.get("minimum_angle_deg",0):.3f}°'
+        occluded = f'<dt>Occultation</dt><dd>{occlusion_text(m["occlusion"])}</dd>' if m.get("occlusion") else ""
         status = {"rejected":"Géométrie rejetée","review_required":"Géométrie à revoir", "checked_in_supported_scope":"Contrôles géométriques exécutés"}[panel["geometry_status"]]
         cards.append(f'''<article><div class="drawing">{svg}</div><div><h2>Panneau {panel['index']:02d}</h2>
 <p class="status">{status}</p>{verdict_html(panel.get("verdict"))}<dl>
-<dt>Masse indicative</dt><dd>{m['mass_kg']:.2f} kg</dd><dt>Surface ajourée</dt><dd>{m['open_area_percent']:.1f} %</dd>
+<dt>Masse indicative</dt><dd>{m['mass_kg']:.2f} kg</dd><dt>Surface ajourée</dt><dd>{m['open_area_percent']:.1f} %</dd>{occluded}
 <dt>Longueur de coupe</dt><dd>{m['cut_length_mm']/1000:.2f} m</dd><dt>Pièces de métal</dt><dd>{m['metal_components']}</dd>
 <dt>Trous</dt><dd>{m['holes']}</dd><dt>DXF relu</dt><dd>{'Identique à la tolérance définie' if review else 'Non vérifié'}</dd>
 <dt>Maillage expérimental</dt><dd>{meshtext}</dd></dl><ul>{issues or '<li>Aucun défaut détecté dans le périmètre des contrôles exécutés.</li>'}</ul>

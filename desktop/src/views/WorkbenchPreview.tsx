@@ -16,6 +16,7 @@ import ResultDrawing from '../ResultDrawing';
 import View3DBoundary from '../View3DBoundary';
 import { number, runStatus, svgImage } from '../workbench/display';
 import { flatnessRows } from '../flatnessDisplay';
+import { occlusionText } from '../occlusionDisplay';
 import '../flatnessDisplay.css';
 import { lazy } from 'react';
 import type { PlatesConfig, PlatesMotif } from '../platesPreview';
@@ -116,6 +117,7 @@ export function WorkbenchPreview({
 }: WorkbenchPreviewProps) {
   const [overview, setOverview] = useState(readOverview);
   const flatness = flatnessRows(selected?.metrics);
+  const occlusion = occlusionText(selected?.metrics);
   const showOverview = (visible: boolean) => {
     setOverview(visible);
     try {
@@ -462,6 +464,12 @@ export function WorkbenchPreview({
               <span>m · contour de coupe</span>
             </div>
           </div>
+          {occlusion && (
+            <p className="occlusion-line">
+              <strong>{occlusion.summary}</strong>
+              <span>{occlusion.detail}</span>
+            </p>
+          )}
           {flatness && (
             <details className="flatness-indicators" open={flatness.some((row) => row.alert)}>
               <summary>

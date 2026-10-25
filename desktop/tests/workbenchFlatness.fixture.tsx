@@ -30,6 +30,12 @@ function Fixture() {
       vertical_edges: { span_mm: 900, deflection_mm: 8, max_stress_MPa: 450, yield_ratio: alert ? 1.27 : 0.2 },
     },
   };
+  // Measured on 10 mm slots at a 25 mm pitch in 3 mm plate (tests/test_occlusion.py).
+  selected.metrics.occlusion = {
+    angles_deg: [0, 30, 45, 60],
+    occluded: [0.62, 0.6858, 0.734, 0.8175],
+    thickness_mm: 3,
+  };
   const noop = () => {};
   return (
     <main className="app">

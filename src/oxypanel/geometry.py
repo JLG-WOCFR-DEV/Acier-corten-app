@@ -625,6 +625,7 @@ def analyze(geometry, settings, rules=None, material=None):
 
 def _analyze(geometry, settings, rules, material):
     from .flatness import DEFAULTS, flatness
+    from .occlusion import occlusion
     if material is None:
         material = rules.get("material")
     bridge, cutout, border = rules["bridges"], rules["holes"], rules["borders"]
@@ -705,7 +706,8 @@ def _analyze(geometry, settings, rules, material):
             "mass_kg": area * settings.thickness_mm * density_kg_m3 * 1e-9,
             "centroid_mm": center, "cut_length_mm": geometry.boundary.length,
             "metal_components": len(parts), "holes": len(cutouts),
-            "closed_cut_contours": len(parts)+len(cutouts), "flatness": flat},
+            "closed_cut_contours": len(parts)+len(cutouts), "flatness": flat,
+            "occlusion": occlusion(geometry, settings.panel_width_mm, settings.panel_height_mm, settings.thickness_mm)},
         "rules": rules,
         "findings": findings,
         "limitations": ["Seuils du profil atelier confirmé, sans accord de fabrication." if confirmed
