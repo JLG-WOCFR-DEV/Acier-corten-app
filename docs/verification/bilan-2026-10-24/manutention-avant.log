@@ -1,0 +1,30 @@
+✖ handling agrees with the verdict at one-person, two-person and lifting limits (20.651773ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 227.77731
+
+✖ failing tests:
+
+test at desktop/tests/flatnessDisplay.test.mjs:65:1
+✖ handling agrees with the verdict at one-person, two-person and lifting limits (20.651773ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /repère provisoire/. Input:
+  
+  '25 kg de métal ; repère de 25 kg par personne.'
+  
+      at TestContext.<anonymous> (file:///home/legoussejerome/dev/clones/Acier-corten-app/desktop/tests/flatnessDisplay.test.mjs:78:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '25 kg de métal ; repère de 25 kg par personne.',
+    expected: /repère provisoire/,
+    operator: 'match',
+    diff: 'simple'
+  }

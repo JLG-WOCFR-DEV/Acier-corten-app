@@ -39,7 +39,7 @@ Les calculs utilisent des images Docker à installer explicitement, sans téléc
 ## Vérifier les changements
 
 ```sh
-.venv/bin/python -m pytest -q -n auto -m 'not mesh and not docker and not campaign and not budget'
+bash scripts/test-python.sh            # = pytest -q -n auto -m 'not mesh and not docker and not campaign and not budget'
 bash scripts/lint-python.sh
 npm --prefix desktop test
 npm --prefix desktop run format:check
@@ -47,7 +47,7 @@ npm --prefix desktop run lint
 npm --prefix desktop run build
 ```
 
-`-n auto` répartit la suite rapide sur un processus `pytest-xdist` par cœur : 2 min 38 s au lieu de 14 min 21 s en séquentiel sur 12 cœurs (machine au repos, 19 octobre 2026). Chaque test travaille dans son propre `tmp_path` ; sans `-n`, la suite reste séquentielle. Les tests `budget` se mesurent seuls, sans parallélisme, machine au repos :
+`scripts/test-python.sh` lance pytest dans sa propre session ([`scripts/isolated.sh`](scripts/isolated.sh)) et transmet Ctrl-C ; des arguments remplacent ceux par défaut (`bash scripts/test-python.sh tests/test_verdict.py -q`). Lancée depuis la commande d’un agent (Claude Code, Codex), une suite restée dans son groupe de processus perd des processus à un SIGKILL extérieur (« node down: Not properly terminated », ou code 137) ; dans sa propre session, elle n’en a perdu aucun (25 octobre 2026). `-n auto` répartit la suite rapide sur un processus `pytest-xdist` par cœur : 2 min 38 s au lieu de 14 min 21 s en séquentiel sur 12 cœurs (machine au repos, 19 octobre 2026). Chaque test travaille dans son propre `tmp_path` ; sans `-n`, la suite reste séquentielle. Les tests `budget` sont exclus de la suite rapide et se mesurent seuls, sans parallélisme, machine au repos :
 
 ```sh
 OXYPANEL_BUDGET_OUTPUT=docs/verification/budgets-<date>.json .venv/bin/python -m pytest -q -n 0 -m budget

@@ -1,0 +1,68 @@
+F..F..F                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_flatness_cites_the_confirmation_of_the_applied_workshop_threshold[45-ok-confirmed-confirmed] _
+
+profile_status = 'confirmed', source = 'confirmed', density_limit = 45
+status = 'ok'
+
+    @pytest.mark.parametrize(("profile_status", "source"), [
+        ("confirmed", "confirmed"),
+        ("to_confirm", "declared"),
+        ("provisional", "declared"),
+    ])
+    @pytest.mark.parametrize(("density_limit", "status"), [(45, "ok"), (1, "review")])
+    def test_flatness_cites_the_confirmation_of_the_applied_workshop_threshold(profile_status, source, density_limit, status):
+        profile = complete_v4(profile_status)
+        profile["rules"]["cut_density"]["measurement"]["value"] = density_limit
+        rules = analysis_rules(DEMO, workshop=profile)
+        row = lines(analyze(PLATE, DEMO, rules)["verdict"])["flatness"]
+        assert row["status"] == status
+>       assert row["source"] == source
+E       AssertionError: assert 'declared' == 'confirmed'
+E         
+E         - confirmed
+E         + declared
+
+tests/test_verdict.py:126: AssertionError
+_ test_flatness_cites_the_confirmation_of_the_applied_workshop_threshold[1-review-confirmed-confirmed] _
+
+profile_status = 'confirmed', source = 'confirmed', density_limit = 1
+status = 'review'
+
+    @pytest.mark.parametrize(("profile_status", "source"), [
+        ("confirmed", "confirmed"),
+        ("to_confirm", "declared"),
+        ("provisional", "declared"),
+    ])
+    @pytest.mark.parametrize(("density_limit", "status"), [(45, "ok"), (1, "review")])
+    def test_flatness_cites_the_confirmation_of_the_applied_workshop_threshold(profile_status, source, density_limit, status):
+        profile = complete_v4(profile_status)
+        profile["rules"]["cut_density"]["measurement"]["value"] = density_limit
+        rules = analysis_rules(DEMO, workshop=profile)
+        row = lines(analyze(PLATE, DEMO, rules)["verdict"])["flatness"]
+        assert row["status"] == status
+>       assert row["source"] == source
+E       AssertionError: assert 'declared' == 'confirmed'
+E         
+E         - confirmed
+E         + declared
+
+tests/test_verdict.py:126: AssertionError
+__ test_uncalculated_indicators_do_not_claim_stiffness_or_flatness_compliance __
+
+    def test_uncalculated_indicators_do_not_claim_stiffness_or_flatness_compliance():
+        rows = lines(analyze(Polygon(), DEMO)["verdict"])
+        assert rows["cutting"]["status"] == "blocked"
+        for criterion in ("stiffness", "flatness"):
+>           assert rows[criterion]["status"] == "review"
+E           AssertionError: assert 'ok' == 'review'
+E             
+E             - review
+E             + ok
+
+tests/test_verdict.py:136: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_verdict.py::test_flatness_cites_the_confirmation_of_the_applied_workshop_threshold[45-ok-confirmed-confirmed]
+FAILED tests/test_verdict.py::test_flatness_cites_the_confirmation_of_the_applied_workshop_threshold[1-review-confirmed-confirmed]
+FAILED tests/test_verdict.py::test_uncalculated_indicators_do_not_claim_stiffness_or_flatness_compliance
+3 failed, 4 passed, 17 deselected in 1.00s

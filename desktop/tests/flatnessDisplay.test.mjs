@@ -62,6 +62,23 @@ test('older analyses without indicators show nothing', () => {
   assert.equal(flatnessRows(undefined), null);
 });
 
+test('handling agrees with the verdict at one-person, two-person and lifting limits', () => {
+  for (const [mass, limit, value, alert] of [
+    [25, 25, 'Une personne', false],
+    [25.1, 25, 'À deux personnes', false],
+    [50, 25, 'À deux personnes', false],
+    [50.1, 25, 'Moyen de levage à prévoir', true],
+    [90, 25, 'Moyen de levage à prévoir', true],
+    [60, 30, 'À deux personnes', false],
+    [60.1, 30, 'Moyen de levage à prévoir', true],
+  ]) {
+    const row = flatnessRows({ flatness: { mass_kg: mass, handling_limit_kg: limit } })[0];
+    assert.equal(row.value, value, `${mass} kg with a ${limit} kg reference`);
+    assert.equal(row.alert, alert);
+    assert.match(row.detail, /repère provisoire/);
+  }
+});
+
 test('the wind row names the source of the elastic limit', () => {
   const posts = { ...flatness.supports.vertical_edges, max_stress_MPa: 40.5, yield_ratio: 0.172 };
   const project = flatnessRows({

@@ -553,7 +553,7 @@ h2 {
   border-bottom: 1px solid var(--border);
 }
 /* Columns: disclosure chevron (global summary::before), icon, criterion, count; status below. */
-.verdict-lines summary {
+.verdict-lines > li > details > summary {
   display: grid;
   grid-template-columns: auto 1.2em minmax(0, 1fr) auto;
   align-items: baseline;
@@ -561,7 +561,7 @@ h2 {
   padding: 10px 0;
   cursor: pointer;
 }
-.verdict-lines summary::before {
+.verdict-lines > li > details > summary::before {
   grid-column: 1;
   grid-row: 1;
   margin-right: 0;
@@ -570,7 +570,7 @@ h2 {
   grid-column: 2;
   grid-row: 1;
 }
-.verdict-lines summary strong {
+.verdict-lines > li > details > summary strong {
   grid-column: 3;
   grid-row: 1;
   font-size: 0.846154rem;
@@ -594,7 +594,7 @@ h2 {
 .verdict-icon.danger {
   color: var(--danger-text);
 }
-.verdict-lines details > p {
+.verdict-lines > li > details > p {
   font-size: 0.769231rem;
   line-height: 1.6;
   margin: 0 0 8px 2.4em;

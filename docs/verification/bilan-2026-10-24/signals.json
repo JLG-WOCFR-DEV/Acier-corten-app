@@ -1,0 +1,139 @@
+[
+  {
+    "event": "configure",
+    "pid": 2138756,
+    "worker": null
+  },
+  {
+    "event": "node_down",
+    "node": "gw2",
+    "error": "None",
+    "pid": 2138781,
+    "returncode": null
+  },
+  {
+    "event": "node_down",
+    "node": "gw1",
+    "error": "None",
+    "pid": 2138775,
+    "returncode": null
+  },
+  {
+    "event": "node_down",
+    "node": "gw3",
+    "error": "None",
+    "pid": 2138786,
+    "returncode": null
+  },
+  {
+    "event": "node_down",
+    "node": "gw0",
+    "error": "None",
+    "pid": 2138768,
+    "returncode": null
+  },
+  {
+    "event": "node_down",
+    "node": "gw4",
+    "error": "None",
+    "pid": 2138791,
+    "returncode": null
+  },
+  {
+    "event": "node_down",
+    "node": "gw5",
+    "error": "None",
+    "pid": 2138811,
+    "returncode": null
+  },
+  {
+    "event": "configure",
+    "pid": 2138768,
+    "worker": "gw0"
+  },
+  {
+    "event": "os.kill",
+    "actor": 2138768,
+    "target": 2142664,
+    "signal": 9
+  },
+  {
+    "event": "configure",
+    "pid": 2138775,
+    "worker": "gw1"
+  },
+  {
+    "event": "configure",
+    "pid": 2138781,
+    "worker": "gw2"
+  },
+  {
+    "event": "configure",
+    "pid": 2138786,
+    "worker": "gw3"
+  },
+  {
+    "event": "configure",
+    "pid": 2138791,
+    "worker": "gw4"
+  },
+  {
+    "event": "os.kill",
+    "actor": 2138791,
+    "target": 2151878,
+    "signal": 15
+  },
+  {
+    "event": "os.kill",
+    "actor": 2138791,
+    "target": 2151886,
+    "signal": 15
+  },
+  {
+    "event": "os.kill",
+    "actor": 2138791,
+    "target": 2155698,
+    "signal": 18
+  },
+  {
+    "event": "configure",
+    "pid": 2138811,
+    "worker": "gw5"
+  },
+  {
+    "event": "os.kill",
+    "actor": 2138811,
+    "target": 2148623,
+    "signal": 9
+  },
+  {
+    "event": "os.kill",
+    "actor": 2138811,
+    "target": 2138811,
+    "signal": 2
+  },
+  {
+    "event": "os.kill",
+    "actor": 2138811,
+    "target": 2148660,
+    "signal": 9
+  },
+  {
+    "event": "os.kill",
+    "actor": 2138811,
+    "target": 2148664,
+    "signal": 9
+  },
+  {
+    "event": "os.kill",
+    "actor": 2138811,
+    "target": 2148886,
+    "signal": 2
+  },
+  {
+    "event": "os.kill",
+    "actor": 2138811,
+    "target": 2148961,
+    "signal": 0
+  }
+]

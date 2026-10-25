@@ -130,10 +130,11 @@ def _stiffness(flat):
     return _weakest([site, material]), detail, missing
 
 
-def _flatness(flat):
+def _flatness(flat, rules):
     if not flat:
         return "default", "Indicateurs de planéité non calculés."
-    source = "declared" if flat.get("cut_density_source") == "workshop_profile" else "default"
+    density_rule = rules.get("cut_density") or {}
+    source = _rule_source(flat.get("cut_density_source"), density_rule.get("status"))
     return source, (
         f"Densité de coupe {_fr(flat['max_local_cut_density_m_per_m2'])} m/m² au plus dense, "
         f"seuil {_fr(flat['cut_density_limit_m_per_m2'])} m/m² ; ajour local {_fr(flat['max_local_open_percent'])} %."
@@ -206,7 +207,7 @@ def panel_verdict(analysis, panel_size_mm=None):
     sources = {
         "cutting": _cutting(rules),
         "stiffness": (stiffness_source, stiffness_detail),
-        "flatness": _flatness(flat),
+        "flatness": _flatness(flat, rules),
         "format": (format_source, format_detail),
         "thickness": _thickness(rules),
         "handling": ("default", handling_detail),
@@ -222,6 +223,8 @@ def panel_verdict(analysis, panel_size_mm=None):
         else:
             status = "ok"
         if criterion == "stiffness" and status == "ok" and missing_yield:
+            status = "review"
+        if criterion in ("stiffness", "flatness") and status == "ok" and not flat:
             status = "review"
         if criterion == "handling" and status == "ok":
             status = handling_status

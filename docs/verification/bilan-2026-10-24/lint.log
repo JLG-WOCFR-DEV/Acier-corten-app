@@ -1,0 +1,14 @@
+
+> acier-corten-desktop@0.1.0 lint
+> oxlint src
+
+src/services/contracts/requests.ts:50:35: warning eslint(no-control-regex): Unexpected control characters help: Avoid matching control characters in regular expressions. If intentional, disable this rule for the expression.
+src/projectsFolder.ts:30:28: warning eslint(no-control-regex): Unexpected control characters help: Avoid matching control characters in regular expressions. If intentional, disable this rule for the expression.
+src/PlatesPreview3D.tsx:73:24: warning unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily. help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
+src/services/browserFiles.ts:26:81: warning eslint(no-control-regex): Unexpected control characters help: Avoid matching control characters in regular expressions. If intentional, disable this rule for the expression.
+src/variantNameDraft.ts:18:91: warning eslint(no-control-regex): Unexpected control characters help: Avoid matching control characters in regular expressions. If intentional, disable this rule for the expression.
+src/services/contracts/reviewPeople.ts:7:61: warning eslint(no-control-regex): Unexpected control characters help: Avoid matching control characters in regular expressions. If intentional, disable this rule for the expression.
+src/services/contracts/dossierInputs.ts:6:77: warning eslint(no-control-regex): Unexpected control characters help: Avoid matching control characters in regular expressions. If intentional, disable this rule for the expression.
+src/materialCurve.ts:56:7: warning eslint(no-control-regex): Unexpected control characters help: Avoid matching control characters in regular expressions. If intentional, disable this rule for the expression.
+src/bendingStudy.ts:73:65: warning eslint(no-control-regex): Unexpected control characters help: Avoid matching control characters in regular expressions. If intentional, disable this rule for the expression.
+src/strictJson.ts:13:46: warning eslint(no-useless-escape): Unnecessary escape character '[' help: Replace `\[` with `[`.

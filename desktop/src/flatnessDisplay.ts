@@ -118,11 +118,12 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
   }
   if (finite(flat.mass_kg) && finite(flat.handling_limit_kg)) {
     const two = flat.mass_kg > flat.handling_limit_kg;
+    const lifting = flat.mass_kg > 2 * flat.handling_limit_kg;
     rows.push({
       label: 'Manutention',
-      value: two ? 'À deux personnes' : 'Une personne',
-      detail: `${fr(flat.mass_kg, 1)} kg de métal ; repère de ${fr(flat.handling_limit_kg)} kg par personne.`,
-      alert: false,
+      value: lifting ? 'Moyen de levage à prévoir' : two ? 'À deux personnes' : 'Une personne',
+      detail: `${fr(flat.mass_kg, 1)} kg de métal ; repère provisoire de ${fr(flat.handling_limit_kg)} kg par personne.`,
+      alert: lifting,
     });
   }
   return rows;
