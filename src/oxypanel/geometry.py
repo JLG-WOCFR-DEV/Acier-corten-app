@@ -1,4 +1,9 @@
+from collections import OrderedDict
 from concurrent.futures import Future, ThreadPoolExecutor
+import copy
+from dataclasses import asdict
+import hashlib
+import json
 import math
 import os
 import threading
@@ -580,11 +585,46 @@ def _thin_metal(parts, openings, rule, valid=False):
     return out
 
 
+# Analyses déjà faites dans ce processus, au plus CACHE_SIZE, la plus ancienne consultée sortant la première.
+CACHE_SIZE = 16
+_analyses = OrderedDict()
+_analyses_lock = threading.Lock()
+
+
+def fingerprint(geometry, settings, rules, material=None):
+    """Empreinte d'une analyse : WKB de la géométrie, réglages, seuils (matière et site compris) et matière."""
+    digest = hashlib.sha256(shapely.to_wkb(geometry, byte_order=1, include_srid=False))
+    material = material.to_dict() if hasattr(material, "to_dict") else material
+    digest.update(json.dumps({"settings": asdict(settings), "rules": rules, "material": material},
+                             sort_keys=True).encode())
+    return digest.hexdigest()
+
+
 def analyze(geometry, settings, rules=None, material=None):
     """Constats et métriques d'un panneau. La matière vient de `material`, sinon des seuils
-    (`rules["material"]`), sinon des défauts provisoires des indicateurs de tenue."""
-    from .flatness import DEFAULTS, flatness
+    (`rules["material"]`), sinon des défauts provisoires des indicateurs de tenue.
+
+    Une analyse déjà faite dans ce processus avec la même empreinte est rendue sans
+    recalcul ; chaque appel reçoit sa propre copie, que l'appelant peut compléter."""
     rules = rules or analysis_rules(settings)
+    key = fingerprint(geometry, settings, rules, material)
+    with _analyses_lock:
+        cached = _analyses.get(key)
+        if cached is not None:
+            _analyses.move_to_end(key)
+    if cached is not None:
+        return copy.deepcopy(cached)
+    result = _analyze(geometry, settings, rules, material)
+    # A copy: the result holds the caller's rules, and callers add their own findings.
+    with _analyses_lock:
+        _analyses[key] = copy.deepcopy(result)
+        while len(_analyses) > CACHE_SIZE:
+            _analyses.popitem(last=False)
+    return result
+
+
+def _analyze(geometry, settings, rules, material):
+    from .flatness import DEFAULTS, flatness
     if material is None:
         material = rules.get("material")
     bridge, cutout, border = rules["bridges"], rules["holes"], rules["borders"]
