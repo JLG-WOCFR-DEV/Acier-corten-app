@@ -14,6 +14,7 @@ import type { parseError } from '../actionableError';
 import { libraryOpenRequest, motifDraftRequest, reopenDraftRequest } from '../motifLibraryQuery';
 import { explicitSaveBlock } from '../sessionState';
 import { outcomeView } from '../cancellationDisplay';
+import { cuttingReadiness } from '../cuttingReadiness';
 import { isProportionRefusal, restoredDraft, restoredProportions, type ProportionNotice } from '../configurationForm';
 import type { CorrectionPoints, Data, Setter } from '../workbench/types';
 
@@ -356,6 +357,21 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     const path = data.path,
       expected_revision = data.project.active_revision,
       chosenPanel = panel;
+    // Same rule as the disabled menu item: a reread revision and a checked DXF, never the UI alone.
+    const readiness = cuttingReadiness({
+      native,
+      unconfirmed: unconfirmedProject,
+      busy,
+      unsaved,
+      dirty: !!data.project.dirty,
+      hasRevision: !!expected_revision,
+      pendingPreview: false,
+      panel: data.panels.find((x: Data) => x.index === chosenPanel),
+    });
+    if (!readiness.canExport) {
+      setError(`${readiness.title} : ${readiness.next}`);
+      return;
+    }
     try {
       const label = format.toUpperCase();
       const destination = await saveDialog({
@@ -466,13 +482,14 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     ]);
   }
   async function previewCorrection() {
+    if (!data || !requireSaved()) return;
     if (correction === 'bridge_group') {
       await prepareBridges(points.width);
       return;
     }
     const value = await perform({
       operation: 'propose_correction',
-      path: data!.path,
+      path: data.path,
       panel,
       correction,
       parameters:

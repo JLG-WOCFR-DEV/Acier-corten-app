@@ -174,20 +174,18 @@ test('panel export carries the captured revision and selected panel and keeps re
     assert.equal(blocked.calls.length + blocked.dialogs.length, 0);
   }
 });
-test(
-  'panel export without a reread revision should stop before opening a destination',
-  {
-    todo: 'Product defect: exportPanel delegates revision/DXF readiness entirely to the disabled UI; guard is absent in useProjectActions.',
-  },
-  async () => {
-    const f = fixture();
-    f.deps.data.project.active_revision = null;
-    f.deps.data.panels[1].dxf_roundtrip.passed = false;
-    await f.make().exportPanel('dxf');
-    assert.equal(f.dialogs.length, 0);
-    assert.equal(f.calls.length, 0);
-  },
-);
+test('panel export without a reread revision or a checked DXF stops before opening a destination', async () => {
+  const noRevision = fixture();
+  noRevision.deps.data.project.active_revision = null;
+  await noRevision.make().exportPanel('dxf');
+  assert.equal(noRevision.dialogs.length + noRevision.calls.length, 0);
+  assert.match(noRevision.state.error, /Analyse à refaire/);
+  const unchecked = fixture();
+  unchecked.deps.data.panels.find((p) => p.index === 2).dxf_roundtrip.passed = false;
+  await unchecked.make().exportPanel('svg');
+  assert.equal(unchecked.dialogs.length + unchecked.calls.length, 0);
+  assert.match(unchecked.state.error, /Contours à vérifier/);
+});
 test('bridge preparation replaces a proposal and clears live preview and finding only after success', async () => {
   const response = { parameters: { start: [1, 2], end: [3, 4], width_mm: 9 } };
   const f = fixture({ proposal: { old: true } }, [response]);
@@ -217,15 +215,14 @@ test('correction previews preserve the old proposal on failure and send the righ
   assert.equal(failed.state.proposal, undefined);
   assert.equal(failed.deps.proposal, response);
 });
-test(
-  'correction previews should also honor the unsaved guard',
-  { todo: 'Product defect: previewCorrection bypasses requireSaved for individual corrections.' },
-  async () => {
-    const f = fixture({ unsaved: true });
+test('correction previews honor the unsaved guard, bridge groups included', async () => {
+  for (const correction of ['bridge', 'simplify_contours', 'bridge_group']) {
+    const f = fixture({ unsaved: true, correction });
     await f.make().previewCorrection();
-    assert.equal(f.calls.length, 0);
-  },
-);
+    assert.equal(f.calls.length, 0, correction);
+    assert.notEqual(f.state.error, '', correction);
+  }
+});
 test('backups, restore then reopen and independent duplication retain their operation boundaries', async () => {
   const backup = fixture({}, [{ archive: '/backup', files: 5 }]);
   await backup.make().backupProject();
