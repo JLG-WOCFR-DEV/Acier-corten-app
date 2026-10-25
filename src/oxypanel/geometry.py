@@ -319,12 +319,27 @@ def _length(polygon):
     return max(math.dist(rect[k], rect[k+1]) for k in range(min(4, len(rect)-1)))
 
 
-def _metal_residue(parts, opened):
+def _disjoint_union(shapes, disjoint=False):
+    """unary_union(shapes), without overlaying shapes known (`disjoint`) or found not to overlap.
+
+    Interiors that do not overlap (shared points allowed) already form a valid MultiPolygon. A shape
+    strictly inside another adds nothing to the union and is left out first."""
+    if not disjoint and len(shapes) > 1:
+        i, j = STRtree(shapes).query(shapes, predicate="contains_properly")
+        inner = set(j[i != j].tolist())
+        shapes = [shape for k, shape in enumerate(shapes) if k not in inner]
+        i, j = STRtree(shapes).query(shapes, predicate="contains")
+        disjoint = not np.any(i != j)
+    return MultiPolygon(shapes) if disjoint else unary_union(shapes)
+
+
+def _metal_residue(parts, opened, valid=False):
     """Métal absent de l'ouverture morphologique (ses polygones `opened`), calculé contour par contour.
 
     Équivaut à geometry.difference(ouverture) sans superposer deux
     polygones à des milliers de trous : chaque trou de l'ouverture n'est
-    comparé qu'aux trous du métal qu'il recouvre.
+    comparé qu'aux trous du métal qu'il recouvre. Les trous d'une géométrie
+    `valid` sont disjoints : ils ne sont pas réunis.
     """
     owners = STRtree(parts).query([o.representative_point() for o in opened], predicate="intersects") if opened else np.empty((2, 0))
     owned, seen = [[] for _ in parts], set()
@@ -343,9 +358,11 @@ def _metal_residue(parts, opened):
             # rentrants : l'ouverture ne laisse que des éclats d'arrondi.
             if enclosed and len(near) == 1 and _convex(holes[near[0]]):
                 return Polygon()
-            return region.difference(unary_union([holes[i] for i in near])) if len(near) else region
+            return region.difference(_disjoint_union([holes[i] for i in near], valid)) if len(near) else region
 
-        pieces.append(minus_holes(Polygon(part.exterior).difference(unary_union([Polygon(o.exterior) for o in mine]))))
+        # Composantes disjointes de l'ouverture : leurs contours extérieurs ne se chevauchent que par emboîtement.
+        filled = _disjoint_union([Polygon(o.exterior) for o in mine])
+        pieces.append(minus_holes(Polygon(part.exterior).difference(filled)))
         pieces.extend(minus_holes(Polygon(r), True) for o in mine for r in o.interiors)
     # Morceaux disjoints : chaque composante du reliquat tient dans un seul.
     return pieces
@@ -491,7 +508,7 @@ def _cutout_findings(hole, rule):
                     position, components_after=len(lobes), **_cites(rule)) for position in necks] + tips
 
 
-def _thin_metal(parts, openings, rule):
+def _thin_metal(parts, openings, rule, valid=False):
     """Languettes, porte-à-faux et pointes : métal plus fin que le pont minimal.
 
     Une zone mince bordée par deux contours distincts est un pont entre
@@ -511,7 +528,7 @@ def _thin_metal(parts, openings, rule):
         return True
 
     radius = rule["threshold_mm"] / 2
-    zones, eps = _thin_zones(_metal_residue(parts, openings.opened(radius)), radius, single_contour)
+    zones, eps = _thin_zones(_metal_residue(parts, openings.opened(radius), valid), radius, single_contour)
     out = []
     for zone, length in zones:
         if length < 2 * radius or not single_contour(zone, eps):
@@ -540,7 +557,8 @@ def analyze(geometry, settings, rules=None, material=None):
     findings = []
     if not parts:
         findings.append(finding("EMPTY", "error", "Aucun métal dans ce panneau."))
-    if not geometry.is_valid:
+    valid = geometry.is_valid
+    if not valid:
         findings.append(finding("INVALID", "error", "Géométrie non valide."))
     if len(parts) > 1:
         for p in sorted(parts, key=lambda p: p.area)[:-1]:
@@ -573,7 +591,7 @@ def analyze(geometry, settings, rules=None, material=None):
         findings.append(finding("EROSION_COLLAPSE", "warning", "Toute la pièce disparaît sous l'érosion de contrôle.",
             radius_mm=radius, **_cites(bridge)))
     if parts:
-        findings.extend(_thin_metal(parts, openings, bridge))
+        findings.extend(_thin_metal(parts, openings, bridge, valid))
     sheets = rules.get("sheet_formats")
     if parts and sheets and sheet_fit(settings.panel_width_mm, settings.panel_height_mm, sheets) is None:
         largest = max(sheets["formats"], key=lambda f: f["width_mm"] * f["height_mm"])
