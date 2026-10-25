@@ -391,6 +391,9 @@ export function WorkbenchPreview({
                     materialName={mechanics.material?.name ?? ''}
                     showContextWarning={!(mode === 'results' && latest)}
                     onExit={() => setView('2d')}
+                    findings={selected?.findings}
+                    selectedFinding={finding}
+                    onSelectFinding={setFinding}
                   />
                 </Suspense>
               </View3DBoundary>

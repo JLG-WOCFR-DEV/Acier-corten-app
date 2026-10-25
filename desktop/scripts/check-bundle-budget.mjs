@@ -13,9 +13,11 @@ import {fileURLToPath} from 'node:url';
 // not the sheet view. The probe left the production build, so the startup libraries are now the named
 // `vendor` chunk with the former sheet budget; React joined it from jsx-runtime. Rarely opened dialogs
 // and the thickness study load on demand, which leaves main about 70 KiB under its budget.
+// 25 October (V8): findings drawn on the 3D plate need three's Sprite and SpriteMaterial, about 3 KiB;
+// `three` goes from 600 to 605 KiB, the total budget is unchanged.
 const budgets = [
   ['main', 530],
-  ['three', 600],
+  ['three', 605],
   ['metalRendering', 20],
   ['vendor', 500],
   ['WorkshopBending', 70],

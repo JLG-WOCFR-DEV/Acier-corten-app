@@ -13,6 +13,7 @@ import {
   ratioGradient,
 } from './plateGeometry';
 import { buildSolidBuffers } from './solidBuilder';
+import { createFindingSprites, disposeFindingSprites } from './view3d/findingSprites';
 import {
   type Axis,
   captureLayout,
@@ -80,7 +81,12 @@ type Props = {
   yieldComparison?: boolean;
   onExit?: () => void;
   initialView?: 'front' | 'iso';
+  /** Report findings drawn as numbered discs, as on the 2D drawing; a tap on one selects it. */
+  findings?: readonly Finding[];
+  selectedFinding?: Finding | null;
+  onSelectFinding?: (finding: Finding) => void;
 };
+type Finding = { position_mm?: unknown; [key: string]: unknown };
 const storedView = () => {
   try {
     return parseViewPreference(preferencesStorage.getItem('oxypanel.view3d'));
@@ -114,6 +120,9 @@ export default function Plate3D({
   yieldComparison = true,
   onExit,
   initialView,
+  findings,
+  selectedFinding,
+  onSelectFinding,
 }: Props) {
   const host = useRef<HTMLDivElement>(null),
     actions = useRef<{ camera: (view: string) => void; zoom: (factor: number) => void } | undefined>(undefined);
@@ -173,6 +182,7 @@ export default function Plate3D({
     clip,
     clipAxis,
     reference,
+    onSelectFinding,
   };
   useEffect(() => {
     if (amplification === undefined) setScaleState(0);
@@ -372,7 +382,11 @@ export default function Plate3D({
     resize();
     const ray = new THREE.Raycaster(),
       mouse = new THREE.Vector2();
-    const gesture = createProbeGesture((x, y) => setProbe(sample(x, y)));
+    const gesture = createProbeGesture((x, y) => {
+      const finding = pickFinding(x, y);
+      if (finding) latest.current.onSelectFinding?.(finding);
+      else setProbe(sample(x, y));
+    });
     state.cancelProbeGesture = gesture.cancel;
     let hoverFrame = 0;
     function point(event: PointerEvent) {
@@ -382,6 +396,13 @@ export default function Plate3D({
         clientY = event.clientY;
       cancelAnimationFrame(hoverFrame);
       hoverFrame = requestAnimationFrame(() => setHover(sample(clientX, clientY)));
+    }
+    function pickFinding(clientX: number, clientY: number) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (!state.findings || !latest.current.onSelectFinding || !rect.width || !rect.height) return undefined;
+      mouse.set(((clientX - rect.left) / rect.width) * 2 - 1, (-(clientY - rect.top) / rect.height) * 2 + 1);
+      ray.setFromCamera(mouse, state.active);
+      return ray.intersectObjects(state.findings.children, false)[0]?.object.userData.finding;
     }
     function sample(clientX: number, clientY: number) {
       const current = latest.current,
@@ -495,6 +516,7 @@ export default function Plate3D({
         const materials = Array.isArray(state.grid.material) ? state.grid.material : [state.grid.material];
         for (const material of materials) material?.dispose();
       }
+      if (state.findings) disposeFindingSprites(state.findings);
       state.presentation?.dispose();
       state.materials.dispose();
       disposeEnvironment();
@@ -738,6 +760,20 @@ export default function Plate3D({
     }
     if (current.data.kind === 'result') reportRendered();
   }, [data, scale, field, wire, colorMaximum, yieldAllowed, reference, showLoads, appearance]);
+  useEffect(() => {
+    const state = gfx.current;
+    if (!state || state.unavailable) return;
+    if (state.findings) {
+      state.scene.remove(state.findings);
+      disposeFindingSprites(state.findings);
+      state.findings = undefined;
+    }
+    if (findings?.length) {
+      state.findings = createFindingSprites(data, findings, selectedFinding);
+      state.scene.add(state.findings);
+    }
+    state.render();
+  }, [data, findings, selectedFinding]);
   useEffect(() => {
     const state = gfx.current;
     if (!state || state.unavailable) return;
