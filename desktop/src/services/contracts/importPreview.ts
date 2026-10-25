@@ -1,5 +1,5 @@
 import { Schema } from 'effect';
-import { Settings, Raster, panel, sha256, text, nullable } from './primitives.ts';
+import { Settings, Raster, natural, optional, panel, sha256, text, nullable } from './primitives.ts';
 import { RasterCleanup } from './rasterCleanup.ts';
 
 const layer = text.check(Schema.isMaxLength(1024 * 1024));
@@ -21,6 +21,10 @@ export const ImportPreview = Schema.Struct({
   layers: Schema.Struct({ source_svg: layer, mask_svg: nullable(layer), contours_svg: layer }),
   limits: Schema.Struct({ response_bytes: Schema.Literal(2 * 1024 * 1024), layer_chars: Schema.Literal(1024 * 1024) }),
   cleanup: nullable(RasterCleanup),
+  // SVG reads only: strokes converted or ignored and symbols drawn through <use> (svg.read_svg).
+  svg_read: optional(
+    Schema.Struct({ strokes_converted: natural, strokes_ignored: natural, symbols_resolved: natural }),
+  ),
 }).check(
   Schema.makeFilter(
     (v) =>
