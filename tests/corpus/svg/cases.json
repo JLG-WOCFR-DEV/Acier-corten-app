@@ -5,7 +5,7 @@
   {"file": "millimeters-without-viewbox.svg", "width_mm": 25.4, "height_mm": 50.8},
   {"file": "percent-opacity.svg", "width_mm": 100, "height_mm": 200},
   {"file": "hairline-stroke.svg", "width_mm": 100, "height_mm": 200},
-  {"file": "referenced-symbol-refused.svg", "width_mm": 100, "height_mm": 200, "refusal": "Élément symbol", "code": null},
+  {"file": "referenced-symbol.svg", "width_mm": 100, "height_mm": 200},
   {"file": "gradient-refused.svg", "width_mm": 100, "height_mm": 200, "refusal": "Aplat non binaire", "code": null},
   {"file": "truncated-xml-refused.svg", "width_mm": 100, "height_mm": 200, "refusal": "XML mal formé", "code": null}
 ]

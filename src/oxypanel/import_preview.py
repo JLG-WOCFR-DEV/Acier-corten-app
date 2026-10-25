@@ -116,6 +116,8 @@ def preview(root, updated, source_sha256, revision, settings, raster, panel):
                   'layers': {'source_svg': source_svg, 'mask_svg': mask_svg, 'contours_svg': outlines},
                   'limits': {'response_bytes': MAX_RESPONSE_BYTES, 'layer_chars': MAX_LAYER_CHARS},
                   'cleanup': report.get('raster_cleanup')}
+        if 'svg_read' in report:
+            result['svg_read'] = report['svg_read']
         if (any(len(v) > MAX_LAYER_CHARS for v in result['layers'].values() if v is not None)
                 or len(json.dumps(result, ensure_ascii=False).encode()) > MAX_RESPONSE_BYTES):
             raise InputError('Aperçu trop volumineux.', code='import_preview_limit')

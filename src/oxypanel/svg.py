@@ -9,6 +9,7 @@ from defusedxml import ElementTree as ET
 from svgpathtools import parse_path, Line, Arc
 from shapely import affinity
 from shapely.geometry import Polygon, Point, box, LineString
+from shapely.ops import unary_union
 from .geometry import rings_to_region, polygons
 from .model import InputError
 
@@ -100,6 +101,33 @@ def rounded_rect(x, y, w, h, rx, ry, tolerance):
     return region
 
 
+def path_points(element, tolerance, *, closed=True):
+    try:
+        path = parse_path(element.get("d",""))
+    except Exception as exc:
+        raise InputError(f"Chemin SVG invalide : {exc}") from exc
+    rings = []
+    for sub in path.continuous_subpaths():
+        if closed and not sub.isclosed():
+            raise InputError("Chemin SVG ouvert : fermeture explicite nécessaire.")
+        points = []
+        for segment in sub:
+            points += flatten(segment, tolerance)[:-1]
+        if points:
+            # A closed ring ends exactly on its first point; an open stroke on its own end.
+            points.append(points[0] if closed else sub[-1].end)
+            rings.append([(z.real,z.imag) for z in points])
+    return rings
+
+
+def polygon_points(element):
+    pts = numbers(element.get("points",""))
+    if len(pts) < 6 or len(pts)%2:
+        raise InputError("Polygone incomplet.")
+    ring = list(zip(pts[::2],pts[1::2]))
+    return [*ring, ring[0]]
+
+
 def shape(element, tolerance, fill_rule):
     tag = element.tag.rsplit("}",1)[-1]
     def val(key, default="0"):
@@ -132,30 +160,85 @@ def shape(element, tolerance, fill_rule):
             raise InputError("Ellipse trop complexe.")
         return Polygon([(val("cx")+rx*math.cos(2*math.pi*i/n),val("cy")+ry*math.sin(2*math.pi*i/n)) for i in range(n)])
     if tag == "polygon":
-        pts = numbers(element.get("points",""))
-        if len(pts) < 6 or len(pts)%2:
-            raise InputError("Polygone incomplet.")
-        ring = list(zip(pts[::2],pts[1::2]))
-        ring.append(ring[0])
-        return rings_to_region([ring], fill_rule)
+        return rings_to_region([polygon_points(element)], fill_rule)
     if tag == "path":
-        try:
-            p = parse_path(element.get("d",""))
-        except Exception as exc:
-            raise InputError(f"Chemin SVG invalide : {exc}") from exc
-        rings = []
-        for sub in p.continuous_subpaths():
-            if not sub.isclosed():
-                raise InputError("Chemin SVG ouvert : fermeture explicite nécessaire.")
-            points = []
-            for seg in sub:
-                points += flatten(seg, tolerance)[:-1]
-            if not points:
-                continue
-            points.append(points[0])
-            rings.append([(z.real,z.imag) for z in points])
-        return rings_to_region(rings,fill_rule)
+        return rings_to_region(path_points(element, tolerance),fill_rule)
     raise InputError(f"Élément SVG non pris en charge : {tag}")
+
+
+def stroke_lines(element, tolerance):
+    tag = element.tag.rsplit("}",1)[-1]
+    if tag == "path":
+        return [LineString(points) for points in path_points(element, tolerance, closed=False)]
+    if tag == "polygon":
+        return [LineString(polygon_points(element))]
+    if tag == "polyline":
+        pts = numbers(element.get("points",""))
+        if len(pts) < 4 or len(pts)%2:
+            raise InputError("Ligne brisée incomplète.")
+        return [LineString(zip(pts[::2],pts[1::2]))]
+    if tag == "line":
+        return [LineString([(single(element.get(x,"0"), x), single(element.get(y,"0"), y))
+                            for x,y in (("x1","y1"),("x2","y2"))])]
+    return [shape(element, tolerance, "nonzero").boundary]
+
+
+def miter_tips(line, radius, limit):
+    # SVG falls back to a bevel at the limit; GEOS instead clips the miter tip.
+    points = []
+    for point in line.coords:
+        if not points or point != points[-1]:
+            points.append(point)
+    if len(points) > 2 and points[0] == points[-1]:
+        points = [points[-2], *points]
+    for start, corner, end in zip(points, points[1:], points[2:]):
+        u, v = np.subtract(corner, start), np.subtract(end, corner)
+        u, v = u/np.linalg.norm(u), v/np.linalg.norm(v)
+        cross, dot = u[0]*v[1]-u[1]*v[0], float(np.dot(u,v))
+        if abs(cross) < 1e-12 or 1+dot <= 0:
+            continue
+        ratio = math.sqrt(2/(1+dot))
+        if ratio > limit:
+            continue
+        side = 1 if cross > 0 else -1
+        n1, n2 = side*np.array([u[1],-u[0]]), side*np.array([v[1],-v[0]])
+        yield Polygon([corner+radius*n1, corner+radius*(n1+n2)/(1+dot), corner+radius*n2])
+
+
+def stroke_region(element, style, width, tolerance):
+    if element.get("vector-effect","none") != "none":
+        raise InputError("Effet vectoriel du trait non pris en charge en mode metal.")
+    dash = style.get("stroke-dasharray","none").strip()
+    if dash != "none":
+        parts = [part for part in re.split(r"[\s,]+", dash) if part]
+        if not parts or any((single(part[:-1],"stroke-dasharray") if part.endswith("%") else length(part)) != 0
+                            for part in parts):
+            raise InputError("Traits pointillés (stroke-dasharray) non pris en charge en mode metal.")
+    if opacity(style.get("stroke-opacity",1)) != 1:
+        raise InputError("Transparence du trait non prise en charge ; aplatir en noir/blanc.")
+    cap = {"butt":"flat", "round":"round", "square":"square"}.get(style.get("stroke-linecap","butt"))
+    join = style.get("stroke-linejoin","miter")
+    if cap is None or join not in ("miter","round","bevel"):
+        raise InputError("Extrémité ou jointure de trait SVG non prise en charge.")
+    try:
+        limit = float(style.get("stroke-miterlimit",4))
+    except ValueError as exc:
+        raise InputError("Limite de jointure SVG illisible.") from exc
+    if join == "miter" and not 1 <= limit <= 100:
+        # Unbounded or invalid numeric limits use round joins to avoid extreme spikes.
+        join = "round"
+    radius = width/2
+    step = math.acos(max(-1, 1-min(tolerance/radius,1)))
+    count = max(16, math.ceil(math.pi/(4*max(step,1e-6))))
+    if count > 25000:
+        raise InputError("Trait trop complexe pour cette tolérance.")
+    regions = []
+    for line in stroke_lines(element, tolerance):
+        regions.append(line.buffer(radius, quad_segs=count, cap_style=cap,
+                                   join_style="bevel" if join == "miter" else join))
+        if join == "miter":
+            regions.extend(miter_tips(line, radius, limit))
+    return unary_union(regions)
 
 
 def svg_viewport(root):
@@ -178,10 +261,9 @@ def svg_viewport(root):
 
 
 SUPPORTED_STYLES = {"fill","fill-rule","stroke","stroke-width","stroke-opacity","opacity","fill-opacity",
-                    "display","visibility","color"}
-# Stroke cosmetics with no effect once a stroke is absent or ignored as a hairline.
-IGNORED_STYLES = {"stroke-miterlimit","stroke-linecap","stroke-linejoin","stroke-dasharray","stroke-dashoffset",
-                  "clip-rule","enable-background","isolation"}
+                    "display","visibility","color","stroke-miterlimit","stroke-linecap","stroke-linejoin",
+                    "stroke-dasharray"}
+IGNORED_STYLES = {"stroke-dashoffset","clip-rule","enable-background","isolation"}
 FORBIDDEN = {"script","foreignObject","animate","animateTransform","animateMotion","set"}
 CLASS_SELECTOR = re.compile(r"\.[A-Za-z_][\w-]*")
 
@@ -288,8 +370,54 @@ def tone(value, current):
     raise InputError(f"Aplat non binaire : {value}. Utiliser noir et blanc.")
 
 
-def read_svg(path, width_mm, height_mm, tolerance_mm=0.15):
+def symbol_viewport(symbol, use, parent_size):
+    size = []
+    for name, parent in zip(("width","height"), parent_size):
+        raw = use.get(name, symbol.get(name,"100%"))
+        match = re.fullmatch(rf"\s*({NUMBER})%\s*", raw)
+        value = float(match[1])*parent/100 if match else length(raw)
+        if not math.isfinite(value) or value < 0:
+            raise InputError(f"Dimension de symbole invalide : {name}")
+        size.append(value)
+    mapping = np.eye(3)
+    if symbol.get("viewBox") is None or not all(size):
+        return mapping, size, size
+    viewport = numbers(symbol.get("viewBox"))
+    if len(viewport) != 4 or min(viewport[2:]) <= 0:
+        raise InputError("viewBox de symbole invalide.")
+    x,y,w,h = viewport
+    width,height = size
+    ratio = symbol.get("preserveAspectRatio","xMidYMid meet").split()
+    sx,sy = width/w,height/h
+    if ratio == ["none"]:
+        if not math.isclose(sx,sy,rel_tol=1e-9):
+            raise InputError("Symbole : viewBox et preserveAspectRatio demandent un étirement non uniforme.")
+        align,scale = "xMinYMin",sx
+    elif (len(ratio) in (1,2) and re.fullmatch(r"x(Min|Mid|Max)Y(Min|Mid|Max)", ratio[0])
+          and (len(ratio) == 1 or ratio[1] in ("meet","slice"))):
+        align = ratio[0]
+        scale = max(sx,sy) if ratio[-1] == "slice" else min(sx,sy)
+    else:
+        raise InputError("preserveAspectRatio de symbole non pris en charge.")
+    if not math.isfinite(scale) or scale <= 0:
+        raise InputError("Échelle de symbole non calculable.")
+    fx,fy = ({"Min":0,"Mid":.5,"Max":1}[part] for part in (align[1:4],align[5:8]))
+    mapping[:2,:2] *= scale
+    mapping[:2,2] = [-x*scale+(width-w*scale)*fx, -y*scale+(height-h*scale)*fy]
+    return mapping, size, [width/scale,height/scale]
+
+
+def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *, return_report=False):
+    """Read binary fills, optionally adding thick strokes as metal regardless of colour.
+
+    Hairlines keep their historical behaviour in every mode. Miter limits outside
+    [1, 100] use round joins. With return_report, also return counts of rendered
+    stroke/symbol instances (each visible <use> counts separately). Symbols use
+    their viewport for clipping; nonuniform preserveAspectRatio="none" is refused.
+    """
     from .source_import import uniform_mapping
+    if strokes not in ("refuse","metal","ignore"):
+        raise InputError("Mode de traits SVG inconnu : choisir refuse, metal ou ignore.")
     root = parse_document(path)
     viewport = svg_viewport(root)
     a,b,c,d,e,f = uniform_mapping(viewport,width_mm,height_mm)['matrix']
@@ -299,17 +427,18 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15):
             raise InputError(f"Élément {el.tag.rsplit('}',1)[-1]} non pris en charge.")
     classes = stylesheet(root)
     ids = {el.get("id"): el for el in root.iter() if el.get("id")}
+    report = {"strokes_converted":0, "strokes_ignored":0, "symbols_resolved":0}
     metal = Polygon()
-    def walk(el, parent, inherited, using=()):
+    def walk(el, parent, inherited, using=(), viewport_size=viewport[2:], clip=None, symbol_use=None):
         nonlocal metal
         tag = el.tag.rsplit("}",1)[-1]
         if el.tag.startswith("{") and not el.tag.startswith("{http://www.w3.org/2000/svg}"):
             # Editor data (Inkscape namedview, Illustrator variables) is never rendered.
             return
-        if tag in ("title","desc","metadata","style","defs"):
+        if tag in ("title","desc","metadata","style","defs") or (tag == "symbol" and symbol_use is None):
             # Definitions are drawn only through <use>; unreferenced ones have no effect.
             return
-        if tag in ("clipPath","mask","filter","image","text","symbol"):
+        if tag in ("clipPath","mask","filter","image","text"):
             raise InputError(f"Élément {tag} à convertir en surfaces avant import.")
         for key in el.attrib:
             if key in ("clip-path","mask","filter") or key.startswith("on"):
@@ -327,13 +456,30 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15):
             if opacity(style.get(key,1)) != 1:
                 raise InputError("Transparence non prise en charge ; aplatir en noir/blanc.")
         matrix = parent @ transform(el.get("transform",""))
+        if tag == "symbol":
+            mapping, size, viewport_size = symbol_viewport(el, symbol_use, viewport_size)
+            if not all(size):
+                return
+            boundary = apply(box(0,0,*size),matrix)
+            clip = boundary if clip is None else clip.intersection(boundary)
+            matrix = matrix @ mapping
+            report["symbols_resolved"] += 1
         norm = float(np.linalg.norm(matrix[:2,:2],2))
         # Strokes are judged on the drawn shapes, where inheritance is resolved.
-        if tag not in ("svg","g","use") and style.get("stroke","none") != "none":
+        stroke_width = 0
+        if tag not in ("svg","g","use","symbol") and style.get("stroke","none") != "none":
             # A hairline outline (common in exports) does not change the cut beyond the tolerance.
             visible = opacity(style.get("stroke-opacity",1)) != 0
-            if visible and length(style.get("stroke-width",1)) * norm > tolerance_mm:
-                raise InputError("Convertir les traits graphiques en surfaces avant import.")
+            width = length(style.get("stroke-width",1)) if visible else 0
+            if width * norm > tolerance_mm:
+                if strokes == "refuse":
+                    raise InputError("Convertir les traits graphiques en surfaces avant import.")
+                if not math.isfinite(width):
+                    raise InputError("Épaisseur de trait non finie.")
+                if strokes == "ignore":
+                    report["strokes_ignored"] += 1
+                else:
+                    stroke_width = width
         if tag == "use":
             target = ids.get((el.get("href") or el.get("{http://www.w3.org/1999/xlink}href") or "").removeprefix("#"))
             if target is None or not (el.get("href") or el.get("{http://www.w3.org/1999/xlink}href","")).startswith("#"):
@@ -345,31 +491,41 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15):
             if target.tag.rsplit("}",1)[-1] in ("svg","defs"):
                 raise InputError("Référence <use> vers un document ou des définitions.")
             # A referenced element ignores its position in <defs> and inherits from the <use>.
-            walk(target, matrix @ offset, style, (*using, el, target))
+            walk(target, matrix @ offset, style, (*using, el, target), viewport_size, clip,
+                 el if target.tag.rsplit("}",1)[-1] == "symbol" else None)
             return
-        if tag in ("svg","g"):
+        if tag in ("svg","g","symbol"):
             if tag == "svg" and el is not root:
                 raise InputError("SVG imbriqué non pris en charge.")
             for child in el:
-                walk(child,matrix,style,using)
+                walk(child,matrix,style,using,viewport_size,clip)
             return
         kind = tone(style.get("fill","black"), style.get("color","black"))
-        if kind is None:
-            return
-        region = apply(shape(el,tolerance_mm/norm,style.get("fill-rule","nonzero")),matrix)
-        if not region.is_valid:
-            raise InputError("Surface invalide après transformation.")
-        if kind == "void":
-            metal = metal.difference(region)
-        else:
+        if kind is not None and not (stroke_width and tag == "line"):
+            region = apply(shape(el,tolerance_mm/norm,style.get("fill-rule","nonzero")),matrix)
+            if not region.is_valid:
+                raise InputError("Surface invalide après transformation.")
+            if clip is not None:
+                region = region.intersection(clip)
+            if kind == "void":
+                metal = metal.difference(region)
+            else:
+                metal = metal.union(region)
+        if stroke_width:
+            # Buffer before the affine map: a nonuniform transform also stretches caps and joins.
+            region = apply(stroke_region(el,style,stroke_width,tolerance_mm/norm/2),matrix)
+            if clip is not None:
+                region = region.intersection(clip)
             metal = metal.union(region)
+            report["strokes_converted"] += 1
     walk(root,base,{})
     envelope = box(0,0,width_mm,height_mm)
     if not metal.is_empty and not envelope.buffer(tolerance_mm).covers(metal):
         raise InputError("Le dessin dépasse le format déclaré ; recadrage explicite nécessaire.")
     # Coordinates are kept in SVG convention (y downward) throughout the worker;
     # DXF exporter reflects y to a conventional physical lower-left origin.
-    return metal.intersection(envelope)
+    geometry = metal.intersection(envelope)
+    return (geometry, report) if return_report else geometry
 
 
 def write_svg(path, geometry, width, height, *, units='mm'):
