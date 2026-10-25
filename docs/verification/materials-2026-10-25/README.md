@@ -26,3 +26,7 @@ Le reste de bleu vient du reflet du studio sur l'oxyde mat ; l'albédo ne peut p
 ## Limite connue
 
 La tuile de 240 mm se répète : aux stades 2 semaines et 1 mois, les taches dessinent une trame visible sur une grande tôle. Doubler la tuile coûte 360 ms de calcul par changement sur le fil principal ; la carte macro calculée dans un Web Worker (M5) le résoudra.
+
+## Après la fusion de P1 (faces en tuiles, construites dans un Web Worker)
+
+Mêmes captures sur le solide construit dans le Worker : 3 mois rendu `#9C5835`, identique. Scène du motif `atelier-gradient` (900 × 1800 mm, 220 trous, 75 tuiles de 150 mm) publiée par le moteur : aucune jointure visible en Corten ni en inox brossé ([capture](tiled-scene.jpg)). La fixture `tests/materialAging.fixture.html` accepte `?source=/scene.json` pour afficher une scène du moteur.
