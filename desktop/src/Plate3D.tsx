@@ -5,7 +5,14 @@ import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { isNativeDesktop as isTauri, reportViewerDiagnostic } from './services/desktopService';
-import { type ViewData, cachedSolidGeometry, resultGeometry, legendGradient, ratioGradient } from './plateGeometry';
+import {
+  type ViewData,
+  cachedSolidGeometryAsync,
+  resultGeometry,
+  legendGradient,
+  ratioGradient,
+} from './plateGeometry';
+import { buildSolidBuffers } from './solidBuilder';
 import {
   type Axis,
   captureLayout,
@@ -535,6 +542,8 @@ export default function Plate3D({
     }
     state.bucket = [];
     state.colored = undefined;
+    // A solid still building for an earlier render is dropped when it arrives.
+    const generation = (state.generation = (state.generation ?? 0) + 1);
     const appearanceKey = serializeAppearance(appearance);
     if (state.appearanceKey !== appearanceKey) {
       state.materials.dispose();
@@ -645,15 +654,21 @@ export default function Plate3D({
         ghost.walls.dispose();
       }
     } else {
-      const solid = new THREE.Mesh(physicalUVs(cachedSolidGeometry(current.data), state.materials.tileMm), [
-        state.metal,
-        state.edgeMetal,
-      ]);
-      solid.castShadow = true;
-      solid.receiveShadow = false;
-      solid.userData.role = 'solid';
-      state.scene.add(solid);
-      state.bucket.push(solid);
+      // Dense motifs take a moment to triangulate: built in a worker, added when ready.
+      void cachedSolidGeometryAsync(current.data, buildSolidBuffers).then((geometry) => {
+        if (gfx.current !== state || state.generation !== generation) {
+          geometry.dispose();
+          return;
+        }
+        const solid = new THREE.Mesh(physicalUVs(geometry, state.materials.tileMm), [state.metal, state.edgeMetal]);
+        solid.castShadow = true;
+        solid.receiveShadow = false;
+        solid.userData.role = 'solid';
+        state.scene.add(solid);
+        state.bucket.push(solid);
+        state.render();
+        reportRendered();
+      });
     }
     if (showLoads) {
       const symbols = overlaySymbols(current.data);
@@ -708,13 +723,16 @@ export default function Plate3D({
       state.framed = true;
     } else state.render();
     state.frameKey = frameKey;
-    if (isTauri())
-      void reportViewerDiagnostic({
-        status: 'rendered',
-        triangles: state.renderer.info.render.triangles,
-        kind: current.data.kind,
-        solver: current.data.solver ?? null,
-      });
+    function reportRendered() {
+      if (isTauri())
+        void reportViewerDiagnostic({
+          status: 'rendered',
+          triangles: state.renderer.info.render.triangles,
+          kind: current.data.kind,
+          solver: current.data.solver ?? null,
+        });
+    }
+    if (current.data.kind === 'result') reportRendered();
   }, [data, scale, field, wire, colorMaximum, yieldAllowed, reference, showLoads, appearance]);
   useEffect(() => {
     const state = gfx.current;
