@@ -220,6 +220,10 @@ const meshValid = (value: {
     ? value.stress.top_MPa.length === value.positions_mm.length &&
       value.stress.bottom_MPa.length === value.positions_mm.length
     : value.stress.element_MPa.length === value.triangles.length);
+const rings = record({
+  outer: Schema.Array(point).check(Schema.isMinLength(4)),
+  holes: Schema.Array(Schema.Array(point).check(Schema.isMinLength(4))),
+});
 export const GeometryView = record({
   ...physicalFields,
   schema_version: Schema.Literal(1),
@@ -227,12 +231,16 @@ export const GeometryView = record({
   panel,
   revision_id: optional(text),
   current: Schema.Boolean,
-  polygons: Schema.Array(
+  polygons: Schema.Array(rings).check(Schema.isMinLength(1)),
+  // Faces cut along a grid for local triangulation; absent from scenes written before it.
+  tiles: optional(
     record({
-      outer: Schema.Array(point).check(Schema.isMinLength(4)),
-      holes: Schema.Array(Schema.Array(point).check(Schema.isMinLength(4))),
+      size_mm: positive,
+      x_mm: Schema.Array(finite).check(Schema.isMinLength(2)),
+      y_mm: Schema.Array(finite).check(Schema.isMinLength(2)),
+      polygons: Schema.Array(rings),
     }),
-  ).check(Schema.isMinLength(1)),
+  ),
 });
 export const ResultView = record({
   ...resultFields,

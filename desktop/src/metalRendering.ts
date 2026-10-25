@@ -248,32 +248,33 @@ export function physicalUVs(geometry: THREE.BufferGeometry, tileMm: number): THR
     normal = geometry.getAttribute('normal'),
     uv = new Float32Array(position.count * 2),
     tangents = new Float32Array(position.count * 4);
+  // Reused vectors: dense plates have hundreds of thousands of vertices.
+  const face = geometry.hasAttribute('faceSign'),
+    n = new THREE.Vector3(),
+    tangent = new THREE.Vector3();
   for (let i = 0; i < position.count; i++) {
     // Face textures stay anchored to the undeformed coordinates when displacement is amplified.
-    const face = geometry.hasAttribute('faceSign'),
-      nx = Math.abs(normal?.getX(i) ?? 0),
+    const nx = Math.abs(normal?.getX(i) ?? 0),
       ny = Math.abs(normal?.getY(i) ?? 0),
       nz = Math.abs(normal?.getZ(i) ?? 1);
-    const [a, b] =
-      face || nz >= Math.max(nx, ny)
-        ? [position.getX(i), position.getY(i)]
-        : nx >= ny
-          ? [position.getY(i), position.getZ(i)]
-          : [position.getX(i), position.getZ(i)];
-    uv[i * 2] = a / tileMm;
-    uv[i * 2 + 1] = b / tileMm;
+    const flat = face || nz >= Math.max(nx, ny),
+      yz = !flat && nx >= ny;
+    uv[i * 2] = (flat ? position.getX(i) : yz ? position.getY(i) : position.getX(i)) / tileMm;
+    uv[i * 2 + 1] = (flat ? position.getY(i) : position.getZ(i)) / tileMm;
     // Explicit tangents avoid unstable screen-space derivatives on small/thin triangles.
-    const yz = !(face || nz >= Math.max(nx, ny)) && nx >= ny;
-    const n = new THREE.Vector3(normal?.getX(i) ?? 0, normal?.getY(i) ?? 0, normal?.getZ(i) ?? 1).normalize();
-    const tangent = new THREE.Vector3(yz ? 0 : 1, yz ? 1 : 0, 0);
+    n.set(normal?.getX(i) ?? 0, normal?.getY(i) ?? 0, normal?.getZ(i) ?? 1).normalize();
+    tangent.set(yz ? 0 : 1, yz ? 1 : 0, 0);
     tangent.addScaledVector(n, -tangent.dot(n));
     if (tangent.lengthSq() < 1e-12) {
       tangent.set(0, 1, 0);
       tangent.addScaledVector(n, -tangent.dot(n));
     }
     tangent.normalize();
-    const sign = face || nz >= Math.max(nx, ny) ? Math.sign(n.z) : yz ? Math.sign(n.x) : -Math.sign(n.y);
-    tangents.set([tangent.x, tangent.y, tangent.z, sign || 1], i * 4);
+    const sign = flat ? Math.sign(n.z) : yz ? Math.sign(n.x) : -Math.sign(n.y);
+    tangents[i * 4] = tangent.x;
+    tangents[i * 4 + 1] = tangent.y;
+    tangents[i * 4 + 2] = tangent.z;
+    tangents[i * 4 + 3] = sign || 1;
   }
   geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geometry.setAttribute('tangent', new THREE.BufferAttribute(tangents, 4));

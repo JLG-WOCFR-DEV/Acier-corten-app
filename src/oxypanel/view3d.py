@@ -6,6 +6,7 @@ The latter is an envelope through the thickness, not a face extrapolation.
 """
 import math
 import numpy as np
+import shapely
 from shapely import wkt
 from . import projects
 from .mechanical_case import digest, file_digest, read_json
@@ -14,6 +15,30 @@ from .model import InputError
 
 
 STANDARD_GRAVITY = 9.80665
+# Tile side for the viewer's local triangulation: one earcut over thousands of holes is
+# quadratic, while a few dozen holes per tile stay instant.
+TILE_MM = 150
+
+
+def grid(low, high, size=TILE_MM):
+    count = max(1, math.ceil((high - low) / size - 1e-9))
+    return np.linspace(low, high, count + 1)
+
+
+def tile_polygons(geometry, size=TILE_MM):
+    """Exact pieces of the geometry cut along a regular grid, with the grid lines.
+
+    Columns are cut first and each column into rows, so every clip only reads one column.
+    """
+    x0, y0, x1, y1 = geometry.bounds
+    xs, ys = grid(x0, x1, size), grid(y0, y1, size)
+    pieces = []
+    for left, right in zip(xs[:-1], xs[1:]):
+        column = shapely.clip_by_rect(geometry, left, y0, right, y1)
+        for bottom, top in zip(ys[:-1], ys[1:]):
+            parts = shapely.get_parts(shapely.clip_by_rect(column, left, bottom, right, top))
+            pieces.extend(p for p in parts if p.geom_type == 'Polygon' and p.area > 0)
+    return pieces, xs, ys
 
 
 def vectors(values, length):
@@ -144,8 +169,14 @@ def project_view(root, panel, run_id=None):
         raise InputError('Géométrie 3D invalide')
     polygons = [g] if g.geom_type=='Polygon' else list(g.geoms)
     def ring(r):return [[float(x),float(height-y)] for x,y in r.coords]
+    def rings(p):return {'outer':ring(p.exterior),'holes':[ring(h) for h in p.interiors]}
     mass = g.area*s['thickness_mm']*s['density_kg_m3']*1e-9
+    pieces, xs, ys = tile_polygons(g)
     return {'schema_version':1, 'kind':'geometry', 'panel':panel, 'revision_id':revision['id'], 'current':not project['dirty'],
             'width_mm':s['panel_width_mm'], 'height_mm':height, 'thickness_mm':s['thickness_mm'],
             'mass_kg':mass, 'weight_N':mass*STANDARD_GRAVITY, 'weight_reference_m_s2':STANDARD_GRAVITY,
-            'polygons':[{'outer':ring(p.exterior),'holes':[ring(h) for h in p.interiors]} for p in polygons]}
+            'polygons':[rings(p) for p in polygons],
+            # Optional: the same surface cut along the grid lines, for the faces only;
+            # the walls still follow `polygons`, so no wall stands at a tile joint.
+            'tiles':{'size_mm':TILE_MM, 'x_mm':[float(x) for x in xs], 'y_mm':[float(height-y) for y in ys[::-1]],
+                     'polygons':[rings(p) for p in pieces]}}

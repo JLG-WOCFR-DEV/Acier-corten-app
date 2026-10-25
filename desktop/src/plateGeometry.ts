@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { LoadContext } from './loadOverlay';
 import type { ModelAssessment } from './ModelAssessment';
+import { hasTiles, tiledSolidBuffers, type Rings, type SolidBuffers, type SolidInput } from './tiledSolid.ts';
 export type Point3 = [number, number, number];
 export type ViewData = {
   schema_version: number;
@@ -13,7 +14,8 @@ export type ViewData = {
   mass_kg: number;
   weight_N: number;
   weight_reference_m_s2: number;
-  polygons?: { outer: number[][]; holes: number[][][] }[];
+  polygons?: Rings[];
+  tiles?: SolidInput['tiles'];
   positions_mm?: Point3[];
   triangles?: number[][];
   displacements_mm?: Point3[];
@@ -51,7 +53,17 @@ export function ratioColor(ratio: number) {
     i = Math.min(2, Math.floor(x));
   return ratioStops[i].clone().lerp(ratioStops[i + 1], x - i);
 }
-export function solidGeometry(data: ViewData) {
+export function solidFromBuffers(buffers: SolidBuffers) {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(buffers.positions, 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(buffers.normals, 3));
+  geometry.setIndex(new THREE.BufferAttribute(buffers.index, 1));
+  // Same material groups as the extrusion: faces, then walls.
+  geometry.addGroup(0, buffers.faceIndexCount, 0);
+  geometry.addGroup(buffers.faceIndexCount, buffers.index.length - buffers.faceIndexCount, 1);
+  return geometry;
+}
+function extrudedGeometry(data: ViewData) {
   const shapes = (data.polygons ?? []).map((poly) => {
     const shape = new THREE.Shape(poly.outer.map((p) => new THREE.Vector2(p[0], p[1])));
     shape.holes = poly.holes.map((ring) => new THREE.Path(ring.map((p) => new THREE.Vector2(p[0], p[1]))));
@@ -65,6 +77,10 @@ export function solidGeometry(data: ViewData) {
   });
   geometry.translate(-data.width_mm / 2, -data.height_mm / 2, -data.thickness_mm / 2);
   return geometry;
+}
+/** Tiled faces when the scene carries tiles; one extrusion for scenes written before them. */
+export function solidGeometry(data: ViewData) {
+  return hasTiles(data) ? solidFromBuffers(tiledSolidBuffers(data)) : extrudedGeometry(data);
 }
 export function resultGeometry(data: ViewData, scale = 0, ratioField = false, colorMaximum?: number | null) {
   const nodes = data.positions_mm!,
@@ -173,17 +189,45 @@ export function solidKey(data: ViewData) {
   // alone can establish that two cached solids are the same shape.
   return JSON.stringify([data.width_mm, data.height_mm, data.thickness_mm]) + ringsKey(data.polygons);
 }
+function remember(key: string, geometry: THREE.BufferGeometry) {
+  if (solidCache.size >= 3) {
+    const oldest = solidCache.keys().next().value!;
+    solidCache.get(oldest)?.dispose();
+    solidCache.delete(oldest);
+  }
+  solidCache.set(key, geometry);
+}
 export function cachedSolidGeometry(data: ViewData) {
   const key = solidKey(data);
   let cached = solidCache.get(key);
   if (!cached) {
     cached = solidGeometry(data);
-    if (solidCache.size >= 3) {
-      const oldest = solidCache.keys().next().value!;
-      solidCache.get(oldest)?.dispose();
-      solidCache.delete(oldest);
-    }
-    solidCache.set(key, cached);
+    remember(key, cached);
   }
   return cached.clone();
+}
+const pendingSolids = new Map<string, Promise<THREE.BufferGeometry>>();
+/**
+ * Same cache, with tiled faces built off the main thread by `build` (a worker).
+ * A failed build falls back to building here, so the plate is never missing.
+ */
+export async function cachedSolidGeometryAsync(data: ViewData, build: (input: SolidInput) => Promise<SolidBuffers>) {
+  const key = solidKey(data);
+  const cached = solidCache.get(key);
+  if (cached) return cached.clone();
+  let job = pendingSolids.get(key);
+  if (!job) {
+    job = (
+      hasTiles(data)
+        ? build(data).then(solidFromBuffers, () => solidGeometry(data))
+        : Promise.resolve(data).then(solidGeometry)
+    )
+      .then((geometry) => {
+        remember(key, geometry);
+        return geometry;
+      })
+      .finally(() => pendingSolids.delete(key));
+    pendingSolids.set(key, job);
+  }
+  return (await job).clone();
 }
