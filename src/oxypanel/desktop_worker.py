@@ -281,6 +281,7 @@ def dispatch(request):
             _required_value(request, "mechanical"),
             _required_value(request, "raster"),
             _required_value(request, "normalize_svg"),
+            request.get("svg_strokes", "refuse"),
         )
     if operation == "apply_import_candidate":
         from .import_candidates import apply

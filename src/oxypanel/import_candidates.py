@@ -71,9 +71,12 @@ def _panels(folder, report):
              'report_path': str(folder / 'report.html')} for p in report['panels']]
 
 
-def prepare(root, updated, source_sha, revision, settings, mechanical, raster, normalize_svg=False):
+def prepare(root, updated, source_sha, revision, settings, mechanical, raster, normalize_svg=False, svg_strokes='refuse'):
     if type(normalize_svg) is not bool:
         raise InputError('Choix de normalisation invalide.', code='schema')
+    # Thick strokes are converted or ignored only while normalizing: the new source then holds surfaces.
+    if svg_strokes != 'refuse' and not normalize_svg:
+        raise InputError('Convertir ou ignorer les traits demande de normaliser le SVG.', code='schema')
     with projects.project_writer(root) as root:
         root, project = projects.load(root)
         _identity(project, updated, source_sha, revision)
@@ -102,7 +105,7 @@ def prepare(root, updated, source_sha, revision, settings, mechanical, raster, n
                     raise InputError('La normalisation concerne un SVG.', code='schema')
                 from .svg_normalization import normalize
                 normalized = temporary / (identifier + '.svg')
-                normalization = normalize(source, normalized, Settings(**target_settings))
+                normalization = normalize(source, normalized, Settings(**target_settings), svg_strokes)
                 selected_source = {'path': 'sources/' + normalized.name, 'sha256': file_digest(normalized),
                                    'original_name': project['source']['original_name'], 'normalization': identifier}
                 source = normalized

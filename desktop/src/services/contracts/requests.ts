@@ -303,6 +303,8 @@ export const RequestContracts = {
     mechanical: MechanicalInput,
     raster: Raster,
     normalize_svg: Schema.Boolean,
+    // Thick strokes while normalizing (svg_normalization.normalize); absent means refuse.
+    svg_strokes: optional(Schema.Literals(['refuse', 'metal', 'ignore'])),
   }),
   apply_import_candidate: request('apply_import_candidate', {
     ...path,

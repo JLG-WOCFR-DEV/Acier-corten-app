@@ -340,3 +340,13 @@ def test_circular_symbol_references_still_refuse(tmp_path):
     source = svg(tmp_path, '<symbol id="loop"><use href="#loop"/></symbol><use href="#loop"/>')
     with pytest.raises(InputError, match='circulaires'):
         read_svg(source, 100, 200)
+
+
+def test_a_line_is_dropped_only_once_its_thick_stroke_is_handled(tmp_path):
+    thick = svg(tmp_path, '<rect width="20" height="200"/><line x1="40" y1="50" x2="90" y2="50" stroke="black" stroke-width="10"/>')
+    assert read_svg(thick, 100, 200, strokes="ignore").area == pytest.approx(4000)
+    assert read_svg(thick, 100, 200, strokes="metal").area == pytest.approx(4500)
+    hairline = svg(tmp_path, '<rect width="20" height="200"/><line x1="40" y1="50" x2="90" y2="50" stroke="black" stroke-width="0.01"/>')
+    for mode in ("refuse", "metal", "ignore"):
+        with pytest.raises(InputError, match="line"):
+            read_svg(hairline, 100, 200, strokes=mode)

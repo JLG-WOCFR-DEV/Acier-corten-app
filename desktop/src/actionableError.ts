@@ -131,6 +131,11 @@ const guidance: Record<string, Guidance> = {
     consequence: 'Aucun nouveau motif accepté.',
     next: 'Réduisez la complexité du dessin.',
   },
+  svg_thick_stroke: {
+    title: 'Traits épais dans le SVG',
+    consequence: 'Le motif n’est pas lu : un trait plus large que la tolérance changerait la découpe.',
+    next: 'Ouvrez « Inspecter le motif », cochez « Normaliser le SVG » et choisissez de convertir les traits en métal ou de les ignorer.',
+  },
   svg_normalization_units: {
     title: 'Dimensions du SVG inconnues',
     consequence: 'La normalisation est arrêtée.',

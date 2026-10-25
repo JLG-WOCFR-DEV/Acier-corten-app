@@ -10,6 +10,7 @@ import {
   finite,
   positive,
   natural,
+  optional,
   record,
 } from './primitives.ts';
 import { Source } from './project.ts';
@@ -43,6 +44,9 @@ const Normalization = record({
   area_difference_mm2: finite,
   roundtrip: Roundtrip,
   recovery: Schema.Literal('original'),
+  // Absent from candidates prepared before thick strokes could be converted or ignored.
+  strokes: optional(Schema.Literals(['refuse', 'metal', 'ignore'])),
+  svg_read: optional(record({ strokes_converted: natural, strokes_ignored: natural, symbols_resolved: natural })),
 });
 export const ImportCandidate = record({
   schema_version: Schema.Literal(1),

@@ -28,7 +28,14 @@ def physical_size(root):
     return result
 
 
-def normalize(source, target, settings):
+STROKE_MODES = ('refuse', 'metal', 'ignore')
+
+
+def normalize(source, target, settings, strokes='refuse'):
+    """`strokes` decides what becomes of strokes wider than the tolerance (svg.read_svg): the
+    normalized SVG holds filled surfaces only, so the choice lives in this record, not in settings."""
+    if strokes not in STROKE_MODES:
+        raise InputError('Choix des traits invalide.', code='schema')
     source, target = Path(source), Path(target)
     if source.stat().st_size > 10 * 1024 * 1024:
         raise InputError('SVG trop volumineux.', code='svg_normalization_limit')
@@ -123,7 +130,8 @@ def normalize(source, target, settings):
     temporary = target.with_suffix('.normalizing.svg')
     try:
         temporary.write_bytes(ET.tostring(canonical, encoding='utf-8'))
-        geometry = read_svg(temporary, settings.width_mm, settings.panel_height_mm, settings.tolerance_mm)
+        geometry, svg_read = read_svg(temporary, settings.width_mm, settings.panel_height_mm, settings.tolerance_mm,
+                                      strokes, return_report=True)
         write_svg(target, geometry, settings.width_mm, settings.panel_height_mm)
         reread = read_svg(target, settings.width_mm, settings.panel_height_mm, settings.tolerance_mm)
         difference = geometry.symmetric_difference(reread).area
@@ -138,4 +146,5 @@ def normalize(source, target, settings):
             'viewport': viewport, 'source_to_project_mm': matrix, 'project_scale': project_scale,
             'preserve_aspect_ratio': align + ' meet', 'css_px_per_inch': 96,
             'removed_unused_defs': removed_defs, 'removed_editor_metadata': removed_editor,
-            'area_difference_mm2': difference, 'roundtrip': comparison, 'recovery': 'original'}
+            'area_difference_mm2': difference, 'roundtrip': comparison, 'recovery': 'original',
+            'strokes': strokes, 'svg_read': svg_read}

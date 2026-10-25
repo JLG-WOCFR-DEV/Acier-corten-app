@@ -466,16 +466,17 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *, 
             report["symbols_resolved"] += 1
         norm = float(np.linalg.norm(matrix[:2,:2],2))
         # Strokes are judged on the drawn shapes, where inheritance is resolved.
-        stroke_width = 0
+        stroke_width, handled = 0, False
         if tag not in ("svg","g","use","symbol") and style.get("stroke","none") != "none":
             # A hairline outline (common in exports) does not change the cut beyond the tolerance.
             visible = opacity(style.get("stroke-opacity",1)) != 0
             width = length(style.get("stroke-width",1)) if visible else 0
             if width * norm > tolerance_mm:
                 if strokes == "refuse":
-                    raise InputError("Convertir les traits graphiques en surfaces avant import.")
+                    raise InputError("Convertir les traits graphiques en surfaces avant import.", code="svg_thick_stroke")
                 if not math.isfinite(width):
                     raise InputError("Épaisseur de trait non finie.")
+                handled = True
                 if strokes == "ignore":
                     report["strokes_ignored"] += 1
                 else:
@@ -501,7 +502,9 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *, 
                 walk(child,matrix,style,using,viewport_size,clip)
             return
         kind = tone(style.get("fill","black"), style.get("color","black"))
-        if kind is not None and not (stroke_width and tag == "line"):
+        # A line has no area: once its thick stroke is converted or ignored there is nothing to fill.
+        # Otherwise it stays refused like before, so a forgotten hairline is never dropped silently.
+        if kind is not None and not (handled and tag == "line"):
             region = apply(shape(el,tolerance_mm/norm,style.get("fill-rule","nonzero")),matrix)
             if not region.is_valid:
                 raise InputError("Surface invalide après transformation.")

@@ -131,6 +131,35 @@ def test_explicit_normalization_keeps_original_and_restores_unanalyzed_source(tm
     assert len(redone['project']['source_versions']) == 2
 
 
+# A 20 mm solid bar and a 10 mm black stroke 140 mm long with butt caps, on a 200 × 100 mm plate.
+THICK_STROKE = ('<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="100mm" viewBox="0 0 200 100">'
+                '<rect width="20" height="100"/>'
+                '<line x1="40" y1="50" x2="180" y2="50" stroke="black" stroke-width="10"/></svg>')
+
+
+@pytest.mark.parametrize('strokes,area,counts', [('metal', 3400, (1, 0)), ('ignore', 2000, (0, 1))])
+def test_thick_strokes_are_converted_or_ignored_only_while_normalizing(tmp_path, strokes, area, counts):
+    source = tmp_path / 'stroked.svg'
+    source.write_text(THICK_STROKE)
+    root = tmp_path / 'project'
+    current = projects.new_project(root, source, {'panel_width_mm': 200, 'panel_height_mm': 100})
+    p = current['project']
+    args = (root, p['updated_utc'], p['source']['sha256'], p['active_revision'], p['settings'], p['mechanical'], p['raster'])
+    with pytest.raises(InputError) as refused:
+        prepare(*args, True)
+    assert refused.value.code == 'svg_thick_stroke'
+    with pytest.raises(InputError, match='normaliser'):
+        prepare(*args, False, strokes)
+    prepared = prepare(*args, True, strokes)
+    assert prepared['normalization']['strokes'] == strokes
+    read = prepared['normalization']['svg_read']
+    assert (read['strokes_converted'], read['strokes_ignored']) == counts
+    assert sum(panel['metrics']['metal_area_mm2'] for panel in prepared['after_panels']) == pytest.approx(area, rel=1e-6)
+    # The normalized source holds surfaces only: it reads alike without any stroke choice.
+    normalized = root / 'import-candidates' / prepared['id'] / (prepared['id'] + '.svg')
+    assert 'stroke-width' not in normalized.read_text()
+
+
 @pytest.mark.parametrize('width,height', [('200px', '100px'), ('200', '100'), ('100%', '50%'), ('', '')])
 def test_ambiguous_svg_units_are_refused_without_candidate(tmp_path, width, height):
     source = tmp_path / 'ambiguous.svg'

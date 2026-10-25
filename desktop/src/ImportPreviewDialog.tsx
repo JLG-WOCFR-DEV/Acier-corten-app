@@ -11,6 +11,7 @@ import './importPreview.css';
 import FindingMarkers from './FindingMarkers';
 import { cuttingFindingTitle } from './cuttingPrompt';
 import { findingMessage } from './journeyMessages';
+import { svgReadSummary, svgStrokeChoices, type SvgStrokes } from './svgStrokes';
 
 type Data = Record<string, any>;
 export default function ImportPreviewDialog({
@@ -53,6 +54,7 @@ export default function ImportPreviewDialog({
   const [layer, setLayer] = useState<'source_svg' | 'mask_svg' | 'contours_svg'>('contours_svg');
   const [zoom, setZoom] = useState(1);
   const [normalizeSvg, setNormalizeSvg] = useState(false);
+  const [svgStrokes, setSvgStrokes] = useState<SvgStrokes>('refuse');
   const [prepared, setPrepared] = useState<{ key: string; value: Data } | null>(null);
   const [comparison, setComparison] = useState<'before' | 'after'>('after');
   const [selectedFinding, setSelectedFinding] = useState<Data | null>(null);
@@ -75,7 +77,8 @@ export default function ImportPreviewDialog({
     config.mechanical,
   ]);
   const identity = exactPreviewJson([base, payload]);
-  const candidateKey = exactPreviewJson([base, config.settings, config.raster, normalizeSvg]);
+  const strokes = normalizeSvg ? svgStrokes : 'refuse';
+  const candidateKey = exactPreviewJson([base, config.settings, config.raster, normalizeSvg, strokes]);
   const candidateCurrent = useRef(candidateKey);
   candidateCurrent.current = candidateKey;
   const candidate = prepared?.key === candidateKey ? prepared.value : null;
@@ -153,6 +156,7 @@ export default function ImportPreviewDialog({
       mechanical: config.mechanical,
       raster: config.raster,
       normalize_svg: normalizeSvg,
+      svg_strokes: strokes,
     });
     if (!value || candidateCurrent.current !== key) return;
     if (
@@ -238,6 +242,9 @@ export default function ImportPreviewDialog({
               <IconButton icon="frame" label="Recentrer la comparaison" onClick={() => setZoom(1)} />
             </div>
           </div>
+          {candidate && svgReadSummary(candidate.normalization?.svg_read) && (
+            <p className="helper">Normalisation : {svgReadSummary(candidate.normalization?.svg_read)}.</p>
+          )}
           {candidate && (
             <div role="group" aria-label="Avant et après" className="panel-tabs">
               {(['before', 'after'] as const).map((v) => (
@@ -362,6 +369,26 @@ export default function ImportPreviewDialog({
               Normaliser le SVG
             </label>
             <p className="helper">Dimensions physiques requises. L’original reste conservé.</p>
+            <label>
+              Traits plus épais que la tolérance
+              <select
+                value={svgStrokes}
+                disabled={!normalizeSvg}
+                onChange={(e) => setSvgStrokes(e.target.value as SvgStrokes)}
+              >
+                {svgStrokeChoices.map((choice) => (
+                  <option key={choice.value} value={choice.value}>
+                    {choice.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {issue?.code === 'svg_thick_stroke' && (
+              <p className="helper">
+                Ce SVG contient des traits épais : cochez « Normaliser le SVG », choisissez « Convertir en métal » ou «
+                Ignorer », puis contrôlez tous les panneaux.
+              </p>
+            )}
           </fieldset>
         )}
       </div>
