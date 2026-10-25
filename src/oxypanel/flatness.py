@@ -190,6 +190,10 @@ def cantilevers(geometry, thickness_mm, force_N, yield_MPa, width_mm, below_mm, 
         length = _length(part)
         if length < width_mm or part.area / length < 1:
             continue  # convex corners and arc slivers
+        # A part farther than CONTACT_MM from the core has no contact: its polygonal buffer lies
+        # inside the true one. Skips buffering a whole perforated panel when the core is empty.
+        if not shapely.dwithin(part, core, CONTACT_MM):
+            continue
         contacts = polygons(part.buffer(CONTACT_MM).intersection(core))
         if len(contacts) != 1:
             continue  # held on two sides: a bridge, not a cantilever
@@ -285,6 +289,11 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
         yield_source = "provisional_default"
     yield_MPa = o["yield_MPa"]
     yield_text = material.yield_strength_source if yield_source == "project_material" else YIELD_SOURCES[yield_source]
+    if openings is None:
+        from .geometry import Openings
+        # The cantilever opening runs in a thread while the raster and sections are measured.
+        openings = Openings(geometry)
+        openings.prefetch(o["cantilever_width_mm"] / 2)
     dx, dy, nx, ny = _grid(width, height, o["window_mm"])
     mask = metal_mask(geometry, dx, dy, nx, ny)
     size = max(1, round(o["window_mm"] / max(dx, dy)))
