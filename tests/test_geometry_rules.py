@@ -80,14 +80,13 @@ def test_small_cutout_is_measured_by_its_inscribed_width_not_its_envelope():
         assert row['evidence']['inscribed_width_mm'] == pytest.approx(2, abs=.05)
 
 
-def test_dense_pattern_is_analyzed_within_budget():
-    # The audit measured 113 s for 3 200 holes with pairwise comparisons.
+def test_dense_pattern_groups_its_close_cuts_in_one_zone():
+    # Its timing (the audit measured 113 s with pairwise comparisons) is guarded alone by
+    # test_performance_budgets.py::test_full_analysis_budget, not under a parallel run.
     holes = [Point(20 + 14.5 * x, 20 + 14.5 * y).buffer(5) for x in range(60) for y in range(50)]
     geometry = PLATE.difference(unary_union(holes))
     assert len(geometry.interiors) == 3000
-    started = time.perf_counter()
     result = analyze(geometry, Settings())
-    assert time.perf_counter() - started < 20
     gaps = [f for f in result['findings'] if f['code'] == 'CLOSE_CUTS']
     # 59 x 50 horizontal + 60 x 49 vertical neighbours, all 4.5 mm apart, in one zone.
     assert len(gaps) == 1 and gaps[0]['evidence']['count'] == 59 * 50 + 60 * 49
