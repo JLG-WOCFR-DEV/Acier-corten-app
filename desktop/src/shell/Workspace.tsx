@@ -1,11 +1,12 @@
-import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from 'react';
+import { lazy, Suspense, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import type { ViewData } from '../plateGeometry';
 import DossierView from '../views/DossierView';
-import VariantsView from '../views/VariantsView';
 import { WorkbenchPreview } from '../views/WorkbenchPreview';
 import type { Data } from '../workbench/types';
 import { InspectionPanel } from './InspectionPanel';
 import type { Workbench } from './workbench';
+// The thickness study is opened on purpose from its own mode: kept out of the main bundle.
+const VariantsView = lazy(() => import('../views/VariantsView'));
 
 type PaneRole = 'parameters' | 'inspection';
 
@@ -136,22 +137,24 @@ export function Workspace({
           busy={busy}
         />
       ) : mode === 'variants' ? (
-        <VariantsView
-          key={data.path}
-          configurationReady={usable}
-          unsaved={unsaved}
-          path={data.path}
-          panel={panel}
-          solver={solver}
-          setSolver={setSolver}
-          mechanical={mechanics}
-          studies={data.variant_studies ?? []}
-          previewComparisons={data.preview_variant_comparisons}
-          previewViews={data.preview_variant_views}
-          native={native}
-          busy={busy}
-          perform={perform}
-        />
+        <Suspense fallback={<p role="status">Chargement de l’étude des épaisseurs…</p>}>
+          <VariantsView
+            key={data.path}
+            configurationReady={usable}
+            unsaved={unsaved}
+            path={data.path}
+            panel={panel}
+            solver={solver}
+            setSolver={setSolver}
+            mechanical={mechanics}
+            studies={data.variant_studies ?? []}
+            previewComparisons={data.preview_variant_comparisons}
+            previewViews={data.preview_variant_views}
+            native={native}
+            busy={busy}
+            perform={perform}
+          />
+        </Suspense>
       ) : (
         <>
           {!shortWindow && parameters}

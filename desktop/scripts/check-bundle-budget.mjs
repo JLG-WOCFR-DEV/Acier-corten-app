@@ -9,12 +9,15 @@ import {fileURLToPath} from 'node:url';
 // 18 October: splitting App into hooks and shell components adds about 10 KiB to main, the prop and
 // field names that minification keeps; the shared React chunk is now named after sheet instead of
 // motifProperties, with the same content. The total budget is unchanged.
+// 25 October: `sheet` was the code shared by main and the shadcn probe page (React, base-ui, effect),
+// not the sheet view. The probe left the production build, so the startup libraries are now the named
+// `vendor` chunk with the former sheet budget; React joined it from jsx-runtime. Rarely opened dialogs
+// and the thickness study load on demand, which leaves main about 70 KiB under its budget.
 const budgets = [
   ['main', 530],
   ['three', 600],
   ['metalRendering', 20],
-  ['sheet', 500],
-  ['jsx-runtime', 20],
+  ['vendor', 500],
   ['WorkshopBending', 70],
   ['Plate3D', 40],
 ];

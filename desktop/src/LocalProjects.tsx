@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import './localProjects.css';
-import ProjectResultsComparison from './ProjectResultsComparison';
+// Shown only once two projects are selected: kept out of the main bundle.
+const ProjectResultsComparison = lazy(() => import('./ProjectResultsComparison'));
 
 type Fields = Record<string, string | number | boolean | number[] | null>;
 export type Draft = {
@@ -249,12 +250,14 @@ export default function LocalProjects({
         </div>
       )}
       {chosen.length === 2 && perform && (
-        <ProjectResultsComparison
-          key={JSON.stringify(chosen.map((row) => [row.path, row.summary?.updated_utc]))}
-          paths={chosen.map((row) => row.path)}
-          busy={busy}
-          perform={perform}
-        />
+        <Suspense fallback={<p role="status">Chargement de la comparaison des résultats…</p>}>
+          <ProjectResultsComparison
+            key={JSON.stringify(chosen.map((row) => [row.path, row.summary?.updated_utc]))}
+            paths={chosen.map((row) => row.path)}
+            busy={busy}
+            perform={perform}
+          />
+        </Suspense>
       )}
     </section>
   );

@@ -180,3 +180,12 @@ export function launchSummary(input: LaunchSummaryInput): string {
   if (input.unsaved) return `Valeurs affichées non enregistrées. Elles ne sont pas envoyées. ${body}`;
   return body;
 }
+
+/** Same prefix as DEFAULT_GRADE_NOTE in projects.py, written on the yield source of every new project. */
+export const DEFAULT_GRADE_NOTE = 'Nuance proposée par défaut, à confirmer avec Oxymax';
+
+/** Says that the material is the grade proposed at creation, while its cited source is still the default one. */
+export function proposedGradeNotice(material: { yield_strength_source?: string | null }): string | null {
+  if (!material.yield_strength_source?.startsWith(DEFAULT_GRADE_NOTE)) return null;
+  return 'Nuance et limite élastique proposées par défaut à la création du projet (norme EN 10025-5) : à confirmer avec Oxymax et par le certificat matière de la tôle. Modifiables ici.';
+}

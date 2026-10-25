@@ -13,7 +13,7 @@ import uuid
 from .cli import process
 from .mechanical_case import (MechanicalCase, Material, Loads, MeshSettings, Resources,
                               read_json, write_json, file_digest, digest, strict, number,
-                              copy_atomic, schema_of, require_keys, case_identity, validate_aster_postprocessing)
+                              copy_atomic, schema_of, require_keys, case_identity, validate_aster_postprocessing, grade_yield)
 from .mechanical import run_case, run_study, manifest
 from .model import Settings, InputError, FutureSchema
 
@@ -314,6 +314,22 @@ def pending_notice(root):
     return 'Une écriture en attente est illisible. Le projet ouvert est conservé.'
 
 
+DEFAULT_GRADE = 'S355J2W'
+DEFAULT_GRADE_NOTE = 'Nuance proposée par défaut, à confirmer avec Oxymax'
+
+
+def default_material(thickness_mm, density_kg_m3):
+    """Matière d'un nouveau projet : S355J2W et sa limite normative à cette épaisseur, citée et
+    provisoire. Hors des plages de la norme, l'acier générique sans limite élastique."""
+    strength = grade_yield(DEFAULT_GRADE, thickness_mm)
+    if strength is None:
+        return asdict(Material(density_kg_m3=density_kg_m3))
+    strength.pop('grade')
+    strength['yield_strength_source'] = f"{DEFAULT_GRADE_NOTE}. {strength['yield_strength_source']}"
+    return asdict(Material(name=f'{DEFAULT_GRADE} ({DEFAULT_GRADE_NOTE[0].lower()}{DEFAULT_GRADE_NOTE[1:]})', density_kg_m3=density_kg_m3,
+                           **strength))
+
+
 def new_project(folder, source, settings=None, *, catalog_origin=None, source_provenance=None):
     root=Path(folder).resolve();source=Path(source).resolve()
     if not source.is_file() or source.suffix.lower() not in ('.svg','.dxf','.png','.jpg','.jpeg'):
@@ -326,7 +342,7 @@ def new_project(folder, source, settings=None, *, catalog_origin=None, source_pr
              'source':{'path':str(target.relative_to(root)),'original_name':source.name,'sha256':file_digest(target)},
              'settings':asdict(config),'raster':{'threshold':128,'invert':False},
              'mechanical':{'support':'clamped_perimeter','loads':asdict(Loads(1e-5)),
-                           'material':asdict(Material(density_kg_m3=config.density_kg_m3)),'mesh':MeshSettings(size_mm=50).to_dict(),'resources':asdict(Resources())},
+                           'material':default_material(config.thickness_mm,config.density_kg_m3),'mesh':MeshSettings(size_mm=50).to_dict(),'resources':asdict(Resources())},
              'revisions':[],'history':[],'active_revision':None,'dirty':True}
     if catalog_origin is not None:
         project['source']['catalog'] = catalog_origin

@@ -179,3 +179,35 @@ def test_worker_cancellation_preserves_project(tmp_path):
     assert snapshot['runs'][0]['execution_status']=='cancelled'
     assert snapshot['runs'][0]['numerical_status']!='satisfactory'
     assert Path(snapshot['runs'][0]['report_path']).is_file()
+
+
+def test_new_project_proposes_s355j2w_with_its_cited_provisional_yield(tmp_path):
+    material=projects.new_project(tmp_path/'p',source(tmp_path),{'thickness_mm':3})['project']['mechanical']['material']
+    assert material['name']=='S355J2W (nuance proposée par défaut, à confirmer avec Oxymax)'
+    assert (material['yield_strength_MPa'],material['yield_thickness_min_mm'],material['yield_thickness_max_mm'])==(355,0.5,16)
+    assert material['yield_strength_source'].startswith('Nuance proposée par défaut, à confirmer avec Oxymax. EN 10025-5:2019, S355J2W')
+    assert 'certificat' in material['yield_strength_source'] and material['qualification']=='experimental'
+    # The Matière form recognises the proposed grade by this prefix.
+    form=Path(__file__).resolve().parents[1]/'desktop'/'src'/'configurationForm.ts'
+    assert f"DEFAULT_GRADE_NOTE = '{projects.DEFAULT_GRADE_NOTE}'" in form.read_text()
+    thick=projects.new_project(tmp_path/'q',source(tmp_path),{'thickness_mm':20})['project']['mechanical']['material']
+    assert (thick['yield_strength_MPa'],thick['yield_thickness_min_mm'],thick['yield_thickness_max_mm'])==(345,16,40)
+
+
+def test_new_project_beyond_the_standard_bands_keeps_the_generic_material(tmp_path):
+    material=projects.new_project(tmp_path/'p',source(tmp_path),{'thickness_mm':120})['project']['mechanical']['material']
+    assert material['name']=='Acier élastique générique expérimental' and material['yield_strength_MPa'] is None
+
+
+def test_an_existing_project_keeps_its_material_without_yield(tmp_path):
+    # Projects saved before the default grade keep the generic material: no silent migration.
+    from dataclasses import asdict
+    from oxypanel.mechanical_case import Material
+    root=tmp_path/'p';state=projects.new_project(root,source(tmp_path))['project']
+    legacy={**state['mechanical'],'material':asdict(Material())}
+    projects.configure(root,state['settings'],legacy,state['raster'])
+    for _ in range(2):
+        state=projects.snapshot(root)['project']
+        assert state['mechanical']['material']==asdict(Material())
+        projects.configure(root,{**state['settings'],'gap_mm':state['settings']['gap_mm']+1},state['mechanical'],state['raster'])
+    assert read_json(root/'project.json')['mechanical']['material']==asdict(Material())

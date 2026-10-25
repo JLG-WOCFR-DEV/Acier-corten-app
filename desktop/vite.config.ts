@@ -3,19 +3,25 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import {fileURLToPath} from 'node:url';
 
+// Libraries the shell needs at startup. Without a named group they would merge into `main`.
+const startupLibraries = /[\\/]node_modules[\\/](?:react|react-dom|scheduler|use-sync-external-store|@base-ui|@floating-ui|effect|cn|class-variance-authority|clsx|tailwind-merge)[\\/]/;
+
+function chunkName(id: string) {
+  // three is shared by several lazy views; a named chunk keeps its budget stable.
+  if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'three';
+  if (startupLibraries.test(id)) return 'vendor';
+  return null;
+}
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {alias: {'@': fileURLToPath(new URL('./src', import.meta.url))}},
   build: {
     rollupOptions: {
-      input: {
-        main: fileURLToPath(new URL('./index.html', import.meta.url)),
-        probe: fileURLToPath(new URL('./probe.html', import.meta.url)),
-      },
-      output: {
-        // three is shared by several lazy views; a named chunk keeps its budget stable.
-        codeSplitting: {groups: [{name: (id: string) => (/[\\/]node_modules[\\/]three[\\/]/.test(id) ? 'three' : null)}]},
-      },
+      // The shadcn probe page (probe.html) is a development fixture: `npm run dev` still serves it,
+      // the production build leaves it out.
+      input: {main: fileURLToPath(new URL('./index.html', import.meta.url))},
+      output: {codeSplitting: {groups: [{name: chunkName}]}},
     },
   },
   server: {port: 5173, strictPort: true, host: '127.0.0.1'},
