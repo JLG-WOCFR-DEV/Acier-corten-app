@@ -2,7 +2,7 @@ import math
 import ezdxf
 import numpy as np
 from ezdxf import path as dxfpath
-from shapely import affinity
+from shapely import affinity, make_valid
 from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
 from .geometry import rings_to_region, polygons
@@ -196,13 +196,16 @@ def dxf_arcs(path):
 
 
 def compare(original, reread, tolerance_mm):
-    difference = original.symmetric_difference(reread).area
+    # A true arc can cross a nearby contour on reread: such a file is not faithful and GEOS cannot
+    # overlay it, so the area gap is measured on the repaired shape and the comparison fails.
+    valid = reread.is_valid
+    difference = original.symmetric_difference(reread if valid else make_valid(reread)).area
     hausdorff = original.boundary.hausdorff_distance(reread.boundary)
     def topology(g):
         return (len(polygons(g)),sum(len(p.interiors) for p in polygons(g)))
     # DXF export is polygonal, so differences should be at serialization precision.
     area_limit = max(1e-7, original.boundary.length*tolerance_mm)
-    ok = topology(original) == topology(reread) and hausdorff <= tolerance_mm and difference <= area_limit
+    ok = valid and topology(original) == topology(reread) and hausdorff <= tolerance_mm and difference <= area_limit
     return {"passed":bool(ok),"symmetric_difference_mm2":difference,
         "boundary_deviation_mm":hausdorff,"tolerance_mm":tolerance_mm,
         "topology_before":topology(original),"topology_after":topology(reread)}

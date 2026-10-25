@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 
 import pytest
-from shapely.errors import GEOSException
 
 from oxypanel.cli import process
 from oxypanel.dxf import compare, read_dxf
@@ -15,12 +14,12 @@ SNAPSHOT = Path(__file__).parent / "corpus/dxf/entities.json"
 CASES = cases()
 
 
-@pytest.mark.parametrize("entry", [
-    pytest.param(entry, marks=pytest.mark.xfail(strict=True, raises=GEOSException, reason=(
-        "X1.06: atelier-frondes raw arc reread raises GEOS TopologyException in dxf.compare; "
-        "the CLI retries finer arcs. Product code is outside this test-only lot."
-    ))) if entry["id"] == "atelier-frondes" else entry for entry in CASES
-], ids=lambda entry: entry["id"])
+# One raw arc of Frondes crosses a nearby contour on reread: the comparison refuses that file, without
+# a GEOS exception, and the CLI writes finer arcs instead (last test).
+RAW_ARCS_REFUSED = {"atelier-frondes": [1]}
+
+
+@pytest.mark.parametrize("entry", CASES, ids=lambda entry: entry["id"])
 def test_catalogue_and_demo_roundtrip_with_stable_entity_counts(tmp_path, entry):
     expected = json.loads(SNAPSHOT.read_text())["entries"][entry["id"]]
     settings, panels = panels_for(entry)
@@ -30,6 +29,9 @@ def test_catalogue_and_demo_roundtrip_with_stable_entity_counts(tmp_path, entry)
         actual = export_panel(path, panel, settings)
         assert actual == counts
         comparison = compare(panel, read_dxf(path, settings.panel_height_mm, settings.tolerance_mm), settings.tolerance_mm)
+        if index in RAW_ARCS_REFUSED.get(entry["id"], []):
+            assert not comparison["passed"], comparison
+            continue
         assert comparison["passed"], comparison
         assert comparison["boundary_deviation_mm"] <= settings.tolerance_mm
 
