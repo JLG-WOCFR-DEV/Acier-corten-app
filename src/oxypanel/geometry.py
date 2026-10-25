@@ -1,4 +1,13 @@
+from collections import OrderedDict
+from concurrent.futures import Future, ThreadPoolExecutor
+import copy
+from dataclasses import asdict
+import hashlib
+import json
 import math
+import os
+import threading
+
 import numpy as np
 import shapely
 from shapely import STRtree
@@ -14,6 +23,111 @@ def polygons(geometry):
     if isinstance(geometry, (MultiPolygon, GeometryCollection)):
         return [p for g in geometry.geoms for p in polygons(g)]
     return []
+
+
+def _groups(pairs, count):
+    """Connected groups of `count` items linked by `pairs` (i, j), each listed in index order, by first member."""
+    parent = list(range(count))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for i, j in pairs:
+        parent[root(int(i))] = root(int(j))
+    grouped = {}
+    for i in range(count):
+        grouped.setdefault(root(i), []).append(i)
+    return list(grouped.values())
+
+
+# GEOS releases the GIL: independent buffers run side by side in threads.
+WORKERS = min(8, os.cpu_count() or 1)
+
+
+def _buffers(geometries, distance):
+    """Geometry.buffer(distance) of each geometry (16 segments per quarter circle, not shapely.buffer's 8), in threads."""
+    geometries = np.asarray(geometries, dtype=object)
+    if len(geometries) < 2:
+        return shapely.buffer(geometries, distance, quad_segs=16)
+    chunks = np.array_split(geometries, min(len(geometries), 4 * WORKERS))
+    with ThreadPoolExecutor(WORKERS) as pool:
+        return np.concatenate(list(pool.map(lambda chunk: shapely.buffer(chunk, distance, quad_segs=16), chunks)))
+
+
+def dilate(geometry, radius):
+    """Polygons of geometry.buffer(radius), the same vertex for vertex, without one buffer of the whole.
+
+    Components further apart than 2 × radius stay apart once dilated: each group of
+    components that may meet is buffered on its own, and the results are already
+    disjoint, so nothing is merged. Only their order differs from GEOS's."""
+    parts = np.array(polygons(geometry), dtype=object)
+    if not len(parts):
+        return []
+    reach = 2 * radius * 1.01
+    x0, y0, x1, y1 = shapely.bounds(parts).T
+    i, j = STRtree(parts).query(shapely.box(x0 - reach, y0 - reach, x1 + reach, y1 + reach))
+    i, j = i[i < j], j[i < j]
+    # The larger of each pair is prepared, so a frame with thousands of vertices is indexed once.
+    sizes = shapely.get_num_coordinates(parts)
+    larger = sizes[i] >= sizes[j]
+    shapely.prepare(parts)
+    near = shapely.dwithin(parts[np.where(larger, i, j)], parts[np.where(larger, j, i)], reach)
+    groups = [parts[g[0]] if len(g) == 1 else MultiPolygon(list(parts[g]))
+              for g in _groups(zip(i[near], j[near]), len(parts))]
+    dilated = _buffers(groups, radius)
+    if _reduced_precision(dilated):
+        # GEOS retried a group on a coarser grid; the whole buffer would have been retried on its own grid.
+        return polygons(geometry.buffer(radius))
+    return [p for g in dilated for p in polygons(g)]
+
+
+def _reduced_precision(geometries):
+    """True when one result has every coordinate on a 10⁻ᵏ mm grid: GEOS's fallback after a robustness failure."""
+    xy, owner = shapely.get_coordinates(geometries, return_index=True)
+    for k in range(12, -1, -1):
+        scale = 10.0 ** k
+        off = np.floor(xy * scale + 0.5) / scale != xy
+        if np.any(np.bincount(owner, off.any(axis=1), len(geometries)) == 0):
+            return True
+    return False
+
+
+class Openings:
+    """Erosions and morphological openings of one geometry, each radius computed once.
+
+    `prefetch` starts a radius in a background thread: GEOS releases the GIL, so a
+    long erosion runs while the rest of the analysis goes on."""
+
+    def __init__(self, geometry):
+        self.geometry = geometry
+        self._lock = threading.Lock()
+        self._results = {}
+
+    def _once(self, key, compute):
+        with self._lock:
+            future, owner = self._results.get(key), False
+            if future is None:
+                future = self._results[key] = Future()
+                owner = True
+        if owner:
+            try:
+                future.set_result(compute())
+            except BaseException as error:
+                future.set_exception(error)
+        return future.result()
+
+    def core(self, radius):
+        """geometry.buffer(-radius)."""
+        return self._once(("core", radius), lambda: self.geometry.buffer(-radius))
+
+    def opened(self, radius):
+        """Polygons of geometry.buffer(-radius).buffer(radius), see dilate."""
+        return self._once(("opened", radius), lambda: dilate(self.core(radius), radius))
+
+    def prefetch(self, radius):
+        threading.Thread(target=self.opened, args=(radius,), daemon=True).start()
 
 
 def rings_to_region(rings, rule="evenodd"):
@@ -217,14 +331,28 @@ def _length(polygon):
     return max(math.dist(rect[k], rect[k+1]) for k in range(min(4, len(rect)-1)))
 
 
-def _metal_residue(parts, core, radius):
-    """Métal absent de l'ouverture morphologique, calculé contour par contour.
+def _disjoint_union(shapes, disjoint=False):
+    """unary_union(shapes), without overlaying shapes known (`disjoint`) or found not to overlap.
 
-    Équivaut à geometry.difference(core.buffer(radius)) sans superposer deux
+    Interiors that do not overlap (shared points allowed) already form a valid MultiPolygon. A shape
+    strictly inside another adds nothing to the union and is left out first."""
+    if not disjoint and len(shapes) > 1:
+        i, j = STRtree(shapes).query(shapes, predicate="contains_properly")
+        inner = set(j[i != j].tolist())
+        shapes = [shape for k, shape in enumerate(shapes) if k not in inner]
+        i, j = STRtree(shapes).query(shapes, predicate="contains")
+        disjoint = not np.any(i != j)
+    return MultiPolygon(shapes) if disjoint else unary_union(shapes)
+
+
+def _metal_residue(parts, opened, valid=False):
+    """Métal absent de l'ouverture morphologique (ses polygones `opened`), calculé contour par contour.
+
+    Équivaut à geometry.difference(ouverture) sans superposer deux
     polygones à des milliers de trous : chaque trou de l'ouverture n'est
-    comparé qu'aux trous du métal qu'il recouvre.
+    comparé qu'aux trous du métal qu'il recouvre. Les trous d'une géométrie
+    `valid` sont disjoints : ils ne sont pas réunis.
     """
-    opened = polygons(core.buffer(radius))
     owners = STRtree(parts).query([o.representative_point() for o in opened], predicate="intersects") if opened else np.empty((2, 0))
     owned, seen = [[] for _ in parts], set()
     for o, p in owners.T:
@@ -242,9 +370,11 @@ def _metal_residue(parts, core, radius):
             # rentrants : l'ouverture ne laisse que des éclats d'arrondi.
             if enclosed and len(near) == 1 and _convex(holes[near[0]]):
                 return Polygon()
-            return region.difference(unary_union([holes[i] for i in near])) if len(near) else region
+            return region.difference(_disjoint_union([holes[i] for i in near], valid)) if len(near) else region
 
-        pieces.append(minus_holes(Polygon(part.exterior).difference(unary_union([Polygon(o.exterior) for o in mine]))))
+        # Composantes disjointes de l'ouverture : leurs contours extérieurs ne se chevauchent que par emboîtement.
+        filled = _disjoint_union([Polygon(o.exterior) for o in mine])
+        pieces.append(minus_holes(Polygon(part.exterior).difference(filled)))
         pieces.extend(minus_holes(Polygon(r), True) for o in mine for r in o.interiors)
     # Morceaux disjoints : chaque composante du reliquat tient dans un seul.
     return pieces
@@ -283,14 +413,16 @@ def _close_cuts(part, bridge, border):
     pairs = tree.query(rings, predicate="dwithin", distance=bridge["threshold_mm"])
     for i, j in sorted((int(i), int(j)) for i, j in pairs.T if i < j):
         near.setdefault(i, []).append((rings[j], "autre découpe", bridge))
-    out = []
-    for i in sorted(near):
-        for boundary, label, rule in near[i]:
-            d = rings[i].distance(boundary)
-            if d < rule["threshold_mm"]:
-                a, b = nearest_points(rings[i], boundary)
-                out.append((label, rule, d, ((a.x+b.x)/2, (a.y+b.y)/2)))
-    return out
+    candidates = [(i, *entry) for i in sorted(near) for entry in near[i]]
+    # Distances et plus courts segments de toutes les paires d'un coup, comme distance et nearest_points.
+    mine = np.array([rings[i] for i, *_ in candidates], dtype=object)
+    other = np.array([boundary for _, boundary, _, _ in candidates], dtype=object)
+    gaps = shapely.distance(mine, other)
+    close = gaps < np.array([rule["threshold_mm"] for *_, rule in candidates])
+    ends = shapely.get_coordinates(shapely.shortest_line(mine[close], other[close])).reshape(-1, 2, 2)
+    middles = ((ends[:, 0] + ends[:, 1]) / 2).tolist()
+    kept = [(label, rule, d) for (_, _, label, rule), d, keep in zip(candidates, gaps.tolist(), close) if keep]
+    return [(label, rule, d, tuple(middle)) for (label, rule, d), middle in zip(kept, middles)]
 
 
 # Au-delà, les zones les moins serrées d'un même code sont résumées en un constat.
@@ -317,19 +449,7 @@ def _close_cut_findings(gaps):
             continue
         points = shapely.points([gaps[k][3] for k in members])
         near = STRtree(points).query(points, predicate="dwithin", distance=2 * gaps[members[0]][1]["threshold_mm"])
-        parent = list(range(len(members)))
-
-        def root(i):
-            while parent[i] != i:
-                parent[i] = parent[parent[i]]
-                i = parent[i]
-            return i
-        for i, j in near.T:
-            parent[root(int(i))] = root(int(j))
-        grouped = {}
-        for i, k in enumerate(members):
-            grouped.setdefault(root(i), []).append(k)
-        zones.extend(grouped.values())
+        zones.extend([members[i] for i in group] for group in _groups(near.T, len(members)))
     tightest = {id(zone): min(zone, key=lambda k: gaps[k][2]) for zone in zones}
     ranked = sorted(zones, key=lambda zone: gaps[tightest[id(zone)]][2])
     kept, rest = ranked[:MAX_FINDINGS_PER_CODE], ranked[MAX_FINDINGS_PER_CODE:]
@@ -371,10 +491,40 @@ def _blunt_convex(polygon, minimum_angle_deg=60):
     return bool(np.all(cosine <= math.cos(math.radians(minimum_angle_deg))))
 
 
-def _cutout_findings(hole, rule):
-    """Érosion de l'ouverture de la moitié de l'ouverture minimale."""
+def _blunt_convex_all(holes, minimum_angle_deg=60):
+    """_blunt_convex de chaque ouverture, en une passe sur tous les sommets."""
+    holes = np.asarray(holes, dtype=object)
+    area = shapely.area(holes)
+    convex = shapely.area(shapely.convex_hull(holes)) - area <= 1e-9 * area
+    xy, ring = shapely.get_coordinates(shapely.get_exterior_ring(holes), return_index=True)
+    # Sans le point de fermeture ; voisins pris en boucle sur chaque contour, comme np.roll.
+    closing = np.r_[ring[1:] != ring[:-1], True]
+    xy, ring = xy[~closing], ring[~closing]
+    _, first, count = np.unique(ring, return_index=True, return_counts=True)
+    start, size = np.repeat(first, count), np.repeat(count, count)
+    position = np.arange(len(xy)) - start
+    before = xy[start + (position - 1) % size] - xy
+    after = xy[start + (position + 1) % size] - xy
+    with np.errstate(divide="ignore", invalid="ignore"):
+        cosine = (before * after).sum(axis=1) / (np.linalg.norm(before, axis=1) * np.linalg.norm(after, axis=1))
+    sharp = np.bincount(ring, ~(cosine <= math.cos(math.radians(minimum_angle_deg))), len(holes)) > 0
+    return convex & ~sharp
+
+
+def _all_cutout_findings(holes, rule):
+    """_cutout_findings de chaque ouverture, dans l'ordre. Les érosions sont calculées ensemble ;
+    une ouverture convexe émoussée qui garde un seul lobe n'a pas de constat."""
+    if not holes:
+        return []
+    cores = _buffers(holes, -rule["threshold_mm"] / 2)
+    plain = ~shapely.is_empty(cores) & (shapely.get_num_geometries(cores) == 1) & _blunt_convex_all(holes)
+    return [row for hole, core, skip in zip(holes, cores, plain) if not skip for row in _cutout_findings(hole, rule, core)]
+
+
+def _cutout_findings(hole, rule, core=None):
+    """Érosion de l'ouverture de la moitié de l'ouverture minimale (`core`, si déjà calculée)."""
     radius = rule["threshold_mm"] / 2
-    core = hole.buffer(-radius)
+    core = hole.buffer(-radius) if core is None else core
     lobes = polygons(core)
     if not lobes:
         inscribed = shapely.maximum_inscribed_circle(hole, radius / 50).length * 2
@@ -402,7 +552,7 @@ def _cutout_findings(hole, rule):
                     position, components_after=len(lobes), **_cites(rule)) for position in necks] + tips
 
 
-def _thin_metal(parts, core, rule):
+def _thin_metal(parts, openings, rule, valid=False):
     """Languettes, porte-à-faux et pointes : métal plus fin que le pont minimal.
 
     Une zone mince bordée par deux contours distincts est un pont entre
@@ -422,7 +572,7 @@ def _thin_metal(parts, core, rule):
         return True
 
     radius = rule["threshold_mm"] / 2
-    zones, eps = _thin_zones(_metal_residue(parts, core, radius), radius, single_contour)
+    zones, eps = _thin_zones(_metal_residue(parts, openings.opened(radius), valid), radius, single_contour)
     out = []
     for zone, length in zones:
         if length < 2 * radius or not single_contour(zone, eps):
@@ -435,18 +585,59 @@ def _thin_metal(parts, core, rule):
     return out
 
 
+# Analyses déjà faites dans ce processus, au plus CACHE_SIZE, la plus ancienne consultée sortant la première.
+CACHE_SIZE = 16
+_analyses = OrderedDict()
+_analyses_lock = threading.Lock()
+
+
+def fingerprint(geometry, settings, rules, material=None):
+    """Empreinte d'une analyse : WKB de la géométrie, réglages, seuils (matière et site compris) et matière."""
+    digest = hashlib.sha256(shapely.to_wkb(geometry, byte_order=1, include_srid=False))
+    material = material.to_dict() if hasattr(material, "to_dict") else material
+    digest.update(json.dumps({"settings": asdict(settings), "rules": rules, "material": material},
+                             sort_keys=True).encode())
+    return digest.hexdigest()
+
+
 def analyze(geometry, settings, rules=None, material=None):
     """Constats et métriques d'un panneau. La matière vient de `material`, sinon des seuils
-    (`rules["material"]`), sinon des défauts provisoires des indicateurs de tenue."""
+    (`rules["material"]`), sinon des défauts provisoires des indicateurs de tenue.
+
+    Une analyse déjà faite dans ce processus avec la même empreinte est rendue sans
+    recalcul ; chaque appel reçoit sa propre copie, que l'appelant peut compléter."""
     rules = rules or analysis_rules(settings)
+    key = fingerprint(geometry, settings, rules, material)
+    with _analyses_lock:
+        cached = _analyses.get(key)
+        if cached is not None:
+            _analyses.move_to_end(key)
+    if cached is not None:
+        return copy.deepcopy(cached)
+    result = _analyze(geometry, settings, rules, material)
+    # A copy: the result holds the caller's rules, and callers add their own findings.
+    with _analyses_lock:
+        _analyses[key] = copy.deepcopy(result)
+        while len(_analyses) > CACHE_SIZE:
+            _analyses.popitem(last=False)
+    return result
+
+
+def _analyze(geometry, settings, rules, material):
+    from .flatness import DEFAULTS, flatness
     if material is None:
         material = rules.get("material")
     bridge, cutout, border = rules["bridges"], rules["holes"], rules["borders"]
     parts = polygons(geometry)
+    # The cantilever opening, often the longest step, runs meanwhile; same radius, same opening.
+    openings = Openings(geometry)
+    if parts:
+        openings.prefetch(DEFAULTS["cantilever_width_mm"] / 2)
     findings = []
     if not parts:
         findings.append(finding("EMPTY", "error", "Aucun métal dans ce panneau."))
-    if not geometry.is_valid:
+    valid = geometry.is_valid
+    if not valid:
         findings.append(finding("INVALID", "error", "Géométrie non valide."))
     if len(parts) > 1:
         for p in sorted(parts, key=lambda p: p.area)[:-1]:
@@ -463,13 +654,11 @@ def analyze(geometry, settings, rules=None, material=None):
     # les cols internes d'un même contour relèvent de l'érosion ci-dessous.
     cutouts = [Polygon(r) for p in parts for r in p.interiors]
     findings.extend(_close_cut_findings([gap for p in parts for gap in _close_cuts(p, bridge, border)]))
-    for p in parts:
-        for hole in (Polygon(r) for r in p.interiors):
-            findings.extend(_cutout_findings(hole, cutout))
+    findings.extend(_all_cutout_findings(cutouts, cutout))
     # Érosion = indicateur de fragilité, pas une mesure FEM,
     # ni un certificat de largeur minimale de tous les ligaments.
     radius = bridge["threshold_mm"]/2
-    erosion = geometry.buffer(-radius)
+    erosion = openings.core(radius)
     eroded_parts = polygons(erosion)
     if parts and len(eroded_parts) > len(parts):
         findings.append(finding("EROSION_DISCONNECTION", "warning",
@@ -479,7 +668,7 @@ def analyze(geometry, settings, rules=None, material=None):
         findings.append(finding("EROSION_COLLAPSE", "warning", "Toute la pièce disparaît sous l'érosion de contrôle.",
             radius_mm=radius, **_cites(bridge)))
     if parts:
-        findings.extend(_thin_metal(parts, erosion, bridge))
+        findings.extend(_thin_metal(parts, openings, bridge, valid))
     sheets = rules.get("sheet_formats")
     if parts and sheets and sheet_fit(settings.panel_width_mm, settings.panel_height_mm, sheets) is None:
         largest = max(sheets["formats"], key=lambda f: f["width_mm"] * f["height_mm"])
@@ -490,9 +679,8 @@ def analyze(geometry, settings, rules=None, material=None):
             largest_sheet_mm=[largest["width_mm"], largest["height_mm"]], margin_mm=sheets["margin_mm"],
             rule_source=sheets["source"], rule_status=sheets["status"]))
     # Planéité et rigidité : indicateurs rapides, voir flatness.py.
-    from .flatness import flatness
     flat, flat_findings = (flatness(geometry, settings, thin_metal_mm=bridge["threshold_mm"], material=material,
-                                    site=rules.get("site"), cut_density=rules.get("cut_density"))
+                                    site=rules.get("site"), cut_density=rules.get("cut_density"), openings=openings)
                            if parts else (None, []))
     findings.extend(flat_findings)
     # Une seule densité, donc un seul chiffre de masse, pour le rapport et les indicateurs.
