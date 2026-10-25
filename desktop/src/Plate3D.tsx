@@ -606,7 +606,11 @@ export default function Plate3D({
     }
     if (current.data.kind === 'result') {
       const built = resultGeometry(current.data, current.scale, current.field === 'yield', current.colorMaximum);
-      if (metalVisible) physicalUVs(built.faces, state.materials.tileMm);
+      if (metalVisible) {
+        physicalUVs(built.faces, state.materials.tileMm);
+        // The edge maps carry the cutting striations and need coordinates along the cut.
+        physicalUVs(built.walls, state.materials.tileMm);
+      }
       const colored = new THREE.Mesh(built.faces, current.field === 'metal' ? state.metal : state.mapMaterial);
       colored.castShadow = true;
       colored.receiveShadow = false;
@@ -870,6 +874,7 @@ export default function Plate3D({
       aria-label="Vue 3D de la tôle"
       data-view3d="f09"
       data-material-preview={appearance.preset}
+      data-exposure={materialPreset(appearance.preset).finish === 'weathering' ? appearance.exposure : undefined}
       data-presentation={metalVisible ? appearance.scene : 'studio'}
     >
       {captureError && <p role="alert">{captureError}</p>}

@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { materialPreset, materialPresets, type MaterialAppearance } from '../materialAppearance';
+import { cortenExposures, materialPreset, materialPresets, type MaterialAppearance } from '../materialAppearance';
 
 type Props = {
   appearance: MaterialAppearance;
@@ -13,6 +13,11 @@ type Props = {
 
 /** Indicative finish, brushing direction and ambience; independent of the project's material and calculations. */
 export function AppearancePanel({ appearance, setAppearance, disabled, metalVisible, onCapture }: Props) {
+  const weathering = materialPreset(appearance.preset).finish === 'weathering',
+    stage = Math.max(
+      0,
+      cortenExposures.findIndex((s) => s.id === appearance.exposure),
+    );
   return (
     <details className="material-appearance">
       <summary>Apparence du matériau</summary>
@@ -32,6 +37,25 @@ export function AppearancePanel({ appearance, setAppearance, disabled, metalVisi
             ))}
           </select>
         </label>
+        {weathering && (
+          <label className="material-exposure">
+            <span>
+              Exposition du Corten : <output htmlFor="corten-exposure">{cortenExposures[stage].label}</output>
+            </span>
+            <input
+              id="corten-exposure"
+              type="range"
+              min={0}
+              max={cortenExposures.length - 1}
+              step={1}
+              value={stage}
+              aria-label="Exposition du Corten"
+              aria-valuetext={cortenExposures[stage].label}
+              disabled={disabled || !metalVisible}
+              onChange={(e) => setAppearance((a) => ({ ...a, exposure: cortenExposures[Number(e.target.value)].id }))}
+            />
+          </label>
+        )}
         <label>
           Sens du brossage
           <select
@@ -65,6 +89,9 @@ export function AppearancePanel({ appearance, setAppearance, disabled, metalVisi
       <p>
         Apparence indicative, indépendante de la matière, de la masse et des calculs du projet. Les finitions sont à
         confirmer avec l’atelier.{!metalVisible ? ' Sélectionnez l’affichage Métal pour comparer les finitions.' : ''}
+        {metalVisible && weathering
+          ? ' Stades typiques en extérieur, avec alternance de pluie et de séchage ; la patine se forme mal sous abri, en humidité permanente ou en ambiance chlorurée (bord de mer, sels de déneigement).'
+          : ''}
         {metalVisible && appearance.scene === 'garden'
           ? ' Ambiance illustrative ; cadre et fixations non représentés.'
           : ''}

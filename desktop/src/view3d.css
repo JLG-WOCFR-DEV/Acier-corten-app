@@ -408,13 +408,20 @@
   min-width: 0;
   width: 100%;
 }
+.material-appearance-controls .material-exposure {
+  flex-basis: 100%;
+}
+.material-exposure input {
+  width: 100%;
+  accent-color: var(--primary);
+}
 .material-appearance p {
   color: var(--muted-foreground);
   font-size: 0.923077rem;
   line-height: 1.6;
   margin: 12px 0 0;
 }
-.material-appearance :is(select, summary):focus-visible {
+.material-appearance :is(select, summary, input):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }

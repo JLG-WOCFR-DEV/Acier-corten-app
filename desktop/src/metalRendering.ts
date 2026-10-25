@@ -1,6 +1,12 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { materialPreset, type MaterialAppearance } from './materialAppearance.ts';
+import {
+  cortenExposure,
+  materialPreset,
+  type CortenExposure,
+  type MaterialAppearance,
+  type MaterialPreset,
+} from './materialAppearance.ts';
 
 // Repeatable periodic noise: no downloaded assets and no baked lighting in the color map.
 const fract = (n: number) => n - Math.floor(n);
@@ -16,9 +22,65 @@ function noise(u: number, v: number, cells: number, rows = cells): number {
   const get = (dx: number, dy: number) => hash((i + dx + cells) % cells, (j + dy + rows) % rows);
   return (get(0, 0) * (1 - a) + get(1, 0) * a) * (1 - b) + (get(0, 1) * (1 - a) + get(1, 1) * a) * b;
 }
-export function surfaceSample(id: string, u: number, v: number, grain: MaterialAppearance['grain'] = 'vertical') {
-  const preset = materialPreset(id),
-    macro = noise(u, v, 5) * 0.55 + noise(u, v, 13) * 0.3 + noise(u, v, 43) * 0.15;
+type Rgb = [number, number, number];
+const hexRgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as Rgb;
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+const smoothstep = (e0: number, e1: number, n: number) => {
+  const t = clamp01((n - e0) / (e1 - e0));
+  return t * t * (3 - 2 * t);
+};
+// Rust hue from fresh flash rust to the stabilised violet-brown patina (sRGB, estimated).
+const RUST: readonly Rgb[] = [hexRgb('#693204'), hexRgb('#562b0f'), hexRgb('#2b0f05')];
+const rustTone = (age: number) =>
+  age < 0.5 ? mixRgb(RUST[0], RUST[1], age * 2) : mixRgb(RUST[1], RUST[2], (age - 0.5) * 2);
+// The patch field is concentrated around 0.5. Thresholds follow its deciles (measured on a 256 px tile),
+// so `rust` is the share of the face covered.
+const PATCH_DECILES = [0, 0.355, 0.398, 0.429, 0.455, 0.48, 0.505, 0.531, 0.561, 0.601, 1];
+function rustCover(rust: number, patches: number) {
+  if (rust <= 0) return 0;
+  if (rust >= 1) return 1;
+  const k = (1 - rust) * (PATCH_DECILES.length - 1),
+    i = Math.floor(k),
+    threshold = mix(PATCH_DECILES[i], PATCH_DECILES[i + 1], k - i);
+  return smoothstep(threshold - 0.05, threshold + 0.05, patches);
+}
+function weathering(preset: MaterialPreset, exposure: CortenExposure, u: number, v: number) {
+  const stage = cortenExposure(exposure),
+    patches = noise(u, v, 3) * 0.5 + noise(u, v, 7) * 0.3 + noise(u, v, 17) * 0.2,
+    mid = noise(u, v, 29) * 0.6 + noise(u, v, 61) * 0.4,
+    fine = noise(u, v, 97),
+    // Few rows along v (the panel's vertical): run-off streaks follow gravity.
+    streak = smoothstep(0.58, 0.78, noise(u, v, 96, 3)) * stage.streaks;
+  const mill = mixRgb(hexRgb(preset.colors[0]), hexRgb(preset.colors[1]), patches * 0.7 + fine * 0.3),
+    rust = rustCover(stage.rust, patches * 0.55 + mid * 0.45),
+    age = clamp01(stage.age + (mid - 0.5) * 0.28 - streak * 0.15),
+    tone = 0.82 + 0.32 * fine;
+  const oxide = mixRgb(
+    rustTone(age).map((c) => c * tone) as Rgb,
+    age < 0.4 ? hexRgb('#794107') : hexRgb('#220b02'),
+    streak * 0.5,
+  );
+  return {
+    rgb: mixRgb(mill, oxide, rust),
+    // Mill scale stays metallic; rust is a dielectric oxide.
+    metalness: mix(preset.metalness, 0.02, rust),
+    roughness: clamp01(mix(preset.roughness - 0.05 + fine * 0.1, 0.9 + fine * 0.08 - age * 0.06, rust)),
+    height: mix(fine * 0.2, 0.25 + mid * 0.45 + fine * 0.3 * (1 - age * 0.5), rust),
+    rust,
+  };
+}
+export function surfaceSample(
+  id: string,
+  u: number,
+  v: number,
+  grain: MaterialAppearance['grain'] = 'vertical',
+  exposure: CortenExposure = '1y',
+) {
+  const preset = materialPreset(id);
+  if (preset.finish === 'weathering') return weathering(preset, exposure, u, v);
+  const macro = noise(u, v, 5) * 0.55 + noise(u, v, 13) * 0.3 + noise(u, v, 43) * 0.15;
   const across = grain === 'vertical' ? u : v;
   const brushed = noise(across, grain === 'vertical' ? v : u, 128, 4);
   const grainValue = preset.finish === 'brushed' ? brushed * 0.8 + macro * 0.2 : macro;
@@ -26,18 +88,50 @@ export function surfaceSample(id: string, u: number, v: number, grain: MaterialA
   // The brushing is a microscopic relief; its reflection comes mainly from anisotropy.
   // Large normal perturbations at this frequency cause speckled highlights when zoomed out.
   return {
-    color: grainValue,
+    rgb: mixRgb(hexRgb(preset.colors[0]), hexRgb(preset.colors[1]), grainValue),
+    metalness: preset.metalness,
     height:
       preset.finish === 'polished'
         ? fine * 0.03
         : preset.finish === 'brushed'
           ? brushed * 0.12
           : macro * 0.6 + fine * 0.4,
-    roughness: Math.max(
-      0.03,
-      Math.min(1, preset.roughness + (grainValue - 0.5) * (preset.finish === 'oxide' ? 0.22 : 0.08)),
-    ),
+    roughness: Math.max(0.03, Math.min(1, preset.roughness + (grainValue - 0.5) * 0.08)),
+    rust: 0,
   };
+}
+/** Edge texture period: u runs along the cut, v through the thickness. */
+export const EDGE_TILE_MM = 8;
+export function edgeSample(id: string, u: number, v: number, exposure: CortenExposure = '1y') {
+  const preset = materialPreset(id),
+    // Laser striations cross the thickness: they vary along the cut only.
+    striation = noise(u, v, 16, 1) * 0.7 + noise(u, v, 47, 1) * 0.3,
+    grain = noise(u, v, 23, 5);
+  let rgb: Rgb, metalness: number, roughness: number;
+  if (preset.cut === 'coated') {
+    rgb = hexRgb(preset.edgeColor).map((c) => c * (0.96 + striation * 0.08)) as Rgb;
+    metalness = preset.metalness;
+    roughness = preset.roughness;
+  } else if (preset.cut === 'oxygen') {
+    rgb = hexRgb(preset.edgeColor).map((c) => c * (0.8 + striation * 0.4)) as Rgb;
+    metalness = 0.55;
+    roughness = 0.5 + (1 - striation) * 0.15;
+  } else {
+    rgb = hexRgb(preset.edgeColor).map((c) => c * (0.92 + striation * 0.12)) as Rgb;
+    metalness = 1;
+    roughness = 0.25 + striation * 0.12;
+  }
+  let rust = 0;
+  if (preset.finish === 'weathering') {
+    // Sharp cut edges rust ahead of the face; the oxide is a little darker there.
+    const stage = cortenExposure(exposure);
+    rust = stage.rust > 0 ? clamp01(stage.rust * 1.5 + (grain - 0.5) * 0.4) : 0;
+    const oxide = rustTone(Math.min(1, stage.age + 0.1)).map((c) => c * (0.78 + striation * 0.18)) as Rgb;
+    rgb = mixRgb(rgb, oxide, rust);
+    metalness = mix(metalness, 0.02, rust);
+    roughness = mix(roughness, 0.85, rust);
+  }
+  return { rgb, metalness, roughness: clamp01(roughness), rust };
 }
 function texture(bytes: Uint8Array, size: number, color = false): THREE.DataTexture {
   const map = new THREE.DataTexture(bytes, size, size, THREE.RGBAFormat);
@@ -49,6 +143,17 @@ function texture(bytes: Uint8Array, size: number, color = false): THREE.DataText
   map.needsUpdate = true;
   return map;
 }
+// glTF ORM packing, read by three.js: G = roughness, B = metalness; R (occlusion) unused.
+function writeOrm(bytes: Uint8Array, offset: number, roughness: number, metalness: number) {
+  bytes[offset] = 255;
+  bytes[offset + 1] = Math.round(roughness * 255);
+  bytes[offset + 2] = Math.round(metalness * 255);
+  bytes[offset + 3] = 255;
+}
+function writeRgb(bytes: Uint8Array, offset: number, rgb: Rgb) {
+  for (let i = 0; i < 3; i++) bytes[offset + i] = Math.round(clamp01(rgb[i]) * 255);
+  bytes[offset + 3] = 255;
+}
 export function createMetalMaterials(
   appearance: MaterialAppearance,
   clipPlane: THREE.Plane,
@@ -58,24 +163,16 @@ export function createMetalMaterials(
   if (!Number.isInteger(size) || size < 8 || size > 512) throw Error('Résolution de texture invalide.');
   const preset = materialPreset(appearance.preset),
     color = new Uint8Array(size * size * 4),
-    rough = new Uint8Array(color.length),
+    orm = new Uint8Array(color.length),
     normal = new Uint8Array(color.length),
     heights = new Float32Array(size * size);
-  const c0 = new THREE.Color(preset.colors[0]).convertLinearToSRGB(),
-    c1 = new THREE.Color(preset.colors[1]).convertLinearToSRGB();
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++) {
-      const u = x / size,
-        v = y / size,
-        sample = surfaceSample(preset.id, u, v, appearance.grain),
+      const sample = surfaceSample(preset.id, x / size, y / size, appearance.grain, appearance.exposure),
         offset = (y * size + x) * 4;
-      for (let i = 0; i < 3; i++) {
-        const key = (['r', 'g', 'b'] as const)[i];
-        color[offset + i] = Math.round((c0[key] * (1 - sample.color) + c1[key] * sample.color) * 255);
-        rough[offset + i] = Math.round(sample.roughness * 255);
-      }
+      writeRgb(color, offset, sample.rgb);
+      writeOrm(orm, offset, sample.roughness, sample.metalness);
       heights[y * size + x] = sample.height;
-      color[offset + 3] = rough[offset + 3] = 255;
     }
   const height = (x: number, y: number) => heights[((y + size) % size) * size + ((x + size) % size)];
   for (let y = 0; y < size; y++)
@@ -87,27 +184,49 @@ export function createMetalMaterials(
       normal[offset] = Math.round((n.x * 0.5 + 0.5) * 255);
       normal[offset + 1] = Math.round((n.y * 0.5 + 0.5) * 255);
       normal[offset + 2] = Math.round((n.z * 0.5 + 0.5) * 255);
-      color[offset + 3] = rough[offset + 3] = normal[offset + 3] = 255;
+      normal[offset + 3] = 255;
     }
-  const maps = { color: texture(color, size, true), roughness: texture(rough, size), normal: texture(normal, size) };
+  const edgeSize = Math.min(64, size),
+    edgeColor = new Uint8Array(edgeSize * edgeSize * 4),
+    edgeOrm = new Uint8Array(edgeColor.length);
+  for (let y = 0; y < edgeSize; y++)
+    for (let x = 0; x < edgeSize; x++) {
+      const sample = edgeSample(preset.id, x / edgeSize, y / edgeSize, appearance.exposure),
+        offset = (y * edgeSize + x) * 4;
+      writeRgb(edgeColor, offset, sample.rgb);
+      writeOrm(edgeOrm, offset, sample.roughness, sample.metalness);
+    }
+  const maps = {
+    color: texture(color, size, true),
+    orm: texture(orm, size),
+    normal: texture(normal, size),
+    edgeColor: texture(edgeColor, edgeSize, true),
+    edgeOrm: texture(edgeOrm, edgeSize),
+  };
   for (const map of Object.values(maps)) map.anisotropy = Math.min(4, maxAnisotropy);
+  // Edges share the face UVs (millimetres / tileMm); their maps repeat every EDGE_TILE_MM.
+  for (const map of [maps.edgeColor, maps.edgeOrm]) map.repeat.setScalar(preset.tileMm / EDGE_TILE_MM);
   const face = new THREE.MeshPhysicalMaterial({
     color: '#ffffff',
     map: maps.color,
     roughness: 1,
-    roughnessMap: maps.roughness,
+    roughnessMap: maps.orm,
+    metalness: 1,
+    metalnessMap: maps.orm,
     normalMap: maps.normal,
     normalScale: new THREE.Vector2(preset.relief, preset.relief),
-    metalness: preset.metalness,
     anisotropy: preset.anisotropy,
     anisotropyRotation: appearance.grain === 'vertical' ? Math.PI / 2 : 0,
     side: THREE.DoubleSide,
     clippingPlanes: [clipPlane],
   });
   const edge = new THREE.MeshStandardMaterial({
-    color: preset.edgeColor,
-    metalness: preset.finish === 'paint' ? 0 : 0.85,
-    roughness: 0.5,
+    color: '#ffffff',
+    map: maps.edgeColor,
+    roughness: 1,
+    roughnessMap: maps.edgeOrm,
+    metalness: 1,
+    metalnessMap: maps.edgeOrm,
     side: THREE.DoubleSide,
     clippingPlanes: [clipPlane],
   });

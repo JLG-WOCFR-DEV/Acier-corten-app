@@ -1,24 +1,40 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {materialPresets,defaultAppearance,parseAppearance,serializeAppearance,appearanceCaption} from '../src/materialAppearance.ts';
-import {createMetalMaterials,physicalUVs,surfaceSample,createPresentation} from '../src/metalRendering.ts';
+import {materialPresets,defaultAppearance,parseAppearance,serializeAppearance,appearanceCaption,cortenExposures} from '../src/materialAppearance.ts';
+import {createMetalMaterials,physicalUVs,surfaceSample,edgeSample,createPresentation,EDGE_TILE_MM} from '../src/metalRendering.ts';
 import {solidGeometry,resultGeometry} from '../src/plateGeometry.ts';
 
 const base={kind:'geometry',width_mm:200,height_mm:300,thickness_mm:3,mass_kg:1,weight_N:9.8,polygons:[{outer:[[0,0],[200,0],[200,300],[0,300]],holes:[[[20,20],[180,20],[180,280],[20,280]]]}]};
 
 test('appearance preferences never contain physical project settings',()=>{
- assert.deepEqual(parseAppearance(serializeAppearance({...defaultAppearance,preset:'inox-brushed',grain:'horizontal',scene:'garden',density:8000})),{preset:'inox-brushed',grain:'horizontal',scene:'garden'});
- for(const raw of [null,'{',JSON.stringify({schema_version:2,preset:'inox-brushed'}),JSON.stringify({schema_version:1,preset:'unknown',grain:'vertical',scene:'studio'})])assert.deepEqual(parseAppearance(raw),defaultAppearance);
- assert.match(appearanceCaption({...defaultAppearance,preset:'inox-brushed'}),/grain vertical/);
+ assert.deepEqual(parseAppearance(serializeAppearance({...defaultAppearance,preset:'inox-brushed',grain:'horizontal',scene:'garden',density:8000})),{preset:'inox-brushed',grain:'horizontal',scene:'garden',exposure:'1y'});
+ for(const raw of [null,'{',JSON.stringify({schema_version:2,preset:'inox-brushed'}),JSON.stringify({schema_version:3,preset:'corten',grain:'vertical',scene:'studio',exposure:'3m'}),JSON.stringify({schema_version:2,preset:'corten',grain:'vertical',scene:'studio',exposure:'10y'}),JSON.stringify({schema_version:1,preset:'unknown',grain:'vertical',scene:'studio'})])assert.deepEqual(parseAppearance(raw),defaultAppearance);
+ assert.equal(JSON.parse(serializeAppearance({...defaultAppearance,exposure:'3m'})).schema_version,2);
+ assert.match(appearanceCaption({...defaultAppearance,preset:'inox-brushed'}),/grain vertical · chants coupe laser azote/);
+ assert.match(appearanceCaption({...defaultAppearance,exposure:'3m'}),/^Corten · 3 mois d’exposition · chants coupe laser oxygène/);
+ assert.match(appearanceCaption({...defaultAppearance,exposure:'delivery'}),/^Corten · livraison, calamine/);
+ assert.match(appearanceCaption({...defaultAppearance,preset:'paint-anthracite'}),/chants revêtus/);
+});
+test('version 1 Corten finishes migrate to the nearest exposure stage',()=>{
+ const v1=(preset,extra={})=>JSON.stringify({schema_version:1,preset,grain:'horizontal',scene:'garden',...extra});
+ assert.deepEqual(parseAppearance(v1('corten-raw')),{preset:'corten',grain:'horizontal',scene:'garden',exposure:'delivery'});
+ assert.equal(parseAppearance(v1('corten-young')).exposure,'1m');
+ assert.equal(parseAppearance(v1('corten-aged')).exposure,'1y');
+ // A version 1 file never carried an exposure: a stray field is ignored.
+ assert.deepEqual(parseAppearance(v1('steel-zinc',{exposure:'3y'})),{preset:'steel-zinc',grain:'horizontal',scene:'garden',exposure:'1y'});
+ assert.equal(JSON.parse(serializeAppearance(parseAppearance(v1('corten-young')))).preset,'corten');
 });
 test('color, roughness and normal textures have correct color spaces and preserve geometry',()=>{
  const source=JSON.stringify(base),g=solidGeometry(base),positions=Array.from(g.getAttribute('position').array);
  for(const preset of materialPresets){
   const set=createMetalMaterials({...defaultAppearance,preset:preset.id},new THREE.Plane(),8,16);
-  assert.equal(set.maps.color.colorSpace,THREE.SRGBColorSpace);assert.equal(set.maps.normal.colorSpace,THREE.NoColorSpace);assert.equal(set.maps.roughness.colorSpace,THREE.NoColorSpace);
+  assert.equal(set.maps.color.colorSpace,THREE.SRGBColorSpace);assert.equal(set.maps.normal.colorSpace,THREE.NoColorSpace);assert.equal(set.maps.orm.colorSpace,THREE.NoColorSpace);
+  assert.equal(set.maps.edgeColor.colorSpace,THREE.SRGBColorSpace);assert.equal(set.maps.edgeOrm.colorSpace,THREE.NoColorSpace);
   assert.equal(set.face.displacementMap,null);assert.equal(set.edge.displacementMap,null);
-  assert.equal(set.face.normalMap,set.maps.normal);assert.equal(set.face.roughnessMap,set.maps.roughness);
+  assert.equal(set.face.normalMap,set.maps.normal);assert.equal(set.face.roughnessMap,set.maps.orm);assert.equal(set.face.metalnessMap,set.maps.orm);assert.equal(set.face.metalness,1);
+  assert.equal(set.edge.map,set.maps.edgeColor);assert.equal(set.edge.roughnessMap,set.maps.edgeOrm);assert.equal(set.edge.metalnessMap,set.maps.edgeOrm);
+  assert.equal(set.maps.edgeColor.repeat.x,preset.tileMm/EDGE_TILE_MM);assert.equal(set.maps.edgeOrm.repeat.y,preset.tileMm/EDGE_TILE_MM);
   physicalUVs(g,set.tileMm);assert.deepEqual(Array.from(g.getAttribute('position').array),positions);
   assert.ok(Array.from(g.getAttribute('uv').array).every(Number.isFinite));set.dispose();
   const tangents=g.getAttribute('tangent'),normals=g.getAttribute('normal');
@@ -52,8 +68,9 @@ test('procedural maps are deterministic, periodic, and show directional brushing
    const sample=surfaceSample(preset.id,.27,.39,grain);
    assert.deepEqual(sample,surfaceSample(preset.id,.27,.39,grain));
    const wrapped=surfaceSample(preset.id,1.27,1.39,grain);
-   for(const key of ['color','roughness','height'])assert.ok(Math.abs(sample[key]-wrapped[key])<1e-9);
-   assert.ok(sample.roughness>=0&&sample.roughness<=1);
+   for(const key of ['roughness','metalness','height'])assert.ok(Math.abs(sample[key]-wrapped[key])<1e-9);
+   sample.rgb.forEach((c,i)=>assert.ok(Math.abs(c-wrapped.rgb[i])<1e-9));
+   assert.ok(sample.roughness>=0&&sample.roughness<=1&&sample.metalness>=0&&sample.metalness<=1);
   }
  }
  assert.notEqual(surfaceSample('inox-brushed',.1,.3,'vertical').height,surfaceSample('inox-brushed',.1,.3,'horizontal').height);
@@ -71,5 +88,52 @@ test('presentation is separate from the physical panel and all resources are rel
  }
  const set=createMetalMaterials(defaultAppearance,new THREE.Plane(),1,16);let released=0;
  for(const resource of [set.face,set.edge,...Object.values(set.maps)])resource.addEventListener('dispose',()=>released++);
- set.dispose();assert.equal(released,5);
+ set.dispose();assert.equal(released,7);
+});
+const average=(fn,n=64)=>{const sum={rust:0,metalness:0,luminance:0,roughness:0};for(let y=0;y<n;y++)for(let x=0;x<n;x++){const s=fn(x/n,y/n);sum.rust+=s.rust;sum.metalness+=s.metalness;sum.roughness+=s.roughness;sum.luminance+=s.rgb[0]*.2126+s.rgb[1]*.7152+s.rgb[2]*.0722;}for(const k in sum)sum[k]/=n*n;return sum;};
+test('Corten exposure turns metallic mill scale into dielectric rust, stage by stage',()=>{
+ const stages=cortenExposures.map(stage=>({...stage,face:average((u,v)=>surfaceSample('corten',u,v,'vertical',stage.id))}));
+ assert.equal(stages[0].face.rust,0);assert.ok(Math.abs(stages[0].face.metalness-.7)<1e-9);
+ for(const stage of stages.filter(s=>s.rust>0&&s.rust<1))assert.ok(Math.abs(stage.face.rust-stage.rust)<.06,`${stage.id} : ${stage.face.rust}`);
+ for(const stage of stages.filter(s=>s.rust>=1))assert.equal(stage.face.rust,1);
+ for(let i=1;i<stages.length;i++){
+  assert.ok(stages[i].face.rust>=stages[i-1].face.rust);
+  assert.ok(stages[i].face.metalness<=stages[i-1].face.metalness+1e-9);
+ }
+ assert.ok(stages.at(-1).face.metalness<.05);
+ // Fresh rust is lighter than mill scale; from one month on the patina darkens.
+ const fromMonth=stages.slice(stages.findIndex(s=>s.id==='1m'));
+ for(let i=1;i<fromMonth.length;i++)assert.ok(fromMonth[i].face.luminance<fromMonth[i-1].face.luminance,fromMonth[i].id);
+ // The stabilised patina is redder than blue: a rust tone, not a grey.
+ const old=surfaceSample('corten',.3,.6,'vertical','3y').rgb;assert.ok(old[0]>old[2]*1.3);
+});
+test('Corten maps mix metal and rust on the same face at intermediate stages',()=>{
+ const set=createMetalMaterials({...defaultAppearance,exposure:'2w'},new THREE.Plane(),1,64),orm=set.maps.orm.image.data;
+ const metals=new Set();for(let i=0;i<orm.length;i+=4)metals.add(orm[i+2]>128?'metal':orm[i+2]<20?'oxide':'blend');
+ assert.ok(metals.has('metal')&&metals.has('oxide'));set.dispose();
+ const fresh=createMetalMaterials({...defaultAppearance,exposure:'delivery'},new THREE.Plane(),1,16),aged=createMetalMaterials({...defaultAppearance,exposure:'3y'},new THREE.Plane(),1,16);
+ assert.notDeepEqual(Array.from(fresh.maps.color.image.data),Array.from(aged.maps.color.image.data));
+ for(let i=0;i<aged.maps.orm.image.data.length;i+=4)assert.ok(aged.maps.orm.image.data[i+2]<20);
+ fresh.dispose();aged.dispose();
+});
+test('edges follow the laser cutting process and Corten edges rust with the face',()=>{
+ const edge=(id,exposure='1y')=>average((u,v)=>edgeSample(id,u,v,exposure));
+ for(const id of ['inox-brushed','inox-polished','aluminium-satin'])assert.equal(edge(id).metalness,1);
+ for(const id of ['steel-raw','steel-zinc'])assert.ok(Math.abs(edge(id).metalness-.55)<1e-9);
+ const zinc=edge('steel-zinc'),zincFace=average((u,v)=>surfaceSample('steel-zinc',u,v));
+ assert.ok(zinc.luminance<zincFace.luminance*.5,'oxygen cut edges of galvanised steel lose their zinc');
+ assert.equal(edge('paint-anthracite').metalness,0);
+ const bright=edge('inox-brushed'),oxide=edge('steel-raw');assert.ok(bright.luminance>oxide.luminance*3);
+ assert.equal(edge('corten','delivery').rust,0);assert.equal(edge('corten','1y').rust,1);
+ assert.ok(edge('corten','2w').rust>average((u,v)=>surfaceSample('corten',u,v,'vertical','2w')).rust,'edges rust ahead of the face');
+ for(const exposure of ['2w','3y'])assert.equal(edge('steel-raw',exposure).rust,0);
+ // Striations cross the thickness: constant through it (v), varying along the cut (u).
+ const a=edgeSample('steel-raw',.31,.1).rgb,b=edgeSample('steel-raw',.31,.8).rgb,c=edgeSample('steel-raw',.36,.1).rgb;
+ assert.deepEqual(a,b);assert.notDeepEqual(a,c);
+});
+test('result walls receive cut coordinates so their striation maps resolve',()=>{
+ const data={...base,kind:'result',positions_mm:[[0,0,0],[200,0,0],[0,300,0]],triangles:[[0,1,2]],displacements_mm:[[0,0,0],[0,0,0],[0,0,0]],stress:{location:'element_envelope',element_MPa:[7],max_MPa:7}};
+ const built=resultGeometry(data);physicalUVs(built.walls,240);
+ const uv=built.walls.getAttribute('uv');assert.equal(uv.count,built.walls.getAttribute('position').count);assert.ok(Array.from(uv.array).every(Number.isFinite));
+ built.faces.dispose();built.walls.dispose();
 });
