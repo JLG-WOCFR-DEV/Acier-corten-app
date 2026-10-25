@@ -1,4 +1,8 @@
+from concurrent.futures import Future, ThreadPoolExecutor
 import math
+import os
+import threading
+
 import numpy as np
 import shapely
 from shapely import STRtree
@@ -14,6 +18,104 @@ def polygons(geometry):
     if isinstance(geometry, (MultiPolygon, GeometryCollection)):
         return [p for g in geometry.geoms for p in polygons(g)]
     return []
+
+
+def _groups(pairs, count):
+    """Connected groups of `count` items linked by `pairs` (i, j), each listed in index order, by first member."""
+    parent = list(range(count))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for i, j in pairs:
+        parent[root(int(i))] = root(int(j))
+    grouped = {}
+    for i in range(count):
+        grouped.setdefault(root(i), []).append(i)
+    return list(grouped.values())
+
+
+# GEOS releases the GIL: independent buffers run side by side in threads.
+WORKERS = min(8, os.cpu_count() or 1)
+
+
+def dilate(geometry, radius):
+    """Polygons of geometry.buffer(radius), the same vertex for vertex, without one buffer of the whole.
+
+    Components further apart than 2 × radius stay apart once dilated: each group of
+    components that may meet is buffered on its own, and the results are already
+    disjoint, so nothing is merged. Only their order differs from GEOS's."""
+    parts = np.array(polygons(geometry), dtype=object)
+    if not len(parts):
+        return []
+    reach = 2 * radius * 1.01
+    x0, y0, x1, y1 = shapely.bounds(parts).T
+    i, j = STRtree(parts).query(shapely.box(x0 - reach, y0 - reach, x1 + reach, y1 + reach))
+    i, j = i[i < j], j[i < j]
+    # The larger of each pair is prepared, so a frame with thousands of vertices is indexed once.
+    sizes = shapely.get_num_coordinates(parts)
+    larger = sizes[i] >= sizes[j]
+    shapely.prepare(parts)
+    near = shapely.dwithin(parts[np.where(larger, i, j)], parts[np.where(larger, j, i)], reach)
+    groups = [parts[g[0]] if len(g) == 1 else MultiPolygon(list(parts[g]))
+              for g in _groups(zip(i[near], j[near]), len(parts))]
+    # Geometry.buffer's 16 segments per quarter circle, not the 8 of shapely.buffer.
+    chunks = np.array_split(np.array(groups, dtype=object), min(len(groups), 4 * WORKERS))
+    with ThreadPoolExecutor(WORKERS) as pool:
+        dilated = np.concatenate(list(pool.map(lambda chunk: shapely.buffer(chunk, radius, quad_segs=16), chunks)))
+    if _reduced_precision(dilated):
+        # GEOS retried a group on a coarser grid; the whole buffer would have been retried on its own grid.
+        return polygons(geometry.buffer(radius))
+    return [p for g in dilated for p in polygons(g)]
+
+
+def _reduced_precision(geometries):
+    """True when one result has every coordinate on a 10⁻ᵏ mm grid: GEOS's fallback after a robustness failure."""
+    xy, owner = shapely.get_coordinates(geometries, return_index=True)
+    for k in range(12, -1, -1):
+        scale = 10.0 ** k
+        off = np.floor(xy * scale + 0.5) / scale != xy
+        if np.any(np.bincount(owner, off.any(axis=1), len(geometries)) == 0):
+            return True
+    return False
+
+
+class Openings:
+    """Erosions and morphological openings of one geometry, each radius computed once.
+
+    `prefetch` starts a radius in a background thread: GEOS releases the GIL, so a
+    long erosion runs while the rest of the analysis goes on."""
+
+    def __init__(self, geometry):
+        self.geometry = geometry
+        self._lock = threading.Lock()
+        self._results = {}
+
+    def _once(self, key, compute):
+        with self._lock:
+            future, owner = self._results.get(key), False
+            if future is None:
+                future = self._results[key] = Future()
+                owner = True
+        if owner:
+            try:
+                future.set_result(compute())
+            except BaseException as error:
+                future.set_exception(error)
+        return future.result()
+
+    def core(self, radius):
+        """geometry.buffer(-radius)."""
+        return self._once(("core", radius), lambda: self.geometry.buffer(-radius))
+
+    def opened(self, radius):
+        """Polygons of geometry.buffer(-radius).buffer(radius), see dilate."""
+        return self._once(("opened", radius), lambda: dilate(self.core(radius), radius))
+
+    def prefetch(self, radius):
+        threading.Thread(target=self.opened, args=(radius,), daemon=True).start()
 
 
 def rings_to_region(rings, rule="evenodd"):
@@ -217,14 +319,13 @@ def _length(polygon):
     return max(math.dist(rect[k], rect[k+1]) for k in range(min(4, len(rect)-1)))
 
 
-def _metal_residue(parts, core, radius):
-    """Métal absent de l'ouverture morphologique, calculé contour par contour.
+def _metal_residue(parts, opened):
+    """Métal absent de l'ouverture morphologique (ses polygones `opened`), calculé contour par contour.
 
-    Équivaut à geometry.difference(core.buffer(radius)) sans superposer deux
+    Équivaut à geometry.difference(ouverture) sans superposer deux
     polygones à des milliers de trous : chaque trou de l'ouverture n'est
     comparé qu'aux trous du métal qu'il recouvre.
     """
-    opened = polygons(core.buffer(radius))
     owners = STRtree(parts).query([o.representative_point() for o in opened], predicate="intersects") if opened else np.empty((2, 0))
     owned, seen = [[] for _ in parts], set()
     for o, p in owners.T:
@@ -317,19 +418,7 @@ def _close_cut_findings(gaps):
             continue
         points = shapely.points([gaps[k][3] for k in members])
         near = STRtree(points).query(points, predicate="dwithin", distance=2 * gaps[members[0]][1]["threshold_mm"])
-        parent = list(range(len(members)))
-
-        def root(i):
-            while parent[i] != i:
-                parent[i] = parent[parent[i]]
-                i = parent[i]
-            return i
-        for i, j in near.T:
-            parent[root(int(i))] = root(int(j))
-        grouped = {}
-        for i, k in enumerate(members):
-            grouped.setdefault(root(i), []).append(k)
-        zones.extend(grouped.values())
+        zones.extend([members[i] for i in group] for group in _groups(near.T, len(members)))
     tightest = {id(zone): min(zone, key=lambda k: gaps[k][2]) for zone in zones}
     ranked = sorted(zones, key=lambda zone: gaps[tightest[id(zone)]][2])
     kept, rest = ranked[:MAX_FINDINGS_PER_CODE], ranked[MAX_FINDINGS_PER_CODE:]
@@ -402,7 +491,7 @@ def _cutout_findings(hole, rule):
                     position, components_after=len(lobes), **_cites(rule)) for position in necks] + tips
 
 
-def _thin_metal(parts, core, rule):
+def _thin_metal(parts, openings, rule):
     """Languettes, porte-à-faux et pointes : métal plus fin que le pont minimal.
 
     Une zone mince bordée par deux contours distincts est un pont entre
@@ -422,7 +511,7 @@ def _thin_metal(parts, core, rule):
         return True
 
     radius = rule["threshold_mm"] / 2
-    zones, eps = _thin_zones(_metal_residue(parts, core, radius), radius, single_contour)
+    zones, eps = _thin_zones(_metal_residue(parts, openings.opened(radius)), radius, single_contour)
     out = []
     for zone, length in zones:
         if length < 2 * radius or not single_contour(zone, eps):
@@ -438,11 +527,16 @@ def _thin_metal(parts, core, rule):
 def analyze(geometry, settings, rules=None, material=None):
     """Constats et métriques d'un panneau. La matière vient de `material`, sinon des seuils
     (`rules["material"]`), sinon des défauts provisoires des indicateurs de tenue."""
+    from .flatness import DEFAULTS, flatness
     rules = rules or analysis_rules(settings)
     if material is None:
         material = rules.get("material")
     bridge, cutout, border = rules["bridges"], rules["holes"], rules["borders"]
     parts = polygons(geometry)
+    # The cantilever opening, often the longest step, runs meanwhile; same radius, same opening.
+    openings = Openings(geometry)
+    if parts:
+        openings.prefetch(DEFAULTS["cantilever_width_mm"] / 2)
     findings = []
     if not parts:
         findings.append(finding("EMPTY", "error", "Aucun métal dans ce panneau."))
@@ -469,7 +563,7 @@ def analyze(geometry, settings, rules=None, material=None):
     # Érosion = indicateur de fragilité, pas une mesure FEM,
     # ni un certificat de largeur minimale de tous les ligaments.
     radius = bridge["threshold_mm"]/2
-    erosion = geometry.buffer(-radius)
+    erosion = openings.core(radius)
     eroded_parts = polygons(erosion)
     if parts and len(eroded_parts) > len(parts):
         findings.append(finding("EROSION_DISCONNECTION", "warning",
@@ -479,7 +573,7 @@ def analyze(geometry, settings, rules=None, material=None):
         findings.append(finding("EROSION_COLLAPSE", "warning", "Toute la pièce disparaît sous l'érosion de contrôle.",
             radius_mm=radius, **_cites(bridge)))
     if parts:
-        findings.extend(_thin_metal(parts, erosion, bridge))
+        findings.extend(_thin_metal(parts, openings, bridge))
     sheets = rules.get("sheet_formats")
     if parts and sheets and sheet_fit(settings.panel_width_mm, settings.panel_height_mm, sheets) is None:
         largest = max(sheets["formats"], key=lambda f: f["width_mm"] * f["height_mm"])
@@ -490,9 +584,8 @@ def analyze(geometry, settings, rules=None, material=None):
             largest_sheet_mm=[largest["width_mm"], largest["height_mm"]], margin_mm=sheets["margin_mm"],
             rule_source=sheets["source"], rule_status=sheets["status"]))
     # Planéité et rigidité : indicateurs rapides, voir flatness.py.
-    from .flatness import flatness
     flat, flat_findings = (flatness(geometry, settings, thin_metal_mm=bridge["threshold_mm"], material=material,
-                                    site=rules.get("site"), cut_density=rules.get("cut_density"))
+                                    site=rules.get("site"), cut_density=rules.get("cut_density"), openings=openings)
                            if parts else (None, []))
     findings.extend(flat_findings)
     # Une seule densité, donc un seul chiffre de masse, pour le rapport et les indicateurs.

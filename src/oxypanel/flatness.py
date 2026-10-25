@@ -28,6 +28,7 @@ import math
 
 import numpy as np
 import shapely
+from shapely.geometry import MultiPolygon
 
 from .geometry import finding, polygons
 from .mechanical_case import Material, strict
@@ -172,17 +173,18 @@ def sections(edges, span, depth, samples, min_run, step):
     return (np.bincount(section, length * share, samples), np.bincount(section, length, samples))
 
 
-def cantilevers(geometry, thickness_mm, force_N, yield_MPa, width_mm, below_mm):
+def cantilevers(geometry, thickness_mm, force_N, yield_MPa, width_mm, below_mm, openings=None):
     """Parts thinner than `width_mm` held on one side only, with their root stress under `force_N` at the tip.
 
     The stress uses the width of the attachment, so a tapered tip is not judged by
     its narrow end. Parts thinner than `below_mm` are already reported as thin metal.
-    Without a yield strength (`yield_MPa` None) the ratio is None.
+    Without a yield strength (`yield_MPa` None) the ratio is None. `openings` (geometry.Openings)
+    shares an opening already computed, or being computed, by the analysis.
     """
-    from .geometry import _length
+    from .geometry import Openings, _length
 
     radius = width_mm / 2
-    core = geometry.buffer(-radius).buffer(radius)
+    core = MultiPolygon((openings or Openings(geometry)).opened(radius))
     found = []
     for part in polygons(geometry.difference(core)):
         length = _length(part)
@@ -257,7 +259,8 @@ def pressure_coefficient(cp_net, solidity):
     return (cp_net, "solid_wall") if lattice >= cp_net else (lattice, "porous_lattice")
 
 
-def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None, site=None, cut_density=None):
+def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None, site=None, cut_density=None,
+             openings=None):
     """Indicateurs et constats ; `options` remplace des valeurs de DEFAULTS.
 
     `thin_metal_mm` : largeur sous laquelle une partie est déjà signalée comme métal fin.
@@ -267,7 +270,8 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
     `site` : bloc « Site et pose » du projet, brut ou résolu ; sinon ses défauts provisoires
     (vent 0,6 kN/m², cp_net 1,3, γ 1,5, deux poteaux, L/100).
     `cut_density` : densité de coupe maximale du profil atelier ({"value", "source", "status"}),
-    qui remplace le repère provisoire par mm d'épaisseur quand elle est déclarée."""
+    qui remplace le repère provisoire par mm d'épaisseur quand elle est déclarée.
+    `openings` : ouvertures morphologiques de `geometry` déjà engagées par l'analyse (geometry.Openings)."""
     site = site if site is not None and "origins" in site else resolve_site(site)
     o = {**DEFAULTS, "wind_pressure_kN_m2": site["wind_pressure_kN_m2"],
          "deflection_ratio": site["deflection_ratio"], **(options or {})}
@@ -327,7 +331,7 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
     supports = {"vertical_edges": case("deux bords verticaux (poteaux)", width, posts, posts_all),
                 "horizontal_edges": case("bords haut et bas (rails)", height, rails, rails_all)}
     governing_key = governing(site["supports"], supports)
-    held = cantilevers(geometry, t, o["hand_force_N"], yield_MPa, o["cantilever_width_mm"], thin_metal_mm)
+    held = cantilevers(geometry, t, o["hand_force_N"], yield_MPa, o["cantilever_width_mm"], thin_metal_mm, openings)
     mass = geometry.area * t * density_kg_m3 * 1e-9
     source = {"rule_source": "default", "rule_status": "provisional"}
     density_source = ({"rule_source": cut_density["source"], "rule_status": cut_density["status"]}
