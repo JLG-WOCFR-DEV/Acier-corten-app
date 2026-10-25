@@ -20,6 +20,8 @@ export default function FindingMarkers({
       {findings.map((finding, i) => {
         const position = finding.position_mm;
         if (!position || position.length !== 2 || !position.every(Number.isFinite)) return null;
+        // A position off the physical format would draw a marker over nothing; the finding stays listed.
+        if (position[0] < 0 || position[0] > width || position[1] < 0 || position[1] > height) return null;
         return (
           <g
             key={i}

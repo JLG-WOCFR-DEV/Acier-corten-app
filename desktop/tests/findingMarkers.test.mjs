@@ -43,18 +43,17 @@ test('malformed and nonfinite positions are not drawn', () => {
   for (const position_mm of [null, [], [1], [1, 2, 3], [NaN, 10], [10, Infinity]])
     assert.equal(markerTree([{ position_mm }]).length, 0);
 });
-test(
-  'positions outside the physical format should be ignored',
-  {
-    todo: 'Product defect: FindingMarkers checks finite coordinates but does not filter positions outside panel bounds; fix belongs to the views lot.',
-  },
-  () => {
-    for (const position_mm of [
-      [-1, 20],
-      [101, 20],
-      [20, -1],
-      [20, 201],
-    ])
-      assert.equal(markerTree([{ position_mm }]).length, 0);
-  },
-);
+test('positions outside the physical format are not drawn, edges are', () => {
+  for (const position_mm of [
+    [-1, 20],
+    [101, 20],
+    [20, -1],
+    [20, 201],
+  ])
+    assert.equal(markerTree([{ position_mm }]).length, 0);
+  for (const position_mm of [
+    [0, 0],
+    [100, 200],
+  ])
+    assert.equal(markerTree([{ position_mm }]).length, 1);
+});
