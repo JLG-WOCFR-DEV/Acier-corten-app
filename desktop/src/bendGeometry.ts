@@ -55,8 +55,11 @@ function clip(poly: Vertex[], axis: number, cut: number, keepLow: boolean): Vert
 export function prepareBendGeometry(data: ViewData, spec: BendSpec, tileMm = 100): PreparedBend {
   const setup = bendSetup(data, spec);
   if (!setup.valid) throw Error(setup.errors[0]);
-  const source = solidGeometry(data),
-    position = source.getAttribute('position'),
+  // Tiled solids share vertices; the bend cuts and moves each triangle on its own.
+  const built = solidGeometry(data),
+    source = built.index ? built.toNonIndexed() : built;
+  if (source !== built) built.dispose();
+  const position = source.getAttribute('position'),
     normal = source.getAttribute('normal');
   const axis = spec.axis === 'vertical' ? 0 : 1,
     segments = Math.max(1, Math.ceil(Math.abs(spec.angleDeg) / 5));
