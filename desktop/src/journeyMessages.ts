@@ -82,6 +82,11 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'La chaleur de découpe peut voiler une tôle de cette épaisseur.',
     next: 'Espacez les découpes ou demandez l’avis de l’atelier.',
   },
+  OPEN_AREA: {
+    title: 'Panneau très ajouré',
+    explanation: 'Plus de la moitié de la tôle part en chutes : le risque de voilage à la découpe augmente nettement.',
+    next: 'Réduisez l’ajour sous 50 % ou faites découper un essai par l’atelier.',
+  },
   BORDER_INTERRUPTED: {
     title: 'Bordure incomplète',
     explanation: 'La bordure demandée contient une interruption.',

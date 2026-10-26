@@ -108,6 +108,14 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
       alert: flat.max_local_cut_density_m_per_m2 > flat.cut_density_limit_m_per_m2,
     });
   }
+  if (finite(flat.open_percent) && finite(flat.max_open_percent)) {
+    rows.push({
+      label: 'Ajour global',
+      value: `${fr(flat.open_percent)} % de vide`,
+      detail: `Repère provisoire de ${fr(flat.max_open_percent)} %, au-delà duquel la tôle risque nettement plus de se voiler à la découpe.`,
+      alert: flat.open_percent > flat.max_open_percent,
+    });
+  }
   if (finite(flat.max_local_open_percent) && finite(flat.window_mm)) {
     rows.push({
       label: 'Ajour local',

@@ -46,6 +46,9 @@ DEFAULTS = {
     # Densité de coupe tolérée par mm d'épaisseur (3 mm → 60 m/m², 2 mm → 40 m/m²) :
     # ordre de grandeur choisi pour ne viser que les réseaux extrêmes, à confirmer par Oxymax.
     "cut_density_m_per_m2_per_mm": 20.0,
+    # Ajour global au-delà duquel le voilage à la découpe devient nettement plus probable
+    # (étude brise-vue du 26/10/2026, §4), à confirmer par Oxymax.
+    "max_open_percent": 50.0,
     "handling_kg": 25.0,
     # Un tronçon ne porte la flexion que s'il est continu dans le sens de la portée
     # sur au moins portée / 15 (60 mm pour 900 mm) : dents, feuilles et tiges ne comptent pas.
@@ -323,6 +326,7 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
     # Contrainte sous la pression de calcul (ELU) ; la flèche, sans γ, se lit à l'état de service.
     gamma = site["load_factor"]
     solidity = geometry.area / (width * height)
+    open_percent = 100 * (1 - solidity)
     cp, cp_rule = pressure_coefficient(site["cp_net"], solidity)
     design_pressure = o["wind_pressure_kN_m2"] * cp * gamma
     pressure = design_pressure * 1e-3  # kN/m² → N/mm²
@@ -369,6 +373,11 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
             "Découpes très denses pour cette épaisseur : risque de voile thermique à la découpe.",
             density_at, cut_density_m_per_m2=float(density.max()), window_mm=size * max(dx, dy),
             threshold_m_per_m2=density_limit, **density_source))
+    if open_percent > o["max_open_percent"]:
+        findings.append(finding("OPEN_AREA", "warning",
+            "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. "
+            "Le repère indique la zone la plus ouverte.",
+            open_at, open_area_percent=open_percent, threshold_percent=o["max_open_percent"], **source))
     # Seuls les appuis déclarés pour la pose produisent un constat ; l'autre cas et la flèche
     # (poutre sans effet de membrane, très prudente pour une tôle mince) restent des indicateurs. Dépasser la limite élastique, c'est garder une déformation après la
     # rafale : le panneau reste plié. Sans limite élastique, seule une section sans métal
@@ -398,6 +407,8 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
         "window_mm": size * max(dx, dy),
         "raster_step_mm": max(dx, dy),
         "section_samples": n,
+        "open_percent": open_percent,
+        "max_open_percent": o["max_open_percent"],
         "max_local_open_percent": float(open_local.max()),
         "max_local_open_at_mm": [float(v) for v in open_at],
         "cut_density_m_per_m2": float(geometry.boundary.length / (width * height) * 1000),

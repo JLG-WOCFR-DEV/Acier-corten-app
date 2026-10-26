@@ -19,7 +19,7 @@
         "kind": "original_deterministic_design",
         "reference": "src/oxypanel/decorative_motifs.py:ramures"
       },
-      "expectedGeometry": "checked_in_supported_scope",
+      "expectedGeometry": "review_required",
       "panels": 1,
       "panelWidthMm": 900,
       "panelHeightMm": 1800,
@@ -34,7 +34,7 @@
         "metalAreaMm2": 635535.799962724,
         "massKg": 14.96686808912215,
         "openAreaPercent": 60.76939506402938,
-        "geometryStatus": "checked_in_supported_scope",
+        "geometryStatus": "review_required",
         "dxfRoundtrip": true
       }
     },
@@ -127,7 +127,7 @@
         "kind": "original_deterministic_design",
         "reference": "src/oxypanel/decorative_motifs.py:bambou"
       },
-      "expectedGeometry": "checked_in_supported_scope",
+      "expectedGeometry": "review_required",
       "panels": 1,
       "panelWidthMm": 900,
       "panelHeightMm": 1800,
@@ -142,7 +142,7 @@
         "metalAreaMm2": 703054.2848117483,
         "massKg": 16.556928407316676,
         "openAreaPercent": 56.601587357299486,
-        "geometryStatus": "checked_in_supported_scope",
+        "geometryStatus": "review_required",
         "dxfRoundtrip": true
       }
     },
@@ -235,7 +235,7 @@
         "kind": "original_deterministic_design",
         "reference": "src/oxypanel/decorative_motifs.py:cellules"
       },
-      "expectedGeometry": "checked_in_supported_scope",
+      "expectedGeometry": "review_required",
       "panels": 1,
       "panelWidthMm": 900,
       "panelHeightMm": 1800,
@@ -250,7 +250,7 @@
         "metalAreaMm2": 638639.3990067993,
         "massKg": 15.039957846610125,
         "openAreaPercent": 60.577814876123504,
-        "geometryStatus": "checked_in_supported_scope",
+        "geometryStatus": "review_required",
         "dxfRoundtrip": true
       }
     },
@@ -379,7 +379,7 @@
         "kind": "original_deterministic_design",
         "reference": "src/oxypanel/decorative_motifs.py:canopee"
       },
-      "expectedGeometry": "checked_in_supported_scope",
+      "expectedGeometry": "review_required",
       "panels": 3,
       "panelWidthMm": 900,
       "panelHeightMm": 1800,
@@ -394,7 +394,7 @@
         "metalAreaMm2": 1266757.701675579,
         "massKg": 29.832143874459884,
         "openAreaPercent": 73.93502671449426,
-        "geometryStatus": "checked_in_supported_scope",
+        "geometryStatus": "review_required",
         "dxfRoundtrip": true
       }
     },

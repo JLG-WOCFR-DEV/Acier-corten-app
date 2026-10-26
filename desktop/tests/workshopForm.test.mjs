@@ -56,3 +56,24 @@ test('site entry: provisional defaults, bounds and design pressure',()=>{
  assert.match(siteIssue({...SITE_DEFAULTS,supports:'posts_with_brackets',brackets_per_edge:null}),/Pattes/);
  assert.equal(siteIssue({...SITE_DEFAULTS,supports:'posts_with_brackets',brackets_per_edge:3}),'');
 });
+import {applyComfortPreset,comfortPresetSource} from '../src/workshopForm.ts';
+test('the comfort preset fills provisional schema 4 rules and keeps confirmed ones',()=>{
+ const empty={value:'',source:'',date:'',confirmed_by:'',status:'provisional',measurement:null};
+ const keys=['material','thicknesses','dxf','bridges','holes','borders','tolerance','finish','handling','quantities'];
+ const full={...v3,rules:{...Object.fromEntries(keys.map(k=>[k,empty])),...v3.rules}};
+ const {profile:next,skipped}=applyComfortPreset(full);
+ assert.equal(next.schema_version,4);assert.deepEqual(skipped,['holes']);
+ assert.deepEqual(next.rules.holes,v3.rules.holes);
+ assert.deepEqual(next.rules.bridges.measurement,{unit:'mm',value:4});
+ assert.deepEqual(next.rules.borders.measurement,{unit:'mm',value:40});
+ assert.deepEqual(next.rules.thickness_factors.measurement,{bridges:2,holes:1.5,borders:2});
+ assert.deepEqual(next.rules.inner_radius.measurement,{unit:'mm',value:1});
+ for(const key of ['bridges','borders','thickness_factors','inner_radius','thicknesses']){
+  const row=next.rules[key];
+  assert.equal(row.status,'provisional');assert.equal(row.source,comfortPresetSource);assert.equal(row.date,'2026-10-26');
+ }
+ // Thicknesses get guidance only: a 3 mm project stays inside the profile.
+ assert.equal(next.rules.thicknesses.measurement,null);
+ assert.deepEqual(next.rules.material,full.rules.material);
+ assert.ok(workshopInputsValid(next));
+});

@@ -29,7 +29,7 @@ Le brief comporte quatre motifs végétaux, trois géométriques, trois jeux de 
 
 ## Vérification et maintenance
 
-Les seize panneaux ont une seule composante métallique, passent les contrôles géométriques du périmètre supporté et sont exportés puis relus en DXF. La première version de Ramures présentait une proximité de 4,617 mm ; les extrémités de ses branches ont été déplacées vers l’intérieur. Le seuil de 8 mm est conservé. Aucune optimisation mécanique ni qualification atelier n’est déduite de ces contrôles.
+Les seize panneaux ont une seule composante métallique, passent les contrôles géométriques du périmètre supporté et sont exportés puis relus en DXF. Depuis le 26 octobre 2026, Ramures, Bambou, Cellules et les trois panneaux de Canopée dépassent 50 % d’ajour : ils portent la seule alerte `OPEN_AREA` (risque de voilage à la découpe, repère provisoire de l’[étude brise-vue](ETUDE_BRISE_VUE_2026-10-26.md)) et le catalogue les attend « à examiner ». La première version de Ramures présentait une proximité de 4,617 mm ; les extrémités de ses branches ont été déplacées vers l’intérieur. Le seuil de 8 mm est conservé. Aucune optimisation mécanique ni qualification atelier n’est déduite de ces contrôles.
 
 Les miniatures utilisent exactement les SVG source. Le mode « En situation » applique une teinte Corten au même masque SVG sur un décor schématique ; il ne simule ni une patine réelle, ni un montage calculé.
 

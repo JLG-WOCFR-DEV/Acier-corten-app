@@ -1,8 +1,24 @@
 {
  "catalog/atelier-bambou": [
   {
-   "findings": [],
-   "geometry_status": "checked_in_supported_scope",
+   "findings": [
+    {
+     "code": "OPEN_AREA",
+     "evidence": {
+      "open_area_percent": 56.601587357299486,
+      "rule_source": "default",
+      "rule_status": "provisional",
+      "threshold_percent": 50.0
+     },
+     "message": "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. Le repère indique la zone la plus ouverte.",
+     "position_mm": [
+      223.99553571428572,
+      308.7150837988827
+     ],
+     "severity": "warning"
+    }
+   ],
+   "geometry_status": "review_required",
    "metrics": {
     "centroid_mm": [
      446.10678158578327,
@@ -41,6 +57,8 @@
       308.7150837988827
      ],
      "max_local_open_percent": 100.0,
+     "max_open_percent": 50.0,
+     "open_percent": 56.601587357299486,
      "pressure_coefficient": 0.8679682528540102,
      "pressure_coefficient_rule": "porous_lattice",
      "raster_step_mm": 2.011173184357542,
@@ -121,10 +139,12 @@
       "status": "ok"
      },
      {
-      "codes": [],
+      "codes": [
+       "OPEN_AREA"
+      ],
       "criterion": "flatness",
       "source": "default",
-      "status": "ok"
+      "status": "review"
      },
      {
       "codes": [],
@@ -145,15 +165,31 @@
       "status": "ok"
      }
     ],
-    "label": "Découpable selon les seuils provisoires",
-    "status": "ok"
+    "label": "À faire valider",
+    "status": "review"
    }
   }
  ],
  "catalog/atelier-canopee": [
   {
-   "findings": [],
-   "geometry_status": "checked_in_supported_scope",
+   "findings": [
+    {
+     "code": "OPEN_AREA",
+     "evidence": {
+      "open_area_percent": 74.03657741265273,
+      "rule_source": "default",
+      "rule_status": "provisional",
+      "threshold_percent": 50.0
+     },
+     "message": "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. Le repère indique la zone la plus ouverte.",
+     "position_mm": [
+      121.54017857142858,
+      135.75418994413408
+     ],
+     "severity": "warning"
+    }
+   ],
+   "geometry_status": "review_required",
    "metrics": {
     "centroid_mm": [
      460.461397799112,
@@ -192,6 +228,8 @@
       135.75418994413408
      ],
      "max_local_open_percent": 100.0,
+     "max_open_percent": 50.0,
+     "open_percent": 74.03657741265273,
      "pressure_coefficient": 0.5192684517469454,
      "pressure_coefficient_rule": "porous_lattice",
      "raster_step_mm": 2.011173184357542,
@@ -272,10 +310,12 @@
       "status": "ok"
      },
      {
-      "codes": [],
+      "codes": [
+       "OPEN_AREA"
+      ],
       "criterion": "flatness",
       "source": "default",
-      "status": "ok"
+      "status": "review"
      },
      {
       "codes": [],
@@ -296,13 +336,29 @@
       "status": "ok"
      }
     ],
-    "label": "Découpable selon les seuils provisoires",
-    "status": "ok"
+    "label": "À faire valider",
+    "status": "review"
    }
   },
   {
-   "findings": [],
-   "geometry_status": "checked_in_supported_scope",
+   "findings": [
+    {
+     "code": "OPEN_AREA",
+     "evidence": {
+      "open_area_percent": 73.78307626728429,
+      "rule_source": "default",
+      "rule_status": "provisional",
+      "threshold_percent": 50.0
+     },
+     "message": "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. Le repère indique la zone la plus ouverte.",
+     "position_mm": [
+      121.54017857142858,
+      135.75418994413408
+     ],
+     "severity": "warning"
+    }
+   ],
+   "geometry_status": "review_required",
    "metrics": {
     "centroid_mm": [
      449.57842901083086,
@@ -341,6 +397,8 @@
       135.75418994413408
      ],
      "max_local_open_percent": 100.0,
+     "max_open_percent": 50.0,
+     "open_percent": 73.78307626728429,
      "pressure_coefficient": 0.5243384746543142,
      "pressure_coefficient_rule": "porous_lattice",
      "raster_step_mm": 2.011173184357542,
@@ -421,10 +479,12 @@
       "status": "ok"
      },
      {
-      "codes": [],
+      "codes": [
+       "OPEN_AREA"
+      ],
       "criterion": "flatness",
       "source": "default",
-      "status": "ok"
+      "status": "review"
      },
      {
       "codes": [],
@@ -445,13 +505,29 @@
       "status": "ok"
      }
     ],
-    "label": "Découpable selon les seuils provisoires",
-    "status": "ok"
+    "label": "À faire valider",
+    "status": "review"
    }
   },
   {
-   "findings": [],
-   "geometry_status": "checked_in_supported_scope",
+   "findings": [
+    {
+     "code": "OPEN_AREA",
+     "evidence": {
+      "open_area_percent": 73.98542646354575,
+      "rule_source": "default",
+      "rule_status": "provisional",
+      "threshold_percent": 50.0
+     },
+     "message": "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. Le repère indique la zone la plus ouverte.",
+     "position_mm": [
+      121.54017857142858,
+      135.75418994413408
+     ],
+     "severity": "warning"
+    }
+   ],
+   "geometry_status": "review_required",
    "metrics": {
     "centroid_mm": [
      444.2605226690835,
@@ -490,6 +566,8 @@
       135.75418994413408
      ],
      "max_local_open_percent": 100.0,
+     "max_open_percent": 50.0,
+     "open_percent": 73.98542646354575,
      "pressure_coefficient": 0.5202914707290848,
      "pressure_coefficient_rule": "porous_lattice",
      "raster_step_mm": 2.011173184357542,
@@ -570,10 +648,12 @@
       "status": "ok"
      },
      {
-      "codes": [],
+      "codes": [
+       "OPEN_AREA"
+      ],
       "criterion": "flatness",
       "source": "default",
-      "status": "ok"
+      "status": "review"
      },
      {
       "codes": [],
@@ -594,15 +674,31 @@
       "status": "ok"
      }
     ],
-    "label": "Découpable selon les seuils provisoires",
-    "status": "ok"
+    "label": "À faire valider",
+    "status": "review"
    }
   }
  ],
  "catalog/atelier-cellules": [
   {
-   "findings": [],
-   "geometry_status": "checked_in_supported_scope",
+   "findings": [
+    {
+     "code": "OPEN_AREA",
+     "evidence": {
+      "open_area_percent": 60.577814876123504,
+      "rule_source": "default",
+      "rule_status": "provisional",
+      "threshold_percent": 50.0
+     },
+     "message": "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. Le repère indique la zone la plus ouverte.",
+     "position_mm": [
+      390.73660714285717,
+      234.30167597765364
+     ],
+     "severity": "warning"
+    }
+   ],
+   "geometry_status": "review_required",
    "metrics": {
     "centroid_mm": [
      440.48067100858765,
@@ -641,6 +737,8 @@
       234.30167597765364
      ],
      "max_local_open_percent": 100.0,
+     "max_open_percent": 50.0,
+     "open_percent": 60.577814876123504,
      "pressure_coefficient": 0.78844370247753,
      "pressure_coefficient_rule": "porous_lattice",
      "raster_step_mm": 2.011173184357542,
@@ -721,10 +819,12 @@
       "status": "ok"
      },
      {
-      "codes": [],
+      "codes": [
+       "OPEN_AREA"
+      ],
       "criterion": "flatness",
       "source": "default",
-      "status": "ok"
+      "status": "review"
      },
      {
       "codes": [],
@@ -745,8 +845,8 @@
       "status": "ok"
      }
     ],
-    "label": "Découpable selon les seuils provisoires",
-    "status": "ok"
+    "label": "À faire valider",
+    "status": "review"
    }
   }
  ],
@@ -792,6 +892,8 @@
       149.83240223463687
      ],
      "max_local_open_percent": 30.471111111111114,
+     "max_open_percent": 50.0,
+     "open_percent": 17.92846640135498,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -943,6 +1045,8 @@
       240.33519553072628
      ],
      "max_local_open_percent": 50.66666666666666,
+     "max_open_percent": 50.0,
+     "open_percent": 24.750876592579818,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -1094,6 +1198,8 @@
       175.97765363128494
      ],
      "max_local_open_percent": 59.78666666666667,
+     "max_open_percent": 50.0,
+     "open_percent": 18.12952129624098,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -1245,6 +1351,8 @@
       449.49720670391065
      ],
      "max_local_open_percent": 27.217777777777773,
+     "max_open_percent": 50.0,
+     "open_percent": 12.569801432063432,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -1396,6 +1504,8 @@
       356.9832402234637
      ],
      "max_local_open_percent": 49.36888888888888,
+     "max_open_percent": 50.0,
+     "open_percent": 17.08340963474101,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -1547,6 +1657,8 @@
       334.86033519553075
      ],
      "max_local_open_percent": 31.057777777777773,
+     "max_open_percent": 50.0,
+     "open_percent": 20.514016158731994,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -1696,6 +1808,8 @@
       1111.173184357542
      ],
      "max_local_open_percent": 31.057777777777773,
+     "max_open_percent": 50.0,
+     "open_percent": 20.59080506603316,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -1845,6 +1959,8 @@
       262.4581005586592
      ],
      "max_local_open_percent": 30.98666666666666,
+     "max_open_percent": 50.0,
+     "open_percent": 20.572011340173702,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -1956,8 +2072,24 @@
  ],
  "catalog/atelier-ramures": [
   {
-   "findings": [],
-   "geometry_status": "checked_in_supported_scope",
+   "findings": [
+    {
+     "code": "OPEN_AREA",
+     "evidence": {
+      "open_area_percent": 60.76939506402938,
+      "rule_source": "default",
+      "rule_status": "provisional",
+      "threshold_percent": 50.0
+     },
+     "message": "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. Le repère indique la zone la plus ouverte.",
+     "position_mm": [
+      318.4151785714286,
+      200.11173184357543
+     ],
+     "severity": "warning"
+    }
+   ],
+   "geometry_status": "review_required",
    "metrics": {
     "centroid_mm": [
      450.29630743144133,
@@ -1996,6 +2128,8 @@
       200.11173184357543
      ],
      "max_local_open_percent": 100.0,
+     "max_open_percent": 50.0,
+     "open_percent": 60.76939506402938,
      "pressure_coefficient": 0.7846120987194123,
      "pressure_coefficient_rule": "porous_lattice",
      "raster_step_mm": 2.011173184357542,
@@ -2076,10 +2210,12 @@
       "status": "ok"
      },
      {
-      "codes": [],
+      "codes": [
+       "OPEN_AREA"
+      ],
       "criterion": "flatness",
       "source": "default",
-      "status": "ok"
+      "status": "review"
      },
      {
       "codes": [],
@@ -2100,8 +2236,8 @@
       "status": "ok"
      }
     ],
-    "label": "Découpable selon les seuils provisoires",
-    "status": "ok"
+    "label": "À faire valider",
+    "status": "review"
    }
   }
  ],
@@ -2147,6 +2283,8 @@
       405.2513966480447
      ],
      "max_local_open_percent": 60.053333333333335,
+     "max_open_percent": 50.0,
+     "open_percent": 24.629629629629633,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -2298,6 +2436,8 @@
       608.3798882681565
      ],
      "max_local_open_percent": 40.24888888888889,
+     "max_open_percent": 50.0,
+     "open_percent": 24.45682695738136,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -2427,6 +2567,21 @@
      "severity": "warning"
     },
     {
+     "code": "OPEN_AREA",
+     "evidence": {
+      "open_area_percent": 74.64825586567488,
+      "rule_source": "default",
+      "rule_status": "provisional",
+      "threshold_percent": 50.0
+     },
+     "message": "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. Le repère indique la zone la plus ouverte.",
+     "position_mm": [
+      109.48660714285715,
+      109.60893854748603
+     ],
+     "severity": "warning"
+    },
+    {
      "code": "WIND_YIELD",
      "evidence": {
       "cp_net": 1.3,
@@ -2491,6 +2646,8 @@
       109.60893854748603
      ],
      "max_local_open_percent": 100.0,
+     "max_open_percent": 50.0,
+     "open_percent": 74.64825586567488,
      "pressure_coefficient": 0.5070348826865023,
      "pressure_coefficient_rule": "porous_lattice",
      "raster_step_mm": 2.011173184357542,
@@ -2575,10 +2732,12 @@
       "status": "blocked"
      },
      {
-      "codes": [],
+      "codes": [
+       "OPEN_AREA"
+      ],
       "criterion": "flatness",
       "source": "default",
-      "status": "ok"
+      "status": "review"
      },
      {
       "codes": [],
@@ -2676,6 +2835,8 @@
       853.7430167597765
      ],
      "max_local_open_percent": 38.66666666666667,
+     "max_open_percent": 50.0,
+     "open_percent": 3.3185185185185206,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -2830,6 +2991,8 @@
       942.2346368715084
      ],
      "max_local_open_percent": 21.279999999999998,
+     "max_open_percent": 50.0,
+     "open_percent": 14.907976997623019,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -2955,6 +3118,21 @@
      "severity": "error"
     },
     {
+     "code": "OPEN_AREA",
+     "evidence": {
+      "open_area_percent": 86.69966142559271,
+      "rule_source": "default",
+      "rule_status": "provisional",
+      "threshold_percent": 50.0
+     },
+     "message": "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. Le repère indique la zone la plus ouverte.",
+     "position_mm": [
+      109.48660714285715,
+      109.60893854748603
+     ],
+     "severity": "warning"
+    },
+    {
      "code": "WIND_YIELD",
      "evidence": {
       "cp_net": 1.3,
@@ -3019,6 +3197,8 @@
       109.60893854748603
      ],
      "max_local_open_percent": 100.0,
+     "max_open_percent": 50.0,
+     "open_percent": 86.69966142559271,
      "pressure_coefficient": 0.2660067714881457,
      "pressure_coefficient_rule": "porous_lattice",
      "raster_step_mm": 2.011173184357542,
@@ -3103,10 +3283,12 @@
       "status": "blocked"
      },
      {
-      "codes": [],
+      "codes": [
+       "OPEN_AREA"
+      ],
       "criterion": "flatness",
       "source": "default",
-      "status": "ok"
+      "status": "review"
      },
      {
       "codes": [],
@@ -3174,6 +3356,8 @@
       644.5810055865923
      ],
      "max_local_open_percent": 67.7688888888889,
+     "max_open_percent": 50.0,
+     "open_percent": 11.370281633382529,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -3351,6 +3535,8 @@
       175.97765363128494
      ],
      "max_local_open_percent": 50.66666666666666,
+     "max_open_percent": 50.0,
+     "open_percent": 35.55555555555555,
      "pressure_coefficient": 1.288888888888889,
      "pressure_coefficient_rule": "porous_lattice",
      "raster_step_mm": 2.011173184357542,
@@ -3504,6 +3690,8 @@
       75.41899441340783
      ],
      "max_local_open_percent": 0.0,
+     "max_open_percent": 50.0,
+     "open_percent": 0.0,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -3655,6 +3843,8 @@
       200.11173184357543
      ],
      "max_local_open_percent": 90.77333333333333,
+     "max_open_percent": 50.0,
+     "open_percent": 23.89648174846135,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -3804,6 +3994,8 @@
       200.11173184357543
      ],
      "max_local_open_percent": 90.7911111111111,
+     "max_open_percent": 50.0,
+     "open_percent": 23.437773465498235,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -3953,6 +4145,8 @@
       799.4413407821229
      ],
      "max_local_open_percent": 90.8088888888889,
+     "max_open_percent": 50.0,
+     "open_percent": 26.87612292323297,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -7075,6 +7269,8 @@
       741.1173184357542
      ],
      "max_local_open_percent": 56.515555555555565,
+     "max_open_percent": 50.0,
+     "open_percent": 30.281739729332426,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -7451,6 +7647,8 @@
       729.050279329609
      ],
      "max_local_open_percent": 48.10666666666666,
+     "max_open_percent": 50.0,
+     "open_percent": 26.256927796901653,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -7617,6 +7815,8 @@
       342.90502793296093
      ],
      "max_local_open_percent": 21.404444444444447,
+     "max_open_percent": 50.0,
+     "open_percent": 3.5939799901201663,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -7770,6 +7970,8 @@
       147.82122905027933
      ],
      "max_local_open_percent": 51.04,
+     "max_open_percent": 50.0,
+     "open_percent": 33.75890716780599,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -7921,6 +8123,8 @@
       342.90502793296093
      ],
      "max_local_open_percent": 21.404444444444447,
+     "max_open_percent": 50.0,
+     "open_percent": 3.600950097876632,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -8072,6 +8276,8 @@
       570.1675977653632
      ],
      "max_local_open_percent": 54.41777777777778,
+     "max_open_percent": 50.0,
+     "open_percent": 30.281739729332426,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -8832,6 +9038,8 @@
       974.413407821229
      ],
      "max_local_open_percent": 56.00000000000001,
+     "max_open_percent": 50.0,
+     "open_percent": 26.35802469135803,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -9055,6 +9263,8 @@
       875.8659217877096
      ],
      "max_local_open_percent": 67.69777777777777,
+     "max_open_percent": 50.0,
+     "open_percent": 18.103621294977547,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -9242,6 +9452,8 @@
       875.8659217877096
      ],
      "max_local_open_percent": 67.69777777777777,
+     "max_open_percent": 50.0,
+     "open_percent": 18.103621294977547,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -10163,6 +10375,8 @@
       974.413407821229
      ],
      "max_local_open_percent": 56.00000000000001,
+     "max_open_percent": 50.0,
+     "open_percent": 26.35802469135803,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -10372,6 +10586,8 @@
       123.68715083798884
      ],
      "max_local_open_percent": 38.32888888888889,
+     "max_open_percent": 50.0,
+     "open_percent": 1.4814814814814836,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -10543,6 +10759,8 @@
       274.5251396648045
      ],
      "max_local_open_percent": 100.0,
+     "max_open_percent": 50.0,
+     "open_percent": 24.654320987654323,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -10749,6 +10967,8 @@
       248.37988826815644
      ],
      "max_local_open_percent": 34.95111111111111,
+     "max_open_percent": 50.0,
+     "open_percent": 32.2803115485042,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -23770,6 +23990,8 @@
       95.53072625698324
      ],
      "max_local_open_percent": 20.55111111111111,
+     "max_open_percent": 50.0,
+     "open_percent": 16.8827629680369,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -24683,6 +24905,8 @@
       805.4748603351956
      ],
      "max_local_open_percent": 7.359999999999999,
+     "max_open_percent": 50.0,
+     "open_percent": 0.10123456790123164,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -24873,6 +25097,8 @@
       274.5251396648045
      ],
      "max_local_open_percent": 100.0,
+     "max_open_percent": 50.0,
+     "open_percent": 24.444444444444446,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -25058,6 +25284,8 @@
       833.6312849162011
      ],
      "max_local_open_percent": 12.0,
+     "max_open_percent": 50.0,
+     "open_percent": 1.1074074074074125,
      "pressure_coefficient": 1.3,
      "pressure_coefficient_rule": "solid_wall",
      "raster_step_mm": 2.011173184357542,
@@ -25174,6 +25402,21 @@
   {
    "findings": [
     {
+     "code": "OPEN_AREA",
+     "evidence": {
+      "open_area_percent": 68.8395061728395,
+      "rule_source": "default",
+      "rule_status": "provisional",
+      "threshold_percent": 50.0
+     },
+     "message": "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. Le repère indique la zone la plus ouverte.",
+     "position_mm": [
+      175.78125000000003,
+      175.97765363128494
+     ],
+     "severity": "warning"
+    },
+    {
      "code": "CANTILEVER",
      "evidence": {
       "force_N": 50.0,
@@ -25232,6 +25475,8 @@
       175.97765363128494
      ],
      "max_local_open_percent": 100.0,
+     "max_open_percent": 50.0,
+     "open_percent": 68.8395061728395,
      "pressure_coefficient": 0.6232098765432099,
      "pressure_coefficient_rule": "porous_lattice",
      "raster_step_mm": 2.011173184357542,
@@ -25314,10 +25559,12 @@
       "status": "review"
      },
      {
-      "codes": [],
+      "codes": [
+       "OPEN_AREA"
+      ],
       "criterion": "flatness",
       "source": "default",
-      "status": "ok"
+      "status": "review"
      },
      {
       "codes": [],
@@ -25346,6 +25593,21 @@
  "shape/tongue-20x600": [
   {
    "findings": [
+    {
+     "code": "OPEN_AREA",
+     "evidence": {
+      "open_area_percent": 68.39506172839506,
+      "rule_source": "default",
+      "rule_status": "provisional",
+      "threshold_percent": 50.0
+     },
+     "message": "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. Le repère indique la zone la plus ouverte.",
+     "position_mm": [
+      175.78125000000003,
+      175.97765363128494
+     ],
+     "severity": "warning"
+    },
     {
      "code": "CANTILEVER",
      "evidence": {
@@ -25405,6 +25667,8 @@
       175.97765363128494
      ],
      "max_local_open_percent": 100.0,
+     "max_open_percent": 50.0,
+     "open_percent": 68.39506172839506,
      "pressure_coefficient": 0.6320987654320988,
      "pressure_coefficient_rule": "porous_lattice",
      "raster_step_mm": 2.011173184357542,
@@ -25487,10 +25751,12 @@
       "status": "review"
      },
      {
-      "codes": [],
+      "codes": [
+       "OPEN_AREA"
+      ],
       "criterion": "flatness",
       "source": "default",
-      "status": "ok"
+      "status": "review"
      },
      {
       "codes": [],

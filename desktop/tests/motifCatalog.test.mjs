@@ -18,7 +18,11 @@ test('frontend reads the packaged catalog and verifies sources and thumbnails', 
   }
   assert.deepEqual(legacyEntries(value,'preset').map(x=>x.id), ['solid','rounds','botanical','island','bridge','slots','dense','triptych','raster']);
   assert.deepEqual(legacyEntries(value,'trial').map(x=>x.id), ['sparse','leaves','fronds','tight','close','island']);
-  assert.ok(value.entries.filter(x=>x.category==='decorative').every(x=>!['review_required','rejected'].includes(x.expectedGeometry)));
+  // A decorative motif is never rejected; beyond 50 % open, the OPEN_AREA warning puts it under review.
+  for (const x of value.entries.filter(x=>x.category==='decorative')) {
+    assert.notEqual(x.expectedGeometry,'rejected',x.id);
+    if (x.expectedGeometry==='review_required') assert.ok(x.reference.openAreaPercent>50,x.id);
+  }
 });
 
 test('incomplete or incoherent metadata never enters the gallery', () => {

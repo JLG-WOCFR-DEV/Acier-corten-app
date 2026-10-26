@@ -18,7 +18,9 @@ SNAPSHOT = ROOT / "tests/snapshots/catalog_wind.json"
 
 
 def entries():
-    return [entry for entry in read_catalog()["entries"] if entry["expectedGeometry"] == "checked_in_supported_scope"]
+    # The atelier collection keeps its wind cases when OPEN_AREA moves a motif to review.
+    return [entry for entry in read_catalog()["entries"]
+            if entry.get("reference") or entry["expectedGeometry"] == "checked_in_supported_scope"]
 
 
 def wind_cases(entry):

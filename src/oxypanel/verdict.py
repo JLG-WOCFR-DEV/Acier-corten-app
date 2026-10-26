@@ -34,7 +34,7 @@ CODES = {
         "BRIEF_SETTINGS_CHANGED",
     },
     "stiffness": {"WIND_YIELD", "CANTILEVER"},
-    "flatness": {"CUT_DENSITY"},
+    "flatness": {"CUT_DENSITY", "OPEN_AREA"},
     "format": {"SHEET_FORMAT"},
     "thickness": {"THICKNESS_OUTSIDE_PROFILE", "MATERIAL_THICKNESS_OUTSIDE_SOURCE"},
     "handling": set(),
@@ -135,10 +135,14 @@ def _flatness(flat, rules):
         return "default", "Indicateurs de planéité non calculés."
     density_rule = rules.get("cut_density") or {}
     source = _rule_source(flat.get("cut_density_source"), density_rule.get("status"))
-    return source, (
+    detail = (
         f"Densité de coupe {_fr(flat['max_local_cut_density_m_per_m2'])} m/m² au plus dense, "
-        f"seuil {_fr(flat['cut_density_limit_m_per_m2'])} m/m² ; ajour local {_fr(flat['max_local_open_percent'])} %."
+        f"seuil {_fr(flat['cut_density_limit_m_per_m2'])} m/m² ; ajour local {_fr(flat['max_local_open_percent'])} %"
     )
+    # Analyses antérieures à l'alerte d'ajourage : pas de chiffre global à citer.
+    if "open_percent" in flat:
+        detail += f", ajour global {_fr(flat['open_percent'])} % (repère provisoire {_fr(flat['max_open_percent'])} %)"
+    return source, detail + "."
 
 
 def _format(rules, settings_size):

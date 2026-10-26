@@ -212,3 +212,11 @@ def test_combine_keeps_the_worst_panel_and_names_it():
     assert rows["cutting"]["panels"] == []
     assert result["status"] == "blocked"
     assert verdict.combine([]) is None
+
+
+def test_a_panel_open_beyond_half_asks_for_a_flatness_review():
+    rows = lines(judged(PLATE.difference(box(100, 100, 800, 1400))))
+    assert rows["flatness"]["status"] == "review"
+    assert "OPEN_AREA" in rows["flatness"]["codes"]
+    assert "ajour global 56 % (repère provisoire 50 %)" in rows["flatness"]["detail"]
+    assert "ajour global" in lines(judged(PLATE))["flatness"]["detail"]

@@ -249,3 +249,19 @@ def test_a_porous_panel_takes_the_lattice_coefficient_on_its_gross_area():
     assert metrics["design_pressure_kN_m2"] == pytest.approx(0.6 * metrics["pressure_coefficient"] * 1.5)
     solid, _ = flatness(PLATE, Settings())
     assert (solid["pressure_coefficient"], solid["pressure_coefficient_rule"]) == (1.3, "solid_wall")
+
+
+def test_a_panel_open_beyond_half_warns_of_warping_at_the_most_open_zone():
+    # One window: 700 × 1300 mm leaves 43.8 % of the plate open, 700 × 1300 + 100 × 200 more crosses 50 %.
+    below, below_findings = flatness(PLATE.difference(box(100, 100, 800, 1100)), Settings(thickness_mm=2))
+    assert below["open_percent"] == pytest.approx(100 * 700 * 1000 / (900 * 1800))
+    assert below["max_open_percent"] == DEFAULTS["max_open_percent"] == 50
+    assert "OPEN_AREA" not in codes(below_findings)
+    above, above_findings = flatness(PLATE.difference(box(100, 100, 800, 1400)), Settings(thickness_mm=2))
+    [warning] = [f for f in above_findings if f["code"] == "OPEN_AREA"]
+    assert warning["severity"] == "warning"
+    assert warning["evidence"]["open_area_percent"] == pytest.approx(100 * 700 * 1300 / (900 * 1800))
+    assert warning["evidence"]["threshold_percent"] == 50
+    assert (warning["evidence"]["rule_source"], warning["evidence"]["rule_status"]) == ("default", "provisional")
+    x, y = warning["position_mm"]
+    assert 100 <= x <= 800 and 100 <= y <= 1400

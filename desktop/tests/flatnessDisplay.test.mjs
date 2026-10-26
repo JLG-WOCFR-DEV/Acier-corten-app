@@ -166,3 +166,16 @@ test('a porous panel cites the lattice coefficient instead of cp_net', () => {
     /0,6 × 0,86 × 1,5 = 0,77 kN\/m² \(vent × coefficient de paroi ajourée 2 × 43 % de plein × γ\)/,
   );
 });
+
+test('a global open area beyond its provisional mark is an alert', () => {
+  const row = (open) =>
+    flatnessRows({ flatness: { ...flatness, open_percent: open, max_open_percent: 50 } }).find(
+      (r) => r.label === 'Ajour global',
+    );
+  assert.equal(row(56.6).value, '57 % de vide');
+  assert.equal(row(56.6).alert, true);
+  assert.match(row(56.6).detail, /Repère provisoire de 50 %/);
+  assert.equal(row(43.8).alert, false);
+  // Older analyses carry no global figure: the row is left out.
+  assert.equal(row(undefined), undefined);
+});

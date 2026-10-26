@@ -26,7 +26,10 @@ def test_decorative_source_topology_border_metrics_and_dxf(tmp_path,identifier,t
     report=process(path,tmp_path/'report',settings)
     assert len(report['panels'])==count
     for panel in report['panels']:
-        assert panel['geometry_status']=='checked_in_supported_scope'
+        # Beyond half open, the panel carries the open-area warning and nothing else.
+        assert {f['code'] for f in panel['findings']} <= {'OPEN_AREA'}
+        assert ('OPEN_AREA' in {f['code'] for f in panel['findings']}) == (panel['metrics']['open_area_percent'] > 50)
+        assert row['expectedGeometry'] == ('review_required' if panel['findings'] else 'checked_in_supported_scope')
         # Between two posts, the metal continuous across the span carries the wind below the elastic limit.
         assert panel['metrics']['flatness']['supports']['vertical_edges']['yield_ratio'] < 1
         assert panel['metrics']['metal_components']==1

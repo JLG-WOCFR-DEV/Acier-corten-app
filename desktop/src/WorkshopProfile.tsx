@@ -3,6 +3,7 @@ import { preferencesStorage } from './services/preferencesStore';
 import { useEffect, useRef, useState } from 'react';
 import { errorMessage, operationIssue } from './actionableError';
 import {
+  applyComfortPreset,
   changeWorkshopRule,
   changeWorkshopMeasurement,
   enableNumericWorkshop,
@@ -265,6 +266,28 @@ export default function WorkshopProfile({
                   </p>
                 </>
               )}
+              <button
+                type="button"
+                disabled={locked}
+                onClick={() => {
+                  const { profile: next, skipped } = applyComfortPreset(profile);
+                  edit(next);
+                  setNotice(
+                    'Profil Confort 2 mm prérempli, à enregistrer. ' +
+                      (skipped.length
+                        ? `Règles confirmées laissées telles quelles : ${skipped.map((k) => workshopFields(saved.fields, 4)[k]).join(', ')}.`
+                        : 'Toutes ses règles restent provisoires.'),
+                  );
+                }}
+              >
+                <ActionIcon name="fill" />
+                Préremplir avec le profil Confort 2 mm
+              </button>
+              <p className="helper">
+                Ponts 4 mm, ouvertures 3 mm, bordure 40 mm, rayon intérieur 1 mm et facteurs k 2 / 1,5 / 2 : marges de
+                l’étude brise-vue du 26 octobre 2026, provisoires jusqu’à la confirmation de l’atelier. Les règles
+                confirmées ne changent pas.
+              </p>
               {Object.entries(fields).map(([key, label]) => {
                 const row = profile.rules[key];
                 const change = (field: keyof WorkshopRule, value: string) =>

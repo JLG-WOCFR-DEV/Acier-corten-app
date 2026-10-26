@@ -32,12 +32,14 @@ def generate(out, install=False):
         report=process(source,out/identifier,settings)
         panels=report['panels']
         checksum=sha256(source.read_bytes()).hexdigest()
-        passed=all(p['geometry_status']=='checked_in_supported_scope' and p.get('dxf_roundtrip',{}).get('passed') and p['metrics']['metal_components']==1 for p in panels)
+        # Au-delà de 50 % d'ajour, l'alerte OPEN_AREA est attendue : elle demande un essai, pas un nouveau dessin.
+        passed=all(p['geometry_status']!='rejected' and {f['code'] for f in p['findings']}<={'OPEN_AREA'} and p.get('dxf_roundtrip',{}).get('passed') and p['metrics']['metal_components']==1 for p in panels)
+        checked=all(p['geometry_status']=='checked_in_supported_scope' for p in panels)
         area=sum(p['metrics']['metal_area_mm2'] for p in panels)
         reference={'sourceSha256':checksum,'panelWidthMm':WIDTH,'panelHeightMm':HEIGHT,'panels':count,'gapMm':GAP,
                    'thicknessMm':3,'densityKgM3':7850,'metalAreaMm2':area,'massKg':sum(p['metrics']['mass_kg'] for p in panels),
                    'openAreaPercent':100*(1-area/(WIDTH*HEIGHT*count)),
-                   'geometryStatus':'checked_in_supported_scope' if passed else 'review_required','dxfRoundtrip':all(p.get('dxf_roundtrip',{}).get('passed',False) for p in panels)}
+                   'geometryStatus':'checked_in_supported_scope' if passed and checked else 'review_required','dxfRoundtrip':all(p.get('dxf_roundtrip',{}).get('passed',False) for p in panels)}
         entries.append({'id':'atelier-'+identifier,'version':1,'title':title,'summary':summary,'category':'decorative','collection':'atelier','family':family,
                         'source':source.name,'thumbnail':source.name,'sourceSha256':checksum,'thumbnailSha256':checksum,'polarity':'filled_is_metal',
                         'provenance':{'kind':'original_deterministic_design','reference':'src/oxypanel/decorative_motifs.py:'+identifier},

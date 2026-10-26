@@ -20,7 +20,9 @@ def svg(inner, width=200, height=300):
 def test_tree_keeps_one_piece_and_check_does_not_publish_a_project(tmp_path, monkeypatch):
     monkeypatch.setattr(drafts, 'library_root', lambda: tmp_path/'untouched')
     result = dispatch(dict(operation='check_generated_svg', svg=TREE.read_text(), spec=SPEC))
-    assert result['geometry_status'] == 'checked_in_supported_scope'
+    # The tree leaves 57.6 % of the plate open: only the open-area warning is raised.
+    assert result['geometry_status'] == 'review_required'
+    assert [f['code'] for f in result['findings']] == ['OPEN_AREA']
     assert result['metrics']['metal_components'] == 1
     assert result['metrics']['holes'] == 1
     assert result['manufacturing_status'] == 'not_evaluated_supplier_profile_unconfirmed'
@@ -80,7 +82,7 @@ def test_bad_brief_is_refused_before_any_write(tmp_path, spec):
 
 
 def test_fenced_svg_is_checked_without_guessing():
-    assert workflow.check_svg('```svg\n'+TREE.read_text()+'\n```', SPEC)['findings'] == []
+    assert [f['code'] for f in workflow.check_svg('```svg\n'+TREE.read_text()+'\n```', SPEC)['findings']] == ['OPEN_AREA']
 
 
 def test_published_project_rechecks_source_and_keeps_brief(tmp_path, monkeypatch):
@@ -90,7 +92,8 @@ def test_published_project_rechecks_source_and_keeps_brief(tmp_path, monkeypatch
     assert projects.snapshot(path)['project'] == result['project']
     assert result['project']['dirty'] is False
     assert len(result['panels']) == 1 and result['runs'] == []
-    assert result['panels'][0]['geometry_status'] == 'checked_in_supported_scope'
+    assert result['panels'][0]['geometry_status'] == 'review_required'
+    assert [f['code'] for f in result['panels'][0]['findings']] == ['OPEN_AREA']
     assert result['project']['settings']['ligament_alert_mm'] == SPEC['bridge_mm']
     assert (path/'sources/original.svg').read_bytes() == TREE.read_bytes()
     brief = json.loads((path/'cutting-brief.json').read_text())

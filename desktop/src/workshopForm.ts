@@ -235,3 +235,56 @@ export function changeWorkshopMeasurement(
     rules: { ...upgraded.rules, [key]: { ...upgraded.rules[key], measurement, status: 'provisional' } },
   };
 }
+/** Market study of 26 October 2026, §5: comfortable laser-cutting margins for 2 mm Corten.
+ * They stay provisional until the workshop confirms them; factors scale them with thickness. */
+export const comfortPresetSource =
+  'Étude du marché des brise-vue, docs/product/ETUDE_BRISE_VUE_2026-10-26.md §5 : valeurs de confort proposées, non confirmées par l’atelier';
+export const comfortPresetDate = '2026-10-26';
+const comfortPreset: Record<string, { value: string; measurement?: WorkshopMeasurement }> = {
+  bridges: {
+    value:
+      'Confort 2 mm : ponts et nervures ≥ 4 mm (2 × e) ; viser 6 mm (3 × e) pour un pont long ou qui porte un îlot.',
+    measurement: { unit: 'mm', value: 4 },
+  },
+  holes: {
+    value: 'Confort 2 mm : plus petite dimension d’une ouverture ≥ 3 mm (1,5 × e).',
+    measurement: { unit: 'mm', value: 3 },
+  },
+  borders: {
+    value: 'Confort 2 mm : bordure pleine de 40 mm au moins, ou chant plié.',
+    measurement: { unit: 'mm', value: 40 },
+  },
+  thickness_factors: {
+    value: 'Confort : ponts 2 × e, ouvertures 1,5 × e, bords 2 × e, pour suivre une autre épaisseur.',
+    measurement: { bridges: 2, holes: 1.5, borders: 2 },
+  },
+  inner_radius: {
+    value: 'Confort 2 mm : angles intérieurs arrondis à 1 mm (e / 2) au moins.',
+    measurement: { unit: 'mm', value: 1 },
+  },
+  thicknesses: {
+    value: 'Confort : 2 mm recommandé (1,5 mm voile facilement, 3 mm pèse 50 % de plus) ; ajour global ≤ 50 %.',
+  },
+};
+/** Fills the comfort rules on schema 4, leaving every confirmed rule and its measurement untouched. */
+export function applyComfortPreset(profile: WorkshopProfile): { profile: WorkshopProfile; skipped: string[] } {
+  const upgraded = enableNumericWorkshop(profile);
+  const skipped: string[] = [];
+  const rules = { ...upgraded.rules };
+  for (const [key, preset] of Object.entries(comfortPreset)) {
+    if (rules[key].status === 'confirmed') {
+      skipped.push(key);
+      continue;
+    }
+    rules[key] = {
+      ...rules[key],
+      value: preset.value,
+      source: comfortPresetSource,
+      date: comfortPresetDate,
+      confirmed_by: '',
+      status: 'provisional',
+      ...(preset.measurement ? { measurement: preset.measurement } : {}),
+    };
+  }
+  return { profile: { ...upgraded, rules }, skipped };
+}
