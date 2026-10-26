@@ -101,7 +101,10 @@ export function clipSpecification(bounds: Bounds, axis: Axis, t: number) {
   const position = bounds.min[index] + clamped * (bounds.max[index] - bounds.min[index]);
   const normal: Point3 = [0, 0, 0];
   normal[index] = -1;
-  return { axis, t: clamped, position_mm: position, normal, constant: position };
+  // At 100 % the plane would sit exactly on the outer face and clip it at random (coplanar
+  // fragments): pushed just past the bounds, it keeps the whole plate.
+  const margin = clamped === 1 ? Math.max(0.01, 0.01 * (bounds.max[index] - bounds.min[index])) : 0;
+  return { axis, t: clamped, position_mm: position, normal, constant: position + margin };
 }
 
 export function clipKeeps(spec: { normal: Point3; constant: number }, point: Point3) {

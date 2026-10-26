@@ -36,3 +36,26 @@ test('numbers follow the report like the 2D markers, skipping unplaced and off-f
   );
   assert.equal(sprites[1].finding, findings[4]);
 });
+
+test('on a calculated result the discs follow the amplified deformation of the nearest node', () => {
+  const result = {
+    ...plate,
+    kind: 'result',
+    // Mesh nodes are Y up from the bottom-left corner.
+    positions_mm: [
+      [0, 0, 0],
+      [900, 0, 0],
+      [450, 1500, 2],
+    ],
+    displacements_mm: [
+      [0, 0, 0],
+      [0, 0, 0],
+      [0.1, 0, 4],
+    ],
+  };
+  const findings = [{ code: 'THIN_METAL', position_mm: [450, 300] }];
+  assert.deepEqual(findingSprites(result, findings).map((s) => s.position), [[0, 600, 3.5]]);
+  assert.deepEqual(findingSprites(result, findings, 10).map((s) => s.position), [[1, 600, 43.5]]);
+  // Geometry previews have no mesh: the front face, whatever the amplification.
+  assert.deepEqual(findingSprites(plate, findings, 10).map((s) => s.position), [[0, 600, 1.5]]);
+});

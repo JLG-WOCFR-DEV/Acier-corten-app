@@ -45,7 +45,13 @@ import {
   serializeAppearance,
   type MaterialAppearance,
 } from './materialAppearance';
-import { createMetalMaterials, createPresentation, createStudioEnvironment, physicalUVs } from './metalRendering';
+import {
+  createMetalMaterials,
+  createPresentation,
+  createStudioEnvironment,
+  gardenBounds,
+  physicalUVs,
+} from './metalRendering';
 import './view3d.css';
 import { AppearancePanel } from './view3d/AppearancePanel';
 import { OrientationControls } from './view3d/OrientationControls';
@@ -94,6 +100,10 @@ const storedView = () => {
     return parseViewPreference(null);
   }
 };
+
+/** What the camera frames: the plate, plus the posts and figure of the garden scene. */
+const framedBounds = (current: { data: ViewData; scale: number; garden?: boolean }) =>
+  gardenBounds(deformedBounds(current.data, current.scale), current.data, !!current.garden);
 
 const storedAppearance = () => {
   try {
@@ -183,6 +193,7 @@ export default function Plate3D({
     clipAxis,
     reference,
     onSelectFinding,
+    garden: metalVisible && appearance.scene === 'garden',
   };
   useEffect(() => {
     if (amplification === undefined) setScaleState(0);
@@ -308,7 +319,7 @@ export default function Plate3D({
     function preset(view: string) {
       const current = latest.current,
         aspect = Math.max(0.25, el.clientWidth / Math.max(1, el.clientHeight));
-      const pose = viewPose(view, deformedBounds(current.data, current.scale), aspect);
+      const pose = viewPose(view, framedBounds(current), aspect);
       const cam = state.active;
       applying.current = true;
       cam.up.set(...pose.up);
@@ -535,7 +546,7 @@ export default function Plate3D({
       const chrome = sceneChrome(resolvedSceneTheme(document.documentElement.className));
       const metalVisible = latest.current.field === 'metal' || latest.current.data.kind === 'geometry';
       state.renderer.setClearColor(
-        metalVisible ? (appearanceRef.current.scene === 'garden' ? '#dce5e1' : '#e4e4e2') : chrome.clear,
+        metalVisible ? (appearanceRef.current.scene === 'garden' ? '#dce5e1' : '#efefef') : chrome.clear,
       );
       if (state.paintGrid && state.gridSpan != null) state.paintGrid(state.gridSpan, state.gridZ);
       state.render();
@@ -591,7 +602,7 @@ export default function Plate3D({
       metalVisible
         ? garden
           ? '#dce5e1'
-          : '#e4e4e2'
+          : '#efefef'
         : sceneChrome(resolvedSceneTheme(document.documentElement.className)).clear,
     );
     state.scene.fog = garden
@@ -604,12 +615,11 @@ export default function Plate3D({
     if (state.grid) state.grid.visible = !metalVisible;
 
     const bounds = deformedBounds(current.data, current.scale);
-    const span = Math.max(
-      bounds.max[0] - bounds.min[0],
-      bounds.max[1] - bounds.min[1],
-      bounds.max[2] - bounds.min[2],
-      1,
-    );
+    const extent = (box: typeof bounds) =>
+      Math.max(box.max[0] - box.min[0], box.max[1] - box.min[1], box.max[2] - box.min[2], 1);
+    const span = extent(bounds),
+      // The light and its shadow also cover the garden's scale references.
+      lit = extent(framedBounds(current));
     const spec = clipSpecification(bounds, current.clipAxis, current.clip);
     state.clipPlane.normal.set(...spec.normal);
     state.clipPlane.constant = spec.constant;
@@ -624,15 +634,15 @@ export default function Plate3D({
     const light = state.scene.children.find((item: THREE.Object3D) => item instanceof THREE.DirectionalLight) as
       THREE.DirectionalLight | undefined;
     if (light) {
-      light.position.set(span * 0.8, span, span * 2);
+      light.position.set(lit * 0.8, lit, lit * 2);
       light.target.position.set(0, 0, 0);
       const shadow = light.shadow.camera;
-      shadow.left = shadow.bottom = -span * 1.2;
-      shadow.right = shadow.top = span * 1.2;
-      shadow.near = span * 0.01;
-      shadow.far = span * 7;
+      shadow.left = shadow.bottom = -lit * 1.2;
+      shadow.right = shadow.top = lit * 1.2;
+      shadow.near = lit * 0.01;
+      shadow.far = lit * 7;
       shadow.updateProjectionMatrix();
-      light.shadow.normalBias = span * 0.00005;
+      light.shadow.normalBias = lit * 0.00005;
       light.shadow.needsUpdate = true;
     }
     if (current.data.kind === 'result') {
@@ -743,7 +753,7 @@ export default function Plate3D({
     axes.position.set(-current.data.width_mm / 2 - span * 0.15, -current.data.height_mm / 2, 0);
     state.scene.add(axes);
     state.bucket.push(axes);
-    const frameKey = `${current.scale}:${current.data.width_mm}:${current.data.height_mm}:${current.data.thickness_mm}:${current.data.max_displacement_mm ?? ''}:${current.data.triangles?.length ?? 0}`;
+    const frameKey = `${current.garden}:${current.scale}:${current.data.width_mm}:${current.data.height_mm}:${current.data.thickness_mm}:${current.data.max_displacement_mm ?? ''}:${current.data.triangles?.length ?? 0}`;
     if (!state.framed || (state.frameKey !== frameKey && !state.userAimed)) {
       state.preset(state.lastPreset || preference.current.view);
       state.framed = true;
@@ -769,11 +779,11 @@ export default function Plate3D({
       state.findings = undefined;
     }
     if (findings?.length) {
-      state.findings = createFindingSprites(data, findings, selectedFinding);
+      state.findings = createFindingSprites(data, findings, selectedFinding, scale);
       state.scene.add(state.findings);
     }
     state.render();
-  }, [data, findings, selectedFinding]);
+  }, [data, findings, selectedFinding, scale]);
   useEffect(() => {
     const state = gfx.current;
     if (!state || state.unavailable) return;
@@ -850,7 +860,10 @@ export default function Plate3D({
                 `Masse du métal ${fmt(data.mass_kg)} kg · poids de référence ${fmt(data.weight_N)} N`,
                 'Géométrie non déformée ; dimensions et ajours conservés. Aucune carte de contraintes.',
                 `Projection ${projection === 'orthographic' ? 'orthographique' : 'perspective'} · unités mm`,
-                'Finitions et patine indicatives, à confirmer avec l’atelier. Cadre et fixations non représentés.',
+                'Finitions et patine indicatives, à confirmer avec l’atelier. Cadre et fixations non représentés.' +
+                  (renderedAppearance.scene === 'garden' && Math.max(data.width_mm, data.height_mm) >= 400
+                    ? ' Silhouette de 1,75 m et poteaux : repères d’échelle illustratifs.'
+                    : ''),
               ],
               legend: null,
             }

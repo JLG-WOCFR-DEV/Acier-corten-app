@@ -144,6 +144,8 @@ test('clip keeps the low side of a bounded plane and framing includes the deform
   assert.equal(clipKeeps(mid, [0, 0, -0.1]), true);
   const open = clipSpecification(bounds, 'x', 1);
   assert.equal(clipKeeps(open, bounds.max), true);
+  assert.equal(open.position_mm, bounds.max[0]);
+  assert.equal(clipKeeps(open, [bounds.max[0] + 0.05, 0, 0]), true);
   assert.equal(clipKeeps(open, [bounds.max[0] + 0.2, 0, 0]), false);
   const shut = clipSpecification(bounds, 'y', 0);
   assert.equal(clipKeeps(shut, [0, bounds.min[1], 0]), true);

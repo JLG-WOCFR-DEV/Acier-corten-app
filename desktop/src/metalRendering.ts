@@ -293,6 +293,36 @@ export function createStudioEnvironment(renderer: THREE.WebGLRenderer, scene: TH
     target.dispose();
   };
 }
+/** Height of the garden figure, for scale only. */
+export const HUMAN_HEIGHT_MM = 1750;
+const HUMAN_SCALE_FROM_MM = 400,
+  POST_MM = 60,
+  FIGURE_GAP_MM = 650,
+  FIGURE_Z_MM = -400;
+/** Box of the garden scale references (posts and figure) around a centred plate, `null` below panel size. */
+export function scaleReferenceBounds(width: number, height: number, thickness: number) {
+  if (Math.max(width, height, 1) < HUMAN_SCALE_FROM_MM) return null;
+  const figure = width / 2 + POST_MM + FIGURE_GAP_MM;
+  return {
+    min: [-(figure + 300), -height / 2, FIGURE_Z_MM - 150] as [number, number, number],
+    max: [width / 2 + POST_MM, -height / 2 + HUMAN_HEIGHT_MM, thickness / 2] as [number, number, number],
+  };
+}
+type Box = { min: [number, number, number]; max: [number, number, number] };
+/** The plate's box widened to the garden's scale references, with a margin that keeps the nearest
+ * edge inside perspective views; the plate's own box elsewhere. */
+export function gardenBounds(
+  plate: Box,
+  size: { width_mm: number; height_mm: number; thickness_mm: number },
+  garden: boolean,
+): Box {
+  const extra = garden ? scaleReferenceBounds(size.width_mm, size.height_mm, size.thickness_mm) : null;
+  if (!extra) return plate;
+  const min = plate.min.map((v, i) => Math.min(v, extra.min[i])),
+    max = plate.max.map((v, i) => Math.max(v, extra.max[i])),
+    pad = 0.1 * Math.max(...max.map((v, i) => v - min[i]));
+  return { min: min.map((v) => v - pad) as Box['min'], max: max.map((v) => v + pad) as Box['max'] };
+}
 export function createPresentation(
   scene: THREE.Scene,
   width: number,
@@ -324,6 +354,36 @@ export function createPresentation(
       shrub.position.set((i - 3) * span * 0.28, -height / 2 + shrub.scale.y * 0.72, -span * 0.5);
       shrub.castShadow = true;
       receive(shrub);
+    }
+    // Scale references at panel size only: next to a small part they would fill the view.
+    if (span >= HUMAN_SCALE_FROM_MM) {
+      const floor = -height / 2 - 0.1,
+        matte = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
+      const add = (geometry: THREE.BufferGeometry, color: string, x: number, y: number, z = 0) => {
+        const mesh = new THREE.Mesh(geometry, matte(color));
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        mesh.userData.role = 'scale-reference';
+        receive(mesh);
+        return mesh;
+      };
+      // Two illustrative square posts against the side edges; no fixing is drawn or implied.
+      for (const side of [-1, 1])
+        add(
+          new THREE.BoxGeometry(POST_MM, height, POST_MM),
+          '#4a4a48',
+          side * (width / 2 + POST_MM / 2),
+          0,
+          -thickness / 2 - POST_MM / 2,
+        );
+      // A 1.75 m standing figure on the left, feet on the ground, set back: the 3/4 camera looks from the right.
+      const x = -(width / 2 + POST_MM + FIGURE_GAP_MM),
+        z = FIGURE_Z_MM,
+        figure = '#7d8a92';
+      for (const leg of [-1, 1]) add(new THREE.CapsuleGeometry(65, 760, 4, 12), figure, x + leg * 85, floor + 445, z);
+      for (const arm of [-1, 1]) add(new THREE.CapsuleGeometry(45, 560, 4, 12), figure, x + arm * 245, floor + 1130, z);
+      add(new THREE.CapsuleGeometry(150, 400, 4, 16), figure, x, floor + 1180, z).scale.set(1.15, 1, 0.65);
+      add(new THREE.SphereGeometry(105, 20, 14), figure, x, floor + HUMAN_HEIGHT_MM - 105, z);
     }
   } else {
     const backing = new THREE.Mesh(

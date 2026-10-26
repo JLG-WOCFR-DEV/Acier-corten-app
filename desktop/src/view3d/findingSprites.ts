@@ -1,22 +1,53 @@
 import * as THREE from 'three';
 
 type Finding = { position_mm?: unknown; [key: string]: unknown };
-type Plate = { width_mm: number; height_mm: number; thickness_mm: number };
-export type FindingSprite = { number: number; finding: Finding; position: [number, number, number] };
+type Plate = {
+  width_mm: number;
+  height_mm: number;
+  thickness_mm: number;
+  kind?: string;
+  positions_mm?: number[][];
+  displacements_mm?: number[][];
+};
+type Point3 = [number, number, number];
+export type FindingSprite = { number: number; finding: Finding; position: Point3 };
+
+/** Offset of the shown surface at a centred, Y-up point: the nearest mesh node's out-of-plane
+ * position plus its displacement times the amplification. `undefined` for a flat, undeformed view. */
+export function surfaceOffset(plate: Plate, scale: number): ((x: number, y: number) => Point3) | undefined {
+  const nodes = plate.positions_mm,
+    moves = plate.displacements_mm;
+  if (plate.kind !== 'result' || !nodes?.length || moves?.length !== nodes.length) return undefined;
+  const { width_mm: w, height_mm: h } = plate;
+  return (x, y) => {
+    let best = 0,
+      distance = Infinity;
+    nodes.forEach(([nx, ny], i) => {
+      const d = (nx - w / 2 - x) ** 2 + (ny - h / 2 - y) ** 2;
+      if (d < distance) [best, distance] = [i, d];
+    });
+    const u = moves[best];
+    return [u[0] * scale, u[1] * scale, nodes[best][2] + u[2] * scale];
+  };
+}
 
 /** Scene positions of the findings drawn on the plate, numbered like the 2D markers (report index + 1).
  *
  * `position_mm` is in the panel's drawing frame, Y down; the plate is centred, Y up, front face at +t/2.
+ * On a calculated result the discs follow the shown (amplified) deformation of the nearest node.
  * Positions that are malformed, non-finite or off the physical format are skipped, as in FindingMarkers. */
-export function findingSprites(plate: Plate, findings: readonly Finding[]): FindingSprite[] {
+export function findingSprites(plate: Plate, findings: readonly Finding[], scale = 0): FindingSprite[] {
   const { width_mm: w, height_mm: h, thickness_mm: t } = plate;
+  const offset = surfaceOffset(plate, scale);
   const sprites: FindingSprite[] = [];
   findings.forEach((finding, i) => {
     const position = finding.position_mm;
     if (!Array.isArray(position) || position.length !== 2 || !position.every(Number.isFinite)) return;
     const [x, y] = position as [number, number];
     if (x < 0 || x > w || y < 0 || y > h) return;
-    sprites.push({ number: i + 1, finding, position: [x - w / 2, h / 2 - y, t / 2] });
+    const at: Point3 = [x - w / 2, h / 2 - y, t / 2],
+      [dx, dy, dz] = offset?.(at[0], at[1]) ?? [0, 0, 0];
+    sprites.push({ number: i + 1, finding, position: [at[0] + dx, at[1] + dy, at[2] + dz] });
   });
   return sprites;
 }
@@ -49,10 +80,11 @@ export function createFindingSprites(
   plate: Plate,
   findings: readonly Finding[],
   selected: Finding | null | undefined,
+  scale = 0,
 ): THREE.Group {
   const group = new THREE.Group();
   group.userData.role = 'findings';
-  for (const sprite of findingSprites(plate, findings)) {
+  for (const sprite of findingSprites(plate, findings, scale)) {
     const chosen = sprite.finding === selected;
     const material = new THREE.SpriteMaterial({
       map: label(sprite.number, chosen),

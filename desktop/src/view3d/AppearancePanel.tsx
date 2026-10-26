@@ -93,7 +93,7 @@ export function AppearancePanel({ appearance, setAppearance, disabled, metalVisi
           ? ' Stades typiques en extérieur, avec alternance de pluie et de séchage ; la patine se forme mal sous abri, en humidité permanente ou en ambiance chlorurée (bord de mer, sels de déneigement).'
           : ''}
         {metalVisible && appearance.scene === 'garden'
-          ? ' Ambiance illustrative ; cadre et fixations non représentés.'
+          ? ' Ambiance illustrative : silhouette de 1,75 m et deux poteaux pour l’échelle ; cadre et fixations non représentés.'
           : ''}
       </p>
     </details>

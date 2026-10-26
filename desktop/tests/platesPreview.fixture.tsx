@@ -13,10 +13,9 @@ import '../src/style.css';
 const config = fixture.snapshot.project.settings;
 // Observe the real renderer; no replacement canvas, geometry or camera is injected.
 let current: { scene: THREE.Scene; camera: THREE.Camera } | null = null;
-const originalRender = THREE.WebGLRenderer.prototype.render;
-THREE.WebGLRenderer.prototype.render = function (scene, camera) {
+// WebGLRenderer defines `render` per instance; every render calls the scene's onBeforeRender.
+THREE.Scene.prototype.onBeforeRender = function (_renderer, scene, camera) {
   if (scene instanceof THREE.Scene) current = { scene, camera };
-  return originalRender.call(this, scene, camera);
 };
 export const fixtureControl = {
   errors: captureBrowserErrors(),

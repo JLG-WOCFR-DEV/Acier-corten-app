@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {materialPresets,defaultAppearance,parseAppearance,serializeAppearance,appearanceCaption,cortenExposures} from '../src/materialAppearance.ts';
-import {createMetalMaterials,physicalUVs,surfaceSample,edgeSample,createPresentation,EDGE_TILE_MM} from '../src/metalRendering.ts';
+import {createMetalMaterials,physicalUVs,surfaceSample,edgeSample,createPresentation,scaleReferenceBounds,gardenBounds,HUMAN_HEIGHT_MM,EDGE_TILE_MM} from '../src/metalRendering.ts';
 import {solidGeometry,resultGeometry} from '../src/plateGeometry.ts';
 
 const base={kind:'geometry',width_mm:200,height_mm:300,thickness_mm:3,mass_kg:1,weight_N:9.8,polygons:[{outer:[[0,0],[200,0],[200,300],[0,300]],holes:[[[20,20],[180,20],[180,280],[20,280]]]}]};
@@ -80,8 +80,8 @@ test('procedural maps are deterministic, periodic, and show directional brushing
 });
 test('presentation is separate from the physical panel and all resources are released',()=>{
  const scene=new THREE.Scene();
- for(const garden of [false,true]){
-  const presentation=createPresentation(scene,200,300,3,garden);
+ for(const [garden,w,h] of [[false,200,300],[true,200,300],[true,600,900]]){
+  const presentation=createPresentation(scene,w,h,3,garden);
   assert.equal(presentation.group.userData.role,'presentation');assert.ok(scene.children.includes(presentation.group));
   let released=0,resources=0;presentation.group.traverse(mesh=>{if(mesh instanceof THREE.Mesh){resources+=2;mesh.geometry.addEventListener('dispose',()=>released++);mesh.material.addEventListener('dispose',()=>released++);}});
   presentation.dispose();assert.equal(released,resources);assert.equal(scene.children.length,0);
@@ -136,4 +136,23 @@ test('result walls receive cut coordinates so their striation maps resolve',()=>
  const built=resultGeometry(data);physicalUVs(built.walls,240);
  const uv=built.walls.getAttribute('uv');assert.equal(uv.count,built.walls.getAttribute('position').count);assert.ok(Array.from(uv.array).every(Number.isFinite));
  built.faces.dispose();built.walls.dispose();
+});
+
+test('the garden puts a 1.75 m figure and two posts beside a panel, none beside a small part',()=>{
+ const scene=new THREE.Scene(),references=(w,h)=>{const p=createPresentation(scene,w,h,3,true),found=[];p.group.traverse(m=>{if(m.userData.role==='scale-reference')found.push(m)});return {p,found};};
+ const small=references(80,80);assert.equal(small.found.length,0);assert.equal(scaleReferenceBounds(80,80,3),null);small.p.dispose();
+ const {p,found}=references(600,900);assert.equal(found.length,2+6);
+ p.group.updateMatrixWorld(true);const box=new THREE.Box3();found.forEach(m=>box.expandByObject(m));
+ assert.ok(Math.abs(box.min.y-(-450-0.1))<1,'standing on the ground');
+ assert.ok(Math.abs(box.max.y-(-450-0.1+HUMAN_HEIGHT_MM))<1,'1.75 m tall');
+ const framed=scaleReferenceBounds(600,900,3);assert.ok(framed.min[0]<=box.min.x&&framed.max[1]>=box.max.y-1&&framed.min[2]<=box.min.z);
+ p.dispose();
+});
+
+test('the camera frames the garden references with a margin, and the plate alone elsewhere',()=>{
+ const plate={min:[-300,-450,-1.5],max:[300,450,1.5]},size={width_mm:600,height_mm:900,thickness_mm:3};
+ assert.equal(gardenBounds(plate,size,false),plate);
+ assert.equal(gardenBounds({min:[-40,-40,-1.5],max:[40,40,1.5]},{width_mm:80,height_mm:80,thickness_mm:3},true).max[0],40);
+ const framed=gardenBounds(plate,size,true),refs=scaleReferenceBounds(600,900,3);
+ for(let i=0;i<3;i++){assert.ok(framed.min[i]<Math.min(plate.min[i],refs.min[i]));assert.ok(framed.max[i]>Math.max(plate.max[i],refs.max[i]));}
 });
