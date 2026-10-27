@@ -17,6 +17,7 @@ const SUPPORT_LABELS: Record<string, string> = {
   top_bottom_rails: 'Vent entre rails haut et bas',
   four_edges: 'Vent sur cadre (quatre bords)',
   posts_with_brackets: 'Vent entre poteaux à pattes',
+  ground_stakes: 'Vent sur pied planté',
 };
 
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -32,7 +33,12 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
   const governing = typeof flat.governing_support === 'string' ? flat.governing_support : 'vertical_edges';
   const posts = (flat.supports as Record<string, Support> | undefined)?.[governing];
   const label = SUPPORT_LABELS[typeof flat.site_supports === 'string' ? flat.site_supports : 'two_posts'];
-  const between = governing === 'horizontal_edges' ? 'entre les rails' : 'entre les poteaux';
+  const between =
+    governing === 'horizontal_edges'
+      ? 'entre les rails'
+      : governing === 'ground'
+        ? 'du pied au sommet'
+        : 'entre les poteaux';
   const wind = finite(flat.wind_pressure_kN_m2) ? fr(flat.wind_pressure_kN_m2, 2) : '—';
   const margin = designed ? 1 : WIND_MARGIN;
   // A porous panel (below 80 % solid) takes the lattice coefficient 2.0 × solidity instead of cp_net.

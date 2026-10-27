@@ -9,6 +9,7 @@ import {
   SITE_FIELDS,
   SITE_SUPPORTS,
   siteIssue,
+  withSupports,
   siteOf,
   type Site,
   type SiteSupports,
@@ -122,17 +123,7 @@ export default function SiteDialog({
           ))}
           <label className="field">
             <span>Appuis</span>
-            <select
-              value={site.supports}
-              onChange={(e) => {
-                const supports = e.target.value as SiteSupports;
-                setSite({
-                  ...site,
-                  supports,
-                  brackets_per_edge: supports === 'posts_with_brackets' ? (site.brackets_per_edge ?? 3) : null,
-                });
-              }}
-            >
+            <select value={site.supports} onChange={(e) => setSite(withSupports(site, e.target.value as SiteSupports))}>
               {SITE_SUPPORTS.map(([id, label]) => (
                 <option key={id} value={id}>
                   {label}
@@ -141,7 +132,8 @@ export default function SiteDialog({
             </select>
             <small className="helper">
               Défaut provisoire : deux poteaux. Les pattes sont assimilées à un appui continu ; l’effort par patte est
-              publié.
+              publié. Planté au sol : le panneau est une console encastrée à la profondeur indiquée, sol supposé
+              indéformable.
             </small>
           </label>
           {site.supports === 'posts_with_brackets' && (
@@ -157,6 +149,22 @@ export default function SiteDialog({
                   setSite({ ...site, brackets_per_edge: e.target.value === '' ? null : Number(e.target.value) })
                 }
               />
+            </label>
+          )}
+          {site.supports === 'ground_stakes' && (
+            <label className="field">
+              <span>Profondeur plantée (mm)</span>
+              <input
+                type="number"
+                min={50}
+                max={1000}
+                step={10}
+                value={site.embedment_mm ?? ''}
+                onChange={(e) =>
+                  setSite({ ...site, embedment_mm: e.target.value === '' ? Number.NaN : Number(e.target.value) })
+                }
+              />
+              <small className="helper">Mesurée depuis le bord bas du panneau : la pique enterrée.</small>
             </label>
           )}
           <label className="field">

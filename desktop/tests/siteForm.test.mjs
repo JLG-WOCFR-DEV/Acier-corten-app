@@ -1,14 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {
-  SITE_DEFAULTS,
-  SITE_FIELDS,
-  designPressure,
-  provisionalFields,
-  siteIssue,
-  siteOf,
-} from '../src/siteForm.ts';
+import { SITE_DEFAULTS, SITE_FIELDS, designPressure, provisionalFields, siteIssue, siteOf } from '../src/siteForm.ts';
 
 const site = (changes = {}) => ({ ...SITE_DEFAULTS, ...changes });
 
@@ -36,7 +29,10 @@ test('each numeric field is refused outside its bounds and accepted on them', ()
 test('brackets belong to posts with brackets only, 2 to 12 per edge', () => {
   assert.equal(siteIssue(site({ supports: 'posts_with_brackets', brackets_per_edge: 3 })), '');
   for (const wrong of [null, 1, 13, 2.5])
-    assert.equal(siteIssue(site({ supports: 'posts_with_brackets', brackets_per_edge: wrong })), 'Pattes : 2 à 12 par bord.');
+    assert.equal(
+      siteIssue(site({ supports: 'posts_with_brackets', brackets_per_edge: wrong })),
+      'Pattes : 2 à 12 par bord.',
+    );
   assert.equal(
     siteIssue(site({ supports: 'top_bottom_rails', brackets_per_edge: 4 })),
     'Pattes : réservées aux poteaux avec pattes.',
@@ -46,7 +42,10 @@ test('brackets belong to posts with brackets only, 2 to 12 per edge', () => {
 
 test('the source is bounded and vouches for default values', () => {
   assert.equal(siteIssue(site({ source: 'x'.repeat(1001) })), 'Source : 1 000 caractères au plus.');
-  assert.deepEqual(provisionalFields(site()), SITE_FIELDS.map((field) => field.label));
+  assert.deepEqual(
+    provisionalFields(site()),
+    SITE_FIELDS.map((field) => field.label),
+  );
   assert.deepEqual(provisionalFields(site({ wind_pressure_kN_m2: 0.9 })).length, SITE_FIELDS.length - 1);
   assert.deepEqual(provisionalFields(site({ source: 'Étude de vent du 12 octobre' })), []);
   assert.deepEqual(provisionalFields(site({ source: '   ' })).length, SITE_FIELDS.length);
@@ -66,4 +65,37 @@ test('a project without site gets a copy of the defaults, never the shared objec
 test('design pressure multiplies wind, cp_net and the load factor', () => {
   assert.ok(Math.abs(designPressure(site()) - 0.6 * 1.3 * 1.5) < 1e-12);
   assert.ok(Math.abs(designPressure(site({ wind_pressure_kN_m2: 0.8, load_factor: 1 })) - 1.04) < 1e-12);
+});
+
+test('a planted panel carries its depth, and only it does', async () => {
+  const { withSupports, DEFAULT_EMBEDMENT_MM } = await import('../src/siteForm.ts');
+  const planted = withSupports(site(), 'ground_stakes');
+  assert.equal(planted.embedment_mm, DEFAULT_EMBEDMENT_MM);
+  assert.equal(planted.brackets_per_edge, null);
+  assert.equal(siteIssue(planted), '');
+  assert.match(siteIssue({ ...planted, embedment_mm: 20 }), /Profondeur/);
+  assert.match(siteIssue({ ...planted, embedment_mm: Number.NaN }), /Profondeur/);
+  // Back to posts: the depth goes, the brackets come back for their own supports.
+  const posts = withSupports({ ...planted, embedment_mm: 300 }, 'posts_with_brackets');
+  assert.equal('embedment_mm' in posts, false);
+  assert.equal(posts.brackets_per_edge, 3);
+  assert.equal(withSupports(withSupports(planted, 'two_posts'), 'ground_stakes').embedment_mm, DEFAULT_EMBEDMENT_MM);
+  assert.match(siteIssue({ ...site(), embedment_mm: 200 }), /réservée/);
+  const python = readFileSync(new URL('../../src/oxypanel/site_conditions.py', import.meta.url), 'utf8');
+  assert.match(python, /EMBEDMENT_BOUNDS = \(50\.0, 1000\.0\)/);
+  assert.match(python, new RegExp(`DEFAULT_EMBEDMENT_MM = ${DEFAULT_EMBEDMENT_MM}\\.0`));
+});
+
+test('the site contract keeps a planted depth and refuses it elsewhere', async () => {
+  const { Schema } = await import('effect');
+  const { Site } = await import('../src/services/contracts/primitives.ts');
+  const decode = Schema.decodeUnknownSync(Site);
+  assert.deepEqual(decode(site({ supports: 'ground_stakes', embedment_mm: 200 })).embedment_mm, 200);
+  assert.equal('embedment_mm' in decode(site()), false);
+  for (const wrong of [
+    site({ supports: 'ground_stakes' }),
+    site({ embedment_mm: 200 }),
+    site({ supports: 'ground_stakes', embedment_mm: 20 }),
+  ])
+    assert.throws(() => decode(wrong));
 });

@@ -218,7 +218,13 @@ export const MechanicalInput = Schema.Struct({
 
 /** Project site and mounting (site_conditions.py): every default is provisional until the site is studied. */
 const between = (minimum: number, maximum: number) => finite.check(Schema.isBetween({ minimum, maximum }));
-export const siteSupports = ['two_posts', 'top_bottom_rails', 'four_edges', 'posts_with_brackets'] as const;
+export const siteSupports = [
+  'two_posts',
+  'top_bottom_rails',
+  'four_edges',
+  'posts_with_brackets',
+  'ground_stakes',
+] as const;
 export const Site = Schema.Struct({
   schema_version: Schema.Literal(1),
   wind_pressure_kN_m2: between(0.05, 5),
@@ -226,10 +232,13 @@ export const Site = Schema.Struct({
   load_factor: between(1, 3),
   supports: Schema.Literals(siteSupports),
   brackets_per_edge: nullable(integer.check(Schema.isBetween({ minimum: 2, maximum: 12 }))),
+  // Planted depth, only for a panel planted in the ground.
+  embedment_mm: optional(between(50, 1000)),
   deflection_ratio: between(20, 1000),
   source: Schema.String.check(Schema.isMaxLength(1000)),
 }).check(
   Schema.makeFilter((value) => (value.supports === 'posts_with_brackets') === (value.brackets_per_edge !== null)),
+  Schema.makeFilter((value) => (value.supports === 'ground_stakes') === (value.embedment_mm !== undefined)),
 );
 
 // Recovery copies preserve incomplete numeric fields. They are never launchable

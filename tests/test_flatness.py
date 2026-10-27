@@ -265,3 +265,44 @@ def test_a_panel_open_beyond_half_warns_of_warping_at_the_most_open_zone():
     assert (warning["evidence"]["rule_source"], warning["evidence"]["rule_status"]) == ("default", "provisional")
     x, y = warning["position_mm"]
     assert 100 <= x <= 800 and 100 <= y <= 1400
+
+
+PLANTED = {**CALM, "cp_net": 1.3, "load_factor": 1.5, "supports": "ground_stakes", "embedment_mm": 200,
+           "source": ""}
+
+
+def test_a_planted_panel_is_a_cantilever_from_the_ground():
+    # Solid 500 × 1 600 mm, 200 mm in the ground: q L² / 2 over the base section, q L⁴ / 8 E I at the top.
+    settings = Settings(panel_width_mm=500, panel_height_mm=1600, thickness_mm=3)
+    metrics, findings = flatness(box(0, 0, 500, 1600), settings, site=PLANTED)
+    planted = metrics["supports"]["ground"]
+    assert metrics["governing_support"] == "ground"
+    q = 0.6 * 1.3 * 1e-3 * 500
+    assert planted["max_stress_MPa"] == pytest.approx(1.5 * q * 1400**2 / 2 / (500 * 3**2 / 6), rel=5e-3)
+    assert planted["deflection_mm"] == pytest.approx(q * 1400**4 / (8 * DEFAULTS["E_MPa"] * 500 * 3**3 / 12), rel=5e-3)
+    assert planted["span_mm"] == 1400 and planted["deflection_limit_mm"] == pytest.approx(2 * 1400 / 100)
+    assert planted["critical_mm"] == pytest.approx(1400, abs=10)
+    [wind] = [f for f in findings if f["code"] == "WIND_YIELD"]
+    assert "planté au sol" in wind["message"]
+    assert metrics["site_supports"] == "ground_stakes" and "200 mm enterrés" in metrics["site_text"]
+
+
+def test_only_the_metal_above_ground_carries_the_planted_panel():
+    # Two 60 mm spikes in the ground carry nothing: the soil holds them. A thinner neck above it governs.
+    spikes = box(60, 1400, 120, 1600).union(box(380, 1400, 440, 1600))
+    panel = box(0, 0, 500, 1400).union(spikes)
+    settings = Settings(panel_width_mm=500, panel_height_mm=1600, thickness_mm=3)
+    deep, _ = flatness(panel, settings, site=PLANTED)
+    shallow, _ = flatness(panel, settings, site={**PLANTED, "embedment_mm": 100})
+    assert deep["supports"]["ground"]["max_stress_MPa"] < shallow["supports"]["ground"]["max_stress_MPa"] / 3
+
+
+def test_a_planted_site_requires_its_depth_and_no_other_support_has_one():
+    from oxypanel.model import InputError
+    from oxypanel.site_conditions import validate
+    assert validate(PLANTED)["embedment_mm"] == 200.0
+    without = {k: v for k, v in PLANTED.items() if k != "embedment_mm"}
+    for wrong in (without, {**CALM, "embedment_mm": 200}, {**PLANTED, "embedment_mm": 20}):
+        with pytest.raises(InputError):
+            validate(wrong)
+    assert "embedment_mm" not in validate(CALM)

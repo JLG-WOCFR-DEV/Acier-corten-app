@@ -238,6 +238,27 @@ def beam(metal_height_mm, span_mm, loaded_width_mm, thickness_mm, pressure_MPa, 
     return deflection, float(stress[worst]), float(x[worst])
 
 
+def ground_cantilever(metal_width_mm, height_mm, embedment_mm, loaded_width_mm, thickness_mm, pressure_MPa, E_MPa):
+    """Console encastrée au sol : flèche en tête et contrainte maximale au-dessus du sol.
+
+    metal_width_mm[i] : métal traversé par la section i, sections régulières de y = 0 (tête,
+    l'axe des y descend comme dans le SVG) à y = height_mm (pied). Le vent ne charge que la
+    partie hors sol ; la partie enterrée est tenue par le sol, supposé indéformable."""
+    n = len(metal_width_mm)
+    y = (np.arange(n) + 0.5) * height_mm / n
+    above = y < height_mm - embedment_mm
+    q = pressure_MPa * loaded_width_mm  # N/mm le long de la hauteur
+    moment = q * y[above] ** 2 / 2
+    metal = metal_width_mm[above]
+    if not metal.size or np.any(metal <= 0):
+        return math.inf, math.inf, float(y[above][int(np.argmin(metal))]) if metal.size else 0.0
+    inertia = thickness_mm ** 3 / 12 * metal
+    deflection = float(np.sum(moment * y[above] / (E_MPa * inertia)) * height_mm / n)
+    stress = moment * 6 / (thickness_mm ** 2 * metal)
+    worst = int(np.argmax(stress))
+    return deflection, float(stress[worst]), float(y[above][worst])
+
+
 def governing(kind, supports):
     """Cas de poutre qui juge la pose déclarée.
 
@@ -245,6 +266,8 @@ def governing(kind, supports):
     à une portée : la plus faible contrainte des deux reste une borne prudente."""
     if kind == "top_bottom_rails":
         return "horizontal_edges"
+    if kind == "ground_stakes":
+        return "ground"
     if kind == "four_edges":
         stresses = {key: case["max_stress_MPa"] for key, case in supports.items()}
         if any(value is not None for value in stresses.values()):
@@ -352,6 +375,13 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
 
     supports = {"vertical_edges": case("deux bords verticaux (poteaux)", width, posts, posts_all),
                 "horizontal_edges": case("bords haut et bas (rails)", height, rails, rails_all)}
+    if site["supports"] == "ground_stakes":
+        # Console de la hauteur hors sol ; la flèche admissible d'une console se lit sur deux fois sa longueur.
+        free = height - site["embedment_mm"]
+        planted = ground_cantilever(along_y, height, site["embedment_mm"], width, t, pressure, o["E_MPa"])
+        planted_all = ground_cantilever(all_y, height, site["embedment_mm"], width, t, pressure, o["E_MPa"])
+        supports["ground"] = {**case("pied planté au sol (console)", free, planted, planted_all),
+                              "deflection_limit_mm": 2 * free / o["deflection_ratio"]}
     governing_key = governing(site["supports"], supports)
     held = cantilevers(geometry, t, o["hand_force_N"], yield_MPa, o["cantilever_width_mm"], thin_metal_mm, openings)
     mass = geometry.area * t * density_kg_m3 * 1e-9
@@ -384,7 +414,7 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
     # porteur reste un constat : une contrainte non bornée dépasse toute limite.
     held_case = supports[governing_key]
     critical_at = ((held_case["critical_mm"], height / 2) if governing_key == "vertical_edges"
-                   else (width / 2, held_case["critical_mm"]))
+                   else (width / 2, held_case["critical_mm"]))  # rails and ground: along the height
     load = dict(wind_pressure_kN_m2=o["wind_pressure_kN_m2"], cp_net=site["cp_net"], load_factor=gamma,
                 pressure_coefficient=cp, pressure_coefficient_rule=cp_rule, solidity=solidity,
                 design_pressure_kN_m2=design_pressure, supports=site["supports"])

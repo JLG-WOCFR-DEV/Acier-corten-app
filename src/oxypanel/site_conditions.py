@@ -13,7 +13,12 @@ SUPPORTS = {
     "top_bottom_rails": "rails haut et bas (bords horizontaux)",
     "four_edges": "cadre sur les quatre bords",
     "posts_with_brackets": "poteaux avec pattes de fixation",
+    "ground_stakes": "planté au sol (pied encastré)",
 }
+# Profondeur plantée d'un panneau à piques, mesurée depuis son bord bas ; seulement pour
+# « ground_stakes », où elle est requise. 200 mm : pique des panneaux à planter du commerce.
+EMBEDMENT_BOUNDS = (50.0, 1000.0)
+DEFAULT_EMBEDMENT_MM = 200.0
 # Valeurs provisoires, à confirmer pour chaque site :
 # - vent de référence 0,6 kN/m² : ordre de grandeur d'une pression de pointe en jardin peu exposé ;
 # - cp_net 1,3 : mur isolé plein, EN 1991-1-4 §7.4.1, valeur moyenne des zones, à confirmer ;
@@ -56,8 +61,9 @@ def _number(value, key):
 
 
 def validate(site):
-    """Bloc `site` d'un projet, complet et borné."""
-    if not isinstance(site, dict) or set(site) != KEYS or site["schema_version"] != 1:
+    """Bloc `site` d'un projet, complet et borné. `embedment_mm` n'existe que pour un panneau planté."""
+    if (not isinstance(site, dict) or set(site) - {"embedment_mm"} != KEYS
+            or ("embedment_mm" in site) != (site.get("supports") == "ground_stakes") or site["schema_version"] != 1):
         raise InputError("Site et pose : bloc incomplet ou inconnu", code="schema")
     result = {"schema_version": 1, **{key: _number(site[key], key) for key in BOUNDS}}
     if site["supports"] not in SUPPORTS:
@@ -71,7 +77,19 @@ def validate(site):
     source = site["source"]
     if not isinstance(source, str) or len(source) > 1000 or any(ord(c) < 32 and c not in "\n\t" for c in source):
         raise InputError("Site et pose : source, au plus 1 000 caractères", code="schema")
-    return {**result, "supports": site["supports"], "brackets_per_edge": brackets, "source": source.strip()}
+    planted = {}
+    if site["supports"] == "ground_stakes":
+        low, high = EMBEDMENT_BOUNDS
+        depth = site["embedment_mm"]
+        try:
+            valid = type(depth) in (int, float) and math.isfinite(depth) and low <= depth <= high
+        except OverflowError:
+            valid = False
+        if not valid:
+            raise InputError(f"Site et pose : profondeur plantée entre {low:g} et {high:g} mm requise", code="schema")
+        planted = {"embedment_mm": float(depth)}
+    return {**result, "supports": site["supports"], "brackets_per_edge": brackets, **planted,
+            "source": source.strip()}
 
 
 def default_site():
@@ -113,6 +131,8 @@ def describe(resolved):
     supports = SUPPORTS[resolved["supports"]]
     if resolved["supports"] == "posts_with_brackets":
         supports += f", {resolved['brackets_per_edge']} pattes par bord"
+    if resolved["supports"] == "ground_stakes":
+        supports += f", {fr(resolved['embedment_mm'])} mm enterrés"
     return "; ".join(
         [
             cite("wind_pressure_kN_m2", f"vent {fr(resolved['wind_pressure_kN_m2'])} kN/m²"),

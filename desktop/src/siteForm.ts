@@ -1,5 +1,5 @@
 /** Site and mounting of a project (site_conditions.py): defaults, bounds and their cited provenance. */
-export type SiteSupports = 'two_posts' | 'top_bottom_rails' | 'four_edges' | 'posts_with_brackets';
+export type SiteSupports = 'two_posts' | 'top_bottom_rails' | 'four_edges' | 'posts_with_brackets' | 'ground_stakes';
 export type Site = {
   schema_version: 1;
   wind_pressure_kN_m2: number;
@@ -7,6 +7,8 @@ export type Site = {
   load_factor: number;
   supports: SiteSupports;
   brackets_per_edge: number | null;
+  /** Planted depth from the bottom edge; present only for `ground_stakes`. */
+  embedment_mm?: number;
   deflection_ratio: number;
   source: string;
 };
@@ -62,7 +64,21 @@ export const SITE_SUPPORTS: [SiteSupports, string][] = [
   ['top_bottom_rails', 'Rails haut et bas (bords horizontaux)'],
   ['four_edges', 'Cadre sur les quatre bords'],
   ['posts_with_brackets', 'Poteaux avec pattes de fixation'],
+  ['ground_stakes', 'Planté au sol (pied encastré)'],
 ];
+/** Spike of the stake panels sold in garden centres. */
+export const DEFAULT_EMBEDMENT_MM = 200;
+
+/** The site with its supports changed: brackets and planted depth exist only for their own supports. */
+export function withSupports(site: Site, supports: SiteSupports): Site {
+  const { embedment_mm, ...rest } = site;
+  return {
+    ...rest,
+    supports,
+    brackets_per_edge: supports === 'posts_with_brackets' ? (site.brackets_per_edge ?? 3) : null,
+    ...(supports === 'ground_stakes' ? { embedment_mm: embedment_mm ?? DEFAULT_EMBEDMENT_MM } : {}),
+  };
+}
 
 export const siteOf = (project: { site?: Site | null } | null | undefined): Site =>
   project?.site ? { ...project.site } : { ...SITE_DEFAULTS };
@@ -78,6 +94,11 @@ export function siteIssue(site: Site): string {
     if (!Number.isInteger(site.brackets_per_edge) || site.brackets_per_edge! < 2 || site.brackets_per_edge! > 12)
       return 'Pattes : 2 à 12 par bord.';
   } else if (site.brackets_per_edge !== null) return 'Pattes : réservées aux poteaux avec pattes.';
+  if (site.supports === 'ground_stakes') {
+    const depth = site.embedment_mm;
+    if (depth === undefined || !Number.isFinite(depth) || depth < 50 || depth > 1000)
+      return 'Profondeur plantée : entre 50 et 1 000 mm.';
+  } else if (site.embedment_mm !== undefined) return 'Profondeur plantée : réservée au panneau planté.';
   if (site.source.length > 1000) return 'Source : 1 000 caractères au plus.';
   return '';
 }
