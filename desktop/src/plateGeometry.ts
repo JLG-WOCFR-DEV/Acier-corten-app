@@ -39,14 +39,16 @@ export type ViewData = {
   load_context?: LoadContext;
 };
 // Sequential blue → cyan → yellow → red, with no strength threshold implied.
-const stops = ['#2443a2', '#1786ba', '#54c7b7', '#f1d45d', '#df6e32', '#a91d39'].map((c) => new THREE.Color(c));
+export const stressStops = ['#2443a2', '#1786ba', '#54c7b7', '#f1d45d', '#df6e32', '#a91d39'].map(
+  (c) => new THREE.Color(c),
+);
 export function stressColor(value: number, maximum: number) {
-  const x = Math.max(0, Math.min(1, maximum > 0 ? value / maximum : 0)) * (stops.length - 1),
-    i = Math.min(stops.length - 2, Math.floor(x));
-  return stops[i].clone().lerp(stops[i + 1], x - i);
+  const x = Math.max(0, Math.min(1, maximum > 0 ? value / maximum : 0)) * (stressStops.length - 1),
+    i = Math.min(stressStops.length - 2, Math.floor(x));
+  return stressStops[i].clone().lerp(stressStops[i + 1], x - i);
 }
 export const legendGradient = 'linear-gradient(90deg,#2443a2,#1786ba,#54c7b7,#f1d45d,#df6e32,#a91d39)';
-const ratioStops = ['#397092', '#ddd1a1', '#f1ad46', '#b43242'].map((c) => new THREE.Color(c));
+export const ratioStops = ['#397092', '#ddd1a1', '#f1ad46', '#b43242'].map((c) => new THREE.Color(c));
 export const ratioGradient = 'linear-gradient(90deg,#397092,#ddd1a1,#f1ad46,#b43242)';
 export function ratioColor(ratio: number) {
   const x = (Math.max(0, Math.min(2, ratio)) / 2) * 3,
@@ -82,35 +84,84 @@ function extrudedGeometry(data: ViewData) {
 export function solidGeometry(data: ViewData) {
   return hasTiles(data) ? solidFromBuffers(tiledSolidBuffers(data)) : extrudedGeometry(data);
 }
-export function resultGeometry(data: ViewData, scale = 0, ratioField = false, colorMaximum?: number | null) {
+/** Morph influences that amplify a result mesh's displacement by `scale` on the GPU, see `deformable`. */
+export const deformationInfluences = (scale: number) => [scale, scale * scale];
+/**
+ * Non-indexed triangles whose displacement is a relative morph target, so a mesh amplifies it on the GPU and its
+ * raycasts follow. A triangle with edges e1 + t·f1, e2 + t·f2 has the normal e1×e2 + t(e1×f2 + f1×e2) + t²(f1×f2):
+ * two normal targets with influences [t, t²] keep the deformed shading exact. Normals stay unnormalised, as
+ * three normalises them in the shaders.
+ */
+function deformable(geometry: THREE.BufferGeometry, position: Float32Array, displacement: Float32Array) {
+  const linear = new Float32Array(position.length),
+    quadratic = new Float32Array(position.length),
+    normal = new Float32Array(position.length);
+  for (let v = 0; v < position.length; v += 9) {
+    const e1x = position[v + 3] - position[v],
+      e1y = position[v + 4] - position[v + 1],
+      e1z = position[v + 5] - position[v + 2],
+      e2x = position[v + 6] - position[v],
+      e2y = position[v + 7] - position[v + 1],
+      e2z = position[v + 8] - position[v + 2],
+      f1x = displacement[v + 3] - displacement[v],
+      f1y = displacement[v + 4] - displacement[v + 1],
+      f1z = displacement[v + 5] - displacement[v + 2],
+      f2x = displacement[v + 6] - displacement[v],
+      f2y = displacement[v + 7] - displacement[v + 1],
+      f2z = displacement[v + 8] - displacement[v + 2];
+    const n0 = [e1y * e2z - e1z * e2y, e1z * e2x - e1x * e2z, e1x * e2y - e1y * e2x],
+      n1 = [
+        e1y * f2z - e1z * f2y + f1y * e2z - f1z * e2y,
+        e1z * f2x - e1x * f2z + f1z * e2x - f1x * e2z,
+        e1x * f2y - e1y * f2x + f1x * e2y - f1y * e2x,
+      ],
+      n2 = [f1y * f2z - f1z * f2y, f1z * f2x - f1x * f2z, f1x * f2y - f1y * f2x];
+    for (let corner = 0; corner < 9; corner += 3) {
+      normal.set(n0, v + corner);
+      linear.set(n1, v + corner);
+      quadratic.set(n2, v + corner);
+    }
+  }
+  geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+  geometry.morphAttributes.position = [
+    new THREE.BufferAttribute(displacement, 3),
+    new THREE.BufferAttribute(new Float32Array(position.length), 3),
+  ];
+  geometry.morphAttributes.normal = [new THREE.BufferAttribute(linear, 3), new THREE.BufferAttribute(quadratic, 3)];
+  geometry.morphTargetsRelative = true;
+  return geometry;
+}
+/**
+ * Result faces and walls, placed with the displacement amplified by `scale`. They carry the stress and the
+ * displacement, not colours: the field, its scale and any further amplification are applied on the GPU
+ * (`createFieldMaterial`, `deformationInfluences`) without rebuilding them.
+ */
+export function resultGeometry(data: ViewData, scale = 0) {
   const nodes = data.positions_mm!,
     triangles = data.triangles!,
     displacement = data.displacements_mm!,
     stress = data.stress!;
-  const pos: number[] = [],
-    colors: number[] = [],
-    scalar: number[] = [],
-    sides: number[] = [],
-    disp: number[] = [],
-    physical: number[] = [],
-    nodeIndex: number[] = [],
-    elementId: number[] = [],
-    faceSign: number[] = [];
+  const vertices = triangles.length * 6,
+    pos = new Float32Array(vertices * 3),
+    disp = new Float32Array(vertices * 3),
+    physical = new Float32Array(vertices * 3),
+    scalar = new Float32Array(vertices),
+    nodeIndex = new Float32Array(vertices),
+    elementId = new Float32Array(vertices),
+    faceSign = new Float32Array(vertices);
   const boundaries = new Map<string, { a: number; b: number; count: number }>();
-  function point(n: number, face: number): Point3 {
+  const dx = -data.width_mm / 2,
+    dy = -data.height_mm / 2,
+    half = data.thickness_mm / 2;
+  function place(target: Float32Array, at: number, n: number, face: number) {
     const p = nodes[n],
       u = displacement[n];
-    return [
-      p[0] - data.width_mm / 2 + u[0] * scale,
-      p[1] - data.height_mm / 2 + u[1] * scale,
-      p[2] + (face * data.thickness_mm) / 2 + u[2] * scale,
-    ];
+    target[at] = p[0] + dx + u[0] * scale;
+    target[at + 1] = p[1] + dy + u[1] * scale;
+    target[at + 2] = p[2] + face * half + u[2] * scale;
   }
-  function value(n: number, e: number, face: number) {
-    return stress.location === 'node_faces'
-      ? (face > 0 ? stress.top_MPa! : stress.bottom_MPa!)[n]
-      : stress.element_MPa![e];
-  }
+  let vertex = 0;
   triangles.forEach((tri, e) => {
     // Preserve physical element numbering while correcting rendering winding.
     let [a, b, c] = tri;
@@ -118,24 +169,22 @@ export function resultGeometry(data: ViewData, scale = 0, ratioField = false, co
       q = nodes[b],
       r = nodes[c];
     if ((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) < 0) [b, c] = [c, b];
-    const legendMax = colorMaximum == null ? stress.max_MPa : colorMaximum;
     for (const face of [1, -1])
       for (const n of face > 0 ? [a, b, c] : [c, b, a]) {
-        const v = value(n, e, face);
         const u = displacement[n];
-        pos.push(...point(n, face));
-        disp.push(u[0], u[1], u[2]);
-        physical.push(nodes[n][0], nodes[n][1], nodes[n][2] + (face * data.thickness_mm) / 2);
-        nodeIndex.push(n);
-        elementId.push(e + 1);
-        faceSign.push(face);
-        scalar.push(v);
-        const fy = data.model_assessment?.yield.strength_MPa;
-        const color =
-          ratioField && data.model_assessment?.yield.ratio != null && fy
-            ? ratioColor(v / fy)
-            : stressColor(v, legendMax);
-        colors.push(...color.toArray());
+        place(pos, vertex * 3, n, face);
+        disp.set(u, vertex * 3);
+        physical[vertex * 3] = nodes[n][0];
+        physical[vertex * 3 + 1] = nodes[n][1];
+        physical[vertex * 3 + 2] = nodes[n][2] + face * half;
+        scalar[vertex] =
+          stress.location === 'node_faces'
+            ? (face > 0 ? stress.top_MPa! : stress.bottom_MPa!)[n]
+            : stress.element_MPa![e];
+        nodeIndex[vertex] = n;
+        elementId[vertex] = e + 1;
+        faceSign[vertex] = face;
+        vertex++;
       }
     for (const [a, b] of [
       [tri[0], tri[1]],
@@ -148,27 +197,32 @@ export function resultGeometry(data: ViewData, scale = 0, ratioField = false, co
       else boundaries.set(key, { a, b, count: 1 });
     }
   });
-  for (const { a, b, count } of boundaries.values())
-    if (count === 1) {
-      const at = point(a, 1),
-        bt = point(b, 1),
-        ab = point(a, -1),
-        bb = point(b, -1);
-      sides.push(...at, ...ab, ...bt, ...bt, ...ab, ...bb);
-    }
-  const faces = new THREE.BufferGeometry();
-  faces.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  faces.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  faces.setAttribute('stress', new THREE.Float32BufferAttribute(scalar, 1));
-  faces.setAttribute('displacement', new THREE.Float32BufferAttribute(disp, 3));
-  faces.setAttribute('physical', new THREE.Float32BufferAttribute(physical, 3));
-  faces.setAttribute('node', new THREE.Float32BufferAttribute(nodeIndex, 1));
-  faces.setAttribute('element', new THREE.Float32BufferAttribute(elementId, 1));
-  faces.setAttribute('faceSign', new THREE.Float32BufferAttribute(faceSign, 1));
-  faces.computeVertexNormals();
-  const walls = new THREE.BufferGeometry();
-  walls.setAttribute('position', new THREE.Float32BufferAttribute(sides, 3));
-  walls.computeVertexNormals();
+  const edges = [...boundaries.values()].filter((edge) => edge.count === 1),
+    sides = new Float32Array(edges.length * 18),
+    sideDisp = new Float32Array(sides.length);
+  edges.forEach(({ a, b }, i) => {
+    // Two triangles per boundary edge: top a, bottom a, top b, then top b, bottom a, bottom b.
+    const corners: [number, number][] = [
+      [a, 1],
+      [a, -1],
+      [b, 1],
+      [b, 1],
+      [a, -1],
+      [b, -1],
+    ];
+    corners.forEach(([n, face], k) => {
+      place(sides, i * 18 + k * 3, n, face);
+      sideDisp.set(displacement[n], i * 18 + k * 3);
+    });
+  });
+  const faces = deformable(new THREE.BufferGeometry(), pos, disp);
+  faces.setAttribute('stress', new THREE.BufferAttribute(scalar, 1));
+  faces.setAttribute('displacement', new THREE.BufferAttribute(disp, 3));
+  faces.setAttribute('physical', new THREE.BufferAttribute(physical, 3));
+  faces.setAttribute('node', new THREE.BufferAttribute(nodeIndex, 1));
+  faces.setAttribute('element', new THREE.BufferAttribute(elementId, 1));
+  faces.setAttribute('faceSign', new THREE.BufferAttribute(faceSign, 1));
+  const walls = deformable(new THREE.BufferGeometry(), sides, sideDisp);
   return { faces, walls };
 }
 const solidCache = new Map<string, THREE.BufferGeometry>();

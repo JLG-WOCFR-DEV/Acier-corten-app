@@ -1,4 +1,6 @@
+import * as THREE from 'three';
 import { cachedSolidGeometry, resultGeometry, solidGeometry, type ViewData } from './plateGeometry.ts';
+import { createFieldMaterial, fieldSettings } from './view3d/fieldMaterial.ts';
 
 export type Sample = { name: string; milliseconds: number[]; vertices?: number };
 
@@ -37,7 +39,7 @@ export function profileCachedSolid(data: ViewData, count = 3): Sample {
 
 export function profileResult(data: ViewData, count = 3): Sample {
   return repeat('buffers-contraintes', count, () => {
-    const built = resultGeometry(data, 1, false);
+    const built = resultGeometry(data, 1);
     // Reading the stress attribute is part of the measured work; only positions are counted.
     const vertices = built.faces.getAttribute('position').count;
     built.faces.getAttribute('stress');
@@ -48,13 +50,19 @@ export function profileResult(data: ViewData, count = 3): Sample {
 }
 
 export function profileFieldChange(data: ViewData, count = 3): Sample {
-  return repeat('changement-de-champ', count, () => {
-    const built = resultGeometry(data, 1, true);
-    const vertices = built.faces.getAttribute('color').count;
-    built.faces.dispose();
-    built.walls.dispose();
+  // The faces are built once; a field change only sets the material's uniforms.
+  const built = resultGeometry(data),
+    field = createFieldMaterial(new THREE.Plane()),
+    vertices = built.faces.getAttribute('position').count;
+  const sample = repeat('changement-de-champ', count, () => {
+    field.apply(fieldSettings(data, 'yield'));
+    field.apply(fieldSettings(data, 'stress'));
     return { vertices };
   });
+  built.faces.dispose();
+  built.walls.dispose();
+  field.material.dispose();
+  return sample;
 }
 
 export function median(values: number[]) {

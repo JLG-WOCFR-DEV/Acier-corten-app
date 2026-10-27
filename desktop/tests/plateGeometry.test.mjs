@@ -1,7 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import {BufferGeometry} from 'three';
-import {solidGeometry,resultGeometry,stressColor,solidKey,cachedSolidGeometry} from '../src/plateGeometry.ts';
+import {solidGeometry,resultGeometry,deformationInfluences,ratioColor,stressColor,solidKey,cachedSolidGeometry} from '../src/plateGeometry.ts';
+import {createFieldMaterial,fieldSettings} from '../src/view3d/fieldMaterial.ts';
 
 const base={kind:'geometry',width_mm:10,height_mm:20,thickness_mm:2,mass_kg:.003,weight_N:.029,
  polygons:[{outer:[[0,0],[10,0],[10,20],[0,20]],holes:[[[4,5],[6,5],[6,15],[4,15]]]}]};
@@ -70,29 +72,57 @@ test('distinct DKT faces are retained and zero stress has a finite color',()=>{
  assert.ok(stressColor(0,0).toArray().every(Number.isFinite));faces.dispose();walls.dispose();
 });
 
-test('yield ratio colors use supplied strength without changing stress or geometry',async()=>{
- const {ratioColor}=await import('../src/plateGeometry.ts');
+test('yield ratio settings need a supplied strength and ratio; the faces carry stress, not colours',()=>{
  const data={...result,model_assessment:{yield:{strength_MPa:4,ratio:9/4}}};
- const ordinary=resultGeometry(data),ratio=resultGeometry(data,0,true);
- assert.deepEqual(ordinary.faces.getAttribute('position').array,ratio.faces.getAttribute('position').array);
- assert.deepEqual(ordinary.faces.getAttribute('stress').array,ratio.faces.getAttribute('stress').array);
- const got=Array.from(ratio.faces.getAttribute('color').array).slice(0,3),expected=ratioColor(.5).toArray();
- got.forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<1e-6));
- assert.deepEqual(ratioColor(3).toArray(),ratioColor(2).toArray());
+ const {faces,walls}=resultGeometry(data);
+ assert.equal(faces.hasAttribute('color'),false);
+ assert.deepEqual(fieldSettings(data,'yield'),{ratio:true,maximum:9,yield:4});
+ assert.equal(fieldSettings(data,'stress').ratio,false);
  data.model_assessment.yield.ratio=null;
- const missing=resultGeometry(data,0,true);
- assert.deepEqual(ordinary.faces.getAttribute('color').array,missing.faces.getAttribute('color').array);
- for(const o of [ordinary,ratio,missing]){o.faces.dispose();o.walls.dispose();}
+ assert.equal(fieldSettings(data,'yield').ratio,false);
+ assert.deepEqual(ratioColor(3).toArray(),ratioColor(2).toArray());
+ faces.dispose();walls.dispose();
 });
 
-test('a shared color scale changes only colors, including a zero maximum',()=>{
- const local=resultGeometry(result),shared=resultGeometry(result,0,false,100),zero=resultGeometry(result,0,false,0);
- assert.deepEqual(local.faces.getAttribute('stress').array,shared.faces.getAttribute('stress').array);
- assert.deepEqual(local.faces.getAttribute('position').array,shared.faces.getAttribute('position').array);
- assert.notDeepEqual(local.faces.getAttribute('color').array,shared.faces.getAttribute('color').array);
- assert.ok(Array.from(zero.faces.getAttribute('color').array).every(Number.isFinite));
- assert.deepEqual(zero.faces.getAttribute('stress').array,local.faces.getAttribute('stress').array);
- for(const o of [local,shared,zero]){o.faces.dispose();o.walls.dispose();}
+test('a shared colour scale is a uniform, including a zero maximum',()=>{
+ assert.equal(fieldSettings(result,'stress').maximum,9);
+ assert.equal(fieldSettings(result,'stress',100).maximum,100);
+ assert.equal(fieldSettings(result,'stress',0).maximum,0);
+ const field=createFieldMaterial(new THREE.Plane());
+ field.apply(fieldSettings(result,'stress',100));
+ assert.equal(field.uniforms.fieldMaximum.value,100);
+ assert.equal(field.uniforms.fieldRatioMode.value,false);
+ // The colour comes from the stress attribute: the colour chunk must still exist to be replaced.
+ const shader={uniforms:{},vertexShader:THREE.ShaderLib.basic.vertexShader,fragmentShader:THREE.ShaderLib.basic.fragmentShader};
+ field.material.onBeforeCompile(shader);
+ assert.match(shader.vertexShader,/vColor = vec4\(fieldColor\(stress\), 1\.0\);/);
+ assert.doesNotMatch(shader.vertexShader,/#include <color_vertex>/);
+ assert.equal(shader.uniforms.fieldMaximum,field.uniforms.fieldMaximum);
+ field.material.dispose();
+});
+
+test('the GPU amplification reproduces the rebuilt geometry, positions and face normals',()=>{
+ const rest=resultGeometry(result),bent=resultGeometry(result,100),[t,t2]=deformationInfluences(100);
+ assert.equal(t2,1e4);
+ for(const name of ['faces','walls']){
+  const base=rest[name].getAttribute('position'),move=rest[name].morphAttributes.position[0],want=bent[name].getAttribute('position');
+  const n=rest[name].getAttribute('normal'),n1=rest[name].morphAttributes.normal[0],n2=rest[name].morphAttributes.normal[1];
+  const reference=bent[name].clone();reference.computeVertexNormals();
+  const expected=reference.getAttribute('normal');
+  assert.equal(rest[name].morphTargetsRelative,true);
+  for(let i=0;i<base.count;i++){
+   for(let k=0;k<3;k++)assert.ok(Math.abs(base.getComponent(i,k)+t*move.getComponent(i,k)-want.getComponent(i,k))<1e-4);
+   const v=[0,1,2].map(k=>n.getComponent(i,k)+t*n1.getComponent(i,k)+t2*n2.getComponent(i,k)),length=Math.hypot(...v);
+   for(let k=0;k<3;k++)assert.ok(Math.abs(v[k]/length-expected.getComponent(i,k))<1e-5);
+  }
+  reference.dispose();
+ }
+ // A mesh's raycast follows the amplified plate.
+ const mesh=new THREE.Mesh(rest.faces,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
+ mesh.morphTargetInfluences=deformationInfluences(100);
+ const hit=new THREE.Raycaster(new THREE.Vector3(3,8,100),new THREE.Vector3(0,0,-1)).intersectObject(mesh)[0];
+ assert.ok(hit.point.z>10);
+ for(const o of [rest,bent]){o.faces.dispose();o.walls.dispose();}
 });
 
 test('re-rendering the same view reuses its ring key without serialising the contours again',()=>{

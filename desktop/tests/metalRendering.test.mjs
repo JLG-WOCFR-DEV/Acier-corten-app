@@ -56,10 +56,9 @@ test('texture coordinates use millimetres and do not stretch to the panel dimens
 test('amplification does not slide textures on result faces or change stress colors',()=>{
  const data={...base,kind:'result',positions_mm:[[0,0,0],[200,0,0],[0,300,0]],triangles:[[0,1,2]],displacements_mm:[[0,0,0],[5,0,3],[0,8,2]],stress:{location:'element_envelope',element_MPa:[7],max_MPa:7}};
  const before=resultGeometry(data),after=resultGeometry(data,100);
- const colors=Array.from(after.faces.getAttribute('color').array),stress=Array.from(after.faces.getAttribute('stress').array);
  physicalUVs(before.faces,100);physicalUVs(after.faces,100);
  assert.deepEqual(before.faces.getAttribute('uv').array,after.faces.getAttribute('uv').array);
- assert.deepEqual(Array.from(after.faces.getAttribute('color').array),colors);assert.deepEqual(Array.from(after.faces.getAttribute('stress').array),stress);
+ assert.deepEqual(before.faces.getAttribute('stress').array,after.faces.getAttribute('stress').array);
  for(const result of [before,after]){result.faces.dispose();result.walls.dispose();}
 });
 test('procedural maps are deterministic, periodic, and show directional brushing',()=>{

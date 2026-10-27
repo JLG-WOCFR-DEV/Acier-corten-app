@@ -8,11 +8,13 @@ import { isNativeDesktop as isTauri, reportViewerDiagnostic } from './services/d
 import {
   type ViewData,
   cachedSolidGeometryAsync,
+  deformationInfluences,
   resultGeometry,
   legendGradient,
   ratioGradient,
 } from './plateGeometry';
 import { buildSolidBuffers } from './solidBuilder';
+import { createFieldMaterial, fieldSettings } from './view3d/fieldMaterial';
 import { createFindingSprites, disposeFindingSprites } from './view3d/findingSprites';
 import {
   type Axis,
@@ -249,12 +251,8 @@ export default function Plate3D({
     const metal = materials.face,
       edgeMetal = materials.edge;
     const disposeEnvironment = createStudioEnvironment(renderer, scene);
-    const mapMaterial = new THREE.MeshBasicMaterial({
-      vertexColors: true,
-      toneMapped: false,
-      side: THREE.DoubleSide,
-      clippingPlanes: [clipPlane],
-    });
+    const stressField = createFieldMaterial(clipPlane),
+      mapMaterial = stressField.material;
     const referenceMaterial = new THREE.MeshBasicMaterial({
       color: '#6e6256',
       transparent: true,
@@ -283,6 +281,7 @@ export default function Plate3D({
       materials,
       appearanceKey: serializeAppearance(appearanceRef.current),
       mapMaterial,
+      stressField,
       referenceMaterial,
       clipPlane,
       bucket: [],
@@ -450,11 +449,11 @@ export default function Plate3D({
       if (hit.object.userData.role !== 'face' || !colored)
         return formatSurface(hit.object.userData.role === 'wall' ? 'wall' : 'geometry');
       const geometry = colored.geometry,
-        face = hit.face,
-        positions = geometry.getAttribute('position');
-      const a = new THREE.Vector3().fromBufferAttribute(positions, face.a),
-        b = new THREE.Vector3().fromBufferAttribute(positions, face.b),
-        c = new THREE.Vector3().fromBufferAttribute(positions, face.c),
+        face = hit.face;
+      // The amplified corners, as drawn and as hit: the displacement is a morph target.
+      const a = colored.getVertexPosition(face.a, new THREE.Vector3()),
+        b = colored.getVertexPosition(face.b, new THREE.Vector3()),
+        c = colored.getVertexPosition(face.c, new THREE.Vector3()),
         weights = new THREE.Vector3();
       THREE.Triangle.getBarycoord(hit.point, a, b, c, weights);
       const nodes = geometry.getAttribute('node');
@@ -575,6 +574,9 @@ export default function Plate3D({
     }
     state.bucket = [];
     state.colored = undefined;
+    state.deformed = [];
+    state.markers = [];
+    state.axes = undefined;
     // A solid still building for an earlier render is dropped when it arrives.
     const generation = (state.generation = (state.generation ?? 0) + 1);
     const appearanceKey = serializeAppearance(appearance);
@@ -589,69 +591,106 @@ export default function Plate3D({
       state.edgeMetal = state.materials.edge;
       state.appearanceKey = appearanceKey;
     }
-    const garden = metalVisible && appearance.scene === 'garden';
-    state.presentation?.dispose();
-    state.presentation = createPresentation(
-      state.scene,
-      current.data.width_mm,
-      current.data.height_mm,
-      current.data.thickness_mm,
-      garden,
-    );
-    state.renderer.setClearColor(
-      metalVisible
-        ? garden
-          ? '#dce5e1'
-          : '#efefef'
-        : sceneChrome(resolvedSceneTheme(document.documentElement.className)).clear,
-    );
-    state.scene.fog = garden
-      ? new THREE.Fog(
-          '#dce5e1',
-          Math.max(current.data.width_mm, current.data.height_mm) * 3,
-          Math.max(current.data.width_mm, current.data.height_mm) * 10,
-        )
-      : null;
-    if (state.grid) state.grid.visible = !metalVisible;
-
-    const bounds = deformedBounds(current.data, current.scale);
-    const extent = (box: typeof bounds) =>
-      Math.max(box.max[0] - box.min[0], box.max[1] - box.min[1], box.max[2] - box.min[2], 1);
-    const span = extent(bounds),
-      // The light and its shadow also cover the garden's scale references.
-      lit = extent(framedBounds(current));
-    const spec = clipSpecification(bounds, current.clipAxis, current.clip);
-    state.clipPlane.normal.set(...spec.normal);
-    state.clipPlane.constant = spec.constant;
-    state.camera.near = span / 10000;
-    state.camera.far = span * 100;
-    state.camera.updateProjectionMatrix();
-    state.ortho.near = span / 10000;
-    state.ortho.far = span * 100;
-    state.ortho.updateProjectionMatrix();
-    state.controls.minDistance = span * 0.03;
-    state.controls.maxDistance = span * 15;
-    const light = state.scene.children.find((item: THREE.Object3D) => item instanceof THREE.DirectionalLight) as
-      THREE.DirectionalLight | undefined;
-    if (light) {
-      light.position.set(lit * 0.8, lit, lit * 2);
-      light.target.position.set(0, 0, 0);
-      const shadow = light.shadow.camera;
-      shadow.left = shadow.bottom = -lit * 1.2;
-      shadow.right = shadow.top = lit * 1.2;
-      shadow.near = lit * 0.01;
-      shadow.far = lit * 7;
-      shadow.updateProjectionMatrix();
-      light.shadow.normalBias = lit * 0.00005;
-      light.shadow.needsUpdate = true;
-    }
-    if (current.data.kind === 'result') {
-      const built = resultGeometry(current.data, current.scale, current.field === 'yield', current.colorMaximum);
-      if (metalVisible) {
-        physicalUVs(built.faces, state.materials.tileMm);
-        // The edge maps carry the cutting striations and need coordinates along the cut.
-        physicalUVs(built.walls, state.materials.tileMm);
+    /** The set around the plate, which follows the metal view: studio or garden, clear colour and grid. */
+    state.stage = () => {
+      const current = latest.current,
+        metal = current.data.kind === 'geometry' || current.field === 'metal';
+      state.presentation?.dispose();
+      state.presentation = createPresentation(
+        state.scene,
+        current.data.width_mm,
+        current.data.height_mm,
+        current.data.thickness_mm,
+        !!current.garden,
+      );
+      state.renderer.setClearColor(
+        metal
+          ? current.garden
+            ? '#dce5e1'
+            : '#efefef'
+          : sceneChrome(resolvedSceneTheme(document.documentElement.className)).clear,
+      );
+      state.scene.fog = current.garden
+        ? new THREE.Fog(
+            '#dce5e1',
+            Math.max(current.data.width_mm, current.data.height_mm) * 3,
+            Math.max(current.data.width_mm, current.data.height_mm) * 10,
+          )
+        : null;
+      if (state.grid) state.grid.visible = !metal;
+      state.metalShown = metal;
+      state.gardenShown = !!current.garden;
+    };
+    /** Face colours and material for the current field; the geometry is untouched. */
+    state.paint = () => {
+      const current = latest.current;
+      state.stressField.apply(fieldSettings(current.data, current.field, current.colorMaximum));
+      if (state.colored) state.colored.material = current.field === 'metal' ? state.metal : state.mapMaterial;
+    };
+    /** Everything sized by the amplified plate: displacement, bounds, clipping, cameras, light and helpers. */
+    state.frame = () => {
+      const current = latest.current;
+      const bounds = deformedBounds(current.data, current.scale);
+      const extent = (box: typeof bounds) =>
+        Math.max(box.max[0] - box.min[0], box.max[1] - box.min[1], box.max[2] - box.min[2], 1);
+      const span = extent(bounds),
+        // The light and its shadow also cover the garden's scale references.
+        lit = extent(framedBounds(current));
+      const influences = deformationInfluences(current.scale),
+        box = new THREE.Box3(new THREE.Vector3(...bounds.min), new THREE.Vector3(...bounds.max));
+      for (const mesh of state.deformed as THREE.Mesh[]) {
+        mesh.morphTargetInfluences = [...influences];
+        // three bounds morph targets at unit influence; culling and raycasts need the amplified plate.
+        mesh.geometry.boundingBox = box.clone();
+        mesh.geometry.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
       }
+      const spec = clipSpecification(bounds, current.clipAxis, current.clip);
+      state.clipPlane.normal.set(...spec.normal);
+      state.clipPlane.constant = spec.constant;
+      state.camera.near = span / 10000;
+      state.camera.far = span * 100;
+      state.camera.updateProjectionMatrix();
+      state.ortho.near = span / 10000;
+      state.ortho.far = span * 100;
+      state.ortho.updateProjectionMatrix();
+      state.controls.minDistance = span * 0.03;
+      state.controls.maxDistance = span * 15;
+      const light = state.scene.children.find((item: THREE.Object3D) => item instanceof THREE.DirectionalLight) as
+        THREE.DirectionalLight | undefined;
+      if (light) {
+        light.position.set(lit * 0.8, lit, lit * 2);
+        light.target.position.set(0, 0, 0);
+        const shadow = light.shadow.camera;
+        shadow.left = shadow.bottom = -lit * 1.2;
+        shadow.right = shadow.top = lit * 1.2;
+        shadow.near = lit * 0.01;
+        shadow.far = lit * 7;
+        shadow.updateProjectionMatrix();
+        light.shadow.normalBias = lit * 0.00005;
+        light.shadow.needsUpdate = true;
+      }
+      for (const marker of state.markers as THREE.Object3D[]) marker.scale.setScalar(span * 0.008);
+      if (state.axes) {
+        state.axes.scale.setScalar(span * 0.13);
+        state.axes.position.set(-current.data.width_mm / 2 - span * 0.15, -current.data.height_mm / 2, 0);
+      }
+      state.paintGrid?.(span, bounds.min[2]);
+      if (state.grid) state.grid.visible = !state.metalShown;
+      const frameKey = `${current.garden}:${current.scale}:${current.data.width_mm}:${current.data.height_mm}:${current.data.thickness_mm}:${current.data.max_displacement_mm ?? ''}:${current.data.triangles?.length ?? 0}`;
+      if (!state.framed || (state.frameKey !== frameKey && !state.userAimed)) {
+        state.preset(state.lastPreset || preference.current.view);
+        state.framed = true;
+      } else state.render();
+      state.frameKey = frameKey;
+    };
+    state.stage();
+    if (current.data.kind === 'result') {
+      // Built once at rest: the amplification, the field and its scale change uniforms, not these buffers.
+      const built = resultGeometry(current.data);
+      // Coordinates for the metal maps either way, so switching to the metal view needs no rebuild.
+      physicalUVs(built.faces, state.materials.tileMm);
+      // The edge maps carry the cutting striations and need coordinates along the cut.
+      physicalUVs(built.walls, state.materials.tileMm);
       const colored = new THREE.Mesh(built.faces, current.field === 'metal' ? state.metal : state.mapMaterial);
       colored.castShadow = true;
       colored.receiveShadow = false;
@@ -659,22 +698,26 @@ export default function Plate3D({
       state.scene.add(colored);
       state.bucket.push(colored);
       state.colored = colored;
+      state.deformed.push(colored);
       const side = new THREE.Mesh(built.walls, state.edgeMetal);
       side.castShadow = true;
       side.receiveShadow = false;
       side.userData.role = 'wall';
       state.scene.add(side);
       state.bucket.push(side);
+      state.deformed.push(side);
       if (wire) {
-        const lines = new THREE.LineSegments(
-          new THREE.WireframeGeometry(built.faces),
-          new THREE.LineBasicMaterial({ color: '#263644', transparent: true, opacity: 0.24 }),
+        // The face buffers drawn as edges, so the wireframe follows the amplification too.
+        const lines = new THREE.Mesh(
+          built.faces,
+          new THREE.MeshBasicMaterial({ color: '#263644', transparent: true, opacity: 0.24, wireframe: true }),
         );
         state.scene.add(lines);
         state.bucket.push(lines);
+        state.deformed.push(lines);
       }
       if (current.reference) {
-        const ghost = resultGeometry(current.data, 0, false);
+        const ghost = resultGeometry(current.data);
         const shell = new THREE.Mesh(ghost.faces, state.referenceMaterial);
         shell.userData.role = 'reference';
         state.scene.add(shell);
@@ -719,13 +762,15 @@ export default function Plate3D({
         lines.renderOrder = 4;
         group.add(lines);
         for (const anchor of symbols.anchors) {
+          // Unit sphere, sized with the plate by frame().
           const marker = new THREE.Mesh(
-            new THREE.SphereGeometry(span * 0.008, 8, 6),
+            new THREE.SphereGeometry(1, 8, 6),
             new THREE.MeshBasicMaterial({ color: '#125c96', depthTest: false }),
           );
           marker.position.set(...anchor.position_mm);
           marker.renderOrder = 4;
           group.add(marker);
+          state.markers.push(marker);
         }
         for (const arrow of symbols.arrows) {
           const helper = new THREE.ArrowHelper(
@@ -747,18 +792,12 @@ export default function Plate3D({
         state.bucket.push(group);
       }
     }
-    state.paintGrid?.(span, bounds.min[2]);
-    if (state.grid) state.grid.visible = !metalVisible;
-    const axes = new THREE.AxesHelper(span * 0.13);
-    axes.position.set(-current.data.width_mm / 2 - span * 0.15, -current.data.height_mm / 2, 0);
+    const axes = new THREE.AxesHelper(1);
     state.scene.add(axes);
     state.bucket.push(axes);
-    const frameKey = `${current.garden}:${current.scale}:${current.data.width_mm}:${current.data.height_mm}:${current.data.thickness_mm}:${current.data.max_displacement_mm ?? ''}:${current.data.triangles?.length ?? 0}`;
-    if (!state.framed || (state.frameKey !== frameKey && !state.userAimed)) {
-      state.preset(state.lastPreset || preference.current.view);
-      state.framed = true;
-    } else state.render();
-    state.frameKey = frameKey;
+    state.axes = axes;
+    state.paint();
+    state.frame();
     function reportRendered() {
       if (isTauri())
         void reportViewerDiagnostic({
@@ -769,7 +808,24 @@ export default function Plate3D({
         });
     }
     if (current.data.kind === 'result') reportRendered();
-  }, [data, scale, field, wire, colorMaximum, yieldAllowed, reference, showLoads, appearance]);
+  }, [data, wire, reference, showLoads, appearance]);
+  useEffect(() => {
+    const state = gfx.current;
+    if (!state?.paint || state.unavailable) return;
+    state.paint();
+    const current = latest.current,
+      metal = current.data.kind === 'geometry' || current.field === 'metal';
+    // Entering or leaving the metal view changes the set, and the garden widens the framed scene.
+    if (metal !== state.metalShown || !!current.garden !== state.gardenShown) {
+      state.stage();
+      state.frame();
+    } else state.render();
+  }, [field, colorMaximum, yieldAllowed]);
+  useEffect(() => {
+    const state = gfx.current;
+    if (!state?.frame || state.unavailable) return;
+    state.frame();
+  }, [scale]);
   useEffect(() => {
     const state = gfx.current;
     if (!state || state.unavailable) return;

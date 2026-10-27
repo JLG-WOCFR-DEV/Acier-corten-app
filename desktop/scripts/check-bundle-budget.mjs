@@ -15,13 +15,16 @@ import {fileURLToPath} from 'node:url';
 // and the thickness study load on demand, which leaves main about 70 KiB under its budget.
 // 25 October (V8): findings drawn on the 3D plate need three's Sprite and SpriteMaterial, about 3 KiB;
 // `three` goes from 600 to 605 KiB, the total budget is unchanged.
+// 27 October: the result view amplifies the displacement and colours the stress field on the GPU (morph targets
+// and a shader ramp) instead of rebuilding its buffers; the field material and the exact normal targets add
+// about 2.2 KiB to Plate3D, which goes from 40 to 43 KiB. The total budget is unchanged.
 const budgets = [
   ['main', 530],
   ['three', 605],
   ['metalRendering', 20],
   ['vendor', 500],
   ['WorkshopBending', 70],
-  ['Plate3D', 40],
+  ['Plate3D', 43],
 ];
 const defaultBudget = 120;
 const totalBudget = 1850;
