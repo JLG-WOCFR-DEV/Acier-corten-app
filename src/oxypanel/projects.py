@@ -330,11 +330,14 @@ def default_material(thickness_mm, density_kg_m3):
                            **strength))
 
 
-def new_project(folder, source, settings=None, *, catalog_origin=None, source_provenance=None):
+def new_project(folder, source, settings=None, *, catalog_origin=None, source_provenance=None, site=None):
     root=Path(folder).resolve();source=Path(source).resolve()
     if not source.is_file() or source.suffix.lower() not in ('.svg','.dxf','.png','.jpg','.jpeg'):
         raise InputError('Source SVG, DXF, PNG ou JPEG requise')
     config=strict(Settings,settings or {})
+    if site is not None:
+        from .site_conditions import validate as validate_site
+        site=validate_site(site)  # before anything is written
     if root.exists() and any(root.iterdir()):raise InputError('Choisir un nouveau dossier de projet vide')
     root.mkdir(parents=True,exist_ok=True);(root/'sources').mkdir()
     target=root/'sources'/('original'+source.suffix.lower());shutil.copyfile(source,target)
@@ -346,6 +349,8 @@ def new_project(folder, source, settings=None, *, catalog_origin=None, source_pr
              'revisions':[],'history':[],'active_revision':None,'dirty':True}
     if catalog_origin is not None:
         project['source']['catalog'] = catalog_origin
+    if site is not None:
+        project['site'] = site
     from .source_import import import_origin
     provenance = source_provenance or ({'kind':'catalog','reference':catalog_origin['id']} if catalog_origin
                                       else {'kind':'imported','reference':source.name})

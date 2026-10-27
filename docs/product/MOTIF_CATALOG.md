@@ -13,7 +13,7 @@ Le worker vérifie le schéma, l’existence et les empreintes des ressources av
 3. Après examen, utiliser `--update` pour copier les sources modifiées, recalculer leurs empreintes et incrémenter les versions affectées. Ce script ne crée pas de nouvelle entrée à votre place.
 4. Vérifier les contrôles Python et frontend, le build et l’installation hors dépôt.
 
-Aucune source commerciale n’a été copiée. Les 15 exemples hérités sont répartis en huit motifs décoratifs et sept références/cas techniques. La collection atelier ajoute vingt dessins originaux, dont quatre variantes moins ajourées et quatre formats 1 100 et 1 200 mm : 35 entrées au total. Voir [le brief et les paramètres](COLLECTION_ATELIER.md). La référence géométrique optionnelle associe dimensions, panneaux, épaisseur, densité, surface, masse, ajourage, statut et relecture DXF à l’empreinte source. Les deux validateurs vérifient leur cohérence.
+Aucune source commerciale n’a été copiée. Les 15 exemples hérités sont répartis en huit motifs décoratifs et sept références/cas techniques. La collection atelier ajoute vingt-trois dessins originaux, dont quatre variantes moins ajourées, quatre formats 1 100 et 1 200 mm et trois piquets à planter : 38 entrées au total. Un piquet porte `mounting` (`ground_stakes`, `embedmentMm`) : `open_motif` crée son projet avec cette pose. Voir [le brief et les paramètres](COLLECTION_ATELIER.md). La référence géométrique optionnelle associe dimensions, panneaux, épaisseur, densité, surface, masse, ajourage, statut et relecture DXF à l’empreinte source. Les deux validateurs vérifient leur cohérence.
 
 ## Parcours de projet
 

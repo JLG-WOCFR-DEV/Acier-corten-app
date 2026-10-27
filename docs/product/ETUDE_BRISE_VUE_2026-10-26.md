@@ -99,6 +99,9 @@ Pour l'app :
 
 - **Variantes sous 45 %** (27 octobre 2026), à côté des originaux conservés : Ramures denses (40,7 %), Bambou serré (40,2 %), Cellules épaisses (41,1 %) et Canopée sur lattes (41,0 %). Aucune ne porte de constat. Canopée garde sa branche, plus pleine, posée sur des lattes horizontales : épaissir seulement la branche la rendait illisible.
 - **Formats 1 800 × 1 100 et 1 800 × 1 200** (27 octobre 2026) : Fentes décalées et Lignes interrompues dans les deux largeurs, de 19 à 26 % d'ajour. Entre deux poteaux, la portée plus longue a imposé des fentes de 300 mm au lieu de 410 mm (0,90 de la limite élastique en 1 200 à 3 mm). Les lignes sont coupées en trois par des ponts décalés : aucune nervure ne dépasse le tiers de la largeur.
+- **Règle « pont long »** (`LONG_BRIDGE`, critère Découpe) : un pont entre deux découpes de plus de 100 mm doit faire 1,5 fois le pont minimal (12 mm aux réglages de démonstration, 6 mm avec le profil Confort 2 mm). Valeurs provisoires ; aucun motif du catalogue n'est touché.
+- **Pose « planté au sol »** dans « Site et pose » : le panneau devient une console encastrée à la profondeur déclarée (200 mm par défaut), sol supposé indéformable. Seul le métal hors sol porte le vent.
+- **Piquets 1 600 × 500 mm** (pique de 200 mm) : Piquet fentes, Piquet bambou, Piquet graminées. Planté, un piquet plie au plus près du sol. À 3 mm, il dépasse deux fois la limite élastique sous le vent provisoire ; à 4 mm encore 1,2 fois ; à 5 mm, il tient (0,81 à 0,92). Leur référence est donc à 5 mm (20 à 25 kg). Les piquets vendus en 1,5 à 2 mm ne tiendraient pas ce vent : ce sont des décors pour coins abrités. Un site abrité peut déclarer un vent plus faible dans « Site et pose ».
 
 ## Limites de l'étude
 

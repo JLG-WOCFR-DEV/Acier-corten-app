@@ -18,6 +18,8 @@ export type Motif = {
   expectedGeometry: 'not_checked' | 'checked_in_supported_scope' | 'review_required' | 'rejected';
   lookFor?: string;
   collection?: 'atelier' | 'examples';
+  /** Stake panel planted in the ground: the project opens with this mounting in « Site et pose ». */
+  mounting?: { supports: 'ground_stakes'; embedmentMm: number };
   reference?: {
     sourceSha256: string;
     panelWidthMm: number;
@@ -73,6 +75,18 @@ export function validateCatalog(value: unknown): MotifCatalog {
     if (typeof row.panels !== 'number' || ![1, 2, 3].includes(row.panels)) return fail('nombre de panneaux invalide');
     if (!dimension(row.panelWidthMm) || !dimension(row.panelHeightMm))
       return fail('dimensions finies positives requises');
+    if (
+      row.mounting !== undefined &&
+      !(
+        record(row.mounting) &&
+        Object.keys(row.mounting).sort().join('|') === 'embedmentMm|supports' &&
+        row.mounting.supports === 'ground_stakes' &&
+        typeof row.mounting.embedmentMm === 'number' &&
+        row.mounting.embedmentMm >= 50 &&
+        row.mounting.embedmentMm <= 1000
+      )
+    )
+      return fail('pose invalide');
     if (!filename(row.source) || !filename(row.thumbnail) || String(row.thumbnail).endsWith('.dxf'))
       return fail('nom de ressource invalide');
     if (!hash(row.sourceSha256) || !hash(row.thumbnailSha256)) return fail('empreinte SHA-256 requise');

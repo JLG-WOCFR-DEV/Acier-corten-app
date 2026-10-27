@@ -448,6 +448,15 @@ export default function LibraryView({
               </dd>
               <dt>Panneaux</dt>
               <dd>{shown.panels}</dd>
+              {shown.mounting && (
+                <>
+                  <dt>Pose</dt>
+                  <dd>
+                    Planté au sol, pique de {shown.mounting.embedmentMm} mm ; référence à{' '}
+                    {fmt(shown.reference?.thicknessMm ?? 0)} mm
+                  </dd>
+                </>
+              )}
               {shown.reference && (
                 <>
                   <dt>Ajourage</dt>

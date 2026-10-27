@@ -74,6 +74,12 @@ def validate_catalog(value):
         for key in ('sourceSha256', 'thumbnailSha256'):
             if not HASH.fullmatch(_text(row.get(key), key)):
                 _fail(f'{key} : empreinte SHA-256 requise')
+        mounting = row.get('mounting')
+        if 'mounting' in row and not (
+                isinstance(mounting, dict) and set(mounting) == {'supports', 'embedmentMm'}
+                and mounting['supports'] == 'ground_stakes' and type(mounting['embedmentMm']) in (int, float)
+                and 50 <= mounting['embedmentMm'] <= 1000):
+            _fail('pose invalide')
         provenance = row.get('provenance')
         if not isinstance(provenance, dict):
             _fail('provenance requise')
@@ -185,13 +191,24 @@ def motif_options(options=None):
             'density_kg_m3': number(options['density_kg_m3'], 'density_kg_m3', 1e-12)}
 
 
+def entry_site(row):
+    """« Site et pose » of a catalogue entry: planted for a stake panel, otherwise None (the provisional defaults).
+
+    A stake panel opens planted: judged between two posts, its wind check would mean nothing."""
+    if 'mounting' not in row:
+        return None
+    from .site_conditions import default_site
+    return {**default_site(), 'supports': 'ground_stakes', 'embedment_mm': row['mounting']['embedmentMm']}
+
+
 def open_motif(folder, identifier, *, options=None):
     from .projects import new_project
     row = find_entry(identifier)
     properties = motif_options(options)
     origin = {key: row[key] for key in ('id', 'version', 'sourceSha256', 'polarity', 'provenance')}
+    site = entry_site(row)
     with source_file(row) as source:
         return new_project(folder, source, {
             'panel_width_mm': row['panelWidthMm'], 'panel_height_mm': row['panelHeightMm'],
             'panels': row['panels'], 'gap_mm': 30, **properties,
-        }, catalog_origin=origin)
+        }, catalog_origin=origin, site=site)

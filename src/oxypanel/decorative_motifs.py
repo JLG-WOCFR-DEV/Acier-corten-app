@@ -33,14 +33,24 @@ SPECS = [
  ('canopee','Canopée','triptych','Une grande branche traverse trois panneaux dans une composition continue.',3),
  ('canopee-lattes','Canopée sur lattes','triptych','Variante de Canopée sous 45 % d’ajour : une branche plus pleine se détache sur des lattes horizontales.',3),
  ('horizon','Horizon','triptych','Des lignes ondulantes parcourent les trois panneaux sans répétition de tuile.',3),
+ ('piquet-fentes','Piquet fentes','linear','Panneau à planter de 1 600 × 500 mm, pique de 200 mm : fentes verticales en deux rangées décalées. Tient le vent provisoire à 5 mm.',1),
+ ('piquet-bambou','Piquet bambou','botanical','Panneau à planter de 1 600 × 500 mm, pique de 200 mm : trois cannes sur un socle plein. Tient le vent provisoire à 5 mm.',1),
+ ('piquet-graminees','Piquet graminées','botanical','Panneau à planter de 1 600 × 500 mm, pique de 200 mm : brins d’herbe découpés en éventail. Tient le vent provisoire à 5 mm.',1),
 ]
 
-# Panel width by motif when it is not the 900 mm standard (market formats 1800 × 1100 and × 1200).
-WIDTHS={'fentes-1100':1100,'fentes-1200':1200,'lignes-1100':1100,'lignes-1200':1200}
+# Format by motif when it departs from the 900 × 1 800 mm, 3 mm standard: market widths
+# 1 100 and 1 200 mm, and stake panels planted `embedment` mm deep. Planted, a stake is a
+# console fixed at the ground: at 1 400 mm above it, 3 mm bends under the provisional wind
+# (about twice the elastic limit), 5 mm holds it.
+STAKE_WIDTH, STAKE_HEIGHT, STAKE_DEPTH = 500, 1600, 200
+STAKE = {'width':STAKE_WIDTH,'height':STAKE_HEIGHT,'thickness':5,'embedment':STAKE_DEPTH}
+FORMATS={'fentes-1100':{'width':1100},'fentes-1200':{'width':1200},'lignes-1100':{'width':1100},
+         'lignes-1200':{'width':1200},'piquet-fentes':STAKE,'piquet-bambou':STAKE,'piquet-graminees':STAKE}
 
 
-def panel_width(identifier):
-    return WIDTHS.get(identifier,WIDTH)
+def panel_format(identifier):
+    """Width, height, reference thickness (mm) and planted depth (None unless planted) of a motif."""
+    return {'width':WIDTH,'height':HEIGHT,'thickness':3,'embedment':None,**FORMATS.get(identifier,{})}
 
 
 def leaf(cx, cy, length, width, angle=0):
@@ -170,8 +180,64 @@ def _lines(width, slot=32, pitch=75, bridge=45, pieces=3):
     return holes
 
 
+def _stake_body(base):
+    # Border above ground, a solid base band just above it, and two pointed spikes in the soil:
+    # planted, the panel bends most at the ground, where the base band gives the whole width.
+    ground=STAKE_HEIGHT-STAKE_DEPTH
+    frame=box(0,0,STAKE_WIDTH,ground).difference(box(MARGIN,MARGIN,STAKE_WIDTH-MARGIN,ground-base))
+    spikes=[Polygon([(x,ground),(x+110,ground),(x+110,STAKE_HEIGHT-60),(x+70,STAKE_HEIGHT),(x+40,STAKE_HEIGHT),
+                     (x,STAKE_HEIGHT-60)]) for x in (40,STAKE_WIDTH-150)]
+    return frame,unary_union(spikes)
+
+
+def _stake_slots(base=150, slot=38, columns=4):
+    # Vertical ribs carry the planted panel; each slot is cut in two, offset from its neighbour.
+    frame,spikes=_stake_body(base)
+    ground=STAKE_HEIGHT-STAKE_DEPTH
+    top,bottom=MARGIN+55,ground-base-55
+    middle=(top+bottom)/2
+    holes=[]
+    for i in range(columns):
+        x=MARGIN+(STAKE_WIDTH-2*MARGIN)*(i+.5)/columns
+        cut=middle+(70 if i%2 else -70)
+        holes+=[stroke([(x,top),(x,cut-35)],slot),stroke([(x,cut+35),(x,bottom)],slot)]
+    return unary_union([box(0,0,STAKE_WIDTH,ground).difference(unary_union(holes)),spikes])
+
+
+def _stake_bamboo(base=300, cane=58):
+    # A taller base band: the three canes alone would bend just above a short one.
+    frame,spikes=_stake_body(base)
+    top,bottom=MARGIN,STAKE_HEIGHT-STAKE_DEPTH-base
+    metal=[frame,spikes]
+    for i,(x0,slope) in enumerate(((125,.012),(250,-.01),(375,.008))):
+        def x(y):return x0+slope*(y-700)
+        metal.append(stroke([(x(top-5),top-5),(x(bottom+5),bottom+5)],cane))
+        for j,y in enumerate(range(200+i*70,bottom-80,260)):
+            metal.append(stroke([(x(y)-cane/2-8,y),(x(y)+cane/2+8,y)],14))
+            side=1 if (i+j)%2 else -1
+            end=(x(y)+side*(cane/2+30),y-50)
+            metal.append(stroke([(x(y),y),end],18))
+            metal.append(leaf(end[0]+side*24,end[1]-16,90,36,-38 if side>0 else 218))
+    return fillet(unary_union(metal),8).intersection(box(0,0,STAKE_WIDTH,STAKE_HEIGHT))
+
+
+def _stake_grasses(base=150):
+    # Tapered blades cut out in a fan; they never cross, so the metal between them stays whole.
+    _,spikes=_stake_body(base)
+    ground=STAKE_HEIGHT-STAKE_DEPTH
+    y0=ground-base-30
+    holes=[]
+    for x0,lean,length in ((95,-30,760),(155,-15,960),(215,-5,1110),(285,5,1040),(345,15,880),(405,30,700)):
+        points=[(x0+lean*(t**1.5),y0-length*t) for t in [i/24 for i in range(25)]]
+        holes.append(unary_union([stroke([points[i],points[i+1]],max(13,30*(1-i/24))) for i in range(24)]))
+    return unary_union([box(0,0,STAKE_WIDTH,ground).difference(unary_union(holes)),spikes])
+
+
 def build(identifier):
-    width=panel_width(identifier)
+    if identifier=='piquet-fentes':return _stake_slots()
+    if identifier=='piquet-bambou':return _stake_bamboo()
+    if identifier=='piquet-graminees':return _stake_grasses()
+    width=panel_format(identifier)['width']
     plate=box(0,0,width,HEIGHT)
     if identifier.startswith('fentes-'):return plate.difference(unary_union(_slots(width,300)))
     if identifier.startswith('lignes-'):return plate.difference(unary_union(_lines(width)))

@@ -7,10 +7,11 @@ const catalog=validateCatalog(JSON.parse(readFileSync(new URL('../../src/oxypane
 const defaults={thickness_mm:3,density_kg_m3:7850};
 test('reference area gives total mass for every motif, including triptychs, with linear scaling',()=>{
  for(const row of catalog.entries.filter(r=>r.reference)){
-  const ref=row.reference.massKg;
-  assert.ok(Math.abs(motifMass(row,defaults)-ref)<1e-9);
-  assert.ok(Math.abs(motifMass(row,{...defaults,thickness_mm:1})-ref/3)<1e-9);
-  assert.ok(Math.abs(motifMass(row,{...defaults,density_kg_m3:8000})-ref*8000/7850)<1e-9);
+  // Each reference has its own thickness: 3 mm, or 5 mm for a stake panel.
+  const ref=row.reference.massKg,at={...defaults,thickness_mm:row.reference.thicknessMm};
+  assert.ok(Math.abs(motifMass(row,at)-ref)<1e-9);
+  assert.ok(Math.abs(motifMass(row,{...at,thickness_mm:1})-ref/row.reference.thicknessMm)<1e-9);
+  assert.ok(Math.abs(motifMass(row,{...at,density_kg_m3:8000})-ref*8000/7850)<1e-9);
  }
 });
 test('invalid selections and stale or missing geometry cannot display a mass',()=>{

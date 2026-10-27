@@ -9,7 +9,7 @@ from pathlib import Path
 
 from oxypanel.flatness import flatness
 from oxypanel.geometry import split_panels
-from oxypanel.motif_catalog import SOURCES, read_catalog
+from oxypanel.motif_catalog import SOURCES, entry_site, read_catalog
 from oxypanel.model import Settings
 from oxypanel.svg import read_svg
 
@@ -29,7 +29,7 @@ def wind_cases(entry):
                         panels=entry["panels"], gap_mm=ref.get("gapMm", 30),
                         thickness_mm=ref.get("thicknessMm", 3), density_kg_m3=ref.get("densityKgM3", 7850))
     geometry = read_svg(SOURCES / entry["source"], settings.width_mm, settings.panel_height_mm, settings.tolerance_mm)
-    return [flatness(panel, settings)[0] for panel in split_panels(geometry, settings)]
+    return [flatness(panel, settings, site=entry_site(entry))[0] for panel in split_panels(geometry, settings)]
 
 
 def summarize(metrics):

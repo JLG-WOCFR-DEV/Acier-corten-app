@@ -14,7 +14,7 @@ from . import __version__
 from .model import Settings, InputError
 from .svg import read_svg, write_svg
 from .dxf import read_dxf, write_dxf, compare, dxf_arcs
-from .geometry import split_panels, analyze, polygons
+from .geometry import split_panels, analyze, analysis_rules, polygons
 from .raster import vectorize
 from .report import write_html
 from .verdict import combine as combine_verdicts
@@ -25,7 +25,9 @@ def sha(path):
 
 
 def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, invert=False,
-            *, import_origin=None, source_root=None, input_version=None, import_framing=None, raster_options=None):
+            *, import_origin=None, source_root=None, input_version=None, import_framing=None, raster_options=None,
+            site=None):
+    """`site` : bloc « Site et pose » des indicateurs de tenue hors projet ; un projet (`source_root`) lit le sien."""
     from .raster_cleanup import validate as validate_raster, clean
     raster_options = validate_raster(raster_options if raster_options is not None else {'threshold':threshold,'invert':invert})
     if raster_options['threshold'] != threshold or raster_options['invert'] != invert:
@@ -96,6 +98,8 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
     if source_root is not None:
         from .cutting_workflow import project_rules
         rules = project_rules(source_root, settings)
+    elif site is not None:
+        rules = analysis_rules(settings, site=site)
     for i,g in enumerate(pieces,1):
         panel = analyze(g,settings,rules)
         panel["index"] = i

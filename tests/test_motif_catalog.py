@@ -85,7 +85,7 @@ def test_every_example_creates_an_independent_project_with_catalog_provenance(tm
         root, reopened = load(snapshot['path'])
         assert reopened['source']['catalog']['polarity'] == 'filled_is_metal'
         assert (root/project['source']['path']).read_bytes() == (SOURCES/entry['source']).read_bytes()
-    assert len({x['id'] for x in read_catalog()['entries']}) == 35
+    assert len({x['id'] for x in read_catalog()['entries']}) == 38
 
 
 def test_catalog_origin_cannot_claim_a_different_source(tmp_path):

@@ -1,4 +1,4 @@
-# Collection atelier — vingt motifs originaux
+# Collection atelier — vingt-trois motifs originaux
 
 État au 25 septembre 2026 : sources, géométrie et DXF vérifiés ; résistance mécanique non évaluée pour ce corpus.
 
@@ -6,7 +6,7 @@ Le brief comporte quatre motifs végétaux, trois géométriques, trois jeux de 
 
 ## Paramètres communs
 
-- Chaque panneau mesure 900 × 1 800 mm, avec une bordure métallique continue de 45 mm. Quatre motifs à lignes ou fentes reprennent les formats du commerce 1 100 × 1 800 et 1 200 × 1 800 mm, avec la même bordure.
+- Chaque panneau mesure 900 × 1 800 mm, avec une bordure métallique continue de 45 mm. Quatre motifs à lignes ou fentes reprennent les formats du commerce 1 100 × 1 800 et 1 200 × 1 800 mm, avec la même bordure. Trois piquets de 500 × 1 600 mm se plantent sur deux piques de 200 mm : le catalogue les déclare « planté au sol », le projet s’ouvre avec cette pose, et leur référence est à 5 mm (à 3 mm, ils plient sous le vent provisoire).
 - Les triptyques occupent 2 760 × 1 800 mm : trois tôles séparées par deux espaces de 30 mm.
 - Le noir du SVG représente le métal conservé. Les sources sont générées par `src/oxypanel/decorative_motifs.py`.
 - Les masses ci-dessous utilisent une épaisseur de 3 mm et une masse volumique expérimentale de 7 850 kg/m³. Elles excluent cadre et fixations.
@@ -34,10 +34,13 @@ Le brief comporte quatre motifs végétaux, trois géométriques, trois jeux de 
 | Canopée | Une grande branche traverse trois panneaux dans une composition continue. | 3 | 73.9 % | 29.8 kg |
 | Canopée sur lattes | Variante de Canopée sous 45 % d’ajour : une branche plus pleine se détache sur des lattes horizontales. | 3 | 41.0 % | 67.6 kg |
 | Horizon | Des lignes ondulantes parcourent les trois panneaux sans répétition de tuile. | 3 | 20.6 % | 90.9 kg |
+| Piquet fentes | Panneau à planter de 1 600 × 500 mm, pique de 200 mm : fentes verticales en deux rangées décalées. Tient le vent provisoire à 5 mm. | 1 | 28.2 % | 22.5 kg à 5 mm |
+| Piquet bambou | Panneau à planter de 1 600 × 500 mm, pique de 200 mm : trois cannes sur un socle plein. Tient le vent provisoire à 5 mm. | 1 | 35.7 % | 20.2 kg à 5 mm |
+| Piquet graminées | Panneau à planter de 1 600 × 500 mm, pique de 200 mm : brins d’herbe découpés en éventail. Tient le vent provisoire à 5 mm. | 1 | 20.3 % | 25.0 kg à 5 mm |
 
 ## Vérification et maintenance
 
-Les vingt-six panneaux ont une seule composante métallique, passent les contrôles géométriques du périmètre supporté et sont exportés puis relus en DXF. Depuis le 26 octobre 2026, Ramures, Bambou, Cellules et les trois panneaux de Canopée dépassent 50 % d’ajour : ils portent la seule alerte `OPEN_AREA` (risque de voilage à la découpe, repère provisoire de l’[étude brise-vue](ETUDE_BRISE_VUE_2026-10-26.md)) et le catalogue les attend « à examiner ». Leurs variantes, entre 40 et 41 % d’ajour, n’ont aucun constat. La première version de Ramures présentait une proximité de 4,617 mm ; les extrémités de ses branches ont été déplacées vers l’intérieur. Le seuil de 8 mm est conservé. Aucune optimisation mécanique ni qualification atelier n’est déduite de ces contrôles.
+Les vingt-neuf panneaux ont une seule composante métallique, passent les contrôles géométriques du périmètre supporté et sont exportés puis relus en DXF. Depuis le 26 octobre 2026, Ramures, Bambou, Cellules et les trois panneaux de Canopée dépassent 50 % d’ajour : ils portent la seule alerte `OPEN_AREA` (risque de voilage à la découpe, repère provisoire de l’[étude brise-vue](ETUDE_BRISE_VUE_2026-10-26.md)) et le catalogue les attend « à examiner ». Leurs variantes, entre 40 et 41 % d’ajour, n’ont aucun constat. La première version de Ramures présentait une proximité de 4,617 mm ; les extrémités de ses branches ont été déplacées vers l’intérieur. Le seuil de 8 mm est conservé. Aucune optimisation mécanique ni qualification atelier n’est déduite de ces contrôles.
 
 Les miniatures utilisent exactement les SVG source. Le mode « En situation » applique une teinte Corten au même masque SVG sur un décor schématique ; il ne simule ni une patine réelle, ni un montage calculé.
 

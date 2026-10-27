@@ -15,7 +15,7 @@ from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 from oxypanel.geometry import analysis_rules, analyze, split_panels
-from oxypanel.motif_catalog import SOURCES, read_catalog
+from oxypanel.motif_catalog import SOURCES, entry_site, read_catalog
 from oxypanel.model import Settings
 from oxypanel.svg import read_svg
 
@@ -29,10 +29,14 @@ REL, ABS = 1e-7, 1e-6
 
 
 def _catalog(entry):
+    # Reference thickness and mounting: a stake panel is judged planted, at its 5 mm.
     settings = Settings(panels=entry["panels"], panel_width_mm=entry["panelWidthMm"],
-                        panel_height_mm=entry["panelHeightMm"])
+                        panel_height_mm=entry["panelHeightMm"],
+                        thickness_mm=(entry.get("reference") or {}).get("thicknessMm", 3))
     geometry = read_svg(SOURCES / entry["source"], settings.width_mm, settings.panel_height_mm, settings.tolerance_mm)
-    return [(piece, settings, None) for piece in split_panels(geometry, settings)]
+    site = entry_site(entry)
+    rules = analysis_rules(settings, site=site) if site else None
+    return [(piece, settings, rules) for piece in split_panels(geometry, settings)]
 
 
 def _demo(settings=DEMO):

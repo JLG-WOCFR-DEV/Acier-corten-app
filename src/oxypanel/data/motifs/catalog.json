@@ -723,6 +723,126 @@
       }
     },
     {
+      "id": "atelier-piquet-fentes",
+      "version": 1,
+      "title": "Piquet fentes",
+      "summary": "Panneau à planter de 1 600 × 500 mm, pique de 200 mm : fentes verticales en deux rangées décalées. Tient le vent provisoire à 5 mm.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "linear",
+      "source": "atelier-piquet-fentes.svg",
+      "thumbnail": "atelier-piquet-fentes.svg",
+      "sourceSha256": "0605d0371552f2e8bca6802cfb607c9f0afef0951ec9e126db784d31df54c81b",
+      "thumbnailSha256": "0605d0371552f2e8bca6802cfb607c9f0afef0951ec9e126db784d31df54c81b",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:piquet-fentes"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 500,
+      "panelHeightMm": 1600,
+      "reference": {
+        "sourceSha256": "0605d0371552f2e8bca6802cfb607c9f0afef0951ec9e126db784d31df54c81b",
+        "panelWidthMm": 500,
+        "panelHeightMm": 1600,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 5,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 574385.266400069,
+        "massKg": 22.54462170620271,
+        "openAreaPercent": 28.20184169999137,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      },
+      "mounting": {
+        "supports": "ground_stakes",
+        "embedmentMm": 200
+      }
+    },
+    {
+      "id": "atelier-piquet-bambou",
+      "version": 1,
+      "title": "Piquet bambou",
+      "summary": "Panneau à planter de 1 600 × 500 mm, pique de 200 mm : trois cannes sur un socle plein. Tient le vent provisoire à 5 mm.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "botanical",
+      "source": "atelier-piquet-bambou.svg",
+      "thumbnail": "atelier-piquet-bambou.svg",
+      "sourceSha256": "bbb1e33f4e22e56c62fb262f384e97d6827db902ac8518443dbfbb7e75135b9c",
+      "thumbnailSha256": "bbb1e33f4e22e56c62fb262f384e97d6827db902ac8518443dbfbb7e75135b9c",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:piquet-bambou"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 500,
+      "panelHeightMm": 1600,
+      "reference": {
+        "sourceSha256": "bbb1e33f4e22e56c62fb262f384e97d6827db902ac8518443dbfbb7e75135b9c",
+        "panelWidthMm": 500,
+        "panelHeightMm": 1600,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 5,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 514162.61935936287,
+        "massKg": 20.180882809854992,
+        "openAreaPercent": 35.729672580079644,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      },
+      "mounting": {
+        "supports": "ground_stakes",
+        "embedmentMm": 200
+      }
+    },
+    {
+      "id": "atelier-piquet-graminees",
+      "version": 1,
+      "title": "Piquet graminées",
+      "summary": "Panneau à planter de 1 600 × 500 mm, pique de 200 mm : brins d’herbe découpés en éventail. Tient le vent provisoire à 5 mm.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "botanical",
+      "source": "atelier-piquet-graminees.svg",
+      "thumbnail": "atelier-piquet-graminees.svg",
+      "sourceSha256": "686eca72087eecfa7f019e004e0fb7547defa3ec0553d47d8a94c78c75621ff6",
+      "thumbnailSha256": "686eca72087eecfa7f019e004e0fb7547defa3ec0553d47d8a94c78c75621ff6",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:piquet-graminees"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 500,
+      "panelHeightMm": 1600,
+      "reference": {
+        "sourceSha256": "686eca72087eecfa7f019e004e0fb7547defa3ec0553d47d8a94c78c75621ff6",
+        "panelWidthMm": 500,
+        "panelHeightMm": 1600,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 5,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 637381.8894104747,
+        "massKg": 25.017239159361136,
+        "openAreaPercent": 20.327263823690668,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      },
+      "mounting": {
+        "supports": "ground_stakes",
+        "embedmentMm": 200
+      }
+    },
+    {
       "id": "preset-solid",
       "title": "Plein",
       "summary": "Tôle sans découpe, 900 × 1800 mm.",

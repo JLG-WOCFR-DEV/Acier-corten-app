@@ -142,6 +142,27 @@
         "arc_segments": 0
       }
     ],
+    "atelier-piquet-bambou": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 15,
+        "arc_segments": 178
+      }
+    ],
+    "atelier-piquet-fentes": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 9,
+        "arc_segments": 0
+      }
+    ],
+    "atelier-piquet-graminees": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 7,
+        "arc_segments": 36
+      }
+    ],
     "atelier-ramures": [
       {
         "CIRCLE": 0,
