@@ -208,7 +208,13 @@ DEFAULT_SHEET_FORMATS = ({"width_mm": 1000.0, "height_mm": 2000.0}, {"width_mm":
                          {"width_mm": 1500.0, "height_mm": 3000.0})
 SHEET_MARGIN_MM = 10.0
 SOURCE_PHRASES = {"workshop_profile": "du profil atelier", "cutting_brief": "du brief",
-                  "default": "de démonstration", "thickness_factor": "du facteur d'épaisseur provisoire"}
+                  "default": "de démonstration", "thickness_factor": "du facteur d'épaisseur provisoire",
+                  "long_bridge_factor": "des ponts longs, provisoire"}
+# Un pont long vibre et se voile plus qu'un pont court de même largeur : au-delà de
+# LONG_BRIDGE_LENGTH_MM, il demande 1,5 fois le pont minimal (étude brise-vue du 26/10/2026,
+# §5 : 4 mm, 6 mm s'il est long). Valeurs provisoires, à confirmer par Oxymax.
+LONG_BRIDGE_FACTOR = 1.5
+LONG_BRIDGE_LENGTH_MM = 100.0
 
 
 def _profile_rule(workshop, key):
@@ -288,8 +294,10 @@ def analysis_rules(settings, workshop=None, brief=None, material=None, site=None
     formats = _declared(workshop, "sheet_formats", lambda m: [dict(f) for f in m["formats"]],
                         [dict(f) for f in DEFAULT_SHEET_FORMATS])
     density = _declared(workshop, "cut_density", lambda m: float(m["value"]), None)
+    long_bridges = {"threshold_mm": LONG_BRIDGE_FACTOR * bridges["threshold_mm"], "length_mm": LONG_BRIDGE_LENGTH_MM,
+                    "factor": LONG_BRIDGE_FACTOR, "source": "long_bridge_factor", "status": "provisional"}
     return {"process": process, "process_source": process_source, "process_status": process_status,
-            "thickness_mm": t, "bridges": bridges, "holes": holes, "borders": borders,
+            "thickness_mm": t, "bridges": bridges, "holes": holes, "borders": borders, "long_bridges": long_bridges,
             "thicknesses": thicknesses, "material": material.to_dict() if material is not None else None,
             "sheet_formats": {"formats": formats["value"], "margin_mm": SHEET_MARGIN_MM, "source": formats["source"],
                               "status": formats["status"]},
@@ -585,6 +593,42 @@ def _thin_metal(parts, openings, rule, valid=False):
     return out
 
 
+def _long_bridges(parts, openings, bridge, rule, valid=False):
+    """Ponts entre deux contours, au moins aussi larges que le pont minimal mais plus fins
+    que le seuil des ponts longs, sur plus de `rule["length_mm"]`.
+
+    Les ponts plus fins que le minimum relèvent déjà de CLOSE_CUTS ; une zone tenue par
+    un seul contour (languette, pointe) relève de THIN_METAL."""
+    rings = [LinearRing(r) for p in parts for r in [p.exterior, *p.interiors]]
+    tree = STRtree(rings)
+
+    def two_contours(zone, eps):
+        shapely.prepare(zone)
+        x0, y0, x1, y1 = zone.bounds
+        touching = 0
+        for i in tree.query(box(x0 - 2*eps, y0 - 2*eps, x1 + 2*eps, y1 + 2*eps)):
+            touching += shapely.dwithin(zone, rings[i], 2 * eps)
+            if touching >= 2:
+                return True
+        return False
+
+    radius = rule["threshold_mm"] / 2
+    zones, _ = _thin_zones(_metal_residue(parts, openings.opened(radius), valid), radius, two_contours)
+    out = []
+    for zone, length in zones:
+        width = zone.area / length if length else 0
+        # A mean width beyond the long-bridge threshold is a network of short bridges, not one long bridge.
+        if length <= rule["length_mm"] or not bridge["threshold_mm"] <= width < rule["threshold_mm"]:
+            continue
+        threshold = f"{rule['threshold_mm']:.1f}".replace(".", ",").removesuffix(",0")
+        out.append(finding("LONG_BRIDGE", "warning",
+            f"Pont long : sur plus de {rule['length_mm']:.0f} mm, il demande {threshold} mm "
+            "de large pour ne pas vibrer ni se voiler à la découpe.",
+            zone.representative_point().coords[0], length_mm=length, mean_width_mm=width,
+            minimum_length_mm=rule["length_mm"], **_cites(rule)))
+    return out
+
+
 # Analyses déjà faites dans ce processus, au plus CACHE_SIZE, la plus ancienne consultée sortant la première.
 CACHE_SIZE = 16
 _analyses = OrderedDict()
@@ -670,6 +714,9 @@ def _analyze(geometry, settings, rules, material):
             radius_mm=radius, **_cites(bridge)))
     if parts:
         findings.extend(_thin_metal(parts, openings, bridge, valid))
+    # Analyses enregistrées avant cette règle : leurs seuils n'ont pas de ponts longs.
+    if parts and "long_bridges" in rules:
+        findings.extend(_long_bridges(parts, openings, bridge, rules["long_bridges"], valid))
     sheets = rules.get("sheet_formats")
     if parts and sheets and sheet_fit(settings.panel_width_mm, settings.panel_height_mm, sheets) is None:
         largest = max(sheets["formats"], key=lambda f: f["width_mm"] * f["height_mm"])

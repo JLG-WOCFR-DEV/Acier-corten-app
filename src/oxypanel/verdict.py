@@ -28,6 +28,7 @@ CODES = {
         "CUTOUT_NECK",
         "CUTOUT_TIP",
         "THIN_METAL",
+        "LONG_BRIDGE",
         "EROSION_DISCONNECTION",
         "EROSION_COLLAPSE",
         "BORDER_INTERRUPTED",
@@ -89,6 +90,12 @@ def _cutting(rules):
     detail = (
         f"Ponts ≥ {_fr(rules['bridges']['threshold_mm'], 1)} mm, ouvertures ≥ {_fr(rules['holes']['threshold_mm'], 1)} mm, "
         f"bords ≥ {_fr(rules['borders']['threshold_mm'], 1)} mm"
+        + (
+            f", ponts de plus de {_fr(rules['long_bridges']['length_mm'])} mm ≥ "
+            f"{_fr(rules['long_bridges']['threshold_mm'], 1)} mm"
+            if "long_bridges" in rules
+            else ""
+        )
         + (
             " ; procédé à confirmer : facteur d'épaisseur le plus strict (plasma)"
             if process == "to_confirm"

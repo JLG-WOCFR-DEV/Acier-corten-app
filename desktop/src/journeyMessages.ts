@@ -82,6 +82,11 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'La chaleur de découpe peut voiler une tôle de cette épaisseur.',
     next: 'Espacez les découpes ou demandez l’avis de l’atelier.',
   },
+  LONG_BRIDGE: {
+    title: 'Pont long à élargir',
+    explanation: 'Ce pont dépasse 100 mm : à la largeur minimale, il peut vibrer ou se voiler à la découpe.',
+    next: 'Élargissez-le à 1,5 fois le pont minimal ou coupez-le par une liaison.',
+  },
   OPEN_AREA: {
     title: 'Panneau très ajouré',
     explanation: 'Plus de la moitié de la tôle part en chutes : le risque de voilage à la découpe augmente nettement.',

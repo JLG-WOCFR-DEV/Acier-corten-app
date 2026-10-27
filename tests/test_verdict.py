@@ -220,3 +220,28 @@ def test_a_panel_open_beyond_half_asks_for_a_flatness_review():
     assert "OPEN_AREA" in rows["flatness"]["codes"]
     assert "ajour global 56 % (repère provisoire 50 %)" in rows["flatness"]["detail"]
     assert "ajour global" in lines(judged(PLATE))["flatness"]["detail"]
+
+
+def _two_slots(gap, length=300):
+    # Two parallel slots leave one bridge `gap` mm wide and `length` mm long.
+    return PLATE.difference(box(300, 600, 300 + 40, 600 + length)).difference(
+        box(340 + gap, 600, 380 + gap, 600 + length))
+
+
+@pytest.mark.parametrize(("gap", "length", "expected"), [
+    (10, 300, {"LONG_BRIDGE"}),  # wider than the 8 mm bridge, narrower than 12 mm, long
+    (10, 80, set()),  # short: the minimum bridge is enough
+    (14, 300, set()),  # wide enough even when long
+    (5, 300, {"CLOSE_CUTS"}),  # already below the minimum: only the gap is reported
+])
+def test_a_long_bridge_needs_one_and_a_half_times_the_minimum(gap, length, expected):
+    analysis = analyze(_two_slots(gap, length), DEMO)
+    assert {f["code"] for f in analysis["findings"]} & {"LONG_BRIDGE", "CLOSE_CUTS"} == expected
+    rule = analysis["rules"]["long_bridges"]
+    assert (rule["threshold_mm"], rule["length_mm"], rule["status"]) == (12, 100, "provisional")
+    if expected == {"LONG_BRIDGE"}:
+        [row] = [f for f in analysis["findings"] if f["code"] == "LONG_BRIDGE"]
+        assert row["evidence"]["mean_width_mm"] == pytest.approx(gap, abs=0.5)
+        assert row["evidence"]["length_mm"] == pytest.approx(length, abs=2)
+        assert lines(analysis["verdict"])["cutting"]["status"] == "review"
+        assert "ponts de plus de 100 mm ≥ 12 mm" in lines(analysis["verdict"])["cutting"]["detail"]
