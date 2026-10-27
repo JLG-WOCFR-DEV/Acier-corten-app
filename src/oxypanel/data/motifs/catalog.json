@@ -39,6 +39,42 @@
       }
     },
     {
+      "id": "atelier-ramures-dense",
+      "version": 1,
+      "title": "Ramures denses",
+      "summary": "Variante de Ramures sous 45 % d’ajour : tiges, branches et feuilles plus larges et plus serrées.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "botanical",
+      "source": "atelier-ramures-dense.svg",
+      "thumbnail": "atelier-ramures-dense.svg",
+      "sourceSha256": "4d571b1273b976a278d631962dcca02a8ffd9b34faa4d7d2daa22294a147b333",
+      "thumbnailSha256": "4d571b1273b976a278d631962dcca02a8ffd9b34faa4d7d2daa22294a147b333",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:ramures-dense"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "4d571b1273b976a278d631962dcca02a8ffd9b34faa4d7d2daa22294a147b333",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 961057.4362045946,
+        "massKg": 22.632902622618204,
+        "openAreaPercent": 40.67546690095095,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
       "id": "atelier-feuilles",
       "version": 1,
       "title": "Feuilles larges",
@@ -147,6 +183,42 @@
       }
     },
     {
+      "id": "atelier-bambou-dense",
+      "version": 1,
+      "title": "Bambou serré",
+      "summary": "Variante de Bambou sous 45 % d’ajour : cannes deux fois plus larges et feuilles élargies, dégagées des liens.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "botanical",
+      "source": "atelier-bambou-dense.svg",
+      "thumbnail": "atelier-bambou-dense.svg",
+      "sourceSha256": "ac753d59753f7762e5086735e451f213588edf2bfc83790962e3ec7103dc4c05",
+      "thumbnailSha256": "ac753d59753f7762e5086735e451f213588edf2bfc83790962e3ec7103dc4c05",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:bambou-dense"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "ac753d59753f7762e5086735e451f213588edf2bfc83790962e3ec7103dc4c05",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 968339.4411035107,
+        "massKg": 22.80439383798768,
+        "openAreaPercent": 40.22596042570922,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
       "id": "atelier-chevrons",
       "version": 1,
       "title": "Chevrons",
@@ -251,6 +323,42 @@
         "massKg": 15.039957846610125,
         "openAreaPercent": 60.577814876123504,
         "geometryStatus": "review_required",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "atelier-cellules-dense",
+      "version": 1,
+      "title": "Cellules épaisses",
+      "summary": "Variante de Cellules sous 45 % d’ajour : la même mosaïque avec une trame de métal plus large.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "geometric",
+      "source": "atelier-cellules-dense.svg",
+      "thumbnail": "atelier-cellules-dense.svg",
+      "sourceSha256": "a362266281faf17340e770f4d90c7a92ad80aac41aef32a43465460e7516e926",
+      "thumbnailSha256": "a362266281faf17340e770f4d90c7a92ad80aac41aef32a43465460e7516e926",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:cellules-dense"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "a362266281faf17340e770f4d90c7a92ad80aac41aef32a43465460e7516e926",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 954839.747396877,
+        "massKg": 22.486476051196455,
+        "openAreaPercent": 41.059274852044624,
+        "geometryStatus": "checked_in_supported_scope",
         "dxfRoundtrip": true
       }
     },
@@ -395,6 +503,42 @@
         "massKg": 29.832143874459884,
         "openAreaPercent": 73.93502671449426,
         "geometryStatus": "review_required",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "atelier-canopee-lattes",
+      "version": 1,
+      "title": "Canopée sur lattes",
+      "summary": "Variante de Canopée sous 45 % d’ajour : une branche plus pleine se détache sur des lattes horizontales.",
+      "category": "decorative",
+      "collection": "atelier",
+      "family": "triptych",
+      "source": "atelier-canopee-lattes.svg",
+      "thumbnail": "atelier-canopee-lattes.svg",
+      "sourceSha256": "79a880249aaf15546540d470b9cc379451db8f7acae0a23e4cae65aedc3bb390",
+      "thumbnailSha256": "79a880249aaf15546540d470b9cc379451db8f7acae0a23e4cae65aedc3bb390",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "original_deterministic_design",
+        "reference": "src/oxypanel/decorative_motifs.py:canopee-lattes"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 3,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "79a880249aaf15546540d470b9cc379451db8f7acae0a23e4cae65aedc3bb390",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 3,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 2868665.6560723637,
+        "massKg": 67.55707620050417,
+        "openAreaPercent": 40.97395769398429,
+        "geometryStatus": "checked_in_supported_scope",
         "dxfRoundtrip": true
       }
     },

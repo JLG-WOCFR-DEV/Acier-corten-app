@@ -47,8 +47,17 @@ def test_outdated_or_incoherent_catalog_metrics_are_refused(key,value):
     with pytest.raises(InputError):validate_catalog(catalog)
 
 
-def test_collection_has_twelve_distinct_designs_and_expected_families():
+def test_collection_has_sixteen_distinct_designs_and_expected_families():
     rows=[r for r in read_catalog()['entries'] if r.get('collection')=='atelier']
-    assert len(rows)==12 and len({r['sourceSha256'] for r in rows})==12
-    assert {f:sum(r['family']==f for r in rows) for f in ('botanical','geometric','linear','triptych')}=={'botanical':4,'geometric':3,'linear':3,'triptych':2}
-    assert sum(r['panels'] for r in rows)==16
+    assert len(rows)==16 and len({r['sourceSha256'] for r in rows})==16
+    assert {f:sum(r['family']==f for r in rows) for f in ('botanical','geometric','linear','triptych')}=={'botanical':6,'geometric':4,'linear':3,'triptych':3}
+    assert sum(r['panels'] for r in rows)==22
+
+
+def test_each_variant_stays_under_45_percent_open_beside_its_original():
+    rows={r['id']:r for r in read_catalog()['entries'] if r.get('collection')=='atelier'}
+    for original,variant in [('ramures','ramures-dense'),('bambou','bambou-dense'),('cellules','cellules-dense'),('canopee','canopee-lattes')]:
+        base,dense=rows['atelier-'+original],rows['atelier-'+variant]
+        assert base['reference']['openAreaPercent']>50 and base['expectedGeometry']=='review_required'
+        assert dense['reference']['openAreaPercent']<45 and dense['expectedGeometry']=='checked_in_supported_scope'
+        assert (dense['family'],dense['panels'])==(base['family'],base['panels'])

@@ -1,8 +1,8 @@
-# Collection atelier — douze motifs originaux
+# Collection atelier — seize motifs originaux
 
 État au 25 septembre 2026 : sources, géométrie et DXF vérifiés ; résistance mécanique non évaluée pour ce corpus.
 
-Le brief comporte quatre motifs végétaux, trois géométriques, trois jeux de lignes/perforations et deux compositions continues sur trois panneaux. La [collection commerciale Veradek](https://veradek.com/collections/outdoor-privacy-screens), consultée le 25 septembre 2026, sert de référence aux familles de produits. Aucun dessin commercial, DXF ou photo vectorisée n’est repris. Aucune revendication de meilleure vente.
+Le brief comporte quatre motifs végétaux, trois géométriques, trois jeux de lignes/perforations et deux compositions continues sur trois panneaux. Le 27 octobre 2026, quatre variantes sous 45 % d’ajour s’y ajoutent à côté de leurs originaux, conservés : Ramures denses, Bambou serré, Cellules épaisses et Canopée sur lattes (voir l’[étude brise-vue](ETUDE_BRISE_VUE_2026-10-26.md)). La [collection commerciale Veradek](https://veradek.com/collections/outdoor-privacy-screens), consultée le 25 septembre 2026, sert de référence aux familles de produits. Aucun dessin commercial, DXF ou photo vectorisée n’est repris. Aucune revendication de meilleure vente.
 
 ## Paramètres communs
 
@@ -14,22 +14,26 @@ Le brief comporte quatre motifs végétaux, trois géométriques, trois jeux de 
 
 | Motif | Composition | Panneaux | Ajourage | Masse totale à 3 mm |
 |---|---|---:|---:|---:|
-| Ramures | Trois branches élancées dessinent une ramure reliée au pourtour. | 1 | 68.4 % | 12.0 kg |
+| Ramures | Trois branches élancées dessinent une ramure reliée au pourtour. | 1 | 60.8 % | 15.0 kg |
+| Ramures denses | Variante de Ramures sous 45 % d’ajour : tiges, branches et feuilles plus larges et plus serrées. | 1 | 40.7 % | 22.6 kg |
 | Feuilles larges | Grandes feuilles alternées, espacées pour laisser lire leurs silhouettes. | 1 | 18.1 % | 31.2 kg |
 | Frondes jumelles | Deux frondes verticales composées de folioles fines et régulières. | 1 | 12.6 % | 33.4 kg |
-| Bambou | Cannes décalées, nœuds et feuilles composent un rideau végétal. | 1 | 66.1 % | 12.9 kg |
+| Bambou | Cannes décalées, nœuds et feuilles composent un rideau végétal. | 1 | 56.6 % | 16.6 kg |
+| Bambou serré | Variante de Bambou sous 45 % d’ajour : cannes deux fois plus larges et feuilles élargies, dégagées des liens. | 1 | 40.2 % | 22.8 kg |
 | Chevrons | Des rubans en chevron arrondis rythment toute la hauteur. | 1 | 17.9 % | 31.3 kg |
 | Treillis | Des ouvertures en losange composent un réseau régulier. | 1 | 24.6 % | 28.8 kg |
 | Cellules | Une mosaïque de cellules irrégulières, avec une trame de métal continue. | 1 | 60.6 % | 15.0 kg |
+| Cellules épaisses | Variante de Cellules sous 45 % d’ajour : la même mosaïque avec une trame de métal plus large. | 1 | 41.1 % | 22.5 kg |
 | Fentes décalées | Des fentes longues et arrondies, interrompues selon un rythme décalé. | 1 | 24.8 % | 28.7 kg |
 | Ondulations | Des courbes verticales parallèles dessinent un mouvement souple. | 1 | 24.5 % | 28.8 kg |
 | Pluie de lumière | Des perforations circulaires changent progressivement de diamètre. | 1 | 17.1 % | 31.6 kg |
-| Canopée | Une grande branche traverse trois panneaux dans une composition continue. | 3 | 77.5 % | 25.7 kg |
+| Canopée | Une grande branche traverse trois panneaux dans une composition continue. | 3 | 73.9 % | 29.8 kg |
+| Canopée sur lattes | Variante de Canopée sous 45 % d’ajour : une branche plus pleine se détache sur des lattes horizontales. | 3 | 41.0 % | 67.6 kg |
 | Horizon | Des lignes ondulantes parcourent les trois panneaux sans répétition de tuile. | 3 | 20.6 % | 90.9 kg |
 
 ## Vérification et maintenance
 
-Les seize panneaux ont une seule composante métallique, passent les contrôles géométriques du périmètre supporté et sont exportés puis relus en DXF. Depuis le 26 octobre 2026, Ramures, Bambou, Cellules et les trois panneaux de Canopée dépassent 50 % d’ajour : ils portent la seule alerte `OPEN_AREA` (risque de voilage à la découpe, repère provisoire de l’[étude brise-vue](ETUDE_BRISE_VUE_2026-10-26.md)) et le catalogue les attend « à examiner ». La première version de Ramures présentait une proximité de 4,617 mm ; les extrémités de ses branches ont été déplacées vers l’intérieur. Le seuil de 8 mm est conservé. Aucune optimisation mécanique ni qualification atelier n’est déduite de ces contrôles.
+Les vingt-deux panneaux ont une seule composante métallique, passent les contrôles géométriques du périmètre supporté et sont exportés puis relus en DXF. Depuis le 26 octobre 2026, Ramures, Bambou, Cellules et les trois panneaux de Canopée dépassent 50 % d’ajour : ils portent la seule alerte `OPEN_AREA` (risque de voilage à la découpe, repère provisoire de l’[étude brise-vue](ETUDE_BRISE_VUE_2026-10-26.md)) et le catalogue les attend « à examiner ». Leurs variantes, entre 40 et 41 % d’ajour, n’ont aucun constat. La première version de Ramures présentait une proximité de 4,617 mm ; les extrémités de ses branches ont été déplacées vers l’intérieur. Le seuil de 8 mm est conservé. Aucune optimisation mécanique ni qualification atelier n’est déduite de ces contrôles.
 
 Les miniatures utilisent exactement les SVG source. Le mode « En situation » applique une teinte Corten au même masque SVG sur un décor schématique ; il ne simule ni une patine réelle, ni un montage calculé.
 

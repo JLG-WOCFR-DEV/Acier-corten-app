@@ -97,6 +97,8 @@ Pour l'app :
 - **Alerte `OPEN_AREA`** (`flatness.py`, critère Planéité) : au-delà de 50 % d'ajour global, repère provisoire. L'établi affiche une ligne « Ajour global » et le repère se place sur la zone la plus ouverte. Ramures, Bambou, Cellules, Canopée et l'arbre d'exemple du brief (57,6 %) la portent.
 - **Préréglage « Confort 2 mm »** dans le profil atelier : ponts 4 mm, ouvertures 3 mm, bordure 40 mm, rayon intérieur 1 mm, facteurs k 2 / 1,5 / 2 (à 3 mm : ponts 6 mm, ouvertures 4,5 mm). Les règles restent provisoires et une règle confirmée n'est jamais remplacée. L'épaisseur reste un texte, sans plage chiffrée, pour ne pas bloquer un projet en 3 mm.
 
+- **Variantes sous 45 %** (27 octobre 2026), à côté des originaux conservés : Ramures denses (40,7 %), Bambou serré (40,2 %), Cellules épaisses (41,1 %) et Canopée sur lattes (41,0 %). Aucune ne porte de constat. Canopée garde sa branche, plus pleine, posée sur des lattes horizontales : épaissir seulement la branche la rendait illisible.
+
 ## Limites de l'étude
 
 - Pas de chiffres de ventes : les avis sont un indicateur imparfait, et faussé par la largeur des gammes.

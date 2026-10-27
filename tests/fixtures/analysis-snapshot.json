@@ -170,6 +170,159 @@
    }
   }
  ],
+ "catalog/atelier-bambou-dense": [
+  {
+   "findings": [],
+   "geometry_status": "checked_in_supported_scope",
+   "metrics": {
+    "centroid_mm": [
+     445.8514766366209,
+     905.7256378325774
+    ],
+    "closed_cut_contours": 26,
+    "cut_length_mm": 27870.1427063665,
+    "flatness": {
+     "E_MPa": 210000.0,
+     "bracket_force_N": null,
+     "brackets_per_edge": null,
+     "cantilevers": 1,
+     "cp_net": 1.3,
+     "cut_density_limit_m_per_m2": 60.0,
+     "cut_density_m_per_m2": 17.203791794053394,
+     "cut_density_source": "default",
+     "deflection_ratio": 100.0,
+     "density_kg_m3": 7850,
+     "design_pressure_kN_m2": 1.075932712337234,
+     "governing_support": "vertical_edges",
+     "hand_force_N": 50.0,
+     "handling": "one_person",
+     "handling_limit_kg": 25.0,
+     "load_factor": 1.5,
+     "load_path_min_mm": 60.0,
+     "mass_kg": 22.80439383798768,
+     "material_name": null,
+     "max_cantilever_yield_ratio": 0.09525410260386963,
+     "max_local_cut_density_at_mm": [
+      657.9241071428572,
+      1078.9944134078212
+     ],
+     "max_local_cut_density_m_per_m2": 30.529246169111353,
+     "max_local_open_at_mm": [
+      234.04017857142858,
+      517.8770949720671
+     ],
+     "max_local_open_percent": 99.27111111111111,
+     "max_open_percent": 50.0,
+     "open_percent": 40.22596042570922,
+     "pressure_coefficient": 1.1954807914858157,
+     "pressure_coefficient_rule": "porous_lattice",
+     "raster_step_mm": 2.011173184357542,
+     "safety_factor": 1.5,
+     "section_samples": 360,
+     "site_origins": {
+      "cp_net": "provisional_default",
+      "deflection_ratio": "provisional_default",
+      "load_factor": "provisional_default",
+      "supports": "provisional_default",
+      "wind_pressure_kN_m2": "provisional_default"
+     },
+     "site_supports": "two_posts",
+     "site_text": "vent 0,6 kN/m² (vent de référence provisoire, à établir pour le site); cp_net 1,3 (mur isolé plein, EN 1991-1-4 §7.4.1, à confirmer); γ 1,5 (coefficient de charge provisoire (EN 1990, action variable)); appuis : deux poteaux (bords verticaux) (appuis supposés, à confirmer à la pose); flèche admissible L/100 (flèche admissible provisoire L/100)",
+     "solidity": 0.5977403957429078,
+     "supports": {
+      "horizontal_edges": {
+       "all_metal_max_stress_MPa": 693.9665289930946,
+       "critical_mm": 922.5,
+       "deflection_limit_mm": 18.0,
+       "deflection_mm": 500.96372768872453,
+       "label": "bords haut et bas (rails)",
+       "max_stress_MPa": 704.2411069187336,
+       "span_mm": 1800,
+       "yield_ratio": 1.9837777659682638
+      },
+      "vertical_edges": {
+       "all_metal_max_stress_MPa": 240.27285995396866,
+       "critical_mm": 613.75,
+       "deflection_limit_mm": 9.0,
+       "deflection_mm": 29.6647008366885,
+       "label": "deux bords verticaux (poteaux)",
+       "max_stress_MPa": 240.27285995396866,
+       "span_mm": 900,
+       "yield_ratio": 0.6768249576168132
+      }
+     },
+     "wind_pressure_kN_m2": 0.6,
+     "window_mm": 150.83798882681566,
+     "yield_MPa": 355.0,
+     "yield_source": "provisional_default",
+     "yield_source_text": "S355J2W (EN 10025-5, t ≤ 16 mm) : valeur provisoire par défaut, pas celle du projet"
+    },
+    "holes": 25,
+    "mass_kg": 22.80439383798768,
+    "metal_area_mm2": 968339.4411035107,
+    "metal_components": 1,
+    "occlusion": {
+     "angles_deg": [
+      0,
+      30,
+      45,
+      60
+     ],
+     "occluded": [
+      0.5977363961614355,
+      0.6064394168858865,
+      0.6128091922885978,
+      0.6238323940290049
+     ],
+     "step_mm": 0.5,
+     "thickness_mm": 3
+    },
+    "open_area_percent": 40.22596042570922
+   },
+   "verdict": {
+    "criteria": [
+     {
+      "codes": [],
+      "criterion": "cutting",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "stiffness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "flatness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "format",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "thickness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "handling",
+      "source": "default",
+      "status": "ok"
+     }
+    ],
+    "label": "Découpable selon les seuils provisoires",
+    "status": "ok"
+   }
+  }
+ ],
  "catalog/atelier-canopee": [
   {
    "findings": [
@@ -679,6 +832,461 @@
    }
   }
  ],
+ "catalog/atelier-canopee-lattes": [
+  {
+   "findings": [],
+   "geometry_status": "checked_in_supported_scope",
+   "metrics": {
+    "centroid_mm": [
+     454.3442123246502,
+     970.7452422642147
+    ],
+    "closed_cut_contours": 35,
+    "cut_length_mm": 34584.58905455106,
+    "flatness": {
+     "E_MPa": 210000.0,
+     "bracket_force_N": null,
+     "brackets_per_edge": null,
+     "cantilevers": 0,
+     "cp_net": 1.3,
+     "cut_density_limit_m_per_m2": 60.0,
+     "cut_density_m_per_m2": 21.348511762068558,
+     "cut_density_source": "default",
+     "deflection_ratio": 100.0,
+     "density_kg_m3": 7850,
+     "design_pressure_kN_m2": 1.0554817168051722,
+     "governing_support": "vertical_edges",
+     "hand_force_N": 50.0,
+     "handling": "one_person",
+     "handling_limit_kg": 25.0,
+     "load_factor": 1.5,
+     "load_path_min_mm": 60.0,
+     "mass_kg": 22.370934987685626,
+     "material_name": null,
+     "max_cantilever_yield_ratio": null,
+     "max_local_cut_density_at_mm": [
+      119.53125000000001,
+      1571.7318435754191
+     ],
+     "max_local_cut_density_m_per_m2": 31.312239466574113,
+     "max_local_open_at_mm": [
+      125.55803571428572,
+      308.7150837988827
+     ],
+     "max_local_open_percent": 72.0,
+     "max_open_percent": 50.0,
+     "open_percent": 41.362126844157096,
+     "pressure_coefficient": 1.172757463116858,
+     "pressure_coefficient_rule": "porous_lattice",
+     "raster_step_mm": 2.011173184357542,
+     "safety_factor": 1.5,
+     "section_samples": 360,
+     "site_origins": {
+      "cp_net": "provisional_default",
+      "deflection_ratio": "provisional_default",
+      "load_factor": "provisional_default",
+      "supports": "provisional_default",
+      "wind_pressure_kN_m2": "provisional_default"
+     },
+     "site_supports": "two_posts",
+     "site_text": "vent 0,6 kN/m² (vent de référence provisoire, à établir pour le site); cp_net 1,3 (mur isolé plein, EN 1991-1-4 §7.4.1, à confirmer); γ 1,5 (coefficient de charge provisoire (EN 1990, action variable)); appuis : deux poteaux (bords verticaux) (appuis supposés, à confirmer à la pose); flèche admissible L/100 (flèche admissible provisoire L/100)",
+     "solidity": 0.586378731558429,
+     "supports": {
+      "horizontal_edges": {
+       "all_metal_max_stress_MPa": 2745.1100425883524,
+       "critical_mm": 727.5,
+       "deflection_limit_mm": 18.0,
+       "deflection_mm": 1078.1060323229476,
+       "label": "bords haut et bas (rails)",
+       "max_stress_MPa": 2745.1100425883524,
+       "span_mm": 1800,
+       "yield_ratio": 7.732704345319302
+      },
+      "vertical_edges": {
+       "all_metal_max_stress_MPa": 133.87083469081716,
+       "critical_mm": 506.25,
+       "deflection_limit_mm": 9.0,
+       "deflection_mm": 23.77401009073615,
+       "label": "deux bords verticaux (poteaux)",
+       "max_stress_MPa": 133.87083469081716,
+       "span_mm": 900,
+       "yield_ratio": 0.37710094279103423
+      }
+     },
+     "wind_pressure_kN_m2": 0.6,
+     "window_mm": 150.83798882681566,
+     "yield_MPa": 355.0,
+     "yield_source": "provisional_default",
+     "yield_source_text": "S355J2W (EN 10025-5, t ≤ 16 mm) : valeur provisoire par défaut, pas celle du projet"
+    },
+    "holes": 34,
+    "mass_kg": 22.370934987685626,
+    "metal_area_mm2": 949933.545124655,
+    "metal_components": 1,
+    "occlusion": {
+     "angles_deg": [
+      0,
+      30,
+      45,
+      60
+     ],
+     "occluded": [
+      0.586372586402042,
+      0.5882254530992747,
+      0.5895818456613013,
+      0.5919310794231997
+     ],
+     "step_mm": 0.5,
+     "thickness_mm": 3
+    },
+    "open_area_percent": 41.362126844157096
+   },
+   "verdict": {
+    "criteria": [
+     {
+      "codes": [],
+      "criterion": "cutting",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "stiffness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "flatness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "format",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "thickness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "handling",
+      "source": "default",
+      "status": "ok"
+     }
+    ],
+    "label": "Découpable selon les seuils provisoires",
+    "status": "ok"
+   }
+  },
+  {
+   "findings": [],
+   "geometry_status": "checked_in_supported_scope",
+   "metrics": {
+    "centroid_mm": [
+     450.2039475293937,
+     930.416657248584
+    ],
+    "closed_cut_contours": 34,
+    "cut_length_mm": 34374.07424678243,
+    "flatness": {
+     "E_MPa": 210000.0,
+     "bracket_force_N": null,
+     "brackets_per_edge": null,
+     "cantilevers": 0,
+     "cp_net": 1.3,
+     "cut_density_limit_m_per_m2": 60.0,
+     "cut_density_m_per_m2": 21.218564349865698,
+     "cut_density_source": "default",
+     "deflection_ratio": 100.0,
+     "density_kg_m3": 7850,
+     "design_pressure_kN_m2": 1.063094274867025,
+     "governing_support": "vertical_edges",
+     "hand_force_N": 50.0,
+     "handling": "one_person",
+     "handling_limit_kg": 25.0,
+     "load_factor": 1.5,
+     "load_path_min_mm": 60.0,
+     "mass_kg": 22.5322831558066,
+     "material_name": null,
+     "max_cantilever_yield_ratio": null,
+     "max_local_cut_density_at_mm": [
+      780.4687500000001,
+      1300.2234636871508
+     ],
+     "max_local_cut_density_m_per_m2": 32.21509758120155,
+     "max_local_open_at_mm": [
+      125.55803571428572,
+      308.7150837988827
+     ],
+     "max_local_open_percent": 72.0,
+     "max_open_percent": 50.0,
+     "open_percent": 40.93920695183194,
+     "pressure_coefficient": 1.1812158609633612,
+     "pressure_coefficient_rule": "porous_lattice",
+     "raster_step_mm": 2.011173184357542,
+     "safety_factor": 1.5,
+     "section_samples": 360,
+     "site_origins": {
+      "cp_net": "provisional_default",
+      "deflection_ratio": "provisional_default",
+      "load_factor": "provisional_default",
+      "supports": "provisional_default",
+      "wind_pressure_kN_m2": "provisional_default"
+     },
+     "site_supports": "two_posts",
+     "site_text": "vent 0,6 kN/m² (vent de référence provisoire, à établir pour le site); cp_net 1,3 (mur isolé plein, EN 1991-1-4 §7.4.1, à confirmer); γ 1,5 (coefficient de charge provisoire (EN 1990, action variable)); appuis : deux poteaux (bords verticaux) (appuis supposés, à confirmer à la pose); flèche admissible L/100 (flèche admissible provisoire L/100)",
+     "solidity": 0.5906079304816806,
+     "supports": {
+      "horizontal_edges": {
+       "all_metal_max_stress_MPa": 2200.4170415094513,
+       "critical_mm": 467.5,
+       "deflection_limit_mm": 18.0,
+       "deflection_mm": 732.9103849156245,
+       "label": "bords haut et bas (rails)",
+       "max_stress_MPa": 2200.4170415094513,
+       "span_mm": 1800,
+       "yield_ratio": 6.198357863406905
+      },
+      "vertical_edges": {
+       "all_metal_max_stress_MPa": 137.15344293065942,
+       "critical_mm": 411.25,
+       "deflection_limit_mm": 9.0,
+       "deflection_mm": 23.7482094880651,
+       "label": "deux bords verticaux (poteaux)",
+       "max_stress_MPa": 137.15344293065942,
+       "span_mm": 900,
+       "yield_ratio": 0.3863477265652378
+      }
+     },
+     "wind_pressure_kN_m2": 0.6,
+     "window_mm": 150.83798882681566,
+     "yield_MPa": 355.0,
+     "yield_source": "provisional_default",
+     "yield_source_text": "S355J2W (EN 10025-5, t ≤ 16 mm) : valeur provisoire par défaut, pas celle du projet"
+    },
+    "holes": 33,
+    "mass_kg": 22.5322831558066,
+    "metal_area_mm2": 956784.8473803226,
+    "metal_components": 1,
+    "occlusion": {
+     "angles_deg": [
+      0,
+      30,
+      45,
+      60
+     ],
+     "occluded": [
+      0.5906010947888881,
+      0.5923978302099495,
+      0.5937129519550249,
+      0.5959889967974278
+     ],
+     "step_mm": 0.5,
+     "thickness_mm": 3
+    },
+    "open_area_percent": 40.93920695183194
+   },
+   "verdict": {
+    "criteria": [
+     {
+      "codes": [],
+      "criterion": "cutting",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "stiffness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "flatness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "format",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "thickness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "handling",
+      "source": "default",
+      "status": "ok"
+     }
+    ],
+    "label": "Découpable selon les seuils provisoires",
+    "status": "ok"
+   }
+  },
+  {
+   "findings": [],
+   "geometry_status": "checked_in_supported_scope",
+   "metrics": {
+    "centroid_mm": [
+     446.9361094517537,
+     867.5513926066697
+    ],
+    "closed_cut_contours": 38,
+    "cut_length_mm": 34326.848480901295,
+    "flatness": {
+     "E_MPa": 210000.0,
+     "bracket_force_N": null,
+     "brackets_per_edge": null,
+     "cantilevers": 0,
+     "cp_net": 1.3,
+     "cut_density_limit_m_per_m2": 60.0,
+     "cut_density_m_per_m2": 21.189412642531664,
+     "cut_density_source": "default",
+     "deflection_ratio": 100.0,
+     "density_kg_m3": 7850,
+     "design_pressure_kN_m2": 1.0688302928526512,
+     "governing_support": "vertical_edges",
+     "hand_force_N": 50.0,
+     "handling": "one_person",
+     "handling_limit_kg": 25.0,
+     "load_factor": 1.5,
+     "load_path_min_mm": 60.0,
+     "mass_kg": 22.65385805701194,
+     "material_name": null,
+     "max_cantilever_yield_ratio": null,
+     "max_local_cut_density_at_mm": [
+      780.4687500000001,
+      310.72625698324026
+     ],
+     "max_local_cut_density_m_per_m2": 31.453257133965128,
+     "max_local_open_at_mm": [
+      491.1830357142858,
+      308.7150837988827
+     ],
+     "max_local_open_percent": 72.0,
+     "max_open_percent": 50.0,
+     "open_percent": 40.62053928596382,
+     "pressure_coefficient": 1.1875892142807236,
+     "pressure_coefficient_rule": "porous_lattice",
+     "raster_step_mm": 2.011173184357542,
+     "safety_factor": 1.5,
+     "section_samples": 360,
+     "site_origins": {
+      "cp_net": "provisional_default",
+      "deflection_ratio": "provisional_default",
+      "load_factor": "provisional_default",
+      "supports": "provisional_default",
+      "wind_pressure_kN_m2": "provisional_default"
+     },
+     "site_supports": "two_posts",
+     "site_text": "vent 0,6 kN/m² (vent de référence provisoire, à établir pour le site); cp_net 1,3 (mur isolé plein, EN 1991-1-4 §7.4.1, à confirmer); γ 1,5 (coefficient de charge provisoire (EN 1990, action variable)); appuis : deux poteaux (bords verticaux) (appuis supposés, à confirmer à la pose); flèche admissible L/100 (flèche admissible provisoire L/100)",
+     "solidity": 0.5937946071403618,
+     "supports": {
+      "horizontal_edges": {
+       "all_metal_max_stress_MPa": 2666.1446798317215,
+       "critical_mm": 1147.5,
+       "deflection_limit_mm": 18.0,
+       "deflection_mm": 969.8735828692003,
+       "label": "bords haut et bas (rails)",
+       "max_stress_MPa": 2666.1446798317215,
+       "span_mm": 1800,
+       "yield_ratio": 7.510266703751328
+      },
+      "vertical_edges": {
+       "all_metal_max_stress_MPa": 134.25017544462372,
+       "critical_mm": 413.75,
+       "deflection_limit_mm": 9.0,
+       "deflection_mm": 23.690125439027614,
+       "label": "deux bords verticaux (poteaux)",
+       "max_stress_MPa": 136.37768548634878,
+       "span_mm": 900,
+       "yield_ratio": 0.384162494327743
+      }
+     },
+     "wind_pressure_kN_m2": 0.6,
+     "window_mm": 150.83798882681566,
+     "yield_MPa": 355.0,
+     "yield_source": "provisional_default",
+     "yield_source_text": "S355J2W (EN 10025-5, t ≤ 16 mm) : valeur provisoire par défaut, pas celle du projet"
+    },
+    "holes": 37,
+    "mass_kg": 22.65385805701194,
+    "metal_area_mm2": 961947.2635673861,
+    "metal_components": 1,
+    "occlusion": {
+     "angles_deg": [
+      0,
+      30,
+      45,
+      60
+     ],
+     "occluded": [
+      0.59378827790305,
+      0.5957218667212527,
+      0.5971373034470885,
+      0.5995870954914345
+     ],
+     "step_mm": 0.5,
+     "thickness_mm": 3
+    },
+    "open_area_percent": 40.62053928596382
+   },
+   "verdict": {
+    "criteria": [
+     {
+      "codes": [],
+      "criterion": "cutting",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "stiffness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "flatness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "format",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "thickness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "handling",
+      "source": "default",
+      "status": "ok"
+     }
+    ],
+    "label": "Découpable selon les seuils provisoires",
+    "status": "ok"
+   }
+  }
+ ],
  "catalog/atelier-cellules": [
   {
    "findings": [
@@ -847,6 +1455,159 @@
     ],
     "label": "À faire valider",
     "status": "review"
+   }
+  }
+ ],
+ "catalog/atelier-cellules-dense": [
+  {
+   "findings": [],
+   "geometry_status": "checked_in_supported_scope",
+   "metrics": {
+    "centroid_mm": [
+     439.0606410327407,
+     889.1122477053337
+    ],
+    "closed_cut_contours": 45,
+    "cut_length_mm": 26929.011854581175,
+    "flatness": {
+     "E_MPa": 210000.0,
+     "bracket_force_N": null,
+     "brackets_per_edge": null,
+     "cantilevers": 0,
+     "cp_net": 1.3,
+     "cut_density_limit_m_per_m2": 60.0,
+     "cut_density_m_per_m2": 16.62284682381554,
+     "cut_density_source": "default",
+     "deflection_ratio": 100.0,
+     "density_kg_m3": 7850,
+     "design_pressure_kN_m2": 1.0609330526631966,
+     "governing_support": "vertical_edges",
+     "hand_force_N": 50.0,
+     "handling": "one_person",
+     "handling_limit_kg": 25.0,
+     "load_factor": 1.5,
+     "load_path_min_mm": 60.0,
+     "mass_kg": 22.486476051196455,
+     "material_name": null,
+     "max_cantilever_yield_ratio": null,
+     "max_local_cut_density_at_mm": [
+      145.64732142857144,
+      1654.1899441340784
+     ],
+     "max_local_cut_density_m_per_m2": 25.6229096454571,
+     "max_local_open_at_mm": [
+      394.75446428571433,
+      244.35754189944134
+     ],
+     "max_local_open_percent": 96.97777777777777,
+     "max_open_percent": 50.0,
+     "open_percent": 41.059274852044624,
+     "pressure_coefficient": 1.1788145029591075,
+     "pressure_coefficient_rule": "porous_lattice",
+     "raster_step_mm": 2.011173184357542,
+     "safety_factor": 1.5,
+     "section_samples": 360,
+     "site_origins": {
+      "cp_net": "provisional_default",
+      "deflection_ratio": "provisional_default",
+      "load_factor": "provisional_default",
+      "supports": "provisional_default",
+      "wind_pressure_kN_m2": "provisional_default"
+     },
+     "site_supports": "two_posts",
+     "site_text": "vent 0,6 kN/m² (vent de référence provisoire, à établir pour le site); cp_net 1,3 (mur isolé plein, EN 1991-1-4 §7.4.1, à confirmer); γ 1,5 (coefficient de charge provisoire (EN 1990, action variable)); appuis : deux poteaux (bords verticaux) (appuis supposés, à confirmer à la pose); flèche admissible L/100 (flèche admissible provisoire L/100)",
+     "solidity": 0.5894072514795538,
+     "supports": {
+      "horizontal_edges": {
+       "all_metal_max_stress_MPa": 692.4510113813375,
+       "critical_mm": 942.5,
+       "deflection_limit_mm": 18.0,
+       "deflection_mm": 529.0392976290694,
+       "label": "bords haut et bas (rails)",
+       "max_stress_MPa": 884.5979109289568,
+       "span_mm": 1800,
+       "yield_ratio": 2.4918251012083292
+      },
+      "vertical_edges": {
+       "all_metal_max_stress_MPa": 221.99926529022665,
+       "critical_mm": 448.75,
+       "deflection_limit_mm": 9.0,
+       "deflection_mm": 37.52703576686521,
+       "label": "deux bords verticaux (poteaux)",
+       "max_stress_MPa": 222.57765225450896,
+       "span_mm": 900,
+       "yield_ratio": 0.6269793021253773
+      }
+     },
+     "wind_pressure_kN_m2": 0.6,
+     "window_mm": 150.83798882681566,
+     "yield_MPa": 355.0,
+     "yield_source": "provisional_default",
+     "yield_source_text": "S355J2W (EN 10025-5, t ≤ 16 mm) : valeur provisoire par défaut, pas celle du projet"
+    },
+    "holes": 44,
+    "mass_kg": 22.486476051196455,
+    "metal_area_mm2": 954839.747396877,
+    "metal_components": 1,
+    "occlusion": {
+     "angles_deg": [
+      0,
+      30,
+      45,
+      60
+     ],
+     "occluded": [
+      0.5894073585335822,
+      0.5963995606223065,
+      0.6015115001566516,
+      0.6103515456608706
+     ],
+     "step_mm": 0.5,
+     "thickness_mm": 3
+    },
+    "open_area_percent": 41.059274852044624
+   },
+   "verdict": {
+    "criteria": [
+     {
+      "codes": [],
+      "criterion": "cutting",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "stiffness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "flatness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "format",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "thickness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "handling",
+      "source": "default",
+      "status": "ok"
+     }
+    ],
+    "label": "Découpable selon les seuils provisoires",
+    "status": "ok"
    }
   }
  ],
@@ -2238,6 +2999,159 @@
     ],
     "label": "À faire valider",
     "status": "review"
+   }
+  }
+ ],
+ "catalog/atelier-ramures-dense": [
+  {
+   "findings": [],
+   "geometry_status": "checked_in_supported_scope",
+   "metrics": {
+    "centroid_mm": [
+     450.3952211140984,
+     895.2706029944239
+    ],
+    "closed_cut_contours": 32,
+    "cut_length_mm": 23736.33727008297,
+    "flatness": {
+     "E_MPa": 210000.0,
+     "bracket_force_N": null,
+     "brackets_per_edge": null,
+     "cantilevers": 11,
+     "cp_net": 1.3,
+     "cut_density_limit_m_per_m2": 60.0,
+     "cut_density_m_per_m2": 14.652060043261095,
+     "cut_density_source": "default",
+     "deflection_ratio": 100.0,
+     "density_kg_m3": 7850,
+     "design_pressure_kN_m2": 1.0678415957828828,
+     "governing_support": "vertical_edges",
+     "hand_force_N": 50.0,
+     "handling": "one_person",
+     "handling_limit_kg": 25.0,
+     "load_factor": 1.5,
+     "load_path_min_mm": 60.0,
+     "mass_kg": 22.632902622618204,
+     "material_name": null,
+     "max_cantilever_yield_ratio": 0.09483160866161423,
+     "max_local_cut_density_at_mm": [
+      388.7276785714286,
+      200.11173184357543
+     ],
+     "max_local_cut_density_m_per_m2": 27.845071983568094,
+     "max_local_open_at_mm": [
+      294.3080357142857,
+      1523.463687150838
+     ],
+     "max_local_open_percent": 100.0,
+     "max_open_percent": 50.0,
+     "open_percent": 40.67546690095095,
+     "pressure_coefficient": 1.186490661980981,
+     "pressure_coefficient_rule": "porous_lattice",
+     "raster_step_mm": 2.011173184357542,
+     "safety_factor": 1.5,
+     "section_samples": 360,
+     "site_origins": {
+      "cp_net": "provisional_default",
+      "deflection_ratio": "provisional_default",
+      "load_factor": "provisional_default",
+      "supports": "provisional_default",
+      "wind_pressure_kN_m2": "provisional_default"
+     },
+     "site_supports": "two_posts",
+     "site_text": "vent 0,6 kN/m² (vent de référence provisoire, à établir pour le site); cp_net 1,3 (mur isolé plein, EN 1991-1-4 §7.4.1, à confirmer); γ 1,5 (coefficient de charge provisoire (EN 1990, action variable)); appuis : deux poteaux (bords verticaux) (appuis supposés, à confirmer à la pose); flèche admissible L/100 (flèche admissible provisoire L/100)",
+     "solidity": 0.5932453309904905,
+     "supports": {
+      "horizontal_edges": {
+       "all_metal_max_stress_MPa": 697.0109800276283,
+       "critical_mm": 1002.5,
+       "deflection_limit_mm": 18.0,
+       "deflection_mm": 540.8387439352689,
+       "label": "bords haut et bas (rails)",
+       "max_stress_MPa": 810.7027682864108,
+       "span_mm": 1800,
+       "yield_ratio": 2.2836697698208757
+      },
+      "vertical_edges": {
+       "all_metal_max_stress_MPa": 150.678516446759,
+       "critical_mm": 78.75,
+       "deflection_limit_mm": 9.0,
+       "deflection_mm": 22.487352967156863,
+       "label": "deux bords verticaux (poteaux)",
+       "max_stress_MPa": 150.678516446759,
+       "span_mm": 900,
+       "yield_ratio": 0.42444652520213805
+      }
+     },
+     "wind_pressure_kN_m2": 0.6,
+     "window_mm": 150.83798882681566,
+     "yield_MPa": 355.0,
+     "yield_source": "provisional_default",
+     "yield_source_text": "S355J2W (EN 10025-5, t ≤ 16 mm) : valeur provisoire par défaut, pas celle du projet"
+    },
+    "holes": 31,
+    "mass_kg": 22.632902622618204,
+    "metal_area_mm2": 961057.4362045946,
+    "metal_components": 1,
+    "occlusion": {
+     "angles_deg": [
+      0,
+      30,
+      45,
+      60
+     ],
+     "occluded": [
+      0.5932088972251858,
+      0.6003318969643587,
+      0.6055399705685025,
+      0.6145198011952366
+     ],
+     "step_mm": 0.5,
+     "thickness_mm": 3
+    },
+    "open_area_percent": 40.67546690095095
+   },
+   "verdict": {
+    "criteria": [
+     {
+      "codes": [],
+      "criterion": "cutting",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "stiffness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "flatness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "format",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "thickness",
+      "source": "default",
+      "status": "ok"
+     },
+     {
+      "codes": [],
+      "criterion": "handling",
+      "source": "default",
+      "status": "ok"
+     }
+    ],
+    "label": "Découpable selon les seuils provisoires",
+    "status": "ok"
    }
   }
  ],

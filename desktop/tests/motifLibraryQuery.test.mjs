@@ -23,7 +23,7 @@ test('family then name search narrows the atelier, and reset restores it', () =>
   assert.ok(titles(vegetal).includes('Ramures'));
   assert.equal(titles(vegetal).includes('Chevrons'), false);
   const named = filterMotifs(catalog.entries, query({family: 'botanical', name: 'ramures'}));
-  assert.deepEqual(titles(named), ['Ramures']);
+  assert.deepEqual(titles(named), ['Ramures', 'Ramures denses']);
   assert.deepEqual(titles(filterMotifs(catalog.entries, query({family: 'botanical', name: 'chevrons'}))), []);
   assert.ok(titles(filterMotifs(catalog.entries, initialLibraryQuery())).includes('Ramures'));
 });

@@ -9,6 +9,15 @@
         "yield_ratio": 0.84
       }
     ],
+    "atelier-bambou-dense": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.1955,
+        "rule": "porous_lattice",
+        "solidity": 0.5977,
+        "yield_ratio": 0.68
+      }
+    ],
     "atelier-canopee": [
       {
         "governing_support": "vertical_edges",
@@ -32,6 +41,29 @@
         "yield_ratio": 0.64
       }
     ],
+    "atelier-canopee-lattes": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.1728,
+        "rule": "porous_lattice",
+        "solidity": 0.5864,
+        "yield_ratio": 0.38
+      },
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.1812,
+        "rule": "porous_lattice",
+        "solidity": 0.5906,
+        "yield_ratio": 0.39
+      },
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.1876,
+        "rule": "porous_lattice",
+        "solidity": 0.5938,
+        "yield_ratio": 0.38
+      }
+    ],
     "atelier-cellules": [
       {
         "governing_support": "vertical_edges",
@@ -39,6 +71,15 @@
         "rule": "porous_lattice",
         "solidity": 0.3942,
         "yield_ratio": 0.72
+      }
+    ],
+    "atelier-cellules-dense": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.1788,
+        "rule": "porous_lattice",
+        "solidity": 0.5894,
+        "yield_ratio": 0.63
       }
     ],
     "atelier-chevrons": [
@@ -116,6 +157,15 @@
         "rule": "porous_lattice",
         "solidity": 0.3923,
         "yield_ratio": 0.77
+      }
+    ],
+    "atelier-ramures-dense": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.1865,
+        "rule": "porous_lattice",
+        "solidity": 0.5932,
+        "yield_ratio": 0.42
       }
     ],
     "atelier-treillis": [
