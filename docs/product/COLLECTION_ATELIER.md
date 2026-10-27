@@ -1,4 +1,4 @@
-# Collection atelier — seize motifs originaux
+# Collection atelier — vingt motifs originaux
 
 État au 25 septembre 2026 : sources, géométrie et DXF vérifiés ; résistance mécanique non évaluée pour ce corpus.
 
@@ -6,7 +6,7 @@ Le brief comporte quatre motifs végétaux, trois géométriques, trois jeux de 
 
 ## Paramètres communs
 
-- Chaque panneau mesure 900 × 1 800 mm, avec une bordure métallique continue de 45 mm.
+- Chaque panneau mesure 900 × 1 800 mm, avec une bordure métallique continue de 45 mm. Quatre motifs à lignes ou fentes reprennent les formats du commerce 1 100 × 1 800 et 1 200 × 1 800 mm, avec la même bordure.
 - Les triptyques occupent 2 760 × 1 800 mm : trois tôles séparées par deux espaces de 30 mm.
 - Le noir du SVG représente le métal conservé. Les sources sont générées par `src/oxypanel/decorative_motifs.py`.
 - Les masses ci-dessous utilisent une épaisseur de 3 mm et une masse volumique expérimentale de 7 850 kg/m³. Elles excluent cadre et fixations.
@@ -25,6 +25,10 @@ Le brief comporte quatre motifs végétaux, trois géométriques, trois jeux de 
 | Cellules | Une mosaïque de cellules irrégulières, avec une trame de métal continue. | 1 | 60.6 % | 15.0 kg |
 | Cellules épaisses | Variante de Cellules sous 45 % d’ajour : la même mosaïque avec une trame de métal plus large. | 1 | 41.1 % | 22.5 kg |
 | Fentes décalées | Des fentes longues et arrondies, interrompues selon un rythme décalé. | 1 | 24.8 % | 28.7 kg |
+| Fentes décalées 1100 | Les fentes décalées, raccourcies à 300 mm pour tenir au vent sur 1 100 mm de large. | 1 | 19.0 % | 37.8 kg |
+| Fentes décalées 1200 | Les fentes décalées, raccourcies à 300 mm pour tenir au vent sur 1 200 mm de large. | 1 | 19.1 % | 41.1 kg |
+| Lignes interrompues 1100 | Des bandes horizontales arrondies, coupées par des ponts décalés d’une rangée à l’autre ; 1 100 mm de large. | 1 | 25.3 % | 34.9 kg |
+| Lignes interrompues 1200 | Des bandes horizontales arrondies, coupées par des ponts décalés d’une rangée à l’autre ; 1 200 mm de large. | 1 | 26.3 % | 37.5 kg |
 | Ondulations | Des courbes verticales parallèles dessinent un mouvement souple. | 1 | 24.5 % | 28.8 kg |
 | Pluie de lumière | Des perforations circulaires changent progressivement de diamètre. | 1 | 17.1 % | 31.6 kg |
 | Canopée | Une grande branche traverse trois panneaux dans une composition continue. | 3 | 73.9 % | 29.8 kg |
@@ -33,7 +37,7 @@ Le brief comporte quatre motifs végétaux, trois géométriques, trois jeux de 
 
 ## Vérification et maintenance
 
-Les vingt-deux panneaux ont une seule composante métallique, passent les contrôles géométriques du périmètre supporté et sont exportés puis relus en DXF. Depuis le 26 octobre 2026, Ramures, Bambou, Cellules et les trois panneaux de Canopée dépassent 50 % d’ajour : ils portent la seule alerte `OPEN_AREA` (risque de voilage à la découpe, repère provisoire de l’[étude brise-vue](ETUDE_BRISE_VUE_2026-10-26.md)) et le catalogue les attend « à examiner ». Leurs variantes, entre 40 et 41 % d’ajour, n’ont aucun constat. La première version de Ramures présentait une proximité de 4,617 mm ; les extrémités de ses branches ont été déplacées vers l’intérieur. Le seuil de 8 mm est conservé. Aucune optimisation mécanique ni qualification atelier n’est déduite de ces contrôles.
+Les vingt-six panneaux ont une seule composante métallique, passent les contrôles géométriques du périmètre supporté et sont exportés puis relus en DXF. Depuis le 26 octobre 2026, Ramures, Bambou, Cellules et les trois panneaux de Canopée dépassent 50 % d’ajour : ils portent la seule alerte `OPEN_AREA` (risque de voilage à la découpe, repère provisoire de l’[étude brise-vue](ETUDE_BRISE_VUE_2026-10-26.md)) et le catalogue les attend « à examiner ». Leurs variantes, entre 40 et 41 % d’ajour, n’ont aucun constat. La première version de Ramures présentait une proximité de 4,617 mm ; les extrémités de ses branches ont été déplacées vers l’intérieur. Le seuil de 8 mm est conservé. Aucune optimisation mécanique ni qualification atelier n’est déduite de ces contrôles.
 
 Les miniatures utilisent exactement les SVG source. Le mode « En situation » applique une teinte Corten au même masque SVG sur un décor schématique ; il ne simule ni une patine réelle, ni un montage calculé.
 

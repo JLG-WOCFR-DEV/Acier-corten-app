@@ -98,6 +98,7 @@ Pour l'app :
 - **Préréglage « Confort 2 mm »** dans le profil atelier : ponts 4 mm, ouvertures 3 mm, bordure 40 mm, rayon intérieur 1 mm, facteurs k 2 / 1,5 / 2 (à 3 mm : ponts 6 mm, ouvertures 4,5 mm). Les règles restent provisoires et une règle confirmée n'est jamais remplacée. L'épaisseur reste un texte, sans plage chiffrée, pour ne pas bloquer un projet en 3 mm.
 
 - **Variantes sous 45 %** (27 octobre 2026), à côté des originaux conservés : Ramures denses (40,7 %), Bambou serré (40,2 %), Cellules épaisses (41,1 %) et Canopée sur lattes (41,0 %). Aucune ne porte de constat. Canopée garde sa branche, plus pleine, posée sur des lattes horizontales : épaissir seulement la branche la rendait illisible.
+- **Formats 1 800 × 1 100 et 1 800 × 1 200** (27 octobre 2026) : Fentes décalées et Lignes interrompues dans les deux largeurs, de 19 à 26 % d'ajour. Entre deux poteaux, la portée plus longue a imposé des fentes de 300 mm au lieu de 410 mm (0,90 de la limite élastique en 1 200 à 3 mm). Les lignes sont coupées en trois par des ponts décalés : aucune nervure ne dépasse le tiers de la largeur.
 
 ## Limites de l'étude
 

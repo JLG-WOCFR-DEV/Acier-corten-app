@@ -76,6 +76,20 @@
         "arc_segments": 0
       }
     ],
+    "atelier-fentes-1100": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 31,
+        "arc_segments": 0
+      }
+    ],
+    "atelier-fentes-1200": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 34,
+        "arc_segments": 0
+      }
+    ],
     "atelier-feuilles": [
       {
         "CIRCLE": 0,
@@ -112,6 +126,20 @@
         "CIRCLE": 0,
         "LWPOLYLINE": 10,
         "arc_segments": 162
+      }
+    ],
+    "atelier-lignes-1100": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 74,
+        "arc_segments": 0
+      }
+    ],
+    "atelier-lignes-1200": [
+      {
+        "CIRCLE": 0,
+        "LWPOLYLINE": 74,
+        "arc_segments": 0
       }
     ],
     "atelier-ramures": [

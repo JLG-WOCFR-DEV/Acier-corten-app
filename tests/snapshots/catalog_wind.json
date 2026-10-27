@@ -100,6 +100,24 @@
         "yield_ratio": 0.87
       }
     ],
+    "atelier-fentes-1100": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.8102,
+        "yield_ratio": 0.76
+      }
+    ],
+    "atelier-fentes-1200": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.8086,
+        "yield_ratio": 0.9
+      }
+    ],
     "atelier-feuilles": [
       {
         "governing_support": "vertical_edges",
@@ -148,6 +166,24 @@
         "rule": "solid_wall",
         "solidity": 0.7943,
         "yield_ratio": 0.29
+      }
+    ],
+    "atelier-lignes-1100": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.7474,
+        "yield_ratio": 0.53
+      }
+    ],
+    "atelier-lignes-1200": [
+      {
+        "governing_support": "vertical_edges",
+        "pressure_coefficient": 1.3,
+        "rule": "solid_wall",
+        "solidity": 0.7374,
+        "yield_ratio": 0.63
       }
     ],
     "atelier-ramures": [

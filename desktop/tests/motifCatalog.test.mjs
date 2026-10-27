@@ -9,7 +9,7 @@ const catalog = JSON.parse(readFileSync(new URL('catalog.json', root), 'utf8'));
 
 test('frontend reads the packaged catalog and verifies sources and thumbnails', () => {
   const value = validateCatalog(catalog);
-  assert.equal(value.entries.length, 31);
+  assert.equal(value.entries.length, 35);
   for (const entry of value.entries) {
     for (const [field, hash] of [['source','sourceSha256'],['thumbnail','thumbnailSha256']]) {
       const bytes = readFileSync(new URL('sources/'+entry[field], root));
@@ -47,8 +47,8 @@ test('incomplete or incoherent metadata never enters the gallery', () => {
 
 test('decorative metrics are tied to the exact source and dimensions',()=>{
   const entries=catalog.entries.filter(x=>x.collection==='atelier');
-  assert.equal(entries.length,16);
-  assert.equal(entries.reduce((n,x)=>n+x.panels,0),22);
+  assert.equal(entries.length,20);
+  assert.equal(entries.reduce((n,x)=>n+x.panels,0),26);
   for(const [key,bad] of [['sourceSha256','0'.repeat(64)],['massKg',0],['openAreaPercent',99],['metalAreaMm2',NaN],['densityKgM3',0],['panelWidthMm',800],['dxfRoundtrip','yes']]){
     const changed=structuredClone(catalog);changed.entries[0].reference[key]=bad;
     assert.throws(()=>validateCatalog(changed),Error,key);

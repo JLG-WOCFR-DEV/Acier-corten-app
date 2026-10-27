@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import shutil
 import time
-from oxypanel.decorative_motifs import SPECS, WIDTH, HEIGHT, GAP, build
+from oxypanel.decorative_motifs import SPECS, HEIGHT, GAP, build, panel_width
 from oxypanel.model import Settings
 from oxypanel.svg import write_svg, read_svg
 from oxypanel.cli import process
@@ -21,7 +21,8 @@ def generate(out, install=False):
     entries=[]; evidence=[]
     for identifier,title,family,summary,count in SPECS:
         started=time.perf_counter()
-        settings=Settings(panels=count)
+        width=panel_width(identifier)
+        settings=Settings(panels=count,panel_width_mm=width)
         source=out/f'atelier-{identifier}.svg'
         shape=build(identifier)
         write_svg(source,shape,settings.width_mm,HEIGHT)
@@ -36,14 +37,14 @@ def generate(out, install=False):
         passed=all(p['geometry_status']!='rejected' and {f['code'] for f in p['findings']}<={'OPEN_AREA'} and p.get('dxf_roundtrip',{}).get('passed') and p['metrics']['metal_components']==1 for p in panels)
         checked=all(p['geometry_status']=='checked_in_supported_scope' for p in panels)
         area=sum(p['metrics']['metal_area_mm2'] for p in panels)
-        reference={'sourceSha256':checksum,'panelWidthMm':WIDTH,'panelHeightMm':HEIGHT,'panels':count,'gapMm':GAP,
+        reference={'sourceSha256':checksum,'panelWidthMm':width,'panelHeightMm':HEIGHT,'panels':count,'gapMm':GAP,
                    'thicknessMm':3,'densityKgM3':7850,'metalAreaMm2':area,'massKg':sum(p['metrics']['mass_kg'] for p in panels),
-                   'openAreaPercent':100*(1-area/(WIDTH*HEIGHT*count)),
+                   'openAreaPercent':100*(1-area/(width*HEIGHT*count)),
                    'geometryStatus':'checked_in_supported_scope' if passed and checked else 'review_required','dxfRoundtrip':all(p.get('dxf_roundtrip',{}).get('passed',False) for p in panels)}
         entries.append({'id':'atelier-'+identifier,'version':1,'title':title,'summary':summary,'category':'decorative','collection':'atelier','family':family,
                         'source':source.name,'thumbnail':source.name,'sourceSha256':checksum,'thumbnailSha256':checksum,'polarity':'filled_is_metal',
                         'provenance':{'kind':'original_deterministic_design','reference':'src/oxypanel/decorative_motifs.py:'+identifier},
-                        'expectedGeometry':reference['geometryStatus'],'panels':count,'panelWidthMm':WIDTH,'panelHeightMm':HEIGHT,'reference':reference})
+                        'expectedGeometry':reference['geometryStatus'],'panels':count,'panelWidthMm':width,'panelHeightMm':HEIGHT,'reference':reference})
         record={'id':'atelier-'+identifier,'passed':passed,'svgSymmetricDifferenceMm2':delta,'seconds':round(time.perf_counter()-started,3),
                 'panels':[{'index':p['index'],'status':p['geometry_status'],'metrics':p['metrics'],'findings':p['findings'],'dxfRoundtrip':p.get('dxf_roundtrip'),'dxfSha256':p.get('dxf_sha256')} for p in panels]}
         evidence.append(record)

@@ -24,12 +24,23 @@ SPECS = [
  ('cellules','Cellules','geometric','Une mosaïque de cellules irrégulières, avec une trame de métal continue.',1),
  ('cellules-dense','Cellules épaisses','geometric','Variante de Cellules sous 45 % d’ajour : la même mosaïque avec une trame de métal plus large.',1),
  ('fentes','Fentes décalées','linear','Des fentes longues et arrondies, interrompues selon un rythme décalé.',1),
+ ('fentes-1100','Fentes décalées 1100','linear','Les fentes décalées, raccourcies à 300 mm pour tenir au vent sur 1 100 mm de large.',1),
+ ('fentes-1200','Fentes décalées 1200','linear','Les fentes décalées, raccourcies à 300 mm pour tenir au vent sur 1 200 mm de large.',1),
+ ('lignes-1100','Lignes interrompues 1100','linear','Des bandes horizontales arrondies, coupées par des ponts décalés d’une rangée à l’autre ; 1 100 mm de large.',1),
+ ('lignes-1200','Lignes interrompues 1200','linear','Des bandes horizontales arrondies, coupées par des ponts décalés d’une rangée à l’autre ; 1 200 mm de large.',1),
  ('vagues','Ondulations','linear','Des courbes verticales parallèles dessinent un mouvement souple.',1),
  ('gradient','Pluie de lumière','linear','Des perforations circulaires changent progressivement de diamètre.',1),
  ('canopee','Canopée','triptych','Une grande branche traverse trois panneaux dans une composition continue.',3),
  ('canopee-lattes','Canopée sur lattes','triptych','Variante de Canopée sous 45 % d’ajour : une branche plus pleine se détache sur des lattes horizontales.',3),
  ('horizon','Horizon','triptych','Des lignes ondulantes parcourent les trois panneaux sans répétition de tuile.',3),
 ]
+
+# Panel width by motif when it is not the 900 mm standard (market formats 1800 × 1100 and × 1200).
+WIDTHS={'fentes-1100':1100,'fentes-1200':1200,'lignes-1100':1100,'lignes-1200':1200}
+
+
+def panel_width(identifier):
+    return WIDTHS.get(identifier,WIDTH)
 
 
 def leaf(cx, cy, length, width, angle=0):
@@ -134,8 +145,36 @@ def _cells(web):
     return plate.difference(unary_union(holes))
 
 
+def _slots(width, length=410):
+    # Between two posts, only the horizontal bands between slot rows carry the wind:
+    # a wider panel needs shorter slots (300 mm keeps 1 200 mm below the elastic limit at 3 mm).
+    holes=[]
+    for i,x in enumerate(range(110,width-80,100)):
+        for j in range(3):
+            y=105+j*550+(i%2)*65
+            holes.append(stroke([(x,y),(x,y+length)],38))
+    return holes
+
+
+def _lines(width, slot=32, pitch=75, bridge=45, pieces=3):
+    # Horizontal slots, never longer than a third of the width: a long thin rib twists
+    # at cutting. Bridges shift by half a piece from one row to the next.
+    holes=[]
+    left,right=110,width-110
+    piece=(right-left-(pieces-1)*bridge)/pieces
+    for j,y in enumerate(range(120,HEIGHT-110,pitch)):
+        start=left-(piece+bridge)/2 if j%2 else left
+        for k in range(pieces+1):
+            a=max(left,start+k*(piece+bridge));b=min(right,start+k*(piece+bridge)+piece)
+            if b-a>=2*slot:holes.append(stroke([(a+slot/2,y),(b-slot/2,y)],slot))
+    return holes
+
+
 def build(identifier):
-    plate=box(0,0,WIDTH,HEIGHT)
+    width=panel_width(identifier)
+    plate=box(0,0,width,HEIGHT)
+    if identifier.startswith('fentes-'):return plate.difference(unary_union(_slots(width,300)))
+    if identifier.startswith('lignes-'):return plate.difference(unary_union(_lines(width)))
     if identifier=='ramures':return _ramures()
     if identifier=='bambou':return _bambou()
     if identifier=='canopee':return _canopy()
@@ -156,10 +195,7 @@ def build(identifier):
     elif identifier=='treillis':
         holes=[Polygon([(x-75,y),(x,y-95),(x+75,y),(x,y+95)]) for x in (150,350,550,750) for y in range(180,1660,225)]
     elif identifier=='fentes':
-        for i,x in enumerate(range(110,820,100)):
-            for j in range(3):
-                y=105+j*550+(i%2)*65
-                holes.append(stroke([(x,y),(x,y+410)],38))
+        holes=_slots(WIDTH)
     elif identifier=='vagues':
         for base in range(110,820,100):
             holes.append(stroke([(base+26*sin(y/185),y) for y in range(90,1711,20)],30))
