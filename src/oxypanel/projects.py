@@ -336,8 +336,9 @@ def new_project(folder, source, settings=None, *, catalog_origin=None, source_pr
         raise InputError('Source SVG, DXF, PNG ou JPEG requise')
     config=strict(Settings,settings or {})
     if site is not None:
-        from .site_conditions import validate as validate_site
+        from .site_conditions import check_embedment, validate as validate_site
         site=validate_site(site)  # before anything is written
+        check_embedment(site,config.panel_height_mm)
     if root.exists() and any(root.iterdir()):raise InputError('Choisir un nouveau dossier de projet vide')
     root.mkdir(parents=True,exist_ok=True);(root/'sources').mkdir()
     target=root/'sources'/('original'+source.suffix.lower());shutil.copyfile(source,target)
@@ -367,9 +368,11 @@ def _configure(root, settings, mechanical, raster, site=None):
     """Sans `site`, le bloc « Site et pose » enregistré est conservé ; le changer rend l'analyse à refaire."""
     root,project=load(root)
     settings=validated_configuration(settings,mechanical,raster)
+    from .site_conditions import check_embedment, validate as validate_site
     if site is not None:
-        from .site_conditions import validate as validate_site
         site=validate_site(site)
+    # A smaller height must still leave the saved planted panel above ground.
+    check_embedment(site if site is not None else project.get('site'),settings['panel_height_mm'])
     changed_site=site is not None and project.get('site')!=site
     project['dirty']=project['dirty'] or project['settings']!=settings or project['raster']!=raster or changed_site
     project.update(settings=settings,mechanical=mechanical,raster=raster)

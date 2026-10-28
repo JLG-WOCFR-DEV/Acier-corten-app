@@ -32,7 +32,7 @@ from shapely.geometry import MultiPolygon, Polygon
 
 from .geometry import finding, polygons
 from .mechanical_case import Material, strict
-from .site_conditions import SUPPORTS, describe as describe_site, resolve as resolve_site
+from .site_conditions import SUPPORTS, check_embedment, describe as describe_site, resolve as resolve_site
 
 # Valeurs par défaut explicites, toutes provisoires et citées comme telles. La matière du
 # projet, quand elle est fournie, remplace le module, la limite élastique et la densité.
@@ -312,6 +312,8 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
     qui remplace le repère provisoire par mm d'épaisseur quand elle est déclarée.
     `openings` : ouvertures morphologiques de `geometry` déjà engagées par l'analyse (geometry.Openings)."""
     site = site if site is not None and "origins" in site else resolve_site(site)
+    # Sans partie hors sol, la console aurait une portée nulle ou négative : refusé plutôt que publié.
+    check_embedment(site, settings.panel_height_mm)
     o = {**DEFAULTS, "wind_pressure_kN_m2": site["wind_pressure_kN_m2"],
          "deflection_ratio": site["deflection_ratio"], **(options or {})}
     width, height, t = settings.panel_width_mm, settings.panel_height_mm, settings.thickness_mm

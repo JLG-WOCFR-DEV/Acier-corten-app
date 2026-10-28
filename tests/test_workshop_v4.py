@@ -247,3 +247,31 @@ def test_the_project_site_is_stored_and_drives_the_analysis(project):
     with pytest.raises(InputError):
         projects.configure(project, state["settings"], state["mechanical"], state["raster"], site(cp_net=-1))
     assert (project / "project.json").read_bytes() == before
+
+
+def test_a_planted_depth_must_leave_part_of_the_panel_above_ground(project, tmp_path):
+    state = projects.snapshot(project)["project"]
+    height = 600
+    settings = {**state["settings"], "panel_height_mm": height}
+    configure = lambda settings, chosen=None: projects.configure(  # noqa: E731
+        project, settings, state["mechanical"], state["raster"], chosen)
+    planted = site(supports="ground_stakes", embedment_mm=height - 1)
+    assert configure(settings, planted)["project"]["site"]["embedment_mm"] == height - 1
+    before = (project / "project.json").read_bytes()
+    for depth in (height, height + 1):
+        with pytest.raises(InputError, match="partie hors sol"):
+            configure(settings, site(supports="ground_stakes", embedment_mm=depth))
+    # Lowering the panel below the saved depth is refused too, rather than analysed with a negative span.
+    with pytest.raises(InputError, match="partie hors sol"):
+        configure({**settings, "panel_height_mm": height - 1})
+    assert (project / "project.json").read_bytes() == before
+    # A new project refuses it before writing anything; an analysis refuses it instead of a negative span.
+    source = tmp_path / "plein.svg"
+    source.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500"><rect width="500" height="500"/></svg>')
+    with pytest.raises(InputError, match="partie hors sol"):
+        projects.new_project(tmp_path / "planted", source, {"panel_width_mm": 500, "panel_height_mm": 500},
+                             site=site(supports="ground_stakes", embedment_mm=1000))
+    assert not (tmp_path / "planted").exists()
+    with pytest.raises(InputError, match="partie hors sol"):
+        flatness(box(0, 0, 500, 500), Settings(panel_width_mm=500, panel_height_mm=500, thickness_mm=3),
+                 site=site(supports="ground_stakes", embedment_mm=1000))

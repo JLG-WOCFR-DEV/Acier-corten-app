@@ -81,6 +81,10 @@ test('a planted panel carries its depth, and only it does', async () => {
   assert.equal(posts.brackets_per_edge, 3);
   assert.equal(withSupports(withSupports(planted, 'two_posts'), 'ground_stakes').embedment_mm, DEFAULT_EMBEDMENT_MM);
   assert.match(siteIssue({ ...site(), embedment_mm: 200 }), /réservée/);
+  // With the panel height, the depth must leave part of the panel above ground.
+  assert.equal(siteIssue({ ...planted, embedment_mm: 499 }, 500), '');
+  assert.match(siteIssue({ ...planted, embedment_mm: 500 }, 500), /hors sol/);
+  assert.match(siteIssue({ ...planted, embedment_mm: 1000 }, 500), /hors sol/);
   const python = readFileSync(new URL('../../src/oxypanel/site_conditions.py', import.meta.url), 'utf8');
   assert.match(python, /EMBEDMENT_BOUNDS = \(50\.0, 1000\.0\)/);
   assert.match(python, new RegExp(`DEFAULT_EMBEDMENT_MM = ${DEFAULT_EMBEDMENT_MM}\\.0`));

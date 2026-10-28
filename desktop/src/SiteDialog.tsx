@@ -49,7 +49,8 @@ export default function SiteDialog({
       previous?.focus();
     };
   }, []);
-  const issue = siteIssue(site);
+  const panelHeight: number = data.project.settings.panel_height_mm;
+  const issue = siteIssue(site, panelHeight);
   const dirty = JSON.stringify(site) !== JSON.stringify(stored);
   const provisional = provisionalFields(site);
   const blocked = !native
@@ -164,7 +165,9 @@ export default function SiteDialog({
                   setSite({ ...site, embedment_mm: e.target.value === '' ? Number.NaN : Number(e.target.value) })
                 }
               />
-              <small className="helper">Mesurée depuis le bord bas du panneau : la pique enterrée.</small>
+              <small className="helper">
+                Mesurée depuis le bord bas du panneau : la pique enterrée, sous les {fr(panelHeight)} mm de sa hauteur.
+              </small>
             </label>
           )}
           <label className="field">

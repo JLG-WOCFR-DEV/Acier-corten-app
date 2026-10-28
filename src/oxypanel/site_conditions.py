@@ -92,6 +92,18 @@ def validate(site):
             "source": source.strip()}
 
 
+def check_embedment(site, panel_height_mm):
+    """Un panneau planté garde une partie hors sol : sa profondeur plantée reste sous sa hauteur.
+    Vérifié à la création, à chaque configuration (y compris une hauteur réduite) et à l'analyse."""
+    if site is not None and site.get("supports") == "ground_stakes" and site["embedment_mm"] >= panel_height_mm:
+        raise InputError(
+            f"Site et pose : profondeur plantée {fr(site['embedment_mm'])} mm pour un panneau de "
+            f"{fr(panel_height_mm)} mm de haut ; elle doit rester inférieure à la hauteur pour laisser "
+            "une partie hors sol.",
+            code="schema",
+        )
+
+
 def default_site():
     return {"schema_version": 1, **DEFAULTS}
 

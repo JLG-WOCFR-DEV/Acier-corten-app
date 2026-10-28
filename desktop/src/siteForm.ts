@@ -83,8 +83,9 @@ export function withSupports(site: Site, supports: SiteSupports): Site {
 export const siteOf = (project: { site?: Site | null } | null | undefined): Site =>
   project?.site ? { ...project.site } : { ...SITE_DEFAULTS };
 
-/** First problem of the entry, or '' when the server would accept it. */
-export function siteIssue(site: Site): string {
+/** First problem of the entry, or '' when the server would accept it. With the panel height, a planted
+ *  depth must also leave part of the panel above ground, as site_conditions.check_embedment requires. */
+export function siteIssue(site: Site, panelHeightMm?: number): string {
   for (const field of SITE_FIELDS) {
     const value = site[field.key];
     if (!Number.isFinite(value) || value < field.min || value > field.max)
@@ -98,6 +99,8 @@ export function siteIssue(site: Site): string {
     const depth = site.embedment_mm;
     if (depth === undefined || !Number.isFinite(depth) || depth < 50 || depth > 1000)
       return 'Profondeur plantée : entre 50 et 1 000 mm.';
+    if (panelHeightMm !== undefined && depth >= panelHeightMm)
+      return `Profondeur plantée : moins que la hauteur du panneau (${fr(panelHeightMm)} mm), pour qu’une partie reste hors sol.`;
   } else if (site.embedment_mm !== undefined) return 'Profondeur plantée : réservée au panneau planté.';
   if (site.source.length > 1000) return 'Source : 1 000 caractères au plus.';
   return '';
