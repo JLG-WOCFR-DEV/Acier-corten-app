@@ -96,19 +96,64 @@ def test_without_a_profile_every_source_is_provisional_and_every_label_says_so()
 
 
 def test_a_confirmed_profile_drops_the_qualifier_on_the_cutting_line():
+    # Rules saved before the long-bridge check: every cutting threshold comes from the confirmed profile.
     settings = DEMO
     rules = analysis_rules(settings, workshop=complete_v4())
+    del rules["long_bridges"]
     rows = lines(analyze(PLATE, settings, rules)["verdict"])
     assert rows["cutting"]["source"] == "confirmed"
     assert rows["cutting"]["status_label"] == "Découpable"
     assert "procédé laser_fibre" in rows["cutting"]["detail"]
 
 
+def test_the_provisional_long_bridge_rule_qualifies_a_confirmed_cutting_line():
+    # Bilan du 28/10, B1: with or without a LONG_BRIDGE finding, the line keeps its weakest rule.
+    rules = analysis_rules(DEMO, workshop=complete_v4())
+    solid = lines(analyze(PLATE, DEMO, rules)["verdict"])["cutting"]
+    assert (solid["status"], solid["source"]) == ("ok", "default")
+    assert solid["status_label"] == "Découpable" + verdict.QUALIFIER
+    assert solid["source_text"] == verdict.SOURCE_TEXTS["default"]
+    assert "(profil atelier confirmé), ponts de plus de 100 mm ≥" in solid["detail"]
+    assert solid["detail"].endswith("mm (provisoire) ; procédé laser_fibre.")
+    analysis = analyze(_two_slots(10), DEMO, rules)
+    [finding] = [f for f in analysis["findings"] if f["code"] == "LONG_BRIDGE"]
+    assert finding["evidence"]["rule_status"] == "provisional"
+    row = lines(analysis["verdict"])["cutting"]
+    assert (row["status"], row["source"]) == ("review", "default")
+    assert row["source_text"] == verdict.SOURCE_TEXTS["default"]
+
+
+def test_the_provisional_open_area_mark_qualifies_a_confirmed_flatness_line():
+    # Bilan du 28/10, B1: the 50 % mark is provisional whether or not the panel exceeds it.
+    rules = analysis_rules(DEMO, workshop=complete_v4())
+    solid = lines(analyze(PLATE, DEMO, rules)["verdict"])["flatness"]
+    assert (solid["status"], solid["source"]) == ("ok", "default")
+    assert solid["status_label"] == "Conforme" + verdict.QUALIFIER
+    assert "m/m² (profil atelier confirmé)" in solid["detail"] and "(repère provisoire 50 %)" in solid["detail"]
+    open_row = lines(analyze(PLATE.difference(box(100, 100, 800, 1400)), DEMO, rules)["verdict"])["flatness"]
+    assert open_row["codes"] == ["OPEN_AREA"]
+    assert (open_row["status"], open_row["source"]) == ("review", "default")
+    assert open_row["source_text"] == verdict.SOURCE_TEXTS["default"]
+
+
+def test_a_finding_rule_weaker_than_the_thresholds_weakens_its_line():
+    rules = analysis_rules(DEMO, workshop=complete_v4())
+    del rules["long_bridges"]
+    analysis = analyze(PLATE, DEMO, rules)
+    assert lines(analysis["verdict"])["cutting"]["source"] == "confirmed"
+    analysis["findings"].append({"code": "THIN_METAL", "severity": "warning", "message": "Essai",
+                                 "evidence": {"rule_source": "brief", "rule_status": "provisional"}})
+    analysis["findings"].append({"code": "BRIEF_SETTINGS_CHANGED", "severity": "warning", "message": "Sans seuil"})
+    assert lines(verdict.attach(analysis, (900, 1800))["verdict"])["cutting"]["source"] == "default"
+
+
 def test_declared_but_unconfirmed_values_stay_qualified():
     rules = analysis_rules(DEMO, workshop=complete_v4(status="to_confirm"))
     rows = lines(analyze(PLATE, DEMO, rules)["verdict"])
-    assert rows["cutting"]["source"] == "declared"
+    assert "bords ≥ 8 mm (déclaré, non confirmé)" in rows["cutting"]["detail"]
     assert rows["cutting"]["status_label"] == "Découpable" + verdict.QUALIFIER
+    del rules["long_bridges"]
+    assert lines(analyze(PLATE, DEMO, rules)["verdict"])["cutting"]["source"] == "declared"
 
 
 @pytest.mark.parametrize(("profile_status", "source"), [
@@ -123,10 +168,12 @@ def test_flatness_cites_the_confirmation_of_the_applied_workshop_threshold(profi
     rules = analysis_rules(DEMO, workshop=profile)
     row = lines(analyze(PLATE, DEMO, rules)["verdict"])["flatness"]
     assert row["status"] == status
-    assert row["source"] == source
-    assert row["source_text"] == verdict.SOURCE_TEXTS[source]
+    assert f"m/m² ({verdict.CITED[source]})" in row["detail"]
+    # The provisional 50 % open-area mark keeps the line itself provisional.
+    assert row["source"] == "default"
+    assert row["source_text"] == verdict.SOURCE_TEXTS["default"]
     if status == "ok":
-        assert row["status_label"] == "Conforme" + ("" if source == "confirmed" else verdict.QUALIFIER)
+        assert row["status_label"] == "Conforme" + verdict.QUALIFIER
 
 
 def test_uncalculated_indicators_do_not_claim_stiffness_or_flatness_compliance():

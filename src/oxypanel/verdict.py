@@ -51,6 +51,8 @@ SOURCE_TEXTS = {
     "default": "valeurs provisoires par défaut",
 }
 QUALIFIER = " selon les seuils provisoires"
+# Confirmation of one threshold, cited beside it in a line's detail.
+CITED = {"confirmed": "profil atelier confirmé", "declared": "déclaré, non confirmé", "default": "provisoire"}
 # Au-delà de deux personnes, la pose demande un moyen de levage.
 HANDLING_PEOPLE = 2
 
@@ -84,16 +86,19 @@ def _fr(value, digits=0):
 
 
 def _cutting(rules):
-    keys = ("bridges", "holes", "borders")
-    source = _weakest([_rule_source(rules[k]["source"], rules[k]["status"]) for k in keys])
+    # Every rule the detail cites counts, the provisional long-bridge factor included; the
+    # detail names the confirmation of each group of thresholds.
+    base = _weakest([_rule_source(rules[k]["source"], rules[k]["status"]) for k in ("bridges", "holes", "borders")])
+    long = rules.get("long_bridges")
+    source = _weakest([base, _rule_source(long["source"], long["status"])]) if long else base
     process = rules.get("process", "to_confirm")
     detail = (
         f"Ponts ≥ {_fr(rules['bridges']['threshold_mm'], 1)} mm, ouvertures ≥ {_fr(rules['holes']['threshold_mm'], 1)} mm, "
-        f"bords ≥ {_fr(rules['borders']['threshold_mm'], 1)} mm"
+        f"bords ≥ {_fr(rules['borders']['threshold_mm'], 1)} mm ({CITED[base]})"
         + (
-            f", ponts de plus de {_fr(rules['long_bridges']['length_mm'])} mm ≥ "
-            f"{_fr(rules['long_bridges']['threshold_mm'], 1)} mm"
-            if "long_bridges" in rules
+            f", ponts de plus de {_fr(long['length_mm'])} mm ≥ {_fr(long['threshold_mm'], 1)} mm "
+            f"({CITED[_rule_source(long['source'], long['status'])]})"
+            if long
             else ""
         )
         + (
@@ -144,11 +149,13 @@ def _flatness(flat, rules):
     source = _rule_source(flat.get("cut_density_source"), density_rule.get("status"))
     detail = (
         f"Densité de coupe {_fr(flat['max_local_cut_density_m_per_m2'])} m/m² au plus dense, "
-        f"seuil {_fr(flat['cut_density_limit_m_per_m2'])} m/m² ; ajour local {_fr(flat['max_local_open_percent'])} %"
+        f"seuil {_fr(flat['cut_density_limit_m_per_m2'])} m/m² ({CITED[source]}) ; ajour local {_fr(flat['max_local_open_percent'])} %"
     )
-    # Analyses antérieures à l'alerte d'ajourage : pas de chiffre global à citer.
+    # Analyses antérieures à l'alerte d'ajourage : pas de chiffre global à citer. Le repère
+    # d'ajour global est un défaut provisoire, qu'aucun profil atelier ne confirme encore.
     if "open_percent" in flat:
         detail += f", ajour global {_fr(flat['open_percent'])} % (repère provisoire {_fr(flat['max_open_percent'])} %)"
+        source = _weakest([source, "default"])
     return source, detail + "."
 
 
@@ -240,6 +247,10 @@ def panel_verdict(analysis, panel_size_mm=None):
         if criterion == "handling" and status == "ok":
             status = handling_status
         source, detail = sources[criterion]
+        # A finding's own rule can be weaker than the criterion's thresholds: the line keeps the weakest.
+        cited = [findings[i].get("evidence") or {} for i in indices]
+        source = _weakest([source] + [_rule_source(e["rule_source"], e.get("rule_status")) for e in cited
+                                      if "rule_source" in e])
         lines.append(
             {
                 "criterion": criterion,
