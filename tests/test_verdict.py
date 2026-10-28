@@ -4,6 +4,7 @@ says « Découpable » or « Conforme » without a qualifier while a source is n
 from pathlib import Path
 
 import pytest
+from shapely.affinity import rotate
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
@@ -292,3 +293,14 @@ def test_a_long_bridge_needs_one_and_a_half_times_the_minimum(gap, length, expec
         assert row["evidence"]["length_mm"] == pytest.approx(length, abs=2)
         assert lines(analysis["verdict"])["cutting"]["status"] == "review"
         assert "ponts de plus de 100 mm ≥ 12 mm" in lines(analysis["verdict"])["cutting"]["detail"]
+
+
+@pytest.mark.parametrize("geometry", [
+    PLATE.difference(box(10, 600, 50, 900)),  # along the outer edge
+    PLATE.difference(rotate(PLATE.difference(_two_slots(10)), 30, origin=(450, 900))),  # slanted slots
+], ids=["outer-edge", "slanted"])
+def test_a_long_bridge_is_found_between_any_two_long_contours(geometry):
+    # Only contours as long as the bridge can border it; the outer edge and slanted slots both are.
+    [row] = [f for f in analyze(geometry, DEMO)["findings"] if f["code"] == "LONG_BRIDGE"]
+    assert row["evidence"]["mean_width_mm"] == pytest.approx(10, abs=0.5)
+    assert row["evidence"]["length_mm"] == pytest.approx(300, abs=5)

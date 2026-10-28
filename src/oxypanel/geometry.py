@@ -598,8 +598,18 @@ def _long_bridges(parts, openings, bridge, rule, valid=False):
     que le seuil des ponts longs, sur plus de `rule["length_mm"]`.
 
     Les ponts plus fins que le minimum relèvent déjà de CLOSE_CUTS ; une zone tenue par
-    un seul contour (languette, pointe) relève de THIN_METAL."""
+    un seul contour (languette, pointe) relève de THIN_METAL.
+
+    Un pont plus long que `rule["length_mm"]` longe ses deux contours : seuls comptent ceux
+    dont l'encombrement atteint cette longueur, moins un seuil à chaque bout. Les petits trous
+    d'un motif dense n'en sont pas ; sans deux tels contours, ni ouverture ni nettoyage du
+    réseau de ponts courts qu'ils dessinent, le plus coûteux de l'analyse (bilan du 28/10, B2)."""
     rings = [LinearRing(r) for p in parts for r in [p.exterior, *p.interiors]]
+    x0, y0, x1, y1 = shapely.bounds(rings).T if rings else np.empty((4, 0))
+    reach = rule["length_mm"] - 2 * rule["threshold_mm"]
+    rings = [ring for ring, diagonal in zip(rings, np.hypot(x1 - x0, y1 - y0)) if diagonal >= reach]
+    if len(rings) < 2:
+        return []
     tree = STRtree(rings)
 
     def two_contours(zone, eps):
