@@ -27,6 +27,15 @@ export async function click(name, root = document) {
   node.click();
   await tick();
 }
+/** Open a collapsed `<details>` group by its summary, as a user would, so its commands become visible. */
+export async function expand(summary, root = document) {
+  const group = [...root.querySelectorAll('details')].find(
+    (node) => node.querySelector(':scope > summary')?.textContent.trim() === summary,
+  );
+  if (!group) throw Error('Missing group: ' + summary);
+  if (!group.open) group.querySelector(':scope > summary').click();
+  await until(() => group.open);
+}
 export function field(name, root = document) {
   return [...root.querySelectorAll('label')]
     .find((node) => node.textContent.includes(name))
