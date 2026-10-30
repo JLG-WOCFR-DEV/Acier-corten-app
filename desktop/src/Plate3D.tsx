@@ -56,6 +56,17 @@ import {
 } from './metalRendering';
 import './view3d.css';
 import { AppearancePanel } from './view3d/AppearancePanel';
+import {
+  parseSun,
+  serializeSun,
+  shadowFrame,
+  sunCaption,
+  sunDirection,
+  sunKey,
+  sunlight,
+  sunPosition,
+  type SunSetting,
+} from './view3d/sun';
 import { OrientationControls } from './view3d/OrientationControls';
 import { View3DStats, fmt } from './view3d/View3DStats';
 const WorkshopBending = lazy(() => import('./WorkshopBending'));
@@ -107,6 +118,14 @@ const storedView = () => {
 const framedBounds = (current: { data: ViewData; scale: number; garden?: boolean }) =>
   gardenBounds(deformedBounds(current.data, current.scale), current.data, !!current.garden);
 
+const storedSun = () => {
+  try {
+    return parseSun(preferencesStorage.getItem(sunKey));
+  } catch {
+    return parseSun(null);
+  }
+};
+
 const storedAppearance = () => {
   try {
     return parseAppearance(preferencesStorage.getItem(appearanceKey));
@@ -152,6 +171,10 @@ export default function Plate3D({
   const [captureError, setCaptureError] = useState('');
   const appearanceRef = useRef(appearance);
   appearanceRef.current = appearance;
+  // Kept apart from the appearance: moving the sun only moves the light, it rebuilds nothing.
+  const [sun, setSun] = useState<SunSetting>(storedSun);
+  const sunRef = useRef(sun);
+  sunRef.current = sun;
   const [showLoads, setShowLoads] = useState(true);
   const [wire, setWire] = useState(false),
     [fieldState, setFieldState] = useState('stress'),
@@ -602,6 +625,7 @@ export default function Plate3D({
         current.data.height_mm,
         current.data.thickness_mm,
         !!current.garden,
+        state.renderer,
       );
       state.renderer.setClearColor(
         metal
@@ -610,14 +634,11 @@ export default function Plate3D({
             : '#efefef'
           : sceneChrome(resolvedSceneTheme(document.documentElement.className)).clear,
       );
-      state.scene.fog = current.garden
-        ? new THREE.Fog(
-            '#dce5e1',
-            Math.max(current.data.width_mm, current.data.height_mm) * 3,
-            Math.max(current.data.width_mm, current.data.height_mm) * 10,
-          )
-        : null;
       if (state.grid) state.grid.visible = !metal;
+      // The garden's sun intensity at full daylight, before aimSun scales it with the elevation.
+      state.gardenSun = state.scene.children.find(
+        (item: THREE.Object3D) => item instanceof THREE.DirectionalLight,
+      )?.intensity;
       state.metalShown = metal;
       state.gardenShown = !!current.garden;
     };
@@ -626,6 +647,43 @@ export default function Plate3D({
       const current = latest.current;
       state.stressField.apply(fieldSettings(current.data, current.field, current.colorMaximum));
       if (state.colored) state.colored.material = current.field === 'metal' ? state.metal : state.mapMaterial;
+    };
+    /** In the garden, the light is the sun of the chosen hour, month and facing; false elsewhere. */
+    state.aimSun = () => {
+      const current = latest.current,
+        light = state.scene.children.find((item: THREE.Object3D) => item instanceof THREE.DirectionalLight) as
+          THREE.DirectionalLight | undefined;
+      if (!light || !current.garden) return false;
+      const setting = sunRef.current,
+        position = sunPosition(setting),
+        direction = sunDirection(position, setting.facing),
+        bounds = framedBounds(current),
+        span = Math.max(current.data.width_mm, current.data.height_mm, 1),
+        floor = -current.data.height_mm / 2;
+      // The framed scene and the shrubs behind it, which also cast shadows.
+      const box = new THREE.Box3(new THREE.Vector3(...bounds.min), new THREE.Vector3(...bounds.max)).union(
+        new THREE.Box3(
+          new THREE.Vector3(-1.1 * span, floor, -0.65 * span),
+          new THREE.Vector3(1.1 * span, floor + 0.5 * span, 0),
+        ),
+      );
+      const frame = shadowFrame(direction, box, floor),
+        shadow = light.shadow.camera;
+      light.position.copy(frame.center).addScaledVector(direction, frame.distance);
+      light.target.position.copy(frame.center);
+      shadow.left = frame.left;
+      shadow.right = frame.right;
+      shadow.bottom = frame.bottom;
+      shadow.top = frame.top;
+      shadow.near = frame.near;
+      shadow.far = frame.far;
+      shadow.updateProjectionMatrix();
+      light.shadow.needsUpdate = true;
+      const daylight = sunlight(position.elevation);
+      light.color.copy(daylight.color);
+      light.intensity = state.gardenSun * daylight.scale;
+      state.presentation?.sky?.material.uniforms.sun.value.copy(direction);
+      return true;
     };
     /** Everything sized by the amplified plate: displacement, bounds, clipping, cameras, light and helpers. */
     state.frame = () => {
@@ -657,8 +715,9 @@ export default function Plate3D({
       state.controls.maxDistance = span * 15;
       const light = state.scene.children.find((item: THREE.Object3D) => item instanceof THREE.DirectionalLight) as
         THREE.DirectionalLight | undefined;
-      if (light) {
-        light.position.set(lit * 0.8, lit, lit * 2);
+      if (light) light.shadow.normalBias = lit * 0.00005;
+      if (light && !state.aimSun()) {
+        light.position.copy(light.userData.direction).multiplyScalar(lit * 2.4);
         light.target.position.set(0, 0, 0);
         const shadow = light.shadow.camera;
         shadow.left = shadow.bottom = -lit * 1.2;
@@ -666,7 +725,6 @@ export default function Plate3D({
         shadow.near = lit * 0.01;
         shadow.far = lit * 7;
         shadow.updateProjectionMatrix();
-        light.shadow.normalBias = lit * 0.00005;
         light.shadow.needsUpdate = true;
       }
       for (const marker of state.markers as THREE.Object3D[]) marker.scale.setScalar(span * 0.008);
@@ -893,6 +951,15 @@ export default function Plate3D({
   }, [camera, viewId]);
   useEffect(() => {
     try {
+      preferencesStorage.setItem(sunKey, serializeSun(sun));
+    } catch {
+      /* L’aperçu reste utilisable sans stockage local. */
+    }
+    const state = gfx.current;
+    if (state?.aimSun && !state.unavailable && state.aimSun()) state.render();
+  }, [sun]);
+  useEffect(() => {
+    try {
       preferencesStorage.setItem(appearanceKey, serializeAppearance(appearance));
     } catch {
       /* L’aperçu reste utilisable sans stockage local. */
@@ -937,6 +1004,7 @@ export default function Plate3D({
                 physicalMax,
               },
             );
+      if (renderedAppearance.scene === 'garden') record.lines.push(sunCaption(sun));
       record.lines.push(
         metalVisible
           ? appearanceCaption(renderedAppearance)
@@ -1152,6 +1220,8 @@ export default function Plate3D({
         setAppearance={setAppearance}
         disabled={!!failure}
         metalVisible={metalVisible}
+        sun={sun}
+        setSun={setSun}
         onCapture={data.kind === 'geometry' ? capture : undefined}
       />
       {data.kind === 'geometry' && (

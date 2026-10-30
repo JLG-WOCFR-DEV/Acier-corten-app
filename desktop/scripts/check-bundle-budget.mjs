@@ -18,13 +18,15 @@ import {fileURLToPath} from 'node:url';
 // 27 October: the result view amplifies the displacement and colours the stress field on the GPU (morph targets
 // and a shader ramp) instead of rebuilding its buffers; the field material and the exact normal targets add
 // about 2.2 KiB to Plate3D, which goes from 40 to 43 KiB. The total budget is unchanged.
+// 27 October: the garden scene's sun (solar position, shadow box fitted to the cast shadow, month, hour, facing and
+// latitude controls) adds about 5.3 KiB to Plate3D, which goes from 43 to 48 KiB. The total budget is unchanged.
 const budgets = [
   ['main', 530],
   ['three', 605],
   ['metalRendering', 20],
   ['vendor', 500],
   ['WorkshopBending', 70],
-  ['Plate3D', 43],
+  ['Plate3D', 48],
 ];
 const defaultBudget = 120;
 const totalBudget = 1850;

@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { cortenExposures, materialPreset, materialPresets, type MaterialAppearance } from '../materialAppearance';
+import { facings, HOURS, hourLabel, LATITUDES, months, sunPosition, type Facing, type SunSetting } from './sun';
 
 type Props = {
   appearance: MaterialAppearance;
@@ -9,10 +10,15 @@ type Props = {
   metalVisible: boolean;
   /** Present for a geometry view, where the preview can be exported. */
   onCapture?: () => void;
+  /** Sun of the garden scene; its controls show in that scene only. */
+  sun?: SunSetting;
+  setSun?: Dispatch<SetStateAction<SunSetting>>;
 };
 
 /** Indicative finish, brushing direction and ambience; independent of the project's material and calculations. */
-export function AppearancePanel({ appearance, setAppearance, disabled, metalVisible, onCapture }: Props) {
+export function AppearancePanel({ appearance, setAppearance, disabled, metalVisible, onCapture, sun, setSun }: Props) {
+  const garden = metalVisible && appearance.scene === 'garden',
+    position = sun && sunPosition(sun);
   const weathering = materialPreset(appearance.preset).finish === 'weathering',
     stage = Math.max(
       0,
@@ -80,6 +86,79 @@ export function AppearancePanel({ appearance, setAppearance, disabled, metalVisi
             <option value="garden">Jardin</option>
           </select>
         </label>
+        {garden && sun && setSun && position && (
+          <fieldset className="material-sun">
+            <legend>Soleil indicatif</legend>
+            <label>
+              Mois
+              <select
+                aria-label="Mois"
+                value={sun.month}
+                disabled={disabled}
+                onChange={(e) => setSun((s) => ({ ...s, month: Number(e.target.value) }))}
+              >
+                {months.map((name, index) => (
+                  <option key={name} value={index + 1}>
+                    21 {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="material-exposure">
+              <span>
+                Heure solaire : <output htmlFor="sun-hour">{hourLabel(sun.hour)}</output>
+              </span>
+              <input
+                id="sun-hour"
+                type="range"
+                min={HOURS.min}
+                max={HOURS.max}
+                step={HOURS.step}
+                value={sun.hour}
+                aria-label="Heure solaire"
+                aria-valuetext={hourLabel(sun.hour)}
+                disabled={disabled}
+                onChange={(e) => setSun((s) => ({ ...s, hour: Number(e.target.value) }))}
+              />
+            </label>
+            <label>
+              Face avant vers
+              <select
+                aria-label="Orientation de la face avant"
+                value={sun.facing}
+                disabled={disabled}
+                onChange={(e) => setSun((s) => ({ ...s, facing: e.target.value as Facing }))}
+              >
+                {facings.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Latitude (° N)
+              <input
+                type="number"
+                aria-label="Latitude"
+                min={LATITUDES.min}
+                max={LATITUDES.max}
+                step={0.5}
+                value={sun.latitude}
+                disabled={disabled}
+                onChange={(e) => {
+                  const latitude = Number(e.target.value);
+                  if (latitude >= LATITUDES.min && latitude <= LATITUDES.max) setSun((s) => ({ ...s, latitude }));
+                }}
+              />
+            </label>
+            <p role="status">
+              {position.elevation > 0
+                ? `Hauteur ${Math.round(position.elevation)}°, azimut ${Math.round(position.azimuth)}°.`
+                : 'Soleil sous l’horizon à cette heure : éclairage du ciel seul.'}
+            </p>
+          </fieldset>
+        )}
         {onCapture && (
           <button type="button" disabled={disabled} onClick={onCapture}>
             Exporter l’aperçu PNG
@@ -93,7 +172,7 @@ export function AppearancePanel({ appearance, setAppearance, disabled, metalVisi
           ? ' Stades typiques en extérieur, avec alternance de pluie et de séchage ; la patine se forme mal sous abri, en humidité permanente ou en ambiance chlorurée (bord de mer, sels de déneigement).'
           : ''}
         {metalVisible && appearance.scene === 'garden'
-          ? ' Ambiance illustrative : silhouette de 1,75 m et deux poteaux pour l’échelle ; cadre et fixations non représentés.'
+          ? ' Ambiance illustrative : silhouette de 1,75 m et deux poteaux pour l’échelle ; cadre et fixations non représentés. Heure solaire vraie (midi : soleil au sud), sans relief ni obstacle alentour ; en été, l’heure légale a environ deux heures d’avance.'
           : ''}
       </p>
     </details>

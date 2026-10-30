@@ -7,30 +7,30 @@ import {
   type MaterialAppearance,
   type MaterialPreset,
 } from './materialAppearance.ts';
+import {
+  coveGeometry,
+  createSky,
+  GARDEN_HAZE,
+  gardenTextures,
+  lawnVariation,
+  shrubGeometry,
+  skyEnvironment,
+  STUDIO_KEY_DIRECTION,
+  SUN_DIRECTION,
+} from './view3d/scenery.ts';
+import {
+  clamp01,
+  dataTexture as texture,
+  hexRgb,
+  mix,
+  mixRgb,
+  noise,
+  normalBytes,
+  smoothstep,
+  writeRgb,
+  type Rgb,
+} from './view3d/procedural.ts';
 
-// Repeatable periodic noise: no downloaded assets and no baked lighting in the color map.
-const fract = (n: number) => n - Math.floor(n);
-const hash = (x: number, y: number) => fract(Math.sin(x * 127.1 + y * 311.7 + 41.7) * 43758.5453);
-function noise(u: number, v: number, cells: number, rows = cells): number {
-  const x = fract(u) * cells,
-    y = fract(v) * rows,
-    i = Math.floor(x),
-    j = Math.floor(y);
-  const smooth = (n: number) => n * n * (3 - 2 * n),
-    a = smooth(x - i),
-    b = smooth(y - j);
-  const get = (dx: number, dy: number) => hash((i + dx + cells) % cells, (j + dy + rows) % rows);
-  return (get(0, 0) * (1 - a) + get(1, 0) * a) * (1 - b) + (get(0, 1) * (1 - a) + get(1, 1) * a) * b;
-}
-type Rgb = [number, number, number];
-const hexRgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as Rgb;
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
-const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
-const smoothstep = (e0: number, e1: number, n: number) => {
-  const t = clamp01((n - e0) / (e1 - e0));
-  return t * t * (3 - 2 * t);
-};
 // Rust hue from fresh flash rust to the stabilised violet-brown patina (sRGB, estimated).
 const RUST: readonly Rgb[] = [hexRgb('#693204'), hexRgb('#562b0f'), hexRgb('#2b0f05')];
 const rustTone = (age: number) =>
@@ -133,16 +133,6 @@ export function edgeSample(id: string, u: number, v: number, exposure: CortenExp
   }
   return { rgb, metalness, roughness: clamp01(roughness), rust };
 }
-function texture(bytes: Uint8Array, size: number, color = false): THREE.DataTexture {
-  const map = new THREE.DataTexture(bytes, size, size, THREE.RGBAFormat);
-  map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  map.magFilter = THREE.LinearFilter;
-  map.minFilter = THREE.LinearMipmapLinearFilter;
-  map.generateMipmaps = true;
-  map.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-  map.needsUpdate = true;
-  return map;
-}
 // glTF ORM packing, read by three.js: G = roughness, B = metalness; R (occlusion) unused.
 function writeOrm(bytes: Uint8Array, offset: number, roughness: number, metalness: number) {
   bytes[offset] = 255;
@@ -150,9 +140,49 @@ function writeOrm(bytes: Uint8Array, offset: number, roughness: number, metalnes
   bytes[offset + 2] = Math.round(metalness * 255);
   bytes[offset + 3] = 255;
 }
-function writeRgb(bytes: Uint8Array, offset: number, rgb: Rgb) {
-  for (let i = 0; i < 3; i++) bytes[offset + i] = Math.round(clamp01(rgb[i]) * 255);
-  bytes[offset + 3] = 255;
+/** Share of brightness the macro field moves, ± half of it, by finish. Rust patinas the most. */
+export const MACRO_VARIATION: Record<MaterialPreset['finish'], number> = {
+  weathering: 0.34,
+  raw: 0.18,
+  zinc: 0.14,
+  brushed: 0.05,
+  polished: 0.03,
+  paint: 0.03,
+};
+const MACRO_GLSL = `uniform float macroTile, macroAmount, macroHue;
+float macroHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float macroNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(macroHash(i), macroHash(i + vec2(1, 0)), f.x), mix(macroHash(i + vec2(0, 1)), macroHash(i + 1.0), f.x), f.y);
+}`;
+/** Non-repeating, low-frequency variation in millimetres on top of the tiled maps: a 3 m panel no longer shows
+ * the tile period. Mean preserving, so the measured average tints do not move. */
+function applyMacroVariation(face: THREE.MeshPhysicalMaterial, preset: MaterialPreset) {
+  const amount = MACRO_VARIATION[preset.finish],
+    hue = preset.finish === 'weathering' ? 0.1 : 0;
+  face.onBeforeCompile = (shader) => {
+    shader.uniforms.macroTile = { value: preset.tileMm };
+    shader.uniforms.macroAmount = { value: amount };
+    shader.uniforms.macroHue = { value: hue };
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${MACRO_GLSL}`)
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+vec2 macroMm = vMapUv * macroTile;
+float macroField = macroNoise(macroMm / 170.0) * 0.5 + macroNoise(macroMm / 460.0 + 7.3) * 0.33 + macroNoise(macroMm / 1300.0 + 3.1) * 0.17;
+float macroTint = macroNoise(macroMm / 640.0 + 11.7);
+diffuseColor.rgb *= 1.0 + (macroField - 0.5) * macroAmount;
+// Warmer and cooler areas of the patina.
+diffuseColor.rgb *= 1.0 + vec3(0.5, -0.3, -0.8) * (macroTint - 0.5) * 2.0 * macroHue;`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor * (1.0 - (macroField - 0.5) * macroAmount * 0.5), 0.03, 1.0);`,
+      );
+  };
+  face.customProgramCacheKey = () => `macro-${amount}-${hue}`;
 }
 export function createMetalMaterials(
   appearance: MaterialAppearance,
@@ -164,7 +194,6 @@ export function createMetalMaterials(
   const preset = materialPreset(appearance.preset),
     color = new Uint8Array(size * size * 4),
     orm = new Uint8Array(color.length),
-    normal = new Uint8Array(color.length),
     heights = new Float32Array(size * size);
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++) {
@@ -173,18 +202,6 @@ export function createMetalMaterials(
       writeRgb(color, offset, sample.rgb);
       writeOrm(orm, offset, sample.roughness, sample.metalness);
       heights[y * size + x] = sample.height;
-    }
-  const height = (x: number, y: number) => heights[((y + size) % size) * size + ((x + size) % size)];
-  for (let y = 0; y < size; y++)
-    for (let x = 0; x < size; x++) {
-      const offset = (y * size + x) * 4,
-        dx = height(x + 1, y) - height(x - 1, y),
-        dy = height(x, y + 1) - height(x, y - 1);
-      const n = new THREE.Vector3(-dx * 2, -dy * 2, 1).normalize();
-      normal[offset] = Math.round((n.x * 0.5 + 0.5) * 255);
-      normal[offset + 1] = Math.round((n.y * 0.5 + 0.5) * 255);
-      normal[offset + 2] = Math.round((n.z * 0.5 + 0.5) * 255);
-      normal[offset + 3] = 255;
     }
   const edgeSize = Math.min(64, size),
     edgeColor = new Uint8Array(edgeSize * edgeSize * 4),
@@ -199,7 +216,7 @@ export function createMetalMaterials(
   const maps = {
     color: texture(color, size, true),
     orm: texture(orm, size),
-    normal: texture(normal, size),
+    normal: texture(normalBytes(heights, size), size),
     edgeColor: texture(edgeColor, edgeSize, true),
     edgeOrm: texture(edgeOrm, edgeSize),
   };
@@ -220,6 +237,7 @@ export function createMetalMaterials(
     side: THREE.DoubleSide,
     clippingPlanes: [clipPlane],
   });
+  applyMacroVariation(face, preset);
   const edge = new THREE.MeshStandardMaterial({
     color: '#ffffff',
     map: maps.edgeColor,
@@ -323,79 +341,170 @@ export function gardenBounds(
     pad = 0.1 * Math.max(...max.map((v, i) => v - min[i]));
   return { min: min.map((v) => v - pad) as Box['min'], max: max.map((v) => v + pad) as Box['max'] };
 }
+/** Illustrative set around the plate, outside the physics: a photographic paper sweep in the studio, a lawn with
+ * a gravel bed, shrubs and a sky in the garden. With a renderer, the garden sky also becomes the reflected
+ * environment. The scene's lights are tuned for the set and restored on dispose. */
 export function createPresentation(
   scene: THREE.Scene,
   width: number,
   height: number,
   thickness: number,
   garden: boolean,
+  renderer?: THREE.WebGLRenderer,
 ) {
   const span = Math.max(width, height, 1),
-    group = new THREE.Group();
+    floor = -height / 2 - 0.1,
+    group = new THREE.Group(),
+    undo: (() => void)[] = [];
   group.userData.role = 'presentation';
+  // The garden's sky dome, whose glow follows the sun.
+  let sky: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | undefined;
   const receive = (mesh: THREE.Mesh) => {
     mesh.receiveShadow = true;
     group.add(mesh);
+    return mesh;
   };
+  const sun = scene.children.find((item) => item instanceof THREE.DirectionalLight) as
+      THREE.DirectionalLight | undefined,
+    hemi = scene.children.find((item) => item instanceof THREE.HemisphereLight) as THREE.HemisphereLight | undefined;
+  const tune = <T extends object>(target: T | undefined, values: Partial<T>) => {
+    if (!target) return;
+    const saved = Object.fromEntries(Object.keys(values).map((key) => [key, (target as any)[key]]));
+    Object.assign(target, values);
+    undo.push(() => Object.assign(target, saved));
+  };
+  const color = (target: THREE.Color | undefined, value: string) => {
+    if (!target) return;
+    const saved = target.clone();
+    target.set(value);
+    undo.push(() => target.copy(saved));
+  };
+  if (sun && sun.shadow.mapSize.x < 2048) {
+    // Soft, detailed contact shadows; the map is reallocated at the new size.
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.map?.dispose();
+    sun.shadow.map = null;
+  }
+  tune(sun?.shadow, { radius: garden ? 2 : 5 });
+  // Plate3D places the key light along this direction at the scale of the framed scene.
+  if (sun) sun.userData.direction = garden ? SUN_DIRECTION : STUDIO_KEY_DIRECTION;
+  tune(scene, { fog: garden ? new THREE.Fog(GARDEN_HAZE, span * 4, span * 16) : null });
   if (garden) {
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(span * 12, span * 12),
-      new THREE.MeshStandardMaterial({ color: '#b4b19e', roughness: 1 }),
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -height / 2 - 0.1;
-    receive(ground);
+    const textures = gardenTextures(renderer?.capabilities.getMaxAnisotropy());
+    undo.push(textures.dispose);
+    color(sun?.color, '#fff0d8');
+    tune(sun, { intensity: 4.5 });
+    color(hemi?.color, '#b8cfe6');
+    color(hemi?.groundColor, '#5e6b45');
+    tune(hemi, { intensity: 0.7 });
+    sky = createSky(span * 10);
+    group.add(sky);
+    // Metal reflects the sky above and the lawn below, not the studio room.
+    if (renderer) {
+      tune(scene, { environment: skyEnvironment(renderer, sky), environmentIntensity: 1.4 });
+      // Daylight is brighter than the studio; the sky itself is not tone mapped and keeps its colour.
+      tune(renderer, { toneMappingExposure: 1.2 });
+    }
+    const size = span * 44,
+      lawn = receive(
+        new THREE.Mesh(
+          lawnVariation(new THREE.PlaneGeometry(size, size, 64, 64), size),
+          new THREE.MeshStandardMaterial({
+            map: textures.lawn.map,
+            normalMap: textures.lawn.normalMap,
+            normalScale: new THREE.Vector2(0.7, 0.7),
+            vertexColors: true,
+            roughness: 0.95,
+          }),
+        ),
+      );
+    for (const map of [textures.lawn.map, textures.lawn.normalMap]) map.repeat.setScalar(size / 300);
+    lawn.rotation.x = -Math.PI / 2;
+    lawn.position.y = floor;
+    // Gravel bed under the panel, laid on the lawn.
+    const bed = { width: width + span * 0.8, depth: span * 0.8 },
+      gravel = receive(
+        new THREE.Mesh(
+          new THREE.PlaneGeometry(bed.width, bed.depth),
+          new THREE.MeshStandardMaterial({
+            map: textures.gravel.map,
+            normalMap: textures.gravel.normalMap,
+            roughness: 0.9,
+            polygonOffset: true,
+            polygonOffsetFactor: -1,
+            polygonOffsetUnits: -4,
+          }),
+        ),
+      );
+    for (const map of [textures.gravel.map, textures.gravel.normalMap])
+      map.repeat.set(bed.width / 160, bed.depth / 160);
+    gravel.rotation.x = -Math.PI / 2;
+    gravel.position.y = floor;
     for (let i = 0; i < 7; i++) {
-      const shrub = new THREE.Mesh(
-        new THREE.SphereGeometry(1, 12, 8),
-        new THREE.MeshStandardMaterial({ color: i % 2 ? '#536747' : '#6a7956', roughness: 1 }),
+      const shrub = receive(
+        new THREE.Mesh(
+          shrubGeometry(i + 1),
+          new THREE.MeshStandardMaterial({
+            color: i % 2 ? '#d8e2cf' : '#ffffff',
+            map: textures.foliage.map,
+            normalMap: textures.foliage.normalMap,
+            roughness: 0.85,
+          }),
+        ),
       );
       shrub.scale.set(span * 0.22, span * (0.22 + (i % 3) * 0.035), span * 0.13);
-      shrub.position.set((i - 3) * span * 0.28, -height / 2 + shrub.scale.y * 0.72, -span * 0.5);
+      shrub.position.set((i - 3) * span * 0.28, floor + shrub.scale.y * 0.55, -span * 0.5);
       shrub.castShadow = true;
-      receive(shrub);
     }
     // Scale references at panel size only: next to a small part they would fill the view.
     if (span >= HUMAN_SCALE_FROM_MM) {
-      const floor = -height / 2 - 0.1,
-        matte = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
-      const add = (geometry: THREE.BufferGeometry, color: string, x: number, y: number, z = 0) => {
-        const mesh = new THREE.Mesh(geometry, matte(color));
+      const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z = 0) => {
+        const mesh = receive(new THREE.Mesh(geometry, material));
         mesh.position.set(x, y, z);
         mesh.castShadow = true;
         mesh.userData.role = 'scale-reference';
-        receive(mesh);
         return mesh;
       };
-      // Two illustrative square posts against the side edges; no fixing is drawn or implied.
+      // Two illustrative square posts against the side edges, painted steel; no fixing is drawn or implied.
       for (const side of [-1, 1])
         add(
           new THREE.BoxGeometry(POST_MM, height, POST_MM),
-          '#4a4a48',
+          new THREE.MeshStandardMaterial({ color: '#3b3d3e', metalness: 0.45, roughness: 0.5 }),
           side * (width / 2 + POST_MM / 2),
           0,
           -thickness / 2 - POST_MM / 2,
         );
       // A 1.75 m standing figure on the left, feet on the ground, set back: the 3/4 camera looks from the right.
+      // A plain stone-like mannequin: a scale cue, not a portrait.
       const x = -(width / 2 + POST_MM + FIGURE_GAP_MM),
         z = FIGURE_Z_MM,
-        figure = '#7d8a92';
-      for (const leg of [-1, 1]) add(new THREE.CapsuleGeometry(65, 760, 4, 12), figure, x + leg * 85, floor + 445, z);
-      for (const arm of [-1, 1]) add(new THREE.CapsuleGeometry(45, 560, 4, 12), figure, x + arm * 245, floor + 1130, z);
-      add(new THREE.CapsuleGeometry(150, 400, 4, 16), figure, x, floor + 1180, z).scale.set(1.15, 1, 0.65);
-      add(new THREE.SphereGeometry(105, 20, 14), figure, x, floor + HUMAN_HEIGHT_MM - 105, z);
+        figure = () => new THREE.MeshStandardMaterial({ color: '#8f8a82', roughness: 0.8 });
+      for (const leg of [-1, 1]) add(new THREE.CapsuleGeometry(65, 760, 4, 12), figure(), x + leg * 85, floor + 445, z);
+      for (const arm of [-1, 1])
+        add(new THREE.CapsuleGeometry(45, 560, 4, 12), figure(), x + arm * 245, floor + 1130, z);
+      add(new THREE.CapsuleGeometry(150, 400, 4, 16), figure(), x, floor + 1180, z).scale.set(1.15, 1, 0.65);
+      add(new THREE.SphereGeometry(105, 20, 14), figure(), x, floor + HUMAN_HEIGHT_MM - 105, z);
     }
   } else {
-    const backing = new THREE.Mesh(
-      new THREE.PlaneGeometry(span * 12, span * 12),
-      new THREE.MeshStandardMaterial({ color: '#e4e4e2', roughness: 1 }),
-    );
-    backing.position.z = -Math.max(thickness * 3, span * 0.035);
-    receive(backing);
+    // Paper sweep: the plate stands on the floor and its shadow runs up the cove behind it.
+    const back = Math.max(thickness * 3, span * 0.45),
+      cove = receive(
+        new THREE.Mesh(
+          coveGeometry(span * 12, span * 6, back, span * 0.5, span * 6),
+          new THREE.MeshStandardMaterial({ color: '#e6e5e2', roughness: 0.92 }),
+        ),
+      );
+    cove.position.y = floor;
+    // Rim light from behind: draws the cut edges and the holes' walls against the paper.
+    const rim = new THREE.DirectionalLight('#ffffff', 0.8);
+    rim.position.set(span * 1.6, span * 2, -span * 3);
+    group.add(rim);
+    undo.push(() => rim.dispose());
   }
   scene.add(group);
   return {
     group,
+    sky,
     dispose: () => {
       scene.remove(group);
       group.traverse((item) => {
@@ -405,6 +514,7 @@ export function createPresentation(
           materials.forEach((m) => m.dispose());
         }
       });
+      undo.reverse().forEach((step) => step());
     },
   };
 }

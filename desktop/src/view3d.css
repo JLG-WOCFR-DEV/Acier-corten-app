@@ -415,6 +415,31 @@
   width: 100%;
   accent-color: var(--primary);
 }
+.material-sun {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  flex-basis: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 6px);
+}
+.material-sun legend {
+  padding: 0 4px;
+  font-size: 0.923077rem;
+  font-weight: 500;
+  color: var(--card-foreground);
+}
+.material-sun input[type='number'] {
+  min-width: 0;
+  width: 100%;
+}
+.material-appearance .material-sun p {
+  flex-basis: 100%;
+  margin: 0;
+}
 .material-appearance p {
   color: var(--muted-foreground);
   font-size: 0.923077rem;
