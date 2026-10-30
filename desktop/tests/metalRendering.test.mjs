@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {materialPresets,defaultAppearance,parseAppearance,serializeAppearance,appearanceCaption,cortenExposures} from '../src/materialAppearance.ts';
-import {createMetalMaterials,physicalUVs,surfaceSample,edgeSample,createPresentation,scaleReferenceBounds,gardenBounds,HUMAN_HEIGHT_MM,EDGE_TILE_MM} from '../src/metalRendering.ts';
+import {createMetalMaterials,physicalUVs,surfaceSample,edgeSample,EDGE_TILE_MM} from '../src/metalRendering.ts';
+import {createPresentation,scaleReferenceBounds,gardenBounds,HUMAN_HEIGHT_MM} from '../src/view3d/presentation.ts';
 import {solidGeometry,resultGeometry} from '../src/plateGeometry.ts';
 
 const base={kind:'geometry',width_mm:200,height_mm:300,thickness_mm:3,mass_kg:1,weight_N:9.8,polygons:[{outer:[[0,0],[200,0],[200,300],[0,300]],holes:[[[20,20],[180,20],[180,280],[20,280]]]}]};

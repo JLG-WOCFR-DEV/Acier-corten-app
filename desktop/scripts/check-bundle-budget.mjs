@@ -20,13 +20,18 @@ import {fileURLToPath} from 'node:url';
 // about 2.2 KiB to Plate3D, which goes from 40 to 43 KiB. The total budget is unchanged.
 // 27 October: the garden scene's sun (solar position, shadow box fitted to the cast shadow, month, hour, facing and
 // latitude controls) adds about 5.3 KiB to Plate3D, which goes from 43 to 48 KiB. The total budget is unchanged.
+// 28 October: the procedural garden (sky dome reflected by the metal, textured lawn and gravel, shrubs) grew the set
+// built by createPresentation past metalRendering's budget (23.4 KiB). The set and its scale references moved to
+// view3d/presentation, which only the 3D view imports: the bending view opened from the project dialogs no longer
+// loads them. metalRendering keeps the shared materials and studio light and goes from 20 to 18 KiB (16.9 KiB);
+// Plate3D takes the set and goes from 48 to 56 KiB (54.0 KiB). The total budget is unchanged.
 const budgets = [
   ['main', 530],
   ['three', 605],
-  ['metalRendering', 20],
+  ['metalRendering', 18],
   ['vendor', 500],
   ['WorkshopBending', 70],
-  ['Plate3D', 48],
+  ['Plate3D', 56],
 ];
 const defaultBudget = 120;
 const totalBudget = 1850;

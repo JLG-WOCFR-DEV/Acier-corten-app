@@ -47,15 +47,10 @@ import {
   serializeAppearance,
   type MaterialAppearance,
 } from './materialAppearance';
-import {
-  createMetalMaterials,
-  createPresentation,
-  createStudioEnvironment,
-  gardenBounds,
-  physicalUVs,
-} from './metalRendering';
+import { createMetalMaterials, createStudioEnvironment, physicalUVs } from './metalRendering';
 import './view3d.css';
 import { AppearancePanel } from './view3d/AppearancePanel';
+import { createPresentation, gardenBounds } from './view3d/presentation';
 import {
   parseSun,
   serializeSun,
