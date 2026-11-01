@@ -269,3 +269,28 @@ def test_quote_pdf_without_rates_lists_what_to_ask_the_workshop(rectangle, tmp_p
     assert "Total indicatif : à préciser." in text
     assert "Tarifs à demander à l'atelier : Devise et base HT ou TTC des tarifs ; Prix matière" in text
     assert json.loads(files[quotation.JSON_NAME])["price_estimate"]["status"] == "unpriced"
+
+
+def test_the_project_snapshot_shows_the_estimate_for_the_saved_quantities(tmp_path):
+    from oxypanel import dossier_inputs, projects
+    from oxypanel.motif_catalog import open_motif
+
+    root = tmp_path / "project"
+    open_motif(root, "atelier-treillis")
+    assert "price_estimate" not in projects.snapshot(root)  # Nothing analyzed yet.
+    projects.analyze_project(root)
+    assert projects.snapshot(root)["price_estimate"]["status"] == "no_quantities"
+    inputs = dossier_inputs.describe(root)
+    value = deepcopy(inputs["inputs"])
+    value["quantities"] = {"unit": "piece", "panel_count": 1, "values": [4]}
+    dossier_inputs.save(root, inputs["etag"], value)
+    shown = projects.snapshot(root)["price_estimate"]
+    assert shown["status"] == "unpriced" and shown["measures"]["quantity"] == 4
+    assert shown["measures"]["minimum_piercings"] == 4 * 29
+    current = workshop.load(root)
+    profile = workshop.upgrade(current["profile"])
+    profile["rules"]["pricing"]["measurement"] = deepcopy(RATES)
+    workshop.save(root, current["etag"], profile)
+    shown = projects.snapshot(root)["price_estimate"]
+    assert shown["status"] == "partial" and shown["lines"][1]["status"] == "priced"
+    assert shown["measures"]["cut_length_m"] == pytest.approx(4 * 18.95616, abs=1e-4)

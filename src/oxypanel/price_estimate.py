@@ -190,3 +190,32 @@ def build(panels, allocation, rule, thickness_mm, density_kg_m3):
         "comparisons": comparisons,
         "comparison_note": COMPARISON_NOTE,
     }
+
+
+def describe(root, project, report, inputs):
+    """Estimate shown in the Dossier view, from the analysis, saved quantities and profile."""
+    from . import quotation, workshop_profile
+    from .model import InputError
+
+    quantities = inputs["inputs"]["quantities"]
+    if inputs["quantity_state"] != "current" or len(quantities["values"]) != len(report["panels"]):
+        return {"status": "no_quantities", "notice": NOTICE, "missing": ["Quantités du dossier à enregistrer"]}
+    settings = report["settings"]
+    pieces = [
+        {
+            "panel": panel["index"],
+            "width_mm": settings["panel_width_mm"],
+            "height_mm": settings["panel_height_mm"],
+            "thickness_mm": settings["thickness_mm"],
+            "quantity": quantity,
+        }
+        for panel, quantity in zip(report["panels"], quantities["values"])
+    ]
+    try:
+        return quotation.estimate(report, workshop_profile.load(root)["profile"], pieces)
+    except InputError as exc:
+        return {"status": "unavailable", "notice": NOTICE, "missing": [], "reason": str(exc)}
+    except (KeyError, TypeError, ValueError, ZeroDivisionError):
+        # An older analysis without these metrics: the Dossier view still opens.
+        reason = "Analyse sans les grandeurs de coupe : recontrôler le projet."
+        return {"status": "unavailable", "notice": NOTICE, "missing": [], "reason": reason}

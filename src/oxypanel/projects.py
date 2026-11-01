@@ -664,6 +664,8 @@ def _snapshot(root, review_unavailable=False):
         for panel in report['panels']:
             index=panel['index'];preview=folder/f'panel-{index:02d}.svg'
             result['panels'].append({**panel,'preview_svg':preview.read_text(),'report_path':str(folder/'report.html')})
+        from .price_estimate import describe as describe_price
+        result['price_estimate'] = describe_price(root, project, report, result['dossier_inputs'])
     configuration=digest({'settings':project['settings'],'mechanical':project['mechanical']})
     for run in reversed(project['history']):
         result['runs'].append(_present_run(root, project, run, configuration))
