@@ -13,9 +13,9 @@ FIELDS = {
     "material": "Nuance et référence matière",
     "thicknesses": "Épaisseurs disponibles",
     "dxf": "Convention DXF",
-    "bridges": "Largeur minimale des ponts",
-    "holes": "Dimensions minimales des évidements",
-    "borders": "Bordures et distances aux bords",
+    "bridges": "Largeur recommandée des ponts",
+    "holes": "Dimensions recommandées des évidements",
+    "borders": "Bordures et distances aux bords recommandées",
     "tolerance": "Tolérances de découpe",
     "finish": "Finition",
     "handling": "Manutention et pose",
@@ -30,11 +30,23 @@ V4_FIELDS = {
     "thickness_factors": "Facteurs k du procédé (ponts, trous, bords)",
     "cut_density": "Densité de coupe maximale",
 }
+# Schéma 5 : seuils coupables, à côté des seuils recommandés (ponts, ouvertures, bords),
+# et règle des ponts longs. Le coupable est ce que la machine sait couper ; le recommandé,
+# ce qu'un panneau exposé au vent et manipulé doit garder (bilan du 01/11/2026, § 4.2).
+V5_FIELDS = {
+    "cuttable_bridges": "Pont minimal coupable",
+    "cuttable_holes": "Ouverture minimale coupable",
+    "cuttable_borders": "Distance au bord minimale coupable",
+    "cuttable_factors": "Facteurs k coupables du procédé (ponts, trous, bords)",
+    "long_bridges": "Ponts longs : longueur et facteur",
+}
+CUTTABLE_KEYS = {"bridges": "cuttable_bridges", "holes": "cuttable_holes", "borders": "cuttable_borders"}
+LATEST = 5
 FILENAME = "workshop-profile.json"
 NUMERIC_FIELDS = {"bridges", "holes", "borders", "tolerance", "thicknesses"}
-LENGTH_FIELDS = {"bridges", "holes", "borders", "tolerance", "inner_radius", "lead_in"}
-# Une règle de ces rubriques ne peut être confirmée sans sa mesure (schéma 4).
-MEASURED_FIELDS = NUMERIC_FIELDS | set(V4_FIELDS)
+LENGTH_FIELDS = {"bridges", "holes", "borders", "tolerance", "inner_radius", "lead_in", *CUTTABLE_KEYS.values()}
+# Une règle de ces rubriques ne peut être confirmée sans sa mesure (schémas 4 et 5).
+MEASURED_FIELDS = NUMERIC_FIELDS | set(V4_FIELDS) | set(V5_FIELDS)
 PROCESSES = ("laser_fibre", "plasma", "jet_eau", "to_confirm")
 FINISHES = ("raw", "pre_weathered", "other")
 DXF_DIRECTIONS = ("outer_ccw_inner_cw", "outer_cw_inner_ccw", "any")
@@ -43,7 +55,7 @@ MAX_SHEET_FORMATS = 12
 
 
 def fields(version):
-    return {**FIELDS, **V4_FIELDS} if version == 4 else dict(FIELDS)
+    return {**FIELDS, **(V4_FIELDS if version >= 4 else {}), **(V5_FIELDS if version >= 5 else {})}
 
 
 def _refuse(message="Valeur atelier chiffrée incompatible ; unité mm requise"):
@@ -71,9 +83,9 @@ def measurement(value, key, version=3):
         return None
     if key == "thicknesses":
         _shape(value, ("unit", "minimum", "maximum"))
-    elif key in LENGTH_FIELDS and (version == 4 or key in NUMERIC_FIELDS):
+    elif key in LENGTH_FIELDS and (version >= 4 or key in NUMERIC_FIELDS):
         _shape(value, ("unit", "value"))
-    elif version != 4:
+    elif version < 4:
         _refuse()
     elif key == "process":
         _shape(value, ("process",))
@@ -93,9 +105,14 @@ def measurement(value, key, version=3):
         if value["outer_layer"] == value["inner_layer"] or value["direction"] not in DXF_DIRECTIONS:
             _refuse("Convention DXF incohérente")
         return dict(value)
-    elif key == "thickness_factors":
+    elif key in ("thickness_factors", "cuttable_factors"):
         _shape(value, FACTOR_KEYS)
         return {k: _positive(value[k], 10) for k in FACTOR_KEYS}
+    elif key == "long_bridges":
+        _shape(value, ("unit", "length", "factor"))
+        if value["unit"] != "mm":
+            _refuse()
+        return {"unit": "mm", "length": _positive(value["length"], 20000), "factor": _positive(value["factor"], 10)}
     elif key == "cut_density":
         _shape(value, ("unit", "value"))
         if value["unit"] != "m/m2":
@@ -135,14 +152,16 @@ def default_profile():
 
 
 def upgrade(profile):
-    """Profil au schéma 4, sans perte : règles, mesures, statuts et révision conservés.
+    """Profil au dernier schéma (5), sans perte : règles, mesures, statuts et révision conservés.
 
-    Les rubriques nouvelles arrivent vides et provisoires. Depuis le schéma 2, les seuils
-    chiffrés confirmés repassent provisoires, car leur mesure reste à saisir."""
+    Les rubriques nouvelles arrivent vides et provisoires : depuis le schéma 4, les seuils
+    coupables et les ponts longs ; avant, aussi celles du schéma 4. Depuis le schéma 2, les
+    seuils chiffrés confirmés repassent provisoires, car leur mesure reste à saisir. Les seuils
+    déclarés avant le schéma 5 restent les seuils recommandés."""
     profile = validate(profile)
     version = profile["schema_version"]
     rules = {}
-    for key in fields(4):
+    for key in fields(LATEST):
         row = profile["rules"].get(key)
         if row is None:
             row = {"value": "", "source": "", "date": "", "status": "provisional", "confirmed_by": ""}
@@ -150,7 +169,7 @@ def upgrade(profile):
         if version == 2 and key in MEASURED_FIELDS:
             row["status"] = "provisional"
         rules[key] = row
-    return validate({**profile, "schema_version": 4, "rules": rules})
+    return validate({**profile, "schema_version": LATEST, "rules": rules})
 
 
 def text(value, label, maximum):
@@ -164,7 +183,7 @@ def validate(profile):
         not isinstance(profile, dict)
         or set(profile) != {"schema_version", "kind", "revision", "name", "rules"}
         or type(profile["schema_version"]) is not int
-        or profile["schema_version"] not in (2, 3, 4)
+        or profile["schema_version"] not in (2, 3, 4, 5)
         or profile["kind"] != "WorkshopProfile"
         or type(profile["revision"]) is not int
         or profile["revision"] < 0
@@ -199,7 +218,7 @@ def validate(profile):
         rules[key] = {**row, "status": rule["status"]}
         if version >= 3:
             rules[key]["measurement"] = measurement(rule["measurement"], key, version)
-            required = MEASURED_FIELDS if version == 4 else NUMERIC_FIELDS
+            required = MEASURED_FIELDS if version >= 4 else NUMERIC_FIELDS
             if key in required and rule["status"] == "confirmed" and rules[key]["measurement"] is None:
                 raise InputError(f"{label} : valeur chiffrée requise avant confirmation", code="workshop_profile")
     result = {**profile, "name": name, "rules": rules}
@@ -212,7 +231,7 @@ def describe(profile):
     profile = validate(profile)
     confirmed = sum(row["status"] == "confirmed" for row in profile["rules"].values())
     labels = fields(profile["schema_version"])
-    required = MEASURED_FIELDS if profile["schema_version"] == 4 else NUMERIC_FIELDS
+    required = MEASURED_FIELDS if profile["schema_version"] >= 4 else NUMERIC_FIELDS
     return {
         "profile": profile,
         "etag": digest(profile),

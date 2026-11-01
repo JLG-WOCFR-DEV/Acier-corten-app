@@ -6,6 +6,11 @@ confirmées, ou défauts provisoires. Le verdict global est le pire des six. Tan
 n'est pas confirmée, aucun libellé ne dit « découpable » sans le qualifier : les seuils restent
 provisoires jusqu'à leur confirmation par Oxymax.
 
+Pour les ponts, ouvertures, bords et ponts longs, la Découpe distingue deux seuils : le seuil
+coupable, minimum que la machine sait couper, et le seuil recommandé, que le panneau garde pour
+tenir au vent et à la manutention. Le verdict suit le recommandé ; un constat sous le coupable
+rend la ligne « Non découpable ».
+
 `geometry_status` reste publié à côté, pour les lecteurs plus anciens.
 """
 
@@ -85,13 +90,56 @@ def _fr(value, digits=0):
     return text.rstrip("0").rstrip(",") if digits else text
 
 
+def _pair_source(rule):
+    """Provenance la plus faible d'une règle et de son seuil coupable, s'il existe."""
+    cut = rule.get("cuttable")
+    return _weakest([_rule_source(rule["source"], rule["status"])]
+                    + ([_rule_source(cut["source"], cut["status"])] if cut else []))
+
+
+def threshold_phrase(evidence, band=None):
+    """« Coupable dès X mm, recommandé Y mm pour la tenue (provisoire). » d'un constat, qualifiée
+    par sa position : sous le coupable, ou entre les deux seuils (à examiner)."""
+    source = _weakest([_rule_source(evidence["rule_source"], evidence.get("rule_status")),
+                       _rule_source(evidence["cuttable_source"], evidence.get("cuttable_status"))])
+    pair = (f"coupable dès {_fr(evidence['cuttable_mm'], 2)} mm, recommandé {_fr(evidence['threshold_mm'], 2)} mm "
+            f"pour la tenue ({CITED[source]}).")
+    if band == "below_cuttable":
+        return "Sous le seuil coupable : " + pair
+    if band == "below_recommended":
+        return "Entre les deux seuils, à examiner : " + pair
+    return pair[0].upper() + pair[1:]
+
+
+def _pair_text(rule, purpose=""):
+    cut = rule["cuttable"]
+    return (f"coupable dès {_fr(cut['threshold_mm'], 2)} mm, recommandé {_fr(rule['threshold_mm'], 2)} mm{purpose} "
+            f"({CITED[_pair_source(rule)]})")
+
+
 def _cutting(rules):
-    # Every rule the detail cites counts, the provisional long-bridge factor included; the
-    # detail names the confirmation of each group of thresholds.
-    base = _weakest([_rule_source(rules[k]["source"], rules[k]["status"]) for k in ("bridges", "holes", "borders")])
+    # Every rule the detail cites counts, the provisional long-bridge factor and the cuttable
+    # thresholds included; the detail names the confirmation of each group of thresholds.
+    keys = ("bridges", "holes", "borders")
+    base = _weakest([_pair_source(rules[k]) for k in keys])
     long = rules.get("long_bridges")
-    source = _weakest([base, _rule_source(long["source"], long["status"])]) if long else base
+    source = _weakest([base, _pair_source(long)]) if long else base
     process = rules.get("process", "to_confirm")
+    procedure = (
+        " ; procédé à confirmer : facteur d'épaisseur le plus strict (plasma)"
+        if process == "to_confirm"
+        else f" ; procédé {process}"
+    )
+    if all("cuttable" in rules[k] for k in keys):
+        # « coupable » : ce que la machine sait couper ; « recommandé » : ce que le panneau doit garder.
+        detail = (
+            f"Ponts : {_pair_text(rules['bridges'], ' pour la tenue')} ; ouvertures : {_pair_text(rules['holes'])} ; "
+            f"bords : {_pair_text(rules['borders'])}"
+            + (f" ; ponts de plus de {_fr(long['length_mm'])} mm : {_pair_text(long)}" if long and "cuttable" in long else "")
+            + procedure
+            + "."
+        )
+        return source, detail
     detail = (
         f"Ponts ≥ {_fr(rules['bridges']['threshold_mm'], 1)} mm, ouvertures ≥ {_fr(rules['holes']['threshold_mm'], 1)} mm, "
         f"bords ≥ {_fr(rules['borders']['threshold_mm'], 1)} mm ({CITED[base]})"
@@ -101,11 +149,7 @@ def _cutting(rules):
             if long
             else ""
         )
-        + (
-            " ; procédé à confirmer : facteur d'épaisseur le plus strict (plasma)"
-            if process == "to_confirm"
-            else f" ; procédé {process}"
-        )
+        + procedure
         + "."
     )
     return source, detail
@@ -234,7 +278,12 @@ def panel_verdict(analysis, panel_size_mm=None):
     for criterion, label in CRITERIA.items():
         indices = members[criterion]
         codes = [findings[i]["code"] for i in indices]
-        if any(findings[i]["severity"] == "error" or findings[i]["code"] in BLOCKING for i in indices):
+        if any(
+            findings[i]["severity"] == "error"
+            or findings[i]["code"] in BLOCKING
+            or (findings[i].get("evidence") or {}).get("threshold_band") == "below_cuttable"
+            for i in indices
+        ):
             status = "blocked"
         elif indices:
             status = "review"
@@ -250,7 +299,9 @@ def panel_verdict(analysis, panel_size_mm=None):
         # A finding's own rule can be weaker than the criterion's thresholds: the line keeps the weakest.
         cited = [findings[i].get("evidence") or {} for i in indices]
         source = _weakest([source] + [_rule_source(e["rule_source"], e.get("rule_status")) for e in cited
-                                      if "rule_source" in e])
+                                      if "rule_source" in e]
+                          + [_rule_source(e["cuttable_source"], e.get("cuttable_status")) for e in cited
+                             if "cuttable_source" in e])
         lines.append(
             {
                 "criterion": criterion,

@@ -38,8 +38,11 @@ def project(tmp_path):
 
 
 def complete_v4(status="confirmed"):
+    """A complete schema 4 profile, migrated: its schema 5 rubrics (cuttable thresholds, long bridges) are empty."""
     profile = workshop.upgrade(numeric(confirmed()))
     for key, row in profile["rules"].items():
+        if key in workshop.V5_FIELDS:
+            continue
         row.update(
             value="Donnée fictive, ne pas fabriquer",
             source="Fixture <document>",
@@ -57,16 +60,16 @@ def test_a_v3_profile_opens_unchanged_and_upgrades_without_loss(project):
     assert workshop.load(project) == saved and saved["profile"]["schema_version"] == 3
     assert len(saved["fields"]) == 10
     upgraded = workshop.upgrade(saved["profile"])
-    assert upgraded["schema_version"] == 4 and upgraded["revision"] == saved["profile"]["revision"]
+    assert upgraded["schema_version"] == 5 and upgraded["revision"] == saved["profile"]["revision"]
     assert {k: upgraded["rules"][k] for k in workshop.FIELDS} == saved["profile"]["rules"]
     assert all(
         upgraded["rules"][k]["measurement"] is None and upgraded["rules"][k]["status"] == "provisional"
-        for k in workshop.V4_FIELDS
+        for k in {**workshop.V4_FIELDS, **workshop.V5_FIELDS}
     )
     stored = workshop.save(project, saved["etag"], upgraded)
-    assert stored["profile"]["schema_version"] == 4 and len(stored["fields"]) == 16
+    assert stored["profile"]["schema_version"] == 5 and len(stored["fields"]) == 21
     assert stored["confirmed_count"] == 10 and stored["status"] == "provisional"
-    assert set(stored["missing"]) == set(workshop.V4_FIELDS)
+    assert set(stored["missing"]) == set(workshop.V4_FIELDS) | set(workshop.V5_FIELDS)
     assert workshop.load(project) == stored
     # The journal still reads the project after a schema 4 profile.
     assert journal_recovery.describe(project) is None or isinstance(journal_recovery.describe(project), dict)
@@ -78,9 +81,10 @@ def test_a_v2_upgrade_reopens_measured_confirmations():
     assert upgraded["rules"]["bridges"]["status"] == "provisional"
 
 
-def test_a_complete_v4_profile_is_confirmed(project):
+def test_a_complete_v4_profile_keeps_its_confirmations_and_lacks_only_the_schema_5_rubrics(project):
     saved = workshop.save(project, workshop.load(project)["etag"], complete_v4())
-    assert saved["status"] == "confirmed" and saved["confirmed_count"] == 16 and saved["missing"] == []
+    assert saved["status"] == "provisional" and saved["confirmed_count"] == 16
+    assert set(saved["missing"]) == set(workshop.V5_FIELDS)
 
 
 @pytest.mark.parametrize(
@@ -119,7 +123,8 @@ def test_a_v4_rule_needs_its_measurement_before_confirmation(key):
 def test_dxf_and_finish_can_be_confirmed_as_text():
     profile = complete_v4()
     profile["rules"]["dxf"]["measurement"] = profile["rules"]["finish"]["measurement"] = None
-    assert workshop.describe(profile)["status"] == "confirmed"
+    described = workshop.describe(profile)
+    assert described["confirmed_count"] == 16 and set(described["missing"]) == set(workshop.V5_FIELDS)
 
 
 def test_confirmed_factors_keep_the_confirmed_profile_when_the_thickness_governs():

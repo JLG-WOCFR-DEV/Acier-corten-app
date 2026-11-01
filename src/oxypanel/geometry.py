@@ -209,12 +209,28 @@ DEFAULT_SHEET_FORMATS = ({"width_mm": 1000.0, "height_mm": 2000.0}, {"width_mm":
 SHEET_MARGIN_MM = 10.0
 SOURCE_PHRASES = {"workshop_profile": "du profil atelier", "cutting_brief": "du brief",
                   "default": "de démonstration", "thickness_factor": "du facteur d'épaisseur provisoire",
-                  "long_bridge_factor": "des ponts longs, provisoire"}
+                  "long_bridge_factor": "des ponts longs, provisoire",
+                  "cuttable_factor": "du facteur coupable provisoire"}
 # Un pont long vibre et se voile plus qu'un pont court de même largeur : au-delà de
 # LONG_BRIDGE_LENGTH_MM, il demande 1,5 fois le pont minimal (étude brise-vue du 26/10/2026,
 # §5 : 4 mm, 6 mm s'il est long). Valeurs provisoires, à confirmer par Oxymax.
 LONG_BRIDGE_FACTOR = 1.5
 LONG_BRIDGE_LENGTH_MM = 100.0
+# Seuils coupables : le minimum que la machine sait couper, distinct du seuil recommandé
+# pour la tenue (bilan du 01/11/2026, § 4.2). Provisoires tant qu'Oxymax ne les a pas
+# déclarés. Laser et jet d'eau : règle indicative publique d'un service de découpe laser en
+# ligne (SendCutSend, « minimum geometry ») : trous et découpes d'au moins 50 % de
+# l'épaisseur, aucune géométrie sous 0,015 po (0,4 mm). Plasma : même rapport au laser que
+# la table des seuils recommandés (× 2 ponts et bords, × 1,5 ouvertures). Un procédé
+# inconnu reçoit encore le plasma, le plus strict.
+CUTTABLE_FACTORS = {
+    "laser_fibre": {"bridges": 0.5, "holes": 0.5, "borders": 0.5},
+    "plasma": {"bridges": 1.0, "holes": 0.75, "borders": 1.0},
+    "jet_eau": {"bridges": 0.5, "holes": 0.5, "borders": 0.5},
+}
+CUTTABLE_MINIMUM_MM = 0.4
+# Rang d'une provenance, du plus faible au plus fort, comme verdict.SOURCES.
+_RANK = {"confirmed": 2, "declared": 1}
 
 
 def _profile_rule(workshop, key):
@@ -249,6 +265,67 @@ def _rule(key, settings_value, brief_value, workshop, thickness, process):
     return {"threshold_mm": max(absolute, term), "source": cited, "status": cited_status, "governing_term": governed,
             "absolute_mm": absolute, "absolute_source": source, "absolute_status": status, "thickness_factor": factor,
             "factor_source": factor_source, "factor_status": factor_status, "thickness_term_mm": term}
+
+
+def _strength(source, status):
+    if source != "workshop_profile":
+        return 0
+    return _RANK["confirmed"] if status == "confirmed" else _RANK["declared"]
+
+
+def _cuttable(key, workshop, thickness, process, recommended):
+    """Seuil coupable : max(minimum déclaré, k coupable × épaisseur), jamais au-dessus du recommandé.
+
+    Mesures des rubriques coupables du profil atelier (schéma 5), sinon les défauts provisoires."""
+    from .workshop_profile import CUTTABLE_KEYS
+    measured = _profile_rule(workshop, CUTTABLE_KEYS[key]).get("measurement")
+    if measured is not None:
+        absolute, source = float(measured["value"]), "workshop_profile"
+        status = workshop["rules"][CUTTABLE_KEYS[key]]["status"]
+    else:
+        absolute, source, status = CUTTABLE_MINIMUM_MM, "default", "provisional"
+    declared = _profile_rule(workshop, "cuttable_factors").get("measurement")
+    if declared is not None:
+        factor, factor_source = float(declared[key]), "workshop_profile"
+        factor_status = workshop["rules"]["cuttable_factors"]["status"]
+    else:
+        factor = CUTTABLE_FACTORS.get(process, CUTTABLE_FACTORS[STRICTEST_PROCESS])[key]
+        factor_source, factor_status = "default", "provisional"
+    term = factor * thickness
+    governed = "thickness" if term > absolute else "absolute"
+    if governed == "absolute":
+        cited, cited_status = source, status
+    elif factor_source == "workshop_profile":
+        cited, cited_status = "workshop_profile", factor_status
+    else:
+        cited, cited_status = "cuttable_factor", "provisional"
+    threshold = max(absolute, term)
+    # Un coupable déclaré au-dessus du recommandé n'a pas de sens : le recommandé s'applique.
+    capped = threshold > recommended["threshold_mm"]
+    if capped:
+        threshold, cited, cited_status = recommended["threshold_mm"], recommended["source"], recommended["status"]
+    return {"threshold_mm": threshold, "source": cited, "status": cited_status, "governing_term": governed,
+            "absolute_mm": absolute, "absolute_source": source, "absolute_status": status, "thickness_factor": factor,
+            "factor_source": factor_source, "factor_status": factor_status, "thickness_term_mm": term,
+            "capped": capped}
+
+
+def _long_bridge_rule(workshop, bridges):
+    """Ponts longs : longueur et facteur du profil atelier, sinon provisoires ; recommandé et coupable."""
+    measured = _profile_rule(workshop, "long_bridges").get("measurement")
+    if measured is not None:
+        length, factor = float(measured["length"]), float(measured["factor"])
+        source, status = "workshop_profile", workshop["rules"]["long_bridges"]["status"]
+    else:
+        length, factor, source, status = LONG_BRIDGE_LENGTH_MM, LONG_BRIDGE_FACTOR, "long_bridge_factor", "provisional"
+    rule = {"threshold_mm": factor * bridges["threshold_mm"], "length_mm": length, "factor": factor,
+            "source": source, "status": status}
+    cut = bridges["cuttable"]
+    # The long-bridge cuttable cites the weaker of its factor and of the bridge cuttable it scales.
+    weaker = min([(source, status), (cut["source"], cut["status"])], key=lambda pair: _strength(*pair))
+    rule["cuttable"] = {"threshold_mm": min(factor * cut["threshold_mm"], rule["threshold_mm"]),
+                        "source": weaker[0], "status": weaker[1], "factor": factor}
+    return rule
 
 
 def _process(workshop, brief):
@@ -286,6 +363,8 @@ def analysis_rules(settings, workshop=None, brief=None, material=None, site=None
     # Sans mesure atelier, la distance au bord reprend le pont : la bordure
     # continue du brief reste contrôlée à part (BORDER_INTERRUPTED).
     borders = _rule("borders", settings.ligament_alert_mm, brief and brief["bridge_mm"], workshop, t, process)
+    for key, rule in (("bridges", bridges), ("holes", holes), ("borders", borders)):
+        rule["cuttable"] = _cuttable(key, workshop, t, process, rule)
     thicknesses = None
     measured = (workshop or {}).get("rules", {}).get("thicknesses", {}).get("measurement")
     if measured is not None:
@@ -294,8 +373,7 @@ def analysis_rules(settings, workshop=None, brief=None, material=None, site=None
     formats = _declared(workshop, "sheet_formats", lambda m: [dict(f) for f in m["formats"]],
                         [dict(f) for f in DEFAULT_SHEET_FORMATS])
     density = _declared(workshop, "cut_density", lambda m: float(m["value"]), None)
-    long_bridges = {"threshold_mm": LONG_BRIDGE_FACTOR * bridges["threshold_mm"], "length_mm": LONG_BRIDGE_LENGTH_MM,
-                    "factor": LONG_BRIDGE_FACTOR, "source": "long_bridge_factor", "status": "provisional"}
+    long_bridges = _long_bridge_rule(workshop, bridges)
     return {"process": process, "process_source": process_source, "process_status": process_status,
             "thickness_mm": t, "bridges": bridges, "holes": holes, "borders": borders, "long_bridges": long_bridges,
             "thicknesses": thicknesses, "material": material.to_dict() if material is not None else None,
@@ -322,7 +400,36 @@ def sheet_fit(width_mm, height_mm, sheets):
 
 
 def _cites(rule):
-    return {"threshold_mm": rule["threshold_mm"], "rule_source": rule["source"], "rule_status": rule["status"]}
+    cited = {"threshold_mm": rule["threshold_mm"], "rule_source": rule["source"], "rule_status": rule["status"]}
+    # Analyses enregistrées avant les seuils coupables : leurs règles n'en ont pas.
+    if "cuttable" in rule:
+        cut = rule["cuttable"]
+        cited.update(cuttable_mm=cut["threshold_mm"], cuttable_source=cut["source"], cuttable_status=cut["status"])
+    return cited
+
+
+# Mesure qui situe un constat entre le seuil coupable et le recommandé : l'écart, la largeur
+# inscrite ou la largeur moyenne de la zone. Les autres constats citent les deux seuils sans les comparer.
+MEASURES = {"CLOSE_CUTS": ("measured_gap_mm", "min_gap_mm"), "CLOSE_CUTS_MORE": ("min_gap_mm",),
+            "SMALL_CUTOUT": ("inscribed_width_mm",), "THIN_METAL": ("mean_width_mm",),
+            "CUTOUT_TIP": ("mean_width_mm",), "LONG_BRIDGE": ("mean_width_mm",)}
+
+
+def classify(findings):
+    """Situe chaque constat qui cite un seuil coupable : `threshold_band` vaut « below_cuttable »
+    sous le coupable, « below_recommended » entre le coupable et le recommandé, None sans mesure.
+    Le message reçoit la phrase des deux seuils (verdict.threshold_phrase)."""
+    from .verdict import threshold_phrase
+    for item in findings:
+        evidence = item.get("evidence") or {}
+        if "cuttable_mm" not in evidence or "threshold_band" in evidence:
+            continue
+        measured = next((evidence[k] for k in MEASURES.get(item["code"], ()) if evidence.get(k) is not None), None)
+        band = None if measured is None else "below_cuttable" if measured < evidence["cuttable_mm"] else "below_recommended"
+        evidence["threshold_band"] = band
+        evidence["threshold_text"] = threshold_phrase(evidence, band)
+        item["message"] = f"{item['message']} {evidence['threshold_text']}"
+    return findings
 
 
 def _length(polygon):
@@ -736,6 +843,7 @@ def _analyze(geometry, settings, rules, material):
             width_mm=settings.panel_width_mm, height_mm=settings.panel_height_mm,
             largest_sheet_mm=[largest["width_mm"], largest["height_mm"]], margin_mm=sheets["margin_mm"],
             rule_source=sheets["source"], rule_status=sheets["status"]))
+    classify(findings)
     # Planéité et rigidité : indicateurs rapides, voir flatness.py.
     flat, flat_findings = (flatness(geometry, settings, thin_metal_mm=bridge["threshold_mm"], material=material,
                                     site=rules.get("site"), cut_density=rules.get("cut_density"), openings=openings)

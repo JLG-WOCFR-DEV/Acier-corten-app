@@ -244,7 +244,8 @@ def test_isolated_gaps_keep_their_own_finding_and_the_outer_edge_stays_apart():
     gaps = [f for f in result['findings'] if f['code'] == 'CLOSE_CUTS']
     assert len(gaps) == 2
     assert all('count' not in f['evidence'] and 'cluster_bounds_mm' not in f for f in gaps)
-    assert gaps[0]['message'] == "Découpe proche d'un autre découpe : seuil de démonstration dépassé."
+    assert gaps[0]['message'] == ("Découpe proche d'un autre découpe : seuil de démonstration dépassé. Entre les "
+                                  "deux seuils, à examiner : coupable dès 3 mm, recommandé 8 mm pour la tenue (provisoire).")
     # Three 8 mm slots 5 mm apart, the first 5 mm from the outer edge: one inter-cut zone, one edge gap.
     near = PLATE.difference(unary_union([box(5, 300, 13, 400), box(18, 300, 26, 400), box(31, 300, 39, 400)]))
     rows = [f for f in analyze(near, Settings())['findings'] if f['code'] == 'CLOSE_CUTS']

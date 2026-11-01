@@ -13,6 +13,7 @@ from oxypanel.geometry import analysis_rules, analyze
 from oxypanel.mechanical_case import Material
 from oxypanel.model import Settings
 from oxypanel.svg import read_svg
+from test_cuttable_thresholds import complete_v5
 from test_workshop_v4 import complete_v4
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -97,10 +98,9 @@ def test_without_a_profile_every_source_is_provisional_and_every_label_says_so()
 
 
 def test_a_confirmed_profile_drops_the_qualifier_on_the_cutting_line():
-    # Rules saved before the long-bridge check: every cutting threshold comes from the confirmed profile.
+    # Every cutting threshold, cuttable and long-bridge ones included, comes from the confirmed profile.
     settings = DEMO
-    rules = analysis_rules(settings, workshop=complete_v4())
-    del rules["long_bridges"]
+    rules = analysis_rules(settings, workshop=complete_v5())
     rows = lines(analyze(PLATE, settings, rules)["verdict"])
     assert rows["cutting"]["source"] == "confirmed"
     assert rows["cutting"]["status_label"] == "Découpable"
@@ -109,13 +109,15 @@ def test_a_confirmed_profile_drops_the_qualifier_on_the_cutting_line():
 
 def test_the_provisional_long_bridge_rule_qualifies_a_confirmed_cutting_line():
     # Bilan du 28/10, B1: with or without a LONG_BRIDGE finding, the line keeps its weakest rule.
-    rules = analysis_rules(DEMO, workshop=complete_v4())
+    profile = complete_v5()
+    profile["rules"]["long_bridges"].update(measurement=None, status="provisional")
+    rules = analysis_rules(DEMO, workshop=profile)
     solid = lines(analyze(PLATE, DEMO, rules)["verdict"])["cutting"]
     assert (solid["status"], solid["source"]) == ("ok", "default")
     assert solid["status_label"] == "Découpable" + verdict.QUALIFIER
     assert solid["source_text"] == verdict.SOURCE_TEXTS["default"]
-    assert "(profil atelier confirmé), ponts de plus de 100 mm ≥" in solid["detail"]
-    assert solid["detail"].endswith("mm (provisoire) ; procédé laser_fibre.")
+    assert "bords : coupable dès 1,5 mm, recommandé 8 mm (profil atelier confirmé) ; ponts de plus de 100 mm :" in solid["detail"]
+    assert solid["detail"].endswith("recommandé 12 mm (provisoire) ; procédé laser_fibre.")
     analysis = analyze(_two_slots(10), DEMO, rules)
     [finding] = [f for f in analysis["findings"] if f["code"] == "LONG_BRIDGE"]
     assert finding["evidence"]["rule_status"] == "provisional"
@@ -138,8 +140,7 @@ def test_the_provisional_open_area_mark_qualifies_a_confirmed_flatness_line():
 
 
 def test_a_finding_rule_weaker_than_the_thresholds_weakens_its_line():
-    rules = analysis_rules(DEMO, workshop=complete_v4())
-    del rules["long_bridges"]
+    rules = analysis_rules(DEMO, workshop=complete_v5())
     analysis = analyze(PLATE, DEMO, rules)
     assert lines(analysis["verdict"])["cutting"]["source"] == "confirmed"
     analysis["findings"].append({"code": "THIN_METAL", "severity": "warning", "message": "Essai",
@@ -149,12 +150,11 @@ def test_a_finding_rule_weaker_than_the_thresholds_weakens_its_line():
 
 
 def test_declared_but_unconfirmed_values_stay_qualified():
-    rules = analysis_rules(DEMO, workshop=complete_v4(status="to_confirm"))
+    rules = analysis_rules(DEMO, workshop=complete_v5(status="to_confirm"))
     rows = lines(analyze(PLATE, DEMO, rules)["verdict"])
-    assert "bords ≥ 8 mm (déclaré, non confirmé)" in rows["cutting"]["detail"]
+    assert "bords : coupable dès 1,5 mm, recommandé 8 mm (déclaré, non confirmé)" in rows["cutting"]["detail"]
     assert rows["cutting"]["status_label"] == "Découpable" + verdict.QUALIFIER
-    del rules["long_bridges"]
-    assert lines(analyze(PLATE, DEMO, rules)["verdict"])["cutting"]["source"] == "declared"
+    assert rows["cutting"]["source"] == "declared"
 
 
 @pytest.mark.parametrize(("profile_status", "source"), [
@@ -292,7 +292,7 @@ def test_a_long_bridge_needs_one_and_a_half_times_the_minimum(gap, length, expec
         assert row["evidence"]["mean_width_mm"] == pytest.approx(gap, abs=0.5)
         assert row["evidence"]["length_mm"] == pytest.approx(length, abs=2)
         assert lines(analysis["verdict"])["cutting"]["status"] == "review"
-        assert "ponts de plus de 100 mm ≥ 12 mm" in lines(analysis["verdict"])["cutting"]["detail"]
+        assert "ponts de plus de 100 mm : coupable dès 4,5 mm, recommandé 12 mm" in lines(analysis["verdict"])["cutting"]["detail"]
 
 
 @pytest.mark.parametrize("geometry", [
