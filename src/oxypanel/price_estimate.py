@@ -64,14 +64,14 @@ def _lines(measured, measurement, thickness_mm):
     thick = f"{thickness_mm:g}".replace(".", ",")
     lines, missing = [], []
 
-    def line(key, quantity, unit, price, price_unit, high_quantity=None, note=None, lack=None):
+    def line(key, quantity, unit, price, price_unit, high_quantity=..., note=None, lack=None):
         if price is None:
             missing.append(lack)
         row = {
             "key": key,
             "label": LABELS[key],
             "quantity": quantity,
-            "high_quantity": quantity if high_quantity is None else high_quantity,
+            "high_quantity": quantity if high_quantity is ... else high_quantity,
             "unit": unit,
             "rate": price,
             "rate_unit": price_unit,
@@ -104,7 +104,9 @@ def _lines(measured, measurement, thickness_mm):
     if sheet is None and rate.get("material_price") is not None:
         lines[-1]["status"] = "partial"
         missing.append("Format de tôle compatible déclaré (haut de fourchette matière)")
-    line("cut", measured["cut_length_m"], "m", rate.get("cut_per_m"), "€/m", lack=f"Prix au mètre de coupe à {thick} mm")
+    line(
+        "cut", measured["cut_length_m"], "m", rate.get("cut_per_m"), "€/m", lack=f"Prix au mètre de coupe à {thick} mm"
+    )
     line(
         "piercing",
         measured["minimum_piercings"],
@@ -130,7 +132,12 @@ def _total(lines, quantity):
     if any(row["status"] != "priced" for row in lines):
         return None
     low, high = (_round(sum(row[k] for row in lines)) for k in ("low", "high"))
-    return {"low": low, "high": high, "per_panel_low": _round(low / quantity), "per_panel_high": _round(high / quantity)}
+    return {
+        "low": low,
+        "high": high,
+        "per_panel_low": _round(low / quantity),
+        "per_panel_high": _round(high / quantity),
+    }
 
 
 def _status(lines, total):

@@ -33,9 +33,7 @@ V4_MEASUREMENTS = {
         "currency": "EUR",
         "taxes": "HT",
         "setup_fee": 50,
-        "rates": [
-            {"thickness_mm": 3, "material_basis": "kg", "material_price": 2, "cut_per_m": 1.5, "piercing": 0.2}
-        ],
+        "rates": [{"thickness_mm": 3, "material_basis": "kg", "material_price": 2, "cut_per_m": 1.5, "piercing": 0.2}],
     },
 }
 
@@ -262,7 +260,8 @@ def test_a_planted_depth_must_leave_part_of_the_panel_above_ground(project, tmp_
     height = 600
     settings = {**state["settings"], "panel_height_mm": height}
     configure = lambda settings, chosen=None: projects.configure(  # noqa: E731
-        project, settings, state["mechanical"], state["raster"], chosen)
+        project, settings, state["mechanical"], state["raster"], chosen
+    )
     planted = site(supports="ground_stakes", embedment_mm=height - 1)
     assert configure(settings, planted)["project"]["site"]["embedment_mm"] == height - 1
     before = (project / "project.json").read_bytes()
@@ -275,11 +274,20 @@ def test_a_planted_depth_must_leave_part_of_the_panel_above_ground(project, tmp_
     assert (project / "project.json").read_bytes() == before
     # A new project refuses it before writing anything; an analysis refuses it instead of a negative span.
     source = tmp_path / "plein.svg"
-    source.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500"><rect width="500" height="500"/></svg>')
+    source.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500"><rect width="500" height="500"/></svg>'
+    )
     with pytest.raises(InputError, match="partie hors sol"):
-        projects.new_project(tmp_path / "planted", source, {"panel_width_mm": 500, "panel_height_mm": 500},
-                             site=site(supports="ground_stakes", embedment_mm=1000))
+        projects.new_project(
+            tmp_path / "planted",
+            source,
+            {"panel_width_mm": 500, "panel_height_mm": 500},
+            site=site(supports="ground_stakes", embedment_mm=1000),
+        )
     assert not (tmp_path / "planted").exists()
     with pytest.raises(InputError, match="partie hors sol"):
-        flatness(box(0, 0, 500, 500), Settings(panel_width_mm=500, panel_height_mm=500, thickness_mm=3),
-                 site=site(supports="ground_stakes", embedment_mm=1000))
+        flatness(
+            box(0, 0, 500, 500),
+            Settings(panel_width_mm=500, panel_height_mm=500, thickness_mm=3),
+            site=site(supports="ground_stakes", embedment_mm=1000),
+        )
