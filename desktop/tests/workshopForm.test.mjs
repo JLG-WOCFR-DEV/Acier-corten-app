@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {changeWorkshopRule,readWorkshopDraft,workshopDraftKey} from '../src/workshopForm.ts';
+import {changeWorkshopRule,readWorkshopDraft,workshopConfirmationMissing,workshopDraftKey} from '../src/workshopForm.ts';
 const profile={schema_version:2,kind:'WorkshopProfile',revision:1,name:'Fixture',rules:{holes:{value:'8 mm',source:'Fixture',date:'2026-09-27',confirmed_by:'Test',status:'confirmed'}}};
 test('editing a rule revokes its confirmation without changing the stored profile',()=>{
  for(const [field,value] of [['value','9 mm'],['source','Other'],['date','2026-09-26'],['confirmed_by','Other']]){
@@ -76,4 +76,14 @@ test('the comfort preset fills provisional schema 4 rules and keeps confirmed on
  assert.equal(next.rules.thicknesses.measurement,null);
  assert.deepEqual(next.rules.material,full.rules.material);
  assert.ok(workshopInputsValid(next));
+});
+test('a rule says what it still lacks before the workshop can confirm it',()=>{
+ const empty={value:'',source:'',date:'',confirmed_by:'',status:'provisional',measurement:null};
+ const v4={schema_version:4,kind:'WorkshopProfile',revision:0,name:'',rules:{bridges:empty}};
+ assert.deepEqual(workshopConfirmationMissing(v4,'bridges'),['nom de l’atelier','valeur et domaine','source','date de la source','confirmée par','mesure']);
+ // The date shown by an empty date field is not a date: only the stored value counts.
+ const filled={...v4,name:'Atelier',rules:{bridges:{...empty,value:'10 mm',source:'Essai',confirmed_by:'Recette',measurement:{unit:'mm',value:10}}}};
+ assert.deepEqual(workshopConfirmationMissing(filled,'bridges'),['date de la source']);
+ assert.deepEqual(workshopConfirmationMissing(changeWorkshopRule(filled,'bridges','date','2026-10-31'),'bridges'),[]);
+ assert.deepEqual(workshopConfirmationMissing(profile,'holes'),[]);
 });

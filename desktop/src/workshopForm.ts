@@ -185,6 +185,28 @@ export function workshopMeasurementValid(measurement: WorkshopMeasurement | null
     );
   return 'value' in measurement && Number.isFinite(measurement.value) && measurement.value > 0;
 }
+/** What a rule still lacks before the workshop can confirm it; empty when the confirmation is open. */
+export function workshopConfirmationMissing(profile: WorkshopProfile, key: string): string[] {
+  const row = profile.rules[key];
+  const missing: string[] = (
+    [
+      [profile.name, 'nom de l’atelier'],
+      [row.value, 'valeur et domaine'],
+      [row.source, 'source'],
+      [row.date, 'date de la source'],
+      [row.confirmed_by, 'confirmée par'],
+    ] as const
+  )
+    .filter(([value]) => !value.trim())
+    .map(([, label]) => label);
+  if (
+    profile.schema_version >= 3 &&
+    measuredWorkshopKeys(profile.schema_version).includes(key) &&
+    (!row.measurement || !workshopMeasurementValid(row.measurement, key))
+  )
+    missing.push('mesure');
+  return missing;
+}
 export function workshopInputsValid(profile: WorkshopProfile) {
   return (
     profile.schema_version === 2 ||

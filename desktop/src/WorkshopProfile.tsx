@@ -7,11 +7,10 @@ import {
   changeWorkshopRule,
   changeWorkshopMeasurement,
   enableNumericWorkshop,
-  measuredWorkshopKeys,
   numericWorkshopKeys,
   workshopFields,
   workshopInputsValid,
-  workshopMeasurementValid,
+  workshopConfirmationMissing,
   readWorkshopDraft,
   workshopDraftKey,
   type WorkshopState,
@@ -292,6 +291,7 @@ export default function WorkshopProfile({
                 const row = profile.rules[key];
                 const change = (field: keyof WorkshopRule, value: string) =>
                   edit(changeWorkshopRule(profile, key, field, value));
+                const missing = workshopConfirmationMissing(profile, key);
                 return (
                   <details
                     key={key}
@@ -405,19 +405,14 @@ export default function WorkshopProfile({
                       <span>Statut — {label}</span>
                       <select value={row.status} onChange={(e) => change('status', e.target.value)}>
                         <option value="provisional">Provisoire</option>
-                        <option
-                          value="confirmed"
-                          disabled={
-                            ![profile.name, row.value, row.source, row.date, row.confirmed_by].every((v) => v.trim()) ||
-                            (profile.schema_version >= 3 &&
-                              measuredWorkshopKeys(profile.schema_version).includes(key) &&
-                              (!row.measurement || !workshopMeasurementValid(row.measurement, key)))
-                          }
-                        >
+                        <option value="confirmed" disabled={missing.length > 0}>
                           Confirmation déclarée par l’atelier
                         </option>
                       </select>
                     </label>
+                    {row.status !== 'confirmed' && missing.length > 0 && (
+                      <p className="helper">Pour la confirmer, renseignez : {missing.join(', ')}.</p>
+                    )}
                     <p className="helper">Modifier une valeur ou sa provenance remet la règle en provisoire.</p>
                   </details>
                 );
