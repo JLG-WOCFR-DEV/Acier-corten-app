@@ -53,3 +53,15 @@ test('a changed screen context stops further recovery reads', async () => {
   assert.equal(calls, 1);
   assert.deepEqual(offers, { repair: null, creation: null });
 });
+
+test('the published creation of the open project is not offered after a failed action on it', async () => {
+  const published = { path: '/owned', creation: { state: 'published', can_finish: false, can_abandon: false } };
+  const read = async (request) =>
+    request.operation === 'inspect_journal_recovery' ? { path: '/owned', recovery: null } : published;
+  assert.deepEqual(await projectRecoveryOffers('/owned', read, () => true, '/owned'), { repair: null, creation: null });
+  // Another project's published creation can still be opened from the notice.
+  assert.deepEqual(await projectRecoveryOffers('/owned', read, () => true, '/other'), {
+    repair: null,
+    creation: published,
+  });
+});

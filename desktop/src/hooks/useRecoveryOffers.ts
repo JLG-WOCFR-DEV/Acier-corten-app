@@ -37,7 +37,7 @@ export function useRecoveryOffers({
     let current = true;
     setRepairOffer(null);
     setCreationOffer(null);
-    projectRecoveryOffers(recoveryPath, background, () => current).then(({ repair, creation }) => {
+    projectRecoveryOffers(recoveryPath, background, () => current, data?.path).then(({ repair, creation }) => {
       if (!current) return;
       setRepairOffer(repair);
       setCreationOffer(creation);
