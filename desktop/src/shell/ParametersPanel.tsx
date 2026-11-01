@@ -122,14 +122,8 @@ export function ParametersPanel({ workbench, issue }: { workbench: Workbench; is
               cuttingReviewSelection(
                 { path: data.path, project: { active_revision: data.project.active_revision }, panels: data.panels },
                 index,
-                selectedFinding
-                  ? {
-                      code: selectedFinding.code,
-                      message: selectedFinding.message,
-                      severity: selectedFinding.severity,
-                      position_mm: selectedFinding.position_mm,
-                    }
-                  : null,
+                // Passed whole: a grouped finding is told apart by its extent.
+                selectedFinding,
               ),
             );
             setPanel(index);
