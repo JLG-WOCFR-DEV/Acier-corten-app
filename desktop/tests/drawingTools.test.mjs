@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { zoomDrawing, measuredDistance, nearestFinding } from '../src/drawingTools.ts';
+import { centreOn, zoomDrawing, measuredDistance, nearestFinding } from '../src/drawingTools.ts';
 import { screenToPanel } from '../src/panelCoordinates.ts';
 test('zoom preserves the drawing point under a panned viewport centre including clamped limits', () => {
   const frame = { left: 10, top: 20, width: 400, height: 600, panelWidthMm: 200, panelHeightMm: 300 };
@@ -35,4 +35,17 @@ test('selection retains the real report finding and ignores global, invalid and 
   const findings = [{ code: 'GLOBAL' }, { position_mm: [NaN, 0] }, { position_mm: [90, 80] }, selected];
   assert.equal(nearestFinding(findings, { x: 21, y: 81 }, 100, 300), selected);
   assert.equal(nearestFinding(findings, { x: 50, y: 50 }, 100, 300), null);
+});
+test('locating a finding brings its point to the viewport centre at the requested zoom', () => {
+  const frame = { left: 10, top: 20, width: 400, height: 600, panelWidthMm: 200, panelHeightMm: 300 };
+  for (const point of [
+    { x: 20, y: 270 },
+    { x: 100, y: 150 },
+    { x: 195, y: 4 },
+  ]) {
+    const viewport = centreOn(point, 200, 300, 400, 600, 2.5);
+    assert.equal(viewport.zoom, 2.5);
+    const centre = screenToPanel(210, 320, { ...frame, ...viewport }, 1);
+    assert.ok(Math.abs(centre.x - point.x) < 1e-9 && Math.abs(centre.y - point.y) < 1e-9);
+  }
 });

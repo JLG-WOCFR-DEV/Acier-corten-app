@@ -9,6 +9,21 @@ export function zoomDrawing(viewport: DrawingViewport, factor: number): DrawingV
   const ratio = zoom / viewport.zoom;
   return { zoom, panX: viewport.panX * ratio, panY: viewport.panY * ratio };
 }
+/** Zoom in on a panel point (mm) and bring it to the viewport centre; the plate is `plateWidth` × `plateHeight` px. */
+export function centreOn(
+  point: DrawingPoint,
+  panelWidth: number,
+  panelHeight: number,
+  plateWidth: number,
+  plateHeight: number,
+  zoom: number,
+): DrawingViewport {
+  return {
+    zoom,
+    panX: -(point.x / panelWidth - 0.5) * plateWidth * zoom,
+    panY: -(point.y / panelHeight - 0.5) * plateHeight * zoom,
+  };
+}
 export function measuredDistance(start: DrawingPoint, end: DrawingPoint) {
   return Math.hypot(end.x - start.x, end.y - start.y);
 }

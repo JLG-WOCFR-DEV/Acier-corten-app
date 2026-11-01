@@ -63,6 +63,10 @@
   vector-effect: non-scaling-stroke;
   fill: var(--drawing-background);
 }
+.drawing-marks .finding-markers .selected circle {
+  fill: var(--drawing-finding);
+  stroke-width: 3;
+}
 .drawing-marks .drawing-cursor {
   fill: none;
   stroke-dasharray: 3 2;

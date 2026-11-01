@@ -239,7 +239,8 @@ export function WorkbenchPreview({
           <circle
             cx={finding.position_mm[0]}
             cy={finding.position_mm[1]}
-            r={drawn.panel_width_mm / 30}
+            // A halo around the numbered marker (radius max / 45), which would otherwise cover it.
+            r={Math.max(drawn.panel_width_mm, drawn.panel_height_mm) / 22}
             className="finding-spot"
             strokeWidth={drawn.panel_width_mm / 150}
           />

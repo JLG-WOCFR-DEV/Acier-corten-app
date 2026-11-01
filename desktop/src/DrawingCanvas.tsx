@@ -9,6 +9,7 @@ import {
 } from 'react';
 import {
   INITIAL_VIEWPORT,
+  centreOn,
   measuredDistance,
   nearestFinding,
   zoomDrawing,
@@ -24,6 +25,7 @@ import DrawingToolbar, { type DrawingActions } from './DrawingToolbar';
 import './drawingTools.css';
 
 type Finding = { position_mm?: number[] | null; [key: string]: unknown };
+const LOCATE_ZOOM = 2.5;
 export default function DrawingCanvas({
   width,
   height,
@@ -60,6 +62,29 @@ export default function DrawingCanvas({
   const drag = useRef<{ id: number; x: number; y: number; initial: DrawingViewport } | null>(null);
   const measuring = useRef<number | null>(null);
   const [note, setNote] = useState('');
+  // A finding picked on the drawing is already in view; one picked from the list ("Localiser") is brought to it.
+  const pickedHere = useRef<Finding | null>(null);
+  useEffect(() => {
+    const position = selectedFinding?.position_mm;
+    if (!selectedFinding || selectedFinding === pickedHere.current || !plate.current) return;
+    if (!position || position.length !== 2 || !position.every(Number.isFinite)) return;
+    const rect = plate.current.getBoundingClientRect();
+    drag.current = null;
+    setViewport((current) =>
+      centreOn(
+        { x: position[0], y: position[1] },
+        width,
+        height,
+        rect.width,
+        rect.height,
+        Math.max(current.zoom, LOCATE_ZOOM),
+      ),
+    );
+  }, [selectedFinding, width, height]);
+  function pick(finding: Finding | null) {
+    pickedHere.current = finding;
+    onFinding(finding);
+  }
   useEffect(() => {
     setTool((current) => (correctionsActive ? 'correction' : current === 'correction' ? 'select' : current));
     measuring.current = null;
@@ -93,7 +118,7 @@ export default function DrawingCanvas({
   function select(point: DrawingPoint) {
     setCursor(point);
     const finding = nearestFinding(findings, point, width, height);
-    onFinding(finding);
+    pick(finding);
     setNote(finding ? 'Observation sélectionnée.' : 'Aucune observation à cet endroit.');
   }
   function release(event: PointerEvent) {
@@ -275,7 +300,7 @@ export default function DrawingCanvas({
                     findings={findings}
                     width={width}
                     height={height}
-                    onSelect={onFinding}
+                    onSelect={pick}
                     selected={selectedFinding}
                   />
                   {measurement && (
