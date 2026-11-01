@@ -62,3 +62,12 @@ test('cutting advances to the dossier and dossier export requires every panel an
     /quantité/,
   );
 });
+test('the palette reaches the workshop profile and the site like the Tools menu', () => {
+  const value = shell({});
+  for (const id of ['workshop-profile', 'site-mounting']) {
+    const tool = value.tools.find((row) => row.id === id);
+    assert.deepEqual(command(value, id), { id, label: tool.label, enabled: tool.enabled, reason: tool.reason });
+  }
+  assert.equal(command(value, 'workshop-profile').label, 'Profil atelier');
+  assert.equal(command(shell({ data: null, config: null }), 'site-mounting').enabled, false);
+});

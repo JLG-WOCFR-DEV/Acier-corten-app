@@ -154,6 +154,10 @@ export function shellModel({
               ? 'Solveur indisponible sur cette machine.'
               : '',
     },
+    // The workshop rules and the site live in the Tools menu; the palette reaches them too.
+    ...tools
+      .filter((tool) => tool.id === 'workshop-profile' || tool.id === 'site-mounting')
+      .map(({ id, label, enabled, reason }) => ({ id, label, enabled, reason })),
     {
       id: 'export-review',
       label: 'Exporter la revue',
