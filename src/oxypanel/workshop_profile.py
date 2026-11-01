@@ -30,20 +30,29 @@ V4_FIELDS = {
     "thickness_factors": "Facteurs k du procédé (ponts, trous, bords)",
     "cut_density": "Densité de coupe maximale",
 }
+# Schéma 5 : tarifs indicatifs déclarés par l'atelier, sans valeur par défaut (voir price_estimate.py).
+PRICING_FIELDS = {"pricing": "Tarifs indicatifs (devis)"}
+SCHEMA_VERSION = 5
 FILENAME = "workshop-profile.json"
 NUMERIC_FIELDS = {"bridges", "holes", "borders", "tolerance", "thicknesses"}
 LENGTH_FIELDS = {"bridges", "holes", "borders", "tolerance", "inner_radius", "lead_in"}
 # Une règle de ces rubriques ne peut être confirmée sans sa mesure (schéma 4).
-MEASURED_FIELDS = NUMERIC_FIELDS | set(V4_FIELDS)
+MEASURED_FIELDS = NUMERIC_FIELDS | set(V4_FIELDS) | set(PRICING_FIELDS)
 PROCESSES = ("laser_fibre", "plasma", "jet_eau", "to_confirm")
 FINISHES = ("raw", "pre_weathered", "other")
 DXF_DIRECTIONS = ("outer_ccw_inner_cw", "outer_cw_inner_ccw", "any")
 FACTOR_KEYS = ("bridges", "holes", "borders")
 MAX_SHEET_FORMATS = 12
+CURRENCIES = ("EUR",)
+TAXES = ("HT", "TTC")
+MATERIAL_BASES = ("kg", "m2")
+PRICE_KEYS = ("material_price", "cut_per_m", "piercing")
+MAX_PRICE = 100000
+MAX_RATES = 12
 
 
 def fields(version):
-    return {**FIELDS, **V4_FIELDS} if version == 4 else dict(FIELDS)
+    return {**FIELDS, **(V4_FIELDS if version >= 4 else {}), **(PRICING_FIELDS if version >= 5 else {})}
 
 
 def _refuse(message="Valeur atelier chiffrée incompatible ; unité mm requise"):
@@ -71,10 +80,12 @@ def measurement(value, key, version=3):
         return None
     if key == "thicknesses":
         _shape(value, ("unit", "minimum", "maximum"))
-    elif key in LENGTH_FIELDS and (version == 4 or key in NUMERIC_FIELDS):
+    elif key in LENGTH_FIELDS and (version >= 4 or key in NUMERIC_FIELDS):
         _shape(value, ("unit", "value"))
-    elif version != 4:
+    elif version < 4:
         _refuse()
+    elif key == "pricing":
+        return pricing(value)
     elif key == "process":
         _shape(value, ("process",))
         if value["process"] not in PROCESSES:
@@ -122,6 +133,47 @@ def measurement(value, key, version=3):
     return dict(value)
 
 
+def _price(value):
+    """Tarif déclaré : nul accepté (poste inclus), jamais négatif ni infini."""
+    if value is None:
+        return None
+    try:
+        valid = type(value) in (int, float) and math.isfinite(value) and 0 <= value <= MAX_PRICE
+    except OverflowError:
+        valid = False
+    if not valid:
+        _refuse(f"Tarif atelier : nombre de 0 à {MAX_PRICE} requis")
+    return value
+
+
+def pricing(value):
+    """Tarifs indicatifs du schéma 5 ; chaque prix absent reste « à préciser »."""
+    _shape(value, ("currency", "taxes", "setup_fee", "rates"))
+    if value["currency"] not in CURRENCIES or value["taxes"] not in TAXES:
+        _refuse("Tarifs : devise EUR et base HT ou TTC requises")
+    rates = value["rates"]
+    if not isinstance(rates, list) or len(rates) > MAX_RATES:
+        _refuse(f"Tarifs : au plus {MAX_RATES} épaisseurs")
+    rows = []
+    for item in rates:
+        _shape(item, ("thickness_mm", "material_basis", *PRICE_KEYS))
+        row = {"thickness_mm": _positive(item["thickness_mm"], 100), "material_basis": item["material_basis"]}
+        row.update({k: _price(item[k]) for k in PRICE_KEYS})
+        if row["material_basis"] not in (None, *MATERIAL_BASES) or (row["material_basis"] is None) != (
+            row["material_price"] is None
+        ):
+            _refuse("Tarif matière : prix et base (kg ou m²) ensemble")
+        if all(row[k] is None for k in PRICE_KEYS):
+            _refuse("Tarif d’épaisseur sans aucun prix")
+        rows.append(row)
+    if len({round(r["thickness_mm"], 6) for r in rows}) != len(rows):
+        _refuse("Tarifs : une ligne par épaisseur")
+    setup = _price(value["setup_fee"])
+    if not rows and setup is None:
+        _refuse("Tarifs vides : retirer la mesure")
+    return {"currency": value["currency"], "taxes": value["taxes"], "setup_fee": setup, "rates": rows}
+
+
 def default_profile():
     return {
         "schema_version": 2,
@@ -135,14 +187,15 @@ def default_profile():
 
 
 def upgrade(profile):
-    """Profil au schéma 4, sans perte : règles, mesures, statuts et révision conservés.
+    """Profil au schéma 5, sans perte : règles, mesures, statuts et révision conservés.
 
-    Les rubriques nouvelles arrivent vides et provisoires. Depuis le schéma 2, les seuils
-    chiffrés confirmés repassent provisoires, car leur mesure reste à saisir."""
+    Les rubriques nouvelles (schéma 4, puis tarifs du schéma 5) arrivent vides et provisoires.
+    Depuis le schéma 2, les seuils chiffrés confirmés repassent provisoires, car leur mesure
+    reste à saisir."""
     profile = validate(profile)
     version = profile["schema_version"]
     rules = {}
-    for key in fields(4):
+    for key in fields(SCHEMA_VERSION):
         row = profile["rules"].get(key)
         if row is None:
             row = {"value": "", "source": "", "date": "", "status": "provisional", "confirmed_by": ""}
@@ -150,7 +203,7 @@ def upgrade(profile):
         if version == 2 and key in MEASURED_FIELDS:
             row["status"] = "provisional"
         rules[key] = row
-    return validate({**profile, "schema_version": 4, "rules": rules})
+    return validate({**profile, "schema_version": SCHEMA_VERSION, "rules": rules})
 
 
 def text(value, label, maximum):
@@ -164,7 +217,7 @@ def validate(profile):
         not isinstance(profile, dict)
         or set(profile) != {"schema_version", "kind", "revision", "name", "rules"}
         or type(profile["schema_version"]) is not int
-        or profile["schema_version"] not in (2, 3, 4)
+        or profile["schema_version"] not in (2, 3, 4, 5)
         or profile["kind"] != "WorkshopProfile"
         or type(profile["revision"]) is not int
         or profile["revision"] < 0
@@ -199,7 +252,7 @@ def validate(profile):
         rules[key] = {**row, "status": rule["status"]}
         if version >= 3:
             rules[key]["measurement"] = measurement(rule["measurement"], key, version)
-            required = MEASURED_FIELDS if version == 4 else NUMERIC_FIELDS
+            required = MEASURED_FIELDS if version >= 4 else NUMERIC_FIELDS
             if key in required and rule["status"] == "confirmed" and rules[key]["measurement"] is None:
                 raise InputError(f"{label} : valeur chiffrée requise avant confirmation", code="workshop_profile")
     result = {**profile, "name": name, "rules": rules}
@@ -212,7 +265,7 @@ def describe(profile):
     profile = validate(profile)
     confirmed = sum(row["status"] == "confirmed" for row in profile["rules"].values())
     labels = fields(profile["schema_version"])
-    required = MEASURED_FIELDS if profile["schema_version"] == 4 else NUMERIC_FIELDS
+    required = MEASURED_FIELDS if profile["schema_version"] >= 4 else NUMERIC_FIELDS
     return {
         "profile": profile,
         "etag": digest(profile),

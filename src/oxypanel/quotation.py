@@ -21,7 +21,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, KeepTogether
 
-from . import verdict, workshop_profile
+from . import price_estimate, verdict, workshop_profile
 from .cutting_package import encoded
 from .model import InputError
 
@@ -175,20 +175,17 @@ def _attachments(files):
     return result
 
 
-def build(report, profile, pieces, attachments, *, requester=None):
-    """Build JSON data without reading a live project, OS account or filesystem path.
+def _density(report):
+    """Density behind the reported masses, so material by the kg uses the same figure."""
+    for panel in report["panels"]:
+        metrics = panel["metrics"]
+        if metrics.get("metal_area_mm2"):
+            return metrics["mass_kg"] / (metrics["metal_area_mm2"] * report["settings"]["thickness_mm"] * 1e-9)
+    return report["settings"]["density_kg_m3"]
 
-    Requester is an optional explicitly declared identity, never inferred from a
-    reviewer, workshop name or operating-system account.
-    """
-    require_verdicts(report)
-    profile = workshop_profile.upgrade(profile)
-    if len(pieces) != len(report["panels"]) or {p["panel"] for p in pieces} != {p["index"] for p in report["panels"]}:
-        raise InputError("Panneaux du devis différents de l'analyse.", code="review_context")
-    measurements = {k: row["measurement"] for k, row in profile["rules"].items()}
-    formats = (measurements["sheet_formats"] or {}).get("formats", [])
-    finish = (measurements["finish"] or {}).get("finish")
-    finish = {"raw": "brut", "pre_weathered": "pré-patiné"}.get(finish)
+
+def measured(report, pieces):
+    """Per-panel measured quantities, without verdicts."""
     panels = []
     for piece in pieces:
         panel = next(p for p in report["panels"] if p["index"] == piece["panel"])
@@ -205,9 +202,42 @@ def build(report, profile, pieces, attachments, *, requester=None):
                 "total_closed_contours": metrics["closed_cut_contours"] * quantity,
                 "total_estimated_piercings": metrics["closed_cut_contours"] * quantity,
                 "estimates_status": "provisional",
-                "verdict": _qualified(panel["verdict"]),
             }
         )
+    return panels
+
+
+def estimate(report, profile, pieces):
+    """Indicative price from the measured request and the declared rates; never an offer."""
+    profile = workshop_profile.upgrade(profile)
+    panels = measured(report, pieces)
+    formats = (profile["rules"]["sheet_formats"]["measurement"] or {}).get("formats", [])
+    rule = profile["rules"]["pricing"]
+    return _portable(
+        price_estimate.build(
+            panels, _allocation(panels, formats), rule, report["settings"]["thickness_mm"], _density(report)
+        )
+    )
+
+
+def build(report, profile, pieces, attachments, *, requester=None):
+    """Build JSON data without reading a live project, OS account or filesystem path.
+
+    Requester is an optional explicitly declared identity, never inferred from a
+    reviewer, workshop name or operating-system account.
+    """
+    require_verdicts(report)
+    profile = workshop_profile.upgrade(profile)
+    if len(pieces) != len(report["panels"]) or {p["panel"] for p in pieces} != {p["index"] for p in report["panels"]}:
+        raise InputError("Panneaux du devis différents de l'analyse.", code="review_context")
+    measurements = {k: row["measurement"] for k, row in profile["rules"].items()}
+    formats = (measurements["sheet_formats"] or {}).get("formats", [])
+    finish = (measurements["finish"] or {}).get("finish")
+    finish = {"raw": "brut", "pre_weathered": "pré-patiné"}.get(finish)
+    panels = [
+        {**row, "verdict": _qualified(next(p for p in report["panels"] if p["index"] == row["panel"])["verdict"])}
+        for row in measured(report, pieces)
+    ]
     return {
         "schema_version": 1,
         "kind": "OxymaxQuotationRequest",
@@ -231,6 +261,7 @@ def build(report, profile, pieces, attachments, *, requester=None):
         },
         "estimates_note": PROVISIONAL + " Un amorçage estimé par contour fermé ; nombre réel choisi par la FAO.",
         "allocation": _allocation(panels, formats),
+        "price_estimate": estimate(report, profile, pieces),
         "verdict": verdict.combine([p["verdict"] for p in panels]),
         "dxf": {
             "unit": "mm",
@@ -296,6 +327,89 @@ def render(sheet, json_sha256):
         story.append(
             paragraph(f"{label} : {display(row['value'])} ({status}). Source : {row['source']} ; date : {row['date']}.")
         )
+
+    def money(value):
+        return UNSPECIFIED if value is None else format(value, ",.2f").replace(",", " ").replace(".", ",") + " €"
+
+    def amount(low, high):
+        if low is None:
+            return UNSPECIFIED
+        return money(low) if high == low else f"{money(low)} à {money(high)}" if high is not None else money(low)
+
+    def price(value):
+        heading("Estimation indicative - pas une offre")
+        story.append(paragraph(value["notice"]))
+        origin = "tarifs déclarés confirmés" if value["rates_status"] == "confirmed" else "tarifs à confirmer"
+        story.append(
+            paragraph(
+                f"Origine : {origin} ; devise {value['currency'] or UNSPECIFIED}, {value['taxes'] or UNSPECIFIED}. "
+                f"Source : {value['rates_source']} ; date : {value['rates_date']}."
+            )
+        )
+        m = value["measures"]
+        story.append(
+            paragraph(
+                f"Grandeurs : {m['quantity']} panneaux ; {display(m['cut_length_m'])} m de coupe ; "
+                f"{m['closed_contours']} contours, soit {m['minimum_piercings']} amorçages minimum ; "
+                f"masse nette {display(m['net_mass_kg'])} kg ; rectangles nominaux {display(m['nominal_area_m2'])} m² ; "
+                + (
+                    f"tôles allouées {display(m['sheet_area_m2'])} m² ({m['sheet_count']} tôles)."
+                    if m["sheet_area_m2"] is not None
+                    else f"tôles allouées {UNSPECIFIED}."
+                )
+            )
+        )
+        rows = [[paragraph(label) for label in ("Poste", "Quantité", "Tarif déclaré", "Montant")]]
+        for line in value["lines"]:
+            quantity = display(line["quantity"])
+            if line["high_quantity"] != line["quantity"]:
+                high = UNSPECIFIED if line["high_quantity"] is None else display(line["high_quantity"])
+                quantity = f"{quantity} à {high}"
+            rate = UNSPECIFIED if line["rate"] is None else f"{display(line['rate'])} {line['rate_unit']}"
+            rows.append(
+                [
+                    paragraph(v)
+                    for v in (line["label"], f"{quantity} {line['unit']}", rate, amount(line["low"], line["high"]))
+                ]
+            )
+        table = Table(rows, colWidths=[44 * mm, 44 * mm, 44 * mm, 42 * mm], repeatRows=1, hAlign="LEFT")
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e9edef")),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#a3acb0")),
+                ]
+            )
+        )
+        story.append(table)
+        total = value["total"]
+        story.append(
+            paragraph(
+                f"Total indicatif : {amount(total['low'], total['high'])} {value['taxes']} ; "
+                f"par panneau : {amount(total['per_panel_low'], total['per_panel_high'])}."
+                if total
+                else f"Total indicatif : {UNSPECIFIED}."
+            )
+        )
+        if value["missing"]:
+            story.append(paragraph("Tarifs à demander à l'atelier : " + " ; ".join(value["missing"]) + "."))
+        for note in value["assumptions"][1:]:
+            story.append(paragraph(note))
+        for row in value["comparisons"]:
+            total = row["total"]
+            story.append(
+                paragraph(
+                    f"Comparaison à {display(row['thickness_mm'])} mm : "
+                    + (
+                        f"{amount(total['low'], total['high'])} {value['taxes']}."
+                        if total
+                        else f"{UNSPECIFIED} ({len(row['missing'])} tarif(s) manquant(s))."
+                    )
+                )
+            )
+        if value["comparisons"]:
+            story.append(paragraph(value["comparison_note"]))
 
     story.append(paragraph(f"Demandeur : {sheet['requester']}"))
     story.append(paragraph(f"Atelier : {sheet['workshop']}"))
@@ -363,6 +477,7 @@ def render(sheet, json_sha256):
                 f"Total {display(fmt['width_mm'])} x {display(fmt['height_mm'])} mm : {row['panel_count']} panneaux sur {row['sheet_count']} tôles ; chute provisoire {display(row['scrap_percent'])} %."
             )
         )
+    price(sheet["price_estimate"])
     heading("Verdict du projet et sources")
 
     def criteria(value):

@@ -29,6 +29,14 @@ V4_MEASUREMENTS = {
         "direction": "outer_ccw_inner_cw",
     },
     "finish": {"finish": "raw"},
+    "pricing": {
+        "currency": "EUR",
+        "taxes": "HT",
+        "setup_fee": 50,
+        "rates": [
+            {"thickness_mm": 3, "material_basis": "kg", "material_price": 2, "cut_per_m": 1.5, "piercing": 0.2}
+        ],
+    },
 }
 
 
@@ -57,16 +65,16 @@ def test_a_v3_profile_opens_unchanged_and_upgrades_without_loss(project):
     assert workshop.load(project) == saved and saved["profile"]["schema_version"] == 3
     assert len(saved["fields"]) == 10
     upgraded = workshop.upgrade(saved["profile"])
-    assert upgraded["schema_version"] == 4 and upgraded["revision"] == saved["profile"]["revision"]
+    assert upgraded["schema_version"] == 5 and upgraded["revision"] == saved["profile"]["revision"]
     assert {k: upgraded["rules"][k] for k in workshop.FIELDS} == saved["profile"]["rules"]
     assert all(
         upgraded["rules"][k]["measurement"] is None and upgraded["rules"][k]["status"] == "provisional"
-        for k in workshop.V4_FIELDS
+        for k in {**workshop.V4_FIELDS, **workshop.PRICING_FIELDS}
     )
     stored = workshop.save(project, saved["etag"], upgraded)
-    assert stored["profile"]["schema_version"] == 4 and len(stored["fields"]) == 16
+    assert stored["profile"]["schema_version"] == 5 and len(stored["fields"]) == 17
     assert stored["confirmed_count"] == 10 and stored["status"] == "provisional"
-    assert set(stored["missing"]) == set(workshop.V4_FIELDS)
+    assert set(stored["missing"]) == set(workshop.V4_FIELDS) | {"pricing"}
     assert workshop.load(project) == stored
     # The journal still reads the project after a schema 4 profile.
     assert journal_recovery.describe(project) is None or isinstance(journal_recovery.describe(project), dict)
@@ -80,7 +88,7 @@ def test_a_v2_upgrade_reopens_measured_confirmations():
 
 def test_a_complete_v4_profile_is_confirmed(project):
     saved = workshop.save(project, workshop.load(project)["etag"], complete_v4())
-    assert saved["status"] == "confirmed" and saved["confirmed_count"] == 16 and saved["missing"] == []
+    assert saved["status"] == "confirmed" and saved["confirmed_count"] == 17 and saved["missing"] == []
 
 
 @pytest.mark.parametrize(
