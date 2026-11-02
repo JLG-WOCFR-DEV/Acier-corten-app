@@ -96,3 +96,8 @@ Les teintes du §2 sont des estimations. Pour qu'elles décrivent les tôles d'O
 ## 5. Ordre recommandé
 
 **M1 → M3 → M2 → M4 → M5.** M1 et M3 donnent à eux seuls la réponse à « à quoi ressemblera mon Corten dans 3 mois ? ». M6 seulement si nécessaire, après les captures.
+
+## 6. Avancement
+
+- **25 octobre** : M1 et M3 livrés ([compte rendu](../verification/materials-2026-10-25/README.md)).
+- **1er novembre** : à la demande d'un rendu quasi photoréaliste, M6 est fait en premier plan et non en couche de détail : scans CC0 composés sous les masques de M1, HDRI photographiés en studio et au jardin (une partie de M4), répétition de tuile cassée dans le shader (une partie de M5) ([compte rendu](../verification/materials-2026-11-01/README.md)). Reste de M5 : composer dans un Web Worker (0,3 s sur le fil principal aujourd'hui).

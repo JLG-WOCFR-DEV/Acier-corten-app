@@ -25,10 +25,16 @@ import {fileURLToPath} from 'node:url';
 // view3d/presentation, which only the 3D view imports: the bending view opened from the project dialogs no longer
 // loads them. metalRendering keeps the shared materials and studio light and goes from 20 to 18 KiB (16.9 KiB);
 // Plate3D takes the set and goes from 48 to 56 KiB (54.0 KiB). The total budget is unchanged.
+// 1 November: the finishes are built from photographed CC0 scans (public/materials). metalRendering gains the
+// shader that breaks the tile repetition, the edge maps re-tinted from the scanned rust and the swap to the scanned
+// maps: 16.9 → 19.6 KiB, budget 18 → 20. Composing the scans and loading the HDR environments (with three's HDR
+// loader) live in lazy chunks, `scans` and `environments`. The loader still needs core classes three had tree-shaken
+// (DataTextureLoader, half-float utilities): three goes from 602.3 to 609.3 KiB, budget 605 → 610. The total
+// budget is unchanged.
 const budgets = [
   ['main', 530],
-  ['three', 605],
-  ['metalRendering', 18],
+  ['three', 610],
+  ['metalRendering', 20],
   ['vendor', 500],
   ['WorkshopBending', 70],
   ['Plate3D', 56],

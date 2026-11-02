@@ -7,6 +7,7 @@ import {
   type MaterialAppearance,
   type MaterialPreset,
 } from './materialAppearance.ts';
+import { weatheringField } from './view3d/weathering.ts';
 import {
   clamp01,
   dataTexture as texture,
@@ -15,7 +16,6 @@ import {
   mixRgb,
   noise,
   normalBytes,
-  smoothstep,
   writeRgb,
   type Rgb,
 } from './view3d/procedural.ts';
@@ -24,27 +24,9 @@ import {
 const RUST: readonly Rgb[] = [hexRgb('#693204'), hexRgb('#562b0f'), hexRgb('#2b0f05')];
 const rustTone = (age: number) =>
   age < 0.5 ? mixRgb(RUST[0], RUST[1], age * 2) : mixRgb(RUST[1], RUST[2], (age - 0.5) * 2);
-// The patch field is concentrated around 0.5. Thresholds follow its deciles (measured on a 256 px tile),
-// so `rust` is the share of the face covered.
-const PATCH_DECILES = [0, 0.355, 0.398, 0.429, 0.455, 0.48, 0.505, 0.531, 0.561, 0.601, 1];
-function rustCover(rust: number, patches: number) {
-  if (rust <= 0) return 0;
-  if (rust >= 1) return 1;
-  const k = (1 - rust) * (PATCH_DECILES.length - 1),
-    i = Math.floor(k),
-    threshold = mix(PATCH_DECILES[i], PATCH_DECILES[i + 1], k - i);
-  return smoothstep(threshold - 0.05, threshold + 0.05, patches);
-}
 function weathering(preset: MaterialPreset, exposure: CortenExposure, u: number, v: number) {
-  const stage = cortenExposure(exposure),
-    patches = noise(u, v, 3) * 0.5 + noise(u, v, 7) * 0.3 + noise(u, v, 17) * 0.2,
-    mid = noise(u, v, 29) * 0.6 + noise(u, v, 61) * 0.4,
-    fine = noise(u, v, 97),
-    // Few rows along v (the panel's vertical): run-off streaks follow gravity.
-    streak = smoothstep(0.58, 0.78, noise(u, v, 96, 3)) * stage.streaks;
+  const { patches, mid, fine, streak, rust, age } = weatheringField(exposure, u, v);
   const mill = mixRgb(hexRgb(preset.colors[0]), hexRgb(preset.colors[1]), patches * 0.7 + fine * 0.3),
-    rust = rustCover(stage.rust, patches * 0.55 + mid * 0.45),
-    age = clamp01(stage.age + (mid - 0.5) * 0.28 - streak * 0.15),
     tone = 0.82 + 0.32 * fine;
   const oxide = mixRgb(
     rustTone(age).map((c) => c * tone) as Rgb,
@@ -91,7 +73,8 @@ export function surfaceSample(
 }
 /** Edge texture period: u runs along the cut, v through the thickness. */
 export const EDGE_TILE_MM = 8;
-export function edgeSample(id: string, u: number, v: number, exposure: CortenExposure = '1y') {
+/** `oxide`: mean colour of the face's rust, when it comes from scans, so the edges rust in the same tone. */
+export function edgeSample(id: string, u: number, v: number, exposure: CortenExposure = '1y', oxide?: Rgb | null) {
   const preset = materialPreset(id),
     // Laser striations cross the thickness: they vary along the cut only.
     striation = noise(u, v, 16, 1) * 0.7 + noise(u, v, 47, 1) * 0.3,
@@ -115,8 +98,8 @@ export function edgeSample(id: string, u: number, v: number, exposure: CortenExp
     // Sharp cut edges rust ahead of the face; the oxide is a little darker there.
     const stage = cortenExposure(exposure);
     rust = stage.rust > 0 ? clamp01(stage.rust * 1.5 + (grain - 0.5) * 0.4) : 0;
-    const oxide = rustTone(Math.min(1, stage.age + 0.1)).map((c) => c * (0.78 + striation * 0.18)) as Rgb;
-    rgb = mixRgb(rgb, oxide, rust);
+    const tone = oxide ? (oxide.map((c) => c * 0.85) as Rgb) : rustTone(Math.min(1, stage.age + 0.1));
+    rgb = mixRgb(rgb, tone.map((c) => c * (0.78 + striation * 0.18)) as Rgb, rust);
     metalness = mix(metalness, 0.02, rust);
     roughness = mix(roughness, 0.85, rust);
   }
@@ -145,6 +128,27 @@ float macroNoise(vec2 p) {
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(macroHash(i), macroHash(i + vec2(1, 0)), f.x), mix(macroHash(i + vec2(0, 1)), macroHash(i + 1.0), f.x), f.y);
 }`;
+// Tile repetition: each lookup blends two copies of the tile shifted by offsets that change over a slow noise
+// (Quilez, "texture repetition", technique 3). Colour, roughness, metalness and normals share the offsets, so the
+// layers stay registered. textureGrad keeps the mip level of the unshifted coordinates across offset changes.
+const NO_TILE_GLSL = `vec2 noTileA, noTileB, noTileDx, noTileDy;
+float noTileBlend;
+void noTileSetup(vec2 uv) {
+  float l = macroNoise(uv * 1.1) * 5.0, i = floor(l);
+  noTileA = sin(vec2(3.0, 7.0) * i);
+  noTileB = sin(vec2(3.0, 7.0) * (i + 1.0));
+  noTileBlend = smoothstep(0.35, 0.65, fract(l));
+  noTileDx = dFdx(uv);
+  noTileDy = dFdy(uv);
+}
+vec4 noTile(sampler2D map, vec2 uv) {
+  return mix(textureGrad(map, uv + noTileA, noTileDx, noTileDy), textureGrad(map, uv + noTileB, noTileDx, noTileDy), noTileBlend);
+}`;
+const noTileChunk = (chunk: string, map: string, uv: string) =>
+  THREE.ShaderChunk[chunk as keyof typeof THREE.ShaderChunk].replaceAll(
+    `texture2D( ${map}, ${uv} )`,
+    `noTile( ${map}, ${uv} )`,
+  );
 /** Non-repeating, low-frequency variation in millimetres on top of the tiled maps: a 3 m panel no longer shows
  * the tile period. Mean preserving, so the measured average tints do not move. */
 function applyMacroVariation(face: THREE.MeshPhysicalMaterial, preset: MaterialPreset) {
@@ -155,10 +159,11 @@ function applyMacroVariation(face: THREE.MeshPhysicalMaterial, preset: MaterialP
     shader.uniforms.macroAmount = { value: amount };
     shader.uniforms.macroHue = { value: hue };
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${MACRO_GLSL}`)
+      .replace('#include <common>', `#include <common>\n${MACRO_GLSL}\n${NO_TILE_GLSL}`)
       .replace(
         '#include <map_fragment>',
-        `#include <map_fragment>
+        `noTileSetup(vMapUv);
+${noTileChunk('map_fragment', 'map', 'vMapUv')}
 vec2 macroMm = vMapUv * macroTile;
 float macroField = macroNoise(macroMm / 170.0) * 0.5 + macroNoise(macroMm / 460.0 + 7.3) * 0.33 + macroNoise(macroMm / 1300.0 + 3.1) * 0.17;
 float macroTint = macroNoise(macroMm / 640.0 + 11.7);
@@ -168,16 +173,41 @@ diffuseColor.rgb *= 1.0 + vec3(0.5, -0.3, -0.8) * (macroTint - 0.5) * 2.0 * macr
       )
       .replace(
         '#include <roughnessmap_fragment>',
-        `#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor * (1.0 - (macroField - 0.5) * macroAmount * 0.5), 0.03, 1.0);`,
-      );
+        `${noTileChunk('roughnessmap_fragment', 'roughnessMap', 'vRoughnessMapUv')}
+roughnessFactor = clamp(roughnessFactor * (1.0 - (macroField - 0.5) * macroAmount * 0.5), 0.03, 1.0);`,
+      )
+      .replace(
+        '#include <metalnessmap_fragment>',
+        noTileChunk('metalnessmap_fragment', 'metalnessMap', 'vMetalnessMapUv'),
+      )
+      .replace('#include <normal_fragment_maps>', noTileChunk('normal_fragment_maps', 'normalMap', 'vNormalMapUv'));
   };
-  face.customProgramCacheKey = () => `macro-${amount}-${hue}`;
+  face.customProgramCacheKey = () => `macro-notile-${amount}-${hue}`;
 }
+function edgeMaps(preset: MaterialPreset, appearance: MaterialAppearance, size: number, oxide?: Rgb | null) {
+  const color = new Uint8Array(size * size * 4),
+    orm = new Uint8Array(color.length);
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const sample = edgeSample(preset.id, x / size, y / size, appearance.exposure, oxide),
+        offset = (y * size + x) * 4;
+      writeRgb(color, offset, sample.rgb);
+      writeOrm(orm, offset, sample.roughness, sample.metalness);
+    }
+  const maps = { edgeColor: texture(color, size, true), edgeOrm: texture(orm, size) };
+  // Edges share the face UVs (millimetres / tileMm); their maps repeat every EDGE_TILE_MM.
+  for (const map of Object.values(maps)) map.repeat.setScalar(preset.tileMm / EDGE_TILE_MM);
+  return maps;
+}
+/** Normal strength of the scanned layers: their relief is photographed, not tuned. */
+const SCAN_RELIEF = 1;
 export function createMetalMaterials(
   appearance: MaterialAppearance,
   clipPlane: THREE.Plane,
   maxAnisotropy = 1,
   size = 256,
+  /** Called once the photographic maps replace the procedural ones, to draw them. */
+  onScans?: () => void,
 ) {
   if (!Number.isInteger(size) || size < 8 || size > 512) throw Error('Résolution de texture invalide.');
   const preset = materialPreset(appearance.preset),
@@ -192,26 +222,14 @@ export function createMetalMaterials(
       writeOrm(orm, offset, sample.roughness, sample.metalness);
       heights[y * size + x] = sample.height;
     }
-  const edgeSize = Math.min(64, size),
-    edgeColor = new Uint8Array(edgeSize * edgeSize * 4),
-    edgeOrm = new Uint8Array(edgeColor.length);
-  for (let y = 0; y < edgeSize; y++)
-    for (let x = 0; x < edgeSize; x++) {
-      const sample = edgeSample(preset.id, x / edgeSize, y / edgeSize, appearance.exposure),
-        offset = (y * edgeSize + x) * 4;
-      writeRgb(edgeColor, offset, sample.rgb);
-      writeOrm(edgeOrm, offset, sample.roughness, sample.metalness);
-    }
+  const edgeSize = Math.min(64, size);
   const maps = {
     color: texture(color, size, true),
     orm: texture(orm, size),
     normal: texture(normalBytes(heights, size), size),
-    edgeColor: texture(edgeColor, edgeSize, true),
-    edgeOrm: texture(edgeOrm, edgeSize),
+    ...edgeMaps(preset, appearance, edgeSize),
   };
   for (const map of Object.values(maps)) map.anisotropy = Math.min(4, maxAnisotropy);
-  // Edges share the face UVs (millimetres / tileMm); their maps repeat every EDGE_TILE_MM.
-  for (const map of [maps.edgeColor, maps.edgeOrm]) map.repeat.setScalar(preset.tileMm / EDGE_TILE_MM);
   const face = new THREE.MeshPhysicalMaterial({
     color: '#ffffff',
     map: maps.color,
@@ -237,12 +255,52 @@ export function createMetalMaterials(
     side: THREE.DoubleSide,
     clippingPlanes: [clipPlane],
   });
+  let disposed = false;
+  // The procedural maps draw at once, and stay when the scans cannot load (tests, missing files). The scan
+  // code loads on demand: the bending view and the first frame do not wait for it.
+  const scanned: Promise<boolean> =
+    typeof document !== 'undefined'
+      ? import('./view3d/scans.ts')
+          .then(async ({ composeScanned, loadScanLayers, scanLayersFor }) => {
+            const layers = scanLayersFor(preset.id);
+            if (!layers.length || disposed) return false;
+            const loaded = await loadScanLayers(layers);
+            if (disposed) return false;
+            const out = composeScanned(appearance, loaded),
+              edges = edgeMaps(preset, appearance, edgeSize, out.oxideRgb),
+              next = {
+                color: texture(out.color, out.size, true),
+                orm: texture(out.orm, out.size),
+                normal: texture(out.normal, out.size),
+                ...edges,
+              };
+            for (const map of [next.color, next.orm, next.normal]) map.anisotropy = Math.min(8, maxAnisotropy);
+            for (const map of [next.edgeColor, next.edgeOrm]) map.anisotropy = Math.min(4, maxAnisotropy);
+            Object.values(maps).forEach((map) => map.dispose());
+            Object.assign(maps, next);
+            face.map = maps.color;
+            face.roughnessMap = face.metalnessMap = maps.orm;
+            face.normalMap = maps.normal;
+            face.normalScale.setScalar(SCAN_RELIEF);
+            edge.map = maps.edgeColor;
+            edge.roughnessMap = edge.metalnessMap = maps.edgeOrm;
+            onScans?.();
+            return true;
+          })
+          .catch((error) => {
+            console.warn('Textures photographiques indisponibles, rendu calculé conservé.', error);
+            return false;
+          })
+      : Promise.resolve(false);
   return {
     face,
     edge,
     maps,
     tileMm: preset.tileMm,
+    /** Resolves true once the photographic maps are shown. */
+    scanned,
     dispose: () => {
+      disposed = true;
       face.dispose();
       edge.dispose();
       Object.values(maps).forEach((map) => map.dispose());
@@ -287,16 +345,32 @@ export function physicalUVs(geometry: THREE.BufferGeometry, tileMm: number): THR
   geometry.setAttribute('tangent', new THREE.BufferAttribute(tangents, 4));
   return geometry;
 }
-export function createStudioEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
+/** The studio's reflected environment: a computed room at once, then the photographed softbox studio. Garden
+ * scenes restore `scene.userData.studioEnvironment` when they leave, whichever of the two it is by then. */
+export function createStudioEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Scene, onChange?: () => void) {
   const room = new RoomEnvironment(),
     generator = new THREE.PMREMGenerator(renderer),
     target = generator.fromScene(room, 0.04);
   scene.environment = target.texture;
   scene.environmentIntensity = 0.8;
+  scene.userData.studioEnvironment = target.texture;
   room.dispose();
   generator.dispose();
+  let disposed = false;
+  if (typeof document !== 'undefined')
+    import('./view3d/environments.ts')
+      .then(({ hdrEnvironment }) => hdrEnvironment(renderer, 'studio'))
+      .then((studio) => {
+        if (disposed) return;
+        if (scene.environment === target.texture) scene.environment = studio.texture;
+        scene.userData.studioEnvironment = studio.texture;
+        onChange?.();
+      })
+      .catch((error) => console.warn('Environnement photographique indisponible, studio calculé conservé.', error));
   return () => {
+    disposed = true;
     scene.environment = null;
+    delete scene.userData.studioEnvironment;
     target.dispose();
   };
 }

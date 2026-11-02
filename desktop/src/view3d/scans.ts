@@ -1,0 +1,338 @@
+import { cortenExposure, materialPreset, type MaterialAppearance } from '../materialAppearance.ts';
+import { clamp01, hexRgb, mix, smoothstep, type Rgb } from './procedural.ts';
+import { readMaterialAsset } from '../services/materialAssets.ts';
+import { rustCover, weatheringField } from './weathering.ts';
+
+/** Photographic layers built by scripts/build_material_textures.py from CC0 scans (public/materials/SOURCES.md). */
+export type LayerName = 'millscale' | 'flashrust' | 'rust' | 'patina' | 'brushed';
+/** Decoded RGBA pixels: colour and normals at `size`, height/roughness/metalness at `dataSize`. */
+export type RawLayer = {
+  size: number;
+  color: Uint8Array | Uint8ClampedArray;
+  normal: Uint8Array | Uint8ClampedArray;
+  dataSize: number;
+  data: Uint8Array | Uint8ClampedArray;
+};
+/** A layer resampled to its colour size, with its height centred and scaled to unit spread. */
+export type ScanLayer = RawLayer & {
+  height: Float32Array;
+  roughness: Uint8Array;
+  metalness: Uint8Array;
+  meanRgb: Rgb;
+  meanRoughness: number;
+};
+
+/** Which scans a finish is built from; finishes without scans stay procedural (zinc spangle, paint, polish). */
+export function scanLayersFor(presetId: string): LayerName[] {
+  const preset = materialPreset(presetId);
+  if (preset.finish === 'weathering') return ['millscale', 'flashrust', 'rust', 'patina'];
+  if (preset.id === 'steel-raw') return ['millscale'];
+  if (preset.finish === 'brushed') return ['brushed'];
+  return [];
+}
+
+/** Bilinear, periodic resampling of the data map to the colour size, and the height's statistics. */
+export function prepareLayer(raw: RawLayer): ScanLayer {
+  const { size, dataSize, data } = raw,
+    count = size * size,
+    height = new Float32Array(count),
+    roughness = new Uint8Array(count),
+    metalness = new Uint8Array(count),
+    scale = dataSize / size;
+  for (let y = 0; y < size; y++) {
+    const fy = (y + 0.5) * scale - 0.5,
+      y0 = Math.floor(fy),
+      ty = fy - y0,
+      r0 = ((y0 + dataSize) % dataSize) * dataSize,
+      r1 = ((y0 + 1) % dataSize) * dataSize;
+    for (let x = 0; x < size; x++) {
+      const fx = (x + 0.5) * scale - 0.5,
+        x0 = Math.floor(fx),
+        tx = fx - x0,
+        c0 = (x0 + dataSize) % dataSize,
+        c1 = (x0 + 1) % dataSize,
+        i = y * size + x;
+      const at = (channel: number) =>
+        (data[(r0 + c0) * 4 + channel] * (1 - tx) + data[(r0 + c1) * 4 + channel] * tx) * (1 - ty) +
+        (data[(r1 + c0) * 4 + channel] * (1 - tx) + data[(r1 + c1) * 4 + channel] * tx) * ty;
+      height[i] = at(0) / 255;
+      roughness[i] = Math.round(at(1));
+      metalness[i] = Math.round(at(2));
+    }
+  }
+  let mean = 0,
+    spread = 0,
+    rough = 0;
+  const rgb: Rgb = [0, 0, 0];
+  for (let i = 0; i < count; i++) {
+    mean += height[i];
+    rough += roughness[i];
+    for (let c = 0; c < 3; c++) rgb[c] += raw.color[i * 4 + c];
+  }
+  mean /= count;
+  for (let i = 0; i < count; i++) spread += (height[i] - mean) ** 2;
+  spread = Math.sqrt(spread / count) || 1;
+  for (let i = 0; i < count; i++) height[i] = (height[i] - mean) / spread;
+  return {
+    ...raw,
+    height,
+    roughness,
+    metalness,
+    meanRgb: rgb.map((c) => c / count / 255) as Rgb,
+    meanRoughness: rough / count / 255,
+  };
+}
+
+/** Weathering fields on a coarse periodic grid: they are smooth, and sampling them per pixel is costly. */
+function fieldGrid(appearance: MaterialAppearance, grid: number) {
+  const values = {
+    value: new Float32Array(grid * grid),
+    age: new Float32Array(grid * grid),
+    streak: new Float32Array(grid * grid),
+  };
+  for (let y = 0; y < grid; y++)
+    for (let x = 0; x < grid; x++) {
+      const f = weatheringField(appearance.exposure, x / grid, y / grid),
+        i = y * grid + x;
+      values.value[i] = f.value;
+      values.age[i] = f.age;
+      values.streak[i] = f.streak;
+    }
+  const sample = (field: Float32Array, u: number, v: number) => {
+    const fx = u * grid,
+      fy = v * grid,
+      x0 = Math.floor(fx),
+      y0 = Math.floor(fy),
+      tx = fx - x0,
+      ty = fy - y0,
+      x1 = (x0 + 1) % grid,
+      y1 = (y0 + 1) % grid;
+    return (
+      (field[y0 * grid + x0] * (1 - tx) + field[y0 * grid + x1] * tx) * (1 - ty) +
+      (field[y1 * grid + x0] * (1 - tx) + field[y1 * grid + x1] * tx) * ty
+    );
+  };
+  return { ...values, sample };
+}
+
+const MILL_METALNESS = 0.55,
+  MILL_TINT = [1.04, 1.1, 1.2];
+export type ScannedMaps = {
+  size: number;
+  color: Uint8Array;
+  orm: Uint8Array;
+  normal: Uint8Array;
+  /** Mean colour of the rusted area, for the edges; null without rust. */
+  oxideRgb: Rgb | null;
+};
+
+/** Composes a finish from its scanned layers. Corten: mill scale, then rust that spreads over it with the
+ * exposure's coverage and ages from fresh orange through a coarse brown to the violet-brown patina.
+ * About a million pixels: the loops avoid per-pixel allocations, and the clamped arrays round and clamp. */
+export function composeScanned(
+  appearance: MaterialAppearance,
+  layers: Partial<Record<LayerName, ScanLayer>>,
+): ScannedMaps {
+  const preset = materialPreset(appearance.preset),
+    names = scanLayersFor(preset.id),
+    first = layers[names[0]];
+  if (!first || names.some((name) => layers[name]?.size !== first.size))
+    throw Error('Couches photographiques manquantes ou de tailles différentes.');
+  const size = first.size,
+    count = size * size,
+    color = new Uint8ClampedArray(count * 4),
+    orm = new Uint8ClampedArray(count * 4),
+    normal = new Uint8ClampedArray(count * 4);
+  const put = (
+    i: number,
+    r: number,
+    g: number,
+    b: number,
+    roughness: number,
+    metalness: number,
+    nx: number,
+    ny: number,
+    nz: number,
+  ) => {
+    const o = i * 4,
+      length = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+    color[o] = r;
+    color[o + 1] = g;
+    color[o + 2] = b;
+    color[o + 3] = 255;
+    orm[o] = 255;
+    orm[o + 1] = roughness * 255;
+    orm[o + 2] = metalness * 255;
+    orm[o + 3] = 255;
+    normal[o] = (nx / length) * 127.5 + 127.5;
+    normal[o + 1] = (ny / length) * 127.5 + 127.5;
+    normal[o + 2] = (nz / length) * 127.5 + 127.5;
+    normal[o + 3] = 255;
+  };
+  const bytes = (oxideRgb: Rgb | null): ScannedMaps => ({
+    size,
+    color: new Uint8Array(color.buffer),
+    orm: new Uint8Array(orm.buffer),
+    normal: new Uint8Array(normal.buffer),
+    oxideRgb,
+  });
+  if (preset.finish === 'brushed') {
+    // The scan's brushing runs along x; a vertical grain transposes it, and the normals' x and y with it.
+    const layer = first,
+      vertical = appearance.grain === 'vertical',
+      target = [hexRgb(preset.colors[0]), hexRgb(preset.colors[1])],
+      gain = [0, 1, 2].map((c) => (target[0][c] + target[1][c]) / 2 / layer.meanRgb[c]);
+    for (let y = 0; y < size; y++)
+      for (let x = 0; x < size; x++) {
+        const i = y * size + x,
+          s = vertical ? x * size + y : i,
+          o = s * 4,
+          nx = layer.normal[o] / 127.5 - 1,
+          ny = layer.normal[o + 1] / 127.5 - 1;
+        put(
+          i,
+          layer.color[o] * gain[0],
+          layer.color[o + 1] * gain[1],
+          layer.color[o + 2] * gain[2],
+          clamp01(preset.roughness + (layer.roughness[s] / 255 - layer.meanRoughness) * 1.5),
+          1,
+          vertical ? ny : nx,
+          vertical ? nx : ny,
+          layer.normal[o + 2] / 127.5 - 1,
+        );
+      }
+    return bytes(null);
+  }
+  if (preset.finish !== 'weathering') {
+    // Raw steel: the mill scale scan as it is.
+    for (let i = 0; i < count; i++) {
+      const o = i * 4;
+      put(
+        i,
+        first.color[o],
+        first.color[o + 1],
+        first.color[o + 2],
+        first.roughness[i] / 255,
+        first.metalness[i] / 255,
+        first.normal[o] / 127.5 - 1,
+        first.normal[o + 1] / 127.5 - 1,
+        first.normal[o + 2] / 127.5 - 1,
+      );
+    }
+    return bytes(null);
+  }
+  const mill = layers.millscale!,
+    // Mill scale is an oxide, not bare metal: the scan's dark grey takes a slight blue cast and keeps part of
+    // its metallic sheen.
+    [gr, gg, gb] = MILL_TINT,
+    ramp = [layers.flashrust!, layers.rust!, layers.patina!],
+    stage = cortenExposure(appearance.exposure),
+    field = fieldGrid(appearance, 256),
+    thicken = smoothstep(0.1, 0.45, stage.age),
+    spreading = stage.rust > 0 && stage.rust < 1;
+  let oxideR = 0,
+    oxideG = 0,
+    oxideB = 0,
+    oxideWeight = 0;
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const i = y * size + x,
+        o = i * 4,
+        u = x / size,
+        v = y / size,
+        age = field.sample(field.age, u, v),
+        streak = field.sample(field.streak, u, v);
+      // The threshold is applied per pixel on the coarse field plus the photographed grain: patch borders are
+      // sharp and follow the scans instead of the grid. The grain is zero-mean, so the covered share holds.
+      const grain = (ramp[0].height[i] * 0.6 + mill.height[i] * 0.4) * 0.022,
+        value = field.sample(field.value, u, v) + grain,
+        // Young rust is a thin bloom: translucent at the patch borders, opaque only in its core. It thickens
+        // with age and is opaque from six months on.
+        bloom = 0.45 + 0.55 * rustCover(stage.rust * 0.75, value, 0.06),
+        patch = rustCover(stage.rust, value, 0.02) * mix(bloom, 1, thicken),
+        // Scattered pits on the mill scale between patches: the photographed grain's highest points rust first,
+        // more of them as the exposure goes on.
+        pits = spreading
+          ? smoothstep(2.1 - stage.rust * 1.8, 2.4 - stage.rust * 1.8, ramp[0].height[i] + mill.height[i] * 0.5) * 0.85
+          : 0,
+        rust = Math.max(patch, pits),
+        bare = 1 - rust;
+      // Fresh orange → coarse brown → violet-brown patina; the higher grain changes first.
+      const a = ramp[age < 0.5 ? 0 : 1],
+        b = ramp[age < 0.5 ? 1 : 2];
+      let t = age < 0.5 ? age * 2 : (age - 0.5) * 2;
+      t = smoothstep(0, 1, clamp01(t + (b.height[i] - a.height[i]) * 0.12 * Math.min(t, 1 - t) * 4));
+      const s = 1 - t,
+        // Run-off: lighter orange streaks on young rust, darker ones on the patina.
+        runoff = (1 + streak * 0.5 * (age < 0.4 ? 0.18 : -0.3)) * rust;
+      const r = mill.color[o] * gr * bare + (a.color[o] * s + b.color[o] * t) * runoff,
+        g = mill.color[o + 1] * gg * bare + (a.color[o + 1] * s + b.color[o + 1] * t) * runoff,
+        bl = mill.color[o + 2] * gb * bare + (a.color[o + 2] * s + b.color[o + 2] * t) * runoff;
+      const normalOf = (c: number) =>
+        (mill.normal[o + c] / 127.5 - 1) * bare + ((a.normal[o + c] * s + b.normal[o + c] * t) / 127.5 - 1) * rust;
+      put(
+        i,
+        r,
+        g,
+        bl,
+        (mill.roughness[i] * bare + (a.roughness[i] * s + b.roughness[i] * t) * rust) / 255,
+        (mill.metalness[i] * MILL_METALNESS * bare + (a.metalness[i] * s + b.metalness[i] * t) * rust) / 255,
+        normalOf(0),
+        normalOf(1),
+        normalOf(2),
+      );
+      if (rust > 0.5) {
+        oxideR += r;
+        oxideG += g;
+        oxideB += bl;
+        oxideWeight++;
+      }
+    }
+  return bytes(
+    oxideWeight ? [oxideR / oxideWeight / 255, oxideG / oxideWeight / 255, oxideB / oxideWeight / 255] : null,
+  );
+}
+
+async function pixels(file: string) {
+  // Data maps are linear: no colour management between the file and the bytes.
+  const bitmap = await createImageBitmap(new Blob([await readMaterialAsset(file)]), {
+    colorSpaceConversion: 'none',
+    premultiplyAlpha: 'none',
+  });
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) throw Error('Canevas 2D indisponible.');
+  context.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  return { size: canvas.width, data: context.getImageData(0, 0, canvas.width, canvas.height).data };
+}
+const loaded = new Map<LayerName, Promise<ScanLayer>>();
+/** Decodes the named layers once per session; a failed layer is retried on the next request. */
+export async function loadScanLayers(names: LayerName[]) {
+  const entries = await Promise.all(
+    names.map(async (name) => {
+      let layer = loaded.get(name);
+      if (!layer) {
+        layer = Promise.all([
+          pixels(`${name}-color.webp`),
+          pixels(`${name}-normal.jpg`),
+          pixels(`${name}-hrm.jpg`),
+        ]).then(([color, normal, data]) =>
+          prepareLayer({
+            size: color.size,
+            color: color.data,
+            normal: normal.data,
+            dataSize: data.size,
+            data: data.data,
+          }),
+        );
+        loaded.set(name, layer);
+        layer.catch(() => loaded.delete(name));
+      }
+      return [name, await layer] as const;
+    }),
+  );
+  return Object.fromEntries(entries) as Partial<Record<LayerName, ScanLayer>>;
+}

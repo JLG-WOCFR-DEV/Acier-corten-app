@@ -245,7 +245,8 @@ export default function Plate3D({
       recordDebug('graphics', 'Rendu WebGL 2');
     }
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    // Neutral keeps the hues of the photographed finishes; ACES pushed rust towards pink.
+    renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -265,10 +266,16 @@ export default function Plate3D({
     const controls = new OrbitControls(viewCamera, renderer.domElement);
     controls.enableDamping = false;
     const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e6);
-    const materials = createMetalMaterials(appearanceRef.current, clipPlane, renderer.capabilities.getMaxAnisotropy());
+    const materials = createMetalMaterials(
+      appearanceRef.current,
+      clipPlane,
+      renderer.capabilities.getMaxAnisotropy(),
+      undefined,
+      () => gfx.current?.render?.(),
+    );
     const metal = materials.face,
       edgeMetal = materials.edge;
-    const disposeEnvironment = createStudioEnvironment(renderer, scene);
+    const disposeEnvironment = createStudioEnvironment(renderer, scene, () => gfx.current?.render?.());
     const stressField = createFieldMaterial(clipPlane),
       mapMaterial = stressField.material;
     const referenceMaterial = new THREE.MeshBasicMaterial({
@@ -604,6 +611,8 @@ export default function Plate3D({
         appearance,
         state.clipPlane,
         state.renderer.capabilities.getMaxAnisotropy(),
+        undefined,
+        () => state.render(),
       );
       state.metal = state.materials.face;
       state.edgeMetal = state.materials.edge;
@@ -621,6 +630,7 @@ export default function Plate3D({
         current.data.thickness_mm,
         !!current.garden,
         state.renderer,
+        () => state.render(),
       );
       state.renderer.setClearColor(
         metal

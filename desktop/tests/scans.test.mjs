@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {cortenExposures,defaultAppearance,materialPreset,materialPresets} from '../src/materialAppearance.ts';
+import {composeScanned,prepareLayer,scanLayersFor} from '../src/view3d/scans.ts';
+import {normaliseLuminance} from '../src/view3d/environments.ts';
+import {createMetalMaterials} from '../src/metalRendering.ts';
+
+// Synthetic scans: a flat colour, a varying height, flat normals; the brushed one has stripes along x.
+const S=64;
+function layer(rgb,roughness,metalness,stripes=false){
+ const color=new Uint8Array(S*S*4),normal=new Uint8Array(S*S*4),data=new Uint8Array(32*32*4);
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=(y*S+x)*4,k=stripes?(y%4<2?0.8:1.2):1;color.set([rgb[0]*k,rgb[1]*k,rgb[2]*k,255],i);normal.set([stripes?160:128,128,255,255],i);}
+ for(let y=0;y<32;y++)for(let x=0;x<32;x++)data.set([Math.round(127+100*Math.sin(x*1.3+y*0.7)),roughness,metalness,255],(y*32+x)*4);
+ return prepareLayer({size:S,color,normal,dataSize:32,data});
+}
+const layers={millscale:layer([60,60,60],90,210),flashrust:layer([170,90,40],205,0),rust:layer([120,70,40],200,0),patina:layer([75,35,18],230,5),brushed:layer([150,150,150],120,255,true)};
+const mean=(bytes,channel)=>{let s=0;for(let i=channel;i<bytes.length;i+=4)s+=bytes[i];return s/(bytes.length/4);};
+
+test('each finish names the scans it is built from; zinc, paint and polish stay procedural',()=>{
+ assert.deepEqual(scanLayersFor('corten'),['millscale','flashrust','rust','patina']);
+ assert.deepEqual(scanLayersFor('steel-raw'),['millscale']);
+ assert.deepEqual(scanLayersFor('inox-brushed'),['brushed']);assert.deepEqual(scanLayersFor('aluminium-satin'),['brushed']);
+ for(const id of ['steel-zinc','paint-anthracite','inox-polished'])assert.deepEqual(scanLayersFor(id),[]);
+ assert.throws(()=>composeScanned(defaultAppearance,{millscale:layers.millscale}),/manquantes/);
+});
+test('a layer is resampled to its colour size with a centred, unit-spread height',()=>{
+ const l=layers.patina;
+ assert.equal(l.height.length,S*S);assert.equal(l.roughness.length,S*S);
+ const m=l.height.reduce((a,b)=>a+b,0)/l.height.length,sd=Math.sqrt(l.height.reduce((a,b)=>a+(b-m)**2,0)/l.height.length);
+ assert.ok(Math.abs(m)<1e-6);assert.ok(Math.abs(sd-1)<1e-3);
+ assert.ok(Math.abs(l.meanRgb[0]-75/255)<1e-6);assert.ok(Math.abs(l.meanRoughness-230/255)<0.01);
+});
+test('Corten stages spread rust over the mill scale and age it towards the patina',()=>{
+ const out=cortenExposures.map(stage=>({stage,maps:composeScanned({...defaultAppearance,exposure:stage.id},layers)}));
+ const delivery=out[0].maps;
+ assert.equal(delivery.oxideRgb,null);
+ // Mill scale only: blue-cast grey, part of its metalness.
+ assert.ok(mean(delivery.color,2)>mean(delivery.color,0));assert.ok(Math.abs(mean(delivery.orm,2)-210*0.55)<2);
+ const reddish=maps=>{let n=0;for(let i=0;i<maps.color.length;i+=4)n+=maps.color[i]>maps.color[i+2]*1.5;return n/(maps.color.length/4);};
+ for(const {stage,maps} of out.slice(1))assert.ok(maps.oxideRgb,stage.id);
+ const twoWeeks=reddish(out[1].maps);assert.ok(twoWeeks>0.3&&twoWeeks<0.6,`2w : ${twoWeeks}`);
+ for(const {maps} of out.filter(o=>o.stage.rust>=1))assert.equal(reddish(maps),1);
+ // Metalness falls while rust spreads; once covered, the face is a dielectric oxide.
+ for(let i=1;i<out.length&&out[i-1].stage.rust<1;i++)assert.ok(mean(out[i].maps.orm,2)<mean(out[i-1].maps.orm,2),out[i].stage.id);
+ for(const {maps} of out.filter(o=>o.stage.rust>=1))assert.ok(mean(maps.orm,2)<10);
+ // Three years: the patina's dark brown, matte.
+ const old=out.at(-1).maps;assert.ok(mean(old.color,0)<110&&mean(old.color,0)>60);assert.ok(mean(old.orm,1)>200);
+ // Normals stay unit length.
+ for(let i=0;i<old.normal.length;i+=4*97){const n=[0,1,2].map(c=>old.normal[i+c]/127.5-1);assert.ok(Math.abs(Math.hypot(...n)-1)<0.02);}
+});
+test('brushed scans take the preset tone and turn with the grain',()=>{
+ const horizontal=composeScanned({...defaultAppearance,preset:'inox-brushed',grain:'horizontal'},layers),
+  vertical=composeScanned({...defaultAppearance,preset:'inox-brushed',grain:'vertical'},layers);
+ const p=materialPreset('inox-brushed'),target=[1,3,5].map(i=>(parseInt(p.colors[0].slice(i,i+2),16)+parseInt(p.colors[1].slice(i,i+2),16))/2);
+ for(let c=0;c<3;c++)assert.ok(Math.abs(mean(horizontal.color,c)-target[c])<3);
+ assert.equal(mean(horizontal.orm,2),255);
+ // Stripes along x in the scan: rows differ, columns do not; the vertical grain swaps both, normals too.
+ const px=(maps,x,y)=>maps.color[(y*S+x)*4];
+ assert.notEqual(px(horizontal,5,0),px(horizontal,5,2));assert.equal(px(horizontal,0,5),px(horizontal,9,5));
+ assert.notEqual(px(vertical,0,5),px(vertical,2,5));assert.equal(px(vertical,5,0),px(vertical,5,9));
+ assert.ok(horizontal.normal[0]>140&&Math.abs(horizontal.normal[1]-128)<2);assert.ok(vertical.normal[1]>140&&Math.abs(vertical.normal[0]-128)<2);
+});
+test('photographed environments are scaled to the mean luminance the computed ones were tuned for',()=>{
+ const data=new Float32Array([4,4,4,1,0,0,0,1,2,2,2,1,10,10,10,1]);
+ const factor=normaliseLuminance(data,0.8);
+ const lum=[0,4,8,12].reduce((s,i)=>s+data[i]*0.2126+data[i+1]*0.7152+data[i+2]*0.0722,0)/4;
+ assert.ok(Math.abs(lum-0.8)<1e-6);assert.ok(Math.abs(factor-0.2)<1e-6);assert.equal(data[3],1);
+});
+test('without a browser the procedural maps stay, and every face samples without visible tiling',async()=>{
+ for(const preset of materialPresets){
+  const set=createMetalMaterials({...defaultAppearance,preset:preset.id},new THREE.Plane(),1,16);
+  assert.equal(await set.scanned,false);
+  const shader={uniforms:{},vertexShader:THREE.ShaderLib.physical.vertexShader,fragmentShader:THREE.ShaderLib.physical.fragmentShader};
+  set.face.onBeforeCompile(shader,null);
+  for(const lookup of ['noTile( map, vMapUv )','noTile( roughnessMap, vRoughnessMapUv )','noTile( metalnessMap, vMetalnessMapUv )','noTile( normalMap, vNormalMapUv )'])assert.ok(shader.fragmentShader.includes(lookup),`${preset.id} : ${lookup}`);
+  for(const chunk of ['map_fragment','roughnessmap_fragment','metalnessmap_fragment','normal_fragment_maps'])assert.ok(!shader.fragmentShader.includes(`#include <${chunk}>`));
+  assert.ok(shader.fragmentShader.indexOf('noTileSetup(vMapUv)')<shader.fragmentShader.indexOf('noTile( normalMap'));
+  set.dispose();
+ }
+});

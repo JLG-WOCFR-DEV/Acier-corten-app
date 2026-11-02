@@ -62,7 +62,7 @@ function BendingViewport({ data, spec, progress }: { data: ViewData; spec: BendS
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
       renderer.setClearColor('#e4e4e2');
       renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMapping = THREE.NeutralToneMapping;
       renderer.domElement.setAttribute(
         'aria-label',
         'Pliage géométrique en 3D : glisser pour tourner, molette pour zoomer',
@@ -84,8 +84,10 @@ function BendingViewport({ data, spec, progress }: { data: ViewData; spec: BendS
         appearance,
         new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e6),
         renderer.capabilities.getMaxAnisotropy(),
+        undefined,
+        () => state.current?.render(),
       );
-      disposeEnv = createStudioEnvironment(renderer, scene);
+      disposeEnv = createStudioEnvironment(renderer, scene, () => state.current?.render());
       scene.add(new THREE.HemisphereLight('#ffffff', '#77736c', 0.6));
       light = new THREE.DirectionalLight('#ffffff', 2.2);
       scene.add(light);
