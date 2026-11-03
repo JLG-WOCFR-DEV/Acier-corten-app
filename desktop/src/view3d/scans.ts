@@ -1,5 +1,11 @@
-import { cortenExposure, materialPreset, type MaterialAppearance } from '../materialAppearance.ts';
-import { clamp01, hexRgb, mix, smoothstep, type Rgb } from './procedural.ts';
+import {
+  cortenExposure,
+  materialPreset,
+  ZINC_DULL,
+  zincDulling,
+  type MaterialAppearance,
+} from '../materialAppearance.ts';
+import { cells, clamp01, hash, hexRgb, mix, smoothstep, type Rgb } from './procedural.ts';
 import { MILL_DIFFUSE, rustCover, weatheringField } from './weathering.ts';
 
 /** Photographic layers built by scripts/build_material_textures.py from CC0 scans (public/materials/SOURCES.md). */
@@ -21,11 +27,12 @@ export type ScanLayer = RawLayer & {
   meanRoughness: number;
 };
 
-/** Which scans a finish is built from; finishes without scans stay procedural (zinc spangle, paint, polish). */
+/** Which scans a finish is built from; zinc takes its fine grain from the mill scale under computed crystals, and
+ * finishes without scans stay procedural (paint, polish). */
 export function scanLayersFor(presetId: string): LayerName[] {
   const preset = materialPreset(presetId);
   if (preset.finish === 'weathering') return ['millscale', 'flashrust', 'rust', 'patina'];
-  if (preset.id === 'steel-raw') return ['millscale'];
+  if (preset.finish === 'raw' || preset.finish === 'zinc') return ['millscale'];
   if (preset.finish === 'brushed') return ['brushed'];
   return [];
 }
@@ -115,7 +122,9 @@ function fieldGrid(appearance: MaterialAppearance, grid: number) {
 }
 
 const MILL_METALNESS = 0.55,
-  MILL_TINT = [1.04, 1.1, 1.2];
+  MILL_TINT = [1.04, 1.1, 1.2],
+  // Crystals across the tile: about 11 mm each on the 450 mm zinc tile.
+  SPANGLE_CELLS = 40;
 export type ScannedMaps = {
   size: number;
   color: Uint8Array;
@@ -199,6 +208,45 @@ export function composeScanned(
           vertical ? ny : nx,
           vertical ? nx : ny,
           layer.normal[o + 2] / 127.5 - 1,
+        );
+      }
+    return bytes(null);
+  }
+  if (preset.finish === 'zinc') {
+    // Hot-dip spangle. A crystal is a flat facet: its own tilt decides how it catches the light, far more than its
+    // colour; dendrites feather it along its own direction. Exposure fades all of it into a matt grey.
+    const dulling = zincDulling(appearance.exposure),
+      facet = 1 - dulling * 0.8,
+      light = hexRgb(preset.colors[1]),
+      dark = hexRgb(preset.colors[0]),
+      dull = hexRgb(ZINC_DULL.color);
+    for (let y = 0; y < size; y++)
+      for (let x = 0; x < size; x++) {
+        const i = y * size + x,
+          o = i * 4,
+          height = first.height[i],
+          { d1, d2, id } = cells((x + height * 1.2) / size, (y - height * 1.2) / size, SPANGLE_CELLS),
+          angle = id * Math.PI * 2,
+          along = x * Math.cos(angle) + y * Math.sin(angle),
+          feather = Math.sin(along * 1.7 + height * 1.5) * hash(id, 3.3),
+          tone = 0.25 + 0.75 * hash(id, 1.1),
+          edge = 1 - smoothstep(0, 0.05, d2 - d1),
+          tilt = (0.035 + 0.07 * hash(id, 7.7)) * facet,
+          shade = 255 * (1 + height * 0.025) * (1 - edge * 0.12 * facet);
+        put(
+          i,
+          mix(mix(dark[0], light[0], tone), dull[0], dulling) * shade,
+          mix(mix(dark[1], light[1], tone), dull[1], dulling) * shade,
+          mix(mix(dark[2], light[2], tone), dull[2], dulling) * shade,
+          clamp01(
+            mix(preset.roughness + (hash(id, 5.3) - 0.5) * 0.16 + edge * 0.15, ZINC_DULL.roughness, dulling) +
+              height * 0.02,
+          ),
+          mix(preset.metalness, ZINC_DULL.metalness, dulling),
+          Math.cos(angle) * (tilt + feather * 0.03 * facet) + (first.normal[o] / 127.5 - 1) * 0.15,
+          Math.sin(angle) * (tilt + feather * 0.03 * facet) + (first.normal[o + 1] / 127.5 - 1) * 0.15,
+          1,
+          dulling,
         );
       }
     return bytes(null);
@@ -407,6 +455,8 @@ export function createScanQueue(start: () => ComposerWorker, loadRaw: (names: La
   }
   const ask = (appearance: MaterialAppearance, cancelled: () => boolean) =>
     new Promise<ScannedMaps | null>((resolve, reject) => {
+      // Finishes without scans keep their computed maps.
+      if (!scanLayersFor(appearance.preset).length) return resolve(null);
       jobs.push({ appearance, cancelled, resolve, reject });
       pump();
     });

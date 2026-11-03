@@ -17,11 +17,12 @@ function layer(rgb,roughness,metalness,stripes=false){
 const layers={millscale:layer([60,60,60],90,210),flashrust:layer([170,90,40],205,0),rust:layer([120,70,40],200,0),patina:layer([75,35,18],230,5),brushed:layer([150,150,150],120,255,true)};
 const mean=(bytes,channel)=>{let s=0;for(let i=channel;i<bytes.length;i+=4)s+=bytes[i];return s/(bytes.length/4);};
 
-test('each finish names the scans it is built from; zinc, paint and polish stay procedural',()=>{
+test('each finish names the scans it is built from; paint and polish stay procedural',()=>{
  assert.deepEqual(scanLayersFor('corten'),['millscale','flashrust','rust','patina']);
- assert.deepEqual(scanLayersFor('steel-raw'),['millscale']);
+ assert.deepEqual(scanLayersFor('steel-raw'),['millscale']);assert.deepEqual(scanLayersFor('steel-zinc'),['millscale']);
  assert.deepEqual(scanLayersFor('inox-brushed'),['brushed']);assert.deepEqual(scanLayersFor('aluminium-satin'),['brushed']);
- for(const id of ['steel-zinc','paint-anthracite','inox-polished'])assert.deepEqual(scanLayersFor(id),[]);
+ for(const id of ['paint-anthracite','paint-9010-fine','inox-polished','inox-2b'])assert.deepEqual(scanLayersFor(id),[]);
+ for(const id of ['aluminium-raw','anodised-black'])assert.deepEqual(scanLayersFor(id),['brushed']);
  assert.throws(()=>composeScanned(defaultAppearance,{millscale:layers.millscale}),/manquantes/);
 });
 test('a layer is resampled to its colour size with a centred, unit-spread height',()=>{
@@ -51,6 +52,15 @@ test('Corten stages spread rust over the mill scale and age it towards the patin
  // Normals stay unit length.
  for(let i=0;i<old.normal.length;i+=4*97){const n=[0,1,2].map(c=>old.normal[i+c]/127.5-1);assert.ok(Math.abs(Math.hypot(...n)-1)<0.02);}
 });
+test('zinc is faceted when new and fades into a matt grey as it exposes',()=>{
+ const stage=(exposure)=>composeScanned({...defaultAppearance,preset:'steel-zinc',exposure},{millscale:layers.millscale}),
+  fresh=stage('delivery'),aged=stage('3y');
+ const spread=(bytes,channel)=>{const m=mean(bytes,channel);let s=0;for(let i=channel;i<bytes.length;i+=4)s+=(bytes[i]-m)**2;return Math.sqrt(s/(bytes.length/4));};
+ assert.ok(spread(fresh.normal,0)>spread(aged.normal,0)*1.5);assert.ok(spread(fresh.color,0)>spread(aged.color,0)*2);
+ assert.ok(mean(aged.orm,1)>mean(fresh.orm,1)+30);assert.ok(mean(aged.orm,2)<mean(fresh.orm,2)-60);
+ assert.equal(mean(fresh.orm,0),0);assert.equal(mean(aged.orm,0),255);
+ assert.equal(fresh.oxideRgb,null);
+});
 test('brushed scans take the preset tone and turn with the grain',()=>{
  const horizontal=composeScanned({...defaultAppearance,preset:'inox-brushed',grain:'horizontal'},layers),
   vertical=composeScanned({...defaultAppearance,preset:'inox-brushed',grain:'vertical'},layers);
@@ -75,7 +85,7 @@ test('without a browser the procedural maps stay, and every face samples without
   assert.equal(await set.scanned,false);
   // EON rough diffuse (r187) on oxides and paint, per pixel through ORM.R; bare metals keep no diffuse layer.
   assert.equal(set.face.diffuseRoughnessMap,set.maps.orm);
-  assert.equal(set.face.diffuseRoughness>0,['weathering','raw','paint'].includes(preset.finish),preset.id);
+  assert.equal(set.face.diffuseRoughness>0,['weathering','raw','paint','zinc'].includes(preset.finish),preset.id);
   const shader={uniforms:{},vertexShader:THREE.ShaderLib.physical.vertexShader,fragmentShader:THREE.ShaderLib.physical.fragmentShader};
   set.face.onBeforeCompile(shader,null);
   for(const lookup of ['noTile( diffuseRoughnessMap, vDiffuseRoughnessMapUv )','noTile( map, vMapUv )','noTile( roughnessMap, vRoughnessMapUv )','noTile( metalnessMap, vMetalnessMapUv )','noTile( normalMap, vNormalMapUv )'])assert.ok(shader.fragmentShader.includes(lookup),`${preset.id} : ${lookup}`);
@@ -111,7 +121,7 @@ test('the queue sends each layer to the worker once and skips materials disposed
  assert.ok(ra&&rc);assert.equal(rb,null);
  assert.deepEqual(log.map(entry=>entry.exposure),['2w','3m']);
  assert.deepEqual(log[0].sent,['flashrust','millscale','patina','rust']);assert.deepEqual(log[1].sent,[]);
- assert.equal(await queue({...defaultAppearance,preset:'paint-anthracite'},()=>false).catch(error=>error.message),'Couches photographiques manquantes ou de tailles différentes.');
+ assert.equal(await queue({...defaultAppearance,preset:'paint-anthracite'},()=>false),null);
 });
 test('without a worker, or after it fails, the page composes the same maps',async()=>{
  const direct=createScanQueue(()=>{throw Error('no worker');},loadRaw);

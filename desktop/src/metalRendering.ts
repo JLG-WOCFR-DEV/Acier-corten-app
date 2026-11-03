@@ -3,6 +3,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
   cortenExposure,
   materialPreset,
+  ZINC_DULL,
+  zincDulling,
   type CortenExposure,
   type MaterialAppearance,
   type MaterialPreset,
@@ -55,19 +57,29 @@ export function surfaceSample(
   const across = grain === 'vertical' ? u : v;
   const brushed = noise(across, grain === 'vertical' ? v : u, 128, 4);
   const grainValue = preset.finish === 'brushed' ? brushed * 0.8 + macro * 0.2 : macro;
-  const fine = noise(u, v, 119);
+  const fine = noise(u, v, 119),
+    dulling = preset.finish === 'zinc' ? zincDulling(exposure) : 0;
   // The brushing is a microscopic relief; its reflection comes mainly from anisotropy.
   // Large normal perturbations at this frequency cause speckled highlights when zoomed out.
   return {
-    rgb: mixRgb(hexRgb(preset.colors[0]), hexRgb(preset.colors[1]), grainValue),
-    metalness: preset.metalness,
+    rgb: mixRgb(
+      mixRgb(hexRgb(preset.colors[0]), hexRgb(preset.colors[1]), grainValue),
+      hexRgb(ZINC_DULL.color),
+      dulling,
+    ),
+    metalness: mix(preset.metalness, ZINC_DULL.metalness, dulling),
     height:
       preset.finish === 'polished'
         ? fine * 0.03
         : preset.finish === 'brushed'
           ? brushed * 0.12
-          : macro * 0.6 + fine * 0.4,
-    roughness: Math.max(0.03, Math.min(1, preset.roughness + (grainValue - 0.5) * 0.08)),
+          : preset.finish === 'paint'
+            ? noise(u, v, 29) * 0.55 + fine * 0.45
+            : macro * 0.6 + fine * 0.4,
+    roughness: Math.max(
+      0.03,
+      Math.min(1, mix(preset.roughness, ZINC_DULL.roughness, dulling) + (grainValue - 0.5) * 0.08),
+    ),
     rust: 0,
   };
 }
@@ -118,7 +130,7 @@ function writeOrm(bytes: Uint8Array, offset: number, roughness: number, metalnes
 export const DIFFUSE_ROUGHNESS: Record<MaterialPreset['finish'], number> = {
   weathering: 1,
   raw: 0.6,
-  zinc: 0,
+  zinc: 0.6,
   brushed: 0,
   polished: 0,
   paint: 0.6,
@@ -234,7 +246,13 @@ export function createMetalMaterials(
       const sample = surfaceSample(preset.id, x / size, y / size, appearance.grain, appearance.exposure),
         offset = (y * size + x) * 4;
       writeRgb(color, offset, sample.rgb);
-      writeOrm(orm, offset, sample.roughness, sample.metalness, mix(MILL_DIFFUSE, 1, sample.rust));
+      writeOrm(
+        orm,
+        offset,
+        sample.roughness,
+        sample.metalness,
+        preset.finish === 'zinc' ? zincDulling(appearance.exposure) : mix(MILL_DIFFUSE, 1, sample.rust),
+      );
       heights[y * size + x] = sample.height;
     }
   const edgeSize = Math.min(64, size);

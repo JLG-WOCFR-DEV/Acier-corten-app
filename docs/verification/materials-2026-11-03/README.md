@@ -50,3 +50,42 @@ Non vérifié : le binaire Tauri lui-même (même moteur, même CSP, mais pas re
 
 - `tests/materialSwatch.fixture.html` affiche la révision de three, le lieu de la composition (`worker` ou `page`) et le GPU, et recopie l'état dans le titre ; `?eon=0` revient à la diffusion lambertienne.
 - Les modes « une passe » de Chromium sans interface (`--virtual-time-budget`, `--timeout`) n'attendent pas un Worker : les captures passent par le protocole DevTools, en temps réel.
+
+## M2 : une apparence par matière
+
+Le catalogue passe de 7 finitions à plat à **19 finitions rangées dans 6 matières** : Corten, acier, acier galvanisé, inox 304L/316L, aluminium AG3/AG4, thermolaquage ([les finitions](m2-finitions.jpg)). Le panneau choisit la matière, puis sa finition quand elle en a plusieurs.
+
+| Matière | Finitions | Construction |
+|---|---|---|
+| Corten | stade d'exposition | scans (inchangé) |
+| Acier | brut laminé à chaud | scan de calamine (inchangé) |
+| Acier galvanisé | fleurs de zinc, stade d'exposition | **cristaux calculés**, grain fin tiré du scan de calamine |
+| Inox | 2B, brossé, poli miroir | calculé pour 2B et miroir, scan brossé |
+| Aluminium | brut laminé, brossé, anodisé naturel, bronze, noir | scan brossé ramené à la teinte de la finition |
+| Thermolaquage | RAL 7016, 7022, 9005, 9010, lisse mat ou fine texture | calculé |
+
+**Matière par défaut** : elle suit la nuance du projet (S355J2W, S355J2WP, S235J2W → Corten ; S355JR, S235JR → acier brut), dans la vue 3D, le pliage atelier et la comparaison de projets. Le panneau affiche « Selon le projet : Acier (S235JR) » ; choisir une matière arrête ce suivi, et ce choix est mémorisé. Une nuance hors catalogue laisse la dernière matière choisie. Rien de cela ne touche la nuance, la masse ou les calculs ([panneau](m2-panneau.jpg)).
+
+**Préférences** en `schema_version: 3`, avec migration : une finition autre que Corten était forcément choisie et le reste ; Corten était aussi la valeur par défaut, il passe donc au suivi du projet.
+
+**Zinc** : chaque cristal, d'environ 11 mm, a sa propre inclinaison, sa rugosité et ses dendrites ; c'est ce qui le fait accrocher la lumière. Le stade d'exposition le fait passer d'un zinc brillant à un gris mat (valeurs estimées, à calibrer comme le Corten). La tuile passe à 450 mm : à 300 mm, un motif régulier se voyait en vue large (corrélation à une tuile de 0,18, ramenée à 0,09 ; [vue large](m2-zinc-large.jpg)).
+
+**Scans disponibles** : aucun scan CC0 de tôle galvanisée plane (le seul zinc de Poly Haven, `corrugated_iron_02`, est ondulé). Les fiches ambientCG Metal027 à 029 (thermolaquage) et Metal050 (aluminium lisse) sont étiquetées « procédural » : pas plus photographiques que nos cartes, donc non téléchargées.
+
+Correction au passage : une finition sans scan (peinture, poli) écrivait à tort « Textures photographiques indisponibles » dans la console.
+
+| Vérification | Résultat |
+|---|---|
+| Tests frontend | 584 réussis, aucun échec (3 nouveaux : catalogue et nuances, légendes et ternissement du zinc, composition du zinc ; migration v3) |
+| Typage, lint, formatage, frontières de services | réussis |
+| Panneau dans la vraie vue 3D (S235JR) | suit le projet (`steel-raw`), bascule en aluminium, bronze, zinc avec curseur, retour au projet ; préférence stockée correcte |
+| Budgets | `metalRendering` 21,9 Kio (20 → 23, le catalogue) ; total 1 865,7 Kio (1 865 → 1 870) |
+
+Captures : Chromium sans interface, WebGL 2 par SwiftShader (le navigateur intégré à l'application n'a pas WebGL).
+
+**Limites** :
+
+- M2 n'a pas été revérifié dans WebKitGTK ni dans le binaire Tauri ; aucun nouveau format de fichier n'entre en jeu.
+- Thermolaquage, inox 2B et miroir restent calculés, faute de scan. Ce sont des surfaces uniformes, mais la fine texture reste le rendu le moins photographique du catalogue.
+- Inox brossé et aluminium brut laminé se ressemblent à l'écran : ils partagent le même scan.
+- Le grain 240 et le grain 320 ne sont pas distingués. La nuance d'un projet ne propose jamais d'inox ou d'aluminium : `STEEL_GRADES` ne contient que des aciers.

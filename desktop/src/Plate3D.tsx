@@ -1,7 +1,7 @@
 import { downloadImage } from './services/browserFiles';
 import { errorMessage } from './actionableError';
 import { preferencesStorage } from './services/preferencesStore';
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { isNativeDesktop as isTauri, reportViewerDiagnostic } from './services/desktopService';
@@ -42,8 +42,11 @@ import {
   appearanceKey,
   appearanceCaption,
   defaultAppearance,
+  exposes,
   materialPreset,
   parseAppearance,
+  presetCaption,
+  projectAppearance,
   serializeAppearance,
   type MaterialAppearance,
 } from './materialAppearance';
@@ -79,6 +82,8 @@ type Props = {
   data: ViewData;
   unsaved: boolean;
   materialName?: string;
+  /** Grade of the project, which proposes the material shown. */
+  materialGrade?: string | null;
   showContextWarning?: boolean;
   colorMaximum?: number | null;
   amplification?: number;
@@ -134,6 +139,7 @@ export default function Plate3D({
   data,
   unsaved,
   materialName = '',
+  materialGrade,
   showContextWarning = true,
   colorMaximum = null,
   amplification,
@@ -161,7 +167,8 @@ export default function Plate3D({
   const [aimed, setAimed] = useState(preference.current.view);
   const aimSink = useRef(setAimed);
   aimSink.current = setAimed;
-  const [appearance, setAppearance] = useState<MaterialAppearance>(storedAppearance);
+  const [choice, setAppearance] = useState<MaterialAppearance>(storedAppearance);
+  const appearance = useMemo(() => projectAppearance(choice, materialGrade), [choice, materialGrade]);
   const [bendingOpen, setBendingOpen] = useState(false);
   const [captureError, setCaptureError] = useState('');
   const appearanceRef = useRef(appearance);
@@ -965,11 +972,11 @@ export default function Plate3D({
   }, [sun]);
   useEffect(() => {
     try {
-      preferencesStorage.setItem(appearanceKey, serializeAppearance(appearance));
+      preferencesStorage.setItem(appearanceKey, serializeAppearance(choice));
     } catch {
       /* L’aperçu reste utilisable sans stockage local. */
     }
-  }, [appearance]);
+  }, [choice]);
   const physicalMax = data.stress?.max_MPa ?? 0,
     shownMax = colorMaximum == null ? physicalMax : colorMaximum;
   const spec = clipSpecification(deformedBounds(data, scale), clipAxis, clip);
@@ -1013,7 +1020,7 @@ export default function Plate3D({
       record.lines.push(
         metalVisible
           ? appearanceCaption(renderedAppearance)
-          : 'Chants : ' + materialPreset(appearance.preset).label + ' · éclairage studio',
+          : 'Chants : ' + presetCaption(materialPreset(appearance.preset)) + ' · éclairage studio',
         'Apparence seule : propriétés du projet et fichiers de découpe inchangés.',
       );
       const layout = captureLayout(source.width, source.height, record.lines.length);
@@ -1070,7 +1077,7 @@ export default function Plate3D({
       aria-label="Vue 3D de la tôle"
       data-view3d="f09"
       data-material-preview={appearance.preset}
-      data-exposure={materialPreset(appearance.preset).finish === 'weathering' ? appearance.exposure : undefined}
+      data-exposure={exposes(materialPreset(appearance.preset)) ? appearance.exposure : undefined}
       data-presentation={metalVisible ? appearance.scene : 'studio'}
     >
       {captureError && <p role="alert">{captureError}</p>}
@@ -1222,6 +1229,7 @@ export default function Plate3D({
       )}
       <AppearancePanel
         appearance={appearance}
+        grade={materialGrade}
         setAppearance={setAppearance}
         disabled={!!failure}
         metalVisible={metalVisible}
@@ -1396,6 +1404,7 @@ export default function Plate3D({
             key={JSON.stringify([data.revision_id, data.panel, data.width_mm, data.height_mm, data.thickness_mm])}
             data={data}
             materialName={materialName}
+            materialGrade={materialGrade}
             onClose={() => setBendingOpen(false)}
           />
         </Suspense>

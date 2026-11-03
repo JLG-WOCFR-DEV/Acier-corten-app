@@ -35,16 +35,18 @@ import {fileURLToPath} from 'node:url';
 // 609.3 to 614.1 KiB, budget 610 → 615. The scanned finishes compose in a worker: `scanWorker` (6.8 KiB) and its
 // page-side queue `scanComposer` (6.0 KiB) load on demand with the 3D view; with r187 the total reaches 1 860.0 KiB,
 // budget 1 850 → 1 865.
+// 3 November, M2: the catalogue goes from 7 finishes to 19 in six materials. metalRendering, which carries it, reaches
+// 21.9 KiB, budget 20 → 23. With the zinc spangle in the worker the total reaches 1 865.7 KiB, budget 1 865 → 1 870.
 const budgets = [
   ['main', 530],
   ['three', 615],
-  ['metalRendering', 20],
+  ['metalRendering', 23],
   ['vendor', 500],
   ['WorkshopBending', 70],
   ['Plate3D', 56],
 ];
 const defaultBudget = 120;
-const totalBudget = 1865;
+const totalBudget = 1870;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

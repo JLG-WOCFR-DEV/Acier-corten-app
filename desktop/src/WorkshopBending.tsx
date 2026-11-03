@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { ViewData } from './plateGeometry';
 import { createMetalMaterials, createStudioEnvironment } from './metalRendering';
-import { appearanceKey, defaultAppearance, parseAppearance } from './materialAppearance';
+import { appearanceKey, defaultAppearance, parseAppearance, projectAppearance } from './materialAppearance';
 import {
   bendProgress,
   bendSetup,
@@ -33,7 +33,17 @@ import { savedBending, type BendingProject } from './bendingDossier';
 import { useBendingDossier } from './hooks/useBendingDossier';
 
 const fmt = (v: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(v);
-function BendingViewport({ data, spec, progress }: { data: ViewData; spec: BendSpec; progress: number }) {
+function BendingViewport({
+  data,
+  spec,
+  progress,
+  materialGrade,
+}: {
+  data: ViewData;
+  spec: BendSpec;
+  progress: number;
+  materialGrade?: string | null;
+}) {
   const host = useRef<HTMLDivElement>(null),
     state = useRef<any>(null);
   const latest = useRef({ data, spec, progress });
@@ -81,7 +91,7 @@ function BendingViewport({ data, spec, progress }: { data: ViewData; spec: BendS
         appearance = defaultAppearance;
       }
       materials = createMetalMaterials(
-        appearance,
+        projectAppearance(appearance, materialGrade),
         new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e6),
         renderer.capabilities.getMaxAnisotropy(),
         undefined,
@@ -146,7 +156,7 @@ function BendingViewport({ data, spec, progress }: { data: ViewData; spec: BendS
       renderer?.domElement.remove();
       state.current = null;
     };
-  }, []);
+  }, [materialGrade]);
   useEffect(() => {
     const s = state.current;
     if (!s || s.lost) return;
@@ -212,11 +222,13 @@ function BendingViewport({ data, spec, progress }: { data: ViewData; spec: BendS
 export default function WorkshopBending({
   data,
   materialName,
+  materialGrade,
   onClose,
   project,
 }: {
   data: ViewData;
   materialName: string;
+  materialGrade?: string | null;
   onClose: () => void;
   project?: BendingProject;
 }) {
@@ -494,7 +506,7 @@ export default function WorkshopBending({
           </section>
           <section className="bend-preview" aria-label="Séquence de pliage">
             {setup.valid ? (
-              <BendingViewport data={data} spec={spec} progress={progress} />
+              <BendingViewport data={data} spec={spec} progress={progress} materialGrade={materialGrade} />
             ) : (
               <div className="bend-placeholder">Corrigez les réglages pour afficher le pli.</div>
             )}
