@@ -1,6 +1,8 @@
 import { cortenExposure, type CortenExposure } from '../materialAppearance.ts';
 import { clamp01, mix, noise, smoothstep } from './procedural.ts';
 
+/** Diffuse roughness (ORM.R) of mill scale relative to rust on a Corten face, procedural or scanned. */
+export const MILL_DIFFUSE = 0.3;
 // The patch field is concentrated around 0.5. Thresholds follow its deciles (measured on a 256 px tile),
 // so `rust` is the share of the face covered.
 const PATCH_DECILES = [0, 0.355, 0.398, 0.429, 0.455, 0.48, 0.505, 0.531, 0.561, 0.601, 1];

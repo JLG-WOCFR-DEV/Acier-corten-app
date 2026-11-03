@@ -7,7 +7,7 @@ import {
   type MaterialAppearance,
   type MaterialPreset,
 } from './materialAppearance.ts';
-import { weatheringField } from './view3d/weathering.ts';
+import { MILL_DIFFUSE, weatheringField } from './view3d/weathering.ts';
 import {
   clamp01,
   dataTexture as texture,
@@ -105,13 +105,24 @@ export function edgeSample(id: string, u: number, v: number, exposure: CortenExp
   }
   return { rgb, metalness, roughness: clamp01(roughness), rust };
 }
-// glTF ORM packing, read by three.js: G = roughness, B = metalness; R (occlusion) unused.
-function writeOrm(bytes: Uint8Array, offset: number, roughness: number, metalness: number) {
-  bytes[offset] = 255;
+// glTF ORM layout, read by three.js: G = roughness, B = metalness. R, the occlusion slot (no aoMap here), carries
+// the diffuse roughness: rough oxide where the face has rusted, smoother mill scale elsewhere.
+function writeOrm(bytes: Uint8Array, offset: number, roughness: number, metalness: number, diffuse = 1) {
+  bytes[offset] = Math.round(diffuse * 255);
   bytes[offset + 1] = Math.round(roughness * 255);
   bytes[offset + 2] = Math.round(metalness * 255);
   bytes[offset + 3] = 255;
 }
+/** Diffuse roughness by finish (three r187, EON rough diffuse): powdery rust and mill scale scatter light back
+ * towards the viewer instead of the Lambertian falloff; bare metals have no diffuse layer. Scaled by ORM.R. */
+export const DIFFUSE_ROUGHNESS: Record<MaterialPreset['finish'], number> = {
+  weathering: 1,
+  raw: 0.6,
+  zinc: 0,
+  brushed: 0,
+  polished: 0,
+  paint: 0.6,
+};
 /** Share of brightness the macro field moves, ± half of it, by finish. Rust patinas the most. */
 export const MACRO_VARIATION: Record<MaterialPreset['finish'], number> = {
   weathering: 0.34,
@@ -180,7 +191,11 @@ roughnessFactor = clamp(roughnessFactor * (1.0 - (macroField - 0.5) * macroAmoun
         '#include <metalnessmap_fragment>',
         noTileChunk('metalnessmap_fragment', 'metalnessMap', 'vMetalnessMapUv'),
       )
-      .replace('#include <normal_fragment_maps>', noTileChunk('normal_fragment_maps', 'normalMap', 'vNormalMapUv'));
+      .replace('#include <normal_fragment_maps>', noTileChunk('normal_fragment_maps', 'normalMap', 'vNormalMapUv'))
+      .replace(
+        '#include <lights_physical_fragment>',
+        noTileChunk('lights_physical_fragment', 'diffuseRoughnessMap', 'vDiffuseRoughnessMapUv'),
+      );
   };
   face.customProgramCacheKey = () => `macro-notile-${amount}-${hue}`;
 }
@@ -219,7 +234,7 @@ export function createMetalMaterials(
       const sample = surfaceSample(preset.id, x / size, y / size, appearance.grain, appearance.exposure),
         offset = (y * size + x) * 4;
       writeRgb(color, offset, sample.rgb);
-      writeOrm(orm, offset, sample.roughness, sample.metalness);
+      writeOrm(orm, offset, sample.roughness, sample.metalness, mix(MILL_DIFFUSE, 1, sample.rust));
       heights[y * size + x] = sample.height;
     }
   const edgeSize = Math.min(64, size);
@@ -239,6 +254,8 @@ export function createMetalMaterials(
     metalnessMap: maps.orm,
     normalMap: maps.normal,
     normalScale: new THREE.Vector2(preset.relief, preset.relief),
+    diffuseRoughness: DIFFUSE_ROUGHNESS[preset.finish],
+    diffuseRoughnessMap: maps.orm,
     anisotropy: preset.anisotropy,
     anisotropyRotation: appearance.grain === 'vertical' ? Math.PI / 2 : 0,
     side: THREE.DoubleSide,
@@ -260,14 +277,11 @@ export function createMetalMaterials(
   // code loads on demand: the bending view and the first frame do not wait for it.
   const scanned: Promise<boolean> =
     typeof document !== 'undefined'
-      ? import('./view3d/scans.ts')
-          .then(async ({ composeScanned, loadScanLayers, scanLayersFor }) => {
-            const layers = scanLayersFor(preset.id);
-            if (!layers.length || disposed) return false;
-            const loaded = await loadScanLayers(layers);
-            if (disposed) return false;
-            const out = composeScanned(appearance, loaded),
-              edges = edgeMaps(preset, appearance, edgeSize, out.oxideRgb),
+      ? import('./view3d/scanComposer.ts')
+          .then(async ({ composeScannedAsync }) => {
+            const out = await composeScannedAsync(appearance, () => disposed);
+            if (!out || disposed) return false;
+            const edges = edgeMaps(preset, appearance, edgeSize, out.oxideRgb),
               next = {
                 color: texture(out.color, out.size, true),
                 orm: texture(out.orm, out.size),
@@ -279,7 +293,7 @@ export function createMetalMaterials(
             Object.values(maps).forEach((map) => map.dispose());
             Object.assign(maps, next);
             face.map = maps.color;
-            face.roughnessMap = face.metalnessMap = maps.orm;
+            face.roughnessMap = face.metalnessMap = face.diffuseRoughnessMap = maps.orm;
             face.normalMap = maps.normal;
             face.normalScale.setScalar(SCAN_RELIEF);
             edge.map = maps.edgeColor;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {cortenExposures,defaultAppearance,materialPreset,materialPresets} from '../src/materialAppearance.ts';
-import {composeScanned,prepareLayer,scanLayersFor} from '../src/view3d/scans.ts';
+import {composeScanned,createScanComposer,createScanQueue,prepareLayer,scanLayersFor} from '../src/view3d/scans.ts';
 import {normaliseLuminance} from '../src/view3d/environments.ts';
 import {createMetalMaterials} from '../src/metalRendering.ts';
 
@@ -44,6 +44,8 @@ test('Corten stages spread rust over the mill scale and age it towards the patin
  // Metalness falls while rust spreads; once covered, the face is a dielectric oxide.
  for(let i=1;i<out.length&&out[i-1].stage.rust<1;i++)assert.ok(mean(out[i].maps.orm,2)<mean(out[i-1].maps.orm,2),out[i].stage.id);
  for(const {maps} of out.filter(o=>o.stage.rust>=1))assert.ok(mean(maps.orm,2)<10);
+ // Diffuse roughness (ORM.R): smooth mill scale at delivery, rough oxide once covered.
+ assert.ok(Math.abs(mean(delivery.orm,0)-0.3*255)<1);assert.ok(mean(out.at(-1).maps.orm,0)>254);
  // Three years: the patina's dark brown, matte.
  const old=out.at(-1).maps;assert.ok(mean(old.color,0)<110&&mean(old.color,0)>60);assert.ok(mean(old.orm,1)>200);
  // Normals stay unit length.
@@ -71,11 +73,52 @@ test('without a browser the procedural maps stay, and every face samples without
  for(const preset of materialPresets){
   const set=createMetalMaterials({...defaultAppearance,preset:preset.id},new THREE.Plane(),1,16);
   assert.equal(await set.scanned,false);
+  // EON rough diffuse (r187) on oxides and paint, per pixel through ORM.R; bare metals keep no diffuse layer.
+  assert.equal(set.face.diffuseRoughnessMap,set.maps.orm);
+  assert.equal(set.face.diffuseRoughness>0,['weathering','raw','paint'].includes(preset.finish),preset.id);
   const shader={uniforms:{},vertexShader:THREE.ShaderLib.physical.vertexShader,fragmentShader:THREE.ShaderLib.physical.fragmentShader};
   set.face.onBeforeCompile(shader,null);
-  for(const lookup of ['noTile( map, vMapUv )','noTile( roughnessMap, vRoughnessMapUv )','noTile( metalnessMap, vMetalnessMapUv )','noTile( normalMap, vNormalMapUv )'])assert.ok(shader.fragmentShader.includes(lookup),`${preset.id} : ${lookup}`);
-  for(const chunk of ['map_fragment','roughnessmap_fragment','metalnessmap_fragment','normal_fragment_maps'])assert.ok(!shader.fragmentShader.includes(`#include <${chunk}>`));
+  for(const lookup of ['noTile( diffuseRoughnessMap, vDiffuseRoughnessMapUv )','noTile( map, vMapUv )','noTile( roughnessMap, vRoughnessMapUv )','noTile( metalnessMap, vMetalnessMapUv )','noTile( normalMap, vNormalMapUv )'])assert.ok(shader.fragmentShader.includes(lookup),`${preset.id} : ${lookup}`);
+  for(const chunk of ['lights_physical_fragment','map_fragment','roughnessmap_fragment','metalnessmap_fragment','normal_fragment_maps'])assert.ok(!shader.fragmentShader.includes(`#include <${chunk}>`));
   assert.ok(shader.fragmentShader.indexOf('noTileSetup(vMapUv)')<shader.fragmentShader.indexOf('noTile( normalMap'));
   set.dispose();
  }
+});
+test('the scan composer prepares each layer once and composes on request',()=>{
+ const compose=createScanComposer(),raw=name=>({size:S,color:layers[name].color,normal:layers[name].normal,dataSize:32,data:new Uint8Array(32*32*4).fill(128)});
+ const first=compose({id:1,appearance:defaultAppearance,raw:{millscale:raw('millscale'),flashrust:raw('flashrust'),rust:raw('rust'),patina:raw('patina')}});
+ assert.equal(first.id,1);assert.ok(first.maps);assert.equal(first.maps.color.length,S*S*4);
+ // Later requests send nothing new: the prepared layers are kept.
+ const again=compose({id:2,appearance:{...defaultAppearance,exposure:'2w'},raw:{}});
+ assert.ok(again.maps);assert.notDeepEqual(again.maps.color,first.maps.color);
+ assert.match(compose({id:3,appearance:{...defaultAppearance,preset:'inox-brushed'},raw:{}}).error,/manquantes/);
+});
+function fakeWorker(log){
+ const compose=createScanComposer();
+ return ()=>{const worker={onmessage:null,onerror:null,terminated:false,
+  postMessage(request){log.push({id:request.id,sent:Object.keys(request.raw).sort(),exposure:request.appearance.exposure});
+   queueMicrotask(()=>worker.onmessage({data:compose(request)}));},
+  terminate(){worker.terminated=true;}};return worker;};
+}
+const loadRaw=async names=>Object.fromEntries(names.map(name=>[name,{size:S,color:layers[name].color,normal:layers[name].normal,dataSize:32,data:new Uint8Array(32*32*4).fill(128)}]));
+test('the queue sends each layer to the worker once and skips materials disposed while waiting',async()=>{
+ const log=[],queue=createScanQueue(fakeWorker(log),loadRaw);
+ const disposed=new Set();
+ const ask=exposure=>queue({...defaultAppearance,exposure},()=>disposed.has(exposure));
+ // A drag over the slider: 2w starts, 1m and 3m queue, 1m is disposed before its turn.
+ const [a,b,c]=[ask('2w'),ask('1m'),ask('3m')];disposed.add('1m');
+ const [ra,rb,rc]=await Promise.all([a,b,c]);
+ assert.ok(ra&&rc);assert.equal(rb,null);
+ assert.deepEqual(log.map(entry=>entry.exposure),['2w','3m']);
+ assert.deepEqual(log[0].sent,['flashrust','millscale','patina','rust']);assert.deepEqual(log[1].sent,[]);
+ assert.equal(await queue({...defaultAppearance,preset:'paint-anthracite'},()=>false).catch(error=>error.message),'Couches photographiques manquantes ou de tailles différentes.');
+});
+test('without a worker, or after it fails, the page composes the same maps',async()=>{
+ const direct=createScanQueue(()=>{throw Error('no worker');},loadRaw);
+ const viaWorker=createScanQueue(fakeWorker([]),loadRaw);
+ const maps=await direct(defaultAppearance,()=>false),reference=await viaWorker(defaultAppearance,()=>false);
+ assert.deepEqual(maps.color,reference.color);
+ let failing;const dying=createScanQueue(()=>(failing={onmessage:null,onerror:null,terminate(){failing.dead=true;},postMessage(){queueMicrotask(()=>failing.onerror({message:'boom',preventDefault(){}}));}}),loadRaw);
+ const recovered=await dying(defaultAppearance,()=>false);
+ assert.ok(failing.dead);assert.deepEqual(recovered.color,reference.color);
 });

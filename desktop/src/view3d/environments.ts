@@ -23,17 +23,8 @@ export function hdrEnvironment(renderer: THREE.WebGLRenderer, name: EnvironmentN
   let target = byName.get(name);
   if (!target) {
     target = readMaterialAsset(`${name}.hdr`)
-      .then((file) => {
-        const parsed = new HDRLoader().setDataType(THREE.FloatType).parse(file) as {
-          data: Float32Array;
-          width: number;
-          height: number;
-        };
-        const hdr = new THREE.DataTexture(parsed.data, parsed.width, parsed.height, THREE.RGBAFormat, THREE.FloatType);
-        hdr.colorSpace = THREE.LinearSRGBColorSpace;
-        hdr.flipY = true;
-        return hdr;
-      })
+      // r185: the loader builds the configured texture (linear, flipped, float) from bytes read by the service.
+      .then((file) => new HDRLoader().setDataType(THREE.FloatType).createDataTexture(file))
       .then((hdr) => {
         normaliseLuminance(hdr.image.data as Float32Array, ENVIRONMENT_MEAN[name]);
         hdr.mapping = THREE.EquirectangularReflectionMapping;

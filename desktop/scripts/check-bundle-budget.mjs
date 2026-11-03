@@ -31,16 +31,20 @@ import {fileURLToPath} from 'node:url';
 // loader) live in lazy chunks, `scans` and `environments`. The loader still needs core classes three had tree-shaken
 // (DataTextureLoader, half-float utilities): three goes from 602.3 to 609.3 KiB, budget 605 → 610. The total
 // budget is unchanged.
+// 3 November: three r186 → r187 adds 4.8 KiB (PMREM on cube render targets, EON rough diffuse): three goes from
+// 609.3 to 614.1 KiB, budget 610 → 615. The scanned finishes compose in a worker: `scanWorker` (6.8 KiB) and its
+// page-side queue `scanComposer` (6.0 KiB) load on demand with the 3D view; with r187 the total reaches 1 860.0 KiB,
+// budget 1 850 → 1 865.
 const budgets = [
   ['main', 530],
-  ['three', 610],
+  ['three', 615],
   ['metalRendering', 20],
   ['vendor', 500],
   ['WorkshopBending', 70],
   ['Plate3D', 56],
 ];
 const defaultBudget = 120;
-const totalBudget = 1850;
+const totalBudget = 1865;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

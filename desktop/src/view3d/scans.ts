@@ -1,7 +1,6 @@
 import { cortenExposure, materialPreset, type MaterialAppearance } from '../materialAppearance.ts';
 import { clamp01, hexRgb, mix, smoothstep, type Rgb } from './procedural.ts';
-import { readMaterialAsset } from '../services/materialAssets.ts';
-import { rustCover, weatheringField } from './weathering.ts';
+import { MILL_DIFFUSE, rustCover, weatheringField } from './weathering.ts';
 
 /** Photographic layers built by scripts/build_material_textures.py from CC0 scans (public/materials/SOURCES.md). */
 export type LayerName = 'millscale' | 'flashrust' | 'rust' | 'patina' | 'brushed';
@@ -153,6 +152,7 @@ export function composeScanned(
     nx: number,
     ny: number,
     nz: number,
+    diffuse = 1,
   ) => {
     const o = i * 4,
       length = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
@@ -160,7 +160,7 @@ export function composeScanned(
     color[o + 1] = g;
     color[o + 2] = b;
     color[o + 3] = 255;
-    orm[o] = 255;
+    orm[o] = diffuse * 255;
     orm[o + 1] = roughness * 255;
     orm[o + 2] = metalness * 255;
     orm[o + 3] = 255;
@@ -280,6 +280,7 @@ export function composeScanned(
         normalOf(0),
         normalOf(1),
         normalOf(2),
+        MILL_DIFFUSE * bare + rust,
       );
       if (rust > 0.5) {
         oxideR += r;
@@ -293,46 +294,122 @@ export function composeScanned(
   );
 }
 
-async function pixels(file: string) {
-  // Data maps are linear: no colour management between the file and the bytes.
-  const bitmap = await createImageBitmap(new Blob([await readMaterialAsset(file)]), {
-    colorSpaceConversion: 'none',
-    premultiplyAlpha: 'none',
-  });
-  const canvas = document.createElement('canvas');
-  canvas.width = bitmap.width;
-  canvas.height = bitmap.height;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (!context) throw Error('Canevas 2D indisponible.');
-  context.drawImage(bitmap, 0, 0);
-  bitmap.close();
-  return { size: canvas.width, data: context.getImageData(0, 0, canvas.width, canvas.height).data };
+export type ScanRequest = {
+  id: number;
+  appearance: MaterialAppearance;
+  /** Layers this composer has not received yet; it keeps the prepared ones. */
+  raw: Partial<Record<LayerName, RawLayer>>;
+};
+export type ScanReply = { id: number; maps?: ScannedMaps; error?: string };
+/** The composer that runs in the scan worker, or on the page when no worker can start: it prepares each layer
+ * once and composes on request. */
+export function createScanComposer() {
+  const prepared = new Map<LayerName, ScanLayer>();
+  return (request: ScanRequest): ScanReply => {
+    try {
+      for (const [name, raw] of Object.entries(request.raw) as [LayerName, RawLayer][])
+        if (!prepared.has(name)) prepared.set(name, prepareLayer(raw));
+      return { id: request.id, maps: composeScanned(request.appearance, Object.fromEntries(prepared)) };
+    } catch (error) {
+      return { id: request.id, error: error instanceof Error ? error.message : String(error) };
+    }
+  };
 }
-const loaded = new Map<LayerName, Promise<ScanLayer>>();
-/** Decodes the named layers once per session; a failed layer is retried on the next request. */
-export async function loadScanLayers(names: LayerName[]) {
-  const entries = await Promise.all(
-    names.map(async (name) => {
-      let layer = loaded.get(name);
-      if (!layer) {
-        layer = Promise.all([
-          pixels(`${name}-color.webp`),
-          pixels(`${name}-normal.jpg`),
-          pixels(`${name}-hrm.jpg`),
-        ]).then(([color, normal, data]) =>
-          prepareLayer({
-            size: color.size,
-            color: color.data,
-            normal: normal.data,
-            dataSize: data.size,
-            data: data.data,
-          }),
-        );
-        loaded.set(name, layer);
-        layer.catch(() => loaded.delete(name));
+
+export type RawLayers = Partial<Record<LayerName, RawLayer>>;
+/** What the queue needs from a worker: the subset of Worker it uses. */
+export type ComposerWorker = {
+  postMessage: (request: ScanRequest) => void;
+  onmessage: ((event: { data: ScanReply }) => void) | null;
+  onerror: ((event: { message?: string; preventDefault?: () => void }) => void) | null;
+  terminate: () => void;
+};
+type Job = {
+  appearance: MaterialAppearance;
+  cancelled: () => boolean;
+  resolve: (maps: ScannedMaps | null) => void;
+  reject: (error: Error) => void;
+};
+
+/** One composition at a time, in request order. A job whose material was disposed while it waited is skipped:
+ * dragging the exposure slider composes the stage in progress and the last one, not every stage passed. */
+export function createScanQueue(start: () => ComposerWorker, loadRaw: (names: LayerName[]) => Promise<RawLayers>) {
+  const jobs: Job[] = [];
+  let worker: ComposerWorker | null = null,
+    unavailable = false,
+    sent = new Set<LayerName>(),
+    running = false,
+    nextId = 0,
+    mode: 'none' | 'worker' | 'page' = 'none';
+  // Fallback on the page: same composer, no worker.
+  const local = createScanComposer();
+  function onWorker(request: ScanRequest) {
+    return new Promise<ScanReply>((resolve, reject) => {
+      if (!worker && !unavailable) {
+        try {
+          worker = start();
+        } catch (error) {
+          unavailable = true;
+          console.warn('Worker de textures indisponible : composition sur la page.', error);
+        }
       }
-      return [name, await layer] as const;
-    }),
-  );
-  return Object.fromEntries(entries) as Partial<Record<LayerName, ScanLayer>>;
+      const target = worker;
+      if (!target) {
+        mode = 'page';
+        return resolve(local(request));
+      }
+      mode = 'worker';
+      target.onmessage = (event) => resolve(event.data);
+      target.onerror = (event) => {
+        event.preventDefault?.();
+        target.terminate();
+        worker = null;
+        sent = new Set();
+        reject(Error(event.message || 'Composition des textures interrompue.'));
+      };
+      target.postMessage(request);
+    });
+  }
+  async function run(job: Job) {
+    const names = scanLayersFor(job.appearance.preset),
+      raw = await loadRaw(names),
+      id = nextId++;
+    if (job.cancelled()) return null;
+    const missing = Object.fromEntries(names.filter((name) => !sent.has(name)).map((name) => [name, raw[name]]));
+    let reply: ScanReply;
+    try {
+      reply = await onWorker({ id, appearance: job.appearance, raw: missing });
+      for (const name of names) sent.add(name);
+    } catch (error) {
+      // The worker died: this page composes, with every layer.
+      console.warn('Worker de textures interrompu : composition sur la page.', error);
+      mode = 'page';
+      reply = local({ id, appearance: job.appearance, raw });
+    }
+    if (reply.error || !reply.maps) throw Error(reply.error ?? 'Composition des textures interrompue.');
+    return reply.maps;
+  }
+  function pump() {
+    if (running) return;
+    const job = jobs.shift();
+    if (!job) return;
+    if (job.cancelled()) {
+      job.resolve(null);
+      return pump();
+    }
+    running = true;
+    run(job)
+      .then(job.resolve, job.reject)
+      .finally(() => {
+        running = false;
+        pump();
+      });
+  }
+  const ask = (appearance: MaterialAppearance, cancelled: () => boolean) =>
+    new Promise<ScannedMaps | null>((resolve, reject) => {
+      jobs.push({ appearance, cancelled, resolve, reject });
+      pump();
+    });
+  /** Where the last composition ran, for diagnostics. */
+  return Object.assign(ask, { mode: () => mode });
 }
