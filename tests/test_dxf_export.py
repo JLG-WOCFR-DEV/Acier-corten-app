@@ -6,6 +6,7 @@ from shapely.geometry import LinearRing, Point, Polygon, box
 from shapely.ops import unary_union
 
 from oxypanel.cli import process
+from oxypanel import dxf
 from oxypanel.dxf import INNER_LAYER, OUTER_LAYER, compare, dxf_arcs, read_dxf, write_dxf
 from oxypanel.model import Settings
 from oxypanel.svg import write_svg
@@ -87,3 +88,43 @@ def test_workshop_report_publishes_arc_counts_and_an_exact_reread(tmp_path):
     assert panel["dxf_roundtrip"]["passed"]
     assert panel["dxf_arcs"]["circles"] == 242
     assert panel["dxf_arcs"]["line_segments"] == 4
+
+
+def plate_with_holes(shift=0.0):
+    holes = [Point(40 + 30 * i, 50).buffer(10) for i in range(4)] + [Point(40, 120 + shift).buffer(10)]
+    return box(0, 0, 200, 200).difference(unary_union(holes))
+
+
+def test_contour_pairs_bound_the_distance_between_boundaries():
+    original = plate_with_holes()
+    # Same outline but one hole moved: the only pairs that bound it are the true ones.
+    moved = plate_with_holes(0.02)
+    exact = original.boundary.hausdorff_distance(moved.boundary)
+    assert dxf._paired_deviation(original, moved) == pytest.approx(exact)
+    assert dxf._paired_deviation(original, original) == 0
+
+
+def test_a_contour_count_that_differs_has_no_pairing():
+    assert dxf._paired_deviation(plate_with_holes(), box(0, 0, 200, 200)) is None
+    assert dxf._paired_deviation(Polygon(), Polygon()) is None
+
+
+def test_exact_distance_decides_when_the_pairs_cannot_accept(monkeypatch):
+    original = plate_with_holes()
+    moved = plate_with_holes(0.02)
+    # Two nearby contours paired the wrong way give a large bound: the faithful file stays accepted.
+    monkeypatch.setattr(dxf, "_paired_deviation", lambda *_: 3.0)
+    accepted = compare(original, moved, 0.1)
+    assert accepted["passed"]
+    assert accepted["boundary_deviation_mm"] == pytest.approx(0.02)
+    monkeypatch.setattr(dxf, "_paired_deviation", lambda *_: None)
+    assert compare(original, moved, 0.1)["passed"]
+
+
+def test_a_moved_contour_is_still_refused_with_its_exact_distance():
+    original = plate_with_holes()
+    moved = plate_with_holes(1.0)
+    refused = compare(original, moved, 0.1)
+    assert not refused["passed"]
+    assert refused["boundary_deviation_mm"] == pytest.approx(original.boundary.hausdorff_distance(moved.boundary))
+

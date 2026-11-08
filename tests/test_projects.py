@@ -27,6 +27,48 @@ def test_project_reopens_without_original_and_preserves_revisions(tmp_path):
     with pytest.raises(InputError):projects.export_review(root,target)
 
 
+def stiffness(snapshot):
+    flat=snapshot['panels'][0]['metrics']['flatness']
+    return flat['supports'][flat['governing_support']]
+
+
+@pytest.mark.parametrize('change,key,factor',[
+    ({'E_MPa':105000.0},'deflection_mm',2),
+    ({'yield_strength_MPa':177.5},'yield_ratio',2),
+])
+def test_changing_what_the_analysis_reads_of_the_material_requires_a_new_analysis(tmp_path,change,key,factor):
+    root=tmp_path/'project';projects.new_project(root,source(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+    before=projects.analyze_project(root);p=before['project']
+    material={**p['mechanical']['material'],'yield_strength_source':p['mechanical']['material'].get('yield_strength_source') or 'Essai',
+              'yield_strength_MPa':355.0,'yield_thickness_min_mm':1.0,'yield_thickness_max_mm':16.0}
+    mechanical={**p['mechanical'],'material':material}
+    first=projects.configure(root,p['settings'],mechanical,p['raster'])
+    assert first['project']['dirty']
+    reference=projects.analyze_project(root);assert not reference['project']['dirty']
+    mechanical={**mechanical,'material':{**material,**change}}
+    changed=projects.configure(root,p['settings'],mechanical,p['raster'])
+    assert changed['project']['dirty']
+    with pytest.raises(InputError,match='Analyser'):projects.calculate_project(root,1,'aster')
+    after=projects.analyze_project(root);assert not after['project']['dirty']
+    assert stiffness(after)[key]==pytest.approx(stiffness(reference)[key]*factor)
+
+
+def test_renaming_the_material_requires_a_new_analysis_since_the_report_cites_it(tmp_path):
+    root=tmp_path/'project';projects.new_project(root,source(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+    p=projects.analyze_project(root)['project']
+    material={**p['mechanical']['material'],'name':'Autre désignation'}
+    assert projects.configure(root,p['settings'],{**p['mechanical'],'material':material},p['raster'])['project']['dirty']
+    flat=projects.analyze_project(root)['panels'][0]['metrics']['flatness']
+    assert flat['material_name']=='Autre désignation'
+
+
+def test_finite_element_material_data_keeps_the_analysis(tmp_path):
+    root=tmp_path/'project';projects.new_project(root,source(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
+    p=projects.analyze_project(root)['project']
+    material={**p['mechanical']['material'],'poisson':0.29}
+    assert not projects.configure(root,p['settings'],{**p['mechanical'],'material':material},p['raster'])['project']['dirty']
+
+
 def test_project_detects_changed_artifacts_and_path_escape(tmp_path):
     root=tmp_path/'project';projects.new_project(root,source(tmp_path),{'panel_width_mm':100,'panel_height_mm':200})
     snapshot=projects.analyze_project(root);revision=root/snapshot['project']['revisions'][0]['directory']

@@ -131,11 +131,24 @@ def test_quantities_are_complete_finite_integer_saved_input_candidates(root, qua
         dossier_context(root, quantities)
 
 
-def test_material_and_workshop_profile_change_only_dossier(root):
+def test_what_the_analysis_reads_of_the_material_closes_both_reviews_until_analysed(root):
+    cutting = cutting_context(root)
+    _, project = projects.load(root)
+    project["mechanical"]["material"]["E_MPa"] = 190000
+    projects.configure(root, project["settings"], project["mechanical"], project["raster"])
+    with pytest.raises(InputError, match="Analyser"):
+        cutting_context(root)
+    with pytest.raises(InputError, match="Analyser"):
+        dossier_context(root, {1: 1, 2: 1, 3: 1})
+    projects.analyze_project(root)
+    assert cutting_context(root)["bindings"]["revision_id"] != cutting["bindings"]["revision_id"]
+
+
+def test_material_data_the_analysis_ignores_and_workshop_profile_change_only_dossier(root):
     cutting = cutting_context(root)
     before = dossier_context(root, {1: 1, 2: 1, 3: 1})
     _, project = projects.load(root)
-    project["mechanical"]["material"]["E_MPa"] = 190000
+    project["mechanical"]["material"]["poisson"] = 0.29
     projects.configure(root, project["settings"], project["mechanical"], project["raster"])
     material = dossier_context(root, {1: 1, 2: 1, 3: 1})
     assert cutting_context(root) == cutting
