@@ -69,7 +69,7 @@ Les mesures « après » ont été prises avec une charge de 1,3 à 6 (Codex tra
 | Lot | État |
 |---|---|
 | 3. Relecture DXF plus rapide | **Reporté**, d'un commun accord : `read_dxf` prend 0,29 s, et l'objectif « analyse complète < 1,5 s » est déjà tenu. |
-| 4. Diagnostic Gmsh/Docker hors du chemin d'ouverture (`App.tsx:224`) | À faire : 0,4 s ici, jusqu'à 15 s par sonde si Docker tarde. |
+| 4. Diagnostic Gmsh/Docker hors du chemin d'ouverture | **Fait**, voir [§6](#6-lot-4--le-diagnostic-après-louverture). |
 | 5. Recette native sur un binaire reconstruit | À faire avec l'utilisateur : 8 lignes sur 34 aujourd'hui. |
 | Cache de réanalyse, transport binaire de la 3D, optimisation des grilles synthétiques | Reportés : à environ 1 s par analyse réelle, leur gain n'est plus démontré. |
 | Remontage 3D à chaque changement de finition, projets avec exports | À mesurer avant toute promesse. |
@@ -84,3 +84,15 @@ Autre piste repérée en chemin, non mesurée : l'aperçu des corrections (`corr
 - **Relecture de Codex :** il a relevé deux écarts, tous deux corrigés.
   - Le budget contournait le journal natif : la mesure passe désormais par l'enveloppe native.
   - Le nom de la matière restait périmé dans le rapport : il entre désormais dans l'invalidation.
+
+## 6. Lot 4 : le diagnostic après l'ouverture
+
+Au démarrage natif, l'application attendait le diagnostic de la machine (Gmsh, Docker, images des solveurs) avant d'ouvrir la bibliothèque et le projet demandé. Chaque sonde accepte jusqu'à 15 s. Le moteur ne sert qu'une requête à la fois : le diagnostic ne peut donc pas tourner en même temps que l'ouverture.
+
+- **Ordre** (`shell/startup.ts`, appelé par `App.tsx`) : bibliothèque, puis projet demandé, puis diagnostic. Il n'est pas attendu par l'ouverture, et il tourne même si l'ouverture échoue, mais plus une fois la fenêtre fermée. Pendant qu'il tourne, les actions restent désactivées, comme pendant toute requête : seul l'état des solveurs arrive après le projet.
+- **Sondes en parallèle** (`doctor.py`) : Gmsh à côté de la chaîne Docker, puis les deux images ensemble. Le pire cas passe de quatre attentes de 15 s à deux. Mesure ici : 0,42 s → 0,17 à 0,22 s.
+- **Tests :**
+  - `tests/startup.test.mjs`, avec un faux moteur à une requête à la fois qui refuse tout chevauchement : un diagnostic retardé de 1,5 s laisse l'ouverture sous 100 ms, et l'ordre est bibliothèque, projet, diagnostic. Deux autres cas : ouverture en échec, fenêtre fermée.
+  - `tests/test_doctor.py` : quatre sondes de 0,3 s finissent en moins de 0,9 s.
+- **Non vérifié :** le démarrage dans le binaire Tauri ; la séquence est testée en Node, pas dans la fenêtre native.
+

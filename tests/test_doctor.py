@@ -18,3 +18,18 @@ def test_capabilities_remain_distinct(monkeypatch,gmsh,docker_ok,arch,aster_imag
     assert result['docker']['available']==docker_ok
     assert result['solvers']['aster']['reason']==expected
     assert result['solvers']['calculix']['available']==docker_ok
+
+
+def test_slow_probes_overlap(monkeypatch):
+    import time
+    monkeypatch.setattr(doctor.shutil,'which',lambda x:'/usr/bin/docker')
+    def probe(args,**kwargs):
+        time.sleep(.3)
+        return {'available':True,'detail':'linux/x86_64' if args[:2]==['docker','info'] else 'ok'}
+    monkeypatch.setattr(doctor,'probe',probe)
+    started=time.perf_counter()
+    result=doctor.diagnose()
+    # Gmsh beside Docker, then both images together: two waits instead of four.
+    assert time.perf_counter()-started<.9
+    assert result['gmsh']['available'] and result['solvers']['aster']['available']
+

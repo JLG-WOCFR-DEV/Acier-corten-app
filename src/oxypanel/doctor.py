@@ -1,4 +1,5 @@
 """Read-only capability diagnostics; Gmsh is probed in a separate process."""
+from concurrent.futures import ThreadPoolExecutor
 import platform
 import shutil
 import subprocess
@@ -20,12 +21,18 @@ def diagnose():
     result = {'schema_version': 1, 'python': {'version': platform.python_version(), 'executable': sys.executable,
               'supported': (3, 12) <= sys.version_info[:2] < (3, 15)}, 'host': {'system': platform.system(), 'architecture': platform.machine()}}
     result['worker_runtime'] = worker_identity()
-    result['gmsh'] = probe([sys.executable, '-c', 'from oxypanel.mesh_worker import gmsh; gmsh.initialize(); print(gmsh.__version__); gmsh.finalize()'])
-    docker = probe(['docker', 'info', '--format', '{{.OSType}}/{{.Architecture}}']) if shutil.which('docker') else {'available': False, 'detail': 'docker absent du PATH'}
+    # Each probe may wait up to its timeout: Gmsh and the Docker chain run side by side, the images together.
+    with ThreadPoolExecutor() as pool:
+        gmsh = pool.submit(probe, [sys.executable, '-c', 'from oxypanel.mesh_worker import gmsh; gmsh.initialize(); print(gmsh.__version__); gmsh.finalize()'])
+        docker = probe(['docker', 'info', '--format', '{{.OSType}}/{{.Architecture}}']) if shutil.which('docker') else {'available': False, 'detail': 'docker absent du PATH'}
+        images = {solver: pool.submit(probe, ['docker', 'image', 'inspect', image, '--format', '{{.Os}}/{{.Architecture}} {{.Id}}'])
+                  for solver, image in IMAGES.items()} if docker['available'] else {}
+        result['gmsh'] = gmsh.result()
+        images = {solver: future.result() for solver, future in images.items()}
     result['docker'] = docker
     result['solvers'] = {}
     for solver, image in IMAGES.items():
-        image_probe = probe(['docker', 'image', 'inspect', image, '--format', '{{.Os}}/{{.Architecture}} {{.Id}}']) if docker['available'] else {'available': False, 'detail': docker['detail']}
+        image_probe = images[solver] if docker['available'] else {'available': False, 'detail': docker['detail']}
         state = {'image': image, 'available': False, 'reason': 'docker_unavailable', 'detail': image_probe['detail']}
         if docker['available']:
             state['reason'] = 'image_missing' if not image_probe['available'] else 'available'
