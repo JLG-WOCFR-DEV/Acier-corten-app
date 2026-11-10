@@ -155,6 +155,19 @@ test('cancellation of a write never masquerades as a completed calculation or a 
   assert.equal(issue.detail, 'Signal reçu après publication possible.');
 });
 
+test('a cancelled analysis stays unconfirmed: the signal can follow the new revision', () => {
+  // analyze_project writes revisions/<id> then project.json; the interruption can land after either.
+  const issue = operationIssue({
+    kind: 'worker_error',
+    code: 'cancelled',
+    operation: 'analyze',
+    message: 'Opération annulée',
+  });
+  assert.equal(issue.title, 'Action interrompue');
+  assert.match(issue.consequence, /pas confirmé/);
+  assert.doesNotMatch(issue.title, /annulée/);
+});
+
 test('typed contract errors keep the default protocol code for direct rendering', () => {
   const issue = operationIssue(
     new WorkerContractError({ operation: 'preview_correction', message: 'source_sha256 incompatible' }),

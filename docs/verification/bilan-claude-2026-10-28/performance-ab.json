@@ -1,0 +1,12 @@
+[
+  {
+    "case": "current",
+    "seconds": 9.8225,
+    "long_bridge_findings": 0
+  },
+  {
+    "case": "without_long_bridges_probe_only",
+    "seconds": 1.6693,
+    "long_bridge_findings": 0
+  }
+]

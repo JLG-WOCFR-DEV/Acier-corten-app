@@ -1,0 +1,97 @@
+{
+  "date": "2026-10-28",
+  "timezone": "Europe/Paris",
+  "branch": "codex/professional-workbench",
+  "head": "1bc50c9992a5ed00dc86108a2203cd9888b42c9c",
+  "scope": "HEAD plus pre-existing local changes; no application fixes",
+  "python": {
+    "passed": 2152,
+    "skipped": 1,
+    "seconds": 194.12,
+    "excluded": [
+      "mesh",
+      "docker",
+      "campaign",
+      "budget"
+    ],
+    "exit_code": 0
+  },
+  "frontend_initial": {
+    "passed": 560,
+    "failed": 1,
+    "file": "shellContract.test.mjs",
+    "cause": "not established",
+    "exit_code": 1
+  },
+  "frontend_targeted": {
+    "passed": 6,
+    "exit_code": 0
+  },
+  "frontend_isolated": {
+    "passed": 566,
+    "seconds": 91.785574515,
+    "exit_code": 0
+  },
+  "rust": {
+    "passed": 27,
+    "seconds": 70.1,
+    "exit_code": 0
+  },
+  "build": {
+    "exit_code": 0
+  },
+  "format": {
+    "status": "passed"
+  },
+  "lint_python": {
+    "status": "passed",
+    "legacy_exclusions": 141
+  },
+  "lint_frontend": {
+    "status": "passed",
+    "warnings": 10
+  },
+  "bundle": {
+    "status": "failed",
+    "total_kib": 1825.3,
+    "total_budget_kib": 1850,
+    "failing_chunk": "metalRendering",
+    "chunk_kib": 23.4,
+    "chunk_budget_kib": 20
+  },
+  "performance": {
+    "passed": 5,
+    "failed": 2,
+    "exit_code": 1,
+    "measurements": "performance.json"
+  },
+  "browser_journey": {
+    "status": "failed",
+    "reason": "expects 12 cards; current library has 23",
+    "error_log": "journey-browser-errors.json"
+  },
+  "native_receipt": {
+    "status": "failed",
+    "reason": "sources differ from binary",
+    "native_rebuilt": false
+  },
+  "native_ui_tested": false,
+  "gpu_tested": false,
+  "solvers_run": false,
+  "files": [
+    "python-tests.log",
+    "frontend-tests.log",
+    "frontend-isolated.log",
+    "frontend-targeted.log",
+    "rust-tests.log",
+    "build.log",
+    "format.log",
+    "lint-frontend.log",
+    "lint-python.log",
+    "bundle.log",
+    "performance.log",
+    "performance.json",
+    "performance-ab.json",
+    "native-receipt.log"
+  ]
+}

@@ -1,6 +1,7 @@
 import math
 import ezdxf
 import numpy as np
+import shapely
 from ezdxf import path as dxfpath
 from shapely import affinity, make_valid
 from shapely.geometry import Polygon
@@ -195,12 +196,34 @@ def dxf_arcs(path):
     return {"circles": circles, "arc_segments": arcs, "line_segments": segments}
 
 
+def _rings(geometry):
+    return [ring for polygon in polygons(geometry) for ring in (polygon.exterior, *polygon.interiors)]
+
+
+def _paired_deviation(original, reread):
+    """Largest distance between each contour and its pair, milliseconds where the boundaries' distance takes seconds.
+
+    Over a one-to-one pairing of all the contours this bounds the distance between the boundaries from above, whatever
+    the pairing: a wrong pair can only reject here, never accept. None when no such pairing is found.
+    """
+    before, after = np.array(_rings(original), dtype=object), np.array(_rings(reread), dtype=object)
+    if not len(before) or len(before) != len(after):
+        return None
+    pairs = shapely.STRtree(after).nearest(shapely.get_point(before, 0))
+    if len(set(pairs.tolist())) != len(after):
+        return None
+    return float(shapely.hausdorff_distance(before, after[pairs]).max())
+
+
 def compare(original, reread, tolerance_mm):
     # A true arc can cross a nearby contour on reread: such a file is not faithful and GEOS cannot
     # overlay it, so the area gap is measured on the repaired shape and the comparison fails.
     valid = reread.is_valid
     difference = original.symmetric_difference(reread if valid else make_valid(reread)).area
-    hausdorff = original.boundary.hausdorff_distance(reread.boundary)
+    # Published as an upper bound of the distance between the boundaries when it passes; the exact distance decides.
+    hausdorff = _paired_deviation(original, reread) if valid else None
+    if hausdorff is None or hausdorff > tolerance_mm:
+        hausdorff = original.boundary.hausdorff_distance(reread.boundary)
     def topology(g):
         return (len(polygons(g)),sum(len(p.interiors) for p in polygons(g)))
     # DXF export is polygonal, so differences should be at serialization precision.

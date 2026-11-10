@@ -43,6 +43,7 @@ def prepared(tmp_path, hole=False, gravity=None, yield_range=None, without_yield
             # Generic material of the projects created before the default grade.
             mechanical['material'] = asdict(Material())
         projects.configure(root, current['settings'], mechanical, current['raster'])
+        projects.analyze_project(root)
     return root
 
 

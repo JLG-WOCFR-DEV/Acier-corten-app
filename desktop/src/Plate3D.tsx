@@ -1,7 +1,7 @@
 import { downloadImage } from './services/browserFiles';
 import { errorMessage } from './actionableError';
 import { preferencesStorage } from './services/preferencesStore';
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { isNativeDesktop as isTauri, reportViewerDiagnostic } from './services/desktopService';
@@ -42,8 +42,11 @@ import {
   appearanceKey,
   appearanceCaption,
   defaultAppearance,
+  exposes,
   materialPreset,
   parseAppearance,
+  presetCaption,
+  projectAppearance,
   serializeAppearance,
   type MaterialAppearance,
 } from './materialAppearance';
@@ -79,6 +82,8 @@ type Props = {
   data: ViewData;
   unsaved: boolean;
   materialName?: string;
+  /** Grade of the project, which proposes the material shown. */
+  materialGrade?: string | null;
   showContextWarning?: boolean;
   colorMaximum?: number | null;
   amplification?: number;
@@ -134,6 +139,7 @@ export default function Plate3D({
   data,
   unsaved,
   materialName = '',
+  materialGrade,
   showContextWarning = true,
   colorMaximum = null,
   amplification,
@@ -161,7 +167,8 @@ export default function Plate3D({
   const [aimed, setAimed] = useState(preference.current.view);
   const aimSink = useRef(setAimed);
   aimSink.current = setAimed;
-  const [appearance, setAppearance] = useState<MaterialAppearance>(storedAppearance);
+  const [choice, setAppearance] = useState<MaterialAppearance>(storedAppearance);
+  const appearance = useMemo(() => projectAppearance(choice, materialGrade), [choice, materialGrade]);
   const [bendingOpen, setBendingOpen] = useState(false);
   const [captureError, setCaptureError] = useState('');
   const appearanceRef = useRef(appearance);
@@ -245,7 +252,8 @@ export default function Plate3D({
       recordDebug('graphics', 'Rendu WebGL 2');
     }
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    // Neutral keeps the hues of the photographed finishes; ACES pushed rust towards pink.
+    renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -265,10 +273,16 @@ export default function Plate3D({
     const controls = new OrbitControls(viewCamera, renderer.domElement);
     controls.enableDamping = false;
     const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e6);
-    const materials = createMetalMaterials(appearanceRef.current, clipPlane, renderer.capabilities.getMaxAnisotropy());
+    const materials = createMetalMaterials(
+      appearanceRef.current,
+      clipPlane,
+      renderer.capabilities.getMaxAnisotropy(),
+      undefined,
+      () => gfx.current?.render?.(),
+    );
     const metal = materials.face,
       edgeMetal = materials.edge;
-    const disposeEnvironment = createStudioEnvironment(renderer, scene);
+    const disposeEnvironment = createStudioEnvironment(renderer, scene, () => gfx.current?.render?.());
     const stressField = createFieldMaterial(clipPlane),
       mapMaterial = stressField.material;
     const referenceMaterial = new THREE.MeshBasicMaterial({
@@ -597,18 +611,6 @@ export default function Plate3D({
     state.axes = undefined;
     // A solid still building for an earlier render is dropped when it arrives.
     const generation = (state.generation = (state.generation ?? 0) + 1);
-    const appearanceKey = serializeAppearance(appearance);
-    if (state.appearanceKey !== appearanceKey) {
-      state.materials.dispose();
-      state.materials = createMetalMaterials(
-        appearance,
-        state.clipPlane,
-        state.renderer.capabilities.getMaxAnisotropy(),
-      );
-      state.metal = state.materials.face;
-      state.edgeMetal = state.materials.edge;
-      state.appearanceKey = appearanceKey;
-    }
     /** The set around the plate, which follows the metal view: studio or garden, clear colour and grid. */
     state.stage = () => {
       const current = latest.current,
@@ -621,6 +623,7 @@ export default function Plate3D({
         current.data.thickness_mm,
         !!current.garden,
         state.renderer,
+        () => state.render(),
       );
       state.renderer.setClearColor(
         metal
@@ -861,7 +864,42 @@ export default function Plate3D({
         });
     }
     if (current.data.kind === 'result') reportRendered();
-  }, [data, wire, reference, showLoads, appearance]);
+  }, [data, wire, reference, showLoads]);
+  useEffect(() => {
+    const state = gfx.current;
+    if (!state?.stage || state.unavailable) return;
+    const key = serializeAppearance(appearance),
+      previous = key === state.appearanceKey ? undefined : state.materials;
+    if (previous) {
+      // Same plate, new finish: the meshes keep their buffers and only take the new materials.
+      const next = createMetalMaterials(
+        appearance,
+        state.clipPlane,
+        state.renderer.capabilities.getMaxAnisotropy(),
+        undefined,
+        () => state.render(),
+      );
+      const swap = (material: THREE.Material) =>
+        material === previous.face ? next.face : material === previous.edge ? next.edge : material;
+      for (const object of state.bucket)
+        object.traverse((mesh: any) => {
+          if (!mesh.isMesh) return;
+          if (next.tileMm !== previous.tileMm && ['face', 'wall', 'solid'].includes(mesh.userData.role))
+            physicalUVs(mesh.geometry, next.tileMm);
+          mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
+        });
+      state.materials = next;
+      state.metal = next.face;
+      state.edgeMetal = next.edge;
+      state.appearanceKey = key;
+    }
+    if (!!latest.current.garden !== state.gardenShown) {
+      state.stage();
+      state.frame();
+    } else if (previous) state.render();
+    // Released after the first frame with the new materials, so their shared shader program stays compiled.
+    previous?.dispose();
+  }, [appearance]);
   useEffect(() => {
     const state = gfx.current;
     if (!state?.paint || state.unavailable) return;
@@ -955,11 +993,11 @@ export default function Plate3D({
   }, [sun]);
   useEffect(() => {
     try {
-      preferencesStorage.setItem(appearanceKey, serializeAppearance(appearance));
+      preferencesStorage.setItem(appearanceKey, serializeAppearance(choice));
     } catch {
       /* L’aperçu reste utilisable sans stockage local. */
     }
-  }, [appearance]);
+  }, [choice]);
   const physicalMax = data.stress?.max_MPa ?? 0,
     shownMax = colorMaximum == null ? physicalMax : colorMaximum;
   const spec = clipSpecification(deformedBounds(data, scale), clipAxis, clip);
@@ -1003,7 +1041,7 @@ export default function Plate3D({
       record.lines.push(
         metalVisible
           ? appearanceCaption(renderedAppearance)
-          : 'Chants : ' + materialPreset(appearance.preset).label + ' · éclairage studio',
+          : 'Chants : ' + presetCaption(materialPreset(appearance.preset)) + ' · éclairage studio',
         'Apparence seule : propriétés du projet et fichiers de découpe inchangés.',
       );
       const layout = captureLayout(source.width, source.height, record.lines.length);
@@ -1060,7 +1098,7 @@ export default function Plate3D({
       aria-label="Vue 3D de la tôle"
       data-view3d="f09"
       data-material-preview={appearance.preset}
-      data-exposure={materialPreset(appearance.preset).finish === 'weathering' ? appearance.exposure : undefined}
+      data-exposure={exposes(materialPreset(appearance.preset)) ? appearance.exposure : undefined}
       data-presentation={metalVisible ? appearance.scene : 'studio'}
     >
       {captureError && <p role="alert">{captureError}</p>}
@@ -1212,6 +1250,7 @@ export default function Plate3D({
       )}
       <AppearancePanel
         appearance={appearance}
+        grade={materialGrade}
         setAppearance={setAppearance}
         disabled={!!failure}
         metalVisible={metalVisible}
@@ -1386,6 +1425,7 @@ export default function Plate3D({
             key={JSON.stringify([data.revision_id, data.panel, data.width_mm, data.height_mm, data.thickness_mm])}
             data={data}
             materialName={materialName}
+            materialGrade={materialGrade}
             onClose={() => setBendingOpen(false)}
           />
         </Suspense>

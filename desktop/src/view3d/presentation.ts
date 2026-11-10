@@ -54,7 +54,10 @@ export function createPresentation(
   thickness: number,
   garden: boolean,
   renderer?: THREE.WebGLRenderer,
+  /** Called when a photographed environment replaces the computed one, to draw it. */
+  onChange?: () => void,
 ) {
+  let disposed = false;
   const span = Math.max(width, height, 1),
     floor = -height / 2 - 0.1,
     group = new THREE.Group(),
@@ -104,9 +107,24 @@ export function createPresentation(
     group.add(sky);
     // Metal reflects the sky above and the lawn below, not the studio room.
     if (renderer) {
-      tune(scene, { environment: skyEnvironment(renderer, sky), environmentIntensity: 1.4 });
-      // Daylight is brighter than the studio; the sky itself is not tone mapped and keeps its colour.
-      tune(renderer, { toneMappingExposure: 1.2 });
+      // Undone after the tune below: the studio's environment may have become the photographed one meanwhile.
+      undo.push(() => {
+        if (scene.userData.studioEnvironment) scene.environment = scene.userData.studioEnvironment;
+      });
+      const computed = skyEnvironment(renderer, sky);
+      tune(scene, { environment: computed, environmentIntensity: 1.4 });
+      if (typeof document !== 'undefined')
+        import('./environments.ts')
+          .then(({ hdrEnvironment }) => hdrEnvironment(renderer, 'overcast'))
+          .then((overcast) => {
+            if (disposed || scene.environment !== computed) return;
+            scene.environment = overcast.texture;
+            onChange?.();
+          })
+          .catch((error) => console.warn('Ciel photographique indisponible, ciel calculé conservé.', error));
+      // Daylight is brighter than the studio; the sky itself is not tone mapped and keeps its colour. The set's
+      // lawn and foliage were tuned under ACES, which the studio's neutral mapping would turn lime green.
+      tune(renderer, { toneMappingExposure: 1.2, toneMapping: THREE.ACESFilmicToneMapping });
     }
     const size = span * 44,
       lawn = receive(
@@ -209,6 +227,7 @@ export function createPresentation(
     group,
     sky,
     dispose: () => {
+      disposed = true;
       scene.remove(group);
       group.traverse((item) => {
         if (item instanceof THREE.Mesh) {

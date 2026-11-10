@@ -1,0 +1,2 @@
+Binaire présent : True
+Interface non vérifiée : sources plus récentes ou différentes du binaire. Exécuter scripts/build-desktop.sh avant l’installation.

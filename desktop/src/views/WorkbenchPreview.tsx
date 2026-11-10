@@ -390,6 +390,7 @@ export function WorkbenchPreview({
                     data={visibleScene.data}
                     unsaved={unsaved}
                     materialName={mechanics.material?.name ?? ''}
+                    materialGrade={mechanics.material?.grade}
                     showContextWarning={!(mode === 'results' && latest)}
                     onExit={() => setView('2d')}
                     findings={selected?.findings}

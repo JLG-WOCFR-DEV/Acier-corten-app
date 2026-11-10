@@ -1,0 +1,131 @@
+{
+ "layers": {
+  "millscale": {
+   "asset": "ambientCG Metal046B",
+   "sources": {
+    "color": "7caf8ddbd06aa730e41db993ff344eb60d872ff698e5da117b3527f09ba1877e",
+    "normal": "7848f006f06e352cfa4fdcf53e1c47ac0a2ca32839b7bd9f1bf9a1b1113fe837",
+    "height": "bf8a3173825dca32ad7b5758846054ebbd324fb9ddff4603849e1088572dcff8",
+    "roughness": "d74b89826875ce104064d71975e04361d312c0910d3a115269e2516352494547",
+    "metalness": "8abc018e4013de769d41a1cf204049e54f0f39edac39fb3558eda31b532dc493"
+   },
+   "outputs": {
+    "color": {
+     "file": "millscale-color.webp",
+     "sha256": "1c70cc7049774d4fe888ee87ed9893cc71dd79cce19a0cdd070f83bac547fd9d"
+    },
+    "normal": {
+     "file": "millscale-normal.jpg",
+     "sha256": "a02a419774225f184a295006bd6262dfb41af7580aa1f71d0c09052ffb3e4d19"
+    },
+    "hrm": {
+     "file": "millscale-hrm.jpg",
+     "sha256": "9d45f594a12cb2b95f09e04c094800ac66fe54d3dfc9d0408cc6a0b61a127388"
+    }
+   }
+  },
+  "flashrust": {
+   "asset": "ambientCG Rust007",
+   "sources": {
+    "color": "d4699314a76de56dbb261820e7d47121a60a224995000b4fa8dd39646df82f7a",
+    "normal": "eef2469d28a652e1980f26442ae447c1e657c43a1667cf03664ba30fc09ada74",
+    "height": "780ec059698828572e89b4fe2f9c31585666cdc7d9ccd5eea4d981d2dc457182",
+    "roughness": "af958a6ca1ded98869f889a6fc9acdc3a60c23ae252e9106cb1b6fd8e705b965"
+   },
+   "outputs": {
+    "color": {
+     "file": "flashrust-color.webp",
+     "sha256": "bc8cb16abb4cb213f59f7a157a4c1e373f98128441f3d6fc6134e5aa4a811a96"
+    },
+    "normal": {
+     "file": "flashrust-normal.jpg",
+     "sha256": "11a2d073217fa876e537c9a82b3169130e5a8556bb14250b4c1fab90c8dde960"
+    },
+    "hrm": {
+     "file": "flashrust-hrm.jpg",
+     "sha256": "0ea835ffd9333d37555ae5846bacfb0fcb0b634991fe15e326f66927d3686750"
+    }
+   }
+  },
+  "rust": {
+   "asset": "Poly Haven rust_coarse_01",
+   "sources": {
+    "color": "369f69eb86a7dcc4e5b6e30b1f3a4da5ce6ba50cf417de937efb4f09101f88d4",
+    "normal": "08ae69576b453b0970f5982d359897f09aae41c7cb18c19c02de37324160625c",
+    "arm": "a1843634545090d8b89052f0369a7d015d18758ff3e133d1b52487b4c5344dab"
+   },
+   "outputs": {
+    "color": {
+     "file": "rust-color.webp",
+     "sha256": "6a7df0d22d2c1b96ce478dad35d9406d72d07c086e67d5c50b097fee57f8c671"
+    },
+    "normal": {
+     "file": "rust-normal.jpg",
+     "sha256": "dd2a2a1d496487710237238d18c7988ac38b0843310588719496307637eab761"
+    },
+    "hrm": {
+     "file": "rust-hrm.jpg",
+     "sha256": "31f8960e986c5395f8a970dd6b80f98f7d322472a43359796c9cc7a4c928694b"
+    }
+   }
+  },
+  "patina": {
+   "asset": "ambientCG Rust004",
+   "sources": {
+    "color": "0ba114773b4be1e6e35e175425910b127b7ad17ee582c648650a2dfdb0157ee7",
+    "normal": "6542ef7dc19eb0d0bf98d817c7e84911a0de93e6158cf3e8144b6d4d10fece7d",
+    "height": "ed4aecabf54b9dc465c023a09a9db5900ec7d907e95273b777399df70bc30d25",
+    "roughness": "ebdd6e9c8b2de634d33c570128a42fa9d2dfca82fd9adac13a641bbc1a5129cb",
+    "metalness": "e59be31d5483ddcdc05f174b0fe373fb9f05b0cc02f897a164bf39bd10da9117"
+   },
+   "outputs": {
+    "color": {
+     "file": "patina-color.webp",
+     "sha256": "1649b91d1712cf7cdcfb93db2e596199cfdc980d49135e5b9953cf1cdac5a39d"
+    },
+    "normal": {
+     "file": "patina-normal.jpg",
+     "sha256": "076ecff09ae1736b9dbe8d8a8438744dfca9a6c02ff4cae6dd33c9e8e161e55f"
+    },
+    "hrm": {
+     "file": "patina-hrm.jpg",
+     "sha256": "cd68bc6ec0ee9b6dfcea206db15d2356bc5f4441fdc96172c75d126fac8a442f"
+    }
+   }
+  },
+  "brushed": {
+   "asset": "ambientCG Metal009",
+   "sources": {
+    "color": "e066e240ad0eaab6a73fb0f40fa7caa94365160770331babc91de2e8ce6a986f",
+    "normal": "45c7c88685e6b44da7e8d25e2cf6d8645d42209793ccc4354e68c16cdae15d62",
+    "height": "73095592a8cf4bb983cb2bd2a3bf771492fa9d4697a547f4e3e430d4d871951f",
+    "roughness": "6d06dfe8c240d3b6f33030740110284245bd8aefb2e10e8eb0c563444d9c0c5b",
+    "metalness": "843102638fa0a5bf897888868877efab8ccdc4cb84a48e57bdb52bfb30f5e714"
+   },
+   "outputs": {
+    "color": {
+     "file": "brushed-color.webp",
+     "sha256": "6420058253f27c58362cc1acaca7d5e585c360aab2bfad8e8a83e1e9ec1de5bb"
+    },
+    "normal": {
+     "file": "brushed-normal.jpg",
+     "sha256": "f1d951c92e1b9629a01f7c04e638292bcb477228690e73ca3365be4d01fc0eaa"
+    },
+    "hrm": {
+     "file": "brushed-hrm.jpg",
+     "sha256": "fec9681b9bcdcfd86f476544a11e34ce6efff5ced8d496c94bfc90b2012d02b2"
+    }
+   }
+  }
+ },
+ "hdri": {
+  "studio": {
+   "source": "monochrome_studio_03_1k.hdr",
+   "sha256": "ee4bbd1f5a0007cb1bc365c0f1960734e4cfa8abf07580e38f0bc8f86b343377"
+  },
+  "overcast": {
+   "source": "farmland_overcast_1k.hdr",
+   "sha256": "990de173b00c0653e751060d7d6ee08666168b2812868d6b391a502cd2cf72e5"
+  }
+ }
+}

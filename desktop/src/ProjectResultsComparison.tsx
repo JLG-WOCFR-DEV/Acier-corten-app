@@ -333,6 +333,7 @@ export default function ProjectResultsComparison({
                             <Plate3D
                               data={view}
                               unsaved={false}
+                              materialGrade={comparison.results[i].case.material.grade}
                               yieldComparison={!!yieldAllowed}
                               viewId={`project-${i}`}
                               colorMaximum={comparison.shared_stress_max_MPa}

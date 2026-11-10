@@ -33,3 +33,20 @@ test('a grouped finding is examined as one zone, told apart by its extent', () =
   assert.equal(cuttingReviewSelection(data, 1, structuredClone(zone)).value, zone);
   assert.equal(cuttingReviewSelection(data, 1, { ...zone, cluster_bounds_mm: undefined }), null);
 });
+test('"Voir" in the cutting review locates a grouped finding handed over whole', () => {
+  // The review item carries a deep copy of the report finding (cutting_review.py), extent and evidence included.
+  const zone = {
+    code: 'CLOSE_CUTS',
+    severity: 'warning',
+    message: '12 écarts entre découpes sous le seuil dans cette zone.',
+    position_mm: [120, 340],
+    cluster_bounds_mm: [100, 300, 160, 380],
+    evidence: { count: 12, min_gap_mm: 2.4 },
+  };
+  const data = { path: '/owned', project: { active_revision: 'r' }, panels: [{ index: 1, findings: [zone] }] };
+  const item = { id: 'finding:1:0:abc', panel: 1, kind: 'finding', finding: structuredClone(zone) };
+  assert.equal(cuttingReviewSelection(data, item.panel, item.finding).value, zone);
+  // The review once narrowed the finding to code, message, severity and position: the zone was never found.
+  const { cluster_bounds_mm, evidence, ...narrowed } = item.finding;
+  assert.equal(cuttingReviewSelection(data, item.panel, narrowed), null);
+});
