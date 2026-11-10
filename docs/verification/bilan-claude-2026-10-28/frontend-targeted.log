@@ -1,0 +1,14 @@
+✔ an invalid theme preference recovers to system (0.69376ms)
+✔ theme storage writes only the display preference and survives a storage error (0.71481ms)
+✔ a theme change keeps the draft and emits no worker operation (0.162127ms)
+✔ a tab change keeps the editing copy and emits no worker operation (0.130507ms)
+✔ entering the selected scene may read view_3d once (0.204125ms)
+✔ a finished calculation stays physically unqualified (0.132701ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.741856

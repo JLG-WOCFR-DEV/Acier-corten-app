@@ -1,0 +1,179 @@
+{
+ "env": {
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+  "w": 2556,
+  "h": 1364,
+  "dpr": 1,
+  "canvas": null
+ },
+ "libraryScroll": {
+  "frames": 240,
+  "fps": 60,
+  "p50": 16.7,
+  "p95": 16.8,
+  "max": 17.1,
+  "long": 0,
+  "workP50": 0,
+  "workP95": 0.1
+ },
+ "filterLatency": {
+  "^Historiques$": [
+   33.2,
+   33.4,
+   25.9,
+   33.4
+  ],
+  "^Silhouettes$": [
+   33.6,
+   33.3,
+   33.5,
+   33.4
+  ],
+  "^En situation$": [
+   33.4,
+   33.4,
+   33.5,
+   33.3
+  ],
+  "^Atelier$": [
+   67.1,
+   69.8,
+   33.2,
+   33.3
+  ]
+ },
+ "env3d": {
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+  "w": 2556,
+  "h": 1364,
+  "dpr": 1,
+  "canvas": "2246x822"
+ },
+ "idle3d": {
+  "frames": 120,
+  "fps": 59.9,
+  "p50": 16.7,
+  "p95": 16.8,
+  "max": 16.9,
+  "long": 0,
+  "workP50": 0,
+  "workP95": 0
+ },
+ "dolly3d": {
+  "frames": 240,
+  "fps": 59.9,
+  "p50": 16.7,
+  "p95": 16.9,
+  "max": 17,
+  "long": 0,
+  "workP50": 0.5,
+  "workP95": 0.7
+ },
+ "hover3d": {
+  "frames": 240,
+  "fps": 59.9,
+  "p50": 16.7,
+  "p95": 17.1,
+  "max": 23.9,
+  "long": 0,
+  "workP50": 0.1,
+  "workP95": 0.2
+ },
+ "presetLatency": {
+  "^Face$": [
+   33.3,
+   33.3,
+   33.2,
+   33.3
+  ],
+  "^Dessus$": [
+   33.3,
+   33.3,
+   33.3,
+   33.3
+  ],
+  "^Côté$": [
+   33.5,
+   33.3,
+   33.3,
+   33.4
+  ],
+  "^3/4$": [
+   33.3,
+   33.2,
+   33.1,
+   33.3
+  ]
+ },
+ "metalIdle": {
+  "frames": 120,
+  "fps": 59.9,
+  "p50": 16.7,
+  "p95": 16.8,
+  "max": 16.8,
+  "long": 0,
+  "workP50": 0,
+  "workP95": 0
+ },
+ "metalDolly": {
+  "frames": 240,
+  "fps": 59.9,
+  "p50": 16.7,
+  "p95": 16.8,
+  "max": 17.3,
+  "long": 0,
+  "workP50": 0.4,
+  "workP95": 0.6
+ },
+ "metalHover": {
+  "frames": 240,
+  "fps": 59.9,
+  "p50": 16.7,
+  "p95": 17.1,
+  "max": 20.8,
+  "long": 0,
+  "workP50": 0.1,
+  "workP95": 0.2
+ },
+ "metalPresetLatency": {
+  "^Face$": [
+   33.4,
+   33.3,
+   33.2,
+   33.3
+  ],
+  "^Dessus$": [
+   33.4,
+   33.3,
+   33.1,
+   33.4
+  ],
+  "^Côté$": [
+   33.6,
+   33.2,
+   33.2,
+   33
+  ],
+  "^3/4$": [
+   33.3,
+   33.4,
+   33.3,
+   33.2
+  ]
+ },
+ "finishSwitch": [
+  383.6,
+  335.5,
+  352.1
+ ],
+ "finishIdle": {
+  "frames": 120,
+  "fps": 59.9,
+  "p50": 16.7,
+  "p95": 16.8,
+  "max": 16.9,
+  "long": 0,
+  "workP50": 0,
+  "workP95": 0
+ }
+}

@@ -1,0 +1,164 @@
+- banner:
+  - generic: AC
+  - text: ACIER CORTEN
+  - generic: ATELIER
+  - text: Démonstration atelier — Feuilles, 900 × 1800 × 3 mm
+  - generic: Enregistré
+  - button "Voir la découpe":
+    - text: Voir la découpe
+  - text: Thème
+  - combobox "Thème":
+    - option "Système" [selected]
+    - option "Clair"
+    - option "Sombre"
+  - text: HDPI
+  - combobox "Taille de l’interface (HDPI)":
+    - option "100 %" [selected]
+    - option "125 %"
+    - option "150 %"
+    - option "175 %"
+    - option "200 %"
+- generic: Mode découverte · explorez les motifs et le projet de démonstration. Le calcul et l’enregistrement nécessitent l’application installée.
+- navigation "Navigation de l’atelier":
+  - group "Lieux":
+    - button "Projets" [pressed]:
+      - text: Projets
+    - button "Bibliothèque":
+      - text: Bibliothèque
+  - group "Étapes du projet":
+    - button "Motif" [pressed]:
+      - text: Motif
+    - button "Découpe":
+      - text: Découpe
+    - button "Dossier atelier":
+      - text: Dossier atelier
+  - button "Avancé":
+    - text: Avancé
+  - button "Paramètres"
+  - button "Outils":
+    - text: Outils
+- main:
+  - generic: APERÇU DU MÉTAL
+  - heading "Démonstration atelier — Feuilles, 900 × 1800 × 3 mm" [level=2]
+  - generic: Révision conservée
+  - group "Panneau affiché":
+    - button "Panneau 01" [pressed]
+  - group "Type de vue":
+    - button "Dessin 2D"
+    - button "3D · masse & contraintes" [active] [pressed]
+    - button "Planche cotée"
+  - generic "Plan 2D avec les découpes":
+    - generic: PLAN 2D · DÉCOUPE
+    - toolbar "Outils du dessin":
+      - button "Sélectionner" [pressed]:
+      - button "Déplacer le dessin":
+      - button "Agrandir":
+      - button "Réduire":
+      - button "Recentrer":
+      - button "Mesurer":
+      - button "Ajouter un pont":
+      - button "Inspecter le motif" [disabled]:
+      - button "Annuler la correction" [disabled]:
+      - button "Rétablir la correction" [disabled]:
+      - generic "Agrandissement du dessin": 100 %
+      - button "Exporter":
+        - text: Exporter
+    - generic: 900 mm
+    - img "Métal conservé du panneau 1"
+    - group "Sélection sur le panneau":
+      - img "Carte des observations du panneau":
+        - 'button "Observation 1 : Découpes trop proches"':
+          - generic: "1"
+        - 'button "Observation 2 : Métal fin"':
+          - generic: "2"
+    - generic: 1 800 mm
+    - text: X → · Y ↓
+    - text: Repère du dessin
+    - status: "Sélectionnez une observation. Au clavier : flèches puis Entrée."
+  - generic "Vue 3D détaillée":
+    - generic: VUE 3D
+    - region "Vue 3D de la tôle":
+      - generic: Masse de la tôle
+      - strong: 31,24 kg
+      - generic: Poids à 9,80665 m/s²
+      - strong: 306,4 N
+      - generic: Épaisseur réelle
+      - strong: 3 mm
+      - group "Orientation de la tôle":
+        - button "3/4" [disabled]
+        - button "Face" [disabled] [pressed]
+        - button "Dos" [disabled]
+        - button "Dessus" [disabled]
+        - button "Côté" [disabled]
+        - button "Ortho" [disabled]
+        - button "Zoom avant" [disabled]: ＋
+        - button "Zoom arrière" [disabled]: −
+      - generic "Apparence du matériau"
+      - option "Corten · patine selon l’exposition" [selected]
+      - option "Inox · brossé"
+      - option "Inox · poli"
+      - option "Aluminium · satiné"
+      - option "Acier · brut"
+      - option "Acier · galvanisé"
+      - option "Peinture · anthracite mat"
+      - option "Vertical" [selected]
+      - option "Horizontal"
+      - option "Studio" [selected]
+      - option "Jardin"
+      - button "Pliage atelier"
+      - status: Aucune carte de contraintes sur cette vue.
+      - alert:
+        - paragraph: La vue 3D nécessite WebGL 2. Les valeurs et le rapport restent disponibles.
+        - button "Revenir au dessin 2D"
+      - paragraph: Tôle extrudée à son épaisseur réelle, évidements conservés. Lancez un calcul mécanique puis sélectionnez-le pour afficher les contraintes. Masse du métal seul, sans cadre ni fixations.
+  - complementary:
+    - generic: CONTRÔLE GÉOMÉTRIQUE
+    - heading "Verdict par critère" [level=2]
+    - generic: À faire valider
+    - list "Verdict par critère":
+      - generic "Découpe À faire valider 2 constats":
+        - generic: ◐
+        - strong: Découpe
+        - generic: À faire valider
+        - generic: 2 constats
+      - paragraph: "Source des seuils : valeurs provisoires par défaut"
+      - paragraph: "Ponts ≥ 8 mm, ouvertures ≥ 4,5 mm, bords ≥ 8 mm ; procédé à confirmer : facteur d'épaisseur le plus strict (plasma)."
+      - button "◐ Découpes trop proches L’espace entre deux découpes est réduit. Localiser ↗":
+        - generic: ◐ Découpes trop proches
+        - paragraph: L’espace entre deux découpes est réduit.
+        - text: Localiser ↗
+      - paragraph: Vérifiez cet écart avec l’atelier.
+      - generic "Détails"
+      - button "◐ Métal fin Une languette, une pointe ou un porte-à-faux peut plier. Localiser ↗":
+        - generic: ◐ Métal fin
+        - paragraph: Une languette, une pointe ou un porte-à-faux peut plier.
+        - text: Localiser ↗
+      - paragraph: Élargissez la zone ou reliez-la à la pièce.
+      - generic "Détails"
+      - generic "Rigidité À faire valider":
+        - generic: ◐
+        - strong: Rigidité
+        - generic: À faire valider
+      - generic "Planéité Conforme selon les seuils provisoires":
+        - generic: ✓
+        - strong: Planéité
+        - generic: Conforme selon les seuils provisoires
+      - generic "Format Conforme selon les seuils provisoires":
+        - generic: ✓
+        - strong: Format
+        - generic: Conforme selon les seuils provisoires
+      - generic "Épaisseur Conforme selon les seuils provisoires":
+        - generic: ✓
+        - strong: Épaisseur
+        - generic: Conforme selon les seuils provisoires
+      - generic "Manutention Conforme selon les seuils provisoires":
+        - generic: ✓
+        - strong: Manutention
+        - generic: Conforme selon les seuils provisoires
+    - button "Rapport géométrique" [disabled]:
+      - text: Rapport géométrique
+    - generic "Détails de la revue"
+- contentinfo:
+  - status: ●Aperçu en lecture seule
+  - generic: Pour revue et devis
+  - generic "Détails"

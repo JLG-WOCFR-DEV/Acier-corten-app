@@ -1,0 +1,6 @@
+
+> acier-corten-desktop@0.1.0 check:bundle
+> node scripts/check-bundle-budget.mjs
+
+Bundle JS total: 1825.3 KiB
+metalRendering-D0snAGD7.js: 23.4 KiB > 20 KiB
