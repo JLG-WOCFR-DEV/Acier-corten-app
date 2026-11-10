@@ -138,7 +138,13 @@ def dispatch(request):
     if operation == "create_motif_draft":
         from .drafts import create_draft
 
-        return create_draft(_required_text(request, "motif"), options=request.get("options"))
+        return create_draft(
+            _required_text(request, "motif"), options=request.get("options"), parameters=request.get("parameters")
+        )
+    if operation == "parametric_motif_preview":
+        from .parametric_motifs import catalog_preview
+
+        return catalog_preview(_required_text(request, "motif"), request.get("parameters"), request.get("options"))
     if operation == "motif_catalog":
         from .motif_catalog import read_catalog
 

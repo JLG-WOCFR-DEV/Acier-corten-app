@@ -22,9 +22,19 @@ def library_root():
     return base / 'acier-corten-app' / 'projects'
 
 
-def create_draft(identifier, *, root=None, options=None):
+def create_draft(identifier, *, root=None, options=None, parameters=None):
     row = find_entry(identifier)
     properties = motif_options(options)
+    from . import parametric_motifs
+    family = parametric_motifs.family_of(row)
+    if family is not None:
+        # Refused with its own reasons before anything is written; never a half-made draft.
+        thickness, density = properties['thickness_mm'], properties['density_kg_m3']
+        if parameters is None:
+            parameters = parametric_motifs.defaults(family, thickness, density_kg_m3=density)
+        parametric_motifs.normalize(family, parameters, parametric_motifs.rules_for(thickness), density)
+    elif parameters is not None:
+        raise InputError('Ce motif n’a pas de réglages paramétriques', code='schema')
     root = Path(root) if root is not None else library_root()
     slug = unicodedata.normalize('NFKD', row['title']).encode('ascii', 'ignore').decode().lower()
     slug = re.sub('[^a-z0-9]+', '-', slug).strip('-')[:48] or row['id']
@@ -36,7 +46,7 @@ def create_draft(identifier, *, root=None, options=None):
         managed = prepared_target('create_motif_draft')
         # mkdir is exclusive even when two processes start at the same time.
         staging = managed or Path(tempfile.mkdtemp(prefix=f'.creating-{slug}-{stamp}-', dir=root))
-        open_motif(staging, identifier, options=properties)
+        open_motif(staging, identifier, options=properties, parameters=parameters)
         _, project = projects.load(staging)
         project['name'] = row['title']
         projects.save(staging, project)

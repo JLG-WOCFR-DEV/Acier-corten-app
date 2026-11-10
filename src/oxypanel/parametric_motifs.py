@@ -670,3 +670,14 @@ def install_catalog(folder):
         shutil.copyfile(folder / row['source'], sources / row['source'])
     path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return entries
+
+
+def catalog_preview(identifier, parameters, options):
+    """`preview` of a catalogue entry, at the thickness and density the library will create it with."""
+    from .motif_catalog import find_entry, motif_options
+    family = family_of(find_entry(identifier))
+    if family is None:
+        raise InputError('Ce motif n’a pas de réglages paramétriques', code='schema')
+    properties = motif_options(options)
+    return {'motif': identifier, **preview(family, parameters, properties['thickness_mm'],
+                                           density_kg_m3=properties['density_kg_m3'])}

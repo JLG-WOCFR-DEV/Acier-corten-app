@@ -207,10 +207,18 @@ def entry_site(row):
     return {**default_site(), 'supports': 'ground_stakes', 'embedment_mm': row['mounting']['embedmentMm']}
 
 
-def open_motif(folder, identifier, *, options=None):
+def open_motif(folder, identifier, *, options=None, parameters=None):
+    """New project from a catalogue entry. A parametric family is generated again at the chosen
+    thickness: `parameters` (its settings, defaults when None) are refused outside the rules."""
     from .projects import new_project
     row = find_entry(identifier)
     properties = motif_options(options)
+    from . import parametric_motifs
+    family = parametric_motifs.family_of(row)
+    if family is not None:
+        return _open_parametric(folder, row, family, properties, parameters)
+    if parameters is not None:
+        raise InputError('Ce motif n’a pas de réglages paramétriques', code='schema')
     origin = {key: row[key] for key in ('id', 'version', 'sourceSha256', 'polarity', 'provenance')}
     site = entry_site(row)
     with source_file(row) as source:
@@ -218,3 +226,21 @@ def open_motif(folder, identifier, *, options=None):
             'panel_width_mm': row['panelWidthMm'], 'panel_height_mm': row['panelHeightMm'],
             'panels': row['panels'], 'gap_mm': 30, **properties,
         }, catalog_origin=origin, site=site)
+
+
+def _open_parametric(folder, row, family, properties, parameters):
+    import tempfile
+    from . import parametric_motifs
+    from .projects import new_project
+    thickness, density = properties['thickness_mm'], properties['density_kg_m3']
+    if parameters is None:
+        parameters = parametric_motifs.defaults(family, thickness, density_kg_m3=density)
+    generated = parametric_motifs.generate(family, parameters, thickness, density_kg_m3=density)
+    values = generated['parameters']
+    with tempfile.TemporaryDirectory(prefix='acier-parametric-') as staging:
+        source = Path(staging) / row['source']
+        source.write_text(generated['svg'], encoding='utf-8')
+        return new_project(folder, source, {
+            'panel_width_mm': values['width_mm'], 'panel_height_mm': values['height_mm'],
+            'panels': 1, 'gap_mm': 30, **properties,
+        }, catalog_origin=parametric_motifs.origin(row, generated))
