@@ -9,7 +9,8 @@ provisoires jusqu'à leur confirmation par Oxymax.
 Pour les ponts, ouvertures, bords et ponts longs, la Découpe distingue deux seuils : le seuil
 coupable, minimum que la machine sait couper, et le seuil recommandé, que le panneau garde pour
 tenir au vent et à la manutention. Le verdict suit le recommandé ; un constat sous le coupable
-rend la ligne « Non découpable ».
+rend la ligne « Non découpable » ; un constat entre les deux la dit « Coupable, sous le
+recommandé : à faire valider », et la ligne porte alors `threshold_band`.
 
 `geometry_status` reste publié à côté, pour les lecteurs plus anciens.
 """
@@ -62,9 +63,10 @@ CITED = {"confirmed": "profil atelier confirmé", "declared": "déclaré, non co
 HANDLING_PEOPLE = 2
 
 
-def _status_label(criterion, status, source):
+def _status_label(criterion, status, source, band=None):
     if status == "review":
-        return "À faire valider"
+        # Un écart entre le seuil coupable et le recommandé n'est pas refusé : la machine le coupe.
+        return "Coupable, sous le recommandé : à faire valider" if band == "below_recommended" else "À faire valider"
     if criterion == "cutting":
         text = "Découpable" if status == "ok" else "Non découpable"
     else:
@@ -97,24 +99,33 @@ def _pair_source(rule):
                     + ([_rule_source(cut["source"], cut["status"])] if cut else []))
 
 
+def _pair(cut_mm, cut_source, recommended_mm, recommended_source, purpose=" pour la tenue"):
+    """« coupable dès X mm, recommandé Y mm pour la tenue (provisoire) » : chaque seuil cite sa
+    confirmation, une seule fois quand les deux ont la même."""
+    cut, recommended = f"coupable dès {_fr(cut_mm, 2)} mm", f"recommandé {_fr(recommended_mm, 2)} mm{purpose}"
+    if cut_source == recommended_source:
+        return f"{cut}, {recommended} ({CITED[cut_source]})"
+    return f"{cut} ({CITED[cut_source]}), {recommended} ({CITED[recommended_source]})"
+
+
+# Position d'un constat entre les deux seuils (geometry.classify), en tête de sa phrase.
+BANDS = {"below_cuttable": "Sous le seuil coupable", "below_recommended": "Coupable, sous le recommandé"}
+
+
 def threshold_phrase(evidence, band=None):
-    """« Coupable dès X mm, recommandé Y mm pour la tenue (provisoire). » d'un constat, qualifiée
-    par sa position : sous le coupable, ou entre les deux seuils (à examiner)."""
-    source = _weakest([_rule_source(evidence["rule_source"], evidence.get("rule_status")),
-                       _rule_source(evidence["cuttable_source"], evidence.get("cuttable_status"))])
-    pair = (f"coupable dès {_fr(evidence['cuttable_mm'], 2)} mm, recommandé {_fr(evidence['threshold_mm'], 2)} mm "
-            f"pour la tenue ({CITED[source]}).")
-    if band == "below_cuttable":
-        return "Sous le seuil coupable : " + pair
-    if band == "below_recommended":
-        return "Entre les deux seuils, à examiner : " + pair
+    """« Coupable, sous le recommandé : coupable dès X mm, recommandé Y mm pour la tenue
+    (provisoire). » d'un constat, qualifiée par sa position : sous le coupable, ou entre les deux."""
+    pair = _pair(evidence["cuttable_mm"], _rule_source(evidence["cuttable_source"], evidence.get("cuttable_status")),
+                 evidence["threshold_mm"], _rule_source(evidence["rule_source"], evidence.get("rule_status"))) + "."
+    if band in BANDS:
+        return f"{BANDS[band]} : {pair}"
     return pair[0].upper() + pair[1:]
 
 
 def _pair_text(rule, purpose=""):
     cut = rule["cuttable"]
-    return (f"coupable dès {_fr(cut['threshold_mm'], 2)} mm, recommandé {_fr(rule['threshold_mm'], 2)} mm{purpose} "
-            f"({CITED[_pair_source(rule)]})")
+    return _pair(cut["threshold_mm"], _rule_source(cut["source"], cut["status"]),
+                 rule["threshold_mm"], _rule_source(rule["source"], rule["status"]), purpose)
 
 
 def _cutting(rules):
@@ -253,6 +264,12 @@ def _handling(flat, mass_kg):
     )
 
 
+def _band(status, bands):
+    """« below_recommended » pour une ligne à faire valider dont un constat est coupable, sous le
+    recommandé ; None sinon (une ligne bloquée reste « Non découpable »)."""
+    return "below_recommended" if status == "review" and "below_recommended" in bands else None
+
+
 def panel_verdict(analysis, panel_size_mm=None):
     """Verdict d'une analyse de panneau (`geometry.analyze`), constats éventuels du brief compris.
 
@@ -302,17 +319,19 @@ def panel_verdict(analysis, panel_size_mm=None):
                                       if "rule_source" in e]
                           + [_rule_source(e["cuttable_source"], e.get("cuttable_status")) for e in cited
                              if "cuttable_source" in e])
+        band = _band(status, [e.get("threshold_band") for e in cited])
         lines.append(
             {
                 "criterion": criterion,
                 "label": label,
                 "status": status,
-                "status_label": _status_label(criterion, status, source),
+                "status_label": _status_label(criterion, status, source, band),
                 "source": source,
                 "source_text": SOURCE_TEXTS[source],
                 "finding_indices": indices,
                 "codes": codes,
                 "detail": detail,
+                **({"threshold_band": band} if band else {}),
             }
         )
     verdict = summarize(lines)
@@ -346,16 +365,18 @@ def combine(verdicts):
         rows = [line for verdict in verdicts for line in verdict["criteria"] if line["criterion"] == criterion]
         status = max((row["status"] for row in rows), key=STATUSES.index)
         source = _weakest([row["source"] for row in rows])
+        band = _band(status, [row.get("threshold_band") for row in rows])
         lines.append(
             {
                 "criterion": criterion,
                 "label": label,
                 "status": status,
-                "status_label": _status_label(criterion, status, source),
+                "status_label": _status_label(criterion, status, source, band),
                 "source": source,
                 "source_text": SOURCE_TEXTS[source],
                 "panels": [i + 1 for i, verdict in enumerate(verdicts) for row in verdict["criteria"]
                            if row["criterion"] == criterion and row["status"] != "ok"],
+                **({"threshold_band": band} if band else {}),
             }
         )
     return summarize(lines)

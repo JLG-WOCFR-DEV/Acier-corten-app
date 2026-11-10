@@ -97,12 +97,14 @@ def test_a_gap_is_placed_between_or_below_the_two_thresholds(gap, band, status):
     assert evidence["threshold_text"] in finding["message"]
     assert "coupable dès 3 mm, recommandé 8 mm pour la tenue (provisoire)." in evidence["threshold_text"]
     if band == "below_recommended":
-        assert evidence["threshold_text"].startswith("Entre les deux seuils, à examiner")
+        assert evidence["threshold_text"].startswith("Coupable, sous le recommandé : ")
     else:
         assert evidence["threshold_text"].startswith("Sous le seuil coupable")
     row = lines(analysis["verdict"])["cutting"]
     assert row["status"] == status
-    assert row["status_label"] == ("À faire valider" if status == "review" else "Non découpable" + verdict.QUALIFIER)
+    assert row["status_label"] == ("Coupable, sous le recommandé : à faire valider" if status == "review"
+                                   else "Non découpable" + verdict.QUALIFIER)
+    assert row.get("threshold_band") == ("below_recommended" if status == "review" else None)
     # Below the cuttable threshold stays a warning: the geometry is not rejected, its DXF still exports.
     assert finding["severity"] == "warning" and analysis["geometry_status"] == "review_required"
 
@@ -123,7 +125,7 @@ def test_a_confirmed_profile_classifies_with_its_own_thresholds():
     # 2 mm: below the 8 mm recommended by the workshop, above its 1,5 mm cuttable minimum.
     assert finding["evidence"]["threshold_band"] == "below_recommended"
     assert finding["evidence"]["threshold_text"] == (
-        "Entre les deux seuils, à examiner : coupable dès 1,5 mm, recommandé 8 mm pour la tenue "
+        "Coupable, sous le recommandé : coupable dès 1,5 mm, recommandé 8 mm pour la tenue "
         "(profil atelier confirmé)."
     )
     row = lines(analysis["verdict"])["cutting"]
@@ -138,7 +140,8 @@ def test_a_migrated_v4_profile_keeps_its_recommended_thresholds_and_provisional_
     # Laser declared by the profile: the laser cuttable table, still provisional.
     assert (cut["threshold_mm"], cut["source"], cut["status"]) == (1.5, "cuttable_factor", "provisional")
     row = lines(analyze(PLATE, DEMO, rules)["verdict"])["cutting"]
-    assert "Ponts : coupable dès 1,5 mm, recommandé 8 mm pour la tenue (provisoire)" in row["detail"]
+    # Each threshold cites its own confirmation; the line keeps the weakest (B1).
+    assert "Ponts : coupable dès 1,5 mm (provisoire), recommandé 8 mm pour la tenue (profil atelier confirmé)" in row["detail"]
     assert row["source"] == "default"
 
 
@@ -153,8 +156,11 @@ def test_the_line_keeps_the_weakest_rule_cuttable_thresholds_included():
     analysis = analyze(two_holes(2), DEMO, rules)
     row = lines(analysis["verdict"])["cutting"]
     assert row["source"] == "declared"
-    assert "Ponts : coupable dès 1,5 mm, recommandé 8 mm pour la tenue (déclaré, non confirmé)" in row["detail"]
-    assert gaps(analysis)[0]["evidence"]["threshold_text"].endswith("(déclaré, non confirmé).")
+    assert ("Ponts : coupable dès 1,5 mm (déclaré, non confirmé), recommandé 8 mm pour la tenue "
+            "(profil atelier confirmé)") in row["detail"]
+    assert gaps(analysis)[0]["evidence"]["threshold_text"] == (
+        "Coupable, sous le recommandé : coupable dès 1,5 mm (déclaré, non confirmé), recommandé 8 mm pour la tenue "
+        "(profil atelier confirmé).")
 
 
 def test_a_declared_cuttable_above_the_recommended_threshold_is_capped():
@@ -221,3 +227,36 @@ def test_a_v5_rule_needs_its_measurement_before_confirmation(key):
     profile["rules"][key]["measurement"] = None
     with pytest.raises(InputError, match="chiffrée"):
         workshop.validate(profile)
+
+
+def test_a_provisional_v5_profile_never_reads_as_confirmed():
+    rules = analysis_rules(DEMO, workshop=complete_v5("provisional"))
+    analysis = analyze(two_holes(2), DEMO, rules)
+    [finding] = gaps(analysis)
+    assert finding["evidence"]["threshold_text"] == (
+        "Coupable, sous le recommandé : coupable dès 1,5 mm, recommandé 8 mm pour la tenue (déclaré, non confirmé).")
+    row = lines(analysis["verdict"])["cutting"]
+    assert (row["status"], row["source"]) == ("review", "declared")
+    assert "confirmé)" not in row["detail"].replace("non confirmé)", "")
+
+
+def test_reports_and_the_workshop_dossier_keep_a_cuttable_gap_apart_from_a_refused_one():
+    from oxypanel import quotation
+    from oxypanel.report import verdict_html
+
+    between = analyze(two_holes(5), DEMO)["verdict"]
+    below = analyze(two_holes(2), DEMO)["verdict"]
+    clean = analyze(PLATE, DEMO)["verdict"]
+    combined = lines(verdict.combine([between, clean]))["cutting"]
+    assert (combined["status_label"], combined["threshold_band"]) == (
+        "Coupable, sous le recommandé : à faire valider", "below_recommended")
+    assert lines(verdict.combine([between, below]))["cutting"]["status_label"] == "Non découpable" + verdict.QUALIFIER
+    assert "Coupable, sous le recommandé : à faire valider" in verdict_html(between)
+    assert "coupable dès 3 mm, recommandé 8 mm pour la tenue (provisoire)" in verdict_html(between)
+    # The dossier re-derives each label from status, source and band: the band survives, a forged one does not.
+    assert lines(quotation._qualified(between))["cutting"]["status_label"] == (
+        "Coupable, sous le recommandé : à faire valider")
+    forged = deepcopy(below)
+    lines(forged)["cutting"]["threshold_band"] = "below_recommended"
+    row = lines(quotation._qualified(forged))["cutting"]
+    assert row["status_label"] == "Non découpable" + verdict.QUALIFIER and "threshold_band" not in row

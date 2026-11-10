@@ -87,15 +87,17 @@ def _qualified(value):
     lines = []
     for row in value["criteria"]:
         key, status, source = row["criterion"], row["status"], row["source"]
+        band = verdict._band(status, [row.get("threshold_band")])
         lines.append(
             {
                 "criterion": key,
                 "label": verdict.CRITERIA[key],
                 "status": status,
-                "status_label": verdict._status_label(key, status, source),
+                "status_label": verdict._status_label(key, status, source, band),
                 "source": source,
                 "source_text": verdict.SOURCE_TEXTS[source],
                 **{k: deepcopy(row[k]) for k in ("detail", "codes", "finding_indices") if k in row},
+                **({"threshold_band": band} if band else {}),
             }
         )
     result = verdict.summarize(lines)
