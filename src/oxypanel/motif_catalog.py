@@ -15,6 +15,7 @@ SOURCES = RESOURCE_ROOT.joinpath('sources')
 IDENTIFIER = re.compile(r'^[a-z][a-z0-9-]*$')
 FILENAME = re.compile(r'^[a-zA-Z0-9][a-zA-Z0-9._-]*\.(svg|dxf|png|jpg|jpeg)$')
 HASH = re.compile(r'^[0-9a-f]{64}$')
+PARAMETRIC_FAMILIES = ('treillis', 'nid-abeille', 'moucharabieh')
 STATUSES = {'not_checked', 'checked_in_supported_scope', 'review_required', 'rejected'}
 
 
@@ -51,8 +52,13 @@ def validate_catalog(value):
             _text(row.get(key), key)
         if row.get('category') not in ('decorative', 'technical'):
             _fail('catégorie invalide')
-        if row.get('collection', 'examples') not in ('atelier', 'examples'):
+        if row.get('collection', 'examples') not in ('atelier', 'examples', 'parametric'):
             _fail('collection invalide')
+        parametric = row.get('parametric')
+        if ('parametric' in row or row.get('collection') == 'parametric') and not (
+                row.get('collection') == 'parametric' and isinstance(parametric, dict) and set(parametric) == {'family'}
+                and parametric['family'] in PARAMETRIC_FAMILIES):
+            _fail('famille paramétrique invalide')
         if row.get('family') not in ('botanical', 'geometric', 'linear', 'triptych', 'reference'):
             _fail('famille invalide')
         if row.get('polarity') != 'filled_is_metal':

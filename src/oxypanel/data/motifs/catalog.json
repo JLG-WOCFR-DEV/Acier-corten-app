@@ -1222,6 +1222,123 @@
         "kind": "project_example",
         "reference": "examples/16-privacy-island.svg"
       }
+    },
+    {
+      "id": "parametrique-treillis",
+      "version": 1,
+      "title": "Treillis de losanges",
+      "summary": "Losanges en quinconce, comme un treillage. Réglez la maille, le pont, la marge et l’élancement.",
+      "category": "decorative",
+      "collection": "parametric",
+      "family": "geometric",
+      "parametric": {
+        "family": "treillis"
+      },
+      "source": "parametrique-treillis.svg",
+      "thumbnail": "parametrique-treillis.svg",
+      "sourceSha256": "fec8840cd4f907a2fd264ba96b0c27fce7a058ae8e43ca6dfbeca6f3a1159325",
+      "thumbnailSha256": "fec8840cd4f907a2fd264ba96b0c27fce7a058ae8e43ca6dfbeca6f3a1159325",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "parametric_generator",
+        "reference": "oxypanel.parametric_motifs:treillis@1"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "fec8840cd4f907a2fd264ba96b0c27fce7a058ae8e43ca6dfbeca6f3a1159325",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 1138586.0215776796,
+        "massKg": 26.813700808154355,
+        "openAreaPercent": 29.716912248291383,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "parametrique-nid-abeille",
+      "version": 1,
+      "title": "Nid d’abeille",
+      "summary": "Hexagones serrés comme les alvéoles d’une ruche. Réglez la maille, le pont, la marge et l’orientation.",
+      "category": "decorative",
+      "collection": "parametric",
+      "family": "geometric",
+      "parametric": {
+        "family": "nid-abeille"
+      },
+      "source": "parametrique-nid-abeille.svg",
+      "thumbnail": "parametrique-nid-abeille.svg",
+      "sourceSha256": "551ec5d7e45c238c3531a51c20d57b0b4d9b826bf41d4d3faf8ace91ece3fe65",
+      "thumbnailSha256": "551ec5d7e45c238c3531a51c20d57b0b4d9b826bf41d4d3faf8ace91ece3fe65",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "parametric_generator",
+        "reference": "oxypanel.parametric_motifs:nid-abeille@1"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "551ec5d7e45c238c3531a51c20d57b0b4d9b826bf41d4d3faf8ace91ece3fe65",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 1058252.9061883432,
+        "massKg": 24.921855940735483,
+        "openAreaPercent": 34.67574653158375,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
+    },
+    {
+      "id": "parametrique-moucharabieh",
+      "version": 1,
+      "title": "Moucharabieh",
+      "summary": "Étoiles à huit branches répétées, à la manière des claustras orientaux. Réglez la maille, le pont et la marge.",
+      "category": "decorative",
+      "collection": "parametric",
+      "family": "geometric",
+      "parametric": {
+        "family": "moucharabieh"
+      },
+      "source": "parametrique-moucharabieh.svg",
+      "thumbnail": "parametrique-moucharabieh.svg",
+      "sourceSha256": "2e1fe0790e7c9d0ee44e2b0babd5b4e267bb7b4bdfd4f1bea7766fdb60be5439",
+      "thumbnailSha256": "2e1fe0790e7c9d0ee44e2b0babd5b4e267bb7b4bdfd4f1bea7766fdb60be5439",
+      "polarity": "filled_is_metal",
+      "provenance": {
+        "kind": "parametric_generator",
+        "reference": "oxypanel.parametric_motifs:moucharabieh@1"
+      },
+      "expectedGeometry": "checked_in_supported_scope",
+      "panels": 1,
+      "panelWidthMm": 900,
+      "panelHeightMm": 1800,
+      "reference": {
+        "sourceSha256": "2e1fe0790e7c9d0ee44e2b0babd5b4e267bb7b4bdfd4f1bea7766fdb60be5439",
+        "panelWidthMm": 900,
+        "panelHeightMm": 1800,
+        "panels": 1,
+        "gapMm": 30,
+        "thicknessMm": 3,
+        "densityKgM3": 7850,
+        "metalAreaMm2": 1137271.0831855517,
+        "massKg": 26.78273400901974,
+        "openAreaPercent": 29.798081284842493,
+        "geometryStatus": "checked_in_supported_scope",
+        "dxfRoundtrip": true
+      }
     }
   ]
 }

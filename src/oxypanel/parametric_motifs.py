@@ -581,3 +581,92 @@ def regenerate(parametric, workshop=None):
         raise InputError(f'Générateur version {parametric.get("generatorVersion")} : cette version produit la '
                          f'{GENERATOR_VERSION}', code='schema')
     return generate(parametric['family'], parametric['parameters'], parametric['thicknessMm'], workshop)
+
+
+CATALOG_TEXT = {
+    'treillis': ('Treillis de losanges',
+                 'Losanges en quinconce, comme un treillage. Réglez la maille, le pont, la marge et l’élancement.'),
+    'nid-abeille': ('Nid d’abeille',
+                    'Hexagones serrés comme les alvéoles d’une ruche. Réglez la maille, le pont, la marge et '
+                    'l’orientation.'),
+    'moucharabieh': ('Moucharabieh',
+                     'Étoiles à huit branches répétées, à la manière des claustras orientaux. Réglez la maille, le '
+                     'pont et la marge.'),
+}
+CATALOG_THICKNESS_MM = 3
+
+
+def catalog_id(family):
+    return 'parametrique-' + _family(family)
+
+
+def family_of(entry):
+    """Family of a catalogue entry made by this generator, None for a drawn motif."""
+    parametric = entry.get('parametric')
+    return parametric['family'] if isinstance(parametric, dict) else None
+
+
+def catalog_entry(family, folder, version=1):
+    """Catalogue entry of a family at its defaults (900 × 1 800 × 3 mm) and its source written in
+    `folder`, analysed as every catalogue reference. The library card shows this source; a project
+    is always generated again at the thickness and settings chosen."""
+    from hashlib import sha256
+    from pathlib import Path
+    from .cli import process
+    folder = Path(folder)
+    parameters = defaults(family, CATALOG_THICKNESS_MM)
+    generated = generate(family, parameters, CATALOG_THICKNESS_MM)
+    identifier = catalog_id(family)
+    source = folder / f'{identifier}.svg'
+    source.write_text(generated['svg'])
+    width, height = parameters['width_mm'], parameters['height_mm']
+    settings = Settings(panel_width_mm=width, panel_height_mm=height, thickness_mm=CATALOG_THICKNESS_MM)
+    report = process(source, folder / identifier, settings)
+    panels = report['panels']
+    passed = all(p['geometry_status'] == 'checked_in_supported_scope' and not p['findings']
+                 and p.get('dxf_roundtrip', {}).get('passed') for p in panels)
+    if not passed:
+        raise InputError(f'{identifier} : la référence par défaut porte des constats', code='parametric_bounds')
+    area = sum(p['metrics']['metal_area_mm2'] for p in panels)
+    checksum = sha256(source.read_bytes()).hexdigest()
+    title, summary = CATALOG_TEXT[family]
+    return {'id': identifier, 'version': version, 'title': title, 'summary': summary, 'category': 'decorative',
+            'collection': 'parametric', 'family': 'geometric', 'parametric': {'family': family},
+            'source': source.name, 'thumbnail': source.name, 'sourceSha256': checksum, 'thumbnailSha256': checksum,
+            'polarity': 'filled_is_metal',
+            'provenance': {'kind': 'parametric_generator', 'reference': f'{GENERATOR}:{family}@{GENERATOR_VERSION}'},
+            'expectedGeometry': 'checked_in_supported_scope', 'panels': 1, 'panelWidthMm': width,
+            'panelHeightMm': height,
+            'reference': {'sourceSha256': checksum, 'panelWidthMm': width, 'panelHeightMm': height, 'panels': 1,
+                          'gapMm': 30, 'thicknessMm': CATALOG_THICKNESS_MM, 'densityKgM3': DEFAULT_DENSITY,
+                          'metalAreaMm2': area, 'massKg': sum(p['metrics']['mass_kg'] for p in panels),
+                          'openAreaPercent': 100 * (1 - area / (width * height)),
+                          'geometryStatus': 'checked_in_supported_scope', 'dxfRoundtrip': True}}
+
+
+def install_catalog(folder):
+    """Write the three family entries into the packaged catalogue, versions bumped on a new source.
+
+    `python -c "from oxypanel.parametric_motifs import install_catalog; install_catalog('/tmp/x')"`."""
+    import json
+    import shutil
+    from pathlib import Path
+    from .motif_catalog import CATALOG_PATH, SOURCES, validate_catalog
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=False)
+    path, sources = Path(str(CATALOG_PATH)), Path(str(SOURCES))
+    catalog = json.loads(path.read_text(encoding='utf-8'))
+    previous = {row['id']: row for row in catalog['entries']}
+    entries = []
+    for family in FAMILIES:
+        row = catalog_entry(family, folder)
+        old = previous.get(row['id'])
+        if old:
+            row['version'] = old['version'] + (old['sourceSha256'] != row['sourceSha256'])
+        entries.append(row)
+    catalog['entries'] = [row for row in catalog['entries'] if row.get('collection') != 'parametric'] + entries
+    validate_catalog(catalog)
+    for row in entries:
+        shutil.copyfile(folder / row['source'], sources / row['source'])
+    path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    return entries
