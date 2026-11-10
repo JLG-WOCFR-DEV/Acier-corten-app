@@ -425,12 +425,18 @@ def _analyze_project(root):
         original = project.get('source_versions', [project['source']])[0]
         origin = import_origin(root, local_file(root, original['path']),
                                {'kind':'unknown','reference':'Ancien projet sans provenance déclarée'})
-    process(local_file(root,project['source']['path']),target,strict(Settings,project['settings']),
-            threshold=project['raster']['threshold'],invert=project['raster']['invert'],
-            import_origin=origin, source_root=root,
-            input_version=project['source'], import_framing=active_framing(project), raster_options=project['raster'])
-    from .cutting_workflow import apply_project_brief
-    apply_project_brief(root, target, project)
+    try:
+        process(local_file(root,project['source']['path']),target,strict(Settings,project['settings']),
+                threshold=project['raster']['threshold'],invert=project['raster']['invert'],
+                import_origin=origin, source_root=root,
+                input_version=project['source'], import_framing=active_framing(project), raster_options=project['raster'])
+        from .cutting_workflow import apply_project_brief
+        apply_project_brief(root, target, project)
+    except BaseException:
+        # Nothing refers to this revision yet: an analysis stopped here, cancelled included, leaves the project
+        # as it found it, so its native command ends as failed instead of waiting for a manual resolution.
+        shutil.rmtree(target, ignore_errors=True)
+        raise
     revision={'id':identifier,'directory':str(target.relative_to(root)),'created_utc':stamp(),
               'settings':project['settings'],'raster':project['raster'],'source_sha256':project['source']['sha256'],
               'report_sha256':file_digest(target/'report.json')}

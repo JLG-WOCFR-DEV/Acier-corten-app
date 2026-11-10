@@ -172,6 +172,28 @@ def test_no_effect_failure_is_terminal_without_invalidating_the_loaded_project_c
     assert journal.inspect(root) == after
 
 
+def test_cancelled_analysis_leaves_no_pending_command_and_no_revision(root, monkeypatch):
+    expected = journal.inspect(root)['state_sha256']
+    folders = sorted(p.name for p in (root/'revisions').iterdir())
+    real = projects.process
+    def cancelled(source, target, *args, **kwargs):
+        target.mkdir(parents=True)
+        (target/'source-import.json').write_text('{}')
+        raise KeyboardInterrupt
+    monkeypatch.setattr(projects, 'process', cancelled)
+    payload = {'operation': 'analyze', 'path': str(root)}
+    with pytest.raises(KeyboardInterrupt):
+        commands.run(payload, 'cancelled-analysis', expected, dispatch)
+    after = journal.inspect(root)
+    assert after['state'] == 'current' and after['state_sha256'] == expected
+    assert sorted(p.name for p in (root/'revisions').iterdir()) == folders
+    assert projects.snapshot(root)['pending_command'] is None
+    # The next analysis runs without any resolution step.
+    monkeypatch.setattr(projects, 'process', real)
+    snapshot = commands.run(payload, 'next-analysis', expected, dispatch)
+    assert snapshot['project']['active_revision'] not in folders
+
+
 def test_legacy_dispatch_cannot_write_past_an_interrupted_native_command(root):
     expected = journal.inspect(root)['state_sha256']
     payload = {'operation': 'adopt_recipe', 'path': str(root)}
