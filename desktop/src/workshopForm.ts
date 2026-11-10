@@ -269,7 +269,8 @@ export function pairedThreshold(profile: WorkshopProfile, key: string): string |
   if (profile.schema_version < 5 || !pair) return null;
   const [other, kind] = pair;
   const row = profile.rules[other];
-  const name = kind === 'cuttable' ? 'Seuil coupable (ce que la machine sait couper)' : 'Seuil recommandé (pour la tenue)';
+  const name =
+    kind === 'cuttable' ? 'Seuil coupable (ce que la machine sait couper)' : 'Seuil recommandé (pour la tenue)';
   const value = row?.measurement && 'value' in row.measurement ? row.measurement.value : null;
   if (value === null)
     return kind === 'cuttable'

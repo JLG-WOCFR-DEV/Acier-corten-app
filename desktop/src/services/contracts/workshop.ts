@@ -115,57 +115,60 @@ const measuredV4 = new Set<string>([
 ]);
 const factors = nullable(Schema.Struct({ bridges: bounded(10), holes: bounded(10), borders: bounded(10) }));
 const v4Rules = {
-    material: numericRule(Schema.Null),
-    thicknesses: numericRule(thickness),
-    dxf: Schema.Struct({
-      ...rule.fields,
-      measurement: nullable(
-        Schema.Struct({
-          outer_layer: layer,
-          inner_layer: layer,
-          direction: Schema.Literals(['outer_ccw_inner_cw', 'outer_cw_inner_ccw', 'any']),
-        }),
-      ),
-    }),
-    bridges: numericRule(length),
-    holes: numericRule(length),
-    borders: numericRule(length),
-    tolerance: numericRule(length),
-    finish: Schema.Struct({
-      ...rule.fields,
-      measurement: nullable(Schema.Struct({ finish: Schema.Literals(['raw', 'pre_weathered', 'other']) })),
-    }),
-    handling: numericRule(Schema.Null),
-    quantities: numericRule(Schema.Null),
-    process: Schema.Struct({
-      ...rule.fields,
-      measurement: nullable(
-        Schema.Struct({ process: Schema.Literals(['laser_fibre', 'plasma', 'jet_eau', 'to_confirm']) }),
-      ),
-    }),
-    sheet_formats: Schema.Struct({
-      ...rule.fields,
-      measurement: nullable(
-        Schema.Struct({
-          unit: Schema.Literal('mm'),
-          formats: Schema.Array(Schema.Struct({ width_mm: bounded(20000), height_mm: bounded(20000) })).check(
-            Schema.isMinLength(1),
-            Schema.isMaxLength(12),
-          ),
-        }),
-      ),
-    }),
-    inner_radius: numericRule(length),
-    lead_in: numericRule(length),
-    thickness_factors: Schema.Struct({ ...rule.fields, measurement: factors }),
-    cut_density: Schema.Struct({
-      ...rule.fields,
-      measurement: nullable(Schema.Struct({ unit: Schema.Literal('m/m2'), value: bounded(1000) })),
-    }),
+  material: numericRule(Schema.Null),
+  thicknesses: numericRule(thickness),
+  dxf: Schema.Struct({
+    ...rule.fields,
+    measurement: nullable(
+      Schema.Struct({
+        outer_layer: layer,
+        inner_layer: layer,
+        direction: Schema.Literals(['outer_ccw_inner_cw', 'outer_cw_inner_ccw', 'any']),
+      }),
+    ),
+  }),
+  bridges: numericRule(length),
+  holes: numericRule(length),
+  borders: numericRule(length),
+  tolerance: numericRule(length),
+  finish: Schema.Struct({
+    ...rule.fields,
+    measurement: nullable(Schema.Struct({ finish: Schema.Literals(['raw', 'pre_weathered', 'other']) })),
+  }),
+  handling: numericRule(Schema.Null),
+  quantities: numericRule(Schema.Null),
+  process: Schema.Struct({
+    ...rule.fields,
+    measurement: nullable(
+      Schema.Struct({ process: Schema.Literals(['laser_fibre', 'plasma', 'jet_eau', 'to_confirm']) }),
+    ),
+  }),
+  sheet_formats: Schema.Struct({
+    ...rule.fields,
+    measurement: nullable(
+      Schema.Struct({
+        unit: Schema.Literal('mm'),
+        formats: Schema.Array(Schema.Struct({ width_mm: bounded(20000), height_mm: bounded(20000) })).check(
+          Schema.isMinLength(1),
+          Schema.isMaxLength(12),
+        ),
+      }),
+    ),
+  }),
+  inner_radius: numericRule(length),
+  lead_in: numericRule(length),
+  thickness_factors: Schema.Struct({ ...rule.fields, measurement: factors }),
+  cut_density: Schema.Struct({
+    ...rule.fields,
+    measurement: nullable(Schema.Struct({ unit: Schema.Literal('m/m2'), value: bounded(1000) })),
+  }),
 };
 const measuredRules = (measured: Set<string>) =>
   Schema.makeFilter(
-    (value: { name: string; rules: Record<string, { status: string; measurement: unknown } & Record<string, unknown>> }) =>
+    (value: {
+      name: string;
+      rules: Record<string, { status: string; measurement: unknown } & Record<string, unknown>>;
+    }) =>
       Object.entries(value.rules).every(
         ([key, row]) =>
           row.status !== 'confirmed' ||
@@ -206,9 +209,7 @@ const CuttableWorkshopProfile = Schema.Struct({
     cuttable_factors: Schema.Struct({ ...rule.fields, measurement: factors }),
     long_bridges: Schema.Struct({
       ...rule.fields,
-      measurement: nullable(
-        Schema.Struct({ unit: Schema.Literal('mm'), length: bounded(20000), factor: bounded(10) }),
-      ),
+      measurement: nullable(Schema.Struct({ unit: Schema.Literal('mm'), length: bounded(20000), factor: bounded(10) })),
     }),
   }),
 }).check(measuredRules(measuredV5));

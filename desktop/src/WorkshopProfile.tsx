@@ -265,8 +265,8 @@ export default function WorkshopProfile({
                     {profile.schema_version === 2
                       ? 'Les confirmations des seuils seront à reprendre. '
                       : 'Les règles et confirmations actuelles sont conservées ; les rubriques nouvelles arrivent vides. '}
-                    Les seuils déjà déclarés restent les seuils recommandés pour la tenue.
-                    L’ancien profil restera dans l’historique après enregistrement.
+                    Les seuils déjà déclarés restent les seuils recommandés pour la tenue. L’ancien profil restera dans
+                    l’historique après enregistrement.
                   </p>
                 </>
               )}
