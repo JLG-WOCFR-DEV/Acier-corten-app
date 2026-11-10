@@ -1,7 +1,7 @@
 import type { Motif } from './motifCatalog';
 import type { MotifOptions } from './motifProperties';
 
-export type LibraryCollection = 'atelier' | 'examples' | 'technical';
+export type LibraryCollection = 'atelier' | 'parametric' | 'examples' | 'technical';
 export type PanelFilter = 'all' | 1 | 2 | 3;
 export type LibraryQuery = {
   collection: LibraryCollection;
@@ -51,9 +51,20 @@ export const libraryImport = {
   opensFileDialog: true,
 };
 
-/** A built-in motif becomes a local copy. No source path and no file dialog. */
-export function motifDraftRequest(id: string, options: MotifOptions) {
-  return { operation: 'create_motif_draft' as const, motif: id, options };
+/** Settings of a parametric family, as the worker reads them. */
+export type ParametricParameters = Record<string, number | string>;
+
+/** A built-in motif becomes a local copy. No source path and no file dialog. A parametric family
+ * carries its settings; the worker refuses them outside the rules and creates nothing. */
+export function motifDraftRequest(id: string, options: MotifOptions, parameters?: ParametricParameters | null) {
+  return parameters
+    ? { operation: 'create_motif_draft' as const, motif: id, options, parameters }
+    : { operation: 'create_motif_draft' as const, motif: id, options };
+}
+
+/** Bounds, refusals and SVG of a parametric family at these settings; null asks for the defaults. */
+export function parametricPreviewRequest(id: string, options: MotifOptions, parameters: ParametricParameters | null) {
+  return { operation: 'parametric_motif_preview' as const, motif: id, options, parameters };
 }
 
 export function reopenDraftRequest(path: string) {

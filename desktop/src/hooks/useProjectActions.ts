@@ -11,7 +11,7 @@ import type { JourneyStep } from '../journeyContract';
 import type { Draft } from '../views/LibraryView';
 import type { FramingOptions, FrameDimensions } from '../importFraming';
 import type { parseError } from '../actionableError';
-import { libraryOpenRequest, motifDraftRequest, reopenDraftRequest } from '../motifLibraryQuery';
+import { libraryOpenRequest, motifDraftRequest, reopenDraftRequest, type ParametricParameters } from '../motifLibraryQuery';
 import { explicitSaveBlock } from '../sessionState';
 import { outcomeView } from '../cancellationDisplay';
 import { cuttingReadiness } from '../cuttingReadiness';
@@ -196,9 +196,9 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     void showLibrary();
     requestAnimationFrame(() => document.getElementById('local-projects-title')?.focus());
   }
-  async function startMotif(id: string, options: MotifOptions) {
+  async function startMotif(id: string, options: MotifOptions, parameters?: ParametricParameters | null) {
     if (!requireSaved()) return;
-    const response = await perform(motifDraftRequest(id, options));
+    const response = await perform(motifDraftRequest(id, options, parameters));
     if (response) {
       goStep('motif');
       setMessages(['Copie enregistrée localement. Vous pouvez régler les dimensions puis analyser le motif.']);

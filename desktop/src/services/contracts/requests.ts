@@ -40,6 +40,17 @@ import { DossierInputs } from './dossierInputs.ts';
 const request = <O extends string, F extends Schema.Struct.Fields>(operation: O, fields: F) =>
   Schema.Struct({ operation: Schema.Literal(operation), ...fields, expected_context: optional(sha256) });
 const path = { path: text };
+const MotifOptions = Schema.Struct({ thickness_mm: positive, density_kg_m3: positive });
+// The worker checks each family's keys and bounds; the request only carries finite numbers.
+const ParametricParameters = Schema.Struct({
+  width_mm: finite,
+  height_mm: finite,
+  border_mm: finite,
+  cell_mm: finite,
+  bridge_mm: finite,
+  aspect: optional(finite),
+  orientation: optional(Schema.Literals(['pointe', 'plat'])),
+});
 const study = { ...path, study: text };
 const step = { ...path, step: text };
 const direction = Schema.Literals([-1, 1]);
@@ -250,7 +261,13 @@ export const RequestContracts = {
   }),
   create_motif_draft: request('create_motif_draft', {
     motif: text,
-    options: optional(nullable(Schema.Struct({ thickness_mm: positive, density_kg_m3: positive }))),
+    options: optional(nullable(MotifOptions)),
+    parameters: optional(nullable(ParametricParameters)),
+  }),
+  parametric_motif_preview: request('parametric_motif_preview', {
+    motif: text,
+    options: optional(nullable(MotifOptions)),
+    parameters: optional(nullable(ParametricParameters)),
   }),
   new_project_from_motif: request('new_project_from_motif', { ...path, motif: text }),
   new_project: request('new_project', { ...path, source: text, settings: optional(nullable(SettingsInput)) }),

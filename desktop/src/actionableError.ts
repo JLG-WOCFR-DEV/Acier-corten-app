@@ -337,6 +337,11 @@ const guidance: Record<string, Guidance> = {
     consequence: 'Des fichiers peuvent avoir été conservés.',
     next: 'Vérifiez leur emplacement dans Détails avant de réexporter.',
   },
+  parametric_bounds: {
+    title: 'Réglage refusé',
+    consequence: 'Aucun projet créé.',
+    next: 'Ajustez les réglages signalés dans l’aperçu, puis recommencez.',
+  },
   draft_creation: {
     title: 'Création non confirmée',
     consequence: 'Une copie peut avoir été conservée.',

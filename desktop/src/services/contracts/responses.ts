@@ -84,8 +84,9 @@ const motif = record({
   title: text,
   summary: text,
   category: Schema.Literals(['decorative', 'technical']),
-  collection: optional(Schema.Literals(['atelier', 'examples'])),
+  collection: optional(Schema.Literals(['atelier', 'examples', 'parametric'])),
   family: Schema.Literals(['botanical', 'geometric', 'linear', 'triptych', 'reference']),
+  parametric: optional(record({ family: Schema.Literals(['treillis', 'nid-abeille', 'moucharabieh']) })),
   polarity: Schema.Literal('filled_is_metal'),
   expectedGeometry: Schema.Literals(['not_checked', 'checked_in_supported_scope', 'review_required', 'rejected']),
   panels: panel,
@@ -96,6 +97,19 @@ const motif = record({
   sourceSha256: sha256,
   thumbnailSha256: sha256,
   provenance: record({ kind: text, reference: text }),
+});
+const parametricBound = record({ min: finite, max: finite, min_rule: text, max_rule: text });
+export const ParametricPreview = record({
+  motif: text,
+  family: Schema.Literals(['treillis', 'nid-abeille', 'moucharabieh']),
+  thicknessMm: positive,
+  parameters: Schema.Record(Schema.String, Schema.Union([finite, text])),
+  bounds: Schema.Record(Schema.String, parametricBound),
+  violations: Schema.Array(record({ parameter: nullable(text), rule: text, message: text })),
+  thresholds: Schema.Record(Schema.String, finite),
+  svg: nullable(text),
+  openings: nullable(natural),
+  openPercent: nullable(nonnegative),
 });
 export const MotifCatalog = record({
   schemaVersion: Schema.Literal(1),
@@ -221,6 +235,7 @@ export const ResponseContracts = {
   doctor: Diagnosis,
   list_drafts: DraftList,
   motif_catalog: MotifCatalog,
+  parametric_motif_preview: ParametricPreview,
   check_generated_svg: SvgCheck,
   create_generated_svg_draft: ProjectSnapshot,
   resume_cutting_workflow: CuttingResume,

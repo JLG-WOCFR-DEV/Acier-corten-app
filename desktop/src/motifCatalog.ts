@@ -17,7 +17,9 @@ export type Motif = {
   legacy?: { kind: 'preset' | 'trial'; id: string };
   expectedGeometry: 'not_checked' | 'checked_in_supported_scope' | 'review_required' | 'rejected';
   lookFor?: string;
-  collection?: 'atelier' | 'examples';
+  collection?: 'atelier' | 'examples' | 'parametric';
+  /** Generated family: the project is generated again at the settings and thickness chosen. */
+  parametric?: { family: ParametricFamily };
   /** Stake panel planted in the ground: the project opens with this mounting in « Site et pose ». */
   mounting?: { supports: 'ground_stakes'; embedmentMm: number };
   reference?: {
@@ -35,6 +37,8 @@ export type Motif = {
     dxfRoundtrip: boolean;
   };
 };
+export type ParametricFamily = 'treillis' | 'nid-abeille' | 'moucharabieh';
+export const parametricFamilies: ParametricFamily[] = ['treillis', 'nid-abeille', 'moucharabieh'];
 export type MotifCatalog = { schemaVersion: 1; kind: 'AcierCortenMotifCatalog'; entries: Motif[] };
 
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -67,8 +71,18 @@ export function validateCatalog(value: unknown): MotifCatalog {
       !oneOf(row.family, ['botanical', 'geometric', 'linear', 'triptych', 'reference'])
     )
       return fail('catégorie ou famille invalide');
-    if (row.collection !== undefined && !oneOf(row.collection, ['atelier', 'examples']))
+    if (row.collection !== undefined && !oneOf(row.collection, ['atelier', 'examples', 'parametric']))
       return fail('collection invalide');
+    if (
+      (row.parametric !== undefined || row.collection === 'parametric') &&
+      !(
+        row.collection === 'parametric' &&
+        record(row.parametric) &&
+        Object.keys(row.parametric).join('|') === 'family' &&
+        oneOf(row.parametric.family, parametricFamilies)
+      )
+    )
+      return fail('famille paramétrique invalide');
     if (row.polarity !== 'filled_is_metal') return fail('polarité non prise en charge');
     if (!oneOf(row.expectedGeometry, ['not_checked', 'checked_in_supported_scope', 'review_required', 'rejected']))
       return fail('statut géométrique invalide');
