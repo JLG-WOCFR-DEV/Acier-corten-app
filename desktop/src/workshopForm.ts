@@ -5,6 +5,7 @@ export type WorkshopMeasurement =
   | { process: WorkshopProcess }
   | { unit: 'mm'; formats: SheetFormat[] }
   | { bridges: number | null; holes: number | null; borders: number | null }
+  | { unit: 'mm'; length: number | null; factor: number | null }
   | { unit: 'm/m2'; value: number }
   | { outer_layer: string; inner_layer: string; direction: DxfDirection }
   | { finish: WorkshopFinish };
@@ -21,9 +22,21 @@ export const workshopV4Fields: Record<string, string> = {
   thickness_factors: 'Facteurs k du procédé (ponts, trous, bords)',
   cut_density: 'Densité de coupe maximale',
 };
+/** Schema 5 rules: cuttable thresholds beside the recommended ones (bilan du 01/11/2026, § 4.2). */
+export const workshopV5Fields: Record<string, string> = {
+  cuttable_bridges: 'Pont minimal coupable',
+  cuttable_holes: 'Ouverture minimale coupable',
+  cuttable_borders: 'Distance au bord minimale coupable',
+  cuttable_factors: 'Facteurs k coupables du procédé (ponts, trous, bords)',
+  long_bridges: 'Ponts longs : longueur et facteur',
+};
+export const latestWorkshopVersion = 5;
 /** Rules that cannot be confirmed without their measurement, by schema. */
-export const measuredWorkshopKeys = (version: number) =>
-  version === 4 ? [...numericWorkshopKeys, ...Object.keys(workshopV4Fields)] : numericWorkshopKeys;
+export const measuredWorkshopKeys = (version: number) => [
+  ...numericWorkshopKeys,
+  ...(version >= 4 ? Object.keys(workshopV4Fields) : []),
+  ...(version >= 5 ? Object.keys(workshopV5Fields) : []),
+];
 export const workshopProcesses: [WorkshopProcess, string][] = [
   ['laser_fibre', 'Laser fibre'],
   ['plasma', 'Plasma'],
@@ -40,10 +53,16 @@ export const dxfDirections: [DxfDirection, string][] = [
   ['outer_cw_inner_ccw', 'Extérieur horaire, intérieurs anti-horaires'],
   ['any', 'Sens indifférent'],
 ];
-/** Labels of a profile's rules: schema 4 adds its rubrics to the stored ones. */
+/** Labels of a profile's rules: schemas 4 and 5 add their rubrics to the stored ones. */
 export function workshopFields(fields: Record<string, string>, version: number): Record<string, string> {
-  const base = Object.fromEntries(Object.entries(fields).filter(([key]) => !(key in workshopV4Fields)));
-  return version === 4 ? { ...base, ...workshopV4Fields } : base;
+  const base = Object.fromEntries(
+    Object.entries(fields).filter(([key]) => !(key in workshopV4Fields) && !(key in workshopV5Fields)),
+  );
+  return {
+    ...base,
+    ...(version >= 4 ? workshopV4Fields : {}),
+    ...(version >= 5 ? workshopV5Fields : {}),
+  };
 }
 export type WorkshopRule = {
   measurement?: WorkshopMeasurement | null;
@@ -54,7 +73,7 @@ export type WorkshopRule = {
   confirmed_by: string;
 };
 export type WorkshopProfile = {
-  schema_version: 2 | 3 | 4;
+  schema_version: 2 | 3 | 4 | 5;
   kind: 'WorkshopProfile';
   revision: number;
   name: string;
@@ -98,7 +117,7 @@ export function readWorkshopDraft(
   if (
     typeof value?.base !== 'string' ||
     !/^[a-f0-9]{64}$/.test(value.base) ||
-    ![2, 3, 4].includes(p?.schema_version) ||
+    ![2, 3, 4, 5].includes(p?.schema_version) ||
     p.kind !== 'WorkshopProfile' ||
     !Number.isSafeInteger(p.revision) ||
     p.revision < 0 ||
@@ -130,9 +149,9 @@ export function readWorkshopDraft(
     })
   )
     throw Error('Valeurs de la copie atelier incompatibles ; original conservé.');
-  // Schema 4: the server validates every measurement again; the copy only needs its shape.
+  // Schemas 4 and 5: the server validates every measurement again; the copy only needs its shape.
   if (
-    p.schema_version === 4 &&
+    p.schema_version >= 4 &&
     !Object.values(p.rules).every(
       (row: any) =>
         row.measurement === null || (typeof row.measurement === 'object' && !Array.isArray(row.measurement)),
@@ -156,7 +175,14 @@ export function workshopMeasurementValid(measurement: WorkshopMeasurement | null
       [measurement.outer_layer, measurement.inner_layer].every((layer) => /^[A-Za-z0-9_-]{1,31}$/.test(layer)) &&
       measurement.outer_layer !== measurement.inner_layer
     );
-  if (key === 'thickness_factors')
+  if (key === 'long_bridges')
+    return (
+      'length' in measurement &&
+      measurement.unit === 'mm' &&
+      positive(measurement.length, 20000) &&
+      positive(measurement.factor, 10)
+    );
+  if (key === 'thickness_factors' || key === 'cuttable_factors')
     return (
       'borders' in measurement &&
       [measurement.bridges, measurement.holes, measurement.borders].every((k) => positive(k, 10))
@@ -170,7 +196,7 @@ export function workshopMeasurementValid(measurement: WorkshopMeasurement | null
     );
   if (key === 'cut_density')
     return 'unit' in measurement && measurement.unit === 'm/m2' && positive((measurement as any).value, 1000);
-  if (key === 'inner_radius' || key === 'lead_in')
+  if (['inner_radius', 'lead_in', 'cuttable_bridges', 'cuttable_holes', 'cuttable_borders'].includes(key))
     return 'value' in measurement && measurement.unit === 'mm' && positive(measurement.value);
   if (!numericWorkshopKeys.includes(key) || !('unit' in measurement) || measurement.unit !== 'mm') return false;
   if (key === 'thicknesses')
@@ -222,13 +248,18 @@ const emptyRule = (): WorkshopRule => ({
   confirmed_by: '',
   measurement: null,
 });
-/** Schema 4 without loss: every rule, measurement and status is kept; new rubrics arrive empty.
- * From schema 2, measured confirmations reopen, since their measurement is still to enter. */
+/** Latest schema (5) without loss: every rule, measurement and status is kept; new rubrics arrive
+ * empty. From schema 2, measured confirmations reopen, since their measurement is still to enter.
+ * Thresholds declared before schema 5 stay the recommended ones. */
 export function enableNumericWorkshop(profile: WorkshopProfile): WorkshopProfile {
-  if (profile.schema_version === 4) return profile;
+  if (profile.schema_version === latestWorkshopVersion) return profile;
+  const added = {
+    ...(profile.schema_version < 4 ? workshopV4Fields : {}),
+    ...workshopV5Fields,
+  };
   return {
     ...profile,
-    schema_version: 4,
+    schema_version: 5,
     rules: {
       ...Object.fromEntries(
         Object.entries(profile.rules).map(([key, row]) => [
@@ -240,7 +271,7 @@ export function enableNumericWorkshop(profile: WorkshopProfile): WorkshopProfile
           },
         ]),
       ),
-      ...Object.fromEntries(Object.keys(workshopV4Fields).map((key) => [key, emptyRule()])),
+      ...Object.fromEntries(Object.keys(added).map((key) => [key, emptyRule()])),
     },
   };
 }
@@ -288,7 +319,7 @@ const comfortPreset: Record<string, { value: string; measurement?: WorkshopMeasu
     value: 'Confort : 2 mm recommandé (1,5 mm voile facilement, 3 mm pèse 50 % de plus) ; ajour global ≤ 50 %.',
   },
 };
-/** Fills the comfort rules on schema 4, leaving every confirmed rule and its measurement untouched. */
+/** Fills the comfort rules on the latest schema, leaving every confirmed rule and its measurement untouched. */
 export function applyComfortPreset(profile: WorkshopProfile): { profile: WorkshopProfile; skipped: string[] } {
   const upgraded = enableNumericWorkshop(profile);
   const skipped: string[] = [];

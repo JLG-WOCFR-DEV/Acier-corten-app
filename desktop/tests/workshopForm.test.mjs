@@ -22,16 +22,35 @@ import {designPressure,provisionalFields,SITE_DEFAULTS,siteIssue,siteOf} from '.
 const v3={schema_version:3,kind:'WorkshopProfile',revision:2,name:'Fixture',rules:{
  holes:{value:'8 mm',source:'Fixture',date:'2026-09-27',confirmed_by:'Test',status:'confirmed',measurement:{unit:'mm',value:8}},
  material:{value:'S355J2W',source:'Fixture',date:'2026-09-27',confirmed_by:'Test',status:'confirmed',measurement:null}}};
-test('schema 4 keeps every v3 rule and adds empty provisional rubrics',()=>{
+test('the latest schema keeps every v3 rule and adds empty provisional rubrics',()=>{
  const v4=enableNumericWorkshop(v3);
- assert.equal(v4.schema_version,4);assert.equal(v4.revision,2);
+ assert.equal(v4.schema_version,5);assert.equal(v4.revision,2);
  assert.deepEqual(v4.rules.holes,v3.rules.holes);assert.deepEqual(v4.rules.material,v3.rules.material);
- assert.deepEqual(Object.keys(v4.rules).filter(k=>!(k in v3.rules)),['process','sheet_formats','inner_radius','lead_in','thickness_factors','cut_density']);
+ assert.deepEqual(Object.keys(v4.rules).filter(k=>!(k in v3.rules)),['process','sheet_formats','inner_radius','lead_in','thickness_factors','cut_density','cuttable_bridges','cuttable_holes','cuttable_borders','cuttable_factors','long_bridges']);
  assert.ok(['process','sheet_formats'].every(k=>v4.rules[k].measurement===null&&v4.rules[k].status==='provisional'));
  assert.equal(enableNumericWorkshop(v4),v4);
  assert.deepEqual(Object.keys(workshopFields({holes:'Trous',material:'Matière'},4)).length,8);
  assert.deepEqual(Object.keys(workshopFields({holes:'Trous',process:'Procédé'},3)),['holes']);
  assert.ok(measuredWorkshopKeys(4).includes('sheet_formats')&&!measuredWorkshopKeys(3).includes('sheet_formats'));
+ assert.deepEqual(Object.keys(workshopFields({holes:'Trous',material:'Matière'},5)).length,13);
+ assert.ok(measuredWorkshopKeys(5).includes('cuttable_bridges')&&!measuredWorkshopKeys(4).includes('cuttable_bridges'));
+});
+test('a schema 4 profile reaches schema 5 with its rules and confirmations, cuttable rubrics empty',()=>{
+ const v4={...enableNumericWorkshop(v3),schema_version:4};
+ for(const k of ['cuttable_bridges','cuttable_holes','cuttable_borders','cuttable_factors','long_bridges'])delete v4.rules[k];
+ v4.rules.process={...v4.rules.process,measurement:{process:'laser_fibre'},status:'provisional'};
+ const v5=enableNumericWorkshop(v4);
+ assert.equal(v5.schema_version,5);
+ for(const k of Object.keys(v4.rules))assert.deepEqual(v5.rules[k],v4.rules[k]);
+ assert.ok(['cuttable_bridges','long_bridges'].every(k=>v5.rules[k].measurement===null&&v5.rules[k].status==='provisional'));
+});
+test('schema 5 measurements: cuttable lengths, cuttable factors and the long-bridge rule',()=>{
+ assert.ok(workshopMeasurementValid({unit:'mm',value:1.5},'cuttable_bridges'));
+ assert.ok(!workshopMeasurementValid({unit:'mm',value:0},'cuttable_holes'));
+ assert.ok(workshopMeasurementValid({bridges:0.5,holes:0.5,borders:0.5},'cuttable_factors'));
+ assert.ok(!workshopMeasurementValid({bridges:0.5,holes:null,borders:0.5},'cuttable_factors'));
+ assert.ok(workshopMeasurementValid({unit:'mm',length:100,factor:1.5},'long_bridges'));
+ assert.ok(!workshopMeasurementValid({unit:'mm',length:100,factor:null},'long_bridges'));
 });
 test('schema 4 measurements are checked before saving and the draft keeps its version',()=>{
  assert.ok(workshopMeasurementValid({process:'jet_eau'},'process'));
@@ -44,7 +63,7 @@ test('schema 4 measurements are checked before saving and the draft keeps its ve
  const v4=changeWorkshopMeasurement(v3,'process',{process:'plasma'});
  assert.equal(v4.rules.process.measurement.process,'plasma');assert.ok(workshopInputsValid(v4));
  const raw=JSON.stringify({base:'b'.repeat(64),profile:v4});
- assert.equal(readWorkshopDraft(raw,{holes:'Trous',material:'Matière'}).profile.schema_version,4);
+ assert.equal(readWorkshopDraft(raw,{holes:'Trous',material:'Matière'}).profile.schema_version,5);
 });
 test('site entry: provisional defaults, bounds and design pressure',()=>{
  assert.deepEqual(siteOf({}),SITE_DEFAULTS);

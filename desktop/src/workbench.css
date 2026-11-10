@@ -1293,9 +1293,11 @@
   border: 1px solid var(--border);
   padding: 0.5rem;
 }
-.finding-item[data-finding-severity='error'] {
+.finding-item[data-finding-severity='error'],
+.finding-item[data-threshold-band='below_cuttable'] {
   border-left: 3px solid var(--destructive);
 }
+.finding-thresholds,
 .finding-next {
   margin: 0.4rem 0;
   font-size: var(--font-small);

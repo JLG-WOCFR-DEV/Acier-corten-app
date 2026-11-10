@@ -9,7 +9,7 @@ import {
   type WorkshopProcess,
 } from './workshopForm';
 
-/** Rubrics of schema 4 whose measurement is not a plain length or thickness range. */
+/** Rubrics of schemas 4 and 5 entered here rather than as a recommended length or a thickness range. */
 export const v4MeasurementKeys = [
   'process',
   'sheet_formats',
@@ -19,11 +19,17 @@ export const v4MeasurementKeys = [
   'cut_density',
   'dxf',
   'finish',
+  'cuttable_bridges',
+  'cuttable_holes',
+  'cuttable_borders',
+  'cuttable_factors',
+  'long_bridges',
 ];
+const lengthKeys = ['inner_radius', 'lead_in', 'cuttable_bridges', 'cuttable_holes', 'cuttable_borders'];
 const number = (value: string) => (value === '' ? null : Number(value));
 const factorLabels = { bridges: 'Ponts', holes: 'Trous', borders: 'Bords' } as const;
 
-/** Typed entry of one schema 4 measurement; an empty entry clears it (null). */
+/** Typed entry of one schema 4 or 5 measurement; an empty entry clears it (null). */
 export default function WorkshopMeasurementInput({
   field,
   label,
@@ -63,7 +69,7 @@ export default function WorkshopMeasurementInput({
       </label>
     );
   }
-  if (field === 'inner_radius' || field === 'lead_in' || field === 'cut_density') {
+  if (lengthKeys.includes(field) || field === 'cut_density') {
     const unit = field === 'cut_density' ? 'm/m²' : 'mm';
     return (
       <label className="field">
@@ -89,11 +95,44 @@ export default function WorkshopMeasurementInput({
       </label>
     );
   }
-  if (field === 'thickness_factors') {
+  if (field === 'long_bridges') {
+    const value = { length: m.length ?? null, factor: m.factor ?? null };
+    const change = (next: typeof value) =>
+      onChange(next.length === null && next.factor === null ? null : { unit: 'mm', ...next });
+    return (
+      <fieldset className="form-pair">
+        <legend>Au-delà de cette longueur, le pont demande k × le pont recommandé</legend>
+        <label className="field">
+          <span>Longueur d’un pont long (mm)</span>
+          <input
+            type="number"
+            step="any"
+            min="0"
+            value={value.length ?? ''}
+            onChange={(e) => change({ ...value, length: number(e.target.value) })}
+          />
+        </label>
+        <label className="field">
+          <span>Facteur k</span>
+          <input
+            type="number"
+            step="any"
+            min="0"
+            max="10"
+            value={value.factor ?? ''}
+            onChange={(e) => change({ ...value, factor: number(e.target.value) })}
+          />
+        </label>
+      </fieldset>
+    );
+  }
+  if (field === 'thickness_factors' || field === 'cuttable_factors') {
     const factors = { bridges: m.bridges ?? null, holes: m.holes ?? null, borders: m.borders ?? null };
     return (
       <fieldset className="form-pair">
-        <legend>Seuil = max(minimum déclaré, k × épaisseur)</legend>
+        <legend>
+          {field === 'cuttable_factors' ? 'Coupable' : 'Recommandé'} = max(minimum déclaré, k × épaisseur)
+        </legend>
         {(Object.keys(factorLabels) as (keyof typeof factorLabels)[]).map((key) => (
           <label className="field" key={key}>
             <span>k {factorLabels[key]}</span>

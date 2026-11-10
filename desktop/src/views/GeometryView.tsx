@@ -5,7 +5,7 @@ import { openReport } from '../services/desktopService';
 import RecipePanel from '../RecipePanel';
 import { CONFIGURATION_GROUPS } from '../configurationForm';
 import { cuttingFindingTitle, cuttingEvidence } from '../cuttingPrompt';
-import { findingMessage, findingSummary } from '../journeyMessages';
+import { findingMessage, findingSummary, findingThresholds } from '../journeyMessages';
 import { ActionIcon } from '../ActionIcon';
 import { number } from '../workbench/display';
 import Field from '../workbench/Field';
@@ -533,7 +533,12 @@ export function GeometryInspection({
   const rows = selected ? verdictRows<Data>(selected.verdict as Verdict | undefined, selected.findings) : null;
   const badge = selected?.verdict && rows ? verdictBadge(selected.verdict as Verdict) : null;
   const findingItem = (f: Data, i: number) => (
-    <div key={i} className="finding-item" data-finding-severity={f.severity}>
+    <div
+      key={i}
+      className="finding-item"
+      data-finding-severity={f.severity}
+      data-threshold-band={(f.evidence as Data | undefined)?.threshold_band ?? undefined}
+    >
       <button
         className={'finding ' + (finding === f ? 'focused' : '')}
         onClick={() => {
@@ -549,6 +554,7 @@ export function GeometryInspection({
           {f.position_mm ? (f.cluster_bounds_mm ? 'Localiser le plus serré ↗' : 'Localiser ↗') : 'Observation globale'}
         </small>
       </button>
+      {findingThresholds(f) && <p className="finding-thresholds">{findingThresholds(f)}</p>}
       <p className="finding-next">{findingMessage(f.code).next}</p>
       <details>
         <summary>Détails</summary>

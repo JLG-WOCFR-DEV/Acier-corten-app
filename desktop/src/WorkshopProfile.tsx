@@ -7,6 +7,7 @@ import {
   changeWorkshopRule,
   changeWorkshopMeasurement,
   enableNumericWorkshop,
+  latestWorkshopVersion,
   numericWorkshopKeys,
   workshopFields,
   workshopInputsValid,
@@ -249,18 +250,21 @@ export default function WorkshopProfile({
                 {Object.values(profile.rules).filter((r) => r.status === 'confirmed').length}/
                 {Object.keys(fields).length} confirmations déclarées · révision enregistrée {saved.profile.revision}
               </p>
-              {profile.schema_version !== 4 && (
+              {profile.schema_version !== latestWorkshopVersion && (
                 <>
                   <button type="button" disabled={locked} onClick={() => edit(enableNumericWorkshop(profile))}>
                     <ActionIcon name="measure" />
                     {profile.schema_version === 2
                       ? 'Renseigner les seuils chiffrés'
-                      : 'Ajouter procédé, formats de tôle et facteurs k'}
+                      : profile.schema_version === 3
+                        ? 'Ajouter procédé, formats de tôle et facteurs k'
+                        : 'Ajouter les seuils coupables et les ponts longs'}
                   </button>
                   <p className="helper">
                     {profile.schema_version === 2
                       ? 'Les confirmations des seuils seront à reprendre. '
                       : 'Les règles et confirmations actuelles sont conservées ; les rubriques nouvelles arrivent vides. '}
+                    Les seuils déjà déclarés restent les seuils recommandés pour la tenue.
                     L’ancien profil restera dans l’historique après enregistrement.
                   </p>
                 </>
@@ -274,7 +278,7 @@ export default function WorkshopProfile({
                   setNotice(
                     'Profil Confort 2 mm prérempli, à enregistrer. ' +
                       (skipped.length
-                        ? `Règles confirmées laissées telles quelles : ${skipped.map((k) => workshopFields(saved.fields, 4)[k]).join(', ')}.`
+                        ? `Règles confirmées laissées telles quelles : ${skipped.map((k) => workshopFields(saved.fields, latestWorkshopVersion)[k]).join(', ')}.`
                         : 'Toutes ses règles restent provisoires.'),
                   );
                 }}
@@ -308,7 +312,7 @@ export default function WorkshopProfile({
                             : 'À renseigner'}
                       </span>
                     </summary>
-                    {profile.schema_version === 4 && v4MeasurementKeys.includes(key) && (
+                    {profile.schema_version >= 4 && v4MeasurementKeys.includes(key) && (
                       <WorkshopMeasurementInput
                         field={key}
                         label={label}
@@ -349,7 +353,7 @@ export default function WorkshopProfile({
                       ) : (
                         <label className="field">
                           <span>
-                            {key === 'tolerance' ? 'Tolérance déclarée' : 'Minimum déclaré'} (mm) — {label}
+                            {key === 'tolerance' ? 'Tolérance déclarée' : 'Seuil recommandé déclaré'} (mm) — {label}
                           </span>
                           <input
                             type="number"

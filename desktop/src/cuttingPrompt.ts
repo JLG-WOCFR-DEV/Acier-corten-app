@@ -161,13 +161,17 @@ const ruleSources: Record<string, string> = {
   cutting_brief: 'brief de découpe',
   default: 'valeur par défaut',
   thickness_factor: 'facteur d’épaisseur provisoire',
+  cuttable_factor: 'facteur coupable provisoire',
+  long_bridge_factor: 'facteur des ponts longs provisoire',
 };
 
 export function cuttingEvidence(evidence: Record<string, unknown>): string {
   const labels: Record<string, [string, string]> = {
     measured_gap_mm: ['Distance mesurée', 'mm'],
-    threshold_mm: ['Seuil appliqué', 'mm'],
+    threshold_mm: ['Seuil recommandé appliqué', 'mm'],
+    cuttable_mm: ['Seuil coupable', 'mm'],
     rule_source: ['Source de la règle', ''],
+    cuttable_source: ['Source du seuil coupable', ''],
     inscribed_width_mm: ['Largeur inscrite de l’ouverture', 'mm'],
     length_mm: ['Longueur de la zone', 'mm'],
     mean_width_mm: ['Largeur moyenne', 'mm'],
@@ -185,7 +189,7 @@ export function cuttingEvidence(evidence: Record<string, unknown>): string {
     .map(([key, value]) => {
       const [label, unit] = labels[key];
       const formatted =
-        key === 'rule_source'
+        key === 'rule_source' || key === 'cuttable_source'
           ? (ruleSources[String(value)] ?? String(value))
           : typeof value === 'number'
             ? new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 }).format(value)

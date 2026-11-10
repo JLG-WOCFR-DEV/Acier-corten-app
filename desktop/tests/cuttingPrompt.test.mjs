@@ -47,7 +47,7 @@ test('a refused import gets a correction prompt without fabricated geometry meas
   const prompt=buildRefusalRepairPrompt('Brief arbre','Chemin SVG ouvert');
   assert.match(prompt,/Chemin SVG ouvert/);
   assert.match(prompt,/Aucune mesure géométrique exploitable/);
-  assert.match(cuttingEvidence({measured_gap_mm:2,threshold_mm:8,rule_source:'cutting_brief'}),/Distance mesurée : 2 mm · Seuil appliqué : 8 mm · Source de la règle : brief de découpe/);
+  assert.match(cuttingEvidence({measured_gap_mm:2,threshold_mm:8,rule_source:'cutting_brief'}),/Distance mesurée : 2 mm · Seuil recommandé appliqué : 8 mm · Source de la règle : brief de découpe/);
 });
 
 test('only disconnected metal offers opening for bridge repair',()=>{

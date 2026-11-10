@@ -116,6 +116,12 @@ export function findingSummary(finding: { code?: unknown; evidence?: unknown }):
     return `${count} autres écarts ${range}, dans ${zones} ${zones === 1 ? 'zone' : 'zones'} moins serrées.`;
   return `${count} écarts ${range} dans cette zone.`;
 }
+/** « Coupable dès X mm, recommandé Y mm pour la tenue (provisoire). », placed between or below
+ * the two thresholds (geometry.classify); null for a finding that cites no cuttable threshold. */
+export function findingThresholds(finding: { evidence?: unknown }): string | null {
+  const text = ((finding.evidence ?? {}) as Record<string, unknown>).threshold_text;
+  return typeof text === 'string' && text ? text : null;
+}
 export function findingMessage(code: string): FindingMessage {
   return Object.hasOwn(findingMessages, code)
     ? findingMessages[code]
