@@ -127,3 +127,11 @@ test('grouped gaps read as one zone with their range, single findings keep their
   );
   assert.equal(findingMessage('CLOSE_CUTS_MORE').title, 'Autres découpes proches');
 });
+
+test('a finding between the two thresholds shows its cuttable phrase, an older one shows none', async () => {
+  const { findingThresholds } = await import('../src/journeyMessages.ts');
+  const text = 'Coupable, sous le recommandé : coupable dès 3 mm, recommandé 8 mm pour la tenue (provisoire).';
+  assert.equal(findingThresholds({ evidence: { threshold_band: 'below_recommended', threshold_text: text } }), text);
+  assert.equal(findingThresholds({ evidence: { threshold_mm: 8 } }), null);
+  assert.equal(findingThresholds({}), null);
+});

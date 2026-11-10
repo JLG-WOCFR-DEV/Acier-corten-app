@@ -66,6 +66,8 @@ const VerdictLine = record({
   finding_indices: Schema.Array(natural),
   codes: Schema.Array(text),
   detail: Schema.String,
+  // A review line whose finding is cuttable but below the recommended threshold (verdict.py).
+  threshold_band: optional(Schema.Literal('below_recommended')),
 });
 /** Per-criterion verdict (verdict.py): six lines, the worst one decides, sources cited. */
 export const Verdict = record({

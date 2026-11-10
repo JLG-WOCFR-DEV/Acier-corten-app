@@ -9,6 +9,7 @@ import {
   enableNumericWorkshop,
   latestWorkshopVersion,
   numericWorkshopKeys,
+  pairedThreshold,
   workshopFields,
   workshopInputsValid,
   workshopConfirmationMissing,
@@ -372,6 +373,11 @@ export default function WorkshopProfile({
                           />
                         </label>
                       ))}
+                    {pairedThreshold(profile, key) && (
+                      <p className="helper" data-paired-threshold={key}>
+                        {pairedThreshold(profile, key)}
+                      </p>
+                    )}
                     <label className="field">
                       <span>Valeur et domaine — {label}</span>
                       <textarea

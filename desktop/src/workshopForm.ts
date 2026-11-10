@@ -251,6 +251,32 @@ const emptyRule = (): WorkshopRule => ({
 /** Latest schema (5) without loss: every rule, measurement and status is kept; new rubrics arrive
  * empty. From schema 2, measured confirmations reopen, since their measurement is still to enter.
  * Thresholds declared before schema 5 stay the recommended ones. */
+/** Recommended rubric and its cuttable counterpart (schema 5), both ways. */
+const thresholdPairs: Record<string, [string, 'recommended' | 'cuttable']> = {
+  bridges: ['cuttable_bridges', 'cuttable'],
+  holes: ['cuttable_holes', 'cuttable'],
+  borders: ['cuttable_borders', 'cuttable'],
+  cuttable_bridges: ['bridges', 'recommended'],
+  cuttable_holes: ['holes', 'recommended'],
+  cuttable_borders: ['borders', 'recommended'],
+};
+const formatMm = (value: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(value);
+/** « Seuil coupable : 1,5 mm (confirmation déclarée). » beside a recommended rubric, and the
+ * recommended one beside a cuttable rubric; null before schema 5 or for another rubric. An empty
+ * cuttable rubric says the analysis applies a provisional default, never a confirmed value. */
+export function pairedThreshold(profile: WorkshopProfile, key: string): string | null {
+  const pair = thresholdPairs[key];
+  if (profile.schema_version < 5 || !pair) return null;
+  const [other, kind] = pair;
+  const row = profile.rules[other];
+  const name = kind === 'cuttable' ? 'Seuil coupable (ce que la machine sait couper)' : 'Seuil recommandé (pour la tenue)';
+  const value = row?.measurement && 'value' in row.measurement ? row.measurement.value : null;
+  if (value === null)
+    return kind === 'cuttable'
+      ? `${name} : non renseigné, l’analyse applique une valeur provisoire par défaut (facteur coupable × épaisseur).`
+      : `${name} : non renseigné, l’analyse applique une valeur provisoire par défaut.`;
+  return `${name} : ${formatMm(value)} mm (${row.status === 'confirmed' ? 'confirmation déclarée' : 'provisoire'}).`;
+}
 export function enableNumericWorkshop(profile: WorkshopProfile): WorkshopProfile {
   if (profile.schema_version === latestWorkshopVersion) return profile;
   const added = {

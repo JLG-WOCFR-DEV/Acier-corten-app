@@ -547,7 +547,8 @@ export function GeometryInspection({
         }}
       >
         <span>
-          {f.severity === 'error' ? '●' : '◐'} {cuttingFindingTitle(f.code)}
+          {f.severity === 'error' || (f.evidence as Data | undefined)?.threshold_band === 'below_cuttable' ? '●' : '◐'}{' '}
+          {cuttingFindingTitle(f.code)}
         </span>
         <p>{findingSummary(f)}</p>
         <small>

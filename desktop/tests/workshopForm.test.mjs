@@ -76,12 +76,13 @@ test('site entry: provisional defaults, bounds and design pressure',()=>{
  assert.equal(siteIssue({...SITE_DEFAULTS,supports:'posts_with_brackets',brackets_per_edge:3}),'');
 });
 import {applyComfortPreset,comfortPresetSource} from '../src/workshopForm.ts';
-test('the comfort preset fills provisional schema 4 rules and keeps confirmed ones',()=>{
+test('the comfort preset fills provisional rules, keeps confirmed ones and invents no cuttable threshold',()=>{
  const empty={value:'',source:'',date:'',confirmed_by:'',status:'provisional',measurement:null};
  const keys=['material','thicknesses','dxf','bridges','holes','borders','tolerance','finish','handling','quantities'];
  const full={...v3,rules:{...Object.fromEntries(keys.map(k=>[k,empty])),...v3.rules}};
  const {profile:next,skipped}=applyComfortPreset(full);
- assert.equal(next.schema_version,4);assert.deepEqual(skipped,['holes']);
+ assert.equal(next.schema_version,5);assert.deepEqual(skipped,['holes']);
+ for(const k of ['cuttable_bridges','cuttable_holes','cuttable_borders','cuttable_factors','long_bridges'])assert.deepEqual(next.rules[k],empty);
  assert.deepEqual(next.rules.holes,v3.rules.holes);
  assert.deepEqual(next.rules.bridges.measurement,{unit:'mm',value:4});
  assert.deepEqual(next.rules.borders.measurement,{unit:'mm',value:40});
@@ -105,4 +106,18 @@ test('a rule says what it still lacks before the workshop can confirm it',()=>{
  assert.deepEqual(workshopConfirmationMissing(filled,'bridges'),['date de la source']);
  assert.deepEqual(workshopConfirmationMissing(changeWorkshopRule(filled,'bridges','date','2026-10-31'),'bridges'),[]);
  assert.deepEqual(workshopConfirmationMissing(profile,'holes'),[]);
+});
+import {pairedThreshold} from '../src/workshopForm.ts';
+test('each recommended rubric shows its cuttable threshold and source, and the other way round',()=>{
+ const v5=enableNumericWorkshop(v3);
+ // Empty cuttable rubric: a provisional default, never presented as confirmed.
+ assert.equal(pairedThreshold(v5,'holes'),'Seuil coupable (ce que la machine sait couper) : non renseigné, l’analyse applique une valeur provisoire par défaut (facteur coupable × épaisseur).');
+ const declared=changeWorkshopMeasurement(v5,'cuttable_holes',{unit:'mm',value:1.5});
+ assert.equal(pairedThreshold(declared,'holes'),'Seuil coupable (ce que la machine sait couper) : 1,5 mm (provisoire).');
+ const confirmedPair={...declared,rules:{...declared.rules,cuttable_holes:{...declared.rules.cuttable_holes,status:'confirmed'}}};
+ assert.equal(pairedThreshold(confirmedPair,'holes'),'Seuil coupable (ce que la machine sait couper) : 1,5 mm (confirmation déclarée).');
+ // The confirmed 8 mm recommended hole of the v3 profile, seen from its cuttable rubric.
+ assert.equal(pairedThreshold(v5,'cuttable_holes'),'Seuil recommandé (pour la tenue) : 8 mm (confirmation déclarée).');
+ assert.equal(pairedThreshold(v5,'tolerance'),null);
+ assert.equal(pairedThreshold({...v5,schema_version:4},'holes'),null);
 });

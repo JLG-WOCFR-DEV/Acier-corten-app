@@ -49,3 +49,16 @@ test('an older analysis without verdict keeps the previous display', () => {
   assert.equal(verdictRows(undefined, findings), null);
   assert.equal(verdictRows({ schema_version: 2, criteria: [] }, findings), null);
 });
+
+test('the geometry contract accepts a cutting line that is cuttable, below the recommended threshold', async () => {
+  const { Schema } = await import('effect');
+  const { Verdict } = await import('../src/services/contracts/geometry.ts');
+  const line = (criterion, extra = {}) => ({ criterion, label: criterion, status: 'ok', status_label: 'Conforme', source: 'default',
+    source_text: 'valeurs provisoires par défaut', finding_indices: [], codes: [], detail: '', ...extra });
+  const verdict = { schema_version: 1, status: 'review', label: 'À faire valider', source: 'default', criteria: [
+    line('cutting', { status: 'review', status_label: 'Coupable, sous le recommandé : à faire valider', threshold_band: 'below_recommended' }),
+    ...['stiffness', 'flatness', 'format', 'thickness', 'handling'].map((c) => line(c)) ] };
+  assert.equal(Schema.decodeUnknownSync(Verdict)(verdict).criteria[0].threshold_band, 'below_recommended');
+  verdict.criteria[0].threshold_band = 'below_cuttable';
+  assert.throws(() => Schema.decodeUnknownSync(Verdict)(verdict));
+});

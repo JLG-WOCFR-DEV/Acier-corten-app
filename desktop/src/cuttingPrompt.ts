@@ -159,18 +159,25 @@ export function cuttingFindingTitle(code: string): string {
 const ruleSources: Record<string, string> = {
   workshop_profile: 'profil atelier',
   cutting_brief: 'brief de découpe',
-  default: 'valeur par défaut',
+  default: 'valeur provisoire par défaut',
   thickness_factor: 'facteur d’épaisseur provisoire',
   cuttable_factor: 'facteur coupable provisoire',
   long_bridge_factor: 'facteur des ponts longs provisoire',
 };
+
+/** A workshop value is confirmed only when its rule says so (verdict.py, _rule_source). */
+function sourceText(source: unknown, status: unknown): string {
+  if (source === 'workshop_profile')
+    return status === 'confirmed' ? 'profil atelier confirmé' : 'profil atelier, non confirmé';
+  return ruleSources[String(source)] ?? String(source);
+}
 
 export function cuttingEvidence(evidence: Record<string, unknown>): string {
   const labels: Record<string, [string, string]> = {
     measured_gap_mm: ['Distance mesurée', 'mm'],
     threshold_mm: ['Seuil recommandé appliqué', 'mm'],
     cuttable_mm: ['Seuil coupable', 'mm'],
-    rule_source: ['Source de la règle', ''],
+    rule_source: ['cuttable_mm' in evidence ? 'Source du seuil recommandé' : 'Source de la règle', ''],
     cuttable_source: ['Source du seuil coupable', ''],
     inscribed_width_mm: ['Largeur inscrite de l’ouverture', 'mm'],
     length_mm: ['Longueur de la zone', 'mm'],
@@ -190,7 +197,7 @@ export function cuttingEvidence(evidence: Record<string, unknown>): string {
       const [label, unit] = labels[key];
       const formatted =
         key === 'rule_source' || key === 'cuttable_source'
-          ? (ruleSources[String(value)] ?? String(value))
+          ? sourceText(value, evidence[key === 'rule_source' ? 'rule_status' : 'cuttable_status'])
           : typeof value === 'number'
             ? new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 }).format(value)
             : String(value);

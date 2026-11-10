@@ -68,3 +68,9 @@ test('a check heading shows the verdict label and never a bare « vérifié »',
   assert.doesNotMatch(quiet,/vérifié/);
   assert.match(quiet,/provisoires/);
 });
+
+test('a finding cites both thresholds, each with its own confirmation',()=>{
+  const text=cuttingEvidence({measured_gap_mm:2,threshold_mm:8,cuttable_mm:1.5,rule_source:'workshop_profile',rule_status:'confirmed',cuttable_source:'workshop_profile',cuttable_status:'provisional'});
+  assert.equal(text,'Distance mesurée : 2 mm · Seuil recommandé appliqué : 8 mm · Seuil coupable : 1,5 mm · Source du seuil recommandé : profil atelier confirmé · Source du seuil coupable : profil atelier, non confirmé');
+  assert.match(cuttingEvidence({threshold_mm:8,cuttable_mm:3,rule_source:'default',cuttable_source:'cuttable_factor'}),/Source du seuil recommandé : valeur provisoire par défaut · Source du seuil coupable : facteur coupable provisoire/);
+});
