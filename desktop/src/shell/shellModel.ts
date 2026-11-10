@@ -82,6 +82,11 @@ export function shellModel({
           interrupted: newestStatus === 'cancelled',
         });
   const tools = toolEntries({ native, busy, hasProject: !!data, usable });
+  // Every Tools menu entry is a palette command too, with the same label and conditions.
+  const tool = (id: string, shortcut?: string): Command => {
+    const { label, enabled, reason } = tools.find((entry) => entry.id === id)!;
+    return shortcut ? { id, label, shortcut, enabled, reason } : { id, label, enabled, reason };
+  };
   const commandList: Command[] = [
     { id: 'go-motif', label: 'Motif', shortcut: 'Alt+1', enabled: !!data, reason: data ? '' : 'Ouvrez un projet.' },
     {
@@ -121,13 +126,8 @@ export function shellModel({
     { id: 'view-3d', label: 'Vue 3D', enabled: !!data, reason: data ? '' : 'Ouvrez un projet.' },
     { id: 'create-project', label: 'Choisir un motif', enabled: !busy, reason: busy ? 'Opération en cours.' : '' },
     { id: 'import-file', label: 'Importer mon fichier…', enabled: native && !busy, reason: unavailable },
-    {
-      id: 'cutting-prompt',
-      label: 'Décrire une idée',
-      enabled: !busy,
-      reason: busy ? 'Opération en cours.' : '',
-    },
-    { id: 'open-project', label: 'Ouvrir un projet', enabled: native && !busy, reason: unavailable },
+    tool('cutting-prompt'),
+    tool('open-project'),
     {
       id: 'analyze',
       label: 'Analyser la géométrie',
@@ -154,22 +154,9 @@ export function shellModel({
               ? 'Solveur indisponible sur cette machine.'
               : '',
     },
-    // The workshop rules and the site live in the Tools menu; the palette reaches them too.
-    ...tools
-      .filter((tool) => tool.id === 'workshop-profile' || tool.id === 'site-mounting')
-      .map(({ id, label, enabled, reason }) => ({ id, label, enabled, reason })),
-    {
-      id: 'export-review',
-      label: 'Exporter la revue',
-      enabled: native && !busy && usable,
-      reason: !native
-        ? 'Aperçu en lecture seule.'
-        : busy
-          ? 'Opération en cours.'
-          : !usable
-            ? 'Enregistrez et analysez la géométrie.'
-            : '',
-    },
+    tool('workshop-profile'),
+    tool('site-mounting'),
+    tool('export-review'),
     {
       id: 'backup-project',
       label: 'Sauvegarder le projet complet…',
@@ -188,8 +175,8 @@ export function shellModel({
       enabled: native && !busy && !unsaved,
       reason: unavailable || (unsaved ? UNSAVED_MESSAGE : ''),
     },
-    { id: 'machine-capabilities', label: 'Capacités de la machine', enabled: true, reason: '' },
-    { id: 'debug-log', label: 'Journal de débogage', shortcut: 'Alt+D', enabled: true, reason: '' },
+    tool('machine-capabilities'),
+    tool('debug-log', 'Alt+D'),
   ];
   return { journeyContext, footerStatus, primary, tools, commandList };
 }

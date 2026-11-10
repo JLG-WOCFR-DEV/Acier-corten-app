@@ -7,7 +7,8 @@ export function cuttingReviewSelection(
     panels: readonly { index: number; findings: Finding[] }[];
   },
   panel: number,
-  finding: Finding | null,
+  // The review's finding as the worker sent it, extent included.
+  finding: Readonly<Record<string, unknown>> | null,
 ) {
   const target = data.panels.find((item) => item.index === panel);
   const stored =
