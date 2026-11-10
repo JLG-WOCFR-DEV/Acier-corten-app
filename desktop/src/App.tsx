@@ -51,6 +51,7 @@ import { ParametersPanel } from './shell/ParametersPanel';
 import { Workspace } from './shell/Workspace';
 import { DialogHost } from './shell/DialogHost';
 import { StatusBar } from './shell/StatusBar';
+import { startDesktop } from './shell/startup';
 
 import type { Data } from './workbench/types';
 export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => void; active: boolean }) {
@@ -224,18 +225,16 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
   useEffect(() => {
     let current = true;
     if (native) {
-      void refreshCapabilities()
-        .then(async () => {
-          if (!current) return;
-          const library = await perform(libraryOpenRequest());
-          if (!current) return;
-          if (library) actions.adoptLibrary(library);
-          const path = await initialProject();
-          if (current && path) await perform({ operation: 'open_project', path });
-        })
-        .catch((error) => {
-          if (current) setError(String(error));
-        });
+      startDesktop({
+        perform,
+        libraryRequest: libraryOpenRequest,
+        adoptLibrary: actions.adoptLibrary,
+        initialProject,
+        refreshCapabilities,
+        current: () => current,
+      }).catch((error) => {
+        if (current) setError(String(error));
+      });
     }
     return () => {
       current = false;

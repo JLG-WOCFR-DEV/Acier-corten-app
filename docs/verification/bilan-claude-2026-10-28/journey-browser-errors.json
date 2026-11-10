@@ -1,0 +1,8 @@
+[
+  {
+    "level": "error",
+    "message": "Error: motif library is the first screen\n    at check (http://127.0.0.1:5173/tests/browserHarness.mjs:13:27)\n    at exerciseJourney (http://127.0.0.1:5173/tests/journey.browser.mjs:7:3)\n    at async onClick (http://127.0.0.1:5173/tests/journey.fixture.tsx:13:74)",
+    "timestamp": "2026-10-28T09:22:38.898Z",
+    "url": "http://127.0.0.1:5173/tests/browserHarness.mjs"
+  }
+]

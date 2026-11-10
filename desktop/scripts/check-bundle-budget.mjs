@@ -25,16 +25,28 @@ import {fileURLToPath} from 'node:url';
 // view3d/presentation, which only the 3D view imports: the bending view opened from the project dialogs no longer
 // loads them. metalRendering keeps the shared materials and studio light and goes from 20 to 18 KiB (16.9 KiB);
 // Plate3D takes the set and goes from 48 to 56 KiB (54.0 KiB). The total budget is unchanged.
+// 1 November: the finishes are built from photographed CC0 scans (public/materials). metalRendering gains the
+// shader that breaks the tile repetition, the edge maps re-tinted from the scanned rust and the swap to the scanned
+// maps: 16.9 → 19.6 KiB, budget 18 → 20. Composing the scans and loading the HDR environments (with three's HDR
+// loader) live in lazy chunks, `scans` and `environments`. The loader still needs core classes three had tree-shaken
+// (DataTextureLoader, half-float utilities): three goes from 602.3 to 609.3 KiB, budget 605 → 610. The total
+// budget is unchanged.
+// 3 November: three r186 → r187 adds 4.8 KiB (PMREM on cube render targets, EON rough diffuse): three goes from
+// 609.3 to 614.1 KiB, budget 610 → 615. The scanned finishes compose in a worker: `scanWorker` (6.8 KiB) and its
+// page-side queue `scanComposer` (6.0 KiB) load on demand with the 3D view; with r187 the total reaches 1 860.0 KiB,
+// budget 1 850 → 1 865.
+// 3 November, M2: the catalogue goes from 7 finishes to 19 in six materials. metalRendering, which carries it, reaches
+// 21.9 KiB, budget 20 → 23. With the zinc spangle in the worker the total reaches 1 865.7 KiB, budget 1 865 → 1 870.
 const budgets = [
   ['main', 530],
-  ['three', 605],
-  ['metalRendering', 18],
+  ['three', 615],
+  ['metalRendering', 23],
   ['vendor', 500],
   ['WorkshopBending', 70],
   ['Plate3D', 56],
 ];
 const defaultBudget = 120;
-const totalBudget = 1850;
+const totalBudget = 1870;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

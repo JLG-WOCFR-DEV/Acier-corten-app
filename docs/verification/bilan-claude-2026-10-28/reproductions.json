@@ -1,0 +1,201 @@
+[
+  {
+    "case": "solid_with_provisional_rules",
+    "long_bridge_rule": {
+      "threshold_mm": 12.0,
+      "length_mm": 100.0,
+      "factor": 1.5,
+      "source": "long_bridge_factor",
+      "status": "provisional"
+    },
+    "verdict_rows": [
+      {
+        "criterion": "cutting",
+        "label": "Découpe",
+        "status": "ok",
+        "status_label": "Découpable",
+        "source": "confirmed",
+        "source_text": "profil atelier confirmé",
+        "finding_indices": [],
+        "codes": [],
+        "detail": "Ponts ≥ 8 mm, ouvertures ≥ 8 mm, bords ≥ 8 mm, ponts de plus de 100 mm ≥ 12 mm ; procédé laser_fibre."
+      },
+      {
+        "criterion": "flatness",
+        "label": "Planéité",
+        "status": "ok",
+        "status_label": "Conforme",
+        "source": "confirmed",
+        "source_text": "profil atelier confirmé",
+        "finding_indices": [],
+        "codes": [],
+        "detail": "Densité de coupe 13 m/m² au plus dense, seuil 45 m/m² ; ajour local 0 %, ajour global 0 % (repère provisoire 50 %)."
+      }
+    ],
+    "relevant_findings": []
+  },
+  {
+    "case": "open_56_percent_with_confirmed_density",
+    "long_bridge_rule": {
+      "threshold_mm": 12.0,
+      "length_mm": 100.0,
+      "factor": 1.5,
+      "source": "long_bridge_factor",
+      "status": "provisional"
+    },
+    "verdict_rows": [
+      {
+        "criterion": "cutting",
+        "label": "Découpe",
+        "status": "ok",
+        "status_label": "Découpable",
+        "source": "confirmed",
+        "source_text": "profil atelier confirmé",
+        "finding_indices": [],
+        "codes": [],
+        "detail": "Ponts ≥ 8 mm, ouvertures ≥ 8 mm, bords ≥ 8 mm, ponts de plus de 100 mm ≥ 12 mm ; procédé laser_fibre."
+      },
+      {
+        "criterion": "flatness",
+        "label": "Planéité",
+        "status": "review",
+        "status_label": "À faire valider",
+        "source": "confirmed",
+        "source_text": "profil atelier confirmé",
+        "finding_indices": [
+          0
+        ],
+        "codes": [
+          "OPEN_AREA"
+        ],
+        "detail": "Densité de coupe 18 m/m² au plus dense, seuil 45 m/m² ; ajour local 100 %, ajour global 56 % (repère provisoire 50 %)."
+      }
+    ],
+    "relevant_findings": [
+      {
+        "code": "OPEN_AREA",
+        "severity": "warning",
+        "message": "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. Le repère indique la zone la plus ouverte.",
+        "evidence": {
+          "open_area_percent": 56.17283950617284,
+          "threshold_percent": 50.0,
+          "rule_source": "default",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          175.78125000000003,
+          175.97765363128494
+        ]
+      }
+    ]
+  },
+  {
+    "case": "long_bridge_10_by_300_mm",
+    "long_bridge_rule": {
+      "threshold_mm": 12.0,
+      "length_mm": 100.0,
+      "factor": 1.5,
+      "source": "long_bridge_factor",
+      "status": "provisional"
+    },
+    "verdict_rows": [
+      {
+        "criterion": "cutting",
+        "label": "Découpe",
+        "status": "review",
+        "status_label": "À faire valider",
+        "source": "confirmed",
+        "source_text": "profil atelier confirmé",
+        "finding_indices": [
+          0
+        ],
+        "codes": [
+          "LONG_BRIDGE"
+        ],
+        "detail": "Ponts ≥ 8 mm, ouvertures ≥ 8 mm, bords ≥ 8 mm, ponts de plus de 100 mm ≥ 12 mm ; procédé laser_fibre."
+      },
+      {
+        "criterion": "flatness",
+        "label": "Planéité",
+        "status": "ok",
+        "status_label": "Conforme",
+        "source": "confirmed",
+        "source_text": "profil atelier confirmé",
+        "finding_indices": [],
+        "codes": [],
+        "detail": "Densité de coupe 30 m/m² au plus dense, seuil 45 m/m² ; ajour local 53 %, ajour global 1 % (repère provisoire 50 %)."
+      }
+    ],
+    "relevant_findings": [
+      {
+        "code": "LONG_BRIDGE",
+        "severity": "warning",
+        "message": "Pont long : sur plus de 100 mm, il demande 12 mm de large pour ne pas vibrer ni se voiler à la découpe.",
+        "evidence": {
+          "length_mm": 298.84504535326664,
+          "mean_width_mm": 9.910591943865178,
+          "minimum_length_mm": 100.0,
+          "threshold_mm": 12.0,
+          "rule_source": "long_bridge_factor",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          345.0,
+          750.0
+        ]
+      }
+    ]
+  },
+  {
+    "case": "embedment_greater_than_panel_height",
+    "accepted_site": {
+      "schema_version": 1,
+      "wind_pressure_kN_m2": 0.6,
+      "cp_net": 1.3,
+      "load_factor": 1.5,
+      "deflection_ratio": 100.0,
+      "supports": "ground_stakes",
+      "brackets_per_edge": null,
+      "embedment_mm": 1000.0,
+      "source": ""
+    },
+    "panel_height_mm": 500,
+    "ground": {
+      "label": "pied planté au sol (console)",
+      "span_mm": -500.0,
+      "deflection_mm": null,
+      "deflection_limit_mm": -10.0,
+      "max_stress_MPa": null,
+      "critical_mm": 0.0,
+      "yield_ratio": null,
+      "all_metal_max_stress_MPa": null
+    },
+    "relevant_findings": [
+      {
+        "code": "WIND_YIELD",
+        "severity": "warning",
+        "message": "Sous le vent de calcul (vent × coefficient de pression × γ, valeurs provisoires sauf déclaration du site), planté au sol (pied encastré), la flexion dépasse la limite élastique : le panneau resterait déformé. Réduire l'ajour de cette bande, épaissir ou ajouter des appuis.",
+        "evidence": {
+          "max_stress_MPa": null,
+          "yield_MPa": 355.0,
+          "deflection_mm": null,
+          "wind_pressure_kN_m2": 0.6,
+          "cp_net": 1.3,
+          "load_factor": 1.5,
+          "pressure_coefficient": 1.3,
+          "pressure_coefficient_rule": "solid_wall",
+          "solidity": 1.0,
+          "design_pressure_kN_m2": 1.17,
+          "supports": "ground_stakes",
+          "rule_source": "default",
+          "rule_status": "provisional",
+          "yield_source": "provisional_default"
+        },
+        "position_mm": [
+          250.0,
+          0.0
+        ]
+      }
+    ]
+  }
+]

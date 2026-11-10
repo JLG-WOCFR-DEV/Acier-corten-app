@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {materialPresets,defaultAppearance,parseAppearance,serializeAppearance,appearanceCaption,cortenExposures} from '../src/materialAppearance.ts';
+import {materialPresets,materialFamilies,familyPresets,defaultAppearance,parseAppearance,serializeAppearance,appearanceCaption,cortenExposures,presetForGrade,projectAppearance,presetCaption,materialPreset,zincDulling} from '../src/materialAppearance.ts';
 import {createMetalMaterials,physicalUVs,surfaceSample,edgeSample,EDGE_TILE_MM} from '../src/metalRendering.ts';
 import {createPresentation,scaleReferenceBounds,gardenBounds,HUMAN_HEIGHT_MM} from '../src/view3d/presentation.ts';
 import {solidGeometry,resultGeometry} from '../src/plateGeometry.ts';
@@ -9,9 +9,9 @@ import {solidGeometry,resultGeometry} from '../src/plateGeometry.ts';
 const base={kind:'geometry',width_mm:200,height_mm:300,thickness_mm:3,mass_kg:1,weight_N:9.8,polygons:[{outer:[[0,0],[200,0],[200,300],[0,300]],holes:[[[20,20],[180,20],[180,280],[20,280]]]}]};
 
 test('appearance preferences never contain physical project settings',()=>{
- assert.deepEqual(parseAppearance(serializeAppearance({...defaultAppearance,preset:'inox-brushed',grain:'horizontal',scene:'garden',density:8000})),{preset:'inox-brushed',grain:'horizontal',scene:'garden',exposure:'1y'});
- for(const raw of [null,'{',JSON.stringify({schema_version:2,preset:'inox-brushed'}),JSON.stringify({schema_version:3,preset:'corten',grain:'vertical',scene:'studio',exposure:'3m'}),JSON.stringify({schema_version:2,preset:'corten',grain:'vertical',scene:'studio',exposure:'10y'}),JSON.stringify({schema_version:1,preset:'unknown',grain:'vertical',scene:'studio'})])assert.deepEqual(parseAppearance(raw),defaultAppearance);
- assert.equal(JSON.parse(serializeAppearance({...defaultAppearance,exposure:'3m'})).schema_version,2);
+ assert.deepEqual(parseAppearance(serializeAppearance({...defaultAppearance,preset:'inox-brushed',grain:'horizontal',scene:'garden',density:8000})),{preset:'inox-brushed',followProject:true,grain:'horizontal',scene:'garden',exposure:'1y'});
+ for(const raw of [null,'{',JSON.stringify({schema_version:2,preset:'inox-brushed'}),JSON.stringify({schema_version:4,preset:'corten',followProject:true,grain:'vertical',scene:'studio',exposure:'3m'}),JSON.stringify({schema_version:3,preset:'corten',grain:'vertical',scene:'studio',exposure:'3m'}),JSON.stringify({schema_version:2,preset:'corten',grain:'vertical',scene:'studio',exposure:'10y'}),JSON.stringify({schema_version:1,preset:'unknown',grain:'vertical',scene:'studio'})])assert.deepEqual(parseAppearance(raw),defaultAppearance);
+ assert.equal(JSON.parse(serializeAppearance({...defaultAppearance,exposure:'3m'})).schema_version,3);
  assert.match(appearanceCaption({...defaultAppearance,preset:'inox-brushed'}),/grain vertical · chants coupe laser azote/);
  assert.match(appearanceCaption({...defaultAppearance,exposure:'3m'}),/^Corten · 3 mois d’exposition · chants coupe laser oxygène/);
  assert.match(appearanceCaption({...defaultAppearance,exposure:'delivery'}),/^Corten · livraison, calamine/);
@@ -19,12 +19,36 @@ test('appearance preferences never contain physical project settings',()=>{
 });
 test('version 1 Corten finishes migrate to the nearest exposure stage',()=>{
  const v1=(preset,extra={})=>JSON.stringify({schema_version:1,preset,grain:'horizontal',scene:'garden',...extra});
- assert.deepEqual(parseAppearance(v1('corten-raw')),{preset:'corten',grain:'horizontal',scene:'garden',exposure:'delivery'});
+ assert.deepEqual(parseAppearance(v1('corten-raw')),{preset:'corten',followProject:true,grain:'horizontal',scene:'garden',exposure:'delivery'});
  assert.equal(parseAppearance(v1('corten-young')).exposure,'1m');
  assert.equal(parseAppearance(v1('corten-aged')).exposure,'1y');
  // A version 1 file never carried an exposure: a stray field is ignored.
- assert.deepEqual(parseAppearance(v1('steel-zinc',{exposure:'3y'})),{preset:'steel-zinc',grain:'horizontal',scene:'garden',exposure:'1y'});
+ assert.deepEqual(parseAppearance(v1('steel-zinc',{exposure:'3y'})),{preset:'steel-zinc',followProject:false,grain:'horizontal',scene:'garden',exposure:'1y'});
  assert.equal(JSON.parse(serializeAppearance(parseAppearance(v1('corten-young')))).preset,'corten');
+});
+test('every material offers its finishes and only the project grade proposes one',()=>{
+ for(const family of materialFamilies)assert.ok(familyPresets(family.id).length>=1,family.id);
+ assert.equal(new Set(materialPresets.map(p=>p.id)).size,materialPresets.length);
+ assert.equal(materialPresets.filter(p=>!materialFamilies.some(f=>f.id===p.family)).length,0);
+ for(const grade of ['S355J2W','S355J2WP','S235J2W'])assert.equal(presetForGrade(grade),'corten');
+ for(const grade of ['S235JR','S355JR'])assert.equal(presetForGrade(grade),'steel-raw');
+ for(const grade of ['X5CrNi18-10','',null,undefined])assert.equal(presetForGrade(grade),null);
+ assert.equal(projectAppearance(defaultAppearance,'S235JR').preset,'steel-raw');
+ assert.equal(projectAppearance(defaultAppearance,'X5CrNi18-10'),defaultAppearance);
+ const chosen={...defaultAppearance,preset:'inox-brushed',followProject:false};
+ assert.equal(projectAppearance(chosen,'S235JR'),chosen);
+ // The grade never overwrites what is stored.
+ assert.deepEqual(JSON.parse(serializeAppearance(defaultAppearance)).preset,'corten');
+});
+test('captions name the material and the finish; zinc exposes like Corten',()=>{
+ assert.equal(presetCaption(materialPreset('anodised-bronze')),'Aluminium AG3 / AG4 · Anodisé bronze');
+ assert.match(appearanceCaption({...defaultAppearance,preset:'paint-9010-fine'}),/^Thermolaquage · RAL 9010 blanc pur · fine texture · chants revêtus/);
+ assert.match(appearanceCaption({...defaultAppearance,preset:'inox-2b'}),/^Inox 304L \/ 316L · 2B laminé à froid · chants coupe laser azote/);
+ assert.match(appearanceCaption({...defaultAppearance,preset:'steel-zinc',exposure:'delivery'}),/^Acier galvanisé · neuf/);
+ assert.match(appearanceCaption({...defaultAppearance,preset:'steel-zinc',exposure:'3m'}),/^Acier galvanisé · 3 mois d’exposition/);
+ assert.equal(zincDulling('delivery'),0);
+ const dulling=cortenExposures.map(s=>zincDulling(s.id));
+ assert.deepEqual(dulling,[...dulling].sort((a,b)=>a-b));assert.equal(dulling.at(-1),1);
 });
 test('color, roughness and normal textures have correct color spaces and preserve geometry',()=>{
  const source=JSON.stringify(base),g=solidGeometry(base),positions=Array.from(g.getAttribute('position').array);
@@ -155,4 +179,20 @@ test('the camera frames the garden references with a margin, and the plate alone
  assert.equal(gardenBounds({min:[-40,-40,-1.5],max:[40,40,1.5]},{width_mm:80,height_mm:80,thickness_mm:3},true).max[0],40);
  const framed=gardenBounds(plate,size,true),refs=scaleReferenceBounds(600,900,3);
  for(let i=0;i<3;i++){assert.ok(framed.min[i]<Math.min(plate.min[i],refs.min[i]));assert.ok(framed.max[i]>Math.max(plate.max[i],refs.max[i]));}
+});
+test('changing finish reuses the compiled program and the procedural maps already computed',()=>{
+ const make=preset=>createMetalMaterials({...defaultAppearance,preset},new THREE.Plane(),1,16);
+ const corten=make('corten'),zinc=make('steel-zinc'),again=make('corten');
+ // One shader program for every finish: its amounts are uniforms of each material.
+ assert.equal(corten.face.customProgramCacheKey(),zinc.face.customProgramCacheKey());
+ const uniforms=material=>{const shader={uniforms:{},fragmentShader:'#include <common>\n#include <map_fragment>'};material.onBeforeCompile(shader);return shader.uniforms;};
+ assert.notEqual(uniforms(corten.face).macroAmount.value,uniforms(zinc.face).macroAmount.value);
+ assert.notEqual(uniforms(corten.face).macroTile.value,uniforms(zinc.face).macroTile.value);
+ // Coming back to Corten reuses its computed maps, in new textures that can be released on their own.
+ assert.equal(again.maps.color.image.data,corten.maps.color.image.data);
+ assert.notEqual(again.maps.color,corten.maps.color);
+ assert.notEqual(make('corten').maps.color.image.data,make('steel-raw').maps.color.image.data);
+ corten.dispose();
+ assert.equal(again.maps.color.image.data.length,16*16*4);
+ for(const set of [zinc,again])set.dispose();
 });

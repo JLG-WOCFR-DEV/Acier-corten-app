@@ -1,9 +1,22 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { cortenExposures, materialPreset, materialPresets, type MaterialAppearance } from '../materialAppearance';
+import {
+  cortenExposures,
+  exposes,
+  familyLabel,
+  familyPresets,
+  materialFamilies,
+  materialPreset,
+  presetForGrade,
+  type MaterialAppearance,
+  type MaterialFamily,
+} from '../materialAppearance';
 import { facings, HOURS, hourLabel, LATITUDES, months, sunPosition, type Facing, type SunSetting } from './sun';
 
 type Props = {
+  /** As shown: the project's material when it follows the project. */
   appearance: MaterialAppearance;
+  /** Grade of the project, which proposes the material. */
+  grade?: string | null;
   setAppearance: Dispatch<SetStateAction<MaterialAppearance>>;
   disabled: boolean;
   /** The metal is shown, rather than a field map: finishes can be compared. */
@@ -15,11 +28,26 @@ type Props = {
   setSun?: Dispatch<SetStateAction<SunSetting>>;
 };
 
-/** Indicative finish, brushing direction and ambience; independent of the project's material and calculations. */
-export function AppearancePanel({ appearance, setAppearance, disabled, metalVisible, onCapture, sun, setSun }: Props) {
+/** Indicative material, finish, grain and ambience. The project's grade proposes the material; none of this reaches
+ * the mass or the calculations. */
+export function AppearancePanel({
+  appearance,
+  grade,
+  setAppearance,
+  disabled,
+  metalVisible,
+  onCapture,
+  sun,
+  setSun,
+}: Props) {
   const garden = metalVisible && appearance.scene === 'garden',
     position = sun && sunPosition(sun);
-  const weathering = materialPreset(appearance.preset).finish === 'weathering',
+  const preset = materialPreset(appearance.preset),
+    finishes = familyPresets(preset.family),
+    proposed = presetForGrade(grade),
+    following = appearance.followProject && !!proposed,
+    weathers = exposes(preset),
+    exposed = preset.finish === 'zinc' ? 'Exposition du zinc' : 'Exposition du Corten',
     stage = Math.max(
       0,
       cortenExposures.findIndex((s) => s.id === appearance.exposure),
@@ -29,24 +57,53 @@ export function AppearancePanel({ appearance, setAppearance, disabled, metalVisi
       <summary>Apparence du matériau</summary>
       <div className="material-appearance-controls">
         <label>
-          Finition de l’aperçu
+          Matière de l’aperçu
           <select
-            aria-label="Finition de l’aperçu"
+            aria-label="Matière de l’aperçu"
             disabled={disabled || !metalVisible}
-            value={appearance.preset}
-            onChange={(e) => setAppearance((a) => ({ ...a, preset: e.target.value }))}
+            value={following ? 'project' : preset.family}
+            onChange={(e) => {
+              const family = e.target.value;
+              setAppearance((a) =>
+                family === 'project'
+                  ? { ...a, followProject: true }
+                  : { ...a, followProject: false, preset: familyPresets(family as MaterialFamily)[0].id },
+              );
+            }}
           >
-            {materialPresets.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
+            {proposed && (
+              <option value="project">
+                Selon le projet : {familyLabel(materialPreset(proposed).family)} ({grade})
+              </option>
+            )}
+            {materialFamilies.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label}
               </option>
             ))}
           </select>
         </label>
-        {weathering && (
+        {finishes.length > 1 && (
+          <label>
+            Finition de l’aperçu
+            <select
+              aria-label="Finition de l’aperçu"
+              disabled={disabled || !metalVisible}
+              value={preset.id}
+              onChange={(e) => setAppearance((a) => ({ ...a, followProject: false, preset: e.target.value }))}
+            >
+              {finishes.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {weathers && (
           <label className="material-exposure">
             <span>
-              Exposition du Corten : <output htmlFor="corten-exposure">{cortenExposures[stage].label}</output>
+              {exposed} : <output htmlFor="corten-exposure">{cortenExposures[stage].label}</output>
             </span>
             <input
               id="corten-exposure"
@@ -55,7 +112,7 @@ export function AppearancePanel({ appearance, setAppearance, disabled, metalVisi
               max={cortenExposures.length - 1}
               step={1}
               value={stage}
-              aria-label="Exposition du Corten"
+              aria-label={exposed}
               aria-valuetext={cortenExposures[stage].label}
               disabled={disabled || !metalVisible}
               onChange={(e) => setAppearance((a) => ({ ...a, exposure: cortenExposures[Number(e.target.value)].id }))}
@@ -63,11 +120,11 @@ export function AppearancePanel({ appearance, setAppearance, disabled, metalVisi
           </label>
         )}
         <label>
-          Sens du brossage
+          Sens du grain
           <select
-            aria-label="Sens du brossage"
+            aria-label="Sens du grain"
             value={appearance.grain}
-            disabled={disabled || !metalVisible || materialPreset(appearance.preset).finish !== 'brushed'}
+            disabled={disabled || !metalVisible || preset.finish !== 'brushed'}
             onChange={(e) => setAppearance((a) => ({ ...a, grain: e.target.value as MaterialAppearance['grain'] }))}
           >
             <option value="vertical">Vertical</option>
@@ -166,10 +223,13 @@ export function AppearancePanel({ appearance, setAppearance, disabled, metalVisi
         )}
       </div>
       <p>
-        Apparence indicative, indépendante de la matière, de la masse et des calculs du projet. Les finitions sont à
+        Apparence indicative : elle ne change ni la nuance, ni la masse, ni les calculs du projet. Les finitions sont à
         confirmer avec l’atelier.{!metalVisible ? ' Sélectionnez l’affichage Métal pour comparer les finitions.' : ''}
-        {metalVisible && weathering
+        {metalVisible && preset.finish === 'weathering'
           ? ' Stades typiques en extérieur, avec alternance de pluie et de séchage ; la patine se forme mal sous abri, en humidité permanente ou en ambiance chlorurée (bord de mer, sels de déneigement).'
+          : ''}
+        {metalVisible && preset.finish === 'zinc'
+          ? ' Stades typiques en extérieur : les fleurs de zinc se ternissent en un gris mat, à un rythme qui dépend de l’ambiance.'
           : ''}
         {metalVisible && appearance.scene === 'garden'
           ? ' Ambiance illustrative : silhouette de 1,75 m et deux poteaux pour l’échelle ; cadre et fixations non représentés. Heure solaire vraie (midi : soleil au sud), sans relief ni obstacle alentour ; en été, l’heure légale a environ deux heures d’avance.'

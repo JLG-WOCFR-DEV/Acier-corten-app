@@ -1,0 +1,68 @@
+FF.....                                                                  [100%]
+=================================== FAILURES ===================================
+___________________ test_full_analysis_budget[60-50-14.5-5] ____________________
+
+measure = <function measure.<locals>.run at 0x7f1589555640>, nx = 60, ny = 50
+spacing = 14.5, limit = 5
+
+    @pytest.mark.parametrize("nx,ny,spacing,limit", [(60, 50, 14.5, 5), (57, 117, 15.2, 15)])
+    def test_full_analysis_budget(measure, nx, ny, spacing, limit):
+        geometry = dense_grid(nx, ny, spacing)
+>       report = measure(f"analyze_{nx * ny}_holes", limit, lambda: analyze(geometry, Settings()))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_performance_budgets.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'analyze_3000_holes', limit = 5
+operation = <function test_full_analysis_budget.<locals>.<lambda> at 0x7f15ced72350>
+
+    def run(name, limit, operation):
+        started = time.perf_counter()
+        cpu_started = time.process_time()
+        result = operation()
+        seconds = time.perf_counter() - started
+        evidence["measurements"][name] = {
+            "seconds": round(seconds, 6), "cpu_seconds": round(time.process_time() - cpu_started, 6),
+            "limit_seconds": limit, "passed": seconds < limit,
+        }
+>       assert seconds < limit, f"{name}: {seconds:.3f} s exceeds {limit} s (measure alone)"
+E       AssertionError: analyze_3000_holes: 9.544 s exceeds 5 s (measure alone)
+E       assert 9.54418712200004 < 5
+
+tests/test_performance_budgets.py:52: AssertionError
+__________________ test_full_analysis_budget[57-117-15.2-15] ___________________
+
+measure = <function measure.<locals>.run at 0x7f1589555640>, nx = 57, ny = 117
+spacing = 15.2, limit = 15
+
+    @pytest.mark.parametrize("nx,ny,spacing,limit", [(60, 50, 14.5, 5), (57, 117, 15.2, 15)])
+    def test_full_analysis_budget(measure, nx, ny, spacing, limit):
+        geometry = dense_grid(nx, ny, spacing)
+>       report = measure(f"analyze_{nx * ny}_holes", limit, lambda: analyze(geometry, Settings()))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_performance_budgets.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'analyze_6669_holes', limit = 15
+operation = <function test_full_analysis_budget.<locals>.<lambda> at 0x7f1588b2cb40>
+
+    def run(name, limit, operation):
+        started = time.perf_counter()
+        cpu_started = time.process_time()
+        result = operation()
+        seconds = time.perf_counter() - started
+        evidence["measurements"][name] = {
+            "seconds": round(seconds, 6), "cpu_seconds": round(time.process_time() - cpu_started, 6),
+            "limit_seconds": limit, "passed": seconds < limit,
+        }
+>       assert seconds < limit, f"{name}: {seconds:.3f} s exceeds {limit} s (measure alone)"
+E       AssertionError: analyze_6669_holes: 37.028 s exceeds 15 s (measure alone)
+E       assert 37.028127905000474 < 15
+
+tests/test_performance_budgets.py:52: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_performance_budgets.py::test_full_analysis_budget[60-50-14.5-5]
+FAILED tests/test_performance_budgets.py::test_full_analysis_budget[57-117-15.2-15]
+2 failed, 5 passed, 2169 deselected in 53.44s

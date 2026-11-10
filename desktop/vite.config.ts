@@ -7,6 +7,8 @@ import {fileURLToPath} from 'node:url';
 const startupLibraries = /[\\/]node_modules[\\/](?:react|react-dom|scheduler|use-sync-external-store|@base-ui|@floating-ui|effect|cn|class-variance-authority|clsx|tailwind-merge)[\\/]/;
 
 function chunkName(id: string) {
+  // The HDR loader only serves the photographed environments, which load on demand with it.
+  if (/[\\/]node_modules[\\/]three[\\/]examples[\\/]jsm[\\/]loaders[\\/]HDRLoader/.test(id)) return null;
   // three is shared by several lazy views; a named chunk keeps its budget stable.
   if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'three';
   if (startupLibraries.test(id)) return 'vendor';

@@ -4,12 +4,14 @@ Run alone with -n 0 -m budget. An explicit OXYPANEL_BUDGET_OUTPUT path records
 measurements; ordinary test collection and runs never update versioned evidence.
 """
 
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
 import platform
 import select
+import statistics
 import subprocess
 import sys
 import time
@@ -18,10 +20,11 @@ import pytest
 from shapely.geometry import Point, box
 from shapely.ops import unary_union
 
+from oxypanel import review_journal as journal
 from oxypanel.dxf import write_dxf
 from oxypanel.flatness import _edges, flatness, sections
 from oxypanel.geometry import analyze
-from oxypanel.motif_catalog import SOURCES, read_catalog
+from oxypanel.motif_catalog import SOURCES, open_motif, read_catalog
 from oxypanel.model import Settings
 from oxypanel.svg import read_svg
 
@@ -45,13 +48,17 @@ def measure():
         cpu_started = time.process_time()
         result = operation()
         seconds = time.perf_counter() - started
-        evidence["measurements"][name] = {
-            "seconds": round(seconds, 6), "cpu_seconds": round(time.process_time() - cpu_started, 6),
-            "limit_seconds": limit, "passed": seconds < limit,
-        }
+        record(name, limit, seconds, time.process_time() - cpu_started)
         assert seconds < limit, f"{name}: {seconds:.3f} s exceeds {limit} s (measure alone)"
         return result
 
+    def record(name, limit, seconds, cpu_seconds):
+        evidence["measurements"][name] = {
+            "seconds": round(seconds, 6), "cpu_seconds": round(cpu_seconds, 6),
+            "limit_seconds": limit, "passed": seconds < limit,
+        }
+
+    run.record = record
     yield run
     output = os.environ.get("OXYPANEL_BUDGET_OUTPUT")
     if output:
@@ -114,7 +121,8 @@ def test_dense_dxf_write_budget(measure, dense, tmp_path):
     assert path.is_file() and path.stat().st_size > 0
 
 
-def test_preloaded_worker_response_budget(measure):
+@contextmanager
+def preloaded_worker():
     # Readiness is acknowledged after preload, so no arbitrary sleep enters the measurement.
     program = (
         "import sys\nfrom oxypanel import desktop_worker\n"
@@ -127,12 +135,43 @@ def test_preloaded_worker_response_budget(measure):
     try:
         ready, _, _ = select.select([child.stderr], [], [], 30)
         assert ready and child.stderr.readline().strip() == "ready", "Worker did not finish preloading"
+        yield child
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.communicate(timeout=10)
+
+
+def test_preloaded_worker_response_budget(measure):
+    with preloaded_worker() as child:
         out, err = measure("preloaded_worker_response", 0.3,
                            lambda: child.communicate('{"operation":"motif_catalog"}\n', timeout=10))
         assert child.returncode == 0, err
         events = [json.loads(line) for line in out.splitlines()]
         assert events[-1] == {"event": "result", "data": read_catalog()}
-    finally:
-        if child.poll() is None:
-            child.kill()
-            child.communicate(timeout=10)
+
+
+def test_real_motif_analysis_budget(measure, tmp_path):
+    # What the user waits for on the catalogue's densest drawings, and not the analysis alone: the native command
+    # from the request to the worker's exit, DXF proof, files, journal and snapshot included. Each run takes a fresh
+    # preloaded worker, as the native shell does; the median of three drops a stray slow run.
+    root = tmp_path / "project"
+    open_motif(str(root), "atelier-gradient")
+    runs, before = [], os.times()
+    for run in range(3):
+        request = json.dumps({
+            "protocol_version": 1, "request_id": f"budget-{run}", "expected_context": journal.inspect(root)["state_sha256"],
+            "payload": {"operation": "analyze", "path": str(root)},
+        }) + "\n"
+        with preloaded_worker() as child:
+            started = time.perf_counter()
+            out, err = child.communicate(request, timeout=60)
+            runs.append(time.perf_counter() - started)
+            assert child.returncode == 0, err
+        result = json.loads(out.splitlines()[-1])
+        assert result["event"] == "result"
+        assert result["data"]["panels"][0]["dxf_roundtrip"]["passed"]
+    after, seconds = os.times(), statistics.median(runs)
+    cpu_seconds = (after.children_user + after.children_system - before.children_user - before.children_system) / 3
+    measure.record("analyze_command_atelier_gradient", 1.5, seconds, cpu_seconds)
+    assert seconds < 1.5, f"Real motif analysis: {seconds:.3f} s exceeds 1.5 s (measure alone)"

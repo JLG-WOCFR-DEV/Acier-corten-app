@@ -95,6 +95,7 @@ export function ProjectDialogs({
             data={dossierBending.view}
             project={{ snapshot: data, native, busy, unsaved, perform }}
             materialName={data.project.mechanical.material.name}
+            materialGrade={data.project.mechanical.material.grade}
             onClose={onBendingClose}
           />
         </Suspense>

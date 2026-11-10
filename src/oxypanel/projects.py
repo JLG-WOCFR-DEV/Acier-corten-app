@@ -365,7 +365,8 @@ def configure(root, settings, mechanical, raster, site=None):
 
 
 def _configure(root, settings, mechanical, raster, site=None):
-    """Sans `site`, le bloc « Site et pose » enregistré est conservé ; le changer rend l'analyse à refaire."""
+    """Sans `site`, le bloc « Site et pose » enregistré est conservé ; le changer rend l'analyse à refaire,
+    comme changer ce que l'analyse lit de la matière."""
     root,project=load(root)
     settings=validated_configuration(settings,mechanical,raster)
     from .site_conditions import check_embedment, validate as validate_site
@@ -374,11 +375,23 @@ def _configure(root, settings, mechanical, raster, site=None):
     # A smaller height must still leave the saved planted panel above ground.
     check_embedment(site if site is not None else project.get('site'),settings['panel_height_mm'])
     changed_site=site is not None and project.get('site')!=site
-    project['dirty']=project['dirty'] or project['settings']!=settings or project['raster']!=raster or changed_site
+    changed_material=(_analysed_material(project['mechanical']['material'])
+                      !=_analysed_material(mechanical['material']))
+    project['dirty']=(project['dirty'] or project['settings']!=settings or project['raster']!=raster
+                      or changed_site or changed_material)
     project.update(settings=settings,mechanical=mechanical,raster=raster)
     if site is not None:
         project['site']=site
     save(root,project);return snapshot(root)
+
+
+def _analysed_material(material):
+    """Ce que le rapport d'analyse reprend de la matière : flèches, ratios de résistance, masse, constats, verdict,
+    et le nom cité. Poisson n'y entre pas : seuls les calculs par éléments finis le lisent."""
+    material=strict(Material,material)
+    return {key:getattr(material,key) for key in ('name','E_MPa','density_kg_m3','yield_strength_MPa',
+                                                  'yield_strength_source','yield_thickness_min_mm',
+                                                  'yield_thickness_max_mm')}
 
 
 def validated_configuration(settings, mechanical, raster):
@@ -412,12 +425,18 @@ def _analyze_project(root):
         original = project.get('source_versions', [project['source']])[0]
         origin = import_origin(root, local_file(root, original['path']),
                                {'kind':'unknown','reference':'Ancien projet sans provenance déclarée'})
-    process(local_file(root,project['source']['path']),target,strict(Settings,project['settings']),
-            threshold=project['raster']['threshold'],invert=project['raster']['invert'],
-            import_origin=origin, source_root=root,
-            input_version=project['source'], import_framing=active_framing(project), raster_options=project['raster'])
-    from .cutting_workflow import apply_project_brief
-    apply_project_brief(root, target, project)
+    try:
+        process(local_file(root,project['source']['path']),target,strict(Settings,project['settings']),
+                threshold=project['raster']['threshold'],invert=project['raster']['invert'],
+                import_origin=origin, source_root=root,
+                input_version=project['source'], import_framing=active_framing(project), raster_options=project['raster'])
+        from .cutting_workflow import apply_project_brief
+        apply_project_brief(root, target, project)
+    except BaseException:
+        # Nothing refers to this revision yet: an analysis stopped here, cancelled included, leaves the project
+        # as it found it, so its native command ends as failed instead of waiting for a manual resolution.
+        shutil.rmtree(target, ignore_errors=True)
+        raise
     revision={'id':identifier,'directory':str(target.relative_to(root)),'created_utc':stamp(),
               'settings':project['settings'],'raster':project['raster'],'source_sha256':project['source']['sha256'],
               'report_sha256':file_digest(target/'report.json')}

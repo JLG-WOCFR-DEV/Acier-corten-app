@@ -14,7 +14,7 @@ const adapters = {
   ],
 };
 const capabilities = {
-  fetch: ['src/services/demoResources.ts'],
+  fetch: ['src/services/demoResources.ts', 'src/services/materialAssets.ts'],
   localStorage: ['src/services/preferencesStore.ts'],
   sessionStorage: [],
   indexedDB: [],
@@ -221,10 +221,11 @@ export function inspectServiceBoundaries(desktopDirectory) {
               ['text', 'arrayBuffer', 'bytes', 'stream'].includes(method) &&
               owners.some((owner) => ['Blob', 'File', 'Response', 'Body'].includes(owner))
             ) {
+              // A response body belongs to the adapter declared for fetch that received it.
               const allowed = owners.some((owner) => ['Blob', 'File'].includes(owner))
-                ? 'src/services/browserFiles.ts'
-                : 'src/services/demoResources.ts';
-              if (file !== allowed)
+                ? ['src/services/browserFiles.ts']
+                : capabilities.fetch;
+              if (!allowed.includes(file))
                 add(node, 'direct-file-read', 'Lire le contenu à travers le service de fichiers ou de ressources.');
             }
             if (
