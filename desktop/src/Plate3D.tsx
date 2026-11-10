@@ -611,20 +611,6 @@ export default function Plate3D({
     state.axes = undefined;
     // A solid still building for an earlier render is dropped when it arrives.
     const generation = (state.generation = (state.generation ?? 0) + 1);
-    const appearanceKey = serializeAppearance(appearance);
-    if (state.appearanceKey !== appearanceKey) {
-      state.materials.dispose();
-      state.materials = createMetalMaterials(
-        appearance,
-        state.clipPlane,
-        state.renderer.capabilities.getMaxAnisotropy(),
-        undefined,
-        () => state.render(),
-      );
-      state.metal = state.materials.face;
-      state.edgeMetal = state.materials.edge;
-      state.appearanceKey = appearanceKey;
-    }
     /** The set around the plate, which follows the metal view: studio or garden, clear colour and grid. */
     state.stage = () => {
       const current = latest.current,
@@ -878,7 +864,42 @@ export default function Plate3D({
         });
     }
     if (current.data.kind === 'result') reportRendered();
-  }, [data, wire, reference, showLoads, appearance]);
+  }, [data, wire, reference, showLoads]);
+  useEffect(() => {
+    const state = gfx.current;
+    if (!state?.stage || state.unavailable) return;
+    const key = serializeAppearance(appearance),
+      previous = key === state.appearanceKey ? undefined : state.materials;
+    if (previous) {
+      // Same plate, new finish: the meshes keep their buffers and only take the new materials.
+      const next = createMetalMaterials(
+        appearance,
+        state.clipPlane,
+        state.renderer.capabilities.getMaxAnisotropy(),
+        undefined,
+        () => state.render(),
+      );
+      const swap = (material: THREE.Material) =>
+        material === previous.face ? next.face : material === previous.edge ? next.edge : material;
+      for (const object of state.bucket)
+        object.traverse((mesh: any) => {
+          if (!mesh.isMesh) return;
+          if (next.tileMm !== previous.tileMm && ['face', 'wall', 'solid'].includes(mesh.userData.role))
+            physicalUVs(mesh.geometry, next.tileMm);
+          mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
+        });
+      state.materials = next;
+      state.metal = next.face;
+      state.edgeMetal = next.edge;
+      state.appearanceKey = key;
+    }
+    if (!!latest.current.garden !== state.gardenShown) {
+      state.stage();
+      state.frame();
+    } else if (previous) state.render();
+    // Released after the first frame with the new materials, so their shared shader program stays compiled.
+    previous?.dispose();
+  }, [appearance]);
   useEffect(() => {
     const state = gfx.current;
     if (!state?.paint || state.unavailable) return;

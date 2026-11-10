@@ -209,7 +209,9 @@ roughnessFactor = clamp(roughnessFactor * (1.0 - (macroField - 0.5) * macroAmoun
         noTileChunk('lights_physical_fragment', 'diffuseRoughnessMap', 'vDiffuseRoughnessMapUv'),
       );
   };
-  face.customProgramCacheKey = () => `macro-notile-${amount}-${hue}`;
+  // The amounts are uniforms of each material: every finish shares one compiled program, so changing
+  // finish does not recompile the shader.
+  face.customProgramCacheKey = () => 'macro-notile';
 }
 function edgeMaps(preset: MaterialPreset, appearance: MaterialAppearance, size: number, oxide?: Rgb | null) {
   const color = new Uint8Array(size * size * 4),
@@ -228,17 +230,18 @@ function edgeMaps(preset: MaterialPreset, appearance: MaterialAppearance, size: 
 }
 /** Normal strength of the scanned layers: their relief is photographed, not tuned. */
 const SCAN_RELIEF = 1;
-export function createMetalMaterials(
-  appearance: MaterialAppearance,
-  clipPlane: THREE.Plane,
-  maxAnisotropy = 1,
-  size = 256,
-  /** Called once the photographic maps replace the procedural ones, to draw them. */
-  onScans?: () => void,
-) {
-  if (!Number.isInteger(size) || size < 8 || size > 512) throw Error('Résolution de texture invalide.');
-  const preset = materialPreset(appearance.preset),
-    color = new Uint8Array(size * size * 4),
+// The procedural face maps of the last finishes shown: going back to one of them recomputes nothing.
+const SURFACE_CACHE_SIZE = 8;
+const surfaces = new Map<string, { color: Uint8Array; orm: Uint8Array; normal: Uint8Array }>();
+function proceduralSurface(preset: MaterialPreset, appearance: MaterialAppearance, size: number) {
+  const key = `${preset.id}|${appearance.grain}|${appearance.exposure}|${size}`,
+    cached = surfaces.get(key);
+  if (cached) {
+    surfaces.delete(key);
+    surfaces.set(key, cached);
+    return cached;
+  }
+  const color = new Uint8Array(size * size * 4),
     orm = new Uint8Array(color.length),
     heights = new Float32Array(size * size);
   for (let y = 0; y < size; y++)
@@ -255,11 +258,27 @@ export function createMetalMaterials(
       );
       heights[y * size + x] = sample.height;
     }
+  const surface = { color, orm, normal: normalBytes(heights, size) };
+  surfaces.set(key, surface);
+  if (surfaces.size > SURFACE_CACHE_SIZE) surfaces.delete(surfaces.keys().next().value!);
+  return surface;
+}
+export function createMetalMaterials(
+  appearance: MaterialAppearance,
+  clipPlane: THREE.Plane,
+  maxAnisotropy = 1,
+  size = 256,
+  /** Called once the photographic maps replace the procedural ones, to draw them. */
+  onScans?: () => void,
+) {
+  if (!Number.isInteger(size) || size < 8 || size > 512) throw Error('Résolution de texture invalide.');
+  const preset = materialPreset(appearance.preset),
+    surface = proceduralSurface(preset, appearance, size);
   const edgeSize = Math.min(64, size);
   const maps = {
-    color: texture(color, size, true),
-    orm: texture(orm, size),
-    normal: texture(normalBytes(heights, size), size),
+    color: texture(surface.color, size, true),
+    orm: texture(surface.orm, size),
+    normal: texture(surface.normal, size),
     ...edgeMaps(preset, appearance, edgeSize),
   };
   for (const map of Object.values(maps)) map.anisotropy = Math.min(4, maxAnisotropy);

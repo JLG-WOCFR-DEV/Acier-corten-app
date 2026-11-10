@@ -180,3 +180,19 @@ test('the camera frames the garden references with a margin, and the plate alone
  const framed=gardenBounds(plate,size,true),refs=scaleReferenceBounds(600,900,3);
  for(let i=0;i<3;i++){assert.ok(framed.min[i]<Math.min(plate.min[i],refs.min[i]));assert.ok(framed.max[i]>Math.max(plate.max[i],refs.max[i]));}
 });
+test('changing finish reuses the compiled program and the procedural maps already computed',()=>{
+ const make=preset=>createMetalMaterials({...defaultAppearance,preset},new THREE.Plane(),1,16);
+ const corten=make('corten'),zinc=make('steel-zinc'),again=make('corten');
+ // One shader program for every finish: its amounts are uniforms of each material.
+ assert.equal(corten.face.customProgramCacheKey(),zinc.face.customProgramCacheKey());
+ const uniforms=material=>{const shader={uniforms:{},fragmentShader:'#include <common>\n#include <map_fragment>'};material.onBeforeCompile(shader);return shader.uniforms;};
+ assert.notEqual(uniforms(corten.face).macroAmount.value,uniforms(zinc.face).macroAmount.value);
+ assert.notEqual(uniforms(corten.face).macroTile.value,uniforms(zinc.face).macroTile.value);
+ // Coming back to Corten reuses its computed maps, in new textures that can be released on their own.
+ assert.equal(again.maps.color.image.data,corten.maps.color.image.data);
+ assert.notEqual(again.maps.color,corten.maps.color);
+ assert.notEqual(make('corten').maps.color.image.data,make('steel-raw').maps.color.image.data);
+ corten.dispose();
+ assert.equal(again.maps.color.image.data.length,16*16*4);
+ for(const set of [zinc,again])set.dispose();
+});

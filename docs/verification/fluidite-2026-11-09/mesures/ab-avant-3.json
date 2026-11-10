@@ -1,0 +1,179 @@
+{
+ "env": {
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+  "w": 2556,
+  "h": 1326,
+  "dpr": 1,
+  "canvas": null
+ },
+ "libraryScroll": {
+  "frames": 240,
+  "fps": 65,
+  "p50": 16,
+  "p95": 22,
+  "max": 27,
+  "long": 1,
+  "workP50": 0,
+  "workP95": 1
+ },
+ "filterLatency": {
+  "^Historiques$": [
+   43,
+   95,
+   100,
+   88
+  ],
+  "^Silhouettes$": [
+   32,
+   44,
+   44,
+   43
+  ],
+  "^En situation$": [
+   72,
+   47,
+   49,
+   46
+  ],
+  "^Atelier$": [
+   175,
+   233,
+   162,
+   200
+  ]
+ },
+ "env3d": {
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+  "w": 2556,
+  "h": 1326,
+  "dpr": 1,
+  "canvas": "2246x787"
+ },
+ "idle3d": {
+  "frames": 120,
+  "fps": 62,
+  "p50": 16,
+  "p95": 17,
+  "max": 18,
+  "long": 0,
+  "workP50": 0,
+  "workP95": 0
+ },
+ "dolly3d": {
+  "frames": 240,
+  "fps": 59.3,
+  "p50": 17,
+  "p95": 19,
+  "max": 25,
+  "long": 0,
+  "workP50": 2,
+  "workP95": 2
+ },
+ "hover3d": {
+  "frames": 240,
+  "fps": 62.3,
+  "p50": 16,
+  "p95": 19,
+  "max": 25,
+  "long": 0,
+  "workP50": 0,
+  "workP95": 1
+ },
+ "presetLatency": {
+  "^Face$": [
+   45,
+   32,
+   32,
+   36
+  ],
+  "^Dessus$": [
+   31,
+   33,
+   33,
+   33
+  ],
+  "^Côté$": [
+   31,
+   33,
+   35,
+   33
+  ],
+  "^3/4$": [
+   35,
+   33,
+   34,
+   35
+  ]
+ },
+ "metalIdle": {
+  "frames": 120,
+  "fps": 62.3,
+  "p50": 16,
+  "p95": 17,
+  "max": 17,
+  "long": 0,
+  "workP50": 0,
+  "workP95": 0
+ },
+ "metalDolly": {
+  "frames": 240,
+  "fps": 57.3,
+  "p50": 17,
+  "p95": 19,
+  "max": 45,
+  "long": 4,
+  "workP50": 1,
+  "workP95": 2
+ },
+ "metalHover": {
+  "frames": 240,
+  "fps": 62.2,
+  "p50": 16,
+  "p95": 19,
+  "max": 21,
+  "long": 0,
+  "workP50": 0,
+  "workP95": 0
+ },
+ "metalPresetLatency": {
+  "^Face$": [
+   44,
+   34,
+   34,
+   33
+  ],
+  "^Dessus$": [
+   34,
+   35,
+   34,
+   33
+  ],
+  "^Côté$": [
+   33,
+   35,
+   35,
+   36
+  ],
+  "^3/4$": [
+   39,
+   37,
+   34,
+   34
+  ]
+ },
+ "finishSwitch": [
+  273,
+  306,
+  338
+ ],
+ "finishIdle": {
+  "frames": 120,
+  "fps": 62.2,
+  "p50": 16,
+  "p95": 17,
+  "max": 17,
+  "long": 0,
+  "workP50": 0,
+  "workP95": 0
+ }
+}

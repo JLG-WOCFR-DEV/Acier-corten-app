@@ -76,10 +76,35 @@ MiniBrowser, en Wayland sans DMA-BUF, a été mesuré sur une seule passe : 58,1
 
 - **Le moteur web n'explique qu'une partie des lenteurs.** Le défaut moteur ne concerne que Linux avec un pilote NVIDIA propriétaire. Une réécriture en GPUI le supprimerait, mais un moteur Chromium sous Linux aussi, sans réécriture. Le changement de finition et les filtres resteraient à corriger dans tous les cas.
 - **Corrections côté application, sans changer de pile :**
-  - sur un changement de finition, ne pas reconstruire la géométrie ;
-  - garder les programmes de shaders déjà compilés ;
-  - mettre en cache ou déplacer dans un worker les cartes procédurales ;
+  - changement de finition : fait le 10 novembre, voir la section suivante ;
   - profiler puis alléger les vignettes de la bibliothèque.
 - **Lanceur :** `scripts/start-desktop.sh` annonce un repli XWayland qui ne s'applique pas sous Omarchy. Il faut corriger le script ou son commentaire. XWayland n'apporte rien ici : sans DMA-BUF, il fonctionne comme Wayland, et avec DMA-BUF il affiche une page vide.
+
+## Correctif du changement de finition — 10 novembre
+
+Trois causes, trois corrections :
+
+| Cause | Correction |
+|---|---|
+| L'effet de scène de `Plate3D.tsx` dépendait de l'apparence : chaque finition reconstruisait la géométrie de la plaque, les repères et le décor. | Un effet séparé remplace les matériaux sur les maillages existants. La géométrie n'est plus touchée ; seules les coordonnées de texture sont recalculées quand la taille de tuile change (zinc, 450 mm). Le décor n'est refait que si l'on passe du studio au jardin ou l'inverse. |
+| La clé de programme du shader (`macro-notile-${amount}-${hue}`) changeait d'une finition à l'autre, et les anciens matériaux étaient libérés avant le premier rendu des nouveaux : three recompilait le shader à chaque fois. | Clé fixe (`macro-notile`) : les quantités étaient déjà des uniformes propres à chaque matériau. Les anciens matériaux ne sont libérés qu'après le premier rendu des nouveaux, de sorte que le programme partagé reste compilé. Les finitions brossées (anisotropie) gardent un programme à elles. |
+| Les cartes procédurales de la face étaient recalculées à chaque création des matériaux. | Cache des cartes des huit dernières finitions (`proceduralSurface`). Chaque création reçoit ses propres textures, qui peuvent être libérées séparément. |
+
+**Profil Chromium** (acier → zinc, première fois) : `getProgramInfoLog` et `resultGeometry` ont disparu. Il reste le calcul des cartes procédurales d'une finition jamais affichée et le recalcul des coordonnées pour la tuile du zinc.
+
+| Changement de finition, du clic à la 2ᵉ image | Avant | Après |
+|---|---:|---:|
+| Chromium | 335 à 384 ms | 117 à 135 ms ; **35 ms** pour une finition déjà affichée |
+| WebKitGTK (MiniBrowser), avant/après en alternance, 3 passes chacun | 273 à 370 ms | 177 à 241 ms ; **49 à 65 ms** pour une finition déjà affichée |
+| Binaire natif reconstruit, 3 passes | 350 à 433 ms | 161 à 225 ms ; **54 à 72 ms** pour une finition déjà affichée |
+
+**Vérifications :**
+
+- **Zoom métal (alternance avant/après dans WebKitGTK) :** 49,1 / 45,9 / 57,3 images/s avant, 59,2 / 47,7 / 57,7 après. Aucune régression. L'écart d'une passe à l'autre vient du poste : le 10 novembre, juste après un redémarrage, la charge était de 4,7 à 7,8 et le GPU à 38 % sans la sonde.
+- **Rendu identique :** le zinc atteint par changement de finition est identique entre l'ancienne et la nouvelle version (écart moyen 0,0 par canal sur la vue de face). Le Corten revient correctement après acier → zinc → Corten en natif.
+- **Tests :** 587 tests frontend réussis, plus un test ajouté dans `tests/metalRendering.test.mjs` : clé de programme partagée, uniformes propres à chaque matériau, cartes réutilisées dans de nouvelles textures. `tsc`, `lint`, `format:check` et `check:services` réussis ; bundle 1 866,6 KiB.
+- **Binaire :** reconstruit le 10 novembre, SHA-256 `e67e20a86f053153f02d0a925a97ece71dcfcfd99c10bf5bf7754e811dbd5a03`.
+
+**Reste possible :** pour une finition jamais affichée, les cartes procédurales (environ 100 ms sur le fil principal) pourraient être calculées en basse résolution en attendant les scans, ou dans le worker des scans. Non fait : leur rôle de rendu de secours, quand les scans manquent, demande la pleine résolution.
 
 Les notifications « Process crashed: chromium » visibles en haut de la capture viennent de l'arrêt des fenêtres Chromium de mesure, pas de l'application.
