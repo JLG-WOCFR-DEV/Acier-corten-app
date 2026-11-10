@@ -1,12 +1,11 @@
-"""Parametric motif families: square lattice, diamonds, honeycomb and eight-pointed stars.
+"""Parametric motif families: diamond lattice, honeycomb and moucharabieh stars.
 
-Every bound comes from the analysis thresholds (`geometry.analysis_rules`): the workshop profile
-measurement, otherwise k × thickness, otherwise the provisional default. A setting outside its
-bounds is refused before generation, never clipped or repaired. The same parameters give the
-same polygons, hence the same SVG bytes and SHA-256.
-
-`desktop/src/parametricMotifs.ts` mirrors the bounds and the layout for the live preview;
-`desktop/tests/parametricMotifs.fixture.py` records this module's results for its tests.
+Every bound comes from the analysis thresholds (`geometry.analysis_rules`) that a new project
+applies: the workshop profile measurement, otherwise k × thickness, otherwise the provisional
+default. A setting outside its bounds is refused before generation, never clipped or repaired.
+Only whole cells are cut, centred inside the border: no cell is clipped by the margin, so the
+edge never holds a tip or a thin slit. The same parameters give the same polygons, hence the
+same SVG bytes and SHA-256.
 """
 import math
 
@@ -14,9 +13,7 @@ from .model import InputError, Settings
 
 GENERATOR_VERSION = 1
 GENERATOR = 'oxypanel.parametric_motifs'
-FAMILIES = ('treillis', 'losanges', 'nid-abeille', 'moucharabieh')
-# Vertical over horizontal diagonal of a diamond cell.
-RHOMBUS_ASPECT = 1.5
+FAMILIES = ('treillis', 'nid-abeille', 'moucharabieh')
 # Above each threshold: a bridge exactly at the threshold erodes to nothing in the analysis.
 TRACE_MARGIN_MM = 0.5
 OPENING_MIN_MM = 20.0
@@ -28,10 +25,19 @@ SIZE_MIN_MM = 200.0
 THICKNESS_RANGE = (1.0, 12.0)
 CELL_MAX_MM = 400.0
 KEYS = ('width_mm', 'height_mm', 'border_mm', 'cell_mm', 'bridge_mm')
+# Parameters that only make sense for one family.
+EXTRA_KEYS = {'treillis': ('aspect',), 'nid-abeille': ('orientation',), 'moucharabieh': ()}
+ASPECT_RANGE = (1.0, 2.5)
+ORIENTATIONS = ('pointe', 'plat')
 # Default open area of the whole panel, border included: a privacy screen (study of 26 October 2026).
 DEFAULT_OPEN_PERCENT = 35.0
-DEFAULT_CELLS = {'treillis': 100.0, 'losanges': 110.0, 'nid-abeille': 90.0, 'moucharabieh': 120.0}
+DEFAULT_CELLS = {'treillis': 110.0, 'nid-abeille': 90.0, 'moucharabieh': 120.0}
+DEFAULT_EXTRAS = {'treillis': {'aspect': 1.5}, 'nid-abeille': {'orientation': 'pointe'}, 'moucharabieh': {}}
 DEFAULT_BORDER_MM = 45.0
+DEFAULT_DENSITY = 7850
+# Defaults search: open area first lowered, then border widened, until the indicators hold.
+DEFAULT_TARGETS = (35.0, 30.0, 25.0, 20.0)
+DEFAULT_BORDERS = (45, 60, 75, 90, 105, 120)
 
 
 def thresholds(rules):
@@ -58,14 +64,20 @@ def thresholds(rules):
 
 
 def rules_for(thickness_mm, workshop=None):
+    """Thresholds at this thickness. Without `workshop`, the profile a new project starts with."""
     from .geometry import analysis_rules
+    if workshop is None:
+        from .workshop_profile import default_profile, describe
+        workshop = describe(default_profile())['profile']
+    if isinstance(thickness_mm, bool) or not isinstance(thickness_mm, (int, float)) or not math.isfinite(thickness_mm) \
+            or thickness_mm <= 0:
+        raise InputError('Épaisseur : nombre positif requis', code='schema')
     return thresholds(analysis_rules(Settings(thickness_mm=thickness_mm), workshop=workshop))
 
 
 def _family(value):
     if value not in FAMILIES:
-        raise InputError('Famille paramétrique inconnue : treillis, losanges, nid-abeille ou moucharabieh',
-                         code='schema')
+        raise InputError('Famille paramétrique inconnue : treillis, nid-abeille ou moucharabieh', code='schema')
     return value
 
 
@@ -74,22 +86,41 @@ def corner_radius(limits):
     return max(2.0, limits['hole_mm'] / 2 + TRACE_MARGIN_MM)
 
 
-def _cell_shape(family, cell):
+def _aspect(values):
+    return float(values.get('aspect', 1.5))
+
+
+def _transposed(family, values):
+    """A flat-topped honeycomb is the pointed one turned a quarter: same cells, axes swapped."""
+    return family == 'nid-abeille' and values.get('orientation') == 'plat'
+
+
+def _cell_shape(family, values, cell=None):
     """Width, height and row step of one cell; staggered rows hold one cell fewer."""
-    if family == 'losanges':
-        return cell, RHOMBUS_ASPECT * cell, RHOMBUS_ASPECT * cell / 2, True
+    cell = values['cell_mm'] if cell is None else cell
+    if family == 'treillis':
+        aspect = _aspect(values)
+        return cell, aspect * cell, aspect * cell / 2, True
     if family == 'nid-abeille':
         return cell, 2 * cell / math.sqrt(3), cell * math.sqrt(3) / 2, True
     return cell, cell, cell, False
 
 
-def centers(family, width, height, border, cell):
+def _frame(family, values):
+    """Width and height in the generator's frame (pointed honeycomb), before any transposition."""
+    width, height = values['width_mm'], values['height_mm']
+    return (height, width) if _transposed(family, values) else (width, height)
+
+
+def centers(family, values, cell=None):
     """Opening centres: whole cells inside the border, centred. The bridge never changes them."""
-    cw, ch, dy, staggered = _cell_shape(family, cell)
+    cw, ch, dy, staggered = _cell_shape(family, values, cell)
+    width, height = _frame(family, values)
+    border = values['border_mm']
     fw, fh = width - 2 * border, height - 2 * border
     columns = math.floor(fw / cw + 1e-9)
     rows = math.floor((fh - ch) / dy + 1e-9) + 1 if fh >= ch - 1e-9 else 0
-    if columns < 1 or rows < 1:
+    if columns < 1 or rows < 1 or (staggered and columns < 2 and rows > 1):
         return []
     x0 = (width - columns * cw) / 2 + cw / 2
     y0 = (height - ((rows - 1) * dy + ch)) / 2 + ch / 2
@@ -98,41 +129,54 @@ def centers(family, width, height, border, cell):
         odd = staggered and j % 2 == 1
         for i in range(columns - 1 if odd else columns):
             found.append((x0 + (cw / 2 if odd else 0) + i * cw, y0 + j * dy))
+    if _transposed(family, values):
+        found = sorted((y, x) for x, y in found)
     return found
 
 
-def _rhombus_inradius(cell):
-    return RHOMBUS_ASPECT * cell / (2 * math.sqrt(1 + RHOMBUS_ASPECT ** 2))
+def _count(family, values, cell=None):
+    cw, ch, dy, staggered = _cell_shape(family, values, cell)
+    width, height = _frame(family, values)
+    border = values['border_mm']
+    fw, fh = width - 2 * border, height - 2 * border
+    columns = math.floor(fw / cw + 1e-9)
+    rows = math.floor((fh - ch) / dy + 1e-9) + 1 if fh >= ch - 1e-9 else 0
+    if columns < 1 or rows < 1 or (staggered and columns < 2 and rows > 1):
+        return 0
+    return columns * rows - (rows // 2 if staggered else 0)
 
 
-def opening_size(family, cell, bridge):
+def _rhombus_inradius(cell, aspect):
+    return aspect * cell / (2 * math.sqrt(1 + aspect ** 2))
+
+
+def opening_size(family, values, bridge, cell=None):
     """Narrowest width of an opening, between opposite sides or tips."""
-    if family == 'losanges':
-        return 2 * _rhombus_inradius(cell) - bridge
+    cell = values['cell_mm'] if cell is None else cell
+    if family == 'treillis':
+        return 2 * _rhombus_inradius(cell, _aspect(values)) - bridge
     return cell - bridge
 
 
-def edge_length(family, cell, bridge):
+def edge_length(family, values, bridge, cell=None):
     """Length of the bridge between two neighbouring openings, before rounding."""
-    size = opening_size(family, cell, bridge)
+    size = opening_size(family, values, bridge, cell)
     if family == 'treillis':
-        return size
-    if family == 'losanges':
-        return size / 2 * math.sqrt(1 + RHOMBUS_ASPECT ** 2) / RHOMBUS_ASPECT
+        aspect = _aspect(values)
+        return size / 2 * math.sqrt(1 + aspect ** 2) / aspect
     if family == 'nid-abeille':
         return size / math.sqrt(3)
     return 0.0  # stars face each other tip to tip
 
 
-def _corners(family, cell, bridge):
+def _corners(family, values, bridge, cell=None):
     """Sharp outline of one opening centred at the origin (counter-clockwise) and its rounded vertices."""
-    size = opening_size(family, cell, bridge)
+    cell = values['cell_mm'] if cell is None else cell
+    size = opening_size(family, values, bridge, cell)
     if family == 'treillis':
-        s = size / 2
-        return [(-s, -s), (s, -s), (s, s), (-s, s)], [True] * 4
-    if family == 'losanges':
-        scale = size / (2 * _rhombus_inradius(cell))
-        a, b = scale * cell / 2, scale * RHOMBUS_ASPECT * cell / 2
+        aspect = _aspect(values)
+        scale = size / (2 * _rhombus_inradius(cell, aspect))
+        a, b = scale * cell / 2, scale * aspect * cell / 2
         return [(0.0, -b), (a, 0.0), (0.0, b), (-a, 0.0)], [True] * 4
     if family == 'nid-abeille':
         radius = size / math.sqrt(3)
@@ -146,9 +190,9 @@ def _corners(family, cell, bridge):
     return points, [i % 2 == 0 for i in range(16)]
 
 
-def opening(family, cell, bridge, radius):
-    """One opening centred at the origin, its convex corners rounded by `radius`."""
-    points, convex = _corners(family, cell, bridge)
+def opening(family, values, bridge, radius, cell=None):
+    """One opening centred at the origin, counter-clockwise, its convex corners rounded by `radius`."""
+    points, convex = _corners(family, values, bridge, cell)
     out = []
     count = len(points)
     for index, (vx, vy) in enumerate(points):
@@ -173,6 +217,8 @@ def opening(family, cell, bridge, radius):
         for step in range(steps + 1):
             phi = start + sweep * step / steps
             out.append((cx + radius * math.cos(phi), cy + radius * math.sin(phi)))
+    if _transposed(family, values):
+        out = [(y, x) for x, y in reversed(out)]
     return out
 
 
@@ -184,27 +230,29 @@ def polygon_perimeter(points):
     return sum(math.hypot(x1 - x0, y1 - y0) for (x0, y0), (x1, y1) in zip(points, points[1:] + points[:1]))
 
 
-def _cell_area(family, cell):
-    if family == 'losanges':
-        return RHOMBUS_ASPECT * cell * cell / 2
+def _cell_area(family, values, cell=None):
+    cell = values['cell_mm'] if cell is None else cell
+    if family == 'treillis':
+        return _aspect(values) * cell * cell / 2
     if family == 'nid-abeille':
         return math.sqrt(3) / 2 * cell * cell
     return cell * cell
 
 
-def open_percent(family, width, height, border, cell, bridge, limits):
-    count = len(centers(family, width, height, border, cell))
-    if count == 0 or opening_size(family, cell, bridge) <= 0:
+def open_percent(family, values, bridge, limits, cell=None):
+    count = _count(family, values, cell)
+    if count == 0 or opening_size(family, values, bridge, cell) <= 0:
         return 0.0
-    area = polygon_area(opening(family, cell, bridge, corner_radius(limits)))
-    return 100 * count * area / (width * height)
+    area = polygon_area(opening(family, values, bridge, corner_radius(limits), cell))
+    return 100 * count * area / (values['width_mm'] * values['height_mm'])
 
 
-def cut_density(family, cell, bridge, limits):
+def cut_density(family, values, bridge, limits, cell=None):
     """Cut length per area of the lattice, m/m², from one cell."""
-    if opening_size(family, cell, bridge) <= 0:
+    if opening_size(family, values, bridge, cell) <= 0:
         return 0.0
-    return 1000 * polygon_perimeter(opening(family, cell, bridge, corner_radius(limits))) / _cell_area(family, cell)
+    perimeter = polygon_perimeter(opening(family, values, bridge, corner_radius(limits), cell))
+    return 1000 * perimeter / _cell_area(family, values, cell)
 
 
 def _least(predicate, low, high, iterations=60):
@@ -231,7 +279,7 @@ def _size_max(limits, other, index):
     """Largest width (index 0) or height (index 1) that fits a sheet with the other dimension."""
     fits = [pair[index] for sheet in _sheet_usable(limits) for pair in (sheet, sheet[::-1])
             if pair[1 - index] >= other - 1e-9]
-    return max(fits) if fits else max(max(sheet) for sheet in _sheet_usable(limits))
+    return max(fits) if fits else 0.0
 
 
 def _opening_min(limits):
@@ -239,25 +287,25 @@ def _opening_min(limits):
     return max(OPENING_MIN_MM, 3 * limits['hole_mm'], 5 * corner_radius(limits))
 
 
-def _bridge_high(family, cell, limits):
-    return opening_size(family, cell, 0) - _opening_min(limits)
+def _bridge_high(family, values, limits, cell=None):
+    return opening_size(family, values, 0, cell) - _opening_min(limits)
 
 
-def _bridge_low(family, values, limits):
+def _bridge_low(family, values, limits, cell=None):
     """Narrowest bridge allowed for this cell, with the rule that governs it; past the
     widest bridge when no bridge respects every rule."""
-    cell = values['cell_mm']
     base = limits['bridge_mm'] + TRACE_MARGIN_MM
-    high = _bridge_high(family, cell, limits)
+    high = _bridge_high(family, values, limits, cell)
     found = [(base, 'bridge')]
     # A bridge longer than the long-bridge length needs the long-bridge width.
     long_low = limits['long_bridge_mm'] + TRACE_MARGIN_MM
-    shorter = _least(lambda w: edge_length(family, cell, w) <= limits['long_length_mm'], base, max(base, long_low))
+    shorter = _least(lambda w: edge_length(family, values, w, cell) <= limits['long_length_mm'],
+                     base, max(base, long_low))
     found.append((long_low if shorter is None else shorter, 'long_bridge'))
     density = limits['cut_density_m_per_m2'] / CUT_DENSITY_SAFETY
-    shape = (family, values['width_mm'], values['height_mm'], values['border_mm'], cell)
-    for rule, holds in (('cut_density', lambda w: cut_density(family, cell, w, limits) <= density),
-                        ('open_area', lambda w: open_percent(*shape, w, limits) <= limits['max_open_percent'])):
+    for rule, holds in (('cut_density', lambda w: cut_density(family, values, w, limits, cell) <= density),
+                        ('open_area', lambda w: open_percent(family, values, w, limits, cell)
+                         <= limits['max_open_percent'])):
         if high < base:
             break
         least = _least(holds, base, high)
@@ -266,15 +314,16 @@ def _bridge_low(family, values, limits):
 
 
 def _cell_high(family, values):
-    cw, ch, _, _ = _cell_shape(family, 1.0)
-    room = min((values['width_mm'] - 2 * values['border_mm']) / cw, (values['height_mm'] - 2 * values['border_mm']) / ch)
+    cw, ch, _, _ = _cell_shape(family, values, 1.0)
+    width, height = _frame(family, values)
+    room = min((width - 2 * values['border_mm']) / cw, (height - 2 * values['border_mm']) / ch)
     return min(CELL_MAX_MM, room / 2)
 
 
 def bounds(family, values, limits):
-    """Interval of each parameter with the others fixed, and the rule that sets each end.
+    """Interval of each numeric parameter with the others fixed, and the rule that sets each end.
 
-    `values` holds every key of KEYS. An interval may be empty (low > high): no value of
+    `values` holds every key of the family. An interval may be empty (min > max): no value of
     that parameter respects the rules with the others."""
     family = _family(family)
     width, height = values['width_mm'], values['height_mm']
@@ -284,29 +333,34 @@ def bounds(family, values, limits):
         'border_mm': [limits['border_mm'] + TRACE_MARGIN_MM, min(width, height) / 4, 'border', 'size'],
     }
     low, rule = _bridge_low(family, values, limits)
-    out['bridge_mm'] = [low, _bridge_high(family, values['cell_mm'], limits), rule, 'opening']
+    out['bridge_mm'] = [low, _bridge_high(family, values, limits), rule, 'opening']
 
     def feasible(cell):
-        trial = {**values, 'cell_mm': cell}
-        return (_bridge_low(family, trial, limits)[0] <= _bridge_high(family, cell, limits)
-                and len(centers(family, width, height, values['border_mm'], cell)) <= MAX_OPENINGS)
+        return (_bridge_low(family, values, limits, cell)[0] <= _bridge_high(family, values, limits, cell)
+                and _count(family, values, cell) <= MAX_OPENINGS)
 
     high = _cell_high(family, values)
     cell_low = _least(feasible, 1.0, high) if high > 1 else None
     cell_low = high + 1 if cell_low is None else cell_low
-    # Below the bridge's own minimum, the cell is set by the opening and bridge widths.
     out['cell_mm'] = [cell_low, high, 'cell', 'panel']
+    if family == 'treillis':
+        out['aspect'] = [ASPECT_RANGE[0], ASPECT_RANGE[1], 'aspect', 'aspect']
     return {key: {'min': row[0], 'max': row[1], 'min_rule': row[2], 'max_rule': row[3]} for key, row in out.items()}
 
 
 MESSAGES = {
-    'bridge': 'pont minimal', 'long_bridge': 'pont long', 'cut_density': 'densité de coupe',
-    'open_area': 'ajour maximal', 'opening': 'ouverture minimale', 'border': 'bordure minimale',
-    'size': 'dimension minimale', 'sheet_format': 'format de tôle', 'cell': 'pont et ouverture',
-    'panel': 'deux cellules au moins', 'thickness': 'épaisseurs du profil',
+    'bridge': 'pont minimal de découpe', 'long_bridge': 'pont long, à élargir',
+    'cut_density': 'densité de coupe', 'open_area': 'ajour maximal de 50 %', 'opening': 'ouverture minimale',
+    'border': 'bord minimal de découpe', 'size': 'dimension minimale', 'sheet_format': 'format de tôle',
+    'cell': 'maille trop petite pour le pont et l’ouverture', 'panel': 'deux mailles au moins dans le panneau',
+    'thickness': 'épaisseurs du profil', 'aspect': 'élancement des losanges',
 }
-LABELS = {'width_mm': 'largeur', 'height_mm': 'hauteur', 'border_mm': 'bordure', 'cell_mm': 'cellule',
-          'bridge_mm': 'pont'}
+LABELS = {'width_mm': 'largeur', 'height_mm': 'hauteur', 'border_mm': 'marge de bord', 'cell_mm': 'taille de maille',
+          'bridge_mm': 'largeur de pont', 'aspect': 'élancement'}
+
+
+def _decimal(value):
+    return f'{value:.1f}'.replace('.', ',')
 
 
 def violations(family, values, limits):
@@ -315,32 +369,83 @@ def violations(family, values, limits):
     thickness = limits['thickness_mm']
     allowed = limits['thicknesses'] or THICKNESS_RANGE
     if not allowed[0] <= thickness <= allowed[1]:
-        found.append({'parameter': 'thickness_mm', 'rule': 'thickness', 'limit_mm': allowed,
+        found.append({'parameter': 'thickness_mm', 'rule': 'thickness', 'limit': list(allowed),
                       'message': f'Épaisseur hors de {allowed[0]:g} à {allowed[1]:g} mm'})
     for key, row in bounds(family, values, limits).items():
         value = values[key]
+        unit = '' if key == 'aspect' else ' mm'
+        if row['min'] > row['max'] + 1e-9:
+            found.append({'parameter': key, 'rule': row['min_rule'], 'limit': row['min'],
+                          'message': f'{LABELS[key].capitalize()} : aucune valeur possible avec les autres '
+                                     f'réglages ({MESSAGES[row["min_rule"]]})'})
+            continue
         for end, outside in (('min', value < row['min'] - 1e-9), ('max', value > row['max'] + 1e-9)):
             if outside:
                 rule = row[end + '_rule']
-                found.append({'parameter': key, 'rule': rule, 'limit_mm': row[end],
-                              'message': f'{LABELS[key].capitalize()} {"≥" if end == "min" else "≤"} '
-                                         f'{row[end]:.1f} mm ({MESSAGES[rule]})'.replace('.', ',')})
+                found.append({'parameter': key, 'rule': rule, 'limit': row[end],
+                              'message': f'{LABELS[key].capitalize()} {"au moins" if end == "min" else "au plus"} '
+                                         f'{_decimal(row[end])}{unit} ({MESSAGES[rule]})'})
     return found
 
 
 def _number(value, key):
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-        raise InputError(f'{key} : nombre fini requis', code='schema')
+        raise InputError(f'{LABELS.get(key, key).capitalize()} : nombre fini requis', code='schema')
     return int(value) if float(value).is_integer() else float(value)
 
 
-def normalize(family, parameters, limits):
-    """Validated parameters of a family; refuses a setting that breaks a rule, with every reason."""
+def keys(family):
+    return KEYS + EXTRA_KEYS[_family(family)]
+
+
+def _values(family, parameters):
+    """Typed parameters of a family, without any rule check."""
     family = _family(family)
-    if not isinstance(parameters, dict) or set(parameters) != set(KEYS):
-        raise InputError('Paramètres du motif : ' + ', '.join(KEYS) + ' requis', code='schema')
-    values = {key: _number(parameters[key], key) for key in KEYS}
-    found = violations(family, values, limits)
+    expected = keys(family)
+    if not isinstance(parameters, dict) or set(parameters) != set(expected):
+        raise InputError('Paramètres du motif : ' + ', '.join(expected) + ' requis', code='schema')
+    values = {key: _number(parameters[key], key) for key in expected if key != 'orientation'}
+    if 'orientation' in expected:
+        if parameters['orientation'] not in ORIENTATIONS:
+            raise InputError('Orientation : pointe ou plat', code='schema')
+        values['orientation'] = parameters['orientation']
+    for key in KEYS:
+        if values[key] <= 0:
+            raise InputError(f'{LABELS[key].capitalize()} : valeur positive requise', code='parametric_bounds')
+    return values
+
+
+INDICATOR_ADVICE = {
+    'WIND_YIELD': 'élargissez la marge de bord ou le pont, réduisez la maille ou la largeur',
+    'OPEN_AREA': 'élargissez le pont',
+    'CUT_DENSITY': 'agrandissez la maille ou élargissez le pont',
+}
+
+
+def indicator_violations(family, values, limits, density_kg_m3=DEFAULT_DENSITY):
+    """Constats des indicateurs de tenue (vent, planéité, manutention) que l'analyse ferait sur ce
+    panneau, avec la matière et la pose d'un nouveau projet : le même calcul, pas une estimation."""
+    from .flatness import flatness
+    from .projects import default_material
+    settings = Settings(thickness_mm=limits['thickness_mm'], panel_width_mm=values['width_mm'],
+                        panel_height_mm=values['height_mm'], density_kg_m3=density_kg_m3)
+    _, findings = flatness(geometry(family, values, limits), settings, thin_metal_mm=limits['bridge_mm'],
+                           material=default_material(limits['thickness_mm'], density_kg_m3))
+    return [{'parameter': None, 'rule': row['code'], 'limit': None,
+             'message': row['message'].rstrip('.') + (f' : {INDICATOR_ADVICE[row["code"]]}'
+                                                      if row['code'] in INDICATOR_ADVICE else '')}
+            for row in findings]
+
+
+def all_violations(family, values, limits, density_kg_m3=DEFAULT_DENSITY):
+    """Bounds first; the indicators only run on a setting that holds them."""
+    return violations(family, values, limits) or indicator_violations(family, values, limits, density_kg_m3)
+
+
+def normalize(family, parameters, limits, density_kg_m3=DEFAULT_DENSITY):
+    """Validated parameters of a family; refuses a setting that breaks a rule, with every reason."""
+    values = _values(family, parameters)
+    found = all_violations(family, values, limits, density_kg_m3)
     if found:
         raise InputError('Réglage hors des règles : ' + ' ; '.join(row['message'] for row in found) + '.',
                          code='parametric_bounds')
@@ -353,38 +458,60 @@ def bridge_for_open(family, values, target_percent, limits):
     low, high = row['min'], row['max']
     if low > high:
         return low
-    shape = (family, values['width_mm'], values['height_mm'], values['border_mm'], values['cell_mm'])
-    if open_percent(*shape, low, limits) <= target_percent:
+    if open_percent(family, values, low, limits) <= target_percent:
         return low
-    if open_percent(*shape, high, limits) >= target_percent:
+    if open_percent(family, values, high, limits) >= target_percent:
         return high
-    return _least(lambda w: open_percent(*shape, w, limits) <= target_percent, low, high)
+    return _least(lambda w: open_percent(family, values, w, limits) <= target_percent, low, high)
 
 
-def defaults(family, thickness_mm, workshop=None):
-    """Default parameters at this thickness: a 35 % open panel, never below the rules.
+_DEFAULTS_CACHE = {}
 
-    Under 2.5 mm the panel is 500 × 1 000 mm: at 900 mm between posts, an open 1.5 mm
-    sheet would stay bent under the provisional wind."""
-    family = _family(family)
-    limits = rules_for(thickness_mm, workshop)
-    width, height = (500, 1000) if thickness_mm < 2.5 else (900, 1800)
-    values = {'width_mm': width, 'height_mm': height, 'border_mm': DEFAULT_BORDER_MM,
-              'cell_mm': DEFAULT_CELLS[family], 'bridge_mm': 0}
+
+def _first_values(family, limits, width, height, border, target):
+    values = {'width_mm': width, 'height_mm': height, 'border_mm': border,
+              'cell_mm': DEFAULT_CELLS[family], 'bridge_mm': 0, **DEFAULT_EXTRAS[family]}
     cell = bounds(family, values, limits)['cell_mm']
     values['cell_mm'] = max(values['cell_mm'], math.ceil(cell['min'] * 2) / 2)
-    bridge = bridge_for_open(family, values, DEFAULT_OPEN_PERCENT, limits)
+    bridge = bridge_for_open(family, values, target, limits)
     values['bridge_mm'] = math.ceil(bridge * 2) / 2
-    return values
+    return {key: (int(v) if isinstance(v, float) and v.is_integer() else v) for key, v in values.items()}
+
+
+def defaults(family, thickness_mm, workshop=None, width_mm=None, height_mm=None, density_kg_m3=DEFAULT_DENSITY):
+    """Default parameters at this thickness: the most open panel up to 35 % that the analysis
+    would pass without any finding, border widened when the wind asks for it.
+
+    The panel is 900 × 1 800 mm unless another size is given; under 2.5 mm it is 500 × 1 000 mm:
+    at 900 mm between posts, an open 1.5 mm sheet would stay bent under the provisional wind.
+    Refuses, with the reasons of the last attempt, a size and thickness that no default holds."""
+    family = _family(family)
+    limits = rules_for(thickness_mm, workshop)
+    small = thickness_mm < 2.5
+    width = width_mm if width_mm is not None else (500 if small else 900)
+    height = height_mm if height_mm is not None else (1000 if small else 1800)
+    key = (family, repr(limits), width, height, density_kg_m3)
+    if key in _DEFAULTS_CACHE:
+        return dict(_DEFAULTS_CACHE[key])
+    floor = math.ceil(limits['border_mm'] + TRACE_MARGIN_MM)
+    found = []
+    for target in DEFAULT_TARGETS:
+        for border in sorted({max(floor, b) for b in DEFAULT_BORDERS}):
+            values = _first_values(family, limits, width, height, border, target)
+            found = all_violations(family, values, limits, density_kg_m3)
+            if not found:
+                _DEFAULTS_CACHE[key] = values
+                return dict(values)
+    raise InputError('Aucun réglage par défaut ne tient les règles à ce format : '
+                     + ' ; '.join(row['message'] for row in found) + '.', code='parametric_bounds')
 
 
 def geometry(family, values, limits):
     """Plate with its openings; `values` must come from normalize."""
     from shapely.geometry import Polygon
     width, height = values['width_mm'], values['height_mm']
-    shape = opening(family, values['cell_mm'], values['bridge_mm'], corner_radius(limits))
-    holes = [[(x + px, y + py) for px, py in shape]
-             for x, y in centers(family, width, height, values['border_mm'], values['cell_mm'])]
+    shape = opening(family, values, values['bridge_mm'], corner_radius(limits))
+    holes = [[(x + px, y + py) for px, py in shape] for x, y in centers(family, values)]
     plate = Polygon([(0, 0), (0, height), (width, height), (width, 0)], holes=holes)
     if not plate.is_valid:
         raise InputError('Motif paramétrique invalide', code='parametric_bounds')
@@ -401,19 +528,39 @@ def svg_text(family, values, limits):
                          values['width_mm'], values['height_mm'])
 
 
-def generate(family, parameters, thickness_mm, workshop=None):
+def _summary(family, values, limits):
+    return {'openings': _count(family, values), 'openPercent': open_percent(family, values, values['bridge_mm'], limits)}
+
+
+def generate(family, parameters, thickness_mm, workshop=None, density_kg_m3=DEFAULT_DENSITY):
     """Normalized parameters, thresholds used and SVG source of a parametric motif."""
     from hashlib import sha256
     limits = rules_for(thickness_mm, workshop)
-    values = normalize(family, parameters, limits)
+    values = normalize(family, parameters, limits, density_kg_m3)
     text = svg_text(family, values, limits)
-    shape = (family, values['width_mm'], values['height_mm'], values['border_mm'], values['cell_mm'])
     return {'family': family, 'generator': GENERATOR, 'generatorVersion': GENERATOR_VERSION,
             'thicknessMm': limits['thickness_mm'], 'parameters': values,
             'thresholds': {key: limits[key] for key in ('bridge_mm', 'hole_mm', 'border_mm', 'long_bridge_mm',
                                                         'long_length_mm', 'cut_density_m_per_m2', 'max_open_percent')},
-            'openings': len(centers(*shape)), 'openPercent': open_percent(*shape, values['bridge_mm'], limits),
-            'svg': text, 'sha256': sha256(text.encode()).hexdigest()}
+            **_summary(family, values, limits), 'svg': text, 'sha256': sha256(text.encode()).hexdigest()}
+
+
+def preview(family, parameters, thickness_mm, workshop=None, density_kg_m3=DEFAULT_DENSITY):
+    """What the library shows while the user adjusts a family: bounds, refusals and, when the
+    setting holds, its SVG. `parameters` None gives the defaults at this thickness. Writes nothing."""
+    family = _family(family)
+    limits = rules_for(thickness_mm, workshop)
+    values = defaults(family, thickness_mm, workshop, density_kg_m3=density_kg_m3) if parameters is None \
+        else _values(family, parameters)
+    found = all_violations(family, values, limits, density_kg_m3)
+    out = {'family': family, 'thicknessMm': limits['thickness_mm'], 'parameters': values,
+           'bounds': bounds(family, values, limits), 'violations': found,
+           'thresholds': {key: limits[key] for key in ('bridge_mm', 'hole_mm', 'border_mm', 'long_bridge_mm',
+                                                       'long_length_mm', 'cut_density_m_per_m2', 'max_open_percent')},
+           'svg': None, 'openings': None, 'openPercent': None}
+    if not found:
+        out.update(_summary(family, values, limits), svg=svg_text(family, values, limits))
+    return out
 
 
 def origin(entry, generated):
