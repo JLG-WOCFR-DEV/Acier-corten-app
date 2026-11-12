@@ -1,4 +1,4 @@
-import { StrictMode, useState } from 'react';
+import { StrictMode, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import ImportFramingDialog from '../src/ImportFramingDialog';
 import { framingInput } from '../src/importFraming';
@@ -16,13 +16,39 @@ const gapsTransport: WorkerTransport = {
   cancel: async () => undefined,
   listen: async () => () => undefined,
 };
+// A dense source built here: 57 × 117 = 6 669 circles on 900 × 1 800 mm, the case that made the gesture slow.
+function denseSnapshot() {
+  let circles = '';
+  for (let j = 0; j < 117; j++)
+    for (let i = 0; i < 57; i++)
+      circles += `<circle cx="${((i + 0.5) * 900) / 57}" cy="${((j + 0.5) * 1800) / 117}" r="5"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1800">${circles}</svg>`;
+  const base = fixture.svg_snapshot;
+  return {
+    ...base,
+    original_image: 'data:image/svg+xml;base64,' + btoa(svg),
+    input_metadata: { ...base.input_metadata, width: 900, height: 1800, viewport: [0, 0, 900, 1800] },
+    project: {
+      ...base.project,
+      settings: { ...base.project.settings, panel_width_mm: 900, panel_height_mm: 1800, panels: 1, gap_mm: 0 },
+    },
+  };
+}
 function Fixture() {
   const [open, setOpen] = useState(false),
     [kind, setKind] = useState('svg'),
     [submitted, setSubmitted] = useState(''),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
-  const snapshot = kind === 'gaps' ? fixture.gaps_snapshot : kind === 'svg' ? fixture.svg_snapshot : fixture.snapshot,
+  const dense = useMemo(denseSnapshot, []);
+  const snapshot =
+      kind === 'dense'
+        ? dense
+        : kind === 'gaps'
+          ? fixture.gaps_snapshot
+          : kind === 'svg'
+            ? fixture.svg_snapshot
+            : fixture.snapshot,
     p = snapshot.project;
   return (
     <main style={{ padding: '1.5rem' }}>
@@ -34,6 +60,7 @@ function Fixture() {
           <option value="svg">SVG carré sur plaque verticale</option>
           <option value="raster">Image PNG sur trois panneaux</option>
           <option value="gaps">SVG à découpes proches</option>
+          <option value="dense">SVG dense de 6 669 cercles</option>
         </select>
       </label>
       <label>

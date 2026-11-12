@@ -30,6 +30,7 @@ import {
 import { createMotifGapsSession } from './services/motifGaps';
 import { createNativeWorkerTransport } from './services/nativeWorker';
 import { isNativeDesktop } from './services/desktopService';
+import { canvasSize } from './platesPreview';
 import type { WorkerTransport } from './workerSession';
 import './importFraming.css';
 const PlatesPreview3D = lazy(() => import('./PlatesPreview3D'));
@@ -40,6 +41,46 @@ type Layout = NonNullable<ReturnType<typeof frameLayout>>;
 type GapsTable = MotifGapsTable & { thresholds: GapRules };
 /** Enough to show where the motif is too tight; more would only slow the gesture. */
 const MAX_GAP_MARKERS = 300;
+/** How long the placement must stay still before the exact drawing and the 3D preview are brought up to date. */
+const SETTLE_MS = 200;
+/** Longest side, in pixels, of the bitmap that stands in for an SVG source while it moves. */
+const MAX_STAND_IN_SIDE = 2048;
+
+/**
+ * A bitmap of an SVG source, drawn once. The browser draws every shape of an SVG `<image>` again each time
+ * it moves or changes size, which a dense motif cannot follow; a bitmap only has to be scaled.
+ * `null` until it is ready, for an image source (already a bitmap) and when the source cannot be drawn.
+ */
+function useStandIn(input: Input, side: () => number) {
+  const [standIn, setStandIn] = useState<string | null>(null);
+  useEffect(() => {
+    if (input.kind !== 'svg') return;
+    let cancelled = false;
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = input.image;
+    image
+      .decode()
+      .then(() => {
+        if (cancelled) return;
+        const size = canvasSize(input.width, input.height, Math.min(MAX_STAND_IN_SIDE, Math.max(256, side())));
+        const canvas = document.createElement('canvas');
+        canvas.width = size.width;
+        canvas.height = size.height;
+        canvas.getContext('2d')?.drawImage(image, 0, 0, size.width, size.height);
+        // A data URL rather than an object URL: nothing to release, and no browser resource outside the services.
+        setStandIn(canvas.toDataURL('image/png'));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+      setStandIn(null);
+    };
+    // `side` only reads the size of the preview when the bitmap is drawn.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [input.image, input.kind, input.width, input.height]);
+  return standIn;
+}
 type Gesture = {
   id: number;
   x: number;
@@ -101,6 +142,58 @@ export default function ImportFramingDialog({
   const cut = options.motif === 'cut';
   const placing = options.mode === 'place';
   const motif = options.motif ?? 'metal';
+  // While the placement changes, the plan shows the bitmap and the 3D preview waits: redrawing a dense
+  // source and rebuilding the plates at every step is what made the gesture slow.
+  const standIn = useStandIn(
+    input,
+    () => Math.max(svg.current?.clientWidth ?? 0, svg.current?.clientHeight ?? 0) * (window.devicePixelRatio || 1),
+  );
+  const placementKey = layout
+    ? [
+        layout.x,
+        layout.y,
+        layout.imageWidth,
+        layout.imageHeight,
+        target.panel_width_mm,
+        target.panel_height_mm,
+        target.panels,
+        target.gap_mm,
+        motif,
+      ].join('|')
+    : '';
+  const [settled, setSettled] = useState({ key: placementKey, layout, target, motif });
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () =>
+        setSettled((current) =>
+          current.key === placementKey ? current : { key: placementKey, layout, target, motif },
+        ),
+      SETTLE_MS,
+    );
+    return () => window.clearTimeout(timer);
+    // The key carries every number of the layout and of the plates.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placementKey]);
+  const moving = settled.key !== placementKey && !!standIn;
+  const source = (filter?: string, opacity?: string) =>
+    layout &&
+    [input.image, standIn].map(
+      (href, i) =>
+        href && (
+          <image
+            key={i}
+            href={href}
+            x={layout.x}
+            y={layout.y}
+            width={layout.imageWidth}
+            height={layout.imageHeight}
+            preserveAspectRatio="none"
+            filter={filter}
+            opacity={opacity}
+            display={moving === (i === 1) ? undefined : 'none'}
+          />
+        ),
+    );
   // An image has no geometry before it is vectorised, and the browser preview has no worker.
   const estimable = input.kind === 'svg' && (!!gapsTransport || isNativeDesktop());
   const [gaps, setGaps] = useState<Partial<Record<string, GapsTable>>>({});
@@ -330,26 +423,10 @@ export default function ImportFramingDialog({
                     height={layout.height}
                   >
                     <rect width={layout.width} height={layout.height} fill={cut ? 'white' : 'black'} />
-                    <image
-                      href={input.image}
-                      x={layout.x}
-                      y={layout.y}
-                      width={layout.imageWidth}
-                      height={layout.imageHeight}
-                      preserveAspectRatio="none"
-                      filter={cut === darkIsMetal ? undefined : `url(#${metalFilter})`}
-                    />
+                    {source(cut === darkIsMetal ? undefined : `url(#${metalFilter})`)}
                   </mask>
                 </defs>
-                <image
-                  href={input.image}
-                  x={layout.x}
-                  y={layout.y}
-                  width={layout.imageWidth}
-                  height={layout.imageHeight}
-                  preserveAspectRatio="none"
-                  opacity=".15"
-                />
+                {source(undefined, '.15')}
                 <rect width={layout.width} height={layout.height} className="framing-plate" />
                 <g clipPath={`url(#${clip})`}>
                   <rect
@@ -446,17 +523,17 @@ export default function ImportFramingDialog({
             <Suspense fallback={<div className="plates-preview is-compact" />}>
               <PlatesPreview3D
                 compact
-                config={{ ...target, thickness_mm: thickness }}
+                config={{ ...settled.target, thickness_mm: thickness }}
                 motif={
-                  layout
+                  settled.layout
                     ? {
                         kind: 'composition',
                         href: input.image,
-                        x: layout.x,
-                        y: layout.y,
-                        width: layout.imageWidth,
-                        height: layout.imageHeight,
-                        motif: options.motif ?? 'metal',
+                        x: settled.layout.x,
+                        y: settled.layout.y,
+                        width: settled.layout.imageWidth,
+                        height: settled.layout.imageHeight,
+                        motif: settled.motif,
                         invert: input.invert,
                       }
                     : null
