@@ -334,6 +334,12 @@ def dispatch(request):
             _required_value(request, "options"),
             _required_value(request, "dimensions"),
         )
+    if operation == "motif_gaps":
+        from .motif_gaps import project_table
+
+        return project_table(
+            _required_text(request, "path"), _required_text(request, "motif"), _required_value(request, "reach")
+        )
     if operation == "analyze":
         return projects.analyze_project(_required_text(request, "path"))
     if operation == "calculate":

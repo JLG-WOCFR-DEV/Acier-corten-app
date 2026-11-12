@@ -10,6 +10,7 @@ import { DossierReview } from './dossierReview.ts';
 import { ReviewHistory } from './reviewPeople.ts';
 import { Schema } from 'effect';
 import { ImportPreview } from './importPreview.ts';
+import { MotifGaps } from './framing.ts';
 import { ImportCandidate } from './importCandidate.ts';
 import {
   execution,
@@ -275,6 +276,7 @@ export const ResponseContracts = {
   view_3d: View3D,
   configure: ProjectSnapshot,
   set_import_framing: ProjectSnapshot,
+  motif_gaps: MotifGaps,
   analyze: ProjectSnapshot,
   prepare_import_candidate: ImportCandidate,
   apply_import_candidate: ProjectSnapshot,

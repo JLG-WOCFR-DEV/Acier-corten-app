@@ -1,5 +1,5 @@
 import { Schema } from 'effect';
-import { finite, nonnegative, positive, record, sha256, panel } from './primitives.ts';
+import { finite, natural, nonnegative, nullable, positive, record, sha256, panel } from './primitives.ts';
 import { MIN_PLACE_ZOOM } from '../../importFraming.ts';
 
 const fraction = nonnegative.check(Schema.isLessThanOrEqualTo(1));
@@ -37,3 +37,36 @@ export const FramingReceipt = record({
   margin_fill: Schema.Literals(['void', 'metal']),
   recovery: Schema.Literal('input'),
 });
+/** Gaps of a vector motif in its source units (`motif_gaps.py`): scaled by the framing, never re-measured. */
+const numbers = Schema.Array(finite);
+const indices = Schema.Array(natural);
+const gapsHead = { schema_version: Schema.Literal(1), kind: Schema.Literal('MotifGaps'), source_sha256: sha256 };
+export const MotifGaps = Schema.Union([
+  record({ ...gapsHead, status: Schema.Literal('unavailable'), reason: Schema.Literal('vector_source_required') }),
+  record({
+    ...gapsHead,
+    status: Schema.Literal('available'),
+    motif: Schema.Literals(['metal', 'cut']),
+    source_box: Schema.Tuple([positive, positive]),
+    tolerance: positive,
+    requested_reach: positive,
+    reach: nonnegative,
+    truncated: Schema.Boolean,
+    islands: natural,
+    cutouts: record({
+      count: natural,
+      bounds: numbers,
+      part: indices,
+      width: Schema.Array(nonnegative),
+      outline_gap: nullable(Schema.Array(nonnegative)),
+      outline_point: nullable(numbers),
+    }),
+    pairs: record({
+      count: natural,
+      first: indices,
+      second: indices,
+      gap: Schema.Array(nonnegative),
+      point: numbers,
+    }),
+  }),
+]);

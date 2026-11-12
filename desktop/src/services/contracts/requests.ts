@@ -293,6 +293,7 @@ export const RequestContracts = {
     options: FramingOptions,
     dimensions: FrameDimensions,
   }),
+  motif_gaps: request('motif_gaps', { ...path, motif: Schema.Literals(['metal', 'cut']), reach: positive }),
   analyze: request('analyze', path),
   prepare_import_candidate: request('prepare_import_candidate', {
     ...path,
