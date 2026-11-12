@@ -13,9 +13,10 @@
   background: var(--framing-backdrop);
 }
 /* Without layers (WebKitGTK on this kind of display), each redraw of the dialog also repaints the page
-   behind it. The dot grid of the canvas is the costly part, and it cannot be seen under the backdrop. */
+   behind it: the dot grid of the canvas, the drawing of the project and its 3D view. The canvas is hidden
+   while the dialog is open; the panels around it stay. */
 .app:has(.import-framing-dialog) .canvas-area {
-  background-image: none;
+  visibility: hidden;
 }
 .import-framing-dialog header,
 .import-framing-dialog footer {
