@@ -12,6 +12,11 @@
 .import-framing-dialog::backdrop {
   background: var(--framing-backdrop);
 }
+/* Without layers (WebKitGTK on this kind of display), each redraw of the dialog also repaints the page
+   behind it. The dot grid of the canvas is the costly part, and it cannot be seen under the backdrop. */
+.app:has(.import-framing-dialog) .canvas-area {
+  background-image: none;
+}
 .import-framing-dialog header,
 .import-framing-dialog footer {
   display: flex;

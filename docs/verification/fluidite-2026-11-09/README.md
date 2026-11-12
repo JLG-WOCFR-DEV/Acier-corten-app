@@ -107,4 +107,34 @@ Trois causes, trois corrections :
 
 **Reste possible :** pour une finition jamais affichée, les cartes procédurales (environ 100 ms sur le fil principal) pourraient être calculées en basse résolution en attendant les scans, ou dans le worker des scans. Non fait : leur rôle de rendu de secours, quand les scans manquent, demande la pleine résolution.
 
+## Dialogue « Placer le motif sur la plaque » — 12 novembre
+
+Les mesures du 9 novembre ne couvraient pas ce dialogue. Sur une source SVG dense, déplacer le motif ou changer sa taille y était saccadé.
+
+**Cas mesuré :** SVG de 6 669 cercles (57 × 117) sur une plaque de 900 × 1 800 mm, binaire natif en plein écran sur HDMI-A-2, bibliothèque temporaire. La sonde [`sonde/placement.js`](sonde/placement.js) fait un pas de geste par image : glisser le motif, tirer un coin, puis flèches du clavier. Une image longue dépasse ici 34 ms.
+
+| Geste, 3 passes | Avant (`3f56cd4`) | Après |
+|---|---:|---:|
+| Déplacement | 9,6 à 9,9 images/s, jusqu'à 189 ms par image | **45,1 à 47,8 images/s**, au plus 43 ms |
+| Changement de taille | 9,7 à 9,9 images/s, jusqu'à 184 ms | **44,3 à 46,9 images/s**, au plus 49 ms |
+| Flèches du clavier | 4,5 à 4,6 images/s | 24,6 à 25,9 images/s |
+
+Fichiers bruts : `mesures/placement-natif-avant-*.json` et `mesures/placement-natif-apres-*.json`.
+
+**Causes, établies en masquant les éléments un à un dans le binaire :**
+
+| Cause | Correction |
+|---|---|
+| Le plan dessinait la source deux fois en `<image>` SVG (fond à 15 % et masque de la plaque). WebKit redessine toutes les formes d'une image SVG dès qu'elle bouge ou change de taille. | Pendant que le placement change, le plan affiche un bitmap de la source, dessiné une fois à la taille de l'aperçu. Le dessin exact revient 200 ms après le dernier changement. |
+| L'aperçu 3D reconstruisait les plaques à chaque pas, en décodant de nouveau la source. | L'aperçu 3D attend la même pause de 200 ms. |
+| Sans couches de composition, WebKitGTK repeint aussi la page derrière le dialogue, sur le rectangle englobant tout ce qui a changé. Le fond pointillé de la zone de dessin (`radial-gradient` répété) y coûtait environ 12 ms par image. Donner sa propre couche au dialogue (`will-change`, `translateZ`) ne change rien sur ce poste. | Le fond pointillé est retiré tant que le dialogue est ouvert. Sous le voile, la capture d'écran est identique. |
+
+**Ce qui reste :**
+
+- Une image sur deux dure encore environ 40 ms. La page derrière le dialogue est toujours repeinte : dessin du projet et vue 3D de l'atelier. Mesure faite en les masquant à la main : 80 à 87 images/s et aucune image longue. Les masquer pour de bon changerait ce que l'on voit autour du dialogue ; ce n'est pas fait.
+- À l'arrêt du geste, le retour au dessin exact et la mise à jour de la 3D coûtent une image d'environ 100 ms.
+- Le clavier reste sous 30 images/s : chaque flèche change aussi les champs X et Y, plus loin du plan, ce qui agrandit la zone repeinte.
+
+**Rendu inchangé :** captures du dialogue avant et après dans WebKitGTK (MiniBrowser, page de recette, SVG simple), dans les quatre cadrages et les deux rôles : les huit paires sont identiques au pixel près.
+
 Les notifications « Process crashed: chromium » visibles en haut de la capture viennent de l'arrêt des fenêtres Chromium de mesure, pas de l'application.

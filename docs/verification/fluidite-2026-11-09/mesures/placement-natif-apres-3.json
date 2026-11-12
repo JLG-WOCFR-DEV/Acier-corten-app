@@ -1,0 +1,60 @@
+{
+ "w": 2560,
+ "h": 1440,
+ "dpr": 1,
+ "svg": [
+  608,
+  494
+ ],
+ "images": 4,
+ "idle": {
+  "frames": 60,
+  "fps": 62.2,
+  "p50": 16,
+  "p95": 17,
+  "max": 17,
+  "long": 0,
+  "workP50": 0,
+  "workP95": 0
+ },
+ "move": {
+  "frames": 120,
+  "fps": 47.8,
+  "p50": 16,
+  "p95": 39,
+  "max": 41,
+  "long": 59,
+  "workP50": 0,
+  "workP95": 1
+ },
+ "resize": {
+  "frames": 120,
+  "fps": 46.9,
+  "p50": 26,
+  "p95": 41,
+  "max": 42,
+  "long": 57,
+  "workP50": 0,
+  "workP95": 1
+ },
+ "keys": {
+  "frames": 120,
+  "fps": 25.9,
+  "p50": 38,
+  "p95": 39,
+  "max": 78,
+  "long": 119,
+  "workP50": 0,
+  "workP95": 1
+ },
+ "idleAfter": {
+  "frames": 30,
+  "fps": 62.2,
+  "p50": 16,
+  "p95": 17,
+  "max": 17,
+  "long": 0,
+  "workP50": 0,
+  "workP95": 0
+ }
+}
