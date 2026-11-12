@@ -49,10 +49,12 @@ export const MotifGaps = Schema.Union([
     motif: Schema.Literals(['metal', 'cut']),
     source_box: Schema.Tuple([positive, positive]),
     tolerance: positive,
+    thresholds: record({ bridge_mm: positive, border_mm: positive, hole_mm: positive, provisional: Schema.Boolean }),
     requested_reach: positive,
     reach: nonnegative,
     truncated: Schema.Boolean,
     islands: natural,
+    pieces: natural,
     cutouts: record({
       count: natural,
       bounds: numbers,

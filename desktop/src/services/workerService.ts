@@ -1,6 +1,7 @@
 import { Context, Effect, Layer, ManagedRuntime, Option, Schema, Scope } from 'effect';
 import type { WorkerData, WorkerTransport } from '../workerSession.ts';
 import { decodeWorkerResponse, decodeWorkerPayload, WorkerProgress, WorkerErrorEnvelope } from './workerContracts.ts';
+import { TRANSIENT_READS } from './transientReads.ts';
 import {
   WorkerBusinessError,
   WorkerContractError,
@@ -95,7 +96,7 @@ export function workerLayer(
         });
         // Only this transient, non-persisting read is eligible. No mutation,
         // export, proposal creation or paid request is retried automatically.
-        const response = yield* operation === 'preview_correction' || operation === 'preview_import'
+        const response = yield* TRANSIENT_READS.has(operation)
           ? request.pipe(
               Effect.retry({
                 times: 1,

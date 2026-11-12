@@ -197,11 +197,11 @@ def test_pairs_belong_to_one_metal_piece_and_islands_are_counted():
     left = box(0, 0, 40, 40).difference(unary_union([box(5, 5, 15, 15), box(17, 5, 27, 15)]))
     right = box(41, 0, 80, 40).difference(box(43, 5, 53, 15))
     metal = table(unary_union([left, right]), "metal", reach=30)
-    assert metal["cutouts"]["count"] == 3 and metal["pairs"]["count"] == 1
+    assert metal["cutouts"]["count"] == 3 and metal["pairs"]["count"] == 1 and metal["pieces"] == 2
     assert metal["pairs"]["gap"] == pytest.approx([2])
     assert sorted(metal["cutouts"]["outline_gap"]) == pytest.approx([2, 5, 5])
     cut = table(unary_union([left, right]), "cut", reach=30)
-    assert cut["cutouts"]["count"] == 2 and cut["islands"] == 3
+    assert cut["cutouts"]["count"] == 2 and cut["islands"] == 3 and cut["pieces"] == 4
     assert cut["cutouts"]["outline_gap"] is None
     assert table(Polygon(), "cut", reach=1)["cutouts"]["count"] == 0
 

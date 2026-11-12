@@ -28,7 +28,7 @@ const data = JSON.parse(
   }),
 );
 test('all real framing requests and snapshots survive Effect without loss of identity or transform', async () => {
-  assert.equal(data.records.length, 19);
+  assert.equal(data.records.length, 22);
   for (const { request, response } of data.records) {
     assert.deepEqual(await Effect.runPromise(decodeWorkerPayload(request)), request);
     assert.deepEqual(await Effect.runPromise(decodeWorkerResponse(response, request.operation)), response);

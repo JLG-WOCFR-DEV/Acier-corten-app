@@ -1,5 +1,6 @@
 import type { WorkerDriver } from './workerService.ts';
 import { WorkerBusinessError, WorkerTransportError } from './workerErrors.ts';
+import { TRANSIENT_READS } from './transientReads.ts';
 
 /** One physical request, one user action waiting, one latest preview waiting. */
 export function createScheduledWorkerDriver(driver: WorkerDriver): WorkerDriver {
@@ -84,7 +85,7 @@ export function createScheduledWorkerDriver(driver: WorkerDriver): WorkerDriver 
           reject(cancelled(task));
           return;
         }
-        if (payload.operation === 'preview_correction' || payload.operation === 'preview_import') {
+        if (TRANSIENT_READS.has(String(payload.operation))) {
           if (preview) drop(preview);
           preview = task;
         } else {

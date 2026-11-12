@@ -84,6 +84,11 @@
   fill: var(--plate-gap);
   fill-opacity: 0.85;
 }
+.framing-thin circle {
+  fill: none;
+  pointer-events: none;
+  stroke: var(--danger-text);
+}
 .framing-selection rect {
   stroke: var(--selection);
 }

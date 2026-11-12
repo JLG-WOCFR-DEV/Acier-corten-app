@@ -5,17 +5,24 @@ import { framingInput } from '../src/importFraming';
 import { Effect } from 'effect';
 import { decodeWorkerPayload } from '../src/services/workerContracts';
 import fixture from './importFraming.fixture.json';
+import type { WorkerData, WorkerTransport } from '../src/workerSession';
 import '../src/probe/shadcn.css';
 import '../src/theme/atelier.css';
 import '../src/style.css';
 import '../src/workbench.css';
+// Real tables of the worker, measured with a reach that covers every placement of this page.
+const gapsTransport: WorkerTransport = {
+  request: async (payload) => structuredClone((fixture.motif_gaps as Record<string, WorkerData>)[payload.motif]),
+  cancel: async () => undefined,
+  listen: async () => () => undefined,
+};
 function Fixture() {
   const [open, setOpen] = useState(false),
     [kind, setKind] = useState('svg'),
     [submitted, setSubmitted] = useState(''),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
-  const snapshot = kind === 'svg' ? fixture.svg_snapshot : fixture.snapshot,
+  const snapshot = kind === 'gaps' ? fixture.gaps_snapshot : kind === 'svg' ? fixture.svg_snapshot : fixture.snapshot,
     p = snapshot.project;
   return (
     <main style={{ padding: '1.5rem' }}>
@@ -26,6 +33,7 @@ function Fixture() {
         <select value={kind} disabled={open} onChange={(event) => setKind(event.target.value)}>
           <option value="svg">SVG carré sur plaque verticale</option>
           <option value="raster">Image PNG sur trois panneaux</option>
+          <option value="gaps">SVG à découpes proches</option>
         </select>
       </label>
       <label>
@@ -91,6 +99,7 @@ function Fixture() {
           }}
           busy={busy}
           error={error}
+          gapsTransport={kind === 'gaps' ? gapsTransport : undefined}
           onClose={() => setOpen(false)}
           onApply={async (base, options, dimensions) => {
             const value = await Effect.runPromise(

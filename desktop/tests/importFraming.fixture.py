@@ -76,6 +76,24 @@ with tempfile.TemporaryDirectory(prefix="acier-framing-contracts-") as directory
             dimensions={"panel_width_mm": 900, "panel_height_mm": 1800, "panels": 2, "gap_mm": 30},
         )
         current = call("analyze", path=current["path"])
+    # A motif with close cutouts, for the gap estimate of the placement dialog.
+    tight = base / "tight.svg"
+    tight.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">'
+        + "".join(f'<rect x="{x}" y="20" width="10" height="10"/>' for x in (20, 31, 43.5, 58, 80))
+        + "".join(f'<circle cx="{x}" cy="60" r="6"/>' for x in (30, 44, 62))
+        + '<rect x="120" y="40" width="1.2" height="30"/><rect x="150" y="6" width="20" height="10"/>'
+        + '<polygon points="150,60 156,50 162,60 172,62 162,66 156,80 152,66 140,64"/></svg>'
+    )
+    gaps_snapshot = call(
+        "new_project",
+        path=str(base / "tight"),
+        source=str(tight),
+        settings={"panel_width_mm": 400, "panel_height_mm": 200},
+    )
+    motif_gaps = {
+        motif: call("motif_gaps", path=gaps_snapshot["path"], motif=motif, reach=400) for motif in ("cut", "metal")
+    }
 data = {
     "scope": "real dispatcher and VTracer, temporary projects, no UI or solver",
     "records": records,
@@ -85,6 +103,8 @@ if len(sys.argv) > 1:
     browser = {
         "scope": data["scope"],
         "snapshot": data["snapshot"],
+        "gaps_snapshot": gaps_snapshot,
+        "motif_gaps": motif_gaps,
         "svg_snapshot": next(
             row["response"] for row in records
             if row["request"]["operation"] == "new_project"

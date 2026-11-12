@@ -37,6 +37,9 @@ import {fileURLToPath} from 'node:url';
 // budget 1 850 → 1 865.
 // 3 November, M2: the catalogue goes from 7 finishes to 19 in six materials. metalRendering, which carries it, reaches
 // 21.9 KiB, budget 20 → 23. With the zinc spangle in the worker the total reaches 1 865.7 KiB, budget 1 865 → 1 870.
+// 12 November: the placement dialog estimates close cuts while the motif is placed (motifGaps: applying the
+// worker's gap table to a framing, the wording, the table session). The 5.3 KiB are in the lazy ImportFramingDialog
+// chunk (10.5 → 15.7 KiB); main is unchanged. The total reaches 1 872.0 KiB, budget 1 870 → 1 875.
 const budgets = [
   ['main', 530],
   ['three', 615],
@@ -46,7 +49,7 @@ const budgets = [
   ['Plate3D', 56],
 ];
 const defaultBudget = 120;
-const totalBudget = 1870;
+const totalBudget = 1875;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

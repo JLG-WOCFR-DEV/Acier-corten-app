@@ -6,6 +6,8 @@ export type MotifGapsTable = {
   reach: number;
   truncated: boolean;
   islands: number;
+  /** Metal pieces of the whole motif: more than one means detached metal, which the analysis rejects. */
+  pieces: number;
   cutouts: {
     count: number;
     bounds: readonly number[];
@@ -164,5 +166,69 @@ export function summarizeGaps(estimate: GapEstimate): GapSummary {
     clipped: estimate.clipped,
     tightest_mm: Number.isFinite(tightest) ? tightest : null,
     covered: estimate.covered,
+  };
+}
+
+export type GapRules = { bridge_mm: number; border_mm: number; hole_mm: number; provisional: boolean };
+/** Thresholds assumed before the worker has said which ones the analysis applies. */
+const FIRST_THRESHOLD_MM = 20;
+/** The table is asked for wider than needed, so that shrinking the motif does not ask again at once. */
+const REACH_MARGIN = 4;
+
+/** Reach to ask the worker for now, or null when the table at hand covers this scale or cannot do better. */
+export function reachToRequest(table: (MotifGapsTable & { thresholds: GapRules }) | null, scale: number) {
+  if (!(scale > 0) || !Number.isFinite(scale)) return null;
+  if (!table) return (REACH_MARGIN * FIRST_THRESHOLD_MM) / scale;
+  const needed = neededReach(table.thresholds, scale);
+  return table.reach >= needed || table.truncated ? null : REACH_MARGIN * needed;
+}
+
+export type GapMarker = { x: number; y: number; kind: 'between' | 'border'; gap_mm: number };
+/** The tightest gaps, in mm on the whole composition, narrowest first: what the placement preview draws. */
+export function gapMarkers(estimate: GapEstimate, dimensions: FrameDimensions, limit: number): GapMarker[] {
+  const step = dimensions.panel_width_mm + dimensions.gap_mm;
+  const all: GapMarker[] = [];
+  for (const [kind, rows] of [
+    ['between', estimate.between],
+    ['border', estimate.border],
+  ] as const)
+    for (const row of rows)
+      all.push({ x: row.position_mm[0] + row.panel * step, y: row.position_mm[1], kind, gap_mm: row.gap_mm });
+  return all.sort((a, b) => a.gap_mm - b.gap_mm).slice(0, Math.max(0, limit));
+}
+
+const mm = (value: number) => value.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+const count = (n: number, one: string, many: string) => `${n.toLocaleString('fr-FR')} ${n === 1 ? one : many}`;
+/** What the placement dialog says about an estimate. It never states a verdict: the analysis does. */
+export function gapsReport(summary: GapSummary, rules: GapRules, table: { truncated: boolean; pieces: number }) {
+  const truncated = table.truncated,
+    detached = Math.max(0, table.pieces - 1);
+  const origin = rules.provisional ? 'Seuils provisoires. ' : '';
+  if (!summary.covered)
+    return {
+      tone: 'info' as const,
+      text: truncated
+        ? 'Motif trop réduit pour estimer ses ponts à cette taille.'
+        : 'Estimation des ponts à cette taille en cours…',
+    };
+  const parts = [
+    detached && `${count(detached, 'morceau de métal détaché', 'morceaux de métal détachés')} dans le motif`,
+    summary.between && `${count(summary.between, 'pont', 'ponts')} sous ${mm(rules.bridge_mm)} mm entre découpes`,
+    summary.border && `${count(summary.border, 'découpe', 'découpes')} à moins de ${mm(rules.border_mm)} mm du bord`,
+    summary.small &&
+      `${count(summary.small, 'ouverture plus étroite', 'ouvertures plus étroites')} que ${mm(rules.hole_mm)} mm`,
+  ].filter((part): part is string => !!part);
+  const cut = summary.clipped
+    ? ` ${count(summary.clipped, 'découpe coupée', 'découpes coupées')} par le bord de la plaque.`
+    : '';
+  if (!parts.length)
+    return {
+      tone: 'ok' as const,
+      text: `Estimation : aucun pont sous ${mm(rules.bridge_mm)} mm, aucune découpe à moins de ${mm(rules.border_mm)} mm du bord.${cut} ${origin}L’analyse garde le verdict.`,
+    };
+  const tightest = summary.tightest_mm === null ? '' : ` Le plus fin : ${mm(summary.tightest_mm)} mm.`;
+  return {
+    tone: 'warn' as const,
+    text: `Estimation : ${parts.join(' · ')}.${tightest}${cut} ${origin}L’analyse garde le verdict.`,
   };
 }

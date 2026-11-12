@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState, type PointerEvent } from 'react';
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { ActionIcon, IconButton } from './ActionIcon';
 import Field from './workbench/Field';
 import IssueNotice from './IssueNotice';
@@ -18,12 +18,28 @@ import {
   type FrameDimensions,
   type FramingOptions,
 } from './importFraming';
+import {
+  estimateGaps,
+  gapMarkers,
+  gapsReport,
+  reachToRequest,
+  summarizeGaps,
+  type GapRules,
+  type MotifGapsTable,
+} from './motifGaps';
+import { createMotifGapsSession } from './services/motifGaps';
+import { createNativeWorkerTransport } from './services/nativeWorker';
+import { isNativeDesktop } from './services/desktopService';
+import type { WorkerTransport } from './workerSession';
 import './importFraming.css';
 const PlatesPreview3D = lazy(() => import('./PlatesPreview3D'));
 
 type Input = { width: number; height: number; image: string; invert: boolean; kind?: 'svg' | 'raster' };
 type Base = { path: string; updated_utc: string; source_sha256: string };
 type Layout = NonNullable<ReturnType<typeof frameLayout>>;
+type GapsTable = MotifGapsTable & { thresholds: GapRules };
+/** Enough to show where the motif is too tight; more would only slow the gesture. */
+const MAX_GAP_MARKERS = 300;
 type Gesture = {
   id: number;
   x: number;
@@ -50,6 +66,7 @@ export default function ImportFramingDialog({
   saved,
   busy,
   error,
+  gapsTransport,
   onClose,
   onApply,
 }: {
@@ -60,6 +77,8 @@ export default function ImportFramingDialog({
   saved?: FramingOptions;
   busy: boolean;
   error: string;
+  /** Worker used for the gap estimate; the native one by default, none in the browser preview. */
+  gapsTransport?: WorkerTransport;
   onClose: () => void;
   onApply: (base: Base, options: FramingOptions, dimensions: FrameDimensions) => Promise<boolean>;
 }) {
@@ -81,6 +100,55 @@ export default function ImportFramingDialog({
   const conflict = !!error && parseError(error).code === 'import_framing_conflict';
   const cut = options.motif === 'cut';
   const placing = options.mode === 'place';
+  const motif = options.motif ?? 'metal';
+  // An image has no geometry before it is vectorised, and the browser preview has no worker.
+  const estimable = input.kind === 'svg' && (!!gapsTransport || isNativeDesktop());
+  const [gaps, setGaps] = useState<Partial<Record<string, GapsTable>>>({});
+  const [gapsFailed, setGapsFailed] = useState(false);
+  const gapsSession = useRef<ReturnType<typeof createMotifGapsSession> | null>(null);
+  const asked = useRef<Partial<Record<string, number>>>({});
+  useEffect(() => {
+    if (!estimable) return;
+    const mounted = createMotifGapsSession(gapsTransport ?? createNativeWorkerTransport(), (value, error) => {
+      setGapsFailed(!!error || value?.status !== 'available');
+      if (value?.status === 'available') setGaps((current) => ({ ...current, [value.motif]: value as GapsTable }));
+    });
+    gapsSession.current = mounted;
+    return () => {
+      mounted.dispose();
+      if (gapsSession.current === mounted) gapsSession.current = null;
+      asked.current = {};
+    };
+  }, [estimable, gapsTransport]);
+  const table = gaps[motif] ?? null;
+  const scale = layout?.scale ?? 0;
+  const reach = estimable && !locked ? reachToRequest(table, scale) : null;
+  useEffect(() => {
+    if (reach === null || (asked.current[motif] ?? 0) >= reach) return;
+    // Wait for the gesture to settle: each request reads the whole source again.
+    const timer = window.setTimeout(() => {
+      asked.current[motif] = reach;
+      gapsSession.current?.request({ path: identity.path, source_sha256: identity.source_sha256, motif, reach });
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [reach, motif, identity]);
+  const estimate = useMemo(
+    () => (table && layout ? estimateGaps(table, layout, target, table.thresholds) : null),
+    // The layout is rebuilt at every render; its three numbers are what the estimate depends on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      table,
+      layout?.scale,
+      layout?.x,
+      layout?.y,
+      target.panel_width_mm,
+      target.panel_height_mm,
+      target.panels,
+      target.gap_mm,
+    ],
+  );
+  const report = estimate && table ? gapsReport(summarizeGaps(estimate), table.thresholds, table) : null;
+  const markers = estimate?.covered ? gapMarkers(estimate, target, MAX_GAP_MARKERS) : [];
   const changed =
     base.path !== identity.path ||
     base.source_sha256 !== identity.source_sha256 ||
@@ -307,6 +375,21 @@ export default function ImportFramingDialog({
                   className="framing-outline"
                   strokeWidth={Math.max(layout.width, layout.height) / 300}
                 />
+                {markers.length > 0 && (
+                  <g className="framing-thin" aria-hidden="true">
+                    {markers.map((marker, i) => (
+                      <circle
+                        key={i}
+                        className={marker.kind}
+                        cx={marker.x}
+                        cy={marker.y}
+                        r={handle}
+                        strokeWidth={handle / 3}
+                        strokeDasharray={marker.kind === 'border' ? `${handle / 2} ${handle / 3}` : undefined}
+                      />
+                    ))}
+                  </g>
+                )}
                 {placing && (
                   <g className="framing-selection">
                     <rect
@@ -338,6 +421,15 @@ export default function ImportFramingDialog({
                 {options.mode === 'place'
                   ? 'Le motif est hors de la plaque. Cliquez sur Ajuster.'
                   : 'Complétez les dimensions pour voir le cadrage.'}
+              </p>
+            )}
+            {estimable && layout && (
+              <p className="framing-gaps" role="status" data-tone={report?.tone ?? 'info'}>
+                {report
+                  ? report.text
+                  : gapsFailed
+                    ? 'Estimation des ponts indisponible. L’analyse les contrôlera.'
+                    : 'Estimation des ponts en cours…'}
               </p>
             )}
             {layout && (

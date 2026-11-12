@@ -1,10 +1,10 @@
 {
   "scope": "real dispatcher and VTracer, temporary projects, no UI or solver",
   "snapshot": {
-    "path": "/tmp/acier-framing-contracts-0tkjxftg/alpha",
+    "path": "/tmp/acier-framing-contracts-17sm3qt_/alpha",
     "project": {
       "active_revision": null,
-      "created_utc": "2026-10-16T12:47:34.512431+00:00",
+      "created_utc": "2026-11-12T06:31:54.336970+00:00",
       "dirty": true,
       "history": [],
       "import_origin": {
@@ -51,13 +51,13 @@
         "material": {
           "E_MPa": 210000.0,
           "density_kg_m3": 7850,
-          "name": "Acier élastique générique expérimental",
+          "name": "S355J2W (nuance proposée par défaut, à confirmer avec Oxymax)",
           "poisson": 0.3,
           "qualification": "experimental",
-          "yield_strength_MPa": null,
-          "yield_strength_source": null,
-          "yield_thickness_max_mm": null,
-          "yield_thickness_min_mm": null
+          "yield_strength_MPa": 355.0,
+          "yield_strength_source": "Nuance proposée par défaut, à confirmer avec Oxymax. EN 10025-5:2019, S355J2W, ReH minimale pour t ≤ 16 mm ; valeur normative à confirmer par le certificat matière d’Oxymax",
+          "yield_thickness_max_mm": 16.0,
+          "yield_thickness_min_mm": 0.5
         },
         "mesh": {
           "algorithm": 6,
@@ -87,10 +87,10 @@
           "dossier": 1
         },
         "intent_sequence": 1,
-        "journal_id": "journal-2e184b8fbc894ce8b6fcc24857a630c0",
+        "journal_id": "journal-ddc2eb777e8c41e6958a6f36459687db",
         "kind": "ReviewJournalBinding",
         "schema_version": 1,
-        "transaction_id": "tx-032275e7726c4741b50a06c5aad13e9e"
+        "transaction_id": "tx-a0d3ac327b4e4ea893dd0ea58dc9cbfb"
       },
       "revisions": [],
       "schema_version": 1,
@@ -111,16 +111,16 @@
         "path": "sources/original.png",
         "sha256": "9885fccccd9c7d3007edfdc2a24219236192df9434f39a83175627a88d308053"
       },
-      "updated_utc": "2026-10-16T12:47:34.515787+00:00"
+      "updated_utc": "2026-11-12T06:31:54.340237+00:00"
     },
     "panels": [],
     "runs": [],
     "variant_studies": [],
     "recipe": null,
     "pending_save": null,
-    "settings_base_sha256": "3eb9e70805bca7844666ed7a94fdea4872397de53f48b8ec73d7590c5e60e890",
+    "settings_base_sha256": "95dc4e33c01cdd150ac244c515ed74f7ff5c54dac54881bd9f6b65536acf5d01",
     "settings_drafts": [],
-    "journal_context_sha256": "c30442da37f99e560edfbb36264af84f3cc4529b7f53c1c71ad72f6e78d1eb90",
+    "journal_context_sha256": "865d283d0c005eb775ba072061548b3a647ca87a4b6b562dbdd60133945033df",
     "pending_command": null,
     "journal_recovery": null,
     "cutting_review": {
@@ -149,9 +149,9 @@
         ],
         "journal": {
           "state": "current",
-          "journal_id": "journal-2e184b8fbc894ce8b6fcc24857a630c0",
+          "journal_id": "journal-ddc2eb777e8c41e6958a6f36459687db",
           "sequence": 2,
-          "head_sha256": "0a21b03bc935b96bf5c86d72ebcc67e30fb94d5477d3380559e62d6beb2ccda3",
+          "head_sha256": "735f99fe560a7a583ff5304ec3b5dd3af4c580ff45cfd119a3ab59725dc1c066",
           "epochs": {
             "cutting": 1,
             "dossier": 1
@@ -225,9 +225,9 @@
         ],
         "journal": {
           "state": "current",
-          "journal_id": "journal-2e184b8fbc894ce8b6fcc24857a630c0",
+          "journal_id": "journal-ddc2eb777e8c41e6958a6f36459687db",
           "sequence": 2,
-          "head_sha256": "0a21b03bc935b96bf5c86d72ebcc67e30fb94d5477d3380559e62d6beb2ccda3",
+          "head_sha256": "735f99fe560a7a583ff5304ec3b5dd3af4c580ff45cfd119a3ab59725dc1c066",
           "epochs": {
             "cutting": 1,
             "dossier": 1
@@ -267,44 +267,44 @@
     },
     "original_image": "data:image/png;base64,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"
   },
-  "svg_snapshot": {
-    "path": "/tmp/acier-framing-contracts-0tkjxftg/svg",
+  "gaps_snapshot": {
+    "path": "/tmp/acier-framing-contracts-17sm3qt_/tight",
     "project": {
       "active_revision": null,
-      "created_utc": "2026-10-16T12:47:38.261548+00:00",
+      "created_utc": "2026-11-12T06:31:58.949564+00:00",
       "dirty": true,
       "history": [],
       "import_origin": {
         "kind": "ImportOrigin",
         "metadata": {
-          "declared_height": "256px",
-          "declared_width": "256px",
+          "declared_height": null,
+          "declared_width": null,
           "format": "svg",
-          "height": 256.0,
+          "height": 100.0,
           "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
           "physical_size_from_file": null,
           "status": "known",
           "units": "svg_user_unit",
           "viewport": [
-            10.0,
-            10.0,
-            256.0,
-            256.0
+            0.0,
+            0.0,
+            200.0,
+            100.0
           ],
-          "width": 256.0
+          "width": 200.0
         },
         "original": {
-          "bytes": 168,
+          "bytes": 548,
           "path": "sources/original.svg",
           "scope": "project",
-          "sha256": "9e43e499bb15396e3eaca6e1d2f47c496553ccf5b24b7955ce458dded45a170b"
+          "sha256": "591ab61c4d5e24b6d7fbe647ce13d351b4edef8d9246962fc9818c7fcef27333"
         },
         "provenance": {
           "kind": "imported",
-          "reference": "logo.svg"
+          "reference": "tight.svg"
         },
         "schema_version": 1,
-        "sha256": "fd36ae9ca4d3c114bd6aff4f01ae2fe564d6b72531d94dd2ffc67a807feeea30"
+        "sha256": "1e045ce4fa37378da200a735b3d518761fb19d7813a3ae82b225bba759a16c97"
       },
       "kind": "AcierCortenProject",
       "mechanical": {
@@ -321,13 +321,13 @@
         "material": {
           "E_MPa": 210000.0,
           "density_kg_m3": 7850,
-          "name": "Acier élastique générique expérimental",
+          "name": "S355J2W (nuance proposée par défaut, à confirmer avec Oxymax)",
           "poisson": 0.3,
           "qualification": "experimental",
-          "yield_strength_MPa": null,
-          "yield_strength_source": null,
-          "yield_thickness_max_mm": null,
-          "yield_thickness_min_mm": null
+          "yield_strength_MPa": 355.0,
+          "yield_strength_source": "Nuance proposée par défaut, à confirmer avec Oxymax. EN 10025-5:2019, S355J2W, ReH minimale pour t ≤ 16 mm ; valeur normative à confirmer par le certificat matière d’Oxymax",
+          "yield_thickness_max_mm": 16.0,
+          "yield_thickness_min_mm": 0.5
         },
         "mesh": {
           "algorithm": 6,
@@ -346,7 +346,7 @@
         },
         "support": "clamped_perimeter"
       },
-      "name": "logo",
+      "name": "tight",
       "raster": {
         "invert": false,
         "threshold": 128
@@ -357,10 +357,10 @@
           "dossier": 1
         },
         "intent_sequence": 1,
-        "journal_id": "journal-f89376350bfa4dafb25bdb3321d7be79",
+        "journal_id": "journal-1d5804590b8446bf89b31319e69bb9b0",
         "kind": "ReviewJournalBinding",
         "schema_version": 1,
-        "transaction_id": "tx-09818ed0813e442cb1ec20e076b4cca6"
+        "transaction_id": "tx-f99f4fd7c39e4cc185dce3414d5fe8c8"
       },
       "revisions": [],
       "schema_version": 1,
@@ -369,28 +369,28 @@
         "gap_mm": 30,
         "hole_alert_mm": 3,
         "ligament_alert_mm": 8,
-        "panel_height_mm": 1800,
-        "panel_width_mm": 900,
+        "panel_height_mm": 200,
+        "panel_width_mm": 400,
         "panels": 1,
         "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
         "thickness_mm": 3,
         "tolerance_mm": 0.15
       },
       "source": {
-        "original_name": "logo.svg",
+        "original_name": "tight.svg",
         "path": "sources/original.svg",
-        "sha256": "9e43e499bb15396e3eaca6e1d2f47c496553ccf5b24b7955ce458dded45a170b"
+        "sha256": "591ab61c4d5e24b6d7fbe647ce13d351b4edef8d9246962fc9818c7fcef27333"
       },
-      "updated_utc": "2026-10-16T12:47:38.263396+00:00"
+      "updated_utc": "2026-11-12T06:31:58.950515+00:00"
     },
     "panels": [],
     "runs": [],
     "variant_studies": [],
     "recipe": null,
     "pending_save": null,
-    "settings_base_sha256": "407c4fee001beaee3019b13f52138b4e46443f0217e8a4fe8d6c3357a22d9102",
+    "settings_base_sha256": "b89d379f340ff6163ea4e2f772eeb37d6a19a4ff2412ce49443f2119d0881fe4",
     "settings_drafts": [],
-    "journal_context_sha256": "5d87c010c8e2fa32ad70088eb1c9b5639e8b407c455a6c09f1c58d32833c35a6",
+    "journal_context_sha256": "382f4deb73813fe6c4fb9c0debc9c9b5de6cd8caf073f683ace7de2c82657bb8",
     "pending_command": null,
     "journal_recovery": null,
     "cutting_review": {
@@ -419,9 +419,9 @@
         ],
         "journal": {
           "state": "current",
-          "journal_id": "journal-f89376350bfa4dafb25bdb3321d7be79",
+          "journal_id": "journal-1d5804590b8446bf89b31319e69bb9b0",
           "sequence": 2,
-          "head_sha256": "7a9d2531e129a67efa875433a55067f9aae9b11815c7d241a8fcf59a46d0f25c",
+          "head_sha256": "689a7e30fe2c89c07dcbb176acec1b3fed4b8315680dc1daa25dcebc3870767a",
           "epochs": {
             "cutting": 1,
             "dossier": 1
@@ -485,9 +485,698 @@
         ],
         "journal": {
           "state": "current",
-          "journal_id": "journal-f89376350bfa4dafb25bdb3321d7be79",
+          "journal_id": "journal-1d5804590b8446bf89b31319e69bb9b0",
           "sequence": 2,
-          "head_sha256": "7a9d2531e129a67efa875433a55067f9aae9b11815c7d241a8fcf59a46d0f25c",
+          "head_sha256": "689a7e30fe2c89c07dcbb176acec1b3fed4b8315680dc1daa25dcebc3870767a",
+          "epochs": {
+            "cutting": 1,
+            "dossier": 1
+          }
+        },
+        "authorizes_export": false
+      }
+    },
+    "review_projection_version": 1,
+    "review_people": {
+      "value": {
+        "schema_version": 1,
+        "kind": "ReviewPeople",
+        "people": [],
+        "active_id": null,
+        "require_second_reviewer": false
+      },
+      "etag": "ef17ca809dead591a793f6247f9cb6c41bad3433c3fe9dc54662d4918808bd0d"
+    },
+    "input_metadata": {
+      "status": "known",
+      "format": "svg",
+      "units": "svg_user_unit",
+      "width": 200.0,
+      "height": 100.0,
+      "viewport": [
+        0.0,
+        0.0,
+        200.0,
+        100.0
+      ],
+      "declared_width": null,
+      "declared_height": null,
+      "physical_size_from_file": null,
+      "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés."
+    },
+    "import_history_state": {
+      "can_undo": false,
+      "can_redo": false
+    },
+    "original_image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMTAwIj48cmVjdCB4PSIyMCIgeT0iMjAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIvPjxyZWN0IHg9IjMxIiB5PSIyMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIi8+PHJlY3QgeD0iNDMuNSIgeT0iMjAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIvPjxyZWN0IHg9IjU4IiB5PSIyMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIi8+PHJlY3QgeD0iODAiIHk9IjIwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjYwIiByPSI2Ii8+PGNpcmNsZSBjeD0iNDQiIGN5PSI2MCIgcj0iNiIvPjxjaXJjbGUgY3g9IjYyIiBjeT0iNjAiIHI9IjYiLz48cmVjdCB4PSIxMjAiIHk9IjQwIiB3aWR0aD0iMS4yIiBoZWlnaHQ9IjMwIi8+PHJlY3QgeD0iMTUwIiB5PSI2IiB3aWR0aD0iMjAiIGhlaWdodD0iMTAiLz48cG9seWdvbiBwb2ludHM9IjE1MCw2MCAxNTYsNTAgMTYyLDYwIDE3Miw2MiAxNjIsNjYgMTU2LDgwIDE1Miw2NiAxNDAsNjQiLz48L3N2Zz4="
+  },
+  "motif_gaps": {
+    "cut": {
+      "schema_version": 1,
+      "kind": "MotifGaps",
+      "source_sha256": "591ab61c4d5e24b6d7fbe647ce13d351b4edef8d9246962fc9818c7fcef27333",
+      "status": "available",
+      "source_box": [
+        200.0,
+        100.0
+      ],
+      "tolerance": 0.075,
+      "thresholds": {
+        "bridge_mm": 8.0,
+        "border_mm": 8.0,
+        "hole_mm": 4.5,
+        "provisional": true
+      },
+      "motif": "cut",
+      "requested_reach": 400,
+      "reach": 400.0,
+      "truncated": false,
+      "islands": 0,
+      "pieces": 1,
+      "cutouts": {
+        "count": 11,
+        "bounds": [
+          20.0,
+          20.0,
+          30.0,
+          30.0,
+          31.0,
+          20.0,
+          41.0,
+          30.0,
+          43.5,
+          20.0,
+          53.5,
+          30.0,
+          58.0,
+          20.0,
+          68.0,
+          30.0,
+          80.0,
+          20.0,
+          90.0,
+          30.0,
+          24.0,
+          54.0,
+          36.0,
+          66.0,
+          38.0,
+          54.0,
+          50.0,
+          66.0,
+          56.0,
+          54.0,
+          68.0,
+          66.0,
+          120.0,
+          40.0,
+          121.2,
+          70.0,
+          150.0,
+          6.0,
+          170.0,
+          16.0,
+          140.0,
+          50.0,
+          172.0,
+          80.0
+        ],
+        "part": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "width": [
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          11.852260087141653,
+          11.852260087141653,
+          11.852260087141653,
+          1.1999999999999886,
+          10.0,
+          11.900055803440587
+        ],
+        "outline_gap": null,
+        "outline_point": null
+      },
+      "pairs": {
+        "count": 55,
+        "first": [
+          0,
+          5,
+          1,
+          2,
+          6,
+          3,
+          0,
+          1,
+          8,
+          5,
+          0,
+          2,
+          3,
+          1,
+          1,
+          2,
+          2,
+          2,
+          0,
+          3,
+          0,
+          4,
+          1,
+          4,
+          9,
+          3,
+          8,
+          0,
+          1,
+          4,
+          0,
+          7,
+          4,
+          3,
+          4,
+          4,
+          2,
+          6,
+          7,
+          3,
+          1,
+          3,
+          5,
+          6,
+          0,
+          7,
+          2,
+          2,
+          5,
+          1,
+          6,
+          1,
+          0,
+          0,
+          5
+        ],
+        "second": [
+          1,
+          6,
+          2,
+          3,
+          7,
+          4,
+          2,
+          3,
+          10,
+          7,
+          5,
+          6,
+          7,
+          5,
+          6,
+          7,
+          4,
+          5,
+          6,
+          6,
+          3,
+          7,
+          7,
+          8,
+          10,
+          5,
+          9,
+          7,
+          4,
+          6,
+          4,
+          8,
+          5,
+          8,
+          9,
+          10,
+          8,
+          8,
+          10,
+          10,
+          8,
+          9,
+          8,
+          10,
+          8,
+          9,
+          10,
+          9,
+          10,
+          10,
+          9,
+          9,
+          10,
+          9,
+          9
+        ],
+        "gap": [
+          1.0,
+          2.0,
+          2.5,
+          4.5,
+          6.0,
+          12.0,
+          13.5,
+          17.0,
+          18.799999999999997,
+          20.0,
+          24.0,
+          24.0,
+          24.0,
+          24.020824298928627,
+          24.186773244895647,
+          25.186304228836356,
+          26.5,
+          26.940840763513734,
+          27.1607216229384,
+          27.1607216229384,
+          28.0,
+          29.013656569447512,
+          30.620777234539876,
+          31.622776601683793,
+          34.0,
+          35.089286644996754,
+          37.48919844435194,
+          37.91747332477112,
+          39.0,
+          40.87666776542252,
+          50.0,
+          52.0,
+          52.33533330886258,
+          52.952809179494906,
+          60.13318551349163,
+          60.4648658313239,
+          67.24767653978834,
+          70.0,
+          72.11102550927978,
+          79.62411694957753,
+          79.63039620647382,
+          82.09750300709517,
+          84.0,
+          90.08884503644167,
+          90.55385138137417,
+          92.4580260735456,
+          92.94218633107357,
+          96.5828659752857,
+          104.0768946500615,
+          104.67568963231147,
+          108.7892234471898,
+          109.07336980216573,
+          115.13470371699404,
+          120.06664815842908,
+          121.81673794477098
+        ],
+        "point": [
+          30.5,
+          30.0,
+          37.0,
+          60.0,
+          42.25,
+          20.0,
+          55.75,
+          20.0,
+          53.0,
+          60.0,
+          74.0,
+          20.0,
+          36.75,
+          30.0,
+          49.5,
+          20.0,
+          130.6,
+          64.0,
+          46.0,
+          60.0,
+          30.0,
+          42.0,
+          44.0,
+          42.0,
+          62.0,
+          42.0,
+          30.5,
+          42.0,
+          42.5,
+          42.0,
+          56.82294901687516,
+          42.14683045111454,
+          66.75,
+          20.0,
+          37.67705098312484,
+          42.14683045111454,
+          36.07294901687516,
+          42.14683045111454,
+          51.92705098312484,
+          42.14683045111454,
+          44.0,
+          30.0,
+          72.76335575687742,
+          42.57294901687516,
+          49.73664424312258,
+          42.57294901687516,
+          105.0,
+          35.0,
+          156.0,
+          33.0,
+          45.76335575687742,
+          42.57294901687516,
+          135.6,
+          28.0,
+          43.57294901687516,
+          43.23664424312258,
+          60.5,
+          20.0,
+          64.42705098312484,
+          43.23664424312258,
+          55.0,
+          30.0,
+          94.0,
+          60.0,
+          57.42705098312484,
+          43.23664424312258,
+          94.0,
+          35.0,
+          120.0,
+          18.0,
+          115.0,
+          47.0,
+          86.75,
+          35.0,
+          85.0,
+          60.0,
+          104.0,
+          62.0,
+          104.0,
+          47.0,
+          80.5,
+          35.0,
+          109.0,
+          18.0,
+          78.0,
+          60.0,
+          95.0,
+          62.0,
+          75.0,
+          35.0,
+          108.80964777744632,
+          36.987532731030484,
+          96.75,
+          47.0,
+          101.75,
+          18.0,
+          88.0,
+          62.0,
+          90.5,
+          47.0,
+          99.85316954888546,
+          37.07294901687516,
+          95.5,
+          18.0,
+          85.0,
+          47.0,
+          90.0,
+          18.0,
+          92.85316954888546,
+          37.07294901687516
+        ]
+      }
+    },
+    "metal": {
+      "schema_version": 1,
+      "kind": "MotifGaps",
+      "source_sha256": "591ab61c4d5e24b6d7fbe647ce13d351b4edef8d9246962fc9818c7fcef27333",
+      "status": "available",
+      "source_box": [
+        200.0,
+        100.0
+      ],
+      "tolerance": 0.075,
+      "thresholds": {
+        "bridge_mm": 8.0,
+        "border_mm": 8.0,
+        "hole_mm": 4.5,
+        "provisional": true
+      },
+      "motif": "metal",
+      "requested_reach": 400,
+      "reach": 400,
+      "truncated": false,
+      "islands": 0,
+      "pieces": 11,
+      "cutouts": {
+        "count": 0,
+        "bounds": [],
+        "part": [],
+        "width": [],
+        "outline_gap": null,
+        "outline_point": null
+      },
+      "pairs": {
+        "count": 0,
+        "first": [],
+        "second": [],
+        "gap": [],
+        "point": []
+      }
+    }
+  },
+  "svg_snapshot": {
+    "path": "/tmp/acier-framing-contracts-17sm3qt_/svg",
+    "project": {
+      "active_revision": null,
+      "created_utc": "2026-11-12T06:31:58.478704+00:00",
+      "dirty": true,
+      "history": [],
+      "import_origin": {
+        "kind": "ImportOrigin",
+        "metadata": {
+          "declared_height": "256px",
+          "declared_width": "256px",
+          "format": "svg",
+          "height": 256.0,
+          "note": "Dimensions physiques déclarées par le projet ; attributs SVG conservés.",
+          "physical_size_from_file": null,
+          "status": "known",
+          "units": "svg_user_unit",
+          "viewport": [
+            10.0,
+            10.0,
+            256.0,
+            256.0
+          ],
+          "width": 256.0
+        },
+        "original": {
+          "bytes": 168,
+          "path": "sources/original.svg",
+          "scope": "project",
+          "sha256": "9e43e499bb15396e3eaca6e1d2f47c496553ccf5b24b7955ce458dded45a170b"
+        },
+        "provenance": {
+          "kind": "imported",
+          "reference": "logo.svg"
+        },
+        "schema_version": 1,
+        "sha256": "fd36ae9ca4d3c114bd6aff4f01ae2fe564d6b72531d94dd2ffc67a807feeea30"
+      },
+      "kind": "AcierCortenProject",
+      "mechanical": {
+        "loads": {
+          "application": "unspecified",
+          "cycles": null,
+          "gravity_m_s2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pressure_MPa": 1e-05
+        },
+        "material": {
+          "E_MPa": 210000.0,
+          "density_kg_m3": 7850,
+          "name": "S355J2W (nuance proposée par défaut, à confirmer avec Oxymax)",
+          "poisson": 0.3,
+          "qualification": "experimental",
+          "yield_strength_MPa": 355.0,
+          "yield_strength_source": "Nuance proposée par défaut, à confirmer avec Oxymax. EN 10025-5:2019, S355J2W, ReH minimale pour t ≤ 16 mm ; valeur normative à confirmer par le certificat matière d’Oxymax",
+          "yield_thickness_max_mm": 16.0,
+          "yield_thickness_min_mm": 0.5
+        },
+        "mesh": {
+          "algorithm": 6,
+          "levels": 3,
+          "local_size_mm": null,
+          "max_levels": 4,
+          "max_triangles": 200000,
+          "refine_distance_mm": 20.0,
+          "size_mm": 50,
+          "timeout_seconds": 120.0
+        },
+        "resources": {
+          "cpus": 2.0,
+          "memory_mb": 3072,
+          "timeout_seconds": 360.0
+        },
+        "support": "clamped_perimeter"
+      },
+      "name": "logo",
+      "raster": {
+        "invert": false,
+        "threshold": 128
+      },
+      "review_journal": {
+        "epochs": {
+          "cutting": 1,
+          "dossier": 1
+        },
+        "intent_sequence": 1,
+        "journal_id": "journal-d20aef19e45547b7b38d2273a6dab4ac",
+        "kind": "ReviewJournalBinding",
+        "schema_version": 1,
+        "transaction_id": "tx-aeb81e2a9c4b4bfc82250b6aedec6320"
+      },
+      "revisions": [],
+      "schema_version": 1,
+      "settings": {
+        "density_kg_m3": 7850,
+        "gap_mm": 30,
+        "hole_alert_mm": 3,
+        "ligament_alert_mm": 8,
+        "panel_height_mm": 1800,
+        "panel_width_mm": 900,
+        "panels": 1,
+        "profile_name": "DEMONSTRATION — règles Oxymax non confirmées",
+        "thickness_mm": 3,
+        "tolerance_mm": 0.15
+      },
+      "source": {
+        "original_name": "logo.svg",
+        "path": "sources/original.svg",
+        "sha256": "9e43e499bb15396e3eaca6e1d2f47c496553ccf5b24b7955ce458dded45a170b"
+      },
+      "updated_utc": "2026-11-12T06:31:58.480041+00:00"
+    },
+    "panels": [],
+    "runs": [],
+    "variant_studies": [],
+    "recipe": null,
+    "pending_save": null,
+    "settings_base_sha256": "4c9b00d9080f37b95fe705d253f357c0b7584d4cc0cd692396eaafeaf95d98f0",
+    "settings_drafts": [],
+    "journal_context_sha256": "894d39387a84cccbf9ced7f73e51c277b0aadb56eab86d9488e43b294abf7680",
+    "pending_command": null,
+    "journal_recovery": null,
+    "cutting_review": {
+      "status": "blocked",
+      "context": null,
+      "journal_id": null,
+      "epoch": null,
+      "items": [],
+      "remaining": 0,
+      "can_accept": false,
+      "decision": null,
+      "reason": "Analyser la version actuelle avant le calcul",
+      "authorizes_export": false,
+      "author": null,
+      "second_review": null,
+      "can_second_review": false,
+      "can_revoke": false,
+      "record_sha256": null,
+      "diagnostics": {
+        "schema_version": 1,
+        "kind": "ReviewDiagnostics",
+        "scope": "cutting",
+        "state": "blocked",
+        "codes": [
+          "context_unavailable"
+        ],
+        "journal": {
+          "state": "current",
+          "journal_id": "journal-d20aef19e45547b7b38d2273a6dab4ac",
+          "sequence": 2,
+          "head_sha256": "ea803b8dc317b63c5c0e498788d7e508aace6bf1b1ebe458a7e17935b3c53de6",
+          "epochs": {
+            "cutting": 1,
+            "dossier": 1
+          }
+        },
+        "authorizes_export": false
+      }
+    },
+    "dossier_inputs": {
+      "inputs": {
+        "schema_version": 1,
+        "kind": "DossierInputs",
+        "quantities": null,
+        "bending": [],
+        "imports": []
+      },
+      "etag": "3dcb5300a37f98d1976a314b5ef062ea2ed82ff786f90c7d25cf0fccd08ad649",
+      "quantity_state": "missing",
+      "qualification_status": "not_evaluated"
+    },
+    "dossier_choices": {
+      "choices": {
+        "schema_version": 1,
+        "kind": "DossierReviewChoices",
+        "panel_count": 1,
+        "pieces": [
+          {
+            "panel": 1,
+            "bending_required": false,
+            "selected_report_id": null
+          }
+        ]
+      },
+      "etag": "9d00e83e37c078bbd8a7f8812398b5fd7816a28004e65e55a3cd15fcc07c5782",
+      "state": "missing"
+    },
+    "dossier_review": {
+      "status": "blocked",
+      "context": null,
+      "journal_id": null,
+      "epoch": null,
+      "items": [],
+      "remaining": 0,
+      "can_accept": false,
+      "decision": null,
+      "reason": "Analyser la version actuelle avant le calcul",
+      "qualification_status": "not_evaluated",
+      "authorizes_export": false,
+      "author": null,
+      "second_review": null,
+      "can_second_review": false,
+      "can_revoke": false,
+      "record_sha256": null,
+      "diagnostics": {
+        "schema_version": 1,
+        "kind": "ReviewDiagnostics",
+        "scope": "dossier",
+        "state": "blocked",
+        "codes": [
+          "context_unavailable"
+        ],
+        "journal": {
+          "state": "current",
+          "journal_id": "journal-d20aef19e45547b7b38d2273a6dab4ac",
+          "sequence": 2,
+          "head_sha256": "ea803b8dc317b63c5c0e498788d7e508aace6bf1b1ebe458a7e17935b3c53de6",
           "epochs": {
             "cutting": 1,
             "dossier": 1

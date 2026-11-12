@@ -25,21 +25,23 @@ MOTIFS = ("metal", "cut")
 
 
 def _cutouts(geometry, motif):
-    """Découpes du motif, la pièce de métal qui porte chacune, et son contour extérieur.
+    """Découpes du motif, la pièce de métal qui porte chacune, son contour extérieur, le
+    nombre d'îlots et le nombre de morceaux de métal du motif entier sur sa plaque.
 
     Motif « cut » : chaque forme est une découpe dans la plaque pleine ; le bord est la
     plaque, connue seulement au cadrage. Motif « metal » : les découpes sont les
     évidements de chaque pièce, dont le contour extérieur fait partie du bord."""
     parts = polygons(geometry)
     if motif == "cut":
-        return [Polygon(p.exterior) for p in parts], [0] * len(parts), None, sum(len(p.interiors) for p in parts)
+        islands = sum(len(p.interiors) for p in parts)
+        return [Polygon(p.exterior) for p in parts], [0] * len(parts), None, islands, 1 + islands
     shapes, part, outlines = [], [], []
     for index, piece in enumerate(parts):
         for ring in piece.interiors:
             shapes.append(Polygon(ring))
             part.append(index)
             outlines.append(piece.exterior)
-    return shapes, part, outlines, 0
+    return shapes, part, outlines, 0, len(parts)
 
 
 def _bounded_reach(reach, bounds, count, max_pairs):
@@ -67,7 +69,7 @@ def table(geometry, motif, reach, max_pairs=MAX_PAIRS):
         raise InputError("Rôle du motif inconnu.", code="schema")
     if isinstance(reach, bool) or not isinstance(reach, (int, float)) or not math.isfinite(reach) or reach <= 0:
         raise InputError("Portée des écarts invalide.", code="schema")
-    shapes, part, outlines, islands = _cutouts(geometry, motif)
+    shapes, part, outlines, islands, pieces = _cutouts(geometry, motif)
     count = len(shapes)
     result = {
         "motif": motif,
@@ -75,6 +77,8 @@ def table(geometry, motif, reach, max_pairs=MAX_PAIRS):
         "reach": reach,
         "truncated": False,
         "islands": islands,
+        # Plus d'un morceau : du métal détaché, que l'analyse refusera (DISCONNECTED_METAL).
+        "pieces": pieces,
         "cutouts": {"count": count, "bounds": [], "part": part, "width": [], "outline_gap": None, "outline_point": None},
         "pairs": {"count": 0, "first": [], "second": [], "gap": [], "point": []},
     }
@@ -198,6 +202,7 @@ def project_table(root, motif, reach):
     Une image n'a pas de géométrie avant sa vectorisation, qui dépend du cadrage :
     la table n'existe que pour une source SVG."""
     from . import projects
+    from .cutting_workflow import project_rules
     from .mechanical_case import strict
     from .model import Settings
     from .source_import import metadata
@@ -217,5 +222,10 @@ def project_table(root, motif, reach):
     # du motif entier sur la plaque (placement, zoom 1).
     fit = min(settings.width_mm / width, settings.panel_height_mm / height)
     geometry = read_svg(source, width, height, settings.tolerance_mm / fit)
+    # Les seuils que l'analyse appliquera : ils ne dépendent pas du cadrage.
+    rules = project_rules(root, settings)
+    applied = {"bridge_mm": rules["bridges"], "border_mm": rules["borders"], "hole_mm": rules["holes"]}
+    thresholds = {key: rule["threshold_mm"] for key, rule in applied.items()}
+    thresholds["provisional"] = any(rule["status"] != "confirmed" for rule in applied.values())
     return {**head, "status": "available", "source_box": [width, height], "tolerance": settings.tolerance_mm / fit,
-            **table(geometry, motif, reach)}
+            "thresholds": thresholds, **table(geometry, motif, reach)}
