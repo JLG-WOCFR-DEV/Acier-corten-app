@@ -407,6 +407,10 @@ def symbol_viewport(symbol, use, parent_size):
     return mapping, size, [width/scale,height/scale]
 
 
+# Longest run of metal surfaces still added one by one (about 0.3 s at this size).
+MERGED_RUN = 256
+
+
 def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *, return_report=False):
     """Read binary fills, optionally adding thick strokes as metal regardless of colour.
 
@@ -429,6 +433,21 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *, 
     ids = {el.get("id"): el for el in root.iter() if el.get("id")}
     report = {"strokes_converted":0, "strokes_ignored":0, "symbols_resolved":0}
     metal = Polygon()
+    # Adding metal surfaces one by one to a growing region is quadratic: 187 s for 6 669 circles,
+    # against 0.3 s when a run of consecutive surfaces is merged in one union. A void needs
+    # everything painted before it, so it merges the run first: the painting order is unchanged.
+    # A short run is still added one by one: the region is the same either way, but its vertices
+    # come out in another order, and the stored WKT of existing projects must not change.
+    painted = []
+    def merged():
+        nonlocal metal
+        if len(painted) > MERGED_RUN:
+            metal = unary_union([metal, *painted])
+        else:
+            for region in painted:
+                metal = metal.union(region)
+        painted.clear()
+        return metal
     def walk(el, parent, inherited, using=(), viewport_size=viewport[2:], clip=None, symbol_use=None):
         nonlocal metal
         tag = el.tag.rsplit("}",1)[-1]
@@ -511,17 +530,18 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *, 
             if clip is not None:
                 region = region.intersection(clip)
             if kind == "void":
-                metal = metal.difference(region)
+                metal = merged().difference(region)
             else:
-                metal = metal.union(region)
+                painted.append(region)
         if stroke_width:
             # Buffer before the affine map: a nonuniform transform also stretches caps and joins.
             region = apply(stroke_region(el,style,stroke_width,tolerance_mm/norm/2),matrix)
             if clip is not None:
                 region = region.intersection(clip)
-            metal = metal.union(region)
+            painted.append(region)
             report["strokes_converted"] += 1
     walk(root,base,{})
+    merged()
     envelope = box(0,0,width_mm,height_mm)
     if not metal.is_empty and not envelope.buffer(tolerance_mm).covers(metal):
         raise InputError("Le dessin dépasse le format déclaré ; recadrage explicite nécessaire.")
