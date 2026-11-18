@@ -2,13 +2,14 @@
 
 Les effets non interprétés sont refusés, jamais ignorés à l'export de coupe.
 """
+from itertools import islice
 import math
 import re
 import numpy as np
 from defusedxml import ElementTree as ET
 from svgpathtools import parse_path, Line, Arc
-from shapely import affinity
-from shapely.geometry import Polygon, Point, box, LineString
+from shapely import STRtree, affinity
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import unary_union
 from .geometry import rings_to_region, polygons
 from .model import InputError
@@ -407,8 +408,17 @@ def symbol_viewport(symbol, use, parent_size):
     return mapping, size, [width/scale,height/scale]
 
 
-# Longest run of metal surfaces still added one by one (about 0.3 s at this size).
+# Longest run of same-colour surfaces still applied one by one.
 MERGED_RUN = 256
+
+
+def _disjoint_surfaces(regions):
+    if not all(isinstance(region, (Polygon, MultiPolygon)) and region.area > 0 for region in regions):
+        return False
+    tree = STRtree(regions)
+    # Each region hits itself. Query one at a time so a crossing grid does not
+    # allocate all intersecting pairs before we can fall back to painting in order.
+    return all(len(tree.query(region, predicate="intersects")) == 1 for region in regions)
 
 
 def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *, return_report=False):
@@ -433,23 +443,48 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *, 
     ids = {el.get("id"): el for el in root.iter() if el.get("id")}
     report = {"strokes_converted":0, "strokes_ignored":0, "symbols_resolved":0}
     metal = Polygon()
-    # Adding metal surfaces one by one to a growing region is quadratic: 187 s for 6 669 circles,
-    # against 0.3 s when a run of consecutive surfaces is merged in one union. A void needs
-    # everything painted before it, so it merges the run first: the painting order is unchanged.
-    # A short run is still added one by one: the region is the same either way, but its vertices
-    # come out in another order, and the stored WKT of existing projects must not change.
+    # Repeated overlays on a growing region are quadratic. Batch long runs of
+    # disjoint surfaces and flush at colour changes to preserve the painting order.
+    # Keep short, touching, overlapping or mixed-dimension runs in overlay order.
     painted = []
-    def merged():
+    painted_kind = None
+    empty_overlays = []
+
+    def in_paint_order():
+        regions = iter(painted)
+        start = 0
+        for stop, empty in empty_overlays:
+            yield from islice(regions, stop - start)
+            yield empty
+            start = stop
+        yield from regions
+
+    def flush_paint():
         nonlocal metal
-        if len(painted) > MERGED_RUN:
-            metal = unary_union([metal, *painted])
+        if len(painted) > MERGED_RUN and _disjoint_surfaces(painted):
+            if painted_kind == "metal":
+                metal = unary_union([metal, *painted])
+            else:
+                metal = metal.difference(unary_union(painted))
         else:
-            for region in painted:
-                metal = metal.union(region)
+            for region in in_paint_order():
+                metal = metal.union(region) if painted_kind == "metal" else metal.difference(region)
         painted.clear()
-        return metal
+        empty_overlays.clear()
+
+    def paint(region, kind):
+        nonlocal painted_kind
+        if kind != painted_kind:
+            flush_paint()
+            painted_kind = kind
+        if region.is_empty:
+            # Empty overlays can rotate rings in GEOS. Replay them only on the
+            # sequential path to preserve its WKT, without counting them in the run.
+            empty_overlays.append((len(painted), region))
+        else:
+            painted.append(region)
+
     def walk(el, parent, inherited, using=(), viewport_size=viewport[2:], clip=None, symbol_use=None):
-        nonlocal metal
         tag = el.tag.rsplit("}",1)[-1]
         if el.tag.startswith("{") and not el.tag.startswith("{http://www.w3.org/2000/svg}"):
             # Editor data (Inkscape namedview, Illustrator variables) is never rendered.
@@ -529,19 +564,16 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *, 
                 raise InputError("Surface invalide après transformation.")
             if clip is not None:
                 region = region.intersection(clip)
-            if kind == "void":
-                metal = merged().difference(region)
-            else:
-                painted.append(region)
+            paint(region, kind)
         if stroke_width:
             # Buffer before the affine map: a nonuniform transform also stretches caps and joins.
             region = apply(stroke_region(el,style,stroke_width,tolerance_mm/norm/2),matrix)
             if clip is not None:
                 region = region.intersection(clip)
-            painted.append(region)
+            paint(region, "metal")
             report["strokes_converted"] += 1
     walk(root,base,{})
-    merged()
+    flush_paint()
     envelope = box(0,0,width_mm,height_mm)
     if not metal.is_empty and not envelope.buffer(tolerance_mm).covers(metal):
         raise InputError("Le dessin dépasse le format déclaré ; recadrage explicite nécessaire.")
