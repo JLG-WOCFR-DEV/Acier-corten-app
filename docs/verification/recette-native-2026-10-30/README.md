@@ -35,6 +35,8 @@ Si les sources changent, reconstruire puis revérifier le reçu avant toute nouv
 
 Les listes déroulantes natives (`<select>`) ne réagissent pas au pointeur ni au clavier virtuels : leurs choix restent à faire à la main.
 
+Essai du 18 novembre : remplacer la seule liste « Appuis » de `SiteDialog` par le Select de base-ui (`components/ui/select.tsx`) porte le JavaScript total de 1 872,0 à 1 905,8 Kio. Les 34 Kio vont dans le morceau `vendor`, chargé au démarrage (476 → 504,6 Kio, budget 500), parce que `vite.config` y range tout `@base-ui`. Dans un `<dialog>` ouvert par `showModal()`, la liste doit aussi être rendue dans le dialogue (`container` du portail), sinon elle reste derrière. L'essai n'a pas été gardé. Il reste 43 `<select>` dans 22 fichiers ; les remplacer demande d'abord de décider où charger le Select et de relever le budget de démarrage.
+
 Les notifications « Process crashed: chromium » visibles en haut à droite des captures viennent du Chromium de test d'une autre session, pas de l'application.
 
 ## À faire avec l'utilisateur

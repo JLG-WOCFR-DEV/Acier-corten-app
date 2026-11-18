@@ -14,8 +14,12 @@ if [[ ! -x "$binary" ]]; then
   exit 2
 fi
 if [[ "$(uname -s)" == Linux ]]; then
-  # Per-process workaround verified on the reference Wayland/GBM environment.
+  # Pour ce processus, choisir x11 (XWayland sous Wayland) si GDK_BACKEND est absente ou vide.
+  # Sur le poste Omarchy mesuré, la session exporte déjà wayland,x11,* et l'application tourne en Wayland natif.
   export GDK_BACKEND="${GDK_BACKEND:-x11}"
+  # Seul ce second réglage prend sa valeur par défaut sur ce poste. Si la variable est absente ou vide,
+  # désactiver DMA-BUF dans WebKitGTK. Avec DMA-BUF actif sur la GTX 1070, WebKitGTK plante au démarrage
+  # en Wayland et affiche une page vide en XWayland. XWayland n'apporte rien ici.
   export WEBKIT_DISABLE_DMABUF_RENDERER="${WEBKIT_DISABLE_DMABUF_RENDERER:-1}"
 fi
 exec "$binary" "$@"

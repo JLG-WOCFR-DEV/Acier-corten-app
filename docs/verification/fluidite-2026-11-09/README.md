@@ -78,7 +78,7 @@ MiniBrowser, en Wayland sans DMA-BUF, a été mesuré sur une seule passe : 58,1
 - **Corrections côté application, sans changer de pile :**
   - changement de finition : fait le 10 novembre, voir la section suivante ;
   - profiler puis alléger les vignettes de la bibliothèque.
-- **Lanceur :** `scripts/start-desktop.sh` annonce un repli XWayland qui ne s'applique pas sous Omarchy. Il faut corriger le script ou son commentaire. XWayland n'apporte rien ici : sans DMA-BUF, il fonctionne comme Wayland, et avec DMA-BUF il affiche une page vide.
+- **Lanceur documenté.** Les commentaires de `scripts/start-desktop.sh` et le guide d’utilisation précisent désormais que le lanceur conserve `GDK_BACKEND=wayland,x11,*` sur le poste Omarchy mesuré. L’application tourne en Wayland natif et seul le réglage par défaut `WEBKIT_DISABLE_DMABUF_RENDERER=1` s’applique. XWayland n’apporte rien sur ce poste.
 
 ## Correctif du changement de finition — 10 novembre
 
