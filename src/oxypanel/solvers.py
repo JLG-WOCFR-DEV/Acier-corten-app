@@ -19,7 +19,8 @@ def write_decks(mesh_path, out, thickness=3., pressure=0.0000001):
     fixed = mesh["fixed_bottom_nodes"]
     if not fixed:
         raise ValueError("Pas de bord y=0 à encastrer dans ce benchmark.")
-    out = Path(out); out.mkdir(parents=True,exist_ok=True)
+    out = Path(out)
+    out.mkdir(parents=True,exist_ok=True)
     metadata = {"status":"benchmark_inputs_only", "units":"mm,N,MPa",
         "thickness_mm":thickness,"E_MPa":210000,"poisson":0.3,"pressure_MPa":pressure,
         "loaded_area_mm2":mesh["quality"]["mesh_area_mm2"],
@@ -27,7 +28,9 @@ def write_decks(mesh_path, out, thickness=3., pressure=0.0000001):
         "supports":"Tout le bord inférieur y=0 encastré, hypothèse expérimentale",
         "limits":"Pas de poids propre, pas de vent normatif, pas de vérification des assemblages ou de résistance."}
     # CalculiX S6 : add shared midside nodes explicitly; Aster uses DKT TRIA3.
-    quadratic = dict(nodes); mid = {}; qtris = []
+    quadratic = dict(nodes)
+    mid = {}
+    qtris = []
     next_node = max(nodes) + 1
     for tri in triangles:
         mids = []

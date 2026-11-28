@@ -11,7 +11,8 @@ def topology():
 
 
 def compare(reference, candidate):
-    first,a=reference;second,b=candidate
+    first,a=reference
+    second,b=candidate
     x0,y0,z0=first['grading']['vertex_axes_mm']
     x1,y1,z1=second['grading']['vertex_axes_mm']
     if x0!=x1 or y0!=y1 or z0!=[i/6-.5 for i in range(7)] or z1!=[i/8-.5 for i in range(9)]:

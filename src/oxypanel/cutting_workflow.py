@@ -135,7 +135,8 @@ def analyze_project_geometry(root, geometry, settings):
 def apply_project_brief(root, folder, project):
     """Keep the extra border requirement visible after import, reanalysis and correction."""
     brief=load_project_brief(root)
-    if brief is None:return
+    if brief is None:
+        return
     brief_path=projects.local_file(root,'cutting-brief.json')
     from shapely import wkt
     from .report import write_html

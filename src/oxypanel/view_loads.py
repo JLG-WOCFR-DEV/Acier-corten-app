@@ -45,7 +45,8 @@ def load_context(case, mesh, recorded, solver, mass):
         area = float(np.linalg.norm(np.cross(b-a, c-a))/2)
         if not math.isfinite(area) or area <= 0:
             raise InputError('Triangle dégénéré dans la vue des charges')
-        centers.append((a+b+c)/3);areas.append(area)
+        centers.append((a+b+c)/3)
+        areas.append(area)
     centers, areas = np.array(centers), np.array(areas)
     centroid = np.average(centers, axis=0, weights=areas)
     # At most nine arrows, always at triangle centroids on metal. No grid inside holes.

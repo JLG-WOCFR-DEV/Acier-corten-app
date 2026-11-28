@@ -124,7 +124,8 @@ def compare_studies(folder_a, folder_b, out):
               'interpolation': 'linéaire par triangle sur les déplacements des sommets ; mêmes positions physiques',
               'numerical_status': 'satisfactory' if satisfactory and max(characteristic,field_error) <= .05 else 'insufficient',
               'qualification_status': 'not_evaluated', 'studies_converged': satisfactory}
-    out=Path(out);out.mkdir(parents=True,exist_ok=False)
+    out=Path(out)
+    out.mkdir(parents=True,exist_ok=False)
     write_json(out/'comparison.json',report)
     write_json(out/'samples.json', {'a':sa,'b':sb})
     return report

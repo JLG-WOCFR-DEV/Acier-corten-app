@@ -127,7 +127,8 @@ def compare(left, right, with_views=True):
             views = None
             view_reasons.append('Vues indisponibles : '+str(exc))
     # Recheck after loading fields: a changed selection invalidates the entire comparison.
-    _selected(left); _selected(right)
+    _selected(left)
+    _selected(right)
     return {'schema_version':1, 'kind':'ProjectResultComparison', 'results':[a,b],
             'compatible':compatible, 'differences':differences,
             'delta_b_minus_a':{key:b['metrics'][key]-a['metrics'][key] for key in a['metrics']} if compatible else None,

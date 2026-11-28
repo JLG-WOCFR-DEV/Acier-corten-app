@@ -17,7 +17,8 @@ def assess_limits(material, loads, thickness_mm, max_stress_MPa, max_normal_mm):
     w = number(max_normal_mm,'max_normal_mm',0)
     messages=[]
     fy=material.yield_strength_MPa
-    yield_status='missing_data'; ratio=None
+    yield_status='missing_data'
+    ratio=None
     if fy is None:
         messages.append('Limite élastique absente : le risque de plastification ne peut pas être examiné.')
     elif not material.yield_thickness_min_mm <= t <= material.yield_thickness_max_mm:
@@ -68,6 +69,7 @@ def limits_html(limits):
             'review_required':'Hypothèses mécaniques à examiner',
             'missing_data':'Données matière manquantes ou inapplicables',
             'no_limit_detected':'Aucune alerte détectée sur ces indicateurs — résistance non qualifiée'}
-    y=limits['yield'];ratio='non évalué' if y['ratio'] is None else f'{100*y["ratio"]:.4g} %'
+    y=limits['yield']
+    ratio='non évalué' if y['ratio'] is None else f'{100*y["ratio"]:.4g} %'
     notes=''.join(f'<li>{html.escape(m)}</li>' for m in limits['messages']+limits['limitations'])
     return f'<section class="notice"><h2>{titles[limits["status"]]}</h2><p>Contrainte / limite renseignée : {ratio} ; flèche / épaisseur : {limits["geometric"]["deflection_over_thickness"]:.4g}.</p><p>Déformation permanente : non calculée. Fatigue et flambement : non évalués.</p><ul>{notes}</ul></section>'

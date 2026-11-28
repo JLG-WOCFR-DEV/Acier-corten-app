@@ -65,7 +65,8 @@ def _verified_identity(folder, study):
 def study_compatibility(folder_a,a,folder_b,b):
     if a['physical_sha256'] == b['physical_sha256']:
         return {'scheme':'legacy_sha256','sha256':a['physical_sha256']}
-    left=_verified_identity(folder_a,a);right=_verified_identity(folder_b,b)
+    left=_verified_identity(folder_a,a)
+    right=_verified_identity(folder_b,b)
     if left != right:
         raise InputError('Études incompatibles : géométrie, matière, épaisseur, appuis ou charges différents')
     return {'scheme':'normalized_numbers_v1','sha256':left,
