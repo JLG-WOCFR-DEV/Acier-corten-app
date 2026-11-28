@@ -40,6 +40,11 @@ def capture_corpus(base):
     root = str(base / 'project')
     current = call('new_project', path=root, source=str(source), settings={'panel_width_mm': 200, 'panel_height_mm': 300})
     current = call('configure', path=root, **{key: current['project'][key] for key in ('settings', 'mechanical', 'raster')})
+    # A site block with horizontal stiffeners: configure, analyze and the views carry it through their contracts.
+    from oxypanel.site_conditions import default_site
+    site = {**default_site(), 'horizontal_stiffeners': {'count': 1, 'profile': 'Tube carré 40 × 40 × 3 mm'}}
+    current = call('configure', path=root, site=site,
+                   **{key: current['project'][key] for key in ('settings', 'mechanical', 'raster')})
     current = call('analyze', path=root)
     call('open_project', path=root)
     call('preview_import', path=root, expected_updated_utc=current['project']['updated_utc'],

@@ -450,6 +450,7 @@ type ProjectSnapshot = {
     name?: unknown;
     settings?: { panels?: unknown };
     mechanical?: { material?: { name?: unknown; grade?: unknown } };
+    site?: { supports?: unknown; horizontal_stiffeners?: { count?: unknown; profile?: unknown } | null } | null;
   };
   dossier_inputs?: { quantity_state?: unknown; inputs?: { quantities?: { values?: unknown } | null } };
 };
@@ -473,6 +474,23 @@ export function sheetCaption(snapshot: ProjectSnapshot | null | undefined, panel
     quantity: Number.isInteger(quantity) && quantity > 0 ? quantity : null,
     date: today.toLocaleDateString('fr-FR'),
   };
+}
+
+export type SheetStiffeners = { profile: string; heights_mm: number[] };
+
+/** Horizontal stiffeners of the site block, drawn where the quick beam model puts them: `count`
+ * axes splitting the panel height into `count + 1` equal spans, heights from the bottom. */
+export function sheetStiffeners(
+  snapshot: ProjectSnapshot | null | undefined,
+  height_mm: number,
+): SheetStiffeners | null {
+  const block = snapshot?.project?.site?.horizontal_stiffeners;
+  const count = block?.count;
+  const profile = text(block?.profile);
+  if (!(height_mm > 0) || !Number.isInteger(count) || (count as number) < 1 || (count as number) > 3 || !profile)
+    return null;
+  const spans = (count as number) + 1;
+  return { profile, heights_mm: Array.from({ length: spans - 1 }, (_, i) => (height_mm * (i + 1)) / spans) };
 }
 
 const clip = (value: string, length: number) => (value.length > length ? value.slice(0, length - 1) + '…' : value);
@@ -506,6 +524,8 @@ const EXPORT_STYLE = [
   '.sheet-dimension line{stroke:#555;stroke-width:.8}',
   '.sheet-cut-line line{stroke:#222;stroke-width:1;stroke-dasharray:10 4 2 4}',
   '.sheet-cut-line text,.sheet-detail-mark text{font-weight:600}',
+  '.sheet-stiffener line{stroke:#2a5d8f;stroke-width:1.2;stroke-dasharray:6 3}',
+  '.sheet-stiffener text{fill:#2a5d8f;font-size:10.5px}',
   '.sheet-detail-mark rect{fill:none;stroke:#222;stroke-width:1;stroke-dasharray:4 3}',
   '.sheet-frame,.sheet-cartouche rect,.sheet-cartouche line{fill:none;stroke:#222;stroke-width:1}',
   '.sheet-symbol *{fill:none;stroke:#222;stroke-width:1}',

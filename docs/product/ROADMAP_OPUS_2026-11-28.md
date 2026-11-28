@@ -48,7 +48,7 @@ Document de passation (initialement préparé pour Astra, repris par Claude Opus
 - A2 : Oxlint à 0 avertissement (`textGuards.ts`). A3 : premier lot de 8 modules retirés de `extend-exclude` (141 → 133).
 - Actifs `desktop/public/browser-mechanics/` et `browser-nonlinear/` (525 Mo) : hors Git sur décision de Jérôme, ignorés et documentés (reconstruction dans les README `docs/verification/gpt-site-*-2026-11-16/`).
 - Restent non suivis : les essais raster lourds de `benchmarks/claustras-oxymax/raster/` (PNG ChatGPT, champs, rapports HTML) et `uv.lock` (environnement 3.13 abandonné).
-- B4 fait (voir ci-dessous) : profil atelier schéma 6.
+- B4 et B5 faits (voir ci-dessous) : profil atelier schéma 6, traverses sur la planche cotée.
 
 ## 2. Ce qu’il reste à faire pour Opus
 
@@ -94,7 +94,9 @@ flowchart LR
 - **Faire :** permettre de déclarer/confirmer ces repères dans le profil atelier (ou distinguer clairement « Découpe confirmée atelier » vs « Repères indicatifs de planéité/manutention ») sans jamais masquer une hypothèse provisoire.
 - **Accepter :** test dans `tests/test_verdict.py` prouvant qu’un profil entièrement confirmé produit un verdict `cutting` sans qualificatif provisoire, et qu’une seule règle provisoire maintient le qualificatif.
 
-#### B5 — Reporter les traverses horizontales sur la planche cotée (`ViewSheet`) et le corpus contrat
+#### B5 — Reporter les traverses horizontales sur la planche cotée (`ViewSheet`) et le corpus contrat · **fait le 28 novembre (Opus)**
+- `sheetStiffeners()` place les axes aux hauteurs du modèle de poutre rapide (`count + 1` sous-portées égales) ; la planche les trace en tirets sur la face et le dos (repères T1…T3), avec une note donnant les hauteurs depuis le bas et le profil, cité comme provisoire (liaison sans jeu supposée). Export SVG stylé, résumé accessible complété.
+- Tests : `desktop/tests/viewSheetStiffeners.test.mjs` (hauteurs et rendu SSR) ; le corpus de contrats configure un site avec une traverse.
 - **Contexte :** les traverses horizontales sont désormais modélisées end-to-end (C1 : `site_conditions.py`, `flatness.py`, `quotation.py`, `SiteDialog.tsx`, `flatnessDisplay.ts`).
 - **Faire :** dessiner les lignes d’axe en pointillés des traverses (avec leur cote de hauteur et profil provisoire) sur la planche cotée `ViewSheet.tsx` et ajouter un cas `horizontal_stiffeners` dans `desktop/scripts/worker-contract-corpus.py`.
 - **Accepter :** test de rendu dans `desktop/tests/viewSheet*.test.mjs` et validation `workerContracts.test.mjs`.

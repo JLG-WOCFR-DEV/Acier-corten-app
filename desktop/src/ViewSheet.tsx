@@ -8,6 +8,7 @@ import {
   chooseSection,
   formatMm,
   sheetCaption,
+  sheetStiffeners,
   sheetLayout,
   standaloneSheet,
   viewSheet,
@@ -132,6 +133,7 @@ export default function ViewSheet({
   );
   const sheet = useMemo(() => viewSheet(data, cuts), [data, cuts]);
   const caption = useMemo(() => sheetCaption(project, data.panel, new Date()), [project, data.panel]);
+  const stiffeners = useMemo(() => sheetStiffeners(project, sheet.height_mm), [project, sheet.height_mm]);
   const [exportIssue, setExportIssue] = useState('');
   const { width_mm: w, height_mm: h, thickness_mm: t } = sheet;
   if (!(data.polygons ?? []).length || !(w > 0 && h > 0 && t > 0)) {
@@ -164,6 +166,11 @@ export default function ViewSheet({
   const target = sheet.sections.some((cut) => cut.target) ? automatic.target : null;
   const summary = [
     ...strips.map(describe),
+    ...(stiffeners
+      ? [
+          `${stiffeners.heights_mm.length} ${stiffeners.heights_mm.length > 1 ? 'traverses horizontales' : 'traverse horizontale'} (${stiffeners.profile}, provisoire) à ${stiffeners.heights_mm.map((y) => formatMm(y)).join(', ')} mm du bas.`,
+        ]
+      : []),
     ...(target ? [`La coupe passe par le constat ${target.code} le plus sévère.`] : []),
   ].join(' ');
   const setters = [setChosenA, setChosenB];
@@ -246,6 +253,27 @@ export default function ViewSheet({
             );
           })}
 
+          {stiffeners && (
+            <g className="sheet-stiffener">
+              {stiffeners.heights_mm.map((at, index) => {
+                const y = face.y + (h - at) * s;
+                return (
+                  <g key={at}>
+                    <line x1={face.x - 10} y1={y} x2={face.x + face.width + 10} y2={y} />
+                    <line x1={back.x - 10} y1={y} x2={back.x + back.width + 10} y2={y} />
+                    {/* Only the label fits between the face and the left edge; heights go in the note. */}
+                    <text x={face.x + face.width + 12} y={y + 4}>
+                      T{index + 1}
+                    </text>
+                  </g>
+                );
+              })}
+              <text x={face.x} y={face.y - 12}>
+                Traverses {stiffeners.heights_mm.map((at, i) => `T${i + 1} ${formatMm(at)}`).join(', ')} mm du bas :{' '}
+                {stiffeners.profile} (provisoire, liaison sans jeu supposée)
+              </text>
+            </g>
+          )}
           <Strip intervals={sheet.top} along={(x) => face.x + x * s} box={top} horizontal />
           <text className="sheet-title" x={top.x + top.width + 10} y={top.y + top.height / 2 + 4}>
             Dessus
