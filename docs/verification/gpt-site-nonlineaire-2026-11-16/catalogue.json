@@ -1,0 +1,2124 @@
+[
+  {
+    "id": "atelier-ramures",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 2958615,
+        "sha256": "b775f6fe5d88aebbd192c41bbd7e8b407dca1ab26e89a35b52c422d0b35f70ef",
+        "bending_work_error": 3.8086903741962885e-07,
+        "membrane_work_error": 1.6345826323593826e-06,
+        "membrane_residual": 9.132294565375438e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 2915922,
+        "sha256": "70df569542c09169439f09f05566b85da263744f1c7d45fc56bef04c6676edf9",
+        "bending_work_error": 1.2862799247947976e-07,
+        "membrane_work_error": 1.9794967709430011e-07,
+        "membrane_residual": 8.566525140373916e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 2926996,
+        "sha256": "55d61c185c5c0e5ba6ffcf07d53cdd83f59c9cdca0125b148ef0114a700c2452",
+        "bending_work_error": 9.49410167150333e-08,
+        "membrane_work_error": 1.6882237428017532e-06,
+        "membrane_residual": 1.6417100584166711e-13
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 8370.049065,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 1.6723379951288404,
+    "max_displacement_mm": 2.6771274846672544,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 1.4830835777511902e-12
+  },
+  {
+    "id": "atelier-feuilles",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 2675858,
+        "sha256": "8aad992efcdf14274dfaaca25fc203db5c7e2fad09bdb4ca144aea1243542fd0",
+        "bending_work_error": 4.835320055462944e-08,
+        "membrane_work_error": 8.753900826441452e-09,
+        "membrane_residual": 1.0187678666938636e-13
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 2672272,
+        "sha256": "9f55f9f66a1e8dcb5af3a84f38ae0dd4a2a139a974488c4f22e5da5521a44d81",
+        "bending_work_error": 8.259915640351778e-09,
+        "membrane_work_error": 4.7637648270537625e-09,
+        "membrane_residual": 1.3714176347982742e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 2689433,
+        "sha256": "d5500a986fdd3226d936d7eee1e0d46180967344349f17f0243aca2adfb0ef14",
+        "bending_work_error": 2.4106883489416475e-08,
+        "membrane_work_error": 2.268327525811742e-09,
+        "membrane_residual": 1.394256330660497e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 7877.927143999999,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.623848388072059,
+    "max_displacement_mm": 1.1084510998378672,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 4.25466615668502e-14
+  },
+  {
+    "id": "atelier-bambou",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 1282982,
+        "sha256": "61e58e0dfa0938510deec6b8c1153446a50b01bf7cc7078331caf83fbcd1355f",
+        "bending_work_error": 1.2119333103743912e-06,
+        "membrane_work_error": 4.7970813099595944e-08,
+        "membrane_residual": 3.5267908047100937e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 1264993,
+        "sha256": "f656267651b9495bd0e11002016477923886746167b83445bcd625a1f8cc3f1c",
+        "bending_work_error": 8.746442925477993e-08,
+        "membrane_work_error": 6.221421822161233e-09,
+        "membrane_residual": 6.774124060047797e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 1268208,
+        "sha256": "13f84c8d9af8cb4ae8adfb99538854342ec5c7be19b03cacc3cbf449cf0b69b0",
+        "bending_work_error": 5.899529098574163e-08,
+        "membrane_work_error": 1.1452155446178836e-08,
+        "membrane_residual": 5.60062389212309e-15
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 3254.1563029999998,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 1.8758672204342657,
+    "max_displacement_mm": 2.0550472436732434,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 4.441670303866175e-13
+  },
+  {
+    "id": "atelier-chevrons",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 609491,
+        "sha256": "040afdeb2f54316f4ff15651ed9ed99e4c50e3bfe684a88d4a359d9f9e76585d",
+        "bending_work_error": 2.5570391137819115e-08,
+        "membrane_work_error": 1.1622324769255954e-08,
+        "membrane_residual": 2.0648248097294553e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 602152,
+        "sha256": "f6862939e90650f15ad84a0b996958c96ba736e48d38557b06cb0bdc999533f3",
+        "bending_work_error": 3.854501162692259e-09,
+        "membrane_work_error": 1.7866769619345746e-08,
+        "membrane_residual": 1.1360497011337939e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 609324,
+        "sha256": "fb8c2c7d888b65ea04fc7b2d0f089e280d816f188240c4093b58aa9835551988",
+        "bending_work_error": 8.842888188365094e-08,
+        "membrane_work_error": 9.521699362302627e-08,
+        "membrane_residual": 7.907397378461634e-15
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 1601.5796740000005,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 1.0411295635550903,
+    "max_displacement_mm": 43.255209107860814,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 2.1034627897518958e-09
+  },
+  {
+    "id": "atelier-cellules",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 2130896,
+        "sha256": "984637ac90ffefe7d2d6e531c166f3fb7c33d4c5aa0c1b2cda0c8c6c9b9162b8",
+        "bending_work_error": 3.802592912993674e-06,
+        "membrane_work_error": 5.388232289238459e-07,
+        "membrane_residual": 8.093285856128166e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 2123523,
+        "sha256": "f4aa8c33894deba1a236abfecd3f29d5236fff813bbc159333d338323e1b5838",
+        "bending_work_error": 7.608148333559939e-09,
+        "membrane_work_error": 7.787015388061036e-08,
+        "membrane_residual": 6.764402701065937e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 2136484,
+        "sha256": "10e9570686677cc571bac0e873a0d8c4ec30a84f427818e37d640a32be9c3d32",
+        "bending_work_error": 1.7287646314478877e-08,
+        "membrane_work_error": 5.560299871643082e-07,
+        "membrane_residual": 1.300908098551037e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 5556.063716000001,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 1.8595062290957685,
+    "max_displacement_mm": 2.094176542280466,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 4.040307187351334e-13
+  },
+  {
+    "id": "atelier-fentes",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 2517509,
+        "sha256": "789523ecadc761e8c54fff1e315563b1dac8cbda10150d69efa21d9c4949b5db",
+        "bending_work_error": 5.6525722214040286e-08,
+        "membrane_work_error": 3.0245138837869945e-08,
+        "membrane_residual": 8.074380288291558e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 2493507,
+        "sha256": "9aec4637e4fef2a32eb9f6ec373c78200fb0b211940419721e52438eac567bc9",
+        "bending_work_error": 1.5272406006516803e-08,
+        "membrane_work_error": 1.3507674756496613e-08,
+        "membrane_residual": 4.531409380978497e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 2508737,
+        "sha256": "99929bf68a2d5b0964a2d65e5510c1fb9b24124945dba7d1f04a00d0b4b74e91",
+        "bending_work_error": 1.7255901929580375e-08,
+        "membrane_work_error": 2.1516220138906306e-08,
+        "membrane_residual": 1.0665958185353447e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 6661.457472000002,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.7602044489443944,
+    "max_displacement_mm": 1.0226088727878617,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 3.2431079021831424e-14
+  },
+  {
+    "id": "atelier-fentes-1200",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 8973385,
+        "sha256": "a4f42340df1bf5d07663ec50da34afcc73ab0d1c4313ce298b5e40fea94988a5",
+        "bending_work_error": 1.4521465407923984e-07,
+        "membrane_work_error": 4.011526844038826e-08,
+        "membrane_residual": 1.3613911273676975e-13
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 9006524,
+        "sha256": "e187dd47941ea05fe08746cb97be37733527359a887e0aa48b5f3e3ea39e2b3a",
+        "bending_work_error": 2.1420059836962935e-08,
+        "membrane_work_error": 6.714302358545865e-08,
+        "membrane_residual": 1.0873039781747012e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 9069990,
+        "sha256": "7f050001679b383ee7c9e2b2996721bcd64116df4738699230bd2266d8d92d8f",
+        "bending_work_error": 1.1282925038713643e-08,
+        "membrane_work_error": 5.9362155635511726e-08,
+        "membrane_residual": 2.9321925205341575e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 25259.537794999997,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.90806578980659,
+    "max_displacement_mm": 0.9433459536921386,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 5.214044179012159e-14
+  },
+  {
+    "id": "atelier-lignes-1200",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 2863377,
+        "sha256": "7362cbf24e668aa69e48e3e25349d4733e2234812b1fb1afff5417b3aae892b8",
+        "bending_work_error": 9.574167014747559e-09,
+        "membrane_work_error": 2.8979415001018083e-07,
+        "membrane_residual": 3.240810796313103e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 2843190,
+        "sha256": "aa193db6bc58d0e3e60cd5a789086475f847ccc10b21b91f120cc883281bfd07",
+        "bending_work_error": 8.8040437384862e-08,
+        "membrane_work_error": 8.459586253728446e-09,
+        "membrane_residual": 8.609022921743812e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 2874354,
+        "sha256": "132edd5f1f8f804faebf4f69d49ac48ec5674065ec3a2ec826c46a7da65eea64",
+        "bending_work_error": 1.191873266748189e-09,
+        "membrane_work_error": 1.9084986901951595e-07,
+        "membrane_residual": 1.7084431571801083e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 7660.671565000004,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 1.2383849176684572,
+    "max_displacement_mm": 7.5443670209114115,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 1.1189941499440701e-09
+  },
+  {
+    "id": "atelier-gradient",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 3504852,
+        "sha256": "4c448b21507870665a8239be367b52deced8f286e0c1d62fd112e7b79e3d280f",
+        "bending_work_error": 2.283157307658712e-08,
+        "membrane_work_error": 1.3864399628360502e-08,
+        "membrane_residual": 1.274677147723761e-13
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 3467710,
+        "sha256": "70ad45033a9c5b7b457b850ddbf7e74c692f4475f55fa5a0c1efb88054fa5b63",
+        "bending_work_error": 1.0608157352542946e-08,
+        "membrane_work_error": 7.96378718526114e-09,
+        "membrane_residual": 1.4409213070698293e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 3503837,
+        "sha256": "bf89e3ed5604ce5c8eb6f773a97356369387463f8db3922279958a99397e329a",
+        "bending_work_error": 3.613849175465589e-08,
+        "membrane_work_error": 4.423046662260788e-08,
+        "membrane_residual": 2.4448296120956204e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 8985.480831000008,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 3.6795070093054054,
+    "max_displacement_mm": 0.6716961427334353,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 6.379350888714568e-14
+  },
+  {
+    "id": "atelier-canopee-lattes",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 1452057,
+        "sha256": "e13eca720b109622388211909b1310d19f929898569145ba49e9a14755202cc4",
+        "bending_work_error": 6.828260858515733e-06,
+        "membrane_work_error": 2.456161147801339e-07,
+        "membrane_residual": 4.462136337387664e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 1433327,
+        "sha256": "130a058268f1a8da162b0ccb0b0f198268002c5c70172c8bd3f244da174b9668",
+        "bending_work_error": 3.049401198218504e-08,
+        "membrane_work_error": 9.168603076759041e-08,
+        "membrane_residual": 1.400521536789123e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 1445804,
+        "sha256": "c64ec95800d50b21ec1c9f321f8aca853375b404130d71802b66d8fc417b0f0d",
+        "bending_work_error": 2.3493111456218685e-08,
+        "membrane_work_error": 3.0549085527908915e-07,
+        "membrane_residual": 3.053895964398154e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 3642.060142000002,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 1.398389284339454,
+    "max_displacement_mm": 4.5179811195925135,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 1.0198350495793249e-11
+  },
+  {
+    "id": "atelier-canopee-lattes",
+    "panel": 2,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 1214189,
+        "sha256": "a3ecd33e6ce6de827acebad7307ad18028b0df22e306bec7d5a2d099090544d0",
+        "bending_work_error": 2.8940139160660294e-06,
+        "membrane_work_error": 3.0256555749730296e-07,
+        "membrane_residual": 4.4314455607443214e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 1200110,
+        "sha256": "1ca608d180614cc68aa8305a49def7f625a45956bec2ec98c34407b28f6cb766",
+        "bending_work_error": 4.033216205456824e-09,
+        "membrane_work_error": 1.1481438799698651e-07,
+        "membrane_residual": 8.05637828882828e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 1213223,
+        "sha256": "97d8a267bcf35f9c37189d517d1897c1feff26f359a5f54830df4edf9f4e6842",
+        "bending_work_error": 2.378451080531363e-08,
+        "membrane_work_error": 2.0785616694496412e-07,
+        "membrane_residual": 1.8831818441576404e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "limit",
+    "message": "Rotations trop grandes pour le modèle réduit (pente > 0,35). Un calcul de coque à rotations finies est nécessaire.",
+    "duration_ms": 3231.3224599999958,
+    "reached_load": 0.8097878125000001,
+    "steps": 20,
+    "buckling_factor": 0.7947383162850754,
+    "residual_mm": null,
+    "max_plastic_strain": 0.0005079684560230723,
+    "max_relative_residual": 2.300150731995775e-09
+  },
+  {
+    "id": "atelier-canopee-lattes",
+    "panel": 3,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 1254021,
+        "sha256": "fe205e182001190eb7ad70b34875bd110fe8fd9420c2147bb4e58d7a77077874",
+        "bending_work_error": 4.747718687525548e-06,
+        "membrane_work_error": 1.7119395656628456e-07,
+        "membrane_residual": 6.223777666516979e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 1239905,
+        "sha256": "e2b15bf69bdd147314388201cef28db99ecd56060510d9bd1d658689e5eab807",
+        "bending_work_error": 5.51559620198816e-09,
+        "membrane_work_error": 4.2311628201119333e-08,
+        "membrane_residual": 9.0649095241736e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 1250239,
+        "sha256": "12f41ac9c39bb31a36dcd3cc165172feb434dbb695ccd0e5b18c7f564aaf9ff9",
+        "bending_work_error": 1.40714520036056e-08,
+        "membrane_work_error": 1.7778087046949054e-07,
+        "membrane_residual": 1.733284656015754e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "limit",
+    "message": "Rotations trop grandes pour le modèle réduit (pente > 0,35). Un calcul de coque à rotations finies est nécessaire.",
+    "duration_ms": 2264.105825999999,
+    "reached_load": 0.5613906249999999,
+    "steps": 14,
+    "buckling_factor": 0.5603927321309577,
+    "residual_mm": null,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 1.7270027777988266e-09
+  },
+  {
+    "id": "atelier-piquet-fentes",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 886764,
+        "sha256": "495cc32fcaeb5bb815c26392f91fce86b497ea3d0d18afb3ec72048cef92112c",
+        "bending_work_error": 2.7196098928428114e-08,
+        "membrane_work_error": 3.1065890304660115e-08,
+        "membrane_residual": 8.726314220434764e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 876044,
+        "sha256": "44c3b842a8dd71180bfdae1bc6741b834971291646b8083067e406a81dfe3b19",
+        "bending_work_error": 5.46922547250972e-08,
+        "membrane_work_error": 5.996021679166574e-09,
+        "membrane_residual": 7.449008455382828e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 882433,
+        "sha256": "2e72a30ff7641f5dde25fce40b03c0f5cd8c5eeca3cfdd919143dff04a2e5d2e",
+        "bending_work_error": 4.407943443585083e-08,
+        "membrane_work_error": 2.921669728372933e-08,
+        "membrane_residual": 6.3860951606166544e-15
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.6
+    },
+    "status": "complete",
+    "duration_ms": 2242.719656000001,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.802184885646032,
+    "max_displacement_mm": 0.8878070536817474,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 2.895670724727408e-14
+  },
+  {
+    "id": "atelier-piquet-graminees",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 1457487,
+        "sha256": "0c5875b31ef8ed8cb3c67f5db8258fb708a2dc1112263f4bc03dc2c1c2385213",
+        "bending_work_error": 3.94817748716747e-07,
+        "membrane_work_error": 9.087729901935404e-09,
+        "membrane_residual": 1.1566011170585097e-13
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 1442936,
+        "sha256": "df04b30c9144d1b87550c01aef39f93a7560d6c10f402c1c73fe5e597ddc8889",
+        "bending_work_error": 1.7357411952190205e-08,
+        "membrane_work_error": 4.868187186701789e-09,
+        "membrane_residual": 3.272945803112654e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 1452879,
+        "sha256": "9100988f623d2ad502b396d1f8e0d42722a83b1c776a6e0e250baa7586420aea",
+        "bending_work_error": 2.3750279520839968e-09,
+        "membrane_work_error": 1.4839053541493286e-08,
+        "membrane_residual": 3.946338697837421e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.6
+    },
+    "status": "complete",
+    "duration_ms": 3682.569359000001,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.3352946131664103,
+    "max_displacement_mm": 1.1982239324843806,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 5.0147782085935523e-14
+  },
+  {
+    "id": "preset-rounds",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 3155599,
+        "sha256": "b09b1e3b933381813bad05324ffec15a66aa0ce5ab2b287353c8fb5c97c830cd",
+        "bending_work_error": 1.7693586595868283e-09,
+        "membrane_work_error": 2.0956925528281545e-08,
+        "membrane_residual": 1.2490711888798964e-13
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 3159909,
+        "sha256": "89b22b73509e0b2089ee1327529d27973a17ceb94c8f9a6ee3cf71a2e300ab12",
+        "bending_work_error": 6.605217595101465e-09,
+        "membrane_work_error": 1.1596917315337407e-08,
+        "membrane_residual": 1.949436824541538e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 3179281,
+        "sha256": "aca8af05db92236de48843f7900b2ae26067d23e7d0e6c2d5e6774bc99e93450",
+        "bending_work_error": 1.890068990206828e-09,
+        "membrane_work_error": 7.98577692862068e-09,
+        "membrane_residual": 1.7212215055046438e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 8816.563068000003,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.7069091480693306,
+    "max_displacement_mm": 1.054450849611653,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 1.1352493148262323e-13
+  },
+  {
+    "id": "preset-island",
+    "panel": 1,
+    "status": "unsupported"
+  },
+  {
+    "id": "preset-slots",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 465111,
+        "sha256": "ea372a78363f73a51a9d4ffb3449803135bf2e0c044900b3154f94e3d5f18dbc",
+        "bending_work_error": 1.1744962447046703e-08,
+        "membrane_work_error": 7.481238184503525e-09,
+        "membrane_residual": 2.4636723374012438e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 459487,
+        "sha256": "3b8978016474fc12d109521fb785ca73c196d490ea9f585e3271d40172cd2de8",
+        "bending_work_error": 5.492030008547033e-08,
+        "membrane_work_error": 8.592489164627182e-09,
+        "membrane_residual": 4.336745509183275e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 462387,
+        "sha256": "2da1ce836dea8177e95f3795b6d65913f167ec70d2cff0834ba0f74091d63729",
+        "bending_work_error": 2.0017205892841616e-08,
+        "membrane_work_error": 6.643848804444019e-10,
+        "membrane_residual": 3.983416502535955e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 1150.8843699999998,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.7331693253848033,
+    "max_displacement_mm": 1.038541258092482,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 2.678286705589308e-14
+  },
+  {
+    "id": "preset-triptych",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 1682648,
+        "sha256": "f53ea0b8be2ed2015d07866b55db34951d759b7059904a1c134625615a1bed8d",
+        "bending_work_error": 9.795471211937468e-09,
+        "membrane_work_error": 3.429479478178621e-09,
+        "membrane_residual": 6.970249638407542e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 1678488,
+        "sha256": "8552fe4059f41c5f9d98e04472a51afc0f28dc3dd12f3aea242ce635620505aa",
+        "bending_work_error": 5.506981204383976e-09,
+        "membrane_work_error": 1.5277801246327272e-10,
+        "membrane_residual": 9.581324111030759e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 1688776,
+        "sha256": "adf44e574ab60be3aa5531fc286ac6914d0ad46bcf01f1a0d84d66f9040b33d8",
+        "bending_work_error": 7.604533158733773e-08,
+        "membrane_work_error": 7.014178460273968e-09,
+        "membrane_residual": 1.3502902754353908e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 4409.524621999997,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.617189012330325,
+    "max_displacement_mm": 1.1129997227868198,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 6.654026520642702e-14
+  },
+  {
+    "id": "preset-triptych",
+    "panel": 2,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 1725193,
+        "sha256": "cd08bbcb37db1238243df9aaa2f8201bc794bccfb14117ade51052aaeeafde71",
+        "bending_work_error": 3.976086793144873e-09,
+        "membrane_work_error": 1.620287592984937e-08,
+        "membrane_residual": 7.500477618759694e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 1710865,
+        "sha256": "307769a26fa7ce30a8b75b47909a1972c9ee8501466d89edf27312dc422d5980",
+        "bending_work_error": 7.957215331089174e-09,
+        "membrane_work_error": 1.2125551673847212e-09,
+        "membrane_residual": 9.864957123766788e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 1720856,
+        "sha256": "2ada596331fd66fcb8631897a5e41f4882624127e914b5b19deda077a0eebb8b",
+        "bending_work_error": 3.039318929864976e-08,
+        "membrane_work_error": 1.0848317910649996e-08,
+        "membrane_residual": 2.041338993333722e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 4575.959533999994,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.6335239816823,
+    "max_displacement_mm": 1.1018746425221237,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 5.766299204292923e-14
+  },
+  {
+    "id": "preset-triptych",
+    "panel": 3,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 1715033,
+        "sha256": "50ff4197ac1858380b960814b511dca5e1f955bf757e909064c568c161ddf4cc",
+        "bending_work_error": 9.159270786263107e-09,
+        "membrane_work_error": 4.5161927531012225e-09,
+        "membrane_residual": 6.94800045784244e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 1703185,
+        "sha256": "f2456ac7f13f9e9ee2ddb8285c710ebabb94fe6a2b6ca5fa5dfc95de50a51262",
+        "bending_work_error": 2.9622715835841973e-08,
+        "membrane_work_error": 4.310193535417284e-09,
+        "membrane_residual": 8.703883653206353e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 1710876,
+        "sha256": "68363e934e7547af7b9c477002b105ec809afe0977e32b15ffe2bfe6d985b772",
+        "bending_work_error": 1.945912209144751e-09,
+        "membrane_work_error": 1.5696766775263882e-08,
+        "membrane_residual": 1.3132995816219656e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 4557.235551999998,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.444544149993711,
+    "max_displacement_mm": 1.2459619760956733,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 1.9888594980575479e-13
+  },
+  {
+    "id": "trial-sparse",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 1889481,
+        "sha256": "81830eeba9cd79bc8495efe403cc61f75f46c7bce50d02f147e0003ba848bdcc",
+        "bending_work_error": 2.249543440413504e-09,
+        "membrane_work_error": 7.455540629308643e-10,
+        "membrane_residual": 9.802931496998083e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 1897841,
+        "sha256": "9cc63579340b87f2ced5eea86abbc502a13008152069a378db4297a656a796c3",
+        "bending_work_error": 2.0913873632899538e-08,
+        "membrane_work_error": 6.429730525780997e-09,
+        "membrane_residual": 1.1948922150233186e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 1912374,
+        "sha256": "e07036a5e93c111a4232b69a9555d8279c511e0cdf700f30e544acfcbcb96893",
+        "bending_work_error": 1.4758767541422912e-08,
+        "membrane_work_error": 1.4165369099927716e-08,
+        "membrane_residual": 1.3344816872677781e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 5319.509528999988,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.8865243048042886,
+    "max_displacement_mm": 0.954006660785337,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 1.3047492940208093e-13
+  },
+  {
+    "id": "trial-fronds",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 3884585,
+        "sha256": "11c47fc9774aeb7ddf3186928c00eb326882593f51ffb8c8e23726e6ef8b59d6",
+        "bending_work_error": 2.5138805481716986e-09,
+        "membrane_work_error": 2.3876675747658282e-08,
+        "membrane_residual": 9.466203973974544e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 3854846,
+        "sha256": "1e7fcc45c4cba98b4be0d5eabf9596f472333123fbde43d1021fc4cc7e980272",
+        "bending_work_error": 8.068478551948033e-09,
+        "membrane_work_error": 1.1893690476938445e-08,
+        "membrane_residual": 4.836996214492579e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 3888432,
+        "sha256": "8c1b6286155106663c331c40bc504df9a0eacf873072c5575dff4f72ca47e238",
+        "bending_work_error": 8.882392155129537e-09,
+        "membrane_work_error": 2.4284607214042353e-08,
+        "membrane_residual": 1.2380478249651927e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 10724.425915,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.5562830238381924,
+    "max_displacement_mm": 1.1565972323079543,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 5.076181130220049e-14
+  },
+  {
+    "id": "trial-close",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 3465207,
+        "sha256": "b79f1b60e45c34b9dba171e61ba727bab21e14a360aa965aecce2d5f6621a6be",
+        "bending_work_error": 5.79660279775851e-08,
+        "membrane_work_error": 4.4300387802564956e-09,
+        "membrane_residual": 7.686484167461488e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 3435994,
+        "sha256": "a563e6d4a1d8a6f54dc401cee221ddf4031804117bc5e7df627c8e3fba6ae644",
+        "bending_work_error": 1.0063861299869359e-08,
+        "membrane_work_error": 2.8961310460928757e-08,
+        "membrane_residual": 6.28636164501678e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 3466045,
+        "sha256": "23ef7bac112667e8329fe5fe09f1fb8b5d8da5dac4043232350be904b16553a9",
+        "bending_work_error": 1.4495331934760713e-08,
+        "membrane_work_error": 1.9109231752523215e-08,
+        "membrane_residual": 1.2004066061331055e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 9857.437527000002,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.261809405474574,
+    "max_displacement_mm": 1.426422424915091,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 2.859529948370124e-13
+  },
+  {
+    "id": "atelier-ramures-dense",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 10637443,
+        "sha256": "d5679096f55c2af837673b5c675c8a1236c0c5ff7cd539029bc97bbe68f39a48",
+        "bending_work_error": 1.6194965473115275e-06,
+        "membrane_work_error": 7.700560591406003e-07,
+        "membrane_residual": 1.7552120665209317e-13
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 10611880,
+        "sha256": "c878932ead3399f0a1f4b08d5b05d19e7af3f13f64fb7b70229237d2e43c10ed",
+        "bending_work_error": 3.4608828580751094e-08,
+        "membrane_work_error": 2.085316870292786e-07,
+        "membrane_residual": 4.819376015221501e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 10699807,
+        "sha256": "3f608e251c83dbbb319d277fd1faa3f47dab188358ac30e05eee89c4635512d2",
+        "bending_work_error": 1.7319422518369265e-07,
+        "membrane_work_error": 8.307249323991073e-07,
+        "membrane_residual": 2.1605439091048561e-13
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 31125.615775000002,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 1.9028897470635162,
+    "max_displacement_mm": 1.99281361269921,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 5.0892372041047685e-12
+  },
+  {
+    "id": "atelier-frondes",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 6124487,
+        "sha256": "94efa01c1ec1cf54dc76fd0364482d49c990670b04563c53fa2c1e87719c787e",
+        "bending_work_error": 3.312399521337994e-08,
+        "membrane_work_error": 1.1448092473997917e-08,
+        "membrane_residual": 1.3256854112700319e-13
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 6101573,
+        "sha256": "515b396185f48cc4d7dd144f61671e68f2569c50464c08f2a6aa0d20e889d7cf",
+        "bending_work_error": 5.238563582921074e-09,
+        "membrane_work_error": 2.9574221294126346e-08,
+        "membrane_residual": 3.183093459495365e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 6138147,
+        "sha256": "b9f2630d6f6e2d1b5479557e0a139ab6c464d5f025fedd11453e514e05380159",
+        "bending_work_error": 5.035922789886627e-10,
+        "membrane_work_error": 2.987379121854872e-08,
+        "membrane_residual": 1.9204477583483087e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 17054.913096,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.273968509182145,
+    "max_displacement_mm": 1.4128682223533737,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 1.1564188929639204e-13
+  },
+  {
+    "id": "atelier-bambou-dense",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 9993500,
+        "sha256": "7aa5da1d9971e2ef9c639f33fe3a6a2a2266c51da8974d9eba6b83a71468b1fd",
+        "bending_work_error": 4.235580639555536e-07,
+        "membrane_work_error": 4.41956802266219e-08,
+        "membrane_residual": 1.3584991341846335e-13
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 9911273,
+        "sha256": "a42efddbf98b4b8dd0a76157f97c1294df39e4c83eb490966c26018c5fb62a32",
+        "bending_work_error": 6.167019395153517e-08,
+        "membrane_work_error": 1.0976717068622577e-07,
+        "membrane_residual": 2.0931613532484978e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 9969419,
+        "sha256": "d0ce27794b998519210c1dbf2ea49f721d294f63e42754df5873c20f834e5043",
+        "bending_work_error": 5.404186020907531e-08,
+        "membrane_work_error": 5.767034805259641e-08,
+        "membrane_residual": 2.6539131766134938e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 28058.715477000005,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.258419477180791,
+    "max_displacement_mm": 1.4303546642405478,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 6.52657963154146e-14
+  },
+  {
+    "id": "atelier-treillis",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 275311,
+        "sha256": "042025f200bd9147b230750dbb4e8f1d310a98c1ac62bb3061caa588aa47501b",
+        "bending_work_error": 5.847275852399747e-08,
+        "membrane_work_error": 2.3835742268829563e-08,
+        "membrane_residual": 1.9900826799686105e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 271662,
+        "sha256": "83dd6a85b50a653c291d8b6dfdd6101b59029a03f0ec510b172a5a23935eb58c",
+        "bending_work_error": 3.216615618306662e-08,
+        "membrane_work_error": 2.5412947080027948e-08,
+        "membrane_residual": 1.1596686811079512e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 276776,
+        "sha256": "d4320e29b392a6385366de4e8da1a6646e95e20ff9e4476a90af3ef33ea8eeb7",
+        "bending_work_error": 1.0478538481351052e-08,
+        "membrane_work_error": 3.6690437799080655e-08,
+        "membrane_residual": 3.91459930081042e-15
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 681.2574109999987,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.592453492060438,
+    "max_displacement_mm": 1.1303020613978427,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 4.76683914645995e-14
+  },
+  {
+    "id": "atelier-cellules-dense",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 4346271,
+        "sha256": "8e5dc98cb270d7331b277afe50c6cdb3a999cca37888466609f2782b2a88b4df",
+        "bending_work_error": 3.0496105325461542e-06,
+        "membrane_work_error": 1.3379662044954443e-08,
+        "membrane_residual": 9.067558022220573e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 4338827,
+        "sha256": "9bb2529ac86d27bba840870a07687926d2c442a8a41283b0f62796a2bf086057",
+        "bending_work_error": 1.4554492722140822e-08,
+        "membrane_work_error": 3.5199234860172623e-08,
+        "membrane_residual": 7.273018344976432e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 4370030,
+        "sha256": "88af58d06fa04a2d7e97ce543448ceab1924859ced775e59e2cfe80a3b37610e",
+        "bending_work_error": 3.461086039990846e-08,
+        "membrane_work_error": 2.627333861582315e-08,
+        "membrane_residual": 1.403791206415641e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 11422.093834,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.056297975049756,
+    "max_displacement_mm": 1.7040588347671577,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 5.440594078777798e-14
+  },
+  {
+    "id": "atelier-fentes-1100",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 8183266,
+        "sha256": "9657933d0a94d2bb0938bc850d435f02ac1e34418a236e1fd1374411847f542e",
+        "bending_work_error": 1.376798415275715e-07,
+        "membrane_work_error": 2.2412608213784324e-08,
+        "membrane_residual": 1.400287221853076e-13
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 8178321,
+        "sha256": "ccc6105db6dcab51d0e28c47ddc241e2ba69951d5386336336556f061523c16c",
+        "bending_work_error": 2.078002481198382e-08,
+        "membrane_work_error": 9.343549933760187e-08,
+        "membrane_residual": 9.854815280713725e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 8253793,
+        "sha256": "a22411ff6c9a78744bce0d501196924b9fecc803fad386b7bcd5d17942299575",
+        "bending_work_error": 2.7908771960127865e-09,
+        "membrane_work_error": 1.016913375728734e-08,
+        "membrane_residual": 2.5594108657141272e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 23952.38263400001,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.8995164335761014,
+    "max_displacement_mm": 0.9475926523307139,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 5.845812259481134e-14
+  },
+  {
+    "id": "atelier-lignes-1100",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 2905294,
+        "sha256": "4abe979456f2f8434ae89be2f89921abded26c47d115bb7ba374b1f2695ad364",
+        "bending_work_error": 8.239264637222021e-08,
+        "membrane_work_error": 2.9501815812515986e-07,
+        "membrane_residual": 3.330511674676621e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 2882446,
+        "sha256": "daca46fe4b0feeba6a76ffade17ac76edea98fa0994247e589e85f0ec25dff67",
+        "bending_work_error": 4.7172683093066325e-08,
+        "membrane_work_error": 3.965794048710336e-08,
+        "membrane_residual": 7.796079955181856e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 2916312,
+        "sha256": "02e3bcb0c5da031a04da9d125a57a37360451e5e19fe20e3323d40bdc7cdb71e",
+        "bending_work_error": 1.4156756100724976e-08,
+        "membrane_work_error": 3.225102909176769e-07,
+        "membrane_residual": 1.5595440129689795e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 8408.503681999995,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 1.3524737527786874,
+    "max_displacement_mm": 5.105193657194455,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 1.0669002210236214e-10
+  },
+  {
+    "id": "atelier-vagues",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 1145621,
+        "sha256": "4183744cad683501138d04e4923e349e6002e615d667160116fc29c76ba8eb23",
+        "bending_work_error": 5.7520444962655404e-08,
+        "membrane_work_error": 2.0430044167518702e-07,
+        "membrane_residual": 7.332539691952599e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 1140541,
+        "sha256": "2f7e49e5899f581ca6c9b4ec53e57db2c381cf00cc8e47d695d2db0066ed805f",
+        "bending_work_error": 5.096984501129498e-08,
+        "membrane_work_error": 5.789026680247389e-08,
+        "membrane_residual": 1.5935374139767518e-13
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 1140819,
+        "sha256": "8a06faf54d783319f069a3b113455a3d0eb3a4ced82d78748a592a4023f1b8c1",
+        "bending_work_error": 2.6797171037706846e-08,
+        "membrane_work_error": 2.0717096727018713e-07,
+        "membrane_residual": 1.060822168555658e-13
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 3193.521306999988,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.756658143386936,
+    "max_displacement_mm": 1.024655126685486,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 3.288929503917996e-14
+  },
+  {
+    "id": "atelier-canopee",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 534485,
+        "sha256": "bd7378eb2cb31850183c2ccfe2f52e426a2d4b142a93c1eed31908821e4357ee",
+        "bending_work_error": 1.687392111593411e-06,
+        "membrane_work_error": 2.1058293189213373e-06,
+        "membrane_residual": 5.1344923942068847e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 526403,
+        "sha256": "8cc3bc0e973b609e589c1c698ceeb48baa77a15fbfff4052b872798299328508",
+        "bending_work_error": 1.9514179572244217e-07,
+        "membrane_work_error": 1.2769582400373736e-06,
+        "membrane_residual": 4.5099482043864046e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 533246,
+        "sha256": "952a16d45ecaa5ece3c0db44cbe868a19deaa5c72870923899efcfe11b1c526e",
+        "bending_work_error": 2.220912860284585e-07,
+        "membrane_work_error": 1.934957713833896e-06,
+        "membrane_residual": 3.6108633620579093e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 1430.716432000001,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 1.5676944926256422,
+    "max_displacement_mm": 3.1707233688322836,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 1.6105193165235247e-13
+  },
+  {
+    "id": "atelier-canopee",
+    "panel": 2,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 531233,
+        "sha256": "03f3f6b224b6e8da8b0eead6bce37fd27d55b245bbdea04a110f9350ce78928f",
+        "bending_work_error": 2.3354512228568325e-06,
+        "membrane_work_error": 1.2360472190220406e-06,
+        "membrane_residual": 5.2321274621723016e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 525474,
+        "sha256": "78b8c2396bbe132e9777cf8e1a3b747dab8eec26855c5773affb4cf2151ccc70",
+        "bending_work_error": 1.0817537954288525e-07,
+        "membrane_work_error": 4.186410347273295e-07,
+        "membrane_residual": 4.548172780920483e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 532064,
+        "sha256": "94e461f5854d58c9f04dced751785cdfebc1c9dc32822e116db1a9f6a4cecb8a",
+        "bending_work_error": 2.7249920986349707e-08,
+        "membrane_work_error": 1.6008218330920698e-06,
+        "membrane_residual": 3.1930557975247826e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 1367.6866579999914,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 1.3515397465000336,
+    "max_displacement_mm": 5.120326902339146,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 1.838959367677213e-12
+  },
+  {
+    "id": "atelier-canopee",
+    "panel": 3,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 498577,
+        "sha256": "048c0b9336a1d88f8435ff0e7d32f9d211110745845284f5e0677d3c52b1b984",
+        "bending_work_error": 1.4387231539458867e-06,
+        "membrane_work_error": 1.1118460916392792e-06,
+        "membrane_residual": 7.64063871015439e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 494954,
+        "sha256": "8e4a6b8e4c934f26acefe230f393f11ad2b0f885e233ac4943d7c3bbe8431a3e",
+        "bending_work_error": 1.1424163959272704e-07,
+        "membrane_work_error": 6.42553859453443e-07,
+        "membrane_residual": 3.0479093699729934e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 498859,
+        "sha256": "66f68e72ff77804b0780e25edbe35f58a06b4398f6748c315b503930b3a045c5",
+        "bending_work_error": 1.1054331661153327e-07,
+        "membrane_work_error": 1.4285516183321079e-06,
+        "membrane_residual": 3.6953865958863814e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "limit",
+    "message": "Rotations trop grandes pour le modèle réduit (pente > 0,35). Un calcul de coque à rotations finies est nécessaire.",
+    "duration_ms": 1350.9912699999986,
+    "reached_load": 0.9727812500000003,
+    "steps": 22,
+    "buckling_factor": 0.9726309411357564,
+    "residual_mm": null,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 6.59947941537569e-09
+  },
+  {
+    "id": "atelier-horizon",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 925178,
+        "sha256": "b72f94b404eb6651e71a3c0d2ad17fa93ff43a3c1874ee958a82d9eb5c6ff7f5",
+        "bending_work_error": 6.954681663895457e-08,
+        "membrane_work_error": 6.240914829369615e-08,
+        "membrane_residual": 2.8625194124564647e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 917329,
+        "sha256": "43680142ec0c83ad902c086f4171a906a6c8938d5517e4fe5f03548fbb77deb0",
+        "bending_work_error": 2.3841153495851586e-09,
+        "membrane_work_error": 4.110298323922734e-09,
+        "membrane_residual": 3.889824159380758e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 921364,
+        "sha256": "1cb59016a6d2e7c9a1647bd5ed5da7b6b78d87990185d9aabb348aa5e52d3e8a",
+        "bending_work_error": 1.18267463600219e-08,
+        "membrane_work_error": 8.250319094571523e-08,
+        "membrane_residual": 9.068235492414063e-15
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "limit",
+    "message": "Rotations trop grandes pour le modèle réduit (pente > 0,35). Un calcul de coque à rotations finies est nécessaire.",
+    "duration_ms": 1802.1320800000103,
+    "reached_load": 0.6455624999999999,
+    "steps": 15,
+    "buckling_factor": 0.6385954973232095,
+    "residual_mm": null,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 6.126750596121492e-09
+  },
+  {
+    "id": "atelier-horizon",
+    "panel": 2,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 843362,
+        "sha256": "3f28bdaff6fb99873746fbc742978530b71dafec48b9fd02aac31d229e253045",
+        "bending_work_error": 6.214844050500545e-08,
+        "membrane_work_error": 5.532019198284388e-08,
+        "membrane_residual": 2.644595624881192e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 843190,
+        "sha256": "5d0e7c3e14234913588f54e3294a02cd0658d128da97ce39c3ce5eba5ed7ad3a",
+        "bending_work_error": 5.514478429446967e-09,
+        "membrane_work_error": 1.961371687286828e-08,
+        "membrane_residual": 3.126737957440446e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 848663,
+        "sha256": "6cdf690ace8efb465011e30bd1900fca063fbe3714944217374f78fd1627310a",
+        "bending_work_error": 1.9642487636417627e-10,
+        "membrane_work_error": 1.0462172017611238e-08,
+        "membrane_residual": 9.108507736678547e-15
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "limit",
+    "message": "Rotations trop grandes pour le modèle réduit (pente > 0,35). Un calcul de coque à rotations finies est nécessaire.",
+    "duration_ms": 2325.038590000011,
+    "reached_load": 0.7445671875000001,
+    "steps": 18,
+    "buckling_factor": 0.7319251129003573,
+    "residual_mm": null,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 6.032229058617378e-09
+  },
+  {
+    "id": "atelier-horizon",
+    "panel": 3,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 870234,
+        "sha256": "5be4921d99d3a9f6c0ecd5961d02209b13dc3128db4b07c5b548fb99bff450d2",
+        "bending_work_error": 8.850080668310056e-10,
+        "membrane_work_error": 7.986605798926405e-08,
+        "membrane_residual": 2.6998995305604282e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 860766,
+        "sha256": "eac6be0b3144d0f5e24011cb43c33e9c4ad1efb3fad431a899673cf6f610eba1",
+        "bending_work_error": 2.2920762177136567e-08,
+        "membrane_work_error": 1.7605340518755952e-08,
+        "membrane_residual": 2.6997572018405848e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 863993,
+        "sha256": "9db37d98edecfaf019798f15e179b0ca4f4572a6eb9e117694a0ce38db7acde3",
+        "bending_work_error": 1.2244253611015665e-08,
+        "membrane_work_error": 6.180770539820912e-08,
+        "membrane_residual": 9.051890856807244e-15
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "limit",
+    "message": "Rotations trop grandes pour le modèle réduit (pente > 0,35). Un calcul de coque à rotations finies est nécessaire.",
+    "duration_ms": 2188.670737999986,
+    "reached_load": 0.75689375,
+    "steps": 18,
+    "buckling_factor": 0.7435105558068253,
+    "residual_mm": null,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 8.353354025465236e-09
+  },
+  {
+    "id": "atelier-piquet-bambou",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 2838287,
+        "sha256": "24f327e808a8e48809cbdc7eab2c1abe628b1200b6d7bdf7ba7e7fe34980e837",
+        "bending_work_error": 3.2767497025742998e-06,
+        "membrane_work_error": 1.2395973802981075e-08,
+        "membrane_residual": 1.6892337779180154e-13
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 2824013,
+        "sha256": "00cfd95253cb5e4214e1d9fd2196dc3db17abc36dbde533609c144244ef2b3da",
+        "bending_work_error": 1.5222859195418437e-08,
+        "membrane_work_error": 8.527723083240346e-09,
+        "membrane_residual": 1.3097969978053898e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 2839730,
+        "sha256": "a570aa438c889c779bb498962ba306695e66891333c2ae460ea6a39025b418fa",
+        "bending_work_error": 3.7641378236585865e-08,
+        "membrane_work_error": 6.938508301246316e-08,
+        "membrane_residual": 9.145517709162558e-15
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.6
+    },
+    "status": "complete",
+    "duration_ms": 8301.42440800002,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 3.3297295920504477,
+    "max_displacement_mm": 0.6867729153648429,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 5.457754052575661e-14
+  },
+  {
+    "id": "preset-solid",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 244406,
+        "sha256": "c7fde42ed09e1087bbd219bf95a76eb137c3780574a82b80040ee255fca3593e",
+        "bending_work_error": 1.0647460024770794e-07,
+        "membrane_work_error": 2.6106432571282312e-08,
+        "membrane_residual": 4.460414349685723e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 241289,
+        "sha256": "026fb59a7be6fc82a8cad1a8f80b9d30c9cc5005e960cc23058304be2b0112b7",
+        "bending_work_error": 2.5709644524418707e-08,
+        "membrane_work_error": 3.7303309885494684e-08,
+        "membrane_residual": 1.9902458548229105e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 247111,
+        "sha256": "0d9ca6dd7b4772b1dac5b1375fe55cf524b7ccf6938437a4f09e205c1c09ff7a",
+        "bending_work_error": 3.4371340218442015e-08,
+        "membrane_work_error": 8.706369625244292e-09,
+        "membrane_residual": 5.367464871344302e-15
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 686.0990119999915,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.9454432589143678,
+    "max_displacement_mm": 0.9250666228951742,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 1.609217159382339e-13
+  },
+  {
+    "id": "preset-botanical",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 453923,
+        "sha256": "d9ef3da1074fdbcdb4e548c1818c12c88c1ff5501c9d2319e801cfce1a67780d",
+        "bending_work_error": 6.805550256672177e-08,
+        "membrane_work_error": 3.872714485542161e-06,
+        "membrane_residual": 2.41369395955477e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 446320,
+        "sha256": "0b47deb291c6e35627ac53acfbabd97f0b30d5d4f6c11209f5e10ef8f1f3aa55",
+        "bending_work_error": 5.045060613717567e-08,
+        "membrane_work_error": 1.2805148947858669e-06,
+        "membrane_residual": 3.8435518452780345e-14
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 449550,
+        "sha256": "afc4afe99ddf2c5363c660ca85bc7565748be5ef36b41f6b7b79cee5f488f8cb",
+        "bending_work_error": 1.545524819235311e-08,
+        "membrane_work_error": 3.7294953116884244e-06,
+        "membrane_residual": 4.240440814994501e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 1251.3563739999954,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 1.4693782682115653,
+    "max_displacement_mm": 3.8320440712179886,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 9.182925317315885e-11
+  },
+  {
+    "id": "preset-bridge",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 259808,
+        "sha256": "d81858f0edfa2656551174a6bb47aa83de237ab853160f265a3cfdb9e3ba3748",
+        "bending_work_error": 8.430005138393426e-09,
+        "membrane_work_error": 8.570619880465813e-09,
+        "membrane_residual": 1.9265434906778866e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 255560,
+        "sha256": "60f04c9deafc489a73a41ed86a4c6a545135a3d3056a044091c42fab59a52781",
+        "bending_work_error": 1.229207491348916e-08,
+        "membrane_work_error": 1.5026868194212284e-08,
+        "membrane_residual": 1.6017304475809456e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 263041,
+        "sha256": "f00f65c67a3ccd900fa2a37a79bf8b15ba6556528a4a332c8f4d95aa96b4f996",
+        "bending_work_error": 1.7000254093346712e-08,
+        "membrane_work_error": 3.02848881528206e-08,
+        "membrane_residual": 1.4705348248348577e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "limit",
+    "message": "Équilibre non atteint : calcul interrompu, aucune forme permanente validée.",
+    "duration_ms": 733.77685200001,
+    "reached_load": 0.35367187499999997,
+    "steps": 9,
+    "buckling_factor": 0.36149943157253195,
+    "residual_mm": null,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 1.5324500708817563e-09
+  },
+  {
+    "id": "preset-dense",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 2313745,
+        "sha256": "66ea02911698fc09998d58502041f90868278741e45e17c1fb1fea5881e0a9f7",
+        "bending_work_error": 1.3922359709539478e-08,
+        "membrane_work_error": 2.5109851087279367e-08,
+        "membrane_residual": 1.0807279226065018e-13
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 2289572,
+        "sha256": "e26ed4e17807ac997d8f2ff889df935b6e86ff7a7214bf90d1b2bbc35ad1b43d",
+        "bending_work_error": 1.4801410652687252e-08,
+        "membrane_work_error": 1.1784055953256711e-09,
+        "membrane_residual": 8.395002384300364e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 2318174,
+        "sha256": "d47bf047c23afa7cba9c09d9d5b81926cd9aae5db364e137c39633cbb0122e16",
+        "bending_work_error": 1.4628591782361866e-08,
+        "membrane_work_error": 2.575650137615071e-08,
+        "membrane_residual": 1.98397959987023e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 6499.150739000004,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.633549509277861,
+    "max_displacement_mm": 1.1017908481885623,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 1.5005481507714792e-13
+  },
+  {
+    "id": "preset-raster",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 1153045,
+        "sha256": "f239267896035c1bcd689a011efd77279811d26534ea9ebe5893f3dea61eab74",
+        "bending_work_error": 2.6618845239134714e-08,
+        "membrane_work_error": 2.445692293129298e-08,
+        "membrane_residual": 6.891338415182874e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 1149650,
+        "sha256": "8f11cda9d4a2ec6039b89a3054a054257ae5a6927f64fa0957fb5e441998986b",
+        "bending_work_error": 2.04709893480981e-09,
+        "membrane_work_error": 4.132975739423728e-09,
+        "membrane_residual": 7.633901382861873e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 1160775,
+        "sha256": "2c20ac4c63e73748e1f014cc2cd90f47a475e55189140377536d087967c97e63",
+        "bending_work_error": 1.8779487964692976e-09,
+        "membrane_work_error": 8.946325680270206e-09,
+        "membrane_residual": 9.657650614020654e-15
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 3298.629390999995,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.6455791486497255,
+    "max_displacement_mm": 1.0938124173254313,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 5.188296338897856e-14
+  },
+  {
+    "id": "trial-leaves",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 4525389,
+        "sha256": "18d59b5b94fe3b5078f143ca9399618f26cd88b9450ea35e1349d52396452c1a",
+        "bending_work_error": 3.1910238229571064e-08,
+        "membrane_work_error": 2.640823359989497e-08,
+        "membrane_residual": 9.564901650384925e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 4490818,
+        "sha256": "3eba36b846329e37d08a0ed7465de8433ac6cccecee5233cca9169747e197ebc",
+        "bending_work_error": 7.047623373779288e-09,
+        "membrane_work_error": 3.6635271483120846e-08,
+        "membrane_residual": 6.9059596652023475e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 4524841,
+        "sha256": "947fd5b72b0b9fa345c82f5232d80adfb288cbbc7ab0da366a796ed8667c69f9",
+        "bending_work_error": 3.0472664391822946e-09,
+        "membrane_work_error": 1.800901094917151e-08,
+        "membrane_residual": 1.4725985759025076e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 12701.289644999983,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.2109839659182104,
+    "max_displacement_mm": 1.486389688095522,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 4.225490693542591e-14
+  },
+  {
+    "id": "trial-tight",
+    "panel": 1,
+    "assets": [
+      {
+        "support": "clamped_bottom",
+        "bytes": 3809014,
+        "sha256": "f20cd18c13c613aff82687b855d9e51eb90c4e5ca46de4fdb8722b7dba233dbe",
+        "bending_work_error": 1.0405261097190532e-09,
+        "membrane_work_error": 5.107015588201591e-09,
+        "membrane_residual": 7.824903804349329e-14
+      },
+      {
+        "support": "clamped_perimeter",
+        "bytes": 3779764,
+        "sha256": "7ea154821d57649dbbf07b0f236fa89b2d4707192dffa8b539d3e3a1fc7ae013",
+        "bending_work_error": 8.01219712798229e-09,
+        "membrane_work_error": 4.365001471384744e-08,
+        "membrane_residual": 6.5096555622891996e-15
+      },
+      {
+        "support": "simply_supported_perimeter",
+        "bytes": 3811258,
+        "sha256": "ddd740d132d2569907c29e53a86e4a4b47c9df2a7a8f155407f0bccd990a8820",
+        "bending_work_error": 1.6082292053631875e-08,
+        "membrane_work_error": 1.6662888846497026e-08,
+        "membrane_residual": 1.2768071187593771e-14
+      }
+    ],
+    "settings": {
+      "thickness": 3,
+      "density": 7850,
+      "inclination": 0,
+      "support": "clamped_bottom",
+      "yieldMPa": 355,
+      "hardeningMPa": 1000,
+      "imperfectionMm": 1.8
+    },
+    "status": "complete",
+    "duration_ms": 10617.995315000007,
+    "reached_load": 0,
+    "steps": 40,
+    "buckling_factor": 2.2853417744268865,
+    "max_displacement_mm": 1.400345597367979,
+    "residual_mm": 0,
+    "max_plastic_strain": 0,
+    "max_relative_residual": 1.667480248181585e-13
+  },
+  {
+    "id": "trial-island",
+    "panel": 1,
+    "status": "unsupported"
+  }
+]

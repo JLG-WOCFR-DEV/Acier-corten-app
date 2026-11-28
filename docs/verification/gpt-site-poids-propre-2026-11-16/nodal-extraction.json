@@ -1,0 +1,33 @@
+{
+  "method": "CALC_CHAMP EFGE_NOEU + CREA_TABLE versus POST_RELEVE_T EFGE_ELNO averaged in common planar XY frame",
+  "passed": true,
+  "node_count": 8932,
+  "components": 8,
+  "comparisons": [
+    {
+      "case": 0,
+      "maximum_component_difference": 0.0
+    },
+    {
+      "case": 1,
+      "maximum_component_difference": 0.0
+    },
+    {
+      "case": 2,
+      "maximum_component_difference": 0.0
+    },
+    {
+      "case": 3,
+      "maximum_component_difference": 0.0
+    },
+    {
+      "case": 4,
+      "maximum_component_difference": 0.0
+    },
+    {
+      "case": 5,
+      "maximum_component_difference": 0.0
+    }
+  ],
+  "accepted_run_sha256": "b1a7651c742d18ded85f11f621962bb028b6ac9cfa8c920b9eb8c9cd28d4ff3a"
+}

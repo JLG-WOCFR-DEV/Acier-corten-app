@@ -1,0 +1,12 @@
+{
+  "scale": 0.576,
+  "requestedReach": 34.72222222222222,
+  "physicalReach": 19.999999999999996,
+  "threshold": 20,
+  "covered": false,
+  "nextRequest": null,
+  "report": {
+    "tone": "info",
+    "text": "Estimation des ponts à cette taille en cours…"
+  }
+}

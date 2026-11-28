@@ -1,0 +1,138 @@
+diff --git i/desktop/src/motifGaps.ts w/desktop/src/motifGaps.ts
+index 28a9e09..e0023d0 100644
+--- i/desktop/src/motifGaps.ts
++++ w/desktop/src/motifGaps.ts
+@@ -172,13 +172,17 @@ export function summarizeGaps(estimate: GapEstimate): GapSummary {
+ export type GapRules = { bridge_mm: number; border_mm: number; hole_mm: number; provisional: boolean };
+ /** Thresholds assumed before the worker has said which ones the analysis applies. */
+ const FIRST_THRESHOLD_MM = 20;
+-/** The table is asked for wider than needed, so that shrinking the motif does not ask again at once. */
+-const REACH_MARGIN = 4;
++/**
++ * The table is asked for wider than needed, so that shrinking the motif does not ask again at once. Not much
++ * wider: on 6 669 cutouts 15 mm apart, a reach of 20 mm is 2.5 MB of pairs and one of 80 mm reaches the
++ * worker's ceiling at 10 MB.
++ */
++const REACH_MARGIN = 2;
+ 
+ /** Reach to ask the worker for now, or null when the table at hand covers this scale or cannot do better. */
+ export function reachToRequest(table: (MotifGapsTable & { thresholds: GapRules }) | null, scale: number) {
+   if (!(scale > 0) || !Number.isFinite(scale)) return null;
+-  if (!table) return (REACH_MARGIN * FIRST_THRESHOLD_MM) / scale;
++  if (!table) return FIRST_THRESHOLD_MM / scale;
+   const needed = neededReach(table.thresholds, scale);
+   return table.reach >= needed || table.truncated ? null : REACH_MARGIN * needed;
+ }
+diff --git i/desktop/tests/motifGaps.test.mjs w/desktop/tests/motifGaps.test.mjs
+index beaf010..48aab02 100644
+--- i/desktop/tests/motifGaps.test.mjs
++++ w/desktop/tests/motifGaps.test.mjs
+@@ -224,13 +224,13 @@ test('markers are placed on the whole composition, narrowest first, and capped',
+ });
+ 
+ test('a table is asked for once, wider than needed, and again only when the motif shrinks past it', () => {
+-  assert.equal(reachToRequest(null, 2), 40);
++  assert.equal(reachToRequest(null, 2), 10);
+   assert.equal(reachToRequest(null, 0), null);
+   assert.equal(reachToRequest(null, NaN), null);
+   const table = { reach: 16, truncated: false, thresholds: rules };
+   assert.equal(reachToRequest(table, 2), null);
+   assert.equal(reachToRequest(table, 0.5), null);
+-  assert.equal(reachToRequest(table, 0.25), 128);
++  assert.equal(reachToRequest(table, 0.25), 64);
+   // A truncated table is the widest the worker can give: asking again would loop.
+   assert.equal(reachToRequest({ ...table, truncated: true }, 0.25), null);
+ });
+diff --git i/src/oxypanel/svg.py w/src/oxypanel/svg.py
+index fec9123..bcf675a 100644
+--- i/src/oxypanel/svg.py
++++ w/src/oxypanel/svg.py
+@@ -407,6 +407,10 @@ def symbol_viewport(symbol, use, parent_size):
+     return mapping, size, [width/scale,height/scale]
+ 
+ 
++# Longest run of metal surfaces still added one by one (about 0.3 s at this size).
++MERGED_RUN = 256
++
++
+ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *, return_report=False):
+     """Read binary fills, optionally adding thick strokes as metal regardless of colour.
+ 
+@@ -429,6 +433,21 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *,
+     ids = {el.get("id"): el for el in root.iter() if el.get("id")}
+     report = {"strokes_converted":0, "strokes_ignored":0, "symbols_resolved":0}
+     metal = Polygon()
++    # Adding metal surfaces one by one to a growing region is quadratic: 187 s for 6 669 circles,
++    # against 0.3 s when a run of consecutive surfaces is merged in one union. A void needs
++    # everything painted before it, so it merges the run first: the painting order is unchanged.
++    # A short run is still added one by one: the region is the same either way, but its vertices
++    # come out in another order, and the stored WKT of existing projects must not change.
++    painted = []
++    def merged():
++        nonlocal metal
++        if len(painted) > MERGED_RUN:
++            metal = unary_union([metal, *painted])
++        else:
++            for region in painted:
++                metal = metal.union(region)
++        painted.clear()
++        return metal
+     def walk(el, parent, inherited, using=(), viewport_size=viewport[2:], clip=None, symbol_use=None):
+         nonlocal metal
+         tag = el.tag.rsplit("}",1)[-1]
+@@ -511,17 +530,18 @@ def read_svg(path, width_mm, height_mm, tolerance_mm=0.15, strokes="refuse", *,
+             if clip is not None:
+                 region = region.intersection(clip)
+             if kind == "void":
+-                metal = metal.difference(region)
++                metal = merged().difference(region)
+             else:
+-                metal = metal.union(region)
++                painted.append(region)
+         if stroke_width:
+             # Buffer before the affine map: a nonuniform transform also stretches caps and joins.
+             region = apply(stroke_region(el,style,stroke_width,tolerance_mm/norm/2),matrix)
+             if clip is not None:
+                 region = region.intersection(clip)
+-            metal = metal.union(region)
++            painted.append(region)
+             report["strokes_converted"] += 1
+     walk(root,base,{})
++    merged()
+     envelope = box(0,0,width_mm,height_mm)
+     if not metal.is_empty and not envelope.buffer(tolerance_mm).covers(metal):
+         raise InputError("Le dessin dépasse le format déclaré ; recadrage explicite nécessaire.")
+diff --git i/tests/test_svg_corpus.py w/tests/test_svg_corpus.py
+index 980915b..509be06 100644
+--- i/tests/test_svg_corpus.py
++++ w/tests/test_svg_corpus.py
+@@ -44,3 +44,29 @@ def test_checking_corpus_never_regenerates_baselines():
+     assert result.returncode == 0, result.stdout + result.stderr
+     assert "area delta" in result.stdout and "expected refusal" in result.stdout
+     assert before == {p.name: p.read_bytes() for p in CORPUS.iterdir()}
++
++
++def test_surfaces_merged_together_keep_the_painting_order(tmp_path):
++    """Les surfaces de métal consécutives sont fusionnées d'un coup ; un vide ne retire que ce qui est peint avant lui."""
++    from shapely.geometry import box
++    from shapely.ops import unary_union
++
++    from oxypanel.svg import MERGED_RUN
++
++    # 300 surfaces avant le vide (fusion groupée), 100 après (une à une, sous le seuil).
++    squares = [(x, y) for x in range(2, 98, 5) for y in range(2, 98, 5)]
++    assert len(squares[:300]) > MERGED_RUN > len(squares[300:]) > 0
++    before = "".join(f'<rect x="{x}" y="{y}" width="3" height="3"/>' for x, y in squares[:300])
++    after = "".join(f'<rect x="{x}" y="{y}" width="3" height="3"/>' for x, y in squares[300:])
++    path = tmp_path / "order.svg"
++    path.write_text(
++        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
++        f'{before}<rect x="0" y="0" width="100" height="50" fill="white"/>'
++        f'<rect x="20" y="20" width="30" height="10"/>{after}</svg>'
++    )
++    expected = unary_union([box(x, y, x + 3, y + 3) for x, y in squares[:300]]).difference(box(0, 0, 100, 50))
++    expected = unary_union([expected, box(20, 20, 50, 30), *(box(x, y, x + 3, y + 3) for x, y in squares[300:])])
++    geometry = read_svg(path, 100, 100, 0.01)
++    assert geometry.symmetric_difference(expected).area < 1e-9
++    assert geometry.covers(box(21, 21, 49, 29)) and not geometry.intersects(box(2.5, 2.5, 4.5, 4.5))
++    assert geometry.covers(box(2.5, 52.5, 4.5, 54.5))

@@ -6,6 +6,9 @@ La [roadmap du 10 octobre](product/ROADMAP_IA_EFFORT_2026-10-10.md) garde les co
 
 | Besoin | Point d’entrée |
 | --- | --- |
+| Reprise Opus (28 novembre 2026) | [Bilan, corrections du 28 novembre et roadmap Opus](product/ROADMAP_OPUS_2026-11-28.md) |
+| Revue de code du 12 novembre pour Claude | [Trois défauts reproduits et corrections attendues](product/BILAN_POUR_CLAUDE_2026-11-12.md), [preuves](verification/bilan-claude-2026-11-12/) |
+| Corrections Sol/Astra et GPT Site du 16 novembre | [Trois défauts corrigés, tests et publication de l’aperçu](verification/corrections-2026-11-16/README.md) |
 | État des tâches, preuves et prochaines tâches | [État du registre](product/ETAT_REGISTRE.md), [roadmap courante](product/ROADMAP_2026-10-18.md), [registre](product/ROADMAP_IA_EFFORT_2026-10-10.tasks.json) |
 | Installation et lancement | [README du projet](../README.md), [Linux/ARM](LINUX_ARM.md), [Mac/SSH](MAC_ARM_SSH.md) |
 | Utilisation et commandes détaillées | [Guide](guide/UTILISATION.md) |
@@ -27,3 +30,6 @@ Depuis le 18 octobre 2026 ([bilan du 17 octobre](product/BILAN_APP_2026-10-17.md
 Toute modification de ces périmètres répond à un **incident observé** ou à une **demande d’Oxymax**, citée dans le message de commit. Le reste de l’effort va au cœur métier : import, géométrie, verdict et export.
 
 Les protocoles et rapports anciens restent datés. Un succès numérique, une relecture DXF ou une empreinte de paquet ne prouvent pas une qualification mécanique ou l’acceptation d’Oxymax.
+
+- [GPT Site : catalogue 3D et poids propre, 16 novembre 2026](verification/gpt-site-poids-propre-2026-11-16/README.md)
+- [GPT Site : flambement global et décharge élastoplastique, 16 novembre 2026](verification/gpt-site-nonlineaire-2026-11-16/README.md)

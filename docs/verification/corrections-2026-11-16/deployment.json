@@ -1,0 +1,18 @@
+{
+  "id": "appgdep_6afadc15ca4081919cd84949d85b1d34",
+  "project_id": "appgprj_6afacb47dce481918130847e10b19472",
+  "title": "Acier Corten — aperçu navigateur",
+  "version_id": "appgprj_6afacb47dce481918130847e10b19472~appgver_91502cdd82f88191ab1378b8f3b42af9",
+  "type": "publish",
+  "status": "succeeded",
+  "url": "https://acier-corten-apercu.jewoc.chatgpt.site",
+  "has_mcp": false,
+  "screenshot_asset_pointer": null,
+  "provider_deployment_id": "release---6afadc15ca4081919cd84949d85b1d34",
+  "failure_message": null,
+  "env_set_revision": 0,
+  "updated_at": "2026-11-16T10:34:17.536356+00:00",
+  "source_commit": "d51f098dd3ce591b3e8f8090f4044323c9b10866",
+  "archive": "/home/legoussejerome/dev/clones/Acier-corten-app/output/sites/acier-corten-preview.tar.gz",
+  "access": "owner-private"
+}

@@ -1,0 +1,65 @@
+{
+  "command": "pytest -q -n 0 -m budget",
+  "cpu_count": 12,
+  "cpu_time_scope": "current_python_process_excluding_children",
+  "load_average": [
+    7.32275390625,
+    8.77197265625,
+    4.22216796875
+  ],
+  "measured_utc": "2026-11-12T20:32:38.815612+00:00",
+  "measurements": {
+    "analyze_3000_holes": {
+      "cpu_seconds": 2.79113,
+      "limit_seconds": 5,
+      "passed": true,
+      "seconds": 1.725419
+    },
+    "analyze_6669_holes": {
+      "cpu_seconds": 6.604247,
+      "limit_seconds": 15,
+      "passed": true,
+      "seconds": 4.033239
+    },
+    "analyze_command_atelier_gradient": {
+      "cpu_seconds": 3.146667,
+      "limit_seconds": 1.5,
+      "passed": true,
+      "seconds": 1.14007
+    },
+    "exact_sections_6669_holes": {
+      "cpu_seconds": 0.093703,
+      "limit_seconds": 1,
+      "passed": true,
+      "seconds": 0.094372
+    },
+    "flatness_3200_holes": {
+      "cpu_seconds": 0.926123,
+      "limit_seconds": 1,
+      "passed": true,
+      "seconds": 0.594201
+    },
+    "preloaded_worker_response": {
+      "cpu_seconds": 0.000313,
+      "limit_seconds": 0.3,
+      "passed": true,
+      "seconds": 0.119724
+    },
+    "read_svg_atelier-gradient": {
+      "cpu_seconds": 0.062535,
+      "limit_seconds": 2,
+      "passed": true,
+      "seconds": 0.062832
+    },
+    "write_dxf_6669_holes": {
+      "cpu_seconds": 0.773679,
+      "limit_seconds": 5,
+      "passed": true,
+      "seconds": 0.778697
+    }
+  },
+  "platform": "Linux-7.2.15-1-omarchy-x86_64-with-glibc2.44",
+  "python": "3.14.8",
+  "schema_version": 1,
+  "status": "provisional_physical_defaults_not_oxymax_confirmation"
+}

@@ -30,6 +30,7 @@ Les calculs utilisent des images Docker à installer explicitement, sans téléc
 
 **Motif → Découpe → Dossier atelier.** Choisir un motif ou importer une image ; inspecter et cadrer dans Découpe, puis contrôler avant de préparer le dossier. Pour ChatGPT, copier le prompt laser, coller un SVG, le vérifier dans l’app, puis créer le projet. Il n’y a pas encore de fournisseur d’images connecté.
 
+- **Guide technique** dans la barre de navigation de l’app. Il décrit le parcours, le moteur de découpe, la mécanique et les formats commerciaux en Europe et aux États-Unis.
 - [Guide d’utilisation : matériaux, pliage, sauvegardes, mécanique et CLI](docs/guide/UTILISATION.md)
 - [Prompts SVG, découpe laser et portée des contrôles](docs/workflows/PROMPTS_DECOUPE_LASER.md)
 - [Index des documents, preuves et archives](docs/README.md)

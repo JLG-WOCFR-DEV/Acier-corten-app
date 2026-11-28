@@ -1,0 +1,728 @@
+{
+  "catalogue_entries": 38,
+  "panels": {
+    "available": 44,
+    "unsupported": 2
+  },
+  "independent_load_cases": 264,
+  "models": [
+    {
+      "id": "atelier-bambou-dense",
+      "bytes": 16955867,
+      "sha256": "de5f54b7dbb2d42483a9af3cce57308c42366a679d3f8ef0071ce4ed28e59428",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "ef796736e5ae48cba074a60c3ab0d2ca9f575d343d2acb4216f31660b90d5e6d",
+          "nodes": 33493,
+          "triangles": 62968,
+          "minimum_angle_deg": 1.5631731623408014,
+          "max_global_equilibrium_error": 2.413224364411855e-06,
+          "max_free_dof_equilibrium_error": 5.173239467962514e-07
+        }
+      ]
+    },
+    {
+      "id": "atelier-bambou",
+      "bytes": 2534944,
+      "sha256": "90672acba6a64a95db82ccf9958ec3b9f6a9ad0f6fc1be557dd3477a4fbd7c1e",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "3d8547eb4e6b899a39fda59e3d4e96d8d2f68d09b2fe3be790c34cee840642b5",
+          "nodes": 4957,
+          "triangles": 7953,
+          "minimum_angle_deg": 5.6293380718127555,
+          "max_global_equilibrium_error": 8.074590579967542e-07,
+          "max_free_dof_equilibrium_error": 1.6032758656693947e-07
+        }
+      ]
+    },
+    {
+      "id": "atelier-canopee-lattes",
+      "bytes": 9088722,
+      "sha256": "1e765a468a4d28e6176db729be0b0b53267bbe64213ab77d8f6052f4c91ea9d0",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "894ab9e25e5639343b64c159b1bb16da6765f2e520efb6d298f54a9fdf601ec2",
+          "nodes": 6802,
+          "triangles": 8683,
+          "minimum_angle_deg": 1.6343154026515405,
+          "max_global_equilibrium_error": 3.982219747083e-06,
+          "max_free_dof_equilibrium_error": 1.0106793371935549e-06
+        },
+        {
+          "panel": 2,
+          "status": "available",
+          "geometry_sha256": "c21ffd51b361c6890eb6e1cd0c717c83d2c06c02e69c44bf6c658d4f301d5907",
+          "nodes": 5534,
+          "triangles": 7332,
+          "minimum_angle_deg": 1.895359617307358,
+          "max_global_equilibrium_error": 5.463189231205519e-06,
+          "max_free_dof_equilibrium_error": 5.628446076206646e-07
+        },
+        {
+          "panel": 3,
+          "status": "available",
+          "geometry_sha256": "2d750d9102e6fcc3264b82401353ff3e9f209e9ef5712140380f131d50f917a5",
+          "nodes": 5703,
+          "triangles": 7572,
+          "minimum_angle_deg": 2.0535928896626885,
+          "max_global_equilibrium_error": 1.3552107859857727e-06,
+          "max_free_dof_equilibrium_error": 9.84466176883102e-07
+        }
+      ]
+    },
+    {
+      "id": "atelier-canopee",
+      "bytes": 3764423,
+      "sha256": "ec28092256237743ae3d4bf83a19de1fd6965c5cf7e4a3cbfe8d1aae2fc0dd98",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "a4451bb2488abe015e20690f3941626d2d4b2354ac6dfb5a481aee43a4e1df47",
+          "nodes": 2456,
+          "triangles": 3222,
+          "minimum_angle_deg": 1.057396678923935,
+          "max_global_equilibrium_error": 1.2739896781180601e-06,
+          "max_free_dof_equilibrium_error": 1.1939886913439708e-06
+        },
+        {
+          "panel": 2,
+          "status": "available",
+          "geometry_sha256": "88d14f95d4a45d478e58390678f2d910cb87e8596ad45ba9ded75e6d39e1e575",
+          "nodes": 2442,
+          "triangles": 3218,
+          "minimum_angle_deg": 2.3696561346211693,
+          "max_global_equilibrium_error": 3.948026922226709e-06,
+          "max_free_dof_equilibrium_error": 6.657912893601425e-07
+        },
+        {
+          "panel": 3,
+          "status": "available",
+          "geometry_sha256": "c899d9ee439cbda54684bfaff33137b04864380283d5995edeb4f27308cb2ce9",
+          "nodes": 2299,
+          "triangles": 3022,
+          "minimum_angle_deg": 1.9966802911891082,
+          "max_global_equilibrium_error": 4.727318524900942e-06,
+          "max_free_dof_equilibrium_error": 1.2528835409942218e-06
+        }
+      ]
+    },
+    {
+      "id": "atelier-cellules-dense",
+      "bytes": 7214103,
+      "sha256": "098f96a941980de61c61f9b85e23f80690d36ab8fd49529220d68da97d43d169",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "7912c9acc13383d36edd0bbb7fc34cab788ccae198b00f8bc8de882584930ffd",
+          "nodes": 14543,
+          "triangles": 27404,
+          "minimum_angle_deg": 1.5896294569675167,
+          "max_global_equilibrium_error": 1.0589105533574136e-06,
+          "max_free_dof_equilibrium_error": 5.604329031094645e-07
+        }
+      ]
+    },
+    {
+      "id": "atelier-cellules",
+      "bytes": 3822295,
+      "sha256": "b0627e9ba2b54c69daf6efa13df31a96728034aa8e0bcb0b0b07c002f4f630b3",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "3269d32f7534785302464d150b2dd380332d3df4da87f0b61467f436ac0a74f5",
+          "nodes": 7562,
+          "triangles": 13310,
+          "minimum_angle_deg": 1.120474626054552,
+          "max_global_equilibrium_error": 2.394366570378145e-06,
+          "max_free_dof_equilibrium_error": 1.5844350762096769e-06
+        }
+      ]
+    },
+    {
+      "id": "atelier-chevrons",
+      "bytes": 1094667,
+      "sha256": "60602a92f16260e775824788acea177a5d794a95f8002d77d7603e0ff2780e4e",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "4dd8bb06dc86b8cf584d52f1b2c856fdd8a7ef142fcfa8502144bc5bf32ebfde",
+          "nodes": 2227,
+          "triangles": 3795,
+          "minimum_angle_deg": 9.597507958672614,
+          "max_global_equilibrium_error": 2.7533567266664977e-06,
+          "max_free_dof_equilibrium_error": 7.886508537836795e-09
+        }
+      ]
+    },
+    {
+      "id": "atelier-fentes-1100",
+      "bytes": 13052417,
+      "sha256": "fafe7cd368d3ff3c8051bd00fc8235778de48f370994d992d002826f9b3b6a24",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "3f6d5fbef2f5b72cdbe3d5c72d9bbfbfbe70297ed137ac04fed551e3779a173c",
+          "nodes": 26605,
+          "triangles": 51912,
+          "minimum_angle_deg": 7.043396918973152,
+          "max_global_equilibrium_error": 1.984032364149616e-06,
+          "max_free_dof_equilibrium_error": 2.942680638258287e-08
+        }
+      ]
+    },
+    {
+      "id": "atelier-fentes-1200",
+      "bytes": 14305112,
+      "sha256": "0206c28a23367c337dc728a1261375ccb13897ba42f4404fe9dca9b14a65f80b",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "40b1245047f1237204d8bb50ef9a9e5429a0c76e12b616c3db62c664cdf6f40b",
+          "nodes": 29168,
+          "triangles": 56924,
+          "minimum_angle_deg": 6.441270099760904,
+          "max_global_equilibrium_error": 9.182009867554092e-07,
+          "max_free_dof_equilibrium_error": 2.8603051002469076e-08
+        }
+      ]
+    },
+    {
+      "id": "atelier-fentes",
+      "bytes": 4179116,
+      "sha256": "beac5763e5d2492f0cf8c5159a8804f53b5b583bf40545e7ff620a1b4222e6dc",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "63a7ad69cac9ee9603db731c686144e0e460ac39b3e2aa8523606d2d0c2fc83a",
+          "nodes": 8544,
+          "triangles": 15826,
+          "minimum_angle_deg": 8.385572009064582,
+          "max_global_equilibrium_error": 3.6310106044571657e-06,
+          "max_free_dof_equilibrium_error": 1.3075651999158118e-08
+        }
+      ]
+    },
+    {
+      "id": "atelier-feuilles",
+      "bytes": 4400785,
+      "sha256": "dc5b9b5707a13118e3bce362b0d7747786457f8d43c0594934ed985a8eca6b01",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "590542ebdb4a527fa0b924701a4ddd361b4b8cedc9a82200db08beb49a5c27df",
+          "nodes": 8932,
+          "triangles": 16872,
+          "minimum_angle_deg": 24.2592218589377,
+          "max_global_equilibrium_error": 6.214357997239065e-07,
+          "max_free_dof_equilibrium_error": 3.781994152138821e-09
+        }
+      ]
+    },
+    {
+      "id": "atelier-frondes",
+      "bytes": 10134611,
+      "sha256": "15a5860e53d1eef7b2e50d3296d535a8ba99617115050acc0e00d67f2c0e3e5b",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "1e1751f79383c2b86568f4a9b4a6cd531fe20804cd5bb9fe55a03c9969f4725d",
+          "nodes": 20463,
+          "triangles": 38632,
+          "minimum_angle_deg": 25.892678325986516,
+          "max_global_equilibrium_error": 2.4153226338240227e-06,
+          "max_free_dof_equilibrium_error": 1.3259757220947249e-08
+        }
+      ]
+    },
+    {
+      "id": "atelier-gradient",
+      "bytes": 8117715,
+      "sha256": "9c4869d07989a3d8970638c7b94e934ab6937aeeb23b227d61ea9e559f21aadd",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "973ffe456774af0510237558480c459d8489185766493ecf717a451473ae3a4b",
+          "nodes": 15736,
+          "triangles": 21082,
+          "minimum_angle_deg": 2.2579635160375253,
+          "max_global_equilibrium_error": 1.9133351573484155e-07,
+          "max_free_dof_equilibrium_error": 2.457507387746149e-08
+        }
+      ]
+    },
+    {
+      "id": "atelier-horizon",
+      "bytes": 4815423,
+      "sha256": "78e7260d79f15796e91c8b7373eaf27d1fbd9a843ec77a2dfe8d11f16f83636a",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "c01bbaf2ea362dfc20750fa22f3ca0276f215901e8b1a19ca93491ee80488c0e",
+          "nodes": 3306,
+          "triangles": 5791,
+          "minimum_angle_deg": 30.006549890164663,
+          "max_global_equilibrium_error": 5.601168120017179e-07,
+          "max_free_dof_equilibrium_error": 2.1319996678729155e-09
+        },
+        {
+          "panel": 2,
+          "status": "available",
+          "geometry_sha256": "63c16d2e1d91a22fcc73f1ab291f4d4be5139fe32c54adf0d1e760d0e041ec16",
+          "nodes": 3044,
+          "triangles": 5312,
+          "minimum_angle_deg": 21.75361024587419,
+          "max_global_equilibrium_error": 9.329791445475363e-07,
+          "max_free_dof_equilibrium_error": 1.7348102828597e-09
+        },
+        {
+          "panel": 3,
+          "status": "available",
+          "geometry_sha256": "e3a42343b9312505f38114635a5d73b4ac3b851fb5231b1343b86d147dc4beb9",
+          "nodes": 3123,
+          "triangles": 5452,
+          "minimum_angle_deg": 26.0229645329568,
+          "max_global_equilibrium_error": 2.5649256749480712e-06,
+          "max_free_dof_equilibrium_error": 1.7358617387861283e-09
+        }
+      ]
+    },
+    {
+      "id": "atelier-lignes-1100",
+      "bytes": 5093592,
+      "sha256": "5364a3dd458fb3ca9ee2b4736ff187f17aa89fae1d456299f5b08d86690e0642",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "789a14f9cbc21241506f66bdcdab403a4454f7e61121157878f914e8a35c65d5",
+          "nodes": 10444,
+          "triangles": 18096,
+          "minimum_angle_deg": 3.0337727341501766,
+          "max_global_equilibrium_error": 3.2064119090742605e-07,
+          "max_free_dof_equilibrium_error": 4.847874978039588e-08
+        }
+      ]
+    },
+    {
+      "id": "atelier-lignes-1200",
+      "bytes": 5023704,
+      "sha256": "e5f93f67cfb7de15e9b676b140b0c09dca5761bfe3c7f0e9bdc12eb8bb2ffa59",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "90259dca0264c13b34e318a488f82064e43b7e0ff57e9fe89506f1c02edec5a2",
+          "nodes": 10313,
+          "triangles": 17840,
+          "minimum_angle_deg": 2.652104448854404,
+          "max_global_equilibrium_error": 3.7444541471025884e-07,
+          "max_free_dof_equilibrium_error": 4.929808106585513e-08
+        }
+      ]
+    },
+    {
+      "id": "atelier-piquet-bambou",
+      "bytes": 4967363,
+      "sha256": "2990ebf79b8b76458dd4e4f6d20b9cf5d3251056f58d9b55355eac9b38697fbd",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "99eb06071cdee456a06242180a66c9982c9d21b322b130608c2cc88c2ac00d14",
+          "nodes": 9765,
+          "triangles": 17839,
+          "minimum_angle_deg": 3.948597640237415,
+          "max_global_equilibrium_error": 4.488871915079778e-06,
+          "max_free_dof_equilibrium_error": 4.2764594932929863e-07
+        }
+      ]
+    },
+    {
+      "id": "atelier-piquet-fentes",
+      "bytes": 1541814,
+      "sha256": "bf074ebed8cc7863da25a75af109e0b38e4dd915f6ed0ec1e042820fd8e46642",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "02373b2bcbb0e076c8b74350ea7bc8fceab9257205c919efecef1667eb9220fc",
+          "nodes": 3126,
+          "triangles": 5542,
+          "minimum_angle_deg": 14.558351574158774,
+          "max_global_equilibrium_error": 5.060800114421935e-06,
+          "max_free_dof_equilibrium_error": 1.7552660391378888e-08
+        }
+      ]
+    },
+    {
+      "id": "atelier-piquet-graminees",
+      "bytes": 2577211,
+      "sha256": "541e675b6b9dcc9ab923d924fb06395be3c2df73f5f1b3a1abe6f585c001183b",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "519b0d3b7f519ecdea35362bbb14c152b558eb6b8910c0f6e385e38d5e3944b1",
+          "nodes": 5146,
+          "triangles": 9120,
+          "minimum_angle_deg": 3.525430720974191,
+          "max_global_equilibrium_error": 1.3722996078992165e-07,
+          "max_free_dof_equilibrium_error": 9.436771930922523e-08
+        }
+      ]
+    },
+    {
+      "id": "atelier-ramures-dense",
+      "bytes": 17328419,
+      "sha256": "7dc3c278cb313282aeec2114fad75c5231800d4a66e460d601d1cc8567c81375",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "eab233d5242e1e4e61c78d255d0def8d8accc43e408f2d769390638f46e1b693",
+          "nodes": 34831,
+          "triangles": 67522,
+          "minimum_angle_deg": 1.835412690860288,
+          "max_global_equilibrium_error": 7.222205514419805e-07,
+          "max_free_dof_equilibrium_error": 1.2769726755450167e-06
+        }
+      ]
+    },
+    {
+      "id": "atelier-ramures",
+      "bytes": 5179784,
+      "sha256": "153e69c31cfc24ebd17b1832d5dc224b2baa90d4f4d985bbf28f184528f1ebce",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "3d74ca7b2dabd7f36af7b379b7f02d9c7e9b0175828dc54aec6d13ba7e44ceac",
+          "nodes": 10167,
+          "triangles": 18525,
+          "minimum_angle_deg": 1.179585227991069,
+          "max_global_equilibrium_error": 1.3114451981980104e-06,
+          "max_free_dof_equilibrium_error": 1.0387742496428218e-06
+        }
+      ]
+    },
+    {
+      "id": "atelier-treillis",
+      "bytes": 513967,
+      "sha256": "6036fba8e5dd86ff35bc29f2e785b8114909530ec4e5d458c095b518d7ef5765",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "5ac4037d7aa7d55af636fe7ceb0213d7568e6c3224a8aed3cc0c9f261aad4dde",
+          "nodes": 1046,
+          "triangles": 1702,
+          "minimum_angle_deg": 36.728558841016934,
+          "max_global_equilibrium_error": 7.367658020617744e-07,
+          "max_free_dof_equilibrium_error": 9.61127110099677e-11
+        }
+      ]
+    },
+    {
+      "id": "atelier-vagues",
+      "bytes": 2239041,
+      "sha256": "58481f8eb1d3c351dd2ad8173e57a53f16de2152944c654c4d60b5ca180c6409",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "dd8f44d8cd0ea56c710749eef65adb64eb3a8d29238ee1d79acdf7b8115f4c71",
+          "nodes": 4330,
+          "triangles": 7118,
+          "minimum_angle_deg": 11.49882212274655,
+          "max_global_equilibrium_error": 1.498262114331602e-06,
+          "max_free_dof_equilibrium_error": 9.87105729290321e-09
+        }
+      ]
+    },
+    {
+      "id": "preset-botanical",
+      "bytes": 879408,
+      "sha256": "991e86872bf77389f36fc68a3c32699af8c38e47f42d32b0ee9ea511e6ab8d4e",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "83ba1a3007c89583567aafb35ab292f4d87da64f37c41119c0bbadf8e7cd4a06",
+          "nodes": 1766,
+          "triangles": 2820,
+          "minimum_angle_deg": 5.494286086062127,
+          "max_global_equilibrium_error": 1.6230773922244708e-06,
+          "max_free_dof_equilibrium_error": 2.742289762787864e-08
+        }
+      ]
+    },
+    {
+      "id": "preset-bridge",
+      "bytes": 437480,
+      "sha256": "67ff863b37637051ddab8081b5d62f0ddf20ab9333a99c091cd233126f91f582",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "658fb9b68845b5114552a928d330ce679f529d585f5a25bbf8863d858d090bf5",
+          "nodes": 892,
+          "triangles": 1634,
+          "minimum_angle_deg": 7.594643368591447,
+          "max_global_equilibrium_error": 7.892041480160572e-07,
+          "max_free_dof_equilibrium_error": 3.861422585110677e-10
+        }
+      ]
+    },
+    {
+      "id": "preset-dense",
+      "bytes": 4929799,
+      "sha256": "c214b31c0734e5ac96bfa0941784679710fb94409c7cf702e1d7f6f04f77ee2c",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "a452d5665198cb27aa4813cc97cc5b0e44dd78d502a7fdc23632141cf51413a1",
+          "nodes": 9810,
+          "triangles": 14070,
+          "minimum_angle_deg": 10.344185358435848,
+          "max_global_equilibrium_error": 6.67767837616908e-07,
+          "max_free_dof_equilibrium_error": 7.110714291047614e-09
+        }
+      ]
+    },
+    {
+      "id": "preset-island",
+      "bytes": 8670,
+      "sha256": "b3263a02bcb536602b73a24b0ee51f16fb79c8716d922ba2365a978f17f30264",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "unsupported",
+          "geometry_sha256": "164fc910c286e9e4c61fd2d5c3ddb8fcae164c2d8aa4297d7f3c9db01256e41c",
+          "reason": "Des morceaux de métal sont détachés et sans appui. Aucun équilibre statique sous leur poids propre."
+        }
+      ]
+    },
+    {
+      "id": "preset-raster",
+      "bytes": 1857807,
+      "sha256": "1e30f7293564892793710e03cf5308fc7493ed5417995522979500b487de3a22",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "22a4cd85b816c6963bfa0bb6f7ca6a6ed9b7d70a3ad31588733f454fee4b5339",
+          "nodes": 3813,
+          "triangles": 7282,
+          "minimum_angle_deg": 34.617930693105635,
+          "max_global_equilibrium_error": 4.871736293101921e-07,
+          "max_free_dof_equilibrium_error": 9.50485775559671e-10
+        }
+      ]
+    },
+    {
+      "id": "preset-rounds",
+      "bytes": 5030307,
+      "sha256": "45e79bd8e9b7545114dd81daefdcb4a626e057f0afa10390584022ac755891d9",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "8ca5ab7dc5aeba59343a329ef26ed8deb2154bbca0930a72e8daf0e522ef16af",
+          "nodes": 10299,
+          "triangles": 19936,
+          "minimum_angle_deg": 28.475450858546004,
+          "max_global_equilibrium_error": 1.2936222670814418e-06,
+          "max_free_dof_equilibrium_error": 4.02506010009659e-09
+        }
+      ]
+    },
+    {
+      "id": "preset-slots",
+      "bytes": 1003485,
+      "sha256": "3dbeea240f2df66e3cedeaebe1e816c9ad90c61849d41a251bc04304ad839aa3",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "68eb89ba64cb8fd00d214fc4481921ad9f8f261252ce56b146505b21b1d46cf8",
+          "nodes": 2040,
+          "triangles": 2818,
+          "minimum_angle_deg": 26.565051173755226,
+          "max_global_equilibrium_error": 9.239418076013739e-07,
+          "max_free_dof_equilibrium_error": 2.347776234588676e-10
+        }
+      ]
+    },
+    {
+      "id": "preset-solid",
+      "bytes": 409999,
+      "sha256": "da747bb818a8c4c9d68f62c03ba00274e8219996c2bef3008bd0169eb7c045fc",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "6ef1876c9d68ba41ddbeacd2f467234df398967555775b92b84181f4bd45f10e",
+          "nodes": 823,
+          "triangles": 1536,
+          "minimum_angle_deg": 44.99999999998359,
+          "max_global_equilibrium_error": 1.5926133145763558e-06,
+          "max_free_dof_equilibrium_error": 3.733048012076332e-11
+        }
+      ]
+    },
+    {
+      "id": "preset-triptych",
+      "bytes": 8552664,
+      "sha256": "07b8eee2d54fc560195a25aa79b54426838480bd02631cf303452c5834e885a6",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "e471403462954480814f80267a718733bc02cc4f946e0b9206b541ea1b65a3c0",
+          "nodes": 5700,
+          "triangles": 10634,
+          "minimum_angle_deg": 4.15606802757382,
+          "max_global_equilibrium_error": 9.118008183872615e-07,
+          "max_free_dof_equilibrium_error": 1.9567072524675024e-09
+        },
+        {
+          "panel": 2,
+          "status": "available",
+          "geometry_sha256": "1526883ddb44f33de2de74ce0c38230651216854355a989c3b1df51bf4ff566e",
+          "nodes": 5814,
+          "triangles": 10846,
+          "minimum_angle_deg": 5.480976005696105,
+          "max_global_equilibrium_error": 2.215744463536803e-06,
+          "max_free_dof_equilibrium_error": 3.2557695323059463e-09
+        },
+        {
+          "panel": 3,
+          "status": "available",
+          "geometry_sha256": "eff9193a5386da0b917bcc31ba22b39d46f38abfabbf7b0caedc49797247ff38",
+          "nodes": 5804,
+          "triangles": 10798,
+          "minimum_angle_deg": 22.73103861990241,
+          "max_global_equilibrium_error": 8.95113170149134e-07,
+          "max_free_dof_equilibrium_error": 2.061741879514061e-09
+        }
+      ]
+    },
+    {
+      "id": "trial-close",
+      "bytes": 6653799,
+      "sha256": "76677413858b33c2b6470d4965c33225049488dcd75edd16d65b3a74e8f2c489",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "40b983beb6179093b42e7cd1807f9742e9fa574dea172300e9992262216f788e",
+          "nodes": 13151,
+          "triangles": 21440,
+          "minimum_angle_deg": 27.498820939269727,
+          "max_global_equilibrium_error": 1.4191993645452441e-06,
+          "max_free_dof_equilibrium_error": 9.573682051029683e-09
+        }
+      ]
+    },
+    {
+      "id": "trial-fronds",
+      "bytes": 7480002,
+      "sha256": "5c4434cd46e5fe51e3fea8a058d31437c37305c277435596a53c038359b93d72",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "96fea1b64d01f8775ef1d89df60de6a02b5ca5ac1b31054c386a609f1c8d6484",
+          "nodes": 14706,
+          "triangles": 24022,
+          "minimum_angle_deg": 27.202943227532334,
+          "max_global_equilibrium_error": 1.1594836153972682e-06,
+          "max_free_dof_equilibrium_error": 7.186301264937455e-09
+        }
+      ]
+    },
+    {
+      "id": "trial-island",
+      "bytes": 32441,
+      "sha256": "0a044300cad23aab8785cfe5ffaf835ae959db0a222c2d416c9908828e91c328",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "unsupported",
+          "geometry_sha256": "57495d76685ddfa7a686da37dd6f6a8c2b85485548ef08e60af8daa08d90ec1c",
+          "reason": "Des morceaux de métal sont détachés et sans appui. Aucun équilibre statique sous leur poids propre."
+        }
+      ]
+    },
+    {
+      "id": "trial-leaves",
+      "bytes": 8298074,
+      "sha256": "9948bd56f86e34598faf238b4f7d60300fcabef0ec069850455dad7da0639d0b",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "aeb38e4de6881f68b321476f3b4dcc7651d1b46be96610a31cc94d20d4adf831",
+          "nodes": 16512,
+          "triangles": 28162,
+          "minimum_angle_deg": 22.659715109265928,
+          "max_global_equilibrium_error": 1.0014910741593551e-06,
+          "max_free_dof_equilibrium_error": 1.2872370867525498e-08
+        }
+      ]
+    },
+    {
+      "id": "trial-sparse",
+      "bytes": 3015713,
+      "sha256": "764cb8da52ce63d73a69953ac737fed4ad72533d9f197737c9a6daee1c0fb5b3",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "4002c68d661280d3d6589b70f0d39946812f28ff8cd598938a921fc09dd600aa",
+          "nodes": 6161,
+          "triangles": 11948,
+          "minimum_angle_deg": 31.92494638442787,
+          "max_global_equilibrium_error": 1.5065834761229738e-06,
+          "max_free_dof_equilibrium_error": 1.4723814200690871e-09
+        }
+      ]
+    },
+    {
+      "id": "trial-tight",
+      "bytes": 7188422,
+      "sha256": "ae84159852301d34aefa6e3119c5cf0e2bff610eb2c55fbc7da0714fbcf9a80c",
+      "panels": [
+        {
+          "panel": 1,
+          "status": "available",
+          "geometry_sha256": "334ea3e92e37b2fa3aebd592ac6e1df375c282d5412997f2d46b162e8afc0856",
+          "nodes": 14241,
+          "triangles": 23620,
+          "minimum_angle_deg": 28.813255390428104,
+          "max_global_equilibrium_error": 2.1859547933467343e-06,
+          "max_free_dof_equilibrium_error": 1.0202037770746552e-08
+        }
+      ]
+    }
+  ]
+}

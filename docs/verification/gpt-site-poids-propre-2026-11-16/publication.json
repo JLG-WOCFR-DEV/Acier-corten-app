@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "project_id": "appgprj_6afacb47dce481918130847e10b19472",
+  "version_id": "appgprj_6afacb47dce481918130847e10b19472~appgver_962d9a7879f88191bc8ee6dae1f24e67",
+  "commit_sha": "d3c7e319df4231b9bd1ddab8c998236924818bf1",
+  "deployment_id": "appgdep_6afaf04745dc8191a7100044acb3e55b",
+  "status": "succeeded",
+  "url": "https://acier-corten-apercu.jewoc.chatgpt.site",
+  "access_mode": "public",
+  "archive": {
+    "archive_format": "tar",
+    "sediment_file_id": "file_0000000083dc81f48381655839faef51",
+    "content_hash": "sha256:bc5c2e8667253fe3b3b5457d46442fe27eee5217452b0dbd67ba403c10cb2795",
+    "size_bytes": 217333760,
+    "file_count": 136
+  }
+}

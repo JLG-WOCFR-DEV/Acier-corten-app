@@ -1,0 +1,41 @@
+{
+  "source": {
+    "project_id": "appgprj_6afacb47dce481918130847e10b19472",
+    "checkout_path": "/home/legoussejerome/dev/clones/Acier-corten-app/output/sites/acier-corten-preview",
+    "commit_sha": "8c1c3afed2721fc148ec6393bdf3a4db50842126",
+    "archive": "/home/legoussejerome/dev/clones/Acier-corten-app/output/sites/acier-corten-nonlinear.tar.gz"
+  },
+  "saved_version": {
+    "id": "appgprj_6afacb47dce481918130847e10b19472~appgver_e3f0d5989e5c819191637d50d09785aa",
+    "project_id": "appgprj_6afacb47dce481918130847e10b19472",
+    "version_number": 3,
+    "source": {
+      "commit_sha": "8c1c3afed2721fc148ec6393bdf3a4db50842126"
+    },
+    "archive_storage": {
+      "archive_format": "tar",
+      "sediment_file_id": "file_0000000022948210934a1b1332619495",
+      "content_hash": "sha256:8a9b733a6afc83e66f956a210faa903f0b1b23b0fb6803fd6f8da3e077a934ba",
+      "size_bytes": 199731200,
+      "file_count": 269
+    },
+    "screenshot_url": null,
+    "deployment_id": null
+  },
+  "deployment": {
+    "id": "appgdep_6afafe097764819181e520d8af244584",
+    "project_id": "appgprj_6afacb47dce481918130847e10b19472",
+    "title": "Acier Corten — aperçu navigateur",
+    "version_id": "appgprj_6afacb47dce481918130847e10b19472~appgver_e3f0d5989e5c819191637d50d09785aa",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://acier-corten-apercu.jewoc.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6afadc15ca4081919cd84949d85b1d34",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-11-16T12:59:35.234334+00:00"
+  },
+  "audience": "public"
+}

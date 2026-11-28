@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-16",
+  "python": {
+    "passed": 2218,
+    "skipped": 13
+  },
+  "node_suite_without_self_weight": {
+    "passed": 614,
+    "failed": 0
+  },
+  "self_weight_all_catalogue": {
+    "passed": 7,
+    "failed": 0
+  },
+  "browser": {
+    "software_3d": "passed",
+    "webgl": "passed",
+    "mobile_390px": "passed",
+    "field_selector": "passed"
+  },
+  "typescript_vite_build": "passed",
+  "service_boundaries": "passed",
+  "format": "passed",
+  "ruff_new_scripts": "passed",
+  "bundle_kib": 1893.0,
+  "bundle_budget_kib": 1895,
+  "native_references": [
+    "solid-reference-v3.json",
+    "feuilles-reference-v3.json",
+    "nodal-extraction.json"
+  ],
+  "catalogue": "catalogue.json",
+  "production_browser": {
+    "url": "https://acier-corten-apercu.jewoc.chatgpt.site",
+    "webgl_open_recalculate_supports_mobile": "passed",
+    "triptych_and_unsupported_model_sha256": "passed"
+  }
+}

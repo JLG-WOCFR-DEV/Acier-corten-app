@@ -1,0 +1,7 @@
+{
+  "configure_rejected": "Site et pose : profondeur plantée 200 mm pour un panneau de 100 mm de haut ; elle doit rester inférieure à la hauteur pour laisser une partie hors sol.",
+  "set_framing_accepted_height": 100,
+  "persisted_height": 100,
+  "persisted_embedment": 200.0,
+  "analysis_error": "Site et pose : profondeur plantée 200 mm pour un panneau de 100 mm de haut ; elle doit rester inférieure à la hauteur pour laisser une partie hors sol."
+}

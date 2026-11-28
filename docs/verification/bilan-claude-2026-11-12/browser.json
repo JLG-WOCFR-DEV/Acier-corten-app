@@ -1,0 +1,50 @@
+{
+  "roleRace": {
+    "requests": [
+      {
+        "operation": "motif_gaps",
+        "path": "/temporary-review-project",
+        "motif": "cut",
+        "reach": 20
+      },
+      {
+        "operation": "motif_gaps",
+        "path": "/temporary-review-project",
+        "motif": "metal",
+        "reach": 20
+      }
+    ],
+    "finalRole": "cut",
+    "finalStatus": "Estimation des ponts en cours…"
+  },
+  "failedExpansion": {
+    "requests": [
+      {
+        "operation": "motif_gaps",
+        "path": "/temporary-review-project",
+        "motif": "cut",
+        "reach": 20
+      },
+      {
+        "operation": "motif_gaps",
+        "path": "/temporary-review-project",
+        "motif": "cut",
+        "reach": 80
+      }
+    ],
+    "finalStatus": "Estimation des ponts à cette taille en cours…"
+  },
+  "rounding": {
+    "requests": [
+      {
+        "operation": "motif_gaps",
+        "path": "/temporary-review-project",
+        "motif": "cut",
+        "reach": 34.72222222222222
+      }
+    ],
+    "scale": 0.576,
+    "physicalReach": 19.999999999999996,
+    "finalStatus": "Estimation des ponts à cette taille en cours…"
+  }
+}

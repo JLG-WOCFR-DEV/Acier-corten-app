@@ -1,0 +1,198 @@
+> acier-corten-desktop@0.1.0 build
+
+> tsc && vite build
+
+
+
+vite v8.3.0 building client environment for production...
+
+
+transforming (449) ../../../desktop/node_modules/effect/dist/Predicate.js
+transforming (450) ../../../desktop/node_modules/lucide-react/dist/esm/icons/car
+transforming (451) ../../../desktop/node_modules/lucide-react/dist/esm/icons/car
+transforming (452) ../../../desktop/node_modules/effect/dist/RcRef.js
+transforming (453) ../../../desktop/node_modules/lucide-react/dist/esm/icons/bel
+transforming (2529) ../../../desktop/node_modules/@base-ui/react/menu/checkbox-i
+✓ 2626 modules transformed.
+
+
+rendering chunks (1)...
+rendering chunks (2)...
+rendering chunks (3)...
+rendering chunks (4)...
+rendering chunks (5)...
+rendering chunks (6)...
+rendering chunks (7)...
+rendering chunks (8)...
+rendering chunks (9)...
+rendering chunks (10)...
+rendering chunks (11)...
+rendering chunks (12)...
+rendering chunks (13)...
+rendering chunks (14)...
+rendering chunks (15)...
+rendering chunks (16)...
+rendering chunks (17)...
+rendering chunks (18)...
+rendering chunks (19)...
+rendering chunks (20)...
+rendering chunks (21)...
+rendering chunks (22)...
+rendering chunks (23)...
+rendering chunks (24)...
+computing gzip size...
+
+
+dist/index.html                                      0.65 kB │ gzip:   0.38 kB
+
+dist/assets/09-raster-B_pHi3B-.png                   6.25 kB
+
+dist/assets/solidWorker-BHkZ4deM.js                  8.74 kB
+
+dist/assets/atelier-piquet-fentes-CenYL4S4.svg       8.77 kB │ gzip:   1.53 kB
+
+dist/assets/scanWorker-8vXCFU7-.js                   9.05 kB
+
+dist/assets/13-privacy-sparse-C6qzufG2.svg           9.06 kB │ gzip:   1.85 kB
+
+dist/assets/atelier-chevrons-Cknnw2W_.svg           10.89 kB │ gzip:   1.75 kB
+
+dist/assets/16-privacy-island-CTvKdzNy.svg          11.09 kB │ gzip:   2.34 kB
+
+dist/assets/03-botanical-D5cig9t8.svg               12.60 kB │ gzip:   2.73 kB
+
+dist/assets/02-round-holes-CnDIy0Nf.svg             17.81 kB │ gzip:   2.52 kB
+
+dist/assets/atelier-fentes-Brd9eyKY.svg             25.10 kB │ gzip:   3.34 kB
+
+dist/assets/atelier-piquet-graminees-C8zDfgFF.svg   29.24 kB │ gzip:  12.99 kB
+
+dist/assets/atelier-feuilles-DMIe2Pbq.svg           30.95 kB │ gzip:   5.32 kB
+
+dist/assets/atelier-fentes-1100-B9UcdEjm.svg        31.31 kB │ gzip:   4.10 kB
+
+dist/assets/atelier-fentes-1200-CYCxD7MF.svg        34.50 kB │ gzip:   4.47 kB
+
+dist/assets/atelier-bambou-RQmtXhHD.svg             50.27 kB │ gzip:  13.78 kB
+
+dist/assets/atelier-vagues-BMQAJG1O.svg             65.83 kB │ gzip:   8.86 kB
+
+dist/assets/08-triptych-BkfsWmPE.svg                68.59 kB │ gzip:   8.06 kB
+
+dist/assets/atelier-lignes-1100-CUOHiaeE.svg        75.92 kB │ gzip:  10.07 kB
+
+dist/assets/atelier-frondes-CCpvEp1j.svg            76.26 kB │ gzip:  11.40 kB
+
+dist/assets/atelier-lignes-1200-BUSEuoCC.svg        76.28 kB │ gzip:  10.17 kB
+
+dist/assets/atelier-cellules-dense-DsczQFrx.svg     91.89 kB │ gzip:  41.10 kB
+
+dist/assets/atelier-cellules-CnQk6G2C.svg           94.29 kB │ gzip:  42.11 kB
+
+dist/assets/atelier-piquet-bambou-ZFsy1Pd2.svg      95.95 kB │ gzip:  33.56 kB
+
+dist/assets/atelier-horizon-ToBQ0kMq.svg           104.21 kB │ gzip:  16.08 kB
+
+dist/assets/atelier-ramures-TcUfqvq2.svg           138.88 kB │ gzip:  51.77 kB
+
+dist/assets/10-privacy-leaves-CZ_-Yslh.svg         158.14 kB │ gzip:  23.53 kB
+
+dist/assets/15-privacy-close-CyFG7h_H.svg          158.44 kB │ gzip:  23.09 kB
+
+dist/assets/14-privacy-tight-BLwLDt4K.svg          158.45 kB │ gzip:  23.53 kB
+
+dist/assets/atelier-ramures-dense-CYLorC24.svg     169.42 kB │ gzip:  64.06 kB
+
+dist/assets/atelier-canopee-DDvpHi3P.svg           169.88 kB │ gzip:  66.31 kB
+
+dist/assets/07-dense-Hc5iW7Tu.svg                  175.23 kB │ gzip:  21.56 kB
+
+dist/assets/11-privacy-fronds-cPsqmDat.svg         175.90 kB │ gzip:  26.61 kB
+
+dist/assets/atelier-bambou-dense-C6euvNZB.svg      291.99 kB │ gzip:  92.25 kB
+
+dist/assets/atelier-canopee-lattes-CtmqJ-zI.svg    296.83 kB │ gzip: 101.49 kB
+
+dist/assets/atelier-gradient-DoZO3wxP.svg          321.20 kB │ gzip:  84.04 kB
+
+dist/assets/ProjectVariantDialog-DhV7czTy.css        0.58 kB │ gzip:   0.31 kB
+
+dist/assets/workshopProfile-ny_GnmxP.css             1.17 kB │ gzip:   0.53 kB
+
+dist/assets/PlatesPreview3D-D_f3qYJ9.css             1.26 kB │ gzip:   0.54 kB
+
+dist/assets/ViewSheet-AyviHC_M.css                   2.02 kB │ gzip:   0.53 kB
+
+dist/assets/ImportFramingDialog-CW8_kvBJ.css         2.88 kB │ gzip:   0.97 kB
+
+dist/assets/ImportPreviewDialog-BTW2e63z.css         3.32 kB │ gzip:   1.01 kB
+
+dist/assets/CuttingPromptWorkflow-CPqpI9HD.css       3.57 kB │ gzip:   1.11 kB
+
+dist/assets/WorkshopBending-BNzRfpd1.css             8.17 kB │ gzip:   1.93 kB
+
+dist/assets/main-DPIwBzuU.css                      129.95 kB │ gzip:  23.25 kB
+
+dist/assets/rolldown-runtime-CbXtAM7H.js             0.58 kB │ gzip:   0.36 kB
+
+dist/assets/materialAssets-CLCkr6Z3.js               1.01 kB │ gzip:   0.63 kB
+
+dist/assets/ProjectVariantDialog-BIe3CNeQ.js         1.52 kB │ gzip:   0.84 kB
+
+dist/assets/DebugPanel-DrbXv0Fw.js                   2.26 kB │ gzip:   1.11 kB
+
+dist/assets/CommandPalette-DbmaGttP.js               2.84 kB │ gzip:   1.29 kB
+
+dist/assets/environments-DxSECp2h.js                 3.90 kB │ gzip:   1.88 kB
+
+dist/assets/comparisonDisplay-WCQsKl_3.js            4.23 kB │ gzip:   1.85 kB
+
+dist/assets/PlatesPreview3D-C2dmmDJP.js              6.01 kB │ gzip:   2.76 kB
+
+dist/assets/scanComposer-soxx6ZEm.js                 6.91 kB │ gzip:   3.25 kB
+
+dist/assets/SiteDialog-dPwIra1w.js                   7.29 kB │ gzip:   3.10 kB
+
+dist/assets/ProjectResultsComparison-DzT3CnAS.js     8.77 kB │ gzip:   3.40 kB
+
+dist/assets/ImportPreviewDialog-Ba2EH0LU.js         12.61 kB │ gzip:   4.82 kB
+
+dist/assets/CuttingPromptWorkflow-CKk2bmLr.js       13.15 kB │ gzip:   4.71 kB
+
+dist/assets/ViewSheet-F0I55kx8.js                   17.00 kB │ gzip:   6.60 kB
+
+dist/assets/ImportFramingDialog-BYrNuOlA.js         17.41 kB │ gzip:   6.69 kB
+
+dist/assets/WorkshopProfile-Ci9LPCHN.js             18.94 kB │ gzip:   6.41 kB
+
+dist/assets/metalRendering-BqjTRSrW.js              22.68 kB │ gzip:   9.30 kB
+
+dist/assets/VariantsView-CV9ti2zi.js                27.92 kB │ gzip:   9.31 kB
+
+dist/assets/Plate3D-C3k5UIcq.js                     57.19 kB │ gzip:  21.30 kB
+
+dist/assets/WorkshopBending-CnrFy-hW.js             64.37 kB │ gzip:  19.88 kB
+
+dist/assets/main-CkSlMzDu.js                       486.57 kB │ gzip: 142.12 kB
+
+dist/assets/vendor-4GEO9w0H.js                     487.65 kB │ gzip: 158.87 kB
+
+dist/assets/three-BnbnL2yw.js                      628.83 kB │ gzip: 158.36 kB
+
+
+
+[plugin builtin:vite-reporter] 
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+
+- Using dynamic import() to code-split the application
+
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+✓ built in 690ms
+
+/home/legoussejerome/dev/clones/Acier-corten-app/output/sites/acier-corten-preview.tar.gz
+
+{"project_id":"appgprj_6afacb47dce481918130847e10b19472","checkout_path":"/home/legoussejerome/dev/clones/Acier-corten-app/output/sites/acier-corten-preview","commit_sha":"d51f098dd3ce591b3e8f8090f4044323c9b10866","archive":"/home/legoussejerome/dev/clones/Acier-corten-app/output/sites/acier-corten-preview.tar.gz"}

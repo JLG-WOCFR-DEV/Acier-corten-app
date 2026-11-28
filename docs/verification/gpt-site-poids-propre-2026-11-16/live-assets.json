@@ -1,0 +1,14 @@
+[
+  {
+    "id": "atelier-canopee-lattes",
+    "status": 200,
+    "bytes": 9088722,
+    "sha256": "1e765a468a4d28e6176db729be0b0b53267bbe64213ab77d8f6052f4c91ea9d0"
+  },
+  {
+    "id": "preset-island",
+    "status": 200,
+    "bytes": 8670,
+    "sha256": "b3263a02bcb536602b73a24b0ee51f16fb79c8716d922ba2365a978f17f30264"
+  }
+]

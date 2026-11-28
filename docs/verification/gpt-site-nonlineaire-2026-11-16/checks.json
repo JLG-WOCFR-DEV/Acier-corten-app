@@ -1,0 +1,55 @@
+{
+  "application_tests": {
+    "passed": 631,
+    "failed": 0
+  },
+  "browser_webgl": {
+    "passed": true,
+    "duration_seconds": 39.967
+  },
+  "browser_without_webgl": {
+    "passed": true,
+    "duration_seconds": 24.794
+  },
+  "typescript_vite": true,
+  "service_boundaries": true,
+  "format_check": true,
+  "python_script_ruff": true,
+  "js_kib": 1915.0,
+  "js_budget_kib": 1920,
+  "catalogue": {
+    "available_panels": 44,
+    "complete_cycles": 37,
+    "explicit_limits": 7,
+    "unsupported_detached_panels": 2,
+    "support_resources": 132
+  },
+  "load_step_reference_mm": {
+    "20": 0.018184231495301476,
+    "40": 0.01818073930677582,
+    "80": 0.018179047548998087
+  },
+  "full_nonlinear_shell_qualification": false,
+  "targeted_tests_after_delivery_compression": {
+    "passed": 18,
+    "failed": 0
+  },
+  "compressed_static_browser": {
+    "passed": true,
+    "duration_seconds": 36.764
+  },
+  "delivery_compression": {
+    "assets": 170,
+    "original_bytes": 548902479,
+    "gzip_bytes": 185990739,
+    "all_files_bitwise_roundtrip": true
+  },
+  "production_browser": {
+    "passed": true,
+    "duration_seconds": 39.99,
+    "elastic_and_plastic_cycles": true,
+    "cancellation_restart": true,
+    "residual_3d": true,
+    "compressed_asset_sha256": true
+  }
+}
