@@ -212,18 +212,54 @@ const StockWorkshopProfile = Schema.Struct({
     }),
   ).check(Schema.isMaxLength(48)),
 }).check(Schema.makeFilter((value) => Schema.is(CompleteWorkshopProfile)({ ...value, schema_version: 4 })));
+export const workshopV6Keys = [...workshopV4Keys, 'long_bridges', 'open_area'] as const;
+const measuredV6 = new Set<string>([...measuredV4, 'long_bridges', 'open_area', 'handling']);
+/** Schema 6: long bridges, global open area and handling mass become measured, confirmable rules. */
+const ReferenceWorkshopProfile = Schema.Struct({
+  ...StockWorkshopProfile.fields,
+  schema_version: Schema.Literal(6),
+  rules: Schema.Struct({
+    ...CompleteWorkshopProfile.fields.rules.fields,
+    handling: Schema.Struct({
+      ...rule.fields,
+      measurement: nullable(Schema.Struct({ unit: Schema.Literal('kg'), value: bounded(200) })),
+    }),
+    long_bridges: Schema.Struct({
+      ...rule.fields,
+      measurement: nullable(
+        Schema.Struct({ unit: Schema.Literal('mm'), value: bounded(500), length_mm: bounded(20000) }),
+      ),
+    }),
+    open_area: Schema.Struct({
+      ...rule.fields,
+      measurement: nullable(
+        Schema.Struct({ unit: Schema.Literal('%'), value: positive.check(Schema.isLessThan(100)) }),
+      ),
+    }),
+  }),
+}).check(
+  Schema.makeFilter((value) =>
+    Object.entries(value.rules).every(
+      ([key, row]) =>
+        row.status !== 'confirmed' ||
+        ([value.name, row.value, row.source, row.date, row.confirmed_by].every((part) => part.trim().length > 0) &&
+          (!measuredV6.has(key) || row.measurement !== null)),
+    ),
+  ),
+);
 export const WorkshopProfile = Schema.Union([
   LegacyWorkshopProfile,
   NumericWorkshopProfile,
   CompleteWorkshopProfile,
   StockWorkshopProfile,
+  ReferenceWorkshopProfile,
 ]);
 export const workshopResponseFields = {
   profile: WorkshopProfile,
   etag: sha256,
   fields: Schema.Record(Schema.String, Schema.String),
-  confirmed_count: natural.check(Schema.isLessThanOrEqualTo(workshopV4Keys.length)),
+  confirmed_count: natural.check(Schema.isLessThanOrEqualTo(workshopV6Keys.length)),
   status: Schema.Literals(['provisional', 'confirmed']),
-  missing: Schema.Array(Schema.Literals(workshopV4Keys)),
+  missing: Schema.Array(Schema.Literals(workshopV6Keys)),
 };
 export const WorkshopResponse = record(workshopResponseFields);

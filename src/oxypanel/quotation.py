@@ -207,7 +207,7 @@ def build(report, profile, pieces, attachments, *, requester=None):
     formats = (measurements["sheet_formats"] or {}).get("formats", [])
     finish = (measurements["finish"] or {}).get("finish")
     finish = {"raw": "brut", "pre_weathered": "pré-patiné"}.get(finish)
-    if profile["schema_version"] == 5 and any(p.get("rules", {}).get("stock_revision") != profile["revision"]
+    if profile["schema_version"] >= 5 and any(p.get("rules", {}).get("stock_revision") != profile["revision"]
                                               for p in report["panels"]):
         raise InputError("Références de tôle modifiées. Réanalyser le projet avant le devis.", code="review_context")
     panels = []
@@ -230,7 +230,7 @@ def build(report, profile, pieces, attachments, *, requester=None):
             }
         )
     material_grade = _declaration(profile, "material")
-    if profile["schema_version"] == 5:
+    if profile["schema_version"] >= 5:
         selected = [o for p in report["panels"] for o in p["rules"].get("stock_options", [])
                     if o["reference"] == p["rules"].get("stock_reference")]
         if selected and len({(r["grade"], r["source"], r["date"]) for r in selected}) == 1:
@@ -251,7 +251,7 @@ def build(report, profile, pieces, attachments, *, requester=None):
         "authorizes_export": False,
         **({"stock_revision": profile["revision"], "stock": [
             {"panel": p["index"], "reference": p.get("rules", {}).get("stock_reference"), "options": p.get("rules", {}).get("stock_options", [])}
-            for p in report["panels"]]} if profile["schema_version"] == 5 else {}),
+            for p in report["panels"]]} if profile["schema_version"] >= 5 else {}),
         **({
             "horizontal_stiffeners": {
                 "count": stiffeners["count"],

@@ -17,7 +17,7 @@ test('draft keeps its exact base and rejects incompatible fields before restorat
  assert.equal(readWorkshopDraft(null,{holes:'Trous'}),null);
  assert.notEqual(workshopDraftKey('/a'),workshopDraftKey('/b'));
 });
-import {enableNumericWorkshop,workshopFields,workshopInputsValid,workshopMeasurementValid,measuredWorkshopKeys,changeWorkshopMeasurement} from '../src/workshopForm.ts';
+import {enableNumericWorkshop,enableReferenceWorkshop,workshopFields,workshopInputsValid,workshopMeasurementValid,measuredWorkshopKeys,changeWorkshopMeasurement} from '../src/workshopForm.ts';
 import {designPressure,provisionalFields,SITE_DEFAULTS,siteIssue,siteOf} from '../src/siteForm.ts';
 const v3={schema_version:3,kind:'WorkshopProfile',revision:2,name:'Fixture',rules:{
  holes:{value:'8 mm',source:'Fixture',date:'2026-09-27',confirmed_by:'Test',status:'confirmed',measurement:{unit:'mm',value:8}},
@@ -86,4 +86,20 @@ test('a rule says what it still lacks before the workshop can confirm it',()=>{
  assert.deepEqual(workshopConfirmationMissing(filled,'bridges'),['date de la source']);
  assert.deepEqual(workshopConfirmationMissing(changeWorkshopRule(filled,'bridges','date','2026-10-31'),'bridges'),[]);
  assert.deepEqual(workshopConfirmationMissing(profile,'holes'),[]);
+});
+
+test('schema 6 adds the verdict references without touching schema 4 and 5 rules',()=>{
+ const v4=enableNumericWorkshop({...v3,rules:{...v3.rules,handling:{value:'2 personnes',source:'Fixture',date:'2026-09-27',confirmed_by:'Test',status:'confirmed',measurement:null}}});
+ const v6=enableReferenceWorkshop(v4);
+ assert.equal(v6.schema_version,6);assert.deepEqual(v6.stock,[]);
+ assert.deepEqual(v6.rules.holes,v4.rules.holes);
+ assert.equal(v6.rules.handling.status,'provisional');assert.equal(v6.rules.handling.value,'2 personnes');
+ assert.ok(['long_bridges','open_area'].every(k=>v6.rules[k].measurement===null&&v6.rules[k].status==='provisional'));
+ assert.equal(enableReferenceWorkshop(v6),v6);
+ assert.ok(['long_bridges','open_area','handling'].every(k=>measuredWorkshopKeys(6).includes(k)&&!measuredWorkshopKeys(5).includes(k)));
+ assert.ok('open_area' in workshopFields({holes:'Trous'},6)&&!('open_area' in workshopFields({holes:'Trous'},5)));
+ assert.ok(workshopMeasurementValid({unit:'mm',value:12,length_mm:100},'long_bridges'));
+ assert.ok(!workshopMeasurementValid({unit:'mm',value:12,length_mm:null},'long_bridges'));
+ assert.ok(workshopMeasurementValid({unit:'%',value:55},'open_area')&&!workshopMeasurementValid({unit:'%',value:100},'open_area'));
+ assert.ok(workshopMeasurementValid({unit:'kg',value:30},'handling')&&!workshopMeasurementValid({unit:'kg',value:0},'handling'));
 });

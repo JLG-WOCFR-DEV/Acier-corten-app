@@ -10,6 +10,7 @@ import {
   changeWorkshopRule,
   changeWorkshopMeasurement,
   enableNumericWorkshop,
+  enableReferenceWorkshop,
   numericWorkshopKeys,
   workshopFields,
   workshopInputsValid,
@@ -20,7 +21,7 @@ import {
   type WorkshopProfile as Profile,
   type WorkshopRule,
 } from './workshopForm';
-import WorkshopMeasurementInput, { v4MeasurementKeys } from './WorkshopMeasurementInput';
+import WorkshopMeasurementInput, { v4MeasurementKeys, v6MeasurementKeys } from './WorkshopMeasurementInput';
 import './workshopProfile.css';
 import { ActionIcon, IconButton } from './ActionIcon';
 type Data = Record<string, any>;
@@ -264,7 +265,10 @@ export default function WorkshopProfile({
               </p>
               <WorkshopStock
                 rows={profile.stock ?? []}
-                onChange={(stock) => edit({ ...enableNumericWorkshop(profile), schema_version: 5, stock })}
+                onChange={(stock) => {
+                  const upgraded = enableNumericWorkshop(profile);
+                  edit({ ...upgraded, schema_version: upgraded.schema_version >= 6 ? 6 : 5, stock });
+                }}
               />
               {profile.schema_version < 4 && (
                 <>
@@ -304,6 +308,31 @@ export default function WorkshopProfile({
                 l’étude brise-vue du 26 octobre 2026, provisoires jusqu’à la confirmation de l’atelier. Les règles
                 confirmées ne changent pas.
               </p>
+              {profile.schema_version < 6 && (
+                <>
+                  <button
+                    type="button"
+                    disabled={locked}
+                    onClick={() => {
+                      const next = enableReferenceWorkshop(profile);
+                      edit(next);
+                      setNotice(
+                        'Rubriques Ponts longs et Ajour global ajoutées, et mesure de manutention ouverte : à renseigner puis enregistrer.' +
+                          (profile.rules.handling.status === 'confirmed' && next.rules.handling.status !== 'confirmed'
+                            ? ' La manutention confirmée repasse provisoire tant que sa masse par personne n’est pas saisie.'
+                            : ''),
+                      );
+                    }}
+                  >
+                    <ActionIcon name="fill" />
+                    Déclarer les repères du verdict
+                  </button>
+                  <p className="helper">
+                    Ponts longs, ajour global et masse de manutention par personne deviennent des règles atelier, que
+                    l’atelier peut confirmer. Sans elles, le verdict garde ses repères provisoires.
+                  </p>
+                </>
+              )}
               {Object.entries(fields).map(([key, label]) => {
                 const row = profile.rules[key];
                 const change = (field: keyof WorkshopRule, value: string) =>
@@ -325,6 +354,14 @@ export default function WorkshopProfile({
                             : 'À renseigner'}
                       </span>
                     </summary>
+                    {profile.schema_version >= 6 && v6MeasurementKeys.includes(key) && (
+                      <WorkshopMeasurementInput
+                        field={key}
+                        label={label}
+                        measurement={row.measurement ?? null}
+                        onChange={(measurement) => edit(changeWorkshopMeasurement(profile, key, measurement))}
+                      />
+                    )}
                     {profile.schema_version >= 4 && v4MeasurementKeys.includes(key) && (
                       <WorkshopMeasurementInput
                         field={key}

@@ -11,7 +11,10 @@ export type WorkshopMeasurement =
       domain?: { grade: string; process: WorkshopProcess; thickness_mm: number | null; window_mm: number | null };
     }
   | { outer_layer: string; inner_layer: string; direction: DxfDirection }
-  | { finish: WorkshopFinish };
+  | { finish: WorkshopFinish }
+  | { unit: 'mm'; value: number; length_mm: number }
+  | { unit: '%'; value: number }
+  | { unit: 'kg'; value: number };
 export type WorkshopProcess = 'laser_fibre' | 'plasma' | 'jet_eau' | 'to_confirm';
 export type WorkshopFinish = 'raw' | 'pre_weathered' | 'other';
 export type DxfDirection = 'outer_ccw_inner_cw' | 'outer_cw_inner_ccw' | 'any';
@@ -25,9 +28,20 @@ export const workshopV4Fields: Record<string, string> = {
   thickness_factors: 'Facteurs k du procédé (ponts, trous, bords)',
   cut_density: 'Densité de coupe maximale',
 };
+/** Schema 6 rules: references that bounded the verdict without a way to confirm them. Handling (an
+ * existing rubric) also takes its measurement there, in kg per person. */
+export const workshopV6Fields: Record<string, string> = {
+  long_bridges: 'Ponts longs (largeur minimale au-delà d’une longueur)',
+  open_area: 'Ajour global maximal',
+};
+export const v6MeasuredKeys = [...Object.keys(workshopV6Fields), 'handling'];
 /** Rules that cannot be confirmed without their measurement, by schema. */
 export const measuredWorkshopKeys = (version: number) =>
-  version >= 4 ? [...numericWorkshopKeys, ...Object.keys(workshopV4Fields)] : numericWorkshopKeys;
+  version >= 6
+    ? [...numericWorkshopKeys, ...Object.keys(workshopV4Fields), ...v6MeasuredKeys]
+    : version >= 4
+      ? [...numericWorkshopKeys, ...Object.keys(workshopV4Fields)]
+      : numericWorkshopKeys;
 export const workshopProcesses: [WorkshopProcess, string][] = [
   ['laser_fibre', 'Laser fibre'],
   ['plasma', 'Plasma'],
@@ -44,9 +58,12 @@ export const dxfDirections: [DxfDirection, string][] = [
   ['outer_cw_inner_ccw', 'Extérieur horaire, intérieurs anti-horaires'],
   ['any', 'Sens indifférent'],
 ];
-/** Labels of a profile's rules: schema 4 adds its rubrics to the stored ones. */
+/** Labels of a profile's rules: schemas 4 and 6 add their rubrics to the stored ones. */
 export function workshopFields(fields: Record<string, string>, version: number): Record<string, string> {
-  const base = Object.fromEntries(Object.entries(fields).filter(([key]) => !(key in workshopV4Fields)));
+  const base = Object.fromEntries(
+    Object.entries(fields).filter(([key]) => !(key in workshopV4Fields) && !(key in workshopV6Fields)),
+  );
+  if (version >= 6) return { ...base, ...workshopV4Fields, ...workshopV6Fields };
   return version >= 4 ? { ...base, ...workshopV4Fields } : base;
 }
 export type WorkshopRule = {
@@ -70,7 +87,7 @@ export type StockEntry = {
   availability: 'capacity' | 'quote' | 'confirmed';
 };
 export type WorkshopProfile = {
-  schema_version: 2 | 3 | 4 | 5;
+  schema_version: 2 | 3 | 4 | 5 | 6;
   stock?: StockEntry[];
   kind: 'WorkshopProfile';
   revision: number;
@@ -115,8 +132,8 @@ export function readWorkshopDraft(
   if (
     typeof value?.base !== 'string' ||
     !/^[a-f0-9]{64}$/.test(value.base) ||
-    ![2, 3, 4, 5].includes(p?.schema_version) ||
-    (p.schema_version === 5 &&
+    ![2, 3, 4, 5, 6].includes(p?.schema_version) ||
+    (p.schema_version >= 5 &&
       (!Array.isArray(p.stock) ||
         p.stock.length > 48 ||
         !p.stock.every(
@@ -207,6 +224,16 @@ export function workshopMeasurementValid(measurement: WorkshopMeasurement | null
     );
   if (key === 'inner_radius' || key === 'lead_in')
     return 'value' in measurement && measurement.unit === 'mm' && positive(measurement.value);
+  if (key === 'long_bridges')
+    return (
+      'length_mm' in measurement &&
+      measurement.unit === 'mm' &&
+      positive(measurement.value, 500) &&
+      positive(measurement.length_mm, 20000)
+    );
+  if (key === 'open_area')
+    return 'unit' in measurement && measurement.unit === '%' && positive(measurement.value) && measurement.value < 100;
+  if (key === 'handling') return 'unit' in measurement && measurement.unit === 'kg' && positive(measurement.value, 200);
   if (!numericWorkshopKeys.includes(key) || !('unit' in measurement) || measurement.unit !== 'mm') return false;
   if (key === 'thicknesses')
     return (
@@ -276,6 +303,24 @@ export function enableNumericWorkshop(profile: WorkshopProfile): WorkshopProfile
         ]),
       ),
       ...Object.fromEntries(Object.keys(workshopV4Fields).map((key) => [key, emptyRule()])),
+    },
+  };
+}
+/** Schema 6 without loss: schema 4 first, then the reference rubrics (empty, provisional) and an
+ * empty sheet catalogue when there was none. As for schema 3, a confirmed handling rule without its
+ * mass reopens, since that measurement is still to enter. */
+export function enableReferenceWorkshop(profile: WorkshopProfile): WorkshopProfile {
+  if (profile.schema_version >= 6) return profile;
+  const upgraded = enableNumericWorkshop(profile);
+  const handling = upgraded.rules.handling;
+  return {
+    ...upgraded,
+    schema_version: 6,
+    stock: upgraded.stock ?? [],
+    rules: {
+      ...upgraded.rules,
+      handling: handling.measurement ? handling : { ...handling, measurement: null, status: 'provisional' },
+      ...Object.fromEntries(Object.keys(workshopV6Fields).map((key) => [key, emptyRule()])),
     },
   };
 }

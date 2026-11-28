@@ -163,11 +163,13 @@ def _flatness(flat, rules):
         f"Densité de coupe {_fr(flat['max_local_cut_density_m_per_m2'])} m/m² au plus dense, "
         f"seuil {_fr(flat['cut_density_limit_m_per_m2'])} m/m² ({CITED[source]}) ; ajour local {_fr(flat['max_local_open_percent'])} %"
     )
-    # Analyses antérieures à l'alerte d'ajourage : pas de chiffre global à citer. Le repère
-    # d'ajour global est un défaut provisoire, qu'aucun profil atelier ne confirme encore.
+    # Analyses antérieures à l'alerte d'ajourage : pas de chiffre global à citer. Le repère d'ajour
+    # global reste provisoire tant que le profil atelier (schéma 6) ne le déclare pas.
     if "open_percent" in flat:
-        detail += f", ajour global {_fr(flat['open_percent'])} % (repère provisoire {_fr(flat['max_open_percent'])} %)"
-        source = _weakest([source, "default"])
+        open_source = _rule_source(flat.get("open_percent_source"), flat.get("open_percent_status"))
+        detail += (f", ajour global {_fr(flat['open_percent'])} % (repère {CITED[open_source]} "
+                   f"{_fr(flat['max_open_percent'])} %)")
+        source = _weakest([source, open_source])
     return source, detail + "."
 
 
@@ -218,12 +220,16 @@ def _thickness(rules):
 
 
 def _handling(flat, mass_kg):
-    limit = (flat or {}).get("handling_limit_kg", 25.0)
+    flat = flat or {}
+    limit = flat.get("handling_limit_kg", 25.0)
+    source = _rule_source(flat.get("handling_source"), flat.get("handling_status"))
     people = 1 if mass_kg <= limit else 2 if mass_kg <= HANDLING_PEOPLE * limit else None
     text = {1: "une personne", 2: "deux personnes"}.get(people, "moyen de levage à prévoir")
+    origin = "provisoire" if source == "default" else CITED[source]
     return (
         "ok" if people else "review",
-        f"{_fr(mass_kg, 1)} kg : {text} (repère provisoire de {_fr(limit)} kg par personne).",
+        f"{_fr(mass_kg, 1)} kg : {text} (repère {origin} de {_fr(limit)} kg par personne).",
+        source,
     )
 
 
@@ -239,14 +245,14 @@ def panel_verdict(analysis, panel_size_mm=None):
         members[owner.get(item["code"], "cutting")].append(index)
     stiffness_source, stiffness_detail, missing_yield = _stiffness(flat)
     format_source, format_detail, fit = _format(rules, panel_size_mm)
-    handling_status, handling_detail = _handling(flat, metrics["mass_kg"])
+    handling_status, handling_detail, handling_source = _handling(flat, metrics["mass_kg"])
     sources = {
         "cutting": _cutting(rules),
         "stiffness": (stiffness_source, stiffness_detail),
         "flatness": _flatness(flat, rules),
         "format": (format_source, format_detail),
         "thickness": _thickness(rules),
-        "handling": ("default", handling_detail),
+        "handling": (handling_source, handling_detail),
     }
     lines = []
     for criterion, label in CRITERIA.items():

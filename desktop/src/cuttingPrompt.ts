@@ -198,6 +198,8 @@ const ruleLabels: Record<string, string> = {
   finish: 'Finition',
   handling: 'Manutention',
   quantities: 'Quantités',
+  long_bridges: 'Ponts longs',
+  open_area: 'Ajour global',
 };
 
 const supplierKey = (name: string) =>

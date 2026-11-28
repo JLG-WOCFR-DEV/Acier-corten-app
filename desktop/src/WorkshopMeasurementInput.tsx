@@ -20,6 +20,8 @@ export const v4MeasurementKeys = [
   'dxf',
   'finish',
 ];
+/** Rubrics of schema 6: long bridges, global open area and handling mass. */
+export const v6MeasurementKeys = ['long_bridges', 'open_area', 'handling'];
 const number = (value: string) => (value === '' ? null : Number(value));
 const factorLabels = { bridges: 'Ponts', holes: 'Trous', borders: 'Bords' } as const;
 
@@ -155,6 +157,61 @@ export default function WorkshopMeasurementInput({
                   ? { unit: 'm/m2', value }
                   : ({ unit: 'mm', value } as WorkshopMeasurement),
             );
+          }}
+        />
+      </label>
+    );
+  }
+  if (field === 'long_bridges') {
+    const width = m.value ?? null,
+      length = m.length_mm ?? null;
+    const set = (next: { value: number | null; length_mm: number | null }) =>
+      onChange(
+        next.value === null && next.length_mm === null
+          ? null
+          : // A half-filled rule stays visible; workshopMeasurementValid refuses it until both are set.
+            ({ unit: 'mm', ...next } as unknown as WorkshopMeasurement),
+      );
+    return (
+      <fieldset className="form-pair">
+        <legend>Un pont plus long que la longueur indiquée demande la largeur indiquée</legend>
+        <label className="field">
+          <span>Largeur minimale (mm)</span>
+          <input
+            type="number"
+            step="any"
+            min="0"
+            value={width ?? ''}
+            onChange={(e) => set({ value: number(e.target.value), length_mm: length })}
+          />
+        </label>
+        <label className="field">
+          <span>Au-delà d’une longueur de (mm)</span>
+          <input
+            type="number"
+            step="any"
+            min="0"
+            value={length ?? ''}
+            onChange={(e) => set({ value: width, length_mm: number(e.target.value) })}
+          />
+        </label>
+      </fieldset>
+    );
+  }
+  if (field === 'open_area' || field === 'handling') {
+    const unit = field === 'open_area' ? '%' : 'kg';
+    return (
+      <label className="field">
+        <span>{field === 'open_area' ? `${label} (%)` : 'Masse maximale par personne (kg)'}</span>
+        <input
+          type="number"
+          step="any"
+          min="0"
+          max={field === 'open_area' ? 99.9 : 200}
+          value={m.value ?? ''}
+          onChange={(e) => {
+            const value = number(e.target.value);
+            onChange(value === null ? null : ({ unit, value } as WorkshopMeasurement));
           }}
         />
       </label>

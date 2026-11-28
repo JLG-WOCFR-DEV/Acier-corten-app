@@ -317,7 +317,7 @@ def analysis_rules(settings, workshop=None, brief=None, material=None, site=None
                        "source": "workshop_profile", "status": workshop["rules"]["thicknesses"]["status"]}
     reference = (brief or {}).get("stock_reference")
     stock = {"stock_reference": reference, "stock_options": [], "stock_revision": None} if reference else {}
-    if workshop and workshop.get("schema_version") == 5:
+    if workshop and workshop.get("schema_version", 0) >= 5:
         from .workshop_profile import stock_matches
         grade = material.grade if material is not None else (brief or {}).get("material")
         stock = {"stock_reference": reference, "stock_revision": workshop["revision"], "stock_options": stock_matches(
@@ -344,6 +344,14 @@ def analysis_rules(settings, workshop=None, brief=None, material=None, site=None
             density.update(rule_reference=row.get("source", ""), rule_date=row.get("date", ""))
     long_bridges = {"threshold_mm": LONG_BRIDGE_FACTOR * bridges["threshold_mm"], "length_mm": LONG_BRIDGE_LENGTH_MM,
                     "factor": LONG_BRIDGE_FACTOR, "source": "long_bridge_factor", "status": "provisional"}
+    declared_long = _profile_rule(workshop, "long_bridges").get("measurement")
+    if declared_long is not None:
+        # The workshop's own rule replaces the factor, never below the minimum bridge in force.
+        long_bridges = {"threshold_mm": max(float(declared_long["value"]), bridges["threshold_mm"]),
+                        "length_mm": float(declared_long["length_mm"]), "source": "workshop_profile",
+                        "status": workshop["rules"]["long_bridges"]["status"]}
+    open_area = _declared(workshop, "open_area", lambda m: float(m["value"]), None)
+    handling = _declared(workshop, "handling", lambda m: float(m["value"]), None)
     from .oxymax_public import rule as published_rule
     published = published_rule(supplier)
     return {**stock, **({"published_capacity": published} if published else {}),
@@ -352,7 +360,9 @@ def analysis_rules(settings, workshop=None, brief=None, material=None, site=None
             "thicknesses": thicknesses, "material": material.to_dict() if material is not None else None,
             "sheet_formats": {"formats": formats["value"], "margin_mm": SHEET_MARGIN_MM, "source": formats["source"],
                               "status": formats["status"]},
-            "cut_density": density, "site": resolve_site(site)}
+            "cut_density": density, "site": resolve_site(site),
+            **({"open_area": open_area} if open_area["source"] == "workshop_profile" else {}),
+            **({"handling": handling} if handling["source"] == "workshop_profile" else {})}
 
 
 def sheet_fit(width_mm, height_mm, sheets):
@@ -946,7 +956,8 @@ def _analyze(geometry, settings, rules, material):
             rule_source=sheets["source"], rule_status=sheets["status"]))
     # Planéité et rigidité : indicateurs rapides, voir flatness.py.
     flat, flat_findings = (flatness(geometry, settings, thin_metal_mm=bridge["threshold_mm"], material=material,
-                                    site=rules.get("site"), cut_density=rules.get("cut_density"), openings=openings)
+                                    site=rules.get("site"), cut_density=rules.get("cut_density"), openings=openings,
+                                    open_area=rules.get("open_area"), handling=rules.get("handling"))
                            if parts else (None, []))
     findings.extend(flat_findings)
     # Une seule densité, donc un seul chiffre de masse, pour le rapport et les indicateurs.

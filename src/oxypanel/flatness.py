@@ -332,7 +332,7 @@ def pressure_coefficient(cp_net, solidity):
 
 
 def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None, site=None, cut_density=None,
-             openings=None):
+             openings=None, open_area=None, handling=None):
     """Indicateurs et constats ; `options` remplace des valeurs de DEFAULTS.
 
     `thin_metal_mm` : largeur sous laquelle une partie est déjà signalée comme métal fin.
@@ -343,12 +343,18 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
     (vent 0,6 kN/m², cp_net 1,3, γ 1,5, deux poteaux, L/100).
     `cut_density` : densité de coupe maximale du profil atelier ({"value", "source", "status"}),
     qui remplace le repère provisoire par mm d'épaisseur quand elle est déclarée.
-    `openings` : ouvertures morphologiques de `geometry` déjà engagées par l'analyse (geometry.Openings)."""
+    `openings` : ouvertures morphologiques de `geometry` déjà engagées par l'analyse (geometry.Openings).
+    `open_area`, `handling` : ajour global maximal (%) et masse par personne (kg) du profil atelier
+    ({"value", "source", "status"}), qui remplacent les repères provisoires quand ils sont déclarés."""
     site = site if site is not None and "origins" in site else resolve_site(site)
     # Sans partie hors sol, la console aurait une portée nulle ou négative : refusé plutôt que publié.
     check_embedment(site, settings.panel_height_mm)
     o = {**DEFAULTS, "wind_pressure_kN_m2": site["wind_pressure_kN_m2"],
          "deflection_ratio": site["deflection_ratio"], **(options or {})}
+    if open_area:
+        o["max_open_percent"] = open_area["value"]
+    if handling:
+        o["handling_kg"] = handling["value"]
     width, height, t = settings.panel_width_mm, settings.panel_height_mm, settings.thickness_mm
     density_kg_m3 = settings.density_kg_m3
     if material is not None:
@@ -470,10 +476,12 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
                     threshold_m_per_m2=density_limit,
                     **{k:cut_density[k] for k in ("rule_reference","rule_date") if cut_density.get(k)},**density_source))
     if open_percent > o["max_open_percent"]:
+        open_source = {"rule_source": open_area["source"], "rule_status": open_area["status"]} if open_area else source
         findings.append(finding("OPEN_AREA", "warning",
-            "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. "
-            "Le repère indique la zone la plus ouverte.",
-            open_at, open_area_percent=open_percent, threshold_percent=o["max_open_percent"], **source))
+            (f"Panneau ajouré au-delà de l'ajour global de l'atelier ({o['max_open_percent']:g} %)" if open_area
+             else "Panneau ajouré à plus de la moitié")
+            + " : la tôle risque nettement plus de se voiler à la découpe. Le repère indique la zone la plus ouverte.",
+            open_at, open_area_percent=open_percent, threshold_percent=o["max_open_percent"], **open_source))
     # Seuls les appuis déclarés pour la pose produisent un constat ; l'autre cas et la flèche
     # (poutre sans effet de membrane, très prudente pour une tôle mince) restent des indicateurs. Dépasser la limite élastique, c'est garder une déformation après la
     # rafale : le panneau reste plié. Sans limite élastique, seule une section sans métal
@@ -544,5 +552,7 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
         "mass_kg": mass,
         "handling": "two_people" if mass > o["handling_kg"] else "one_person",
         "handling_limit_kg": o["handling_kg"],
+        **({"open_percent_source": open_area["source"], "open_percent_status": open_area["status"]} if open_area else {}),
+        **({"handling_source": handling["source"], "handling_status": handling["status"]} if handling else {}),
     }
     return metrics, findings

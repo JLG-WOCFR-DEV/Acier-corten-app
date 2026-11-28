@@ -289,6 +289,14 @@ def capture_corpus(base):
     call('inspect_frozen_pieces',directory=str(Path(review_project['path'])/review_project['project']['frozen_pieces'][-1]['directory']))
     call('inspect_review_history',path=review_project['path'],scope='dossier')
     native_call('revoke_review','corpus-revoke-review',review_project['journal_context_sha256'],**action_fields)
+    # Last: a schema 5/6 save marks the project dirty, which later steps would refuse.
+    from oxypanel.workshop_profile import upgrade_v6
+    profile = call('load_workshop_profile', path=root)
+    references = upgrade_v6(profile['profile'])
+    for key, measurement in (('long_bridges', {'unit': 'mm', 'value': 12, 'length_mm': 100}),
+                             ('open_area', {'unit': '%', 'value': 55}), ('handling', {'unit': 'kg', 'value': 30})):
+        references['rules'][key]['measurement'] = measurement
+    call('save_workshop_profile', path=root, expected=profile['etag'], profile=references)
     return {'provenance': 'real Python desktop_worker.dispatch; disposable projects; no solver launch; review API fixtures only', 'records': records}
 
 

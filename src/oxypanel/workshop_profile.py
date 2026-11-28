@@ -30,6 +30,13 @@ V4_FIELDS = {
     "thickness_factors": "Facteurs k du procédé (ponts, trous, bords)",
     "cut_density": "Densité de coupe maximale",
 }
+# Schéma 6 : les repères qui bornaient encore le verdict sans chemin de confirmation. La
+# manutention (rubrique existante) y reçoit aussi sa mesure, en kg par personne.
+V6_FIELDS = {
+    "long_bridges": "Ponts longs (largeur minimale au-delà d’une longueur)",
+    "open_area": "Ajour global maximal",
+}
+V6_MEASURED = set(V6_FIELDS) | {"handling"}
 FILENAME = "workshop-profile.json"
 NUMERIC_FIELDS = {"bridges", "holes", "borders", "tolerance", "thicknesses"}
 LENGTH_FIELDS = {"bridges", "holes", "borders", "tolerance", "inner_radius", "lead_in"}
@@ -43,7 +50,16 @@ MAX_SHEET_FORMATS = 12
 
 
 def fields(version):
+    if version >= 6:
+        return {**FIELDS, **V4_FIELDS, **V6_FIELDS}
     return {**FIELDS, **V4_FIELDS} if version >= 4 else dict(FIELDS)
+
+
+def measured_fields(version):
+    """Rubriques qui ne se confirment pas sans leur mesure, selon le schéma."""
+    if version >= 6:
+        return MEASURED_FIELDS | V6_MEASURED
+    return MEASURED_FIELDS if version >= 4 else NUMERIC_FIELDS
 
 
 def _refuse(message="Valeur atelier chiffrée incompatible ; unité mm requise"):
@@ -69,6 +85,21 @@ def measurement(value, key, version=3):
     """Mesure chiffrée d'une rubrique ; None quand elle n'est pas renseignée."""
     if value is None:
         return None
+    if version >= 6 and key == "long_bridges":
+        _shape(value, ("unit", "value", "length_mm"))
+        if value["unit"] != "mm":
+            _refuse()
+        return {"unit": "mm", "value": _positive(value["value"], 500), "length_mm": _positive(value["length_mm"], 20000)}
+    if version >= 6 and key == "open_area":
+        _shape(value, ("unit", "value"))
+        if value["unit"] != "%" or not (type(value["value"]) in (int, float) and 0 < value["value"] < 100):
+            _refuse("Ajour global : pourcentage strictement compris entre 0 et 100 requis")
+        return {"unit": "%", "value": value["value"]}
+    if version >= 6 and key == "handling":
+        _shape(value, ("unit", "value"))
+        if value["unit"] != "kg":
+            _refuse("Manutention : masse par personne en kg requise")
+        return {"unit": "kg", "value": _positive(value["value"], 200)}
     if key == "thicknesses":
         _shape(value, ("unit", "minimum", "maximum"))
     elif key in LENGTH_FIELDS and (version >= 4 or key in NUMERIC_FIELDS):
@@ -151,7 +182,7 @@ def upgrade(profile):
     chiffrés confirmés repassent provisoires, car leur mesure reste à saisir."""
     profile = validate(profile)
     version = profile["schema_version"]
-    if version == 5:
+    if version >= 5:
         return profile
     rules = {}
     for key in fields(4):
@@ -163,6 +194,20 @@ def upgrade(profile):
             row["status"] = "provisional"
         rules[key] = row
     return validate({**profile, "schema_version": 4, "rules": rules})
+
+
+def upgrade_v6(profile):
+    """Profil au schéma 6, sans perte : schéma 4 d'abord, puis les rubriques des repères (vides,
+    provisoires) et un catalogue de tôles vide s'il n'y en avait pas. Comme au schéma 3, une
+    manutention confirmée sans masse chiffrée repasse provisoire : sa mesure reste à saisir."""
+    profile = upgrade(profile)
+    if profile["schema_version"] == 6:
+        return profile
+    empty = {"value": "", "source": "", "date": "", "status": "provisional", "confirmed_by": "", "measurement": None}
+    rules = {**profile["rules"], **{key: dict(empty) for key in V6_FIELDS}}
+    if rules["handling"]["measurement"] is None:
+        rules["handling"] = {**rules["handling"], "status": "provisional"}
+    return validate({**profile, "schema_version": 6, "rules": rules, "stock": profile.get("stock", [])})
 
 
 def text(value, label, maximum):
@@ -229,9 +274,9 @@ def stock_matches(profile, grade, thickness, process, width, height):
 def validate(profile):
     if (
         not isinstance(profile, dict)
-        or set(profile) != ({"schema_version", "kind", "revision", "name", "rules"} | ({"stock"} if profile.get("schema_version") == 5 else set()))
+        or set(profile) != ({"schema_version", "kind", "revision", "name", "rules"} | ({"stock"} if profile.get("schema_version") in (5, 6) else set()))
         or type(profile["schema_version"]) is not int
-        or profile["schema_version"] not in (2, 3, 4, 5)
+        or profile["schema_version"] not in (2, 3, 4, 5, 6)
         or profile["kind"] != "WorkshopProfile"
         or type(profile["revision"]) is not int
         or profile["revision"] < 0
@@ -266,11 +311,11 @@ def validate(profile):
         rules[key] = {**row, "status": rule["status"]}
         if version >= 3:
             rules[key]["measurement"] = measurement(rule["measurement"], key, version)
-            required = MEASURED_FIELDS if version >= 4 else NUMERIC_FIELDS
+            required = measured_fields(version)
             if key in required and rule["status"] == "confirmed" and rules[key]["measurement"] is None:
                 raise InputError(f"{label} : valeur chiffrée requise avant confirmation", code="workshop_profile")
     result = {**profile, "name": name, "rules": rules}
-    if version == 5:
+    if version >= 5:
         entries = profile["stock"]
         if not isinstance(entries, list) or len(entries) > 48:
             _refuse("Le catalogue accepte au plus 48 références de tôle.")
@@ -286,7 +331,7 @@ def describe(profile):
     profile = validate(profile)
     confirmed = sum(row["status"] == "confirmed" for row in profile["rules"].values())
     labels = fields(profile["schema_version"])
-    required = MEASURED_FIELDS if profile["schema_version"] >= 4 else NUMERIC_FIELDS
+    required = measured_fields(profile["schema_version"])
     return {
         "profile": profile,
         "etag": digest(profile),
@@ -354,7 +399,7 @@ def save(root, expected, profile):
             profile = new_order(profile)
         saved = {**profile, "revision": profile["revision"] + 1}
         current_dirty = project["dirty"]
-        if profile["schema_version"] == 5 or current["profile"]["schema_version"] == 5:
+        if profile["schema_version"] >= 5 or current["profile"]["schema_version"] >= 5:
             project["dirty"] = True
         sidecars = {FILENAME: saved}
         downgraded = []
