@@ -99,6 +99,7 @@ export const workshopV4Keys = [
   'lead_in',
   'thickness_factors',
   'cut_density',
+  'pricing',
 ] as const;
 const measuredV4 = new Set<string>([
   'thicknesses',
@@ -114,74 +115,113 @@ const measuredV4 = new Set<string>([
   'cut_density',
 ]);
 /** Schema 4: process, sheet formats, minimal radius, lead-in, k factors and cut density, each with its status. */
+const v4Rules = {
+  material: numericRule(Schema.Null),
+  thicknesses: numericRule(thickness),
+  dxf: Schema.Struct({
+    ...rule.fields,
+    measurement: nullable(
+      Schema.Struct({
+        outer_layer: layer,
+        inner_layer: layer,
+        direction: Schema.Literals(['outer_ccw_inner_cw', 'outer_cw_inner_ccw', 'any']),
+      }),
+    ),
+  }),
+  bridges: numericRule(length),
+  holes: numericRule(length),
+  borders: numericRule(length),
+  tolerance: numericRule(length),
+  finish: Schema.Struct({
+    ...rule.fields,
+    measurement: nullable(Schema.Struct({ finish: Schema.Literals(['raw', 'pre_weathered', 'other']) })),
+  }),
+  handling: numericRule(Schema.Null),
+  quantities: numericRule(Schema.Null),
+  process: Schema.Struct({
+    ...rule.fields,
+    measurement: nullable(
+      Schema.Struct({ process: Schema.Literals(['laser_fibre', 'plasma', 'jet_eau', 'to_confirm']) }),
+    ),
+  }),
+  sheet_formats: Schema.Struct({
+    ...rule.fields,
+    measurement: nullable(
+      Schema.Struct({
+        unit: Schema.Literal('mm'),
+        formats: Schema.Array(Schema.Struct({ width_mm: bounded(20000), height_mm: bounded(20000) })).check(
+          Schema.isMinLength(1),
+          Schema.isMaxLength(12),
+        ),
+      }),
+    ),
+  }),
+  inner_radius: numericRule(length),
+  lead_in: numericRule(length),
+  thickness_factors: Schema.Struct({
+    ...rule.fields,
+    measurement: nullable(Schema.Struct({ bridges: bounded(10), holes: bounded(10), borders: bounded(10) })),
+  }),
+  cut_density: Schema.Struct({
+    ...rule.fields,
+    measurement: nullable(Schema.Struct({ unit: Schema.Literal('m/m2'), value: bounded(1000) })),
+  }),
+};
+const price = nullable(Schema.Number.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(100000)));
+/** Schema 5: indicative rates declared by the workshop, never a default figure. */
+const pricing = Schema.Struct({
+  ...rule.fields,
+  measurement: nullable(
+    Schema.Struct({
+      currency: Schema.Literal('EUR'),
+      taxes: Schema.Literals(['HT', 'TTC']),
+      setup_fee: price,
+      rates: Schema.Array(
+        Schema.Struct({
+          thickness_mm: bounded(100),
+          material_basis: nullable(Schema.Literals(['kg', 'm2'])),
+          material_price: price,
+          cut_per_m: price,
+          piercing: price,
+        }),
+      ).check(Schema.isMaxLength(12)),
+    }),
+  ),
+});
+type Confirmable = { status: 'provisional' | 'confirmed'; measurement: unknown };
+const confirmable = (measured: Set<string>) =>
+  Schema.makeFilter(
+    (value: {
+      name: string;
+      rules: Record<string, { [part in 'value' | 'source' | 'date' | 'confirmed_by']: string } & Confirmable>;
+    }) =>
+      Object.entries(value.rules).every(
+        ([key, row]) =>
+          row.status !== 'confirmed' ||
+          ([value.name, row.value, row.source, row.date, row.confirmed_by].every((part) => part.trim().length > 0) &&
+            (!measured.has(key) || row.measurement !== null)),
+      ),
+  );
 const CompleteWorkshopProfile = Schema.Struct({
   schema_version: Schema.Literal(4),
   kind: Schema.Literal('WorkshopProfile'),
   revision: natural,
   name: boundedText(120),
-  rules: Schema.Struct({
-    material: numericRule(Schema.Null),
-    thicknesses: numericRule(thickness),
-    dxf: Schema.Struct({
-      ...rule.fields,
-      measurement: nullable(
-        Schema.Struct({
-          outer_layer: layer,
-          inner_layer: layer,
-          direction: Schema.Literals(['outer_ccw_inner_cw', 'outer_cw_inner_ccw', 'any']),
-        }),
-      ),
-    }),
-    bridges: numericRule(length),
-    holes: numericRule(length),
-    borders: numericRule(length),
-    tolerance: numericRule(length),
-    finish: Schema.Struct({
-      ...rule.fields,
-      measurement: nullable(Schema.Struct({ finish: Schema.Literals(['raw', 'pre_weathered', 'other']) })),
-    }),
-    handling: numericRule(Schema.Null),
-    quantities: numericRule(Schema.Null),
-    process: Schema.Struct({
-      ...rule.fields,
-      measurement: nullable(
-        Schema.Struct({ process: Schema.Literals(['laser_fibre', 'plasma', 'jet_eau', 'to_confirm']) }),
-      ),
-    }),
-    sheet_formats: Schema.Struct({
-      ...rule.fields,
-      measurement: nullable(
-        Schema.Struct({
-          unit: Schema.Literal('mm'),
-          formats: Schema.Array(Schema.Struct({ width_mm: bounded(20000), height_mm: bounded(20000) })).check(
-            Schema.isMinLength(1),
-            Schema.isMaxLength(12),
-          ),
-        }),
-      ),
-    }),
-    inner_radius: numericRule(length),
-    lead_in: numericRule(length),
-    thickness_factors: Schema.Struct({
-      ...rule.fields,
-      measurement: nullable(Schema.Struct({ bridges: bounded(10), holes: bounded(10), borders: bounded(10) })),
-    }),
-    cut_density: Schema.Struct({
-      ...rule.fields,
-      measurement: nullable(Schema.Struct({ unit: Schema.Literal('m/m2'), value: bounded(1000) })),
-    }),
-  }),
-}).check(
-  Schema.makeFilter((value) =>
-    Object.entries(value.rules).every(
-      ([key, row]) =>
-        row.status !== 'confirmed' ||
-        ([value.name, row.value, row.source, row.date, row.confirmed_by].every((part) => part.trim().length > 0) &&
-          (!measuredV4.has(key) || row.measurement !== null)),
-    ),
-  ),
-);
-export const WorkshopProfile = Schema.Union([LegacyWorkshopProfile, NumericWorkshopProfile, CompleteWorkshopProfile]);
+  rules: Schema.Struct(v4Rules),
+}).check(confirmable(measuredV4));
+const PricedWorkshopProfile = Schema.Struct({
+  schema_version: Schema.Literal(5),
+  kind: Schema.Literal('WorkshopProfile'),
+  revision: natural,
+  name: boundedText(120),
+  rules: Schema.Struct({ ...v4Rules, pricing }),
+}).check(confirmable(new Set([...measuredV4, 'pricing'])));
+export const WorkshopProfile = Schema.Union([
+  LegacyWorkshopProfile,
+  NumericWorkshopProfile,
+  CompleteWorkshopProfile,
+  PricedWorkshopProfile,
+]);
 export const workshopResponseFields = {
   profile: WorkshopProfile,
   etag: sha256,

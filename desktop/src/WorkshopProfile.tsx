@@ -11,6 +11,7 @@ import {
   workshopFields,
   workshopInputsValid,
   workshopConfirmationMissing,
+  workshopSchemaVersion,
   readWorkshopDraft,
   workshopDraftKey,
   type WorkshopState,
@@ -249,13 +250,15 @@ export default function WorkshopProfile({
                 {Object.values(profile.rules).filter((r) => r.status === 'confirmed').length}/
                 {Object.keys(fields).length} confirmations déclarées · révision enregistrée {saved.profile.revision}
               </p>
-              {profile.schema_version !== 4 && (
+              {profile.schema_version !== workshopSchemaVersion && (
                 <>
                   <button type="button" disabled={locked} onClick={() => edit(enableNumericWorkshop(profile))}>
                     <ActionIcon name="measure" />
                     {profile.schema_version === 2
                       ? 'Renseigner les seuils chiffrés'
-                      : 'Ajouter procédé, formats de tôle et facteurs k'}
+                      : profile.schema_version === 3
+                        ? 'Ajouter procédé, formats de tôle, facteurs k et tarifs'
+                        : 'Ajouter les tarifs indicatifs'}
                   </button>
                   <p className="helper">
                     {profile.schema_version === 2
@@ -274,7 +277,7 @@ export default function WorkshopProfile({
                   setNotice(
                     'Profil Confort 2 mm prérempli, à enregistrer. ' +
                       (skipped.length
-                        ? `Règles confirmées laissées telles quelles : ${skipped.map((k) => workshopFields(saved.fields, 4)[k]).join(', ')}.`
+                        ? `Règles confirmées laissées telles quelles : ${skipped.map((k) => workshopFields(saved.fields, workshopSchemaVersion)[k]).join(', ')}.`
                         : 'Toutes ses règles restent provisoires.'),
                   );
                 }}
@@ -308,7 +311,7 @@ export default function WorkshopProfile({
                             : 'À renseigner'}
                       </span>
                     </summary>
-                    {profile.schema_version === 4 && v4MeasurementKeys.includes(key) && (
+                    {profile.schema_version >= 4 && v4MeasurementKeys.includes(key) && (
                       <WorkshopMeasurementInput
                         field={key}
                         label={label}
@@ -425,7 +428,9 @@ export default function WorkshopProfile({
                   : 'Profil enregistré ; aucune modification en attente.'}
               </p>
               {!workshopInputsValid(profile) && (
-                <p role="alert">Vérifiez les valeurs chiffrées, les formats de tôle et l’intervalle d’épaisseurs.</p>
+                <p role="alert">
+                  Vérifiez les valeurs chiffrées, les formats de tôle, l’intervalle d’épaisseurs et les tarifs.
+                </p>
               )}
               <button type="submit" className="primary" disabled={locked || !dirty || !workshopInputsValid(profile)}>
                 <ActionIcon name="save" />

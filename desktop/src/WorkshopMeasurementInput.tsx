@@ -3,9 +3,12 @@ import {
   workshopFinishes,
   workshopProcesses,
   type DxfDirection,
+  type MaterialBasis,
+  type PricingRate,
   type SheetFormat,
   type WorkshopFinish,
   type WorkshopMeasurement,
+  type WorkshopPricing,
   type WorkshopProcess,
 } from './workshopForm';
 
@@ -19,9 +22,133 @@ export const v4MeasurementKeys = [
   'cut_density',
   'dxf',
   'finish',
+  'pricing',
 ];
 const number = (value: string) => (value === '' ? null : Number(value));
 const factorLabels = { bridges: 'Ponts', holes: 'Trous', borders: 'Bords' } as const;
+
+const emptyRate = (): PricingRate => ({
+  thickness_mm: null,
+  material_basis: null,
+  material_price: null,
+  cut_per_m: null,
+  piercing: null,
+});
+const priceLabels = { cut_per_m: 'Coupe (€/m)', piercing: 'Amorçage (€/unité)' } as const;
+
+/** Rates of schema 5, entered one thickness per row; no figure is ever proposed. */
+function PricingInput({
+  measurement,
+  onChange,
+}: {
+  measurement: WorkshopPricing | null;
+  onChange: (measurement: WorkshopPricing | null) => void;
+}) {
+  const value: WorkshopPricing = measurement ?? { currency: 'EUR', taxes: 'HT', setup_fee: null, rates: [] };
+  const change = (next: Partial<WorkshopPricing>) => {
+    const merged = { ...value, ...next };
+    onChange(merged.rates.length === 0 && merged.setup_fee === null ? null : merged);
+  };
+  const changeRate = (i: number, rate: Partial<PricingRate>) =>
+    change({ rates: value.rates.map((row, j) => (j === i ? { ...row, ...rate } : row)) });
+  return (
+    <fieldset className="pricing-rates">
+      <legend>Tarifs déclarés par l’atelier (euros)</legend>
+      <p className="helper">
+        Aucun tarif par défaut. Un prix vide reste à préciser dans l’estimation, qui n’est jamais une offre.
+      </p>
+      <div className="form-pair">
+        <label className="field">
+          <span>Prix exprimés</span>
+          <select value={value.taxes} onChange={(e) => change({ taxes: e.target.value as WorkshopPricing['taxes'] })}>
+            <option value="HT">Hors taxes (HT)</option>
+            <option value="TTC">Toutes taxes comprises (TTC)</option>
+          </select>
+        </label>
+        <label className="field">
+          <span>Forfait de préparation (€)</span>
+          <input
+            type="number"
+            step="any"
+            min="0"
+            value={value.setup_fee ?? ''}
+            onChange={(e) => change({ setup_fee: number(e.target.value) })}
+          />
+        </label>
+      </div>
+      {value.rates.map((rate, i) => (
+        <fieldset key={i} className="pricing-rate">
+          <legend>Épaisseur {i + 1}</legend>
+          <div className="form-pair">
+            <label className="field">
+              <span>Épaisseur (mm) — ligne {i + 1}</span>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                value={rate.thickness_mm ?? ''}
+                onChange={(e) => changeRate(i, { thickness_mm: number(e.target.value) })}
+              />
+            </label>
+            <label className="field">
+              <span>Matière facturée — ligne {i + 1}</span>
+              <select
+                value={rate.material_basis ?? ''}
+                onChange={(e) =>
+                  changeRate(i, {
+                    material_basis: (e.target.value || null) as MaterialBasis | null,
+                    ...(e.target.value ? {} : { material_price: null }),
+                  })
+                }
+              >
+                <option value="">Non renseignée</option>
+                <option value="kg">Au kilogramme</option>
+                <option value="m2">Au mètre carré</option>
+              </select>
+            </label>
+          </div>
+          <div className="form-pair">
+            <label className="field">
+              <span>
+                Matière ({rate.material_basis === 'm2' ? '€/m²' : '€/kg'}) — ligne {i + 1}
+              </span>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                disabled={rate.material_basis === null}
+                value={rate.material_price ?? ''}
+                onChange={(e) => changeRate(i, { material_price: number(e.target.value) })}
+              />
+            </label>
+            {(Object.keys(priceLabels) as (keyof typeof priceLabels)[]).map((key) => (
+              <label className="field" key={key}>
+                <span>
+                  {priceLabels[key]} — ligne {i + 1}
+                </span>
+                <input
+                  type="number"
+                  step="any"
+                  min="0"
+                  value={rate[key] ?? ''}
+                  onChange={(e) => changeRate(i, { [key]: number(e.target.value) })}
+                />
+              </label>
+            ))}
+          </div>
+          <button type="button" onClick={() => change({ rates: value.rates.filter((_, j) => j !== i) })}>
+            Retirer l’épaisseur {i + 1}
+          </button>
+        </fieldset>
+      ))}
+      {value.rates.length < 12 && (
+        <button type="button" onClick={() => change({ rates: [...value.rates, emptyRate()] })}>
+          Ajouter une épaisseur
+        </button>
+      )}
+    </fieldset>
+  );
+}
 
 /** Typed entry of one schema 4 measurement; an empty entry clears it (null). */
 export default function WorkshopMeasurementInput({
@@ -36,6 +163,8 @@ export default function WorkshopMeasurementInput({
   onChange: (measurement: WorkshopMeasurement | null) => void;
 }) {
   const m = (measurement ?? {}) as Record<string, any>;
+  if (field === 'pricing')
+    return <PricingInput measurement={measurement as WorkshopPricing | null} onChange={onChange} />;
   if (field === 'process' || field === 'finish') {
     const options = field === 'process' ? workshopProcesses : workshopFinishes;
     return (

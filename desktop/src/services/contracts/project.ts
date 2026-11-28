@@ -30,6 +30,7 @@ import { Bridge, PanelReport, PatternParameters, RemoveHole, Thicken } from './g
 import { HistoryRecord, qualification, Run, VariantView, yieldStatus } from './mechanics.ts';
 import { ImportOrigin, SourceImportSnapshot, SourceMetadata } from './sourceImport.ts';
 import { ImportFraming } from './framing.ts';
+import { PriceEstimate } from './priceEstimate.ts';
 import { ReviewJournalBinding } from './reviewJournal.ts';
 import { CuttingReview, CuttingReviewRecord } from './cuttingReview.ts';
 import { DossierInputs, DossierInputState } from './dossierInputs.ts';
@@ -292,6 +293,7 @@ export const ProjectSnapshot = record({
   review_people: optional(ReviewPeopleState),
   dossier_choices: optional(DossierChoicesState),
   dossier_review: optional(DossierReview),
+  price_estimate: optional(PriceEstimate),
   path: text,
   project: ProjectFile,
   import_history_state: optional(Schema.Struct({ can_undo: Schema.Boolean, can_redo: Schema.Boolean })),

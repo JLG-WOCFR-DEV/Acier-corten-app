@@ -7,7 +7,23 @@ export type WorkshopMeasurement =
   | { bridges: number | null; holes: number | null; borders: number | null }
   | { unit: 'm/m2'; value: number }
   | { outer_layer: string; inner_layer: string; direction: DxfDirection }
-  | { finish: WorkshopFinish };
+  | { finish: WorkshopFinish }
+  | WorkshopPricing;
+export type MaterialBasis = 'kg' | 'm2';
+export type PricingRate = {
+  thickness_mm: number | null;
+  material_basis: MaterialBasis | null;
+  material_price: number | null;
+  cut_per_m: number | null;
+  piercing: number | null;
+};
+/** Schema 5: indicative rates declared by the workshop; a missing price stays to be specified. */
+export type WorkshopPricing = {
+  currency: 'EUR';
+  taxes: 'HT' | 'TTC';
+  setup_fee: number | null;
+  rates: PricingRate[];
+};
 export type WorkshopProcess = 'laser_fibre' | 'plasma' | 'jet_eau' | 'to_confirm';
 export type WorkshopFinish = 'raw' | 'pre_weathered' | 'other';
 export type DxfDirection = 'outer_ccw_inner_cw' | 'outer_cw_inner_ccw' | 'any';
@@ -21,9 +37,15 @@ export const workshopV4Fields: Record<string, string> = {
   thickness_factors: 'Facteurs k du procédé (ponts, trous, bords)',
   cut_density: 'Densité de coupe maximale',
 };
+/** Schema 5 rubric: indicative rates for the quote estimate. */
+export const workshopPricingFields: Record<string, string> = { pricing: 'Tarifs indicatifs (devis)' };
+export const workshopSchemaVersion = 5;
 /** Rules that cannot be confirmed without their measurement, by schema. */
-export const measuredWorkshopKeys = (version: number) =>
-  version === 4 ? [...numericWorkshopKeys, ...Object.keys(workshopV4Fields)] : numericWorkshopKeys;
+export const measuredWorkshopKeys = (version: number) => [
+  ...numericWorkshopKeys,
+  ...(version >= 4 ? Object.keys(workshopV4Fields) : []),
+  ...(version >= 5 ? Object.keys(workshopPricingFields) : []),
+];
 export const workshopProcesses: [WorkshopProcess, string][] = [
   ['laser_fibre', 'Laser fibre'],
   ['plasma', 'Plasma'],
@@ -40,10 +62,16 @@ export const dxfDirections: [DxfDirection, string][] = [
   ['outer_cw_inner_ccw', 'Extérieur horaire, intérieurs anti-horaires'],
   ['any', 'Sens indifférent'],
 ];
-/** Labels of a profile's rules: schema 4 adds its rubrics to the stored ones. */
+/** Labels of a profile's rules: schemas 4 and 5 add their rubrics to the stored ones. */
 export function workshopFields(fields: Record<string, string>, version: number): Record<string, string> {
-  const base = Object.fromEntries(Object.entries(fields).filter(([key]) => !(key in workshopV4Fields)));
-  return version === 4 ? { ...base, ...workshopV4Fields } : base;
+  const base = Object.fromEntries(
+    Object.entries(fields).filter(([key]) => !(key in workshopV4Fields) && !(key in workshopPricingFields)),
+  );
+  return {
+    ...base,
+    ...(version >= 4 ? workshopV4Fields : {}),
+    ...(version >= 5 ? workshopPricingFields : {}),
+  };
 }
 export type WorkshopRule = {
   measurement?: WorkshopMeasurement | null;
@@ -54,7 +82,7 @@ export type WorkshopRule = {
   confirmed_by: string;
 };
 export type WorkshopProfile = {
-  schema_version: 2 | 3 | 4;
+  schema_version: 2 | 3 | 4 | 5;
   kind: 'WorkshopProfile';
   revision: number;
   name: string;
@@ -98,7 +126,7 @@ export function readWorkshopDraft(
   if (
     typeof value?.base !== 'string' ||
     !/^[a-f0-9]{64}$/.test(value.base) ||
-    ![2, 3, 4].includes(p?.schema_version) ||
+    ![2, 3, 4, 5].includes(p?.schema_version) ||
     p.kind !== 'WorkshopProfile' ||
     !Number.isSafeInteger(p.revision) ||
     p.revision < 0 ||
@@ -130,9 +158,9 @@ export function readWorkshopDraft(
     })
   )
     throw Error('Valeurs de la copie atelier incompatibles ; original conservé.');
-  // Schema 4: the server validates every measurement again; the copy only needs its shape.
+  // Schemas 4 and 5: the server validates every measurement again; the copy only needs its shape.
   if (
-    p.schema_version === 4 &&
+    p.schema_version >= 4 &&
     !Object.values(p.rules).every(
       (row: any) =>
         row.measurement === null || (typeof row.measurement === 'object' && !Array.isArray(row.measurement)),
@@ -144,9 +172,31 @@ export function readWorkshopDraft(
 
 const positive = (value: unknown, maximum = Infinity) =>
   typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= maximum;
+const price = (value: unknown) => value === null || (typeof value === 'number' && value >= 0 && value <= 100000);
+/** Same rules as workshop_profile.pricing: a basis goes with its price, one row per thickness. */
+export function pricingValid(m: WorkshopPricing) {
+  const thicknesses = m.rates.map((rate) => rate.thickness_mm);
+  return (
+    m.currency === 'EUR' &&
+    ['HT', 'TTC'].includes(m.taxes) &&
+    price(m.setup_fee) &&
+    m.rates.length <= 12 &&
+    (m.rates.length > 0 || m.setup_fee !== null) &&
+    new Set(thicknesses).size === thicknesses.length &&
+    m.rates.every(
+      (rate) =>
+        positive(rate.thickness_mm, 100) &&
+        [rate.material_price, rate.cut_per_m, rate.piercing].every(price) &&
+        [rate.material_price, rate.cut_per_m, rate.piercing].some((value) => value !== null) &&
+        (rate.material_basis === null) === (rate.material_price === null) &&
+        [null, 'kg', 'm2'].includes(rate.material_basis),
+    )
+  );
+}
 export function workshopMeasurementValid(measurement: WorkshopMeasurement | null | undefined, key: string) {
   if (measurement === null) return true;
   if (!measurement) return false;
+  if (key === 'pricing') return 'rates' in measurement && pricingValid(measurement);
   if (key === 'process')
     return 'process' in measurement && workshopProcesses.some(([id]) => id === measurement.process);
   if (key === 'finish') return 'finish' in measurement && workshopFinishes.some(([id]) => id === measurement.finish);
@@ -222,13 +272,16 @@ const emptyRule = (): WorkshopRule => ({
   confirmed_by: '',
   measurement: null,
 });
-/** Schema 4 without loss: every rule, measurement and status is kept; new rubrics arrive empty.
+/** Schema 5 without loss: every rule, measurement and status is kept; new rubrics arrive empty.
  * From schema 2, measured confirmations reopen, since their measurement is still to enter. */
 export function enableNumericWorkshop(profile: WorkshopProfile): WorkshopProfile {
-  if (profile.schema_version === 4) return profile;
+  if (profile.schema_version === workshopSchemaVersion) return profile;
+  const added = [...Object.keys(workshopV4Fields), ...Object.keys(workshopPricingFields)].filter(
+    (key) => !(key in profile.rules),
+  );
   return {
     ...profile,
-    schema_version: 4,
+    schema_version: workshopSchemaVersion,
     rules: {
       ...Object.fromEntries(
         Object.entries(profile.rules).map(([key, row]) => [
@@ -240,7 +293,7 @@ export function enableNumericWorkshop(profile: WorkshopProfile): WorkshopProfile
           },
         ]),
       ),
-      ...Object.fromEntries(Object.keys(workshopV4Fields).map((key) => [key, emptyRule()])),
+      ...Object.fromEntries(added.map((key) => [key, emptyRule()])),
     },
   };
 }
