@@ -29,3 +29,7 @@ artifacts/solver-study/**/*.12d
 core
 *.core
 desktop/tests/projectResults.data.json
+# Precomputed browser weight bases (~525 MB), rebuilt by scripts/build_browser_mechanics.py and
+# scripts/build_browser_nonlinear.py; see docs/verification/gpt-site-*-2026-11-16/README.md.
+desktop/public/browser-mechanics/
+desktop/public/browser-nonlinear/

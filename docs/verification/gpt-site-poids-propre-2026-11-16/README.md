@@ -57,3 +57,7 @@ Version 2 publiée le 16 novembre 2026 sur [GPT Site](https://acier-corten-aperc
 ![Vue mobile sans WebGL](browser-self-weight-mobile.png)
 
 Le parcours complet est également passé depuis l’adresse publique : ouverture de Ramures, changement d’épaisseur et d’appuis, recalcul et vue mobile. Les fichiers du grand triptyque Canopée à lattes et du témoin à morceau détaché ont été téléchargés par le navigateur ; leurs SHA-256 correspondent exactement aux fichiers publiés (`live-assets.json`).
+
+## Actifs hors Git
+
+Les bases publiées dans `desktop/public/browser-mechanics/` (environ 195 Mo) ne sont pas versionnées. Sur un clone neuf, les reconstruire avec Code_Aster disponible : `.venv/bin/python scripts/build_browser_mechanics.py` (sortie par défaut `desktop/public/browser-mechanics`, travaux dans `output/browser-mechanics`), puis `.venv/bin/python scripts/verify_browser_mechanics.py`. Sans elles, l’aperçu navigateur du poids propre est indisponible ; l’application de bureau et ses calculs natifs n’en dépendent pas.

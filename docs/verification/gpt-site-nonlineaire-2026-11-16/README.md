@@ -63,3 +63,7 @@ Le navigateur décompresse ces fichiers avec `DecompressionStream`, en détectan
 Préparation : `.venv/bin/python scripts/build_browser_nonlinear.py --jobs 2`. Vérification catalogue : `node scripts/verify_browser_nonlinear.mjs 0 1`. Tests ciblés : `node --test desktop/tests/nonlinearWeight.test.mjs`. Tests navigateur : `ACIER_WEIGHT_WEBGL=1 node --test desktop/tests/browserMechanics.test.mjs` ; omettre la variable pour le rendu CPU. Export du Site : `node scripts/prepare-gpt-site.mjs`, puis workflow Sites officiel.
 
 Sources principales : `desktop/src/nonlinearWeight.ts`, `nonlinearWeight.worker.ts`, `services/nonlinearWeightService.ts`, `BrowserMechanics.tsx`. Les hypothèses, critères d’arrêt et tests doivent être conservés lors de toute reprise par Claude.
+
+## Actifs hors Git
+
+Les champs de `desktop/public/browser-nonlinear/` (environ 330 Mo) ne sont pas versionnés. Ils se reconstruisent après les bases linéaires : `.venv/bin/python scripts/build_browser_nonlinear.py --jobs 2`, puis `node scripts/verify_browser_nonlinear.mjs`.
