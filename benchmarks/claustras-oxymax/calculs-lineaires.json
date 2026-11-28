@@ -1,0 +1,512 @@
+[
+  {
+    "piece": "feuille-fin.svg",
+    "source_wkt_sha256": "fb7d715e6671b8b90d7bbbbdb59ce2d5fbb6f3a2393528089c151dd54f1fbf17",
+    "orientation": "couchee",
+    "support": "simply_supported_perimeter",
+    "gravity_m_s2": [
+      0,
+      0,
+      -9.80665
+    ],
+    "size_mm": 6,
+    "status": "completed",
+    "numerical_status": "satisfactory",
+    "reason": null,
+    "results": {
+      "solver_version": "2.20",
+      "units": "mm,N,MPa,s",
+      "coordinates": "X right, Y up, Z normal",
+      "max_displacement_mm": 4.450818000000001,
+      "min_uz_mm": -4.450818,
+      "max_uz_mm": 0.0,
+      "normal_displacement_thickness_ratio": 1.483606,
+      "mass_kg": 1.1079778242187501,
+      "applied_force_N": [
+        0.0,
+        0.0,
+        -10.865550729874792
+      ],
+      "applied_moment_Nmm": [
+        -2173.1101459749525,
+        1955.9061191483224,
+        0.0
+      ],
+      "reaction_force_N": [
+        1.7904920040406025e-09,
+        3.691520904002161e-08,
+        10.865525295343133
+      ],
+      "reaction_moment_Nmm": [
+        2173.1019329147953,
+        -1955.904861542619,
+        6.518419976297713e-06
+      ],
+      "balance": {
+        "force_residual_N": [
+          1.7904920040406025e-09,
+          3.691520904002161e-08,
+          -2.543453165948506e-05
+        ],
+        "moment_residual_Nmm": [
+          -0.008213060157231666,
+          0.001257605703358422,
+          6.518419976297713e-06
+        ],
+        "force_scale_N": 10.865550729874803,
+        "moment_scale_Nmm": 6146.483681936732,
+        "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+        "relative_force_error": 2.340843933624684e-06,
+        "relative_moment_error": 1.3517954744735005e-06,
+        "tolerance": 0.01,
+        "passed": true
+      },
+      "max_von_mises_MPa": 119.48308778070549,
+      "stress_method": "S6 développé en C3D15 : neuf points de Gauss par élément, repère global, aucune extrapolation aux faces",
+      "warnings": [
+        "Modèle élastique linéaire expérimental ; cadre, fixations, vent réglementaire et résistance non qualifiés.",
+        "Les maxima de contraintes dépendent de l’extraction et des singularités ; aucune conclusion de résistance.",
+        "Déplacement normal supérieur à 0,2 épaisseur : hypothèse de petits déplacements à examiner ; seuil indicatif non normatif."
+      ],
+      "numerical_status": "satisfactory",
+      "numerical_scope": "completeness_finiteness_global_balance_only; convergence requires a study",
+      "prescribed_displacements_checked": true,
+      "model_assessment": {
+        "schema_version": 1,
+        "status": "review_required",
+        "yield": {
+          "status": "below_supplied_limit",
+          "strength_MPa": 355.0,
+          "stress_MPa": 119.48308778070549,
+          "ratio": 0.33657207825550844,
+          "source": "Nuance proposée par défaut, à confirmer avec Oxymax. EN 10025-5:2019, S355J2W, ReH minimale pour t ≤ 16 mm ; valeur normative à confirmer par le certificat matière d’Oxymax",
+          "thickness_range_mm": [
+            0.5,
+            16.0
+          ],
+          "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+        },
+        "geometric": {
+          "status": "review_required",
+          "max_normal_mm": 4.450818,
+          "deflection_over_thickness": 1.483606,
+          "indicative_threshold": 0.2,
+          "normative": false
+        },
+        "fatigue": {
+          "status": "not_assessed",
+          "application": "unspecified",
+          "cycles": null,
+          "life_cycles": null
+        },
+        "permanent_set": {
+          "status": "not_computed",
+          "residual_displacement_mm": null
+        },
+        "buckling": {
+          "status": "not_assessed"
+        },
+        "qualification_status": "not_evaluated",
+        "messages": [
+          "Flèche normale supérieure à 0,2 épaisseur : examiner la non-linéarité géométrique. Ce seuil indicatif ne prouve pas une plastification."
+        ],
+        "limitations": [
+          "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+          "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+          "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+          "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+        ]
+      },
+      "free_dof_load_relative_error": 1.2479488757900764e-08,
+      "reaction_method": "Somme des forces FRD des nœuds développés aux appuis, couples r×F, retrait des charges appliquées aux appuis"
+    },
+    "timings": {
+      "mesh_seconds": 0.42187979898881167,
+      "prepare_seconds": 0.6503868750296533,
+      "solver_seconds": 4.773728849948384,
+      "extraction_seconds": 1.3244904190069064,
+      "total_seconds": 7.19054616196081
+    }
+  },
+  {
+    "piece": "feuille-fin.svg",
+    "source_wkt_sha256": "fb7d715e6671b8b90d7bbbbdb59ce2d5fbb6f3a2393528089c151dd54f1fbf17",
+    "orientation": "dressee",
+    "support": "clamped_bottom",
+    "gravity_m_s2": [
+      0,
+      -9.80665,
+      0
+    ],
+    "size_mm": 6,
+    "status": "completed",
+    "numerical_status": "satisfactory",
+    "reason": null,
+    "results": {
+      "solver_version": "2.20",
+      "units": "mm,N,MPa,s",
+      "coordinates": "X right, Y up, Z normal",
+      "max_displacement_mm": 6.870603887600809,
+      "min_uz_mm": -8.869339e-08,
+      "max_uz_mm": 4.926807e-12,
+      "normal_displacement_thickness_ratio": 2.9564463333333334e-08,
+      "mass_kg": 1.1079778242187501,
+      "applied_force_N": [
+        0.0,
+        -10.865550729874792,
+        0.0
+      ],
+      "applied_moment_Nmm": [
+        0.0,
+        0.0,
+        -1955.9061191483224
+      ],
+      "reaction_force_N": [
+        1.7929999929539747e-07,
+        10.865555449640066,
+        5.1542669870670153e-08
+      ],
+      "reaction_moment_Nmm": [
+        7.128000000317797e-06,
+        -9.266310067026717e-06,
+        1955.9073501707358
+      ],
+      "balance": {
+        "force_residual_N": [
+          1.7929999929539747e-07,
+          4.719765273719645e-06,
+          5.1542669870670153e-08
+        ],
+        "moment_residual_Nmm": [
+          7.128000000317797e-06,
+          -9.266310067026717e-06,
+          0.0012310224133216252
+        ],
+        "force_scale_N": 10.865550729874803,
+        "moment_scale_Nmm": 6146.483681936732,
+        "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+        "relative_force_error": 4.3471804791113675e-07,
+        "relative_moment_error": 2.0028978969367062e-07,
+        "tolerance": 0.01,
+        "passed": true
+      },
+      "max_von_mises_MPa": 152.14256442828102,
+      "stress_method": "S6 développé en C3D15 : neuf points de Gauss par élément, repère global, aucune extrapolation aux faces",
+      "warnings": [
+        "Modèle élastique linéaire expérimental ; cadre, fixations, vent réglementaire et résistance non qualifiés.",
+        "Les maxima de contraintes dépendent de l’extraction et des singularités ; aucune conclusion de résistance."
+      ],
+      "numerical_status": "satisfactory",
+      "numerical_scope": "completeness_finiteness_global_balance_only; convergence requires a study",
+      "prescribed_displacements_checked": true,
+      "model_assessment": {
+        "schema_version": 1,
+        "status": "no_limit_detected",
+        "yield": {
+          "status": "below_supplied_limit",
+          "strength_MPa": 355.0,
+          "stress_MPa": 152.14256442828102,
+          "ratio": 0.4285706040233268,
+          "source": "Nuance proposée par défaut, à confirmer avec Oxymax. EN 10025-5:2019, S355J2W, ReH minimale pour t ≤ 16 mm ; valeur normative à confirmer par le certificat matière d’Oxymax",
+          "thickness_range_mm": [
+            0.5,
+            16.0
+          ],
+          "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+        },
+        "geometric": {
+          "status": "no_alert",
+          "max_normal_mm": 8.869339e-08,
+          "deflection_over_thickness": 2.9564463333333334e-08,
+          "indicative_threshold": 0.2,
+          "normative": false
+        },
+        "fatigue": {
+          "status": "not_assessed",
+          "application": "unspecified",
+          "cycles": null,
+          "life_cycles": null
+        },
+        "permanent_set": {
+          "status": "not_computed",
+          "residual_displacement_mm": null
+        },
+        "buckling": {
+          "status": "not_assessed"
+        },
+        "qualification_status": "not_evaluated",
+        "messages": [],
+        "limitations": [
+          "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+          "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+          "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+          "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+        ]
+      },
+      "free_dof_load_relative_error": 2.031805592280253e-08,
+      "reaction_method": "Somme des forces FRD des nœuds développés aux appuis, couples r×F, retrait des charges appliquées aux appuis"
+    },
+    "timings": {
+      "mesh_seconds": 0.3023279670160264,
+      "prepare_seconds": 0.5922248440328985,
+      "solver_seconds": 4.135055035003461,
+      "extraction_seconds": 1.2520421230001375,
+      "total_seconds": 6.298757574055344
+    }
+  },
+  {
+    "piece": "feuille-renforce.svg",
+    "source_wkt_sha256": "4293833bbc47bfac61dc936989d8232d06f88934fbb249b1dd39647b080eaace",
+    "orientation": "couchee",
+    "support": "simply_supported_perimeter",
+    "gravity_m_s2": [
+      0,
+      0,
+      -9.80665
+    ],
+    "size_mm": 6,
+    "status": "completed",
+    "numerical_status": "satisfactory",
+    "reason": null,
+    "results": {
+      "solver_version": "2.20",
+      "units": "mm,N,MPa,s",
+      "coordinates": "X right, Y up, Z normal",
+      "max_displacement_mm": 1.762784,
+      "min_uz_mm": -1.762784,
+      "max_uz_mm": 0.0,
+      "normal_displacement_thickness_ratio": 0.5875946666666666,
+      "mass_kg": 1.11504282421875,
+      "applied_force_N": [
+        0.0,
+        0.0,
+        -10.934834712124779
+      ],
+      "applied_moment_Nmm": [
+        -2186.966942424957,
+        1958.3310585270717,
+        0.0
+      ],
+      "reaction_force_N": [
+        9.971553603258896e-09,
+        1.870971709078828e-09,
+        10.934886724673206
+      ],
+      "reaction_moment_Nmm": [
+        2186.972380810417,
+        -1958.3317046721936,
+        -1.7817793233194639e-06
+      ],
+      "balance": {
+        "force_residual_N": [
+          9.971553603258896e-09,
+          1.870971709078828e-09,
+          5.201254842646108e-05
+        ],
+        "moment_residual_Nmm": [
+          0.005438385459910933,
+          -0.0006461451218910952,
+          -1.7817793233194639e-06
+        ],
+        "force_scale_N": 10.934834712124804,
+        "moment_scale_Nmm": 6185.676620877999,
+        "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+        "relative_force_error": 4.756592192315839e-06,
+        "relative_moment_error": 8.853738156257596e-07,
+        "tolerance": 0.01,
+        "passed": true
+      },
+      "max_von_mises_MPa": 23.22364841963858,
+      "stress_method": "S6 développé en C3D15 : neuf points de Gauss par élément, repère global, aucune extrapolation aux faces",
+      "warnings": [
+        "Modèle élastique linéaire expérimental ; cadre, fixations, vent réglementaire et résistance non qualifiés.",
+        "Les maxima de contraintes dépendent de l’extraction et des singularités ; aucune conclusion de résistance.",
+        "Déplacement normal supérieur à 0,2 épaisseur : hypothèse de petits déplacements à examiner ; seuil indicatif non normatif."
+      ],
+      "numerical_status": "satisfactory",
+      "numerical_scope": "completeness_finiteness_global_balance_only; convergence requires a study",
+      "prescribed_displacements_checked": true,
+      "model_assessment": {
+        "schema_version": 1,
+        "status": "review_required",
+        "yield": {
+          "status": "below_supplied_limit",
+          "strength_MPa": 355.0,
+          "stress_MPa": 23.22364841963858,
+          "ratio": 0.06541872794264389,
+          "source": "Nuance proposée par défaut, à confirmer avec Oxymax. EN 10025-5:2019, S355J2W, ReH minimale pour t ≤ 16 mm ; valeur normative à confirmer par le certificat matière d’Oxymax",
+          "thickness_range_mm": [
+            0.5,
+            16.0
+          ],
+          "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+        },
+        "geometric": {
+          "status": "review_required",
+          "max_normal_mm": 1.762784,
+          "deflection_over_thickness": 0.5875946666666666,
+          "indicative_threshold": 0.2,
+          "normative": false
+        },
+        "fatigue": {
+          "status": "not_assessed",
+          "application": "unspecified",
+          "cycles": null,
+          "life_cycles": null
+        },
+        "permanent_set": {
+          "status": "not_computed",
+          "residual_displacement_mm": null
+        },
+        "buckling": {
+          "status": "not_assessed"
+        },
+        "qualification_status": "not_evaluated",
+        "messages": [
+          "Flèche normale supérieure à 0,2 épaisseur : examiner la non-linéarité géométrique. Ce seuil indicatif ne prouve pas une plastification."
+        ],
+        "limitations": [
+          "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+          "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+          "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+          "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+        ]
+      },
+      "free_dof_load_relative_error": 5.248631609382636e-09,
+      "reaction_method": "Somme des forces FRD des nœuds développés aux appuis, couples r×F, retrait des charges appliquées aux appuis"
+    },
+    "timings": {
+      "mesh_seconds": 0.3353610800113529,
+      "prepare_seconds": 0.6962969389278442,
+      "solver_seconds": 4.17116900999099,
+      "extraction_seconds": 1.2716120770201087,
+      "total_seconds": 6.492166236974299
+    }
+  },
+  {
+    "piece": "feuille-renforce.svg",
+    "source_wkt_sha256": "4293833bbc47bfac61dc936989d8232d06f88934fbb249b1dd39647b080eaace",
+    "orientation": "dressee",
+    "support": "clamped_bottom",
+    "gravity_m_s2": [
+      0,
+      -9.80665,
+      0
+    ],
+    "size_mm": 6,
+    "status": "completed",
+    "numerical_status": "satisfactory",
+    "reason": null,
+    "results": {
+      "solver_version": "2.20",
+      "units": "mm,N,MPa,s",
+      "coordinates": "X right, Y up, Z normal",
+      "max_displacement_mm": 0.060363919237263385,
+      "min_uz_mm": -3.812543e-14,
+      "max_uz_mm": 7.400416e-11,
+      "normal_displacement_thickness_ratio": 2.4668053333333335e-11,
+      "mass_kg": 1.11504282421875,
+      "applied_force_N": [
+        0.0,
+        -10.934834712124779,
+        0.0
+      ],
+      "applied_moment_Nmm": [
+        0.0,
+        0.0,
+        -1958.3310585270717
+      ],
+      "reaction_force_N": [
+        -1.3879999988832253e-06,
+        10.934835178710431,
+        -9.173174951538548e-11
+      ],
+      "reaction_moment_Nmm": [
+        0.0,
+        1.3619126651776069e-08,
+        1958.3317642881664
+      ],
+      "balance": {
+        "force_residual_N": [
+          -1.3879999988832253e-06,
+          4.665856518926148e-07,
+          -9.173174951538548e-11
+        ],
+        "moment_residual_Nmm": [
+          0.0,
+          1.3619126651776069e-08,
+          0.0007057610946503701
+        ],
+        "force_scale_N": 10.934834712124804,
+        "moment_scale_Nmm": 6185.676620877999,
+        "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+        "relative_force_error": 1.3391372766098762e-07,
+        "relative_moment_error": 1.1409602183206251e-07,
+        "tolerance": 0.01,
+        "passed": true
+      },
+      "max_von_mises_MPa": 5.86843253917967,
+      "stress_method": "S6 développé en C3D15 : neuf points de Gauss par élément, repère global, aucune extrapolation aux faces",
+      "warnings": [
+        "Modèle élastique linéaire expérimental ; cadre, fixations, vent réglementaire et résistance non qualifiés.",
+        "Les maxima de contraintes dépendent de l’extraction et des singularités ; aucune conclusion de résistance."
+      ],
+      "numerical_status": "satisfactory",
+      "numerical_scope": "completeness_finiteness_global_balance_only; convergence requires a study",
+      "prescribed_displacements_checked": true,
+      "model_assessment": {
+        "schema_version": 1,
+        "status": "no_limit_detected",
+        "yield": {
+          "status": "below_supplied_limit",
+          "strength_MPa": 355.0,
+          "stress_MPa": 5.86843253917967,
+          "ratio": 0.016530795885013154,
+          "source": "Nuance proposée par défaut, à confirmer avec Oxymax. EN 10025-5:2019, S355J2W, ReH minimale pour t ≤ 16 mm ; valeur normative à confirmer par le certificat matière d’Oxymax",
+          "thickness_range_mm": [
+            0.5,
+            16.0
+          ],
+          "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+        },
+        "geometric": {
+          "status": "no_alert",
+          "max_normal_mm": 7.400416e-11,
+          "deflection_over_thickness": 2.4668053333333335e-11,
+          "indicative_threshold": 0.2,
+          "normative": false
+        },
+        "fatigue": {
+          "status": "not_assessed",
+          "application": "unspecified",
+          "cycles": null,
+          "life_cycles": null
+        },
+        "permanent_set": {
+          "status": "not_computed",
+          "residual_displacement_mm": null
+        },
+        "buckling": {
+          "status": "not_assessed"
+        },
+        "qualification_status": "not_evaluated",
+        "messages": [],
+        "limitations": [
+          "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+          "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+          "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+          "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+        ]
+      },
+      "free_dof_load_relative_error": 1.6040847623488997e-09,
+      "reaction_method": "Somme des forces FRD des nœuds développés aux appuis, couples r×F, retrait des charges appliquées aux appuis"
+    },
+    "timings": {
+      "mesh_seconds": 0.28431444498710334,
+      "prepare_seconds": 0.5556486279238015,
+      "solver_seconds": 4.043716377927922,
+      "extraction_seconds": 1.246505060000345,
+      "total_seconds": 6.148399854078889
+    }
+  }
+]

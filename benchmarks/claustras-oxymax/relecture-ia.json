@@ -1,0 +1,900 @@
+{
+  "tested_utc": "2026-11-23T19:47:51.852345+00:00",
+  "trial_archive_sha256": "62e73b28d7eb4a2e7c7853cf513af6543c9c6d2d4c19553b3d554a80ab22259f",
+  "finding_counts": {
+    "OPEN_AREA": 63,
+    "CUT_DENSITY": 8
+  },
+  "candidates": [
+    {
+      "brief": "feuillage",
+      "draw": 1,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "36cbc24dc93f043347f38c007a145e4361945fb0980a1de975df44b1b1f2cc24",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1304125978841,
+      "target_met": true
+    },
+    {
+      "brief": "feuillage",
+      "draw": 1,
+      "variant": 1,
+      "attempt": 2,
+      "svg_sha256": "e82ce19d601f0cc8d10819305dbfa2a1d1c3a8183e7a9793c3dbc288f6337dd5",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303972996157,
+      "target_met": true
+    },
+    {
+      "brief": "feuillage",
+      "draw": 1,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "712b4642a9a4f9aaa19a0576a62a11248640f72c3ca2015e327b39130d9034fa",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "CUT_DENSITY",
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.3625088,
+      "target_met": false
+    },
+    {
+      "brief": "feuillage",
+      "draw": 1,
+      "variant": 2,
+      "attempt": 2,
+      "svg_sha256": "e028d20e481ee8ad989a165996307a83fa86d79b9050822352038e6348301919",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303492737945502,
+      "target_met": true
+    },
+    {
+      "brief": "bambou",
+      "draw": 1,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "0ad472805ab17e015eb51f8aef8b4d62ce6fe28ef47c734235f4e90d10ce2f39",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1304175844906263,
+      "target_met": true
+    },
+    {
+      "brief": "bambou",
+      "draw": 1,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "d857b76538742c2dd4b9fbae2cfe82999ad06025140c954cba3433652d7aabcf",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303863066170001,
+      "target_met": true
+    },
+    {
+      "brief": "bambou",
+      "draw": 1,
+      "variant": 2,
+      "attempt": 2,
+      "svg_sha256": "0deccf2fd44adb5a9158568142c773f43d56823dc7a96bcc46340e71736214cf",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.175616,
+      "target_met": true
+    },
+    {
+      "brief": "vagues",
+      "draw": 1,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "3da5235a2b731259300f87323ef38b615953fdf0573e1d58c43b72ec23090df1",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1304128231162995,
+      "target_met": true
+    },
+    {
+      "brief": "vagues",
+      "draw": 1,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "4bb21a8e05c3361bdc514239721b68df312b066b85ea98b78ed0bf9f39f93a0d",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1304128231162995,
+      "target_met": true
+    },
+    {
+      "brief": "treillis",
+      "draw": 1,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "5a6817b096f72a1bbc2eb6c5837d62d8f4003d6af97aca174624e13094b96a80",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.130405766924,
+      "target_met": true
+    },
+    {
+      "brief": "treillis",
+      "draw": 1,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "6447926ec6e9854d3b19d291df9ea3c23ff389af589754b4e32aa70db54613cf",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303659338888004,
+      "target_met": true
+    },
+    {
+      "brief": "ramures",
+      "draw": 1,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "6e5505fab38ab0a5c0d9f864eb47f2231b34f7f162d030635f75d5e07a167fe4",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.2359039999999997,
+      "target_met": true
+    },
+    {
+      "brief": "ramures",
+      "draw": 1,
+      "variant": 1,
+      "attempt": 2,
+      "svg_sha256": "f189d49c91078bf96a4908c13c17a0c4dc5a67c6388bedcc7a3151817bad212e",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303728732024503,
+      "target_met": true
+    },
+    {
+      "brief": "ramures",
+      "draw": 1,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "b62ebfbbcbea2b464eded4f8a46942ecd9a08f9ea0d8fa8d0a23591c5b29ab07",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1726016000000024,
+      "target_met": true
+    },
+    {
+      "brief": "ramures",
+      "draw": 1,
+      "variant": 2,
+      "attempt": 2,
+      "svg_sha256": "32c54f638fc52800f30c2050c863fc05e3c2c1352f41dc58ba8032da7e4babc5",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "CUT_DENSITY",
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.419782400000001,
+      "target_met": false
+    },
+    {
+      "brief": "galets",
+      "draw": 1,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "aaca257bf23f38a7858a6612e41e1d81a91df0f31637369364051f22c77d1d94",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303797377213003,
+      "target_met": true
+    },
+    {
+      "brief": "galets",
+      "draw": 1,
+      "variant": 1,
+      "attempt": 2,
+      "svg_sha256": "2b67fe1df17bf8ecab0316f8b9b769411c84dbbc2a5611e15f41a7ce9e7a671a",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303749655963997,
+      "target_met": true
+    },
+    {
+      "brief": "galets",
+      "draw": 1,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "1a1a94ef7bdf85201c56c233d6d4470e691a54b7077116475203827fbe2bc2bf",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.130405819487598,
+      "target_met": true
+    },
+    {
+      "brief": "galets",
+      "draw": 1,
+      "variant": 2,
+      "attempt": 2,
+      "svg_sha256": "4ea4befaf287b49a39abbda2487d08dae09d3a772932c1ebf9a4d53f3204394a",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "CUT_DENSITY",
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.357987200000001,
+      "target_met": false
+    },
+    {
+      "brief": "ajours",
+      "draw": 1,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "5a6817b096f72a1bbc2eb6c5837d62d8f4003d6af97aca174624e13094b96a80",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.130405766924,
+      "target_met": true
+    },
+    {
+      "brief": "ajours",
+      "draw": 1,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "8380b596dabaf45574c440a745889d21d1535fb501ee23d9785c542581ffc7ae",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303969255004003,
+      "target_met": true
+    },
+    {
+      "brief": "feuillage",
+      "draw": 2,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "ce5a4151307e759ae9668ab05d4a1f328294c581bef3a4a5e7a49bdf05d7c0d6",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303880670265996,
+      "target_met": true
+    },
+    {
+      "brief": "feuillage",
+      "draw": 2,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "5c9db2843e8f2e42178c3d54f624d10a2821c10c1942597606c05e72d08a6ff9",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "CUT_DENSITY",
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.4770560000000006,
+      "target_met": false
+    },
+    {
+      "brief": "feuillage",
+      "draw": 2,
+      "variant": 2,
+      "attempt": 2,
+      "svg_sha256": "3ce066d120dd37dba26c58f005512aee503e1f49ea55b8013f53d5f702b595fc",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1304191151935246,
+      "target_met": true
+    },
+    {
+      "brief": "bambou",
+      "draw": 2,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "bbf2b4f5634223eaa49e5137176e8c0d77f548bcbd03228c1a051fb7bc5cf721",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.130430060220875,
+      "target_met": true
+    },
+    {
+      "brief": "bambou",
+      "draw": 2,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "daa9073e905d0e773c05a3a8b9408fecc8d7458673f7128b3aef2336908fe2e8",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303863066170001,
+      "target_met": true
+    },
+    {
+      "brief": "bambou",
+      "draw": 2,
+      "variant": 2,
+      "attempt": 2,
+      "svg_sha256": "df861ee8beda9f568e6514a70bfe8ebd10d73a3db833524eebb53f10eb845ab2",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.130407039189201,
+      "target_met": true
+    },
+    {
+      "brief": "vagues",
+      "draw": 2,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "10329a5035f7b3c2ee5cf8c65ea780a54f344093c374950bbb0895f70c47dcfd",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.130358932838825,
+      "target_met": true
+    },
+    {
+      "brief": "vagues",
+      "draw": 2,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "d5638e0eb5ef27e30e8a59b9022b0db44325c4a2c2b5fee76ed23e4ac096de76",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303964299966247,
+      "target_met": true
+    },
+    {
+      "brief": "vagues",
+      "draw": 2,
+      "variant": 2,
+      "attempt": 2,
+      "svg_sha256": "7a45a2c2a028654084dddff9caeb498c728a2a2d3fcc10841f5970f070054326",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.130436372091875,
+      "target_met": true
+    },
+    {
+      "brief": "treillis",
+      "draw": 2,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "5a6817b096f72a1bbc2eb6c5837d62d8f4003d6af97aca174624e13094b96a80",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.130405766924,
+      "target_met": true
+    },
+    {
+      "brief": "treillis",
+      "draw": 2,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "5a6817b096f72a1bbc2eb6c5837d62d8f4003d6af97aca174624e13094b96a80",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.130405766924,
+      "target_met": true
+    },
+    {
+      "brief": "ramures",
+      "draw": 2,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "6e5505fab38ab0a5c0d9f864eb47f2231b34f7f162d030635f75d5e07a167fe4",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.2359039999999997,
+      "target_met": true
+    },
+    {
+      "brief": "ramures",
+      "draw": 2,
+      "variant": 1,
+      "attempt": 2,
+      "svg_sha256": "712b4642a9a4f9aaa19a0576a62a11248640f72c3ca2015e327b39130d9034fa",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "CUT_DENSITY",
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.3625088,
+      "target_met": false
+    },
+    {
+      "brief": "ramures",
+      "draw": 2,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "806d54cea34cfc713ce092b739d70e8089430d851ec53ffe593b258d4c832555",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303933733243754,
+      "target_met": true
+    },
+    {
+      "brief": "ramures",
+      "draw": 2,
+      "variant": 2,
+      "attempt": 2,
+      "svg_sha256": "11b44694f0f8f995bf695952beb80674de638d5dfdaadd2c2796438151b88ee0",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303993978382754,
+      "target_met": true
+    },
+    {
+      "brief": "galets",
+      "draw": 2,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "113165c194b28f34804c1fa812ff95d7cda8fe04b6a5dc03d677e9f6f842f8b2",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.2359039999999983,
+      "target_met": true
+    },
+    {
+      "brief": "galets",
+      "draw": 2,
+      "variant": 1,
+      "attempt": 2,
+      "svg_sha256": "5c9db2843e8f2e42178c3d54f624d10a2821c10c1942597606c05e72d08a6ff9",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "CUT_DENSITY",
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.4770560000000006,
+      "target_met": false
+    },
+    {
+      "brief": "galets",
+      "draw": 2,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "cd65c1bb9e398e3af6e57452ef77700a6884c0e9b1ed73aaaeceec08198b4bf7",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.130400067223475,
+      "target_met": true
+    },
+    {
+      "brief": "ajours",
+      "draw": 2,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "5c9db2843e8f2e42178c3d54f624d10a2821c10c1942597606c05e72d08a6ff9",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "CUT_DENSITY",
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.4770560000000006,
+      "target_met": false
+    },
+    {
+      "brief": "ajours",
+      "draw": 2,
+      "variant": 1,
+      "attempt": 2,
+      "svg_sha256": "ab0e395074eed3f6b411375bc1e7a1dd7054964d9590e90550b0bc148b496bca",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.130389834878,
+      "target_met": true
+    },
+    {
+      "brief": "ajours",
+      "draw": 2,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "8380b596dabaf45574c440a745889d21d1535fb501ee23d9785c542581ffc7ae",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303969255004003,
+      "target_met": true
+    },
+    {
+      "brief": "feuillage",
+      "draw": 3,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "889ff3703d4c0b8acc0d5e8ac8bdb16db8fd915c8b653bc2f0fdb4ad1a5d325d",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1304187713753002,
+      "target_met": true
+    },
+    {
+      "brief": "feuillage",
+      "draw": 3,
+      "variant": 1,
+      "attempt": 2,
+      "svg_sha256": "94eccf75ab4af5771f9a69412627195294a890ffbd108d3e5870edcf34964cbf",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303643482908499,
+      "target_met": true
+    },
+    {
+      "brief": "feuillage",
+      "draw": 3,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "30f7aa1e4e096550d74a119b806663f1a6ab000617222954ff1fe12336b87368",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1304113867193752,
+      "target_met": true
+    },
+    {
+      "brief": "bambou",
+      "draw": 3,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "daa9073e905d0e773c05a3a8b9408fecc8d7458673f7128b3aef2336908fe2e8",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303863066170001,
+      "target_met": true
+    },
+    {
+      "brief": "bambou",
+      "draw": 3,
+      "variant": 1,
+      "attempt": 2,
+      "svg_sha256": "da4322d768f4f7cd83a9872bddc461a8adeb1ee9922e8def789dfd9c7078fecc",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303769913556243,
+      "target_met": true
+    },
+    {
+      "brief": "bambou",
+      "draw": 3,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "daa9073e905d0e773c05a3a8b9408fecc8d7458673f7128b3aef2336908fe2e8",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303863066170001,
+      "target_met": true
+    },
+    {
+      "brief": "bambou",
+      "draw": 3,
+      "variant": 2,
+      "attempt": 2,
+      "svg_sha256": "68075a2110bee6d7b1c8aa4f4bd61aab2f1ca2dc0d2e84b88781d4397743fe9c",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303680606892994,
+      "target_met": true
+    },
+    {
+      "brief": "vagues",
+      "draw": 3,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "3da5235a2b731259300f87323ef38b615953fdf0573e1d58c43b72ec23090df1",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1304128231162995,
+      "target_met": true
+    },
+    {
+      "brief": "vagues",
+      "draw": 3,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "0deccf2fd44adb5a9158568142c773f43d56823dc7a96bcc46340e71736214cf",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.175616,
+      "target_met": true
+    },
+    {
+      "brief": "vagues",
+      "draw": 3,
+      "variant": 2,
+      "attempt": 2,
+      "svg_sha256": "459b96690daa94cd548b8d777552b41c4832619622fb40dcfa233a9bd1600ea6",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303695846569,
+      "target_met": true
+    },
+    {
+      "brief": "treillis",
+      "draw": 3,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "5a6817b096f72a1bbc2eb6c5837d62d8f4003d6af97aca174624e13094b96a80",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.130405766924,
+      "target_met": true
+    },
+    {
+      "brief": "treillis",
+      "draw": 3,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "dc07732ff4837d289fe82f2007bacb6bdb62cde85427878e8c9050dc4acf2bf7",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "CUT_DENSITY",
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.5916032,
+      "target_met": false
+    },
+    {
+      "brief": "treillis",
+      "draw": 3,
+      "variant": 2,
+      "attempt": 2,
+      "svg_sha256": "8cafb93b14f320b30f7f58369bb63841b11c5c1a40b275d6e012458a2cb5e9f8",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303947313939995,
+      "target_met": true
+    },
+    {
+      "brief": "ramures",
+      "draw": 3,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "b5e711971ccb31d382f82b4f66868b35e2b67a030f9afdbecfcd5a1a6fefcdfe",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303828405397753,
+      "target_met": true
+    },
+    {
+      "brief": "ramures",
+      "draw": 3,
+      "variant": 1,
+      "attempt": 2,
+      "svg_sha256": "60b9887f21aa6666504108473833db1c4b35f1fb69625d566e9535b92919e2be",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1756159999999996,
+      "target_met": true
+    },
+    {
+      "brief": "ramures",
+      "draw": 3,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "f93c54dc9ff428b118ecdd8d6b1d596e3791f45aed9161a672a1074ae148f58f",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1304062109003752,
+      "target_met": true
+    },
+    {
+      "brief": "ramures",
+      "draw": 3,
+      "variant": 2,
+      "attempt": 2,
+      "svg_sha256": "6abc76b00a09781863a598a931520c54a2e59ef80f0603e1b0830654eea2fbfb",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1304328726678505,
+      "target_met": true
+    },
+    {
+      "brief": "galets",
+      "draw": 3,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "cd65c1bb9e398e3af6e57452ef77700a6884c0e9b1ed73aaaeceec08198b4bf7",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.130400067223475,
+      "target_met": true
+    },
+    {
+      "brief": "galets",
+      "draw": 3,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "8380b596dabaf45574c440a745889d21d1535fb501ee23d9785c542581ffc7ae",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303969255004003,
+      "target_met": true
+    },
+    {
+      "brief": "ajours",
+      "draw": 3,
+      "variant": 1,
+      "attempt": 1,
+      "svg_sha256": "6447926ec6e9854d3b19d291df9ea3c23ff389af589754b4e32aa70db54613cf",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303659338888004,
+      "target_met": true
+    },
+    {
+      "brief": "ajours",
+      "draw": 3,
+      "variant": 2,
+      "attempt": 1,
+      "svg_sha256": "3b5bd2eccc8f5192334487a7424e9f8a24fa5100a9fefd0ed313a9a1f6c87c37",
+      "geometry_status": "review_required",
+      "dxf_reread": true,
+      "findings": [
+        "OPEN_AREA"
+      ],
+      "mass_kg": 1.1303735809506,
+      "target_met": true
+    }
+  ]
+}

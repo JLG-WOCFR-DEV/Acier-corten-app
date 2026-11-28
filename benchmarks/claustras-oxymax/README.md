@@ -1,0 +1,95 @@
+# Pilote claustra Oxymax · 23 novembre 2026
+
+## Dessins pilotes
+
+Les deux SVG représentent du métal noir sur un panneau de 400 × 400 mm avec un cadre de 20 mm. La longueur libre du col est de 30 mm. Sa largeur passe de 2 à 12 mm, ce qui ajoute 300 mm² de métal. À 3 mm et 7 850 kg/m³, la différence de masse nominale vaut 7,065 g. Ces valeurs de matière et le seuil d’essai de 8 mm sont des hypothèses du pilote.
+
+## Données publiques Oxymax vérifiées le 23 novembre 2026
+
+Oxymax présente les claustras et les brise-vue parmi ses réalisations courantes. Sous « Nuances en stock », l’entreprise cite le Corten et les désignations **S355JOWP** (lettre O dans le texte publié) et **S355J2WP**. La page ne détaille ni les épaisseurs ni les formats disponibles par nuance. Pour préparer un nouveau brief, S355J2WP est donc une nuance publiée que l’on peut citer en laissant la tôle de 3 mm à confirmer. [Agencement, mobilier urbain et décoration](https://www.oxymax.fr/clients/agenceur-mobilier-urbain-decoration/)
+
+Oxymax annonce la découpe laser fibre et CO₂ et quatre dimensions de table en mm : 4 000 × 2 000, 8 000 × 2 000, 8 000 × 2 500 et 12 000 × 2 500. La page indique une épaisseur minimale générale de 0,5 mm et des maxima de 50 mm en acier, 30 mm en inox et 30 mm en aluminium. Le panneau de 400 × 400 mm entre dans l’enveloppe de toutes ces tables. Le format utile de la tôle Corten pour la commande demeure inconnu. [Découpe laser](https://www.oxymax.fr/nos-services/decoupe-laser/)
+
+Ces données publiées vivent désormais dans l’application, dans `src/oxypanel/data/oxymax_public.json` (source, date de relevé, liste de ce qui n’est pas publié). Le contrôle de panneau signale un format hors des tables publiées ou une épaisseur hors de 0,5 à 50 mm ; l’écran Profil atelier, la demande de devis et le prompt de génération les citent comme publiées, jamais comme confirmées.
+
+Les pages consultées ne chiffrent pas le pont minimal, le diamètre minimal d’évidement ou la compensation du trait pour ces deux dessins. Le seuil de 8 mm reste un paramètre d’essai. Aucun devis, détail de fixation réelle ou relevé sur pièce n’a été fourni pour le pilote. Les appuis et déplacements décrits ci-dessous relèvent de la simulation et du protocole proposé.
+
+## Demande préparée pour Oxymax
+
+Pourriez-vous indiquer la nuance autopatinable, les épaisseurs nominales disponibles, les tolérances d’épaisseur, les formats utiles, le procédé et le délai pour ces deux géométries ? Merci de préciser les largeurs recommandées des ponts, évidements et bords, les conditions d’amorçage, la tolérance dimensionnelle, les zones à risque de voile et la convention DXF attendue, y compris la prise en charge de la compensation du trait de coupe. Nous souhaitons connaître la faisabilité d’une série pilote de trois pièces par version, issues du même lot, et obtenir votre avis sur le col de 2 mm avant découpe. La commande fera l’objet d’une décision ultérieure.
+
+## Mesures sur pièces à convenir avec l’atelier
+
+Identifier le lot, chaque pièce, le fichier de coupe et son empreinte. Relever la masse et l’épaisseur au centre du métal et près de quatre points du cadre. Photographier les appuis et relever leurs positions, leur rigidité et leur jeu. Comparer les deux séries sur un appui périphérique horizontal puis sur un encastrement inférieur vertical. Repérer les mesures au milieu du col (35, 200), sur la feuille (150, 200) et sur le cadre (10, 200), dans le repère SVG en mm. Relever la forme initiale, le déplacement sous charge connue et la forme après décharge dans le même montage de référence. Documenter l’orientation et la gravité dans chaque mesure. Fixer avec le référent les incertitudes (balance, micromètre, comparateur ou scan), la répétabilité et l’écart admissible avant essais.
+
+## Référence manuelle
+
+Brief commun : SVG en millimètres, noir = métal, une pièce connectée, panneau de 400 × 400 mm, cadre de 20 mm. Corten nominal 3 mm, pont demandé de 8 mm, ouverture minimale de 3 mm, valeurs provisoires.
+
+| Essai | Demande à saisir dans le parcours ChatGPT |
+|---|---|
+| Feuillage | Une feuille large reliée au cadre, et une variante où seule sa tige est renforcée. |
+| Bambou | Trois tiges de hauteurs différentes, toutes reliées au cadre. |
+| Vagues | Trois vagues horizontales continues avec des ouvertures arrondies. |
+| Treillis | Un réseau de losanges relié aux quatre côtés du cadre. |
+| Ramures | Un tronc se divisant en branches sans feuille isolée. |
+
+Pour chacun, enregistrer le SVG brut, le SVG accepté et le DXF relu. Relever fournisseur/version, coût, temps de copie/génération, corrections humaines, temps de contrôle et délai jusqu’au DXF. Pour le premier affichage, chronométrer du changement de réglage à la première trame affichant la nouvelle valeur. Les mesures locales automatisées de l’analyse figurent dans baseline.json. Le parcours manuel avec opérateur, les mesures sur poste atelier, l’accord fournisseur et les essais physiques restent à recueillir.
+
+### Consignes de relevé
+
+Inclure la pointe (260, 200) par mesure optique, ainsi que les cadres opposés (390, 200), (200, 10) et (200, 390) pour retirer le mouvement rigide. La charge du premier essai est uniquement le poids distribué, de résultante verticale m × 9,80665 N. En flexion élastique, effectuer deux mesures horizontales retournées avec les mêmes lignes de portée et le même repère solidaire du panneau. Après recalage des points du cadre, la demi-différence signée isole la part réversible liée à la gravité. Revenir à la première orientation pour vérifier la répétabilité. En présence de jeu, glissement, perte de contact, pli permanent ou défaut de symétrie des appuis, interrompre cette interprétation. Alterner les deux variantes. Suspendre l’essai si une liaison change de forme de façon permanente ou ne peut être manipulée avec le maintien prévu.
+
+Les SVG fournis sont les étalons géométriques. Pour les essais IA, conserver une occultation frontale de 30 % ± 5 points et employer le prompt complet copié dans l’application avec le brief de la ligne. Faire trois tirages indépendants par brief avec le même opérateur. Relever son expérience, compter chaque retouche et chaque nouvelle demande, conserver les abandons. Départ au premier copier-coller, fin à l’export du premier DXF accepté par le contrôle de relecture. Utiliser releves.csv pour chaque tentative et conserver le prompt exact avec les fichiers. Le cas fin doit signaler la séparation par érosion et le métal mince. Les deux variantes déclenchent une alerte d’ajour. Le calcul indicatif de porte-à-faux signale aussi la version renforcée. Cette différence d’alertes appelle une comparaison mécanique des deux dessins.
+
+Demande préparée le 23 novembre 2026 pour le service méthodes/devis Oxymax. Révision pilote 1, fichiers et empreintes dans pieces.json. Date d’envoi, référence du devis et réponses à compléter après échange. Pour chaque règle noter valeur, unité, domaine, référence du document, date et interlocuteur.
+
+### Critères proposés au référent le 23 novembre 2026
+
+Commencer par une plaque pleine de 400 × 400 mm de la même coulée. La bande numérique de 30 × 400 mm sert à vérifier un mode de poutre. Pour les feuillages, relever trois pièces par version et trois remises en position par pièce. Cibles proposées pour l'essai pilote : répétabilité en déplacement ≤ 0,10 mm, incertitude élargie sur la différence ≤ 0,20 mm, écart calcul–mesure ≤ max(0,30 mm, 10 % de la mesure). Fixer les incertitudes réelles avant d'engager la découpe. Sur les deux derniers maillages, viser une variation ≤ max(0,02 mm, 5 % du déplacement) et ≤ 5 % du facteur modal suivi. Comparer les formes de mode avant d'apparier les facteurs.
+
+Distinguer la manutention horizontale avec portée périphérique, la pose verticale avec encastrement inférieur et un éventuel essai au vent. Ce dernier exige une pression et un montage fournis par le responsable du site. Consigner séparément pour la densité laser les zones mesurées, le lot, l'épaisseur, le procédé, la séquence de coupe et le voile initial puis final. Reporter les limites éprouvées dans le profil avec leur source datée.
+
+## Utiliser le prototype de bureau
+
+1. Ouvrir **Décrire un motif** ou importer l’un des deux SVG pilotes. Dans les réglages atelier, charger le profil, désigner la référence de tôle et préciser les éventuels rectangles à conserver en métal plein. Une confirmation de disponibilité concerne la référence et le dessin de cette commande.
+2. Dans **Prompt**, choisir le copier-coller ou **Générer deux variantes avec une IA locale**. Le parcours natif attend un serveur compatible avec llama.cpp sur 127.0.0.1, port 8080 par défaut. Pour un serveur démarré sur un autre port, lancer l’application avec `OXYPANEL_AI_PORT` réglé sur ce port. `OXYPANEL_AI_MODEL` permet de choisir le modèle servi. En mode paramétrique, le modèle choisit des formes, le moteur construit leurs contours et règle l’aire. En mode SVG libre, le modèle trace le dessin. Les deux parcours relisent le SVG et affichent les constats.
+3. Examiner une variante, vérifier le dessin et créer le projet. Pour comparer deux poses, ouvrir la mécanique, sélectionner **Poids propre · plaque couchée sur son pourtour** ou **Poids propre · plaque dressée sur son bord inférieur**, puis lancer CalculiX. La vue 3D donne la masse, le poids et le déplacement en mm avec sa position. L’amplification règle l’affichage. Garder la même échelle pour comparer deux résultats.
+4. Exporter le DXF nominal pour revue. Les calques sont `DECOUPE_INTERIEURE` et `DECOUPE_EXTERIEURE`. Les pièces et leurs empreintes se trouvent dans [l’inventaire des fichiers pilotes](pieces.json).
+
+## Résultats numériques du pilote
+
+Plaque de 400 × 400 × 3 mm, acier élastique provisoire, masse volumique 7 850 kg/m³, gravité 9,80665 m/s². Aucune pression de vent dans ce tableau. CalculiX 2.20, pas nominal 6 mm, raffinement local de 1 puis 0,5 mm avec une distance de transition de 20 mm.
+
+| Grandeur | Col de 2 mm | Col de 12 mm |
+|---|---:|---:|
+| Masse nette | 1,108 kg | 1,115 kg |
+| Poids | 10,87 N | 10,93 N |
+| Flèche maximale vers le bas, plaque couchée | 4,54 mm | 1,78 mm |
+| Déplacement maximal en pose verticale, essentiellement dans le plan | 7,06 mm | 0,061 mm |
+| Variation du déplacement maximal entre les deux derniers maillages, pose couchée | 0,16 % | 0,04 % |
+| Variation en pose verticale | 0,39 % | 0,16 % |
+
+![Déplacement calculé sur les deux feuilles, échelle commune de flèche en millimètres](fleche-poids-propre.png)
+
+La flèche horizontale maximale se trouve à la pointe de la feuille, vers (260, 200) mm. Le renforcement ajoute 7,065 g de métal. Le déplacement hors plan du col fin dépasse l’épaisseur en pose horizontale. Les résultats linéaires appellent donc une vérification en grands déplacements. Les huit calculs des deux derniers raffinements ont été rejoués sur une copie figée du moteur, avec la même image CalculiX. Les pics de contrainte évoluent encore au dernier raffinement. [Résultats et comparaison des premiers modes](raffinement.json)
+
+Les neuf études de cycle vérifient les réactions en charge et en décharge. En position verticale, les premiers facteurs de flambement du calcul raffiné sont 51,46 et 69,05. La comparaison des formes normales du premier mode donne un coefficient MAC supérieur à 0,999 pour les deux pièces. La bande pleine de 30 × 400 mm fournit une référence de flambement de poutre. Les cycles de coque avec défaut initial de 0,4 mm utilisent un maillage nominal de 6 mm et une loi élastique. Leur convergence propre, la plasticité et le résidu permanent restent à évaluer. [Déplacements signés, points du protocole, réactions et empreintes des cycles](stabilite.json)
+
+Pour rejouer l’étude, utiliser `scripts/run_claustra_pilot.py DESTINATION --local-mm 0.5 --refine-distance-mm 20`. Le sous-programme natif `acier-corten mechanical-stability --run DOSSIER_CALCUL --out NOUVEAU_DOSSIER --imperfection-mm 0.4 --shape mode_1` part d’un calcul vertical vérifié. Le défaut global accepte aussi le cas horizontal porté sur le pourtour. L’option `--modes-only` limite l’étude aux modes verticaux.
+
+## Résultats IA et performances
+
+- **IA paramétrique.** Cinq briefs pilotes et deux briefs inédits ont été joués trois fois chacun sur un modèle local Qwen de 4 milliards de paramètres, exécuté sur CPU. Les 21 tirages ont chacun produit au moins un DXF relu dans la cible de 30 % ± 5 points. Sur les 63 propositions et corrections, 63 DXF passent la relecture géométrique, 55 respectent la cible et les 63 présentent une alerte d’ajour. La relecture avec la version corrigée retrouve l’alerte d’ajour sur les 63 dessins et une alerte de densité de coupe sur huit. À la cible demandée, environ 70 % du panneau est ouvert, au-dessus du repère provisoire de 50 %. L’ajustement de l’occultation est effectué par le moteur. La qualité visuelle, la conformité atelier et le gain de temps par rapport à un opérateur restent à mesurer. [Tirages, SVG, empreintes DXF et constats](essais-ia.json) · [Relecture finale des 63 dessins](relecture-ia.json)
+- **SVG libre.** Sur le même poste CPU, l’essai de feuillage a atteint sa limite de 120 s. Le premier dessin avait une occultation de 81 % et une bordure interrompue. Une correction dépassait le panneau. Le parcours conserve ces résultats pour examen. [Essai libre et réponses originales](essai-svg-libre.json)
+- **Calcul mécanique.** Vingt répétitions sur chacun des deux dessins, sur ce poste, maillage nominal de 8 mm. Pour le col fin, le calcul horizontal prend 3,21 s en médiane et 3,57 s au 95e percentile. Une demande identique prend 0,29 et 0,31 s respectivement. Le changement de pose prend 3,15 et 3,73 s. Pour le col renforcé, les médianes sont de 3,28 s, 0,28 s et 3,14 s. Le contrôle séparé par recalcul forcé retrouve le même pic signé de −4,415618 mm au même point sur le col fin. [Chronos de maillage, de solveur et d’ouverture du résultat](temps-mecaniques.json) · [Comparaison avec le recalcul forcé](cache-equivalence.json)
+- **Affichage.** Une fois les champs chargés, le rendu mutualise les demandes de dessin sur une trame. Sur 20 alternances de la pièce et de sa déformée dans Chromium sans écran avec SwiftShader, les 95es percentiles passent de 1 787 à 298 ms pour la géométrie et de 1 160 à 257 ms pour la déformée. Les premiers affichages à froid restent plus lents. Ces mesures excluent le chargement des champs, la résolution et le transfert natif. [Trames individuelles avant et après optimisation](affichage.json)
+- **Analyse laser.** Après modification d’épaisseur, le 95e percentile local est de 177 ms pour la feuille fine, 140 ms pour la renforcée et 694 ms pour le motif dense du catalogue. Les passages à cache vide et à dessin identique sont publiés séparément. [Mesures d’import, de masse et d’analyse](iterations.json)
+
+## Relecture et décision atelier
+
+Opus 5.5 a relu séparément les étapes 0 à 7. Ses contre-épreuves ont notamment reproduit puis vérifié les corrections des confirmations de tôle, de la localisation des cols, de la conservation du projet pendant le calcul, de l’équilibre mécanique, de la provenance des dessins et de la réutilisation des résultats. La préparation locale du pilote est utilisable. La qualification physique et la décision de lancer une découpe restent ouvertes.
+
+Le 23 novembre 2026, la suite Python a compté 2 263 réussites et 21 tests ignorés. La suite de l’interface a compté 632 réussites et celle du composant natif Rust en a compté 27. Après le dernier ajustement des cols en V, les 51 comparaisons de référence de l’analyse ont aussi été rejouées avec succès.
+
+La décision de fabrication reste ouverte pour la tôle de cette commande et la relecture du DXF dans la FAO de l’atelier. La calibration du voile, la comparaison aux mesures sur pièces et le chronométrage avec opérateur exigent les relevés prévus plus haut.

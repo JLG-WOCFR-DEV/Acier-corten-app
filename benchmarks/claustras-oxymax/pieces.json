@@ -1,0 +1,48 @@
+[
+  {
+    "svg": "feuille-fin.svg",
+    "dxf": "feuille-fin.dxf",
+    "svg_sha256": "5a03dedacf4cc53001f0403fac5a63a692343b245c8f1415d57da05ea32cc004",
+    "dxf_sha256": "ae68aa85c4bac5a79a253aa06b50c0e299cce10aa6673bf2ceaf87806c83e76e",
+    "roundtrip": {
+      "passed": true,
+      "symmetric_difference_mm2": 0.0,
+      "boundary_deviation_mm": 0.0,
+      "tolerance_mm": 0.15,
+      "topology_before": [
+        1,
+        1
+      ],
+      "topology_after": [
+        1,
+        1
+      ]
+    },
+    "area_mm2": 47047.890625,
+    "import_s": 0.011830394039861858,
+    "analysis_s": 0.09813790500629693
+  },
+  {
+    "svg": "feuille-renforce.svg",
+    "dxf": "feuille-renforce.dxf",
+    "svg_sha256": "b94ff176ee7c3a8a5fded22e763206ae5b4460d01bfb962f9750daf70b3c9b6b",
+    "dxf_sha256": "3930cd3172e2f4635a3f2640a0100a9404d8d8243fe3afb3967495e1be985995",
+    "roundtrip": {
+      "passed": true,
+      "symmetric_difference_mm2": 0.0,
+      "boundary_deviation_mm": 0.0,
+      "tolerance_mm": 0.15,
+      "topology_before": [
+        1,
+        1
+      ],
+      "topology_after": [
+        1,
+        1
+      ]
+    },
+    "area_mm2": 47347.890625,
+    "import_s": 0.007021857891231775,
+    "analysis_s": 0.09108616004232317
+  }
+]

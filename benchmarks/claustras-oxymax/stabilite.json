@@ -1,0 +1,2133 @@
+{
+  "v2-fin": {
+    "study_sha256": "a876b74881b107400c4464ed75296063dde2b0b1fb5bd57c1ed8677286d59875",
+    "source_run_sha256": "4ff1784f274f3674223e28a330348b6cb61ff12b9fcf6210ac88270c86672ecd",
+    "source_mesh_sha256": "aec78a25cf1f1acb5c980f2a770e76aa4337f1333f7a060575dfd669b674a11d",
+    "qualification": "experimental",
+    "buckling_status": "completed",
+    "factors": [
+      52.25791,
+      102.0534,
+      199.2989,
+      247.0676
+    ],
+    "numerical_status": "force_balance_checked",
+    "permanent_set": "not_computed",
+    "convergence": "single_mesh",
+    "imperfection_shape": "global_quadratic_bow",
+    "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "imperfection_mm": 0.4,
+    "material_law": "linear_elastic",
+    "unload_status": "completed",
+    "phases": {
+      "loaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          -0.0957917,
+          -6.866704,
+          -0.0008097297
+        ],
+        "peak_resultant_mm": 6.867372170566197,
+        "peak_normal_mm": 0.004698532,
+        "peak_normal_position_mm": [
+          149.2537313443163,
+          400.0,
+          0.0
+        ],
+        "force_residual_N": [
+          -4.2549999915860955e-08,
+          -1.5493474059269374e-07,
+          -3.588145999963684e-09
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              0.0025418199999736454,
+              -0.13318627500037597,
+              0.0015302744999999163
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              -0.04489203068575184,
+              -3.5207590129835022,
+              0.0003457501491293445
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              -0.0957917,
+              -6.866704,
+              -0.0008097297
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              0.006286397195088033,
+              -5.990994502335235e-05,
+              0.0014717679821804192
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              0.0062124668564877555,
+              -5.524176628310577e-05,
+              0.0012278366042595013
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              1.1018315510380763e-09,
+              -4.956456628101303e-08,
+              1.2709092087141377e-10
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              0.01394502799126885,
+              -0.0005313510222689346,
+              0.004508079567463854
+            ]
+          }
+        ]
+      },
+      "unloaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          2.142022e-12,
+          -2.117419e-09,
+          -1.00984e-11
+        ],
+        "peak_resultant_mm": 2.1174441639631985e-09,
+        "peak_normal_mm": -1.00984e-11,
+        "peak_normal_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "force_residual_N": [
+          1.1160901999998012e-13,
+          1.678326074000276e-13,
+          9.893776351077835e-14
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              7.761129999928241e-13,
+              -3.778251000010893e-11,
+              6.942612999993068e-13
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              1.918046793637784e-12,
+              -1.082350443325119e-09,
+              -4.684321250210637e-12
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              2.142022e-12,
+              -2.117419e-09,
+              -1.00984e-11
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              1.6915417722149476e-12,
+              8.664680338993132e-15,
+              1.0988511415286763e-12
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              1.4616293503965573e-12,
+              -4.838998829336871e-15,
+              2.1169906552928635e-13
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              2.951840817712928e-19,
+              1.1129799211246791e-20,
+              7.327182520944007e-23
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              3.5196720878702272e-12,
+              2.334947257722484e-13,
+              1.7422063874364723e-12
+            ]
+          }
+        ]
+      }
+    },
+    "artifacts_sha256": {
+      "flambement/panel.inp": "84a11541f5e914354ae5b35afd7342d664a9ca19ba70e4826320e752f972ba82",
+      "flambement/calculix/panel.dat": "c653cfd1ed67abb661f060ed3f88ca6920c9e363389afaca21437c2caafb26f7",
+      "flambement/calculix/panel.frd": "112364a6485c039ec2db298585da02b7c8c3b10538e153122a5372cc4fd66a36",
+      "flambement/calculix/run.json": "294b9f47334ccef6287abc303ab579f4c31672d4ec8e686790b5b485e9dcbd6d",
+      "decharge/panel.inp": "6a79e5738b61a1710ecb4efa421a9a3a1232e3bd92a26831806a41d6127ab57c",
+      "decharge/calculix/panel.dat": "54011c7403c3cb2ccbadc5feb49692043b1d1f6dc2cbe036ca9d1b2b65643c39",
+      "decharge/calculix/panel.frd": "bfb418d3e4cc627005e9f4d83d982ae2fa4ec82c5dcadf77e667bf802b40df2c",
+      "decharge/calculix/run.json": "b5f889b7928b76e6b68fdc312eb491b7fdd892c9083f78aeee7b54a9fe3b9d0c"
+    }
+  },
+  "v2-renforce": {
+    "study_sha256": "9eb676f38402e2c9c9277c72e538226d5dac0eac4f37da240bb3f4b4172e62c6",
+    "source_run_sha256": "8a753ed47889082357838c4e7c21ab793f2a345b0380e57fba1c4323b618d432",
+    "source_mesh_sha256": "a0d3d663ef117915deaba1381c0fd5c68d4211c6a46cefee21079432ff1b211a",
+    "qualification": "experimental",
+    "buckling_status": "completed",
+    "factors": [
+      69.22541,
+      209.7272,
+      435.9988,
+      482.7686
+    ],
+    "numerical_status": "force_balance_checked",
+    "permanent_set": "not_computed",
+    "convergence": "single_mesh",
+    "imperfection_shape": "global_quadratic_bow",
+    "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "imperfection_mm": 0.4,
+    "material_law": "linear_elastic",
+    "unload_status": "completed",
+    "phases": {
+      "loaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          0.006302814,
+          -0.0600382,
+          0.00338364
+        ],
+        "peak_resultant_mm": 0.06046288070550555,
+        "peak_normal_mm": 0.004739175,
+        "peak_normal_position_mm": [
+          146.2686567174434,
+          400.0,
+          0.0
+        ],
+        "force_residual_N": [
+          1.383400002376074e-07,
+          -2.1661435489761516e-07,
+          4.269600005567438e-10
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              0.006310237892444024,
+              -0.0029624069350639433,
+              0.001625457480450775
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              0.006306446234899736,
+              -0.031782164800163014,
+              0.0025039049360113504
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              0.006302814,
+              -0.0600382,
+              0.00338364
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              0.00630837916061811,
+              -6.779705044543139e-05,
+              0.0014909805033197247
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              0.006231843936677398,
+              -5.531365093541087e-05,
+              0.0012350782467816035
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              1.1046799321943229e-09,
+              -4.956434133041617e-08,
+              1.27088952150454e-10
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              0.013990970532512505,
+              -0.0005298998237637374,
+              0.004544191884598384
+            ]
+          }
+        ]
+      },
+      "unloaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          6.320209e-21,
+          -5.244904e-20,
+          -1.267834e-17
+        ],
+        "peak_resultant_mm": 1.267845006309678e-17,
+        "peak_normal_mm": -1.267834e-17,
+        "peak_normal_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "force_residual_N": [
+          2.6289213639499987e-19,
+          2.5476036841999998e-18,
+          1.38822401395601e-17
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              6.329101065779906e-21,
+              -1.7621752995684925e-21,
+              -2.0380319225783512e-18
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              6.319416066672681e-21,
+              -2.743776855421485e-20,
+              -7.32341737492368e-18
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              6.320209e-21,
+              -5.244904e-20,
+              -1.267834e-17
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              6.328235183530906e-21,
+              7.342259601100825e-22,
+              -1.2757125636714924e-18
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              8.781197296441108e-21,
+              -1.956626026591728e-22,
+              2.439548645460728e-19
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              1.2173047144053267e-27,
+              1.381271660989315e-28,
+              9.951419239702138e-28
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              1.90425738173405e-20,
+              2.228263207247374e-21,
+              -1.2886067097693166e-18
+            ]
+          }
+        ]
+      }
+    },
+    "artifacts_sha256": {
+      "flambement/panel.inp": "192fa408300a3887cf656c44be6de0aea55ac24d25ba6f78b4d02580bb01fca8",
+      "flambement/calculix/panel.dat": "9e99edcaae815eaa3adaf46b97cd75cf8f6ecf5e77f927c57d3c868578c5c931",
+      "flambement/calculix/panel.frd": "970801ced4e40248121088fac5b82f865e2ff92c2730b94af03b86c331a88033",
+      "flambement/calculix/run.json": "13472f67335dd77555711e2f347c5d4925892d554fa75b92e236ecf918ada670",
+      "decharge/panel.inp": "f5594949b644b006f2483e069e785443dd2855ee7dfcb02e122b2963c62c29b0",
+      "decharge/calculix/panel.dat": "55aaa5edc66ff1b5529393a5f768484f44180d3addebb307b8c708c825d937af",
+      "decharge/calculix/panel.frd": "18d88ad418f3ac187451b3ff5106176fec98a3351d4baf4df04aeaf0f171710f",
+      "decharge/calculix/run.json": "f9b3fc3eb5609dcd7901be58196326eb663272910ecc198bdc96e18d1ce6cf48"
+    }
+  },
+  "v2-reference": {
+    "study_sha256": "7ee34e44423b4a95deca8830a2091b94315070b7e3ab62a0005c2e2f9b344d13",
+    "source_run_sha256": "f3bc0004fdf13d576a1a66a57a27776fa205332f9939011bcc75f37dff8a3e63",
+    "source_mesh_sha256": "9a7a87f0e52191ccc186462b5b0e49f14d1ef8666ef704c36baddbd23c81837b",
+    "qualification": "experimental",
+    "buckling_status": "completed",
+    "factors": [
+      252.7889,
+      1806.567,
+      4797.955,
+      9234.674
+    ],
+    "numerical_status": "force_balance_checked",
+    "permanent_set": "not_computed",
+    "convergence": "single_mesh",
+    "imperfection_shape": "global_quadratic_bow",
+    "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "imperfection_mm": 0.4,
+    "material_law": "linear_elastic",
+    "unload_status": "completed",
+    "phases": {
+      "loaded": {
+        "peak_position_mm": [
+          12.50000000003134,
+          400.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          -2.199487e-11,
+          -3.108112e-05,
+          0.001453281
+        ],
+        "peak_resultant_mm": 0.0014536133258131116,
+        "peak_normal_mm": 0.001453281,
+        "peak_normal_position_mm": [
+          19.999999999997456,
+          400.0,
+          0.0
+        ],
+        "force_residual_N": [
+          9.46000000192555e-09,
+          2.0596564453967403e-08,
+          -3.000000003191422e-10
+        ],
+        "force_balanced": true
+      },
+      "unloaded": {
+        "peak_position_mm": [
+          30.0,
+          400.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          3.125136e-26,
+          -4.084408e-26,
+          3.202237e-23
+        ],
+        "peak_resultant_mm": 3.2022411297453426e-23,
+        "peak_normal_mm": 3.202237e-23,
+        "peak_normal_position_mm": [
+          30.0,
+          400.0,
+          0.0
+        ],
+        "force_residual_N": [
+          -8.209049000000056e-24,
+          3.7092574999999996e-21,
+          -7.8325378e-22
+        ],
+        "force_balanced": true
+      }
+    },
+    "artifacts_sha256": {
+      "flambement/panel.inp": "2e76f86b9cf19393bc034bb8fb66965f2be3cb07725c9fd10146c43d51718ce8",
+      "flambement/calculix/panel.dat": "7ad9d77fd517fd69d9d47507c10e9693be50e2adf9354980b1c59bf26578d591",
+      "flambement/calculix/panel.frd": "289638e8ded39ba354ad050c135e4682708b191a432cc24d186d82588335dd43",
+      "flambement/calculix/run.json": "63b991e1af38354b4c37790ed9af90ec4a7fadeabdc412eac74d75ee9c5961b6",
+      "decharge/panel.inp": "ea0d9d437d1b4fd103badda5f7a20f8c30ebf296e42dae8108808f741b012347",
+      "decharge/calculix/panel.dat": "55d088d3078fca11341f123b476be47c2e3aa1895f4e39fa1857676b735c2ea3",
+      "decharge/calculix/panel.frd": "348b62d886d73fb07dad519df4b83b3524032cfd92009ac0dad657e4eeab80ce",
+      "decharge/calculix/run.json": "e8551470a3a6e6acbf481dd02eca0203d6e77b2e7cbc197920c770b2f518bb70"
+    }
+  },
+  "mode-fin-0.4": {
+    "study_sha256": "99ccce0988959edc70fb08e6c0b909caf337e94f99d7771b01187af18c8b1035",
+    "source_run_sha256": "4ff1784f274f3674223e28a330348b6cb61ff12b9fcf6210ac88270c86672ecd",
+    "source_mesh_sha256": "aec78a25cf1f1acb5c980f2a770e76aa4337f1333f7a060575dfd669b674a11d",
+    "qualification": "experimental",
+    "buckling_status": "completed",
+    "factors": [
+      52.25791,
+      102.0534,
+      199.2989,
+      247.0676
+    ],
+    "numerical_status": "force_balance_checked",
+    "permanent_set": "not_computed",
+    "convergence": "single_mesh",
+    "imperfection_shape": "mode_1",
+    "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "imperfection_mm": 0.4,
+    "material_law": "linear_elastic",
+    "unload_status": "completed",
+    "mode_peaks": [
+      {
+        "mode": 1,
+        "factor": 52.25790789,
+        "normal_peak_position_mm": [
+          237.763671875,
+          217.16796875
+        ]
+      },
+      {
+        "mode": 2,
+        "factor": 102.0534451,
+        "normal_peak_position_mm": [
+          253.73134328460733,
+          400.0
+        ]
+      },
+      {
+        "mode": 3,
+        "factor": 199.298856,
+        "normal_peak_position_mm": [
+          400.0,
+          400.0
+        ]
+      },
+      {
+        "mode": 4,
+        "factor": 247.0676236,
+        "normal_peak_position_mm": [
+          400.0,
+          400.0
+        ]
+      }
+    ],
+    "phases": {
+      "loaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          -0.09578539,
+          -6.866702,
+          -0.002945589
+        ],
+        "peak_resultant_mm": 6.867370666727988,
+        "peak_normal_mm": 0.005555841,
+        "peak_normal_position_mm": [
+          0.0,
+          400.0,
+          0.0
+        ],
+        "force_residual_N": [
+          -6.085600000840834e-07,
+          1.030652594380399e-07,
+          7.313555186409663e-07
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              0.0025418249999736445,
+              -0.13318655500037596,
+              0.0018975554999997577
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              -0.04488889999189426,
+              -3.520758012983502,
+              -0.0005546630183679894
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              -0.09578539,
+              -6.866702,
+              -0.002945589
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              0.006286369622104661,
+              -6.022679591776853e-05,
+              0.0019251008328878315
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              0.006212419963974739,
+              -5.4909290145668856e-05,
+              0.0011872091625089378
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              1.1018130852494772e-09,
+              -4.9564565206143194e-08,
+              -2.3768261496976436e-13
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              0.01394516763302275,
+              -0.000529642560503359,
+              0.004868912096627786
+            ]
+          }
+        ]
+      },
+      "unloaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          2.163785e-12,
+          -2.118184e-09,
+          -1.03022e-11
+        ],
+        "peak_resultant_mm": 2.118210158399389e-09,
+        "peak_normal_mm": -1.936154e-11,
+        "peak_normal_position_mm": [
+          167.451171875,
+          148.45703125,
+          0.0
+        ],
+        "force_residual_N": [
+          -4.83907570000027e-13,
+          2.269957668999481e-13,
+          -1.2378655805999576e-13
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              7.78577499992823e-13,
+              -3.7798480000108964e-11,
+              4.261878999998892e-12
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              1.930096091161667e-12,
+              -1.082741779892131e-09,
+              -3.0069455496323e-12
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              2.163785e-12,
+              -2.118184e-09,
+              -1.03022e-11
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              1.6940861935190015e-12,
+              6.0878249133160694e-15,
+              4.905213053025306e-12
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              1.4627526375770596e-12,
+              -5.474265175770822e-15,
+              1.881663845135018e-12
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              2.9575055084510823e-19,
+              1.1074841322336556e-20,
+              -5.886219784699765e-22
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              3.5233187330492825e-12,
+              2.2779344061604803e-13,
+              9.816492630241821e-12
+            ]
+          }
+        ]
+      }
+    },
+    "artifacts_sha256": {
+      "flambement/panel.inp": "84a11541f5e914354ae5b35afd7342d664a9ca19ba70e4826320e752f972ba82",
+      "flambement/calculix/panel.dat": "c653cfd1ed67abb661f060ed3f88ca6920c9e363389afaca21437c2caafb26f7",
+      "flambement/calculix/panel.frd": "dcb79384f1e667037d71a87b54e8c5f4c9a32edaea044e725362dad6a8e6d608",
+      "flambement/calculix/run.json": "136ac117bcf521ace19ea86eb878dd9f3e502cb45958d63e8ffa730cd1ec963f",
+      "decharge/panel.inp": "c6653fd7c1eb18b7d4d7f0bc989859e1adfa599be1076e7abf99e6d27fea008f",
+      "decharge/calculix/panel.dat": "06a43f264b06def1cab83513051c30fcd5d6363033ba684ea803abb08a8a4b0f",
+      "decharge/calculix/panel.frd": "64b6a06a87669f08dd2a8309c10f46caab250fc2865dde821cf2fc25ed2c0270",
+      "decharge/calculix/run.json": "8ca3eb13454d06c0146554e8229bb3f6effe32f3890861fd24358db41c5bc88b"
+    }
+  },
+  "mode-fin--0.4": {
+    "study_sha256": "74c8cb443ef2950b193a0924a613868df139beff3e4807b2a7934da13ec75a9d",
+    "source_run_sha256": "4ff1784f274f3674223e28a330348b6cb61ff12b9fcf6210ac88270c86672ecd",
+    "source_mesh_sha256": "aec78a25cf1f1acb5c980f2a770e76aa4337f1333f7a060575dfd669b674a11d",
+    "qualification": "experimental",
+    "buckling_status": "completed",
+    "factors": [
+      52.25791,
+      102.0534,
+      199.2989,
+      247.0676
+    ],
+    "numerical_status": "force_balance_checked",
+    "permanent_set": "not_computed",
+    "convergence": "single_mesh",
+    "imperfection_shape": "mode_1",
+    "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "imperfection_mm": -0.4,
+    "material_law": "linear_elastic",
+    "unload_status": "completed",
+    "mode_peaks": [
+      {
+        "mode": 1,
+        "factor": 52.25790789,
+        "normal_peak_position_mm": [
+          237.763671875,
+          217.16796875
+        ]
+      },
+      {
+        "mode": 2,
+        "factor": 102.0534451,
+        "normal_peak_position_mm": [
+          253.73134328460733,
+          400.0
+        ]
+      },
+      {
+        "mode": 3,
+        "factor": 199.298856,
+        "normal_peak_position_mm": [
+          400.0,
+          400.0
+        ]
+      },
+      {
+        "mode": 4,
+        "factor": 247.0676236,
+        "normal_peak_position_mm": [
+          400.0,
+          400.0
+        ]
+      }
+    ],
+    "phases": {
+      "loaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          -0.09578539,
+          -6.866702,
+          0.002945589
+        ],
+        "peak_resultant_mm": 6.867370666727988,
+        "peak_normal_mm": -0.005555841,
+        "peak_normal_position_mm": [
+          0.0,
+          400.0,
+          0.0
+        ],
+        "force_residual_N": [
+          -6.085600000840834e-07,
+          1.030652594380399e-07,
+          -8.954255186502603e-07
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              0.0025418249999736445,
+              -0.13318655500037596,
+              -0.0018975554999997577
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              -0.04488889999189426,
+              -3.520758012983502,
+              0.0005546630183679894
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              -0.09578539,
+              -6.866702,
+              0.002945589
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              0.006286369622104661,
+              -6.022679591776853e-05,
+              -0.0019251008328878315
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              0.006212419963974739,
+              -5.4909290145668856e-05,
+              -0.0011872091625089378
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              1.1018130852494772e-09,
+              -4.9564565206143194e-08,
+              2.3768261496976436e-13
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              0.01394516763302275,
+              -0.000529642560503359,
+              -0.004868912096627786
+            ]
+          }
+        ]
+      },
+      "unloaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          2.161809e-12,
+          -2.117453e-09,
+          1.000987e-11
+        ],
+        "peak_resultant_mm": 2.1174777633128926e-09,
+        "peak_normal_mm": 1.918504e-11,
+        "peak_normal_position_mm": [
+          160.7421875,
+          146.953125,
+          0.0
+        ],
+        "force_residual_N": [
+          -4.5651109999984667e-14,
+          3.9452506611992584e-13,
+          2.916637423959989e-13
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              7.772609999928252e-13,
+              -3.7785350000108926e-11,
+              -4.297248499998908e-12
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              1.928289818362453e-12,
+              -1.0823683509993005e-09,
+              2.843199803906638e-12
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              2.161809e-12,
+              -2.117453e-09,
+              1.000987e-11
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              1.6924616433182947e-12,
+              6.065884224404481e-15,
+              -4.930101303017172e-12
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              1.4616586370868686e-12,
+              -5.478217561881004e-15,
+              -1.8995377400451036e-12
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              2.952866115200543e-19,
+              1.1160404650265932e-20,
+              5.958642524660727e-22
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              3.520661123899404e-12,
+              2.2751090517340583e-13,
+              -9.878318811087543e-12
+            ]
+          }
+        ]
+      }
+    },
+    "artifacts_sha256": {
+      "flambement/panel.inp": "84a11541f5e914354ae5b35afd7342d664a9ca19ba70e4826320e752f972ba82",
+      "flambement/calculix/panel.dat": "c653cfd1ed67abb661f060ed3f88ca6920c9e363389afaca21437c2caafb26f7",
+      "flambement/calculix/panel.frd": "4d3847ce142085a066a06eb3f0fc155251069a9d0dd4434d6f759a45acb19515",
+      "flambement/calculix/run.json": "eab9ae492e2b913b796e8f58d403a224a5269faa4a1015c10726ed569da35f74",
+      "decharge/panel.inp": "8e3d9a19d6ea8dbd122b9e2264f837ac9a5894aa87a9b74a9ae4bacd599e30d1",
+      "decharge/calculix/panel.dat": "10aa1c52391ef64e25b3ce160db291ad16251d88556c2f814679f3186b692067",
+      "decharge/calculix/panel.frd": "016b588c79137a5822b9b79f611d2963551d1bad459bf3aae34dcc93fd352079",
+      "decharge/calculix/run.json": "c85550541a67098e8f083ad91102da590ed7f03fe7c2d561136195d7cc2b876d"
+    }
+  },
+  "mode-renforce-0.4": {
+    "study_sha256": "758dcb249abaeac3f3b17f60e6f528deba453ea7fecbbc60ea4b0171da7fa9af",
+    "source_run_sha256": "8a753ed47889082357838c4e7c21ab793f2a345b0380e57fba1c4323b618d432",
+    "source_mesh_sha256": "a0d3d663ef117915deaba1381c0fd5c68d4211c6a46cefee21079432ff1b211a",
+    "qualification": "experimental",
+    "buckling_status": "completed",
+    "factors": [
+      69.22541,
+      209.7272,
+      435.9988,
+      482.7686
+    ],
+    "numerical_status": "force_balance_checked",
+    "permanent_set": "not_computed",
+    "convergence": "single_mesh",
+    "imperfection_shape": "mode_1",
+    "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "imperfection_mm": 0.4,
+    "material_law": "linear_elastic",
+    "unload_status": "completed",
+    "mode_peaks": [
+      {
+        "mode": 1,
+        "factor": 69.22540854,
+        "normal_peak_position_mm": [
+          65.6716417915116,
+          400.0
+        ]
+      },
+      {
+        "mode": 2,
+        "factor": 209.7272029,
+        "normal_peak_position_mm": [
+          400.0,
+          400.0
+        ]
+      },
+      {
+        "mode": 3,
+        "factor": 435.9988312,
+        "normal_peak_position_mm": [
+          400.0,
+          259.70149253654597
+        ]
+      },
+      {
+        "mode": 4,
+        "factor": 482.7686355,
+        "normal_peak_position_mm": [
+          50.0,
+          180.0
+        ]
+      }
+    ],
+    "phases": {
+      "loaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          0.00630177,
+          -0.06004174,
+          0.003902827
+        ],
+        "peak_resultant_mm": 0.06049756115706177,
+        "peak_normal_mm": 0.005859899,
+        "peak_normal_position_mm": [
+          65.6716417915116,
+          400.0,
+          0.0
+        ],
+        "force_residual_N": [
+          -3.8619999973360454e-08,
+          1.805856459924371e-07,
+          1.0061882531020633e-06
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              0.006310191761809425,
+              -0.0029633772647142714,
+              0.002125759193267017
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              0.006305916795545767,
+              -0.03178440861622931,
+              0.0030090699036939093
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              0.00630177,
+              -0.06004174,
+              0.003902827
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              0.006308375113765621,
+              -6.861062948055486e-05,
+              0.0020034839974841945
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              0.006231768079987541,
+              -5.540663604235464e-05,
+              0.0014145761530043146
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              1.104669681309663e-09,
+              -4.956433989713968e-08,
+              -2.8960850598405634e-13
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              0.013991120174266404,
+              -0.000530632902889851,
+              0.005446618995740246
+            ]
+          }
+        ]
+      },
+      "unloaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          -6.587178e-21,
+          -6.576575e-20,
+          2.393702e-17
+        ],
+        "peak_resultant_mm": 2.3937111250215368e-17,
+        "peak_normal_mm": 2.393702e-17,
+        "peak_normal_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "force_residual_N": [
+          2.6361577699999315e-17,
+          -7.20078756294e-14,
+          1.740627906249e-14
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              2.9663167633622743e-21,
+              -8.233883587153209e-21,
+              6.877519754601807e-18
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              -1.6973130916487724e-21,
+              -3.7151849987563047e-20,
+              1.542120412337698e-17
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              -6.587178e-21,
+              -6.576575e-20,
+              2.393702e-17
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              3.388888507739475e-21,
+              -4.789765725422297e-21,
+              5.64794118054848e-18
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              4.117511827940326e-21,
+              -1.5234052603772828e-21,
+              2.3984356335442584e-18
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              -4.165289229951262e-24,
+              -5.643630109225325e-23,
+              -5.7638786754701355e-22
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              9.968050085243979e-21,
+              -1.0476173359666042e-20,
+              8.852869302769767e-18
+            ]
+          }
+        ]
+      }
+    },
+    "artifacts_sha256": {
+      "flambement/panel.inp": "192fa408300a3887cf656c44be6de0aea55ac24d25ba6f78b4d02580bb01fca8",
+      "flambement/calculix/panel.dat": "9e99edcaae815eaa3adaf46b97cd75cf8f6ecf5e77f927c57d3c868578c5c931",
+      "flambement/calculix/panel.frd": "0a53c21eef41e81cca7a6405110a451a3cb33d04764a0264cacfaa7b11a73419",
+      "flambement/calculix/run.json": "3ba675618100e4eb8c533e672dd0e7daa33f0c5958c28e1ea4c1d840732c5367",
+      "decharge/panel.inp": "625e7609b7271c4f75c8683f24f44e4a380811c07f0c0c94afb6940f74e4f817",
+      "decharge/calculix/panel.dat": "cc6a149fe9aedc609f3d8b05a48393fade89d7c838b70a51166b40dfbc652f43",
+      "decharge/calculix/panel.frd": "2637c22127ff9dc9fc8039133803fa9d1e531684b27b4bdc2e854e0d576bbfb5",
+      "decharge/calculix/run.json": "05b644fa4716e28a0bc6079c5a2e87ef620834f7e859ae6ddfb11d4300de7d68"
+    }
+  },
+  "mode-renforce--0.4": {
+    "study_sha256": "3dce4021b9a7657ed078f35edb0399af1e5a523b370bbfd97c58296361068916",
+    "source_run_sha256": "8a753ed47889082357838c4e7c21ab793f2a345b0380e57fba1c4323b618d432",
+    "source_mesh_sha256": "a0d3d663ef117915deaba1381c0fd5c68d4211c6a46cefee21079432ff1b211a",
+    "qualification": "experimental",
+    "buckling_status": "completed",
+    "factors": [
+      69.22541,
+      209.7272,
+      435.9988,
+      482.7686
+    ],
+    "numerical_status": "force_balance_checked",
+    "permanent_set": "not_computed",
+    "convergence": "single_mesh",
+    "imperfection_shape": "mode_1",
+    "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "imperfection_mm": -0.4,
+    "material_law": "linear_elastic",
+    "unload_status": "completed",
+    "mode_peaks": [
+      {
+        "mode": 1,
+        "factor": 69.22540854,
+        "normal_peak_position_mm": [
+          65.6716417915116,
+          400.0
+        ]
+      },
+      {
+        "mode": 2,
+        "factor": 209.7272029,
+        "normal_peak_position_mm": [
+          400.0,
+          400.0
+        ]
+      },
+      {
+        "mode": 3,
+        "factor": 435.9988312,
+        "normal_peak_position_mm": [
+          400.0,
+          259.70149253654597
+        ]
+      },
+      {
+        "mode": 4,
+        "factor": 482.7686355,
+        "normal_peak_position_mm": [
+          50.0,
+          180.0
+        ]
+      }
+    ],
+    "phases": {
+      "loaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          0.00630177,
+          -0.06004174,
+          -0.003902827
+        ],
+        "peak_resultant_mm": 0.06049756115706177,
+        "peak_normal_mm": -0.005859899,
+        "peak_normal_position_mm": [
+          65.6716417915116,
+          400.0,
+          0.0
+        ],
+        "force_residual_N": [
+          -3.8619999973360454e-08,
+          1.805856459924371e-07,
+          -1.2982782530999994e-06
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              0.006310191761809425,
+              -0.0029633772647142714,
+              -0.002125759193267017
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              0.006305916795545767,
+              -0.03178440861622931,
+              -0.0030090699036939093
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              0.00630177,
+              -0.06004174,
+              -0.003902827
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              0.006308375113765621,
+              -6.861062948055486e-05,
+              -0.0020034839974841945
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              0.006231768079987541,
+              -5.540663604235464e-05,
+              -0.0014145761530043146
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              1.104669681309663e-09,
+              -4.956433989713968e-08,
+              2.8960850598405634e-13
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              0.013991120174266404,
+              -0.000530632902889851,
+              -0.005446618995740246
+            ]
+          }
+        ]
+      },
+      "unloaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          7.727142e-22,
+          -6.371424e-20,
+          -2.166381e-17
+        ],
+        "peak_resultant_mm": 2.1663903706801462e-17,
+        "peak_normal_mm": -2.166381e-17,
+        "peak_normal_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "force_residual_N": [
+          -2.7755906100000703e-17,
+          7.20211284671e-14,
+          -1.741029804132e-14
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              7.600712331570056e-21,
+              -1.0872975728520979e-20,
+              -9.45287799905604e-18
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              4.267540747983562e-21,
+              -3.746810480703945e-20,
+              -1.5573297114992926e-17
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              7.727142e-22,
+              -6.371424e-20,
+              -2.166381e-17
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              7.89505404743646e-21,
+              -7.368668993061782e-21,
+              -8.596175864794707e-18
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              5.397043122725453e-21,
+              -2.632505435539118e-21,
+              -4.033474968315929e-18
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              4.168469411890264e-24,
+              5.643630073402165e-23,
+              5.763879854655957e-22
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              1.511205754426807e-20,
+              -1.9420931103764587e-20,
+              -1.740418994307987e-17
+            ]
+          }
+        ]
+      }
+    },
+    "artifacts_sha256": {
+      "flambement/panel.inp": "192fa408300a3887cf656c44be6de0aea55ac24d25ba6f78b4d02580bb01fca8",
+      "flambement/calculix/panel.dat": "9e99edcaae815eaa3adaf46b97cd75cf8f6ecf5e77f927c57d3c868578c5c931",
+      "flambement/calculix/panel.frd": "db36a97adb0740ddb02ec0f16e2356f21bfa2656a61951d25c695960c6c70221",
+      "flambement/calculix/run.json": "940f9fd49ad0a9fbbc04af4cf5e64a29d277b3099846b6b853eef281a806289d",
+      "decharge/panel.inp": "31b770f790da0951e3d1b272d27ddb9ea48fd6df0b318e2a1a8603bdbd1fcd97",
+      "decharge/calculix/panel.dat": "37b76e2496770ffbf023d2a8503e105504092943abb2f2cdbe1e1a4de3fe3aaa",
+      "decharge/calculix/panel.frd": "cb854f86259304ea912a5d3b595773cf6542a2e9e61a7ab408f588f8973084f1",
+      "decharge/calculix/run.json": "303e858098fa1edff7e753ccd3c8e13f0c8bcc9b6e97462d3819f7d892721e89"
+    }
+  },
+  "horizontal-fin": {
+    "study_sha256": "23c6f7b17082dc591e9160f0ff6261eec75d5b998b2771deeb0db5ad5e4120e1",
+    "source_run_sha256": "ba200cb07b9eccdd7e0c719908df96e95a12b55fe7916148633f5078402ed125",
+    "source_mesh_sha256": "398249b6ec76615170ca2e440ac0638bda50459416a4515bd49d508f71aec7d8",
+    "qualification": "experimental",
+    "buckling_status": "not_applicable",
+    "factors": [],
+    "numerical_status": "force_balance_checked",
+    "permanent_set": "not_computed",
+    "convergence": "single_mesh",
+    "imperfection_shape": "simply_supported_sinusoidal_bow",
+    "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "imperfection_mm": 0.4,
+    "material_law": "linear_elastic",
+    "unload_status": "completed",
+    "phases": {
+      "loaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          -0.03575281,
+          -0.0001215945,
+          -4.450055
+        ],
+        "peak_resultant_mm": 4.4501986226721515,
+        "peak_normal_mm": -4.450055,
+        "peak_normal_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "force_residual_N": [
+          -1.1450269180371748e-08,
+          -1.9729898389200025e-12,
+          -1.6407217025005139e-06
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              -0.00012562067500081258,
+              -2.937098500010859e-06,
+              -0.20827615000027494
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              -0.01513673629523123,
+              -7.516417575734896e-05,
+              -2.3335760873016573
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              -0.03575281,
+              -0.0001215945,
+              -4.450055
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              2.8373646344016334e-05,
+              1.7680114317554605e-06,
+              -0.03846041741997699
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              -2.1228245088367807e-06,
+              -1.5018227150204026e-07,
+              -0.0009983910505662022
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              1.768305324647294e-06,
+              -6.895366576402304e-06,
+              -0.0028698953872675816
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              3.6956501349062594e-06,
+              8.514857378562461e-06,
+              -0.0028708514612141816
+            ]
+          }
+        ]
+      },
+      "unloaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          3.12126e-15,
+          4.811816e-11,
+          -1.943368e-11
+        ],
+        "peak_resultant_mm": 5.189436626330708e-11,
+        "peak_normal_mm": -1.943368e-11,
+        "peak_normal_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "force_residual_N": [
+          -7.629297098965486e-11,
+          5.409811890599215e-14,
+          -2.533693633110017e-13
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              -2.5613769999832573e-14,
+              8.600176000024755e-13,
+              -7.621257000010925e-13
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              -1.0930249082431493e-14,
+              2.459695978289427e-11,
+              -1.0024305901575227e-11
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              3.12126e-15,
+              4.811816e-11,
+              -1.943368e-11
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              -4.864041467167274e-14,
+              2.6171202252773664e-16,
+              -1.3052383625741804e-13
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              -4.907185732069749e-14,
+              -1.2122291716991136e-15,
+              -7.500628270142892e-16
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              -5.22184140584806e-16,
+              -4.541415883945178e-15,
+              -7.23827571841254e-15
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              -9.833265003833444e-14,
+              -4.344835869836937e-15,
+              -7.24397864223494e-15
+            ]
+          }
+        ]
+      }
+    },
+    "artifacts_sha256": {
+      "flambement/panel.inp": "c00f51b8e387ad4db04ae309da2fa56fd6db18976e7c46aa3a8218f17a998dd8",
+      "decharge/panel.inp": "29e9366ca79d85e03f9e6f1c8c8db080621bbb3b64ed905bb3895cc1b224a770",
+      "decharge/calculix/panel.dat": "7eb4637036894da6fd0c2d0aeb48750939a440e3e0af41d841ad6f10db4bfbd0",
+      "decharge/calculix/panel.frd": "e2975a57dbf075b6bb5d4c647e4d6525bf43698884422551f36377871c39ca37",
+      "decharge/calculix/run.json": "c02f358205fcffd2fae6e8d112e0872b41523f930efbab58d33130ad15879598"
+    }
+  },
+  "horizontal-renforce": {
+    "study_sha256": "d8bbc98c59f57b64a5bc19f32ff367f6718c2dd99515026670a58760fbd7467d",
+    "source_run_sha256": "f269fb0eb0115ddbf8a412d4157543448980d4fcdc5214a893aed2ce94bbda31",
+    "source_mesh_sha256": "1c77bfd5dfa4125969ab0265d78353cb3d353149d36fa130855e4c4b84b4c2c9",
+    "qualification": "experimental",
+    "buckling_status": "not_applicable",
+    "factors": [],
+    "numerical_status": "force_balance_checked",
+    "permanent_set": "not_computed",
+    "convergence": "single_mesh",
+    "imperfection_shape": "simply_supported_sinusoidal_bow",
+    "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "imperfection_mm": 0.4,
+    "material_law": "linear_elastic",
+    "unload_status": "completed",
+    "phases": {
+      "loaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          -0.003951104,
+          5.614388e-07,
+          -1.76276
+        ],
+        "peak_resultant_mm": 1.7627644280570034,
+        "peak_normal_mm": -1.76276,
+        "peak_normal_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "force_residual_N": [
+          -1.200967672878e-11,
+          8.648287619219998e-13,
+          -1.386791591784231e-06
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              0.00011687973717226524,
+              1.6523283999047295e-06,
+              -0.1527449384897823
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              -0.0008912276307071825,
+              1.07429702990266e-06,
+              -0.9553805467206313
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              -0.003951104,
+              5.614388e-07,
+              -1.76276
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              2.9223274931242975e-05,
+              1.7808732064710335e-06,
+              -0.03838409996885302
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              -2.17307673951999e-06,
+              -1.5761533465377626e-07,
+              -0.000999396877705723
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              1.7923850079642315e-06,
+              -7.0549039527592455e-06,
+              -0.002880102065333754
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              3.73238226115951e-06,
+              8.679135001165797e-06,
+              -0.0028800857021169576
+            ]
+          }
+        ]
+      },
+      "unloaded": {
+        "peak_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "peak_vector_mm": [
+          -4.071428e-18,
+          4.093372e-18,
+          2.54639e-15
+        ],
+        "peak_resultant_mm": 2.546396544986717e-15,
+        "peak_normal_mm": 2.54639e-15,
+        "peak_normal_position_mm": [
+          260.0,
+          200.0,
+          0.0
+        ],
+        "force_residual_N": [
+          -1.8156554406650852e-13,
+          -6.278606365753998e-17,
+          -6.626658745984002e-16
+        ],
+        "force_balanced": true,
+        "pilot_points": [
+          {
+            "xy_mm": [
+              35,
+              200
+            ],
+            "u_mm": [
+              -2.794326882427397e-18,
+              3.664123545213521e-19,
+              1.897636522445443e-16
+            ]
+          },
+          {
+            "xy_mm": [
+              150,
+              200
+            ],
+            "u_mm": [
+              -4.827758792637933e-18,
+              2.2442036458739497e-18,
+              1.3341563225759894e-15
+            ]
+          },
+          {
+            "xy_mm": [
+              260,
+              200
+            ],
+            "u_mm": [
+              -4.071428e-18,
+              4.093372e-18,
+              2.54639e-15
+            ]
+          },
+          {
+            "xy_mm": [
+              10,
+              200
+            ],
+            "u_mm": [
+              -2.3922510016582542e-18,
+              7.11241124202589e-20,
+              4.660039236176205e-17
+            ]
+          },
+          {
+            "xy_mm": [
+              390,
+              200
+            ],
+            "u_mm": [
+              -1.3783445315962611e-18,
+              -1.4541945795123886e-20,
+              2.695658929785745e-19
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              10
+            ],
+            "u_mm": [
+              -8.731416715177594e-20,
+              3.3406809106075174e-19,
+              2.595722425668996e-18
+            ]
+          },
+          {
+            "xy_mm": [
+              200,
+              390
+            ],
+            "u_mm": [
+              -3.0188008940422373e-18,
+              -2.8869662339732046e-19,
+              2.609744533105278e-18
+            ]
+          }
+        ]
+      }
+    },
+    "artifacts_sha256": {
+      "flambement/panel.inp": "3cd6396b5d223011f3d8ceb926669117fffab5f7e60de983f5d3541ea1888a51",
+      "decharge/panel.inp": "f76e8d37c19cf7faf3d8c143a85dc514ea54a11f90dadd673465497df98ba1b7",
+      "decharge/calculix/panel.dat": "a572cd9bac7bc1ecd3a23a1051e97d4c90e8c5574f7c371b56d0b9061fb14841",
+      "decharge/calculix/panel.frd": "dd722abe601709ad51049d17b7c3bf8cb41d25c371d3717a9a1dcb08b74589ee",
+      "decharge/calculix/run.json": "8053acc868e18b4acb6c1aab610d255b4328ce5b351f5c33291d57825bfc1980"
+    }
+  }
+}
