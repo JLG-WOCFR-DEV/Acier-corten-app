@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, readFileSync, readdirSync, unlinkSync } from 'node:fs';
+import { mkdtempSync, realpathSync, rmSync, readFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,8 @@ const repository = fileURLToPath(new URL('../../', import.meta.url));
 const python = process.env.ACIER_CORTEN_BASE_PYTHON || repository + '.venv/bin/python';
 
 test('Effect decodes current contexts, persists correlated request IDs and refuses stale writes before execution', async () => {
-  const base = mkdtempSync(join(tmpdir(), 'acier-journal-effect-'));
+  // Canonical base: creation paths come back resolved, and macOS's tmpdir sits under /var -> private/var.
+  const base = realpathSync(mkdtempSync(join(tmpdir(), 'acier-journal-effect-')));
   let transport;
   try {
     const setup = [
@@ -44,7 +45,12 @@ test('Effect decodes current contexts, persists correlated request IDs and refus
         try {
           stdout = execFileSync(python, ['-I', '-m', 'oxypanel.desktop_worker'], {
             cwd: repository,
-            env: { ...process.env, XDG_DATA_HOME: join(base, 'owned-data') },
+            // The library follows XDG_DATA_HOME on Linux but HOME on macOS.
+            env: {
+              ...process.env,
+              XDG_DATA_HOME: join(base, 'owned-data'),
+              ...(process.platform === 'darwin' ? { HOME: join(base, 'owned-data') } : {}),
+            },
             input: JSON.stringify(input),
             stdio: ['pipe', 'pipe', 'pipe'],
           }).toString();

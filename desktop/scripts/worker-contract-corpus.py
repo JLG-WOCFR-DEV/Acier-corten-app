@@ -4,6 +4,7 @@ from copy import deepcopy
 import io
 import json
 import os
+import sys
 from pathlib import Path
 import tempfile
 import uuid
@@ -13,6 +14,9 @@ from oxypanel.desktop_worker import dispatch
 
 def capture_corpus(base):
     os.environ['XDG_DATA_HOME'] = str(base / 'data')
+    # drafts.library_root() reads XDG_DATA_HOME only on Linux: macOS derives it from HOME.
+    if sys.platform == 'darwin':
+        os.environ['HOME'] = str(base / 'data')
     records = []
 
     def call(operation, **fields):
@@ -307,5 +311,6 @@ def capture_corpus(base):
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(prefix='acier-contracts-') as temporary:
-        result = capture_corpus(Path(temporary))
+        # Canonical base: creation paths come back resolved, and macOS's TMPDIR sits under /var -> private/var.
+        result = capture_corpus(Path(temporary).resolve())
     print(json.dumps(result, ensure_ascii=False, allow_nan=False))
