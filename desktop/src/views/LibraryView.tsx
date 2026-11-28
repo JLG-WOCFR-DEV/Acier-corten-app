@@ -1,5 +1,7 @@
 import type { LibraryCollection } from '../motifLibraryQuery';
 import type { MotifOptions } from '../motifProperties';
+import type { ParametricParameters } from '../motifLibraryQuery';
+import ParametricMotifPanel from '../ParametricMotifPanel';
 import type { Draft } from '../LocalProjects';
 import { ActionIcon, IconButton } from '../ActionIcon';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
@@ -44,6 +46,7 @@ const families: Record<Motif['family'], string> = {
 };
 const collections: [LibraryCollection, string][] = [
   ['atelier', 'Atelier'],
+  ['parametric', 'Motifs paramétriques'],
   ['examples', 'Historiques'],
 ];
 
@@ -51,6 +54,7 @@ export default function LibraryView({
   native,
   busy,
   onPick,
+  onParametricPreview,
   onImport,
   onPrompt,
   onClose,
@@ -72,7 +76,9 @@ export default function LibraryView({
   onSessionChange?: (session: LibrarySession) => void;
   native: boolean;
   busy: boolean;
-  onPick: (id: string, options: MotifOptions) => void;
+  onPick: (id: string, options: MotifOptions, parameters?: ParametricParameters) => void;
+  /** Read-only worker call for the parametric preview; absent outside the installed application. */
+  onParametricPreview?: (payload: Record<string, any>) => Promise<Record<string, any>>;
   onImport: () => void;
   onPrompt?: () => void;
   onClose?: () => void;
@@ -212,6 +218,19 @@ export default function LibraryView({
           <ActionIcon name="import" />
           <span>
             Importer un fichier<small>{native ? 'SVG, DXF ou image' : 'Dans l’application installée'}</small>
+          </span>
+        </button>
+        <button
+          onClick={() => {
+            revise({ collection: 'parametric', family: 'all', panels: 'all', name: '' });
+            search.current?.scrollIntoView({ block: 'nearest' });
+          }}
+          aria-label="Régler un motif paramétrique"
+          aria-pressed={query.collection === 'parametric'}
+        >
+          <ActionIcon name="library" />
+          <span>
+            Motif paramétrique<small>Treillis, nid d’abeille, moucharabieh</small>
           </span>
         </button>
         {onPrompt && (
@@ -384,6 +403,13 @@ export default function LibraryView({
           prêts à fabriquer.
         </p>
       )}
+      {query.collection === 'parametric' && (
+        <p className="library-notice">
+          Motifs réglables : choisissez la maille, le pont et la marge. Les bornes suivent les seuils de découpe à
+          l’épaisseur choisie, si bien que le panneau créé est conforme dès le départ ; un réglage hors bornes est
+          refusé, jamais corrigé en silence.
+        </p>
+      )}
       {query.collection === 'examples' && (
         <p className="library-notice">Exemples historiques, à part de la collection atelier.</p>
       )}
@@ -415,18 +441,25 @@ export default function LibraryView({
                   <span>
                     {row.panelWidthMm} × {row.panelHeightMm} mm{row.panels > 1 ? ' / panneau' : ''}
                   </span>
-                  {row.reference && (
+                  {row.parametric && <span className="motif-properties">Dimensions, maille et pont réglables</span>}
+                  {row.reference && !row.parametric && (
                     <span className="motif-properties">
                       {valid ? `${mass(row)} estimés${row.panels > 1 ? ' au total' : ''}` : 'Masse à recalculer'}
                     </span>
                   )}
-                  <button
-                    data-action="use"
-                    disabled={busy || (native && !valid)}
-                    onClick={() => (native ? onPick(row.id, options) : selectMotif(row))}
-                  >
-                    {useAction.label} <ActionIcon name={native ? 'create' : 'next'} />
-                  </button>
+                  {row.parametric ? (
+                    <button data-action="adjust" onClick={() => selectMotif(row)}>
+                      Régler ce motif <ActionIcon name="next" />
+                    </button>
+                  ) : (
+                    <button
+                      data-action="use"
+                      disabled={busy || (native && !valid)}
+                      onClick={() => (native ? onPick(row.id, options) : selectMotif(row))}
+                    >
+                      {useAction.label} <ActionIcon name={native ? 'create' : 'next'} />
+                    </button>
+                  )}
                 </div>
               </article>
             </li>
@@ -440,41 +473,62 @@ export default function LibraryView({
               </h2>
               <IconButton onClick={closeDetail} label="Fermer l’aperçu" icon="close" />
             </div>
-            {picture(shown, true)}
-            <dl>
-              <dt>Dimensions</dt>
-              <dd>
-                {shown.panelWidthMm} × {shown.panelHeightMm} mm
-              </dd>
-              <dt>Panneaux</dt>
-              <dd>{shown.panels}</dd>
-              {shown.mounting && (
-                <>
-                  <dt>Pose</dt>
-                  <dd>
-                    Planté au sol, pique de {shown.mounting.embedmentMm} mm ; référence à{' '}
-                    {fmt(shown.reference?.thicknessMm ?? 0)} mm
-                  </dd>
-                </>
-              )}
-              {shown.reference && (
-                <>
-                  <dt>Ajourage</dt>
-                  <dd>{fmt(shown.reference.openAreaPercent)} %</dd>
-                  <dt>Masse</dt>
-                  <dd>{mass(shown)}</dd>
-                  <dt>Épaisseur</dt>
-                  <dd>{valid ? parameter(thickness) : '—'} mm</dd>
-                  <dt>Densité</dt>
-                  <dd>{valid ? parameter(density) : '—'} kg/m³</dd>
-                </>
-              )}
-            </dl>
+            {shown.parametric ? (
+              <ParametricMotifPanel
+                key={shown.id}
+                motif={shown as Motif & { parametric: NonNullable<Motif['parametric']> }}
+                options={options}
+                optionsValid={valid}
+                busy={busy}
+                preview={native ? onParametricPreview : undefined}
+                onCreate={(parameters) => onPick(shown.id, options, parameters)}
+              />
+            ) : (
+              picture(shown, true)
+            )}
+            {!shown.parametric && (
+              <dl>
+                <dt>Dimensions</dt>
+                <dd>
+                  {shown.panelWidthMm} × {shown.panelHeightMm} mm
+                </dd>
+                <dt>Panneaux</dt>
+                <dd>{shown.panels}</dd>
+                {shown.mounting && (
+                  <>
+                    <dt>Pose</dt>
+                    <dd>
+                      Planté au sol, pique de {shown.mounting.embedmentMm} mm ; référence à{' '}
+                      {fmt(shown.reference?.thicknessMm ?? 0)} mm
+                    </dd>
+                  </>
+                )}
+                {shown.reference && (
+                  <>
+                    <dt>Ajourage</dt>
+                    <dd>{fmt(shown.reference.openAreaPercent)} %</dd>
+                    <dt>Masse</dt>
+                    <dd>{mass(shown)}</dd>
+                    <dt>Épaisseur</dt>
+                    <dd>{valid ? parameter(thickness) : '—'} mm</dd>
+                    <dt>Densité</dt>
+                    <dd>{valid ? parameter(density) : '—'} kg/m³</dd>
+                  </>
+                )}
+              </dl>
+            )}
             <div className="detail-scroll">
               <p>{shown.summary}</p>
               <details>
                 <summary>Détails du motif</summary>
-                {shown.reference && (
+                {shown.parametric && (
+                  <p className="detail-note">
+                    Motif généré : la vignette montre les réglages par défaut à 900 × 1 800 × 3 mm. Le projet est généré
+                    de nouveau à vos réglages et à l’épaisseur choisie, puis s’analyse comme tout motif de la
+                    bibliothèque. La découpe reste à confirmer avec l’atelier.
+                  </p>
+                )}
+                {shown.reference && !shown.parametric && (
                   <p className="detail-note">
                     Masse estimée par surface de métal × épaisseur × densité, hors cadre et fixations. La surface et
                     l’ajourage proviennent de la géométrie de référence aux dimensions indiquées ; ils sont à recalculer
@@ -492,7 +546,7 @@ export default function LibraryView({
                 </p>
               </details>
             </div>
-            {native ? (
+            {shown.parametric ? null : native ? (
               <button
                 className="primary"
                 data-action="use"

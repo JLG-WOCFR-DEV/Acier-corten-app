@@ -488,7 +488,8 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
           onSessionChange={setLibrarySession}
           native={native}
           busy={busy}
-          onPick={(id, options) => void actions.startMotif(id, options)}
+          onPick={(id, options, parameters) => void actions.startMotif(id, options, parameters)}
+          onParametricPreview={native ? background : undefined}
           onImport={() => void actions.create()}
           onPrompt={() => runCommand('cutting-prompt')}
           onClose={data ? () => setMotifsOpen(false) : undefined}
