@@ -109,7 +109,9 @@ def test_a_confirmed_profile_drops_the_qualifier_on_the_cutting_line():
 
 def test_the_provisional_long_bridge_rule_qualifies_a_confirmed_cutting_line():
     # Bilan du 28/10, B1: with or without a LONG_BRIDGE finding, the line keeps its weakest rule.
-    rules = analysis_rules(DEMO, workshop=complete_v4())
+    profile = complete_v4()
+    profile["rules"]["cut_density"]["measurement"]["domain"] = dict(grade="S355J2W",thickness_mm=3,process="laser_fibre",window_mm=150)
+    rules = analysis_rules(DEMO, workshop=profile, material=Material(grade="S355J2W"))
     solid = lines(analyze(PLATE, DEMO, rules)["verdict"])["cutting"]
     assert (solid["status"], solid["source"]) == ("ok", "default")
     assert solid["status_label"] == "Découpable" + verdict.QUALIFIER
@@ -126,7 +128,9 @@ def test_the_provisional_long_bridge_rule_qualifies_a_confirmed_cutting_line():
 
 def test_the_provisional_open_area_mark_qualifies_a_confirmed_flatness_line():
     # Bilan du 28/10, B1: the 50 % mark is provisional whether or not the panel exceeds it.
-    rules = analysis_rules(DEMO, workshop=complete_v4())
+    profile = complete_v4()
+    profile["rules"]["cut_density"]["measurement"]["domain"] = dict(grade="S355J2W",thickness_mm=3,process="laser_fibre",window_mm=150)
+    rules = analysis_rules(DEMO, workshop=profile, material=Material(grade="S355J2W"))
     solid = lines(analyze(PLATE, DEMO, rules)["verdict"])["flatness"]
     assert (solid["status"], solid["source"]) == ("ok", "default")
     assert solid["status_label"] == "Conforme" + verdict.QUALIFIER
@@ -165,8 +169,8 @@ def test_declared_but_unconfirmed_values_stay_qualified():
 @pytest.mark.parametrize(("density_limit", "status"), [(45, "ok"), (1, "review")])
 def test_flatness_cites_the_confirmation_of_the_applied_workshop_threshold(profile_status, source, density_limit, status):
     profile = complete_v4(profile_status)
-    profile["rules"]["cut_density"]["measurement"]["value"] = density_limit
-    rules = analysis_rules(DEMO, workshop=profile)
+    profile["rules"]["cut_density"]["measurement"].update(value=density_limit, domain=dict(grade="S355J2W",thickness_mm=3,process="laser_fibre",window_mm=150))
+    rules = analysis_rules(DEMO, workshop=profile, material=Material(grade="S355J2W"))
     row = lines(analyze(PLATE, DEMO, rules)["verdict"])["flatness"]
     assert row["status"] == status
     assert f"m/m² ({verdict.CITED[source]})" in row["detail"]

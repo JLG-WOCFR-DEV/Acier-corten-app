@@ -32,6 +32,18 @@ def check_border(geometry, settings, border):
                     required_border_mm=border, missing_metal_mm2=missing)]
 
 
+def check_protected_zones(geometry, spec):
+    findings = []
+    for zone in spec.get("protected_zones", []):
+        x, y, width, height = zone
+        missing = box(x, y, x+width, y+height).difference(geometry)
+        if missing.area > 1e-6:
+            point = missing.representative_point()
+            findings.append(finding("PROTECTED_ZONE_CUT", "error", "Une zone de métal réservée est entamée.",
+                                    (point.x, point.y), required_zone_mm=zone, missing_metal_mm2=missing.area))
+    return findings
+
+
 def load_project_brief(root):
     brief_path = projects.local_file(root, 'cutting-brief.json')
     if not brief_path.exists():
@@ -48,6 +60,12 @@ def load_project_brief(root):
     description=brief.get('description','')
     if not isinstance(description,str) or len(description)>2000:
         raise InputError('Description du brief illisible ; fichier conservé.')
+    if "image_mask" in brief:
+        mask = brief["image_mask"]
+        if (not isinstance(mask, dict) or type(mask.get("target_percent")) not in (float, int)
+                or not 0 < mask["target_percent"] < 100 or type(mask.get("tolerance_points")) not in (float, int)
+                or not 0 < mask["tolerance_points"] <= 25):
+            raise InputError("Cible du masque PNG illisible ; fichier conservé.")
     return brief
 
 
@@ -57,7 +75,15 @@ def brief_findings(geometry, settings, brief):
                 [('panel_width_mm','width_mm'),('panel_height_mm','height_mm'),
                  ('thickness_mm','thickness_mm'),('ligament_alert_mm','bridge_mm'),
                  ('hole_alert_mm','hole_mm'),('tolerance_mm','tolerance_mm')]) or settings.panels!=1
-    findings=check_border(geometry,settings,spec['border_mm'])
+    findings=check_border(geometry,settings,spec['border_mm']) + check_protected_zones(geometry,spec)
+    if "image_mask" in brief:
+        mask = brief["image_mask"]
+        percent = 100 * geometry.area / (settings.panel_width_mm * settings.panel_height_mm)
+        target, tolerance = mask["target_percent"], mask["tolerance_points"]
+        if abs(percent - target) > tolerance + 1e-8:
+            findings.append(finding("MASK_OCCLUSION", "warning",
+                f"Le métal occupe {percent:.1f} % du panneau pour une cible de {target:g} ± {tolerance:g} points.",
+                metal_percent=percent, target_percent=target, tolerance_points=tolerance))
     if changed:
         findings.append(finding('BRIEF_SETTINGS_CHANGED','warning',
             'Les réglages diffèrent du brief ChatGPT enregistré. Actualisez le brief et faites revoir ces valeurs par l’atelier.'))
@@ -69,9 +95,25 @@ def project_rules(root, settings):
     with the project material and site that the stiffness indicators use and cite."""
     from . import workshop_profile
     brief=load_project_brief(root)
-    return analysis_rules(settings, workshop=workshop_profile.load(root)['profile'],
+    profile = workshop_profile.load(root)['profile']
+    rules = analysis_rules(settings, workshop=profile,
                           brief=brief['spec'] if brief else None, material=projects.project_material(root),
                           site=projects.project_site(root))
+    if brief and "image_mask" in brief:
+        project = projects.load(root)[1]
+        placement = brief["image_mask"].get("placement")
+        scale = placement.get("scale_mm_per_px") if isinstance(placement, dict) else None
+        if (project["source"]["sha256"] == brief.get("source_sha256")
+                and isinstance(scale, list) and len(scale) == 2
+                and all(type(v) in (int, float) and math.isfinite(v) and v > 0 for v in scale)
+                and settings.width_mm == brief["spec"]["width_mm"]
+                and settings.panel_height_mm == brief["spec"]["height_mm"]):
+            rules["source_mm_per_pixel"] = max(scale)
+    if profile.get("stock"):
+        rules["stock_geometry"] = workshop_profile.stock_bindings(projects.load(root)[1])
+    if brief and brief.get('workshop_sha256') and brief['workshop_sha256'] not in (workshop_profile.digest(profile), workshop_profile.brief_signature(profile)):
+        rules['brief_profile_changed'] = True
+    return rules
 
 
 def analyze_project_geometry(root, geometry, settings):
@@ -79,8 +121,12 @@ def analyze_project_geometry(root, geometry, settings):
     result=analyze(geometry,settings,project_rules(root,settings))
     brief=load_project_brief(root)
     if brief:
+        if result["rules"].get("brief_profile_changed"):
+            result["findings"].append(finding("BRIEF_SETTINGS_CHANGED","warning","Le profil atelier a changé depuis le brief. Revoir la référence et les règles de découpe."))
         result['findings'].extend(brief_findings(geometry,settings,brief))
-        if result['geometry_status']!='rejected' and result['findings']:
+        if any(f['severity']=='error' for f in result['findings']):
+            result['geometry_status']='rejected'
+        elif result['findings']:
             result['geometry_status']='review_required'
         verdict.attach(result, (settings.panel_width_mm, settings.panel_height_mm))
     return result
@@ -100,8 +146,12 @@ def apply_project_brief(root, folder, project):
                               'process': spec['process'], 'border_mm': spec['border_mm']}
     for panel in report['panels']:
         geometry = wkt.loads((folder/f'panel-{panel["index"]:02d}.wkt').read_text())
+        if panel.get('rules', {}).get('brief_profile_changed'):
+            panel['findings'].append(finding('BRIEF_SETTINGS_CHANGED', 'warning', 'Le profil atelier a changé depuis le brief. Revoir la référence et les règles de découpe.'))
         panel['findings'].extend(brief_findings(geometry, settings, brief))
-        if panel['geometry_status'] != 'rejected' and panel['findings']:
+        if any(f['severity']=='error' for f in panel['findings']):
+            panel['geometry_status']='rejected'
+        elif panel['findings']:
             panel['geometry_status'] = 'review_required'
         verdict.attach(panel, (settings.panel_width_mm, settings.panel_height_mm))
     report['verdict'] = verdict.combine([panel['verdict'] for panel in report['panels']])
@@ -110,8 +160,10 @@ def apply_project_brief(root, folder, project):
 
 
 def validate_spec(spec):
-    if not isinstance(spec, dict) or set(spec) != SPEC_KEYS:
+    if not isinstance(spec, dict) or set(spec) - {"stock_reference","protected_zones"} != SPEC_KEYS:
         raise InputError('Paramètres de découpe incomplets ou inconnus.')
+    if "stock_reference" in spec and (not isinstance(spec["stock_reference"], str) or not 0 < len(spec["stock_reference"]) <= 120):
+        raise InputError("Référence de tôle incompatible.")
     for key in SPEC_KEYS - {'process', 'material', 'supplier'}:
         value = spec[key]
         if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
@@ -124,6 +176,13 @@ def validate_spec(spec):
         raise InputError('Atelier : texte requis, au plus 120 caractères.')
     if max(spec['border_mm'], spec['bridge_mm'], spec['hole_mm']) * 2 >= min(spec['width_mm'], spec['height_mm']):
         raise InputError('Les ponts, ouvertures et bordures doivent laisser de la place au motif.')
+    zones = spec.get("protected_zones", [])
+    if not isinstance(zones, list) or len(zones)>16:
+        raise InputError("Le brief accepte jusqu’à 16 rectangles de métal réservés.")
+    for zone in zones:
+        if (not isinstance(zone,list) or len(zone)!=4 or any(type(v) not in (int,float) or not math.isfinite(v) for v in zone)
+                or min(zone[:2])<0 or min(zone[2:])<=0 or zone[0]+zone[2]>spec["width_mm"] or zone[1]+zone[3]>spec["height_mm"]):
+            raise InputError("Rectangle réservé hors panneau ou illisible.")
     settings = Settings(panel_width_mm=spec['width_mm'], panel_height_mm=spec['height_mm'],
                         thickness_mm=spec['thickness_mm'], ligament_alert_mm=spec['bridge_mm'],
                         hole_alert_mm=spec['hole_mm'], tolerance_mm=spec['tolerance_mm'],
@@ -142,7 +201,10 @@ def svg_text(value):
     return fenced.group(1) if fenced else value
 
 
-def check_svg(value, spec):
+def check_svg(value, spec, workshop=None, *, source_mm_per_pixel=None):
+    from .workshop_profile import new_order, validate
+    if workshop is not None:
+        workshop = new_order(validate(workshop))
     settings = validate_spec(spec)
     value = svg_text(value)
     try:
@@ -158,8 +220,12 @@ def check_svg(value, spec):
             source = Path(temporary) / 'motif.svg'
             source.write_text(value, encoding='utf-8')
             geometry = read_svg(source, settings.width_mm, settings.panel_height_mm, settings.tolerance_mm)
-            result = analyze(geometry, settings, analysis_rules(settings, brief=spec))
+            rules = analysis_rules(settings, workshop=workshop, brief=spec)
+            if source_mm_per_pixel is not None:
+                rules["source_mm_per_pixel"] = source_mm_per_pixel
+            result = analyze(geometry, settings, rules)
             result['findings'].extend(check_border(geometry, settings, spec['border_mm']))
+            result['findings'].extend(check_protected_zones(geometry, spec))
             result['geometry_status'] = ('rejected' if any(f['severity']=='error' for f in result['findings'])
                                          else 'review_required' if result['findings'] else 'checked_in_supported_scope')
             verdict.attach(result, (settings.panel_width_mm, settings.panel_height_mm))
@@ -174,19 +240,129 @@ def check_svg(value, spec):
         raise InputError(f'SVG illisible ou non pris en charge : {error}') from error
 
 
-def create_svg_draft(value, spec, prompt, *, root=None, repair_disconnected=False, description=''):
+def _attach_workshop(sidecars, project, brief, spec, workshop):
+    if workshop is not None:
+        from .workshop_profile import FILENAME, validate
+        from .mechanical_case import Material
+        from .workshop_profile import new_order, brief_signature
+        sidecars[FILENAME] = new_order(validate(workshop))
+        brief['workshop_sha256'] = brief_signature(sidecars[FILENAME])
+        if any(row['grade'] == spec['material'] for row in workshop.get('stock', [])):
+            from .mechanical_case import grade_yield, STEEL_GRADES
+            grade = spec['material']
+            properties = grade_yield(grade, spec['thickness_mm']) if grade in STEEL_GRADES else None
+            project['mechanical']['material'] = Material(name=grade, **(properties or {"grade": grade})).to_dict()
+
+
+def create_mask_project(folder, source, mask):
+    """Import the original raster and bind subsequent panel checks to its image brief."""
+    from .raster import image_metadata
+
+    if not isinstance(mask, dict):
+        raise InputError("Brief du masque PNG illisible.")
+    spec = mask.get("spec")
+    settings = validate_spec(spec)
+    prompt, description = mask.get("prompt"), mask.get("description")
+    target, tolerance = mask.get("target"), mask.get("tolerance")
+    if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 16000:
+        raise InputError("Prompt du masque PNG illisible.")
+    if not isinstance(description, str) or not description.strip() or len(description) > 2000:
+        raise InputError("Description du masque PNG illisible.")
+    if (type(target) not in (float, int) or not 0 < target < 100 or
+            type(tolerance) not in (float, int) or not 0 < tolerance <= 25):
+        raise InputError("Cible ou tolérance d’occultation invalide.")
+    source = Path(source)
+    if source.suffix.lower() != ".png":
+        raise InputError("Choisissez le masque PNG.")
+    with source.open("rb") as stream:
+        if stream.read(8) != b"\x89PNG\r\n\x1a\n":
+            raise InputError("Le fichier choisi doit être un PNG.")
+    pixels = image_metadata(source)
+    w, h = pixels["width"], pixels["height"]
+    aspect = spec["width_mm"] / spec["height_mm"]
+    if abs(w - h * aspect) > max(1, aspect):
+        raise InputError(f"Le PNG mesure {w} × {h} pixels. Recadrez-le au cadre noir aux proportions "
+                         f"{spec['width_mm']} × {spec['height_mm']} mm pour conserver le dessin entier.")
+    workshop = mask.get("workshop")
+    if workshop is not None:
+        from .workshop_profile import validate
+        workshop = validate(workshop)
+    from .conformance import binarize, conform_trace, fit, vectorize_mask
+    repair = mask.get("local_attachments", False)
+    if type(repair) is not bool:
+        raise InputError("Option de raccords locaux invalide.")
+    from .raster import normalized_image
+    with TemporaryDirectory(prefix="acier-masque-") as scratch:
+        work = Path(scratch)
+        # Pin the same bytes for tracing, the archived original and the creation receipt.
+        import shutil
+        archive = work / "original" / source.name
+        archive.parent.mkdir()
+        shutil.copyfile(source, archive)
+        if image_metadata(archive) != pixels:
+            raise InputError("Le PNG a changé pendant la lecture. Rouvrez le fichier.")
+        raster = archive
+        if pixels["orientation"] != 1:
+            raster = work / "oriented.png"
+            with normalized_image(archive) as picture:
+                picture.save(raster)
+        mw, mh, threshold, _ = binarize(raster, work / "mask.png")
+        geometry, _, _, tracing = vectorize_mask(work / "mask.png", work)
+        placed, placement = fit(geometry, mw, mh, spec)
+        vector = work / "masque.svg"
+        write_svg(vector, placed, settings.panel_width_mm, settings.panel_height_mm)
+        if repair:
+            _, repair_svg, _, repair_report = conform_trace(
+                placed, spec, max(placement["scale_mm_per_px"]), workshop, preserve_details=True)
+            repair = not repair_report.get("photo_review_required", False)
+        projects.new_project(folder, archive, asdict(settings), source_provenance={
+            "kind": "generated_manual", "reference": "Masque PNG importé avec le brief image", "provider_connected": False})
+        root, project = projects.load(folder)
+        destination = root / "sources" / "masque.svg"
+        destination.write_bytes(vector.read_bytes())
+    original = project["source"]
+    vector_source = {"path": "sources/masque.svg", "original_name": original["original_name"],
+                     "sha256": file_digest(destination)}
+    versions = [original, vector_source]
+    if repair:
+        repaired = root / "sources" / "masque-raccorde.svg"
+        repaired.write_text(repair_svg, encoding="utf8")
+        versions.append({**vector_source, "path": "sources/masque-raccorde.svg", "sha256": file_digest(repaired)})
+    vector_source = versions[-1]
+    project.update(source_versions=versions, source_cursor=len(versions)-1, source=vector_source)
+    brief = {"schema_version": 1, "kind": "CuttingBrief", "spec": spec, "prompt": prompt, "description": description,
+             "source_sha256": vector_source["sha256"], "image_mask": {
+                 "target_percent": target, "tolerance_points": tolerance, "black_is_metal": True,
+                 "original_sha256": original["sha256"], "pixels": [w, h], "traced_pixels": [mw, mh],
+                 "local_attachments": repair, "local_attachments_requested": mask.get("local_attachments", False),
+                 "threshold": threshold, "vectorization": tracing, "placement": placement}}
+    sidecars = {"cutting-brief.json": brief}
+    _attach_workshop(sidecars, project, brief, spec, workshop)
+    projects.save(root, project, sidecars=sidecars)
+    return projects.snapshot(root)
+
+
+def create_svg_draft(value, spec, prompt, *, root=None, repair_disconnected=False, description='', workshop=None, generation=None):
     # Recheck at publication; a previous frontend result is never trusted.
-    checked = check_svg(value, spec)
+    checked = check_svg(value, spec, workshop)
     if type(repair_disconnected) is not bool:
         raise InputError('repair_disconnected : booléen requis.')
     errors = [f['code'] for f in checked['findings'] if f['severity'] == 'error']
     repairable = bool(errors) and all(code == 'DISCONNECTED_METAL' for code in errors)
     if checked['geometry_status'] == 'rejected' and not (repair_disconnected and repairable):
+        if "PROTECTED_ZONE_CUT" in errors:
+            raise InputError("Une zone de métal réservée est entamée. Corrigez le dessin avant de créer le projet.")
         raise InputError('Métal vide ou détaché : corrigez le SVG avant de créer le projet.')
     if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 100_000:
         raise InputError('Prompt de conception requis, au plus 100 000 caractères.')
     if not isinstance(description,str) or len(description)>2000:
         raise InputError('Description du motif : 2 000 caractères maximum.')
+    origin = {"kind":"generated_manual", "reference":"ChatGPT copier-coller", "provider_connected":False}
+    if generation is not None:
+        from .local_generation import validate_archive
+        validate_archive(generation, value)
+        row = generation["candidates"][generation["selected"]]
+        origin = {"kind":"generated_local", "reference":(row["model"] + (" · dessin retouché" if generation.get("edited") else ""))[:160], "provider_connected":True}
     root = Path(root) if root is not None else drafts.library_root()
     staging = None
     try:
@@ -195,17 +371,19 @@ def create_svg_draft(value, spec, prompt, *, root=None, repair_disconnected=Fals
         managed = prepared_target('create_generated_svg_draft')
         staging = managed or Path(mkdtemp(prefix='.creating-chatgpt-', dir=root))
         with TemporaryDirectory(prefix='acier-svg-source-') as temporary:
-            source = Path(temporary) / 'motif-chatgpt.svg'
+            source = Path(temporary) / ("motif-ia-locale.svg" if generation else "motif-chatgpt.svg")
             source.write_text(svg_text(value), encoding='utf-8')
             projects.new_project(staging, source, checked['settings'],
-                                 source_provenance={'kind':'generated_manual','reference':'ChatGPT copier-coller',
-                                                    'provider_connected':False})
+                                 source_provenance=origin)
         brief = {'schema_version': 1, 'kind': 'CuttingBrief',
                    'prompt': prompt, 'description':description,'spec': spec, 'source_sha256': checked['source_sha256'],
                    'opened_for_bridge_repair': repair_disconnected and repairable,
+                   **({'generation': generation} if generation else {}),
                    'preflight': {key: checked[key] for key in ('geometry_status', 'manufacturing_status', 'findings')}}
         _, project = projects.load(staging)
-        projects.save(staging, project, sidecars={'cutting-brief.json': brief})
+        sidecars = {'cutting-brief.json': brief}
+        _attach_workshop(sidecars, project, brief, spec, workshop)
+        projects.save(staging, project, sidecars=sidecars)
         projects.analyze_project(staging)
         if managed is not None:
             return projects.snapshot(staging)
@@ -235,6 +413,16 @@ def resume_workflow(root):
         spec={**brief['spec'],**{value:settings[key] for key,value in
             [('panel_width_mm','width_mm'),('panel_height_mm','height_mm'),('thickness_mm','thickness_mm'),
              ('ligament_alert_mm','bridge_mm'),('hole_alert_mm','hole_mm'),('tolerance_mm','tolerance_mm')]}}
-        return {'svg':(folder/'panel-01.svg').read_text(),'spec':spec,'description':brief.get('description',''),
+        drawing = (folder/"panel-01.svg").read_text()
+        if brief.get("generation") and project["source"]["sha256"] == brief["source_sha256"]:
+            from shapely import wkt
+            original = projects.local_file(root, project["source"]["path"])
+            if original.suffix == ".svg" and file_digest(original) == brief["source_sha256"]:
+                if (spec["width_mm"],spec["height_mm"]) == (brief["spec"]["width_mm"],brief["spec"]["height_mm"]):
+                    metal = read_svg(original,spec["width_mm"],spec["height_mm"],spec["tolerance_mm"])
+                    if metal.equals(wkt.loads((folder/"panel-01.wkt").read_text())):
+                        drawing = original.read_text()
+        return {**({'generation': brief['generation']} if 'generation' in brief else {}),
+                'svg':drawing,'spec':spec,'description':brief.get('description',''),
                 'saved_prompt':brief['prompt'],'revision':revision['id'],
                 'settings_changed':spec!=brief['spec'],'source_changed':project['source']['sha256']!=brief['source_sha256']}

@@ -250,3 +250,31 @@ def test_attachment_paths_must_be_relative_and_portable(analyzed, path):
     analyzed[3][path] = b"bad"
     with pytest.raises(InputError, match="non portable"):
         quotation.build(*analyzed)
+
+
+def test_selected_stock_row_reaches_the_quotation_and_pdf(analyzed,tmp_path):
+    report,profile,pieces,attachments = analyzed
+    row = dict(reference="Stock pilote 3",grade="S235J2W",thickness_mm=3,tolerance_mm=.15,width_mm=1250,height_mm=2500,
+               process="laser_fibre",availability="quote",source="Devis fictif P3",date="2026-01-01")
+    profile.update(schema_version=5,stock=[row])
+    for panel in report["panels"]:
+        panel["rules"].update(stock_revision=profile["revision"],stock_reference=row["reference"],stock_options=[row])
+    sheet = quotation.build(report,profile,pieces,attachments)
+    assert sheet["material_grade"]["value"] == "S235J2W"
+    assert all(panel["reference"] == "Stock pilote 3" for panel in sheet["stock"])
+    assert sheet["material_grade"]["source"] == "Devis fictif P3"
+    text = pdf_text(quotation.documents(*analyzed)[quotation.PDF_NAME], tmp_path)
+    assert "Stock pilote 3" in text and "sur devis" in text
+
+
+def test_horizontal_stiffeners_appear_in_quotation_json_and_pdf(analyzed, tmp_path):
+    report, profile, pieces, attachments = analyzed
+    stiff = {"count": 2, "profile": "Tube carré 40 × 40 × 3 mm"}
+    for panel in report["panels"]:
+        panel["metrics"]["flatness"]["horizontal_stiffeners"] = dict(stiff)
+    sheet = quotation.build(report, profile, pieces, attachments)
+    assert sheet["horizontal_stiffeners"]["count"] == 2
+    assert sheet["horizontal_stiffeners"]["profile"] == "Tube carré 40 × 40 × 3 mm"
+    assert sheet["horizontal_stiffeners"]["status"] == "provisional"
+    text = pdf_text(quotation.documents(report, profile, pieces, attachments)[quotation.PDF_NAME], tmp_path)
+    assert "2 traverses horizontales" in text and "Tube carré 40" in text

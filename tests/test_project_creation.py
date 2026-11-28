@@ -268,3 +268,25 @@ def test_creation_receipts_do_not_appear_as_incomplete_projects_in_the_library(c
     listed = list_drafts(root=destination(creation_request).parent)
     assert [row['path'] for row in listed['drafts']]==[snapshot['path']]
     assert listed['drafts'][0]['state']=='ready'
+
+
+def test_image_brief_creation_replays_against_the_original_png(tmp_path):
+    from PIL import Image, ImageDraw
+    from oxypanel import cutting_workflow
+    from oxypanel.conformance import default_spec
+    from oxypanel.mechanical_case import file_digest
+
+    source = tmp_path / "masque.png"
+    image = Image.new("L", (200, 200), color=0)
+    ImageDraw.Draw(image).rectangle((40, 40, 160, 160), fill=255)
+    image.save(source)
+    root = tmp_path / "projet"
+    mask = dict(spec=default_spec(), description="Cadre", prompt="Masque noir.", target=60, tolerance=5)
+    request = dict(operation="new_project", path=str(root), source=str(source), image_brief=mask)
+    first, _ = call(request)
+    assert first.returncode == 0, first.stdout
+    replay, _ = call(request)
+    assert replay.returncode == 0, replay.stdout
+    brief = cutting_workflow.load_project_brief(root)
+    assert brief["image_mask"]["original_sha256"] == file_digest(source)
+    assert brief["source_sha256"] == file_digest(root / "sources/masque.svg")

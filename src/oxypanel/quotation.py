@@ -175,6 +175,24 @@ def _attachments(files):
     return result
 
 
+def _published(workshop):
+    """Capacités du site d'Oxymax jointes à la demande : bornes publiées, puis ce qu'il reste à confirmer."""
+    from . import oxymax_public
+
+    if not oxymax_public.applies(workshop):
+        return None
+    data = oxymax_public.load()
+    return {
+        "verified": data["verified"],
+        "status": "published_not_confirmed",
+        "sources": [row["url"] for row in data["sources"].values()],
+        "laser_tables_mm": [[t["width_mm"], t["height_mm"]] for t in data["laser"]["tables_mm"]],
+        "steel_thickness_mm": [data["laser"]["thickness_minimum_mm"], data["laser"]["thickness_maximum_mm"]["steel"]],
+        "published_grades": data["grades"]["published"],
+        "to_confirm": data["not_published"],
+    }
+
+
 def build(report, profile, pieces, attachments, *, requester=None):
     """Build JSON data without reading a live project, OS account or filesystem path.
 
@@ -189,6 +207,9 @@ def build(report, profile, pieces, attachments, *, requester=None):
     formats = (measurements["sheet_formats"] or {}).get("formats", [])
     finish = (measurements["finish"] or {}).get("finish")
     finish = {"raw": "brut", "pre_weathered": "pré-patiné"}.get(finish)
+    if profile["schema_version"] == 5 and any(p.get("rules", {}).get("stock_revision") != profile["revision"]
+                                              for p in report["panels"]):
+        raise InputError("Références de tôle modifiées. Réanalyser le projet avant le devis.", code="review_context")
     panels = []
     for piece in pieces:
         panel = next(p for p in report["panels"] if p["index"] == piece["panel"])
@@ -208,13 +229,40 @@ def build(report, profile, pieces, attachments, *, requester=None):
                 "verdict": _qualified(panel["verdict"]),
             }
         )
+    material_grade = _declaration(profile, "material")
+    if profile["schema_version"] == 5:
+        selected = [o for p in report["panels"] for o in p["rules"].get("stock_options", [])
+                    if o["reference"] == p["rules"].get("stock_reference")]
+        if selected and len({(r["grade"], r["source"], r["date"]) for r in selected}) == 1:
+            row = selected[0]
+            material_grade = {"value":row["grade"], "source":_text(row["source"]), "date":row["date"],
+                              "status":"confirmed" if all(r["availability"] == "confirmed" for r in selected) else "provisional"}
+    stiffeners = next(
+        (
+            p.get("metrics", {}).get("flatness", {}).get("horizontal_stiffeners")
+            for p in report["panels"]
+            if p.get("metrics", {}).get("flatness", {}).get("horizontal_stiffeners")
+        ),
+        None,
+    )
     return {
         "schema_version": 1,
         "kind": "OxymaxQuotationRequest",
         "authorizes_export": False,
+        **({"stock_revision": profile["revision"], "stock": [
+            {"panel": p["index"], "reference": p.get("rules", {}).get("stock_reference"), "options": p.get("rules", {}).get("stock_options", [])}
+            for p in report["panels"]]} if profile["schema_version"] == 5 else {}),
+        **({
+            "horizontal_stiffeners": {
+                "count": stiffeners["count"],
+                "profile": _text(stiffeners["profile"]),
+                "status": "provisional",
+                "note": "Liaison panneau/traverse sans jeu supposée ; profil, fixation et fabrication à confirmer par l'atelier ou une étude.",
+            }
+        } if stiffeners else {}),
         "requester": _text(requester),
         "workshop": _text(profile["name"]),
-        "material_grade": _declaration(profile, "material"),
+        "material_grade": material_grade,
         "finish": _declaration(profile, "finish", finish),
         "sheet_formats": _declaration(profile, "sheet_formats", formats or UNSPECIFIED),
         "thickness_mm": report["settings"]["thickness_mm"],
@@ -229,6 +277,7 @@ def build(report, profile, pieces, attachments, *, requester=None):
                 ("estimated_piercings", "total_estimated_piercings"),
             )
         },
+        "published_capacities": _published(profile["name"]),
         "estimates_note": PROVISIONAL + " Un amorçage estimé par contour fermé ; nombre réel choisi par la FAO.",
         "allocation": _allocation(panels, formats),
         "verdict": verdict.combine([p["verdict"] for p in panels]),
@@ -300,9 +349,33 @@ def render(sheet, json_sha256):
     story.append(paragraph(f"Demandeur : {sheet['requester']}"))
     story.append(paragraph(f"Atelier : {sheet['workshop']}"))
     declaration("Nuance", sheet["material_grade"])
+    if "stock" in sheet:
+        for panel in sheet["stock"]:
+            options = panel["options"]
+            labels = {"confirmed":"confirmée pour cette commande", "capacity":"capacité machine", "quote":"sur devis"}
+            lines = [f"{o['reference']} · {o['grade']} · {o['thickness_mm']} mm · {labels[o['availability']]} · {o['source']} ({o['date']})"
+                     for o in options]
+            story.append(paragraph(f"Tôles du panneau {panel['panel']} · profil révision {sheet['stock_revision']} · "
+                                   + (" / ".join(lines) or f"{panel.get('reference') or 'Tôle'} · disponibilité à confirmer")))
+    published = sheet.get("published_capacities")
+    if published:
+        tables = ", ".join(f"{display(w)} x {display(h)}" for w, h in published["laser_tables_mm"])
+        low, high = published["steel_thickness_mm"]
+        story.append(paragraph(
+            f"Capacités publiées par Oxymax (site, relevé du {published['verified']}, non confirmées pour cette commande) : "
+            f"tables laser {tables} mm ; acier de {display(low)} à {display(high)} mm ; nuances citées : "
+            f"{', '.join(published['published_grades'])}. À confirmer : {' ; '.join(published['to_confirm'])}."))
     story.append(
         paragraph(f"Épaisseur : {display(sheet['thickness_mm'])} mm ; quantité totale : {sheet['quantity']} panneaux.")
     )
+    if "horizontal_stiffeners" in sheet:
+        stiff = sheet["horizontal_stiffeners"]
+        noun = "traverse horizontale" if stiff["count"] == 1 else "traverses horizontales"
+        story.append(
+            paragraph(
+                f"Raidisseurs déclarés : {stiff['count']} {noun} ({stiff['profile']}, provisoire). {stiff['note']}"
+            )
+        )
     declaration("Finition", sheet["finish"])
     declaration("Formats de tôle demandés (mm)", sheet["sheet_formats"])
     heading("Quantités et estimations provisoires")

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "kind": "OxymaxPublicCapabilities",
+  "supplier": "Oxymax (Bretagne)",
+  "verified": "2026-11-23",
+  "status": "published_not_confirmed",
+  "scope_note": "Capacités publiées sur le site d’Oxymax. Elles bornent ce qui est possible, sans valoir confirmation pour une commande ni pour une matière précise.",
+  "sources": {
+    "laser": {
+      "label": "Découpe laser",
+      "url": "https://www.oxymax.fr/nos-services/decoupe-laser/"
+    },
+    "grades": {
+      "label": "Agencement, mobilier urbain et décoration",
+      "url": "https://www.oxymax.fr/clients/agenceur-mobilier-urbain-decoration/"
+    }
+  },
+  "laser": {
+    "processes": ["fibre", "co2"],
+    "tables_mm": [
+      { "width_mm": 4000, "height_mm": 2000 },
+      { "width_mm": 8000, "height_mm": 2000 },
+      { "width_mm": 8000, "height_mm": 2500 },
+      { "width_mm": 12000, "height_mm": 2500 }
+    ],
+    "thickness_minimum_mm": 0.5,
+    "thickness_maximum_mm": { "steel": 50, "inox": 30, "aluminium": 30 }
+  },
+  "grades": {
+    "published": ["Corten", "S355JOWP", "S355J2WP"],
+    "reading_note": "Le site écrit « S355JOWP » avec la lettre O ; lecture probable S355J0WP, à confirmer.",
+    "catalogue_grade": "S355J2WP",
+    "pilot_working_grade": "S355J2WP"
+  },
+  "claustras": "Oxymax cite les claustras et les brise-vue parmi ses réalisations courantes.",
+  "not_published": [
+    "épaisseurs et formats de tôle Corten disponibles par nuance",
+    "largeur minimale des ponts",
+    "diamètre minimal des évidements",
+    "distance minimale aux bords",
+    "compensation du trait de coupe",
+    "tolérances de découpe",
+    "distance d’amorçage",
+    "convention DXF attendue",
+    "zones à risque de voile"
+  ]
+}

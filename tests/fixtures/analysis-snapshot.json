@@ -4798,12 +4798,13 @@
      "evidence": {
       "length_mm": 59.72899803742871,
       "mean_width_mm": 3.967700317212249,
+      "measured_width_mm": 4.0,
       "rule_source": "default",
       "rule_status": "provisional",
-      "slenderness": 15.053807813639256,
+      "slenderness": 15.053807813639255,
       "threshold_mm": 8.0
      },
-     "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+     "message": "Col de métal à examiner entre deux zones de métal.",
      "position_mm": [
       450.0,
       900.0
@@ -12552,7 +12553,9 @@
       "rule_source": "default",
       "rule_status": "provisional",
       "threshold_m_per_m2": 60.0,
-      "window_mm": 150.83798882681566
+      "window_height_mm": 150.83798882681566,
+      "window_mm": 150.83798882681566,
+      "window_width_mm": 150.66964285714286
      },
      "message": "Découpes très denses pour cette épaisseur : risque de voile thermique à la découpe.",
      "position_mm": [
@@ -12933,7 +12936,9 @@
       "rule_source": "default",
       "rule_status": "provisional",
       "threshold_m_per_m2": 60.0,
-      "window_mm": 150.83798882681566
+      "window_height_mm": 150.83798882681566,
+      "window_mm": 150.83798882681566,
+      "window_width_mm": 150.66964285714286
      },
      "message": "Découpes très denses pour cette épaisseur : risque de voile thermique à la découpe.",
      "position_mm": [
@@ -25956,7 +25961,9 @@
       "rule_source": "default",
       "rule_status": "provisional",
       "threshold_m_per_m2": 60.0,
-      "window_mm": 150.83798882681566
+      "window_height_mm": 150.83798882681566,
+      "window_mm": 150.83798882681566,
+      "window_width_mm": 150.66964285714286
      },
      "message": "Découpes très denses pour cette épaisseur : risque de voile thermique à la découpe.",
      "position_mm": [
@@ -27247,12 +27254,13 @@
      "evidence": {
       "length_mm": 19.83382427438994,
       "mean_width_mm": 2.962704876400074,
+      "measured_width_mm": 3.0,
       "rule_source": "default",
       "rule_status": "provisional",
       "slenderness": 6.694498811670247,
       "threshold_mm": 8.0
      },
-     "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+     "message": "Col de métal à examiner entre deux zones de métal.",
      "position_mm": [
       441.5,
       900.0

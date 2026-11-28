@@ -25,7 +25,7 @@ from .mesh_diagnostics import triangle_defects, write_defect_report
 from .contour_order import order_contours
 
 
-def run(source, out, size, height, local_size=None, refine_distance=20., algorithm=6, max_triangles=200000, size_source_policy='legacy', contour_order='source'):
+def run(source, out, size, height, local_size=None, refine_distance=20., algorithm=6, max_triangles=200000, size_source_policy='legacy', contour_order='source', short_edge_refinement=False):
     if size_source_policy not in ('legacy', 'background_field'):
         raise ValueError('Politique de taille Gmsh inconnue')
     if size_source_policy == 'background_field' and local_size is None:
@@ -47,6 +47,7 @@ def run(source, out, size, height, local_size=None, refine_distance=20., algorit
         gmsh.option.setNumber("General.Terminal",0)
         gmsh.model.add("panel")
         loops = []; bottom = []; hole_lines = []; exterior_lines = []
+        edge_groups = {}
         for ring_index, ring in enumerate([g.exterior,*g.interiors]):
             xy = list(ring.coords)[:-1]
             pts = [gmsh.model.geo.addPoint(x,y,0,size) for x,y in xy]
@@ -54,6 +55,14 @@ def run(source, out, size, height, local_size=None, refine_distance=20., algorit
             for i,tag in enumerate(pts):
                 line = gmsh.model.geo.addLine(tag,pts[(i+1)%len(pts)])
                 lines.append(line)
+                if short_edge_refinement:
+                    length = np.linalg.norm(np.subtract(xy[i], xy[(i + 1) % len(pts)]))
+                    target = local_size or size
+                    # Group short segments by powers of two. Each group gets a local
+                    # size ramp so a sub-pixel segment cannot refine the entire panel.
+                    if 0 < 8 * length < target:
+                        level = int(np.floor(np.log2(target / (4 * length))))
+                        edge_groups.setdefault(level, set()).update((tag, pts[(i + 1) % len(pts)]))
                 if ring_index == 0 and abs(xy[i][1]) < 1e-7 and abs(xy[(i+1)%len(xy)][1]) < 1e-7:
                     bottom.append(line)
             (exterior_lines if ring_index == 0 else hole_lines).extend(lines)
@@ -79,6 +88,7 @@ def run(source, out, size, height, local_size=None, refine_distance=20., algorit
         if size_source_policy == 'background_field':
             for name in size_options:
                 gmsh.option.setNumber(name, 0)
+        fields = []
         if local_size is not None:
             if not np.isfinite(local_size) or not 0 < local_size <= size or not np.isfinite(refine_distance) or refine_distance <= 0:
                 raise ValueError('Raffinement local invalide')
@@ -90,7 +100,24 @@ def run(source, out, size, height, local_size=None, refine_distance=20., algorit
             gmsh.model.mesh.field.setNumber(threshold, 'SizeMax', size)
             gmsh.model.mesh.field.setNumber(threshold, 'DistMin', 0)
             gmsh.model.mesh.field.setNumber(threshold, 'DistMax', refine_distance)
-            gmsh.model.mesh.field.setAsBackgroundMesh(threshold)
+            fields.append(threshold)
+        for level, tags in sorted(edge_groups.items()):
+            fine = (local_size or size) / 2**level
+            distance = gmsh.model.mesh.field.add('Distance')
+            gmsh.model.mesh.field.setNumbers(distance, 'PointsList', sorted(tags))
+            ramp = gmsh.model.mesh.field.add('Threshold')
+            for key, value in [('InField', distance), ('SizeMin', fine), ('DistMin', fine),
+                               ('SizeMax', size), ('DistMax', fine + 2 * (size - fine))]:
+                gmsh.model.mesh.field.setNumber(ramp, key, value)
+            fields.append(ramp)
+        if edge_groups:
+            gmsh.option.setNumber('Mesh.MeshSizeMin', min(0.5, size/10, (local_size or size) / 2**max(edge_groups)))
+        if len(fields) > 1:
+            combined = gmsh.model.mesh.field.add('Min')
+            gmsh.model.mesh.field.setNumbers(combined, 'FieldsList', fields)
+            gmsh.model.mesh.field.setAsBackgroundMesh(combined)
+        elif fields:
+            gmsh.model.mesh.field.setAsBackgroundMesh(fields[0])
         geometry_seconds = time.perf_counter() - start
         gmsh.model.mesh.generate(2)
         generation_seconds = time.perf_counter() - start - geometry_seconds
@@ -115,7 +142,7 @@ def run(source, out, size, height, local_size=None, refine_distance=20., algorit
         checks_seconds = time.perf_counter() - checks_start
         quality.update({"nodes":len(nodes),"triangles":len(triangles),"seconds":time.perf_counter()-start,
             "gmsh_version":gmsh.__version__,"target_size_mm":size,
-            'algorithm': algorithm, 'local_size_mm': local_size,
+            'short_edge_refinement': short_edge_refinement, 'algorithm': algorithm, 'local_size_mm': local_size,
             'size_source_policy': size_source_policy,
             'contour_order': ordering,
             'size_source_options': {name: gmsh.option.getNumber(name) for name in size_options},
@@ -177,7 +204,8 @@ if __name__ == "__main__":
     p.add_argument('--max-triangles', type=int, default=200000)
     p.add_argument('--size-source-policy', choices=('legacy','background_field'), default='legacy')
     p.add_argument('--contour-order', choices=('source','canonical_v1'), default='source')
+    p.add_argument("--refine-short-edges", action="store_true")
     a = p.parse_args()
     if a.size <= 0:
         p.error("size doit être positif")
-    run(a.source,a.out,a.size,a.height,a.local_size,a.refine_distance,a.algorithm,a.max_triangles,a.size_source_policy,a.contour_order)
+    run(a.source,a.out,a.size,a.height,a.local_size,a.refine_distance,a.algorithm,a.max_triangles,a.size_source_policy,a.contour_order,a.refine_short_edges)

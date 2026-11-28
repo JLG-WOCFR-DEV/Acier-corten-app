@@ -11,7 +11,7 @@ import threading
 import numpy as np
 import shapely
 from shapely import STRtree
-from shapely.geometry import Polygon, MultiPolygon, GeometryCollection, box, LinearRing
+from shapely.geometry import Polygon, MultiPolygon, GeometryCollection, box, LinearRing, LineString
 from shapely.ops import unary_union, polygonize, nearest_points
 from shapely import affinity
 from .model import InputError
@@ -203,11 +203,12 @@ THICKNESS_FACTORS = {
 STRICTEST_PROCESS = "plasma"
 # Le brief de découpe nomme le laser sans préciser sa source.
 PROCESS_ALIASES = {"laser": "laser_fibre"}
-# Formats de tôle courants et marge de bord, provisoires : à remplacer par ceux d'Oxymax.
+# Formats de tôle courants et marge de bord, provisoires. Oxymax ne publie que ses tables laser
+# (oxymax_public.py), pas les formats de tôle en stock : ceux-ci restent à obtenir de l'atelier.
 DEFAULT_SHEET_FORMATS = ({"width_mm": 1000.0, "height_mm": 2000.0}, {"width_mm": 1250.0, "height_mm": 2500.0},
                          {"width_mm": 1500.0, "height_mm": 3000.0})
 SHEET_MARGIN_MM = 10.0
-SOURCE_PHRASES = {"workshop_profile": "du profil atelier", "cutting_brief": "du brief",
+SOURCE_PHRASES = {"workshop_conflict": "conservateur en attente de résolution du conflit atelier", "workshop_profile": "du profil atelier", "cutting_brief": "du brief",
                   "default": "de démonstration", "thickness_factor": "du facteur d'épaisseur provisoire",
                   "long_bridge_factor": "des ponts longs, provisoire"}
 # Un pont long vibre et se voile plus qu'un pont court de même largeur : au-delà de
@@ -246,7 +247,11 @@ def _rule(key, settings_value, brief_value, workshop, thickness, process):
         cited, cited_status = "workshop_profile", factor_status
     else:
         cited, cited_status = "thickness_factor", "provisional"
-    return {"threshold_mm": max(absolute, term), "source": cited, "status": cited_status, "governing_term": governed,
+    citation = {}
+    if cited == "workshop_profile":
+        row = workshop["rules"][key if governed == "absolute" else "thickness_factors"]
+        citation = {k: row[v] for k, v in (("rule_reference","source"), ("rule_date","date")) if row.get(v)}
+    return {**citation, "threshold_mm": max(absolute, term), "source": cited, "status": cited_status, "governing_term": governed,
             "absolute_mm": absolute, "absolute_source": source, "absolute_status": status, "thickness_factor": factor,
             "factor_source": factor_source, "factor_status": factor_status, "thickness_term_mm": term}
 
@@ -279,6 +284,17 @@ def analysis_rules(settings, workshop=None, brief=None, material=None, site=None
     jusqu'aux indicateurs de tenue, qui les citent.
     """
     from .site_conditions import resolve as resolve_site
+    from .workshop_profile import supplier_key
+    profile_revision = (workshop or {}).get("revision")
+    supplier = (brief or {}).get("supplier") or (workshop or {}).get("name")
+    declared_process = _profile_rule(workshop, "process").get("measurement")
+    incompatible = bool(workshop and brief and (
+        (brief.get("supplier") and workshop.get("name") and supplier_key(brief["supplier"]) != supplier_key(workshop["name"]))
+        or (declared_process and declared_process["process"] != "to_confirm" and brief.get("process") not in (None, "to_confirm")
+            and PROCESS_ALIASES.get(brief["process"], brief["process"]) != declared_process["process"])))
+    conflicting_profile = workshop if incompatible else None
+    if incompatible:
+        workshop = None
     process, process_source, process_status = _process(workshop, brief)
     t = settings.thickness_mm
     bridges = _rule("bridges", settings.ligament_alert_mm, brief and brief["bridge_mm"], workshop, t, process)
@@ -286,17 +302,52 @@ def analysis_rules(settings, workshop=None, brief=None, material=None, site=None
     # Sans mesure atelier, la distance au bord reprend le pont : la bordure
     # continue du brief reste contrôlée à part (BORDER_INTERRUPTED).
     borders = _rule("borders", settings.ligament_alert_mm, brief and brief["bridge_mm"], workshop, t, process)
+    if conflicting_profile:
+        conflict_process = _process(conflicting_profile, brief)[0]
+        for key, effective in (("bridges", bridges), ("holes", holes), ("borders", borders)):
+            alternate = _rule(key, effective["absolute_mm"], None, conflicting_profile, t, conflict_process)
+            if alternate["threshold_mm"] > effective["threshold_mm"]:
+                effective.update(alternate)
+                effective.update(source="workshop_conflict", status="provisional",
+                                 absolute_status="provisional", factor_status="provisional")
     thicknesses = None
     measured = (workshop or {}).get("rules", {}).get("thicknesses", {}).get("measurement")
     if measured is not None:
         thicknesses = {"minimum_mm": float(measured["minimum"]), "maximum_mm": float(measured["maximum"]),
                        "source": "workshop_profile", "status": workshop["rules"]["thicknesses"]["status"]}
+    reference = (brief or {}).get("stock_reference")
+    stock = {"stock_reference": reference, "stock_options": [], "stock_revision": None} if reference else {}
+    if workshop and workshop.get("schema_version") == 5:
+        from .workshop_profile import stock_matches
+        grade = material.grade if material is not None else (brief or {}).get("material")
+        stock = {"stock_reference": reference, "stock_revision": workshop["revision"], "stock_options": stock_matches(
+            workshop, grade, t, process, settings.panel_width_mm, settings.panel_height_mm)}
+        if brief and (supplier_key(brief.get("supplier","")) != supplier_key(workshop["name"]) or PROCESS_ALIASES.get(brief["process"], brief["process"]) != process):
+            stock["stock_options"] = []
+        if reference is not None:
+            stock["stock_options"] = [row for row in stock["stock_options"] if row["reference"] == reference]
     formats = _declared(workshop, "sheet_formats", lambda m: [dict(f) for f in m["formats"]],
                         [dict(f) for f in DEFAULT_SHEET_FORMATS])
     density = _declared(workshop, "cut_density", lambda m: float(m["value"]), None)
+    if density["source"] == "workshop_profile":
+        row = workshop["rules"]["cut_density"]
+        domain = row["measurement"].get("domain")
+        if domain is None:
+            density["status"] = "provisional"
+        elif (domain["grade"] != (getattr(material,"grade",None) or (brief or {}).get("material"))
+              or domain["thickness_mm"] != t or domain["process"] != process
+              or domain["window_mm"] > min(settings.panel_width_mm, settings.panel_height_mm)):
+            density = {"value":None, "source":"default", "status":"provisional", "outside_domain":True}
+        else:
+            density["window_mm"] = domain["window_mm"]
+        if density["source"] == "workshop_profile":
+            density.update(rule_reference=row.get("source", ""), rule_date=row.get("date", ""))
     long_bridges = {"threshold_mm": LONG_BRIDGE_FACTOR * bridges["threshold_mm"], "length_mm": LONG_BRIDGE_LENGTH_MM,
                     "factor": LONG_BRIDGE_FACTOR, "source": "long_bridge_factor", "status": "provisional"}
-    return {"process": process, "process_source": process_source, "process_status": process_status,
+    from .oxymax_public import rule as published_rule
+    published = published_rule(supplier)
+    return {**stock, **({"published_capacity": published} if published else {}),
+            **({"workshop_conflict": True, "stock_revision": profile_revision} if incompatible else {}), "process": process, "process_source": process_source, "process_status": process_status,
             "thickness_mm": t, "bridges": bridges, "holes": holes, "borders": borders, "long_bridges": long_bridges,
             "thicknesses": thicknesses, "material": material.to_dict() if material is not None else None,
             "sheet_formats": {"formats": formats["value"], "margin_mm": SHEET_MARGIN_MM, "source": formats["source"],
@@ -322,7 +373,7 @@ def sheet_fit(width_mm, height_mm, sheets):
 
 
 def _cites(rule):
-    return {"threshold_mm": rule["threshold_mm"], "rule_source": rule["source"], "rule_status": rule["status"]}
+    return {**{k: rule[k] for k in ("rule_reference", "rule_date") if k in rule}, "threshold_mm": rule["threshold_mm"], "rule_source": rule["source"], "rule_status": rule["status"]}
 
 
 def _length(polygon):
@@ -381,14 +432,28 @@ def _metal_residue(parts, opened, valid=False):
             return region.difference(_disjoint_union([holes[i] for i in near], valid)) if len(near) else region
 
         # Composantes disjointes de l'ouverture : leurs contours extérieurs ne se chevauchent que par emboîtement.
-        filled = _disjoint_union([Polygon(o.exterior) for o in mine])
+        shells = [Polygon(o.exterior) for o in mine]
+        nested = []
+        if len(shells) > 1:
+            outer, inner = STRtree(shells).query(shells, predicate="contains")
+            nested = [shells[k] for k in np.unique(inner[outer != inner])]
+        filled = _disjoint_union(shells)
         pieces.append(minus_holes(Polygon(part.exterior).difference(filled)))
-        pieces.extend(minus_holes(Polygon(r), True) for o in mine for r in o.interiors)
+        nested_tree = STRtree(nested) if nested else None
+        for o in mine:
+            for r in o.interiors:
+                region = Polygon(r)
+                residue = minus_holes(region, True)
+                if nested_tree is not None and not residue.is_empty:
+                    islands = nested_tree.query(region, predicate="covers")
+                    if len(islands):
+                        residue = residue.difference(_disjoint_union([nested[k] for k in islands]))
+                pieces.append(residue)
     # Morceaux disjoints : chaque composante du reliquat tient dans un seul.
     return pieces
 
 
-def _thin_zones(pieces, radius, admit=None):
+def _thin_zones(pieces, radius, admit=None, keep_short=False):
     """Zones plus fines que 2 × radius, par ouverture morphologique.
 
     Un coin convexe ordinaire laisse un reliquat plus court que 2 × radius ;
@@ -399,10 +464,15 @@ def _thin_zones(pieces, radius, admit=None):
     eps = radius / 20
     zones = []
     for component in (c for piece in pieces for c in polygons(piece)):
+        if component.area < eps * eps:
+            continue
         if admit and not admit(component, eps):
             continue
         # Retire les éclats dus à l'approximation polygonale des arcs.
-        zones.extend((zone, _length(zone)) for zone in polygons(component.buffer(-eps).buffer(eps)))
+        cleaned = polygons(component.buffer(-eps).buffer(eps))
+        if not cleaned and keep_short:
+            cleaned = [component]
+        zones.extend((zone, _length(zone)) for zone in cleaned)
     return zones, eps
 
 
@@ -426,7 +496,7 @@ def _close_cuts(part, bridge, border):
     mine = np.array([rings[i] for i, *_ in candidates], dtype=object)
     other = np.array([boundary for _, boundary, _, _ in candidates], dtype=object)
     gaps = shapely.distance(mine, other)
-    close = gaps < np.array([rule["threshold_mm"] for *_, rule in candidates])
+    close = gaps < np.array([rule["threshold_mm"] for *_, rule in candidates]) - 1e-9
     ends = shapely.get_coordinates(shapely.shortest_line(mine[close], other[close])).reshape(-1, 2, 2)
     middles = ((ends[:, 0] + ends[:, 1]) / 2).tolist()
     kept = [(label, rule, d) for (_, _, label, rule), d, keep in zip(candidates, gaps.tolist(), close) if keep]
@@ -560,6 +630,42 @@ def _cutout_findings(hole, rule, core=None):
                     position, components_after=len(lobes), **_cites(rule)) for position in necks] + tips
 
 
+def _neck_section(zone, segments, tree, metal, radius):
+    """Shortest interior chord between opposing boundary segments near the neck."""
+    local = [segments[k] for k in tree.query(zone, predicate="dwithin", distance=radius)]
+    candidates = []
+    i, j = STRtree(local).query(local, predicate="dwithin", distance=2 * radius)
+    for first, second in zip(i[i < j], j[i < j]):
+        a, b = local[first], local[second]
+        if a.intersects(b):
+            continue
+        va = np.subtract(a.coords[-1], a.coords[0]) / a.length
+        vb = np.subtract(b.coords[-1], b.coords[0]) / b.length
+        if va @ vb > -0.7:
+            continue
+        chord = shapely.shortest_line(a, b)
+        if va @ vb < -0.999999999:
+            # Parallel banks have a continuum of minima. Use the middle of their overlap.
+            lo, hi = sorted(np.subtract(pt, a.coords[0]) @ va for pt in b.coords)
+            lo, hi = max(lo, 0), min(hi, a.length)
+            if hi <= lo:
+                continue
+            chord = shapely.shortest_line(a.interpolate((lo + hi) / 2), b)
+        width = chord.length
+        if width < 1e-8:
+            continue
+        direction = np.subtract(chord.coords[-1], chord.coords[0]) / width
+        if max(abs(direction @ va), abs(direction @ vb)) > 0.35:
+            continue
+        mid = chord.interpolate(0.5, normalized=True)
+        if zone.distance(mid) <= radius and metal.contains(mid) and metal.covers(chord):
+            candidates.append((width, mid.distance(zone.centroid), mid.coords[0]))
+    if candidates:
+        width, _, position = min(candidates)
+        return position, width
+    return None
+
+
 def _thin_metal(parts, openings, rule, valid=False):
     """Languettes, porte-à-faux et pointes : métal plus fin que le pont minimal.
 
@@ -569,27 +675,103 @@ def _thin_metal(parts, openings, rule, valid=False):
     rings = [LinearRing(r) for p in parts for r in [p.exterior, *p.interiors]]
     tree = STRtree(rings)
 
-    def single_contour(zone, eps):
+    def touched_ring(zone, eps):
         shapely.prepare(zone)
         x0, y0, x1, y1 = zone.bounds
-        touching = 0
+        found = None
         for i in tree.query(box(x0 - 2*eps, y0 - 2*eps, x1 + 2*eps, y1 + 2*eps)):
-            touching += shapely.dwithin(zone, rings[i], 2 * eps)
-            if touching >= 2:
-                return False
-        return True
+            if shapely.dwithin(zone, rings[i], 2 * eps):
+                if found is not None:
+                    return -1
+                found = int(i)
+        return found
+
+    def single_contour(zone, eps):
+        return touched_ring(zone, eps) != -1
+
+    def ring_edges(index):
+        if index not in edge_indexes:
+            vertices = list(rings[index].coords)
+            segs = [LineString((v, w)) for v, w in zip(vertices, vertices[1:]) if v != w]
+            edge_indexes[index] = (segs, STRtree(segs))
+        return edge_indexes[index]
 
     radius = rule["threshold_mm"] / 2
-    zones, eps = _thin_zones(_metal_residue(parts, openings.opened(radius), valid), radius, single_contour)
+    lobes = openings.opened(radius)
+    tree_lobes = STRtree(lobes) if len(lobes) > 1 else None
+    zones, eps = _thin_zones(_metal_residue(parts, lobes, valid), radius, single_contour, keep_short=tree_lobes is not None)
+    edge_indexes = {}
     out = []
     for zone, length in zones:
-        if length < 2 * radius or not single_contour(zone, eps):
+        ring_idx = touched_ring(zone, eps)
+        if ring_idx == -1:
+            continue
+        near = tree_lobes.query(zone, predicate="dwithin", distance=2 * eps) if tree_lobes is not None else []
+        if len(near) >= 2:
+            if ring_idx is not None:
+                segs, seg_tree = ring_edges(ring_idx)
+                section = _neck_section(zone, segs, seg_tree, openings.geometry, radius)
+            else:
+                section = None
+            position = zone.representative_point().coords[0]
+            evidence = {"length_mm": length, "mean_width_mm": zone.area / length, "slenderness": length**2 / zone.area}
+            if section:
+                position, width = section
+                if width >= 2 * radius - 1e-8:
+                    continue
+                evidence["measured_width_mm"] = width
+            out.append(finding("THIN_METAL", "warning", "Col de métal à examiner entre deux zones de métal.",
+                               position, **evidence, **_cites(rule)))
+            continue
+        if length < 2 * radius:
             continue
         width = zone.area / length
         out.append(finding("THIN_METAL", "warning",
             "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
             zone.representative_point().coords[0], length_mm=length, mean_width_mm=width,
             slenderness=length / width if width else None, **_cites(rule)))
+    # Short notches can disappear when two independent eroded lobes expand again.
+    # Test a real cut through their shared neighbourhood before attributing a width.
+    cores = polygons(openings.core(radius))
+    if len(cores) > len(parts):
+        left, right = STRtree(cores).query(cores, predicate="dwithin", distance=3*radius + eps)
+        for a, b in zip(left[left < right], right[left < right]):
+            gap = shapely.shortest_line(cores[a], cores[b])
+            centre = gap.interpolate(0.5, normalized=True)
+            nearby = tree.query(centre, predicate="dwithin", distance=2*radius)
+            if len(nearby) != 1:
+                continue
+            _, edges = ring_edges(int(nearby[0]))
+            segments = edges.geometries[sorted(edges.query(centre, predicate="dwithin", distance=2*radius))]
+            # If this metal path between cores survives the cut, the cores remain connected.
+            direct_path = openings.geometry.covers(gap)
+            slit_radius = max(1e-7, radius*1e-7)
+            chords = []
+            for idx, edge in enumerate(segments):
+                for other in segments[idx+1:]:
+                    if edge.intersects(other):
+                        continue
+                    chord = shapely.shortest_line(edge, other)
+                    if 1e-8 < chord.length < 2*radius - 1e-8 and openings.geometry.covers(chord):
+                        chords.append(chord)
+            for chord in sorted(chords, key=lambda c: (c.length, c.distance(centre))):
+                if direct_path and chord.distance(gap) > slit_radius:
+                    continue
+                mid = chord.interpolate(0.5, normalized=True)
+                if not openings.geometry.contains(mid):
+                    continue
+                core_a, core_b = cores[a].representative_point(), cores[b].representative_point()
+                pieces = polygons(openings.geometry.difference(chord.buffer(max(1e-7, radius*1e-7))))
+                if any(part.contains(core_a) and part.contains(core_b) for part in pieces):
+                    continue
+                existing = next((f for f in out if math.dist(f["position_mm"], mid.coords[0]) <= 2*radius), None)
+                if existing is None:
+                    out.append(finding("THIN_METAL", "warning", "Col de métal mesuré entre deux zones de métal.",
+                                       mid.coords[0], measured_width_mm=chord.length, **_cites(rule)))
+                elif existing["evidence"].get("measured_width_mm", math.inf) > chord.length + 1e-8:
+                    existing.update(position_mm=list(mid.coords[0]))
+                    existing["evidence"]["measured_width_mm"] = chord.length
+                break
     return out
 
 
@@ -654,6 +836,10 @@ def fingerprint(geometry, settings, rules, material=None):
     return digest.hexdigest()
 
 
+def metal_signature(geometry):
+    return hashlib.sha256(shapely.normalize(geometry).wkb).hexdigest()
+
+
 def analyze(geometry, settings, rules=None, material=None):
     """Constats et métriques d'un panneau. La matière vient de `material`, sinon des seuils
     (`rules["material"]`), sinon des défauts provisoires des indicateurs de tenue.
@@ -661,6 +847,11 @@ def analyze(geometry, settings, rules=None, material=None):
     Une analyse déjà faite dans ce processus avec la même empreinte est rendue sans
     recalcul ; chaque appel reçoit sa propre copie, que l'appelant peut compléter."""
     rules = rules or analysis_rules(settings)
+    if "stock_geometry" in rules:
+        signature = metal_signature(geometry)
+        bindings = rules["stock_geometry"]
+        rules = {**rules, "stock_options": [{**r, "availability": "quote"} if r["availability"] == "confirmed" and signature not in bindings.get(r["reference"], []) else r
+                                             for r in rules.get("stock_options", [])]}
     key = fingerprint(geometry, settings, rules, material)
     with _analyses_lock:
         cached = _analyses.get(key)
@@ -699,6 +890,18 @@ def _analyze(geometry, settings, rules, material):
             findings.append(finding("DISCONNECTED_METAL", "error",
                 "Morceau de métal détaché : il ne fait pas partie d'une pièce continue.",
                 p.representative_point().coords[0], area_mm2=p.area))
+    if "stock_options" in rules and not any(r["availability"] == "confirmed" for r in rules["stock_options"]):
+        findings.append(finding("STOCK_TO_CONFIRM", "warning",
+            "Disponibilité à confirmer pour cette nuance, épaisseur, format utile et procédé.",
+            profile_revision=rules["stock_revision"], thickness_mm=settings.thickness_mm,
+            rule_source="workshop_profile", rule_status="provisional"))
+    if rules["cut_density"].get("outside_domain"):
+        findings.append(finding("CUT_DENSITY_OUTSIDE_DOMAIN","warning",
+            "La limite thermique de l’atelier ne couvre pas cette nuance, cette épaisseur, ce procédé ou cette fenêtre. Le risque de voile reste à confirmer.",
+            rule_source="default",rule_status="provisional"))
+    if rules.get("workshop_conflict"):
+        findings.append(finding("WORKSHOP_CONFLICT", "warning",
+            "Le procédé ou le fournisseur du brief diffère du profil chargé. Règles du brief à confirmer avec l’atelier."))
     thickness = rules["thicknesses"]
     if thickness and not thickness["minimum_mm"] <= settings.thickness_mm <= thickness["maximum_mm"]:
         findings.append(finding("THICKNESS_OUTSIDE_PROFILE", "warning",
@@ -715,7 +918,8 @@ def _analyze(geometry, settings, rules, material):
     radius = bridge["threshold_mm"]/2
     erosion = openings.core(radius)
     eroded_parts = polygons(erosion)
-    if parts and len(eroded_parts) > len(parts):
+    if (parts and len(eroded_parts) > len(parts)
+            and len(polygons(openings.core(max(0, radius-1e-6)))) > len(parts)):
         findings.append(finding("EROSION_DISCONNECTION", "warning",
             "L'érosion du métal sépare la pièce : pont étroit possible. Analyse heuristique.",
             radius_mm=radius, components_after=len(eroded_parts), **_cites(bridge)))
@@ -727,6 +931,10 @@ def _analyze(geometry, settings, rules, material):
     # Analyses enregistrées avant cette règle : leurs seuils n'ont pas de ponts longs.
     if parts and "long_bridges" in rules:
         findings.extend(_long_bridges(parts, openings, bridge, rules["long_bridges"], valid))
+    if parts:
+        from .oxymax_public import findings as published_findings
+        findings.extend(published_findings(rules.get("published_capacity"), settings.panel_width_mm,
+                                           settings.panel_height_mm, settings.thickness_mm, finding))
     sheets = rules.get("sheet_formats")
     if parts and sheets and sheet_fit(settings.panel_width_mm, settings.panel_height_mm, sheets) is None:
         largest = max(sheets["formats"], key=lambda f: f["width_mm"] * f["height_mm"])
@@ -777,6 +985,20 @@ def _analyze(geometry, settings, rules, material):
             + (f" Site et pose : {flat['site_text']}." if flat else "")
             + (f" Limite élastique : {flat['yield_source_text']}." if flat else ""),
             "Nombre de contours distinct du nombre réel d'amorçages choisi par la FAO."]}
+    pixel_mm = rules.get("source_mm_per_pixel")
+    if pixel_mm:
+        for item in findings:
+            evidence = item["evidence"]
+            width = evidence.get("measured_width_mm", evidence.get("measured_gap_mm"))
+            if width is None and item["code"] in {"DISCONNECTED_METAL", "EROSION_DISCONNECTION", "THIN_METAL"}:
+                # No local chord for this finding. Express only the inspection threshold in pixels.
+                width = bridge["threshold_mm"]
+                key = "bridge_threshold_px"
+            else:
+                key = "measured_metal_px"
+            if width is not None and width / pixel_mm < 4:
+                evidence.update(source_mm_per_pixel=pixel_mm, **{key: width / pixel_mm})
+                item["message"] += " Vérifier le raccord sur la photo originale ou sur le DXF avant toute retouche (repère de lecture : quatre pixels)."
     # Verdict par critère ; à recalculer par verdict.attach quand un appelant ajoute des constats.
     from .verdict import attach
     return attach(result, (settings.panel_width_mm, settings.panel_height_mm))

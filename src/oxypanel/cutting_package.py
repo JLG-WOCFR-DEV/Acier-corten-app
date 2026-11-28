@@ -163,4 +163,4 @@ def index_html(manifest):
 <table><caption>Quantités et dimensions nominales</caption><thead><tr><th>Panneau</th><th>Quantité</th><th>Format (mm)</th><th>Épaisseur (mm)</th><th>Observations</th></tr></thead><tbody>{rows}</tbody></table>
 <h2>Observations géométriques</h2><ul>{observations or '<li>Aucune observation dans le périmètre contrôlé.</li>'}</ul>
 <p><a href="geometry/report.html">Rapport géométrique détaillé</a> · <a href="manifest.json">Inventaire et empreintes SHA-256</a> · <a href="workshop-profile.json">Profil atelier et provenance des déclarations</a></p>
-<p>Les fichiers panel-XX.svg et panel-XX.dxf se trouvent dans geometry/. SVG : noir = métal conservé. DXF : contours fermés sur CUT, unités mm ; aucune compensation de kerf ajoutée. Les deux formats ont été relus et comparés à la géométrie appliquée.</p></html>'''
+<p>Les fichiers panel-XX.svg et panel-XX.dxf se trouvent dans geometry/. SVG : noir = métal conservé. DXF : contours fermés sur DECOUPE_INTERIEURE et DECOUPE_EXTERIEURE, unités mm ; aucune compensation de kerf ajoutée. Les deux formats ont été relus et comparés à la géométrie appliquée.</p></html>'''

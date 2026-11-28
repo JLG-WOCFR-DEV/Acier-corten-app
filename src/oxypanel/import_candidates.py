@@ -50,6 +50,9 @@ def recheck(folder, candidate, root):
     from .dxf import read_dxf, compare
     settings = Settings(**candidate['settings'])
     rules = project_rules(root, settings)
+    raster = read_json(folder / "report.json").get("raster")
+    if raster and any("source_mm_per_pixel" in panel["rules"] for panel in candidate["after_panels"]):
+        rules["source_mm_per_pixel"] = raster["mm_per_pixel"]
     for panel in candidate['after_panels']:
         base = folder / f'panel-{panel["index"]:02d}'
         geometry = wkt.loads(base.with_suffix('.wkt').read_text())

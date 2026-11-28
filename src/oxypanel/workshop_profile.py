@@ -43,7 +43,7 @@ MAX_SHEET_FORMATS = 12
 
 
 def fields(version):
-    return {**FIELDS, **V4_FIELDS} if version == 4 else dict(FIELDS)
+    return {**FIELDS, **V4_FIELDS} if version >= 4 else dict(FIELDS)
 
 
 def _refuse(message="Valeur atelier chiffrée incompatible ; unité mm requise"):
@@ -71,9 +71,9 @@ def measurement(value, key, version=3):
         return None
     if key == "thicknesses":
         _shape(value, ("unit", "minimum", "maximum"))
-    elif key in LENGTH_FIELDS and (version == 4 or key in NUMERIC_FIELDS):
+    elif key in LENGTH_FIELDS and (version >= 4 or key in NUMERIC_FIELDS):
         _shape(value, ("unit", "value"))
-    elif version != 4:
+    elif version < 4:
         _refuse()
     elif key == "process":
         _shape(value, ("process",))
@@ -97,10 +97,20 @@ def measurement(value, key, version=3):
         _shape(value, FACTOR_KEYS)
         return {k: _positive(value[k], 10) for k in FACTOR_KEYS}
     elif key == "cut_density":
-        _shape(value, ("unit", "value"))
+        domain = value.get("domain") if isinstance(value, dict) else None
+        _shape(value, ("unit", "value", "domain") if domain is not None else ("unit", "value"))
+        if domain is not None:
+            _shape(domain, ("grade", "process", "thickness_mm", "window_mm"))
+            if (not isinstance(domain["grade"], str) or not 0 < len(domain["grade"].strip()) <= 40
+                    or domain["process"] not in PROCESSES[:-1]):
+                _refuse("Nuance et procédé de calibration requis.")
+            _positive(domain["thickness_mm"], 500)
+            _positive(domain["window_mm"], 2000)
+            if domain["window_mm"] < 10:
+                _refuse("Fenêtre de calibration inférieure à 10 mm.")
         if value["unit"] != "m/m2":
             _refuse("Densité de coupe : unité m/m² requise")
-        return {"unit": "m/m2", "value": _positive(value["value"], 1000)}
+        return {"unit": "m/m2", "value": _positive(value["value"], 1000), **({"domain":dict(domain)} if domain else {})}
     elif key == "sheet_formats":
         _shape(value, ("unit", "formats"))
         formats = value["formats"]
@@ -141,6 +151,8 @@ def upgrade(profile):
     chiffrés confirmés repassent provisoires, car leur mesure reste à saisir."""
     profile = validate(profile)
     version = profile["schema_version"]
+    if version == 5:
+        return profile
     rules = {}
     for key in fields(4):
         row = profile["rules"].get(key)
@@ -159,12 +171,67 @@ def text(value, label, maximum):
     return value.strip()
 
 
+def stock_entry(entry, workshop):
+    keys = ("reference", "grade", "thickness_mm", "tolerance_mm", "width_mm", "height_mm",
+            "process", "availability", "source", "date")
+    _shape(entry, keys)
+    row = dict(entry)
+    for key, limit in (("reference", 120), ("grade", 40), ("source", 1000)):
+        row[key] = text(row[key], key, limit)
+        if not row[key]:
+            _refuse(f"Champ de tôle obligatoire : {key}")
+    for key in ("thickness_mm", "width_mm", "height_mm"):
+        _positive(row[key], 20000)
+    if row["tolerance_mm"] is not None:
+        _positive(row["tolerance_mm"], row["thickness_mm"])
+    if row["process"] not in PROCESSES[:-1] or row["availability"] not in ("capacity", "quote", "confirmed"):
+        _refuse("Procédé ou disponibilité de tôle inconnu.")
+    try:
+        parsed = date.fromisoformat(row["date"])
+        if not workshop or parsed.isoformat() != row["date"] or parsed > date.today():
+            raise ValueError()
+    except (TypeError, ValueError):
+        _refuse("Atelier et date de source AAAA-MM-JJ requis.")
+    return row
+
+
+def supplier_key(name):
+    normalized = " ".join(name.casefold().split())
+    return "oxymax" if normalized == "oxymax (bretagne)" else normalized
+
+
+def new_order(profile):
+    """Availability commitments apply to a single order."""
+    return {**profile, "stock": [{**row, "availability": "quote" if row["availability"] == "confirmed" else row["availability"]}
+                                  for row in profile["stock"]]} if "stock" in profile else profile
+
+
+def brief_signature(profile):
+    # A change of order availability leaves the design rules and requested material intact.
+    design = {key:value for key,value in profile.items() if key not in ("revision","stock")}
+    if "stock" in profile:
+        design["stock"] = [{k:v for k,v in row.items() if k != "availability"} for row in profile["stock"]]
+    return digest(design)
+
+
+def stock_bindings(project):
+    bindings = project.get("stock_geometry", {})
+    return bindings if isinstance(bindings,dict) else {}  # legacy global signatures need reconfirmation
+
+
+def stock_matches(profile, grade, thickness, process, width, height):
+    size = sorted((width, height))
+    return [entry for entry in profile.get("stock", []) if entry["grade"] == grade
+            and entry["thickness_mm"] == thickness and entry["process"] == process
+            and all(a <= b for a, b in zip(size, sorted((entry["width_mm"], entry["height_mm"]))))]
+
+
 def validate(profile):
     if (
         not isinstance(profile, dict)
-        or set(profile) != {"schema_version", "kind", "revision", "name", "rules"}
+        or set(profile) != ({"schema_version", "kind", "revision", "name", "rules"} | ({"stock"} if profile.get("schema_version") == 5 else set()))
         or type(profile["schema_version"]) is not int
-        or profile["schema_version"] not in (2, 3, 4)
+        or profile["schema_version"] not in (2, 3, 4, 5)
         or profile["kind"] != "WorkshopProfile"
         or type(profile["revision"]) is not int
         or profile["revision"] < 0
@@ -199,10 +266,17 @@ def validate(profile):
         rules[key] = {**row, "status": rule["status"]}
         if version >= 3:
             rules[key]["measurement"] = measurement(rule["measurement"], key, version)
-            required = MEASURED_FIELDS if version == 4 else NUMERIC_FIELDS
+            required = MEASURED_FIELDS if version >= 4 else NUMERIC_FIELDS
             if key in required and rule["status"] == "confirmed" and rules[key]["measurement"] is None:
                 raise InputError(f"{label} : valeur chiffrée requise avant confirmation", code="workshop_profile")
     result = {**profile, "name": name, "rules": rules}
+    if version == 5:
+        entries = profile["stock"]
+        if not isinstance(entries, list) or len(entries) > 48:
+            _refuse("Le catalogue accepte au plus 48 références de tôle.")
+        result["stock"] = [stock_entry(entry, name) for entry in entries]
+        if len({entry["reference"] for entry in result["stock"]}) != len(entries):
+            _refuse("Références de tôle dupliquées.")
     if len((json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode()) > 65536:
         raise InputError("Profil atelier trop volumineux (64 Kio maximum)")
     return result
@@ -212,7 +286,7 @@ def describe(profile):
     profile = validate(profile)
     confirmed = sum(row["status"] == "confirmed" for row in profile["rules"].values())
     labels = fields(profile["schema_version"])
-    required = MEASURED_FIELDS if profile["schema_version"] == 4 else NUMERIC_FIELDS
+    required = MEASURED_FIELDS if profile["schema_version"] >= 4 else NUMERIC_FIELDS
     return {
         "profile": profile,
         "etag": digest(profile),
@@ -276,6 +350,55 @@ def save(root, expected, profile):
             os.fsync(stream.fileno())
         _sync(history)
         _sync(root)
+        if current["profile"].get("stock") and supplier_key(profile["name"]) != supplier_key(current["profile"]["name"]):
+            profile = new_order(profile)
         saved = {**profile, "revision": profile["revision"] + 1}
-        save_project(root, project, sidecars={FILENAME: saved})
-        return describe(saved)
+        current_dirty = project["dirty"]
+        if profile["schema_version"] == 5 or current["profile"]["schema_version"] == 5:
+            project["dirty"] = True
+        sidecars = {FILENAME: saved}
+        downgraded = []
+        if "stock" not in saved and "stock_geometry" in project:
+            project.pop("stock_geometry")
+        if "stock" in saved:
+            from .cutting_workflow import load_project_brief
+            brief = load_project_brief(root)
+            if brief and brief.get("workshop_sha256") == digest(current["profile"]):
+                # Migrate a matching legacy signature without acknowledging any subsequent edits.
+                sidecars["cutting-brief.json"] = {**brief, "workshop_sha256": brief_signature(current["profile"])}
+            previous_rows = {row["reference"]:row for row in current["profile"].get("stock", [])}
+            previous_bindings = stock_bindings(project)
+            next_bindings = {}
+            shapes = None
+            for row in saved["stock"]:
+                if row["availability"] != "confirmed":
+                    continue
+                reference = row["reference"]
+                old = previous_rows.get(reference)
+                if old == row and reference in previous_bindings:
+                    next_bindings[reference] = previous_bindings[reference]
+                    continue
+                if current_dirty or old is None or old["availability"] == "confirmed" or any(old[k] != v for k,v in row.items() if k != "availability"):
+                    row["availability"] = "quote"
+                    downgraded.append(reference)
+                    continue
+                if shapes is None:
+                    from . import projects
+                    from shapely import wkt
+                    from .geometry import metal_signature
+                    revision = next((r for r in project["revisions"] if r["id"] == project["active_revision"]), None)
+                    shapes = []
+                    if revision:
+                        location = projects.local_file(root, revision["directory"])
+                        shapes = [metal_signature(wkt.loads(p.read_text())) for p in sorted(location.glob("panel-*.wkt"))]
+                if shapes:
+                    next_bindings[reference] = shapes
+                else:
+                    row["availability"] = "quote"
+                    downgraded.append(reference)
+            project["stock_geometry"] = next_bindings
+        save_project(root, project, sidecars=sidecars)
+        result = describe(saved)
+        if downgraded:
+            result["downgraded_stock_references"] = downgraded
+        return result

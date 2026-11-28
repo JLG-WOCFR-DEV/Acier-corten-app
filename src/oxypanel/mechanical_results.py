@@ -107,6 +107,29 @@ def calculix_external_forces(path):
             np.sum([np.cross(coords[n], f) for n, f in forces.items()], axis=0))
 
 
+def expanded_shell_nodes(path):
+    """Read CalculiX's explicit S6 → C3D15 node correspondence (panel.12d)."""
+    owners = {}
+    with Path(path).open() as stream:
+        for header in stream:
+            if not header.strip():
+                continue
+            if not re.fullmatch(r'\s*ELEMENT\s+\d+ with label "S6\s*" and with nodes:\s*', header):
+                raise InputError('Topologie de coque CalculiX non reconnue')
+            shell = tuple(map(int, stream.readline().split()))
+            if 'C3D15' not in stream.readline():
+                raise InputError('Type de coque développée inattendu')
+            solid = list(map(int, (stream.readline() + stream.readline()).split()))
+            if len(shell) != 6 or len(solid) != 15:
+                raise InputError('Topologie développée incomplète')
+            # Bottom/top corners, bottom/top edge midpoints, vertical edge midpoints.
+            stack = shell[:3] * 2 + shell[3:] * 2 + shell[:3]
+            for tag, owner in zip(solid, stack):
+                if owners.setdefault(tag, owner) != owner:
+                    raise InputError('Nœud développé attribué à deux nœuds de coque')
+    return owners
+
+
 def calculix_support_resultants(path, nodes, constraints, applied):
     # A flat S6 shell is expanded through thickness. Recover force couples at
     # support stacks, rather than using an identity over all internal forces.
@@ -114,15 +137,25 @@ def calculix_support_resultants(path, nodes, constraints, applied):
     coords, forces = calculix_frd(path)
     ids = list(nodes)
     xy = np.array([nodes[n][:2] for n in ids])
-    tree = cKDTree(xy)
+    topology = Path(path).with_suffix('.12d')
+    owners = expanded_shell_nodes(topology) if topology.is_file() else None
+    if owners is not None:
+        complete(coords, owners, "Nœuds solides du fichier FRD")
+    tree = cKDTree(xy) if owners is None else None
     physical = set()
     total = np.zeros(3); moment = np.zeros(3)
     tolerance = max(1.,float(np.abs(xy).max())) * 1e-5  # ASCII FRD: six significant digits.
     for tag, position in coords.items():
-        distances, indices = tree.query(position[:2], k=2)
-        if distances[0] > tolerance or distances[1] <= 2*distances[0]:
-            raise InputError('Correspondance ambiguë des nœuds de coque développés ; précision FRD insuffisante')
-        node = ids[indices[0]];physical.add(node)
+        if owners is not None:
+            node = owners.get(tag)
+            if node not in nodes or np.hypot(position[0]-nodes[node][0], position[1]-nodes[node][1]) > tolerance:
+                raise InputError('Correspondance topologique incompatible avec les coordonnées FRD')
+        else:
+            distances, indices = tree.query(position[:2], k=2)
+            if distances[0] > tolerance or distances[1] <= 2*distances[0]:
+                raise InputError('Correspondance ambiguë des nœuds de coque développés ; précision FRD insuffisante')
+            node = ids[indices[0]]
+        physical.add(node)
         if str(node) in constraints:
             total += forces[tag]
             moment += np.cross(position,forces[tag])

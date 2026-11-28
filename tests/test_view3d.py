@@ -105,6 +105,7 @@ def test_manifest_completeness_and_results_not_silently_replaced(tmp_path):
     folder=tmp_path/'run';save_result(folder)
     view=result_payload(folder)
     assert view['numerical_status']=='insufficient'
+    assert view['peak_normal'] == {'position_mm':[0,0,0], 'signed_mm':0.1, 'displacement_mm':[0,0,0.1]}
     assert view['load_context']['status']=='unavailable'
     assert view['self_weight_force_N']==pytest.approx([0,-.00157*9.81,0])
     (folder/'fields.json').write_text('{}')

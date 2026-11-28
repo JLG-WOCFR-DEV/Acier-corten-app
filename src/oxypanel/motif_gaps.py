@@ -188,8 +188,8 @@ def estimate(gaps, scale, offset, settings, bridge_mm, border_mm, hole_mm=None):
         "inside": int((home >= 0).sum()),
         "clipped": sum(1 for panels in clipped if panels),
         "outside": int(sum(1 for k in range(count) if home[k] < 0 and not clipped[k])),
-        # Sous cette échelle, des paires plus larges que la portée passeraient sous les seuils.
-        "covered": gaps["reach"] * scale >= max(bridge_mm, border_mm),
+        # Comparer dans les unités de la source, comme pour la portée demandée par l'interface.
+        "covered": 0 < scale < math.inf and gaps["reach"] >= max(bridge_mm, border_mm) / scale,
         "between": between,
         "border": border,
         "small": small,

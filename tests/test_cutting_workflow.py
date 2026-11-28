@@ -142,3 +142,70 @@ def test_interrupted_publication_preserves_the_project(tmp_path, monkeypatch):
     rows = drafts.list_drafts(root=tmp_path)['drafts']
     assert len(rows) == 1 and rows[0]['state'] == 'recoverable'
     assert projects.snapshot(rows[0]['path'])['panels'][0]['metrics']['metal_components'] == 1
+
+
+def test_image_prompt_import_keeps_original_brief_and_checks_vectorised_metal(tmp_path):
+    from PIL import Image, ImageDraw
+    source = tmp_path / "bambou.png"
+    image = Image.new("L", (400, 600), color=0)
+    ImageDraw.Draw(image).rectangle((80, 80, 319, 519), fill=255)
+    image.save(source)
+    mask = dict(spec=SPEC, description="Bambou", prompt="Dessiner du métal noir.", target=80, tolerance=3)
+    root = tmp_path / "projet"
+    created = workflow.create_mask_project(root, source, mask)
+    assert created["project"]["raster"] == {"threshold": 128, "invert": False}
+    assert (root / "sources/original.png").read_bytes() == source.read_bytes()
+    brief = workflow.load_project_brief(root)
+    assert brief["image_mask"]["original_sha256"] == file_digest(source)
+    assert brief["source_sha256"] == file_digest(root / "sources/masque.svg")
+    assert brief["image_mask"]["pixels"] == [400, 600]
+    assert brief["spec"] == SPEC and brief["prompt"] == mask["prompt"]
+    projects.analyze_project(root)
+    _, project = projects.load(root)
+    _, _, report = projects.active(root, project)
+    panel = report["panels"][0]
+    delta = next(f for f in panel["findings"] if f["code"] == "MASK_OCCLUSION")
+    assert delta["evidence"]["metal_percent"] == pytest.approx(56, abs=1)
+    assert not any(f["code"] == "BORDER_INTERRUPTED" for f in panel["findings"])
+    bad = dict(mask, spec={**SPEC, "height_mm": 200})
+    with pytest.raises(InputError, match="proportions"):
+        workflow.create_mask_project(tmp_path / "autre", source, bad)
+    assert not (tmp_path / "autre").exists()
+
+
+def test_local_attachments_preserve_the_raw_vector_and_white_slots(tmp_path):
+    from PIL import Image, ImageDraw
+    from shapely.geometry import Point
+    from oxypanel.geometry import polygons
+    from oxypanel.svg import read_svg
+
+    source = tmp_path / "feuille.png"
+    image = Image.new("L", (400, 600), 255)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, 399, 599), outline=0, width=22)
+    draw.polygon([(18, 185), (180, 190), (220, 194), (180, 197), (18, 200)], fill=0)
+    draw.polygon([(18, 204), (180, 201), (220, 198), (180, 210), (18, 220)], fill=0)
+    draw.ellipse((85, 220, 95, 230), fill=0)
+    image.resize((1600, 2400), Image.Resampling.NEAREST).save(source)
+    spec = {**SPEC, 'width_mm': 400, 'height_mm': 600, 'bridge_mm': 3}
+    root = tmp_path / "projet"
+    mask = dict(spec=spec, description="Feuilles", prompt="Masque", target=40, tolerance=5, local_attachments=True)
+    workflow.create_mask_project(root, source, mask)
+    _, project = projects.load(root)
+    assert project["source_cursor"] == 2
+    raw, result = [read_svg(root / v["path"], 400, 600, .15) for v in project["source_versions"][1:]]
+    assert len(polygons(result)) == 1
+    assert not result.contains(Point(160, 200))
+    assert result.intersection(Point(215, 194).buffer(4)).equals(raw.intersection(Point(215, 194).buffer(4)))
+
+    image.save(source)
+    low_resolution = tmp_path / "photo"
+    workflow.create_mask_project(low_resolution, source, mask)
+    _, project = projects.load(low_resolution)
+    assert project["source_cursor"] == 1
+    projects.analyze_project(low_resolution)
+    _, project = projects.load(low_resolution)
+    _, _, report = projects.active(low_resolution, project)
+    island = next(f for f in report["panels"][0]["findings"] if f["code"] == "DISCONNECTED_METAL")
+    assert island["severity"] == "error"
+    assert island["evidence"]["bridge_threshold_px"] == pytest.approx(3)

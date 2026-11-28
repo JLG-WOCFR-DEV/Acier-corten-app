@@ -116,9 +116,12 @@ def result_payload(folder):
         context = load_context(case, mesh, read_json(projects.local_file(folder, 'decks/loads.json')), run['solver'], mass)
     from .mechanical_limits import assess_limits
     displacement=vectors(list(fields['displacements_mm'].values()),3)
+    max_tag = max(fields['displacements_mm'], key=lambda tag: abs(fields['displacements_mm'][tag][2]))
+    peak = {'signed_mm': fields['displacements_mm'][max_tag][2], 'position_mm': fields['nodes_mm'][max_tag],
+            'displacement_mm': fields['displacements_mm'][max_tag]}
     assessment=assess_limits(case.get('material',{}),case['loads'],t,payload['stress']['max_MPa'],float(np.max(np.abs(displacement[:,2]))))
     return {**payload, 'kind':'result', 'width_mm':case['width_mm'], 'height_mm':case['height_mm'],
-            'model_assessment':assessment, 'load_context':context,
+            'peak_normal':peak, 'model_assessment':assessment, 'load_context':context,
             'thickness_mm':t, 'mass_kg':mass, 'weight_N':mass*STANDARD_GRAVITY,
             'weight_reference_m_s2':STANDARD_GRAVITY,
             'self_weight_force_N':[mass*g for g in case['loads']['gravity_m_s2']],

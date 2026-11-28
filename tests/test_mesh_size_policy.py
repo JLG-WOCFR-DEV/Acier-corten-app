@@ -55,3 +55,23 @@ def test_real_process_records_options_and_keeps_holes_and_supports(tmp_path):
         if policy=='background_field':assert all(value==0 for value in q['size_source_options'].values())
         else:assert q['size_source_options']['Mesh.MeshSizeExtendFromBoundary']==1
     assert counts[1]<counts[0]  # Geometric cost only, not a mechanical accuracy claim.
+
+
+@pytest.mark.mesh
+def test_short_edge_retry_keeps_exact_boundary_and_recovers_element_angles(tmp_path):
+    from shapely import Polygon
+
+    # A sub-pixel segment on an otherwise straight cut must remain in the mesh.
+    plate = box(0, 0, 100, 200)
+    cut = Polygon([(25, 50), (50, 50), (50.001, 50), (75, 50), (75, 75), (25, 75)])
+    source = tmp_path / 'panel.wkt'
+    source.write_text(plate.difference(cut).wkt)
+    out = tmp_path / 'mesh'
+    out.mkdir()
+    case = sample(MeshSettings(size_mm=8, local_size_mm=8, size_source_policy='background_field'))
+    mesh, _ = make_mesh(case, source, out)
+    quality = mesh['quality']
+    assert quality['short_edge_refinement'] and quality['passed_basic_checks']
+    assert quality['minimum_angle_deg'] > 1 and quality['relative_area_error'] < 1e-7
+    cut_nodes = [mesh['nodes'][str(node)][:2] for node in mesh['groups']['cutouts']]
+    assert [50, 150] in cut_nodes and [50.001, 150] in cut_nodes

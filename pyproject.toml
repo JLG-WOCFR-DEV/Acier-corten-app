@@ -25,7 +25,7 @@ oxypanel = "oxypanel.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-oxypanel = ["data/motifs/catalog.json", "data/motifs/sources/*"]
+oxypanel = ["data/oxymax_public.json", "data/motifs/catalog.json", "data/motifs/sources/*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

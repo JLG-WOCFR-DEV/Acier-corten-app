@@ -34,7 +34,7 @@ def mesh_quality_failure(attempts):
     finite = all(isinstance(a, (int, float)) and not isinstance(a, bool) and math.isfinite(a) for a in angles)
     detail = (' Angles minimaux : ' + ', '.join(f'{a:.6g}°' for a in angles) + ' ; seuil strictement supérieur à 1°.'
               if finite and any(a <= 1 for a in angles) else '')
-    return diagnostic('mesh_quality_refused', 'Maillage refusé après deux stratégies.' + detail,
+    return diagnostic('mesh_quality_refused', f'Maillage refusé après {len(attempts)} stratégies.' + detail,
                       'Localisez les éléments refusés et examinez les contours. Toute correction du dessin doit créer une variante ; conservez les seuils de qualité.',
                       evidence, minimum_angles_deg=angles if finite else [], strategies=[a['algorithm'] for a in attempts])
 

@@ -8,6 +8,7 @@ from shapely.geometry import box
 
 from .mechanical_case import strict
 from .model import InputError, Settings
+from .site_conditions import check_embedment
 
 
 MIN_PLACE_ZOOM = 0.02
@@ -164,6 +165,7 @@ def set_framing(root, expected_updated_utc, expected_source_sha256, options, dim
             "options": asdict(strict(Framing, options)),
         }
         settings = strict(Settings, {**project["settings"], **dimensions})
+        check_embedment(project.get("site"), settings.panel_height_mm)
         info = metadata(projects.local_file(root, project["source"]["path"]))
         mapping(info, settings, framing)
         project["settings"] = asdict(settings)

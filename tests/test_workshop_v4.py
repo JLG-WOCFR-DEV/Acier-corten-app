@@ -142,16 +142,15 @@ def test_confirmed_factors_keep_the_confirmed_profile_when_the_thickness_governs
     assert result["limitations"][0].startswith("Seuils du profil atelier confirmé ; facteurs d'épaisseur provisoires")
 
 
-def test_the_profile_process_wins_over_the_brief_and_unknown_is_strictest():
+def test_process_conflict_uses_provisional_brief_and_unknown_is_strictest():
     brief = {"process": "laser"}
     profile = complete_v4("provisional")
     profile["rules"]["process"]["measurement"] = {"process": "plasma"}
     profile["rules"]["thickness_factors"]["measurement"] = None
     rules = analysis_rules(Settings(thickness_mm=6), workshop=profile, brief={**brief, "bridge_mm": 8, "hole_mm": 3})
+    assert rules["workshop_conflict"] is True
     assert (rules["process"], rules["process_source"], rules["bridges"]["threshold_mm"]) == (
-        "plasma",
-        "workshop_profile",
-        12,
+        "laser_fibre", "cutting_brief", 12,
     )
     rules = analysis_rules(Settings(thickness_mm=6), brief={**brief, "bridge_mm": 8, "hole_mm": 3})
     assert (rules["process"], rules["bridges"]["threshold_mm"]) == ("laser_fibre", 8)
@@ -275,3 +274,33 @@ def test_a_planted_depth_must_leave_part_of_the_panel_above_ground(project, tmp_
     with pytest.raises(InputError, match="partie hors sol"):
         flatness(box(0, 0, 500, 500), Settings(panel_width_mm=500, panel_height_mm=500, thickness_mm=3),
                  site=site(supports="ground_stakes", embedment_mm=1000))
+
+
+def test_density_window_and_citation_apply_only_to_the_calibrated_domain():
+    profile = complete_v4()
+    row = profile["rules"]["cut_density"]
+    row.update(source="Fiche pilote 21",date="2026-11-23")
+    process = profile["rules"]["process"]["measurement"]["process"]
+    row["measurement"] = dict(unit="m/m2",value=1,domain=dict(grade="S355J2W",thickness_mm=3,window_mm=50,process=process))
+    from oxypanel.mechanical_case import Material
+    settings = Settings(panel_width_mm=400,panel_height_mm=400,thickness_mm=3)
+    material = Material(grade="S355J2W")
+    rules = analysis_rules(settings,workshop=profile,material=material)
+    assert rules["cut_density"]["window_mm"] == 50
+    report = analyze(box(0,0,400,400),settings,rules)
+    f = next(f for f in report["findings"] if f["code"] == "CUT_DENSITY")
+    assert f["evidence"]["rule_reference"] == "Fiche pilote 21" and f["evidence"]["rule_date"] == "2026-11-23"
+    assert f["evidence"]["window_width_mm"] == pytest.approx(50,abs=1)
+    assert analysis_rules(Settings(thickness_mm=4),profile,material=material)["cut_density"]["value"] is None
+
+    from shapely.geometry import Point
+    from shapely.ops import unary_union
+    holes = unary_union([Point(offset+10*i,offset+10*j).buffer(2.5) for offset in (45,240) for i in range(8) for j in range(8)])
+    plate = box(0,0,400,400).difference(holes)
+    row["measurement"]["value"] = 75
+    findings = analyze(plate,settings,analysis_rules(settings,profile,material=material))["findings"]
+    densest = [f for f in findings if f["code"] == "CUT_DENSITY"]
+    assert len(densest) == 2
+    assert abs(densest[0]["position_mm"][0] - densest[1]["position_mm"][0]) > 100
+    other = analyze(plate,settings,analysis_rules(settings,profile,material=Material(grade="S235J2W")))
+    assert any(f["code"] == "CUT_DENSITY_OUTSIDE_DOMAIN" for f in other["findings"])

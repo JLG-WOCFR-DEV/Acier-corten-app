@@ -33,16 +33,28 @@ CODES = {
         "EROSION_COLLAPSE",
         "BORDER_INTERRUPTED",
         "BRIEF_SETTINGS_CHANGED",
+        "WORKSHOP_CONFLICT",
     },
     "stiffness": {"WIND_YIELD", "CANTILEVER"},
-    "flatness": {"CUT_DENSITY", "OPEN_AREA"},
-    "format": {"SHEET_FORMAT"},
-    "thickness": {"THICKNESS_OUTSIDE_PROFILE", "MATERIAL_THICKNESS_OUTSIDE_SOURCE"},
+    "flatness": {"CUT_DENSITY", "CUT_DENSITY_OUTSIDE_DOMAIN", "OPEN_AREA"},
+    "format": {"SHEET_FORMAT", "LASER_TABLE_EXCEEDED"},
+    "thickness": {
+        "STOCK_TO_CONFIRM",
+        "THICKNESS_OUTSIDE_PROFILE",
+        "THICKNESS_OUTSIDE_PUBLISHED_RANGE",
+        "MATERIAL_THICKNESS_OUTSIDE_SOURCE",
+    },
     "handling": set(),
 }
 # Ces constats ne se règlent pas par une validation de l'atelier : la pièce ne tient pas dans
 # la tôle, l'atelier n'a pas cette épaisseur, ou le panneau resterait plié au vent de calcul.
-BLOCKING = {"WIND_YIELD", "SHEET_FORMAT", "THICKNESS_OUTSIDE_PROFILE"}
+BLOCKING = {
+    "WIND_YIELD",
+    "SHEET_FORMAT",
+    "THICKNESS_OUTSIDE_PROFILE",
+    "LASER_TABLE_EXCEEDED",
+    "THICKNESS_OUTSIDE_PUBLISHED_RANGE",
+}
 STATUSES = ("ok", "review", "blocked")
 SOURCES = ("default", "declared", "confirmed")
 SOURCE_TEXTS = {
@@ -75,7 +87,7 @@ def _rule_source(source, status):
     """Provenance d'un seuil cité par analysis_rules ou par un constat."""
     if source == "workshop_profile":
         return "confirmed" if status == "confirmed" else "declared"
-    if source in ("project_material", "project_site"):
+    if source in ("project_material", "project_site", "oxymax_public"):
         return "declared"
     return "default"
 
@@ -184,6 +196,12 @@ def _thickness(rules):
     thickness = rules.get("thicknesses")
     material = rules.get("material") or {}
     t = rules.get("thickness_mm")
+    if "stock_options" in rules:
+        rows = rules["stock_options"]
+        ref = rules.get("stock_reference") or "Références atelier"
+        confirmed = any(row["availability"] == "confirmed" for row in rows)
+        return ("confirmed" if confirmed else "declared", f"{ref} · {_fr(t, 1)} mm · " +
+                ("disponibilité confirmée pour cette commande." if confirmed else "disponibilité à confirmer."))
     if thickness:
         return (
             _rule_source(thickness["source"], thickness["status"]),

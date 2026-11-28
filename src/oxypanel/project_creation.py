@@ -444,8 +444,11 @@ def _run(payload, identifier, expected, dispatch, destination):
                 response = dispatch(redirected)
         if key and file_digest(payload[key]) != inputs[key]:
             journal._error('La source a changé pendant la création ; préparation conservée', 'review_request_conflict')
-        if key == 'source' and projects.load(stage)[1]['source']['sha256'] != inputs[key]:
-            journal._error('La copie ne correspond pas à la source attendue', 'review_request_conflict')
+        if key == 'source':
+            project = projects.load(stage)[1]
+            copied = project['import_origin']['original'] if 'image_brief' in payload else project['source']
+            if copied['sha256'] != inputs[key]:
+                journal._error('La copie ne correspond pas à la source attendue', 'review_request_conflict')
         if key == 'archive' and response.get('sha256') != inputs[key]:
             journal._error('La copie ne correspond pas à l’archive attendue', 'review_request_conflict')
         if duplicate and digest(_inventory(Path(payload['path']).resolve())) != inputs['project']:

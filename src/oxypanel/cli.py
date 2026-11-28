@@ -100,6 +100,8 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
         rules = project_rules(source_root, settings)
     elif site is not None:
         rules = analysis_rules(settings, site=site)
+    if "raster" in report:
+        rules = {**(rules or analysis_rules(settings)), "source_mm_per_pixel": report["raster"]["mm_per_pixel"]}
     for i,g in enumerate(pieces,1):
         panel = analyze(g,settings,rules)
         panel["index"] = i
@@ -203,6 +205,12 @@ def main(argv=None):
         mechanical.add_argument('--case', required=True)
         mechanical.add_argument('--solver', choices=('aster','calculix'), required=True)
         mechanical.add_argument('--out', required=True)
+    advanced = sub.add_parser("mechanical-stability", help="Modes de flambement et cycle élastique de poids propre")
+    advanced.add_argument("--run", required=True, help="Dossier de calcul linéaire vérifié")
+    advanced.add_argument("--out", required=True)
+    advanced.add_argument("--imperfection-mm", required=True, type=float)
+    advanced.add_argument("--shape", choices=("global_quadratic_bow","mode_1"), default="global_quadratic_bow")
+    advanced.add_argument("--modes-only", action="store_true")
     comparison = sub.add_parser('mechanical-compare')
     comparison.add_argument('--study-a', required=True)
     comparison.add_argument('--study-b', required=True)
@@ -272,6 +280,13 @@ def main(argv=None):
         elif args.command in ('mechanical-run', 'mechanical-study'):
             from .mechanical import run_case, run_study
             result = (run_case if args.command == 'mechanical-run' else run_study)(args.case,args.solver,args.out)
+        elif args.command == "mechanical-stability":
+            from .stability import study
+            result = study(args.run,args.out,args.imperfection_mm,args.shape,args.modes_only)
+            print(json.dumps(result,ensure_ascii=False,indent=2))
+            if args.modes_only:
+                return 0 if result["buckling_status"] == "completed" else 3
+            return 0 if result["buckling_status"] in ("completed","not_applicable") and result["numerical_status"]=="force_balance_checked" else 4
         elif args.command == 'mechanical-compare':
             from .mechanical_study import compare_studies
             result = compare_studies(args.study_a,args.study_b,args.out)

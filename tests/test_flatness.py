@@ -306,3 +306,40 @@ def test_a_planted_site_requires_its_depth_and_no_other_support_has_one():
         with pytest.raises(InputError):
             validate(wrong)
     assert "embedment_mm" not in validate(CALM)
+
+
+def test_horizontal_stiffeners_split_the_vertical_span_and_cut_stress_and_deflection():
+    settings = Settings(panel_width_mm=900, panel_height_mm=1800, thickness_mm=3)
+    rails = {**CALM, "supports": "top_bottom_rails"}
+    bare, _ = flatness(PLATE, settings, site=rails)
+    with_one, _ = flatness(
+        PLATE,
+        settings,
+        site={**rails, "horizontal_stiffeners": {"count": 1, "profile": "Tube carré 40 × 40 × 3 mm"}},
+    )
+    assert with_one["governing_support"] == "horizontal_stiffeners"
+    stiff = with_one["supports"]["horizontal_stiffeners"]
+    plain = bare["supports"]["horizontal_edges"]
+    assert stiff["span_mm"] == pytest.approx(900.0)
+    assert plain["max_stress_MPa"] / stiff["max_stress_MPa"] == pytest.approx(4.0, rel=1e-2)
+    assert plain["deflection_mm"] / stiff["deflection_mm"] == pytest.approx(16.0, rel=2e-2)
+    assert "1 traverse horizontale" in with_one["site_text"]
+    assert with_one["horizontal_stiffeners"] == {"count": 1, "profile": "Tube carré 40 × 40 × 3 mm"}
+
+
+def test_horizontal_stiffeners_validation_and_ground_stakes_refusal():
+    from oxypanel.model import InputError
+    from oxypanel.site_conditions import validate
+
+    valid = validate({**CALM, "horizontal_stiffeners": {"count": 2, "profile": "  Tube 40x40x3  "}})
+    assert valid["horizontal_stiffeners"] == {"count": 2, "profile": "Tube 40x40x3"}
+    assert "horizontal_stiffeners" not in validate(CALM)
+    for wrong in (
+        {**PLANTED, "horizontal_stiffeners": {"count": 1, "profile": "Tube 40x40x3"}},
+        {**CALM, "horizontal_stiffeners": {"count": 0, "profile": "Tube 40x40x3"}},
+        {**CALM, "horizontal_stiffeners": {"count": 4, "profile": "Tube 40x40x3"}},
+        {**CALM, "horizontal_stiffeners": {"count": 1, "profile": "   "}},
+        {**CALM, "horizontal_stiffeners": {"count": 1, "profile": "x" * 121}},
+    ):
+        with pytest.raises(InputError):
+            validate(wrong)

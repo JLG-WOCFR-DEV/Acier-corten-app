@@ -259,17 +259,50 @@ def ground_cantilever(metal_width_mm, height_mm, embedment_mm, loaded_width_mm, 
     return deflection, float(stress[worst]), float(y[above][worst])
 
 
+def stiffened_beam(metal_width_mm, height_mm, count, loaded_width_mm, thickness_mm, pressure_MPa, E_MPa):
+    """Pire sous-panneau vertical entre traverses horizontales régulièrement espacées.
+
+    `count` traverses découpent la hauteur en `count + 1` sous-portées de hauteur
+    `height_mm / (count + 1)`, en supposant une liaison sans jeu entre la tôle et les traverses."""
+    bands = count + 1
+    sub_span = height_mm / bands
+    chunks = np.array_split(metal_width_mm, bands)
+    worst_deflection = 0.0
+    worst_stress = -1.0
+    worst_y = 0.0
+    for idx, chunk in enumerate(chunks):
+        d, s, y_local = beam(chunk, sub_span, loaded_width_mm, thickness_mm, pressure_MPa, E_MPa)
+        y_global = idx * sub_span + y_local
+        if not math.isfinite(s):
+            return math.inf, math.inf, y_global
+        if d > worst_deflection:
+            worst_deflection = d
+        if s > worst_stress:
+            worst_stress = s
+            worst_y = y_global
+    return worst_deflection, worst_stress, worst_y
+
+
 def governing(kind, supports):
     """Cas de poutre qui juge la pose déclarée.
 
-    Sur quatre bords, la plaque est au moins aussi raide que la meilleure des deux poutres
-    à une portée : la plus faible contrainte des deux reste une borne prudente."""
-    if kind == "top_bottom_rails":
-        return "horizontal_edges"
+    Sur quatre bords ou avec traverses horizontales, la plaque est au moins aussi raide que la
+    meilleure des poutres disponibles : la plus faible contrainte reste une borne prudente."""
     if kind == "ground_stakes":
         return "ground"
+    if kind == "top_bottom_rails":
+        return "horizontal_stiffeners" if "horizontal_stiffeners" in supports else "horizontal_edges"
     if kind == "four_edges":
         stresses = {key: case["max_stress_MPa"] for key, case in supports.items()}
+        if any(value is not None for value in stresses.values()):
+            return min((key for key in stresses if stresses[key] is not None), key=lambda key: stresses[key])
+        return "vertical_edges"
+    if "horizontal_stiffeners" in supports:
+        stresses = {
+            key: supports[key]["max_stress_MPa"]
+            for key in ("vertical_edges", "horizontal_stiffeners")
+            if key in supports
+        }
         if any(value is not None for value in stresses.values()):
             return min((key for key in stresses if stresses[key] is not None), key=lambda key: stresses[key])
     return "vertical_edges"
@@ -341,10 +374,12 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
     iy, ix = np.unravel_index(int(np.argmax(open_local)), open_local.shape)
     open_at = ((ix + sx / 2) * dx, (iy + sy / 2) * dy)
 
-    cuts, _, _ = window_sums(cut_lengths(geometry, dx, dy, nx, ny), size)
-    density = cuts / (window_area * dx * dy) * 1000  # mm/mm² → m/m²
+    density_size = (max(1,round(cut_density["window_mm"]/max(dx,dy))) if cut_density and cut_density.get("window_mm") else size)
+    lengths = cut_lengths(geometry, dx, dy, nx, ny)
+    cuts, cut_sx, cut_sy = window_sums(lengths, density_size)
+    density = cuts / (cut_sx * cut_sy * dx * dy) * 1000  # mm/mm² → m/m²
     jy, jx = np.unravel_index(int(np.argmax(density)), density.shape)
-    density_at = ((jx + sx / 2) * dx, (jy + sy / 2) * dy)
+    density_at = ((jx + cut_sx / 2) * dx, (jy + cut_sy / 2) * dy)
     declared_density = cut_density is not None and cut_density.get("value") is not None
     density_limit = cut_density["value"] if declared_density else o["cut_density_m_per_m2_per_mm"] * t
 
@@ -377,6 +412,21 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
 
     supports = {"vertical_edges": case("deux bords verticaux (poteaux)", width, posts, posts_all),
                 "horizontal_edges": case("bords haut et bas (rails)", height, rails, rails_all)}
+    stiff = site.get("horizontal_stiffeners")
+    if stiff:
+        sub_span = height / (stiff["count"] + 1)
+        along_ys, all_ys = sections(
+            edges[:, [1, 0, 3, 2]], height, width, n, sub_span * o["load_path_fraction"], o["continuity_step_mm"]
+        )
+        stiff_res = stiffened_beam(along_ys, height, stiff["count"], width, t, pressure, o["E_MPa"])
+        stiff_all = stiffened_beam(all_ys, height, stiff["count"], width, t, pressure, o["E_MPa"])
+        noun = "traverse horizontale" if stiff["count"] == 1 else "traverses horizontales"
+        supports["horizontal_stiffeners"] = case(
+            f"{stiff['count']} {noun} ({stiff['profile']}, sous-portée {sub_span:.0f} mm, provisoire)",
+            sub_span,
+            stiff_res,
+            stiff_all,
+        )
     if site["supports"] == "ground_stakes":
         # Console de la hauteur hors sol ; la flèche admissible d'une console se lit sur deux fois sa longueur.
         free = height - site["embedment_mm"]
@@ -403,8 +453,22 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
     if density.max() > density_limit:
         findings.append(finding("CUT_DENSITY", "warning",
             "Découpes très denses pour cette épaisseur : risque de voile thermique à la découpe.",
-            density_at, cut_density_m_per_m2=float(density.max()), window_mm=size * max(dx, dy),
-            threshold_m_per_m2=density_limit, **density_source))
+            density_at, cut_density_m_per_m2=float(density.max()), window_mm=density_size * max(dx, dy),
+            window_width_mm=cut_sx * dx, window_height_mm=cut_sy * dy, threshold_m_per_m2=density_limit,
+            **{k: cut_density[k] for k in ("rule_reference", "rule_date") if cut_density and cut_density.get(k)}, **density_source))
+    if cut_density and cut_density.get("window_mm") and density.max() > density_limit:
+        from scipy.ndimage import label, maximum_position
+        areas, count = label(density > density_limit, structure=np.ones((3,3)))
+        if count > 1:
+            peaks = maximum_position(density, areas, list(range(1,count+1)))
+            for py, px in sorted(peaks, key=lambda point: -density[point])[:32]:
+                if areas[py,px] == areas[jy,jx]:
+                    continue
+                findings.append(finding("CUT_DENSITY","warning","Autre zone dépassant la densité de coupe déclarée.",
+                    ((px+cut_sx/2)*dx,(py+cut_sy/2)*dy), cut_density_m_per_m2=float(density[py,px]),
+                    window_mm=density_size*max(dx,dy), window_width_mm=cut_sx*dx, window_height_mm=cut_sy*dy,
+                    threshold_m_per_m2=density_limit,
+                    **{k:cut_density[k] for k in ("rule_reference","rule_date") if cut_density.get(k)},**density_source))
     if open_percent > o["max_open_percent"]:
         findings.append(finding("OPEN_AREA", "warning",
             "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. "
@@ -419,7 +483,8 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
                    else (width / 2, held_case["critical_mm"]))  # rails and ground: along the height
     load = dict(wind_pressure_kN_m2=o["wind_pressure_kN_m2"], cp_net=site["cp_net"], load_factor=gamma,
                 pressure_coefficient=cp, pressure_coefficient_rule=cp_rule, solidity=solidity,
-                design_pressure_kN_m2=design_pressure, supports=site["supports"])
+                design_pressure_kN_m2=design_pressure, supports=site["supports"],
+                **({"horizontal_stiffeners": dict(stiff)} if stiff else {}))
     unbounded = held_case["max_stress_MPa"] is None
     if unbounded or (held_case["yield_ratio"] or 0) > 1:
         findings.append(finding("WIND_YIELD", "warning",
@@ -457,6 +522,7 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
         "design_pressure_kN_m2": design_pressure,
         "site_supports": site["supports"],
         "brackets_per_edge": site["brackets_per_edge"],
+        **({"horizontal_stiffeners": dict(stiff)} if stiff else {}),
         "governing_support": governing_key,
         "site_origins": dict(site["origins"]),
         "site_text": describe_site(site),

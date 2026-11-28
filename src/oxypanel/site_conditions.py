@@ -19,6 +19,10 @@ SUPPORTS = {
 # « ground_stakes », où elle est requise. 200 mm : pique des panneaux à planter du commerce.
 EMBEDMENT_BOUNDS = (50.0, 1000.0)
 DEFAULT_EMBEDMENT_MM = 200.0
+# Traverses horizontales (raidisseurs) fixées sur les poteaux ou le cadre ; présentes
+# seulement quand le projet en déclare (1 à 3). Hors panneau planté au sol.
+STIFFENER_COUNT_BOUNDS = (1, 3)
+DEFAULT_STIFFENER_PROFILE = "Tube carré 40 × 40 × 3 mm"
 # Valeurs provisoires, à confirmer pour chaque site :
 # - vent de référence 0,6 kN/m² : ordre de grandeur d'une pression de pointe en jardin peu exposé ;
 # - cp_net 1,3 : mur isolé plein, EN 1991-1-4 §7.4.1, valeur moyenne des zones, à confirmer ;
@@ -62,7 +66,7 @@ def _number(value, key):
 
 def validate(site):
     """Bloc `site` d'un projet, complet et borné. `embedment_mm` n'existe que pour un panneau planté."""
-    if (not isinstance(site, dict) or set(site) - {"embedment_mm"} != KEYS
+    if (not isinstance(site, dict) or set(site) - {"embedment_mm", "horizontal_stiffeners"} != KEYS
             or ("embedment_mm" in site) != (site.get("supports") == "ground_stakes") or site["schema_version"] != 1):
         raise InputError("Site et pose : bloc incomplet ou inconnu", code="schema")
     result = {"schema_version": 1, **{key: _number(site[key], key) for key in BOUNDS}}
@@ -88,7 +92,36 @@ def validate(site):
         if not valid:
             raise InputError(f"Site et pose : profondeur plantée entre {low:g} et {high:g} mm requise", code="schema")
         planted = {"embedment_mm": float(depth)}
-    return {**result, "supports": site["supports"], "brackets_per_edge": brackets, **planted,
+    stiffeners = {}
+    if "horizontal_stiffeners" in site:
+        if site["supports"] == "ground_stakes":
+            raise InputError(
+                "Site et pose : traverses horizontales non prévues sur un panneau planté au sol",
+                code="schema",
+            )
+        raw = site["horizontal_stiffeners"]
+        if not isinstance(raw, dict) or set(raw) != {"count", "profile"}:
+            raise InputError("Site et pose : traverses horizontales incomplètes", code="schema")
+        count = raw["count"]
+        low_count, high_count = STIFFENER_COUNT_BOUNDS
+        if type(count) is not int or not low_count <= count <= high_count:
+            raise InputError(
+                f"Site et pose : {low_count} à {high_count} traverses horizontales requises",
+                code="schema",
+            )
+        profile = raw["profile"]
+        if (
+            not isinstance(profile, str)
+            or not profile.strip()
+            or len(profile.strip()) > 120
+            or any(ord(c) < 32 for c in profile)
+        ):
+            raise InputError(
+                "Site et pose : profil de traverse requis (1 à 120 caractères)",
+                code="schema",
+            )
+        stiffeners = {"horizontal_stiffeners": {"count": count, "profile": profile.strip()}}
+    return {**result, "supports": site["supports"], "brackets_per_edge": brackets, **planted, **stiffeners,
             "source": source.strip()}
 
 
@@ -117,7 +150,11 @@ def resolve(site=None):
     declared = site is not None
     origins = {
         key: "project_site"
-        if declared and (values[key] != DEFAULTS[key] or values["source"])
+        if declared and (
+            values[key] != DEFAULTS[key]
+            or (key == "supports" and "horizontal_stiffeners" in values)
+            or values["source"]
+        )
         else "provisional_default"
         for key in ("wind_pressure_kN_m2", "cp_net", "load_factor", "supports", "deflection_ratio")
     }
@@ -145,6 +182,10 @@ def describe(resolved):
         supports += f", {resolved['brackets_per_edge']} pattes par bord"
     if resolved["supports"] == "ground_stakes":
         supports += f", {fr(resolved['embedment_mm'])} mm enterrés"
+    stiff = resolved.get("horizontal_stiffeners")
+    if stiff:
+        noun = "traverse horizontale" if stiff["count"] == 1 else "traverses horizontales"
+        supports += f", {stiff['count']} {noun} ({stiff['profile']}, liaison sans jeu supposée)"
     return "; ".join(
         [
             cite("wind_pressure_kN_m2", f"vent {fr(resolved['wind_pressure_kN_m2'])} kN/m²"),

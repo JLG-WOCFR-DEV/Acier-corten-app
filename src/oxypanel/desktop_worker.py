@@ -93,17 +93,23 @@ def dispatch(request):
     emit("progress", {"stage": operation, "message": "Traitement : " + str(operation)})
     if operation == "doctor":
         return diagnose()
+    if operation == "generate_local_svg":
+        from .local_generation import generate
+        return generate(request.get("prompt"), request.get("spec"), request.get("workshop"),
+                        request.get("target"), request.get("tolerance"), request.get("mode","parametric"))
     if operation in ("check_generated_svg", "create_generated_svg_draft"):
         from . import cutting_workflow
 
         if operation == "check_generated_svg":
-            return cutting_workflow.check_svg(request.get("svg"), request.get("spec"))
+            return cutting_workflow.check_svg(request.get("svg"), request.get("spec"), request.get("workshop"))
         return cutting_workflow.create_svg_draft(
             request.get("svg"),
             request.get("spec"),
             request.get("prompt"),
             repair_disconnected=request.get("repair_disconnected", False),
             description=request.get("description", ""),
+            generation=request.get("generation"),
+            workshop=request.get("workshop"),
         )
     if operation == "resume_cutting_workflow":
         from .cutting_workflow import resume_workflow
@@ -148,6 +154,11 @@ def dispatch(request):
 
         return open_motif(_required_text(request, "path"), _required_text(request, "motif"))
     if operation == "new_project":
+        if "image_brief" in request:
+            from .cutting_workflow import create_mask_project
+            if request.get("settings") is not None:
+                raise InputError("Les dimensions du projet PNG proviennent du brief image.")
+            return create_mask_project(_required_text(request, "path"), _required_text(request, "source"), request["image_brief"])
         return projects.new_project(
             _required_text(request, "path"), _required_text(request, "source"), request.get("settings")
         )
@@ -631,12 +642,17 @@ def preload():
             pass
 
 
+MAX_REQUEST_BYTES = 2 * 1024 * 1024
+
+
 def main():
     request = {}
     if os.environ.get("ACIER_CORTEN_PRELOAD") == "1":
         preload()
     try:
-        line = sys.stdin.readline(2 * 1024 * 1024)
+        line = sys.stdin.readline(MAX_REQUEST_BYTES + 1)
+        if len(line.encode("utf-8")) > MAX_REQUEST_BYTES:
+            raise InputError("Requête trop volumineuse (2 Mio maximum).", code="schema")
         request = json.loads(line)
         if not isinstance(request, dict):
             raise InputError("Requête JSON objet requise", code="schema")

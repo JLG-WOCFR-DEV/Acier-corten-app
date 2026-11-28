@@ -9,6 +9,7 @@ from oxypanel.import_framing import Framing, mapping, set_framing, transform
 from oxypanel.mechanical_case import file_digest
 from oxypanel.model import InputError, Settings
 from oxypanel.project_backup import backup_project, restore_project
+from oxypanel.site_conditions import default_site
 from oxypanel.source_import import metadata
 from oxypanel.svg import read_svg
 
@@ -124,6 +125,28 @@ def test_conflict_prevents_apply_and_another_users_settings_are_kept(tmp_path):
     assert error.value.code == "import_framing_conflict"
     assert (root / "project.json").read_bytes() == before
     assert projects.snapshot(root)["project"]["import_framing"] == configured["project"]["import_framing"]
+
+
+@pytest.mark.parametrize("mode", ["crop", "pad", "adapt", "place"])
+def test_framing_keeps_the_panel_height_above_its_embedment(tmp_path, mode):
+    root = tmp_path / "project"
+    site = {**default_site(), "supports": "ground_stakes", "embedment_mm": 200}
+    created = projects.new_project(root, picture(tmp_path), {"panel_height_mm": 500}, site=site)
+    project_file = root / "project.json"
+    before = project_file.read_bytes()
+    # The 2:1 format also lets the adapt mode validate the source proportions.
+    for height in (100, 200):
+        dimensions = {"panel_width_mm": 2 * height, "panel_height_mm": height, "panels": 1, "gap_mm": 0}
+        with pytest.raises(InputError, match="profondeur plantée .* rester inférieure") as error:
+            apply(root, created, mode, dimensions)
+        assert error.value.code == "schema"
+        assert project_file.read_bytes() == before
+    dimensions = {"panel_width_mm": 402, "panel_height_mm": 201, "panels": 1, "gap_mm": 0}
+    apply(root, created, mode, dimensions)
+    _, project = projects.load(root)
+    assert project["settings"]["panel_height_mm"] == 201
+    assert project["site"] == site
+    assert project["import_framing"]["options"]["mode"] == mode
 
 
 def test_adapt_requires_explicit_correct_physical_format_and_foreign_fields_are_rejected(tmp_path):

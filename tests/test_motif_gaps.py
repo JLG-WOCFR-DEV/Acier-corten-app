@@ -193,6 +193,15 @@ def test_table_is_complete_below_the_reach_it_reports():
     assert estimate(full, 1.0, (10, 10), settings, 9, 9)["covered"]
 
 
+def test_reach_requested_at_the_threshold_covers_the_placement():
+    scale, threshold = 0.576, 20
+    reach = threshold / scale
+    gaps = table(source("cut"), "cut", reach=reach)
+    settings = Settings(panel_width_mm=400, panel_height_mm=200)
+    assert not gaps["truncated"] and gaps["reach"] == reach
+    assert estimate(gaps, scale, (10, 10), settings, threshold, threshold)["covered"]
+
+
 def test_pairs_belong_to_one_metal_piece_and_islands_are_counted():
     left = box(0, 0, 40, 40).difference(unary_union([box(5, 5, 15, 15), box(17, 5, 27, 15)]))
     right = box(41, 0, 80, 40).difference(box(43, 5, 53, 15))

@@ -107,6 +107,8 @@ def path_points(element, tolerance, *, closed=True):
         path = parse_path(element.get("d",""))
     except Exception as exc:
         raise InputError(f"Chemin SVG invalide : {exc}") from exc
+    if not path:
+        raise InputError("Chemin SVG vide.")
     rings = []
     for sub in path.continuous_subpaths():
         if closed and not sub.isclosed():

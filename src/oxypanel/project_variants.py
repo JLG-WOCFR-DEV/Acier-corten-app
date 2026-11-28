@@ -39,7 +39,18 @@ def duplicate_project(source, expected_updated_utc, *, name=None, root=None):
             project['name'] = name.strip() if name is not None else original['name'][:108]+' — variante'
             project['created_utc'] = origin['created_utc']
             project['variant_origin'] = origin
-            projects.save(copy, project)
+            from . import workshop_profile
+            profile = workshop_profile.load(copy)["profile"]
+            sidecars = {}
+            if any(row["availability"] == "confirmed" for row in profile.get("stock", [])):
+                from .cutting_workflow import load_project_brief
+                new_profile = {**workshop_profile.new_order(profile), "revision": profile["revision"]+1}
+                sidecars[workshop_profile.FILENAME] = new_profile
+                brief = load_project_brief(copy)
+                if brief and brief.get("workshop_sha256") == workshop_profile.digest(profile):
+                    sidecars["cutting-brief.json"] = {**brief, "workshop_sha256": workshop_profile.brief_signature(profile)}
+                project.update(dirty=True, stock_geometry={})
+            projects.save(copy, project, sidecars=sidecars)
             if managed is not None:
                 return projects.snapshot(copy)
             # Publish into an exclusively reserved directory. project.json is the

@@ -91,7 +91,7 @@ def unwrap(value):
 
 
 @contextmanager
-def execution(identifier, payload, expected_context=None):
+def execution(identifier, payload, expected_context=None, *, checked_context=None):
     if identifier is None:
         yield
         return
@@ -107,7 +107,7 @@ def execution(identifier, payload, expected_context=None):
     with projects.project_writer(root) if root is not None else nullcontext():
         if root is not None:
             state = review_journal.inspect(root)
-            if state['state_sha256'] != expected_context:
+            if state['state_sha256'] != (checked_context or expected_context):
                 raise InputError('Le projet a changé. Rouvrez-le avant de modifier ses données.', code='review_journal_conflict')
             if state['state'] in ('pending', 'command_pending'):
                 raise InputError('Reprenez l’enregistrement avant cette modification.', code='review_journal_pending')

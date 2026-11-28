@@ -22,6 +22,13 @@ from .svg import write_svg
 from .failure_diagnostics import MechanicalFailure, mesh_process_failure, mesh_quality_failure, prefixed, failure_html
 
 
+def _engine_identity():
+    return digest({p.name:file_digest(p) for p in sorted(Path(__file__).parent.glob("*.py"))})
+
+
+_ENGINE_AT_IMPORT = _engine_identity()
+
+
 def physical_digest(case, geometry):
     return digest({'geometry_wkb': normalize_geometry(geometry).wkb_hex,
                    **{k: v for k,v in case.to_dict().items() if k in
@@ -62,11 +69,17 @@ def write_report(out, data, title):
 def make_mesh(case, source, out):
     attempts = []
     # Bounded strategies, unchanged acceptance thresholds. Never change geometry.
-    for index, algorithm in enumerate((case.mesh.algorithm, 5 if case.mesh.algorithm == 6 else 6),1):
+    algorithms = (case.mesh.algorithm, 5 if case.mesh.algorithm == 6 else 6, case.mesh.algorithm)
+    for index, algorithm in enumerate(algorithms, 1):
+        refine = index == 3
+        if refine and not any(a['quality']['minimum_angle_deg'] <= 1 for a in attempts):
+            break
         dest = out/f'mesh-attempt-{index}'
         dest.mkdir()
         args = [sys.executable,'-m','oxypanel.mesh_worker',str(source),str(dest),'--height',str(case.height_mm),
                 '--size',str(case.mesh.size_mm),'--algorithm',str(algorithm),'--max-triangles',str(case.mesh.max_triangles)]
+        if refine:
+            args.append('--refine-short-edges')
         if case.mesh.local_size_mm is not None:
             args += ['--local-size',str(case.mesh.local_size_mm),'--refine-distance',str(case.mesh.refine_distance_mm)]
         if case.mesh.size_source_policy != 'legacy':
@@ -112,8 +125,27 @@ def run_case(case_path, solver, out, *, override=None):
               'qualification_status':'not_evaluated','physical_sha256':physical_digest(case,geometry),
               'source_sha256':file_digest(source),'timings':{},'artifacts':{},
               'versions':{'python':sys.version.split()[0], **{p:importlib.metadata.version(p) for p in ('acier-corten-app','numpy','shapely')}}}
-    record['engine_sha256'] = digest({p.name:file_digest(p) for p in sorted(Path(__file__).parent.glob('*.py'))})
+    record['engine_sha256'] = _ENGINE_AT_IMPORT
+    record['engine_files_match_loaded'] = _engine_identity() == _ENGINE_AT_IMPORT
     record['input_sha256'] = digest({'case':case.to_dict(),'source_sha256':record['source_sha256'],'solver':solver})
+    from .mechanical_reuse import checked_previous, copy_verified
+    cached = checked_previous(out, record) if record["engine_files_match_loaded"] else None
+    if cached is not None:
+        folder, files, mesh_path, prior, same = cached
+        if same:
+            try:
+                copy_verified(folder, files, out, files)
+            except (OSError, ValueError):
+                cached = None
+            else:
+                elapsed = time.perf_counter()-started
+                record = {**prior, "reused_utc":record["created_utc"], "reused_run_sha256":files["run.json"],
+                          "reused_from":str(folder.relative_to(folder.parents[2])), "original_timings":prior.get("original_timings",prior["timings"]),
+                          "timings":{"reuse_seconds":elapsed, "total_seconds":elapsed, "solver_seconds":0}}
+                write_json(out/'run.json', record)
+                write_report(out, record, case.name)
+                manifest(out)
+                return record
     write_json(out/'run.json',record)
     try:
         saved_source = out/('source'+source.suffix.lower());shutil.copyfile(source,saved_source)
@@ -126,7 +158,19 @@ def run_case(case_path, solver, out, *, override=None):
             raise InputError('Relecture DXF non conforme')
         record['dxf_sha256']=file_digest(out/'geometry.dxf')
         record['execution_status']='running';write_json(out/'run.json',record)
-        mark=time.perf_counter();mesh, mesh_dir=make_mesh(case,out/'geometry.wkt',out)
+        mark = time.perf_counter()
+        if cached:
+            mesh_dir = out / mesh_path.parent
+            names = [n for n in files if n.startswith("mesh-attempt-") or n == "mesh-attempts.json"]
+            try:
+                copy_verified(folder, files, out, names)
+                mesh = read_json(out / mesh_path)
+                mesh["quality"] = read_json(mesh_dir / "quality.json")
+                record["reused_mesh_sha256"] = files[str(mesh_path)]
+            except (OSError, ValueError):
+                cached = None
+        if not cached:
+            mesh, mesh_dir = make_mesh(case, out/'geometry.wkt', out)
         record['timings']['mesh_seconds']=time.perf_counter()-mark
         record['mesh']=mesh['quality'];record['artifacts']['mesh']=str(mesh_dir.relative_to(out)/'mesh.json')
         mark=time.perf_counter();load_meta=write_case_decks(case,mesh,out/'decks')
@@ -189,6 +233,9 @@ def run_study(case_path, solver, out, *, emit=None):
             run=run_case(case_path,solver,out/directory,override=current)
             entry={k:run[k] for k in ('execution_status','numerical_status','input_sha256')}
             entry.update(directory=directory,mesh_size_mm=size)
+            for key in ("reused_run_sha256", "reused_mesh_sha256"):
+                if key in run:
+                    entry[key] = run[key]
             if 'results' in run:entry['results']=run['results']
             study['runs'].append(entry)
             if run['execution_status'] != 'completed':

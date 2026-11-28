@@ -5,7 +5,7 @@ import os
 import re
 
 from . import review_journal as journal
-from .mechanical_case import digest
+from .mechanical_case import digest, file_digest
 from .model import InputError
 
 MAX_RESULT_BYTES = 32 * 1024 * 1024
@@ -101,7 +101,10 @@ def _witness(root):
             if len(files) >= 10000:
                 journal._error('État de commande trop volumineux')
             safe = journal._safe(root, str(relative))
-            files[str(relative)] = journal._file_hash(safe)
+            if relative.parts[0] == "calculations" and safe.is_file():
+                files[str(relative)] = file_digest(safe)
+            else:
+                files[str(relative)] = journal._file_hash(safe)
     return digest(files)
 
 
@@ -166,6 +169,126 @@ def _finish(root, begin, result_path):
 
 
 def run(payload, identifier, expected, dispatch):
+    if payload.get("operation") == "calculate" and payload.get("interactive") is True and identifier is not None:
+        return _interactive_calculation(payload, identifier, expected, dispatch)
+    return _run(payload, identifier, expected, dispatch)
+
+
+def _interactive_calculation(payload, identifier, expected, dispatch):
+    """Freeze under the journal lock, solve independently, publish through its normal receipt."""
+    from dataclasses import replace
+    from . import calculation_workspace, mechanical, projects
+    from .mechanical_case import file_digest, write_json
+    from .worker_execution import execution
+
+    root = Path(payload["path"]).resolve()
+    solver, study = payload["solver"], payload.get("study", True)
+    if solver not in ("aster", "calculix") or type(study) is not bool:
+        raise InputError("Paramètres de calcul invalides.")
+    with calculation_workspace.workspace(root) as job:
+        with projects.project_writer(root):
+            if identifier in journal._history(root)["commands"]:
+                return _run(payload, identifier, expected, dispatch)
+            with execution(identifier, payload, expected):
+                from .journal_recovery import guard as guard_repair
+                guard_repair(root)
+                built = projects.build_case(root, payload["panel"])
+                frozen = replace(built["case"], source="source.wkt")
+                source = job / frozen.source
+                source.write_bytes(built["source"].read_bytes())
+                if file_digest(source) != frozen.source_sha256:
+                    raise InputError("La géométrie a changé.")
+                write_json(job / "input-case.json", frozen.to_dict())
+                identity = journal._identity(root, True)["journal_id"]
+                binding = digest([identity, built["revision"]["id"], payload["panel"], solver, study,
+                                  frozen.to_dict(), mechanical._ENGINE_AT_IMPORT])
+                from .mechanical_reuse import resumable_image
+                retained = calculation_workspace.resume(root, job, binding, payload.get("reuse", True),
+                                                        lambda f: resumable_image(f, solver, study))
+        from .mechanical_reuse import previous_result
+        candidates = [r for r in reversed(built["project"]["history"]) if r.get("study") == study
+                      and r.get("panel") == payload["panel"] and r.get("revision") == built["revision"]["id"]
+                      and r.get("execution_status") == "completed" and r.get("result_manifest_sha256")]
+        config_hash = digest({"settings":built["settings"], "mechanical":built["mechanical"]})
+        prior = next((r for r in candidates if r["solver"] == solver and r["configuration_sha256"] == config_hash),
+                     candidates[0] if candidates else None)
+        reuse = None
+        if prior and payload.get("reuse", True):
+            try:
+                reuse = (journal._safe(root, prior["directory"]) / "result", prior["result_manifest_sha256"])
+            except (ValueError, OSError):
+                pass
+        token = previous_result.set(reuse)
+        try:
+            if retained:
+                status = retained
+            else:
+                result = (projects.run_study if study else projects.run_case)(job / "input-case.json", solver, job / "result")
+                status = dict(execution_status=result["execution_status"], numerical_status=result["numerical_status"])
+            calculation_workspace.mark_ready(job, binding, status)
+        except KeyboardInterrupt:
+            status = dict(execution_status="cancelled", numerical_status="not_evaluated", reason="Annulation utilisateur")
+        except (ValueError, OSError) as exc:
+            status = dict(execution_status="failed", numerical_status="not_evaluated", reason=str(exc))
+        finally:
+            previous_result.reset(token)
+
+        def publish(_):
+            # _run rechecks the original context and owns the writer lock at this point.
+            import uuid
+            _, project = projects.load(root)
+            run_id = "calculation-" + uuid.uuid4().hex
+            dest = journal._safe(root, "calculations/" + run_id)
+            dest.parent.mkdir(exist_ok=True)
+            before = file_digest(root / "project.json")
+            try:
+                job.rename(dest)
+                record = dict(id=run_id, directory=str(dest.relative_to(root)), revision=built["revision"]["id"],
+                              panel=payload["panel"], solver=solver, study=study, created_utc=projects.stamp(),
+                              configuration_sha256=digest({"settings": built["settings"], "mechanical": built["mechanical"]}),
+                              input_sha256=file_digest(dest / "input-case.json"), qualification_status="not_evaluated", **status)
+                manifest = dest / "result/manifest.json"
+                if record["execution_status"] == "completed" or manifest.is_file():
+                    try:
+                        projects.bound_result(root, project, record)
+                        record["result_manifest_sha256"] = file_digest(manifest)
+                    except KeyboardInterrupt:
+                        record.update(execution_status="cancelled", numerical_status="not_evaluated", reason="Annulation utilisateur")
+                    except (ValueError, OSError, KeyError, TypeError, AttributeError, IndexError) as exc:
+                        record.update(execution_status="failed", numerical_status="not_evaluated", reason=str(exc))
+                project["history"].append(record)
+                projects.save(root, project)
+            except BaseException:
+                # An interrupted durable publication owns its artifacts for recovery.
+                if (dest.is_dir() and not job.exists() and file_digest(root / "project.json") == before
+                        and journal._history(root)["pending"] is None):
+                    dest.rename(job)
+                raise
+            return projects.snapshot(root)
+        # Only retry acquisition. Never repeat a publication that has begun.
+        from contextlib import ExitStack
+        from time import monotonic, sleep
+        deadline = monotonic() + 5
+        with ExitStack() as stack:
+            while True:
+                try:
+                    stack.enter_context(projects.project_writer(root))
+                    break
+                except InputError as exc:
+                    if exc.code != "project_busy" or monotonic() >= deadline:
+                        raise
+                    sleep(0.05)
+            state = journal.inspect(root)
+            checked = state["state_sha256"]
+            if checked != expected:
+                _, current = projects.load(root)
+                if (current["dirty"] or current["active_revision"] != built["revision"]["id"]
+                        or current["mechanical"] != built["mechanical"] or current["settings"] != built["settings"]):
+                    raise InputError("Le dessin ou les paramètres ont changé. Relancez le calcul.", code="calculation_obsolete")
+            return _run(payload, identifier, expected, publish, checked_context=checked)
+
+
+def _run(payload, identifier, expected, dispatch, *, checked_context=None):
     from . import projects
     from .worker_execution import MUTATIONS, execution
     from . import project_creation
@@ -192,7 +315,7 @@ def run(payload, identifier, expected, dispatch):
             _validate_result_state(root, result)
             return deepcopy(result['response'])
         # The freshness check precedes the durable begin and all domain effects.
-        with execution(identifier, payload, expected):
+        with execution(identifier, payload, expected, checked_context=checked_context):
             journal._identity(root, True)
             history = journal._history(root)
             if len(history['events']) + 4 > journal.MAX_EVENTS:
@@ -203,10 +326,11 @@ def run(payload, identifier, expected, dispatch):
                 journal._sync(folder.parent.parent)
             if folder.exists():
                 journal._error('Préparation de commande conservée sans événement ; réparation explicite requise')
+            before = _witness(root)
             folder.mkdir()
             intent = {'schema_version': 1, 'kind': 'NativeCommandIntent', 'request_id': identifier,
                       'request_sha256': requested_sha, 'payload': deepcopy(payload), 'expected_context': expected,
-                      'before_witness': _witness(root)}
+                      'before_witness': before}
             journal._exclusive(folder/'intent.json', journal._json(intent))
             journal._sync(folder.parent)
             journal._checkpoint('command_intent_staged')
