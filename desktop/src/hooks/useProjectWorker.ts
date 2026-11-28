@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { createNativeWorkerTransport } from '../services/nativeWorker';
+import { useState, useCallback, useRef } from 'react';
 import { errorMessage, parseError } from '../actionableError';
 import { calculationJournal } from '../cancellationDisplay';
 import { recordDebug } from '../debugLog';
@@ -8,6 +9,16 @@ import type { Data, Setter } from '../workbench/types';
 import type { useProject } from './useProject';
 import { useWorker } from './useWorker';
 import type { WorkerCallbacks } from '../workerSession';
+
+const CALCULATION_INVALIDATING_OPS = new Set([
+  'configure',
+  'apply_correction',
+  'set_import_framing',
+  'apply_import_candidate',
+  'undo',
+  'redo',
+  'apply_recipe',
+]);
 
 type Input = {
   native: boolean;
@@ -27,9 +38,11 @@ export function createProjectWorkerCallbacks(
   {
     setCurrentOperation,
     setManagedCreationInterrupted,
+    cancelStaleCalculation,
   }: {
     setCurrentOperation: Setter<string>;
     setManagedCreationInterrupted: Setter<boolean>;
+    cancelStaleCalculation?: () => void;
   },
 ): Omit<WorkerCallbacks<ProjectContext>, 'busy'> & { prepare: (payload: Data) => Data } {
   return {
@@ -80,7 +93,10 @@ export function createProjectWorkerCallbacks(
         const line = calculationJournal(run);
         recordDebug(line.level, line.text);
         if (line.level === 'error') setMessages((current) => [...current, line.text]);
-      } else recordDebug('info', `${operation} terminé`);
+      } else {
+        recordDebug('info', `${operation} terminé`);
+        if (CALCULATION_INVALIDATING_OPS.has(operation)) cancelStaleCalculation?.();
+      }
       return true;
     },
     error: (error, payload) => {
@@ -114,12 +130,70 @@ export function createProjectWorkerCallbacks(
 export function useProjectWorker(input: Input) {
   const [currentOperation, setCurrentOperation] = useState('');
   const [managedCreationInterrupted, setManagedCreationInterrupted] = useState(false);
-  const worker = useWorker(
+  const calculatingRef = useRef(false);
+  const cancelCalcRef = useRef<() => Promise<unknown>>(async () => undefined);
+  const callbacks = createProjectWorkerCallbacks(input, {
+    setCurrentOperation,
+    setManagedCreationInterrupted,
+    cancelStaleCalculation: () => {
+      if (!calculatingRef.current) return;
+      recordDebug('info', 'Calcul mécanique précédent annulé suite à une modification du projet');
+      input.setMessages((messages) => [
+        ...messages,
+        'Calcul mécanique précédent annulé : la géométrie ou les réglages ont changé.',
+      ]);
+      void cancelCalcRef.current().catch(() => {});
+    },
+  });
+  const worker = useWorker(input.native, callbacks);
+  const [transport] = useState(() => createNativeWorkerTransport(true));
+  const calculation = useWorker<ProjectContext & { path?: string }>(
     input.native,
-    createProjectWorkerCallbacks(input, {
-      setCurrentOperation,
-      setManagedCreationInterrupted,
-    }),
+    {
+      prepare: callbacks.prepare,
+      capture: () => ({ ...input.project.capture(), path: input.project.data?.path }),
+      current: (context) => context.path === input.project.data?.path,
+      start: () => {
+        input.setError('');
+        input.setMessages((messages) => [...messages, 'Calcul mécanique lancé.']);
+      },
+      progress: callbacks.progress,
+      result: (value, payload, context) => {
+        if (input.project.data?.project.updated_utc > value.project.updated_utc) return false;
+        if (!input.project.refreshMetadata(value, { ...input.project.capture(), edits: context.edits }, true)) {
+          input.setMessages((messages) => [
+            ...messages,
+            'Calcul terminé. Rouvrez le projet pour actualiser son historique.',
+          ]);
+          return false;
+        }
+        const run =
+          (Array.isArray(value.runs) ? value.runs.find((item: Data) => item.panel === payload.panel) : undefined) ??
+          value.runs?.[0];
+        input.setMessages((messages) => [...messages, calculationJournal(run).text]);
+        return true;
+      },
+      error: (e) => input.setError(errorMessage(e)),
+    },
+    transport,
   );
-  return { ...worker, currentOperation, managedCreationInterrupted };
+  calculatingRef.current = calculation.busy;
+  cancelCalcRef.current = calculation.cancel;
+  const ordinaryPerform = worker.perform,
+    calculationPerform = calculation.perform;
+  const perform = useCallback(
+    (payload: Data) =>
+      payload.operation === 'calculate'
+        ? calculationPerform({ ...payload, interactive: true })
+        : ordinaryPerform(payload),
+    [ordinaryPerform, calculationPerform],
+  );
+  return {
+    ...worker,
+    perform,
+    calculating: calculation.busy,
+    cancelCalculation: calculation.cancel,
+    currentOperation,
+    managedCreationInterrupted,
+  };
 }

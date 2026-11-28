@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { ActionIcon, IconButton } from './ActionIcon';
 import Field from './workbench/Field';
+import PanelFormatSelect from './workbench/PanelFormatSelect';
 import IssueNotice from './IssueNotice';
 import { operationIssue, parseError } from './actionableError';
 import {
@@ -197,34 +198,38 @@ export default function ImportFramingDialog({
   // An image has no geometry before it is vectorised, and the browser preview has no worker.
   const estimable = input.kind === 'svg' && (!!gapsTransport || isNativeDesktop());
   const [gaps, setGaps] = useState<Partial<Record<string, GapsTable>>>({});
-  const [gapsFailed, setGapsFailed] = useState(false);
+  const [gapsFailures, setGapsFailures] = useState<Partial<Record<string, boolean>>>({});
   const gapsSession = useRef<ReturnType<typeof createMotifGapsSession> | null>(null);
-  const asked = useRef<Partial<Record<string, number>>>({});
+  const inFlight = useRef<Partial<Record<string, number>>>({});
   useEffect(() => {
     if (!estimable) return;
-    const mounted = createMotifGapsSession(gapsTransport ?? createNativeWorkerTransport(), (value, error) => {
-      setGapsFailed(!!error || value?.status !== 'available');
-      if (value?.status === 'available') setGaps((current) => ({ ...current, [value.motif]: value as GapsTable }));
+    setGaps({});
+    setGapsFailures({});
+    const mounted = createMotifGapsSession(gapsTransport ?? createNativeWorkerTransport(), (value, error, request) => {
+      delete inFlight.current[request.motif];
+      setGapsFailures((current) => ({ ...current, [request.motif]: !!error || value?.status !== 'available' }));
+      if (value?.status === 'available') setGaps((current) => ({ ...current, [request.motif]: value as GapsTable }));
     });
     gapsSession.current = mounted;
     return () => {
       mounted.dispose();
       if (gapsSession.current === mounted) gapsSession.current = null;
-      asked.current = {};
+      inFlight.current = {};
     };
   }, [estimable, gapsTransport]);
   const table = gaps[motif] ?? null;
   const scale = layout?.scale ?? 0;
   const reach = estimable && !locked ? reachToRequest(table, scale) : null;
+  const gapsFailed = gapsFailures[motif] ?? false;
   useEffect(() => {
-    if (reach === null || (asked.current[motif] ?? 0) >= reach) return;
+    if (reach === null || gapsFailed || (inFlight.current[motif] ?? 0) >= reach) return;
     // Wait for the gesture to settle: each request reads the whole source again.
     const timer = window.setTimeout(() => {
-      asked.current[motif] = reach;
+      inFlight.current[motif] = reach;
       gapsSession.current?.request({ path: identity.path, source_sha256: identity.source_sha256, motif, reach });
     }, 200);
     return () => window.clearTimeout(timer);
-  }, [reach, motif, identity]);
+  }, [reach, motif, identity, gapsFailed, gapsTransport]);
   const estimate = useMemo(
     () => (table && layout ? estimateGaps(table, layout, target, table.thresholds) : null),
     // The layout is rebuilt at every render; its three numbers are what the estimate depends on.
@@ -502,11 +507,20 @@ export default function ImportFramingDialog({
             )}
             {estimable && layout && (
               <p className="framing-gaps" role="status" data-tone={report?.tone ?? 'info'}>
-                {report
-                  ? report.text
-                  : gapsFailed
-                    ? 'Estimation des ponts indisponible. L’analyse les contrôlera.'
-                    : 'Estimation des ponts en cours…'}
+                {gapsFailed && !estimate?.covered ? (
+                  <>
+                    Estimation des ponts indisponible. L’analyse les contrôlera.{' '}
+                    <button
+                      type="button"
+                      disabled={locked}
+                      onClick={() => setGapsFailures((current) => ({ ...current, [motif]: false }))}
+                    >
+                      Réessayer l’estimation
+                    </button>
+                  </>
+                ) : (
+                  (report?.text ?? 'Estimation des ponts en cours…')
+                )}
               </p>
             )}
             {layout && (
@@ -543,6 +557,16 @@ export default function ImportFramingDialog({
           </div>
           <fieldset disabled={locked} className="framing-controls">
             <legend>Plaques en mm</legend>
+            <PanelFormatSelect
+              widthMm={size.panel_width_mm}
+              heightMm={options.mode === 'adapt' ? undefined : size.panel_height_mm}
+              onChange={([width, height]) => {
+                setSize((current) => ({ ...current, panel_width_mm: width, panel_height_mm: height }));
+                drag.current = null;
+                setOptions((current) => (current.mode === 'adapt' ? changeFramingMode(current, 'place') : current));
+              }}
+            />
+            {options.mode === 'adapt' && <p className="helper">Choisir un format fixe passe au mode « Placer ».</p>}
             <div className="form-pair">
               <Field
                 label="Largeur / panneau"

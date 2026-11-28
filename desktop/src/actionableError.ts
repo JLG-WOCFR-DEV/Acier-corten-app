@@ -101,6 +101,16 @@ const guidance: Record<string, Guidance> = {
     consequence: 'Cette écriture ne peut pas utiliser l’ancien état.',
     next: 'Rouvrez le projet, puis examinez les copies conservées.',
   },
+  calculation_obsolete: {
+    title: 'Calcul devenu périmé',
+    consequence: 'Le dessin ou les conditions de pose ont changé pendant la résolution.',
+    next: 'Relancez le calcul sur la révision actuelle.',
+  },
+  ai_response: {
+    title: 'Réponse IA locale illisible',
+    consequence: 'Le lecteur ne peut pas exploiter cette proposition.',
+    next: 'Examinez les autres variantes ou reprenez le brief.',
+  },
   review_request_conflict: {
     title: 'Action à vérifier',
     consequence: 'La demande a déjà été traitée ou ses données ont changé.',

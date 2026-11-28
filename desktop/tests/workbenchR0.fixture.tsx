@@ -9,7 +9,7 @@ function Fixture() {
       <button id="toggle-workbench" onClick={() => setOpen((value) => !value)}>
         Basculer l’atelier de recette
       </button>
-      {open && <App active={true} onRamuresStudy={() => {}} />}
+      {open && <App active={true} onStudy={() => {}} onGuide={() => {}} />}
     </>
   );
 }

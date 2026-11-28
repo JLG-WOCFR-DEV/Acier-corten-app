@@ -10,7 +10,7 @@ export function readStrictJson(text: string, limit: number, invalidMessage: stri
     throw Error(invalidMessage);
   }
   const tokens =
-    content.match(/"(?:\\[\s\S]|[^"\\])*"|[{}\[\]:,]|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null/g) ?? [];
+    content.match(/"(?:\\[\s\S]|[^"\\])*"|[{}[\]:,]|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null/g) ?? [];
   const stack: (Set<string> | null)[] = [];
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];

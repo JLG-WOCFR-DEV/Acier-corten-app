@@ -1,3 +1,6 @@
+import WorkshopStock from './WorkshopStock';
+import OxymaxPublished from './OxymaxPublished';
+import { isOxymax } from './oxymaxPublic';
 import IssueNotice from './IssueNotice';
 import { preferencesStorage } from './services/preferencesStore';
 import { useEffect, useRef, useState } from 'react';
@@ -124,13 +127,18 @@ export default function WorkshopProfile({
     setIssue('');
     setNotice('');
     const response = (await perform({ operation: 'save_workshop_profile', path, expected: saved.etag, profile })) as
-      WorkshopState | undefined;
+      (WorkshopState & { downgraded_stock_references?: string[] }) | undefined;
     if (!alive.current) return;
     if (response) {
       returnToName.current = true;
       setSaved(response);
       setProfile(response.profile);
-      setNotice('Profil enregistré dans le projet. Il sera joint au prochain export de revue.');
+      const downgraded = response.downgraded_stock_references;
+      setNotice(
+        downgraded?.length
+          ? `Profil enregistré, mais la confirmation de stock a été ramenée à « Sur devis » pour : ${downgraded.join(', ')} (réanalysez le motif courant avant de confirmer la disponibilité pour cette commande).`
+          : 'Profil enregistré dans le projet. Il sera joint au prochain export de revue.',
+      );
       try {
         clearCopy();
       } catch (e) {
@@ -162,10 +170,12 @@ export default function WorkshopProfile({
       <details>
         <summary>Portée des confirmations</summary>
         <p>
-          Les règles restent à vérifier avec l’atelier. Elles ne modifient pas les contrôles du dessin ni la matière du
-          calcul.
+          Les seuils chiffrés enregistrés (ponts, ouvertures, bords, formats, épaisseurs, densité) pilotent les
+          contrôles géométriques. La matière du calcul mécanique et la validation atelier restent à confirmer
+          séparément.
         </p>
       </details>
+      {(!profile || isOxymax(profile.name)) && <OxymaxPublished />}
       {issue && (
         <IssueNotice
           alert
@@ -238,6 +248,9 @@ export default function WorkshopProfile({
                     edit({
                       ...profile,
                       name: e.target.value,
+                      ...(profile.stock
+                        ? { stock: profile.stock.map((row) => ({ ...row, availability: 'quote' as const })) }
+                        : {}),
                       rules: Object.fromEntries(
                         Object.entries(profile.rules).map(([k, r]) => [k, { ...r, status: 'provisional' }]),
                       ),
@@ -249,7 +262,11 @@ export default function WorkshopProfile({
                 {Object.values(profile.rules).filter((r) => r.status === 'confirmed').length}/
                 {Object.keys(fields).length} confirmations déclarées · révision enregistrée {saved.profile.revision}
               </p>
-              {profile.schema_version !== 4 && (
+              <WorkshopStock
+                rows={profile.stock ?? []}
+                onChange={(stock) => edit({ ...enableNumericWorkshop(profile), schema_version: 5, stock })}
+              />
+              {profile.schema_version < 4 && (
                 <>
                   <button type="button" disabled={locked} onClick={() => edit(enableNumericWorkshop(profile))}>
                     <ActionIcon name="measure" />
@@ -308,7 +325,7 @@ export default function WorkshopProfile({
                             : 'À renseigner'}
                       </span>
                     </summary>
-                    {profile.schema_version === 4 && v4MeasurementKeys.includes(key) && (
+                    {profile.schema_version >= 4 && v4MeasurementKeys.includes(key) && (
                       <WorkshopMeasurementInput
                         field={key}
                         label={label}

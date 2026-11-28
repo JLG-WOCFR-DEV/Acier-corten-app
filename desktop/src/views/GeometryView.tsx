@@ -9,6 +9,7 @@ import { findingMessage, findingSummary } from '../journeyMessages';
 import { ActionIcon } from '../ActionIcon';
 import { number } from '../workbench/display';
 import Field from '../workbench/Field';
+import PanelFormatSelect from '../workbench/PanelFormatSelect';
 import CuttingReview from '../CuttingReview';
 import { verdictBadge, verdictRows, type Verdict } from '../verdictDisplay';
 type GeometryParametersProps = {
@@ -133,6 +134,14 @@ export function GeometryParameters({
                 <ActionIcon name="crop" /> Cadrer l’image
               </button>
             )}
+            <PanelFormatSelect
+              widthMm={settings.panel_width_mm}
+              heightMm={settings.panel_height_mm}
+              onChange={([width, height]) => {
+                edit('settings', 'panel_width_mm', width);
+                edit('settings', 'panel_height_mm', height);
+              }}
+            />
             <div className="form-pair">
               <Field
                 required
@@ -298,8 +307,8 @@ export function GeometryParameters({
           <details>
             <summary>Détails de l’export</summary>
             <p className="helper">
-              DXF en mm, contours fermés sur le calque CUT. Appliquez les propositions avant l’export ; les observations
-              et règles atelier restent à examiner.
+              DXF en mm, contours fermés sur les calques DECOUPE_INTERIEURE et DECOUPE_EXTERIEURE. Appliquez les
+              propositions avant l’export ; les observations et règles atelier restent à examiner.
             </p>
           </details>
           <details open={correctionsOpen} onToggle={(event) => setCorrectionsOpen(event.currentTarget.open)}>
@@ -448,6 +457,18 @@ export function GeometryParameters({
                     {number(proposal.removed_metal_mm2)} mm². Régions : {proposal.before.metrics.metal_components} →{' '}
                     {proposal.after.metrics.metal_components}.
                   </p>
+                  {Array.from(
+                    new Set<string>([...proposal.before.findings, ...proposal.after.findings].map((f) => f.code)),
+                  ).map((code) => {
+                    const count = (list: { code: string }[]) => list.filter((f) => f.code === code).length;
+                    const before = count(proposal.before.findings),
+                      after = count(proposal.after.findings);
+                    return (
+                      <p key={code}>
+                        {cuttingFindingTitle(code)} · {before} → {after}
+                      </p>
+                    );
+                  })}
                   {proposal.change_metrics && (
                     <p className="helper">
                       Écart mesuré du contour : {number(proposal.change_metrics.boundary_deviation_mm, 5)} mm. Sommets :{' '}
@@ -512,6 +533,7 @@ type GeometryInspectionProps = {
   setFinding: Setter<Data | null>;
   setView: Setter<string>;
   prepareBridge: (center?: number[]) => Promise<void>;
+  prepareThicken?: (finding: Data) => Promise<void>;
   setError: Setter<string>;
 };
 export function GeometryInspection({
@@ -528,6 +550,7 @@ export function GeometryInspection({
   setFinding,
   setView,
   prepareBridge,
+  prepareThicken,
   setError,
 }: GeometryInspectionProps) {
   const rows = selected ? verdictRows<Data>(selected.verdict as Verdict | undefined, selected.findings) : null;
@@ -549,7 +572,7 @@ export function GeometryInspection({
           {f.position_mm ? (f.cluster_bounds_mm ? 'Localiser le plus serré ↗' : 'Localiser ↗') : 'Observation globale'}
         </small>
       </button>
-      <p className="finding-next">{findingMessage(f.code).next}</p>
+      {!f.evidence?.source_mm_per_pixel && <p className="finding-next">{findingMessage(f.code).next}</p>}
       <details>
         <summary>Détails</summary>
         <p>{f.message}</p>
@@ -572,6 +595,16 @@ export function GeometryInspection({
         >
           <ActionIcon name="bridge" />
           Relier l’îlot
+        </button>
+      )}
+      {(f.code === 'THIN_METAL' || f.code === 'CLOSE_CUTS') && f.position_mm && prepareThicken && (
+        <button
+          className="full"
+          disabled={!native || busy || !usable || !!proposal || !!livePreview}
+          onClick={() => void prepareThicken(f)}
+        >
+          <ActionIcon name="tools" />
+          Épaissir cette zone
         </button>
       )}
     </div>

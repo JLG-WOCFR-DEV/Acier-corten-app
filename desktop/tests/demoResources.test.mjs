@@ -15,6 +15,7 @@ test('recorded project, variant and standalone study resources retain their full
       '/preview-variants.json': variants,
       '/preview-workshop.json': workshop,
       '/preview-ramures.json': study,
+      '/preview-treillis.json': read('treillis'),
     };
   const resources = createDemoResources({
     read: async (path) => {
@@ -26,6 +27,9 @@ test('recorded project, variant and standalone study resources retain their full
   assert.deepEqual(await resources.project('variants'), variants);
   assert.deepEqual(await resources.project('workshop'), workshop);
   assert.deepEqual(await resources.study(), study);
+  const trellis = await resources.trellis();
+  assert.deepEqual(trellis, data['/preview-treillis.json']);
+  assert.equal(trellis.peak_normal.signed_mm, trellis.peak_normal.displacement_mm[2]);
   assert.deepEqual(paths, Object.keys(data));
 });
 
@@ -129,4 +133,27 @@ test('closing a resource wait aborts its HTTP signal and ignores the late body',
   assert.equal((await pending).code, 'service_closed');
   assert.equal(signal.aborted, true);
   reply({ status: 200, body: JSON.stringify(project) });
+});
+
+test('the two gravity studies open the corrected motifs with matched loads and supports', async () => {
+  const resources = createDemoResources({
+    read: async (path) => ({status: 200, body: readFileSync(new URL('../public' + path, import.meta.url), 'utf8')}),
+  });
+  const [bamboo, branches, reinforced] = await Promise.all([
+    resources.weight('bambou'), resources.weight('ramures'), resources.weight('bambou-renforce'),
+  ]);
+  for (const scene of [bamboo, branches, reinforced]) {
+    assert.equal(scene.width_mm, 400);
+    assert.equal(scene.height_mm, 400);
+    assert.equal(scene.thickness_mm, 3);
+    assert.equal(scene.load_context.support, 'simply_supported_perimeter');
+    assert.deepEqual(scene.load_context.gravity_m_s2, [0, 0, -9.80665]);
+    assert.equal(scene.load_context.pressure_MPa, 0);
+    assert.equal(scene.numerical_status, 'satisfactory');
+  }
+  assert.notEqual(bamboo.physical_sha256, branches.physical_sha256);
+  assert.notEqual(bamboo.physical_sha256, reinforced.physical_sha256);
+  assert.ok(reinforced.mass_kg > bamboo.mass_kg);
+  assert.ok(Math.abs(reinforced.peak_normal.signed_mm) < Math.abs(bamboo.peak_normal.signed_mm));
+  assert.ok(Math.abs(bamboo.peak_normal.signed_mm) > 3 * Math.abs(branches.peak_normal.signed_mm));
 });

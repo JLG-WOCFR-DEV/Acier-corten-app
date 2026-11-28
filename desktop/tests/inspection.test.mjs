@@ -210,3 +210,12 @@ test('the annotated capture keeps the legend below the view and names the calcul
   assert.equal(parseViewPreference('nope').view, 'iso');
   assert.match(serializeViewPreference({projection: 'perspective', view: 'front'}), /"units":"mm"/);
 });
+
+test('the flat view keeps Z upright and exports a displacement legend in real mm', () => {
+ const pose = viewPose('flat', deformedBounds(triangle, 1), 1.4);
+ assert.deepEqual(pose.up, [0,0,1]);
+ const record = inspectionRecord(triangle, {projection:'perspective',scale:647,reference:false,clipAxis:'z',
+  clipPositionMm:20,field:'deflection',shownMax:0.062,physicalMax:0.062});
+ assert.equal(record.legend.title, '|Uz| · mm');
+ assert.match(record.lines.join(' '),/Flèche normale/);
+});

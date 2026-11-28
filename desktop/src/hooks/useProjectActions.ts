@@ -6,7 +6,7 @@ import { defaultProjectsPath, loadProjectsFolder, newProjectPath, saveProjectsFo
 import type { CreationPreparation, UnreadableCreation } from '../CreationPreparations';
 import type { ProjectContext } from '../projectSession';
 import type { MotifOptions } from '../motifProperties';
-import type { CuttingSpec } from '../cuttingPrompt';
+import type { CuttingSpec, ImageMaskImport } from '../cuttingPrompt';
 import type { JourneyStep } from '../journeyContract';
 import type { Draft } from '../views/LibraryView';
 import type { FramingOptions, FrameDimensions } from '../importFraming';
@@ -149,27 +149,35 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     if (block) setError(block);
     return !block;
   }
-  async function create() {
-    if (!requireSaved()) return;
+  async function create(mask?: ImageMaskImport) {
+    if (!requireSaved()) return false;
     const source = await open({
       multiple: false,
-      filters: [{ name: 'Motif', extensions: ['svg', 'dxf', 'png', 'jpg', 'jpeg'] }],
+      filters: mask
+        ? [{ name: 'Masque PNG', extensions: ['png'] }]
+        : [{ name: 'Motif', extensions: ['svg', 'dxf', 'png', 'jpg', 'jpeg'] }],
     });
-    if (typeof source !== 'string') return;
+    if (typeof source !== 'string') return false;
     let parent: string;
     try {
       parent = projectsFolder || (await defaultProjectsFolder());
     } catch (e) {
       setError(String(e));
-      return;
+      return false;
     }
-    const response = await perform({ operation: 'new_project', source, path: newProjectPath(parent, source) });
-    if (!response) return;
+    const response = await perform({
+      operation: 'new_project',
+      source,
+      path: newProjectPath(parent, source),
+      ...(mask ? { image_brief: mask } : {}),
+    });
+    if (!response) return false;
     goStep('motif');
-    if (['svg', 'raster'].includes(response.input_metadata?.format) && response.original_image) {
+    if (!mask && ['svg', 'raster'].includes(response.input_metadata?.format) && response.original_image) {
       setError('');
       setFramingOpen(true);
     }
+    return true;
   }
   async function chooseProjectsFolder() {
     const folder = await open({ directory: true, multiple: false, title: 'Dossier où ranger les nouveaux projets' });
@@ -228,6 +236,8 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     prompt: string,
     repairDisconnected = false,
     description = '',
+    workshop?: import('../workshopForm').WorkshopProfile,
+    generation?: import('../cuttingPrompt').LocalDesign,
   ) {
     if (!requireSaved()) return false;
     setView('2d');
@@ -238,6 +248,8 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       prompt,
       description,
       repair_disconnected: repairDisconnected,
+      ...(workshop ? { workshop } : {}),
+      ...(generation ? { generation } : {}),
     });
     if (!response) return false;
     goStep(repairDisconnected ? 'cutting' : 'motif');
@@ -330,11 +342,18 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     await perform({ operation: 'analyze', path: base.path });
     return true;
   }
-  async function calculate() {
+  async function calculate(reuse = true) {
     if (!requireSaved()) return;
     const before = panelRuns;
     const previous = { mode, view, runChoice };
-    const response = await perform({ operation: 'calculate', path: data!.path, panel, solver, study });
+    const response = await perform({
+      operation: 'calculate',
+      path: data!.path,
+      panel,
+      solver,
+      study,
+      ...(reuse ? {} : { reuse: false }),
+    });
     if (!response) return;
     const after = (response.runs ?? []).filter((run: Data) => run.panel === panel);
     const next = outcomeView(previous, before, after);
@@ -481,6 +500,48 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       `${response.parameters.bridges.length} pont(s) préparé(s). Examinez chaque liaison et les observations avant d’appliquer le groupe.`,
     ]);
   }
+  async function prepareThicken(findingItem: Data) {
+    if (!data || !requireSaved()) return;
+    const position = findingItem?.position_mm;
+    if (!Array.isArray(position) || position.length !== 2) return;
+    const center = [Number(position[0]), Number(position[1])];
+    if (!center.every(Number.isFinite)) return;
+    const evidence = (findingItem.evidence ?? {}) as Record<string, unknown>;
+    const threshold =
+      typeof evidence.threshold_mm === 'number'
+        ? evidence.threshold_mm
+        : typeof evidence.provisional_threshold_mm === 'number'
+          ? evidence.provisional_threshold_mm
+          : Number(data.project.settings.ligament_alert_mm ?? 3);
+    const measured =
+      typeof evidence.measured_width_mm === 'number'
+        ? evidence.measured_width_mm
+        : typeof evidence.measured_gap_mm === 'number'
+          ? evidence.measured_gap_mm
+          : 0;
+    const amount = Math.max(0.5, Math.min(5, Math.ceil(((threshold - measured) / 2 + 0.5) * 2) / 2));
+    const radius = Math.max(15, Math.min(60, Math.round(threshold * 4)));
+    setCorrection('thicken');
+    setPoints((current) => ({ ...current, x: center[0], y: center[1], radius, amount }));
+    const response = await perform({
+      operation: 'propose_correction',
+      path: data.path,
+      panel,
+      correction: 'thicken',
+      parameters: { center, radius_mm: radius, amount_mm: amount },
+    });
+    if (!response) return;
+    setLivePreview(null);
+    setFinding(findingItem);
+    setProposal(response);
+    setShowProposal(true);
+    setCorrectionsOpen(true);
+    setView('2d');
+    goStep('cutting');
+    setMessages([
+      `Épaississement local préparé (+${amount} mm sur rayon ${radius} mm). Examinez le métal ajouté et retiré avant d’appliquer.`,
+    ]);
+  }
   async function previewCorrection() {
     if (!data || !requireSaved()) return;
     if (correction === 'bridge_group') {
@@ -601,6 +662,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     exportCuttingPackage,
     prepareBridge,
     prepareBridges,
+    prepareThicken,
     previewCorrection,
     backupProject,
     duplicateProject,

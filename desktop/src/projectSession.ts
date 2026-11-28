@@ -26,6 +26,8 @@ export function editProjectConfig(state: ProjectSession, config: WorkerData | nu
 }
 export function adoptProject(state: ProjectSession, value: WorkerData, context?: ProjectContext): ProjectSession {
   if (context && !currentProjectContext(state, context)) return state;
+  if (context && state.data?.path === value.path && state.data?.project.updated_utc > value.project.updated_utc)
+    return state;
   const edited = !!context && context.edits !== state.edits;
   // Do not switch away from a copy edited while the new project was loading.
   if (edited && state.data?.path !== value.path) return state;
@@ -43,6 +45,7 @@ export function refreshProjectMetadata(
   state: ProjectSession,
   value: WorkerData,
   context: ProjectContext,
+  preserveSelection = false,
 ): ProjectSession {
   if (!currentProjectContext(state, context) || !state.data || state.data.path !== value.path) return state;
   const edited = state.unsaved || context.edits !== state.edits;
@@ -55,7 +58,7 @@ export function refreshProjectMetadata(
   return {
     ...state,
     data: value,
-    selection: state.selection + 1,
+    selection: preserveSelection ? state.selection : state.selection + 1,
     unsaved: edited,
     config: edited
       ? {

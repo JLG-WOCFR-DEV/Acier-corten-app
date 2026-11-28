@@ -1,5 +1,6 @@
 /** Site and mounting of a project (site_conditions.py): defaults, bounds and their cited provenance. */
 export type SiteSupports = 'two_posts' | 'top_bottom_rails' | 'four_edges' | 'posts_with_brackets' | 'ground_stakes';
+export type SiteStiffeners = { count: number; profile: string };
 export type Site = {
   schema_version: 1;
   wind_pressure_kN_m2: number;
@@ -9,6 +10,8 @@ export type Site = {
   brackets_per_edge: number | null;
   /** Planted depth from the bottom edge; present only for `ground_stakes`. */
   embedment_mm?: number;
+  /** Optional horizontal traverses anchored to posts or frame (1 to 3); omitted when absent. */
+  horizontal_stiffeners?: SiteStiffeners;
   deflection_ratio: number;
   source: string;
 };
@@ -68,20 +71,46 @@ export const SITE_SUPPORTS: [SiteSupports, string][] = [
 ];
 /** Spike of the stake panels sold in garden centres. */
 export const DEFAULT_EMBEDMENT_MM = 200;
+/** Provisional horizontal traverse section for stiffness estimation. */
+export const DEFAULT_STIFFENER_PROFILE = 'Tube carré 40 × 40 × 3 mm';
 
-/** The site with its supports changed: brackets and planted depth exist only for their own supports. */
+/** The site with its supports changed: brackets, planted depth and stiffeners stay only where allowed. */
 export function withSupports(site: Site, supports: SiteSupports): Site {
-  const { embedment_mm, ...rest } = site;
+  const { embedment_mm, horizontal_stiffeners, ...rest } = site;
   return {
     ...rest,
     supports,
     brackets_per_edge: supports === 'posts_with_brackets' ? (site.brackets_per_edge ?? 3) : null,
-    ...(supports === 'ground_stakes' ? { embedment_mm: embedment_mm ?? DEFAULT_EMBEDMENT_MM } : {}),
+    ...(supports === 'ground_stakes'
+      ? { embedment_mm: embedment_mm ?? DEFAULT_EMBEDMENT_MM }
+      : horizontal_stiffeners
+        ? { horizontal_stiffeners: { ...horizontal_stiffeners } }
+        : {}),
+  };
+}
+
+/** Set or clear horizontal stiffeners (count 0 removes them, 1..3 sets them with a profile). */
+export function withHorizontalStiffeners(site: Site, count: number, profile?: string): Site {
+  const { horizontal_stiffeners, ...rest } = site;
+  if (count <= 0 || site.supports === 'ground_stakes') return rest;
+  return {
+    ...rest,
+    horizontal_stiffeners: {
+      count,
+      profile: profile ?? horizontal_stiffeners?.profile ?? DEFAULT_STIFFENER_PROFILE,
+    },
   };
 }
 
 export const siteOf = (project: { site?: Site | null } | null | undefined): Site =>
-  project?.site ? { ...project.site } : { ...SITE_DEFAULTS };
+  project?.site
+    ? {
+        ...project.site,
+        ...(project.site.horizontal_stiffeners
+          ? { horizontal_stiffeners: { ...project.site.horizontal_stiffeners } }
+          : {}),
+      }
+    : { ...SITE_DEFAULTS };
 
 /** First problem of the entry, or '' when the server would accept it. With the panel height, a planted
  *  depth must also leave part of the panel above ground, as site_conditions.check_embedment requires. */
@@ -102,6 +131,12 @@ export function siteIssue(site: Site, panelHeightMm?: number): string {
     if (panelHeightMm !== undefined && depth >= panelHeightMm)
       return `Profondeur plantée : moins que la hauteur du panneau (${fr(panelHeightMm)} mm), pour qu’une partie reste hors sol.`;
   } else if (site.embedment_mm !== undefined) return 'Profondeur plantée : réservée au panneau planté.';
+  if (site.horizontal_stiffeners !== undefined) {
+    if (site.supports === 'ground_stakes') return 'Traverses horizontales : non prévues sur un panneau planté au sol.';
+    const { count, profile } = site.horizontal_stiffeners;
+    if (!Number.isInteger(count) || count < 1 || count > 3) return 'Traverses horizontales : 1 à 3 traverses.';
+    if (!profile.trim() || profile.trim().length > 120) return 'Profil de traverse : 1 à 120 caractères requis.';
+  }
   if (site.source.length > 1000) return 'Source : 1 000 caractères au plus.';
   return '';
 }

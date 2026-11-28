@@ -139,7 +139,8 @@ export function estimateGaps(
     inside,
     clipped,
     outside: count - inside - clipped,
-    covered: table.reach * scale >= Math.max(thresholds.bridge_mm, thresholds.border_mm),
+    // Use the same comparison in source units as reachToRequest to avoid a rounding mismatch.
+    covered: scale > 0 && Number.isFinite(scale) && table.reach >= neededReach(thresholds, scale),
     between,
     border,
     small,
@@ -172,13 +173,17 @@ export function summarizeGaps(estimate: GapEstimate): GapSummary {
 export type GapRules = { bridge_mm: number; border_mm: number; hole_mm: number; provisional: boolean };
 /** Thresholds assumed before the worker has said which ones the analysis applies. */
 const FIRST_THRESHOLD_MM = 20;
-/** The table is asked for wider than needed, so that shrinking the motif does not ask again at once. */
-const REACH_MARGIN = 4;
+/**
+ * The table is asked for wider than needed, so that shrinking the motif does not ask again at once. Not much
+ * wider: on 6 669 cutouts 15 mm apart, a reach of 20 mm is 2.5 MB of pairs and one of 80 mm reaches the
+ * worker's ceiling at 10 MB.
+ */
+const REACH_MARGIN = 2;
 
 /** Reach to ask the worker for now, or null when the table at hand covers this scale or cannot do better. */
 export function reachToRequest(table: (MotifGapsTable & { thresholds: GapRules }) | null, scale: number) {
   if (!(scale > 0) || !Number.isFinite(scale)) return null;
-  if (!table) return (REACH_MARGIN * FIRST_THRESHOLD_MM) / scale;
+  if (!table) return FIRST_THRESHOLD_MM / scale;
   const needed = neededReach(table.thresholds, scale);
   return table.reach >= needed || table.truncated ? null : REACH_MARGIN * needed;
 }

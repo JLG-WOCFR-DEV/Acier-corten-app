@@ -1,6 +1,5 @@
 export const appearanceKey = 'oxypanel.material-appearance.v1';
-export const OXYMAX_MATERIAL_SOURCE = 'https://www.oxymax.fr/clients/agenceur-mobilier-urbain-decoration/';
-export const OXYMAX_LASER_SOURCE = 'https://www.oxymax.fr/nos-services/decoupe-laser/';
+export { OXYMAX_LASER_SOURCE, OXYMAX_MATERIAL_SOURCE } from './oxymaxPublic.ts';
 /** Laser assist gas: oxygen leaves an oxide skin on carbon steel, nitrogen a bright edge; coated edges are painted. */
 export type CutProcess = 'oxygen' | 'nitrogen' | 'coated';
 /** What the sheet is; each material offers its own finishes. */

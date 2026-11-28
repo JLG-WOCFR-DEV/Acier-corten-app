@@ -48,9 +48,9 @@ export function useProject() {
   );
   const capture = useCallback(() => projectContext(current.current), []);
   const refreshMetadata = useCallback(
-    (value: WorkerData, context: ProjectContext) => {
+    (value: WorkerData, context: ProjectContext, preserveSelection = false) => {
       if (!mounted.current) return false;
-      const next = refreshProjectMetadata(current.current, value, context);
+      const next = refreshProjectMetadata(current.current, value, context, preserveSelection);
       if (next === current.current) return false;
       commit(next);
       return true;

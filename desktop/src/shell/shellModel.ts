@@ -11,6 +11,7 @@ export type ShellModelInput = {
   data: Data | null;
   native: boolean;
   busy: boolean;
+  calculating?: boolean;
   unsaved: boolean;
   error: string;
   unconfirmedProject: boolean;
@@ -29,6 +30,7 @@ export function shellModel({
   data,
   native,
   busy,
+  calculating = false,
   unsaved,
   error,
   unconfirmedProject,
@@ -74,7 +76,7 @@ export function shellModel({
       : shellPrimary({
           mode,
           native,
-          busy,
+          busy: busy || calculating,
           hasProject: !!data,
           unsaved,
           usable,
@@ -143,16 +145,18 @@ export function shellModel({
     {
       id: 'calculate',
       label: newestStatus === 'cancelled' ? 'Relancer' : 'Lancer le calcul',
-      enabled: native && !busy && usable && capabilities?.solvers?.[solver]?.available !== false,
+      enabled: native && !busy && !calculating && usable && capabilities?.solvers?.[solver]?.available !== false,
       reason: !native
         ? 'Aperçu en lecture seule.'
         : busy
           ? 'Opération en cours.'
-          : !usable
-            ? 'Enregistrez et analysez la géométrie.'
-            : capabilities?.solvers?.[solver]?.available === false
-              ? 'Solveur indisponible sur cette machine.'
-              : '',
+          : calculating
+            ? 'Calcul mécanique en cours.'
+            : !usable
+              ? 'Enregistrez et analysez la géométrie.'
+              : capabilities?.solvers?.[solver]?.available === false
+                ? 'Solveur indisponible sur cette machine.'
+                : '',
     },
     tool('workshop-profile'),
     tool('site-mounting'),

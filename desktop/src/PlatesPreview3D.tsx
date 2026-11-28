@@ -1,3 +1,4 @@
+import { observeCanvasSize } from './view3d/observeCanvasSize';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -201,7 +202,6 @@ export default function PlatesPreview3D({
       setFailure('Aperçu 3D indisponible sur cet affichage.');
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -237,21 +237,17 @@ export default function PlatesPreview3D({
       setAimed(null);
     };
     controls.addEventListener('start', aimManually);
-    const resize = () => {
-      const { width, height } = element.getBoundingClientRect();
-      if (width < 1 || height < 1) return;
+    const stopSizing = observeCanvasSize(element, (width, height, ratio) => {
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       if (!current.userAimed && validPlates(currentConfig.current))
         frame(current, currentConfig.current, orientation.current);
       render();
-    };
-    const observer = new ResizeObserver(resize);
-    observer.observe(element);
-    resize();
+    });
     return () => {
-      observer.disconnect();
+      stopSizing();
       controls.removeEventListener('change', render);
       controls.removeEventListener('start', aimManually);
       controls.dispose();

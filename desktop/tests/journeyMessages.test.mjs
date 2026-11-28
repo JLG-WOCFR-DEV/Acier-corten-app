@@ -127,3 +127,16 @@ test('grouped gaps read as one zone with their range, single findings keep their
   );
   assert.equal(findingMessage('CLOSE_CUTS_MORE').title, 'Autres découpes proches');
 });
+
+test('photo warnings distinguish a measured ligament from a nominal bridge threshold', () => {
+  const gap = findingSummary({code: 'CLOSE_CUTS', evidence: {
+    measured_gap_mm: 2.5, measured_metal_px: 1.25, source_mm_per_pixel: 2
+  }});
+  assert.match(gap, /2,5 mm/);
+  assert.match(gap, /photo ou le DXF/);
+  const island = findingSummary({code: 'DISCONNECTED_METAL', evidence: {
+    bridge_threshold_px: 1.5, source_mm_per_pixel: 2
+  }});
+  assert.match(island, /seuil de pont représente 1,5 px/);
+  assert.match(findingSummary({code: 'CUT_DENSITY', evidence: {rule_status: 'provisional'}}), /repère provisoire/);
+});

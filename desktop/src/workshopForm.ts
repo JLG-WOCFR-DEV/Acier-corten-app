@@ -5,7 +5,11 @@ export type WorkshopMeasurement =
   | { process: WorkshopProcess }
   | { unit: 'mm'; formats: SheetFormat[] }
   | { bridges: number | null; holes: number | null; borders: number | null }
-  | { unit: 'm/m2'; value: number }
+  | {
+      unit: 'm/m2';
+      value: number;
+      domain?: { grade: string; process: WorkshopProcess; thickness_mm: number | null; window_mm: number | null };
+    }
   | { outer_layer: string; inner_layer: string; direction: DxfDirection }
   | { finish: WorkshopFinish };
 export type WorkshopProcess = 'laser_fibre' | 'plasma' | 'jet_eau' | 'to_confirm';
@@ -23,7 +27,7 @@ export const workshopV4Fields: Record<string, string> = {
 };
 /** Rules that cannot be confirmed without their measurement, by schema. */
 export const measuredWorkshopKeys = (version: number) =>
-  version === 4 ? [...numericWorkshopKeys, ...Object.keys(workshopV4Fields)] : numericWorkshopKeys;
+  version >= 4 ? [...numericWorkshopKeys, ...Object.keys(workshopV4Fields)] : numericWorkshopKeys;
 export const workshopProcesses: [WorkshopProcess, string][] = [
   ['laser_fibre', 'Laser fibre'],
   ['plasma', 'Plasma'],
@@ -43,7 +47,7 @@ export const dxfDirections: [DxfDirection, string][] = [
 /** Labels of a profile's rules: schema 4 adds its rubrics to the stored ones. */
 export function workshopFields(fields: Record<string, string>, version: number): Record<string, string> {
   const base = Object.fromEntries(Object.entries(fields).filter(([key]) => !(key in workshopV4Fields)));
-  return version === 4 ? { ...base, ...workshopV4Fields } : base;
+  return version >= 4 ? { ...base, ...workshopV4Fields } : base;
 }
 export type WorkshopRule = {
   measurement?: WorkshopMeasurement | null;
@@ -53,8 +57,21 @@ export type WorkshopRule = {
   status: 'provisional' | 'confirmed';
   confirmed_by: string;
 };
+export type StockEntry = {
+  reference: string;
+  grade: string;
+  source: string;
+  date: string;
+  thickness_mm: number | null;
+  tolerance_mm: number | null;
+  width_mm: number | null;
+  height_mm: number | null;
+  process: Exclude<WorkshopProcess, 'to_confirm'>;
+  availability: 'capacity' | 'quote' | 'confirmed';
+};
 export type WorkshopProfile = {
-  schema_version: 2 | 3 | 4;
+  schema_version: 2 | 3 | 4 | 5;
+  stock?: StockEntry[];
   kind: 'WorkshopProfile';
   revision: number;
   name: string;
@@ -98,7 +115,14 @@ export function readWorkshopDraft(
   if (
     typeof value?.base !== 'string' ||
     !/^[a-f0-9]{64}$/.test(value.base) ||
-    ![2, 3, 4].includes(p?.schema_version) ||
+    ![2, 3, 4, 5].includes(p?.schema_version) ||
+    (p.schema_version === 5 &&
+      (!Array.isArray(p.stock) ||
+        p.stock.length > 48 ||
+        !p.stock.every(
+          (r: StockEntry) =>
+            r && ['reference', 'grade', 'source', 'date'].every((k) => typeof r[k as keyof StockEntry] === 'string'),
+        ))) ||
     p.kind !== 'WorkshopProfile' ||
     !Number.isSafeInteger(p.revision) ||
     p.revision < 0 ||
@@ -132,7 +156,7 @@ export function readWorkshopDraft(
     throw Error('Valeurs de la copie atelier incompatibles ; original conservé.');
   // Schema 4: the server validates every measurement again; the copy only needs its shape.
   if (
-    p.schema_version === 4 &&
+    p.schema_version >= 4 &&
     !Object.values(p.rules).every(
       (row: any) =>
         row.measurement === null || (typeof row.measurement === 'object' && !Array.isArray(row.measurement)),
@@ -169,7 +193,18 @@ export function workshopMeasurementValid(measurement: WorkshopMeasurement | null
       measurement.formats.every((f) => positive(f.width_mm, 20000) && positive(f.height_mm, 20000))
     );
   if (key === 'cut_density')
-    return 'unit' in measurement && measurement.unit === 'm/m2' && positive((measurement as any).value, 1000);
+    return (
+      'unit' in measurement &&
+      measurement.unit === 'm/m2' &&
+      positive(measurement.value, 1000) &&
+      (!measurement.domain ||
+        (!!measurement.domain.grade.trim() &&
+          measurement.domain.grade.length <= 40 &&
+          ['laser_fibre', 'plasma', 'jet_eau'].includes(measurement.domain.process) &&
+          positive(measurement.domain.thickness_mm, 500) &&
+          positive(measurement.domain.window_mm, 2000) &&
+          measurement.domain.window_mm! >= 10))
+    );
   if (key === 'inner_radius' || key === 'lead_in')
     return 'value' in measurement && measurement.unit === 'mm' && positive(measurement.value);
   if (!numericWorkshopKeys.includes(key) || !('unit' in measurement) || measurement.unit !== 'mm') return false;
@@ -225,7 +260,7 @@ const emptyRule = (): WorkshopRule => ({
 /** Schema 4 without loss: every rule, measurement and status is kept; new rubrics arrive empty.
  * From schema 2, measured confirmations reopen, since their measurement is still to enter. */
 export function enableNumericWorkshop(profile: WorkshopProfile): WorkshopProfile {
-  if (profile.schema_version === 4) return profile;
+  if (profile.schema_version >= 4) return profile;
   return {
     ...profile,
     schema_version: 4,

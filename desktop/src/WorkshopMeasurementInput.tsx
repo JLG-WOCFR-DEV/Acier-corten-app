@@ -63,6 +63,77 @@ export default function WorkshopMeasurementInput({
       </label>
     );
   }
+  if (field === 'cut_density' && measurement && 'unit' in measurement && measurement.unit === 'm/m2') {
+    const domain = measurement.domain;
+    return (
+      <fieldset>
+        <legend>{label}</legend>
+        <label>
+          Limite (m/m²)
+          <input
+            type="number"
+            value={measurement.value}
+            onChange={(e) => onChange(e.target.value ? { ...measurement, value: e.target.valueAsNumber } : null)}
+          />
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={!!domain}
+            onChange={(e) =>
+              onChange(
+                e.target.checked
+                  ? {
+                      ...measurement,
+                      domain: { grade: '', process: 'laser_fibre', thickness_mm: null, window_mm: null },
+                    }
+                  : { unit: 'm/m2', value: measurement.value },
+              )
+            }
+          />
+          Domaine de calibration atelier
+        </label>
+        {domain && (
+          <>
+            <label>
+              Nuance
+              <input
+                value={domain.grade}
+                onChange={(e) => onChange({ ...measurement, domain: { ...domain, grade: e.target.value } })}
+              />
+            </label>
+            <label>
+              Procédé
+              <select
+                value={domain.process}
+                onChange={(e) =>
+                  onChange({ ...measurement, domain: { ...domain, process: e.target.value as WorkshopProcess } })
+                }
+              >
+                {workshopProcesses
+                  .filter(([id]) => id !== 'to_confirm')
+                  .map(([id, name]) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            {(['thickness_mm', 'window_mm'] as const).map((k) => (
+              <label key={k}>
+                {k === 'thickness_mm' ? 'Épaisseur de tôle (mm)' : 'Côté de la fenêtre (mm)'}
+                <input
+                  type="number"
+                  value={domain[k] ?? ''}
+                  onChange={(e) => onChange({ ...measurement, domain: { ...domain, [k]: number(e.target.value) } })}
+                />
+              </label>
+            ))}
+          </>
+        )}
+      </fieldset>
+    );
+  }
   if (field === 'inner_radius' || field === 'lead_in' || field === 'cut_density') {
     const unit = field === 'cut_density' ? 'm/m²' : 'mm';
     return (

@@ -1,0 +1,260 @@
+.technical-guide {
+  min-height: 100dvh;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.125rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.guide-topbar {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 3rem);
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--border);
+  font-weight: 650;
+}
+
+.guide-layout {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  align-items: start;
+  column-gap: clamp(1.5rem, 5vw, 5rem);
+  max-width: 96rem;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.guide-nav {
+  position: sticky;
+  inset-block-start: 5.75rem;
+  padding-inline-end: 1rem;
+  border-inline-end: 1px solid var(--border);
+}
+
+.guide-nav h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.guide-nav ul,
+.guide-sources {
+  list-style: none;
+  padding: 0;
+}
+
+.guide-nav li + li {
+  margin-block-start: 0.5rem;
+}
+
+.technical-guide a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--text-secondary);
+  text-underline-offset: 0.22em;
+}
+
+.technical-guide a:hover {
+  text-decoration-color: currentColor;
+}
+
+.technical-guide a:focus-visible,
+.guide-table-scroll:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.guide-intro h1 {
+  font-size: clamp(2.1rem, 4.8vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  margin: 0 0 1rem;
+}
+
+.guide-intro h1:focus {
+  outline: none;
+}
+
+.guide-intro p {
+  font-size: 1.25rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.guide-article section {
+  scroll-margin-block-start: 6rem;
+  border-top: 1px solid var(--border);
+  margin-block: 2rem;
+  padding-block-start: 1.6rem;
+}
+
+.guide-article h2 {
+  font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+  line-height: 1.18;
+  margin: 0 0 0.85rem;
+}
+
+.guide-article h3 {
+  font-size: 1.2rem;
+  margin: 1.45rem 0 0.35rem;
+}
+
+.guide-article p {
+  max-width: 77ch;
+  margin: 0 0 0.9rem;
+}
+
+.guide-steps {
+  display: grid;
+  gap: 0.55rem;
+  padding-inline-start: 1.5rem;
+  max-width: 77ch;
+}
+
+.guide-definitions {
+  max-width: 77ch;
+}
+
+.guide-definitions > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) 3fr;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-block-end: 1px solid var(--border);
+}
+
+.guide-definitions dt,
+.guide-format-pairs dt {
+  font-weight: 650;
+}
+
+.guide-definitions dd,
+.guide-format-pairs dd {
+  margin: 0;
+}
+
+.guide-format-pairs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  max-width: 77ch;
+  margin-block: 1rem;
+}
+
+.guide-format-pairs dl {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  background: var(--surface-muted);
+  border-radius: var(--radius);
+}
+
+.guide-format-pairs dt {
+  margin-block-end: 0.35rem;
+}
+
+.guide-table-scroll {
+  overflow-x: auto;
+  margin-block: 1.25rem;
+}
+
+.guide-table-scroll table {
+  width: 100%;
+  min-width: 35rem;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+
+.guide-table-scroll caption {
+  text-align: start;
+  font-size: 1.2rem;
+  font-weight: 650;
+  padding-block-end: 0.5rem;
+}
+
+.guide-table-scroll th,
+.guide-table-scroll td {
+  padding: 0.65rem;
+  text-align: start;
+  vertical-align: top;
+  border-block-end: 1px solid var(--border);
+}
+
+.guide-table-scroll thead th {
+  background: var(--surface-muted);
+}
+
+.guide-dimension {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-dimension small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: inherit;
+}
+
+.guide-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
+}
+
+.guide-cli {
+  max-width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.guide-cli summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.guide-cli pre {
+  max-width: 100%;
+  overflow-x: auto;
+  background: var(--surface-muted);
+  padding: 0.75rem;
+}
+
+@media (max-width: 60rem), (max-height: 33rem) {
+  .guide-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guide-nav {
+    position: static;
+    margin-block-end: 1.25rem;
+    padding: 0.75rem 0;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .guide-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-block: 0.35rem 0;
+  }
+
+  .guide-nav li + li {
+    margin-block-start: 0;
+  }
+}
+
+@media (max-width: 32rem) {
+  .guide-definitions > div {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}

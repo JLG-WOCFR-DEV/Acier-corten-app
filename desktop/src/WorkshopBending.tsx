@@ -1,3 +1,4 @@
+import { observeCanvasSize } from './view3d/observeCanvasSize';
 import { copyText, downloadText } from './services/browserFiles';
 import { errorMessage } from './actionableError';
 import { preferencesStorage } from './services/preferencesStore';
@@ -56,7 +57,7 @@ function BendingViewport({
       disposeEnv: (() => void) | undefined,
       materials: ReturnType<typeof createMetalMaterials> | undefined,
       light: THREE.DirectionalLight | undefined,
-      observer: ResizeObserver | undefined,
+      stopSizing: (() => void) | undefined,
       closing = false;
     const failed = () =>
       setError('L’aperçu 3D est indisponible. Les réglages et la fiche atelier restent accessibles.');
@@ -69,7 +70,6 @@ function BendingViewport({
     };
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
       renderer.setClearColor('#e4e4e2');
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.NeutralToneMapping;
@@ -123,20 +123,16 @@ function BendingViewport({
       light.position.set(span, span, span * 2);
       controls.minDistance = span * 0.03;
       controls.maxDistance = span * 15;
-      const resize = () => {
+      stopSizing = observeCanvasSize(el, (w, h, ratio) => {
         if (s.lost) return;
-        const w = Math.max(1, el.clientWidth),
-          h = Math.max(1, el.clientHeight);
-        renderer!.setSize(w, h);
+        if (renderer!.getPixelRatio() !== ratio) renderer!.setPixelRatio(ratio);
+        renderer!.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         if (s.prepared) frame(s);
         s.render();
-      };
-      observer = new ResizeObserver(resize);
-      observer.observe(el);
+      });
       controls.addEventListener('change', s.render);
-      resize();
     } catch {
       failed();
     }
@@ -144,7 +140,7 @@ function BendingViewport({
       closing = true;
       const s = state.current;
       if (s) s.lost = true;
-      observer?.disconnect();
+      stopSizing?.();
       controls?.dispose();
       s?.mesh.geometry.dispose();
       light?.dispose();

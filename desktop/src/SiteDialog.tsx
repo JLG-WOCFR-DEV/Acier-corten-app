@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActionIcon, IconButton } from './ActionIcon';
 import {
+  DEFAULT_STIFFENER_PROFILE,
   designPressure,
   LATTICE_NOTE,
   fr,
@@ -9,6 +10,7 @@ import {
   SITE_FIELDS,
   SITE_SUPPORTS,
   siteIssue,
+  withHorizontalStiffeners,
   withSupports,
   siteOf,
   type Site,
@@ -68,7 +70,18 @@ export default function SiteDialog({
       settings: data.project.settings,
       mechanical: data.project.mechanical,
       raster: data.project.raster,
-      site: { ...site, source: site.source.trim() },
+      site: {
+        ...site,
+        source: site.source.trim(),
+        ...(site.horizontal_stiffeners
+          ? {
+              horizontal_stiffeners: {
+                count: site.horizontal_stiffeners.count,
+                profile: site.horizontal_stiffeners.profile.trim(),
+              },
+            }
+          : {}),
+      },
     });
     setSaving(false);
     if (response) setNotice('Site et pose enregistrés. Relancez l’analyse : les indicateurs de tenue en dépendent.');
@@ -169,6 +182,40 @@ export default function SiteDialog({
                 Mesurée depuis le bord bas du panneau : la pique enterrée, sous les {fr(panelHeight)} mm de sa hauteur.
               </small>
             </label>
+          )}
+          {site.supports !== 'ground_stakes' && (
+            <>
+              <label className="field">
+                <span>Traverses horizontales (raidisseurs)</span>
+                <select
+                  value={site.horizontal_stiffeners?.count ?? 0}
+                  onChange={(e) => setSite(withHorizontalStiffeners(site, Number(e.target.value)))}
+                >
+                  <option value={0}>Aucune traverse</option>
+                  <option value={1}>1 traverse (mi-hauteur)</option>
+                  <option value={2}>2 traverses (aux tiers)</option>
+                  <option value={3}>3 traverses (aux quarts)</option>
+                </select>
+                <small className="helper">
+                  Divise la portée verticale en sous-panneaux égaux (liaison sans jeu supposée ; indicateur poutre
+                  provisoire, à confirmer par calcul coque et serrurerie).
+                </small>
+              </label>
+              {site.horizontal_stiffeners && (
+                <label className="field">
+                  <span>Profil de traverse</span>
+                  <input
+                    type="text"
+                    maxLength={120}
+                    placeholder={DEFAULT_STIFFENER_PROFILE}
+                    value={site.horizontal_stiffeners.profile}
+                    onChange={(e) =>
+                      setSite(withHorizontalStiffeners(site, site.horizontal_stiffeners!.count, e.target.value))
+                    }
+                  />
+                </label>
+              )}
+            </>
           )}
           <label className="field">
             <span>Source des valeurs du site</span>

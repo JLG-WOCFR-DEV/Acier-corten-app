@@ -10,7 +10,7 @@ import { svgImage } from './workbench/display';
 import './importPreview.css';
 import FindingMarkers from './FindingMarkers';
 import { cuttingFindingTitle } from './cuttingPrompt';
-import { findingMessage } from './journeyMessages';
+import { findingMessage, findingSummary } from './journeyMessages';
 import { svgReadSummary, svgStrokeChoices, type SvgStrokes } from './svgStrokes';
 
 type Data = Record<string, any>;
@@ -347,7 +347,11 @@ export default function ImportPreviewDialog({
                 <p role="status">{checkedPanel.verdict?.label ?? 'Aucune observation, seuils provisoires'}</p>
               )}
               {selectedFinding && checkedPanel.findings.includes(selectedFinding) && (
-                <p role="status">{findingMessage(selectedFinding.code).next}</p>
+                <p role="status">
+                  {selectedFinding.evidence?.source_mm_per_pixel
+                    ? findingSummary(selectedFinding)
+                    : findingMessage(selectedFinding.code).next}
+                </p>
               )}
             </section>
           )}

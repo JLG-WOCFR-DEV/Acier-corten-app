@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runIssue } from '../src/actionableError.ts';
+import { panelFormatGroups } from '../src/panelFormats.ts';
 import {
   ADVANCED_CALCUL_LABEL,
   CONFIGURATION_GROUPS,
@@ -159,4 +160,31 @@ test('the grade proposed at creation says it awaits Oxymax until its source is r
   assert.equal(proposedGradeNotice({ yield_strength_source: 'Certificat 3.1 de la coulée 1234' }), null);
   assert.equal(proposedGradeNotice({ yield_strength_source: null }), null);
   assert.equal(proposedGradeNotice({}), null);
+});
+
+test('market presets use exact millimetres, including the measured assembled screen width', () => {
+  const [europe, usa] = panelFormatGroups;
+  assert.deepEqual(
+    europe.formats.map(({ size }) => size),
+    [
+      [600, 1200],
+      [500, 1800],
+      [800, 1800],
+      [850, 1800],
+      [900, 1800],
+      [1050, 1800],
+      [1080, 1800],
+      [1100, 1800],
+    ],
+  );
+  assert.deepEqual(
+    usa.formats.map(({ size }) => size),
+    [
+      [609.6, 1219.2],
+      [914.4, 1219.2],
+      [914.4, 1828.8],
+      [1193.8, 1828.8],
+    ],
+  );
+  assert.match(usa.formats[3].label, /47 × 72 po.*assemblé/);
 });

@@ -182,6 +182,10 @@ export const CorrectionProposal = variants({
 });
 
 export const CuttingSpec = Schema.Struct({
+  protected_zones: optional(
+    Schema.Array(Schema.Tuple([nonnegative, nonnegative, positive, positive])).check(Schema.isMaxLength(16)),
+  ),
+  stock_reference: Schema.optional(text.check(Schema.isMaxLength(120))),
   width_mm: positive,
   height_mm: positive,
   thickness_mm: positive,
@@ -207,7 +211,25 @@ export const SvgCheck = record({
   settings: Settings,
   spec: CuttingSpec,
 });
+export const LocalDesignArchive = Schema.Struct({
+  selected: natural,
+  edited: optional(Schema.Boolean),
+  prompt: optional(boundedText(16000)),
+  target: positive,
+  tolerance: positive,
+  candidates: Schema.Array(
+    Schema.Struct({
+      variant: integer,
+      attempt: integer,
+      model: boundedText(120),
+      raw: boundedText(32000),
+      model_output: optional(boundedText(32000)),
+      seconds: nonnegative,
+    }),
+  ).check(Schema.isMaxLength(4)),
+});
 export const CuttingResume = record({
+  generation: optional(LocalDesignArchive),
   svg: SvgText,
   spec: CuttingSpec,
   description: boundedText(2000),

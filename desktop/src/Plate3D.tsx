@@ -1,4 +1,4 @@
-import { downloadImage } from './services/browserFiles';
+import { observeCanvasSize } from './view3d/observeCanvasSize';
 import { errorMessage } from './actionableError';
 import { preferencesStorage } from './services/preferencesStore';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -15,18 +15,14 @@ import {
 } from './plateGeometry';
 import { buildSolidBuffers } from './solidBuilder';
 import { createFieldMaterial, fieldSettings } from './view3d/fieldMaterial';
-import { createFindingSprites, disposeFindingSprites } from './view3d/findingSprites';
 import {
   type Axis,
-  captureLayout,
   clipSpecification,
   createProbeGesture,
   deformedBounds,
   firstVisibleHit,
   formatProbe,
   formatSurface,
-  inspectionFilename,
-  inspectionRecord,
   numericalLabel,
   parseViewPreference,
   probeFromVertices,
@@ -35,8 +31,8 @@ import {
 } from './inspection';
 import { recordDebug } from './debugLog';
 import { WEBGL_LOST, WEBGL_UNAVAILABLE } from './sessionState';
-import AssessmentCard from './ModelAssessment';
-import { overlaySymbols, supportNames } from './loadOverlay';
+const AssessmentCard = lazy(() => import('./ModelAssessment'));
+import { supportNames } from './loadOverlay';
 import { amplificationCaption, fieldNotice, resolvedSceneTheme, sceneChrome } from './view3dChrome';
 import {
   appearanceKey,
@@ -45,20 +41,20 @@ import {
   exposes,
   materialPreset,
   parseAppearance,
-  presetCaption,
   projectAppearance,
   serializeAppearance,
   type MaterialAppearance,
 } from './materialAppearance';
 import { createMetalMaterials, createStudioEnvironment, physicalUVs } from './metalRendering';
 import './view3d.css';
-import { AppearancePanel } from './view3d/AppearancePanel';
+const AppearancePanel = lazy(() =>
+  import('./view3d/AppearancePanel').then((module) => ({ default: module.AppearancePanel })),
+);
 import { createPresentation, gardenBounds } from './view3d/presentation';
 import {
   parseSun,
   serializeSun,
   shadowFrame,
-  sunCaption,
   sunDirection,
   sunKey,
   sunlight,
@@ -86,6 +82,7 @@ type Props = {
   materialGrade?: string | null;
   showContextWarning?: boolean;
   colorMaximum?: number | null;
+  deflectionMaximum?: number;
   amplification?: number;
   onAmplification?: (value: number) => void;
   fieldValue?: string;
@@ -99,7 +96,10 @@ type Props = {
   viewId?: string;
   yieldComparison?: boolean;
   onExit?: () => void;
-  initialView?: 'front' | 'iso';
+  startTextured?: boolean;
+  initialField?: 'stress' | 'deflection';
+  initialView?: 'front' | 'iso' | 'flat';
+  onWebglUnavailable?: () => void;
   /** Report findings drawn as numbered discs, as on the 2D drawing; a tap on one selects it. */
   findings?: readonly Finding[];
   selectedFinding?: Finding | null;
@@ -142,6 +142,7 @@ export default function Plate3D({
   materialGrade,
   showContextWarning = true,
   colorMaximum = null,
+  deflectionMaximum,
   amplification,
   onAmplification,
   fieldValue,
@@ -152,6 +153,9 @@ export default function Plate3D({
   yieldComparison = true,
   onExit,
   initialView,
+  initialField,
+  startTextured = false,
+  onWebglUnavailable,
   findings,
   selectedFinding,
   onSelectFinding,
@@ -177,19 +181,27 @@ export default function Plate3D({
   const [sun, setSun] = useState<SunSetting>(storedSun);
   const sunRef = useRef(sun);
   sunRef.current = sun;
-  const [showLoads, setShowLoads] = useState(true);
-  const [wire, setWire] = useState(false),
-    [fieldState, setFieldState] = useState('stress'),
+  const [debug, setDebug] = useState(!startTextured);
+  const switchable = data.kind === 'result' && !onField && fieldValue === undefined;
+  const textured = switchable && !debug;
+  const [loadsEnabled, setShowLoads] = useState(true);
+  const showLoads = !textured && loadsEnabled;
+  const [wireEnabled, setWire] = useState(false),
+    [fieldState, setFieldState] = useState<string>(initialField ?? 'stress'),
     [scaleState, setScaleState] = useState(0),
     [hover, setHover] = useState(''),
     [failure, setFailure] = useState(''),
     [projection, setProjection] = useState<'perspective' | 'orthographic'>(preference.current.projection),
-    [clip, setClip] = useState(1),
+    [clipSetting, setClip] = useState(1),
     [clipAxis, setClipAxis] = useState<Axis>('z'),
-    [reference, setReference] = useState(false),
+    [referenceEnabled, setReference] = useState(false),
     [probe, setProbe] = useState('');
-  const field = fieldValue ?? fieldState,
-    scale = amplification ?? scaleState;
+  const wire = !textured && wireEnabled;
+  const reference = !textured && referenceEnabled;
+  const clip = textured ? 1 : clipSetting;
+  const requestedField = textured ? 'metal' : (fieldValue ?? fieldState);
+  const field = requestedField === 'deflection' && !data.peak_normal ? 'stress' : requestedField,
+    scale = textured ? 0 : (amplification ?? scaleState);
   const setField = (value: string) => {
     if (onField) onField(value);
     else setFieldState(value);
@@ -207,6 +219,7 @@ export default function Plate3D({
     field: 'stress',
     scale: 0,
     colorMaximum,
+    deflectionMaximum,
     clip: 1,
     clipAxis: 'z' as Axis,
     reference: false,
@@ -216,6 +229,7 @@ export default function Plate3D({
     field: field === 'yield' && !yieldAllowed ? 'stress' : field,
     scale,
     colorMaximum,
+    deflectionMaximum,
     clip,
     clipAxis,
     reference,
@@ -239,6 +253,7 @@ export default function Plate3D({
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     } catch {
       setFailure(WEBGL_UNAVAILABLE);
+      onWebglUnavailable?.();
       recordDebug('error', WEBGL_UNAVAILABLE);
       if (isTauri()) void reportViewerDiagnostic({ status: 'webgl_unavailable' });
       return;
@@ -258,7 +273,6 @@ export default function Plate3D({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.localClippingEnabled = true;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const chromeNow = () => sceneChrome(resolvedSceneTheme(document.documentElement.className));
     renderer.setClearColor(chromeNow().clear);
     el.appendChild(renderer.domElement);
@@ -323,8 +337,16 @@ export default function Plate3D({
       userAimed: false,
       lastPreset: preference.current.view,
     };
+    let renderFrame = 0;
+    const draw = () => {
+      renderFrame = 0;
+      if (state.unavailable) return;
+      renderer.render(scene, state.active);
+      state.afterRender?.();
+      state.afterRender = undefined;
+    };
     state.render = () => {
-      if (!state.unavailable) renderer.render(scene, state.active);
+      if (!state.unavailable && !renderFrame) renderFrame = requestAnimationFrame(draw);
     };
     gfx.current = state;
     function publish() {
@@ -410,18 +432,15 @@ export default function Plate3D({
       state.render();
       publish();
     });
-    const resize = () => {
-      const w = Math.max(1, el.clientWidth),
-        h = Math.max(1, el.clientHeight);
-      renderer.setSize(w, h);
+    const stopSizing = observeCanvasSize(el, (w, h, ratio) => {
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+      renderer.setSize(w, h, false);
       viewCamera.aspect = w / h;
       viewCamera.updateProjectionMatrix();
       if (state.active === ortho) fitOrtho();
-      state.render();
-    };
-    const observer = new ResizeObserver(resize);
-    observer.observe(el);
-    resize();
+      cancelAnimationFrame(renderFrame);
+      draw();
+    });
     const ray = new THREE.Raycaster(),
       mouse = new THREE.Vector2();
     const gesture = createProbeGesture((x, y) => {
@@ -535,7 +554,9 @@ export default function Plate3D({
     return () => {
       closing = true;
       cancelAnimationFrame(hoverFrame);
-      observer.disconnect();
+      cancelAnimationFrame(renderFrame);
+      state.unavailable = true;
+      stopSizing();
       controls.dispose();
       actions.current = undefined;
       gfx.current = null;
@@ -558,7 +579,7 @@ export default function Plate3D({
         const materials = Array.isArray(state.grid.material) ? state.grid.material : [state.grid.material];
         for (const material of materials) material?.dispose();
       }
-      if (state.findings) disposeFindingSprites(state.findings);
+      if (state.findings) state.disposeFindings?.(state.findings);
       state.presentation?.dispose();
       state.materials.dispose();
       disposeEnvironment();
@@ -608,6 +629,7 @@ export default function Plate3D({
     state.colored = undefined;
     state.deformed = [];
     state.markers = [];
+    state.peakMarker = undefined;
     state.axes = undefined;
     // A solid still building for an earlier render is dropped when it arrives.
     const generation = (state.generation = (state.generation ?? 0) + 1);
@@ -643,7 +665,9 @@ export default function Plate3D({
     /** Face colours and material for the current field; the geometry is untouched. */
     state.paint = () => {
       const current = latest.current;
-      state.stressField.apply(fieldSettings(current.data, current.field, current.colorMaximum));
+      state.stressField.apply(
+        fieldSettings(current.data, current.field, current.colorMaximum, current.deflectionMaximum),
+      );
       if (state.colored) state.colored.material = current.field === 'metal' ? state.metal : state.mapMaterial;
     };
     /** In the garden, the light is the sun of the chosen hour, month and facing; false elsewhere. */
@@ -726,6 +750,17 @@ export default function Plate3D({
         light.shadow.needsUpdate = true;
       }
       for (const marker of state.markers as THREE.Object3D[]) marker.scale.setScalar(span * 0.008);
+      if (state.peakMarker) {
+        const peak = current.data.peak_normal;
+        const [x, y, z] = peak.position_mm;
+        const [ux, uy, uz] = peak.displacement_mm;
+        state.peakMarker.position.set(
+          x - current.data.width_mm / 2 + ux * current.scale,
+          y - current.data.height_mm / 2 + uy * current.scale,
+          z + uz * current.scale,
+        );
+        state.peakMarker.scale.setScalar(span * 0.014);
+      }
       if (state.axes) {
         state.axes.scale.setScalar(span * 0.13);
         state.axes.position.set(-current.data.width_mm / 2 - span * 0.15, -current.data.height_mm / 2, 0);
@@ -762,91 +797,29 @@ export default function Plate3D({
       state.scene.add(side);
       state.bucket.push(side);
       state.deformed.push(side);
-      if (wire) {
-        // The face buffers drawn as edges, so the wireframe follows the amplification too.
-        const lines = new THREE.Mesh(
-          built.faces,
-          new THREE.MeshBasicMaterial({ color: '#263644', transparent: true, opacity: 0.24, wireframe: true }),
-        );
-        state.scene.add(lines);
-        state.bucket.push(lines);
-        state.deformed.push(lines);
-      }
-      if (current.reference) {
-        const ghost = resultGeometry(current.data);
-        const shell = new THREE.Mesh(ghost.faces, state.referenceMaterial);
-        shell.userData.role = 'reference';
-        state.scene.add(shell);
-        state.bucket.push(shell);
-        const outline = new THREE.LineSegments(
-          new THREE.EdgesGeometry(ghost.walls, 20),
-          new THREE.LineBasicMaterial({ color: '#2f2924', depthTest: false }),
-        );
-        outline.renderOrder = 3;
-        outline.userData.role = 'reference';
-        state.scene.add(outline);
-        state.bucket.push(outline);
-        ghost.walls.dispose();
-      }
     } else {
       // Dense motifs take a moment to triangulate: built in a worker, added when ready.
-      void cachedSolidGeometryAsync(current.data, buildSolidBuffers).then((geometry) => {
-        if (gfx.current !== state || state.generation !== generation) {
-          geometry.dispose();
-          return;
-        }
-        const solid = new THREE.Mesh(physicalUVs(geometry, state.materials.tileMm), [state.metal, state.edgeMetal]);
-        solid.castShadow = true;
-        solid.receiveShadow = false;
-        solid.userData.role = 'solid';
-        state.scene.add(solid);
-        state.bucket.push(solid);
-        state.render();
-        reportRendered();
-      });
-    }
-    if (showLoads) {
-      const symbols = overlaySymbols(current.data);
-      if (symbols) {
-        const group = new THREE.Group();
-        group.userData.role = 'loads';
-        const positions = symbols.segments.flat(2);
-        const lines = new THREE.LineSegments(
-          new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)),
-          new THREE.LineBasicMaterial({ color: '#125c96', depthTest: false }),
-        );
-        lines.renderOrder = 4;
-        group.add(lines);
-        for (const anchor of symbols.anchors) {
-          // Unit sphere, sized with the plate by frame().
-          const marker = new THREE.Mesh(
-            new THREE.SphereGeometry(1, 8, 6),
-            new THREE.MeshBasicMaterial({ color: '#125c96', depthTest: false }),
-          );
-          marker.position.set(...anchor.position_mm);
-          marker.renderOrder = 4;
-          group.add(marker);
-          state.markers.push(marker);
-        }
-        for (const arrow of symbols.arrows) {
-          const helper = new THREE.ArrowHelper(
-            new THREE.Vector3(...arrow.direction),
-            new THREE.Vector3(...arrow.origin),
-            arrow.length,
-            arrow.kind === 'pressure' ? '#732b9d' : '#222b29',
-            arrow.length * 0.3,
-            arrow.length * 0.22,
-          );
-          for (const part of [helper.line, helper.cone])
-            for (const material of Array.isArray(part.material) ? part.material : [part.material])
-              material.depthTest = false;
-          helper.line.renderOrder = 5;
-          helper.cone.renderOrder = 5;
-          group.add(helper);
-        }
-        state.scene.add(group);
-        state.bucket.push(group);
-      }
+      void cachedSolidGeometryAsync(current.data, buildSolidBuffers)
+        .then((geometry) => {
+          if (gfx.current !== state || state.generation !== generation) {
+            geometry.dispose();
+            return;
+          }
+          const solid = new THREE.Mesh(physicalUVs(geometry, state.materials.tileMm), [state.metal, state.edgeMetal]);
+          solid.castShadow = true;
+          solid.receiveShadow = false;
+          solid.userData.role = 'solid';
+          state.scene.add(solid);
+          state.bucket.push(solid);
+          state.render();
+          reportRendered();
+        })
+        .catch((err: unknown) => {
+          if (gfx.current !== state || state.generation !== generation) return;
+          const message = errorMessage(err);
+          setFailure(`Construction 3D impossible : ${message}`);
+          recordDebug('error', `Construction 3D impossible : ${message}`);
+        });
     }
     const axes = new THREE.AxesHelper(1);
     state.scene.add(axes);
@@ -863,8 +836,75 @@ export default function Plate3D({
           solver: current.data.solver ?? null,
         });
     }
-    if (current.data.kind === 'result') reportRendered();
-  }, [data, wire, reference, showLoads]);
+    state.afterRender = current.data.kind === 'result' ? reportRendered : undefined;
+  }, [data]);
+  useEffect(() => {
+    const state = gfx.current;
+    if (!state || state.unavailable || !wire || !state.colored) return;
+    // The face buffers drawn as edges, so the wireframe follows the amplification without rebuilding the scene.
+    const mat = new THREE.MeshBasicMaterial({ color: '#263644', transparent: true, opacity: 0.24, wireframe: true });
+    const lines = new THREE.Mesh(state.colored.geometry, mat);
+    lines.morphTargetInfluences = [...deformationInfluences(latest.current.scale)];
+    state.scene.add(lines);
+    state.deformed.push(lines);
+    state.render();
+    return () => {
+      state.scene.remove(lines);
+      state.deformed = state.deformed.filter((item: THREE.Mesh) => item !== lines);
+      mat.dispose();
+      if (!state.unavailable) state.render();
+    };
+  }, [data, wire]);
+  useEffect(() => {
+    const state = gfx.current;
+    if (!state || state.unavailable || !reference || data.kind !== 'result') return;
+    let active = true;
+    let group: THREE.Group | null = null;
+    let disposeRef: ((g: THREE.Group, mat: THREE.Material) => void) | null = null;
+    void import('./view3d/loadOverlayGroup').then(({ createReferenceOverlayGroup, disposeReferenceOverlayGroup }) => {
+      if (!active || gfx.current !== state || state.unavailable) return;
+      group = createReferenceOverlayGroup(data, state.referenceMaterial);
+      disposeRef = disposeReferenceOverlayGroup;
+      state.scene.add(group);
+      state.render();
+    });
+    return () => {
+      active = false;
+      if (group) {
+        state.scene.remove(group);
+        disposeRef?.(group, state.referenceMaterial);
+        if (!state.unavailable) state.render();
+      }
+    };
+  }, [data, reference]);
+  useEffect(() => {
+    const state = gfx.current;
+    if (!state || state.unavailable || !showLoads || data.kind !== 'result') return;
+    let active = true;
+    let builtGroup: THREE.Group | null = null;
+    let disposeOverlay: ((group: THREE.Group) => void) | null = null;
+    void import('./view3d/loadOverlayGroup').then(({ createLoadOverlayGroup, disposeLoadOverlayGroup }) => {
+      if (!active || gfx.current !== state || state.unavailable) return;
+      const built = createLoadOverlayGroup(data);
+      if (!built) return;
+      builtGroup = built.group;
+      disposeOverlay = disposeLoadOverlayGroup;
+      state.markers = built.markers;
+      state.peakMarker = built.peakMarker;
+      state.scene.add(built.group);
+      state.frame?.();
+    });
+    return () => {
+      active = false;
+      if (builtGroup) {
+        state.scene.remove(builtGroup);
+        state.markers = [];
+        state.peakMarker = undefined;
+        disposeOverlay?.(builtGroup);
+        if (!state.unavailable) state.render();
+      }
+    };
+  }, [data, showLoads]);
   useEffect(() => {
     const state = gfx.current;
     if (!state?.stage || state.unavailable) return;
@@ -911,7 +951,7 @@ export default function Plate3D({
       state.stage();
       state.frame();
     } else state.render();
-  }, [field, colorMaximum, yieldAllowed]);
+  }, [field, colorMaximum, deflectionMaximum, yieldAllowed]);
   useEffect(() => {
     const state = gfx.current;
     if (!state?.frame || state.unavailable) return;
@@ -920,16 +960,26 @@ export default function Plate3D({
   useEffect(() => {
     const state = gfx.current;
     if (!state || state.unavailable) return;
+    let active = true;
     if (state.findings) {
       state.scene.remove(state.findings);
-      disposeFindingSprites(state.findings);
+      state.disposeFindings?.(state.findings);
       state.findings = undefined;
     }
     if (findings?.length) {
-      state.findings = createFindingSprites(data, findings, selectedFinding, scale);
-      state.scene.add(state.findings);
+      void import('./view3d/findingSprites').then(({ createFindingSprites, disposeFindingSprites }) => {
+        if (!active || gfx.current !== state || state.unavailable) return;
+        state.disposeFindings = disposeFindingSprites;
+        state.findings = createFindingSprites(data, findings, selectedFinding, scale);
+        state.scene.add(state.findings);
+        state.render();
+      });
+    } else {
+      state.render();
     }
-    state.render();
+    return () => {
+      active = false;
+    };
   }, [data, findings, selectedFinding, scale]);
   useEffect(() => {
     const state = gfx.current;
@@ -998,100 +1048,50 @@ export default function Plate3D({
       /* L’aperçu reste utilisable sans stockage local. */
     }
   }, [choice]);
-  const physicalMax = data.stress?.max_MPa ?? 0,
-    shownMax = colorMaximum == null ? physicalMax : colorMaximum;
+  const deflection = field === 'deflection' && !!data.peak_normal;
+  const physicalMax = deflection ? Math.abs(data.peak_normal!.signed_mm) : (data.stress?.max_MPa ?? 0),
+    shownMax = deflection ? (deflectionMaximum ?? physicalMax) : (colorMaximum ?? physicalMax);
   const spec = clipSpecification(deformedBounds(data, scale), clipAxis, clip);
   function capture() {
-    try {
-      const state = gfx.current;
-      if (!state || state.unavailable) return;
-      state.render();
-      const source = state.renderer.domElement as HTMLCanvasElement;
-      const record =
-        data.kind === 'geometry'
-          ? {
-              lines: [
-                `Aperçu du panneau ${data.panel} · ${fmt(data.width_mm)} × ${fmt(data.height_mm)} mm · épaisseur ${fmt(data.thickness_mm)} mm`,
-                `Révision ${data.revision_id ?? 'non renseignée'} · ${data.current && !unsaved ? 'configuration courante' : 'ancienne configuration'}`,
-                `Masse du métal ${fmt(data.mass_kg)} kg · poids de référence ${fmt(data.weight_N)} N`,
-                'Géométrie non déformée ; dimensions et ajours conservés. Aucune carte de contraintes.',
-                `Projection ${projection === 'orthographic' ? 'orthographique' : 'perspective'} · unités mm`,
-                'Finitions et patine indicatives, à confirmer avec l’atelier. Cadre et fixations non représentés.' +
-                  (renderedAppearance.scene === 'garden' && Math.max(data.width_mm, data.height_mm) >= 400
-                    ? ' Silhouette de 1,75 m et poteaux : repères d’échelle illustratifs.'
-                    : ''),
-              ],
-              legend: null,
-            }
-          : inspectionRecord(
-              { ...data, current: data.current && !unsaved },
-              {
-                projection,
-                scale,
-                reference,
-                showLoads,
-                clipAxis,
-                clipPositionMm: spec.position_mm,
-                field: metalVisible ? 'metal' : field === 'yield' && !yieldAllowed ? 'stress' : field,
-                shownMax,
-                physicalMax,
-              },
-            );
-      if (renderedAppearance.scene === 'garden') record.lines.push(sunCaption(sun));
-      record.lines.push(
-        metalVisible
-          ? appearanceCaption(renderedAppearance)
-          : 'Chants : ' + presetCaption(materialPreset(appearance.preset)) + ' · éclairage studio',
-        'Apparence seule : propriétés du projet et fichiers de découpe inchangés.',
-      );
-      const layout = captureLayout(source.width, source.height, record.lines.length);
-      const out = document.createElement('canvas');
-      out.width = layout.viewWidth;
-      out.height = layout.totalHeight;
-      const ctx = out.getContext('2d');
-      if (!ctx) return;
-      ctx.fillStyle = '#fffefb';
-      ctx.fillRect(0, 0, out.width, out.height);
-      ctx.drawImage(source, 0, 0);
-      ctx.fillStyle = '#f6f3ec';
-      ctx.fillRect(0, source.height, out.width, layout.footerHeight);
-      ctx.fillStyle = '#3e342c';
-      ctx.font = '14px sans-serif';
-      record.lines.forEach((line, index) =>
-        ctx.fillText(line, 16, source.height + layout.textTop + 14 + index * layout.lineHeight, out.width - 32),
-      );
-      if (!metalVisible && record.legend) {
-        const gradient = ctx.createLinearGradient(16, 0, out.width - 16, 0);
-        record.legend.stops.forEach((color, index) =>
-          gradient.addColorStop(index / Math.max(1, record.legend.stops.length - 1), color),
-        );
-        const legendY = source.height + layout.legendTop;
-        ctx.fillStyle = gradient;
-        ctx.fillRect(16, legendY, out.width - 32, 12);
-        ctx.fillStyle = '#3e342c';
-        ctx.font = '12px sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(record.legend.labels[0], 16, source.height + layout.labelBaseline);
-        ctx.textAlign = 'center';
-        ctx.fillText(record.legend.title, out.width / 2, source.height + layout.labelBaseline);
-        ctx.textAlign = 'right';
-        ctx.fillText(record.legend.labels.at(-1) ?? '', out.width - 16, source.height + layout.labelBaseline);
-      }
-      void downloadImage(out.toDataURL('image/png'), inspectionFilename(data))
-        .then(() => setCaptureError(''))
-        .catch((error) => setCaptureError(errorMessage(error)));
-    } catch (error) {
-      setCaptureError(errorMessage(error));
-    }
+    const state = gfx.current;
+    if (!state || state.unavailable) return;
+    state.renderer.render(state.scene, state.active);
+    const source = state.renderer.domElement as HTMLCanvasElement;
+    void import('./view3d/captureCanvas')
+      .then(({ capturePlateCanvas }) =>
+        capturePlateCanvas({
+          source,
+          data,
+          unsaved,
+          projection,
+          scale,
+          reference,
+          showLoads,
+          clipAxis,
+          clipPositionMm: spec.position_mm,
+          field,
+          yieldAllowed,
+          metalVisible,
+          shownMax,
+          physicalMax,
+          appearance,
+          renderedAppearance,
+          sun,
+        }),
+      )
+      .then(() => setCaptureError(''))
+      .catch((error) => setCaptureError(errorMessage(error)));
   }
   const shownField =
     field === 'yield' && !yieldAllowed
       ? 'stress'
-      : field === 'metal'
-        ? 'metal'
-        : field === 'yield'
-          ? 'yield'
-          : 'stress';
+      : deflection
+        ? 'deflection'
+        : field === 'metal'
+          ? 'metal'
+          : field === 'yield'
+            ? 'yield'
+            : 'stress';
   return (
     <section
       className="view3d"
@@ -1109,8 +1109,22 @@ export default function Plate3D({
           appartiennent à cette version.
         </p>
       )}
-      <AssessmentCard value={data.model_assessment} compact />
+      {data.model_assessment && (
+        <Suspense fallback={null}>
+          <AssessmentCard value={data.model_assessment} compact />
+        </Suspense>
+      )}
       <div className="view3d-controls">
+        {switchable && (
+          <div role="group" aria-label="Mode de la vue 3D">
+            <button type="button" aria-pressed={textured} onClick={() => setDebug(false)}>
+              3D texturée
+            </button>
+            <button type="button" aria-pressed={!textured} onClick={() => setDebug(true)}>
+              Debug mécanique
+            </button>
+          </div>
+        )}
         <OrientationControls
           aimed={aimed}
           disabled={!!failure}
@@ -1121,7 +1135,7 @@ export default function Plate3D({
           }
           onZoom={(factor) => actions.current?.zoom(factor)}
         />
-        {data.kind === 'result' && (
+        {data.kind === 'result' && !textured && (
           <div
             role="group"
             aria-label="Déplacement affiché"
@@ -1176,7 +1190,7 @@ export default function Plate3D({
             </button>
           </div>
         )}
-        {data.kind === 'result' && (
+        {data.kind === 'result' && !textured && (
           <div role="group" aria-label="Champ affiché">
             <label>
               Affichage{' '}
@@ -1186,17 +1200,18 @@ export default function Plate3D({
                 value={shownField}
                 onChange={(e) => setField(e.target.value)}
               >
+                {data.peak_normal && !onField && <option value="deflection">Flèche normale · mm</option>}
                 <option value="stress">Contraintes · von Mises</option>
                 <option value="yield" disabled={!yieldAllowed}>
                   Rapport à la limite élastique
                 </option>
-                <option value="metal">Métal</option>
+                <option value="metal">Métal texturé</option>
               </select>
             </label>
           </div>
         )}
       </div>
-      {data.kind === 'result' && (
+      {data.kind === 'result' && !textured && (
         <div className="load-overlay-control">
           {data.load_context?.status === 'available' ? (
             <>
@@ -1248,16 +1263,18 @@ export default function Plate3D({
           )}
         </div>
       )}
-      <AppearancePanel
-        appearance={appearance}
-        grade={materialGrade}
-        setAppearance={setAppearance}
-        disabled={!!failure}
-        metalVisible={metalVisible}
-        sun={sun}
-        setSun={setSun}
-        onCapture={data.kind === 'geometry' ? capture : undefined}
-      />
+      <Suspense fallback={null}>
+        <AppearancePanel
+          appearance={appearance}
+          grade={materialGrade}
+          setAppearance={setAppearance}
+          disabled={!!failure}
+          metalVisible={metalVisible}
+          sun={sun}
+          setSun={setSun}
+          onCapture={data.kind === 'geometry' || textured ? capture : undefined}
+        />
+      </Suspense>
       {data.kind === 'geometry' && (
         <div className="view3d-options">
           <button type="button" disabled={unsaved || !data.current} onClick={() => setBendingOpen(true)}>
@@ -1285,9 +1302,29 @@ export default function Plate3D({
           <>
             <div className="view3d-caption">
               {amplificationCaption(scale)}
+              {showLoads &&
+                data.load_context?.status === 'available' &&
+                data.peak_normal?.displacement_mm &&
+                Math.abs(data.peak_normal.signed_mm) >= 0.0005 && (
+                  <div className="view3d-peak">
+                    <i aria-hidden="true" /> Flèche normale {fmt(data.peak_normal.signed_mm)} mm
+                    {' · '}X {fmt(data.peak_normal.position_mm[0])}, Y {fmt(data.peak_normal.position_mm[1])} mm
+                  </div>
+                )}
               {reference ? ' · référence non déformée, pas un pli permanent' : ''}
               <br />
-              {metalVisible ? appearanceCaption(appearance) : 'Couleurs des résultats calculés'}
+              {metalVisible
+                ? appearanceCaption(appearance)
+                : deflection
+                  ? 'Flèche |Uz| · bleu 0 → rouge ' + fmt(shownMax) + ' mm'
+                  : shownField === 'stress'
+                    ? 'Von Mises · bleu 0 → rouge ' + fmt(shownMax) + ' MPa'
+                    : 'Rapport à la limite élastique'}
+              {showLoads && data.load_context?.status === 'available' && (
+                <div>
+                  Appuis bleus · poids appliqué {fmt(Math.hypot(...data.load_context.gravity_force_N))} N (flèche noire)
+                </div>
+              )}
               <br />
               {projection === 'orthographic' ? 'Projection orthographique' : 'Projection perspective'} · mm · X rouge ·
               Y vert · Z bleu
@@ -1300,11 +1337,13 @@ export default function Plate3D({
           </>
         )}
       </div>
-      {data.kind === 'result' ? (
+      {data.kind === 'result' && !textured ? (
         <>
           {field !== 'yield' && field !== 'metal' && (
             <div className="stress-legend">
-              <strong>Contrainte équivalente de von Mises · MPa</strong>
+              <strong>
+                {deflection ? 'Amplitude du déplacement normal |Uz| · mm' : 'Contrainte équivalente de von Mises · MPa'}
+              </strong>
               <div style={{ '--legend-gradient': legendGradient } as CSSProperties} />
               <div className="legend-values">
                 <span>0</span>
@@ -1314,10 +1353,15 @@ export default function Plate3D({
               <details>
                 <summary>Méthode et échelle</summary>
                 <p>
-                  {colorMaximum == null
-                    ? 'Échelle locale de cette variante.'
-                    : `Échelle commune. Maximum calculé de cette variante : ${fmt(physicalMax)} MPa.`}{' '}
-                  {data.stress?.display_method} Les chants restent en couleur métal.
+                  {deflection
+                    ? (deflectionMaximum == null
+                        ? 'Échelle locale en millimètres réels.'
+                        : 'Échelle commune aux deux motifs, en millimètres réels.') +
+                      ' Les couleurs sont interpolées à partir des déplacements normaux aux sommets.'
+                    : colorMaximum == null
+                      ? 'Échelle locale de cette variante.'
+                      : `Échelle commune. Maximum calculé de cette variante : ${fmt(physicalMax)} MPa.`}{' '}
+                  {!deflection && data.stress?.display_method} Les chants restent en couleur métal.
                 </p>
               </details>
             </div>
@@ -1397,12 +1441,26 @@ export default function Plate3D({
               </button>
             </div>
             <p className="view3d-note">
-              {data.solver === 'aster' ? 'Code_Aster' : 'CalculiX'} ·{' '}
+              {data.solver === 'ritz-von-karman-j2'
+                ? 'Modèle réduit von Kármán · J2'
+                : data.solver === 'aster'
+                  ? 'Code_Aster'
+                  : 'CalculiX'}{' '}
+              ·{' '}
               {data.study_level ? `Niveau ${data.study_level} · convergence` : 'Calcul isolé · contrôles élémentaires'}{' '}
               : {numericalLabel(data.numerical_status)}. Déplacement maximal calculé : {fmt(data.max_displacement_mm)}{' '}
               mm. Vue interpolée sur les sommets, sans rotation des normales de coque.
             </p>
             <p className="view3d-note">
+              {data.peak_normal &&
+                (Math.abs(data.peak_normal.signed_mm) < 0.0005 ? (
+                  'Flèche normale inférieure à 0,0005 mm. '
+                ) : (
+                  <>
+                    Flèche normale extrême : {fmt(data.peak_normal.signed_mm)} mm à la position [
+                    {data.peak_normal.position_mm.map(fmt).join(' ; ')}] mm (repère mécanique).{' '}
+                  </>
+                ))}
               Poids propre appliqué dans ce calcul [X, Y, Z] : [{data.self_weight_force_N?.map(fmt).join(' ; ')}] N. Le
               poids de référence affiché ne rajoute aucune charge au calcul.
             </p>
@@ -1412,6 +1470,10 @@ export default function Plate3D({
             </p>
           </details>
         </>
+      ) : textured ? (
+        <p className="view3d-note">
+          Le mode Debug mécanique affiche les charges, les contraintes et la déformée calculée.
+        </p>
       ) : (
         <p className="view3d-note">
           Tôle extrudée à son épaisseur réelle, évidements conservés. Lancez un calcul mécanique puis sélectionnez-le

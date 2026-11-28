@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialCuttingSpec,cuttingSpecIssue,buildCuttingPrompt,buildRepairPrompt,buildRefusalRepairPrompt,checkedInputKey,cuttingEvidence,canRepairWithBridges,checkHeading} from '../src/cuttingPrompt.ts';
+import {imageMaskBrief,initialCuttingSpec,cuttingSpecIssue,buildCuttingPrompt,buildRepairPrompt,buildRefusalRepairPrompt,checkedInputKey,cuttingEvidence,canRepairWithBridges,checkHeading} from '../src/cuttingPrompt.ts';
 
 test('laser Oxymax brief uses the selected physical dimensions and actual check thresholds',()=>{
   const spec=initialCuttingSpec({panel_width_mm:200,panel_height_mm:300,thickness_mm:2,ligament_alert_mm:12,hole_alert_mm:5,tolerance_mm:.08});
@@ -67,4 +67,46 @@ test('a check heading shows the verdict label and never a bare « vérifié »',
   const quiet=checkHeading({geometry_status:'checked_in_supported_scope',findings:[]});
   assert.doesNotMatch(quiet,/vérifié/);
   assert.match(quiet,/provisoires/);
+});
+
+test('PNG mask uses the actual panel, material polarity, design minima and reserved areas',()=>{
+  const spec={...initialCuttingSpec(),width_mm:320,height_mm:500,protected_zones:[[12,80,18,22]]};
+  const profile={name:'Oxymax',rules:{bridges:{measurement:{unit:'mm',value:14}}}};
+  const {prompt,issue}=imageMaskBrief('Deux tiges de bambou',spec,42,4,profile);
+  assert.equal(issue,'');
+  for(const part of ['Deux tiges de bambou','320 × 500 mm','Noir pur = métal','42 % de noir','±4 points','ponts noirs de 14 mm','x 12, y 80, largeur 18, hauteur 22 mm']) assert.ok(prompt.includes(part), part);
+  assert.doesNotMatch(prompt,/<svg|viewBox/);
+  assert.equal(imageMaskBrief('Arbre',spec,42,NaN).prompt,'');
+  assert.equal(imageMaskBrief('Arbre',spec,42,4,{...profile,name:'Autre'}).prompt,'');
+  assert.match(imageMaskBrief('Arbre',spec,5,1).issue,/métal imposé/);
+  const overlap = {...spec, width_mm:100,height_mm:100,border_mm:10,protected_zones:[[0,0,50,50],[20,20,30,30]]};
+  assert.match(imageMaskBrief('Arbre',overlap,48,1).issue,/52.0 %/);
+  assert.equal(imageMaskBrief('Arbre',overlap,53,1).issue,'');
+  assert.match(imageMaskBrief('Vagues',{...spec,thickness_mm:8,process:'plasma'},42,4).prompt,/ponts noirs de 16 mm, passages blancs de 12 mm/);
+});
+
+test('applyWorkshopProfileToSpec populates numeric thresholds, process, supplier and clears incompatible stock', async () => {
+  const { applyWorkshopProfileToSpec } = await import('../src/cuttingPrompt.ts');
+  const base = { ...initialCuttingSpec(), stock_reference: 'OLD-STOCK' };
+  const profile = {
+    name: 'Atelier Bretagne',
+    rules: {
+      material: { value: 'S355J2W Corten A' },
+      bridges: { measurement: { unit: 'mm', value: 5 } },
+      holes: { measurement: { unit: 'mm', value: 4 } },
+      borders: { measurement: { unit: 'mm', value: 25 } },
+      tolerance: { measurement: { unit: 'mm', value: 0.1 } },
+      process: { measurement: { process: 'plasma' } },
+    },
+  };
+  const { spec, applied } = applyWorkshopProfileToSpec(base, profile);
+  assert.equal(spec.supplier, 'Atelier Bretagne');
+  assert.equal(spec.material, 'S355J2W Corten A');
+  assert.equal(spec.bridge_mm, 5);
+  assert.equal(spec.hole_mm, 4);
+  assert.equal(spec.border_mm, 25);
+  assert.equal(spec.tolerance_mm, 0.1);
+  assert.equal(spec.process, 'plasma');
+  assert.equal(spec.stock_reference, undefined);
+  assert.deepEqual(applied, ['atelier', 'ponts', 'ouvertures', 'bordures', 'tolérance', 'procédé', 'matière']);
 });

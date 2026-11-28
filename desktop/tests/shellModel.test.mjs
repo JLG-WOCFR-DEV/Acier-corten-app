@@ -37,6 +37,10 @@ test('an unsaved copy makes recording the primary action in every workbench mode
 test('read only, busy and missing solver states keep precise disabled reasons', () => {
   assert.match(command(shell({ native: false }), 'calculate').reason, /lecture seule/);
   assert.match(command(shell({ busy: true }), 'calculate').reason, /en cours/);
+  const calc = shell({ mode: 'mechanics', calculating: true });
+  assert.equal(calc.primary.enabled, false);
+  assert.equal(command(calc, 'calculate').enabled, false);
+  assert.match(command(calc, 'calculate').reason, /Calcul mécanique en cours/);
   const value = shell({ mode: 'results', capabilities: { solvers: { calculix: { available: false } } } });
   assert.equal(value.primary.enabled, false);
   assert.match(value.primary.reason, /Solveur indisponible/);

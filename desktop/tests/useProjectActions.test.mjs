@@ -258,3 +258,18 @@ test('cancelled native dialogs launch nothing and rejected dialogs expose the er
     assert.match(f.state.error, /Destination unavailable/);
   }
 });
+
+test('PNG import sends the selected brief and keeps the whole image at its intended size', async () => {
+  const f = fixture({}, [{ input_metadata: {format:'raster'}, original_image: 'data:image/png;base64,...' }]);
+  f.service.open = async (options) => {
+    assert.deepEqual(options.filters[0].extensions, ['png']);
+    return '/images/ramures.png';
+  };
+  const {initialCuttingSpec} = await import('../src/cuttingPrompt.ts');
+  const mask = {spec:initialCuttingSpec(),prompt:'Métal noir',description:'Ramures',target:42,tolerance:5};
+  assert.equal(await f.make().create(mask), true);
+  assert.deepEqual(f.calls[0].image_brief, mask);
+  assert.equal(f.calls[0].source, '/images/ramures.png');
+  assert.equal(f.state.step, 'motif');
+  assert.ok(!f.state.framingOpen);
+});

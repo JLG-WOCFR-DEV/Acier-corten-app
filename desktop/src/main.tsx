@@ -1,24 +1,45 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import type { StudyName } from './services/demoResources';
 import App from './App';
 import StudyPreview from './StudyPreview';
 
+const TechnicalGuide = lazy(() => import('./guide/TechnicalGuide'));
+
 function Root() {
-  const [study, setStudy] = useState(false),
-    studyReturn = useRef<HTMLElement | null>(null);
+  const [study, setStudy] = useState<StudyName | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const active = !study && !guideOpen;
+
   useEffect(() => {
-    if (!study && studyReturn.current?.isConnected) studyReturn.current.focus();
-  }, [study]);
-  function openStudy() {
-    studyReturn.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setStudy(true);
+    if (active && returnFocus.current?.isConnected) returnFocus.current.focus();
+  }, [active]);
+
+  function rememberFocus() {
+    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }
+
+  function openStudy(name: StudyName) {
+    rememberFocus();
+    setStudy(name);
+  }
+
+  function openGuide() {
+    rememberFocus();
+    setGuideOpen(true);
   }
   return (
     <>
-      <div hidden={study} inert={study || undefined}>
-        <App onRamuresStudy={openStudy} active={!study} />
+      <div hidden={!active} inert={!active || undefined}>
+        <App onStudy={openStudy} onGuide={openGuide} active={active} />
       </div>
-      {study && <StudyPreview onClose={() => setStudy(false)} />}
+      {guideOpen && (
+        <Suspense fallback={<p role="status">Ouverture du guide technique…</p>}>
+          <TechnicalGuide onClose={() => setGuideOpen(false)} />
+        </Suspense>
+      )}
+      {study && <StudyPreview key={study} name={study} onClose={() => setStudy(null)} />}
     </>
   );
 }

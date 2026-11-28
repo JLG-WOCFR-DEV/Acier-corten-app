@@ -39,6 +39,8 @@ export function amplificationCaption(scale: number): string {
 
 export function fieldNotice(kind: string, field: string): string {
   if (kind !== 'result' || field === 'metal') return 'Aucune carte de contraintes sur cette vue.';
+  if (field === 'deflection')
+    return 'Les couleurs mesurent le déplacement perpendiculaire à la tôle, en millimètres réels.';
   if (field === 'yield') return 'Rapport à la limite élastique. Cette carte ne prédit pas des zones plastifiées.';
   return 'Carte de von Mises. Les chants ne portent pas cette carte.';
 }

@@ -103,3 +103,30 @@ test('the site contract keeps a planted depth and refuses it elsewhere', async (
   ])
     assert.throws(() => decode(wrong));
 });
+
+test('horizontal stiffeners are bounded, stripped on ground stakes, and validated by the contract', async () => {
+  const { withHorizontalStiffeners, withSupports, DEFAULT_STIFFENER_PROFILE } = await import('../src/siteForm.ts');
+  const { Schema } = await import('effect');
+  const { Site } = await import('../src/services/contracts/primitives.ts');
+  const decode = Schema.decodeUnknownSync(Site);
+
+  const stiffened = withHorizontalStiffeners(site(), 1);
+  assert.deepEqual(stiffened.horizontal_stiffeners, { count: 1, profile: DEFAULT_STIFFENER_PROFILE });
+  assert.equal(siteIssue(stiffened), '');
+  assert.deepEqual(decode(stiffened).horizontal_stiffeners, { count: 1, profile: DEFAULT_STIFFENER_PROFILE });
+
+  // Preserved across compatible supports, removed when switching to ground_stakes or count 0.
+  assert.equal(withSupports(stiffened, 'four_edges').horizontal_stiffeners?.count, 1);
+  assert.equal('horizontal_stiffeners' in withSupports(stiffened, 'ground_stakes'), false);
+  assert.equal('horizontal_stiffeners' in withHorizontalStiffeners(stiffened, 0), false);
+
+  for (const wrong of [
+    site({ horizontal_stiffeners: { count: 0, profile: 'Tube 40' } }),
+    site({ horizontal_stiffeners: { count: 4, profile: 'Tube 40' } }),
+    site({ horizontal_stiffeners: { count: 1, profile: '   ' } }),
+    site({ supports: 'ground_stakes', embedment_mm: 200, horizontal_stiffeners: { count: 1, profile: 'Tube 40' } }),
+  ]) {
+    assert.notEqual(siteIssue(wrong), '');
+    assert.throws(() => decode(wrong));
+  }
+});

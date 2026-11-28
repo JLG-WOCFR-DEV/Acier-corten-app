@@ -204,6 +204,9 @@ const resultFields = {
   numerical_status: numerical,
   qualification_status: qualification,
   physical_sha256: sha256,
+  peak_normal: Schema.optionalKey(
+    Schema.Struct({ signed_mm: finite, position_mm: vector, displacement_mm: Schema.optionalKey(vector) }),
+  ),
   max_displacement_mm: nonnegative,
 };
 const meshValid = (value: {

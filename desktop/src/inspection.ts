@@ -1,7 +1,7 @@
 import type { Point3, ViewData } from './plateGeometry';
 
 export type Axis = 'x' | 'y' | 'z';
-export type ViewName = 'iso' | 'front' | 'back' | 'top' | 'side';
+export type ViewName = 'iso' | 'front' | 'back' | 'top' | 'side' | 'flat';
 export type Bounds = { min: Point3; max: Point3 };
 export type ProbeReading =
   | { covered: false }
@@ -17,7 +17,7 @@ export type ProbeReading =
       interpolation: string;
     };
 
-const VIEWS: ViewName[] = ['iso', 'front', 'back', 'top', 'side'];
+const VIEWS: ViewName[] = ['iso', 'front', 'back', 'top', 'side', 'flat'];
 const fmt = (value: number) => new Intl.NumberFormat('fr-FR', { maximumSignificantDigits: 4 }).format(value);
 
 // Camera sits on this side of the target. Plate frame: X horizontal, Y up, Z normal.
@@ -26,6 +26,7 @@ const DIRECTION: Record<ViewName, Point3> = {
   back: [0, 0, -1],
   top: [0, 1, 0],
   side: [1, 0, 0],
+  flat: normalize([0.52, -1, 0.54]),
   iso: normalize([0.62, 0.24, 1]),
 };
 
@@ -82,7 +83,7 @@ export function frameDistance(bounds: Bounds, aspect: number): number {
 export function viewPose(view: string, bounds: Bounds, aspect: number) {
   const name: ViewName = VIEWS.includes(view as ViewName) ? (view as ViewName) : 'iso';
   const direction = DIRECTION[name];
-  const up: Point3 = name === 'top' ? [0, 0, 1] : [0, 1, 0];
+  const up: Point3 = name === 'top' || name === 'flat' ? [0, 0, 1] : [0, 1, 0];
   const target = frameTarget(bounds);
   const distance = frameDistance(bounds, aspect);
   const position: Point3 = [
@@ -271,8 +272,10 @@ export function inspectionRecord(
   },
 ) {
   const solver = data.solver === 'aster' ? 'Code_Aster' : data.solver === 'calculix' ? 'CalculiX' : 'Sans solveur';
-  const scaleText =
-    options.field === 'yield'
+  const deflection = options.field === 'deflection';
+  const scaleText = deflection
+    ? `Flèche normale |Uz| de 0 à ${fmt(options.shownMax)} mm`
+    : options.field === 'yield'
       ? 'Échelle du rapport σVM/fy, 0 à 2, sans unité'
       : options.field === 'metal'
         ? 'Affichage métal, sans carte de contraintes'
@@ -287,11 +290,18 @@ export function inspectionRecord(
     options.reference
       ? 'Référence non déformée superposée, même repère et épaisseur réelle. Ce n’est pas un pli permanent.'
       : 'Référence non déformée masquée.',
-    data.stress?.display_method ?? 'Pas de champ de contraintes sur cette vue.',
+    deflection
+      ? 'Déplacement normal interpolé aux sommets, en millimètres réels.'
+      : (data.stress?.display_method ?? 'Pas de champ de contraintes sur cette vue.'),
     'La face coupée n’est pas une contrainte calculée. La coupe montre l’approximation du rendu, pas une solution dans l’épaisseur.',
   ];
   if (options.showLoads && data.load_context?.status === 'available') {
     const c = data.load_context;
+    const peak = data.peak_normal;
+    if (peak?.displacement_mm && Math.abs(peak.signed_mm) >= 0.0005)
+      lines.push(
+        `Point rose · flèche normale ${fmt(peak.signed_mm)} mm · position [${peak.position_mm.map(fmt).join(' ; ')}] mm`,
+      );
     lines.push(
       `Appuis bleus : ${c.support} · pression violette ${fmt(c.pressure_MPa)} MPa selon +Z · poids propre noir [${c.gravity_force_N.map(fmt).join(' ; ')}] N`,
       'Symboles sur référence non déformée, non coupés ; taille schématique, sans échelle de force.',
@@ -305,7 +315,7 @@ export function inspectionRecord(
           stops: ['#397092', '#ddd1a1', '#f1ad46', '#b43242'],
         }
       : {
-          title: 'von Mises · MPa',
+          title: deflection ? '|Uz| · mm' : 'von Mises · MPa',
           labels: ['0', fmt(options.shownMax / 2), fmt(options.shownMax)],
           stops: ['#2443a2', '#1786ba', '#54c7b7', '#f1d45d', '#df6e32', '#a91d39'],
         };

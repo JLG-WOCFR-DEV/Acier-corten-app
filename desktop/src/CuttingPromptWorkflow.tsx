@@ -1,9 +1,11 @@
 import IssueNotice from './IssueNotice';
+import PanelFormatSelect from './workbench/PanelFormatSelect';
 import { copyText } from './services/browserFiles';
 import { preferencesStorage } from './services/preferencesStore';
 import { ActionIcon, IconButton } from './ActionIcon';
 import { useEffect, useRef, useState } from 'react';
 import {
+  applyWorkshopProfileToSpec,
   buildCuttingPrompt,
   buildRefusalRepairPrompt,
   buildRepairPrompt,
@@ -13,23 +15,33 @@ import {
   cuttingEvidence,
   cuttingSpecIssue,
   initialCuttingSpec,
+  imageMaskBrief,
   type CuttingCheck,
   type CuttingSpec,
+  type LocalDesign,
+  type ImageMaskImport,
 } from './cuttingPrompt';
 import { errorMessage, parseError, operationIssue } from './actionableError';
 import exampleTree from '../../examples/laser-tree-brief.svg?raw';
 import type { WorkshopProfile, WorkshopState } from './workshopForm';
 import { loadCuttingDraft, saveCuttingDraft, clearCuttingDraft } from './cuttingDraft';
-import { findingMessage } from './journeyMessages';
+import { findingMessage, findingSummary } from './journeyMessages';
 import './cuttingPrompt.css';
+
+function measuredNeck(check: CuttingCheck) {
+  const widths = check.findings.flatMap((f) =>
+    typeof f.evidence.measured_width_mm === 'number' ? [f.evidence.measured_width_mm] : [],
+  );
+  return widths.length ? `Col signalé le plus fin ${Math.min(...widths).toFixed(2)} mm` : 'Col minimal indéterminé';
+}
 
 const exampleBrief =
   'Un arbre de vie avec un tronc robuste et des branches arrondies, reliés à la bordure. Les feuilles font partie du métal continu, sans îlots détachés.';
-const fields: [keyof Omit<CuttingSpec, 'process' | 'material' | 'supplier'>, string][] = [
+const fields: [keyof Omit<CuttingSpec, 'process' | 'material' | 'supplier' | 'protected_zones'>, string][] = [
   ['width_mm', 'Largeur'],
   ['height_mm', 'Hauteur'],
   ['thickness_mm', 'Épaisseur'],
-  ['bridge_mm', 'Ponts minimum'],
+  ['bridge_mm', 'Largeur minimale des attaches'],
   ['hole_mm', 'Ouvertures minimum'],
   ['border_mm', 'Bordure continue'],
   ['tolerance_mm', 'Discrétisation des courbes'],
@@ -37,6 +49,7 @@ const fields: [keyof Omit<CuttingSpec, 'process' | 'material' | 'supplier'>, str
 
 export default function CuttingPromptWorkflow({
   open,
+  cancel,
   onClose,
   native,
   busy,
@@ -45,8 +58,10 @@ export default function CuttingPromptWorkflow({
   path,
   perform,
   onCreate,
+  onImportMask,
 }: {
   open: boolean;
+  cancel?: () => Promise<unknown>;
   onClose: () => void;
   native: boolean;
   busy: boolean;
@@ -54,12 +69,15 @@ export default function CuttingPromptWorkflow({
   settings?: Record<string, any>;
   path?: string;
   perform: (payload: Record<string, any>) => Promise<Record<string, any> | undefined>;
+  onImportMask?: (mask: ImageMaskImport) => Promise<boolean>;
   onCreate: (
     svg: string,
     spec: CuttingSpec,
     prompt: string,
     repairDisconnected?: boolean,
     description?: string,
+    workshop?: WorkshopProfile,
+    generation?: import('./cuttingPrompt').LocalDesign,
   ) => Promise<boolean>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
@@ -70,12 +88,31 @@ export default function CuttingPromptWorkflow({
     [profile, setProfile] = useState<WorkshopProfile | null>(null);
   const [result, setResult] = useState<{ key: string; check: CuttingCheck } | null>(null),
     [notice, setNotice] = useState('');
+  const [localAttachments, setLocalAttachments] = useState(false);
   const [pending, setPending] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const stepTitle = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (open) stepTitle.current?.focus({ preventScroll: true });
   }, [step, open]);
+  const [mode, setMode] = useState<'parametric' | 'svg'>('parametric');
+  const [target, setTarget] = useState(30),
+    [tolerance, setTolerance] = useState(5);
+  const [chosen, setChosen] = useState<LocalDesign>();
+  const [generation, setGeneration] = useState<{
+    key: string;
+    candidates: {
+      variant: number;
+      attempt: number;
+      model: string;
+      raw: string;
+      model_output?: string;
+      seconds: number;
+      reason: string;
+      check: CuttingCheck | null;
+    }[];
+    failure: string | null;
+  } | null>(null);
   const locked = busy || pending;
   useEffect(() => {
     if (!open) {
@@ -90,14 +127,13 @@ export default function CuttingPromptWorkflow({
           setSpec(saved.spec);
           setBrief(saved.brief);
           setSvg(saved.svg);
+          setChosen(saved.generation);
           setStep(saved.svg.trim() ? 3 : 1);
           setResult(null);
           setNotice('Brouillon local restauré. Relancez le contrôle du SVG.');
         }
       } catch {
-        setNotice(
-          'Brouillon local illisible ou stockage indisponible. La saisie reste possible ; le brouillon existant est conservé.',
-        );
+        setNotice('Brouillon illisible ou stockage indisponible. Vous pouvez saisir un nouveau motif.');
       }
       initialized.current = true;
     }
@@ -111,9 +147,24 @@ export default function CuttingPromptWorkflow({
   }, [open]);
   const issue = cuttingSpecIssue(spec) || (!brief.trim() ? 'Décrivez le motif souhaité.' : '');
   const prompt = issue ? '' : buildCuttingPrompt(brief, spec, profile);
+  const mask = imageMaskBrief(brief, spec, target, tolerance, profile);
+  const trialKey = JSON.stringify([prompt, spec, target, tolerance, profile, mode]);
+  const trial = generation?.key === trialKey ? generation : null;
+  const origin = chosen?.candidates[chosen.selected];
+  const archive = chosen && origin ? { ...chosen, edited: origin.raw !== svg } : undefined;
+  const designPrompt = origin
+    ? prompt + '\nGénération locale · ' + origin.model + '. Variante ' + origin.variant + ', essai ' + origin.attempt
+    : prompt;
   const current = result?.key === checkedInputKey(svg, spec) ? result.check : null;
   function editSpec(key: keyof CuttingSpec, value: string | number) {
-    setSpec((s) => ({ ...s, [key]: value }));
+    setSpec((s) => ({
+      ...s,
+      ...(['material', 'supplier', 'width_mm', 'height_mm', 'thickness_mm', 'process'].includes(key)
+        ? { stock_reference: undefined }
+        : {}),
+      [key]: value,
+    }));
+    setResult(null);
     setNotice('');
   }
   async function copy(text: string) {
@@ -130,7 +181,12 @@ export default function CuttingPromptWorkflow({
     setNotice('');
     const key = checkedInputKey(svg, spec);
     try {
-      const response = await perform({ operation: 'check_generated_svg', svg, spec });
+      const response = await perform({
+        operation: 'check_generated_svg',
+        svg,
+        spec,
+        ...(profile ? { workshop: profile } : {}),
+      });
       if (response) setResult({ key, check: response as CuttingCheck });
     } finally {
       setPending(false);
@@ -138,7 +194,7 @@ export default function CuttingPromptWorkflow({
   }
   function saveDraft() {
     try {
-      saveCuttingDraft(preferencesStorage, { spec, brief, svg });
+      saveCuttingDraft(preferencesStorage, { spec, brief, svg, generation: archive });
       setNotice('Brouillon enregistré.');
     } catch {
       setNotice('Enregistrement local impossible. Copiez vos saisies pour les conserver.');
@@ -150,6 +206,7 @@ export default function CuttingPromptWorkflow({
       setSpec(initialCuttingSpec(settings));
       setBrief(exampleBrief);
       setSvg('');
+      setChosen(undefined);
       setStep(1);
       setProfile(null);
       setResult(null);
@@ -163,9 +220,10 @@ export default function CuttingPromptWorkflow({
     try {
       const response = await perform({ operation: 'resume_cutting_workflow', path });
       if (response) {
-        setSpec(response.spec);
+        setSpec(structuredClone(response.spec) as CuttingSpec);
         setBrief(response.description || 'Décrivez la prochaine modification de ce motif.');
         setSvg(response.svg);
+        setChosen(response.generation as LocalDesign | undefined);
         setStep(3);
         setProfile(null);
         setResult(null);
@@ -185,13 +243,23 @@ export default function CuttingPromptWorkflow({
       const response = await perform({ operation: 'load_workshop_profile', path });
       if (response) {
         setProfile((response as WorkshopState).profile);
-        setNotice(
-          'Profil enregistré chargé. Reportez ses seuils chiffrés dans les champs du brief ; les textes ne sont pas interprétés automatiquement.',
-        );
+        setResult(null);
+        setNotice('Profil atelier chargé. Cliquez sur « Appliquer les seuils du profil » pour préremplir le brief.');
       }
     } finally {
       setPending(false);
     }
+  }
+  function applyProfileThresholds() {
+    if (!profile) return;
+    const { spec: next, applied } = applyWorkshopProfileToSpec(spec, profile);
+    setSpec(next);
+    setResult(null);
+    setNotice(
+      applied.length
+        ? `Seuils du profil appliqués au brief : ${applied.join(', ')}.`
+        : 'Aucun seuil chiffré ou procédé exploitable dans ce profil.',
+    );
   }
   const dimension = ([key, label]: (typeof fields)[number]) => (
     <label className="cutting-field" key={key}>
@@ -260,7 +328,58 @@ export default function CuttingPromptWorkflow({
                 }}
               />
             </label>
+            <PanelFormatSelect
+              className="cutting-field"
+              widthMm={spec.width_mm}
+              heightMm={spec.height_mm}
+              onChange={([width, height]) => {
+                setSpec((current) => ({ ...current, width_mm: width, height_mm: height, stock_reference: undefined }));
+                setResult(null);
+                setNotice('');
+              }}
+            />
             <div className="cutting-fields">{fields.slice(0, 3).map(dimension)}</div>
+            <details>
+              <summary>Zones à conserver en métal plein</summary>
+              <p>Rectangles en mm, origine en haut à gauche du panneau.</p>
+              {spec.protected_zones?.map((zone, i) => (
+                <fieldset key={i}>
+                  <legend>Zone {i + 1}</legend>
+                  {['X', 'Y', 'Largeur', 'Hauteur'].map((label, j) => (
+                    <label key={label}>
+                      {label}{' '}
+                      <input
+                        type="number"
+                        value={Number.isFinite(zone[j]) ? zone[j] : ''}
+                        onChange={(e) => {
+                          const zones = structuredClone(spec.protected_zones!);
+                          zones[i][j] = e.target.valueAsNumber;
+                          setSpec({ ...spec, protected_zones: zones });
+                          setResult(null);
+                        }}
+                      />
+                    </label>
+                  ))}
+                  <button
+                    onClick={() => {
+                      setSpec({ ...spec, protected_zones: spec.protected_zones?.filter((_, n) => n !== i) });
+                      setResult(null);
+                    }}
+                  >
+                    Retirer la zone
+                  </button>
+                </fieldset>
+              ))}
+              <button
+                disabled={(spec.protected_zones?.length ?? 0) >= 16}
+                onClick={() => {
+                  setSpec({ ...spec, protected_zones: [...(spec.protected_zones ?? []), [0, 0, 10, 10]] });
+                  setResult(null);
+                }}
+              >
+                Ajouter un rectangle
+              </button>
+            </details>
             <details className="cutting-workshop">
               <summary>Réglages atelier</summary>
               <label className="cutting-field">
@@ -283,15 +402,61 @@ export default function CuttingPromptWorkflow({
                 {fields.slice(3).map(dimension)}
               </div>
               <p className="helper">
-                Seuils du projet, sinon ponts 8 mm et ouvertures 3 mm. À confirmer avec l’atelier pour cette matière et
-                cette épaisseur.
+                La largeur des attaches concerne les liaisons de métal. Les pointes libres peuvent s’effiler. Confirmez
+                les seuils avec l’atelier pour la matière et l’épaisseur choisies.
               </p>
               {path && (
-                <button disabled={!native || locked} onClick={() => void loadProfile()}>
+                <button type="button" disabled={!native || locked} onClick={() => void loadProfile()}>
                   <ActionIcon name="import" />
                   Charger le profil atelier
                 </button>
               )}
+              {profile && (
+                <button type="button" disabled={locked} onClick={applyProfileThresholds}>
+                  <ActionIcon name="check" />
+                  Appliquer les seuils du profil
+                </button>
+              )}
+              {profile?.stock?.length ? (
+                <label>
+                  Tôle du brief
+                  <select
+                    value={spec.stock_reference ?? ''}
+                    onChange={(e) => {
+                      const row = profile.stock?.find((entry) => entry.reference === e.target.value);
+                      if (!row) {
+                        setSpec({ ...spec, stock_reference: undefined });
+                        return;
+                      }
+                      if (row?.thickness_mm && row.process !== 'jet_eau') {
+                        setSpec({
+                          ...spec,
+                          stock_reference: row.reference,
+                          material: row.grade,
+                          thickness_mm: row.thickness_mm,
+                          process:
+                            row.process === 'laser_fibre'
+                              ? 'laser'
+                              : row.process === 'plasma'
+                                ? 'plasma'
+                                : 'to_confirm',
+                          supplier: profile.name,
+                        });
+                        setResult(null);
+                      }
+                    }}
+                  >
+                    <option value="">Choisir une référence</option>
+                    {profile.stock
+                      .filter((r) => r.process !== 'jet_eau')
+                      .map((row) => (
+                        <option key={row.reference} value={row.reference}>
+                          {row.reference} · {row.grade} · {row.thickness_mm} mm
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              ) : null}
               {profile && (
                 <p className="helper">
                   Profil : {profile.name || 'atelier non renseigné'}. Ses déclarations sont incluses dans le prompt ;
@@ -327,6 +492,205 @@ export default function CuttingPromptWorkflow({
               </details>
             </>
           )}
+          <fieldset disabled={locked}>
+            <legend>Occultation pour l’image ou les variantes locales</legend>
+            <label>
+              Occultation cible (%){' '}
+              <input
+                type="number"
+                min="1"
+                max="99"
+                value={target}
+                onChange={(e) => setTarget(e.target.valueAsNumber)}
+              />
+            </label>
+            <label>
+              Tolérance (points){' '}
+              <input
+                type="number"
+                min="0.1"
+                max="25"
+                step="0.1"
+                value={tolerance}
+                onChange={(e) => setTolerance(e.target.valueAsNumber)}
+              />
+            </label>
+          </fieldset>
+          <details className="cutting-prompt-code">
+            <summary>Créer un masque PNG avec ChatGPT Image</summary>
+            <p className="helper">
+              {native
+                ? 'Importez le PNG aux dimensions du brief, puis analysez le motif.'
+                : 'La copie du prompt fonctionne ici. L’import du masque et son analyse sont disponibles dans l’application installée.'}{' '}
+              Si le générateur ajoute une marge blanche, recadrez le PNG au contour extérieur du cadre noir avant
+              l’import.
+            </p>
+            {mask.issue ? (
+              <p role="alert">{mask.issue}</p>
+            ) : (
+              <>
+                <textarea
+                  className="cutting-code"
+                  aria-label="Prompt du masque PNG"
+                  readOnly
+                  rows={8}
+                  value={mask.prompt}
+                />
+                <button disabled={locked} onClick={() => void copy(mask.prompt)}>
+                  <ActionIcon name="copy" />
+                  Copier le prompt image
+                </button>
+                {native && onImportMask && (
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={localAttachments}
+                      disabled={locked}
+                      onChange={(event) => setLocalAttachments(event.target.checked)}
+                    />
+                    Ajouter le cadre et renforcer les attaches localement. Les détails trop fins pour la résolution de
+                    la photo sont conservés pour vérification.
+                  </label>
+                )}
+                {native && onImportMask && (
+                  <button
+                    disabled={locked}
+                    onClick={async () => {
+                      setPending(true);
+                      try {
+                        if (
+                          await onImportMask({
+                            spec,
+                            ...(localAttachments ? { local_attachments: true } : {}),
+                            prompt: mask.prompt,
+                            description: brief,
+                            target,
+                            tolerance,
+                            ...(profile ? { workshop: profile } : {}),
+                          })
+                        )
+                          onClose();
+                      } finally {
+                        setPending(false);
+                      }
+                    }}
+                  >
+                    Importer le PNG avec ce brief
+                  </button>
+                )}
+              </>
+            )}
+          </details>
+          {native && (
+            <details>
+              <summary>Générer deux variantes avec une IA locale</summary>
+              <label>
+                Dessin par le modèle
+                <select value={mode} onChange={(e) => setMode(e.target.value as typeof mode)}>
+                  <option value="parametric">Ouvertures paramétriques</option>
+                  <option value="svg">SVG libre</option>
+                </select>
+              </label>
+              <p>
+                Envoi local du brief, de la cible et du format demandé.{' '}
+                {mode === 'svg'
+                  ? 'Le modèle dessine le SVG complet.'
+                  : 'L’IA choisit les formes et leur grille. Le moteur ajuste l’aire des ouvertures.'}{' '}
+                Deux essais par variante, 120 s au total, sans frais de service.
+              </p>
+              <button
+                disabled={
+                  locked ||
+                  !!issue ||
+                  prompt.length > 16000 ||
+                  !(target > 0 && target < 100 && tolerance > 0 && tolerance <= 25)
+                }
+                onClick={async () => {
+                  setPending(true);
+                  try {
+                    const data = await perform({
+                      operation: 'generate_local_svg',
+                      mode,
+                      prompt,
+                      spec,
+                      target,
+                      tolerance,
+                      ...(profile ? { workshop: profile } : {}),
+                    });
+                    if (data) setGeneration({ key: trialKey, candidates: data.candidates, failure: data.failure });
+                  } finally {
+                    setPending(false);
+                  }
+                }}
+              >
+                Générer et contrôler
+              </button>
+              {prompt.length > 16000 && <p>Brief local limité à 16 000 caractères.</p>}
+              {pending && cancel && (
+                <button onClick={() => void cancel().catch((e) => setNotice(errorMessage(e)))}>
+                  Annuler la génération
+                </button>
+              )}
+              {trial?.failure && <p role="alert">{trial.failure}</p>}
+              {trial?.candidates.map((row, index) => (
+                <article key={row.variant + '-' + row.attempt}>
+                  <h4>
+                    Variante {row.variant} · essai {row.attempt}
+                  </h4>
+                  <p>
+                    {row.model} · {row.seconds.toFixed(1)} s · {row.reason}
+                  </p>
+                  {row.check && (
+                    <>
+                      <img
+                        alt={'Aperçu de la variante ' + row.variant}
+                        width={140}
+                        height={140}
+                        src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(row.check.preview_svg)}
+                      />
+                      <p>
+                        {checkHeading(row.check)} ·{' '}
+                        {Math.abs(100 - row.check.metrics.open_area_percent - target) <= tolerance
+                          ? 'Occultation dans la cible'
+                          : 'Occultation hors cible'}
+                        .
+                      </p>
+                      <p>
+                        Masse {row.check.metrics.mass_kg.toFixed(3)} kg · {measuredNeck(row.check)} ·{' '}
+                        {row.check.findings.length} constats · déplacement à calculer dans le projet.
+                      </p>
+                      <button
+                        disabled={locked}
+                        onClick={() => {
+                          setChosen({
+                            selected: index,
+                            target,
+                            tolerance,
+                            prompt,
+                            candidates: trial.candidates.map(
+                              ({ variant, attempt, model, raw, model_output, seconds }) => ({
+                                variant,
+                                attempt,
+                                model,
+                                raw,
+                                model_output,
+                                seconds,
+                              }),
+                            ),
+                          });
+                          setSvg(row.raw);
+                          setResult({ key: checkedInputKey(row.raw, spec), check: row.check! });
+                          setStep(3);
+                        }}
+                      >
+                        Examiner cette variante
+                      </button>
+                    </>
+                  )}
+                </article>
+              ))}
+            </details>
+          )}
           <div className="cutting-step-actions">
             <button disabled={locked} onClick={() => setStep(1)}>
               <ActionIcon name="back" />
@@ -361,6 +725,20 @@ export default function CuttingPromptWorkflow({
               placeholder={'<svg xmlns="http://www.w3.org/2000/svg" …>…</svg>'}
             />
           </label>
+          {chosen && (
+            <p>
+              Origine du dessin · variante IA {origin?.variant}, essai {origin?.attempt}.{' '}
+              <button
+                disabled={locked}
+                onClick={() => {
+                  setChosen(undefined);
+                  setNotice('Origine du dessin réinitialisée.');
+                }}
+              >
+                Remplacer par un dessin indépendant
+              </button>
+            </p>
+          )}
           {issue && (
             <p role="alert">
               {issue}{' '}
@@ -394,7 +772,11 @@ export default function CuttingPromptWorkflow({
                         return (
                           <li key={i} data-finding-severity={f.severity}>
                             <strong>{human.title}</strong>
-                            <p>{human.next}</p>
+                            <p>
+                              {f.evidence.source_mm_per_pixel || f.code === 'CUT_DENSITY'
+                                ? findingSummary(f)
+                                : human.next}
+                            </p>
                             <details>
                               <summary>Détails</summary>
                               <p>{f.message}</p>
@@ -417,7 +799,8 @@ export default function CuttingPromptWorkflow({
                   onClick={async () => {
                     setPending(true);
                     try {
-                      if (await onCreate(svg, spec, prompt, false, brief)) onClose();
+                      if (await onCreate(svg, spec, designPrompt, false, brief, profile ?? undefined, archive))
+                        onClose();
                     } finally {
                       setPending(false);
                     }
@@ -433,7 +816,8 @@ export default function CuttingPromptWorkflow({
                       onClick={async () => {
                         setPending(true);
                         try {
-                          if (await onCreate(svg, spec, prompt, true, brief)) onClose();
+                          if (await onCreate(svg, spec, designPrompt, true, brief, profile ?? undefined, archive))
+                            onClose();
                         } finally {
                           setPending(false);
                         }
@@ -502,6 +886,7 @@ export default function CuttingPromptWorkflow({
               setSpec({ ...initialCuttingSpec(), width_mm: 200, height_mm: 300 });
               setBrief(exampleBrief);
               setSvg(exampleTree);
+              setChosen(undefined);
               setResult(null);
               setStep(3);
               setNotice('Exemple 200 × 300 mm chargé. Vérifiez le dessin.');
@@ -515,7 +900,7 @@ export default function CuttingPromptWorkflow({
           contrôles seront à refaire.
         </p>
       </details>
-      <p className="cutting-session-note">Copier-coller manuel · aucun générateur connecté</p>
+      <p className="cutting-session-note">Copier-coller ou IA locale</p>
       <p role="status" aria-live="polite">
         {notice}
       </p>

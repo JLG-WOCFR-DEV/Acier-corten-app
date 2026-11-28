@@ -2,23 +2,35 @@ import * as THREE from 'three';
 import { ratioStops, stressStops, type ViewData } from '../plateGeometry.ts';
 
 /** How the face colours read the stress: against a legend maximum, or as a ratio to the declared yield strength. */
-export type FieldSettings = { ratio: boolean; maximum: number; yield: number };
+export type FieldSettings = { ratio: boolean; deflection: boolean; maximum: number; yield: number };
 /** The ratio needs a supplied strength and ratio; otherwise the stress scale applies, as on the legend. */
-export function fieldSettings(data: ViewData, field: string, colorMaximum?: number | null): FieldSettings {
+export function fieldSettings(
+  data: ViewData,
+  field: string,
+  colorMaximum?: number | null,
+  deflectionMaximum?: number,
+): FieldSettings {
   const fy = data.model_assessment?.yield.strength_MPa ?? 0;
   return {
     ratio: field === 'yield' && data.model_assessment?.yield.ratio != null && fy > 0,
-    maximum: colorMaximum == null ? (data.stress?.max_MPa ?? 0) : colorMaximum,
+    deflection: field === 'deflection',
+    maximum:
+      field === 'deflection'
+        ? (deflectionMaximum ?? Math.abs(data.peak_normal?.signed_mm ?? 0))
+        : colorMaximum == null
+          ? (data.stress?.max_MPa ?? 0)
+          : colorMaximum,
     yield: fy,
   };
 }
 
 // Same ramps as stressColor and ratioColor, evaluated per vertex and interpolated in linear light.
 const FIELD_GLSL = `attribute float stress;
+attribute vec3 displacement;
 uniform vec3 fieldStress[${stressStops.length}];
 uniform vec3 fieldRatio[${ratioStops.length}];
 uniform float fieldMaximum, fieldYield;
-uniform bool fieldRatioMode;
+uniform bool fieldRatioMode, fieldDeflectionMode;
 vec3 fieldColor(float value) {
   if (fieldRatioMode) {
     float x = clamp(value / fieldYield, 0.0, 2.0) * ${((ratioStops.length - 1) / 2).toFixed(1)};
@@ -38,6 +50,7 @@ export function createFieldMaterial(clipPlane: THREE.Plane) {
     fieldMaximum: { value: 0 },
     fieldYield: { value: 0 },
     fieldRatioMode: { value: false },
+    fieldDeflectionMode: { value: false },
   };
   const material = new THREE.MeshBasicMaterial({
     // Declares vColor; the colour comes from the stress attribute instead of a colour attribute.
@@ -50,13 +63,17 @@ export function createFieldMaterial(clipPlane: THREE.Plane) {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${FIELD_GLSL}`)
-      .replace('#include <color_vertex>', 'vColor = vec4(fieldColor(stress), 1.0);');
+      .replace(
+        '#include <color_vertex>',
+        'vColor = vec4(fieldColor(fieldDeflectionMode ? abs(displacement.z) : stress), 1.0);',
+      );
   };
   material.customProgramCacheKey = () => 'stress-field';
   return {
     material,
     uniforms,
     apply(settings: FieldSettings) {
+      uniforms.fieldDeflectionMode.value = settings.deflection;
       uniforms.fieldRatioMode.value = settings.ratio;
       uniforms.fieldMaximum.value = settings.maximum;
       uniforms.fieldYield.value = settings.yield;

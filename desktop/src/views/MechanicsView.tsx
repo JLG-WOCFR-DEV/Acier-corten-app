@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Data, Setter } from '../workbench/types';
 import type { MachineDiagnostic } from '../machineCapabilities';
 import { runIssue } from '../actionableError';
@@ -24,7 +25,7 @@ type MechanicsParametersProps = {
   busy: boolean;
   usable: boolean;
   capabilities: MachineDiagnostic | null;
-  calculate: () => Promise<void>;
+  calculate: (reuse?: boolean) => Promise<void>;
 };
 export function MechanicsParameters({
   mechanics,
@@ -43,10 +44,46 @@ export function MechanicsParameters({
   capabilities,
   calculate,
 }: MechanicsParametersProps) {
+  const [reuse, setReuse] = useState(true);
   return (
     <>
       <section className="form-group" data-form-group="appuis" aria-labelledby="group-appuis">
         <h2 id="group-appuis">{CONFIGURATION_GROUPS[2]}</h2>
+        <p>
+          Ces poses remplacent la pression, la gravité et les cycles saisis par un chargement statique sous le seul
+          poids propre.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            mechanical('support', 'simply_supported_perimeter');
+            mechanical('loads', {
+              pressure_MPa: 0,
+              gravity_m_s2: [0, 0, -9.80665],
+              application: 'single_static',
+              cycles: null,
+            });
+          }}
+        >
+          Poids propre · plaque couchée sur son pourtour
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            mechanical('support', 'clamped_bottom');
+            mechanical('loads', {
+              pressure_MPa: 0,
+              gravity_m_s2: [0, -9.80665, 0],
+              application: 'single_static',
+              cycles: null,
+            });
+          }}
+        >
+          Poids propre · plaque dressée sur son bord inférieur
+        </button>
+        {mechanics.loads.pressure_MPa === 0 &&
+          mechanics.loads.gravity_m_s2[1] !== 0 &&
+          mechanics.loads.gravity_m_s2[2] === 0 && <p>Calcul linéaire en plan. Stabilité au flambement non évaluée.</p>}
         <label className="field">
           <span>Maintien du panneau</span>
           <select value={mechanics.support} onChange={(e) => mechanical('support', e.target.value)}>
@@ -272,9 +309,13 @@ export function MechanicsParameters({
               : ''}
           </p>
         </details>
+        <label className="check">
+          <input type="checkbox" checked={reuse} onChange={(e) => setReuse(e.target.checked)} />
+          Réutiliser les résultats ou le maillage compatibles
+        </label>
         <button
           disabled={!native || busy || !usable || capabilities?.solvers?.[solver]?.available === false}
-          onClick={calculate}
+          onClick={() => calculate(reuse)}
           className="primary full"
         >
           Lancer sur le panneau {panel} →

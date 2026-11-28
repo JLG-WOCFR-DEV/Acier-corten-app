@@ -159,6 +159,9 @@ def capture_corpus(base):
     call('list_drafts')
     spec = {'width_mm': 200, 'height_mm': 300, 'thickness_mm': 3, 'bridge_mm': 8, 'hole_mm': 3,
             'border_mm': 10, 'tolerance_mm': 0.15, 'material': 'acier', 'process': 'laser', 'supplier': 'à confirmer'}
+    from unittest.mock import patch
+    with patch("oxypanel.local_generation._complete", return_value=("fixture",svg)):
+        call("generate_local_svg",prompt="Motif",spec=spec,target=30,tolerance=5)
     call('check_generated_svg', svg=svg, spec=spec)
     generated = call('create_generated_svg_draft', svg=svg, spec=spec, prompt='Créer ce motif', repair_disconnected=True)
     native_call('create_generated_svg_draft', 'corpus-managed-svg', svg=svg, spec=spec, prompt='Créer ce motif', repair_disconnected=True)

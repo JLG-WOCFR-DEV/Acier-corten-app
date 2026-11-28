@@ -41,6 +41,7 @@ export type DesktopDriver = {
   initialProject: () => Promise<unknown>;
   runtimeIdentity: () => Promise<unknown>;
   openReport: (path: string) => Promise<unknown>;
+  openExternalUrl?: (url: string) => Promise<unknown>;
   viewerDiagnostic: (payload: Diagnostic) => Promise<unknown>;
   setZoom: (value: number) => Promise<unknown>;
   documentsDir?: () => Promise<unknown>;
@@ -53,6 +54,7 @@ type Service = {
   initialProject: Result<string | null>;
   runtimeIdentity: Result<Identity>;
   openReport: (path: string) => Result<void>;
+  openExternalUrl: (url: string) => Result<void>;
   viewerDiagnostic: (payload: unknown) => Result<void>;
   setZoom: (value: number) => Result<void>;
   documentsDir: Result<string>;
@@ -69,6 +71,7 @@ const failure = (operation: string, contract = false) =>
             dialog_open: 'Sélection interrompue. Réessayez.',
             dialog_save: 'Destination non confirmée. Réessayez.',
             report_open: 'Rapport non ouvert. Vérifiez que son fichier existe.',
+            external_url_open: 'Lien externe non ouvert. Seules les adresses https:// valides sont autorisées.',
             runtime_identity: 'Version de l’application non confirmée.',
             initial_project: 'Projet de démarrage non confirmé.',
             viewer_diagnostic: 'Diagnostic graphique non confirmé.',
@@ -125,6 +128,24 @@ export function desktopLayer(driver: DesktopDriver) {
       Effect.gen(function* () {
         const input = yield* decode(text, path, 'report_open');
         yield* decode(Schema.Null, yield* request('report_open', () => driver.openReport(input)), 'report_open');
+      }),
+    openExternalUrl: (url) =>
+      Effect.gen(function* () {
+        const input = yield* decode(
+          text.check(
+            Schema.isMaxLength(2048),
+            Schema.makeFilter((value) => /^https:\/\/[^\s\u0000-\u001f]+$/.test(value)),
+          ),
+          url,
+          'external_url_open',
+        );
+        yield* decode(
+          unit,
+          yield* request('external_url_open', () =>
+            driver.openExternalUrl ? driver.openExternalUrl(input) : Promise.reject(new Error('unavailable')),
+          ),
+          'external_url_open',
+        );
       }),
     viewerDiagnostic: (payload) =>
       Effect.gen(function* () {
@@ -190,6 +211,11 @@ export function createDesktopServices(driver: DesktopDriver) {
         Effect.flatMap(DesktopService, (service) => service.openReport(path)),
         signal,
       ),
+    openExternalUrl: (url: string, signal?: AbortSignal) =>
+      run(
+        Effect.flatMap(DesktopService, (service) => service.openExternalUrl(url)),
+        signal,
+      ),
     viewerDiagnostic: (payload: unknown) =>
       run(Effect.flatMap(DesktopService, (service) => service.viewerDiagnostic(payload))),
     setZoom: (value: number) => run(Effect.flatMap(DesktopService, (service) => service.setZoom(value))),
@@ -205,6 +231,7 @@ const native = createDesktopServices({
   initialProject: () => invoke('initial_project'),
   runtimeIdentity: () => invoke('runtime_identity'),
   openReport: (path) => invoke('open_report', { path }),
+  openExternalUrl: (url) => invoke('open_external_url', { url }),
   viewerDiagnostic: (payload) => invoke('viewer_diagnostic', { payload }),
   setZoom: (value) => getCurrentWebview().setZoom(value),
   documentsDir: () => documentDir(),
@@ -215,6 +242,7 @@ export const saveDialog = native.save;
 export const initialProject = native.initialProject;
 export const runtimeIdentity = native.runtimeIdentity;
 export const openReport = native.openReport;
+export const openExternalUrl = native.openExternalUrl;
 export const setWebviewZoom = native.setZoom;
 export const documentsDir = native.documentsDir;
 export function reportViewerDiagnostic(payload: unknown) {

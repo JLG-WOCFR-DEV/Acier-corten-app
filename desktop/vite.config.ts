@@ -17,6 +17,7 @@ function chunkName(id: string) {
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  json: {stringify: false},
   resolve: {alias: {'@': fileURLToPath(new URL('./src', import.meta.url))}},
   build: {
     rollupOptions: {

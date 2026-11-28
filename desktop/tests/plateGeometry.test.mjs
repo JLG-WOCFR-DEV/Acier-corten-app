@@ -76,7 +76,7 @@ test('yield ratio settings need a supplied strength and ratio; the faces carry s
  const data={...result,model_assessment:{yield:{strength_MPa:4,ratio:9/4}}};
  const {faces,walls}=resultGeometry(data);
  assert.equal(faces.hasAttribute('color'),false);
- assert.deepEqual(fieldSettings(data,'yield'),{ratio:true,maximum:9,yield:4});
+ assert.deepEqual(fieldSettings(data,'yield'),{ratio:true,deflection:false,maximum:9,yield:4});
  assert.equal(fieldSettings(data,'stress').ratio,false);
  data.model_assessment.yield.ratio=null;
  assert.equal(fieldSettings(data,'yield').ratio,false);
@@ -95,7 +95,7 @@ test('a shared colour scale is a uniform, including a zero maximum',()=>{
  // The colour comes from the stress attribute: the colour chunk must still exist to be replaced.
  const shader={uniforms:{},vertexShader:THREE.ShaderLib.basic.vertexShader,fragmentShader:THREE.ShaderLib.basic.fragmentShader};
  field.material.onBeforeCompile(shader);
- assert.match(shader.vertexShader,/vColor = vec4\(fieldColor\(stress\), 1\.0\);/);
+ assert.ok(shader.vertexShader.includes('fieldColor(fieldDeflectionMode ? abs(displacement.z) : stress)'));
  assert.doesNotMatch(shader.vertexShader,/#include <color_vertex>/);
  assert.equal(shader.uniforms.fieldMaximum,field.uniforms.fieldMaximum);
  field.material.dispose();
@@ -138,4 +138,19 @@ test('re-rendering the same view reuses its ring key without serialising the con
  // Only the three physical scalars were serialised again, never the 2 000 rings.
  assert.equal(lengths.length,2);
  assert.ok(lengths.every(n=>n<40));
+});
+
+test('normal deflection uses the physical peak in mm even when a stress scale is given', () => {
+ const settings = fieldSettings({peak_normal:{signed_mm:-0.062},stress:{max_MPa:9}}, 'deflection', 40);
+ const map = createFieldMaterial(new THREE.Plane());
+ map.apply(settings);
+ assert.equal(map.uniforms.fieldDeflectionMode.value,true);
+ assert.equal(map.uniforms.fieldMaximum.value,0.062);
+ map.material.dispose();
+});
+
+test('paired flexion maps share a millimetre maximum independent of the MPa maximum', () => {
+  const scene = {peak_normal:{signed_mm:-0.131}, stress:{max_MPa:11}};
+  assert.equal(fieldSettings(scene, 'deflection', 25, 0.41).maximum, 0.41);
+  assert.equal(fieldSettings(scene, 'stress', 25, 0.41).maximum, 25);
 });

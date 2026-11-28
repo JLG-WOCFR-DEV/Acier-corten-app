@@ -21,6 +21,7 @@ type StepBarProps = {
   mode: string;
   journeyStep: JourneyStep;
   onStep: (step: JourneyStep) => void;
+  onGuide: () => void;
   onCommand: (id: string) => void;
   onProjects: () => void;
   onLibrary: () => Promise<void>;
@@ -44,6 +45,7 @@ export function StepBar({
   mode,
   journeyStep,
   onStep,
+  onGuide,
   onCommand,
   onProjects,
   onLibrary,
@@ -169,6 +171,9 @@ export function StepBar({
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
+      <button type="button" onClick={onGuide}>
+        Guide technique
+      </button>
     </nav>
   );
 }

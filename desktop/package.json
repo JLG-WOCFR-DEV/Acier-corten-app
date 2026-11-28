@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "npm run check:services && tsc && vite build",
+    "build": "npm run check:services && tsc && vite build && node scripts/compress-browser-assets.mjs dist",
     "tauri": "tauri",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "format": "node scripts/format.mjs --write",

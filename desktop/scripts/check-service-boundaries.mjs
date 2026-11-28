@@ -14,13 +14,18 @@ const adapters = {
   ],
 };
 const capabilities = {
-  fetch: ['src/services/demoResources.ts', 'src/services/materialAssets.ts'],
+  fetch: [
+    'src/services/demoResources.ts',
+    'src/services/materialAssets.ts',
+    'src/services/selfWeightResources.ts',
+    'src/services/nonlinearWeightService.ts',
+  ],
   localStorage: ['src/services/preferencesStore.ts'],
   sessionStorage: [],
   indexedDB: [],
   XMLHttpRequest: [],
   WebSocket: [],
-  Worker: [],
+  Worker: ['src/services/nonlinearWeightService.ts'],
   SharedWorker: [],
   FileReader: [],
   'navigator.clipboard': ['src/services/browserFiles.ts'],

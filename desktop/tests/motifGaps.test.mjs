@@ -224,15 +224,33 @@ test('markers are placed on the whole composition, narrowest first, and capped',
 });
 
 test('a table is asked for once, wider than needed, and again only when the motif shrinks past it', () => {
-  assert.equal(reachToRequest(null, 2), 40);
+  assert.equal(reachToRequest(null, 2), 10);
   assert.equal(reachToRequest(null, 0), null);
   assert.equal(reachToRequest(null, NaN), null);
   const table = { reach: 16, truncated: false, thresholds: rules };
   assert.equal(reachToRequest(table, 2), null);
   assert.equal(reachToRequest(table, 0.5), null);
-  assert.equal(reachToRequest(table, 0.25), 128);
+  assert.equal(reachToRequest(table, 0.25), 64);
   // A truncated table is the widest the worker can give: asking again would loop.
   assert.equal(reachToRequest({ ...table, truncated: true }, 0.25), null);
+});
+
+test('a complete first table at the threshold covers the same scale that requested it', () => {
+  const thresholds = { ...rules, bridge_mm: 20, border_mm: 20 };
+  const placement = { scale: 0.576, x: 0, y: 0 };
+  const dimensions = { panel_width_mm: 400, panel_height_mm: 200, panels: 1, gap_mm: 0 };
+  const reach = reachToRequest(null, placement.scale);
+  const table = { ...tables[0].response, reach, truncated: false, thresholds };
+  const estimate = estimateGaps(table, placement, dimensions, thresholds);
+  assert.equal(reachToRequest(table, placement.scale), null);
+  assert.equal(estimate.covered, true);
+  assert.match(gapsReport(summarizeGaps(estimate), thresholds, table).text, /^Estimation : /);
+
+  const truncated = { ...table, reach: reach - 1, truncated: true };
+  const partial = estimateGaps(truncated, placement, dimensions, thresholds);
+  assert.equal(reachToRequest(truncated, placement.scale), null);
+  assert.equal(partial.covered, false);
+  assert.match(gapsReport(summarizeGaps(partial), thresholds, truncated).text, /Motif trop réduit/);
 });
 
 function fakeTransport() {

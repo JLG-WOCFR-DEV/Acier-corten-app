@@ -34,11 +34,13 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
   const posts = (flat.supports as Record<string, Support> | undefined)?.[governing];
   const label = SUPPORT_LABELS[typeof flat.site_supports === 'string' ? flat.site_supports : 'two_posts'];
   const between =
-    governing === 'horizontal_edges'
-      ? 'entre les rails'
-      : governing === 'ground'
-        ? 'du pied au sommet'
-        : 'entre les poteaux';
+    governing === 'horizontal_stiffeners'
+      ? 'entre les traverses horizontales'
+      : governing === 'horizontal_edges'
+        ? 'entre les rails'
+        : governing === 'ground'
+          ? 'du pied au sommet'
+          : 'entre les poteaux';
   const wind = finite(flat.wind_pressure_kN_m2) ? fr(flat.wind_pressure_kN_m2, 2) : '—';
   const margin = designed ? 1 : WIND_MARGIN;
   // A porous panel (below 80 % solid) takes the lattice coefficient 2.0 × solidity instead of cp_net.

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import type { CuttingSpec } from '../cuttingPrompt';
+import type { CuttingSpec, ImageMaskImport } from '../cuttingPrompt';
 import type { ViewData } from '../plateGeometry';
 import SettingsRecovery from '../SettingsRecovery';
 import type { Data } from '../workbench/types';
@@ -18,6 +18,7 @@ type ProjectDialogsProps = {
   unsaved: boolean;
   error: string;
   perform: (payload: Data) => Promise<Data | undefined>;
+  cancel?: () => Promise<unknown>;
   background: (payload: Data) => Promise<Data>;
   workshopOpen: boolean;
   workshopField: 'material' | 'workshop';
@@ -28,12 +29,15 @@ type ProjectDialogsProps = {
   onBendingClose: () => void;
   cuttingOpen: boolean;
   onCuttingClose: () => void;
+  onImportMask?: (mask: ImageMaskImport) => Promise<boolean>;
   onCreateGenerated: (
     svg: string,
     spec: CuttingSpec,
     prompt: string,
     repairDisconnected?: boolean,
     description?: string,
+    workshop?: import('../workshopForm').WorkshopProfile,
+    generation?: import('../cuttingPrompt').LocalDesign,
   ) => Promise<boolean>;
   onSettingsRestore: (config: Data) => void;
 };
@@ -48,6 +52,7 @@ export function ProjectDialogs({
   error,
   perform,
   background,
+  cancel,
   workshopOpen,
   workshopField,
   onWorkshopClose,
@@ -58,6 +63,7 @@ export function ProjectDialogs({
   cuttingOpen,
   onCuttingClose,
   onCreateGenerated,
+  onImportMask,
   onSettingsRestore,
 }: ProjectDialogsProps) {
   const [cuttingLoaded, setCuttingLoaded] = useState(cuttingOpen);
@@ -103,6 +109,8 @@ export function ProjectDialogs({
       {cuttingLoaded && (
         <Suspense fallback={cuttingOpen ? <p role="status">Chargement de l’assistant de motif…</p> : null}>
           <CuttingPromptWorkflow
+            cancel={cancel}
+            key={data?.path ?? 'no-project'}
             open={cuttingOpen}
             onClose={onCuttingClose}
             native={native}
@@ -112,6 +120,7 @@ export function ProjectDialogs({
             path={data?.path}
             perform={perform}
             onCreate={onCreateGenerated}
+            onImportMask={onImportMask}
           />
         </Suspense>
       )}

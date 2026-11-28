@@ -89,3 +89,34 @@ test('creation errors retain recovery paths while journal conflicts do not claim
   assert.equal(f.state.interrupted, false);
   assert.equal(f.state.recoveryPath, '/A');
 });
+
+test('mutating project operations cancel a stale running calculation, read-only or refused updates do not', () => {
+  let cancelled = 0;
+  const f = fixture();
+  const callbacks = createProjectWorkerCallbacks(f.input, {
+    setCurrentOperation: (value) => (f.state.operation = value),
+    setManagedCreationInterrupted: (value) => (f.state.interrupted = value),
+    cancelStaleCalculation: () => {
+      cancelled += 1;
+    },
+  });
+  callbacks.result({ project: {} }, { operation: 'analyze' }, 'captured');
+  assert.equal(cancelled, 0);
+  callbacks.result({ project: {} }, { operation: 'configure' }, 'captured');
+  assert.equal(cancelled, 1);
+  callbacks.result({ project: {} }, { operation: 'apply_correction' }, 'captured');
+  assert.equal(cancelled, 2);
+
+  // Refused adoption must not cancel the running calculation.
+  const refused = fixture({ adopt: () => false });
+  let refusedCancel = 0;
+  const refusedCallbacks = createProjectWorkerCallbacks(refused.input, {
+    setCurrentOperation: () => {},
+    setManagedCreationInterrupted: () => {},
+    cancelStaleCalculation: () => {
+      refusedCancel += 1;
+    },
+  });
+  assert.equal(refusedCallbacks.result({ project: {} }, { operation: 'configure' }, 'captured'), false);
+  assert.equal(refusedCancel, 0);
+});

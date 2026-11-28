@@ -58,6 +58,7 @@ export function InspectionPanel({ workbench }: { workbench: Workbench }) {
           setFinding={setFinding}
           setView={setView}
           prepareBridge={actions.prepareBridge}
+          prepareThicken={actions.prepareThicken}
           setError={setError}
         />
       )}

@@ -189,7 +189,7 @@ export function findingSeverity(finding: FindingLike): number {
   const evidence = (finding.evidence ?? {}) as Record<string, unknown>;
   const value =
     finding.code === 'THIN_METAL'
-      ? ratio(evidence.threshold_mm, evidence.mean_width_mm)
+      ? ratio(evidence.threshold_mm, evidence.measured_width_mm ?? evidence.mean_width_mm)
       : finding.code === 'CLOSE_CUTS'
         ? ratio(evidence.threshold_mm, evidence.measured_gap_mm ?? evidence.min_gap_mm)
         : finding.code === 'CANTILEVER'

@@ -84,6 +84,7 @@ export const Loads = Schema.Struct(loadsFields).check(
   ),
 );
 export const materialFields = {
+  grade: optional(text.check(Schema.isMaxLength(40))),
   name: text,
   E_MPa: positive,
   poisson: finite.check(Schema.isBetween({ minimum: -0.99, maximum: 0.499 })),
@@ -149,6 +150,7 @@ export const Mechanical = Schema.Struct({
 // Check that effective configuration without adding defaults to historical JSON:
 // its exact representation participates in persisted signatures.
 export const MaterialInput = Schema.Struct({
+  grade: materialFields.grade,
   name: optional(text),
   E_MPa: optional(positive),
   poisson: optional(materialFields.poisson),
@@ -234,11 +236,19 @@ export const Site = Schema.Struct({
   brackets_per_edge: nullable(integer.check(Schema.isBetween({ minimum: 2, maximum: 12 }))),
   // Planted depth, only for a panel planted in the ground.
   embedment_mm: optional(between(50, 1000)),
+  // Horizontal stiffeners / traverses, optional and forbidden for ground_stakes.
+  horizontal_stiffeners: optional(
+    Schema.Struct({
+      count: integer.check(Schema.isBetween({ minimum: 1, maximum: 3 })),
+      profile: boundedText(120).check(Schema.makeFilter((value) => value.trim().length > 0)),
+    }),
+  ),
   deflection_ratio: between(20, 1000),
   source: Schema.String.check(Schema.isMaxLength(1000)),
 }).check(
   Schema.makeFilter((value) => (value.supports === 'posts_with_brackets') === (value.brackets_per_edge !== null)),
   Schema.makeFilter((value) => (value.supports === 'ground_stakes') === (value.embedment_mm !== undefined)),
+  Schema.makeFilter((value) => !(value.supports === 'ground_stakes' && value.horizontal_stiffeners !== undefined)),
 );
 
 // Recovery copies preserve incomplete numeric fields. They are never launchable

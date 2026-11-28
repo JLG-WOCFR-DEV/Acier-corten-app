@@ -7,7 +7,15 @@ import { ResultsParameters } from '../views/ResultsView';
 import type { Workbench } from './workbench';
 
 /** Left pane: the composition, mechanical case or calculated revision, with Enregistrer and Abandonner. */
-export function ParametersPanel({ workbench, issue }: { workbench: Workbench; issue: ReactNode }) {
+export function ParametersPanel({
+  workbench,
+  issue,
+  calculating = false,
+}: {
+  calculating?: boolean;
+  workbench: Workbench;
+  issue: ReactNode;
+}) {
   const {
     data,
     config,
@@ -144,7 +152,7 @@ export function ParametersPanel({ workbench, issue }: { workbench: Workbench; is
           setStudy={setStudy}
           chosen={chosen}
           native={native}
-          busy={busy}
+          busy={busy || calculating}
           usable={usable}
           capabilities={capabilities}
           calculate={actions.calculate}

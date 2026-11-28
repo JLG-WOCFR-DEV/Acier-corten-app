@@ -140,3 +140,27 @@ test('Documents directory is decoded through Effect without invoking a folder di
   delete f.driver.documentsDir;
   await assert.rejects(f.make().documentsDir(), ApplicationServiceError);
 });
+
+test('external URLs are validated strictly as https:// before crossing the native boundary', async () => {
+  const f = fixture();
+  const opened = [];
+  f.driver.openExternalUrl = async (url) => {
+    opened.push(url);
+    return null;
+  };
+  await f.make().openExternalUrl('https://www.oxymax.fr/decoupe-laser/');
+  assert.deepEqual(opened, ['https://www.oxymax.fr/decoupe-laser/']);
+  for (const bad of [
+    '',
+    'http://example.com',
+    'javascript:alert(1)',
+    'https://example.com/a b',
+    'file:///etc/passwd',
+  ]) {
+    await assert.rejects(
+      f.make().openExternalUrl(bad),
+      (error) => error instanceof ApplicationServiceError && error.code === 'native_contract',
+    );
+  }
+  assert.equal(opened.length, 1);
+});

@@ -12,6 +12,9 @@ use tauri::{Emitter, Manager};
 struct Worker(Arc<Mutex<WorkerState>>);
 
 #[derive(Default)]
+struct CalculationWorker(Worker);
+
+#[derive(Default)]
 struct WorkerState {
     job: Option<WorkerJob>,
     pending_cancellations: HashSet<String>,
@@ -115,9 +118,13 @@ fn guard_warm(worker: &Worker, every: Duration, refresh_age: Duration, spawn: Sp
 struct RequestCompletion {
     worker: Worker,
     request_id: Option<String>,
+    armed: bool,
 }
 impl Drop for RequestCompletion {
     fn drop(&mut self) {
+        if !self.armed {
+            return;
+        }
         if let (Some(id), Ok(mut state)) = (self.request_id.as_ref(), self.worker.0.lock()) {
             state.pending_cancellations.remove(id);
             if !state.completed.contains(id) {
@@ -424,10 +431,12 @@ fn exchange(
 async fn request(
     app: tauri::AppHandle,
     state: tauri::State<'_, Worker>,
+    calculations: tauri::State<'_, CalculationWorker>,
     payload: serde_json::Value,
     request_id: Option<String>,
 ) -> Result<serde_json::Value, String> {
-    let worker = state.inner().clone();
+    let is_calculation = payload["operation"] == "calculate" && payload["interactive"] == true;
+    let worker = if is_calculation { calculations.0.clone() } else { state.inner().clone() };
     let operation = payload["operation"]
         .as_str()
         .unwrap_or("unknown")
@@ -446,9 +455,13 @@ async fn request(
     let id_for_join = request_id.clone();
     let operation_for_join = operation.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let _completion = RequestCompletion { worker: worker.clone(), request_id: request_id.clone() };
+        // Declared before `slot` so drop order releases the mutex first, and only armed once
+        // `prepare_request` accepts the request (a rejected `worker_busy` duplicate must never
+        // mark an in-flight request as completed).
+        let mut completion = RequestCompletion { worker: worker.clone(), request_id: request_id.clone(), armed: false };
         let boundary_error = |message: &str, code: &str| correlated_error(transport_error(message, code, &payload), request_id.as_deref(), &operation);
         let mut slot = prepare_request(&worker, &payload, request_id.as_deref()).map_err(|error| correlated_error(error, request_id.as_deref(), &operation))?;
+        completion.armed = true;
         let interpreter = python().map_err(|message| boundary_error(&message, "worker_unavailable"))?;
         let child = match take_warm(&mut slot, &interpreter, Instant::now()) {
             Some(child) => child,
@@ -457,12 +470,12 @@ async fn request(
         };
         let job = WorkerJob { pid: child.id(), request_id: request_id.clone() };
         slot.job = Some(job.clone()); drop(slot);
-        prewarm(&worker, interpreter);
+        if !is_calculation { prewarm(&worker, interpreter); }
         let mut process = ActiveChild { child, worker: worker.clone(), job };
         let input = python_request(&payload, request_id.as_deref());
         let result = exchange(&mut process.child, &input, |data| {
             let event = request_id.as_deref().map_or_else(|| data.clone(), |id| correlated_frame(id, &operation, data.clone()));
-            let _ = app.emit("worker-progress", event);
+            let _ = app.emit(if is_calculation { "calculation-progress" } else { "worker-progress" }, event);
         });
         let detail = match &result { Ok(_) => String::new(), Err(message) => message.clone() };
         let line = worker_trace(&operation, result.is_ok(), &detail);
@@ -601,9 +614,11 @@ fn close_worker(worker: &Worker) -> Result<serde_json::Value, String> {
 #[tauri::command]
 fn cancel(
     state: tauri::State<'_, Worker>,
+    calculations: tauri::State<'_, CalculationWorker>,
+    calculation: Option<bool>,
     request_id: Option<String>,
 ) -> Result<serde_json::Value, String> {
-    interrupt(&state, request_id.as_deref())
+    interrupt(if calculation == Some(true) { &calculations.0 } else { &state }, request_id.as_deref())
 }
 
 #[tauri::command]
@@ -623,27 +638,66 @@ fn viewer_diagnostic(payload: serde_json::Value) {
     let _ = payload;
 }
 
-#[tauri::command]
-fn open_report(path: String) -> Result<(), String> {
-    let p = std::path::Path::new(&path);
-    if !p.is_file() || p.extension().and_then(|x| x.to_str()) != Some("html") {
-        return Err("Rapport HTML introuvable".into());
+fn valid_external_url(url: &str) -> bool {
+    if !url.starts_with("https://") || url.len() > 2048 {
+        return false;
     }
+    if url.chars().any(|c| c.is_control() || c.is_whitespace()) {
+        return false;
+    }
+    let rest = &url["https://".len()..];
+    let host = rest
+        .split(['/', '?', '#'])
+        .next()
+        .unwrap_or("");
+    !host.is_empty()
+        && host.contains('.')
+        && !host.starts_with('.')
+        && !host.ends_with('.')
+        && host
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '.' | ':'))
+}
+
+fn spawn_detached_opener(target: &std::ffi::OsStr) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     let opener = "open";
     #[cfg(not(target_os = "macos"))]
     let opener = "xdg-open";
-    Command::new(opener)
-        .arg(p)
+    let mut child = Command::new(opener)
+        .arg(target)
         .spawn()
         .map_err(|e| e.to_string())?;
+    std::thread::spawn(move || {
+        let _ = child.wait();
+    });
     Ok(())
+}
+
+#[tauri::command]
+fn open_report(path: String) -> Result<(), String> {
+    let canonical = std::path::Path::new(&path)
+        .canonicalize()
+        .map_err(|_| "Rapport HTML introuvable".to_string())?;
+    if !canonical.is_file() || canonical.extension().and_then(|x| x.to_str()) != Some("html") {
+        return Err("Rapport HTML introuvable".into());
+    }
+    spawn_detached_opener(canonical.as_os_str())
+}
+
+#[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    if !valid_external_url(&url) {
+        return Err("Adresse externe refusée : seule une URL https:// valide est autorisée.".into());
+    }
+    spawn_detached_opener(std::ffi::OsStr::new(&url))
 }
 
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(Worker::default())
+        .manage(CalculationWorker::default())
         .setup(|app| {
             // The first action of the session also finds a prepared worker.
             let worker = app.state::<Worker>();
@@ -658,6 +712,7 @@ fn main() {
             request,
             cancel,
             open_report,
+            open_external_url,
             initial_project,
             viewer_diagnostic,
             runtime_identity
@@ -665,6 +720,9 @@ fn main() {
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { .. } = event {
                 let state = window.state::<Worker>();
+                if close_worker(&window.state::<CalculationWorker>().0).is_err() {
+                    write_debug_log("Calculation cancel on close: not confirmed");
+                }
                 if close_worker(&state).is_err() {
                     write_debug_log("Worker cancel on close: not confirmed");
                 }
@@ -907,12 +965,44 @@ mod tests {
         drop(super::RequestCompletion {
             worker: worker.clone(),
             request_id: Some("request-A".into()),
+            armed: true,
         });
         let ack =
             super::interrupt_with(&worker, Some("request-A"), |_| panic!("no running process"))
                 .unwrap();
         assert_eq!(ack["status"], "already_finished");
         assert_eq!(ack["request_id"], "request-A");
+    }
+
+    #[test]
+    fn rejected_busy_request_does_not_poison_active_cancellation() {
+        let worker = super::Worker::default();
+        job(&worker, 77, "request-A");
+        {
+            let completion = super::RequestCompletion {
+                worker: worker.clone(),
+                request_id: Some("request-A".into()),
+                armed: false,
+            };
+            let err = match super::prepare_request(
+                &worker,
+                &serde_json::json!({"operation":"analyze"}),
+                Some("request-A"),
+            ) {
+                Err(error) => error,
+                Ok(_) => panic!("busy worker must reject concurrent request"),
+            };
+            let value: serde_json::Value = serde_json::from_str(&err).unwrap();
+            assert_eq!(value["code"], "worker_busy");
+            drop(completion);
+        }
+        assert!(worker.0.lock().unwrap().completed.is_empty());
+        let ack = super::interrupt_with(&worker, Some("request-A"), |pid| {
+            assert_eq!(pid, 77);
+            true
+        })
+        .unwrap();
+        assert_eq!(ack["status"], "interrupt_requested");
     }
 
     #[test]
@@ -971,6 +1061,7 @@ mod tests {
         drop(super::RequestCompletion {
             worker: worker.clone(),
             request_id: Some("unknown-0".into()),
+            armed: true,
         });
         assert_eq!(worker.0.lock().unwrap().pending_cancellations.len(), 63);
         assert!(super::prepare_request(
@@ -1461,5 +1552,24 @@ dossier_review.accept(root,*fields)
         let data: serde_json::Value = serde_json::from_str(&error).unwrap();
         assert_eq!(data["code"], "worker_io");
         assert!(child.try_wait().unwrap().is_some());
+    }
+
+    #[test]
+    fn external_url_allows_only_safe_https_urls() {
+        assert!(super::valid_external_url("https://www.oxymax.fr/decoupe-laser/"));
+        assert!(super::valid_external_url("https://example.com:8443/path?a=1#section"));
+        for bad in [
+            "",
+            "http://www.oxymax.fr/",
+            "file:///etc/passwd",
+            "javascript:alert(1)",
+            "https://localhost/test",
+            "https://.example.com/",
+            "https://example.com/with space",
+            "https://example.com/with\nnewline",
+            &format!("https://example.com/{}", "a".repeat(2050)),
+        ] {
+            assert!(!super::valid_external_url(bad), "should reject {bad}");
+        }
     }
 }

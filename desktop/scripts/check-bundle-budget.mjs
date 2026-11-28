@@ -49,7 +49,15 @@ const budgets = [
   ['Plate3D', 56],
 ];
 const defaultBudget = 120;
-const totalBudget = 1875;
+// 16 November: the catalogue self-weight viewer, checked parameter recombination and
+// CPU 3D fallback add 17 KiB in lazy chunks; startup remains within its existing budget.
+// 16 November: reduced nonlinear solver in its CPU worker, resource validation and
+// load/unload controls add 21 KiB on demand; main and vendor budgets are unchanged.
+// 28 November: TechnicalGuide (23 KiB lazy), OxymaxPublished & WorkshopStock, local AI brief
+// controls, and Plate3D deflection/debug split (with lazy captureCanvas, loadOverlayGroup,
+// findingSprites and ModelAssessment keeping Plate3D under 56 KiB and startup main/vendor
+// unchanged) bring total JS to ~1 971 KiB; total budget 1 920 → 1 990.
+const totalBudget = 1990;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

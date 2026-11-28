@@ -1,5 +1,8 @@
+import type { StudyName } from './services/demoResources';
 import type { ProjectContext } from './projectSession';
-import { useCallback, useEffect, useState, type SetStateAction } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type SetStateAction } from 'react';
+import type { Motif } from './motifCatalog';
+import type { MotifOptions } from './motifProperties';
 
 import { isNativeDesktop as isTauri, initialProject } from './services/desktopService';
 
@@ -54,7 +57,17 @@ import { StatusBar } from './shell/StatusBar';
 import { startDesktop } from './shell/startup';
 
 import type { Data } from './workbench/types';
-export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => void; active: boolean }) {
+const BrowserMechanics = lazy(() => import('./BrowserMechanics'));
+export default function App({
+  onStudy,
+  onGuide,
+  active,
+}: {
+  onStudy: (name: StudyName) => void;
+  onGuide: () => void;
+  active: boolean;
+}) {
+  const [browserMotif, setBrowserMotif] = useState<{ motif: Motif; options: MotifOptions } | null>(null);
   const projectState = useProject();
   const { data, config, unsaved, setConfig, setUnsaved } = projectState;
   const { scale: displayScale, chooseScale, issue: displayScaleIssue } = useDisplayScale();
@@ -128,7 +141,16 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     setPanel((p) => Math.min(p, value.project.settings.panels));
     return true;
   }
-  const { busy, perform, background, cancel, currentOperation, managedCreationInterrupted } = useProjectWorker({
+  const {
+    busy,
+    calculating,
+    cancelCalculation,
+    perform,
+    background,
+    cancel,
+    currentOperation,
+    managedCreationInterrupted,
+  } = useProjectWorker({
     native,
     project: projectState,
     adopt,
@@ -301,6 +323,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
     data,
     native,
     busy,
+    calculating,
     unsaved,
     error,
     unconfirmedProject,
@@ -386,8 +409,14 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
       : null;
   const parametersColumn =
     workbench && model.settings ? (
-      <ParametersPanel workbench={workbench} issue={model.issueInParameters && issueBlock} />
+      <ParametersPanel calculating={calculating} workbench={workbench} issue={model.issueInParameters && issueBlock} />
     ) : null;
+  if (browserMotif)
+    return (
+      <Suspense fallback={<p role="status">Ouverture du motif 3D…</p>}>
+        <BrowserMechanics key={browserMotif.motif.id} {...browserMotif} onClose={() => setBrowserMotif(null)} />
+      </Suspense>
+    );
   return (
     <div
       className={
@@ -422,6 +451,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
         mode={mode}
         journeyStep={journeyStep}
         onStep={goStep}
+        onGuide={onGuide}
         onCommand={runCommand}
         onProjects={actions.showProjects}
         onLibrary={actions.showLibrary}
@@ -455,6 +485,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
         perform={perform}
       />
       <ProjectDialogs
+        cancel={cancel}
         data={data}
         config={config}
         native={native}
@@ -473,6 +504,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
         cuttingOpen={cuttingOpen}
         onCuttingClose={() => setCuttingOpen(false)}
         onCreateGenerated={actions.createGenerated}
+        onImportMask={actions.create}
         onSettingsRestore={(restored) => {
           setConfig(restored);
           setUnsaved(true);
@@ -489,6 +521,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
           native={native}
           busy={busy}
           onPick={(id, options) => void actions.startMotif(id, options)}
+          onOpen3D={!native ? (motif, options) => setBrowserMotif({ motif, options }) : undefined}
           onImport={() => void actions.create()}
           onPrompt={() => runCommand('cutting-prompt')}
           onClose={data ? () => setMotifsOpen(false) : undefined}
@@ -502,7 +535,7 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
           onDemo={() => void actions.demo()}
           onVariantDemo={() => void actions.demo('variants')}
           onLimitsDemo={() => void actions.demo('limits')}
-          onRamuresDemo={onRamuresStudy}
+          onStudy={onStudy}
         />
       ) : (
         <Workspace
@@ -558,8 +591,9 @@ export default function App({ onRamuresStudy, active }: { onRamuresStudy: () => 
         setDebugOpen={setDebugOpen}
       />
       <StatusBar
-        status={footerStatus}
+        status={calculating && !busy ? { tone: 'busy', text: 'Calcul mécanique en cours' } : footerStatus}
         busy={busy}
+        cancelCalculation={calculating ? cancelCalculation : undefined}
         cancel={cancel}
         messages={messages}
         setMessages={setMessages}

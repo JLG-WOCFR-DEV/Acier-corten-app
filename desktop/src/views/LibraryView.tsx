@@ -1,3 +1,4 @@
+import type { StudyName } from '../services/demoResources';
 import type { LibraryCollection } from '../motifLibraryQuery';
 import type { MotifOptions } from '../motifProperties';
 import type { Draft } from '../LocalProjects';
@@ -7,6 +8,7 @@ import { motifCatalog, motifImage } from '../motifLibrary';
 import { motifPreviewStaysOpen, targetInsideDialog } from '../shellContract';
 import type { Motif } from '../motifCatalog';
 import { motifMass, motifOptionsValid } from '../motifProperties';
+import { weightSettingsError } from '../selfWeight';
 import {
   filterMotifs,
   initialLibraryQuery,
@@ -51,6 +53,7 @@ export default function LibraryView({
   native,
   busy,
   onPick,
+  onOpen3D,
   onImport,
   onPrompt,
   onClose,
@@ -62,7 +65,7 @@ export default function LibraryView({
   onDemo,
   onVariantDemo,
   onLimitsDemo,
-  onRamuresDemo,
+  onStudy,
   onRefreshDrafts,
   perform,
   session,
@@ -73,6 +76,7 @@ export default function LibraryView({
   native: boolean;
   busy: boolean;
   onPick: (id: string, options: MotifOptions) => void;
+  onOpen3D?: (motif: Motif, options: MotifOptions) => void;
   onImport: () => void;
   onPrompt?: () => void;
   onClose?: () => void;
@@ -84,7 +88,7 @@ export default function LibraryView({
   onDemo: () => void;
   onVariantDemo?: () => void;
   onLimitsDemo?: () => void;
-  onRamuresDemo?: () => void;
+  onStudy?: (name: StudyName) => void;
   onRefreshDrafts?: () => void;
   perform?: (payload: Record<string, any>) => Promise<Record<string, any> | undefined>;
 }) {
@@ -93,7 +97,10 @@ export default function LibraryView({
   const [thickness, setThickness] = useState(session?.thickness ?? 3),
     [density, setDensity] = useState(session?.density ?? 7850);
   const options = { thickness_mm: thickness, density_kg_m3: density },
-    valid = motifOptionsValid(options);
+    weightError = onOpen3D
+      ? weightSettingsError({ thickness, density, inclination: 0, support: 'clamped_bottom' })
+      : null,
+    valid = motifOptionsValid(options) && !weightError;
   const mass = (row: Motif) => {
     const value = motifMass(row, options);
     return value === null ? 'Non disponible' : fmt(value) + ' kg';
@@ -183,7 +190,11 @@ export default function LibraryView({
           <h1 ref={title} tabIndex={-1}>
             Motifs
           </h1>
-          <p>Un motif, votre fichier ou une idée.</p>
+          <p>
+            {onOpen3D
+              ? 'Ouvrez un motif en 3D et calculez sa déformation sous son poids propre.'
+              : 'Un motif, votre fichier ou une idée.'}
+          </p>
         </div>
         <div className="library-actions">
           {native && drafts.length > 0 && <a href="#local-projects-title">Vos projets ({drafts.length})</a>}
@@ -298,7 +309,7 @@ export default function LibraryView({
       </div>
       {!valid && (
         <p role="alert" className="library-settings-issue">
-          Corrigez les valeurs dans Épaisseur et masse.
+          {weightError ?? 'Corrigez les valeurs dans Épaisseur et masse.'}
         </p>
       )}
       <div className="library-secondary">
@@ -312,7 +323,8 @@ export default function LibraryView({
             <input
               aria-label="Épaisseur dans la bibliothèque"
               type="number"
-              min="0.000001"
+              min={onOpen3D ? '0.5' : '0.000001'}
+              max={onOpen3D ? '12' : undefined}
               step="any"
               value={Number.isFinite(thickness) ? thickness : ''}
               onChange={(event) => setThickness(event.target.valueAsNumber)}
@@ -323,7 +335,8 @@ export default function LibraryView({
             <input
               aria-label="Masse volumique dans la bibliothèque"
               type="number"
-              min="0.000000000001"
+              min={onOpen3D ? '1000' : '0.000000000001'}
+              max={onOpen3D ? '12000' : undefined}
               step="any"
               value={Number.isFinite(density) ? density : ''}
               onChange={(event) => setDensity(event.target.valueAsNumber)}
@@ -352,7 +365,7 @@ export default function LibraryView({
             </p>
           )}
         </details>
-        {(!native || onRamuresDemo) && (
+        {(!native || onStudy) && (
           <details className="library-examples">
             <summary>Démonstrations et exemples techniques</summary>
             <div>
@@ -363,7 +376,16 @@ export default function LibraryView({
                   {onLimitsDemo && <button onClick={onLimitsDemo}>Calculs mécaniques · démo</button>}
                 </>
               )}
-              {onRamuresDemo && <button onClick={onRamuresDemo}>Ramures · étude et vue 3D</button>}
+              {onStudy && (
+                <>
+                  <button onClick={() => onStudy('bambou-renforce')}>Bambou renforcé · matière et debug 3D</button>
+                  <button onClick={() => onStudy('poids-bambou-ramures')}>
+                    Bambou et ramures · comparer la flexion
+                  </button>
+                  <button onClick={() => onStudy('treillis')}>Treillis · flexion sous son poids</button>
+                  <button onClick={() => onStudy('ramures')}>Ramures · étude et vue 3D</button>
+                </>
+              )}
               <button
                 aria-pressed={query.collection === 'technical'}
                 onClick={() => revise({ collection: 'technical', family: 'all', panels: 'all' })}
@@ -422,10 +444,12 @@ export default function LibraryView({
                   )}
                   <button
                     data-action="use"
-                    disabled={busy || (native && !valid)}
-                    onClick={() => (native ? onPick(row.id, options) : selectMotif(row))}
+                    disabled={busy || ((native || !!onOpen3D) && !valid)}
+                    onClick={() =>
+                      native ? onPick(row.id, options) : onOpen3D ? onOpen3D(row, options) : selectMotif(row)
+                    }
                   >
-                    {useAction.label} <ActionIcon name={native ? 'create' : 'next'} />
+                    {onOpen3D ? 'Ouvrir en 3D' : useAction.label} <ActionIcon name={native ? 'create' : 'next'} />
                   </button>
                 </div>
               </article>
@@ -501,6 +525,10 @@ export default function LibraryView({
               >
                 <ActionIcon name="create" />
                 {useAction.label}
+              </button>
+            ) : onOpen3D ? (
+              <button className="primary" disabled={busy || !valid} onClick={() => onOpen3D(shown, options)}>
+                Ouvrir en 3D · poids propre
               </button>
             ) : (
               <p className="detail-note detail-action">Création de projet disponible dans l’application installée.</p>

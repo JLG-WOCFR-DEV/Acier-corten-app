@@ -15,6 +15,6 @@ createRoot(document.getElementById('root')!).render(
       Run journey checks
     </button>
     <output id="recipe-result" />
-    <App active={true} onRamuresStudy={() => {}} />
+    <App active={true} onStudy={() => {}} onGuide={() => {}} />
   </StrictMode>,
 );

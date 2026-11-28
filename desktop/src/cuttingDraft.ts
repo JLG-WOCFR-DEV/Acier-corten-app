@@ -1,7 +1,9 @@
-import type { CuttingSpec } from './cuttingPrompt';
+import { Schema } from 'effect';
+import { LocalDesignArchive } from './services/contracts/geometry.ts';
+import type { LocalDesign, CuttingSpec } from './cuttingPrompt';
 
 export const cuttingDraftKey = 'acier-corten.cutting-draft.v1';
-export type CuttingDraft = { spec: CuttingSpec; brief: string; svg: string };
+export type CuttingDraft = { spec: CuttingSpec; brief: string; svg: string; generation?: LocalDesign };
 type StoragePort = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 const dimensions = [
   'width_mm',
@@ -14,7 +16,7 @@ const dimensions = [
 ] as const;
 
 function decode(raw: string): CuttingDraft {
-  if (raw.length > 400000) throw Error('Brouillon trop volumineux.');
+  if (raw.length > 800000) throw Error('Brouillon trop volumineux.');
   const data = JSON.parse(raw);
   if (
     data?.schema_version !== 1 ||
@@ -40,12 +42,17 @@ function decode(raw: string): CuttingDraft {
       throw Error('Dimension incompatible.');
   // Preserve incomplete inputs, never substitute a valid default for an empty field.
   return {
+    ...(data.generation
+      ? { generation: structuredClone(Schema.decodeUnknownSync(LocalDesignArchive)(data.generation)) as LocalDesign }
+      : {}),
     brief: data.brief,
     svg: data.svg,
     spec: {
       ...Object.fromEntries(dimensions.map((key) => [key, spec[key] === null ? NaN : spec[key]])),
+      ...(Array.isArray(spec.protected_zones) ? { protected_zones: spec.protected_zones } : {}),
       material: spec.material,
       supplier: spec.supplier,
+      ...(typeof spec.stock_reference === 'string' ? { stock_reference: spec.stock_reference } : {}),
       process: spec.process,
     } as CuttingSpec,
   };
@@ -59,6 +66,7 @@ export function saveCuttingDraft(storage: StoragePort, draft: CuttingDraft): voi
     schema_version: 1,
     kind: 'CuttingDraft',
     spec: draft.spec,
+    ...(draft.generation ? { generation: draft.generation } : {}),
     brief: draft.brief,
     svg: draft.svg,
   });

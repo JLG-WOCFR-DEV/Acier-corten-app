@@ -168,7 +168,20 @@ const CompleteWorkshopProfile = Schema.Struct({
     }),
     cut_density: Schema.Struct({
       ...rule.fields,
-      measurement: nullable(Schema.Struct({ unit: Schema.Literal('m/m2'), value: bounded(1000) })),
+      measurement: nullable(
+        Schema.Struct({
+          unit: Schema.Literal('m/m2'),
+          value: bounded(1000),
+          domain: Schema.optionalKey(
+            Schema.Struct({
+              grade: boundedText(40),
+              thickness_mm: bounded(500),
+              window_mm: bounded(2000),
+              process: Schema.Literals(['laser_fibre', 'plasma', 'jet_eau']),
+            }),
+          ),
+        }),
+      ),
     }),
   }),
 }).check(
@@ -181,7 +194,30 @@ const CompleteWorkshopProfile = Schema.Struct({
     ),
   ),
 );
-export const WorkshopProfile = Schema.Union([LegacyWorkshopProfile, NumericWorkshopProfile, CompleteWorkshopProfile]);
+const StockWorkshopProfile = Schema.Struct({
+  ...CompleteWorkshopProfile.fields,
+  schema_version: Schema.Literal(5),
+  stock: Schema.Array(
+    Schema.Struct({
+      reference: boundedText(120),
+      grade: boundedText(40),
+      source: boundedText(1000),
+      date,
+      thickness_mm: bounded(20000),
+      tolerance_mm: nullable(positive),
+      width_mm: bounded(20000),
+      height_mm: bounded(20000),
+      process: Schema.Literals(['laser_fibre', 'plasma', 'jet_eau']),
+      availability: Schema.Literals(['capacity', 'quote', 'confirmed']),
+    }),
+  ).check(Schema.isMaxLength(48)),
+}).check(Schema.makeFilter((value) => Schema.is(CompleteWorkshopProfile)({ ...value, schema_version: 4 })));
+export const WorkshopProfile = Schema.Union([
+  LegacyWorkshopProfile,
+  NumericWorkshopProfile,
+  CompleteWorkshopProfile,
+  StockWorkshopProfile,
+]);
 export const workshopResponseFields = {
   profile: WorkshopProfile,
   etag: sha256,

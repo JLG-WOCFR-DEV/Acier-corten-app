@@ -46,7 +46,7 @@ export const SourceMetadata = record({
   insunits: optional(finite.check(Schema.isInt())),
 });
 const provenance = record({
-  kind: Schema.Literals(['imported', 'catalog', 'generated_manual', 'unknown']),
+  kind: Schema.Literals(['imported', 'catalog', 'generated_manual', 'generated_local', 'unknown']),
   reference: text,
   provider_connected: optional(Schema.Boolean),
 });

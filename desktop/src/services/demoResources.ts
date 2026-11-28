@@ -1,7 +1,7 @@
 import { Context, Effect, Layer, Schema } from 'effect';
 import { ApplicationServiceError } from './applicationErrors.ts';
 import { ProjectSnapshot, VariantComparison } from './contracts/project.ts';
-import { RecordedStudyScene, VariantView, View3D } from './contracts/mechanics.ts';
+import { RecordedStudyScene, ResultView, VariantView, View3D } from './contracts/mechanics.ts';
 import {
   integer,
   LoadsInput,
@@ -64,6 +64,13 @@ const HttpReply = Schema.Struct({
   body: Schema.String.check(Schema.isMaxLength(4 * 1024 * 1024)),
 });
 /** Workshop: a real privacy screen with two deliberate defects. Project: the mechanical 3/1 mm comparison. */
+export type StudyName = 'ramures' | 'treillis' | 'poids-bambou-ramures' | 'bambou-renforce';
+export type WeightMotif = 'bambou' | 'ramures' | 'bambou-renforce';
+const WEIGHT_PATHS: Record<WeightMotif, string> = {
+  bambou: '/preview-poids-bambou.json',
+  ramures: '/preview-poids-ramures.json',
+  'bambou-renforce': '/preview-poids-bambou-renforce.json',
+};
 export type DemoKind = 'project' | 'variants' | 'workshop';
 const DEMO_PATHS: Record<DemoKind, string> = {
   project: '/preview-project.json',
@@ -75,6 +82,8 @@ type Result<A> = Effect.Effect<A, ApplicationServiceError>;
 type Service = {
   project: (kind: DemoKind) => Result<typeof DemoProject.Type>;
   study: Result<typeof StudyPreview.Type>;
+  trellis: Result<typeof ResultView.Type>;
+  weight: (motif: WeightMotif) => Result<typeof ResultView.Type>;
 };
 export class DemoResources extends Context.Service<DemoResources, Service>()('acier/DemoResources') {}
 const failure = (contract = false) =>
@@ -102,7 +111,9 @@ export function demoLayer(driver: DemoDriver) {
       decode(Schema.Literals(['project', 'variants', 'workshop']), kind).pipe(
         Effect.flatMap((kind) => read(DEMO_PATHS[kind], DemoProject)),
       ),
+    weight: (motif) => read(WEIGHT_PATHS[motif], ResultView),
     study: read('/preview-ramures.json', StudyPreview),
+    trellis: read('/preview-treillis.json', ResultView),
   });
 }
 export function createDemoResources(driver: DemoDriver) {
@@ -123,6 +134,16 @@ export function createDemoResources(driver: DemoDriver) {
         Effect.flatMap(DemoResources, (service) => service.project(kind)),
         signal,
       ),
+    weight: (motif: WeightMotif, signal?: AbortSignal) =>
+      run(
+        Effect.flatMap(DemoResources, (service) => service.weight(motif)),
+        signal,
+      ),
+    trellis: (signal?: AbortSignal) =>
+      run(
+        Effect.flatMap(DemoResources, (service) => service.trellis),
+        signal,
+      ),
     study: (signal?: AbortSignal) =>
       run(
         Effect.flatMap(DemoResources, (service) => service.study),
@@ -137,4 +158,6 @@ const resources = createDemoResources({
   },
 });
 export const loadDemoProject = resources.project;
+export const loadWeightView = resources.weight;
+export const loadTrellisView = resources.trellis;
 export const loadStudyPreview = resources.study;

@@ -33,6 +33,7 @@ export type ViewData = {
   revision_id?: string;
   study_level?: number | null;
   numerical_status?: string;
+  peak_normal?: { signed_mm: number; position_mm: Point3; displacement_mm?: Point3 };
   max_displacement_mm?: number;
   self_weight_force_N?: number[];
   model_assessment?: ModelAssessment;

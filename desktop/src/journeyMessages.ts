@@ -2,6 +2,16 @@ import { journalMutationOperations } from './projectSession.ts';
 import type { JourneyContext, JourneyStep } from './journeyContract';
 export type FindingMessage = { title: string; explanation: string; next: string };
 const findingMessages: Record<string, FindingMessage> = {
+  STOCK_TO_CONFIRM: {
+    title: 'Disponibilité de tôle à confirmer',
+    explanation: 'La référence sélectionnée doit être confirmée pour cette commande.',
+    next: 'Vérifiez la nuance, le format utile et le devis atelier.',
+  },
+  WORKSHOP_CONFLICT: {
+    title: 'Atelier ou procédé incompatible',
+    explanation: 'Les conditions du profil et du brief divergent.',
+    next: 'Alignez le fournisseur et le procédé avant le devis.',
+  },
   EMPTY: {
     title: 'Aucun métal',
     explanation: 'Le motif ne conserve aucune pièce.',
@@ -52,6 +62,16 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'Le profil atelier ne couvre pas cette épaisseur.',
     next: 'Choisissez une épaisseur du profil ou faites-le compléter.',
   },
+  LASER_TABLE_EXCEEDED: {
+    title: 'Panneau plus grand que la table laser',
+    explanation: 'Ce panneau dépasse la plus grande table laser publiée par Oxymax.',
+    next: 'Réduisez le panneau ou découpez-le en plusieurs pièces, ou demandez une autre technique à l’atelier.',
+  },
+  THICKNESS_OUTSIDE_PUBLISHED_RANGE: {
+    title: 'Épaisseur hors plage laser publiée',
+    explanation: 'L’épaisseur sort de la plage de découpe laser de l’acier publiée par Oxymax.',
+    next: 'Choisissez une épaisseur dans cette plage, ou demandez confirmation à l’atelier.',
+  },
   MATERIAL_THICKNESS_OUTSIDE_SOURCE: {
     title: 'Épaisseur hors source matière',
     explanation: 'La limite élastique de la matière n’est donnée que pour une autre plage d’épaisseurs.',
@@ -80,7 +100,7 @@ const findingMessages: Record<string, FindingMessage> = {
   CUT_DENSITY: {
     title: 'Découpes très denses',
     explanation: 'La chaleur de découpe peut voiler une tôle de cette épaisseur.',
-    next: 'Espacez les découpes ou demandez l’avis de l’atelier.',
+    next: 'Vérifiez avec l’atelier le seuil applicable, la fenêtre de mesure et la séquence de coupe.',
   },
   LONG_BRIDGE: {
     title: 'Pont long à élargir',
@@ -109,6 +129,18 @@ export function findingSummary(finding: { code?: unknown; evidence?: unknown }):
   const evidence = (finding.evidence ?? {}) as Record<string, unknown>;
   const { count, min_gap_mm: low, max_gap_mm: high, zones } = evidence;
   const code = String(finding.code);
+  if (typeof evidence.source_mm_per_pixel === 'number') {
+    const measured = evidence.measured_metal_px;
+    if (typeof measured === 'number') {
+      const width = Number(evidence.measured_width_mm ?? evidence.measured_gap_mm);
+      return `Métal restant sur le tracé : ${mm(width)} mm (environ ${mm(measured)} px). Vérifiez le raccord sur la photo ou le DXF avant retouche.`;
+    }
+    return `Le seuil de pont représente ${mm(Number(evidence.bridge_threshold_px))} px sur la photo. Vérifiez la continuité sur l’original ou le DXF.`;
+  }
+  if (code === 'THIN_METAL' && typeof evidence.measured_width_mm === 'number')
+    return `Métal restant au col localisé : ${mm(evidence.measured_width_mm)} mm.`;
+  if (code === 'CUT_DENSITY' && evidence.rule_status === 'provisional')
+    return 'La densité dépasse le repère provisoire. Faites examiner cette zone par l’atelier en conservant le motif.';
   if (typeof count !== 'number' || count < 2 || typeof low !== 'number' || typeof high !== 'number')
     return findingMessage(code).explanation;
   const range = mm(low) === mm(high) ? `de ${mm(low)} mm` : `entre ${mm(low)} et ${mm(high)} mm`;

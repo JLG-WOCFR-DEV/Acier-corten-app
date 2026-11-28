@@ -1,6 +1,7 @@
 /** Camera presets in plain words; the axis of each view stays in its tooltip. */
 const PRESETS = [
   { view: 'iso', label: '3/4', title: undefined },
+  { view: 'flat', label: 'À plat', title: 'Vue oblique avec la normale Z vers le haut' },
   { view: 'front', label: 'Face', title: 'Face avant (+Z)' },
   { view: 'back', label: 'Dos', title: 'Face arrière (−Z)' },
   { view: 'top', label: 'Dessus', title: 'Chant supérieur (+Y)' },
