@@ -2,6 +2,7 @@
 from copy import deepcopy
 from pathlib import Path
 import json
+import os
 import signal
 import subprocess
 import sys
@@ -17,9 +18,24 @@ SPEC = {'width_mm':100,'height_mm':200,'thickness_mm':3,'bridge_mm':4,'hole_mm':
         'border_mm':5,'tolerance_mm':.15,'process':'laser','material':'Acier','supplier':'À confirmer'}
 
 
+def isolate_library(monkeypatch, base):
+    # drafts.library_root() reads XDG_DATA_HOME only on Linux; macOS derives it from HOME and
+    # Windows from LOCALAPPDATA. Redirect the variable the platform actually reads, so neither
+    # this process nor its worker subprocesses ever touch the user's real library.
+    if sys.platform == 'darwin':
+        # Keep caches that also follow HOME (ezdxf's font cache) where they were, outside the
+        # redirected home, which may be a project the test compares byte for byte.
+        monkeypatch.setenv('XDG_CACHE_HOME',os.environ.get('XDG_CACHE_HOME') or str(Path.home()/'.cache'))
+        monkeypatch.setenv('HOME',str(base))
+    elif sys.platform == 'win32':
+        monkeypatch.setenv('LOCALAPPDATA',str(base))
+    else:
+        monkeypatch.setenv('XDG_DATA_HOME',str(base))
+
+
 @pytest.fixture
 def managed(tmp_path, monkeypatch):
-    monkeypatch.setenv('XDG_DATA_HOME',str(tmp_path/'data'))
+    isolate_library(monkeypatch,tmp_path/'data')
     source = tmp_path/'source.svg'
     source.write_text(SVG)
     root = tmp_path/'source-project'
@@ -180,7 +196,9 @@ def test_path_shaped_variant_label_is_preserved_in_the_returned_snapshot(managed
     from oxypanel import project_variants
     source,expected,payloads = managed
     payload = payloads['duplicate_project']
-    with TemporaryDirectory(prefix='ac-') as temporary:
+    # The label must stay within the 120-character name limit; macOS's per-user TMPDIR
+    # (/var/folders/xx/.../T) alone is about 50 characters, so use the short system /tmp there.
+    with TemporaryDirectory(prefix='ac-',dir='/tmp' if sys.platform=='darwin' else None) as temporary:
         library = Path(temporary)
         monkeypatch.setattr(drafts,'library_root',lambda:library)
         monkeypatch.setattr(project_variants,'library_root',lambda:library)
@@ -254,7 +272,7 @@ def test_unreadable_parent_receipt_remains_discoverable_and_does_not_modify_or_f
 
 def test_nested_managed_variant_library_is_refused_before_source_or_library_effects(managed,monkeypatch):
     source,expected,payloads = managed
-    monkeypatch.setenv('XDG_DATA_HOME',str(source))
+    isolate_library(monkeypatch,source)
     before = bytes_in(source)
     result,error = call(frame(payloads['duplicate_project'],expected))
     assert result.returncode==2 and 'hors du projet' in error['message']
