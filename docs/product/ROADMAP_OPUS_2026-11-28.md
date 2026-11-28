@@ -43,9 +43,12 @@ Document de passation (initialement préparé pour Astra, repris par Claude Opus
 ## 1 bis. Reprise par Opus — état vérifié le 28 novembre 2026
 
 - Vérification complète relancée : Rust 29/29, format, services, `tsc`, lint, build, budget et **tests frontend 649/649** au vert.
-- Python : 2 289 réussis, 3 échecs sans lien avec le travail en cours. `test_workshop_exports` (SIGKILL) et `test_local_attachments_preserve_the_raw_vector_and_white_slots` échouent seulement sous charge xdist et passent seuls. `test_dxf_corpus[atelier-frondes]` (340 segments d’arc au lieu de 350) échoue aussi sur `2ec1a4e` : le `.venv` est passé de Python 3.14 à 3.13 le 25 novembre (apparition de `uv.lock`). Instantané non modifié en attendant une décision sur l’environnement.
+- Python : `test_workshop_exports` (SIGKILL) et `test_local_attachments_preserve_the_raw_vector_and_white_slots` échouent parfois sous charge xdist et passent seuls. `test_dxf_corpus[atelier-frondes]` (340 segments d’arc au lieu de 350) venait du `.venv` passé à Python 3.13 le 25 novembre : sur décision de Jérôme, le `.venv` est recréé en **Python 3.14** avec les versions exactes de `requirements.lock` (ancien environnement conservé dans `.venv.py313`, exclu localement) et le corpus DXF repasse (41/41).
 - A1 fait en commits par couche (moteur Python, desktop, bancs d’essai, documentation) : les thèmes sont mêlés dans les mêmes fichiers.
-- Hors Git en attendant une décision : `desktop/public/browser-mechanics/` et `browser-nonlinear/` (525 Mo générés), les essais raster lourds de `benchmarks/claustras-oxymax/raster/` et `uv.lock`.
+- A2 : Oxlint à 0 avertissement (`textGuards.ts`). A3 : premier lot de 8 modules retirés de `extend-exclude` (141 → 133).
+- Actifs `desktop/public/browser-mechanics/` et `browser-nonlinear/` (525 Mo) : hors Git sur décision de Jérôme, ignorés et documentés (reconstruction dans les README `docs/verification/gpt-site-*-2026-11-16/`).
+- Restent non suivis : les essais raster lourds de `benchmarks/claustras-oxymax/raster/` (PNG ChatGPT, champs, rapports HTML) et `uv.lock` (environnement 3.13 abandonné).
+- B4 fait (voir ci-dessous) : profil atelier schéma 6.
 
 ## 2. Ce qu’il reste à faire pour Opus
 
@@ -82,7 +85,11 @@ flowchart LR
 
 *(B1, B2 et B3 sont terminés ; il reste B4 et le report graphique des traverses sur la planche cotée.)*
 
-#### B4 — Ouvrir un chemin de confirmation complet dans `verdict.py`
+#### B4 — Ouvrir un chemin de confirmation complet dans `verdict.py` · **fait le 28 novembre (Opus)**
+- Décision de Jérôme : tout rendre confirmable. Schéma 6 du profil atelier : rubriques **Ponts longs** (largeur minimale au-delà d’une longueur, jamais sous le pont minimal en vigueur) et **Ajour global maximal** (%), et mesure de la rubrique **Manutention** (kg par personne). Chacune ne se confirme qu’avec sa mesure.
+- Passage explicite au schéma 6 par le bouton « Déclarer les repères du verdict » (`enableReferenceWorkshop`) ou `workshop_profile.upgrade_v6` ; comme au schéma 3, une manutention confirmée sans masse repasse provisoire.
+- Un profil entièrement confirmé donne une ligne Découpe « Découpable » sans qualificatif ; une seule règle provisoire le rétablit (`tests/test_workshop_v6.py`). Le verdict global reste qualifié tant que le site et la matière du projet sont seulement déclarés : ce sont des données du projet, pas de l’atelier.
+
 - **Problème :** dans `src/oxypanel/verdict.py:104,169,248`, `long_bridges`, `open_percent` et `handling` forcent la source à `"default"` sans possibilité de confirmation atelier → le verdict global reste bloqué sur *« selon les seuils provisoires »* même si Oxymax confirme toutes les règles.
 - **Faire :** permettre de déclarer/confirmer ces repères dans le profil atelier (ou distinguer clairement « Découpe confirmée atelier » vs « Repères indicatifs de planéité/manutention ») sans jamais masquer une hypothèse provisoire.
 - **Accepter :** test dans `tests/test_verdict.py` prouvant qu’un profil entièrement confirmé produit un verdict `cutting` sans qualificatif provisoire, et qu’une seule règle provisoire maintient le qualificatif.
