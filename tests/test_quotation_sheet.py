@@ -31,13 +31,62 @@ def analyzed():
     return report, profile, pieces, attachments
 
 
+def _literal(value):
+    """Bytes of a PDF literal string body: \\n, \\(, \\\\ and \\ddd escapes."""
+    out, k = bytearray(), 0
+    while k < len(value):
+        if value[k] != "\\":
+            out.append(ord(value[k]))
+            k += 1
+            continue
+        octal = re.match(r"[0-7]{1,3}", value[k + 1:])
+        if octal:
+            out.append(int(octal.group(), 8))
+            k += 1 + len(octal.group())
+        else:
+            out.append(ord({"n": "\n", "r": "\r", "t": "\t", "b": "\b", "f": "\f"}.get(value[k + 1], value[k + 1])))
+            k += 2
+    return bytes(out)
+
+
+def _reportlab_text(data):
+    """Text of an uncompressed ReportLab PDF, without Poppler.
+
+    The quotation embeds subsets of the Vera TrueType fonts shipped with ReportLab, so the same
+    bytes are produced on every platform, but a subset numbers its glyphs in order of first use:
+    'é' is written \\003, not as Latin-1. Each subset font carries a ToUnicode CMap; decode the
+    shown strings through it (standard Type 1 fonts are WinAnsi, read as cp1252)."""
+    raw = data.decode("latin1")
+    assert "/Filter" not in raw, "compressed PDF streams need pdftotext"
+
+    def body(number):
+        return re.search(rf"\n{number} 0 obj\n(.*?)\nendobj", raw, re.S).group(1)
+
+    cmaps = {}
+    for name, number in re.findall(r"/(F[\w+]+) (\d+) 0 R", raw):
+        unicode = re.search(r"/ToUnicode (\d+) 0 R", body(number))
+        if unicode:
+            pairs = re.findall(r"<([0-9A-Fa-f]+)> <([0-9A-Fa-f]+)>", body(unicode.group(1)).split("beginbfchar", 1)[1])
+            cmaps[name] = {int(code, 16): bytes.fromhex(text).decode("utf-16-be") for code, text in pairs}
+    lines, font = [], None
+    for token in re.finditer(r"/(F[\w+]+) [\d.]+ Tf|\(((?:\\.|[^\\)])*)\) Tj|T\*|\bET\b", raw):
+        if token.group(1):
+            font = token.group(1)
+        elif token.group(2) is not None:
+            shown = _literal(token.group(2))
+            lines.append("".join(cmaps[font].get(code, "") for code in shown) if font in cmaps else shown.decode("cp1252"))
+        else:
+            lines.append("\n")
+    return "".join(lines)
+
+
 def pdf_text(data, tmp_path):
-    """Poppler is available locally; fall back to uncompressed ReportLab streams."""
+    """Poppler when it is installed (the Linux runners); otherwise decode ReportLab's streams."""
     if shutil.which("pdftotext"):
         path = tmp_path / "quotation.pdf"
         path.write_bytes(data)
         return subprocess.run(["pdftotext", "-layout", str(path), "-"], check=True, capture_output=True).stdout.decode()
-    return data.decode("latin1")
+    return _reportlab_text(data)
 
 
 def test_json_carries_every_quotation_field_with_analysis_metrics_and_explicit_sources(analyzed):
