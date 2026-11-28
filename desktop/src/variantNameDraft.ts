@@ -1,3 +1,4 @@
+import { hasControlChars } from './textGuards.ts';
 type Data = Record<string, any>;
 export type NameValues = { name: string; variants: Record<string, string> };
 export type NameDraft = {
@@ -15,7 +16,7 @@ export const storedNames = (study: Data): NameValues => ({
     study.variants.map((row: Data) => [String(row.index), row.name ?? `Tôle ${row.thickness_mm} mm`]),
   ),
 });
-const label = (v: unknown): v is string => typeof v === 'string' && v.length <= 120 && !/[\u0000-\u001f]/.test(v);
+const label = (v: unknown): v is string => typeof v === 'string' && v.length <= 120 && !hasControlChars(v);
 export const validNames = (v: NameValues) =>
   [v.name, ...Object.values(v.variants)].every((s) => label(s) && s.trim().length > 0);
 export function sameNames(a: NameValues, b: NameValues) {

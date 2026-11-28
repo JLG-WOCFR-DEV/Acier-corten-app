@@ -1,3 +1,4 @@
+import { hasControlChars } from './textGuards.ts';
 import { assessMaterialCurve, materialCurveNote, parseMaterialCurve, type MaterialCurve } from './materialCurve.ts';
 import { bendSetup, type BendSpec } from './workshopBending.ts';
 import type { ViewData } from './plateGeometry';
@@ -70,7 +71,7 @@ export function parseBendingStudy(value: unknown): BendingStudy {
     out = emptyBendingStudy();
   for (const key of Object.keys(studyFields) as (keyof typeof studyFields)[]) {
     const text = raw[key];
-    if (typeof text !== 'string' || text.length > 2000 || /[\r\n\u0000-\u001f\u007f]/.test(text))
+    if (typeof text !== 'string' || text.length > 2000 || hasControlChars(text, { del: true }))
       throw Error(`Référence invalide : ${studyFields[key]}.`);
     out[key] = text.trim();
   }

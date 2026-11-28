@@ -1,3 +1,4 @@
+import { hasControlChars } from '../textGuards.ts';
 import { Context, Effect, Layer, Schema } from 'effect';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { open, save } from '@tauri-apps/plugin-dialog';
@@ -134,7 +135,10 @@ export function desktopLayer(driver: DesktopDriver) {
         const input = yield* decode(
           text.check(
             Schema.isMaxLength(2048),
-            Schema.makeFilter((value) => /^https:\/\/[^\s\u0000-\u001f]+$/.test(value)),
+            Schema.makeFilter(
+              (value) =>
+                value.length > 8 && value.startsWith('https://') && !/\s/.test(value) && !hasControlChars(value),
+            ),
           ),
           url,
           'external_url_open',

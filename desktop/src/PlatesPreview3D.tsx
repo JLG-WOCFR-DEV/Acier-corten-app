@@ -74,7 +74,8 @@ async function alphaCanvas(config: PlatesConfig, motif: PlatesMotif) {
 }
 
 function clearPlates(group: THREE.Group) {
-  for (const child of [...group.children]) {
+  // A copy: removing children while iterating over group.children would skip every other one.
+  for (const child of group.children.slice()) {
     group.remove(child);
     child.traverse((node) => {
       if (node instanceof THREE.Mesh || node instanceof THREE.LineSegments) {

@@ -1,3 +1,4 @@
+import { hasControlChars } from '../../textGuards.ts';
 import { DossierChoices } from './dossierReview.ts';
 import { ReviewPeopleChange } from './reviewPeople.ts';
 import { Schema } from 'effect';
@@ -48,7 +49,7 @@ const selection = Schema.Struct({ path: text, run_id: text, signature: sha256 })
 const draftId = text.check(Schema.makeFilter((value) => /^[a-f0-9-]{36}$/.test(value)));
 const label = text.check(
   Schema.isMaxLength(120),
-  Schema.makeFilter((value) => !/[\x00-\x1f]/.test(value)),
+  Schema.makeFilter((value) => !hasControlChars(value)),
 );
 const revision = optional(nullable(text));
 const thicknesses = Schema.Array(positive).check(

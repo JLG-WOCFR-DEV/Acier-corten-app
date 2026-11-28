@@ -1,9 +1,10 @@
+import { hasControlChars } from '../../textGuards.ts';
 import { Schema } from 'effect';
 import { parseMaterialCurve } from '../../materialCurve.ts';
 import { parseBendingStudy } from '../../bendingStudy.ts';
 import { boundedText, finite, integer, nullable, panel, positive, sha256, text } from './primitives.ts';
 
-const declaration = boundedText(2000).check(Schema.makeFilter((value) => !/[\u0000-\u001f\u007f]/.test(value)));
+const declaration = boundedText(2000).check(Schema.makeFilter((value) => !hasControlChars(value, { del: true })));
 export const MonotonicCurve = Schema.Struct({
   schema_version: Schema.Literal(1),
   kind: Schema.Literal('MonotonicMaterialCurve'),

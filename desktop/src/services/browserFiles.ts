@@ -1,3 +1,4 @@
+import { hasControlChars } from '../textGuards.ts';
 import { Context, Effect, Layer, Schema } from 'effect';
 import { ApplicationServiceError } from './applicationErrors.ts';
 import { recordDebug } from '../debugLog.ts';
@@ -23,7 +24,8 @@ const content = Schema.String.check(Schema.isMaxLength(8 * 1024 * 1024));
 const name = Schema.String.check(
   Schema.isMaxLength(180),
   Schema.makeFilter(
-    (value) => value.trim().length > 0 && !['.', '..'].includes(value) && !/[\\/\x00-\x1f]/.test(value),
+    (value) =>
+      value.trim().length > 0 && !['.', '..'].includes(value) && !/[\\/]/.test(value) && !hasControlChars(value),
   ),
 );
 const mime = Schema.Literals(['application/json;charset=utf-8', 'text/plain;charset=utf-8']);

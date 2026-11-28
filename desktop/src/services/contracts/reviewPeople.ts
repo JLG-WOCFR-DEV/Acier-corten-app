@@ -1,10 +1,11 @@
+import { hasControlChars } from '../../textGuards.ts';
 import { Schema } from 'effect';
 import { integer, nullable, optional, sha256, text } from './primitives.ts';
 
 export const personId = text.check(Schema.makeFilter((value) => /^person-[a-f0-9]{32}$/.test(value)));
 const name = text.check(
   Schema.isMaxLength(120),
-  Schema.makeFilter((value) => value === value.trim() && !/[\x00-\x1f\x7f]/.test(value)),
+  Schema.makeFilter((value) => value === value.trim() && !hasControlChars(value, { del: true })),
 );
 export const ReviewPeople = Schema.Struct({
   schema_version: Schema.Literal(1),

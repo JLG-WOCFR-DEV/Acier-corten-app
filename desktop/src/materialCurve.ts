@@ -1,3 +1,4 @@
+import { hasControlChars } from './textGuards.ts';
 import { readStrictJson } from './strictJson.ts';
 /** Preparatory monotonic hardening data. Never applied to the production solver. */
 export type MaterialCurve = {
@@ -53,7 +54,7 @@ function text(value: unknown, label: string): string {
     typeof value !== 'string' ||
     !value.trim() ||
     value.length > 2000 ||
-    /[\u0000-\u001f\u007f\u2028\u2029]/.test(value)
+    hasControlChars(value, { del: true, separators: true })
   )
     throw Error(`${label} : texte non vide sur une ligne requis (2 000 caractères maximum).`);
   return value.trim();

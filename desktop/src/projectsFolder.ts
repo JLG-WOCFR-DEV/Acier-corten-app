@@ -1,3 +1,4 @@
+import { replaceControlChars } from './textGuards.ts';
 export const PROJECTS_FOLDER_KEY = 'oxypanel.projectsFolder';
 export const DEFAULT_PROJECTS_SUBFOLDER = 'Acier Corten';
 type Storage = { getItem: (key: string) => string | null; setItem: (key: string, value: string) => void };
@@ -25,9 +26,8 @@ export function joinPath(parent: string, name: string) {
 export function projectName(source: string, now = new Date()) {
   const file = source.split(/[\\/]/).pop() ?? '';
   const stem =
-    file
-      .replace(/\.[^.]+$/, '')
-      .replace(/[<>:"/\\|?*\u0000-\u001f]+/g, ' ')
+    replaceControlChars(file.replace(/\.[^.]+$/, ''), '?')
+      .replace(/[<>:"/\\|?*]+/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
       .replace(/^\.+/, '')
