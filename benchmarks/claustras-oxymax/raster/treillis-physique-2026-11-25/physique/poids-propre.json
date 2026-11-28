@@ -1,0 +1,145 @@
+{
+  "support": "simply_supported_perimeter",
+  "mesh_policy": {
+    "size_mm": 3,
+    "local_size_mm": 3,
+    "refine_distance_mm": 20.0,
+    "algorithm": 6,
+    "max_triangles": 200000,
+    "timeout_seconds": 120.0,
+    "levels": 3,
+    "max_levels": 4,
+    "size_source_policy": "background_field"
+  },
+  "material": {
+    "name": "Acier S355J2WP, hypothèse du banc",
+    "E_MPa": 210000.0,
+    "poisson": 0.3,
+    "density_kg_m3": 7850,
+    "qualification": "experimental",
+    "yield_strength_MPa": null,
+    "yield_strength_source": null,
+    "yield_thickness_min_mm": null,
+    "yield_thickness_max_mm": null
+  },
+  "gravity_m_s2": [
+    0.0,
+    0.0,
+    -9.80665
+  ],
+  "pressure_MPa": 0,
+  "thickness_mm": 3,
+  "model": "Coque linéaire élastique, appui simple bilatéral sur les quatre côtés",
+  "mesh_difference_mm": 0.00011941000000000035,
+  "mesh_difference_percent": 0.1930227941799293,
+  "cases": [
+    {
+      "case": "ancien-3",
+      "svg_sha256": "e7047964e3b65991e2bd58eafcdec106bc1bf030c744bf28cf44e04c68936396",
+      "mesh_mm": 3,
+      "triangles": 32768,
+      "nodes": 19597,
+      "mass_kg": 2.1865482519349175,
+      "peak_normal": {
+        "signed_mm": -0.06682944,
+        "position_mm": [
+          193.113484312,
+          193.668661632,
+          0.0
+        ],
+        "displacement_mm": [
+          -2.456072e-15,
+          8.925013e-15,
+          -0.06682944
+        ]
+      },
+      "applied_force_N": [
+        0.0,
+        0.0,
+        -21.44271341483742
+      ],
+      "reaction_force_N": [
+        -2.521030983426917e-10,
+        -6.622408323299091e-10,
+        21.442724184213617
+      ],
+      "relative_balance_error": 5.022394326275755e-07,
+      "solver": "calculix",
+      "manifest_sha256": "2349def0181ab56e633cf68e7432997d526ee48cd5c21e4035c2083f21156569",
+      "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "engine_sha256": "3089cf57a4a76a284cf21f1e6545c7f2aae66f12279e8192f010a329cf61458c"
+    },
+    {
+      "case": "corrige-6",
+      "svg_sha256": "3be7b57c8bf98c5599566f64a6f9a990e8de912cecbe559d97947b62c99faf3a",
+      "mesh_mm": 6,
+      "triangles": 13209,
+      "nodes": 8304,
+      "mass_kg": 2.684507700175838,
+      "peak_normal": {
+        "signed_mm": -0.06174375,
+        "position_mm": [
+          194.684414787,
+          195.131872757,
+          0.0
+        ],
+        "displacement_mm": [
+          3.964854e-15,
+          9.538706e-15,
+          -0.06174375
+        ]
+      },
+      "applied_force_N": [
+        0.0,
+        0.0,
+        -26.32602743792939
+      ],
+      "reaction_force_N": [
+        -4.630506820816412e-10,
+        -1.1378187062393023e-09,
+        26.326023387768124
+      ],
+      "relative_balance_error": 1.5384628242019338e-07,
+      "solver": "calculix",
+      "manifest_sha256": "493046af5c3465951a37aa6b80fe0c81a42b15369f2ddd8691e7bca0d6d76ba1",
+      "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "engine_sha256": "3089cf57a4a76a284cf21f1e6545c7f2aae66f12279e8192f010a329cf61458c"
+    },
+    {
+      "case": "corrige-3",
+      "svg_sha256": "3be7b57c8bf98c5599566f64a6f9a990e8de912cecbe559d97947b62c99faf3a",
+      "mesh_mm": 3,
+      "triangles": 36516,
+      "nodes": 20426,
+      "mass_kg": 2.684507700175838,
+      "peak_normal": {
+        "signed_mm": -0.06186316,
+        "position_mm": [
+          194.684414787,
+          195.131872757,
+          0.0
+        ],
+        "displacement_mm": [
+          1.547489e-14,
+          -3.859511e-15,
+          -0.06186316
+        ]
+      },
+      "applied_force_N": [
+        0.0,
+        0.0,
+        -26.32602743792928
+      ],
+      "reaction_force_N": [
+        -6.718443976198989e-10,
+        -7.122746506190033e-11,
+        26.326025443421898
+      ],
+      "relative_balance_error": 7.576181030322177e-08,
+      "solver": "calculix",
+      "manifest_sha256": "db74ce100fe976b7d68f1df6d766291ffb9db83793eac100857a9020d105dcfd",
+      "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "engine_sha256": "3089cf57a4a76a284cf21f1e6545c7f2aae66f12279e8192f010a329cf61458c"
+    }
+  ]
+}

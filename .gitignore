@@ -33,3 +33,5 @@ desktop/tests/projectResults.data.json
 # scripts/build_browser_nonlinear.py; see docs/verification/gpt-site-*-2026-11-16/README.md.
 desktop/public/browser-mechanics/
 desktop/public/browser-nonlinear/
+# Raw simulation fields of the benchmarks: regenerable, their figures and reports are versioned.
+benchmarks/**/*.npz

@@ -47,7 +47,7 @@ Document de passation (initialement préparé pour Astra, repris par Claude Opus
 - A1 fait en commits par couche (moteur Python, desktop, bancs d’essai, documentation) : les thèmes sont mêlés dans les mêmes fichiers.
 - A2 : Oxlint à 0 avertissement (`textGuards.ts`). A3 : premier lot de 8 modules retirés de `extend-exclude` (141 → 133).
 - Actifs `desktop/public/browser-mechanics/` et `browser-nonlinear/` (525 Mo) : hors Git sur décision de Jérôme, ignorés et documentés (reconstruction dans les README `docs/verification/gpt-site-*-2026-11-16/`).
-- Restent non suivis : les essais raster lourds de `benchmarks/claustras-oxymax/raster/` (PNG ChatGPT, champs, rapports HTML) et `uv.lock` (environnement 3.13 abandonné).
+- Essais raster versionnés (PNG ChatGPT d’origine, rapports, comparatif ChatGPT / ComfyUI) ; supprimés car dépassés : `bambou-attaches-locales/` (pont de 3 mm hors spécification, remplacé par `bambou-feuilles-longues/`), `reprise-retouches-2026-11-25/` (remplacé par `retouches-finales-2026-11-25/`) et `uv.lock` (environnement 3.13 abandonné). Champs bruts `.npz` ignorés.
 - B4 et B5 faits (voir ci-dessous) : profil atelier schéma 6, traverses sur la planche cotée.
 
 ## 2. Ce qu’il reste à faire pour Opus

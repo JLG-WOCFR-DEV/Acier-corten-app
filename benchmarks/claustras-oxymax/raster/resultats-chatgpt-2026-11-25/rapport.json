@@ -1,0 +1,117 @@
+{
+  "started_utc": "2026-11-25T01:18:40.419741+00:00",
+  "inputs": "benchmarks/claustras-oxymax/raster/chatgpt-2026-11-25",
+  "spec": {
+    "width_mm": 400,
+    "height_mm": 400,
+    "thickness_mm": 3,
+    "bridge_mm": 8,
+    "hole_mm": 3,
+    "border_mm": 20,
+    "tolerance_mm": 0.15,
+    "process": "laser",
+    "supplier": "Oxymax (Bretagne)",
+    "material": "S355J2WP"
+  },
+  "images": 5,
+  "refused": 3,
+  "conform_before": 0,
+  "conform_after": 2,
+  "median_changed_area_percent": 32.839999999999996,
+  "rows": [
+    {
+      "image": "bambou.png",
+      "error": "Dessin converti non vérifié : Contour d’un pixel non isolé."
+    },
+    {
+      "image": "feuillage.png",
+      "error": "Contour auto-intersecté ou de surface nulle."
+    },
+    {
+      "image": "ramures.png",
+      "error": "Dessin converti non vérifié : Contour d’un pixel non isolé."
+    },
+    {
+      "image": "treillis.png",
+      "seconds": 3.07,
+      "before_codes": [
+        "BORDER_INTERRUPTED",
+        "CLOSE_CUTS"
+      ],
+      "accepted": true,
+      "remaining_codes": [],
+      "rounds": [
+        {
+          "margin": 1.02,
+          "long_bridges": false,
+          "remaining_codes": [
+            "CLOSE_CUTS",
+            "CUTOUT_NECK",
+            "EROSION_DISCONNECTION",
+            "THIN_METAL"
+          ],
+          "stems_widened": 15,
+          "islands_removed": 0,
+          "bridges_added": 0
+        },
+        {
+          "margin": 1.02,
+          "long_bridges": true,
+          "remaining_codes": [],
+          "stems_widened": 16,
+          "islands_removed": 0,
+          "bridges_added": 0
+        }
+      ],
+      "changed_area_percent": 65.55,
+      "max_deviation_mm": 16.35,
+      "stems_widened": 16,
+      "islands_removed": 0,
+      "bridges_added": 0,
+      "metal_share": 0.32,
+      "placement": {
+        "mode": "exact",
+        "aspect_mismatch_percent": 0.0,
+        "scale_mm_per_px": [
+          0.3189792663476874,
+          0.3189792663476874
+        ]
+      }
+    },
+    {
+      "image": "vagues.png",
+      "seconds": 0.93,
+      "before_codes": [
+        "BORDER_INTERRUPTED",
+        "CUTOUT_TIP",
+        "LONG_BRIDGE"
+      ],
+      "accepted": true,
+      "remaining_codes": [],
+      "rounds": [
+        {
+          "margin": 1.02,
+          "long_bridges": false,
+          "remaining_codes": [],
+          "stems_widened": 0,
+          "islands_removed": 0,
+          "bridges_added": 0
+        }
+      ],
+      "changed_area_percent": 0.13,
+      "max_deviation_mm": 20.0,
+      "stems_widened": 0,
+      "islands_removed": 0,
+      "bridges_added": 0,
+      "metal_share": 0.547,
+      "placement": {
+        "mode": "exact",
+        "aspect_mismatch_percent": 0.0,
+        "scale_mm_per_px": [
+          0.3189792663476874,
+          0.3189792663476874
+        ]
+      }
+    }
+  ]
+}

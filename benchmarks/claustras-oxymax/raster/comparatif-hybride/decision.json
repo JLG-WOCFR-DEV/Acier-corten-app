@@ -1,0 +1,18 @@
+{
+  "chatgpt": {
+    "acceptes": 1,
+    "cas": 6,
+    "mediane_penalisee_s": 900.0,
+    "mediane_active_s": 138.81689385458733,
+    "acceptes_avec_attente_gpu": 1,
+    "mediane_penalisee_file_comprise_s": 900.0
+  },
+  "comfy": {
+    "acceptes": 3,
+    "cas": 6,
+    "mediane_penalisee_s": 589.9645059894062,
+    "mediane_active_s": 279.69235890048463,
+    "acceptes_avec_attente_gpu": 2,
+    "mediane_penalisee_file_comprise_s": 900.0
+  }
+}

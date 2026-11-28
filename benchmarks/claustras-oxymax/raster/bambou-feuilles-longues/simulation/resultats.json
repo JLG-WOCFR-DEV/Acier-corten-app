@@ -1,0 +1,88 @@
+{
+  "maillages": [
+    {
+      "maille_mm": 3,
+      "triangles": 40687,
+      "fleche_mm": 2.191256,
+      "pic_xy_dessin_mm": [
+        317.88942,
+        135.72568
+      ],
+      "maximum_contrainte_MPa": 33.4888940589244,
+      "position_element_max_xy_mm": [
+        104.00116726424973,
+        191.1697867448909
+      ],
+      "zone_20mm_origine_xy_mm": [
+        140,
+        360
+      ],
+      "contrainte_moyenne_zone_MPa": 11.340487940480081,
+      "masse_kg": 1.549438689291095,
+      "poids_N": 15.194802922336372,
+      "reaction_verticale_N": 15.194786229758405,
+      "equilibre": true,
+      "solveur": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "svg_sha256": "5f5c4248e4a83aa47e1b2f48147daf4bb7f87fa07bcca847cc5642f5cd2f240f",
+      "dat_sha256": "fed756d88dc08761920422d634fbd6fd0aeb3c24c5bda3ebad16fd55392b9692",
+      "maillage_sha256": "b44a226a742a70e59fd5312a169d48ee56c7e8b6bae2371b346bb4180503ac0b"
+    },
+    {
+      "maille_mm": 2,
+      "triangles": 60764,
+      "fleche_mm": 2.192123,
+      "pic_xy_dessin_mm": [
+        317.88942,
+        135.72568
+      ],
+      "maximum_contrainte_MPa": 31.977045950356906,
+      "position_element_max_xy_mm": [
+        152.17406598747263,
+        337.7110788756648
+      ],
+      "zone_20mm_origine_xy_mm": [
+        140,
+        360
+      ],
+      "contrainte_moyenne_zone_MPa": 11.275433491492237,
+      "masse_kg": 1.549438689291095,
+      "poids_N": 15.194802922336565,
+      "reaction_verticale_N": 15.194796464285622,
+      "equilibre": true,
+      "solveur": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "svg_sha256": "5f5c4248e4a83aa47e1b2f48147daf4bb7f87fa07bcca847cc5642f5cd2f240f",
+      "dat_sha256": "8a44dd5a7a7fb61585416d59c7d21b898f6d0e3f3a3ab54262179c116c33238d",
+      "maillage_sha256": "4b0682f25baa3647758811d692052d713d92e101659519a7fa528c9ebefa4916"
+    },
+    {
+      "maille_mm": 1.5,
+      "triangles": 88682,
+      "fleche_mm": 2.192756,
+      "pic_xy_dessin_mm": [
+        317.88942,
+        135.72568
+      ],
+      "maximum_contrainte_MPa": 34.14902308930548,
+      "position_element_max_xy_mm": [
+        104.0005800053351,
+        191.16108210508676
+      ],
+      "zone_20mm_origine_xy_mm": [
+        140,
+        360
+      ],
+      "contrainte_moyenne_zone_MPa": 11.230715056335182,
+      "masse_kg": 1.549438689291095,
+      "poids_N": 15.194802922336805,
+      "reaction_verticale_N": 15.194790883550706,
+      "equilibre": true,
+      "solveur": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "svg_sha256": "5f5c4248e4a83aa47e1b2f48147daf4bb7f87fa07bcca847cc5642f5cd2f240f",
+      "dat_sha256": "813c301609d5f3c2c876a2026229fe7764924fd0ea23a3c6da9a23971ce299c8",
+      "maillage_sha256": "046572c97167253b02d1ad3d232b2a4fe57c22ed01202c5660a7ac27fc097738"
+    }
+  ],
+  "variation_fleche_deux_derniers_pct": 0.028867781002539505,
+  "repere": "Origine en haut à gauche du dessin. Gravité normale à la plaque, appuis simples sur les quatre côtés.",
+  "zone_contrainte": "Moyenne pondérée par la surface des maxima de von Mises aux points de Gauss de chaque triangle. Carrés de 20 mm avec au moins 30 mm² de métal."
+}

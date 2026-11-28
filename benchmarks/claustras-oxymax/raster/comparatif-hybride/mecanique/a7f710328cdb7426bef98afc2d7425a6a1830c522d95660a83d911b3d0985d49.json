@@ -1,0 +1,14 @@
+{
+  "execution_status": "failed",
+  "numerical_status": "insufficient",
+  "reason": "Maillage refus\u00e9 apr\u00e8s deux strat\u00e9gies. Angles minimaux : 3.15665e-05\u00b0, 3.15665e-05\u00b0 ; seuil strictement sup\u00e9rieur \u00e0 1\u00b0.",
+  "mesh": null,
+  "results": null,
+  "timings": {
+    "total_seconds": 3.2173757769633085
+  },
+  "solver_execution": null,
+  "engine_sha256": "ca7e29be9cfe33da294e8716efc6fa767409cd0e6c724c40e1394a6e0e9cbc3e",
+  "svg": "chatgpt-2.svg",
+  "svg_sha256": "a7f710328cdb7426bef98afc2d7425a6a1830c522d95660a83d911b3d0985d49"
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Bambou aux 60 feuilles longues",
+  "source": "bambou.svg",
+  "width_mm": 400,
+  "height_mm": 400,
+  "thickness_mm": 3,
+  "support": "simply_supported_perimeter",
+  "loads": {
+    "pressure_MPa": 0,
+    "gravity_m_s2": [
+      0.0,
+      0.0,
+      -9.80665
+    ],
+    "application": "unspecified",
+    "cycles": null
+  },
+  "material": {
+    "name": "Acier S355J2WP, hypothèse du banc",
+    "E_MPa": 210000.0,
+    "poisson": 0.3,
+    "density_kg_m3": 7850,
+    "qualification": "experimental",
+    "yield_strength_MPa": null,
+    "yield_strength_source": null,
+    "yield_thickness_min_mm": null,
+    "yield_thickness_max_mm": null
+  },
+  "mesh": {
+    "size_mm": 2,
+    "local_size_mm": 2,
+    "refine_distance_mm": 20.0,
+    "algorithm": 6,
+    "max_triangles": 200000,
+    "timeout_seconds": 120.0,
+    "levels": 3,
+    "max_levels": 4,
+    "size_source_policy": "background_field"
+  },
+  "resources": {
+    "cpus": 2.0,
+    "memory_mb": 5000,
+    "timeout_seconds": 360.0
+  },
+  "schema_version": 1,
+  "units": "mm,N,MPa,s",
+  "source_coordinates": "svg_y_down",
+  "source_sha256": "5f5c4248e4a83aa47e1b2f48147daf4bb7f87fa07bcca847cc5642f5cd2f240f",
+  "provenance": "Projet local ; charges expérimentales saisies explicitement"
+}

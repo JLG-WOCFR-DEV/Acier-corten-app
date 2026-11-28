@@ -1,0 +1,45 @@
+<figure id="bambou-traverse" aria-labelledby="bambou-traverse-titre">
+<style>
+#bambou-traverse {
+  --avant: var(--chart-1, var(--viz-series-1, var(--primary)));
+  --apres: var(--chart-2, var(--viz-series-2, var(--info)));
+  margin: 0;
+  color: var(--foreground);
+}
+#bambou-traverse h2, #bambou-traverse h3 { font: inherit; font-weight: 500; margin: 0; }
+#bambou-traverse h3 { margin-bottom: .5rem; }
+#bambou-traverse .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: .4rem 0 1rem; }
+#bambou-traverse .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+#bambou-traverse .legend i { width: .75rem; height: .55rem; }
+#bambou-traverse .before { background: var(--avant); }
+#bambou-traverse .after { background: var(--apres); }
+#bambou-traverse .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.35rem; }
+#bambou-traverse .thickness { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); align-items: center; margin-bottom: .4rem; }
+#bambou-traverse .bars { display: grid; gap: .15rem; }
+#bambou-traverse .profile { display: grid; grid-template-columns: minmax(0, 1fr) 4.2rem; align-items: center; }
+#bambou-traverse .track { background: color-mix(in srgb, var(--foreground) 7%, transparent); height: .65rem; }
+#bambou-traverse .bar { display: block; height: 100%; width: var(--share); }
+#bambou-traverse .value { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#bambou-traverse .axis { position: relative; height: 1.25rem; margin-left: 3.2rem; margin-right: 4.2rem; border-top: 1px solid var(--border); }
+#bambou-traverse .axis span { position: absolute; transform: translateX(-50%); }
+#bambou-traverse .axis span:first-child { left: 0; }
+#bambou-traverse .axis span:nth-child(2) { left: 25%; }
+#bambou-traverse .axis span:nth-child(3) { left: 50%; }
+#bambou-traverse .axis span:nth-child(4) { left: 75%; }
+#bambou-traverse .axis span:last-child { left: 100%; }
+#bambou-traverse .note { margin: .6rem 0 0; }
+@media (max-width: 540px) {
+  #bambou-traverse .panels { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+}
+</style>
+<h2 id="bambou-traverse-titre">Flèche maximale à 600 Pa (mm)</h2>
+<div class="legend">
+  <span><i class="before" aria-hidden="true"></i>Sans traverse</span>
+  <span><i class="after" aria-hidden="true"></i>Avec traverse</span>
+</div>
+<div class="panels">
+<section aria-label="900 × 1800 mm"><h3>900 × 1800 mm</h3><div class="thickness"><div>4 mm</div><div class="bars"><div class="profile" role="img" aria-label="Sans traverse, 496,5 mm, dépassement de la limite élastique"><div class="track" aria-hidden="true"><span class="bar before" style="--share:82.756950%"></span></div><span class="value" aria-hidden="true">496,5*</span></div><div class="profile" role="img" aria-label="Avec traverse, 20,8 mm"><div class="track" aria-hidden="true"><span class="bar after" style="--share:3.467478%"></span></div><span class="value" aria-hidden="true">20,8</span></div></div></div><div class="thickness"><div>5 mm</div><div class="bars"><div class="profile" role="img" aria-label="Sans traverse, 264,1 mm"><div class="track" aria-hidden="true"><span class="bar before" style="--share:44.016900%"></span></div><span class="value" aria-hidden="true">264,1</span></div><div class="profile" role="img" aria-label="Avec traverse, 11,0 mm"><div class="track" aria-hidden="true"><span class="bar after" style="--share:1.835578%"></span></div><span class="value" aria-hidden="true">11,0</span></div></div></div><div class="axis text-small" aria-hidden="true"><span>0</span><span>150</span><span>300</span><span>450</span><span>600</span></div></section>
+<section aria-label="36 × 72 po"><h3>36 × 72 po</h3><div class="thickness"><div>4 mm</div><div class="bars"><div class="profile" role="img" aria-label="Sans traverse, 526,6 mm, dépassement de la limite élastique"><div class="track" aria-hidden="true"><span class="bar before" style="--share:87.765583%"></span></div><span class="value" aria-hidden="true">526,6*</span></div><div class="profile" role="img" aria-label="Avec traverse, 22,1 mm"><div class="track" aria-hidden="true"><span class="bar after" style="--share:3.685677%"></span></div><span class="value" aria-hidden="true">22,1</span></div></div></div><div class="thickness"><div>5 mm</div><div class="bars"><div class="profile" role="img" aria-label="Sans traverse, 282,0 mm"><div class="track" aria-hidden="true"><span class="bar before" style="--share:46.999250%"></span></div><span class="value" aria-hidden="true">282,0</span></div><div class="profile" role="img" aria-label="Avec traverse, 11,7 mm"><div class="track" aria-hidden="true"><span class="bar after" style="--share:1.951348%"></span></div><span class="value" aria-hidden="true">11,7</span></div></div></div><div class="axis text-small" aria-hidden="true"><span>0</span><span>150</span><span>300</span><span>450</span><span>600</span></div></section>
+</div>
+<p class="text-small note">* Dépassement de la limite élastique de référence dans le calcul.</p>
+</figure>

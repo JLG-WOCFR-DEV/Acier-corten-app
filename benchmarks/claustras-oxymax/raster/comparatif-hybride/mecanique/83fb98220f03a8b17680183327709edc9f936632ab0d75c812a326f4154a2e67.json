@@ -1,0 +1,14 @@
+{
+  "execution_status": "failed",
+  "numerical_status": "insufficient",
+  "reason": "Maillage refus\u00e9 apr\u00e8s deux strat\u00e9gies. Angles minimaux : 0.056084\u00b0, 0.0777612\u00b0 ; seuil strictement sup\u00e9rieur \u00e0 1\u00b0.",
+  "mesh": null,
+  "results": null,
+  "timings": {
+    "total_seconds": 4.880882214056328
+  },
+  "solver_execution": null,
+  "engine_sha256": "ca7e29be9cfe33da294e8716efc6fa767409cd0e6c724c40e1394a6e0e9cbc3e",
+  "svg": "bambou.svg",
+  "svg_sha256": "83fb98220f03a8b17680183327709edc9f936632ab0d75c812a326f4154a2e67"
+}

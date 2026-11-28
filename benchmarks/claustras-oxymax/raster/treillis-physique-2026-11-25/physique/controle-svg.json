@@ -1,0 +1,94 @@
+[
+  {
+    "svg": "bambou.svg",
+    "before": {
+      "svg_sha256": "1219e9af3c090c4b6bde6744a975c62300df7ef9245e805c2fe4a21e2b399764",
+      "openings": 12,
+      "open_percent": 43.87920446545939,
+      "density": 59.44848931855225,
+      "findings": []
+    },
+    "after": {
+      "svg_sha256": "1219e9af3c090c4b6bde6744a975c62300df7ef9245e805c2fe4a21e2b399764",
+      "openings": 12,
+      "open_percent": 43.87920446545939,
+      "density": 59.44848931855225,
+      "findings": []
+    },
+    "changed_percent_of_panel": 0.0
+  },
+  {
+    "svg": "feuillage.svg",
+    "before": {
+      "svg_sha256": "a1220e992f369e11f09e3266f738ad2b105a2f473460c9869502f7a10d7f447e",
+      "openings": 54,
+      "open_percent": 33.569988798909364,
+      "density": 59.38867146738957,
+      "findings": []
+    },
+    "after": {
+      "svg_sha256": "a1220e992f369e11f09e3266f738ad2b105a2f473460c9869502f7a10d7f447e",
+      "openings": 54,
+      "open_percent": 33.569988798909364,
+      "density": 59.38867146738957,
+      "findings": []
+    },
+    "changed_percent_of_panel": 0.0
+  },
+  {
+    "svg": "ramures.svg",
+    "before": {
+      "svg_sha256": "c7518170376a0a7f8383f8651e1b05088db91bcda0618231526dbfe57923b758",
+      "openings": 15,
+      "open_percent": 49.766918321221844,
+      "density": 58.11587501461066,
+      "findings": []
+    },
+    "after": {
+      "svg_sha256": "c7518170376a0a7f8383f8651e1b05088db91bcda0618231526dbfe57923b758",
+      "openings": 15,
+      "open_percent": 49.766918321221844,
+      "density": 58.11587501461066,
+      "findings": []
+    },
+    "changed_percent_of_panel": 0.0
+  },
+  {
+    "svg": "treillis.svg",
+    "before": {
+      "svg_sha256": "e7047964e3b65991e2bd58eafcdec106bc1bf030c744bf28cf44e04c68936396",
+      "openings": 84,
+      "open_percent": 41.97058779365932,
+      "density": 73.56655688891531,
+      "findings": [
+        "CUT_DENSITY"
+      ]
+    },
+    "after": {
+      "svg_sha256": "3be7b57c8bf98c5599566f64a6f9a990e8de912cecbe559d97947b62c99faf3a",
+      "openings": 84,
+      "open_percent": 28.75510349851812,
+      "density": 56.94424131989951,
+      "findings": []
+    },
+    "changed_percent_of_panel": 13.21548429514132
+  },
+  {
+    "svg": "vagues.svg",
+    "before": {
+      "svg_sha256": "e11eb23544fc476847e9e870eb8dfb7e7b214e0b5a0724bb31f0a41294373726",
+      "openings": 8,
+      "open_percent": 38.42766368619848,
+      "density": 40.13269493326122,
+      "findings": []
+    },
+    "after": {
+      "svg_sha256": "e11eb23544fc476847e9e870eb8dfb7e7b214e0b5a0724bb31f0a41294373726",
+      "openings": 8,
+      "open_percent": 38.42766368619848,
+      "density": 40.13269493326122,
+      "findings": []
+    },
+    "changed_percent_of_panel": 0.0
+  }
+]

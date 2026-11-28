@@ -1,0 +1,304 @@
+{
+  "bambou": {
+    "svg_sha256": "1219e9af3c090c4b6bde6744a975c62300df7ef9245e805c2fe4a21e2b399764",
+    "mesh_difference_mm": 0.0006604999999999528,
+    "mesh_difference_percent": 0.1633253990901138,
+    "levels": [
+      {
+        "mesh_mm": 6,
+        "triangles": 16602,
+        "peak": {
+          "signed_mm": -0.4037469,
+          "position_mm": [
+            327.8059,
+            142.5657,
+            0.0
+          ],
+          "displacement_mm": [
+            -2.24511e-12,
+            6.785337e-12,
+            -0.4037469
+          ]
+        },
+        "mass_kg": 2.11463157574149,
+        "weight_N": 20.737451742245284,
+        "reaction_force_N": [
+          3.2160798195944023e-09,
+          -3.3254795160519973e-10,
+          20.737471660204307
+        ],
+        "relative_force_residual": 9.604824918525737e-07,
+        "run_sha256": "53bd36c6be960a79c08dc018fbd91ccb9db652a5677c25b3570cd79e6a7de083",
+        "manifest_sha256": "b94c9f7b89b0bf5f07d97468a08a0c0cd7b256b8a137d2067bddaae7ab09e0d3",
+        "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "metal_above_0_1_mm_percent": 21.961193458399457,
+        "metal_above_0_2_mm_percent": 7.517429271422092,
+        "high_stress_25mm_cells": [
+          {
+            "mean_MPa": 4.7253712492837385,
+            "lower_left_xy_mm": [
+              175,
+              125
+            ],
+            "metal_area_mm2": 443.91920776709435
+          },
+          {
+            "mean_MPa": 4.677203502015666,
+            "lower_left_xy_mm": [
+              175,
+              150
+            ],
+            "metal_area_mm2": 437.1296907083005
+          },
+          {
+            "mean_MPa": 3.8842889764088024,
+            "lower_left_xy_mm": [
+              150,
+              100
+            ],
+            "metal_area_mm2": 379.3700707182628
+          },
+          {
+            "mean_MPa": 3.7831628633335583,
+            "lower_left_xy_mm": [
+              150,
+              125
+            ],
+            "metal_area_mm2": 202.48519007773908
+          },
+          {
+            "mean_MPa": 3.274119058590461,
+            "lower_left_xy_mm": [
+              375,
+              375
+            ],
+            "metal_area_mm2": 601.6710774892092
+          }
+        ]
+      },
+      {
+        "mesh_mm": 3,
+        "triangles": 34227,
+        "peak": {
+          "signed_mm": -0.4044074,
+          "position_mm": [
+            327.8059,
+            142.5657,
+            0.0
+          ],
+          "displacement_mm": [
+            1.996799e-12,
+            -4.651376e-12,
+            -0.4044074
+          ]
+        },
+        "mass_kg": 2.11463157574149,
+        "weight_N": 20.737451742245284,
+        "reaction_force_N": [
+          -3.5908894913449318e-09,
+          -2.036064279519001e-10,
+          20.737477408930094
+        ],
+        "relative_force_residual": 1.2376971702046532e-06,
+        "run_sha256": "8f020802857111ed6d95e494baaea8229765ce11406f414cb718d30e9e34f0e1",
+        "manifest_sha256": "bac49f9deb0642018a304135dcdf859dbc41544029541b0f6e84d4a8e2017bc9",
+        "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "metal_above_0_1_mm_percent": 21.984187768854007,
+        "metal_above_0_2_mm_percent": 7.569919509143465,
+        "high_stress_25mm_cells": [
+          {
+            "mean_MPa": 4.682015357261127,
+            "lower_left_xy_mm": [
+              175,
+              125
+            ],
+            "metal_area_mm2": 447.13933686810617
+          },
+          {
+            "mean_MPa": 4.629678183418823,
+            "lower_left_xy_mm": [
+              175,
+              150
+            ],
+            "metal_area_mm2": 440.47078081676443
+          },
+          {
+            "mean_MPa": 3.8627924507639784,
+            "lower_left_xy_mm": [
+              150,
+              100
+            ],
+            "metal_area_mm2": 379.5381157110216
+          },
+          {
+            "mean_MPa": 3.7710820418021544,
+            "lower_left_xy_mm": [
+              150,
+              125
+            ],
+            "metal_area_mm2": 202.41967287413203
+          },
+          {
+            "mean_MPa": 3.160710954762584,
+            "lower_left_xy_mm": [
+              375,
+              375
+            ],
+            "metal_area_mm2": 596.2003555745728
+          }
+        ]
+      }
+    ]
+  },
+  "ramures": {
+    "svg_sha256": "c7518170376a0a7f8383f8651e1b05088db91bcda0618231526dbfe57923b758",
+    "mesh_difference_mm": 0.00041260000000001296,
+    "mesh_difference_percent": 0.31429677049785715,
+    "levels": [
+      {
+        "mesh_mm": 6,
+        "triangles": 10635,
+        "peak": {
+          "signed_mm": -0.1308646,
+          "position_mm": [
+            242.2346,
+            223.5784,
+            0.0
+          ],
+          "displacement_mm": [
+            -1.560798e-13,
+            3.050416e-14,
+            -0.1308646
+          ]
+        },
+        "mass_kg": 1.8927825176563597,
+        "weight_N": 18.56185567677474,
+        "reaction_force_N": [
+          1.3416475759889997e-09,
+          3.3357531268300064e-10,
+          18.5618577228285
+        ],
+        "relative_force_residual": 1.1022896885448205e-07,
+        "run_sha256": "04c7c54837c4a9511c3aeeb1d9e16dc70780fc07c39857b29e9b8a97c1d0a744",
+        "manifest_sha256": "5b3f412bce2402eebb209201f19479ddb4cafef8cc0bba5b1eabdabb8889f157",
+        "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "metal_above_0_1_mm_percent": 2.109179154545398,
+        "metal_above_0_2_mm_percent": 0.0,
+        "high_stress_25mm_cells": [
+          {
+            "mean_MPa": 2.766977458740337,
+            "lower_left_xy_mm": [
+              0,
+              375
+            ],
+            "metal_area_mm2": 619.0115322534866
+          },
+          {
+            "mean_MPa": 2.574091492860604,
+            "lower_left_xy_mm": [
+              225,
+              150
+            ],
+            "metal_area_mm2": 310.1230595888305
+          },
+          {
+            "mean_MPa": 2.4612339218565222,
+            "lower_left_xy_mm": [
+              375,
+              375
+            ],
+            "metal_area_mm2": 603.1776899456949
+          },
+          {
+            "mean_MPa": 2.2706646550928737,
+            "lower_left_xy_mm": [
+              0,
+              0
+            ],
+            "metal_area_mm2": 624.0685814609939
+          },
+          {
+            "mean_MPa": 2.2048307546408004,
+            "lower_left_xy_mm": [
+              375,
+              0
+            ],
+            "metal_area_mm2": 636.8903036139702
+          }
+        ]
+      },
+      {
+        "mesh_mm": 3,
+        "triangles": 27026,
+        "peak": {
+          "signed_mm": -0.1312772,
+          "position_mm": [
+            242.2346,
+            223.5784,
+            0.0
+          ],
+          "displacement_mm": [
+            1.911783e-13,
+            -1.02612e-13,
+            -0.1312772
+          ]
+        },
+        "mass_kg": 1.8927825176563597,
+        "weight_N": 18.56185567677474,
+        "reaction_force_N": [
+          -5.563390198926195e-10,
+          1.3798146914909947e-10,
+          18.56185294784356
+        ],
+        "relative_force_residual": 1.4701823808382938e-07,
+        "run_sha256": "7231c48d81461a08a4eb8ded3ce4fee0f4fbabd19f8a92db70a49f854e15e7f5",
+        "manifest_sha256": "5982ef468cacaa77e7284dff708867f0d4258dcc6eb619d2c99d8e27612d4419",
+        "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "metal_above_0_1_mm_percent": 2.188138619603425,
+        "metal_above_0_2_mm_percent": 0.0,
+        "high_stress_25mm_cells": [
+          {
+            "mean_MPa": 2.6727644437731386,
+            "lower_left_xy_mm": [
+              0,
+              375
+            ],
+            "metal_area_mm2": 613.7729272213601
+          },
+          {
+            "mean_MPa": 2.545856925088247,
+            "lower_left_xy_mm": [
+              225,
+              150
+            ],
+            "metal_area_mm2": 326.7043685554579
+          },
+          {
+            "mean_MPa": 2.3636166075588596,
+            "lower_left_xy_mm": [
+              375,
+              375
+            ],
+            "metal_area_mm2": 612.5342051169376
+          },
+          {
+            "mean_MPa": 2.1884438855874353,
+            "lower_left_xy_mm": [
+              0,
+              0
+            ],
+            "metal_area_mm2": 616.0393632574533
+          },
+          {
+            "mean_MPa": 2.1184043255639167,
+            "lower_left_xy_mm": [
+              375,
+              0
+            ],
+            "metal_area_mm2": 615.5140251741108
+          }
+        ]
+      }
+    ]
+  }
+}

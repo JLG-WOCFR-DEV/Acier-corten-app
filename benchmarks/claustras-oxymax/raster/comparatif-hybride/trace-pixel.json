@@ -1,0 +1,52 @@
+{
+  "bambou": {
+    "threshold": 128,
+    "pixels": [
+      1254,
+      1254
+    ],
+    "method": "pixel_runs",
+    "disagreement_percent": 0.284,
+    "raw_black_percent": 31.11
+  },
+  "feuillage": {
+    "threshold": 126,
+    "pixels": [
+      1254,
+      1254
+    ],
+    "method": "vtracer",
+    "disagreement_percent": 0.642,
+    "raw_black_percent": 55.46
+  },
+  "ramures": {
+    "threshold": 128,
+    "pixels": [
+      1254,
+      1254
+    ],
+    "method": "pixel_runs",
+    "disagreement_percent": 0.256,
+    "raw_black_percent": 21.36
+  },
+  "treillis": {
+    "threshold": 128,
+    "pixels": [
+      1254,
+      1254
+    ],
+    "method": "vtracer",
+    "disagreement_percent": 1.384,
+    "raw_black_percent": 32.03
+  },
+  "vagues": {
+    "threshold": 126,
+    "pixels": [
+      1254,
+      1254
+    ],
+    "method": "vtracer",
+    "disagreement_percent": 0.353,
+    "raw_black_percent": 54.72
+  }
+}

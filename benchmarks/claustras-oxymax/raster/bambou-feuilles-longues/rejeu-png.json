@@ -1,0 +1,87 @@
+{
+  "started_utc": "2026-11-25T23:14:45.876938+00:00",
+  "local_attachments": true,
+  "reference": "benchmarks/claustras-oxymax/raster/bambou-attaches-locales",
+  "no_findings_after": 0,
+  "inputs": "benchmarks/claustras-oxymax/raster/chatgpt-2026-11-25/bambou.png",
+  "spec": {
+    "width_mm": 400,
+    "height_mm": 400,
+    "thickness_mm": 3,
+    "bridge_mm": 3.0,
+    "hole_mm": 3,
+    "border_mm": 20,
+    "tolerance_mm": 0.15,
+    "process": "laser",
+    "supplier": "Oxymax (Bretagne)",
+    "material": "S355J2WP"
+  },
+  "images": 1,
+  "refused": 0,
+  "conform_before": 0,
+  "conform_after": 0,
+  "median_changed_area_percent": 0.17,
+  "rows": [
+    {
+      "image": "bambou.png",
+      "svg_sha256": "d46335376e763bd0a8903486bc6f791dd06dc20c52141dbac34b665f709b521c",
+      "local_density_m_per_m2": 128.00448833854384,
+      "previous_svg_sha256": "d46335376e763bd0a8903486bc6f791dd06dc20c52141dbac34b665f709b521c",
+      "seconds": 41.58,
+      "changed_area_percent_of_panel": 9.38,
+      "final_metal_percent": 40.45,
+      "targeted_repair_percent_of_panel": 0,
+      "all_remaining_codes": [
+        "CLOSE_CUTS",
+        "CUTOUT_NECK",
+        "CUTOUT_TIP",
+        "CUT_DENSITY",
+        "EROSION_DISCONNECTION",
+        "OPEN_AREA",
+        "SMALL_CUTOUT",
+        "THIN_METAL"
+      ],
+      "before_codes": [
+        "BORDER_INTERRUPTED",
+        "CLOSE_CUTS",
+        "CUTOUT_NECK",
+        "CUTOUT_TIP",
+        "DISCONNECTED_METAL",
+        "EROSION_DISCONNECTION",
+        "SMALL_CUTOUT",
+        "THIN_METAL"
+      ],
+      "accepted": false,
+      "remaining_codes": [
+        "CLOSE_CUTS",
+        "CUTOUT_NECK",
+        "CUTOUT_TIP",
+        "EROSION_DISCONNECTION",
+        "SMALL_CUTOUT",
+        "THIN_METAL"
+      ],
+      "rounds": [],
+      "changed_area_percent": 0.17,
+      "max_deviation_mm": 1.64,
+      "stems_widened": 56,
+      "islands_removed": 0,
+      "bridges_added": 17,
+      "metal_share": 0.311,
+      "placement": {
+        "mode": "exact",
+        "aspect_mismatch_percent": 0.0,
+        "scale_mm_per_px": [
+          0.3189792663476874,
+          0.3189792663476874
+        ]
+      },
+      "vectorization": {
+        "method": "pixel_runs",
+        "vtracer_error": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+        "inset_px": 0.01,
+        "simplification_px": 0.85,
+        "changed_area_percent_of_mask": 0.462
+      }
+    }
+  ]
+}

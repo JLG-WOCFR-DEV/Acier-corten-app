@@ -1,0 +1,18 @@
+{
+  "execution_status": "completed",
+  "reason": null,
+  "input_sha256": {
+    "panel.inp": "f31a4fcbedf46d0d065d9a37e3542a004b5a5d3cd161c86610b1a2a1c8f7e6ad"
+  },
+  "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+  "mesh_target_mm": 3,
+  "modele": "géométrie non linéaire, plaque initialement plane, élasticité linéaire",
+  "peak_uz_mm": -2.191171,
+  "xy_dessin_mm": [
+    317.88942,
+    135.72568
+  ],
+  "poids_N": 15.194802922336372,
+  "reaction_z_N": 15.194803907828419,
+  "erreur_verticale_relative": 6.485717861006127e-08
+}

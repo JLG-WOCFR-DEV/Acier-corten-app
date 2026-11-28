@@ -1,0 +1,42 @@
+<figure id="bambou-vent-epaisseurs" aria-labelledby="bambou-vent-epaisseurs-title">
+<style>
+#bambou-vent-epaisseurs {
+  --eu: var(--chart-1, var(--viz-series-1, var(--primary)));
+  --us: var(--chart-2, var(--viz-series-2, var(--info)));
+  margin: 0;
+  color: var(--foreground);
+}
+#bambou-vent-epaisseurs h2, #bambou-vent-epaisseurs h3 { font-weight: 500; margin: 0; }
+#bambou-vent-epaisseurs h2 { font-size: inherit; }
+#bambou-vent-epaisseurs h3 { font-size: inherit; margin-bottom: .5rem; }
+#bambou-vent-epaisseurs .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: .4rem 0 1rem; }
+#bambou-vent-epaisseurs .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+#bambou-vent-epaisseurs .legend i { width: .75rem; height: .55rem; }
+#bambou-vent-epaisseurs .europe { background: var(--eu); }
+#bambou-vent-epaisseurs .usa { background: var(--us); }
+#bambou-vent-epaisseurs .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.35rem; }
+#bambou-vent-epaisseurs .thickness { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); align-items: center; margin-bottom: .4rem; }
+#bambou-vent-epaisseurs .bars { display: grid; gap: .15rem; }
+#bambou-vent-epaisseurs .profile { display: grid; grid-template-columns: minmax(0, 1fr) 4.2rem; align-items: center; }
+#bambou-vent-epaisseurs .track { background: color-mix(in srgb, var(--foreground) 7%, transparent); height: .65rem; }
+#bambou-vent-epaisseurs .bar { display: block; height: 100%; width: var(--share); }
+#bambou-vent-epaisseurs .value { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#bambou-vent-epaisseurs .axis { position: relative; height: 1.25rem; margin-left: 3.2rem; margin-right: 4.2rem; border-top: 1px solid var(--border); }
+#bambou-vent-epaisseurs .axis span { position: absolute; transform: translateX(-50%); }
+#bambou-vent-epaisseurs .axis span:first-child { left: 0; }
+#bambou-vent-epaisseurs .axis span:nth-child(2) { left: 25%; }
+#bambou-vent-epaisseurs .axis span:nth-child(3) { left: 50%; }
+#bambou-vent-epaisseurs .axis span:nth-child(4) { left: 75%; }
+#bambou-vent-epaisseurs .axis span:last-child { left: 100%; }
+#bambou-vent-epaisseurs .note { margin: .6rem 0 0; }
+@media (max-width: 540px) {
+  #bambou-vent-epaisseurs .panels { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+}
+</style>
+<h2 id="bambou-vent-epaisseurs-title">Flèche maximale hors plan (mm)</h2>
+<div class="legend">
+  <span><i class="europe" aria-hidden="true"></i>900 × 1800 mm</span>
+  <span><i class="usa" aria-hidden="true"></i>36 × 72 po</span>
+</div>
+<div class="panels"><section aria-label="150 Pa"><h3>150 Pa</h3><div class="thickness"><div class="gauge">3 mm</div><div class="bars"><div class="profile" role="img" aria-label="900 × 1800 mm, 377,0 mm"><div class="track" aria-hidden="true"><span class="bar europe" style="--share:37.701200%"></span></div><span class="value tabular-nums" aria-hidden="true">377,0</span></div><div class="profile" role="img" aria-label="36 × 72 po, 406,2 mm"><div class="track" aria-hidden="true"><span class="bar usa" style="--share:40.624540%"></span></div><span class="value tabular-nums" aria-hidden="true">406,2</span></div></div></div><div class="thickness"><div class="gauge">4 mm</div><div class="bars"><div class="profile" role="img" aria-label="900 × 1800 mm, 142,5 mm"><div class="track" aria-hidden="true"><span class="bar europe" style="--share:14.250410%"></span></div><span class="value tabular-nums" aria-hidden="true">142,5</span></div><div class="profile" role="img" aria-label="36 × 72 po, 153,2 mm"><div class="track" aria-hidden="true"><span class="bar usa" style="--share:15.323390%"></span></div><span class="value tabular-nums" aria-hidden="true">153,2</span></div></div></div><div class="thickness"><div class="gauge">5 mm</div><div class="bars"><div class="profile" role="img" aria-label="900 × 1800 mm, 68,2 mm"><div class="track" aria-hidden="true"><span class="bar europe" style="--share:6.824814%"></span></div><span class="value tabular-nums" aria-hidden="true">68,2</span></div><div class="profile" role="img" aria-label="36 × 72 po, 73,2 mm"><div class="track" aria-hidden="true"><span class="bar usa" style="--share:7.317445%"></span></div><span class="value tabular-nums" aria-hidden="true">73,2</span></div></div></div><div class="axis text-small" aria-hidden="true"><span>0</span><span>250</span><span>500</span><span>750</span><span>1 000</span></div></section><section aria-label="600 Pa"><h3>600 Pa</h3><div class="thickness"><div class="gauge">3 mm</div><div class="bars"><div class="profile" role="img" aria-label="900 × 1800 mm, 868,6 mm, limite élastique de référence dépassée"><div class="track" aria-hidden="true"><span class="bar europe" style="--share:86.858190%"></span></div><span class="value tabular-nums" aria-hidden="true">868,6*</span></div><div class="profile" role="img" aria-label="36 × 72 po, 901,7 mm, limite élastique de référence dépassée"><div class="track" aria-hidden="true"><span class="bar usa" style="--share:90.166670%"></span></div><span class="value tabular-nums" aria-hidden="true">901,7*</span></div></div></div><div class="thickness"><div class="gauge">4 mm</div><div class="bars"><div class="profile" role="img" aria-label="900 × 1800 mm, 496,5 mm, limite élastique de référence dépassée"><div class="track" aria-hidden="true"><span class="bar europe" style="--share:49.654170%"></span></div><span class="value tabular-nums" aria-hidden="true">496,5*</span></div><div class="profile" role="img" aria-label="36 × 72 po, 526,6 mm, limite élastique de référence dépassée"><div class="track" aria-hidden="true"><span class="bar usa" style="--share:52.659350%"></span></div><span class="value tabular-nums" aria-hidden="true">526,6*</span></div></div></div><div class="thickness"><div class="gauge">5 mm</div><div class="bars"><div class="profile" role="img" aria-label="900 × 1800 mm, 264,1 mm"><div class="track" aria-hidden="true"><span class="bar europe" style="--share:26.410140%"></span></div><span class="value tabular-nums" aria-hidden="true">264,1</span></div><div class="profile" role="img" aria-label="36 × 72 po, 282,0 mm"><div class="track" aria-hidden="true"><span class="bar usa" style="--share:28.199550%"></span></div><span class="value tabular-nums" aria-hidden="true">282,0</span></div></div></div><div class="axis text-small" aria-hidden="true"><span>0</span><span>250</span><span>500</span><span>750</span><span>1 000</span></div></section></div>
+<p class="text-small note">* Contrainte calculée au-delà de la limite élastique de référence.</p></figure>

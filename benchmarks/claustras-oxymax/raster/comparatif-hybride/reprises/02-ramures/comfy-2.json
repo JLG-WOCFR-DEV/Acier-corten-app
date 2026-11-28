@@ -1,0 +1,150 @@
+{
+  "1": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen_3_4b.safetensors",
+      "type": "lumina2",
+      "device": "cpu"
+    }
+  },
+  "2": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    }
+  },
+  "3": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "z_image_turbo_bf16.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "4": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "1",
+        0
+      ],
+      "text": "Retouche le dessin noir et blanc fourni. Le second fichier est un masque : le blanc autorise la retouche, le noir prot\u00e8ge le dessin. Garde exactement le cadrage carr\u00e9, la position des ouvertures et tout le dessin hors masque. Noir = m\u00e9tal plein, blanc = vide. Dans les zones autoris\u00e9es seulement, arrondis les jonctions, \u00e9largis les ponts sous 8 mm et les passages blancs sous 3 mm ; espace les coupes trop proches en simplifiant quelques petites ouvertures. Pr\u00e9serve le caract\u00e8re et les grandes silhouettes du motif ramures. Aucun rep\u00e8re, texte ou gris. Livrer le panneau noir et blanc entier (400 \u00d7 400 mm). Constats : CUT_DENSITY, EROSION_DISCONNECTION, OPEN_AREA, THIN_METAL Deuxi\u00e8me essai. Le premier fichier est le r\u00e9sultat d\u00e9j\u00e0 contr\u00f4l\u00e9. D\u00e9fauts restants : . Surface modifi\u00e9e hors masque apr\u00e8s vectorisation : 1.377 %. Garde les rives des surfaces noires immobiles \u00e0 la fronti\u00e8re du masque. Fais une intervention tr\u00e8s limit\u00e9e \u00e0 l\u2019int\u00e9rieur."
+    }
+  },
+  "5": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": {
+      "conditioning": [
+        "4",
+        0
+      ]
+    }
+  },
+  "6": {
+    "class_type": "ModelSamplingAuraFlow",
+    "inputs": {
+      "model": [
+        "3",
+        0
+      ],
+      "shift": 3.0
+    }
+  },
+  "7": {
+    "class_type": "SetLatentNoiseMask",
+    "inputs": {
+      "samples": [
+        "13",
+        0
+      ],
+      "mask": [
+        "14",
+        0
+      ]
+    }
+  },
+  "8": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "6",
+        0
+      ],
+      "seed": 2026112502,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler_name": "res_multistep",
+      "scheduler": "simple",
+      "positive": [
+        "4",
+        0
+      ],
+      "negative": [
+        "5",
+        0
+      ],
+      "latent_image": [
+        "7",
+        0
+      ],
+      "denoise": 0.52
+    }
+  },
+  "9": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "8",
+        0
+      ],
+      "vae": [
+        "2",
+        0
+      ]
+    }
+  },
+  "10": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "9",
+        0
+      ],
+      "filename_prefix": "acier-comparatif/reprise-02-ramures-2"
+    }
+  },
+  "11": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "acier-42b63ac13666e4a5a5.png"
+    }
+  },
+  "12": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "acier-96d6f0ad8f391e8ee3.png"
+    }
+  },
+  "13": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "11",
+        0
+      ],
+      "vae": [
+        "2",
+        0
+      ]
+    }
+  },
+  "14": {
+    "class_type": "ImageToMask",
+    "inputs": {
+      "image": [
+        "12",
+        0
+      ],
+      "channel": "red"
+    }
+  }
+}

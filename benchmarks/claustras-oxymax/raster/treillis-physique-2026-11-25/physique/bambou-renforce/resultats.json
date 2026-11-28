@@ -1,0 +1,352 @@
+{
+  "geometry": {
+    "before": {
+      "svg_sha256": "1219e9af3c090c4b6bde6744a975c62300df7ef9245e805c2fe4a21e2b399764",
+      "findings": [],
+      "local_density_m_per_m2": 59.44848931855225,
+      "density_limit_m_per_m2": 60.0,
+      "open_percent": 43.87920446545939
+    },
+    "after": {
+      "svg_sha256": "696d93ffc7314bf62cb473456d5254e1c7b93cf9793a7631b271048c9edc8703",
+      "findings": [],
+      "local_density_m_per_m2": 59.44848931855225,
+      "density_limit_m_per_m2": 60.0,
+      "open_percent": 43.68610594270924
+    },
+    "modified_panel_percent": 0.19485104204548492,
+    "added_mm2": 310.35965183648796,
+    "removed_mm2": 1.4020154362879529,
+    "openings_before": 12,
+    "openings_after": 13
+  },
+  "cases": {
+    "initial": [
+      {
+        "mesh_mm": 6,
+        "triangles": 16602,
+        "peak": {
+          "signed_mm": -0.4037469,
+          "position_mm": [
+            327.8059,
+            142.5657,
+            0.0
+          ],
+          "displacement_mm": [
+            -2.24511e-12,
+            6.785337e-12,
+            -0.4037469
+          ]
+        },
+        "mass_kg": 2.11463157574149,
+        "weight_N": 20.737451742245284,
+        "applied_force_N": [
+          0.0,
+          0.0,
+          -20.737451742245245
+        ],
+        "reaction_force_N": [
+          3.2160798195944023e-09,
+          -3.3254795160519973e-10,
+          20.737471660204307
+        ],
+        "relative_force_residual": 9.604824918525737e-07,
+        "max_von_mises_MPa": 10.8011614647145,
+        "metal_above_0_1_mm_percent": 21.961193458399457,
+        "metal_above_0_2_mm_percent": 7.517429271422092,
+        "highest_mean_stress_25mm_cells": [
+          [
+            4.7253712492837385,
+            [
+              175,
+              125
+            ]
+          ],
+          [
+            4.677203502015666,
+            [
+              175,
+              150
+            ]
+          ],
+          [
+            3.8842889764088024,
+            [
+              150,
+              100
+            ]
+          ]
+        ],
+        "manifest_sha256": "b94c9f7b89b0bf5f07d97468a08a0c0cd7b256b8a137d2067bddaae7ab09e0d3",
+        "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "execution_status": "completed",
+        "numerical_status": "satisfactory",
+        "engine_sha256": "ef34aa684d0c20e526e35435c27940833babd6e10b20de8baa766ed192729fbc",
+        "balance_passed": true
+      },
+      {
+        "mesh_mm": 3,
+        "triangles": 34227,
+        "peak": {
+          "signed_mm": -0.4044074,
+          "position_mm": [
+            327.8059,
+            142.5657,
+            0.0
+          ],
+          "displacement_mm": [
+            1.996799e-12,
+            -4.651376e-12,
+            -0.4044074
+          ]
+        },
+        "mass_kg": 2.11463157574149,
+        "weight_N": 20.737451742245284,
+        "applied_force_N": [
+          0.0,
+          0.0,
+          -20.737451742245007
+        ],
+        "reaction_force_N": [
+          -3.5908894913449318e-09,
+          -2.036064279519001e-10,
+          20.737477408930094
+        ],
+        "relative_force_residual": 1.2376971702046532e-06,
+        "max_von_mises_MPa": 11.426345592079658,
+        "metal_above_0_1_mm_percent": 21.984187768854007,
+        "metal_above_0_2_mm_percent": 7.569919509143465,
+        "highest_mean_stress_25mm_cells": [
+          [
+            4.682015357261127,
+            [
+              175,
+              125
+            ]
+          ],
+          [
+            4.629678183418823,
+            [
+              175,
+              150
+            ]
+          ],
+          [
+            3.8627924507639784,
+            [
+              150,
+              100
+            ]
+          ]
+        ],
+        "manifest_sha256": "bac49f9deb0642018a304135dcdf859dbc41544029541b0f6e84d4a8e2017bc9",
+        "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "execution_status": "completed",
+        "numerical_status": "satisfactory",
+        "engine_sha256": "ef34aa684d0c20e526e35435c27940833babd6e10b20de8baa766ed192729fbc",
+        "balance_passed": true
+      }
+    ],
+    "renforce": [
+      {
+        "mesh_mm": 6,
+        "triangles": 16399,
+        "peak": {
+          "signed_mm": -0.2786067,
+          "position_mm": [
+            324.5526,
+            99.21809999999999,
+            0.0
+          ],
+          "displacement_mm": [
+            1.865306e-12,
+            6.052509e-13,
+            -0.2786067
+          ]
+        },
+        "mass_kg": 2.1219075280787156,
+        "weight_N": 20.808804460233134,
+        "applied_force_N": [
+          0.0,
+          0.0,
+          -20.8088044602331
+        ],
+        "reaction_force_N": [
+          -2.936558706213199e-09,
+          -1.282134012713302e-09,
+          20.808806170204296
+        ],
+        "relative_force_residual": 8.217551370666692e-08,
+        "max_von_mises_MPa": 6.138993968871583,
+        "metal_above_0_1_mm_percent": 21.634713604434406,
+        "metal_above_0_2_mm_percent": 4.717776353551454,
+        "highest_mean_stress_25mm_cells": [
+          [
+            4.069742210816108,
+            [
+              150,
+              100
+            ]
+          ],
+          [
+            3.637441832139558,
+            [
+              175,
+              125
+            ]
+          ],
+          [
+            3.3912294180296376,
+            [
+              150,
+              125
+            ]
+          ]
+        ],
+        "manifest_sha256": "65b3fc6d3c49478a3469db99d5df9de695a5a850ad3db1ac06de05761733524d",
+        "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "execution_status": "completed",
+        "numerical_status": "satisfactory",
+        "engine_sha256": "ef34aa684d0c20e526e35435c27940833babd6e10b20de8baa766ed192729fbc",
+        "balance_passed": true
+      },
+      {
+        "mesh_mm": 3,
+        "triangles": 34065,
+        "peak": {
+          "signed_mm": -0.2791384,
+          "position_mm": [
+            324.5526,
+            99.21809999999999,
+            0.0
+          ],
+          "displacement_mm": [
+            -2.489486e-13,
+            -1.042335e-12,
+            -0.2791384
+          ]
+        },
+        "mass_kg": 2.1219075280787156,
+        "weight_N": 20.808804460233134,
+        "applied_force_N": [
+          0.0,
+          0.0,
+          -20.80880446023288
+        ],
+        "reaction_force_N": [
+          -1.0821045701888004e-09,
+          3.033626812724306e-09,
+          20.808801198278367
+        ],
+        "relative_force_residual": 1.5675845822184198e-07,
+        "max_von_mises_MPa": 6.571139109132742,
+        "metal_above_0_1_mm_percent": 21.659249598012366,
+        "metal_above_0_2_mm_percent": 4.769815008694052,
+        "highest_mean_stress_25mm_cells": [
+          [
+            4.046111074296369,
+            [
+              150,
+              100
+            ]
+          ],
+          [
+            3.6474586558335482,
+            [
+              175,
+              125
+            ]
+          ],
+          [
+            3.335799524187256,
+            [
+              150,
+              125
+            ]
+          ]
+        ],
+        "manifest_sha256": "4d662689f3ea6598ff202e05419119a2cf40d6adf469643f26813c48b0f54d00",
+        "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "execution_status": "completed",
+        "numerical_status": "satisfactory",
+        "engine_sha256": "ef34aa684d0c20e526e35435c27940833babd6e10b20de8baa766ed192729fbc",
+        "balance_passed": true
+      }
+    ]
+  },
+  "trials": [
+    {
+      "candidate": "attache3.5",
+      "svg_sha256": "7b5d63635de4b7ee8421853735283dbd5bca02335fa255ef205f0029893b4fca",
+      "execution": "completed",
+      "numerical_status": "satisfactory",
+      "reason": null,
+      "min_uz_mm": -0.3359042
+    },
+    {
+      "candidate": "discrete",
+      "svg_sha256": "4ed0c7494b78d3e07b7153280d95430861c513fe40298c84c9e922f44872ce46",
+      "execution": "completed",
+      "numerical_status": "satisfactory",
+      "reason": null,
+      "min_uz_mm": -0.287574
+    },
+    {
+      "candidate": "double-lisse",
+      "svg_sha256": "310e4c6d3b70f2dccfe76f35d1cbc9671942e18595409e78e8c36b79d27ef1c3",
+      "execution": "failed",
+      "numerical_status": "insufficient",
+      "reason": "Maillage refusé après deux stratégies. Angles minimaux : 0.984842°, 0.692085° ; seuil strictement supérieur à 1°.",
+      "min_uz_mm": null
+    },
+    {
+      "candidate": "double3.5",
+      "svg_sha256": "6763d1f2745ae74f56dd7da8a0221cf1616b852d22fc11fa625504b05ef190c5",
+      "execution": "failed",
+      "numerical_status": "insufficient",
+      "reason": "Maillage refusé après deux stratégies. Angles minimaux : 0.834206°, 0.892009° ; seuil strictement supérieur à 1°.",
+      "min_uz_mm": null
+    },
+    {
+      "candidate": "foliaire-lisse",
+      "svg_sha256": "696d93ffc7314bf62cb473456d5254e1c7b93cf9793a7631b271048c9edc8703",
+      "execution": "completed",
+      "numerical_status": "satisfactory",
+      "reason": null,
+      "min_uz_mm": -0.2786067
+    },
+    {
+      "candidate": "foliaire3.5",
+      "svg_sha256": "8f132b6409a1f3a5b03115c6ba576aeb57ea54dac4a51cda749fe3d66054429b",
+      "execution": "failed",
+      "numerical_status": "insufficient",
+      "reason": "Maillage refusé après deux stratégies. Angles minimaux : 0.191489°, 0.138282° ; seuil strictement supérieur à 1°.",
+      "min_uz_mm": null
+    },
+    {
+      "candidate": "lateral6",
+      "svg_sha256": "ed3a35cca659e5fbbf2f3c1584dc81125c5c0e63466d004f30632ddbce66f774",
+      "execution": "completed",
+      "numerical_status": "satisfactory",
+      "reason": null,
+      "min_uz_mm": -0.3415371
+    },
+    {
+      "candidate": "nervure23.5",
+      "svg_sha256": "ba1d7f6dd979818696a4cbcca9a0bf7e125b524da5b76a44e011d4b663fd5cef",
+      "execution": "completed",
+      "numerical_status": "satisfactory",
+      "reason": null,
+      "min_uz_mm": -0.2994391
+    },
+    {
+      "candidate": "tige6",
+      "svg_sha256": "fe6dc2391a3bab0f2ebdf58455f63233ba852cdbfed871ebb9c79596c9057168",
+      "execution": "completed",
+      "numerical_status": "satisfactory",
+      "reason": null,
+      "min_uz_mm": -0.2878215
+    }
+  ],
+  "selected_candidate": "foliaire-lisse"
+}

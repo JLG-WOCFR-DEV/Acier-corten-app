@@ -1,0 +1,450 @@
+{
+  "europe": {
+    "plane_mesh_16": {
+      "execution_status": "completed",
+      "numerical_status": "force_balance_checked",
+      "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "reason": null,
+      "total_solver_seconds": 13.361729378000746,
+      "source_sha256": "fa4e5f5fe123247724b1d321e70bcccdae73485f631102667e7b9c72a11c8813",
+      "solver_input_sha256": "372dea135c61b0fe9646b4d5f5a042ae08c17596fc9333a58acd4bac9f42c724",
+      "source_mesh_sha256": "891923f98be5cc33e247c0fa0bf69c36aaeee38f638ab6517cbb22e32d97a9f3",
+      "width_height_mm": [
+        900,
+        1800
+      ],
+      "thickness_mm": 3,
+      "material": {
+        "name": "Acier S355J2WP, hypothèse du banc",
+        "E_MPa": 210000.0,
+        "poisson": 0.3,
+        "density_kg_m3": 7850,
+        "qualification": "experimental",
+        "yield_strength_MPa": null,
+        "yield_strength_source": null,
+        "yield_thickness_min_mm": null,
+        "yield_thickness_max_mm": null
+      },
+      "support": "Deux encastrements continus le long des bords verticaux",
+      "gravity_m_s2": [
+        0,
+        -9.80665,
+        0
+      ],
+      "imperfection_mm": 0,
+      "triangles": 29502,
+      "mesh_size_mm": 16.0,
+      "side_nodes": {
+        "LEFT": 267,
+        "RIGHT": 267
+      },
+      "mass_kg": 15.88914000579091,
+      "weight_N": 155.81923483778942,
+      "side_reactions_N": {
+        "LEFT": [
+          0.07369419941200075,
+          96.3929947540658,
+          1.0479623547552462e-09
+        ],
+        "RIGHT": [
+          -0.07369211494529844,
+          59.42623850824402,
+          -2.563258977408184e-09
+        ]
+      },
+      "force_residual_N": [
+        2.084466702315102e-06,
+        -1.5754796152123163e-06,
+        -1.5152966226529378e-09
+      ],
+      "force_residual_relative": 1.6768658836117058e-08,
+      "in_plane_mm": 1.188602962148627,
+      "in_plane_components_mm": [
+        1.016096,
+        -0.6167057
+      ],
+      "in_plane_location_svg_mm": [
+        714.473685,
+        610.2085950000001
+      ],
+      "normal_mm": -1.604946e-07,
+      "normal_location_svg_mm": [
+        462.559815,
+        479.82375
+      ],
+      "solver_output_sha256": "2e2d332da9dc73d942782ec5413291d0c023329febf0ecd433e8c3856ab5ce24"
+    },
+    "plane_mesh_10": {
+      "execution_status": "completed",
+      "numerical_status": "force_balance_checked",
+      "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "reason": null,
+      "total_solver_seconds": 22.47225919199991,
+      "source_sha256": "fa4e5f5fe123247724b1d321e70bcccdae73485f631102667e7b9c72a11c8813",
+      "solver_input_sha256": "84747b8889525b903b07c84d128802cc9d8b63e65cf4ce0a51088289f718688f",
+      "source_mesh_sha256": "e85fb9e2d6659fc2ecd9fca19b83cf90d13319c2913bb75805a08f3521c74d06",
+      "width_height_mm": [
+        900,
+        1800
+      ],
+      "thickness_mm": 3,
+      "material": {
+        "name": "Acier S355J2WP, hypothèse du banc",
+        "E_MPa": 210000.0,
+        "poisson": 0.3,
+        "density_kg_m3": 7850,
+        "qualification": "experimental",
+        "yield_strength_MPa": null,
+        "yield_strength_source": null,
+        "yield_thickness_min_mm": null,
+        "yield_thickness_max_mm": null
+      },
+      "support": "Deux encastrements continus le long des bords verticaux",
+      "gravity_m_s2": [
+        0,
+        -9.80665,
+        0
+      ],
+      "imperfection_mm": 0,
+      "triangles": 47244,
+      "mesh_size_mm": 10.0,
+      "side_nodes": {
+        "LEFT": 417,
+        "RIGHT": 417
+      },
+      "mass_kg": 15.88914000579091,
+      "weight_N": 155.81923483778942,
+      "side_reactions_N": {
+        "LEFT": [
+          0.10966813835000112,
+          96.40169457679335,
+          -4.575621968382335e-09
+        ],
+        "RIGHT": [
+          -0.1096491944873072,
+          59.41753963835119,
+          -6.366913396391298e-09
+        ]
+      },
+      "force_residual_N": [
+        1.8943862693923674e-05,
+        -6.226448761026404e-07,
+        -1.0942535364773632e-08
+      ],
+      "force_residual_relative": 1.2164156513310406e-07,
+      "in_plane_mm": 1.1890721803738578,
+      "in_plane_components_mm": [
+        1.016542,
+        -0.6168752
+      ],
+      "in_plane_location_svg_mm": [
+        714.473685,
+        610.2085950000001
+      ],
+      "normal_mm": 3.681101e-07,
+      "normal_location_svg_mm": [
+        462.559815,
+        479.82375
+      ],
+      "solver_output_sha256": "48681df36ac25dc6053a1ead70e88c167c9f2914c6ef4bc372d5f6660d19eed2"
+    },
+    "bow_mesh_16": {
+      "execution_status": "completed",
+      "numerical_status": "force_balance_checked",
+      "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "reason": null,
+      "total_solver_seconds": 48.33992823799963,
+      "source_sha256": "fa4e5f5fe123247724b1d321e70bcccdae73485f631102667e7b9c72a11c8813",
+      "solver_input_sha256": "db155d412fe337b1c9365bb4e34314ad0b2421587eff35148d65f159478c2d47",
+      "source_mesh_sha256": "891923f98be5cc33e247c0fa0bf69c36aaeee38f638ab6517cbb22e32d97a9f3",
+      "width_height_mm": [
+        900,
+        1800
+      ],
+      "thickness_mm": 3,
+      "material": {
+        "name": "Acier S355J2WP, hypothèse du banc",
+        "E_MPa": 210000.0,
+        "poisson": 0.3,
+        "density_kg_m3": 7850,
+        "qualification": "experimental",
+        "yield_strength_MPa": null,
+        "yield_strength_source": null,
+        "yield_thickness_min_mm": null,
+        "yield_thickness_max_mm": null
+      },
+      "support": "Deux encastrements continus le long des bords verticaux",
+      "gravity_m_s2": [
+        0,
+        -9.80665,
+        0
+      ],
+      "imperfection_mm": 0.4,
+      "triangles": 29502,
+      "mesh_size_mm": 16.0,
+      "side_nodes": {
+        "LEFT": 267,
+        "RIGHT": 267
+      },
+      "mass_kg": 15.88914000579091,
+      "weight_N": 155.81923483778942,
+      "side_reactions_N": {
+        "LEFT": [
+          0.05499594222399969,
+          96.3792960840658,
+          -0.0010596572860416
+        ],
+        "RIGHT": [
+          -0.054994270439689984,
+          59.43993739124402,
+          0.0010606641339325992
+        ]
+      },
+      "force_residual_N": [
+        1.6717843097091567e-06,
+        -1.3624795940359036e-06,
+        1.0068478909991754e-06
+      ],
+      "force_residual_relative": 1.527485888962151e-08,
+      "in_plane_mm": 1.1904238120939157,
+      "in_plane_components_mm": [
+        1.017227,
+        -0.6183511
+      ],
+      "in_plane_location_svg_mm": [
+        714.473685,
+        610.2085950000001
+      ],
+      "normal_mm": 0.05379554,
+      "normal_location_svg_mm": [
+        776.5296975,
+        979.665075
+      ],
+      "solver_output_sha256": "d17f06fee998c92757fe769b4bccb66c0d12b2d2d42f3ae596cabc4ff8dbd5c9"
+    }
+  },
+  "usa": {
+    "plane_mesh_16": {
+      "execution_status": "completed",
+      "numerical_status": "force_balance_checked",
+      "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "reason": null,
+      "total_solver_seconds": 12.250200148999284,
+      "source_sha256": "4f802f9bf4997f6e382e947f96029c82a79b214fcfbfbc2949bde19135384150",
+      "solver_input_sha256": "bd4bc65527acc3753233269cff70478d26c6979f9f615a96f91f1eb179f1f927",
+      "source_mesh_sha256": "20ef13f61e23ed9b849527392edc40a770be8e2e2b63bed95aef6aa72be83160",
+      "width_height_mm": [
+        914.4,
+        1828.8
+      ],
+      "thickness_mm": 3,
+      "material": {
+        "name": "Acier S355J2WP, hypothèse du banc",
+        "E_MPa": 210000.0,
+        "poisson": 0.3,
+        "density_kg_m3": 7850,
+        "qualification": "experimental",
+        "yield_strength_MPa": null,
+        "yield_strength_source": null,
+        "yield_thickness_min_mm": null,
+        "yield_thickness_max_mm": null
+      },
+      "support": "Deux encastrements continus le long des bords verticaux",
+      "gravity_m_s2": [
+        0,
+        -9.80665,
+        0
+      ],
+      "imperfection_mm": 0,
+      "triangles": 29490,
+      "mesh_size_mm": 16.256,
+      "side_nodes": {
+        "LEFT": 267,
+        "RIGHT": 267
+      },
+      "mass_kg": 16.40166010581765,
+      "weight_N": 160.84534007671667,
+      "side_reactions_N": {
+        "LEFT": [
+          0.07610254580700078,
+          99.50224244701423,
+          1.6557094603140697e-09
+        ],
+        "RIGHT": [
+          -0.07609429184554102,
+          61.34309649091008,
+          1.7612122498232431e-09
+        ]
+      },
+      "force_residual_N": [
+        8.253961459758763e-06,
+        -1.138792356414342e-06,
+        3.4169217101373126e-09
+      ],
+      "force_residual_relative": 5.180225269780837e-08,
+      "in_plane_mm": 1.2269459982069464,
+      "in_plane_components_mm": [
+        1.048874,
+        -0.6366002
+      ],
+      "in_plane_location_svg_mm": [
+        725.90526396,
+        619.9719325200001
+      ],
+      "normal_mm": -7.846957e-08,
+      "normal_location_svg_mm": [
+        469.96077204,
+        487.5009299999999
+      ],
+      "solver_output_sha256": "923d29628f2861a4e398940f1a82644042eb05d807e599ef1ea53d925f151ec2"
+    },
+    "plane_mesh_10": {
+      "execution_status": "completed",
+      "numerical_status": "force_balance_checked",
+      "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "reason": null,
+      "total_solver_seconds": 20.469817073999366,
+      "source_sha256": "4f802f9bf4997f6e382e947f96029c82a79b214fcfbfbc2949bde19135384150",
+      "solver_input_sha256": "f2eea3c3711a216213cfd85fd8d8683075c75335cf0d357b98300d5cfe0d9e78",
+      "source_mesh_sha256": "1684ceced5be3e7570d7efe02f6be9d05dafa672c65e83cc26ef5c977f5f6c2b",
+      "width_height_mm": [
+        914.4,
+        1828.8
+      ],
+      "thickness_mm": 3,
+      "material": {
+        "name": "Acier S355J2WP, hypothèse du banc",
+        "E_MPa": 210000.0,
+        "poisson": 0.3,
+        "density_kg_m3": 7850,
+        "qualification": "experimental",
+        "yield_strength_MPa": null,
+        "yield_strength_source": null,
+        "yield_thickness_min_mm": null,
+        "yield_thickness_max_mm": null
+      },
+      "support": "Deux encastrements continus le long des bords verticaux",
+      "gravity_m_s2": [
+        0,
+        -9.80665,
+        0
+      ],
+      "imperfection_mm": 0,
+      "triangles": 47236,
+      "mesh_size_mm": 10.16,
+      "side_nodes": {
+        "LEFT": 417,
+        "RIGHT": 417
+      },
+      "mass_kg": 16.40166010581765,
+      "weight_N": 160.84534007671667,
+      "side_reactions_N": {
+        "LEFT": [
+          0.11322136967999939,
+          99.51122218111726,
+          -1.5827744875704794e-09
+        ],
+        "RIGHT": [
+          -0.11322125734796554,
+          61.33412001497971,
+          -3.0077295951328194e-09
+        ]
+      },
+      "force_residual_N": [
+        1.1233203385530022e-07,
+        2.1193802979269094e-06,
+        -4.590504082703299e-09
+      ],
+      "force_residual_relative": 1.3195036310970155e-08,
+      "in_plane_mm": 1.2274288202332753,
+      "in_plane_components_mm": [
+        1.049333,
+        -0.6367745
+      ],
+      "in_plane_location_svg_mm": [
+        725.90526396,
+        619.9719325200001
+      ],
+      "normal_mm": 5.418544e-08,
+      "normal_location_svg_mm": [
+        726.69521412,
+        620.5378089600001
+      ],
+      "solver_output_sha256": "11e1ec17e99c146eca6277be76e08e603bc24e3adcb1854076b8001e26b09ca1"
+    },
+    "bow_mesh_16": {
+      "execution_status": "completed",
+      "numerical_status": "force_balance_checked",
+      "solver_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+      "reason": null,
+      "total_solver_seconds": 47.129661502998715,
+      "source_sha256": "4f802f9bf4997f6e382e947f96029c82a79b214fcfbfbc2949bde19135384150",
+      "solver_input_sha256": "4fd9055e6e8ba5497d30ea7756c8a29270501aa77a33182da6e4c48d71f5ed1e",
+      "source_mesh_sha256": "20ef13f61e23ed9b849527392edc40a770be8e2e2b63bed95aef6aa72be83160",
+      "width_height_mm": [
+        914.4,
+        1828.8
+      ],
+      "thickness_mm": 3,
+      "material": {
+        "name": "Acier S355J2WP, hypothèse du banc",
+        "E_MPa": 210000.0,
+        "poisson": 0.3,
+        "density_kg_m3": 7850,
+        "qualification": "experimental",
+        "yield_strength_MPa": null,
+        "yield_strength_source": null,
+        "yield_thickness_min_mm": null,
+        "yield_thickness_max_mm": null
+      },
+      "support": "Deux encastrements continus le long des bords verticaux",
+      "gravity_m_s2": [
+        0,
+        -9.80665,
+        0
+      ],
+      "imperfection_mm": 0.4,
+      "triangles": 29490,
+      "mesh_size_mm": 16.256,
+      "side_nodes": {
+        "LEFT": 267,
+        "RIGHT": 267
+      },
+      "mass_kg": 16.40166010581765,
+      "weight_N": 160.84534007671667,
+      "side_reactions_N": {
+        "LEFT": [
+          0.056646348729000706,
+          99.48788319701423,
+          -0.0010808144844960032
+        ],
+        "RIGHT": [
+          -0.05666627252321945,
+          61.35745393791007,
+          0.0010818317905953011
+        ]
+      },
+      "force_residual_N": [
+        -1.9923794218744406e-05,
+        -2.94179235993397e-06,
+        1.0173060992978936e-06
+      ],
+      "force_residual_relative": 1.2537187052844985e-07,
+      "in_plane_mm": 1.2288544339205356,
+      "in_plane_components_mm": [
+        1.050059,
+        -0.6383254
+      ],
+      "in_plane_location_svg_mm": [
+        725.90526396,
+        619.9719325200001
+      ],
+      "normal_mm": 0.05715177,
+      "normal_location_svg_mm": [
+        788.95417266,
+        995.3397162
+      ],
+      "solver_output_sha256": "43ba0b4466d17d786867a4f65e62adeb976d2c2c630cd6e9f657a10932641777"
+    }
+  }
+}
