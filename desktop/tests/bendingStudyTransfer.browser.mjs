@@ -1,6 +1,6 @@
 /** Run in the synthetic fixture only. Restore scoped storage and all download/read mocks. */
 import {emptyBendingStudy} from '../src/bendingStudy.ts';
-import {readStudyTransfer,serializeStudyTransfer} from '../src/bendingStudyTransfer.ts';
+import {readStudyTransfer,serializeStudyTransfer} from '../src/bendingStudyTransferModel.ts';
 import {syntheticMaterialCurve} from '../src/materialCurve.ts';
 export async function exerciseStudyTransfers(){
  if(location.pathname!=='/tests/workshopBending.fixture.html')throw Error('Recette synthétique obligatoire.');

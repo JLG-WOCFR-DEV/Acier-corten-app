@@ -6,7 +6,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { build } from 'vite';
 import react from '@vitejs/plugin-react';
-import { sheetStiffeners } from '../src/viewSheet.ts';
+import { sheetStiffeners } from '../src/viewSheetModel.ts';
 
 const square = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]];
 const plate = {

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {resultOutline} from '../src/resultDrawing.ts';
+import {resultOutline} from '../src/resultDrawingModel.ts';
 const plate={kind:'result',width_mm:10,height_mm:20,positions_mm:[[0,0,0],[10,0,0],[10,20,0],[0,20,0],[3,5,0],[7,5,0],[7,15,0],[3,15,0]],triangles:[[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]]};
 test('recorded mesh yields outer and inner rings with SVG Y conversion and no internal edges',()=>{
  const outline=resultOutline(plate);

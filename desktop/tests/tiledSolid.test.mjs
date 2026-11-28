@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {solidGeometry} from '../src/plateGeometry.ts';
 import {prepareBendGeometry} from '../src/bendGeometry.ts';
-import {defaultBend} from '../src/workshopBending.ts';
+import {defaultBend} from '../src/workshopBendingModel.ts';
 import {packSolidInput, tiledSolidBuffers, unpackSolidInput} from '../src/tiledSolid.ts';
 
 const closed = (ring) => [...ring, ring[0]];

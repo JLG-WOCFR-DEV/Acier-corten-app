@@ -1,4 +1,4 @@
-import { capabilityRows, installationStatus, type MachineDiagnostic } from './machineCapabilities';
+import { capabilityRows, installationStatus, type MachineDiagnostic } from './machineCapabilitiesModel';
 import { capabilityIssue } from './actionableError';
 import IssueNotice from './IssueNotice';
 import './machineCapabilities.css';

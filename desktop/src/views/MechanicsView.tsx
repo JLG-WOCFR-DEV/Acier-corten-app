@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Data, Setter } from '../workbench/types';
-import type { MachineDiagnostic } from '../machineCapabilities';
+import type { MachineDiagnostic } from '../machineCapabilitiesModel';
 import { runIssue } from '../actionableError';
 import {
   ADVANCED_CALCUL_LABEL,

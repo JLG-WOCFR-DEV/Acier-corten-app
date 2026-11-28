@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {assessMaterialCurve,curveFileLimit,materialCurveNote,parseMaterialCurve,readMaterialCurve,serializeMaterialCurve,stressAt,syntheticMaterialCurve} from '../src/materialCurve.ts';
 import {assessBendingStudy,emptyBendingStudy,readStudyDraft,serializeStudyDraft} from '../src/bendingStudy.ts';
-import {defaultBend} from '../src/workshopBending.ts';
+import {defaultBend} from '../src/workshopBendingModel.ts';
 const external=()=>({...syntheticMaterialCurve(),grade:'Nuance de test',delivery_state:'État de test',source:'Essai déclaré (recette)',provenance:'declared_external',test_orientation:'longitudinal',temperature_C:20});
 const context=(c=external())=>({grade:c.grade,deliveryState:c.delivery_state,thicknessMm:3});
 const data=()=>({kind:'geometry',schema_version:1,panel:1,current:true,revision_id:'rev-curve',width_mm:200,height_mm:300,thickness_mm:3,polygons:[{outer:[[0,0],[200,0],[200,300],[0,300]],holes:[]}]});

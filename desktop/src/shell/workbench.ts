@@ -1,6 +1,6 @@
 import type { SetStateAction } from 'react';
 import type { JourneyStep } from '../journeyContract';
-import type { MachineDiagnostic } from '../machineCapabilities';
+import type { MachineDiagnostic } from '../machineCapabilitiesModel';
 import type { ProjectActions } from '../hooks/useProjectActions';
 import type { CorrectionPoints, Data, Setter } from '../workbench/types';
 import type { WorkbenchModel } from './workbenchModel';

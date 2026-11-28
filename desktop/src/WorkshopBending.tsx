@@ -17,7 +17,7 @@ import {
   defaultBend,
   workshopBendNote,
   type BendSpec,
-} from './workshopBending';
+} from './workshopBendingModel';
 import { bendEnvelope, deformBendGeometry, prepareBendGeometry, type PreparedBend } from './bendGeometry';
 import BendingStudyForm from './BendingStudyForm';
 import {

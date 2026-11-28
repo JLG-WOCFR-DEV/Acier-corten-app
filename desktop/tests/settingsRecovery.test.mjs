@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {makeEditingCopy,readEditingCopy,editingStatus,editingKey} from '../src/settingsRecovery.ts';
+import {makeEditingCopy,readEditingCopy,editingStatus,editingKey} from '../src/settingsRecoveryModel.ts';
 const project={settings:{thickness_mm:3},mechanical:{loads:{pressure_MPa:0.1,gravity_m_s2:[0,0,0]},yield:null},raster:{threshold:128,invert:false}};
 const base='a'.repeat(64),id='01234567-0123-0123-0123-012345678901';
 test('blank numeric edits survive JSON without changing the saved project',()=>{

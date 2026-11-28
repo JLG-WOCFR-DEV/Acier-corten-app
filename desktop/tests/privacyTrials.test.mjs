@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {trialBadge} from '../src/privacyTrials.ts';
+import {trialBadge} from '../src/privacyTrialsModel.ts';
 
 const trials = JSON.parse(readFileSync(new URL('../../src/oxypanel/data/motifs/catalog.json', import.meta.url), 'utf8')).entries.filter(row => row.legacy?.kind === 'trial').map(row => ({...row, id:row.legacy.id}));
 

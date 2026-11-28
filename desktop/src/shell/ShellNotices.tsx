@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ActionIcon } from '../ActionIcon';
 import MachineCapabilities from '../MachineCapabilities';
-import type { MachineDiagnostic } from '../machineCapabilities';
+import type { MachineDiagnostic } from '../machineCapabilitiesModel';
 import type { Data } from '../workbench/types';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 

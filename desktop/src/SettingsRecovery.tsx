@@ -9,7 +9,7 @@ import {
   makeEditingCopy,
   readEditingCopy,
   type EditingCopy,
-} from './settingsRecovery';
+} from './settingsRecoveryModel';
 type Data = Record<string, any>;
 export default function SettingsRecovery({
   data,

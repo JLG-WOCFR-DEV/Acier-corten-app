@@ -1,7 +1,7 @@
 import type { Command } from '../commands';
 import { journeyPrimary, type JourneyStep } from '../journeyContract';
 import { journeyStatus } from '../journeyMessages';
-import type { MachineDiagnostic } from '../machineCapabilities';
+import type { MachineDiagnostic } from '../machineCapabilitiesModel';
 import { UNSAVED_MESSAGE } from '../sessionState';
 import { shellPrimary, toolEntries } from '../shellFrame';
 import type { Data } from '../workbench/types';

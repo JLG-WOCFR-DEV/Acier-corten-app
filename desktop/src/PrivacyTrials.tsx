@@ -1,5 +1,5 @@
 import { trials } from './motifLibrary';
-import { trialBadge } from './privacyTrials';
+import { trialBadge } from './privacyTrialsModel';
 
 export function TrialList({ disabled, onPick }: { disabled: boolean; onPick: (id: string) => void }) {
   return (

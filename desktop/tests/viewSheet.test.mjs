@@ -16,7 +16,7 @@ import {
   sheetLayout,
   standaloneSheet,
   viewSheet,
-} from '../src/viewSheet.ts';
+} from '../src/viewSheetModel.ts';
 
 const square = (x0, y0, x1, y1) => [
   [x0, y0],
