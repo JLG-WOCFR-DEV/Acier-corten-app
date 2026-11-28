@@ -28,6 +28,13 @@ def _error(message, code="review_journal"):
     raise InputError(message, code=code)
 
 
+def untrusted_link(path):
+    """A link the user or another program could have planted. Root-owned links are system layout,
+    such as macOS `/var -> private/var` where temporary folders live, or `/bin -> usr/bin`; only root
+    can change them, so they redirect nothing a write here could not already reach."""
+    return path.is_symlink() and path.lstat().st_uid != 0
+
+
 def _json(value):
     try:
         result = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()

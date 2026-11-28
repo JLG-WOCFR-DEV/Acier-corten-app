@@ -57,7 +57,7 @@ def _destination(payload, identifier=None, directory=None):
         raise InputError('Nouveau dossier de projet requis', code='schema')
     absolute = Path(value).absolute()
     for path in (absolute, *absolute.parents):
-        if path.is_symlink():
+        if journal.untrusted_link(path):
             journal._error('Lien de destination refusé')
     return absolute.resolve()
 

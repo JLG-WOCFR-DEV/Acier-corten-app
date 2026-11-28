@@ -20,7 +20,7 @@ _active = ContextVar("active_creation_receipt_recovery", default=None)
 def _receipt(value):
     path = Path(value).absolute()
     for part in (path, *path.parents):
-        if part.is_symlink():
+        if journal.untrusted_link(part):
             journal._error("Lien de préparation refusé")
     if path.parent.name != creations.FOLDER or not re.fullmatch("[a-f0-9]{64}", path.name):
         journal._error("Emplacement de préparation incompatible")

@@ -10,6 +10,10 @@ import {
 } from '../src/journeyMessages.ts';
 import { operationIssue, KNOWN_ISSUE_CODES } from '../src/actionableError.ts';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const python =
+  process.env.ACIER_CORTEN_BASE_PYTHON ?? fileURLToPath(new URL('../../.venv/bin/python', import.meta.url));
 const ready = {
   native: true,
   busy: false,
@@ -82,7 +86,7 @@ test('every known service/business code gives an action without echoing raw diag
 });
 test('literal Python business error codes remain covered without importing or executing the worker', () => {
   const inventory = spawnSync(
-    'python',
+    python,
     [
       '-c',
       "import ast,json;from pathlib import Path;print(json.dumps(sorted({k.value.value for p in Path('../src/oxypanel').rglob('*.py') for n in ast.walk(ast.parse(p.read_text())) if isinstance(n,ast.Call) for k in n.keywords if k.arg=='code' and isinstance(k.value,ast.Constant) and isinstance(k.value.value,str)})))",
