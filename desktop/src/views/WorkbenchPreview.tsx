@@ -36,6 +36,7 @@ function readOverview() {
   }
 }
 type WorkbenchPreviewProps = {
+  paneControls?: ReactNode;
   stability?: StabilityResult;
   mode: string;
   proposal: Data | null | undefined;
@@ -78,6 +79,7 @@ type WorkbenchPreviewProps = {
   platesMotif: PlatesMotif;
 };
 export function WorkbenchPreview({
+  paneControls,
   stability,
   mode,
   proposal,
@@ -160,6 +162,7 @@ export function WorkbenchPreview({
             panel={panel}
             path={data.path}
             revision={data.project.active_revision ?? ''}
+            outlineSvg={data.panels.find((p: Data) => p.index === panel)?.preview_svg}
             previewIdentity={JSON.stringify([data.project.source, data.project.settings, data.settings_base_sha256])}
             correction={correction}
             points={points}
@@ -270,6 +273,7 @@ export function WorkbenchPreview({
         </span>
       </div>
       <div className="scene-tools">
+        {paneControls}
         <div className="panel-tabs" role="group" aria-label="Panneau affiché">
           {Array.from({ length: settings.panels }, (_, i) => (
             <button

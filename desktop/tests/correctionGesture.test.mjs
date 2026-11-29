@@ -40,3 +40,12 @@ test('a grouped plan is invalidated by a width or panel change', () => {
   assert.equal(proposalMatches(proposal, 2, 'bridge_group', points, 0.1), false);
   assert.equal(proposalMatches(proposal, 1, 'bridge', points, 0.1), false);
 });
+
+import {outlineSegments,snapToOutline} from '../src/outlineSnap.ts';
+test('bridge ends snap to either border of an analyzed ring within the current tolerance',()=>{
+  const edges=outlineSegments('<path d="M 0,0 L 100,0 L 100,80 L 0,80 Z M 20,20 L 30,20 L 25,30 Z"/>');
+  assert.equal(edges.length,7);
+  assert.deepEqual(snapToOutline({x:24,y:18},edges,3),{x:24,y:20});
+  assert.deepEqual(snapToOutline({x:1,y:40},edges,2),{x:0,y:40});
+  assert.deepEqual(snapToOutline({x:12,y:40},edges,2),{x:12,y:40});
+});

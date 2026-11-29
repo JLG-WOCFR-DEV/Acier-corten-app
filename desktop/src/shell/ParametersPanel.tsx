@@ -1,4 +1,8 @@
-import type { ReactNode } from 'react';
+import { weightSettingsError } from '../selfWeight';
+import { Button } from '../components/ui/button';
+import { openDialog } from '../services/desktopService';
+import { errorMessage } from '../actionableError';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import type { StabilityResult } from '../services/contracts/responses';
 import { cuttingReviewSelection } from '../cuttingReviewSelection';
 import { UNSAVED_MESSAGE } from '../sessionState';
@@ -7,6 +11,7 @@ import { MechanicsParameters } from '../views/MechanicsView';
 import { ResultsParameters } from '../views/ResultsView';
 import type { Workbench } from './workbench';
 
+const ProjectComparisonDialog = lazy(() => import('../ProjectComparisonDialog'));
 /** Left pane: the composition, mechanical case or calculated revision, with Enregistrer and Abandonner. */
 export function ParametersPanel({
   workbench,
@@ -14,13 +19,17 @@ export function ParametersPanel({
   calculating = false,
   stability,
   launchStability,
+  onWeightPreview,
 }: {
   calculating?: boolean;
   stability?: StabilityResult;
   launchStability: () => void;
+  onWeightPreview: () => void;
   workbench: Workbench;
   issue: ReactNode;
 }) {
+  const [other, setOther] = useState('');
+  const [comparisonError, setComparisonError] = useState('');
   const {
     data,
     config,
@@ -80,6 +89,68 @@ export function ParametersPanel({
         </p>
       )}
       {issue}
+      {native && (
+        <Button
+          variant="outline"
+          disabled={busy}
+          onClick={async () => {
+            setComparisonError('');
+            try {
+              const selected = await openDialog({
+                directory: true,
+                multiple: false,
+                title: 'Comparer avec un autre projet',
+              });
+              if (typeof selected === 'string') {
+                if (selected === data.path) setComparisonError('Choisissez un autre projet.');
+                else setOther(selected);
+              }
+            } catch (e) {
+              setComparisonError(errorMessage(e));
+            }
+          }}
+        >
+          Comparer avec un projet…
+        </Button>
+      )}
+      {comparisonError && <p role="alert">{comparisonError}</p>}
+      {other && (
+        <Suspense fallback={<p role="status">Ouverture du comparateur…</p>}>
+          <ProjectComparisonDialog
+            paths={[data.path, other]}
+            busy={busy}
+            perform={perform}
+            onClose={() => setOther('')}
+          />
+        </Suspense>
+      )}
+      {native && mode !== 'results' && (
+        <div className="form-group">
+          <Button
+            variant="outline"
+            disabled={
+              busy ||
+              !!(
+                model.catalogueSource &&
+                weightSettingsError({
+                  thickness: settings.thickness_mm,
+                  density: mechanics.material.density_kg_m3,
+                  inclination: 0,
+                  support: 'clamped_bottom',
+                })
+              )
+            }
+            onClick={onWeightPreview}
+          >
+            Aperçu rapide poids propre
+          </Button>
+          <p className="helper">
+            {model.catalogueSource
+              ? 'Modèle précalculé du motif original du catalogue, à son format de référence (0,5 à 12 mm, 1 000 à 12 000 kg/m³).'
+              : 'Pour ce dessin, choisissez la pose couchée ou dressée dans les préréglages CalculiX.'}
+          </p>
+        </div>
+      )}
       {mode === 'results' ? (
         <ResultsParameters
           mode={mode}

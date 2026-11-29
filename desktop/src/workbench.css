@@ -1427,3 +1427,31 @@
   height: auto;
   margin-inline: auto;
 }
+
+.app.is-workbench .workspace.folded-panels {
+  grid-template-columns: var(--folded-columns);
+}
+.verdict-filters,
+.pane-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.verdict-filters button,
+.pane-controls button {
+  font-size: var(--font-small);
+  padding: 0.25rem 0.45rem;
+}
+.verdict-filters [aria-pressed='true'],
+.pane-controls [aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--foreground);
+}
+
+.bridge-footprint {
+  stroke: var(--accent);
+  opacity: 0.35;
+  stroke-linecap: round;
+  fill: none;
+  pointer-events: none;
+}

@@ -5,7 +5,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type SetState
 import type { Motif } from './motifCatalog';
 import type { MotifOptions } from './motifProperties';
 
-import { isNativeDesktop as isTauri, initialProject } from './services/desktopService';
+import { isNativeDesktop as isTauri, initialProject, onDroppedPaths } from './services/desktopService';
 
 import { useProject } from './hooks/useProject';
 
@@ -145,6 +145,7 @@ export default function App({
   const {
     busy,
     calculating,
+    calculationProgress,
     cancelCalculation,
     perform,
     background,
@@ -439,9 +440,45 @@ export default function App({
       setSettingsOpen(false);
     }
   }
+  const dropHandler = useRef<(paths: string[]) => void>(() => {});
+  dropHandler.current = (paths) => {
+    if (!active || busy || browserMotif || document.querySelector('dialog[open], [role="dialog"]')) return;
+    if (paths.length !== 1 || !/\.(svg|dxf|png)$/i.test(paths[0])) {
+      setError('Déposez un seul fichier SVG, DXF ou PNG.');
+      return;
+    }
+    void actions.create(undefined, paths[0]).catch((e) => setError(String(e)));
+  };
+  useEffect(() => {
+    if (!native) return;
+    let live = true;
+    const listener = onDroppedPaths((paths) => {
+      if (live) dropHandler.current(paths);
+    }).catch(() => undefined);
+    return () => {
+      live = false;
+      void listener.then((stop) => stop?.());
+    };
+  }, [native]);
   const parametersColumn =
     workbench && model.settings ? (
       <ParametersPanel
+        onWeightPreview={() => {
+          if (model.catalogueSource)
+            setBrowserMotif({
+              motif: model.catalogueSource,
+              options: {
+                thickness_mm: model.settings!.thickness_mm,
+                density_kg_m3: model.mechanics!.material.density_kg_m3,
+              },
+            });
+          else {
+            setSolver('calculix');
+            setMode('mechanics');
+            setView('2d');
+            requestAnimationFrame(() => document.getElementById('weight-preset-flat')?.focus());
+          }
+        }}
         launchStability={launchStability}
         stability={stability}
         calculating={calculating}
@@ -452,7 +489,12 @@ export default function App({
   if (browserMotif)
     return (
       <Suspense fallback={<p role="status">Ouverture du motif 3D…</p>}>
-        <BrowserMechanics key={browserMotif.motif.id} {...browserMotif} onClose={() => setBrowserMotif(null)} />
+        <BrowserMechanics
+          exitLabel={motifsOpen ? 'Retour à la bibliothèque' : 'Retour à l’atelier'}
+          key={browserMotif.motif.id}
+          {...browserMotif}
+          onClose={() => setBrowserMotif(null)}
+        />
       </Suspense>
     );
   return (
@@ -559,7 +601,7 @@ export default function App({
           native={native}
           busy={busy}
           onPick={(id, options) => void actions.startMotif(id, options)}
-          onOpen3D={!native ? (motif, options) => setBrowserMotif({ motif, options }) : undefined}
+          onOpen3D={(motif, options) => setBrowserMotif({ motif, options })}
           onImport={() => void actions.create()}
           onPrompt={() => runCommand('cutting-prompt')}
           onClose={data ? () => setMotifsOpen(false) : undefined}
@@ -630,6 +672,7 @@ export default function App({
         setDebugOpen={setDebugOpen}
       />
       <StatusBar
+        calculationProgress={calculationProgress}
         status={calculating && !busy ? { tone: 'busy', text: 'Calcul mécanique en cours' } : footerStatus}
         busy={busy}
         cancelCalculation={calculating ? cancelCalculation : undefined}

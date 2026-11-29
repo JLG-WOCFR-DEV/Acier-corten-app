@@ -20,10 +20,12 @@ export default function BrowserMechanics({
   motif,
   options,
   onClose,
+  exitLabel = 'Retour à la bibliothèque',
 }: {
   motif: Motif;
   options: MotifOptions;
   onClose: () => void;
+  exitLabel?: string;
 }) {
   const initial: SimulationSettings = {
     thickness: options.thickness_mm,
@@ -140,7 +142,7 @@ export default function BrowserMechanics({
     <div className="app study-preview browser-mechanics">
       <header className="topbar">
         <strong>Motifs · 3D et poids propre</strong>
-        <button onClick={onClose}>Retour à la bibliothèque</button>
+        <button onClick={onClose}>{exitLabel}</button>
       </header>
       <main className="study-preview-layout">
         <section className="study-preview-info" aria-label="Réglages du poids propre">
@@ -561,7 +563,7 @@ export default function BrowserMechanics({
             <p role="status">Chargement du motif 3D…</p>
           ) : (
             <div className="study-preview-scene">
-              <View3DBoundary onExit={onClose} exitLabel="Retour à la bibliothèque">
+              <View3DBoundary onExit={onClose} exitLabel={exitLabel}>
                 <Suspense fallback={<p>Préparation de la vue 3D…</p>}>
                   {light ? (
                     <SoftwarePlate3D data={visible} amplification={showShape ? 0 : amplification} />

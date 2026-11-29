@@ -1,5 +1,13 @@
 import type { StabilityResult } from '../services/contracts/responses';
-import { lazy, Suspense, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import {
+  lazy,
+  Suspense,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import type { ViewData } from '../plateGeometry';
 import DossierView from '../views/DossierView';
 import { WorkbenchPreview } from '../views/WorkbenchPreview';
@@ -91,12 +99,26 @@ export function Workspace({
     setHistoryOpen,
   } = workbench;
   const { settings, mechanics, selected, usable, exportState } = model;
+  const [showParameters, setShowParameters] = useState(true);
+  const [showInspection, setShowInspection] = useState(true);
+  const canFold = mode !== 'variants' && !(mode === 'geometry' && journeyStep === 'dossier');
+  const folded = canFold && (!showParameters || !showInspection);
+  const columns = [
+    !shortWindow && showParameters && (resizablePanels ? 'var(--parameters-width) 8px' : 'minmax(200px, 260px)'),
+    'minmax(0, 1fr)',
+    showInspection && (resizablePanels ? '8px var(--inspection-width)' : 'minmax(200px, 280px)'),
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
     <main
-      className={'workspace mode-' + mode + (resizablePanels ? ' has-panel-widths' : '')}
+      className={
+        'workspace mode-' + mode + (resizablePanels ? ' has-panel-widths' : '') + (folded ? ' folded-panels' : '')
+      }
       style={
-        resizablePanels
+        resizablePanels || folded
           ? ({
+              '--folded-columns': columns,
               '--parameters-width': `${panelWidths.parameters * displayScale}px`,
               '--inspection-width': `${panelWidths.inspection * displayScale}px`,
             } as CSSProperties)
@@ -160,9 +182,9 @@ export function Workspace({
         </Suspense>
       ) : (
         <>
-          {!shortWindow && parameters}
+          {!shortWindow && showParameters && parameters}
 
-          {wideLayout && !shortWindow && (
+          {wideLayout && !shortWindow && showParameters && (
             <div
               className="panel-resize"
               role="separator"
@@ -177,6 +199,18 @@ export function Workspace({
             />
           )}
           <WorkbenchPreview
+            paneControls={
+              <div className="pane-controls" role="group" aria-label="Panneaux de l’atelier">
+                {!shortWindow && (
+                  <button aria-pressed={showParameters} onClick={() => setShowParameters(!showParameters)}>
+                    Paramètres
+                  </button>
+                )}
+                <button aria-pressed={showInspection} onClick={() => setShowInspection(!showInspection)}>
+                  Inspecteur
+                </button>
+              </div>
+            }
             stability={stability}
             mode={mode}
             drawingActions={
@@ -283,7 +317,7 @@ export function Workspace({
             platesConfig={model.platesConfig}
             platesMotif={model.platesMotif}
           />
-          {wideLayout && !shortWindow && (
+          {wideLayout && !shortWindow && showInspection && (
             <div
               className="panel-resize"
               role="separator"
@@ -297,7 +331,7 @@ export function Workspace({
               onPointerDown={(event) => beginDrag('inspection', event)}
             />
           )}
-          <InspectionPanel workbench={workbench} />
+          {showInspection && <InspectionPanel workbench={workbench} />}
         </>
       )}
     </main>

@@ -167,3 +167,11 @@
   justify-content: flex-start;
   max-width: 100%;
 }
+
+.comparison-outline {
+  display: block;
+  width: 100%;
+  height: 12rem;
+  object-fit: contain;
+  background: var(--surface-raised);
+}

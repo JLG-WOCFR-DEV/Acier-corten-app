@@ -1,6 +1,7 @@
+import { outlineSegments, snapToOutline } from './outlineSnap';
 import { operationIssue, type Issue } from './actionableError';
 import IssueNotice from './IssueNotice';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createNativeWorkerTransport } from './services/nativeWorker';
 import { createCorrectionPreviewSession } from './services/correctionPreview';
 import type { WorkerTransport } from './workerSession';
@@ -18,6 +19,7 @@ export default function CorrectionOverlay({
   panel,
   path,
   revision,
+  outlineSvg,
   previewIdentity,
   previewTransport,
   viewport,
@@ -37,6 +39,7 @@ export default function CorrectionOverlay({
   panel: number;
   path: string;
   revision: string;
+  outlineSvg?: string;
   previewIdentity?: string;
   previewTransport?: WorkerTransport;
   viewport?: DrawingViewport;
@@ -146,8 +149,16 @@ export default function CorrectionOverlay({
       panY: viewport?.panY ?? pan.y,
     };
   }
+  const edges = useMemo(
+    () => (correction === 'bridge' && outlineSvg ? outlineSegments(outlineSvg) : []),
+    [correction, outlineSvg],
+  );
   function locate(event: React.PointerEvent) {
-    return screenToPanel(event.clientX, event.clientY, frame(), panel);
+    const bounds = frame();
+    const point = screenToPanel(event.clientX, event.clientY, bounds, panel);
+    if (!point || !edges.length) return point;
+    const snapped = snapToOutline(point, edges, (8 * width) / (bounds.width * bounds.zoom));
+    return { ...point, ...snapped, mechanicalY: height - snapped.y };
   }
   function parameters(point: Point, other = point) {
     return {
@@ -310,6 +321,13 @@ export default function CorrectionOverlay({
         role="group"
         aria-label="Poignées de correction"
       >
+        {correction === 'bridge' && (
+          <path
+            className="bridge-footprint"
+            strokeWidth={bridgeWidth}
+            d={`M ${start.x} ${start.y} L ${arrival.x} ${arrival.y}`}
+          />
+        )}
         {correction === 'bridge' && <line x1={start.x} y1={start.y} x2={arrival.x} y2={arrival.y} />}
         {correction === 'thicken' && <circle className="zone" cx={start.x} cy={start.y} r={radius} />}
         <circle

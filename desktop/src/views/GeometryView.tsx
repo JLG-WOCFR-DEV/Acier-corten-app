@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Data, Setter, CorrectionPoints } from '../workbench/types';
 import type { ProportionNotice } from '../configurationForm';
 import type { CuttingReadiness } from '../cuttingReadiness';
@@ -553,6 +554,7 @@ export function GeometryInspection({
   prepareThicken,
   setError,
 }: GeometryInspectionProps) {
+  const [criterion, setCriterion] = useState<string | null>(null);
   const rows = selected ? verdictRows<Data>(selected.verdict as Verdict | undefined, selected.findings) : null;
   const badge = selected?.verdict && rows ? verdictBadge(selected.verdict as Verdict) : null;
   const findingItem = (f: Data, i: number) => (
@@ -633,6 +635,24 @@ export function GeometryInspection({
                   : 'Aucune observation'}
             </span>
           )}
+          {rows && (
+            <div role="group" className="verdict-filters" aria-label="Filtrer les critères">
+              {rows.map((row) => (
+                <button
+                  type="button"
+                  key={row.criterion}
+                  aria-pressed={criterion === row.criterion}
+                  onClick={() => setCriterion(criterion === row.criterion ? null : row.criterion)}
+                  aria-label={row.label + ' · ' + row.statusLabel}
+                >
+                  <span aria-hidden="true" className={'verdict-icon ' + row.tone}>
+                    {row.icon}
+                  </span>{' '}
+                  {row.label}
+                </button>
+              ))}
+            </div>
+          )}
           {original?.metrics?.metal_components > 2 && (
             <button
               className="full"
@@ -648,31 +668,39 @@ export function GeometryInspection({
           )}
           {rows ? (
             <ul className="verdict-lines" aria-label="Verdict par critère">
-              {rows.map((row) => (
-                <li key={row.criterion} data-verdict-criterion={row.criterion} data-verdict-status={row.status}>
-                  <details open={row.status !== 'ok' && row.findings.length > 0 ? true : undefined}>
-                    <summary>
-                      <span className={'verdict-icon ' + row.tone} aria-hidden="true">
-                        {row.icon}
-                      </span>
-                      <strong>{row.label}</strong>
-                      <span className="verdict-status">{row.statusLabel}</span>
-                      {row.findings.length > 0 && (
-                        <span className="verdict-count">
-                          {row.findings.length} constat{row.findings.length > 1 ? 's' : ''}
+              {rows
+                .filter((row) => !criterion || row.criterion === criterion)
+                .map((row) => (
+                  <li key={row.criterion} data-verdict-criterion={row.criterion} data-verdict-status={row.status}>
+                    <details
+                      open={
+                        criterion === row.criterion || (row.status !== 'ok' && row.findings.length > 0)
+                          ? true
+                          : undefined
+                      }
+                    >
+                      <summary>
+                        <span className={'verdict-icon ' + row.tone} aria-hidden="true">
+                          {row.icon}
                         </span>
+                        <strong>{row.label}</strong>
+                        <span className="verdict-status">{row.statusLabel}</span>
+                        {row.findings.length > 0 && (
+                          <span className="verdict-count">
+                            {row.findings.length} constat{row.findings.length > 1 ? 's' : ''}
+                          </span>
+                        )}
+                      </summary>
+                      <p className="helper">{row.source}</p>
+                      <p>{row.detail}</p>
+                      {row.findings.length > 0 && (
+                        <div className="finding-list">
+                          {row.findings.map((f) => findingItem(f, selected.findings.indexOf(f)))}
+                        </div>
                       )}
-                    </summary>
-                    <p className="helper">{row.source}</p>
-                    <p>{row.detail}</p>
-                    {row.findings.length > 0 && (
-                      <div className="finding-list">
-                        {row.findings.map((f) => findingItem(f, selected.findings.indexOf(f)))}
-                      </div>
-                    )}
-                  </details>
-                </li>
-              ))}
+                    </details>
+                  </li>
+                ))}
             </ul>
           ) : (
             <div className="finding-list">{selected.findings.map(findingItem)}</div>

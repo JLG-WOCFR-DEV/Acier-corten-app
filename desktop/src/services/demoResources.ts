@@ -161,3 +161,10 @@ export const loadDemoProject = resources.project;
 export const loadWeightView = resources.weight;
 export const loadTrellisView = resources.trellis;
 export const loadStudyPreview = resources.study;
+
+/** The catalogue ships with the app, beside the matching SVG thumbnails. */
+export async function readBundledCatalog(url: string): Promise<unknown> {
+  const response = await fetch(url);
+  if (!response.ok) throw Error('Lecture du catalogue de motifs impossible.');
+  return response.json();
+}

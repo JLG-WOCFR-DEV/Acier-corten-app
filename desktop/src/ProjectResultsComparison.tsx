@@ -1,3 +1,11 @@
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuRadioItem,
+  DropdownMenuRadioGroup,
+} from './components/ui/dropdown-menu';
+import { svgImage } from './workbench/display';
 import { errorMessage } from './actionableError';
 import { lazy, Suspense, useState } from 'react';
 import { isNativeDesktop as isTauri } from './services/desktopService';
@@ -30,6 +38,87 @@ const fmt = (value: unknown) =>
   typeof value === 'number' && Number.isFinite(value)
     ? new Intl.NumberFormat('fr-FR', { maximumSignificantDigits: 6 }).format(value)
     : '—';
+const panelMetrics = [
+  ['mass_kg', 'Masse (kg)'],
+  ['occultation_percent', 'Occultation (%)'],
+  ['deflection_mm', 'Flèche maximale estimée au vent (mm)'],
+  ['laser_count', 'Constats de découpe laser'],
+] as const;
+function ComparedPanels({ projects }: { projects: Data[] }) {
+  const [indices, setIndices] = useState([1, 1]);
+  const panels = projects.map((project, i) => project.panels?.find((p: Data) => p.index === indices[i]));
+  return (
+    <section aria-label="Comparateur de panneaux">
+      <h4>Panneaux analysés</h4>
+      <div className="project-result-selectors">
+        {projects.map((project, i) => (
+          <div key={project.path}>
+            <strong>
+              {i === 0 ? 'A' : 'B'} · {project.name}
+            </strong>
+            {panels[i] ? (
+              <>
+                <DropdownMenu>
+                  <DropdownMenuTrigger aria-label={'Panneau ' + (i === 0 ? 'A' : 'B')}>
+                    Panneau {indices[i]}
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    <DropdownMenuRadioGroup
+                      value={String(indices[i])}
+                      onValueChange={(value) => setIndices(indices.map((v, n) => (i === n ? Number(value) : v)))}
+                    >
+                      {project.panels.map((panel: Data) => (
+                        <DropdownMenuRadioItem key={panel.index} value={String(panel.index)}>
+                          Panneau {panel.index}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <img
+                  className="comparison-outline"
+                  src={svgImage(panels[i].preview_svg)}
+                  alt={'Métal conservé · ' + project.name}
+                />
+                <small>{panels[i].support ?? 'Appui non renseigné'}</small>
+              </>
+            ) : (
+              <p>{project.panel_reason ?? 'Analyse indisponible.'}</p>
+            )}
+          </div>
+        ))}
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Indicateur</th>
+            <th>A</th>
+            <th>B</th>
+            <th>B − A</th>
+          </tr>
+        </thead>
+        <tbody>
+          {panelMetrics.map(([key, label]) => {
+            const a = panels[0]?.[key],
+              b = panels[1]?.[key];
+            return (
+              <tr key={key}>
+                <th scope="row">{label}</th>
+                <td>{fmt(a)}</td>
+                <td>{fmt(b)}</td>
+                <td>{fmt(typeof a === 'number' && typeof b === 'number' ? b - a : null)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p>
+        Écarts descriptifs entre les deux analyses. La flèche est une estimation pour le vent et les appuis propres à
+        chaque panneau.
+      </p>
+    </section>
+  );
+}
 export default function ProjectResultsComparison({
   paths,
   busy,
@@ -128,12 +217,13 @@ export default function ProjectResultsComparison({
         sélectionné.
       </p>
       <button disabled={busy} onClick={() => void load()}>
-        {choices ? 'Actualiser les résultats' : 'Charger les résultats enregistrés'}
+        {choices ? 'Actualiser les résultats' : 'Comparer les panneaux et les résultats enregistrés'}
       </button>
       {busy && <p role="status">Lecture et vérification des fichiers…</p>}
       {error && <p role="alert">{error}</p>}
       {choices && (
         <>
+          <ComparedPanels projects={choices} />
           <div className="project-result-selectors">
             {choices.map((project, i) => (
               <div key={project.path}>

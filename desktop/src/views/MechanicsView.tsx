@@ -69,6 +69,7 @@ export function MechanicsParameters({
           poids propre.
         </p>
         <button
+          id="weight-preset-flat"
           type="button"
           onClick={() => {
             mechanical('support', 'simply_supported_perimeter');
