@@ -666,7 +666,16 @@ def main():
         native_input = request
         request, identifier = unwrap(native_input)
         expected = native_input.get("expected_context") if identifier is not None else None
-        result = run(request, identifier, expected, dispatch)
+        if request.get("operation") == "calculate":
+            from .mechanical import phase_listener
+
+            token = phase_listener.set(lambda data: emit("progress", data))
+            try:
+                result = run(request, identifier, expected, dispatch)
+            finally:
+                phase_listener.reset(token)
+        else:
+            result = run(request, identifier, expected, dispatch)
         emit("result", result)
         return 0
     except KeyboardInterrupt:

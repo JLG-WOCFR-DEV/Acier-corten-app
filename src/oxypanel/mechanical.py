@@ -1,4 +1,5 @@
 """Mechanical CLI workflow: immutable evidence, explicit states, no solver fallback."""
+from contextvars import ContextVar
 from dataclasses import replace
 from datetime import datetime, timezone
 import html
@@ -113,6 +114,17 @@ def make_mesh(case, source, out):
     raise MechanicalFailure(mesh_quality_failure(attempts))
 
 
+# Route phase events to the active worker without coupling command-line runs to IPC.
+
+phase_listener = ContextVar("phase_listener", default=None)
+
+
+def _phase(name, message):
+    listener = phase_listener.get()
+    if listener:
+        listener({"stage": "calculation", "phase": name, "message": message})
+
+
 def run_case(case_path, solver, out, *, override=None):
     if solver not in IMAGES:
         raise InputError('Solveur inconnu')
@@ -141,6 +153,7 @@ def run_case(case_path, solver, out, *, override=None):
             except (OSError, ValueError):
                 cached = None
             else:
+                _phase("reuse", "Réutilisation du calcul vérifié")
                 elapsed = time.perf_counter()-started
                 record = {**prior, "reused_utc":record["created_utc"], "reused_run_sha256":files["run.json"],
                           "reused_from":str(folder.relative_to(folder.parents[2])), "original_timings":prior.get("original_timings",prior["timings"]),
@@ -164,6 +177,7 @@ def run_case(case_path, solver, out, *, override=None):
         record['execution_status']='running'
         write_json(out/'run.json',record)
         mark = time.perf_counter()
+        _phase("mesh", "Maillage")
         if cached:
             mesh_dir = out / mesh_path.parent
             names = [n for n in files if n.startswith("mesh-attempt-") or n == "mesh-attempts.json"]
@@ -190,6 +204,7 @@ def run_case(case_path, solver, out, *, override=None):
         record['theoretical_load']={'force_N':theoretical_force.tolist(),'moment_Nmm':theoretical_moment.tolist(),'origin_mm':[0,0,0],
                                     'pressure_convention':'traction uniforme sur le métal restant ; aucun coefficient automatique d’ajourage'}
         record['timings']['prepare_seconds']=time.perf_counter()-mark
+        _phase("solver", "Solveur")
         run=execute(out/'decks',solver,case.resources)
         record['solver_execution']=run
         record['execution_status']=run['execution_status']
@@ -200,6 +215,7 @@ def run_case(case_path, solver, out, *, override=None):
                 record['failure_diagnostic']=prefixed(run['failure_diagnostic'], f'decks/{solver}')
         else:
             mark=time.perf_counter()
+            _phase("fields", "Champs")
             summary,fields=normalize(case,mesh,out/'decks',solver)
             write_json(out/'fields.json',fields)
             samples=sample_fields(mesh,fields,sample_positions(case,geometry))

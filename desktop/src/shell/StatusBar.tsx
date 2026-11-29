@@ -1,8 +1,10 @@
+import { useState, useEffect } from 'react';
 import { cancellationMessage } from '../cancellationDisplay';
 import type { Setter } from '../workbench/types';
 
 type StatusBarProps = {
   status: { tone: string; text: string };
+  calculationProgress?: { started: number; label: string };
   busy: boolean;
   cancelCalculation?: () => Promise<unknown>;
   cancel: () => Promise<unknown>;
@@ -12,9 +14,23 @@ type StatusBarProps = {
   onDebug: () => void;
 };
 
+function Elapsed({ started }: { started: number }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [started]);
+  return (
+    <span role="timer" aria-label="Durée écoulée">
+      {Math.max(0, Math.floor((now - started) / 1000))} s
+    </span>
+  );
+}
+
 /** Journey status, cancellation of the running operation and the latest messages. */
 export function StatusBar({
   status,
+  calculationProgress,
   busy,
   cancel,
   cancelCalculation,
@@ -29,6 +45,12 @@ export function StatusBar({
         <span className={busy ? 'pulse' : ''}>●</span>
         {status.text}
       </div>
+      {calculationProgress && (
+        <>
+          <span role="status">{calculationProgress.label}</span>
+          <Elapsed started={calculationProgress.started} />
+        </>
+      )}
       {cancelCalculation && (
         <button
           onClick={() =>

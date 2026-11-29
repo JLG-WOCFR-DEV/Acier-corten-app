@@ -130,6 +130,7 @@ export function createProjectWorkerCallbacks(
 export function useProjectWorker(input: Input) {
   const [currentOperation, setCurrentOperation] = useState('');
   const [managedCreationInterrupted, setManagedCreationInterrupted] = useState(false);
+  const [progress, setProgress] = useState({ started: 0, label: 'Préparation' });
   const calculatingRef = useRef(false);
   const cancelCalcRef = useRef<() => Promise<unknown>>(async () => undefined);
   const callbacks = createProjectWorkerCallbacks(input, {
@@ -154,10 +155,15 @@ export function useProjectWorker(input: Input) {
       capture: () => ({ ...input.project.capture(), path: input.project.data?.path }),
       current: (context) => context.path === input.project.data?.path,
       start: () => {
+        setProgress({ started: Date.now(), label: 'Préparation' });
         input.setError('');
         input.setMessages((messages) => [...messages, 'Calcul mécanique lancé.']);
       },
-      progress: callbacks.progress,
+      progress: (data) => {
+        callbacks.progress?.(data);
+        if (data.stage === 'calculation' && data.phase)
+          setProgress((previous) => ({ ...previous, label: String(data.message) }));
+      },
       result: (value, payload, context) => {
         if (input.project.data?.project.updated_utc > value.project.updated_utc) return false;
         if (!input.project.refreshMetadata(value, { ...input.project.capture(), edits: context.edits }, true)) {
@@ -191,6 +197,7 @@ export function useProjectWorker(input: Input) {
   return {
     ...worker,
     perform,
+    calculationProgress: calculation.busy ? progress : undefined,
     calculating: calculation.busy,
     cancelCalculation: calculation.cancel,
     currentOperation,
