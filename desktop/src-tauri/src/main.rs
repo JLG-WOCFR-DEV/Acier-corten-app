@@ -693,6 +693,40 @@ fn open_external_url(url: String) -> Result<(), String> {
     spawn_detached_opener(std::ffi::OsStr::new(&url))
 }
 
+/// Keep the imported source available to the project creation journal across retries.
+#[tauri::command]
+fn cache_pasted_png(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -> Result<String, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("Image PNG requise.".into());
+    };
+    let cache = app.path().app_cache_dir().map_err(|e| e.to_string())?;
+    let file = store_clipboard_png(&cache.join("clipboard"), bytes)?;
+    Ok(file.to_string_lossy().into_owned())
+}
+
+fn store_clipboard_png(folder: &std::path::Path, bytes: &[u8]) -> Result<std::path::PathBuf, String> {
+    use sha2::{Digest, Sha256};
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    if bytes.len() > 32 * 1024 * 1024 || !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        return Err("PNG invalide ou supérieur à 32 Mio.".into());
+    }
+    std::fs::create_dir_all(folder).map_err(|e| e.to_string())?;
+    let file = folder.join(format!("masque-{:x}.png", Sha256::digest(bytes)));
+    let staging = folder.join(format!("paste-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+    let mut output = std::fs::OpenOptions::new().write(true).create_new(true).open(&staging)
+        .map_err(|e| e.to_string())?;
+    let result = output.write_all(bytes).and_then(|_| output.sync_all());
+    drop(output);
+    if let Err(e) = result.and_then(|_| std::fs::rename(&staging, &file)) {
+        let _ = std::fs::remove_file(staging);
+        if std::fs::read(&file).ok().as_deref() != Some(bytes) {
+            return Err(e.to_string());
+        }
+    }
+    Ok(file)
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -711,6 +745,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             request,
             cancel,
+            cache_pasted_png,
             open_report,
             open_external_url,
             initial_project,
@@ -1102,6 +1137,19 @@ mod tests {
     }
 
     #[test]
+    fn clipboard_original_is_stable_across_retries() {
+        let id = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let folder = std::env::temp_dir().join(format!("acier-paste-{}-{id}", std::process::id()));
+        assert!(super::store_clipboard_png(&folder, b"not a PNG").is_err());
+        let bytes = b"\x89PNG\r\n\x1a\nclipboard fixture";
+        let original = super::store_clipboard_png(&folder, bytes).unwrap();
+        assert_eq!(super::store_clipboard_png(&folder, bytes).unwrap(), original);
+        assert_eq!(std::fs::read(&original).unwrap(), bytes);
+        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 1);
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
     fn native_frame_reaches_real_python_and_persistent_request_origin() {
         struct Fixture(std::path::PathBuf);
         impl Drop for Fixture {
@@ -1110,7 +1158,7 @@ mod tests {
         let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
         let base = std::env::temp_dir().join(format!("acier-native-origin-{}-{unique}", std::process::id()));
         std::fs::create_dir(&base).unwrap();
-        let fixture = Fixture(base);
+        let fixture = Fixture(base.canonicalize().unwrap());
         let python = std::env::var_os("ACIER_CORTEN_BASE_PYTHON").map(std::path::PathBuf::from)
             .unwrap_or_else(|| std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.venv/bin/python"));
         let setup = "from pathlib import Path; import sys; from oxypanel import projects; base=Path(sys.argv[1]); source=base/'source.svg'; source.write_text('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 200\"><path d=\"M0 0H100V200H0Z\"/></svg>'); projects.new_project(base/'project',source,{'panel_width_mm':100,'panel_height_mm':200}); projects.analyze_project(base/'project'); from oxypanel import review_journal; import json; (base/'context.json').write_text(json.dumps(review_journal.inspect(base/'project')))";
@@ -1173,7 +1221,7 @@ mod tests {
         let managed_frame = super::python_request(&managed_payload, Some("native-real-managed"));
         let invoke = |frame: &serde_json::Value| {
             let mut child = super::Command::new(&python).args(["-I","-u","-m","oxypanel.desktop_worker"])
-                .env("XDG_DATA_HOME", &data).stdin(super::Stdio::piped()).stdout(super::Stdio::piped()).stderr(super::Stdio::piped()).spawn().unwrap();
+                .env("HOME", &data).env("XDG_DATA_HOME", &data).stdin(super::Stdio::piped()).stdout(super::Stdio::piped()).stderr(super::Stdio::piped()).spawn().unwrap();
             super::exchange(&mut child, frame, |_| {}).unwrap()
         };
         let managed = invoke(&managed_frame);

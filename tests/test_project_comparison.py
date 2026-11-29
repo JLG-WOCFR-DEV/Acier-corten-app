@@ -155,3 +155,20 @@ def test_nonconverged_study_stays_nonconverged_in_comparison(tmp_path, monkeypat
     assert [row['numerical_status'] for row in compared['results']] == ['not_converged','not_converged']
     assert all(row['study'] for row in compared['results'])
     assert 'numerical_status' not in compared
+
+
+def test_visual_comparison_before_solver_requires_verified_panel(tmp_path):
+    a = prepared(tmp_path/'solid')
+    b = prepared(tmp_path/'perforated', hole=True)
+    left, right = comparison.choices([str(a), str(b)])['projects']
+    solid, perforated = left['panels'][0], right['panels'][0]
+    assert not left['runs'] and not right['runs']
+    assert solid['preview_svg'] != perforated['preview_svg']
+    assert solid['mass_kg'] > perforated['mass_kg']
+    assert solid['occultation_percent'] > perforated['occultation_percent']
+    assert solid['deflection_mm'] is not None and solid['support']
+    assert perforated['laser_count'] >= 0
+    _, folder, _ = projects.active(a, projects.load(a)[1])
+    (folder/'panel-01.svg').write_text('modified')
+    invalid = comparison.choices([str(a), str(b)])['projects'][0]
+    assert not invalid['panels'] and invalid['panel_reason']

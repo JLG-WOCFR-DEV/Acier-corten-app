@@ -155,3 +155,8 @@ export const readLocalText = browser.readText;
 export const copyText = browser.copyText;
 export const downloadText = browser.downloadText;
 export const downloadImage = browser.downloadImage;
+
+export async function readPastedPng(file: Blob) {
+  if (file.type !== 'image/png' || file.size > 32 * 1024 * 1024) throw Error('PNG incompatible ou supérieur à 32 Mio.');
+  return file.arrayBuffer();
+}

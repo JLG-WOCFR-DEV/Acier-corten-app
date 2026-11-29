@@ -154,13 +154,27 @@ export const ResultChoice = Schema.Union([
     current: Schema.Boolean,
   }),
 ]);
+const PanelChoice = record({
+  index: panel,
+  revision: text,
+  preview_svg: text,
+  mass_kg: nullable(nonnegative),
+  occultation_percent: finite,
+  deflection_mm: nullable(nonnegative),
+  support: nullable(text),
+  laser_count: natural,
+});
+const ComparisonProject = record({
+  path: text,
+  name: text,
+  runs: Schema.Array(ResultChoice),
+  panels: optional(Schema.Array(PanelChoice)),
+  panel_reason: optional(nullable(text)),
+});
 const ProjectChoices = record({
   schema_version: Schema.Literal(1),
   kind: Schema.Literal('ProjectResultChoices'),
-  projects: Schema.Tuple([
-    record({ path: text, name: text, runs: Schema.Array(ResultChoice) }),
-    record({ path: text, name: text, runs: Schema.Array(ResultChoice) }),
-  ]),
+  projects: Schema.Tuple([ComparisonProject, ComparisonProject]),
 });
 const ProjectComparison = record({
   schema_version: Schema.Literal(1),
@@ -399,7 +413,11 @@ export const ResponseContracts = {
 } satisfies Record<WorkerOperation, Schema.Top>;
 
 export const WorkerProgress = Schema.Union([
-  record({ stage: Schema.Literal('calculation'), message: text }),
+  record({
+    stage: Schema.Literal('calculation'),
+    message: text,
+    phase: Schema.optional(Schema.Literals(['mesh', 'solver', 'fields', 'reuse'])),
+  }),
   record({
     stage: Schema.Literal('study-level'),
     message: text,

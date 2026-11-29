@@ -69,6 +69,33 @@ def _project(path):
     return projects.load(path)
 
 
+def _panel_choices(root, project):
+    from .verdict import CODES
+
+    if project["dirty"] or not project["active_revision"]:
+        return {"panels": [], "panel_reason": "Analysez la configuration courante pour comparer ses panneaux."}
+    try:
+        revision, folder, report = projects.active(root, project)
+        panels = []
+        for panel in report["panels"]:
+            index = panel["index"]
+            preview = f"panel-{index:02d}.svg"
+            if preview not in report["artifacts"]:
+                raise InputError("Aperçu absent du rapport vérifié.")
+            metrics = panel["metrics"]
+            flatness = metrics.get("flatness") or {}
+            support = flatness.get("supports", {}).get(flatness.get("governing_support"), {})
+            panels.append({
+                "index": index, "revision": revision["id"], "preview_svg": (folder / preview).read_text(),
+                "mass_kg": metrics.get("mass_kg"), "occultation_percent": 100 - metrics["open_area_percent"],
+                "deflection_mm": support.get("deflection_mm"), "support": support.get("label"),
+                "laser_count": sum(f["code"] in CODES["cutting"] for f in panel["findings"]),
+            })
+        return {"panels": panels, "panel_reason": None}
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        return {"panels": [], "panel_reason": str(exc)}
+
+
 def choices(paths):
     if not isinstance(paths, list) or len(paths) != 2:
         raise InputError('Deux projets requis')
@@ -76,7 +103,7 @@ def choices(paths):
     if loaded[0][0] == loaded[1][0]:
         raise InputError('Deux projets distincts requis')
     return {'schema_version':1, 'kind':'ProjectResultChoices', 'projects':[
-        {'path':str(root), 'name':project['name'], 'runs':[
+        {'path':str(root), 'name':project['name'], **_panel_choices(root, project), 'runs':[
             _record(root, project, row) for row in reversed(project['history'])]}
         for root, project in loaded]}
 

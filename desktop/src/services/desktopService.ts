@@ -1,3 +1,4 @@
+import { readPastedPng } from './browserFiles.ts';
 import { hasControlChars } from '../textGuards.ts';
 import { Context, Effect, Layer, Schema } from 'effect';
 import { invoke, isTauri } from '@tauri-apps/api/core';
@@ -251,4 +252,12 @@ export const setWebviewZoom = native.setZoom;
 export const documentsDir = native.documentsDir;
 export function reportViewerDiagnostic(payload: unknown) {
   return native.viewerDiagnostic(payload).catch(() => recordDebug('error', 'Diagnostic graphique non confirmé.'));
+}
+
+export const onDroppedPaths = (receive: (paths: string[]) => void) =>
+  getCurrentWebview().onDragDropEvent(({ payload }) => {
+    if (payload.type === 'drop') receive(payload.paths);
+  });
+export async function cachePastedPng(file: Blob) {
+  return Schema.decodeUnknownSync(text)(await invoke('cache_pasted_png', await readPastedPng(file)));
 }
