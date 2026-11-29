@@ -1,18 +1,12 @@
 import IssueNotice from './IssueNotice';
-import PanelFormatSelect from './workbench/PanelFormatSelect';
-import { copyText } from './services/browserFiles';
+import { copyText, readLocalText } from './services/browserFiles';
 import { preferencesStorage } from './services/preferencesStore';
 import { ActionIcon, IconButton } from './ActionIcon';
 import { useEffect, useRef, useState } from 'react';
 import {
   applyWorkshopProfileToSpec,
   buildCuttingPrompt,
-  buildRefusalRepairPrompt,
-  buildRepairPrompt,
-  canRepairWithBridges,
-  checkHeading,
   checkedInputKey,
-  cuttingEvidence,
   cuttingSpecIssue,
   initialCuttingSpec,
   imageMaskBrief,
@@ -21,33 +15,38 @@ import {
   type LocalDesign,
   type ImageMaskImport,
 } from './cuttingPrompt';
-import { errorMessage, parseError, operationIssue } from './actionableError';
+import { errorMessage, operationIssue } from './actionableError';
 import exampleTree from '../../examples/laser-tree-brief.svg?raw';
 import type { WorkshopProfile, WorkshopState } from './workshopForm';
 import { loadCuttingDraft, saveCuttingDraft, clearCuttingDraft } from './cuttingDraft';
-import { findingMessage, findingSummary } from './journeyMessages';
+import { CuttingBriefStep } from './CuttingBriefStep';
+import { CuttingGenerationStep } from './CuttingGenerationStep';
+import { CuttingVerificationStep } from './CuttingVerificationStep';
 import './cuttingPrompt.css';
-
-function measuredNeck(check: CuttingCheck) {
-  const widths = check.findings.flatMap((f) =>
-    typeof f.evidence.measured_width_mm === 'number' ? [f.evidence.measured_width_mm] : [],
-  );
-  return widths.length ? `Col signalé le plus fin ${Math.min(...widths).toFixed(2)} mm` : 'Col minimal indéterminé';
-}
-
+type CuttingWorkflowProps = {
+  open: boolean;
+  cancel?: () => Promise<unknown>;
+  onClose: () => void;
+  native: boolean;
+  busy: boolean;
+  error: string;
+  settings?: Record<string, any>;
+  path?: string;
+  perform: (payload: Record<string, any>) => Promise<Record<string, any> | undefined>;
+  onImportMask?: (mask: ImageMaskImport, source?: string) => Promise<boolean>;
+  onCreate: (
+    svg: string,
+    spec: CuttingSpec,
+    prompt: string,
+    repairDisconnected?: boolean,
+    description?: string,
+    workshop?: WorkshopProfile,
+    generation?: import('./cuttingPrompt').LocalDesign,
+  ) => Promise<boolean>;
+};
 const exampleBrief =
   'Un arbre de vie avec un tronc robuste et des branches arrondies, reliés à la bordure. Les feuilles font partie du métal continu, sans îlots détachés.';
-const fields: [keyof Omit<CuttingSpec, 'process' | 'material' | 'supplier' | 'protected_zones'>, string][] = [
-  ['width_mm', 'Largeur'],
-  ['height_mm', 'Hauteur'],
-  ['thickness_mm', 'Épaisseur'],
-  ['bridge_mm', 'Largeur minimale des attaches'],
-  ['hole_mm', 'Ouvertures minimum'],
-  ['border_mm', 'Bordure continue'],
-  ['tolerance_mm', 'Discrétisation des courbes'],
-];
-
-export default function CuttingPromptWorkflow({
+function useCuttingWorkflow({
   open,
   cancel,
   onClose,
@@ -59,27 +58,7 @@ export default function CuttingPromptWorkflow({
   perform,
   onCreate,
   onImportMask,
-}: {
-  open: boolean;
-  cancel?: () => Promise<unknown>;
-  onClose: () => void;
-  native: boolean;
-  busy: boolean;
-  error: string;
-  settings?: Record<string, any>;
-  path?: string;
-  perform: (payload: Record<string, any>) => Promise<Record<string, any> | undefined>;
-  onImportMask?: (mask: ImageMaskImport) => Promise<boolean>;
-  onCreate: (
-    svg: string,
-    spec: CuttingSpec,
-    prompt: string,
-    repairDisconnected?: boolean,
-    description?: string,
-    workshop?: WorkshopProfile,
-    generation?: import('./cuttingPrompt').LocalDesign,
-  ) => Promise<boolean>;
-}) {
+}: CuttingWorkflowProps) {
   const dialog = useRef<HTMLDialogElement>(null),
     initialized = useRef(false);
   const [spec, setSpec] = useState(() => initialCuttingSpec()),
@@ -88,6 +67,7 @@ export default function CuttingPromptWorkflow({
     [profile, setProfile] = useState<WorkshopProfile | null>(null);
   const [result, setResult] = useState<{ key: string; check: CuttingCheck } | null>(null),
     [notice, setNotice] = useState('');
+  const [pastedImage, setPastedImage] = useState<Blob | null>(null);
   const [localAttachments, setLocalAttachments] = useState(false);
   const [pending, setPending] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -204,6 +184,7 @@ export default function CuttingPromptWorkflow({
     try {
       clearCuttingDraft(preferencesStorage);
       setSpec(initialCuttingSpec(settings));
+      setPastedImage(null);
       setBrief(exampleBrief);
       setSvg('');
       setChosen(undefined);
@@ -261,24 +242,155 @@ export default function CuttingPromptWorkflow({
         : 'Aucun seuil chiffré ou procédé exploitable dans ce profil.',
     );
   }
-  const dimension = ([key, label]: (typeof fields)[number]) => (
-    <label className="cutting-field" key={key}>
-      {label} (mm)
-      <input
-        type="number"
-        min="0.000001"
-        step="any"
-        value={Number.isFinite(spec[key]) ? spec[key] : ''}
-        onChange={(e) => editSpec(key, e.target.valueAsNumber)}
-      />
-    </label>
-  );
+  return {
+    native,
+    path,
+    spec,
+    setSpec,
+    brief,
+    setBrief,
+    profile,
+    setResult,
+    setNotice,
+    step,
+    setStep,
+    stepTitle,
+    target,
+    locked,
+    issue,
+    prompt,
+    current,
+    editSpec,
+    check,
+    loadProfile,
+    applyProfileThresholds,
+    open,
+    cancel,
+    onClose,
+    perform,
+    onImportMask,
+    svg,
+    setSvg,
+    pastedImage,
+    setPastedImage,
+    localAttachments,
+    setLocalAttachments,
+    pending,
+    setPending,
+    mode,
+    setMode,
+    setTarget,
+    tolerance,
+    setTolerance,
+    setChosen,
+    setGeneration,
+    mask,
+    trialKey,
+    trial,
+    copy,
+    error,
+    onCreate,
+    result,
+    chosen,
+    origin,
+    archive,
+    designPrompt,
+    dialog,
+    notice,
+    saveDraft,
+    clearDraft,
+    resumeProject,
+  };
+}
+export type CuttingWorkflowModel = ReturnType<typeof useCuttingWorkflow>;
+export default function CuttingPromptWorkflow(props: CuttingWorkflowProps) {
+  const model = useCuttingWorkflow(props);
+  const {
+    onClose,
+    native,
+    error,
+    path,
+    onImportMask,
+    dialog,
+    setSpec,
+    setBrief,
+    setSvg,
+    setResult,
+    notice,
+    setNotice,
+    setPastedImage,
+    setPending,
+    step,
+    setStep,
+    setChosen,
+    locked,
+    issue,
+    saveDraft,
+    clearDraft,
+    resumeProject,
+  } = model;
   return (
     <dialog
       ref={dialog}
       className="cutting-dialog"
       aria-labelledby="cutting-title"
       data-prompt-step={step}
+      onPaste={async (event) => {
+        if (locked) return;
+        const file = Array.from(event.clipboardData.files).find((file) => file.type.startsWith('image/'));
+        const plain = event.clipboardData.getData('text/plain');
+        const markup = event.clipboardData.getData('image/svg+xml') || plain;
+        if (file?.type === 'image/svg+xml' || /^\s*(?:<\?xml[^>]*>\s*)?<svg[\s>]/i.test(markup)) {
+          event.preventDefault();
+          if ((file && file.size > 300_000) || markup.length > 300_000) {
+            setNotice('Le SVG dépasse la limite de 300 000 caractères.');
+            return;
+          }
+          setPending(true);
+          try {
+            setSvg(file?.type === 'image/svg+xml' ? await readLocalText(file) : markup);
+            setChosen(undefined);
+            setResult(null);
+            setStep(3);
+            setNotice('SVG collé. Vérifiez le dessin.');
+          } catch {
+            setNotice('Lecture du SVG impossible.');
+          } finally {
+            setPending(false);
+          }
+        } else if (file && native && onImportMask) {
+          event.preventDefault();
+          setPending(true);
+          try {
+            if (file.size > 32 * 1024 * 1024) throw Error('Image supérieure à 32 Mio.');
+            let png: Blob = file;
+            if (file.type !== 'image/png') {
+              const image = await createImageBitmap(file);
+              try {
+                if (image.width * image.height > 32_000_000) throw Error('Image supérieure à 32 mégapixels.');
+                const surface = document.createElement('canvas');
+                surface.width = image.width;
+                surface.height = image.height;
+                const ctx = surface.getContext('2d');
+                if (!ctx) throw Error('Conversion PNG indisponible.');
+                ctx.drawImage(image, 0, 0);
+                png = await new Promise<Blob>((resolve, reject) =>
+                  surface.toBlob((b) => (b ? resolve(b) : reject(Error('Conversion PNG impossible.'))), 'image/png'),
+                );
+              } finally {
+                image.close();
+              }
+            }
+            setPastedImage(png);
+            setStep(2);
+            setNotice('Image collée. Importez le PNG avec ce brief.');
+          } catch (e) {
+            setNotice(errorMessage(e));
+          } finally {
+            setPending(false);
+          }
+        }
+      }}
       onCancel={(e) => {
         e.preventDefault();
         if (!locked) onClose();
@@ -309,559 +421,9 @@ export default function CuttingPromptWorkflow({
           </button>
         ))}
       </nav>
-      {step === 1 && (
-        <section aria-labelledby="cutting-step-title">
-          <h3 id="cutting-step-title" ref={stepTitle} tabIndex={-1}>
-            Votre idée
-          </h3>
-          <fieldset disabled={locked}>
-            <label className="cutting-field">
-              Votre motif
-              <textarea
-                aria-label="Votre motif"
-                rows={4}
-                maxLength={2000}
-                value={brief}
-                onChange={(e) => {
-                  setBrief(e.target.value);
-                  setNotice('');
-                }}
-              />
-            </label>
-            <PanelFormatSelect
-              className="cutting-field"
-              widthMm={spec.width_mm}
-              heightMm={spec.height_mm}
-              onChange={([width, height]) => {
-                setSpec((current) => ({ ...current, width_mm: width, height_mm: height, stock_reference: undefined }));
-                setResult(null);
-                setNotice('');
-              }}
-            />
-            <div className="cutting-fields">{fields.slice(0, 3).map(dimension)}</div>
-            <details>
-              <summary>Zones à conserver en métal plein</summary>
-              <p>Rectangles en mm, origine en haut à gauche du panneau.</p>
-              {spec.protected_zones?.map((zone, i) => (
-                <fieldset key={i}>
-                  <legend>Zone {i + 1}</legend>
-                  {['X', 'Y', 'Largeur', 'Hauteur'].map((label, j) => (
-                    <label key={label}>
-                      {label}{' '}
-                      <input
-                        type="number"
-                        value={Number.isFinite(zone[j]) ? zone[j] : ''}
-                        onChange={(e) => {
-                          const zones = structuredClone(spec.protected_zones!);
-                          zones[i][j] = e.target.valueAsNumber;
-                          setSpec({ ...spec, protected_zones: zones });
-                          setResult(null);
-                        }}
-                      />
-                    </label>
-                  ))}
-                  <button
-                    onClick={() => {
-                      setSpec({ ...spec, protected_zones: spec.protected_zones?.filter((_, n) => n !== i) });
-                      setResult(null);
-                    }}
-                  >
-                    Retirer la zone
-                  </button>
-                </fieldset>
-              ))}
-              <button
-                disabled={(spec.protected_zones?.length ?? 0) >= 16}
-                onClick={() => {
-                  setSpec({ ...spec, protected_zones: [...(spec.protected_zones ?? []), [0, 0, 10, 10]] });
-                  setResult(null);
-                }}
-              >
-                Ajouter un rectangle
-              </button>
-            </details>
-            <details className="cutting-workshop">
-              <summary>Réglages atelier</summary>
-              <label className="cutting-field">
-                Atelier cible
-                <input maxLength={120} value={spec.supplier} onChange={(e) => editSpec('supplier', e.target.value)} />
-              </label>
-              <div className="cutting-fields">
-                <label className="cutting-field">
-                  Procédé
-                  <select value={spec.process} onChange={(e) => editSpec('process', e.target.value)}>
-                    <option value="laser">Laser</option>
-                    <option value="plasma">Plasma</option>
-                    <option value="to_confirm">À confirmer</option>
-                  </select>
-                </label>
-                <label className="cutting-field">
-                  Matière
-                  <input maxLength={120} value={spec.material} onChange={(e) => editSpec('material', e.target.value)} />
-                </label>
-                {fields.slice(3).map(dimension)}
-              </div>
-              <p className="helper">
-                La largeur des attaches concerne les liaisons de métal. Les pointes libres peuvent s’effiler. Confirmez
-                les seuils avec l’atelier pour la matière et l’épaisseur choisies.
-              </p>
-              {path && (
-                <button type="button" disabled={!native || locked} onClick={() => void loadProfile()}>
-                  <ActionIcon name="import" />
-                  Charger le profil atelier
-                </button>
-              )}
-              {profile && (
-                <button type="button" disabled={locked} onClick={applyProfileThresholds}>
-                  <ActionIcon name="check" />
-                  Appliquer les seuils du profil
-                </button>
-              )}
-              {profile?.stock?.length ? (
-                <label>
-                  Tôle du brief
-                  <select
-                    value={spec.stock_reference ?? ''}
-                    onChange={(e) => {
-                      const row = profile.stock?.find((entry) => entry.reference === e.target.value);
-                      if (!row) {
-                        setSpec({ ...spec, stock_reference: undefined });
-                        return;
-                      }
-                      if (row?.thickness_mm && row.process !== 'jet_eau') {
-                        setSpec({
-                          ...spec,
-                          stock_reference: row.reference,
-                          material: row.grade,
-                          thickness_mm: row.thickness_mm,
-                          process:
-                            row.process === 'laser_fibre'
-                              ? 'laser'
-                              : row.process === 'plasma'
-                                ? 'plasma'
-                                : 'to_confirm',
-                          supplier: profile.name,
-                        });
-                        setResult(null);
-                      }
-                    }}
-                  >
-                    <option value="">Choisir une référence</option>
-                    {profile.stock
-                      .filter((r) => r.process !== 'jet_eau')
-                      .map((row) => (
-                        <option key={row.reference} value={row.reference}>
-                          {row.reference} · {row.grade} · {row.thickness_mm} mm
-                        </option>
-                      ))}
-                  </select>
-                </label>
-              ) : null}
-              {profile && (
-                <p className="helper">
-                  Profil : {profile.name || 'atelier non renseigné'}. Ses déclarations sont incluses dans le prompt ;
-                  reportez ses seuils chiffrés dans les champs.
-                </p>
-              )}
-            </details>
-          </fieldset>
-          {issue && <p role="alert">{issue} Vérifiez aussi les réglages atelier.</p>}
-          <button className="primary" disabled={locked || !!issue} onClick={() => setStep(2)}>
-            <ActionIcon name="next" />
-            Préparer le prompt
-          </button>
-        </section>
-      )}
-      {step === 2 && (
-        <section aria-labelledby="cutting-step-title">
-          <h3 id="cutting-step-title" ref={stepTitle} tabIndex={-1}>
-            Copier dans ChatGPT
-          </h3>
-          <p className="helper">Collez le prompt dans votre conversation ChatGPT et demandez le code SVG.</p>
-          {issue ? (
-            <p role="alert">{issue}</p>
-          ) : (
-            <>
-              <button className="primary" disabled={locked} onClick={() => void copy(prompt)}>
-                <ActionIcon name="copy" />
-                Copier le prompt
-              </button>
-              <details className="cutting-prompt-code">
-                <summary>Voir le prompt</summary>
-                <textarea className="cutting-code" aria-label="Prompt pour ChatGPT" readOnly rows={10} value={prompt} />
-              </details>
-            </>
-          )}
-          <fieldset disabled={locked}>
-            <legend>Occultation pour l’image ou les variantes locales</legend>
-            <label>
-              Occultation cible (%){' '}
-              <input
-                type="number"
-                min="1"
-                max="99"
-                value={target}
-                onChange={(e) => setTarget(e.target.valueAsNumber)}
-              />
-            </label>
-            <label>
-              Tolérance (points){' '}
-              <input
-                type="number"
-                min="0.1"
-                max="25"
-                step="0.1"
-                value={tolerance}
-                onChange={(e) => setTolerance(e.target.valueAsNumber)}
-              />
-            </label>
-          </fieldset>
-          <details className="cutting-prompt-code">
-            <summary>Créer un masque PNG avec ChatGPT Image</summary>
-            <p className="helper">
-              {native
-                ? 'Importez le PNG aux dimensions du brief, puis analysez le motif.'
-                : 'La copie du prompt fonctionne ici. L’import du masque et son analyse sont disponibles dans l’application installée.'}{' '}
-              Si le générateur ajoute une marge blanche, recadrez le PNG au contour extérieur du cadre noir avant
-              l’import.
-            </p>
-            {mask.issue ? (
-              <p role="alert">{mask.issue}</p>
-            ) : (
-              <>
-                <textarea
-                  className="cutting-code"
-                  aria-label="Prompt du masque PNG"
-                  readOnly
-                  rows={8}
-                  value={mask.prompt}
-                />
-                <button disabled={locked} onClick={() => void copy(mask.prompt)}>
-                  <ActionIcon name="copy" />
-                  Copier le prompt image
-                </button>
-                {native && onImportMask && (
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={localAttachments}
-                      disabled={locked}
-                      onChange={(event) => setLocalAttachments(event.target.checked)}
-                    />
-                    Ajouter le cadre et renforcer les attaches localement. Les détails trop fins pour la résolution de
-                    la photo sont conservés pour vérification.
-                  </label>
-                )}
-                {native && onImportMask && (
-                  <button
-                    disabled={locked}
-                    onClick={async () => {
-                      setPending(true);
-                      try {
-                        if (
-                          await onImportMask({
-                            spec,
-                            ...(localAttachments ? { local_attachments: true } : {}),
-                            prompt: mask.prompt,
-                            description: brief,
-                            target,
-                            tolerance,
-                            ...(profile ? { workshop: profile } : {}),
-                          })
-                        )
-                          onClose();
-                      } finally {
-                        setPending(false);
-                      }
-                    }}
-                  >
-                    Importer le PNG avec ce brief
-                  </button>
-                )}
-              </>
-            )}
-          </details>
-          {native && (
-            <details>
-              <summary>Générer deux variantes avec une IA locale</summary>
-              <label>
-                Dessin par le modèle
-                <select value={mode} onChange={(e) => setMode(e.target.value as typeof mode)}>
-                  <option value="parametric">Ouvertures paramétriques</option>
-                  <option value="svg">SVG libre</option>
-                </select>
-              </label>
-              <p>
-                Envoi local du brief, de la cible et du format demandé.{' '}
-                {mode === 'svg'
-                  ? 'Le modèle dessine le SVG complet.'
-                  : 'L’IA choisit les formes et leur grille. Le moteur ajuste l’aire des ouvertures.'}{' '}
-                Deux essais par variante, 120 s au total, sans frais de service.
-              </p>
-              <button
-                disabled={
-                  locked ||
-                  !!issue ||
-                  prompt.length > 16000 ||
-                  !(target > 0 && target < 100 && tolerance > 0 && tolerance <= 25)
-                }
-                onClick={async () => {
-                  setPending(true);
-                  try {
-                    const data = await perform({
-                      operation: 'generate_local_svg',
-                      mode,
-                      prompt,
-                      spec,
-                      target,
-                      tolerance,
-                      ...(profile ? { workshop: profile } : {}),
-                    });
-                    if (data) setGeneration({ key: trialKey, candidates: data.candidates, failure: data.failure });
-                  } finally {
-                    setPending(false);
-                  }
-                }}
-              >
-                Générer et contrôler
-              </button>
-              {prompt.length > 16000 && <p>Brief local limité à 16 000 caractères.</p>}
-              {pending && cancel && (
-                <button onClick={() => void cancel().catch((e) => setNotice(errorMessage(e)))}>
-                  Annuler la génération
-                </button>
-              )}
-              {trial?.failure && <p role="alert">{trial.failure}</p>}
-              {trial?.candidates.map((row, index) => (
-                <article key={row.variant + '-' + row.attempt}>
-                  <h4>
-                    Variante {row.variant} · essai {row.attempt}
-                  </h4>
-                  <p>
-                    {row.model} · {row.seconds.toFixed(1)} s · {row.reason}
-                  </p>
-                  {row.check && (
-                    <>
-                      <img
-                        alt={'Aperçu de la variante ' + row.variant}
-                        width={140}
-                        height={140}
-                        src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(row.check.preview_svg)}
-                      />
-                      <p>
-                        {checkHeading(row.check)} ·{' '}
-                        {Math.abs(100 - row.check.metrics.open_area_percent - target) <= tolerance
-                          ? 'Occultation dans la cible'
-                          : 'Occultation hors cible'}
-                        .
-                      </p>
-                      <p>
-                        Masse {row.check.metrics.mass_kg.toFixed(3)} kg · {measuredNeck(row.check)} ·{' '}
-                        {row.check.findings.length} constats · déplacement à calculer dans le projet.
-                      </p>
-                      <button
-                        disabled={locked}
-                        onClick={() => {
-                          setChosen({
-                            selected: index,
-                            target,
-                            tolerance,
-                            prompt,
-                            candidates: trial.candidates.map(
-                              ({ variant, attempt, model, raw, model_output, seconds }) => ({
-                                variant,
-                                attempt,
-                                model,
-                                raw,
-                                model_output,
-                                seconds,
-                              }),
-                            ),
-                          });
-                          setSvg(row.raw);
-                          setResult({ key: checkedInputKey(row.raw, spec), check: row.check! });
-                          setStep(3);
-                        }}
-                      >
-                        Examiner cette variante
-                      </button>
-                    </>
-                  )}
-                </article>
-              ))}
-            </details>
-          )}
-          <div className="cutting-step-actions">
-            <button disabled={locked} onClick={() => setStep(1)}>
-              <ActionIcon name="back" />
-              Modifier l’idée
-            </button>
-            <button disabled={locked} onClick={() => setStep(3)}>
-              <ActionIcon name="next" />
-              Coller le dessin
-            </button>
-          </div>
-        </section>
-      )}
-      {step === 3 && (
-        <section className="cutting-check" aria-labelledby="cutting-step-title">
-          <h3 id="cutting-step-title" ref={stepTitle} tabIndex={-1}>
-            Vérifier le dessin
-          </h3>
-          <label className="cutting-field">
-            Code SVG reçu
-            <textarea
-              className="cutting-code"
-              aria-label="Code SVG reçu"
-              rows={6}
-              maxLength={300000}
-              spellCheck={false}
-              value={svg}
-              disabled={locked}
-              onChange={(e) => {
-                setSvg(e.target.value);
-                setNotice('');
-              }}
-              placeholder={'<svg xmlns="http://www.w3.org/2000/svg" …>…</svg>'}
-            />
-          </label>
-          {chosen && (
-            <p>
-              Origine du dessin · variante IA {origin?.variant}, essai {origin?.attempt}.{' '}
-              <button
-                disabled={locked}
-                onClick={() => {
-                  setChosen(undefined);
-                  setNotice('Origine du dessin réinitialisée.');
-                }}
-              >
-                Remplacer par un dessin indépendant
-              </button>
-            </p>
-          )}
-          {issue && (
-            <p role="alert">
-              {issue}{' '}
-              <button disabled={locked} onClick={() => setStep(1)}>
-                Modifier les réglages
-              </button>
-            </p>
-          )}
-          <button
-            className="primary"
-            disabled={!native || locked || !!issue || !svg.trim()}
-            onClick={() => void check()}
-          >
-            <ActionIcon name="check" />
-            {pending ? 'Contrôle en cours…' : 'Vérifier le SVG'}
-          </button>
-          {!native && <p className="helper">La vérification et la création utilisent l’application installée.</p>}
-          {result && !current && <p role="status">Le dessin ou ses réglages ont changé. Relancez la vérification.</p>}
-          {current && (
-            <div className="cutting-verdict">
-              <div>
-                <h4>{checkHeading(current)}</h4>
-                <p>
-                  {current.metrics.metal_components} pièce(s) de métal · {current.metrics.holes} ouverture(s)
-                </p>
-                {current.findings.length > 0 && (
-                  <>
-                    <ul>
-                      {current.findings.map((f, i) => {
-                        const human = findingMessage(f.code);
-                        return (
-                          <li key={i} data-finding-severity={f.severity}>
-                            <strong>{human.title}</strong>
-                            <p>
-                              {f.evidence.source_mm_per_pixel || f.code === 'CUT_DENSITY'
-                                ? findingSummary(f)
-                                : human.next}
-                            </p>
-                            <details>
-                              <summary>Détails</summary>
-                              <p>{f.message}</p>
-                              <code>{f.code}</code>
-                              <small>{cuttingEvidence(f.evidence)}</small>
-                            </details>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <button disabled={locked} onClick={() => void copy(buildRepairPrompt(prompt, current))}>
-                      <ActionIcon name="copy" />
-                      Copier le prompt de correction
-                    </button>
-                  </>
-                )}
-                <button
-                  className="primary"
-                  disabled={locked || current.geometry_status === 'rejected'}
-                  onClick={async () => {
-                    setPending(true);
-                    try {
-                      if (await onCreate(svg, spec, designPrompt, false, brief, profile ?? undefined, archive))
-                        onClose();
-                    } finally {
-                      setPending(false);
-                    }
-                  }}
-                >
-                  <ActionIcon name="create" />
-                  Créer le projet
-                </button>
-                {canRepairWithBridges(current) && (
-                  <>
-                    <button
-                      disabled={locked}
-                      onClick={async () => {
-                        setPending(true);
-                        try {
-                          if (await onCreate(svg, spec, designPrompt, true, brief, profile ?? undefined, archive))
-                            onClose();
-                        } finally {
-                          setPending(false);
-                        }
-                      }}
-                    >
-                      <ActionIcon name="bridge" />
-                      Corriger dans l’atelier
-                    </button>
-                    <p className="helper">Reliez les morceaux détachés avant l’export.</p>
-                  </>
-                )}
-                <details>
-                  <summary>Détails du contrôle</summary>
-                  <p className="helper">
-                    Contrôle des contours, îlots, espacements, ouvertures et bordure. Les cols internes utilisent une
-                    heuristique d’érosion. La fabrication reste à confirmer avec l’atelier.
-                  </p>
-                  <p>
-                    {new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(
-                      current.metrics.open_area_percent,
-                    )}{' '}
-                    % ajouré
-                  </p>
-                </details>
-              </div>
-              <img
-                src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(current.preview_svg)}
-                alt="Métal conservé après contrôle du SVG"
-              />
-            </div>
-          )}
-          <button disabled={locked} onClick={() => setStep(2)}>
-            <ActionIcon name="back" />
-            Revenir au prompt
-          </button>
-
-          {error && prompt && parseError(error).operation === 'check_generated_svg' && (
-            <button disabled={locked} onClick={() => void copy(buildRefusalRepairPrompt(prompt, errorMessage(error)))}>
-              <ActionIcon name="copy" />
-              Copier le prompt de correction du fichier refusé
-            </button>
-          )}
-        </section>
-      )}
+      {step === 1 && <CuttingBriefStep model={model} />}
+      {step === 2 && <CuttingGenerationStep model={model} />}
+      {step === 3 && <CuttingVerificationStep model={model} />}
       {error && <IssueNotice alert issue={operationIssue(error)} />}
       <details className="cutting-draft-actions">
         <summary>Brouillon et exemples</summary>
