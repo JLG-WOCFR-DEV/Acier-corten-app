@@ -13,7 +13,7 @@ import uuid
 from .cli import process
 from .mechanical_case import (MechanicalCase, Material, Loads, MeshSettings, Resources,
                               read_json, write_json, file_digest, digest, strict, number,
-                              copy_atomic, schema_of, require_keys, case_identity, validate_aster_postprocessing, grade_yield)
+                              copy_atomic as copy_atomic, schema_of, require_keys, case_identity, validate_aster_postprocessing, grade_yield)
 from .mechanical import run_case, run_study, manifest
 from .model import Settings, InputError, FutureSchema
 
@@ -331,7 +331,8 @@ def default_material(thickness_mm, density_kg_m3):
 
 
 def new_project(folder, source, settings=None, *, catalog_origin=None, source_provenance=None, site=None):
-    root=Path(folder).resolve();source=Path(source).resolve()
+    root=Path(folder).resolve()
+    source=Path(source).resolve()
     if not source.is_file() or source.suffix.lower() not in ('.svg','.dxf','.png','.jpg','.jpeg'):
         raise InputError('Source SVG, DXF, PNG ou JPEG requise')
     config=strict(Settings,settings or {})
@@ -339,9 +340,12 @@ def new_project(folder, source, settings=None, *, catalog_origin=None, source_pr
         from .site_conditions import check_embedment, validate as validate_site
         site=validate_site(site)  # before anything is written
         check_embedment(site,config.panel_height_mm)
-    if root.exists() and any(root.iterdir()):raise InputError('Choisir un nouveau dossier de projet vide')
-    root.mkdir(parents=True,exist_ok=True);(root/'sources').mkdir()
-    target=root/'sources'/('original'+source.suffix.lower());shutil.copyfile(source,target)
+    if root.exists() and any(root.iterdir()):
+        raise InputError('Choisir un nouveau dossier de projet vide')
+    root.mkdir(parents=True,exist_ok=True)
+    (root/'sources').mkdir()
+    target=root/'sources'/('original'+source.suffix.lower())
+    shutil.copyfile(source,target)
     project={'schema_version':1,'kind':'AcierCortenProject','name':source.stem,'created_utc':stamp(),
              'source':{'path':str(target.relative_to(root)),'original_name':source.name,'sha256':file_digest(target)},
              'settings':asdict(config),'raster':{'threshold':128,'invert':False},
@@ -356,7 +360,8 @@ def new_project(folder, source, settings=None, *, catalog_origin=None, source_pr
     provenance = source_provenance or ({'kind':'catalog','reference':catalog_origin['id']} if catalog_origin
                                       else {'kind':'imported','reference':source.name})
     project['import_origin'] = import_origin(root, target, provenance)
-    save(root,project);return snapshot(root)
+    save(root,project)
+    return snapshot(root)
 
 
 def configure(root, settings, mechanical, raster, site=None):
@@ -382,7 +387,8 @@ def _configure(root, settings, mechanical, raster, site=None):
     project.update(settings=settings,mechanical=mechanical,raster=raster)
     if site is not None:
         project['site']=site
-    save(root,project);return snapshot(root)
+    save(root,project)
+    return snapshot(root)
 
 
 def _analysed_material(material):
@@ -397,7 +403,8 @@ def _analysed_material(material):
 def validated_configuration(settings, mechanical, raster):
     settings=asdict(strict(Settings,settings))
     for key,kind in [('loads',Loads),('material',Material),('mesh',MeshSettings),('resources',Resources)]:
-        if key not in mechanical:raise InputError(f'Paramètre mécanique absent : {key}')
+        if key not in mechanical:
+            raise InputError(f'Paramètre mécanique absent : {key}')
         strict(kind,mechanical[key])
     settings['density_kg_m3']=mechanical['material']['density_kg_m3']
     # Validates support and conventions with the same contract as the CLI.
@@ -415,7 +422,8 @@ def analyze_project(root):
 
 
 def _analyze_project(root):
-    root,project=load(root);identifier='revision-'+uuid.uuid4().hex[:12]
+    root,project=load(root)
+    identifier='revision-'+uuid.uuid4().hex[:12]
     from .review_journal import _safe
     target=_safe(root,'revisions/'+identifier)
     from .source_import import import_origin
@@ -440,19 +448,27 @@ def _analyze_project(root):
     revision={'id':identifier,'directory':str(target.relative_to(root)),'created_utc':stamp(),
               'settings':project['settings'],'raster':project['raster'],'source_sha256':project['source']['sha256'],
               'report_sha256':file_digest(target/'report.json')}
-    project['revisions'].append(revision);project['active_revision']=identifier;project['dirty']=False
-    save(root,project);return snapshot(root)
+    project['revisions'].append(revision)
+    project['active_revision']=identifier
+    project['dirty']=False
+    save(root,project)
+    return snapshot(root)
 
 
 def active(root,project):
-    if project['dirty'] or not project['active_revision']:raise InputError('Analyser la version actuelle avant le calcul')
+    if project['dirty'] or not project['active_revision']:
+        raise InputError('Analyser la version actuelle avant le calcul')
     revisions=[r for r in project['revisions'] if r['id']==project['active_revision']]
-    if len(revisions)!=1:raise InputError('Révision active introuvable')
-    revision=revisions[0];folder=local_file(root,revision['directory'])
-    if file_digest(folder/'report.json')!=revision['report_sha256']:raise InputError('Rapport géométrique modifié')
+    if len(revisions)!=1:
+        raise InputError('Révision active introuvable')
+    revision=revisions[0]
+    folder=local_file(root,revision['directory'])
+    if file_digest(folder/'report.json')!=revision['report_sha256']:
+        raise InputError('Rapport géométrique modifié')
     report=read_json(folder/'report.json')
     for relative,expected in report['artifacts'].items():
-        if file_digest(local_file(folder,relative))!=expected:raise InputError('Artefact géométrique modifié')
+        if file_digest(local_file(folder,relative))!=expected:
+            raise InputError('Artefact géométrique modifié')
     return revision,folder,report
 
 
@@ -488,12 +504,15 @@ def _calculate_project(root, panel, solver, study, emit):
     case = built['case']
     settings, m = built['settings'], built['mechanical']
     from .review_journal import _safe
-    identifier='calculation-'+uuid.uuid4().hex[:12];job=_safe(root,'calculations/'+identifier);job.mkdir(parents=True)
+    identifier='calculation-'+uuid.uuid4().hex[:12]
+    job=_safe(root,'calculations/'+identifier)
+    job.mkdir(parents=True)
     write_json(job/'input-case.json',case.to_dict())
     record={'id':identifier,'directory':str(job.relative_to(root)),'revision':revision['id'],'panel':panel,
             'solver':solver,'study':bool(study),'created_utc':stamp(),'configuration_sha256':digest({'settings':settings,'mechanical':m}),
             'execution_status':'running','input_sha256':file_digest(job/'input-case.json')}
-    project['history'].append(record);save(root,project)
+    project['history'].append(record)
+    save(root,project)
     emit({'stage':'calculation','message':f'Calcul {solver}, panneau {panel} ; journaux dans {job}'})
     try:
         result=(run_study if study else run_case)(job/'input-case.json',solver,job/'result')
@@ -508,7 +527,8 @@ def _calculate_project(root, panel, solver, study, emit):
         record.update(execution_status='cancelled',numerical_status='not_evaluated',reason='Annulation utilisateur')
     except (ValueError,OSError) as exc:
         record.update(execution_status='failed',numerical_status='not_evaluated',reason=str(exc))
-    save(root,project);return snapshot(root)
+    save(root,project)
+    return snapshot(root)
 
 
 def assert_result_binding(root, project, record, data, level=None):
@@ -662,13 +682,16 @@ def _snapshot(root, review_unavailable=False):
     if original_path.suffix.lower() in ('.png','.jpg','.jpeg') and origin_metadata.get('status','known')=='known':
         from .raster import normalized_image
         with normalized_image(original_path) as picture:
-            picture.thumbnail((800,800));buffer=io.BytesIO();picture.save(buffer,format='PNG')
+            picture.thumbnail((800,800))
+            buffer=io.BytesIO()
+            picture.save(buffer,format='PNG')
         result['original_image']='data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()
     elif original_path.suffix.lower()=='.svg' and result['input_metadata'].get('status')=='known' and original_path.stat().st_size<=MAX_SVG_PREVIEW_BYTES:
         result['original_image']='data:image/svg+xml;base64,'+base64.b64encode(original_path.read_bytes()).decode()
     if project['active_revision']:
         revision=next(r for r in project['revisions'] if r['id']==project['active_revision'])
-        folder=local_file(root,revision['directory']);report=read_json(folder/'report.json')
+        folder=local_file(root,revision['directory'])
+        report=read_json(folder/'report.json')
         if 'source_import' in report:
             from .source_import import validate_contract
             contract = report['source_import']
@@ -681,7 +704,8 @@ def _snapshot(root, review_unavailable=False):
             result['source_import'] = {'state':'current' if current and not project['dirty'] else 'stale',
                                        'revision_id':revision['id'], 'contract':contract}
         for panel in report['panels']:
-            index=panel['index'];preview=folder/f'panel-{index:02d}.svg'
+            index=panel['index']
+            preview=folder/f'panel-{index:02d}.svg'
             result['panels'].append({**panel,'preview_svg':preview.read_text(),'report_path':str(folder/'report.html')})
     configuration=digest({'settings':project['settings'],'mechanical':project['mechanical']})
     for run in reversed(project['history']):
@@ -698,16 +722,21 @@ def _export_review(root,destination):
     import tempfile
     from .review_package import inside, verified_files, dimensioned_overview, write_index, inspect_review
     from .report import write_html
-    root,project=load(root);revision,folder,report=active(root,project)
+    root,project=load(root)
+    revision,folder,report=active(root,project)
     destination=Path(destination).resolve()
-    if destination.exists():raise InputError('Le dossier exporté existe déjà')
-    if destination.is_relative_to(root):raise InputError('Exporter dans un dossier distinct du projet')
+    if destination.exists():
+        raise InputError('Le dossier exporté existe déjà')
+    if destination.is_relative_to(root):
+        raise InputError('Exporter dans un dossier distinct du projet')
     destination.parent.mkdir(parents=True,exist_ok=True)
     dest=Path(tempfile.mkdtemp(prefix=f'.{destination.name}.preparing-',dir=destination.parent))
     try:
         # Copy exactly the geometry artifacts already verified by active().
         for name,source in verified_files(folder,{'files':report['artifacts']}):
-            target=inside(dest,name);target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,target)
+            target=inside(dest,name)
+            target.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(source,target)
         from shapely import wkt,affinity
         from shapely.ops import unary_union
         from .svg import write_svg
@@ -718,9 +747,12 @@ def _export_review(root,destination):
         dimensioned_overview(dest,project['settings'])
         write_html(dest/'geometry-report.html',report,[(dest/f'panel-{p["index"]:02d}.svg').read_text() for p in report['panels']])
         shutil.copyfile(folder/'report.json',dest/'geometry-report.json')
-        current=snapshot(root);refused=[];included=[]
+        current=snapshot(root)
+        refused=[]
+        included=[]
         for run in current['runs']:
-            if not run['current']:continue
+            if not run['current']:
+                continue
             if run.get('read_error') or not run.get('data'):
                 refused.append({'id':run['id'],'reason':run.get('read_error') or 'Aucun résultat enregistré lisible'})
                 continue
@@ -729,9 +761,12 @@ def _export_review(root,destination):
                 raise InputError('Identifiant de calcul non exportable')
             result=local_file(root,run['directory'])/'result'
             tracked=verified_files(result,read_json(result/'manifest.json'))
-            target=inside(dest,identifier);target.mkdir()
+            target=inside(dest,identifier)
+            target.mkdir()
             for name,source in tracked:
-                copy=inside(target,name);copy.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,copy)
+                copy=inside(target,name)
+                copy.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(source,copy)
             shutil.copyfile(result/'manifest.json',target/'manifest.json')
             included.append({'id':identifier,'panel':run['panel'],'solver':run['solver'],'study':run['study'],
                 'execution_status':run['data']['execution_status'],'numerical_status':run['data'].get('numerical_status','not_evaluated'),
@@ -758,8 +793,10 @@ def _export_review(root,destination):
             'Seuls les résultats de la configuration enregistrée sont joints. Cadre et appuis communs non vérifiés.\n'
             'Le statut déclaré de chaque règle atelier figure dans index.html ; aucune qualification mécanique implicite.\n'
             'Vérifier : acier-corten review-inspect --package DOSSIER\n')
-        manifest(dest);inspect_review(dest)
-        if destination.exists():raise InputError('Le dossier exporté existe déjà')
+        manifest(dest)
+        inspect_review(dest)
+        if destination.exists():
+            raise InputError('Le dossier exporté existe déjà')
         dest.rename(destination)
         return {'directory':str(destination),'index':str(destination/'index.html'),
                 'files':sum(p.is_file() for p in destination.rglob('*')),'purpose':'dossier de revue'}

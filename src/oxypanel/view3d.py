@@ -66,7 +66,8 @@ def mesh_payload(mesh, fields, solver, thickness):
     displacements = vectors([fields['displacements_mm'][str(n)] for n in tags], 3)
     lookup = {tag:i for i,tag in enumerate(tags)}
     indices = [[lookup[n] for n in tri] for tri in triangles]
-    stress = fields['stresses']; values = stress['values']
+    stress = fields['stresses']
+    values = stress['values']
     if solver == 'aster':
         if stress['components'] != ['NXX','NYY','NXY','MXX','MYY','MXY','QX','QY']:
             raise InputError('Convention DKT non prise en charge en 3D')
@@ -104,7 +105,9 @@ def result_payload(folder):
     if any(not p or p not in tracked for p in paths):
         raise InputError('Maillage ou champ absent du manifeste')
     mesh,fields = [read_json(projects.local_file(folder,p)) for p in paths]
-    case = run['case']; t = case['thickness_mm']; mass = run['results']['mass_kg']
+    case = run['case']
+    t = case['thickness_mm']
+    mass = run['results']['mass_kg']
     if not math.isfinite(t) or t <= 0 or not math.isfinite(mass) or mass <= 0:
         raise InputError('Épaisseur ou masse invalide')
     payload = mesh_payload(mesh,fields,run['solver'],t)
@@ -138,8 +141,10 @@ def project_view(root, panel, run_id=None):
         records = [r for r in project['history'] if r['id']==run_id and r['panel']==panel]
         if len(records) != 1:
             raise InputError('Calcul absent de ce panneau')
-        record = records[0]; folder = projects.local_file(root,record['directory'])/'result'
-        level = None; study_status = None
+        record = records[0]
+        folder = projects.local_file(root,record['directory'])/'result'
+        level = None
+        study_status = None
         if record['study']:
             study = verified_json(folder,'study.json')
             if study['execution_status'] != 'completed' or not study['runs']:
@@ -147,7 +152,8 @@ def project_view(root, panel, run_id=None):
             last = study['runs'][-1]
             if last['execution_status'] != 'completed':
                 raise InputError('Dernier niveau de maillage incomplet')
-            level = len(study['runs']); study_status = study['numerical_status']
+            level = len(study['runs'])
+            study_status = study['numerical_status']
             folder = projects.local_file(folder,last['directory'])
             projects.assert_result_binding(root, project, record, study, verified_json(folder, 'run.json'))
         else:
@@ -160,14 +166,18 @@ def project_view(root, panel, run_id=None):
     revisions = [r for r in project['revisions'] if r['id']==project['active_revision']]
     if len(revisions)!=1:
         raise InputError('Analyser la géométrie avant de l’afficher en 3D')
-    revision = revisions[0]; folder = projects.local_file(root,revision['directory'])
+    revision = revisions[0]
+    folder = projects.local_file(root,revision['directory'])
     if file_digest(folder/'report.json') != revision['report_sha256']:
         raise InputError('Rapport géométrique modifié')
-    report = read_json(folder/'report.json'); relative = f'panel-{panel:02d}.wkt'
+    report = read_json(folder/'report.json')
+    relative = f'panel-{panel:02d}.wkt'
     source = projects.local_file(folder,relative)
     if relative not in report['artifacts'] or file_digest(source)!=report['artifacts'][relative]:
         raise InputError('Géométrie du panneau absente ou modifiée')
-    g = wkt.loads(source.read_text()); s = revision['settings']; height = s['panel_height_mm']
+    g = wkt.loads(source.read_text())
+    s = revision['settings']
+    height = s['panel_height_mm']
     if g.is_empty or not g.is_valid or g.geom_type not in ('Polygon','MultiPolygon'):
         raise InputError('Géométrie 3D invalide')
     polygons = [g] if g.geom_type=='Polygon' else list(g.geoms)
