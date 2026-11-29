@@ -50,7 +50,26 @@ Document de passation (initialement préparé pour Astra, repris par Claude Opus
 - Essais raster versionnés (PNG ChatGPT d’origine, rapports, comparatif ChatGPT / ComfyUI) ; supprimés car dépassés : `bambou-attaches-locales/` (pont de 3 mm hors spécification, remplacé par `bambou-feuilles-longues/`), `reprise-retouches-2026-11-25/` (remplacé par `retouches-finales-2026-11-25/`) et `uv.lock` (environnement 3.13 abandonné). Champs bruts `.npz` ignorés.
 - B4 et B5 faits (voir ci-dessous) : profil atelier schéma 6, traverses sur la planche cotée.
 
-## 2. Ce qu’il reste à faire pour Opus
+## 2. Livraison des lots A à D
+
+Mise à jour du 29 novembre 2026. Les critères et les descriptions d’origine sont conservés ci-dessous.
+
+| Lot | Livraison |
+| --- | --- |
+| A3 | Les 21 derniers modules de `src/oxypanel` exclus de Ruff sont contrôlés. Trois commits de sept modules ramènent le compteur de 133 à 112. Les exclusions restantes concernent les scripts et les tests. |
+| C3 | Dans l’application native, la fiche d’un motif et les paramètres d’un projet catalogue ouvrent son modèle réduit de référence. Un projet personnel donne accès aux poses CalculiX couchée et dressée. |
+| D1 | Les deux panneaux latéraux se replient indépendamment. Les six pastilles du verdict filtrent les détails. La vue 3D regroupe hypothèses, conventions et méthode de lecture. |
+| D2 | Les deux extrémités du pont s’aimantent au contour analysé. Sa largeur est visible pendant le tracé. Les zones de métal réservé se dessinent dans les deux sens et restent modifiables en millimètres. |
+| D3 | Le dépôt SVG, DXF ou PNG reprend le parcours d’import. L’assistant accepte le SVG ou l’image du presse-papiers. Depuis la bibliothèque ou un projet, le comparateur affiche les deux panneaux, la masse, l’occultation, la flèche estimée au vent et les constats laser. Chaque panneau conserve ses hypothèses d’appui. |
+| D4 | La scène impérative est dans `view3d/sceneController.ts`. L’assistant est découpé en trois composants d’étape. Le comparateur utilise les contrôles partagés. La barre d’état suit les événements de maillage, de solveur et de lecture des champs, avec la durée écoulée. |
+
+Vérifications du 29 novembre. Ruff passe sur le moteur. La suite Python rapide compte 2 307 réussites et un test ignoré. Les 22 tests ciblés de comparaison, de calcul interactif et de réutilisation passent également, dont le nouveau cas de comparaison géométrique. Rust passe 30/30. Formatage, contrats de services, types, lint, compilation et budget frontal passent. Le JavaScript livré pèse 1 984,6 Kio pour un plafond de 1 990 Kio.
+
+Dans la campagne frontale sous charge, le test du poids propre sans WebGL a atteint son délai de 180 secondes et la triangulation de 6 669 trous a dépassé son plafond de 500 ms. Les deux contrôles ont réussi isolément, en 36 secondes et 337 ms respectivement.
+
+Un calcul CalculiX réel a émis les phases Maillage, Solveur et Champs dans cet ordre. Les parcours d’interface ont été exercés dans Chromium sans fenêtre avec un pont Tauri de test. Le binaire macOS de développement et son reçu ont été construits et vérifiés. Depuis la racine du dépôt, `bash scripts/start-desktop.sh` lance cette version avec le worker Python du projet.
+
+
 
 ```mermaid
 flowchart LR
@@ -83,7 +102,7 @@ flowchart LR
 
 ### Lot B — Finitions métier & planche cotée · 2–3 h
 
-*(B1, B2 et B3 sont terminés ; il reste B4 et le report graphique des traverses sur la planche cotée.)*
+*B1 à B5 sont terminés.*
 
 #### B4 — Ouvrir un chemin de confirmation complet dans `verdict.py` · **fait le 28 novembre (Opus)**
 - Décision de Jérôme : tout rendre confirmable. Schéma 6 du profil atelier : rubriques **Ponts longs** (largeur minimale au-delà d’une longueur, jamais sous le pont minimal en vigueur) et **Ajour global maximal** (%), et mesure de la rubrique **Manutention** (kg par personne). Chacune ne se confirme qu’avec sa mesure.
@@ -105,7 +124,7 @@ flowchart LR
 
 ### Lot C — Stabilité (flambement) et aperçu poids propre natif · 4–6 h
 
-*(C1 et C2 sont terminés. Prochain jalon : C3.)*
+*C1 à C3 sont terminés.*
 
 #### C2 — Exposer l’étude de flambement (`mechanical-stability`) dans l’UI native · **fait le 28 novembre**
 - **Livré.** Depuis Mécanique, une plaque dressée encastrée en pied sous son seul poids propre peut être étudiée à partir du calcul linéaire équilibré sélectionné. Résultats affiche les trois facteurs critiques et permet de sélectionner et tourner chaque déformée normale. Les formes sont normalisées, sur un maillage unique.
