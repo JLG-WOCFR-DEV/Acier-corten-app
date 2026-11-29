@@ -1,9 +1,8 @@
-import { observeCanvasSize } from './view3d/observeCanvasSize';
+import { mountPlateScene, framedBounds } from './view3d/sceneController';
 import { errorMessage } from './actionableError';
 import { preferencesStorage } from './services/preferencesStore';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { isNativeDesktop as isTauri, reportViewerDiagnostic } from './services/desktopService';
 import {
   type ViewData,
@@ -14,23 +13,16 @@ import {
   ratioGradient,
 } from './plateGeometry';
 import { buildSolidBuffers } from './solidBuilder';
-import { createFieldMaterial, fieldSettings } from './view3d/fieldMaterial';
+import { fieldSettings } from './view3d/fieldMaterial';
 import {
   type Axis,
   clipSpecification,
-  createProbeGesture,
   deformedBounds,
-  firstVisibleHit,
-  formatProbe,
-  formatSurface,
   numericalLabel,
   parseViewPreference,
-  probeFromVertices,
   serializeViewPreference,
-  viewPose,
 } from './inspection';
 import { recordDebug } from './debugLog';
-import { WEBGL_LOST, WEBGL_UNAVAILABLE } from './sessionState';
 const AssessmentCard = lazy(() => import('./ModelAssessment'));
 import { supportNames } from './loadOverlay';
 import { amplificationCaption, fieldNotice, resolvedSceneTheme, sceneChrome } from './view3dChrome';
@@ -45,12 +37,12 @@ import {
   serializeAppearance,
   type MaterialAppearance,
 } from './materialAppearance';
-import { createMetalMaterials, createStudioEnvironment, physicalUVs } from './metalRendering';
+import { createMetalMaterials, physicalUVs } from './metalRendering';
 import './view3d.css';
 const AppearancePanel = lazy(() =>
   import('./view3d/AppearancePanel').then((module) => ({ default: module.AppearancePanel })),
 );
-import { createPresentation, gardenBounds } from './view3d/presentation';
+import { createPresentation } from './view3d/presentation';
 import {
   parseSun,
   serializeSun,
@@ -113,10 +105,6 @@ const storedView = () => {
     return parseViewPreference(null);
   }
 };
-
-/** What the camera frames: the plate, plus the posts and figure of the garden scene. */
-const framedBounds = (current: { data: ViewData; scale: number; garden?: boolean }) =>
-  gardenBounds(deformedBounds(current.data, current.scale), current.data, !!current.garden);
 
 const storedSun = () => {
   try {
@@ -245,352 +233,26 @@ export default function Plate3D({
     setHover('');
     gfx.current?.cancelProbeGesture?.();
   }, [data, clip, clipAxis, scale]);
-  useEffect(() => {
-    const el = host.current!;
-    setFailure('');
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    } catch {
-      setFailure(WEBGL_UNAVAILABLE);
-      onWebglUnavailable?.();
-      recordDebug('error', WEBGL_UNAVAILABLE);
-      if (isTauri()) void reportViewerDiagnostic({ status: 'webgl_unavailable' });
-      return;
-    }
-    try {
-      const gl = renderer.getContext();
-      const info = gl.getExtension('WEBGL_debug_renderer_info');
-      const gpu = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : 'WebGL 2';
-      recordDebug('graphics', `Rendu ${gpu}`);
-    } catch {
-      recordDebug('graphics', 'Rendu WebGL 2');
-    }
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    // Neutral keeps the hues of the photographed finishes; ACES pushed rust towards pink.
-    renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = 1;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
-    renderer.localClippingEnabled = true;
-    const chromeNow = () => sceneChrome(resolvedSceneTheme(document.documentElement.className));
-    renderer.setClearColor(chromeNow().clear);
-    el.appendChild(renderer.domElement);
-    renderer.domElement.setAttribute(
-      'aria-label',
-      'Tôle en 3D : glisser pour tourner, molette pour zoomer, clic pour sonder',
-    );
-    renderer.domElement.tabIndex = 0;
-    const scene = new THREE.Scene(),
-      viewCamera = new THREE.PerspectiveCamera(36, 1, 0.01, 100000),
-      ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100000);
-    const controls = new OrbitControls(viewCamera, renderer.domElement);
-    controls.enableDamping = false;
-    const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e6);
-    const materials = createMetalMaterials(
-      appearanceRef.current,
-      clipPlane,
-      renderer.capabilities.getMaxAnisotropy(),
-      undefined,
-      () => gfx.current?.render?.(),
-    );
-    const metal = materials.face,
-      edgeMetal = materials.edge;
-    const disposeEnvironment = createStudioEnvironment(renderer, scene, () => gfx.current?.render?.());
-    const stressField = createFieldMaterial(clipPlane),
-      mapMaterial = stressField.material;
-    const referenceMaterial = new THREE.MeshBasicMaterial({
-      color: '#6e6256',
-      transparent: true,
-      opacity: 0.28,
-      side: THREE.DoubleSide,
-      clippingPlanes: [clipPlane],
-      depthWrite: false,
-    });
-    const hemi = new THREE.HemisphereLight('#ffffff', '#77736c', 0.6);
-    hemi.userData.role = 'hemisphere';
-    scene.add(hemi);
-    const light = new THREE.DirectionalLight('#ffffff', 2.2);
-    light.castShadow = true;
-    light.shadow.mapSize.set(1024, 1024);
-    light.shadow.bias = -0.00005;
-    scene.add(light);
-    scene.add(light.target);
-    const state: any = {
-      renderer,
-      scene,
-      camera: viewCamera,
-      ortho,
-      controls,
-      metal,
-      edgeMetal,
-      materials,
-      appearanceKey: serializeAppearance(appearanceRef.current),
-      mapMaterial,
-      stressField,
-      referenceMaterial,
-      clipPlane,
-      bucket: [],
-      colored: undefined,
-      framed: false,
-      active: viewCamera,
-      userAimed: false,
-      lastPreset: preference.current.view,
-    };
-    let renderFrame = 0;
-    const draw = () => {
-      renderFrame = 0;
-      if (state.unavailable) return;
-      renderer.render(scene, state.active);
-      state.afterRender?.();
-      state.afterRender = undefined;
-    };
-    state.render = () => {
-      if (!state.unavailable && !renderFrame) renderFrame = requestAnimationFrame(draw);
-    };
-    gfx.current = state;
-    function publish() {
-      if (state.unavailable || applying.current || !cameraSink.current) return;
-      const cam = state.active;
-      cameraSink.current({
-        position: [cam.position.x, cam.position.y, cam.position.z],
-        target: [controls.target.x, controls.target.y, controls.target.z],
-        up: [cam.up.x, cam.up.y, cam.up.z],
-      });
-    }
-    function fitOrtho() {
-      const aspect = Math.max(0.25, el.clientWidth / Math.max(1, el.clientHeight)),
-        distance = Math.max(1, ortho.position.distanceTo(controls.target)),
-        half = distance * 0.42;
-      ortho.left = -half * aspect;
-      ortho.right = half * aspect;
-      ortho.top = half;
-      ortho.bottom = -half;
-      ortho.updateProjectionMatrix();
-    }
-    state.fitOrtho = fitOrtho;
-    function preset(view: string) {
-      const current = latest.current,
-        aspect = Math.max(0.25, el.clientWidth / Math.max(1, el.clientHeight));
-      const pose = viewPose(view, framedBounds(current), aspect);
-      const cam = state.active;
-      applying.current = true;
-      cam.up.set(...pose.up);
-      cam.position.set(...pose.position);
-      controls.target.set(...pose.target);
-      state.lastPreset = pose.view;
-      aimSink.current(pose.view);
-      state.userAimed = false;
-      if (cam === ortho) fitOrtho();
-      controls.update();
-      applying.current = false;
-      state.render();
-      publish();
-      try {
-        preferencesStorage.setItem(
-          'oxypanel.view3d',
-          serializeViewPreference({ projection: projectionRef.current, view: pose.view }),
-        );
-      } catch {
-        /* navigation privée */
-      }
-    }
-    actions.current = {
-      camera: preset,
-      zoom: (factor) => {
-        const cam = state.active;
-        cam.position.sub(controls.target).multiplyScalar(factor).add(controls.target);
-        if (cam === ortho) fitOrtho();
-        controls.update();
-        state.render();
-        publish();
-      },
-    };
-    state.preset = preset;
-    state.paintGrid = (span: number, floorZ: number) => {
-      if (state.grid) {
-        state.scene.remove(state.grid);
-        state.grid.geometry?.dispose();
-        const materials = Array.isArray(state.grid.material) ? state.grid.material : [state.grid.material];
-        for (const material of materials) material?.dispose();
-      }
-      const color = chromeNow().grid;
-      const grid = new THREE.GridHelper(Math.max(span * 1.6, 1), 8, color, color);
-      grid.rotation.x = Math.PI / 2;
-      grid.position.z = floorZ - Math.max(span * 0.03, 0.2);
-      grid.userData.role = 'grid';
-      state.scene.add(grid);
-      state.grid = grid;
-      state.gridSpan = span;
-      state.gridZ = floorZ;
-      grid.visible = latest.current.data.kind === 'result' && latest.current.field !== 'metal';
-    };
-    controls.addEventListener('start', () => {
-      state.userAimed = true;
-    });
-    controls.addEventListener('change', () => {
-      state.render();
-      publish();
-    });
-    const stopSizing = observeCanvasSize(el, (w, h, ratio) => {
-      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
-      renderer.setSize(w, h, false);
-      viewCamera.aspect = w / h;
-      viewCamera.updateProjectionMatrix();
-      if (state.active === ortho) fitOrtho();
-      cancelAnimationFrame(renderFrame);
-      draw();
-    });
-    const ray = new THREE.Raycaster(),
-      mouse = new THREE.Vector2();
-    const gesture = createProbeGesture((x, y) => {
-      const finding = pickFinding(x, y);
-      if (finding) latest.current.onSelectFinding?.(finding);
-      else setProbe(sample(x, y));
-    });
-    state.cancelProbeGesture = gesture.cancel;
-    let hoverFrame = 0;
-    function point(event: PointerEvent) {
-      gesture.move(event);
-      if (event.buttons) return;
-      const clientX = event.clientX,
-        clientY = event.clientY;
-      cancelAnimationFrame(hoverFrame);
-      hoverFrame = requestAnimationFrame(() => setHover(sample(clientX, clientY)));
-    }
-    function pickFinding(clientX: number, clientY: number) {
-      const rect = renderer.domElement.getBoundingClientRect();
-      if (!state.findings || !latest.current.onSelectFinding || !rect.width || !rect.height) return undefined;
-      mouse.set(((clientX - rect.left) / rect.width) * 2 - 1, (-(clientY - rect.top) / rect.height) * 2 + 1);
-      ray.setFromCamera(mouse, state.active);
-      return ray.intersectObjects(state.findings.children, false)[0]?.object.userData.finding;
-    }
-    function sample(clientX: number, clientY: number) {
-      const current = latest.current,
-        colored = state.colored;
-      const rect = renderer.domElement.getBoundingClientRect();
-      const absent = 'Aucune face de métal visible à cet endroit.';
-      if (
-        !rect.width ||
-        !rect.height ||
-        clientX < rect.left ||
-        clientX > rect.right ||
-        clientY < rect.top ||
-        clientY > rect.bottom
-      )
-        return absent;
-      mouse.set(((clientX - rect.left) / rect.width) * 2 - 1, (-(clientY - rect.top) / rect.height) * 2 + 1);
-      ray.setFromCamera(mouse, state.active);
-      const meshes = state.bucket.filter(
-        (object: THREE.Object3D) =>
-          object instanceof THREE.Mesh &&
-          (object.userData.role === 'face' || object.userData.role === 'wall' || object.userData.role === 'solid'),
-      );
-      const spec = {
-        normal: [state.clipPlane.normal.x, state.clipPlane.normal.y, state.clipPlane.normal.z] as [
-          number,
-          number,
-          number,
-        ],
-        constant: state.clipPlane.constant,
-      };
-      const hit = firstVisibleHit(ray.intersectObjects(meshes, false), spec) as
-        THREE.Intersection<THREE.Mesh> | undefined;
-      if (!hit?.face || !hit.object.userData.role) return absent;
-      if (hit.object.userData.role !== 'face' || !colored)
-        return formatSurface(hit.object.userData.role === 'wall' ? 'wall' : 'geometry');
-      const geometry = colored.geometry,
-        face = hit.face;
-      // The amplified corners, as drawn and as hit: the displacement is a morph target.
-      const a = colored.getVertexPosition(face.a, new THREE.Vector3()),
-        b = colored.getVertexPosition(face.b, new THREE.Vector3()),
-        c = colored.getVertexPosition(face.c, new THREE.Vector3()),
-        weights = new THREE.Vector3();
-      THREE.Triangle.getBarycoord(hit.point, a, b, c, weights);
-      const nodes = geometry.getAttribute('node');
-      const reading = probeFromVertices(
-        current.data,
-        geometry.getAttribute('element').getX(face.a),
-        geometry.getAttribute('faceSign').getX(face.a) > 0 ? 1 : -1,
-        [weights.x, weights.y, weights.z],
-        [nodes.getX(face.a), nodes.getX(face.b), nodes.getX(face.c)],
-      );
-      return formatProbe(reading);
-    }
-    function press(event: PointerEvent) {
-      cancelAnimationFrame(hoverFrame);
-      gesture.press(event);
-    }
-    function keep(event: PointerEvent) {
-      cancelAnimationFrame(hoverFrame);
-      gesture.release(event);
-    }
-    function cancel() {
-      cancelAnimationFrame(hoverFrame);
-      gesture.cancel();
-      setHover('');
-    }
-    let closing = false;
-    const leave = () => {
-        cancelAnimationFrame(hoverFrame);
-        setHover('');
-      },
-      lost = (event: Event) => {
-        if (closing) return;
-        state.unavailable = true;
-        actions.current = undefined;
-        cancel();
-        setProbe('');
-        event.preventDefault();
-        setFailure(WEBGL_LOST);
-        recordDebug('error', WEBGL_LOST);
-      };
-    renderer.domElement.addEventListener('pointerdown', press);
-    renderer.domElement.addEventListener('pointermove', point);
-    renderer.domElement.addEventListener('pointerleave', leave);
-    renderer.domElement.addEventListener('pointerup', keep);
-    renderer.domElement.addEventListener('webglcontextlost', lost);
-    renderer.domElement.addEventListener('pointercancel', cancel);
-    return () => {
-      closing = true;
-      cancelAnimationFrame(hoverFrame);
-      cancelAnimationFrame(renderFrame);
-      state.unavailable = true;
-      stopSizing();
-      controls.dispose();
-      actions.current = undefined;
-      gfx.current = null;
-      renderer.domElement.removeEventListener('pointerdown', press);
-      renderer.domElement.removeEventListener('pointermove', point);
-      renderer.domElement.removeEventListener('pointerleave', leave);
-      renderer.domElement.removeEventListener('pointerup', keep);
-      renderer.domElement.removeEventListener('webglcontextlost', lost);
-      renderer.domElement.removeEventListener('pointercancel', cancel);
-      for (const object of state.bucket)
-        object.traverse((mesh: any) => {
-          mesh.geometry?.dispose();
-          const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-          for (const material of materials)
-            if (material && ![state.metal, state.edgeMetal, mapMaterial, referenceMaterial].includes(material))
-              material.dispose();
-        });
-      if (state.grid) {
-        state.grid.geometry?.dispose();
-        const materials = Array.isArray(state.grid.material) ? state.grid.material : [state.grid.material];
-        for (const material of materials) material?.dispose();
-      }
-      if (state.findings) state.disposeFindings?.(state.findings);
-      state.presentation?.dispose();
-      state.materials.dispose();
-      disposeEnvironment();
-      light.dispose();
-      mapMaterial.dispose();
-      referenceMaterial.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
-      renderer.domElement.remove();
-    };
-  }, []);
+  useEffect(
+    () =>
+      mountPlateScene({
+        host,
+        gfx,
+        latest,
+        actions,
+        applying,
+        cameraSink,
+        aimSink,
+        preference,
+        projectionRef,
+        appearanceRef,
+        onWebglUnavailable,
+        setFailure,
+        setHover,
+        setProbe,
+      }),
+    [],
+  );
   useEffect(() => {
     const apply = () => {
       const state = gfx.current;
@@ -1103,16 +765,119 @@ export default function Plate3D({
     >
       {captureError && <p role="alert">{captureError}</p>}
       <View3DStats data={data} />
+      <details className="view3d-scope">
+        <summary>Hypothèses &amp; portée</summary>{' '}
+        {data.model_assessment && (
+          <Suspense fallback={null}>
+            <AssessmentCard value={data.model_assessment} compact />
+          </Suspense>
+        )}
+        <p className="view3d-note" role="status" data-field-notice="f09">
+          {fieldNotice(data.kind, shownField)}
+        </p>
+        {data.kind === 'result' && !textured ? (
+          <>
+            {' '}
+            <p className="view3d-note">
+              {data.solver === 'ritz-von-karman-j2'
+                ? 'Modèle réduit von Kármán · J2'
+                : data.solver === 'aster'
+                  ? 'Code_Aster'
+                  : 'CalculiX'}{' '}
+              ·{' '}
+              {data.study_level ? `Niveau ${data.study_level} · convergence` : 'Calcul isolé · contrôles élémentaires'}{' '}
+              : {numericalLabel(data.numerical_status)}. Déplacement maximal calculé : {fmt(data.max_displacement_mm)}{' '}
+              mm. Vue interpolée sur les sommets, sans rotation des normales de coque.
+            </p>
+            <p className="view3d-note">
+              {data.peak_normal &&
+                (Math.abs(data.peak_normal.signed_mm) < 0.0005 ? (
+                  'Flèche normale inférieure à 0,0005 mm. '
+                ) : (
+                  <>
+                    Flèche normale extrême : {fmt(data.peak_normal.signed_mm)} mm à la position [
+                    {data.peak_normal.position_mm.map(fmt).join(' ; ')}] mm (repère mécanique).{' '}
+                  </>
+                ))}
+              Poids propre appliqué dans ce calcul [X, Y, Z] : [{data.self_weight_force_N?.map(fmt).join(' ; ')}] N. Le
+              poids de référence affiché ne rajoute aucune charge au calcul.
+            </p>
+            <p className="view3d-note">
+              Les couleurs indiquent des valeurs calculées, sans verdict de résistance. Les pics dépendent du maillage
+              et des singularités ; qualification physique non évaluée.
+            </p>
+          </>
+        ) : textured ? (
+          <p className="view3d-note">
+            Le mode Debug mécanique affiche les charges, les contraintes et la déformée calculée.
+          </p>
+        ) : (
+          <p className="view3d-note">
+            Tôle extrudée à son épaisseur réelle, évidements conservés. Lancez un calcul mécanique puis sélectionnez-le
+            pour afficher les contraintes. Masse du métal seul, sans cadre ni fixations.
+          </p>
+        )}
+        {data.kind === 'result' && !textured && data.load_context?.status === 'available' && (
+          <section>
+            <h4>Valeurs et conventions</h4>
+            <p>
+              {supportNames[data.load_context.support]}.{' '}
+              {data.load_context.anchors.length > 0 && 'Points bleus : blocages supplémentaires dans le plan.'}
+            </p>
+            {data.load_context.anchors.map((a, i) => (
+              <p key={i}>
+                Blocage [{a.position_mm.map(fmt).join(' ; ')}] mm :{' '}
+                {a.dofs.map((d) => ['Ux', 'Uy', 'Uz', 'Rx', 'Ry', 'Rz'][d - 1]).join(', ')}.
+              </p>
+            ))}
+            <p>
+              Pression signée : {fmt(data.load_context.pressure_MPa)} MPa selon +Z, sur le métal restant. Résultante : [
+              {data.load_context.pressure_force_N.map(fmt).join(' ; ')}] N.
+            </p>
+            <p>
+              Poids propre appliqué : [{data.load_context.gravity_force_N.map(fmt).join(' ; ')}] N.{' '}
+              {data.load_context.gravity_force_N.every((v) => v === 0)
+                ? 'Aucune gravité appliquée.'
+                : 'Flèche noire : résultante distribuée, pas une force ponctuelle.'}
+            </p>
+            <p>
+              Symboles dans la référence non déformée, non coupés par le plan de lecture. Longueurs schématiques, sans
+              échelle de force. Ils ne suivent pas l’amplification de la déformée.
+            </p>
+          </section>
+        )}
+        {data.kind === 'result' && !textured && field !== 'yield' && field !== 'metal' && (
+          <section>
+            <h4>Méthode et échelle</h4>
+            <p>
+              {deflection
+                ? (deflectionMaximum == null
+                    ? 'Échelle locale en millimètres réels.'
+                    : 'Échelle commune aux deux motifs, en millimètres réels.') +
+                  ' Les couleurs sont interpolées à partir des déplacements normaux aux sommets.'
+                : colorMaximum == null
+                  ? 'Échelle locale de cette variante.'
+                  : `Échelle commune. Maximum calculé de cette variante : ${fmt(physicalMax)} MPa.`}{' '}
+              {!deflection && data.stress?.display_method} Les chants restent en couleur métal.
+            </p>
+          </section>
+        )}
+        {data.kind === 'result' && !textured && field === 'yield' && yieldAllowed && (
+          <section>
+            <h4>Méthode et échelle</h4>
+            <p>
+              Échelle fixe de 0 à 2, saturée au-delà ; maximum : {fmt(data.model_assessment?.yield.ratio ?? undefined)}.
+              Cette carte ne prédit pas des zones plastifiées. {data.stress?.display_method}
+            </p>
+          </section>
+        )}
+      </details>
+
       {showContextWarning && (!data.current || unsaved) && (
         <p className="view3d-warning">
           Version enregistrée antérieure aux réglages actuels. La forme, la masse et les contraintes affichées
           appartiennent à cette version.
         </p>
-      )}
-      {data.model_assessment && (
-        <Suspense fallback={null}>
-          <AssessmentCard value={data.model_assessment} compact />
-        </Suspense>
       )}
       <div className="view3d-controls">
         {switchable && (
@@ -1225,33 +990,6 @@ export default function Plate3D({
                 Appuis et charges
               </label>
               <span>Bleu : appuis · violet : pression · noir : poids propre</span>
-              <details>
-                <summary>Valeurs et conventions</summary>
-                <p>
-                  {supportNames[data.load_context.support]}.{' '}
-                  {data.load_context.anchors.length > 0 && 'Points bleus : blocages supplémentaires dans le plan.'}
-                </p>
-                {data.load_context.anchors.map((a, i) => (
-                  <p key={i}>
-                    Blocage [{a.position_mm.map(fmt).join(' ; ')}] mm :{' '}
-                    {a.dofs.map((d) => ['Ux', 'Uy', 'Uz', 'Rx', 'Ry', 'Rz'][d - 1]).join(', ')}.
-                  </p>
-                ))}
-                <p>
-                  Pression signée : {fmt(data.load_context.pressure_MPa)} MPa selon +Z, sur le métal restant. Résultante
-                  : [{data.load_context.pressure_force_N.map(fmt).join(' ; ')}] N.
-                </p>
-                <p>
-                  Poids propre appliqué : [{data.load_context.gravity_force_N.map(fmt).join(' ; ')}] N.{' '}
-                  {data.load_context.gravity_force_N.every((v) => v === 0)
-                    ? 'Aucune gravité appliquée.'
-                    : 'Flèche noire : résultante distribuée, pas une force ponctuelle.'}
-                </p>
-                <p>
-                  Symboles dans la référence non déformée, non coupés par le plan de lecture. Longueurs schématiques,
-                  sans échelle de force. Ils ne suivent pas l’amplification de la déformée.
-                </p>
-              </details>
             </>
           ) : (
             <span>
@@ -1283,9 +1021,6 @@ export default function Plate3D({
           {(unsaved || !data.current) && <span>Enregistrez et analysez le panneau pour préparer son pli.</span>}
         </div>
       )}
-      <p className="view3d-note" role="status" data-field-notice="f09">
-        {fieldNotice(data.kind, shownField)}
-      </p>
       <div className="view3d-stage">
         <div ref={host} className="view3d-canvas" />
         {failure && (
@@ -1350,20 +1085,6 @@ export default function Plate3D({
                 <span>{fmt(shownMax / 2)}</span>
                 <span>{fmt(shownMax)}</span>
               </div>
-              <details>
-                <summary>Méthode et échelle</summary>
-                <p>
-                  {deflection
-                    ? (deflectionMaximum == null
-                        ? 'Échelle locale en millimètres réels.'
-                        : 'Échelle commune aux deux motifs, en millimètres réels.') +
-                      ' Les couleurs sont interpolées à partir des déplacements normaux aux sommets.'
-                    : colorMaximum == null
-                      ? 'Échelle locale de cette variante.'
-                      : `Échelle commune. Maximum calculé de cette variante : ${fmt(physicalMax)} MPa.`}{' '}
-                  {!deflection && data.stress?.display_method} Les chants restent en couleur métal.
-                </p>
-              </details>
             </div>
           )}
           {field === 'yield' && yieldAllowed && (
@@ -1375,14 +1096,6 @@ export default function Plate3D({
                 <span>1 · limite atteinte</span>
                 <span>≥ 2</span>
               </div>
-              <details>
-                <summary>Méthode et échelle</summary>
-                <p>
-                  Échelle fixe de 0 à 2, saturée au-delà ; maximum :{' '}
-                  {fmt(data.model_assessment?.yield.ratio ?? undefined)}. Cette carte ne prédit pas des zones
-                  plastifiées. {data.stress?.display_method}
-                </p>
-              </details>
             </div>
           )}
           <details className="view3d-advanced">
@@ -1440,46 +1153,9 @@ export default function Plate3D({
                 Capture annotée
               </button>
             </div>
-            <p className="view3d-note">
-              {data.solver === 'ritz-von-karman-j2'
-                ? 'Modèle réduit von Kármán · J2'
-                : data.solver === 'aster'
-                  ? 'Code_Aster'
-                  : 'CalculiX'}{' '}
-              ·{' '}
-              {data.study_level ? `Niveau ${data.study_level} · convergence` : 'Calcul isolé · contrôles élémentaires'}{' '}
-              : {numericalLabel(data.numerical_status)}. Déplacement maximal calculé : {fmt(data.max_displacement_mm)}{' '}
-              mm. Vue interpolée sur les sommets, sans rotation des normales de coque.
-            </p>
-            <p className="view3d-note">
-              {data.peak_normal &&
-                (Math.abs(data.peak_normal.signed_mm) < 0.0005 ? (
-                  'Flèche normale inférieure à 0,0005 mm. '
-                ) : (
-                  <>
-                    Flèche normale extrême : {fmt(data.peak_normal.signed_mm)} mm à la position [
-                    {data.peak_normal.position_mm.map(fmt).join(' ; ')}] mm (repère mécanique).{' '}
-                  </>
-                ))}
-              Poids propre appliqué dans ce calcul [X, Y, Z] : [{data.self_weight_force_N?.map(fmt).join(' ; ')}] N. Le
-              poids de référence affiché ne rajoute aucune charge au calcul.
-            </p>
-            <p className="view3d-note">
-              Les couleurs indiquent des valeurs calculées, sans verdict de résistance. Les pics dépendent du maillage
-              et des singularités ; qualification physique non évaluée.
-            </p>
           </details>
         </>
-      ) : textured ? (
-        <p className="view3d-note">
-          Le mode Debug mécanique affiche les charges, les contraintes et la déformée calculée.
-        </p>
-      ) : (
-        <p className="view3d-note">
-          Tôle extrudée à son épaisseur réelle, évidements conservés. Lancez un calcul mécanique puis sélectionnez-le
-          pour afficher les contraintes. Masse du métal seul, sans cadre ni fixations.
-        </p>
-      )}
+      ) : null}
       {bendingOpen && (
         <Suspense fallback={<p role="status">Chargement du pliage atelier…</p>}>
           <WorkshopBending
