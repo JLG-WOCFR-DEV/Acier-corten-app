@@ -88,10 +88,14 @@ def export_package(root, destination, expected_revision, quantity=1, quantities=
         if not isinstance(destination,str) or not destination.strip():
             raise InputError('Destination ZIP requise.')
         target=Path(destination).expanduser().resolve()
-        if target.suffix.lower()!='.zip':raise InputError('L’archive doit porter l’extension .zip.')
-        if target.is_relative_to(root.resolve()):raise InputError('Exportez le dossier atelier hors du projet.')
-        if target.exists():raise InputError('Destination déjà présente ; aucun fichier remplacé.')
-        if not target.parent.is_dir():raise InputError('Le dossier de destination doit exister.')
+        if target.suffix.lower()!='.zip':
+            raise InputError('L’archive doit porter l’extension .zip.')
+        if target.is_relative_to(root.resolve()):
+            raise InputError('Exportez le dossier atelier hors du projet.')
+        if target.exists():
+            raise InputError('Destination déjà présente ; aucun fichier remplacé.')
+        if not target.parent.is_dir():
+            raise InputError('Le dossier de destination doit exister.')
         temporary=None
         try:
             files={}
@@ -106,17 +110,20 @@ def export_package(root, destination, expected_revision, quantity=1, quantities=
                 for name,expected in report['artifacts'].items():
                     # active() already validates relative paths; recheck bytes copied into the archive.
                     value=(folder/name).read_bytes()
-                    if hashlib.sha256(value).hexdigest()!=expected:raise InputError('Fichier géométrique modifié pendant l’export.')
+                    if hashlib.sha256(value).hexdigest()!=expected:
+                        raise InputError('Fichier géométrique modifié pendant l’export.')
                     files['geometry/'+name]=value
                 value=(folder/'report.json').read_bytes()
-                if hashlib.sha256(value).hexdigest()!=revision['report_sha256']:raise InputError('Rapport modifié pendant l’export.')
+                if hashlib.sha256(value).hexdigest()!=revision['report_sha256']:
+                    raise InputError('Rapport modifié pendant l’export.')
                 files['geometry/report.json']=value
                 from .report import write_html
                 write_html(work/'report.html',report,[files[f'geometry/panel-{p["index"]:02d}.svg'].decode() for p in report['panels']])
                 files['geometry/report.html']=(work/'report.html').read_bytes()
             if brief:
                 value=(root/'cutting-brief.json').read_bytes()
-                if hashlib.sha256(value).hexdigest()!=report['cutting_brief']['sha256']:raise InputError('Brief modifié pendant l’export.')
+                if hashlib.sha256(value).hexdigest()!=report['cutting_brief']['sha256']:
+                    raise InputError('Brief modifié pendant l’export.')
                 files['cutting-brief.json']=value
             files['workshop-profile.json']=encoded(profile)
             settings=project['settings']
@@ -131,16 +138,20 @@ def export_package(root, destination, expected_revision, quantity=1, quantities=
                       'revision':revision['id'],'project_name':project['name'],
                       'supplier':supplier,'material':material,'quantity_per_panel':quantity,
                       'panels':panels,'rereads':rereads,'workshop_status':profile['status']}
-            if quantities is not None:manifest['quantities_by_panel']=quantities
+            if quantities is not None:
+                manifest['quantities_by_panel']=quantities
             files['index.html']=index_html(manifest).encode()
             manifest['files']={name:{'sha256':hashlib.sha256(value).hexdigest(),'bytes':len(value)} for name,value in files.items()}
             with tempfile.NamedTemporaryFile(prefix='.acier-atelier-',suffix='.zip',dir=target.parent,delete=False) as stream:
                 temporary=Path(stream.name)
                 with zipfile.ZipFile(stream,'w',compression=zipfile.ZIP_DEFLATED) as archive:
-                    for name,value in files.items():archive.writestr(name,value)
+                    for name,value in files.items():
+                        archive.writestr(name,value)
                     archive.writestr('manifest.json',encoded(manifest))
-                stream.flush();os.fsync(stream.fileno())
-            if encoded(inspect_package(temporary))!=encoded(manifest):raise InputError('Relecture de l’archive incohérente.')
+                stream.flush()
+                os.fsync(stream.fileno())
+            if encoded(inspect_package(temporary))!=encoded(manifest):
+                raise InputError('Relecture de l’archive incohérente.')
             os.link(temporary,target)
             return {'file':str(target),'revision':revision['id'],'sha256':file_digest(target),
                     'panels':len(panels),'quantity_per_panel':quantity,'archive_verified':True,
@@ -148,11 +159,13 @@ def export_package(root, destination, expected_revision, quantity=1, quantities=
         except OSError as error:
             raise InputError(f'Export atelier interrompu : {error}. Aucun fichier existant remplacé.') from error
         finally:
-            if temporary is not None:temporary.unlink(missing_ok=True)
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
 
 
 def index_html(manifest):
-    escape=lambda value:html.escape(str(value),quote=True)
+    def escape(value):
+        return html.escape(str(value),quote=True)
     rows=''.join(f'<tr><td>{p["panel"]}</td><td>{p["quantity"]}</td><td>{p["width_mm"]} × {p["height_mm"]}</td><td>{p["thickness_mm"]}</td><td>{len(p["findings"])}</td></tr>' for p in manifest['panels'])
     observations=''.join(f'<li>Panneau {p["panel"]} — {escape(f["code"])} : {escape(f["message"])}</li>' for p in manifest['panels'] for f in p['findings'])
     return f'''<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dossier atelier</title>

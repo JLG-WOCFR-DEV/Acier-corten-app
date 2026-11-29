@@ -97,14 +97,16 @@ def make_mesh(case, source, out):
         entry = {'directory':dest.name,'algorithm':algorithm,'return_code':result.returncode}
         if result.returncode:
             failure=mesh_process_failure(result.stdout+result.stderr, f'{dest.name}/process.log')
-            entry.update(status='failed',failure_diagnostic=failure);attempts.append(entry)
+            entry.update(status='failed',failure_diagnostic=failure)
+            attempts.append(entry)
             write_json(out/'mesh-attempts.json',attempts)
             # Missing library, resource limit, invalid geometry: not an algorithm issue.
             raise MechanicalFailure(failure)
         mesh = read_json(dest/'mesh.json')
         # The final quality file also includes time spent writing the large mesh.
         mesh['quality'] = read_json(dest/'quality.json')
-        entry['quality']=mesh['quality'];attempts.append(entry)
+        entry['quality']=mesh['quality']
+        attempts.append(entry)
         write_json(out/'mesh-attempts.json',attempts)
         if mesh['quality']['passed_basic_checks']:
             return mesh, dest
@@ -118,7 +120,8 @@ def run_case(case_path, solver, out, *, override=None):
     case = override or case
     case.validate_solver(solver)
     geometry = read_geometry(case, source)
-    out = Path(out).resolve();out.mkdir(parents=True,exist_ok=False)
+    out = Path(out).resolve()
+    out.mkdir(parents=True,exist_ok=False)
     started = time.perf_counter()
     record = {'schema_version':1,'kind':'MechanicalRun','created_utc':datetime.now(timezone.utc).isoformat(),
               'case':case.to_dict(),'solver':solver,'execution_status':'prepared','numerical_status':'not_evaluated',
@@ -148,7 +151,8 @@ def run_case(case_path, solver, out, *, override=None):
                 return record
     write_json(out/'run.json',record)
     try:
-        saved_source = out/('source'+source.suffix.lower());shutil.copyfile(source,saved_source)
+        saved_source = out/('source'+source.suffix.lower())
+        shutil.copyfile(source,saved_source)
         write_json(out/'case.json',replace(case,source=saved_source.name,source_sha256=file_digest(saved_source)).to_dict())
         (out/'geometry.wkt').write_text(geometry.wkt)
         write_svg(out/'geometry.svg',geometry,case.width_mm,case.height_mm)
@@ -157,7 +161,8 @@ def run_case(case_path, solver, out, *, override=None):
         if not record['dxf_roundtrip']['passed']:
             raise InputError('Relecture DXF non conforme')
         record['dxf_sha256']=file_digest(out/'geometry.dxf')
-        record['execution_status']='running';write_json(out/'run.json',record)
+        record['execution_status']='running'
+        write_json(out/'run.json',record)
         mark = time.perf_counter()
         if cached:
             mesh_dir = out / mesh_path.parent
@@ -172,8 +177,10 @@ def run_case(case_path, solver, out, *, override=None):
         if not cached:
             mesh, mesh_dir = make_mesh(case, out/'geometry.wkt', out)
         record['timings']['mesh_seconds']=time.perf_counter()-mark
-        record['mesh']=mesh['quality'];record['artifacts']['mesh']=str(mesh_dir.relative_to(out)/'mesh.json')
-        mark=time.perf_counter();load_meta=write_case_decks(case,mesh,out/'decks')
+        record['mesh']=mesh['quality']
+        record['artifacts']['mesh']=str(mesh_dir.relative_to(out)/'mesh.json')
+        mark=time.perf_counter()
+        load_meta=write_case_decks(case,mesh,out/'decks')
         # Independent geometry integral, including cutouts, after the single Y flip.
         theoretical_force = np.array(case.surface_traction())*geometry.area
         centroid = [geometry.centroid.x,case.height_mm-geometry.centroid.y,0]
@@ -183,18 +190,23 @@ def run_case(case_path, solver, out, *, override=None):
         record['theoretical_load']={'force_N':theoretical_force.tolist(),'moment_Nmm':theoretical_moment.tolist(),'origin_mm':[0,0,0],
                                     'pressure_convention':'traction uniforme sur le métal restant ; aucun coefficient automatique d’ajourage'}
         record['timings']['prepare_seconds']=time.perf_counter()-mark
-        run=execute(out/'decks',solver,case.resources);record['solver_execution']=run
-        record['execution_status']=run['execution_status'];record['timings']['solver_seconds']=run['wall_seconds_including_container']
+        run=execute(out/'decks',solver,case.resources)
+        record['solver_execution']=run
+        record['execution_status']=run['execution_status']
+        record['timings']['solver_seconds']=run['wall_seconds_including_container']
         if run['execution_status'] != 'completed':
             record['reason']=run.get('reason','Échec solveur')
             if run.get('failure_diagnostic'):
                 record['failure_diagnostic']=prefixed(run['failure_diagnostic'], f'decks/{solver}')
         else:
-            mark=time.perf_counter();summary,fields=normalize(case,mesh,out/'decks',solver)
+            mark=time.perf_counter()
+            summary,fields=normalize(case,mesh,out/'decks',solver)
             write_json(out/'fields.json',fields)
-            samples=sample_fields(mesh,fields,sample_positions(case,geometry));write_json(out/'samples.json',samples)
+            samples=sample_fields(mesh,fields,sample_positions(case,geometry))
+            write_json(out/'samples.json',samples)
             record['artifacts'].update(fields='fields.json',samples='samples.json')
-            record['results']=summary;record['numerical_status']=summary['numerical_status']
+            record['results']=summary
+            record['numerical_status']=summary['numerical_status']
             reference=check_analytical(navier_reference(case,geometry),samples)
             if reference:
                 record['analytical']=reference
@@ -208,16 +220,22 @@ def run_case(case_path, solver, out, *, override=None):
     except (InputError,OSError,ValueError,KeyError,IndexError) as exc:
         # A successful solver with invalid extraction is not a successful mechanical run.
         record.update(execution_status='failed',numerical_status='insufficient',reason=str(exc))
-        if isinstance(exc, MechanicalFailure):record['failure_diagnostic']=exc.diagnostic
+        if isinstance(exc, MechanicalFailure):
+            record['failure_diagnostic']=exc.diagnostic
     finally:
         record['timings']['total_seconds']=time.perf_counter()-started
-        write_json(out/'run.json',record);write_report(out,record,case.name);manifest(out)
+        write_json(out/'run.json',record)
+        write_report(out,record,case.name)
+        manifest(out)
     return record
 
 
 def run_study(case_path, solver, out, *, emit=None):
-    case,source=MechanicalCase.load(case_path);case.validate_solver(solver);geometry=read_geometry(case,source)
-    out=Path(out).resolve();out.mkdir(parents=True,exist_ok=False)
+    case,source=MechanicalCase.load(case_path)
+    case.validate_solver(solver)
+    geometry=read_geometry(case,source)
+    out=Path(out).resolve()
+    out.mkdir(parents=True,exist_ok=False)
     study={'schema_version':1,'kind':'MechanicalStudy','solver':solver,'physical_sha256':physical_digest(case,geometry),
            'case':case.to_dict(),'execution_status':'running','numerical_status':'not_evaluated','qualification_status':'not_evaluated',
            'tolerances':TOLERANCES,'runs':[],'convergence':[],'protocol':'max displacement and common-position field; three levels, at most four; fixed thresholds'}
@@ -236,16 +254,20 @@ def run_study(case_path, solver, out, *, emit=None):
             for key in ("reused_run_sha256", "reused_mesh_sha256"):
                 if key in run:
                     entry[key] = run[key]
-            if 'results' in run:entry['results']=run['results']
+            if 'results' in run:
+                entry['results']=run['results']
             study['runs'].append(entry)
             if run['execution_status'] != 'completed':
                 if run.get('failure_diagnostic'):
                     study['failure_diagnostic']=prefixed(run['failure_diagnostic'],directory)
-                study['execution_status']=run['execution_status'];study['reason']=run.get('reason','Calcul interrompu');break
+                study['execution_status']=run['execution_status']
+                study['reason']=run.get('reason','Calcul interrompu')
+                break
             samples=read_json(out/directory/'samples.json')
             if previous:
                 old,old_samples=previous
-                a=np.array([x['u_mm'] for x in samples]);b=np.array([x['u_mm'] for x in old_samples])
+                a=np.array([x['u_mm'] for x in samples])
+                b=np.array([x['u_mm'] for x in old_samples])
                 scale=max(np.linalg.norm(a,axis=1).max(),np.linalg.norm(b,axis=1).max())
                 field_change=float(np.linalg.norm(a-b,axis=1).max()/scale) if scale else 0.
                 change=relative_change(run['results']['max_displacement_mm'],old['results']['max_displacement_mm'])
@@ -253,13 +275,20 @@ def run_study(case_path, solver, out, *, emit=None):
                                              'passed':max(change,field_change)<=.01})
             previous=run,samples
             if level+1>=case.mesh.levels and study['convergence'][-1]['passed'] and run['numerical_status']=='satisfactory':
-                study['numerical_status']='satisfactory';study['execution_status']='completed';break
+                study['numerical_status']='satisfactory'
+                study['execution_status']='completed'
+                break
         else:
-            study['execution_status']='completed';study['numerical_status']='not_converged'
-        if study['execution_status']!='completed':study['numerical_status']='insufficient'
+            study['execution_status']='completed'
+            study['numerical_status']='not_converged'
+        if study['execution_status']!='completed':
+            study['numerical_status']='insufficient'
     except KeyboardInterrupt:
         study.update(execution_status='cancelled',numerical_status='insufficient',reason='Annulé par l’utilisateur')
     finally:
-        if study['execution_status']=='running':study.update(execution_status='failed',numerical_status='insufficient')
-        write_json(out/'study.json',study);write_report(out,study,case.name+' — convergence');manifest(out)
+        if study['execution_status']=='running':
+            study.update(execution_status='failed',numerical_status='insufficient')
+        write_json(out/'study.json',study)
+        write_report(out,study,case.name+' — convergence')
+        manifest(out)
     return study
