@@ -8,7 +8,7 @@ cd "$project_dir"
 "$lint_python" -m ruff check src tests scripts desktop/tests
 # The legacy list may only shrink. When a listed file passes, remove it and lower this count;
 # raising the count is a reviewed decision, never a way to make this script pass.
-legacy_count=126
+legacy_count=119
 exec "$lint_python" - "$legacy_count" <<'EOF'
 import json, subprocess, sys, tomllib
 from pathlib import Path

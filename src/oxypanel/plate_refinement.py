@@ -7,7 +7,8 @@ POINTS = sorted({(v/2,0.,0.) for v in range(-20,21,5)} |
 
 
 def sample(topology, assessment, field):
-    probes=topology['probes'];values=assessment[field]
+    probes=topology['probes']
+    values=assessment[field]
     if len(probes)!=len(values) or len(set(probes))!=len(probes):
         raise InputError('Sondes de plaque incomplètes ou dupliquées')
     by_position={}
@@ -18,15 +19,18 @@ def sample(topology, assessment, field):
         if type(value) not in (int,float) or not math.isfinite(value):
             raise InputError('Déplacement de sonde non fini')
         key=tuple(round(v,9) for v in xyz)
-        if key in by_position:raise InputError('Position de sonde dupliquée')
+        if key in by_position:
+            raise InputError('Position de sonde dupliquée')
         by_position[key]=value
-    if not set(POINTS)<=set(by_position):raise InputError('Position physique commune absente')
+    if not set(POINTS)<=set(by_position):
+        raise InputError('Position physique commune absente')
     return [by_position[p] for p in POINTS]
 
 
 def compare_levels(levels):
     """Each level is (topology, assessment); load histories must be compatible upstream."""
-    if len(levels)!=3:raise InputError('Trois niveaux de plaque requis')
+    if len(levels)!=3:
+        raise InputError('Trois niveaux de plaque requis')
     records=[]
     for t,a in levels:
         records.append({'mesh':t['mesh'],'center_loaded_z_mm':a['center_loaded_z_mm'],

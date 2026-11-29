@@ -20,7 +20,9 @@ HEADER = re.compile(r'^\s*displacements \(vx,vy,vz\) for set ALLNODES and time\s
 
 def split_displacements(text, topology):
     """Remove only the explicit ALLNODES blocks; preserve historical reader input."""
-    blocks = {}; current = None; rest = []
+    blocks = {}
+    current = None
+    rest = []
     for line in text.splitlines():
         if 'for set' in line:
             current = None
@@ -39,8 +41,10 @@ def split_displacements(text, topology):
         elif line.strip():
             try:
                 words = line.split()
-                if len(words) != 4: raise ValueError()
-                node = int(words[0]); vector = [float(w.replace('D', 'E')) for w in words[1:]]
+                if len(words) != 4:
+                    raise ValueError()
+                node = int(words[0])
+                vector = [float(w.replace('D', 'E')) for w in words[1:]]
             except ValueError as exc:
                 raise InputError('Déplacement nodal tronqué') from exc
             if node in current or not all(math.isfinite(v) for v in vector):

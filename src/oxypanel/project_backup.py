@@ -80,7 +80,8 @@ def _manifest(archive):
     directories = {}
     for name in names:
         for parent in PurePosixPath(name).parents:
-            if str(parent) == '.':continue
+            if str(parent) == '.':
+                continue
             folded_parent = str(parent).casefold()
             if folded_parent in known or directories.get(folded_parent,str(parent)) != str(parent):
                 raise InputError('Conflit fichier/dossier ou casse des chemins ZIP')
@@ -127,11 +128,13 @@ def _verify(archive, manifest, destination=None):
                     if size > record['bytes']:
                         raise InputError('Taille décompressée incohérente : '+name)
                     digest.update(chunk)
-                    if output:output.write(chunk)
+                    if output:
+                        output.write(chunk)
             if size != record['bytes'] or digest.hexdigest() != record['sha256']:
                 raise InputError('Fichier absent, tronqué ou modifié : '+name)
         finally:
-            if output:output.close()
+            if output:
+                output.close()
 
 
 def inspect_backup(path):
@@ -166,12 +169,15 @@ def backup_project(root, destination):
             with zipfile.ZipFile(staging,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=3) as archive:
                 for relative, source in source_files.items():
                     entry = 'project/'+relative
-                    digest = hashlib.sha256(); size = 0
+                    digest = hashlib.sha256()
+                    size = 0
                     with source.open('rb') as file, archive.open(entry,'w',force_zip64=True) as output:
                         while chunk := file.read(1024*1024):
                             size += len(chunk)
-                            if size > MAX_FILE_BYTES:raise InputError('Fichier agrandi pendant la sauvegarde')
-                            digest.update(chunk);output.write(chunk)
+                            if size > MAX_FILE_BYTES:
+                                raise InputError('Fichier agrandi pendant la sauvegarde')
+                            digest.update(chunk)
+                            output.write(chunk)
                     inventory[entry] = {'bytes':size,'sha256':digest.hexdigest()}
                 if sum(row['bytes'] for row in inventory.values()) > MAX_TOTAL_BYTES:
                     raise InputError('Projet agrandi pendant la sauvegarde')
