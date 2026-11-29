@@ -3,16 +3,17 @@
 import json
 import math
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import re
 
 from .mechanical_case import MechanicalCase, file_digest, write_json
-from .mechanical_decks import write_case_decks
+from .mechanical_decks import quadratic_mesh, write_case_decks
 from .mechanical_study import verified_json
 from .model import InputError
 from .solver_runner import execute
 
 
-def study(folder, destination, imperfection_mm, shape="global_quadratic_bow", modes_only=False):
+def study(folder, destination, imperfection_mm, shape="global_quadratic_bow", modes_only=False, *, include_modes=False):
     folder = Path(folder)
     if shape not in ("global_quadratic_bow", "mode_1"):
         raise InputError("Forme du défaut inconnue.")
@@ -71,10 +72,11 @@ def study(folder, destination, imperfection_mm, shape="global_quadratic_bow", mo
         else:
             report["buckling_status"] = "indeterminate"
 
+    display_fields = [] if include_modes else None
     field = {}
     if report["factors"]:
         try:
-            field, report["mode_peaks"] = _modal_field(modes, report["factors"])
+            field, report["mode_peaks"] = _modal_field(modes, report["factors"], display_fields)
         except (ValueError, OSError, KeyError, IndexError):
             report["buckling_status"] = "indeterminate"
     if modes_only:
@@ -84,6 +86,8 @@ def study(folder, destination, imperfection_mm, shape="global_quadratic_bow", mo
             if p.is_file()
         }
         write_json(out / "study.json", report)
+        if include_modes and report["buckling_status"] == "completed":
+            report["modal_mesh"] = _display_mesh(mesh, display_fields)
         return report
     if shape == "mode_1" and not field:
         write_json(out / "study.json", report)
@@ -187,7 +191,7 @@ def _vectors(text, quantity, group, expected):
     return result
 
 
-def _modal_field(folder, factors):
+def _modal_field(folder, factors, display_fields=None):
     """Average expanded shell layers at nominal nodes before normalizing the mode."""
     import numpy as np
     from scipy.spatial import cKDTree
@@ -237,6 +241,53 @@ def _modal_field(folder, factors):
         if not np.isfinite(z).all() or not math.isclose(factor, factors[i], rel_tol=1e-5) or not z[peak]:
             raise InputError("Forme modale non exploitable.")
         peaks.append({"mode": i + 1, "factor": factor, "normal_peak_position_mm": xy[peak].tolist()})
-        if not i:
-            first = dict(zip(ids, (z / z[peak]).tolist()))
+        if i == 0 or (display_fields is not None and i < 3):
+            normalized = dict(zip(ids, (z / z[peak]).tolist()))
+            if i == 0:
+                first = normalized
+            if display_fields is not None and i < 3:
+                display_fields.append(normalized)
     return first, peaks
+
+
+def _display_mesh(mesh, fields):
+    nodes, cells, _ = quadratic_mesh({int(k): v for k, v in mesh["nodes"].items()}, mesh["triangles"])
+    indices = {tag: i for i, tag in enumerate(nodes)}
+    triangles = []
+    for cell in cells:
+        a, b, c, ab, bc, ca = [indices[tag] for tag in cell]
+        triangles.extend([[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]])
+    return {
+        "points": [xyz[:2] for xyz in nodes.values()],
+        "triangles": triangles,
+        "amplitudes": [[field[tag] for tag in nodes] for field in fields],
+    }
+
+
+def project_modes(path, panel, run_id):
+    from . import projects
+
+    root, project = projects.load(path)
+    revision, _, _ = projects.active(root, project)
+    configuration = projects.digest({"settings": project["settings"], "mechanical": project["mechanical"]})
+    run = next((r for r in project["history"] if r["id"] == run_id), None)
+    if (
+        not run
+        or type(panel) is not int
+        or run["panel"] != panel
+        or run["revision"] != revision["id"]
+        or run.get("configuration_sha256") != configuration
+        or run["execution_status"] != "completed"
+    ):
+        raise InputError("Sélectionnez un calcul terminé de la révision et du panneau courants.")
+    data, _ = projects.bound_result(root, project, run)
+    folder = projects.local_file(root, run["directory"]) / "result"
+    if run["study"]:
+        folder = projects.local_file(folder, data["runs"][-1]["directory"])
+    with TemporaryDirectory(prefix="acier-stabilite-") as temporary:
+        report = study(folder, Path(temporary) / "modes", 1.0, modes_only=True, include_modes=True)
+    if report["buckling_status"] != "completed":
+        raise InputError(
+            f"Étude de flambement inexploitable ({report['buckling_status']}). Vérifiez CalculiX et le maillage."
+        )
+    return {"run_id": run_id, "qualification": "experimental", "factors": report["factors"][:3], **report["modal_mesh"]}

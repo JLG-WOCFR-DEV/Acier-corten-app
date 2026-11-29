@@ -353,6 +353,10 @@ def dispatch(request):
         )
     if operation == "analyze":
         return projects.analyze_project(_required_text(request, "path"))
+    if operation == "stability_modes":
+        from .stability import project_modes
+
+        return project_modes(_required_text(request, "path"), _required_value(request, "panel"), _required_text(request, "run_id"))
     if operation == "calculate":
         if "study" in request and type(request.get("study")) is not bool:
             raise InputError("study : booléen requis", code="schema")

@@ -41,6 +41,8 @@ def capture_corpus(base):
     source = base / 'motif.svg'
     svg = '<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="300mm" viewBox="0 0 200 300"><path fill-rule="evenodd" d="M0 0H200V300H0Z M20 20H180V280H20Z M70 100H130V200H70Z"/></svg>'
     source.write_text(svg)
+    from stability_corpus import capture as capture_stability
+    capture_stability(base, call)
     root = str(base / 'project')
     current = call('new_project', path=root, source=str(source), settings={'panel_width_mm': 200, 'panel_height_mm': 300})
     current = call('configure', path=root, **{key: current['project'][key] for key in ('settings', 'mechanical', 'raster')})
@@ -306,7 +308,7 @@ def capture_corpus(base):
                              ('open_area', {'unit': '%', 'value': 55}), ('handling', {'unit': 'kg', 'value': 30})):
         references['rules'][key]['measurement'] = measurement
     call('save_workshop_profile', path=root, expected=profile['etag'], profile=references)
-    return {'provenance': 'real Python desktop_worker.dispatch; disposable projects; no solver launch; review API fixtures only', 'records': records}
+    return {'provenance': 'real Python desktop_worker.dispatch; disposable projects; mock linear and modal solver outputs; review API fixtures only', 'records': records}
 
 
 if __name__ == '__main__':

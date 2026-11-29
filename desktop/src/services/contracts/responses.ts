@@ -53,6 +53,23 @@ import { CuttingReview } from './cuttingReview.ts';
 import { DossierInputState, dossierInputFields } from './dossierInputs.ts';
 import type { WorkerOperation } from './requests.ts';
 
+const amplitudes = Schema.Array(finite.check(Schema.isBetween({ minimum: -1, maximum: 1 })));
+export const StabilityModes = Schema.Struct({
+  run_id: text,
+  qualification: Schema.Literal('experimental'),
+  factors: Schema.Tuple([positive, positive, positive]),
+  points: Schema.Array(Schema.Tuple([finite, finite])).check(Schema.isMinLength(3)),
+  triangles: Schema.Array(Schema.Tuple([natural, natural, natural])).check(Schema.isMinLength(1)),
+  amplitudes: Schema.Tuple([amplitudes, amplitudes, amplitudes]),
+}).check(
+  Schema.makeFilter(
+    (v) =>
+      v.amplitudes.every((a) => a.length === v.points.length) &&
+      v.triangles.every((t) => t.every((i) => i < v.points.length)),
+  ),
+);
+export type StabilityResult = typeof StabilityModes.Type;
+
 const probe = record({ available: Schema.Boolean, detail: Schema.String });
 const solverProbe = record({
   image: text,
@@ -295,6 +312,7 @@ export const ResponseContracts = {
   analyze: ProjectSnapshot,
   prepare_import_candidate: ImportCandidate,
   apply_import_candidate: ProjectSnapshot,
+  stability_modes: StabilityModes,
   calculate: ProjectSnapshot,
   inspect_workshop_preparation: WorkshopPreparation,
   freeze_workshop_pieces: ProjectSnapshot,

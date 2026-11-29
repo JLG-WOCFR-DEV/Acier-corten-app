@@ -355,6 +355,7 @@ export const RequestContracts = {
     raster: Raster,
     panel,
   }),
+  stability_modes: request('stability_modes', { ...path, panel, run_id: text }),
   calculate: request('calculate', {
     ...path,
     panel,

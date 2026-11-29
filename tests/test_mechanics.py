@@ -164,7 +164,8 @@ def test_calculix_expansion_assigns_close_nodes_by_topology(tmp_path):
     cell = (' ELEMENT 1 with label "S6      " and with nodes:\n 1 2 3 4 5 6\n'
             '  is expanded into a "C3D15 L " element with topology:\n'
             ' 11 12 13 14 15 16 17 18 19 20\n 21 22 23 24 25\n')
-    path.write_text(cell)
+    path.write_text(cell + ' a MEAN ROTATION MPC was generated in node 4\n'
+                    '   about the axis ( 0.0 , 1.0000000 , 0.0 )\n')
     owners = expanded_shell_nodes(path)
     assert [owners[i] for i in range(11, 26)] == [1,2,3,1,2,3,4,5,6,4,5,6,1,2,3]
     path.write_text(cell + cell.replace(' 1 2 3 4 5 6', ' 2 1 3 4 5 6'))

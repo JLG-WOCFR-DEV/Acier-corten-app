@@ -75,7 +75,7 @@ export function themeTracksSystem(preference: ThemePreference): boolean {
 }
 
 export type WorkspaceMode = 'geometry' | 'mechanics' | 'results' | 'variants';
-export type MetalView = '2d' | '3d' | 'sheet';
+export type MetalView = '2d' | '3d' | 'sheet' | 'modal';
 
 /** One selection, shared by the view, the figures, the history, and the export. */
 export type SharedSelection = {
@@ -171,7 +171,7 @@ export type SceneReadInput = {
  * Theme is not an input. calculate, analyze, and configure are not outputs.
  */
 export function sceneReadOperation(input: SceneReadInput): 'view_3d' | null {
-  if (input.hasSceneRun && input.stressMap === false) return null;
+  if (input.view === 'modal' || (input.hasSceneRun && input.stressMap === false)) return null;
   const wantsScene = input.view === '3d' || input.view === 'sheet' || (input.mode === 'results' && input.hasSceneRun);
   if (!wantsScene || (input.mode !== 'geometry' && input.mode !== 'results') || !input.hasData || !input.sceneKey)
     return null;

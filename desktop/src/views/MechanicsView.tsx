@@ -25,6 +25,7 @@ type MechanicsParametersProps = {
   busy: boolean;
   usable: boolean;
   capabilities: MachineDiagnostic | null;
+  onStability?: () => void;
   calculate: (reuse?: boolean) => Promise<void>;
 };
 export function MechanicsParameters({
@@ -42,9 +43,23 @@ export function MechanicsParameters({
   busy,
   usable,
   capabilities,
+  onStability,
   calculate,
 }: MechanicsParametersProps) {
   const [reuse, setReuse] = useState(true);
+  const gravity = mechanics.loads.gravity_m_s2;
+  const upright =
+    mechanics.support === 'clamped_bottom' &&
+    mechanics.loads.pressure_MPa === 0 &&
+    gravity[0] === 0 &&
+    gravity[1] === -9.80665 &&
+    gravity[2] === 0;
+  const source = chosen?.study ? chosen.data?.runs?.at(-1) : chosen?.data;
+  const eligible =
+    usable &&
+    chosen?.current &&
+    source?.execution_status === 'completed' &&
+    source?.numerical_status === 'satisfactory';
   return (
     <>
       <section className="form-group" data-form-group="appuis" aria-labelledby="group-appuis">
@@ -320,6 +335,24 @@ export function MechanicsParameters({
         >
           Lancer sur le panneau {panel} →
         </button>
+        {native && upright && (
+          <>
+            <button
+              className="full"
+              disabled={busy || !eligible || !onStability || capabilities?.solvers?.calculix?.available === false}
+              onClick={onStability}
+            >
+              Étude de stabilité · modes de flambement
+            </button>
+            <p className="helper">
+              {!eligible
+                ? 'Sélectionnez un calcul linéaire équilibré de ce panneau dans Résultats, ou lancez le calcul courant.'
+                : capabilities?.solvers?.calculix?.available === false
+                  ? 'Le solveur CalculiX est indisponible sur cette machine.'
+                  : 'CalculiX évalue les modes propres sur le maillage du calcul sélectionné.'}
+            </p>
+          </>
+        )}
         {!usable && <p className="helper">Enregistrez puis analysez la configuration courante avant le calcul.</p>}
       </section>
     </>

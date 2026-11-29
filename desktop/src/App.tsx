@@ -1,6 +1,7 @@
+import type { StabilityResult } from './services/contracts/responses';
 import type { StudyName } from './services/demoResources';
 import type { ProjectContext } from './projectSession';
-import { lazy, Suspense, useCallback, useEffect, useState, type SetStateAction } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type SetStateAction } from 'react';
 import type { Motif } from './motifCatalog';
 import type { MotifOptions } from './motifProperties';
 
@@ -193,6 +194,17 @@ export default function App({
     livePreview,
     findingSelection,
   });
+  const [modal, setModal] = useState<{ path: string; result: StabilityResult } | null>(null);
+  const stability =
+    data &&
+    model.usable &&
+    model.chosen?.current &&
+    modal &&
+    modal.path === data.path &&
+    modal.result.run_id === model.chosen.id
+      ? modal.result
+      : undefined;
+  const activeView = view === 'modal' && (!stability || mode !== 'results') ? '2d' : view;
   function setFinding(value: SetStateAction<Data | null>) {
     const next = typeof value === 'function' ? value(model.finding) : value;
     setFindingSelection(next ? { context: model.findingContext, value: next } : null);
@@ -210,7 +222,7 @@ export default function App({
     adopt,
     goStep,
     mode,
-    view,
+    view: activeView,
     runChoice,
     panel,
     panelRuns: model.panelRuns,
@@ -308,7 +320,7 @@ export default function App({
     native,
     data,
     mode,
-    view,
+    view: activeView,
     panel,
     sceneRun: model.sceneRun,
     busy,
@@ -374,7 +386,7 @@ export default function App({
           goStep,
           panel,
           setPanel,
-          view,
+          view: activeView,
           setView,
           setRunChoice,
           solver,
@@ -407,9 +419,35 @@ export default function App({
           nested,
         }
       : null;
+  const modalSource =
+    mode === 'mechanics' && model.usable && model.chosen?.current
+      ? JSON.stringify([data?.path, panel, model.chosen.id])
+      : null;
+  const currentModalSource = useRef(modalSource);
+  useEffect(() => {
+    currentModalSource.current = modalSource;
+  }, [modalSource]);
+  async function launchStability() {
+    const chosen = model.chosen;
+    if (!data || !chosen || !modalSource) return;
+    const response = await perform({ operation: 'stability_modes', path: data.path, panel, run_id: chosen.id });
+    if (response && response.run_id === chosen.id && currentModalSource.current === modalSource) {
+      setModal({ path: data.path, result: response as StabilityResult });
+      setRunChoice(chosen.id);
+      setMode('results');
+      setView('modal');
+      setSettingsOpen(false);
+    }
+  }
   const parametersColumn =
     workbench && model.settings ? (
-      <ParametersPanel calculating={calculating} workbench={workbench} issue={model.issueInParameters && issueBlock} />
+      <ParametersPanel
+        launchStability={launchStability}
+        stability={stability}
+        calculating={calculating}
+        workbench={workbench}
+        issue={model.issueInParameters && issueBlock}
+      />
     ) : null;
   if (browserMotif)
     return (
@@ -539,6 +577,7 @@ export default function App({
         />
       ) : (
         <Workspace
+          stability={stability}
           workbench={workbench}
           parameters={parametersColumn}
           resizablePanels={resizablePanels}

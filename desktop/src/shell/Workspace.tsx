@@ -1,3 +1,4 @@
+import type { StabilityResult } from '../services/contracts/responses';
 import { lazy, Suspense, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import type { ViewData } from '../plateGeometry';
 import DossierView from '../views/DossierView';
@@ -12,6 +13,7 @@ type PaneRole = 'parameters' | 'inspection';
 
 type WorkspaceProps = {
   workbench: Workbench;
+  stability?: StabilityResult;
   parameters: ReactNode;
   resizablePanels: boolean;
   panelWidths: Record<PaneRole, number>;
@@ -40,6 +42,7 @@ type WorkspaceProps = {
 export function Workspace({
   workbench,
   parameters,
+  stability,
   resizablePanels,
   panelWidths,
   displayScale,
@@ -174,6 +177,7 @@ export function Workspace({
             />
           )}
           <WorkbenchPreview
+            stability={stability}
             mode={mode}
             drawingActions={
               mode === 'geometry'

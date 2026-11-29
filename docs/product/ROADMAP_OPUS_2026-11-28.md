@@ -105,10 +105,11 @@ flowchart LR
 
 ### Lot C — Stabilité (flambement) et aperçu poids propre natif · 4–6 h
 
-*(C1 est terminé.)*
+*(C1 et C2 sont terminés. Prochain jalon : C3.)*
 
-#### C2 — Exposer l’étude de flambement (`mechanical-stability`) dans l’UI native
-- **Contexte :** `acier-corten mechanical-stability` existe déjà en CLI mais reste invisible dans `MechanicsView.tsx` / `ResultsView.tsx`.
+#### C2 — Exposer l’étude de flambement (`mechanical-stability`) dans l’UI native · **fait le 28 novembre**
+- **Livré.** Depuis Mécanique, une plaque dressée encastrée en pied sous son seul poids propre peut être étudiée à partir du calcul linéaire équilibré sélectionné. Résultats affiche les trois facteurs critiques et permet de sélectionner et tourner chaque déformée normale. Les formes sont normalisées, sur un maillage unique.
+- **Vérification.** Le corpus du worker couvre le parcours avec sorties solveur simulées. Sur le Mac, un panneau ajouré de 200 × 300 mm a également été calculé avec CalculiX 2.20 sous Colima et les trois modes ont été affichés dans l’interface.
 - **Faire :** ajouter une option « Étude de stabilité (modes de flambement) » dans l’écran Mécanique pour les cas en compression plane, exposer les 3 premiers facteurs critiques et la déformée modale dans `ResultsView` / `Plate3D` avec les mêmes garde-fous de portée.
 - **Accepter :** contrat Effect Schema mis à jour (`requests.ts`, `responses.ts`, `worker-contract-corpus.py`) + test d’intégration mocké.
 

@@ -1420,3 +1420,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.modal-plate-canvas {
+  display: block;
+  width: min(100%, 52vh);
+  height: auto;
+  margin-inline: auto;
+}

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { StabilityResult } from '../services/contracts/responses';
 import { cuttingReviewSelection } from '../cuttingReviewSelection';
 import { UNSAVED_MESSAGE } from '../sessionState';
 import { GeometryParameters } from '../views/GeometryView';
@@ -11,8 +12,12 @@ export function ParametersPanel({
   workbench,
   issue,
   calculating = false,
+  stability,
+  launchStability,
 }: {
   calculating?: boolean;
+  stability?: StabilityResult;
+  launchStability: () => void;
   workbench: Workbench;
   issue: ReactNode;
 }) {
@@ -78,6 +83,7 @@ export function ParametersPanel({
       {mode === 'results' ? (
         <ResultsParameters
           mode={mode}
+          stability={stability}
           sceneRun={sceneRun}
           setRunChoice={setRunChoice}
           panelRuns={panelRuns}
@@ -155,6 +161,7 @@ export function ParametersPanel({
           busy={busy || calculating}
           usable={usable}
           capabilities={capabilities}
+          onStability={launchStability}
           calculate={actions.calculate}
         />
       )}

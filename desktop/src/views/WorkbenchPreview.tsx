@@ -1,3 +1,4 @@
+import type { StabilityResult } from '../services/contracts/responses';
 import IssueNotice from '../IssueNotice';
 import { operationIssue } from '../actionableError';
 import type { CSSProperties, ReactNode } from 'react';
@@ -22,6 +23,7 @@ import { lazy } from 'react';
 import type { PlatesConfig, PlatesMotif } from '../platesPreview';
 import { useState } from 'react';
 import { preferencesStorage } from '../services/preferencesStore';
+const ModalPlate3D = lazy(() => import('../view3d/ModalPlate3D'));
 const Plate3D = lazy(() => import('../Plate3D'));
 const PlatesPreview3D = lazy(() => import('../PlatesPreview3D'));
 const ViewSheet = lazy(() => import('../ViewSheet'));
@@ -34,6 +36,7 @@ function readOverview() {
   }
 }
 type WorkbenchPreviewProps = {
+  stability?: StabilityResult;
   mode: string;
   proposal: Data | null | undefined;
   showProposal: boolean;
@@ -75,6 +78,7 @@ type WorkbenchPreviewProps = {
   platesMotif: PlatesMotif;
 };
 export function WorkbenchPreview({
+  stability,
   mode,
   proposal,
   showProposal,
@@ -303,6 +307,15 @@ export function WorkbenchPreview({
           >
             Planche cotée
           </button>
+          {mode === 'results' && stability && (
+            <button
+              aria-pressed={view === 'modal'}
+              className={view === 'modal' ? 'selected' : ''}
+              onClick={() => setView('modal')}
+            >
+              Modes de flambement
+            </button>
+          )}
         </div>
       </div>
 
@@ -339,6 +352,10 @@ export function WorkbenchPreview({
             </details>
           </div>
         </div>
+      ) : view === 'modal' && stability && mode === 'results' ? (
+        <Suspense fallback={<p role="status">Chargement des modes…</p>}>
+          <ModalPlate3D key={stability.run_id} result={stability} />
+        </Suspense>
       ) : view === '2d' && mode === 'results' && latest ? (
         visibleScene ? (
           <ResultDrawing data={visibleScene.data} />

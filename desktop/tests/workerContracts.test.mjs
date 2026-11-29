@@ -33,10 +33,10 @@ const inventory = JSON.parse(
 const preview = JSON.parse(readFileSync(new URL('../public/preview-project.json', import.meta.url)));
 const variants = JSON.parse(readFileSync(new URL('../public/preview-variants.json', import.meta.url)));
 
-test('Operation contracts cover the real dispatcher; 90 operations decode real responses without JSON changes', async () => {
+test('Operation contracts cover the real dispatcher; 91 operations decode real responses without JSON changes', async () => {
   assert.deepEqual(Object.keys(RequestContracts).sort(), inventory.operations);
   assert.deepEqual(Object.keys(ResponseContracts).sort(), inventory.operations);
-  assert.equal(new Set(corpus.records.map((row) => row.request.operation)).size, 90);
+  assert.equal(new Set(corpus.records.map((row) => row.request.operation)).size, 91);
   for (const { request, response, progress } of corpus.records) {
     assert.deepEqual(await Effect.runPromise(decodeWorkerPayload(request)), request, request.operation + ': request');
     assert.deepEqual(
@@ -486,5 +486,18 @@ test('the library decodes real managed preparations and rejects inconsistent rec
         (row) => row.request.operation === operation && row.response.path.includes('.project-creations') === false,
       ),
     );
+  }
+});
+
+test('stability binds the three solver modes to one indexed quadratic mesh', async () => {
+  const { request, response } = corpus.records.find(row => row.request.operation === 'stability_modes');
+  assert.equal(response.run_id, request.run_id);
+  assert.deepEqual(response.factors, [1,2,3]);
+  assert.equal(response.points.length, 6);
+  assert.equal(response.triangles.length, 4);
+  assert.deepEqual(response.amplitudes.map(field => Math.max(...field)), [1,1,1]);
+  assert.notDeepEqual(response.amplitudes[0], response.amplitudes[1]);
+  for (const bad of [{ triangles: [[0,1,6]] }, { factors: [1,2] }, { amplitudes: [[],[],[]] }]) {
+    await assert.rejects(Effect.runPromise(decodeWorkerResponse({...response, ...bad}, 'stability_modes')), WorkerContractError);
   }
 });

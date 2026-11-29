@@ -1,3 +1,4 @@
+import type { StabilityResult } from '../services/contracts/responses';
 import type { Data, Setter } from '../workbench/types';
 import type { ResultPresentation } from '../resultPresentation';
 import { openReport } from '../services/desktopService';
@@ -10,6 +11,7 @@ import { runIssue } from '../actionableError';
 import IssueNotice from '../IssueNotice';
 import { number, runStatus } from '../workbench/display';
 type ResultsParametersProps = {
+  stability?: StabilityResult;
   mode: string;
   sceneRun: Data | null | undefined;
   setRunChoice: Setter<string>;
@@ -22,6 +24,7 @@ type ResultsParametersProps = {
   results: Data | null | undefined;
 };
 export function ResultsParameters({
+  stability,
   mode,
   sceneRun,
   setRunChoice,
@@ -52,6 +55,22 @@ export function ResultsParameters({
             </option>
           ))}
         </select>
+      )}
+      {stability && (
+        <section className="form-group">
+          <h2>Stabilité au flambement</h2>
+          <p>
+            Facteurs critiques par rapport au poids propre appliqué. Étude linéaire expérimentale sur un seul maillage,
+            sans qualification de résistance.
+          </p>
+          <ol>
+            {stability.factors.map((factor, i) => (
+              <li key={i}>
+                Mode {i + 1} · × {number(factor, 5)}
+              </li>
+            ))}
+          </ol>
+        </section>
       )}
       <dl>
         <dt>Épaisseur calculée</dt>
