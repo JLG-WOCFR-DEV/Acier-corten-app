@@ -23,7 +23,6 @@ import {
   firstVisibleHit,
   formatProbe,
   formatSurface,
-  numericalLabel,
   parseViewPreference,
   probeFromVertices,
   serializeViewPreference,
@@ -31,9 +30,8 @@ import {
 } from './inspection';
 import { recordDebug } from './debugLog';
 import { WEBGL_LOST, WEBGL_UNAVAILABLE } from './sessionState';
-const AssessmentCard = lazy(() => import('./ModelAssessment'));
-import { supportNames } from './loadOverlay';
-import { amplificationCaption, fieldNotice, resolvedSceneTheme, sceneChrome } from './view3dChrome';
+import { View3DScope } from './view3d/View3DScope';
+import { amplificationCaption, resolvedSceneTheme, sceneChrome } from './view3dChrome';
 import {
   appearanceKey,
   appearanceCaption,
@@ -1102,17 +1100,19 @@ export default function Plate3D({
       data-presentation={metalVisible ? appearance.scene : 'studio'}
     >
       {captureError && <p role="alert">{captureError}</p>}
-      <View3DStats data={data} />
+      <div className="view3d-header">
+        <View3DStats data={data} />
+        <View3DScope
+          data={data}
+          field={shownField}
+          commonScale={deflection ? deflectionMaximum != null : colorMaximum != null}
+        />
+      </div>
       {showContextWarning && (!data.current || unsaved) && (
         <p className="view3d-warning">
           Version enregistrée antérieure aux réglages actuels. La forme, la masse et les contraintes affichées
           appartiennent à cette version.
         </p>
-      )}
-      {data.model_assessment && (
-        <Suspense fallback={null}>
-          <AssessmentCard value={data.model_assessment} compact />
-        </Suspense>
       )}
       <div className="view3d-controls">
         {switchable && (
@@ -1135,146 +1135,174 @@ export default function Plate3D({
           }
           onZoom={(factor) => actions.current?.zoom(factor)}
         />
-        {data.kind === 'result' && !textured && (
-          <div
-            role="group"
-            aria-label="Déplacement affiché"
-            className="deformation-controls"
-            data-amplification={scale}
-          >
-            <label>
-              Amplification du déplacement{' '}
-              <input
-                disabled={!!failure}
-                aria-label="Amplification des déplacements"
-                type="number"
-                min={0}
-                max={1000}
-                step={1}
-                value={scale}
-                onChange={(e) => setScale(Math.min(1000, Math.max(0, Number(e.target.value) || 0)))}
-              />
-            </label>
-            <button disabled={!!failure} onClick={() => setScale(0)}>
-              Non déformée
-            </button>
-            <button disabled={!!failure} onClick={() => setScale(1)}>
-              Déformée réelle ×1
-            </button>
-            <button
-              disabled={!!failure || !data.max_displacement_mm}
-              onClick={() =>
-                setScale(
-                  Math.max(
-                    1,
-                    Math.min(
-                      1000,
-                      Math.round((0.1 * Math.max(data.width_mm, data.height_mm)) / (data.max_displacement_mm || 1)),
-                    ),
-                  ),
-                )
-              }
-            >
-              Amplifier pour examiner
-            </button>
-            <span className="deformation-note">multiplie le déplacement affiché, pas l’épaisseur</span>
-            <button
-              type="button"
-              disabled={!!failure || !probe}
-              onClick={() => {
-                setProbe('');
-                setHover('');
-              }}
-            >
-              Effacer la sonde
-            </button>
-          </div>
-        )}
-        {data.kind === 'result' && !textured && (
-          <div role="group" aria-label="Champ affiché">
-            <label>
-              Affichage{' '}
-              <select
-                disabled={!!failure}
-                aria-label="Champ 3D"
-                value={shownField}
-                onChange={(e) => setField(e.target.value)}
-              >
-                {data.peak_normal && !onField && <option value="deflection">Flèche normale · mm</option>}
-                <option value="stress">Contraintes · von Mises</option>
-                <option value="yield" disabled={!yieldAllowed}>
-                  Rapport à la limite élastique
-                </option>
-                <option value="metal">Métal texturé</option>
-              </select>
-            </label>
-          </div>
-        )}
       </div>
-      {data.kind === 'result' && !textured && (
-        <div className="load-overlay-control">
-          {data.load_context?.status === 'available' ? (
-            <>
+      <details className="view3d-advanced">
+        <summary>Réglages experts</summary>
+        <div className="view3d-controls">
+          {data.kind === 'result' && !textured && (
+            <div
+              role="group"
+              aria-label="Déplacement affiché"
+              className="deformation-controls"
+              data-amplification={scale}
+            >
               <label>
+                Amplification du déplacement{' '}
                 <input
                   disabled={!!failure}
-                  type="checkbox"
-                  checked={showLoads}
-                  onChange={(e) => setShowLoads(e.target.checked)}
-                />{' '}
-                Appuis et charges
+                  aria-label="Amplification des déplacements"
+                  type="number"
+                  min={0}
+                  max={1000}
+                  step={1}
+                  value={scale}
+                  onChange={(e) => setScale(Math.min(1000, Math.max(0, Number(e.target.value) || 0)))}
+                />
               </label>
-              <span>Bleu : appuis · violet : pression · noir : poids propre</span>
-              <details>
-                <summary>Valeurs et conventions</summary>
-                <p>
-                  {supportNames[data.load_context.support]}.{' '}
-                  {data.load_context.anchors.length > 0 && 'Points bleus : blocages supplémentaires dans le plan.'}
-                </p>
-                {data.load_context.anchors.map((a, i) => (
-                  <p key={i}>
-                    Blocage [{a.position_mm.map(fmt).join(' ; ')}] mm :{' '}
-                    {a.dofs.map((d) => ['Ux', 'Uy', 'Uz', 'Rx', 'Ry', 'Rz'][d - 1]).join(', ')}.
-                  </p>
-                ))}
-                <p>
-                  Pression signée : {fmt(data.load_context.pressure_MPa)} MPa selon +Z, sur le métal restant. Résultante
-                  : [{data.load_context.pressure_force_N.map(fmt).join(' ; ')}] N.
-                </p>
-                <p>
-                  Poids propre appliqué : [{data.load_context.gravity_force_N.map(fmt).join(' ; ')}] N.{' '}
-                  {data.load_context.gravity_force_N.every((v) => v === 0)
-                    ? 'Aucune gravité appliquée.'
-                    : 'Flèche noire : résultante distribuée, pas une force ponctuelle.'}
-                </p>
-                <p>
-                  Symboles dans la référence non déformée, non coupés par le plan de lecture. Longueurs schématiques,
-                  sans échelle de force. Ils ne suivent pas l’amplification de la déformée.
-                </p>
-              </details>
-            </>
-          ) : (
-            <span>
-              Appuis et charges :{' '}
-              {data.load_context?.status === 'unavailable'
-                ? data.load_context.reason
-                : 'données historiques non disponibles.'}
-            </span>
+              <button disabled={!!failure} onClick={() => setScale(0)}>
+                Non déformée
+              </button>
+              <button disabled={!!failure} onClick={() => setScale(1)}>
+                Déformée réelle ×1
+              </button>
+              <button
+                disabled={!!failure || !data.max_displacement_mm}
+                onClick={() =>
+                  setScale(
+                    Math.max(
+                      1,
+                      Math.min(
+                        1000,
+                        Math.round((0.1 * Math.max(data.width_mm, data.height_mm)) / (data.max_displacement_mm || 1)),
+                      ),
+                    ),
+                  )
+                }
+              >
+                Amplifier pour examiner
+              </button>
+              <span className="deformation-note">multiplie le déplacement affiché, pas l’épaisseur</span>
+              <button
+                type="button"
+                disabled={!!failure || !probe}
+                onClick={() => {
+                  setProbe('');
+                  setHover('');
+                }}
+              >
+                Effacer la sonde
+              </button>
+            </div>
+          )}
+          {data.kind === 'result' && !textured && (
+            <div role="group" aria-label="Champ affiché">
+              <label>
+                Affichage{' '}
+                <select
+                  disabled={!!failure}
+                  aria-label="Champ 3D"
+                  value={shownField}
+                  onChange={(e) => setField(e.target.value)}
+                >
+                  {data.peak_normal && !onField && <option value="deflection">Flèche normale · mm</option>}
+                  <option value="stress">Contraintes · von Mises</option>
+                  <option value="yield" disabled={!yieldAllowed}>
+                    Rapport à la limite élastique
+                  </option>
+                  <option value="metal">Métal texturé</option>
+                </select>
+              </label>
+            </div>
           )}
         </div>
-      )}
-      <Suspense fallback={null}>
-        <AppearancePanel
-          appearance={appearance}
-          grade={materialGrade}
-          setAppearance={setAppearance}
-          disabled={!!failure}
-          metalVisible={metalVisible}
-          sun={sun}
-          setSun={setSun}
-          onCapture={data.kind === 'geometry' || textured ? capture : undefined}
-        />
-      </Suspense>
+        {data.kind === 'result' && !textured && (
+          <div className="load-overlay-control">
+            {data.load_context?.status === 'available' ? (
+              <>
+                <label>
+                  <input
+                    disabled={!!failure}
+                    type="checkbox"
+                    checked={showLoads}
+                    onChange={(e) => setShowLoads(e.target.checked)}
+                  />{' '}
+                  Appuis et charges
+                </label>
+                <span>Bleu : appuis · violet : pression · noir : poids propre</span>
+              </>
+            ) : (
+              <span>
+                Appuis et charges :{' '}
+                {data.load_context?.status === 'unavailable'
+                  ? data.load_context.reason
+                  : 'données historiques non disponibles.'}
+              </span>
+            )}
+          </div>
+        )}
+        <Suspense fallback={null}>
+          <AppearancePanel
+            appearance={appearance}
+            grade={materialGrade}
+            setAppearance={setAppearance}
+            disabled={!!failure}
+            metalVisible={metalVisible}
+            sun={sun}
+            setSun={setSun}
+            onCapture={data.kind === 'geometry' || textured ? capture : undefined}
+          />
+        </Suspense>
+        {data.kind === 'result' && !textured && (
+          <div className="view3d-options">
+            <label>
+              <input disabled={!!failure} type="checkbox" checked={wire} onChange={(e) => setWire(e.target.checked)} />{' '}
+              Voir le maillage
+            </label>
+            <label>
+              <input
+                disabled={!!failure}
+                type="checkbox"
+                checked={reference}
+                onChange={(e) => setReference(e.target.checked)}
+              />{' '}
+              Référence non déformée
+            </label>
+            <label>
+              Coupe{' '}
+              <select
+                disabled={!!failure}
+                aria-label="Axe de coupe"
+                value={clipAxis}
+                onChange={(e) => setClipAxis(e.target.value as Axis)}
+              >
+                <option value="x">X</option>
+                <option value="y">Y</option>
+                <option value="z">Z</option>
+              </select>
+            </label>
+            <label>
+              Plan {clipAxis.toUpperCase()}{' '}
+              <input
+                disabled={!!failure}
+                aria-label="Position du plan de coupe"
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={clip}
+                onChange={(e) => setClip(Number(e.target.value))}
+              />
+            </label>
+            <span>
+              Plan {clipAxis.toUpperCase()} = {fmt(spec.position_mm)} mm. La face coupée n’est pas une contrainte
+              calculée.
+            </span>
+            <button type="button" onClick={capture} disabled={!!failure}>
+              Capture annotée
+            </button>
+          </div>
+        )}
+      </details>
       {data.kind === 'geometry' && (
         <div className="view3d-options">
           <button type="button" disabled={unsaved || !data.current} onClick={() => setBendingOpen(true)}>
@@ -1283,9 +1311,6 @@ export default function Plate3D({
           {(unsaved || !data.current) && <span>Enregistrez et analysez le panneau pour préparer son pli.</span>}
         </div>
       )}
-      <p className="view3d-note" role="status" data-field-notice="f09">
-        {fieldNotice(data.kind, shownField)}
-      </p>
       <div className="view3d-stage">
         <div ref={host} className="view3d-canvas" />
         {failure && (
@@ -1337,9 +1362,9 @@ export default function Plate3D({
           </>
         )}
       </div>
-      {data.kind === 'result' && !textured ? (
+      {data.kind === 'result' && !textured && (
         <>
-          {field !== 'yield' && field !== 'metal' && (
+          {(shownField === 'stress' || shownField === 'deflection') && (
             <div className="stress-legend">
               <strong>
                 {deflection ? 'Amplitude du déplacement normal |Uz| · mm' : 'Contrainte équivalente de von Mises · MPa'}
@@ -1350,20 +1375,6 @@ export default function Plate3D({
                 <span>{fmt(shownMax / 2)}</span>
                 <span>{fmt(shownMax)}</span>
               </div>
-              <details>
-                <summary>Méthode et échelle</summary>
-                <p>
-                  {deflection
-                    ? (deflectionMaximum == null
-                        ? 'Échelle locale en millimètres réels.'
-                        : 'Échelle commune aux deux motifs, en millimètres réels.') +
-                      ' Les couleurs sont interpolées à partir des déplacements normaux aux sommets.'
-                    : colorMaximum == null
-                      ? 'Échelle locale de cette variante.'
-                      : `Échelle commune. Maximum calculé de cette variante : ${fmt(physicalMax)} MPa.`}{' '}
-                  {!deflection && data.stress?.display_method} Les chants restent en couleur métal.
-                </p>
-              </details>
             </div>
           )}
           {field === 'yield' && yieldAllowed && (
@@ -1375,110 +1386,9 @@ export default function Plate3D({
                 <span>1 · limite atteinte</span>
                 <span>≥ 2</span>
               </div>
-              <details>
-                <summary>Méthode et échelle</summary>
-                <p>
-                  Échelle fixe de 0 à 2, saturée au-delà ; maximum :{' '}
-                  {fmt(data.model_assessment?.yield.ratio ?? undefined)}. Cette carte ne prédit pas des zones
-                  plastifiées. {data.stress?.display_method}
-                </p>
-              </details>
             </div>
           )}
-          <details className="view3d-advanced">
-            <summary>Maillage, coupe, capture et méthode de lecture</summary>
-            <div className="view3d-options">
-              <label>
-                <input
-                  disabled={!!failure}
-                  type="checkbox"
-                  checked={wire}
-                  onChange={(e) => setWire(e.target.checked)}
-                />{' '}
-                Voir le maillage
-              </label>
-              <label>
-                <input
-                  disabled={!!failure}
-                  type="checkbox"
-                  checked={reference}
-                  onChange={(e) => setReference(e.target.checked)}
-                />{' '}
-                Référence non déformée
-              </label>
-              <label>
-                Coupe{' '}
-                <select
-                  disabled={!!failure}
-                  aria-label="Axe de coupe"
-                  value={clipAxis}
-                  onChange={(e) => setClipAxis(e.target.value as Axis)}
-                >
-                  <option value="x">X</option>
-                  <option value="y">Y</option>
-                  <option value="z">Z</option>
-                </select>
-              </label>
-              <label>
-                Plan {clipAxis.toUpperCase()}{' '}
-                <input
-                  disabled={!!failure}
-                  aria-label="Position du plan de coupe"
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  value={clip}
-                  onChange={(e) => setClip(Number(e.target.value))}
-                />
-              </label>
-              <span>
-                Plan {clipAxis.toUpperCase()} = {fmt(spec.position_mm)} mm. La face coupée n’est pas une contrainte
-                calculée.
-              </span>
-              <button type="button" onClick={capture} disabled={!!failure}>
-                Capture annotée
-              </button>
-            </div>
-            <p className="view3d-note">
-              {data.solver === 'ritz-von-karman-j2'
-                ? 'Modèle réduit von Kármán · J2'
-                : data.solver === 'aster'
-                  ? 'Code_Aster'
-                  : 'CalculiX'}{' '}
-              ·{' '}
-              {data.study_level ? `Niveau ${data.study_level} · convergence` : 'Calcul isolé · contrôles élémentaires'}{' '}
-              : {numericalLabel(data.numerical_status)}. Déplacement maximal calculé : {fmt(data.max_displacement_mm)}{' '}
-              mm. Vue interpolée sur les sommets, sans rotation des normales de coque.
-            </p>
-            <p className="view3d-note">
-              {data.peak_normal &&
-                (Math.abs(data.peak_normal.signed_mm) < 0.0005 ? (
-                  'Flèche normale inférieure à 0,0005 mm. '
-                ) : (
-                  <>
-                    Flèche normale extrême : {fmt(data.peak_normal.signed_mm)} mm à la position [
-                    {data.peak_normal.position_mm.map(fmt).join(' ; ')}] mm (repère mécanique).{' '}
-                  </>
-                ))}
-              Poids propre appliqué dans ce calcul [X, Y, Z] : [{data.self_weight_force_N?.map(fmt).join(' ; ')}] N. Le
-              poids de référence affiché ne rajoute aucune charge au calcul.
-            </p>
-            <p className="view3d-note">
-              Les couleurs indiquent des valeurs calculées, sans verdict de résistance. Les pics dépendent du maillage
-              et des singularités ; qualification physique non évaluée.
-            </p>
-          </details>
         </>
-      ) : textured ? (
-        <p className="view3d-note">
-          Le mode Debug mécanique affiche les charges, les contraintes et la déformée calculée.
-        </p>
-      ) : (
-        <p className="view3d-note">
-          Tôle extrudée à son épaisseur réelle, évidements conservés. Lancez un calcul mécanique puis sélectionnez-le
-          pour afficher les contraintes. Masse du métal seul, sans cadre ni fixations.
-        </p>
       )}
       {bendingOpen && (
         <Suspense fallback={<p role="status">Chargement du pliage atelier…</p>}>

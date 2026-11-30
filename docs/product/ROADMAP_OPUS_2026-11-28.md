@@ -124,12 +124,14 @@ La fiche du motif et l’écran Mécanique donnent accès à l’aperçu. Depuis
 
 ### Lot D — Améliorations d’interface (UI / UX) et confort atelier · 6–9 h
 
-#### D1 — Alléger la lecture principale (mode Atelier vs mode Expert)
+#### D1 — Alléger la lecture principale (mode Atelier vs mode Expert) · **fait**
 - **Constat :** `Plate3D.tsx` empile jusqu’à 6 bandeaux d’informations/avertissements avant le canvas ; l’utilisateur perd la vue plein écran du panneau.
 - **Faire :**
   - Maximiser la hauteur utile du canvas 2D/3D (panneaux latéraux repliables).
   - Regrouper les notes de portée/méthode dans un seul tiroir/popover *« Hypothèses & portée »* accessible depuis l’en-tête de la vue 3D.
   - Afficher le verdict 6 critères en barre de pastilles compactes en haut de l’inspecteur (clic → filtre/détail du critère).
+
+Les commandes *Paramètres* et *Inspection* libèrent la place du dessin et conservent la saisie lors de la réouverture. En 3D, *Réglages experts* ouvre les commandes de lecture et *Hypothèses & portée* rassemble les informations du calcul affiché. Les alertes de révision et de limite du modèle restent visibles dans la vue principale. Un clic sur une pastille affiche la source des seuils et les constats du critère.
 
 #### D2 — Édition directe à la souris sur le plan 2D *(complément du bouton 1-clic déjà livré)*
 - **Problème :** les ponts (`GeometryView.tsx:371-409`) et les zones protégées (`CuttingPromptWorkflow.tsx:333-360`) se saisissent encore par coordonnées numériques X/Y.

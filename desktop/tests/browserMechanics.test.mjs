@@ -130,6 +130,15 @@ test(
           : `document.querySelector('canvas[aria-label*="sans WebGL"]')`,
       );
       if (webgl) {
+        const scope = '.view3d-scope:popover-open';
+        assert.equal(await evaluate(`document.querySelector('.view3d-advanced').open`), false);
+        await evaluate(`document.querySelector('.view3d-header [popovertarget]').click()`);
+        await until(`document.querySelector('${scope}')`);
+        assert.match(await evaluate(`document.querySelector('${scope}').innerText`), /Calcul et déplacements/);
+        await evaluate(`document.querySelector('${scope} [popovertargetaction="hide"]').click()`);
+        await until(`!document.querySelector('${scope}')`);
+        await evaluate(`document.querySelector('.view3d-advanced > summary').click()`);
+        await until(`document.querySelector('.view3d-advanced').open`);
         for (const value of ['stress', 'metal']) {
           await evaluate(
             `(()=>{const el=document.querySelector('[aria-label="Champ 3D"]');el.value='${value}';el.dispatchEvent(new Event('change',{bubbles:true}));})()`,

@@ -87,7 +87,7 @@ export function ParametersPanel({
       support: 'clamped_bottom',
     });
   return (
-    <aside className="parameters" data-form="f06" inert={busy || undefined}>
+    <aside id="workbench-parameters" className="parameters" data-form="f06" inert={busy || undefined}>
       <div className="section-heading">
         <span>
           {mode === 'mechanics' ? 'LE CAS MÉCANIQUE' : mode === 'results' ? 'RÉVISION CALCULÉE' : 'VOTRE COMPOSITION'}

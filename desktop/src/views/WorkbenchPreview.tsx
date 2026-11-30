@@ -34,6 +34,7 @@ function readOverview() {
   }
 }
 type WorkbenchPreviewProps = {
+  paneControls?: ReactNode;
   mode: string;
   proposal: Data | null | undefined;
   showProposal: boolean;
@@ -75,6 +76,7 @@ type WorkbenchPreviewProps = {
   platesMotif: PlatesMotif;
 };
 export function WorkbenchPreview({
+  paneControls,
   mode,
   proposal,
   showProposal,
@@ -264,6 +266,7 @@ export function WorkbenchPreview({
         <span className={'badge ' + (data.project.dirty || unsaved ? 'warning' : 'neutral')}>
           {unsaved ? 'Réglages non enregistrés' : data.project.dirty ? 'Analyse à refaire' : 'Révision conservée'}
         </span>
+        {paneControls}
       </div>
       <div className="scene-tools">
         <div className="panel-tabs" role="group" aria-label="Panneau affiché">

@@ -464,3 +464,51 @@
   background: #d41173;
   border: 1px solid currentColor;
 }
+.view3d-header,
+.view3d-scope header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.view3d-header {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.view3d-header .view3d-stats {
+  border: 0;
+  padding: 2px;
+  flex: 1;
+}
+.view3d-header .view3d-stats span {
+  margin: 0;
+}
+.view3d-header .view3d-stats strong {
+  font-size: 1.1rem;
+}
+.view3d .view3d-header .view3d-warning {
+  margin: 0;
+  padding: 3px 6px;
+}
+.view3d-advanced > summary {
+  cursor: pointer;
+}
+.view3d-scope {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  width: min(36rem, calc(100vw - 32px));
+  max-height: 80dvh;
+  overflow: auto;
+  margin: auto;
+}
+.view3d-scope::backdrop {
+  background: rgb(0 0 0 / 25%);
+}
+.view3d-scope h3,
+.view3d-scope p {
+  margin: 0.6em 0;
+}

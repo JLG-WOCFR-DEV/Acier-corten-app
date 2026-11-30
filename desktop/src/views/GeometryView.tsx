@@ -1,3 +1,4 @@
+import { useId, useState } from 'react';
 import type { Data, Setter, CorrectionPoints } from '../workbench/types';
 import type { ProportionNotice } from '../configurationForm';
 import type { CuttingReadiness } from '../cuttingReadiness';
@@ -555,11 +556,18 @@ export function GeometryInspection({
 }: GeometryInspectionProps) {
   const rows = selected ? verdictRows<Data>(selected.verdict as Verdict | undefined, selected.findings) : null;
   const badge = selected?.verdict && rows ? verdictBadge(selected.verdict as Verdict) : null;
+  const detailId = useId();
+  const [filter, setFilter] = useState<{ criterion: string | null; finding: typeof finding }>();
+  const active =
+    filter && filter.finding === finding
+      ? rows?.find((row) => row.criterion === filter.criterion)
+      : finding && rows?.find((row) => row.findings.includes(finding));
   const findingItem = (f: Data, i: number) => (
     <div key={i} className="finding-item" data-finding-severity={f.severity}>
       <button
         className={'finding ' + (finding === f ? 'focused' : '')}
         onClick={() => {
+          if (active) setFilter({ criterion: active.criterion, finding: f });
           setFinding(f);
           setView('2d');
         }}
@@ -633,6 +641,29 @@ export function GeometryInspection({
                   : 'Aucune observation'}
             </span>
           )}
+          {rows && (
+            <div className="verdict-pills" role="group" aria-label="Verdict par critère">
+              {rows.map((row) => (
+                <button
+                  key={row.criterion}
+                  type="button"
+                  data-verdict-criterion={row.criterion}
+                  data-verdict-status={row.status}
+                  aria-pressed={row === active}
+                  aria-controls={row === active ? detailId : undefined}
+                  aria-label={row.label + ' · ' + row.statusLabel}
+                  title={row.statusLabel}
+                  onClick={() => setFilter({ criterion: row === active ? null : row.criterion, finding })}
+                >
+                  <span className={'verdict-icon ' + row.tone} aria-hidden="true">
+                    {row.icon}
+                  </span>
+                  {row.label}
+                  {row.findings.length > 0 && <small>{row.findings.length}</small>}
+                </button>
+              ))}
+            </div>
+          )}
           {original?.metrics?.metal_components > 2 && (
             <button
               className="full"
@@ -646,37 +677,21 @@ export function GeometryInspection({
           {mode === 'geometry' && (!!proposal || !!livePreview) && (
             <p className="helper">Aperçu non appliqué. Appliquez la correction pour la conserver.</p>
           )}
-          {rows ? (
-            <ul className="verdict-lines" aria-label="Verdict par critère">
-              {rows.map((row) => (
-                <li key={row.criterion} data-verdict-criterion={row.criterion} data-verdict-status={row.status}>
-                  <details open={row.status !== 'ok' && row.findings.length > 0 ? true : undefined}>
-                    <summary>
-                      <span className={'verdict-icon ' + row.tone} aria-hidden="true">
-                        {row.icon}
-                      </span>
-                      <strong>{row.label}</strong>
-                      <span className="verdict-status">{row.statusLabel}</span>
-                      {row.findings.length > 0 && (
-                        <span className="verdict-count">
-                          {row.findings.length} constat{row.findings.length > 1 ? 's' : ''}
-                        </span>
-                      )}
-                    </summary>
-                    <p className="helper">{row.source}</p>
-                    <p>{row.detail}</p>
-                    {row.findings.length > 0 && (
-                      <div className="finding-list">
-                        {row.findings.map((f) => findingItem(f, selected.findings.indexOf(f)))}
-                      </div>
-                    )}
-                  </details>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="finding-list">{selected.findings.map(findingItem)}</div>
+          {active && (
+            <section id={detailId} className="verdict-detail" aria-label={active.label}>
+              <strong>
+                {active.label} · {active.statusLabel}
+              </strong>
+              <p className="helper">{active.source}</p>
+              <p>{active.detail}</p>
+              {active.findings.length > 0 && (
+                <div className="finding-list">
+                  {active.findings.map((f) => findingItem(f, selected.findings.indexOf(f)))}
+                </div>
+              )}
+            </section>
           )}
+          {!rows && <div className="finding-list">{selected.findings.map(findingItem)}</div>}
           {!rows && selected.findings.length === 0 && (
             <div className="quiet-state">
               <span>✓</span>
@@ -698,8 +713,8 @@ export function GeometryInspection({
       <details className="scope-note">
         <summary>Détails de la revue</summary>
         <p>
-          Les règles atelier restent provisoires. Le maillage et la géométrie ne suffisent pas à vérifier la résistance
-          d’un montage réel.
+          Chaque critère indique la source de ses seuils. Le maillage et la géométrie ne suffisent pas à vérifier la
+          résistance d’un montage réel.
         </p>
       </details>
     </>

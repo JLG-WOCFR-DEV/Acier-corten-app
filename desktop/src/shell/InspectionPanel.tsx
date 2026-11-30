@@ -24,7 +24,7 @@ export function InspectionPanel({ workbench }: { workbench: Workbench }) {
     setHistoryOpen,
   } = workbench;
   return (
-    <aside className="inspection">
+    <aside id="workbench-inspection" className="inspection">
       {mode === 'results' ? (
         <ResultsInspection
           panel={panel}
@@ -45,6 +45,7 @@ export function InspectionPanel({ workbench }: { workbench: Workbench }) {
         />
       ) : (
         <GeometryInspection
+          key={JSON.stringify([data.path, panel, model.selected?.report_path])}
           selected={model.selected}
           original={model.original}
           native={native}

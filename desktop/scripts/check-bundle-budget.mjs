@@ -57,7 +57,9 @@ const defaultBudget = 120;
 // controls, and Plate3D deflection/debug split (with lazy captureCanvas, loadOverlayGroup,
 // findingSprites and ModelAssessment keeping Plate3D under 56 KiB and startup main/vendor
 // unchanged) bring total JS to ~1 971 KiB; total budget 1 920 → 1 990.
-const totalBudget = 1990;
+// 1 December, D1: independent workspace panes, criterion filtering and the 3D scope popover
+// bring the measured total to 1 991.6 KiB. Per-chunk limits stay unchanged.
+const totalBudget = 1992;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

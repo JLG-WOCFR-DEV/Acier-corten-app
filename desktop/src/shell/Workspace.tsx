@@ -1,4 +1,12 @@
-import { lazy, Suspense, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import {
+  lazy,
+  Suspense,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import type { ViewData } from '../plateGeometry';
 import DossierView from '../views/DossierView';
 import { WorkbenchPreview } from '../views/WorkbenchPreview';
@@ -88,9 +96,16 @@ export function Workspace({
     setHistoryOpen,
   } = workbench;
   const { settings, mechanics, selected, usable, exportState } = model;
+  const [parametersOpen, setParametersOpen] = useState(true);
+  const [inspectionOpen, setInspectionOpen] = useState(true);
+  const hasCanvas = mode !== 'variants' && !(mode === 'geometry' && journeyStep === 'dossier');
+  const hideParameters = hasCanvas && !shortWindow && !parametersOpen;
+  const hideInspection = hasCanvas && !inspectionOpen;
   return (
     <main
       className={'workspace mode-' + mode + (resizablePanels ? ' has-panel-widths' : '')}
+      data-hide-parameters={hideParameters || undefined}
+      data-hide-inspection={hideInspection || undefined}
       style={
         resizablePanels
           ? ({
@@ -159,7 +174,7 @@ export function Workspace({
         <>
           {!shortWindow && parameters}
 
-          {wideLayout && !shortWindow && (
+          {wideLayout && !shortWindow && parametersOpen && (
             <div
               className="panel-resize"
               role="separator"
@@ -174,6 +189,28 @@ export function Workspace({
             />
           )}
           <WorkbenchPreview
+            paneControls={
+              <div className="pane-toggles" role="group" aria-label="Volets de l’atelier">
+                {!shortWindow && (
+                  <button
+                    type="button"
+                    aria-controls="workbench-parameters"
+                    aria-expanded={parametersOpen}
+                    onClick={() => setParametersOpen(!parametersOpen)}
+                  >
+                    Paramètres
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-controls="workbench-inspection"
+                  aria-expanded={inspectionOpen}
+                  onClick={() => setInspectionOpen(!inspectionOpen)}
+                >
+                  Inspection
+                </button>
+              </div>
+            }
             mode={mode}
             drawingActions={
               mode === 'geometry'
@@ -279,7 +316,7 @@ export function Workspace({
             platesConfig={model.platesConfig}
             platesMotif={model.platesMotif}
           />
-          {wideLayout && !shortWindow && (
+          {wideLayout && !shortWindow && inspectionOpen && (
             <div
               className="panel-resize"
               role="separator"

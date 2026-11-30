@@ -1235,6 +1235,20 @@
   grid-template-columns: minmax(0, 1fr) minmax(calc(200px * var(--ui-scale)), calc(280px * var(--ui-scale)));
   grid-template-rows: minmax(0, 1fr);
 }
+.app .workspace[data-hide-parameters] {
+  grid-template-columns: minmax(0, 1fr) var(--inspection-track, 240px);
+}
+.app .workspace[data-hide-inspection] {
+  grid-template-columns: var(--parameters-track, 220px) minmax(0, 1fr);
+}
+.workspace.has-panel-widths {
+  --parameters-track: var(--parameters-width) 8px;
+  --inspection-track: 8px var(--inspection-width);
+}
+.app .workspace[data-hide-parameters][data-hide-inspection],
+.app.is-workbench.layout-short:not(.layout-stacked) .workspace[data-hide-inspection] {
+  grid-template-columns: minmax(0, 1fr);
+}
 .app.is-workbench.layout-stacked {
   height: auto;
   min-height: 100dvh;
