@@ -33,10 +33,10 @@ const inventory = JSON.parse(
 const preview = JSON.parse(readFileSync(new URL('../public/preview-project.json', import.meta.url)));
 const variants = JSON.parse(readFileSync(new URL('../public/preview-variants.json', import.meta.url)));
 
-test('Operation contracts cover the real dispatcher; 90 operations decode real responses without JSON changes', async () => {
+test('Operation contracts cover the real dispatcher; 91 operations decode real responses without JSON changes', async () => {
   assert.deepEqual(Object.keys(RequestContracts).sort(), inventory.operations);
   assert.deepEqual(Object.keys(ResponseContracts).sort(), inventory.operations);
-  assert.equal(new Set(corpus.records.map((row) => row.request.operation)).size, 90);
+  assert.equal(new Set(corpus.records.map((row) => row.request.operation)).size, 91);
   for (const { request, response, progress } of corpus.records) {
     assert.deepEqual(await Effect.runPromise(decodeWorkerPayload(request)), request, request.operation + ': request');
     assert.deepEqual(
@@ -487,4 +487,19 @@ test('the library decodes real managed preparations and rejects inconsistent rec
       ),
     );
   }
+});
+
+test('modal display decodes three normalized fields bound to the indexed mesh', async () => {
+  const mesh = {
+    status: 'completed', panel: 1, run_id: 'static', revision_id: 'rev',
+    qualification: 'experimental', convergence: 'single_mesh', factors: [2, 5, 6],
+    points_mm: [[0, 0], [1, 0], [0, 1]], triangles: [[0, 1, 2]],
+    normal_modes: [[0, -1, 0], [0, 0, 1], [1, 0, 0]],
+  };
+  const decode = value => Effect.runPromise(decodeWorkerResponse(value, 'stability_modes'));
+  assert.deepEqual(await decode(mesh), mesh);
+  for (const patch of [
+    { factors: [2, -1, 5] }, { factors: [2, 5] }, { triangles: [[0, 1, 3]] },
+    { normal_modes: [[1], [0, 1, 0], [1, 0, 0]] }, { normal_modes: [[0, 0, 0], ...mesh.normal_modes.slice(1)] },
+  ]) await assert.rejects(decode({ ...mesh, ...patch }), WorkerContractError);
 });

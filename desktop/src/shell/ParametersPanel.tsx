@@ -3,6 +3,7 @@ import { cuttingReviewSelection } from '../cuttingReviewSelection';
 import { UNSAVED_MESSAGE } from '../sessionState';
 import { GeometryParameters } from '../views/GeometryView';
 import { MechanicsParameters } from '../views/MechanicsView';
+import { compressiveWeight, eligibleStabilityRun, StabilityResults } from '../views/StabilityResults';
 import { ResultsParameters } from '../views/ResultsView';
 import type { Workbench } from './workbench';
 
@@ -61,6 +62,7 @@ export function ParametersPanel({
     nested,
   } = workbench;
   const { settings, mechanics, sceneRun, panelRuns, summary, latest, results, chosen, usable, exportState } = model;
+  const stabilityRun = mode === 'results' ? sceneRun : panelRuns.find(eligibleStabilityRun);
   return (
     <aside className="parameters" data-form="f06" inert={busy || undefined}>
       <div className="section-heading">
@@ -158,6 +160,33 @@ export function ParametersPanel({
           calculate={actions.calculate}
         />
       )}
+      {native &&
+        !unsaved &&
+        !unconfirmedProject &&
+        (mode === 'mechanics'
+          ? compressiveWeight(mechanics)
+          : mode === 'results' && compressiveWeight(sceneRun?.data?.case)) && (
+          <StabilityResults
+            key={JSON.stringify([
+              data.path,
+              panel,
+              stabilityRun?.id,
+              data.project.active_revision,
+              !!stabilityRun?.current,
+            ])}
+            path={data.path}
+            panel={panel}
+            run={stabilityRun}
+            showResults={() => {
+              if (stabilityRun) {
+                setRunChoice(stabilityRun.id);
+                setMode('results');
+              }
+            }}
+            busy={busy || calculating}
+            perform={perform}
+          />
+        )}
       {mode !== 'results' && (
         <div className="form-pair action-pair">
           <button disabled={!native || busy || !unsaved} onClick={actions.save}>

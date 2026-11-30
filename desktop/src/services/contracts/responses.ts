@@ -38,7 +38,7 @@ import {
   Roundtrip,
   SvgCheck,
 } from './geometry.ts';
-import { CaseSummary, qualification, ResultMetrics, View3D, VariantView } from './mechanics.ts';
+import { CaseSummary, qualification, ResultMetrics, StabilityModes, View3D, VariantView } from './mechanics.ts';
 import {
   DraftList,
   ProjectSnapshot,
@@ -288,6 +288,7 @@ export const ResponseContracts = {
   resolve_command: ProjectSnapshot,
   save_settings_draft: SaveDraft,
   dismiss_settings_draft: record({ dismissed: text }),
+  stability_modes: StabilityModes,
   view_3d: View3D,
   configure: ProjectSnapshot,
   set_import_framing: ProjectSnapshot,

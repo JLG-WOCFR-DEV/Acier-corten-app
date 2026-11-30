@@ -83,7 +83,12 @@ export function MechanicsParameters({
         </button>
         {mechanics.loads.pressure_MPa === 0 &&
           mechanics.loads.gravity_m_s2[1] !== 0 &&
-          mechanics.loads.gravity_m_s2[2] === 0 && <p>Calcul linéaire en plan. Stabilité au flambement non évaluée.</p>}
+          mechanics.loads.gravity_m_s2[2] === 0 && (
+            <p>
+              Le calcul statique donne les déplacements dans le plan. Le flambement nécessite une étude de stabilité
+              distincte.
+            </p>
+          )}
         <label className="field">
           <span>Maintien du panneau</span>
           <select value={mechanics.support} onChange={(e) => mechanical('support', e.target.value)}>

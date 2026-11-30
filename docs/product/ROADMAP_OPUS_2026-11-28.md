@@ -105,12 +105,14 @@ flowchart LR
 
 ### Lot C — Stabilité (flambement) et aperçu poids propre natif · 4–6 h
 
-*(C1 est terminé.)*
+*C1 et C2 sont terminés.*
 
-#### C2 — Exposer l’étude de flambement (`mechanical-stability`) dans l’UI native
+#### C2 — Exposer l’étude de flambement (`mechanical-stability`) dans l’UI native · **fait le 30 novembre**
 - **Contexte :** `acier-corten mechanical-stability` existe déjà en CLI mais reste invisible dans `MechanicsView.tsx` / `ResultsView.tsx`.
 - **Faire :** ajouter une option « Étude de stabilité (modes de flambement) » dans l’écran Mécanique pour les cas en compression plane, exposer les 3 premiers facteurs critiques et la déformée modale dans `ResultsView` / `Plate3D` avec les mêmes garde-fous de portée.
 - **Accepter :** contrat Effect Schema mis à jour (`requests.ts`, `responses.ts`, `worker-contract-corpus.py`) + test d’intégration mocké.
+
+Dans l’atelier natif, choisir « Poids propre · plaque dressée sur son bord inférieur », puis lancer le calcul statique. Dès qu’il est numériquement satisfaisant, le bouton « Calculer les modes de flambement » ouvre les trois premiers facteurs critiques et leurs formes hors plan en 3D dans Résultats. Chaque facteur multiplie le poids propre du calcul sélectionné. Les formes sont normalisées sur un seul maillage et l’étude reste expérimentale.
 
 #### C3 — Rendre la simulation rapide « Poids propre » accessible depuis l’atelier natif
 - **Problème :** `BrowserMechanics.tsx` (très visuel : 0°/90°, amplification, courbe charge-décharge) n’est accessible qu’en mode navigateur (`!native` dans `App.tsx:513`).

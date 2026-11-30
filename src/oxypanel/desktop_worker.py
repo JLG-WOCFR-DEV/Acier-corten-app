@@ -323,6 +323,10 @@ def dispatch(request):
         return projects.recover_project(_required_text(request, "path"))
     if operation == "resume_pending_project":
         return projects.resume_pending(_required_text(request, "path"))
+    if operation == "stability_modes":
+        from .stability import project_modes
+
+        return project_modes(_required_text(request, "path"), _required_value(request, "panel"), _required_text(request, "run_id"))
     if operation == "view_3d":
         from .view3d import project_view
 

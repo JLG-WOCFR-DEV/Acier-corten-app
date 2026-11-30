@@ -4,15 +4,18 @@ import json
 import math
 from pathlib import Path
 import re
+from tempfile import TemporaryDirectory
 
 from .mechanical_case import MechanicalCase, file_digest, write_json
-from .mechanical_decks import write_case_decks
+from .mechanical_decks import quadratic_mesh, write_case_decks
 from .mechanical_study import verified_json
 from .model import InputError
 from .solver_runner import execute
 
 
-def study(folder, destination, imperfection_mm, shape="global_quadratic_bow", modes_only=False):
+def study(
+    folder, destination, imperfection_mm, shape="global_quadratic_bow", modes_only=False, *, include_shapes=False
+):
     folder = Path(folder)
     if shape not in ("global_quadratic_bow", "mode_1"):
         raise InputError("Forme du défaut inconnue.")
@@ -25,6 +28,7 @@ def study(folder, destination, imperfection_mm, shape="global_quadratic_bow", mo
     if (
         run["execution_status"] != "completed"
         or run["numerical_status"] != "satisfactory"
+        or (modes_only and case.loads.application == "repeated")
         or case.loads.pressure_MPa != 0
         or not (vertical or horizontal)
         or (horizontal and (modes_only or shape == "mode_1"))
@@ -66,15 +70,21 @@ def study(folder, destination, imperfection_mm, shape="global_quadratic_bow", mo
     if calculation["execution_status"] == "completed":
         dat = (modes / "calculix/panel.dat").read_text()
         factors = [(int(i), float(v)) for i, v in re.findall(r"^\s*(\d+)\s+([-+0-9.Ee]+)\s*$", dat, re.M)]
-        if [i for i, _ in factors] == [1, 2, 3, 4] and all(math.isfinite(v) and v > 0 for _, v in factors):
-            report["factors"] = [v for _, v in factors]
+        values = [v for _, v in factors]
+        if (
+            [i for i, _ in factors] == [1, 2, 3, 4]
+            and all(math.isfinite(v) and v > 0 for v in values)
+            and values == sorted(values)
+        ):
+            report["factors"] = values
         else:
             report["buckling_status"] = "indeterminate"
 
     field = {}
+    shapes = [] if include_shapes else None
     if report["factors"]:
         try:
-            field, report["mode_peaks"] = _modal_field(modes, report["factors"])
+            field, report["mode_peaks"] = _modal_field(modes, report["factors"], shapes)
         except (ValueError, OSError, KeyError, IndexError):
             report["buckling_status"] = "indeterminate"
     if modes_only:
@@ -84,6 +94,8 @@ def study(folder, destination, imperfection_mm, shape="global_quadratic_bow", mo
             if p.is_file()
         }
         write_json(out / "study.json", report)
+        if include_shapes and report["buckling_status"] == "completed":
+            report["display"] = _display_mesh(mesh, shapes)
         return report
     if shape == "mode_1" and not field:
         write_json(out / "study.json", report)
@@ -187,7 +199,7 @@ def _vectors(text, quantity, group, expected):
     return result
 
 
-def _modal_field(folder, factors):
+def _modal_field(folder, factors, shapes=None):
     """Average expanded shell layers at nominal nodes before normalizing the mode."""
     import numpy as np
     from scipy.spatial import cKDTree
@@ -237,6 +249,80 @@ def _modal_field(folder, factors):
         if not np.isfinite(z).all() or not math.isclose(factor, factors[i], rel_tol=1e-5) or not z[peak]:
             raise InputError("Forme modale non exploitable.")
         peaks.append({"mode": i + 1, "factor": factor, "normal_peak_position_mm": xy[peak].tolist()})
-        if not i:
-            first = dict(zip(ids, (z / z[peak]).tolist()))
+        if not i or (shapes is not None and i < 3):
+            normalized = dict(zip(ids, (z / z[peak]).tolist()))
+            if not i:
+                first = normalized
+            if shapes is not None:
+                shapes.append(normalized)
     return first, peaks
+
+
+def _display_mesh(mesh, shapes):
+    """Keep S6 midside values and the original openings in the modal surface."""
+    nodes, cells, _ = quadratic_mesh({int(k): v for k, v in mesh["nodes"].items()}, mesh["triangles"])
+    indices = {node: i for i, node in enumerate(nodes)}
+    triangles = []
+    for cell in cells:
+        a, b, c, ab, bc, ca = (indices[tag] for tag in cell)
+        triangles.extend(((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)))
+    return {
+        "points_mm": [xy[:2] for xy in nodes.values()],
+        "triangles": triangles,
+        "normal_modes": [[field[node] for node in nodes] for field in shapes],
+    }
+
+
+def project_modes(path, panel, run_id):
+    """Read an immutable, verified result and run the modal solve outside the project."""
+    from . import projects
+
+    root, project = projects.load(path)
+    if type(panel) is not int or panel not in (1, 2, 3):
+        raise InputError("Panneau invalide.")
+    record = next((r for r in project["history"] if r["id"] == run_id and r["panel"] == panel), None)
+    if record is None:
+        return {"status": "unavailable", "reason": "Calcul absent de ce panneau."}
+
+    def current(snapshot):
+        return (
+            not snapshot["dirty"]
+            and record in snapshot["history"]
+            and record["revision"] == snapshot["active_revision"]
+            and record["configuration_sha256"]
+            == projects.digest({"settings": snapshot["settings"], "mechanical": snapshot["mechanical"]})
+        )
+
+    if not current(project):
+        raise InputError("Ce calcul appartient à une configuration antérieure.")
+    data, _ = projects.bound_result(root, project, record)
+    if data["execution_status"] != "completed" or data["numerical_status"] != "satisfactory":
+        raise InputError("Un calcul terminé et numériquement satisfaisant est requis.")
+    folder = projects.local_file(root, record["directory"]) / "result"
+    if record["study"]:
+        folder = projects.local_file(folder, data["runs"][-1]["directory"])
+    with TemporaryDirectory(prefix="oxy-flambement-") as temp:
+        # The CLI amplitude only applies to the separate nonlinear cycle, skipped here.
+        report = study(folder, Path(temp) / "modes", 0.4, modes_only=True, include_shapes=True)
+    if not current(projects.load(root)[1]):
+        raise InputError("Le panneau ou sa configuration a changé pendant le calcul.")
+    if report["buckling_status"] != "completed":
+        reasons = {
+            "cancelled": "Étude annulée.",
+            "timed_out": "Délai du solveur dépassé.",
+            "indeterminate": "Facteurs ou formes modales incomplets.",
+        }
+        return {
+            "status": "unavailable",
+            "reason": reasons.get(report["buckling_status"], "Échec de CalculiX. Vérifiez le diagnostic du solveur."),
+        }
+    return {
+        "status": "completed",
+        "panel": panel,
+        "run_id": run_id,
+        "revision_id": record["revision"],
+        "qualification": report["qualification"],
+        "convergence": report["convergence"],
+        "factors": report["factors"][:3],
+        **report["display"],
+    }

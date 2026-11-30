@@ -255,6 +255,38 @@ export const ResultView = record({
   study_level: nullable(integer),
 }).check(Schema.makeFilter(meshValid));
 export const View3D = Schema.Union([GeometryView, ResultView]);
+const signedMode = Schema.Array(finite.check(Schema.isBetween({ minimum: -1, maximum: 1 })));
+export const ModalSurface = Schema.Struct({
+  status: Schema.Literal('completed'),
+  panel,
+  run_id: text,
+  revision_id: text,
+  qualification: Schema.Literal('experimental'),
+  convergence: Schema.Literal('single_mesh'),
+  points_mm: Schema.Array(point),
+  triangles: Schema.Array(Schema.Tuple([natural, natural, natural])),
+  factors: Schema.Tuple([positive, positive, positive]),
+  normal_modes: Schema.Tuple([signedMode, signedMode, signedMode]),
+}).check(
+  Schema.makeFilter(
+    ({ points_mm, triangles, normal_modes, factors }) =>
+      points_mm.length >= 3 &&
+      triangles.length > 0 &&
+      triangles.every(
+        ([a, b, c]) =>
+          a < points_mm.length && b < points_mm.length && c < points_mm.length && a !== b && b !== c && c !== a,
+      ) &&
+      normal_modes.every((mode) => mode.length === points_mm.length && mode.some((value) => Math.abs(value) === 1)) &&
+      factors[0] <= factors[1] &&
+      factors[1] <= factors[2],
+  ),
+);
+export type ModalSurfaceData = typeof ModalSurface.Type;
+export const StabilityModes = Schema.Union([
+  ModalSurface,
+  Schema.Struct({ status: Schema.Literal('unavailable'), reason: text }),
+]);
+
 /** Historical standalone study scene: its enclosing document owns provenance. */
 export const RecordedStudyScene = record({
   ...resultFields,

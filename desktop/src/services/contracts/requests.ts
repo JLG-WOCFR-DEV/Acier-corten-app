@@ -309,6 +309,7 @@ export const RequestContracts = {
     values: EditingValues,
   }),
   dismiss_settings_draft: request('dismiss_settings_draft', { ...path, id: draftId }),
+  stability_modes: request('stability_modes', { ...path, panel, run_id: text }),
   view_3d: request('view_3d', { ...path, panel, run_id: optional(nullable(text)) }),
   configure: request('configure', {
     ...path,

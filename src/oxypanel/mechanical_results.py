@@ -114,6 +114,12 @@ def expanded_shell_nodes(path):
         for header in stream:
             if not header.strip():
                 continue
+            # Clamped S6 edges add rotation constraints after the element connectivity.
+            if re.fullmatch(r'\s*a MEAN ROTATION MPC was generated in node\s+\d+\s*', header):
+                axis = re.fullmatch(r'\s*about the axis \(([^()]*)\)\s*', stream.readline())
+                if not axis or len(finite([float(v) for v in axis[1].split(',')])) != 3:
+                    raise InputError('Axe de rotation CalculiX incomplet')
+                continue
             if not re.fullmatch(r'\s*ELEMENT\s+\d+ with label "S6\s*" and with nodes:\s*', header):
                 raise InputError('Topologie de coque CalculiX non reconnue')
             shell = tuple(map(int, stream.readline().split()))
