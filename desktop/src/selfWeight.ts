@@ -43,6 +43,13 @@ export type WeightModel = {
   panels: WeightPanel[];
 };
 
+export type ProjectWeightPanel = { index: number; hash: string };
+
+/** A catalogue source can survive edits to the panel geometry and its framing. */
+export function matchesProjectPanel(model: WeightModel, panel: ProjectWeightPanel) {
+  return model.panels[panel.index - 1]?.geometry_sha256 === panel.hash;
+}
+
 export function weightSettingsError(settings: WeightSettings): string | null {
   if (!Number.isFinite(settings.thickness) || settings.thickness < 0.5 || settings.thickness > 12)
     return 'Épaisseur : saisir une valeur entre 0,5 et 12 mm.';

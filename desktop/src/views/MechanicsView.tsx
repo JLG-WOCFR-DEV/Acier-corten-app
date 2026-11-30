@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Data, Setter } from '../workbench/types';
 import type { MachineDiagnostic } from '../machineCapabilities';
 import { runIssue } from '../actionableError';
@@ -12,6 +12,7 @@ import IssueNotice from '../IssueNotice';
 import Field from '../workbench/Field';
 type MechanicsParametersProps = {
   mechanics: Data;
+  onWeightPreview?: () => void;
   mechanical: (key: string, value: any) => void;
   nested: (section: string, key: string, value: any) => void;
   panel: number;
@@ -30,6 +31,7 @@ type MechanicsParametersProps = {
 export function MechanicsParameters({
   mechanics,
   mechanical,
+  onWeightPreview,
   nested,
   panel,
   calculSummary,
@@ -44,16 +46,40 @@ export function MechanicsParameters({
   capabilities,
   calculate,
 }: MechanicsParametersProps) {
+  const firstPose = useRef<HTMLButtonElement>(null);
   const [reuse, setReuse] = useState(true);
   return (
     <>
       <section className="form-group" data-form-group="appuis" aria-labelledby="group-appuis">
         <h2 id="group-appuis">{CONFIGURATION_GROUPS[2]}</h2>
+        {native && (
+          <>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={
+                onWeightPreview ??
+                (() => {
+                  setSolver('calculix');
+                  firstPose.current?.focus();
+                })
+              }
+            >
+              Aperçu rapide poids propre
+            </button>
+            <p className="helper">
+              {onWeightPreview
+                ? 'Explorez la base précalculée du catalogue. Pour vérifier le projet par éléments finis, utilisez les poses ci-dessous.'
+                : 'Pour ce panneau, le raccourci sélectionne CalculiX. Choisissez une pose ci-dessous, enregistrez puis lancez le calcul par éléments finis.'}
+            </p>
+          </>
+        )}
         <p>
           Ces poses remplacent la pression, la gravité et les cycles saisis par un chargement statique sous le seul
           poids propre.
         </p>
         <button
+          ref={firstPose}
           type="button"
           onClick={() => {
             mechanical('support', 'simply_supported_perimeter');

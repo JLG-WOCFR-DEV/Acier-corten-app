@@ -1,3 +1,6 @@
+import type { Motif } from '../motifCatalog';
+import type { MotifOptions } from '../motifProperties';
+import { type ProjectWeightPanel, weightSettingsError } from '../selfWeight';
 import type { ReactNode } from 'react';
 import { cuttingReviewSelection } from '../cuttingReviewSelection';
 import { UNSAVED_MESSAGE } from '../sessionState';
@@ -10,9 +13,11 @@ import type { Workbench } from './workbench';
 /** Left pane: the composition, mechanical case or calculated revision, with Enregistrer and Abandonner. */
 export function ParametersPanel({
   workbench,
+  onWeightPreview,
   issue,
   calculating = false,
 }: {
+  onWeightPreview?: (motif: Motif, options: MotifOptions, projectPanel: ProjectWeightPanel) => void;
   calculating?: boolean;
   workbench: Workbench;
   issue: ReactNode;
@@ -63,6 +68,24 @@ export function ParametersPanel({
   } = workbench;
   const { settings, mechanics, sceneRun, panelRuns, summary, latest, results, chosen, usable, exportState } = model;
   const stabilityRun = mode === 'results' ? sceneRun : panelRuns.find(eligibleStabilityRun);
+  const motif = model.catalogueSource;
+  const hash = model.selected?.geometry_sha256;
+  const options = { thickness_mm: settings?.thickness_mm, density_kg_m3: mechanics?.material.density_kg_m3 };
+  const canPreview =
+    motif &&
+    hash &&
+    !data.project.dirty &&
+    !unsaved &&
+    !unconfirmedProject &&
+    motif.panelWidthMm === settings?.panel_width_mm &&
+    motif.panelHeightMm === settings?.panel_height_mm &&
+    motif.panels === settings?.panels &&
+    !weightSettingsError({
+      thickness: options.thickness_mm,
+      density: options.density_kg_m3,
+      inclination: 0,
+      support: 'clamped_bottom',
+    });
   return (
     <aside className="parameters" data-form="f06" inert={busy || undefined}>
       <div className="section-heading">
@@ -144,6 +167,9 @@ export function ParametersPanel({
       ) : (
         <MechanicsParameters
           mechanics={mechanics}
+          onWeightPreview={
+            canPreview && onWeightPreview ? () => onWeightPreview(motif, options, { index: panel, hash }) : undefined
+          }
           mechanical={mechanical}
           nested={nested}
           panel={panel}

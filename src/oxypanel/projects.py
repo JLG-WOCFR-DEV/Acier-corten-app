@@ -682,7 +682,11 @@ def _snapshot(root, review_unavailable=False):
                                        'revision_id':revision['id'], 'contract':contract}
         for panel in report['panels']:
             index=panel['index'];preview=folder/f'panel-{index:02d}.svg'
-            result['panels'].append({**panel,'preview_svg':preview.read_text(),'report_path':str(folder/'report.html')})
+            panel_report = {**panel, 'preview_svg': preview.read_text(), 'report_path': str(folder/'report.html')}
+            geometry_hash = report.get('artifacts', {}).get(f'panel-{index:02d}.wkt')
+            if geometry_hash:
+                panel_report['geometry_sha256'] = geometry_hash
+            result['panels'].append(panel_report)
     configuration=digest({'settings':project['settings'],'mechanical':project['mechanical']})
     for run in reversed(project['history']):
         result['runs'].append(_present_run(root, project, run, configuration))

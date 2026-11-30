@@ -100,7 +100,7 @@ export default function LibraryView({
     weightError = onOpen3D
       ? weightSettingsError({ thickness, density, inclination: 0, support: 'clamped_bottom' })
       : null,
-    valid = motifOptionsValid(options) && !weightError;
+    valid = motifOptionsValid(options) && (native || !weightError);
   const mass = (row: Motif) => {
     const value = motifMass(row, options);
     return value === null ? 'Non disponible' : fmt(value) + ' kg';
@@ -323,8 +323,8 @@ export default function LibraryView({
             <input
               aria-label="Épaisseur dans la bibliothèque"
               type="number"
-              min={onOpen3D ? '0.5' : '0.000001'}
-              max={onOpen3D ? '12' : undefined}
+              min={!native && onOpen3D ? '0.5' : '0.000001'}
+              max={!native && onOpen3D ? '12' : undefined}
               step="any"
               value={Number.isFinite(thickness) ? thickness : ''}
               onChange={(event) => setThickness(event.target.valueAsNumber)}
@@ -335,8 +335,8 @@ export default function LibraryView({
             <input
               aria-label="Masse volumique dans la bibliothèque"
               type="number"
-              min={onOpen3D ? '1000' : '0.000000000001'}
-              max={onOpen3D ? '12000' : undefined}
+              min={!native && onOpen3D ? '1000' : '0.000000000001'}
+              max={!native && onOpen3D ? '12000' : undefined}
               step="any"
               value={Number.isFinite(density) ? density : ''}
               onChange={(event) => setDensity(event.target.valueAsNumber)}
@@ -449,7 +449,8 @@ export default function LibraryView({
                       native ? onPick(row.id, options) : onOpen3D ? onOpen3D(row, options) : selectMotif(row)
                     }
                   >
-                    {onOpen3D ? 'Ouvrir en 3D' : useAction.label} <ActionIcon name={native ? 'create' : 'next'} />
+                    {!native && onOpen3D ? 'Ouvrir en 3D' : useAction.label}{' '}
+                    <ActionIcon name={native ? 'create' : 'next'} />
                   </button>
                 </div>
               </article>
@@ -516,6 +517,14 @@ export default function LibraryView({
                 </p>
               </details>
             </div>
+            {native && onOpen3D && (
+              <>
+                <button disabled={busy || !!weightError} onClick={() => onOpen3D(shown, options)}>
+                  Aperçu rapide poids propre
+                </button>
+                {valid && weightError && <p className="helper">Aperçu 3D · {weightError}</p>}
+              </>
+            )}
             {native ? (
               <button
                 className="primary"

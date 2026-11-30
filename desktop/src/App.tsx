@@ -1,3 +1,4 @@
+import type { ProjectWeightPanel } from './selfWeight';
 import type { StudyName } from './services/demoResources';
 import type { ProjectContext } from './projectSession';
 import { lazy, Suspense, useCallback, useEffect, useState, type SetStateAction } from 'react';
@@ -67,7 +68,11 @@ export default function App({
   onGuide: () => void;
   active: boolean;
 }) {
-  const [browserMotif, setBrowserMotif] = useState<{ motif: Motif; options: MotifOptions } | null>(null);
+  const [browserMotif, setBrowserMotif] = useState<{
+    motif: Motif;
+    options: MotifOptions;
+    projectPanel?: ProjectWeightPanel;
+  } | null>(null);
   const projectState = useProject();
   const { data, config, unsaved, setConfig, setUnsaved } = projectState;
   const { scale: displayScale, chooseScale, issue: displayScaleIssue } = useDisplayScale();
@@ -266,7 +271,7 @@ export default function App({
     setProposal((current) => (proposalMatches(current, panel, correction, points, contourTolerance) ? current : null));
   }, [points, correction, panel, contourTolerance]);
   const { palette, closePalette, runCommand } = useShellCommands({
-    active,
+    active: active && !browserMotif,
     dialogOpen: variantDialog || framingOpen || importPreviewOpen || workshopOpen || siteOpen || cuttingOpen,
     data,
     native,
@@ -409,12 +414,25 @@ export default function App({
       : null;
   const parametersColumn =
     workbench && model.settings ? (
-      <ParametersPanel calculating={calculating} workbench={workbench} issue={model.issueInParameters && issueBlock} />
+      <ParametersPanel
+        onWeightPreview={(motif, options, projectPanel) => setBrowserMotif({ motif, options, projectPanel })}
+        calculating={calculating}
+        workbench={workbench}
+        issue={model.issueInParameters && issueBlock}
+      />
     ) : null;
   if (browserMotif)
     return (
       <Suspense fallback={<p role="status">Ouverture du motif 3D…</p>}>
-        <BrowserMechanics key={browserMotif.motif.id} {...browserMotif} onClose={() => setBrowserMotif(null)} />
+        <BrowserMechanics
+          key={browserMotif.motif.id}
+          {...browserMotif}
+          onPrepareFEM={() => {
+            setSolver('calculix');
+            setBrowserMotif(null);
+          }}
+          onClose={() => setBrowserMotif(null)}
+        />
       </Suspense>
     );
   return (
@@ -521,7 +539,7 @@ export default function App({
           native={native}
           busy={busy}
           onPick={(id, options) => void actions.startMotif(id, options)}
-          onOpen3D={!native ? (motif, options) => setBrowserMotif({ motif, options }) : undefined}
+          onOpen3D={(motif, options) => setBrowserMotif({ motif, options })}
           onImport={() => void actions.create()}
           onPrompt={() => runCommand('cutting-prompt')}
           onClose={data ? () => setMotifsOpen(false) : undefined}

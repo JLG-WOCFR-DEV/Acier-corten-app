@@ -94,6 +94,7 @@ export const GeometryAnalysis = record(geometryFields);
 export const PanelReport = record({
   ...geometryFields,
   index: panel,
+  geometry_sha256: optional(sha256),
   preview_svg: text,
   report_path: Schema.String,
   dxf_roundtrip: optional(Roundtrip),

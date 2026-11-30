@@ -1,7 +1,14 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { Motif } from './motifCatalog';
 import type { MotifOptions } from './motifProperties';
-import { calculateSelfWeight, weightSettingsError, type WeightModel, type WeightSupport } from './selfWeight';
+import {
+  calculateSelfWeight,
+  matchesProjectPanel,
+  type ProjectWeightPanel,
+  weightSettingsError,
+  type WeightModel,
+  type WeightSupport,
+} from './selfWeight';
 import { loadWeightModel } from './services/selfWeightResources';
 import { nonlinearSettingsError, type NonlinearSettings, type NonlinearResult } from './nonlinearWeight';
 import { runNonlinearWeight } from './services/nonlinearWeightService';
@@ -19,18 +26,23 @@ type SimulationSettings = NonlinearSettings & { mode: 'linear' | 'nonlinear' };
 export default function BrowserMechanics({
   motif,
   options,
+  projectPanel,
+  onPrepareFEM,
   onClose,
 }: {
   motif: Motif;
   options: MotifOptions;
+  projectPanel?: ProjectWeightPanel;
+  onPrepareFEM?: () => void;
   onClose: () => void;
 }) {
+  const backLabel = projectPanel ? 'Retour à la mécanique' : 'Retour à la bibliothèque';
   const initial: SimulationSettings = {
     thickness: options.thickness_mm,
     density: options.density_kg_m3,
-    inclination: 0,
-    support: 'clamped_bottom',
-    mode: 'nonlinear',
+    inclination: projectPanel ? 90 : 0,
+    support: projectPanel ? 'simply_supported_perimeter' : 'clamped_bottom',
+    mode: projectPanel ? 'linear' : 'nonlinear',
     yieldMPa: 355,
     hardeningMPa: 1000,
     imperfectionMm: Math.min(10, motif.panelHeightMm / 1000),
@@ -39,7 +51,7 @@ export default function BrowserMechanics({
     [applied, setApplied] = useState(initial);
   const [model, setModel] = useState<WeightModel | null>(null),
     [error, setError] = useState('');
-  const [panel, setPanel] = useState(0),
+  const [panel, setPanel] = useState(projectPanel ? projectPanel.index - 1 : 0),
     [retry, setRetry] = useState(0),
     [light, setLight] = useState(false);
   const [amplification, setAmplification] = useState(1),
@@ -57,13 +69,20 @@ export default function BrowserMechanics({
     setError('');
     loadWeightModel(motif, controller.signal)
       .then((value) => {
-        if (!controller.signal.aborted) setModel(value);
+        if (controller.signal.aborted) return;
+        if (projectPanel && !matchesProjectPanel(value, projectPanel)) {
+          setError(
+            'La géométrie analysée diffère de la base catalogue. Revenez en Mécanique pour calculer ce panneau avec ses propres appuis.',
+          );
+          return;
+        }
+        setModel(value);
       })
       .catch(() => {
         if (!controller.signal.aborted) setError('Le modèle n’a pas pu être chargé. Réessayez.');
       });
     return () => controller.abort();
-  }, [motif, retry]);
+  }, [motif, retry, projectPanel]);
   useEffect(() => {
     setCycle(null);
     setPhase('loaded');
@@ -140,7 +159,7 @@ export default function BrowserMechanics({
     <div className="app study-preview browser-mechanics">
       <header className="topbar">
         <strong>Motifs · 3D et poids propre</strong>
-        <button onClick={onClose}>Retour à la bibliothèque</button>
+        <button onClick={onClose}>{backLabel}</button>
       </header>
       <main className="study-preview-layout">
         <section className="study-preview-info" aria-label="Réglages du poids propre">
@@ -149,7 +168,18 @@ export default function BrowserMechanics({
             {fmt(motif.panelWidthMm)} × {fmt(motif.panelHeightMm)} mm · {motif.panels} panneau
             {motif.panels > 1 ? 'x' : ''}
           </p>
-          {motif.panels > 1 && (
+          {projectPanel && (
+            <p>
+              Panneau {projectPanel.index} · Aperçu sur la base catalogue. Les appuis et les propriétés de cet aperçu se
+              règlent ici. Le calcul du projet reste accessible en Mécanique.
+            </p>
+          )}
+          {projectPanel && onPrepareFEM && (error || (p && p.status !== 'available')) && (
+            <button type="button" onClick={onPrepareFEM}>
+              Préparer le calcul avec CalculiX
+            </button>
+          )}
+          {!projectPanel && motif.panels > 1 && (
             <label className="field">
               Panneau{' '}
               <select aria-label="Panneau du motif" value={panel} onChange={(e) => setPanel(Number(e.target.value))}>
@@ -561,7 +591,7 @@ export default function BrowserMechanics({
             <p role="status">Chargement du motif 3D…</p>
           ) : (
             <div className="study-preview-scene">
-              <View3DBoundary onExit={onClose} exitLabel="Retour à la bibliothèque">
+              <View3DBoundary onExit={onClose} exitLabel={backLabel}>
                 <Suspense fallback={<p>Préparation de la vue 3D…</p>}>
                   {light ? (
                     <SoftwarePlate3D data={visible} amplification={showShape ? 0 : amplification} />

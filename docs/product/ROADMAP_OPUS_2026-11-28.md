@@ -105,7 +105,7 @@ flowchart LR
 
 ### Lot C — Stabilité (flambement) et aperçu poids propre natif · 4–6 h
 
-*C1 et C2 sont terminés.*
+*C1 à C3 sont terminés.*
 
 #### C2 — Exposer l’étude de flambement (`mechanical-stability`) dans l’UI native · **fait le 30 novembre**
 - **Contexte :** `acier-corten mechanical-stability` existe déjà en CLI mais reste invisible dans `MechanicsView.tsx` / `ResultsView.tsx`.
@@ -114,9 +114,11 @@ flowchart LR
 
 Dans l’atelier natif, choisir « Poids propre · plaque dressée sur son bord inférieur », puis lancer le calcul statique. Dès qu’il est numériquement satisfaisant, le bouton « Calculer les modes de flambement » ouvre les trois premiers facteurs critiques et leurs formes hors plan en 3D dans Résultats. Chaque facteur multiplie le poids propre du calcul sélectionné. Les formes sont normalisées sur un seul maillage et l’étude reste expérimentale.
 
-#### C3 — Rendre la simulation rapide « Poids propre » accessible depuis l’atelier natif
+#### C3 — Rendre la simulation rapide « Poids propre » accessible depuis l’atelier natif · **fait**
 - **Problème :** `BrowserMechanics.tsx` (très visuel : 0°/90°, amplification, courbe charge-décharge) n’est accessible qu’en mode navigateur (`!native` dans `App.tsx:513`).
 - **Faire :** proposer dans l’atelier natif un bouton *« Aperçu rapide poids propre »* (pour les motifs du catalogue disposant d’une base précalculée, ou en raccourci vers les préréglages CalculiX *plaque couchée / dressée* pour un dessin personnel), en gardant une séparation claire entre modèle réduit et vérification FEM complète.
+
+La fiche du motif et l’écran Mécanique donnent accès à l’aperçu. Depuis le projet, l’empreinte de la pièce analysée doit correspondre au panneau précalculé. Le retour conserve le projet ouvert. Pour un dessin personnel, le raccourci prépare CalculiX et amène au choix de la pose couchée ou dressée.
 
 ---
 
