@@ -83,7 +83,7 @@ flowchart LR
 
 ### Lot B — Finitions métier & planche cotée · 2–3 h
 
-*(B1, B2 et B3 sont terminés ; il reste B4 et le report graphique des traverses sur la planche cotée.)*
+*B1 à B5 sont terminés.*
 
 #### B4 — Ouvrir un chemin de confirmation complet dans `verdict.py` · **fait le 28 novembre (Opus)**
 - Décision de Jérôme : tout rendre confirmable. Schéma 6 du profil atelier : rubriques **Ponts longs** (largeur minimale au-delà d’une longueur, jamais sous le pont minimal en vigueur) et **Ajour global maximal** (%), et mesure de la rubrique **Manutention** (kg par personne). Chacune ne se confirme qu’avec sa mesure.
