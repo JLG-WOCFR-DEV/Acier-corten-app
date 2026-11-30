@@ -133,9 +133,11 @@ La fiche du motif et l’écran Mécanique donnent accès à l’aperçu. Depuis
 
 Les commandes *Paramètres* et *Inspection* libèrent la place du dessin et conservent la saisie lors de la réouverture. En 3D, *Réglages experts* ouvre les commandes de lecture et *Hypothèses & portée* rassemble les informations du calcul affiché. Les alertes de révision et de limite du modèle restent visibles dans la vue principale. Un clic sur une pastille affiche la source des seuils et les constats du critère.
 
-#### D2 — Édition directe à la souris sur le plan 2D *(complément du bouton 1-clic déjà livré)*
+#### D2 — Édition directe à la souris sur le plan 2D *(complément du bouton 1-clic déjà livré)* · **fait**
 - **Problème :** les ponts (`GeometryView.tsx:371-409`) et les zones protégées (`CuttingPromptWorkflow.tsx:333-360`) se saisissent encore par coordonnées numériques X/Y.
 - **Faire :** outil interactif sur `DrawingCanvas` : cliquer-glisser pour tracer un pont (aimantation aux deux bords, prévisualisation largeur en mm) ou un rectangle de zone protégée.
+
+Dans *Découpe → Ajouter un pont*, le glisser accroche les extrémités aux contours analysés à 8 pixels ou moins du pointeur. La bande montre la largeur saisie en mm. Alt permet une extrémité libre, Échap annule le geste et *Appliquer et réanalyser* valide la proposition. Dans *Décrire une idée → Zones à conserver en métal plein*, le tracé entre deux coins renseigne les quatre cotes du brief. Elles restent éditables au clavier.
 
 #### D3 — Glisser-déposer, coller (`Ctrl+V`) et comparateur visuel
 - Accepter le glisser-déposer d’un fichier `.svg`, `.dxf` ou `.png` sur la fenêtre principale et le collage direct d’un SVG ou d’une image dans *Décrire un motif*.

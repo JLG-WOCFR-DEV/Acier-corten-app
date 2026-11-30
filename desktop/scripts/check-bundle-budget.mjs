@@ -59,7 +59,9 @@ const defaultBudget = 120;
 // unchanged) bring total JS to ~1 971 KiB; total budget 1 920 → 1 990.
 // 1 December, D1: independent workspace panes, criterion filtering and the 3D scope popover
 // bring the measured total to 1 991.6 KiB. Per-chunk limits stay unchanged.
-const totalBudget = 1992;
+// D2 adds cut-edge snapping and the protected-zone drawing in the brief, sharing the
+// dimensioned panel frame. Total JS is 1 995.9 KiB; the individual chunk limits still hold.
+const totalBudget = 1997;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

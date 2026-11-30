@@ -1,16 +1,17 @@
 import { operationIssue, type Issue } from './actionableError';
 import IssueNotice from './IssueNotice';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createNativeWorkerTransport } from './services/nativeWorker';
 import { createCorrectionPreviewSession } from './services/correctionPreview';
 import type { WorkerTransport } from './workerSession';
 import { IconButton } from './ActionIcon';
 import { screenToPanel } from './panelCoordinates';
+import { bridgeContours, snapBridgePoint } from './bridgeSnap';
 import { finishDrag, gestureContext, nudge } from './correctionGesture';
 import type { DrawingViewport } from './drawingTools';
 
 type Data = Record<string, any>;
-type Point = { x: number; y: number };
+type Point = { x: number; y: number; snapped?: boolean };
 type Points = { x: number; y: number; x2: number; y2: number; width: number; radius: number; amount: number };
 export default function CorrectionOverlay({
   width,
@@ -19,6 +20,7 @@ export default function CorrectionOverlay({
   path,
   revision,
   previewIdentity,
+  baseSvg,
   previewTransport,
   viewport,
   correction,
@@ -38,6 +40,7 @@ export default function CorrectionOverlay({
   path: string;
   revision: string;
   previewIdentity?: string;
+  baseSvg?: string;
   previewTransport?: WorkerTransport;
   viewport?: DrawingViewport;
   correction: string;
@@ -64,6 +67,11 @@ export default function CorrectionOverlay({
     [end, setEnd] = useState<Point | null>(null),
     [note, setNote] = useState(''),
     [issue, setIssue] = useState<Issue | null>(null);
+  const contours = useMemo(
+    () => (correction === 'bridge' && baseSvg ? bridgeContours(baseSvg) : []),
+    [correction, baseSvg],
+  );
+  const pointer = useRef<{ id: number; movingStart: boolean; clientX: number; clientY: number } | null>(null);
   const context = JSON.stringify([
     gestureContext(path, panel, correction),
     revision,
@@ -75,6 +83,7 @@ export default function CorrectionOverlay({
   const currentContext = useRef(context);
   currentContext.current = context;
   function drop(message = '') {
+    pointer.current = null;
     dropped.current = true;
     window.clearTimeout(timer.current);
     service.current?.invalidate();
@@ -108,7 +117,8 @@ export default function CorrectionOverlay({
   }, [context]);
   useEffect(() => {
     service.current?.pause(busy);
-    if (busy) preview.current(null);
+    if (busy && pointer.current) drop();
+    else if (busy) preview.current(null);
   }, [busy, native, previewTransport]);
   useEffect(() => {
     if (!draft) return;
@@ -147,11 +157,14 @@ export default function CorrectionOverlay({
     };
   }
   function locate(event: React.PointerEvent) {
-    return screenToPanel(event.clientX, event.clientY, frame(), panel);
+    const box = frame();
+    const point = screenToPanel(event.clientX, event.clientY, box, panel);
+    if (!point || correction !== 'bridge' || event.altKey) return point;
+    return snapBridgePoint(point, contours, (8 * width) / (box.width * box.zoom));
   }
   function parameters(point: Point, other = point) {
     return {
-      start: [draft?.x ?? point.x, draft?.y ?? point.y],
+      start: [point.x, point.y],
       end: [other.x, other.y],
       center: [point.x, point.y],
       width_mm: bridgeWidth,
@@ -177,8 +190,13 @@ export default function CorrectionOverlay({
     }, 80);
   }
   function down(event: React.PointerEvent) {
-    if (event.button !== 0) return;
-    if ((event.target as HTMLElement).closest('.correction-tools, .correction-handle')) return;
+    if (event.button !== 0 || busy || pointer.current) return;
+    const target = event.target as Element;
+    if (
+      target.closest('.correction-tools, .correction-issue') ||
+      (correction !== 'bridge' && target.closest('.correction-handle'))
+    )
+      return;
     const point = locate(event);
     if (!point) {
       setNote('Point hors du panneau : aucune correction créée.');
@@ -189,24 +207,42 @@ export default function CorrectionOverlay({
     committed.current = null;
     setNote('');
     setIssue(null);
-    setDraft(point);
-    setEnd(point);
+    const handle = correction === 'bridge' ? target.closest('[data-endpoint]')?.getAttribute('data-endpoint') : null;
+    pointer.current = {
+      id: event.pointerId,
+      movingStart: handle === 'start',
+      clientX: event.clientX,
+      clientY: event.clientY,
+    };
+    setDraft(handle === 'end' ? { x: points.x, y: points.y } : point);
+    setEnd(handle === 'start' ? { x: points.x2, y: points.y2 } : point);
     event.currentTarget.setPointerCapture(event.pointerId);
     if (correction !== 'bridge') schedule(parameters(point));
   }
   function move(event: React.PointerEvent) {
-    if (!draft || correction !== 'bridge' || dropped.current) return;
+    if (!draft || !end || pointer.current?.id !== event.pointerId || correction !== 'bridge' || dropped.current) return;
     const point = locate(event);
     if (!point) {
       setNote('Le geste sort du panneau.');
       return;
     }
     setNote('');
-    setEnd(point);
-    schedule(parameters(draft, point));
+    if (pointer.current.movingStart) {
+      setDraft(point);
+      schedule(parameters(point, end));
+    } else {
+      setEnd(point);
+      schedule(parameters(draft, point));
+    }
   }
   function up(event: React.PointerEvent) {
-    if (!draft) return;
+    if (!draft || !end || pointer.current?.id !== event.pointerId) return;
+    const { movingStart, clientX, clientY } = pointer.current;
+    if (correction === 'bridge' && Math.hypot(event.clientX - clientX, event.clientY - clientY) < 2) {
+      drop();
+      return;
+    }
+    pointer.current = null;
     const point = locate(event);
     window.clearTimeout(timer.current);
     const decision = finishDrag(dropped.current, !!draft && !!point);
@@ -218,8 +254,11 @@ export default function CorrectionOverlay({
       preview.current(null);
       return;
     }
-    const origin = draft ?? point;
-    const value = parameters(correction === 'bridge' ? origin : point, point);
+    const value = parameters(correction === 'bridge' && !movingStart ? draft : point, movingStart ? end : point);
+    if (correction === 'bridge' && value.start[0] === value.end[0] && value.start[1] === value.end[1]) {
+      drop('Choisissez deux points distincts pour le pont.');
+      return;
+    }
     onPoints(
       correction === 'bridge'
         ? { x: value.start[0], y: value.start[1], x2: value.end[0], y2: value.end[1] }
@@ -283,7 +322,12 @@ export default function CorrectionOverlay({
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
-      onPointerCancel={() => drop('Geste annulé.')}
+      onPointerCancel={(event) => {
+        if (pointer.current?.id === event.pointerId) drop('Geste annulé.');
+      }}
+      onLostPointerCapture={(event) => {
+        if (pointer.current?.id === event.pointerId) drop('Geste annulé.');
+      }}
     >
       {!viewport && (
         <div className="correction-tools" onPointerDown={(event) => event.stopPropagation()}>
@@ -310,7 +354,17 @@ export default function CorrectionOverlay({
         role="group"
         aria-label="Poignées de correction"
       >
-        {correction === 'bridge' && <line x1={start.x} y1={start.y} x2={arrival.x} y2={arrival.y} />}
+        {correction === 'bridge' && (
+          <line
+            className="bridge-footprint"
+            x1={start.x}
+            y1={start.y}
+            x2={arrival.x}
+            y2={arrival.y}
+            strokeWidth={bridgeWidth}
+            strokeLinecap="square"
+          />
+        )}
         {correction === 'thicken' && <circle className="zone" cx={start.x} cy={start.y} r={radius} />}
         <circle
           className="correction-handle"
@@ -319,6 +373,8 @@ export default function CorrectionOverlay({
           aria-label={
             correction === 'bridge' ? 'Départ du pont' : correction === 'thicken' ? 'Centre de la zone' : 'Évidement'
           }
+          data-endpoint="start"
+          data-snapped={draft?.snapped || undefined}
           cx={start.x}
           cy={start.y}
           r={mark}
@@ -330,6 +386,8 @@ export default function CorrectionOverlay({
             tabIndex={0}
             role="button"
             aria-label="Arrivée du pont"
+            data-endpoint="end"
+            data-snapped={end?.snapped || undefined}
             cx={arrival.x}
             cy={arrival.y}
             r={mark}

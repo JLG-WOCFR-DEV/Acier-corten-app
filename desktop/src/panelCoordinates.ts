@@ -26,3 +26,23 @@ export function screenToPanel(clientX: number, clientY: number, frame: PanelFram
     mechanicalY: frame.panelHeightMm - (localY / frame.height) * frame.panelHeightMm,
   };
 }
+
+/** Normalize a dragged pair of corners to the brief's [X, Y, width, height] in millimetres. */
+export function panelRectangle(
+  start: { x: number; y: number },
+  end: { x: number; y: number },
+  width: number,
+  height: number,
+): [number, number, number, number] {
+  const corner = (value: number, limit: number) => Math.min(limit, Math.max(0, Math.round(value * 100) / 100));
+  const x = corner(Math.min(start.x, end.x), width),
+    y = corner(Math.min(start.y, end.y), height);
+  const right = corner(Math.max(start.x, end.x), width),
+    bottom = corner(Math.max(start.y, end.y), height);
+  return [
+    x,
+    y,
+    Math.min(width - x, Math.round((right - x) * 100) / 100),
+    Math.min(height - y, Math.round((bottom - y) * 100) / 100),
+  ];
+}

@@ -152,6 +152,7 @@ export function WorkbenchPreview({
         !['simplify_contours', 'bridge_group'].includes(correction) &&
         selected ? (
           <CorrectionOverlay
+            baseSvg={data.panels?.find((piece: Data) => piece.index === panel)?.preview_svg}
             viewport={viewport}
             width={drawn.panel_width_mm}
             height={drawn.panel_height_mm}

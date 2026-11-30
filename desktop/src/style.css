@@ -1021,7 +1021,14 @@ dd {
   transform-origin: center center;
   overflow: visible;
 }
-.correction-handles line,
+.correction-handles .bridge-footprint {
+  stroke: var(--drawing-support);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.correction-handles [data-snapped] {
+  fill: var(--drawing-support);
+}
 .correction-handles .zone {
   fill: none;
   stroke: var(--drawing-support);

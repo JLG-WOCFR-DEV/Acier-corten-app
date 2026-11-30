@@ -1,12 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-  type PointerEvent,
-  type KeyboardEvent,
-} from 'react';
+import { useEffect, useRef, useState, type ReactNode, type PointerEvent, type KeyboardEvent } from 'react';
 import {
   INITIAL_VIEWPORT,
   centreOn,
@@ -18,6 +10,7 @@ import {
   type DrawingViewport,
 } from './drawingTools';
 import { screenToPanel } from './panelCoordinates';
+import PanelDrawing from './PanelDrawing';
 import { nudge } from './correctionGesture';
 import { number } from './workbench/display';
 import FindingMarkers from './FindingMarkers';
@@ -241,7 +234,6 @@ export default function DrawingCanvas({
         );
     }
   }
-  const transform = `translate(${viewport.panX}px, ${viewport.panY}px) scale(${viewport.zoom})`;
   return (
     <>
       {actions && (
@@ -254,82 +246,63 @@ export default function DrawingCanvas({
           actions={actions}
         />
       )}
-      <div className="drawing" data-drawing-tool={tool} data-drawing-zoom={viewport.zoom}>
-        <div className="plate-frame" style={{ '--plate-aspect': width / height } as CSSProperties}>
-          <div className="dimension horizontal">{number(width)} mm</div>
+      <PanelDrawing width={width} height={height} tool={tool} viewport={viewport} plate={plate} interactive={!!actions}>
+        {children}
+        {actions && tool !== 'correction' && (
           <div
-            ref={plate}
-            className={`plate${actions ? ' drawing-viewport' : ''}`}
-            style={
-              {
-                '--plate-transform': transform,
-                '--correction-zoom': viewport.zoom,
-              } as CSSProperties
+            ref={interaction}
+            className={`drawing-interaction tool-${tool}`}
+            tabIndex={0}
+            role="group"
+            aria-label={
+              tool === 'pan'
+                ? 'Déplacement du dessin'
+                : tool === 'measure'
+                  ? 'Mesure sur le panneau'
+                  : 'Sélection sur le panneau'
             }
+            aria-describedby="drawing-instructions"
+            onPointerDown={down}
+            onPointerMove={move}
+            onPointerUp={up}
+            onPointerCancel={cancel}
+            onLostPointerCapture={() => {
+              if (drag.current || measuring.current !== null) cancel();
+            }}
+            onKeyDown={key}
           >
-            {children}
-            {actions && tool !== 'correction' && (
-              <div
-                ref={interaction}
-                className={`drawing-interaction tool-${tool}`}
-                tabIndex={0}
-                role="group"
-                aria-label={
-                  tool === 'pan'
-                    ? 'Déplacement du dessin'
-                    : tool === 'measure'
-                      ? 'Mesure sur le panneau'
-                      : 'Sélection sur le panneau'
-                }
-                aria-describedby="drawing-instructions"
-                onPointerDown={down}
-                onPointerMove={move}
-                onPointerUp={up}
-                onPointerCancel={cancel}
-                onLostPointerCapture={() => {
-                  if (drag.current || measuring.current !== null) cancel();
-                }}
-                onKeyDown={key}
-              >
-                <svg
-                  className="drawing-marks"
-                  viewBox={`0 0 ${width} ${height}`}
-                  aria-label="Carte des observations du panneau"
-                >
-                  <FindingMarkers
-                    findings={findings}
-                    width={width}
-                    height={height}
-                    onSelect={pick}
-                    selected={selectedFinding}
+            <svg
+              className="drawing-marks"
+              viewBox={`0 0 ${width} ${height}`}
+              aria-label="Carte des observations du panneau"
+            >
+              <FindingMarkers
+                findings={findings}
+                width={width}
+                height={height}
+                onSelect={pick}
+                selected={selectedFinding}
+              />
+              {measurement && (
+                <>
+                  <line
+                    x1={measurement.start.x}
+                    y1={measurement.start.y}
+                    x2={measurement.end.x}
+                    y2={measurement.end.y}
                   />
-                  {measurement && (
-                    <>
-                      <line
-                        x1={measurement.start.x}
-                        y1={measurement.start.y}
-                        x2={measurement.end.x}
-                        y2={measurement.end.y}
-                      />
-                      <circle cx={measurement.start.x} cy={measurement.start.y} r={Math.max(width, height) / 100} />
-                      <circle cx={measurement.end.x} cy={measurement.end.y} r={Math.max(width, height) / 100} />
-                    </>
-                  )}
-                  {(tool === 'measure' || tool === 'select') && (
-                    <circle className="drawing-cursor" cx={cursor.x} cy={cursor.y} r={Math.max(width, height) / 80} />
-                  )}
-                </svg>
-              </div>
-            )}
-            {tool === 'correction' && correctionOverlay(viewport)}
+                  <circle cx={measurement.start.x} cy={measurement.start.y} r={Math.max(width, height) / 100} />
+                  <circle cx={measurement.end.x} cy={measurement.end.y} r={Math.max(width, height) / 100} />
+                </>
+              )}
+              {(tool === 'measure' || tool === 'select') && (
+                <circle className="drawing-cursor" cx={cursor.x} cy={cursor.y} r={Math.max(width, height) / 80} />
+              )}
+            </svg>
           </div>
-          <div className="dimension vertical">{number(height)} mm</div>
-        </div>
-        <div className="axis">
-          X → · Y ↓<br />
-          <small>Repère du dessin</small>
-        </div>
-      </div>
+        )}
+        {tool === 'correction' && correctionOverlay(viewport)}
+      </PanelDrawing>
       {actions && (
         <div className="drawing-instructions" id="drawing-instructions" role="status" aria-live="polite">
           {measurement
@@ -340,7 +313,9 @@ export default function DrawingCanvas({
                 : tool === 'measure'
                   ? 'Deux points pour mesurer. Au clavier : Entrée, flèches, Entrée.'
                   : tool === 'correction'
-                    ? 'Tracez la correction ; elle restera une proposition.'
+                    ? actions.bridgeActive
+                      ? 'Glissez entre deux bords pour proposer un pont. Alt permet de placer un point libre.'
+                      : 'Tracez la correction ; elle restera une proposition.'
                     : 'Sélectionnez une observation. Au clavier : flèches puis Entrée.')}
         </div>
       )}

@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { bridgeContours, snapBridgePoint } from '../src/bridgeSnap.ts';
+import { panelRectangle } from '../src/panelCoordinates.ts';
 import { finishDrag, nudge, proposalMatches } from '../src/correctionGesture.ts';
 
 test('one drag commits once, and a cancelled or outside gesture does not', () => {
@@ -39,4 +41,28 @@ test('a grouped plan is invalidated by a width or panel change', () => {
   assert.equal(proposalMatches(proposal, 1, 'bridge_group', { ...points, width: 10 }, 0.1), false);
   assert.equal(proposalMatches(proposal, 2, 'bridge_group', points, 0.1), false);
   assert.equal(proposalMatches(proposal, 1, 'bridge', points, 0.1), false);
+});
+
+test('bridge endpoints snap to the nearest point of each closed cut edge within the view reach', () => {
+  const svg =
+    '<svg><path d="M 0,0 L 50,0 L 50,50 L 0,50 Z M 10,10 L 40,10 L 40,40 L 10,40 Z"/><path d="M 60,0 L 70,10 L 50,10 Z"/></svg>';
+  const rings = bridgeContours(svg);
+  assert.equal(rings.length, 3);
+  assert.deepEqual(snapBridgePoint({ x: 11, y: 22 }, rings, 2), { x: 10, y: 22, snapped: true });
+  assert.deepEqual(snapBridgePoint({ x: 39, y: 22 }, rings, 2), { x: 40, y: 22, snapped: true });
+  assert.deepEqual(snapBridgePoint({ x: 63, y: 5 }, rings, 2), { x: 64, y: 4, snapped: true });
+  assert.deepEqual(snapBridgePoint({ x: 11, y: 22 }, rings, 0.5), { x: 11, y: 22 });
+  assert.deepEqual(bridgeContours('<svg><path d="M 0,0 L 1,1 L 2,0"/></svg>'), []);
+});
+
+test('protected zones keep the upper-left origin for either drag direction, including panel edges', () => {
+  const start = { x: 180.004, y: 450 },
+    end = { x: 630, y: 1350 };
+  for (const [a, b] of [
+    [start, end],
+    [end, start],
+  ])
+    assert.deepEqual(panelRectangle(a, b, 900, 1800), [180, 450, 450, 900]);
+  assert.deepEqual(panelRectangle(start, start, 900, 1800), [180, 450, 0, 0]);
+  assert.deepEqual(panelRectangle({ x: 0, y: 0 }, { x: 900, y: 1800 }, 900, 1800), [0, 0, 900, 1800]);
 });

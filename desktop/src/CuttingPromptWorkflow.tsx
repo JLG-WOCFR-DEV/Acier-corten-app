@@ -1,3 +1,4 @@
+import ProtectedZoneDrawing from './ProtectedZoneDrawing';
 import IssueNotice from './IssueNotice';
 import PanelFormatSelect from './workbench/PanelFormatSelect';
 import { copyText } from './services/browserFiles';
@@ -341,7 +342,22 @@ export default function CuttingPromptWorkflow({
             <div className="cutting-fields">{fields.slice(0, 3).map(dimension)}</div>
             <details>
               <summary>Zones à conserver en métal plein</summary>
-              <p>Rectangles en mm, origine en haut à gauche du panneau.</p>
+              <ProtectedZoneDrawing
+                key={JSON.stringify([spec.width_mm, spec.height_mm, open])}
+                width={spec.width_mm}
+                height={spec.height_mm}
+                zones={spec.protected_zones ?? []}
+                disabled={locked}
+                onAdd={(zone) => {
+                  setSpec((current) =>
+                    (current.protected_zones?.length ?? 0) >= 16
+                      ? current
+                      : { ...current, protected_zones: [...(current.protected_zones ?? []), zone] },
+                  );
+                  setResult(null);
+                  setNotice('');
+                }}
+              />
               {spec.protected_zones?.map((zone, i) => (
                 <fieldset key={i}>
                   <legend>Zone {i + 1}</legend>
@@ -350,6 +366,7 @@ export default function CuttingPromptWorkflow({
                       {label}{' '}
                       <input
                         type="number"
+                        step="any"
                         value={Number.isFinite(zone[j]) ? zone[j] : ''}
                         onChange={(e) => {
                           const zones = structuredClone(spec.protected_zones!);
