@@ -63,6 +63,12 @@ SOURCE_TEXTS = {
     "default": "valeurs provisoires par défaut",
 }
 QUALIFIER = " selon les seuils provisoires"
+# Critères que le profil atelier peut confirmer. La rigidité dépend du site et de la matière du
+# projet, que l'atelier ne confirme pas : quand elle seule reste déclarée, le verdict le dit au lieu
+# de laisser croire que les seuils de l'atelier sont encore provisoires.
+WORKSHOP_CRITERIA = ("cutting", "flatness", "format", "thickness", "handling")
+PROJECT_QUALIFIER = " : seuils atelier confirmés, site et matière du projet "
+PROJECT_STATES = {"declared": "déclarés", "default": "provisoires"}
 # Confirmation of one threshold, cited beside it in a line's detail.
 CITED = {"confirmed": "profil atelier confirmé", "declared": "déclaré, non confirmé", "default": "provisoire"}
 # Au-delà de deux personnes, la pose demande un moyen de levage.
@@ -299,8 +305,9 @@ def summarize(lines):
     status = max((line["status"] for line in lines), key=STATUSES.index)
     source = _weakest([line["source"] for line in lines])
     label = {"ok": "Découpable", "review": "À faire valider", "blocked": "Non découpable"}[status]
+    workshop = _weakest([line["source"] for line in lines if line["criterion"] in WORKSHOP_CRITERIA] or [source])
     if status != "review" and source != "confirmed":
-        label += QUALIFIER
+        label += PROJECT_QUALIFIER + PROJECT_STATES[source] if workshop == "confirmed" else QUALIFIER
     return {"schema_version": 1, "status": status, "label": label, "source": source, "criteria": lines}
 
 
