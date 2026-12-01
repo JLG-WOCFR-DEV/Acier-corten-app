@@ -10,7 +10,7 @@ from oxypanel import stress_convergence
 from oxypanel.mechanical_case import file_digest, read_json, write_json
 
 
-def verified_field(reference, folder, level, segments, radius):
+def verified_field(reference, folder, level, segments, radius, neck_width=2.0):
     row = read_json(folder / "result.json")
     dat = "decharge/calculix/panel.dat"
     if (
@@ -19,6 +19,7 @@ def verified_field(reference, folder, level, segments, radius):
         or row["solver_image_id"] != reference["solver_image_id"]
         or row["segments_per_quarter"] != segments
         or row.get("fillet_radius_mm", 1) != radius
+        or row.get("neck_width_mm", 2) != neck_width
         or file_digest(folder / "mesh.json") != row["mesh_sha256"]
         or file_digest(folder / "cycle" / dat) != row["artifacts_sha256"][dat]
         or not all(row["phases"][phase]["force_balanced"] for phase in stress_convergence.PHASES)
@@ -31,6 +32,34 @@ def verified_field(reference, folder, level, segments, radius):
     if local["peaks"] != row["root_peaks"]:
         raise ValueError("Pic local incompatible avec le bilan.")
     return row, field, local
+
+
+def compare_sensitivity(reference, folders, variants):
+    cases = []
+    paths = iter(folders)
+    for radius, width in variants:
+        meshes = []
+        fields = []
+        for level in (3, 4):
+            row, full, local = verified_field(reference, next(paths), level, 48, radius, width)
+            peak = full["peaks"]["loaded"]
+            if peak["peak_MPa"] != local["peaks"]["loaded"]["peak_MPa"]:
+                raise ValueError("Le pic du panneau est sorti de la fenêtre du raccord.")
+            meshes.append(
+                dict(
+                    level=level,
+                    triangles=row["triangles"],
+                    loaded=peak,
+                    mesh_sha256=row["mesh_sha256"],
+                    dat_sha256=row["artifacts_sha256"]["decharge/calculix/panel.dat"],
+                )
+            )
+            fields.append(local)
+        checks = stress_convergence.compare(*fields)
+        if checks is None:
+            raise ValueError("Les deux maillages ne couvrent pas le même raccord.")
+        cases.append(dict(meshes=meshes, mesh_checks=checks))
+    return cases
 
 
 def compare_campaign(reference, folders):

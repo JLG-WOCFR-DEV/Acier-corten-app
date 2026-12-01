@@ -2,6 +2,7 @@ from pathlib import Path
 import math
 import runpy
 
+import numpy as np
 import pytest
 from shapely import LineString, box
 
@@ -114,3 +115,17 @@ def test_radius_preserves_neck_width_and_scales_added_metal(radius, monkeypatch)
     shaped = pilot["pilot_geometry"](True, 48, radius)
     assert shaped.area - base == pytest.approx((nominal - base) * radius**2)
     assert shaped.intersection(LineString([(22, 198), (22, 202)])).length == pytest.approx(2)
+
+
+@pytest.mark.parametrize("width", [1.75, 2.25])
+def test_width_adjustment_translates_fillets_without_changing_radius(width, monkeypatch):
+    folder = Path(__file__).resolve().parents[1] / "scripts"
+    monkeypatch.syspath_prepend(str(folder))
+    shift = runpy.run_path(str(folder / "study_leaf_arc.py"))["shift_neck_width"]
+    upper_arc = [(21 - math.cos(i * math.pi / 96), 202 - math.sin(i * math.pi / 96)) for i in range(49)]
+    points = np.array([*upper_arc, (25, 199), (25, 201), (0, 199), (130, 201)])
+    adjusted = shift(points, width)
+    radius = np.linalg.norm(adjusted[:49] - [21, 201 + width / 2], axis=1)
+    assert radius == pytest.approx(np.ones(49))
+    assert adjusted[49:51, 1] == pytest.approx([200 - width / 2, 200 + width / 2])
+    np.testing.assert_array_equal(adjusted[51:], points[51:])

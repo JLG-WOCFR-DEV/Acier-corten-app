@@ -3,36 +3,14 @@
 import argparse
 from pathlib import Path
 
-from compare_leaf_joint import verified_field
-from oxypanel import stress_convergence
+from compare_leaf_joint import compare_sensitivity
 from oxypanel.mechanical_case import read_json, write_json
 
 
 def compare(reference, folders):
-    cases = []
-    paths = iter(folders)
-    for radius in (0.75, 1.0, 1.25):
-        meshes = []
-        fields = []
-        for level in (3, 4):
-            row, full, local = verified_field(reference, next(paths), level, 48, radius)
-            peak = full["peaks"]["loaded"]
-            if peak["peak_MPa"] != local["peaks"]["loaded"]["peak_MPa"]:
-                raise ValueError("Le pic du panneau est sorti de la fenêtre du raccord.")
-            meshes.append(
-                dict(
-                    level=level,
-                    triangles=row["triangles"],
-                    loaded=peak,
-                    mesh_sha256=row["mesh_sha256"],
-                    dat_sha256=row["artifacts_sha256"]["decharge/calculix/panel.dat"],
-                )
-            )
-            fields.append(local)
-        checks = stress_convergence.compare(*fields)
-        if checks is None:
-            raise ValueError("Les deux maillages ne couvrent pas le même raccord.")
-        cases.append(dict(radius_mm=radius, meshes=meshes, mesh_checks=checks))
+    radii = (0.75, 1.0, 1.25)
+    cases = compare_sensitivity(reference, folders, ((radius, 2.0) for radius in radii))
+    cases = [dict(radius_mm=radius, **case) for radius, case in zip(radii, cases, strict=True)]
     nominal = cases[1]["meshes"][-1]["loaded"]["peak_MPa"]
     for row in cases:
         row["change_vs_R1_percent"] = 100 * (row["meshes"][-1]["loaded"]["peak_MPa"] / nominal - 1)

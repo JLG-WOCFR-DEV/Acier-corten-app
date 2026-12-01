@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from shapely import affinity
+from shapely import affinity, transform
 
 from study_leaf_root import ARC_SEGMENTS, ROOT_WINDOW, pilot_geometry
 from oxypanel.mechanical_case import MechanicalCase, file_digest, read_json, write_json
@@ -58,18 +58,38 @@ def adjust_radius(nodes, radius):
         xyz[1] += math.copysign(1, y - 200) * (radius - 1) * min(1, max(0, dy)) * wx * wy
 
 
-def reshape(mesh, segments, radius=1.0):
+def shift_neck_width(xy, neck_width):
+    """Move the two banks symmetrically, including the tangent fillets."""
+    if not 1.75 <= neck_width <= 2.25:
+        raise ValueError("Le banc de sensibilité couvre les largeurs de col de 1,75 à 2,25 mm.")
+    result = xy.copy()
+    x = xy[:, 0]
+    offset = xy[:, 1] - 200
+    distance = np.abs(offset)
+    # Full displacement through the fillets and along the 30 mm stem.
+    along = np.clip(np.minimum(x - 16, 54 - x) / 4, 0, 1)
+    across = np.clip(np.minimum(distance, (10 - distance) / 7.5), 0, 1)
+    result[:, 1] += (neck_width - 2) / 2 * np.sign(offset) * along * across
+    return result
+
+
+def reshape(mesh, segments, radius=1.0, neck_width=2.0):
     nodes = reshape_nodes(mesh["nodes"], segments)
     if radius != 1:
         adjust_radius(nodes, radius)
     geom = affinity.affine_transform(pilot_geometry(True, segments, radius), [1, 0, 0, -1, 0, 400])
+    if neck_width != 2:
+        moved = shift_neck_width(np.array(list(nodes.values()))[:, :2], neck_width)
+        for xyz, xy in zip(nodes.values(), moved, strict=True):
+            xyz[:2] = xy.tolist()
+        geom = transform(geom, lambda xy: shift_neck_width(xy, neck_width))
     quality = check_triangles(nodes, mesh["triangles"], geom)
     if not quality["passed_basic_checks"]:
         raise ValueError("Maillage du congé invalide.")
     return {**mesh, "nodes": {str(k): v for k, v in nodes.items()}, "quality": {**mesh["quality"], **quality}}
 
 
-def study(baseline, case_path, out, segments, level=4, radius=1.0):
+def study(baseline, case_path, out, segments, level=4, radius=1.0, neck_width=2.0):
     if level not in (3, 4):
         raise ValueError("Le banc utilise les niveaux 3 et 4.")
     reference = read_json(baseline / "study.json")
@@ -85,7 +105,7 @@ def study(baseline, case_path, out, segments, level=4, radius=1.0):
         or file_digest(case_path) != reference["source_run_sha256"]
     ):
         raise ValueError("Le maillage et le calcul source doivent correspondre à l’étude de référence.")
-    mesh = reshape(read_json(parent), segments, radius)
+    mesh = reshape(read_json(parent), segments, radius, neck_width)
     out.mkdir(parents=True, exist_ok=False)
     write_json(out / "mesh.json", mesh)
     case = MechanicalCase.from_dict(read_json(case_path)["case"])
@@ -109,6 +129,7 @@ def study(baseline, case_path, out, segments, level=4, radius=1.0):
         out / "result.json",
         dict(
             fillet_radius_mm=radius,
+            neck_width_mm=neck_width,
             segments_per_quarter=segments,
             root_peaks=local["peaks"],
             panel_peaks=cycle["stress_field"]["peaks"],
@@ -132,5 +153,6 @@ if __name__ == "__main__":
     parser.add_argument("segments", type=int, choices=(24, 48))
     parser.add_argument("--level", type=int, choices=(3, 4), default=4)
     parser.add_argument("--radius", type=float, default=1.0, help="Rayon du congé en mm (0,75 à 1,25).")
+    parser.add_argument("--neck-width", type=float, default=2.0, help="Largeur du col en mm (1,75 à 2,25).")
     args = parser.parse_args()
-    study(args.baseline, args.case_path, args.destination, args.segments, args.level, args.radius)
+    study(args.baseline, args.case_path, args.destination, args.segments, args.level, args.radius, args.neck_width)

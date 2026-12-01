@@ -214,6 +214,20 @@ Le pic se situe au raccord dans les six calculs. Réduire le rayon de 0,25 mm de
 
 Pour reproduire cette comparaison, utiliser les commandes du banc de discrétisation à 48 cordes avec `--radius 0.75`, `--radius 1` et `--radius 1.25`, chacune avec `--level 3` puis `--level 4`. Rassembler les six sorties avec `.venv/bin/python scripts/compare_leaf_radii.py DOSSIER_REFERENCE/study.json R075_L3 R075_L4 R1_L3 R1_L4 R125_L3 R125_L4 bilan.json`.
 
+### Sensibilité à la largeur du col après découpe
+
+Les largeurs de 1,75 et 2,25 mm encadrent la largeur nominale de 2 mm. Cette plage est une hypothèse du banc. La largeur minimale obtenue après découpe reste à mesurer sur pièce. Sur le panneau de 400 × 400 × 3 mm dressé sous son poids propre, les deux bords du col sont décalés symétriquement sur ses 30 mm de longueur, avec les deux congés de 1 mm représentés par 48 cordes par quart de cercle. Les nœuds proches du col suivent le déplacement du contour en conservant la connectivité de chaque maillage.
+
+| Largeur du col | Pic sur 13 484 triangles | Pic sur 27 614 triangles | Écart au col de 2 mm sur maille fine |
+|---|---:|---:|---:|
+| 1,75 mm | 373,20 MPa | 378,03 MPa | +26,98 % |
+| 2,00 mm | 293,52 MPa | 297,72 MPa | référence |
+| 2,25 mm | 237,99 MPa | 241,64 MPa | −18,84 % |
+
+Le pic de von Mises reste à la racine du col sur les six simulations. Entre les deux maillages, l’écart maximal en charge atteint 1,51 % sur le pic et 3,66 % sur le champ local. Les six cycles passent le contrôle d’équilibre et les contraintes en décharge satisfont le critère du pilote. Le calcul utilise un modèle d’acier élastique sans limite d’élasticité renseignée. [Résultats et empreintes des six cas](sensibilite-largeur-col.json)
+
+Pour reproduire la comparaison, utiliser les commandes du banc de discrétisation à 48 cordes avec `--neck-width 1.75`, `--neck-width 2` et `--neck-width 2.25`, chacune avec `--level 3` puis `--level 4`. Rassembler les six sorties avec `.venv/bin/python scripts/compare_leaf_widths.py DOSSIER_REFERENCE/study.json W175_L3 W175_L4 W2_L3 W2_L4 W225_L3 W225_L4 bilan.json`.
+
 ## Résultats IA et performances
 
 - **IA paramétrique.** Cinq briefs pilotes et deux briefs inédits ont été joués trois fois chacun sur un modèle local Qwen de 4 milliards de paramètres, exécuté sur CPU. Les 21 tirages ont chacun produit au moins un DXF relu dans la cible de 30 % ± 5 points. Sur les 63 propositions et corrections, 63 DXF passent la relecture géométrique, 55 respectent la cible et les 63 présentent une alerte d’ajour. La relecture avec la version corrigée retrouve l’alerte d’ajour sur les 63 dessins et une alerte de densité de coupe sur huit. À la cible demandée, environ 70 % du panneau est ouvert, au-dessus du repère provisoire de 50 %. L’ajustement de l’occultation est effectué par le moteur. La qualité visuelle, la conformité atelier et le gain de temps par rapport à un opérateur restent à mesurer. [Tirages, SVG, empreintes DXF et constats](essais-ia.json) · [Relecture finale des 63 dessins](relecture-ia.json)
