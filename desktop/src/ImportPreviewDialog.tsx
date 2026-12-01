@@ -10,6 +10,7 @@ import { svgImage } from './workbench/display';
 import './importPreview.css';
 import FindingMarkers from './FindingMarkers';
 import { cuttingFindingTitle } from './cuttingPrompt';
+import RepairImages from './cutting/RepairImages';
 import { findingMessage, findingSummary } from './journeyMessages';
 import { svgReadSummary, svgStrokeChoices, type SvgStrokes } from './svgStrokes';
 
@@ -352,6 +353,19 @@ export default function ImportPreviewDialog({
                     ? findingSummary(selectedFinding)
                     : findingMessage(selectedFinding.code).next}
                 </p>
+              )}
+              {raster && checkedSettings && checkedPanel.preview_svg && (
+                <RepairImages
+                  panel={{
+                    width_mm: checkedSettings.panel_width_mm,
+                    height_mm: checkedSettings.panel_height_mm,
+                    bridge_mm: checkedSettings.ligament_alert_mm,
+                    hole_mm: checkedSettings.hole_alert_mm,
+                  }}
+                  svg={checkedPanel.preview_svg}
+                  findings={checkedPanel.findings}
+                  disabled={busy}
+                />
               )}
             </section>
           )}

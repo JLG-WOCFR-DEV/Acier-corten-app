@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import type { StepProps, GenerationTrial } from './steps';
-import { checkHeading, type CuttingCheck } from '../cuttingPrompt';
+import { checkHeading, type CuttingCheck, type CuttingSpec, type imageMaskBrief } from '../cuttingPrompt';
 import { ActionIcon } from '../ActionIcon';
+import { downloadImage } from '../services/browserFiles';
+import { maskImageSize, templatePng } from './maskImages';
 function measuredNeck(check: CuttingCheck) {
   const widths = check.findings.flatMap((f) =>
     typeof f.evidence.measured_width_mm === 'number' ? [f.evidence.measured_width_mm] : [],
@@ -15,7 +18,8 @@ type Props = StepProps & {
   tolerance: number;
   setTarget: (n: number) => void;
   setTolerance: (n: number) => void;
-  mask: { issue: string; prompt: string };
+  mask: ReturnType<typeof imageMaskBrief>;
+  spec: CuttingSpec;
   canImport: boolean;
   importMask: () => Promise<void>;
   localAttachments: boolean;
@@ -41,6 +45,7 @@ export default function PromptStep({
   setTarget,
   setTolerance,
   mask,
+  spec,
   canImport,
   importMask,
   localAttachments,
@@ -53,6 +58,18 @@ export default function PromptStep({
   trial,
   choose,
 }: Props) {
+  const [exportError, setExportError] = useState('');
+  const layout = mask.layout;
+  const imageSize = layout ? maskImageSize(spec, layout.minimum) : null;
+  async function exportTemplate() {
+    if (!layout) return;
+    setExportError('');
+    try {
+      await downloadImage(templatePng(spec, layout.border, layout.minimum), 'gabarit-claustra.png');
+    } catch {
+      setExportError('Téléchargement du gabarit impossible. Réessayez.');
+    }
+  }
   return (
     <section aria-labelledby="cutting-step-title">
       <h3 id="cutting-step-title" ref={stepTitle} tabIndex={-1}>
@@ -114,6 +131,20 @@ export default function PromptStep({
               <ActionIcon name="copy" />
               Copier le prompt image
             </button>
+            {imageSize && (
+              <>
+                <button disabled={locked} onClick={() => void exportTemplate()}>
+                  <ActionIcon name="download" />
+                  Télécharger le gabarit PNG
+                </button>
+                <p className="helper">
+                  Joignez le gabarit au prompt. {imageSize.width} × {imageSize.height} px · cadre et réserves en noir.
+                  {imageSize.pixelsPerMinimum < 3.95 &&
+                    ' La plus petite largeur du brief occupe moins de quatre pixels à cette résolution. Vérifiez les détails après vectorisation.'}
+                </p>
+                {exportError && <p role="alert">{exportError}</p>}
+              </>
+            )}
             {native && canImport && (
               <label>
                 <input

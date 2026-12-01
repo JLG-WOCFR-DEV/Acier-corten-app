@@ -36,6 +36,10 @@ PYTHONPATH=src .venv/bin/python -m oxypanel.conformance image.png sortie.svg --w
 
 Les seuils sont ceux du brief de l'application (pont 8 mm, ouverture 3 mm, bordure 20 mm), provisoires tant qu'Oxymax ne les a pas confirmés.
 
+## Gabarit et retouche ciblée du bambou · 2 décembre 2026
+
+Sur une paire de tirages avec le même prompt, le gabarit réduit de 60 % le métal manquant dans le cadre. Les deux variantes restent refusées. Les deux essais de retouche aggravent le manque de métal dans la réserve visée, y compris avec une consigne cotée. Le banc isole aussi l’effet du passage par le PNG de retouche à 533 px. [Méthode, résultats et fichiers](bambou-gabarit-2026-12-02/README.md)
+
 ## Essai sur cinq PNG ChatGPT du 25 novembre 2026
 
 Les vagues passent sans alerte. Le treillis passe les contrôles géométriques et garde une alerte de densité de coupe. Le feuillage garde un constat de coupes rapprochées et une alerte de densité. La vectorisation refuse le bambou et les ramures. La surface retouchée vaut 7,19 % du panneau pour les vagues, 11,53 % pour le feuillage et 26,77 % pour le treillis.

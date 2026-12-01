@@ -1,6 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {imageMaskBrief,initialCuttingSpec,cuttingSpecIssue,buildCuttingPrompt,buildRepairPrompt,buildRefusalRepairPrompt,checkedInputKey,cuttingEvidence,canRepairWithBridges,checkHeading} from '../src/cuttingPrompt.ts';
+import {buildImageRepairPrompt,maskImageSize,repairAreas,templateMetal} from '../src/cutting/maskImages.ts';
+
+test('the exported template uses the effective frame and top-left reserved rectangles',()=>{
+  const spec={...initialCuttingSpec(),width_mm:300,height_mm:450,protected_zones:[[80,40,15,20]]};
+  const profile={name:'Oxymax',rules:{borders:{measurement:{unit:'mm',value:24}}}};
+  const {layout,prompt}=imageMaskBrief('Deux bambous',spec,40,5,profile);
+  assert.deepEqual(layout,{border:24,minimum:3});
+  assert.match(prompt,/400 × 600 pixels/);
+  assert.deepEqual(templateMetal(spec,layout.border),[
+    [0,0,300,24],[0,426,300,450],[0,24,24,426],[276,24,300,426],[80,40,95,60],
+  ]);
+  const dense=maskImageSize(spec,0.01);
+  assert.ok(dense.width*dense.height<=16_777_216 && Math.max(dense.width,dense.height)<=8192);
+  assert.ok(dense.pixelsPerMinimum<4);
+});
+
+test('retouch areas keep finding numbers, clip to the panel and include actual defect extents',()=>{
+  const at=(code,position_mm,evidence={})=>({code,position_mm,evidence,message:'Défaut',severity:'warning'});
+  const entries=[
+    at('OPEN_AREA',[10,10]),
+    at('THIN_METAL',[-1,20]),
+    at('CUT_DENSITY',[290,20],{window_width_mm:60,window_height_mm:80}),
+    {...at('CLOSE_CUTS',null),cluster_bounds_mm:[22,42,37,49]},
+    at('PROTECTED_ZONE_CUT',[100,100],{required_zone_mm:[80,70,50,45]}),
+  ];
+  const panel={width_mm:300,height_mm:450};
+  const areas=repairAreas(entries,panel,5);
+  assert.deepEqual(areas.map(({number,bounds})=>[number,bounds]),[
+    [3,[255,0,300,65]],[4,[17,37,42,54]],[5,[80,70,130,115]],
+  ]);
+  assert.match(buildImageRepairPrompt(panel,areas[2]),/X de 80 à 130 mm et Y de 70 à 115 mm/);
+  assert.match(buildImageRepairPrompt(panel,areas[2]),/Conserve tout le noir déjà présent/);
+});
 
 test('laser Oxymax brief uses the selected physical dimensions and actual check thresholds',()=>{
   const spec=initialCuttingSpec({panel_width_mm:200,panel_height_mm:300,thickness_mm:2,ligament_alert_mm:12,hole_alert_mm:5,tolerance_mm:.08});

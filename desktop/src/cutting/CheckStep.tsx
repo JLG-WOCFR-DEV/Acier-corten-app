@@ -11,6 +11,7 @@ import {
   type LocalDesign,
 } from '../cuttingPrompt';
 import { findingMessage, findingSummary } from '../journeyMessages';
+import RepairImages from './RepairImages';
 type Props = StepProps & {
   svg: string;
   setSvg: (value: string) => void;
@@ -117,6 +118,12 @@ export default function CheckStep({
                   <ActionIcon name="copy" />
                   Copier le prompt de correction
                 </button>
+                <RepairImages
+                  panel={current.spec}
+                  svg={current.preview_svg}
+                  findings={current.findings}
+                  disabled={locked}
+                />
               </>
             )}
             <button

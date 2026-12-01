@@ -402,6 +402,7 @@ export default function CuttingPromptWorkflow({
           setTarget={setTarget}
           setTolerance={setTolerance}
           mask={mask}
+          spec={spec}
           canImport={!!onImportMask}
           importMask={importMask}
           localAttachments={localAttachments}

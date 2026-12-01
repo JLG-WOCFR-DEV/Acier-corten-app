@@ -1,5 +1,6 @@
 import { findingMessage } from './journeyMessages.ts';
 import { publishedBriefLines } from './oxymaxPublic.ts';
+import { maskImageSize } from './cutting/maskImages.ts';
 import type { Verdict } from './verdictDisplay';
 import type { WorkshopProfile } from './workshopForm';
 
@@ -261,7 +262,7 @@ export function imageMaskBrief(
   target: number,
   tolerance: number,
   profile?: WorkshopProfile | null,
-): { prompt: string; issue: string } {
+): { prompt: string; issue: string; layout?: { border: number; minimum: number } } {
   const issue = cuttingSpecIssue(spec);
   if (issue) return { prompt: '', issue };
   if (!brief.trim() || brief.length > 2000)
@@ -298,11 +299,14 @@ export function imageMaskBrief(
   const zones = spec.protected_zones?.map(
     ([x, y, width, height]) => `x ${x}, y ${y}, largeur ${width}, hauteur ${height} mm`,
   );
+  const smallestFeature = Math.min(border, bridge, opening);
+  const pixels = maskImageSize(spec, smallestFeature);
   const prompt = [
     'Génère une seule image PNG opaque du masque de découpe, vue de face, à plat. Livre uniquement le dessin.',
     `Motif à représenter : ${brief.trim()}`,
     `Le panneau entier mesure ${w} × ${h} mm (largeur × hauteur). Respecte ces proportions. Si le format de sortie diffère, centre le panneau entier sur du blanc uni pour permettre un recadrage au contour extérieur du cadre noir. Au format demandé, le cadre touche les quatre bords.`,
-    `Pour distinguer les plus petits détails, vise au moins ${Math.ceil((4 * w) / Math.min(border, bridge, opening))} × ${Math.ceil((4 * h) / Math.min(border, bridge, opening))} pixels sur le panneau (quatre pixels par largeur minimale).`,
+    `Si un gabarit PNG est joint, conserve ses proportions, son cadre et ses zones noires. Dessine le motif dans le blanc intérieur. Les réserves intérieures doivent rejoindre le métal continu.`,
+    `Le gabarit mesure ${pixels.width} × ${pixels.height} pixels. Garde cette résolution si possible. Vise au moins quatre pixels sur la plus petite largeur du dessin.`,
     `Noir pur = métal conservé. Blanc pur = ouvertures traversantes. Vise ${target} % de noir, cadre compris, à ±${tolerance} points.`,
     `Minimums de dessin : cadre noir continu de ${border} mm sur les quatre côtés, ponts noirs de ${bridge} mm, passages blancs de ${opening} mm. Applique la largeur des ponts aux attaches entre deux masses. Une pointe libre peut s’effiler.`,
     ...(zones?.length
@@ -311,7 +315,7 @@ export function imageMaskBrief(
     'Rattache chaque surface noire au cadre par du métal continu. Élargis les raccords et relie les longs éléments en deux endroits lorsque le motif le permet. Préserve les pointes libres et le blanc entre les feuilles. Espace les petites ouvertures répétées.',
     'Préserve la silhouette et le rythme du motif en simplifiant d’abord les nervures, encoches et autres détails fins. Aplats nets sur toute la surface. Exclus perspective, texture, ombres, texte et cotes.',
   ].join('\n');
-  return { prompt, issue: '' };
+  return { prompt, issue: '', layout: { border, minimum: smallestFeature } };
 }
 
 export function buildCuttingPrompt(brief: string, spec: CuttingSpec, profile?: WorkshopProfile | null): string {

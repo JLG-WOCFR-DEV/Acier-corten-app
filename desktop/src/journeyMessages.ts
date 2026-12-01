@@ -127,6 +127,16 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'La bordure demandée contient une interruption.',
     next: 'Rétablissez le métal sur la bordure.',
   },
+  PROTECTED_ZONE_CUT: {
+    title: 'Zone réservée entamée',
+    explanation: 'Une découpe traverse un rectangle réservé au métal plein.',
+    next: 'Rétablissez le métal dans la zone réservée, puis réanalysez.',
+  },
+  MASK_OCCLUSION: {
+    title: 'Occultation hors cible',
+    explanation: 'La part de métal du masque sort de la tolérance du brief.',
+    next: 'Ajustez le motif ou la cible d’occultation, puis réanalysez.',
+  },
   BRIEF_SETTINGS_CHANGED: {
     title: 'Brief à actualiser',
     explanation: 'Les dimensions ou les règles ont changé.',

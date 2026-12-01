@@ -1,0 +1,36 @@
+{
+  "spec": {
+    "width_mm": 400,
+    "height_mm": 400,
+    "thickness_mm": 3,
+    "bridge_mm": 8,
+    "hole_mm": 3,
+    "border_mm": 20,
+    "tolerance_mm": 0.15,
+    "process": "laser",
+    "material": "Acier Corten — nuance à confirmer",
+    "supplier": "Oxymax (Bretagne)",
+    "protected_zones": [
+      [
+        12,
+        27,
+        32,
+        28
+      ],
+      [
+        356,
+        340,
+        32,
+        28
+      ]
+    ]
+  },
+  "target": 50,
+  "tolerance": 5,
+  "prompt": "Génère une seule image PNG opaque du masque de découpe, vue de face, à plat. Livre uniquement le dessin.\nMotif à représenter : Trois cannes de bambou courbes et de longues feuilles lancéolées, fines vers leur pointe, attachées aux rameaux. Compose trois grappes aérées, garde du blanc entre les feuilles et raccorde les cannes au cadre. Les cannes restent pleines, leurs nœuds sont suggérés par le profil extérieur.\nLe panneau entier mesure 400 × 400 mm (largeur × hauteur). Respecte ces proportions. Si le format de sortie diffère, centre le panneau entier sur du blanc uni pour permettre un recadrage au contour extérieur du cadre noir. Au format demandé, le cadre touche les quatre bords.\nSi un gabarit PNG est joint, conserve ses proportions, son cadre et ses zones noires. Dessine le motif dans le blanc intérieur. Les réserves intérieures doivent rejoindre le métal continu.\nLe gabarit mesure 533 × 533 pixels. Garde cette résolution si possible. Vise au moins quatre pixels sur la plus petite largeur du dessin.\nNoir pur = métal conservé. Blanc pur = ouvertures traversantes. Vise 50 % de noir, cadre compris, à ±5 points.\nMinimums de dessin : cadre noir continu de 20 mm sur les quatre côtés, ponts noirs de 8 mm, passages blancs de 3 mm. Applique la largeur des ponts aux attaches entre deux masses. Une pointe libre peut s’effiler.\nGarde ces rectangles entièrement noirs (origine en haut à gauche) : x 12, y 27, largeur 32, hauteur 28 mm / x 356, y 340, largeur 32, hauteur 28 mm.\nRattache chaque surface noire au cadre par du métal continu. Élargis les raccords et relie les longs éléments en deux endroits lorsque le motif le permet. Préserve les pointes libres et le blanc entre les feuilles. Espace les petites ouvertures répétées.\nPréserve la silhouette et le rythme du motif en simplifiant d’abord les nervures, encoches et autres détails fins. Aplats nets sur toute la surface. Exclus perspective, texture, ombres, texte et cotes.",
+  "issue": "",
+  "layout": {
+    "border": 20,
+    "minimum": 3
+  }
+}
