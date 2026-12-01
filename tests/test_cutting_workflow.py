@@ -197,12 +197,21 @@ def test_local_attachments_preserve_the_raw_vector_and_white_slots(tmp_path):
     assert len(polygons(result)) == 1
     assert not result.contains(Point(160, 200))
     assert result.intersection(Point(215, 194).buffer(4)).equals(raw.intersection(Point(215, 194).buffer(4)))
+    # The brief keeps what the repair changed, and the user is told in plain words.
+    from oxypanel.conformance import describe_repair
+    repair = workflow.load_project_brief(root)["image_mask"]["repair"]
+    assert repair["status"] == "applied" and repair["bridges_added"] >= 1
+    assert repair["changed_area_percent"] > 0 and repair["max_deviation_mm"] > 0
+    assert describe_repair(repair).startswith("Raccords locaux appliqués : cadre complété, ")
 
     image.save(source)
     low_resolution = tmp_path / "photo"
     workflow.create_mask_project(low_resolution, source, mask)
     _, project = projects.load(low_resolution)
     assert project["source_cursor"] == 1
+    refused = workflow.load_project_brief(low_resolution)["image_mask"]["repair"]
+    assert refused["status"] == "photo_review_required"
+    assert "non appliqués" in describe_repair(refused)
     projects.analyze_project(low_resolution)
     _, project = projects.load(low_resolution)
     _, _, report = projects.active(low_resolution, project)

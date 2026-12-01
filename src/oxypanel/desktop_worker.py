@@ -158,7 +158,14 @@ def dispatch(request):
             from .cutting_workflow import create_mask_project
             if request.get("settings") is not None:
                 raise InputError("Les dimensions du projet PNG proviennent du brief image.")
-            return create_mask_project(_required_text(request, "path"), _required_text(request, "source"), request["image_brief"])
+            created = create_mask_project(_required_text(request, "path"), _required_text(request, "source"), request["image_brief"])
+            from pathlib import Path
+            from .cutting_workflow import load_project_brief
+            repair = (load_project_brief(Path(created["path"])) or {}).get("image_mask", {}).get("repair")
+            if repair:
+                from .conformance import describe_repair
+                emit("progress", {"stage": operation, "message": describe_repair(repair)})
+            return created
         return projects.new_project(
             _required_text(request, "path"), _required_text(request, "source"), request.get("settings")
         )

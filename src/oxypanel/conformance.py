@@ -493,6 +493,34 @@ def local_attachments(raw, spec, workshop=None):
     return shape, svg, check, report
 
 
+def repair_summary(report):
+    """What a repair changed, short enough to keep in the brief and to tell the user."""
+    if report.get("photo_review_required"):
+        return {"status": "photo_review_required", "before_codes": report.get("before_codes", [])}
+    keys = ("before_codes", "remaining_codes", "bridges_added", "islands_removed", "stems_widened",
+            "changed_area_percent", "max_deviation_mm")
+    return {"status": "applied", **{key: report[key] for key in keys if key in report}}
+
+
+def describe_repair(summary):
+    """Phrase lue par l'utilisateur après l'import d'un masque retouché."""
+    if summary["status"] != "applied":
+        return ("Raccords locaux non appliqués : la résolution de l'image ne permet pas de juger ses détails fins. "
+                "Le dessin est importé tel quel, à vérifier.")
+    count = lambda n, one, many: f"{n} {one if n == 1 else many}"  # noqa: E731
+    parts = [count(summary.get("bridges_added", 0), "pont ajouté", "ponts ajoutés"),
+             count(summary.get("stems_widened", 0), "col renforcé", "cols renforcés")]
+    if summary.get("islands_removed"):
+        parts.append(count(summary["islands_removed"], "poussière retirée", "poussières retirées"))
+    changed = f"{summary.get('changed_area_percent', 0):g}".replace(".", ",")
+    deviation = f"{summary.get('max_deviation_mm', 0):g}".replace(".", ",")
+    remaining = summary.get("remaining_codes") or []
+    return (f"Raccords locaux appliqués : cadre complété, {', '.join(parts)} ; {changed} % du métal modifié, "
+            f"écart maximal {deviation} mm. "
+            + ("Aucun constat de découpe restant." if not remaining
+               else "Constats de découpe restants à traiter : " + ", ".join(remaining) + "."))
+
+
 def _unchanged(raw, svg, check, report):
     codes = _codes(check)
     return raw, svg, check, dict(report, accepted=not codes, remaining_codes=codes,

@@ -288,7 +288,7 @@ def create_mask_project(folder, source, mask):
     if workshop is not None:
         from .workshop_profile import validate
         workshop = validate(workshop)
-    from .conformance import binarize, conform_trace, fit, vectorize_mask
+    from .conformance import binarize, conform_trace, fit, repair_summary, vectorize_mask
     repair = mask.get("local_attachments", False)
     if type(repair) is not bool:
         raise InputError("Option de raccords locaux invalide.")
@@ -316,6 +316,7 @@ def create_mask_project(folder, source, mask):
             _, repair_svg, _, repair_report = conform_trace(
                 placed, spec, max(placement["scale_mm_per_px"]), workshop, preserve_details=True)
             repair = not repair_report.get("photo_review_required", False)
+            repaired_summary = repair_summary(repair_report)
         projects.new_project(folder, archive, asdict(settings), source_provenance={
             "kind": "generated_manual", "reference": "Masque PNG importé avec le brief image", "provider_connected": False})
         root, project = projects.load(folder)
@@ -336,6 +337,8 @@ def create_mask_project(folder, source, mask):
                  "target_percent": target, "tolerance_points": tolerance, "black_is_metal": True,
                  "original_sha256": original["sha256"], "pixels": [w, h], "traced_pixels": [mw, mh],
                  "local_attachments": repair, "local_attachments_requested": mask.get("local_attachments", False),
+                 # What the requested repair changed, kept with the brief so the drift stays auditable.
+                 **({"repair": repaired_summary} if mask.get("local_attachments", False) else {}),
                  "threshold": threshold, "vectorization": tracing, "placement": placement}}
     sidecars = {"cutting-brief.json": brief}
     _attach_workshop(sidecars, project, brief, spec, workshop)

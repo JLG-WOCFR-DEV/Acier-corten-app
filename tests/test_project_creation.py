@@ -290,3 +290,21 @@ def test_image_brief_creation_replays_against_the_original_png(tmp_path):
     brief = cutting_workflow.load_project_brief(root)
     assert brief["image_mask"]["original_sha256"] == file_digest(source)
     assert brief["source_sha256"] == file_digest(root / "sources/masque.svg")
+
+
+def test_a_repaired_mask_import_tells_what_the_repair_changed(tmp_path):
+    from PIL import Image, ImageDraw
+    from oxypanel.conformance import default_spec
+
+    source = tmp_path / "masque.png"
+    image = Image.new("L", (1600, 1600), color=255)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, 1599, 1599), outline=0, width=90)
+    draw.ellipse((600, 600, 1000, 1000), fill=0)  # floating metal: the repair links it to the frame
+    image.save(source)
+    mask = dict(spec=default_spec(), description="Disque", prompt="Masque noir.", target=40, tolerance=20,
+                local_attachments=True)
+    done, _ = call(dict(operation="new_project", path=str(tmp_path / "projet"), source=str(source), image_brief=mask))
+    assert done.returncode == 0, done.stdout
+    assert "Raccords locaux appliqués : cadre complété, 1 pont ajouté" in done.stdout
+
