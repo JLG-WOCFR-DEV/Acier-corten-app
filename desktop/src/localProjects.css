@@ -167,3 +167,11 @@
   justify-content: flex-start;
   max-width: 100%;
 }
+.compare-cut {
+  display: block;
+  width: 100%;
+  height: clamp(10rem, 26vh, 20rem);
+  object-fit: contain;
+  background: var(--drawing-background);
+  border: 1px solid var(--border);
+}

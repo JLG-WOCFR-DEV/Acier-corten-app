@@ -1,11 +1,11 @@
 import type { ProjectWeightPanel } from './selfWeight';
 import type { StudyName } from './services/demoResources';
 import type { ProjectContext } from './projectSession';
-import { lazy, Suspense, useCallback, useEffect, useState, type SetStateAction } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type SetStateAction } from 'react';
 import type { Motif } from './motifCatalog';
 import type { MotifOptions } from './motifProperties';
 
-import { isNativeDesktop as isTauri, initialProject } from './services/desktopService';
+import { isNativeDesktop as isTauri, listenDroppedFiles, initialProject } from './services/desktopService';
 
 import { useProject } from './hooks/useProject';
 
@@ -58,6 +58,7 @@ import { StatusBar } from './shell/StatusBar';
 import { startDesktop } from './shell/startup';
 
 import type { Data } from './workbench/types';
+const ComparisonDialog = lazy(() => import('./ComparisonDialog'));
 const BrowserMechanics = lazy(() => import('./BrowserMechanics'));
 export default function App({
   onStudy,
@@ -270,9 +271,49 @@ export default function App({
   useEffect(() => {
     setProposal((current) => (proposalMatches(current, panel, correction, points, contourTolerance) ? current : null));
   }, [points, correction, panel, contourTolerance]);
+  const [comparisonOpen, setComparisonOpen] = useState(false);
+  const importing = useRef(false);
+  const dropHandler = useRef<(paths: string[]) => Promise<void>>(async () => {});
+  dropHandler.current = async (paths) => {
+    if (
+      !active ||
+      busy ||
+      calculating ||
+      importing.current ||
+      browserMotif ||
+      document.querySelector('dialog[open], [aria-modal="true"]')
+    )
+      return;
+    if (paths.length !== 1 || !/\.(svg|dxf|png)$/i.test(paths[0])) {
+      setError('Déposez un seul fichier SVG, DXF ou PNG.');
+      return;
+    }
+    importing.current = true;
+    try {
+      await actions.create(undefined, paths[0]);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      importing.current = false;
+    }
+  };
+  useEffect(() => {
+    if (!native) return;
+    let active = true;
+    const subscription = listenDroppedFiles((paths) => {
+      if (active) void dropHandler.current(paths);
+    }).catch((e) => {
+      if (active) setError(String(e));
+    });
+    return () => {
+      active = false;
+      void subscription.then((dispose) => dispose?.());
+    };
+  }, [native]);
   const { palette, closePalette, runCommand } = useShellCommands({
     active: active && !browserMotif,
-    dialogOpen: variantDialog || framingOpen || importPreviewOpen || workshopOpen || siteOpen || cuttingOpen,
+    dialogOpen:
+      comparisonOpen || variantDialog || framingOpen || importPreviewOpen || workshopOpen || siteOpen || cuttingOpen,
     data,
     native,
     busy,
@@ -461,7 +502,18 @@ export default function App({
         displayScaleIssue={displayScaleIssue}
         previewBanner={!native && !motifsOpen}
       />
+      {comparisonOpen && (
+        <Suspense fallback={<p role="status">Ouverture du comparateur…</p>}>
+          <ComparisonDialog
+            initial={motifsOpen ? undefined : data?.path}
+            busy={busy}
+            perform={perform}
+            onClose={() => setComparisonOpen(false)}
+          />
+        </Suspense>
+      )}
       <StepBar
+        onCompare={() => setComparisonOpen(true)}
         hasProject={!!data}
         motifsOpen={motifsOpen}
         native={native}

@@ -693,6 +693,53 @@ fn open_external_url(url: String) -> Result<(), String> {
     spawn_detached_opener(std::ffi::OsStr::new(&url))
 }
 
+// Keep the original clipboard bytes available to the same journalled import as a file drop.
+fn cache_clipboard_png(
+    directory: &std::path::Path,
+    bytes: &[u8],
+) -> Result<std::path::PathBuf, String> {
+    use sha2::{Digest, Sha256};
+    if bytes.len() > 8 * 1024 * 1024 || !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        return Err("Image PNG attendue, 8 Mio maximum.".into());
+    }
+    std::fs::create_dir_all(directory).map_err(|e| e.to_string())?;
+    let path = directory.join(format!("masque-{:x}.png", Sha256::digest(bytes)));
+    if std::fs::read(&path).ok().as_deref() == Some(bytes) {
+        return Ok(path);
+    }
+    let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&tmp)
+        .map_err(|e| e.to_string())?;
+    let result = file.write_all(bytes).and_then(|_| file.sync_all());
+    drop(file);
+    if let Err(e) = result.and_then(|_| std::fs::rename(&tmp, &path)) {
+        let _ = std::fs::remove_file(tmp);
+        return Err(e.to_string());
+    }
+    Ok(path)
+}
+
+#[tauri::command]
+fn stage_clipboard_png(
+    app: tauri::AppHandle,
+    request: tauri::ipc::Request<'_>,
+) -> Result<String, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("Image binaire attendue.".into());
+    };
+    let folder = app
+        .path()
+        .app_cache_dir()
+        .map_err(|e| e.to_string())?
+        .join("masques-colles");
+    Ok(cache_clipboard_png(&folder, bytes)?
+        .to_string_lossy()
+        .into_owned())
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -713,6 +760,7 @@ fn main() {
             cancel,
             open_report,
             open_external_url,
+            stage_clipboard_png,
             initial_project,
             viewer_diagnostic,
             runtime_identity
@@ -734,6 +782,17 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn pasted_png_keeps_original_bytes_and_reuses_identical_input() {
+        let directory = std::env::temp_dir().join(format!("acier-pasted-test-{}", std::process::id()));
+        assert!(super::cache_clipboard_png(&directory, b"wrong type").is_err());
+        let bytes = b"\x89PNG\r\n\x1a\nexample";
+        let path = super::cache_clipboard_png(&directory, bytes).unwrap();
+        assert_eq!(super::cache_clipboard_png(&directory, bytes).unwrap(), path);
+        assert_eq!(std::fs::read(path).unwrap(), bytes);
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
     #[test]
     fn coordinate_echo_keeps_the_exact_decimal_across_native_json() {
         // This pointer coordinate used to change by one ULP in the native JSON

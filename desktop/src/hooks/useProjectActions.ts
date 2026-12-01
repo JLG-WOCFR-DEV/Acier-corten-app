@@ -149,14 +149,16 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     if (block) setError(block);
     return !block;
   }
-  async function create(mask?: ImageMaskImport) {
+  async function create(mask?: ImageMaskImport, suppliedPath?: string) {
     if (!requireSaved()) return false;
-    const source = await open({
-      multiple: false,
-      filters: mask
-        ? [{ name: 'Masque PNG', extensions: ['png'] }]
-        : [{ name: 'Motif', extensions: ['svg', 'dxf', 'png', 'jpg', 'jpeg'] }],
-    });
+    const source =
+      suppliedPath ??
+      (await open({
+        multiple: false,
+        filters: mask
+          ? [{ name: 'Masque PNG', extensions: ['png'] }]
+          : [{ name: 'Motif', extensions: ['svg', 'dxf', 'png', 'jpg', 'jpeg'] }],
+      }));
     if (typeof source !== 'string') return false;
     let parent: string;
     try {

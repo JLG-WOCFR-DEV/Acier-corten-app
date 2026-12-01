@@ -113,6 +113,7 @@ test('unsaved guards stop actions before either a worker call or a native dialog
     ['restoreProject', []],
     ['duplicateProject', ['variant']],
     ['create', []],
+    ['create', [undefined, '/drop/motif.svg']],
     ['openProject', []],
     ['startMotif', ['id', {}]],
     ['resumeDraft', ['/draft']],
@@ -272,4 +273,18 @@ test('PNG import sends the selected brief and keeps the whole image at its inten
   assert.equal(f.calls[0].source, '/images/ramures.png');
   assert.equal(f.state.step, 'motif');
   assert.ok(!f.state.framingOpen);
+});
+
+test('dropped files use the selected source directly and pasted PNGs retain the brief', async () => {
+  for (const ext of ['svg', 'dxf', 'png']) {
+    const f = fixture({}, [{}]);
+    assert.equal(await f.make().create(undefined, '/drop/motif.' + ext), true);
+    assert.equal(f.calls[0].source, '/drop/motif.' + ext);
+    assert.equal(f.dialogs.length, 0);
+  }
+  const f = fixture({}, [{}]);
+  const mask = { prompt: 'Métal noir', target: 45 };
+  await f.make().create(mask, '/cache/image.png');
+  assert.deepEqual(f.calls[0].image_brief, mask);
+  assert.equal(f.dialogs.length, 0);
 });

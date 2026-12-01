@@ -137,13 +137,24 @@ export const ResultChoice = Schema.Union([
     current: Schema.Boolean,
   }),
 ]);
+const ComparisonProject = record({
+  path: text,
+  name: text,
+  runs: Schema.Array(ResultChoice),
+  geometry: optional(
+    record({
+      panels: Schema.Array(
+        record({ panel, svg: text, mass_kg: nonnegative, occlusion_percent: finite, codes: Schema.Array(text) }),
+      ),
+      revision: optional(text),
+      reason: optional(text),
+    }),
+  ),
+});
 const ProjectChoices = record({
   schema_version: Schema.Literal(1),
   kind: Schema.Literal('ProjectResultChoices'),
-  projects: Schema.Tuple([
-    record({ path: text, name: text, runs: Schema.Array(ResultChoice) }),
-    record({ path: text, name: text, runs: Schema.Array(ResultChoice) }),
-  ]),
+  projects: Schema.Tuple([ComparisonProject, ComparisonProject]),
 });
 const ProjectComparison = record({
   schema_version: Schema.Literal(1),
@@ -151,6 +162,7 @@ const ProjectComparison = record({
   results: Schema.Tuple([ResultChoice, ResultChoice]),
   compatible: Schema.Boolean,
   differences: Schema.Array(Schema.String),
+  normal_peak_delta_mm: optional(nullable(finite)),
   delta_b_minus_a: nullable(
     record({
       mass_kg: finite,

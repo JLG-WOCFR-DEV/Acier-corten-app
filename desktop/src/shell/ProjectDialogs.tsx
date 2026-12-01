@@ -29,7 +29,7 @@ type ProjectDialogsProps = {
   onBendingClose: () => void;
   cuttingOpen: boolean;
   onCuttingClose: () => void;
-  onImportMask?: (mask: ImageMaskImport) => Promise<boolean>;
+  onImportMask?: (mask: ImageMaskImport, path?: string) => Promise<boolean>;
   onCreateGenerated: (
     svg: string,
     spec: CuttingSpec,

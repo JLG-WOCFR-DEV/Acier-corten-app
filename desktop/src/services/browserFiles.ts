@@ -155,3 +155,8 @@ export const readLocalText = browser.readText;
 export const copyText = browser.copyText;
 export const downloadText = browser.downloadText;
 export const downloadImage = browser.downloadImage;
+
+export async function readClipboardPng(file: File) {
+  if (file.type !== 'image/png' || file.size > 8 * 1024 * 1024) throw Error('Image PNG attendue, 8 Mio maximum.');
+  return new Uint8Array(await file.arrayBuffer());
+}

@@ -1,3 +1,4 @@
+import { readClipboardPng } from './browserFiles.ts';
 import { hasControlChars } from '../textGuards.ts';
 import { Context, Effect, Layer, Schema } from 'effect';
 import { invoke, isTauri } from '@tauri-apps/api/core';
@@ -251,4 +252,11 @@ export const setWebviewZoom = native.setZoom;
 export const documentsDir = native.documentsDir;
 export function reportViewerDiagnostic(payload: unknown) {
   return native.viewerDiagnostic(payload).catch(() => recordDebug('error', 'Diagnostic graphique non confirmé.'));
+}
+
+export function listenDroppedFiles(onDrop: (paths: string[]) => void) {
+  return getCurrentWebview().listen<{ paths: string[] }>('tauri://drag-drop', ({ payload }) => onDrop(payload.paths));
+}
+export async function clipboardPngPath(file: File) {
+  return Schema.decodeUnknownSync(text)(await invoke('stage_clipboard_png', await readClipboardPng(file)));
 }

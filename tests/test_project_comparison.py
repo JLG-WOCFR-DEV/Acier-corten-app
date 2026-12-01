@@ -53,6 +53,11 @@ def test_thickness_results_remain_historical_and_readonly(tmp_path, monkeypatch)
     p = projects.load(b)[1]; p['settings']['thickness_mm'] = 2
     projects.configure(b, p['settings'], p['mechanical'], p['raster'])
     before = files(a, b)
+    first, second = comparison.choices([str(a), str(b)])['projects']
+    panel = first['geometry']['panels'][0]
+    assert panel['svg'].startswith('<svg') and panel['mass_kg'] > 0
+    assert 0 < panel['occlusion_percent'] <= 100 and isinstance(panel['codes'], list)
+    assert not second['geometry']['panels'] and second['geometry']['reason']
     left, right = selections(a, b)
     def no_solver(*args, **kwargs):
         pytest.fail('Comparison must not start a solver')
@@ -79,6 +84,8 @@ def test_context_mismatch_prevents_deltas_and_shared_views(tmp_path, monkeypatch
     monkeypatch.setattr(comparison, 'project_view', no_view)
     result = comparison.compare(*selections(a,b))
     assert not result['compatible'] and result['delta_b_minus_a'] is None and result['views'] is None
+    peaks = [max(abs(row['metrics'][k]) for k in ('min_uz_mm', 'max_uz_mm')) for row in result['results']]
+    assert result['normal_peak_delta_mm'] == (peaks[1] - peaks[0] if change.get('hole') else None)
     assert any(label in reason for reason in result['differences'])
     assert all(row['metrics'] for row in result['results'])
 

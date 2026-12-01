@@ -139,9 +139,11 @@ Les commandes *Paramètres* et *Inspection* libèrent la place du dessin et cons
 
 Dans *Découpe → Ajouter un pont*, le glisser accroche les extrémités aux contours analysés à 8 pixels ou moins du pointeur. La bande montre la largeur saisie en mm. Alt permet une extrémité libre, Échap annule le geste et *Appliquer et réanalyser* valide la proposition. Dans *Décrire une idée → Zones à conserver en métal plein*, le tracé entre deux coins renseigne les quatre cotes du brief. Elles restent éditables au clavier.
 
-#### D3 — Glisser-déposer, coller (`Ctrl+V`) et comparateur visuel
+#### D3 — Glisser-déposer, coller (`Ctrl+V`) et comparateur visuel · **fait**
 - Accepter le glisser-déposer d’un fichier `.svg`, `.dxf` ou `.png` sur la fenêtre principale et le collage direct d’un SVG ou d’une image dans *Décrire un motif*.
 - Ajouter un mode **Comparateur côte à côte** accessible dès la bibliothèque/projet (ex. *Motif initial vs renforcé*, *4 mm avec traverse vs 5 mm sans traverse*) résumant les deltas : masse, occultation, flèche max, constats laser.
+
+Dans l’application installée, déposer un fichier reprend le parcours d’import. Dans *Décrire un motif*, coller un masque PNG conserve ses octets et les paramètres du brief ; un SVG collé reste éditable avant contrôle. *Comparer deux projets* affiche les découpes analysées, même sans calcul. La flèche est le maximum de |Uz| du calcul sélectionné. À charges et format identiques, deux géométries ou appuis différents peuvent être comparés sur leur flèche si les vérifications numériques sont satisfaisantes.
 
 #### D4 — Découpage maintenable et finition Design System
 - Scinder `Plate3D.tsx` (~1 400 lignes) en extrayant la scène Three.js impérative dans `desktop/src/view3d/sceneController.ts` et `CuttingPromptWorkflow.tsx` (~910 lignes) en 3 sous-composants d’étape.

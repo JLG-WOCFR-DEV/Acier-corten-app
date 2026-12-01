@@ -1,3 +1,5 @@
+import { findingMessage } from './journeyMessages';
+import { svgImage } from './workbench/display';
 import { errorMessage } from './actionableError';
 import { lazy, Suspense, useState } from 'react';
 import { isNativeDesktop as isTauri } from './services/desktopService';
@@ -26,10 +28,68 @@ const metrics = [
   ['max_uz_mm', 'Uz maximal (mm)'],
   ['max_von_mises_MPa', 'Contrainte de von Mises maximale (MPa)'],
 ];
+const normalPeak = (r: Data) => Math.max(Math.abs(r.metrics.min_uz_mm), Math.abs(r.metrics.max_uz_mm));
 const fmt = (value: unknown) =>
   typeof value === 'number' && Number.isFinite(value)
     ? new Intl.NumberFormat('fr-FR', { maximumSignificantDigits: 6 }).format(value)
     : '—';
+function CutComparison({ projects }: { projects: Data[] }) {
+  const [indices, setIndices] = useState([0, 0]);
+  const panels = projects.map((p, i) => p.geometry?.panels[indices[i]]);
+  return (
+    <section>
+      <h4>Découpes analysées</h4>
+      <div className="project-result-selectors">
+        {projects.map((project, i) => (
+          <div key={project.path}>
+            <strong>
+              {i === 0 ? 'A' : 'B'} · {project.name}
+            </strong>
+            {panels[i] ? (
+              <>
+                <label>
+                  Panneau{' '}
+                  <select
+                    value={indices[i]}
+                    onChange={(event) => setIndices(indices.map((v, j) => (j === i ? Number(event.target.value) : v)))}
+                  >
+                    {project.geometry.panels.map((p: Data, j: number) => (
+                      <option value={j} key={p.panel}>
+                        {p.panel}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <img className="compare-cut" alt={'Découpe de ' + project.name} src={svgImage(panels[i].svg)} />
+                <p>
+                  {fmt(panels[i].mass_kg)} kg · {fmt(panels[i].occlusion_percent)} % de métal
+                </p>
+                <p>
+                  {panels[i].codes.length} constats de découpe
+                  {Array.from(new Set<string>(panels[i].codes)).map((code) => (
+                    <span key={code} title={code}>
+                      {' '}
+                      · {findingMessage(code).title}
+                    </span>
+                  ))}
+                </p>
+              </>
+            ) : (
+              <p>{project.geometry?.reason ?? 'Découpe indisponible.'}</p>
+            )}
+          </div>
+        ))}
+      </div>
+      {panels.every(Boolean) && (
+        <p>
+          Écart B − A · masse {fmt(panels[1].mass_kg - panels[0].mass_kg)} kg · occultation{' '}
+          {fmt(panels[1].occlusion_percent - panels[0].occlusion_percent)} points · constats{' '}
+          {panels[1].codes.length - panels[0].codes.length}
+        </p>
+      )}
+    </section>
+  );
+}
 export default function ProjectResultsComparison({
   paths,
   busy,
@@ -124,16 +184,17 @@ export default function ProjectResultsComparison({
     <section className="project-results-comparison" aria-labelledby="project-results-title" data-comparison="f10">
       <h3 id="project-results-title">Comparer les résultats enregistrés</h3>
       <p>
-        Choisissez un calcul dans chaque historique. Les paramètres ci-dessus peuvent différer de ceux du calcul
-        sélectionné.
+        Comparez les découpes de la dernière révision enregistrée et analysée. Pour comparer les flèches, choisissez
+        aussi un calcul dans chaque historique.
       </p>
       <button disabled={busy} onClick={() => void load()}>
-        {choices ? 'Actualiser les résultats' : 'Charger les résultats enregistrés'}
+        {choices ? 'Actualiser les résultats' : 'Charger les découpes et les résultats'}
       </button>
       {busy && <p role="status">Lecture et vérification des fichiers…</p>}
       {error && <p role="alert">{error}</p>}
       {choices && (
         <>
+          <CutComparison projects={choices} />
           <div className="project-result-selectors">
             {choices.map((project, i) => (
               <div key={project.path}>
@@ -267,6 +328,15 @@ export default function ProjectResultsComparison({
                     {comparison.compatible && <td>—</td>}
                   </tr>
                 ))}
+                <tr>
+                  <th scope="row">Flèche normale maximale |Uz| (mm)</th>
+                  {comparison.results.map((r: Data, i: number) => (
+                    <td key={i}>{fmt(normalPeak(r))}</td>
+                  ))}
+                  {comparison.compatible && (
+                    <td>{fmt(normalPeak(comparison.results[1]) - normalPeak(comparison.results[0]))}</td>
+                  )}
+                </tr>
                 {metrics.map(([key, label]) => (
                   <tr key={key}>
                     <th scope="row">{label}</th>
@@ -285,7 +355,10 @@ export default function ProjectResultsComparison({
           </p>
           {!comparison.compatible && (
             <div role="status" data-refusal="rules">
-              <strong>Comparaison commune refusée : écarts automatiques et vues communes indisponibles.</strong>
+              <strong>Les conditions des deux calculs diffèrent. Les champs 3D ne peuvent pas être superposés.</strong>
+              {typeof comparison.normal_peak_delta_mm === 'number' && (
+                <p>Écart de flèche B − A sous les mêmes charges · {fmt(comparison.normal_peak_delta_mm)} mm</p>
+              )}
               <ul>
                 {comparison.differences.map((reason: string) => (
                   <li key={reason}>{reason}</li>

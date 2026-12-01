@@ -1,3 +1,4 @@
+import { clipboardPngPath } from './services/desktopService';
 import ProtectedZoneDrawing from './ProtectedZoneDrawing';
 import IssueNotice from './IssueNotice';
 import PanelFormatSelect from './workbench/PanelFormatSelect';
@@ -70,7 +71,7 @@ export default function CuttingPromptWorkflow({
   settings?: Record<string, any>;
   path?: string;
   perform: (payload: Record<string, any>) => Promise<Record<string, any> | undefined>;
-  onImportMask?: (mask: ImageMaskImport) => Promise<boolean>;
+  onImportMask?: (mask: ImageMaskImport, path?: string) => Promise<boolean>;
   onCreate: (
     svg: string,
     spec: CuttingSpec,
@@ -91,6 +92,7 @@ export default function CuttingPromptWorkflow({
     [notice, setNotice] = useState('');
   const [localAttachments, setLocalAttachments] = useState(false);
   const [pending, setPending] = useState(false);
+  const [pastedImage, setPastedImage] = useState<File | null>(null);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const stepTitle = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -118,6 +120,7 @@ export default function CuttingPromptWorkflow({
   useEffect(() => {
     if (!open) {
       dialog.current?.close();
+      setPastedImage(null);
       return;
     }
     if (!initialized.current) {
@@ -167,6 +170,60 @@ export default function CuttingPromptWorkflow({
     }));
     setResult(null);
     setNotice('');
+  }
+  function paste(event: React.ClipboardEvent) {
+    if (locked) return;
+    const files = Array.from(event.clipboardData.files);
+    const png = files.find((file) => file.type === 'image/png');
+    if (png) {
+      event.preventDefault();
+      if (!native || png.size > 8 * 1024 * 1024) {
+        setNotice(native ? 'Image trop grande (8 Mio maximum).' : 'L’import PNG nécessite l’application installée.');
+        return;
+      }
+      setPastedImage(png);
+      setStep(2);
+      setNotice('');
+      return;
+    }
+    const value =
+      event.clipboardData.getData('text/plain').trim() || event.clipboardData.getData('image/svg+xml').trim();
+    if (!/^(?:<\?xml[^>]*>\s*)?<svg[\s>]/i.test(value)) return;
+    event.preventDefault();
+    if (value.length > 300000) {
+      setNotice('SVG trop long (300 000 caractères maximum).');
+      return;
+    }
+    setSvg(value);
+    setChosen(undefined);
+    setPastedImage(null);
+    setResult(null);
+    setStep(3);
+    setNotice('');
+  }
+  async function importMask(file?: File) {
+    if (!onImportMask || locked || mask.issue || issue) return;
+    setPending(true);
+    try {
+      const options = {
+        spec,
+        ...(localAttachments ? { local_attachments: true } : {}),
+        prompt: mask.prompt,
+        description: brief,
+        target,
+        tolerance,
+        ...(profile ? { workshop: profile } : {}),
+      };
+      const created = file ? await onImportMask(options, await clipboardPngPath(file)) : await onImportMask(options);
+      if (created) {
+        setPastedImage(null);
+        onClose();
+      }
+    } catch (e) {
+      setNotice(errorMessage(e));
+    } finally {
+      setPending(false);
+    }
   }
   async function copy(text: string) {
     try {
@@ -276,6 +333,7 @@ export default function CuttingPromptWorkflow({
   );
   return (
     <dialog
+      onPaste={paste}
       ref={dialog}
       className="cutting-dialog"
       aria-labelledby="cutting-title"
@@ -292,6 +350,19 @@ export default function CuttingPromptWorkflow({
         </div>
         <IconButton label="Fermer" icon="close" disabled={locked} onClick={onClose} />
       </header>
+      <p className="helper">Ctrl+V colle un SVG ou un masque PNG dans cet assistant.</p>
+      {pastedImage && (
+        <div>
+          <p>Masque PNG collé · {Math.ceil(pastedImage.size / 1024)} Kio</p>
+          {(issue || mask.issue) && <p role="alert">{issue || mask.issue}</p>}
+          <button disabled={locked || !!issue || !!mask.issue} onClick={() => void importMask(pastedImage)}>
+            Créer avec le PNG collé
+          </button>
+          <button disabled={locked} onClick={() => setPastedImage(null)}>
+            Retirer le PNG collé
+          </button>
+        </div>
+      )}
       <nav className="cutting-steps" aria-label="Étapes de création du motif">
         {(
           [
@@ -570,28 +641,7 @@ export default function CuttingPromptWorkflow({
                   </label>
                 )}
                 {native && onImportMask && (
-                  <button
-                    disabled={locked}
-                    onClick={async () => {
-                      setPending(true);
-                      try {
-                        if (
-                          await onImportMask({
-                            spec,
-                            ...(localAttachments ? { local_attachments: true } : {}),
-                            prompt: mask.prompt,
-                            description: brief,
-                            target,
-                            tolerance,
-                            ...(profile ? { workshop: profile } : {}),
-                          })
-                        )
-                          onClose();
-                      } finally {
-                        setPending(false);
-                      }
-                    }}
-                  >
+                  <button disabled={locked} onClick={() => void importMask()}>
                     Importer le PNG avec ce brief
                   </button>
                 )}

@@ -24,6 +24,7 @@ type StepBarProps = {
   onGuide: () => void;
   onCommand: (id: string) => void;
   onProjects: () => void;
+  onCompare?: () => void;
   onLibrary: () => Promise<void>;
   /** Short windows move the parameters into a sheet opened from the bar. */
   settingsSheet: boolean;
@@ -48,6 +49,7 @@ export function StepBar({
   onGuide,
   onCommand,
   onProjects,
+  onCompare,
   onLibrary,
   settingsSheet,
   settingsOpen,
@@ -71,6 +73,11 @@ export function StepBar({
           <ActionIcon name="library" />
           Bibliothèque
         </button>
+        {native && onCompare && (
+          <button disabled={busy} onClick={onCompare}>
+            Comparer deux projets
+          </button>
+        )}
       </div>
       {!motifsOpen && hasProject && (
         <>

@@ -61,7 +61,8 @@ const defaultBudget = 120;
 // bring the measured total to 1 991.6 KiB. Per-chunk limits stay unchanged.
 // D2 adds cut-edge snapping and the protected-zone drawing in the brief, sharing the
 // dimensioned panel frame. Total JS is 1 995.9 KiB; the individual chunk limits still hold.
-const totalBudget = 1997;
+// D3 adds clipboard and drop imports plus the lazy side-by-side cut comparison.
+const totalBudget = 2005;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

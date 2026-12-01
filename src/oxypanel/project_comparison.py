@@ -1,10 +1,12 @@
 """Read-only comparison of explicitly selected, verified historical project runs."""
 import math
 from . import projects
+from .verdict import CODES
 from .mechanical_case import digest, file_digest, MechanicalCase, Material, Loads, MeshSettings, Resources, strict
 from .model import InputError
 from .view3d import STANDARD_GRAVITY, project_view
 
+CUT_FINDINGS = CODES['cutting'] | CODES['flatness'] | {'LASER_TABLE_EXCEEDED'}
 METRICS = ('mass_kg', 'max_displacement_mm', 'min_uz_mm', 'max_uz_mm', 'max_von_mises_MPa')
 CONTEXT = {'source_sha256':'Géométrie calculée', 'width_mm':'Largeur', 'height_mm':'Hauteur',
            'material':'Matériau', 'support':'Appuis', 'loads':'Charges', 'units':'Unités',
@@ -69,6 +71,25 @@ def _project(path):
     return projects.load(path)
 
 
+def _geometry(root, project):
+    if project['dirty'] or not project['active_revision']:
+        return {'panels': [], 'reason': 'Analysez la version actuelle pour comparer les découpes.'}
+    try:
+        revision, folder, report = projects.active(root, project)
+        panels = []
+        for panel in report['panels']:
+            name = f"panel-{panel['index']:02d}.svg"
+            if name not in report['artifacts']:
+                raise InputError('Aperçu de découpe non vérifié')
+            metrics = panel['metrics']
+            panels.append({'panel': panel['index'], 'svg': (folder / name).read_text(),
+                           'mass_kg': metrics['mass_kg'], 'occlusion_percent': 100 - metrics['open_area_percent'],
+                           'codes': [f['code'] for f in panel['findings'] if f['code'] in CUT_FINDINGS]})
+        return {'panels': panels, 'revision': revision['id']}
+    except (InputError, OSError, ValueError, KeyError) as exc:
+        return {'panels': [], 'reason': str(exc)}
+
+
 def choices(paths):
     if not isinstance(paths, list) or len(paths) != 2:
         raise InputError('Deux projets requis')
@@ -76,7 +97,7 @@ def choices(paths):
     if loaded[0][0] == loaded[1][0]:
         raise InputError('Deux projets distincts requis')
     return {'schema_version':1, 'kind':'ProjectResultChoices', 'projects':[
-        {'path':str(root), 'name':project['name'], 'runs':[
+        {'path':str(root), 'name':project['name'], 'geometry':_geometry(root, project), 'runs':[
             _record(root, project, row) for row in reversed(project['history'])]}
         for root, project in loaded]}
 
@@ -118,6 +139,15 @@ def compare(left, right, with_views=True):
         raise InputError('Deux projets distincts requis')
     differences = context_differences(a, b)
     compatible = not differences
+    # Different cutouts or supports still permit comparing absolute peaks at the same load.
+    # Shared fields and the other mechanical deltas keep the stricter compatibility rule.
+    design_keys = CONTEXT.keys() - {'source_sha256', 'support'}
+    peak_delta = None
+    if (compatible or (a['solver'] == b['solver'] and a['study'] == b['study']
+                       and all(a['case'][key] == b['case'][key] for key in design_keys)
+                       and all(row['numerical_status'] == 'satisfactory' for row in (a, b)))):
+        peaks = [max(abs(row['metrics'][key]) for key in ('min_uz_mm', 'max_uz_mm')) for row in (a, b)]
+        peak_delta = peaks[1] - peaks[0]
     view_reasons = list(differences)
     views = None
     if with_views and not view_reasons:
@@ -130,7 +160,7 @@ def compare(left, right, with_views=True):
     _selected(left)
     _selected(right)
     return {'schema_version':1, 'kind':'ProjectResultComparison', 'results':[a,b],
-            'compatible':compatible, 'differences':differences,
+            'compatible':compatible, 'differences':differences, 'normal_peak_delta_mm':peak_delta,
             'delta_b_minus_a':{key:b['metrics'][key]-a['metrics'][key] for key in a['metrics']} if compatible else None,
             'views':views, 'view_reasons':view_reasons,
             'shared_stress_max_MPa':max(view['stress']['max_MPa'] for view in views) if views else None,

@@ -222,7 +222,8 @@ export default function LibraryView({
         <button data-action="import" disabled={!native || busy} onClick={onImport} aria-label={libraryImport.label}>
           <ActionIcon name="import" />
           <span>
-            Importer un fichier<small>{native ? 'SVG, DXF ou image' : 'Dans l’application installée'}</small>
+            Importer un fichier
+            <small>{native ? 'Choisir ou déposer un SVG, DXF ou PNG' : 'Dans l’application installée'}</small>
           </span>
         </button>
         {onPrompt && (
