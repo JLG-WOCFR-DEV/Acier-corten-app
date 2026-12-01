@@ -54,3 +54,35 @@ def test_extra_refinement_requires_the_fifth_mesh_for_a_verdict():
     pilot["finish"](summary)
     assert summary["convergence"] == "converged"
     assert summary["root_convergence"] == "not_converged"
+
+
+@pytest.mark.parametrize("segments", [24, 48])
+def test_refined_arc_changes_only_the_two_fillets(segments):
+    coarse = pilot["pilot_geometry"](True)
+    fine = pilot["pilot_geometry"](True, segments)
+    assert fine.is_valid
+    assert coarse.covers(fine)
+    removed = coarse.difference(fine)
+    assert box(20, 198, 21, 202).covers(removed)
+    nominal = pilot["pilot_geometry"](False)
+    # Area between the two corners and two inscribed quarter circles.
+    assert fine.area - nominal.area == pytest.approx(2 - segments * math.sin(math.pi / (2 * segments)))
+
+
+def test_arc_reshaping_keeps_interior_nodes_and_places_chord_midpoints(monkeypatch):
+    folder = Path(__file__).resolve().parents[1] / "scripts"
+    monkeypatch.syspath_prepend(str(folder))
+    reshape = runpy.run_path(str(folder / "study_leaf_arc.py"))["reshape_nodes"]
+    angle = math.pi / 24
+    # A quarter of the way along the first of twelve chords.
+    start = (20, 198)
+    end = (21 - math.cos(angle), 198 + math.sin(angle))
+    point = [(3 * a + b) / 4 for a, b in zip(start, end, strict=True)]
+    coords = {"1": [*point, 0], "2": [20.1, 200, 0]}
+    for segments in (24, 48):
+        actual = reshape(coords, segments)
+        frac = segments / 48
+        step = math.pi / (2 * segments)
+        assert actual[1] == pytest.approx([20 + frac * (1 - math.cos(step)), 198 + frac * math.sin(step), 0])
+        assert actual[2] == coords["2"]
+    assert coords["1"] == [*point, 0]

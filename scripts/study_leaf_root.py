@@ -25,7 +25,7 @@ FILLET_MM = 1.0
 ARC_SEGMENTS = 12
 
 
-def pilot_geometry(fillet):
+def pilot_geometry(fillet, segments=ARC_SEGMENTS):
     nominal = read_svg(PILOT, 400, 400)
     if fillet:
         # SVG y increases downward. Add metal between the old corner and a
@@ -34,10 +34,10 @@ def pilot_geometry(fillet):
             x, y = CENTER[0], CENTER[1] + sign
             arc = [
                 (
-                    x + FILLET_MM * (1 - math.cos(i * math.pi / (2 * ARC_SEGMENTS))),
-                    y + sign * FILLET_MM * (1 - math.sin(i * math.pi / (2 * ARC_SEGMENTS))),
+                    x + FILLET_MM * (1 - math.cos(i * math.pi / (2 * segments))),
+                    y + sign * FILLET_MM * (1 - math.sin(i * math.pi / (2 * segments))),
                 )
-                for i in range(ARC_SEGMENTS + 1)
+                for i in range(segments + 1)
             ]
             nominal = nominal.union(Polygon([(x, y), *arc]))
     return nominal

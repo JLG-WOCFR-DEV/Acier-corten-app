@@ -165,6 +165,20 @@ Entre les niveaux 3 et 4, les deux écarts locaux en charge passent pour la prem
 
 Pour reproduire les cinq niveaux, exécuter `.venv/bin/python scripts/study_leaf_root.py --fillet --refine-fillet NOUVEAU_DOSSIER`.
 
+### Sensibilité du pic au tracé du congé
+
+En conservant les 27 614 triangles du cinquième maillage et tous les nœuds intérieurs, on déplace uniquement les nœuds des deux arcs vers le contour plus fin. Le rayon nominal, le matériau, le chargement et le cycle sont identiques. Les réactions s’équilibrent en charge et en décharge.
+
+| Cordes par quart de cercle | Pic local en charge (MPa) | Écart rapporté au nouveau pic |
+|---:|---:|---:|
+| 12 | 336,71 | — |
+| 24 | 308,24 | 9,24 % |
+| 48 | 297,72 | 3,53 % |
+
+Le dernier écart passe sous 5 %. Le pic reste du même côté du raccord, avec environ 0,033 mm entre les centres des éléments critiques à 24 et 48 cordes. Ces résultats montrent une stabilisation à ce niveau de maille. L’incertitude sur le rayon découpé et la convergence conjointe de la géométrie et du maillage restent ouvertes. [Résultats et empreintes des deux variantes](discretisation-conge-r1.json)
+
+Après la campagne à cinq niveaux ci-dessus, exécuter `.venv/bin/python scripts/study_leaf_arc.py DOSSIER_REFERENCE DOSSIER_REFERENCE/static/run.json SORTIE_24 24`, puis répéter avec `SORTIE_48 48`. Si le calcul statique a été fourni par `--source`, utiliser son fichier `run.json`.
+
 ## Résultats IA et performances
 
 - **IA paramétrique.** Cinq briefs pilotes et deux briefs inédits ont été joués trois fois chacun sur un modèle local Qwen de 4 milliards de paramètres, exécuté sur CPU. Les 21 tirages ont chacun produit au moins un DXF relu dans la cible de 30 % ± 5 points. Sur les 63 propositions et corrections, 63 DXF passent la relecture géométrique, 55 respectent la cible et les 63 présentent une alerte d’ajour. La relecture avec la version corrigée retrouve l’alerte d’ajour sur les 63 dessins et une alerte de densité de coupe sur huit. À la cible demandée, environ 70 % du panneau est ouvert, au-dessus du repère provisoire de 50 %. L’ajustement de l’occultation est effectué par le moteur. La qualité visuelle, la conformité atelier et le gain de temps par rapport à un opérateur restent à mesurer. [Tirages, SVG, empreintes DXF et constats](essais-ia.json) · [Relecture finale des 63 dessins](relecture-ia.json)
