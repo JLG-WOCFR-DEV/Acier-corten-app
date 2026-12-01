@@ -693,6 +693,30 @@ fn open_external_url(url: String) -> Result<(), String> {
     spawn_detached_opener(std::ffi::OsStr::new(&url))
 }
 
+// A pasted mask is copied into its project at import, so older cache entries are only leftovers.
+const CLIPBOARD_CACHE_KEPT: usize = 12;
+
+/// Remove the oldest pasted masks, keeping the `keep` most recent; a failed removal leaves the file.
+fn prune_clipboard_cache(directory: &std::path::Path, keep: usize) {
+    let Ok(entries) = std::fs::read_dir(directory) else {
+        return;
+    };
+    let mut masks = Vec::new();
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if !name.starts_with("masque-") || !name.ends_with(".png") {
+            continue;
+        }
+        if let Ok(modified) = entry.metadata().and_then(|metadata| metadata.modified()) {
+            masks.push((modified, name, entry.path()));
+        }
+    }
+    masks.sort_by(|a, b| (b.0, &b.1).cmp(&(a.0, &a.1)));
+    for (_, _, path) in masks.into_iter().skip(keep) {
+        let _ = std::fs::remove_file(path);
+    }
+}
+
 // Keep the original clipboard bytes available to the same journalled import as a file drop.
 fn cache_clipboard_png(
     directory: &std::path::Path,
@@ -707,6 +731,7 @@ fn cache_clipboard_png(
     if std::fs::read(&path).ok().as_deref() == Some(bytes) {
         return Ok(path);
     }
+    prune_clipboard_cache(directory, CLIPBOARD_CACHE_KEPT - 1);
     let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
     let mut file = std::fs::OpenOptions::new()
         .write(true)
@@ -790,6 +815,23 @@ mod tests {
         let path = super::cache_clipboard_png(&directory, bytes).unwrap();
         assert_eq!(super::cache_clipboard_png(&directory, bytes).unwrap(), path);
         assert_eq!(std::fs::read(path).unwrap(), bytes);
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn pasted_png_cache_keeps_only_the_most_recent_masks() {
+        let directory = std::env::temp_dir().join(format!("acier-pasted-prune-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        std::fs::write(directory.join("autre.txt"), b"kept").unwrap();
+        let mut last = std::path::PathBuf::new();
+        for index in 0..(super::CLIPBOARD_CACHE_KEPT + 4) {
+            let bytes = [b"\x89PNG\r\n\x1a\n".as_slice(), index.to_string().as_bytes()].concat();
+            last = super::cache_clipboard_png(&directory, &bytes).unwrap();
+        }
+        let masks = std::fs::read_dir(&directory).unwrap().flatten()
+            .filter(|entry| entry.file_name().to_string_lossy().starts_with("masque-")).count();
+        assert_eq!(masks, super::CLIPBOARD_CACHE_KEPT);
+        assert!(last.is_file() && directory.join("autre.txt").is_file());
         std::fs::remove_dir_all(directory).unwrap();
     }
 
