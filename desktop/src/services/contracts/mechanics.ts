@@ -341,12 +341,31 @@ const cycleDifference = Schema.Struct({
     (d) => d.passed === (d.vector_error_mm <= d.vector_limit_mm && d.normal_error_mm <= d.normal_limit_mm),
   ),
 );
+const stressPeak = Schema.Struct({
+  peak_MPa: nonnegative,
+  element: integer,
+  gauss_point: integer.check(Schema.isLessThanOrEqualTo(9)),
+  element_center_mm: point,
+});
+const stressCheck = Schema.Struct({
+  peak_change_MPa: nonnegative,
+  field_rms_error_MPa: nonnegative,
+  peak_limit_MPa: nonnegative,
+  field_limit_MPa: nonnegative,
+  passed: Schema.Boolean,
+}).check(
+  Schema.makeFilter(
+    (d) => d.passed === (d.peak_change_MPa <= d.peak_limit_MPa && d.field_rms_error_MPa <= d.field_limit_MPa),
+  ),
+);
 const cycleLevel = Schema.Struct({
   size_mm: positive,
   local_size_mm: nullable(positive),
   triangles: integer.check(Schema.isGreaterThan(0)),
   study_sha256: sha256,
   source_mesh_sha256: sha256,
+  stress_peaks: optional(nullable(Schema.Struct({ loaded: stressPeak, unloaded: stressPeak }))),
+  stress_checks: optional(nullable(Schema.Struct({ loaded: stressCheck, unloaded: stressCheck }))),
   phases: Schema.Struct({ loaded: cyclePhase, unloaded: cyclePhase }),
   comparisons: optional(nullable(Schema.Struct({ loaded: cycleDifference, unloaded: cycleDifference }))),
 });
@@ -368,10 +387,19 @@ export const CycleReport = Schema.Struct({
   imperfection_shape: Schema.Literals(['mode_1', 'global_quadratic_bow', 'simply_supported_sinusoidal_bow']),
   absolute_tolerance_mm: positive,
   relative_tolerance: positive,
+  stress_convergence: optional(Schema.Literals(['converged', 'not_converged', 'not_evaluated'])),
   levels: Schema.Array(cycleLevel),
 }).check(
   Schema.makeFilter((r) => {
     const last = r.levels.at(-1)?.comparisons;
+    const checks = r.levels.at(-1)?.stress_checks;
+    const expected =
+      checks && r.levels.every((row, i) => row.stress_peaks && (!i || row.stress_checks))
+        ? checks.loaded.passed && checks.unloaded.passed
+          ? 'converged'
+          : 'not_converged'
+        : 'not_evaluated';
+    if (r.stress_convergence !== undefined && r.stress_convergence !== expected) return false;
     return (
       r.levels.length >= 3 &&
       r.levels.length <= 4 &&

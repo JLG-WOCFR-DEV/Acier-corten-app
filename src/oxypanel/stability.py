@@ -145,7 +145,10 @@ def _single_mesh(
     # A smooth bow preserves the bottom position and slope. Dead loads use the nominal metal mass.
     imperfect = header + "*NODE,NSET=ALLN\n" + "\n".join(coords.values()) + "\n*ELEMENT" + elements
     step = "*STEP,NLGEOM,INC=200\n*STATIC\n0.1,1.,0.00001,0.2\n"
-    output = "*NODE PRINT,NSET=ALLN,FREQUENCY=999999\nU\n*NODE PRINT,NSET=FIXED,FREQUENCY=999999\nRF\n*END STEP\n"
+    output = "*NODE PRINT,NSET=ALLN,FREQUENCY=999999\nU\n*NODE PRINT,NSET=FIXED,FREQUENCY=999999\nRF\n"
+    if cycle_fields:
+        output += "*EL PRINT,ELSET=PLATE,FREQUENCY=999999\nS\n"
+    output += "*END STEP\n"
     (cycle / "panel.inp").write_text(
         imperfect + step + forces + output + step + f"*CLOAD,OP=NEW\n{min(coords)},1,0.\n" + output
     )
@@ -207,6 +210,9 @@ def _single_mesh(
     }
     write_json(out / "study.json", report)
     if cycle_fields and report["numerical_status"] == "force_balance_checked":
+        from .stress_convergence import extract
+
+        report["stress_field"] = extract(text, mesh)
         vectors = {node: displacements[1.0][node] + displacements[2.0][node] for node in nodes}
         surface = _display_mesh(mesh, [vectors])
         surface["values"] = surface.pop("normal_modes")[0]
@@ -404,6 +410,7 @@ def _refined_modes(folder, destination, amplitude, include_shapes, on_level):
 
 def _refined_cycle(folder, destination, amplitude, shape, on_level):
     from .cycle_convergence import ABSOLUTE_MM, RELATIVE, compare_phases
+    from . import stress_convergence
 
     destination.mkdir(exist_ok=False)
     levels = []
@@ -420,6 +427,8 @@ def _refined_cycle(folder, destination, amplitude, shape, on_level):
         convergence="not_evaluated",
         numerical_status="indeterminate",
     )
+    summary["stress_convergence"] = "not_evaluated"
+    previous_stress = None
     reference = previous = None
     for level, name, path, run, size in _verified_levels(folder, on_level):
         current = _single_mesh(
@@ -451,12 +460,20 @@ def _refined_cycle(folder, destination, amplitude, shape, on_level):
             source_mesh_sha256=current["source_mesh_sha256"],
             phases=current["phases"],
         )
+        stress = current.pop("stress_field")
+        row["stress_peaks"] = stress["peaks"] if stress is not None else None
+        if previous_stress is not None and stress is not None:
+            row["stress_checks"] = stress_convergence.compare(previous_stress, stress)
+        previous_stress = stress
         if previous is not None:
             row["comparisons"] = compare_phases(previous, surface, levels[-1]["phases"], row["phases"])
         levels.append(row)
         summary["solver_image_id"] = image
         previous = surface
     else:
+        checks = levels[-1].get("stress_checks")
+        if all(row.get("stress_checks") for row in levels[1:]):
+            summary["stress_convergence"] = "converged" if all(c["passed"] for c in checks.values()) else "not_converged"
         last = levels[-1]["comparisons"]
         passed = last is not None and all(check["passed"] for check in last.values())
         summary.update(

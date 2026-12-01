@@ -13,6 +13,11 @@ def finite(values):
     return result
 
 
+def von_mises(stress_vectors):
+    sx, sy, sz, xy, xz, yz = finite(stress_vectors).T
+    return np.sqrt(0.5 * ((sx - sy)**2 + (sy - sz)**2 + (sz - sx)**2) + 3 * (xy**2 + xz**2 + yz**2))
+
+
 def complete(actual, expected, label):
     if set(actual) != set(map(int, expected)):
         raise InputError(f'{label}: tableau incomplet ou nœuds inattendus')
@@ -227,8 +232,7 @@ def normalize(case, mesh, folder, solver):
         log = (dest/'calculix.log').read_text()
         match = re.search(r'Version\s+([\d.]+)', log, re.I)
         version = match.group(1) if match else 'unreported'
-    sx,sy,sz,xy,xz,yz = finite(stress_vectors).T
-    mises = np.sqrt(.5*((sx-sy)**2+(sy-sz)**2+(sz-sx)**2) + 3*(xy**2+xz**2+yz**2))
+    mises = von_mises(stress_vectors)
     vectors = finite(list(displacement.values()))
     maximum = float(np.max(np.linalg.norm(vectors,axis=1)))
     prescribed = loads[solver+'_constraints']

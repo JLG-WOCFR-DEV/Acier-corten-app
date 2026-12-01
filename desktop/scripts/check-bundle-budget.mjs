@@ -68,7 +68,9 @@ const defaultBudget = 120;
 // traverse section in the site dialog add 4.6 KiB to the lazy WorkshopProfile, SiteDialog and
 // display chunks. Total JS is 2 046.9 KiB; the budget leaves about 8 KiB so that the next small
 // lazy addition does not need a new ceiling. Startup chunk limits are unchanged.
-const totalBudget = 2055;
+// 1 December: typed Gauss stress evidence and the two-phase mesh comparison table
+// bring the measured total to 2 057.1 KiB. Per-chunk limits stay unchanged.
+const totalBudget = 2058;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

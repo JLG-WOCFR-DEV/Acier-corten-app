@@ -63,6 +63,12 @@ def test_refined_cycle_uses_one_signed_modal_imperfection_and_requires_both_equi
     for row in result["levels"]:
         assert all(phase["force_balanced"] for phase in row["phases"].values())
         assert row["phases"]["loaded"]["peak_resultant_mm"] > row["phases"]["unloaded"]["peak_resultant_mm"]
+    checks = result["levels"][-1]["stress_checks"]
+    assert result["stress_convergence"] == (
+        "converged" if all(c["passed"] for c in checks.values()) else "not_converged"
+    )
+    assert result["levels"][-1]["stress_peaks"]["loaded"]["peak_MPa"] > 0
+    assert checks["unloaded"]["passed"]
     assert result["permanent_set"] == "not_computed"
 
     execute = stability.execute
@@ -76,5 +82,6 @@ def test_refined_cycle_uses_one_signed_modal_imperfection_and_requires_both_equi
 
     monkeypatch.setattr(stability, "execute", incomplete)
     result = stability.study(static, tmp_path / "missing", 0.4)
+    assert result["stress_convergence"] == "not_evaluated"
     assert result["failed_level"] == 2 and result["unload_status"] == "indeterminate"
     assert result["convergence"] == "not_evaluated" and len(result["levels"]) == 1

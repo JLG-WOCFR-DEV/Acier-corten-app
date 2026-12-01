@@ -544,3 +544,25 @@ test('elastic cycle requires ordered meshes, balanced load and unload, and a con
     assert.equal((await decode({ ...failed, convergence: 'not_converged' })).convergence, 'not_converged');
   }
 });
+
+test('stress evidence distinguishes displacement convergence, missing pairs and unstable peaks', async () => {
+  const {cases} = JSON.parse(readFileSync(repository + 'benchmarks/claustras-oxymax/cycle-multimaillage.json'));
+  const check = { peak_change_MPa: 0.2, field_rms_error_MPa: 0.01, peak_limit_MPa: 0.1, field_limit_MPa: 0.1, passed: false };
+  const peak = { peak_MPa: 2, element: 1, gauss_point: 9, element_center_mm: [10,20] };
+  const report = { ...cases[0], status: 'completed', panel: 1, revision_id: 'current', run_id: 'static', stress_convergence: 'not_converged' };
+  const decode = () => Effect.runPromise(decodeWorkerResponse(report, 'stability_cycle'));
+  for (const [i,row] of report.levels.entries()) {
+    row.stress_peaks = { loaded: peak, unloaded: peak };
+    if (i) row.stress_checks = { loaded: check, unloaded: {...check, peak_change_MPa: 0, passed: true} };
+  }
+  assert.equal((await decode()).stress_convergence, 'not_converged');
+  report.stress_convergence = 'converged';
+  await assert.rejects(decode());
+  check.peak_change_MPa = 0;
+  check.passed = true;
+  assert.equal((await decode()).stress_convergence, 'converged');
+  report.levels[1].stress_checks = null;
+  await assert.rejects(decode());
+  report.stress_convergence = 'not_evaluated';
+  assert.equal((await decode()).stress_convergence, 'not_evaluated');
+});

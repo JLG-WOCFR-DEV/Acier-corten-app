@@ -105,7 +105,26 @@ CalculiX 2.20 applique progressivement le poids propre puis le retire, avec une 
 
 Dans l’application native, ouvrir **Mécanique → Cycle de charge-décharge** après une étude statique de convergence satisfaisante. En ligne de commande, utiliser `acier-corten mechanical-stability --run DOSSIER_ETUDE_STATIQUE --out NOUVEAU_DOSSIER --imperfection-mm 0.4`. Pour une feuille verticale, `--shape mode_1` utilise le premier mode du maillage initial, normalisé puis interpolé aux mêmes positions sur les maillages suivants. Deux cycles supplémentaires sur la feuille dressée à col de 2 mm testent cette forme avec les amplitudes −0,4 et +0,4 mm. Les deux convergent. Inverser le défaut inverse le pic hors plan (−0,00556 et +0,00556 mm) et donne dans les deux cas un déplacement maximal de 6,977 mm à la pointe de la feuille.
 
-La vérification porte sur les déplacements à pleine charge et à charge nulle. L’évolution entre ces deux états, la convergence des contraintes et la déformation plastique demandent des vérifications distinctes. Le retour numérique vers la forme initiale est celui du modèle élastique. [Déplacements, réactions, critères et empreintes des trois maillages par cas](cycle-multimaillage.json)
+La vérification porte sur les déplacements à pleine charge et à charge nulle. L’évolution entre ces deux états et la déformation plastique demandent des vérifications distinctes. Les contraintes font l’objet de la campagne suivante. Le retour numérique vers la forme initiale est celui du modèle élastique. [Déplacements, réactions, critères et empreintes des trois maillages par cas](cycle-multimaillage.json)
+
+### Contraintes pendant le cycle de poids propre · 1ᵉʳ décembre 2026
+
+Les six cas du cycle précédent sont rejoués sur les mêmes géométries, appuis, défauts initiaux et maillages. À pleine charge et après retrait du poids, CalculiX écrit les six composantes du tenseur aux neuf points de Gauss de chaque élément S6. L’étude calcule von Mises en MPa à ces points, puis conserve le maximum par élément. Le rapport situe le pic par son élément, son point de Gauss et le centre de cet élément dans le plan nominal.
+
+Deux critères numériques s’appliquent entre les deux derniers maillages. En charge, la variation du pic doit rester dans les 5 % du pic fin. Pour détecter aussi un déplacement de la zone sollicitée, le moteur superpose les triangles des deux maillages et pondère le carré des différences de leurs maxima locaux par l’aire de chaque intersection. Cet écart quadratique moyen (racine comprise) doit rester dans les 5 % de la valeur quadratique moyenne du champ fin. En décharge, les deux tolérances sont absolues et valent 0,1 MPa. Ce sont des choix de comparaison numérique. Des données absentes ou des domaines incompatibles laissent le verdict indéterminé.
+
+| Cas | Pic en charge aux trois niveaux (MPa) | Dernier écart du pic | Dernier écart RMS du champ¹ |
+|---|---:|---:|---:|
+| Col de 2 mm, dressé | 197,4 / 196,6 / 214 | 8,147 % | 32,36 % |
+| Col de 12 mm, dressé | 7,039 / 8,838 / 10,87 | 18,68 % | 21,38 % |
+| Bande pleine, dressée | 0,03799 / 0,04125 / 0,04635 | 11 % | 1,271 % |
+| Col de 2 mm, couché | 123,8 / 134,5 / 147,1 | 8,537 % | 14,87 % |
+| Col de 2 mm, dressé, défaut modal −0,4 mm | 197,4 / 196,6 / 214 | 8,135 % | 32,35 % |
+| Col de 2 mm, dressé, défaut modal +0,4 mm | 197,4 / 196,6 / 214 | 8,135 % | 32,35 % |
+
+¹ Écart quadratique pondéré par la surface, rapporté à la valeur quadratique moyenne sur le maillage fin. Les six cas passent en décharge et dépassent au moins un seuil en charge. Sur la feuille dressée à col de 2 mm avec défaut global, le pic du dernier niveau est dans un élément centré en (21,18 ; 200,83) mm, à la racine du col. Les valeurs sont des résultats de maillage à cet endroit, sans validation expérimentale. [Résultats par phase, positions et empreintes des calculs](contraintes-multimaillage.json)
+
+Le tableau de l’application distingue déplacements et contraintes et détaille les écarts par phase. La commande `mechanical-stability` sur une étude multi-maillage rend un code de sortie nul quand les deux verdicts convergent. Les contraintes aux points de Gauss décrivent l’intérieur de la tôle. Une vérification de résistance demanderait aussi de traiter les faces, le rayon réel au raccord et la loi de comportement du matériau.
 
 ## Résultats IA et performances
 

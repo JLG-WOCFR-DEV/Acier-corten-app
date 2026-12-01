@@ -287,7 +287,7 @@ def main(argv=None):
             if args.modes_only:
                 return 0 if result["buckling_status"] == "completed" else 3
             if "levels" in result:
-                return 0 if result["convergence"] == "converged" else 4
+                return 0 if result["convergence"] == result["stress_convergence"] == "converged" else 4
             return 0 if result["buckling_status"] in ("completed","not_applicable") and result["numerical_status"]=="force_balance_checked" else 4
         elif args.command == 'mechanical-compare':
             from .mechanical_study import compare_studies

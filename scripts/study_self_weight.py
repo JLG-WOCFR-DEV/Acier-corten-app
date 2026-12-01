@@ -18,7 +18,7 @@ if __name__ == "__main__":
     if args.modes_only:
         raise SystemExit(0 if result["buckling_status"] == "completed" else 1)
     if "levels" in result:
-        raise SystemExit(0 if result["convergence"] == "converged" else 1)
+        raise SystemExit(0 if result["convergence"] == result["stress_convergence"] == "converged" else 1)
     raise SystemExit(
         0
         if result["buckling_status"] in ("completed", "not_applicable")

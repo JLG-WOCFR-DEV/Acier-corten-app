@@ -6,7 +6,7 @@ const mm = new Intl.NumberFormat('fr-FR', { maximumSignificantDigits: 4 });
 
 const small = new Intl.NumberFormat('fr-FR', { notation: 'scientific', maximumSignificantDigits: 3 });
 
-function displacement(value: number) {
+function formatValue(value: number) {
   return (value !== 0 && Math.abs(value) < 0.0001 ? small : mm).format(value);
 }
 
@@ -121,8 +121,8 @@ export default function CycleResults({
           <p role="status">
             <strong>
               {result.convergence === 'converged'
-                ? 'Convergence numérique observée'
-                : 'Convergence numérique non démontrée'}
+                ? 'Convergence des déplacements observée'
+                : 'Convergence des déplacements non démontrée'}
             </strong>{' '}
             en comparant la pleine charge et la décharge entre les deux derniers maillages.
           </p>
@@ -156,13 +156,13 @@ export default function CycleResults({
                         {level.local_size_mm && ' / ' + mm.format(level.local_size_mm)}
                       </th>
                       <td>{phase === 'loaded' ? 'Poids propre' : 'Déchargé'}</td>
-                      <td>{displacement(values.peak_resultant_mm)}</td>
-                      <td>{displacement(values.peak_normal_mm)}</td>
+                      <td>{formatValue(values.peak_resultant_mm)}</td>
+                      <td>{formatValue(values.peak_normal_mm)}</td>
                       <td>
-                        {delta ? displacement(delta.vector_error_mm) : level.comparisons === null ? 'Indéterminé' : '—'}
+                        {delta ? formatValue(delta.vector_error_mm) : level.comparisons === null ? 'Indéterminé' : '—'}
                       </td>
                       <td>
-                        {delta ? displacement(delta.normal_error_mm) : level.comparisons === null ? 'Indéterminé' : '—'}
+                        {delta ? formatValue(delta.normal_error_mm) : level.comparisons === null ? 'Indéterminé' : '—'}
                       </td>
                     </tr>
                   );
@@ -175,6 +175,60 @@ export default function CycleResults({
             {mm.format(result.relative_tolerance * 100)} %, avec un plancher de{' '}
             {mm.format(result.absolute_tolerance_mm)} mm. Tolérance de décharge :{' '}
             {mm.format(result.absolute_tolerance_mm)} mm.
+          </p>
+          <h4>Contraintes de von Mises</h4>
+          <p>
+            {result.stress_convergence === 'converged'
+              ? 'Convergence observée'
+              : result.stress_convergence === 'not_converged'
+                ? 'Convergence non atteinte'
+                : 'Convergence indéterminée'}{' '}
+            pour le pic et la répartition des contraintes aux deux états.
+          </p>
+          {result.levels.some((row) => row.stress_peaks) && (
+            <table>
+              <caption>Contraintes aux points de Gauss (MPa)</caption>
+              <thead>
+                <tr>
+                  {['Pas global (mm)', 'Phase', 'Pic', 'Écart du pic', 'Écart quadratique du champ', 'Critères'].map(
+                    (label) => (
+                      <th key={label} scope="col">
+                        {label}
+                      </th>
+                    ),
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {result.levels.flatMap((row) =>
+                  (['loaded', 'unloaded'] as const).map((phase) => {
+                    const peak = row.stress_peaks?.[phase],
+                      check = row.stress_checks?.[phase];
+                    return (
+                      <tr key={row.size_mm + phase}>
+                        <th scope="row">{mm.format(row.size_mm)}</th>
+                        <td>{phase === 'loaded' ? 'Poids propre' : 'Déchargé'}</td>
+                        <td
+                          title={
+                            peak &&
+                            `Centre de l’élément du pic (x, y) en mm : ${peak.element_center_mm.map((v) => mm.format(v)).join(' ; ')}`
+                          }
+                        >
+                          {peak ? formatValue(peak.peak_MPa) : 'Indéterminé'}
+                        </td>
+                        <td>{check ? formatValue(check.peak_change_MPa) : '—'}</td>
+                        <td>{check ? formatValue(check.field_rms_error_MPa) : '—'}</td>
+                        <td>{check ? (check.passed ? 'Atteints' : 'Non atteints') : '—'}</td>
+                      </tr>
+                    );
+                  }),
+                )}
+              </tbody>
+            </table>
+          )}
+          <p>
+            Critères numériques entre les deux derniers maillages : 5 % en charge et 0,1 MPa après décharge. Les valeurs
+            sont prises dans l’épaisseur, sans extrapolation aux faces.
           </p>
           <p>
             Cycle élastique en grands déplacements. La déformation permanente reste à déterminer sur pièce ou avec une
