@@ -84,7 +84,6 @@ def _solve_mesh(
     reference=None,
 ):
     vertical = case.support == "clamped_bottom"
-    horizontal = not vertical
     out = Path(destination)
     out.mkdir(exist_ok=False)
     modes = out / "flambement"
@@ -162,26 +161,8 @@ def _solve_mesh(
         return report
     cycle = out / "decharge"
     cycle.mkdir()
-    header, rest = model.split("*NODE,NSET=ALLN\n")
-    nodes, elements = rest.split("*ELEMENT", 1)
-    coords = {}
-    for row in nodes.splitlines():
-        tag, x, y, z = row.split(",")
-        if horizontal:
-            bow = math.sin(math.pi * float(x) / case.width_mm) * math.sin(math.pi * float(y) / case.height_mm)
-        else:
-            bow = modal_field[int(tag)] if shape == "mode_1" else (float(y) / case.height_mm) ** 2
-        offset = imperfection_mm * bow
-        coords[int(tag)] = f"{tag}, {x}, {y}, {float(z) + offset:.14g}"
-    # A smooth bow preserves the bottom position and slope. Dead loads use the nominal metal mass.
-    imperfect = header + "*NODE,NSET=ALLN\n" + "\n".join(coords.values()) + "\n*ELEMENT" + elements
-    step = "*STEP,NLGEOM,INC=200\n*STATIC\n0.1,1.,0.00001,0.2\n"
-    output = "*NODE PRINT,NSET=ALLN,FREQUENCY=999999\nU\n*NODE PRINT,NSET=FIXED,FREQUENCY=999999\nRF\n"
-    if cycle_fields:
-        output += "*EL PRINT,ELSET=PLATE,FREQUENCY=999999\nS\n"
-    output += "*END STEP\n"
     (cycle / "panel.inp").write_text(
-        imperfect + step + forces + output + step + f"*CLOAD,OP=NEW\n{min(coords)},1,0.\n" + output
+        _cycle_deck(case, model, forces, imperfection_mm, shape, modal_field, cycle_fields)
     )
     calculation = execute(cycle, "calculix", case.resources)
     if cycle_fields and shape == "mode_1" and reference is None and calculation["execution_status"] == "completed":
@@ -254,6 +235,28 @@ def _solve_mesh(
             ref = _display_mesh(mesh, [modal_field])
             report["reference"] = SurfaceSampler(ref, [[v] for v in ref["normal_modes"][0]])
     return report
+
+
+def _cycle_deck(case, model, forces, imperfection_mm, shape, modal_field, cycle_fields):
+    header, rest = model.split("*NODE,NSET=ALLN\n")
+    nodes, elements = rest.split("*ELEMENT", 1)
+    coords = {}
+    for row in nodes.splitlines():
+        tag, x, y, z = row.split(",")
+        if case.support != "clamped_bottom":
+            bow = math.sin(math.pi * float(x) / case.width_mm) * math.sin(math.pi * float(y) / case.height_mm)
+        else:
+            bow = modal_field[int(tag)] if shape == "mode_1" else (float(y) / case.height_mm) ** 2
+        offset = imperfection_mm * bow
+        coords[int(tag)] = f"{tag}, {x}, {y}, {float(z) + offset:.14g}"
+    # A smooth bow preserves the bottom position and slope. Dead loads use the nominal metal mass.
+    imperfect = header + "*NODE,NSET=ALLN\n" + "\n".join(coords.values()) + "\n*ELEMENT" + elements
+    step = "*STEP,NLGEOM,INC=200\n*STATIC\n0.1,1.,0.00001,0.2\n"
+    output = "*NODE PRINT,NSET=ALLN,FREQUENCY=999999\nU\n*NODE PRINT,NSET=FIXED,FREQUENCY=999999\nRF\n"
+    if cycle_fields:
+        output += "*EL PRINT,ELSET=PLATE,FREQUENCY=999999\nS\n"
+    output += "*END STEP\n"
+    return imperfect + step + forces + output + step + f"*CLOAD,OP=NEW\n{min(coords)},1,0.\n" + output
 
 
 def _vectors(text, quantity, group, expected):

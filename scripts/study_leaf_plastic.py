@@ -81,27 +81,12 @@ def read_peeq(text, n_elements):
     return fields
 
 
-def compare_level(reference, folder, plastic, level):
-    row, elastic_stress, elastic_local = verified_field(reference, folder, level, 48, 0.75, 1.75)
-    run = read_json(plastic / "calculix/run.json")
-    deck = folder / "cycle/decharge/panel.inp"
-    if (
-        run["execution_status"] != "completed"
-        or run["image_id"] != row["solver_image_id"]
-        or file_digest(deck) != row["artifacts_sha256"]["decharge/panel.inp"]
-        or (plastic / "panel.inp").read_text() != plastic_deck(deck.read_text())
-        or run["input_sha256"]["panel.inp"] != file_digest(plastic / "panel.inp")
-    ):
-        raise ValueError("Les cycles comparés doivent partager le même maillage et le même chargement.")
-    mesh = read_json(folder / "mesh.json")
-    dat = plastic / "calculix/panel.dat"
-    text = dat.read_text()
+def evaluate_cycle(mesh, generated, text):
     stress = stress_convergence.extract(text, mesh)
     if stress is None:
         raise ValueError("Contraintes du cycle plastique incomplètes.")
     local = stress_convergence.restrict(stress, ROOT_WINDOW)
     peeq = read_peeq(text, len(mesh["triangles"]))
-    generated = folder / "cycle/flambement"
     loads = read_json(generated / "loads.json")
     nodes = {int(tag): xyz for tag, xyz in read_json(generated / "calculix-nodes.json").items()}
     fixed = set(map(int, loads["calculix_constraints"]))
@@ -127,9 +112,6 @@ def compare_level(reference, folder, plastic, level):
         elements = centers[plastic_points.any(axis=1)]
         peak_index, point = np.unravel_index(peeq[time].argmax(), peeq[time].shape)
         phases[phase] = dict(
-            elastic_root_peak_MPa=elastic_local["peaks"][phase]["peak_MPa"],
-            elastic_panel_peak=elastic_stress["peaks"][phase],
-            elastic_peak_displacement_mm=row["phases"][phase]["peak_resultant_mm"],
             plastic_root_peak_MPa=local["peaks"][phase]["peak_MPa"],
             plastic_panel_peak=stress["peaks"][phase],
             plastic_peak_displacement_mm=math.hypot(*field[peak_node]),
@@ -141,10 +123,37 @@ def compare_level(reference, folder, plastic, level):
             affected_element_center_bounds_mm=[*elements.min(axis=0), *elements.max(axis=0)] if len(elements) else None,
             force_residual_N=residual.tolist(),
         )
+    return math.hypot(*applied), tolerance, phases
+
+
+def compare_level(reference, folder, plastic, level):
+    row, elastic_stress, elastic_local = verified_field(reference, folder, level, 48, 0.75, 1.75)
+    run = read_json(plastic / "calculix/run.json")
+    deck = folder / "cycle/decharge/panel.inp"
+    if (
+        run["execution_status"] != "completed"
+        or run["image_id"] != row["solver_image_id"]
+        or file_digest(deck) != row["artifacts_sha256"]["decharge/panel.inp"]
+        or (plastic / "panel.inp").read_text() != plastic_deck(deck.read_text())
+        or run["input_sha256"]["panel.inp"] != file_digest(plastic / "panel.inp")
+    ):
+        raise ValueError("Les cycles comparés doivent partager le même maillage et le même chargement.")
+    mesh = read_json(folder / "mesh.json")
+    dat = plastic / "calculix/panel.dat"
+    weight, tolerance, computed = evaluate_cycle(mesh, folder / "cycle/flambement", dat.read_text())
+    phases = {
+        phase: dict(
+            elastic_root_peak_MPa=elastic_local["peaks"][phase]["peak_MPa"],
+            elastic_panel_peak=elastic_stress["peaks"][phase],
+            elastic_peak_displacement_mm=row["phases"][phase]["peak_resultant_mm"],
+            **result,
+        )
+        for phase, result in computed.items()
+    }
     return dict(
         level=level,
         triangles=row["triangles"],
-        applied_self_weight_N=math.hypot(*applied),
+        applied_self_weight_N=weight,
         force_balance_tolerance_N=tolerance,
         elastic_deck_sha256=file_digest(deck),
         elastic_dat_sha256=row["artifacts_sha256"]["decharge/calculix/panel.dat"],

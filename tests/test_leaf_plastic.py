@@ -37,3 +37,16 @@ def test_peeq_integrity(study):
         extract(loaded + unloaded, 2)
     with pytest.raises(ValueError, match="cumulée"):
         extract(loaded + peeq_block(2, 0.0005), 1)
+
+
+def test_refinement_checks_each_residual_peak_against_the_finer_mesh(monkeypatch):
+    folder = Path(__file__).resolve().parents[1] / "scripts"
+    monkeypatch.syspath_prepend(str(folder))
+    compare = runpy.run_path(str(folder / "refine_leaf_plastic.py"))["compare_peaks"]
+    coarse = dict(max_peeq=0.00030, plastic_root_peak_MPa=46.5, plastic_peak_displacement_mm=0.00026)
+    fine = dict(max_peeq=0.00032, plastic_root_peak_MPa=47.0, plastic_peak_displacement_mm=0.00027)
+    checks = compare(coarse, fine)
+    assert checks["max_peeq"]["relative_change"] == pytest.approx(0.0625)
+    assert not checks["max_peeq"]["passed"]
+    assert checks["plastic_root_peak_MPa"]["passed"]
+    assert checks["plastic_peak_displacement_mm"]["passed"]

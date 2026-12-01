@@ -20,7 +20,7 @@ def docker_architecture():
                           check=True, timeout=15).stdout.strip()
 
 
-def execute(folder, solver, resources=None, allow_emulation=False, *, solver_threads=1):
+def execute(folder, solver, resources=None, allow_emulation=False, *, solver_threads=1, large_calculix_dat=False):
     if solver not in IMAGES:
         raise ValueError('Solveur inconnu')
     resources = resources or Resources()
@@ -99,8 +99,9 @@ def execute(folder, solver, resources=None, allow_emulation=False, *, solver_thr
                 if member.isdir():
                     continue
                 relative = Path(member.name)
+                member_limit = 192 if large_calculix_dat and solver == 'calculix' and relative == Path('panel.dat') else 128
                 if (not member.isfile() or relative.is_absolute() or '..' in relative.parts or relative in names
-                        or relative.name == 'run.json' or member.size > 128 * 1024**2):
+                        or relative.name == 'run.json' or member.size > member_limit * 1024**2):
                     raise RuntimeError('Archive de résultats invalide')
                 names.add(relative)
                 if len(names) > 5000:

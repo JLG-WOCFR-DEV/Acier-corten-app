@@ -263,6 +263,22 @@ Le maillage de 13 484 triangles retrouve la plastification et donne 0,268 µm 
 
 Pour reproduire, utiliser les deux dossiers élastiques du couple `--neck-width 1.75 --radius 0.75`. Pour chaque niveau, exécuter `.venv/bin/python scripts/study_leaf_plastic.py solve ELASTIQUE RUN_JSON SORTIE_PLASTIQUE`, où `RUN_JSON` est le calcul statique source du banc. Rassembler les résultats avec `.venv/bin/python scripts/study_leaf_plastic.py compare DOSSIER_REFERENCE/study.json ELASTIQUE_L3 PLASTIQUE_L3 ELASTIQUE_L4 PLASTIQUE_L4 bilan.json`.
 
+### Convergence locale après plastification
+
+Le col de 1,75 mm et le congé de 0,75 mm à 48 cordes sont conservés. Le maillage précédent est subdivisé dans deux disques de rayon 0,33 mm autour des zones plastifiées. La subdivision suivante est limitée à deux disques concentriques de rayon 0,105 mm qui englobent les éléments portant les pics. Les centres des disques, dans le repère mécanique, sont (20,60 mm, 199,10 mm) et (20,60 mm, 200,90 mm). Le cycle sous poids propre et la loi parfaitement plastique à 355 MPa sont repris du calcul précédent.
+
+| Niveau | Triangles | Taille locale¹ | Déformation plastique maximale | Pic de von Mises résiduel au raccord | Déplacement résiduel maximal |
+|---|---:|---:|---:|---:|---:|
+| 4 | 27 614 | 0,01100 mm | 0,03193 % | 47,24 MPa | 0,270 µm |
+| 5 | 40 168 | 0,00550 mm | 0,03980 % | 53,86 MPa | 0,271 µm |
+| 6 | 59 080 | 0,00275 mm | 0,04810 % | 60,56 MPa | 0,271 µm |
+
+¹ Médiane de la plus grande arête des triangles dont le centre tombe dans l’un des deux disques de rayon 0,105 mm. Les mesures du tableau sont prises après décharge.
+
+Entre les niveaux 5 et 6, les écarts rapportés au niveau 6 s’élèvent à 17,26 % pour la déformation plastique maximale (au-dessus de 5 %), 11,07 % pour le pic de contrainte résiduelle (au-dessus de 5 %) et 0,05 % pour le déplacement résiduel maximal (sous 5 %). Les réactions s’équilibrent en charge et en décharge. [Résultats complets et empreintes des maillages](convergence-plastification-col.json)
+
+Pour reproduire, la commande de base est `.venv/bin/python scripts/refine_leaf_plastic.py benchmarks/claustras-oxymax/plastification-col-defavorable.json MAILLAGE_L4 RUN_JSON`. Lui ajouter `prepare SORTIE` pour générer les maillages et entrées, puis `solve SORTIE/L5` et `solve SORTIE/L6` pour les calculs. Utiliser enfin `compare SORTIE/L5 SORTIE/L6 bilan.json`. `MAILLAGE_L4` désigne le fichier `mesh.json` du cas défavorable avant raffinement, et `RUN_JSON` le fichier `run.json` du calcul statique source.
+
 ## Résultats IA et performances
 
 - **IA paramétrique.** Cinq briefs pilotes et deux briefs inédits ont été joués trois fois chacun sur un modèle local Qwen de 4 milliards de paramètres, exécuté sur CPU. Les 21 tirages ont chacun produit au moins un DXF relu dans la cible de 30 % ± 5 points. Sur les 63 propositions et corrections, 63 DXF passent la relecture géométrique, 55 respectent la cible et les 63 présentent une alerte d’ajour. La relecture avec la version corrigée retrouve l’alerte d’ajour sur les 63 dessins et une alerte de densité de coupe sur huit. À la cible demandée, environ 70 % du panneau est ouvert, au-dessus du repère provisoire de 50 %. L’ajustement de l’occultation est effectué par le moteur. La qualité visuelle, la conformité atelier et le gain de temps par rapport à un opérateur restent à mesurer. [Tirages, SVG, empreintes DXF et constats](essais-ia.json) · [Relecture finale des 63 dessins](relecture-ia.json)
