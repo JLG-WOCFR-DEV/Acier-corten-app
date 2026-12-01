@@ -112,7 +112,7 @@ export default function PromptStep({
         <summary>Créer un masque PNG avec ChatGPT Image</summary>
         <p className="helper">
           {native
-            ? 'Importez le PNG aux dimensions du brief, puis analysez le motif.'
+            ? 'À l’import, le cadre et les réserves du gabarit sont remplis aux cotes. Le tracé du motif est conservé ailleurs. Analysez ensuite le résultat.'
             : 'La copie du prompt fonctionne ici. L’import du masque et son analyse sont disponibles dans l’application installée.'}{' '}
           Si le générateur ajoute une marge blanche, recadrez le PNG au contour extérieur du cadre noir avant l’import.
         </p>
@@ -153,8 +153,7 @@ export default function PromptStep({
                   disabled={locked}
                   onChange={(event) => setLocalAttachments(event.target.checked)}
                 />
-                Ajouter le cadre et renforcer les attaches localement. Les détails trop fins pour la résolution de la
-                photo sont conservés pour vérification.
+                Renforcer aussi les attaches fines. Cette option peut retoucher les raccords du motif.
               </label>
             )}
             {native && canImport && (

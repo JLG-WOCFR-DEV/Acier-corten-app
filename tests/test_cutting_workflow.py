@@ -208,7 +208,8 @@ def test_local_attachments_preserve_the_raw_vector_and_white_slots(tmp_path):
     low_resolution = tmp_path / "photo"
     workflow.create_mask_project(low_resolution, source, mask)
     _, project = projects.load(low_resolution)
-    assert project["source_cursor"] == 1
+    assert project["source"]["path"] == "sources/masque-gabarit.svg"
+    assert all(v["path"] != "sources/masque-raccorde.svg" for v in project["source_versions"])
     refused = workflow.load_project_brief(low_resolution)["image_mask"]["repair"]
     assert refused["status"] == "photo_review_required"
     assert "non appliqués" in describe_repair(refused)
@@ -218,3 +219,46 @@ def test_local_attachments_preserve_the_raw_vector_and_white_slots(tmp_path):
     island = next(f for f in report["panels"][0]["findings"] if f["code"] == "DISCONNECTED_METAL")
     assert island["severity"] == "error"
     assert island["evidence"]["bridge_threshold_px"] == pytest.approx(3)
+
+
+def test_image_import_adds_only_nominal_frame_and_reserved_metal(tmp_path):
+    from PIL import Image, ImageDraw
+    from shapely.geometry import Point, box
+    from oxypanel.svg import read_svg
+
+    source = tmp_path / "bambou.png"
+    image = Image.new("L", (400, 600), 255)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, 399, 599), outline=0, width=12)
+    draw.polygon([(10, 290), (108, 286), (238, 300), (108, 298), (10, 304)], fill=0)
+    image.save(source)
+    spec = {**SPEC, "protected_zones": [[12, 30, 18, 8], [130, 55, 7, 10]]}
+    root = tmp_path / "projet"
+    workflow.create_mask_project(root, source, dict(spec=spec, description="Bambou", prompt="Masque", target=40, tolerance=5))
+    _, project = projects.load(root)
+    assert [v["path"] for v in project["source_versions"]] == [
+        "sources/original.png", "sources/masque.svg", "sources/masque-gabarit.svg",
+    ]
+    assert project["source"] == project["source_versions"][-1]
+    assert (root / "sources/original.png").read_bytes() == source.read_bytes()
+    raw = read_svg(root / "sources/masque.svg", 200, 300, .15)
+    result = read_svg(root / "sources/masque-gabarit.svg", 200, 300, .15)
+    frame = box(0, 0, 200, 300).difference(box(20, 20, 180, 280))
+    nominal = frame.union(box(12, 30, 30, 38)).union(box(130, 55, 137, 65))
+    assert nominal.difference(result).area < 1e-6
+    assert raw.difference(result).area < 1e-6
+    assert result.difference(raw.union(nominal)).area < 1e-6
+    tip = Point(117, 150).buffer(4)
+    assert raw.intersection(tip).area > 0
+    assert result.intersection(tip).equals(raw.intersection(tip))
+    brief = workflow.load_project_brief(root)
+    assert brief["image_mask"]["required_metal"] == {
+        "border_mm": 20, "protected_zone_count": 2, "added_area_mm2": pytest.approx(nominal.difference(raw).area),
+    }
+
+    projects.analyze_project(root)
+    _, project = projects.load(root)
+    _, _, report = projects.active(root, project)
+    codes = {f["code"] for f in report["panels"][0]["findings"]}
+    assert codes.isdisjoint({"BORDER_INTERRUPTED", "PROTECTED_ZONE_CUT"})
+    assert "DISCONNECTED_METAL" in codes  # An interior reserve still needs a connection, handled as a design finding.

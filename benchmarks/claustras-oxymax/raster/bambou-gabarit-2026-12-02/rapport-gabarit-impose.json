@@ -1,0 +1,164 @@
+{
+  "date": "2026-12-02",
+  "method": "native_png_brief_import_and_analysis_without_optional_local_attachments",
+  "python": "3.14.8",
+  "shapely": "2.1.2",
+  "geos": "3.13.1",
+  "spec": {
+    "width_mm": 400,
+    "height_mm": 400,
+    "thickness_mm": 3,
+    "bridge_mm": 8,
+    "hole_mm": 3,
+    "border_mm": 20,
+    "tolerance_mm": 0.15,
+    "process": "laser",
+    "material": "Acier Corten — nuance à confirmer",
+    "supplier": "Oxymax (Bretagne)",
+    "protected_zones": [
+      [
+        12,
+        27,
+        32,
+        28
+      ],
+      [
+        356,
+        340,
+        32,
+        28
+      ]
+    ]
+  },
+  "comparison_tolerance_mm2": 1e-06,
+  "images": {
+    "sans-gabarit": {
+      "png_sha256": "cb170603b4056686cd3cd44d44238b5986b769f7b9acf2b45822e29b4595ac66",
+      "previous_svg_sha256": "d5375ad00dc5872b40163648370cc5201857f715fb97c64ca1d9f0575d02b915",
+      "raw_svg_sha256": "b2c3f9ff5cb0c7190b28d34e179ec5586fd1ccf61da03474e8d6f27d3dd5c85d",
+      "analyzed_svg_sha256": "b747bb57781676a61bfcc0b66e68188fd56e81503f55d3233b7ff462ac9b8633",
+      "inserted_mm2": 6119.256223009377,
+      "removed_mm2": 2.5288368761755944e-09,
+      "changed_outside_nominal_mm2": 3.4973935704384413e-09,
+      "missing_nominal_mm2": 0.0,
+      "verdict": "rejected",
+      "findings_by_code": {
+        "CLOSE_CUTS": 17,
+        "CUTOUT_NECK": 1,
+        "CUTOUT_TIP": 24,
+        "CUT_DENSITY": 1,
+        "DISCONNECTED_METAL": 4,
+        "EROSION_DISCONNECTION": 1,
+        "LONG_BRIDGE": 1,
+        "MASK_OCCLUSION": 1,
+        "OPEN_AREA": 1,
+        "THIN_METAL": 21
+      },
+      "metal_components": 5,
+      "open_area_percent": 56.08451009803438,
+      "max_local_cut_density_m_per_m2": 95.41383312258182
+    },
+    "avec-gabarit": {
+      "png_sha256": "757343a1fd76d4e8501e1c8e25768bd3a9239761f6d759d04325dba2825e2fad",
+      "previous_svg_sha256": "4d0edf7a96a81c87038f259b9f1ef2ecfc32de1fd3a4c4cc5a399b6c115494bb",
+      "raw_svg_sha256": "33bf15cac5d852fd11c3a25d9575ce463f8fb13ed30aebefd0193bb1a4df86e9",
+      "analyzed_svg_sha256": "1b79401250b1a9da4ff06af7a200a3f007948a83df1bfe2898f32e5256fcea45",
+      "inserted_mm2": 2461.9550338310855,
+      "removed_mm2": 6.009132276611229e-10,
+      "changed_outside_nominal_mm2": 1.9068065140225863e-09,
+      "missing_nominal_mm2": 0.0,
+      "verdict": "rejected",
+      "findings_by_code": {
+        "CLOSE_CUTS": 9,
+        "CUTOUT_NECK": 4,
+        "CUTOUT_TIP": 14,
+        "CUT_DENSITY": 1,
+        "DISCONNECTED_METAL": 6,
+        "EROSION_DISCONNECTION": 1,
+        "LONG_BRIDGE": 1,
+        "MASK_OCCLUSION": 1,
+        "OPEN_AREA": 1,
+        "THIN_METAL": 28
+      },
+      "metal_components": 7,
+      "open_area_percent": 60.653728928323844,
+      "max_local_cut_density_m_per_m2": 83.85933714358839
+    },
+    "retouche": {
+      "png_sha256": "0fa4427e64cf4bc68b890b92687a0c82f648e7327833d224d39566a48ad356a8",
+      "previous_svg_sha256": "423c5891f924eb83245b2654bad5c0250505124316f93933124acf7381a8c82c",
+      "raw_svg_sha256": "874a60c40e0510eed5efd73242dffb86a5e91b6a6fc036313166077d8dbbd027",
+      "analyzed_svg_sha256": "58f4fad7255c01a286672473326ec066ae805eeb21ce12cfd3434ed8ef51900b",
+      "inserted_mm2": 3048.104553738202,
+      "removed_mm2": 3.812198052697618e-10,
+      "changed_outside_nominal_mm2": 2.778442740416201e-09,
+      "missing_nominal_mm2": 0.0,
+      "verdict": "rejected",
+      "findings_by_code": {
+        "CLOSE_CUTS": 8,
+        "CUTOUT_NECK": 3,
+        "CUTOUT_TIP": 17,
+        "CUT_DENSITY": 1,
+        "DISCONNECTED_METAL": 4,
+        "EROSION_DISCONNECTION": 1,
+        "MASK_OCCLUSION": 1,
+        "OPEN_AREA": 1,
+        "THIN_METAL": 27
+      },
+      "metal_components": 5,
+      "open_area_percent": 60.37516076327193,
+      "max_local_cut_density_m_per_m2": 83.71616462665871
+    },
+    "retouche-cotee": {
+      "png_sha256": "77daf79ea8b92d8e17538d40db31d87d051b30335d0dd5fdfe1d593a595e8928",
+      "previous_svg_sha256": "5f004ae46d5078ca1102c722382ac7cdaa5cc016a3822a4423b1a08c75d81dd5",
+      "raw_svg_sha256": "43db35b33715c95b05ed6eec8c549eaa0f8dd9012a829708300e6842d045076d",
+      "analyzed_svg_sha256": "047a69ba8acd5880e119d1ddd63cc1bedffebc74e181eab3a40b0bd935c4d0b8",
+      "inserted_mm2": 2947.530747955123,
+      "removed_mm2": 2.721201747522867e-09,
+      "changed_outside_nominal_mm2": 4.194434293939836e-09,
+      "missing_nominal_mm2": 0.0,
+      "verdict": "rejected",
+      "findings_by_code": {
+        "CLOSE_CUTS": 9,
+        "CUTOUT_NECK": 5,
+        "CUTOUT_TIP": 13,
+        "CUT_DENSITY": 1,
+        "DISCONNECTED_METAL": 5,
+        "EROSION_DISCONNECTION": 1,
+        "MASK_OCCLUSION": 1,
+        "OPEN_AREA": 1,
+        "THIN_METAL": 25
+      },
+      "metal_components": 6,
+      "open_area_percent": 60.774635985746094,
+      "max_local_cut_density_m_per_m2": 83.87495485100234
+    },
+    "drawing": {
+      "png_sha256": "3daf4c36a6e88c4887ed2fd061c9847c9ea76312c2e0b2bb859413f76fedd3f8",
+      "previous_svg_sha256": "04ffbdfb49b250c082f2205bc9dceffc3e211247523f289ec701d75f2c50e308",
+      "raw_svg_sha256": "0d653b0260d2d72f5fe5e4c205c3eef63311502f1fef905143143f76d1be8745",
+      "analyzed_svg_sha256": "65d71fe064dd3c21ddfc7bf984aa2b46b2fb30ac49244075bf81ecc323931ac1",
+      "inserted_mm2": 2603.1050709704123,
+      "removed_mm2": 1.2581106507297912e-09,
+      "changed_outside_nominal_mm2": 3.242305188557699e-09,
+      "missing_nominal_mm2": 0.0,
+      "verdict": "rejected",
+      "findings_by_code": {
+        "CLOSE_CUTS": 5,
+        "CUTOUT_NECK": 4,
+        "CUTOUT_TIP": 8,
+        "CUT_DENSITY": 1,
+        "DISCONNECTED_METAL": 14,
+        "EROSION_DISCONNECTION": 1,
+        "LONG_BRIDGE": 1,
+        "MASK_OCCLUSION": 1,
+        "OPEN_AREA": 1,
+        "THIN_METAL": 26
+      },
+      "metal_components": 15,
+      "open_area_percent": 60.66824393812943,
+      "max_local_cut_density_m_per_m2": 83.16748365573112
+    }
+  }
+}

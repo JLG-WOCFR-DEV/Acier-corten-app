@@ -457,13 +457,13 @@ def _targeted_refinement(shape, check, panel, rules, spec, workshop):
 
 def local_attachments(raw, spec, workshop=None):
     """Add the requested frame, links to floating metal and reinforcement at measured necks only."""
-    from .cutting_workflow import validate_spec, check_svg
+    from .cutting_workflow import validate_spec, check_svg, metal_frame, required_metal
 
     rules = analysis_rules(validate_spec(spec), workshop=workshop, brief=spec)
     w, h = spec["width_mm"], spec["height_mm"]
     panel = box(0, 0, w, h)
     border = spec["border_mm"]
-    frame = panel.difference(box(border, border, w - border, h - border))
+    frame = metal_frame(w, h, border)
     baseline = _clean(raw.intersection(panel).union(frame))
     width = rules["bridges"]["threshold_mm"]
     # Ignore sub-pixel debris, but retain free leaf tips and narrow white passages.
@@ -481,7 +481,7 @@ def local_attachments(raw, spec, workshop=None):
         # Reinforce only the two banks of this neck. Avoid merging an adjacent leaf.
         if len(polygons(shape.intersection(patch))) == 1:
             patches.append(patch)
-    shape = _clean(unary_union([shape, *patches]).intersection(panel))
+    shape = _clean(unary_union([shape, *patches]).intersection(panel)).union(required_metal(spec))
     svg = _write(shape, spec)
     check = check_svg(svg, spec, workshop)
     codes = _codes(check)

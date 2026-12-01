@@ -22,6 +22,22 @@ La première retouche visait le constat 64. La deuxième reprend le même dessin
 
 Le retour de l’export 533 px dans l’import, avant toute retouche IA, modifie déjà **1,13 % de la surface du panneau hors zone** par rapport au tracé du PNG de 1 254 px. Ensuite, par rapport au SVG issu de cet export, les PNG retouchés modifient **1,40 % et 1,45 % du panneau hors zone**. La mesure est une différence symétrique de surface dans le repère du panneau, sans recalage. Ces écarts incluent le retracé des PNG. La réserve est une géométrie cotée et se prête à un remplissage exact dans l’application. Le modèle d’image peut servir à proposer une silhouette.
 
+## Cadre et réserves imposés lors de l’import PNG
+
+Les cinq PNG déjà mesurés ont été réimportés avec le même brief. L’option de renforcement des attaches est restée décochée. Après vectorisation, l’application ajoute le métal manquant du cadre et des réserves par union de surfaces en millimètres. Elle archive le PNG et le tracé brut, puis active le SVG qui applique ces cotes.
+
+| PNG réimporté | Métal ajouté dans les zones cotées | Métal manquant après import | Densité maximale de coupe |
+| --- | ---: | ---: | ---: |
+| Sans gabarit | 6 119,26 mm² | 0 mm² | 95,41 m/m² |
+| Avec gabarit | 2 461,96 mm² | 0 mm² | 83,86 m/m² |
+| Retouche initiale | 3 048,10 mm² | 0 mm² | 83,72 m/m² |
+| Retouche cotée | 2 947,53 mm² | 0 mm² | 83,87 m/m² |
+| Export PNG du dessin avant retouche | 2 603,11 mm² | 0 mm² | 83,17 m/m² |
+
+Les empreintes des PNG concordent avec le relevé précédent. Pour chacun, le tracé brut reproduit la géométrie du SVG précédent. La différence symétrique entre le tracé brut et le SVG analysé hors du cadre et des réserves reste inférieure à 10⁻⁶ mm². La géométrie des feuilles situées hors de ces zones est donc conservée à cette précision.
+
+Sur le bambou généré avec gabarit, l’ajour passe de 62,19 % à 60,65 %. Il reste six fragments de métal détachés et un pic de densité de 83,86 m/m². Les cinq dessins restent refusés. Les alertes liées au cadre et aux réserves ont disparu. [Bambou avec cadre et réserves imposés](bambou-gabarit-impose.svg) · [Mesures et empreintes de la reprise](rapport-gabarit-impose.json)
+
 ## Fichiers et reprise
 
 - [Brief et prompt de création](brief.json) · [gabarit](gabarit.png)
@@ -29,4 +45,6 @@ Le retour de l’export 533 px dans l’import, avant toute retouche IA, modifie
 - [Consigne initiale](consigne-retouche.txt) · [consigne cotée intégrée à l’app](consigne-retouche-cotee.txt)
 - [SVG sans gabarit](sans-gabarit.svg) · [avec gabarit](avec-gabarit.svg) · [export réimporté](drawing.svg) · [retouche initiale](retouche.svg) · [retouche cotée](retouche-cotee.svg) · [mesures et empreintes](rapport.json)
 
-Les quatre PNG bruts de ChatGPT Image restent dans ce dossier local sous les noms `sans-gabarit.png`, `avec-gabarit.png`, `retouche.png` et `retouche-cotee.png`. Le rapport inclut leurs empreintes. Dans l’application, reprendre les paramètres de `brief.json`, importer chacun des quatre PNG avec ce brief, laisser l’option de raccords locaux décochée, puis analyser. Le même parcours s’applique à `drawing.png` pour mesurer le seul aller-retour du PNG de retouche.
+Les quatre PNG bruts de ChatGPT Image restent dans ce dossier local sous les noms `sans-gabarit.png`, `avec-gabarit.png`, `retouche.png` et `retouche-cotee.png`. Le rapport inclut leurs empreintes. Avec la version actuelle de l’application, reprendre les paramètres de `brief.json`, importer chacun des quatre PNG avec ce brief, laisser l’option de raccords locaux décochée, puis analyser. Le même parcours s’applique à `drawing.png` pour mesurer le seul aller-retour du PNG de retouche.
+
+Le relevé historique sans cadre imposé correspond au code du commit `096bdd3`.

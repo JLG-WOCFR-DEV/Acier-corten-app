@@ -8,6 +8,7 @@ import re
 from defusedxml import ElementTree as ET
 from defusedxml.common import DefusedXmlException
 from shapely.geometry import box
+from shapely.ops import unary_union
 
 from . import drafts, projects, verdict
 from .geometry import analysis_rules, analyze, finding
@@ -20,11 +21,26 @@ SPEC_KEYS = {'width_mm', 'height_mm', 'thickness_mm', 'bridge_mm', 'hole_mm',
              'border_mm', 'tolerance_mm', 'process', 'material', 'supplier'}
 
 
+def metal_frame(width, height, border):
+    panel = box(0, 0, width, height)
+    if 2 * border >= min(width, height):
+        return panel
+    return panel.difference(box(border, border, width - border, height - border))
+
+
+def reserved_rectangle(zone):
+    x, y, width, height = zone
+    return box(x, y, x + width, y + height)
+
+
+def required_metal(spec):
+    """Nominal metal from the brief, in the top-left coordinate system of the drawing."""
+    frame = metal_frame(spec["width_mm"], spec["height_mm"], spec["border_mm"])
+    return unary_union([frame, *(reserved_rectangle(zone) for zone in spec.get("protected_zones", []))])
+
+
 def check_border(geometry, settings, border):
-    frame = box(0, 0, settings.panel_width_mm, settings.panel_height_mm)
-    if 2*border < min(settings.panel_width_mm, settings.panel_height_mm):
-        frame = frame.difference(box(border, border, settings.panel_width_mm-border, settings.panel_height_mm-border))
-    missing = frame.difference(geometry).area
+    missing = metal_frame(settings.panel_width_mm, settings.panel_height_mm, border).difference(geometry).area
     if missing <= 1e-6:
         return []
     return [finding('BORDER_INTERRUPTED', 'warning',
@@ -35,8 +51,7 @@ def check_border(geometry, settings, border):
 def check_protected_zones(geometry, spec):
     findings = []
     for zone in spec.get("protected_zones", []):
-        x, y, width, height = zone
-        missing = box(x, y, x+width, y+height).difference(geometry)
+        missing = reserved_rectangle(zone).difference(geometry)
         if missing.area > 1e-6:
             point = missing.representative_point()
             findings.append(finding("PROTECTED_ZONE_CUT", "error", "Une zone de métal réservée est entamée.",
@@ -256,7 +271,7 @@ def _attach_workshop(sidecars, project, brief, spec, workshop):
 
 
 def create_mask_project(folder, source, mask):
-    """Import the original raster and bind subsequent panel checks to its image brief."""
+    """Import the raster trace and add the nominal metal specified in the image brief."""
     from .raster import image_metadata
 
     if not isinstance(mask, dict):
@@ -312,30 +327,45 @@ def create_mask_project(folder, source, mask):
         placed, placement = fit(geometry, mw, mh, spec)
         vector = work / "masque.svg"
         write_svg(vector, placed, settings.panel_width_mm, settings.panel_height_mm)
+        vector_versions = [vector]
+        nominal = required_metal(spec)
+        added_area = nominal.difference(placed).area
+        if added_area > 1e-6:
+            placed = placed.union(nominal)
+            framed = work / "masque-gabarit.svg"
+            write_svg(framed, placed, settings.panel_width_mm, settings.panel_height_mm)
+            read_svg(framed, settings.panel_width_mm, settings.panel_height_mm, settings.tolerance_mm)
+            vector_versions.append(framed)
+        else:
+            added_area = 0.0
         if repair:
             _, repair_svg, _, repair_report = conform_trace(
                 placed, spec, max(placement["scale_mm_per_px"]), workshop, preserve_details=True)
             repair = not repair_report.get("photo_review_required", False)
             repaired_summary = repair_summary(repair_report)
+            if repair:
+                repaired = work / "masque-raccorde.svg"
+                repaired.write_text(repair_svg, encoding="utf8")
+                vector_versions.append(repaired)
         projects.new_project(folder, archive, asdict(settings), source_provenance={
             "kind": "generated_manual", "reference": "Masque PNG importé avec le brief image", "provider_connected": False})
         root, project = projects.load(folder)
-        destination = root / "sources" / "masque.svg"
-        destination.write_bytes(vector.read_bytes())
-    original = project["source"]
-    vector_source = {"path": "sources/masque.svg", "original_name": original["original_name"],
-                     "sha256": file_digest(destination)}
-    versions = [original, vector_source]
-    if repair:
-        repaired = root / "sources" / "masque-raccorde.svg"
-        repaired.write_text(repair_svg, encoding="utf8")
-        versions.append({**vector_source, "path": "sources/masque-raccorde.svg", "sha256": file_digest(repaired)})
+        original = project["source"]
+        versions = [original]
+        for item in vector_versions:
+            relative = "sources/" + item.name
+            destination = root / relative
+            shutil.copyfile(item, destination)
+            versions.append({"path": relative, "original_name": original["original_name"],
+                             "sha256": file_digest(destination)})
     vector_source = versions[-1]
     project.update(source_versions=versions, source_cursor=len(versions)-1, source=vector_source)
     brief = {"schema_version": 1, "kind": "CuttingBrief", "spec": spec, "prompt": prompt, "description": description,
              "source_sha256": vector_source["sha256"], "image_mask": {
                  "target_percent": target, "tolerance_points": tolerance, "black_is_metal": True,
                  "original_sha256": original["sha256"], "pixels": [w, h], "traced_pixels": [mw, mh],
+                 "required_metal": {"border_mm": spec["border_mm"], "added_area_mm2": added_area,
+                                    "protected_zone_count": len(spec.get("protected_zones", []))},
                  "local_attachments": repair, "local_attachments_requested": mask.get("local_attachments", False),
                  # What the requested repair changed, kept with the brief so the drift stays auditable.
                  **({"repair": repaired_summary} if mask.get("local_attachments", False) else {}),

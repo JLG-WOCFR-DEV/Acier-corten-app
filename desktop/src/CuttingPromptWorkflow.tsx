@@ -157,11 +157,11 @@ export default function CuttingPromptWorkflow({
     setNotice('');
   }
   async function importMask(file?: File) {
-    if (!onImportMask || locked || mask.issue || issue) return;
+    if (!onImportMask || locked || !mask.layout || issue) return;
     setPending(true);
     try {
       const options = {
-        spec,
+        spec: { ...spec, border_mm: mask.layout.border },
         ...(localAttachments ? { local_attachments: true } : {}),
         prompt: mask.prompt,
         description: brief,
@@ -344,6 +344,7 @@ export default function CuttingPromptWorkflow({
       {pastedImage && (
         <div>
           <p>Masque PNG collé · {Math.ceil(pastedImage.size / 1024)} Kio</p>
+          <p className="helper">Le cadre et les réserves du gabarit seront imposés à l’import.</p>
           {(issue || mask.issue) && <p role="alert">{issue || mask.issue}</p>}
           <button disabled={locked || !!issue || !!mask.issue} onClick={() => void importMask(pastedImage)}>
             Créer avec le PNG collé
