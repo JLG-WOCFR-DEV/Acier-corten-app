@@ -295,6 +295,30 @@ Sur le congé lissé, les écarts entre les deux maillages les plus fins sont de
 
 La commande de base est `.venv/bin/python scripts/study_leaf_smooth.py benchmarks/claustras-oxymax/convergence-plastification-col.json RUN_JSON`. Ajouter `run MAILLAGE SORTIE NIVEAU` pour chacun des niveaux 4, 5 et 6, puis `compare MAILLAGE_L4 MAILLAGE_L5 MAILLAGE_L6 SORTIE_L4 SORTIE_L5 SORTIE_L6 bilan.json`. Les maillages sont les fichiers `mesh.json` de la campagne polygonale, et `RUN_JSON` est le fichier `run.json` du calcul statique source.
 
+### Congé lisse sous un vent de 600 Pa
+
+CalculiX reprend le col de 1,75 mm, le rayon de 0,75 mm à arêtes quadratiques, l’encastrement inférieur et la loi parfaitement plastique à 355 MPa du banc précédent. Le poids propre de 10,86 N et la pression uniforme de 600 Pa le long de l’axe mécanique +Z montent simultanément, puis sont retirés ensemble si la pleine charge est atteinte. La pression est appliquée sur le métal à sa surface nominale et représente 28,22 N. La direction reste fixe pendant la déformation.
+
+| Niveau | Triangles | Dernière pression acceptée | Fraction du poids propre à cet incrément | Tentatives avec réduction du pas en charge | Statut |
+|---|---:|---:|---:|---:|---|
+| 3 | 13 484 | 600,00 Pa | 100,000 % | 3 | Cycle complet |
+| 4 | 27 614 | 600,00 Pa | 100,000 % | 2 | Interrompu (limite de 40 min) |
+| 5 | 40 168 | 585,00 Pa | 97,500 % | 2 | Interrompu (limite de 40 min) |
+| 6 | 59 080 | 570,00 Pa | 95,000 % | 1 | Interrompu (limite de 40 min) |
+
+Le seul cycle complet est celui de 13 484 triangles. Le maximum hors plan sous vent se situe à la pointe de la feuille, aux coordonnées nominales (260 mm, 200 mm). La comparaison utilise le même maillage pour le poids propre seul et pour le vent.
+
+| Grandeur au niveau 3 | Poids propre seul | Poids propre et 600 Pa |
+|---|---:|---:|
+| Déplacement maximal hors plan sous charge | 0,00468 mm | 53,20 mm |
+| Déplacement résiduel maximal hors plan après retrait des deux charges | 0,00000044 mm | 38,43 mm |
+| Norme maximale du déplacement résiduel | 0,00027 mm | 61,11 mm |
+| Déformation plastique équivalente maximale après décharge | 0,02190 % | 7,73 % |
+
+Les réactions s’équilibrent en charge et en décharge sur ce niveau. Le niveau 4 accepte la pleine charge, puis atteint la limite de durée avant export d’un cycle complet. Les niveaux 5 et 6 s’arrêtent pendant la montée en charge. La convergence en maillage à 600 Pa reste indéterminée. Les déplacements et déformations ci-dessus dépendent de la loi parfaitement plastique supposée. [États du solveur, empreintes et données par maillage](conge-lisse-vent-600-pa.json)
+
+Pour reproduire, la commande de base est `.venv/bin/python scripts/study_leaf_wind.py benchmarks/claustras-oxymax/convergence-conge-lisse.json benchmarks/claustras-oxymax/sensibilite-largeur-rayon-col.json RUN_JSON`. Ajouter `run MAILLAGE SORTIE NIVEAU` pour chacun des niveaux 3 à 6 et `run MAILLAGE_L3 GRAVITE_L3 3 --gravity-only` pour compléter le cas de référence. Rassembler les résultats avec `compare MAILLAGE_L3 MAILLAGE_L4 MAILLAGE_L5 MAILLAGE_L6 SORTIE_L3 SORTIE_L4 SORTIE_L5 SORTIE_L6 GRAVITE_L3 bilan.json`. En cas de dépassement du délai Docker, une copie de `panel.sta` prise pendant le calcul peut être conservée sous `progress.sta` dans le dossier du niveau pour analyser les incréments achevés.
+
 ## Résultats IA et performances
 
 - **IA paramétrique.** Cinq briefs pilotes et deux briefs inédits ont été joués trois fois chacun sur un modèle local Qwen de 4 milliards de paramètres, exécuté sur CPU. Les 21 tirages ont chacun produit au moins un DXF relu dans la cible de 30 % ± 5 points. Sur les 63 propositions et corrections, 63 DXF passent la relecture géométrique, 55 respectent la cible et les 63 présentent une alerte d’ajour. La relecture avec la version corrigée retrouve l’alerte d’ajour sur les 63 dessins et une alerte de densité de coupe sur huit. À la cible demandée, environ 70 % du panneau est ouvert, au-dessus du repère provisoire de 50 %. L’ajustement de l’occultation est effectué par le moteur. La qualité visuelle, la conformité atelier et le gain de temps par rapport à un opérateur restent à mesurer. [Tirages, SVG, empreintes DXF et constats](essais-ia.json) · [Relecture finale des 63 dessins](relecture-ia.json)

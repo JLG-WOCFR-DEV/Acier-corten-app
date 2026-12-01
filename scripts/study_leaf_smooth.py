@@ -163,7 +163,7 @@ def compare(reference, case_path, meshes, folders):
                 raise ValueError("Les résultats ne proviennent pas du maillage à arêtes courbes vérifié.")
             moved = read_json(generated / "calculix-nodes.json")
             mesh["nodes"] = {tag: moved[tag] for tag in mesh["nodes"]}
-            weight, tolerance, phases = evaluate_cycle(mesh, generated, dat.read_text())
+            weight, tolerance, phases = evaluate_cycle(mesh, generated, dat.read_text(), include_normal=True)
         row = dict(
             level=polygon["level"],
             triangles=polygon["triangles"],

@@ -81,7 +81,7 @@ def read_peeq(text, n_elements):
     return fields
 
 
-def evaluate_cycle(mesh, generated, text):
+def evaluate_cycle(mesh, generated, text, *, include_normal=False):
     stress = stress_convergence.extract(text, mesh)
     if stress is None:
         raise ValueError("Contraintes du cycle plastique incomplètes.")
@@ -123,6 +123,12 @@ def evaluate_cycle(mesh, generated, text):
             affected_element_center_bounds_mm=[*elements.min(axis=0), *elements.max(axis=0)] if len(elements) else None,
             force_residual_N=residual.tolist(),
         )
+        if include_normal:
+            normal_node = max(field, key=lambda tag: abs(field[tag][2]))
+            phases[phase].update(
+                peak_normal_mm=field[normal_node][2],
+                peak_normal_position_mm=nodes[normal_node],
+            )
     return math.hypot(*applied), tolerance, phases
 
 
