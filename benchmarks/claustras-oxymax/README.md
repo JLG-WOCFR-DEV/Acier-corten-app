@@ -175,9 +175,30 @@ En conservant les 27 614 triangles du cinquième maillage et tous les nœuds i
 | 24 | 308,24 | 9,24 % |
 | 48 | 297,72 | 3,53 % |
 
-Le dernier écart passe sous 5 %. Le pic reste du même côté du raccord, avec environ 0,033 mm entre les centres des éléments critiques à 24 et 48 cordes. Ces résultats montrent une stabilisation à ce niveau de maille. L’incertitude sur le rayon découpé et la convergence conjointe de la géométrie et du maillage restent ouvertes. [Résultats et empreintes des deux variantes](discretisation-conge-r1.json)
+Le dernier écart passe sous 5 %. Le pic reste du même côté du raccord, avec environ 0,033 mm entre les centres des éléments critiques à 24 et 48 cordes. Ces résultats montrent une stabilisation à ce niveau de maille. Le rayon de découpe réel reste à mesurer. [Résultats et empreintes des deux variantes](discretisation-conge-r1.json)
 
 Après la campagne à cinq niveaux ci-dessus, exécuter `.venv/bin/python scripts/study_leaf_arc.py DOSSIER_REFERENCE DOSSIER_REFERENCE/static/run.json SORTIE_24 24`, puis répéter avec `SORTIE_48 48`. Si le calcul statique a été fourni par `--source`, utiliser son fichier `run.json`.
+
+### Convergence conjointe du contour et du maillage au congé R1
+
+La plaque dressée sous poids propre est calculée avec deux maillages et deux discrétisations des quarts de cercle. Les deux nouveaux cycles au niveau 3 complètent les cycles vérifiés du niveau 4.
+
+| Pic de von Mises en charge à la racine | 24 cordes | 48 cordes |
+|---|---:|---:|
+| Niveau 3 · 13 484 triangles | 300,24 MPa | 293,52 MPa |
+| Niveau 4 · 27 614 triangles | 308,24 MPa | 297,72 MPa |
+
+Le raffinement du contour abaisse le pic, tandis que le raffinement du maillage le relève. Leur effet combiné peut donc sous-estimer la sensibilité à chaque paramètre. Les trois comparaisons aboutissant au niveau 4 à 48 cordes satisfont séparément les seuils du pilote.
+
+| Raffinement vers le cas le plus fin | Écart du pic | Écart RMS du champ |
+|---|---:|---:|
+| Contour seul | 3,53 % | 0,20 % |
+| Maillage seul | 1,41 % | 3,62 % |
+| Contour et maillage | 0,84 % | 3,61 % |
+
+Le pic est pris sur tout le métal de chaque modèle dans la fenêtre de 4 × 4 mm. Le champ est comparé sur leur surface métallique commune, avec un seuil relatif de 5 % en charge et absolu de 0,1 MPa en décharge. L’équilibre des réactions est vérifié sur les quatre cycles. Cette convergence numérique s’applique aux niveaux étudiés et au rayon nominal de 1 mm. [Contrôles par phase et empreintes des quatre cas](convergence-conjointe-r1.json)
+
+Pour reproduire le croisement, ajouter `--level 3` aux deux commandes de discrétisation du contour en choisissant deux nouveaux dossiers de sortie. Puis exécuter `.venv/bin/python scripts/compare_leaf_joint.py DOSSIER_REFERENCE/study.json L3_24 L3_48 L4_24 L4_48 bilan.json` avec les dossiers des quatre calculs dans cet ordre.
 
 ## Résultats IA et performances
 

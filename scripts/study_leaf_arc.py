@@ -1,4 +1,4 @@
-"""Compare fillet chord counts with identical connectivity on the fifth R1 mesh."""
+"""Compare fillet chord counts with identical connectivity on a selected R1 mesh."""
 
 import argparse
 from dataclasses import replace
@@ -51,7 +51,9 @@ def reshape(mesh, segments):
     return {**mesh, "nodes": {str(k): v for k, v in nodes.items()}, "quality": {**mesh["quality"], **quality}}
 
 
-def study(baseline, case_path, out, segments):
+def study(baseline, case_path, out, segments, level=4):
+    if level not in (3, 4):
+        raise ValueError("Le banc utilise les niveaux 3 et 4.")
     reference = read_json(baseline / "study.json")
     if (
         reference.get("segments_per_quarter") != ARC_SEGMENTS
@@ -59,9 +61,9 @@ def study(baseline, case_path, out, segments):
         or len(reference["levels"]) != 5
     ):
         raise ValueError("Le banc exige les cinq maillages de référence du congé R1 à 12 cordes.")
-    parent = baseline / "level-4" / "mesh.json"
+    parent = baseline / f"level-{level}" / "mesh.json"
     if (
-        file_digest(parent) != reference["levels"][-1]["source_mesh_sha256"]
+        file_digest(parent) != reference["levels"][level]["source_mesh_sha256"]
         or file_digest(case_path) != reference["source_run_sha256"]
     ):
         raise ValueError("Le maillage et le calcul source doivent correspondre à l’étude de référence.")
@@ -109,5 +111,6 @@ if __name__ == "__main__":
     parser.add_argument("case_path", type=Path)
     parser.add_argument("destination", type=Path)
     parser.add_argument("segments", type=int, choices=(24, 48))
+    parser.add_argument("--level", type=int, choices=(3, 4), default=4)
     args = parser.parse_args()
-    study(args.baseline, args.case_path, args.destination, args.segments)
+    study(args.baseline, args.case_path, args.destination, args.segments, args.level)

@@ -86,3 +86,16 @@ def test_arc_reshaping_keeps_interior_nodes_and_places_chord_midpoints(monkeypat
         assert actual[1] == pytest.approx([20 + frac * (1 - math.cos(step)), 198 + frac * math.sin(step), 0])
         assert actual[2] == coords["2"]
     assert coords["1"] == [*point, 0]
+
+
+def test_joint_convergence_rejects_cancelling_errors(monkeypatch):
+    folder = Path(__file__).resolve().parents[1] / "scripts"
+    monkeypatch.syspath_prepend(str(folder))
+    passes = runpy.run_path(str(folder / "compare_leaf_joint.py"))["joint_passes"]
+    checks = {
+        f"{prior}/L4-48": {phase: {"passed": True} for phase in ("loaded", "unloaded")}
+        for prior in ("L3-24", "L4-24", "L3-48")
+    }
+    assert passes(checks)
+    checks["L3-48/L4-48"]["loaded"]["passed"] = False
+    assert not passes(checks)
