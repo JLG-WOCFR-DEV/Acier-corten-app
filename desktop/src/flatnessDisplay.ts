@@ -103,6 +103,34 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
       });
     }
   }
+  // The traverse itself, checked as a beam between its fixings before it counts as a support.
+  const traverse = (
+    (flat.supports as Record<string, { stiffener?: Record<string, unknown> }> | undefined)?.horizontal_stiffeners ?? {}
+  ).stiffener;
+  if (traverse && typeof traverse.status === 'string') {
+    if (traverse.status === 'unverified')
+      rows.push({
+        label: 'Traverse horizontale',
+        value: 'Non vérifiée',
+        detail:
+          'Traverse déclarée sans section : elle n’est pas comptée comme appui. Renseignez sa section dans Site et pose.',
+        alert: true,
+      });
+    else if (finite(traverse.max_stress_MPa) && finite(traverse.deflection_mm) && finite(traverse.span_mm))
+      rows.push({
+        label: 'Traverse horizontale',
+        value: traverse.status === 'verified' ? 'Porte le vent' : 'Trop souple ou trop sollicitée',
+        detail:
+          `Poutre sur deux appuis de ${fr(traverse.span_mm)} mm : ${fr(traverse.max_stress_MPa)} MPa` +
+          (finite(traverse.yield_MPa) ? ` pour ${fr(traverse.yield_MPa)} MPa admis (acier courant, provisoire)` : '') +
+          `, flèche ${fr(traverse.deflection_mm, 1)} mm` +
+          (finite(traverse.deflection_limit_mm) ? ` pour ${fr(traverse.deflection_limit_mm, 1)} mm admis` : '') +
+          (traverse.status === 'verified'
+            ? '. Fixations et liaison à la tôle restent à confirmer.'
+            : '. Elle n’est pas comptée comme appui : le panneau est jugé sans elle.'),
+        alert: traverse.status !== 'verified',
+      });
+  }
   if (finite(flat.max_local_cut_density_m_per_m2) && finite(flat.cut_density_limit_m_per_m2)) {
     rows.push({
       label: 'Densité de coupe',

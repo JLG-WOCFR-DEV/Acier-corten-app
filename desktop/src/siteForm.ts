@@ -1,6 +1,11 @@
 /** Site and mounting of a project (site_conditions.py): defaults, bounds and their cited provenance. */
 export type SiteSupports = 'two_posts' | 'top_bottom_rails' | 'four_edges' | 'posts_with_brackets' | 'ground_stakes';
-export type SiteStiffeners = { count: number; profile: string };
+/** Section of a traverse: `depth_mm` across the sheet (wind direction), `breadth_mm` in its plane. */
+export type StiffenerSection =
+  | { shape: 'tube'; depth_mm: number; breadth_mm: number; wall_mm: number }
+  | { shape: 'flat'; depth_mm: number; breadth_mm: number };
+/** Without a section the traverse is only a label: drawn and quoted, never counted as a support. */
+export type SiteStiffeners = { count: number; profile: string; section?: StiffenerSection };
 export type Site = {
   schema_version: 1;
   wind_pressure_kN_m2: number;
@@ -73,6 +78,29 @@ export const SITE_SUPPORTS: [SiteSupports, string][] = [
 export const DEFAULT_EMBEDMENT_MM = 200;
 /** Provisional horizontal traverse section for stiffness estimation. */
 export const DEFAULT_STIFFENER_PROFILE = 'Tube carré 40 × 40 × 3 mm';
+/** Common sections; the app checks each as a beam between its fixings before counting it as a support. */
+export const STIFFENER_PRESETS: readonly { profile: string; section: StiffenerSection }[] = [
+  { profile: 'Tube carré 30 × 30 × 2 mm', section: { shape: 'tube', depth_mm: 30, breadth_mm: 30, wall_mm: 2 } },
+  { profile: DEFAULT_STIFFENER_PROFILE, section: { shape: 'tube', depth_mm: 40, breadth_mm: 40, wall_mm: 3 } },
+  { profile: 'Tube carré 50 × 50 × 3 mm', section: { shape: 'tube', depth_mm: 50, breadth_mm: 50, wall_mm: 3 } },
+  {
+    profile: 'Tube rectangulaire 60 × 40 × 3 mm (60 mm dans le sens du vent)',
+    section: { shape: 'tube', depth_mm: 60, breadth_mm: 40, wall_mm: 3 },
+  },
+  { profile: 'Plat 40 × 5 mm sur chant', section: { shape: 'flat', depth_mm: 40, breadth_mm: 5 } },
+];
+export const DEFAULT_STIFFENER_SECTION = STIFFENER_PRESETS[1].section;
+/** Index of the preset holding exactly this section, or -1 for a custom or missing one. */
+export const stiffenerPresetIndex = (section: StiffenerSection | undefined) =>
+  section
+    ? STIFFENER_PRESETS.findIndex(
+        (preset) =>
+          preset.section.shape === section.shape &&
+          preset.section.depth_mm === section.depth_mm &&
+          preset.section.breadth_mm === section.breadth_mm &&
+          (preset.section.shape !== 'tube' || (section.shape === 'tube' && preset.section.wall_mm === section.wall_mm)),
+      )
+    : -1;
 
 /** The site with its supports changed: brackets, planted depth and stiffeners stay only where allowed. */
 export function withSupports(site: Site, supports: SiteSupports): Site {
@@ -89,15 +117,26 @@ export function withSupports(site: Site, supports: SiteSupports): Site {
   };
 }
 
-/** Set or clear horizontal stiffeners (count 0 removes them, 1..3 sets them with a profile). */
-export function withHorizontalStiffeners(site: Site, count: number, profile?: string): Site {
+/** Set or clear horizontal stiffeners (count 0 removes them, 1..3 sets them with a profile). New ones
+ *  start on the default tube with its section; `section: null` removes the section (label only). */
+export function withHorizontalStiffeners(
+  site: Site,
+  count: number,
+  profile?: string,
+  section?: StiffenerSection | null,
+): Site {
   const { horizontal_stiffeners, ...rest } = site;
   if (count <= 0 || site.supports === 'ground_stakes') return rest;
+  const kept =
+    section === null
+      ? undefined
+      : (section ?? (horizontal_stiffeners ? horizontal_stiffeners.section : DEFAULT_STIFFENER_SECTION));
   return {
     ...rest,
     horizontal_stiffeners: {
       count,
       profile: profile ?? horizontal_stiffeners?.profile ?? DEFAULT_STIFFENER_PROFILE,
+      ...(kept ? { section: { ...kept } } : {}),
     },
   };
 }
@@ -136,6 +175,14 @@ export function siteIssue(site: Site, panelHeightMm?: number): string {
     const { count, profile } = site.horizontal_stiffeners;
     if (!Number.isInteger(count) || count < 1 || count > 3) return 'Traverses horizontales : 1 à 3 traverses.';
     if (!profile.trim() || profile.trim().length > 120) return 'Profil de traverse : 1 à 120 caractères requis.';
+    const section = site.horizontal_stiffeners.section;
+    if (section) {
+      const sizes = [section.depth_mm, section.breadth_mm];
+      if (!sizes.every((value) => Number.isFinite(value) && value >= 1 && value <= 500))
+        return 'Section de traverse : dimensions entre 1 et 500 mm.';
+      if (section.shape === 'tube' && !(section.wall_mm > 0 && 2 * section.wall_mm < Math.min(...sizes)))
+        return 'Section de traverse : paroi du tube trop épaisse pour sa section.';
+    }
   }
   if (site.source.length > 1000) return 'Source : 1 000 caractères au plus.';
   return '';

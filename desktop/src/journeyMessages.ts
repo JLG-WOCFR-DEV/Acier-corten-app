@@ -87,6 +87,16 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'Une zone est trop fine pour le contrôle actuel.',
     next: 'Épaississez le métal ou adaptez le motif.',
   },
+  STIFFENER_UNVERIFIED: {
+    title: 'Traverse non vérifiée',
+    explanation: 'La traverse n’a pas de section déclarée : elle n’est pas comptée comme appui.',
+    next: 'Renseignez sa section dans Site et pose.',
+  },
+  STIFFENER_INSUFFICIENT: {
+    title: 'Traverse insuffisante',
+    explanation: 'Sous le vent de calcul, la traverse fléchit ou travaille trop pour servir d’appui.',
+    next: 'Choisissez une section plus forte ou rapprochez ses fixations.',
+  },
   WIND_YIELD: {
     title: 'Pliage au vent',
     explanation: 'Entre deux poteaux, le vent de référence plierait durablement le panneau.',

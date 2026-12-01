@@ -315,7 +315,7 @@ def test_horizontal_stiffeners_split_the_vertical_span_and_cut_stress_and_deflec
     with_one, _ = flatness(
         PLATE,
         settings,
-        site={**rails, "horizontal_stiffeners": {"count": 1, "profile": "Tube carré 40 × 40 × 3 mm"}},
+        site={**rails, "horizontal_stiffeners": {"count": 1, "profile": "Tube carré 40 × 40 × 3 mm", "section": TUBE_40}},
     )
     assert with_one["governing_support"] == "horizontal_stiffeners"
     stiff = with_one["supports"]["horizontal_stiffeners"]
@@ -324,7 +324,43 @@ def test_horizontal_stiffeners_split_the_vertical_span_and_cut_stress_and_deflec
     assert plain["max_stress_MPa"] / stiff["max_stress_MPa"] == pytest.approx(4.0, rel=1e-2)
     assert plain["deflection_mm"] / stiff["deflection_mm"] == pytest.approx(16.0, rel=2e-2)
     assert "1 traverse horizontale" in with_one["site_text"]
-    assert with_one["horizontal_stiffeners"] == {"count": 1, "profile": "Tube carré 40 × 40 × 3 mm"}
+    assert with_one["horizontal_stiffeners"] == {"count": 1, "profile": "Tube carré 40 × 40 × 3 mm", "section": TUBE_40}
+    assert stiff["stiffener"]["status"] == "verified"
+
+
+TUBE_40 = {"shape": "tube", "depth_mm": 40.0, "breadth_mm": 40.0, "wall_mm": 3.0}
+
+
+def test_a_stiffener_carries_the_wind_itself_before_it_counts_as_a_support():
+    # Plaque pleine 2 000 × 2 000 × 3 mm entre deux poteaux : sans traverse, elle resterait pliée.
+    settings = Settings(panel_width_mm=2000, panel_height_mm=2000, thickness_mm=3)
+    plate = box(0, 0, 2000, 2000)
+
+    def run(stiffener=None):
+        declared = {"horizontal_stiffeners": {"count": 1, "profile": "essai", **stiffener}} if stiffener is not None else {}
+        return flatness(plate, settings, site={**CALM, "wind_pressure_kN_m2": 1.2, **declared})
+
+    bare, bare_findings = run()
+    assert "WIND_YIELD" in {f["code"] for f in bare_findings}
+    # Un tube 40 × 40 × 3 : poutre sur deux appuis, bande reprise de 1 000 mm, réaction 1,25.
+    metrics, findings = run({"section": TUBE_40})
+    check = metrics["supports"]["horizontal_stiffeners"]["stiffener"]
+    inertia = (40**4 - 34**4) / 12
+    load = metrics["design_pressure_kN_m2"] * 1e-3 * 1000 * 1.25
+    assert check["inertia_mm4"] == pytest.approx(inertia)
+    assert check["max_stress_MPa"] == pytest.approx(load * 2000**2 / 8 * 20 / inertia)
+    assert check["deflection_mm"] == pytest.approx(5 * load / CALM["load_factor"] * 2000**4 / (384 * 210000 * inertia))
+    assert check["effective"] and metrics["governing_support"] == "horizontal_stiffeners"
+    assert not {"WIND_YIELD", "STIFFENER_INSUFFICIENT", "STIFFENER_UNVERIFIED"} & {f["code"] for f in findings}
+    # Le même plat posé à plat, ou une traverse sans section : aucun crédit, le panneau reste jugé sans elle.
+    for stiffener, code in (
+        ({"section": {"shape": "flat", "depth_mm": 5.0, "breadth_mm": 40.0}}, "STIFFENER_INSUFFICIENT"),
+        ({}, "STIFFENER_UNVERIFIED"),
+    ):
+        metrics, findings = run(stiffener)
+        assert metrics["governing_support"] == "vertical_edges"
+        assert {code, "WIND_YIELD"} <= {f["code"] for f in findings}
+        assert metrics["supports"]["vertical_edges"]["max_stress_MPa"] == bare["supports"]["vertical_edges"]["max_stress_MPa"]
 
 
 def test_horizontal_stiffeners_validation_and_ground_stakes_refusal():
@@ -333,6 +369,17 @@ def test_horizontal_stiffeners_validation_and_ground_stakes_refusal():
 
     valid = validate({**CALM, "horizontal_stiffeners": {"count": 2, "profile": "  Tube 40x40x3  "}})
     assert valid["horizontal_stiffeners"] == {"count": 2, "profile": "Tube 40x40x3"}
+    sized = validate({**CALM, "horizontal_stiffeners": {"count": 1, "profile": "Tube", "section": {**TUBE_40, "wall_mm": 3}}})
+    assert sized["horizontal_stiffeners"]["section"] == TUBE_40
+    for wrong in (
+        {"shape": "tube", "depth_mm": 40, "breadth_mm": 40},
+        {"shape": "tube", "depth_mm": 40, "breadth_mm": 40, "wall_mm": 20},
+        {"shape": "flat", "depth_mm": 5, "breadth_mm": 40, "wall_mm": 2},
+        {"shape": "angle", "depth_mm": 40, "breadth_mm": 40},
+        {"shape": "flat", "depth_mm": 0, "breadth_mm": 40},
+    ):
+        with pytest.raises(InputError):
+            validate({**CALM, "horizontal_stiffeners": {"count": 1, "profile": "Tube", "section": wrong}})
     assert "horizontal_stiffeners" not in validate(CALM)
     for wrong in (
         {**PLANTED, "horizontal_stiffeners": {"count": 1, "profile": "Tube 40x40x3"}},

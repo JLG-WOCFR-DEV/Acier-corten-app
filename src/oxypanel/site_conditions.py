@@ -23,6 +23,13 @@ DEFAULT_EMBEDMENT_MM = 200.0
 # seulement quand le projet en déclare (1 à 3). Hors panneau planté au sol.
 STIFFENER_COUNT_BOUNDS = (1, 3)
 DEFAULT_STIFFENER_PROFILE = "Tube carré 40 × 40 × 3 mm"
+# Section de la traverse, pour vérifier qu'elle porte elle-même le vent avant de la compter comme
+# appui. `depth_mm` se mesure perpendiculairement à la tôle (sens du vent), `breadth_mm` dans le
+# plan de la tôle ; `wall_mm` est l'épaisseur de paroi d'un tube. Sans section, la traverse reste
+# un texte : elle est dessinée et citée, mais ne compte pas comme appui.
+STIFFENER_SHAPES = ("tube", "flat")
+STIFFENER_SECTION_BOUNDS = (1.0, 500.0)
+DEFAULT_STIFFENER_SECTION = {"shape": "tube", "depth_mm": 40.0, "breadth_mm": 40.0, "wall_mm": 3.0}
 # Valeurs provisoires, à confirmer pour chaque site :
 # - vent de référence 0,6 kN/m² : ordre de grandeur d'une pression de pointe en jardin peu exposé ;
 # - cp_net 1,3 : mur isolé plein, EN 1991-1-4 §7.4.1, valeur moyenne des zones, à confirmer ;
@@ -100,7 +107,7 @@ def validate(site):
                 code="schema",
             )
         raw = site["horizontal_stiffeners"]
-        if not isinstance(raw, dict) or set(raw) != {"count", "profile"}:
+        if not isinstance(raw, dict) or set(raw) - {"section"} != {"count", "profile"}:
             raise InputError("Site et pose : traverses horizontales incomplètes", code="schema")
         count = raw["count"]
         low_count, high_count = STIFFENER_COUNT_BOUNDS
@@ -120,9 +127,30 @@ def validate(site):
                 "Site et pose : profil de traverse requis (1 à 120 caractères)",
                 code="schema",
             )
-        stiffeners = {"horizontal_stiffeners": {"count": count, "profile": profile.strip()}}
+        stiffeners = {"horizontal_stiffeners": {"count": count, "profile": profile.strip(),
+                                                **({"section": stiffener_section(raw["section"])}
+                                                   if "section" in raw else {})}}
     return {**result, "supports": site["supports"], "brackets_per_edge": brackets, **planted, **stiffeners,
             "source": source.strip()}
+
+
+def stiffener_section(section):
+    """Section de traverse validée : tube (profondeur, largeur, paroi) ou plat (profondeur, largeur)."""
+    shape = section.get("shape") if isinstance(section, dict) else None
+    keys = {"shape", "depth_mm", "breadth_mm"} | ({"wall_mm"} if shape == "tube" else set())
+    if shape not in STIFFENER_SHAPES or set(section) != keys:
+        raise InputError("Site et pose : section de traverse incomplète ou inconnue", code="schema")
+    low, high = STIFFENER_SECTION_BOUNDS
+    out = {"shape": shape}
+    for key in sorted(keys - {"shape"}):
+        value = section[key]
+        if type(value) not in (int, float) or not math.isfinite(value) or not (
+                (0 < value <= high) if key == "wall_mm" else (low <= value <= high)):
+            raise InputError(f"Site et pose : {key} de la traverse hors bornes", code="schema")
+        out[key] = float(value)
+    if shape == "tube" and 2 * out["wall_mm"] >= min(out["depth_mm"], out["breadth_mm"]):
+        raise InputError("Site et pose : paroi du tube trop épaisse pour sa section", code="schema")
+    return out
 
 
 def check_embedment(site, panel_height_mm):

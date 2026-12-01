@@ -105,15 +105,32 @@ test('the site contract keeps a planted depth and refuses it elsewhere', async (
 });
 
 test('horizontal stiffeners are bounded, stripped on ground stakes, and validated by the contract', async () => {
-  const { withHorizontalStiffeners, withSupports, DEFAULT_STIFFENER_PROFILE } = await import('../src/siteForm.ts');
+  const { withHorizontalStiffeners, withSupports, DEFAULT_STIFFENER_PROFILE, DEFAULT_STIFFENER_SECTION, stiffenerPresetIndex } =
+    await import('../src/siteForm.ts');
   const { Schema } = await import('effect');
   const { Site } = await import('../src/services/contracts/primitives.ts');
   const decode = Schema.decodeUnknownSync(Site);
 
   const stiffened = withHorizontalStiffeners(site(), 1);
-  assert.deepEqual(stiffened.horizontal_stiffeners, { count: 1, profile: DEFAULT_STIFFENER_PROFILE });
+  // A new traverse starts on a section the app can check; a label-only one stays possible and valid.
+  const withSection = { count: 1, profile: DEFAULT_STIFFENER_PROFILE, section: DEFAULT_STIFFENER_SECTION };
+  assert.deepEqual(stiffened.horizontal_stiffeners, withSection);
   assert.equal(siteIssue(stiffened), '');
-  assert.deepEqual(decode(stiffened).horizontal_stiffeners, { count: 1, profile: DEFAULT_STIFFENER_PROFILE });
+  assert.deepEqual(decode(stiffened).horizontal_stiffeners, withSection);
+  assert.equal(stiffenerPresetIndex(stiffened.horizontal_stiffeners.section), 1);
+  const labelOnly = withHorizontalStiffeners(stiffened, 1, 'Lisse existante', null);
+  assert.deepEqual(labelOnly.horizontal_stiffeners, { count: 1, profile: 'Lisse existante' });
+  assert.equal(siteIssue(labelOnly), '');
+  assert.deepEqual(decode(labelOnly).horizontal_stiffeners, { count: 1, profile: 'Lisse existante' });
+  assert.deepEqual(withHorizontalStiffeners(stiffened, 2).horizontal_stiffeners.section, DEFAULT_STIFFENER_SECTION);
+  for (const section of [
+    { shape: 'tube', depth_mm: 40, breadth_mm: 40, wall_mm: 20 },
+    { shape: 'flat', depth_mm: 0, breadth_mm: 40 },
+  ]) {
+    const wrong = site({ horizontal_stiffeners: { count: 1, profile: 'Tube', section } });
+    assert.notEqual(siteIssue(wrong), '');
+    assert.throws(() => decode(wrong));
+  }
 
   // Preserved across compatible supports, removed when switching to ground_stakes or count 0.
   assert.equal(withSupports(stiffened, 'four_edges').horizontal_stiffeners?.count, 1);

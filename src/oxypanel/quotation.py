@@ -245,6 +245,11 @@ def build(report, profile, pieces, attachments, *, requester=None):
         ),
         None,
     )
+    # Worst check over the panels: a traverse that fails on one panel is not announced as a support.
+    checks = [p["metrics"]["flatness"]["supports"]["horizontal_stiffeners"]["stiffener"]["status"]
+              for p in report["panels"]
+              if "stiffener" in p.get("metrics", {}).get("flatness", {}).get("supports", {}).get("horizontal_stiffeners", {})]
+    stiffener_check = next((s for s in ("unverified", "insufficient", "verified") if s in checks), "unverified")
     return {
         "schema_version": 1,
         "kind": "OxymaxQuotationRequest",
@@ -256,6 +261,8 @@ def build(report, profile, pieces, attachments, *, requester=None):
             "horizontal_stiffeners": {
                 "count": stiffeners["count"],
                 "profile": _text(stiffeners["profile"]),
+                **({"section": stiffeners["section"]} if "section" in stiffeners else {}),
+                "check": stiffener_check,
                 "status": "provisional",
                 "note": "Liaison panneau/traverse sans jeu supposée ; profil, fixation et fabrication à confirmer par l'atelier ou une étude.",
             }
@@ -373,7 +380,12 @@ def render(sheet, json_sha256):
         noun = "traverse horizontale" if stiff["count"] == 1 else "traverses horizontales"
         story.append(
             paragraph(
-                f"Raidisseurs déclarés : {stiff['count']} {noun} ({stiff['profile']}, provisoire). {stiff['note']}"
+                f"Raidisseurs déclarés : {stiff['count']} {noun} ({stiff['profile']}, provisoire). "
+                + {"verified": "Traverse vérifiée comme poutre entre ses fixations sous le vent de calcul. ",
+                   "insufficient": "Traverse insuffisante sous le vent de calcul : non comptée comme appui. ",
+                   "unverified": "Section non renseignée : traverse non vérifiée, non comptée comme appui. "}[
+                    stiff.get("check", "unverified")]
+                + stiff["note"]
             )
         )
     declaration("Finition", sheet["finish"])

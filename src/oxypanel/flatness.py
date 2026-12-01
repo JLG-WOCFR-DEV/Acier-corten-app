@@ -283,11 +283,52 @@ def stiffened_beam(metal_width_mm, height_mm, count, loaded_width_mm, thickness_
     return worst_deflection, worst_stress, worst_y
 
 
+# Traverse : poutre sur deux appuis entre ses fixations, chargée par la bande de tôle qu'elle
+# reprend. 1,25 est la réaction de l'appui central d'une tôle continue sur deux travées, la plus
+# forte des cas à 1, 2 ou 3 traverses ; 235 MPa est l'acier de construction courant (S235), valeur
+# provisoire tant que la nuance du profilé n'est pas déclarée.
+STIFFENER_REACTION = 1.25
+STIFFENER_YIELD_MPA = 235.0
+
+
+def stiffener_inertia(section):
+    """Inertie de flexion (mm⁴) sous le vent, autour de l'axe du plan de la tôle."""
+    depth, breadth = section["depth_mm"], section["breadth_mm"]
+    full = breadth * depth**3 / 12
+    if section["shape"] == "flat":
+        return full
+    wall = section["wall_mm"]
+    return full - (breadth - 2 * wall) * (depth - 2 * wall) ** 3 / 12
+
+
+def stiffener_check(section, span_mm, tributary_mm, pressure_MPa, gamma, E_MPa, deflection_ratio):
+    """La traverse porte-t-elle elle-même le vent ? Sans section déclarée, rien n'est vérifié.
+
+    `effective` : contrainte sous la pression de calcul dans la limite du profilé, et flèche de
+    service dans la flèche admissible du site. Une traverse qui ne l'est pas ne compte pas comme appui."""
+    if section is None:
+        return {"status": "unverified", "effective": False}
+    inertia = stiffener_inertia(section)
+    line_load = pressure_MPa * tributary_mm * STIFFENER_REACTION  # N/mm, pression de calcul
+    stress = line_load * span_mm**2 / 8 * (section["depth_mm"] / 2) / inertia
+    deflection = 5 * (line_load / gamma) * span_mm**4 / (384 * E_MPa * inertia)
+    limit = span_mm / deflection_ratio
+    effective = stress <= STIFFENER_YIELD_MPA and deflection <= limit
+    return {"status": "verified" if effective else "insufficient", "effective": effective,
+            "span_mm": span_mm, "tributary_mm": tributary_mm, "inertia_mm4": inertia,
+            "line_load_N_per_mm": line_load, "max_stress_MPa": stress, "yield_MPa": STIFFENER_YIELD_MPA,
+            "deflection_mm": deflection, "deflection_limit_mm": limit, "reaction_factor": STIFFENER_REACTION}
+
+
 def governing(kind, supports):
     """Cas de poutre qui juge la pose déclarée.
 
     Sur quatre bords ou avec traverses horizontales, la plaque est au moins aussi raide que la
     meilleure des poutres disponibles : la plus faible contrainte reste une borne prudente."""
+    # Une traverse non vérifiée ou insuffisante ne soulage pas la tôle : son cas reste publié, sans juger.
+    stiffened = supports.get("horizontal_stiffeners", {}).get("stiffener", {}).get("effective", False)
+    if not stiffened:
+        supports = {key: case for key, case in supports.items() if key != "horizontal_stiffeners"}
     if kind == "ground_stakes":
         return "ground"
     if kind == "top_bottom_rails":
@@ -427,12 +468,17 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
         stiff_res = stiffened_beam(along_ys, height, stiff["count"], width, t, pressure, o["E_MPa"])
         stiff_all = stiffened_beam(all_ys, height, stiff["count"], width, t, pressure, o["E_MPa"])
         noun = "traverse horizontale" if stiff["count"] == 1 else "traverses horizontales"
-        supports["horizontal_stiffeners"] = case(
-            f"{stiff['count']} {noun} ({stiff['profile']}, sous-portée {sub_span:.0f} mm, provisoire)",
-            sub_span,
-            stiff_res,
-            stiff_all,
-        )
+        supports["horizontal_stiffeners"] = {
+            **case(
+                f"{stiff['count']} {noun} ({stiff['profile']}, sous-portée {sub_span:.0f} mm, provisoire)",
+                sub_span,
+                stiff_res,
+                stiff_all,
+            ),
+            # The traverse spans the panel width between its fixings and takes one sub-span of sheet.
+            "stiffener": stiffener_check(stiff.get("section"), width, sub_span, pressure, gamma, o["E_MPa"],
+                                         o["deflection_ratio"]),
+        }
     if site["supports"] == "ground_stakes":
         # Console de la hauteur hors sol ; la flèche admissible d'une console se lit sur deux fois sa longueur.
         free = height - site["embedment_mm"]
@@ -501,6 +547,20 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
             "le panneau resterait déformé. Réduire l'ajour de cette bande, épaissir ou ajouter des appuis.",
             critical_at, max_stress_MPa=held_case["max_stress_MPa"],
             yield_MPa=yield_MPa, deflection_mm=held_case["deflection_mm"], **load, **strength))
+    if stiff:
+        checked = supports["horizontal_stiffeners"]["stiffener"]
+        if checked["status"] == "unverified":
+            findings.append(finding("STIFFENER_UNVERIFIED", "warning",
+                "Traverse déclarée sans section : elle n'est pas comptée comme appui. "
+                "Renseigner sa section (tube ou plat) pour la vérifier.",
+                (width / 2, height / 2), profile=stiff["profile"], **source))
+        elif checked["status"] == "insufficient":
+            findings.append(finding("STIFFENER_INSUFFICIENT", "warning",
+                "La traverse fléchit ou travaille trop sous le vent de calcul pour servir d'appui : "
+                "elle n'est pas comptée. Choisir une section plus forte ou rapprocher ses fixations.",
+                (width / 2, height / 2), profile=stiff["profile"],
+                **{key: checked[key] for key in ("span_mm", "max_stress_MPa", "yield_MPa", "deflection_mm",
+                                                 "deflection_limit_mm")}, **source))
     for item in held:
         if (item["yield_ratio"] or 0) > 1:
             findings.append(finding("CANTILEVER", "warning",

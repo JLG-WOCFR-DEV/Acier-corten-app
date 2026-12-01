@@ -241,6 +241,18 @@ export const Site = Schema.Struct({
     Schema.Struct({
       count: integer.check(Schema.isBetween({ minimum: 1, maximum: 3 })),
       profile: boundedText(120).check(Schema.makeFilter((value) => value.trim().length > 0)),
+      // Checked as a beam before the traverse counts as a support; absent on label-only traverses.
+      section: optional(
+        Schema.Union([
+          Schema.Struct({
+            shape: Schema.Literal('tube'),
+            depth_mm: between(1, 500),
+            breadth_mm: between(1, 500),
+            wall_mm: positive.check(Schema.isLessThanOrEqualTo(500)),
+          }).check(Schema.makeFilter((value) => 2 * value.wall_mm < Math.min(value.depth_mm, value.breadth_mm))),
+          Schema.Struct({ shape: Schema.Literal('flat'), depth_mm: between(1, 500), breadth_mm: between(1, 500) }),
+        ]),
+      ),
     }),
   ),
   deflection_ratio: between(20, 1000),

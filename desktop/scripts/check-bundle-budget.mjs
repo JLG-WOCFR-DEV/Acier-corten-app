@@ -64,7 +64,11 @@ const defaultBudget = 120;
 // D3 adds clipboard and drop imports plus the lazy side-by-side cut comparison.
 // D4 adopts the Base UI panel picker in the comparison dialog (~35 KiB including shared helpers).
 // The picker loads on demand; the existing startup, renderer and other chunk limits still apply.
-const totalBudget = 2043;
+// 1 December: workshop profile schema 6 (long bridges, open area, handling mass) and the checked
+// traverse section in the site dialog add 4.6 KiB to the lazy WorkshopProfile, SiteDialog and
+// display chunks. Total JS is 2 046.9 KiB; the budget leaves about 8 KiB so that the next small
+// lazy addition does not need a new ceiling. Startup chunk limits are unchanged.
+const totalBudget = 2055;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

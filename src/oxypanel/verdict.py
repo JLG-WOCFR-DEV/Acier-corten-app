@@ -35,7 +35,7 @@ CODES = {
         "BRIEF_SETTINGS_CHANGED",
         "WORKSHOP_CONFLICT",
     },
-    "stiffness": {"WIND_YIELD", "CANTILEVER"},
+    "stiffness": {"WIND_YIELD", "CANTILEVER", "STIFFENER_UNVERIFIED", "STIFFENER_INSUFFICIENT"},
     "flatness": {"CUT_DENSITY", "CUT_DENSITY_OUTSIDE_DOMAIN", "OPEN_AREA"},
     "format": {"SHEET_FORMAT", "LASER_TABLE_EXCEEDED"},
     "thickness": {
