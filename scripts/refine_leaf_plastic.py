@@ -70,9 +70,9 @@ def solve(reference, case_path, folder, *, timeout_seconds=2400, solver_threads=
         raise ValueError(f"Cycle plastique indisponible : {run.get('reason') or run['execution_status']}")
 
 
-def local_size(mesh):
+def local_size(mesh, *, centers_mm=CENTERS_MM):
     points = np.array([[mesh["nodes"][str(tag)][:2] for tag in tri] for tri in mesh["triangles"]])
-    distances = np.linalg.norm(points.mean(axis=1)[:, None] - np.array(CENTERS_MM), axis=2)
+    distances = np.linalg.norm(points.mean(axis=1)[:, None] - np.array(centers_mm), axis=2)
     selected = points[np.min(distances, axis=1) <= REFINEMENT_RADII_MM[-1]]
     largest_edges = np.linalg.norm(np.roll(selected, 1, axis=1) - selected, axis=2).max(axis=1)
     return float(np.median(largest_edges))

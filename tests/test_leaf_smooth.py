@@ -13,14 +13,15 @@ def study(monkeypatch):
 
 
 @pytest.mark.parametrize("sign", [-1, 1])
-def test_projection_puts_chord_points_on_circle(study, sign):
-    center = np.array([20.75, 200 + sign * 1.625])
+@pytest.mark.parametrize("neck_width", [1.75, 2.25])
+def test_projection_puts_chord_points_on_circle(study, sign, neck_width):
+    center = np.array([20.75, 200 + sign * (neck_width / 2 + 0.75)])
     pitch = np.pi / 96
     ends = center + 0.75 * np.array([[-1, 0], [-np.cos(pitch), -sign * np.sin(pitch)]])
     middle = ends.mean(axis=0)
     interior = center + 1.05 * (middle - center)
     points = np.vstack((ends, middle, interior))
-    moved = study["smooth_points"](points)
+    moved = study["smooth_points"](points, neck_width)
     assert np.linalg.norm(moved[:3] - center, axis=1) == pytest.approx([0.75] * 3, abs=1e-12)
     np.testing.assert_array_equal(moved[[0, 1, 3]], points[[0, 1, 3]])
     assert np.linalg.norm(moved[2] - points[2]) > 0

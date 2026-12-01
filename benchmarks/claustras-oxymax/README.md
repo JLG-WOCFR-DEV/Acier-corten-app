@@ -343,6 +343,22 @@ Les quatre grandeurs satisfont le critère de convergence des pics pour les deux
 
 Pour reproduire, utiliser la commande du banc sous vent avec `--timeout-seconds 7200` pour les niveaux 4 et 5. Pour le niveau 6, utiliser `--timeout-seconds 10800 --solver-threads 2`. La commande `compare` lit les nouvelles sorties et le niveau 3 de référence.
 
+### Col élargi à 2,25 mm sous un vent de 600 Pa
+
+Les deux variantes conservent le congé lissé de 0,75 mm, l’encastrement inférieur et la loi parfaitement plastique à 355 MPa. Le poids propre et la pression de 600 Pa suivant l’axe mécanique +Z montent simultanément, puis sont retirés ensemble. La géométrie élargie reçoit 28,23 N de force de vent contre 28,22 N pour le col de 1,75 mm, à pression égale.
+
+| Grandeur au niveau 4, 27 614 triangles | Col de 1,75 mm | Col de 2,25 mm | Variation |
+|---|---:|---:|---:|
+| Flèche normale maximale sous charge | 53,177 mm | 15,559 mm | −70,74 % |
+| Flèche normale maximale après décharge | 38,409 mm | 0,290 mm | −99,25 % |
+| Norme maximale du déplacement après décharge | 61,078 mm | 0,482 mm | −99,21 % |
+| Déformation plastique maximale après décharge | 7,7297 % | 0,2863 % | −96,30 % |
+| Pic de contrainte au raccord après décharge | 355,00 MPa | 327,49 MPa | −7,75 % |
+
+Pour le col de 2,25 mm, les cycles sur 13 484 et 27 614 triangles se terminent en charge et en décharge avec équilibre des réactions. L’écart maximal entre maillages est de 1,10 % sur les grandeurs suivies. Les grandeurs suivies satisfont le critère de 5 %. Le col élargi plastifie encore localement dans le modèle à 355 MPa. [Champs résumés, écarts par phase et empreintes des calculs](conge-lisse-col-225-vent-600-pa.json)
+
+Pour reproduire, utiliser `.venv/bin/python scripts/study_leaf_wide_wind.py benchmarks/claustras-oxymax/conge-lisse-vent-600-pa-convergence.json benchmarks/claustras-oxymax/sensibilite-largeur-rayon-col.json RUN_JSON` comme commande de base. Ajouter `run MAILLAGE SORTIE NIVEAU` pour chacun des niveaux 3 et 4 du cas 2,25 mm et 0,75 mm. Rassembler les résultats avec `compare MAILLAGE_L3 MAILLAGE_L4 SORTIE_L3 SORTIE_L4 bilan.json`. Chaque calcul dispose d’un délai de deux heures et de deux threads.
+
 ## Résultats IA et performances
 
 - **IA paramétrique.** Cinq briefs pilotes et deux briefs inédits ont été joués trois fois chacun sur un modèle local Qwen de 4 milliards de paramètres, exécuté sur CPU. Les 21 tirages ont chacun produit au moins un DXF relu dans la cible de 30 % ± 5 points. Sur les 63 propositions et corrections, 63 DXF passent la relecture géométrique, 55 respectent la cible et les 63 présentent une alerte d’ajour. La relecture avec la version corrigée retrouve l’alerte d’ajour sur les 63 dessins et une alerte de densité de coupe sur huit. À la cible demandée, environ 70 % du panneau est ouvert, au-dessus du repère provisoire de 50 %. L’ajustement de l’occultation est effectué par le moteur. La qualité visuelle, la conformité atelier et le gain de temps par rapport à un opérateur restent à mesurer. [Tirages, SVG, empreintes DXF et constats](essais-ia.json) · [Relecture finale des 63 dessins](relecture-ia.json)

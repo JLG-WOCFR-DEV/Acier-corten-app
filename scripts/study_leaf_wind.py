@@ -6,12 +6,13 @@ from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from refine_leaf_plastic import local_size, solve
+from refine_leaf_plastic import CENTERS_MM, local_size, solve
 from study_leaf_plastic import evaluate_cycle
-from study_leaf_smooth import build_smooth_deck
+from study_leaf_smooth import NECK_WIDTH_MM, build_smooth_deck
 from oxypanel.mechanical_case import MechanicalCase, file_digest, read_json, write_json
 
 WIND_PA = 600
+WIND_METRICS = ("peak_normal_mm", "plastic_peak_displacement_mm", "max_peeq", "plastic_root_peak_MPa")
 
 
 def wind_case(case):
@@ -42,7 +43,7 @@ def run(reference, case_path, parent, out, level, *, gravity_only=False, timeout
     case, mesh, _ = read_source(reference, case_path, parent, level)
     out.mkdir(parents=True, exist_ok=False)
     load_case = case if gravity_only else wind_case(case)
-    deck, geometry = build_smooth_deck(load_case, mesh, out / "generated")
+    deck, geometry = build_smooth_deck(load_case, mesh, out / "generated", neck_width_mm=reference["neck_width_mm"])
     (out / "panel.inp").write_text(deck)
     write_json(out / "geometry.json", geometry)
     solve(reference, case_path, out, timeout_seconds=timeout_seconds, solver_threads=solver_threads)
@@ -91,7 +92,6 @@ def coarse_gravity(reference, case_path, parent, folder):
 
 
 def mesh_comparisons(cases, tolerance):
-    metrics = ("peak_normal_mm", "plastic_peak_displacement_mm", "max_peeq", "plastic_root_peak_MPa")
     comparisons = []
     for coarse, fine in zip(cases, cases[1:]):
         phases = {}
@@ -100,7 +100,7 @@ def mesh_comparisons(cases, tolerance):
                 continue
             before, after = (case["gravity_and_wind"][phase] for case in (coarse, fine))
             checks = {}
-            for metric in metrics:
+            for metric in WIND_METRICS:
                 scale = abs(after[metric])
                 delta = abs(after[metric] - before[metric])
                 checks[metric] = dict(
@@ -111,69 +111,76 @@ def mesh_comparisons(cases, tolerance):
     return comparisons
 
 
+def mesh_convergence_status(comparisons):
+    finest = comparisons[-1]["phases"]
+    if len(finest) != 2:
+        return "indeterminate"
+    return (
+        "converged"
+        if all(check["passed"] for phase in finest.values() for check in phase.values())
+        else "not_converged"
+    )
+
+
+def read_wind_result(reference, case_path, parent, folder, level):
+    case, mesh, baseline = read_source(reference, case_path, parent, level)
+    solver = read_json(folder / "calculix/run.json")
+    deck_hash = file_digest(folder / "panel.inp")
+    if solver["image_id"] != reference["solver_image_id"] or solver["input_sha256"]["panel.inp"] != deck_hash:
+        raise ValueError(f"Provenance du cycle sous vent non vérifiée au niveau {level}.")
+    status = folder / "calculix/panel.sta"
+    if not status.is_file():
+        status = folder / "progress.sta"
+    if not status.is_file():
+        raise ValueError(f"Historique des incréments indisponible au niveau {level}.")
+    progress = loading_progress(status.read_text())
+    dat = folder / "calculix/panel.dat"
+    completed = solver["execution_status"] == "completed"
+    phases, tolerance = {}, None
+    with TemporaryDirectory() as work:
+        generated = Path(work) / "generated"
+        deck, geometry = build_smooth_deck(wind_case(case), mesh, generated, neck_width_mm=reference["neck_width_mm"])
+        if deck != (folder / "panel.inp").read_text() or ("geometry" in baseline and geometry != baseline["geometry"]):
+            raise ValueError("Le cycle sous vent doit reprendre la géométrie lissée de référence.")
+        nodes = read_json(generated / "calculix-nodes.json")
+        width_shift = (reference["neck_width_mm"] - NECK_WIDTH_MM) / 2
+        centers = [(x, y + (width_shift if y > 200 else -width_shift)) for x, y in CENTERS_MM]
+        size = baseline.get("nominal_local_size_mm")
+        if size is None:
+            size = local_size(mesh, centers_mm=centers)
+        mesh["nodes"] = {tag: nodes[tag] for tag in mesh["nodes"]}
+        loads = read_json(generated / "loads.json")
+        if completed:
+            _, tolerance, phases = evaluate_cycle(mesh, generated, dat.read_text(), include_normal=True)
+    return dict(
+        level=level,
+        triangles=baseline["triangles"],
+        nominal_local_size_mm=size,
+        applied_force_N=loads["applied_force_N"],
+        force_balance_tolerance_N=tolerance,
+        mesh_sha256=file_digest(parent),
+        deck_sha256=deck_hash,
+        dat_sha256=file_digest(dat) if dat.is_file() else None,
+        increments_sha256=file_digest(status),
+        solver_execution_status=solver["execution_status"],
+        solver_reason=solver.get("reason"),
+        wall_seconds=solver["wall_seconds_including_container"],
+        timeout_seconds=solver["resources"]["timeout_seconds"],
+        solver_threads=solver["solver_threads_requested"],
+        progress=progress,
+        gravity_and_wind=phases,
+    )
+
+
 def compare(reference, case_path, meshes, folders, gravity_folder):
     gravity = coarse_gravity(reference, case_path, meshes[0], gravity_folder)
     cases = []
     for level, parent, folder in zip((3, 4, 5, 6), meshes, folders, strict=True):
-        case, mesh, baseline = read_source(reference, case_path, parent, level)
-        solver = read_json(folder / "calculix/run.json")
-        deck_hash = file_digest(folder / "panel.inp")
-        if solver["image_id"] != reference["solver_image_id"] or solver["input_sha256"]["panel.inp"] != deck_hash:
-            raise ValueError(f"Provenance du cycle sous vent non vérifiée au niveau {level}.")
-        status = folder / "calculix/panel.sta"
-        if not status.is_file():
-            status = folder / "progress.sta"
-        if not status.is_file():
-            raise ValueError(f"Historique des incréments indisponible au niveau {level}.")
-        progress = loading_progress(status.read_text())
-        dat = folder / "calculix/panel.dat"
-        completed = solver["execution_status"] == "completed"
-        phases, tolerance = {}, None
-        with TemporaryDirectory() as work:
-            generated = Path(work) / "generated"
-            deck, geometry = build_smooth_deck(wind_case(case), mesh, generated)
-            if deck != (folder / "panel.inp").read_text() or (
-                "geometry" in baseline and geometry != baseline["geometry"]
-            ):
-                raise ValueError("Le cycle sous vent doit reprendre la géométrie lissée de référence.")
-            nodes = read_json(generated / "calculix-nodes.json")
-            size = baseline["nominal_local_size_mm"] if "nominal_local_size_mm" in baseline else local_size(mesh)
-            mesh["nodes"] = {tag: nodes[tag] for tag in mesh["nodes"]}
-            loads = read_json(generated / "loads.json")
-            if completed:
-                _, tolerance, phases = evaluate_cycle(mesh, generated, dat.read_text(), include_normal=True)
-        cases.append(
-            dict(
-                level=level,
-                triangles=baseline["triangles"],
-                nominal_local_size_mm=size,
-                applied_force_N=loads["applied_force_N"],
-                force_balance_tolerance_N=tolerance,
-                mesh_sha256=file_digest(parent),
-                deck_sha256=deck_hash,
-                dat_sha256=file_digest(dat) if dat.is_file() else None,
-                increments_sha256=file_digest(status),
-                solver_execution_status=solver["execution_status"],
-                solver_reason=solver.get("reason"),
-                wall_seconds=solver["wall_seconds_including_container"],
-                timeout_seconds=solver["resources"]["timeout_seconds"],
-                solver_threads=solver["solver_threads_requested"],
-                progress=progress,
-                gravity_only=baseline.get("phases", gravity["phases"]),
-                gravity_and_wind=phases,
-            )
-        )
+        case = read_wind_result(reference, case_path, parent, folder, level)
+        baseline = next(row for row in reference["levels"] if row["level"] == level)
+        case["gravity_only"] = baseline.get("phases", gravity["phases"])
+        cases.append(case)
     comparisons = mesh_comparisons(cases, reference["relative_tolerance"])
-    finest = comparisons[-1]["phases"]
-    if len(finest) == 2:
-        status = (
-            "converged"
-            if all(check["passed"] for phase in finest.values() for check in phase.values())
-            else "not_converged"
-        )
-    else:
-        status = "indeterminate"
-
     return dict(
         pressure_Pa=WIND_PA,
         pressure_application="fixed_positive_mechanical_Z_on_metal",
@@ -187,7 +194,7 @@ def compare(reference, case_path, meshes, folders, gravity_folder):
         gravity_level3_deck_sha256=gravity["deck_sha256"],
         gravity_level3_dat_sha256=gravity["dat_sha256"],
         cases=cases,
-        convergence=status,
+        convergence=mesh_convergence_status(comparisons),
         mesh_comparisons=comparisons,
     )
 
