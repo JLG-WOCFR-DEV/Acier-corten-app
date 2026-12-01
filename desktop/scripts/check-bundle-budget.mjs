@@ -57,7 +57,9 @@ const defaultBudget = 120;
 // controls, and Plate3D deflection/debug split (with lazy captureCanvas, loadOverlayGroup,
 // findingSprites and ModelAssessment keeping Plate3D under 56 KiB and startup main/vendor
 // unchanged) bring total JS to ~1 971 KiB; total budget 1 920 → 1 990.
-const totalBudget = 1990;
+// 1 December: effect 4.0.2 → 4.1.7 adds 6.7 KiB to the startup `vendor` chunk (484.0 → 490.7 KiB, within its
+// 500 KiB budget); total JS goes from 1 989.8 to 1 996.5 KiB, total budget 1 990 → 2 000.
+const totalBudget = 2000;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];
