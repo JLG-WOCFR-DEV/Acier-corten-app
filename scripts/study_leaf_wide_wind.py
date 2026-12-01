@@ -60,7 +60,7 @@ def compare(narrow, reference, case_path, meshes, folders):
                 "mesh_tolerance",
             )
         },
-        "neck_width_mm": NECK_WIDTH_MM,
+        "neck_width_mm": reference["neck_width_mm"],
         "reference_neck_width_mm": narrow["neck_width_mm"],
         "cases": cases,
         "convergence": mesh_convergence_status(comparisons),

@@ -359,6 +359,24 @@ Pour le col de 2,25 mm, les cycles sur 13 484 et 27 614 triangles se termine
 
 Pour reproduire, utiliser `.venv/bin/python scripts/study_leaf_wide_wind.py benchmarks/claustras-oxymax/conge-lisse-vent-600-pa-convergence.json benchmarks/claustras-oxymax/sensibilite-largeur-rayon-col.json RUN_JSON` comme commande de base. Ajouter `run MAILLAGE SORTIE NIVEAU` pour chacun des niveaux 3 et 4 du cas 2,25 mm et 0,75 mm. Rassembler les résultats avec `compare MAILLAGE_L3 MAILLAGE_L4 SORTIE_L3 SORTIE_L4 bilan.json`. Chaque calcul dispose d’un délai de deux heures et de deux threads.
 
+### Col de 2,5 mm sous un vent de 600 Pa
+
+Le congé lissé de 0,75 mm, l’encastrement inférieur et la loi parfaitement plastique à 355 MPa sont repris du cas à 2,25 mm. Le poids propre et la pression de 600 Pa montent simultanément, puis sont retirés ensemble.
+
+| Grandeur au niveau 4, 27 614 triangles | Col de 2,25 mm | Col de 2,5 mm | Variation |
+|---|---:|---:|---:|
+| Flèche normale maximale sous charge | 15,559 mm | 14,621 mm | −6,03 % |
+| Flèche normale maximale après décharge | 0,290 mm | 0,024 mm | −91,68 % |
+| Norme maximale du déplacement après décharge | 0,4823 mm | 0,0393 mm | −91,85 % |
+| Déformation plastique maximale après décharge | 0,2863 % | 0,2001 % | −30,11 % |
+| Pic de contrainte au raccord après décharge | 327,49 MPa | 254,76 MPa | −22,21 % |
+
+Les deux maillages du col de 2,5 mm détectent une déformation plastique équivalente supérieure au seuil de lecture de 10⁻¹⁰ aux points d’intégration. Le pic du maillage fin se situe dans un élément centré vers (20,618 mm, 198,740 mm) dans le repère mécanique. Le déplacement résiduel diminue après élargissement et la plastification locale persiste.
+
+Les cycles sur 13 484 et 27 614 triangles se terminent en charge et en décharge avec équilibre des réactions. L’écart maximal entre maillages est de 1,25 % sur les grandeurs suivies. Les grandeurs suivies satisfont le critère de 5 %. [Comparaison par phase et empreintes des calculs](conge-lisse-col-250-vent-600-pa.json)
+
+Pour reproduire, utiliser `.venv/bin/python scripts/study_leaf_250_wind.py benchmarks/claustras-oxymax/conge-lisse-col-225-vent-600-pa.json` comme commande de base. Ajouter `prepare DOSSIER_R1 benchmarks/claustras-oxymax/contraintes-racine-col-r1.json MAILLAGES` pour reconstruire les maillages. Exécuter `run MAILLAGES RUN_JSON SORTIE_3 3` et `run MAILLAGES RUN_JSON SORTIE_4 4`, puis `compare MAILLAGES RUN_JSON SORTIE_3 SORTIE_4 bilan.json`. Chaque calcul dispose d’un délai de deux heures et de deux threads.
+
 ## Résultats IA et performances
 
 - **IA paramétrique.** Cinq briefs pilotes et deux briefs inédits ont été joués trois fois chacun sur un modèle local Qwen de 4 milliards de paramètres, exécuté sur CPU. Les 21 tirages ont chacun produit au moins un DXF relu dans la cible de 30 % ± 5 points. Sur les 63 propositions et corrections, 63 DXF passent la relecture géométrique, 55 respectent la cible et les 63 présentent une alerte d’ajour. La relecture avec la version corrigée retrouve l’alerte d’ajour sur les 63 dessins et une alerte de densité de coupe sur huit. À la cible demandée, environ 70 % du panneau est ouvert, au-dessus du repère provisoire de 50 %. L’ajustement de l’occultation est effectué par le moteur. La qualité visuelle, la conformité atelier et le gain de temps par rapport à un opérateur restent à mesurer. [Tirages, SVG, empreintes DXF et constats](essais-ia.json) · [Relecture finale des 63 dessins](relecture-ia.json)
