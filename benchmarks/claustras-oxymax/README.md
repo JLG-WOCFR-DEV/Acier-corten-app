@@ -145,6 +145,23 @@ Le pic en charge continue de monter en se rapprochant d’un angle rentrant du r
 
 Pour reproduire la campagne depuis le SVG du dépôt, exécuter `.venv/bin/python scripts/study_leaf_root.py NOUVEAU_DOSSIER` avec Gmsh et l’image CalculiX. L’option `--source DOSSIER_CALCUL` reprend un calcul statique vérifié du même pilote. Le code de sortie 4 indique que la convergence des contraintes reste à démontrer. Les fichiers de chaque niveau et le bilan `study.json` sont conservés.
 
+### Congé nominal de 1 mm à la racine du col
+
+Deux quarts de cercle tangents au cadre et aux bords du col remplacent les angles rentrants en (20, 199) et (20, 201) mm. Le rayon de 1 mm est une hypothèse sans mesure atelier. Chaque arc est représenté par douze cordes (écart maximal à l’arc de 0,00215 mm). L’ajout de métal est de 0,434 mm² sur la représentation maillée. Le feuillage et la largeur de métal de 2 mm au-delà du raccord restent identiques. [Géométrie étudiée](feuille-fin-r1.svg)
+
+La position dressée, l’encastrement, le poids propre, le défaut initial et les seuils sont repris du cas à angles vifs. Le maillage initial est régénéré sur le nouveau contour. Les écarts de convergence comparent deux niveaux consécutifs de la même géométrie.
+
+| Niveau | Taille locale médiane (mm) | Pic à la racine en charge (MPa) | Écart du pic | Écart RMS du champ local |
+|---|---:|---:|---:|---:|
+| 0 | 0,434 | 272,8 | — | — |
+| 1 | 0,217 | 288,9 | 5,57 % | 20,68 % |
+| 2 | 0,109 | 304,3 | 5,08 % | 13,64 % |
+| 3 | 0,054 | 320,2 | 4,96 % | 7,03 % |
+
+Au dernier raffinement, le contrôle à la racine est **non satisfait en charge** et **satisfait en décharge**. Sur le panneau entier, le contrôle en charge est **satisfait**. Les pics concernent les points de Gauss de cette géométrie polygonale, avec une loi de matériau élastique. [Mesures, réactions et empreintes des quatre calculs](contraintes-racine-col-r1.json)
+
+Commande de reproduction : `.venv/bin/python scripts/study_leaf_root.py --fillet NOUVEAU_DOSSIER`.
+
 ## Résultats IA et performances
 
 - **IA paramétrique.** Cinq briefs pilotes et deux briefs inédits ont été joués trois fois chacun sur un modèle local Qwen de 4 milliards de paramètres, exécuté sur CPU. Les 21 tirages ont chacun produit au moins un DXF relu dans la cible de 30 % ± 5 points. Sur les 63 propositions et corrections, 63 DXF passent la relecture géométrique, 55 respectent la cible et les 63 présentent une alerte d’ajour. La relecture avec la version corrigée retrouve l’alerte d’ajour sur les 63 dessins et une alerte de densité de coupe sur huit. À la cible demandée, environ 70 % du panneau est ouvert, au-dessus du repère provisoire de 50 %. L’ajustement de l’occultation est effectué par le moteur. La qualité visuelle, la conformité atelier et le gain de temps par rapport à un opérateur restent à mesurer. [Tirages, SVG, empreintes DXF et constats](essais-ia.json) · [Relecture finale des 63 dessins](relecture-ia.json)

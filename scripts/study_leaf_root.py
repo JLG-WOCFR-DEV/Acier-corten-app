@@ -1,14 +1,15 @@
 """Reproduce the local stress refinement of the 2 mm pilot neck under upright self-weight."""
 
 import argparse
+import math
 from pathlib import Path
 
 import numpy as np
-from shapely import affinity, box, wkt
+from shapely import Polygon, affinity, box, wkt
 
 from oxypanel import stress_convergence
 from oxypanel.mechanical import run_case
-from oxypanel.svg import read_svg
+from oxypanel.svg import read_svg, write_svg
 from oxypanel.local_refinement import refine_disk
 from oxypanel.mechanical_case import MechanicalCase, file_digest, write_json, Loads, MeshSettings
 from oxypanel.mechanical_study import verified_json
@@ -19,12 +20,38 @@ PILOT = Path(__file__).resolve().parents[1] / "benchmarks/claustras-oxymax/feuil
 CENTER = (20, 200)
 RADII = (5, 4, 3)
 ROOT_WINDOW = box(18, 198, 22, 202)
+FILLET_MM = 1.0
+ARC_SEGMENTS = 12
 
 
-def create_reference(folder):
+def pilot_geometry(fillet):
+    nominal = read_svg(PILOT, 400, 400)
+    if fillet:
+        # SVG y increases downward. Add metal between the old corner and a
+        # tangent quarter-circle, mirrored on the two banks of the neck.
+        for sign in (-1, 1):
+            x, y = CENTER[0], CENTER[1] + sign
+            arc = [
+                (
+                    x + FILLET_MM * (1 - math.cos(i * math.pi / (2 * ARC_SEGMENTS))),
+                    y + sign * FILLET_MM * (1 - math.sin(i * math.pi / (2 * ARC_SEGMENTS))),
+                )
+                for i in range(ARC_SEGMENTS + 1)
+            ]
+            nominal = nominal.union(Polygon([(x, y), *arc]))
+    return nominal
+
+
+def create_reference(folder, fillet=False):
+    source = PILOT
+    if fillet:
+        geometry = pilot_geometry(True)
+        source = (folder / "feuille-conge.wkt").resolve()
+        source.write_text(geometry.wkt)
+
     case = MechanicalCase(
         "Feuille pilote à col de 2 mm",
-        str(PILOT),
+        str(source),
         400,
         400,
         3,
@@ -55,10 +82,10 @@ def finish(summary):
             summary[verdict] = "converged" if all(c["passed"] for c in levels[-1][key].values()) else "not_converged"
 
 
-def study(source, out):
+def study(source, out, *, fillet=False):
     out.mkdir(exist_ok=False, parents=True)
     if source is None:
-        source = create_reference(out)
+        source = create_reference(out, fillet)
     run = verified_json(source, "run.json")
     case = MechanicalCase.from_dict(run["case"])
     if (
@@ -73,7 +100,7 @@ def study(source, out):
     mesh = verified_json(source, run["artifacts"]["mesh"])
     nominal = wkt.loads((source / "geometry.wkt").read_text())
     if (case.width_mm, case.height_mm, case.thickness_mm) != (400, 400, 3) or not nominal.equals(
-        read_svg(PILOT, 400, 400)
+        pilot_geometry(fillet)
     ):
         raise InputError("Le maillage doit correspondre au feuillage pilote de 400 × 400 × 3 mm à col de 2 mm.")
     geom = affinity.affine_transform(nominal, [1, 0, 0, -1, 0, case.height_mm])
@@ -101,6 +128,15 @@ def study(source, out):
         root_convergence="not_evaluated",
         convergence="not_evaluated",
     )
+    if fillet:
+        export = out / "feuille-conge.svg"
+        write_svg(export, nominal, 400, 400)
+        summary.update(
+            modeled_svg_sha256=file_digest(export),
+            fillet_radius_mm=FILLET_MM,
+            segments_per_quarter=ARC_SEGMENTS,
+            max_arc_sagitta_mm=FILLET_MM * (1 - math.cos(math.pi / (4 * ARC_SEGMENTS))),
+        )
     previous = None
     for level, radius in enumerate((None, *RADII)):
         if radius:
@@ -159,7 +195,10 @@ if __name__ == "__main__":
         "--source", type=Path, help="Dossier du dernier calcul statique vérifié du pilote dressé à col de 2 mm"
     )
     parser.add_argument("destination", type=Path)
+    parser.add_argument(
+        "--fillet", action="store_true", help="Ajouter un congé nominal de 1 mm aux deux angles du raccord."
+    )
     args = parser.parse_args()
-    report = study(args.source, args.destination)
+    report = study(args.source, args.destination, fillet=args.fillet)
     print(f"Convergence à la racine : {report['root_convergence']}")
     raise SystemExit(0 if report["root_convergence"] == report["convergence"] == "converged" else 4)
