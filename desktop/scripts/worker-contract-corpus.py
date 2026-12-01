@@ -59,6 +59,7 @@ def capture_corpus(base):
                    expected_updated_utc=p['updated_utc'], expected_source_sha256=p['source']['sha256'],
                    expected_revision=p['active_revision'])
     call('view_3d', path=root, panel=1)
+    call('stability_cycle', path=root, panel=1, run_id='absent', imperfection_mm=0.4, shape='global_quadratic_bow')
     call('stability_modes', path=root, panel=1, run_id='absent')
     parameters = {'start': [10, 150], 'end': [80, 150], 'width_mm': 10}
     call('preview_correction', path=root, panel=1, correction='bridge', parameters=parameters)

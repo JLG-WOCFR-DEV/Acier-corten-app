@@ -33,10 +33,10 @@ const inventory = JSON.parse(
 const preview = JSON.parse(readFileSync(new URL('../public/preview-project.json', import.meta.url)));
 const variants = JSON.parse(readFileSync(new URL('../public/preview-variants.json', import.meta.url)));
 
-test('Operation contracts cover the real dispatcher; 91 operations decode real responses without JSON changes', async () => {
+test('Operation contracts cover the real dispatcher; 92 operations decode real responses without JSON changes', async () => {
   assert.deepEqual(Object.keys(RequestContracts).sort(), inventory.operations);
   assert.deepEqual(Object.keys(ResponseContracts).sort(), inventory.operations);
-  assert.equal(new Set(corpus.records.map((row) => row.request.operation)).size, 91);
+  assert.equal(new Set(corpus.records.map((row) => row.request.operation)).size, 92);
   for (const { request, response, progress } of corpus.records) {
     assert.deepEqual(await Effect.runPromise(decodeWorkerPayload(request)), request, request.operation + ': request');
     assert.deepEqual(
@@ -524,4 +524,23 @@ test('multi-mesh modes require ordered refinements and evidence for the reported
   const failed = [...levels.slice(0, 2), {...levels[2], comparisons: Array(3).fill({change: 0.01, mac:null, passed:false})}];
   await assert.rejects(decode({...mesh, levels: failed}));
   assert.equal((await decode({...mesh, levels:failed, convergence:'not_converged'})).convergence, 'not_converged');
+});
+
+test('elastic cycle requires ordered meshes, balanced load and unload, and a consistent verdict', async () => {
+  const {cases} = JSON.parse(readFileSync(repository + 'benchmarks/claustras-oxymax/cycle-multimaillage.json'));
+  const decode = value => Effect.runPromise(decodeWorkerResponse(value, 'stability_cycle'));
+  for (const sample of cases) {
+    const report = { ...sample, status: 'completed', panel: 1, revision_id: 'current', run_id: 'static' };
+    assert.equal((await decode(report)).convergence, 'converged');
+    await assert.rejects(decode({ ...report, convergence: 'not_converged' }));
+    await assert.rejects(decode({ ...report, levels: [...report.levels].reverse() }));
+    const unbalanced = structuredClone(report);
+    unbalanced.levels[1].phases.unloaded.force_balanced = false;
+    await assert.rejects(decode(unbalanced));
+    const failed = structuredClone(report);
+    failed.levels.at(-1).comparisons.unloaded.vector_error_mm = 1;
+    await assert.rejects(decode(failed));
+    failed.levels.at(-1).comparisons.unloaded.passed = false;
+    assert.equal((await decode({ ...failed, convergence: 'not_converged' })).convergence, 'not_converged');
+  }
 });

@@ -330,6 +330,14 @@ def dispatch(request):
         return projects.recover_project(_required_text(request, "path"))
     if operation == "resume_pending_project":
         return projects.resume_pending(_required_text(request, "path"))
+    if operation == "stability_cycle":
+        from .stability import project_cycle
+
+        return project_cycle(
+            _required_text(request, "path"), _required_value(request, "panel"), _required_text(request, "run_id"),
+            _required_value(request, "imperfection_mm"), _required_text(request, "shape"),
+            on_level=lambda level, total: emit("progress", {"stage": operation, "message": f"Charge-décharge · maillage {level}/{total}"}),
+        )
     if operation == "stability_modes":
         from .stability import project_modes
 

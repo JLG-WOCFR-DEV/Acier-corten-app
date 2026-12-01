@@ -321,6 +321,77 @@ export const StabilityModes = Schema.Union([
   Schema.Struct({ status: Schema.Literal('unavailable'), reason: text }),
 ]);
 
+const cyclePhase = Schema.Struct({
+  peak_resultant_mm: nonnegative,
+  peak_normal_mm: finite,
+  peak_vector_mm: vector,
+  peak_position_mm: vector,
+  peak_normal_position_mm: vector,
+  force_balanced: Schema.Literal(true),
+  force_residual_N: vector,
+});
+const cycleDifference = Schema.Struct({
+  vector_error_mm: nonnegative,
+  normal_error_mm: nonnegative,
+  vector_limit_mm: positive,
+  normal_limit_mm: positive,
+  passed: Schema.Boolean,
+}).check(
+  Schema.makeFilter(
+    (d) => d.passed === (d.vector_error_mm <= d.vector_limit_mm && d.normal_error_mm <= d.normal_limit_mm),
+  ),
+);
+const cycleLevel = Schema.Struct({
+  size_mm: positive,
+  local_size_mm: nullable(positive),
+  triangles: integer.check(Schema.isGreaterThan(0)),
+  study_sha256: sha256,
+  source_mesh_sha256: sha256,
+  phases: Schema.Struct({ loaded: cyclePhase, unloaded: cyclePhase }),
+  comparisons: optional(nullable(Schema.Struct({ loaded: cycleDifference, unloaded: cycleDifference }))),
+});
+export const CycleReport = Schema.Struct({
+  status: Schema.Literal('completed'),
+  panel,
+  run_id: text,
+  revision_id: text,
+  qualification: Schema.Literal('experimental'),
+  permanent_set: Schema.Literal('not_computed'),
+  material_law: Schema.Literal('linear_elastic'),
+  unload_status: Schema.Literal('completed'),
+  numerical_status: Schema.Literal('force_balance_checked'),
+  convergence: Schema.Literals(['converged', 'not_converged']),
+  source_study_sha256: sha256,
+  solver_image_id: text,
+  imperfection_reference_mesh_sha256: optional(sha256),
+  imperfection_mm: finite,
+  imperfection_shape: Schema.Literals(['mode_1', 'global_quadratic_bow', 'simply_supported_sinusoidal_bow']),
+  absolute_tolerance_mm: positive,
+  relative_tolerance: positive,
+  levels: Schema.Array(cycleLevel),
+}).check(
+  Schema.makeFilter((r) => {
+    const last = r.levels.at(-1)?.comparisons;
+    return (
+      r.levels.length >= 3 &&
+      r.levels.length <= 4 &&
+      r.levels.every((v, i) =>
+        i === 0
+          ? v.comparisons === undefined
+          : v.comparisons !== undefined &&
+            v.size_mm < r.levels[i - 1].size_mm &&
+            v.triangles > r.levels[i - 1].triangles,
+      ) &&
+      (r.convergence === 'converged') === !!(last?.loaded.passed && last.unloaded.passed)
+    );
+  }),
+);
+export type CycleReportData = typeof CycleReport.Type;
+export const StabilityCycle = Schema.Union([
+  CycleReport,
+  Schema.Struct({ status: Schema.Literal('unavailable'), reason: text }),
+]);
+
 /** Historical standalone study scene: its enclosing document owns provenance. */
 export const RecordedStudyScene = record({
   ...resultFields,

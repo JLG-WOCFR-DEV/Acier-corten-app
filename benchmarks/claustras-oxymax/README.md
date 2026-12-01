@@ -74,9 +74,9 @@ Plaque de 400 × 400 × 3 mm, acier élastique provisoire, masse volumique 7 850
 
 La flèche horizontale maximale se trouve à la pointe de la feuille, vers (260, 200) mm. Le renforcement ajoute 7,065 g de métal. Le déplacement hors plan du col fin dépasse l’épaisseur en pose horizontale. Les résultats linéaires appellent donc une vérification en grands déplacements. Les huit calculs des deux derniers raffinements ont été rejoués sur une copie figée du moteur, avec la même image CalculiX. Les pics de contrainte évoluent encore au dernier raffinement. [Résultats et comparaison des premiers modes](raffinement.json)
 
-Les neuf études de cycle vérifient les réactions en charge et en décharge. En position verticale, les premiers facteurs de flambement du calcul raffiné sont 51,46 et 69,05. La comparaison des formes normales du premier mode donne un coefficient MAC supérieur à 0,999 pour les deux pièces. La bande pleine de 30 × 400 mm fournit une référence de flambement de poutre. Les cycles de coque avec défaut initial de 0,4 mm utilisent un maillage nominal de 6 mm et une loi élastique. Leur convergence propre, la plasticité et le résidu permanent restent à évaluer. [Déplacements signés, points du protocole, réactions et empreintes des cycles](stabilite.json)
+Les neuf études de cycle vérifient les réactions en charge et en décharge. En position verticale, les premiers facteurs de flambement du calcul raffiné sont 51,46 et 69,05. La comparaison des formes normales du premier mode donne un coefficient MAC supérieur à 0,999 pour les deux pièces. La bande pleine de 30 × 400 mm fournit une référence de flambement de poutre. Les cycles de coque avec défaut initial de 0,4 mm utilisent un maillage nominal de 6 mm et une loi élastique. Ces neuf calculs historiques portent chacun sur un seul maillage. La campagne de raffinement ci-dessous reprend les deux poses. [Déplacements signés, points du protocole, réactions et empreintes des cycles](stabilite.json)
 
-Pour rejouer l’étude, utiliser `scripts/run_claustra_pilot.py DESTINATION --local-mm 0.5 --refine-distance-mm 20`. Le sous-programme natif `acier-corten mechanical-stability --run DOSSIER_CALCUL --out NOUVEAU_DOSSIER --imperfection-mm 0.4 --shape mode_1` part d’un calcul vertical vérifié. Le défaut global accepte aussi le cas horizontal porté sur le pourtour. L’option `--modes-only` limite l’étude aux modes verticaux. Pour comparer les maillages, passer à `--run` le dossier de résultats d’une étude de convergence statique satisfaisante. Le `study.json` produit rassemble les facteurs des trois premiers modes, leur variation et leur corrélation hors plan (MAC) entre niveaux successifs. Les dossiers `level-1` à `level-3` ou `level-4` conservent les sorties CalculiX.
+Pour rejouer l’étude, utiliser `scripts/run_claustra_pilot.py DESTINATION --local-mm 0.5 --refine-distance-mm 20`. Le sous-programme natif `acier-corten mechanical-stability --run DOSSIER_CALCUL --out NOUVEAU_DOSSIER --imperfection-mm 0.4 --shape mode_1` part d’un calcul vertical vérifié. Le défaut global accepte aussi le cas horizontal porté sur le pourtour. L’option `--modes-only` limite l’étude aux modes verticaux. Pour comparer les maillages, passer à `--run` le dossier de résultats d’une étude de convergence statique satisfaisante. Avec `--modes-only`, le `study.json` produit rassemble les facteurs des trois premiers modes, leur variation et leur corrélation hors plan (MAC) entre niveaux successifs. Les dossiers `level-1` à `level-3` ou `level-4` conservent les sorties CalculiX.
 
 ### Flambement sur trois maillages · 1ᵉʳ décembre 2026
 
@@ -89,6 +89,23 @@ CalculiX 2.20, poids propre, panneau vertical encastré sur le bord inférieur. 
 | Feuille, col de 12 mm | 12 / 6 / 3 | 4 / 2 / 1 | 69,05 | 0,13 % |
 
 La bande fournit un contrôle indépendant, avec un facteur analytique de poutre sous poids propre voisin de 251. Sur chaque feuillage, les trois formes hors plan gardent un MAC supérieur à 0,999 entre les deux derniers maillages. Le calcul concerne la bifurcation élastique de la géométrie nominale sous cet appui idéal. La résistance réelle avec défauts de planéité et fixations requiert un essai. [Paramètres, facteurs, corrélations et empreintes par maillage](flambement-multimaillage.json)
+
+### Cycle de charge-décharge sur trois maillages · 1ᵉʳ décembre 2026
+
+CalculiX 2.20 applique progressivement le poids propre puis le retire, avec une coque en grands déplacements et une loi élastique. Les déplacements partent de la géométrie imparfaite initiale. La bande et les feuilles dressées sont encastrées en bas et reçoivent une courbure quadratique de +0,4 mm en tête. La feuille couchée repose sur un appui bilatéral simple sur le pourtour et reçoit un défaut sinusoïdal de +0,4 mm au centre. Les feuilles mesurent 400 × 400 × 3 mm.
+
+| Pièce et pose | Déplacement maximal en charge aux trois niveaux (mm) | Pic hors plan signé au dernier niveau (mm) | Écart vectoriel entre les deux derniers niveaux (mm) |
+|---|---:|---:|---:|
+| Bande pleine dressée | 0,001451 / 0,001453 / 0,001454 | +0,001454 | 0,00000135 |
+| Feuille à col de 2 mm, dressée | 6,839 / 6,915 / 6,977 | +0,004701 | 0,06243 |
+| Feuille à col de 12 mm, dressée | 0,06020 / 0,06105 / 0,06145 | +0,004747 | 0,000396 |
+| Feuille à col de 2 mm, couchée | 4,379 / 4,478 / 4,513 | −4,513 | 0,03513 |
+
+À pleine charge, le contrôle compare le vecteur déplacement et sa composante normale aux mêmes positions sur le métal (trois points par sous-triangle de la coque S6). Il contrôle aussi les pics nodaux. Pour chaque grandeur, l’écart doit rester inférieur ou égal au plus grand de 0,02 mm et de 5 % du pic correspondant sur le maillage fin. Après retrait du poids, le seuil est absolu, à 0,02 mm. Les quatre cas respectent ces critères entre les deux derniers niveaux. Pour les quatre, les réactions équilibrent les charges aux deux états sur chaque maillage et le déplacement résiduel au dernier niveau est inférieur à 0,000001 mm.
+
+Dans l’application native, ouvrir **Mécanique → Cycle de charge-décharge** après une étude statique de convergence satisfaisante. En ligne de commande, utiliser `acier-corten mechanical-stability --run DOSSIER_ETUDE_STATIQUE --out NOUVEAU_DOSSIER --imperfection-mm 0.4`. Pour une feuille verticale, `--shape mode_1` utilise le premier mode du maillage initial, normalisé puis interpolé aux mêmes positions sur les maillages suivants. Deux cycles supplémentaires sur la feuille dressée à col de 2 mm testent cette forme avec les amplitudes −0,4 et +0,4 mm. Les deux convergent. Inverser le défaut inverse le pic hors plan (−0,00556 et +0,00556 mm) et donne dans les deux cas un déplacement maximal de 6,977 mm à la pointe de la feuille.
+
+La vérification porte sur les déplacements à pleine charge et à charge nulle. L’évolution entre ces deux états, la convergence des contraintes et la déformation plastique demandent des vérifications distinctes. Le retour numérique vers la forme initiale est celui du modèle élastique. [Déplacements, réactions, critères et empreintes des trois maillages par cas](cycle-multimaillage.json)
 
 ## Résultats IA et performances
 

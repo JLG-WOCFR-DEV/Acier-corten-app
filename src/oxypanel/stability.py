@@ -26,25 +26,27 @@ def study(
     folder = Path(folder)
     if shape not in ("global_quadratic_bow", "mode_1"):
         raise InputError("Forme du défaut inconnue.")
-    if not math.isfinite(imperfection_mm) or imperfection_mm == 0:
+    if type(imperfection_mm) not in (int, float) or not math.isfinite(imperfection_mm) or imperfection_mm == 0:
         raise InputError("Un défaut initial signé non nul en mm est requis.")
     if (folder / "study.json").is_file():
         if not modes_only:
-            raise InputError("Une étude multi-maillage accepte uniquement les modes de flambement.")
+            return _refined_cycle(folder, Path(destination), imperfection_mm, shape, on_level)
         return _refined_modes(folder, Path(destination), imperfection_mm, include_shapes, on_level)
     return _single_mesh(
         folder, destination, imperfection_mm, shape, modes_only, include_shapes, verified_json(folder, "run.json")
     )
 
 
-def _single_mesh(folder, destination, imperfection_mm, shape, modes_only, include_shapes, run):
+def _single_mesh(
+    folder, destination, imperfection_mm, shape, modes_only, include_shapes, run, *, cycle_fields=False, reference=None
+):
     case = MechanicalCase.from_dict(run["case"])
     vertical = case.support == "clamped_bottom" and list(case.loads.gravity_m_s2) == [0, -9.80665, 0]
     horizontal = case.support == "simply_supported_perimeter" and list(case.loads.gravity_m_s2) == [0, 0, -9.80665]
     if (
         run["execution_status"] != "completed"
         or run["numerical_status"] != "satisfactory"
-        or (modes_only and case.loads.application == "repeated")
+        or ((modes_only or cycle_fields) and case.loads.application == "repeated")
         or case.loads.pressure_MPa != 0
         or not (vertical or horizontal)
         or (horizontal and (modes_only or shape == "mode_1"))
@@ -59,9 +61,11 @@ def _single_mesh(folder, destination, imperfection_mm, shape, modes_only, includ
     template = (modes / "panel.inp").read_text()
     model, static = template.split("*STEP\n*STATIC\n")
     forces = static.split("*NODE PRINT", 1)[0]
-    if vertical:
+    if vertical and (not cycle_fields or (shape == "mode_1" and reference is None)):
         (modes / "panel.inp").write_text(model + "*STEP\n*BUCKLE\n4\n" + forces + "*NODE FILE\nU\n*END STEP\n")
         calculation = execute(modes, "calculix", case.resources)
+    elif vertical:
+        calculation = {"execution_status": "not_requested"}
     else:
         calculation = {"execution_status": "not_applicable"}
         shape = "simply_supported_sinusoidal_bow"
@@ -96,11 +100,11 @@ def _single_mesh(folder, destination, imperfection_mm, shape, modes_only, includ
         else:
             report["buckling_status"] = "indeterminate"
 
-    field = {}
+    modal_field = {}
     shapes = [] if include_shapes else None
     if report["factors"]:
         try:
-            field, report["mode_peaks"] = _modal_field(modes, report["factors"], shapes)
+            modal_field, report["mode_peaks"] = _modal_field(modes, report["factors"], shapes)
         except (ValueError, OSError, KeyError, IndexError):
             report["buckling_status"] = "indeterminate"
     if modes_only:
@@ -113,7 +117,16 @@ def _single_mesh(folder, destination, imperfection_mm, shape, modes_only, includ
         if include_shapes and report["buckling_status"] == "completed":
             report["display"] = _display_mesh(mesh, shapes)
         return report
-    if shape == "mode_1" and not field:
+    if reference is not None:
+        nominal = json.loads((modes / "calculix-nodes.json").read_text())
+        tags = list(nominal)
+        import numpy as np
+
+        sampled = reference.at(np.array([nominal[tag][:2] for tag in tags]))
+        if sampled is None:
+            raise InputError("Le maillage ne couvre pas le défaut modal de référence.")
+        modal_field = dict(zip(map(int, tags), sampled[:, 0], strict=True))
+    if shape == "mode_1" and not modal_field:
         write_json(out / "study.json", report)
         return report
     cycle = out / "decharge"
@@ -126,7 +139,7 @@ def _single_mesh(folder, destination, imperfection_mm, shape, modes_only, includ
         if horizontal:
             bow = math.sin(math.pi * float(x) / case.width_mm) * math.sin(math.pi * float(y) / case.height_mm)
         else:
-            bow = field[int(tag)] if shape == "mode_1" else (float(y) / case.height_mm) ** 2
+            bow = modal_field[int(tag)] if shape == "mode_1" else (float(y) / case.height_mm) ** 2
         offset = imperfection_mm * bow
         coords[int(tag)] = f"{tag}, {x}, {y}, {float(z) + offset:.14g}"
     # A smooth bow preserves the bottom position and slope. Dead loads use the nominal metal mass.
@@ -137,6 +150,9 @@ def _single_mesh(folder, destination, imperfection_mm, shape, modes_only, includ
         imperfect + step + forces + output + step + f"*CLOAD,OP=NEW\n{min(coords)},1,0.\n" + output
     )
     calculation = execute(cycle, "calculix", case.resources)
+    if cycle_fields and shape == "mode_1" and reference is None and calculation["execution_status"] == "completed":
+        if report["solver_image_id"] != calculation.get("image_id"):
+            raise InputError("Image CalculiX différente entre le défaut modal et le cycle.")
     report["solver_image_id"] = calculation.get("image_id")
     report["unload_status"] = calculation["execution_status"]
     if calculation["execution_status"] == "completed":
@@ -159,7 +175,7 @@ def _single_mesh(folder, destination, imperfection_mm, shape, modes_only, includ
                     "peak_normal_mm": field[normal][2],
                     "peak_normal_position_mm": nodes[normal],
                 }
-                if stamp in reactions:
+                if set(reactions) == {1.0, 2.0}:
                     scale = 1 if stamp == 1.0 else 0
                     residual = [
                         sum(r[i] for r in reactions[stamp].values())
@@ -190,6 +206,16 @@ def _single_mesh(folder, destination, imperfection_mm, shape, modes_only, includ
         if p.is_file()
     }
     write_json(out / "study.json", report)
+    if cycle_fields and report["numerical_status"] == "force_balance_checked":
+        vectors = {node: displacements[1.0][node] + displacements[2.0][node] for node in nodes}
+        surface = _display_mesh(mesh, [vectors])
+        surface["values"] = surface.pop("normal_modes")[0]
+        report["surface"] = surface
+        if shape == "mode_1" and reference is None:
+            from .modal_convergence import SurfaceSampler
+
+            ref = _display_mesh(mesh, [modal_field])
+            report["reference"] = SurfaceSampler(ref, [[v] for v in ref["normal_modes"][0]])
     return report
 
 
@@ -289,9 +315,8 @@ def _display_mesh(mesh, shapes):
     }
 
 
-def _refined_modes(folder, destination, amplitude, include_shapes, on_level):
+def _verified_levels(folder, on_level):
     from .mechanical_case import case_identity
-    from .modal_convergence import FACTOR_TOLERANCE, MIN_MAC, compare_levels
 
     source = verified_json(folder, "study.json")
     entries = source["runs"]
@@ -302,19 +327,7 @@ def _refined_modes(folder, destination, amplitude, include_shapes, on_level):
         or not source.get("physical_sha256")
     ):
         raise InputError("Une étude statique satisfaisante à trois ou quatre niveaux est requise.")
-    destination.mkdir(exist_ok=False)
-    levels = []
-    summary = {
-        "qualification": "experimental",
-        "source_study_sha256": file_digest(folder / "study.json"),
-        "convergence": "not_evaluated",
-        "factor_tolerance": FACTOR_TOLERANCE,
-        "minimum_mac": MIN_MAC,
-        "levels": levels,
-        "buckling_status": "indeterminate",
-        "factors": [],
-    }
-    previous = None
+    previous_size = None
     for level, entry in enumerate(entries, 1):
         name = f"level-{level}"
         path = folder / name
@@ -328,11 +341,32 @@ def _refined_modes(folder, destination, amplitude, include_shapes, on_level):
             or (source["case"].get("source_sha256") and run.get("source_sha256") != source["case"]["source_sha256"])
             or run.get("input_sha256") != entry["input_sha256"]
             or size != entry["mesh_size_mm"]
-            or (levels and size >= levels[-1]["size_mm"])
+            or (previous_size is not None and size >= previous_size)
         ):
             raise InputError("Niveaux de maillage incompatibles.")
         if on_level:
             on_level(level, len(entries))
+        previous_size = size
+        yield level, name, path, run, size
+
+
+def _refined_modes(folder, destination, amplitude, include_shapes, on_level):
+    from .modal_convergence import FACTOR_TOLERANCE, MIN_MAC, compare_levels
+
+    destination.mkdir(exist_ok=False)
+    levels = []
+    summary = {
+        "qualification": "experimental",
+        "source_study_sha256": file_digest(folder / "study.json"),
+        "convergence": "not_evaluated",
+        "factor_tolerance": FACTOR_TOLERANCE,
+        "minimum_mac": MIN_MAC,
+        "levels": levels,
+        "buckling_status": "indeterminate",
+        "factors": [],
+    }
+    previous = None
+    for level, name, path, run, size in _verified_levels(folder, on_level):
         current = _single_mesh(path, destination / name, amplitude, "global_quadratic_bow", True, True, run)
         if current["buckling_status"] != "completed":
             summary.update(buckling_status=current["buckling_status"], failed_level=level)
@@ -368,8 +402,84 @@ def _refined_modes(folder, destination, amplitude, include_shapes, on_level):
     return summary
 
 
+def _refined_cycle(folder, destination, amplitude, shape, on_level):
+    from .cycle_convergence import ABSOLUTE_MM, RELATIVE, compare_phases
+
+    destination.mkdir(exist_ok=False)
+    levels = []
+    summary = dict(
+        qualification="experimental",
+        permanent_set="not_computed",
+        material_law="linear_elastic",
+        source_study_sha256=file_digest(folder / "study.json"),
+        imperfection_mm=amplitude,
+        absolute_tolerance_mm=ABSOLUTE_MM,
+        relative_tolerance=RELATIVE,
+        levels=levels,
+        unload_status="indeterminate",
+        convergence="not_evaluated",
+        numerical_status="indeterminate",
+    )
+    reference = previous = None
+    for level, name, path, run, size in _verified_levels(folder, on_level):
+        current = _single_mesh(
+            path, destination / name, amplitude, shape, False, False, run, cycle_fields=True, reference=reference
+        )
+        summary["imperfection_shape"] = current["imperfection_shape"]
+        if current["numerical_status"] != "force_balance_checked":
+            status = current["unload_status"]
+            if status == "not_evaluated":
+                status = current["buckling_status"]
+            summary.update(
+                failed_level=level,
+                unload_status=status if status in ("timed_out", "failed", "cancelled") else "indeterminate",
+            )
+            break
+        surface = current.pop("surface")
+        if "reference" in current:
+            reference = current.pop("reference")
+            summary["imperfection_reference_mesh_sha256"] = current["source_mesh_sha256"]
+        count = len(surface["triangles"]) // 4
+        image = current["solver_image_id"]
+        if not image or (levels and (count <= levels[-1]["triangles"] or image != summary["solver_image_id"])):
+            raise InputError("Maillage non raffiné ou image CalculiX incompatible entre niveaux.")
+        row = dict(
+            size_mm=size,
+            local_size_mm=run["case"]["mesh"].get("local_size_mm"),
+            triangles=count,
+            study_sha256=file_digest(destination / name / "study.json"),
+            source_mesh_sha256=current["source_mesh_sha256"],
+            phases=current["phases"],
+        )
+        if previous is not None:
+            row["comparisons"] = compare_phases(previous, surface, levels[-1]["phases"], row["phases"])
+        levels.append(row)
+        summary["solver_image_id"] = image
+        previous = surface
+    else:
+        last = levels[-1]["comparisons"]
+        passed = last is not None and all(check["passed"] for check in last.values())
+        summary.update(
+            unload_status="completed",
+            numerical_status="force_balance_checked",
+            convergence="converged" if passed else "not_converged",
+        )
+    write_json(destination / "study.json", summary)
+    return summary
+
+
 def project_modes(path, panel, run_id, *, on_level=None):
-    """Read an immutable, verified result and run the modal solve outside the project."""
+    return _project_study(
+        path, panel, run_id, modes_only=True, amplitude=0.4, shape="global_quadratic_bow", on_level=on_level
+    )
+
+
+def project_cycle(path, panel, run_id, amplitude, shape, *, on_level=None):
+    return _project_study(path, panel, run_id, modes_only=False, amplitude=amplitude, shape=shape, on_level=on_level)
+
+
+def _project_study(path, panel, run_id, *, modes_only, amplitude, shape, on_level):
+    """Read an immutable, verified result and run the follow-up solve outside the project."""
     from . import projects
 
     root, project = projects.load(path)
@@ -394,11 +504,33 @@ def project_modes(path, panel, run_id, *, on_level=None):
     if data["execution_status"] != "completed" or data["numerical_status"] != "satisfactory":
         raise InputError("Un calcul terminé et numériquement satisfaisant est requis.")
     folder = projects.local_file(root, record["directory"]) / "result"
-    with TemporaryDirectory(prefix="oxy-flambement-") as temp:
-        # The CLI amplitude only applies to the separate nonlinear cycle, skipped here.
-        report = study(folder, Path(temp) / "modes", 0.4, modes_only=True, include_shapes=True, on_level=on_level)
+    if not modes_only and not record["study"]:
+        raise InputError("Activez l’étude de convergence statique pour comparer plusieurs maillages.")
+    with TemporaryDirectory(prefix="oxy-stabilite-") as temp:
+        report = study(
+            folder,
+            Path(temp) / "result",
+            amplitude,
+            shape,
+            modes_only=modes_only,
+            include_shapes=modes_only,
+            on_level=on_level,
+        )
     if not current(projects.load(root)[1]):
         raise InputError("Le panneau ou sa configuration a changé pendant le calcul.")
+    if not modes_only:
+        if report["unload_status"] != "completed":
+            reason = {
+                "indeterminate": "Déplacements ou bilan des réactions incomplets.",
+                "cancelled": "Cycle annulé.",
+                "timed_out": "Délai du solveur dépassé.",
+            }
+            return {
+                "status": "unavailable",
+                "reason": f"Maillage {report['failed_level']} · "
+                + reason.get(report["unload_status"], "Échec de CalculiX."),
+            }
+        return {"status": "completed", "panel": panel, "run_id": run_id, "revision_id": record["revision"], **report}
     if report["buckling_status"] != "completed":
         reasons = {
             "cancelled": "Étude annulée.",

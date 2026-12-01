@@ -6,6 +6,7 @@ import { cuttingReviewSelection } from '../cuttingReviewSelection';
 import { UNSAVED_MESSAGE } from '../sessionState';
 import { GeometryParameters } from '../views/GeometryView';
 import { MechanicsParameters } from '../views/MechanicsView';
+import CycleResults, { eligibleCycle, supportedCycle } from '../views/CycleResults';
 import { compressiveWeight, eligibleStabilityRun, StabilityResults } from '../views/StabilityResults';
 import { ResultsParameters } from '../views/ResultsView';
 import type { Workbench } from './workbench';
@@ -67,6 +68,7 @@ export function ParametersPanel({
     nested,
   } = workbench;
   const { settings, mechanics, sceneRun, panelRuns, summary, latest, results, chosen, usable, exportState } = model;
+  const cycleRun = mode === 'results' ? sceneRun : panelRuns.find(eligibleCycle);
   const stabilityRun = mode === 'results' ? sceneRun : panelRuns.find(eligibleStabilityRun);
   const motif = model.catalogueSource;
   const hash = model.selected?.geometry_sha256;
@@ -209,6 +211,21 @@ export function ParametersPanel({
                 setMode('results');
               }
             }}
+            busy={busy || calculating}
+            perform={perform}
+          />
+        )}
+      {native &&
+        !unsaved &&
+        !unconfirmedProject &&
+        (mode === 'mechanics'
+          ? supportedCycle(mechanics)
+          : mode === 'results' && supportedCycle(sceneRun?.data?.case)) && (
+          <CycleResults
+            key={JSON.stringify([data.path, panel, cycleRun?.id, data.project.active_revision, !!cycleRun?.current])}
+            path={data.path}
+            panel={panel}
+            run={cycleRun}
             busy={busy || calculating}
             perform={perform}
           />

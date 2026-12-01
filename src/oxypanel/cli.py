@@ -206,7 +206,7 @@ def main(argv=None):
         mechanical.add_argument('--solver', choices=('aster','calculix'), required=True)
         mechanical.add_argument('--out', required=True)
     advanced = sub.add_parser("mechanical-stability", help="Modes de flambement et cycle élastique de poids propre")
-    advanced.add_argument("--run", required=True, help="Calcul linéaire vérifié ou étude de convergence statique avec --modes-only")
+    advanced.add_argument("--run", required=True, help="Calcul linéaire vérifié ou étude de convergence statique")
     advanced.add_argument("--out", required=True)
     advanced.add_argument("--imperfection-mm", required=True, type=float)
     advanced.add_argument("--shape", choices=("global_quadratic_bow","mode_1"), default="global_quadratic_bow")
@@ -286,6 +286,8 @@ def main(argv=None):
             print(json.dumps(result,ensure_ascii=False,indent=2))
             if args.modes_only:
                 return 0 if result["buckling_status"] == "completed" else 3
+            if "levels" in result:
+                return 0 if result["convergence"] == "converged" else 4
             return 0 if result["buckling_status"] in ("completed","not_applicable") and result["numerical_status"]=="force_balance_checked" else 4
         elif args.command == 'mechanical-compare':
             from .mechanical_study import compare_studies

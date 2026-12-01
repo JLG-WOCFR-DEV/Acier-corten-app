@@ -192,6 +192,7 @@ const operations: Record<string, string> = {
   calculate: 'Calcul en cours…',
   doctor: 'Vérification de la machine…',
   open_project: 'Ouverture du projet…',
+  stability_cycle: 'Calcul du cycle de charge-décharge…',
   stability_modes: 'Calcul des modes de flambement…',
   view_3d: 'Préparation de la vue…',
   preview_correction: 'Préparation de l’aperçu…',
