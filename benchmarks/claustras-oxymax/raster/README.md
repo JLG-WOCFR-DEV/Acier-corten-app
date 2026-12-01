@@ -1,7 +1,7 @@
 # Images ChatGPT à mettre en conformité laser
 
 Déposez ici les PNG créés dans ChatGPT (un fichier par essai, nommé d'après le brief : `feuillage-1.png`, `bambou-2.png`…).
-Ces images ne sont pas versionnées par défaut ; ne commitez que celles que vous voulez garder comme référence.
+Les sous-dossiers d’essais restent locaux (`.gitignore` de ce dossier) : seuls les rapports, comparaisons et prompts cités ci-dessous sont versionnés, ajoutés avec `git add -f`. Les PNG d’origine ne le sont pas.
 
 ## Prompt à donner à ChatGPT
 

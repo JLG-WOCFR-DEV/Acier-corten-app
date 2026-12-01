@@ -1,0 +1,3 @@
+# Runs of the raster bench are local by default (PNG inputs, fields, HTML reports: tens of MB).
+# Only the evidence the README cites is versioned, added with `git add -f`.
+/*/
