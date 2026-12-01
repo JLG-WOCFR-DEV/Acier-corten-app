@@ -117,7 +117,7 @@ def test_radius_preserves_neck_width_and_scales_added_metal(radius, monkeypatch)
     assert shaped.intersection(LineString([(22, 198), (22, 202)])).length == pytest.approx(2)
 
 
-@pytest.mark.parametrize("width", [1.75, 2.25, 2.5, 3.0])
+@pytest.mark.parametrize("width", [1.75, 2.25, 2.5, 3.0, 3.5])
 def test_width_adjustment_translates_fillets_without_changing_radius(width, monkeypatch):
     folder = Path(__file__).resolve().parents[1] / "scripts"
     monkeypatch.syspath_prepend(str(folder))

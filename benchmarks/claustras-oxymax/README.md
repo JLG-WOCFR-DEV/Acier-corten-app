@@ -392,6 +392,21 @@ Le pic de déformation plastique se trouve au raccord, dans un élément centré
 
 Pour reproduire, suivre les commandes de la section précédente avec `conge-lisse-col-250-vent-600-pa.json` comme bilan de référence et ajouter `--neck-width 3` à la commande `prepare`.
 
+### Col de 3,5 mm sous un vent de 600 Pa
+
+Les deux maillages détectent une plastification au raccord. Du col de 3 mm à celui de 3,5 mm, le pic plastique diminue de 57,0 %. Le calcul conserve le congé lissé de 0,75 mm, l’encastrement inférieur et la loi élastique parfaitement plastique à 355 MPa. Le poids propre et la pression sont appliqués puis retirés ensemble.
+
+| Grandeur au niveau 4, 27 614 triangles | Col de 3 mm | Col de 3,5 mm |
+|---|---:|---:|
+| Flèche normale maximale sous charge | 13,541 mm | 12,763 mm |
+| Flèche normale maximale après décharge | 0,001862 mm | 0,000242 mm |
+| Déformation plastique équivalente maximale après décharge | 0,10054 % | 0,04323 % |
+| Pic de contrainte de von Mises au raccord après décharge | 147,06 MPa | 71,65 MPa |
+
+Le pic plastique se trouve dans un élément centré à x = 20,55 mm et y = 198,23 mm. Il passe de 0,04234 % à 0,04323 % entre les maillages de 13 484 et 27 614 triangles, soit un écart de 2,06 % rapporté au maillage fin. L’écart maximal sur les grandeurs suivies atteint 2,20 %, sous le critère de 5 %. Les deux cycles atteignent 600 Pa et la décharge complète. [Résultats et empreintes des calculs](conge-lisse-col-350-vent-600-pa.json)
+
+Pour reproduire, reprendre la procédure du col de 2,5 mm avec `conge-lisse-col-300-vent-600-pa.json` comme bilan de référence et `--neck-width 3.5` à la commande `prepare`.
+
 ## Résultats IA et performances
 
 - **IA paramétrique.** Cinq briefs pilotes et deux briefs inédits ont été joués trois fois chacun sur un modèle local Qwen de 4 milliards de paramètres, exécuté sur CPU. Les 21 tirages ont chacun produit au moins un DXF relu dans la cible de 30 % ± 5 points. Sur les 63 propositions et corrections, 63 DXF passent la relecture géométrique, 55 respectent la cible et les 63 présentent une alerte d’ajour. La relecture avec la version corrigée retrouve l’alerte d’ajour sur les 63 dessins et une alerte de densité de coupe sur huit. À la cible demandée, environ 70 % du panneau est ouvert, au-dessus du repère provisoire de 50 %. L’ajustement de l’occultation est effectué par le moteur. La qualité visuelle, la conformité atelier et le gain de temps par rapport à un opérateur restent à mesurer. [Tirages, SVG, empreintes DXF et constats](essais-ia.json) · [Relecture finale des 63 dessins](relecture-ia.json)

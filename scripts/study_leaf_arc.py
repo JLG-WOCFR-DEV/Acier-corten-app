@@ -60,8 +60,8 @@ def adjust_radius(nodes, radius):
 
 def shift_neck_width(xy, neck_width):
     """Move the two banks symmetrically, including the tangent fillets."""
-    if not 1.75 <= neck_width <= 3.0:
-        raise ValueError("Le banc de sensibilité couvre les largeurs de col de 1,75 à 3 mm.")
+    if not 1.75 <= neck_width <= 3.5:
+        raise ValueError("Le banc de sensibilité couvre les largeurs de col de 1,75 à 3,5 mm.")
     result = xy.copy()
     x = xy[:, 0]
     offset = xy[:, 1] - 200
@@ -153,6 +153,6 @@ if __name__ == "__main__":
     parser.add_argument("segments", type=int, choices=(24, 48))
     parser.add_argument("--level", type=int, choices=(3, 4), default=4)
     parser.add_argument("--radius", type=float, default=1.0, help="Rayon du congé en mm (0,75 à 1,25).")
-    parser.add_argument("--neck-width", type=float, default=2.0, help="Largeur du col en mm (1,75 à 3).")
+    parser.add_argument("--neck-width", type=float, default=2.0, help="Largeur du col en mm (1,75 à 3,5).")
     args = parser.parse_args()
     study(args.baseline, args.case_path, args.destination, args.segments, args.level, args.radius, args.neck_width)
