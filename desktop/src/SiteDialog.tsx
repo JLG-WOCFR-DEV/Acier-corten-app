@@ -14,6 +14,7 @@ import {
   SITE_SUPPORTS,
   siteIssue,
   withHorizontalStiffeners,
+  withStiffenerSection,
   withSupports,
   siteOf,
   type Site,
@@ -82,10 +83,8 @@ function StiffenerFields({ site, setSite }: { site: Site; setSite: (site: Site) 
               value={section.shape}
               onChange={(e) =>
                 setSite(
-                  withHorizontalStiffeners(
+                  withStiffenerSection(
                     site,
-                    stiffeners.count,
-                    stiffeners.profile,
                     e.target.value === 'tube'
                       ? { shape: 'tube', depth_mm: section.depth_mm, breadth_mm: section.breadth_mm, wall_mm: 3 }
                       : { shape: 'flat', depth_mm: section.depth_mm, breadth_mm: section.breadth_mm },
@@ -107,7 +106,7 @@ function StiffenerFields({ site, setSite }: { site: Site; setSite: (site: Site) 
                 value={Number.isFinite(sizes[key]) ? sizes[key] : ''}
                 onChange={(e) =>
                   setSite(
-                    withHorizontalStiffeners(site, stiffeners.count, stiffeners.profile, {
+                    withStiffenerSection(site, {
                       ...section,
                       [key]: e.target.value === '' ? Number.NaN : e.target.valueAsNumber,
                     } as StiffenerSection),

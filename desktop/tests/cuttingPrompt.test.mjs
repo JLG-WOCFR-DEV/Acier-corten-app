@@ -107,6 +107,19 @@ test('applyWorkshopProfileToSpec populates numeric thresholds, process, supplier
   assert.equal(spec.border_mm, 25);
   assert.equal(spec.tolerance_mm, 0.1);
   assert.equal(spec.process, 'plasma');
-  assert.equal(spec.stock_reference, undefined);
+  assert.equal(Object.hasOwn(spec, "stock_reference"), false);
   assert.deepEqual(applied, ['atelier', 'ponts', 'ouvertures', 'bordures', 'tolérance', 'procédé', 'matière']);
+});
+
+test('a resized mask brief clears stock and remains valid on the worker wire', async () => {
+  const { withoutStockReference } = await import('../src/cuttingPrompt.ts');
+  const { decodeWorkerPayload } = await import('../src/services/workerContracts.ts');
+  const { Effect } = await import('effect');
+  const selected = { ...initialCuttingSpec(), stock_reference: 'C3' };
+  const spec = { ...withoutStockReference(selected), width_mm: 400, height_mm: 400 };
+  const request = { operation: 'new_project', path: '/test/project', source: '/test/mask.png',
+    image_brief: { spec, description: 'Motif', prompt: 'Masque', target: 40, tolerance: 5, local_attachments: true } };
+  await Effect.runPromise(decodeWorkerPayload(request));
+  assert.equal(Object.hasOwn(spec, 'stock_reference'), false);
+  assert.equal(selected.stock_reference, 'C3');
 });

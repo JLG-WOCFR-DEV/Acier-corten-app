@@ -32,6 +32,11 @@ export type CuttingSpec = {
   stock_reference?: string;
   protected_zones?: [number, number, number, number][];
 };
+export function withoutStockReference(spec: CuttingSpec): CuttingSpec {
+  const { stock_reference: _removed, ...rest } = spec;
+  return rest;
+}
+
 export type ImageMaskImport = {
   spec: CuttingSpec;
   local_attachments?: boolean;
@@ -99,7 +104,7 @@ export function applyWorkshopProfileToSpec(
   const applied: string[] = [];
   const supplier = profile.name?.trim();
   if (supplier) {
-    if (supplierKey(supplier) !== supplierKey(next.supplier)) next.stock_reference = undefined;
+    if (supplierKey(supplier) !== supplierKey(next.supplier)) delete next.stock_reference;
     next.supplier = supplier.slice(0, 120);
     applied.push('atelier');
   }
@@ -138,14 +143,14 @@ export function applyWorkshopProfileToSpec(
           ? proc.process
           : null;
     if (mapped) {
-      if (mapped !== next.process) next.stock_reference = undefined;
+      if (mapped !== next.process) delete next.stock_reference;
       next.process = mapped;
       applied.push('procédé');
     }
   }
   const mat = profile.rules?.material?.value?.trim();
   if (mat) {
-    if (mat.slice(0, 120) !== next.material) next.stock_reference = undefined;
+    if (mat.slice(0, 120) !== next.material) delete next.stock_reference;
     next.material = mat.slice(0, 120);
     applied.push('matière');
   }

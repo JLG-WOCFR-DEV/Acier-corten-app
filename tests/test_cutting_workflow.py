@@ -202,7 +202,7 @@ def test_local_attachments_preserve_the_raw_vector_and_white_slots(tmp_path):
     repair = workflow.load_project_brief(root)["image_mask"]["repair"]
     assert repair["status"] == "applied" and repair["bridges_added"] >= 1
     assert repair["changed_area_percent"] > 0 and repair["max_deviation_mm"] > 0
-    assert describe_repair(repair).startswith("Raccords locaux appliqués : cadre complété, ")
+    assert describe_repair(repair).startswith("Raccords locaux appliqués : cadre déjà présent, ")
 
     image.save(source)
     low_resolution = tmp_path / "photo"

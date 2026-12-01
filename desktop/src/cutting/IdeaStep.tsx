@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { StepProps } from './steps';
-import type { CuttingSpec } from '../cuttingPrompt';
+import { withoutStockReference, type CuttingSpec } from '../cuttingPrompt';
 import type { WorkshopProfile } from '../workshopForm';
 import PanelFormatSelect from '../workbench/PanelFormatSelect';
 import ProtectedZoneDrawing from '../ProtectedZoneDrawing';
@@ -42,10 +42,9 @@ export default function IdeaStep({
 }: Props) {
   function editSpec(key: keyof CuttingSpec, value: string | number) {
     setSpec((s) => ({
-      ...s,
       ...(['material', 'supplier', 'width_mm', 'height_mm', 'thickness_mm', 'process'].includes(key)
-        ? { stock_reference: undefined }
-        : {}),
+        ? withoutStockReference(s)
+        : s),
       [key]: value,
     }));
   }
@@ -84,7 +83,7 @@ export default function IdeaStep({
           widthMm={spec.width_mm}
           heightMm={spec.height_mm}
           onChange={([width, height]) => {
-            setSpec((current) => ({ ...current, width_mm: width, height_mm: height, stock_reference: undefined }));
+            setSpec((current) => ({ ...withoutStockReference(current), width_mm: width, height_mm: height }));
           }}
         />
         <div className="cutting-fields">{fields.slice(0, 3).map(dimension)}</div>
@@ -185,7 +184,7 @@ export default function IdeaStep({
                 onChange={(e) => {
                   const row = profile.stock?.find((entry) => entry.reference === e.target.value);
                   if (!row) {
-                    setSpec({ ...spec, stock_reference: undefined });
+                    setSpec(withoutStockReference(spec));
                     return;
                   }
                   if (row?.thickness_mm && row.process !== 'jet_eau') {

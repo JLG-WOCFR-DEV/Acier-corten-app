@@ -187,3 +187,14 @@ def test_provisional_density_preserves_every_opening():
     assert report["changed_area_percent"] == 0
     assert check["geometry_status"] == "review_required"
     assert conformance._regular_openings(shape, before, SPEC, None) is None
+
+
+def test_local_repairs_count_the_new_frame_even_when_no_attachment_changes():
+    panel = box(0, 0, 400, 400)
+    thin_frame = panel.difference(box(5, 5, 395, 395))
+    repaired, _, _, report = conformance.local_attachments(thin_frame, SPEC)
+    added = repaired.difference(thin_frame).area
+    assert report["frame_added_mm2"] == pytest.approx(added)
+    assert added == pytest.approx(390**2 - 360**2)
+    assert report["changed_area_percent"] == 0
+    assert "cadre complété" in conformance.describe_repair(conformance.repair_summary(report))

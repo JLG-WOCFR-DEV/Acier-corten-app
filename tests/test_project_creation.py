@@ -306,5 +306,5 @@ def test_a_repaired_mask_import_tells_what_the_repair_changed(tmp_path):
                 local_attachments=True)
     done, _ = call(dict(operation="new_project", path=str(tmp_path / "projet"), source=str(source), image_brief=mask))
     assert done.returncode == 0, done.stdout
-    assert "Raccords locaux appliqués : cadre complété, 1 pont ajouté" in done.stdout
+    assert "Raccords locaux appliqués : cadre déjà présent, 1 pont ajouté" in done.stdout
 

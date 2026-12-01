@@ -147,3 +147,15 @@ test('horizontal stiffeners are bounded, stripped on ground stakes, and validate
     assert.throws(() => decode(wrong));
   }
 });
+
+test('editing a section updates its suggested designation and preserves a workshop reference', async () => {
+  const { withHorizontalStiffeners, withStiffenerSection, STIFFENER_PRESETS } = await import('../src/siteForm.ts');
+  const flat = STIFFENER_PRESETS[4];
+  const initial = withHorizontalStiffeners(site(), 1, flat.profile, flat.section);
+  const resized = withStiffenerSection(initial, { ...flat.section, depth_mm: 52 });
+  assert.equal(resized.horizontal_stiffeners.profile, 'Plat 52 × 5 mm sur chant');
+  const tube = { shape: 'tube', depth_mm: 52, breadth_mm: 28, wall_mm: 2.5 };
+  assert.equal(withStiffenerSection(resized, tube).horizontal_stiffeners.profile, 'Tube 52 × 28 × 2,5 mm');
+  const named = withHorizontalStiffeners(resized, 1, 'Référence atelier 17');
+  assert.equal(withStiffenerSection(named, tube).horizontal_stiffeners.profile, 'Référence atelier 17');
+});

@@ -141,6 +141,25 @@ export function withHorizontalStiffeners(
   };
 }
 
+function sectionDesignation(section: StiffenerSection): string {
+  const preset = STIFFENER_PRESETS[stiffenerPresetIndex(section)];
+  if (preset) return preset.profile;
+  const tube = section.shape === 'tube';
+  const sizes = [section.depth_mm, section.breadth_mm, ...(tube ? [section.wall_mm] : [])];
+  const dimensions = sizes.map((n) => (Number.isFinite(n) ? String(n).replace('.', ',') : '…')).join(' × ');
+  return tube ? `Tube ${dimensions} mm` : `Plat ${dimensions} mm sur chant`;
+}
+
+/** Keep an operator's reference while updating the suggested name as dimensions change. */
+export function withStiffenerSection(site: Site, section: StiffenerSection): Site {
+  const stiffener = site.horizontal_stiffeners!;
+  const automatic =
+    STIFFENER_PRESETS.some((item) => item.profile === stiffener.profile) ||
+    (stiffener.section && stiffener.profile === sectionDesignation(stiffener.section));
+  const profile = automatic ? sectionDesignation(section) : stiffener.profile;
+  return withHorizontalStiffeners(site, stiffener.count, profile, section);
+}
+
 export const siteOf = (project: { site?: Site | null } | null | undefined): Site =>
   project?.site
     ? {

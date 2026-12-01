@@ -488,6 +488,7 @@ def local_attachments(raw, spec, workshop=None):
     report = dict(before_codes=_codes(check_svg(_write(raw, spec), spec, workshop)), rounds=[],
                   accepted=not codes, remaining_codes=codes, bridges_added=links,
                   islands_removed=removed, stems_widened=len(patches),
+                  frame_added_mm2=round(frame.difference(raw).area, 2),
                   changed_area_percent=round(100 * shape.symmetric_difference(baseline).area / max(baseline.area, 1e-9), 2),
                   max_deviation_mm=round(shape.boundary.hausdorff_distance(baseline.boundary), 2))
     return shape, svg, check, report
@@ -497,7 +498,7 @@ def repair_summary(report):
     """What a repair changed, short enough to keep in the brief and to tell the user."""
     if report.get("photo_review_required"):
         return {"status": "photo_review_required", "before_codes": report.get("before_codes", [])}
-    keys = ("before_codes", "remaining_codes", "bridges_added", "islands_removed", "stems_widened",
+    keys = ("frame_added_mm2", "before_codes", "remaining_codes", "bridges_added", "islands_removed", "stems_widened",
             "changed_area_percent", "max_deviation_mm")
     return {"status": "applied", **{key: report[key] for key in keys if key in report}}
 
@@ -515,7 +516,11 @@ def describe_repair(summary):
     changed = f"{summary.get('changed_area_percent', 0):g}".replace(".", ",")
     deviation = f"{summary.get('max_deviation_mm', 0):g}".replace(".", ",")
     remaining = summary.get("remaining_codes") or []
-    return (f"Raccords locaux appliqués : cadre complété, {', '.join(parts)} ; {changed} % du métal modifié, "
+    frame_area = summary.get("frame_added_mm2")
+    frame_label = "cadre pris en compte"
+    if frame_area is not None:
+        frame_label = (f"cadre complété (+{frame_area:g} mm²)".replace(".", ",") if frame_area else "cadre déjà présent")
+    return (f"Raccords locaux appliqués : {frame_label}, {', '.join(parts)} ; {changed} % du métal modifié après prise en compte du cadre, "
             f"écart maximal {deviation} mm. "
             + ("Aucun constat de découpe restant." if not remaining
                else "Constats de découpe restants à traiter : " + ", ".join(remaining) + "."))
