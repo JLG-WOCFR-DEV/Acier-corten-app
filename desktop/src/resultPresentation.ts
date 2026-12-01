@@ -18,7 +18,13 @@ type CalculationRun = NonNullable<Parameters<typeof summarizeRun>[0]> & {
 };
 
 export type ExecutionClass =
-  'terminée' | 'annulée' | 'échouée' | 'délai dépassé' | 'en cours' | 'incomplète' | 'illisible';
+  | 'terminée'
+  | 'annulée'
+  | 'échouée'
+  | 'délai dépassé'
+  | 'en cours'
+  | 'incomplète'
+  | 'illisible';
 export type NumericalClass = 'isolé' | 'convergée' | 'non convergée' | 'preuves incomplètes' | 'non évaluée';
 export type MaterialLimit = 'absente' | 'renseignée' | 'non lue';
 

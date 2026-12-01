@@ -128,7 +128,8 @@ export default function WorkshopProfile({
     setIssue('');
     setNotice('');
     const response = (await perform({ operation: 'save_workshop_profile', path, expected: saved.etag, profile })) as
-      (WorkshopState & { downgraded_stock_references?: string[] }) | undefined;
+      | (WorkshopState & { downgraded_stock_references?: string[] })
+      | undefined;
     if (!alive.current) return;
     if (response) {
       returnToName.current = true;

@@ -71,7 +71,8 @@ export function createPresentation(
     return mesh;
   };
   const sun = scene.children.find((item) => item instanceof THREE.DirectionalLight) as
-      THREE.DirectionalLight | undefined,
+      | THREE.DirectionalLight
+      | undefined,
     hemi = scene.children.find((item) => item instanceof THREE.HemisphereLight) as THREE.HemisphereLight | undefined;
   const tune = <T extends object>(target: T | undefined, values: Partial<T>) => {
     if (!target) return;

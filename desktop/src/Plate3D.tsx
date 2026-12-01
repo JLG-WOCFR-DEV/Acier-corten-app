@@ -336,7 +336,8 @@ export default function Plate3D({
     state.aimSun = () => {
       const current = latest.current,
         light = state.scene.children.find((item: THREE.Object3D) => item instanceof THREE.DirectionalLight) as
-          THREE.DirectionalLight | undefined;
+          | THREE.DirectionalLight
+          | undefined;
       if (!light || !current.garden) return false;
       const setting = sunRef.current,
         position = sunPosition(setting),
@@ -398,7 +399,8 @@ export default function Plate3D({
       state.controls.minDistance = span * 0.03;
       state.controls.maxDistance = span * 15;
       const light = state.scene.children.find((item: THREE.Object3D) => item instanceof THREE.DirectionalLight) as
-        THREE.DirectionalLight | undefined;
+        | THREE.DirectionalLight
+        | undefined;
       if (light) light.shadow.normalBias = lit * 0.00005;
       if (light && !state.aimSun()) {
         light.position.copy(light.userData.direction).multiplyScalar(lit * 2.4);

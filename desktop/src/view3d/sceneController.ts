@@ -310,7 +310,8 @@ export function mountPlateScene({
       constant: state.clipPlane.constant,
     };
     const hit = firstVisibleHit(ray.intersectObjects(meshes, false), spec) as
-      THREE.Intersection<THREE.Mesh> | undefined;
+      | THREE.Intersection<THREE.Mesh>
+      | undefined;
     if (!hit?.face || !hit.object.userData.role) return absent;
     if (hit.object.userData.role !== 'face' || !colored)
       return formatSurface(hit.object.userData.role === 'wall' ? 'wall' : 'geometry');
