@@ -503,3 +503,25 @@ test('modal display decodes three normalized fields bound to the indexed mesh', 
     { normal_modes: [[1], [0, 1, 0], [1, 0, 0]] }, { normal_modes: [[0, 0, 0], ...mesh.normal_modes.slice(1)] },
   ]) await assert.rejects(decode({ ...mesh, ...patch }), WorkerContractError);
 });
+
+test('multi-mesh modes require ordered refinements and evidence for the reported convergence', async () => {
+  const mesh = {
+    status: 'completed', panel: 1, run_id: 'static', revision_id: 'rev',
+    qualification: 'experimental', convergence: 'converged', factors: [2, 5, 6],
+    points_mm: [[0, 0], [1, 0], [0, 1]], triangles: [[0, 1, 2]],
+    normal_modes: [[0, -1, 0], [0, 0, 1], [1, 0, 0]], factor_tolerance: 0.05, minimum_mac: 0.95,
+  };
+  const decode = value => Effect.runPromise(decodeWorkerResponse(value, 'stability_modes'));
+  const comparisons = Array(3).fill({ change: 0.01, mac: 0.99, passed: true });
+  const levels = [4, 2, 1].map((size_mm, i) => ({
+    triangles: 4 ** (i+1), size_mm, local_size_mm: null, factors: mesh.factors,
+    source_mesh_sha256: 'a'.repeat(64), study_sha256: 'b'.repeat(64), ...(i ? { comparisons } : {})
+  }));
+  assert.deepEqual((await decode({...mesh, levels})).levels, levels);
+  await assert.rejects(decode(mesh));
+  await assert.rejects(decode({...mesh, levels: levels.slice().reverse()}));
+  await assert.rejects(decode({...mesh, levels, convergence: 'not_converged'}));
+  const failed = [...levels.slice(0, 2), {...levels[2], comparisons: Array(3).fill({change: 0.01, mac:null, passed:false})}];
+  await assert.rejects(decode({...mesh, levels: failed}));
+  assert.equal((await decode({...mesh, levels:failed, convergence:'not_converged'})).convergence, 'not_converged');
+});

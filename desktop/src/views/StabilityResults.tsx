@@ -50,6 +50,53 @@ function ModeDialog({ surface, close }: { surface: ModalSurfaceData; close: () =
           </label>
         ))}
       </fieldset>
+      {surface.levels && (
+        <>
+          <p>
+            <strong>
+              {surface.convergence === 'converged'
+                ? 'Convergence numérique observée'
+                : 'Convergence numérique non démontrée'}
+            </strong>{' '}
+            pour les trois premiers modes au dernier raffinement. La vue 3D utilise le maillage le plus fin.
+          </p>
+          <table>
+            <caption>Mode {mode + 1} par maillage</caption>
+            <thead>
+              <tr>
+                {['Pas global / local (mm)', 'Triangles', 'Facteur', 'Écart', 'MAC hors plan'].map((h) => (
+                  <th key={h} scope="col">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {surface.levels.map((row) => {
+                const diff = row.comparisons?.[mode];
+                return (
+                  <tr key={row.size_mm}>
+                    <th scope="row">
+                      {fmt.format(row.size_mm)}
+                      {row.local_size_mm && ' / ' + fmt.format(row.local_size_mm)}
+                    </th>
+                    <td>{row.triangles}</td>
+                    <td>{fmt.format(row.factors[mode])}</td>
+                    <td>{diff ? fmt.format(100 * diff.change) + ' %' : '—'}</td>
+                    <td>{diff?.mac != null ? fmt.format(diff.mac) : diff ? 'Indéterminé' : '—'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p>
+            Entre les deux derniers maillages, chaque facteur doit varier de{' '}
+            {fmt.format(surface.factor_tolerance! * 100)} % au plus. Les formes de même rang doivent se correspondre
+            sans ambiguïté, avec un coefficient de corrélation modale (MAC) d’au moins{' '}
+            {fmt.format(surface.minimum_mac!)}.
+          </p>
+        </>
+      )}
       <View3DBoundary>
         <Suspense fallback={<p role="status">Chargement de la vue 3D…</p>}>
           <ModalSurface3D mode={mode} surface={surface} />
@@ -60,8 +107,11 @@ function ModeDialog({ surface, close }: { surface: ModalSurfaceData; close: () =
         glisser la plaque pour la tourner.
       </p>
       <p>
-        Étude linéaire expérimentale sur un seul maillage. L’amplitude et le signe de chaque mode sont conventionnels.
-        La flèche réelle, la résistance ultime et les imperfections de fabrication restent à vérifier.
+        Étude linéaire expérimentale.{' '}
+        {surface.convergence === 'single_mesh' &&
+          'Un seul maillage. Pour comparer plusieurs maillages, activez « Étude de convergence » dans Mécanique et relancez le calcul statique.'}{' '}
+        L’amplitude et le signe de chaque mode sont conventionnels. La flèche réelle, la résistance ultime et les
+        imperfections de fabrication restent à vérifier.
       </p>
       <button type="button" onClick={close}>
         Fermer

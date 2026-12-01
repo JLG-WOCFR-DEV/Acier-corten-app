@@ -256,18 +256,52 @@ export const ResultView = record({
 }).check(Schema.makeFilter(meshValid));
 export const View3D = Schema.Union([GeometryView, ResultView]);
 const signedMode = Schema.Array(finite.check(Schema.isBetween({ minimum: -1, maximum: 1 })));
+const modalFactors = Schema.Tuple([positive, positive, positive]);
+const unitInterval = finite.check(Schema.isBetween({ minimum: 0, maximum: 1 }));
+const modalChange = Schema.Struct({ change: nonnegative, mac: nullable(unitInterval), passed: Schema.Boolean });
+const modalLevel = Schema.Struct({
+  size_mm: positive,
+  local_size_mm: nullable(positive),
+  triangles: integer.check(Schema.isGreaterThan(0)),
+  factors: modalFactors,
+  source_mesh_sha256: sha256,
+  study_sha256: sha256,
+  comparisons: optional(Schema.Tuple([modalChange, modalChange, modalChange])),
+});
 export const ModalSurface = Schema.Struct({
   status: Schema.Literal('completed'),
   panel,
   run_id: text,
   revision_id: text,
   qualification: Schema.Literal('experimental'),
-  convergence: Schema.Literal('single_mesh'),
+  convergence: Schema.Literals(['single_mesh', 'converged', 'not_converged']),
+  levels: optional(Schema.Array(modalLevel)),
+  factor_tolerance: optional(unitInterval),
+  minimum_mac: optional(unitInterval),
   points_mm: Schema.Array(point),
   triangles: Schema.Array(Schema.Tuple([natural, natural, natural])),
-  factors: Schema.Tuple([positive, positive, positive]),
+  factors: modalFactors,
   normal_modes: Schema.Tuple([signedMode, signedMode, signedMode]),
 }).check(
+  Schema.makeFilter(({ convergence, levels, factors, factor_tolerance, minimum_mac }) => {
+    if (convergence === 'single_mesh') return !levels && factor_tolerance === undefined && minimum_mac === undefined;
+    if (!levels || levels.length < 3 || levels.length > 4 || !factor_tolerance || !minimum_mac) return false;
+    const last = levels[levels.length - 1];
+    return (
+      levels.every((row, i) =>
+        i === 0
+          ? !row.comparisons
+          : !!row.comparisons &&
+            row.size_mm < levels[i - 1].size_mm &&
+            row.triangles > levels[i - 1].triangles &&
+            row.comparisons.every(
+              (c) => !c.passed || (c.mac !== null && c.mac >= minimum_mac && c.change <= factor_tolerance),
+            ),
+      ) &&
+      last.factors.every((f, i) => f === factors[i]) &&
+      (convergence === 'converged') === last.comparisons?.every((c) => c.passed)
+    );
+  }),
   Schema.makeFilter(
     ({ points_mm, triangles, normal_modes, factors }) =>
       points_mm.length >= 3 &&

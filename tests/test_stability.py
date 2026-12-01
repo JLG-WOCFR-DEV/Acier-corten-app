@@ -131,3 +131,82 @@ def test_modes_require_upright_static_self_weight(tmp_path, monkeypatch, support
     with pytest.raises(InputError, match="poids propre"):
         stability.study(tmp_path, tmp_path / "modes", 0.4, modes_only=True, include_shapes=True)
     assert not (tmp_path / "modes").exists()
+
+
+def test_modal_comparison_uses_physical_positions_and_refuses_crossed_or_uncovered_modes():
+    import numpy as np
+    from oxypanel.modal_convergence import compare_levels
+
+    def surface(points, triangles):
+        xy = np.array(points)
+        x, y = xy.T
+        return dict(points_mm=points, triangles=triangles, normal_modes=[x, y, 1 - x - y])
+
+    coarse = dict(factors=[1, 2, 3], display=surface([[0, 0], [1, 0], [0, 1]], [[0, 1, 2]]))
+    fine = dict(
+        factors=[1, 2, 4],
+        display=surface(
+            [[0, 0], [1, 0], [0, 1], [0.5, 0], [0.5, 0.5], [0, 0.5]], [[0, 3, 5], [3, 1, 4], [4, 2, 5], [3, 4, 5]]
+        ),
+    )
+    shapes = fine["display"]["normal_modes"]
+    shapes[0] *= -1
+    rows = compare_levels(coarse, fine)
+    assert [row["mac"] for row in rows] == pytest.approx([1, 1, 1])
+    assert [row["passed"] for row in rows] == [True, True, False]
+    shapes[0], shapes[1] = shapes[1], shapes[0]
+    assert not any(row["passed"] for row in compare_levels(coarse, fine))
+    fine["display"]["triangles"] = [[3, 1, 4]]
+    assert all(row["mac"] is None and not row["passed"] for row in compare_levels(coarse, fine))
+
+
+@pytest.mark.docker
+def test_refined_buckling_of_upright_strip_against_self_weight_reference(tmp_path, monkeypatch):
+    from shapely.geometry import box
+    from oxypanel.mechanical import run_study
+    from oxypanel.mechanical_case import MechanicalCase, MeshSettings, Loads, read_json, write_json
+
+    (tmp_path / "strip.wkt").write_text(box(0, 0, 30, 400).wkt)
+    case = MechanicalCase(
+        "Strip",
+        "strip.wkt",
+        30,
+        400,
+        3,
+        "clamped_bottom",
+        Loads(0, gravity_m_s2=(0, -9.80665, 0)),
+        mesh=MeshSettings(size_mm=12, max_levels=3),
+    )
+    write_json(tmp_path / "case.json", case.to_dict())
+    static = tmp_path / "static"
+    assert run_study(tmp_path / "case.json", "calculix", static)["numerical_status"] == "satisfactory"
+    out = tmp_path / "modal"
+    report = stability.study(static, out, 0.4, modes_only=True, include_shapes=True)
+    assert report["convergence"] == "converged"
+    assert [row["size_mm"] for row in report["levels"]] == [12, 6, 3]
+    assert report["factors"][0] == pytest.approx(251, rel=0.02)  # Greenhill cantilever, 7.837 EI/(q L³)
+    assert len(report["display"]["triangles"]) == 4 * report["levels"][-1]["triangles"]
+    assert read_json(out / "study.json")["levels"] == report["levels"]
+
+    # Cancelling a later solve must never publish an earlier mesh as the final result.
+    execute = stability.execute
+    seen = []
+
+    def cancel_second(folder, solver, resources):
+        if len(seen) == 2:
+            return {"execution_status": "cancelled"}
+        return execute(folder, solver, resources)
+
+    monkeypatch.setattr(stability, "execute", cancel_second)
+    partial = stability.study(
+        static,
+        tmp_path / "partial",
+        0.4,
+        modes_only=True,
+        include_shapes=True,
+        on_level=lambda level, total: seen.append((level, total)),
+    )
+    assert seen == [(1, 3), (2, 3)]
+    assert partial["buckling_status"] == "cancelled" and partial["failed_level"] == 2
+    assert partial["convergence"] == "not_evaluated" and partial["factors"] == []
+    assert len(partial["levels"]) == 1 and "display" not in partial

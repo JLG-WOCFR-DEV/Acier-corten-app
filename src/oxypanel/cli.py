@@ -206,7 +206,7 @@ def main(argv=None):
         mechanical.add_argument('--solver', choices=('aster','calculix'), required=True)
         mechanical.add_argument('--out', required=True)
     advanced = sub.add_parser("mechanical-stability", help="Modes de flambement et cycle élastique de poids propre")
-    advanced.add_argument("--run", required=True, help="Dossier de calcul linéaire vérifié")
+    advanced.add_argument("--run", required=True, help="Calcul linéaire vérifié ou étude de convergence statique avec --modes-only")
     advanced.add_argument("--out", required=True)
     advanced.add_argument("--imperfection-mm", required=True, type=float)
     advanced.add_argument("--shape", choices=("global_quadratic_bow","mode_1"), default="global_quadratic_bow")

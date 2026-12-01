@@ -1,0 +1,366 @@
+{
+  "cases": [
+    {
+      "piece": "bande pleine de référence",
+      "source_svg_sha256": "e93d9b8bf5ef4e414bb368ed1ebd11abf7b7029bdd55e0bf8a72f4737836f5c6",
+      "section_mm": [
+        30,
+        400,
+        3
+      ],
+      "loads": {
+        "pressure_MPa": 0,
+        "gravity_m_s2": [
+          0.0,
+          -9.80665,
+          0.0
+        ],
+        "application": "unspecified",
+        "cycles": null
+      },
+      "support": "clamped_bottom",
+      "mesh": {
+        "size_mm": 12,
+        "local_size_mm": null,
+        "refine_distance_mm": 20.0,
+        "algorithm": 6,
+        "max_triangles": 200000,
+        "timeout_seconds": 120.0,
+        "levels": 3,
+        "max_levels": 3
+      },
+      "material": {
+        "E_MPa": 210000.0,
+        "poisson": 0.3,
+        "density_kg_m3": 7850
+      },
+      "modal_study_sha256": "4f4d6dad26005909020b870e19bdf8a90c00d2fafd8529394efe9782921dc4d1",
+      "qualification": "experimental",
+      "source_study_sha256": "886625c3c48b72e11b74588799eb6d17d12fbee4f4df49331e858dd2d90a6de5",
+      "convergence": "converged",
+      "factor_tolerance": 0.05,
+      "minimum_mac": 0.95,
+      "levels": [
+        {
+          "size_mm": 12.0,
+          "local_size_mm": null,
+          "study_sha256": "3ed57f04d0ef462fbc33a76dad05a17617c4a7f598003374c64205edeba92ea6",
+          "triangles": 212,
+          "factors": [
+            253.3017,
+            1811.37,
+            4816.36
+          ],
+          "source_mesh_sha256": "76890894dac09fe4216a108ac83a01b0ab775018e76ce79af47f0b73c22bf4c3"
+        },
+        {
+          "size_mm": 6.0,
+          "local_size_mm": null,
+          "study_sha256": "aa7e35230c3a7c87c0a1afaec7163526916682e378d819381705e70189efe966",
+          "triangles": 808,
+          "factors": [
+            252.8756,
+            1807.248,
+            4800.0
+          ],
+          "source_mesh_sha256": "413156f0c89b80dc76b470722133fb00b3baf3751f71eee22377fc2f8ba224ee",
+          "comparisons": [
+            {
+              "change": 0.0016850182461258401,
+              "mac": 0.9999998778265133,
+              "passed": true
+            },
+            {
+              "change": 0.0022808159145838555,
+              "mac": 0.9999986614448598,
+              "passed": true
+            },
+            {
+              "change": 0.003408333333333265,
+              "mac": 0.9999952154764505,
+              "passed": true
+            }
+          ]
+        },
+        {
+          "size_mm": 3.0,
+          "local_size_mm": null,
+          "study_sha256": "244f375b713bf4ae81005fe7db53eabc40dcad514225af5640b544f182867ce4",
+          "triangles": 3236,
+          "factors": [
+            252.6302,
+            1805.381,
+            4794.539
+          ],
+          "source_mesh_sha256": "d4a4dec5310d8a296f4dd55d4618837f230b087fdb05ef4650588433b466d6b4",
+          "comparisons": [
+            {
+              "change": 0.0009713803021174404,
+              "mac": 0.9999999519048891,
+              "passed": true
+            },
+            {
+              "change": 0.0010341307458093122,
+              "mac": 0.9999995723303672,
+              "passed": true
+            },
+            {
+              "change": 0.001139004187889647,
+              "mac": 0.9999988895766758,
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "buckling_status": "completed",
+      "factors": [
+        252.6302,
+        1805.381,
+        4794.539
+      ],
+      "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+    },
+    {
+      "piece": "feuille-fin.svg",
+      "source_svg_sha256": "5a03dedacf4cc53001f0403fac5a63a692343b245c8f1415d57da05ea32cc004",
+      "section_mm": [
+        400,
+        400,
+        3
+      ],
+      "loads": {
+        "pressure_MPa": 0,
+        "gravity_m_s2": [
+          0.0,
+          -9.80665,
+          0.0
+        ],
+        "application": "unspecified",
+        "cycles": null
+      },
+      "support": "clamped_bottom",
+      "mesh": {
+        "size_mm": 24,
+        "local_size_mm": 2,
+        "refine_distance_mm": 3,
+        "algorithm": 6,
+        "max_triangles": 200000,
+        "timeout_seconds": 120.0,
+        "levels": 3,
+        "max_levels": 4,
+        "size_source_policy": "background_field"
+      },
+      "material": {
+        "E_MPa": 210000.0,
+        "poisson": 0.3,
+        "density_kg_m3": 7850
+      },
+      "modal_study_sha256": "8b3917f34c2f93a0c07e1077c15ee81da038fc8842ed5cfad944b45b59bb8836",
+      "qualification": "experimental",
+      "source_study_sha256": "d2cd6803c96eab474537aa4ceb79c223ee7edc8604e9bd350bd1d950bd69ccea",
+      "convergence": "converged",
+      "factor_tolerance": 0.05,
+      "minimum_mac": 0.95,
+      "levels": [
+        {
+          "size_mm": 24.0,
+          "local_size_mm": 2.0,
+          "study_sha256": "2cdf552d8daedd75d635bf5e4d8cd6e9600a982cfa4919a3c282d6dcdae0d144",
+          "triangles": 1270,
+          "factors": [
+            52.5495,
+            102.4515,
+            199.9195
+          ],
+          "source_mesh_sha256": "1930f2403eeccafb8bbdc8070a6dead99e193e75e12480be54a171eead28e741"
+        },
+        {
+          "size_mm": 12.0,
+          "local_size_mm": 1.0,
+          "study_sha256": "fa825b35f329d8794c3020a503259e9afd78e4662d5a89ce920b700c2f825ee4",
+          "triangles": 3075,
+          "factors": [
+            51.8558,
+            100.4206,
+            196.2563
+          ],
+          "source_mesh_sha256": "85b7b56775e19603faff578129bf47e42ad5514c9b5f5a48fe71a9fc62628de9",
+          "comparisons": [
+            {
+              "change": 0.013377481400344797,
+              "mac": 0.9999188686396895,
+              "passed": true
+            },
+            {
+              "change": 0.020223938116282942,
+              "mac": 0.9996568749659076,
+              "passed": true
+            },
+            {
+              "change": 0.01866538806652316,
+              "mac": 0.9994773407685308,
+              "passed": true
+            }
+          ]
+        },
+        {
+          "size_mm": 6.0,
+          "local_size_mm": 0.5,
+          "study_sha256": "0cce775a8bfc129d1b7b06c34d632a5e31378289fd07a9ae9d7a050eb8d20869",
+          "triangles": 8274,
+          "factors": [
+            51.61667,
+            99.7626,
+            195.2423
+          ],
+          "source_mesh_sha256": "ccf9ca98a7f437c5e3593ab33de08a140d56ff24344da5b1277f412c2cdc683a",
+          "comparisons": [
+            {
+              "change": 0.004632805642053293,
+              "mac": 0.9999942319212103,
+              "passed": true
+            },
+            {
+              "change": 0.006595658092311016,
+              "mac": 0.9999686785455401,
+              "passed": true
+            },
+            {
+              "change": 0.005193546685323877,
+              "mac": 0.9999615523509456,
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "buckling_status": "completed",
+      "factors": [
+        51.61667,
+        99.7626,
+        195.2423
+      ],
+      "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+    },
+    {
+      "piece": "feuille-renforce.svg",
+      "source_svg_sha256": "b94ff176ee7c3a8a5fded22e763206ae5b4460d01bfb962f9750daf70b3c9b6b",
+      "section_mm": [
+        400,
+        400,
+        3
+      ],
+      "loads": {
+        "pressure_MPa": 0,
+        "gravity_m_s2": [
+          0.0,
+          -9.80665,
+          0.0
+        ],
+        "application": "unspecified",
+        "cycles": null
+      },
+      "support": "clamped_bottom",
+      "mesh": {
+        "size_mm": 12,
+        "local_size_mm": 4,
+        "refine_distance_mm": 6,
+        "algorithm": 6,
+        "max_triangles": 200000,
+        "timeout_seconds": 120.0,
+        "levels": 3,
+        "max_levels": 3,
+        "size_source_policy": "background_field"
+      },
+      "material": {
+        "E_MPa": 210000.0,
+        "poisson": 0.3,
+        "density_kg_m3": 7850
+      },
+      "modal_study_sha256": "58593587a53d7e68daca061ee0820ec1560ae02a6c9776e0a83fdd6455d07c2d",
+      "qualification": "experimental",
+      "source_study_sha256": "d780ecad6607becf5d9e9cdc4c1eb3a163b1932217a5500dc3c091061329f04d",
+      "convergence": "converged",
+      "factor_tolerance": 0.05,
+      "minimum_mac": 0.95,
+      "levels": [
+        {
+          "size_mm": 12.0,
+          "local_size_mm": 4.0,
+          "study_sha256": "3adb95b94245a0fbadff69cf07904aafa9a250be22fe11350678eca9d159275b",
+          "triangles": 1977,
+          "factors": [
+            69.391,
+            210.2947,
+            436.5337
+          ],
+          "source_mesh_sha256": "40df2965e6dd43d164c14a4a5db078caf60f7f07ca4f942e3e775104a916ff4e"
+        },
+        {
+          "size_mm": 6.0,
+          "local_size_mm": 2.0,
+          "study_sha256": "c1edb035126064ad0e8d8f2bc9db3921f9ccd7d6cbda25ab64a7a72d88e73bdb",
+          "triangles": 5917,
+          "factors": [
+            69.13584,
+            209.3205,
+            434.2781
+          ],
+          "source_mesh_sha256": "4913158a2976e13dd74b0a38f4d73a979f5454a8a6f3cddb8a15fdda5260d611",
+          "comparisons": [
+            {
+              "change": 0.003690705139331548,
+              "mac": 0.9999973558702253,
+              "passed": true
+            },
+            {
+              "change": 0.004654106979488374,
+              "mac": 0.9999976924385579,
+              "passed": true
+            },
+            {
+              "change": 0.005193906853695859,
+              "mac": 0.9993534555531881,
+              "passed": true
+            }
+          ]
+        },
+        {
+          "size_mm": 3.0,
+          "local_size_mm": 1.0,
+          "study_sha256": "15f1c6221bee5151fb2a3d4aecc6209a449763fc40312e75271edefdf6256514",
+          "triangles": 18117,
+          "factors": [
+            69.04544,
+            209.0183,
+            433.4721
+          ],
+          "source_mesh_sha256": "ac17ccda9144e90657f82226e74906a77f4086a038704f844ac16e417152a9e9",
+          "comparisons": [
+            {
+              "change": 0.0013092826984664372,
+              "mac": 0.999999813785899,
+              "passed": true
+            },
+            {
+              "change": 0.0014458064198206526,
+              "mac": 0.9999997386240989,
+              "passed": true
+            },
+            {
+              "change": 0.0018594045614469378,
+              "mac": 0.9999296565949882,
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "buckling_status": "completed",
+      "factors": [
+        69.04544,
+        209.0183,
+        433.4721
+      ],
+      "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+    }
+  ]
+}

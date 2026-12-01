@@ -333,7 +333,10 @@ def dispatch(request):
     if operation == "stability_modes":
         from .stability import project_modes
 
-        return project_modes(_required_text(request, "path"), _required_value(request, "panel"), _required_text(request, "run_id"))
+        return project_modes(
+            _required_text(request, "path"), _required_value(request, "panel"), _required_text(request, "run_id"),
+            on_level=lambda level, total: emit("progress", {"stage": operation, "message": f"Flambement · maillage {level}/{total}"}),
+        )
     if operation == "view_3d":
         from .view3d import project_view
 

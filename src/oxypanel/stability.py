@@ -14,14 +14,30 @@ from .solver_runner import execute
 
 
 def study(
-    folder, destination, imperfection_mm, shape="global_quadratic_bow", modes_only=False, *, include_shapes=False
+    folder,
+    destination,
+    imperfection_mm,
+    shape="global_quadratic_bow",
+    modes_only=False,
+    *,
+    include_shapes=False,
+    on_level=None,
 ):
     folder = Path(folder)
     if shape not in ("global_quadratic_bow", "mode_1"):
         raise InputError("Forme du défaut inconnue.")
     if not math.isfinite(imperfection_mm) or imperfection_mm == 0:
         raise InputError("Un défaut initial signé non nul en mm est requis.")
-    run = verified_json(folder, "run.json")
+    if (folder / "study.json").is_file():
+        if not modes_only:
+            raise InputError("Une étude multi-maillage accepte uniquement les modes de flambement.")
+        return _refined_modes(folder, Path(destination), imperfection_mm, include_shapes, on_level)
+    return _single_mesh(
+        folder, destination, imperfection_mm, shape, modes_only, include_shapes, verified_json(folder, "run.json")
+    )
+
+
+def _single_mesh(folder, destination, imperfection_mm, shape, modes_only, include_shapes, run):
     case = MechanicalCase.from_dict(run["case"])
     vertical = case.support == "clamped_bottom" and list(case.loads.gravity_m_s2) == [0, -9.80665, 0]
     horizontal = case.support == "simply_supported_perimeter" and list(case.loads.gravity_m_s2) == [0, 0, -9.80665]
@@ -273,7 +289,86 @@ def _display_mesh(mesh, shapes):
     }
 
 
-def project_modes(path, panel, run_id):
+def _refined_modes(folder, destination, amplitude, include_shapes, on_level):
+    from .mechanical_case import case_identity
+    from .modal_convergence import FACTOR_TOLERANCE, MIN_MAC, compare_levels
+
+    source = verified_json(folder, "study.json")
+    entries = source["runs"]
+    if (
+        source["execution_status"] != "completed"
+        or source["numerical_status"] != "satisfactory"
+        or not 3 <= len(entries) <= 4
+        or not source.get("physical_sha256")
+    ):
+        raise InputError("Une étude statique satisfaisante à trois ou quatre niveaux est requise.")
+    destination.mkdir(exist_ok=False)
+    levels = []
+    summary = {
+        "qualification": "experimental",
+        "source_study_sha256": file_digest(folder / "study.json"),
+        "convergence": "not_evaluated",
+        "factor_tolerance": FACTOR_TOLERANCE,
+        "minimum_mac": MIN_MAC,
+        "levels": levels,
+        "buckling_status": "indeterminate",
+        "factors": [],
+    }
+    previous = None
+    for level, entry in enumerate(entries, 1):
+        name = f"level-{level}"
+        path = folder / name
+        if entry["directory"] != name or path.resolve().parent != folder.resolve():
+            raise InputError("Répertoire de niveau incorrect.")
+        run = verified_json(path, "run.json")
+        size = run["case"]["mesh"]["size_mm"]
+        if (
+            case_identity(run["case"]) != case_identity(source["case"])
+            or run.get("physical_sha256") != source["physical_sha256"]
+            or (source["case"].get("source_sha256") and run.get("source_sha256") != source["case"]["source_sha256"])
+            or run.get("input_sha256") != entry["input_sha256"]
+            or size != entry["mesh_size_mm"]
+            or (levels and size >= levels[-1]["size_mm"])
+        ):
+            raise InputError("Niveaux de maillage incompatibles.")
+        if on_level:
+            on_level(level, len(entries))
+        current = _single_mesh(path, destination / name, amplitude, "global_quadratic_bow", True, True, run)
+        if current["buckling_status"] != "completed":
+            summary.update(buckling_status=current["buckling_status"], failed_level=level)
+            break
+        display = current["display"]
+        if previous and (not current["solver_image_id"] or current["solver_image_id"] != previous["solver_image_id"]):
+            raise InputError("Image CalculiX différente ou inconnue entre niveaux.")
+        row = {
+            "size_mm": size,
+            "local_size_mm": run["case"]["mesh"].get("local_size_mm"),
+            "study_sha256": file_digest(destination / name / "study.json"),
+            "triangles": len(display["triangles"]) // 4,
+            "factors": current["factors"][:3],
+            "source_mesh_sha256": current["source_mesh_sha256"],
+        }
+        if previous:
+            if row["triangles"] <= levels[-1]["triangles"]:
+                raise InputError("Le raffinement n’a pas augmenté le nombre de triangles.")
+            row["comparisons"] = compare_levels(previous, current)
+        levels.append(row)
+        previous = current
+    else:
+        converged = all(r["passed"] for r in levels[-1]["comparisons"])
+        summary.update(
+            buckling_status="completed",
+            convergence="converged" if converged else "not_converged",
+            factors=previous["factors"][:3],
+            solver_image_id=previous["solver_image_id"],
+        )
+    write_json(destination / "study.json", summary)
+    if include_shapes and summary["buckling_status"] == "completed":
+        summary["display"] = previous["display"]
+    return summary
+
+
+def project_modes(path, panel, run_id, *, on_level=None):
     """Read an immutable, verified result and run the modal solve outside the project."""
     from . import projects
 
@@ -299,11 +394,9 @@ def project_modes(path, panel, run_id):
     if data["execution_status"] != "completed" or data["numerical_status"] != "satisfactory":
         raise InputError("Un calcul terminé et numériquement satisfaisant est requis.")
     folder = projects.local_file(root, record["directory"]) / "result"
-    if record["study"]:
-        folder = projects.local_file(folder, data["runs"][-1]["directory"])
     with TemporaryDirectory(prefix="oxy-flambement-") as temp:
         # The CLI amplitude only applies to the separate nonlinear cycle, skipped here.
-        report = study(folder, Path(temp) / "modes", 0.4, modes_only=True, include_shapes=True)
+        report = study(folder, Path(temp) / "modes", 0.4, modes_only=True, include_shapes=True, on_level=on_level)
     if not current(projects.load(root)[1]):
         raise InputError("Le panneau ou sa configuration a changé pendant le calcul.")
     if report["buckling_status"] != "completed":
@@ -324,5 +417,6 @@ def project_modes(path, panel, run_id):
         "qualification": report["qualification"],
         "convergence": report["convergence"],
         "factors": report["factors"][:3],
+        **({k: report[k] for k in ("levels", "factor_tolerance", "minimum_mac")} if record["study"] else {}),
         **report["display"],
     }

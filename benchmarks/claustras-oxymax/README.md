@@ -76,7 +76,19 @@ La flèche horizontale maximale se trouve à la pointe de la feuille, vers (260,
 
 Les neuf études de cycle vérifient les réactions en charge et en décharge. En position verticale, les premiers facteurs de flambement du calcul raffiné sont 51,46 et 69,05. La comparaison des formes normales du premier mode donne un coefficient MAC supérieur à 0,999 pour les deux pièces. La bande pleine de 30 × 400 mm fournit une référence de flambement de poutre. Les cycles de coque avec défaut initial de 0,4 mm utilisent un maillage nominal de 6 mm et une loi élastique. Leur convergence propre, la plasticité et le résidu permanent restent à évaluer. [Déplacements signés, points du protocole, réactions et empreintes des cycles](stabilite.json)
 
-Pour rejouer l’étude, utiliser `scripts/run_claustra_pilot.py DESTINATION --local-mm 0.5 --refine-distance-mm 20`. Le sous-programme natif `acier-corten mechanical-stability --run DOSSIER_CALCUL --out NOUVEAU_DOSSIER --imperfection-mm 0.4 --shape mode_1` part d’un calcul vertical vérifié. Le défaut global accepte aussi le cas horizontal porté sur le pourtour. L’option `--modes-only` limite l’étude aux modes verticaux.
+Pour rejouer l’étude, utiliser `scripts/run_claustra_pilot.py DESTINATION --local-mm 0.5 --refine-distance-mm 20`. Le sous-programme natif `acier-corten mechanical-stability --run DOSSIER_CALCUL --out NOUVEAU_DOSSIER --imperfection-mm 0.4 --shape mode_1` part d’un calcul vertical vérifié. Le défaut global accepte aussi le cas horizontal porté sur le pourtour. L’option `--modes-only` limite l’étude aux modes verticaux. Pour comparer les maillages, passer à `--run` le dossier de résultats d’une étude de convergence statique satisfaisante. Le `study.json` produit rassemble les facteurs des trois premiers modes, leur variation et leur corrélation hors plan (MAC) entre niveaux successifs. Les dossiers `level-1` à `level-3` ou `level-4` conservent les sorties CalculiX.
+
+### Flambement sur trois maillages · 1ᵉʳ décembre 2026
+
+CalculiX 2.20, poids propre, panneau vertical encastré sur le bord inférieur. Le tableau donne le multiplicateur critique du poids propre sur le maillage le plus fin et la variation du premier facteur depuis le niveau précédent.
+
+| Pièce de 3 mm | Pas global successif (mm) | Pas local successif (mm) | Premier facteur | Dernière variation |
+|---|---|---|---:|---:|
+| Bande pleine 30 × 400 mm | 12 / 6 / 3 | — | 252,63 | 0,10 % |
+| Feuille, col de 2 mm | 24 / 12 / 6 | 2 / 1 / 0,5 | 51,62 | 0,46 % |
+| Feuille, col de 12 mm | 12 / 6 / 3 | 4 / 2 / 1 | 69,05 | 0,13 % |
+
+La bande fournit un contrôle indépendant, avec un facteur analytique de poutre sous poids propre voisin de 251. Sur chaque feuillage, les trois formes hors plan gardent un MAC supérieur à 0,999 entre les deux derniers maillages. Le calcul concerne la bifurcation élastique de la géométrie nominale sous cet appui idéal. La résistance réelle avec défauts de planéité et fixations requiert un essai. [Paramètres, facteurs, corrélations et empreintes par maillage](flambement-multimaillage.json)
 
 ## Résultats IA et performances
 
