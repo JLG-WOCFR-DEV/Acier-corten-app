@@ -228,6 +228,24 @@ Le pic de von Mises reste à la racine du col sur les six simulations. Entre les
 
 Pour reproduire la comparaison, utiliser les commandes du banc de discrétisation à 48 cordes avec `--neck-width 1.75`, `--neck-width 2` et `--neck-width 2.25`, chacune avec `--level 3` puis `--level 4`. Rassembler les six sorties avec `.venv/bin/python scripts/compare_leaf_widths.py DOSSIER_REFERENCE/study.json W175_L3 W175_L4 W2_L3 W2_L4 W225_L3 W225_L4 bilan.json`.
 
+### Effet combiné de la largeur du col et du rayon de découpe
+
+Les trois largeurs et les trois rayons sont croisés sur la même plaque dressée sous son poids propre. Chaque géométrie conserve les deux congés à 48 cordes par quart de cercle. Les quatre nouvelles combinaisons complètent les cinq cas déjà calculés. Les dimensions étudiées restent des hypothèses autour du col nominal de 2 mm et du rayon de 1 mm.
+
+| Largeur du col | Rayon de 0,75 mm | Rayon de 1 mm | Rayon de 1,25 mm |
+|---|---:|---:|---:|
+| 1,75 mm | 400,13 MPa | 378,03 MPa | 364,91 MPa |
+| 2,00 mm | 316,16 MPa | 297,72 MPa | 286,18 MPa |
+| 2,25 mm | 257,04 MPa | 241,64 MPa | 231,25 MPa |
+
+Le tableau donne les pics de von Mises au raccord sur 27 614 triangles. Dans la plage étudiée, la largeur a l’effet dominant. Passer de 2,25 à 1,75 mm relève le pic de 134 à 143 MPa selon le rayon. Passer d’un rayon de 1,25 à 0,75 mm le relève de 26 à 35 MPa selon la largeur.
+
+Pour comparer les effets, l’estimation additive part du pic nominal et y ajoute les variations de largeur seule et de rayon seul, relevées sur le même maillage. Les écarts à cette estimation ont le même signe sur les deux maillages et leur valeur absolue atteint au plus 3,66 MPa sur le maillage fin. Le couple de 1,75 mm et 0,75 mm donne le pic le plus élevé, à 400,13 MPa contre 396,47 MPa par addition. Ce pic dépasse la référence de 34,40 %. Le couple de 2,25 mm et 1,25 mm réduit le pic de 22,33 %.
+
+L’équilibre des réactions est vérifié sur les 18 cycles. Entre les deux maillages, les écarts en charge atteignent au plus 1,52 % sur le pic et 3,71 % sur le champ local. Les contraintes en décharge satisfont le critère du pilote. Les valeurs correspondent au modèle élastique, dont la limite d’élasticité reste à renseigner pour la nuance réelle. [Comparaison des neuf couples, contrôles et empreintes](sensibilite-largeur-rayon-col.json)
+
+Pour reproduire la campagne, lancer le banc de discrétisation à 48 cordes avec chaque couple `--neck-width` et `--radius`, aux niveaux 3 et 4. Exécuter ensuite `.venv/bin/python scripts/compare_leaf_width_radius.py DOSSIER_REFERENCE/study.json` suivi des 18 dossiers de calcul, triés dans l’ordre croissant par largeur, rayon puis niveau, et du chemin du bilan JSON.
+
 ## Résultats IA et performances
 
 - **IA paramétrique.** Cinq briefs pilotes et deux briefs inédits ont été joués trois fois chacun sur un modèle local Qwen de 4 milliards de paramètres, exécuté sur CPU. Les 21 tirages ont chacun produit au moins un DXF relu dans la cible de 30 % ± 5 points. Sur les 63 propositions et corrections, 63 DXF passent la relecture géométrique, 55 respectent la cible et les 63 présentent une alerte d’ajour. La relecture avec la version corrigée retrouve l’alerte d’ajour sur les 63 dessins et une alerte de densité de coupe sur huit. À la cible demandée, environ 70 % du panneau est ouvert, au-dessus du repère provisoire de 50 %. L’ajustement de l’occultation est effectué par le moteur. La qualité visuelle, la conformité atelier et le gain de temps par rapport à un opérateur restent à mesurer. [Tirages, SVG, empreintes DXF et constats](essais-ia.json) · [Relecture finale des 63 dessins](relecture-ia.json)

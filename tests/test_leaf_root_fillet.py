@@ -129,3 +129,15 @@ def test_width_adjustment_translates_fillets_without_changing_radius(width, monk
     assert radius == pytest.approx(np.ones(49))
     assert adjusted[49:51, 1] == pytest.approx([200 - width / 2, 200 + width / 2])
     np.testing.assert_array_equal(adjusted[51:], points[51:])
+
+
+def test_combined_effect_uses_the_two_isolated_changes(monkeypatch):
+    folder = Path(__file__).resolve().parents[1] / "scripts"
+    monkeypatch.syspath_prepend(str(folder))
+    estimate = runpy.run_path(str(folder / "compare_leaf_width_radius.py"))["additive_peak"]
+    peaks = {(2.0, 1.0): 300, (1.75, 1.0): 380, (2.0, 0.75): 320, (1.75, 0.75): 410}
+    predicted = estimate(peaks, 1.75, 0.75)
+    assert predicted == 400
+    assert peaks[1.75, 0.75] - predicted == 10
+    assert estimate(peaks, 1.75, 1.0) == 380
+    assert estimate(peaks, 2.0, 0.75) == 320
