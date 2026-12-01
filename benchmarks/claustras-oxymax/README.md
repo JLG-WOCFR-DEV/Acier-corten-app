@@ -279,6 +279,22 @@ Entre les niveaux 5 et 6, les écarts rapportés au niveau 6 s’élèvent à 17
 
 Pour reproduire, la commande de base est `.venv/bin/python scripts/refine_leaf_plastic.py benchmarks/claustras-oxymax/plastification-col-defavorable.json MAILLAGE_L4 RUN_JSON`. Lui ajouter `prepare SORTIE` pour générer les maillages et entrées, puis `solve SORTIE/L5` et `solve SORTIE/L6` pour les calculs. Utiliser enfin `compare SORTIE/L5 SORTIE/L6 bilan.json`. `MAILLAGE_L4` désigne le fichier `mesh.json` du cas défavorable avant raffinement, et `RUN_JSON` le fichier `run.json` du calcul statique source.
 
+### Convergence locale avec un congé à arêtes courbes
+
+Le col reste à 1,75 mm et le rayon à 0,75 mm. Les nœuds de bord, y compris les milieux d’arête des éléments S6, sont projetés sur les quarts de cercle tangents. Le déplacement des nœuds intérieurs est amorti sur une bande de 0,02 mm. La connectivité, le poids propre appliqué aux nœuds, le cycle et la limite d’élasticité supposée de 355 MPa sont repris des trois maillages précédents. Le passage du contour polygonal au cercle modifie l’aire de moins de 0,00016 mm².
+
+Les éléments à arêtes quadratiques approchent le cercle. L’écart radial maximal échantillonné est d’environ 2,42 × 10⁻¹⁰ mm et une borne positive du jacobien plan est vérifiée sur chaque élément. La taille locale reportée ci-dessous est celle du maillage parent avant projection.
+
+| Taille locale | Déformation plastique maximale, polygonal | Déformation plastique maximale, lissé | Pic de contrainte résiduelle, polygonal | Pic de contrainte résiduelle, lissé | Déplacement résiduel, lissé |
+|---|---:|---:|---:|---:|---:|
+| 11,00 µm | 0,03193 % | 0,02284 % | 47,24 MPa | 39,28 MPa | 0,272 µm |
+| 5,50 µm | 0,03980 % | 0,02322 % | 53,86 MPa | 39,97 MPa | 0,273 µm |
+| 2,75 µm | 0,04810 % | 0,02344 % | 60,56 MPa | 40,32 MPa | 0,273 µm |
+
+Sur le congé lissé, les écarts entre les deux maillages les plus fins sont de 0,93 % pour le pic de déformation plastique (sous 5 %), 0,86 % pour le pic de contrainte résiduelle (sous 5 %) et 0,02 % pour le déplacement résiduel maximal (sous 5 %). Les réactions s’équilibrent en charge et en décharge sur les trois niveaux. [Comparaison détaillée, contrôles et empreintes des calculs](convergence-conge-lisse.json)
+
+La commande de base est `.venv/bin/python scripts/study_leaf_smooth.py benchmarks/claustras-oxymax/convergence-plastification-col.json RUN_JSON`. Ajouter `run MAILLAGE SORTIE NIVEAU` pour chacun des niveaux 4, 5 et 6, puis `compare MAILLAGE_L4 MAILLAGE_L5 MAILLAGE_L6 SORTIE_L4 SORTIE_L5 SORTIE_L6 bilan.json`. Les maillages sont les fichiers `mesh.json` de la campagne polygonale, et `RUN_JSON` est le fichier `run.json` du calcul statique source.
+
 ## Résultats IA et performances
 
 - **IA paramétrique.** Cinq briefs pilotes et deux briefs inédits ont été joués trois fois chacun sur un modèle local Qwen de 4 milliards de paramètres, exécuté sur CPU. Les 21 tirages ont chacun produit au moins un DXF relu dans la cible de 30 % ± 5 points. Sur les 63 propositions et corrections, 63 DXF passent la relecture géométrique, 55 respectent la cible et les 63 présentent une alerte d’ajour. La relecture avec la version corrigée retrouve l’alerte d’ajour sur les 63 dessins et une alerte de densité de coupe sur huit. À la cible demandée, environ 70 % du panneau est ouvert, au-dessus du repère provisoire de 50 %. L’ajustement de l’occultation est effectué par le moteur. La qualité visuelle, la conformité atelier et le gain de temps par rapport à un opérateur restent à mesurer. [Tirages, SVG, empreintes DXF et constats](essais-ia.json) · [Relecture finale des 63 dessins](relecture-ia.json)
