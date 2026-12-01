@@ -10,6 +10,29 @@ from oxypanel import stress_convergence
 from oxypanel.mechanical_case import file_digest, read_json, write_json
 
 
+def verified_field(reference, folder, level, segments, radius):
+    row = read_json(folder / "result.json")
+    dat = "decharge/calculix/panel.dat"
+    if (
+        row["parent_mesh_sha256"] != reference["levels"][level]["source_mesh_sha256"]
+        or row["source_run_sha256"] != reference["source_run_sha256"]
+        or row["solver_image_id"] != reference["solver_image_id"]
+        or row["segments_per_quarter"] != segments
+        or row.get("fillet_radius_mm", 1) != radius
+        or file_digest(folder / "mesh.json") != row["mesh_sha256"]
+        or file_digest(folder / "cycle" / dat) != row["artifacts_sha256"][dat]
+        or not all(row["phases"][phase]["force_balanced"] for phase in stress_convergence.PHASES)
+    ):
+        raise ValueError(f"Provenance ou équilibre invalide pour le niveau {level}, {segments} cordes.")
+    field = stress_convergence.extract((folder / "cycle" / dat).read_text(), read_json(folder / "mesh.json"))
+    if field is None:
+        raise ValueError("Champ de contraintes incomplet.")
+    local = stress_convergence.restrict(field, ROOT_WINDOW)
+    if local["peaks"] != row["root_peaks"]:
+        raise ValueError("Pic local incompatible avec le bilan.")
+    return row, field, local
+
+
 def compare_campaign(reference, folders):
     cases = {}
     fields = {}
@@ -17,31 +40,14 @@ def compare_campaign(reference, folders):
     # metal area for the RMS, and retain each mesh's native root peak.
     common = ROOT_WINDOW.intersection(affinity.affine_transform(pilot_geometry(True, 48), [1, 0, 0, -1, 0, 400]))
     for (level, segments), folder in zip(((3, 24), (3, 48), (4, 24), (4, 48)), folders, strict=True):
-        row = read_json(folder / "result.json")
-        dat = "decharge/calculix/panel.dat"
-        if (
-            row["parent_mesh_sha256"] != reference["levels"][level]["source_mesh_sha256"]
-            or row["source_run_sha256"] != reference["source_run_sha256"]
-            or row["solver_image_id"] != reference["solver_image_id"]
-            or row["segments_per_quarter"] != segments
-            or file_digest(folder / "mesh.json") != row["mesh_sha256"]
-            or file_digest(folder / "cycle" / dat) != row["artifacts_sha256"][dat]
-            or not all(row["phases"][phase]["force_balanced"] for phase in stress_convergence.PHASES)
-        ):
-            raise ValueError(f"Provenance ou équilibre invalide pour le niveau {level}, {segments} cordes.")
-        field = stress_convergence.extract((folder / "cycle" / dat).read_text(), read_json(folder / "mesh.json"))
-        if field is None:
-            raise ValueError("Champ de contraintes incomplet.")
-        local = stress_convergence.restrict(field, ROOT_WINDOW)
-        if local["peaks"] != row["root_peaks"]:
-            raise ValueError("Pic local incompatible avec le bilan.")
+        row, field, local = verified_field(reference, folder, level, segments, 1)
         key = f"L{level}-{segments}"
         fields[key] = stress_convergence.restrict(field, common)
         fields[key]["peaks"] = local["peaks"]
         cases[key] = dict(
             triangles=row["triangles"],
             mesh_sha256=row["mesh_sha256"],
-            dat_sha256=row["artifacts_sha256"][dat],
+            dat_sha256=row["artifacts_sha256"]["decharge/calculix/panel.dat"],
             root_peaks=local["peaks"],
         )
     comparisons = {}

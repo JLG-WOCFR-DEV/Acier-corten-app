@@ -200,6 +200,20 @@ Le pic est pris sur tout le métal de chaque modèle dans la fenêtre de 4 × 4 
 
 Pour reproduire le croisement, ajouter `--level 3` aux deux commandes de discrétisation du contour en choisissant deux nouveaux dossiers de sortie. Puis exécuter `.venv/bin/python scripts/compare_leaf_joint.py DOSSIER_REFERENCE/study.json L3_24 L3_48 L4_24 L4_48 bilan.json` avec les dossiers des quatre calculs dans cet ordre.
 
+### Sensibilité au rayon de découpe au raccord
+
+Les rayons de 0,75 et 1,25 mm encadrent le cas nominal de 1 mm. Cette plage est une hypothèse du banc. Le rayon obtenu par Oxymax reste à mesurer sur pièce. Sur le panneau dressé sous son poids propre, la largeur du col reste de 2 mm. Chaque quart de cercle utilise 48 cordes. Les nœuds proches des raccords sont repositionnés en conservant la connectivité de chaque maillage.
+
+| Rayon | Pic sur 13 484 triangles | Pic sur 27 614 triangles | Écart au cas de 1 mm sur maille fine |
+|---|---:|---:|---:|
+| 0,75 mm | 311,44 MPa | 316,16 MPa | +6,19 % |
+| 1,00 mm | 293,52 MPa | 297,72 MPa | référence |
+| 1,25 mm | 282,70 MPa | 286,18 MPa | −3,88 % |
+
+Le pic se situe au raccord dans les six calculs. Réduire le rayon de 0,25 mm depuis la référence augmente le pic de 18,44 MPa. L’augmenter d’autant le réduit de 11,54 MPa. Entre les deux maillages, les écarts maximaux sont de 1,49 % sur le pic et 3,67 % sur le champ local en charge. La décharge et l’équilibre des réactions passent les contrôles du pilote. [Résultats et empreintes des six cas](sensibilite-rayon-col.json)
+
+Pour reproduire cette comparaison, utiliser les commandes du banc de discrétisation à 48 cordes avec `--radius 0.75`, `--radius 1` et `--radius 1.25`, chacune avec `--level 3` puis `--level 4`. Rassembler les six sorties avec `.venv/bin/python scripts/compare_leaf_radii.py DOSSIER_REFERENCE/study.json R075_L3 R075_L4 R1_L3 R1_L4 R125_L3 R125_L4 bilan.json`.
+
 ## Résultats IA et performances
 
 - **IA paramétrique.** Cinq briefs pilotes et deux briefs inédits ont été joués trois fois chacun sur un modèle local Qwen de 4 milliards de paramètres, exécuté sur CPU. Les 21 tirages ont chacun produit au moins un DXF relu dans la cible de 30 % ± 5 points. Sur les 63 propositions et corrections, 63 DXF passent la relecture géométrique, 55 respectent la cible et les 63 présentent une alerte d’ajour. La relecture avec la version corrigée retrouve l’alerte d’ajour sur les 63 dessins et une alerte de densité de coupe sur huit. À la cible demandée, environ 70 % du panneau est ouvert, au-dessus du repère provisoire de 50 %. L’ajustement de l’occultation est effectué par le moteur. La qualité visuelle, la conformité atelier et le gain de temps par rapport à un opérateur restent à mesurer. [Tirages, SVG, empreintes DXF et constats](essais-ia.json) · [Relecture finale des 63 dessins](relecture-ia.json)

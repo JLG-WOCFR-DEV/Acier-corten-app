@@ -42,16 +42,34 @@ def reshape_nodes(coordinates, segments):
     return nodes
 
 
-def reshape(mesh, segments):
+def adjust_radius(nodes, radius):
+    # Scale both quarter arcs about the original sharp corners. Taper the
+    # displacement to zero within 4 mm to keep the surrounding mesh intact.
+    if not 0.75 <= radius <= 1.25:
+        raise ValueError("Le banc de sensibilité couvre les rayons de 0,75 à 1,25 mm.")
+    for xyz in nodes.values():
+        x, y = xyz[:2]
+        dx, dy = x - 20, abs(y - 200) - 1
+        if abs(dx) >= 4 or dy >= 4:
+            continue
+        wx = min(1, (4 - abs(dx)) / 3)
+        wy = min(1, (4 - dy) / 3)
+        xyz[0] += (radius - 1) * min(1, max(0, dx)) * wx * wy
+        xyz[1] += math.copysign(1, y - 200) * (radius - 1) * min(1, max(0, dy)) * wx * wy
+
+
+def reshape(mesh, segments, radius=1.0):
     nodes = reshape_nodes(mesh["nodes"], segments)
-    geom = affinity.affine_transform(pilot_geometry(True, segments), [1, 0, 0, -1, 0, 400])
+    if radius != 1:
+        adjust_radius(nodes, radius)
+    geom = affinity.affine_transform(pilot_geometry(True, segments, radius), [1, 0, 0, -1, 0, 400])
     quality = check_triangles(nodes, mesh["triangles"], geom)
     if not quality["passed_basic_checks"]:
         raise ValueError("Maillage du congé invalide.")
     return {**mesh, "nodes": {str(k): v for k, v in nodes.items()}, "quality": {**mesh["quality"], **quality}}
 
 
-def study(baseline, case_path, out, segments, level=4):
+def study(baseline, case_path, out, segments, level=4, radius=1.0):
     if level not in (3, 4):
         raise ValueError("Le banc utilise les niveaux 3 et 4.")
     reference = read_json(baseline / "study.json")
@@ -67,7 +85,7 @@ def study(baseline, case_path, out, segments, level=4):
         or file_digest(case_path) != reference["source_run_sha256"]
     ):
         raise ValueError("Le maillage et le calcul source doivent correspondre à l’étude de référence.")
-    mesh = reshape(read_json(parent), segments)
+    mesh = reshape(read_json(parent), segments, radius)
     out.mkdir(parents=True, exist_ok=False)
     write_json(out / "mesh.json", mesh)
     case = MechanicalCase.from_dict(read_json(case_path)["case"])
@@ -90,6 +108,7 @@ def study(baseline, case_path, out, segments, level=4):
     write_json(
         out / "result.json",
         dict(
+            fillet_radius_mm=radius,
             segments_per_quarter=segments,
             root_peaks=local["peaks"],
             panel_peaks=cycle["stress_field"]["peaks"],
@@ -112,5 +131,6 @@ if __name__ == "__main__":
     parser.add_argument("destination", type=Path)
     parser.add_argument("segments", type=int, choices=(24, 48))
     parser.add_argument("--level", type=int, choices=(3, 4), default=4)
+    parser.add_argument("--radius", type=float, default=1.0, help="Rayon du congé en mm (0,75 à 1,25).")
     args = parser.parse_args()
-    study(args.baseline, args.case_path, args.destination, args.segments, args.level)
+    study(args.baseline, args.case_path, args.destination, args.segments, args.level, args.radius)

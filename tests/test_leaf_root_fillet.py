@@ -99,3 +99,18 @@ def test_joint_convergence_rejects_cancelling_errors(monkeypatch):
     assert passes(checks)
     checks["L3-48/L4-48"]["loaded"]["passed"] = False
     assert not passes(checks)
+
+
+@pytest.mark.parametrize("radius", [0.75, 1.25])
+def test_radius_preserves_neck_width_and_scales_added_metal(radius, monkeypatch):
+    folder = Path(__file__).resolve().parents[1] / "scripts"
+    monkeypatch.syspath_prepend(str(folder))
+    adjust = runpy.run_path(str(folder / "study_leaf_arc.py"))["adjust_radius"]
+    nodes = {1: [21.0, 199.0, 0.0], 2: [20.0, 202.0, 0.0], 3: [50.0, 199.0, 0.0]}
+    adjust(nodes, radius)
+    assert nodes == {1: [20 + radius, 199.0, 0.0], 2: [20.0, 201 + radius, 0.0], 3: [50.0, 199.0, 0.0]}
+    base = pilot["pilot_geometry"](False).area
+    nominal = pilot["pilot_geometry"](True, 48).area
+    shaped = pilot["pilot_geometry"](True, 48, radius)
+    assert shaped.area - base == pytest.approx((nominal - base) * radius**2)
+    assert shaped.intersection(LineString([(22, 198), (22, 202)])).length == pytest.approx(2)
