@@ -246,6 +246,23 @@ L’équilibre des réactions est vérifié sur les 18 cycles. Entre les deux ma
 
 Pour reproduire la campagne, lancer le banc de discrétisation à 48 cordes avec chaque couple `--neck-width` et `--radius`, aux niveaux 3 et 4. Exécuter ensuite `.venv/bin/python scripts/compare_leaf_width_radius.py DOSSIER_REFERENCE/study.json` suivi des 18 dossiers de calcul, triés dans l’ordre croissant par largeur, rayon puis niveau, et du chemin du bilan JSON.
 
+### Plastification du col dans le cas le plus défavorable
+
+La plaque dressée sous son poids propre, encastrée en bas, reprend le col de 1,75 mm et le congé de 0,75 mm. Les calculs CalculiX ajoutent au modèle élastique un palier parfaitement plastique à 355 MPa, choisi comme hypothèse en l’absence de caractérisation de la tôle. Le même maillage, la même imperfection initiale et le même cycle de poids propre puis de décharge sont utilisés pour les deux lois.
+
+| Résultat au raccord ou sur le panneau | Élastique, maillage fin | Élastoplastique, maillage fin |
+|---|---:|---:|
+| Pic de von Mises au raccord sous charge | 400,13 MPa | 355,00 MPa |
+| Pic résiduel au raccord après décharge | < 0,001 MPa | 47,24 MPa |
+| Déformation plastique équivalente maximale après décharge | — | 0,03193 % |
+| Déplacement résiduel maximal du panneau | < 0,001 µm | 0,270 µm |
+
+Sur le maillage de 27 614 triangles, la déformation plastique apparaît aux deux bords du raccord. Son maximum se trouve dans un élément centré vers (20,625 mm, 199,116 mm), dans le repère mécanique. La déformation plastique équivalente mesurée aux points de Gauss persiste après décharge. Le déplacement maximal sous charge reste de 10,279 mm pour les deux lois à la précision affichée, principalement dans le plan. [Manuel CalculiX 2.20, sorties aux points d’intégration](https://www.dhondt.de/ccx_2.20.pdf#page=456)
+
+Le maillage de 13 484 triangles retrouve la plastification et donne 0,268 µm de déplacement résiduel. La contrainte résiduelle locale passe de 40,22 à 47,24 MPa entre ces deux maillages et la déformation plastique maximale passe de 0,02489 à 0,03193 %. Ces variations de 17 % et 28 % par rapport au maillage grossier limitent la précision des pics locaux. Les forces s’équilibrent en charge et en décharge sur les deux maillages. [Valeurs par phase et empreintes des calculs](plastification-col-defavorable.json)
+
+Pour reproduire, utiliser les deux dossiers élastiques du couple `--neck-width 1.75 --radius 0.75`. Pour chaque niveau, exécuter `.venv/bin/python scripts/study_leaf_plastic.py solve ELASTIQUE RUN_JSON SORTIE_PLASTIQUE`, où `RUN_JSON` est le calcul statique source du banc. Rassembler les résultats avec `.venv/bin/python scripts/study_leaf_plastic.py compare DOSSIER_REFERENCE/study.json ELASTIQUE_L3 PLASTIQUE_L3 ELASTIQUE_L4 PLASTIQUE_L4 bilan.json`.
+
 ## Résultats IA et performances
 
 - **IA paramétrique.** Cinq briefs pilotes et deux briefs inédits ont été joués trois fois chacun sur un modèle local Qwen de 4 milliards de paramètres, exécuté sur CPU. Les 21 tirages ont chacun produit au moins un DXF relu dans la cible de 30 % ± 5 points. Sur les 63 propositions et corrections, 63 DXF passent la relecture géométrique, 55 respectent la cible et les 63 présentent une alerte d’ajour. La relecture avec la version corrigée retrouve l’alerte d’ajour sur les 63 dessins et une alerte de densité de coupe sur huit. À la cible demandée, environ 70 % du panneau est ouvert, au-dessus du repère provisoire de 50 %. L’ajustement de l’occultation est effectué par le moteur. La qualité visuelle, la conformité atelier et le gain de temps par rapport à un opérateur restent à mesurer. [Tirages, SVG, empreintes DXF et constats](essais-ia.json) · [Relecture finale des 63 dessins](relecture-ia.json)
