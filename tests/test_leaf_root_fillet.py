@@ -30,3 +30,27 @@ def test_exported_pilot_matches_the_solver_geometry():
     geometry = pilot["pilot_geometry"](True)
     path = pilot["PILOT"].with_name("feuille-fin-r1.svg")
     assert read_svg(path, 400, 400).symmetric_difference(geometry).area < 1e-8
+
+
+def test_extra_refinement_requires_the_rounded_geometry(tmp_path):
+    destination = tmp_path / "study"
+    with pytest.raises(pilot["InputError"], match="congé"):
+        pilot["study"](None, destination, refine_fillet=True)
+    assert not destination.exists()
+
+
+def test_extra_refinement_requires_the_fifth_mesh_for_a_verdict():
+    passed = {"loaded": {"passed": True}, "unloaded": {"passed": True}}
+    row = {"checks": passed, "root_checks": passed}
+    summary = {
+        "levels": [{}, row, row, row],
+        "radii_mm": [5, 4, 3, math.sqrt(8)],
+        "convergence": "not_evaluated",
+        "root_convergence": "not_evaluated",
+    }
+    pilot["finish"](summary)
+    assert summary["convergence"] == summary["root_convergence"] == "not_evaluated"
+    summary["levels"].append({"checks": passed, "root_checks": {**passed, "loaded": {"passed": False}}})
+    pilot["finish"](summary)
+    assert summary["convergence"] == "converged"
+    assert summary["root_convergence"] == "not_converged"

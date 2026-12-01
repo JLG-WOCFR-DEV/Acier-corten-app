@@ -157,10 +157,13 @@ La position dressée, l’encastrement, le poids propre, le défaut initial et l
 | 1 | 0,217 | 288,9 | 5,57 % | 20,68 % |
 | 2 | 0,109 | 304,3 | 5,08 % | 13,64 % |
 | 3 | 0,054 | 320,2 | 4,96 % | 7,03 % |
+| 4 | 0,027 | 336,7 | 4,90 % | 3,63 % |
 
-Au dernier raffinement, le contrôle à la racine est **non satisfait en charge** et **satisfait en décharge**. Sur le panneau entier, le contrôle en charge est **satisfait**. Les pics concernent les points de Gauss de cette géométrie polygonale, avec une loi de matériau élastique. [Mesures, réactions et empreintes des quatre calculs](contraintes-racine-col-r1.json)
+Le cinquième maillage subdivise les éléments dans un disque de rayon 2,828 mm autour du raccord, qui couvre la fenêtre de comparaison de 4 × 4 mm. Il compte 27 614 triangles au total. Les quatre premiers niveaux reprennent les sorties CalculiX vérifiées de la campagne précédente.
 
-Commande de reproduction : `.venv/bin/python scripts/study_leaf_root.py --fillet NOUVEAU_DOSSIER`.
+Entre les niveaux 3 et 4, les deux écarts locaux en charge passent pour la première fois sous le seuil de 5 %. Le contrôle en décharge passe également, ainsi que l’équilibre des réactions dans les deux phases. Le pic augmente encore de 16,5 MPa. Ce résultat porte sur le maillage du contour à douze cordes par quart de cercle. La contrainte maximale sur un congé de découpe réel reste à vérifier. [Mesures, réactions et empreintes des cinq calculs](contraintes-racine-col-r1.json)
+
+Pour reproduire les cinq niveaux, exécuter `.venv/bin/python scripts/study_leaf_root.py --fillet --refine-fillet NOUVEAU_DOSSIER`.
 
 ## Résultats IA et performances
 

@@ -1,6 +1,7 @@
 """Reproduce the local stress refinement of the 2 mm pilot neck under upright self-weight."""
 
 import argparse
+from dataclasses import replace
 import math
 from pathlib import Path
 
@@ -78,11 +79,15 @@ def compare_level(row, field, previous):
 def finish(summary):
     levels = summary["levels"]
     for key, verdict in [("checks", "convergence"), ("root_checks", "root_convergence")]:
-        if all(row.get(key) for row in levels[1:]) and len(levels) == 1 + len(RADII):
+        if all(row.get(key) for row in levels[1:]) and len(levels) == 1 + len(summary["radii_mm"]):
             summary[verdict] = "converged" if all(c["passed"] for c in levels[-1][key].values()) else "not_converged"
 
 
-def study(source, out, *, fillet=False):
+def study(source, out, *, fillet=False, refine_fillet=False):
+    if refine_fillet and not fillet:
+        raise InputError("Le raffinement supplémentaire nécessite le congé de 1 mm.")
+    # Circumscribed disk covers the complete fixed 4 mm square.
+    radii = (*RADII, math.hypot(2, 2)) if refine_fillet else RADII
     out.mkdir(exist_ok=False, parents=True)
     if source is None:
         source = create_reference(out, fillet)
@@ -118,7 +123,7 @@ def study(source, out, *, fillet=False):
         source_svg_sha256=file_digest(PILOT),
         parent_mesh_sha256=file_digest(source / run["artifacts"]["mesh"]),
         center_mechanical_mm=CENTER,
-        radii_mm=RADII,
+        radii_mm=radii,
         source_run_sha256=file_digest(source / "run.json"),
         source_geometry_sha256=file_digest(source / "geometry.wkt"),
         imperfection_mm=0.4,
@@ -138,14 +143,24 @@ def study(source, out, *, fillet=False):
             max_arc_sagitta_mm=FILLET_MM * (1 - math.cos(math.pi / (4 * ARC_SEGMENTS))),
         )
     previous = None
-    for level, radius in enumerate((None, *RADII)):
+    for level, radius in enumerate((None, *radii)):
         if radius:
             mesh = refine_disk(mesh, geom, CENTER, radius, case.mesh.max_triangles)
         level_dir = out / f"level-{level}"
         level_dir.mkdir()
         write_json(level_dir / "mesh.json", mesh)
+        solve_case = case
+        if level > len(RADII):
+            solve_case = replace(
+                case,
+                resources=replace(
+                    case.resources,
+                    timeout_seconds=max(1200, case.resources.timeout_seconds),
+                    memory_mb=max(6144, case.resources.memory_mb),
+                ),
+            )
         cycle = _solve_mesh(
-            case,
+            solve_case,
             mesh,
             level_dir / "cycle",
             summary["source_run_sha256"],
@@ -198,7 +213,12 @@ if __name__ == "__main__":
     parser.add_argument(
         "--fillet", action="store_true", help="Ajouter un congé nominal de 1 mm aux deux angles du raccord."
     )
+    parser.add_argument(
+        "--refine-fillet",
+        action="store_true",
+        help="Subdiviser une quatrième fois le maillage sur toute la fenêtre du congé.",
+    )
     args = parser.parse_args()
-    report = study(args.source, args.destination, fillet=args.fillet)
+    report = study(args.source, args.destination, fillet=args.fillet, refine_fillet=args.refine_fillet)
     print(f"Convergence à la racine : {report['root_convergence']}")
     raise SystemExit(0 if report["root_convergence"] == report["convergence"] == "converged" else 4)
