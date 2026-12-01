@@ -1,3 +1,4 @@
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from './components/ui/select';
 import { findingMessage } from './journeyMessages';
 import { svgImage } from './workbench/display';
 import { errorMessage } from './actionableError';
@@ -47,19 +48,23 @@ function CutComparison({ projects }: { projects: Data[] }) {
             </strong>
             {panels[i] ? (
               <>
-                <label>
-                  Panneau{' '}
-                  <select
-                    value={indices[i]}
-                    onChange={(event) => setIndices(indices.map((v, j) => (j === i ? Number(event.target.value) : v)))}
-                  >
+                <Select
+                  value={indices[i]}
+                  onValueChange={(index) => {
+                    if (index !== null) setIndices((current) => current.map((v, j) => (i === j ? index : v)));
+                  }}
+                >
+                  <SelectTrigger aria-label={'Panneau ' + (i === 0 ? 'A' : 'B')}>
+                    <SelectValue>Panneau {panels[i].panel}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
                     {project.geometry.panels.map((p: Data, j: number) => (
-                      <option value={j} key={p.panel}>
-                        {p.panel}
-                      </option>
+                      <SelectItem value={j} key={p.panel}>
+                        Panneau {p.panel}
+                      </SelectItem>
                     ))}
-                  </select>
-                </label>
+                  </SelectContent>
+                </Select>
                 <img className="compare-cut" alt={'Découpe de ' + project.name} src={svgImage(panels[i].svg)} />
                 <p>
                   {fmt(panels[i].mass_kg)} kg · {fmt(panels[i].occlusion_percent)} % de métal

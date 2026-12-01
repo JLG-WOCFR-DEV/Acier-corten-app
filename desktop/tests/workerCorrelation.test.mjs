@@ -133,6 +133,22 @@ test('correlated replies keep IDs out of domain payloads; stale progress is igno
   transport.dispose();
 });
 
+test('mechanical phases reach the active calculation through the native transport', async () => {
+  const f = fixture(), transport = f.make(), received = [];
+  transport.mount();
+  await f.subscribe(transport, (event) => received.push(event.stage));
+  const result = transport.request({ operation: 'calculate', path: 'A', panel: 1, solver: 'calculix', interactive: true, expected_context: 'a'.repeat(64) });
+  await until(() => f.requests.length === 1);
+  const request = f.requests[0];
+  const phases = ['mesh', 'solver', 'fields', 'reuse', 'publication'];
+  for (const stage of phases) f.emit(frame(request, { stage, message: stage }));
+  assert.deepEqual(received, phases);
+  assert.deepEqual(f.protocolErrors, []);
+  f.answer(request, 'A');
+  await result;
+  transport.dispose();
+});
+
 test('remount cannot consume old progress or cancel its predecessor; the physical lock waits for the raw reply', async () => {
   const f = fixture(),
     transport = f.make(),

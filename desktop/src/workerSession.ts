@@ -16,6 +16,8 @@ export type WorkerCallbacks<Context> = {
   result: (value: WorkerData, payload: WorkerData, context: Context) => boolean;
   error: (error: unknown, payload: WorkerData) => void;
   progress: (value: WorkerData) => void;
+  /** Window-wide activity follows its running request even when another project opens. */
+  activity?: (value: WorkerData) => void;
 };
 
 export function createWorkerSession<Context>(transport: WorkerTransport, callbacks: WorkerCallbacks<Context>) {
@@ -34,7 +36,9 @@ export function createWorkerSession<Context>(transport: WorkerTransport, callbac
     transport.mount?.();
     void transport
       .listen((data) => {
-        if (alive(token) && active && callbacks.current(active.context)) callbacks.progress(data);
+        if (!alive(token) || !active) return;
+        callbacks.activity?.(data);
+        if (callbacks.current(active.context)) callbacks.progress(data);
       })
       .then((stop) => {
         if (!alive(token)) stop();

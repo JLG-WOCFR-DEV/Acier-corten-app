@@ -1,3 +1,4 @@
+import { calculationStages } from '../../calculationProgress.ts';
 import {
   WorkshopPreparation,
   FrozenPiecesInspection,
@@ -394,7 +395,10 @@ export const ResponseContracts = {
 } satisfies Record<WorkerOperation, Schema.Top>;
 
 export const WorkerProgress = Schema.Union([
-  record({ stage: Schema.Literal('calculation'), message: text }),
+  record({
+    stage: Schema.Literals(['calculation', ...calculationStages]),
+    message: text,
+  }),
   record({
     stage: Schema.Literal('study-level'),
     message: text,

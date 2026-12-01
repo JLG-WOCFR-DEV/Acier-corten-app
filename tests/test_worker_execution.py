@@ -48,6 +48,15 @@ def origins(root, identifier):
     return sorted(result, key=lambda row: row['origin']['publication_index'])
 
 
+def test_native_worker_can_open_the_analyzed_3d_view(root):
+    payload = {'operation': 'view_3d', 'path': str(root), 'panel': 1}
+    result, events = call_worker(framed(payload))
+    assert result.returncode == 0, events[-1]
+    assert events[-1]['event'] == 'result'
+    assert events[-1]['data']['kind'] == 'geometry'
+    assert events[-1]['data']['panel'] == 1
+
+
 def test_real_framed_worker_publishes_the_native_id_and_payload_fingerprint(root):
     project = projects.load(root)[1]
     settings = {**project['settings'], 'panel_width_mm': 110}

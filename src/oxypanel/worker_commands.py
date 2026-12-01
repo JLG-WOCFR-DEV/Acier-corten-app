@@ -168,13 +168,13 @@ def _finish(root, begin, result_path):
     return event
 
 
-def run(payload, identifier, expected, dispatch):
+def run(payload, identifier, expected, dispatch, *, progress=None):
     if payload.get("operation") == "calculate" and payload.get("interactive") is True and identifier is not None:
-        return _interactive_calculation(payload, identifier, expected, dispatch)
+        return _interactive_calculation(payload, identifier, expected, dispatch, progress)
     return _run(payload, identifier, expected, dispatch)
 
 
-def _interactive_calculation(payload, identifier, expected, dispatch):
+def _interactive_calculation(payload, identifier, expected, dispatch, progress):
     """Freeze under the journal lock, solve independently, publish through its normal receipt."""
     from dataclasses import replace
     from . import calculation_workspace, mechanical, projects
@@ -221,9 +221,12 @@ def _interactive_calculation(payload, identifier, expected, dispatch):
         token = previous_result.set(reuse)
         try:
             if retained:
+                if progress:
+                    progress({'stage':'reuse', 'message':'Reprise du résultat vérifié'})
                 status = retained
             else:
-                result = (projects.run_study if study else projects.run_case)(job / "input-case.json", solver, job / "result")
+                runner = projects.run_study if study else projects.run_case
+                result = runner(job / "input-case.json", solver, job / "result", **({"progress": progress} if progress else {}))
                 status = dict(execution_status=result["execution_status"], numerical_status=result["numerical_status"])
             calculation_workspace.mark_ready(job, binding, status)
         except KeyboardInterrupt:
@@ -232,6 +235,9 @@ def _interactive_calculation(payload, identifier, expected, dispatch):
             status = dict(execution_status="failed", numerical_status="not_evaluated", reason=str(exc))
         finally:
             previous_result.reset(token)
+
+        if progress:
+            progress({'stage':'publication', 'message':'Enregistrement du résultat'})
 
         def publish(_):
             # _run rechecks the original context and owns the writer lock at this point.

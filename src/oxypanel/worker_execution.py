@@ -31,6 +31,7 @@ MUTATIONS = frozenset((
     'declare_workshop_sent',
 ))
 
+_operation_name = re.compile(r'[a-z][a-z0-9_]*')
 _current = ContextVar('native_worker_execution', default=None)
 
 
@@ -48,7 +49,7 @@ def validate_origin(value, identifier):
     if (not isinstance(value, dict) or (set(value) - {'expected_context'}) != {'schema_version', 'kind', 'request_id', 'request_sha256', 'operation', 'publication_index'}
             or type(value['schema_version']) is not int or value['schema_version'] != 1
             or value['kind'] != 'NativeRequestOrigin'
-            or not isinstance(value['operation'], str) or not re.fullmatch(r'[a-z_]+', value['operation'])
+            or not isinstance(value['operation'], str) or not _operation_name.fullmatch(value['operation'])
             or not isinstance(value['request_sha256'], str) or not re.fullmatch(r'[a-f0-9]{64}', value['request_sha256'])
             or type(value['publication_index']) is not int or not 1 <= value['publication_index'] <= 100000):
         raise InputError('Origine de publication incompatible', code='review_journal')
@@ -76,7 +77,7 @@ def unwrap(value):
         raise InputError('Enveloppe native incompatible', code='schema')
     identifier = request_id(value['request_id'])
     payload = value['payload']
-    if not isinstance(payload.get('operation'), str) or not re.fullmatch(r'[a-z_]+', payload['operation']):
+    if not isinstance(payload.get('operation'), str) or not _operation_name.fullmatch(payload['operation']):
         raise InputError('Opération native incompatible', code='schema')
     expected = value.get('expected_context')
     if 'expected_context' in value and (not isinstance(expected, str) or not re.fullmatch(r'[a-f0-9]{64}', expected)):

@@ -62,7 +62,9 @@ const defaultBudget = 120;
 // D2 adds cut-edge snapping and the protected-zone drawing in the brief, sharing the
 // dimensioned panel frame. Total JS is 1 995.9 KiB; the individual chunk limits still hold.
 // D3 adds clipboard and drop imports plus the lazy side-by-side cut comparison.
-const totalBudget = 2005;
+// D4 adopts the Base UI panel picker in the comparison dialog (~35 KiB including shared helpers).
+// The picker loads on demand; the existing startup, renderer and other chunk limits still apply.
+const totalBudget = 2043;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

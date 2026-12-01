@@ -666,7 +666,7 @@ def main():
         native_input = request
         request, identifier = unwrap(native_input)
         expected = native_input.get("expected_context") if identifier is not None else None
-        result = run(request, identifier, expected, dispatch)
+        result = run(request, identifier, expected, dispatch, progress=lambda data: emit("progress", data))
         emit("result", result)
         return 0
     except KeyboardInterrupt:

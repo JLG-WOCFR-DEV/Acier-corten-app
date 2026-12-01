@@ -1,0 +1,884 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { observeCanvasSize } from './observeCanvasSize';
+import { errorMessage } from '../actionableError';
+import { preferencesStorage } from '../services/preferencesStore';
+import { isNativeDesktop as isTauri, reportViewerDiagnostic } from '../services/desktopService';
+import { type ViewData, cachedSolidGeometryAsync, deformationInfluences, resultGeometry } from '../plateGeometry';
+import { buildSolidBuffers } from '../solidBuilder';
+import { createFieldMaterial, fieldSettings } from './fieldMaterial';
+import {
+  type Axis,
+  type ViewName,
+  clipSpecification,
+  createProbeGesture,
+  deformedBounds,
+  firstVisibleHit,
+  formatProbe,
+  formatSurface,
+  probeFromVertices,
+  serializeViewPreference,
+  viewPose,
+} from '../inspection';
+import { recordDebug } from '../debugLog';
+import { WEBGL_LOST, WEBGL_UNAVAILABLE } from '../sessionState';
+import { resolvedSceneTheme, sceneChrome } from '../view3dChrome';
+import { serializeAppearance, type MaterialAppearance } from '../materialAppearance';
+import { createMetalMaterials, createStudioEnvironment, physicalUVs } from '../metalRendering';
+import { createPresentation, gardenBounds } from './presentation';
+import { shadowFrame, sunDirection, sunlight, sunPosition, type SunSetting } from './sun';
+export type SharedCamera = {
+  revision: number;
+  owner: string;
+  position: [number, number, number];
+  target: [number, number, number];
+  up?: [number, number, number];
+};
+
+type Projection = 'orthographic' | 'perspective';
+export type SceneFinding = { position_mm?: unknown; [key: string]: unknown };
+export type SceneInput = {
+  data: ViewData;
+  field: string;
+  scale: number;
+  colorMaximum: number | null;
+  deflectionMaximum?: number;
+  clip: number;
+  clipAxis: Axis;
+  garden: boolean;
+  appearance: MaterialAppearance;
+  sun: SunSetting;
+  projection: Projection;
+  onCamera?: (pose: Required<Pick<SharedCamera, 'position' | 'up' | 'target'>>) => void;
+  onSelectFinding?: (finding: SceneFinding) => void;
+  onWebglUnavailable?: () => void;
+};
+type Feedback = {
+  setFailure: (message: string) => void;
+  setProbe: (message: string) => void;
+  setHover: (message: string) => void;
+  setAimed: (view: ViewName) => void;
+};
+/** What the camera frames: the plate, plus the posts and figure of the garden scene. */
+const framedBounds = (current: { data: ViewData; scale: number; garden?: boolean }) =>
+  gardenBounds(deformedBounds(current.data, current.scale), current.data, !!current.garden);
+
+/** One mounted canvas. Effects in Plate3D own subscriptions and call the matching cleanup. */
+export function createSceneController(
+  el: HTMLDivElement,
+  initialView: ViewName,
+  input: () => SceneInput,
+  { setFailure, setHover, setProbe, setAimed }: Feedback,
+) {
+  setFailure('');
+  let state: any;
+  let applying = false;
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  } catch {
+    setFailure(WEBGL_UNAVAILABLE);
+    input().onWebglUnavailable?.();
+    recordDebug('error', WEBGL_UNAVAILABLE);
+    if (isTauri()) void reportViewerDiagnostic({ status: 'webgl_unavailable' });
+    return;
+  }
+  try {
+    const gl = renderer.getContext();
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const gpu = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : 'WebGL 2';
+    recordDebug('graphics', `Rendu ${gpu}`);
+  } catch {
+    recordDebug('graphics', 'Rendu WebGL 2');
+  }
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  // Neutral keeps the hues of the photographed finishes; ACES pushed rust towards pink.
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.localClippingEnabled = true;
+  const chromeNow = () => sceneChrome(resolvedSceneTheme(document.documentElement.className));
+  renderer.setClearColor(chromeNow().clear);
+  el.appendChild(renderer.domElement);
+  renderer.domElement.setAttribute(
+    'aria-label',
+    'Tôle en 3D : glisser pour tourner, molette pour zoomer, clic pour sonder',
+  );
+  renderer.domElement.tabIndex = 0;
+  const scene = new THREE.Scene(),
+    viewCamera = new THREE.PerspectiveCamera(36, 1, 0.01, 100000),
+    ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100000);
+  const controls = new OrbitControls(viewCamera, renderer.domElement);
+  controls.enableDamping = false;
+  const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e6);
+  const materials = createMetalMaterials(
+    input().appearance,
+    clipPlane,
+    renderer.capabilities.getMaxAnisotropy(),
+    undefined,
+    () => state?.render?.(),
+  );
+  const metal = materials.face,
+    edgeMetal = materials.edge;
+  const disposeEnvironment = createStudioEnvironment(renderer, scene, () => state?.render?.());
+  const stressField = createFieldMaterial(clipPlane),
+    mapMaterial = stressField.material;
+  const referenceMaterial = new THREE.MeshBasicMaterial({
+    color: '#6e6256',
+    transparent: true,
+    opacity: 0.28,
+    side: THREE.DoubleSide,
+    clippingPlanes: [clipPlane],
+    depthWrite: false,
+  });
+  const hemi = new THREE.HemisphereLight('#ffffff', '#77736c', 0.6);
+  hemi.userData.role = 'hemisphere';
+  scene.add(hemi);
+  const light = new THREE.DirectionalLight('#ffffff', 2.2);
+  light.castShadow = true;
+  light.shadow.mapSize.set(1024, 1024);
+  light.shadow.bias = -0.00005;
+  scene.add(light);
+  scene.add(light.target);
+  state = {
+    renderer,
+    scene,
+    camera: viewCamera,
+    ortho,
+    controls,
+    metal,
+    edgeMetal,
+    materials,
+    appearanceKey: serializeAppearance(input().appearance),
+    mapMaterial,
+    stressField,
+    referenceMaterial,
+    clipPlane,
+    bucket: [],
+    colored: undefined,
+    framed: false,
+    active: viewCamera,
+    userAimed: false,
+    lastPreset: initialView,
+  };
+  let renderFrame = 0;
+  const draw = () => {
+    renderFrame = 0;
+    if (state.unavailable) return;
+    renderer.render(scene, state.active);
+    state.afterRender?.();
+    state.afterRender = undefined;
+  };
+  state.render = () => {
+    if (!state.unavailable && !renderFrame) renderFrame = requestAnimationFrame(draw);
+  };
+
+  function publish() {
+    if (state.unavailable || applying || !input().onCamera) return;
+    const cam = state.active;
+    input().onCamera?.({
+      position: [cam.position.x, cam.position.y, cam.position.z],
+      target: [controls.target.x, controls.target.y, controls.target.z],
+      up: [cam.up.x, cam.up.y, cam.up.z],
+    });
+  }
+  function fitOrtho() {
+    const aspect = Math.max(0.25, el.clientWidth / Math.max(1, el.clientHeight)),
+      distance = Math.max(1, ortho.position.distanceTo(controls.target)),
+      half = distance * 0.42;
+    ortho.left = -half * aspect;
+    ortho.right = half * aspect;
+    ortho.top = half;
+    ortho.bottom = -half;
+    ortho.updateProjectionMatrix();
+  }
+  state.fitOrtho = fitOrtho;
+  function preset(view: string) {
+    const current = input(),
+      aspect = Math.max(0.25, el.clientWidth / Math.max(1, el.clientHeight));
+    const pose = viewPose(view, framedBounds(current), aspect);
+    const cam = state.active;
+    applying = true;
+    cam.up.set(...pose.up);
+    cam.position.set(...pose.position);
+    controls.target.set(...pose.target);
+    state.lastPreset = pose.view;
+    setAimed(pose.view);
+    state.userAimed = false;
+    if (cam === ortho) fitOrtho();
+    controls.update();
+    applying = false;
+    state.render();
+    publish();
+    try {
+      preferencesStorage.setItem(
+        'oxypanel.view3d',
+        serializeViewPreference({ projection: input().projection, view: pose.view }),
+      );
+    } catch {
+      /* navigation privée */
+    }
+  }
+  const actions = {
+    camera: preset,
+    zoom: (factor: number) => {
+      const cam = state.active;
+      cam.position.sub(controls.target).multiplyScalar(factor).add(controls.target);
+      if (cam === ortho) fitOrtho();
+      controls.update();
+      state.render();
+      publish();
+    },
+  };
+  state.preset = preset;
+  state.paintGrid = (span: number, floorZ: number) => {
+    if (state.grid) {
+      state.scene.remove(state.grid);
+      state.grid.geometry?.dispose();
+      const materials = Array.isArray(state.grid.material) ? state.grid.material : [state.grid.material];
+      for (const material of materials) material?.dispose();
+    }
+    const color = chromeNow().grid;
+    const grid = new THREE.GridHelper(Math.max(span * 1.6, 1), 8, color, color);
+    grid.rotation.x = Math.PI / 2;
+    grid.position.z = floorZ - Math.max(span * 0.03, 0.2);
+    grid.userData.role = 'grid';
+    state.scene.add(grid);
+    state.grid = grid;
+    state.gridSpan = span;
+    state.gridZ = floorZ;
+    grid.visible = input().data.kind === 'result' && input().field !== 'metal';
+  };
+  controls.addEventListener('start', () => {
+    state.userAimed = true;
+  });
+  controls.addEventListener('change', () => {
+    state.render();
+    publish();
+  });
+  const stopSizing = observeCanvasSize(el, (w, h, ratio) => {
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+    renderer.setSize(w, h, false);
+    viewCamera.aspect = w / h;
+    viewCamera.updateProjectionMatrix();
+    if (state.active === ortho) fitOrtho();
+    cancelAnimationFrame(renderFrame);
+    draw();
+  });
+  const ray = new THREE.Raycaster(),
+    mouse = new THREE.Vector2();
+  const gesture = createProbeGesture((x, y) => {
+    const finding = pickFinding(x, y);
+    if (finding) input().onSelectFinding?.(finding);
+    else setProbe(sample(x, y));
+  });
+  state.cancelProbeGesture = gesture.cancel;
+  let hoverFrame = 0;
+  function point(event: PointerEvent) {
+    gesture.move(event);
+    if (event.buttons) return;
+    const clientX = event.clientX,
+      clientY = event.clientY;
+    cancelAnimationFrame(hoverFrame);
+    hoverFrame = requestAnimationFrame(() => setHover(sample(clientX, clientY)));
+  }
+  function pickFinding(clientX: number, clientY: number) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    if (!state.findings || !input().onSelectFinding || !rect.width || !rect.height) return undefined;
+    mouse.set(((clientX - rect.left) / rect.width) * 2 - 1, (-(clientY - rect.top) / rect.height) * 2 + 1);
+    ray.setFromCamera(mouse, state.active);
+    return ray.intersectObjects(state.findings.children, false)[0]?.object.userData.finding;
+  }
+  function sample(clientX: number, clientY: number) {
+    const current = input(),
+      colored = state.colored;
+    const rect = renderer.domElement.getBoundingClientRect();
+    const absent = 'Aucune face de métal visible à cet endroit.';
+    if (
+      !rect.width ||
+      !rect.height ||
+      clientX < rect.left ||
+      clientX > rect.right ||
+      clientY < rect.top ||
+      clientY > rect.bottom
+    )
+      return absent;
+    mouse.set(((clientX - rect.left) / rect.width) * 2 - 1, (-(clientY - rect.top) / rect.height) * 2 + 1);
+    ray.setFromCamera(mouse, state.active);
+    const meshes = state.bucket.filter(
+      (object: THREE.Object3D) =>
+        object instanceof THREE.Mesh &&
+        (object.userData.role === 'face' || object.userData.role === 'wall' || object.userData.role === 'solid'),
+    );
+    const spec = {
+      normal: [state.clipPlane.normal.x, state.clipPlane.normal.y, state.clipPlane.normal.z] as [
+        number,
+        number,
+        number,
+      ],
+      constant: state.clipPlane.constant,
+    };
+    const hit = firstVisibleHit(ray.intersectObjects(meshes, false), spec) as
+      THREE.Intersection<THREE.Mesh> | undefined;
+    if (!hit?.face || !hit.object.userData.role) return absent;
+    if (hit.object.userData.role !== 'face' || !colored)
+      return formatSurface(hit.object.userData.role === 'wall' ? 'wall' : 'geometry');
+    const geometry = colored.geometry,
+      face = hit.face;
+    // The amplified corners, as drawn and as hit: the displacement is a morph target.
+    const a = colored.getVertexPosition(face.a, new THREE.Vector3()),
+      b = colored.getVertexPosition(face.b, new THREE.Vector3()),
+      c = colored.getVertexPosition(face.c, new THREE.Vector3()),
+      weights = new THREE.Vector3();
+    THREE.Triangle.getBarycoord(hit.point, a, b, c, weights);
+    const nodes = geometry.getAttribute('node');
+    const reading = probeFromVertices(
+      current.data,
+      geometry.getAttribute('element').getX(face.a),
+      geometry.getAttribute('faceSign').getX(face.a) > 0 ? 1 : -1,
+      [weights.x, weights.y, weights.z],
+      [nodes.getX(face.a), nodes.getX(face.b), nodes.getX(face.c)],
+    );
+    return formatProbe(reading);
+  }
+  function press(event: PointerEvent) {
+    cancelAnimationFrame(hoverFrame);
+    gesture.press(event);
+  }
+  function keep(event: PointerEvent) {
+    cancelAnimationFrame(hoverFrame);
+    gesture.release(event);
+  }
+  function cancel() {
+    cancelAnimationFrame(hoverFrame);
+    gesture.cancel();
+    setHover('');
+  }
+  let closing = false;
+  const leave = () => {
+      cancelAnimationFrame(hoverFrame);
+      setHover('');
+    },
+    lost = (event: Event) => {
+      if (closing) return;
+      state.unavailable = true;
+
+      cancel();
+      setProbe('');
+      event.preventDefault();
+      setFailure(WEBGL_LOST);
+      recordDebug('error', WEBGL_LOST);
+    };
+  renderer.domElement.addEventListener('pointerdown', press);
+  renderer.domElement.addEventListener('pointermove', point);
+  renderer.domElement.addEventListener('pointerleave', leave);
+  renderer.domElement.addEventListener('pointerup', keep);
+  renderer.domElement.addEventListener('webglcontextlost', lost);
+  renderer.domElement.addEventListener('pointercancel', cancel);
+  function dispose() {
+    closing = true;
+    cancelAnimationFrame(hoverFrame);
+    cancelAnimationFrame(renderFrame);
+    state.unavailable = true;
+    stopSizing();
+    controls.dispose();
+
+    renderer.domElement.removeEventListener('pointerdown', press);
+    renderer.domElement.removeEventListener('pointermove', point);
+    renderer.domElement.removeEventListener('pointerleave', leave);
+    renderer.domElement.removeEventListener('pointerup', keep);
+    renderer.domElement.removeEventListener('webglcontextlost', lost);
+    renderer.domElement.removeEventListener('pointercancel', cancel);
+    for (const object of state.bucket)
+      object.traverse((mesh: any) => {
+        mesh.geometry?.dispose();
+        const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const material of materials)
+          if (material && ![state.metal, state.edgeMetal, mapMaterial, referenceMaterial].includes(material))
+            material.dispose();
+      });
+    if (state.grid) {
+      state.grid.geometry?.dispose();
+      const materials = Array.isArray(state.grid.material) ? state.grid.material : [state.grid.material];
+      for (const material of materials) material?.dispose();
+    }
+    if (state.findings) state.disposeFindings?.(state.findings);
+    state.presentation?.dispose();
+    state.materials.dispose();
+    disposeEnvironment();
+    light.dispose();
+    mapMaterial.dispose();
+    referenceMaterial.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+    renderer.domElement.remove();
+  }
+  function observeTheme() {
+    const apply = () => {
+      if (state.unavailable) return;
+      const chrome = sceneChrome(resolvedSceneTheme(document.documentElement.className));
+      const metalVisible = input().field === 'metal' || input().data.kind === 'geometry';
+      state.renderer.setClearColor(
+        metalVisible ? (input().appearance.scene === 'garden' ? '#dce5e1' : '#efefef') : chrome.clear,
+      );
+      if (state.paintGrid && state.gridSpan != null) state.paintGrid(state.gridSpan, state.gridZ);
+      state.render();
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }
+  function rebuild() {
+    if (state.unavailable) return;
+    const current = input();
+    for (const object of state.bucket) {
+      state.scene.remove(object);
+      object.traverse((mesh: any) => {
+        mesh.geometry?.dispose();
+        const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const material of materials)
+          if (
+            material &&
+            ![state.metal, state.edgeMetal, state.mapMaterial, state.referenceMaterial].includes(material)
+          )
+            material.dispose();
+      });
+    }
+    state.bucket = [];
+    state.colored = undefined;
+    state.deformed = [];
+    state.markers = [];
+    state.peakMarker = undefined;
+    state.axes = undefined;
+    // A solid still building for an earlier render is dropped when it arrives.
+    const generation = (state.generation = (state.generation ?? 0) + 1);
+    /** The set around the plate, which follows the metal view: studio or garden, clear colour and grid. */
+    state.stage = () => {
+      const current = input(),
+        metal = current.data.kind === 'geometry' || current.field === 'metal';
+      state.presentation?.dispose();
+      state.presentation = createPresentation(
+        state.scene,
+        current.data.width_mm,
+        current.data.height_mm,
+        current.data.thickness_mm,
+        !!current.garden,
+        state.renderer,
+        () => state.render(),
+      );
+      state.renderer.setClearColor(
+        metal
+          ? current.garden
+            ? '#dce5e1'
+            : '#efefef'
+          : sceneChrome(resolvedSceneTheme(document.documentElement.className)).clear,
+      );
+      if (state.grid) state.grid.visible = !metal;
+      // The garden's sun intensity at full daylight, before aimSun scales it with the elevation.
+      state.gardenSun = state.scene.children.find(
+        (item: THREE.Object3D) => item instanceof THREE.DirectionalLight,
+      )?.intensity;
+      state.metalShown = metal;
+      state.gardenShown = !!current.garden;
+    };
+    /** Face colours and material for the current field; the geometry is untouched. */
+    state.paint = () => {
+      const current = input();
+      state.stressField.apply(
+        fieldSettings(current.data, current.field, current.colorMaximum, current.deflectionMaximum),
+      );
+      if (state.colored) state.colored.material = current.field === 'metal' ? state.metal : state.mapMaterial;
+    };
+    /** In the garden, the light is the sun of the chosen hour, month and facing; false elsewhere. */
+    state.aimSun = () => {
+      const current = input(),
+        light = state.scene.children.find((item: THREE.Object3D) => item instanceof THREE.DirectionalLight) as
+          THREE.DirectionalLight | undefined;
+      if (!light || !current.garden) return false;
+      const setting = input().sun,
+        position = sunPosition(setting),
+        direction = sunDirection(position, setting.facing),
+        bounds = framedBounds(current),
+        span = Math.max(current.data.width_mm, current.data.height_mm, 1),
+        floor = -current.data.height_mm / 2;
+      // The framed scene and the shrubs behind it, which also cast shadows.
+      const box = new THREE.Box3(new THREE.Vector3(...bounds.min), new THREE.Vector3(...bounds.max)).union(
+        new THREE.Box3(
+          new THREE.Vector3(-1.1 * span, floor, -0.65 * span),
+          new THREE.Vector3(1.1 * span, floor + 0.5 * span, 0),
+        ),
+      );
+      const frame = shadowFrame(direction, box, floor),
+        shadow = light.shadow.camera;
+      light.position.copy(frame.center).addScaledVector(direction, frame.distance);
+      light.target.position.copy(frame.center);
+      shadow.left = frame.left;
+      shadow.right = frame.right;
+      shadow.bottom = frame.bottom;
+      shadow.top = frame.top;
+      shadow.near = frame.near;
+      shadow.far = frame.far;
+      shadow.updateProjectionMatrix();
+      light.shadow.needsUpdate = true;
+      const daylight = sunlight(position.elevation);
+      light.color.copy(daylight.color);
+      light.intensity = state.gardenSun * daylight.scale;
+      state.presentation?.sky?.material.uniforms.sun.value.copy(direction);
+      return true;
+    };
+    /** Everything sized by the amplified plate: displacement, bounds, clipping, cameras, light and helpers. */
+    state.frame = () => {
+      const current = input();
+      const bounds = deformedBounds(current.data, current.scale);
+      const extent = (box: typeof bounds) =>
+        Math.max(box.max[0] - box.min[0], box.max[1] - box.min[1], box.max[2] - box.min[2], 1);
+      const span = extent(bounds),
+        // The light and its shadow also cover the garden's scale references.
+        lit = extent(framedBounds(current));
+      const influences = deformationInfluences(current.scale),
+        box = new THREE.Box3(new THREE.Vector3(...bounds.min), new THREE.Vector3(...bounds.max));
+      for (const mesh of state.deformed as THREE.Mesh[]) {
+        mesh.morphTargetInfluences = [...influences];
+        // three bounds morph targets at unit influence; culling and raycasts need the amplified plate.
+        mesh.geometry.boundingBox = box.clone();
+        mesh.geometry.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+      }
+      const spec = clipSpecification(bounds, current.clipAxis, current.clip);
+      state.clipPlane.normal.set(...spec.normal);
+      state.clipPlane.constant = spec.constant;
+      state.camera.near = span / 10000;
+      state.camera.far = span * 100;
+      state.camera.updateProjectionMatrix();
+      state.ortho.near = span / 10000;
+      state.ortho.far = span * 100;
+      state.ortho.updateProjectionMatrix();
+      state.controls.minDistance = span * 0.03;
+      state.controls.maxDistance = span * 15;
+      const light = state.scene.children.find((item: THREE.Object3D) => item instanceof THREE.DirectionalLight) as
+        THREE.DirectionalLight | undefined;
+      if (light) light.shadow.normalBias = lit * 0.00005;
+      if (light && !state.aimSun()) {
+        light.position.copy(light.userData.direction).multiplyScalar(lit * 2.4);
+        light.target.position.set(0, 0, 0);
+        const shadow = light.shadow.camera;
+        shadow.left = shadow.bottom = -lit * 1.2;
+        shadow.right = shadow.top = lit * 1.2;
+        shadow.near = lit * 0.01;
+        shadow.far = lit * 7;
+        shadow.updateProjectionMatrix();
+        light.shadow.needsUpdate = true;
+      }
+      for (const marker of state.markers as THREE.Object3D[]) marker.scale.setScalar(span * 0.008);
+      if (state.peakMarker) {
+        const peak = current.data.peak_normal!;
+        const [x, y, z] = peak.position_mm;
+        const [ux, uy, uz] = peak.displacement_mm ?? [0, 0, peak.signed_mm];
+        state.peakMarker.position.set(
+          x - current.data.width_mm / 2 + ux * current.scale,
+          y - current.data.height_mm / 2 + uy * current.scale,
+          z + uz * current.scale,
+        );
+        state.peakMarker.scale.setScalar(span * 0.014);
+      }
+      if (state.axes) {
+        state.axes.scale.setScalar(span * 0.13);
+        state.axes.position.set(-current.data.width_mm / 2 - span * 0.15, -current.data.height_mm / 2, 0);
+      }
+      state.paintGrid?.(span, bounds.min[2]);
+      if (state.grid) state.grid.visible = !state.metalShown;
+      const frameKey = `${current.garden}:${current.scale}:${current.data.width_mm}:${current.data.height_mm}:${current.data.thickness_mm}:${current.data.max_displacement_mm ?? ''}:${current.data.triangles?.length ?? 0}`;
+      if (!state.framed || (state.frameKey !== frameKey && !state.userAimed)) {
+        state.preset(state.lastPreset || initialView);
+        state.framed = true;
+      } else state.render();
+      state.frameKey = frameKey;
+    };
+    state.stage();
+    if (current.data.kind === 'result') {
+      // Built once at rest: the amplification, the field and its scale change uniforms, not these buffers.
+      const built = resultGeometry(current.data);
+      // Coordinates for the metal maps either way, so switching to the metal view needs no rebuild.
+      physicalUVs(built.faces, state.materials.tileMm);
+      // The edge maps carry the cutting striations and need coordinates along the cut.
+      physicalUVs(built.walls, state.materials.tileMm);
+      const colored = new THREE.Mesh(built.faces, current.field === 'metal' ? state.metal : state.mapMaterial);
+      colored.castShadow = true;
+      colored.receiveShadow = false;
+      colored.userData.role = 'face';
+      state.scene.add(colored);
+      state.bucket.push(colored);
+      state.colored = colored;
+      state.deformed.push(colored);
+      const side = new THREE.Mesh(built.walls, state.edgeMetal);
+      side.castShadow = true;
+      side.receiveShadow = false;
+      side.userData.role = 'wall';
+      state.scene.add(side);
+      state.bucket.push(side);
+      state.deformed.push(side);
+    } else {
+      // Dense motifs take a moment to triangulate: built in a worker, added when ready.
+      void cachedSolidGeometryAsync(current.data, buildSolidBuffers)
+        .then((geometry) => {
+          if (state.unavailable || state.generation !== generation) {
+            geometry.dispose();
+            return;
+          }
+          const solid = new THREE.Mesh(physicalUVs(geometry, state.materials.tileMm), [state.metal, state.edgeMetal]);
+          solid.castShadow = true;
+          solid.receiveShadow = false;
+          solid.userData.role = 'solid';
+          state.scene.add(solid);
+          state.bucket.push(solid);
+          state.render();
+          reportRendered();
+        })
+        .catch((err: unknown) => {
+          if (state.unavailable || state.generation !== generation) return;
+          const message = errorMessage(err);
+          setFailure(`Construction 3D impossible : ${message}`);
+          recordDebug('error', `Construction 3D impossible : ${message}`);
+        });
+    }
+    const axes = new THREE.AxesHelper(1);
+    state.scene.add(axes);
+    state.bucket.push(axes);
+    state.axes = axes;
+    state.paint();
+    state.frame();
+    function reportRendered() {
+      if (isTauri())
+        void reportViewerDiagnostic({
+          status: 'rendered',
+          triangles: state.renderer.info.render.triangles,
+          kind: current.data.kind,
+          solver: current.data.solver ?? null,
+        });
+    }
+    state.afterRender = current.data.kind === 'result' ? reportRendered : undefined;
+  }
+  function showWire(wire: boolean) {
+    if (state.unavailable || !wire || !state.colored) return;
+    // The face buffers drawn as edges, so the wireframe follows the amplification without rebuilding the scene.
+    const mat = new THREE.MeshBasicMaterial({ color: '#263644', transparent: true, opacity: 0.24, wireframe: true });
+    const lines = new THREE.Mesh(state.colored.geometry, mat);
+    lines.morphTargetInfluences = [...deformationInfluences(input().scale)];
+    state.scene.add(lines);
+    state.deformed.push(lines);
+    state.render();
+    return () => {
+      state.scene.remove(lines);
+      state.deformed = state.deformed.filter((item: THREE.Mesh) => item !== lines);
+      mat.dispose();
+      if (!state.unavailable) state.render();
+    };
+  }
+  function showReference(data: ViewData, reference: boolean) {
+    if (state.unavailable || !reference || data.kind !== 'result') return;
+    let active = true;
+    let group: THREE.Group | null = null;
+    let disposeRef: ((g: THREE.Group, mat: THREE.Material) => void) | null = null;
+    void import('./loadOverlayGroup').then(({ createReferenceOverlayGroup, disposeReferenceOverlayGroup }) => {
+      if (!active || state.unavailable) return;
+      group = createReferenceOverlayGroup(data, state.referenceMaterial);
+      disposeRef = disposeReferenceOverlayGroup;
+      state.scene.add(group);
+      state.render();
+    });
+    return () => {
+      active = false;
+      if (group) {
+        state.scene.remove(group);
+        disposeRef?.(group, state.referenceMaterial);
+        if (!state.unavailable) state.render();
+      }
+    };
+  }
+  function showLoads(data: ViewData, showLoads: boolean) {
+    if (state.unavailable || !showLoads || data.kind !== 'result') return;
+    let active = true;
+    let builtGroup: THREE.Group | null = null;
+    let disposeOverlay: ((group: THREE.Group) => void) | null = null;
+    void import('./loadOverlayGroup').then(({ createLoadOverlayGroup, disposeLoadOverlayGroup }) => {
+      if (!active || state.unavailable) return;
+      const built = createLoadOverlayGroup(data);
+      if (!built) return;
+      builtGroup = built.group;
+      disposeOverlay = disposeLoadOverlayGroup;
+      state.markers = built.markers;
+      state.peakMarker = built.peakMarker;
+      state.scene.add(built.group);
+      state.frame?.();
+    });
+    return () => {
+      active = false;
+      if (builtGroup) {
+        state.scene.remove(builtGroup);
+        state.markers = [];
+        state.peakMarker = undefined;
+        disposeOverlay?.(builtGroup);
+        if (!state.unavailable) state.render();
+      }
+    };
+  }
+  function setAppearance(appearance: MaterialAppearance) {
+    if (!state?.stage || state.unavailable) return;
+    const key = serializeAppearance(appearance),
+      previous = key === state.appearanceKey ? undefined : state.materials;
+    if (previous) {
+      // Same plate, new finish: the meshes keep their buffers and only take the new materials.
+      const next = createMetalMaterials(
+        appearance,
+        state.clipPlane,
+        state.renderer.capabilities.getMaxAnisotropy(),
+        undefined,
+        () => state.render(),
+      );
+      const swap = (material: THREE.Material) =>
+        material === previous.face ? next.face : material === previous.edge ? next.edge : material;
+      for (const object of state.bucket)
+        object.traverse((mesh: any) => {
+          if (!mesh.isMesh) return;
+          if (next.tileMm !== previous.tileMm && ['face', 'wall', 'solid'].includes(mesh.userData.role))
+            physicalUVs(mesh.geometry, next.tileMm);
+          mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
+        });
+      state.materials = next;
+      state.metal = next.face;
+      state.edgeMetal = next.edge;
+      state.appearanceKey = key;
+    }
+    if (!!input().garden !== state.gardenShown) {
+      state.stage();
+      state.frame();
+    } else if (previous) state.render();
+    // Released after the first frame with the new materials, so their shared shader program stays compiled.
+    previous?.dispose();
+  }
+  function paintField() {
+    if (!state?.paint || state.unavailable) return;
+    state.paint();
+    const current = input(),
+      metal = current.data.kind === 'geometry' || current.field === 'metal';
+    // Entering or leaving the metal view changes the set, and the garden widens the framed scene.
+    if (metal !== state.metalShown || !!current.garden !== state.gardenShown) {
+      state.stage();
+      state.frame();
+    } else state.render();
+  }
+  function frame() {
+    if (!state?.frame || state.unavailable) return;
+    state.frame();
+  }
+  function markFindings(
+    data: ViewData,
+    findings: readonly SceneFinding[] | undefined,
+    selectedFinding: SceneFinding | null | undefined,
+    scale: number,
+  ) {
+    if (state.unavailable) return;
+    let active = true;
+    if (state.findings) {
+      state.scene.remove(state.findings);
+      state.disposeFindings?.(state.findings);
+      state.findings = undefined;
+    }
+    if (findings?.length) {
+      void import('./findingSprites').then(({ createFindingSprites, disposeFindingSprites }) => {
+        if (!active || state.unavailable) return;
+        state.disposeFindings = disposeFindingSprites;
+        state.findings = createFindingSprites(data, findings, selectedFinding, scale);
+        state.scene.add(state.findings);
+        state.render();
+      });
+    } else {
+      state.render();
+    }
+    return () => {
+      active = false;
+    };
+  }
+  function setClip() {
+    if (state.unavailable) return;
+    const current = input();
+    const bounds = deformedBounds(current.data, current.scale);
+    const spec = clipSpecification(bounds, current.clipAxis, current.clip);
+    state.clipPlane.normal.set(...spec.normal);
+    state.clipPlane.constant = spec.constant;
+    state.render();
+  }
+  function setProjection(projection: Projection) {
+    if (state.unavailable) return;
+    const previous = state.active,
+      next = projection === 'orthographic' ? state.ortho : state.camera;
+    next.position.copy(previous.position);
+    next.up.copy(previous.up);
+    state.active = next;
+    state.controls.object = next;
+    if (next === state.ortho) state.fitOrtho();
+    state.controls.update();
+    state.render();
+    if (!applying && input().onCamera) {
+      const cam = state.active;
+      input().onCamera?.({
+        position: [cam.position.x, cam.position.y, cam.position.z],
+        target: [state.controls.target.x, state.controls.target.y, state.controls.target.z],
+        up: [cam.up.x, cam.up.y, cam.up.z],
+      });
+    }
+    try {
+      preferencesStorage.setItem(
+        'oxypanel.view3d',
+        serializeViewPreference({ projection, view: state.lastPreset || 'iso' }),
+      );
+    } catch {
+      /* navigation privée */
+    }
+  }
+  function syncCamera(camera: SharedCamera | null | undefined, viewId: string) {
+    if (state.unavailable || !camera || camera.owner === viewId) return;
+    applying = true;
+    state.active.position.set(...camera.position);
+    if (camera.up) state.active.up.set(...camera.up);
+    state.controls.target.set(...camera.target);
+    if (state.active === state.ortho) state.fitOrtho();
+    state.controls.update();
+    applying = false;
+    state.render();
+  }
+
+  return {
+    dispose,
+    observeTheme,
+    rebuild,
+    showWire,
+    showReference,
+    showLoads,
+    setAppearance,
+    paintField,
+    frame,
+    markFindings,
+    setClip,
+    setProjection,
+    syncCamera,
+    aimSun() {
+      if (!state.unavailable && state.aimSun?.()) state.render();
+    },
+    resetProbe() {
+      state.cancelProbeGesture?.();
+    },
+    camera(view: string) {
+      if (!state.unavailable) actions.camera(view);
+    },
+    zoom(factor: number) {
+      if (!state.unavailable) actions.zoom(factor);
+    },
+    capture() {
+      if (state.unavailable) return;
+      renderer.render(scene, state.active);
+      return renderer.domElement;
+    },
+  };
+}

@@ -11,6 +11,8 @@ function chunkName(id: string) {
   if (/[\\/]node_modules[\\/]three[\\/]examples[\\/]jsm[\\/]loaders[\\/]HDRLoader/.test(id)) return null;
   // three is shared by several lazy views; a named chunk keeps its budget stable.
   if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'three';
+  // The comparison picker is lazy. Keep its select implementation out of the startup libraries.
+  if (/[\\/]node_modules[\\/]@base-ui[\\/]react[\\/]select[\\/]/.test(id)) return null;
   if (startupLibraries.test(id)) return 'vendor';
   return null;
 }

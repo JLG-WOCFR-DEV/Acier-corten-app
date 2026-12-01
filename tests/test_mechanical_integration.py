@@ -13,7 +13,9 @@ def test_actual_beam_then_singular_model(tmp_path,solver):
     source=tmp_path/'beam.wkt';source.write_text(box(0,0,30,300).wkt)
     case=MechanicalCase('test','beam.wkt',30,300,3,'clamped_bottom',Loads(1e-5))
     path=tmp_path/'case.json';write_json(path,case.to_dict())
-    run=run_case(path,solver,tmp_path/'good')
+    progress = []
+    run=run_case(path,solver,tmp_path/'good',progress=progress.append)
+    assert [event['stage'] for event in progress] == ['mesh', 'solver', 'fields']
     assert run['execution_status']=='completed'
     assert run['numerical_status']=='satisfactory'
     assert run['qualification_status']=='not_evaluated'

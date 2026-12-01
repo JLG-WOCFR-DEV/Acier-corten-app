@@ -150,6 +150,7 @@ export default function App({
   const {
     busy,
     calculating,
+    calculationProgress,
     cancelCalculation,
     perform,
     background,
@@ -280,6 +281,7 @@ export default function App({
       busy ||
       calculating ||
       importing.current ||
+      comparisonOpen ||
       browserMotif ||
       document.querySelector('dialog[open], [aria-modal="true"]')
     )
@@ -661,6 +663,7 @@ export default function App({
         setDebugOpen={setDebugOpen}
       />
       <StatusBar
+        progress={calculationProgress}
         status={calculating && !busy ? { tone: 'busy', text: 'Calcul mécanique en cours' } : footerStatus}
         busy={busy}
         cancelCalculation={calculating ? cancelCalculation : undefined}

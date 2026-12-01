@@ -145,9 +145,11 @@ Dans *Découpe → Ajouter un pont*, le glisser accroche les extrémités aux co
 
 Dans l’application installée, déposer un fichier reprend le parcours d’import. Dans *Décrire un motif*, coller un masque PNG conserve ses octets et les paramètres du brief ; un SVG collé reste éditable avant contrôle. *Comparer deux projets* affiche les découpes analysées, même sans calcul. La flèche est le maximum de |Uz| du calcul sélectionné. À charges et format identiques, deux géométries ou appuis différents peuvent être comparés sur leur flèche si les vérifications numériques sont satisfaisantes.
 
-#### D4 — Découpage maintenable et finition Design System
+#### D4 — Découpage maintenable et finition Design System · **fait**
 - Scinder `Plate3D.tsx` (~1 400 lignes) en extrayant la scène Three.js impérative dans `desktop/src/view3d/sceneController.ts` et `CuttingPromptWorkflow.tsx` (~910 lignes) en 3 sous-composants d’étape.
 - Remplacer progressivement les contrôles natifs (`button`, `select`, `dialog`) par les primitives déjà installées dans `desktop/src/components/ui/` (Base UI / shadcn) et enrichir `StatusBar.tsx` d’une progression par étape (Maillage → Solveur → Champs) avec durée écoulée.
+
+La scène WebGL possède son propre contrôleur de montage, de mise à jour et de libération des ressources. L’assistant conserve le brief et le dessin lors des allers-retours entre Idée, Prompt et Vérification. Le comparateur utilise le dialogue et le sélecteur de panneaux Base UI. Pendant un calcul, la barre d’état indique la phase transmise par le moteur, le niveau de raffinement et les durées de phase et de calcul. Une reprise depuis le cache a son propre libellé.
 
 ---
 

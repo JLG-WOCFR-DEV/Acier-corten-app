@@ -1,3 +1,4 @@
+import { beginCalculation, advanceCalculation, type CalculationProgress } from '../calculationProgress';
 import { createNativeWorkerTransport } from '../services/nativeWorker';
 import { useState, useCallback, useRef } from 'react';
 import { errorMessage, parseError } from '../actionableError';
@@ -128,6 +129,7 @@ export function createProjectWorkerCallbacks(
 
 /** The worker session bound to the open project. */
 export function useProjectWorker(input: Input) {
+  const [progress, setProgress] = useState<CalculationProgress | null>(null);
   const [currentOperation, setCurrentOperation] = useState('');
   const [managedCreationInterrupted, setManagedCreationInterrupted] = useState(false);
   const calculatingRef = useRef(false);
@@ -154,10 +156,15 @@ export function useProjectWorker(input: Input) {
       capture: () => ({ ...input.project.capture(), path: input.project.data?.path }),
       current: (context) => context.path === input.project.data?.path,
       start: () => {
+        setProgress(beginCalculation(performance.now(), input.project.data?.project.name));
         input.setError('');
         input.setMessages((messages) => [...messages, 'Calcul mécanique lancé.']);
       },
       progress: callbacks.progress,
+      activity: (event) => {
+        const now = performance.now();
+        setProgress((current) => current && advanceCalculation(current, event, now));
+      },
       result: (value, payload, context) => {
         if (input.project.data?.project.updated_utc > value.project.updated_utc) return false;
         if (!input.project.refreshMetadata(value, { ...input.project.capture(), edits: context.edits }, true)) {
@@ -192,6 +199,7 @@ export function useProjectWorker(input: Input) {
     ...worker,
     perform,
     calculating: calculation.busy,
+    calculationProgress: calculation.busy ? progress : null,
     cancelCalculation: calculation.cancel,
     currentOperation,
     managedCreationInterrupted,

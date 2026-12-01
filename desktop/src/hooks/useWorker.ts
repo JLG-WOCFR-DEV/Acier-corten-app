@@ -18,6 +18,7 @@ export function useWorker<Context>(
       result: (value, payload, context) => latest.current.result(value, payload, context),
       error: (error, payload) => latest.current.error(error, payload),
       progress: (data) => latest.current.progress(data),
+      activity: (data) => latest.current.activity?.(data),
     }),
   );
   const [perform] = useState(
