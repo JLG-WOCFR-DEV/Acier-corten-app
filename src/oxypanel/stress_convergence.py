@@ -67,6 +67,17 @@ def extract(text, mesh):
     return dict(polygons=shapely.polygons(vertices), values=np.column_stack([fields[p] for p in PHASES]), peaks=peaks)
 
 
+def restrict(field, region):
+    """Clip the piecewise-constant envelope to a common physical region before comparison."""
+    polygons = shapely.intersection(field["polygons"], region)
+    keep = shapely.area(polygons) > 0
+    if not np.any(keep):
+        raise ValueError("Aucune surface métallique dans la zone de comparaison.")
+    values = field["values"][keep]
+    peaks = {phase: {"peak_MPa": float(values[:, i].max())} for i, phase in enumerate(PHASES)}
+    return dict(polygons=polygons[keep], values=values, peaks=peaks)
+
+
 def compare(coarse, fine):
     """Integrate squared envelope differences on the actual intersection of the meshes."""
     a, b = coarse["polygons"], fine["polygons"]

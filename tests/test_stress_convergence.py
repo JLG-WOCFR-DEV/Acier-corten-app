@@ -43,3 +43,16 @@ def test_overlap_weights_retain_hotspot_movement_even_when_peaks_match():
     assert checks["loaded"]["field_rms_error_MPa"] == pytest.approx(9 * math.sqrt(1.5))
     assert not checks["loaded"]["passed"] and not checks["unloaded"]["passed"]
     assert compare(coarse, sample(b[:1], [1])) is None
+
+
+def test_local_envelope_excludes_remote_peaks_and_compares_the_same_metal_area():
+    import shapely
+    from oxypanel.stress_convergence import restrict
+
+    field = sample([[1, 2, 3], [2, 4, 3]], [1, 100])
+    local = restrict(field, shapely.box(-0.2, -0.2, 0.4, 0.4))
+    assert local["peaks"]["loaded"]["peak_MPa"] == pytest.approx(math.sqrt(3))
+    assert shapely.area(local["polygons"]).sum() == pytest.approx(0.16)
+    assert compare(local, local)["loaded"]["passed"]
+    with pytest.raises(ValueError, match="Aucune surface"):
+        restrict(field, shapely.box(1, 1, 2, 2))

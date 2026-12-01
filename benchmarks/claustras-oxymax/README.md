@@ -126,6 +126,25 @@ Deux critères numériques s’appliquent entre les deux derniers maillages. En 
 
 Le tableau de l’application distingue déplacements et contraintes et détaille les écarts par phase. La commande `mechanical-stability` sur une étude multi-maillage rend un code de sortie nul quand les deux verdicts convergent. Les contraintes aux points de Gauss décrivent l’intérieur de la tôle. Une vérification de résistance demanderait aussi de traiter les faces, le rayon réel au raccord et la loi de comportement du matériau.
 
+### Raffinement ciblé à la racine du col de 2 mm
+
+Feuille dressée de 400 × 400 × 3 mm, encastrée au bord inférieur, sous poids propre avec le même défaut initial global de +0,4 mm. Le niveau 0 reprend le dernier maillage de la campagne précédente. Les trois subdivisions suivantes visent des disques de rayons 5, 4 puis 3 mm centrés en (20, 200) mm. Chaque triangle touché est divisé en quatre. Les voisins qui partagent une arête divisée sont raccordés aux mêmes nœuds. Ce procédé conserve le contour, les ouvertures et les appuis, y compris les angles vifs aux points (20, 199) et (20, 201) mm.
+
+Le champ est comparé sur toute la plaque et sur le métal d’une fenêtre fixe de 4 × 4 mm centrée sur la racine. Le critère de 5 % en charge s’applique séparément au pic et à l’écart quadratique moyen (RMS) des maxima de von Mises par élément, pondéré par l’aire. Après décharge, le seuil est de 0,1 MPa pour les deux grandeurs.
+
+| Niveau | Triangles dans un rayon de 2 mm¹ | Taille locale médiane¹ (mm) | Pic à la racine en charge (MPa) | Écart du pic | Écart RMS du champ à la racine |
+|---|---:|---:|---:|---:|---:|
+| 0 | 13 | 1,112 | 214,0 | — | — |
+| 1 | 53 | 0,556 | 280,1 | 23,6 % | 30,6 % |
+| 2 | 211 | 0,278 | 358,1 | 21,8 % | 24,7 % |
+| 3 | 847 | 0,139 | 459,2 | 22,0 % | 18,2 % |
+
+¹ Triangles dont le centre se situe à 2 mm au plus du centre de la racine. La taille est la médiane de leur plus grande arête. Les contraintes proviennent des neuf points de Gauss de chaque élément S6.
+
+Le pic en charge continue de monter en se rapprochant d’un angle rentrant du raccord. Les contraintes après décharge passent le contrôle entre les deux derniers niveaux. Ces valeurs décrivent la sensibilité du modèle élastique à un angle idéalement vif. Pour chiffrer une contrainte de pièce, il faudrait connaître le rayon de découpe réel et vérifier le comportement du matériau au raccord. [Déplacements, réactions, pics, comparaisons locales et empreintes](contraintes-racine-col.json)
+
+Pour reproduire la campagne depuis le SVG du dépôt, exécuter `.venv/bin/python scripts/study_leaf_root.py NOUVEAU_DOSSIER` avec Gmsh et l’image CalculiX. L’option `--source DOSSIER_CALCUL` reprend un calcul statique vérifié du même pilote. Le code de sortie 4 indique que la convergence des contraintes reste à démontrer. Les fichiers de chaque niveau et le bilan `study.json` sont conservés.
+
 ## Résultats IA et performances
 
 - **IA paramétrique.** Cinq briefs pilotes et deux briefs inédits ont été joués trois fois chacun sur un modèle local Qwen de 4 milliards de paramètres, exécuté sur CPU. Les 21 tirages ont chacun produit au moins un DXF relu dans la cible de 30 % ± 5 points. Sur les 63 propositions et corrections, 63 DXF passent la relecture géométrique, 55 respectent la cible et les 63 présentent une alerte d’ajour. La relecture avec la version corrigée retrouve l’alerte d’ajour sur les 63 dessins et une alerte de densité de coupe sur huit. À la cible demandée, environ 70 % du panneau est ouvert, au-dessus du repère provisoire de 50 %. L’ajustement de l’occultation est effectué par le moteur. La qualité visuelle, la conformité atelier et le gain de temps par rapport à un opérateur restent à mesurer. [Tirages, SVG, empreintes DXF et constats](essais-ia.json) · [Relecture finale des 63 dessins](relecture-ia.json)

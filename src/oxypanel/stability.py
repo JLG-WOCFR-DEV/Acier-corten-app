@@ -54,6 +54,37 @@ def _single_mesh(
         raise InputError("Calcul équilibré de poids propre requis avec une pose compatible.")
     mesh_file = run["artifacts"]["mesh"]
     mesh = verified_json(folder, mesh_file)
+    return _solve_mesh(
+        case,
+        mesh,
+        destination,
+        file_digest(folder / "run.json"),
+        file_digest(folder / mesh_file),
+        imperfection_mm,
+        shape,
+        modes_only=modes_only,
+        include_shapes=include_shapes,
+        cycle_fields=cycle_fields,
+        reference=reference,
+    )
+
+
+def _solve_mesh(
+    case,
+    mesh,
+    destination,
+    source_run_sha256,
+    mesh_sha256,
+    imperfection_mm,
+    shape,
+    *,
+    modes_only,
+    include_shapes,
+    cycle_fields,
+    reference=None,
+):
+    vertical = case.support == "clamped_bottom"
+    horizontal = not vertical
     out = Path(destination)
     out.mkdir(exist_ok=False)
     modes = out / "flambement"
@@ -70,8 +101,8 @@ def _single_mesh(
         calculation = {"execution_status": "not_applicable"}
         shape = "simply_supported_sinusoidal_bow"
     report = {
-        "source_run_sha256": file_digest(folder / "run.json"),
-        "source_mesh_sha256": file_digest(folder / mesh_file),
+        "source_run_sha256": source_run_sha256,
+        "source_mesh_sha256": mesh_sha256,
         "qualification": "experimental",
         "buckling_status": calculation["execution_status"],
         "factors": [],
@@ -473,7 +504,9 @@ def _refined_cycle(folder, destination, amplitude, shape, on_level):
     else:
         checks = levels[-1].get("stress_checks")
         if all(row.get("stress_checks") for row in levels[1:]):
-            summary["stress_convergence"] = "converged" if all(c["passed"] for c in checks.values()) else "not_converged"
+            summary["stress_convergence"] = (
+                "converged" if all(c["passed"] for c in checks.values()) else "not_converged"
+            )
         last = levels[-1]["comparisons"]
         passed = last is not None and all(check["passed"] for check in last.values())
         summary.update(
