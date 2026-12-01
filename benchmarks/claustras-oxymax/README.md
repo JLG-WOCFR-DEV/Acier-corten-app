@@ -377,6 +377,21 @@ Les cycles sur 13 484 et 27 614 triangles se terminent en charge et en déch
 
 Pour reproduire, utiliser `.venv/bin/python scripts/study_leaf_250_wind.py benchmarks/claustras-oxymax/conge-lisse-col-225-vent-600-pa.json` comme commande de base. Ajouter `prepare DOSSIER_R1 benchmarks/claustras-oxymax/contraintes-racine-col-r1.json MAILLAGES` pour reconstruire les maillages. Exécuter `run MAILLAGES RUN_JSON SORTIE_3 3` et `run MAILLAGES RUN_JSON SORTIE_4 4`, puis `compare MAILLAGES RUN_JSON SORTIE_3 SORTIE_4 bilan.json`. Chaque calcul dispose d’un délai de deux heures et de deux threads.
 
+### Col de 3 mm sous un vent de 600 Pa
+
+Les deux maillages détectent une plastification au raccord du col de 3 mm. Le calcul reprend le congé lissé de 0,75 mm, l’encastrement inférieur et la limite élastique supposée de 355 MPa. La pression et le poids propre sont appliqués ensemble, puis retirés ensemble.
+
+| Grandeur au niveau 4, 27 614 triangles | Col de 2,5 mm | Col de 3 mm | Variation |
+|---|---:|---:|---:|
+| Flèche normale maximale sous charge | 14,621 mm | 13,541 mm | −7,39 % |
+| Flèche normale maximale après décharge | 0,02410 mm | 0,00186 mm | −92,27 % |
+| Déformation plastique équivalente maximale après décharge | 0,20012 % | 0,10054 % | −49,76 % |
+| Pic de contrainte de von Mises au raccord après décharge | 254,76 MPa | 147,06 MPa | −42,28 % |
+
+Le pic de déformation plastique se trouve au raccord, dans un élément centré à x = 20,59 mm et y = 198,48 mm. La flèche maximale se produit à la pointe de la feuille, à x = 260 mm et y = 200 mm. Entre 13 484 et 27 614 triangles, le pic plastique passe de 0,09892 % à 0,10054 %. L’écart de 1,61 % est le plus élevé des grandeurs suivies et respecte le critère de 5 %. Les deux cycles atteignent la décharge complète. Ces valeurs sont des simulations sur géométrie nominale. [Résultats et empreintes des calculs](conge-lisse-col-300-vent-600-pa.json)
+
+Pour reproduire, suivre les commandes de la section précédente avec `conge-lisse-col-250-vent-600-pa.json` comme bilan de référence et ajouter `--neck-width 3` à la commande `prepare`.
+
 ## Résultats IA et performances
 
 - **IA paramétrique.** Cinq briefs pilotes et deux briefs inédits ont été joués trois fois chacun sur un modèle local Qwen de 4 milliards de paramètres, exécuté sur CPU. Les 21 tirages ont chacun produit au moins un DXF relu dans la cible de 30 % ± 5 points. Sur les 63 propositions et corrections, 63 DXF passent la relecture géométrique, 55 respectent la cible et les 63 présentent une alerte d’ajour. La relecture avec la version corrigée retrouve l’alerte d’ajour sur les 63 dessins et une alerte de densité de coupe sur huit. À la cible demandée, environ 70 % du panneau est ouvert, au-dessus du repère provisoire de 50 %. L’ajustement de l’occultation est effectué par le moteur. La qualité visuelle, la conformité atelier et le gain de temps par rapport à un opérateur restent à mesurer. [Tirages, SVG, empreintes DXF et constats](essais-ia.json) · [Relecture finale des 63 dessins](relecture-ia.json)

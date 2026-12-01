@@ -13,7 +13,7 @@ def study(monkeypatch):
 
 
 @pytest.mark.parametrize("sign", [-1, 1])
-@pytest.mark.parametrize("neck_width", [1.75, 2.25, 2.5])
+@pytest.mark.parametrize("neck_width", [1.75, 2.25, 2.5, 3.0])
 def test_projection_puts_chord_points_on_circle(study, sign, neck_width):
     center = np.array([20.75, 200 + sign * (neck_width / 2 + 0.75)])
     pitch = np.pi / 96
