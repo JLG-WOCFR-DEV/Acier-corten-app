@@ -315,9 +315,33 @@ Le seul cycle complet est celui de 13 484 triangles. Le maximum hors plan sous
 | Norme maximale du déplacement résiduel | 0,00027 mm | 61,11 mm |
 | Déformation plastique équivalente maximale après décharge | 0,02190 % | 7,73 % |
 
-Les réactions s’équilibrent en charge et en décharge sur ce niveau. Le niveau 4 accepte la pleine charge, puis atteint la limite de durée avant export d’un cycle complet. Les niveaux 5 et 6 s’arrêtent pendant la montée en charge. La convergence en maillage à 600 Pa reste indéterminée. Les déplacements et déformations ci-dessus dépendent de la loi parfaitement plastique supposée. [États du solveur, empreintes et données par maillage](conge-lisse-vent-600-pa.json)
+Les réactions s’équilibrent en charge et en décharge sur ce niveau. Le niveau 4 accepte la pleine charge, puis atteint la limite de durée avant export d’un cycle complet. Les niveaux 5 et 6 s’arrêtent pendant la montée en charge. À l’issue de cette première campagne, la convergence en maillage à 600 Pa restait indéterminée. Les déplacements et déformations ci-dessus dépendent de la loi parfaitement plastique supposée. [États du solveur, empreintes et données par maillage](conge-lisse-vent-600-pa.json)
 
 Pour reproduire, la commande de base est `.venv/bin/python scripts/study_leaf_wind.py benchmarks/claustras-oxymax/convergence-conge-lisse.json benchmarks/claustras-oxymax/sensibilite-largeur-rayon-col.json RUN_JSON`. Ajouter `run MAILLAGE SORTIE NIVEAU` pour chacun des niveaux 3 à 6 et `run MAILLAGE_L3 GRAVITE_L3 3 --gravity-only` pour compléter le cas de référence. Rassembler les résultats avec `compare MAILLAGE_L3 MAILLAGE_L4 MAILLAGE_L5 MAILLAGE_L6 SORTIE_L3 SORTIE_L4 SORTIE_L5 SORTIE_L6 GRAVITE_L3 bilan.json`. En cas de dépassement du délai Docker, une copie de `panel.sta` prise pendant le calcul peut être conservée sous `progress.sta` dans le dossier du niveau pour analyser les incréments achevés.
+
+### Convergence sous vent à 600 Pa après relance
+
+Les niveaux 4 à 6 ont été relancés avec les mêmes fichiers CalculiX. Le délai a été porté à deux heures pour les niveaux 4 et 5 et à trois heures pour le niveau 6. Les niveaux 4 et 5 ont utilisé un thread CalculiX et le niveau 6 en a utilisé deux. Le niveau 3 reprend le calcul achevé précédemment. Le cycle maintient le congé lissé de 0,75 mm, le col de 1,75 mm, le poids propre et la pression de 600 Pa. La décharge retire la pression et le poids propre.
+
+| Niveau | Triangles | Temps du calcul | Flèche normale sous charge | Flèche normale résiduelle | Déformation plastique maximale après décharge | Pic de contrainte au raccord après décharge |
+|---|---:|---:|---:|---:|---:|---:|
+| 3 | 13 484 | 16,8 min | 53,2018 mm | 38,4340 mm | 7,7315 % | 355,00 MPa |
+| 4 | 27 614 | 44,9 min | 53,1771 mm | 38,4086 mm | 7,7297 % | 355,00 MPa |
+| 5 | 40 168 | 69,6 min | 53,1777 mm | 38,4093 mm | 7,7299 % | 355,00 MPa |
+| 6 | 59 080 | 81,6 min | 53,1774 mm | 38,4090 mm | 7,7298 % | 355,00 MPa |
+
+Les écarts sont calculés par rapport au maillage le plus fin de chaque paire. Le seuil est fixé à 5 % pour les quatre grandeurs comparées en charge et en décharge.
+
+| Grandeur, niveaux 5 et 6 | Écart en charge | Écart après décharge |
+|---|---:|---:|
+| Flèche normale maximale | 0,001 % | 0,001 % |
+| Norme maximale du déplacement | 0,001 % | 0,001 % |
+| Déformation plastique équivalente maximale | 0,001 % | 0,001 % |
+| Pic de contrainte au raccord | 0,000 % | 0,000 % |
+
+Les quatre grandeurs satisfont le critère de convergence des pics pour les deux phases. L’équilibre des forces est vérifié sur les deux phases de chaque cycle complet. Ces résultats portent sur la loi parfaitement plastique à 355 MPa et les conditions du banc. [Comparaisons par phase, réglages et empreintes des résultats](conge-lisse-vent-600-pa-convergence.json)
+
+Pour reproduire, utiliser la commande du banc sous vent avec `--timeout-seconds 7200` pour les niveaux 4 et 5. Pour le niveau 6, utiliser `--timeout-seconds 10800 --solver-threads 2`. La commande `compare` lit les nouvelles sorties et le niveau 3 de référence.
 
 ## Résultats IA et performances
 

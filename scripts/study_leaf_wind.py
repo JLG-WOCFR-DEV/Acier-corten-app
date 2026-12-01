@@ -6,7 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from refine_leaf_plastic import compare_peaks, local_size, solve
+from refine_leaf_plastic import local_size, solve
 from study_leaf_plastic import evaluate_cycle
 from study_leaf_smooth import build_smooth_deck
 from oxypanel.mechanical_case import MechanicalCase, file_digest, read_json, write_json
@@ -38,14 +38,14 @@ def read_source(reference, case_path, parent, level):
     return MechanicalCase.from_dict(read_json(case_path)["case"]), read_json(parent), row
 
 
-def run(reference, case_path, parent, out, level, *, gravity_only=False):
+def run(reference, case_path, parent, out, level, *, gravity_only=False, timeout_seconds=2400, solver_threads=1):
     case, mesh, _ = read_source(reference, case_path, parent, level)
     out.mkdir(parents=True, exist_ok=False)
     load_case = case if gravity_only else wind_case(case)
     deck, geometry = build_smooth_deck(load_case, mesh, out / "generated")
     (out / "panel.inp").write_text(deck)
     write_json(out / "geometry.json", geometry)
-    solve(reference, case_path, out)
+    solve(reference, case_path, out, timeout_seconds=timeout_seconds, solver_threads=solver_threads)
 
 
 def loading_progress(status):
@@ -88,6 +88,27 @@ def coarse_gravity(reference, case_path, parent, folder):
         dat = folder / "calculix/panel.dat"
         _, _, phases = evaluate_cycle(mesh, generated, dat.read_text(), include_normal=True)
     return dict(deck_sha256=deck_hash, dat_sha256=file_digest(dat), phases=phases)
+
+
+def mesh_comparisons(cases, tolerance):
+    metrics = ("peak_normal_mm", "plastic_peak_displacement_mm", "max_peeq", "plastic_root_peak_MPa")
+    comparisons = []
+    for coarse, fine in zip(cases, cases[1:]):
+        phases = {}
+        for phase in ("loaded", "unloaded"):
+            if phase not in coarse["gravity_and_wind"] or phase not in fine["gravity_and_wind"]:
+                continue
+            before, after = (case["gravity_and_wind"][phase] for case in (coarse, fine))
+            checks = {}
+            for metric in metrics:
+                scale = abs(after[metric])
+                delta = abs(after[metric] - before[metric])
+                checks[metric] = dict(
+                    relative_change=delta / scale if scale else None, passed=delta <= tolerance * scale
+                )
+            phases[phase] = checks
+        comparisons.append(dict(coarse_level=coarse["level"], fine_level=fine["level"], phases=phases))
+    return comparisons
 
 
 def compare(reference, case_path, meshes, folders, gravity_folder):
@@ -135,19 +156,24 @@ def compare(reference, case_path, meshes, folders, gravity_folder):
                 solver_execution_status=solver["execution_status"],
                 solver_reason=solver.get("reason"),
                 wall_seconds=solver["wall_seconds_including_container"],
+                timeout_seconds=solver["resources"]["timeout_seconds"],
+                solver_threads=solver["solver_threads_requested"],
                 progress=progress,
                 gravity_only=baseline.get("phases", gravity["phases"]),
                 gravity_and_wind=phases,
             )
         )
-    coarse, fine = (entry["gravity_and_wind"] for entry in cases[-2:])
-    checks = {}
-    if "loaded" in coarse and "loaded" in fine:
-        checks["loaded_normal_mesh_relative_change"] = abs(
-            coarse["loaded"]["peak_normal_mm"] - fine["loaded"]["peak_normal_mm"]
-        ) / abs(fine["loaded"]["peak_normal_mm"])
-    if "unloaded" in coarse and "unloaded" in fine:
-        checks["unloaded_mesh_comparison"] = compare_peaks(coarse["unloaded"], fine["unloaded"])
+    comparisons = mesh_comparisons(cases, reference["relative_tolerance"])
+    finest = comparisons[-1]["phases"]
+    if len(finest) == 2:
+        status = (
+            "converged"
+            if all(check["passed"] for phase in finest.values() for check in phase.values())
+            else "not_converged"
+        )
+    else:
+        status = "indeterminate"
+
     return dict(
         pressure_Pa=WIND_PA,
         pressure_application="fixed_positive_mechanical_Z_on_metal",
@@ -161,7 +187,8 @@ def compare(reference, case_path, meshes, folders, gravity_folder):
         gravity_level3_deck_sha256=gravity["deck_sha256"],
         gravity_level3_dat_sha256=gravity["dat_sha256"],
         cases=cases,
-        **checks,
+        convergence=status,
+        mesh_comparisons=comparisons,
     )
 
 
@@ -176,6 +203,8 @@ if __name__ == "__main__":
     job.add_argument("destination", type=Path)
     job.add_argument("level", type=int, choices=(3, 4, 5, 6))
     job.add_argument("--gravity-only", action="store_true")
+    job.add_argument("--timeout-seconds", type=float, default=2400)
+    job.add_argument("--solver-threads", type=int, default=1)
     summary = commands.add_parser("compare")
     summary.add_argument("meshes", nargs=4, type=Path)
     summary.add_argument("folders", nargs=4, type=Path)
@@ -184,6 +213,15 @@ if __name__ == "__main__":
     args = parser.parse_args()
     reference = include_coarse_reference(read_json(args.reference), read_json(args.cross_study))
     if args.command == "run":
-        run(reference, args.case_path, args.mesh, args.destination, args.level, gravity_only=args.gravity_only)
+        run(
+            reference,
+            args.case_path,
+            args.mesh,
+            args.destination,
+            args.level,
+            gravity_only=args.gravity_only,
+            timeout_seconds=args.timeout_seconds,
+            solver_threads=args.solver_threads,
+        )
     else:
         write_json(args.output, compare(reference, args.case_path, args.meshes, args.folders, args.gravity_folder))

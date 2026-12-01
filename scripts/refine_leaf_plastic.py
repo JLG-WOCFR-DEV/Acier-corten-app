@@ -62,10 +62,10 @@ def build_deck(case, mesh, generated):
     return plastic_deck(cycle)
 
 
-def solve(reference, case_path, folder):
+def solve(reference, case_path, folder, *, timeout_seconds=2400, solver_threads=1):
     case = MechanicalCase.from_dict(read_json(case_path)["case"])
-    resources = replace(case.resources, memory_mb=10240, timeout_seconds=2400)
-    run = execute(folder, "calculix", resources, large_calculix_dat=True)
+    resources = replace(case.resources, memory_mb=10240, timeout_seconds=timeout_seconds)
+    run = execute(folder, "calculix", resources, large_calculix_dat=True, solver_threads=solver_threads)
     if run["execution_status"] != "completed" or run["image_id"] != reference["solver_image_id"]:
         raise ValueError(f"Cycle plastique indisponible : {run.get('reason') or run['execution_status']}")
 
