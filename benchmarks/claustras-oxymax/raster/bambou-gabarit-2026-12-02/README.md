@@ -163,3 +163,21 @@ PYTHONPATH=src .venv/bin/python "$R/contraintes.py" /tmp/bambou-sept-zones /tmp/
 ```
 
 Sur les mailles de 3, 2 et 1,5 mm, le pic local après renfort vaut respectivement 14,84, 15,32 et 14,92 MPa. La baisse au raccord se retrouve sur les trois niveaux. Sur la maille fine, le maximum du panneau se déplace vers le pied de la canne centrale (155,6 · 379,7 mm) et vaut 22,74 MPa. La feuille supérieure droite descend de 2,324 mm, contre 2,508 mm auparavant. Le contrôle non linéaire à 3 mm donne 2,321 mm.
+
+## Renfort du pied central
+
+Cette variante part du bambou dont le raccord inférieur gauche est déjà renforcé. Le fond de l’encoche du pied central remonte de 12 mm avec des congés de rayon nominal 4,5 mm. Le renfort ajoute 148,53 mm² de métal (3,50 g). La différence entre les SVG relus se situe entièrement dans le rectangle x = 132 à 164 mm, y = 354 à 381 mm. Les feuilles conservent leur tracé. Le contrôle conserve les sept constats de métal fin et le DXF relu présente une pièce, avec deux ouvertures.
+
+Le rectangle d’extraction des contraintes autour du pied central couvre x = 130 à 196 mm, y = 350 à 382 mm sur les deux variantes. Les appuis, la charge de poids propre, la matière, la méthode de calcul et les trois tailles de maille suivent le protocole précédent.
+
+[SVG renforcé](pied-central/bambou-central.svg) · [Déformée](pied-central/deformee.png) · [Résultats](pied-central/resultats.json) · [Contraintes avant et après](pied-central/contrainte-locale.json)
+
+Pour rejouer depuis la racine du dépôt avec les calculs du premier renfort dans `/tmp/bambou-renfort-bas` :
+
+```sh
+D=benchmarks/claustras-oxymax/raster/bambou-gabarit-2026-12-02
+PYTHONPATH=src .venv/bin/python "$D/pied-central/rejouer.py" /tmp/bambou-pied-central
+PYTHONPATH=src .venv/bin/python "$D/raccord-inferieur/contraintes.py" /tmp/bambou-renfort-bas /tmp/bambou-pied-central --bounds 130 350 196 382
+```
+
+Les pics locaux au pied central passent de 22,18 à 9,99 MPa sur la maille de 3 mm, de 22,84 à 10,10 MPa sur celle de 2 mm et de 22,74 à 10,01 MPa sur celle de 1,5 mm. Le maximum global se situe désormais près du raccord gauche (60,9 · 366,5 mm) et vaut 15,17 MPa sur le maillage fin. La flèche maximale passe de 2,324 à 2,191 mm. Le contrôle non linéaire à 3 mm donne 2,189 mm.
