@@ -84,6 +84,27 @@ D=benchmarks/claustras-oxymax/raster/bambou-gabarit-2026-12-02
 PYTHONPATH=src .venv/bin/python "$D/verifier-raccords.py" "$D/bambou-raccords-corriges.svg"
 ```
 
+## Pointes d’ouverture et ajour
+
+Le tracé précédent sert de référence. Quatre dégagements locaux retirent au total 57,93 mm², fragments de retouche compris. Pour atteindre la cible d’occultation, le nouveau dessin prolonge le cadre dans les espaces libres et ajoute 29 683,72 mm² de fond. Le contrôle vérifie un dégagement de 9,9 mm entre ces ajouts et le motif intérieur sur le SVG relu. Le cadre et les deux réserves restent entiers.
+
+| Mesure | Avant | Après |
+|---|---:|---:|
+| Pointes d’ouverture sous le seuil de 3 mm | 4 | 0 |
+| Ajour | 68,08 % | 49,56 % |
+| Densité maximale sur la fenêtre du banc | 51,20 m/m² | 55,15 m/m² |
+| Languettes, pointes ou porte-à-faux de métal fin à examiner | 8 | 7 |
+| Longueur de coupe | 7,28 m | 7,98 m |
+
+L’occultation atteint 50,44 % pour une cible de 50 ± 5 %. Les seuils de 50 % d’ajour et de 60 m/m² sont provisoires. Le DXF nominal relu conserve une pièce avec deux ouvertures. Les sept signalements sur le métal fin maintiennent le statut de revue.
+
+[SVG corrigé](bambou-ajour-corrige.svg) · [Rapport du banc](rapport-ajour.json)
+
+```sh
+D=benchmarks/claustras-oxymax/raster/bambou-gabarit-2026-12-02
+PYTHONPATH=src .venv/bin/python "$D/rejouer-ajour.py" /tmp/bambou-ajour
+```
+
 ## Fichiers et reprise
 
 - [Brief et prompt de création](brief.json) · [gabarit](gabarit.png)
