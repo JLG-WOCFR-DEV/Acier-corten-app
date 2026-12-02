@@ -10,7 +10,7 @@ from oxypanel.cutting_workflow import check_svg
 from oxypanel.mechanical_case import file_digest
 
 
-def reinforce(here, source, svg, patch, limits):
+def reinforce(here, source, svg, patch, limits, expected=None):
     spec = json.loads((here.parent / "brief.json").read_text())["spec"]
     g = read_svg(source, 400, 400, .15)
     joined = g if patch is None else g.union(patch)
@@ -23,7 +23,8 @@ def reinforce(here, source, svg, patch, limits):
         raise ValueError("Changement hors raccord.")
     report = check_svg(svg.read_text(), spec)
     counts = Counter(f["code"] for f in report["findings"])
-    if counts != {"THIN_METAL": 7}:
+    target = {"THIN_METAL": 7} if expected is None else expected
+    if counts != target:
         raise ValueError(f"Contrôle laser inattendu : {counts}")
     with TemporaryDirectory() as work:
         path = Path(work) / "nominal.dxf"
