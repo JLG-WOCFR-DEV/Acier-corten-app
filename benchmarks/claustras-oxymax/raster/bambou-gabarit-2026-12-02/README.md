@@ -238,3 +238,22 @@ PYTHONPATH=src .venv/bin/python "$D/raccord-inferieur/contraintes.py" "$REFERENC
 ```
 
 Le premier tracé, dont les congés s’étendaient jusqu’à y = 328 mm, donnait 13,62 MPa à la limite supérieure de la retouche sur la maille fine. Le tracé retenu limite les congés au voisinage de l’encoche. Les pics locaux passent de 13,59 à 11,60 MPa sur la maille de 3 mm, de 13,13 à 11,71 MPa sur celle de 2 mm et de 13,19 à 11,60 MPa sur celle de 1,5 mm. Sur la maille fine, le pic global atteint 11,72 MPa vers (320,3 · 380,1) mm, à droite sur le rail inférieur. La localisation du pic global dépend de la taille de maille. La flèche de la feuille supérieure droite passe de 2,063 à 2,021 mm. Le contrôle non linéaire à 3 mm donne 2,020 mm. L’écart maximal entre le contour simplifié et le SVG de découpe vaut 0,0349 mm.
+
+## Renfort du raccord inférieur droit
+
+Cette variante reprend le troisième renfort gauche et remonte de 11 mm le fond de l’encoche droite, avec des congés de rayon nominal 4,5 mm. Les 137,04 mm² ajoutés représentent 3,23 g d’acier. La comparaison des SVG relus borne les ajouts au rectangle x = 308 à 337 mm et y = 363,5 à 381 mm. Les feuilles gardent leur tracé. Le contrôle de découpe retrouve les sept alertes de métal fin, et le DXF relu conserve une pièce avec deux ouvertures.
+
+Le calcul reprend les appuis, les propriétés de l’acier et les trois tailles de maille du cas précédent. La charge correspond au poids propre de chaque variante. Le pic local de von Mises est extrait entre x = 300 et 344 mm et y = 356 et 382 mm sur les deux variantes.
+
+[SVG renforcé](raccord-inferieur-droit/bambou-droit.svg) · [Déformée](raccord-inferieur-droit/deformee.png) · [Résultats par maillage](raccord-inferieur-droit/resultats.json) · [Pics locaux avant et après](raccord-inferieur-droit/contrainte-locale.json)
+
+Depuis la racine du dépôt, après avoir rejoué la référence dans `$REFERENCE` :
+
+```sh
+D=benchmarks/claustras-oxymax/raster/bambou-gabarit-2026-12-02
+TRAVAIL=$(mktemp -d "$HOME/.cache/bambou-droit-XXXXXX")
+PYTHONPATH=src .venv/bin/python "$D/raccord-inferieur-droit/rejouer.py" "$TRAVAIL"
+PYTHONPATH=src .venv/bin/python "$D/raccord-inferieur/contraintes.py" "$REFERENCE" "$TRAVAIL" --bounds 300 356 344 382
+```
+
+Les pics locaux passent de 11,30 à 3,81 MPa sur la maille de 3 mm, de 9,98 à 3,83 MPa sur celle de 2 mm et de 11,72 à 3,89 MPa sur celle de 1,5 mm. Le pic global se situe au raccord gauche sur les trois mailles. Il vaut 11,56 MPa sur la maille fine, vers (61,0 · 338,3) mm. La flèche de la feuille supérieure droite passe de 2,021 à 2,006 mm. Le contrôle non linéaire à 3 mm donne 2,004 mm. L’écart maximal entre le contour simplifié et le SVG de découpe vaut 0,0349 mm.
