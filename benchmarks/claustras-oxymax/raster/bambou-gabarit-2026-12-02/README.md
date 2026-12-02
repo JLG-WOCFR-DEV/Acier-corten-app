@@ -115,3 +115,32 @@ PYTHONPATH=src .venv/bin/python "$D/rejouer-ajour.py" /tmp/bambou-ajour
 Les quatre PNG bruts de ChatGPT Image restent dans ce dossier local sous les noms `sans-gabarit.png`, `avec-gabarit.png`, `retouche.png` et `retouche-cotee.png`. Le rapport inclut leurs empreintes. Avec la version actuelle de l’application, reprendre les paramètres de `brief.json`, importer chacun des quatre PNG avec ce brief, laisser l’option de raccords locaux décochée, puis analyser. Le même parcours s’applique à `drawing.png` pour mesurer le seul aller-retour du PNG de retouche.
 
 Le relevé historique sans cadre imposé correspond au code du commit `096bdd3`.
+
+## Flexion sous le poids propre des sept zones fines
+
+[Déformée 3D et repères](simulation/deformee.png) · [Champs résumés par maillage](simulation/resultats.json) · [Cas de calcul](simulation/cas-reference.json)
+
+Le panneau corrigé de 400 × 400 × 3 mm est couché, en appui simple bilatéral sur tout le pourtour. Le chargement est son seul poids, 18,64 N pour 1,900 kg. Le modèle de coque CalculiX S6 reprend les hypothèses du banc bambou (acier élastique, E = 210 GPa, ν = 0,3, masse volumique de 7 850 kg/m³). L’équilibre des réactions est vérifié sur les trois maillages.
+
+| Zone | Flèche locale maximale (mm) | Position du maximum depuis le coin supérieur gauche (x, y en mm) |
+|---:|---:|---:|
+| 1 | 1,909 | 114,7 · 23,9 |
+| 2 | 2,508 | 365,9 · 25,8 |
+| 3 | 1,836 | 156,3 · 45,4 |
+| 4 | 1,057 | 63,7 · 150,7 |
+| 5 | 1,187 | 235,4 · 176,7 |
+| 6 | 0,529 | 373,1 · 175,5 |
+| 7 | 0,259 | 229,0 · 292,8 |
+
+Les zones sont les polygones du détecteur sur le SVG nominal, identifiés par leurs points représentatifs et numérotés de haut en bas. Le maximum local porte sur les nœuds de coque du polygone, milieux d’arêtes compris. La carte place les numéros aux maxima. Le maximum du panneau entier est à (366,5 · 25,8) mm. Il varie de 2,5055 à 2,5073 puis 2,5083 mm aux mailles de 3, 2 et 1,5 mm. La descente inclut le mouvement transmis par les cannes. Le contrôle en géométrie non linéaire sur la maille de 3 mm donne 2,5055 mm avec le même chargement.
+
+Le pic global de von Mises est au raccord inférieur gauche vers (48,4 · 379,7) mm. Il passe de 31,53 à 32,75 puis 35,74 MPa. Sa valeur reste sensible au maillage. Le rapport donne aussi, pour chaque zone fine, l’élément de contrainte maximale parmi les triangles ayant leur centre dans la zone, sur les neuf points de Gauss par élément. Cette étude ne qualifie ni la résistance ni la déformation permanente.
+
+Le maillage direct du SVG nominal a échoué sur des sommets presque confondus (angle minimal nul). Le contour utilisé uniquement pour le calcul est simplifié à 0,035 mm avec conservation de la topologie. L’écart de contour mesuré vaut 0,0349 mm et la différence symétrique de surface vaut 17,31 mm². Le calcul utilise les critères de qualité habituels du maillage.
+
+Pour rejouer les trois maillages et le contrôle non linéaire depuis la racine du dépôt, avec l’image Docker CalculiX du projet, lancer dans un répertoire de calcul neuf :
+
+```sh
+D=benchmarks/claustras-oxymax/raster/bambou-gabarit-2026-12-02
+PYTHONPATH=src .venv/bin/python "$D/simulation/simuler.py" /tmp/bambou-sept-zones
+```
