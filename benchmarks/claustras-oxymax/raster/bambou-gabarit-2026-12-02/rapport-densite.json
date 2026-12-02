@@ -1,0 +1,93 @@
+{
+  "initial_sha256": "1b79401250b1a9da4ff06af7a200a3f007948a83df1bfe2898f32e5256fcea45",
+  "corrected_sha256": "0fdfdd82c2df47d399beaf9aa835b36c5ea2f64d49f29a0a3cb55800d9f1788f",
+  "initial": {
+    "status": "rejected",
+    "findings": {
+      "CLOSE_CUTS": 9,
+      "CUTOUT_NECK": 4,
+      "CUTOUT_TIP": 14,
+      "CUT_DENSITY": 1,
+      "DISCONNECTED_METAL": 6,
+      "EROSION_DISCONNECTION": 1,
+      "LONG_BRIDGE": 1,
+      "OPEN_AREA": 1,
+      "THIN_METAL": 28
+    },
+    "metal_components": 7,
+    "open_area_percent": 60.65372892832377,
+    "cut_length_mm": 10709.147969302643,
+    "max_density_m_per_m2": 83.85933714358839,
+    "density_limit_m_per_m2": 60.0,
+    "density_window_mm": 149.76303317535545
+  },
+  "dust_only": {
+    "status": "review_required",
+    "findings": {
+      "CLOSE_CUTS": 9,
+      "CUTOUT_NECK": 4,
+      "CUTOUT_TIP": 14,
+      "CUT_DENSITY": 1,
+      "EROSION_DISCONNECTION": 1,
+      "LONG_BRIDGE": 1,
+      "OPEN_AREA": 1,
+      "THIN_METAL": 33
+    },
+    "metal_components": 1,
+    "open_area_percent": 60.65419072330709,
+    "cut_length_mm": 10700.281051321253,
+    "max_density_m_per_m2": 83.72755936504477,
+    "density_limit_m_per_m2": 60.0,
+    "density_window_mm": 149.76303317535545
+  },
+  "corrected": {
+    "status": "review_required",
+    "findings": {
+      "CLOSE_CUTS": 8,
+      "CUTOUT_NECK": 1,
+      "CUTOUT_TIP": 8,
+      "EROSION_DISCONNECTION": 1,
+      "OPEN_AREA": 1,
+      "THIN_METAL": 16
+    },
+    "metal_components": 1,
+    "open_area_percent": 65.21710245557206,
+    "cut_length_mm": 8478.364419929856,
+    "max_density_m_per_m2": 59.34774954501534,
+    "density_limit_m_per_m2": 60.0,
+    "density_window_mm": 149.76303317535545
+  },
+  "removed_islands_mm2": [
+    0.19743137767111155,
+    0.19743137735851965,
+    0.1974313773585063,
+    0.048859280280650334,
+    0.04885928028064922,
+    0.04885928028064922
+  ],
+  "leaf_root_cuts": 15,
+  "offshoot_clip_bounds_mm": [
+    44,
+    40,
+    67.5,
+    67
+  ],
+  "added_mm2": 4.082692715270595e-09,
+  "removed_mm2": 7301.397643601177,
+  "missing_nominal_metal_mm2": 0.0,
+  "comparison_tolerance_mm2": 1e-06,
+  "dxf_roundtrip": {
+    "passed": true,
+    "symmetric_difference_mm2": 1.57217417848824e-11,
+    "boundary_deviation_mm": 2.842170943040401e-14,
+    "tolerance_mm": 0.15,
+    "topology_before": [
+      1,
+      7
+    ],
+    "topology_after": [
+      1,
+      7
+    ]
+  }
+}

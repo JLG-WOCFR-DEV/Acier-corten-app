@@ -38,6 +38,27 @@ Les empreintes des PNG concordent avec le relevé précédent. Pour chacun, le t
 
 Sur le bambou généré avec gabarit, l’ajour passe de 62,19 % à 60,65 %. Il reste six fragments de métal détachés et un pic de densité de 83,86 m/m². Les cinq dessins restent refusés. Les alertes liées au cadre et aux réserves ont disparu. [Bambou avec cadre et réserves imposés](bambou-gabarit-impose.svg) · [Mesures et empreintes de la reprise](rapport-gabarit-impose.json)
 
+## Fragments et densité corrigés sur le bambou avec gabarit
+
+La reprise porte sur le bambou de 400 × 400 × 3 mm avec cadre et réserves imposés. Les six fragments se détachaient du motif et totalisaient 0,74 mm². Leur retrait rétablit une pièce d’un seul tenant, avec un effet faible sur la densité. Pour passer sous le repère provisoire de 60 m/m², quinze coupes soustractives à la base de feuilles retirent leurs parties distales. Une petite ramification attenante à la réserve supérieure gauche est également coupée. Les trois cannes restent présentes.
+
+| Contrôle SVG | Avant correction | Fragments seuls retirés | Variante allégée |
+| --- | ---: | ---: | ---: |
+| Fragments détachés | 6 | 0 | 0 |
+| Densité maximale sur la fenêtre de 149,76 mm | 83,86 m/m² | 83,73 m/m² | 59,35 m/m² |
+| Longueur totale de coupe | 10,71 m | 10,70 m | 8,48 m |
+| Ajour | 60,65 % | 60,65 % | 65,22 % |
+
+Le métal retiré couvre 4,56 % du panneau. La surface ajoutée mesurée est inférieure à 10⁻⁶ mm², et le cadre et les deux réserves restent pleins. La relecture DXF nominale retrouve une pièce et sept ouvertures, avec un écart de contour inférieur à 0,15 mm. Le dessin reste à examiner. Il présente notamment des cols fins, des découpes rapprochées et un ajour supérieur au repère provisoire de 50 %.
+
+[SVG allégé](bambou-allege-densite.svg) · [Rapport avant et après correction](rapport-densite.json) · [Script de rejeu](rejouer-densite.py)
+
+Depuis la racine du dépôt, relancer le contrôle dans un répertoire séparé.
+
+```sh
+PYTHONPATH=src .venv/bin/python benchmarks/claustras-oxymax/raster/bambou-gabarit-2026-12-02/rejouer-densite.py /tmp/bambou-densite
+```
+
 ## Fichiers et reprise
 
 - [Brief et prompt de création](brief.json) · [gabarit](gabarit.png)
