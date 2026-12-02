@@ -295,3 +295,22 @@ PYTHONPATH=src .venv/bin/python "$D/raccord-inferieur/contraintes.py" "$REFERENC
 ```
 
 Les pics locaux passent de 11,19 à 8,80 MPa sur la maille de 3 mm, de 10,93 à 8,75 MPa sur celle de 2 mm et de 11,04 à 8,87 MPa sur celle de 1,5 mm. Le pic global quitte le raccord gauche sur les trois mailles. Il se situe près du rail supérieur droit sur la maille fine, à (376,1 · 20,2) mm et 10,49 MPa. Sur les deux autres mailles, il est plus bas, vers (148,2 · 364,8) mm, à environ 10,53 MPa. La flèche de la feuille supérieure droite passe de 1,983 à 1,967 mm. Le contrôle non linéaire à 3 mm donne 1,966 mm. L’écart maximal entre le contour simplifié et le SVG de découpe vaut 0,0349 mm.
+
+## Renfort du raccord supérieur droit
+
+Un congé de rayon nominal 4,5 mm arrondit la jonction au rail supérieur droit, près de x = 376 mm. La comparaison des SVG relus borne les 1,37 mm² ajoutés au rectangle x = 372 à 383 mm et y = 19 à 24 mm, à l’écart du contour des feuilles. Les sept alertes de métal fin subsistent. Le DXF relu conserve une pièce avec deux ouvertures.
+
+Le calcul reprend les appuis, les propriétés de l’acier et les trois tailles de maille du cas précédent. La charge correspond au poids propre de chaque variante. Le pic local de von Mises est extrait entre x = 369 et 386 mm et y = 17 et 33 mm sur les deux variantes.
+
+[SVG renforcé](raccord-superieur-droit/bambou-sup-droit.svg) · [Déformée](raccord-superieur-droit/deformee.png) · [Résultats par maillage](raccord-superieur-droit/resultats.json) · [Pics locaux avant et après](raccord-superieur-droit/contrainte-locale.json)
+
+Depuis la racine du dépôt, après avoir rejoué la référence dans `$REFERENCE` :
+
+```sh
+D=benchmarks/claustras-oxymax/raster/bambou-gabarit-2026-12-02
+TRAVAIL=$(mktemp -d "$HOME/.cache/bambou-sup-droit-XXXXXX")
+PYTHONPATH=src .venv/bin/python "$D/raccord-superieur-droit/rejouer.py" "$TRAVAIL"
+PYTHONPATH=src .venv/bin/python "$D/raccord-inferieur/contraintes.py" "$REFERENCE" "$TRAVAIL" --bounds 369 17 386 33
+```
+
+Les pics locaux passent de 8,64 à 8,39 MPa sur la maille de 3 mm, de 8,78 à 8,39 MPa sur celle de 2 mm et de 10,49 à 8,44 MPa sur celle de 1,5 mm. Le gain varie selon la maille. Le pic global se situe vers (148,2 · 365,0) mm sur la maille fine, à 10,40 MPa. La flèche de la feuille supérieure droite vaut 1,967 mm avant et après à la précision du millième. Le contrôle non linéaire à 3 mm donne 1,966 mm. L’écart maximal entre le contour simplifié et le SVG de découpe vaut 0,0349 mm.

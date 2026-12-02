@@ -13,7 +13,7 @@ from oxypanel.mechanical_case import file_digest
 def reinforce(here, source, svg, patch, limits):
     spec = json.loads((here.parent / "brief.json").read_text())["spec"]
     g = read_svg(source, 400, 400, .15)
-    joined = g.union(patch)
+    joined = g if patch is None else g.union(patch)
     rounded = joined.buffer(4.5, quad_segs=24).buffer(-4.5, quad_segs=24)
     final = joined.union(rounded.intersection(limits))
     write_svg(svg, final, 400, 400)
