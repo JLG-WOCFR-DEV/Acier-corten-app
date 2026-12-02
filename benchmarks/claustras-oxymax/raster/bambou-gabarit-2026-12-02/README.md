@@ -59,6 +59,31 @@ Depuis la racine du dépôt, relancer le contrôle dans un répertoire séparé.
 PYTHONPATH=src .venv/bin/python benchmarks/claustras-oxymax/raster/bambou-gabarit-2026-12-02/rejouer-densite.py /tmp/bambou-densite
 ```
 
+## Cols et découpes rapprochées corrigés
+
+La correction part du bambou allégé. Les passages trop proches sont ouverts en supprimant des séparations de métal. Pour conserver du feuillage sans recréer de lobes larges reliés par un col fin, neuf tracés de feuilles ou de rameaux sont repris à l’intérieur de la silhouette précédente. Les trois cannes restent visibles. Trois extrémités proches du cadre sont recoupées pour libérer un passage blanc. Les seuils de 8 mm pour les ponts et de 3 mm pour les ouvertures sont repris du brief.
+
+| Contrôle SVG | Bambou allégé | Raccords corrigés |
+| --- | ---: | ---: |
+| Cols de métal fins détectés | 5 | 0 |
+| Constats de découpes rapprochées | 8 | 0 |
+| Cols d’ouverture étroits | 1 | 0 |
+| Pointes, languettes ou porte-à-faux de métal fin | 11 | 8 |
+| Pièces de métal | 1 | 1 |
+| Densité maximale de coupe | 59,35 m/m² | 51,20 m/m² |
+| Ajour | 65,22 % | 68,08 % |
+
+Le retrait couvre 4 582,16 mm², soit 2,86 % du panneau. L’écart dans le sens d’un ajout est inférieur à 10⁻⁶ mm². L’essai conserve la totalité du cadre et des réserves. La relecture du DXF nominal retrouve une pièce et une ouverture. Il reste quatre pointes d’ouverture et huit zones de métal fin hors cols, ainsi que l’alerte d’ajour. Le dessin reste à examiner selon les seuils provisoires du banc.
+
+[SVG corrigé](bambou-raccords-corriges.svg) · [Rapport avant et après correction](rapport-raccords.json) · [Vérificateur](verifier-raccords.py)
+
+Depuis la racine du dépôt, contrôler à nouveau les deux tracés et la relecture du DXF.
+
+```sh
+D=benchmarks/claustras-oxymax/raster/bambou-gabarit-2026-12-02
+PYTHONPATH=src .venv/bin/python "$D/verifier-raccords.py" "$D/bambou-raccords-corriges.svg"
+```
+
 ## Fichiers et reprise
 
 - [Brief et prompt de création](brief.json) · [gabarit](gabarit.png)
