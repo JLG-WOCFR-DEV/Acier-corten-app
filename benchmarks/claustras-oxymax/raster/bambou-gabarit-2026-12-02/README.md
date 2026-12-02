@@ -181,3 +181,22 @@ PYTHONPATH=src .venv/bin/python "$D/raccord-inferieur/contraintes.py" /tmp/bambo
 ```
 
 Les pics locaux au pied central passent de 22,18 à 9,99 MPa sur la maille de 3 mm, de 22,84 à 10,10 MPa sur celle de 2 mm et de 22,74 à 10,01 MPa sur celle de 1,5 mm. Le maximum global se situe désormais près du raccord gauche (60,9 · 366,5 mm) et vaut 15,17 MPa sur le maillage fin. La flèche maximale passe de 2,324 à 2,191 mm. Le contrôle non linéaire à 3 mm donne 2,189 mm.
+
+## Second renfort du raccord inférieur gauche
+
+Cette variante reprend le pied central renforcé. Le fond de l’encoche gauche remonte de 13 mm supplémentaires, avec deux congés de rayon nominal 4,5 mm. Le contrôle de différence borne l’ajout de 130,94 mm², soit 3,08 g d’acier, au rectangle x = 44 à 73 mm et y = 342 à 370 mm. Les feuilles gardent leur tracé. Le contrôle de découpe retrouve les sept alertes de métal fin, et le DXF relu conserve une pièce avec deux ouvertures.
+
+Le calcul reprend les trois tailles de maille et les appuis du cas précédent, sous le poids propre de chaque variante. Le pic local de von Mises est extrait dans le même voisinage sur les deux variantes, entre x = 40 et 75 mm et y = 335 et 382 mm.
+
+[SVG renforcé](raccord-gauche-affine/bambou-gauche.svg) · [Déformée](raccord-gauche-affine/deformee.png) · [Résultats par maillage](raccord-gauche-affine/resultats.json) · [Pics locaux avant et après](raccord-gauche-affine/contrainte-locale.json)
+
+Depuis la racine du dépôt, après avoir rejoué la référence dans `/tmp/bambou-pied-central` :
+
+```sh
+D=benchmarks/claustras-oxymax/raster/bambou-gabarit-2026-12-02
+TRAVAIL=$(mktemp -d "$HOME/.cache/bambou-second-renfort-gauche-XXXXXX")
+PYTHONPATH=src .venv/bin/python "$D/raccord-gauche-affine/rejouer.py" "$TRAVAIL"
+PYTHONPATH=src .venv/bin/python "$D/raccord-inferieur/contraintes.py" /tmp/bambou-pied-central "$TRAVAIL" --bounds 40 335 75 382
+```
+
+Les pics locaux passent de 15,04 à 13,23 MPa sur la maille de 3 mm, de 15,53 à 12,89 MPa sur celle de 2 mm et de 15,17 à 12,93 MPa sur celle de 1,5 mm. Le pic global sur la maille fine est de 13,73 MPa, à proximité de la jonction suivante avec le rail inférieur (86,8 · 379,4 mm). La flèche de la feuille supérieure droite passe de 2,191 à 2,123 mm. Le contrôle non linéaire à 3 mm donne 2,122 mm. La simplification du contour pour le calcul présente un écart maximal de 0,0349 mm par rapport au SVG de découpe.
