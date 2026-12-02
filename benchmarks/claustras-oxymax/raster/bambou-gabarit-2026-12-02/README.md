@@ -257,3 +257,22 @@ PYTHONPATH=src .venv/bin/python "$D/raccord-inferieur/contraintes.py" "$REFERENC
 ```
 
 Les pics locaux passent de 11,30 à 3,81 MPa sur la maille de 3 mm, de 9,98 à 3,83 MPa sur celle de 2 mm et de 11,72 à 3,89 MPa sur celle de 1,5 mm. Le pic global se situe au raccord gauche sur les trois mailles. Il vaut 11,56 MPa sur la maille fine, vers (61,0 · 338,3) mm. La flèche de la feuille supérieure droite passe de 2,021 à 2,006 mm. Le contrôle non linéaire à 3 mm donne 2,004 mm. L’écart maximal entre le contour simplifié et le SVG de découpe vaut 0,0349 mm.
+
+## Quatrième renfort du raccord inférieur gauche
+
+Cette variante reprend le renfort du raccord droit et remonte de 12 mm le fond de l’encoche gauche, avec des congés de rayon nominal 4,5 mm. Les 126,36 mm² ajoutés représentent 2,98 g d’acier. La comparaison des SVG relus borne les ajouts au rectangle x = 44 à 73 mm et y = 319,5 à 342 mm. Les feuilles gardent leur tracé. Le contrôle de découpe retrouve les sept alertes de métal fin, et le DXF relu conserve une pièce avec deux ouvertures.
+
+Le calcul reprend les appuis, les propriétés de l’acier et les trois tailles de maille du cas précédent. La charge correspond au poids propre de chaque variante. Le pic local de von Mises est extrait entre x = 40 et 75 mm et y = 310 et 382 mm sur les deux variantes.
+
+[SVG renforcé](raccord-gauche-quatrieme/bambou-gauche.svg) · [Déformée](raccord-gauche-quatrieme/deformee.png) · [Résultats par maillage](raccord-gauche-quatrieme/resultats.json) · [Pics locaux avant et après](raccord-gauche-quatrieme/contrainte-locale.json)
+
+Depuis la racine du dépôt, après avoir rejoué la référence dans `$REFERENCE` :
+
+```sh
+D=benchmarks/claustras-oxymax/raster/bambou-gabarit-2026-12-02
+TRAVAIL=$(mktemp -d "$HOME/.cache/bambou-gauche-4-XXXXXX")
+PYTHONPATH=src .venv/bin/python "$D/raccord-gauche-quatrieme/rejouer.py" "$TRAVAIL"
+PYTHONPATH=src .venv/bin/python "$D/raccord-inferieur/contraintes.py" "$REFERENCE" "$TRAVAIL" --bounds 40 310 75 382
+```
+
+Le premier tracé coupait le congé à y = 321,5 mm et portait le pic à 16,08 MPa sur la maille fine. Le tracé retenu prolonge le congé jusqu’à son raccordement au contour initial. Les pics locaux passent de 11,58 à 11,19 MPa sur la maille de 3 mm, de 11,69 à 10,93 MPa sur celle de 2 mm et de 11,56 à 11,04 MPa sur celle de 1,5 mm. Le pic global reste au raccord gauche sur les trois mailles. Sur la plus fine, il remonte vers (59,4 · 324,3) mm. La flèche de la feuille supérieure droite passe de 2,006 à 1,983 mm. Le contrôle non linéaire à 3 mm donne 1,982 mm. L’écart maximal entre le contour simplifié et le SVG de découpe vaut 0,0349 mm.
