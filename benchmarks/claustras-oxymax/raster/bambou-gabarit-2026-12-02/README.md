@@ -144,3 +144,22 @@ Pour rejouer les trois maillages et le contrôle non linéaire depuis la racine 
 D=benchmarks/claustras-oxymax/raster/bambou-gabarit-2026-12-02
 PYTHONPATH=src .venv/bin/python "$D/simulation/simuler.py" /tmp/bambou-sept-zones
 ```
+
+## Renfort du raccord inférieur gauche
+
+Sur la variante renforcée, le fond de l’encoche remonte de 15 mm sur le rail inférieur. Deux congés de rayon nominal 4,5 mm assurent la transition. Le renfort ajoute 171 mm² (environ 4 g). Le contrôle de différence géométrique borne tout l’ajout au pied de la canne. Les sept signalements de métal fin subsistent. La relecture du DXF conserve une pièce et deux ouvertures.
+
+Le calcul reprend les mêmes hypothèses, les trois tailles de maille et le contrôle non linéaire de la section précédente. Pour suivre le raccord même si le maximum du panneau change d’emplacement, le comparatif prend le plus grand von Mises aux points de Gauss des éléments dont le centre tombe dans le rectangle x = 40 à 75 mm et y = 355 à 382 mm (origine en haut à gauche).
+
+[SVG renforcé](raccord-inferieur/bambou-renforce.svg) · [Déformée](raccord-inferieur/deformee.png) · [Sept zones et équilibre](raccord-inferieur/resultats.json) · [Pics locaux avant et après](raccord-inferieur/contrainte-locale.json)
+
+Depuis la racine du dépôt, après avoir rejoué la référence dans `/tmp/bambou-sept-zones` :
+
+```sh
+R=benchmarks/claustras-oxymax/raster/bambou-gabarit-2026-12-02/raccord-inferieur
+PYTHONPATH=src .venv/bin/python "$R/renforcer.py"
+PYTHONPATH=src .venv/bin/python "$R/comparer.py" /tmp/bambou-renfort-bas
+PYTHONPATH=src .venv/bin/python "$R/contraintes.py" /tmp/bambou-sept-zones /tmp/bambou-renfort-bas
+```
+
+Sur les mailles de 3, 2 et 1,5 mm, le pic local après renfort vaut respectivement 14,84, 15,32 et 14,92 MPa. La baisse au raccord se retrouve sur les trois niveaux. Sur la maille fine, le maximum du panneau se déplace vers le pied de la canne centrale (155,6 · 379,7 mm) et vaut 22,74 MPa. La feuille supérieure droite descend de 2,324 mm, contre 2,508 mm auparavant. Le contrôle non linéaire à 3 mm donne 2,321 mm.

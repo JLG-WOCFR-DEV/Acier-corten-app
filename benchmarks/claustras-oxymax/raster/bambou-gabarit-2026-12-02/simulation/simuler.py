@@ -22,12 +22,12 @@ SOURCE = HERE.parent / "bambou-ajour-corrige.svg"
 SIZES = (3, 2, 1.5)
 
 
-def thin_regions(shape, spec):
+def thin_regions(shape, spec, source):
     radius = spec["bridge_mm"] / 2
     opened = geometry.Openings(shape).opened(radius)
     residue = geometry._metal_residue(geometry.polygons(shape), opened, shape.is_valid)
     fragments, _ = geometry._thin_zones(residue, radius)
-    findings = check_svg(SOURCE.read_text(), spec)["findings"]
+    findings = check_svg(source.read_text(), spec)["findings"]
     regions = []
     for finding in findings:
         if finding["code"] == "THIN_METAL":
@@ -112,21 +112,21 @@ def nonlinear(folder):
                 residu_force_N=residual.tolist(), entree_sha256=file_digest(dest/"panel.inp"))
 
 
-def main(work):
+def main(work, source=SOURCE, output=HERE):
     from figure import render
 
     work.mkdir(parents=True, exist_ok=True)
     spec = read_json(HERE.parent / "brief.json")["spec"]
-    shape = read_svg(SOURCE, 400, 400, spec["tolerance_mm"])
+    shape = read_svg(source, 400, 400, spec["tolerance_mm"])
     contour = work / "contour-calcul.svg"
     write_svg(contour, shape.simplify(.035, preserve_topology=True), 400, 400)
-    case = read_json(HERE / "cas-reference.json")
+    case = read_json(output / "cas-reference.json")
     model = read_svg(contour, 400, 400, spec["tolerance_mm"])
     error = shape.boundary.hausdorff_distance(model.boundary)
     if (case["source_sha256"] != file_digest(contour) or error > .0351 or not model.is_valid
             or len(model.interiors) != len(shape.interiors)):
         raise ValueError("Contour de calcul incompatible avec le tracé du banc.")
-    regions = thin_regions(shape, spec)
+    regions = thin_regions(shape, spec, source)
     levels = []
     for h in SIZES:
         case["mesh"].update(size_mm=h, local_size_mm=h)
@@ -139,11 +139,11 @@ def main(work):
         if row["maille_mm"] != h:
             raise ValueError("Taille de maille inattendue.")
         levels.append(row)
-    report = dict(svg_sha256=file_digest(SOURCE), contour_calcul_sha256=file_digest(contour),
+    report = dict(svg_sha256=file_digest(source), contour_calcul_sha256=file_digest(contour),
                   ecart_contour_mm=error, difference_surface_mm2=shape.symmetric_difference(model).area,
                   maillages=levels, controle_non_lineaire=nonlinear(work))
-    (HERE/"resultats.json").write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n")
-    render(field, levels[-1], HERE/"deformee.png")
+    (output/"resultats.json").write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n")
+    render(field, levels[-1], output/"deformee.png")
 
 
 if __name__ == "__main__":
