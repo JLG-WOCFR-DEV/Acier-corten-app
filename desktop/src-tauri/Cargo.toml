@@ -13,4 +13,11 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 serde_json = { version = "1", features = ["float_roundtrip"] }
-sha2 = "0.10"
+# Python worker transport and native services, shared with the native (NHS) shell.
+acier-worker = { path = "../../crates/acier-worker" }
+
+# Rooted here so that Cargo.lock and target/ stay where the build, release and packaging scripts
+# expect them. `cargo test --manifest-path desktop/src-tauri/Cargo.toml` runs every member.
+[workspace]
+members = [".", "../../crates/acier-worker"]
+default-members = [".", "../../crates/acier-worker"]

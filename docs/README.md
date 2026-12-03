@@ -6,6 +6,7 @@ La [roadmap du 10 octobre](product/ROADMAP_IA_EFFORT_2026-10-10.md) garde les co
 
 | Besoin | Point d’entrée |
 | --- | --- |
+| Migration vers l’interface native NHS (GPUI, wgpu) | [Plan, phases et état de la phase 0](architecture/NHS_MIGRATION_PLAN.md) |
 | Reprise Opus (28 novembre 2026) | [Bilan, corrections du 28 novembre et roadmap Opus](product/ROADMAP_OPUS_2026-11-28.md) |
 | Revue de code du 12 novembre pour Claude | [Trois défauts reproduits et corrections attendues](product/BILAN_POUR_CLAUDE_2026-11-12.md), [preuves](verification/bilan-claude-2026-11-12/) |
 | Corrections Sol/Astra et GPT Site du 16 novembre | [Trois défauts corrigés, tests et publication de l’aperçu](verification/corrections-2026-11-16/README.md) |

@@ -6,11 +6,19 @@ version = 4
 name = "acier-corten-desktop"
 version = "0.1.0"
 dependencies = [
+ "acier-worker",
  "serde_json",
- "sha2",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
+]
+
+[[package]]
+name = "acier-worker"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]

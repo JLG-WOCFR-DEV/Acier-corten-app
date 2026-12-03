@@ -30,6 +30,18 @@ def test_receipt_refuses_stale_modified_or_unattested_interface(build):
     with pytest.raises(InputError,match='sources plus récentes'):verify(root,binary)
 
 
+def test_a_shared_crate_change_makes_the_binary_stale(build):
+    root,binary=build
+    crate=root/'crates/acier-worker/src/lib.rs';crate.parent.mkdir(parents=True);crate.write_text('pub fn a() {}')
+    (root/'crates/acier-worker/target/debug').mkdir(parents=True)
+    (root/'crates/acier-worker/target/debug/noise').write_text('build output, not an input')
+    assert 'crates/acier-worker/src/lib.rs' in input_files(root)
+    assert not any('target' in name for name in input_files(root))
+    record(root,binary,input_files(root))
+    crate.write_text('pub fn b() {}')
+    with pytest.raises(InputError,match='sources plus récentes'):verify(root,binary)
+
+
 def test_new_asset_and_mid_build_change_require_rebuild(build):
     root,binary=build;before=input_files(root)
     (root/'desktop/public/new.svg').write_text('new asset')
