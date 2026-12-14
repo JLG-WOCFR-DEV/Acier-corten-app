@@ -1,12 +1,12 @@
 # Migration de l’interface vers la pile native NHS
 
-3 décembre 2026 · plan accepté par Jérôme, phase 0 engagée
+3 décembre 2026 · plan accepté par Jérôme, phase 0 terminée le 14 décembre 2026
 
 ## But et règle de conduite
 
 L’application de bureau quitte progressivement Tauri et sa WebView (React, Three.js, 261 fichiers TS/TSX sous `desktop/src`) pour une interface native Rust : GPUI par `gpui-kit` et `gpui-fast`, rendu `wgpu` par `gpui-fast-wgpu`. C’est la pile déjà employée dans `singularity` : `gpui-kit 0.12`, `gpui-fast-wgpu 0.1.20` et `wgpu 30.0.1` épinglé à la version exacte de `gpui-fast-wgpu`, pour que la fenêtre et les vues 3D partagent un seul `wgpu`. La coquille `native-shell` sera décrite dans ce plan au moment de son adoption.
 
-Le moteur Python (`src/oxypanel`) reste **l’unique source de vérité** pendant toute la transition. Il porte les 99 opérations du worker, la géométrie, les seuils et le verdict, le DXF, les solveurs, le devis et le journal de revue. Aucune règle de découpe, aucun verdict et aucune empreinte de révision ne seront recopiés en Rust : la nouvelle interface est un client du même worker, comme l’interface actuelle.
+Le moteur Python (`src/oxypanel`) reste **l’unique source de vérité** pendant toute la transition. Il porte les 101 opérations du worker, la géométrie, les seuils et le verdict, le DXF, les solveurs, le devis et le journal de revue. Aucune règle de découpe, aucun verdict et aucune empreinte de révision ne seront recopiés en Rust : la nouvelle interface est un client du même worker, comme l’interface actuelle.
 
 Tauri et la nouvelle interface cohabitent jusqu’à la parité. Chaque phase laisse l’application Tauri construite, testée et publiable.
 
@@ -14,7 +14,7 @@ Tauri et la nouvelle interface cohabitent jusqu’à la parité. Chaque phase la
 
 ```text
 crates/acier-worker     transport du worker Python et services natifs, sans interface   (phase 0, fait)
-crates/acier-contracts  types serde des réponses du worker, vérifiés sur le corpus       (phase 0, à faire)
+crates/acier-contracts  types serde des réponses du worker, vérifiés sur le corpus       (phase 0, fait)
 crates/acier-render     wgpu seul : solide, matériaux Corten, champs, plan 2D, capture   (phases 1-2)
 crates/acier-gpui       application GPUI : coquille, vues, dialogues                     (phases 1-3)
 desktop/src-tauri       coquille Tauri, réduite au routage des commandes                (jusqu’à la phase 4)
@@ -46,7 +46,7 @@ Les durées sont des ordres de grandeur, réévalués à la fin de chaque phase.
 4. **Aucune logique métier recopiée.** Une règle nécessaire à l’interface (seuil, verdict, libellé de constat) vient de la réponse du worker, jamais d’une copie en Rust.
 5. **Tests sans fenêtre.** Comme pour les tests navigateur actuels, aucun test n’ouvre de fenêtre visible ni ne prend le focus. Les rendus se vérifient hors écran.
 
-## Phase 0 · État au 3 décembre 2026
+## Phase 0 · Terminée (14 décembre 2026)
 
 - `crates/acier-worker` reprend sans modification de comportement le transport du worker qui était dans `desktop/src-tauri/src/main.rs` :
   - processus Python par requête, worker préchauffé et sa garde ;
@@ -55,6 +55,7 @@ Les durées sont des ordres de grandeur, réévalués à la fin de chaque phase.
   - ouverture de rapport et d’URL https, cache des masques collés.
   
   La seule nouveauté est `run_request`, le corps de l’ancienne commande `request`, qui reçoit les événements de progression par une fonction au lieu de l’`AppHandle` Tauri. `main.rs` passe de 1 676 à 135 lignes : les commandes Tauri, l’état et le routage des événements.
-- Les 31 tests Rust ont suivi le code dans la crate et passent, dont l’aller-retour réel avec le worker Python. Le build `--features custom-protocol` produit le binaire au même endroit.
-- Les sources de `crates/` entrent dans l’empreinte de construction (`oxypanel.desktop_build`) : modifier la crate rend le binaire installé obsolète.
-- Reste à faire : `acier-contracts` et son test sur le corpus.
+- `crates/acier-contracts` porte les contrats `serde` typés (avec `serde_json` `float_roundtrip` et préservation sans perte clé absente / `null` via `OptionalField`) des réponses centrales : `ProjectSnapshot`, `PanelReport`, `Finding`, `Verdict`, `View3D` (`geometry` + `result`), `Site` (dont `horizontal_stiffeners`), `WorkshopProfile` (schémas 2 à 6), `CorrectionProposal`, `CorrectionPreview`, `JunctionVariants`, `PrivacySightlines`, `DraftList`, `Diagnosis`, `MotifCatalog`, `SvgCheck`, exports DXF/SVG/lot, `StabilityStatus` et `WorkerProgress`. Les opérations secondaires restent en `serde_json::Value` validé sur l’inventaire exact des 101 opérations.
+- Les 35 tests Rust du workspace passent (`31` dans `acier-worker`, `4` dans `acier-contracts`, dont la vérification de l’inventaire des 101 opérations, le décodage sans perte des 127 réponses réelles sur les 94 opérations du corpus et des 121 événements de progression, ainsi que `preview-project.json` en géométrie et en résultat FEA). Le build `--features custom-protocol` compile sans avertissement.
+- Les sources de `crates/` entrent dans l’empreinte de construction (`oxypanel.desktop_build`) : modifier l’une des crates rend le binaire installé obsolète.
+- Prochaine étape : **Phase 1** (`crates/acier-render` + `crates/acier-gpui` — coquille native, plan 2D GPU, ouverture/analyse/correction).

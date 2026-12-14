@@ -1,0 +1,1006 @@
+//! Geometry analysis, panel reports, verdicts, corrections, junction variants, and privacy sightlines.
+//!
+//! Mirrors `desktop/src/services/contracts/geometry.ts`.
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::{
+    primitives::{
+        check_between, check_finite, check_nonempty, check_nonnegative, check_panel,
+        check_positive, check_rect, check_sha256, ExtraFields, OptionalField, Point2, RectMm,
+        Settings,
+    },
+    ContractError, Validate,
+};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GeometryStatus {
+    Rejected,
+    ReviewRequired,
+    CheckedInSupportedScope,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Severity {
+    Error,
+    Warning,
+    Info,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Finding {
+    pub code: String,
+    pub severity: Severity,
+    pub message: String,
+    #[serde(default, skip_serializing_if = "OptionalField::is_missing")]
+    pub position_mm: OptionalField<Point2>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cluster_bounds_mm: Option<[f64; 4]>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for Finding {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_nonempty("finding.code", &self.code)?;
+        check_nonempty("finding.message", &self.message)?;
+        if let Some(p) = self.position_mm.as_option() {
+            check_finite("finding.position_mm[0]", p[0])?;
+            check_finite("finding.position_mm[1]", p[1])?;
+        }
+        if let Some(b) = self.cluster_bounds_mm {
+            for c in b {
+                check_finite("finding.cluster_bounds_mm", c)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct OcclusionHeightBand {
+    pub bottom_mm: f64,
+    pub top_mm: f64,
+    pub occluded_0_deg: f64,
+    pub occluded_45_deg: f64,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for OcclusionHeightBand {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_nonnegative("occlusion.height_bands.bottom_mm", self.bottom_mm)?;
+        check_positive("occlusion.height_bands.top_mm", self.top_mm)?;
+        check_between("occlusion.height_bands.occluded_0_deg", self.occluded_0_deg, 0.0, 1.0)?;
+        check_between("occlusion.height_bands.occluded_45_deg", self.occluded_45_deg, 0.0, 1.0)?;
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Occlusion {
+    pub angles_deg: Vec<f64>,
+    pub occluded: Vec<f64>,
+    pub thickness_mm: f64,
+    pub step_mm: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub height_bands: Option<Vec<OcclusionHeightBand>>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for Occlusion {
+    fn validate(&self) -> Result<(), ContractError> {
+        for &a in &self.angles_deg {
+            check_finite("occlusion.angles_deg", a)?;
+        }
+        for &o in &self.occluded {
+            check_between("occlusion.occluded", o, 0.0, 1.0)?;
+        }
+        check_positive("occlusion.thickness_mm", self.thickness_mm)?;
+        check_positive("occlusion.step_mm", self.step_mm)?;
+        if let Some(ref bands) = self.height_bands {
+            for b in bands {
+                b.validate()?;
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Metrics {
+    pub metal_area_mm2: f64,
+    pub open_area_percent: f64,
+    pub mass_kg: f64,
+    #[serde(default, skip_serializing_if = "OptionalField::is_missing")]
+    pub centroid_mm: OptionalField<Point2>,
+    pub cut_length_mm: f64,
+    pub metal_components: u64,
+    pub holes: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub closed_cut_contours: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub occlusion: Option<Occlusion>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for Metrics {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_nonnegative("metrics.metal_area_mm2", self.metal_area_mm2)?;
+        check_between("metrics.open_area_percent", self.open_area_percent, 0.0, 100.0)?;
+        check_nonnegative("metrics.mass_kg", self.mass_kg)?;
+        if let Some(c) = self.centroid_mm.as_option() {
+            check_finite("metrics.centroid_mm[0]", c[0])?;
+            check_finite("metrics.centroid_mm[1]", c[1])?;
+        }
+        check_nonnegative("metrics.cut_length_mm", self.cut_length_mm)?;
+        if let Some(ref occ) = self.occlusion {
+            occ.validate()?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Roundtrip {
+    pub passed: bool,
+    pub symmetric_difference_mm2: f64,
+    pub boundary_deviation_mm: f64,
+    pub tolerance_mm: f64,
+    pub topology_before: [u64; 2],
+    pub topology_after: [u64; 2],
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for Roundtrip {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_nonnegative("roundtrip.symmetric_difference_mm2", self.symmetric_difference_mm2)?;
+        check_nonnegative("roundtrip.boundary_deviation_mm", self.boundary_deviation_mm)?;
+        check_positive("roundtrip.tolerance_mm", self.tolerance_mm)?;
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VerdictStatus {
+    Ok,
+    Review,
+    Blocked,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VerdictSource {
+    Confirmed,
+    Declared,
+    Default,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VerdictCriterion {
+    Cutting,
+    Stiffness,
+    Flatness,
+    Format,
+    Thickness,
+    Handling,
+}
+
+pub const VERDICT_CRITERIA_ORDER: [VerdictCriterion; 6] = [
+    VerdictCriterion::Cutting,
+    VerdictCriterion::Stiffness,
+    VerdictCriterion::Flatness,
+    VerdictCriterion::Format,
+    VerdictCriterion::Thickness,
+    VerdictCriterion::Handling,
+];
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct VerdictLine {
+    pub criterion: VerdictCriterion,
+    pub label: String,
+    pub status: VerdictStatus,
+    pub status_label: String,
+    pub source: VerdictSource,
+    pub source_text: String,
+    pub finding_indices: Vec<u64>,
+    pub codes: Vec<String>,
+    pub detail: String,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for VerdictLine {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_nonempty("verdict_line.label", &self.label)?;
+        check_nonempty("verdict_line.status_label", &self.status_label)?;
+        check_nonempty("verdict_line.source_text", &self.source_text)?;
+        for c in &self.codes {
+            check_nonempty("verdict_line.codes", c)?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Verdict {
+    pub schema_version: u8,
+    pub status: VerdictStatus,
+    pub label: String,
+    pub source: VerdictSource,
+    pub criteria: Vec<VerdictLine>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for Verdict {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.schema_version != 1 {
+            return Err(ContractError::validation("verdict.schema_version", "must be 1"));
+        }
+        check_nonempty("verdict.label", &self.label)?;
+        if self.criteria.len() != VERDICT_CRITERIA_ORDER.len()
+            || self
+                .criteria
+                .iter()
+                .zip(VERDICT_CRITERIA_ORDER)
+                .any(|(line, expected)| line.criterion != expected)
+        {
+            return Err(ContractError::validation(
+                "verdict.criteria",
+                "must contain the 6 criteria in canonical order",
+            ));
+        }
+        for line in &self.criteria {
+            line.validate()?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct GeometryAnalysis {
+    pub geometry_status: GeometryStatus,
+    pub manufacturing_status: String,
+    pub mechanical_status: String,
+    pub metrics: Metrics,
+    pub findings: Vec<Finding>,
+    pub limitations: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub verdict: Option<Verdict>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for GeometryAnalysis {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.manufacturing_status != "not_evaluated_supplier_profile_unconfirmed" {
+            return Err(ContractError::validation(
+                "geometry.manufacturing_status",
+                "unexpected manufacturing_status literal",
+            ));
+        }
+        if self.mechanical_status != "not_evaluated" {
+            return Err(ContractError::validation(
+                "geometry.mechanical_status",
+                "must be 'not_evaluated'",
+            ));
+        }
+        self.metrics.validate()?;
+        for f in &self.findings {
+            f.validate()?;
+        }
+        if let Some(ref v) = self.verdict {
+            v.validate()?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PanelReport {
+    pub index: u8,
+    pub geometry_status: GeometryStatus,
+    pub manufacturing_status: String,
+    pub mechanical_status: String,
+    pub metrics: Metrics,
+    pub findings: Vec<Finding>,
+    pub limitations: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub verdict: Option<Verdict>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub geometry_sha256: Option<String>,
+    pub preview_svg: String,
+    pub report_path: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dxf_roundtrip: Option<Roundtrip>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dxf_file: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dxf_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub export_purpose: Option<String>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for PanelReport {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_panel("panel_report.index", self.index)?;
+        if self.manufacturing_status != "not_evaluated_supplier_profile_unconfirmed" {
+            return Err(ContractError::validation(
+                "panel_report.manufacturing_status",
+                "unexpected manufacturing_status literal",
+            ));
+        }
+        if self.mechanical_status != "not_evaluated" {
+            return Err(ContractError::validation(
+                "panel_report.mechanical_status",
+                "must be 'not_evaluated'",
+            ));
+        }
+        self.metrics.validate()?;
+        for f in &self.findings {
+            f.validate()?;
+        }
+        if let Some(ref v) = self.verdict {
+            v.validate()?;
+        }
+        if let Some(ref h) = self.geometry_sha256 {
+            check_sha256("panel_report.geometry_sha256", h)?;
+        }
+        check_nonempty("panel_report.preview_svg", &self.preview_svg)?;
+        if let Some(ref rt) = self.dxf_roundtrip {
+            rt.validate()?;
+        }
+        if let Some(ref f) = self.dxf_file {
+            check_nonempty("panel_report.dxf_file", f)?;
+        }
+        if let Some(ref h) = self.dxf_sha256 {
+            check_sha256("panel_report.dxf_sha256", h)?;
+        }
+        if let Some(ref purpose) = self.export_purpose {
+            if purpose != "review_only_not_approved_for_manufacturing" {
+                return Err(ContractError::validation(
+                    "panel_report.export_purpose",
+                    "unexpected export_purpose literal",
+                ));
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct BridgeParams {
+    pub start: Point2,
+    pub end: Point2,
+    pub width_mm: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub center: Option<Point2>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub radius_mm: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub amount_mm: Option<f64>,
+}
+
+impl Validate for BridgeParams {
+    fn validate(&self) -> Result<(), ContractError> {
+        for c in [self.start[0], self.start[1], self.end[0], self.end[1]] {
+            check_finite("bridge.point", c)?;
+        }
+        check_positive("bridge.width_mm", self.width_mm)?;
+        if let Some(v) = self.radius_mm {
+            check_positive("bridge.radius_mm", v)?;
+        }
+        if let Some(v) = self.amount_mm {
+            check_positive("bridge.amount_mm", v)?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ThickenParams {
+    pub center: Point2,
+    pub radius_mm: f64,
+    pub amount_mm: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start: Option<Point2>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end: Option<Point2>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub width_mm: Option<f64>,
+}
+
+impl Validate for ThickenParams {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_finite("thicken.center[0]", self.center[0])?;
+        check_finite("thicken.center[1]", self.center[1])?;
+        check_positive("thicken.radius_mm", self.radius_mm)?;
+        check_positive("thicken.amount_mm", self.amount_mm)?;
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RemoveHoleParams {
+    pub center: Point2,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start: Option<Point2>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end: Option<Point2>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub width_mm: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub radius_mm: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub amount_mm: Option<f64>,
+}
+
+impl Validate for RemoveHoleParams {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_finite("remove_hole.center[0]", self.center[0])?;
+        check_finite("remove_hole.center[1]", self.center[1])?;
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SimplifyParams {
+    pub tolerance_mm: f64,
+}
+
+impl Validate for SimplifyParams {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_positive("simplify.tolerance_mm", self.tolerance_mm)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct BridgeGroupParams {
+    pub bridges: Vec<BridgeParams>,
+}
+
+impl Validate for BridgeGroupParams {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.bridges.is_empty() || self.bridges.len() > 64 {
+            return Err(ContractError::validation(
+                "bridge_group.bridges",
+                "must contain 1..=64 bridges",
+            ));
+        }
+        for b in &self.bridges {
+            b.validate()?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ReinforceJunctionParams {
+    pub zone_mm: RectMm,
+    pub fillet_radius_mm: f64,
+    #[serde(default, skip_serializing_if = "OptionalField::is_missing")]
+    pub fill_mm: OptionalField<RectMm>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preserved_zones: Option<Vec<RectMm>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reject_if_aggravated: Option<bool>,
+}
+
+impl Validate for ReinforceJunctionParams {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_rect("reinforce_junction.zone_mm", self.zone_mm)?;
+        check_between("reinforce_junction.fillet_radius_mm", self.fillet_radius_mm, 0.5, 25.0)?;
+        if let Some(&fill) = self.fill_mm.as_option() {
+            check_rect("reinforce_junction.fill_mm", fill)?;
+        }
+        if let Some(ref zones) = self.preserved_zones {
+            if zones.len() > 16 {
+                return Err(ContractError::validation(
+                    "reinforce_junction.preserved_zones",
+                    "max 16 preserved zones",
+                ));
+            }
+            for &z in zones {
+                check_rect("reinforce_junction.preserved_zones", z)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct JunctionSummary {
+    pub mass_delta_g: f64,
+    pub cut_length_delta_mm: f64,
+    pub outside_zone_change_mm2: f64,
+    pub preserved_change_mm2: f64,
+    pub preserved_zones_intact: bool,
+    pub target_findings_before: u64,
+    pub target_findings_after: u64,
+    pub errors_before: u64,
+    pub errors_after: u64,
+    pub new_findings: BTreeMap<String, u64>,
+    pub resolved_findings: BTreeMap<String, u64>,
+    pub aggravates_target: bool,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for JunctionSummary {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_finite("junction_summary.mass_delta_g", self.mass_delta_g)?;
+        check_finite("junction_summary.cut_length_delta_mm", self.cut_length_delta_mm)?;
+        check_nonnegative("junction_summary.outside_zone_change_mm2", self.outside_zone_change_mm2)?;
+        check_nonnegative("junction_summary.preserved_change_mm2", self.preserved_change_mm2)?;
+        for &count in self.new_findings.values() {
+            if count == 0 {
+                return Err(ContractError::validation("junction_summary.new_findings", "counts must be > 0"));
+            }
+        }
+        for &count in self.resolved_findings.values() {
+            if count == 0 {
+                return Err(ContractError::validation("junction_summary.resolved_findings", "counts must be > 0"));
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ChangeMetrics {
+    pub boundary_deviation_mm: f64,
+    pub vertices_before: u64,
+    pub vertices_after: u64,
+    pub difference_fraction_of_metal: f64,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for ChangeMetrics {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_nonnegative("change_metrics.boundary_deviation_mm", self.boundary_deviation_mm)?;
+        check_nonnegative("change_metrics.difference_fraction_of_metal", self.difference_fraction_of_metal)?;
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "operation", content = "parameters", rename_all = "snake_case")]
+pub enum CorrectionPayload {
+    Bridge(BridgeParams),
+    Thicken(ThickenParams),
+    RemoveHole(RemoveHoleParams),
+    SimplifyContours(SimplifyParams),
+    BridgeGroup(BridgeGroupParams),
+    ReinforceJunction(ReinforceJunctionParams),
+}
+
+impl Validate for CorrectionPayload {
+    fn validate(&self) -> Result<(), ContractError> {
+        match self {
+            Self::Bridge(p) => p.validate(),
+            Self::Thicken(p) => p.validate(),
+            Self::RemoveHole(p) => p.validate(),
+            Self::SimplifyContours(p) => p.validate(),
+            Self::BridgeGroup(p) => p.validate(),
+            Self::ReinforceJunction(p) => p.validate(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CorrectionPreview {
+    pub schema_version: u8,
+    pub purpose: String,
+    pub persisted: bool,
+    pub base_revision: String,
+    #[serde(flatten)]
+    pub correction: CorrectionPayload,
+    pub change_metrics: ChangeMetrics,
+    pub panel: u8,
+    pub difference_area_mm2: f64,
+    pub added_metal_mm2: f64,
+    pub removed_metal_mm2: f64,
+    pub before: GeometryAnalysis,
+    pub after: GeometryAnalysis,
+    pub preview_svg: String,
+    pub added_svg: String,
+    pub removed_svg: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub junction_summary: Option<JunctionSummary>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for CorrectionPreview {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.schema_version != 1 {
+            return Err(ContractError::validation("correction_preview.schema_version", "must be 1"));
+        }
+        if self.purpose != "transient_preview_not_a_revision" {
+            return Err(ContractError::validation("correction_preview.purpose", "unexpected literal"));
+        }
+        if self.persisted {
+            return Err(ContractError::validation("correction_preview.persisted", "must be false"));
+        }
+        check_nonempty("correction_preview.base_revision", &self.base_revision)?;
+        self.correction.validate()?;
+        self.change_metrics.validate()?;
+        check_panel("correction_preview.panel", self.panel)?;
+        check_nonnegative("correction_preview.difference_area_mm2", self.difference_area_mm2)?;
+        check_nonnegative("correction_preview.added_metal_mm2", self.added_metal_mm2)?;
+        check_nonnegative("correction_preview.removed_metal_mm2", self.removed_metal_mm2)?;
+        self.before.validate()?;
+        self.after.validate()?;
+        check_nonempty("correction_preview.preview_svg", &self.preview_svg)?;
+        if let Some(ref js) = self.junction_summary {
+            js.validate()?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CorrectionProposal {
+    pub schema_version: u8,
+    pub id: String,
+    pub purpose: String,
+    pub base_revision: String,
+    pub base_source_sha256: String,
+    pub geometry_sha256: String,
+    #[serde(flatten)]
+    pub correction: CorrectionPayload,
+    pub change_metrics: ChangeMetrics,
+    pub panel: u8,
+    pub difference_area_mm2: f64,
+    pub added_metal_mm2: f64,
+    pub removed_metal_mm2: f64,
+    pub before: GeometryAnalysis,
+    pub after: GeometryAnalysis,
+    pub preview_svg: String,
+    pub added_svg: String,
+    pub removed_svg: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub junction_summary: Option<JunctionSummary>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for CorrectionProposal {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.schema_version != 1 {
+            return Err(ContractError::validation("correction_proposal.schema_version", "must be 1"));
+        }
+        check_nonempty("correction_proposal.id", &self.id)?;
+        if self.purpose != "proposal_only_not_applied" {
+            return Err(ContractError::validation("correction_proposal.purpose", "unexpected literal"));
+        }
+        check_nonempty("correction_proposal.base_revision", &self.base_revision)?;
+        check_sha256("correction_proposal.base_source_sha256", &self.base_source_sha256)?;
+        check_sha256("correction_proposal.geometry_sha256", &self.geometry_sha256)?;
+        self.correction.validate()?;
+        self.change_metrics.validate()?;
+        check_panel("correction_proposal.panel", self.panel)?;
+        check_nonnegative("correction_proposal.difference_area_mm2", self.difference_area_mm2)?;
+        check_nonnegative("correction_proposal.added_metal_mm2", self.added_metal_mm2)?;
+        check_nonnegative("correction_proposal.removed_metal_mm2", self.removed_metal_mm2)?;
+        self.before.validate()?;
+        self.after.validate()?;
+        check_nonempty("correction_proposal.preview_svg", &self.preview_svg)?;
+        if let Some(ref js) = self.junction_summary {
+            js.validate()?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum JunctionVariantStatus {
+    Proposed,
+    Rejected,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct JunctionVariant {
+    pub label: String,
+    pub fillet_radius_mm: f64,
+    pub status: JunctionVariantStatus,
+    pub proposal: Option<CorrectionProposal>,
+    pub error: Option<String>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for JunctionVariant {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_nonempty("junction_variant.label", &self.label)?;
+        check_positive("junction_variant.fillet_radius_mm", self.fillet_radius_mm)?;
+        if let Some(ref p) = self.proposal {
+            p.validate()?;
+        }
+        if let Some(ref e) = self.error {
+            check_nonempty("junction_variant.error", e)?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct JunctionVariants {
+    pub schema_version: u8,
+    pub purpose: String,
+    pub base_revision: String,
+    pub panel: u8,
+    pub zone_mm: RectMm,
+    pub original: GeometryAnalysis,
+    pub variants: Vec<JunctionVariant>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for JunctionVariants {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.schema_version != 1 {
+            return Err(ContractError::validation("junction_variants.schema_version", "must be 1"));
+        }
+        if self.purpose != "junction_variants_comparison" {
+            return Err(ContractError::validation("junction_variants.purpose", "unexpected literal"));
+        }
+        check_nonempty("junction_variants.base_revision", &self.base_revision)?;
+        check_panel("junction_variants.panel", self.panel)?;
+        check_rect("junction_variants.zone_mm", self.zone_mm)?;
+        self.original.validate()?;
+        if self.variants.is_empty() || self.variants.len() > 4 {
+            return Err(ContractError::validation(
+                "junction_variants.variants",
+                "must contain 1..=4 variants",
+            ));
+        }
+        for v in &self.variants {
+            v.validate()?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PrivacyBreakdown {
+    pub blocked_by_metal: f64,
+    pub through_cutout: f64,
+    pub through_gap: f64,
+    pub around_frame: f64,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for PrivacyBreakdown {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_between("privacy.breakdown.blocked_by_metal", self.blocked_by_metal, 0.0, 1.0)?;
+        check_between("privacy.breakdown.through_cutout", self.through_cutout, 0.0, 1.0)?;
+        check_between("privacy.breakdown.through_gap", self.through_gap, 0.0, 1.0)?;
+        check_between("privacy.breakdown.around_frame", self.around_frame, 0.0, 1.0)?;
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PrivacyPanelResult {
+    pub panel: u8,
+    pub metal_ratio: f64,
+    pub rays_intersecting: u64,
+    pub visible_fraction: Option<f64>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for PrivacyPanelResult {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_panel("privacy.by_panel.panel", self.panel)?;
+        check_between("privacy.by_panel.metal_ratio", self.metal_ratio, 0.0, 1.0)?;
+        if let Some(vf) = self.visible_fraction {
+            check_between("privacy.by_panel.visible_fraction", vf, 0.0, 1.0)?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PrivacyScene {
+    pub panels: u64,
+    pub panel_width_mm: f64,
+    pub panel_height_mm: f64,
+    pub thickness_mm: f64,
+    pub gap_mm: f64,
+    pub post_width_mm: f64,
+    pub ground_clearance_mm: f64,
+    pub assembly_width_mm: f64,
+    pub observer_distance_mm: f64,
+    pub observer_eye_mm: f64,
+    pub observer_x_mm: f64,
+    pub target_distance_mm: f64,
+    pub target_width_mm: f64,
+    pub target_bottom_mm: f64,
+    pub target_top_mm: f64,
+    pub target_x_mm: f64,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for PrivacyScene {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.panels == 0 {
+            return Err(ContractError::validation("privacy.scene.panels", "must be > 0"));
+        }
+        check_positive("privacy.scene.panel_width_mm", self.panel_width_mm)?;
+        check_positive("privacy.scene.panel_height_mm", self.panel_height_mm)?;
+        check_positive("privacy.scene.thickness_mm", self.thickness_mm)?;
+        check_nonnegative("privacy.scene.gap_mm", self.gap_mm)?;
+        check_nonnegative("privacy.scene.post_width_mm", self.post_width_mm)?;
+        check_nonnegative("privacy.scene.ground_clearance_mm", self.ground_clearance_mm)?;
+        check_positive("privacy.scene.assembly_width_mm", self.assembly_width_mm)?;
+        check_positive("privacy.scene.observer_distance_mm", self.observer_distance_mm)?;
+        check_positive("privacy.scene.observer_eye_mm", self.observer_eye_mm)?;
+        check_finite("privacy.scene.observer_x_mm", self.observer_x_mm)?;
+        check_positive("privacy.scene.target_distance_mm", self.target_distance_mm)?;
+        check_positive("privacy.scene.target_width_mm", self.target_width_mm)?;
+        check_nonnegative("privacy.scene.target_bottom_mm", self.target_bottom_mm)?;
+        check_positive("privacy.scene.target_top_mm", self.target_top_mm)?;
+        check_finite("privacy.scene.target_x_mm", self.target_x_mm)?;
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PrivacySightlines {
+    pub schema_version: u8,
+    pub purpose: String,
+    pub metal_ratio: f64,
+    pub visible_fraction: f64,
+    pub occluded_fraction: f64,
+    pub breakdown: PrivacyBreakdown,
+    pub by_panel: Vec<PrivacyPanelResult>,
+    pub sample_grid: [u64; 2],
+    pub rays_count: u64,
+    pub scene: PrivacyScene,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for PrivacySightlines {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.schema_version != 1 {
+            return Err(ContractError::validation("privacy.schema_version", "must be 1"));
+        }
+        if self.purpose != "geometric_privacy_sightlines" {
+            return Err(ContractError::validation("privacy.purpose", "unexpected literal"));
+        }
+        check_between("privacy.metal_ratio", self.metal_ratio, 0.0, 1.0)?;
+        check_between("privacy.visible_fraction", self.visible_fraction, 0.0, 1.0)?;
+        check_between("privacy.occluded_fraction", self.occluded_fraction, 0.0, 1.0)?;
+        self.breakdown.validate()?;
+        for p in &self.by_panel {
+            p.validate()?;
+        }
+        if self.sample_grid[0] == 0 || self.sample_grid[1] == 0 || self.rays_count == 0 {
+            return Err(ContractError::validation(
+                "privacy.sample_grid",
+                "grid dimensions and rays_count must be > 0",
+            ));
+        }
+        self.scene.validate()?;
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CuttingSpec {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub protected_zones: Option<Vec<RectMm>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stock_reference: Option<String>,
+    pub width_mm: f64,
+    pub height_mm: f64,
+    pub thickness_mm: f64,
+    pub bridge_mm: f64,
+    pub hole_mm: f64,
+    pub border_mm: f64,
+    pub tolerance_mm: f64,
+    pub process: String,
+    pub material: String,
+    pub supplier: String,
+}
+
+impl Validate for CuttingSpec {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_positive("cutting_spec.width_mm", self.width_mm)?;
+        check_positive("cutting_spec.height_mm", self.height_mm)?;
+        check_positive("cutting_spec.thickness_mm", self.thickness_mm)?;
+        check_positive("cutting_spec.bridge_mm", self.bridge_mm)?;
+        check_positive("cutting_spec.hole_mm", self.hole_mm)?;
+        check_positive("cutting_spec.border_mm", self.border_mm)?;
+        check_positive("cutting_spec.tolerance_mm", self.tolerance_mm)?;
+        if !matches!(self.process.as_str(), "laser" | "plasma" | "to_confirm") {
+            return Err(ContractError::validation("cutting_spec.process", "invalid process"));
+        }
+        check_nonempty("cutting_spec.material", &self.material)?;
+        check_nonempty("cutting_spec.supplier", &self.supplier)?;
+        if let Some(ref zones) = self.protected_zones {
+            if zones.len() > 16 {
+                return Err(ContractError::validation("cutting_spec.protected_zones", "max 16 zones"));
+            }
+            for &z in zones {
+                check_rect("cutting_spec.protected_zones", z)?;
+            }
+        }
+        let min_dim = self.width_mm.min(self.height_mm);
+        if self.bridge_mm.max(self.hole_mm).max(self.border_mm) * 2.0 >= min_dim {
+            return Err(ContractError::validation(
+                "cutting_spec",
+                "2 * max(bridge, hole, border) must be < min(width, height)",
+            ));
+        }
+        if self.tolerance_mm > min_dim / 100.0 {
+            return Err(ContractError::validation(
+                "cutting_spec.tolerance_mm",
+                "must be <= min(width, height) / 100",
+            ));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SvgCheck {
+    pub geometry_status: GeometryStatus,
+    pub manufacturing_status: String,
+    pub mechanical_status: String,
+    pub metrics: Metrics,
+    pub findings: Vec<Finding>,
+    pub limitations: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub verdict: Option<Verdict>,
+    pub preview_svg: String,
+    pub source_sha256: String,
+    pub settings: Settings,
+    pub spec: CuttingSpec,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for SvgCheck {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.manufacturing_status != "not_evaluated_supplier_profile_unconfirmed" {
+            return Err(ContractError::validation("svg_check.manufacturing_status", "unexpected literal"));
+        }
+        if self.mechanical_status != "not_evaluated" {
+            return Err(ContractError::validation("svg_check.mechanical_status", "must be 'not_evaluated'"));
+        }
+        self.metrics.validate()?;
+        for f in &self.findings {
+            f.validate()?;
+        }
+        if let Some(ref v) = self.verdict {
+            v.validate()?;
+        }
+        check_nonempty("svg_check.preview_svg", &self.preview_svg)?;
+        if self.preview_svg.len() > 300_000 {
+            return Err(ContractError::validation("svg_check.preview_svg", "exceeds 300 KB"));
+        }
+        check_sha256("svg_check.source_sha256", &self.source_sha256)?;
+        self.settings.validate()?;
+        self.spec.validate()?;
+        Ok(())
+    }
+}
