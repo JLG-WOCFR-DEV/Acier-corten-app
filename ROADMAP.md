@@ -1,6 +1,8 @@
 # Panneaux Corten — roadmap produit, calcul et effort
 
-**Point de reprise actuel — 7 octobre 2026 :** [plan IA/effort](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.md), [registre des tâches](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.tasks.json) et [preuves du lot 0](docs/verification/baseline-2026-10-06/README.md). Le texte ci-dessous conserve les jalons historiques.
+**Proposition du 14 décembre 2026** — [Du motif au panneau Corten prêt à chiffrer](docs/product/ROADMAP_MOTIFS_OXYMAX_2026-12-14.md) · [Plan de migration NHS](docs/architecture/NHS_MIGRATION_PLAN.md)
+
+**Point de reprise historique — 7 octobre 2026 :** [plan IA/effort](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.md), [registre des tâches](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.tasks.json) et [preuves du lot 0](docs/verification/baseline-2026-10-06/README.md). Le texte ci-dessous conserve les jalons historiques.
 
 
 **5 octobre — icônes et actions :** vocabulaire Lucide partagé, fermeture/recentrage compacts avec infobulles, libellés métier conservés, 16 px pour les icônes et cibles tactiles de 44 px. 225 tests frontend, 51 contrôles du banc/import et 29 contrôles UX réussis. [Audit et captures](docs/verification/icons-2026-10-05/README.md).
