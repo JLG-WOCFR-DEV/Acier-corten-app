@@ -690,6 +690,8 @@ def _snapshot(root, review_unavailable=False):
     configuration=digest({'settings':project['settings'],'mechanical':project['mechanical']})
     for run in reversed(project['history']):
         result['runs'].append(_present_run(root, project, run, configuration))
+    from .decision_sheet import build_decision_sheet
+    result['decision_sheet'] = build_decision_sheet(result, root=root)
     return result
 
 

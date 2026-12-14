@@ -143,10 +143,132 @@ pub struct PendingCommand {
     pub extra: ExtraFields,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DecisionStatus {
+    Ready,
+    Review,
+    Missing,
+    Blocked,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DecisionQuestionId {
+    DrawingFidelity,
+    UsageFit,
+    CuttingReadiness,
+    InstalledBehavior,
+    SupplierAcceptance,
+}
+
+pub const DECISION_QUESTION_ORDER: [DecisionQuestionId; 5] = [
+    DecisionQuestionId::DrawingFidelity,
+    DecisionQuestionId::UsageFit,
+    DecisionQuestionId::CuttingReadiness,
+    DecisionQuestionId::InstalledBehavior,
+    DecisionQuestionId::SupplierAcceptance,
+];
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct DecisionQuestion {
+    pub id: DecisionQuestionId,
+    pub question: String,
+    pub status: DecisionStatus,
+    pub status_label: String,
+    pub summary: String,
+    pub missing_proof: Option<String>,
+    pub evidence: Vec<String>,
+    pub next_action: Option<String>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for DecisionQuestion {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_nonempty("decision_question.question", &self.question)?;
+        check_nonempty("decision_question.status_label", &self.status_label)?;
+        check_nonempty("decision_question.summary", &self.summary)?;
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct DecisionCounts {
+    pub ready: u64,
+    pub review: u64,
+    pub missing: u64,
+    pub blocked: u64,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct DecisionSheet {
+    pub schema_version: u8,
+    pub purpose: String,
+    pub no_average_score: bool,
+    pub revision_id: Option<String>,
+    pub dirty: bool,
+    pub overall_status: DecisionStatus,
+    pub overall_label: String,
+    pub counts: DecisionCounts,
+    pub technical_verdict: Option<Value>,
+    pub questions: Vec<DecisionQuestion>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for DecisionSheet {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.schema_version != 1 {
+            return Err(ContractError::validation("decision_sheet.schema_version", "must be 1"));
+        }
+        if self.purpose != "project_decision_sheet" {
+            return Err(ContractError::validation("decision_sheet.purpose", "unexpected literal"));
+        }
+        if !self.no_average_score {
+            return Err(ContractError::validation(
+                "decision_sheet.no_average_score",
+                "must be true",
+            ));
+        }
+        check_nonempty("decision_sheet.overall_label", &self.overall_label)?;
+        if self.questions.len() != DECISION_QUESTION_ORDER.len()
+            || self
+                .questions
+                .iter()
+                .zip(DECISION_QUESTION_ORDER)
+                .any(|(q, expected)| q.id != expected)
+        {
+            return Err(ContractError::validation(
+                "decision_sheet.questions",
+                "must contain the 5 decision questions in canonical order",
+            ));
+        }
+        let mut worst = DecisionStatus::Ready;
+        for q in &self.questions {
+            q.validate()?;
+            if q.status > worst {
+                worst = q.status;
+            }
+        }
+        if self.overall_status != worst {
+            return Err(ContractError::validation(
+                "decision_sheet.overall_status",
+                "must equal the worst status among the 5 questions",
+            ));
+        }
+        Ok(())
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ProjectSnapshot {
     pub path: String,
     pub project: ProjectFile,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decision_sheet: Option<DecisionSheet>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub import_history_state: Option<ImportHistoryState>,
     pub panels: Vec<PanelReport>,
@@ -179,6 +301,9 @@ impl Validate for ProjectSnapshot {
     fn validate(&self) -> Result<(), ContractError> {
         check_nonempty("snapshot.path", &self.path)?;
         self.project.validate()?;
+        if let Some(ref ds) = self.decision_sheet {
+            ds.validate()?;
+        }
         for p in &self.panels {
             p.validate()?;
         }

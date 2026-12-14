@@ -286,7 +286,73 @@ export const JournalRecovery = record({
   can_current: Schema.Boolean,
   can_previous: Schema.Boolean,
 });
+export const decisionQuestionIds = [
+  'drawing_fidelity',
+  'usage_fit',
+  'cutting_readiness',
+  'installed_behavior',
+  'supplier_acceptance',
+] as const;
+export const decisionStatuses = ['ready', 'review', 'missing', 'blocked'] as const;
+export const DecisionQuestion = record({
+  id: Schema.Literals(decisionQuestionIds),
+  question: text,
+  status: Schema.Literals(decisionStatuses),
+  status_label: text,
+  summary: text,
+  missing_proof: nullable(text),
+  evidence: Schema.Array(Schema.String),
+  next_action: nullable(text),
+});
+export const DecisionSheet = record({
+  schema_version: Schema.Literal(1),
+  purpose: Schema.Literal('project_decision_sheet'),
+  no_average_score: Schema.Literal(true),
+  revision_id: nullable(text),
+  dirty: Schema.Boolean,
+  overall_status: Schema.Literals(decisionStatuses),
+  overall_label: text,
+  counts: record({
+    ready: natural,
+    review: natural,
+    missing: natural,
+    blocked: natural,
+  }),
+  technical_verdict: nullable(
+    record({
+      schema_version: Schema.Literal(1),
+      status: Schema.Literals(['ok', 'review', 'blocked']),
+      label: text,
+      source: Schema.Literals(['confirmed', 'declared', 'default']),
+      criteria: Schema.Array(
+        record({
+          criterion: text,
+          label: text,
+          status: Schema.Literals(['ok', 'review', 'blocked']),
+          status_label: text,
+          source: Schema.Literals(['confirmed', 'declared', 'default']),
+          source_text: text,
+          panels: Schema.Array(panel),
+        }),
+      ),
+    }),
+  ),
+  questions: Schema.Array(DecisionQuestion).check(
+    Schema.makeFilter(
+      (rows) => rows.length === decisionQuestionIds.length && rows.every((row, i) => row.id === decisionQuestionIds[i]),
+    ),
+  ),
+}).check(
+  Schema.makeFilter((sheet) => {
+    const worst = sheet.questions.reduce(
+      (acc, q) => (decisionStatuses.indexOf(q.status) > decisionStatuses.indexOf(acc) ? q.status : acc),
+      'ready' as (typeof decisionStatuses)[number],
+    );
+    return sheet.overall_status === worst;
+  }),
+);
 export const ProjectSnapshot = record({
+  decision_sheet: optional(DecisionSheet),
   workshop_delivery: optional(WorkshopDelivery),
   workshop_exports: optional(WorkshopExports),
   review_people: optional(ReviewPeopleState),

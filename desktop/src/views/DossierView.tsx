@@ -5,9 +5,11 @@ import { ActionIcon } from '../ActionIcon';
 import type { CuttingReadiness } from '../cuttingReadiness';
 import type { Data } from '../workbench/types';
 import DossierQuantities from '../DossierQuantities';
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import DossierChoices from '../DossierChoices';
 import DossierReview, { type DossierItem } from '../DossierReview';
+
+const DecisionSheetPanel = lazy(() => import('../DecisionSheetPanel'));
 
 export default function DossierView({
   data,
@@ -82,6 +84,16 @@ export default function DossierView({
         <h1 id="dossier-title">Dossier atelier</h1>
         <p>Fichiers pour revue et devis.</p>
       </header>
+      {data.decision_sheet && (
+        <Suspense fallback={null}>
+          <DecisionSheetPanel
+            sheet={data.decision_sheet}
+            onCutting={onCutting}
+            onWorkshop={onWorkshop}
+            onMechanics={onMechanics}
+          />
+        </Suspense>
+      )}
       {perform && (
         <WorkshopDelivery
           key={'delivery-' + data.path}
