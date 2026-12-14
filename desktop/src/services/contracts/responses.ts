@@ -43,6 +43,7 @@ import {
 } from './geometry.ts';
 import {
   CaseSummary,
+  MechanicalSolutionsComparison,
   qualification,
   ResultMetrics,
   StabilityCycle,
@@ -384,6 +385,7 @@ export const ResponseContracts = {
   propose_correction: CorrectionProposal,
   preview_correction: CorrectionPreview,
   measure_privacy: PrivacySightlines,
+  compare_mechanical_solutions: MechanicalSolutionsComparison,
   propose_junction_variants: JunctionVariants,
   preview_import: ImportPreview,
   apply_correction: ProjectSnapshot,

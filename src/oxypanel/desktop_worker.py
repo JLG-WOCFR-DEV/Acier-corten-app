@@ -591,6 +591,38 @@ def dispatch(request):
             gap_mm=settings.gap_mm,
             **options,
         )
+    if operation == "compare_mechanical_solutions":
+        from shapely import wkt
+
+        from .mechanical_case import strict
+        from .mechanical_comparison import compare_mechanical_solutions
+        from .model import Settings
+
+        path = _required_text(request, "path")
+        panel_index = _required_value(request, "panel")
+        if isinstance(panel_index, bool) or not isinstance(panel_index, int) or panel_index not in (1, 2, 3):
+            raise InputError("Comparateur mécanique : numéro de panneau (1 à 3) requis.", code="schema")
+        root, project = projects.load(path)
+        revision, folder, report = projects.active(root, project)
+        matching = [item for item in report["panels"] if item["index"] == panel_index]
+        if not matching:
+            raise InputError(f"Panneau {panel_index} introuvable dans la révision active.", code="schema")
+        geometry = wkt.loads((folder / f"panel-{panel_index:02d}.wkt").read_text())
+        settings = strict(Settings, project["settings"])
+        snap = projects.snapshot(path)
+        return compare_mechanical_solutions(
+            geometry,
+            settings,
+            material=(project.get("mechanical") or {}).get("material"),
+            site=project.get("site"),
+            thicknesses_mm=request.get("thicknesses_mm"),
+            stiffener_section=request.get("stiffener_section"),
+            stiffener_profile=request.get("stiffener_profile"),
+            benchmark_pressure_Pa=request.get("benchmark_pressure_Pa"),
+            panel_index=panel_index,
+            revision_id=revision["id"],
+            runs=snap.get("runs"),
+        )
     if operation in ("propose_correction", "preview_correction", "propose_junction_variants", "apply_correction", "undo", "redo"):
         from . import corrections
 

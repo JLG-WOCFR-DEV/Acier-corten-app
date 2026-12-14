@@ -68,6 +68,7 @@ def capture_corpus(base):
          preserved_zones=[[140, 220, 30, 40]])
     call('measure_privacy', path=root, observer_distance_mm=2000, observer_eye_mm=250,
          target_distance_mm=2000, target_bottom_mm=50, target_top_mm=250)
+    call('compare_mechanical_solutions', path=root, panel=1, thicknesses_mm=[4, 5], benchmark_pressure_Pa=600)
     call('suggest_bridge', path=root, panel=1, expected_revision=current['project']['active_revision'])
     call('suggest_bridges', path=root, panel=1, expected_revision=current['project']['active_revision'])
     current = call('apply_correction', path=root, proposal=proposal['id'])

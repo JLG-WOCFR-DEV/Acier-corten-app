@@ -73,7 +73,10 @@ const defaultBudget = 120;
 // 14 December, P0 · 1 & P0 · 2: brief contradiction check, protected-drawing junction
 // reinforcement contracts, and the lazy JunctionReinforcePanel comparator (5.5 KiB)
 // bring the measured total to 2 072.4 KiB. Per-chunk limits stay unchanged.
-const totalBudget = 2080;
+// 14 December, P1 · 3 & P1 · 4: lazy PrivacySightlinePanel (4.6 KiB), lazy
+// MechanicalSolutionsPanel (6.3 KiB) and their Effect contracts bring the measured
+// total to 2 088.2 KiB. Per-chunk startup and renderer limits stay unchanged.
+const totalBudget = 2095;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

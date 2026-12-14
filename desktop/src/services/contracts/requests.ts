@@ -518,6 +518,33 @@ export const RequestContracts = {
     grid_x: optional(nullable(integer)),
     grid_z: optional(nullable(integer)),
   }),
+  compare_mechanical_solutions: request('compare_mechanical_solutions', {
+    ...path,
+    panel,
+    thicknesses_mm: optional(
+      nullable(
+        Schema.Array(positive.check(Schema.isBetween({ minimum: 0.5, maximum: 50 }))).check(
+          Schema.isMinLength(1),
+          Schema.isMaxLength(6),
+        ),
+      ),
+    ),
+    benchmark_pressure_Pa: optional(nullable(finite.check(Schema.isBetween({ minimum: 50, maximum: 5000 })))),
+    stiffener_profile: optional(nullable(text)),
+    stiffener_section: optional(
+      nullable(
+        Schema.Union([
+          Schema.Struct({
+            shape: Schema.Literal('tube'),
+            depth_mm: positive,
+            breadth_mm: positive,
+            wall_mm: positive,
+          }),
+          Schema.Struct({ shape: Schema.Literal('flat'), depth_mm: positive, breadth_mm: positive }),
+        ]),
+      ),
+    ),
+  }),
   propose_junction_variants: request('propose_junction_variants', {
     ...path,
     panel,

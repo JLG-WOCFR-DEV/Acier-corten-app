@@ -6,9 +6,10 @@ use serde_json::Value;
 
 use crate::{
     primitives::{
-        check_finite, check_nonempty, check_nonnegative, check_panel, check_positive, check_sha256,
-        ExecutionStatus, ExtraFields, LoadApplication, LoadsInput, MaterialInput, MeshInput,
-        NumericalStatus, OptionalField, Point2, ResourcesInput, SolverKind, SupportKind, Vec3,
+        check_between, check_finite, check_nonempty, check_nonnegative, check_panel, check_positive,
+        check_sha256, ExecutionStatus, ExtraFields, LoadApplication, LoadsInput, MaterialInput,
+        MeshInput, NumericalStatus, OptionalField, Point2, ResourcesInput, SolverKind,
+        StiffenerSection, SupportKind, Vec3,
     },
     ContractError, Validate,
 };
@@ -716,5 +717,234 @@ impl Validate for StabilityStatus {
                 Ok(())
             }
         }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct StiffenerEval {
+    pub status: String,
+    pub effective: bool,
+    pub deflection_mm: Option<f64>,
+    pub deflection_limit_mm: Option<f64>,
+    #[serde(rename = "max_stress_MPa")]
+    pub max_stress_mpa: Option<f64>,
+    #[serde(rename = "yield_MPa")]
+    pub yield_mpa: Option<f64>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FeaMatchSummary {
+    pub run_id: String,
+    pub solver: SolverKind,
+    pub support: SupportKind,
+    pub revision: String,
+    pub current: bool,
+    pub stale_reason: Option<String>,
+    pub out_of_plane_mm: Option<f64>,
+    pub total_displacement_mm: f64,
+    #[serde(rename = "max_von_mises_MPa")]
+    pub max_von_mises_mpa: f64,
+    pub numerical_status: NumericalStatus,
+    pub qualification_status: String,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct HandlingSelfWeight {
+    pub mass_kg: f64,
+    #[serde(rename = "weight_N")]
+    pub weight_n: f64,
+    pub handling_class: String,
+    pub flat_out_of_plane_mm: Option<f64>,
+    #[serde(rename = "flat_stress_MPa")]
+    pub flat_stress_mpa: Option<f64>,
+    pub position_mm: Point2,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct InstalledSelfWeight {
+    #[serde(rename = "weight_N")]
+    pub weight_n: f64,
+    pub load_direction: String,
+    pub buckling_assessed: bool,
+    pub note: String,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct BenchmarkNormalEval {
+    #[serde(rename = "pressure_Pa")]
+    pub pressure_pa: f64,
+    pub is_site_load: bool,
+    pub out_of_plane_mm: Option<f64>,
+    pub deflection_limit_mm: f64,
+    #[serde(rename = "max_stress_MPa")]
+    pub max_stress_mpa: Option<f64>,
+    pub yield_ratio: Option<f64>,
+    pub position_mm: Point2,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stiffener: Option<StiffenerEval>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SiteWindEval {
+    #[serde(rename = "wind_pressure_kN_m2")]
+    pub wind_pressure_kn_m2: f64,
+    pub cp_net: f64,
+    pub pressure_coefficient: f64,
+    pub pressure_coefficient_rule: String,
+    pub load_factor: f64,
+    #[serde(rename = "design_pressure_kN_m2")]
+    pub design_pressure_kn_m2: f64,
+    pub site_declared: bool,
+    pub out_of_plane_mm: Option<f64>,
+    pub deflection_limit_mm: f64,
+    #[serde(rename = "max_stress_MPa")]
+    pub max_stress_mpa: Option<f64>,
+    pub yield_ratio: Option<f64>,
+    pub position_mm: Point2,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stiffener: Option<StiffenerEval>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MechanicalSolutionRow {
+    pub mounting_id: String,
+    pub mounting_label: String,
+    pub thickness_mm: f64,
+    pub is_active_thickness: bool,
+    pub method: String,
+    pub fea_covered: bool,
+    pub fea_coverage_note: String,
+    pub fea_match: Option<FeaMatchSummary>,
+    pub physical_measurement: String,
+    pub handling_self_weight: HandlingSelfWeight,
+    pub installed_self_weight: InstalledSelfWeight,
+    pub benchmark_normal: BenchmarkNormalEval,
+    pub site_wind: SiteWindEval,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct TraverseGainRow {
+    pub thickness_mm: f64,
+    #[serde(rename = "pressure_Pa")]
+    pub pressure_pa: f64,
+    pub deflection_without_traverse_mm: Option<f64>,
+    pub deflection_with_traverse_mm: Option<f64>,
+    pub deflection_reduction_percent: Option<f64>,
+    #[serde(rename = "stress_without_traverse_MPa")]
+    pub stress_without_traverse_mpa: Option<f64>,
+    #[serde(rename = "stress_with_traverse_MPa")]
+    pub stress_with_traverse_mpa: Option<f64>,
+    pub stiffener_effective: bool,
+    pub stiffener_status: String,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MountingDescriptor {
+    pub id: String,
+    pub label: String,
+    pub fea_covered: bool,
+    pub fea_coverage_note: String,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ComparisonMaterial {
+    pub name: String,
+    #[serde(rename = "E_MPa")]
+    pub e_mpa: f64,
+    pub density_kg_m3: f64,
+    #[serde(rename = "yield_strength_MPa")]
+    pub yield_strength_mpa: Option<f64>,
+    pub yield_source: String,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ComparisonStiffener {
+    pub count: u8,
+    pub profile: String,
+    pub section: StiffenerSection,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MechanicalSolutionsComparison {
+    pub schema_version: u8,
+    pub purpose: String,
+    pub panel: u8,
+    pub revision_id: Option<String>,
+    pub width_mm: f64,
+    pub height_mm: f64,
+    pub active_thickness_mm: f64,
+    pub thicknesses_mm: Vec<f64>,
+    pub solidity: f64,
+    #[serde(rename = "benchmark_pressure_Pa")]
+    pub benchmark_pressure_pa: f64,
+    pub benchmark_note: String,
+    pub material: ComparisonMaterial,
+    pub stiffener: ComparisonStiffener,
+    pub mountings: Vec<MountingDescriptor>,
+    pub rows: Vec<MechanicalSolutionRow>,
+    pub traverse_gain: Vec<TraverseGainRow>,
+    pub validity_guards: Vec<String>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for MechanicalSolutionsComparison {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.schema_version != 1 {
+            return Err(ContractError::validation("mechanical_comparison.schema_version", "must be 1"));
+        }
+        if self.purpose != "mechanical_solutions_comparison" {
+            return Err(ContractError::validation("mechanical_comparison.purpose", "unexpected literal"));
+        }
+        check_panel("mechanical_comparison.panel", self.panel)?;
+        check_positive("mechanical_comparison.width_mm", self.width_mm)?;
+        check_positive("mechanical_comparison.height_mm", self.height_mm)?;
+        check_positive("mechanical_comparison.active_thickness_mm", self.active_thickness_mm)?;
+        check_between("mechanical_comparison.solidity", self.solidity, 0.0, 1.0)?;
+        check_between("mechanical_comparison.benchmark_pressure_Pa", self.benchmark_pressure_pa, 50.0, 5000.0)?;
+        if self.thicknesses_mm.is_empty() || self.thicknesses_mm.len() > 6 {
+            return Err(ContractError::validation("mechanical_comparison.thicknesses_mm", "must have 1..=6 items"));
+        }
+        self.stiffener.section.validate()?;
+        if self.mountings.len() < 3 || self.validity_guards.is_empty() {
+            return Err(ContractError::validation("mechanical_comparison", "mountings and validity_guards required"));
+        }
+        for row in &self.rows {
+            if row.method != "rapid_estimate" {
+                return Err(ContractError::validation("mechanical_comparison.row.method", "must be 'rapid_estimate'"));
+            }
+            if row.physical_measurement != "absent" {
+                return Err(ContractError::validation("mechanical_comparison.row.physical_measurement", "must be 'absent'"));
+            }
+            if row.benchmark_normal.is_site_load {
+                return Err(ContractError::validation("mechanical_comparison.benchmark_normal.is_site_load", "must be false"));
+            }
+            if row.installed_self_weight.buckling_assessed {
+                return Err(ContractError::validation("mechanical_comparison.installed_self_weight.buckling_assessed", "must be false"));
+            }
+        }
+        Ok(())
     }
 }

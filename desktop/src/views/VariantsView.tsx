@@ -20,6 +20,7 @@ import View3DBoundary from '../View3DBoundary';
 import { studiesForPanel } from '../sessionState';
 
 const Plate3D = lazy(() => import('../Plate3D'));
+const MechanicalSolutionsPanel = lazy(() => import('../MechanicalSolutionsPanel'));
 type Data = Record<string, any>;
 const number = (v: unknown, digits = 4) =>
   typeof v === 'number' && Number.isFinite(v)
@@ -345,6 +346,9 @@ export default function VariantsView({
             un lot. Les réglages non enregistrés ne sont jamais envoyés au calcul.
           </p>
         )}
+        <Suspense fallback={null}>
+          <MechanicalSolutionsPanel path={path} panel={panel} native={native} busy={busy} perform={perform} />
+        </Suspense>
         {thicknesses.map((value, index) => (
           <label className="field" key={index}>
             <span>Épaisseur {index + 1}</span>
