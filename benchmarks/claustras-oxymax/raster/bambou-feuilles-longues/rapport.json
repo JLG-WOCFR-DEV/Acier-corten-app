@@ -1,0 +1,2822 @@
+{
+  "precedente": {
+    "svg_sha256": "ff9c324dfdd1f34e4b1fafd8fbddd7a513c1b6787cadcd37a81f3b5b64a49f5c",
+    "ecart_pixels_interieur_pct": 33.195403274483176,
+    "ecart_pixels_panneau_entier_pct": 36.236833202333074,
+    "feuilles": [
+      {
+        "id": "a-0",
+        "pixels_metal_source": 2273,
+        "pixels_source_retrouves_pct": 0.0,
+        "recouvrement_intersection_union_pct": 0.0,
+        "portee_proj_source_mm": 54.2298088876519,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "a-1",
+        "pixels_metal_source": 2876,
+        "pixels_source_retrouves_pct": 32.127955493741304,
+        "recouvrement_intersection_union_pct": 31.048387096774192,
+        "portee_proj_source_mm": 55.69233374178334,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "a-2",
+        "pixels_metal_source": 2206,
+        "pixels_source_retrouves_pct": 42.475067996373525,
+        "recouvrement_intersection_union_pct": 42.475067996373525,
+        "portee_proj_source_mm": 47.15912461261447,
+        "portee_proj_variante_mm": 28.123217452833828
+      },
+      {
+        "id": "b-0",
+        "pixels_metal_source": 1180,
+        "pixels_source_retrouves_pct": 2.9661016949152543,
+        "recouvrement_intersection_union_pct": 2.9486099410278013,
+        "portee_proj_source_mm": 42.94392322721632,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "b-1",
+        "pixels_metal_source": 1930,
+        "pixels_source_retrouves_pct": 0.31088082901554404,
+        "recouvrement_intersection_union_pct": 0.2849002849002849,
+        "portee_proj_source_mm": 53.018827294028526,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "b-2",
+        "pixels_metal_source": 2706,
+        "pixels_source_retrouves_pct": 0.11086474501108648,
+        "recouvrement_intersection_union_pct": 0.10626992561105207,
+        "portee_proj_source_mm": 58.50094894836833,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "b-3",
+        "pixels_metal_source": 1830,
+        "pixels_source_retrouves_pct": 6.120218579234972,
+        "recouvrement_intersection_union_pct": 4.7098402018502945,
+        "portee_proj_source_mm": 50.36823316813281,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "b-4",
+        "pixels_metal_source": 1868,
+        "pixels_source_retrouves_pct": 46.09207708779443,
+        "recouvrement_intersection_union_pct": 39.20765027322405,
+        "portee_proj_source_mm": 45.7029350239082,
+        "portee_proj_variante_mm": 27.056216782706176
+      },
+      {
+        "id": "c-0",
+        "pixels_metal_source": 779,
+        "pixels_source_retrouves_pct": 0.0,
+        "recouvrement_intersection_union_pct": 0.0,
+        "portee_proj_source_mm": 32.57846437841698,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "c-1",
+        "pixels_metal_source": 885,
+        "pixels_source_retrouves_pct": 0.0,
+        "recouvrement_intersection_union_pct": 0.0,
+        "portee_proj_source_mm": 33.318296030493215,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "c-2",
+        "pixels_metal_source": 1858,
+        "pixels_source_retrouves_pct": 17.65339074273412,
+        "recouvrement_intersection_union_pct": 17.21784776902887,
+        "portee_proj_source_mm": 52.43901252862174,
+        "portee_proj_variante_mm": 52.43901252862174
+      },
+      {
+        "id": "c-3",
+        "pixels_metal_source": 2394,
+        "pixels_source_retrouves_pct": 40.72681704260652,
+        "recouvrement_intersection_union_pct": 35.67508232711306,
+        "portee_proj_source_mm": 48.91166186438232,
+        "portee_proj_variante_mm": 48.91166186438232
+      },
+      {
+        "id": "c-4",
+        "pixels_metal_source": 1006,
+        "pixels_source_retrouves_pct": 12.127236580516898,
+        "recouvrement_intersection_union_pct": 9.606299212598426,
+        "portee_proj_source_mm": 34.10787614151654,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "c-5",
+        "pixels_metal_source": 2350,
+        "pixels_source_retrouves_pct": 35.95744680851064,
+        "recouvrement_intersection_union_pct": 33.772981614708236,
+        "portee_proj_source_mm": 54.52793995854797,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "c-6",
+        "pixels_metal_source": 2063,
+        "pixels_source_retrouves_pct": 39.16626272418807,
+        "recouvrement_intersection_union_pct": 38.93975903614458,
+        "portee_proj_source_mm": 50.871352276588965,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "d-0",
+        "pixels_metal_source": 1708,
+        "pixels_source_retrouves_pct": 15.807962529274004,
+        "recouvrement_intersection_union_pct": 14.697876973326075,
+        "portee_proj_source_mm": 43.57492952946659,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "d-1",
+        "pixels_metal_source": 2838,
+        "pixels_source_retrouves_pct": 0.0,
+        "recouvrement_intersection_union_pct": 0.0,
+        "portee_proj_source_mm": 52.29374561089389,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "d-2",
+        "pixels_metal_source": 3064,
+        "pixels_source_retrouves_pct": 16.906005221932116,
+        "recouvrement_intersection_union_pct": 16.192560175054705,
+        "portee_proj_source_mm": 57.55611356393363,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "d-3",
+        "pixels_metal_source": 2480,
+        "pixels_source_retrouves_pct": 20.403225806451612,
+        "recouvrement_intersection_union_pct": 18.609783008458994,
+        "portee_proj_source_mm": 51.71130201534592,
+        "portee_proj_variante_mm": 28.27140276710994
+      },
+      {
+        "id": "e-0",
+        "pixels_metal_source": 1526,
+        "pixels_source_retrouves_pct": 0.0,
+        "recouvrement_intersection_union_pct": 0.0,
+        "portee_proj_source_mm": 56.52660478542071,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "e-1",
+        "pixels_metal_source": 3112,
+        "pixels_source_retrouves_pct": 49.16452442159383,
+        "recouvrement_intersection_union_pct": 48.08296668761785,
+        "portee_proj_source_mm": 59.586706951975515,
+        "portee_proj_variante_mm": 35.95620116977426
+      },
+      {
+        "id": "e-2",
+        "pixels_metal_source": 4008,
+        "pixels_source_retrouves_pct": 24.825349301397207,
+        "recouvrement_intersection_union_pct": 20.872666247115585,
+        "portee_proj_source_mm": 63.29269097508664,
+        "portee_proj_variante_mm": 63.314689545179554
+      },
+      {
+        "id": "e-3",
+        "pixels_metal_source": 2428,
+        "pixels_source_retrouves_pct": 12.191103789126853,
+        "recouvrement_intersection_union_pct": 12.061939690301548,
+        "portee_proj_source_mm": 57.62757191321924,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "f-0",
+        "pixels_metal_source": 2273,
+        "pixels_source_retrouves_pct": 1.4078310602727673,
+        "recouvrement_intersection_union_pct": 1.316872427983539,
+        "portee_proj_source_mm": 55.10656898798611,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "f-1",
+        "pixels_metal_source": 2751,
+        "pixels_source_retrouves_pct": 1.7811704834605597,
+        "recouvrement_intersection_union_pct": 1.4356870788162908,
+        "portee_proj_source_mm": 62.86793593865822,
+        "portee_proj_variante_mm": 66.53094521119365
+      },
+      {
+        "id": "f-2",
+        "pixels_metal_source": 2767,
+        "pixels_source_retrouves_pct": 8.529092880375858,
+        "recouvrement_intersection_union_pct": 7.340590979782271,
+        "portee_proj_source_mm": 54.052177905623324,
+        "portee_proj_variante_mm": 56.06261132739898
+      },
+      {
+        "id": "f-3",
+        "pixels_metal_source": 2565,
+        "pixels_source_retrouves_pct": 47.758284600389864,
+        "recouvrement_intersection_union_pct": 43.22512350035286,
+        "portee_proj_source_mm": 55.06249431686543,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "f-4",
+        "pixels_metal_source": 3521,
+        "pixels_source_retrouves_pct": 20.9599545583641,
+        "recouvrement_intersection_union_pct": 15.648854961832061,
+        "portee_proj_source_mm": 71.74862402258981,
+        "portee_proj_variante_mm": 77.86372189945804
+      },
+      {
+        "id": "g-0",
+        "pixels_metal_source": 2819,
+        "pixels_source_retrouves_pct": 10.606598084427102,
+        "recouvrement_intersection_union_pct": 10.517059444249032,
+        "portee_proj_source_mm": 62.457022099293354,
+        "portee_proj_variante_mm": 61.477850466893145
+      },
+      {
+        "id": "g-1",
+        "pixels_metal_source": 2383,
+        "pixels_source_retrouves_pct": 0.0,
+        "recouvrement_intersection_union_pct": 0.0,
+        "portee_proj_source_mm": 51.681876325352164,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "g-2",
+        "pixels_metal_source": 3245,
+        "pixels_source_retrouves_pct": 32.29583975346687,
+        "recouvrement_intersection_union_pct": 30.149597238204834,
+        "portee_proj_source_mm": 60.48471596028275,
+        "portee_proj_variante_mm": 40.14372873734298
+      },
+      {
+        "id": "g-3",
+        "pixels_metal_source": 3613,
+        "pixels_source_retrouves_pct": 25.435925823415445,
+        "recouvrement_intersection_union_pct": 19.420963651732883,
+        "portee_proj_source_mm": 69.993836890553,
+        "portee_proj_variante_mm": 52.30662847000174
+      },
+      {
+        "id": "g-4",
+        "pixels_metal_source": 3166,
+        "pixels_source_retrouves_pct": 23.752368919772582,
+        "recouvrement_intersection_union_pct": 18.66004962779156,
+        "portee_proj_source_mm": 50.408732112320756,
+        "portee_proj_variante_mm": 53.014982472700424
+      },
+      {
+        "id": "h-0",
+        "pixels_metal_source": 1337,
+        "pixels_source_retrouves_pct": 21.465968586387433,
+        "recouvrement_intersection_union_pct": 21.010248901903367,
+        "portee_proj_source_mm": 40.50216668478622,
+        "portee_proj_variante_mm": 40.50216668478622
+      },
+      {
+        "id": "h-1",
+        "pixels_metal_source": 2112,
+        "pixels_source_retrouves_pct": 17.376893939393938,
+        "recouvrement_intersection_union_pct": 16.153169014084508,
+        "portee_proj_source_mm": 57.29980929609505,
+        "portee_proj_variante_mm": 57.29980929609505
+      },
+      {
+        "id": "h-2",
+        "pixels_metal_source": 2220,
+        "pixels_source_retrouves_pct": 45.67567567567568,
+        "recouvrement_intersection_union_pct": 43.314822725331055,
+        "portee_proj_source_mm": 55.06211270038271,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "h-3",
+        "pixels_metal_source": 1058,
+        "pixels_source_retrouves_pct": 41.68241965973535,
+        "recouvrement_intersection_union_pct": 38.44812554489974,
+        "portee_proj_source_mm": 32.67816350643329,
+        "portee_proj_variante_mm": 16.64087526366599
+      },
+      {
+        "id": "h-4",
+        "pixels_metal_source": 623,
+        "pixels_source_retrouves_pct": 1.6051364365971108,
+        "recouvrement_intersection_union_pct": 1.589825119236884,
+        "portee_proj_source_mm": 25.70439921365507,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "i-0",
+        "pixels_metal_source": 1322,
+        "pixels_source_retrouves_pct": 1.4372163388804842,
+        "recouvrement_intersection_union_pct": 1.0596765197992193,
+        "portee_proj_source_mm": 39.55053388670807,
+        "portee_proj_variante_mm": 44.950968182547626
+      },
+      {
+        "id": "i-1",
+        "pixels_metal_source": 2233,
+        "pixels_source_retrouves_pct": 0.0,
+        "recouvrement_intersection_union_pct": 0.0,
+        "portee_proj_source_mm": 59.68260077736418,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "i-2",
+        "pixels_metal_source": 2321,
+        "pixels_source_retrouves_pct": 10.51271003877639,
+        "recouvrement_intersection_union_pct": 10.352142554094188,
+        "portee_proj_source_mm": 53.55134955876184,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "i-3",
+        "pixels_metal_source": 814,
+        "pixels_source_retrouves_pct": 20.884520884520885,
+        "recouvrement_intersection_union_pct": 19.5852534562212,
+        "portee_proj_source_mm": 27.929040536785386,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "j-0",
+        "pixels_metal_source": 1456,
+        "pixels_source_retrouves_pct": 0.0,
+        "recouvrement_intersection_union_pct": 0.0,
+        "portee_proj_source_mm": 44.960662686243374,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "j-1",
+        "pixels_metal_source": 1577,
+        "pixels_source_retrouves_pct": 0.0,
+        "recouvrement_intersection_union_pct": 0.0,
+        "portee_proj_source_mm": 48.580385934525474,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "j-2",
+        "pixels_metal_source": 2557,
+        "pixels_source_retrouves_pct": 17.207665232694563,
+        "recouvrement_intersection_union_pct": 16.654049962149887,
+        "portee_proj_source_mm": 57.67123211050164,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "j-3",
+        "pixels_metal_source": 3665,
+        "pixels_source_retrouves_pct": 39.37244201909959,
+        "recouvrement_intersection_union_pct": 32.88514129443938,
+        "portee_proj_source_mm": 69.08032599104203,
+        "portee_proj_variante_mm": 51.518514080011
+      },
+      {
+        "id": "j-4",
+        "pixels_metal_source": 2894,
+        "pixels_source_retrouves_pct": 0.0,
+        "recouvrement_intersection_union_pct": 0.0,
+        "portee_proj_source_mm": 56.9426586064933,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "j-5",
+        "pixels_metal_source": 1508,
+        "pixels_source_retrouves_pct": 52.718832891246684,
+        "recouvrement_intersection_union_pct": 22.753291356611335,
+        "portee_proj_source_mm": 42.47531168124519,
+        "portee_proj_variante_mm": 48.54679567327449
+      },
+      {
+        "id": "j-6",
+        "pixels_metal_source": 2555,
+        "pixels_source_retrouves_pct": 13.346379647749512,
+        "recouvrement_intersection_union_pct": 12.592319054652881,
+        "portee_proj_source_mm": 55.93568505460904,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "j-7",
+        "pixels_metal_source": 1736,
+        "pixels_source_retrouves_pct": 21.255760368663594,
+        "recouvrement_intersection_union_pct": 18.22222222222222,
+        "portee_proj_source_mm": 46.5399514589087,
+        "portee_proj_variante_mm": 32.01465694330274
+      },
+      {
+        "id": "k-0",
+        "pixels_metal_source": 1407,
+        "pixels_source_retrouves_pct": 0.0,
+        "recouvrement_intersection_union_pct": 0.0,
+        "portee_proj_source_mm": 42.75098321971976,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "k-1",
+        "pixels_metal_source": 1505,
+        "pixels_source_retrouves_pct": 0.0,
+        "recouvrement_intersection_union_pct": 0.0,
+        "portee_proj_source_mm": 38.37273774913832,
+        "portee_proj_variante_mm": 44.13905982637074
+      },
+      {
+        "id": "k-2",
+        "pixels_metal_source": 784,
+        "pixels_source_retrouves_pct": 0.0,
+        "recouvrement_intersection_union_pct": 0.0,
+        "portee_proj_source_mm": 33.092443006449685,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "k-3",
+        "pixels_metal_source": 2823,
+        "pixels_source_retrouves_pct": 45.66064470421537,
+        "recouvrement_intersection_union_pct": 39.262869326835215,
+        "portee_proj_source_mm": 62.36203140454706,
+        "portee_proj_variante_mm": 41.53738473055213
+      },
+      {
+        "id": "k-4",
+        "pixels_metal_source": 3782,
+        "pixels_source_retrouves_pct": 27.5251189846642,
+        "recouvrement_intersection_union_pct": 21.009081735620587,
+        "portee_proj_source_mm": 64.04185152827782,
+        "portee_proj_variante_mm": 68.53901110823598
+      },
+      {
+        "id": "k-5",
+        "pixels_metal_source": 1569,
+        "pixels_source_retrouves_pct": 10.197578075207138,
+        "recouvrement_intersection_union_pct": 9.422850412249705,
+        "portee_proj_source_mm": 42.990316816700506,
+        "portee_proj_variante_mm": null
+      },
+      {
+        "id": "k-6",
+        "pixels_metal_source": 3115,
+        "pixels_source_retrouves_pct": 0.0,
+        "recouvrement_intersection_union_pct": 0.0,
+        "portee_proj_source_mm": 62.611340927862265,
+        "portee_proj_variante_mm": 68.43184889044697
+      },
+      {
+        "id": "k-7",
+        "pixels_metal_source": 4494,
+        "pixels_source_retrouves_pct": 41.70004450378282,
+        "recouvrement_intersection_union_pct": 25.27650391151875,
+        "portee_proj_source_mm": 77.04780507619245,
+        "portee_proj_variante_mm": 81.86469260590225
+      },
+      {
+        "id": "k-8",
+        "pixels_metal_source": 2725,
+        "pixels_source_retrouves_pct": 39.3394495412844,
+        "recouvrement_intersection_union_pct": 19.687786960514234,
+        "portee_proj_source_mm": 58.05112665865484,
+        "portee_proj_variante_mm": 64.61028648767706
+      },
+      {
+        "id": "k-9",
+        "pixels_metal_source": 1690,
+        "pixels_source_retrouves_pct": 75.38461538461539,
+        "recouvrement_intersection_union_pct": 41.51189312479635,
+        "portee_proj_source_mm": 44.21551819676186,
+        "portee_proj_variante_mm": 38.05119571050314
+      }
+    ],
+    "composantes_metal": 1,
+    "verdict": "Découpable selon les seuils provisoires",
+    "alertes": {},
+    "nombre_alertes": 0,
+    "densite_locale_max_m_par_m2": 58.798435912756396,
+    "ajour_pct": 49.8302122781607,
+    "masse_kg": 1.8903976013589048,
+    "positions_et_mesures": []
+  },
+  "feuilles_longues": {
+    "svg_sha256": "5f5c4248e4a83aa47e1b2f48147daf4bb7f87fa07bcca847cc5642f5cd2f240f",
+    "ecart_pixels_interieur_pct": 1.324993083848901,
+    "ecart_pixels_panneau_entier_pct": 10.449241851911205,
+    "feuilles": [
+      {
+        "id": "a-0",
+        "pixels_metal_source": 2273,
+        "pixels_source_retrouves_pct": 99.60404751429829,
+        "recouvrement_intersection_union_pct": 99.34181658622202,
+        "portee_proj_source_mm": 54.2298088876519,
+        "portee_proj_variante_mm": 54.2298088876519
+      },
+      {
+        "id": "a-1",
+        "pixels_metal_source": 2876,
+        "pixels_source_retrouves_pct": 99.68706536856746,
+        "recouvrement_intersection_union_pct": 99.44502254595908,
+        "portee_proj_source_mm": 55.69233374178334,
+        "portee_proj_variante_mm": 55.26105309502279
+      },
+      {
+        "id": "a-2",
+        "pixels_metal_source": 2206,
+        "pixels_source_retrouves_pct": 99.63735267452402,
+        "recouvrement_intersection_union_pct": 99.41203075531433,
+        "portee_proj_source_mm": 47.15912461261447,
+        "portee_proj_variante_mm": 47.15912461261447
+      },
+      {
+        "id": "b-0",
+        "pixels_metal_source": 1180,
+        "pixels_source_retrouves_pct": 98.98305084745763,
+        "recouvrement_intersection_union_pct": 98.56540084388186,
+        "portee_proj_source_mm": 42.94392322721632,
+        "portee_proj_variante_mm": 42.94392322721632
+      },
+      {
+        "id": "b-1",
+        "pixels_metal_source": 1930,
+        "pixels_source_retrouves_pct": 99.63730569948187,
+        "recouvrement_intersection_union_pct": 99.0216271884655,
+        "portee_proj_source_mm": 53.018827294028526,
+        "portee_proj_variante_mm": 53.018827294028526
+      },
+      {
+        "id": "b-2",
+        "pixels_metal_source": 2706,
+        "pixels_source_retrouves_pct": 99.37176644493718,
+        "recouvrement_intersection_union_pct": 99.11537043862883,
+        "portee_proj_source_mm": 58.50094894836833,
+        "portee_proj_variante_mm": 58.50094894836833
+      },
+      {
+        "id": "b-3",
+        "pixels_metal_source": 1830,
+        "pixels_source_retrouves_pct": 99.8360655737705,
+        "recouvrement_intersection_union_pct": 99.23954372623574,
+        "portee_proj_source_mm": 50.36823316813281,
+        "portee_proj_variante_mm": 50.36823316813281
+      },
+      {
+        "id": "b-4",
+        "pixels_metal_source": 1868,
+        "pixels_source_retrouves_pct": 99.51820128479658,
+        "recouvrement_intersection_union_pct": 99.30555555555556,
+        "portee_proj_source_mm": 45.7029350239082,
+        "portee_proj_variante_mm": 45.7029350239082
+      },
+      {
+        "id": "c-0",
+        "pixels_metal_source": 779,
+        "pixels_source_retrouves_pct": 98.71630295250321,
+        "recouvrement_intersection_union_pct": 98.08673469387755,
+        "portee_proj_source_mm": 32.57846437841698,
+        "portee_proj_variante_mm": 32.30680303337565
+      },
+      {
+        "id": "c-1",
+        "pixels_metal_source": 885,
+        "pixels_source_retrouves_pct": 99.43502824858757,
+        "recouvrement_intersection_union_pct": 98.98762654668167,
+        "portee_proj_source_mm": 33.318296030493215,
+        "portee_proj_variante_mm": 33.318296030493215
+      },
+      {
+        "id": "c-2",
+        "pixels_metal_source": 1858,
+        "pixels_source_retrouves_pct": 99.2465016146394,
+        "recouvrement_intersection_union_pct": 98.82100750267954,
+        "portee_proj_source_mm": 52.43901252862174,
+        "portee_proj_variante_mm": 52.43901252862174
+      },
+      {
+        "id": "c-3",
+        "pixels_metal_source": 2394,
+        "pixels_source_retrouves_pct": 99.3734335839599,
+        "recouvrement_intersection_union_pct": 99.3734335839599,
+        "portee_proj_source_mm": 48.91166186438232,
+        "portee_proj_variante_mm": 48.91166186438232
+      },
+      {
+        "id": "c-4",
+        "pixels_metal_source": 1006,
+        "pixels_source_retrouves_pct": 99.80119284294234,
+        "recouvrement_intersection_union_pct": 98.91625615763547,
+        "portee_proj_source_mm": 34.10787614151654,
+        "portee_proj_variante_mm": 34.10787614151654
+      },
+      {
+        "id": "c-5",
+        "pixels_metal_source": 2350,
+        "pixels_source_retrouves_pct": 99.53191489361703,
+        "recouvrement_intersection_union_pct": 99.02624894157493,
+        "portee_proj_source_mm": 54.52793995854797,
+        "portee_proj_variante_mm": 54.52793995854797
+      },
+      {
+        "id": "c-6",
+        "pixels_metal_source": 2063,
+        "pixels_source_retrouves_pct": 99.56374212312167,
+        "recouvrement_intersection_union_pct": 99.27501208313194,
+        "portee_proj_source_mm": 50.871352276588965,
+        "portee_proj_variante_mm": 50.871352276588965
+      },
+      {
+        "id": "d-0",
+        "pixels_metal_source": 1708,
+        "pixels_source_retrouves_pct": 99.53161592505855,
+        "recouvrement_intersection_union_pct": 99.24109748978401,
+        "portee_proj_source_mm": 43.57492952946659,
+        "portee_proj_variante_mm": 43.13258487537948
+      },
+      {
+        "id": "d-1",
+        "pixels_metal_source": 2838,
+        "pixels_source_retrouves_pct": 99.75334742776603,
+        "recouvrement_intersection_union_pct": 99.54289732770745,
+        "portee_proj_source_mm": 52.29374561089389,
+        "portee_proj_variante_mm": 52.29374561089389
+      },
+      {
+        "id": "d-2",
+        "pixels_metal_source": 3064,
+        "pixels_source_retrouves_pct": 99.77154046997389,
+        "recouvrement_intersection_union_pct": 99.57654723127035,
+        "portee_proj_source_mm": 57.55611356393363,
+        "portee_proj_variante_mm": 57.55611356393363
+      },
+      {
+        "id": "d-3",
+        "pixels_metal_source": 2480,
+        "pixels_source_retrouves_pct": 99.55645161290323,
+        "recouvrement_intersection_union_pct": 99.43616592831252,
+        "portee_proj_source_mm": 51.71130201534592,
+        "portee_proj_variante_mm": 51.71130201534592
+      },
+      {
+        "id": "e-0",
+        "pixels_metal_source": 1526,
+        "pixels_source_retrouves_pct": 99.54128440366972,
+        "recouvrement_intersection_union_pct": 99.41099476439791,
+        "portee_proj_source_mm": 56.52660478542071,
+        "portee_proj_variante_mm": 56.52660478542071
+      },
+      {
+        "id": "e-1",
+        "pixels_metal_source": 3112,
+        "pixels_source_retrouves_pct": 99.58226221079691,
+        "recouvrement_intersection_union_pct": 99.26329276105061,
+        "portee_proj_source_mm": 59.586706951975515,
+        "portee_proj_variante_mm": 59.586706951975515
+      },
+      {
+        "id": "e-2",
+        "pixels_metal_source": 4008,
+        "pixels_source_retrouves_pct": 99.72554890219561,
+        "recouvrement_intersection_union_pct": 99.5516811955168,
+        "portee_proj_source_mm": 63.29269097508664,
+        "portee_proj_variante_mm": 63.29269097508664
+      },
+      {
+        "id": "e-3",
+        "pixels_metal_source": 2428,
+        "pixels_source_retrouves_pct": 99.67051070840198,
+        "recouvrement_intersection_union_pct": 99.38398357289527,
+        "portee_proj_source_mm": 57.62757191321924,
+        "portee_proj_variante_mm": 57.554178134382184
+      },
+      {
+        "id": "f-0",
+        "pixels_metal_source": 2273,
+        "pixels_source_retrouves_pct": 99.51605807303123,
+        "recouvrement_intersection_union_pct": 99.2540587977183,
+        "portee_proj_source_mm": 55.10656898798611,
+        "portee_proj_variante_mm": 55.10656898798611
+      },
+      {
+        "id": "f-1",
+        "pixels_metal_source": 2751,
+        "pixels_source_retrouves_pct": 99.41839331152308,
+        "recouvrement_intersection_union_pct": 98.87924801156905,
+        "portee_proj_source_mm": 62.86793593865822,
+        "portee_proj_variante_mm": 62.86793593865822
+      },
+      {
+        "id": "f-2",
+        "pixels_metal_source": 2767,
+        "pixels_source_retrouves_pct": 99.6747379833755,
+        "recouvrement_intersection_union_pct": 99.42321557317952,
+        "portee_proj_source_mm": 54.052177905623324,
+        "portee_proj_variante_mm": 54.052177905623324
+      },
+      {
+        "id": "f-3",
+        "pixels_metal_source": 2565,
+        "pixels_source_retrouves_pct": 99.80506822612085,
+        "recouvrement_intersection_union_pct": 99.68847352024922,
+        "portee_proj_source_mm": 55.06249431686543,
+        "portee_proj_variante_mm": 55.06249431686543
+      },
+      {
+        "id": "f-4",
+        "pixels_metal_source": 3521,
+        "pixels_source_retrouves_pct": 99.6023856858847,
+        "recouvrement_intersection_union_pct": 99.54584161226228,
+        "portee_proj_source_mm": 71.74862402258981,
+        "portee_proj_variante_mm": 71.30805501128805
+      },
+      {
+        "id": "g-0",
+        "pixels_metal_source": 2819,
+        "pixels_source_retrouves_pct": 99.75168499467897,
+        "recouvrement_intersection_union_pct": 99.64564138908575,
+        "portee_proj_source_mm": 62.457022099293354,
+        "portee_proj_variante_mm": 62.457022099293354
+      },
+      {
+        "id": "g-1",
+        "pixels_metal_source": 2383,
+        "pixels_source_retrouves_pct": 99.83214435585397,
+        "recouvrement_intersection_union_pct": 99.45652173913044,
+        "portee_proj_source_mm": 51.681876325352164,
+        "portee_proj_variante_mm": 51.54664822134941
+      },
+      {
+        "id": "g-2",
+        "pixels_metal_source": 3245,
+        "pixels_source_retrouves_pct": 99.44530046224962,
+        "recouvrement_intersection_union_pct": 99.17025199754148,
+        "portee_proj_source_mm": 60.48471596028275,
+        "portee_proj_variante_mm": 60.48471596028275
+      },
+      {
+        "id": "g-3",
+        "pixels_metal_source": 3613,
+        "pixels_source_retrouves_pct": 99.72322169941877,
+        "recouvrement_intersection_union_pct": 99.47542794036444,
+        "portee_proj_source_mm": 69.993836890553,
+        "portee_proj_variante_mm": 69.993836890553
+      },
+      {
+        "id": "g-4",
+        "pixels_metal_source": 3166,
+        "pixels_source_retrouves_pct": 99.71572962728996,
+        "recouvrement_intersection_union_pct": 99.52711223203026,
+        "portee_proj_source_mm": 50.408732112320756,
+        "portee_proj_variante_mm": 50.70489692600026
+      },
+      {
+        "id": "h-0",
+        "pixels_metal_source": 1337,
+        "pixels_source_retrouves_pct": 99.25205684367988,
+        "recouvrement_intersection_union_pct": 98.66171003717471,
+        "portee_proj_source_mm": 40.50216668478622,
+        "portee_proj_variante_mm": 40.50216668478622
+      },
+      {
+        "id": "h-1",
+        "pixels_metal_source": 2112,
+        "pixels_source_retrouves_pct": 99.66856060606061,
+        "recouvrement_intersection_union_pct": 99.43316013226264,
+        "portee_proj_source_mm": 57.29980929609505,
+        "portee_proj_variante_mm": 57.29980929609505
+      },
+      {
+        "id": "h-2",
+        "pixels_metal_source": 2220,
+        "pixels_source_retrouves_pct": 99.81981981981981,
+        "recouvrement_intersection_union_pct": 99.64028776978417,
+        "portee_proj_source_mm": 55.06211270038271,
+        "portee_proj_variante_mm": 55.06211270038271
+      },
+      {
+        "id": "h-3",
+        "pixels_metal_source": 1058,
+        "pixels_source_retrouves_pct": 99.24385633270322,
+        "recouvrement_intersection_union_pct": 99.15014164305948,
+        "portee_proj_source_mm": 32.67816350643329,
+        "portee_proj_variante_mm": 32.67816350643329
+      },
+      {
+        "id": "h-4",
+        "pixels_metal_source": 623,
+        "pixels_source_retrouves_pct": 98.87640449438203,
+        "recouvrement_intersection_union_pct": 98.56,
+        "portee_proj_source_mm": 25.70439921365507,
+        "portee_proj_variante_mm": 25.70439921365507
+      },
+      {
+        "id": "i-0",
+        "pixels_metal_source": 1322,
+        "pixels_source_retrouves_pct": 99.62178517397882,
+        "recouvrement_intersection_union_pct": 99.39622641509433,
+        "portee_proj_source_mm": 39.55053388670807,
+        "portee_proj_variante_mm": 39.55053388670807
+      },
+      {
+        "id": "i-1",
+        "pixels_metal_source": 2233,
+        "pixels_source_retrouves_pct": 99.64173757277206,
+        "recouvrement_intersection_union_pct": 99.02091677792612,
+        "portee_proj_source_mm": 59.68260077736418,
+        "portee_proj_variante_mm": 59.68260077736418
+      },
+      {
+        "id": "i-2",
+        "pixels_metal_source": 2321,
+        "pixels_source_retrouves_pct": 99.8276604911676,
+        "recouvrement_intersection_union_pct": 99.52749140893471,
+        "portee_proj_source_mm": 53.55134955876184,
+        "portee_proj_variante_mm": 53.100282791599064
+      },
+      {
+        "id": "i-3",
+        "pixels_metal_source": 814,
+        "pixels_source_retrouves_pct": 98.4029484029484,
+        "recouvrement_intersection_union_pct": 98.16176470588235,
+        "portee_proj_source_mm": 27.929040536785386,
+        "portee_proj_variante_mm": 27.929040536785386
+      },
+      {
+        "id": "j-0",
+        "pixels_metal_source": 1456,
+        "pixels_source_retrouves_pct": 99.10714285714286,
+        "recouvrement_intersection_union_pct": 98.70041039671683,
+        "portee_proj_source_mm": 44.960662686243374,
+        "portee_proj_variante_mm": 44.960662686243374
+      },
+      {
+        "id": "j-1",
+        "pixels_metal_source": 1577,
+        "pixels_source_retrouves_pct": 99.30247305009512,
+        "recouvrement_intersection_union_pct": 98.98862199747155,
+        "portee_proj_source_mm": 48.580385934525474,
+        "portee_proj_variante_mm": 48.580385934525474
+      },
+      {
+        "id": "j-2",
+        "pixels_metal_source": 2557,
+        "pixels_source_retrouves_pct": 99.56980836918264,
+        "recouvrement_intersection_union_pct": 99.53088350273651,
+        "portee_proj_source_mm": 57.67123211050164,
+        "portee_proj_variante_mm": 57.67123211050164
+      },
+      {
+        "id": "j-3",
+        "pixels_metal_source": 3665,
+        "pixels_source_retrouves_pct": 99.67257844474761,
+        "recouvrement_intersection_union_pct": 99.59105779716467,
+        "portee_proj_source_mm": 69.08032599104203,
+        "portee_proj_variante_mm": 69.08032599104203
+      },
+      {
+        "id": "j-4",
+        "pixels_metal_source": 2894,
+        "pixels_source_retrouves_pct": 99.10158949550795,
+        "recouvrement_intersection_union_pct": 98.9989644459786,
+        "portee_proj_source_mm": 56.9426586064933,
+        "portee_proj_variante_mm": 56.9426586064933
+      },
+      {
+        "id": "j-5",
+        "pixels_metal_source": 1508,
+        "pixels_source_retrouves_pct": 99.27055702917772,
+        "recouvrement_intersection_union_pct": 98.681608437706,
+        "portee_proj_source_mm": 42.47531168124519,
+        "portee_proj_variante_mm": 42.47531168124519
+      },
+      {
+        "id": "j-6",
+        "pixels_metal_source": 2555,
+        "pixels_source_retrouves_pct": 99.6477495107632,
+        "recouvrement_intersection_union_pct": 99.25925925925925,
+        "portee_proj_source_mm": 55.93568505460904,
+        "portee_proj_variante_mm": 55.93568505460904
+      },
+      {
+        "id": "j-7",
+        "pixels_metal_source": 1736,
+        "pixels_source_retrouves_pct": 99.25115207373273,
+        "recouvrement_intersection_union_pct": 99.07993099482461,
+        "portee_proj_source_mm": 46.5399514589087,
+        "portee_proj_variante_mm": 46.5399514589087
+      },
+      {
+        "id": "k-0",
+        "pixels_metal_source": 1407,
+        "pixels_source_retrouves_pct": 99.28926794598436,
+        "recouvrement_intersection_union_pct": 99.00779588944012,
+        "portee_proj_source_mm": 42.75098321971976,
+        "portee_proj_variante_mm": 42.75098321971976
+      },
+      {
+        "id": "k-1",
+        "pixels_metal_source": 1505,
+        "pixels_source_retrouves_pct": 99.53488372093024,
+        "recouvrement_intersection_union_pct": 98.55263157894737,
+        "portee_proj_source_mm": 38.37273774913832,
+        "portee_proj_variante_mm": 37.92917451242814
+      },
+      {
+        "id": "k-2",
+        "pixels_metal_source": 784,
+        "pixels_source_retrouves_pct": 98.9795918367347,
+        "recouvrement_intersection_union_pct": 98.85350318471338,
+        "portee_proj_source_mm": 33.092443006449685,
+        "portee_proj_variante_mm": 33.092443006449685
+      },
+      {
+        "id": "k-3",
+        "pixels_metal_source": 2823,
+        "pixels_source_retrouves_pct": 99.57492029755579,
+        "recouvrement_intersection_union_pct": 99.39886845827439,
+        "portee_proj_source_mm": 62.36203140454706,
+        "portee_proj_variante_mm": 62.36203140454706
+      },
+      {
+        "id": "k-4",
+        "pixels_metal_source": 3782,
+        "pixels_source_retrouves_pct": 99.55050237969328,
+        "recouvrement_intersection_union_pct": 99.44532488114105,
+        "portee_proj_source_mm": 64.04185152827782,
+        "portee_proj_variante_mm": 64.04185152827782
+      },
+      {
+        "id": "k-5",
+        "pixels_metal_source": 1569,
+        "pixels_source_retrouves_pct": 99.80879541108986,
+        "recouvrement_intersection_union_pct": 99.61832061068702,
+        "portee_proj_source_mm": 42.990316816700506,
+        "portee_proj_variante_mm": 42.990316816700506
+      },
+      {
+        "id": "k-6",
+        "pixels_metal_source": 3115,
+        "pixels_source_retrouves_pct": 99.61476725521669,
+        "recouvrement_intersection_union_pct": 99.32778489116517,
+        "portee_proj_source_mm": 62.611340927862265,
+        "portee_proj_variante_mm": 62.611340927862265
+      },
+      {
+        "id": "k-7",
+        "pixels_metal_source": 4494,
+        "pixels_source_retrouves_pct": 99.64396973742768,
+        "recouvrement_intersection_union_pct": 99.33451641526176,
+        "portee_proj_source_mm": 77.04780507619245,
+        "portee_proj_variante_mm": 77.04780507619245
+      },
+      {
+        "id": "k-8",
+        "pixels_metal_source": 2725,
+        "pixels_source_retrouves_pct": 99.26605504587155,
+        "recouvrement_intersection_union_pct": 99.04796777737093,
+        "portee_proj_source_mm": 58.05112665865484,
+        "portee_proj_variante_mm": 58.05112665865484
+      },
+      {
+        "id": "k-9",
+        "pixels_metal_source": 1690,
+        "pixels_source_retrouves_pct": 99.8224852071006,
+        "recouvrement_intersection_union_pct": 99.64559952746603,
+        "portee_proj_source_mm": 44.21551819676186,
+        "portee_proj_variante_mm": 44.21551819676186
+      }
+    ],
+    "composantes_metal": 1,
+    "verdict": "À faire valider",
+    "alertes": {
+      "CLOSE_CUTS": 9,
+      "CUTOUT_NECK": 9,
+      "CUTOUT_TIP": 22,
+      "EROSION_DISCONNECTION": 1,
+      "THIN_METAL": 67,
+      "CUT_DENSITY": 1,
+      "OPEN_AREA": 1
+    },
+    "nombre_alertes": 110,
+    "densite_locale_max_m_par_m2": 112.65126923918204,
+    "ajour_pct": 58.87901567698792,
+    "masse_kg": 1.549438689291095,
+    "positions_et_mesures": [
+      {
+        "code": "CLOSE_CUTS",
+        "severity": "warning",
+        "message": "Découpe proche d'un autre découpe : seuil du brief dépassé.",
+        "evidence": {
+          "measured_gap_mm": 2.699428068926007,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          291.7908885568398,
+          48.218208195570405
+        ]
+      },
+      {
+        "code": "CLOSE_CUTS",
+        "severity": "warning",
+        "message": "Découpe proche d'un autre découpe : seuil du brief dépassé.",
+        "evidence": {
+          "measured_gap_mm": 2.453325916313869,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          282.2241233484371,
+          60.96354352550283
+        ]
+      },
+      {
+        "code": "CLOSE_CUTS",
+        "severity": "warning",
+        "message": "Découpe proche d'un autre découpe : seuil du brief dépassé.",
+        "evidence": {
+          "measured_gap_mm": 2.7343295515985684,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          232.6261332023443,
+          248.41468951591958
+        ]
+      },
+      {
+        "code": "CLOSE_CUTS",
+        "severity": "warning",
+        "message": "Découpe proche d'un autre découpe : seuil du brief dépassé.",
+        "evidence": {
+          "measured_gap_mm": 2.6305839976146355,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          47.65370119854296,
+          29.01516088071668
+        ]
+      },
+      {
+        "code": "CLOSE_CUTS",
+        "severity": "warning",
+        "message": "Découpe proche d'un autre découpe : seuil du brief dépassé.",
+        "evidence": {
+          "measured_gap_mm": 2.3958792889131493,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          81.07615389071069,
+          28.48904214650497
+        ]
+      },
+      {
+        "code": "CLOSE_CUTS",
+        "severity": "warning",
+        "message": "Découpe proche d'un autre découpe : seuil du brief dépassé.",
+        "evidence": {
+          "measured_gap_mm": 1.0137634542633613,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          103.50877,
+          191.36804
+        ]
+      },
+      {
+        "code": "CLOSE_CUTS",
+        "severity": "warning",
+        "message": "Découpe proche d'un autre découpe : seuil du brief dépassé.",
+        "evidence": {
+          "measured_gap_mm": 1.8845106110871235,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          269.232525,
+          60.76555
+        ]
+      },
+      {
+        "code": "CLOSE_CUTS",
+        "severity": "warning",
+        "message": "Découpe proche d'un autre découpe : seuil du brief dépassé.",
+        "evidence": {
+          "measured_gap_mm": 2.3925929510823774,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          165.83452176589572,
+          92.16198984212616
+        ]
+      },
+      {
+        "code": "CLOSE_CUTS",
+        "severity": "warning",
+        "message": "Découpe proche d'un autre découpe : seuil du brief dépassé.",
+        "evidence": {
+          "measured_gap_mm": 2.5148172191013547,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          181.49041420330587,
+          87.25604452799615
+        ]
+      },
+      {
+        "code": "CUTOUT_NECK",
+        "severity": "warning",
+        "message": "Ouverture resserrée par un col plus étroit que l'ouverture minimale.",
+        "evidence": {
+          "components_after": 4,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          126.44752553231243,
+          182.54542042601912
+        ]
+      },
+      {
+        "code": "CUTOUT_NECK",
+        "severity": "warning",
+        "message": "Ouverture resserrée par un col plus étroit que l'ouverture minimale.",
+        "evidence": {
+          "components_after": 4,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          334.45749833189257,
+          73.67772314311293
+        ]
+      },
+      {
+        "code": "CUTOUT_NECK",
+        "severity": "warning",
+        "message": "Ouverture resserrée par un col plus étroit que l'ouverture minimale.",
+        "evidence": {
+          "components_after": 4,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          310.7414001512751,
+          57.7406211288257
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 12.104873559145634,
+          "mean_width_mm": 1.8966619829808093,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          342.18119964862035,
+          60.606052767464504
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 10.253995006771522,
+          "mean_width_mm": 1.8447996238709794,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          342.8867650272126,
+          53.07095170200664
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 12.848701277309239,
+          "mean_width_mm": 1.5053462204359922,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          290.5472886255609,
+          268.10287323966475
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 8.054668559518412,
+          "mean_width_mm": 1.8326172013495499,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          284.68047266129736,
+          257.1106696441492
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 5.940421416180675,
+          "mean_width_mm": 1.730181208905568,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          255.03322678754415,
+          181.89011751972703
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 4.547546163681383,
+          "mean_width_mm": 1.7061140092623013,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          256.06066052807336,
+          169.0620603168499
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 9.614897626169975,
+          "mean_width_mm": 1.6974243470984223,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          304.82974379944585,
+          168.73356355464708
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 9.56022187987722,
+          "mean_width_mm": 1.5243999414422567,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          251.68417471624713,
+          163.3808209410985
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 4.721062084585416,
+          "mean_width_mm": 1.7298940301798116,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          153.65428645118868,
+          196.05183523534419
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 7.444164102053242,
+          "mean_width_mm": 1.2503046791643995,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          20.48770672617667,
+          31.53381412943707
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 18.36049994378333,
+          "mean_width_mm": 1.3374099082760682,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          20.404917688266465,
+          177.74850538554998
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 10.364353505546955,
+          "mean_width_mm": 1.472776883981452,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          20.99105375248309,
+          238.59703057488377
+        ]
+      },
+      {
+        "code": "CUTOUT_NECK",
+        "severity": "warning",
+        "message": "Ouverture resserrée par un col plus étroit que l'ouverture minimale.",
+        "evidence": {
+          "components_after": 4,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          59.4886860228859,
+          109.52443607901523
+        ]
+      },
+      {
+        "code": "CUTOUT_NECK",
+        "severity": "warning",
+        "message": "Ouverture resserrée par un col plus étroit que l'ouverture minimale.",
+        "evidence": {
+          "components_after": 4,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          102.5366128068411,
+          24.69647540028948
+        ]
+      },
+      {
+        "code": "CUTOUT_NECK",
+        "severity": "warning",
+        "message": "Ouverture resserrée par un col plus étroit que l'ouverture minimale.",
+        "evidence": {
+          "components_after": 4,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          112.7015217022232,
+          156.53897663538913
+        ]
+      },
+      {
+        "code": "CUTOUT_NECK",
+        "severity": "warning",
+        "message": "Ouverture resserrée par un col plus étroit que l'ouverture minimale.",
+        "evidence": {
+          "components_after": 4,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          110.64897578195331,
+          155.9711605447196
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 9.487517140775276,
+          "mean_width_mm": 1.8072874765413827,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          68.3746372529001,
+          101.5954664930448
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 5.098131983961381,
+          "mean_width_mm": 1.1228265334995835,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          81.94904712374495,
+          105.74467954983433
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 6.736261918903228,
+          "mean_width_mm": 1.4701982174510861,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          106.20782111408533,
+          31.747056011276072
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 5.002904124257844,
+          "mean_width_mm": 1.4599648024989704,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          94.10144962416183,
+          25.640370337585704
+        ]
+      },
+      {
+        "code": "CUTOUT_NECK",
+        "severity": "warning",
+        "message": "Ouverture resserrée par un col plus étroit que l'ouverture minimale.",
+        "evidence": {
+          "components_after": 2,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          313.94152318363695,
+          21.426191611537348
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 11.238794635619215,
+          "mean_width_mm": 1.876686620393571,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          238.3419086676096,
+          23.170255938349378
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 5.735747272503178,
+          "mean_width_mm": 1.1847046716054868,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          273.0012482843589,
+          21.28171214746593
+        ]
+      },
+      {
+        "code": "CUTOUT_NECK",
+        "severity": "warning",
+        "message": "Ouverture resserrée par un col plus étroit que l'ouverture minimale.",
+        "evidence": {
+          "components_after": 2,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          237.32340653907474,
+          75.47715501063828
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 6.389597893792266,
+          "mean_width_mm": 1.4685825937398653,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          237.29788802057715,
+          31.738921259907123
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 5.393502575643054,
+          "mean_width_mm": 1.2289376163369834,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          232.736540003803,
+          245.8581814489799
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 5.638029579832378,
+          "mean_width_mm": 1.6032211455560468,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          183.35054361216163,
+          89.71936026240954
+        ]
+      },
+      {
+        "code": "CUTOUT_TIP",
+        "severity": "warning",
+        "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+        "evidence": {
+          "length_mm": 7.676903033849867,
+          "mean_width_mm": 1.4098216987766878,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          209.28734218400803,
+          90.07300884110968
+        ]
+      },
+      {
+        "code": "EROSION_DISCONNECTION",
+        "severity": "warning",
+        "message": "L'érosion du métal sépare la pièce : pont étroit possible. Analyse heuristique.",
+        "evidence": {
+          "radius_mm": 1.5,
+          "components_after": 11,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        }
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 8.295917768915988,
+          "mean_width_mm": 1.3855313811091872,
+          "slenderness": 5.987535094495436,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          171.0864592101619,
+          144.45563346919744
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 7.300623272208102,
+          "mean_width_mm": 1.3326592663625147,
+          "slenderness": 5.478236978110022,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          204.0290844412739,
+          122.49379777029796
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 13.723653198179942,
+          "mean_width_mm": 1.3933279385812565,
+          "slenderness": 9.84955000052172,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          231.48033692563132,
+          89.56442850582295
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 7.968356594300552,
+          "mean_width_mm": 1.3102766544776643,
+          "slenderness": 6.081430640674202,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          252.99323917258903,
+          122.00976276393553
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 8.907397552337478,
+          "mean_width_mm": 1.3712095883819129,
+          "slenderness": 6.4960146339470946,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          285.99481289421385,
+          134.92377464112894
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 6.183008340380834,
+          "mean_width_mm": 0.9107943829247303,
+          "slenderness": 6.788588573115749,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          301.3770287786987,
+          105.89806812033983
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 10.559996359430235,
+          "mean_width_mm": 1.3495884213837512,
+          "slenderness": 7.824605036699209,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          325.60369272646665,
+          125.57636016950502
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 8.754720514619121,
+          "mean_width_mm": 1.3276957022142937,
+          "slenderness": 6.593920956449768,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          329.7826744385382,
+          71.83180181060962
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 10.499325362418688,
+          "mean_width_mm": 1.3268708895284658,
+          "slenderness": 7.912846265057383,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          314.7022621952976,
+          22.32484678598314
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.440243732613316,
+          "mean_width_mm": 1.3569503066736661,
+          "slenderness": 6.956956114151649,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          200.77274058996505,
+          68.60170909351874
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.407823062916568,
+          "mean_width_mm": 1.3598099806002637,
+          "slenderness": 6.918483609572901,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          196.22149707476711,
+          62.676717569272355
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 8.507992354050959,
+          "mean_width_mm": 1.3328039205033264,
+          "slenderness": 6.38352890711633,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          236.38098883355576,
+          71.13222647675804
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 8.390842201419298,
+          "mean_width_mm": 1.280425970675829,
+          "slenderness": 6.553164644880234,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          276.47852051318773,
+          24.754928107429244
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 11.0761285107453,
+          "mean_width_mm": 1.3540341871410178,
+          "slenderness": 8.180095167413791,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          367.73657026514206,
+          28.298059996532494
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 13.001980381716985,
+          "mean_width_mm": 1.7357791130294702,
+          "slenderness": 7.490573128872669,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          307.6079177330089,
+          51.37373003918944
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.20711975149168,
+          "mean_width_mm": 1.2777744260544155,
+          "slenderness": 7.205590880326152,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          345.5271850367202,
+          96.3302654891379
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Col de métal à examiner entre deux zones de métal.",
+        "evidence": {
+          "length_mm": 2.837510235980605,
+          "mean_width_mm": 1.307116694776643,
+          "slenderness": 2.1708163068527493,
+          "measured_width_mm": 2.2653700165977533,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          340.777375,
+          54.68066
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 10.897098389197337,
+          "mean_width_mm": 1.3818033636798792,
+          "slenderness": 7.886142613068538,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          371.8538381992515,
+          102.23289488055394
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.342332914730953,
+          "mean_width_mm": 1.3486204984475132,
+          "slenderness": 6.927325311668875,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          187.77059836507465,
+          309.50890622529516
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 8.422472812134396,
+          "mean_width_mm": 1.297661790360384,
+          "slenderness": 6.4904991999458685,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          220.67525047734034,
+          322.4736887185441
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.726331717181651,
+          "mean_width_mm": 1.3369545128436855,
+          "slenderness": 7.274990752298569,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          246.56927686107548,
+          287.864240535679
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.683870906472718,
+          "mean_width_mm": 1.4092182916734006,
+          "slenderness": 6.871803299525326,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          252.72528802532366,
+          258.054688980199
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Col de métal à examiner entre deux zones de métal.",
+        "evidence": {
+          "length_mm": 3.0139353311564774,
+          "mean_width_mm": 1.4697550164371591,
+          "slenderness": 2.050637893696443,
+          "measured_width_mm": 2.5832463992504415,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          249.0545465463781,
+          248.45280246544553
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 8.454646954154597,
+          "mean_width_mm": 1.3345681001523029,
+          "slenderness": 6.33511842010141,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          267.42624220625237,
+          296.9676608787878
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 10.260023395094498,
+          "mean_width_mm": 1.350719294987012,
+          "slenderness": 7.595970112497101,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          294.77175241972986,
+          308.29295990671426
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Col de métal à examiner entre deux zones de métal.",
+        "evidence": {
+          "length_mm": 5.034994779868822,
+          "mean_width_mm": 1.5254319015030842,
+          "slenderness": 3.3007011161282196,
+          "measured_width_mm": 2.233999938397563,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          286.88655474035255,
+          261.26048982932696
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 8.81575326261397,
+          "mean_width_mm": 1.320574083944882,
+          "slenderness": 6.675697614994178,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          327.4676743020423,
+          309.87037522182595
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 10.31832922935684,
+          "mean_width_mm": 1.3318653115766925,
+          "slenderness": 7.747276800190678,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          332.57005749740654,
+          262.7423709792657
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.742866882456683,
+          "mean_width_mm": 1.340744808640458,
+          "slenderness": 7.266757118631803,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          275.9783566955554,
+          239.65450337468246
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 10.64508708722905,
+          "mean_width_mm": 1.4059208050724472,
+          "slenderness": 7.571612176747402,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          258.8804348262635,
+          232.06764864194167
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 8.414551419538968,
+          "mean_width_mm": 1.3293546070977835,
+          "slenderness": 6.329801976546667,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          241.0704939854562,
+          207.0176948046915
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 8.904797463318799,
+          "mean_width_mm": 1.355752708417836,
+          "slenderness": 6.56815760575592,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          265.1257477685569,
+          219.4541050714942
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 8.539665976121093,
+          "mean_width_mm": 1.3282931433609875,
+          "slenderness": 6.429052215471901,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          283.97422641293224,
+          189.02674022532366
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 8.939139605054791,
+          "mean_width_mm": 1.342266539976195,
+          "slenderness": 6.659735111338859,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          307.62428412269196,
+          220.03365010344942
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 10.087579367388463,
+          "mean_width_mm": 1.3438240763271896,
+          "slenderness": 7.506621993973245,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          341.77124671969216,
+          212.75918024862125
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 10.44223551570255,
+          "mean_width_mm": 1.3234180225308285,
+          "slenderness": 7.890353114379853,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          347.5676042603034,
+          168.90674038844395
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 11.834699291510324,
+          "mean_width_mm": 1.3403697341511673,
+          "slenderness": 8.82942891798809,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          313.77275949969305,
+          137.3262201281268
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 10.145921321508332,
+          "mean_width_mm": 1.371242406767297,
+          "slenderness": 7.399072017782278,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          273.82016563266296,
+          145.48133301037151
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 7.606012339129013,
+          "mean_width_mm": 1.3070253656478927,
+          "slenderness": 5.819330319850916,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          245.10211507766138,
+          127.60186380132376
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 10.300892766059151,
+          "mean_width_mm": 1.3553148170405593,
+          "slenderness": 7.600369033485514,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          209.79769426350833,
+          109.39859309440797
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 10.864643282064788,
+          "mean_width_mm": 1.3735740386197268,
+          "slenderness": 7.90976167035191,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          185.08039830011208,
+          143.28183267218407
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.743596599497142,
+          "mean_width_mm": 1.372381655641499,
+          "slenderness": 7.0997718159841225,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          197.72250911339648,
+          171.86721409176027
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.273164068827771,
+          "mean_width_mm": 1.3304381886806085,
+          "slenderness": 6.970007436440125,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          180.76770120865848,
+          178.30988776359322
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Col de métal à examiner entre deux zones de métal.",
+        "evidence": {
+          "length_mm": 6.487666954944869,
+          "mean_width_mm": 2.207125940221052,
+          "slenderness": 2.939418560906907,
+          "measured_width_mm": 2.7301434097175243,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          175.4880444786392,
+          188.78100038491246
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.580201209701752,
+          "mean_width_mm": 1.3344680202275916,
+          "slenderness": 7.179041434104852,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          135.54694045085,
+          181.7014214401974
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.555023290845288,
+          "mean_width_mm": 1.3609480282615047,
+          "slenderness": 7.02085832259959,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          126.75161299542286,
+          214.7981433274959
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 10.637676374290113,
+          "mean_width_mm": 1.3819438064764134,
+          "slenderness": 7.697618618381697,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          143.56275270605735,
+          235.08544860565829
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 7.541499772738958,
+          "mean_width_mm": 1.3508640715850428,
+          "slenderness": 5.582722889276419,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          173.29153486721356,
+          217.78330304512824
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 7.609758056357345,
+          "mean_width_mm": 1.3590508033905093,
+          "slenderness": 5.599318316410839,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          55.74232209257465,
+          108.24016224589823
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 8.775025641363577,
+          "mean_width_mm": 1.3733613118209598,
+          "slenderness": 6.389451607405951,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          67.7274513018364,
+          138.9906296063018
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 11.313455085979514,
+          "mean_width_mm": 1.3937895560624496,
+          "slenderness": 8.117046821573837,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          89.6448157746697,
+          132.85491882814952
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.440755677660981,
+          "mean_width_mm": 1.407651134500247,
+          "slenderness": 6.706743912803861,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          110.15671311660796,
+          121.97716299833981
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 10.774039378390682,
+          "mean_width_mm": 1.3534553779111054,
+          "slenderness": 7.9603949670059375,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          107.37825038282205,
+          86.42675832891113
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.789388237928272,
+          "mean_width_mm": 1.3501113428547586,
+          "slenderness": 7.2508006763568,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          77.95974435725896,
+          62.8463041736261
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 7.515241650861342,
+          "mean_width_mm": 1.3618318047244746,
+          "slenderness": 5.518480053696369,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          88.29867784702625,
+          72.88372228970016
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 8.133575851326063,
+          "mean_width_mm": 1.3026240462894414,
+          "slenderness": 6.243993326005892,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          121.25782778918442,
+          72.5676385482771
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 8.554903071766336,
+          "mean_width_mm": 1.320890759526478,
+          "slenderness": 6.476616639239082,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          138.2832746608929,
+          40.86924162133778
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.700748905221014,
+          "mean_width_mm": 1.3482881679763534,
+          "slenderness": 7.194863186985371,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          103.70221218263656,
+          157.50503777416196
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.55631698988124,
+          "mean_width_mm": 1.3521960245554274,
+          "slenderness": 7.067257125699027,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          73.99869355043768,
+          146.89253148341453
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.353829009976028,
+          "mean_width_mm": 1.3720106568604695,
+          "slenderness": 6.817606673245609,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          47.39504051022263,
+          234.2882289869343
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.525500261381984,
+          "mean_width_mm": 1.38958386921155,
+          "slenderness": 6.854930078302329,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          84.93615029302961,
+          237.95688280938953
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.139059561504691,
+          "mean_width_mm": 1.345592554897662,
+          "slenderness": 6.791847597729727,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          91.98250209335967,
+          202.14482178419922
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+        "evidence": {
+          "length_mm": 9.180582239894743,
+          "mean_width_mm": 1.3469579315069204,
+          "slenderness": 6.815789881146392,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          54.51228148094544,
+          166.3247315728425
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Col de métal mesuré entre deux zones de métal.",
+        "evidence": {
+          "measured_width_mm": 2.9954600000000084,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          268.68598,
+          163.46273000000002
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Col de métal mesuré entre deux zones de métal.",
+        "evidence": {
+          "measured_width_mm": 2.9267720130204853,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          102.046295,
+          27.947215
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Col de métal mesuré entre deux zones de métal.",
+        "evidence": {
+          "measured_width_mm": 2.9702084064590455,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          233.111705,
+          143.277485
+        ]
+      },
+      {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "message": "Col de métal mesuré entre deux zones de métal.",
+        "evidence": {
+          "measured_width_mm": 2.8001443103203907,
+          "threshold_mm": 3.0,
+          "rule_source": "cutting_brief",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          260.31519313638944,
+          250.30759118385782
+        ]
+      },
+      {
+        "code": "CUT_DENSITY",
+        "severity": "warning",
+        "message": "Découpes très denses pour cette épaisseur : risque de voile thermique à la découpe.",
+        "evidence": {
+          "cut_density_m_per_m2": 112.65126923918204,
+          "window_mm": 149.76303317535545,
+          "window_width_mm": 149.76303317535545,
+          "window_height_mm": 149.76303317535545,
+          "threshold_m_per_m2": 60.0,
+          "rule_source": "default",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          241.0742496050553,
+          94.47077409162718
+        ]
+      },
+      {
+        "code": "OPEN_AREA",
+        "severity": "warning",
+        "message": "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. Le repère indique la zone la plus ouverte.",
+        "evidence": {
+          "open_area_percent": 58.87901567698792,
+          "threshold_percent": 50.0,
+          "rule_source": "default",
+          "rule_status": "provisional"
+        },
+        "position_mm": [
+          304.8973143759874,
+          297.9462875197472
+        ]
+      }
+    ]
+  },
+  "brief": {
+    "width_mm": 400,
+    "height_mm": 400,
+    "thickness_mm": 3,
+    "bridge_mm": 3.0,
+    "hole_mm": 3,
+    "border_mm": 20,
+    "tolerance_mm": 0.15,
+    "process": "laser",
+    "supplier": "Oxymax (Bretagne)",
+    "material": "S355J2WP"
+  },
+  "fichier_png": "bambou.png",
+  "png_sha256": "d37268f705c39d44db1397a9182d0ad9060ec0a8ae2f456984727b65f928c643",
+  "seuil_png": 128,
+  "resolution_png_px": [
+    1254,
+    1254
+  ]
+}

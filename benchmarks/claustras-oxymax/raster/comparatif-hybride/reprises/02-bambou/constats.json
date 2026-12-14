@@ -1,0 +1,50 @@
+[
+  {
+    "code": "CUTOUT_NECK",
+    "severity": "warning",
+    "message": "Ouverture resserr\u00e9e par un col plus \u00e9troit que l'ouverture minimale.",
+    "evidence": {
+      "components_after": 2,
+      "threshold_mm": 3.0,
+      "rule_source": "cutting_brief",
+      "rule_status": "provisional"
+    },
+    "position_mm": [
+      127.30740248980744,
+      123.64876025997543
+    ]
+  },
+  {
+    "code": "CUTOUT_NECK",
+    "severity": "warning",
+    "message": "Ouverture resserr\u00e9e par un col plus \u00e9troit que l'ouverture minimale.",
+    "evidence": {
+      "components_after": 2,
+      "threshold_mm": 3.0,
+      "rule_source": "cutting_brief",
+      "rule_status": "provisional"
+    },
+    "position_mm": [
+      99.91889909218075,
+      231.12139792229806
+    ]
+  },
+  {
+    "code": "CUT_DENSITY",
+    "severity": "warning",
+    "message": "D\u00e9coupes tr\u00e8s denses pour cette \u00e9paisseur : risque de voile thermique \u00e0 la d\u00e9coupe.",
+    "evidence": {
+      "cut_density_m_per_m2": 62.944028806055954,
+      "window_mm": 149.76303317535545,
+      "window_width_mm": 149.76303317535545,
+      "window_height_mm": 149.76303317535545,
+      "threshold_m_per_m2": 60.0,
+      "rule_source": "default",
+      "rule_status": "provisional"
+    },
+    "position_mm": [
+      167.77251184834122,
+      224.01263823064772
+    ]
+  }
+]

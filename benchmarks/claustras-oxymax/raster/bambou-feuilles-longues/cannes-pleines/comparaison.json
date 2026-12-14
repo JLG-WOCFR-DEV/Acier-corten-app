@@ -1,0 +1,228 @@
+{
+  "calculs": [
+    {
+      "maille_mm": 3.0,
+      "avec_fentes": {
+        "maille_mm": 3,
+        "triangles": 40687,
+        "fleche_mm": 2.191256,
+        "pic_xy_dessin_mm": [
+          317.88942,
+          135.72568
+        ],
+        "maximum_contrainte_MPa": 33.4888940589244,
+        "position_element_max_xy_mm": [
+          104.00116726424973,
+          191.1697867448909
+        ],
+        "zone_20mm_origine_xy_mm": [
+          140,
+          360
+        ],
+        "contrainte_moyenne_zone_MPa": 11.340487940480081,
+        "masse_kg": 1.549438689291095,
+        "poids_N": 15.194802922336372,
+        "reaction_verticale_N": 15.194786229758405,
+        "equilibre": true,
+        "solveur": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "svg_sha256": "5f5c4248e4a83aa47e1b2f48147daf4bb7f87fa07bcca847cc5642f5cd2f240f",
+        "dat_sha256": "fed756d88dc08761920422d634fbd6fd0aeb3c24c5bda3ebad16fd55392b9692",
+        "maillage_sha256": "b44a226a742a70e59fd5312a169d48ee56c7e8b6bae2371b346bb4180503ac0b"
+      },
+      "cannes_pleines": {
+        "maille_mm": 3,
+        "triangles": 33374,
+        "fleche_mm": 2.013287,
+        "pic_xy_dessin_mm": [
+          317.88942,
+          135.72568
+        ],
+        "maximum_contrainte_MPa": 32.908363932366555,
+        "position_element_max_xy_mm": [
+          104.00116726424973,
+          191.1697867448909
+        ],
+        "zone_20mm_origine_xy_mm": [
+          140,
+          360
+        ],
+        "contrainte_moyenne_zone_MPa": 11.376289277810198,
+        "masse_kg": 1.5692977783497246,
+        "poids_N": 15.389554058053251,
+        "reaction_verticale_N": 15.38955988337232,
+        "equilibre": true,
+        "solveur": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "svg_sha256": "ac0dd18929400052a9ba9daf917ced05620ab78f08eb4df263f39d9d08e8935d",
+        "dat_sha256": "565a91944550f056dbab8f43b24b76b03c3920043d1fa8ce931c0e8277fe0050",
+        "maillage_sha256": "6d39cf9ed44e124799b709038d95324aea9474606c20ad32225fc18d7690ddf5"
+      },
+      "reduction_fleche_pct": 8.12178038531326
+    },
+    {
+      "maille_mm": 1.5,
+      "avec_fentes": {
+        "maille_mm": 1.5,
+        "triangles": 88682,
+        "fleche_mm": 2.192756,
+        "pic_xy_dessin_mm": [
+          317.88942,
+          135.72568
+        ],
+        "maximum_contrainte_MPa": 34.14902308930548,
+        "position_element_max_xy_mm": [
+          104.0005800053351,
+          191.16108210508676
+        ],
+        "zone_20mm_origine_xy_mm": [
+          140,
+          360
+        ],
+        "contrainte_moyenne_zone_MPa": 11.230715056335182,
+        "masse_kg": 1.549438689291095,
+        "poids_N": 15.194802922336805,
+        "reaction_verticale_N": 15.194790883550706,
+        "equilibre": true,
+        "solveur": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "svg_sha256": "5f5c4248e4a83aa47e1b2f48147daf4bb7f87fa07bcca847cc5642f5cd2f240f",
+        "dat_sha256": "813c301609d5f3c2c876a2026229fe7764924fd0ea23a3c6da9a23971ce299c8",
+        "maillage_sha256": "046572c97167253b02d1ad3d232b2a4fe57c22ed01202c5660a7ac27fc097738"
+      },
+      "cannes_pleines": {
+        "maille_mm": 1.5,
+        "triangles": 83694,
+        "fleche_mm": 2.014804,
+        "pic_xy_dessin_mm": [
+          317.88942,
+          135.72568
+        ],
+        "maximum_contrainte_MPa": 33.554193718011064,
+        "position_element_max_xy_mm": [
+          104.0005800053351,
+          191.16108210508676
+        ],
+        "zone_20mm_origine_xy_mm": [
+          140,
+          360
+        ],
+        "contrainte_moyenne_zone_MPa": 11.27592673626913,
+        "masse_kg": 1.5692977783497246,
+        "poids_N": 15.389554058053902,
+        "reaction_verticale_N": 15.389551482837954,
+        "equilibre": true,
+        "solveur": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "svg_sha256": "ac0dd18929400052a9ba9daf917ced05620ab78f08eb4df263f39d9d08e8935d",
+        "dat_sha256": "6e4a943332e40c06b1da6f01a0567f867b87912aa513e9cd243eae365116620c",
+        "maillage_sha256": "ffffc95e61f894ca437287eaca946d8d8e1c7233c078259ee115305f9e15b63d"
+      },
+      "reduction_fleche_pct": 8.115449233749683
+    }
+  ],
+  "contraintes_locales_fines": {
+    "methode": "Rectangles de 30 × 22 mm centrés sur les nœuds de canne. Maximum aux points de Gauss de chaque triangle, puis moyenne pondérée par son aire.",
+    "avec_fentes": [
+      {
+        "centre_mm": [
+          128,
+          144
+        ],
+        "max_MPa": 5.534618530720963,
+        "moyenne_ponderee_MPa": 1.473043678578109
+      },
+      {
+        "centre_mm": [
+          106,
+          241
+        ],
+        "max_MPa": 7.500301038592769,
+        "moyenne_ponderee_MPa": 1.9595647012860817
+      },
+      {
+        "centre_mm": [
+          148,
+          333
+        ],
+        "max_MPa": 32.130948168898584,
+        "moyenne_ponderee_MPa": 11.16628402330105
+      }
+    ],
+    "cannes_pleines": [
+      {
+        "centre_mm": [
+          128,
+          144
+        ],
+        "max_MPa": 1.6796147096835066,
+        "moyenne_ponderee_MPa": 1.238617666500792
+      },
+      {
+        "centre_mm": [
+          106,
+          241
+        ],
+        "max_MPa": 2.044656564163825,
+        "moyenne_ponderee_MPa": 1.5952693534293085
+      },
+      {
+        "centre_mm": [
+          148,
+          333
+        ],
+        "max_MPa": 10.241071974716615,
+        "moyenne_ponderee_MPa": 8.69256493414851
+      }
+    ]
+  },
+  "alertes": {
+    "CLOSE_CUTS": 9,
+    "CUTOUT_NECK": 9,
+    "CUTOUT_TIP": 22,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 67,
+    "CUT_DENSITY": 1,
+    "OPEN_AREA": 1
+  },
+  "temoin_canne_centrale": {
+    "maille_mm": 3,
+    "fentes_refermees": 8,
+    "centres_noeuds_mm": [
+      [
+        158,
+        54
+      ],
+      [
+        128,
+        144
+      ],
+      [
+        106,
+        241
+      ],
+      [
+        96,
+        325
+      ]
+    ],
+    "fleche_mm": 2.174859,
+    "masse_kg": 1.5595843734780896,
+    "bilan": {
+      "force_residual_N": [
+        -1.0871913850347032e-09,
+        1.1979559200050961e-08,
+        7.523210250326429e-06
+      ],
+      "moment_residual_Nmm": [
+        0.0013248644522718678,
+        0.0022479772160295397,
+        3.7283259428817247e-06
+      ],
+      "force_scale_N": 15.294298096168907,
+      "moment_scale_Nmm": 8651.76151783163,
+      "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+      "relative_force_error": 4.918970337427e-07,
+      "relative_moment_error": 3.015969621259102e-07,
+      "tolerance": 0.01,
+      "passed": true
+    },
+    "sha256_dessin": "89b8a39636c48d9ed3f00db02a50e47b71e502f33d253c4d332e088e90a31662"
+  }
+}

@@ -1,0 +1,481 @@
+{
+  "limites_comparatives_mm": {
+    "bambou": 0.42462776999999996,
+    "feuillage": 0.1573136,
+    "ramures": 0.1512769,
+    "treillis": 0.08186316,
+    "vagues": 0.1326589
+  },
+  "chatgpt_briefs": {
+    "01-bambou": {
+      "sans_constat_laser": true,
+      "constats": [],
+      "surface_modifiee_pct": 25.55,
+      "fleche_mm": 0.4044074,
+      "limite_mm": 0.42462776999999996,
+      "admis": true
+    },
+    "02-bambou": {
+      "sans_constat_laser": false,
+      "constats": [
+        "CUTOUT_NECK",
+        "CUT_DENSITY"
+      ],
+      "surface_modifiee_pct": 23.54,
+      "fleche_mm": 0.1272097,
+      "limite_mm": 0.42462776999999996,
+      "admis": false
+    },
+    "03-bambou": {
+      "sans_constat_laser": false,
+      "constats": [
+        "CUTOUT_NECK",
+        "CUT_DENSITY"
+      ],
+      "surface_modifiee_pct": 25.35,
+      "fleche_mm": null,
+      "limite_mm": 0.42462776999999996,
+      "admis": false
+    },
+    "01-feuillage": {
+      "sans_constat_laser": true,
+      "constats": [],
+      "surface_modifiee_pct": 11.63,
+      "fleche_mm": 0.1373136,
+      "limite_mm": 0.1573136,
+      "admis": true
+    },
+    "02-feuillage": {
+      "sans_constat_laser": true,
+      "constats": [],
+      "surface_modifiee_pct": 12.24,
+      "fleche_mm": 0.4512776,
+      "limite_mm": 0.1573136,
+      "admis": false
+    },
+    "03-feuillage": {
+      "sans_constat_laser": true,
+      "constats": [],
+      "surface_modifiee_pct": 8.9,
+      "fleche_mm": 0.1873347,
+      "limite_mm": 0.1573136,
+      "admis": false
+    },
+    "01-ramures": {
+      "sans_constat_laser": true,
+      "constats": [],
+      "surface_modifiee_pct": 29.25,
+      "fleche_mm": 0.1312769,
+      "limite_mm": 0.1512769,
+      "admis": true
+    },
+    "02-ramures": {
+      "sans_constat_laser": false,
+      "constats": [
+        "CUT_DENSITY",
+        "EROSION_DISCONNECTION",
+        "OPEN_AREA",
+        "THIN_METAL"
+      ],
+      "surface_modifiee_pct": 28.26,
+      "fleche_mm": 0.1898102,
+      "limite_mm": 0.1512769,
+      "admis": false
+    },
+    "03-ramures": {
+      "sans_constat_laser": true,
+      "constats": [],
+      "surface_modifiee_pct": 27.52,
+      "fleche_mm": 0.1580808,
+      "limite_mm": 0.1512769,
+      "admis": false
+    },
+    "01-treillis": {
+      "sans_constat_laser": true,
+      "constats": [],
+      "surface_modifiee_pct": 39.98,
+      "fleche_mm": 0.06186316,
+      "limite_mm": 0.08186316,
+      "admis": true
+    },
+    "02-treillis": {
+      "sans_constat_laser": true,
+      "constats": [],
+      "surface_modifiee_pct": 47.46,
+      "fleche_mm": 0.05996572,
+      "limite_mm": 0.08186316,
+      "admis": true
+    },
+    "03-treillis": {
+      "sans_constat_laser": true,
+      "constats": [],
+      "surface_modifiee_pct": 42.33,
+      "fleche_mm": 0.06120534,
+      "limite_mm": 0.08186316,
+      "admis": true
+    },
+    "01-vagues": {
+      "sans_constat_laser": true,
+      "constats": [],
+      "surface_modifiee_pct": 7.19,
+      "fleche_mm": 0.1126589,
+      "limite_mm": 0.1326589,
+      "admis": true
+    },
+    "02-vagues": {
+      "sans_constat_laser": true,
+      "constats": [],
+      "surface_modifiee_pct": 5.68,
+      "fleche_mm": 0.1144179,
+      "limite_mm": 0.1326589,
+      "admis": true
+    },
+    "03-vagues": {
+      "sans_constat_laser": true,
+      "constats": [],
+      "surface_modifiee_pct": 6.05,
+      "fleche_mm": 0.1209345,
+      "limite_mm": 0.1326589,
+      "admis": true
+    }
+  },
+  "comfy_direct_un_tirage": {
+    "bambou": {
+      "constats": [
+        "CUTOUT_NECK"
+      ],
+      "traitement": null,
+      "surface_modifiee_pct": 11.24,
+      "fleche_mm": 0.1076771
+    },
+    "feuillage": {
+      "constats": [],
+      "traitement": null,
+      "surface_modifiee_pct": 27.09,
+      "fleche_mm": 3.864942
+    },
+    "ramures": {
+      "constats": [
+        "CUTOUT_NECK",
+        "CUT_DENSITY",
+        "DISCONNECTED_METAL"
+      ],
+      "traitement": null,
+      "surface_modifiee_pct": 26.97,
+      "fleche_mm": null
+    },
+    "treillis": {
+      "constats": [
+        "CUT_DENSITY"
+      ],
+      "traitement": null,
+      "surface_modifiee_pct": 36.01,
+      "fleche_mm": 0.06739179
+    },
+    "vagues": {
+      "constats": [
+        "CUT_DENSITY"
+      ],
+      "traitement": null,
+      "surface_modifiee_pct": 2.83,
+      "fleche_mm": 19.46313
+    }
+  },
+  "reprises_appariees": {
+    "02-bambou": {
+      "chatgpt": [
+        {
+          "tour": 1,
+          "secondes_moteur": 38.189,
+          "secondes_controle": 6.9,
+          "constats": [],
+          "hors_masque_pct": 2.271,
+          "fleche_mm": 0.1264557,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 87.05,
+          "admis_file_comprise": false
+        },
+        {
+          "tour": 2,
+          "secondes_moteur": 21.348,
+          "secondes_controle": 9.92,
+          "constats": [],
+          "hors_masque_pct": 2.521,
+          "fleche_mm": 0.1227899,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 161.9,
+          "admis_file_comprise": false
+        }
+      ],
+      "comfy": [
+        {
+          "tour": 1,
+          "secondes_moteur": 95.964,
+          "secondes_controle": 8.18,
+          "constats": [
+            "CUT_DENSITY"
+          ],
+          "hors_masque_pct": 0.666,
+          "fleche_mm": 0.1233513,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 257.11,
+          "admis_file_comprise": false
+        },
+        {
+          "tour": 2,
+          "secondes_moteur": 110.772,
+          "secondes_controle": 9.97,
+          "constats": [],
+          "hors_masque_pct": 2.479,
+          "fleche_mm": 0.1249773,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 705.77,
+          "admis_file_comprise": false
+        }
+      ]
+    },
+    "02-feuillage": {
+      "chatgpt": [
+        {
+          "tour": 1,
+          "secondes_moteur": 16.44,
+          "secondes_controle": 18.16,
+          "constats": [],
+          "hors_masque_pct": 0.194,
+          "fleche_mm": null,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 41.17,
+          "admis_file_comprise": false
+        },
+        {
+          "tour": 2,
+          "secondes_moteur": 17.03,
+          "secondes_controle": 5.16,
+          "constats": [],
+          "hors_masque_pct": 0.561,
+          "fleche_mm": 0.4472605,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 115.73,
+          "admis_file_comprise": false
+        }
+      ],
+      "comfy": [
+        {
+          "tour": 1,
+          "secondes_moteur": 96.63,
+          "secondes_controle": 6.74,
+          "constats": [],
+          "hors_masque_pct": 0.661,
+          "fleche_mm": null,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 213.03,
+          "admis_file_comprise": false
+        },
+        {
+          "tour": 2,
+          "secondes_moteur": 107.892,
+          "secondes_controle": 7.24,
+          "constats": [],
+          "hors_masque_pct": 0.56,
+          "fleche_mm": 0.1480371,
+          "admis": true,
+          "temps_cumule_file_comprise_s": 649.65,
+          "admis_file_comprise": true
+        }
+      ]
+    },
+    "02-ramures": {
+      "chatgpt": [
+        {
+          "tour": 1,
+          "secondes_moteur": 63.431,
+          "secondes_controle": 4.0,
+          "constats": [
+            "OPEN_AREA"
+          ],
+          "hors_masque_pct": 0.167,
+          "fleche_mm": 0.1891861,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 118.88,
+          "admis_file_comprise": false
+        },
+        {
+          "tour": 2,
+          "secondes_moteur": 56.056,
+          "secondes_controle": 4.05,
+          "constats": [
+            "OPEN_AREA"
+          ],
+          "hors_masque_pct": 0.169,
+          "fleche_mm": 0.1892664,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 225.57,
+          "admis_file_comprise": false
+        }
+      ],
+      "comfy": [
+        {
+          "tour": 1,
+          "secondes_moteur": 100.249,
+          "secondes_controle": 13.73,
+          "constats": [],
+          "hors_masque_pct": 1.377,
+          "fleche_mm": 0.1862915,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 255.61,
+          "admis_file_comprise": false
+        },
+        {
+          "tour": 2,
+          "secondes_moteur": 110.858,
+          "secondes_controle": 2.42,
+          "constats": [
+            "OPEN_AREA"
+          ],
+          "hors_masque_pct": 0.585,
+          "fleche_mm": 0.1867328,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 923.92,
+          "admis_file_comprise": false
+        }
+      ]
+    },
+    "03-bambou": {
+      "chatgpt": [
+        {
+          "tour": 1,
+          "secondes_moteur": 18.583,
+          "secondes_controle": 6.72,
+          "constats": [
+            "CUT_DENSITY"
+          ],
+          "hors_masque_pct": 0.998,
+          "fleche_mm": null,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 29.05,
+          "admis_file_comprise": false
+        },
+        {
+          "tour": 2,
+          "secondes_moteur": 37.362,
+          "secondes_controle": 7.47,
+          "constats": [
+            "CUT_DENSITY"
+          ],
+          "hors_masque_pct": 1.0,
+          "fleche_mm": null,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 77.1,
+          "admis_file_comprise": false
+        }
+      ],
+      "comfy": [
+        {
+          "tour": 1,
+          "secondes_moteur": 93.204,
+          "secondes_controle": 8.64,
+          "constats": [
+            "CUT_DENSITY"
+          ],
+          "hors_masque_pct": 0.996,
+          "fleche_mm": null,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 302.44,
+          "admis_file_comprise": false
+        },
+        {
+          "tour": 2,
+          "secondes_moteur": 106.74,
+          "secondes_controle": 9.82,
+          "constats": [
+            "CUT_DENSITY"
+          ],
+          "hors_masque_pct": 0.751,
+          "fleche_mm": 0.3027398,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 1081.65,
+          "admis_file_comprise": false
+        }
+      ]
+    },
+    "03-feuillage": {
+      "chatgpt": [
+        {
+          "tour": 1,
+          "secondes_moteur": 36.719,
+          "secondes_controle": 6.47,
+          "constats": [],
+          "hors_masque_pct": 0.557,
+          "fleche_mm": 0.1853298,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 86.46,
+          "admis_file_comprise": false
+        },
+        {
+          "tour": 2,
+          "secondes_moteur": 35.77,
+          "secondes_controle": 4.66,
+          "constats": [],
+          "hors_masque_pct": 0.559,
+          "fleche_mm": 0.1782377,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 186.01,
+          "admis_file_comprise": false
+        }
+      ],
+      "comfy": [
+        {
+          "tour": 1,
+          "secondes_moteur": 94.103,
+          "secondes_controle": 8.11,
+          "constats": [],
+          "hors_masque_pct": 0.573,
+          "fleche_mm": 0.1531864,
+          "admis": true,
+          "temps_cumule_file_comprise_s": 317.32,
+          "admis_file_comprise": true
+        }
+      ]
+    },
+    "03-ramures": {
+      "chatgpt": [
+        {
+          "tour": 1,
+          "secondes_moteur": 19.606,
+          "secondes_controle": 4.65,
+          "constats": [],
+          "hors_masque_pct": 0.326,
+          "fleche_mm": 0.0871405,
+          "admis": true,
+          "temps_cumule_file_comprise_s": 55.61,
+          "admis_file_comprise": true
+        }
+      ],
+      "comfy": [
+        {
+          "tour": 1,
+          "secondes_moteur": 92.902,
+          "secondes_controle": 13.65,
+          "constats": [],
+          "hors_masque_pct": 0.162,
+          "fleche_mm": 0.155236,
+          "admis": false,
+          "temps_cumule_file_comprise_s": 626.66,
+          "admis_file_comprise": false
+        },
+        {
+          "tour": 2,
+          "secondes_moteur": 93.103,
+          "secondes_controle": 5.28,
+          "constats": [],
+          "hors_masque_pct": 0.313,
+          "fleche_mm": 0.1508817,
+          "admis": true,
+          "temps_cumule_file_comprise_s": 906.5,
+          "admis_file_comprise": false
+        }
+      ]
+    }
+  },
+  "premier_tirage_chatgpt_identique_aux_cinq_references": true
+}

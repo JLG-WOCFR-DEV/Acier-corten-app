@@ -1,0 +1,45 @@
+{
+  "machine": {
+    "cpu": "x86_64",
+    "gpu": "cuda:0 NVIDIA GeForce GTX 1070 : cudaMallocAsync",
+    "vram_octets": 8497594368
+  },
+  "logiciels": {
+    "comfy": "0.34.0",
+    "pytorch": "2.13.0+cu126",
+    "python_banc": "3.13.18",
+    "shapely": "2.1.2",
+    "geos": "3.13.1",
+    "calculix_image": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062"
+  },
+  "prompts": "../chatgpt-2026-11-25/prompts.md",
+  "tirages_chatgpt": {
+    "01": {
+      "bambou.png": "d37268f705c39d44db1397a9182d0ad9060ec0a8ae2f456984727b65f928c643",
+      "feuillage.png": "adb105c814ba6e99953c6e7b5c0f01471c4d6e9c2e450ab64f32c246273364e9",
+      "ramures.png": "f14e8d8b70db47e4f95576b0a4ae48bf79550e90cded6c1ff939cebd6ec5a0ca",
+      "treillis.png": "130ec2fc17f65b7611fcb731427ddb400b22669f8df8ded0d1e90df8812f20c9",
+      "vagues.png": "905ffebef9c6dd0d00114590c2313a9fd977ab4121a08dc4066a290566c51151"
+    },
+    "02": {
+      "bambou.png": "56c9ef1e3c941d050a62b5e319c447038f1d0465e886e703af482c4d2739b05b",
+      "feuillage.png": "298e33ef46e7d9e1f43d76d653a01cfd2ebb2c61859c2bb32ef85068e5dda8ce",
+      "ramures.png": "23089cd0c4e8cd2e7ca4005e5dee974b127cadc18d3439d58ed6ee6c2a21761d",
+      "treillis.png": "3c2925ceed82dd14a691f634fe998782d1b8cc000357736cc8db0c406e37c5f8",
+      "vagues.png": "c3413672686629570f6f16fce01a13561a84641e756009c1e7a6f454d2ca9f8c"
+    },
+    "03": {
+      "bambou.png": "7b84fbe150ae7a34e4a9f1d8e11adfb67ecaf2172f15867ec3d22600778c550c",
+      "feuillage.png": "da88801db640b5c34389e094cbec49c07b88c308354a4d33ff1e4d3b1dd05fb1",
+      "ramures.png": "0319c8bf3885bcddc63f5f0b00b7d22fefdf6bb0bb39b0f4480fe8edbd78452a",
+      "treillis.png": "4007187feb590dd29dafa4d7b85663e5fbd33dcfc54c670a6369da2742ab4757",
+      "vagues.png": "00d80193d279c03a4300470cd836d7b3dd2e1e30d96ed2197283ac9a67098d13"
+    }
+  },
+  "implementation_banc": {
+    "src/oxypanel/conformance.py": "4dea2fe0b7ee152bcb482ecd002fd38ab18ab9cb1c9fc66d0fd10aee9182405b",
+    "scripts/benchmark_conformance.py": "ea4aaf03a06096ce434e10fb5275767af2427e57b33db7801cd70fd60b3a9ab7",
+    "src/oxypanel/cutting_workflow.py": "ee359dbeb57da96c9b01c8c5ffe3fbf24a88d15e9f97374ae640ab6e71a37a3c",
+    "src/oxypanel/mechanical.py": "5acb49642927415c7959bf80179addce42c3361ea97b1de77be570ec0c6b965f"
+  }
+}

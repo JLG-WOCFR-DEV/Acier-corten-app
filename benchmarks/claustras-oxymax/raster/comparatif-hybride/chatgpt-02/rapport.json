@@ -1,0 +1,505 @@
+{
+  "started_utc": "2026-11-25T13:40:45.522364+00:00",
+  "reference": null,
+  "no_findings_after": 3,
+  "inputs": "benchmarks/claustras-oxymax/raster/comparatif-hybride/entrees/02",
+  "spec": {
+    "width_mm": 400,
+    "height_mm": 400,
+    "thickness_mm": 3,
+    "bridge_mm": 8,
+    "hole_mm": 3,
+    "border_mm": 20,
+    "tolerance_mm": 0.15,
+    "process": "laser",
+    "supplier": "Oxymax (Bretagne)",
+    "material": "S355J2WP"
+  },
+  "images": 5,
+  "refused": 0,
+  "conform_before": 0,
+  "conform_after": 3,
+  "median_changed_area_percent": 35.43,
+  "rows": [
+    {
+      "image": "bambou.png",
+      "svg_sha256": "34f5db5c761f472aa8296e90fc12eaf7e1f2c8cbab23ff0ea73b6dc599f9bf3d",
+      "local_density_m_per_m2": 62.944028806055954,
+      "seconds": 29.18,
+      "changed_area_percent_of_panel": 23.54,
+      "final_metal_percent": 56.46,
+      "targeted_repair_percent_of_panel": 1.15,
+      "all_remaining_codes": [
+        "CUTOUT_NECK",
+        "CUT_DENSITY"
+      ],
+      "before_codes": [
+        "BORDER_INTERRUPTED",
+        "CLOSE_CUTS",
+        "CUTOUT_NECK",
+        "CUTOUT_TIP",
+        "DISCONNECTED_METAL",
+        "EROSION_DISCONNECTION",
+        "SMALL_CUTOUT",
+        "THIN_METAL"
+      ],
+      "accepted": false,
+      "remaining_codes": [
+        "CUTOUT_NECK"
+      ],
+      "rounds": [
+        {
+          "margin": 1.02,
+          "long_bridges": false,
+          "remaining_codes": [
+            "CLOSE_CUTS",
+            "CUTOUT_NECK",
+            "EROSION_DISCONNECTION",
+            "THIN_METAL"
+          ],
+          "stems_widened": 76,
+          "islands_removed": 0,
+          "bridges_added": 0
+        },
+        {
+          "margin": 1.02,
+          "long_bridges": true,
+          "remaining_codes": [
+            "CLOSE_CUTS",
+            "CUTOUT_NECK",
+            "EROSION_DISCONNECTION",
+            "THIN_METAL"
+          ],
+          "stems_widened": 76,
+          "islands_removed": 0,
+          "bridges_added": 0
+        },
+        {
+          "margin": 1.08,
+          "long_bridges": true,
+          "remaining_codes": [
+            "CLOSE_CUTS",
+            "CUTOUT_NECK",
+            "EROSION_DISCONNECTION",
+            "THIN_METAL"
+          ],
+          "stems_widened": 73,
+          "islands_removed": 1,
+          "bridges_added": 0
+        },
+        {
+          "margin": 1.16,
+          "long_bridges": true,
+          "remaining_codes": [
+            "CLOSE_CUTS",
+            "CUTOUT_NECK",
+            "EROSION_DISCONNECTION",
+            "THIN_METAL"
+          ],
+          "stems_widened": 75,
+          "islands_removed": 0,
+          "bridges_added": 0
+        },
+        {
+          "margin": 1.3,
+          "long_bridges": true,
+          "remaining_codes": [
+            "CLOSE_CUTS",
+            "CUTOUT_NECK",
+            "EROSION_DISCONNECTION"
+          ],
+          "stems_widened": 70,
+          "islands_removed": 0,
+          "bridges_added": 0
+        },
+        {
+          "local_simplification": 1,
+          "error": "SVG trop volumineux : 300 Ko maximum."
+        },
+        {
+          "local_simplification": 2,
+          "error": "Contour auto-intersecté ou de surface nulle."
+        },
+        {
+          "local_simplification": 3,
+          "error": "Contour auto-intersecté ou de surface nulle."
+        }
+      ],
+      "changed_area_percent": 35.43,
+      "max_deviation_mm": 25.56,
+      "stems_widened": 70,
+      "islands_removed": 0,
+      "bridges_added": 0,
+      "metal_share": 0.333,
+      "placement": {
+        "mode": "exact",
+        "aspect_mismatch_percent": 0.0,
+        "scale_mm_per_px": [
+          0.3189792663476874,
+          0.3189792663476874
+        ]
+      },
+      "vectorization": {
+        "method": "pixel_runs",
+        "vtracer_error": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+        "inset_px": 0.01,
+        "simplification_px": 0.85,
+        "changed_area_percent_of_mask": 0.483
+      }
+    },
+    {
+      "image": "feuillage.png",
+      "svg_sha256": "6ee599853f26457eeac0433a9039c40b8b36088d7f25fd73d181c3f18b254c6a",
+      "local_density_m_per_m2": 57.487507425701274,
+      "seconds": 9.08,
+      "changed_area_percent_of_panel": 12.24,
+      "final_metal_percent": 67.08,
+      "targeted_repair_percent_of_panel": 2.25,
+      "all_remaining_codes": [],
+      "before_codes": [
+        "BORDER_INTERRUPTED",
+        "CLOSE_CUTS",
+        "CUTOUT_TIP",
+        "LONG_BRIDGE",
+        "THIN_METAL"
+      ],
+      "accepted": true,
+      "remaining_codes": [],
+      "rounds": [
+        {
+          "margin": 1.02,
+          "long_bridges": false,
+          "remaining_codes": [
+            "CLOSE_CUTS",
+            "CUTOUT_NECK",
+            "LONG_BRIDGE"
+          ],
+          "stems_widened": 19,
+          "islands_removed": 0,
+          "bridges_added": 0
+        },
+        {
+          "margin": 1.02,
+          "long_bridges": true,
+          "remaining_codes": [
+            "CLOSE_CUTS",
+            "CUTOUT_NECK"
+          ],
+          "stems_widened": 21,
+          "islands_removed": 0,
+          "bridges_added": 0
+        },
+        {
+          "margin": 1.08,
+          "long_bridges": true,
+          "remaining_codes": [
+            "CLOSE_CUTS"
+          ],
+          "stems_widened": 23,
+          "islands_removed": 0,
+          "bridges_added": 0
+        },
+        {
+          "margin": 1.16,
+          "long_bridges": true,
+          "remaining_codes": [
+            "CLOSE_CUTS"
+          ],
+          "stems_widened": 29,
+          "islands_removed": 0,
+          "bridges_added": 0
+        },
+        {
+          "margin": 1.3,
+          "long_bridges": true,
+          "remaining_codes": [
+            "CLOSE_CUTS"
+          ],
+          "stems_widened": 33,
+          "islands_removed": 0,
+          "bridges_added": 0
+        },
+        {
+          "local_simplification": 1,
+          "error": "Contour auto-intersecté ou de surface nulle."
+        },
+        {
+          "local_simplification": 2,
+          "error": "Contour auto-intersecté ou de surface nulle."
+        },
+        {
+          "local_simplification": 3,
+          "error": "Contour auto-intersecté ou de surface nulle."
+        }
+      ],
+      "changed_area_percent": 9.24,
+      "max_deviation_mm": 31.79,
+      "stems_widened": 23,
+      "islands_removed": 0,
+      "bridges_added": 0,
+      "metal_share": 0.556,
+      "placement": {
+        "mode": "exact",
+        "aspect_mismatch_percent": 0.0,
+        "scale_mm_per_px": [
+          0.3189792663476874,
+          0.3189792663476874
+        ]
+      },
+      "vectorization": {
+        "method": "vtracer"
+      }
+    },
+    {
+      "image": "ramures.png",
+      "svg_sha256": "c734bc55a5310c87438eeccc0d0c0c983b2b11d39b4853b03ee69e59f48593d2",
+      "local_density_m_per_m2": 60.85469408990107,
+      "seconds": 24.75,
+      "changed_area_percent_of_panel": 28.26,
+      "final_metal_percent": 48.83,
+      "targeted_repair_percent_of_panel": 5.15,
+      "all_remaining_codes": [
+        "CUT_DENSITY",
+        "EROSION_DISCONNECTION",
+        "OPEN_AREA",
+        "THIN_METAL"
+      ],
+      "before_codes": [
+        "BORDER_INTERRUPTED",
+        "CLOSE_CUTS",
+        "CUTOUT_NECK",
+        "CUTOUT_TIP",
+        "DISCONNECTED_METAL",
+        "THIN_METAL"
+      ],
+      "accepted": false,
+      "remaining_codes": [
+        "EROSION_DISCONNECTION",
+        "THIN_METAL"
+      ],
+      "rounds": [
+        {
+          "margin": 1.02,
+          "long_bridges": false,
+          "remaining_codes": [
+            "CLOSE_CUTS",
+            "CUTOUT_NECK",
+            "EROSION_DISCONNECTION",
+            "THIN_METAL"
+          ],
+          "stems_widened": 36,
+          "islands_removed": 0,
+          "bridges_added": 1
+        },
+        {
+          "margin": 1.02,
+          "long_bridges": true,
+          "remaining_codes": [
+            "CLOSE_CUTS",
+            "CUTOUT_NECK",
+            "EROSION_DISCONNECTION",
+            "THIN_METAL"
+          ],
+          "stems_widened": 36,
+          "islands_removed": 0,
+          "bridges_added": 1
+        },
+        {
+          "margin": 1.08,
+          "long_bridges": true,
+          "remaining_codes": [
+            "CLOSE_CUTS",
+            "EROSION_DISCONNECTION",
+            "THIN_METAL"
+          ],
+          "stems_widened": 35,
+          "islands_removed": 0,
+          "bridges_added": 1
+        },
+        {
+          "margin": 1.16,
+          "long_bridges": true,
+          "remaining_codes": [
+            "CLOSE_CUTS",
+            "EROSION_DISCONNECTION",
+            "THIN_METAL"
+          ],
+          "stems_widened": 27,
+          "islands_removed": 0,
+          "bridges_added": 2
+        },
+        {
+          "margin": 1.3,
+          "long_bridges": true,
+          "remaining_codes": [
+            "CLOSE_CUTS",
+            "EROSION_DISCONNECTION",
+            "THIN_METAL"
+          ],
+          "stems_widened": 24,
+          "islands_removed": 0,
+          "bridges_added": 1
+        },
+        {
+          "local_simplification": 1,
+          "error": "SVG trop volumineux : 300 Ko maximum."
+        },
+        {
+          "local_simplification": 2,
+          "remaining_codes": [
+            "CLOSE_CUTS",
+            "CUTOUT_TIP",
+            "DISCONNECTED_METAL",
+            "EROSION_DISCONNECTION",
+            "SMALL_CUTOUT",
+            "THIN_METAL"
+          ]
+        },
+        {
+          "local_simplification": 3,
+          "error": "Contour ouvert ou dégénéré."
+        }
+      ],
+      "changed_area_percent": 53.26,
+      "max_deviation_mm": 20.51,
+      "stems_widened": 35,
+      "islands_removed": 0,
+      "bridges_added": 1,
+      "metal_share": 0.211,
+      "placement": {
+        "mode": "exact",
+        "aspect_mismatch_percent": 0.0,
+        "scale_mm_per_px": [
+          0.3189792663476874,
+          0.3189792663476874
+        ]
+      },
+      "vectorization": {
+        "method": "pixel_runs",
+        "vtracer_error": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+        "inset_px": 0.01,
+        "simplification_px": 0.85,
+        "changed_area_percent_of_mask": 0.415
+      }
+    },
+    {
+      "image": "treillis.png",
+      "svg_sha256": "c1802a6ce20e6c5eafbe4e98294ea02e327785d8600a1d32ae2d74933e9c0e44",
+      "local_density_m_per_m2": 55.973540846400624,
+      "seconds": 6.15,
+      "changed_area_percent_of_panel": 47.46,
+      "final_metal_percent": 76.42,
+      "targeted_repair_percent_of_panel": 9.17,
+      "all_remaining_codes": [],
+      "before_codes": [
+        "BORDER_INTERRUPTED",
+        "CLOSE_CUTS",
+        "EROSION_DISCONNECTION"
+      ],
+      "accepted": true,
+      "remaining_codes": [],
+      "rounds": [
+        {
+          "margin": 1.02,
+          "long_bridges": false,
+          "remaining_codes": [
+            "CLOSE_CUTS",
+            "EROSION_DISCONNECTION"
+          ],
+          "stems_widened": 29,
+          "islands_removed": 0,
+          "bridges_added": 0
+        },
+        {
+          "margin": 1.02,
+          "long_bridges": true,
+          "remaining_codes": [
+            "CLOSE_CUTS"
+          ],
+          "stems_widened": 30,
+          "islands_removed": 0,
+          "bridges_added": 0
+        },
+        {
+          "margin": 1.08,
+          "long_bridges": true,
+          "remaining_codes": [
+            "CLOSE_CUTS"
+          ],
+          "stems_widened": 25,
+          "islands_removed": 0,
+          "bridges_added": 0
+        },
+        {
+          "margin": 1.16,
+          "long_bridges": true,
+          "remaining_codes": [],
+          "stems_widened": 15,
+          "islands_removed": 0,
+          "bridges_added": 0
+        }
+      ],
+      "changed_area_percent": 127.76,
+      "max_deviation_mm": 13.13,
+      "stems_widened": 15,
+      "islands_removed": 0,
+      "bridges_added": 0,
+      "metal_share": 0.299,
+      "placement": {
+        "mode": "exact",
+        "aspect_mismatch_percent": 0.0,
+        "scale_mm_per_px": [
+          0.3189792663476874,
+          0.3189792663476874
+        ]
+      },
+      "vectorization": {
+        "method": "vtracer"
+      }
+    },
+    {
+      "image": "vagues.png",
+      "svg_sha256": "026e70b183f8b66e323faef9ddcdb6dc2acb650564780b2d514f4b527c5b9099",
+      "local_density_m_per_m2": 40.0222664870766,
+      "seconds": 1.03,
+      "changed_area_percent_of_panel": 5.68,
+      "final_metal_percent": 61.13,
+      "targeted_repair_percent_of_panel": 0,
+      "all_remaining_codes": [],
+      "before_codes": [
+        "BORDER_INTERRUPTED",
+        "CLOSE_CUTS",
+        "LONG_BRIDGE"
+      ],
+      "accepted": true,
+      "remaining_codes": [],
+      "rounds": [
+        {
+          "margin": 1.02,
+          "long_bridges": false,
+          "remaining_codes": [],
+          "stems_widened": 1,
+          "islands_removed": 0,
+          "bridges_added": 0
+        }
+      ],
+      "changed_area_percent": 0.24,
+      "max_deviation_mm": 12.2,
+      "stems_widened": 1,
+      "islands_removed": 0,
+      "bridges_added": 0,
+      "metal_share": 0.558,
+      "placement": {
+        "mode": "exact",
+        "aspect_mismatch_percent": 0.0,
+        "scale_mm_per_px": [
+          0.3189792663476874,
+          0.3189792663476874
+        ]
+      },
+      "vectorization": {
+        "method": "vtracer"
+      }
+    }
+  ]
+}

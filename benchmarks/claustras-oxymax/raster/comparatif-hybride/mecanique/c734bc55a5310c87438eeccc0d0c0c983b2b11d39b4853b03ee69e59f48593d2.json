@@ -1,0 +1,201 @@
+{
+  "execution_status": "completed",
+  "numerical_status": "satisfactory",
+  "reason": null,
+  "mesh": {
+    "mesh_area_mm2": 78126.00974054,
+    "geometry_area_mm2": 78126.00974054004,
+    "relative_area_error": 5.587863226354863e-16,
+    "area_outside_metal_mm2": 7.945406275586927e-13,
+    "centroids_outside_metal": 0,
+    "minimum_angle_deg": 12.075262227047041,
+    "degenerate_or_inverted": 0,
+    "triangle_defects": {
+      "schema_version": 1,
+      "coordinates": "mechanical_y_up",
+      "count": 0,
+      "limit": 100,
+      "truncated": false,
+      "items": []
+    },
+    "shape_quality_percentiles": {
+      "min": 0.32454256194318876,
+      "p05": 0.787858808026807,
+      "median": 0.9796630896975931
+    },
+    "passed_basic_checks": true,
+    "nodes": 15746,
+    "triangles": 26830,
+    "seconds": 1.0204766939859837,
+    "gmsh_version": "4.15.2",
+    "target_size_mm": 3.0,
+    "algorithm": 6,
+    "local_size_mm": 3.0,
+    "size_source_policy": "background_field",
+    "contour_order": {
+      "policy": "source",
+      "stage": "svg_y_down_before_single_y_flip",
+      "input_wkb_sha256": "b54b77dbd4ba5c712bcc235d6b864e25d96ea44cf33c13c2d2b16b3461e54452",
+      "ordered_wkb_sha256": "b54b77dbd4ba5c712bcc235d6b864e25d96ea44cf33c13c2d2b16b3461e54452",
+      "shapely_version": "2.1.2",
+      "geos_version": "3.13.1",
+      "geometry_unchanged": true
+    },
+    "size_source_options": {
+      "Mesh.MeshSizeExtendFromBoundary": 0.0,
+      "Mesh.MeshSizeFromPoints": 0.0,
+      "Mesh.MeshSizeFromCurvature": 0.0
+    },
+    "timings": {
+      "geometry_seconds": 0.027823255164548755,
+      "generation_seconds": 0.5348113719373941,
+      "checks_seconds": 0.35217708395794034,
+      "serialization_seconds": 0.07559917285107076
+    },
+    "scope": "Maillage lin\u00e9aire exp\u00e9rimental ; aucune convergence m\u00e9canique d\u00e9duite."
+  },
+  "results": {
+    "solver_version": "2.20",
+    "units": "mm,N,MPa,s",
+    "coordinates": "X right, Y up, Z normal",
+    "max_displacement_mm": 0.1898102,
+    "min_uz_mm": -0.1898102,
+    "max_uz_mm": 0.0,
+    "normal_displacement_thickness_ratio": 0.06327006666666667,
+    "mass_kg": 1.8398675293897182,
+    "applied_force_N": [
+      0.0,
+      0.0,
+      -18.04293690708968
+    ],
+    "applied_moment_Nmm": [
+      -3804.3361840551474,
+      3567.4347416971714,
+      0.0
+    ],
+    "reaction_force_N": [
+      -3.490825113461982e-10,
+      -2.9637278917189956e-10,
+      18.042946964759235
+    ],
+    "reaction_moment_Nmm": [
+      3804.3397721333313,
+      -3567.435602254474,
+      1.1561731373120437e-07
+    ],
+    "balance": {
+      "force_residual_N": [
+        -3.490825113461982e-10,
+        -2.9637278917189956e-10,
+        1.0057669555862958e-05
+      ],
+      "moment_residual_Nmm": [
+        0.003588078183838661,
+        -0.0008605573025306512,
+        1.1561731373120437e-07
+      ],
+      "force_scale_N": 18.042936907089675,
+      "moment_scale_Nmm": 10206.626431619314,
+      "normalization": "norme de la traction \u00d7 aire ; moment : \u00e9chelle force \u00d7 diagonale du panneau",
+      "relative_force_error": 5.574297365267411e-07,
+      "relative_moment_error": 3.615134278495718e-07,
+      "tolerance": 0.01,
+      "passed": true
+    },
+    "max_von_mises_MPa": 5.287460223762099,
+    "stress_method": "S6 d\u00e9velopp\u00e9 en C3D15 : neuf points de Gauss par \u00e9l\u00e9ment, rep\u00e8re global, aucune extrapolation aux faces",
+    "warnings": [
+      "Mod\u00e8le \u00e9lastique lin\u00e9aire exp\u00e9rimental ; cadre, fixations, vent r\u00e9glementaire et r\u00e9sistance non qualifi\u00e9s.",
+      "Les maxima de contraintes d\u00e9pendent de l\u2019extraction et des singularit\u00e9s ; aucune conclusion de r\u00e9sistance."
+    ],
+    "numerical_status": "satisfactory",
+    "numerical_scope": "completeness_finiteness_global_balance_only; convergence requires a study",
+    "prescribed_displacements_checked": true,
+    "model_assessment": {
+      "schema_version": 1,
+      "status": "missing_data",
+      "yield": {
+        "status": "missing_data",
+        "strength_MPa": null,
+        "stress_MPa": 5.287460223762099,
+        "ratio": null,
+        "source": null,
+        "thickness_range_mm": null,
+        "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+      },
+      "geometric": {
+        "status": "no_alert",
+        "max_normal_mm": 0.1898102,
+        "deflection_over_thickness": 0.06327006666666667,
+        "indicative_threshold": 0.2,
+        "normative": false
+      },
+      "fatigue": {
+        "status": "not_assessed",
+        "application": "unspecified",
+        "cycles": null,
+        "life_cycles": null
+      },
+      "permanent_set": {
+        "status": "not_computed",
+        "residual_displacement_mm": null
+      },
+      "buckling": {
+        "status": "not_assessed"
+      },
+      "qualification_status": "not_evaluated",
+      "messages": [
+        "Limite \u00e9lastique absente : le risque de plastification ne peut pas \u00eatre examin\u00e9."
+      ],
+      "limitations": [
+        "Les pics sont sensibles aux singularit\u00e9s, au maillage et \u00e0 la m\u00e9thode d\u2019extraction.",
+        "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inf\u00e9rieur \u00e0 la limite ne suffit pas \u00e0 exclure toute plastification.",
+        "Sous la limite renseign\u00e9e ne signifie pas montage v\u00e9rifi\u00e9 : fatigue, instabilit\u00e9 et assemblages restent \u00e0 examiner.",
+        "Aucune d\u00e9formation r\u00e9siduelle, aucun nombre de cycles avant rupture et aucun facteur de s\u00e9curit\u00e9 ne sont calcul\u00e9s."
+      ]
+    },
+    "free_dof_load_relative_error": 5.171762263114026e-10,
+    "reaction_method": "Somme des forces FRD des n\u0153uds d\u00e9velopp\u00e9s aux appuis, couples r\u00d7F, retrait des charges appliqu\u00e9es aux appuis"
+  },
+  "timings": {
+    "mesh_seconds": 1.214185575954616,
+    "prepare_seconds": 3.380152936093509,
+    "solver_seconds": 24.404090764932334,
+    "extraction_seconds": 6.807631519855931,
+    "total_seconds": 35.97427316592075
+  },
+  "solver_execution": {
+    "schema_version": 1,
+    "solver": "calculix",
+    "image": "oxypanel-calculix:2.20",
+    "execution_status": "completed",
+    "completed_without_solver_error": true,
+    "container_return_code": 0,
+    "numerical_status": "not_evaluated",
+    "qualification_status": "not_evaluated",
+    "resources": {
+      "cpus": 2.0,
+      "memory_mb": 5000,
+      "timeout_seconds": 360.0
+    },
+    "execution_environment": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "CCX_NPROC_STIFFNESS": "1",
+      "CCX_NPROC_EQUATION_SOLVER": "1",
+      "CCX_NPROC_RESULTS": "1"
+    },
+    "solver_threads_requested": 1,
+    "status": "experimental_run_not_engineering_validation",
+    "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+    "input_sha256": {
+      "panel.inp": "4e9e2391ba088742c9d927e0419a93da71e244db355aef603518d50df15f804d"
+    },
+    "diagnostic": null,
+    "warnings": [],
+    "wall_seconds_including_container": 24.404090764932334
+  },
+  "engine_sha256": "ca7e29be9cfe33da294e8716efc6fa767409cd0e6c724c40e1394a6e0e9cbc3e",
+  "svg": "ramures.svg",
+  "svg_sha256": "c734bc55a5310c87438eeccc0d0c0c983b2b11d39b4853b03ee69e59f48593d2"
+}

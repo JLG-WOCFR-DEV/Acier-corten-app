@@ -1,0 +1,4172 @@
+{
+  "square_source_sha256": "ac0dd18929400052a9ba9daf917ced05620ab78f08eb4df263f39d9d08e8935d",
+  "mapping": "Étirement affine de la même silhouette carrée sur un format portrait, puis mise à l’échelle uniforme entre les formats.",
+  "formats": {
+    "europe": {
+      "source_sha256": "fa4e5f5fe123247724b1d321e70bcccdae73485f631102667e7b9c72a11c8813",
+      "cutting": {
+        "spec": {
+          "width_mm": 900,
+          "height_mm": 1800,
+          "thickness_mm": 3,
+          "bridge_mm": 3,
+          "hole_mm": 3,
+          "border_mm": 20,
+          "tolerance_mm": 0.15,
+          "process": "laser",
+          "supplier": "Oxymax (Bretagne)",
+          "material": "S355J2WP"
+        },
+        "status": "review_required",
+        "findings": {
+          "CUTOUT_TIP": 12,
+          "CUTOUT_NECK": 2,
+          "THIN_METAL": 62,
+          "OPEN_AREA": 1,
+          "WIND_YIELD": 1,
+          "CANTILEVER": 1
+        },
+        "details": [
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 13.900963125717293,
+              "mean_width_mm": 1.8775262319404076,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              643.0282017691321,
+              408.1371671536054
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 9.112137924003822,
+              "mean_width_mm": 1.6173254359379823,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              645.1596607116193,
+              1182.780910224687
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 5.536691767265059,
+              "mean_width_mm": 1.3749661369746993,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              433.4474145843095,
+              953.1684088097114
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 7.916969953049568,
+              "mean_width_mm": 1.3131302026519946,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              412.7235141010896,
+              869.7906744759002
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 5.357738915481737,
+              "mean_width_mm": 1.3793361435365339,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              392.869995777545,
+              855.6557018225653
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 15.841040329178146,
+              "mean_width_mm": 1.4190237480387313,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              45.727890955052615,
+              146.12633416323553
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 42.91863259603294,
+              "mean_width_mm": 1.513301376721554,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              45.7637331202114,
+              804.3566289741334
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 17.160739475258264,
+              "mean_width_mm": 1.4326195943350475,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              45.73353912011268,
+              1052.2546037773598
+            ]
+          },
+          {
+            "code": "CUTOUT_NECK",
+            "severity": "warning",
+            "message": "Ouverture resserrée par un col plus étroit que l'ouverture minimale.",
+            "evidence": {
+              "components_after": 2,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              134.87424087498607,
+              497.5861435208808
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 7.150728841829036,
+              "mean_width_mm": 1.4559788231315915,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              76.37448042682979,
+              889.5704358139733
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 7.138171640108341,
+              "mean_width_mm": 1.366902911161512,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              182.4006677150291,
+              472.11759361436464
+            ]
+          },
+          {
+            "code": "CUTOUT_NECK",
+            "severity": "warning",
+            "message": "Ouverture resserrée par un col plus étroit que l'ouverture minimale.",
+            "evidence": {
+              "components_after": 2,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              717.5276450610996,
+              91.15458598900884
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 4.800217959887822,
+              "mean_width_mm": 1.1702926146863641,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              854.364707371969,
+              282.801755308048
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 6.411424465184262,
+              "mean_width_mm": 1.8438311255637811,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              530.2237929427106,
+              129.85374936172616
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 4.314111539332558,
+              "mean_width_mm": 1.6923771954027818,
+              "slenderness": 2.549143034455631,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              632.2756396364794,
+              118.70515506316869
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 4.4570285311631075,
+              "mean_width_mm": 1.3645904181386297,
+              "slenderness": 3.266202423759299,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              841.900019707152,
+              124.27251729433684
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 7.491755007529705,
+              "mean_width_mm": 1.5750187072898114,
+              "slenderness": 4.7566133486890605,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              716.7904387248843,
+              93.09743970920802
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.205962317955553,
+              "mean_width_mm": 1.6231782465056432,
+              "slenderness": 9.368017561035424,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              384.8491968148106,
+              660.1109467925723
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 11.931781332821847,
+              "mean_width_mm": 1.6564993385317484,
+              "slenderness": 7.203010019549829,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              462.63560054693295,
+              565.3863597450854
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 6.9107888990021005,
+              "mean_width_mm": 1.6427538823595718,
+              "slenderness": 4.2068315730143215,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              539.9091097088144,
+              413.08655068509665
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.61121018483798,
+              "mean_width_mm": 1.678023378002762,
+              "slenderness": 9.303332950831084,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              568.225627088518,
+              560.5253555842658
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 16.852667422868592,
+              "mean_width_mm": 1.5930872092166826,
+              "slenderness": 10.578622014770309,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              643.8956842416256,
+              615.8069878722333
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 4.309726920713909,
+              "mean_width_mm": 1.0425628154590667,
+              "slenderness": 4.133781539883741,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              644.7666446460248,
+              410.77772180037425
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 17.82230360784186,
+              "mean_width_mm": 1.7527446834444764,
+              "slenderness": 10.168225741137407,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              678.3657295086291,
+              479.8640498658292
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 18.72189506900671,
+              "mean_width_mm": 1.5597880691152162,
+              "slenderness": 12.002845411958198,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              737.5659711178172,
+              585.596765805074
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 7.395952300216821,
+              "mean_width_mm": 1.5827451786177613,
+              "slenderness": 4.672863579136493,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              750.0403136647813,
+              334.15513835329784
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 14.220254185032061,
+              "mean_width_mm": 1.5152550284231405,
+              "slenderness": 9.384726609243103,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              699.3959018059417,
+              251.38293100807434
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 20.072736532931838,
+              "mean_width_mm": 1.5904070191423725,
+              "slenderness": 12.621131755162944,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              777.7101694866094,
+              437.7659954885912
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 19.1463215532353,
+              "mean_width_mm": 1.719017644880314,
+              "slenderness": 11.13794358670958,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              841.0412607113726,
+              480.04972816968495
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 17.345564965610592,
+              "mean_width_mm": 1.655471346597052,
+              "slenderness": 10.477719835662349,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              419.28475266535514,
+              1411.72128812882
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 17.42528609144047,
+              "mean_width_mm": 1.6570776985330955,
+              "slenderness": 10.515672322948982,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              496.3893703670494,
+              1454.1469985339847
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 12.990822685933571,
+              "mean_width_mm": 1.6415965034574733,
+              "slenderness": 7.913529700247748,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              557.7881276828587,
+              1303.04102402319
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.357654543163145,
+              "mean_width_mm": 1.7517252262674334,
+              "slenderness": 8.76715954812568,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              572.311252702299,
+              1172.4202114880645
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 17.022663944330898,
+              "mean_width_mm": 1.6362282974269613,
+              "slenderness": 10.403599528928671,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              601.6205285719775,
+              1338.3476680216424
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 20.262440883537018,
+              "mean_width_mm": 1.6578806778544801,
+              "slenderness": 12.22189338122894,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              663.6341648418024,
+              1392.975130418394
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 14.08642971475448,
+              "mean_width_mm": 1.568761310215102,
+              "slenderness": 8.979332689447197,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              737.9187332053597,
+              1398.4676265181004
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 6.638819884774823,
+              "mean_width_mm": 1.6453504733046111,
+              "slenderness": 4.034897119177932,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              759.3729729003541,
+              1191.9213979887827
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 3.6869516587895217,
+              "mean_width_mm": 1.487657350435395,
+              "slenderness": 2.478360798412656,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              635.0351298729759,
+              1074.2264474153299
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 3.137525234664435,
+              "mean_width_mm": 1.522636751361034,
+              "slenderness": 2.060586828644394,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              592.8153601046754,
+              1043.3764564986704
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.209257883762351,
+              "mean_width_mm": 1.5666945424370142,
+              "slenderness": 9.707864214618471,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              540.3135098091165,
+              945.9407692862692
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 16.988224116244904,
+              "mean_width_mm": 1.6113593859485207,
+              "slenderness": 10.542790307604067,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              596.527562921098,
+              990.6270483670678
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 12.685224649894296,
+              "mean_width_mm": 1.6624466519494048,
+              "slenderness": 7.630455169806171,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              644.6646804728205,
+              866.9756735787378
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 17.742313692196486,
+              "mean_width_mm": 1.6175112746654612,
+              "slenderness": 10.968896458459621,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              692.4129000972891,
+              995.3809221195852
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.349271762008874,
+              "mean_width_mm": 1.6810121597081367,
+              "slenderness": 9.13097009641731,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              773.8957752920137,
+              972.2111609403945
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 5.323307284875303,
+              "mean_width_mm": 1.6668271215181902,
+              "slenderness": 3.193676906352888,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              794.9759898593052,
+              767.5058311243545
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 7.393364909168734,
+              "mean_width_mm": 1.675842861310946,
+              "slenderness": 4.411729213910423,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              712.3796441362936,
+              612.5286507363467
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 5.60256102556813,
+              "mean_width_mm": 1.6724812956907285,
+              "slenderness": 3.349849735242805,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              624.7069172486368,
+              646.4776999434644
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 14.923255470494778,
+              "mean_width_mm": 1.532733590424496,
+              "slenderness": 9.73636616547415,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              551.7343820557439,
+              571.4454395833385
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 7.813153635019967,
+              "mean_width_mm": 1.521306259148488,
+              "slenderness": 5.135819029228985,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              465.1514454603438,
+              483.3871554974728
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 7.135667616463221,
+              "mean_width_mm": 1.5112946800417826,
+              "slenderness": 4.721559409092833,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              403.31923736883397,
+              657.8072788519714
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.43764440220621,
+              "mean_width_mm": 1.6404391768158357,
+              "slenderness": 9.410677713861574,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              439.6908547737167,
+              793.4182079083249
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 14.923280995058214,
+              "mean_width_mm": 1.5542341246704852,
+              "slenderness": 9.60169433818223,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              401.9838754743988,
+              784.4564826256005
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 4.214554983291517,
+              "mean_width_mm": 1.622135190196452,
+              "slenderness": 2.598152736444306,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              292.73822970709466,
+              823.8413658035383
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 12.17389361922611,
+              "mean_width_mm": 1.6620216367701266,
+              "slenderness": 7.32475038224179,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              279.5948511947261,
+              979.4996937617404
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 18.706576640284183,
+              "mean_width_mm": 1.690093104773631,
+              "slenderness": 11.06837048648259,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              321.8883108447584,
+              1065.0699789047649
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 13.907113632506338,
+              "mean_width_mm": 1.6924189122040212,
+              "slenderness": 8.217299825842312,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              390.1720898778095,
+              987.0942958564272
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 3.5920122735710756,
+              "mean_width_mm": 0.66058396841714,
+              "slenderness": 5.437631618850947,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              397.9700735630299,
+              862.2455400648698
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 9.261794455395767,
+              "mean_width_mm": 1.0652329088317307,
+              "slenderness": 8.694619156625027,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              614.1935458497461,
+              291.80808931419847
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.805979441918836,
+              "mean_width_mm": 1.6510098266915845,
+              "slenderness": 9.573522329417036,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              440.54378509987095,
+              286.43845753600044
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 17.233245349482345,
+              "mean_width_mm": 1.6905456219758497,
+              "slenderness": 10.193895465146182,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              531.9133676443114,
+              329.4971020235871
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 4.0456194960699285,
+              "mean_width_mm": 1.6454566920311535,
+              "slenderness": 2.4586605746979653,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              464.41480699118347,
+              300.1716946063368
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 6.817047731048931,
+              "mean_width_mm": 1.3837725863269619,
+              "slenderness": 4.926422013565008,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              132.52487355179687,
+              497.0505268280094
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 16.496920199140778,
+              "mean_width_mm": 1.7167975104499125,
+              "slenderness": 9.609124022330107,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              152.51475247820633,
+              628.3753218083193
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 20.886875124935294,
+              "mean_width_mm": 1.6942953715248135,
+              "slenderness": 12.327764967059878,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              203.987338866884,
+              611.2644117444439
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 10.673638138590025,
+              "mean_width_mm": 1.6062472031190076,
+              "slenderness": 6.645078116160437,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              253.77023661969423,
+              562.2592587134177
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 4.633795399709541,
+              "mean_width_mm": 1.6742709472732027,
+              "slenderness": 2.767649649094348,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              255.6595484327753,
+              394.2120068721229
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 10.86224321014994,
+              "mean_width_mm": 1.5649617325675171,
+              "slenderness": 6.940900204843386,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              178.20918939687715,
+              277.6148667679265
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 13.691211420467877,
+              "mean_width_mm": 1.736691206691268,
+              "slenderness": 7.88350362327928,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              198.72206378211172,
+              336.27324603969583
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.756896609621792,
+              "mean_width_mm": 1.6065044706772451,
+              "slenderness": 9.808187214679362,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              274.1087513485104,
+              335.88282544097353
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 6.126333498435009,
+              "mean_width_mm": 1.5850873034607154,
+              "slenderness": 3.8649817489922524,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              319.00680238705684,
+              192.65536269297104
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 3.744034768931135,
+              "mean_width_mm": 1.5666686000668901,
+              "slenderness": 2.3898064777523977,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              247.26971756169098,
+              702.7181185222659
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.519701927393244,
+              "mean_width_mm": 1.7327480467105576,
+              "slenderness": 8.956698555716619,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              167.96519483309157,
+              655.1369519885375
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 8.373876628183249,
+              "mean_width_mm": 1.5063586637308204,
+              "slenderness": 5.559019129908641,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              130.43628811200014,
+              735.8911016452738
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 17.148064042669496,
+              "mean_width_mm": 1.691380590765487,
+              "slenderness": 10.138501137055501,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              106.0988863130719,
+              1058.6546159702916
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 18.65717702829002,
+              "mean_width_mm": 1.6763991703763947,
+              "slenderness": 11.129316548218645,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              191.28740251013895,
+              1073.7723195487335
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 7.911481099346024,
+              "mean_width_mm": 1.633583299227983,
+              "slenderness": 4.8430227605074805,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              210.91112414652878,
+              915.3230045054172
+            ]
+          },
+          {
+            "code": "OPEN_AREA",
+            "severity": "warning",
+            "message": "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. Le repère indique la zone la plus ouverte.",
+            "evidence": {
+              "open_area_percent": 58.35196978902013,
+              "threshold_percent": 50.0,
+              "rule_source": "default",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              772.4330357142858,
+              1054.8603351955308
+            ]
+          },
+          {
+            "code": "WIND_YIELD",
+            "severity": "warning",
+            "message": "Sous le vent de calcul (vent × coefficient de pression × γ, valeurs provisoires sauf déclaration du site), deux poteaux (bords verticaux), la flexion dépasse la limite élastique : le panneau resterait déformé. Réduire l'ajour de cette bande, épaissir ou ajouter des appuis.",
+            "evidence": {
+              "max_stress_MPa": 478.1662080328536,
+              "yield_MPa": 355.0,
+              "deflection_mm": 73.38413933372892,
+              "wind_pressure_kN_m2": 0.6,
+              "cp_net": 1.3,
+              "load_factor": 1.5,
+              "pressure_coefficient": 0.8329606042195974,
+              "pressure_coefficient_rule": "porous_lattice",
+              "solidity": 0.4164803021097987,
+              "design_pressure_kN_m2": 0.7496645437976376,
+              "supports": "two_posts",
+              "rule_source": "default",
+              "rule_status": "provisional",
+              "yield_source": "provisional_default"
+            },
+            "position_mm": [
+              406.25,
+              900.0
+            ]
+          },
+          {
+            "code": "CANTILEVER",
+            "severity": "warning",
+            "message": "Partie tenue d'un seul côté : une poussée de la main en bout la plierait. Élargir sa base, la raccourcir ou la relier au reste de la pièce.",
+            "evidence": {
+              "length_mm": 363.8902754350167,
+              "root_width_mm": 18.058502157588144,
+              "stress_MPa": 671.6878145254714,
+              "force_N": 50.0,
+              "yield_MPa": 355.0,
+              "rule_source": "default",
+              "rule_status": "provisional",
+              "yield_source": "provisional_default"
+            },
+            "position_mm": [
+              178.30575234073413,
+              454.40029355279023
+            ]
+          }
+        ],
+        "metal_components": 1,
+        "holes": 16,
+        "open_percent": 58.35196978902013,
+        "mass_kg": 15.889140005790932,
+        "cut_length_m": 41.89267906155604,
+        "local_cut_density_m_per_m2": 56.701987505147436,
+        "density_limit_m_per_m2": 60.0
+      },
+      "linear": {
+        "grossier": {
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "timings": {
+            "mesh_seconds": 11.531581246999849,
+            "prepare_seconds": 6.410477163000905,
+            "solver_seconds": 18.980936461000965,
+            "extraction_seconds": 8.927092384999924,
+            "total_seconds": 46.13177546099905
+          },
+          "mesh": {
+            "mesh_area_mm2": 674698.089417874,
+            "geometry_area_mm2": 674698.089417873,
+            "relative_area_error": 1.5528988637664555e-15,
+            "area_outside_metal_mm2": 7.550745660771052e-11,
+            "centroids_outside_metal": 0,
+            "minimum_angle_deg": 5.321972361310247,
+            "degenerate_or_inverted": 0,
+            "triangle_defects": {
+              "schema_version": 1,
+              "coordinates": "mechanical_y_up",
+              "count": 0,
+              "limit": 100,
+              "truncated": false,
+              "items": []
+            },
+            "shape_quality_percentiles": {
+              "min": 0.15579201385360544,
+              "p05": 0.7648127162783898,
+              "median": 0.9617039762626389
+            },
+            "passed_basic_checks": true,
+            "nodes": 18662,
+            "triangles": 29502,
+            "seconds": 5.514822290000666,
+            "gmsh_version": "4.15.2",
+            "target_size_mm": 16.0,
+            "short_edge_refinement": true,
+            "algorithm": 6,
+            "local_size_mm": 8.0,
+            "size_source_policy": "background_field",
+            "contour_order": {
+              "policy": "source",
+              "stage": "svg_y_down_before_single_y_flip",
+              "input_wkb_sha256": "9733cb8e89f24678de7065fdea914b18e1427b6c74de5685292358b58ec3978c",
+              "ordered_wkb_sha256": "9733cb8e89f24678de7065fdea914b18e1427b6c74de5685292358b58ec3978c",
+              "shapely_version": "2.1.2",
+              "geos_version": "3.13.1",
+              "geometry_unchanged": true
+            },
+            "size_source_options": {
+              "Mesh.MeshSizeExtendFromBoundary": 0.0,
+              "Mesh.MeshSizeFromPoints": 0.0,
+              "Mesh.MeshSizeFromCurvature": 0.0
+            },
+            "timings": {
+              "geometry_seconds": 0.043438066999442526,
+              "generation_seconds": 4.5243670500003645,
+              "checks_seconds": 0.821237915999518,
+              "serialization_seconds": 0.09209639300024719
+            },
+            "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+          },
+          "dxf_roundtrip": {
+            "passed": true,
+            "symmetric_difference_mm2": 0.0,
+            "boundary_deviation_mm": 1.1457157353758233e-13,
+            "tolerance_mm": 0.01,
+            "topology_before": [
+              1,
+              16
+            ],
+            "topology_after": [
+              1,
+              16
+            ]
+          },
+          "results": {
+            "solver_version": "2.20",
+            "units": "mm,N,MPa,s",
+            "coordinates": "X right, Y up, Z normal",
+            "max_displacement_mm": 439.7124,
+            "min_uz_mm": -439.7124,
+            "max_uz_mm": 0.129392,
+            "normal_displacement_thickness_ratio": 146.5708,
+            "mass_kg": 15.88914000579091,
+            "applied_force_N": [
+              0.0,
+              0.0,
+              -155.81923483779107
+            ],
+            "applied_moment_Nmm": [
+              -146776.31117287348,
+              62496.33537311244,
+              0.0
+            ],
+            "reaction_force_N": [
+              4.128603401629465e-06,
+              5.737411298221036e-06,
+              155.81970970896023
+            ],
+            "reaction_moment_Nmm": [
+              146776.3413038686,
+              -62496.40139297642,
+              -0.0015823676080832544
+            ],
+            "balance": {
+              "force_residual_N": [
+                4.128603401629465e-06,
+                5.737411298221036e-06,
+                0.00047487116916045125
+              ],
+              "moment_residual_Nmm": [
+                0.030130995117360726,
+                -0.06601986398163717,
+                -0.0015823676080832544
+              ],
+              "force_scale_N": 155.8192348377894,
+              "moment_scale_Nmm": 313580.16116937046,
+              "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+              "relative_force_error": 3.0479149375165626e-06,
+              "relative_moment_error": 2.314811610122009e-07,
+              "tolerance": 0.01,
+              "passed": true
+            },
+            "max_von_mises_MPa": 300.58879959776095,
+            "stress_method": "S6 développé en C3D15 : neuf points de Gauss par élément, repère global, aucune extrapolation aux faces",
+            "warnings": [
+              "Modèle élastique linéaire expérimental ; cadre, fixations, vent réglementaire et résistance non qualifiés.",
+              "Les maxima de contraintes dépendent de l’extraction et des singularités ; aucune conclusion de résistance.",
+              "Déplacement normal supérieur à 0,2 épaisseur : hypothèse de petits déplacements à examiner ; seuil indicatif non normatif."
+            ],
+            "numerical_status": "satisfactory",
+            "numerical_scope": "completeness_finiteness_global_balance_only; convergence requires a study",
+            "prescribed_displacements_checked": true,
+            "model_assessment": {
+              "schema_version": 1,
+              "status": "review_required",
+              "yield": {
+                "status": "missing_data",
+                "strength_MPa": null,
+                "stress_MPa": 300.58879959776095,
+                "ratio": null,
+                "source": null,
+                "thickness_range_mm": null,
+                "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+              },
+              "geometric": {
+                "status": "review_required",
+                "max_normal_mm": 439.7124,
+                "deflection_over_thickness": 146.5708,
+                "indicative_threshold": 0.2,
+                "normative": false
+              },
+              "fatigue": {
+                "status": "not_assessed",
+                "application": "unspecified",
+                "cycles": null,
+                "life_cycles": null
+              },
+              "permanent_set": {
+                "status": "not_computed",
+                "residual_displacement_mm": null
+              },
+              "buckling": {
+                "status": "not_assessed"
+              },
+              "qualification_status": "not_evaluated",
+              "messages": [
+                "Limite élastique absente : le risque de plastification ne peut pas être examiné.",
+                "Flèche normale supérieure à 0,2 épaisseur : examiner la non-linéarité géométrique. Ce seuil indicatif ne prouve pas une plastification."
+              ],
+              "limitations": [
+                "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+                "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+                "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+                "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+              ]
+            },
+            "free_dof_load_relative_error": 2.9251695643716175e-07,
+            "reaction_method": "Somme des forces FRD des nœuds développés aux appuis, couples r×F, retrait des charges appliquées aux appuis"
+          },
+          "solver_execution": {
+            "schema_version": 1,
+            "solver": "calculix",
+            "image": "oxypanel-calculix:2.20",
+            "execution_status": "completed",
+            "completed_without_solver_error": true,
+            "container_return_code": 0,
+            "numerical_status": "not_evaluated",
+            "qualification_status": "not_evaluated",
+            "resources": {
+              "cpus": 2.0,
+              "memory_mb": 5000,
+              "timeout_seconds": 360.0
+            },
+            "execution_environment": {
+              "OMP_NUM_THREADS": "1",
+              "OPENBLAS_NUM_THREADS": "1",
+              "CCX_NPROC_STIFFNESS": "1",
+              "CCX_NPROC_EQUATION_SOLVER": "1",
+              "CCX_NPROC_RESULTS": "1"
+            },
+            "solver_threads_requested": 1,
+            "status": "experimental_run_not_engineering_validation",
+            "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+            "input_sha256": {
+              "panel.inp": "685923b5b3d2f335d365b9509378bbfc965bfb1cec0e4c0bd4c4cdd3e2c93a59"
+            },
+            "diagnostic": null,
+            "warnings": [],
+            "wall_seconds_including_container": 18.980936461000965
+          },
+          "engine_sha256": "93370519b540689e54970366ca45f15d177934de41edc91d5251253573f7fe05",
+          "case": {
+            "name": "Bambou europe — grossier",
+            "source": "bambou.svg",
+            "width_mm": 900,
+            "height_mm": 1800,
+            "thickness_mm": 3,
+            "support": "simply_supported_perimeter",
+            "loads": {
+              "pressure_MPa": 0,
+              "gravity_m_s2": [
+                0.0,
+                0.0,
+                -9.80665
+              ],
+              "application": "unspecified",
+              "cycles": null
+            },
+            "material": {
+              "name": "Acier S355J2WP, hypothèse du banc",
+              "E_MPa": 210000.0,
+              "poisson": 0.3,
+              "density_kg_m3": 7850,
+              "qualification": "experimental",
+              "yield_strength_MPa": null,
+              "yield_strength_source": null,
+              "yield_thickness_min_mm": null,
+              "yield_thickness_max_mm": null
+            },
+            "mesh": {
+              "size_mm": 16.0,
+              "local_size_mm": 8.0,
+              "refine_distance_mm": 20.0,
+              "algorithm": 6,
+              "max_triangles": 200000,
+              "timeout_seconds": 120.0,
+              "levels": 3,
+              "max_levels": 4,
+              "size_source_policy": "background_field"
+            },
+            "resources": {
+              "cpus": 2.0,
+              "memory_mb": 5000,
+              "timeout_seconds": 360.0
+            },
+            "schema_version": 1,
+            "units": "mm,N,MPa,s",
+            "source_coordinates": "svg_y_down",
+            "source_sha256": "fa4e5f5fe123247724b1d321e70bcccdae73485f631102667e7b9c72a11c8813",
+            "provenance": "Projet local ; charges expérimentales saisies explicitement"
+          }
+        },
+        "fin": {
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "timings": {
+            "mesh_seconds": 14.362745460000951,
+            "prepare_seconds": 10.566610656000194,
+            "solver_seconds": 30.315336675999788,
+            "extraction_seconds": 13.79178951799986,
+            "total_seconds": 69.22535346199948
+          },
+          "mesh": {
+            "mesh_area_mm2": 674698.089417874,
+            "geometry_area_mm2": 674698.089417873,
+            "relative_area_error": 1.5528988637664555e-15,
+            "area_outside_metal_mm2": 7.779131852599662e-11,
+            "centroids_outside_metal": 0,
+            "minimum_angle_deg": 5.814974282326206,
+            "degenerate_or_inverted": 0,
+            "triangle_defects": {
+              "schema_version": 1,
+              "coordinates": "mechanical_y_up",
+              "count": 0,
+              "limit": 100,
+              "truncated": false,
+              "items": []
+            },
+            "shape_quality_percentiles": {
+              "min": 0.1726687882340065,
+              "p05": 0.8246546237694036,
+              "median": 0.9762108496585202
+            },
+            "passed_basic_checks": true,
+            "nodes": 28743,
+            "triangles": 47244,
+            "seconds": 6.444425044999662,
+            "gmsh_version": "4.15.2",
+            "target_size_mm": 10.0,
+            "short_edge_refinement": true,
+            "algorithm": 6,
+            "local_size_mm": 5.0,
+            "size_source_policy": "background_field",
+            "contour_order": {
+              "policy": "source",
+              "stage": "svg_y_down_before_single_y_flip",
+              "input_wkb_sha256": "9733cb8e89f24678de7065fdea914b18e1427b6c74de5685292358b58ec3978c",
+              "ordered_wkb_sha256": "9733cb8e89f24678de7065fdea914b18e1427b6c74de5685292358b58ec3978c",
+              "shapely_version": "2.1.2",
+              "geos_version": "3.13.1",
+              "geometry_unchanged": true
+            },
+            "size_source_options": {
+              "Mesh.MeshSizeExtendFromBoundary": 0.0,
+              "Mesh.MeshSizeFromPoints": 0.0,
+              "Mesh.MeshSizeFromCurvature": 0.0
+            },
+            "timings": {
+              "geometry_seconds": 0.042872406000242336,
+              "generation_seconds": 4.99460582500069,
+              "checks_seconds": 1.2060420180005167,
+              "serialization_seconds": 0.1485686590003752
+            },
+            "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+          },
+          "dxf_roundtrip": {
+            "passed": true,
+            "symmetric_difference_mm2": 0.0,
+            "boundary_deviation_mm": 1.1457157353758233e-13,
+            "tolerance_mm": 0.01,
+            "topology_before": [
+              1,
+              16
+            ],
+            "topology_after": [
+              1,
+              16
+            ]
+          },
+          "results": {
+            "solver_version": "2.20",
+            "units": "mm,N,MPa,s",
+            "coordinates": "X right, Y up, Z normal",
+            "max_displacement_mm": 440.3843,
+            "min_uz_mm": -440.3843,
+            "max_uz_mm": 0.1289758,
+            "normal_displacement_thickness_ratio": 146.79476666666667,
+            "mass_kg": 15.88914000579091,
+            "applied_force_N": [
+              0.0,
+              0.0,
+              -155.8192348377887
+            ],
+            "applied_moment_Nmm": [
+              -146776.31117287473,
+              62496.33537311234,
+              0.0
+            ],
+            "reaction_force_N": [
+              6.513281175641982e-06,
+              2.867550971676362e-06,
+              155.819329686051
+            ],
+            "reaction_moment_Nmm": [
+              146776.50932745365,
+              -62496.38756623971,
+              -0.0052790464661815585
+            ],
+            "balance": {
+              "force_residual_N": [
+                6.513281175641982e-06,
+                2.867550971676362e-06,
+                9.484826227890153e-05
+              ],
+              "moment_residual_Nmm": [
+                0.1981545789167285,
+                -0.052193127368809655,
+                -0.0052790464661815585
+              ],
+              "force_scale_N": 155.8192348377894,
+              "moment_scale_Nmm": 313580.16116937046,
+              "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+              "relative_force_error": 6.104180290848709e-07,
+              "relative_moment_error": 6.536798830471407e-07,
+              "tolerance": 0.01,
+              "passed": true
+            },
+            "max_von_mises_MPa": 300.77256179919186,
+            "stress_method": "S6 développé en C3D15 : neuf points de Gauss par élément, repère global, aucune extrapolation aux faces",
+            "warnings": [
+              "Modèle élastique linéaire expérimental ; cadre, fixations, vent réglementaire et résistance non qualifiés.",
+              "Les maxima de contraintes dépendent de l’extraction et des singularités ; aucune conclusion de résistance.",
+              "Déplacement normal supérieur à 0,2 épaisseur : hypothèse de petits déplacements à examiner ; seuil indicatif non normatif."
+            ],
+            "numerical_status": "satisfactory",
+            "numerical_scope": "completeness_finiteness_global_balance_only; convergence requires a study",
+            "prescribed_displacements_checked": true,
+            "model_assessment": {
+              "schema_version": 1,
+              "status": "review_required",
+              "yield": {
+                "status": "missing_data",
+                "strength_MPa": null,
+                "stress_MPa": 300.77256179919186,
+                "ratio": null,
+                "source": null,
+                "thickness_range_mm": null,
+                "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+              },
+              "geometric": {
+                "status": "review_required",
+                "max_normal_mm": 440.3843,
+                "deflection_over_thickness": 146.79476666666667,
+                "indicative_threshold": 0.2,
+                "normative": false
+              },
+              "fatigue": {
+                "status": "not_assessed",
+                "application": "unspecified",
+                "cycles": null,
+                "life_cycles": null
+              },
+              "permanent_set": {
+                "status": "not_computed",
+                "residual_displacement_mm": null
+              },
+              "buckling": {
+                "status": "not_assessed"
+              },
+              "qualification_status": "not_evaluated",
+              "messages": [
+                "Limite élastique absente : le risque de plastification ne peut pas être examiné.",
+                "Flèche normale supérieure à 0,2 épaisseur : examiner la non-linéarité géométrique. Ce seuil indicatif ne prouve pas une plastification."
+              ],
+              "limitations": [
+                "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+                "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+                "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+                "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+              ]
+            },
+            "free_dof_load_relative_error": 2.424125864378536e-07,
+            "reaction_method": "Somme des forces FRD des nœuds développés aux appuis, couples r×F, retrait des charges appliquées aux appuis"
+          },
+          "solver_execution": {
+            "schema_version": 1,
+            "solver": "calculix",
+            "image": "oxypanel-calculix:2.20",
+            "execution_status": "completed",
+            "completed_without_solver_error": true,
+            "container_return_code": 0,
+            "numerical_status": "not_evaluated",
+            "qualification_status": "not_evaluated",
+            "resources": {
+              "cpus": 2.0,
+              "memory_mb": 5000,
+              "timeout_seconds": 360.0
+            },
+            "execution_environment": {
+              "OMP_NUM_THREADS": "1",
+              "OPENBLAS_NUM_THREADS": "1",
+              "CCX_NPROC_STIFFNESS": "1",
+              "CCX_NPROC_EQUATION_SOLVER": "1",
+              "CCX_NPROC_RESULTS": "1"
+            },
+            "solver_threads_requested": 1,
+            "status": "experimental_run_not_engineering_validation",
+            "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+            "input_sha256": {
+              "panel.inp": "05747892a487499fd1b7802c1564583803d7e34ad5bbf4df9f66a7d23fd03610"
+            },
+            "diagnostic": null,
+            "warnings": [],
+            "wall_seconds_including_container": 30.315336675999788
+          },
+          "engine_sha256": "93370519b540689e54970366ca45f15d177934de41edc91d5251253573f7fe05",
+          "case": {
+            "name": "Bambou europe — fin",
+            "source": "bambou.svg",
+            "width_mm": 900,
+            "height_mm": 1800,
+            "thickness_mm": 3,
+            "support": "simply_supported_perimeter",
+            "loads": {
+              "pressure_MPa": 0,
+              "gravity_m_s2": [
+                0.0,
+                0.0,
+                -9.80665
+              ],
+              "application": "unspecified",
+              "cycles": null
+            },
+            "material": {
+              "name": "Acier S355J2WP, hypothèse du banc",
+              "E_MPa": 210000.0,
+              "poisson": 0.3,
+              "density_kg_m3": 7850,
+              "qualification": "experimental",
+              "yield_strength_MPa": null,
+              "yield_strength_source": null,
+              "yield_thickness_min_mm": null,
+              "yield_thickness_max_mm": null
+            },
+            "mesh": {
+              "size_mm": 10.0,
+              "local_size_mm": 5.0,
+              "refine_distance_mm": 20.0,
+              "algorithm": 6,
+              "max_triangles": 200000,
+              "timeout_seconds": 120.0,
+              "levels": 3,
+              "max_levels": 4,
+              "size_source_policy": "background_field"
+            },
+            "resources": {
+              "cpus": 2.0,
+              "memory_mb": 5000,
+              "timeout_seconds": 360.0
+            },
+            "schema_version": 1,
+            "units": "mm,N,MPa,s",
+            "source_coordinates": "svg_y_down",
+            "source_sha256": "fa4e5f5fe123247724b1d321e70bcccdae73485f631102667e7b9c72a11c8813",
+            "provenance": "Projet local ; charges expérimentales saisies explicitement"
+          }
+        }
+      },
+      "nonlinear_cycle": {
+        "source_run_sha256": "db9bd018a91496ba8b92d49910d1d6e062e486a147b636745f85697bc7a15ab2",
+        "source_mesh_sha256": "891923f98be5cc33e247c0fa0bf69c36aaeee38f638ab6517cbb22e32d97a9f3",
+        "qualification": "experimental",
+        "buckling_status": "not_applicable",
+        "factors": [],
+        "numerical_status": "not_evaluated",
+        "permanent_set": "not_computed",
+        "convergence": "single_mesh",
+        "imperfection_shape": "simply_supported_sinusoidal_bow",
+        "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "imperfection_mm": 0.4,
+        "material_law": "linear_elastic",
+        "unload_status": "timed_out",
+        "artifacts_sha256": {
+          "flambement/panel.inp": "685923b5b3d2f335d365b9509378bbfc965bfb1cec0e4c0bd4c4cdd3e2c93a59",
+          "decharge/panel.inp": "9f6322b7ab9e5467a4b407bfff4c2ced6638c2683c25d6d2d63e69c13c3dcdd2",
+          "decharge/calculix/run.json": "fc0f6eb7cdc7218a8ef89c64eb8baf2fe7d6d5019795603b486a0250a9fb21ac"
+        }
+      },
+      "nonlinear_coarse": {
+        "step": 1,
+        "solver_stability_line": [
+          "1",
+          "7",
+          "1",
+          "4",
+          "0.100000E+01",
+          "0.100000E+01",
+          "0.150000E+00"
+        ],
+        "input_sha256": "9f6322b7ab9e5467a4b407bfff4c2ced6638c2683c25d6d2d63e69c13c3dcdd2",
+        "loaded_field_sha256": "7df971d51b91e91fc802875f2e6e25db63556f021c798f6a1fb6ccdb1ac3b77d",
+        "mesh": {
+          "mesh_area_mm2": 674698.089417874,
+          "geometry_area_mm2": 674698.089417873,
+          "relative_area_error": 1.5528988637664555e-15,
+          "area_outside_metal_mm2": 7.550745660771052e-11,
+          "centroids_outside_metal": 0,
+          "minimum_angle_deg": 5.321972361310247,
+          "degenerate_or_inverted": 0,
+          "triangle_defects": {
+            "schema_version": 1,
+            "coordinates": "mechanical_y_up",
+            "count": 0,
+            "limit": 100,
+            "truncated": false,
+            "items": []
+          },
+          "shape_quality_percentiles": {
+            "min": 0.15579201385360544,
+            "p05": 0.7648127162783898,
+            "median": 0.9617039762626389
+          },
+          "passed_basic_checks": true,
+          "nodes": 18662,
+          "triangles": 29502,
+          "seconds": 5.514822290000666,
+          "gmsh_version": "4.15.2",
+          "target_size_mm": 16.0,
+          "short_edge_refinement": true,
+          "algorithm": 6,
+          "local_size_mm": 8.0,
+          "size_source_policy": "background_field",
+          "contour_order": {
+            "policy": "source",
+            "stage": "svg_y_down_before_single_y_flip",
+            "input_wkb_sha256": "9733cb8e89f24678de7065fdea914b18e1427b6c74de5685292358b58ec3978c",
+            "ordered_wkb_sha256": "9733cb8e89f24678de7065fdea914b18e1427b6c74de5685292358b58ec3978c",
+            "shapely_version": "2.1.2",
+            "geos_version": "3.13.1",
+            "geometry_unchanged": true
+          },
+          "size_source_options": {
+            "Mesh.MeshSizeExtendFromBoundary": 0.0,
+            "Mesh.MeshSizeFromPoints": 0.0,
+            "Mesh.MeshSizeFromCurvature": 0.0
+          },
+          "timings": {
+            "geometry_seconds": 0.043438066999442526,
+            "generation_seconds": 4.5243670500003645,
+            "checks_seconds": 0.821237915999518,
+            "serialization_seconds": 0.09209639300024719
+          },
+          "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+        },
+        "imperfection_mm": 0.4,
+        "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "numerical_status": "force_balance_checked",
+        "phases": {
+          "loaded": {
+            "peak_normal_mm": -397.8483,
+            "peak_normal_position_mm": [
+              462.559815,
+              1320.17625,
+              0.0
+            ],
+            "force_residual_N": [
+              -0.0004224327335954837,
+              -0.001669368098259033,
+              6.132606841147137e-05
+            ]
+          }
+        }
+      },
+      "nonlinear_wide_mesh": {
+        "execution_status": "completed",
+        "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "input_sha256": "d65c7ae3f786af7b83b5316144e124820a377a3cb297f8f1d47b449a0e61cc27",
+        "reason": null,
+        "mesh": {
+          "mesh_area_mm2": 674698.089417874,
+          "geometry_area_mm2": 674698.089417873,
+          "relative_area_error": 1.5528988637664555e-15,
+          "area_outside_metal_mm2": 6.816244214676477e-11,
+          "centroids_outside_metal": 0,
+          "minimum_angle_deg": 4.243258376082425,
+          "degenerate_or_inverted": 0,
+          "triangle_defects": {
+            "schema_version": 1,
+            "coordinates": "mechanical_y_up",
+            "count": 0,
+            "limit": 100,
+            "truncated": false,
+            "items": []
+          },
+          "shape_quality_percentiles": {
+            "min": 0.09787802081830259,
+            "p05": 0.698825226210206,
+            "median": 0.9468258425092013
+          },
+          "passed_basic_checks": true,
+          "nodes": 13808,
+          "triangles": 21447,
+          "seconds": 4.900958121999793,
+          "gmsh_version": "4.15.2",
+          "target_size_mm": 32.0,
+          "short_edge_refinement": true,
+          "algorithm": 6,
+          "local_size_mm": 16.0,
+          "size_source_policy": "background_field",
+          "contour_order": {
+            "policy": "source",
+            "stage": "svg_y_down_before_single_y_flip",
+            "input_wkb_sha256": "9733cb8e89f24678de7065fdea914b18e1427b6c74de5685292358b58ec3978c",
+            "ordered_wkb_sha256": "9733cb8e89f24678de7065fdea914b18e1427b6c74de5685292358b58ec3978c",
+            "shapely_version": "2.1.2",
+            "geos_version": "3.13.1",
+            "geometry_unchanged": true
+          },
+          "size_source_options": {
+            "Mesh.MeshSizeExtendFromBoundary": 0.0,
+            "Mesh.MeshSizeFromPoints": 0.0,
+            "Mesh.MeshSizeFromCurvature": 0.0
+          },
+          "timings": {
+            "geometry_seconds": 0.042910961999950814,
+            "generation_seconds": 4.129984528999557,
+            "checks_seconds": 0.6291562540009181,
+            "serialization_seconds": 0.07278950900035852
+          },
+          "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+        },
+        "imperfection_mm": 0.4,
+        "numerical_status": "force_balance_checked",
+        "phases": {
+          "loaded": {
+            "force_residual_N": [
+              -0.000452233370863242,
+              -0.001669267668661773,
+              5.15687727631331e-05
+            ],
+            "peak_normal_mm": -395.8017,
+            "peak_normal_position_mm": [
+              462.559815,
+              1320.17625,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "usa": {
+      "source_sha256": "4f802f9bf4997f6e382e947f96029c82a79b214fcfbfbc2949bde19135384150",
+      "cutting": {
+        "spec": {
+          "width_mm": 914.4,
+          "height_mm": 1828.8,
+          "thickness_mm": 3,
+          "bridge_mm": 3,
+          "hole_mm": 3,
+          "border_mm": 20,
+          "tolerance_mm": 0.15,
+          "process": "laser",
+          "supplier": "Oxymax (Bretagne)",
+          "material": "S355J2WP"
+        },
+        "status": "review_required",
+        "findings": {
+          "CUTOUT_TIP": 12,
+          "CUTOUT_NECK": 2,
+          "THIN_METAL": 62,
+          "OPEN_AREA": 1,
+          "WIND_YIELD": 1,
+          "CANTILEVER": 1
+        },
+        "details": [
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 14.111786300947438,
+              "mean_width_mm": 1.9083454727647877,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              653.3166529671516,
+              414.6673615936054
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 9.069989515785908,
+              "mean_width_mm": 1.6223022314551743,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              655.4821627849691,
+              1201.705312104687
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 5.5148532836264765,
+              "mean_width_mm": 1.3752325803994365,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              440.37511579180074,
+              968.469843110757
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 7.887868263673493,
+              "mean_width_mm": 1.3059478080173792,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              419.32709247108966,
+              883.7073330759004
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 5.338351006144376,
+              "mean_width_mm": 1.3816798885065658,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              399.13819865454263,
+              869.3024927008722
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 15.841040329178174,
+              "mean_width_mm": 1.4190237480387289,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              46.447890955052614,
+              148.5975152832355
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 42.918632596032715,
+              "mean_width_mm": 1.513301376721558,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              46.4837331202114,
+              817.5986004141334
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 17.112417260200317,
+              "mean_width_mm": 1.429438472815338,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              46.45182951105606,
+              1068.9248944996828
+            ]
+          },
+          {
+            "code": "CUTOUT_NECK",
+            "severity": "warning",
+            "message": "Ouverture resserrée par un col plus étroit que l'ouverture minimale.",
+            "evidence": {
+              "components_after": 2,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              137.04553820856174,
+              505.60328225158923
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 7.1249293193575625,
+              "mean_width_mm": 1.4577814658034967,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              77.58627259250267,
+              903.8685520541925
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 7.125079710979558,
+              "mean_width_mm": 1.3678091312877676,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              185.29132284825596,
+              479.61926320727616
+            ]
+          },
+          {
+            "code": "CUTOUT_NECK",
+            "severity": "warning",
+            "message": "Ouverture resserrée par un col plus étroit que l'ouverture minimale.",
+            "evidence": {
+              "components_after": 2,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              729.0421548367995,
+              92.60361032168123
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 4.800217959840118,
+              "mean_width_mm": 1.1702926146979944,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              868.0447073719689,
+              287.362968988048
+            ]
+          },
+          {
+            "code": "CUTOUT_TIP",
+            "severity": "warning",
+            "message": "Pointe d'ouverture plus fine que l'ouverture minimale : découpe incomplète possible.",
+            "evidence": {
+              "length_mm": 6.152723942805476,
+              "mean_width_mm": 1.8178438279741926,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              538.7411911218694,
+              130.22137536681566
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 4.258769755277857,
+              "mean_width_mm": 1.6975062436438768,
+              "slenderness": 2.5088389343039807,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              642.519569604201,
+              120.6152433030548
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 4.436384382629516,
+              "mean_width_mm": 1.3659859203502343,
+              "slenderness": 3.2477526426422036,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              855.4198776482212,
+              126.25574859897324
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 7.45150693512992,
+              "mean_width_mm": 1.5791368186278782,
+              "slenderness": 4.7187215491591035,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              728.311368094141,
+              94.53999533001496
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.146576551486335,
+              "mean_width_mm": 1.625904624392056,
+              "slenderness": 9.315784163631252,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              391.00538555496854,
+              670.8202922904546
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 11.864297748944784,
+              "mean_width_mm": 1.660039246830553,
+              "slenderness": 7.146998344525177,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              470.0666245620899,
+              574.5524145707118
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 6.861721656581247,
+              "mean_width_mm": 1.648020988918211,
+              "slenderness": 4.1636130259999895,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              548.6043679195488,
+              419.72812631946647
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.582803920295705,
+              "mean_width_mm": 1.6863265936906768,
+              "slenderness": 9.240679699056006,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              577.31723591046,
+              569.4937767442657
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 16.799944190696984,
+              "mean_width_mm": 1.5950049077050272,
+              "slenderness": 10.532847961495982,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              654.2054773830216,
+              625.8183559447725
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 4.302670008355035,
+              "mean_width_mm": 1.0349508149160644,
+              "slenderness": 4.15736665582894,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              655.0829117189414,
+              417.35016260037423
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 17.715692868208826,
+              "mean_width_mm": 1.7574532126718105,
+              "slenderness": 10.080321194597333,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              689.2348633963594,
+              487.73176276295396
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 18.682034913913622,
+              "mean_width_mm": 1.5618230029826454,
+              "slenderness": 11.96168508098303,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              749.4028249404453,
+              595.1288131422684
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 7.354942936710819,
+              "mean_width_mm": 1.5870884971070363,
+              "slenderness": 4.634236181610222,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              762.0824505443104,
+              339.56136536606823
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 14.216733809254825,
+              "mean_width_mm": 1.5200821763407473,
+              "slenderness": 9.352608714535673,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              710.5862472049316,
+              255.40509976807436
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 20.012491789768866,
+              "mean_width_mm": 1.5913290793203165,
+              "slenderness": 12.575960591580806,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              790.165676366169,
+              444.9599376227352
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 19.04367583509775,
+              "mean_width_mm": 1.7229912969973518,
+              "slenderness": 11.052682545921774,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              854.5386445032666,
+              487.9251232448604
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 17.353917666321934,
+              "mean_width_mm": 1.6652299183404347,
+              "slenderness": 10.421334300561222,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              425.9933059226279,
+              1434.30884804882
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 17.35526938248042,
+              "mean_width_mm": 1.660784940213023,
+              "slenderness": 10.450040196206452,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              504.32430547838453,
+              1477.5826304534203
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 12.931506760081813,
+              "mean_width_mm": 1.64553602508019,
+              "slenderness": 7.858537621169149,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              566.7593281807265,
+              1324.008229539943
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.3276309863259,
+              "mean_width_mm": 1.760078641955679,
+              "slenderness": 8.708492121292311,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              581.5079372207222,
+              1191.3094176795153
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 16.950807115695497,
+              "mean_width_mm": 1.6381845874117333,
+              "slenderness": 10.347312046487447,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              611.2389417661467,
+              1359.9304578693373
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 20.18353625111356,
+              "mean_width_mm": 1.6607373346855046,
+              "slenderness": 12.153358529111248,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              674.2662084084984,
+              1415.4603889589594
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 14.04429367268467,
+              "mean_width_mm": 1.571730593795952,
+              "slenderness": 8.935560412275052,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              749.7595288698299,
+              1420.9668207816098
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 6.588850962594273,
+              "mean_width_mm": 1.6504606611321846,
+              "slenderness": 3.9921284510195147,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              771.5734945330103,
+              1211.0378010402264
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 3.6445191750563923,
+              "mean_width_mm": 1.486693718876253,
+              "slenderness": 2.4514256896243394,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              645.2366868289178,
+              1091.4037747570992
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 3.091111196577791,
+              "mean_width_mm": 1.5213131040114376,
+              "slenderness": 2.031870486375927,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              602.3436650049464,
+              1060.0721385440156
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.145193459033177,
+              "mean_width_mm": 1.5669840255617709,
+              "slenderness": 9.66518688893689,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              548.9374907206745,
+              961.2238730740372
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 16.92714034677396,
+              "mean_width_mm": 1.6132081170564885,
+              "slenderness": 10.492843525768867,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              606.0717183127076,
+              1006.6411013075933
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 12.575062772015519,
+              "mean_width_mm": 1.6616555970126723,
+              "slenderness": 7.567791300810463,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              654.9793659872184,
+              880.8474437787377
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 17.68031939703386,
+              "mean_width_mm": 1.61964372414857,
+              "slenderness": 10.916178128204226,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              703.4999062177786,
+              1011.4771019132841
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.31300569152594,
+              "mean_width_mm": 1.6886283698656515,
+              "slenderness": 9.068310094034636,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              786.3213622138475,
+              987.8944707712737
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 5.2723641393401035,
+              "mean_width_mm": 1.6724315368604417,
+              "slenderness": 3.1525141825761107,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              807.818886491573,
+              779.7799563904724
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 7.337534378994766,
+              "mean_width_mm": 1.6812314781428803,
+              "slenderness": 4.364380797283158,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              723.8357765890717,
+              622.2796957247572
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 5.548183624942197,
+              "mean_width_mm": 1.6775735865977224,
+              "slenderness": 3.3072669176882057,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              634.7481575957659,
+              656.7792565489331
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 14.890061831492833,
+              "mean_width_mm": 1.5349634713680624,
+              "slenderness": 9.70059686060269,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              560.5742128551435,
+              580.4574775725378
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 7.778677004318499,
+              "mean_width_mm": 1.524587041604889,
+              "slenderness": 5.1021534304332725,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              472.548543118373,
+              491.06642333029777
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 7.104577198752938,
+              "mean_width_mm": 1.5148057402058566,
+              "slenderness": 4.690091283775734,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              409.72758032818143,
+              668.3783414354139
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.315185627599487,
+              "mean_width_mm": 1.6389082604351446,
+              "slenderness": 9.344748572768294,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              446.6842725145275,
+              806.2861868189634
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 14.938793603404951,
+              "mean_width_mm": 1.561990683495397,
+              "slenderness": 9.56394539433178,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              408.41558528013536,
+              797.0076788656006
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 4.169807149960565,
+              "mean_width_mm": 1.6271432159310963,
+              "slenderness": 2.5626552777497746,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              297.348307414024,
+              837.0633296997819
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 12.107351243608479,
+              "mean_width_mm": 1.6661182572256794,
+              "slenderness": 7.2668018558111935,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              284.01991989484713,
+              995.2856529026981
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 18.611423867864453,
+              "mean_width_mm": 1.6934405916072586,
+              "slenderness": 10.99030220493309,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              327.00881424000187,
+              1082.3003708943356
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 13.835003754479636,
+              "mean_width_mm": 1.69732383885415,
+              "slenderness": 8.151069016870427,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              396.42016759488513,
+              1003.0292344193948
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 3.6442479846058755,
+              "mean_width_mm": 0.6699138325310331,
+              "slenderness": 5.439875708846569,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              404.33759473974067,
+              876.0414687048699
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 9.397731923344688,
+              "mean_width_mm": 1.0815310660768815,
+              "slenderness": 8.689285234712473,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              624.0206666197482,
+              296.4770689941985
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.734316917337894,
+              "mean_width_mm": 1.6543164821417933,
+              "slenderness": 9.511068218922144,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              447.55922471104884,
+              291.17454797496276
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 17.120678847422674,
+              "mean_width_mm": 1.6917455473090506,
+              "slenderness": 10.120126442570173,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              540.4239814682511,
+              334.7691115835871
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 3.9903580182012797,
+              "mean_width_mm": 1.6481559480072245,
+              "slenderness": 2.4211046430563794,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              471.9216631269851,
+              304.91810750628713
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 6.800480145843682,
+              "mean_width_mm": 1.3848130409567274,
+              "slenderness": 4.91075686371745,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              134.67585815464386,
+              505.0523507222325
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 16.411466046650396,
+              "mean_width_mm": 1.721804986458958,
+              "slenderness": 9.531547518863915,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              154.96238681727885,
+              638.5979725681067
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 20.848046078121484,
+              "mean_width_mm": 1.7003743582500281,
+              "slenderness": 12.26085654430689,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              207.28122770812317,
+              621.2275771137355
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 10.624234824232046,
+              "mean_width_mm": 1.6097316133275932,
+              "slenderness": 6.600003836832102,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              257.8725822920435,
+              571.3507857042348
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 4.6215305079506175,
+              "mean_width_mm": 1.6800178981950702,
+              "slenderness": 2.7508817096030738,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              259.8044070155667,
+              400.54279748214515
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 10.822305437274379,
+              "mean_width_mm": 1.568449251846387,
+              "slenderness": 6.900003570108693,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              181.1081146071904,
+              281.9684481542054
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 13.608089073479158,
+              "mean_width_mm": 1.7423103597080254,
+              "slenderness": 7.810370292328164,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              201.9024896162581,
+              341.7983320725456
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.66597211285347,
+              "mean_width_mm": 1.6056886045475858,
+              "slenderness": 9.756544368867505,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              278.49449625155705,
+              341.25698824097356
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 6.086718798854093,
+              "mean_width_mm": 1.590043240835268,
+              "slenderness": 3.8280209258061872,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              324.14989731265416,
+              195.7848135783526
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 3.691798973040811,
+              "mean_width_mm": 1.565969660940816,
+              "slenderness": 2.357516282162722,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              251.32690765821735,
+              713.8709752644322
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 15.424734821181127,
+              "mean_width_mm": 1.737479753673023,
+              "slenderness": 8.877648668177756,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              170.6926065519233,
+              665.4590809053741
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 8.343877012773698,
+              "mean_width_mm": 1.5095633053137942,
+              "slenderness": 5.527344884048602,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              132.56485177607766,
+              747.6017510003561
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 17.054801979424877,
+              "mean_width_mm": 1.6946320790570901,
+              "slenderness": 10.064014596557346,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              107.77454123311415,
+              1075.7700489136896
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 18.564200141705935,
+              "mean_width_mm": 1.678450359427611,
+              "slenderness": 11.06032122870571,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              194.35977323186114,
+              1091.1455399768429
+            ]
+          },
+          {
+            "code": "THIN_METAL",
+            "severity": "warning",
+            "message": "Zone de métal plus fine que le pont minimal (languette, pointe ou porte-à-faux) : risque de pliage.",
+            "evidence": {
+              "length_mm": 7.861718670432625,
+              "mean_width_mm": 1.6383381815867488,
+              "slenderness": 4.7985933299915295,
+              "threshold_mm": 3.0,
+              "rule_source": "cutting_brief",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              214.33202930308124,
+              930.0346795893894
+            ]
+          },
+          {
+            "code": "OPEN_AREA",
+            "severity": "warning",
+            "message": "Panneau ajouré à plus de la moitié : la tôle risque nettement plus de se voiler à la découpe. Le repère indique la zone la plus ouverte.",
+            "evidence": {
+              "open_area_percent": 58.35196978902022,
+              "threshold_percent": 50.0,
+              "rule_source": "default",
+              "rule_status": "provisional"
+            },
+            "position_mm": [
+              778.66875,
+              1069.6947486033519
+            ]
+          },
+          {
+            "code": "WIND_YIELD",
+            "severity": "warning",
+            "message": "Sous le vent de calcul (vent × coefficient de pression × γ, valeurs provisoires sauf déclaration du site), deux poteaux (bords verticaux), la flexion dépasse la limite élastique : le panneau resterait déformé. Réduire l'ajour de cette bande, épaissir ou ajouter des appuis.",
+            "evidence": {
+              "max_stress_MPa": 491.3040664221426,
+              "yield_MPa": 355.0,
+              "deflection_mm": 78.07667307992259,
+              "wind_pressure_kN_m2": 0.6,
+              "cp_net": 1.3,
+              "load_factor": 1.5,
+              "pressure_coefficient": 0.8329606042195957,
+              "pressure_coefficient_rule": "porous_lattice",
+              "solidity": 0.41648030210979786,
+              "design_pressure_kN_m2": 0.7496645437976361,
+              "supports": "two_posts",
+              "rule_source": "default",
+              "rule_status": "provisional",
+              "yield_source": "provisional_default"
+            },
+            "position_mm": [
+              412.75,
+              914.4
+            ]
+          },
+          {
+            "code": "CANTILEVER",
+            "severity": "warning",
+            "message": "Partie tenue d'un seul côté : une poussée de la main en bout la plierait. Élargir sa base, la raccourcir ou la relier au reste de la pièce.",
+            "evidence": {
+              "length_mm": 369.71251984197687,
+              "root_width_mm": 18.341856925996588,
+              "stress_MPa": 671.8922032333774,
+              "force_N": 50.0,
+              "yield_MPa": 355.0,
+              "rule_source": "default",
+              "rule_status": "provisional",
+              "yield_source": "provisional_default"
+            },
+            "position_mm": [
+              181.17668380151008,
+              461.70379320202574
+            ]
+          }
+        ],
+        "metal_components": 1,
+        "holes": 16,
+        "open_percent": 58.35196978902022,
+        "mass_kg": 16.40166010581769,
+        "cut_length_m": 42.56296192654096,
+        "local_cut_density_m_per_m2": 56.57920464143826,
+        "density_limit_m_per_m2": 60.0
+      },
+      "linear": {
+        "grossier": {
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "timings": {
+            "mesh_seconds": 11.512023203000354,
+            "prepare_seconds": 7.4945008249997045,
+            "solver_seconds": 19.50934072900054,
+            "extraction_seconds": 8.798076274000778,
+            "total_seconds": 47.595137224998325
+          },
+          "mesh": {
+            "mesh_area_mm2": 696461.1509901371,
+            "geometry_area_mm2": 696461.1509901338,
+            "relative_area_error": 4.847426634179823e-15,
+            "area_outside_metal_mm2": 7.949523406111687e-11,
+            "centroids_outside_metal": 0,
+            "minimum_angle_deg": 5.3219723612889185,
+            "degenerate_or_inverted": 0,
+            "triangle_defects": {
+              "schema_version": 1,
+              "coordinates": "mechanical_y_up",
+              "count": 0,
+              "limit": 100,
+              "truncated": false,
+              "items": []
+            },
+            "shape_quality_percentiles": {
+              "min": 0.15579201385301567,
+              "p05": 0.7645336477909477,
+              "median": 0.9616764445837733
+            },
+            "passed_basic_checks": true,
+            "nodes": 18656,
+            "triangles": 29490,
+            "seconds": 5.519533607000994,
+            "gmsh_version": "4.15.2",
+            "target_size_mm": 16.256,
+            "short_edge_refinement": true,
+            "algorithm": 6,
+            "local_size_mm": 8.128,
+            "size_source_policy": "background_field",
+            "contour_order": {
+              "policy": "source",
+              "stage": "svg_y_down_before_single_y_flip",
+              "input_wkb_sha256": "29dabf05b690c75d6e2d94429282f398eaaefe956e6892819d224952f7daa377",
+              "ordered_wkb_sha256": "29dabf05b690c75d6e2d94429282f398eaaefe956e6892819d224952f7daa377",
+              "shapely_version": "2.1.2",
+              "geos_version": "3.13.1",
+              "geometry_unchanged": true
+            },
+            "size_source_options": {
+              "Mesh.MeshSizeExtendFromBoundary": 0.0,
+              "Mesh.MeshSizeFromPoints": 0.0,
+              "Mesh.MeshSizeFromCurvature": 0.0
+            },
+            "timings": {
+              "geometry_seconds": 0.046354907000932144,
+              "generation_seconds": 4.517869943998448,
+              "checks_seconds": 0.8295577720000438,
+              "serialization_seconds": 0.09302406899951166
+            },
+            "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+          },
+          "dxf_roundtrip": {
+            "passed": true,
+            "symmetric_difference_mm2": 0.0,
+            "boundary_deviation_mm": 1.1368683772161603e-13,
+            "tolerance_mm": 0.01,
+            "topology_before": [
+              1,
+              16
+            ],
+            "topology_after": [
+              1,
+              16
+            ]
+          },
+          "results": {
+            "solver_version": "2.20",
+            "units": "mm,N,MPa,s",
+            "coordinates": "X right, Y up, Z normal",
+            "max_displacement_mm": 468.4868,
+            "min_uz_mm": -468.4868,
+            "max_uz_mm": 0.1371465,
+            "normal_displacement_thickness_ratio": 156.16226666666668,
+            "mass_kg": 16.40166010581765,
+            "applied_force_N": [
+              0.0,
+              0.0,
+              -160.8453400767167
+            ],
+            "applied_moment_Nmm": [
+              -153934.8995119253,
+              65544.41264157814,
+              0.0
+            ],
+            "reaction_force_N": [
+              9.075738607835295e-07,
+              7.3216106162140155e-06,
+              160.84561931141732
+            ],
+            "reaction_moment_Nmm": [
+              153934.75500596134,
+              -65544.46518439778,
+              0.003265597107250187
+            ],
+            "balance": {
+              "force_residual_N": [
+                9.075738607835295e-07,
+                7.3216106162140155e-06,
+                0.0002792347006277396
+              ],
+              "moment_residual_Nmm": [
+                -0.14450596395181492,
+                -0.052542819641530514,
+                0.003265597107250187
+              ],
+              "force_scale_N": 160.84534007671664,
+              "moment_scale_Nmm": 328874.12289361743,
+              "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+              "relative_force_error": 1.7366505347313036e-06,
+              "relative_moment_error": 4.676457086491919e-07,
+              "tolerance": 0.01,
+              "passed": true
+            },
+            "max_von_mises_MPa": 309.14256844884727,
+            "stress_method": "S6 développé en C3D15 : neuf points de Gauss par élément, repère global, aucune extrapolation aux faces",
+            "warnings": [
+              "Modèle élastique linéaire expérimental ; cadre, fixations, vent réglementaire et résistance non qualifiés.",
+              "Les maxima de contraintes dépendent de l’extraction et des singularités ; aucune conclusion de résistance.",
+              "Déplacement normal supérieur à 0,2 épaisseur : hypothèse de petits déplacements à examiner ; seuil indicatif non normatif."
+            ],
+            "numerical_status": "satisfactory",
+            "numerical_scope": "completeness_finiteness_global_balance_only; convergence requires a study",
+            "prescribed_displacements_checked": true,
+            "model_assessment": {
+              "schema_version": 1,
+              "status": "review_required",
+              "yield": {
+                "status": "missing_data",
+                "strength_MPa": null,
+                "stress_MPa": 309.14256844884727,
+                "ratio": null,
+                "source": null,
+                "thickness_range_mm": null,
+                "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+              },
+              "geometric": {
+                "status": "review_required",
+                "max_normal_mm": 468.4868,
+                "deflection_over_thickness": 156.16226666666668,
+                "indicative_threshold": 0.2,
+                "normative": false
+              },
+              "fatigue": {
+                "status": "not_assessed",
+                "application": "unspecified",
+                "cycles": null,
+                "life_cycles": null
+              },
+              "permanent_set": {
+                "status": "not_computed",
+                "residual_displacement_mm": null
+              },
+              "buckling": {
+                "status": "not_assessed"
+              },
+              "qualification_status": "not_evaluated",
+              "messages": [
+                "Limite élastique absente : le risque de plastification ne peut pas être examiné.",
+                "Flèche normale supérieure à 0,2 épaisseur : examiner la non-linéarité géométrique. Ce seuil indicatif ne prouve pas une plastification."
+              ],
+              "limitations": [
+                "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+                "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+                "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+                "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+              ]
+            },
+            "free_dof_load_relative_error": 3.09024991434885e-07,
+            "reaction_method": "Somme des forces FRD des nœuds développés aux appuis, couples r×F, retrait des charges appliquées aux appuis"
+          },
+          "solver_execution": {
+            "schema_version": 1,
+            "solver": "calculix",
+            "image": "oxypanel-calculix:2.20",
+            "execution_status": "completed",
+            "completed_without_solver_error": true,
+            "container_return_code": 0,
+            "numerical_status": "not_evaluated",
+            "qualification_status": "not_evaluated",
+            "resources": {
+              "cpus": 2.0,
+              "memory_mb": 5000,
+              "timeout_seconds": 360.0
+            },
+            "execution_environment": {
+              "OMP_NUM_THREADS": "1",
+              "OPENBLAS_NUM_THREADS": "1",
+              "CCX_NPROC_STIFFNESS": "1",
+              "CCX_NPROC_EQUATION_SOLVER": "1",
+              "CCX_NPROC_RESULTS": "1"
+            },
+            "solver_threads_requested": 1,
+            "status": "experimental_run_not_engineering_validation",
+            "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+            "input_sha256": {
+              "panel.inp": "f7546d2f247aba08485f0ac8912ed627ed0c1a00fa24cd3df4934a42108c5268"
+            },
+            "diagnostic": null,
+            "warnings": [],
+            "wall_seconds_including_container": 19.50934072900054
+          },
+          "engine_sha256": "93370519b540689e54970366ca45f15d177934de41edc91d5251253573f7fe05",
+          "case": {
+            "name": "Bambou usa — grossier",
+            "source": "bambou.svg",
+            "width_mm": 914.4,
+            "height_mm": 1828.8,
+            "thickness_mm": 3,
+            "support": "simply_supported_perimeter",
+            "loads": {
+              "pressure_MPa": 0,
+              "gravity_m_s2": [
+                0.0,
+                0.0,
+                -9.80665
+              ],
+              "application": "unspecified",
+              "cycles": null
+            },
+            "material": {
+              "name": "Acier S355J2WP, hypothèse du banc",
+              "E_MPa": 210000.0,
+              "poisson": 0.3,
+              "density_kg_m3": 7850,
+              "qualification": "experimental",
+              "yield_strength_MPa": null,
+              "yield_strength_source": null,
+              "yield_thickness_min_mm": null,
+              "yield_thickness_max_mm": null
+            },
+            "mesh": {
+              "size_mm": 16.256,
+              "local_size_mm": 8.128,
+              "refine_distance_mm": 20.32,
+              "algorithm": 6,
+              "max_triangles": 200000,
+              "timeout_seconds": 120.0,
+              "levels": 3,
+              "max_levels": 4,
+              "size_source_policy": "background_field"
+            },
+            "resources": {
+              "cpus": 2.0,
+              "memory_mb": 5000,
+              "timeout_seconds": 360.0
+            },
+            "schema_version": 1,
+            "units": "mm,N,MPa,s",
+            "source_coordinates": "svg_y_down",
+            "source_sha256": "4f802f9bf4997f6e382e947f96029c82a79b214fcfbfbc2949bde19135384150",
+            "provenance": "Projet local ; charges expérimentales saisies explicitement"
+          }
+        },
+        "fin": {
+          "execution_status": "completed",
+          "numerical_status": "satisfactory",
+          "timings": {
+            "mesh_seconds": 14.4224683070006,
+            "prepare_seconds": 11.840447331998803,
+            "solver_seconds": 32.29765763400064,
+            "extraction_seconds": 13.273466716000257,
+            "total_seconds": 72.06137600900001
+          },
+          "mesh": {
+            "mesh_area_mm2": 696461.150990137,
+            "geometry_area_mm2": 696461.1509901338,
+            "relative_area_error": 4.680273991621898e-15,
+            "area_outside_metal_mm2": 8.804391468769967e-11,
+            "centroids_outside_metal": 0,
+            "minimum_angle_deg": 5.81497428270957,
+            "degenerate_or_inverted": 0,
+            "triangle_defects": {
+              "schema_version": 1,
+              "coordinates": "mechanical_y_up",
+              "count": 0,
+              "limit": 100,
+              "truncated": false,
+              "items": []
+            },
+            "shape_quality_percentiles": {
+              "min": 0.17266878824501103,
+              "p05": 0.8249121051306408,
+              "median": 0.976207529494544
+            },
+            "passed_basic_checks": true,
+            "nodes": 28739,
+            "triangles": 47236,
+            "seconds": 6.442103171999406,
+            "gmsh_version": "4.15.2",
+            "target_size_mm": 10.16,
+            "short_edge_refinement": true,
+            "algorithm": 6,
+            "local_size_mm": 5.08,
+            "size_source_policy": "background_field",
+            "contour_order": {
+              "policy": "source",
+              "stage": "svg_y_down_before_single_y_flip",
+              "input_wkb_sha256": "29dabf05b690c75d6e2d94429282f398eaaefe956e6892819d224952f7daa377",
+              "ordered_wkb_sha256": "29dabf05b690c75d6e2d94429282f398eaaefe956e6892819d224952f7daa377",
+              "shapely_version": "2.1.2",
+              "geos_version": "3.13.1",
+              "geometry_unchanged": true
+            },
+            "size_source_options": {
+              "Mesh.MeshSizeExtendFromBoundary": 0.0,
+              "Mesh.MeshSizeFromPoints": 0.0,
+              "Mesh.MeshSizeFromCurvature": 0.0
+            },
+            "timings": {
+              "geometry_seconds": 0.0412096299987752,
+              "generation_seconds": 4.984501212000396,
+              "checks_seconds": 1.2104977409999265,
+              "serialization_seconds": 0.15104417399925296
+            },
+            "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+          },
+          "dxf_roundtrip": {
+            "passed": true,
+            "symmetric_difference_mm2": 0.0,
+            "boundary_deviation_mm": 1.1368683772161603e-13,
+            "tolerance_mm": 0.01,
+            "topology_before": [
+              1,
+              16
+            ],
+            "topology_after": [
+              1,
+              16
+            ]
+          },
+          "results": {
+            "solver_version": "2.20",
+            "units": "mm,N,MPa,s",
+            "coordinates": "X right, Y up, Z normal",
+            "max_displacement_mm": 469.2126,
+            "min_uz_mm": -469.2126,
+            "max_uz_mm": 0.1367289,
+            "normal_displacement_thickness_ratio": 156.4042,
+            "mass_kg": 16.40166010581765,
+            "applied_force_N": [
+              0.0,
+              0.0,
+              -160.84534007671905
+            ],
+            "applied_moment_Nmm": [
+              -153934.89951192407,
+              65544.41264157779,
+              0.0
+            ],
+            "reaction_force_N": [
+              2.30732442524622e-06,
+              1.2005256440122846e-06,
+              160.84545969812007
+            ],
+            "reaction_moment_Nmm": [
+              153934.99852808495,
+              -65544.46093801127,
+              -0.0011432450375161636
+            ],
+            "balance": {
+              "force_residual_N": [
+                2.30732442524622e-06,
+                1.2005256440122846e-06,
+                0.0001196214010121821
+              ],
+              "moment_residual_Nmm": [
+                0.09901616087881848,
+                -0.04829643348057289,
+                -0.0011432450375161636
+              ],
+              "force_scale_N": 160.84534007671664,
+              "moment_scale_Nmm": 328874.12289361743,
+              "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+              "relative_force_error": 7.438802663434245e-07,
+              "relative_moment_error": 3.349999983918878e-07,
+              "tolerance": 0.01,
+              "passed": true
+            },
+            "max_von_mises_MPa": 310.61538630099574,
+            "stress_method": "S6 développé en C3D15 : neuf points de Gauss par élément, repère global, aucune extrapolation aux faces",
+            "warnings": [
+              "Modèle élastique linéaire expérimental ; cadre, fixations, vent réglementaire et résistance non qualifiés.",
+              "Les maxima de contraintes dépendent de l’extraction et des singularités ; aucune conclusion de résistance.",
+              "Déplacement normal supérieur à 0,2 épaisseur : hypothèse de petits déplacements à examiner ; seuil indicatif non normatif."
+            ],
+            "numerical_status": "satisfactory",
+            "numerical_scope": "completeness_finiteness_global_balance_only; convergence requires a study",
+            "prescribed_displacements_checked": true,
+            "model_assessment": {
+              "schema_version": 1,
+              "status": "review_required",
+              "yield": {
+                "status": "missing_data",
+                "strength_MPa": null,
+                "stress_MPa": 310.61538630099574,
+                "ratio": null,
+                "source": null,
+                "thickness_range_mm": null,
+                "criterion": "max_von_mises_over_supplied_yield_no_safety_factor"
+              },
+              "geometric": {
+                "status": "review_required",
+                "max_normal_mm": 469.2126,
+                "deflection_over_thickness": 156.4042,
+                "indicative_threshold": 0.2,
+                "normative": false
+              },
+              "fatigue": {
+                "status": "not_assessed",
+                "application": "unspecified",
+                "cycles": null,
+                "life_cycles": null
+              },
+              "permanent_set": {
+                "status": "not_computed",
+                "residual_displacement_mm": null
+              },
+              "buckling": {
+                "status": "not_assessed"
+              },
+              "qualification_status": "not_evaluated",
+              "messages": [
+                "Limite élastique absente : le risque de plastification ne peut pas être examiné.",
+                "Flèche normale supérieure à 0,2 épaisseur : examiner la non-linéarité géométrique. Ce seuil indicatif ne prouve pas une plastification."
+              ],
+              "limitations": [
+                "Les pics sont sensibles aux singularités, au maillage et à la méthode d’extraction.",
+                "Une moyenne nodale ou des contraintes aux seuls points de Gauss peuvent masquer un pic local ; un maximum extrait inférieur à la limite ne suffit pas à exclure toute plastification.",
+                "Sous la limite renseignée ne signifie pas montage vérifié : fatigue, instabilité et assemblages restent à examiner.",
+                "Aucune déformation résiduelle, aucun nombre de cycles avant rupture et aucun facteur de sécurité ne sont calculés."
+              ]
+            },
+            "free_dof_load_relative_error": 2.5632459300663157e-07,
+            "reaction_method": "Somme des forces FRD des nœuds développés aux appuis, couples r×F, retrait des charges appliquées aux appuis"
+          },
+          "solver_execution": {
+            "schema_version": 1,
+            "solver": "calculix",
+            "image": "oxypanel-calculix:2.20",
+            "execution_status": "completed",
+            "completed_without_solver_error": true,
+            "container_return_code": 0,
+            "numerical_status": "not_evaluated",
+            "qualification_status": "not_evaluated",
+            "resources": {
+              "cpus": 2.0,
+              "memory_mb": 5000,
+              "timeout_seconds": 360.0
+            },
+            "execution_environment": {
+              "OMP_NUM_THREADS": "1",
+              "OPENBLAS_NUM_THREADS": "1",
+              "CCX_NPROC_STIFFNESS": "1",
+              "CCX_NPROC_EQUATION_SOLVER": "1",
+              "CCX_NPROC_RESULTS": "1"
+            },
+            "solver_threads_requested": 1,
+            "status": "experimental_run_not_engineering_validation",
+            "image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+            "input_sha256": {
+              "panel.inp": "601196ba6e72f4b4ad8d7ae328ba5c60147a38039f43b537b69b0ba8d4b15f13"
+            },
+            "diagnostic": null,
+            "warnings": [],
+            "wall_seconds_including_container": 32.29765763400064
+          },
+          "engine_sha256": "93370519b540689e54970366ca45f15d177934de41edc91d5251253573f7fe05",
+          "case": {
+            "name": "Bambou usa — fin",
+            "source": "bambou.svg",
+            "width_mm": 914.4,
+            "height_mm": 1828.8,
+            "thickness_mm": 3,
+            "support": "simply_supported_perimeter",
+            "loads": {
+              "pressure_MPa": 0,
+              "gravity_m_s2": [
+                0.0,
+                0.0,
+                -9.80665
+              ],
+              "application": "unspecified",
+              "cycles": null
+            },
+            "material": {
+              "name": "Acier S355J2WP, hypothèse du banc",
+              "E_MPa": 210000.0,
+              "poisson": 0.3,
+              "density_kg_m3": 7850,
+              "qualification": "experimental",
+              "yield_strength_MPa": null,
+              "yield_strength_source": null,
+              "yield_thickness_min_mm": null,
+              "yield_thickness_max_mm": null
+            },
+            "mesh": {
+              "size_mm": 10.16,
+              "local_size_mm": 5.08,
+              "refine_distance_mm": 20.32,
+              "algorithm": 6,
+              "max_triangles": 200000,
+              "timeout_seconds": 120.0,
+              "levels": 3,
+              "max_levels": 4,
+              "size_source_policy": "background_field"
+            },
+            "resources": {
+              "cpus": 2.0,
+              "memory_mb": 5000,
+              "timeout_seconds": 360.0
+            },
+            "schema_version": 1,
+            "units": "mm,N,MPa,s",
+            "source_coordinates": "svg_y_down",
+            "source_sha256": "4f802f9bf4997f6e382e947f96029c82a79b214fcfbfbc2949bde19135384150",
+            "provenance": "Projet local ; charges expérimentales saisies explicitement"
+          }
+        }
+      },
+      "nonlinear_cycle": {
+        "source_run_sha256": "0a35d74fcf7e29f14121955046126b3a688fd1bfd48059bdb1d841908af78d8a",
+        "source_mesh_sha256": "20ef13f61e23ed9b849527392edc40a770be8e2e2b63bed95aef6aa72be83160",
+        "qualification": "experimental",
+        "buckling_status": "not_applicable",
+        "factors": [],
+        "numerical_status": "not_evaluated",
+        "permanent_set": "not_computed",
+        "convergence": "single_mesh",
+        "imperfection_shape": "simply_supported_sinusoidal_bow",
+        "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "imperfection_mm": 0.4,
+        "material_law": "linear_elastic",
+        "unload_status": "timed_out",
+        "artifacts_sha256": {
+          "flambement/panel.inp": "f7546d2f247aba08485f0ac8912ed627ed0c1a00fa24cd3df4934a42108c5268",
+          "decharge/panel.inp": "27321da817e8e195a98066c314e9b966b923eec91778e243fc77071988c2287d",
+          "decharge/calculix/run.json": "2f6421a7624cab410446eb1038266a0f083b1f8f3d39c1c9b9a5f4056febd319"
+        }
+      },
+      "nonlinear_coarse": {
+        "step": 1,
+        "solver_stability_line": [
+          "1",
+          "7",
+          "1",
+          "4",
+          "0.100000E+01",
+          "0.100000E+01",
+          "0.150000E+00"
+        ],
+        "input_sha256": "27321da817e8e195a98066c314e9b966b923eec91778e243fc77071988c2287d",
+        "loaded_field_sha256": "3eeb066c21e0c186692e0e578a85919f421f3bd3eb8db80dfb6336c48a6d7cef",
+        "mesh": {
+          "mesh_area_mm2": 696461.1509901371,
+          "geometry_area_mm2": 696461.1509901338,
+          "relative_area_error": 4.847426634179823e-15,
+          "area_outside_metal_mm2": 7.949523406111687e-11,
+          "centroids_outside_metal": 0,
+          "minimum_angle_deg": 5.3219723612889185,
+          "degenerate_or_inverted": 0,
+          "triangle_defects": {
+            "schema_version": 1,
+            "coordinates": "mechanical_y_up",
+            "count": 0,
+            "limit": 100,
+            "truncated": false,
+            "items": []
+          },
+          "shape_quality_percentiles": {
+            "min": 0.15579201385301567,
+            "p05": 0.7645336477909477,
+            "median": 0.9616764445837733
+          },
+          "passed_basic_checks": true,
+          "nodes": 18656,
+          "triangles": 29490,
+          "seconds": 5.519533607000994,
+          "gmsh_version": "4.15.2",
+          "target_size_mm": 16.256,
+          "short_edge_refinement": true,
+          "algorithm": 6,
+          "local_size_mm": 8.128,
+          "size_source_policy": "background_field",
+          "contour_order": {
+            "policy": "source",
+            "stage": "svg_y_down_before_single_y_flip",
+            "input_wkb_sha256": "29dabf05b690c75d6e2d94429282f398eaaefe956e6892819d224952f7daa377",
+            "ordered_wkb_sha256": "29dabf05b690c75d6e2d94429282f398eaaefe956e6892819d224952f7daa377",
+            "shapely_version": "2.1.2",
+            "geos_version": "3.13.1",
+            "geometry_unchanged": true
+          },
+          "size_source_options": {
+            "Mesh.MeshSizeExtendFromBoundary": 0.0,
+            "Mesh.MeshSizeFromPoints": 0.0,
+            "Mesh.MeshSizeFromCurvature": 0.0
+          },
+          "timings": {
+            "geometry_seconds": 0.046354907000932144,
+            "generation_seconds": 4.517869943998448,
+            "checks_seconds": 0.8295577720000438,
+            "serialization_seconds": 0.09302406899951166
+          },
+          "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+        },
+        "imperfection_mm": 0.4,
+        "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "numerical_status": "force_balance_checked",
+        "phases": {
+          "loaded": {
+            "peak_normal_mm": -420.2966,
+            "peak_normal_position_mm": [
+              469.96077204,
+              1341.29907,
+              0.0
+            ],
+            "force_residual_N": [
+              -0.0006537962881498379,
+              -0.002667415078320237,
+              0.00012475401247558082
+            ]
+          }
+        }
+      },
+      "nonlinear_wide_mesh": {
+        "execution_status": "completed",
+        "solver_image_id": "sha256:b64e46af5b17b0ca25fb9d493407e9fed52cf9f9f705aaf9081c7825b1232062",
+        "input_sha256": "b9fa5bbe9ae8acf796f4f01e206bc3cb2587c3e220e9444a5cc7fbeeccc5ab2a",
+        "reason": null,
+        "mesh": {
+          "mesh_area_mm2": 696461.150990137,
+          "geometry_area_mm2": 696461.1509901338,
+          "relative_area_error": 4.680273991621898e-15,
+          "area_outside_metal_mm2": 6.534084179348896e-11,
+          "centroids_outside_metal": 0,
+          "minimum_angle_deg": 4.2432583760871525,
+          "degenerate_or_inverted": 0,
+          "triangle_defects": {
+            "schema_version": 1,
+            "coordinates": "mechanical_y_up",
+            "count": 0,
+            "limit": 100,
+            "truncated": false,
+            "items": []
+          },
+          "shape_quality_percentiles": {
+            "min": 0.09787802081831341,
+            "p05": 0.6981306463217383,
+            "median": 0.9467166065916667
+          },
+          "passed_basic_checks": true,
+          "nodes": 13802,
+          "triangles": 21435,
+          "seconds": 4.853997435000565,
+          "gmsh_version": "4.15.2",
+          "target_size_mm": 32.512,
+          "short_edge_refinement": true,
+          "algorithm": 6,
+          "local_size_mm": 16.256,
+          "size_source_policy": "background_field",
+          "contour_order": {
+            "policy": "source",
+            "stage": "svg_y_down_before_single_y_flip",
+            "input_wkb_sha256": "29dabf05b690c75d6e2d94429282f398eaaefe956e6892819d224952f7daa377",
+            "ordered_wkb_sha256": "29dabf05b690c75d6e2d94429282f398eaaefe956e6892819d224952f7daa377",
+            "shapely_version": "2.1.2",
+            "geos_version": "3.13.1",
+            "geometry_unchanged": true
+          },
+          "size_source_options": {
+            "Mesh.MeshSizeExtendFromBoundary": 0.0,
+            "Mesh.MeshSizeFromPoints": 0.0,
+            "Mesh.MeshSizeFromCurvature": 0.0
+          },
+          "timings": {
+            "geometry_seconds": 0.044013808999807225,
+            "generation_seconds": 4.098614238999289,
+            "checks_seconds": 0.6229650959994615,
+            "serialization_seconds": 0.06463882299976831
+          },
+          "scope": "Maillage linéaire expérimental ; aucune convergence mécanique déduite."
+        },
+        "imperfection_mm": 0.4,
+        "numerical_status": "force_balance_checked",
+        "phases": {
+          "loaded": {
+            "force_residual_N": [
+              -0.0006283156807836664,
+              -0.0024371937182509594,
+              9.990798719572425e-05
+            ],
+            "peak_normal_mm": -418.1387,
+            "peak_normal_position_mm": [
+              469.96077204,
+              1341.29907,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

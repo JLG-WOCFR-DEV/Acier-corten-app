@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "code": "OPEN_AREA",
+      "severity": "warning",
+      "message": "Panneau ajour\u00e9 \u00e0 plus de la moiti\u00e9 : la t\u00f4le risque nettement plus de se voiler \u00e0 la d\u00e9coupe. Le rep\u00e8re indique la zone la plus ouverte.",
+      "evidence": {
+        "open_area_percent": 50.97095667083169,
+        "threshold_percent": 50.0,
+        "rule_source": "default",
+        "rule_status": "provisional"
+      },
+      "position_mm": [
+        95.73459715639811,
+        301.73775671406
+      ]
+    }
+  ],
+  "outside_percent": 0.169,
+  "open_percent": 50.97095667083169,
+  "analysis_seconds": 4.05,
+  "svg_sha256": "b4b3474db26159a75790f1aee1cd18888101d20c366f67b393f94345275aa57c"
+}

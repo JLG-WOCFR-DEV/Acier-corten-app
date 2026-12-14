@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "code": "CUT_DENSITY",
+      "severity": "warning",
+      "message": "D\u00e9coupes tr\u00e8s denses pour cette \u00e9paisseur : risque de voile thermique \u00e0 la d\u00e9coupe.",
+      "evidence": {
+        "cut_density_m_per_m2": 63.28366238602154,
+        "window_mm": 149.76303317535545,
+        "window_width_mm": 149.76303317535545,
+        "window_height_mm": 149.76303317535545,
+        "threshold_m_per_m2": 60.0,
+        "rule_source": "default",
+        "rule_status": "provisional"
+      },
+      "position_mm": [
+        200.63191153238546,
+        213.27014218009478
+      ]
+    }
+  ],
+  "outside_percent": 0.998,
+  "open_percent": 45.73627668271939,
+  "analysis_seconds": 6.72,
+  "svg_sha256": "e05251233ffca80b1cbf58ba984e4a3141bbc65dff4513f0e6962bef2f2bc0b6"
+}
