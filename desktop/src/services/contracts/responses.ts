@@ -37,6 +37,7 @@ import {
   geometryStatus,
   JunctionVariants,
   manufacturingStatus,
+  PrivacySightlines,
   Roundtrip,
   SvgCheck,
 } from './geometry.ts';
@@ -382,6 +383,7 @@ export const ResponseContracts = {
   variant_comparison: VariantComparison,
   propose_correction: CorrectionProposal,
   preview_correction: CorrectionPreview,
+  measure_privacy: PrivacySightlines,
   propose_junction_variants: JunctionVariants,
   preview_import: ImportPreview,
   apply_correction: ProjectSnapshot,

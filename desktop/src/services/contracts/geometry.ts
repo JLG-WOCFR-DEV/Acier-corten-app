@@ -35,13 +35,23 @@ export const Metrics = record({
   metal_components: natural,
   holes: natural,
   closed_cut_contours: optional(natural),
-  // Share of sight lines stopped per horizontal angle (occlusion.py); absent from older analyses.
+  // Share of sight lines stopped per horizontal angle and height band (occlusion.py); absent from older analyses.
   occlusion: optional(
     record({
       angles_deg: Schema.Array(finite),
       occluded: Schema.Array(finite.check(Schema.isBetween({ minimum: 0, maximum: 1 }))),
       thickness_mm: positive,
       step_mm: positive,
+      height_bands: optional(
+        Schema.Array(
+          record({
+            bottom_mm: nonnegative,
+            top_mm: positive,
+            occluded_0_deg: finite.check(Schema.isBetween({ minimum: 0, maximum: 1 })),
+            occluded_45_deg: finite.check(Schema.isBetween({ minimum: 0, maximum: 1 })),
+          }),
+        ),
+      ),
     }),
   ),
 });
@@ -239,6 +249,48 @@ export const JunctionVariants = record({
   zone_mm: RectTuple,
   original: GeometryAnalysis,
   variants: Schema.Array(JunctionVariant).check(Schema.isMinLength(1), Schema.isMaxLength(4)),
+});
+const unitFraction = finite.check(Schema.isBetween({ minimum: 0, maximum: 1 }));
+export const PrivacySightlines = record({
+  schema_version: Schema.Literal(1),
+  purpose: Schema.Literal('geometric_privacy_sightlines'),
+  metal_ratio: unitFraction,
+  visible_fraction: unitFraction,
+  occluded_fraction: unitFraction,
+  breakdown: record({
+    blocked_by_metal: unitFraction,
+    through_cutout: unitFraction,
+    through_gap: unitFraction,
+    around_frame: unitFraction,
+  }),
+  by_panel: Schema.Array(
+    record({
+      panel,
+      metal_ratio: unitFraction,
+      rays_intersecting: natural,
+      visible_fraction: nullable(unitFraction),
+    }),
+  ),
+  sample_grid: Schema.Tuple([integer, integer]),
+  rays_count: integer,
+  scene: record({
+    panels: integer,
+    panel_width_mm: positive,
+    panel_height_mm: positive,
+    thickness_mm: positive,
+    gap_mm: nonnegative,
+    post_width_mm: nonnegative,
+    ground_clearance_mm: nonnegative,
+    assembly_width_mm: positive,
+    observer_distance_mm: positive,
+    observer_eye_mm: positive,
+    observer_x_mm: finite,
+    target_distance_mm: positive,
+    target_width_mm: positive,
+    target_bottom_mm: nonnegative,
+    target_top_mm: positive,
+    target_x_mm: finite,
+  }),
 });
 
 export const CuttingSpec = Schema.Struct({

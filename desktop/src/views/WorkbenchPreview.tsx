@@ -16,13 +16,14 @@ import ResultDrawing from '../ResultDrawing';
 import View3DBoundary from '../View3DBoundary';
 import { number, runStatus, svgImage } from '../workbench/display';
 import { flatnessRows } from '../flatnessDisplay';
-import { occlusionText } from '../occlusionDisplay';
+import { occlusionText, heightBandRows } from '../occlusionDisplay';
 import '../flatnessDisplay.css';
 import { lazy } from 'react';
 import type { PlatesConfig, PlatesMotif } from '../platesPreview';
 import { useState } from 'react';
 import { preferencesStorage } from '../services/preferencesStore';
 const Plate3D = lazy(() => import('../Plate3D'));
+const PrivacySightlinePanel = lazy(() => import('../PrivacySightlinePanel'));
 const PlatesPreview3D = lazy(() => import('../PlatesPreview3D'));
 const ViewSheet = lazy(() => import('../ViewSheet'));
 const OVERVIEW_KEY = 'oxypanel.platesOverview';
@@ -120,6 +121,8 @@ export function WorkbenchPreview({
   const [overview, setOverview] = useState(readOverview);
   const flatness = flatnessRows(selected?.metrics);
   const occlusion = occlusionText(selected?.metrics);
+  const occlusionBands = heightBandRows(selected?.metrics);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const showOverview = (visible: boolean) => {
     setOverview(visible);
     try {
@@ -478,6 +481,36 @@ export function WorkbenchPreview({
               <strong>{occlusion.summary}</strong>
               <span>{occlusion.detail}</span>
             </p>
+          )}
+          {occlusionBands.length > 0 && (
+            <details className="flatness-indicators" onToggle={(e) => setPrivacyOpen(e.currentTarget.open)}>
+              <summary>Intimité par hauteur et ligne de vue voisin</summary>
+              <dl>
+                {occlusionBands.map((band) => (
+                  <div key={band.range}>
+                    <dt>{band.range}</dt>
+                    <dd>
+                      <strong>{band.occluded0} de face</strong>
+                      <span>{band.occluded45} à 45°</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {privacyOpen && (
+                <Suspense fallback={null}>
+                  <PrivacySightlinePanel
+                    key={`${data.path}:${data.project.active_revision}`}
+                    path={data.path}
+                    native={native}
+                    busy={busy}
+                    unsaved={unsaved}
+                    dirty={!!data.project.dirty}
+                    gapMm={settings.gap_mm ?? 0}
+                    perform={perform}
+                  />
+                </Suspense>
+              )}
+            </details>
           )}
           {flatness && (
             <details className="flatness-indicators" open={flatness.some((row) => row.alert)}>

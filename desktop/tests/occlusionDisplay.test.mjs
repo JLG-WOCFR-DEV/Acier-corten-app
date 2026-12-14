@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { occlusionText } from '../src/occlusionDisplay.ts';
+import { heightBandRows, occlusionText } from '../src/occlusionDisplay.ts';
 
 test('occlusion reads square on first, then each side angle, with the edges counted', () => {
   const text = occlusionText({
@@ -21,4 +21,20 @@ test('older or malformed analyses show no occlusion line', () => {
     { occlusion: { angles_deg: [0], occluded: [NaN] } },
   ])
     assert.equal(occlusionText(metrics), null);
+});
+
+test('heightBandRows orders bands from top to bottom and ignores older analyses without bands', () => {
+  assert.deepEqual(heightBandRows({ occlusion: { angles_deg: [0], occluded: [0.5] } }), []);
+  const rows = heightBandRows({
+    occlusion: {
+      height_bands: [
+        { bottom_mm: 0, top_mm: 900, occluded_0_deg: 0.9, occluded_45_deg: 0.95 },
+        { bottom_mm: 900, top_mm: 1800, occluded_0_deg: 0.25, occluded_45_deg: 0.4 },
+      ],
+    },
+  });
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].occluded0, '25 %');
+  assert.equal(rows[0].occluded45, '40 %');
+  assert.equal(rows[1].occluded0, '90 %');
 });

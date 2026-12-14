@@ -66,6 +66,8 @@ def capture_corpus(base):
     proposal = call('propose_correction', path=root, panel=1, correction='bridge', parameters=parameters)
     call('propose_junction_variants', path=root, panel=1, zone_mm=[18, 18, 15, 15], radii_mm=[2.5, 4.5],
          preserved_zones=[[140, 220, 30, 40]])
+    call('measure_privacy', path=root, observer_distance_mm=2000, observer_eye_mm=250,
+         target_distance_mm=2000, target_bottom_mm=50, target_top_mm=250)
     call('suggest_bridge', path=root, panel=1, expected_revision=current['project']['active_revision'])
     call('suggest_bridges', path=root, panel=1, expected_revision=current['project']['active_revision'])
     current = call('apply_correction', path=root, proposal=proposal['id'])

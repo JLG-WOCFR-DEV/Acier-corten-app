@@ -6,7 +6,7 @@ from shapely.ops import unary_union
 
 from oxypanel.geometry import analyze
 from oxypanel.model import Settings
-from oxypanel.occlusion import occlusion
+from oxypanel.occlusion import occlusion, privacy_sightlines
 
 
 def slots(width, pitch, count, margin=10, height=1000):
@@ -72,3 +72,86 @@ def test_report_html_lists_occlusion_and_reads_older_reports_without_it(tmp_path
     del report["panels"][0]["metrics"]["occlusion"]
     write_html(page, report, ["<svg/>"])
     assert "Occultation" not in page.read_text().split("<script")[0]
+
+
+def test_height_bands_distinguish_bottom_and_eye_level_openings_at_equal_metal_share():
+    # Two 900 x 1800 mm panels, both 50 % metal: A is open in the lower half (0..900 mm from bottom),
+    # B is open in the upper half (900..1800 mm from bottom, eye level).
+    plate = box(0, 0, 900, 1800)
+    open_bottom = plate.difference(box(0, 900, 900, 1800))  # y in [900, 1800] is bottom in SVG y-down
+    open_eye = plate.difference(box(0, 0, 900, 900))        # y in [0, 900] is top in SVG y-down
+    occ_a = occlusion(open_bottom, 900, 1800, 3)
+    occ_b = occlusion(open_eye, 900, 1800, 3)
+    assert occ_a["occluded"][0] == pytest.approx(0.5, abs=1e-3)
+    assert occ_b["occluded"][0] == pytest.approx(0.5, abs=1e-3)
+    # Top band (1350..1800 mm from bottom): A is 100 % solid, B is 0 % solid.
+    assert occ_a["height_bands"][-1]["occluded_0_deg"] == pytest.approx(1.0, abs=1e-6)
+    assert occ_b["height_bands"][-1]["occluded_0_deg"] == pytest.approx(0.0, abs=1e-6)
+
+    # Sightlines from a standing neighbour (eye 1650 mm) toward an eye-level target (1100..1700 mm):
+    # same 50 % metal ratio, completely different geometric visibility!
+    scene = dict(
+        observer_distance_mm=3000,
+        observer_eye_mm=1650,
+        target_distance_mm=2000,
+        target_width_mm=600,
+        target_bottom_mm=1100,
+        target_top_mm=1700,
+    )
+    view_a = privacy_sightlines([open_bottom], 900, 1800, 3, **scene)
+    view_b = privacy_sightlines([open_eye], 900, 1800, 3, **scene)
+    assert view_a["metal_ratio"] == pytest.approx(0.5, abs=1e-6)
+    assert view_b["metal_ratio"] == pytest.approx(0.5, abs=1e-6)
+    assert view_a["visible_fraction"] == pytest.approx(0.0, abs=1e-6)
+    assert view_b["visible_fraction"] == pytest.approx(1.0, abs=1e-6)
+    assert view_b["breakdown"]["through_cutout"] == pytest.approx(1.0, abs=1e-6)
+
+
+def test_privacy_sightlines_cover_solid_panel_known_window_open_joint_post_and_frame_bypass():
+    solid = box(0, 0, 900, 1800)
+    # 1. Solid panel hiding the entire target -> 0 % visible.
+    res_solid = privacy_sightlines(
+        [solid], 900, 1800, 3,
+        observer_distance_mm=2500, observer_eye_mm=1500,
+        target_distance_mm=2500, target_width_mm=500, target_bottom_mm=900, target_top_mm=1500,
+    )
+    assert res_solid["visible_fraction"] == 0.0
+    assert res_solid["occluded_fraction"] == 1.0
+
+    # 2. Known central window (300 x 300 mm) at mid-distance (obs_dist == tgt_dist):
+    # projection onto the target is 2x linear (600 x 600 mm) on a 1200 x 1200 mm target => 25 % visible!
+    window = solid.difference(box(300, 750, 600, 1050))
+    res_win = privacy_sightlines(
+        [window], 900, 1800, 0.01,
+        observer_distance_mm=2000, observer_eye_mm=900,
+        target_distance_mm=2000, target_width_mm=1200, target_bottom_mm=300, target_top_mm=1500,
+        grid_x=80, grid_z=80,
+    )
+    assert res_win["breakdown"]["through_cutout"] == pytest.approx(0.25, abs=0.02)
+
+    # 3. Two solid panels with an 80 mm open joint crossing the line of sight -> visible through_gap;
+    # adding an 80 mm opaque post closes the joint completely!
+    open_joint = privacy_sightlines(
+        [solid, solid], 900, 1800, 3, gap_mm=80, post_width_mm=0,
+        observer_distance_mm=2000, observer_eye_mm=1300,
+        target_distance_mm=2000, target_width_mm=800, target_bottom_mm=900, target_top_mm=1500,
+    )
+    closed_joint = privacy_sightlines(
+        [solid, solid], 900, 1800, 3, gap_mm=80, post_width_mm=80,
+        observer_distance_mm=2000, observer_eye_mm=1300,
+        target_distance_mm=2000, target_width_mm=800, target_bottom_mm=900, target_top_mm=1500,
+    )
+    assert open_joint["breakdown"]["through_gap"] > 0.15
+    assert open_joint["breakdown"]["through_cutout"] == 0.0
+    assert closed_joint["breakdown"]["through_gap"] == 0.0
+    assert closed_joint["visible_fraction"] == 0.0
+    assert len(open_joint["by_panel"]) == 2
+
+    # 4. High neighbour looking over the top edge of the panel -> around_frame > 0.
+    over_top = privacy_sightlines(
+        [solid], 900, 1800, 3,
+        observer_distance_mm=2000, observer_eye_mm=3200,
+        target_distance_mm=2000, target_width_mm=600, target_bottom_mm=1000, target_top_mm=1700,
+    )
+    assert over_top["breakdown"]["around_frame"] > 0.5
+    assert over_top["breakdown"]["through_cutout"] == 0.0
