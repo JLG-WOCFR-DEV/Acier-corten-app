@@ -156,3 +156,30 @@ test('a resized mask brief clears stock and remains valid on the worker wire', a
   assert.equal(Object.hasOwn(spec, 'stock_reference'), false);
   assert.equal(selected.stock_reference, 'C3');
 });
+
+test('briefContradictions flags a 30 % ± 5 pts metal target against the 50 % provisional open-area limit', async () => {
+  const { briefContradictions } = await import('../src/cuttingPrompt.ts');
+  const spec = initialCuttingSpec();
+  const issues = briefContradictions(spec, 30, 5);
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].code, 'open_area_conflict');
+  assert.equal(issues[0].ruleStatus, 'provisional');
+  assert.equal(issues[0].minPanelOpenPercent, 65);
+  assert.match(issues[0].detail, /65,0 %/);
+  assert.match(issues[0].detail, /provisoire/);
+
+  assert.deepEqual(briefContradictions(spec, 50, 5), []);
+
+  const confirmedHigher = {
+    name: 'Oxymax',
+    rules: { open_area: { status: 'confirmed', measurement: { unit: '%', value: 70 } } },
+  };
+  assert.deepEqual(briefContradictions(spec, 30, 5, confirmedHigher), []);
+  const confirmedStrict = {
+    name: 'Oxymax',
+    rules: { open_area: { status: 'confirmed', measurement: { unit: '%', value: 60 } } },
+  };
+  const strictIssues = briefContradictions(spec, 30, 5, confirmedStrict);
+  assert.equal(strictIssues.length, 1);
+  assert.equal(strictIssues[0].ruleStatus, 'confirmed');
+});

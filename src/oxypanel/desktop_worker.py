@@ -551,7 +551,7 @@ def dispatch(request):
             _required_value(request, "index_b"),
             request.get("with_views", True),
         )
-    if operation in ("propose_correction", "preview_correction", "apply_correction", "undo", "redo"):
+    if operation in ("propose_correction", "preview_correction", "propose_junction_variants", "apply_correction", "undo", "redo"):
         from . import corrections
 
         if operation == "propose_correction":
@@ -567,6 +567,16 @@ def dispatch(request):
                 _required_value(request, "panel"),
                 _required_text(request, "correction"),
                 _required_value(request, "parameters"),
+            )
+        if operation == "propose_junction_variants":
+            return corrections.propose_junction_variants(
+                _required_text(request, "path"),
+                _required_value(request, "panel"),
+                _required_value(request, "zone_mm"),
+                fill_mm=request.get("fill_mm"),
+                radii_mm=request.get("radii_mm", (3.0, 4.5, 6.0)),
+                preserved_zones=request.get("preserved_zones"),
+                reject_if_aggravated=bool(request.get("reject_if_aggravated", False)),
             )
         if operation == "apply_correction":
             return corrections.apply(_required_text(request, "path"), _required_text(request, "proposal"))

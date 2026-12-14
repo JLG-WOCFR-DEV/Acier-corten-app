@@ -10,6 +10,7 @@ import { ActionIcon, IconButton } from './ActionIcon';
 import { useEffect, useRef, useState } from 'react';
 import {
   applyWorkshopProfileToSpec,
+  briefContradictions,
   buildCuttingPrompt,
   checkedInputKey,
   cuttingSpecIssue,
@@ -403,6 +404,7 @@ export default function CuttingPromptWorkflow({
           setTarget={setTarget}
           setTolerance={setTolerance}
           mask={mask}
+          contradictions={briefContradictions(spec, target, tolerance, profile)}
           spec={spec}
           canImport={!!onImportMask}
           importMask={importMask}

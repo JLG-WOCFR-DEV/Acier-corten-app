@@ -255,6 +255,55 @@ function requiredMetalPercent(spec: CuttingSpec, border: number) {
   return (100 * area) / (w * h);
 }
 
+export type BriefContradiction = {
+  code: 'open_area_conflict';
+  title: string;
+  detail: string;
+  ruleStatus: 'provisional' | 'confirmed';
+  maxOpenPercent: number;
+  minPanelOpenPercent: number;
+};
+
+/** Detect contradictory brief targets before invoking AI generation (e.g. 30 % metal ± 5 pts vs 50 % open-area limit). */
+export function briefContradictions(
+  spec: CuttingSpec,
+  target: number,
+  tolerance: number,
+  profile?: WorkshopProfile | null,
+): BriefContradiction[] {
+  if (!(Number.isFinite(target) && Number.isFinite(tolerance) && target > 0 && target < 100 && tolerance > 0)) {
+    return [];
+  }
+  const matching = matchesWorkshop(spec, profile);
+  const openRule = matching ? (profile?.rules as Record<string, any> | undefined)?.open_area : undefined;
+  const measured = openRule?.measurement;
+  const hasProfileOpen =
+    measured &&
+    typeof measured === 'object' &&
+    'value' in measured &&
+    typeof measured.value === 'number' &&
+    Number.isFinite(measured.value);
+  const maxOpenPercent = hasProfileOpen ? measured.value : 50;
+  const ruleStatus: 'provisional' | 'confirmed' =
+    hasProfileOpen && openRule?.status === 'confirmed' ? 'confirmed' : 'provisional';
+  const minPanelOpenPercent = Math.max(0, 100 - (target + tolerance));
+  if (minPanelOpenPercent <= maxOpenPercent + 1e-8) return [];
+  const statusText =
+    ruleStatus === 'confirmed'
+      ? `seuil d’ajour confirmé par l’atelier (${maxOpenPercent} %)`
+      : `repère d’ajour provisoire (${maxOpenPercent} %, à confirmer par l’atelier)`;
+  return [
+    {
+      code: 'open_area_conflict',
+      title: 'Cible d’occultation en conflit avec le repère d’ajour',
+      detail: `Avec ${target} % de métal ± ${tolerance} points, le panneau restera ouvert à au moins ${minPanelOpenPercent.toFixed(1).replace('.', ',')} %, au-delà du ${statusText}. Augmentez la cible de métal ou arbitrez explicitement cet écart avant de solliciter l’IA.`,
+      ruleStatus,
+      maxOpenPercent,
+      minPanelOpenPercent,
+    },
+  ];
+}
+
 /** A PNG mask for the image importer. The geometric check runs after vectorisation. */
 export function imageMaskBrief(
   brief: string,

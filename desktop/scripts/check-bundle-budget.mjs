@@ -70,7 +70,10 @@ const defaultBudget = 120;
 // lazy addition does not need a new ceiling. Startup chunk limits are unchanged.
 // 1 December: typed Gauss stress evidence and the two-phase mesh comparison table
 // bring the measured total to 2 057.1 KiB. Per-chunk limits stay unchanged.
-const totalBudget = 2058;
+// 14 December, P0 · 1 & P0 · 2: brief contradiction check, protected-drawing junction
+// reinforcement contracts, and the lazy JunctionReinforcePanel comparator (5.5 KiB)
+// bring the measured total to 2 072.4 KiB. Per-chunk limits stay unchanged.
+const totalBudget = 2080;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

@@ -29,6 +29,8 @@ import {
   LocalDesignArchive,
   CuttingSpec,
   PatternParameters,
+  RectTuple,
+  ReinforceJunction,
   RemoveHole,
   Simplify,
   SvgText,
@@ -66,6 +68,12 @@ const correctionRequest = <O extends string>(operation: O) =>
     request(operation, { ...path, panel, correction: Schema.Literal('remove_hole'), parameters: RemoveHole }),
     request(operation, { ...path, panel, correction: Schema.Literal('simplify_contours'), parameters: Simplify }),
     request(operation, { ...path, panel, correction: Schema.Literal('bridge_group'), parameters: BridgeGroup }),
+    request(operation, {
+      ...path,
+      panel,
+      correction: Schema.Literal('reinforce_junction'),
+      parameters: ReinforceJunction,
+    }),
   ]);
 const recipeParameters = Schema.Union([Bridge, Thicken, RemoveHole, PatternParameters]);
 const recipeAdd = Schema.Union([
@@ -495,6 +503,20 @@ export const RequestContracts = {
   }).check(Schema.makeFilter((value) => value.index_a !== value.index_b)),
   propose_correction: correctionRequest('propose_correction'),
   preview_correction: correctionRequest('preview_correction'),
+  propose_junction_variants: request('propose_junction_variants', {
+    ...path,
+    panel,
+    zone_mm: RectTuple,
+    fill_mm: optional(nullable(RectTuple)),
+    radii_mm: optional(
+      Schema.Array(positive.check(Schema.isBetween({ minimum: 0.5, maximum: 25 }))).check(
+        Schema.isMinLength(1),
+        Schema.isMaxLength(4),
+      ),
+    ),
+    preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+    reject_if_aggravated: optional(Schema.Boolean),
+  }),
   apply_correction: request('apply_correction', { ...path, proposal: text }),
   undo: request('undo', path),
   redo: request('redo', path),

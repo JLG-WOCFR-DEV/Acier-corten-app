@@ -1,4 +1,5 @@
 """Bounded geometric proposals. Applying a proposal is a separate explicit action."""
+from collections import Counter
 from pathlib import Path
 import uuid
 from shapely import wkt, affinity
@@ -10,7 +11,7 @@ from .model import InputError
 from .mechanical_case import number, read_json, write_json, file_digest, strict
 from .model import Settings
 from .svg import write_svg
-from .cutting_workflow import analyze_project_geometry
+from .cutting_workflow import analyze_project_geometry, load_project_brief
 
 
 def position(value,settings):
@@ -18,7 +19,83 @@ def position(value,settings):
     return [number(value[0],'X',0,settings.panel_width_mm),number(value[1],'Y',0,settings.panel_height_mm)]
 
 
-def transform_panel(geometry, settings, operation, parameters):
+def _rect(value, settings, label):
+    if not isinstance(value, (list, tuple)) or len(value) != 4:
+        raise InputError(f'{label} : rectangle [x, y, largeur, hauteur] requis')
+    x = number(value[0], f'{label} X', 0, settings.panel_width_mm)
+    y = number(value[1], f'{label} Y', 0, settings.panel_height_mm)
+    w = number(value[2], f'{label} largeur', 0.1, settings.panel_width_mm)
+    h = number(value[3], f'{label} hauteur', 0.1, settings.panel_height_mm)
+    if x + w > settings.panel_width_mm + 1e-9 or y + h > settings.panel_height_mm + 1e-9:
+        raise InputError(f'{label} doit tenir dans le panneau ({settings.panel_width_mm:g} × {settings.panel_height_mm:g} mm)')
+    return [x, y, w, h], box(x, y, x + w, y + h)
+
+
+def _preserved_rects(value, settings):
+    if value is None:
+        return [], None
+    if not isinstance(value, list) or len(value) > 16:
+        raise InputError('Zones protégées : liste d’au plus 16 rectangles requise')
+    coords, boxes = [], []
+    for item in value:
+        rect_coords, rect_box = _rect(item, settings, 'zone protégée')
+        coords.append(rect_coords)
+        boxes.append(rect_box)
+    return coords, (unary_union(boxes) if boxes else None)
+
+
+def check_zone_conflicts(geometry, preserved, reserved_zones):
+    """Détecte tout conflit entre « Protéger le dessin » (contour + vides figés) et « Réserver du métal »."""
+    if preserved is None or not reserved_zones:
+        return
+    for zone in reserved_zones:
+        x, y, w, h = zone
+        overlap = box(x, y, x + w, y + h).intersection(preserved)
+        if not overlap.is_empty and overlap.difference(geometry).area > 1e-6:
+            raise InputError(
+                'Conflit entre « Protéger le dessin » et « Réserver du métal » : une zone protégée '
+                'contient du vide dans une réserve métallique.'
+            )
+
+
+def _finding_in_zone(item, zone_box):
+    pos = item.get('position_mm')
+    if isinstance(pos, (list, tuple)) and len(pos) == 2 and zone_box.covers(Point(pos[0], pos[1])):
+        return True
+    bounds = item.get('cluster_bounds_mm')
+    if isinstance(bounds, (list, tuple)) and len(bounds) == 4:
+        return box(*bounds).intersects(zone_box)
+    return False
+
+
+def _junction_summary(before, after, zone_box, geometry, changed, preserved):
+    before_counts = Counter(f['code'] for f in before['findings'])
+    after_counts = Counter(f['code'] for f in after['findings'])
+    new_findings = {code: count - before_counts[code] for code, count in after_counts.items() if count > before_counts[code]}
+    resolved_findings = {code: count - after_counts[code] for code, count in before_counts.items() if count > after_counts[code]}
+    errors_before = sum(1 for f in before['findings'] if f.get('severity') == 'error')
+    errors_after = sum(1 for f in after['findings'] if f.get('severity') == 'error')
+    target_before = sum(1 for f in before['findings'] if _finding_in_zone(f, zone_box))
+    target_after = sum(1 for f in after['findings'] if _finding_in_zone(f, zone_box))
+    outside_change = float(changed.difference(geometry).difference(zone_box).area)
+    preserved_change = float(changed.symmetric_difference(geometry).intersection(preserved).area) if preserved is not None else 0.0
+    return {
+        'mass_delta_g': round((after['metrics']['mass_kg'] - before['metrics']['mass_kg']) * 1000.0, 4),
+        'cut_length_delta_mm': round(after['metrics']['cut_length_mm'] - before['metrics']['cut_length_mm'], 4),
+        'outside_zone_change_mm2': outside_change,
+        'preserved_change_mm2': preserved_change,
+        'preserved_zones_intact': preserved_change <= 1e-6,
+        'target_findings_before': target_before,
+        'target_findings_after': target_after,
+        'errors_before': errors_before,
+        'errors_after': errors_after,
+        'new_findings': new_findings,
+        'resolved_findings': resolved_findings,
+        'aggravates_target': bool(errors_after > errors_before or target_after > target_before),
+    }
+
+
+def transform_panel(geometry, settings, operation, parameters, *, reserved_zones=None):
     """Change one panel in its own plane. Plate thickness is not an input."""
     bounds=box(0,0,settings.panel_width_mm,settings.panel_height_mm)
     if operation=='bridge_group':
@@ -63,6 +140,34 @@ def transform_panel(geometry, settings, operation, parameters):
         candidates=[Polygon(r) for polygon in ([geometry] if geometry.geom_type=='Polygon' else geometry.geoms) for r in polygon.interiors if Polygon(r).covers(point)]
         if len(candidates)!=1:raise InputError('Choisir un point dans un seul évidement fermé')
         changed=geometry.union(candidates[0])
+    elif operation=='reinforce_junction':
+        _, zone_box = _rect(parameters.get('zone_mm'), settings, 'zone de renfort')
+        fillet_radius = number(parameters.get('fillet_radius_mm', 4.5), 'rayon de congé', 0.5, 25.0)
+        fill_raw = parameters.get('fill_mm')
+        fill_box = _rect(fill_raw, settings, 'zone de remplissage')[1] if fill_raw is not None else None
+        _, preserved = _preserved_rects(parameters.get('preserved_zones'), settings)
+        check_zone_conflicts(geometry, preserved, reserved_zones)
+        if fill_box is not None:
+            new_fill = fill_box.difference(geometry)
+            if new_fill.difference(zone_box).area > 1e-6:
+                raise InputError('Le remplissage proposé ajoute du métal en dehors de la zone autorisée.')
+            if preserved is not None and new_fill.intersection(preserved).area > 1e-6:
+                raise InputError(
+                    'Conflit entre le renfort demandé et une zone de dessin protégée : '
+                    'le remplissage modifierait un contour figé.'
+                )
+        joined = geometry if fill_box is None else geometry.union(fill_box)
+        rounded = joined.buffer(fillet_radius, quad_segs=24).buffer(-fillet_radius, quad_segs=24)
+        allowed = zone_box if preserved is None else zone_box.difference(preserved)
+        changed = joined.union(rounded.intersection(allowed)).intersection(bounds)
+        added = changed.difference(geometry)
+        removed = geometry.difference(changed)
+        if removed.area > 1e-6:
+            raise InputError('Le renfort de raccord ne doit retirer aucun métal existant.')
+        if added.difference(zone_box).area > 1e-6:
+            raise InputError('Le renfort dépasse la zone autorisée.')
+        if preserved is not None and changed.symmetric_difference(geometry).intersection(preserved).area > 1e-6:
+            raise InputError('Le renfort modifierait une zone de dessin protégée.')
     else:raise InputError('Correction non prise en charge')
     if not changed.is_valid or changed.is_empty:raise InputError('Proposition géométrique invalide')
     difference=changed.symmetric_difference(geometry).area
@@ -81,9 +186,22 @@ def _geometry_change(root, panel, operation, parameters):
     root,project=projects.load(root);revision,folder,report=projects.active(root,project)
     if type(panel) is not int or not 1<=panel<=len(report['panels']):raise InputError('Panneau inconnu')
     settings=strict(Settings,project['settings']);geometry=wkt.loads((folder/f'panel-{panel:02d}.wkt').read_text())
-    changed=transform_panel(geometry, settings, operation, parameters)
+    brief = load_project_brief(root)
+    reserved = brief['spec'].get('protected_zones') if brief else None
+    changed=transform_panel(geometry, settings, operation, parameters, reserved_zones=reserved)
     difference=changed.symmetric_difference(geometry).area
     return root, settings, revision, project, changed, difference, geometry
+
+
+def _junction_extra(operation, parameters, settings, before, after, geometry, changed):
+    if operation != 'reinforce_junction':
+        return {}
+    _, zone_box = _rect(parameters.get('zone_mm'), settings, 'zone de renfort')
+    _, preserved = _preserved_rects(parameters.get('preserved_zones'), settings)
+    summary = _junction_summary(before, after, zone_box, geometry, changed, preserved)
+    if parameters.get('reject_if_aggravated') is True and summary['aggravates_target']:
+        raise InputError('La retouche aggrave le défaut dans la zone ciblée ; l’original est conservé.')
+    return {'junction_summary': summary}
 
 
 def preview(root, panel, operation, parameters):
@@ -93,11 +211,12 @@ def preview(root, panel, operation, parameters):
     with tempfile.TemporaryDirectory() as tmp:
         svg = write_svg(Path(tmp)/'preview.svg', changed, settings.panel_width_mm, settings.panel_height_mm)
     before, after = analyze_project_geometry(_root,geometry,settings), analyze_project_geometry(_root,changed,settings)
+    extra = _junction_extra(operation, parameters, settings, before, after, geometry, changed)
     return {'schema_version':1,'purpose':'transient_preview_not_a_revision','base_revision':revision['id'],
             'change_metrics':change_metrics(geometry,changed),
             'panel':panel,'operation':operation,'parameters':parameters,'difference_area_mm2':difference,
             'added_metal_mm2':changed.difference(geometry).area,'removed_metal_mm2':geometry.difference(changed).area,
-            'before':before,'after':after,'preview_svg':svg,**difference_layers(geometry,changed,settings),'persisted':False}
+            'before':before,'after':after,'preview_svg':svg,**difference_layers(geometry,changed,settings),**extra,'persisted':False}
 
 
 def difference_layers(before,after,settings):
@@ -178,6 +297,8 @@ def suggest_bridge(root, panel, *, center=None, width_mm=None, expected_revision
 
 def _propose(root,panel,operation,parameters):
     root, settings, revision, project, changed, difference, geometry = _geometry_change(root, panel, operation, parameters)
+    before, after = analyze_project_geometry(root,geometry,settings), analyze_project_geometry(root,changed,settings)
+    extra = _junction_extra(operation, parameters, settings, before, after, geometry, changed)
     from .review_journal import _safe
     identifier='proposal-'+uuid.uuid4().hex[:12];dest=_safe(root,'proposals/'+identifier);dest.mkdir(parents=True)
     (dest/'geometry.wkt').write_text(changed.wkt)
@@ -186,10 +307,65 @@ def _propose(root,panel,operation,parameters):
           'change_metrics':change_metrics(geometry,changed),
           'panel':panel,'operation':operation,'parameters':parameters,'difference_area_mm2':difference,
           'added_metal_mm2':changed.difference(geometry).area,'removed_metal_mm2':geometry.difference(changed).area,
-          'before':analyze_project_geometry(root,geometry,settings),'after':analyze_project_geometry(root,changed,settings),'geometry_sha256':file_digest(dest/'geometry.wkt'),
-          'purpose':'proposal_only_not_applied'}
+          'before':before,'after':after,'geometry_sha256':file_digest(dest/'geometry.wkt'),
+          **extra,'purpose':'proposal_only_not_applied'}
     write_json(dest/'proposal.json',data)
     return {**data,'preview_svg':(dest/'preview.svg').read_text(),**difference_layers(geometry,changed,settings)}
+
+
+def propose_junction_variants(
+    root,
+    panel,
+    zone_mm,
+    *,
+    fill_mm=None,
+    radii_mm=(3.0, 4.5, 6.0),
+    preserved_zones=None,
+    reject_if_aggravated=False,
+):
+    """Compare plusieurs variantes de congé/renfort sur une même zone en protégeant le dessin."""
+    with projects.project_writer(root):
+        root, project = projects.load(root)
+        revision, folder, report = projects.active(root, project)
+        if type(panel) is not int or not 1 <= panel <= len(report['panels']):
+            raise InputError('Panneau inconnu')
+        settings = strict(Settings, project['settings'])
+        zone_coords, _ = _rect(zone_mm, settings, 'zone de renfort')
+        if not isinstance(radii_mm, (list, tuple)) or not 1 <= len(radii_mm) <= 4:
+            raise InputError('Choisissez entre 1 et 4 rayons de congé à comparer.')
+        radii = [number(r, 'rayon de congé', 0.5, 25.0) for r in radii_mm]
+        if len(set(radii)) != len(radii):
+            raise InputError('Les rayons de congé à comparer doivent être distincts.')
+        geometry = wkt.loads((folder / f'panel-{panel:02d}.wkt').read_text())
+        original = analyze_project_geometry(root, geometry, settings)
+        variants = []
+        for radius in radii:
+            params = {
+                'zone_mm': zone_coords,
+                'fillet_radius_mm': radius,
+                **({'fill_mm': fill_mm} if fill_mm is not None else {}),
+                **({'preserved_zones': preserved_zones} if preserved_zones else {}),
+                **({'reject_if_aggravated': True} if reject_if_aggravated else {}),
+            }
+            label = f'Congé R {radius:g} mm' + (' + fond relevé' if fill_mm is not None else '')
+            try:
+                prop = _propose(root, panel, 'reinforce_junction', params)
+                variants.append(
+                    {'label': label, 'fillet_radius_mm': radius, 'status': 'proposed', 'proposal': prop, 'error': None}
+                )
+            except InputError as exc:
+                variants.append(
+                    {'label': label, 'fillet_radius_mm': radius, 'status': 'rejected', 'proposal': None, 'error': str(exc)}
+                )
+        return {
+            'schema_version': 1,
+            'purpose': 'junction_variants_comparison',
+            'base_revision': revision['id'],
+            'panel': panel,
+            'zone_mm': zone_coords,
+            'original': original,
+            'variants': variants,
+        }
 
 
 def apply(root,identifier):

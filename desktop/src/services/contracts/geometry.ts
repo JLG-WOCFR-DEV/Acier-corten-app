@@ -131,15 +131,52 @@ export const Simplify = Schema.Struct({ tolerance_mm: positive });
 export const BridgeGroup = Schema.Struct({
   bridges: Schema.Array(Bridge).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
 });
+export const RectTuple = Schema.Tuple([nonnegative, nonnegative, positive, positive]);
+export const ReinforceJunction = Schema.Struct({
+  zone_mm: RectTuple,
+  fillet_radius_mm: positive.check(Schema.isBetween({ minimum: 0.5, maximum: 25 })),
+  fill_mm: optional(nullable(RectTuple)),
+  preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+  reject_if_aggravated: optional(Schema.Boolean),
+});
+export const JunctionSummary = record({
+  mass_delta_g: finite,
+  cut_length_delta_mm: finite,
+  outside_zone_change_mm2: nonnegative,
+  preserved_change_mm2: nonnegative,
+  preserved_zones_intact: Schema.Boolean,
+  target_findings_before: natural,
+  target_findings_after: natural,
+  errors_before: natural,
+  errors_after: natural,
+  new_findings: Schema.Record(Schema.String, integer),
+  resolved_findings: Schema.Record(Schema.String, integer),
+  aggravates_target: Schema.Boolean,
+});
 export const correctionFields = {
   bridge: Bridge,
   thicken: Thicken,
   remove_hole: RemoveHole,
   simplify_contours: Simplify,
   bridge_group: BridgeGroup,
+  reinforce_junction: ReinforceJunction,
 };
-export const correction = Schema.Literals(['bridge', 'thicken', 'remove_hole', 'simplify_contours', 'bridge_group']);
-export const CorrectionParameters = Schema.Union([Bridge, Thicken, RemoveHole, Simplify, BridgeGroup]);
+export const correction = Schema.Literals([
+  'bridge',
+  'thicken',
+  'remove_hole',
+  'simplify_contours',
+  'bridge_group',
+  'reinforce_junction',
+]);
+export const CorrectionParameters = Schema.Union([
+  Bridge,
+  Thicken,
+  RemoveHole,
+  Simplify,
+  BridgeGroup,
+  ReinforceJunction,
+]);
 
 const changeMetrics = record({
   boundary_deviation_mm: nonnegative,
@@ -168,6 +205,12 @@ const variants = <F extends Schema.Struct.Fields>(fields: F) =>
     record({ ...fields, operation: Schema.Literal('remove_hole'), parameters: RemoveHole }),
     record({ ...fields, operation: Schema.Literal('simplify_contours'), parameters: Simplify }),
     record({ ...fields, operation: Schema.Literal('bridge_group'), parameters: BridgeGroup }),
+    record({
+      ...fields,
+      operation: Schema.Literal('reinforce_junction'),
+      parameters: ReinforceJunction,
+      junction_summary: optional(JunctionSummary),
+    }),
   ]);
 export const CorrectionPreview = variants({
   ...previewFields,
@@ -180,6 +223,22 @@ export const CorrectionProposal = variants({
   base_source_sha256: sha256,
   geometry_sha256: sha256,
   purpose: Schema.Literal('proposal_only_not_applied'),
+});
+export const JunctionVariant = record({
+  label: text,
+  fillet_radius_mm: positive,
+  status: Schema.Literals(['proposed', 'rejected']),
+  proposal: nullable(CorrectionProposal),
+  error: nullable(text),
+});
+export const JunctionVariants = record({
+  schema_version: Schema.Literal(1),
+  purpose: Schema.Literal('junction_variants_comparison'),
+  base_revision: text,
+  panel,
+  zone_mm: RectTuple,
+  original: GeometryAnalysis,
+  variants: Schema.Array(JunctionVariant).check(Schema.isMinLength(1), Schema.isMaxLength(4)),
 });
 
 export const CuttingSpec = Schema.Struct({

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { lazy, Suspense } from 'react';
 import type { Data, Setter, CorrectionPoints } from '../workbench/types';
 import type { ProportionNotice } from '../configurationForm';
 import type { CuttingReadiness } from '../cuttingReadiness';
@@ -13,6 +14,8 @@ import Field from '../workbench/Field';
 import PanelFormatSelect from '../workbench/PanelFormatSelect';
 import CuttingReview from '../CuttingReview';
 import { verdictBadge, verdictRows, type Verdict } from '../verdictDisplay';
+
+const JunctionReinforcePanel = lazy(() => import('../JunctionReinforcePanel'));
 type GeometryParametersProps = {
   stage: 'motif' | 'cutting';
   settings: Data;
@@ -326,6 +329,7 @@ export function GeometryParameters({
               >
                 <option value="bridge">Ajouter un pont</option>
                 <option value="bridge_group">Relier tous les îlots</option>
+                <option value="reinforce_junction">Renforcer un raccord (congé protégé)</option>
                 <option value="thicken">Épaissir le métal dans le plan</option>
                 <option value="remove_hole">Supprimer un évidement</option>
                 <option value="simplify_contours">Simplifier les petits segments du contour</option>
@@ -335,7 +339,32 @@ export function GeometryParameters({
               Positions dans le dessin : X vers la droite, Y vers le bas. Une proposition reste un aperçu jusqu’à son
               application.
             </p>
-            {correction === 'bridge_group' ? (
+            {correction === 'reinforce_junction' ? (
+              <Suspense fallback={null}>
+                <JunctionReinforcePanel
+                  key={`${data.path}:${panel}`}
+                  path={data.path}
+                  panel={panel}
+                  widthMm={settings.panel_width_mm}
+                  heightMm={settings.panel_height_mm}
+                  native={native}
+                  busy={busy}
+                  usable={usable}
+                  perform={perform}
+                  onSelectProposal={(value) => {
+                    setLivePreview(null);
+                    setProposal(value);
+                    setShowProposal(true);
+                    setShowDifferences(true);
+                  }}
+                  onKeepOriginal={() => {
+                    setProposal(null);
+                    setLivePreview(null);
+                    setFinding(null);
+                  }}
+                />
+              </Suspense>
+            ) : correction === 'bridge_group' ? (
               <>
                 <Field
                   label="Largeur des ponts"
@@ -424,9 +453,11 @@ export function GeometryParameters({
                 />
               </>
             )}
-            <button className="full" disabled={!native || busy || !usable} onClick={() => void previewCorrection()}>
-              Prévisualiser la proposition
-            </button>
+            {correction !== 'reinforce_junction' && (
+              <button className="full" disabled={!native || busy || !usable} onClick={() => void previewCorrection()}>
+                Prévisualiser la proposition
+              </button>
+            )}
             {proposal && (
               <>
                 {proposal.operation === 'bridge_group' && (
@@ -470,6 +501,15 @@ export function GeometryParameters({
                       </p>
                     );
                   })}
+                  {proposal.junction_summary && (
+                    <p className="helper">
+                      Surpoids : {proposal.junction_summary.mass_delta_g >= 0 ? '+' : ''}
+                      {number(proposal.junction_summary.mass_delta_g, 2)} g · coupe :{' '}
+                      {proposal.junction_summary.cut_length_delta_mm >= 0 ? '+' : ''}
+                      {number(proposal.junction_summary.cut_length_delta_mm, 1)} mm · zones protégées :{' '}
+                      {proposal.junction_summary.preserved_zones_intact ? 'intactes' : 'modifiées'}.
+                    </p>
+                  )}
                   {proposal.change_metrics && (
                     <p className="helper">
                       Écart mesuré du contour : {number(proposal.change_metrics.boundary_deviation_mm, 5)} mm. Sommets :{' '}
@@ -498,7 +538,7 @@ export function GeometryParameters({
                 </button>
               </>
             )}
-            {correction !== 'bridge_group' && (
+            {correction !== 'bridge_group' && correction !== 'reinforce_junction' && (
               <RecipePanel
                 key={data.path}
                 usable={usable}

@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import type { StepProps, GenerationTrial } from './steps';
-import { checkHeading, type CuttingCheck, type CuttingSpec, type imageMaskBrief } from '../cuttingPrompt';
+import {
+  checkHeading,
+  type BriefContradiction,
+  type CuttingCheck,
+  type CuttingSpec,
+  type imageMaskBrief,
+} from '../cuttingPrompt';
 import { ActionIcon } from '../ActionIcon';
 import { downloadImage } from '../services/browserFiles';
 import { maskImageSize, templatePng } from './maskImages';
@@ -19,6 +25,7 @@ type Props = StepProps & {
   setTarget: (n: number) => void;
   setTolerance: (n: number) => void;
   mask: ReturnType<typeof imageMaskBrief>;
+  contradictions?: BriefContradiction[];
   spec: CuttingSpec;
   canImport: boolean;
   importMask: () => Promise<void>;
@@ -45,6 +52,7 @@ export default function PromptStep({
   setTarget,
   setTolerance,
   mask,
+  contradictions = [],
   spec,
   canImport,
   importMask,
@@ -108,6 +116,12 @@ export default function PromptStep({
           />
         </label>
       </fieldset>
+      {contradictions.map((item) => (
+        <div key={item.code} className="proportion-notice" role="status">
+          <strong>{item.title}</strong>
+          <p>{item.detail}</p>
+        </div>
+      ))}
       <details className="cutting-prompt-code">
         <summary>Créer un masque PNG avec ChatGPT Image</summary>
         <p className="helper">
