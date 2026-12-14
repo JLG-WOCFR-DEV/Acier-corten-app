@@ -623,6 +623,22 @@ def dispatch(request):
             revision_id=revision["id"],
             runs=snap.get("runs"),
         )
+    if operation == "reinsert_ai_retouch":
+        from . import ai_retouch
+
+        return ai_retouch.propose_ai_retouch(
+            _required_text(request, "path"),
+            _required_value(request, "panel"),
+            _required_text(request, "image_path"),
+            _required_value(request, "zone_mm"),
+            prompt=request.get("prompt", ""),
+            provider=request.get("provider", "manual"),
+            threshold=request.get("threshold"),
+            black_is_metal=request.get("black_is_metal", True),
+            preserved_zones=request.get("preserved_zones"),
+            enforce_nominal_metal=request.get("enforce_nominal_metal", True),
+            reject_if_aggravated=request.get("reject_if_aggravated", False),
+        )
     if operation in ("propose_correction", "preview_correction", "propose_junction_variants", "apply_correction", "undo", "redo"):
         from . import corrections
 

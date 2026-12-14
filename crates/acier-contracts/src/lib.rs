@@ -336,6 +336,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "recover_project",
     "recover_recipe",
     "redo",
+    "reinsert_ai_retouch",
     "rename_variant_study",
     "repair_journal",
     "resolve_command",
@@ -514,7 +515,7 @@ pub fn decode_response(operation: &str, value: Value) -> Result<DecodedResponse,
         "stability_modes" | "stability_cycle" => Ok(DecodedResponse::Stability(Box::new(
             parse_and_validate(operation, value)?,
         ))),
-        "propose_correction" | "suggest_bridge" | "suggest_bridges" => Ok(
+        "propose_correction" | "suggest_bridge" | "suggest_bridges" | "reinsert_ai_retouch" => Ok(
             DecodedResponse::CorrectionProposal(Box::new(parse_and_validate(operation, value)?)),
         ),
         "preview_correction" => Ok(DecodedResponse::CorrectionPreview(Box::new(

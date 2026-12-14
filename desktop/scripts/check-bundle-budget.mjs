@@ -1,6 +1,6 @@
-import {readdirSync, statSync} from 'node:fs';
-import {join} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import { readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // Budgets in KiB after minification, set from the 14 October build plus a small margin.
 // Lower them when a chunk shrinks; raising one requires a documented reason.
@@ -76,7 +76,10 @@ const defaultBudget = 120;
 // 14 December, P1 · 3 & P1 · 4: lazy PrivacySightlinePanel (4.6 KiB), lazy
 // MechanicalSolutionsPanel (6.3 KiB) and their Effect contracts bring the measured
 // total to 2 088.2 KiB. Per-chunk startup and renderer limits stay unchanged.
-const totalBudget = 2095;
+// 14 December, P1 · 5 & Decision Sheet: lazy DecisionSheetPanel (2.6 KiB), lazy
+// AiRetouchPanel (5.0 KiB) and their Effect contracts bring the measured total to
+// 2 098.5 KiB. All per-chunk startup and renderer limits stay unchanged.
+const totalBudget = 2105;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

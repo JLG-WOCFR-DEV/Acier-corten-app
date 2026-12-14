@@ -576,6 +576,89 @@ impl Validate for ChangeMetrics {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AiRetouchParams {
+    pub zone_mm: RectMm,
+    pub source_sha256: String,
+    pub provider: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub threshold: Option<u16>,
+    pub black_is_metal: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preserved_zones: Option<Vec<RectMm>>,
+    pub enforce_nominal_metal: bool,
+    pub reject_if_aggravated: bool,
+}
+
+impl Validate for AiRetouchParams {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_rect("ai_retouch.zone_mm", self.zone_mm)?;
+        check_sha256("ai_retouch.source_sha256", &self.source_sha256)?;
+        if !matches!(self.provider.as_str(), "chatgpt_image" | "comfyui" | "manual") {
+            return Err(ContractError::validation(
+                "ai_retouch.provider",
+                "must be chatgpt_image, comfyui, or manual",
+            ));
+        }
+        if let Some(t) = self.threshold {
+            if t > 254 {
+                return Err(ContractError::validation("ai_retouch.threshold", "must be in 0..=254"));
+            }
+        }
+        if let Some(ref zones) = self.preserved_zones {
+            if zones.len() > 16 {
+                return Err(ContractError::validation(
+                    "ai_retouch.preserved_zones",
+                    "max 16 preserved zones",
+                ));
+            }
+            for &z in zones {
+                check_rect("ai_retouch.preserved_zones", z)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RetouchArchiveSummary {
+    pub archive_path: String,
+    pub source_sha256: String,
+    pub brief_sha256: Option<String>,
+    pub provider: String,
+    pub discarded_outside_drift_mm2: f64,
+    pub nominal_restored_mm2: f64,
+    pub tracing_threshold: Option<u16>,
+    pub pixels: Option<[u64; 2]>,
+    pub traced_pixels: Option<[u64; 2]>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for RetouchArchiveSummary {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_nonempty("retouch_archive.archive_path", &self.archive_path)?;
+        check_sha256("retouch_archive.source_sha256", &self.source_sha256)?;
+        if let Some(ref b) = self.brief_sha256 {
+            check_sha256("retouch_archive.brief_sha256", b)?;
+        }
+        if !matches!(self.provider.as_str(), "chatgpt_image" | "comfyui" | "manual") {
+            return Err(ContractError::validation("retouch_archive.provider", "invalid provider"));
+        }
+        check_nonnegative(
+            "retouch_archive.discarded_outside_drift_mm2",
+            self.discarded_outside_drift_mm2,
+        )?;
+        check_nonnegative("retouch_archive.nominal_restored_mm2", self.nominal_restored_mm2)?;
+        if let Some(t) = self.tracing_threshold {
+            if t > 254 {
+                return Err(ContractError::validation("retouch_archive.tracing_threshold", "must be in 0..=254"));
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "operation", content = "parameters", rename_all = "snake_case")]
 pub enum CorrectionPayload {
     Bridge(BridgeParams),
@@ -584,6 +667,7 @@ pub enum CorrectionPayload {
     SimplifyContours(SimplifyParams),
     BridgeGroup(BridgeGroupParams),
     ReinforceJunction(ReinforceJunctionParams),
+    AiRetouch(AiRetouchParams),
 }
 
 impl Validate for CorrectionPayload {
@@ -595,6 +679,7 @@ impl Validate for CorrectionPayload {
             Self::SimplifyContours(p) => p.validate(),
             Self::BridgeGroup(p) => p.validate(),
             Self::ReinforceJunction(p) => p.validate(),
+            Self::AiRetouch(p) => p.validate(),
         }
     }
 }
@@ -619,6 +704,8 @@ pub struct CorrectionPreview {
     pub removed_svg: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub junction_summary: Option<JunctionSummary>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub retouch_archive: Option<RetouchArchiveSummary>,
     #[serde(flatten)]
     pub extra: ExtraFields,
 }
@@ -647,6 +734,9 @@ impl Validate for CorrectionPreview {
         if let Some(ref js) = self.junction_summary {
             js.validate()?;
         }
+        if let Some(ref ra) = self.retouch_archive {
+            ra.validate()?;
+        }
         Ok(())
     }
 }
@@ -673,6 +763,8 @@ pub struct CorrectionProposal {
     pub removed_svg: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub junction_summary: Option<JunctionSummary>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub retouch_archive: Option<RetouchArchiveSummary>,
     #[serde(flatten)]
     pub extra: ExtraFields,
 }
@@ -700,6 +792,9 @@ impl Validate for CorrectionProposal {
         check_nonempty("correction_proposal.preview_svg", &self.preview_svg)?;
         if let Some(ref js) = self.junction_summary {
             js.validate()?;
+        }
+        if let Some(ref ra) = self.retouch_archive {
+            ra.validate()?;
         }
         Ok(())
     }

@@ -149,6 +149,28 @@ export const ReinforceJunction = Schema.Struct({
   preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
   reject_if_aggravated: optional(Schema.Boolean),
 });
+export const aiRetouchProviders = ['chatgpt_image', 'comfyui', 'manual'] as const;
+export const AiRetouch = Schema.Struct({
+  zone_mm: RectTuple,
+  source_sha256: sha256,
+  provider: Schema.Literals(aiRetouchProviders),
+  threshold: optional(natural.check(Schema.isLessThanOrEqualTo(254))),
+  black_is_metal: Schema.Boolean,
+  preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+  enforce_nominal_metal: Schema.Boolean,
+  reject_if_aggravated: Schema.Boolean,
+});
+export const RetouchArchiveSummary = record({
+  archive_path: text,
+  source_sha256: sha256,
+  brief_sha256: nullable(sha256),
+  provider: Schema.Literals(aiRetouchProviders),
+  discarded_outside_drift_mm2: nonnegative,
+  nominal_restored_mm2: nonnegative,
+  tracing_threshold: nullable(natural.check(Schema.isLessThanOrEqualTo(254))),
+  pixels: nullable(Schema.Tuple([integer, integer])),
+  traced_pixels: nullable(Schema.Tuple([integer, integer])),
+});
 export const JunctionSummary = record({
   mass_delta_g: finite,
   cut_length_delta_mm: finite,
@@ -170,6 +192,7 @@ export const correctionFields = {
   simplify_contours: Simplify,
   bridge_group: BridgeGroup,
   reinforce_junction: ReinforceJunction,
+  ai_retouch: AiRetouch,
 };
 export const correction = Schema.Literals([
   'bridge',
@@ -178,6 +201,7 @@ export const correction = Schema.Literals([
   'simplify_contours',
   'bridge_group',
   'reinforce_junction',
+  'ai_retouch',
 ]);
 export const CorrectionParameters = Schema.Union([
   Bridge,
@@ -186,6 +210,7 @@ export const CorrectionParameters = Schema.Union([
   Simplify,
   BridgeGroup,
   ReinforceJunction,
+  AiRetouch,
 ]);
 
 const changeMetrics = record({
@@ -220,6 +245,13 @@ const variants = <F extends Schema.Struct.Fields>(fields: F) =>
       operation: Schema.Literal('reinforce_junction'),
       parameters: ReinforceJunction,
       junction_summary: optional(JunctionSummary),
+    }),
+    record({
+      ...fields,
+      operation: Schema.Literal('ai_retouch'),
+      parameters: AiRetouch,
+      junction_summary: optional(JunctionSummary),
+      retouch_archive: optional(RetouchArchiveSummary),
     }),
   ]);
 export const CorrectionPreview = variants({

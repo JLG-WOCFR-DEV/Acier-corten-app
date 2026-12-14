@@ -387,6 +387,7 @@ export const ResponseContracts = {
   measure_privacy: PrivacySightlines,
   compare_mechanical_solutions: MechanicalSolutionsComparison,
   propose_junction_variants: JunctionVariants,
+  reinsert_ai_retouch: CorrectionProposal,
   preview_import: ImportPreview,
   apply_correction: ProjectSnapshot,
   undo: ProjectSnapshot,

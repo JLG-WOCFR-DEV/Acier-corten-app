@@ -289,6 +289,7 @@ fn known_operations_match_python_dispatcher_inventory_and_decode_all_94_real_cor
                 | "propose_correction"
                 | "preview_correction"
                 | "propose_junction_variants"
+                | "reinsert_ai_retouch"
                 | "measure_privacy"
                 | "compare_mechanical_solutions"
                 | "load_workshop_profile"
@@ -319,7 +320,7 @@ fn known_operations_match_python_dispatcher_inventory_and_decode_all_94_real_cor
         }
     }
 
-    assert_eq!(seen_ops.len(), 95, "expected 95 unique operations in corpus");
+    assert_eq!(seen_ops.len(), 96, "expected 96 unique operations in corpus");
     assert!(
         strongly_typed_count >= 90,
         "expected >= 90 strongly typed records out of {}, got {strongly_typed_count}",

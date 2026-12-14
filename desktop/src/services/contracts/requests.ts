@@ -24,6 +24,7 @@ import {
   text,
 } from './primitives.ts';
 import {
+  aiRetouchProviders,
   Bridge,
   BridgeGroup,
   LocalDesignArchive,
@@ -557,6 +558,19 @@ export const RequestContracts = {
       ),
     ),
     preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+    reject_if_aggravated: optional(Schema.Boolean),
+  }),
+  reinsert_ai_retouch: request('reinsert_ai_retouch', {
+    ...path,
+    panel,
+    image_path: text,
+    zone_mm: RectTuple,
+    prompt: optional(boundedText(16000)),
+    provider: optional(Schema.Literals(aiRetouchProviders)),
+    threshold: optional(nullable(integer.check(Schema.isLessThanOrEqualTo(254)))),
+    black_is_metal: optional(Schema.Boolean),
+    preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+    enforce_nominal_metal: optional(Schema.Boolean),
     reject_if_aggravated: optional(Schema.Boolean),
   }),
   apply_correction: request('apply_correction', { ...path, proposal: text }),

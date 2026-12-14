@@ -66,6 +66,19 @@ def capture_corpus(base):
     proposal = call('propose_correction', path=root, panel=1, correction='bridge', parameters=parameters)
     call('propose_junction_variants', path=root, panel=1, zone_mm=[18, 18, 15, 15], radii_mm=[2.5, 4.5],
          preserved_zones=[[140, 220, 30, 40]])
+    from PIL import Image, ImageDraw
+    retouch_png = base / 'ai-retouch.png'
+    canvas = Image.new('RGB', (400, 600), 'black')
+    draw = ImageDraw.Draw(canvas)
+    draw.rectangle([40, 40, 360, 560], fill='white')
+    draw.rectangle([140, 200, 260, 400], fill='white')
+    # Widen left bridge in zone [15, 130, 80, 40] -> X=[30..190], Y=[260..340] px at 2 px/mm
+    draw.rectangle([30, 280, 150, 320], fill='black')
+    # Deliberate outside-zone drift that reinsert_ai_retouch must discard
+    draw.rectangle([200, 60, 320, 120], fill='black')
+    canvas.save(retouch_png)
+    call('reinsert_ai_retouch', path=root, panel=1, image_path=str(retouch_png), zone_mm=[15, 130, 80, 40],
+         provider='chatgpt_image', prompt='Élargir la liaison à gauche', preserved_zones=[[140, 220, 30, 40]])
     call('measure_privacy', path=root, observer_distance_mm=2000, observer_eye_mm=250,
          target_distance_mm=2000, target_bottom_mm=50, target_top_mm=250)
     call('compare_mechanical_solutions', path=root, panel=1, thicknesses_mm=[4, 5], benchmark_pressure_Pa=600)

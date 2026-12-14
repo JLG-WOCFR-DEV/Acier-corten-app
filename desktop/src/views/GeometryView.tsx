@@ -16,6 +16,7 @@ import CuttingReview from '../CuttingReview';
 import { verdictBadge, verdictRows, type Verdict } from '../verdictDisplay';
 
 const JunctionReinforcePanel = lazy(() => import('../JunctionReinforcePanel'));
+const AiRetouchPanel = lazy(() => import('../AiRetouchPanel'));
 type GeometryParametersProps = {
   stage: 'motif' | 'cutting';
   settings: Data;
@@ -330,6 +331,7 @@ export function GeometryParameters({
                 <option value="bridge">Ajouter un pont</option>
                 <option value="bridge_group">Relier tous les îlots</option>
                 <option value="reinforce_junction">Renforcer un raccord (congé protégé)</option>
+                <option value="ai_retouch">Réinsérer une retouche image IA (hors masque protégé)</option>
                 <option value="thicken">Épaissir le métal dans le plan</option>
                 <option value="remove_hole">Supprimer un évidement</option>
                 <option value="simplify_contours">Simplifier les petits segments du contour</option>
@@ -342,6 +344,31 @@ export function GeometryParameters({
             {correction === 'reinforce_junction' ? (
               <Suspense fallback={null}>
                 <JunctionReinforcePanel
+                  key={`${data.path}:${panel}`}
+                  path={data.path}
+                  panel={panel}
+                  widthMm={settings.panel_width_mm}
+                  heightMm={settings.panel_height_mm}
+                  native={native}
+                  busy={busy}
+                  usable={usable}
+                  perform={perform}
+                  onSelectProposal={(value) => {
+                    setLivePreview(null);
+                    setProposal(value);
+                    setShowProposal(true);
+                    setShowDifferences(true);
+                  }}
+                  onKeepOriginal={() => {
+                    setProposal(null);
+                    setLivePreview(null);
+                    setFinding(null);
+                  }}
+                />
+              </Suspense>
+            ) : correction === 'ai_retouch' ? (
+              <Suspense fallback={null}>
+                <AiRetouchPanel
                   key={`${data.path}:${panel}`}
                   path={data.path}
                   panel={panel}
@@ -453,7 +480,7 @@ export function GeometryParameters({
                 />
               </>
             )}
-            {correction !== 'reinforce_junction' && (
+            {correction !== 'reinforce_junction' && correction !== 'ai_retouch' && (
               <button className="full" disabled={!native || busy || !usable} onClick={() => void previewCorrection()}>
                 Prévisualiser la proposition
               </button>
@@ -538,7 +565,7 @@ export function GeometryParameters({
                 </button>
               </>
             )}
-            {correction !== 'bridge_group' && correction !== 'reinforce_junction' && (
+            {correction !== 'bridge_group' && correction !== 'reinforce_junction' && correction !== 'ai_retouch' && (
               <RecipePanel
                 key={data.path}
                 usable={usable}
