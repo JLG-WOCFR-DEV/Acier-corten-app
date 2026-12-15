@@ -12,11 +12,12 @@ import shutil
 from tempfile import TemporaryDirectory
 import uuid
 
-from shapely import wkt
-from shapely.geometry import box
+from shapely import STRtree, wkt
+from shapely.geometry import LineString, box
 from shapely.ops import unary_union
 
 from . import conformance, corrections, cutting_workflow, projects
+from .geometry import polygons
 from .mechanical_case import file_digest, strict, write_json
 from .model import InputError, Settings
 from .raster import image_metadata, normalized_image
@@ -92,6 +93,49 @@ def _load_retouched_geometry(image_path, settings, workdir, *, threshold=None, b
     }
 
 
+def _svg_contacts(geometry):
+    """Point contacts between rings written into the same even-odd SVG path."""
+    for part in polygons(geometry):
+        if not part.interiors:
+            continue
+        rings = [part.exterior, *part.interiors]
+        # write_svg prints nine decimals. Only round candidate pairs, never the source geometry.
+        pairs = STRtree(rings).query(rings, predicate="dwithin", distance=2e-9)
+        rounded = {}
+        for i, j in pairs.T:
+            if i >= j:
+                continue
+            for index in (i, j):
+                if index not in rounded:
+                    rounded[index] = LineString([(round(x, 9), round(y, 9)) for x, y in rings[index].coords])
+            contact = rounded[i].intersection(rounded[j])
+            if contact.is_empty:
+                continue
+            if contact.geom_type == "Point":
+                yield contact
+            elif contact.geom_type == "MultiPoint":
+                yield from contact.geoms
+            else:
+                raise InputError("Contours superposés après retouche. Ajustez le masque.")
+
+
+def _restore_seam(geometry, original, allowed, tolerance):
+    """Restore only original metal near an ambiguous mask corner, before strict SVG checks."""
+    contacts = list(_svg_contacts(geometry))
+    if not contacts:
+        return geometry, 0.0
+    boundary = allowed.boundary
+    if any(point.distance(boundary) > 2e-9 for point in contacts):
+        raise InputError("Contours tangents hors du bord du masque. Corrigez le dessin retouché.")
+    # Bound the patch by the drawing tolerance, even with a coarse import setting.
+    patches = unary_union([point.buffer(min(tolerance, 0.15)) for point in contacts])
+    restored = conformance._clean(patches.intersection(allowed).intersection(original))
+    repaired = conformance._clean(geometry.union(restored))
+    if next(_svg_contacts(repaired), None) is not None:
+        raise InputError("Contours encore tangents au bord du masque. Ajustez la zone de retouche.")
+    return repaired, float(repaired.difference(geometry).area)
+
+
 def reinsert_outside_mask(
     original_geometry,
     retouched_geometry,
@@ -152,6 +196,9 @@ def reinsert_outside_mask(
     if composited.is_empty or not composited.is_valid:
         raise InputError("Géométrie recomposée invalide.")
 
+    composited, seam_restored_mm2 = _restore_seam(
+        composited, original_geometry, allowed, settings.tolerance_mm
+    )
     outside_change = float(composited.symmetric_difference(original_geometry).difference(zone_box).area)
     if outside_change > 1e-6:
         raise InputError("La réinsertion hors zone modifierait les contours en dehors du masque autorisé.")
@@ -174,6 +221,7 @@ def reinsert_outside_mask(
         "preserved": preserved,
         "discarded_outside_drift_mm2": discarded_outside_drift_mm2,
         "nominal_restored_mm2": nominal_restored_mm2,
+        "seam_restored_mm2": seam_restored_mm2,
         "outside_change_mm2": outside_change,
         "preserved_change_mm2": preserved_change,
         "difference_area_mm2": difference,
@@ -299,6 +347,7 @@ def propose_ai_retouch(
             "vectorization": vectorization,
             "discarded_outside_drift_mm2": info["discarded_outside_drift_mm2"],
             "nominal_restored_mm2": info["nominal_restored_mm2"],
+            "seam_restored_mm2": info["seam_restored_mm2"],
             "junction_summary": summary,
             "base_revision": revision["id"],
             "base_source_sha256": project["source"]["sha256"],
@@ -313,6 +362,7 @@ def propose_ai_retouch(
             "provider": provider,
             "discarded_outside_drift_mm2": info["discarded_outside_drift_mm2"],
             "nominal_restored_mm2": info["nominal_restored_mm2"],
+            "seam_restored_mm2": info["seam_restored_mm2"],
             "tracing_threshold": vectorization["threshold"],
             "pixels": vectorization["pixels"],
             "traced_pixels": vectorization["traced_pixels"],

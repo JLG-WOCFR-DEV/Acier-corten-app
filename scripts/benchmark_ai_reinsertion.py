@@ -8,7 +8,8 @@ contours are reinserted outside it (oxypanel.ai_retouch.reinsert_outside_mask), 
 cutting checks and CalculiX self-weight case follow. No image is generated: both arms use the same archived outputs.
 
 Acceptance is the campaign's: no finding from the final cutting check, a satisfactory mesh and solve, a deflection
-within the motif limit, and at most 1 % of the panel changed outside the mask. A second round runs only when the
+within the motif limit, and at most 1 % of the panel changed outside the mask both per round and from the original.
+A second round runs only when the
 first is refused; its AI image was made from the pixel result of round 1 and is composited onto the vector result of
 round 1. Times measure tracing, reinsertion and conformance on this machine; image generation is not repeated.
 """
@@ -78,15 +79,20 @@ def deflection(geometry, name, folder):
     }
 
 
-def evaluate(final, original, zone, spec, limit, name, folder):
+def evaluate(final, current, zone, spec, limit, name, folder, *, original):
     svg = conformance._write(final, spec)
     (folder / f"{name}.svg").write_text(svg)
     check = check_svg(svg, spec)
     # Measure and chain the drawing as written to disk, as a project would hold it.
     final = read_svg(folder / f"{name}.svg", spec["width_mm"], spec["height_mm"], spec["tolerance_mm"])
     panel = spec["width_mm"] * spec["height_mm"]
-    outside = 100 * final.symmetric_difference(original).difference(zone).area / panel
-    inside = 100 * final.symmetric_difference(original).intersection(zone).area / panel
+    delta = final.symmetric_difference(current)
+    outside = 100 * delta.difference(zone).area / panel
+    inside = 100 * delta.intersection(zone).area / panel
+    # A quiet second round must not hide an excessive change made by the first.
+    cumulative = (
+        outside if current is original else 100 * final.symmetric_difference(original).difference(zone).area / panel
+    )
     mechanics = deflection(final, name, folder / f"{name}-calcul")
     findings = sorted({f["code"] for f in check["findings"]})
     reasons = []
@@ -94,6 +100,8 @@ def evaluate(final, original, zone, spec, limit, name, folder):
         reasons.append(", ".join(findings))
     if outside > OUTSIDE_LIMIT_PERCENT:
         reasons.append("retouche hors masque")
+    elif cumulative > OUTSIDE_LIMIT_PERCENT:
+        reasons.append("retouche hors masque depuis l’original")
     if mechanics["fleche_mm"] is None:
         reasons.append(mechanics.get("reason") or "calcul indéterminé")
     elif mechanics["fleche_mm"] > limit:
@@ -101,6 +109,7 @@ def evaluate(final, original, zone, spec, limit, name, folder):
     return final, {
         "constats": findings,
         "hors_masque_pct": round(outside, 3),
+        "hors_masque_depuis_original_pct": round(cumulative, 3),
         "dans_masque_pct": round(inside, 3),
         "ajour_pct": round(100 - 100 * final.area / panel, 2),
         "fleche_mm": mechanics["fleche_mm"],
@@ -140,7 +149,9 @@ def replay(drawing, engine, campaign, spec, settings, out):
                            "secondes": round(monotonic() - start, 2)})
             continue
         conform_seconds = monotonic() - start - reinsert_seconds
-        final, evaluation = evaluate(final, current, zone, spec, limit, f"{drawing}-{engine}-{tour}", out)
+        final, evaluation = evaluate(
+            final, current, zone, spec, limit, f"{drawing}-{engine}-{tour}", out, original=original
+        )
         row = {
             "tour": tour,
             "image": image.name,
@@ -148,15 +159,13 @@ def replay(drawing, engine, campaign, spec, settings, out):
             "seuil_trace": vectorization["threshold"],
             "derive_ia_ecartee_hors_masque_pct": round(100 * info["discarded_outside_drift_mm2"] / (400 * 400), 3),
             "metal_nominal_retabli_mm2": round(info["nominal_restored_mm2"], 2),
+            "metal_retabli_au_bord_du_masque_mm2": round(info["seam_restored_mm2"], 6),
             "constats_avant_conformite": report["before_codes"],
             "secondes_trace_et_reinsertion": round(reinsert_seconds, 2),
             "secondes_conformite": round(conform_seconds, 2),
             # Measured against the drawing given to the AI at this round, like the campaign.
             **evaluation,
         }
-        row["hors_masque_depuis_original_pct"] = round(
-            100 * final.symmetric_difference(original).difference(zone).area / (400 * 400), 3
-        )
         rounds.append(row)
         if row["admis"]:
             break

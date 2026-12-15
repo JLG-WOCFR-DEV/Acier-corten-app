@@ -167,6 +167,7 @@ export const RetouchArchiveSummary = record({
   provider: Schema.Literals(aiRetouchProviders),
   discarded_outside_drift_mm2: nonnegative,
   nominal_restored_mm2: nonnegative,
+  seam_restored_mm2: optional(nonnegative),
   tracing_threshold: nullable(natural.check(Schema.isLessThanOrEqualTo(254))),
   pixels: nullable(Schema.Tuple([integer, integer])),
   traced_pixels: nullable(Schema.Tuple([integer, integer])),

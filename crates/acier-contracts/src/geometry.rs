@@ -627,6 +627,8 @@ pub struct RetouchArchiveSummary {
     pub provider: String,
     pub discarded_outside_drift_mm2: f64,
     pub nominal_restored_mm2: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub seam_restored_mm2: Option<f64>,
     pub tracing_threshold: Option<u16>,
     pub pixels: Option<[u64; 2]>,
     pub traced_pixels: Option<[u64; 2]>,
@@ -649,6 +651,9 @@ impl Validate for RetouchArchiveSummary {
             self.discarded_outside_drift_mm2,
         )?;
         check_nonnegative("retouch_archive.nominal_restored_mm2", self.nominal_restored_mm2)?;
+        if let Some(area) = self.seam_restored_mm2 {
+            check_nonnegative("retouch_archive.seam_restored_mm2", area)?;
+        }
         if let Some(t) = self.tracing_threshold {
             if t > 254 {
                 return Err(ContractError::validation("retouch_archive.tracing_threshold", "must be in 0..=254"));

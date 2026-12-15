@@ -1,6 +1,16 @@
 # Réinsertion vectorielle des retouches IA · banc du 15 décembre 2026
 
-La réinsertion vectorielle (P1·5) supprime presque toute la dérive hors masque. Elle ne fait pas accepter davantage de dessins : 3 reprises sur 12 contre 4 sur 12 pour le recompositage pixel du 25 novembre. Les refus restants viennent de ce que l’IA dessine dans le masque (flèche, densité de coupe), pas de ce qu’elle déplace ailleurs.
+## Correctif du 15 décembre · deuxième tour des ramures
+
+Le deuxième tour ComfyUI de 02-ramures est désormais lisible. Au coin du masque (282,422 mm, 210,156 mm), les deux ouvertures avaient un écart inférieur à la précision des coordonnées SVG. La proposition restaure 0,017643 mm² de métal d’origine à l’intérieur du masque, dans un rayon limité par la tolérance du tracé et plafonné à 0,15 mm. Le lecteur SVG reste strict. Cette correction locale laisse le dessin hors masque intact.
+
+La mise en conformité qui suit peut encore modifier le dessin ailleurs. Sur le dernier tour, le changement hors masque vaut 0,028 % du panneau. Par rapport au dessin initial, il atteint **1,364 %**, au-dessus de la limite de 1 %. Le banc vérifie désormais les deux écarts avant arrondi. Le SVG final ne déclenche aucun constat de découpe. Sous poids propre, la flèche calculée atteint **0,188 mm** pour une limite comparative de **0,151 mm**. La variante reste refusée pour ces deux motifs.
+
+Les 21 autres SVG sont identiques à l’octet près. Les quatre tours de 02-ramures et la référence ont été recalculés avec CalculiX. Pour les autres dessins, les résultats mécaniques précédents ont été conservés après vérification des empreintes. Sur les 22 tours désormais lisibles, la médiane des écarts hors masque par tour est de 0,033 % sur les valeurs publiées. Le bilan reste de **3 reprises acceptées sur 12**.
+
+[SVG récupéré](svg/02-ramures-comfy-2.svg) · [Calculs et relecture des quatre tours](relecture-ramures.json)
+
+Pour rejouer ce cas, ajouter `--only 02-ramures` à la commande en fin de page. Les tableaux ci-dessous conservent les résultats antérieurs au correctif.
 
 ## Ce qui a été rejoué
 
@@ -13,7 +23,7 @@ La suite est identique dans les deux parcours : même mise en conformité automa
 
 Les flèches de référence recalculées sur les dessins de départ sont identiques à celles de la campagne pour cinq dessins. Pour le sixième, 03-bambou, la campagne n’avait pas de valeur (maillage refusé) ; ce banc obtient 0,307 mm.
 
-## Résultats
+## Résultats avant correction
 
 Le changement hors masque est mesuré sur le SVG final, par rapport au dessin confié à l’IA au premier tour. Un second tour n’est joué que si le premier est refusé, comme dans la campagne.
 

@@ -3,12 +3,12 @@
 from PIL import Image, ImageDraw
 import pytest
 from shapely import wkt
-from shapely.geometry import box
+from shapely.geometry import Polygon, box
 
 from oxypanel import ai_retouch, corrections, projects
 from oxypanel.mechanical_case import file_digest, read_json, write_json
-from oxypanel.model import InputError
-from oxypanel.svg import write_svg
+from oxypanel.model import InputError, Settings
+from oxypanel.svg import read_svg, write_svg
 
 
 def _make_panel_svg(path, *, extra_cutout=False, gap_mm=6.0):
@@ -134,6 +134,7 @@ def test_reinsert_outside_mask_strips_drift_protects_zones_archives_and_is_rever
     stored = read_json(archive_file)
     assert stored["prompt"] == "Élargir le pont gauche sans toucher aux feuilles"
     assert stored["vectorization"]["format"] == "raster"
+    assert stored["seam_restored_mm2"] == archive["seam_restored_mm2"] == 0
     assert (archive_file.parent / stored["archived_source"]).is_file()
 
     # Apply proposal -> becomes active revision without outside drift
@@ -197,14 +198,11 @@ def test_reject_if_aggravated_leaves_no_proposal_when_ai_detaches_island(tmp_pat
 
 
 def _plate_with_slot():
-    from shapely.geometry import Polygon
-
     plate = box(0, 0, 200, 300)
     return Polygon(plate.exterior.coords, [box(60, 100, 140, 200).exterior.coords])
 
 
 def test_polygon_zone_keeps_exact_contours_outside_an_l_shaped_mask():
-    from oxypanel.model import Settings
     from shapely.ops import unary_union
 
     settings = Settings(panel_width_mm=200, panel_height_mm=300)
@@ -222,8 +220,6 @@ def test_polygon_zone_keeps_exact_contours_outside_an_l_shaped_mask():
 
 
 def test_polygon_zone_touching_the_frame_restores_metal_without_overlay_errors():
-    from oxypanel.model import Settings
-
     settings = Settings(panel_width_mm=200, panel_height_mm=300)
     original = _plate_with_slot()
     # The AI cuts into the 20 mm frame exactly along the mask edge.
@@ -237,10 +233,70 @@ def test_polygon_zone_touching_the_frame_restores_metal_without_overlay_errors()
 
 
 def test_polygon_zone_and_rectangle_are_exclusive():
-    from oxypanel.model import Settings
-
     settings = Settings(panel_width_mm=200, panel_height_mm=300)
     with pytest.raises(InputError):
         ai_retouch.reinsert_outside_mask(
             _plate_with_slot(), box(0, 0, 200, 300), settings, [0, 0, 10, 10], zone_geometry=box(0, 0, 10, 10)
         )
+
+
+@pytest.mark.parametrize("gap", [0.0, 5.7e-14])
+def test_mask_seam_separates_holes_that_touch_at_svg_precision(tmp_path, gap):
+    # A stepped mask cuts the sloping AI contour into two holes, as in 02-ramures.
+    settings = Settings(panel_width_mm=400, panel_height_mm=400)
+    original = box(0, 0, 400, 400)
+    corner = (282.422, 210.156)
+    zone = box(280, corner[1], 285, 215).union(box(corner[0], 208, 285, 215))
+    removed = Polygon([(279, 207), (279, 212), (corner[0], corner[1]),
+                       (corner[0], corner[1] - gap), (284, 207)])
+    retouched = original.difference(removed)
+    composited, info = ai_retouch.reinsert_outside_mask(
+        original, retouched, settings, None, zone_geometry=zone
+    )
+    svg = tmp_path / "retouche.svg"
+    write_svg(svg, composited, 400, 400)
+    actual = read_svg(svg, 400, 400)
+    assert len(actual.interiors) == 2
+    assert actual.symmetric_difference(original).difference(zone).area < 1e-6
+    restored = actual.difference(original.difference(removed.intersection(zone)))
+    assert 0 < restored.area == pytest.approx(info["seam_restored_mm2"], abs=1e-6)
+    assert restored.difference(box(282.27, 210, 282.58, 210.31)).area < 1e-6
+
+
+def test_seam_repair_keeps_original_void_and_protected_drawing(tmp_path):
+    settings = Settings(panel_width_mm=200, panel_height_mm=300, tolerance_mm=0.05)
+    original = _plate_with_slot()
+    # The protected slot ends at (140, 200), exactly where the new cut begins.
+    retouched = box(0, 0, 200, 300).difference(box(140, 200, 180, 260))
+    result, info = ai_retouch.reinsert_outside_mask(
+        original, retouched, settings, [20, 20, 170, 260], preserved_zones=[[60, 100, 80, 100]]
+    )
+    assert info["preserved_change_mm2"] == 0
+    assert 0 < info["seam_restored_mm2"] < 0.05**2
+    assert result.difference(original).area == 0
+    svg = tmp_path / "retouche.svg"
+    write_svg(svg, result, 200, 300)
+    assert len(read_svg(svg, 200, 300).interiors) == 2
+
+
+def test_contact_far_from_seam_requires_explicit_correction():
+    settings = Settings(panel_width_mm=200, panel_height_mm=300)
+    retouched = _plate_with_slot().difference(box(140, 200, 180, 260))
+    with pytest.raises(InputError, match="hors du bord du masque"):
+        ai_retouch.reinsert_outside_mask(box(0, 0, 200, 300), retouched, settings, [10, 10, 180, 280])
+
+
+def test_replay_does_not_forget_excess_outside_drift_from_first_round(tmp_path, monkeypatch):
+    from scripts import benchmark_ai_reinsertion as bench
+
+    spec = bench.conformance.default_spec()
+    original = box(0, 0, 400, 400)
+    first = original.difference(box(50, 50, 100, 100))
+    second = first.difference(box(220, 220, 250, 250))
+    monkeypatch.setattr(bench, "deflection", lambda *_: {"fleche_mm": 0.1})
+    monkeypatch.setattr(bench, "check_svg", lambda *_: {"findings": []})
+    _, row = bench.evaluate(second, first, box(200, 200, 300, 300), spec, 0.2, "second", tmp_path, original=original)
+    assert row["hors_masque_pct"] == 0
+    assert row["hors_masque_depuis_original_pct"] > bench.OUTSIDE_LIMIT_PERCENT
+    assert not row["admis"]
+    assert row["motif_refus"] == ["retouche hors masque depuis l’original"]

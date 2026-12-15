@@ -218,6 +218,12 @@ export default function AiRetouchPanel({
             nominal rétabli : {number(proposal.retouch_archive.nominal_restored_mm2, 2)} mm² · zones protégées :{' '}
             {proposal.junction_summary?.preserved_zones_intact ? 'intactes' : 'à vérifier'}.
           </p>
+          {proposal.retouch_archive.seam_restored_mm2 > 0 && (
+            <p className="helper">
+              Pour séparer les contours tangents, la retouche rétablit{' '}
+              {number(proposal.retouch_archive.seam_restored_mm2)} mm² de métal d’origine au bord du masque.
+            </p>
+          )}
           <p className="helper">
             Écart hors zone : {number(proposal.junction_summary?.outside_zone_change_mm2 ?? 0, 6)} mm² · Archive :{' '}
             {proposal.retouch_archive.archive_path}
