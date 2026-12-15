@@ -194,3 +194,53 @@ def test_reject_if_aggravated_leaves_no_proposal_when_ai_detaches_island(tmp_pat
         )
     after_proposals = list((proj / "proposals").glob("*")) if (proj / "proposals").exists() else []
     assert after_proposals == before_proposals
+
+
+def _plate_with_slot():
+    from shapely.geometry import Polygon
+
+    plate = box(0, 0, 200, 300)
+    return Polygon(plate.exterior.coords, [box(60, 100, 140, 200).exterior.coords])
+
+
+def test_polygon_zone_keeps_exact_contours_outside_an_l_shaped_mask():
+    from oxypanel.model import Settings
+    from shapely.ops import unary_union
+
+    settings = Settings(panel_width_mm=200, panel_height_mm=300)
+    original = _plate_with_slot()
+    # The AI fills the slot and also drifts by cutting a hole far outside the mask.
+    retouched = box(0, 0, 200, 300).difference(box(10, 250, 40, 280))
+    zone = unary_union([box(50, 90, 100, 210), box(50, 90, 150, 140)])  # L-shaped, not a rectangle
+    composited, info = ai_retouch.reinsert_outside_mask(original, retouched, settings, None, zone_geometry=zone)
+
+    assert info["zone_coords"] is None
+    assert info["outside_change_mm2"] <= 1e-6
+    assert composited.symmetric_difference(original).difference(zone).area <= 1e-6
+    assert info["discarded_outside_drift_mm2"] == pytest.approx(30 * 30 + 80 * 100 - zone.intersection(box(60, 100, 140, 200)).area)
+    assert composited.area == pytest.approx(original.area + zone.intersection(box(60, 100, 140, 200)).area)
+
+
+def test_polygon_zone_touching_the_frame_restores_metal_without_overlay_errors():
+    from oxypanel.model import Settings
+
+    settings = Settings(panel_width_mm=200, panel_height_mm=300)
+    original = _plate_with_slot()
+    # The AI cuts into the 20 mm frame exactly along the mask edge.
+    retouched = original.difference(box(0, 120, 30, 180))
+    zone = box(0, 110, 30, 190)
+    composited, info = ai_retouch.reinsert_outside_mask(
+        original, retouched, settings, None, zone_geometry=zone, border_mm=20
+    )
+    assert info["nominal_restored_mm2"] == pytest.approx(20 * 60)
+    assert composited.geom_type == "Polygon" and composited.is_valid
+
+
+def test_polygon_zone_and_rectangle_are_exclusive():
+    from oxypanel.model import Settings
+
+    settings = Settings(panel_width_mm=200, panel_height_mm=300)
+    with pytest.raises(InputError):
+        ai_retouch.reinsert_outside_mask(
+            _plate_with_slot(), box(0, 0, 200, 300), settings, [0, 0, 10, 10], zone_geometry=box(0, 0, 10, 10)
+        )

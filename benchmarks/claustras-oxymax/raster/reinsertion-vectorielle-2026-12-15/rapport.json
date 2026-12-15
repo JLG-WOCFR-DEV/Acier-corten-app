@@ -1,0 +1,1142 @@
+{
+ "schema_version": 1,
+ "started_utc": "2026-12-15T08:00:07.588979+00:00",
+ "platform": "Linux-7.3.6-11-omarchy-x86_64-with-glibc2.44",
+ "spec": {
+  "width_mm": 400,
+  "height_mm": 400,
+  "thickness_mm": 3,
+  "bridge_mm": 8,
+  "hole_mm": 3,
+  "border_mm": 20,
+  "tolerance_mm": 0.15,
+  "process": "laser",
+  "supplier": "Oxymax (Bretagne)",
+  "material": "S355J2WP"
+ },
+ "limite_hors_masque_pct": 1.0,
+ "implementation": {
+  "src/oxypanel/ai_retouch.py": "c9be55e0f9b21575e7d060eb961680846915ff809b24fa95f81a9cac2484d41f",
+  "src/oxypanel/conformance.py": "22c92791e433db678bf44b29c1846d0ab62ef0051b6b263780cd4621edff3e46",
+  "src/oxypanel/cutting_workflow.py": "8b3d3659ae3a53a73986e0ccff8c307977d1fa71ca14f3e193a7a88a4073fdc0",
+  "src/oxypanel/mechanical.py": "f355844a378d6f6bf631ec90b663fcccd46c310f54c4b5d265ee77eab47a7b5a",
+  "scripts/benchmark_ai_reinsertion.py (seconde passe)": "c27d303843f7638d16383f01f667f3dc2577d67cd600c5243377018d5ddbc9fe"
+ },
+ "references": {
+  "02-bambou": {
+   "fleche_mm": 0.1272097,
+   "fleche_campagne_mm": 0.1272097
+  },
+  "02-feuillage": {
+   "fleche_mm": 0.4512776,
+   "fleche_campagne_mm": 0.4512776
+  },
+  "02-ramures": {
+   "fleche_mm": 0.1898102,
+   "fleche_campagne_mm": 0.1898102
+  },
+  "03-bambou": {
+   "fleche_mm": 0.3069635,
+   "fleche_campagne_mm": null
+  },
+  "03-feuillage": {
+   "fleche_mm": 0.1873347,
+   "fleche_campagne_mm": 0.1873347
+  },
+  "03-ramures": {
+   "fleche_mm": 0.1580808,
+   "fleche_campagne_mm": 0.1580808
+  }
+ },
+ "reprises": {
+  "02-bambou": {
+   "chatgpt": {
+    "zone_masque_pct": 4.95,
+    "tours": [
+     {
+      "tour": 1,
+      "image": "chatgpt-1.png",
+      "image_sha256": "ae21f8d7b91912e2c4ddc0fa5634a3e91e3a963c8c5a3761459a9eb9620dfd6e",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 2.408,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CLOSE_CUTS",
+       "CUTOUT_NECK",
+       "DISCONNECTED_METAL"
+      ],
+      "secondes_trace_et_reinsertion": 0.77,
+      "secondes_conformite": 11.45,
+      "constats": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_pct": 0.041,
+      "dans_masque_pct": 0.425,
+      "ajour_pct": 43.34,
+      "fleche_mm": 0.1253876,
+      "limite_mm": 0.42462776999999996,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.1253876,
+       "secondes": 48.2
+      },
+      "svg_sha256": "5e030a64ce7a47047104d6cb457b9258dab58f5acb52fba5e4b839502c3fc965",
+      "admis": false,
+      "motif_refus": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_depuis_original_pct": 0.041
+     },
+     {
+      "tour": 2,
+      "image": "chatgpt-2.png",
+      "image_sha256": "afd979fe896bc9fb8fe0d2388436990692255796b8f8f50b278fea7c5c0d5045",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 3.531,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CLOSE_CUTS",
+       "CUTOUT_TIP",
+       "SMALL_CUTOUT"
+      ],
+      "secondes_trace_et_reinsertion": 0.79,
+      "secondes_conformite": 9.91,
+      "constats": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_pct": 0.277,
+      "dans_masque_pct": 2.217,
+      "ajour_pct": 44.21,
+      "fleche_mm": 0.1213239,
+      "limite_mm": 0.42462776999999996,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.1213239,
+       "secondes": 44.9
+      },
+      "svg_sha256": "ac5ce026a82d8d7cec1146a1924c43b88fef5be6787d2ca43e9643f4b51606f7",
+      "admis": false,
+      "motif_refus": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_depuis_original_pct": 0.315
+     }
+    ],
+    "pixel_campagne": [
+     {
+      "tour": 1,
+      "secondes_moteur": 38.189,
+      "secondes_controle": 6.9,
+      "constats": [],
+      "hors_masque_pct": 2.271,
+      "fleche_mm": 0.1264557,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 87.05,
+      "admis_file_comprise": false
+     },
+     {
+      "tour": 2,
+      "secondes_moteur": 21.348,
+      "secondes_controle": 9.92,
+      "constats": [],
+      "hors_masque_pct": 2.521,
+      "fleche_mm": 0.1227899,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 161.9,
+      "admis_file_comprise": false
+     }
+    ]
+   },
+   "comfy": {
+    "zone_masque_pct": 4.95,
+    "tours": [
+     {
+      "tour": 1,
+      "image": "comfy-1.png",
+      "image_sha256": "1f1d56a12af6386574d3a38e88742b6ac99a321a0cf4d6c9928256e169bda456",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 1.129,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CUTOUT_NECK",
+       "DISCONNECTED_METAL"
+      ],
+      "secondes_trace_et_reinsertion": 0.72,
+      "secondes_conformite": 11.91,
+      "constats": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_pct": 0.032,
+      "dans_masque_pct": 0.307,
+      "ajour_pct": 43.55,
+      "fleche_mm": 0.1241675,
+      "limite_mm": 0.42462776999999996,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.1241675,
+       "secondes": 37.7
+      },
+      "svg_sha256": "eafd986962c63ec4f98918c3eee04d79cec5d182e69cc25aa31e5a1180e63dca",
+      "admis": false,
+      "motif_refus": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_depuis_original_pct": 0.032
+     },
+     {
+      "tour": 2,
+      "image": "comfy-2.png",
+      "image_sha256": "c5ceb914abbb89f8eddb6c5be816799cb5ac49af6e4c050164142e58c74be321",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 1.336,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CLOSE_CUTS",
+       "SMALL_CUTOUT"
+      ],
+      "secondes_trace_et_reinsertion": 0.7,
+      "secondes_conformite": 10.07,
+      "constats": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_pct": 0.025,
+      "dans_masque_pct": 0.218,
+      "ajour_pct": 43.59,
+      "fleche_mm": 0.1228954,
+      "limite_mm": 0.42462776999999996,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.1228954,
+       "secondes": 45.5
+      },
+      "svg_sha256": "dac702e73057c58658ed281c6ecc71d2e0c3f0fe40d19653d093d7d3cb6c4725",
+      "admis": false,
+      "motif_refus": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_depuis_original_pct": 0.054
+     }
+    ],
+    "pixel_campagne": [
+     {
+      "tour": 1,
+      "secondes_moteur": 95.964,
+      "secondes_controle": 8.18,
+      "constats": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_pct": 0.666,
+      "fleche_mm": 0.1233513,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 257.11,
+      "admis_file_comprise": false
+     },
+     {
+      "tour": 2,
+      "secondes_moteur": 110.772,
+      "secondes_controle": 9.97,
+      "constats": [],
+      "hors_masque_pct": 2.479,
+      "fleche_mm": 0.1249773,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 705.77,
+      "admis_file_comprise": false
+     }
+    ]
+   }
+  },
+  "02-feuillage": {
+   "chatgpt": {
+    "zone_masque_pct": 4.01,
+    "tours": [
+     {
+      "tour": 1,
+      "image": "chatgpt-1.png",
+      "image_sha256": "0feb9b45ebe401dfeedf0e78ec2d0482b65f4ea89a5378ca5ed6a32ce7b22a9e",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 1.006,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CLOSE_CUTS"
+      ],
+      "secondes_trace_et_reinsertion": 0.75,
+      "secondes_conformite": 5.47,
+      "constats": [],
+      "hors_masque_pct": 0.026,
+      "dans_masque_pct": 0.061,
+      "ajour_pct": 32.96,
+      "fleche_mm": 0.448825,
+      "limite_mm": 0.1573136,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.448825,
+       "secondes": 37.4
+      },
+      "svg_sha256": "7dde5f68beccb1ed4404c12c7931ada3f7ed50989aeb29bab37b7a5e016fb365",
+      "admis": false,
+      "motif_refus": [
+       "flèche"
+      ],
+      "hors_masque_depuis_original_pct": 0.026
+     },
+     {
+      "tour": 2,
+      "image": "chatgpt-2.png",
+      "image_sha256": "f6e22f874c3cd5d62b7ab70a5e956d3bb1ac1c48217b3e2cf46913ef417274b5",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 1.057,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [],
+      "secondes_trace_et_reinsertion": 0.77,
+      "secondes_conformite": 5.35,
+      "constats": [],
+      "hors_masque_pct": 0.023,
+      "dans_masque_pct": 0.08,
+      "ajour_pct": 32.92,
+      "fleche_mm": 0.4482555,
+      "limite_mm": 0.1573136,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.4482555,
+       "secondes": 39.3
+      },
+      "svg_sha256": "b8ac0586cb8836f12cf8dab40d06cd2aaf00d7376232648244ef8d766bb86df4",
+      "admis": false,
+      "motif_refus": [
+       "flèche"
+      ],
+      "hors_masque_depuis_original_pct": 0.049
+     }
+    ],
+    "pixel_campagne": [
+     {
+      "tour": 1,
+      "secondes_moteur": 16.44,
+      "secondes_controle": 18.16,
+      "constats": [],
+      "hors_masque_pct": 0.194,
+      "fleche_mm": null,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 41.17,
+      "admis_file_comprise": false
+     },
+     {
+      "tour": 2,
+      "secondes_moteur": 17.03,
+      "secondes_controle": 5.16,
+      "constats": [],
+      "hors_masque_pct": 0.561,
+      "fleche_mm": 0.4472605,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 115.73,
+      "admis_file_comprise": false
+     }
+    ]
+   },
+   "comfy": {
+    "zone_masque_pct": 4.01,
+    "tours": [
+     {
+      "tour": 1,
+      "image": "comfy-1.png",
+      "image_sha256": "340fbdb40eb55cd97e82d4f7dc8b5d395ed3b205fcf625444c1fad8fc3bf0dce",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 1.456,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CLOSE_CUTS"
+      ],
+      "secondes_trace_et_reinsertion": 0.59,
+      "secondes_conformite": 5.61,
+      "constats": [],
+      "hors_masque_pct": 0.038,
+      "dans_masque_pct": 0.247,
+      "ajour_pct": 32.91,
+      "fleche_mm": 0.4446711,
+      "limite_mm": 0.1573136,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.4446711,
+       "secondes": 37.6
+      },
+      "svg_sha256": "5a26241630e29b24d46de31e93ef8685fafb75686a314f6eceeb7e77a7598f46",
+      "admis": false,
+      "motif_refus": [
+       "flèche"
+      ],
+      "hors_masque_depuis_original_pct": 0.038
+     },
+     {
+      "tour": 2,
+      "image": "comfy-2.png",
+      "image_sha256": "fee3e2c6280bdf4ef1ba33a63f71eb4adb5a37a02794ba1c9256748c8022eabb",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 1.379,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CLOSE_CUTS",
+       "DISCONNECTED_METAL"
+      ],
+      "secondes_trace_et_reinsertion": 0.68,
+      "secondes_conformite": 5.75,
+      "constats": [],
+      "hors_masque_pct": 0.023,
+      "dans_masque_pct": 0.352,
+      "ajour_pct": 32.63,
+      "fleche_mm": 0.1477706,
+      "limite_mm": 0.1573136,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.1477706,
+       "secondes": 40.3
+      },
+      "svg_sha256": "1e97f2826c4fa244b39a1f60888aa87f6bf426c3522f25393a20f4bcc3d0f179",
+      "admis": true,
+      "motif_refus": [],
+      "hors_masque_depuis_original_pct": 0.061
+     }
+    ],
+    "pixel_campagne": [
+     {
+      "tour": 1,
+      "secondes_moteur": 96.63,
+      "secondes_controle": 6.74,
+      "constats": [],
+      "hors_masque_pct": 0.661,
+      "fleche_mm": null,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 213.03,
+      "admis_file_comprise": false
+     },
+     {
+      "tour": 2,
+      "secondes_moteur": 107.892,
+      "secondes_controle": 7.24,
+      "constats": [],
+      "hors_masque_pct": 0.56,
+      "fleche_mm": 0.1480371,
+      "admis": true,
+      "temps_cumule_file_comprise_s": 649.65,
+      "admis_file_comprise": true
+     }
+    ]
+   }
+  },
+  "02-ramures": {
+   "chatgpt": {
+    "zone_masque_pct": 4.944,
+    "tours": [
+     {
+      "tour": 1,
+      "image": "chatgpt-1.png",
+      "image_sha256": "8f98af88423a241defb9bf7b01121562be457e8f9d916412fbf492e0b66ce986",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 2.291,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CLOSE_CUTS",
+       "CUTOUT_TIP",
+       "DISCONNECTED_METAL",
+       "SMALL_CUTOUT"
+      ],
+      "secondes_trace_et_reinsertion": 0.77,
+      "secondes_conformite": 1.44,
+      "constats": [
+       "OPEN_AREA"
+      ],
+      "hors_masque_pct": 0.034,
+      "dans_masque_pct": 0.383,
+      "ajour_pct": 50.91,
+      "fleche_mm": 0.1889353,
+      "limite_mm": 0.1512769,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.1889353,
+       "secondes": 31.5
+      },
+      "svg_sha256": "864739f56fe30eb74a2c2056c99e5ae2fa39565a3fe6cca254f62539c12140f1",
+      "admis": false,
+      "motif_refus": [
+       "OPEN_AREA",
+       "flèche"
+      ],
+      "hors_masque_depuis_original_pct": 0.034
+     },
+     {
+      "tour": 2,
+      "image": "chatgpt-2.png",
+      "image_sha256": "0b5766fa6dcfa75e718b672ade56a31a9bed112ce82527f51e5168867c972737",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 1.796,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CLOSE_CUTS",
+       "DISCONNECTED_METAL",
+       "SMALL_CUTOUT"
+      ],
+      "secondes_trace_et_reinsertion": 0.78,
+      "secondes_conformite": 1.73,
+      "constats": [
+       "OPEN_AREA"
+      ],
+      "hors_masque_pct": 0.026,
+      "dans_masque_pct": 0.074,
+      "ajour_pct": 50.91,
+      "fleche_mm": 0.1889039,
+      "limite_mm": 0.1512769,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.1889039,
+       "secondes": 31.4
+      },
+      "svg_sha256": "1e6d72300ea45b5abe4f0613a41f1724e530f79108fa224a8e3aca72a1d511f9",
+      "admis": false,
+      "motif_refus": [
+       "OPEN_AREA",
+       "flèche"
+      ],
+      "hors_masque_depuis_original_pct": 0.059
+     }
+    ],
+    "pixel_campagne": [
+     {
+      "tour": 1,
+      "secondes_moteur": 63.431,
+      "secondes_controle": 4.0,
+      "constats": [
+       "OPEN_AREA"
+      ],
+      "hors_masque_pct": 0.167,
+      "fleche_mm": 0.1891861,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 118.88,
+      "admis_file_comprise": false
+     },
+     {
+      "tour": 2,
+      "secondes_moteur": 56.056,
+      "secondes_controle": 4.05,
+      "constats": [
+       "OPEN_AREA"
+      ],
+      "hors_masque_pct": 0.169,
+      "fleche_mm": 0.1892664,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 225.57,
+      "admis_file_comprise": false
+     }
+    ]
+   },
+   "comfy": {
+    "zone_masque_pct": 4.944,
+    "tours": [
+     {
+      "tour": 1,
+      "image": "comfy-1.png",
+      "image_sha256": "75befd3c0cd0c30ae52027927d6b620fb3bfd2a5ecff8862f24099176001b469",
+      "seuil_trace": 125,
+      "derive_ia_ecartee_hors_masque_pct": 1.291,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CLOSE_CUTS",
+       "EROSION_DISCONNECTION",
+       "SMALL_CUTOUT",
+       "THIN_METAL"
+      ],
+      "secondes_trace_et_reinsertion": 0.6,
+      "secondes_conformite": 11.22,
+      "constats": [
+       "EROSION_DISCONNECTION",
+       "THIN_METAL"
+      ],
+      "hors_masque_pct": 1.365,
+      "dans_masque_pct": 0.142,
+      "ajour_pct": 49.81,
+      "fleche_mm": 0.1882901,
+      "limite_mm": 0.1512769,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.1882901,
+       "secondes": 27.6
+      },
+      "svg_sha256": "40c0ba0e1e212e748a5946f733365c16b501075d0ad79c433a90d51c6fcaaf62",
+      "admis": false,
+      "motif_refus": [
+       "EROSION_DISCONNECTION, THIN_METAL",
+       "retouche hors masque",
+       "flèche"
+      ],
+      "hors_masque_depuis_original_pct": 1.365
+     },
+     {
+      "tour": 2,
+      "image": "comfy-2.png",
+      "image_sha256": "0d1414ac4146fb3a58053cc43e96fcd105b843ffb2d3c174ec58094c8b4856e7",
+      "admis": false,
+      "motif_refus": [
+       "recomposition refusée : Contours croisés ou tangents ; correction explicite nécessaire."
+      ],
+      "secondes": 0.62
+     }
+    ],
+    "pixel_campagne": [
+     {
+      "tour": 1,
+      "secondes_moteur": 100.249,
+      "secondes_controle": 13.73,
+      "constats": [],
+      "hors_masque_pct": 1.377,
+      "fleche_mm": 0.1862915,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 255.61,
+      "admis_file_comprise": false
+     },
+     {
+      "tour": 2,
+      "secondes_moteur": 110.858,
+      "secondes_controle": 2.42,
+      "constats": [
+       "OPEN_AREA"
+      ],
+      "hors_masque_pct": 0.585,
+      "fleche_mm": 0.1867328,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 923.92,
+      "admis_file_comprise": false
+     }
+    ]
+   }
+  },
+  "03-bambou": {
+   "chatgpt": {
+    "zone_masque_pct": 3.974,
+    "tours": [
+     {
+      "tour": 1,
+      "image": "chatgpt-1.png",
+      "image_sha256": "61e40279e05ddf250995f8e7f8129912952fdad362d14d31921e3cbdedb2a7dc",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 2.44,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CLOSE_CUTS",
+       "CUTOUT_TIP",
+       "SMALL_CUTOUT"
+      ],
+      "secondes_trace_et_reinsertion": 0.81,
+      "secondes_conformite": 13.44,
+      "constats": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_pct": 0.077,
+      "dans_masque_pct": 0.316,
+      "ajour_pct": 45.38,
+      "fleche_mm": 0.3061745,
+      "limite_mm": 0.42462776999999996,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.3061745,
+       "secondes": 36.3
+      },
+      "svg_sha256": "96cc06a2840eacebfa071475ea150f143a320ba7040056196940dad5be53ae12",
+      "admis": false,
+      "motif_refus": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_depuis_original_pct": 0.077
+     },
+     {
+      "tour": 2,
+      "image": "chatgpt-2.png",
+      "image_sha256": "37c8c4bbeea5a9c672d13f6618e2f7fe033538510cef28f5720dbd79a2b8cae7",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 2.376,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [],
+      "secondes_trace_et_reinsertion": 0.76,
+      "secondes_conformite": 0.49,
+      "constats": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_pct": 0.0,
+      "dans_masque_pct": 0.145,
+      "ajour_pct": 45.37,
+      "fleche_mm": 0.3063408,
+      "limite_mm": 0.42462776999999996,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.3063408,
+       "secondes": 47.3
+      },
+      "svg_sha256": "d46d7895f5bf5182ee6b81ea7b582c8400e54dacbc89e8f6630dedc71babde71",
+      "admis": false,
+      "motif_refus": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_depuis_original_pct": 0.077
+     }
+    ],
+    "pixel_campagne": [
+     {
+      "tour": 1,
+      "secondes_moteur": 18.583,
+      "secondes_controle": 6.72,
+      "constats": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_pct": 0.998,
+      "fleche_mm": null,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 29.05,
+      "admis_file_comprise": false
+     },
+     {
+      "tour": 2,
+      "secondes_moteur": 37.362,
+      "secondes_controle": 7.47,
+      "constats": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_pct": 1.0,
+      "fleche_mm": null,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 77.1,
+      "admis_file_comprise": false
+     }
+    ]
+   },
+   "comfy": {
+    "zone_masque_pct": 3.974,
+    "tours": [
+     {
+      "tour": 1,
+      "image": "comfy-1.png",
+      "image_sha256": "a349c177d71fa2dda2353655dbd7a3924de2c4a62474c570c7baefe419f07d4e",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 1.6,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CLOSE_CUTS",
+       "SMALL_CUTOUT"
+      ],
+      "secondes_trace_et_reinsertion": 0.62,
+      "secondes_conformite": 13.53,
+      "constats": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_pct": 0.073,
+      "dans_masque_pct": 0.23,
+      "ajour_pct": 45.33,
+      "fleche_mm": 0.3064849,
+      "limite_mm": 0.42462776999999996,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.3064849,
+       "secondes": 36.1
+      },
+      "svg_sha256": "28ae6b7182826a615f2813be863f822d407888ca18ba527f20515f40fdebdd9d",
+      "admis": false,
+      "motif_refus": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_depuis_original_pct": 0.073
+     },
+     {
+      "tour": 2,
+      "image": "comfy-2.png",
+      "image_sha256": "6b28f85dc73b4f0bd79962a96887d4a3f2b4c144c1dbcf1f5c0f5a9b7503633c",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 2.364,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CLOSE_CUTS",
+       "SMALL_CUTOUT"
+      ],
+      "secondes_trace_et_reinsertion": 0.64,
+      "secondes_conformite": 12.12,
+      "constats": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_pct": 0.027,
+      "dans_masque_pct": 0.18,
+      "ajour_pct": 45.29,
+      "fleche_mm": 0.3059969,
+      "limite_mm": 0.42462776999999996,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.3059969,
+       "secondes": 35.3
+      },
+      "svg_sha256": "992a0b6498d9754b41b6f5a62265c232fbd54fe94283d8aa70f0f5ca94aca6f9",
+      "admis": false,
+      "motif_refus": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_depuis_original_pct": 0.098
+     }
+    ],
+    "pixel_campagne": [
+     {
+      "tour": 1,
+      "secondes_moteur": 93.204,
+      "secondes_controle": 8.64,
+      "constats": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_pct": 0.996,
+      "fleche_mm": null,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 302.44,
+      "admis_file_comprise": false
+     },
+     {
+      "tour": 2,
+      "secondes_moteur": 106.74,
+      "secondes_controle": 9.82,
+      "constats": [
+       "CUT_DENSITY"
+      ],
+      "hors_masque_pct": 0.751,
+      "fleche_mm": 0.3027398,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 1081.65,
+      "admis_file_comprise": false
+     }
+    ]
+   }
+  },
+  "03-feuillage": {
+   "chatgpt": {
+    "zone_masque_pct": 4.027,
+    "tours": [
+     {
+      "tour": 1,
+      "image": "chatgpt-1.png",
+      "image_sha256": "1930055ba0311367e950a00184fd58c01c47063a329140ffec3b854a6faaa568",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 0.82,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CLOSE_CUTS"
+      ],
+      "secondes_trace_et_reinsertion": 0.78,
+      "secondes_conformite": 4.59,
+      "constats": [],
+      "hors_masque_pct": 0.026,
+      "dans_masque_pct": 0.05,
+      "ajour_pct": 34.9,
+      "fleche_mm": 0.1859914,
+      "limite_mm": 0.1573136,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.1859914,
+       "secondes": 39.7
+      },
+      "svg_sha256": "eb861e6d743a1dfe80e6be051d892382735f6985bb4b12cf2a56378d0a1c2024",
+      "admis": false,
+      "motif_refus": [
+       "flèche"
+      ],
+      "hors_masque_depuis_original_pct": 0.026
+     },
+     {
+      "tour": 2,
+      "image": "chatgpt-2.png",
+      "image_sha256": "bfc2afe9c94b765779ed13a6796360473807d0b3b88901bcc4d8b51c220a23af",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 1.168,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CLOSE_CUTS",
+       "CUTOUT_TIP",
+       "SMALL_CUTOUT"
+      ],
+      "secondes_trace_et_reinsertion": 0.75,
+      "secondes_conformite": 4.41,
+      "constats": [],
+      "hors_masque_pct": 0.058,
+      "dans_masque_pct": 0.223,
+      "ajour_pct": 34.76,
+      "fleche_mm": null,
+      "limite_mm": 0.1573136,
+      "calcul": {
+       "execution_status": "failed",
+       "numerical_status": "not_evaluated",
+       "reason": "Diagnostic solveur non favorable ou tables de sortie absentes.",
+       "fleche_mm": null,
+       "secondes": 12.1
+      },
+      "svg_sha256": "192d87c9abbbd46a6b087b62b74630d2062cf2f6d20669ba55fdabc16738d42f",
+      "admis": false,
+      "motif_refus": [
+       "Diagnostic solveur non favorable ou tables de sortie absentes."
+      ],
+      "hors_masque_depuis_original_pct": 0.084
+     }
+    ],
+    "pixel_campagne": [
+     {
+      "tour": 1,
+      "secondes_moteur": 36.719,
+      "secondes_controle": 6.47,
+      "constats": [],
+      "hors_masque_pct": 0.557,
+      "fleche_mm": 0.1853298,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 86.46,
+      "admis_file_comprise": false
+     },
+     {
+      "tour": 2,
+      "secondes_moteur": 35.77,
+      "secondes_controle": 4.66,
+      "constats": [],
+      "hors_masque_pct": 0.559,
+      "fleche_mm": 0.1782377,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 186.01,
+      "admis_file_comprise": false
+     }
+    ]
+   },
+   "comfy": {
+    "zone_masque_pct": 4.027,
+    "tours": [
+     {
+      "tour": 1,
+      "image": "comfy-1.png",
+      "image_sha256": "2ae581273c13253f5bc9a7c6e856e29e6a8b58a3a4778de534d4528121949eee",
+      "seuil_trace": 126,
+      "derive_ia_ecartee_hors_masque_pct": 1.401,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [
+       "CLOSE_CUTS"
+      ],
+      "secondes_trace_et_reinsertion": 0.59,
+      "secondes_conformite": 5.5,
+      "constats": [],
+      "hors_masque_pct": 0.146,
+      "dans_masque_pct": 0.238,
+      "ajour_pct": 34.87,
+      "fleche_mm": 0.1813241,
+      "limite_mm": 0.1573136,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.1813241,
+       "secondes": 33.6
+      },
+      "svg_sha256": "fe19b3560753c70fd933393456283b7b357ee757eadd464031f7252c59e81a10",
+      "admis": false,
+      "motif_refus": [
+       "flèche"
+      ],
+      "hors_masque_depuis_original_pct": 0.146
+     }
+    ],
+    "pixel_campagne": [
+     {
+      "tour": 1,
+      "secondes_moteur": 94.103,
+      "secondes_controle": 8.11,
+      "constats": [],
+      "hors_masque_pct": 0.573,
+      "fleche_mm": 0.1531864,
+      "admis": true,
+      "temps_cumule_file_comprise_s": 317.32,
+      "admis_file_comprise": true
+     }
+    ]
+   }
+  },
+  "03-ramures": {
+   "chatgpt": {
+    "zone_masque_pct": 4.01,
+    "tours": [
+     {
+      "tour": 1,
+      "image": "chatgpt-1.png",
+      "image_sha256": "e813711684e3deea5b0447ac7b43813de5b0dfa0a4b821c07c68e898d6fb3186",
+      "seuil_trace": 127,
+      "derive_ia_ecartee_hors_masque_pct": 0.792,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [],
+      "secondes_trace_et_reinsertion": 0.77,
+      "secondes_conformite": 1.11,
+      "constats": [],
+      "hors_masque_pct": 0.034,
+      "dans_masque_pct": 0.169,
+      "ajour_pct": 49.73,
+      "fleche_mm": 0.08754696,
+      "limite_mm": 0.1512769,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.08754696,
+       "secondes": 30.1
+      },
+      "svg_sha256": "d2cb45fd1d97e30e055b8ebfa3304282eb19102b29f0c495ac1010efe717bb6c",
+      "admis": true,
+      "motif_refus": [],
+      "hors_masque_depuis_original_pct": 0.034
+     }
+    ],
+    "pixel_campagne": [
+     {
+      "tour": 1,
+      "secondes_moteur": 19.606,
+      "secondes_controle": 4.65,
+      "constats": [],
+      "hors_masque_pct": 0.326,
+      "fleche_mm": 0.0871405,
+      "admis": true,
+      "temps_cumule_file_comprise_s": 55.61,
+      "admis_file_comprise": true
+     }
+    ]
+   },
+   "comfy": {
+    "zone_masque_pct": 4.01,
+    "tours": [
+     {
+      "tour": 1,
+      "image": "comfy-1.png",
+      "image_sha256": "e5061e3b05611b0822f662abf4f6f82b394f9bc8d2c94817c0ce7ff0fc963502",
+      "seuil_trace": 125,
+      "derive_ia_ecartee_hors_masque_pct": 1.125,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [],
+      "secondes_trace_et_reinsertion": 0.56,
+      "secondes_conformite": 1.11,
+      "constats": [],
+      "hors_masque_pct": 0.036,
+      "dans_masque_pct": 0.145,
+      "ajour_pct": 49.9,
+      "fleche_mm": 0.1531554,
+      "limite_mm": 0.1512769,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.1531554,
+       "secondes": 30.1
+      },
+      "svg_sha256": "40f01e1ec2803a0d5c2cd73f07d7e357fbe974337f5caa0b7bb2e6a9f51ab4b1",
+      "admis": false,
+      "motif_refus": [
+       "flèche"
+      ],
+      "hors_masque_depuis_original_pct": 0.036
+     },
+     {
+      "tour": 2,
+      "image": "comfy-2.png",
+      "image_sha256": "c28f92f8be23a1e770b86125d98805932ba8e6b0489284d9e391cfa0e12a40ca",
+      "seuil_trace": 125,
+      "derive_ia_ecartee_hors_masque_pct": 1.21,
+      "metal_nominal_retabli_mm2": 0.0,
+      "constats_avant_conformite": [],
+      "secondes_trace_et_reinsertion": 0.6,
+      "secondes_conformite": 1.31,
+      "constats": [],
+      "hors_masque_pct": 0.023,
+      "dans_masque_pct": 0.219,
+      "ajour_pct": 49.86,
+      "fleche_mm": 0.1502495,
+      "limite_mm": 0.1512769,
+      "calcul": {
+       "execution_status": "completed",
+       "numerical_status": "satisfactory",
+       "reason": null,
+       "fleche_mm": 0.1502495,
+       "secondes": 30.3
+      },
+      "svg_sha256": "34e09fea771d903c3e9814e810c5bb1683b550d91827f785e40da3635532bfcb",
+      "admis": true,
+      "motif_refus": [],
+      "hors_masque_depuis_original_pct": 0.058
+     }
+    ],
+    "pixel_campagne": [
+     {
+      "tour": 1,
+      "secondes_moteur": 92.902,
+      "secondes_controle": 13.65,
+      "constats": [],
+      "hors_masque_pct": 0.162,
+      "fleche_mm": 0.155236,
+      "admis": false,
+      "temps_cumule_file_comprise_s": 626.66,
+      "admis_file_comprise": false
+     },
+     {
+      "tour": 2,
+      "secondes_moteur": 93.103,
+      "secondes_controle": 5.28,
+      "constats": [],
+      "hors_masque_pct": 0.313,
+      "fleche_mm": 0.1508817,
+      "admis": true,
+      "temps_cumule_file_comprise_s": 906.5,
+      "admis_file_comprise": false
+     }
+    ]
+   }
+  }
+ },
+ "finished_utc": "2026-12-15T08:21:23.977934+00:00",
+ "passes": [
+  {
+   "dessins": [
+    "02-bambou",
+    "02-feuillage"
+   ],
+   "debut": "2026-12-15T08:00:07.588979+00:00",
+   "fin": "interrompu après ces deux dessins, rapport écrit dessin par dessin"
+  },
+  {
+   "dessins": [
+    "02-ramures",
+    "03-bambou",
+    "03-feuillage",
+    "03-ramures"
+   ],
+   "debut": "2026-12-15T08:10:33.719286+00:00",
+   "fin": "2026-12-15T08:21:23.977934+00:00"
+  }
+ ]
+}

@@ -102,14 +102,28 @@ def reinsert_outside_mask(
     reserved_zones=None,
     border_mm=None,
     enforce_nominal_metal=True,
+    zone_geometry=None,
 ):
-    """Composite retouched geometry inside `zone_mm` while keeping exact original contours outside."""
-    zone_coords, zone_box = corrections._rect(zone_mm, settings, "zone de retouche IA")
+    """Composite retouched geometry inside `zone_mm` while keeping exact original contours outside.
+
+    `zone_geometry` replaces the rectangle by any polygonal zone in panel millimetres (for example the
+    white area of a retouch mask); `zone_mm` must then be None.
+    """
+    if zone_geometry is None:
+        zone_coords, zone_box = corrections._rect(zone_mm, settings, "zone de retouche IA")
+    else:
+        if zone_mm is not None:
+            raise InputError("Zone de retouche : rectangle ou polygone, pas les deux.", code="schema")
+        panel = box(0, 0, settings.panel_width_mm, settings.panel_height_mm)
+        zone_coords, zone_box = None, conformance._clean(zone_geometry.intersection(panel))
+        if zone_box.is_empty or zone_box.area <= 1e-6:
+            raise InputError("La zone de retouche polygonale est vide dans le panneau.")
     preserved_coords, preserved = corrections._preserved_rects(preserved_zones, settings)
     corrections.check_zone_conflicts(original_geometry, preserved, reserved_zones)
 
     bounds = box(0, 0, settings.panel_width_mm, settings.panel_height_mm)
-    allowed = zone_box if preserved is None else zone_box.difference(preserved)
+    # Polygon-only intermediates: touching edges otherwise leave line pieces that break later overlays.
+    allowed = zone_box if preserved is None else conformance._clean(zone_box.difference(preserved))
     if allowed.is_empty or allowed.area <= 1e-6:
         raise InputError("La zone de retouche est entièrement couverte par des zones protégées.")
 
@@ -117,9 +131,9 @@ def reinsert_outside_mask(
         retouched_geometry.symmetric_difference(original_geometry).difference(allowed).area
     )
 
-    outside_original = original_geometry.difference(allowed)
-    inside_retouched = retouched_geometry.intersection(allowed)
-    composited = unary_union([outside_original, inside_retouched]).intersection(bounds)
+    outside_original = conformance._clean(original_geometry.difference(allowed))
+    inside_retouched = conformance._clean(retouched_geometry.intersection(allowed))
+    composited = conformance._clean(unary_union([outside_original, inside_retouched]).intersection(bounds))
 
     nominal_restored_mm2 = 0.0
     if enforce_nominal_metal and (border_mm is not None or reserved_zones):
@@ -129,7 +143,7 @@ def reinsert_outside_mask(
         for zone in reserved_zones or []:
             nominal_parts.append(cutting_workflow.reserved_rectangle(zone))
         if nominal_parts:
-            restore = unary_union(nominal_parts).intersection(allowed)
+            restore = conformance._clean(unary_union(nominal_parts).intersection(allowed))
             nominal_restored_mm2 = float(restore.difference(composited).area)
             if nominal_restored_mm2 > 1e-6:
                 composited = unary_union([composited, restore]).intersection(bounds)

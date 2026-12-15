@@ -36,6 +36,10 @@ PYTHONPATH=src .venv/bin/python -m oxypanel.conformance image.png sortie.svg --w
 
 Les seuils sont ceux du brief de l'application (pont 8 mm, ouverture 3 mm, bordure 20 mm), provisoires tant qu'Oxymax ne les a pas confirmés.
 
+## Réinsertion vectorielle des retouches IA · 15 décembre 2026
+
+Les retouches ChatGPT et ComfyUI du 25 novembre ont été rejouées sans nouvelle génération, en réinsérant les contours vectoriels d’origine hors du masque au lieu de recomposer les pixels. Le changement hors masque tombe d’une médiane de 0,579 % à 0,034 % du panneau. Les reprises acceptées passent de 4 à 3 sur 12 : les refus restants viennent de la flèche et de la densité de coupe dans le masque. [Méthode, résultats et limites](reinsertion-vectorielle-2026-12-15/bilan.md)
+
 ## Gabarit et retouche ciblée du bambou · 2 décembre 2026
 
 Sur une paire de tirages avec le même prompt, le gabarit réduit de 60 % le métal manquant dans le cadre. Les deux variantes restent refusées. Les deux essais de retouche aggravent le manque de métal dans la réserve visée, y compris avec une consigne cotée. Le banc isole aussi l’effet du passage par le PNG de retouche à 533 px. [Méthode, résultats et fichiers](bambou-gabarit-2026-12-02/README.md)
