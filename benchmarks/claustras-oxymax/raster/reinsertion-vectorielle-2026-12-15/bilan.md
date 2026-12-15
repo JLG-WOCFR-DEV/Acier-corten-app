@@ -1,5 +1,7 @@
 # Réinsertion vectorielle des retouches IA · banc du 15 décembre 2026
 
+[Variante manuelle à raccords locaux](ramures-locales/README.md) · Le nouveau dessin satisfait les critères comparatifs de 02-ramures. Il reste hors du décompte des reprises IA.
+
 ## Correctif du 15 décembre · deuxième tour des ramures
 
 Le deuxième tour ComfyUI de 02-ramures est désormais lisible. Au coin du masque (282,422 mm, 210,156 mm), les deux ouvertures avaient un écart inférieur à la précision des coordonnées SVG. La proposition restaure 0,017643 mm² de métal d’origine à l’intérieur du masque, dans un rayon limité par la tolérance du tracé et plafonné à 0,15 mm. Le lecteur SVG reste strict. Cette correction locale laisse le dessin hors masque intact.

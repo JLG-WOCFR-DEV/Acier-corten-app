@@ -1,0 +1,106 @@
+{
+  "spec": {
+    "width_mm": 400,
+    "height_mm": 400,
+    "thickness_mm": 3,
+    "bridge_mm": 8,
+    "hole_mm": 3,
+    "border_mm": 20,
+    "tolerance_mm": 0.15,
+    "process": "laser",
+    "supplier": "Oxymax (Bretagne)",
+    "material": "S355J2WP"
+  },
+  "source_sha256": "c734bc55a5310c87438eeccc0d0c0c983b2b11d39b4853b03ee69e59f48593d2",
+  "masque_sha256": "f88250834414596da38e2895e04b1609d25d66b2800d1eba7427298b311b5508",
+  "svg_sha256": "2daae0be4599f3917a76fd6530d4ad221412d5d214f19b2eb30749eb89364801",
+  "dxf_sha256": "2402efd5fa1d2f35bee587f3a7f0a00e06cbab81a67fc09f105c394bd787d1e2",
+  "relecture_dxf": {
+    "passed": true,
+    "symmetric_difference_mm2": 1.8966834131517925e-11,
+    "boundary_deviation_mm": 2.864289338439558e-14,
+    "tolerance_mm": 0.15,
+    "topology_before": [
+      1,
+      17
+    ],
+    "topology_after": [
+      1,
+      17
+    ]
+  },
+  "ajout_mm2": 2005.3626260914443,
+  "retrait_mm2": 4.936149803646669e-09,
+  "hors_masque_pct": 0.5423380338877254,
+  "limite_hors_masque_pct": 1.0,
+  "ajour_pct": 49.917892270858424,
+  "constats": [],
+  "densite_max_m_par_m2": 59.90778848327097,
+  "limite_comparative_mm": 0.1512769,
+  "calculs": [
+    {
+      "maille_mm": 3,
+      "calculix": "2.20",
+      "masse_kg": 1.8870938192340552,
+      "deplacement_max_mm": 0.09552606,
+      "pic_normal_xy_svg_mm": [
+        189.5004,
+        206.3233
+      ],
+      "uz_mm": -0.09552606,
+      "equilibre": {
+        "force_residual_N": [
+          6.436117695357096e-10,
+          1.3564900792165707e-09,
+          -1.0840948402091044e-05
+        ],
+        "moment_residual_Nmm": [
+          8.248624772022595e-05,
+          0.00019276403691037558,
+          8.197262415040288e-08
+        ],
+        "force_scale_N": 18.506068602391643,
+        "moment_scale_Nmm": 10468.61328148367,
+        "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+        "relative_force_error": 5.85805053411593e-07,
+        "relative_moment_error": 2.002854381681088e-08,
+        "tolerance": 0.01,
+        "passed": true
+      },
+      "run_sha256": "0f40e0bb10c7a93dc65d97c1f0742836fe258034b09143389487fee77162f9bf",
+      "manifest_sha256": "0493b15e40dc7625f2036c54bd3a5357943605bfb38c6ac70a2cf52126714e08"
+    },
+    {
+      "maille_mm": 2,
+      "calculix": "2.20",
+      "masse_kg": 1.8870938192340552,
+      "deplacement_max_mm": 0.09556534,
+      "pic_normal_xy_svg_mm": [
+        189.5004,
+        206.3233
+      ],
+      "uz_mm": -0.09556534,
+      "equilibre": {
+        "force_residual_N": [
+          -3.3177501431599974e-10,
+          -3.6447995167266063e-10,
+          9.714125855708744e-06
+        ],
+        "moment_residual_Nmm": [
+          0.002568848819919367,
+          -0.001109620763145358,
+          1.544945455301862e-08
+        ],
+        "force_scale_N": 18.506068602391643,
+        "moment_scale_Nmm": 10468.61328148367,
+        "normalization": "norme de la traction × aire ; moment : échelle force × diagonale du panneau",
+        "relative_force_error": 5.249156953280065e-07,
+        "relative_moment_error": 2.6729968632713836e-07,
+        "tolerance": 0.01,
+        "passed": true
+      },
+      "run_sha256": "5569a27a4810fc32ca8c2e929e5f72df1717154ea2a4f410f0fbd18c4a537027",
+      "manifest_sha256": "6052560c4536116b73aed9cfa8da510ec853f85f2d5a5591bc6c5f72f6d82a96"
+    }
+  ]
+}
