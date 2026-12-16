@@ -349,6 +349,7 @@ export function GeometryParameters({
                   key={`${data.path}:${panel}`}
                   path={data.path}
                   panel={panel}
+                  previewSvg={data.panels?.find((piece: Data) => piece.index === panel)?.preview_svg}
                   widthMm={settings.panel_width_mm}
                   heightMm={settings.panel_height_mm}
                   native={native}
@@ -399,6 +400,12 @@ export function GeometryParameters({
                   key={`${data.path}:${panel}`}
                   path={data.path}
                   panel={panel}
+                  widthMm={settings.panel_width_mm}
+                  heightMm={settings.panel_height_mm}
+                  previewSvg={data.panels?.find((piece: Data) => piece.index === panel)?.preview_svg}
+                  mechanics={config?.mechanical}
+                  thicknessMm={settings.thickness_mm}
+                  unsaved={unsaved}
                   native={native}
                   busy={busy}
                   usable={usable}

@@ -1,10 +1,21 @@
 import { useState } from 'react';
+import ProtectedZonesEditor from './ProtectedZonesEditor';
+import type { Rect } from './RectInputs';
+import { describeSearchCase } from './searchCase';
+import './reinforcementSearch.css';
 import { number } from './workbench/display';
 import type { Data } from './workbench/types';
 
 type Props = {
   path: string;
   panel: number;
+  widthMm: number;
+  heightMm: number;
+  previewSvg?: string;
+  /** Saved project case (config.mechanical) and thickness: what the search calculates. */
+  mechanics?: Data;
+  thicknessMm: number;
+  unsaved: boolean;
   native: boolean;
   busy: boolean;
   usable: boolean;
@@ -24,6 +35,12 @@ const STOP_REASONS: Record<string, string> = {
 export default function ReinforcementSearchPanel({
   path,
   panel,
+  widthMm,
+  heightMm,
+  previewSvg,
+  mechanics,
+  thicknessMm,
+  unsaved,
   native,
   busy,
   usable,
@@ -37,6 +54,10 @@ export default function ReinforcementSearchPanel({
   const [repair, setRepair] = useState(true);
   const [budget, setBudget] = useState<number>(Number.NaN);
   const [proposal, setProposal] = useState<Data | null>(null);
+  const [preserved, setPreserved] = useState<Rect[]>([]);
+  const [defaultAccepted, setDefaultAccepted] = useState(false);
+  const searchCase = mechanics ? describeSearchCase(mechanics as never, thicknessMm) : null;
+  const caseReady = !!searchCase && !unsaved && (!searchCase.isDefault || defaultAccepted);
 
   async function runSearch() {
     const response = await perform({
@@ -48,6 +69,7 @@ export default function ReinforcementSearchPanel({
       ...(Number.isFinite(budget) && budget > 0 ? { max_added_mass_g: budget } : {}),
       ...(confirm ? { confirm_mesh_mm: 2 } : {}),
       repair_findings: repair,
+      ...(preserved.length ? { preserved_zones: preserved } : {}),
     });
     if (response) {
       setProposal(response);
@@ -65,6 +87,38 @@ export default function ReinforcementSearchPanel({
         Sur un grand panneau, les mailles sont élargies pour tenir dans le budget de triangles, et l’écran l’annonce
         avant le premier calcul. Comptez plusieurs minutes ; rien n’est appliqué sans votre accord.
       </p>
+      {searchCase && (
+        <section className="reinforcement-search-case" aria-label="Cas calculé">
+          <dl>
+            <dt>Appuis</dt>
+            <dd>{searchCase.support}</dd>
+            <dt>Charge</dt>
+            <dd>{searchCase.loads.join(' · ')}</dd>
+            <dt>Épaisseur</dt>
+            <dd>{searchCase.thickness}</dd>
+          </dl>
+          {unsaved ? (
+            <p className="helper" role="alert">
+              Enregistrez la configuration : la recherche calcule le cas enregistré du projet.
+            </p>
+          ) : searchCase.isDefault ? (
+            <>
+              <p className="helper" role="alert">
+                Cas par défaut d’un projet neuf : il ne décrit aucune pose réelle. Déclarez les appuis et la charge dans
+                la configuration mécanique, ou confirmez ce cas pour une simple comparaison de rigidité.
+              </p>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={defaultAccepted}
+                  onChange={(e) => setDefaultAccepted(e.target.checked)}
+                />
+                Chercher quand même sur le cas par défaut
+              </label>
+            </>
+          ) : null}
+        </section>
+      )}
       <label className="field">
         <span>Flèche visée (facultatif)</span>
         <input
@@ -106,7 +160,21 @@ export default function ReinforcementSearchPanel({
         <input type="checkbox" checked={repair} onChange={(e) => setRepair(e.target.checked)} />
         Corriger aussi les avertissements de découpe (ajour, densité de coupe, cols étroits)
       </label>
-      <button type="button" className="full" disabled={!native || busy || !usable} onClick={() => void runSearch()}>
+      <ProtectedZonesEditor
+        zones={preserved}
+        widthMm={widthMm}
+        heightMm={heightMm}
+        previewSvg={previewSvg}
+        disabled={busy}
+        help="Le contour reste exact dans ces zones, métal et vides compris (par ex. les feuilles). Décalages, congés et épaississements les contournent ; un pont ou un comblement qui les toucherait est écarté."
+        onChange={setPreserved}
+      />
+      <button
+        type="button"
+        className="full"
+        disabled={!native || busy || !usable || !caseReady}
+        onClick={() => void runSearch()}
+      >
         Chercher des renforts
       </button>
       {search && (

@@ -182,7 +182,7 @@ def transform_panel(geometry, settings, operation, parameters, *, reserved_zones
         steps = validate_steps(parameters.get('steps'), settings)
         _, preserved = _preserved_rects(parameters.get('preserved_zones'), settings)
         check_zone_conflicts(geometry, preserved, reserved_zones)
-        changed = apply_steps(geometry, steps, settings)
+        changed = apply_steps(geometry, steps, settings, preserved)
         fills = sum(1 for step in steps if step['kind'] == 'fill')
         reason = check_change(geometry, changed, settings, preserved, allowed_fills=fills)
         if reason:

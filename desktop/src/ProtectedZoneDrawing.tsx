@@ -3,7 +3,8 @@ import type { DrawingPoint } from './drawingTools';
 import PanelDrawing from './PanelDrawing';
 import { panelRectangle, screenToPanel } from './panelCoordinates';
 import type { CuttingSpec } from './cuttingPrompt';
-import { number } from './workbench/display';
+import { number, svgImage } from './workbench/display';
+import './protectedZones.css';
 
 type Zone = NonNullable<CuttingSpec['protected_zones']>[number];
 
@@ -11,12 +12,15 @@ export default function ProtectedZoneDrawing({
   width,
   height,
   zones,
+  backdropSvg,
   disabled,
   onAdd,
 }: {
   width: number;
   height: number;
   zones: Zone[];
+  /** The analysed panel drawn under the zones, so leaves can be framed where they are. */
+  backdropSvg?: string;
   disabled: boolean;
   onAdd: (zone: Zone) => void;
 }) {
@@ -46,6 +50,7 @@ export default function ProtectedZoneDrawing({
   return (
     <div className="zone-plan">
       <PanelDrawing width={width} height={height} tool="zone">
+        {backdropSvg && <img className="zone-backdrop" src={svgImage(backdropSvg)} alt="" />}
         <svg
           viewBox={`0 0 ${width} ${height}`}
           preserveAspectRatio="none"

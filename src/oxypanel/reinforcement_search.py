@@ -123,7 +123,7 @@ def _position(value, settings):
     return [number(value[0], "X", 0, settings.panel_width_mm), number(value[1], "Y", 0, settings.panel_height_mm)]
 
 
-def _apply_step(shape, step, bounds):
+def _apply_step(shape, step, bounds, preserved=None):
     kind = step["kind"]
     if kind == "offset":
         # Outward offset of every contour; simplified less than the offset, so it still covers the metal.
@@ -134,11 +134,16 @@ def _apply_step(shape, step, bounds):
         found = [v for v in polygons(bounds.difference(shape)) if v.covers(point)]
         if len(found) != 1:
             raise InputError("Le point de comblement doit être dans une seule ouverture.")
+        if preserved is not None and found[0].intersection(preserved).area > 1e-6:
+            raise InputError("L’ouverture à combler touche une zone de dessin protégée.")
         if found[0].area > MAX_FILL_FRACTION * bounds.area:
             raise InputError(f"Comblement limité aux ouvertures de moins de {MAX_FILL_FRACTION * 100:g} % du panneau.")
         return shape.union(found[0])
     if kind == "bridge":
         link = LineString(step["points"]).buffer(step["width_mm"] / 2, quad_segs=8).intersection(bounds)
+        if preserved is not None and link.difference(shape).intersection(preserved).area > 1e-6:
+            # A bridge cut in two by a protected zone would link nothing.
+            raise InputError("Le pont traverse une zone de dessin protégée.")
         joined = shape.union(link)
         fillet = step["fillet_radius_mm"]
         if fillet > 0:
@@ -157,13 +162,20 @@ def _apply_step(shape, step, bounds):
     return shape.union(grown.simplify(0.05))
 
 
-def apply_steps(geometry, steps, settings):
+def apply_steps(geometry, steps, settings, preserved=None):
     """Deterministic geometry for validated steps. Near-duplicate vertices are removed
-    once at the end: they made meshing time out on the manual 02-ramures variant."""
+    once at the end: they made meshing time out on the manual 02-ramures variant.
+
+    Metal a step would add inside ``preserved`` is cut away, so an offset or a fillet
+    goes around protected zones instead of being refused; an opening that touches one
+    is never filled and a bridge never crosses one."""
     bounds = box(0, 0, settings.panel_width_mm, settings.panel_height_mm)
     shape = geometry
     for step in steps:
-        shape = _clean(_apply_step(shape, step, bounds))
+        changed = _apply_step(shape, step, bounds, preserved)
+        if preserved is not None:
+            changed = shape.union(changed.difference(preserved))
+        shape = _clean(changed)
     return _clean(shape.intersection(bounds)).simplify(1e-6)
 
 
@@ -590,7 +602,7 @@ def search(
                 }
                 records.append(entry)
                 try:
-                    changed = apply_steps(original, validate_steps(steps + [step], settings), settings)
+                    changed = apply_steps(original, validate_steps(steps + [step], settings), settings, preserved)
                 except (InputError, ValueError, shapely.errors.GEOSException) as exc:
                     entry["reason"] = f"Géométrie impossible : {exc}"
                     continue
@@ -749,7 +761,9 @@ def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
                 entry["reason"] = "Correction déjà appliquée."
                 continue
             try:
-                changed = apply_steps(original, validate_steps(steps + [step], settings), settings)
+                changed = apply_steps(
+                    original, validate_steps(steps + [step], settings), settings, context["preserved"]
+                )
             except (InputError, ValueError, shapely.errors.GEOSException) as exc:
                 entry["reason"] = f"Géométrie impossible : {exc}"
                 continue

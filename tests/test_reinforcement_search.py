@@ -489,3 +489,60 @@ def test_an_unreachable_open_area_leaves_the_drawing_to_the_stiffness_steps():
     assert [s["kind"] for s in found["steps"]] == ["bridge"]
     reasons = [c["reason"] for r in repair["rounds"] for c in r["candidates"]]
     assert "Correction déjà appliquée." in reasons
+
+
+def test_steps_go_around_protected_zones_instead_of_being_refused():
+    original = _tongue()
+    for step, zone in (
+        ({"kind": "offset", "amount_mm": 1.0}, box(30, 150, 70, 210)),  # opening and frame edge
+        # The zone covers one of the two opening corners the fillet rounds.
+        ({"kind": "fillet", "center": [30, 270], "radius_mm": 30, "fillet_radius_mm": 6}, box(20, 240, 32, 280)),
+        ({"kind": "thicken", "center": [80, 190], "radius_mm": 30, "amount_mm": 3}, box(60, 150, 90, 210)),
+    ):
+        free = rs.apply_steps(original, rs.validate_steps([step], SETTINGS), SETTINGS)
+        kept = rs.apply_steps(original, rs.validate_steps([step], SETTINGS), SETTINGS, zone)
+        assert free.difference(original).intersection(zone).area > 1, step["kind"]
+        assert kept.symmetric_difference(original).intersection(zone).area < 1e-6, step["kind"]
+        assert kept.difference(original).area > 1, step["kind"]
+        assert rs.check_change(original, kept, SETTINGS, zone) != "Le renfort modifierait une zone de dessin protégée."
+
+
+def test_a_protected_opening_is_never_filled_or_crossed():
+    holed = _tongue().difference(box(150, 280, 160, 290))
+    fill = rs.validate_steps([{"kind": "fill", "point": [155, 285]}], SETTINGS)
+    with pytest.raises(InputError, match="protégée"):
+        rs.apply_steps(holed, fill, SETTINGS, box(158, 270, 175, 295))
+    bridge = rs.validate_steps(
+        [{"kind": "bridge", "points": [[100, 200], [100, 270]], "width_mm": 12.0, "fillet_radius_mm": 5.0}], SETTINGS
+    )
+    with pytest.raises(InputError, match="traverse"):
+        rs.apply_steps(_tongue(), bridge, SETTINGS, box(90, 230, 110, 240))
+    # Only the bridge's fillets reach this zone: they are trimmed, the bridge stays.
+    trimmed = rs.apply_steps(_tongue(), bridge, SETTINGS, box(60, 255, 92, 270))
+    assert trimmed.symmetric_difference(_tongue()).intersection(box(60, 255, 92, 270)).area < 1e-6
+    assert trimmed.area > _tongue().area + 700
+
+
+def test_project_search_leaves_protected_zones_untouched_once_applied(tmp_path):
+    root = _project(tmp_path)
+    snapshot = projects.snapshot(root)
+    revision = next(r for r in snapshot["project"]["revisions"] if r["id"] == snapshot["project"]["active_revision"])
+    original = wkt.loads((root / revision["directory"] / "panel-01.wkt").read_text())
+    zone = [60.0, 150.0, 30.0, 60.0]
+    proposal = rs.search_project(
+        root,
+        1,
+        target_mm=0.2,
+        max_rounds=2,
+        verify_mesh_mm=4.0,
+        screen_mesh_mm=6.0,
+        preserved_zones=[zone],
+        solver_factory=_fake_factory(original=original),
+    )
+    assert proposal["parameters"]["preserved_zones"] == [zone]
+    applied = corrections.apply(root, proposal["id"])
+    after = next(r for r in applied["project"]["revisions"] if r["id"] == applied["project"]["active_revision"])
+    changed = wkt.loads((root / after["directory"] / "panel-01.wkt").read_text())
+    protected = box(zone[0], zone[1], zone[0] + zone[2], zone[1] + zone[3])
+    assert changed.area > original.area + 100
+    assert changed.symmetric_difference(original).intersection(protected).area < 1e-6

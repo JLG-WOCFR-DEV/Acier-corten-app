@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { cuttingFindingTitle } from './cuttingPrompt';
+import ProtectedZonesEditor from './ProtectedZonesEditor';
+import RectInputs, { type Rect } from './RectInputs';
 import { number } from './workbench/display';
 import type { Data } from './workbench/types';
 
-type Rect = [number, number, number, number];
 type Props = {
   path: string;
   panel: number;
   widthMm: number;
   heightMm: number;
+  previewSvg?: string;
   native: boolean;
   busy: boolean;
   usable: boolean;
@@ -34,6 +36,7 @@ export default function JunctionReinforcePanel({
   panel,
   widthMm,
   heightMm,
+  previewSvg,
   native,
   busy,
   usable,
@@ -102,29 +105,9 @@ export default function JunctionReinforcePanel({
     }
   }
 
-  const rectInputs = (label: string, value: Rect, onChange: (index: number, n: number) => void) => (
-    <fieldset className="junction-rect">
-      <legend>{label} (mm)</legend>
-      <div className="form-pair">
-        {(['X', 'Y', 'Largeur', 'Hauteur'] as const).map((fieldLabel, i) => (
-          <label className="field" key={fieldLabel}>
-            <span>{fieldLabel}</span>
-            <input
-              type="number"
-              step="any"
-              min={i < 2 ? 0 : 0.1}
-              value={Number.isFinite(value[i]) ? value[i] : ''}
-              onChange={(e) => onChange(i, e.target.valueAsNumber)}
-            />
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-
   return (
     <div className="junction-reinforce">
-      {rectInputs('Zone de raccord autorisée', zone, (i, v) => editRect(setZone, zone, i, v))}
+      <RectInputs label="Zone de raccord autorisée" value={zone} onChange={(i, v) => editRect(setZone, zone, i, v)} />
       <label className="field">
         <span>Rayon de congé nominal (mm)</span>
         <input
@@ -150,49 +133,20 @@ export default function JunctionReinforcePanel({
         />
         Relever le fond d’encoche avant les congés
       </label>
-      {useFill && rectInputs('Rectangle de remplissage', fill, (i, v) => editRect(setFill, fill, i, v))}
-      <details>
-        <summary>
-          Protéger le dessin ({preserved.length} zone{preserved.length > 1 ? 's' : ''})
-        </summary>
-        <p className="helper">
-          Fige le contour exact (métal et vides, par ex. les feuilles). Distinct des réserves de métal plein du brief :
-          tout conflit est bloqué.
-        </p>
-        {preserved.map((rect, idx) => (
-          <div key={idx}>
-            {rectInputs(`Zone protégée ${idx + 1}`, rect, (i, v) => {
-              const next = preserved.map((row, n) =>
-                n === idx ? (row.map((val, j) => (j === i ? (Number.isFinite(v) ? v : 0) : val)) as Rect) : row,
-              );
-              setPreserved(next);
-              setComparison(null);
-            })}
-            <button
-              type="button"
-              onClick={() => {
-                setPreserved(preserved.filter((_, n) => n !== idx));
-                setComparison(null);
-              }}
-            >
-              Retirer la protection {idx + 1}
-            </button>
-          </div>
-        ))}
-        <button
-          type="button"
-          disabled={preserved.length >= 16}
-          onClick={() => {
-            setPreserved([
-              ...preserved,
-              clampRect([20, 20, Math.round(widthMm * 0.4), Math.round(heightMm * 0.4)], widthMm, heightMm),
-            ]);
-            setComparison(null);
-          }}
-        >
-          Ajouter une zone de dessin protégée
-        </button>
-      </details>
+      {useFill && (
+        <RectInputs label="Rectangle de remplissage" value={fill} onChange={(i, v) => editRect(setFill, fill, i, v)} />
+      )}
+      <ProtectedZonesEditor
+        zones={preserved}
+        widthMm={widthMm}
+        heightMm={heightMm}
+        previewSvg={previewSvg}
+        help="Fige le contour exact (métal et vides, par ex. les feuilles). Distinct des réserves de métal plein du brief : tout conflit est bloqué."
+        onChange={(zones) => {
+          setPreserved(zones);
+          setComparison(null);
+        }}
+      />
       <label className="check">
         <input
           type="checkbox"

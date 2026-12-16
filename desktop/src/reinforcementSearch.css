@@ -1,0 +1,18 @@
+/* Calculated case shown before a reinforcement search. */
+.reinforcement-search-case dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 4px 12px;
+  margin: 0.5rem 0;
+}
+.reinforcement-search-case dt {
+  font-weight: 600;
+}
+.reinforcement-search-case dd {
+  margin: 0;
+  min-width: 0;
+}
+.reinforcement-search-case [role='alert'] {
+  font-weight: 600;
+  color: var(--text);
+}
