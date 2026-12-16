@@ -5,52 +5,19 @@
   "manuel_mm": null,
   "etapes": [
     {
-      "kind": "fill",
-      "point": [
-        98.745,
-        182.274
-      ]
-    },
-    {
-      "kind": "fillet",
-      "center": [
-        207.583,
-        213.902
+      "kind": "bridge",
+      "points": [
+        [
+          107.985,
+          78.583
+        ],
+        [
+          110.101,
+          80.064
+        ]
       ],
-      "radius_mm": 74.882,
-      "fillet_radius_mm": 3
-    },
-    {
-      "kind": "fill",
-      "point": [
-        82.267,
-        42.068
-      ]
-    },
-    {
-      "kind": "fillet",
-      "center": [
-        207.583,
-        213.902
-      ],
-      "radius_mm": 74.882,
-      "fillet_radius_mm": 4.8
-    },
-    {
-      "kind": "fillet",
-      "center": [
-        179.779,
-        111.532
-      ],
-      "radius_mm": 37.441,
-      "fillet_radius_mm": 3
-    },
-    {
-      "kind": "fill",
-      "point": [
-        24.539,
-        118.916
-      ]
+      "width_mm": 10.0,
+      "fillet_radius_mm": 1.8
     }
   ],
   "recherche": {
@@ -61,19 +28,19 @@
       2.0
     ],
     "target_mm": 0.42462776999999996,
-    "baseline_screen_mm": 0.3067788,
+    "baseline_screen_mm": 0.3059008,
     "baseline_peak_svg_mm": [
       326.78,
       236.95
     ],
-    "final_screen_mm": 0.267199,
+    "final_screen_mm": 0.3048475,
     "rounds": [],
     "verification": [
       {
         "mesh_mm": 3.0,
-        "baseline_mm": 0.3069634,
-        "final_mm": 0.2673999,
-        "improvement_percent": 12.88867011506909,
+        "baseline_mm": 0.3067936,
+        "final_mm": 0.3057386,
+        "improvement_percent": 0.3438794029601566,
         "baseline_peak_svg_mm": [
           326.78,
           236.95
@@ -85,25 +52,33 @@
         "baseline_run": {
           "label": "verification-3-reference",
           "mesh_mm": 3.0,
-          "max_displacement_mm": 0.3069634,
-          "mass_kg": 2.060441808288209,
-          "run_sha256": "d3b20198e1f1def7fb50d08e18c3c211fde8910346b3b44a00c5f806a9944aaf",
-          "directory": "calculations/reinforcement-search-853b51366cfc/verification-3-reference"
+          "max_displacement_mm": 0.3067936,
+          "mass_kg": 2.0604415032757926,
+          "run_sha256": "764df80c9ad284824c654e6770f1584acd2df3a4a78414f27d68567b8edfb2ec",
+          "directory": "calculations/reinforcement-search-67fa7547c384/verification-3-reference",
+          "model_simplify_mm": 0.01,
+          "model_area_change_mm2": 0.0129516950000036,
+          "triangles": 35248,
+          "pruned_bytes": 193236243
         },
         "final_run": {
           "label": "verification-3-renforce",
           "mesh_mm": 3.0,
-          "max_displacement_mm": 0.2673999,
-          "mass_kg": 2.097695966482728,
-          "run_sha256": "0f1cf2de061083226ff3c4443b8a71a2f7511150d1722c65ea6d88fb29d7bea0",
-          "directory": "calculations/reinforcement-search-853b51366cfc/verification-3-renforce"
+          "max_displacement_mm": 0.3057386,
+          "mass_kg": 2.061546597095673,
+          "run_sha256": "09d991344a78ac0ac7c8e22f775977374f243fad9871aba175d1227cfa4edbb3",
+          "directory": "calculations/reinforcement-search-67fa7547c384/verification-3-renforce",
+          "model_simplify_mm": 0.01,
+          "model_area_change_mm2": 0.03020023810048598,
+          "triangles": 35236,
+          "pruned_bytes": 193148202
         }
       },
       {
         "mesh_mm": 2.0,
-        "baseline_mm": 0.3069654,
-        "final_mm": 0.2674509,
-        "improvement_percent": 12.872623429220365,
+        "baseline_mm": 0.3069645,
+        "final_mm": 0.3059094,
+        "improvement_percent": 0.3437205279437805,
         "baseline_peak_svg_mm": [
           326.78,
           236.95
@@ -115,18 +90,26 @@
         "baseline_run": {
           "label": "verification-2-reference",
           "mesh_mm": 2.0,
-          "max_displacement_mm": 0.3069654,
-          "mass_kg": 2.060441808288209,
-          "run_sha256": "5241ac70b8b12cf0fa7074a1f39bf5554296d60f668638f9725d42e32f307adb",
-          "directory": "calculations/reinforcement-search-853b51366cfc/verification-2-reference"
+          "max_displacement_mm": 0.3069645,
+          "mass_kg": 2.0604415032757926,
+          "run_sha256": "10c00b15a22979fc0e01436838859580a6b8af6ad228e10d361bf1517354b097",
+          "directory": "calculations/reinforcement-search-67fa7547c384/verification-2-reference",
+          "model_simplify_mm": 0.01,
+          "model_area_change_mm2": 0.0129516950000036,
+          "triangles": 64108,
+          "pruned_bytes": 346605791
         },
         "final_run": {
           "label": "verification-2-renforce",
           "mesh_mm": 2.0,
-          "max_displacement_mm": 0.2674509,
-          "mass_kg": 2.097695966482728,
-          "run_sha256": "b7f6099cb532c030c4ead1a20f1a4dc748111dea02949c9cdffb5c3880961a1d",
-          "directory": "calculations/reinforcement-search-853b51366cfc/verification-2-renforce"
+          "max_displacement_mm": 0.3059094,
+          "mass_kg": 2.061546597095673,
+          "run_sha256": "753951934e645a0728169a43cecb6b0c4a83d48efcbc2f2c5bb4b6db6b8cab78",
+          "directory": "calculations/reinforcement-search-67fa7547c384/verification-2-renforce",
+          "model_simplify_mm": 0.01,
+          "model_area_change_mm2": 0.03020023810048598,
+          "triangles": 64144,
+          "pruned_bytes": 346762390
         }
       }
     ],
@@ -143,7 +126,7 @@
         "CUT_DENSITY"
       ],
       "findings_after": [
-        "CUTOUT_NECK"
+        "CUT_DENSITY"
       ],
       "rounds": [
         {
@@ -153,54 +136,115 @@
             "CUT_DENSITY"
           ],
           "findings_after": [
-            "CUTOUT_NECK",
             "CUT_DENSITY"
           ],
           "candidates": [
             {
               "label": "correction-1-candidat-1",
-              "description": "Congés R 3 mm autour de (109, 79)",
+              "description": "Pont 10 mm (108, 79) → (110, 80)",
               "step": {
-                "kind": "fillet",
-                "center": [
-                  109.042,
-                  79.323
+                "kind": "bridge",
+                "points": [
+                  [
+                    107.985,
+                    78.583
+                  ],
+                  [
+                    110.101,
+                    80.064
+                  ]
                 ],
-                "radius_mm": 15.0,
-                "fillet_radius_mm": 3
+                "width_mm": 10.0,
+                "fillet_radius_mm": 1.8
               },
-              "status": "rejected",
-              "reason": "Nouveaux constats de découpe : CLOSE_CUTS",
+              "status": "screened",
+              "reason": null,
               "findings_after": [
-                "CLOSE_CUTS",
                 "CUT_DENSITY"
               ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 27.044
+              "max_displacement_mm": 0.3048475,
+              "added_area_mm2": 46.911
             },
             {
               "label": "correction-1-candidat-2",
-              "description": "Épaississement 0.5 mm autour de (109, 79)",
+              "description": "Pont 10 mm (108, 79) → (110, 80)",
               "step": {
-                "kind": "thicken",
-                "center": [
-                  109.042,
-                  79.323
+                "kind": "bridge",
+                "points": [
+                  [
+                    107.985,
+                    78.583
+                  ],
+                  [
+                    110.101,
+                    80.064
+                  ]
                 ],
-                "radius_mm": 12.0,
-                "amount_mm": 0.5
+                "width_mm": 10.0,
+                "fillet_radius_mm": 3
               },
-              "status": "rejected",
-              "reason": "N’améliore pas les constats de découpe.",
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
               "findings_after": [
-                "CUTOUT_NECK",
                 "CUT_DENSITY"
               ],
               "max_displacement_mm": null,
-              "added_area_mm2": 27.839
+              "added_area_mm2": 65.048
             },
             {
               "label": "correction-1-candidat-3",
+              "description": "Pont 12 mm (108, 79) → (110, 80)",
+              "step": {
+                "kind": "bridge",
+                "points": [
+                  [
+                    107.985,
+                    78.583
+                  ],
+                  [
+                    110.101,
+                    80.064
+                  ]
+                ],
+                "width_mm": 12.0,
+                "fillet_radius_mm": 1.8
+              },
+              "status": "screened",
+              "reason": null,
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": 0.3048203,
+              "added_area_mm2": 63.57
+            },
+            {
+              "label": "correction-1-candidat-4",
+              "description": "Pont 12 mm (108, 79) → (110, 80)",
+              "step": {
+                "kind": "bridge",
+                "points": [
+                  [
+                    107.985,
+                    78.583
+                  ],
+                  [
+                    110.101,
+                    80.064
+                  ]
+                ],
+                "width_mm": 12.0,
+                "fillet_radius_mm": 3
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 87.028
+            },
+            {
+              "label": "correction-1-candidat-5",
               "description": "Congés R 1.8 mm autour de (153, 118)",
               "step": {
                 "kind": "fillet",
@@ -222,7 +266,7 @@
               "added_area_mm2": 10.027
             },
             {
-              "label": "correction-1-candidat-4",
+              "label": "correction-1-candidat-6",
               "description": "Congés R 3 mm autour de (153, 118)",
               "step": {
                 "kind": "fillet",
@@ -243,7 +287,7 @@
               "added_area_mm2": 173.971
             },
             {
-              "label": "correction-1-candidat-5",
+              "label": "correction-1-candidat-7",
               "description": "Congés R 4.8 mm autour de (153, 118)",
               "step": {
                 "kind": "fillet",
@@ -261,7 +305,7 @@
               "added_area_mm2": 546.45
             },
             {
-              "label": "correction-1-candidat-6",
+              "label": "correction-1-candidat-8",
               "description": "Congés R 1.8 mm autour de (153, 118)",
               "step": {
                 "kind": "fillet",
@@ -283,7 +327,7 @@
               "added_area_mm2": 2.608
             },
             {
-              "label": "correction-1-candidat-7",
+              "label": "correction-1-candidat-9",
               "description": "Congés R 3 mm autour de (153, 118)",
               "step": {
                 "kind": "fillet",
@@ -304,7 +348,7 @@
               "added_area_mm2": 74.91
             },
             {
-              "label": "correction-1-candidat-8",
+              "label": "correction-1-candidat-10",
               "description": "Congés R 4.8 mm autour de (153, 118)",
               "step": {
                 "kind": "fillet",
@@ -325,7 +369,7 @@
               "added_area_mm2": 252.442
             },
             {
-              "label": "correction-1-candidat-9",
+              "label": "correction-1-candidat-11",
               "description": "Comblement de l’ouverture en (79, 172)",
               "step": {
                 "kind": "fill",
@@ -334,17 +378,334 @@
                   171.713
                 ]
               },
-              "status": "screened",
-              "reason": null,
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
               "findings_after": [
                 "CUTOUT_NECK",
                 "CUT_DENSITY"
               ],
-              "max_displacement_mm": 0.3068572,
+              "max_displacement_mm": null,
               "added_area_mm2": 153.282
             },
             {
-              "label": "correction-1-candidat-10",
+              "label": "correction-1-candidat-12",
+              "description": "Comblement de l’ouverture en (99, 182)",
+              "step": {
+                "kind": "fill",
+                "point": [
+                  98.745,
+                  182.274
+                ]
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUTOUT_NECK",
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 701.108
+            }
+          ],
+          "accepted": "correction-1-candidat-1"
+        },
+        {
+          "round": 2,
+          "findings_before": [
+            "CUT_DENSITY"
+          ],
+          "findings_after": [
+            "CUT_DENSITY"
+          ],
+          "candidates": [
+            {
+              "label": "correction-2-candidat-1",
+              "description": "Congés R 1.8 mm autour de (201, 219)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  200.632,
+                  218.957
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 1.8
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 10.119
+            },
+            {
+              "label": "correction-2-candidat-2",
+              "description": "Congés R 3 mm autour de (201, 219)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  200.632,
+                  218.957
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 3
+              },
+              "status": "screened",
+              "reason": null,
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": 0.2913975,
+              "added_area_mm2": 113.088
+            },
+            {
+              "label": "correction-2-candidat-3",
+              "description": "Congés R 4.8 mm autour de (201, 219)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  200.632,
+                  218.957
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 4.8
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 567.895
+            },
+            {
+              "label": "correction-2-candidat-4",
+              "description": "Congés R 1.8 mm autour de (201, 219)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  200.632,
+                  218.957
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 1.8
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 2.811
+            },
+            {
+              "label": "correction-2-candidat-5",
+              "description": "Congés R 3 mm autour de (201, 219)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  200.632,
+                  218.957
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 3
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 18.399
+            },
+            {
+              "label": "correction-2-candidat-6",
+              "description": "Congés R 4.8 mm autour de (201, 219)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  200.632,
+                  218.957
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 4.8
+              },
+              "status": "screened",
+              "reason": null,
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": 0.3040416,
+              "added_area_mm2": 69.483
+            },
+            {
+              "label": "correction-2-candidat-7",
+              "description": "Comblement de l’ouverture en (271, 239)",
+              "step": {
+                "kind": "fill",
+                "point": [
+                  270.684,
+                  238.57
+                ]
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 206.566
+            }
+          ],
+          "accepted": "correction-2-candidat-2"
+        },
+        {
+          "round": 3,
+          "findings_before": [
+            "CUT_DENSITY"
+          ],
+          "findings_after": [
+            "CUT_DENSITY"
+          ],
+          "candidates": [
+            {
+              "label": "correction-3-candidat-1",
+              "description": "Congés R 1.8 mm autour de (153, 118)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  153.239,
+                  117.852
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 1.8
+              },
+              "status": "rejected",
+              "reason": "Nouveaux constats de découpe : CUTOUT_NECK",
+              "findings_after": [
+                "CUTOUT_NECK",
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 9.569
+            },
+            {
+              "label": "correction-3-candidat-2",
+              "description": "Congés R 3 mm autour de (153, 118)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  153.239,
+                  117.852
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 3
+              },
+              "status": "screened",
+              "reason": null,
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": 0.2914404,
+              "added_area_mm2": 163.414
+            },
+            {
+              "label": "correction-3-candidat-3",
+              "description": "Congés R 4.8 mm autour de (153, 118)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  153.239,
+                  117.852
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 4.8
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 536.878
+            },
+            {
+              "label": "correction-3-candidat-4",
+              "description": "Congés R 1.8 mm autour de (153, 118)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  153.239,
+                  117.852
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 1.8
+              },
+              "status": "rejected",
+              "reason": "Nouveaux constats de découpe : CUTOUT_NECK",
+              "findings_after": [
+                "CUTOUT_NECK",
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 2.608
+            },
+            {
+              "label": "correction-3-candidat-5",
+              "description": "Congés R 3 mm autour de (153, 118)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  153.239,
+                  117.852
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 3
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 74.91
+            },
+            {
+              "label": "correction-3-candidat-6",
+              "description": "Congés R 4.8 mm autour de (153, 118)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  153.239,
+                  117.852
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 4.8
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 252.442
+            },
+            {
+              "label": "correction-3-candidat-7",
+              "description": "Comblement de l’ouverture en (79, 172)",
+              "step": {
+                "kind": "fill",
+                "point": [
+                  78.648,
+                  171.713
+                ]
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 153.282
+            },
+            {
+              "label": "correction-3-candidat-8",
               "description": "Comblement de l’ouverture en (99, 182)",
               "step": {
                 "kind": "fill",
@@ -356,271 +717,25 @@
               "status": "screened",
               "reason": null,
               "findings_after": [
-                "CUTOUT_NECK",
                 "CUT_DENSITY"
               ],
-              "max_displacement_mm": 0.3075211,
+              "max_displacement_mm": 0.2920412,
               "added_area_mm2": 701.108
             }
           ],
-          "accepted": "correction-1-candidat-10"
+          "accepted": "correction-3-candidat-8"
         },
         {
-          "round": 2,
+          "round": 4,
           "findings_before": [
-            "CUTOUT_NECK",
             "CUT_DENSITY"
           ],
           "findings_after": [
-            "CUTOUT_NECK",
             "CUT_DENSITY"
           ],
           "candidates": [
             {
-              "label": "correction-2-candidat-1",
-              "description": "Congés R 3 mm autour de (109, 79)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  109.042,
-                  79.323
-                ],
-                "radius_mm": 15.0,
-                "fillet_radius_mm": 3
-              },
-              "status": "rejected",
-              "reason": "Nouveaux constats de découpe : CLOSE_CUTS",
-              "findings_after": [
-                "CLOSE_CUTS",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 27.044
-            },
-            {
-              "label": "correction-2-candidat-2",
-              "description": "Épaississement 0.5 mm autour de (109, 79)",
-              "step": {
-                "kind": "thicken",
-                "center": [
-                  109.042,
-                  79.323
-                ],
-                "radius_mm": 12.0,
-                "amount_mm": 0.5
-              },
-              "status": "rejected",
-              "reason": "N’améliore pas les constats de découpe.",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 27.839
-            },
-            {
-              "label": "correction-2-candidat-3",
-              "description": "Congés R 1.8 mm autour de (208, 214)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  207.583,
-                  213.902
-                ],
-                "radius_mm": 74.882,
-                "fillet_radius_mm": 1.8
-              },
-              "status": "checked",
-              "reason": "Moins de constats corrigés que les candidats vérifiés.",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 11.273
-            },
-            {
-              "label": "correction-2-candidat-4",
-              "description": "Congés R 3 mm autour de (208, 214)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  207.583,
-                  213.902
-                ],
-                "radius_mm": 74.882,
-                "fillet_radius_mm": 3
-              },
-              "status": "screened",
-              "reason": null,
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": 0.2908441,
-              "added_area_mm2": 151.566
-            },
-            {
-              "label": "correction-2-candidat-5",
-              "description": "Congés R 4.8 mm autour de (208, 214)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  207.583,
-                  213.902
-                ],
-                "radius_mm": 74.882,
-                "fillet_radius_mm": 4.8
-              },
-              "status": "checked",
-              "reason": "Moins de constats corrigés que les candidats vérifiés.",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 602.195
-            },
-            {
-              "label": "correction-2-candidat-6",
-              "description": "Congés R 1.8 mm autour de (208, 214)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  207.583,
-                  213.902
-                ],
-                "radius_mm": 37.441,
-                "fillet_radius_mm": 1.8
-              },
-              "status": "checked",
-              "reason": "Moins de constats corrigés que les candidats vérifiés.",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 2.838
-            },
-            {
-              "label": "correction-2-candidat-7",
-              "description": "Congés R 3 mm autour de (208, 214)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  207.583,
-                  213.902
-                ],
-                "radius_mm": 37.441,
-                "fillet_radius_mm": 3
-              },
-              "status": "checked",
-              "reason": "Moins de constats corrigés que les candidats vérifiés.",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 18.36
-            },
-            {
-              "label": "correction-2-candidat-8",
-              "description": "Congés R 4.8 mm autour de (208, 214)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  207.583,
-                  213.902
-                ],
-                "radius_mm": 37.441,
-                "fillet_radius_mm": 4.8
-              },
-              "status": "checked",
-              "reason": "Moins de constats corrigés que les candidats vérifiés.",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 69.648
-            },
-            {
-              "label": "correction-2-candidat-9",
-              "description": "Comblement de l’ouverture en (271, 239)",
-              "step": {
-                "kind": "fill",
-                "point": [
-                  270.684,
-                  238.57
-                ]
-              },
-              "status": "screened",
-              "reason": null,
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": 0.3139276,
-              "added_area_mm2": 206.566
-            }
-          ],
-          "accepted": "correction-2-candidat-4"
-        },
-        {
-          "round": 3,
-          "findings_before": [
-            "CUTOUT_NECK",
-            "CUT_DENSITY"
-          ],
-          "findings_after": [
-            "CUTOUT_NECK",
-            "CUT_DENSITY"
-          ],
-          "candidates": [
-            {
-              "label": "correction-3-candidat-1",
-              "description": "Congés R 3 mm autour de (109, 79)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  109.042,
-                  79.323
-                ],
-                "radius_mm": 15.0,
-                "fillet_radius_mm": 3
-              },
-              "status": "rejected",
-              "reason": "Nouveaux constats de découpe : CLOSE_CUTS",
-              "findings_after": [
-                "CLOSE_CUTS",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 27.044
-            },
-            {
-              "label": "correction-3-candidat-2",
-              "description": "Épaississement 0.5 mm autour de (109, 79)",
-              "step": {
-                "kind": "thicken",
-                "center": [
-                  109.042,
-                  79.323
-                ],
-                "radius_mm": 12.0,
-                "amount_mm": 0.5
-              },
-              "status": "rejected",
-              "reason": "N’améliore pas les constats de découpe.",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 27.839
-            },
-            {
-              "label": "correction-3-candidat-3",
+              "label": "correction-4-candidat-1",
               "description": "Congés R 1.8 mm autour de (75, 75)",
               "step": {
                 "kind": "fillet",
@@ -631,17 +746,16 @@
                 "radius_mm": 74.882,
                 "fillet_radius_mm": 1.8
               },
-              "status": "checked",
-              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "status": "screened",
+              "reason": null,
               "findings_after": [
-                "CUTOUT_NECK",
                 "CUT_DENSITY"
               ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 16.512
+              "max_displacement_mm": 0.2920065,
+              "added_area_mm2": 16.41
             },
             {
-              "label": "correction-3-candidat-4",
+              "label": "correction-4-candidat-2",
               "description": "Congés R 3 mm autour de (75, 75)",
               "step": {
                 "kind": "fillet",
@@ -653,18 +767,13 @@
                 "fillet_radius_mm": 3
               },
               "status": "rejected",
-              "reason": "Nouveaux constats de découpe : CLOSE_CUTS, SMALL_CUTOUT",
-              "findings_after": [
-                "CLOSE_CUTS",
-                "CLOSE_CUTS",
-                "CUT_DENSITY",
-                "SMALL_CUTOUT"
-              ],
+              "reason": "Le renfort comblerait un évidement du dessin.",
+              "findings_after": null,
               "max_displacement_mm": null,
-              "added_area_mm2": 255.198
+              "added_area_mm2": 248.484
             },
             {
-              "label": "correction-3-candidat-5",
+              "label": "correction-4-candidat-3",
               "description": "Congés R 4.8 mm autour de (75, 75)",
               "step": {
                 "kind": "fillet",
@@ -679,10 +788,10 @@
               "reason": "Le renfort comblerait un évidement du dessin.",
               "findings_after": null,
               "max_displacement_mm": null,
-              "added_area_mm2": 867.303
+              "added_area_mm2": 860.962
             },
             {
-              "label": "correction-3-candidat-6",
+              "label": "correction-4-candidat-4",
               "description": "Congés R 1.8 mm autour de (75, 75)",
               "step": {
                 "kind": "fillet",
@@ -696,14 +805,13 @@
               "status": "checked",
               "reason": "Moins de constats corrigés que les candidats vérifiés.",
               "findings_after": [
-                "CUTOUT_NECK",
                 "CUT_DENSITY"
               ],
               "max_displacement_mm": null,
-              "added_area_mm2": 3.958
+              "added_area_mm2": 3.662
             },
             {
-              "label": "correction-3-candidat-7",
+              "label": "correction-4-candidat-5",
               "description": "Congés R 3 mm autour de (75, 75)",
               "step": {
                 "kind": "fillet",
@@ -718,10 +826,10 @@
               "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
               "findings_after": null,
               "max_displacement_mm": null,
-              "added_area_mm2": 109.581
+              "added_area_mm2": 102.599
             },
             {
-              "label": "correction-3-candidat-8",
+              "label": "correction-4-candidat-6",
               "description": "Congés R 4.8 mm autour de (75, 75)",
               "step": {
                 "kind": "fillet",
@@ -736,10 +844,10 @@
               "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
               "findings_after": null,
               "max_displacement_mm": null,
-              "added_area_mm2": 228.493
+              "added_area_mm2": 221.527
             },
             {
-              "label": "correction-3-candidat-9",
+              "label": "correction-4-candidat-7",
               "description": "Comblement de l’ouverture en (51, 22)",
               "step": {
                 "kind": "fill",
@@ -751,14 +859,13 @@
               "status": "screened",
               "reason": null,
               "findings_after": [
-                "CUTOUT_NECK",
                 "CUT_DENSITY"
               ],
-              "max_displacement_mm": 0.2908123,
+              "max_displacement_mm": 0.2920101,
               "added_area_mm2": 12.887
             },
             {
-              "label": "correction-3-candidat-10",
+              "label": "correction-4-candidat-8",
               "description": "Comblement de l’ouverture en (82, 42)",
               "step": {
                 "kind": "fill",
@@ -767,78 +874,33 @@
                   42.068
                 ]
               },
-              "status": "screened",
-              "reason": null,
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
               "findings_after": [
-                "CUTOUT_NECK",
                 "CUT_DENSITY"
               ],
-              "max_displacement_mm": 0.2906507,
+              "max_displacement_mm": null,
               "added_area_mm2": 79.889
             }
           ],
-          "accepted": "correction-3-candidat-10"
+          "accepted": "correction-4-candidat-7"
         },
         {
-          "round": 4,
+          "round": 5,
           "findings_before": [
-            "CUTOUT_NECK",
             "CUT_DENSITY"
           ],
           "findings_after": [
-            "CUTOUT_NECK",
             "CUT_DENSITY"
           ],
           "candidates": [
             {
-              "label": "correction-4-candidat-1",
-              "description": "Congés R 3 mm autour de (109, 79)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  109.042,
-                  79.323
-                ],
-                "radius_mm": 15.0,
-                "fillet_radius_mm": 3
-              },
-              "status": "rejected",
-              "reason": "Nouveaux constats de découpe : CLOSE_CUTS",
-              "findings_after": [
-                "CLOSE_CUTS",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 27.044
-            },
-            {
-              "label": "correction-4-candidat-2",
-              "description": "Épaississement 0.5 mm autour de (109, 79)",
-              "step": {
-                "kind": "thicken",
-                "center": [
-                  109.042,
-                  79.323
-                ],
-                "radius_mm": 12.0,
-                "amount_mm": 0.5
-              },
-              "status": "rejected",
-              "reason": "N’améliore pas les constats de découpe.",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 27.839
-            },
-            {
-              "label": "correction-4-candidat-3",
+              "label": "correction-5-candidat-1",
               "description": "Congés R 1.8 mm autour de (208, 214)",
               "step": {
                 "kind": "fillet",
                 "center": [
-                  207.583,
+                  208.215,
                   213.902
                 ],
                 "radius_mm": 74.882,
@@ -847,119 +909,111 @@
               "status": "checked",
               "reason": "Moins de constats corrigés que les candidats vérifiés.",
               "findings_after": [
-                "CUTOUT_NECK",
                 "CUT_DENSITY"
               ],
               "max_displacement_mm": null,
-              "added_area_mm2": 5.824
+              "added_area_mm2": 7.281
             },
             {
-              "label": "correction-4-candidat-4",
+              "label": "correction-5-candidat-2",
               "description": "Congés R 3 mm autour de (208, 214)",
               "step": {
                 "kind": "fillet",
                 "center": [
-                  207.583,
+                  208.215,
                   213.902
                 ],
                 "radius_mm": 74.882,
                 "fillet_radius_mm": 3
               },
-              "status": "checked",
-              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "status": "screened",
+              "reason": null,
               "findings_after": [
-                "CUTOUT_NECK",
                 "CUT_DENSITY"
               ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 10.021
+              "max_displacement_mm": 0.2885174,
+              "added_area_mm2": 58.736
             },
             {
-              "label": "correction-4-candidat-5",
+              "label": "correction-5-candidat-3",
               "description": "Congés R 4.8 mm autour de (208, 214)",
               "step": {
                 "kind": "fillet",
                 "center": [
-                  207.583,
+                  208.215,
                   213.902
                 ],
                 "radius_mm": 74.882,
+                "fillet_radius_mm": 4.8
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 505.159
+            },
+            {
+              "label": "correction-5-candidat-4",
+              "description": "Congés R 1.8 mm autour de (208, 214)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  208.215,
+                  213.902
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 1.8
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 1.488
+            },
+            {
+              "label": "correction-5-candidat-5",
+              "description": "Congés R 3 mm autour de (208, 214)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  208.215,
+                  213.902
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 3
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 2.59
+            },
+            {
+              "label": "correction-5-candidat-6",
+              "description": "Congés R 4.8 mm autour de (208, 214)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  208.215,
+                  213.902
+                ],
+                "radius_mm": 37.441,
                 "fillet_radius_mm": 4.8
               },
               "status": "screened",
               "reason": null,
               "findings_after": [
-                "CUTOUT_NECK",
                 "CUT_DENSITY"
               ],
-              "max_displacement_mm": 0.2671116,
-              "added_area_mm2": 453.058
+              "max_displacement_mm": 0.292005,
+              "added_area_mm2": 52.724
             },
             {
-              "label": "correction-4-candidat-6",
-              "description": "Congés R 1.8 mm autour de (208, 214)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  207.583,
-                  213.902
-                ],
-                "radius_mm": 37.441,
-                "fillet_radius_mm": 1.8
-              },
-              "status": "checked",
-              "reason": "Moins de constats corrigés que les candidats vérifiés.",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 1.598
-            },
-            {
-              "label": "correction-4-candidat-7",
-              "description": "Congés R 3 mm autour de (208, 214)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  207.583,
-                  213.902
-                ],
-                "radius_mm": 37.441,
-                "fillet_radius_mm": 3
-              },
-              "status": "checked",
-              "reason": "Moins de constats corrigés que les candidats vérifiés.",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 2.751
-            },
-            {
-              "label": "correction-4-candidat-8",
-              "description": "Congés R 4.8 mm autour de (208, 214)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  207.583,
-                  213.902
-                ],
-                "radius_mm": 37.441,
-                "fillet_radius_mm": 4.8
-              },
-              "status": "checked",
-              "reason": "Moins de constats corrigés que les candidats vérifiés.",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 52.11
-            },
-            {
-              "label": "correction-4-candidat-9",
+              "label": "correction-5-candidat-7",
               "description": "Comblement de l’ouverture en (271, 239)",
               "step": {
                 "kind": "fill",
@@ -968,250 +1022,28 @@
                   238.57
                 ]
               },
-              "status": "screened",
-              "reason": null,
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
               "findings_after": [
-                "CUTOUT_NECK",
                 "CUT_DENSITY"
               ],
-              "max_displacement_mm": 0.2963864,
-              "added_area_mm2": 201.3
+              "max_displacement_mm": null,
+              "added_area_mm2": 201.99
             }
           ],
-          "accepted": "correction-4-candidat-5"
-        },
-        {
-          "round": 5,
-          "findings_before": [
-            "CUTOUT_NECK",
-            "CUT_DENSITY"
-          ],
-          "findings_after": [
-            "CUTOUT_NECK",
-            "CUT_DENSITY"
-          ],
-          "candidates": [
-            {
-              "label": "correction-5-candidat-1",
-              "description": "Congés R 3 mm autour de (109, 79)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  109.042,
-                  79.323
-                ],
-                "radius_mm": 15.0,
-                "fillet_radius_mm": 3
-              },
-              "status": "rejected",
-              "reason": "Nouveaux constats de découpe : CLOSE_CUTS",
-              "findings_after": [
-                "CLOSE_CUTS",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 27.044
-            },
-            {
-              "label": "correction-5-candidat-2",
-              "description": "Épaississement 0.5 mm autour de (109, 79)",
-              "step": {
-                "kind": "thicken",
-                "center": [
-                  109.042,
-                  79.323
-                ],
-                "radius_mm": 12.0,
-                "amount_mm": 0.5
-              },
-              "status": "rejected",
-              "reason": "N’améliore pas les constats de découpe.",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 27.839
-            },
-            {
-              "label": "correction-5-candidat-3",
-              "description": "Congés R 1.8 mm autour de (180, 112)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  179.779,
-                  111.532
-                ],
-                "radius_mm": 74.882,
-                "fillet_radius_mm": 1.8
-              },
-              "status": "rejected",
-              "reason": "Nouveaux constats de découpe : CUTOUT_NECK",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 8.241
-            },
-            {
-              "label": "correction-5-candidat-4",
-              "description": "Congés R 3 mm autour de (180, 112)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  179.779,
-                  111.532
-                ],
-                "radius_mm": 74.882,
-                "fillet_radius_mm": 3
-              },
-              "status": "rejected",
-              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
-              "findings_after": null,
-              "max_displacement_mm": null,
-              "added_area_mm2": 158.397
-            },
-            {
-              "label": "correction-5-candidat-5",
-              "description": "Congés R 4.8 mm autour de (180, 112)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  179.779,
-                  111.532
-                ],
-                "radius_mm": 74.882,
-                "fillet_radius_mm": 4.8
-              },
-              "status": "rejected",
-              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
-              "findings_after": null,
-              "max_displacement_mm": null,
-              "added_area_mm2": 509.55
-            },
-            {
-              "label": "correction-5-candidat-6",
-              "description": "Congés R 1.8 mm autour de (180, 112)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  179.779,
-                  111.532
-                ],
-                "radius_mm": 37.441,
-                "fillet_radius_mm": 1.8
-              },
-              "status": "rejected",
-              "reason": "Nouveaux constats de découpe : CUTOUT_NECK",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 2.943
-            },
-            {
-              "label": "correction-5-candidat-7",
-              "description": "Congés R 3 mm autour de (180, 112)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  179.779,
-                  111.532
-                ],
-                "radius_mm": 37.441,
-                "fillet_radius_mm": 3
-              },
-              "status": "screened",
-              "reason": null,
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": 0.2672582,
-              "added_area_mm2": 80.474
-            },
-            {
-              "label": "correction-5-candidat-8",
-              "description": "Congés R 4.8 mm autour de (180, 112)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  179.779,
-                  111.532
-                ],
-                "radius_mm": 37.441,
-                "fillet_radius_mm": 4.8
-              },
-              "status": "screened",
-              "reason": null,
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": 0.2675374,
-              "added_area_mm2": 272.918
-            }
-          ],
-          "accepted": "correction-5-candidat-7"
+          "accepted": "correction-5-candidat-6"
         },
         {
           "round": 6,
           "findings_before": [
-            "CUTOUT_NECK",
             "CUT_DENSITY"
           ],
           "findings_after": [
-            "CUTOUT_NECK"
+            "CUT_DENSITY"
           ],
           "candidates": [
             {
               "label": "correction-6-candidat-1",
-              "description": "Congés R 3 mm autour de (109, 79)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  109.042,
-                  79.323
-                ],
-                "radius_mm": 15.0,
-                "fillet_radius_mm": 3
-              },
-              "status": "rejected",
-              "reason": "Nouveaux constats de découpe : CLOSE_CUTS",
-              "findings_after": [
-                "CLOSE_CUTS",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 27.044
-            },
-            {
-              "label": "correction-6-candidat-2",
-              "description": "Épaississement 0.5 mm autour de (109, 79)",
-              "step": {
-                "kind": "thicken",
-                "center": [
-                  109.042,
-                  79.323
-                ],
-                "radius_mm": 12.0,
-                "amount_mm": 0.5
-              },
-              "status": "rejected",
-              "reason": "N’améliore pas les constats de découpe.",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 27.839
-            },
-            {
-              "label": "correction-6-candidat-3",
               "description": "Congés R 1.8 mm autour de (75, 75)",
               "step": {
                 "kind": "fillet",
@@ -1221,139 +1053,127 @@
                 ],
                 "radius_mm": 74.882,
                 "fillet_radius_mm": 1.8
-              },
-              "status": "checked",
-              "reason": "Moins de constats corrigés que les candidats vérifiés.",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 14.716
-            },
-            {
-              "label": "correction-6-candidat-4",
-              "description": "Congés R 3 mm autour de (75, 75)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  74.882,
-                  74.882
-                ],
-                "radius_mm": 74.882,
-                "fillet_radius_mm": 3
-              },
-              "status": "rejected",
-              "reason": "Nouveaux constats de découpe : CLOSE_CUTS, SMALL_CUTOUT",
-              "findings_after": [
-                "CLOSE_CUTS",
-                "CLOSE_CUTS",
-                "SMALL_CUTOUT"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 175.309
-            },
-            {
-              "label": "correction-6-candidat-5",
-              "description": "Congés R 4.8 mm autour de (75, 75)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  74.882,
-                  74.882
-                ],
-                "radius_mm": 74.882,
-                "fillet_radius_mm": 4.8
-              },
-              "status": "rejected",
-              "reason": "Le renfort comblerait un évidement du dessin.",
-              "findings_after": null,
-              "max_displacement_mm": null,
-              "added_area_mm2": 787.414
-            },
-            {
-              "label": "correction-6-candidat-6",
-              "description": "Congés R 1.8 mm autour de (75, 75)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  74.882,
-                  74.882
-                ],
-                "radius_mm": 37.441,
-                "fillet_radius_mm": 1.8
-              },
-              "status": "checked",
-              "reason": "Moins de constats corrigés que les candidats vérifiés.",
-              "findings_after": [
-                "CUTOUT_NECK",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 2.752
-            },
-            {
-              "label": "correction-6-candidat-7",
-              "description": "Congés R 3 mm autour de (75, 75)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  74.882,
-                  74.882
-                ],
-                "radius_mm": 37.441,
-                "fillet_radius_mm": 3
-              },
-              "status": "rejected",
-              "reason": "Nouveaux constats de découpe : CLOSE_CUTS",
-              "findings_after": [
-                "CLOSE_CUTS",
-                "CUT_DENSITY"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 41.834
-            },
-            {
-              "label": "correction-6-candidat-8",
-              "description": "Congés R 4.8 mm autour de (75, 75)",
-              "step": {
-                "kind": "fillet",
-                "center": [
-                  74.882,
-                  74.882
-                ],
-                "radius_mm": 37.441,
-                "fillet_radius_mm": 4.8
-              },
-              "status": "rejected",
-              "reason": "Nouveaux constats de découpe : CLOSE_CUTS",
-              "findings_after": [
-                "CLOSE_CUTS"
-              ],
-              "max_displacement_mm": null,
-              "added_area_mm2": 160.746
-            },
-            {
-              "label": "correction-6-candidat-9",
-              "description": "Comblement de l’ouverture en (51, 22)",
-              "step": {
-                "kind": "fill",
-                "point": [
-                  51.271,
-                  21.918
-                ]
               },
               "status": "screened",
               "reason": null,
               "findings_after": [
-                "CUTOUT_NECK",
                 "CUT_DENSITY"
               ],
-              "max_displacement_mm": 0.2672279,
-              "added_area_mm2": 12.887
+              "max_displacement_mm": 0.2919744,
+              "added_area_mm2": 15.226
             },
             {
-              "label": "correction-6-candidat-10",
+              "label": "correction-6-candidat-2",
+              "description": "Congés R 3 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 3
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 235.597
+            },
+            {
+              "label": "correction-6-candidat-3",
+              "description": "Congés R 4.8 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 4.8
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 848.075
+            },
+            {
+              "label": "correction-6-candidat-4",
+              "description": "Congés R 1.8 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 1.8
+              },
+              "status": "screened",
+              "reason": null,
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": 0.2919917,
+              "added_area_mm2": 3.662
+            },
+            {
+              "label": "correction-6-candidat-5",
+              "description": "Congés R 3 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 3
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 102.599
+            },
+            {
+              "label": "correction-6-candidat-6",
+              "description": "Congés R 4.8 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 4.8
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 221.527
+            },
+            {
+              "label": "correction-6-candidat-7",
+              "description": "Comblement de l’ouverture en (82, 42)",
+              "step": {
+                "kind": "fill",
+                "point": [
+                  82.267,
+                  42.068
+                ]
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 79.889
+            },
+            {
+              "label": "correction-6-candidat-8",
               "description": "Comblement de l’ouverture en (25, 119)",
               "step": {
                 "kind": "fill",
@@ -1362,30 +1182,669 @@
                   118.916
                 ]
               },
-              "status": "screened",
-              "reason": null,
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
               "findings_after": [
-                "CUTOUT_NECK"
+                "CUT_DENSITY"
               ],
-              "max_displacement_mm": 0.267199,
+              "max_displacement_mm": null,
               "added_area_mm2": 115.822
             }
           ],
-          "accepted": "correction-6-candidat-10"
+          "accepted": "correction-6-candidat-4"
+        },
+        {
+          "round": 7,
+          "findings_before": [
+            "CUT_DENSITY"
+          ],
+          "findings_after": [
+            "CUT_DENSITY"
+          ],
+          "candidates": [
+            {
+              "label": "correction-7-candidat-1",
+              "description": "Congés R 1.8 mm autour de (208, 214)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  208.215,
+                  213.902
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 1.8
+              },
+              "status": "screened",
+              "reason": null,
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": 0.2918131,
+              "added_area_mm2": 8.52
+            },
+            {
+              "label": "correction-7-candidat-2",
+              "description": "Congés R 3 mm autour de (208, 214)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  208.215,
+                  213.902
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 3
+              },
+              "status": "screened",
+              "reason": null,
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": 0.2885281,
+              "added_area_mm2": 61.176
+            },
+            {
+              "label": "correction-7-candidat-3",
+              "description": "Congés R 4.8 mm autour de (208, 214)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  208.215,
+                  213.902
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 4.8
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 456.229
+            },
+            {
+              "label": "correction-7-candidat-4",
+              "description": "Congés R 1.8 mm autour de (208, 214)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  208.215,
+                  213.902
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 1.8
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 1.714
+            },
+            {
+              "label": "correction-7-candidat-5",
+              "description": "Congés R 3 mm autour de (208, 214)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  208.215,
+                  213.902
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 3
+              },
+              "status": "rejected",
+              "reason": "Nouveaux constats de découpe : DISCONNECTED_METAL",
+              "findings_after": [
+                "CUT_DENSITY",
+                "DISCONNECTED_METAL"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 1.983
+            },
+            {
+              "label": "correction-7-candidat-6",
+              "description": "Congés R 4.8 mm autour de (208, 214)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  208.215,
+                  213.902
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 4.8
+              },
+              "status": "rejected",
+              "reason": "Correction déjà appliquée.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": null
+            },
+            {
+              "label": "correction-7-candidat-7",
+              "description": "Comblement de l’ouverture en (271, 239)",
+              "step": {
+                "kind": "fill",
+                "point": [
+                  270.684,
+                  238.57
+                ]
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 201.99
+            }
+          ],
+          "accepted": "correction-7-candidat-1"
+        },
+        {
+          "round": 8,
+          "findings_before": [
+            "CUT_DENSITY"
+          ],
+          "findings_after": [
+            "CUT_DENSITY"
+          ],
+          "candidates": [
+            {
+              "label": "correction-8-candidat-1",
+              "description": "Congés R 1.8 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 1.8
+              },
+              "status": "screened",
+              "reason": null,
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": 0.2917898,
+              "added_area_mm2": 13.723
+            },
+            {
+              "label": "correction-8-candidat-2",
+              "description": "Congés R 3 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 3
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 232.946
+            },
+            {
+              "label": "correction-8-candidat-3",
+              "description": "Congés R 4.8 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 4.8
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 818.966
+            },
+            {
+              "label": "correction-8-candidat-4",
+              "description": "Congés R 1.8 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 1.8
+              },
+              "status": "rejected",
+              "reason": "Correction déjà appliquée.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": null
+            },
+            {
+              "label": "correction-8-candidat-5",
+              "description": "Congés R 3 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 3
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 99.9
+            },
+            {
+              "label": "correction-8-candidat-6",
+              "description": "Congés R 4.8 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 4.8
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 192.476
+            },
+            {
+              "label": "correction-8-candidat-7",
+              "description": "Comblement de l’ouverture en (82, 42)",
+              "step": {
+                "kind": "fill",
+                "point": [
+                  82.159,
+                  41.928
+                ]
+              },
+              "status": "screened",
+              "reason": null,
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": 0.2916138,
+              "added_area_mm2": 78.662
+            },
+            {
+              "label": "correction-8-candidat-8",
+              "description": "Comblement de l’ouverture en (25, 119)",
+              "step": {
+                "kind": "fill",
+                "point": [
+                  24.539,
+                  118.916
+                ]
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 115.822
+            }
+          ],
+          "accepted": "correction-8-candidat-1"
+        },
+        {
+          "round": 9,
+          "findings_before": [
+            "CUT_DENSITY"
+          ],
+          "findings_after": [
+            "CUT_DENSITY"
+          ],
+          "candidates": [
+            {
+              "label": "correction-9-candidat-1",
+              "description": "Congés R 1.8 mm autour de (208, 214)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  208.215,
+                  213.902
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 1.8
+              },
+              "status": "rejected",
+              "reason": "Correction déjà appliquée.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": null
+            },
+            {
+              "label": "correction-9-candidat-2",
+              "description": "Congés R 3 mm autour de (208, 214)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  208.215,
+                  213.902
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 3
+              },
+              "status": "screened",
+              "reason": null,
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": 0.2880499,
+              "added_area_mm2": 59.11
+            },
+            {
+              "label": "correction-9-candidat-3",
+              "description": "Congés R 4.8 mm autour de (208, 214)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  208.215,
+                  213.902
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 4.8
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 451.435
+            },
+            {
+              "label": "correction-9-candidat-4",
+              "description": "Congés R 1.8 mm autour de (208, 214)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  208.215,
+                  213.902
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 1.8
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 1.404
+            },
+            {
+              "label": "correction-9-candidat-5",
+              "description": "Congés R 3 mm autour de (208, 214)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  208.215,
+                  213.902
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 3
+              },
+              "status": "checked",
+              "reason": "Moins de constats corrigés que les candidats vérifiés.",
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": null,
+              "added_area_mm2": 1.618
+            },
+            {
+              "label": "correction-9-candidat-6",
+              "description": "Congés R 4.8 mm autour de (208, 214)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  208.215,
+                  213.902
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 4.8
+              },
+              "status": "rejected",
+              "reason": "Correction déjà appliquée.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": null
+            },
+            {
+              "label": "correction-9-candidat-7",
+              "description": "Comblement de l’ouverture en (271, 239)",
+              "step": {
+                "kind": "fill",
+                "point": [
+                  270.647,
+                  238.65
+                ]
+              },
+              "status": "screened",
+              "reason": null,
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": 0.2975093,
+              "added_area_mm2": 201.101
+            }
+          ],
+          "accepted": "correction-9-candidat-2"
+        },
+        {
+          "round": 10,
+          "findings_before": [
+            "CUT_DENSITY"
+          ],
+          "findings_after": [
+            "CUT_DENSITY"
+          ],
+          "candidates": [
+            {
+              "label": "correction-10-candidat-1",
+              "description": "Congés R 1.8 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 1.8
+              },
+              "status": "rejected",
+              "reason": "Correction déjà appliquée.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": null
+            },
+            {
+              "label": "correction-10-candidat-2",
+              "description": "Congés R 3 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 3
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 222.727
+            },
+            {
+              "label": "correction-10-candidat-3",
+              "description": "Congés R 4.8 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 74.882,
+                "fillet_radius_mm": 4.8
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 832.153
+            },
+            {
+              "label": "correction-10-candidat-4",
+              "description": "Congés R 1.8 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 1.8
+              },
+              "status": "rejected",
+              "reason": "Correction déjà appliquée.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": null
+            },
+            {
+              "label": "correction-10-candidat-5",
+              "description": "Congés R 3 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 3
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 98.437
+            },
+            {
+              "label": "correction-10-candidat-6",
+              "description": "Congés R 4.8 mm autour de (75, 75)",
+              "step": {
+                "kind": "fillet",
+                "center": [
+                  74.882,
+                  74.882
+                ],
+                "radius_mm": 37.441,
+                "fillet_radius_mm": 4.8
+              },
+              "status": "rejected",
+              "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+              "findings_after": null,
+              "max_displacement_mm": null,
+              "added_area_mm2": 216.5
+            },
+            {
+              "label": "correction-10-candidat-7",
+              "description": "Comblement de l’ouverture en (82, 42)",
+              "step": {
+                "kind": "fill",
+                "point": [
+                  82.232,
+                  42.004
+                ]
+              },
+              "status": "screened",
+              "reason": null,
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": 0.2878556,
+              "added_area_mm2": 77.615
+            },
+            {
+              "label": "correction-10-candidat-8",
+              "description": "Comblement de l’ouverture en (95, 29)",
+              "step": {
+                "kind": "fill",
+                "point": [
+                  94.537,
+                  28.646
+                ]
+              },
+              "status": "screened",
+              "reason": null,
+              "findings_after": [
+                "CUT_DENSITY"
+              ],
+              "max_displacement_mm": 0.2878382,
+              "added_area_mm2": 126.939
+            }
+          ],
+          "accepted": "correction-10-candidat-7"
         }
       ],
-      "stop_reason": "max_rounds"
+      "stop_reason": "max_rounds",
+      "trimmed_rounds": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
     },
-    "added_area_mm2": 1581.918,
-    "added_mass_g": 37.254,
-    "elapsed_seconds": 659.8,
+    "added_area_mm2": 46.911,
+    "added_mass_g": 1.105,
+    "elapsed_seconds": 664.6,
     "notice": "Recherche automatique sous le cas mécanique du projet (appuis idéaux, charges saisies). Flèches comparatives seulement : ni vent réel, ni fixations, ni voile de découpe. Règles Oxymax non confirmées.",
+    "mesh_plan": {
+      "metal_area_mm2": 87492.22115873497,
+      "triangles_per_area": 4.0,
+      "memory_mb": 5000,
+      "measured_triangles": {
+        "6": 16865,
+        "3": 35248,
+        "2": 64108
+      },
+      "model_simplify_mm": 0.01,
+      "size_source_policy": "background_field",
+      "requested_mm": {
+        "screen": 6.0,
+        "verify": 3.0,
+        "confirm": 2.0
+      },
+      "used_mm": {
+        "screen": 6.0,
+        "verify": 3.0,
+        "confirm": 2.0
+      },
+      "adjustments": []
+    },
     "solver": "calculix",
-    "work_directory": "calculations/reinforcement-search-853b51366cfc"
+    "work_directory": "calculations/reinforcement-search-67fa7547c384"
   },
-  "ajout_mm2": 1581.9175454147912,
-  "retrait_mm2": 0.0,
-  "ecart_relu_mm2": 1.4616330109999525e-07,
+  "ajout_mm2": 46.91056661187255,
+  "retrait_mm2": 3.3586738322018606e-15,
+  "ecart_relu_mm2": 5.262635509947577e-09,
   "controle_svg_source": {
     "constats": [
       "CUTOUT_NECK",
@@ -1397,39 +1856,42 @@
   "controle_svg": {
     "constats": [
       {
-        "code": "CUTOUT_NECK",
+        "code": "CUT_DENSITY",
         "severity": "warning",
-        "message": "Ouverture resserrée par un col plus étroit que l'ouverture minimale.",
+        "message": "Découpes très denses pour cette épaisseur : risque de voile thermique à la découpe.",
         "evidence": {
-          "components_after": 2,
-          "threshold_mm": 3.0,
-          "rule_source": "cutting_brief",
+          "cut_density_m_per_m2": 64.92719585526368,
+          "window_mm": 149.76303317535545,
+          "window_width_mm": 149.76303317535545,
+          "window_height_mm": 149.76303317535545,
+          "threshold_m_per_m2": 60.0,
+          "rule_source": "default",
           "rule_status": "provisional"
         },
         "position_mm": [
-          109.04219240270264,
-          79.32307324353106
+          200.63191153238546,
+          218.957345971564
         ]
       }
     ],
-    "ajour_pct": 44.32866330991874,
-    "densite_max_m_par_m2": 59.242391595464476
+    "ajour_pct": 45.28804267165884,
+    "densite_max_m_par_m2": 64.92719585526368
   },
   "relecture_dxf": {
     "passed": true,
-    "symmetric_difference_mm2": 1.6158865688662824e-11,
+    "symmetric_difference_mm2": 1.7176435936648447e-11,
     "boundary_deviation_mm": 2.842170943040401e-14,
     "tolerance_mm": 0.15,
     "topology_before": [
       1,
-      16
+      20
     ],
     "topology_after": [
       1,
-      16
+      20
     ]
   },
-  "svg_sha256": "76f9729c880a4125027576503cb6c76c09f9b2c986aaf823fd60cd6d26252175",
-  "dxf_sha256": "48892d7b791e9b3423305fa30963aa58b5ce988ba00ddbef5f3f8fd02dd6c3b6",
-  "duree_s": 659.8
+  "svg_sha256": "7d353f8990825e6bc2c6dd68340b60ca98ebd2af7d4e7e1eaa3e60fea4baca1c",
+  "dxf_sha256": "2b4e305f3fcefd6309e646ce19991155dd720171b39eb007f3d7fefa2154a6e7",
+  "duree_s": 664.6
 }

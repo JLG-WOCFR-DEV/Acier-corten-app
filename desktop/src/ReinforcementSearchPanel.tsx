@@ -62,7 +62,8 @@ export default function ReinforcementSearchPanel({
         Part du point le plus mobile sous le cas mécanique du projet. Chaque tour crible quelques ponts, congés et
         épaississements locaux sur maille de 6 mm et garde le meilleur. Les avertissements de découpe restants sont
         ensuite corrigés un à un, sans dépasser la flèche visée. La géométrie finale est recalculée sur maille de 3 mm.
-        Comptez plusieurs minutes ; rien n’est appliqué sans votre accord.
+        Sur un grand panneau, les mailles sont élargies pour tenir dans le budget de triangles, et l’écran l’annonce
+        avant le premier calcul. Comptez plusieurs minutes ; rien n’est appliqué sans votre accord.
       </p>
       <label className="field">
         <span>Flèche visée (facultatif)</span>
@@ -99,7 +100,7 @@ export default function ReinforcementSearchPanel({
       </label>
       <label className="check">
         <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
-        Confirmer aussi sur maille de 2 mm
+        Confirmer aussi sur une maille plus fine (2 mm, ou plus large sur un grand panneau)
       </label>
       <label className="check">
         <input type="checkbox" checked={repair} onChange={(e) => setRepair(e.target.checked)} />
@@ -110,6 +111,11 @@ export default function ReinforcementSearchPanel({
       </button>
       {search && (
         <section className="reinforcement-search-result" aria-label="Résultat de la recherche de renforts">
+          {search.mesh_plan?.adjustments.map((item: Data) => (
+            <p className="helper" key={item.stage}>
+              {item.message}
+            </p>
+          ))}
           {search.verification.map((item: Data) => (
             <p className="helper" key={item.mesh_mm}>
               Maille {number(item.mesh_mm)} mm : {number(item.baseline_mm, 4)} → {number(item.final_mm, 4)} mm (−
@@ -127,6 +133,12 @@ export default function ReinforcementSearchPanel({
               {search.repair.findings_before.length ? search.repair.findings_before.join(', ') : 'aucun'} →{' '}
               {search.repair.findings_after.length ? search.repair.findings_after.join(', ') : 'aucun'} (flèche tenue
               sous {number(search.repair.allowed_mm, 4)} mm)
+            </p>
+          )}
+          {search.repair?.trimmed_rounds?.length > 0 && (
+            <p className="helper">
+              Corrections {search.repair.trimmed_rounds.join(', ')} annulées : elles réduisaient un dépassement sans
+              lever de constat.
             </p>
           )}
           <details>

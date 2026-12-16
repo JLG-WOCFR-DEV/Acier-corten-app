@@ -260,6 +260,13 @@ export const ReinforcementSearchReport = record({
   elapsed_seconds: nonnegative,
   notice: text,
   work_directory: text,
+  mesh_plan: optional(
+    record({
+      metal_area_mm2: nonnegative,
+      used_mm: record({ screen: positive, verify: positive, confirm: optional(positive) }),
+      adjustments: Schema.Array(record({ stage: Schema.Literals(['screen', 'verify', 'confirm']), message: text })),
+    }),
+  ),
 });
 export const JunctionSummary = record({
   mass_delta_g: finite,

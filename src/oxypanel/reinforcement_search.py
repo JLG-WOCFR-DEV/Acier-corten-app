@@ -377,6 +377,30 @@ def _necks(shape, radius, limit=3):
     return necks
 
 
+def _neck_chord(shape, point, reach=40.0, directions=36):
+    """Shortest straight crossing of the opening through ``point``, or None.
+
+    A neck reported in an opening is closed by metal laid across it: the chord ends on
+    the metal at both sides, so the opening splits into two cuttable lobes."""
+    center = Point(point)
+    if shape.covers(center):
+        return None
+    best = None
+    for k in range(directions):
+        angle = math.pi * k / directions
+        dx, dy = math.cos(angle) * reach, math.sin(angle) * reach
+        line = LineString([(center.x - dx, center.y - dy), (center.x + dx, center.y + dy)])
+        gap = line.difference(shape)
+        for piece in getattr(gap, "geoms", [gap]):
+            if piece.length > 0 and piece.distance(center) < 1e-6 and piece.length < 2 * reach - 1e-6:
+                if best is None or piece.length < best.length:
+                    best = piece
+    if best is None:
+        return None
+    (x1, y1), (x2, y2) = best.coords[0], best.coords[-1]
+    return [_round_point((x1, y1)), _round_point((x2, y2))]
+
+
 def _round_point(point):
     return [round(float(point[0]), 3), round(float(point[1]), 3)]
 
@@ -440,6 +464,19 @@ def repair_candidates(shape, analysis, settings, *, limit=24):
                             "center": _round_point(point),
                             "radius_mm": round(max(10.0, gap / 2 + 2 * radius), 3),
                             "amount_mm": amount,
+                        }
+                    )
+        elif code == "CUTOUT_NECK" and center is not None and (chord := _neck_chord(shape, center)) is not None:
+            # Close the neck with a short bridge across it (a fillet or a local offset narrows
+            # the opening further and brings the cuts too close together).
+            for width in (1.25 * bridge, 1.5 * bridge):
+                for fillet in (0.6 * hole, hole):
+                    found.append(
+                        {
+                            "kind": "bridge",
+                            "points": chord,
+                            "width_mm": round(width, 3),
+                            "fillet_radius_mm": round(fillet, 3),
                         }
                     )
         elif center is not None and "measured_width_mm" in evidence and evidence.get("threshold_mm"):
@@ -507,7 +544,7 @@ def search(
     min_gain=0.02,
     parallel=3,
     repair=True,
-    max_repair_rounds=6,
+    max_repair_rounds=10,
     progress=lambda message: None,
 ):
     """Greedy screened search. ``solve(geometry, mesh_mm, label)`` returns
@@ -682,6 +719,9 @@ def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
     analysis = analyze(geometry)
     start_codes, score = finding_codes(analysis), badness(analysis)
     rounds, stop, result = [], "max_rounds", None
+    # Last state that cleared a finding: later rounds that only shrink a threshold excess
+    # are dropped at the end, so the drawing never changes without a finding lifted.
+    kept = {"steps": steps, "geometry": geometry, "analysis": analysis, "result": None, "round": 0}
     for index in range(1, max_rounds + 1):
         if score[:2] == (0, 0):
             stop = "resolved"
@@ -704,6 +744,10 @@ def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
                 "added_area_mm2": None,
             }
             records.append(entry)
+            if step in steps:
+                # Closings and offsets are nearly idempotent: a repeat only adds rounding noise.
+                entry["reason"] = "Correction déjà appliquée."
+                continue
             try:
                 changed = apply_steps(original, validate_steps(steps + [step], settings), settings)
             except (InputError, ValueError, shapely.errors.GEOSException) as exc:
@@ -776,9 +820,19 @@ def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
         progress(
             f"Correction {index} : {describe(steps[-1])} → {', '.join(finding_codes(analysis)) or 'aucun constat'}"
         )
+        if len(_findings(analysis)) < len(_findings(kept["analysis"])):
+            kept = {"steps": steps, "geometry": geometry, "analysis": analysis, "result": result, "round": index}
     else:
         if score[:2] == (0, 0):
             stop = "resolved"
+    trimmed = [r["round"] for r in rounds if r["accepted"] and r["round"] > kept["round"]]
+    if trimmed:
+        steps, geometry, analysis, result = kept["steps"], kept["geometry"], kept["analysis"], kept["result"]
+        progress(
+            "Corrections annulées, aucun constat levé : "
+            + ", ".join(str(n) for n in trimmed)
+            + " (le dessin n’est pas modifié sans bénéfice)"
+        )
     report = {
         "allowed_mm": allowed_mm,
         "findings_source": finding_codes(base_analysis),
@@ -786,6 +840,7 @@ def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
         "findings_after": finding_codes(analysis),
         "rounds": rounds,
         "stop_reason": stop,
+        "trimmed_rounds": trimmed,
     }
     return report, geometry, steps, result
 
@@ -796,21 +851,25 @@ def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
 def mechanical_solver(case, work, solver="calculix"):
     """Solve a geometry with the project's mechanical case on a given uniform mesh.
 
-    Screening runs live in a temporary folder; only their run.json is kept. Verification
-    runs (labels starting with ``verification``) are kept whole under ``work``."""
+    The solver sees ``model_geometry(geometry)``. Screening runs live in a temporary folder
+    inside ``work`` (not the system temporary folder, often small); only their run.json is
+    kept. Verification runs (labels starting with ``verification``) keep their record,
+    report, samples and geometry under ``work``; their decks, mesh and full field, which a
+    rerun of ``case.json`` regenerates, are removed and listed in ``pruned.json``."""
     from .mechanical import run_case
 
     work = Path(work)
 
     def solve(geometry, mesh_mm, label):
         keep = label.startswith("verification")
-        holder = None if keep else tempfile.TemporaryDirectory(prefix="renfort-")
+        holder = None if keep else tempfile.TemporaryDirectory(prefix="criblage-", dir=work)
         directory = (work / label) if keep else Path(holder.name) / label
         try:
             directory.mkdir(parents=True)
             source = directory / "source.wkt"
-            source.write_text(geometry.wkt)
-            mesh = replace(case.mesh, size_mm=float(mesh_mm), local_size_mm=float(mesh_mm))
+            model = model_geometry(geometry)
+            source.write_text(model.wkt)
+            mesh = search_mesh(case.mesh, mesh_mm)
             write_json(
                 directory / "case.json",
                 replace(
@@ -842,7 +901,12 @@ def mechanical_solver(case, work, solver="calculix"):
                 "mass_kg": results.get("mass_kg"),
                 "run_sha256": file_digest(directory / "run" / "run.json"),
                 "directory": str(directory.relative_to(work.parent.parent)) if keep else None,
+                "model_simplify_mm": MODEL_SIMPLIFY_MM,
+                "model_area_change_mm2": float(model.symmetric_difference(geometry).area),
+                "triangles": (record.get("mesh") or {}).get("triangles"),
             }
+            if keep:
+                summary["pruned_bytes"] = _prune(directory / "run")
             return {
                 "max_displacement_mm": float(results["max_displacement_mm"]),
                 "nodes": nodes,
@@ -854,6 +918,172 @@ def mechanical_solver(case, work, solver="calculix"):
                 holder.cleanup()
 
     return solve
+
+
+def mesh_counter(case, geometry, work):
+    """Triangles of the solver's own mesh of ``geometry`` at a given size, without solving."""
+    from .mechanical import make_mesh
+
+    model = model_geometry(geometry)
+
+    def count(size_mm):
+        with tempfile.TemporaryDirectory(prefix="maillage-", dir=work) as folder:
+            source = Path(folder) / "source.wkt"
+            source.write_text(model.wkt)
+            probe = replace(case, mesh=search_mesh(case.mesh, size_mm))
+            try:
+                mesh, _ = make_mesh(probe, source, Path(folder))
+            except InputError:
+                # Over the triangle limit or no acceptable mesh at this size: try coarser.
+                return case.mesh.max_triangles + 1
+            return int(mesh["quality"]["triangles"])
+
+    return count
+
+
+PRUNED = ("decks", "fields.json", "mesh-attempt-*")
+
+
+def _prune(run):
+    """Remove the regenerable solver files of a kept run; return the bytes freed."""
+    removed = []
+    for pattern in PRUNED:
+        for path in sorted(run.glob(pattern)):
+            files = [path] if path.is_file() else [f for f in path.rglob("*") if f.is_file()]
+            size = sum(f.stat().st_size for f in files)
+            removed.append({"path": path.name, "bytes": size})
+            if path.is_dir():
+                shutil.rmtree(path)
+            else:
+                path.unlink()
+    write_json(
+        run / "pruned.json",
+        {
+            "removed": removed,
+            "reason": "Fichiers du solveur régénérables en relançant case.json ; run.json et manifest.json gardent leurs empreintes.",
+        },
+    )
+    return sum(item["bytes"] for item in removed)
+
+
+# ----------------------------------------------------------------- mesh plan
+
+# The mechanical model drops boundary vertices within this distance of the drawn contour.
+# Catalogue drawings carry thousands of sub-0.1 mm, nearly collinear segments: Gmsh turns
+# them into slivers (minimum angle near 1e-6°) and the refinement fallback then exceeds the
+# triangle limit (818 565 triangles on the 900 x 1800 mm `atelier-ramures`). The cut
+# geometry, the proposal and the analysis keep the exact contour.
+MODEL_SIMPLIFY_MM = 0.01
+# Search runs size their mesh from the requested size alone, as the bench cases do. The
+# project's "legacy" policy also follows the short contour segments inward: on
+# `atelier-ramures` it gives 53 083 triangles at 9.5 mm against 21 475 here.
+SIZE_SOURCE_POLICY = "background_field"
+
+# Triangles per run: about k x metal area / h², a first guess only. k ranged from 2.6 to 4.7
+# on the bench and reached 7.5 at 9.5 mm on `atelier-ramures`, so a real search counts the
+# triangles of each planned mesh with Gmsh before any calculation (``mesh_counter``).
+TRIANGLES_PER_AREA = 4.0
+# Lowest k observed: the first size probed, so measuring never starts finer than needed.
+TRIANGLES_PER_AREA_MIN = 2.5
+# On the bench, 35 000 triangles took 43 s and 70 000 took 126 s with CalculiX 2.20 on 2 CPUs.
+MESH_BUDGETS = {"screen": 30000, "verify": 60000, "confirm": 120000}
+# CalculiX held about 2.9 GiB for 53 083 triangles on `atelier-ramures`: the case memory caps
+# the triangles of every run (3 072 MB by default in a project, 5 000 MB on the bench).
+MB_PER_THOUSAND_TRIANGLES = 60.0
+MAX_PROBES = 4
+MESH_LIMITS = {"screen": (2.0, 20.0), "verify": (1.0, 20.0), "confirm": (1.0, 20.0)}
+MESH_LABELS = {"screen": "criblage", "verify": "vérification", "confirm": "confirmation"}
+
+
+def search_mesh(mesh, size_mm):
+    """Mesh settings of every search run at ``size_mm``."""
+    return replace(mesh, size_mm=float(size_mm), local_size_mm=float(size_mm), size_source_policy=SIZE_SOURCE_POLICY)
+
+
+def model_geometry(geometry):
+    """Geometry handed to the mesher: the contour within ``MODEL_SIMPLIFY_MM``."""
+    simple = geometry.simplify(MODEL_SIMPLIFY_MM, preserve_topology=True)
+    if simple.is_empty or not simple.is_valid or simple.geom_type != geometry.geom_type:
+        return geometry
+    return simple
+
+
+def _half_up(value):
+    return math.ceil(2 * value - 1e-9) / 2
+
+
+def triangle_budget(stage, max_triangles, memory_mb):
+    return int(min(MESH_BUDGETS[stage], 0.9 * max_triangles, 1000 * 0.9 * memory_mb / MB_PER_THOUSAND_TRIANGLES))
+
+
+def mesh_plan(metal_area_mm2, requested, max_triangles, memory_mb=3072, count=None):
+    """Mesh sizes no finer than the triangle budget of each stage allows.
+
+    ``requested`` maps "screen", "verify" and optionally "confirm" to a size in mm. A size
+    is only ever made coarser, never finer, and every change is reported. ``count(size)``,
+    when given, meshes the panel and returns its triangles: a size is then kept only once
+    its real mesh fits. Raises before any calculation if a stage cannot fit within its
+    size limits."""
+    sizes, adjustments, measured = {}, [], {}
+    for stage, size in requested.items():
+        budget = triangle_budget(stage, max_triangles, memory_mb)
+        low, high = MESH_LIMITS[stage]
+        k = TRIANGLES_PER_AREA_MIN if count else TRIANGLES_PER_AREA
+        needed = max(size, _half_up(math.sqrt(k * metal_area_mm2 / budget)))
+        if count:
+            for _ in range(MAX_PROBES):
+                if needed > high:
+                    break
+                if needed not in measured:
+                    measured[needed] = count(needed)
+                if measured[needed] <= budget:
+                    break
+                needed = _half_up(needed * math.sqrt(measured[needed] / budget) * 1.02)
+            else:
+                needed = high + 1  # still over budget after every probe
+        if needed > high:
+            raise InputError(
+                f"Panneau trop grand pour la recherche : la maille de {MESH_LABELS[stage]} devrait dépasser "
+                f"{high:g} mm pour rester sous {budget} triangles ({metal_area_mm2 / 1e6:.2f} m² de métal). "
+                "Augmentez la mémoire du calcul ou réduisez le panneau."
+            )
+        sizes[stage] = needed
+        if needed > size:
+            adjustments.append(
+                {
+                    "stage": stage,
+                    "requested_mm": size,
+                    "used_mm": needed,
+                    "triangle_budget": budget,
+                    "triangles": measured.get(needed),
+                    "message": f"Maille de {MESH_LABELS[stage]} portée de {size:g} à {needed:g} mm "
+                    f"({budget} triangles au plus pour {metal_area_mm2 / 1e6:.2f} m² de métal).",
+                }
+            )
+    if "confirm" in sizes and sizes["confirm"] >= sizes["verify"]:
+        adjustments = [item for item in adjustments if item["stage"] != "confirm"]
+        adjustments.append(
+            {
+                "stage": "confirm",
+                "requested_mm": requested["confirm"],
+                "used_mm": None,
+                "triangle_budget": triangle_budget("confirm", max_triangles, memory_mb),
+                "triangles": None,
+                "message": "Confirmation sur maille plus fine abandonnée : elle ne serait pas plus fine que la vérification.",
+            }
+        )
+        del sizes["confirm"]
+    return {
+        "metal_area_mm2": metal_area_mm2,
+        "triangles_per_area": TRIANGLES_PER_AREA,
+        "memory_mb": memory_mb,
+        "measured_triangles": {f"{size:g}": n for size, n in measured.items()},
+        "model_simplify_mm": MODEL_SIMPLIFY_MM,
+        "size_source_policy": SIZE_SOURCE_POLICY,
+        "requested_mm": dict(requested),
+        "used_mm": sizes,
+        "adjustments": adjustments,
+    }
 
 
 # ----------------------------------------------------------------- project entry
@@ -890,13 +1120,14 @@ def search_project(
         raise InputError("Nombre de tours : entier de 1 à 6.")
     if type(candidates_per_round) is not int or not 1 <= candidates_per_round <= 12:
         raise InputError("Candidats par tour : entier de 1 à 12.")
-    screen = number(screen_mesh_mm, "maille de criblage", 2.0, 20.0)
-    verify = number(verify_mesh_mm, "maille de vérification", 1.0, 20.0)
-    meshes = [verify]
+    requested = {
+        "screen": number(screen_mesh_mm, "maille de criblage", 2.0, 20.0),
+        "verify": number(verify_mesh_mm, "maille de vérification", 1.0, 20.0),
+    }
     if confirm_mesh_mm is not None:
         confirm = number(confirm_mesh_mm, "maille de confirmation", 1.0, 20.0)
-        if confirm != verify:
-            meshes.append(confirm)
+        if confirm != requested["verify"]:
+            requested["confirm"] = confirm
     target = None if target_mm is None else number(target_mm, "flèche visée", 1e-6, 1e4)
     budget = None if max_added_mass_g is None else number(max_added_mass_g, "masse ajoutée maximale", 0.1, 1e5)
 
@@ -911,16 +1142,33 @@ def search_project(
         identifier = "reinforcement-search-" + uuid.uuid4().hex[:12]
         work = _safe(root, "calculations/" + identifier)
         work.mkdir(parents=True)
+        # Coarser meshes on a large panel, measured and announced before any calculation.
+        case = built["case"]
+        emit({"stage": "search_reinforcements", "message": "Choix des mailles d’après le format et la mémoire du calcul"})
+        try:
+            plan = mesh_plan(
+                float(geometry.area),
+                requested,
+                case.mesh.max_triangles,
+                case.resources.memory_mb,
+                count=None if solver_factory else mesh_counter(case, geometry, work),
+            )
+        except InputError:
+            shutil.rmtree(work, ignore_errors=True)
+            raise
+        for item in plan["adjustments"]:
+            emit({"stage": "search_reinforcements", "message": item["message"]})
+        meshes = [plan["used_mm"]["verify"]] + ([plan["used_mm"]["confirm"]] if "confirm" in plan["used_mm"] else [])
         factory = solver_factory or mechanical_solver
         found = search(
             geometry,
             settings,
-            factory(built["case"], work, solver),
+            factory(case, work, solver),
             analyze=lambda g: analyze_project_geometry(root, g, settings),
             target_mm=target,
             max_rounds=max_rounds,
             candidates_per_round=candidates_per_round,
-            screen_mesh_mm=screen,
+            screen_mesh_mm=plan["used_mm"]["screen"],
             verify_meshes_mm=meshes,
             preserved=preserved,
             max_added_mass_g=budget,
@@ -928,7 +1176,12 @@ def search_project(
             repair=repair_findings,
             progress=lambda message: emit({"stage": "search_reinforcements", "message": message}),
         )
-        report = {**found["report"], "solver": solver, "work_directory": str(work.relative_to(root))}
+        report = {
+            **found["report"],
+            "mesh_plan": plan,
+            "solver": solver,
+            "work_directory": str(work.relative_to(root)),
+        }
         write_json(work / "search.json", {**report, "steps": found["steps"]})
         parameters = {"steps": found["steps"], **({"preserved_zones": coords} if coords else {})}
         return corrections._propose(

@@ -353,3 +353,139 @@ def test_search_can_be_limited_to_stiffness():
         repair=False,
     )
     assert "repair" not in found["report"]
+
+
+def _dumbbell():
+    """Two square openings joined by a 2 mm wide, 6 mm long neck."""
+    opening = box(40, 100, 90, 150).union(box(90, 124, 96, 126)).union(box(96, 100, 146, 150))
+    return box(0, 0, 200, 300).difference(opening)
+
+
+def test_a_cutout_neck_is_closed_by_a_bridge_across_it():
+    shape = _dumbbell()
+    neck = {"code": "CUTOUT_NECK", "severity": "warning", "position_mm": [93, 125], "evidence": {}}
+    candidates = rs.repair_candidates(shape, {"findings": [neck]}, SETTINGS)
+    bridges = [c for c in candidates if c["kind"] == "bridge"]
+    assert [(c["width_mm"], c["fillet_radius_mm"]) for c in bridges] == [(12.5, 1.8), (12.5, 3.0), (15.0, 1.8), (15.0, 3.0)]
+    # The chord is the shortest crossing: across the 2 mm neck, not along it.
+    (x1, y1), (x2, y2) = bridges[0]["points"]
+    assert abs(x1 - 93) < 1e-6 and abs(x2 - 93) < 1e-6 and abs(abs(y2 - y1) - 2.0) < 1e-6
+    changed = rs.apply_steps(shape, rs.validate_steps([bridges[0]], SETTINGS), SETTINGS)
+    voids = [v for v in rs._voids(changed, SETTINGS) if v.intersects(box(40, 100, 146, 150))]
+    assert len(voids) == 2 and rs.check_change(shape, changed, SETTINGS) is None
+    # A neck position on metal has no chord: the generic rounding is proposed instead.
+    on_metal = {**neck, "position_mm": [10, 10]}
+    assert {c["kind"] for c in rs.repair_candidates(shape, {"findings": [on_metal]}, SETTINGS)} == {"fillet", "thicken"}
+
+
+def test_model_geometry_drops_near_collinear_vertices_only():
+    xs = np.linspace(20, 180, 4001)
+    wavy = [(x, 50 + 0.002 * (-1) ** i) for i, x in enumerate(xs)]
+    opening = Polygon(wavy + [(180, 250), (20, 250)])
+    shape = box(0, 0, 200, 300).difference(opening)
+    model = rs.model_geometry(shape)
+    assert len(model.interiors[0].coords) < 10 < len(shape.interiors[0].coords)
+    assert model.symmetric_difference(shape).area < 1.0 and model.is_valid
+
+
+def test_mesh_plan_keeps_bench_sizes_and_coarsens_large_panels():
+    # The bench (5 000 MB) measured k = 2.6 at fine sizes: 70 151 triangles at 2 mm.
+    bench = rs.mesh_plan(
+        110_000.0, {"screen": 6.0, "verify": 3.0, "confirm": 2.0}, 200_000, 5000, count=lambda h: int(2.6 * 110_000 / h**2)
+    )
+    assert bench["used_mm"] == {"screen": 6.0, "verify": 3.0, "confirm": 2.0} and bench["adjustments"] == []
+    # 900 x 1800 mm catalogue ramures: 0.64 m² of metal.
+    large = rs.mesh_plan(635_536.0, {"screen": 6.0, "verify": 3.0, "confirm": 2.0}, 200_000, 5000)
+    assert large["used_mm"] == {"screen": 9.5, "verify": 7.0, "confirm": 6.0}
+    assert [a["stage"] for a in large["adjustments"]] == ["screen", "verify", "confirm"]
+    for stage, size in large["used_mm"].items():
+        assert rs.TRIANGLES_PER_AREA * 635_536 / size**2 <= rs.triangle_budget(stage, 200_000, 5000)
+    # A confirmation that cannot be finer than the verification is dropped and said so.
+    coarse = rs.mesh_plan(635_536.0, {"screen": 6.0, "verify": 4.0, "confirm": 7.5}, 200_000)
+    assert "confirm" not in coarse["used_mm"] and coarse["adjustments"][-1]["used_mm"] is None
+    with pytest.raises(InputError, match="trop grand"):
+        rs.mesh_plan(40_000_000.0, {"screen": 6.0, "verify": 3.0}, 200_000)
+    # The project default of 3 072 MB caps every run near 46 000 triangles.
+    assert rs.triangle_budget("confirm", 200_000, 3072) == 46080
+
+
+def test_mesh_plan_keeps_a_size_only_once_its_real_mesh_fits():
+    probes = []
+
+    def count(size):
+        probes.append(size)
+        return int(7.5 * 635_536 / size**2)
+
+    plan = rs.mesh_plan(635_536.0, {"screen": 6.0, "verify": 3.0}, 200_000, 3072, count=count)
+    used = plan["used_mm"]
+    assert all(7.5 * 635_536 / used[s] ** 2 <= rs.triangle_budget(s, 200_000, 3072) for s in used)
+    assert used["screen"] == 13.0 and probes[0] == 7.5 and plan["measured_triangles"]["7.5"] > 30_000
+    with pytest.raises(InputError, match="mémoire"):
+        rs.mesh_plan(635_536.0, {"screen": 6.0, "verify": 3.0}, 200_000, 3072, count=lambda size: 10**9)
+
+
+def test_project_search_announces_coarser_meshes_before_calculating(tmp_path, monkeypatch):
+    root = _project(tmp_path)
+    monkeypatch.setitem(rs.MESH_BUDGETS, "screen", 1000)
+    messages, calls = [], []
+    proposal = rs.search_project(
+        root,
+        1,
+        target_mm=0.2,
+        max_rounds=1,
+        verify_mesh_mm=12.0,
+        screen_mesh_mm=6.0,
+        solver_factory=_fake_factory(calls=calls),
+        emit=messages.append,
+    )
+    plan = proposal["reinforcement_search"]["mesh_plan"]
+    used = plan["used_mm"]["screen"]
+    assert used > 6.0 and calls[0] == ("reference", used)
+    assert messages[1]["message"].startswith("Maille de criblage portée de 6 à")
+
+
+def test_kept_runs_lose_only_regenerable_solver_files(tmp_path):
+    run = tmp_path / "run"
+    (run / "decks" / "calculix").mkdir(parents=True)
+    (run / "decks" / "calculix" / "panel.frd").write_bytes(b"x" * 100)
+    (run / "mesh-attempt-1").mkdir()
+    (run / "mesh-attempt-1" / "mesh.msh").write_bytes(b"y" * 10)
+    (run / "fields.json").write_text("{}")
+    for keep in ("run.json", "manifest.json", "samples.json", "report.html"):
+        (run / keep).write_text("{}")
+    assert rs._prune(run) == 112
+    assert sorted(p.name for p in run.iterdir()) == ["manifest.json", "pruned.json", "report.html", "run.json", "samples.json"]
+    assert [r["path"] for r in read_json(run / "pruned.json")["removed"]] == ["decks", "fields.json", "mesh-attempt-1"]
+
+
+def test_an_unreachable_open_area_leaves_the_drawing_to_the_stiffness_steps():
+    original = _tongue()
+
+    def analyze(geometry):
+        # Far over the threshold: every repair helps a little, none can clear it.
+        open_percent = 100 * (1 - geometry.area / 60000)
+        return {
+            "findings": [
+                {
+                    "code": "OPEN_AREA",
+                    "severity": "warning",
+                    "position_mm": [100, 150],
+                    "evidence": {"open_area_percent": open_percent, "threshold_percent": 5.0},
+                }
+            ]
+        }
+
+    found = rs.search(
+        original,
+        SETTINGS,
+        _fake_factory()(None, None, "calculix"),
+        analyze=analyze,
+        max_rounds=1,
+        verify_meshes_mm=(4.0,),
+    )
+    repair = found["report"]["repair"]
+    # Repairs shrank the excess without lifting the finding: they are all undone.
+    assert repair["trimmed_rounds"] and repair["findings_after"] == ["OPEN_AREA"]
+    assert [s["kind"] for s in found["steps"]] == ["bridge"]
+    reasons = [c["reason"] for r in repair["rounds"] for c in r["candidates"]]
+    assert "Correction déjà appliquée." in reasons

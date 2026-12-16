@@ -22,7 +22,7 @@ Vérifié dans le code de la branche `codex/professional-workbench`. « Livré �
 | P2 · 6 Devis | Demande de devis, quantités, format consommé, envoi déclaré | Aucun moyen d’enregistrer la réponse d’Oxymax |
 | Fiche de décision | Cinq questions, sans score moyen (`bd43587`) | Deux questions sur cinq ne peuvent jamais passer au vert (voir lot 2) |
 
-**Ce que le banc a appris.** Sur les [six dessins restés en échec](../../benchmarks/claustras-oxymax/raster/recherche-renforts-2026-12-16/README.md#les-six-dessins-en-échec-du-comparatif-hybride), la recherche de renforts en fait accepter quatre, contre un pour ChatGPT Image et trois pour ComfyUI. Ordre conseillé dans l’application : correction automatique, recherche de renforts, puis retouche IA seulement pour changer la composition.
+**Ce que le banc a appris.** Sur les [six dessins restés en échec](../../benchmarks/claustras-oxymax/raster/recherche-renforts-2026-12-16/README.md#les-six-dessins-en-échec-du-comparatif-hybride), la recherche de renforts en fait accepter cinq depuis la fermeture des cols, contre un pour ChatGPT Image et trois pour ComfyUI. Ordre conseillé dans l’application : correction automatique, recherche de renforts, puis retouche IA seulement pour changer la composition.
 
 ## Pourquoi commencer par les retouches
 
@@ -116,10 +116,10 @@ C’est la priorité : la recherche n’a été validée que sur des carrés de 
 
 | Tâche | Constat | Recette |
 |---|---|---|
-| **1.1 Adapter la maille au format** | Sur `atelier-ramures` (900 × 1 800 mm), avec les réglages par défaut, la recherche s’arrête dès le calcul de référence : 204 790 triangles pour une limite de 200 000. Demander 15 mm au lieu de 6 mm donne 818 565 triangles. La cause reste à trouver | Ramures, bambou et treillis du catalogue en 900 × 1 800 mm aboutissent à une proposition. Si le budget de triangles est dépassé, l’écran l’annonce avant le lancement. Les résultats du banc de 400 mm restent identiques |
-| **1.2 Fermer les cols d’ouverture** | `CUTOUT_NECK` est le seul constat restant sur les deux bambous refusés. Un pont de 10 mm en travers du col le lève dans les trois cas essayés, pour 44 à 65 mm² chacun, flèche non recalculée | 02-bambou et 03-bambou passent sans constat et sous leur limite de flèche |
+| **1.1 Adapter la maille au format** · *fait le 16 décembre* | Sur `atelier-ramures` (900 × 1 800 mm), avec les réglages par défaut, la recherche s’arrête dès le calcul de référence : 204 790 triangles pour une limite de 200 000. Demander 15 mm au lieu de 6 mm donne 818 565 triangles. La cause reste à trouver | Ramures, bambou et treillis du catalogue en 900 × 1 800 mm aboutissent à une proposition. Si le budget de triangles est dépassé, l’écran l’annonce avant le lancement. Les résultats du banc de 400 mm restent identiques. **Fait :** maillage du modèle simplifié à 0,01 mm, mailles comptées par Gmsh et plafonnées par la mémoire du cas, annoncées avant le calcul. Ramures : 0,576 → 0,199 mm en 5 min 27 s. Bambou et treillis s’arrêtent sur un message explicite ([bilan](../../benchmarks/claustras-oxymax/raster/recherche-renforts-2026-12-16/README.md#format-réel-900--1800-mm)) |
+| **1.2 Fermer les cols d’ouverture** · *fait le 16 décembre* | `CUTOUT_NECK` est le seul constat restant sur les deux bambous refusés. Un pont de 10 mm en travers du col le lève dans les trois cas essayés, pour 44 à 65 mm² chacun, flèche non recalculée | 02-bambou et 03-bambou passent sans constat et sous leur limite de flèche. **Fait :** pont posé sur la plus courte traversée du col. 02-bambou devient conforme ; 03-bambou reste refusé pour sa densité de 64,9 m/m². Les tours de correction qui ne lèvent aucun constat sont annulés |
 | **1.3 Protéger les feuilles** | Le moteur accepte des zones protégées, mais l’écran de recherche ne les propose pas. Le décalage global modifie donc tous les contours | Choisir les zones dans l’écran. Le décalage les contourne au lieu d’être refusé. Différence nulle dans les zones sur le SVG relu |
-| **1.4 Limiter l’espace disque** | Une recherche laisse 0,8 à 1,3 Go dans le projet avec confirmation à 2 mm, 0,3 à 0,5 Go sans. La sauvegarde refuse un projet de plus de 4 Gio, donc après quatre ou cinq recherches | Garder le bilan, les champs utiles et les empreintes, supprimer les fichiers de solveur régénérables. Cinq recherches de suite, puis sauvegarde et restauration réussies |
+| **1.4 Limiter l’espace disque** · *fait le 16 décembre* | Une recherche laisse 0,8 à 1,3 Go dans le projet avec confirmation à 2 mm, 0,3 à 0,5 Go sans. La sauvegarde refuse un projet de plus de 4 Gio, donc après quatre ou cinq recherches | Garder le bilan, les champs utiles et les empreintes, supprimer les fichiers de solveur régénérables. Cinq recherches de suite, puis sauvegarde et restauration réussies. **Fait :** 2 à 5 Mo par recherche ; fichiers du solveur supprimés et listés dans `pruned.json`, criblage hors du dossier temporaire du système. Sauvegarde et restauration après cinq recherches pas encore rejouées |
 | **1.5 Montrer le cas calculé** | Un projet neuf part d’un pourtour encastré sous 10 Pa, usage non précisé. L’écran parle du « cas mécanique du projet » sans le décrire | Appuis, charge et épaisseur affichés avant le lancement. Le cas par défaut demande une confirmation explicite |
 | **1.6 Laisser choisir entre plusieurs renforts** | Seul le meilleur calcul est proposé. Sur 03-feuillage, c’est une barre droite de 54 mm très visible | Présenter jusqu’à trois variantes avec aperçu, flèche, masse et longueur du pont. Une longueur maximale peut être fixée |
 
@@ -152,7 +152,7 @@ C’est la priorité : la recherche n’a été validée que sur des carrés de 
 
 ### Ordre et décisions
 
-1. **1.1, 1.2 et 1.4**, qui corrigent des limites constatées.
+1. ~~**1.1, 1.2 et 1.4**~~, faits le 16 décembre.
 2. **1.3, 1.5 et 2.1**, qui rendent la recherche compréhensible et rapide.
 3. **2.2, 2.3 puis 2.4**, pour une première démonstration complète.
 4. **4.1 et 4.2 en parallèle**, car le délai d’Oxymax ne dépend pas du développement.

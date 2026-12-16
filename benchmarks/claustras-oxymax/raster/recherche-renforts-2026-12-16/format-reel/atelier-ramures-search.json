@@ -1,0 +1,660 @@
+{
+  "schema_version": 1,
+  "screen_mesh_mm": 8.0,
+  "verify_meshes_mm": [
+    6.5
+  ],
+  "target_mm": null,
+  "baseline_screen_mm": 0.5753503,
+  "baseline_peak_svg_mm": [
+    462.1,
+    991.89
+  ],
+  "final_screen_mm": 0.1990284,
+  "rounds": [
+    {
+      "round": 1,
+      "start_mm": 0.5753503,
+      "candidates": [
+        {
+          "label": "tour-1-candidat-1",
+          "description": "Pont 12 mm (102, 993) → (45, 989)",
+          "step": {
+            "kind": "bridge",
+            "points": [
+              [
+                102.393,
+                993.019
+              ],
+              [
+                45.0,
+                988.603
+              ]
+            ],
+            "width_mm": 12.0,
+            "fillet_radius_mm": 5.0
+          },
+          "status": "screened",
+          "reason": null,
+          "max_displacement_mm": 0.442072,
+          "added_area_mm2": 732.849
+        },
+        {
+          "label": "tour-1-candidat-2",
+          "description": "Congés R 6 mm autour de (462, 992)",
+          "step": {
+            "kind": "fillet",
+            "center": [
+              462.099,
+              991.887
+            ],
+            "radius_mm": 30.0,
+            "fillet_radius_mm": 6.0
+          },
+          "status": "rejected",
+          "reason": "Nouveaux constats de découpe : CLOSE_CUTS",
+          "max_displacement_mm": null,
+          "added_area_mm2": 43.005
+        },
+        {
+          "label": "tour-1-candidat-3",
+          "description": "Congés R 6 mm autour de (600, 992)",
+          "step": {
+            "kind": "fillet",
+            "center": [
+              600.152,
+              991.892
+            ],
+            "radius_mm": 30.0,
+            "fillet_radius_mm": 6.0
+          },
+          "status": "rejected",
+          "reason": "Le renfort n’ajoute presque aucun métal.",
+          "max_displacement_mm": null,
+          "added_area_mm2": 0.0
+        },
+        {
+          "label": "tour-1-candidat-4",
+          "description": "Épaississement 2 mm autour de (462, 992)",
+          "step": {
+            "kind": "thicken",
+            "center": [
+              462.099,
+              991.887
+            ],
+            "radius_mm": 30.0,
+            "amount_mm": 2.0
+          },
+          "status": "rejected",
+          "reason": "Nouveaux constats de découpe : CUTOUT_NECK",
+          "max_displacement_mm": null,
+          "added_area_mm2": 239.617
+        },
+        {
+          "label": "tour-1-candidat-5",
+          "description": "Congés R 6 mm autour de (503, 995)",
+          "step": {
+            "kind": "fillet",
+            "center": [
+              502.691,
+              994.937
+            ],
+            "radius_mm": 30.0,
+            "fillet_radius_mm": 6.0
+          },
+          "status": "rejected",
+          "reason": "Le renfort n’ajoute presque aucun métal.",
+          "max_displacement_mm": null,
+          "added_area_mm2": 0.0
+        },
+        {
+          "label": "tour-1-candidat-6",
+          "description": "Congés R 6 mm autour de (559, 1002)",
+          "step": {
+            "kind": "fillet",
+            "center": [
+              559.4,
+              1002.34
+            ],
+            "radius_mm": 30.0,
+            "fillet_radius_mm": 6.0
+          },
+          "status": "screened",
+          "reason": null,
+          "max_displacement_mm": 0.5754073,
+          "added_area_mm2": 10.719
+        },
+        {
+          "label": "tour-1-candidat-7",
+          "description": "Épaississement 2 mm autour de (600, 992)",
+          "step": {
+            "kind": "thicken",
+            "center": [
+              600.152,
+              991.892
+            ],
+            "radius_mm": 30.0,
+            "amount_mm": 2.0
+          },
+          "status": "screened",
+          "reason": null,
+          "max_displacement_mm": 0.5762584,
+          "added_area_mm2": 158.978
+        },
+        {
+          "label": "tour-1-candidat-8",
+          "description": "Épaississement 2 mm autour de (503, 995)",
+          "step": {
+            "kind": "thicken",
+            "center": [
+              502.691,
+              994.937
+            ],
+            "radius_mm": 30.0,
+            "amount_mm": 2.0
+          },
+          "status": "screened",
+          "reason": null,
+          "max_displacement_mm": 0.5774439,
+          "added_area_mm2": 121.645
+        },
+        {
+          "label": "tour-1-candidat-9",
+          "description": "Épaississement 2 mm autour de (559, 1002)",
+          "step": {
+            "kind": "thicken",
+            "center": [
+              559.4,
+              1002.34
+            ],
+            "radius_mm": 30.0,
+            "amount_mm": 2.0
+          },
+          "status": "rejected",
+          "reason": "Nouveaux constats de découpe : CUTOUT_TIP, THIN_METAL",
+          "max_displacement_mm": null,
+          "added_area_mm2": 138.783
+        }
+      ],
+      "accepted": "tour-1-candidat-1"
+    },
+    {
+      "round": 2,
+      "start_mm": 0.442072,
+      "candidates": [
+        {
+          "label": "tour-2-candidat-1",
+          "description": "Pont 12 mm (798, 762) → (855, 765)",
+          "step": {
+            "kind": "bridge",
+            "points": [
+              [
+                797.905,
+                761.886
+              ],
+              [
+                855.0,
+                765.169
+              ]
+            ],
+            "width_mm": 12.0,
+            "fillet_radius_mm": 5.0
+          },
+          "status": "screened",
+          "reason": null,
+          "max_displacement_mm": 0.1990284,
+          "added_area_mm2": 735.893
+        },
+        {
+          "label": "tour-2-candidat-2",
+          "description": "Congés R 6 mm autour de (798, 762)",
+          "step": {
+            "kind": "fillet",
+            "center": [
+              798.005,
+              761.887
+            ],
+            "radius_mm": 30.0,
+            "fillet_radius_mm": 6.0
+          },
+          "status": "rejected",
+          "reason": "Le renfort n’ajoute presque aucun métal.",
+          "max_displacement_mm": null,
+          "added_area_mm2": 0.0
+        },
+        {
+          "label": "tour-2-candidat-3",
+          "description": "Congés R 6 mm autour de (781, 799)",
+          "step": {
+            "kind": "fillet",
+            "center": [
+              781.257,
+              798.988
+            ],
+            "radius_mm": 30.0,
+            "fillet_radius_mm": 6.0
+          },
+          "status": "rejected",
+          "reason": "Le renfort n’ajoute presque aucun métal.",
+          "max_displacement_mm": null,
+          "added_area_mm2": 0.0
+        },
+        {
+          "label": "tour-2-candidat-4",
+          "description": "Épaississement 2 mm autour de (798, 762)",
+          "step": {
+            "kind": "thicken",
+            "center": [
+              798.005,
+              761.887
+            ],
+            "radius_mm": 30.0,
+            "amount_mm": 2.0
+          },
+          "status": "screened",
+          "reason": null,
+          "max_displacement_mm": 0.4438238,
+          "added_area_mm2": 123.338
+        },
+        {
+          "label": "tour-2-candidat-5",
+          "description": "Congés R 6 mm autour de (746, 821)",
+          "step": {
+            "kind": "fillet",
+            "center": [
+              745.617,
+              820.551
+            ],
+            "radius_mm": 30.0,
+            "fillet_radius_mm": 6.0
+          },
+          "status": "rejected",
+          "reason": "Le renfort n’ajoute presque aucun métal.",
+          "max_displacement_mm": null,
+          "added_area_mm2": 0.649
+        },
+        {
+          "label": "tour-2-candidat-6",
+          "description": "Congés R 6 mm autour de (757, 765)",
+          "step": {
+            "kind": "fillet",
+            "center": [
+              757.414,
+              764.937
+            ],
+            "radius_mm": 30.0,
+            "fillet_radius_mm": 6.0
+          },
+          "status": "rejected",
+          "reason": "Le renfort n’ajoute presque aucun métal.",
+          "max_displacement_mm": null,
+          "added_area_mm2": 0.0
+        },
+        {
+          "label": "tour-2-candidat-7",
+          "description": "Épaississement 2 mm autour de (781, 799)",
+          "step": {
+            "kind": "thicken",
+            "center": [
+              781.257,
+              798.988
+            ],
+            "radius_mm": 30.0,
+            "amount_mm": 2.0
+          },
+          "status": "screened",
+          "reason": null,
+          "max_displacement_mm": 0.4435682,
+          "added_area_mm2": 121.708
+        },
+        {
+          "label": "tour-2-candidat-8",
+          "description": "Épaississement 2 mm autour de (746, 821)",
+          "step": {
+            "kind": "thicken",
+            "center": [
+              745.617,
+              820.551
+            ],
+            "radius_mm": 30.0,
+            "amount_mm": 2.0
+          },
+          "status": "screened",
+          "reason": null,
+          "max_displacement_mm": 0.443063,
+          "added_area_mm2": 124.004
+        },
+        {
+          "label": "tour-2-candidat-9",
+          "description": "Épaississement 2 mm autour de (757, 765)",
+          "step": {
+            "kind": "thicken",
+            "center": [
+              757.414,
+              764.937
+            ],
+            "radius_mm": 30.0,
+            "amount_mm": 2.0
+          },
+          "status": "screened",
+          "reason": null,
+          "max_displacement_mm": 0.4431607,
+          "added_area_mm2": 121.668
+        }
+      ],
+      "accepted": "tour-2-candidat-1"
+    }
+  ],
+  "verification": [
+    {
+      "mesh_mm": 6.5,
+      "baseline_mm": 0.5755851,
+      "final_mm": 0.1992328,
+      "improvement_percent": 65.38603935369419,
+      "baseline_peak_svg_mm": [
+        462.1,
+        991.89
+      ],
+      "final_peak_svg_mm": [
+        428.86,
+        761.89
+      ],
+      "baseline_run": {
+        "label": "verification-6.5-reference",
+        "mesh_mm": 6.5,
+        "max_displacement_mm": 0.5755851,
+        "mass_kg": 14.966857235132135,
+        "run_sha256": "a73d7d75d73d48e8675748a637f8ce7589567b3f7bd16961d142ae00ebe891ce",
+        "directory": "calculations/reinforcement-search-b9ae451882fe/verification-6.5-reference",
+        "model_simplify_mm": 0.01,
+        "model_area_change_mm2": 1.6639605291605852,
+        "triangles": 40333,
+        "pruned_bytes": 219788086
+      },
+      "final_run": {
+        "label": "verification-6.5-renforce",
+        "mesh_mm": 6.5,
+        "max_displacement_mm": 0.1992328,
+        "mass_kg": 15.001452690682397,
+        "run_sha256": "d25d178944393792bf9603b93616f30877e3c2e45e9c9ded4d49368ee125aa9e",
+        "directory": "calculations/reinforcement-search-b9ae451882fe/verification-6.5-renforce",
+        "model_simplify_mm": 0.01,
+        "model_area_change_mm2": 1.7493465662675474,
+        "triangles": 40537,
+        "pruned_bytes": 220947890
+      }
+    }
+  ],
+  "meets_target": null,
+  "stop_reason": "max_rounds",
+  "repair": {
+    "allowed_mm": 0.20300896799999998,
+    "findings_source": [
+      "OPEN_AREA"
+    ],
+    "findings_before": [
+      "OPEN_AREA"
+    ],
+    "findings_after": [
+      "OPEN_AREA"
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "findings_before": [
+          "OPEN_AREA"
+        ],
+        "findings_after": [
+          "OPEN_AREA"
+        ],
+        "candidates": [
+          {
+            "label": "correction-1-candidat-1",
+            "description": "Décalage du contour de 2 mm",
+            "step": {
+              "kind": "offset",
+              "amount_mm": 2.0
+            },
+            "status": "rejected",
+            "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+            "findings_after": null,
+            "max_displacement_mm": null,
+            "added_area_mm2": 39024.175
+          },
+          {
+            "label": "correction-1-candidat-2",
+            "description": "Congés R 3 mm autour de (450, 900)",
+            "step": {
+              "kind": "fillet",
+              "center": [
+                450.0,
+                900.0
+              ],
+              "radius_mm": 1006.23,
+              "fillet_radius_mm": 3
+            },
+            "status": "screened",
+            "reason": null,
+            "findings_after": [
+              "OPEN_AREA"
+            ],
+            "max_displacement_mm": 0.1989219,
+            "added_area_mm2": 47.843
+          },
+          {
+            "label": "correction-1-candidat-3",
+            "description": "Congés R 4.8 mm autour de (450, 900)",
+            "step": {
+              "kind": "fillet",
+              "center": [
+                450.0,
+                900.0
+              ],
+              "radius_mm": 1006.23,
+              "fillet_radius_mm": 4.8
+            },
+            "status": "rejected",
+            "reason": "Le renfort comblerait un évidement du dessin.",
+            "findings_after": null,
+            "max_displacement_mm": null,
+            "added_area_mm2": 458.421
+          },
+          {
+            "label": "correction-1-candidat-4",
+            "description": "Congés R 7.2 mm autour de (450, 900)",
+            "step": {
+              "kind": "fillet",
+              "center": [
+                450.0,
+                900.0
+              ],
+              "radius_mm": 1006.23,
+              "fillet_radius_mm": 7.2
+            },
+            "status": "rejected",
+            "reason": "Nouveaux constats de découpe : CLOSE_CUTS",
+            "findings_after": [
+              "CLOSE_CUTS",
+              "OPEN_AREA"
+            ],
+            "max_displacement_mm": null,
+            "added_area_mm2": 1927.472
+          }
+        ],
+        "accepted": "correction-1-candidat-2"
+      },
+      {
+        "round": 2,
+        "findings_before": [
+          "OPEN_AREA"
+        ],
+        "findings_after": [
+          "OPEN_AREA"
+        ],
+        "candidates": [
+          {
+            "label": "correction-2-candidat-1",
+            "description": "Décalage du contour de 2 mm",
+            "step": {
+              "kind": "offset",
+              "amount_mm": 2.0
+            },
+            "status": "rejected",
+            "reason": "Le renfort laisserait un évidement trop petit pour la découpe.",
+            "findings_after": null,
+            "max_displacement_mm": null,
+            "added_area_mm2": 39005.457
+          },
+          {
+            "label": "correction-2-candidat-2",
+            "description": "Congés R 3 mm autour de (450, 900)",
+            "step": {
+              "kind": "fillet",
+              "center": [
+                450.0,
+                900.0
+              ],
+              "radius_mm": 1006.23,
+              "fillet_radius_mm": 3
+            },
+            "status": "rejected",
+            "reason": "Correction déjà appliquée.",
+            "findings_after": null,
+            "max_displacement_mm": null,
+            "added_area_mm2": null
+          },
+          {
+            "label": "correction-2-candidat-3",
+            "description": "Congés R 4.8 mm autour de (450, 900)",
+            "step": {
+              "kind": "fillet",
+              "center": [
+                450.0,
+                900.0
+              ],
+              "radius_mm": 1006.23,
+              "fillet_radius_mm": 4.8
+            },
+            "status": "rejected",
+            "reason": "Le renfort comblerait un évidement du dessin.",
+            "findings_after": null,
+            "max_displacement_mm": null,
+            "added_area_mm2": 446.746
+          },
+          {
+            "label": "correction-2-candidat-4",
+            "description": "Congés R 7.2 mm autour de (450, 900)",
+            "step": {
+              "kind": "fillet",
+              "center": [
+                450.0,
+                900.0
+              ],
+              "radius_mm": 1006.23,
+              "fillet_radius_mm": 7.2
+            },
+            "status": "rejected",
+            "reason": "Nouveaux constats de découpe : CLOSE_CUTS",
+            "findings_after": [
+              "CLOSE_CUTS",
+              "OPEN_AREA"
+            ],
+            "max_displacement_mm": null,
+            "added_area_mm2": 1901.177
+          }
+        ],
+        "accepted": null
+      }
+    ],
+    "stop_reason": "no_improvement",
+    "trimmed_rounds": [
+      1
+    ]
+  },
+  "added_area_mm2": 1468.742,
+  "added_mass_g": 34.589,
+  "elapsed_seconds": 327.1,
+  "notice": "Recherche automatique sous le cas mécanique du projet (appuis idéaux, charges saisies). Flèches comparatives seulement : ni vent réel, ni fixations, ni voile de découpe. Règles Oxymax non confirmées.",
+  "mesh_plan": {
+    "metal_area_mm2": 635535.799962724,
+    "triangles_per_area": 4.0,
+    "memory_mb": 3072,
+    "measured_triangles": {
+      "7.5": 31427,
+      "8": 28189,
+      "6": 46553,
+      "6.5": 40333
+    },
+    "model_simplify_mm": 0.01,
+    "size_source_policy": "background_field",
+    "requested_mm": {
+      "screen": 6.0,
+      "verify": 3.0,
+      "confirm": 2.0
+    },
+    "used_mm": {
+      "screen": 8.0,
+      "verify": 6.5
+    },
+    "adjustments": [
+      {
+        "stage": "screen",
+        "requested_mm": 6.0,
+        "used_mm": 8.0,
+        "triangle_budget": 30000,
+        "triangles": 28189,
+        "message": "Maille de criblage portée de 6 à 8 mm (30000 triangles au plus pour 0.64 m² de métal)."
+      },
+      {
+        "stage": "verify",
+        "requested_mm": 3.0,
+        "used_mm": 6.5,
+        "triangle_budget": 46080,
+        "triangles": 40333,
+        "message": "Maille de vérification portée de 3 à 6.5 mm (46080 triangles au plus pour 0.64 m² de métal)."
+      },
+      {
+        "stage": "confirm",
+        "requested_mm": 2.0,
+        "used_mm": null,
+        "triangle_budget": 46080,
+        "triangles": null,
+        "message": "Confirmation sur maille plus fine abandonnée : elle ne serait pas plus fine que la vérification."
+      }
+    ]
+  },
+  "solver": "calculix",
+  "work_directory": "calculations/reinforcement-search-b9ae451882fe",
+  "steps": [
+    {
+      "kind": "bridge",
+      "points": [
+        [
+          102.393,
+          993.019
+        ],
+        [
+          45.0,
+          988.603
+        ]
+      ],
+      "width_mm": 12.0,
+      "fillet_radius_mm": 5.0
+    },
+    {
+      "kind": "bridge",
+      "points": [
+        [
+          797.905,
+          761.886
+        ],
+        [
+          855.0,
+          765.169
+        ]
+      ],
+      "width_mm": 12.0,
+      "fillet_radius_mm": 5.0
+    }
+  ]
+}
