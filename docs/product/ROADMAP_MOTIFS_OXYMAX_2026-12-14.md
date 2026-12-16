@@ -2,9 +2,27 @@
 
 Proposition du 14 décembre 2026 · Référence du dépôt `d8ead50` · Première application aux brise-vue
 
+**Mise à jour du 16 décembre 2026** — La plupart des outils prévus en P0 et P1 sont livrés. [État de chaque étape](#état-au-16-décembre-2026) · [Suite en cinq lots](#suite-proposée). Le texte d’origine est conservé entre les deux.
+
 **Premier objectif** — Partir d’une illustration de bambou, protéger les feuilles, corriger une attache, vérifier ce qu’un voisin voit à travers le panneau et produire une demande de devis Oxymax dont chaque réserve est explicite. Refaire le parcours sur les ramures et le treillis sans écrire de script spécifique au motif.
 
 **Mesure principale** — Temps médian entre le brief et le premier dossier relu qui respecte les critères du projet, avec le nombre de réussites sur l’ensemble des tentatives. Compter l’attente, les reprises humaines et les abandons. Chronométrer le parcours actuel avant toute refonte. Les seuils de recette ci-dessous sont des propositions produit.
+
+## État au 16 décembre 2026
+
+Vérifié dans le code de la branche `codex/professional-workbench`. « Livré » signifie codé et testé. Aucune recette complète dans l’application installée n’est enregistrée pour ces étapes.
+
+| Étape | Livré | Manque constaté |
+|---|---|---|
+| P0 · 1 Brief | Contradiction entre métal visé et ajour maximal expliquée avant génération (`fbb53c4`) | Aucun générateur de coupon d’essai. Demande à Oxymax préparée, aucune réponse enregistrée |
+| P0 · 2 Liaison protégée | Congé, pont ou comblement avec zones protégées et variantes (`fbb53c4`), recherche automatique avec calcul (`abec387`, `4b7c9a7`) | La recherche automatique n’offre pas de protéger des zones. La mention « largeur indéterminée » n’est pas affichée |
+| P1 · 3 Intimité | Occultation par bande de hauteur, lignes de vue, intervalles et poteaux (`ebca096`) | La mesure n’est pas enregistrée. Pas de répétition d’un dessin importé ni de passage de 900 × 1 800 mm à 36 × 72 pouces |
+| P1 · 4 Montages | Comparateur d’épaisseurs et de montages (`ec59d27`) | Poteaux et traverses en estimation rapide seulement. Le calcul par éléments finis ne connaît que le pourtour ou le bas encastré |
+| P1 · 5 IA contrôlable | Réinsertion vectorielle hors masque et archive (`c65c5f2`), [banc rejoué](../../benchmarks/claustras-oxymax/raster/reinsertion-vectorielle-2026-12-15/bilan.md) | Gain de 25 % non démontré. Jugement à l’aveugle non fait |
+| P2 · 6 Devis | Demande de devis, quantités, format consommé, envoi déclaré | Aucun moyen d’enregistrer la réponse d’Oxymax |
+| Fiche de décision | Cinq questions, sans score moyen (`bd43587`) | Deux questions sur cinq ne peuvent jamais passer au vert (voir lot 2) |
+
+**Ce que le banc a appris.** Sur les [six dessins restés en échec](../../benchmarks/claustras-oxymax/raster/recherche-renforts-2026-12-16/README.md#les-six-dessins-en-échec-du-comparatif-hybride), la recherche de renforts en fait accepter quatre, contre un pour ChatGPT Image et trois pour ComfyUI. Ordre conseillé dans l’application : correction automatique, recherche de renforts, puis retouche IA seulement pour changer la composition.
 
 ## Pourquoi commencer par les retouches
 
@@ -87,3 +105,57 @@ Réutiliser ensuite le même éditeur avec des critères propres à chaque usage
 Suivre le [plan NHS](../architecture/NHS_MIGRATION_PLAN.md). Le transport Rust est extrait. La prochaine étape technique consiste à typer les réponses du moteur dans `acier-contracts` et à vérifier le corpus réel. Conserver les règles de géométrie et les verdicts dans le moteur Python partagé. Comparer les mêmes projets dans Tauri et la future interface GPUI/wgpu avant bascule.
 
 **Première démonstration** — Ouvrir le bambou, détecter un brief contradictoire, protéger les feuilles, corriger le pied central, comparer les alertes et rouvrir le dossier de devis. Tester en thème clair et sombre, à 100 % et 200 %, au clavier, avec les mesures lisibles sans dépendre de la couleur. Rejouer un cas sans solution et vérifier qu’aucune correction silencieuse n’est appliquée.
+
+## Suite proposée
+
+Ajoutée le 16 décembre 2026. Les lots sont classés par utilité pour un premier panneau réel. Les seuils de recette sont des propositions produit.
+
+### Lot 1 — Rendre la recherche de renforts utilisable sur un vrai panneau
+
+C’est la priorité : la recherche n’a été validée que sur des carrés de 400 mm.
+
+| Tâche | Constat | Recette |
+|---|---|---|
+| **1.1 Adapter la maille au format** | Sur `atelier-ramures` (900 × 1 800 mm), avec les réglages par défaut, la recherche s’arrête dès le calcul de référence : 204 790 triangles pour une limite de 200 000. Demander 15 mm au lieu de 6 mm donne 818 565 triangles. La cause reste à trouver | Ramures, bambou et treillis du catalogue en 900 × 1 800 mm aboutissent à une proposition. Si le budget de triangles est dépassé, l’écran l’annonce avant le lancement. Les résultats du banc de 400 mm restent identiques |
+| **1.2 Fermer les cols d’ouverture** | `CUTOUT_NECK` est le seul constat restant sur les deux bambous refusés. Un pont de 10 mm en travers du col le lève dans les trois cas essayés, pour 44 à 65 mm² chacun, flèche non recalculée | 02-bambou et 03-bambou passent sans constat et sous leur limite de flèche |
+| **1.3 Protéger les feuilles** | Le moteur accepte des zones protégées, mais l’écran de recherche ne les propose pas. Le décalage global modifie donc tous les contours | Choisir les zones dans l’écran. Le décalage les contourne au lieu d’être refusé. Différence nulle dans les zones sur le SVG relu |
+| **1.4 Limiter l’espace disque** | Une recherche laisse 0,8 à 1,3 Go dans le projet avec confirmation à 2 mm, 0,3 à 0,5 Go sans. La sauvegarde refuse un projet de plus de 4 Gio, donc après quatre ou cinq recherches | Garder le bilan, les champs utiles et les empreintes, supprimer les fichiers de solveur régénérables. Cinq recherches de suite, puis sauvegarde et restauration réussies |
+| **1.5 Montrer le cas calculé** | Un projet neuf part d’un pourtour encastré sous 10 Pa, usage non précisé. L’écran parle du « cas mécanique du projet » sans le décrire | Appuis, charge et épaisseur affichés avant le lancement. Le cas par défaut demande une confirmation explicite |
+| **1.6 Laisser choisir entre plusieurs renforts** | Seul le meilleur calcul est proposé. Sur 03-feuillage, c’est une barre droite de 54 mm très visible | Présenter jusqu’à trois variantes avec aperçu, flèche, masse et longueur du pont. Une longueur maximale peut être fixée |
+
+### Lot 2 — Aller du défaut à la décision
+
+- **2.1 Corriger un avertissement en un clic, sans calcul.** Le bouton « Épaissir cette zone » ne couvre que `THIN_METAL` et `CLOSE_CUTS`. Réutiliser les corrections de la recherche, jugées par l’analyse seule (environ 0,4 s par essai sur le banc), pour les cols, la densité, l’ajour et l’érosion. *Recette : chaque constat du banc propose une correction qui n’en ajoute aucun, ou explique pourquoi aucune ne convient. Fonctionne sans Docker.*
+- **2.2 Enregistrer la mesure d’intimité.** La fiche de décision sait lire cette mesure, mais le projet ne la lui transmet jamais : « Remplit-il son usage ? » reste au mieux « à revoir ». *Recette : la mesure est rattachée à la révision, lue par la fiche et périmée après un changement de dessin.*
+- **2.3 Enregistrer la réponse d’Oxymax.** L’application garde l’envoi, avec une acceptation toujours « non confirmée ». Ajouter date, référence, quantité, décision (acceptée, avec réserves, refusée) et règles confirmées. *Recette : la réponse s’applique à la seule révision envoyée. Les règles ne passent au profil atelier qu’après validation explicite.*
+- **2.4 Recetter la première démonstration.** Suivre le parcours bambou décrit plus haut dans l’application installée, en clair et en sombre, à 100 % et 200 %, au clavier. *Recette : preuves datées dans `docs/verification`, défauts corrigés ou listés.*
+
+### Lot 3 — Étudier le panneau dans sa vraie pose
+
+- **3.1 Calculer les poteaux et la traverse.** Ajouter ces appuis au calcul par éléments finis, aujourd’hui limité au pourtour ou au bas encastré. Le périmètre FEM est [gelé](../README.md#périmètres-gelés) : cette tâche demande l’accord de Jérôme. *Recette : équilibre des forces, convergence sur trois maillages et comparaison à une poutre de référence.*
+- **3.2 Chercher les renforts sous le vent du site.** Utiliser le montage et la pression déclarés. Dépend de 1.1 et 3.1.
+- **3.3 Adapter un dessin à un autre format.** Le cadrage actuel applique une échelle uniforme à tout le dessin, cadre compris. Passer de 900 × 1 800 mm à 914,4 × 1 828,8 mm (36 × 72 pouces) en gardant le cadre, les marges et les zones réservées à leur cote. *Recette : cotes fonctionnelles inchangées et attaches revérifiées.*
+- **3.4 Composer un panorama.** Le découpage en plusieurs panneaux avec intervalle existe. Ajouter la répétition du motif et le contrôle des attaches au droit des joints, pièce par pièce.
+
+### Lot 4 — Confronter au réel
+
+- **4.1 Générer le coupon d’essai.** Ponts, fentes, rayons, pointes et densités gradués, plus un extrait de bambou à taille réelle, en DXF et planche cotée. *Recette : chaque motif est repéré et les seuils provisoires sont encadrés par des valeurs plus petites et plus grandes.*
+- **4.2 Envoyer la demande à Oxymax.** Le texte et les questions sont prêts dans le [pilote](../../benchmarks/claustras-oxymax/README.md). Envoi par Jérôme, réponse saisie avec 2.3.
+- **4.3 Mesurer le parcours.** `releves.csv` ne contient que son en-tête : la mesure principale de cette roadmap n’a pas de point de départ. Commencer par un relevé complet sur chacun des cinq motifs, abandons compris.
+- **4.4 Juger les silhouettes à l’aveugle.** Mélanger les originaux, les renforts automatiques et les retouches IA des six dessins. Ce jugement décide de la place de l’IA et complète la tâche 1.6.
+
+### Lot 5 — Garder une base saine
+
+- **5.1 Remettre le registre à jour.** Il n’a pas changé depuis le 17 octobre : 10 tâches attendent une recette native et `V1.01` est encore « à faire » alors que la demande de devis chiffre déjà coupe, amorçages et matière.
+- **5.2 Reprendre la phase 1 NHS après la démonstration 2.4.** La phase 0 est faite, `acier-render` et `acier-gpui` n’existent pas encore. Porter un parcours déjà recetté évite de migrer deux fois les mêmes écrans.
+- **5.3 Continuer la réduction de la dette Ruff.** 133 fichiers restent exclus. Procéder par petits lots, sans changement de comportement.
+
+### Ordre et décisions
+
+1. **1.1, 1.2 et 1.4**, qui corrigent des limites constatées.
+2. **1.3, 1.5 et 2.1**, qui rendent la recherche compréhensible et rapide.
+3. **2.2, 2.3 puis 2.4**, pour une première démonstration complète.
+4. **4.1 et 4.2 en parallèle**, car le délai d’Oxymax ne dépend pas du développement.
+5. **Lot 3**, puis la phase 1 NHS.
+
+Trois décisions reviennent à Jérôme : ouvrir le périmètre FEM gelé pour 3.1, placer NHS après la démonstration et choisir la date d’envoi à Oxymax.
