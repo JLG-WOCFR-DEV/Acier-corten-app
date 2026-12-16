@@ -15,6 +15,22 @@ import PanelFormatSelect from '../workbench/PanelFormatSelect';
 import CuttingReview from '../CuttingReview';
 import { verdictBadge, verdictRows, type Verdict } from '../verdictDisplay';
 
+/** Cutting findings a change of the drawing can lift (finding_repair.TITLES without the island). */
+const REPAIRABLE_FINDINGS = new Set([
+  'CLOSE_CUTS',
+  'CLOSE_CUTS_MORE',
+  'SMALL_CUTOUT',
+  'CUTOUT_NECK',
+  'CUTOUT_TIP',
+  'THIN_METAL',
+  'EROSION_DISCONNECTION',
+  'EROSION_COLLAPSE',
+  'CUT_DENSITY',
+  'LONG_BRIDGE',
+  'OPEN_AREA',
+  'CANTILEVER',
+]);
+
 const JunctionReinforcePanel = lazy(() => import('../JunctionReinforcePanel'));
 const AiRetouchPanel = lazy(() => import('../AiRetouchPanel'));
 const ReinforcementSearchPanel = lazy(() => import('../ReinforcementSearchPanel'));
@@ -730,7 +746,7 @@ export function GeometryInspection({
           Épaissir cette zone
         </button>
       )}
-      {f.code !== 'DISCONNECTED_METAL' && (f.severity === 'warning' || f.severity === 'error') && prepareRepair && (
+      {REPAIRABLE_FINDINGS.has(f.code) && (f.severity === 'warning' || f.severity === 'error') && prepareRepair && (
         <button
           className="full"
           disabled={!native || busy || !usable || !!proposal || !!livePreview}

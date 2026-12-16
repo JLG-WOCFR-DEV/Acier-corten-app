@@ -25,6 +25,8 @@ NOTICE = (
 )
 # Islands have their own action (a bridge to the nearest metal).
 UNSUPPORTED = {"DISCONNECTED_METAL"}
+# Refusals carry this code so the app shows their reason, not a generic interruption (recette 2.4).
+CODE = "finding_repair"
 # Same titles as desktop/src/journeyMessages.ts, for the refusal message shown as is.
 TITLES = {
     "CLOSE_CUTS": "découpes trop proches",
@@ -66,11 +68,14 @@ def repair(geometry, settings, analyze, code, *, position_mm=None, preserved=Non
     reason of every refusal when none fits."""
     started = time.perf_counter()
     if code in UNSUPPORTED:
-        raise InputError("Un îlot se relie avec « Relier l’îlot » : un pont vers le métal le plus proche.")
+        raise InputError("Un îlot se relie avec « Relier l’îlot » : un pont vers le métal le plus proche.", code=CODE)
+    if code not in TITLES:
+        # Stock, profile or brief findings: no change of the drawing lifts them.
+        raise InputError("Ce constat ne se corrige pas en modifiant le dessin.", code=CODE)
     analysis = analyze(geometry)
     target = pick_finding(analysis, code, position_mm)
     if target is None:
-        raise InputError("Ce constat n’apparaît plus dans l’analyse du panneau : réanalysez le projet.")
+        raise InputError("Ce constat n’apparaît plus dans l’analyse du panneau : réanalysez le projet.", code=CODE)
     before = Counter(rs.finding_codes(analysis))
     score = rs.badness(analysis)
     candidates = rs.repair_candidates(geometry, {**analysis, "findings": [target]}, settings, limit=limit)
@@ -120,7 +125,8 @@ def repair(geometry, settings, analyze, code, *, position_mm=None, preserved=Non
             f"Aucune correction automatique ne convient pour ce constat ({len(records)} essayée"
             f"{'s' if len(records) > 1 else ''}"
             + (f" : {detail})." if detail else ").")
-            + " Corrigez-le à la main ou lancez la recherche de renforts."
+            + " Corrigez-le à la main ou lancez la recherche de renforts.",
+            code=CODE,
         )
     _, step, entry = best
     report.update(

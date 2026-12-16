@@ -8,7 +8,10 @@ export function proposalMatches(
   points: { x: number; y: number; x2: number; y2: number; width: number; radius: number; amount: number },
   tolerance: number,
 ) {
-  if (!proposal || proposal.panel !== panel || proposal.operation !== operation) return false;
+  if (!proposal || proposal.panel !== panel) return false;
+  // A one-click finding repair carries its own steps: no gesture of the selected tool describes it.
+  if (proposal.operation === 'reinforcement_set' && proposal.finding_repair) return true;
+  if (proposal.operation !== operation) return false;
   const p = proposal.parameters;
   if (operation === 'bridge_group')
     return (

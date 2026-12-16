@@ -28,6 +28,8 @@ test('every cutting warning except an island offers a one-click repair', async (
       { code: 'CUTOUT_NECK', severity: 'warning', message: 'Col étroit', position_mm: [93, 125] },
       { code: 'OPEN_AREA', severity: 'warning', message: 'Ajour élevé' },
       { code: 'DISCONNECTED_METAL', severity: 'error', message: 'Îlot', position_mm: [10, 10] },
+      // Recette 2.4: a stock warning was offered a drawing repair that cannot lift it.
+      { code: 'STOCK_TO_CONFIRM', severity: 'warning', message: 'Disponibilité de tôle à confirmer' },
     ];
     const render = (prepareRepair) =>
       renderToStaticMarkup(

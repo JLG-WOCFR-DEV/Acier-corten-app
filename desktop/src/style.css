@@ -537,8 +537,9 @@ h2 {
   border-color: var(--border);
 }
 .finding > span {
-  font-size: 0.615385rem;
-  letter-spacing: 0.8px;
+  /* Was 0.615rem (8 px at the 13 px root): the finding title was too small to read (recette 2.4). */
+  font-size: 0.846154rem;
+  letter-spacing: 0.4px;
   color: var(--warning-text);
 }
 .finding p {

@@ -995,6 +995,9 @@
   min-width: 0;
   padding: 24px;
   overflow: auto;
+  /* Containing block for the .sr-only labels of the checklist: without it they sit on <body>,
+     lengthen the document and let Space or the wheel scroll the whole window (recette 2.4). */
+  position: relative;
   background: var(--surface-raised);
 }
 .app .dossier-view h1,

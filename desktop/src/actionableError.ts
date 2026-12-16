@@ -416,7 +416,7 @@ const guidance: Record<string, Guidance> = {
   },
   file_cleanup: { title: 'Nettoyage non confirmé', consequence: '', next: 'Vérifiez le téléchargement dans Détails.' },
 };
-export const KNOWN_ISSUE_CODES = [...Object.keys(guidance), 'schema', 'input', 'cancelled'];
+export const KNOWN_ISSUE_CODES = [...Object.keys(guidance), 'schema', 'input', 'cancelled', 'finding_repair'];
 export function operationIssue(value: unknown): Issue {
   const { message, code, operation } = parseError(value);
   const wrap = (issue: Guidance): Issue => ({ ...issue, detail: message, code, operation });
@@ -428,6 +428,16 @@ export function operationIssue(value: unknown): Issue {
         operation === 'preview_import'
           ? 'Corrigez les champs signalés.'
           : 'Corrigez les champs signalés, puis appliquez les réglages.',
+    });
+  if (code === 'finding_repair')
+    // The reason is the answer (which candidates were tried, why none fits). Only the worker's own French
+    // sentences are shown; anything else stays in Détails, like every other raw message.
+    return wrap({
+      title: 'Aucune correction automatique',
+      consequence: 'Le dessin est inchangé.',
+      next: /^(Aucune correction automatique|Ce constat|Un îlot)/.test(message)
+        ? message
+        : 'Consultez Détails, puis corrigez le constat à la main.',
     });
   if (code && Object.hasOwn(guidance, code) && code !== 'native_shell') return wrap(guidance[code]);
   if (recoveryActions(message).length) return wrap(guidance.recovery);

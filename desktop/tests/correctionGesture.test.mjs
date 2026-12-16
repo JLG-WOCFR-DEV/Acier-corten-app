@@ -66,3 +66,19 @@ test('protected zones keep the upper-left origin for either drag direction, incl
   assert.deepEqual(panelRectangle(start, start, 900, 1800), [180, 450, 0, 0]);
   assert.deepEqual(panelRectangle({ x: 0, y: 0 }, { x: 900, y: 1800 }, 900, 1800), [0, 0, 900, 1800]);
 });
+
+test('a one-click finding repair stays applicable whatever tool is selected, on its panel only', () => {
+  // Recette 2.4: the repair was previewed but « Appliquer et réanalyser » stayed disabled under the bridge tool.
+  const points = { x: 40, y: 80, x2: 70, y2: 80, width: 8, radius: 30, amount: 3 };
+  const repair = {
+    panel: 1,
+    operation: 'reinforcement_set',
+    parameters: { steps: [] },
+    finding_repair: { code: 'OPEN_AREA' },
+  };
+  for (const tool of ['bridge', 'thicken', 'remove_hole', 'simplify_contours'])
+    assert.equal(proposalMatches(repair, 1, tool, points, 0.1), true);
+  assert.equal(proposalMatches(repair, 2, 'bridge', points, 0.1), false);
+  const search = { panel: 1, operation: 'reinforcement_set', parameters: { steps: [] } };
+  assert.equal(proposalMatches(search, 1, 'bridge', points, 0.1), false);
+});

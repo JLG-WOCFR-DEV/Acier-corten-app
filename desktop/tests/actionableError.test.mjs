@@ -191,3 +191,14 @@ test('legacy source-change errors give a file recovery action instead of contour
   assert.doesNotMatch(issue.next, /contours/);
   assert.equal(issue.detail, 'Source du projet modifiée : réimporter comme nouvelle variante');
 });
+
+test('a refused finding repair shows its reason, not a generic interruption', () => {
+  // Recette 2.4: the refusal read « Opération interrompue … rouvrez le projet ».
+  const reason = 'Ce constat ne se corrige pas en modifiant le dessin.';
+  const issue = operationIssue(
+    JSON.stringify({ kind: 'worker_error', code: 'finding_repair', message: reason, operation: 'repair_finding' }),
+  );
+  assert.equal(issue.title, 'Aucune correction automatique');
+  assert.equal(issue.consequence, 'Le dessin est inchangé.');
+  assert.equal(issue.next, reason);
+});

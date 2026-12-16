@@ -113,3 +113,11 @@ def test_protected_zones_are_kept_by_a_one_click_repair(tmp_path):
     protected = box(37, 100, 77, 150)
     assert changed.symmetric_difference(original).intersection(protected).area < 1e-6
     assert proposal["parameters"]["preserved_zones"] == [zone]
+
+
+def test_a_finding_no_drawing_change_can_lift_is_refused_before_any_search():
+    # Recette 2.4: the stock availability warning was offered « Corriger ce constat ».
+    calls = []
+    with pytest.raises(InputError, match="ne se corrige pas en modifiant le dessin"):
+        finding_repair.repair(None, None, lambda geometry: calls.append(geometry), "STOCK_TO_CONFIRM")
+    assert calls == []
