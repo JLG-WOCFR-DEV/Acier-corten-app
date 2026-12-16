@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Effect } from 'effect';
 import { decodeWorkerPayload, decodeWorkerResponse } from '../src/services/workerContracts.ts';
 import { WorkerContractError } from '../src/services/workerErrors.ts';
-import { makeEditingCopy, readEditingCopy } from '../src/settingsRecovery.ts';
+import { makeEditingCopy, readEditingCopy } from '../src/settingsRecoveryModel.ts';
 import { dimensionMessage } from '../src/configurationForm.ts';
 import { operationIssue } from '../src/actionableError.ts';
 

@@ -1118,7 +1118,7 @@ mod tests {
         let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
         let base = std::env::temp_dir().join(format!("acier-native-origin-{}-{unique}", std::process::id()));
         std::fs::create_dir(&base).unwrap();
-        let fixture = Fixture(base);
+        let fixture = Fixture(base.canonicalize().unwrap());
         let python = std::env::var_os("ACIER_CORTEN_BASE_PYTHON").map(std::path::PathBuf::from)
             .unwrap_or_else(|| std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.venv/bin/python"));
         let setup = "from pathlib import Path; import sys; from oxypanel import projects; base=Path(sys.argv[1]); source=base/'source.svg'; source.write_text('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 200\"><path d=\"M0 0H100V200H0Z\"/></svg>'); projects.new_project(base/'project',source,{'panel_width_mm':100,'panel_height_mm':200}); projects.analyze_project(base/'project'); from oxypanel import review_journal; import json; (base/'context.json').write_text(json.dumps(review_journal.inspect(base/'project')))";
@@ -1181,7 +1181,7 @@ mod tests {
         let managed_frame = super::python_request(&managed_payload, Some("native-real-managed"));
         let invoke = |frame: &serde_json::Value| {
             let mut child = super::Command::new(&python).args(["-I","-u","-m","oxypanel.desktop_worker"])
-                .env("XDG_DATA_HOME", &data).stdin(super::Stdio::piped()).stdout(super::Stdio::piped()).stderr(super::Stdio::piped()).spawn().unwrap();
+                .env("HOME", &data).env("XDG_DATA_HOME", &data).stdin(super::Stdio::piped()).stdout(super::Stdio::piped()).stderr(super::Stdio::piped()).spawn().unwrap();
             super::exchange(&mut child, frame, |_| {}).unwrap()
         };
         let managed = invoke(&managed_frame);

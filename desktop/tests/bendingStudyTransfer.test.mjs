@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {emptyBendingStudy,assessBendingStudy} from '../src/bendingStudy.ts';
-import {defaultBend} from '../src/workshopBending.ts';
+import {defaultBend} from '../src/workshopBendingModel.ts';
 import {syntheticMaterialCurve} from '../src/materialCurve.ts';
-import {parseStudyTransfer,readStudyTransfer,serializeStudyTransfer,studyTransferConflicts,studyTransferLimit} from '../src/bendingStudyTransfer.ts';
+import {parseStudyTransfer,readStudyTransfer,serializeStudyTransfer,studyTransferConflicts,studyTransferLimit} from '../src/bendingStudyTransferModel.ts';
 const panel={kind:'geometry',schema_version:1,panel:1,current:true,revision_id:'fixture',width_mm:200,height_mm:300,thickness_mm:3,polygons:[{outer:[[0,0],[200,0],[200,300],[0,300]],holes:[]}]};
 const study=()=>({...emptyBendingStudy(),grade:'Nuance fictive',certificate:'Référence fictive',limitsApplicable:true,limitSource:'Source fictive',minRadiusMm:10,materialCurve:syntheticMaterialCurve()});
 const envelope=()=>JSON.parse(serializeStudyTransfer(study(),panel));

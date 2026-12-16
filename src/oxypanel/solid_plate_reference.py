@@ -29,14 +29,18 @@ def mesh_and_load(mesh, pressure_MPa, *, element_limit=1024):
     if (isinstance(pressure_MPa,bool) or not isinstance(pressure_MPa,(float,int)) or
             not math.isfinite(pressure_MPa) or not 0<abs(pressure_MPa)<=5):
         raise InputError('Pression signée non nulle, au plus 5 MPa pour ce protocole')
-    nx,ny,nz=mesh;keys={};elements=[];forces={}
+    nx,ny,nz=mesh
+    keys={}
+    elements=[]
+    forces={}
     for k in range(nz):
         for j in range(ny):
             for i in range(nx):
                 conn=[]
                 for dx,dy,dz in OFFSETS:
                     key=(2*i+dx,2*j+dy,2*k+dz)
-                    if key not in keys:keys[key]=len(keys)+1
+                    if key not in keys:
+                        keys[key]=len(keys)+1
                     conn.append(keys[key])
                 elements.append(conn)
                 if k==nz-1:
@@ -135,7 +139,8 @@ F libr aster-reactions.txt R 81
 
 def prepare(folder,mesh,pressure_MPa):
     topology=mesh_and_load(mesh,pressure_MPa)
-    folder=Path(folder);folder.mkdir(parents=True,exist_ok=False)
+    folder=Path(folder)
+    folder.mkdir(parents=True,exist_ok=False)
     (folder/'panel.inp').write_text(calculix_deck(topology))
     mail,comm,export=aster_decks(topology)
     for name,data in [('panel.mail',mail),('panel.comm',comm),('panel.export',export)]:
@@ -154,18 +159,22 @@ def load_topology(folder):
 def aster_rows(path,expected,coordinates=None):
     data=json.loads(Path(path).read_text())
     keys=('INST','NOEUD','DX','DY','DZ')
-    if coordinates is not None:keys+=('COOR_X','COOR_Y','COOR_Z')
+    if coordinates is not None:
+        keys+=('COOR_X','COOR_Y','COOR_Z')
     if not all(k in data for k in keys) or len({len(data[k]) for k in keys})!=1:
         raise InputError('Table non linéaire Aster incomplète')
     grouped={}
     for time,node,x,y,z,*position in zip(*(data[k] for k in keys)):
         if not isinstance(time,(float,int)) or not math.isfinite(time) or not 0<=time<=2+1e-10:
             raise InputError('Instant Aster invalide')
-        if isinstance(node,str):node=node.strip()
-        if isinstance(node,str) and node.startswith('N'):node=node[1:]
+        if isinstance(node,str):
+            node=node.strip()
+        if isinstance(node,str) and node.startswith('N'):
+            node=node[1:]
         if not isinstance(node,str) or not node.isascii() or not node.isdigit():
             raise InputError('Identifiant de nœud Aster invalide')
-        n=int(node);values=(x,y,z)
+        n=int(node)
+        values=(x,y,z)
         if coordinates is not None and (n not in coordinates or any(
             type(a) not in (int,float) or not math.isfinite(a) or abs(a-b)>1e-8
             for a,b in zip(position,coordinates[n]))):
@@ -173,36 +182,42 @@ def aster_rows(path,expected,coordinates=None):
         if not all(type(v) in (int,float) and math.isfinite(v) for v in values):
             raise InputError('Composante Aster non finie')
         rows=grouped.setdefault(round(time,10),{})
-        if n in rows:raise InputError('Nœud/instant Aster dupliqué')
+        if n in rows:
+            raise InputError('Nœud/instant Aster dupliqué')
         rows[n]=values
     if 1. not in grouped or 2. not in grouped:
         raise InputError('Charge ou décharge Aster non terminée')
     for rows in grouped.values():
-        if set(rows)!=set(expected):raise InputError('Nœuds Aster manquants ou inattendus')
+        if set(rows)!=set(expected):
+            raise InputError('Nœuds Aster manquants ou inattendus')
     grouped.pop(0.,None)
     return grouped
 
 
 def cross(a,b):
-    x,y,z=a;fx,fy,fz=b
+    x,y,z=a
+    fx,fy,fz=b
     return [y*fz-z*fy,z*fx-x*fz,x*fy-y*fx]
 
 
 def read_solver(folder,solver,topology):
-    folder=Path(folder)/solver;t=topology
+    folder=Path(folder)/solver
+    t=topology
     if solver=='calculix':
         phases=read_calculix((folder/'panel.dat').read_text(),t)
     elif solver=='aster':
         u=aster_rows(folder/'aster-displacements.txt',t['probes'],t['nodes'])
         r=aster_rows(folder/'aster-reactions.txt',t['root'],t['nodes'])
-        if set(u)!=set(r):raise InputError('Instants Aster incompatibles')
+        if set(u)!=set(r):
+            raise InputError('Instants Aster incompatibles')
         phases=[]
         for time in sorted(u):
             forces=[sum(v[i] for v in r[time].values()) for i in range(3)]
             moments=[cross(t['nodes'][n],v) for n,v in r[time].items()]
             phases.append({'time':time,'probe_z_mm':[u[time][n][2] for n in t['probes']],
                            'root_force_N':forces,'root_moment_Nmm':[sum(v[i] for v in moments) for i in range(3)]})
-    else:raise InputError('Solveur inconnu')
+    else:
+        raise InputError('Solveur inconnu')
     return phases
 
 
@@ -220,7 +235,8 @@ def read_calculix(text,t):
 
 
 def assess(topology,phases):
-    t=topology;scale=abs(t['pressure_MPa'])*SIDE**2
+    t=topology
+    scale=abs(t['pressure_MPa'])*SIDE**2
     force_error=moment_error=0.
     for phase in phases:
         factor=phase['time'] if phase['time']<=1 else 2-phase['time']

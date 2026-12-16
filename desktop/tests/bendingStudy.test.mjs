@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {assessBendingStudy,bendingStudyNote,emptyBendingStudy,parseBendingStudy,readStudyDraft,serializeStudyDraft,studyStorageKey} from '../src/bendingStudy.ts';
-import {defaultBend} from '../src/workshopBending.ts';
+import {defaultBend} from '../src/workshopBendingModel.ts';
 const panel=()=>({kind:'geometry',schema_version:1,panel:1,current:true,revision_id:'rev-1',width_mm:200,height_mm:300,thickness_mm:3,polygons:[{outer:[[0,0],[200,0],[200,300],[0,300]],holes:[]}]});
 const filled=()=>({...emptyBendingStudy(),grade:'Nuance fictive',deliveryState:'Fictif',certificate:'Coupon synthétique',rolling:'X',edges:'Ébavurés (fictif)',curveSource:'Essai synthétique A',method:'air',dieOpeningMm:30,punchRadiusMm:2,toolSource:'Plan fictif T'});
 const assess=(study,repeat=false,data=panel(),spec=defaultBend(data))=>assessBendingStudy(data,spec,repeat,study);

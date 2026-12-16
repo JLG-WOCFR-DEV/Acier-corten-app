@@ -57,7 +57,8 @@ def calculix_dat(path, expected_nodes, expected_fixed, elements):
             if section in ('u', 'rf'):
                 if len(words) != 4:
                     raise InputError('Table CalculiX tronquée')
-                tag = int(words[0]); rows = disp if section == 'u' else reactions
+                tag = int(words[0])
+                rows = disp if section == 'u' else reactions
                 if tag in rows:
                     raise InputError('Nœud CalculiX dupliqué')
                 rows[tag] = finite(words[1:]).tolist()
@@ -97,7 +98,8 @@ def calculix_frd(path):
         elif line.startswith(' 9999'):
             ended = True
         elif line.startswith(' -1') and mode in ('coords', 'FORC'):
-            tag = int(line[3:13]); target = coords if mode == 'coords' else forces
+            tag = int(line[3:13])
+            target = coords if mode == 'coords' else forces
             if tag in target:
                 raise InputError('Nœud FRD dupliqué')
             target[tag] = finite([float(line[i:i+12]) for i in (13,25,37)])
@@ -154,7 +156,8 @@ def calculix_support_resultants(path, nodes, constraints, applied):
         complete(coords, owners, "Nœuds solides du fichier FRD")
     tree = cKDTree(xy) if owners is None else None
     physical = set()
-    total = np.zeros(3); moment = np.zeros(3)
+    total = np.zeros(3)
+    moment = np.zeros(3)
     tolerance = max(1.,float(np.abs(xy).max())) * 1e-5  # ASCII FRD: six significant digits.
     for tag, position in coords.items():
         if owners is not None:
@@ -193,7 +196,9 @@ def balance(applied_force, applied_moment, reaction_force, reaction_moment, forc
 
 
 def normalize(case, mesh, folder, solver):
-    folder = Path(folder); loads = read_json(folder/'loads.json'); dest = folder/solver
+    folder = Path(folder)
+    loads = read_json(folder/'loads.json')
+    dest = folder/solver
     nodes = {int(n): v for n,v in mesh['nodes'].items()}
     if solver == 'aster':
         components = ('DX','DY','DZ','DRX','DRY','DRZ')

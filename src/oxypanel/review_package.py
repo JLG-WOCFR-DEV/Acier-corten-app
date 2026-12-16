@@ -1,6 +1,5 @@
 """Portable review documents and strict file inventory; never manufacturing approval."""
 import html
-import json
 from pathlib import Path
 from .mechanical_case import read_json, file_digest
 from .model import InputError
@@ -75,16 +74,19 @@ def _inspect_review(root):
         raise InputError('Matière et masse volumique incohérentes')
     for piece in review['pieces']:
         dependencies={f'panel-{piece["panel"]:02d}.wkt',f'panel-{piece["panel"]:02d}.svg'}
-        if piece.get('dxf'):dependencies.add(piece['dxf'])
+        if piece.get('dxf'):
+            dependencies.add(piece['dxf'])
         require_inventory(manifest['files'],dependencies)
-        if piece['quantity']!=1:raise InputError('Quantité de pièce incompatible avec la composition')
+        if piece['quantity']!=1:
+            raise InputError('Quantité de pièce incompatible avec la composition')
         if piece.get('dxf') and file_digest(inside(root,piece['dxf'])) != piece['dxf_sha256']:
             raise InputError('DXF incompatible avec la pièce exportée')
         expected=next((p for p in geometry['panels'] if p['index']==piece['panel']),None)
         if expected is None or piece['dxf']!=expected.get('dxf_file') or piece['mass_kg']!=expected['metrics']['mass_kg'] or piece['geometry_status']!=expected['geometry_status']:
             raise InputError('Pièce incompatible avec le rapport géométrique')
         for field,setting in [('width_mm','panel_width_mm'),('height_mm','panel_height_mm'),('thickness_mm','thickness_mm')]:
-            if piece[field]!=review['settings'][setting]:raise InputError('Dimensions de pièce incohérentes')
+            if piece[field]!=review['settings'][setting]:
+                raise InputError('Dimensions de pièce incohérentes')
         if file_digest(inside(root,f'panel-{piece["panel"]:02d}.wkt'))!=piece['wkt_sha256']:
             raise InputError('Géométrie de pièce incohérente')
     if [p['panel'] for p in review['pieces']]!=[p['index'] for p in geometry['panels']] or review['quantity']!=len(review['pieces']):
@@ -92,11 +94,14 @@ def _inspect_review(root):
     for run in review.get('mechanical_runs',[]):
         folder=inside(root,run['id'])
         require_inventory(manifest['files'],{run['id']+'/manifest.json'})
-        tracked=read_json(folder/'manifest.json');verified_files(folder,tracked)
+        tracked=read_json(folder/'manifest.json')
+        verified_files(folder,tracked)
         require_inventory(manifest['files'],{run['id']+'/'+name for name in tracked['files']})
         name='study.json' if run['study'] else 'run.json'
-        if name not in tracked['files']:raise InputError('Résumé mécanique absent du manifeste')
-        payload=read_json(folder/name);case=payload['case']
+        if name not in tracked['files']:
+            raise InputError('Résumé mécanique absent du manifeste')
+        payload=read_json(folder/name)
+        case=payload['case']
         piece=next((p for p in review['pieces'] if p['panel']==run['panel']),None)
         if piece is None or case.get('source_sha256')!=piece['wkt_sha256'] or payload['solver']!=run['solver']:
             raise InputError('Calcul lié à une autre pièce')
@@ -116,7 +121,9 @@ def _inspect_review(root):
 def dimensioned_overview(root, settings):
     from xml.etree import ElementTree as ET
     width,height,count,gap = (settings[k] for k in ('panel_width_mm','panel_height_mm','panels','gap_mm'))
-    total=width*count+gap*(count-1);font=max(total,height)*.018;pad=font*4
+    total=width*count+gap*(count-1)
+    font=max(total,height)*.018
+    pad=font*4
     drawing=ET.fromstring((Path(root)/'overview.svg').read_text())
     drawing.attrib.update(x=str(pad),y=str(pad),width=str(total),height=str(height))
     inline=ET.tostring(drawing,encoding='unicode')
@@ -143,7 +150,8 @@ def write_index(root, review):
     rows=[]
     statuses={'checked_in_supported_scope':'Contrôles exécutés','review_required':'À examiner','rejected':'Rejetée'}
     for piece in review['pieces']:
-        index=piece['panel'];dxf=f'<a href="{esc(piece["dxf"],quote=True)}">DXF P{index:02d}</a>' if piece.get('dxf') else 'DXF non fourni'
+        index=piece['panel']
+        dxf=f'<a href="{esc(piece["dxf"],quote=True)}">DXF P{index:02d}</a>' if piece.get('dxf') else 'DXF non fourni'
         rows.append(f'<tr><th>P{index:02d}</th><td>{piece["quantity"]}</td><td>{fmt(piece["width_mm"])} × {fmt(piece["height_mm"])}</td><td>{fmt(piece["thickness_mm"])}</td><td>{fmt(piece["mass_kg"])}</td><td>{statuses.get(piece["geometry_status"],esc(piece["geometry_status"]))}</td><td>{esc(piece.get("verdict") or "—")}</td><td>{dxf} · <a href="panel-{index:02d}.svg">SVG</a></td></tr>')
     calculations=[]
     for run in review['mechanical_runs']:
@@ -151,11 +159,13 @@ def write_index(root, review):
         link=f'<a href="{esc(run["report"],quote=True)}">Rapport détaillé</a>' if run['report'] else 'Rapport absent'
         calculations.append(f'<li><strong>P{run["panel"]:02d} · {esc(run["solver"])}</strong> — {"Étude de convergence" if run["study"] else "Calcul isolé, convergence non étudiée"}<br>Exécution : {labels.get(run["execution_status"],esc(run["execution_status"]))} · Vérification : {labels.get(run["numerical_status"],esc(run["numerical_status"]))}. {link}</li>')
     refused=''.join(f'<li>{esc(row["id"])} : {esc(row["reason"])}</li>' for row in review['refused_results'])
-    material=review['material'];settings=review['settings']
+    material=review['material']
+    settings=review['settings']
     workshop_html='<p>Profil historique provisoire ; aucune règle confirmée.</p>'
     if review['schema_version']==2:
         from .workshop_profile import describe
-        workshop=describe(read_json(Path(root)/'workshop-profile.json'));profile=workshop['profile']
+        workshop=describe(read_json(Path(root)/'workshop-profile.json'))
+        profile=workshop['profile']
         rules=''.join(f'<tr><th>{esc(label)}</th><td>{esc(row["value"]) or "Non renseigné"}</td>'
             f'<td>{"Confirmation déclarée" if row["status"]=="confirmed" else "Provisoire"}</td>'
             f'<td>{esc(row["source"]) or "—"}</td><td>{esc(row["date"]) or "—"}</td>'

@@ -15,7 +15,7 @@ import {
   type Box,
   type Interval,
   type ProjectionSymbol,
-} from './viewSheet';
+} from './viewSheetModel';
 import './viewSheet.css';
 
 function Dimension({

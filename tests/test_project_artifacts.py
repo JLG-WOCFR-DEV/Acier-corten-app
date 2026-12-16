@@ -27,6 +27,15 @@ from test_corrections import project as correction_project
 from test_review_journal import root as prepared_root
 
 
+def descriptor_path(fd):
+    """Path of an open descriptor: /proc on Linux, fcntl(F_GETPATH) on macOS."""
+    if sys.platform == "darwin":
+        import fcntl
+
+        return Path(os.fsdecode(fcntl.fcntl(fd, fcntl.F_GETPATH, bytes(1024)).rstrip(b"\0")))
+    return Path(os.readlink(f"/proc/self/fd/{fd}"))
+
+
 @pytest.fixture
 def root(tmp_path):
     return prepared_root.__wrapped__(tmp_path)
@@ -39,7 +48,7 @@ def test_every_referenced_file_and_parent_is_synced_before_intent(root, monkeypa
     fsync, sync = os.fsync, journal._sync
 
     def track_file(fd):
-        files.add(Path(os.readlink(f"/proc/self/fd/{fd}")))
+        files.add(descriptor_path(fd))
         fsync(fd)
 
     def track_folder(path):
@@ -210,7 +219,7 @@ def test_previous_workshop_profile_is_synced_before_publication(root, monkeypatc
     fsync = os.fsync
 
     def track(fd):
-        files.add(Path(os.readlink(f"/proc/self/fd/{fd}")))
+        files.add(descriptor_path(fd))
         fsync(fd)
 
     def checkpoint(phase):

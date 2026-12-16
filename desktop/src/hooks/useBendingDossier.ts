@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { bendingBinding, type BendingProject } from '../bendingDossier';
 import type { ViewData } from '../plateGeometry';
-import type { BendSpec } from '../workshopBending';
+import type { BendSpec } from '../workshopBendingModel';
 import { readStudyDraft, parseBendingStudy, studyStorageKey, type BendingStudy } from '../bendingStudy';
 import { preferencesStorage } from '../services/preferencesStore';
 import type { DossierInputData } from '../services/contracts/dossierInputs';

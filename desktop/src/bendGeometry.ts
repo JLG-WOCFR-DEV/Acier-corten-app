@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { solidGeometry, type ViewData } from './plateGeometry.ts';
 import { physicalUVs } from './metalRendering.ts';
-import { bendSetup, bendRotation, mapBendPoint, type BendSpec, type BendSetup } from './workshopBending.ts';
+import { bendSetup, bendRotation, mapBendPoint, type BendSpec, type BendSetup } from './workshopBendingModel.ts';
 
 type Vertex = [number, number, number];
 export type PreparedBend = {

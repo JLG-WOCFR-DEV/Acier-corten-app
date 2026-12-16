@@ -308,3 +308,20 @@ def test_a_repaired_mask_import_tells_what_the_repair_changed(tmp_path):
     assert done.returncode == 0, done.stdout
     assert "Raccords locaux appliqués : cadre déjà présent, 1 pont ajouté" in done.stdout
 
+
+def test_a_link_the_user_planted_on_the_destination_path_is_refused(tmp_path):
+    real = tmp_path/'real'
+    real.mkdir()
+    (tmp_path/'linked').symlink_to(real, target_is_directory=True)
+    with pytest.raises(InputError, match='Lien de destination refusé'):
+        creation._destination({'operation': 'new_project', 'path': str(tmp_path/'linked'/'project')})
+
+
+ROOT_LINK = next((p for p in (Path('/var'), Path('/tmp'), Path('/bin'), Path('/lib')) if p.is_symlink() and p.lstat().st_uid == 0), None)
+
+
+@pytest.mark.skipif(ROOT_LINK is None, reason='no root-owned top-level link on this system')
+def test_a_system_link_owned_by_root_does_not_block_a_destination():
+    """macOS keeps temporary folders under `/var -> private/var`; refusing it blocked every creation there."""
+    wanted = ROOT_LINK/'acier-corten-absent'/'project'
+    assert creation._destination({'operation': 'new_project', 'path': str(wanted)}) == wanted.resolve()

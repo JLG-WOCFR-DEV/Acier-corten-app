@@ -1,6 +1,6 @@
 import { hasControlChars } from './textGuards.ts';
 import { assessMaterialCurve, materialCurveNote, parseMaterialCurve, type MaterialCurve } from './materialCurve.ts';
-import { bendSetup, type BendSpec } from './workshopBending.ts';
+import { bendSetup, type BendSpec } from './workshopBendingModel.ts';
 import type { ViewData } from './plateGeometry';
 
 // References are declarations to collect, not constitutive parameters or solver results.

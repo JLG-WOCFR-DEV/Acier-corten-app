@@ -130,10 +130,32 @@ def test_the_snapshot_covers_every_case(frozen):
     assert sorted(frozen) == sorted(cases())
 
 
+def tied_positions(actual, expected):
+    """Accept another tightest member of a uniform CLOSE_CUTS zone.
+
+    A zone finding reports the position of its tightest gap. When every gap of the zone is equal
+    within ABS (max_gap_mm - min_gap_mm <= ABS, e.g. the 13164 gaps of grid-6669, all 5.2 mm to
+    within 4e-13 mm and 627 of them bit-identical), the choice of one member is a floating-point
+    tie-break that differs between platforms' GEOS/libm builds (the zone is the same on Linux x86
+    and macOS arm64). There only membership of the zone is required; any other difference in the
+    finding still fails in `same`."""
+    for report, frozen_report in zip(actual, expected):
+        for finding, frozen_finding in zip(report.get("findings", []), frozen_report.get("findings", [])):
+            evidence = frozen_finding.get("evidence", {})
+            if (finding.get("code") == frozen_finding.get("code") == "CLOSE_CUTS" and evidence.get("count", 1) > 1
+                    and evidence["max_gap_mm"] - evidence["min_gap_mm"] <= ABS
+                    and finding.get("position_mm") != frozen_finding.get("position_mm")):
+                x0, y0, x1, y1 = frozen_finding["cluster_bounds_mm"]
+                x, y = finding["position_mm"]
+                assert x0 - ABS <= x <= x1 + ABS and y0 - ABS <= y <= y1 + ABS, (finding["position_mm"], x0, y0, x1, y1)
+                finding["position_mm"] = frozen_finding["position_mm"]
+    return actual
+
+
 @pytest.mark.parametrize("name", sorted(cases()))
 def test_analysis_results_are_unchanged(frozen, name):
     # JSON round trip: tuples become lists, as in the frozen file.
-    same(json.loads(json.dumps(run(name))), frozen[name])
+    same(tied_positions(json.loads(json.dumps(run(name))), frozen[name]), frozen[name])
 
 
 def _write(results):

@@ -13,9 +13,12 @@ def triangle_defects(points, triangles, angles, signed_area, outside, limit=100)
     items = []
     for i in ordered[:limit]:
         codes = []
-        if invalid[i]:codes.append('degenerate_or_inverted')
-        if finite[i] and minimum[i] <= 1:codes.append('angle_at_or_below_one_degree')
-        if outside[i]:codes.append('centroid_outside_metal')
+        if invalid[i]:
+            codes.append('degenerate_or_inverted')
+        if finite[i] and minimum[i] <= 1:
+            codes.append('angle_at_or_below_one_degree')
+        if outside[i]:
+            codes.append('centroid_outside_metal')
         items.append({'triangle_index':int(i), 'node_ids':[int(n) for n in triangles[i]], 'codes':codes,
                       'minimum_angle_deg':float(minimum[i]) if finite[i] else None,
                       'vertices_mm':points[i].tolist(), 'centroid_mm':points[i].mean(axis=0).tolist()})
@@ -27,22 +30,31 @@ def write_defect_report(path, geometry, defects):
     rings=[geometry.exterior,*geometry.interiors]
     outline=' '.join('M '+' L '.join(f'{x:.12g},{y:.12g}' for x,y in ring.coords)+' Z' for ring in rings)
     def view(bounds, items, markers=False):
-        x0,y0,x1,y1=bounds;w=max(x1-x0,1);h=max(y1-y0,1)
+        x0,y0,x1,y1=bounds
+        w=max(x1-x0,1)
+        h=max(y1-y0,1)
         shapes=[]
         for item in items:
             pts=' '.join(f'{x:.12g},{y:.12g}' for x,y in item['vertices_mm'])
             shapes.append(f'<polygon points="{pts}" class="defect"/>')
             if markers:
-                x,y=item['centroid_mm'];shapes.append(f'<circle cx="{x:.12g}" cy="{y:.12g}" r="8" class="marker"/>')
+                x,y=item['centroid_mm']
+                shapes.append(f'<circle cx="{x:.12g}" cy="{y:.12g}" r="8" class="marker"/>')
         return f'<svg viewBox="{x0:.12g} {-y1:.12g} {w:.12g} {h:.12g}" role="img" aria-label="Contours métalliques et triangles refusés"><g transform="scale(1,-1)"><use href="#metal"/>{"".join(shapes)}</g></svg>'
-    items=defects['items'];panels=[]
+    items=defects['items']
+    panels=[]
     for item in items:
-        pts=np.array(item['vertices_mm']);lo=pts.min(axis=0);hi=pts.max(axis=0);pad=max(float((hi-lo).max())*.3,2.)
-        angle=item['minimum_angle_deg'];label='non fini' if angle is None else f'{angle:.6g}°'
+        pts=np.array(item['vertices_mm'])
+        lo=pts.min(axis=0)
+        hi=pts.max(axis=0)
+        pad=max(float((hi-lo).max())*.3,2.)
+        angle=item['minimum_angle_deg']
+        label='non fini' if angle is None else f'{angle:.6g}°'
         labels={'angle_at_or_below_one_degree':'Angle inférieur ou égal à 1°',
                 'degenerate_or_inverted':'Triangle dégénéré ou inversé',
                 'centroid_outside_metal':'Centre du triangle hors du métal'}
-        x,y=item['centroid_mm'];codes=', '.join(labels.get(code,code) for code in item['codes'])
+        x,y=item['centroid_mm']
+        codes=', '.join(labels.get(code,code) for code in item['codes'])
         shortest=float(np.linalg.norm(np.roll(pts,-1,axis=0)-pts,axis=1).min())
         panels.append(f'<details><summary>Triangle {item["triangle_index"]+1} · {label} · X {x:.3f}, Y {y:.3f} mm</summary>'
                       +view((lo[0]-pad,lo[1]-pad,hi[0]+pad,hi[1]+pad),[item])

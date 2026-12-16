@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {capabilityRows,installationStatus,runtimeDiagnostic} from '../src/machineCapabilities.ts';
+import {capabilityRows,installationStatus,runtimeDiagnostic} from '../src/machineCapabilitiesModel.ts';
 
 test('matching version numbers alone do not establish a matching installation',()=>{
  const worker={state:'verified',version:'0.1.0',expected_desktop:'/old/bin/app'};
@@ -48,7 +48,7 @@ test('available and unverified probes never inherit a stale failure reason',()=>
 });
 
 test('refresh removes earlier results, coalesces requests and recovers after failure',async()=>{
- const {createDiagnosticRefresh}=await import('../src/machineCapabilities.ts');
+ const {createDiagnosticRefresh}=await import('../src/machineCapabilitiesModel.ts');
  const states=[];let resolveProbe,calls=0;
  const refresh=createDiagnosticRefresh(()=>{calls++;return new Promise(resolve=>{resolveProbe=resolve;});},s=>states.push(s));
  const first=refresh(),duplicate=refresh();assert.equal(first,duplicate);
@@ -63,12 +63,12 @@ test('refresh removes earlier results, coalesces requests and recovers after fai
  assert.deepEqual(states.at(-1),{phase:'ready',diagnostic:{docker:{available:false}}});
 });
 test('a rejected diagnosis never restores a prior successful value',async()=>{
- const {createDiagnosticRefresh}=await import('../src/machineCapabilities.ts');
+ const {createDiagnosticRefresh}=await import('../src/machineCapabilitiesModel.ts');
  const states=[];const refresh=createDiagnosticRefresh(()=>Promise.reject(Error('worker stopped')),s=>states.push(s));
  await refresh();assert.deepEqual(states,[{phase:'loading',diagnostic:null},{phase:'error',diagnostic:null}]);
 });
 test('invalid payloads and failures after a success do not restore it',async()=>{
- const {createDiagnosticRefresh}=await import('../src/machineCapabilities.ts');
+ const {createDiagnosticRefresh}=await import('../src/machineCapabilitiesModel.ts');
  const states=[];
  const replies=[
   ()=>Promise.resolve({gmsh:{available:true}}),

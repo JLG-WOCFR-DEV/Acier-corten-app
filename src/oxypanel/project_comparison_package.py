@@ -59,7 +59,8 @@ def export_package(left, right, destination):
     if not isinstance(destination, str) or not destination:
         raise InputError('Dossier de destination requis')
     dest = Path(destination).resolve()
-    if dest.exists():raise InputError('Le dossier existe déjà ; aucun fichier remplacé')
+    if dest.exists():
+        raise InputError('Le dossier existe déjà ; aucun fichier remplacé')
     if any(dest.is_relative_to(root) for root,_ in sources):
         raise InputError('Exporter hors des deux projets')
     planned = []
@@ -77,7 +78,8 @@ def export_package(left, right, destination):
     if len(sizes)>MAX_FILES or sum(sizes)>MAX_TOTAL_BYTES or any(size>MAX_FILE_BYTES for size in sizes):
         raise InputError('Dossier trop volumineux : limites de sauvegarde dépassées')
     dest.mkdir(parents=True,exist_ok=False)
-    marker = dest/'INCOMPLETE';marker.write_text('Export interrompu ou en cours. Ne pas utiliser comme dossier vérifié.\n')
+    marker = dest/'INCOMPLETE'
+    marker.write_text('Export interrompu ou en cours. Ne pas utiliser comme dossier vérifié.\n')
     try:
         copied_total = 0
         for side,row,items in planned:
@@ -88,7 +90,8 @@ def export_package(left, right, destination):
                 with source.open('rb') as src,target.open('xb') as dst:
                     copied = 0
                     while block:=src.read(1024*1024):
-                        copied += len(block);copied_total += len(block)
+                        copied += len(block)
+                        copied_total += len(block)
                         if copied>MAX_FILE_BYTES or copied_total>MAX_TOTAL_BYTES:
                             raise InputError('Fichiers agrandis pendant la copie ; limite dépassée')
                         dst.write(block)
@@ -99,7 +102,8 @@ def export_package(left, right, destination):
             parsed,geometry = MechanicalCase.load(dest/side/'case.json')
             write_svg(dest/side/'geometry.svg',read_geometry(parsed,geometry),parsed.width_mm,parsed.height_mm)
         # Do not publish a mixture if a source changed during the copy.
-        _selected(left);_selected(right)
+        _selected(left)
+        _selected(right)
         exported = {**comparison,'kind':KIND,'purpose':'review_only_not_approved_for_manufacturing'}
         for index,row in enumerate(exported['results']):
             row.pop('path',None)
@@ -117,7 +121,8 @@ def export_package(left, right, destination):
 
 
 def inspect_package(root):
-    try:return _inspect(Path(root).resolve())
+    try:
+        return _inspect(Path(root).resolve())
     except InputError:
         raise
     except (KeyError,TypeError,AttributeError,StopIteration,ValueError) as exc:
@@ -142,7 +147,8 @@ def _inspect(root,allow_incomplete=False):
         if read_json(case_file).get('source')!='geometry.wkt':
             raise InputError('Source du cas hors du dossier de comparaison')
         case,geometry = MechanicalCase.load(case_file)
-        if geometry!=inside(root,side+'/geometry.wkt').resolve():raise InputError('Géométrie hors du dossier de comparaison')
+        if geometry!=inside(root,side+'/geometry.wkt').resolve():
+            raise InputError('Géométrie hors du dossier de comparaison')
         shape = read_geometry(case,geometry)
         if inside(root,side+'/geometry.svg').read_text(encoding='utf-8') != _render_geometry_v1(shape,case.width_mm,case.height_mm):
             raise InputError('Silhouette SVG incohérente avec la géométrie calculée')
@@ -162,12 +168,14 @@ def _inspect(root,allow_incomplete=False):
             if level.get('execution_status')!='completed' or level.get('solver')!=row['solver'] or case_identity(normalized_case(level['case']))!=case_identity(original_case):
                 raise InputError('Dernier niveau incompatible')
             results = last['results']
-            if results!=level['results']:raise InputError('Résumé et dernier niveau différents')
+            if results!=level['results']:
+                raise InputError('Résumé et dernier niveau différents')
         if result_metrics(results)!=row['metrics'] or row['thickness_mm']!=case.thickness_mm:
             raise InputError('Valeurs comparées incohérentes avec les preuves')
         if row['numerical_status']!=proof.get('numerical_status') or row['stress_method']!=results.get('stress_method'):
             raise InputError('État numérique ou méthode incohérents')
-    a,b = data['results'];differences = context_differences(a,b)
+    a,b = data['results']
+    differences = context_differences(a,b)
     delta = {key:b['metrics'][key]-a['metrics'][key] for key in a['metrics']} if not differences else None
     if data['differences']!=differences or data['compatible']!= (not differences) or data['delta_b_minus_a']!=delta:
         raise InputError('Conclusion de comparaison incohérente')
@@ -197,20 +205,27 @@ def write_index(root,data):
 
 
 def _render_index_v1(data,*,legacy=False):
-    esc = lambda value:html.escape(str(value),quote=True)
-    fmt = lambda value:format(value,'.6g').replace('.',',')
+    def esc(value):
+        return html.escape(str(value),quote=True)
+    def fmt(value):
+        return format(value,'.6g').replace('.',',')
     a,b = data['results']
     statuses = {'satisfactory':'Critères enregistrés satisfaits', 'not_converged':'Non convergée', 'insufficient':'Insuffisante', 'not_evaluated':'Non évaluée'}
     supports = {'clamped_bottom':'Bord inférieur encastré', 'clamped_perimeter':'Pourtour encastré', 'simply_supported_perimeter':'Pourtour simplement appuyé'}
-    if legacy:statuses={};supports={}
+    if legacy:
+        statuses={}
+        supports={}
     headers = ''.join('<th scope="col">'+side+' · calcul à '+fmt(row['thickness_mm'])+' mm</th>' for side,row in zip(('A','B'),(a,b)))
     table_head='<tr><th scope="col">Grandeur</th>'+headers+'<th scope="col">B − A</th></tr>'
-    if legacy:table_head='<tr><th>Grandeur</th><th>A</th><th>B</th><th>B − A</th></tr>'
+    if legacy:
+        table_head='<tr><th>Grandeur</th><th>A</th><th>B</th><th>B − A</th></tr>'
     rows = ''.join('<tr><th scope="row">'+label+'</th>'+''.join('<td>'+fmt(row['metrics'][key])+'</td>' for row in (a,b))+
                    '<td>'+(fmt(data['delta_b_minus_a'][key]) if data['compatible'] else 'Non comparé')+'</td></tr>' for key,label in COLUMNS)
     cards = []
     for side,row in zip(('A','B'),(a,b)):
-        case = row['case'];material = case['material'];loads = case['loads']
+        case = row['case']
+        material = case['material']
+        loads = case['loads']
         cards.append(f'''<section><h2>{side} · {esc(row['name'])}</h2><img src="{side}/geometry.svg" alt="Géométrie calculée du panneau {side}"><p>{fmt(case['width_mm'])} × {fmt(case['height_mm'])} mm · épaisseur calculée {fmt(case['thickness_mm'])} mm</p>
 <p>Calcul <code>{esc(row['id'])}</code> · panneau {esc(row['panel'])} · {esc(row['solver'])}<br>Révision <code>{esc(row['revision'])}</code> · {'Configuration courante lors de l’export' if row['current'] else 'Calcul historique ; réglages du projet modifiés'}</p>
 <p>{'Étude de convergence' if row['study'] else 'Calcul isolé, convergence non étudiée'} · état numérique enregistré : <strong>{esc(statuses.get(row['numerical_status'],row['numerical_status']))}</strong></p>

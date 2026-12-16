@@ -2,7 +2,7 @@
 
 Le dépôt contient un worker Python, des rapports HTML locaux et une interface Tauri/React expérimentale. La bibliothèque fournit 27 motifs intégrés, dont 12 motifs originaux atelier ; aucune clé API n’est nécessaire pour les utiliser. Les images personnelles peuvent aussi être importées.
 
-Les commandes Docker ci-dessous vérifient le worker et ses rapports. Pour construire et lancer l’interface, suivre le [parcours Linux du README](../README.md#lancer-lapplication-linux). La construction du binaire et les essais du worker installé sont vérifiés sur le poste Linux x86 ; la recette graphique native complète reste ouverte. Linux ARM et Mac ARM doivent être vérifiés séparément.
+Les commandes Docker ci-dessous vérifient le worker et ses rapports. Pour construire et lancer l’interface, suivre le [parcours Linux du README](../README-GUIDE.md#installer-et-lancer-sur-linux). La construction du binaire et les essais du worker installé sont vérifiés sur le poste Linux x86 ; la recette graphique native complète reste ouverte. Linux ARM et Mac ARM doivent être vérifiés séparément.
 
 ## Parcours recommandé avec Docker
 

@@ -2,7 +2,7 @@
 import React,{useState,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import MachineCapabilities from '../src/MachineCapabilities';
-import {createDiagnosticRefresh,emptyDiagnostic,type MachineDiagnostic} from '../src/machineCapabilities';
+import {createDiagnosticRefresh,emptyDiagnostic,type MachineDiagnostic} from '../src/machineCapabilitiesModel';
 import '../src/style.css';
 import '../src/workbench.css';
 function Fixture(){

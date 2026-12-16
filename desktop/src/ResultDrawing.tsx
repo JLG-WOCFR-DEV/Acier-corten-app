@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { ViewData } from './plateGeometry';
-import { resultOutline } from './resultDrawing';
+import { resultOutline } from './resultDrawingModel';
 export default function ResultDrawing({ data }: { data: ViewData }) {
   const outline = useMemo(() => resultOutline(data), [data]);
   if (!outline)

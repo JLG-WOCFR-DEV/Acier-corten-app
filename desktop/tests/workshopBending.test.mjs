@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {bendPoint,bendSetup,bendProgress,defaultBend,workshopBendNote} from '../src/workshopBending.ts';
+import {bendPoint,bendSetup,bendProgress,defaultBend,workshopBendNote} from '../src/workshopBendingModel.ts';
 import {bendEnvelope,prepareBendGeometry,deformBendGeometry} from '../src/bendGeometry.ts';
 
 const panel=(t=3)=>({kind:'geometry',schema_version:1,panel:1,current:true,revision_id:'test-rev',width_mm:200,height_mm:300,thickness_mm:t,mass_kg:1,weight_N:9.8,polygons:[{outer:[[0,0],[200,0],[200,300],[0,300]],holes:[]}]});

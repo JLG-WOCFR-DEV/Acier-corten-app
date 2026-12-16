@@ -4,6 +4,7 @@ from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from pathlib import Path
 import ctypes
+import errno
 import json
 import os
 import re
@@ -57,7 +58,7 @@ def _destination(payload, identifier=None, directory=None):
         raise InputError('Nouveau dossier de projet requis', code='schema')
     absolute = Path(value).absolute()
     for path in (absolute, *absolute.parents):
-        if path.is_symlink():
+        if journal.untrusted_link(path):
             journal._error('Lien de destination refusé')
     return absolute.resolve()
 
@@ -299,6 +300,9 @@ def _rename_noreplace(source, target):
     if sys.platform == 'win32':
         os.rename(source, target)  # Windows rename refuses an existing target.
         return
+    if sys.platform == 'darwin':
+        _renamex_excl(source, target)
+        return
     if not sys.platform.startswith('linux'):
         raise InputError('Publication exclusive indisponible sur cette plateforme ; préparation conservée', code='project_creation_pending')
     library = ctypes.CDLL(None, use_errno=True)
@@ -309,6 +313,29 @@ def _rename_noreplace(source, target):
     function.restype = ctypes.c_int
     if function(-100, os.fsencode(source), -100, os.fsencode(target), 1):
         error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), str(target))
+
+
+# <stdio.h> (sys/stdio.h in the macOS SDK): #define RENAME_EXCL 0x00000004
+_DARWIN_RENAME_EXCL = 0x00000004
+
+
+def _renamex_excl(source, target):
+    # macOS renamex_np(RENAME_EXCL) fails with EEXIST when the target exists, empty directories
+    # included, and the check is atomic with the rename, like Linux RENAME_NOREPLACE.
+    # man 2 renamex_np: "[EEXIST] flags has RENAME_EXCL set but new already exists";
+    # "[ENOTSUP] flags has a value that is not supported by the file system".
+    # A volume without support reports ENOTSUP (or EINVAL for an unknown flag): keep the
+    # preparation rather than fall back to a rename that could replace an empty directory.
+    function = getattr(ctypes.CDLL(None, use_errno=True), 'renamex_np', None)
+    if function is None:
+        raise InputError('Publication exclusive indisponible ; préparation conservée', code='project_creation_pending')
+    function.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint]
+    function.restype = ctypes.c_int
+    if function(os.fsencode(source), os.fsencode(target), _DARWIN_RENAME_EXCL):
+        error = ctypes.get_errno()
+        if error in (errno.ENOTSUP, errno.EINVAL):
+            raise InputError('Publication exclusive indisponible sur ce volume ; préparation conservée', code='project_creation_pending')
         raise OSError(error, os.strerror(error), str(target))
 
 

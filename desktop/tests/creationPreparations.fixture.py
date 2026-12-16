@@ -11,6 +11,9 @@ from oxypanel import project_creation
 base=Path(sys.argv[1]).resolve()
 base.mkdir(parents=True,exist_ok=True)
 os.environ['XDG_DATA_HOME']=str(base/'data')
+# drafts.library_root() reads XDG_DATA_HOME only on Linux: macOS derives it from HOME.
+if sys.platform=='darwin':
+    os.environ['HOME']=str(base/'data')
 checkpoint=review_journal._checkpoint
 
 def stop(phase):

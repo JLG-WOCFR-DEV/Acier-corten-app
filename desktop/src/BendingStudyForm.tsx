@@ -2,7 +2,7 @@ import MaterialCurveForm from './MaterialCurveForm';
 import BendingStudyTransfer from './BendingStudyTransfer';
 import { useState } from 'react';
 import type { ViewData } from './plateGeometry';
-import type { BendSpec } from './workshopBending';
+import type { BendSpec } from './workshopBendingModel';
 import { assessBendingStudy, methodLabels, studyFields, studyNumbers, type BendingStudy } from './bendingStudy';
 export default function BendingStudyForm({
   data,

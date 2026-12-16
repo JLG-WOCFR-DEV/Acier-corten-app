@@ -36,7 +36,8 @@ def run(source, out, size, height, local_size=None, refine_distance=20., algorit
     g, ordering = order_contours(g, contour_order)
     ordered_wkt = shapely.to_wkt(g, rounding_precision=-1)
     g = orient(affinity.affine_transform(g,[1,0,0,-1,0,height]),sign=1)
-    out = Path(out); out.mkdir(parents=True,exist_ok=True)
+    out = Path(out)
+    out.mkdir(parents=True,exist_ok=True)
     if contour_order != 'source':
         (out/'ordered-contours.wkt').write_text(ordered_wkt)
     start = time.perf_counter()
@@ -46,7 +47,10 @@ def run(source, out, size, height, local_size=None, refine_distance=20., algorit
     try:
         gmsh.option.setNumber("General.Terminal",0)
         gmsh.model.add("panel")
-        loops = []; bottom = []; hole_lines = []; exterior_lines = []
+        loops = []
+        bottom = []
+        hole_lines = []
+        exterior_lines = []
         edge_groups = {}
         for ring_index, ring in enumerate([g.exterior,*g.interiors]):
             xy = list(ring.coords)[:-1]
@@ -165,7 +169,8 @@ def run(source, out, size, height, local_size=None, refine_distance=20., algorit
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("source"); p.add_argument("out")
+    p.add_argument("source")
+    p.add_argument("out")
     p.add_argument("--size",type=float,default=40)
     p.add_argument("--height",type=float,required=True)
     p.add_argument('--local-size', type=float)

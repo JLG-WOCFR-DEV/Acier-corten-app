@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { createDiagnosticRefresh, emptyDiagnostic, runtimeDiagnostic } from '../machineCapabilities';
+import { createDiagnosticRefresh, emptyDiagnostic, runtimeDiagnostic } from '../machineCapabilitiesModel';
 import { runtimeIdentity } from '../services/desktopService';
 import type { Data } from '../workbench/types';
 

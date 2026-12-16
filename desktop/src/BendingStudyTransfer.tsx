@@ -8,7 +8,7 @@ import {
   studyTransferConflicts,
   studyTransferLimit,
   type StudyTransfer,
-} from './bendingStudyTransfer';
+} from './bendingStudyTransferModel';
 import type { ViewData } from './plateGeometry';
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : 'fichier illisible');

@@ -3,7 +3,7 @@
 No supplier artwork or learned geometry. Workshop thresholds are provisional;
 geometry controls and DXF reread are applied by the corpus generation command.
 """
-from math import sin, cos, pi
+from math import sin, pi
 from random import Random
 from shapely import voronoi_polygons
 from shapely.affinity import rotate, translate
@@ -83,7 +83,8 @@ def _ramures(stem_width=32, branch_width=24, leaf_size=(105,48), first=220, step
         metal.append(stroke([(x(y),y) for y in range(0,1801,30)],stem_width))
         for index,y in enumerate(range(first,1660,step)):
             side=1 if (index+phase)%2 else -1
-            start=(x(y),y);end=(min(730,max(170,start[0]+side*125)),y-100)
+            start=(x(y),y)
+            end=(min(730,max(170,start[0]+side*125)),y-100)
             metal.append(stroke([start,end],branch_width))
             metal.append(leaf(end[0]+side*25,end[1]-18,*leaf_size,-35 if side>0 else 215))
     return fillet(unary_union(metal)).intersection(box(0,0,WIDTH,HEIGHT))
@@ -103,7 +104,8 @@ def _bambou(cane=34, twig=20, leaf_size=(105,38), step=280, binding_clearance=0)
             side=1 if j%2 else -1
             end=(x(y)+side*70,y-65)
             # A leaf too near a binding would leave a sliver of opening between them.
-            if any(abs(end[1]-20-b)<binding_clearance for b in BINDINGS):continue
+            if any(abs(end[1]-20-b)<binding_clearance for b in BINDINGS):
+                continue
             metal.append(stroke([(x(y),y),end],twig))
             metal.append(leaf(end[0]+side*25,end[1]-20,*leaf_size,-38 if side>0 else 218))
     # Two bindings, as on a bamboo palisade: between two posts the wind moment
@@ -151,7 +153,8 @@ def _cells(web):
     holes=[]
     for cell in cells.geoms:
         opening=cell.intersection(inset).buffer(-web,join_style=2).buffer(-4).buffer(4)
-        if not opening.is_empty and opening.area>1800:holes.append(opening)
+        if not opening.is_empty and opening.area>1800:
+            holes.append(opening)
     return plate.difference(unary_union(holes))
 
 
@@ -175,8 +178,10 @@ def _lines(width, slot=32, pitch=75, bridge=45, pieces=3):
     for j,y in enumerate(range(120,HEIGHT-110,pitch)):
         start=left-(piece+bridge)/2 if j%2 else left
         for k in range(pieces+1):
-            a=max(left,start+k*(piece+bridge));b=min(right,start+k*(piece+bridge)+piece)
-            if b-a>=2*slot:holes.append(stroke([(a+slot/2,y),(b-slot/2,y)],slot))
+            a=max(left,start+k*(piece+bridge))
+            b=min(right,start+k*(piece+bridge)+piece)
+            if b-a>=2*slot:
+                holes.append(stroke([(a+slot/2,y),(b-slot/2,y)],slot))
     return holes
 
 
@@ -234,23 +239,35 @@ def _stake_grasses(base=150):
 
 
 def build(identifier):
-    if identifier=='piquet-fentes':return _stake_slots()
-    if identifier=='piquet-bambou':return _stake_bamboo()
-    if identifier=='piquet-graminees':return _stake_grasses()
+    if identifier=='piquet-fentes':
+        return _stake_slots()
+    if identifier=='piquet-bambou':
+        return _stake_bamboo()
+    if identifier=='piquet-graminees':
+        return _stake_grasses()
     width=panel_format(identifier)['width']
     plate=box(0,0,width,HEIGHT)
-    if identifier.startswith('fentes-'):return plate.difference(unary_union(_slots(width,300)))
-    if identifier.startswith('lignes-'):return plate.difference(unary_union(_lines(width)))
-    if identifier=='ramures':return _ramures()
-    if identifier=='bambou':return _bambou()
-    if identifier=='canopee':return _canopy()
+    if identifier.startswith('fentes-'):
+        return plate.difference(unary_union(_slots(width,300)))
+    if identifier.startswith('lignes-'):
+        return plate.difference(unary_union(_lines(width)))
+    if identifier=='ramures':
+        return _ramures()
+    if identifier=='bambou':
+        return _bambou()
+    if identifier=='canopee':
+        return _canopy()
     # Variants under 45 % open (market study of 26 October 2026): same composition, more metal.
-    if identifier=='ramures-dense':return _ramures(stem_width=64,branch_width=44,leaf_size=(160,86),first=190,step=140)
+    if identifier=='ramures-dense':
+        return _ramures(stem_width=64,branch_width=44,leaf_size=(160,86),first=190,step=140)
     if identifier=='bambou-dense':
         return fillet(_bambou(cane=70,twig=30,leaf_size=(140,60),step=200,binding_clearance=110),8)
-    if identifier=='cellules-dense':return _cells(27)
-    if identifier=='canopee-lattes':return _canopy_slats()
-    if identifier=='cellules':return _cells(14)
+    if identifier=='cellules-dense':
+        return _cells(27)
+    if identifier=='canopee-lattes':
+        return _canopy_slats()
+    if identifier=='cellules':
+        return _cells(14)
     holes=[]
     if identifier=='feuilles':
         holes=[leaf(x,y,220,100,-52 if (i+j)%2 else 52) for i,x in enumerate([175,450,725]) for j,y in enumerate(range(175,1700,230))]
@@ -275,5 +292,6 @@ def build(identifier):
         plates=[box(i*(WIDTH+GAP),0,i*(WIDTH+GAP)+WIDTH,HEIGHT) for i in range(3)]
         ribbons=[stroke([(x,y+60*sin(x/400)+32*sin(x/170)) for x in range(0,width+1,20)],45) for y in range(160,1690,170)]
         return unary_union([p.difference(unary_union(ribbons).intersection(p.buffer(-MARGIN))) for p in plates])
-    else:raise InputError('Motif décoratif inconnu')
+    else:
+        raise InputError('Motif décoratif inconnu')
     return plate.difference(unary_union(holes))

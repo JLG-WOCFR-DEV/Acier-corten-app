@@ -18,6 +18,22 @@ CASES = cases()
 # a GEOS exception, and the CLI writes finer arcs instead (last test).
 RAW_ARCS_REFUSED = {"atelier-frondes": [1]}
 
+# arc_segments is a compression statistic, not a conformance result, and it is chaotic in the last
+# bits of the input: _bulged starts each ring on its sharpest corner, and most rings tie there
+# (every ring of Frondes), so a 1e-12 mm change of the coordinates moves the start vertex and the
+# greedy arc runs after it. Moving every vertex by at most 1e-12 mm spreads the corpus over 0.58x to
+# 1.26x of the snapshot (Frondes 220 to 400 around 350); macOS arm64 and Python 3.13 on Linux land
+# in that spread. CIRCLE and LWPOLYLINE counts did not move and stay exact; arc counts must keep
+# their sign and stay within a factor of 2, which still catches arc fitting switching off or
+# collapsing. The round trip below stays exact: every exported file is reread within tolerance.
+ARC_FACTOR = 2
+
+
+def same_counts(actual, expected):
+    assert {key: actual[key] for key in ("CIRCLE", "LWPOLYLINE")} == {key: expected[key] for key in ("CIRCLE", "LWPOLYLINE")}
+    arcs, frozen = actual["arc_segments"], expected["arc_segments"]
+    assert (arcs > 0) == (frozen > 0) and frozen / ARC_FACTOR <= arcs <= frozen * ARC_FACTOR, (arcs, frozen)
+
 
 @pytest.mark.parametrize("entry", CASES, ids=lambda entry: entry["id"])
 def test_catalogue_and_demo_roundtrip_with_stable_entity_counts(tmp_path, entry):
@@ -26,8 +42,7 @@ def test_catalogue_and_demo_roundtrip_with_stable_entity_counts(tmp_path, entry)
     assert len(panels) == len(expected) == entry["panels"]
     for index, (panel, counts) in enumerate(zip(panels, expected), 1):
         path = tmp_path / f"panel-{index}.dxf"
-        actual = export_panel(path, panel, settings)
-        assert actual == counts
+        same_counts(export_panel(path, panel, settings), counts)
         comparison = compare(panel, read_dxf(path, settings.panel_height_mm, settings.tolerance_mm), settings.tolerance_mm)
         if index in RAW_ARCS_REFUSED.get(entry["id"], []):
             assert not comparison["passed"], comparison
