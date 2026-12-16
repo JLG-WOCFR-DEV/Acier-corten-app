@@ -506,6 +506,7 @@ export function WorkbenchPreview({
                     unsaved={unsaved}
                     dirty={!!data.project.dirty}
                     gapMm={settings.gap_mm ?? 0}
+                    recorded={data.privacy_measurement}
                     perform={perform}
                   />
                 </Suspense>

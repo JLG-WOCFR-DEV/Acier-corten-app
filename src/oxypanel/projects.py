@@ -72,6 +72,9 @@ def _validate_project(root, project):
     if 'review_people' in project:
         from .review_people import validate as validate_review_people
         validate_review_people(project['review_people'])
+    if 'privacy' in project:
+        from .privacy_record import validate as validate_privacy
+        validate_privacy(project['privacy'])
     if 'site' in project:
         from .site_conditions import validate as validate_site
         validate_site(project['site'])
@@ -714,8 +717,12 @@ def _snapshot(root, review_unavailable=False):
     configuration=digest({'settings':project['settings'],'mechanical':project['mechanical']})
     for run in reversed(project['history']):
         result['runs'].append(_present_run(root, project, run, configuration))
+    from .privacy_record import status as privacy_status
+    privacy = privacy_status(root, project, *((folder, report) if project['active_revision'] else ()))
+    if privacy is not None:
+        result['privacy_measurement'] = privacy
     from .decision_sheet import build_decision_sheet
-    result['decision_sheet'] = build_decision_sheet(result, root=root)
+    result['decision_sheet'] = build_decision_sheet(result, root=root, privacy_measurement=privacy)
     return result
 
 

@@ -159,6 +159,12 @@ def _usage_fit(snapshot, privacy_measurement=None):
     elif has_occlusion:
         evidence.append("Occultation angulaire globale calculée (sans bandes de hauteur)")
 
+    stale = None
+    if privacy_measurement is not None and privacy_measurement.get("current") is False:
+        # A measurement of another revision proves nothing about this one.
+        stale = privacy_measurement.get("stale_reason") or "Mesure de vis-à-vis périmée."
+        evidence.append(f"Mesure de vis-à-vis périmée : {stale}")
+        privacy_measurement = None
     if privacy_measurement is not None:
         vis = privacy_measurement.get("visible_fraction")
         occ = privacy_measurement.get("occluded_fraction")
@@ -166,6 +172,13 @@ def _usage_fit(snapshot, privacy_measurement=None):
             evidence.append(
                 f"Simulation géométrique vis-à-vis : {vis * 100:.1f} % visible / {occ * 100:.1f} % masqué"
             )
+            scene = privacy_measurement.get("scene") or {}
+            if scene.get("observer_distance_mm") is not None and scene.get("target_top_mm") is not None:
+                evidence.append(
+                    f"Observateur à {scene['observer_distance_mm'] / 1000:.1f} m, yeux à "
+                    f"{scene['observer_eye_mm'] / 1000:.2f} m ; cible à {scene['target_distance_mm'] / 1000:.1f} m, "
+                    f"de {scene['target_bottom_mm'] / 1000:.2f} à {scene['target_top_mm'] / 1000:.2f} m"
+                )
             status = "review" if brief_conflicts else "ready"
             return {
                 "id": "usage_fit",
@@ -181,6 +194,18 @@ def _usage_fit(snapshot, privacy_measurement=None):
                 "evidence": evidence,
                 "next_action": "cutting" if brief_conflicts else None,
             }
+
+    if stale is not None:
+        return {
+            "id": "usage_fit",
+            "question": "Remplit-il son usage ?",
+            "status": "review",
+            "status_label": STATUS_LABELS["review"],
+            "summary": "La dernière mesure de vis-à-vis concerne un autre état du dessin.",
+            "missing_proof": stale,
+            "evidence": evidence,
+            "next_action": "preview",
+        }
 
     if not has_occlusion:
         return {

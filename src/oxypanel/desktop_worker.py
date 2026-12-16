@@ -552,45 +552,9 @@ def dispatch(request):
             request.get("with_views", True),
         )
     if operation == "measure_privacy":
-        from shapely import wkt
+        from . import privacy_record
 
-        from .mechanical_case import strict
-        from .model import Settings
-        from .occlusion import privacy_sightlines
-
-        root, project = projects.load(_required_text(request, "path"))
-        _, folder, report = projects.active(root, project)
-        settings = strict(Settings, project["settings"])
-        geometries = [
-            wkt.loads((folder / f"panel-{panel['index']:02d}.wkt").read_text())
-            for panel in report["panels"]
-        ]
-        options = {
-            key: request[key]
-            for key in (
-                "post_width_mm",
-                "ground_clearance_mm",
-                "observer_distance_mm",
-                "observer_eye_mm",
-                "observer_x_mm",
-                "target_distance_mm",
-                "target_width_mm",
-                "target_bottom_mm",
-                "target_top_mm",
-                "target_x_mm",
-                "grid_x",
-                "grid_z",
-            )
-            if key in request and request[key] is not None
-        }
-        return privacy_sightlines(
-            geometries,
-            settings.panel_width_mm,
-            settings.panel_height_mm,
-            settings.thickness_mm,
-            gap_mm=settings.gap_mm,
-            **options,
-        )
+        return privacy_record.measure(_required_text(request, "path"), request)
     if operation == "compare_mechanical_solutions":
         from shapely import wkt
 

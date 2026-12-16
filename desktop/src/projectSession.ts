@@ -113,6 +113,7 @@ export const journalMutationOperations = [
   'cancel_workshop_export',
   'resume_workshop_export',
   'declare_workshop_sent',
+  'measure_privacy',
 ];
 export function journalMutationRequest(data: WorkerData | null, payload: WorkerData): WorkerData {
   if (!data || data.path !== payload.path || !journalMutationOperations.includes(payload.operation)) return payload;

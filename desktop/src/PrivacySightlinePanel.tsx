@@ -8,6 +8,8 @@ type Props = {
   unsaved: boolean;
   dirty: boolean;
   gapMm: number;
+  /** The measurement recorded in the project (snapshot.privacy_measurement), current or stale. */
+  recorded?: Data | null;
   perform: (payload: Data) => Promise<Data | undefined>;
 };
 
@@ -54,7 +56,7 @@ const PRESETS: Preset[] = [
 const pct = (value: number) => `${(value * 100).toFixed(1).replace('.', ',')} %`;
 
 /** Observer-to-target geometric sightline simulator (P1·3): separates metal share from true visibility. */
-export default function PrivacySightlinePanel({ path, native, busy, unsaved, dirty, gapMm, perform }: Props) {
+export default function PrivacySightlinePanel({ path, native, busy, unsaved, dirty, gapMm, recorded, perform }: Props) {
   const [observerDistanceMm, setObserverDistanceMm] = useState(3000);
   const [observerEyeMm, setObserverEyeMm] = useState(1650);
   const [targetDistanceMm, setTargetDistanceMm] = useState(2000);
@@ -91,6 +93,15 @@ export default function PrivacySightlinePanel({ path, native, busy, unsaved, dir
   const disabled = !native || busy || unsaved || dirty || !(targetTopMm > targetBottomMm);
   return (
     <div className="privacy-sightlines">
+      {recorded && (
+        <p className="helper" role="status" data-privacy-recorded={recorded.current ? 'current' : 'stale'}>
+          Mesure enregistrée le {new Date(recorded.measured_utc).toLocaleString('fr-FR')} :{' '}
+          {pct(recorded.visible_fraction)} de la cible visible.{' '}
+          {recorded.current
+            ? 'Elle vaut pour la révision active et alimente la fiche de décision.'
+            : `Périmée : ${recorded.stale_reason}`}
+        </p>
+      )}
       <div className="form-pair">
         {PRESETS.map((preset) => (
           <button key={preset.id} type="button" disabled={busy} onClick={() => applyPreset(preset)}>
@@ -183,7 +194,7 @@ export default function PrivacySightlinePanel({ path, native, busy, unsaved, dir
         </label>
       </div>
       <button type="button" className="full" disabled={disabled} onClick={() => void measure()}>
-        Mesurer la visibilité géométrique
+        Mesurer et enregistrer la visibilité géométrique
       </button>
       {result && (
         <dl className="privacy-result" aria-live="polite">

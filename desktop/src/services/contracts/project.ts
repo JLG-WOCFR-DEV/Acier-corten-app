@@ -353,6 +353,18 @@ export const DecisionSheet = record({
 );
 export const ProjectSnapshot = record({
   decision_sheet: optional(DecisionSheet),
+  privacy_measurement: optional(
+    record({
+      current: Schema.Boolean,
+      stale_reason: nullable(text),
+      revision_id: text,
+      measured_utc: text,
+      visible_fraction: finite,
+      occluded_fraction: finite,
+      metal_ratio: finite,
+      scene: Schema.Record(Schema.String, Schema.Json),
+    }),
+  ),
   workshop_delivery: optional(WorkshopDelivery),
   workshop_exports: optional(WorkshopExports),
   review_people: optional(ReviewPeopleState),

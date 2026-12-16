@@ -403,7 +403,7 @@ export const JunctionVariants = record({
   variants: Schema.Array(JunctionVariant).check(Schema.isMinLength(1), Schema.isMaxLength(4)),
 });
 const unitFraction = finite.check(Schema.isBetween({ minimum: 0, maximum: 1 }));
-export const PrivacySightlines = record({
+export const privacySightlineFields = {
   schema_version: Schema.Literal(1),
   purpose: Schema.Literal('geometric_privacy_sightlines'),
   metal_ratio: unitFraction,
@@ -443,7 +443,8 @@ export const PrivacySightlines = record({
     target_top_mm: positive,
     target_x_mm: finite,
   }),
-});
+};
+export const PrivacySightlines = record(privacySightlineFields);
 
 export const CuttingSpec = Schema.Struct({
   protected_zones: optional(

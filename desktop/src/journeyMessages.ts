@@ -197,6 +197,8 @@ const operations: Record<string, string> = {
   inspect_workshop_exports: 'Vérification des préparations…',
   resume_workshop_export: 'Reprise du dossier…',
   declare_workshop_sent: 'Enregistrement de votre déclaration…',
+  measure_privacy: 'Mesure du vis-à-vis…',
+  repair_finding: 'Recherche d’une correction…',
   workshop_delivery_summary: 'Préparation du résumé…',
   inspect_workshop_package: 'Vérification du dossier…',
   calculate: 'Calcul en cours…',
