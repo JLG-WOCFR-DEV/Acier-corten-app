@@ -202,3 +202,28 @@ test('a refused finding repair shows its reason, not a generic interruption', ()
   assert.equal(issue.consequence, 'Le dessin est inchangé.');
   assert.equal(issue.next, reason);
 });
+
+test('a refused reinforcement search or junction shows its reason, not a generic interruption', () => {
+  // Recette 2.4: the search on the bamboo ended on « Opération interrompue … rouvrez le projet ».
+  const reason =
+    'Aucun renfort candidat ne réduit la flèche d’au moins 2 % (0.0910 mm au départ) et aucun constat de découpe n’est corrigeable.';
+  for (const operation of ['search_reinforcements', 'propose_junction_variants', 'propose_correction']) {
+    // The worker sends no code; the typed transport then supplies `input` (seen in the app).
+    for (const code of [null, 'input']) {
+      const issue = operationIssue(JSON.stringify({ kind: 'worker_error', code, message: reason, operation }));
+      assert.equal(issue.title, 'Aucune proposition', `${operation} ${code}`);
+      assert.equal(issue.consequence, 'Le dessin est inchangé.');
+      assert.equal(issue.next, reason);
+    }
+  }
+  // An internal failure keeps the cautious message: its outcome is not known.
+  const internal = operationIssue(
+    JSON.stringify({ kind: 'worker_error', code: 'internal', message: 'x', operation: 'search_reinforcements' }),
+  );
+  assert.notEqual(internal.title, 'Aucune proposition');
+  // A mutation refused without a code is not described as harmless.
+  const mutation = operationIssue(
+    JSON.stringify({ kind: 'worker_error', code: null, message: 'x', operation: 'calculate' }),
+  );
+  assert.notEqual(mutation.title, 'Aucune proposition');
+});

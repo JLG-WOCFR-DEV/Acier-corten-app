@@ -1,6 +1,6 @@
 # Recette de la première démonstration (2.4) — 16 décembre 2026
 
-Première passe du parcours bambou dans l'application de bureau construite, binaire de débogage Tauri (WebKitGTK) avec le moteur Python du dépôt. Base : commit `b0ccd39` ; D4, D5, D6 et D10 corrigés ensuite le même jour. Les corrections ci-dessous ont été reconstruites et revues dans le binaire final (SHA-256 `b48308bbd9b5d96f…`, reçu `desktop/src-tauri/target/debug/acier-corten-desktop.build.json`). Les seuils affichés sont les valeurs provisoires par défaut, sauf mention d'une règle saisie pour la recette ; aucune n'est confirmée par Oxymax.
+Première passe du parcours bambou dans l'application de bureau construite, binaire de débogage Tauri (WebKitGTK) avec le moteur Python du dépôt. Base : commit `b0ccd39` ; D4, D5, D6 et D10 corrigés ensuite le même jour (`fe87f22`), puis deuxième passe sur les étapes restantes à partir de `fe87f22`. Les corrections ci-dessous ont été reconstruites et revues dans le binaire final (SHA-256 `b48308bbd9b5d96f…`, reçu `desktop/src-tauri/target/debug/acier-corten-desktop.build.json`). Les seuils affichés sont les valeurs provisoires par défaut, sauf mention d'une règle saisie pour la recette ; aucune n'est confirmée par Oxymax.
 
 ## Méthode
 
@@ -8,6 +8,7 @@ Première passe du parcours bambou dans l'application de bureau construite, bina
 - Pointeur virtuel Wayland (`zwlr_virtual_pointer_v1`) et clavier virtuel (`wtype`) : vrais clics et vraies frappes, pas d'événements simulés dans la page. Le texte d'un champ est saisi au clavier après un `focus()` posé par script, le pointeur virtuel ne donnant pas le focus aux champs de texte dans ce montage.
 - Lecture de l'état par l'inspecteur WebKit (`Runtime.evaluate`) : textes, tailles calculées, hauteur du document.
 - Profil utilisateur isolé (`HOME` temporaire) : projet, profil atelier et archive créés pour la recette, puis supprimés.
+- Deuxième passe : la zone protégée est tracée au pointeur sur l'aperçu, puis ajustée au clavier dans ses champs ; la géométrie des révisions est relue depuis le projet (WKT et SVG écrits par l'application).
 
 ## Parcours exécuté
 
@@ -24,6 +25,18 @@ Première passe du parcours bambou dans l'application de bureau construite, bina
 | Clavier | Palette Ctrl+K et saisie, Alt+1/2/3 entre les onglets, Échap ferme les dialogues, anneau de focus visible, listes déroulantes changées par Bas | — |
 | Lecture sans couleur | Les verdicts portent une icône (✓, ◐) et un texte en plus de la couleur ; les mesures sont écrites en chiffres et en unités | [09](09-constat-corrigeable-11px.jpg) |
 
+## Deuxième passe : brief, feuilles, pied, cas sans solution
+
+| Étape | Résultat | Preuve |
+|---|---|---|
+| Brief contradictoire | « Décrire une idée », cible par défaut de 30 % de métal ± 5 points : « Cible d’occultation en conflit avec le repère d’ajour … ouvert à au moins 65,0 %, au-delà du repère d’ajour provisoire (50 %, à confirmer par l’atelier) ». Le message disparaît à 55 % et revient à 30 % | [12](12-brief-contradictoire.jpg) |
+| Protéger les feuilles et corriger le pied | Raccord du pied de la tige x ≈ 305–339 mm (l'une des deux tiges centrales) sur la traverse basse, zone 295 × 1 668, 55 × 27 mm ; feuille voisine protégée (340 × 1 585, 100 × 62 mm), tracée sur l'aperçu. Trois congés (R 3 ; 4,5 ; 6 mm) proposés, feuilles intactes ; R 4,5 mm appliqué après correction de D12 : nouvelle révision, 106,9 mm² ajoutés, aucun retrait | [13](13-raccord-feuilles-protegees.jpg) |
+| Vérifier la géométrie | Entre les deux révisions : 106,91 mm² changés, 0 mm² dans la feuille protégée, 0 mm² hors de la zone du raccord ; même résultat sur les SVG écrits par l'application et relus par le moteur | — |
+| Comparer les alertes | Le détail de la proposition compare les constats avant et après (« Panneau très ajouré · 1 → 1 ») ; chaque variante indique les constats résolus ou nouveaux s'il y en a | [13](13-raccord-feuilles-protegees.jpg) |
+| Cas sans solution (raccord) | Sur le pied voisin (x ≈ 555–589 mm), une zone protégée qui couvre le raccord fait écarter les trois congés avec leur motif ; aperçu seul refusé avec « Aucune proposition · Le dessin est inchangé ». Empreinte de `project.json` identique avant et après, aucun bouton d'application. Sans la protection, le même pied reçoit trois propositions | [14](14-raccord-couvert-refus.jpg), [15](15-cas-sans-solution.jpg) |
+| Cas sans solution (recherche de renforts) | Cas par défaut confirmé, environ 4 minutes : « Aucun renfort candidat ne réduit la flèche d’au moins 2 % … et aucun constat de découpe n’est corrigeable », affiché comme « Aucune proposition · Le dessin est inchangé » après correction de D15. Projet inchangé | [16](16-recherche-sans-solution.jpg) |
+| Rouvrir le dossier | L'onglet Dossier reprend la nouvelle révision ; la fiche demande de préparer la transmission pour elle | [17](17-dossier-apres-raccord.jpg) |
+
 ## Défauts
 
 | | Défaut | État |
@@ -38,6 +51,13 @@ Première passe du parcours bambou dans l'application de bureau construite, bina
 | D7 | Un refus de correction en un clic affichait le message générique « Opération interrompue… rouvrez le projet » | Corrigé (code `finding_repair` et consigne « Aucune correction automatique · Le dessin est inchangé »), couvert par les tests ; pas revu à l'écran, aucun refus n'étant atteignable depuis ce projet après D8 |
 | D8 | Le bouton « Corriger ce constat » était proposé sur « Disponibilité de tôle à confirmer », qu'aucun changement de dessin ne lève ; le moteur cherchait quand même | Corrigé des deux côtés (liste des constats corrigeables, refus immédiat du moteur sans toucher au projet), revu |
 | D9 | Le titre d'un constat mesurait 8 px | Corrigé : 11 px, revu |
+| D11 | Le brief contradictoire demande d’« arbitrer explicitement cet écart », mais aucune commande ne permet d’enregistrer cet arbitrage | Listé (décision produit : où et par qui l'arbitrage est consigné) |
+| D12 | Une proposition de raccord, de retouche IA ou de recherche de renforts ne pouvait jamais être appliquée : « Appliquer et réanalyser » restait grisé, car ces outils ont leur propre volet et aucun geste ne décrit leur proposition. Vrai depuis septembre | Corrigé (`correctionGesture.ts`), revu pour le raccord : la variante s'applique |
+| D13 | Comparaison des congés : « Original : 20 000 g · coupe 31 m » pour 16,56 kg et 30,5 m (chiffres significatifs tronqués), « +110 mm² » pour 106,9 mm², « Congé R 4.5 mm » avec un point | Corrigé ; revu à l'écran : « 16,56 kg · coupe 30,5 m », « R 4,5 mm ». L'arrondi des surfaces ajoutées n'a pas été revu à l'écran |
+| D14 | Un raccord couvert par une zone protégée, ou déjà arrondi, était écarté avec « La proposition ne change pas le motif », sans la cause | Corrigé : le moteur dit que les zones protégées couvrent le raccord, ou qu'il n'y a aucun angle à arrondir ; revu |
+| D15 | Un refus de la recherche de renforts ou d'un raccord s'affichait « Opération interrompue … La réussite de l’action n’est pas confirmée … rouvrez le projet », alors qu'une proposition n'écrit rien | Corrigé : « Aucune proposition · Le dessin est inchangé » et le motif du moteur ; revu pour les deux |
+| D16 | Le refus de la recherche écrit « 0.0910 mm » avec un point | Corrigé dans le texte du moteur ; recherche non relancée (4 minutes) |
+| — | Les zones protégées tracées pour le raccord ne suivent pas quand on passe à la recherche de renforts : il faut les retracer | Listé |
 | — | La ligne d'état du vis-à-vis touche les boutons de préréglage | Listé |
 | — | Alt+3 ne change pas d'onglet quand une liste déroulante a le focus | Listé |
 
@@ -45,12 +65,9 @@ Effets attendus, pas des défauts : reporter les règles passe le profil au sch�
 
 ## Pas encore exécuté
 
-Ces étapes de la première démonstration restent à recetter dans l'application installée :
-
-- détecter un brief contradictoire ;
-- protéger les feuilles (zones protégées) ;
-- renforcer le raccord du pied central et la recherche de renforcement ;
-- comparer les alertes de deux révisions ;
-- rejouer un cas sans solution et vérifier qu'aucune correction silencieuse n'est appliquée (couvert seulement par les tests du moteur, voir D7) ;
+- une recherche de renforts qui aboutit (cas mécanique déclaré, pas le cas par défaut) et l'application de son résultat, rendue possible par D12 ;
+- la réinsertion d'une retouche IA ;
+- la comparaison de deux projets (« Comparer deux projets ») ;
+- le refus d'une correction en un clic à l'écran (D7) ;
 - le parcours complet à 200 % sur un écran 1080 : seuls l'établi, la Découpe et la fiche ont été revus après D4 ;
 - un paquet installé (`.deb`, AppImage) : la recette a utilisé le binaire de débogage.

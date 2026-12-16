@@ -40,8 +40,10 @@ import { fileURLToPath } from 'node:url';
 // 12 November: the placement dialog estimates close cuts while the motif is placed (motifGaps: applying the
 // worker's gap table to a framing, the wording, the table session). The 5.3 KiB are in the lazy ImportFramingDialog
 // chunk (10.5 → 15.7 KiB); main is unchanged. The total reaches 1 872.0 KiB, budget 1 870 → 1 875.
+// 16 December, recette 2.4: proposals of the junction, AI retouch and search panels become applicable, and a refused
+// proposal or finding repair says why instead of a generic interruption. main reaches 530.3 KiB, budget 530 → 532.
 const budgets = [
-  ['main', 530],
+  ['main', 532],
   ['three', 615],
   ['metalRendering', 23],
   ['vendor', 500],

@@ -670,9 +670,11 @@ def search(
             if result is not None:
                 current_field = _field(result)
         if not steps:
+            # Read in French: decimal comma (recette 2.4).
+            gain_text = f"{min_gain * 100:g}".replace(".", ",")
+            start_text = f"{base['max_displacement_mm']:.4f}".replace(".", ",")
             raise InputError(
-                f"Aucun renfort candidat ne réduit la flèche d’au moins {min_gain * 100:g} % "
-                f"({base['max_displacement_mm']:.4f} mm au départ)"
+                f"Aucun renfort candidat ne réduit la flèche d’au moins {gain_text} % ({start_text} mm au départ)"
                 + (" et aucun constat de découpe n’est corrigeable." if repair else ".")
             )
         verification = []

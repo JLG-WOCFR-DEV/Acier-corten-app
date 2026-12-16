@@ -175,6 +175,18 @@ def transform_panel(geometry, settings, operation, parameters, *, reserved_zones
             raise InputError('Le renfort dépasse la zone autorisée.')
         if preserved is not None and changed.symmetric_difference(geometry).intersection(preserved).area > 1e-6:
             raise InputError('Le renfort modifierait une zone de dessin protégée.')
+        if changed.symmetric_difference(geometry).area <= 1e-8:
+            # Say why nothing changes instead of the generic refusal (recette 2.4).
+            unprotected = joined.union(rounded.intersection(zone_box)).intersection(bounds)
+            if preserved is not None and unprotected.symmetric_difference(geometry).area > 1e-8:
+                raise InputError(
+                    'Les zones protégées couvrent tout le raccord : aucun congé n’est possible sans toucher '
+                    'un contour figé. L’original est conservé.'
+                )
+            raise InputError(
+                'Aucun angle rentrant à arrondir dans la zone avec ce rayon : '
+                'le raccord est déjà arrondi ou la zone ne le contient pas. L’original est conservé.'
+            )
     elif operation=='reinforcement_set':
         from .reinforcement_search import apply_steps, check_change, validate_steps
         if not isinstance(parameters, dict) or set(parameters) - {'steps', 'preserved_zones'}:
@@ -376,7 +388,7 @@ def propose_junction_variants(
                 **({'preserved_zones': preserved_zones} if preserved_zones else {}),
                 **({'reject_if_aggravated': True} if reject_if_aggravated else {}),
             }
-            label = f'Congé R {radius:g} mm' + (' + fond relevé' if fill_mm is not None else '')
+            label = f"Congé R {f'{radius:g}'.replace('.', ',')} mm" + (' + fond relevé' if fill_mm is not None else '')
             try:
                 prop = _propose(root, panel, 'reinforce_junction', params)
                 variants.append(

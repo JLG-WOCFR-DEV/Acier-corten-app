@@ -82,3 +82,19 @@ test('a one-click finding repair stays applicable whatever tool is selected, on 
   const search = { panel: 1, operation: 'reinforcement_set', parameters: { steps: [] } };
   assert.equal(proposalMatches(search, 1, 'bridge', points, 0.1), false);
 });
+
+test('a junction, an AI retouch or a reinforcement search previewed in its panel can be applied, on its tool only', () => {
+  const points = { x: 70, y: 80, x2: 20, y2: 80, width: 8, radius: 30, amount: 3 };
+  const junction = { panel: 1, operation: 'reinforce_junction', parameters: { zone_mm: [295, 1668, 55, 27] } };
+  const retouch = { panel: 1, operation: 'ai_retouch', parameters: {} };
+  const search = { panel: 1, operation: 'reinforcement_set', parameters: { steps: [] }, reinforcement_search: {} };
+  assert.equal(proposalMatches(junction, 1, 'reinforce_junction', points, 0.1), true);
+  assert.equal(proposalMatches(retouch, 1, 'ai_retouch', points, 0.1), true);
+  assert.equal(proposalMatches(search, 1, 'reinforcement_search', points, 0.1), true);
+  assert.equal(proposalMatches(junction, 2, 'reinforce_junction', points, 0.1), false);
+  assert.equal(proposalMatches(junction, 1, 'bridge', points, 0.1), false);
+  assert.equal(proposalMatches(junction, 1, 'ai_retouch', points, 0.1), false);
+  assert.equal(proposalMatches(search, 1, 'reinforce_junction', points, 0.1), false);
+  const plainSet = { panel: 1, operation: 'reinforcement_set', parameters: { steps: [] } };
+  assert.equal(proposalMatches(plainSet, 1, 'reinforcement_search', points, 0.1), false);
+});

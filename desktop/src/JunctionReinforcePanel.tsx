@@ -173,8 +173,9 @@ export default function JunctionReinforcePanel({
         <section className="junction-variants" aria-label="Comparaison des variantes de raccord">
           <h4>Original et variantes proposées</h4>
           <p className="helper">
-            Original : {number(comparison.original.metrics.mass_kg * 1000, 1)} g · coupe{' '}
-            {number(comparison.original.metrics.cut_length_mm / 1000, 2)} m · {comparison.original.findings.length}{' '}
+            {/* number() keeps significant digits: 4 for the mass (16,56 kg), 3 for the cut length (30,5 m). */}
+            Original : {number(comparison.original.metrics.mass_kg, 4)} kg · coupe{' '}
+            {number(comparison.original.metrics.cut_length_mm / 1000, 3)} m · {comparison.original.findings.length}{' '}
             constat(s).
           </p>
           <ul>
@@ -188,11 +189,11 @@ export default function JunctionReinforcePanel({
                   {item.status === 'proposed' && item.proposal ? (
                     <>
                       <p className="helper">
-                        +{number(item.proposal.added_metal_mm2, 2)} mm² ·{' '}
+                        +{number(item.proposal.added_metal_mm2, 4)} mm² ·{' '}
                         {summary ? `${summary.mass_delta_g >= 0 ? '+' : ''}${number(summary.mass_delta_g, 2)} g` : '—'}{' '}
                         · coupe{' '}
                         {summary
-                          ? `${summary.cut_length_delta_mm >= 0 ? '+' : ''}${number(summary.cut_length_delta_mm, 1)} mm`
+                          ? `${summary.cut_length_delta_mm >= 0 ? '+' : ''}${number(summary.cut_length_delta_mm, 3)} mm`
                           : '—'}
                       </p>
                       <p className="helper">

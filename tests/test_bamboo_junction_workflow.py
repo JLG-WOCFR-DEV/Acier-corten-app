@@ -56,6 +56,8 @@ def test_bamboo_central_junction_replayed_in_app_with_protected_leaves_and_rever
     assert len(comparison["variants"]) == 3
     by_radius = {row["fillet_radius_mm"]: row for row in comparison["variants"]}
     assert by_radius[4.5]["status"] == "proposed"
+    # The label is read in French: decimal comma (recette 2.4).
+    assert by_radius[4.5]["label"] == "Congé R 4,5 mm + fond relevé"
 
     proposal = by_radius[4.5]["proposal"]
     summary = proposal["junction_summary"]
@@ -171,3 +173,28 @@ def test_generic_junction_fillet_works_on_non_bamboo_trellis_motif(tmp_path):
     r3, r6 = result["variants"]
     assert r6["proposal"]["added_metal_mm2"] > r3["proposal"]["added_metal_mm2"] > 0
     assert r6["proposal"]["junction_summary"]["preserved_zones_intact"] is True
+
+
+def test_a_junction_covered_by_protection_or_already_rounded_is_refused_with_its_reason(tmp_path):
+    svg = tmp_path / "treillis.svg"
+    svg.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="200mm" viewBox="0 0 200 200">'
+        '<path fill="black" fill-rule="evenodd" d="M0 0H200V200H0Z M25 25H90V175H25Z M110 25H175V175H110Z"/>'
+        "</svg>"
+    )
+    project_dir = tmp_path / "treillis-proj"
+    projects.new_project(project_dir, svg, {"panel_width_mm": 200.0, "panel_height_mm": 200.0, "thickness_mm": 3.0})
+    projects.analyze_project(project_dir)
+    before = (project_dir / "project.json").read_bytes()
+    zone = [85.0, 165.0, 30.0, 15.0]
+    covered = corrections.propose_junction_variants(
+        project_dir, 1, zone_mm=zone, radii_mm=[3.0, 6.0], preserved_zones=[[80.0, 160.0, 40.0, 25.0]]
+    )
+    assert all(row["status"] == "rejected" for row in covered["variants"])
+    assert all("zones protégées couvrent tout le raccord" in row["error"] for row in covered["variants"])
+    # A zone with no inside corner says so rather than "ne change pas le motif".
+    empty = corrections.propose_junction_variants(project_dir, 1, zone_mm=[50.0, 5.0, 20.0, 10.0], radii_mm=[3.0])
+    assert empty["variants"][0]["status"] == "rejected"
+    assert "Aucun angle rentrant" in empty["variants"][0]["error"]
+    # Nothing was applied silently.
+    assert (project_dir / "project.json").read_bytes() == before

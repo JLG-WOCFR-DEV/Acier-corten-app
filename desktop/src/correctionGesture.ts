@@ -11,6 +11,11 @@ export function proposalMatches(
   if (!proposal || proposal.panel !== panel) return false;
   // A one-click finding repair carries its own steps: no gesture of the selected tool describes it.
   if (proposal.operation === 'reinforcement_set' && proposal.finding_repair) return true;
+  // Tools with their own panel: the proposal carries their parameters and the preview shows exactly what applies.
+  // Without these, a junction, an AI retouch or a reinforcement search could never be applied (recette 2.4).
+  if (operation === 'reinforce_junction' || operation === 'ai_retouch') return proposal.operation === operation;
+  if (operation === 'reinforcement_search')
+    return proposal.operation === 'reinforcement_set' && Boolean(proposal.reinforcement_search);
   if (proposal.operation !== operation) return false;
   const p = proposal.parameters;
   if (operation === 'bridge_group')

@@ -416,6 +416,12 @@ const guidance: Record<string, Guidance> = {
   },
   file_cleanup: { title: 'Nettoyage non confirmé', consequence: '', next: 'Vérifiez le téléchargement dans Détails.' },
 };
+const PROPOSAL_OPERATIONS = new Set([
+  'propose_correction',
+  'propose_junction_variants',
+  'search_reinforcements',
+  'reinsert_ai_retouch',
+]);
 export const KNOWN_ISSUE_CODES = [...Object.keys(guidance), 'schema', 'input', 'cancelled', 'finding_repair'];
 export function operationIssue(value: unknown): Issue {
   const { message, code, operation } = parseError(value);
@@ -439,6 +445,10 @@ export function operationIssue(value: unknown): Issue {
         ? message
         : 'Consultez Détails, puis corrigez le constat à la main.',
     });
+  if ((!code || code === 'input') && operation && PROPOSAL_OPERATIONS.has(operation))
+    // A refused proposal writes nothing (these operations are not journaled): the worker's sentence is the answer.
+    // Its code is absent in the worker envelope and `input` once the typed transport has supplied its default.
+    return wrap({ title: 'Aucune proposition', consequence: 'Le dessin est inchangé.', next: message });
   if (code && Object.hasOwn(guidance, code) && code !== 'native_shell') return wrap(guidance[code]);
   if (recoveryActions(message).length) return wrap(guidance.recovery);
   if (code === 'cancelled') {
