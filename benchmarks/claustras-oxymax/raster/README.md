@@ -38,7 +38,7 @@ Les seuils sont ceux du brief de l'application (pont 8 mm, ouverture 3 mm, bordu
 
 ## Recherche automatique de renforts · 16 décembre 2026
 
-L’application cherche des ponts, des congés et des épaississements locaux à partir du point le plus mobile. Elle crible les candidats avec CalculiX et vérifie la géométrie retenue sur des mailles de 3 et 2 mm. Sur le bambou, un seul pont vers le cadre fait passer la flèche de 0,404 à 0,173 mm, mieux que la nervure manuelle (0,279 mm). Sur 02-ramures, un pont placé à l’endroit du premier raccord manuel suffit à passer sous la limite comparative : 0,190 → 0,128 mm. En visant 0,0955 mm, la valeur de la variante manuelle, trois ponts atteignent 0,101 mm sans aggraver la découpe. [Méthode, résultats et limites](recherche-renforts-2026-12-16/README.md)
+L’application cherche des ponts, des congés et des épaississements locaux à partir du point le plus mobile. Elle crible les candidats avec CalculiX et vérifie la géométrie retenue sur des mailles de 3 et 2 mm. Sur le bambou, un seul pont vers le cadre fait passer la flèche de 0,404 à 0,173 mm, mieux que la nervure manuelle (0,279 mm). Sur 02-ramures, un pont placé à l’endroit du premier raccord manuel suffit à passer sous la limite comparative : 0,190 → 0,128 mm. Une seconde phase corrige ensuite les quatre avertissements de découpe du dessin : col étroit, érosion, densité de coupe et ajour. Le SVG final passe le contrôle sans constat, à 0,127 mm. En visant 0,0955 mm, la valeur de la variante manuelle, trois ponts et quatre corrections atteignent 0,101 mm, également sans constat. [Méthode, résultats et limites](recherche-renforts-2026-12-16/README.md)
 
 ## Réinsertion vectorielle des retouches IA · 15 décembre 2026
 

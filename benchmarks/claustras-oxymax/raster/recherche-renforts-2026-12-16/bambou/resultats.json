@@ -222,16 +222,16 @@
           "mesh_mm": 3.0,
           "max_displacement_mm": 0.4044074,
           "mass_kg": 2.11463157574149,
-          "run_sha256": "3f848ce998ef0a2cf7c4f253021fc78d123770aff06d8a889cc903c4d39a1bec",
-          "directory": "calculations/reinforcement-search-df44d7e2efae/verification-3-reference"
+          "run_sha256": "2a0a4cb1c1cf770941c93bd5d9e90d338f859a3036e8e40d38f6d9bfa64b7dbd",
+          "directory": "calculations/reinforcement-search-2b3a17009511/verification-3-reference"
         },
         "final_run": {
           "label": "verification-3-renforce",
           "mesh_mm": 3.0,
           "max_displacement_mm": 0.1733619,
           "mass_kg": 2.1299915582380637,
-          "run_sha256": "0c00f8ce3110a6b291b8b34e298d414a1e043f70ff02cff71b6e212747637509",
-          "directory": "calculations/reinforcement-search-df44d7e2efae/verification-3-renforce"
+          "run_sha256": "db9c7ab0b6150fd9c63c30e43aa3e306a4f11afb90bce15f59f8e8f439b71bf0",
+          "directory": "calculations/reinforcement-search-2b3a17009511/verification-3-renforce"
         }
       },
       {
@@ -252,27 +252,35 @@
           "mesh_mm": 2.0,
           "max_displacement_mm": 0.4046027,
           "mass_kg": 2.11463157574149,
-          "run_sha256": "ed4250e96d19e2d39cfdc1c340760b5649cd3c2d70e8c9aa88d4ac66c709cc6a",
-          "directory": "calculations/reinforcement-search-df44d7e2efae/verification-2-reference"
+          "run_sha256": "3b279b4ac72094c8e300eb52a056b457ba9e930fd03da8333ddb272cf3edaedb",
+          "directory": "calculations/reinforcement-search-2b3a17009511/verification-2-reference"
         },
         "final_run": {
           "label": "verification-2-renforce",
           "mesh_mm": 2.0,
           "max_displacement_mm": 0.1734243,
           "mass_kg": 2.1299915582380637,
-          "run_sha256": "7f16cc5e8f23dfe94b009ed5d9ad67f0eab9d7065b587abcc4391aa9e6670e89",
-          "directory": "calculations/reinforcement-search-df44d7e2efae/verification-2-renforce"
+          "run_sha256": "c7ff175399d118d43ea94d94590962ce25f81505e75a6881cb1234d8a2105873",
+          "directory": "calculations/reinforcement-search-2b3a17009511/verification-2-renforce"
         }
       }
     ],
     "meets_target": true,
     "stop_reason": "target_reached",
+    "repair": {
+      "allowed_mm": 0.2791,
+      "findings_source": [],
+      "findings_before": [],
+      "findings_after": [],
+      "rounds": [],
+      "stop_reason": "resolved"
+    },
     "added_area_mm2": 652.229,
     "added_mass_g": 15.36,
-    "elapsed_seconds": 252.0,
+    "elapsed_seconds": 289.7,
     "notice": "Recherche automatique sous le cas mécanique du projet (appuis idéaux, charges saisies). Flèches comparatives seulement : ni vent réel, ni fixations, ni voile de découpe. Règles Oxymax non confirmées.",
     "solver": "calculix",
-    "work_directory": "calculations/reinforcement-search-df44d7e2efae"
+    "work_directory": "calculations/reinforcement-search-2b3a17009511"
   },
   "ajout_mm2": 652.2285561177534,
   "retrait_mm2": 0.0,
@@ -302,6 +310,6 @@
     ]
   },
   "svg_sha256": "61ab29af96cd92102a01f804eb4b711f0f192bd866d7c8f81de888ff270ab728",
-  "dxf_sha256": "b0435676f4aaffedcfeb403bc9f39627e54ec205f9313b7bc10b8950b6494eeb",
-  "duree_s": 252.0
+  "dxf_sha256": "cf43cddfc41ffdebb53af43b0ecf152857650c1abba5895c82a3e0c1ebd52e08",
+  "duree_s": 289.7
 }

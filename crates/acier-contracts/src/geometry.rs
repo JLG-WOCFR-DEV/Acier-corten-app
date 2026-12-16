@@ -625,6 +625,8 @@ pub enum ReinforcementStep {
     Bridge { points: Vec<Point2>, width_mm: f64, fillet_radius_mm: f64 },
     Fillet { center: Point2, radius_mm: f64, fillet_radius_mm: f64 },
     Thicken { center: Point2, radius_mm: f64, amount_mm: f64 },
+    Offset { amount_mm: f64 },
+    Fill { point: Point2 },
 }
 
 impl Validate for ReinforcementStep {
@@ -653,6 +655,11 @@ impl Validate for ReinforcementStep {
                 check_positive("reinforcement_step.radius_mm", *radius_mm)?;
                 check_positive("reinforcement_step.amount_mm", *amount_mm)
             }
+            Self::Offset { amount_mm } => check_between("reinforcement_step.amount_mm", *amount_mm, 0.05, 3.0),
+            Self::Fill { point } => {
+                check_finite("reinforcement_step.point", point[0])?;
+                check_finite("reinforcement_step.point", point[1])
+            }
         }
     }
 }
@@ -666,8 +673,8 @@ pub struct ReinforcementSetParams {
 
 impl Validate for ReinforcementSetParams {
     fn validate(&self) -> Result<(), ContractError> {
-        if !(1..=12).contains(&self.steps.len()) {
-            return Err(ContractError::validation("reinforcement_set.steps", "1 to 12 steps"));
+        if !(1..=16).contains(&self.steps.len()) {
+            return Err(ContractError::validation("reinforcement_set.steps", "1 to 16 steps"));
         }
         for step in &self.steps {
             step.validate()?;

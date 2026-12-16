@@ -34,6 +34,7 @@ export default function ReinforcementSearchPanel({
   const [target, setTarget] = useState<number>(Number.NaN);
   const [rounds, setRounds] = useState(3);
   const [confirm, setConfirm] = useState(false);
+  const [repair, setRepair] = useState(true);
   const [budget, setBudget] = useState<number>(Number.NaN);
   const [proposal, setProposal] = useState<Data | null>(null);
 
@@ -46,6 +47,7 @@ export default function ReinforcementSearchPanel({
       ...(Number.isFinite(target) && target > 0 ? { target_mm: target } : {}),
       ...(Number.isFinite(budget) && budget > 0 ? { max_added_mass_g: budget } : {}),
       ...(confirm ? { confirm_mesh_mm: 2 } : {}),
+      repair_findings: repair,
     });
     if (response) {
       setProposal(response);
@@ -58,8 +60,9 @@ export default function ReinforcementSearchPanel({
     <div className="reinforcement-search-panel" data-reinforcement-search="auto">
       <p className="helper">
         Part du point le plus mobile sous le cas mécanique du projet. Chaque tour crible quelques ponts, congés et
-        épaississements locaux sur maille de 6 mm, garde le meilleur, puis la géométrie finale est recalculée sur maille
-        de 3 mm. Comptez plusieurs minutes ; rien n’est appliqué sans votre accord.
+        épaississements locaux sur maille de 6 mm et garde le meilleur. Les avertissements de découpe restants sont
+        ensuite corrigés un à un, sans dépasser la flèche visée. La géométrie finale est recalculée sur maille de 3 mm.
+        Comptez plusieurs minutes ; rien n’est appliqué sans votre accord.
       </p>
       <label className="field">
         <span>Flèche visée (facultatif)</span>
@@ -98,6 +101,10 @@ export default function ReinforcementSearchPanel({
         <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
         Confirmer aussi sur maille de 2 mm
       </label>
+      <label className="check">
+        <input type="checkbox" checked={repair} onChange={(e) => setRepair(e.target.checked)} />
+        Corriger aussi les avertissements de découpe (ajour, densité de coupe, cols étroits)
+      </label>
       <button type="button" className="full" disabled={!native || busy || !usable} onClick={() => void runSearch()}>
         Chercher des renforts
       </button>
@@ -114,6 +121,14 @@ export default function ReinforcementSearchPanel({
             {number(search.added_mass_g, 1)} g · arrêt : {STOP_REASONS[search.stop_reason] ?? search.stop_reason}
             {search.meets_target != null && (search.meets_target ? ' · cible tenue' : ' · cible non tenue')}
           </p>
+          {search.repair && (
+            <p className="helper">
+              Constats de découpe :{' '}
+              {search.repair.findings_before.length ? search.repair.findings_before.join(', ') : 'aucun'} →{' '}
+              {search.repair.findings_after.length ? search.repair.findings_after.join(', ') : 'aucun'} (flèche tenue
+              sous {number(search.repair.allowed_mm, 4)} mm)
+            </p>
+          )}
           <details>
             <summary>Candidats criblés</summary>
             {search.rounds.map((round: Data) => (
@@ -124,6 +139,19 @@ export default function ReinforcementSearchPanel({
                     {item.description} —{' '}
                     {item.max_displacement_mm != null
                       ? `${number(item.max_displacement_mm, 4)} mm`
+                      : (item.reason ?? item.status)}
+                  </li>
+                ))}
+              </ol>
+            ))}
+            {search.repair?.rounds.map((round: Data) => (
+              <ol key={`correction-${round.round}`} aria-label={`Correction ${round.round}`}>
+                {round.candidates.map((item: Data) => (
+                  <li key={item.label}>
+                    {item.label === round.accepted ? '✔ ' : ''}
+                    {item.description} —{' '}
+                    {item.label === round.accepted
+                      ? round.findings_after.join(', ') || 'aucun constat restant'
                       : (item.reason ?? item.status)}
                   </li>
                 ))}

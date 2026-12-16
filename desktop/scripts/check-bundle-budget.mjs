@@ -79,7 +79,10 @@ const defaultBudget = 120;
 // 14 December, P1 · 5 & Decision Sheet: lazy DecisionSheetPanel (2.6 KiB), lazy
 // AiRetouchPanel (5.0 KiB) and their Effect contracts bring the measured total to
 // 2 098.5 KiB. All per-chunk startup and renderer limits stay unchanged.
-const totalBudget = 2105;
+// 16 December: the lazy ReinforcementSearchPanel (4.5 KiB) and the reinforcement search contracts
+// (screened rounds, cutting repairs, offset and fill steps) bring the measured total to 2 105.5 KiB;
+// budget 2 105 → 2 110. All per-chunk startup and renderer limits stay unchanged.
+const totalBudget = 2110;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

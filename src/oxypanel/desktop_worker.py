@@ -654,6 +654,7 @@ def dispatch(request):
             preserved_zones=request.get("preserved_zones"),
             max_added_mass_g=request.get("max_added_mass_g"),
             solver=request.get("solver", "calculix"),
+            repair_findings=request.get("repair_findings", True),
             emit=lambda data: emit("progress", data),
         )
     if operation in ("propose_correction", "preview_correction", "propose_junction_variants", "apply_correction", "undo", "redo"):

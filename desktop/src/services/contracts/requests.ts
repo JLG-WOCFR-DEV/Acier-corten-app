@@ -585,6 +585,7 @@ export const RequestContracts = {
     preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
     max_added_mass_g: optional(nullable(positive)),
     solver: optional(solver),
+    repair_findings: optional(Schema.Boolean),
   }),
   apply_correction: request('apply_correction', { ...path, proposal: text }),
   undo: request('undo', path),

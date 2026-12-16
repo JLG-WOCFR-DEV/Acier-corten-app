@@ -186,9 +186,14 @@ export const ReinforcementStep = Schema.Union([
     fillet_radius_mm: positive.check(Schema.isBetween({ minimum: 0.5, maximum: 25 })),
   }),
   Schema.Struct({ kind: Schema.Literal('thicken'), center: point, radius_mm: positive, amount_mm: positive }),
+  Schema.Struct({
+    kind: Schema.Literal('offset'),
+    amount_mm: positive.check(Schema.isLessThanOrEqualTo(3)),
+  }),
+  Schema.Struct({ kind: Schema.Literal('fill'), point }),
 ]);
 export const ReinforcementSet = Schema.Struct({
-  steps: Schema.Array(ReinforcementStep).check(Schema.isMinLength(1), Schema.isMaxLength(12)),
+  steps: Schema.Array(ReinforcementStep).check(Schema.isMinLength(1), Schema.isMaxLength(16)),
   preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
 });
 const ReinforcementRun = record({
@@ -199,6 +204,24 @@ const ReinforcementRun = record({
   run_sha256: sha256,
   directory: nullable(text),
 });
+const codes = Schema.Array(text);
+// Stiffness rounds and cutting repairs share one candidate shape; only repairs report findings.
+const ReinforcementRound = record({
+  round: integer,
+  candidates: Schema.Array(
+    record({
+      label: text,
+      description: text,
+      step: ReinforcementStep,
+      status: Schema.Literals(['screened', 'checked', 'rejected', 'failed']),
+      reason: nullable(Schema.String),
+      findings_after: optional(nullable(codes)),
+      max_displacement_mm: nullable(nonnegative),
+      added_area_mm2: nullable(finite),
+    }),
+  ),
+  accepted: nullable(text),
+});
 export const ReinforcementSearchReport = record({
   schema_version: Schema.Literal(1),
   solver: Schema.Literals(['aster', 'calculix']),
@@ -208,24 +231,7 @@ export const ReinforcementSearchReport = record({
   baseline_screen_mm: nonnegative,
   baseline_peak_svg_mm: point,
   final_screen_mm: nonnegative,
-  rounds: Schema.Array(
-    record({
-      round: integer,
-      start_mm: nonnegative,
-      candidates: Schema.Array(
-        record({
-          label: text,
-          description: text,
-          step: ReinforcementStep,
-          status: Schema.Literals(['screened', 'rejected', 'failed']),
-          reason: nullable(Schema.String),
-          max_displacement_mm: nullable(nonnegative),
-          added_area_mm2: nullable(finite),
-        }),
-      ),
-      accepted: nullable(text),
-    }),
-  ),
+  rounds: Schema.Array(ReinforcementRound),
   verification: Schema.Array(
     record({
       mesh_mm: positive,
@@ -240,6 +246,15 @@ export const ReinforcementSearchReport = record({
   ),
   meets_target: nullable(Schema.Boolean),
   stop_reason: Schema.Literals(['target_reached', 'no_gain', 'no_candidate', 'max_rounds']),
+  repair: optional(
+    record({
+      allowed_mm: positive,
+      findings_before: codes,
+      findings_after: codes,
+      rounds: Schema.Array(ReinforcementRound),
+      stop_reason: Schema.Literals(['resolved', 'no_improvement', 'max_rounds']),
+    }),
+  ),
   added_area_mm2: nonnegative,
   added_mass_g: nonnegative,
   elapsed_seconds: nonnegative,

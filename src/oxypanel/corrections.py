@@ -176,7 +176,8 @@ def transform_panel(geometry, settings, operation, parameters, *, reserved_zones
         _, preserved = _preserved_rects(parameters.get('preserved_zones'), settings)
         check_zone_conflicts(geometry, preserved, reserved_zones)
         changed = apply_steps(geometry, steps, settings)
-        reason = check_change(geometry, changed, settings, preserved)
+        fills = sum(1 for step in steps if step['kind'] == 'fill')
+        reason = check_change(geometry, changed, settings, preserved, allowed_fills=fills)
         if reason:
             raise InputError(reason)
     else:raise InputError('Correction non prise en charge')

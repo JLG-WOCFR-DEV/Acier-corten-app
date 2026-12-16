@@ -3,8 +3,11 @@
 Candidates come from the current displacement field: bridges from the most mobile
 metal to a stiffer edge of the same opening, local fillets, and local thickening.
 Each round screens a few candidates with the mechanical solver on a coarse mesh and
-keeps the best one. The final geometry is then checked on finer meshes. The result is
-an ordinary correction proposal (``reinforcement_set``); nothing is applied here.
+keeps the best one. A second phase then targets the remaining cutting warnings
+(thin necks, dense cuts, open area): repairs are ranked by the cutting analysis and
+kept only if the deflection stays within bounds. The final geometry is checked on
+finer meshes. The result is an ordinary correction proposal (``reinforcement_set``);
+nothing is applied here.
 """
 
 import math
@@ -20,6 +23,7 @@ from pathlib import Path
 
 import numpy as np
 import shapely
+import shapely.ops
 from scipy.spatial import cKDTree
 from shapely import wkt
 from shapely.geometry import LineString, Point, box
@@ -29,8 +33,10 @@ from .geometry import polygons
 from .mechanical_case import file_digest, number, read_json, strict, write_json
 from .model import InputError, Settings
 
-STEP_KINDS = ("bridge", "fillet", "thicken")
-MAX_STEPS = 12
+STEP_KINDS = ("bridge", "fillet", "thicken", "offset", "fill")
+MAX_STEPS = 16
+MAX_FILL_FRACTION = 0.005
+IGNORED_FINDINGS = {"BRIEF_SETTINGS_CHANGED"}
 REMOVED_TOLERANCE_MM2 = 0.01
 PROVISIONAL_NOTICE = (
     "Recherche automatique sous le cas mécanique du projet (appuis idéaux, charges saisies). "
@@ -51,6 +57,7 @@ def validate_steps(steps, settings):
     if not isinstance(steps, list) or not 1 <= len(steps) <= MAX_STEPS:
         raise InputError(f"Un ensemble de renforts contient de 1 à {MAX_STEPS} étapes.")
     side = min(settings.panel_width_mm, settings.panel_height_mm)
+    diagonal = math.hypot(settings.panel_width_mm, settings.panel_height_mm) / 2
     normalised = []
     for step in steps:
         if not isinstance(step, dict):
@@ -80,7 +87,8 @@ def validate_steps(steps, settings):
                 {
                     "kind": kind,
                     "center": _position(step["center"], settings),
-                    "radius_mm": number(step["radius_mm"], "rayon de zone", 1.0, side / 4),
+                    # Up to the whole panel: a global fillet rounds every re-entrant corner.
+                    "radius_mm": number(step["radius_mm"], "rayon de zone", 1.0, diagonal),
                     "fillet_radius_mm": number(step["fillet_radius_mm"], "rayon de congé", 0.5, 25.0),
                 }
             )
@@ -96,6 +104,14 @@ def validate_steps(steps, settings):
                     "amount_mm": number(step["amount_mm"], "épaississement", 0.1, min(radius / 2, 10.0)),
                 }
             )
+        elif kind == "offset":
+            if set(step) != {"kind", "amount_mm"}:
+                raise InputError("Décalage du contour : champs inconnus ou manquants.")
+            normalised.append({"kind": kind, "amount_mm": number(step["amount_mm"], "décalage du contour", 0.05, 3.0)})
+        elif kind == "fill":
+            if set(step) != {"kind", "point"}:
+                raise InputError("Comblement d’ouverture : champs inconnus ou manquants.")
+            normalised.append({"kind": kind, "point": _position(step["point"], settings)})
         else:
             raise InputError("Type d’étape de renfort inconnu.")
     return normalised
@@ -109,6 +125,18 @@ def _position(value, settings):
 
 def _apply_step(shape, step, bounds):
     kind = step["kind"]
+    if kind == "offset":
+        # Outward offset of every contour; simplified less than the offset, so it still covers the metal.
+        amount = step["amount_mm"]
+        return shape.union(shape.buffer(amount, quad_segs=8).simplify(min(0.02, amount / 4)).intersection(bounds))
+    if kind == "fill":
+        point = Point(step["point"])
+        found = [v for v in polygons(bounds.difference(shape)) if v.covers(point)]
+        if len(found) != 1:
+            raise InputError("Le point de comblement doit être dans une seule ouverture.")
+        if found[0].area > MAX_FILL_FRACTION * bounds.area:
+            raise InputError(f"Comblement limité aux ouvertures de moins de {MAX_FILL_FRACTION * 100:g} % du panneau.")
+        return shape.union(found[0])
     if kind == "bridge":
         link = LineString(step["points"]).buffer(step["width_mm"] / 2, quad_segs=8).intersection(bounds)
         joined = shape.union(link)
@@ -147,7 +175,7 @@ def _min_void_area(settings):
     return max(settings.ligament_alert_mm**2, 25.0)
 
 
-def check_change(original, changed, settings, preserved=None):
+def check_change(original, changed, settings, preserved=None, *, allowed_fills=0):
     """Return a refusal reason, or None when the reinforcement is acceptable."""
     if changed.is_empty or not changed.is_valid:
         return "Géométrie renforcée invalide."
@@ -168,7 +196,7 @@ def check_change(original, changed, settings, preserved=None):
     lost = sum(1 for v in before if not small(v)) - sum(1 for v in after if not small(v))
     if sum(1 for v in after if small(v)) > sum(1 for v in before if small(v)):
         return "Le renfort laisserait un évidement trop petit pour la découpe."
-    if lost > 0:
+    if lost > allowed_fills:
         return "Le renfort comblerait un évidement du dessin."
     return None
 
@@ -298,10 +326,144 @@ def describe(step):
     if step["kind"] == "bridge":
         (x1, y1), (x2, y2) = step["points"][0], step["points"][-1]
         return f"Pont {step['width_mm']:g} mm ({x1:.0f}, {y1:.0f}) → ({x2:.0f}, {y2:.0f})"
+    if step["kind"] == "offset":
+        return f"Décalage du contour de {step['amount_mm']:g} mm"
+    if step["kind"] == "fill":
+        x, y = step["point"]
+        return f"Comblement de l’ouverture en ({x:.0f}, {y:.0f})"
     x, y = step["center"]
     if step["kind"] == "fillet":
         return f"Congés R {step['fillet_radius_mm']:g} mm autour de ({x:.0f}, {y:.0f})"
     return f"Épaississement {step['amount_mm']:g} mm autour de ({x:.0f}, {y:.0f})"
+
+
+# ------------------------------------------------------------------- repairs
+
+
+def _findings(analysis):
+    return [
+        f for f in analysis["findings"] if f["code"] not in IGNORED_FINDINGS and f["severity"] in ("error", "warning")
+    ]
+
+
+def badness(analysis):
+    """Lexicographic cutting score: errors, warnings, then how far measured values exceed their thresholds."""
+    findings = _findings(analysis)
+    errors = sum(1 for f in findings if f["severity"] == "error")
+    excess = 0.0
+    for f in findings:
+        evidence = f.get("evidence") or {}
+        if f["code"] == "CUT_DENSITY" and evidence.get("threshold_m_per_m2"):
+            excess += max(0.0, evidence["cut_density_m_per_m2"] / evidence["threshold_m_per_m2"] - 1)
+        elif f["code"] == "OPEN_AREA" and evidence.get("threshold_percent"):
+            excess += max(0.0, evidence["open_area_percent"] / evidence["threshold_percent"] - 1)
+        elif "measured_width_mm" in evidence and evidence.get("threshold_mm"):
+            excess += max(0.0, 1 - evidence["measured_width_mm"] / evidence["threshold_mm"])
+    return (errors, len(findings) - errors, round(excess, 6))
+
+
+def finding_codes(analysis):
+    return sorted(f["code"] for f in _findings(analysis))
+
+
+def _necks(shape, radius, limit=3):
+    """Midpoints between metal cores that an erosion of ``radius`` separates."""
+    cores = sorted(polygons(shape.buffer(-radius, quad_segs=8)), key=lambda c: -c.area)
+    necks = []
+    for core in cores[1 : limit + 1]:
+        others = shapely.union_all([c for c in cores if c is not core])
+        a, b = shapely.ops.nearest_points(core, others)
+        necks.append(([(a.x + b.x) / 2, (a.y + b.y) / 2], a.distance(b)))
+    return necks
+
+
+def _round_point(point):
+    return [round(float(point[0]), 3), round(float(point[1]), 3)]
+
+
+def repair_candidates(shape, analysis, settings, *, limit=24):
+    """Serialisable repairs aimed at the reported cutting findings, most specific first."""
+    bridge = settings.ligament_alert_mm
+    hole = settings.hole_alert_mm
+    panel = settings.panel_width_mm * settings.panel_height_mm
+    found = []
+    for f in _findings(analysis):
+        code, evidence, position = f["code"], f.get("evidence") or {}, f.get("position_mm")
+        center = _round_point(position) if position is not None else None
+        if code == "OPEN_AREA" and evidence.get("threshold_percent"):
+            missing = panel * (evidence["open_area_percent"] - evidence["threshold_percent"]) / 100
+            inner = max(1.0, sum(r.length for p in polygons(shape) for r in p.interiors))
+            for factor in (1.05, 1.3):
+                amount = min(bridge / 4, max(0.05, missing * factor / inner + 0.02))
+                found.append({"kind": "offset", "amount_mm": round(amount, 3)})
+            whole = math.hypot(settings.panel_width_mm, settings.panel_height_mm) / 2
+            middle = [settings.panel_width_mm / 2, settings.panel_height_mm / 2]
+            for fillet in (hole, 1.6 * hole, 2.4 * hole):
+                found.append(
+                    {
+                        "kind": "fillet",
+                        "center": middle,
+                        "radius_mm": math.floor(whole * 1000) / 1000,
+                        "fillet_radius_mm": round(fillet, 3),
+                    }
+                )
+        elif code == "CUT_DENSITY" and center is not None:
+            half = (evidence.get("window_mm") or 150.0) / 2
+            window = box(center[0] - half, center[1] - half, center[0] + half, center[1] + half)
+            # Rounding re-entrant corners shortens the cut; small radii and the window core keep cuts apart.
+            for zone in (min(half, 100.0), min(half, 100.0) / 2):
+                for fillet in (0.6 * hole, hole, 1.6 * hole):
+                    found.append(
+                        {
+                            "kind": "fillet",
+                            "center": center,
+                            "radius_mm": round(zone, 3),
+                            "fillet_radius_mm": round(max(0.5, fillet), 3),
+                        }
+                    )
+            # Small openings that carry the most cut length inside the window per mm² of opening lost.
+            holes = [
+                v
+                for v in _voids(shape, settings)
+                if v.area <= MAX_FILL_FRACTION * panel and window.contains(v.representative_point())
+            ]
+            ranked = sorted(holes, key=lambda v: -v.boundary.intersection(window).length / v.area)
+            for void in ranked[:2]:
+                found.append({"kind": "fill", "point": _round_point(void.representative_point().coords[0])})
+        elif code == "EROSION_DISCONNECTION":
+            radius = evidence.get("radius_mm") or bridge / 2
+            for point, gap in _necks(shape, radius):
+                for amount in (0.5, 1.0):
+                    found.append(
+                        {
+                            "kind": "thicken",
+                            "center": _round_point(point),
+                            "radius_mm": round(max(10.0, gap / 2 + 2 * radius), 3),
+                            "amount_mm": amount,
+                        }
+                    )
+        elif center is not None and "measured_width_mm" in evidence and evidence.get("threshold_mm"):
+            shortfall = max(0.0, evidence["threshold_mm"] - evidence["measured_width_mm"])
+            for amount in (shortfall / 2 + 0.2, shortfall + 0.4):
+                found.append(
+                    {
+                        "kind": "thicken",
+                        "center": center,
+                        "radius_mm": 12.0,
+                        "amount_mm": round(max(0.1, min(amount, 5.0)), 3),
+                    }
+                )
+        elif center is not None:
+            # Tips, necks and small cutouts: round the opening; widen close cuts.
+            found.append({"kind": "fillet", "center": center, "radius_mm": 15.0, "fillet_radius_mm": round(hole, 3)})
+            found.append({"kind": "thicken", "center": center, "radius_mm": 12.0, "amount_mm": 0.5})
+            if code == "SMALL_CUTOUT":
+                found.append({"kind": "fill", "point": center})
+    unique = []
+    for step in found:
+        if step not in unique:
+            unique.append(step)
+    return unique[:limit]
 
 
 # ------------------------------------------------------------------------ search
@@ -344,6 +506,8 @@ def search(
     max_added_mass_g=None,
     min_gain=0.02,
     parallel=3,
+    repair=True,
+    max_repair_rounds=6,
     progress=lambda message: None,
 ):
     """Greedy screened search. ``solve(geometry, mesh_mm, label)`` returns
@@ -434,10 +598,33 @@ def search(
         else:
             if target_mm is not None and current_field["peak"] <= target_mm:
                 stop = "target_reached"
+        repair_report = None
+        if repair:
+            stiff_peak = current_field["peak"]
+            allowed = stiff_peak * (1 + min_gain) if target_mm is None else max(target_mm, stiff_peak * (1 + min_gain))
+            context = {
+                "original": original,
+                "settings": settings,
+                "solve": solve,
+                "analyze": analyze,
+                "preserved": preserved,
+                "budget_g": max_added_mass_g,
+                "kg_per_mm2": kg_per_mm2,
+                "screen_mesh_mm": screen_mesh_mm,
+                "pool": pool,
+                "parallel": parallel,
+                "progress": progress,
+            }
+            repair_report, geometry, steps, result = _repair(
+                context, geometry, steps, allowed, max_repair_rounds, base_analysis
+            )
+            if result is not None:
+                current_field = _field(result)
         if not steps:
             raise InputError(
                 f"Aucun renfort candidat ne réduit la flèche d’au moins {min_gain * 100:g} % "
-                f"({base['max_displacement_mm']:.4f} mm au départ)."
+                f"({base['max_displacement_mm']:.4f} mm au départ)"
+                + (" et aucun constat de découpe n’est corrigeable." if repair else ".")
             )
         verification = []
         for mesh in verify_meshes_mm:
@@ -478,12 +665,129 @@ def search(
             "verification": verification,
             "meets_target": None if target_mm is None or finest is None else finest["final_mm"] <= target_mm,
             "stop_reason": stop,
+            **({"repair": repair_report} if repair_report is not None else {}),
             "added_area_mm2": round(added, 3),
             "added_mass_g": round(added * kg_per_mm2 * 1000, 3),
             "elapsed_seconds": round(time.perf_counter() - started, 1),
             "notice": PROVISIONAL_NOTICE,
         },
     }
+
+
+def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
+    """Greedy repair of cutting findings. Each round ranks repairs by the cutting analysis
+    alone, then screens the best ones and keeps the first whose deflection stays allowed."""
+    original, settings, analyze = context["original"], context["settings"], context["analyze"]
+    progress, solve, mesh = context["progress"], context["solve"], context["screen_mesh_mm"]
+    analysis = analyze(geometry)
+    start_codes, score = finding_codes(analysis), badness(analysis)
+    rounds, stop, result = [], "max_rounds", None
+    for index in range(1, max_rounds + 1):
+        if score[:2] == (0, 0):
+            stop = "resolved"
+            break
+        if len(steps) >= MAX_STEPS:
+            break
+        before_codes = finding_codes(analysis)
+        progress(f"Correction {index} : {', '.join(before_codes)}")
+        records, ranked = [], []
+        for n, step in enumerate(repair_candidates(geometry, analysis, settings), 1):
+            label = f"correction-{index}-candidat-{n}"
+            entry = {
+                "label": label,
+                "description": describe(step),
+                "step": step,
+                "status": "rejected",
+                "reason": None,
+                "findings_after": None,
+                "max_displacement_mm": None,
+                "added_area_mm2": None,
+            }
+            records.append(entry)
+            try:
+                changed = apply_steps(original, validate_steps(steps + [step], settings), settings)
+            except (InputError, ValueError, shapely.errors.GEOSException) as exc:
+                entry["reason"] = f"Géométrie impossible : {exc}"
+                continue
+            entry["added_area_mm2"] = round(changed.difference(geometry).area, 3)
+            reason = check_change(
+                geometry, changed, settings, context["preserved"], allowed_fills=int(step["kind"] == "fill")
+            )
+            budget = context["budget_g"]
+            if reason is None and budget is not None:
+                if changed.difference(original).area * context["kg_per_mm2"] * 1000 > budget:
+                    reason = f"Ajout de métal au-delà de {budget:g} g."
+            if reason is None:
+                after = analyze(changed)
+                entry["findings_after"] = finding_codes(after)
+                counts, before = Counter(entry["findings_after"]), Counter(before_codes)
+                new = sorted(code for code in counts if counts[code] > before[code])
+                if new:
+                    reason = "Nouveaux constats de découpe : " + ", ".join(new)
+                elif badness(after) >= score:
+                    reason = "N’améliore pas les constats de découpe."
+                else:
+                    ranked.append((badness(after), entry["added_area_mm2"], n, step, changed, after, entry))
+            if reason:
+                entry["reason"] = reason
+        ranked.sort(key=lambda item: item[:3])
+        accepted = None
+        batch = ranked[: max(1, min(2, context["parallel"]))]
+        if batch:
+            progress(f"Correction {index} : vérification de la flèche pour {len(batch)} candidat(s)")
+
+            def screened(item):
+                try:
+                    return solve(item[4], mesh, item[6]["label"]), None
+                except (InputError, OSError, ValueError, TimeoutError) as exc:
+                    return None, str(exc)
+
+            for item, (outcome, error) in zip(batch, context["pool"].map(screened, batch)):
+                entry = item[6]
+                if error:
+                    entry.update(status="failed", reason=error)
+                    continue
+                entry.update(status="screened", max_displacement_mm=outcome["max_displacement_mm"])
+                if outcome["max_displacement_mm"] > allowed_mm:
+                    entry["reason"] = f"Flèche {outcome['max_displacement_mm']:.4f} mm au-delà de {allowed_mm:.4f} mm."
+                elif accepted is None:
+                    accepted, steps, geometry, analysis, result = (
+                        entry["label"],
+                        steps + [item[3]],
+                        item[4],
+                        item[5],
+                        outcome,
+                    )
+                    score = badness(analysis)
+        for item in ranked[len(batch) :]:
+            item[6].update(status="checked", reason="Moins de constats corrigés que les candidats vérifiés.")
+        rounds.append(
+            {
+                "round": index,
+                "findings_before": before_codes,
+                "findings_after": finding_codes(analysis),
+                "candidates": records,
+                "accepted": accepted,
+            }
+        )
+        if accepted is None:
+            stop = "no_improvement"
+            break
+        progress(
+            f"Correction {index} : {describe(steps[-1])} → {', '.join(finding_codes(analysis)) or 'aucun constat'}"
+        )
+    else:
+        if score[:2] == (0, 0):
+            stop = "resolved"
+    report = {
+        "allowed_mm": allowed_mm,
+        "findings_source": finding_codes(base_analysis),
+        "findings_before": start_codes,
+        "findings_after": finding_codes(analysis),
+        "rounds": rounds,
+        "stop_reason": stop,
+    }
+    return report, geometry, steps, result
 
 
 # --------------------------------------------------------------- solver adapter
@@ -569,6 +873,7 @@ def search_project(
     max_added_mass_g=None,
     solver="calculix",
     parallel=3,
+    repair_findings=True,
     emit=lambda data: None,
     solver_factory=None,
 ):
@@ -579,6 +884,8 @@ def search_project(
 
     if solver not in ("calculix", "aster"):
         raise InputError("Solveur inconnu")
+    if type(repair_findings) is not bool:
+        raise InputError("repair_findings : booléen requis.")
     if type(max_rounds) is not int or not 1 <= max_rounds <= 6:
         raise InputError("Nombre de tours : entier de 1 à 6.")
     if type(candidates_per_round) is not int or not 1 <= candidates_per_round <= 12:
@@ -618,6 +925,7 @@ def search_project(
             preserved=preserved,
             max_added_mass_g=budget,
             parallel=parallel,
+            repair=repair_findings,
             progress=lambda message: emit({"stage": "search_reinforcements", "message": message}),
         )
         report = {**found["report"], "solver": solver, "work_directory": str(work.relative_to(root))}

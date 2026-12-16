@@ -238,3 +238,118 @@ def test_denser_cut_is_an_aggravation_only_when_already_over_threshold():
     assert rs.aggravation(analysis(50.0), analysis(55.0)) is None
     assert rs.aggravation(analysis(60.8, ["CUT_DENSITY"]), analysis(59.0)) is None
     assert "CUTOUT_TIP" in rs.aggravation(analysis(50.0), analysis(50.0, ["CUTOUT_TIP"]))
+
+
+def test_offset_and_fill_steps_are_validated_and_bounded():
+    original = _tongue()
+    steps = rs.validate_steps([{"kind": "offset", "amount_mm": 0.3}, {"kind": "fill", "point": [50, 250]}], SETTINGS)
+    with pytest.raises(InputError, match="petites ouvertures|moins de"):
+        rs.apply_steps(original, steps, SETTINGS)  # the U opening is far above 0.5 % of the panel
+    with pytest.raises(InputError, match="champs"):
+        rs.validate_steps([{"kind": "offset", "amount_mm": 0.3, "x": 1}], SETTINGS)
+    with pytest.raises(InputError):
+        rs.validate_steps([{"kind": "offset", "amount_mm": 5}], SETTINGS)
+    holed = original.difference(box(150, 280, 160, 290))
+    filled = rs.apply_steps(holed, rs.validate_steps([{"kind": "fill", "point": [155, 285]}], SETTINGS), SETTINGS)
+    assert filled.symmetric_difference(original).area < 1e-6
+    assert "comblerait" in rs.check_change(holed, filled, SETTINGS)
+    assert rs.check_change(holed, filled, SETTINGS, allowed_fills=1) is None
+    replay = corrections.transform_panel(
+        holed, SETTINGS, "reinforcement_set", {"steps": [{"kind": "fill", "point": [155, 285]}]}
+    )
+    assert replay.symmetric_difference(original).area < 1e-6
+    grown = rs.apply_steps(original, rs.validate_steps([{"kind": "offset", "amount_mm": 0.3}], SETTINGS), SETTINGS)
+    assert original.difference(grown).area <= rs.REMOVED_TOLERANCE_MM2 and grown.area > original.area + 100
+
+
+def test_badness_counts_findings_then_threshold_excess():
+    def analysis(*findings):
+        return {"findings": list(findings)}
+
+    density = {
+        "code": "CUT_DENSITY",
+        "severity": "warning",
+        "evidence": {"cut_density_m_per_m2": 61.0, "threshold_m_per_m2": 60.0},
+    }
+    lighter = {**density, "evidence": {"cut_density_m_per_m2": 60.5, "threshold_m_per_m2": 60.0}}
+    error = {"code": "DISCONNECTED_METAL", "severity": "error", "evidence": {}}
+    ignored = {"code": "BRIEF_SETTINGS_CHANGED", "severity": "warning", "evidence": {}}
+    assert rs.badness(analysis(lighter)) < rs.badness(analysis(density))
+    assert rs.badness(analysis()) < rs.badness(analysis(lighter)) < rs.badness(analysis(error))
+    assert rs.badness(analysis(ignored)) == (0, 0, 0.0)
+
+
+def test_repair_candidates_target_each_finding():
+    original = _tongue()
+    thin = {
+        "code": "THIN_METAL",
+        "severity": "warning",
+        "position_mm": [100, 120],
+        "evidence": {"measured_width_mm": 7.0, "threshold_mm": 8.0},
+    }
+    open_area = {
+        "code": "OPEN_AREA",
+        "severity": "warning",
+        "position_mm": [100, 150],
+        "evidence": {"open_area_percent": 51.0, "threshold_percent": 50.0},
+    }
+    candidates = rs.repair_candidates(original, {"findings": [thin, open_area]}, SETTINGS)
+    thickens = [c for c in candidates if c["kind"] == "thicken"]
+    assert thickens and all(c["center"] == [100, 120] for c in thickens)
+    assert min(c["amount_mm"] for c in thickens) == pytest.approx(0.7)
+    assert [c["kind"] for c in candidates].count("offset") == 2
+    assert any(c["kind"] == "fillet" and c["radius_mm"] > 150 for c in candidates)
+    assert rs.validate_steps(candidates, SETTINGS)
+
+
+def test_search_repairs_cutting_warnings_without_raising_the_deflection():
+    original = _tongue()
+
+    def analyze(geometry):
+        # Open area above a threshold that 300 mm² of extra metal clears.
+        open_percent = 100 * (1 - geometry.area / 60000)
+        threshold = 100 * (1 - (original.area + 300) / 60000)
+        findings = []
+        if open_percent > threshold:
+            findings.append(
+                {
+                    "code": "OPEN_AREA",
+                    "severity": "warning",
+                    "position_mm": [100, 150],
+                    "evidence": {"open_area_percent": open_percent, "threshold_percent": threshold},
+                }
+            )
+        return {"findings": findings}
+
+    found = rs.search(
+        original,
+        SETTINGS,
+        _fake_factory()(None, None, "calculix"),
+        analyze=analyze,
+        target_mm=1.0,  # already met: only the repair phase adds metal
+        max_rounds=2,
+        candidates_per_round=3,
+        verify_meshes_mm=(4.0,),
+    )
+    repair = found["report"]["repair"]
+    assert found["report"]["stop_reason"] == "target_reached" and found["report"]["rounds"] == []
+    assert repair["findings_before"] == ["OPEN_AREA"] and repair["findings_after"] == []
+    assert repair["stop_reason"] == "resolved" and repair["allowed_mm"] == 1.0
+    accepted = [r["accepted"] for r in repair["rounds"] if r["accepted"]]
+    assert accepted and len(found["steps"]) == len(accepted)
+    assert found["report"]["final_screen_mm"] <= repair["allowed_mm"]
+    assert found["geometry"].area >= original.area + 300
+
+
+def test_search_can_be_limited_to_stiffness():
+    found = rs.search(
+        _tongue(),
+        SETTINGS,
+        _fake_factory()(None, None, "calculix"),
+        analyze=_analyze,
+        target_mm=0.2,
+        max_rounds=2,
+        verify_meshes_mm=(4.0,),
+        repair=False,
+    )
+    assert "repair" not in found["report"]
