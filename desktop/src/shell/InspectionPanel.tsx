@@ -60,6 +60,7 @@ export function InspectionPanel({ workbench }: { workbench: Workbench }) {
           setView={setView}
           prepareBridge={actions.prepareBridge}
           prepareThicken={actions.prepareThicken}
+          prepareRepair={actions.prepareRepair}
           setError={setError}
         />
       )}

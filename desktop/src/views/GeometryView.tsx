@@ -532,6 +532,15 @@ export function GeometryParameters({
                     ))}
                   </ol>
                 )}
+                {proposal.finding_repair && (
+                  <section className="finding-repair" aria-label="Correction d’un constat">
+                    <p className="helper">
+                      {cuttingFindingTitle(proposal.finding_repair.code)} · {proposal.finding_repair.chosen} ·{' '}
+                      {proposal.finding_repair.lifted ? 'constat levé' : 'constat réduit, pas encore levé'}
+                    </p>
+                    <p className="helper">{proposal.finding_repair.notice}</p>
+                  </section>
+                )}
                 <button
                   className="full"
                   disabled={busy}
@@ -639,6 +648,7 @@ type GeometryInspectionProps = {
   setView: Setter<string>;
   prepareBridge: (center?: number[]) => Promise<void>;
   prepareThicken?: (finding: Data) => Promise<void>;
+  prepareRepair?: (finding: Data) => Promise<void>;
   setError: Setter<string>;
 };
 export function GeometryInspection({
@@ -656,6 +666,7 @@ export function GeometryInspection({
   setView,
   prepareBridge,
   prepareThicken,
+  prepareRepair,
   setError,
 }: GeometryInspectionProps) {
   const rows = selected ? verdictRows<Data>(selected.verdict as Verdict | undefined, selected.findings) : null;
@@ -717,6 +728,17 @@ export function GeometryInspection({
         >
           <ActionIcon name="tools" />
           Épaissir cette zone
+        </button>
+      )}
+      {f.code !== 'DISCONNECTED_METAL' && (f.severity === 'warning' || f.severity === 'error') && prepareRepair && (
+        <button
+          className="full"
+          disabled={!native || busy || !usable || !!proposal || !!livePreview}
+          title="Essaie les corrections de la recherche de renforts, jugées par l’analyse de découpe seule"
+          onClick={() => void prepareRepair(f)}
+        >
+          <ActionIcon name="tools" />
+          Corriger ce constat
         </button>
       )}
     </div>

@@ -125,7 +125,7 @@ C’est la priorité : la recherche n’a été validée que sur des carrés de 
 
 ### Lot 2 — Aller du défaut à la décision
 
-- **2.1 Corriger un avertissement en un clic, sans calcul.** Le bouton « Épaissir cette zone » ne couvre que `THIN_METAL` et `CLOSE_CUTS`. Réutiliser les corrections de la recherche, jugées par l’analyse seule (environ 0,4 s par essai sur le banc), pour les cols, la densité, l’ajour et l’érosion. *Recette : chaque constat du banc propose une correction qui n’en ajoute aucun, ou explique pourquoi aucune ne convient. Fonctionne sans Docker.*
+- **2.1 Corriger un avertissement en un clic, sans calcul.** *Fait le 16 décembre.* Le bouton « Épaissir cette zone » ne couvre que `THIN_METAL` et `CLOSE_CUTS`. Réutiliser les corrections de la recherche, jugées par l’analyse seule (environ 0,4 s par essai sur le banc), pour les cols, la densité, l’ajour et l’érosion. *Recette : chaque constat du banc propose une correction qui n’en ajoute aucun, ou explique pourquoi aucune ne convient. Fonctionne sans Docker.* **Fait :** bouton « Corriger ce constat » sur chaque avertissement sauf l’îlot, qui garde « Relier l’îlot ». Sur les quinze tirages ChatGPT du banc, 9 constats : 5 levés, 3 réduits sans être levés (densité de coupe), 1 expliqué (ajour), aucun nouveau constat, 4 s médianes par constat ([bilan](../../benchmarks/claustras-oxymax/raster/correction-constats-2026-12-16/README.md)). Pas encore essayé dans l’application installée.
 - **2.2 Enregistrer la mesure d’intimité.** La fiche de décision sait lire cette mesure, mais le projet ne la lui transmet jamais : « Remplit-il son usage ? » reste au mieux « à revoir ». *Recette : la mesure est rattachée à la révision, lue par la fiche et périmée après un changement de dessin.*
 - **2.3 Enregistrer la réponse d’Oxymax.** L’application garde l’envoi, avec une acceptation toujours « non confirmée ». Ajouter date, référence, quantité, décision (acceptée, avec réserves, refusée) et règles confirmées. *Recette : la réponse s’applique à la seule révision envoyée. Les règles ne passent au profil atelier qu’après validation explicite.*
 - **2.4 Recetter la première démonstration.** Suivre le parcours bambou décrit plus haut dans l’application installée, en clair et en sombre, à 100 % et 200 %, au clavier. *Recette : preuves datées dans `docs/verification`, défauts corrigés ou listés.*
@@ -153,7 +153,7 @@ C’est la priorité : la recherche n’a été validée que sur des carrés de 
 ### Ordre et décisions
 
 1. ~~**1.1, 1.2 et 1.4**~~, faits le 16 décembre.
-2. **2.1**, après ~~1.3 et 1.5~~ faits le 16 décembre, pour rendre la correction rapide.
+2. ~~**1.3, 1.5 et 2.1**~~, faits le 16 décembre.
 3. **2.2, 2.3 puis 2.4**, pour une première démonstration complète.
 4. **4.1 et 4.2 en parallèle**, car le délai d’Oxymax ne dépend pas du développement.
 5. **Lot 3**, puis la phase 1 NHS.

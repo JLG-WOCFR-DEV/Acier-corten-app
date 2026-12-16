@@ -639,6 +639,16 @@ def dispatch(request):
             enforce_nominal_metal=request.get("enforce_nominal_metal", True),
             reject_if_aggravated=request.get("reject_if_aggravated", False),
         )
+    if operation == "repair_finding":
+        from . import finding_repair
+
+        return finding_repair.repair_project(
+            _required_text(request, "path"),
+            _required_value(request, "panel"),
+            _required_text(request, "code"),
+            position_mm=request.get("position_mm"),
+            preserved_zones=request.get("preserved_zones"),
+        )
     if operation == "search_reinforcements":
         from . import reinforcement_search
 

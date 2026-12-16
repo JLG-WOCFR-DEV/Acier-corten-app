@@ -338,6 +338,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "redo",
     "reinsert_ai_retouch",
     "rename_variant_study",
+    "repair_finding",
     "repair_journal",
     "resolve_command",
     "resolve_project_creation",
@@ -520,6 +521,7 @@ pub fn decode_response(operation: &str, value: Value) -> Result<DecodedResponse,
         | "suggest_bridge"
         | "suggest_bridges"
         | "reinsert_ai_retouch"
+        | "repair_finding"
         | "search_reinforcements" => Ok(
             DecodedResponse::CorrectionProposal(Box::new(parse_and_validate(operation, value)?)),
         ),

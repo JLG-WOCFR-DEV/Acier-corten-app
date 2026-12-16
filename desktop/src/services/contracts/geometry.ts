@@ -222,6 +222,19 @@ const ReinforcementRound = record({
   ),
   accepted: nullable(text),
 });
+/** One finding repaired by the cutting analysis alone (repair_finding): no deflection is claimed. */
+export const FindingRepairReport = record({
+  schema_version: Schema.Literal(1),
+  code: text,
+  position_mm: nullable(point),
+  findings_before: codes,
+  findings_after: codes,
+  chosen: text,
+  lifted: Schema.Boolean,
+  candidates: Schema.Array(record({ description: text, step: ReinforcementStep, reason: nullable(text) })),
+  elapsed_seconds: nonnegative,
+  notice: text,
+});
 export const ReinforcementSearchReport = record({
   schema_version: Schema.Literal(1),
   solver: Schema.Literals(['aster', 'calculix']),
@@ -358,6 +371,7 @@ const variants = <F extends Schema.Struct.Fields>(fields: F) =>
       operation: Schema.Literal('reinforcement_set'),
       parameters: ReinforcementSet,
       reinforcement_search: optional(ReinforcementSearchReport),
+      finding_repair: optional(FindingRepairReport),
     }),
   ]);
 export const CorrectionPreview = variants({

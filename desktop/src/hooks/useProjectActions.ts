@@ -544,6 +544,31 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       `Épaississement local préparé (+${amount} mm sur rayon ${radius} mm). Examinez le métal ajouté et retiré avant d’appliquer.`,
     ]);
   }
+  async function prepareRepair(findingItem: Data) {
+    if (!data || !requireSaved()) return;
+    const position = findingItem?.position_mm;
+    const response = await perform({
+      operation: 'repair_finding',
+      path: data.path,
+      panel,
+      code: findingItem.code,
+      ...(Array.isArray(position) && position.length === 2 && position.every(Number.isFinite)
+        ? { position_mm: [Number(position[0]), Number(position[1])] }
+        : {}),
+    });
+    if (!response) return;
+    const report = response.finding_repair;
+    setLivePreview(null);
+    setFinding(findingItem);
+    setProposal(response);
+    setShowProposal(true);
+    setCorrectionsOpen(true);
+    setView('2d');
+    goStep('cutting');
+    setMessages([
+      `${report.chosen} préparé : ${report.lifted ? 'le constat est levé' : 'le constat est réduit sans être levé'}, sans nouveau constat de découpe. Flèche non recalculée ; examinez le métal ajouté avant d’appliquer.`,
+    ]);
+  }
   async function previewCorrection() {
     if (!data || !requireSaved()) return;
     if (correction === 'bridge_group') {
@@ -665,6 +690,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     prepareBridge,
     prepareBridges,
     prepareThicken,
+    prepareRepair,
     previewCorrection,
     backupProject,
     duplicateProject,

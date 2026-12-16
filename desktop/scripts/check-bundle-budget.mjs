@@ -82,7 +82,12 @@ const defaultBudget = 120;
 // 16 December: the lazy ReinforcementSearchPanel (4.5 KiB) and the reinforcement search contracts
 // (screened rounds, cutting repairs, offset and fill steps) bring the measured total to 2 105.5 KiB;
 // budget 2 105 → 2 110. All per-chunk startup and renderer limits stay unchanged.
-const totalBudget = 2110;
+// 16 December, roadmap 1.3, 1.5 and 2.1: protected zones and the calculated case in the reinforcement search (shared
+// ProtectedZonesEditor and RectInputs chunks), the repair_finding contract and the « Corriger ce constat » action
+// bring the measured total to 2 111.5 KiB; budget 2 110 → 2 115. Per-chunk limits stay unchanged. Loading the motif
+// catalogue by fetch would save about 21 KiB but splits main into some twenty chunks through top-level await; not
+// taken here.
+const totalBudget = 2115;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

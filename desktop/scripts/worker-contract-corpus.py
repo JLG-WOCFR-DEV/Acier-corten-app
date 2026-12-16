@@ -119,6 +119,15 @@ def capture_corpus(base):
     with patch('oxypanel.reinforcement_search.mechanical_solver', _fake_reinforcement_solver):
         call('search_reinforcements', path=root, panel=1, target_mm=0.15, max_rounds=2, candidates_per_round=3,
              verify_mesh_mm=4)
+    # Two openings joined by a 2 mm neck: the one-click repair bridges it without any calculation.
+    neck_source = base / 'col.svg'
+    neck_source.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="300mm" viewBox="0 0 200 300">'
+                           '<path fill-rule="evenodd" d="M0 0H200V300H0Z M37 100H87V124H99V100H149V150H99V126H87V150H37Z"/></svg>')
+    neck_root = str(base / 'col')
+    call('new_project', path=neck_root, source=str(neck_source),
+         settings={'panel_width_mm': 200, 'panel_height_mm': 300, 'ligament_alert_mm': 10, 'hole_alert_mm': 3})
+    call('analyze', path=neck_root)
+    call('repair_finding', path=neck_root, panel=1, code='CUTOUT_NECK', position_mm=[93, 125])
     revision = current['project']['active_revision']
     for format in ('svg', 'dxf'):
         call('export_panel_' + format, path=root, panel=1, expected_revision=revision, destination=str(base / ('panel.' + format)))

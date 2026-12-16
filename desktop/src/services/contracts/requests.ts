@@ -573,6 +573,13 @@ export const RequestContracts = {
     enforce_nominal_metal: optional(Schema.Boolean),
     reject_if_aggravated: optional(Schema.Boolean),
   }),
+  repair_finding: request('repair_finding', {
+    ...path,
+    panel,
+    code: text,
+    position_mm: optional(Schema.Tuple([finite, finite])),
+    preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+  }),
   search_reinforcements: request('search_reinforcements', {
     ...path,
     panel,
