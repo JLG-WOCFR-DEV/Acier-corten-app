@@ -52,7 +52,7 @@ def test_accepted_reply_is_bound_to_the_transmission_and_read_by_the_sheet(root,
     assert entry["archive_sha256"] == declaration["archive_sha256"] and entry["revision"]
     assert entry["rules_pending"] == ["bridges"] and entry["rules_applied"] == []
     row = sheet_row(result)
-    assert row["status"] == "ready" and row["next_action"] == "dossier"
+    assert row["status"] == "ready" and row["next_action"] == "apply_rules"
     assert any("OXY-2026-118" in line and "6 pièce(s)" in line for line in row["evidence"])
     assert any("à reporter au profil atelier" in line for line in row["evidence"])
     # Recording the reply never touches the workshop profile.
@@ -61,7 +61,7 @@ def test_accepted_reply_is_bound_to_the_transmission_and_read_by_the_sheet(root,
 
 @pytest.mark.parametrize(
     ("decision", "status", "action"),
-    [("accepted_with_reservations", "review", "dossier"), ("refused", "blocked", "cutting")],
+    [("accepted_with_reservations", "review", "lift_reservations"), ("refused", "blocked", "cutting")],
 )
 def test_reservations_and_refusal_keep_their_reason(root, tmp_path, decision, status, action):
     declaration = declared(root, tmp_path)
@@ -83,6 +83,17 @@ def test_reply_does_not_carry_over_to_a_new_dossier(root, tmp_path):
     row = sheet_row(after)
     assert row["status"] != "ready"
     assert any("dossier antérieur" in line for line in row["evidence"])
+    # The dossier changed without a new drawing: the sheet asks for a new transmission, not a drawing change.
+    assert row["next_action"] == "transmit" and "dessin, le profil atelier ou les choix" in row["summary"]
+
+
+def test_a_transmission_awaiting_its_reply_asks_to_record_it_in_plain_words(root, tmp_path):
+    declared(root, tmp_path)
+    row = sheet_row(projects.snapshot(root))
+    assert row["next_action"] == "record_reply"
+    # Review statuses are shown in French, never as raw codes.
+    review = [line for line in row["evidence"] if line.startswith("Revue dossier")]
+    assert review and all(code not in review[0] for code in ("accepted", "blocked", "missing"))
 
 
 def test_rules_reach_the_profile_only_through_explicit_validation(root, tmp_path):

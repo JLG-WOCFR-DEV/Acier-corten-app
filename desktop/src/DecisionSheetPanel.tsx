@@ -1,4 +1,5 @@
 import {
+  decisionActionInDossier,
   decisionActionLabel,
   decisionCountSummary,
   decisionIcon,
@@ -69,7 +70,7 @@ export default function DecisionSheetPanel({
                   {item.evidence.length > 0 && <div className="helper">{item.evidence.join(' · ')}</div>}
                 </td>
                 <td>
-                  {actionLabel && item.next_action !== 'dossier' ? (
+                  {actionLabel && !decisionActionInDossier(item.next_action) ? (
                     <button type="button" onClick={() => handleAction(item.next_action)}>
                       {actionLabel}
                     </button>

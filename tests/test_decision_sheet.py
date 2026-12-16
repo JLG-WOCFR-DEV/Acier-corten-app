@@ -123,4 +123,4 @@ def test_stale_transmission_never_transfers_approval_to_new_revision():
     sheet = build_decision_sheet(snap)
     sup = next(q for q in sheet["questions"] if q["id"] == "supplier_acceptance")
     assert sup["status"] == "review"
-    assert "ne transfère aucun accord" in sup["summary"]
+    assert "aucun accord ne se transfère" in sup["summary"] and sup["next_action"] == "transmit"

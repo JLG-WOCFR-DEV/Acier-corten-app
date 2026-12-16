@@ -697,6 +697,16 @@
   max-width: 18rem;
   font-variant-numeric: normal;
 }
+/* The decision sheet reuses this table for sentences: they wrap, or the whole dossier tab
+   scrolls sideways below ~1180 px (recette 2.4, 1920 × 1080 screen at 200 %). */
+.app .decision-sheet .variant-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.app .decision-sheet .variant-table td:first-child {
+  min-width: 8rem;
+}
 .app .variant-table tr.is-a td:first-child {
   box-shadow: inset 3px 0 0 var(--action);
 }

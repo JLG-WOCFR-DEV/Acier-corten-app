@@ -1,6 +1,6 @@
 # Recette de la première démonstration (2.4) — 16 décembre 2026
 
-Première passe du parcours bambou dans l'application de bureau construite, binaire de débogage Tauri (WebKitGTK) avec le moteur Python du dépôt. Base : commit `b0ccd39`. Les corrections ci-dessous ont été reconstruites et revues dans le binaire final (SHA-256 `b48308bbd9b5d96f…`, reçu `desktop/src-tauri/target/debug/acier-corten-desktop.build.json`). Les seuils affichés sont les valeurs provisoires par défaut, sauf mention d'une règle saisie pour la recette ; aucune n'est confirmée par Oxymax.
+Première passe du parcours bambou dans l'application de bureau construite, binaire de débogage Tauri (WebKitGTK) avec le moteur Python du dépôt. Base : commit `b0ccd39` ; D4, D5, D6 et D10 corrigés ensuite le même jour. Les corrections ci-dessous ont été reconstruites et revues dans le binaire final (SHA-256 `b48308bbd9b5d96f…`, reçu `desktop/src-tauri/target/debug/acier-corten-desktop.build.json`). Les seuils affichés sont les valeurs provisoires par défaut, sauf mention d'une règle saisie pour la recette ; aucune n'est confirmée par Oxymax.
 
 ## Méthode
 
@@ -31,9 +31,10 @@ Première passe du parcours bambou dans l'application de bureau construite, bina
 | D1 | Dans l'onglet Dossier, les libellés masqués de la liste de contrôle se plaçaient sur `<body>` : le document mesurait 1 610 px pour 1 153 px de fenêtre, et Espace ou la molette faisaient défiler toute la fenêtre de 457 px ([capture](d1-document-defile.jpg)) | Corrigé (`.dossier-view` en `position: relative`), revu : 1 153 px, aucun débordement |
 | D2 | Correction en un clic : « Appliquer et réanalyser » restait grisé, car la proposition était comparée au geste de l'outil sélectionné | Corrigé (`correctionGesture.ts`), revu : la correction s'applique |
 | D3 | Le résumé de la correction en un clic s'affiche dans « Corrections réversibles », sous un formulaire « Ajouter un pont » sans rapport ([capture](10-correction-partielle-apercu.jpg)) | Listé |
-| D4 | La taille minimale de fenêtre (1 050 × 700 px logiques, `tauri.conf.json`) dépasse un écran 1920 × 1080 ou 1920 × 1200 à 200 % : la fenêtre est coupée ([capture](d4-200pc-ecran-1920x1200-coupe.jpg)) | Listé |
-| D5 | La rubrique « Suite » de la fiche propose « Préparer la transmission » après la transmission et la réponse | Listé |
-| D6 | La fiche dit « un changement de dessin ne transfère aucun accord » quand seul le profil a changé ; des codes anglais bruts apparaissent dans les preuves (« Revue découpe auteur : missing », « Revue dossier : blocked/accepted ») | Listé |
+| D4 | La taille minimale de fenêtre (1 050 × 700 px logiques, `tauri.conf.json`) dépasse un écran 1920 × 1080 ou 1920 × 1200 à 200 % : la fenêtre est coupée ([capture](d4-200pc-ecran-1920x1200-coupe.jpg)) | Corrigé : minimum 760 × 420. Revu sur un écran 1920 × 1080 à 200 % (fenêtre 960 × 540, 493 px de contenu) : établi, Découpe et Dossier tiennent, sans défilement horizontal ([capture](d4-apres-200pc-ecran-1920x1080.jpg)) |
+| D5 | La rubrique « Suite » de la fiche propose « Préparer la transmission » après la transmission et la réponse | Corrigé : la suite dit « Enregistrer la réponse d’Oxymax », « Lever les réserves avec Oxymax » ou « Reporter les règles au profil atelier » selon l’état. Couvert par les tests ; à l’écran, seul l’état avant transmission a été revu ([capture](11-fiche-960px-suite-visible.jpg)) |
+| D6 | La fiche dit « un changement de dessin ne transfère aucun accord » quand seul le profil a changé ; des codes anglais bruts apparaissent dans les preuves (« Revue découpe auteur : missing », « Revue dossier : blocked/accepted ») | Corrigé : la fiche dit que le dessin, le profil atelier ou les choix ont changé ; les statuts de revue sont en français (« Revue dossier : bloquée », revu à l’écran) |
+| D10 | Sous ~1 180 px de large, les phrases de la fiche ne passaient pas à la ligne : tout l’onglet Dossier défilait de côté et la colonne « Suite » sortait de la fenêtre (trouvé en revoyant D4) | Corrigé, revu à 960 px ([capture](11-fiche-960px-suite-visible.jpg)) |
 | D7 | Un refus de correction en un clic affichait le message générique « Opération interrompue… rouvrez le projet » | Corrigé (code `finding_repair` et consigne « Aucune correction automatique · Le dessin est inchangé »), couvert par les tests ; pas revu à l'écran, aucun refus n'étant atteignable depuis ce projet après D8 |
 | D8 | Le bouton « Corriger ce constat » était proposé sur « Disponibilité de tôle à confirmer », qu'aucun changement de dessin ne lève ; le moteur cherchait quand même | Corrigé des deux côtés (liste des constats corrigeables, refus immédiat du moteur sans toucher au projet), revu |
 | D9 | Le titre d'un constat mesurait 8 px | Corrigé : 11 px, revu |
@@ -51,5 +52,5 @@ Ces étapes de la première démonstration restent à recetter dans l'applicatio
 - renforcer le raccord du pied central et la recherche de renforcement ;
 - comparer les alertes de deux révisions ;
 - rejouer un cas sans solution et vérifier qu'aucune correction silencieuse n'est appliquée (couvert seulement par les tests du moteur, voir D7) ;
-- le parcours complet à 200 % : la fenêtre coupée (D4) empêche d'atteindre le bas de l'écran ;
+- le parcours complet à 200 % sur un écran 1080 : seuls l'établi, la Découpe et la fiche ont été revus après D4 ;
 - un paquet installé (`.deb`, AppImage) : la recette a utilisé le binaire de débogage.

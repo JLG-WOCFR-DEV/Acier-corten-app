@@ -43,8 +43,18 @@ const ACTION_LABELS: Record<string, string> = {
   preview: 'Mesurer le vis-à-vis',
   workshop: 'Ouvrir le profil atelier',
   mechanics: 'Voir la mécanique',
-  dossier: 'Préparer la transmission',
+  // Done in the dossier tab, where the sheet is shown: plain text, not a button.
+  transmit: 'Préparer la transmission',
+  record_reply: 'Enregistrer la réponse d’Oxymax',
+  lift_reservations: 'Lever les réserves avec Oxymax',
+  apply_rules: 'Reporter les règles au profil atelier',
 };
+
+const DOSSIER_ACTIONS = new Set(['transmit', 'record_reply', 'lift_reservations', 'apply_rules']);
+
+export function decisionActionInDossier(action: string | null): boolean {
+  return action !== null && DOSSIER_ACTIONS.has(action);
+}
 
 export function decisionIcon(status: DecisionStatus): string {
   return ICONS[status];

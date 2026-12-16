@@ -69,7 +69,7 @@ def _drawing_fidelity(snapshot, brief):
             "Import source à jour" if source_import.get("state") == "current" else "Import source périmé"
         )
     if cutting_review.get("status"):
-        evidence.append(f"Revue découpe auteur : {cutting_review['status']}")
+        evidence.append(f"Revue découpe auteur : {_review_status(cutting_review['status'])}")
 
     if not panels or not project.get("active_revision"):
         return {
@@ -407,6 +407,23 @@ def _installed_behavior(snapshot, combined_verdict):
     }
 
 
+# Statuses of the cutting and dossier reviews, as the sheet shows them.
+REVIEW_STATUS_LABELS = {
+    "missing": "absente",
+    "reviewing": "en cours",
+    "accepted": "acceptée",
+    "stale": "périmée",
+    "blocked": "bloquée",
+    "invalid": "invalide",
+    "revoked": "révoquée",
+    "awaiting_reviewer": "en attente du relecteur",
+}
+
+
+def _review_status(status):
+    return REVIEW_STATUS_LABELS.get(status, status)
+
+
 def _supplier_reply(current, active_rev, evidence):
     """The latest dated reply that answers the transmission of the active revision, if any."""
     if not current:
@@ -429,14 +446,14 @@ def _supplier_reply(current, active_rev, evidence):
             "ready",
             f"Oxymax a accepté la révision {active_rev} ({reply['quantity']} pièce(s)).",
             None,
-            "dossier" if reply["rules_pending"] else None,
+            "apply_rules" if reply["rules_pending"] else None,
         )
     elif reply["decision"] == "accepted_with_reservations":
         status, summary, missing, action = (
             "review",
             f"Oxymax accepte la révision {active_rev} avec réserves.",
             f"Lever les réserves : {reply['reservations']}",
-            "dossier",
+            "lift_reservations",
         )
     else:
         status, summary, missing, action = (
@@ -466,7 +483,7 @@ def _supplier_acceptance(snapshot):
     evidence = []
 
     if dossier_review.get("status"):
-        evidence.append(f"Revue dossier : {dossier_review['status']}")
+        evidence.append(f"Revue dossier : {_review_status(dossier_review['status'])}")
 
     responses = (snapshot.get("supplier_responses") or {}).get("entries") or []
     answered = _supplier_reply([r for r in responses if r.get("current")], active_rev, evidence)
@@ -500,7 +517,7 @@ def _supplier_acceptance(snapshot):
             "summary": "Demande transmise pour la révision active ; retour daté d'Oxymax attendu (référence, quantité, révision).",
             "missing_proof": "Enregistrer le retour daté d'Oxymax pour confirmer les seuils et la faisabilité de cette révision.",
             "evidence": evidence,
-            "next_action": "dossier",
+            "next_action": "record_reply",
         }
 
     if stale_sent:
@@ -510,10 +527,13 @@ def _supplier_acceptance(snapshot):
             "question": "Qu'a accepté Oxymax ?",
             "status": "review",
             "status_label": STATUS_LABELS["review"],
-            "summary": "Une transmission existe sur une révision antérieure : un changement de dessin ne transfère aucun accord.",
+            "summary": (
+                "Une transmission existe sur un dossier antérieur : le dessin, le profil atelier "
+                "ou les choix ont changé depuis, et aucun accord ne se transfère."
+            ),
             "missing_proof": "Préparer et transmettre un nouveau dossier pour la révision active.",
             "evidence": evidence,
-            "next_action": "dossier",
+            "next_action": "transmit",
         }
 
     return {
@@ -524,7 +544,7 @@ def _supplier_acceptance(snapshot):
         "summary": "Aucun dossier transmis et aucun retour fournisseur enregistré pour cette révision.",
         "missing_proof": "Devis à demander ou réponse datée d'Oxymax attendue.",
         "evidence": evidence,
-        "next_action": "dossier",
+        "next_action": "transmit",
     }
 
 
