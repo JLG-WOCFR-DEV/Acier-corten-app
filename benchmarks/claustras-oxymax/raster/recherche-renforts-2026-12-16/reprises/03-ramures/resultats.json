@@ -1,0 +1,275 @@
+{
+  "panneau": "03-ramures",
+  "source_sha256": "98293fd87f6a7116edf6bdd0bad72a33cbc33130bd266246c7d3fdcd5856ac88",
+  "cible_mm": 0.1512769,
+  "manuel_mm": null,
+  "etapes": [
+    {
+      "kind": "bridge",
+      "points": [
+        [
+          297.933,
+          182.174
+        ],
+        [
+          297.401,
+          169.179
+        ]
+      ],
+      "width_mm": 12.0,
+      "fillet_radius_mm": 5.0
+    }
+  ],
+  "recherche": {
+    "schema_version": 1,
+    "screen_mesh_mm": 6.0,
+    "verify_meshes_mm": [
+      3.0,
+      2.0
+    ],
+    "target_mm": 0.1512769,
+    "baseline_screen_mm": 0.1577262,
+    "baseline_peak_svg_mm": [
+      301.21,
+      183.07
+    ],
+    "final_screen_mm": 0.08748027,
+    "rounds": [
+      {
+        "round": 1,
+        "start_mm": 0.1577262,
+        "candidates": [
+          {
+            "label": "tour-1-candidat-1",
+            "description": "Pont 12 mm (298, 182) → (297, 169)",
+            "step": {
+              "kind": "bridge",
+              "points": [
+                [
+                  297.933,
+                  182.174
+                ],
+                [
+                  297.401,
+                  169.179
+                ]
+              ],
+              "width_mm": 12.0,
+              "fillet_radius_mm": 5.0
+            },
+            "status": "screened",
+            "reason": null,
+            "max_displacement_mm": 0.08748027,
+            "added_area_mm2": 193.239
+          },
+          {
+            "label": "tour-1-candidat-2",
+            "description": "Pont 12 mm (296, 199) → (320, 211)",
+            "step": {
+              "kind": "bridge",
+              "points": [
+                [
+                  295.501,
+                  199.189
+                ],
+                [
+                  319.72,
+                  211.231
+                ]
+              ],
+              "width_mm": 12.0,
+              "fillet_radius_mm": 5.0
+            },
+            "status": "screened",
+            "reason": null,
+            "max_displacement_mm": 0.08956738,
+            "added_area_mm2": 363.497
+          },
+          {
+            "label": "tour-1-candidat-3",
+            "description": "Pont 12 mm (277, 190) → (279, 170)",
+            "step": {
+              "kind": "bridge",
+              "points": [
+                [
+                  276.81,
+                  190.16
+                ],
+                [
+                  278.848,
+                  169.652
+                ]
+              ],
+              "width_mm": 12.0,
+              "fillet_radius_mm": 5.0
+            },
+            "status": "screened",
+            "reason": null,
+            "max_displacement_mm": 0.08767369,
+            "added_area_mm2": 282.698
+          },
+          {
+            "label": "tour-1-candidat-4",
+            "description": "Congés R 6 mm autour de (301, 183)",
+            "step": {
+              "kind": "fillet",
+              "center": [
+                301.205,
+                183.073
+              ],
+              "radius_mm": 30.0,
+              "fillet_radius_mm": 6.0
+            },
+            "status": "screened",
+            "reason": null,
+            "max_displacement_mm": 0.1580734,
+            "added_area_mm2": 9.213
+          },
+          {
+            "label": "tour-1-candidat-5",
+            "description": "Congés R 6 mm autour de (252, 185)",
+            "step": {
+              "kind": "fillet",
+              "center": [
+                252.207,
+                185.212
+              ],
+              "radius_mm": 30.0,
+              "fillet_radius_mm": 6.0
+            },
+            "status": "screened",
+            "reason": null,
+            "max_displacement_mm": 0.1581992,
+            "added_area_mm2": 25.242
+          },
+          {
+            "label": "tour-1-candidat-6",
+            "description": "Épaississement 2 mm autour de (301, 183)",
+            "step": {
+              "kind": "thicken",
+              "center": [
+                301.205,
+                183.073
+              ],
+              "radius_mm": 30.0,
+              "amount_mm": 2.0
+            },
+            "status": "screened",
+            "reason": null,
+            "max_displacement_mm": 0.1646492,
+            "added_area_mm2": 245.805
+          }
+        ],
+        "accepted": "tour-1-candidat-1"
+      }
+    ],
+    "verification": [
+      {
+        "mesh_mm": 3.0,
+        "baseline_mm": 0.158081,
+        "final_mm": 0.08768313,
+        "improvement_percent": 44.532783826013244,
+        "baseline_peak_svg_mm": [
+          301.21,
+          183.07
+        ],
+        "final_peak_svg_mm": [
+          195.76,
+          184.48
+        ],
+        "baseline_run": {
+          "label": "verification-3-reference",
+          "mesh_mm": 3.0,
+          "max_displacement_mm": 0.158081,
+          "mass_kg": 1.8886367799253867,
+          "run_sha256": "a08bc078c6bc3c370cc53aedc4cf6c92d674e78ed9bbdee486c69baaf8a09e53",
+          "directory": "calculations/reinforcement-search-9870f54932ee/verification-3-reference"
+        },
+        "final_run": {
+          "label": "verification-3-renforce",
+          "mesh_mm": 3.0,
+          "max_displacement_mm": 0.08768313,
+          "mass_kg": 1.8931875582276634,
+          "run_sha256": "6e367b0a8ac45ab94f1549425c0bc916ea46b0de98b828a19709e5362b9870fe",
+          "directory": "calculations/reinforcement-search-9870f54932ee/verification-3-renforce"
+        }
+      },
+      {
+        "mesh_mm": 2.0,
+        "baseline_mm": 0.1581583,
+        "final_mm": 0.08771972,
+        "improvement_percent": 44.536758424945134,
+        "baseline_peak_svg_mm": [
+          301.21,
+          183.07
+        ],
+        "final_peak_svg_mm": [
+          195.76,
+          184.48
+        ],
+        "baseline_run": {
+          "label": "verification-2-reference",
+          "mesh_mm": 2.0,
+          "max_displacement_mm": 0.1581583,
+          "mass_kg": 1.8886367799253867,
+          "run_sha256": "0ef86345382398f3569b0faacef1c4b6e9759f4229f6fa8f9341105e2876473c",
+          "directory": "calculations/reinforcement-search-9870f54932ee/verification-2-reference"
+        },
+        "final_run": {
+          "label": "verification-2-renforce",
+          "mesh_mm": 2.0,
+          "max_displacement_mm": 0.08771972,
+          "mass_kg": 1.8931875582276634,
+          "run_sha256": "69c6311bfae984eccb2e2172a0fa110afdaa3b3ce5c1609f7d6e815499354c57",
+          "directory": "calculations/reinforcement-search-9870f54932ee/verification-2-renforce"
+        }
+      }
+    ],
+    "meets_target": true,
+    "stop_reason": "target_reached",
+    "repair": {
+      "allowed_mm": 0.1512769,
+      "findings_source": [],
+      "findings_before": [],
+      "findings_after": [],
+      "rounds": [],
+      "stop_reason": "resolved"
+    },
+    "added_area_mm2": 193.239,
+    "added_mass_g": 4.551,
+    "elapsed_seconds": 260.0,
+    "notice": "Recherche automatique sous le cas mécanique du projet (appuis idéaux, charges saisies). Flèches comparatives seulement : ni vent réel, ni fixations, ni voile de découpe. Règles Oxymax non confirmées.",
+    "solver": "calculix",
+    "work_directory": "calculations/reinforcement-search-9870f54932ee"
+  },
+  "ajout_mm2": 193.2389937272784,
+  "retrait_mm2": 1.3491737733868324e-14,
+  "ecart_relu_mm2": 1.21303090715463e-08,
+  "controle_svg_source": {
+    "constats": [],
+    "ajour_pct": 49.876943207924974,
+    "densite_max_m_par_m2": 57.91264367071336
+  },
+  "controle_svg": {
+    "constats": [],
+    "ajour_pct": 49.756168836843074,
+    "densite_max_m_par_m2": 57.91264367071336
+  },
+  "relecture_dxf": {
+    "passed": true,
+    "symmetric_difference_mm2": 1.8909582124248984e-11,
+    "boundary_deviation_mm": 2.842170943040401e-14,
+    "tolerance_mm": 0.15,
+    "topology_before": [
+      1,
+      16
+    ],
+    "topology_after": [
+      1,
+      16
+    ]
+  },
+  "svg_sha256": "9b5310e77210b5782d30bd1c1be77bb327e381200cb7854a23eb23f6a02220c8",
+  "dxf_sha256": "00c2574e2287baf0892e347c243e4cdd60da3e5afda9b045eef641a121596580",
+  "duree_s": 260.0
+}

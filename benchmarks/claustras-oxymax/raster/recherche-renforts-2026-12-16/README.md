@@ -1,4 +1,4 @@
-# Recherche automatique de renforts · bambou et 02-ramures
+# Recherche automatique de renforts · bambou, 02-ramures et reprises du comparatif hybride
 
 L’application cherche maintenant elle-même des renforts locaux. Le choix se fait dans **Géométrie → Corrections réversibles → Chercher des renforts (calcul mécanique)**. Côté worker, l’opération s’appelle `search_reinforcements`. Le résultat est une proposition `reinforcement_set` ordinaire, avec aperçu, différences, application et annulation. Rien n’est appliqué sans action de l’utilisateur. Par défaut, la recherche corrige aussi les avertissements de découpe restants. Une case à cocher permet de s’en tenir à la raideur.
 
@@ -49,9 +49,29 @@ Dans les deux variantes, la phase de correction les lève tous. Les SVG relus pa
 
 Les DXF nominaux relus sont conformes. Chaque dossier contient le SVG, le DXF et `resultats.json`, avec les candidats de chaque tour et le motif de chaque refus ; le bloc `recherche.repair` décrit la phase de correction. `apercu.png` montre le métal ajouté en orange et le point le plus mobile de départ, cerclé de bleu. Le décalage global, de 0,08 à 0,23 mm, y est à peine visible.
 
+## Les six dessins en échec du comparatif hybride
+
+Le [comparatif du 25 novembre](../comparatif-hybride/bilan.md) avait laissé six dessins ChatGPT en défaut après la correction automatique. Ils avaient été confiés à ChatGPT Image puis à ComfyUI, deux tours maximum. La recherche de renforts part ici des mêmes SVG, avec la limite de flèche de chaque motif comme cible. 02-ramures est repris du tableau précédent. Les cinq autres dessins sont dans [`reprises/`](reprises/).
+
+| Dessin | Constats au départ | Étapes retenues | Ajout | Flèche à 3 mm / limite (mm) | Constats restants | Recherche | ChatGPT Image | ComfyUI |
+|---|---|---|---|---|---|---|---|---|
+| [02-bambou](reprises/02-bambou/) | 2 cols d’ouverture, densité | 1 comblement, 3 congés | 1 253 mm², 29,5 g | 0,1272 → 0,1239 / 0,4246 | **2 cols d’ouverture** | refusé | refusé | refusé |
+| [02-feuillage](reprises/02-feuillage/) | aucun, flèche trop forte | 1 pont | 266 mm², 6,3 g | 0,4513 → 0,1513 / 0,1573 | aucun | **accepté** | refusé | accepté |
+| [02-ramures](ramures/) | 4 constats et flèche trop forte | 1 pont, 4 corrections | 2 065 mm², 48,6 g | 0,1898 → 0,1269 / 0,1513 | aucun | **accepté** | refusé | refusé |
+| [03-bambou](reprises/03-bambou/) | 1 col d’ouverture, densité | 3 comblements, 3 congés | 1 582 mm², 37,3 g | 0,3070 → 0,2674 / 0,4246 | **1 col d’ouverture** | refusé | refusé | refusé |
+| [03-feuillage](reprises/03-feuillage/) | aucun, flèche trop forte | 1 pont | 778 mm², 18,3 g | 0,1873 → 0,1409 / 0,1573 | aucun | **accepté** | refusé | accepté |
+| [03-ramures](reprises/03-ramures/) | aucun, flèche trop forte | 1 pont | 193 mm², 4,6 g | 0,1581 → 0,0877 / 0,1513 | aucun | **accepté** | accepté | accepté |
+
+La recherche fait accepter **4 dessins sur 6**, contre 1 sur 6 pour ChatGPT Image et 3 sur 6 pour ComfyUI dans la campagne d’origine. Les flèches à 2 mm confirment celles à 3 mm à moins de 0,1 % près, et les cinq DXF relus sont conformes.
+
+- **Flèche seule.** Un pont suffit dans les trois cas, pour 0,12 à 0,49 % du panneau. Sur 03-feuillage, ce pont est une barre droite de 54 mm jusqu’au cadre, bien visible dans le dessin. L’auteur doit juger s’il l’accepte.
+- **Cols d’ouverture (`CUTOUT_NECK`).** La recherche ne sait pas encore les corriger. Elle essaie un congé ou un épaississement au col, qui créent des coupes trop proches (`CLOSE_CUTS`) ou ne changent rien. Elle ne propose pas de fermer le col par un pont. Les deux bambous restent donc refusés, alors que leur densité de coupe passe sous 60 m/m². Un essai séparé, sur l’analyse de découpe seule et sans recalcul de flèche, montre qu’un pont de 10 mm en travers du col, congés de 1,8 ou 3 mm, lève chacun des trois avertissements sans nouveau constat, pour 44 à 65 mm² par col.
+- **Comparaison des critères.** Les reprises IA étaient aussi limitées à 1 % du panneau modifié hors masque. La recherche n’a pas de masque : l’ajout total va de 0,12 à 1,29 % du panneau, sans retrait de métal.
+- **Durées.** Entre 4 min 11 s et 11 min par dessin, vérifications à 3 et 2 mm comprises. Elles ne se comparent pas aux durées des reprises IA, qui n’incluaient qu’un calcul à 3 mm.
+
 ## Limites
 
-Ces flèches servent à comparer des variantes sous un même cas : appuis idéaux et poids propre seul. Elles ne couvrent ni le vent en pose, ni les fixations réelles, ni le voile de découpe. Les seuils de découpe du brief sont provisoires tant qu’Oxymax ne les a pas confirmés. Dans ces trois cas, la maille de criblage de 6 mm s’écarte de moins de 0,3 % des flèches à 3 mm, et la maille de 2 mm de moins de 0,06 %. Seule la géométrie finale est vérifiée sur maille fine. Le décalage global modifie légèrement chaque contour du motif : il est noté dans la proposition et visible dans la couche des différences.
+Ces flèches servent à comparer des variantes sous un même cas : appuis idéaux et poids propre seul. Elles ne couvrent ni le vent en pose, ni les fixations réelles, ni le voile de découpe. Les seuils de découpe du brief sont provisoires tant qu’Oxymax ne les a pas confirmés. Dans les trois cas du premier tableau, la maille de criblage de 6 mm s’écarte de moins de 0,3 % des flèches à 3 mm, et la maille de 2 mm de moins de 0,06 %. Seule la géométrie finale est vérifiée sur maille fine. Le décalage global modifie légèrement chaque contour du motif : il est noté dans la proposition et visible dans la couche des différences.
 
 ## Rejouer depuis la racine du dépôt
 
@@ -62,4 +82,11 @@ OUT="$(mktemp -d "$HOME/.cache/renforts-XXXXXX")"
 PYTHONPATH=src .venv/bin/python scripts/benchmark_reinforcement_search.py "$OUT" --confirm
 PYTHONPATH=src .venv/bin/python scripts/benchmark_reinforcement_search.py "$OUT" --only ramures \
   --label ramures-cible-manuelle --target 0.09553 --rounds 5 --confirm
+```
+
+Les cinq autres dessins en échec du comparatif hybride se rejouent en environ 35 minutes :
+
+```sh
+OUT="$(mktemp -d "$HOME/.cache/renforts-reprises-XXXXXX")"
+PYTHONPATH=src .venv/bin/python scripts/benchmark_reinforcement_search.py "$OUT" --group reprises --rounds 6 --confirm
 ```

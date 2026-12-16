@@ -1,4 +1,9 @@
-"""Run the automated reinforcement search on the bambou and 02-ramures bench panels.
+"""Run the automated reinforcement search on the bench panels.
+
+The default group is bambou and 02-ramures. ``--group reprises`` runs the five ChatGPT
+draws that still failed after the deterministic correction of the hybrid comparison
+and were handed to the ChatGPT Image and ComfyUI retouches, with the comparative
+limit of each motif as target.
 
 Each panel goes through the application path: a new project from the bench SVG, the
 bench mechanical case (400 x 400 x 3 mm, simple perimeter support, self-weight), the
@@ -15,6 +20,7 @@ from shapely import wkt
 from oxypanel import conformance, dxf, projects, reinforcement_search
 from oxypanel.cutting_workflow import check_svg
 from oxypanel.mechanical_case import file_digest, read_json, write_json
+from oxypanel.model import InputError
 from oxypanel.svg import read_svg
 
 RASTER = Path("benchmarks/claustras-oxymax/raster")
@@ -37,6 +43,23 @@ PANELS = {
         "target_mm": LIMITS["ramures"],
     },
 }
+# Draws still failing after the deterministic correction (comparatif-hybride/bilan.md, retouches).
+REPRISES = {
+    "02-bambou": "34f5db5c761f472aa8296e90fc12eaf7e1f2c8cbab23ff0ea73b6dc599f9bf3d",
+    "02-feuillage": "6ee599853f26457eeac0433a9039c40b8b36088d7f25fd73d181c3f18b254c6a",
+    "03-bambou": "83fb98220f03a8b17680183327709edc9f936632ab0d75c812a326f4154a2e67",
+    "03-feuillage": "10606b4ca79a097117dcb32f0766aad7f29be6488785296fd30b877d92f66c05",
+    "03-ramures": "98293fd87f6a7116edf6bdd0bad72a33cbc33130bd266246c7d3fdcd5856ac88",
+}
+for _key, _sha in REPRISES.items():
+    _draw, _motif = _key.split("-")
+    PANELS[_key] = {
+        "svg": CAMPAIGN / f"chatgpt-{_draw}/{_motif}.svg",
+        "sha256": _sha,
+        "manual_mm": None,
+        "target_mm": LIMITS[_motif],
+    }
+GROUPS = {"initial": ("bambou", "ramures"), "reprises": tuple(REPRISES)}
 SPEC = conformance.default_spec()
 
 
@@ -149,6 +172,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--only", choices=sorted(PANELS))
+    parser.add_argument("--group", choices=sorted(GROUPS), default="initial")
     parser.add_argument("--rounds", type=int, default=4)
     parser.add_argument("--parallel", type=int, default=3)
     parser.add_argument("--confirm", action="store_true", help="also verify at 2 mm")
@@ -159,17 +183,24 @@ if __name__ == "__main__":
     args.destination.mkdir(parents=True, exist_ok=True)
     if args.label and not args.only:
         parser.error("--label requires --only")
-    for name in [args.only] if args.only else sorted(PANELS):
-        result = run(
-            name,
-            args.destination,
-            confirm=args.confirm,
-            rounds=args.rounds,
-            parallel=args.parallel,
-            reuse=args.reuse,
-            target=args.target,
-            label=args.label,
-        )
+    for name in [args.only] if args.only else GROUPS[args.group]:
+        try:
+            result = run(
+                name,
+                args.destination,
+                confirm=args.confirm,
+                rounds=args.rounds,
+                parallel=args.parallel,
+                reuse=args.reuse,
+                target=args.target,
+                label=args.label,
+            )
+        except (InputError, RuntimeError) as error:
+            # A draw the search cannot handle is recorded, not skipped silently.
+            failure = {"panneau": name, "source_sha256": PANELS[name]["sha256"], "echec": str(error)}
+            write_json(args.destination / (args.label or name) / "resultats.json", failure)
+            print(json.dumps(failure, ensure_ascii=False))
+            continue
         print(json.dumps({k: result[k] for k in ("panneau", "cible_mm", "manuel_mm", "ajout_mm2")}, ensure_ascii=False))
         for item in result["recherche"]["verification"]:
             print(f"  maille {item['mesh_mm']:g} : {item['baseline_mm']:.5f} → {item['final_mm']:.5f} mm")
