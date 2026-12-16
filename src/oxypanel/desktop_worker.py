@@ -445,6 +445,19 @@ def dispatch(request):
         return declare(_required_text(request,'path'),_required_text(request,'export_id'),
                        _required_text(request,'expected_record_sha256'),_required_text(request,'expected_archive_sha256'),
                        _required_text(request,'recipient'),_required_text(request,'channel'))
+    if operation == "record_supplier_response":
+        from .supplier_response import record
+        fields = {'response_date', 'reference', 'quantity', 'decision', 'reservations', 'confirmed_rules'}
+        if set(request) != {'operation', 'path', 'transmission_id', 'expected_archive_sha256'} | fields:
+            raise InputError('Réponse fournisseur incompatible ; rien enregistré.')
+        return record(_required_text(request, 'path'), _required_text(request, 'transmission_id'),
+                      _required_text(request, 'expected_archive_sha256'), {k: request[k] for k in fields})
+    if operation == "apply_supplier_rules":
+        from .supplier_response import apply_rules
+        result = apply_rules(_required_text(request, 'path'), _required_text(request, 'response_id'),
+                             _required_text(request, 'expected_profile_sha256'),
+                             _required_value(request, 'confirmed_by'))
+        return {**result, "project_snapshot": projects.snapshot(_required_text(request, 'path'))}
     if operation == "workshop_delivery_summary":
         from .workshop_delivery import summary
         return summary(_required_text(request,'path'),_required_text(request,'export_id'),_required_text(request,'expected_archive_sha256'))

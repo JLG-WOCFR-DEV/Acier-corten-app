@@ -87,7 +87,10 @@ const defaultBudget = 120;
 // bring the measured total to 2 111.5 KiB; budget 2 110 → 2 115. Per-chunk limits stay unchanged. Loading the motif
 // catalogue by fetch would save about 21 KiB but splits main into some twenty chunks through top-level await; not
 // taken here.
-const totalBudget = 2115;
+// 16 December, roadmap 2.2 & 2.3: the recorded privacy status and Oxymax's reply (the SupplierResponse form in the
+// dossier chunk, its Effect contracts and two worker operations) bring the measured total to 2 119.5 KiB; budget
+// 2 115 → 2 125. Per-chunk limits stay unchanged.
+const totalBudget = 2125;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

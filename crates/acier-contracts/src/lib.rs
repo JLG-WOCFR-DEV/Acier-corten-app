@@ -272,6 +272,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "apply_correction",
     "apply_import_candidate",
     "apply_recipe",
+    "apply_supplier_rules",
     "backup_project",
     "calculate",
     "cancel_workshop_export",
@@ -333,6 +334,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "propose_correction",
     "propose_junction_variants",
     "publish_workshop_export",
+    "record_supplier_response",
     "recover_project",
     "recover_recipe",
     "redo",
@@ -459,6 +461,7 @@ pub fn decode_response(operation: &str, value: Value) -> Result<DecodedResponse,
         | "create_motif_draft"
         | "create_variant_study"
         | "declare_workshop_sent"
+        | "record_supplier_response"
         | "designate_output"
         | "duplicate_project"
         | "duplicate_recipe_step"
@@ -540,9 +543,9 @@ pub fn decode_response(operation: &str, value: Value) -> Result<DecodedResponse,
         "load_workshop_profile" => Ok(DecodedResponse::Workshop(Box::new(parse_and_validate(
             operation, value,
         )?))),
-        "save_workshop_profile" => Ok(DecodedResponse::SaveWorkshopProfile(Box::new(
-            parse_and_validate(operation, value)?,
-        ))),
+        "save_workshop_profile" | "apply_supplier_rules" => Ok(
+            DecodedResponse::SaveWorkshopProfile(Box::new(parse_and_validate(operation, value)?)),
+        ),
         "list_drafts" => Ok(DecodedResponse::DraftList(Box::new(parse_and_validate(
             operation, value,
         )?))),

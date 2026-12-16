@@ -1,6 +1,11 @@
 import { FrozenPiecesReferences } from './frozenPieces.ts';
 import { WorkshopExportRecords, WorkshopExports } from './workshopExports.ts';
-import { TransmissionDeclarations, WorkshopDelivery } from './workshopDelivery.ts';
+import {
+  TransmissionDeclarations,
+  WorkshopDelivery,
+  SupplierResponseRecords,
+  SupplierResponses,
+} from './workshopDelivery.ts';
 import { Schema } from 'effect';
 import { ReviewPeople, ReviewPeopleState, ReviewAction } from './reviewPeople.ts';
 import {
@@ -227,6 +232,7 @@ export const ProjectFile = record({
   frozen_pieces: optional(FrozenPiecesReferences),
   workshop_exports: optional(WorkshopExportRecords),
   workshop_transmissions: optional(TransmissionDeclarations),
+  supplier_responses: optional(SupplierResponseRecords),
   cutting_review_history: optional(Schema.Array(CuttingReviewRecord).check(Schema.isMaxLength(256))),
   review_journal: optional(ReviewJournalBinding),
   schema_version: Schema.Literal(1),
@@ -366,6 +372,7 @@ export const ProjectSnapshot = record({
     }),
   ),
   workshop_delivery: optional(WorkshopDelivery),
+  supplier_responses: optional(SupplierResponses),
   workshop_exports: optional(WorkshopExports),
   review_people: optional(ReviewPeopleState),
   dossier_choices: optional(DossierChoicesState),

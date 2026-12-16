@@ -407,6 +407,56 @@ def _installed_behavior(snapshot, combined_verdict):
     }
 
 
+def _supplier_reply(current, active_rev, evidence):
+    """The latest dated reply that answers the transmission of the active revision, if any."""
+    if not current:
+        return None
+    reply = current[-1]
+    labels = {"accepted": "acceptée", "accepted_with_reservations": "acceptée avec réserves", "refused": "refusée"}
+    evidence.append(
+        f"Réponse d'Oxymax du {reply['response_date']}, réf. {reply['reference']} : "
+        f"{labels[reply['decision']]} pour {reply['quantity']} pièce(s), révision {reply['revision']}"
+    )
+    if reply["rules_pending"]:
+        evidence.append(
+            f"{len(reply['rules_pending'])} règle(s) confirmée(s) à reporter au profil atelier "
+            "(validation explicite requise)"
+        )
+    elif reply["rules_applied"]:
+        evidence.append(f"{len(reply['rules_applied'])} règle(s) confirmée(s) reportée(s) au profil atelier")
+    if reply["decision"] == "accepted":
+        status, summary, missing, action = (
+            "ready",
+            f"Oxymax a accepté la révision {active_rev} ({reply['quantity']} pièce(s)).",
+            None,
+            "dossier" if reply["rules_pending"] else None,
+        )
+    elif reply["decision"] == "accepted_with_reservations":
+        status, summary, missing, action = (
+            "review",
+            f"Oxymax accepte la révision {active_rev} avec réserves.",
+            f"Lever les réserves : {reply['reservations']}",
+            "dossier",
+        )
+    else:
+        status, summary, missing, action = (
+            "blocked",
+            f"Oxymax a refusé la révision {active_rev}.",
+            f"Motif du refus : {reply['reservations']}",
+            "cutting",
+        )
+    return {
+        "id": "supplier_acceptance",
+        "question": "Qu'a accepté Oxymax ?",
+        "status": status,
+        "status_label": STATUS_LABELS[status],
+        "summary": summary,
+        "missing_proof": missing,
+        "evidence": evidence,
+        "next_action": action,
+    }
+
+
 def _supplier_acceptance(snapshot):
     project = snapshot["project"]
     active_rev = project.get("active_revision")
@@ -417,6 +467,17 @@ def _supplier_acceptance(snapshot):
 
     if dossier_review.get("status"):
         evidence.append(f"Revue dossier : {dossier_review['status']}")
+
+    responses = (snapshot.get("supplier_responses") or {}).get("entries") or []
+    answered = _supplier_reply([r for r in responses if r.get("current")], active_rev, evidence)
+    if answered is not None:
+        return answered
+    older = sorted({r["revision"] for r in responses if not r.get("current")})
+    if older:
+        evidence.append(
+            f"Réponse d'Oxymax sur un dossier antérieur (révision {', '.join(older)}) : "
+            "elle ne vaut pas pour le dossier actuel"
+        )
 
     current_sent = [
         e for e in entries if e.get("current") and e.get("declaration") is not None

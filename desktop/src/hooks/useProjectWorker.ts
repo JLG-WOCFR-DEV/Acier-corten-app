@@ -59,7 +59,9 @@ export function createProjectWorkerCallbacks(
     result: (response, payload, context) => {
       const operation = String(payload.operation ?? 'opération');
       if (
-        (['save_workshop_profile', 'save_dossier_inputs', 'measure_privacy'].includes(operation) &&
+        (['save_workshop_profile', 'save_dossier_inputs', 'measure_privacy', 'apply_supplier_rules'].includes(
+          operation,
+        ) &&
           response.project_snapshot) ||
         (operation === 'repair_journal' && payload.project_copy !== 'previous' && project.data?.path === response.path)
       ) {

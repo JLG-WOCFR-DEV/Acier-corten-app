@@ -28,7 +28,7 @@ MUTATIONS = frozenset((
     'update_review_people', 'second_review', 'revoke_review', 'freeze_workshop_pieces',
     'prepare_workshop_export', 'publish_workshop_export', 'cancel_workshop_export',
     'resume_workshop_export',
-    'declare_workshop_sent', 'measure_privacy',
+    'declare_workshop_sent', 'measure_privacy', 'record_supplier_response', 'apply_supplier_rules',
 ))
 
 _operation_name = re.compile(r'[a-z][a-z0-9_]*')

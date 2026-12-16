@@ -114,6 +114,8 @@ export const journalMutationOperations = [
   'resume_workshop_export',
   'declare_workshop_sent',
   'measure_privacy',
+  'record_supplier_response',
+  'apply_supplier_rules',
 ];
 export function journalMutationRequest(data: WorkerData | null, payload: WorkerData): WorkerData {
   if (!data || data.path !== payload.path || !journalMutationOperations.includes(payload.operation)) return payload;

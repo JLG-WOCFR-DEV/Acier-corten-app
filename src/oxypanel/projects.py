@@ -72,6 +72,9 @@ def _validate_project(root, project):
     if 'review_people' in project:
         from .review_people import validate as validate_review_people
         validate_review_people(project['review_people'])
+    if 'supplier_responses' in project:
+        from .supplier_response import validate as validate_responses
+        validate_responses(project)
     if 'privacy' in project:
         from .privacy_record import validate as validate_privacy
         validate_privacy(project['privacy'])
@@ -675,6 +678,14 @@ def _snapshot(root, review_unavailable=False):
         result['workshop_exports'] = describe_workshop_exports(root, project)
         from .workshop_delivery import describe as describe_delivery
         result['workshop_delivery'] = describe_delivery(project, result['workshop_exports'])
+        if project.get('supplier_responses'):
+            from .supplier_response import describe as describe_responses
+            from . import workshop_profile
+            try:
+                profile = workshop_profile.load(root)['profile']
+            except InputError:
+                profile = None  # an unreadable profile holds no copied rule
+            result['supplier_responses'] = describe_responses(project, result['workshop_delivery'], profile)
     from .source_import import metadata
     result['input_metadata'] = metadata(local_file(root, project['source']['path']))
     from .import_candidates import history_state

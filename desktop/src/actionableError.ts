@@ -337,6 +337,11 @@ const guidance: Record<string, Guidance> = {
     consequence: 'Le profil enregistré reste conservé.',
     next: 'Renseignez des valeurs positives en mm, puis leur source avant confirmation.',
   },
+  supplier_response: {
+    title: 'Réponse d’Oxymax à compléter',
+    consequence: 'Rien n’a été enregistré ; le projet reste inchangé.',
+    next: 'Vérifiez la date, la référence, la quantité et la mesure de chaque règle confirmée.',
+  },
   comparison_conflict: {
     title: 'La comparaison doit être actualisée',
     consequence: '',

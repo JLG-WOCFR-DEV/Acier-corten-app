@@ -333,6 +333,7 @@ export const ResponseContracts = {
   cancel_workshop_export: ProjectSnapshot,
   inspect_workshop_exports: WorkshopExports,
   declare_workshop_sent: ProjectSnapshot,
+  record_supplier_response: ProjectSnapshot,
   workshop_delivery_summary: WorkshopDeliverySummary,
   resume_workshop_export: ProjectSnapshot,
   export_review: record({ directory: text, index: text, files: natural, purpose: Schema.Literal('dossier de revue') }),
@@ -363,6 +364,11 @@ export const ResponseContracts = {
   suggest_bridges: CorrectionProposal,
   load_workshop_profile: WorkshopResponse,
   save_workshop_profile: record({
+    ...workshopResponseFields,
+    downgraded_stock_references: optional(Schema.Array(text)),
+    project_snapshot: ProjectSnapshot,
+  }),
+  apply_supplier_rules: record({
     ...workshopResponseFields,
     downgraded_stock_references: optional(Schema.Array(text)),
     project_snapshot: ProjectSnapshot,

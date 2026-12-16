@@ -38,6 +38,7 @@ import {
   Thicken,
 } from './geometry.ts';
 import { WorkshopProfile } from './workshop.ts';
+import { ConfirmedRules, supplierDecisions } from './workshopDelivery.ts';
 import { FramingOptions, FrameDimensions } from './framing.ts';
 import { candidateId } from './importCandidate.ts';
 import { DossierInputs } from './dossierInputs.ts';
@@ -428,6 +429,23 @@ export const RequestContracts = {
     expected_archive_sha256: sha256,
     recipient: text,
     channel: Schema.Literals(['email', 'manual']),
+  }),
+  record_supplier_response: request('record_supplier_response', {
+    path: text,
+    transmission_id: text,
+    expected_archive_sha256: sha256,
+    response_date: text,
+    reference: text,
+    quantity: integer,
+    decision: Schema.Literals(supplierDecisions),
+    reservations: Schema.String,
+    confirmed_rules: ConfirmedRules,
+  }),
+  apply_supplier_rules: request('apply_supplier_rules', {
+    ...path,
+    response_id: text,
+    expected_profile_sha256: sha256,
+    confirmed_by: text,
   }),
   workshop_delivery_summary: request('workshop_delivery_summary', {
     path: text,

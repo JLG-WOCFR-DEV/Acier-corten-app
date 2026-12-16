@@ -1,5 +1,6 @@
 """Capture real dispatcher responses in isolated projects, without starting solvers."""
 from contextlib import redirect_stdout
+from datetime import date
 from copy import deepcopy
 import io
 import json
@@ -346,6 +347,12 @@ def capture_corpus(base):
     export_project=native_call('declare_workshop_sent','corpus-declare-sent',export_project['journal_context_sha256'],
         path=review_project['path'],export_id=export_row['id'],expected_record_sha256=export_row['record_sha256'],
         expected_archive_sha256=export_row['archive_sha256'],recipient='Atelier de recette',channel='email')
+    declaration=export_project['workshop_delivery']['entries'][0]['declaration']
+    export_project=native_call('record_supplier_response','corpus-supplier-reply',export_project['journal_context_sha256'],
+        path=review_project['path'],transmission_id=declaration['id'],expected_archive_sha256=declaration['archive_sha256'],
+        response_date=date.today().isoformat(),reference='OXY-CORPUS',quantity=2,decision='accepted',reservations='',
+        confirmed_rules={'bridges':{'value':'Ponts de 6 mm','measurement':{'unit':'mm','value':6}}})
+    supplier_reply=export_project['supplier_responses']['entries'][-1]
     export_project=native_call('prepare_workshop_export','corpus-prepare-cancel-export',export_project['journal_context_sha256'],
         path=review_project['path'],frozen_id=frozen_ref['id'],expected_manifest_sha256=frozen_ref['manifest_sha256'])
     cancelled=export_project['workshop_exports']['entries'][-1]
@@ -354,7 +361,11 @@ def capture_corpus(base):
     call('inspect_workshop_exports',path=review_project['path'])
     call('inspect_frozen_pieces',directory=str(Path(review_project['path'])/review_project['project']['frozen_pieces'][-1]['directory']))
     call('inspect_review_history',path=review_project['path'],scope='dossier')
-    native_call('revoke_review','corpus-revoke-review',review_project['journal_context_sha256'],**action_fields)
+    review_project=native_call('revoke_review','corpus-revoke-review',review_project['journal_context_sha256'],**action_fields)
+    # Copying confirmed rules marks the project dirty: keep it after every other step on this project.
+    review_profile=call('load_workshop_profile',path=review_project['path'])
+    native_call('apply_supplier_rules','corpus-apply-supplier-rules',review_project['journal_context_sha256'],
+        path=review_project['path'],response_id=supplier_reply['id'],expected_profile_sha256=review_profile['etag'],confirmed_by='Recette')
     # Last: a schema 5/6 save marks the project dirty, which later steps would refuse.
     from oxypanel.workshop_profile import upgrade_v6
     profile = call('load_workshop_profile', path=root)
