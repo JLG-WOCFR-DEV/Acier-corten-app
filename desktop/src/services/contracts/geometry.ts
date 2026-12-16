@@ -172,6 +172,80 @@ export const RetouchArchiveSummary = record({
   pixels: nullable(Schema.Tuple([integer, integer])),
   traced_pixels: nullable(Schema.Tuple([integer, integer])),
 });
+export const ReinforcementStep = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal('bridge'),
+    points: Schema.Array(point).check(Schema.isMinLength(2), Schema.isMaxLength(8)),
+    width_mm: positive,
+    fillet_radius_mm: nonnegative.check(Schema.isLessThanOrEqualTo(25)),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal('fillet'),
+    center: point,
+    radius_mm: positive,
+    fillet_radius_mm: positive.check(Schema.isBetween({ minimum: 0.5, maximum: 25 })),
+  }),
+  Schema.Struct({ kind: Schema.Literal('thicken'), center: point, radius_mm: positive, amount_mm: positive }),
+]);
+export const ReinforcementSet = Schema.Struct({
+  steps: Schema.Array(ReinforcementStep).check(Schema.isMinLength(1), Schema.isMaxLength(12)),
+  preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+});
+const ReinforcementRun = record({
+  label: text,
+  mesh_mm: positive,
+  max_displacement_mm: nonnegative,
+  mass_kg: nullable(nonnegative),
+  run_sha256: sha256,
+  directory: nullable(text),
+});
+export const ReinforcementSearchReport = record({
+  schema_version: Schema.Literal(1),
+  solver: Schema.Literals(['aster', 'calculix']),
+  screen_mesh_mm: positive,
+  verify_meshes_mm: Schema.Array(positive).check(Schema.isMinLength(1), Schema.isMaxLength(2)),
+  target_mm: nullable(positive),
+  baseline_screen_mm: nonnegative,
+  baseline_peak_svg_mm: point,
+  final_screen_mm: nonnegative,
+  rounds: Schema.Array(
+    record({
+      round: integer,
+      start_mm: nonnegative,
+      candidates: Schema.Array(
+        record({
+          label: text,
+          description: text,
+          step: ReinforcementStep,
+          status: Schema.Literals(['screened', 'rejected', 'failed']),
+          reason: nullable(Schema.String),
+          max_displacement_mm: nullable(nonnegative),
+          added_area_mm2: nullable(finite),
+        }),
+      ),
+      accepted: nullable(text),
+    }),
+  ),
+  verification: Schema.Array(
+    record({
+      mesh_mm: positive,
+      baseline_mm: nonnegative,
+      final_mm: nonnegative,
+      improvement_percent: finite,
+      baseline_peak_svg_mm: point,
+      final_peak_svg_mm: point,
+      baseline_run: nullable(ReinforcementRun),
+      final_run: nullable(ReinforcementRun),
+    }),
+  ),
+  meets_target: nullable(Schema.Boolean),
+  stop_reason: Schema.Literals(['target_reached', 'no_gain', 'no_candidate', 'max_rounds']),
+  added_area_mm2: nonnegative,
+  added_mass_g: nonnegative,
+  elapsed_seconds: nonnegative,
+  notice: text,
+  work_directory: text,
+});
 export const JunctionSummary = record({
   mass_delta_g: finite,
   cut_length_delta_mm: finite,
@@ -194,6 +268,7 @@ export const correctionFields = {
   bridge_group: BridgeGroup,
   reinforce_junction: ReinforceJunction,
   ai_retouch: AiRetouch,
+  reinforcement_set: ReinforcementSet,
 };
 export const correction = Schema.Literals([
   'bridge',
@@ -203,6 +278,7 @@ export const correction = Schema.Literals([
   'bridge_group',
   'reinforce_junction',
   'ai_retouch',
+  'reinforcement_set',
 ]);
 export const CorrectionParameters = Schema.Union([
   Bridge,
@@ -212,6 +288,7 @@ export const CorrectionParameters = Schema.Union([
   BridgeGroup,
   ReinforceJunction,
   AiRetouch,
+  ReinforcementSet,
 ]);
 
 const changeMetrics = record({
@@ -253,6 +330,12 @@ const variants = <F extends Schema.Struct.Fields>(fields: F) =>
       parameters: AiRetouch,
       junction_summary: optional(JunctionSummary),
       retouch_archive: optional(RetouchArchiveSummary),
+    }),
+    record({
+      ...fields,
+      operation: Schema.Literal('reinforcement_set'),
+      parameters: ReinforcementSet,
+      reinforcement_search: optional(ReinforcementSearchReport),
     }),
   ]);
 export const CorrectionPreview = variants({

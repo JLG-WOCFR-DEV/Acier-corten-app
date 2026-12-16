@@ -17,6 +17,7 @@ import { verdictBadge, verdictRows, type Verdict } from '../verdictDisplay';
 
 const JunctionReinforcePanel = lazy(() => import('../JunctionReinforcePanel'));
 const AiRetouchPanel = lazy(() => import('../AiRetouchPanel'));
+const ReinforcementSearchPanel = lazy(() => import('../ReinforcementSearchPanel'));
 type GeometryParametersProps = {
   stage: 'motif' | 'cutting';
   settings: Data;
@@ -332,6 +333,7 @@ export function GeometryParameters({
                 <option value="bridge_group">Relier tous les îlots</option>
                 <option value="reinforce_junction">Renforcer un raccord (congé protégé)</option>
                 <option value="ai_retouch">Réinsérer une retouche image IA (hors masque protégé)</option>
+                <option value="reinforcement_search">Chercher des renforts (calcul mécanique)</option>
                 <option value="thicken">Épaissir le métal dans le plan</option>
                 <option value="remove_hole">Supprimer un évidement</option>
                 <option value="simplify_contours">Simplifier les petits segments du contour</option>
@@ -374,6 +376,29 @@ export function GeometryParameters({
                   panel={panel}
                   widthMm={settings.panel_width_mm}
                   heightMm={settings.panel_height_mm}
+                  native={native}
+                  busy={busy}
+                  usable={usable}
+                  perform={perform}
+                  onSelectProposal={(value) => {
+                    setLivePreview(null);
+                    setProposal(value);
+                    setShowProposal(true);
+                    setShowDifferences(true);
+                  }}
+                  onKeepOriginal={() => {
+                    setProposal(null);
+                    setLivePreview(null);
+                    setFinding(null);
+                  }}
+                />
+              </Suspense>
+            ) : correction === 'reinforcement_search' ? (
+              <Suspense fallback={null}>
+                <ReinforcementSearchPanel
+                  key={`${data.path}:${panel}`}
+                  path={data.path}
+                  panel={panel}
                   native={native}
                   busy={busy}
                   usable={usable}
@@ -480,11 +505,13 @@ export function GeometryParameters({
                 />
               </>
             )}
-            {correction !== 'reinforce_junction' && correction !== 'ai_retouch' && (
-              <button className="full" disabled={!native || busy || !usable} onClick={() => void previewCorrection()}>
-                Prévisualiser la proposition
-              </button>
-            )}
+            {correction !== 'reinforce_junction' &&
+              correction !== 'ai_retouch' &&
+              correction !== 'reinforcement_search' && (
+                <button className="full" disabled={!native || busy || !usable} onClick={() => void previewCorrection()}>
+                  Prévisualiser la proposition
+                </button>
+              )}
             {proposal && (
               <>
                 {proposal.operation === 'bridge_group' && (
@@ -565,21 +592,24 @@ export function GeometryParameters({
                 </button>
               </>
             )}
-            {correction !== 'bridge_group' && correction !== 'reinforce_junction' && correction !== 'ai_retouch' && (
-              <RecipePanel
-                key={data.path}
-                usable={usable}
-                recipe={data.recipe ?? null}
-                path={data.path}
-                panel={panel}
-                correction={correction}
-                points={points}
-                native={native}
-                busy={busy}
-                perform={perform}
-                onPreview={(svg) => setLivePreview(svg ? { preview_svg: svg } : null)}
-              />
-            )}
+            {correction !== 'bridge_group' &&
+              correction !== 'reinforce_junction' &&
+              correction !== 'ai_retouch' &&
+              correction !== 'reinforcement_search' && (
+                <RecipePanel
+                  key={data.path}
+                  usable={usable}
+                  recipe={data.recipe ?? null}
+                  path={data.path}
+                  panel={panel}
+                  correction={correction}
+                  points={points}
+                  native={native}
+                  busy={busy}
+                  perform={perform}
+                  onPreview={(svg) => setLivePreview(svg ? { preview_svg: svg } : null)}
+                />
+              )}
           </details>
         </>
       )}

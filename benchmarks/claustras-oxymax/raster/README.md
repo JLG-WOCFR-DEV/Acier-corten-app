@@ -36,6 +36,10 @@ PYTHONPATH=src .venv/bin/python -m oxypanel.conformance image.png sortie.svg --w
 
 Les seuils sont ceux du brief de l'application (pont 8 mm, ouverture 3 mm, bordure 20 mm), provisoires tant qu'Oxymax ne les a pas confirmés.
 
+## Recherche automatique de renforts · 16 décembre 2026
+
+L’application cherche des ponts, des congés et des épaississements locaux à partir du point le plus mobile. Elle crible les candidats avec CalculiX et vérifie la géométrie retenue sur des mailles de 3 et 2 mm. Sur le bambou, un seul pont vers le cadre fait passer la flèche de 0,404 à 0,173 mm, mieux que la nervure manuelle (0,279 mm). Sur 02-ramures, un pont placé à l’endroit du premier raccord manuel suffit à passer sous la limite comparative : 0,190 → 0,128 mm. En visant 0,0955 mm, la valeur de la variante manuelle, trois ponts atteignent 0,101 mm sans aggraver la découpe. [Méthode, résultats et limites](recherche-renforts-2026-12-16/README.md)
+
 ## Réinsertion vectorielle des retouches IA · 15 décembre 2026
 
 Les retouches ChatGPT et ComfyUI du 25 novembre ont été rejouées sans nouvelle génération, en réinsérant les contours vectoriels d’origine hors du masque au lieu de recomposer les pixels. Après correction du contact au bord du masque des ramures, les 22 SVG sont lisibles. La médiane du changement hors masque par tour passe de 0,579 % à 0,033 % du panneau. Les reprises acceptées passent de 4 à 3 sur 12. Le banc contrôle aussi la dérive cumulée depuis l’original. [Méthode, résultats et limites](reinsertion-vectorielle-2026-12-15/bilan.md)

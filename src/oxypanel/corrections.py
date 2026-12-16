@@ -168,6 +168,17 @@ def transform_panel(geometry, settings, operation, parameters, *, reserved_zones
             raise InputError('Le renfort dépasse la zone autorisée.')
         if preserved is not None and changed.symmetric_difference(geometry).intersection(preserved).area > 1e-6:
             raise InputError('Le renfort modifierait une zone de dessin protégée.')
+    elif operation=='reinforcement_set':
+        from .reinforcement_search import apply_steps, check_change, validate_steps
+        if not isinstance(parameters, dict) or set(parameters) - {'steps', 'preserved_zones'}:
+            raise InputError('Ensemble de renforts : champs inconnus.')
+        steps = validate_steps(parameters.get('steps'), settings)
+        _, preserved = _preserved_rects(parameters.get('preserved_zones'), settings)
+        check_zone_conflicts(geometry, preserved, reserved_zones)
+        changed = apply_steps(geometry, steps, settings)
+        reason = check_change(geometry, changed, settings, preserved)
+        if reason:
+            raise InputError(reason)
     else:raise InputError('Correction non prise en charge')
     if not changed.is_valid or changed.is_empty:raise InputError('Proposition géométrique invalide')
     difference=changed.symmetric_difference(geometry).area
@@ -295,9 +306,10 @@ def suggest_bridge(root, panel, *, center=None, width_mm=None, expected_revision
         return _propose(root, panel, 'bridge_group', {'bridges': bridges})
 
 
-def _propose(root,panel,operation,parameters):
+def _propose(root,panel,operation,parameters,*,extra=None):
     root, settings, revision, project, changed, difference, geometry = _geometry_change(root, panel, operation, parameters)
     before, after = analyze_project_geometry(root,geometry,settings), analyze_project_geometry(root,changed,settings)
+    extra_fields = extra
     extra = _junction_extra(operation, parameters, settings, before, after, geometry, changed)
     from .review_journal import _safe
     identifier='proposal-'+uuid.uuid4().hex[:12];dest=_safe(root,'proposals/'+identifier);dest.mkdir(parents=True)
@@ -308,7 +320,7 @@ def _propose(root,panel,operation,parameters):
           'panel':panel,'operation':operation,'parameters':parameters,'difference_area_mm2':difference,
           'added_metal_mm2':changed.difference(geometry).area,'removed_metal_mm2':geometry.difference(changed).area,
           'before':before,'after':after,'geometry_sha256':file_digest(dest/'geometry.wkt'),
-          **extra,'purpose':'proposal_only_not_applied'}
+          **extra,**(extra_fields or {}),'purpose':'proposal_only_not_applied'}
     write_json(dest/'proposal.json',data)
     return {**data,'preview_svg':(dest/'preview.svg').read_text(),**difference_layers(geometry,changed,settings)}
 

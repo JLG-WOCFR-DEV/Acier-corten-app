@@ -620,6 +620,140 @@ impl Validate for AiRetouchParams {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum ReinforcementStep {
+    Bridge { points: Vec<Point2>, width_mm: f64, fillet_radius_mm: f64 },
+    Fillet { center: Point2, radius_mm: f64, fillet_radius_mm: f64 },
+    Thicken { center: Point2, radius_mm: f64, amount_mm: f64 },
+}
+
+impl Validate for ReinforcementStep {
+    fn validate(&self) -> Result<(), ContractError> {
+        match self {
+            Self::Bridge { points, width_mm, fillet_radius_mm } => {
+                if !(2..=8).contains(&points.len()) {
+                    return Err(ContractError::validation("reinforcement_step.points", "2 to 8 points"));
+                }
+                for p in points {
+                    check_finite("reinforcement_step.points", p[0])?;
+                    check_finite("reinforcement_step.points", p[1])?;
+                }
+                check_positive("reinforcement_step.width_mm", *width_mm)?;
+                check_between("reinforcement_step.fillet_radius_mm", *fillet_radius_mm, 0.0, 25.0)
+            }
+            Self::Fillet { center, radius_mm, fillet_radius_mm } => {
+                check_finite("reinforcement_step.center", center[0])?;
+                check_finite("reinforcement_step.center", center[1])?;
+                check_positive("reinforcement_step.radius_mm", *radius_mm)?;
+                check_between("reinforcement_step.fillet_radius_mm", *fillet_radius_mm, 0.5, 25.0)
+            }
+            Self::Thicken { center, radius_mm, amount_mm } => {
+                check_finite("reinforcement_step.center", center[0])?;
+                check_finite("reinforcement_step.center", center[1])?;
+                check_positive("reinforcement_step.radius_mm", *radius_mm)?;
+                check_positive("reinforcement_step.amount_mm", *amount_mm)
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ReinforcementSetParams {
+    pub steps: Vec<ReinforcementStep>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preserved_zones: Option<Vec<RectMm>>,
+}
+
+impl Validate for ReinforcementSetParams {
+    fn validate(&self) -> Result<(), ContractError> {
+        if !(1..=12).contains(&self.steps.len()) {
+            return Err(ContractError::validation("reinforcement_set.steps", "1 to 12 steps"));
+        }
+        for step in &self.steps {
+            step.validate()?;
+        }
+        if let Some(ref zones) = self.preserved_zones {
+            if zones.len() > 16 {
+                return Err(ContractError::validation(
+                    "reinforcement_set.preserved_zones",
+                    "max 16 preserved zones",
+                ));
+            }
+            for &z in zones {
+                check_rect("reinforcement_set.preserved_zones", z)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ReinforcementCheck {
+    pub mesh_mm: f64,
+    pub baseline_mm: f64,
+    pub final_mm: f64,
+    pub improvement_percent: f64,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+/// Screening rounds and run summaries stay in `extra`; the verified deflections are typed.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ReinforcementSearchReport {
+    pub schema_version: u8,
+    pub solver: String,
+    pub screen_mesh_mm: f64,
+    pub verify_meshes_mm: Vec<f64>,
+    pub target_mm: Option<f64>,
+    pub baseline_screen_mm: f64,
+    pub final_screen_mm: f64,
+    pub verification: Vec<ReinforcementCheck>,
+    pub meets_target: Option<bool>,
+    pub stop_reason: String,
+    pub added_mass_g: f64,
+    pub work_directory: String,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for ReinforcementSearchReport {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.schema_version != 1 {
+            return Err(ContractError::validation("reinforcement_search.schema_version", "must be 1"));
+        }
+        if !matches!(self.solver.as_str(), "calculix" | "aster") {
+            return Err(ContractError::validation("reinforcement_search.solver", "calculix or aster"));
+        }
+        check_positive("reinforcement_search.screen_mesh_mm", self.screen_mesh_mm)?;
+        if !(1..=2).contains(&self.verify_meshes_mm.len()) || self.verification.len() != self.verify_meshes_mm.len() {
+            return Err(ContractError::validation(
+                "reinforcement_search.verification",
+                "one check per verification mesh",
+            ));
+        }
+        for (check, &mesh) in self.verification.iter().zip(&self.verify_meshes_mm) {
+            check_positive("reinforcement_search.verify_meshes_mm", mesh)?;
+            if check.mesh_mm != mesh {
+                return Err(ContractError::validation("reinforcement_search.verification", "mesh order"));
+            }
+            check_nonnegative("reinforcement_search.verification.baseline_mm", check.baseline_mm)?;
+            check_nonnegative("reinforcement_search.verification.final_mm", check.final_mm)?;
+            check_finite("reinforcement_search.verification.improvement_percent", check.improvement_percent)?;
+        }
+        if let Some(target) = self.target_mm {
+            check_positive("reinforcement_search.target_mm", target)?;
+        }
+        check_nonnegative("reinforcement_search.baseline_screen_mm", self.baseline_screen_mm)?;
+        check_nonnegative("reinforcement_search.final_screen_mm", self.final_screen_mm)?;
+        if !matches!(self.stop_reason.as_str(), "target_reached" | "no_gain" | "no_candidate" | "max_rounds") {
+            return Err(ContractError::validation("reinforcement_search.stop_reason", "unknown stop reason"));
+        }
+        check_nonnegative("reinforcement_search.added_mass_g", self.added_mass_g)?;
+        check_nonempty("reinforcement_search.work_directory", &self.work_directory)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RetouchArchiveSummary {
     pub archive_path: String,
     pub source_sha256: String,
@@ -673,6 +807,7 @@ pub enum CorrectionPayload {
     BridgeGroup(BridgeGroupParams),
     ReinforceJunction(ReinforceJunctionParams),
     AiRetouch(AiRetouchParams),
+    ReinforcementSet(ReinforcementSetParams),
 }
 
 impl Validate for CorrectionPayload {
@@ -685,6 +820,7 @@ impl Validate for CorrectionPayload {
             Self::BridgeGroup(p) => p.validate(),
             Self::ReinforceJunction(p) => p.validate(),
             Self::AiRetouch(p) => p.validate(),
+            Self::ReinforcementSet(p) => p.validate(),
         }
     }
 }
@@ -770,6 +906,8 @@ pub struct CorrectionProposal {
     pub junction_summary: Option<JunctionSummary>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub retouch_archive: Option<RetouchArchiveSummary>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reinforcement_search: Option<ReinforcementSearchReport>,
     #[serde(flatten)]
     pub extra: ExtraFields,
 }
@@ -800,6 +938,9 @@ impl Validate for CorrectionProposal {
         }
         if let Some(ref ra) = self.retouch_archive {
             ra.validate()?;
+        }
+        if let Some(ref rs) = self.reinforcement_search {
+            rs.validate()?;
         }
         Ok(())
     }

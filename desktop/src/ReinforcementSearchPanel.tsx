@@ -1,0 +1,149 @@
+import { useState } from 'react';
+import { number } from './workbench/display';
+import type { Data } from './workbench/types';
+
+type Props = {
+  path: string;
+  panel: number;
+  native: boolean;
+  busy: boolean;
+  usable: boolean;
+  perform: (payload: Data) => Promise<Data | undefined>;
+  onSelectProposal: (proposal: Data) => void;
+  onKeepOriginal: () => void;
+};
+
+const STOP_REASONS: Record<string, string> = {
+  target_reached: 'flèche visée atteinte au criblage',
+  no_gain: 'plus aucun candidat ne gagne 2 %',
+  no_candidate: 'plus aucun candidat ne passe les contrôles de découpe',
+  max_rounds: 'nombre de tours atteint',
+};
+
+/** Screen local bridges, fillets and thickening with the mechanical solver, then verify on finer meshes. */
+export default function ReinforcementSearchPanel({
+  path,
+  panel,
+  native,
+  busy,
+  usable,
+  perform,
+  onSelectProposal,
+  onKeepOriginal,
+}: Props) {
+  const [target, setTarget] = useState<number>(Number.NaN);
+  const [rounds, setRounds] = useState(3);
+  const [confirm, setConfirm] = useState(false);
+  const [budget, setBudget] = useState<number>(Number.NaN);
+  const [proposal, setProposal] = useState<Data | null>(null);
+
+  async function runSearch() {
+    const response = await perform({
+      operation: 'search_reinforcements',
+      path,
+      panel,
+      max_rounds: rounds,
+      ...(Number.isFinite(target) && target > 0 ? { target_mm: target } : {}),
+      ...(Number.isFinite(budget) && budget > 0 ? { max_added_mass_g: budget } : {}),
+      ...(confirm ? { confirm_mesh_mm: 2 } : {}),
+    });
+    if (response) {
+      setProposal(response);
+      onSelectProposal(response);
+    }
+  }
+
+  const search = proposal?.reinforcement_search;
+  return (
+    <div className="reinforcement-search-panel" data-reinforcement-search="auto">
+      <p className="helper">
+        Part du point le plus mobile sous le cas mécanique du projet. Chaque tour crible quelques ponts, congés et
+        épaississements locaux sur maille de 6 mm, garde le meilleur, puis la géométrie finale est recalculée sur maille
+        de 3 mm. Comptez plusieurs minutes ; rien n’est appliqué sans votre accord.
+      </p>
+      <label className="field">
+        <span>Flèche visée (facultatif)</span>
+        <input
+          type="number"
+          step="any"
+          min={0}
+          placeholder="mm"
+          value={Number.isFinite(target) ? target : ''}
+          onChange={(e) => setTarget(e.target.valueAsNumber)}
+        />
+      </label>
+      <label className="field">
+        <span>Tours de recherche</span>
+        <input
+          type="number"
+          min={1}
+          max={6}
+          step={1}
+          value={rounds}
+          onChange={(e) => setRounds(Math.min(6, Math.max(1, Math.round(e.target.valueAsNumber || 1))))}
+        />
+      </label>
+      <label className="field">
+        <span>Masse ajoutée maximale (facultatif)</span>
+        <input
+          type="number"
+          step="any"
+          min={0}
+          placeholder="g"
+          value={Number.isFinite(budget) ? budget : ''}
+          onChange={(e) => setBudget(e.target.valueAsNumber)}
+        />
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
+        Confirmer aussi sur maille de 2 mm
+      </label>
+      <button type="button" className="full" disabled={!native || busy || !usable} onClick={() => void runSearch()}>
+        Chercher des renforts
+      </button>
+      {search && (
+        <section className="reinforcement-search-result" aria-label="Résultat de la recherche de renforts">
+          {search.verification.map((item: Data) => (
+            <p className="helper" key={item.mesh_mm}>
+              Maille {number(item.mesh_mm)} mm : {number(item.baseline_mm, 4)} → {number(item.final_mm, 4)} mm (−
+              {number(item.improvement_percent, 1)} %)
+            </p>
+          ))}
+          <p className="helper">
+            {proposal?.parameters.steps.length} renfort{proposal?.parameters.steps.length > 1 ? 's' : ''} · +
+            {number(search.added_mass_g, 1)} g · arrêt : {STOP_REASONS[search.stop_reason] ?? search.stop_reason}
+            {search.meets_target != null && (search.meets_target ? ' · cible tenue' : ' · cible non tenue')}
+          </p>
+          <details>
+            <summary>Candidats criblés</summary>
+            {search.rounds.map((round: Data) => (
+              <ol key={round.round} aria-label={`Tour ${round.round}`}>
+                {round.candidates.map((item: Data) => (
+                  <li key={item.label}>
+                    {item.label === round.accepted ? '✔ ' : ''}
+                    {item.description} —{' '}
+                    {item.max_displacement_mm != null
+                      ? `${number(item.max_displacement_mm, 4)} mm`
+                      : (item.reason ?? item.status)}
+                  </li>
+                ))}
+              </ol>
+            ))}
+          </details>
+          <p className="helper">{search.notice}</p>
+          <button
+            type="button"
+            className="full"
+            disabled={busy}
+            onClick={() => {
+              setProposal(null);
+              onKeepOriginal();
+            }}
+          >
+            Conserver l’original
+          </button>
+        </section>
+      )}
+    </div>
+  );
+}

@@ -352,6 +352,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "save_dossier_inputs",
     "save_settings_draft",
     "save_workshop_profile",
+    "search_reinforcements",
     "second_review",
     "set_import_framing",
     "stability_cycle",
@@ -515,7 +516,11 @@ pub fn decode_response(operation: &str, value: Value) -> Result<DecodedResponse,
         "stability_modes" | "stability_cycle" => Ok(DecodedResponse::Stability(Box::new(
             parse_and_validate(operation, value)?,
         ))),
-        "propose_correction" | "suggest_bridge" | "suggest_bridges" | "reinsert_ai_retouch" => Ok(
+        "propose_correction"
+        | "suggest_bridge"
+        | "suggest_bridges"
+        | "reinsert_ai_retouch"
+        | "search_reinforcements" => Ok(
             DecodedResponse::CorrectionProposal(Box::new(parse_and_validate(operation, value)?)),
         ),
         "preview_correction" => Ok(DecodedResponse::CorrectionPreview(Box::new(

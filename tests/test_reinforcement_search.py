@@ -1,0 +1,240 @@
+"""Automated reinforcement search: steps, filters, greedy search and project proposal."""
+
+import numpy as np
+import pytest
+import shapely
+from shapely import wkt
+from shapely.geometry import Point, Polygon, box
+
+from oxypanel import corrections, projects, reinforcement_search as rs
+from oxypanel.model import InputError, Settings
+from oxypanel.mechanical_case import read_json
+
+SETTINGS = Settings(panel_width_mm=200, panel_height_mm=300, thickness_mm=3, ligament_alert_mm=10, hole_alert_mm=3)
+TIP = (100.0, 200.0)
+
+
+def _tongue():
+    """A frame with one U-shaped opening around a tongue hanging from the top rail."""
+    opening = Polygon([(30, 30), (80, 30), (80, 200), (120, 200), (120, 30), (170, 30), (170, 270), (30, 270)])
+    return box(0, 0, 200, 300).difference(opening)
+
+
+def _svg(path):
+    path.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="300mm" viewBox="0 0 200 300">'
+        '<path fill-rule="evenodd" d="M0 0H200V300H0Z M30 30H80V200H120V30H170V270H30Z"/></svg>',
+        encoding="utf8",
+    )
+
+
+def _fake_factory(calls=None, original=None):
+    """Peak falls as metal is added near the tongue tip; field peaks at the tip."""
+
+    def factory(case, work, solver):
+        def solve(geometry, mesh_mm, label):
+            if calls is not None:
+                calls.append((label, mesh_mm))
+            xs = np.arange(1.0, 200.0, mesh_mm)
+            ys = np.arange(1.0, 300.0, mesh_mm)
+            grid = np.array(np.meshgrid(xs, ys)).reshape(2, -1).T
+            nodes = grid[shapely.contains_xy(geometry, grid[:, 0], grid[:, 1])]
+            base = original if original is not None else _tongue()
+            near = geometry.difference(base).intersection(Point(TIP).buffer(70)).area
+            scale = 0.4 / (1 + near / 300.0)
+            distance = np.hypot(nodes[:, 0] - TIP[0], nodes[:, 1] - TIP[1])
+            uz = -scale * np.exp(-((distance / 80.0) ** 2))
+            return {
+                "max_displacement_mm": float(np.abs(uz).max()),
+                "nodes": nodes,
+                "uz": uz,
+                "summary": {"label": label, "mesh_mm": mesh_mm},
+            }
+
+        return solve
+
+    return factory
+
+
+def _analyze(_geometry):
+    return {"findings": []}
+
+
+def test_validate_steps_rejects_unknown_fields_and_kinds():
+    good = {"kind": "bridge", "points": [[100, 200], [100, 260]], "width_mm": 12, "fillet_radius_mm": 5}
+    assert rs.validate_steps([good], SETTINGS)[0]["points"] == [[100, 200], [100, 260]]
+    with pytest.raises(InputError, match="champs"):
+        rs.validate_steps([{**good, "extra": 1}], SETTINGS)
+    with pytest.raises(InputError, match="inconnu"):
+        rs.validate_steps([{"kind": "erase"}], SETTINGS)
+    with pytest.raises(InputError):
+        rs.validate_steps([], SETTINGS)
+    with pytest.raises(InputError):
+        rs.validate_steps([{**good, "points": [[100, 200], [100, 999]]}], SETTINGS)
+
+
+def test_bridge_adds_metal_with_fillets_and_keeps_everything_else():
+    original = _tongue()
+    step = {"kind": "bridge", "points": [[100, 200], [100, 270]], "width_mm": 12.0, "fillet_radius_mm": 5.0}
+    changed = rs.apply_steps(original, [step], SETTINGS)
+    assert rs.check_change(original, changed, SETTINGS) is None
+    added = changed.difference(original)
+    # The plain strip is 12 x 70 mm; fillets add a little at both ends, nothing elsewhere.
+    assert 840 < added.area < 1000
+    assert added.within(Point(100, 235).buffer(60))
+    assert original.difference(changed).area <= rs.REMOVED_TOLERANCE_MM2
+    # The opening is split in two large voids, not filled.
+    assert len(rs._voids(changed, SETTINGS)) == 2
+
+
+def test_check_change_refuses_filled_voids_slivers_and_preserved_zones():
+    original = _tongue()
+    filled = original.union(box(30, 30, 170, 270))
+    assert "comblerait" in rs.check_change(original, filled, SETTINGS)
+    sliver = original.union(box(30, 205, 170, 268))
+    assert "trop petit" in rs.check_change(original, sliver, SETTINGS)
+    step = {"kind": "bridge", "points": [[100, 200], [100, 270]], "width_mm": 12.0, "fillet_radius_mm": 0.0}
+    changed = rs.apply_steps(original, [step], SETTINGS)
+    assert "protégée" in rs.check_change(original, changed, SETTINGS, box(90, 230, 110, 240))
+
+
+def test_candidates_start_from_the_mobile_tip_and_reach_stiffer_metal():
+    original = _tongue()
+    solve = _fake_factory()(None, None, "calculix")
+    field = rs._field(solve(original, 4.0, "reference"))
+    candidates = rs.generate_candidates(original, field, SETTINGS)
+    bridges = [c for c in candidates if c["kind"] == "bridge"]
+    assert bridges and {c["kind"] for c in candidates} == {"bridge", "fillet", "thicken"}
+    start, end = np.array(bridges[0]["points"][0]), np.array(bridges[0]["points"][1])
+    assert np.hypot(*(start - TIP)) < 30
+    u = field["u"][field["tree"].query([start, end])[1]]
+    assert u[1] <= 0.7 * u[0]
+
+
+def test_greedy_search_accepts_the_best_screened_candidate_then_verifies():
+    original = _tongue()
+    calls = []
+    found = rs.search(
+        original,
+        SETTINGS,
+        _fake_factory(calls)(None, None, "calculix"),
+        analyze=_analyze,
+        target_mm=0.2,
+        max_rounds=3,
+        candidates_per_round=4,
+        screen_mesh_mm=6.0,
+        verify_meshes_mm=(4.0,),
+    )
+    report = found["report"]
+    assert found["steps"] and report["final_screen_mm"] < report["baseline_screen_mm"]
+    assert report["stop_reason"] == "target_reached" and report["meets_target"] is True
+    accepted = [r["accepted"] for r in report["rounds"] if r["accepted"]]
+    assert len(accepted) == len(found["steps"])
+    assert {mesh for label, mesh in calls if label.startswith("verification")} == {4.0}
+    (check,) = report["verification"]
+    assert check["final_mm"] < check["baseline_mm"] and check["improvement_percent"] > 0
+    # The kept geometry is exactly what the serialised steps rebuild.
+    rebuilt = rs.apply_steps(original, rs.validate_steps(found["steps"], SETTINGS), SETTINGS)
+    assert rebuilt.symmetric_difference(found["geometry"]).area < 1e-9
+
+
+def test_search_without_gain_writes_nothing_and_says_so():
+    def flat(geometry, mesh_mm, label):
+        nodes = np.array([[100.0, 200.0], [50.0, 50.0]])
+        return {"max_displacement_mm": 0.3, "nodes": nodes, "uz": np.array([-0.3, -0.01]), "summary": None}
+
+    with pytest.raises(InputError, match="Aucun renfort"):
+        rs.search(_tongue(), SETTINGS, flat, analyze=_analyze, max_rounds=2, verify_meshes_mm=(4.0,))
+
+
+def test_new_cutting_findings_reject_a_candidate():
+    original = _tongue()
+
+    def strict(geometry):
+        return {"findings": [] if geometry.equals(original) else [{"code": "CUT_DENSITY", "severity": "warning"}]}
+
+    with pytest.raises(InputError, match="Aucun renfort"):
+        rs.search(
+            original,
+            SETTINGS,
+            _fake_factory()(None, None, "calculix"),
+            analyze=strict,
+            max_rounds=1,
+            verify_meshes_mm=(4.0,),
+        )
+
+
+def _project(tmp_path):
+    svg = tmp_path / "langue.svg"
+    _svg(svg)
+    root = tmp_path / "projet"
+    projects.new_project(
+        root,
+        svg,
+        {
+            "panel_width_mm": 200.0,
+            "panel_height_mm": 300.0,
+            "thickness_mm": 3.0,
+            "ligament_alert_mm": 10.0,
+            "hole_alert_mm": 3.0,
+        },
+    )
+    projects.analyze_project(root)
+    return root
+
+
+def test_project_search_writes_an_ordinary_proposal_that_applies(tmp_path):
+    root = _project(tmp_path)
+    snapshot = projects.snapshot(root)
+    revision = next(r for r in snapshot["project"]["revisions"] if r["id"] == snapshot["project"]["active_revision"])
+    original = wkt.loads((root / revision["directory"] / "panel-01.wkt").read_text())
+    messages = []
+    proposal = rs.search_project(
+        root,
+        1,
+        target_mm=0.2,
+        max_rounds=2,
+        verify_mesh_mm=4.0,
+        screen_mesh_mm=6.0,
+        solver_factory=_fake_factory(original=original),
+        emit=messages.append,
+    )
+    assert proposal["operation"] == "reinforcement_set" and proposal["purpose"] == "proposal_only_not_applied"
+    assert proposal["removed_metal_mm2"] <= rs.REMOVED_TOLERANCE_MM2 and proposal["added_metal_mm2"] > 100
+    search = proposal["reinforcement_search"]
+    assert search["solver"] == "calculix" and search["work_directory"].startswith("calculations/reinforcement-search-")
+    assert (root / search["work_directory"] / "search.json").is_file()
+    stored = read_json(root / "proposals" / proposal["id"] / "proposal.json")
+    assert stored["reinforcement_search"]["verification"] == search["verification"]
+    assert any("Tour 1" in m["message"] for m in messages)
+    # The proposal replays through transform_panel and applies like any correction.
+    preview = corrections.preview(root, 1, "reinforcement_set", proposal["parameters"])
+    assert abs(preview["added_metal_mm2"] - proposal["added_metal_mm2"]) < 1e-6
+    applied = corrections.apply(root, proposal["id"])
+    assert applied["project"]["active_revision"] != revision["id"]
+
+
+def test_reinforcement_set_refuses_unknown_parameters_and_removal(tmp_path):
+    original = _tongue()
+    step = {"kind": "bridge", "points": [[100, 200], [100, 270]], "width_mm": 12.0, "fillet_radius_mm": 5.0}
+    changed = corrections.transform_panel(original, SETTINGS, "reinforcement_set", {"steps": [step]})
+    assert changed.area > original.area
+    with pytest.raises(InputError, match="inconnus"):
+        corrections.transform_panel(original, SETTINGS, "reinforcement_set", {"steps": [step], "x": 1})
+    with pytest.raises(InputError, match="protégée"):
+        corrections.transform_panel(
+            original, SETTINGS, "reinforcement_set", {"steps": [step], "preserved_zones": [[90, 230, 20, 10]]}
+        )
+
+
+def test_denser_cut_is_an_aggravation_only_when_already_over_threshold():
+    def analysis(density, codes=()):
+        return {
+            "findings": [{"code": c} for c in codes],
+            "metrics": {"flatness": {"max_local_cut_density_m_per_m2": density}},
+        }
+
+    assert rs.aggravation(analysis(60.8, ["CUT_DENSITY"]), analysis(62.0, ["CUT_DENSITY"])).startswith("Densité")
+    assert rs.aggravation(analysis(50.0), analysis(55.0)) is None
+    assert rs.aggravation(analysis(60.8, ["CUT_DENSITY"]), analysis(59.0)) is None
+    assert "CUTOUT_TIP" in rs.aggravation(analysis(50.0), analysis(50.0, ["CUTOUT_TIP"]))

@@ -639,6 +639,23 @@ def dispatch(request):
             enforce_nominal_metal=request.get("enforce_nominal_metal", True),
             reject_if_aggravated=request.get("reject_if_aggravated", False),
         )
+    if operation == "search_reinforcements":
+        from . import reinforcement_search
+
+        return reinforcement_search.search_project(
+            _required_text(request, "path"),
+            _required_value(request, "panel"),
+            target_mm=request.get("target_mm"),
+            max_rounds=request.get("max_rounds", 3),
+            candidates_per_round=request.get("candidates_per_round", 6),
+            screen_mesh_mm=request.get("screen_mesh_mm", 6.0),
+            verify_mesh_mm=request.get("verify_mesh_mm", 3.0),
+            confirm_mesh_mm=request.get("confirm_mesh_mm"),
+            preserved_zones=request.get("preserved_zones"),
+            max_added_mass_g=request.get("max_added_mass_g"),
+            solver=request.get("solver", "calculix"),
+            emit=lambda data: emit("progress", data),
+        )
     if operation in ("propose_correction", "preview_correction", "propose_junction_variants", "apply_correction", "undo", "redo"):
         from . import corrections
 

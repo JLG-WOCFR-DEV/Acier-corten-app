@@ -11,6 +11,29 @@ import uuid
 from oxypanel.desktop_worker import dispatch
 
 
+def _fake_reinforcement_solver(case, work, solver):
+    """Deterministic field peaking at the free end of the island; added metal there lowers it."""
+    import numpy as np
+    import shapely
+    from shapely.geometry import Point
+
+    tip = (125.0, 150.0)
+    reference = {}
+
+    def solve(geometry, mesh_mm, label):
+        reference.setdefault('area', geometry.area)
+        grid = np.array(np.meshgrid(np.arange(1.0, 200.0, mesh_mm), np.arange(1.0, 300.0, mesh_mm))).reshape(2, -1).T
+        nodes = grid[shapely.contains_xy(geometry, grid[:, 0], grid[:, 1])]
+        near = geometry.intersection(Point(tip).buffer(60)).area
+        scale = 0.3 * (1 + max(geometry.area - reference['area'], 0) / 400.0) ** -1 if near else 0.3
+        uz = -scale * np.exp(-((np.hypot(nodes[:, 0] - tip[0], nodes[:, 1] - tip[1]) / 70.0) ** 2))
+        return {'max_displacement_mm': float(np.abs(uz).max()), 'nodes': nodes, 'uz': uz,
+                'summary': {'label': label, 'mesh_mm': float(mesh_mm), 'max_displacement_mm': float(np.abs(uz).max()),
+                            'mass_kg': None, 'run_sha256': '0' * 64, 'directory': None}}
+
+    return solve
+
+
 def capture_corpus(base):
     os.environ['XDG_DATA_HOME'] = str(base / 'data')
     records = []
@@ -87,6 +110,11 @@ def capture_corpus(base):
     current = call('apply_correction', path=root, proposal=proposal['id'])
     call('undo', path=root)
     current = call('redo', path=root)
+    # The bridged island hangs from the left rail; a fake solver stands in for CalculiX.
+    from unittest.mock import patch
+    with patch('oxypanel.reinforcement_search.mechanical_solver', _fake_reinforcement_solver):
+        call('search_reinforcements', path=root, panel=1, target_mm=0.15, max_rounds=2, candidates_per_round=3,
+             verify_mesh_mm=4)
     revision = current['project']['active_revision']
     for format in ('svg', 'dxf'):
         call('export_panel_' + format, path=root, panel=1, expected_revision=revision, destination=str(base / ('panel.' + format)))
