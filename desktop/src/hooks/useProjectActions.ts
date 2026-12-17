@@ -139,6 +139,13 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
   } = state;
   const { open, saveDialog, documentsDir, loadDemoProject, preferencesStorage } = services;
   const defaultProjectsFolder = async () => defaultProjectsPath(await documentsDir());
+  // Imports are saved in the projects folder: the library lists it too. Without a Documents folder the
+  // managed library is listed alone; the import itself explains the missing folder.
+  async function libraryRequest() {
+    let folder: string | null = projectsFolder;
+    if (!folder) folder = await defaultProjectsFolder().catch(() => null);
+    return libraryOpenRequest(folder);
+  }
   function adoptLibrary(library: Data) {
     setDrafts(library.drafts);
     setPreparations(library.pending_creations ?? []);
@@ -194,7 +201,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
   async function showLibrary() {
     setMotifsOpen(true);
     if (native) {
-      const response = await perform(libraryOpenRequest());
+      const response = await perform(await libraryRequest());
       if (response) adoptLibrary(response);
     }
   }
@@ -665,6 +672,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     preparations,
     unreadableCreations,
     adoptLibrary,
+    libraryRequest,
     requireSaved,
     create,
     chooseProjectsFolder,

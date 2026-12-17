@@ -214,7 +214,10 @@ export const RequestContracts = {
     journal_id: text,
   }),
   doctor: request('doctor', {}),
-  list_drafts: request('list_drafts', {}),
+  list_drafts: request('list_drafts', {
+    // The user's projects folder: imports are saved there, outside the managed library.
+    folders: optional(Schema.Array(text).check(Schema.isMaxLength(4))),
+  }),
   motif_catalog: request('motif_catalog', {}),
   generate_local_svg: request('generate_local_svg', {
     mode: optional(Schema.Literals(['svg', 'parametric'])),

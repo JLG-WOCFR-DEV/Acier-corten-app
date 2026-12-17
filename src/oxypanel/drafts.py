@@ -53,33 +53,65 @@ def create_draft(identifier, *, root=None, options=None):
         raise InputError(f'Création du brouillon interrompue : {error}.{location}', code='draft_creation') from error
 
 
-def list_drafts(*, root=None):
-    root = Path(root) if root is not None else library_root()
-    if not root.exists():
-        return {'directory': str(root), 'drafts': []}
+def _project_row(folder):
     try:
-        folders = sorted((p for p in root.iterdir() if p.is_dir() and not p.is_symlink() and p.name not in ('.project-creations','.creation-repairs')),
-                         key=lambda p: p.stat().st_mtime, reverse=True)
-    except OSError as error:
-        raise InputError(f'Bibliothèque locale inaccessible : {root} : {error}', code='draft_access') from error
-    rows = []
-    for folder in folders:
+        _, project = projects.load(folder)
+        origin = project.get('variant_origin')
+        origin_name = origin.get('name') if isinstance(origin, dict) else None
+        return {'path': str(folder), 'name': project['name'], 'created_utc': project['created_utc'],
+                'summary': {'updated_utc': project.get('updated_utc'),
+                            'source_name': project['source']['original_name'],
+                            'source_sha256': project['source']['sha256'],
+                            'origin_name': origin_name if isinstance(origin_name, str) else None,
+                            'revision': project['active_revision'], 'dirty': project['dirty'],
+                            'settings': project['settings'], 'raster': project['raster'],
+                            'material': project['mechanical']['material'],
+                            'support': project['mechanical']['support'],
+                            'loads': project['mechanical']['loads']},
+                'state': 'recoverable' if folder.name.startswith('.creating-') else 'ready'}
+    except (InputError, OSError, ValueError) as error:
+        return {'path': str(folder), 'name': folder.name, 'state': 'incomplete', 'error': str(error)}
+
+
+def _projects_folder_entries(folder, library):
+    """Projects saved in the user's projects folder: imports land there, not in the managed library.
+
+    The folder is the user's: only subfolders holding a project file are listed, and a missing or unreadable
+    folder lists nothing rather than refusing the library."""
+    try:
+        folder = Path(folder)
+        if not folder.is_absolute() or not folder.is_dir() or folder.resolve() == library.resolve():
+            return []
+        return [p for p in folder.iterdir()
+                if p.is_dir() and not p.is_symlink() and not p.name.startswith('.') and (p/'project.json').is_file()]
+    except OSError:
+        return []
+
+
+def list_drafts(*, root=None, folders=()):
+    root = Path(root) if root is not None else library_root()
+    extra = [entry for folder in folders for entry in _projects_folder_entries(folder, root)]
+    if not root.exists():
+        library = []
+    else:
         try:
-            _, project = projects.load(folder)
-            origin = project.get('variant_origin')
-            origin_name = origin.get('name') if isinstance(origin, dict) else None
-            rows.append({'path': str(folder), 'name': project['name'], 'created_utc': project['created_utc'],
-                         'summary': {'updated_utc': project.get('updated_utc'),
-                                     'source_name': project['source']['original_name'],
-                                     'source_sha256': project['source']['sha256'],
-                                     'origin_name': origin_name if isinstance(origin_name, str) else None,
-                                     'revision': project['active_revision'], 'dirty': project['dirty'],
-                                     'settings': project['settings'], 'raster': project['raster'],
-                                     'material': project['mechanical']['material'],
-                                     'support': project['mechanical']['support'],
-                                     'loads': project['mechanical']['loads']},
-                         'state': 'recoverable' if folder.name.startswith('.creating-') else 'ready'})
-        except (InputError, OSError, ValueError) as error:
-            rows.append({'path': str(folder), 'name': folder.name, 'state': 'incomplete', 'error': str(error)})
+            library = [p for p in root.iterdir() if p.is_dir() and not p.is_symlink() and p.name not in ('.project-creations','.creation-repairs')]
+        except OSError as error:
+            raise InputError(f'Bibliothèque locale inaccessible : {root} : {error}', code='draft_access') from error
+    seen, entries = set(), []
+    for entry in library + extra:
+        if str(entry) not in seen:
+            seen.add(str(entry))
+            entries.append(entry)
+
+    def modified(path):
+        try:
+            return path.stat().st_mtime
+        except OSError:
+            return 0
+
+    rows = [_project_row(folder) for folder in sorted(entries, key=modified, reverse=True)]
+    if not root.exists():
+        return {'directory': str(root), 'drafts': rows}
     from .project_creation import library_preparations
     return {'directory': str(root), 'drafts': rows, **(library_preparations(root) or {})}

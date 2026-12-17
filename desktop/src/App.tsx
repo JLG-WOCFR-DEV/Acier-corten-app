@@ -41,8 +41,6 @@ import { proposalMatches } from './correctionGesture';
 
 import LibraryView, { type LibrarySession, initialLibrarySession } from './views/LibraryView';
 
-import { libraryOpenRequest } from './motifLibraryQuery';
-
 import { workbenchModel } from './shell/workbenchModel';
 import { shellModel } from './shell/shellModel';
 import type { Workbench } from './shell/workbench';
@@ -256,7 +254,7 @@ export default function App({
     if (native) {
       startDesktop({
         perform,
-        libraryRequest: libraryOpenRequest,
+        libraryRequest: actions.libraryRequest,
         adoptLibrary: actions.adoptLibrary,
         initialProject,
         refreshCapabilities,

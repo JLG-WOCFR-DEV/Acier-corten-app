@@ -110,3 +110,27 @@ def test_library_summaries_show_saved_variant_settings_without_calculating(tmp_p
     (root/config['source']['path']).write_text('modified source')
     broken = next(row for row in drafts.list_drafts(root=library)['drafts'] if row['path'] == str(root))
     assert broken['state'] == 'incomplete' and 'summary' not in broken
+
+
+def test_projects_saved_in_the_projects_folder_are_listed_with_the_library(tmp_path, monkeypatch):
+    # Recette of 17 December 2026 (D22): imports are saved in Documents/Acier Corten, which the library
+    # never read, so an imported project was missing from "Vos projets".
+    library, folder = tmp_path / 'library', tmp_path / 'Acier Corten'
+    copy = drafts.create_draft('preset-rounds', root=library)
+    imported = drafts.create_draft('preset-rounds', root=folder)
+    (folder / 'notes').mkdir()
+    (folder / '.hidden').mkdir()
+    (folder / 'readme.txt').write_text('pas un projet')
+    listed = drafts.list_drafts(root=library, folders=[str(folder)])
+    assert sorted(row['path'] for row in listed['drafts']) == sorted([copy['path'], imported['path']])
+    assert all(row['state'] == 'ready' for row in listed['drafts'])
+    assert listed['directory'] == str(library)
+    # The library itself, a relative path or a missing folder add nothing and refuse nothing.
+    for extra in ([str(library)], ['Acier Corten'], [str(tmp_path / 'absent')]):
+        assert [row['path'] for row in drafts.list_drafts(root=library, folders=extra)['drafts']] == [copy['path']]
+    assert [row['path'] for row in drafts.list_drafts(root=tmp_path / 'none', folders=[str(folder)])['drafts']] == [imported['path']]
+    from oxypanel import desktop_worker
+    monkeypatch.setattr(drafts, 'library_root', lambda: library)
+    assert len(desktop_worker.dispatch({'operation': 'list_drafts', 'folders': [str(folder)]})['drafts']) == 2
+    with pytest.raises(InputError, match='folders'):
+        desktop_worker.dispatch({'operation': 'list_drafts', 'folders': 'Acier Corten'})

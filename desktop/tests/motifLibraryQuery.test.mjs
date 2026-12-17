@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
+import {Effect} from 'effect';
 import {validateCatalog} from '../src/motifCatalog.ts';
+import {decodeWorkerPayload} from '../src/services/workerContracts.ts';
 import {filterMotifs, initialLibraryQuery, libraryImport, libraryOpenRequest, libraryUse, motifDraftRequest, reopenDraftRequest} from '../src/motifLibraryQuery.ts';
 
 const catalog = validateCatalog(JSON.parse(readFileSync(new URL('../../src/oxypanel/data/motifs/catalog.json', import.meta.url))));
@@ -68,4 +70,12 @@ test('dimensions stay available and open area is shown only from reference data'
   assert.ok(bare);
   assert.ok(bare.panelWidthMm > 0 && bare.panelHeightMm > 0);
   assert.equal(bare.reference, undefined);
+});
+
+test('the library also lists the projects folder where imports are saved', async () => {
+  // Recette of 17 December 2026 (D22): an imported project was missing from "Vos projets".
+  assert.deepEqual(libraryOpenRequest('/home/a/Documents/Acier Corten'), {operation: 'list_drafts', folders: ['/home/a/Documents/Acier Corten']});
+  assert.deepEqual(libraryOpenRequest(null), {operation: 'list_drafts'});
+  for (const request of [libraryOpenRequest('/home/a/Documents/Acier Corten'), libraryOpenRequest()])
+    assert.deepEqual(await Effect.runPromise(decodeWorkerPayload(request)), request);
 });

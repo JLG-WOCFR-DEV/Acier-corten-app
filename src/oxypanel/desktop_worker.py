@@ -140,7 +140,10 @@ def dispatch(request):
     if operation == "list_drafts":
         from .drafts import list_drafts
 
-        return list_drafts()
+        folders = request.get("folders", [])
+        if not isinstance(folders, list) or len(folders) > 4 or not all(isinstance(f, str) and f.strip() for f in folders):
+            raise InputError("folders : liste de chemins attendue", code="schema")
+        return list_drafts(folders=folders)
     if operation == "create_motif_draft":
         from .drafts import create_draft
 

@@ -61,6 +61,9 @@ export function reopenDraftRequest(path: string) {
 }
 
 /** Opening the gallery lists local copies. It does not analyse or calculate. */
-export function libraryOpenRequest() {
-  return { operation: 'list_drafts' as const };
+/** The managed library, plus the projects folder where imports are saved when it is known. */
+export function libraryOpenRequest(projectsFolder?: string | null) {
+  return projectsFolder
+    ? { operation: 'list_drafts' as const, folders: [projectsFolder] }
+    : { operation: 'list_drafts' as const };
 }

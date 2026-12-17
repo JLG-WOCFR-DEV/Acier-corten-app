@@ -288,3 +288,28 @@ test('dropped files use the selected source directly and pasted PNGs retain the 
   assert.deepEqual(f.calls[0].image_brief, mask);
   assert.equal(f.dialogs.length, 0);
 });
+test('the library lists the projects folder where imports are saved, chosen or by default', async () => {
+  // Recette of 17 December 2026 (D22): an imported project was missing from "Vos projets".
+  const f = fixture();
+  assert.deepEqual(await f.make().libraryRequest(), { operation: 'list_drafts', folders: ['/projects'] });
+  const library = {
+    projectsFolder: '',
+    drafts: [],
+    preparations: [],
+    unreadableCreations: [],
+    setProjectsFolder() {},
+    setDrafts() {},
+    setPreparations() {},
+    setUnreadableCreations() {},
+  };
+  const byDefault = createProjectActions(f.deps, library, f.service);
+  assert.deepEqual(await byDefault.libraryRequest(), {
+    operation: 'list_drafts',
+    folders: ['/documents/Acier Corten'],
+  });
+  const missing = async () => {
+    throw new Error('Dossier Documents introuvable');
+  };
+  const noDocuments = createProjectActions(f.deps, library, { ...f.service, documentsDir: missing });
+  assert.deepEqual(await noDocuments.libraryRequest(), { operation: 'list_drafts' });
+});
