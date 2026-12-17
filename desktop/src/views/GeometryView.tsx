@@ -335,206 +335,215 @@ export function GeometryParameters({
           </details>
           <details open={correctionsOpen} onToggle={(event) => setCorrectionsOpen(event.currentTarget.open)}>
             <summary>Corrections réversibles</summary>
-            <label className="field">
-              <span>Proposition</span>
-              <select
-                value={correction}
-                onChange={(e) => {
-                  setCorrection(e.target.value);
-                  setProposal(null);
-                  setLivePreview(null);
-                }}
-              >
-                <option value="bridge">Ajouter un pont</option>
-                <option value="bridge_group">Relier tous les îlots</option>
-                <option value="reinforce_junction">Renforcer un raccord (congé protégé)</option>
-                <option value="ai_retouch">Réinsérer une retouche image IA (hors masque protégé)</option>
-                <option value="reinforcement_search">Chercher des renforts (calcul mécanique)</option>
-                <option value="thicken">Épaissir le métal dans le plan</option>
-                <option value="remove_hole">Supprimer un évidement</option>
-                <option value="simplify_contours">Simplifier les petits segments du contour</option>
-              </select>
-            </label>
-            <p className="helper">
-              Positions dans le dessin : X vers la droite, Y vers le bas. Une proposition reste un aperçu jusqu’à son
-              application.
-            </p>
-            {correction === 'reinforce_junction' ? (
-              <Suspense fallback={null}>
-                <JunctionReinforcePanel
-                  key={`${data.path}:${panel}`}
-                  path={data.path}
-                  panel={panel}
-                  previewSvg={data.panels?.find((piece: Data) => piece.index === panel)?.preview_svg}
-                  widthMm={settings.panel_width_mm}
-                  heightMm={settings.panel_height_mm}
-                  native={native}
-                  busy={busy}
-                  usable={usable}
-                  perform={perform}
-                  onSelectProposal={(value) => {
-                    setLivePreview(null);
-                    setProposal(value);
-                    setShowProposal(true);
-                    setShowDifferences(true);
-                  }}
-                  onKeepOriginal={() => {
-                    setProposal(null);
-                    setLivePreview(null);
-                    setFinding(null);
-                  }}
-                />
-              </Suspense>
-            ) : correction === 'ai_retouch' ? (
-              <Suspense fallback={null}>
-                <AiRetouchPanel
-                  key={`${data.path}:${panel}`}
-                  path={data.path}
-                  panel={panel}
-                  widthMm={settings.panel_width_mm}
-                  heightMm={settings.panel_height_mm}
-                  native={native}
-                  busy={busy}
-                  usable={usable}
-                  perform={perform}
-                  onSelectProposal={(value) => {
-                    setLivePreview(null);
-                    setProposal(value);
-                    setShowProposal(true);
-                    setShowDifferences(true);
-                  }}
-                  onKeepOriginal={() => {
-                    setProposal(null);
-                    setLivePreview(null);
-                    setFinding(null);
-                  }}
-                />
-              </Suspense>
-            ) : correction === 'reinforcement_search' ? (
-              <Suspense fallback={null}>
-                <ReinforcementSearchPanel
-                  key={`${data.path}:${panel}`}
-                  path={data.path}
-                  panel={panel}
-                  widthMm={settings.panel_width_mm}
-                  heightMm={settings.panel_height_mm}
-                  previewSvg={data.panels?.find((piece: Data) => piece.index === panel)?.preview_svg}
-                  mechanics={config?.mechanical}
-                  thicknessMm={settings.thickness_mm}
-                  unsaved={unsaved}
-                  native={native}
-                  busy={busy}
-                  usable={usable}
-                  perform={perform}
-                  onSelectProposal={(value) => {
-                    setLivePreview(null);
-                    setProposal(value);
-                    setShowProposal(true);
-                    setShowDifferences(true);
-                  }}
-                  onKeepOriginal={() => {
-                    setProposal(null);
-                    setLivePreview(null);
-                    setFinding(null);
-                  }}
-                />
-              </Suspense>
-            ) : correction === 'bridge_group' ? (
+            {/* A one-click finding repair chose its own correction: the tool form would describe another one. */}
+            {!proposal?.finding_repair && (
               <>
-                <Field
-                  label="Largeur des ponts"
-                  value={points.width}
-                  unit="mm"
-                  onChange={(v) => setPoints((p) => ({ ...p, width: v }))}
-                />
+                <label className="field">
+                  <span>Proposition</span>
+                  <select
+                    value={correction}
+                    onChange={(e) => {
+                      setCorrection(e.target.value);
+                      setProposal(null);
+                      setLivePreview(null);
+                    }}
+                  >
+                    <option value="bridge">Ajouter un pont</option>
+                    <option value="bridge_group">Relier tous les îlots</option>
+                    <option value="reinforce_junction">Renforcer un raccord (congé protégé)</option>
+                    <option value="ai_retouch">Réinsérer une retouche image IA (hors masque protégé)</option>
+                    <option value="reinforcement_search">Chercher des renforts (calcul mécanique)</option>
+                    <option value="thicken">Épaissir le métal dans le plan</option>
+                    <option value="remove_hole">Supprimer un évidement</option>
+                    <option value="simplify_contours">Simplifier les petits segments du contour</option>
+                  </select>
+                </label>
                 <p className="helper">
-                  Jusqu’à 64 ponts, préparés ensemble. Vérifiez chaque liaison ; une application crée une seule révision
-                  et peut être annulée.
+                  Positions dans le dessin : X vers la droite, Y vers le bas. Une proposition reste un aperçu jusqu’à
+                  son application.
                 </p>
+                {correction === 'reinforce_junction' ? (
+                  <Suspense fallback={null}>
+                    <JunctionReinforcePanel
+                      key={`${data.path}:${panel}`}
+                      path={data.path}
+                      panel={panel}
+                      previewSvg={data.panels?.find((piece: Data) => piece.index === panel)?.preview_svg}
+                      widthMm={settings.panel_width_mm}
+                      heightMm={settings.panel_height_mm}
+                      native={native}
+                      busy={busy}
+                      usable={usable}
+                      perform={perform}
+                      onSelectProposal={(value) => {
+                        setLivePreview(null);
+                        setProposal(value);
+                        setShowProposal(true);
+                        setShowDifferences(true);
+                      }}
+                      onKeepOriginal={() => {
+                        setProposal(null);
+                        setLivePreview(null);
+                        setFinding(null);
+                      }}
+                    />
+                  </Suspense>
+                ) : correction === 'ai_retouch' ? (
+                  <Suspense fallback={null}>
+                    <AiRetouchPanel
+                      key={`${data.path}:${panel}`}
+                      path={data.path}
+                      panel={panel}
+                      widthMm={settings.panel_width_mm}
+                      heightMm={settings.panel_height_mm}
+                      native={native}
+                      busy={busy}
+                      usable={usable}
+                      perform={perform}
+                      onSelectProposal={(value) => {
+                        setLivePreview(null);
+                        setProposal(value);
+                        setShowProposal(true);
+                        setShowDifferences(true);
+                      }}
+                      onKeepOriginal={() => {
+                        setProposal(null);
+                        setLivePreview(null);
+                        setFinding(null);
+                      }}
+                    />
+                  </Suspense>
+                ) : correction === 'reinforcement_search' ? (
+                  <Suspense fallback={null}>
+                    <ReinforcementSearchPanel
+                      key={`${data.path}:${panel}`}
+                      path={data.path}
+                      panel={panel}
+                      widthMm={settings.panel_width_mm}
+                      heightMm={settings.panel_height_mm}
+                      previewSvg={data.panels?.find((piece: Data) => piece.index === panel)?.preview_svg}
+                      mechanics={config?.mechanical}
+                      thicknessMm={settings.thickness_mm}
+                      unsaved={unsaved}
+                      native={native}
+                      busy={busy}
+                      usable={usable}
+                      perform={perform}
+                      onSelectProposal={(value) => {
+                        setLivePreview(null);
+                        setProposal(value);
+                        setShowProposal(true);
+                        setShowDifferences(true);
+                      }}
+                      onKeepOriginal={() => {
+                        setProposal(null);
+                        setLivePreview(null);
+                        setFinding(null);
+                      }}
+                    />
+                  </Suspense>
+                ) : correction === 'bridge_group' ? (
+                  <>
+                    <Field
+                      label="Largeur des ponts"
+                      value={points.width}
+                      unit="mm"
+                      onChange={(v) => setPoints((p) => ({ ...p, width: v }))}
+                    />
+                    <p className="helper">
+                      Jusqu’à 64 ponts, préparés ensemble. Vérifiez chaque liaison ; une application crée une seule
+                      révision et peut être annulée.
+                    </p>
+                  </>
+                ) : correction === 'simplify_contours' ? (
+                  <>
+                    <Field
+                      label="Tolérance du contour"
+                      value={contourTolerance}
+                      unit="mm"
+                      min={0.001}
+                      step="0.001"
+                      onChange={(v) => {
+                        setContourTolerance(v);
+                        setProposal(null);
+                        setLivePreview(null);
+                      }}
+                    />
+                    <p className="helper">
+                      Sur le panneau entier, entre 0,001 et 0,15 mm. Les régions, évidements et dimensions doivent être
+                      conservés. Examinez le métal ajouté et retiré avant application ; aucun résultat mécanique n’est
+                      transféré.
+                    </p>
+                  </>
+                ) : (
+                  <div className="form-pair">
+                    <Field
+                      label="Point X"
+                      value={points.x}
+                      unit="mm"
+                      onChange={(v) => setPoints((p) => ({ ...p, x: v }))}
+                    />
+                    <Field
+                      label="Point Y"
+                      value={points.y}
+                      unit="mm"
+                      onChange={(v) => setPoints((p) => ({ ...p, y: v }))}
+                    />
+                  </div>
+                )}
+                {correction === 'bridge' && (
+                  <>
+                    <div className="form-pair">
+                      <Field
+                        label="Arrivée X"
+                        value={points.x2}
+                        unit="mm"
+                        onChange={(v) => setPoints((p) => ({ ...p, x2: v }))}
+                      />
+                      <Field
+                        label="Arrivée Y"
+                        value={points.y2}
+                        unit="mm"
+                        onChange={(v) => setPoints((p) => ({ ...p, y2: v }))}
+                      />
+                    </div>
+                    <Field
+                      label="Largeur du pont"
+                      value={points.width}
+                      unit="mm"
+                      onChange={(v) => setPoints((p) => ({ ...p, width: v }))}
+                    />
+                  </>
+                )}
+                {correction === 'thicken' && (
+                  <>
+                    <Field
+                      label="Rayon de la zone"
+                      value={points.radius}
+                      unit="mm"
+                      onChange={(v) => setPoints((p) => ({ ...p, radius: v }))}
+                    />
+                    <Field
+                      label="Ajout dans le plan"
+                      value={points.amount}
+                      unit="mm"
+                      onChange={(v) => setPoints((p) => ({ ...p, amount: v }))}
+                    />
+                  </>
+                )}
+                {correction !== 'reinforce_junction' &&
+                  correction !== 'ai_retouch' &&
+                  correction !== 'reinforcement_search' && (
+                    <button
+                      className="full"
+                      disabled={!native || busy || !usable}
+                      onClick={() => void previewCorrection()}
+                    >
+                      Prévisualiser la proposition
+                    </button>
+                  )}
               </>
-            ) : correction === 'simplify_contours' ? (
-              <>
-                <Field
-                  label="Tolérance du contour"
-                  value={contourTolerance}
-                  unit="mm"
-                  min={0.001}
-                  step="0.001"
-                  onChange={(v) => {
-                    setContourTolerance(v);
-                    setProposal(null);
-                    setLivePreview(null);
-                  }}
-                />
-                <p className="helper">
-                  Sur le panneau entier, entre 0,001 et 0,15 mm. Les régions, évidements et dimensions doivent être
-                  conservés. Examinez le métal ajouté et retiré avant application ; aucun résultat mécanique n’est
-                  transféré.
-                </p>
-              </>
-            ) : (
-              <div className="form-pair">
-                <Field
-                  label="Point X"
-                  value={points.x}
-                  unit="mm"
-                  onChange={(v) => setPoints((p) => ({ ...p, x: v }))}
-                />
-                <Field
-                  label="Point Y"
-                  value={points.y}
-                  unit="mm"
-                  onChange={(v) => setPoints((p) => ({ ...p, y: v }))}
-                />
-              </div>
             )}
-            {correction === 'bridge' && (
-              <>
-                <div className="form-pair">
-                  <Field
-                    label="Arrivée X"
-                    value={points.x2}
-                    unit="mm"
-                    onChange={(v) => setPoints((p) => ({ ...p, x2: v }))}
-                  />
-                  <Field
-                    label="Arrivée Y"
-                    value={points.y2}
-                    unit="mm"
-                    onChange={(v) => setPoints((p) => ({ ...p, y2: v }))}
-                  />
-                </div>
-                <Field
-                  label="Largeur du pont"
-                  value={points.width}
-                  unit="mm"
-                  onChange={(v) => setPoints((p) => ({ ...p, width: v }))}
-                />
-              </>
-            )}
-            {correction === 'thicken' && (
-              <>
-                <Field
-                  label="Rayon de la zone"
-                  value={points.radius}
-                  unit="mm"
-                  onChange={(v) => setPoints((p) => ({ ...p, radius: v }))}
-                />
-                <Field
-                  label="Ajout dans le plan"
-                  value={points.amount}
-                  unit="mm"
-                  onChange={(v) => setPoints((p) => ({ ...p, amount: v }))}
-                />
-              </>
-            )}
-            {correction !== 'reinforce_junction' &&
-              correction !== 'ai_retouch' &&
-              correction !== 'reinforcement_search' && (
-                <button className="full" disabled={!native || busy || !usable} onClick={() => void previewCorrection()}>
-                  Prévisualiser la proposition
-                </button>
-              )}
             {proposal && (
               <>
                 {proposal.operation === 'bridge_group' && (
@@ -550,8 +559,9 @@ export function GeometryParameters({
                 )}
                 {proposal.finding_repair && (
                   <section className="finding-repair" aria-label="Correction d’un constat">
+                    <h3>Correction du constat · {cuttingFindingTitle(proposal.finding_repair.code)}</h3>
                     <p className="helper">
-                      {cuttingFindingTitle(proposal.finding_repair.code)} · {proposal.finding_repair.chosen} ·{' '}
+                      {proposal.finding_repair.chosen} ·{' '}
                       {proposal.finding_repair.lifted ? 'constat levé' : 'constat réduit, pas encore levé'}
                     </p>
                     <p className="helper">{proposal.finding_repair.notice}</p>
@@ -624,7 +634,8 @@ export function GeometryParameters({
                 </button>
               </>
             )}
-            {correction !== 'bridge_group' &&
+            {!proposal?.finding_repair &&
+              correction !== 'bridge_group' &&
               correction !== 'reinforce_junction' &&
               correction !== 'ai_retouch' &&
               correction !== 'reinforcement_search' && (
