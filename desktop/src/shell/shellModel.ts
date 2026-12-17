@@ -1,6 +1,7 @@
 import type { Command } from '../commands';
 import { journeyPrimary, type JourneyStep } from '../journeyContract';
 import { journeyStatus } from '../journeyMessages';
+import { unchangedRefusal } from '../actionableError';
 import type { MachineDiagnostic } from '../machineCapabilitiesModel';
 import { UNSAVED_MESSAGE } from '../sessionState';
 import { shellPrimary, toolEntries } from '../shellFrame';
@@ -62,6 +63,7 @@ export function shellModel({
   };
   const footerStatus = journeyStatus({
     ...journeyContext,
+    refusal: unchangedRefusal(error),
     step: journeyStep,
     mode,
     operation: currentOperation,

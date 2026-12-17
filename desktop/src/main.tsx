@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import type { StudyName } from './services/demoResources';
 import App from './App';
 import StudyPreview from './StudyPreview';
+import { installDecimalComma } from './decimalComma';
 
 const TechnicalGuide = lazy(() => import('./guide/TechnicalGuide'));
 
@@ -43,4 +44,5 @@ function Root() {
     </>
   );
 }
+installDecimalComma(document);
 createRoot(document.getElementById('root')!).render(<Root />);

@@ -19,8 +19,9 @@ export function formatQuantity(value: number): string {
 
 /**
  * Same reading as the existing number input: valueAsNumber.
- * An empty field or a rejected comma is NaN and stays empty. It is not stored as zero.
- * This function does not parse a decimal comma and does not change the unit.
+ * An empty field is NaN and stays empty. It is not stored as zero.
+ * A typed or pasted decimal comma reaches the field as a point (decimalComma.ts): WebKitGTK
+ * would otherwise drop it and join the digits. This function does not change the unit.
  */
 export function readConfigurationNumber(valueAsNumber: number): number | null {
   return Number.isFinite(valueAsNumber) ? valueAsNumber : null;
@@ -145,6 +146,21 @@ export function formIssuePlace(operation: string | undefined): 'parameters' | 'b
   )
     return 'parameters';
   return 'banner';
+}
+
+/**
+ * Whether a refusal shows in the parameters column rather than the banner. Behind the Paramètres sheet of a
+ * short window, the column is visible only while the sheet is open: the open sheet holds every refusal, since
+ * a banner under it goes unseen, and a closed sheet none.
+ */
+export function issueInParametersColumn(place: {
+  column: boolean;
+  sheet: boolean;
+  sheetOpen: boolean;
+  operation: string | undefined;
+}): boolean {
+  if (!place.column) return false;
+  return place.sheet ? place.sheetOpen : formIssuePlace(place.operation) === 'parameters';
 }
 
 export function resourceLimitText(cpus: number, memoryMb: number, timeoutSeconds: number): string {

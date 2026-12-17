@@ -1,13 +1,7 @@
 import { proposalMatches } from '../correctionGesture';
 import { motifCatalog, motifImage } from '../motifLibrary';
 import { parseError } from '../actionableError';
-import {
-  formIssuePlace,
-  isProportionRefusal,
-  launchSummary,
-  proportionNotice,
-  referencePanelSize,
-} from '../configurationForm';
+import { isProportionRefusal, launchSummary, proportionNotice, referencePanelSize } from '../configurationForm';
 import { framingInput } from '../importFraming';
 import { overviewMotif, type PlatesConfig } from '../platesPreview';
 import { svgImage } from '../workbench/display';
@@ -24,7 +18,6 @@ export type WorkbenchModelInput = {
   native: boolean;
   busy: boolean;
   error: string;
-  motifsOpen: boolean;
   unconfirmedProject: boolean;
   quantityDraft: { path: string; dirty: boolean } | null;
   mode: string;
@@ -49,7 +42,6 @@ export function workbenchModel({
   native,
   busy,
   error,
-  motifsOpen,
   unconfirmedProject,
   quantityDraft,
   mode,
@@ -87,8 +79,6 @@ export function workbenchModel({
   const settings = config?.settings,
     mechanics = config?.mechanical;
   const parsedIssue = error ? parseError(error) : null;
-  const issueInParameters =
-    !!parsedIssue && !!data && !motifsOpen && formIssuePlace(parsedIssue.operation) === 'parameters';
   const proportionReference = referencePanelSize(
     data?.project.revisions,
     catalogueSource ? { widthMm: catalogueSource.panelWidthMm, heightMm: catalogueSource.panelHeightMm } : null,
@@ -180,7 +170,6 @@ export function workbenchModel({
     settings,
     mechanics,
     parsedIssue,
-    issueInParameters,
     framingSource,
     framingAvailable,
     activeFraming,

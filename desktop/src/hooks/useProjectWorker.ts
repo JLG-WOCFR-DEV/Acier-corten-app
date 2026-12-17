@@ -47,7 +47,8 @@ export function createProjectWorkerCallbacks(
   },
 ): Omit<WorkerCallbacks<ProjectContext>, 'busy'> & { prepare: (payload: Data) => Data } {
   return {
-    prepare: (payload) => journalMutationRequest(project.data, payload),
+    // Read the latest snapshot: applyFraming chains analyze before React renders the framing result.
+    prepare: (payload) => journalMutationRequest(project.latest(), payload),
     capture: project.capture,
     current: project.matches,
     start: (payload) => {

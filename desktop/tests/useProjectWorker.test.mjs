@@ -9,6 +9,9 @@ function fixture(overrides = {}) {
     native: true,
     project: {
       data: { path: '/A', journal_context_sha256: 'a'.repeat(64) },
+      latest() {
+        return this.data;
+      },
       capture: () => 'context',
       matches: () => true,
       refreshMetadata: () => true,
@@ -40,6 +43,15 @@ test('worker callbacks capture the current project and prepare an existing journ
   assert.equal(f.state.operation, 'configure');
   assert.equal(f.state.error, '');
   assert.deepEqual(f.state.messages, []);
+});
+test('a request chained after a mutation carries the journal context adopted before the next render', () => {
+  const f = fixture();
+  const rendered = f.input.project.data;
+  const adopted = { path: '/A', journal_context_sha256: 'b'.repeat(64) };
+  // useProject updates its ref on adoption; the rendered `data` field stays stale until React renders.
+  f.input.project.latest = () => adopted;
+  assert.equal(rendered.journal_context_sha256, 'a'.repeat(64));
+  assert.equal(f.callbacks.prepare({ operation: 'analyze', path: '/A' }).expected_context, 'b'.repeat(64));
 });
 test('refused snapshot adoption preserves the editable copy and reports why it was retained', () => {
   const f = fixture({ adopt: () => false });

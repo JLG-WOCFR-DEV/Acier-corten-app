@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import ProtectedZonesEditor from './ProtectedZonesEditor';
 import type { Rect } from './RectInputs';
+import { findingCodesText } from './journeyMessages';
 import { describeSearchCase } from './searchCase';
 import './reinforcementSearch.css';
 import { number } from './workbench/display';
@@ -197,10 +198,9 @@ export default function ReinforcementSearchPanel({
           </p>
           {search.repair && (
             <p className="helper">
-              Constats de découpe :{' '}
-              {search.repair.findings_before.length ? search.repair.findings_before.join(', ') : 'aucun'} →{' '}
-              {search.repair.findings_after.length ? search.repair.findings_after.join(', ') : 'aucun'} (flèche tenue
-              sous {number(search.repair.allowed_mm, 4)} mm)
+              Constats de découpe : {findingCodesText(search.repair.findings_before)} →{' '}
+              {findingCodesText(search.repair.findings_after)} (flèche tenue sous {number(search.repair.allowed_mm, 4)}{' '}
+              mm)
             </p>
           )}
           {search.repair?.trimmed_rounds?.length > 0 && (
@@ -231,7 +231,9 @@ export default function ReinforcementSearchPanel({
                     {item.label === round.accepted ? '✔ ' : ''}
                     {item.description} —{' '}
                     {item.label === round.accepted
-                      ? round.findings_after.join(', ') || 'aucun constat restant'
+                      ? round.findings_after.length
+                        ? findingCodesText(round.findings_after)
+                        : 'aucun constat restant'
                       : (item.reason ?? item.status)}
                   </li>
                 ))}

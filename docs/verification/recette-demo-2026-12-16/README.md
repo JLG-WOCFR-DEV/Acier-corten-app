@@ -2,6 +2,8 @@
 
 Première passe du parcours bambou dans l'application de bureau construite, binaire de débogage Tauri (WebKitGTK) avec le moteur Python du dépôt. Base : commit `b0ccd39` ; D4, D5, D6 et D10 corrigés ensuite le même jour (`fe87f22`), puis deuxième passe sur les étapes restantes à partir de `fe87f22`. Les corrections ci-dessous ont été reconstruites et revues dans le binaire final (SHA-256 `b48308bbd9b5d96f…`, reçu `desktop/src-tauri/target/debug/acier-corten-desktop.build.json`). Les seuils affichés sont les valeurs provisoires par défaut, sauf mention d'une règle saisie pour la recette ; aucune n'est confirmée par Oxymax.
 
+Troisième passe le 17 décembre à partir de `774b077` : les six points restants, tous à 200 % sur un écran 1920 × 1080. Corrections revues dans le binaire de débogage reconstruit (SHA-256 `d783fbc34f73d468…`).
+
 ## Méthode
 
 - Compositeur sway isolé, sans écran (`WLR_BACKENDS=headless`), sortie 1920 × 1200 à l'échelle 1, puis 3840 × 2160 à l'échelle 2 pour le 200 %. Aucune fenêtre sur le bureau de l'utilisateur.
@@ -37,6 +39,22 @@ Première passe du parcours bambou dans l'application de bureau construite, bina
 | Cas sans solution (recherche de renforts) | Cas par défaut confirmé, environ 4 minutes : « Aucun renfort candidat ne réduit la flèche d’au moins 2 % … et aucun constat de découpe n’est corrigeable », affiché comme « Aucune proposition · Le dessin est inchangé » après correction de D15. Projet inchangé | [16](16-recherche-sans-solution.jpg) |
 | Rouvrir le dossier | L'onglet Dossier reprend la nouvelle révision ; la fiche demande de préparer la transmission pour elle | [17](17-dossier-apres-raccord.jpg) |
 
+## Troisième passe (17 décembre) : les six points restants
+
+Sortie sway de 1920 × 1080 à l'échelle 2 : la fenêtre mesure 960 × 540 points, dont 493 de contenu. Le profil isolé a reçu un dossier Documents, sans lequel l'import échoue (voir plus bas). Le dialogue de fichiers GTK dépasse l'écran à 200 %. Le compositeur le déplace pour atteindre « Ouvrir », un geste qui n'est pas demandé à l'utilisateur. Les dessins viennent du banc de renforts (`chatgpt-01` bambou, `chatgpt-02` et `chatgpt-03` ramures), importés en 400 × 400 mm, motif gardé en métal, au format rempli. Les métriques obtenues sont celles du banc : 2,115 kg, 43,9 % de métal, 12 évidements et 7,78 m de coupe pour le bambou.
+
+| Étape | Résultat | Preuve |
+|---|---|---|
+| Recherche de renforts, bambou du catalogue | Cas déclaré : appuis simples sur le pourtour, poids propre, statique. Refus « Aucun renfort … 2 % (6,7025 mm au départ) » : la virgule de D16 est revue. La barre d'état disait « Action interrompue » (D17) et l'avis restait sous le volet (D18) | [18](18-recherche-refus-virgule-200pc.jpg), [d17](d17-refus-sous-le-volet-200pc.jpg) |
+| Recherche qui aboutit | Bambou du banc, cas du banc, flèche visée 0,2791 mm. Résultat : 0,4044 → 0,1734 mm (−60 %), 5 renforts, +20 g, cible tenue, 6 constats de découpe → aucun. Le banc donnait 0,4037 → 0,1732 mm pour +15,4 g. La flèche visée tapée « 0,2791 » devenait 2 791 mm (D20) | [19](19-recherche-aboutie-200pc.jpg), [d20](d20-virgule-perdue-fleche-visee.jpg) |
+| Appliquer les renforts | Nouvelle révision : 2,134 kg, 14 évidements, aucun constat. Relu sur le WKT et sur le SVG écrit par l'application : 841,13 mm² ajoutés, rien retiré | [20](20-renforts-appliques-200pc.jpg) |
+| Retouche IA | Ramures `chatgpt-03`, image `reprises/03-ramures/chatgpt-1.png` du banc, fournisseur ChatGPT Image, prompt du banc. Avec la zone englobant le défaut, refus « La retouche IA aggrave le défaut dans la zone ciblée ; l'original est conservé », projet inchangé. Avec un carré de 64 mm inscrit dans le masque, proposition : +210,1 mm², −10,43 mm², constats inchangés, zones protégées intactes. « Appliquer et réanalyser » est actif (D12 revu pour la retouche) et donne 1,893 kg. Aucun changement hors de la zone (WKT et SVG). L'archive garde le fournisseur, le prompt, l'empreinte de l'image, la zone et les 1 317 mm² de dérive de l'IA écartés hors zone | [21](21-retouche-ia-proposition-200pc.jpg) |
+| Correction en un clic refusée (D7) | Ramures `chatgpt-02`, « Panneau très ajouré » : « Aucune correction automatique · Le dessin est inchangé » et le motif exact du banc (5 corrections essayées). Empreinte de `project.json` identique avant et après | [22](22-correction-un-clic-refus-200pc.jpg), [27](27-refus-barre-etat-corrigee-200pc.jpg) |
+| Comparer deux projets | Ramures du banc contre ramures retouchées : masses, part de métal, constats et écart. Chiffres trop précis avant D24 | [23](23-comparer-deux-projets-200pc.jpg), [29](29-comparaison-arrondie-200pc.jpg) |
+| Parcours à 200 % sur un écran 1080 | Motif, Découpe, Dossier, fiche, comparaison et volet Paramètres tiennent sans défilement horizontal (Dossier : 960 px de contenu pour 960 px de fenêtre). Thème clair revu sur le Dossier | [24](24-dossier-clair-200pc.jpg) |
+| Forme installée | `scripts/install-pilot.sh` dans un préfixe isolé en 17 s : `release-4a0d704aea374b75`, binaire de bureau compris ; `doctor` trouve gmsh, Docker et CalculiX. Le binaire du préfixe lance le moteur Python du préfixe. Bambou rouvert (16,56 kg) ; raccord du pied avec feuille protégée : trois congés affichés « +106,9 mm² » (arrondi de D13 revu) ; R 4,5 mm appliqué : 106,91 mm² changés, 0 dans la feuille, 0 hors zone. Le Dossier rouvre sur la nouvelle révision. Aucun `.deb` ni AppImage : le paquet du projet n'est pas activé, le préfixe pilote est la forme installée réelle | [25](25-installe-variantes-200pc.jpg), [26](26-installe-dossier-200pc.jpg) |
+| Après corrections | Import puis placement : l'analyse enchaînée aboutit (D19). Refus lancé depuis le volet : affiché dans le volet, ramené à l'écran, puis dans le bandeau une fois le volet fermé (D18). Saisie du volet conservée à la fermeture (D23). « 2,5 » tapé donne 2,5 (D20) | [28](28-refus-dans-le-volet-200pc.jpg), [30](30-import-placement-analyse-200pc.jpg), [31](31-refus-suit-le-volet-200pc.jpg) |
+
 ## Défauts
 
 | | Défaut | État |
@@ -48,15 +66,28 @@ Première passe du parcours bambou dans l'application de bureau construite, bina
 | D5 | La rubrique « Suite » de la fiche propose « Préparer la transmission » après la transmission et la réponse | Corrigé : la suite dit « Enregistrer la réponse d’Oxymax », « Lever les réserves avec Oxymax » ou « Reporter les règles au profil atelier » selon l’état. Couvert par les tests ; à l’écran, seul l’état avant transmission a été revu ([capture](11-fiche-960px-suite-visible.jpg)) |
 | D6 | La fiche dit « un changement de dessin ne transfère aucun accord » quand seul le profil a changé ; des codes anglais bruts apparaissent dans les preuves (« Revue découpe auteur : missing », « Revue dossier : blocked/accepted ») | Corrigé : la fiche dit que le dessin, le profil atelier ou les choix ont changé ; les statuts de revue sont en français (« Revue dossier : bloquée », revu à l’écran) |
 | D10 | Sous ~1 180 px de large, les phrases de la fiche ne passaient pas à la ligne : tout l’onglet Dossier défilait de côté et la colonne « Suite » sortait de la fenêtre (trouvé en revoyant D4) | Corrigé, revu à 960 px ([capture](11-fiche-960px-suite-visible.jpg)) |
-| D7 | Un refus de correction en un clic affichait le message générique « Opération interrompue… rouvrez le projet » | Corrigé (code `finding_repair` et consigne « Aucune correction automatique · Le dessin est inchangé »), couvert par les tests ; pas revu à l'écran, aucun refus n'étant atteignable depuis ce projet après D8 |
+| D7 | Un refus de correction en un clic affichait le message générique « Opération interrompue… rouvrez le projet » | Corrigé (code `finding_repair` et consigne « Aucune correction automatique · Le dessin est inchangé ») ; revu à l'écran le 17 décembre sur les ramures du banc ([22](22-correction-un-clic-refus-200pc.jpg)) |
 | D8 | Le bouton « Corriger ce constat » était proposé sur « Disponibilité de tôle à confirmer », qu'aucun changement de dessin ne lève ; le moteur cherchait quand même | Corrigé des deux côtés (liste des constats corrigeables, refus immédiat du moteur sans toucher au projet), revu |
 | D9 | Le titre d'un constat mesurait 8 px | Corrigé : 11 px, revu |
 | D11 | Le brief contradictoire demande d’« arbitrer explicitement cet écart », mais aucune commande ne permet d’enregistrer cet arbitrage | Listé (décision produit : où et par qui l'arbitrage est consigné) |
-| D12 | Une proposition de raccord, de retouche IA ou de recherche de renforts ne pouvait jamais être appliquée : « Appliquer et réanalyser » restait grisé, car ces outils ont leur propre volet et aucun geste ne décrit leur proposition. Vrai depuis septembre | Corrigé (`correctionGesture.ts`), revu pour le raccord : la variante s'applique |
-| D13 | Comparaison des congés : « Original : 20 000 g · coupe 31 m » pour 16,56 kg et 30,5 m (chiffres significatifs tronqués), « +110 mm² » pour 106,9 mm², « Congé R 4.5 mm » avec un point | Corrigé ; revu à l'écran : « 16,56 kg · coupe 30,5 m », « R 4,5 mm ». L'arrondi des surfaces ajoutées n'a pas été revu à l'écran |
+| D12 | Une proposition de raccord, de retouche IA ou de recherche de renforts ne pouvait jamais être appliquée : « Appliquer et réanalyser » restait grisé, car ces outils ont leur propre volet et aucun geste ne décrit leur proposition. Vrai depuis septembre | Corrigé (`correctionGesture.ts`), revu pour le raccord, puis le 17 décembre pour la recherche de renforts et la retouche IA |
+| D13 | Comparaison des congés : « Original : 20 000 g · coupe 31 m » pour 16,56 kg et 30,5 m (chiffres significatifs tronqués), « +110 mm² » pour 106,9 mm², « Congé R 4.5 mm » avec un point | Corrigé ; revu à l'écran : « 16,56 kg · coupe 30,5 m », « R 4,5 mm ». L'arrondi des surfaces ajoutées est revu le 17 décembre (« +106,9 mm² ») |
 | D14 | Un raccord couvert par une zone protégée, ou déjà arrondi, était écarté avec « La proposition ne change pas le motif », sans la cause | Corrigé : le moteur dit que les zones protégées couvrent le raccord, ou qu'il n'y a aucun angle à arrondir ; revu |
 | D15 | Un refus de la recherche de renforts ou d'un raccord s'affichait « Opération interrompue … La réussite de l’action n’est pas confirmée … rouvrez le projet », alors qu'une proposition n'écrit rien | Corrigé : « Aucune proposition · Le dessin est inchangé » et le motif du moteur ; revu pour les deux |
-| D16 | Le refus de la recherche écrit « 0.0910 mm » avec un point | Corrigé dans le texte du moteur ; recherche non relancée (4 minutes) |
+| D16 | Le refus de la recherche écrit « 0.0910 mm » avec un point | Corrigé dans le texte du moteur ; revu le 17 décembre (« 6,7025 mm ») |
+| D17 | Un refus qui ne change rien (proposition, correction en un clic) laissait « Action interrompue » en rouge dans la barre d'état | Corrigé : « Aucune proposition · dessin inchangé » ou « Aucune correction automatique · dessin inchangé », en avertissement ; revu ([27](27-refus-barre-etat-corrigee-200pc.jpg), [28](28-refus-dans-le-volet-200pc.jpg)) |
+| D18 | Fenêtre étroite : un refus lancé depuis le volet Paramètres s'affichait dans le bandeau, sous le volet ([capture](d17-refus-sous-le-volet-200pc.jpg)) | Corrigé : le volet ouvert affiche tout refus et le ramène à l'écran ; volet fermé, le bandeau le reprend. Revu ([28](28-refus-dans-le-volet-200pc.jpg), [31](31-refus-suit-le-volet-200pc.jpg)) |
+| D19 | Après un import et un placement, l'analyse enchaînée échouait avec un conflit de journal (`review_journal_conflict`, 3 fois sur 3) : elle partait du contexte de journal d'avant le placement ([capture](d19-analyse-apres-placement-conflit.jpg)) | Corrigé : une requête enchaînée lit le dernier projet adopté ; revu ([30](30-import-placement-analyse-200pc.jpg)) |
+| D20 | WebKitGTK supprime la virgule tapée dans un champ numérique : « 0,2791 » devenait 2 791 mm sans aucun avertissement ([capture](d20-virgule-perdue-fleche-visee.jpg)) | Corrigé : une virgule tapée ou collée devient un point ; revu (« 2,5 » → 2,5) |
+| D21 | Le résultat de la recherche citait les codes bruts des constats (`CUTOUT_NECK`…) | Corrigé : titres en français, avec leur nombre ; couvert par les tests, recherche non relancée à l'écran (5 minutes) |
+| D22 | Les projets importés, rangés dans « Documents/Acier Corten », n'apparaissent pas dans « Vos projets », qui ne lit que la racine de la bibliothèque | Listé |
+| D23 | Fermer le volet Paramètres effaçait la saisie de la retouche IA (image, prompt, zone), alors que le volet annonce « Fermer ce volet conserve la saisie » | Corrigé : le contenu du volet reste monté ; revu (outil, zone et rayon conservés) |
+| D24 | La comparaison de projets écrivait « 1,83987 kg · 48,8288 % » et un écart de « 0,0534715 kg » | Corrigé : « 1,84 kg · 48,8 % », écart « 0,0535 kg · 1,42 points » ; revu ([29](29-comparaison-arrondie-200pc.jpg)) |
+| D25 | Le lanceur de la forme installée ne pose pas `GDK_BACKEND` ni `WEBKIT_DISABLE_DMABUF_RENDERER=1`, que `scripts/start-desktop.sh` pose ; un lancement direct du binaire a déjà échoué sur cette machine | Listé : risque à vérifier sur l'écran réel, invisible avec le rendu logiciel de la recette |
+| D26 | Fenêtre étroite : l'avis d'une analyse refusée était rangé dans le volet fermé ; seule la barre d'état disait « Action interrompue » ([capture](d19-analyse-apres-placement-conflit.jpg)) | Corrigé avec D18 ; couvert par les tests, plus reproductible à l'écran depuis D19 |
+| — | Import sans dossier Documents : « Action non confirmée », la cause n'étant lisible que dans Détails | Listé |
+| — | À 200 %, l'en-tête passe sur deux lignes quand un message d'état s'affiche | Listé |
+| — | La comparaison écrit « constats -1 » avec un trait d'union | Listé |
 | — | Les zones protégées tracées pour le raccord ne suivent pas quand on passe à la recherche de renforts : il faut les retracer | Listé |
 | — | La ligne d'état du vis-à-vis touche les boutons de préréglage | Listé |
 | — | Alt+3 ne change pas d'onglet quand une liste déroulante a le focus | Listé |
@@ -65,9 +96,7 @@ Effets attendus, pas des défauts : reporter les règles passe le profil au sch�
 
 ## Pas encore exécuté
 
-- une recherche de renforts qui aboutit (cas mécanique déclaré, pas le cas par défaut) et l'application de son résultat, rendue possible par D12 ;
-- la réinsertion d'une retouche IA ;
-- la comparaison de deux projets (« Comparer deux projets ») ;
-- le refus d'une correction en un clic à l'écran (D7) ;
-- le parcours complet à 200 % sur un écran 1080 : seuls l'établi, la Découpe et la fiche ont été revus après D4 ;
-- un paquet installé (`.deb`, AppImage) : la recette a utilisé le binaire de débogage.
+- un paquet `.deb` ou AppImage : le paquet du projet n'est pas activé ; la recette a utilisé le préfixe pilote ;
+- le lancement de la forme installée sur l'écran réel, avec le rendu GPU (D25) ;
+- le résultat d'une recherche aboutie revu à l'écran après D21 ;
+- le clavier à 200 % (revu à 100 % le 16 décembre).

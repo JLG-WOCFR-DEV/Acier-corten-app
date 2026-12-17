@@ -1,6 +1,6 @@
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from './components/ui/select';
 import { findingMessage } from './journeyMessages';
-import { svgImage } from './workbench/display';
+import { number, svgImage } from './workbench/display';
 import { errorMessage } from './actionableError';
 import { lazy, Suspense, useState } from 'react';
 import { isNativeDesktop as isTauri } from './services/desktopService';
@@ -67,7 +67,7 @@ function CutComparison({ projects }: { projects: Data[] }) {
                 </Select>
                 <img className="compare-cut" alt={'Découpe de ' + project.name} src={svgImage(panels[i].svg)} />
                 <p>
-                  {fmt(panels[i].mass_kg)} kg · {fmt(panels[i].occlusion_percent)} % de métal
+                  {number(panels[i].mass_kg, 4)} kg · {number(panels[i].occlusion_percent, 3)} % de métal
                 </p>
                 <p>
                   {panels[i].codes.length} constats de découpe
@@ -87,8 +87,9 @@ function CutComparison({ projects }: { projects: Data[] }) {
       </div>
       {panels.every(Boolean) && (
         <p>
-          Écart B − A · masse {fmt(panels[1].mass_kg - panels[0].mass_kg)} kg · occultation{' '}
-          {fmt(panels[1].occlusion_percent - panels[0].occlusion_percent)} points · constats{' '}
+          {/* Same precision as the workbench (16,56 kg; 56,6 %): six digits read as measurement noise. */}
+          Écart B − A · masse {number(panels[1].mass_kg - panels[0].mass_kg, 3)} kg · occultation{' '}
+          {number(panels[1].occlusion_percent - panels[0].occlusion_percent, 3)} points · constats{' '}
           {panels[1].codes.length - panels[0].codes.length}
         </p>
       )}

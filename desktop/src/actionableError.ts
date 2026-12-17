@@ -423,6 +423,12 @@ const PROPOSAL_OPERATIONS = new Set([
   'reinsert_ai_retouch',
 ]);
 export const KNOWN_ISSUE_CODES = [...Object.keys(guidance), 'schema', 'input', 'cancelled', 'finding_repair'];
+/** Title of a refusal that wrote nothing (a one-click repair or a proposal), for the status bar; null otherwise. */
+export function unchangedRefusal(value: unknown): string | null {
+  if (!value) return null;
+  const issue = operationIssue(value);
+  return issue.consequence === 'Le dessin est inchangé.' ? issue.title : null;
+}
 export function operationIssue(value: unknown): Issue {
   const { message, code, operation } = parseError(value);
   const wrap = (issue: Guidance): Issue => ({ ...issue, detail: message, code, operation });

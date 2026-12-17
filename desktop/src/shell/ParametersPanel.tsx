@@ -1,7 +1,7 @@
 import type { Motif } from '../motifCatalog';
 import type { MotifOptions } from '../motifProperties';
 import { type ProjectWeightPanel, weightSettingsError } from '../selfWeight';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { cuttingReviewSelection } from '../cuttingReviewSelection';
 import { UNSAVED_MESSAGE } from '../sessionState';
 import { GeometryParameters } from '../views/GeometryView';
@@ -16,13 +16,21 @@ export function ParametersPanel({
   workbench,
   onWeightPreview,
   issue,
+  issueKey = '',
   calculating = false,
 }: {
   onWeightPreview?: (motif: Motif, options: MotifOptions, projectPanel: ProjectWeightPanel) => void;
   calculating?: boolean;
   workbench: Workbench;
   issue: ReactNode;
+  /** The error text behind `issue`: a new one scrolls into view, a re-render does not. */
+  issueKey?: string;
 }) {
+  const issueRef = useRef<HTMLDivElement>(null);
+  // The refused action may sit far down the column: bring its reason into view.
+  useEffect(() => {
+    issueRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [issueKey]);
   const {
     data,
     config,
@@ -101,7 +109,11 @@ export function ParametersPanel({
           Valeurs affichées non enregistrées. Enregistrer les conserve. Abandonner revient au projet enregistré.
         </p>
       )}
-      {issue}
+      {issue && (
+        <div ref={issueRef} className="parameters-issue">
+          {issue}
+        </div>
+      )}
       {mode === 'results' ? (
         <ResultsParameters
           mode={mode}

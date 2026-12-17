@@ -122,7 +122,8 @@ export function StepBar({
       {settingsSheet && (
         <Sheet open={settingsOpen} onOpenChange={onSettingsOpenChange}>
           <SheetTrigger>Paramètres</SheetTrigger>
-          <SheetContent side="left" className="sm:max-w-md">
+          {/* Kept mounted: a closed sheet keeps the panels' unsaved input, as its description says. */}
+          <SheetContent side="left" keepMounted className="sm:max-w-md">
             <SheetHeader>
               <SheetTitle>Paramètres</SheetTitle>
               <SheetDescription>Réglages du contexte affiché. Fermer ce volet conserve la saisie.</SheetDescription>

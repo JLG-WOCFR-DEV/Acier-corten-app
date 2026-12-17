@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  findingCodesText,
   findingMessage,
   findingSummary,
   journeyStatus,
@@ -8,7 +9,7 @@ import {
   operationLabel,
   projectNeedsVerification,
 } from '../src/journeyMessages.ts';
-import { operationIssue, KNOWN_ISSUE_CODES } from '../src/actionableError.ts';
+import { operationIssue, unchangedRefusal, KNOWN_ISSUE_CODES } from '../src/actionableError.ts';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -143,4 +144,39 @@ test('photo warnings distinguish a measured ligament from a nominal bridge thres
   }});
   assert.match(island, /seuil de pont représente 1,5 px/);
   assert.match(findingSummary({code: 'CUT_DENSITY', evidence: {rule_status: 'provisional'}}), /repère provisoire/);
+});
+
+test('finding codes of a search result read as French titles with their count, never as raw codes', () => {
+  assert.equal(findingCodesText([]), 'aucun');
+  const text = findingCodesText(['CUTOUT_NECK', 'CUTOUT_NECK', 'SMALL_CUTOUT']);
+  assert.equal(text, `${findingMessage('CUTOUT_NECK').title} × 2 · ${findingMessage('SMALL_CUTOUT').title}`);
+  assert.doesNotMatch(text, /[A-Z]{3,}_/);
+});
+
+test('a refusal that wrote nothing is not called an interrupted action in the status bar', () => {
+  const searchRefused = JSON.stringify({
+    code: null,
+    kind: 'worker_error',
+    message: 'Aucun renfort candidat ne réduit la flèche d’au moins 2 %.',
+    operation: 'search_reinforcements',
+  });
+  const repairRefused = JSON.stringify({
+    code: 'finding_repair',
+    kind: 'worker_error',
+    message: 'Aucune correction automatique ne convient pour ce constat (5 essayées).',
+    operation: 'repair_finding',
+  });
+  const conflict = JSON.stringify({
+    code: 'review_journal_conflict',
+    kind: 'worker_error',
+    message: 'Le projet a changé. Rouvrez-le avant de modifier ses données.',
+    operation: 'analyze',
+  });
+  assert.equal(unchangedRefusal(searchRefused), 'Aucune proposition');
+  assert.equal(unchangedRefusal(repairRefused), 'Aucune correction automatique');
+  assert.equal(unchangedRefusal(conflict), null);
+  assert.equal(unchangedRefusal(''), null);
+  const status = journeyStatus({ ...ready, error: true, refusal: unchangedRefusal(searchRefused) });
+  assert.deepEqual(status, { text: 'Aucune proposition · dessin inchangé', tone: 'warning' });
+  assert.equal(journeyStatus({ ...ready, error: true, refusal: null }).text, 'Action interrompue');
 });

@@ -177,6 +177,13 @@ export function findingMessage(code: string): FindingMessage {
         next: 'Consultez Détails ou le rapport pour traiter cette observation.',
       };
 }
+/** Finding codes as the reader sees them: "Col d’ouverture étroit × 5 · Ouverture étroite", or "aucun". */
+export function findingCodesText(codes: readonly string[]): string {
+  if (!codes.length) return 'aucun';
+  const counts = new Map<string, number>();
+  for (const code of codes) counts.set(code, (counts.get(code) ?? 0) + 1);
+  return [...counts].map(([code, count]) => findingMessage(code).title + (count > 1 ? ` × ${count}` : '')).join(' · ');
+}
 const operations: Record<string, string> = {
   analyze: 'Analyse en cours…',
   configure: 'Enregistrement…',
@@ -231,9 +238,17 @@ export function operationLabel(operation: string) {
   return 'Action en cours…';
 }
 export function journeyStatus(
-  context: JourneyContext & { step: JourneyStep; operation: string; observations: number; mode?: string },
+  context: JourneyContext & {
+    step: JourneyStep;
+    operation: string;
+    observations: number;
+    mode?: string;
+    refusal?: string | null;
+  },
 ) {
   if (context.busy) return { text: operationLabel(context.operation), tone: 'neutral' };
+  // A refused proposal or repair wrote nothing: saying the action was interrupted would contradict its notice.
+  if (context.error && context.refusal) return { text: `${context.refusal} · dessin inchangé`, tone: 'warning' };
   if (context.error) return { text: 'Action interrompue', tone: 'danger' };
   if (!context.hasProject) return { text: 'Choisissez un motif', tone: 'neutral' };
   if (context.unsaved) return { text: 'Saisie à enregistrer', tone: 'warning' };

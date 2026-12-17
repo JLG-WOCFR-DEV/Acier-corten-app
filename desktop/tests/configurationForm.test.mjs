@@ -9,6 +9,7 @@ import {
   INCOMPLETE_NUMBER,
   dimensionMessage,
   formIssuePlace,
+  issueInParametersColumn,
   formatQuantity,
   isProportionRefusal,
   launchSummary,
@@ -81,6 +82,17 @@ test('worker refusals and resource limits stay next to the configuration they co
   assert.equal(formIssuePlace('configure'), 'parameters');
   assert.equal(formIssuePlace('calculate'), 'parameters');
   assert.equal(formIssuePlace('open_project'), 'banner');
+  const wide = { column: true, sheet: false, sheetOpen: false };
+  assert.equal(issueInParametersColumn({ ...wide, operation: 'analyze' }), true);
+  assert.equal(issueInParametersColumn({ ...wide, operation: 'propose_correction' }), false);
+  // Recette of 17 December 2026: behind the sheet, a refused analysis went into the closed sheet, unseen,
+  // and a refusal launched from the open sheet went to the banner beneath it.
+  assert.equal(issueInParametersColumn({ column: true, sheet: true, sheetOpen: false, operation: 'analyze' }), false);
+  assert.equal(
+    issueInParametersColumn({ column: true, sheet: true, sheetOpen: true, operation: 'propose_correction' }),
+    true,
+  );
+  assert.equal(issueInParametersColumn({ column: false, sheet: false, sheetOpen: false, operation: 'analyze' }), false);
   const limit = runIssue({
     data: {
       execution_status: 'failed',

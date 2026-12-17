@@ -52,6 +52,7 @@ import { IssueBlock } from './shell/IssueBlock';
 import { ShellNotices } from './shell/ShellNotices';
 import { ProjectDialogs } from './shell/ProjectDialogs';
 import { ParametersPanel } from './shell/ParametersPanel';
+import { issueInParametersColumn } from './configurationForm';
 import { Workspace } from './shell/Workspace';
 import { DialogHost } from './shell/DialogHost';
 import { StatusBar } from './shell/StatusBar';
@@ -184,7 +185,6 @@ export default function App({
     native,
     busy,
     error,
-    motifsOpen,
     unconfirmedProject,
     quantityDraft,
     mode,
@@ -455,13 +455,24 @@ export default function App({
           nested,
         }
       : null;
+  const settingsSheet =
+    shortWindow && !motifsOpen && !!data && mode !== 'variants' && !(mode === 'geometry' && journeyStep === 'dossier');
+  const issueInParameters =
+    !motifsOpen &&
+    issueInParametersColumn({
+      column: !!workbench && !!model.settings && !!data,
+      sheet: settingsSheet,
+      sheetOpen: settingsOpen,
+      operation: model.parsedIssue?.operation,
+    });
   const parametersColumn =
     workbench && model.settings ? (
       <ParametersPanel
         onWeightPreview={(motif, options, projectPanel) => setBrowserMotif({ motif, options, projectPanel })}
         calculating={calculating}
         workbench={workbench}
-        issue={model.issueInParameters && issueBlock}
+        issue={issueInParameters && issueBlock}
+        issueKey={issueInParameters ? error : ''}
       />
     ) : null;
   if (browserMotif)
@@ -527,13 +538,7 @@ export default function App({
         onCommand={runCommand}
         onProjects={actions.showProjects}
         onLibrary={actions.showLibrary}
-        settingsSheet={
-          shortWindow &&
-          !motifsOpen &&
-          !!data &&
-          mode !== 'variants' &&
-          !(mode === 'geometry' && journeyStep === 'dossier')
-        }
+        settingsSheet={settingsSheet}
         settingsOpen={settingsOpen}
         onSettingsOpenChange={setSettingsOpen}
         parameters={parametersColumn}
@@ -549,7 +554,7 @@ export default function App({
         capabilities={capabilities}
         diagnosing={diagnosing}
         refreshCapabilities={refreshCapabilities}
-        issue={!model.issueInParameters && issueBlock}
+        issue={!issueInParameters && issueBlock}
         data={data}
         native={native}
         busy={busy}
