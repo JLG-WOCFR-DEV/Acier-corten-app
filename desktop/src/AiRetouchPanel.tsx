@@ -13,6 +13,9 @@ type Props = {
   busy: boolean;
   usable: boolean;
   perform: (payload: Data) => Promise<Data | undefined>;
+  /** Protected zones shared with the other tools of this panel. */
+  preserved: Rect[];
+  onPreservedChange: (zones: Rect[]) => void;
   onSelectProposal: (proposal: Data) => void;
   onKeepOriginal: () => void;
 };
@@ -35,6 +38,8 @@ export default function AiRetouchPanel({
   busy,
   usable,
   perform,
+  preserved,
+  onPreservedChange: setPreserved,
   onSelectProposal,
   onKeepOriginal,
 }: Props) {
@@ -44,7 +49,6 @@ export default function AiRetouchPanel({
   const [zone, setZone] = useState<Rect>(() =>
     clampRect([Math.round(widthMm * 0.2), Math.round(heightMm * 0.2), 120, 120], widthMm, heightMm),
   );
-  const [preserved, setPreserved] = useState<Rect[]>([]);
   const [enforceNominalMetal, setEnforceNominalMetal] = useState(true);
   const [rejectIfAggravated, setRejectIfAggravated] = useState(true);
   const [proposal, setProposal] = useState<Data | null>(null);

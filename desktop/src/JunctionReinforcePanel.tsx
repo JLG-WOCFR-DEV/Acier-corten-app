@@ -15,6 +15,9 @@ type Props = {
   busy: boolean;
   usable: boolean;
   perform: (payload: Data) => Promise<Data | undefined>;
+  /** Protected zones shared with the other tools of this panel. */
+  preserved: Rect[];
+  onPreservedChange: (zones: Rect[]) => void;
   onSelectProposal: (proposal: Data) => void;
   onKeepOriginal: () => void;
 };
@@ -41,6 +44,8 @@ export default function JunctionReinforcePanel({
   busy,
   usable,
   perform,
+  preserved,
+  onPreservedChange: setPreserved,
   onSelectProposal,
   onKeepOriginal,
 }: Props) {
@@ -52,7 +57,6 @@ export default function JunctionReinforcePanel({
   const [fill, setFill] = useState<Rect>(() =>
     clampRect([Math.round(widthMm * 0.33), Math.round(heightMm * 0.88), 20, 14], widthMm, heightMm),
   );
-  const [preserved, setPreserved] = useState<Rect[]>([]);
   const [rejectAggravated, setRejectAggravated] = useState(true);
   const [comparison, setComparison] = useState<Data | null>(null);
   const [selectedRadius, setSelectedRadius] = useState<number | null>(null);

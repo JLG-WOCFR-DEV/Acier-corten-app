@@ -1,3 +1,4 @@
+import type { Rect } from '../RectInputs';
 import type { SetStateAction } from 'react';
 import type { JourneyStep } from '../journeyContract';
 import type { MachineDiagnostic } from '../machineCapabilitiesModel';
@@ -36,6 +37,9 @@ export type Workbench = {
   setPoints: Setter<CorrectionPoints>;
   contourTolerance: number;
   setContourTolerance: Setter<number>;
+  /** Protected drawing zones of the open project and panel, shared by the tools that honour them. */
+  protectedZones: Rect[];
+  setProtectedZones: (zones: Rect[]) => void;
   proposal: Data | null;
   setProposal: Setter<Data | null>;
   showProposal: boolean;

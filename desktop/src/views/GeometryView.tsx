@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import type { Rect } from '../RectInputs';
 import { lazy, Suspense } from 'react';
 import type { Data, Setter, CorrectionPoints } from '../workbench/types';
 import type { ProportionNotice } from '../configurationForm';
@@ -57,6 +58,8 @@ type GeometryParametersProps = {
   setPoints: Setter<CorrectionPoints>;
   contourTolerance: number;
   setContourTolerance: Setter<number>;
+  protectedZones: Rect[];
+  setProtectedZones: (zones: Rect[]) => void;
   usable: boolean;
   previewCorrection: () => Promise<void>;
   proposal: Data | null | undefined;
@@ -96,6 +99,8 @@ export function GeometryParameters({
   setPoints,
   contourTolerance,
   setContourTolerance,
+  protectedZones,
+  setProtectedZones,
   usable,
   previewCorrection,
   proposal,
@@ -375,6 +380,8 @@ export function GeometryParameters({
                       busy={busy}
                       usable={usable}
                       perform={perform}
+                      preserved={protectedZones}
+                      onPreservedChange={setProtectedZones}
                       onSelectProposal={(value) => {
                         setLivePreview(null);
                         setProposal(value);
@@ -400,6 +407,8 @@ export function GeometryParameters({
                       busy={busy}
                       usable={usable}
                       perform={perform}
+                      preserved={protectedZones}
+                      onPreservedChange={setProtectedZones}
                       onSelectProposal={(value) => {
                         setLivePreview(null);
                         setProposal(value);
@@ -429,6 +438,8 @@ export function GeometryParameters({
                       busy={busy}
                       usable={usable}
                       perform={perform}
+                      preserved={protectedZones}
+                      onPreservedChange={setProtectedZones}
                       onSelectProposal={(value) => {
                         setLivePreview(null);
                         setProposal(value);

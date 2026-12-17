@@ -21,6 +21,9 @@ type Props = {
   busy: boolean;
   usable: boolean;
   perform: (payload: Data) => Promise<Data | undefined>;
+  /** Protected zones shared with the other tools of this panel. */
+  preserved: Rect[];
+  onPreservedChange: (zones: Rect[]) => void;
   onSelectProposal: (proposal: Data) => void;
   onKeepOriginal: () => void;
 };
@@ -46,6 +49,8 @@ export default function ReinforcementSearchPanel({
   busy,
   usable,
   perform,
+  preserved,
+  onPreservedChange: setPreserved,
   onSelectProposal,
   onKeepOriginal,
 }: Props) {
@@ -55,7 +60,6 @@ export default function ReinforcementSearchPanel({
   const [repair, setRepair] = useState(true);
   const [budget, setBudget] = useState<number>(Number.NaN);
   const [proposal, setProposal] = useState<Data | null>(null);
-  const [preserved, setPreserved] = useState<Rect[]>([]);
   const [defaultAccepted, setDefaultAccepted] = useState(false);
   const searchCase = mechanics ? describeSearchCase(mechanics as never, thicknessMm) : null;
   const caseReady = !!searchCase && !unsaved && (!searchCase.isDefault || defaultAccepted);

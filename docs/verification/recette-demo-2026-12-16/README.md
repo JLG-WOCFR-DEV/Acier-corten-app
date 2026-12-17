@@ -88,7 +88,7 @@ Sortie sway de 1920 × 1080 à l'échelle 2 : la fenêtre mesure 960 × 540 poin
 | — | Import sans dossier Documents : « Action non confirmée », la cause n'étant lisible que dans Détails | Listé |
 | — | À 200 %, l'en-tête passe sur deux lignes quand un message d'état s'affiche | Listé |
 | — | La comparaison écrit « constats -1 » avec un trait d'union | Listé |
-| — | Les zones protégées tracées pour le raccord ne suivent pas quand on passe à la recherche de renforts : il faut les retracer | Listé |
+| — | Les zones protégées tracées pour le raccord ne suivent pas quand on passe à la recherche de renforts : il faut les retracer | Corrigé le 17 décembre : le raccord, la retouche IA et la recherche de renforts partagent les zones du projet et du panneau ouverts ; elles restent en changeant d'outil ou de révision, et repartent à zéro sur un autre projet ou panneau. Couvert par les tests ; pas revu à l'écran |
 | — | La ligne d'état du vis-à-vis touche les boutons de préréglage | Listé |
 | — | Alt+3 ne change pas d'onglet quand une liste déroulante a le focus | Listé |
 

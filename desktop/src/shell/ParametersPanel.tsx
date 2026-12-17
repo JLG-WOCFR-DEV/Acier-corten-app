@@ -59,6 +59,8 @@ export function ParametersPanel({
     setPoints,
     contourTolerance,
     setContourTolerance,
+    protectedZones,
+    setProtectedZones,
     proposal,
     setProposal,
     showProposal,
@@ -151,6 +153,8 @@ export function ParametersPanel({
           setPoints={setPoints}
           contourTolerance={contourTolerance}
           setContourTolerance={setContourTolerance}
+          protectedZones={protectedZones}
+          setProtectedZones={setProtectedZones}
           usable={usable}
           previewCorrection={actions.previewCorrection}
           proposal={proposal}

@@ -42,8 +42,11 @@ import { fileURLToPath } from 'node:url';
 // chunk (10.5 → 15.7 KiB); main is unchanged. The total reaches 1 872.0 KiB, budget 1 870 → 1 875.
 // 16 December, recette 2.4: proposals of the junction, AI retouch and search panels become applicable, and a refused
 // proposal or finding repair says why instead of a generic interruption. main reaches 530.3 KiB, budget 530 → 532.
+// 17 December, recette 2.4: the third pass fixes (decimal comma, refusals placed by the Paramètres sheet, sheet kept
+// mounted, imported projects listed, one-click repair shown alone) and the protected zones shared by the junction,
+// AI retouch and search tools bring main to 532.1 KiB, budget 532 → 533.
 const budgets = [
-  ['main', 532],
+  ['main', 533],
   ['three', 615],
   ['metalRendering', 23],
   ['vendor', 500],

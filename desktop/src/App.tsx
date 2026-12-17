@@ -50,6 +50,8 @@ import { IssueBlock } from './shell/IssueBlock';
 import { ShellNotices } from './shell/ShellNotices';
 import { ProjectDialogs } from './shell/ProjectDialogs';
 import { ParametersPanel } from './shell/ParametersPanel';
+import { type ProtectedZones, protectedZonesKey, zonesFor } from './protectedZones';
+import type { Rect } from './RectInputs';
 import { issueInParametersColumn } from './configurationForm';
 import { Workspace } from './shell/Workspace';
 import { DialogHost } from './shell/DialogHost';
@@ -118,6 +120,11 @@ export default function App({
   );
   const [correctionsOpen, setCorrectionsOpen] = useState(false);
   const [contourTolerance, setContourTolerance] = useState(0.05);
+  // One list for the three tools that protect drawing zones: switching tool keeps what was drawn.
+  const [zoneState, setZoneState] = useState<ProtectedZones>({ key: '', zones: [] });
+  const zonesKey = protectedZonesKey(data?.path, panel);
+  const protectedZones = zonesFor(zoneState, zonesKey);
+  const setProtectedZones = useCallback((zones: Rect[]) => setZoneState({ key: zonesKey, zones }), [zonesKey]);
   const [correction, setCorrection] = useState('bridge'),
     [points, setPoints] = useState({ x: 40, y: 80, x2: 70, y2: 80, width: 8, radius: 30, amount: 3 });
   const [view, setView] = useState('3d'),
@@ -433,6 +440,8 @@ export default function App({
           setPoints,
           contourTolerance,
           setContourTolerance,
+          protectedZones,
+          setProtectedZones,
           proposal,
           setProposal,
           showProposal,
