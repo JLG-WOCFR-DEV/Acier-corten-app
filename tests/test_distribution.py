@@ -132,3 +132,34 @@ projects.new_project(root, source, {"panel_width_mm": 100, "panel_height_mm": 20
 projects.analyze_project(root)
 print(json.dumps(project_view(root, 1), ensure_ascii=False))
 '''
+
+
+def test_the_installed_desktop_launcher_sets_the_display_defaults_of_the_development_launcher(tmp_path):
+    # Recette of 17 December 2026 (D25): the installed launcher lacked the GDK_BACKEND and
+    # WEBKIT_DISABLE_DMABUF_RENDERER defaults of scripts/start-desktop.sh; a direct start had shown an empty
+    # surface and GBM errors on this machine (docs/verification/implementation-r0-2026-10-10).
+    from oxypanel.distribution import _launcher
+    root = tmp_path/'prefix'
+    (root/'bin').mkdir(parents=True)
+    launcher = root/'bin'/'acier-corten-desktop'
+    launcher.write_text(_launcher('desktop'))
+    binary = root/'bin'/'acier-corten-desktop.bin'
+    binary.write_text('#!/bin/sh\necho "$GDK_BACKEND|$WEBKIT_DISABLE_DMABUF_RENDERER|$ACIER_CORTEN_PYTHON|$*"\n')
+    fake = tmp_path/'fake-bin'
+    fake.mkdir()
+    uname = fake/'uname'
+    for path in (launcher, binary, uname):
+        path.touch()
+        path.chmod(0o755)
+
+    def start(system, **variables):
+        uname.write_text(f'#!/bin/sh\necho {system}\n')
+        environment = {'PATH': f'{fake}:/usr/bin:/bin', **variables}
+        return subprocess.run([str(launcher), '--project', 'p'], capture_output=True, text=True, env=environment,
+                              check=True).stdout.strip()
+
+    python = str(root/'lib'/'acier-corten'/'bin'/'python')
+    assert start('Linux') == f'x11|1|{python}|--project p'
+    assert start('Linux', GDK_BACKEND='', WEBKIT_DISABLE_DMABUF_RENDERER='') == f'x11|1|{python}|--project p'
+    assert start('Linux', GDK_BACKEND='wayland,x11', WEBKIT_DISABLE_DMABUF_RENDERER='0') == f'wayland,x11|0|{python}|--project p'
+    assert start('Darwin') == f'||{python}|--project p'
