@@ -25,6 +25,7 @@ function fixture(overrides = {}, responses = []) {
     correction: 'bridge',
     points,
     contourTolerance: 0.2,
+    protectedZones: [],
     proposal: null,
     livePreview: null,
     quantityDraft: null,
@@ -261,13 +262,13 @@ test('cancelled native dialogs launch nothing and rejected dialogs expose the er
 });
 
 test('PNG import sends the selected brief and keeps the whole image at its intended size', async () => {
-  const f = fixture({}, [{ input_metadata: {format:'raster'}, original_image: 'data:image/png;base64,...' }]);
+  const f = fixture({}, [{ input_metadata: { format: 'raster' }, original_image: 'data:image/png;base64,...' }]);
   f.service.open = async (options) => {
     assert.deepEqual(options.filters[0].extensions, ['png']);
     return '/images/ramures.png';
   };
-  const {initialCuttingSpec} = await import('../src/cuttingPrompt.ts');
-  const mask = {spec:initialCuttingSpec(),prompt:'Métal noir',description:'Ramures',target:42,tolerance:5};
+  const { initialCuttingSpec } = await import('../src/cuttingPrompt.ts');
+  const mask = { spec: initialCuttingSpec(), prompt: 'Métal noir', description: 'Ramures', target: 42, tolerance: 5 };
   assert.equal(await f.make().create(mask), true);
   assert.deepEqual(f.calls[0].image_brief, mask);
   assert.equal(f.calls[0].source, '/images/ramures.png');
@@ -312,4 +313,31 @@ test('the library lists the projects folder where imports are saved, chosen or b
   };
   const noDocuments = createProjectActions(f.deps, library, { ...f.service, documentsDir: missing });
   assert.deepEqual(await noDocuments.libraryRequest(), { operation: 'list_drafts' });
+});
+test('a one-click repair sends the protected zones of the open panel, and none when there are none', async () => {
+  // Recette of 20 December 2026 (A1): without the zones, the engine bridged a protected leaf of the bamboo.
+  const finding = { code: 'CUTOUT_NECK', position_mm: [121.5, 118.25] };
+  const proposal = { finding_repair: { chosen: 'Pont', lifted: true } };
+  const leaf = [115, 110, 25, 25];
+  const protectedRepair = fixture({ protectedZones: [leaf] }, [proposal]);
+  await protectedRepair.make().prepareRepair(finding);
+  assert.deepEqual(protectedRepair.calls, [
+    {
+      operation: 'repair_finding',
+      path: protectedRepair.deps.data.path,
+      panel: 2,
+      code: 'CUTOUT_NECK',
+      position_mm: [121.5, 118.25],
+      preserved_zones: [leaf],
+    },
+  ]);
+  assert.equal(protectedRepair.state.proposal, proposal);
+  const free = fixture({}, [proposal]);
+  await free.make().prepareRepair(finding);
+  assert.equal('preserved_zones' in free.calls[0], false);
+  // A refusal leaves the screen as it was: no proposal, no step change.
+  const refused = fixture({ protectedZones: [leaf] }, [undefined]);
+  await refused.make().prepareRepair(finding);
+  assert.equal(refused.state.proposal, undefined);
+  assert.equal(refused.state.step, undefined);
 });

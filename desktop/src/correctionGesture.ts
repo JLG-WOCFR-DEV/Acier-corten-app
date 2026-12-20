@@ -1,4 +1,10 @@
+import { sameZones } from './protectedZones.ts';
+
 export type MillimetrePoint = { x: number; y: number };
+
+/** Proposals of the tools that honour protected zones: each records the zones it was computed with. */
+const honoursZones = (operation: unknown) =>
+  operation === 'reinforcement_set' || operation === 'reinforce_junction' || operation === 'ai_retouch';
 
 /** A proposal can only be applied to the controls which produced its preview. */
 export function proposalMatches(
@@ -7,8 +13,11 @@ export function proposalMatches(
   operation: string,
   points: { x: number; y: number; x2: number; y2: number; width: number; radius: number; amount: number },
   tolerance: number,
+  zones: readonly (readonly number[])[] = [],
 ) {
   if (!proposal || proposal.panel !== panel) return false;
+  // Computed with other protected zones, the proposal no longer says what the drawing keeps: ask again.
+  if (honoursZones(proposal.operation) && !sameZones(proposal.parameters?.preserved_zones, zones)) return false;
   // A one-click finding repair carries its own steps: no gesture of the selected tool describes it.
   if (proposal.operation === 'reinforcement_set' && proposal.finding_repair) return true;
   // Tools with their own panel: the proposal carries their parameters and the preview shows exactly what applies.

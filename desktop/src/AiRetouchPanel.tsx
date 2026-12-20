@@ -39,7 +39,7 @@ export default function AiRetouchPanel({
   usable,
   perform,
   preserved,
-  onPreservedChange: setPreserved,
+  onPreservedChange,
   onSelectProposal,
   onKeepOriginal,
 }: Props) {
@@ -52,6 +52,11 @@ export default function AiRetouchPanel({
   const [enforceNominalMetal, setEnforceNominalMetal] = useState(true);
   const [rejectIfAggravated, setRejectIfAggravated] = useState(true);
   const [proposal, setProposal] = useState<Data | null>(null);
+  // A result computed with other protected zones no longer describes what the drawing keeps.
+  const setPreserved = (zones: Rect[]) => {
+    onPreservedChange(zones);
+    setProposal(null);
+  };
 
   const editZone = (index: number, raw: number) => {
     const next: Rect = [...zone];

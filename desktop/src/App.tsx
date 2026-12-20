@@ -200,6 +200,7 @@ export default function App({
     correction,
     points,
     contourTolerance,
+    protectedZones,
     proposal,
     showProposal,
     livePreview,
@@ -231,6 +232,7 @@ export default function App({
     correction,
     points,
     contourTolerance,
+    protectedZones,
     proposal,
     livePreview,
     quantityDraft,
@@ -275,8 +277,10 @@ export default function App({
     };
   }, []);
   useEffect(() => {
-    setProposal((current) => (proposalMatches(current, panel, correction, points, contourTolerance) ? current : null));
-  }, [points, correction, panel, contourTolerance]);
+    setProposal((current) =>
+      proposalMatches(current, panel, correction, points, contourTolerance, protectedZones) ? current : null,
+    );
+  }, [points, correction, panel, contourTolerance, protectedZones]);
   const [comparisonOpen, setComparisonOpen] = useState(false);
   const importing = useRef(false);
   const dropHandler = useRef<(paths: string[]) => Promise<void>>(async () => {});

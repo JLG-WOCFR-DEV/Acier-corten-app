@@ -21,6 +21,7 @@ export function modelInput(overrides = {}) {
     correction: 'bridge',
     points,
     contourTolerance: 0.2,
+    protectedZones: [],
     proposal: null,
     showProposal: false,
     livePreview: null,

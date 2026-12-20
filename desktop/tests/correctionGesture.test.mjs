@@ -98,3 +98,35 @@ test('a junction, an AI retouch or a reinforcement search previewed in its panel
   const plainSet = { panel: 1, operation: 'reinforcement_set', parameters: { steps: [] } };
   assert.equal(proposalMatches(plainSet, 1, 'reinforcement_search', points, 0.1), false);
 });
+
+test('a proposal computed with other protected zones is no longer current', () => {
+  // Roadmap A2: changing a zone after the preview must force a new calculation.
+  const points = { x: 70, y: 80, x2: 20, y2: 80, width: 8, radius: 30, amount: 3 };
+  const leaf = [115, 110, 25, 25];
+  const repair = (zones) => ({
+    panel: 1,
+    operation: 'reinforcement_set',
+    finding_repair: { code: 'CUTOUT_NECK' },
+    parameters: { steps: [], ...(zones ? { preserved_zones: zones } : {}) },
+  });
+  assert.equal(proposalMatches(repair(), 1, 'bridge', points, 0.1), true);
+  assert.equal(proposalMatches(repair(), 1, 'bridge', points, 0.1, []), true);
+  assert.equal(proposalMatches(repair(), 1, 'bridge', points, 0.1, [leaf]), false);
+  assert.equal(proposalMatches(repair([leaf]), 1, 'bridge', points, 0.1, [leaf]), true);
+  assert.equal(proposalMatches(repair([leaf]), 1, 'bridge', points, 0.1, [[115, 110, 25, 26]]), false);
+  assert.equal(proposalMatches(repair([leaf]), 1, 'bridge', points, 0.1, []), false);
+  for (const [tool, proposal] of [
+    ['reinforce_junction', { panel: 1, operation: 'reinforce_junction', parameters: { preserved_zones: [leaf] } }],
+    ['ai_retouch', { panel: 1, operation: 'ai_retouch', parameters: { preserved_zones: [leaf] } }],
+    [
+      'reinforcement_search',
+      { panel: 1, operation: 'reinforcement_set', reinforcement_search: {}, parameters: { preserved_zones: [leaf] } },
+    ],
+  ]) {
+    assert.equal(proposalMatches(proposal, 1, tool, points, 0.1, [leaf]), true, tool);
+    assert.equal(proposalMatches(proposal, 1, tool, points, 0.1, [leaf, [0, 0, 10, 10]]), false, tool);
+  }
+  // A bridge drawn by hand does not record zones: it stays tied to its gesture only.
+  const bridge = { panel: 1, operation: 'bridge', parameters: { start: [70, 80], end: [20, 80], width_mm: 8 } };
+  assert.equal(proposalMatches(bridge, 1, 'bridge', points, 0.1, [leaf]), true);
+});

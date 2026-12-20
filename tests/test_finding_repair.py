@@ -115,6 +115,26 @@ def test_protected_zones_are_kept_by_a_one_click_repair(tmp_path):
     assert proposal["parameters"]["preserved_zones"] == [zone]
 
 
+def test_a_zone_over_the_finding_refuses_the_repair_the_desktop_asks_for(tmp_path):
+    # Recette of 20 December 2026 (A1): the desktop sent no zones with repair_finding, so the engine bridged a
+    # protected leaf of the bamboo. With the zone in the request every attempt is refused, and says why.
+    from oxypanel import desktop_worker
+
+    root = _dumbbell_project(tmp_path)
+    revision, _ = _panel(root)
+    before = (root / "project.json").read_bytes()
+    request = {"operation": "repair_finding", "path": str(root), "panel": 1, "code": "CUTOUT_NECK", "position_mm": [93, 125]}
+    with pytest.raises(InputError, match="zone de dessin protégée") as refusal:
+        desktop_worker.dispatch({**request, "preserved_zones": [[83, 115, 20, 20]]})
+    assert refusal.value.code == "finding_repair"
+    assert (root / "project.json").read_bytes() == before
+    assert not (root / "proposals").exists() or not any((root / "proposals").iterdir())
+    # Without the zone, or with one away from the neck, the same request is answered.
+    for zones in ({}, {"preserved_zones": [[10, 200, 20, 20]]}):
+        assert desktop_worker.dispatch({**request, **zones})["finding_repair"]["lifted"] is True
+    assert projects.snapshot(root)["project"]["active_revision"] == revision["id"]
+
+
 def test_a_finding_no_drawing_change_can_lift_is_refused_before_any_search():
     # Recette 2.4: the stock availability warning was offered « Corriger ce constat ».
     calls = []

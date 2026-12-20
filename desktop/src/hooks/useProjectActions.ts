@@ -41,6 +41,8 @@ export type ProjectActionDeps = {
   correction: string;
   points: CorrectionPoints;
   contourTolerance: number;
+  /** Protected zones of the open project and panel: a one-click repair must leave them intact. */
+  protectedZones: readonly (readonly number[])[];
   proposal: Data | null;
   livePreview: Data | null;
   quantityDraft: { path: string; dirty: boolean } | null;
@@ -102,6 +104,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     correction,
     points,
     contourTolerance,
+    protectedZones,
     proposal,
     livePreview,
     quantityDraft,
@@ -562,6 +565,8 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       ...(Array.isArray(position) && position.length === 2 && position.every(Number.isFinite)
         ? { position_mm: [Number(position[0]), Number(position[1])] }
         : {}),
+      // Recette of 20 December 2026: without them, the repair bridged a protected leaf (50.48 mm² changed).
+      ...(protectedZones.length ? { preserved_zones: protectedZones } : {}),
     });
     if (!response) return;
     const report = response.finding_repair;

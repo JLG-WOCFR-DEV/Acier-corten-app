@@ -50,7 +50,7 @@ export default function ReinforcementSearchPanel({
   usable,
   perform,
   preserved,
-  onPreservedChange: setPreserved,
+  onPreservedChange,
   onSelectProposal,
   onKeepOriginal,
 }: Props) {
@@ -60,6 +60,11 @@ export default function ReinforcementSearchPanel({
   const [repair, setRepair] = useState(true);
   const [budget, setBudget] = useState<number>(Number.NaN);
   const [proposal, setProposal] = useState<Data | null>(null);
+  // A result computed with other protected zones no longer describes what the drawing keeps.
+  const setPreserved = (zones: Rect[]) => {
+    onPreservedChange(zones);
+    setProposal(null);
+  };
   const [defaultAccepted, setDefaultAccepted] = useState(false);
   const searchCase = mechanics ? describeSearchCase(mechanics as never, thicknessMm) : null;
   const caseReady = !!searchCase && !unsaved && (!searchCase.isDefault || defaultAccepted);

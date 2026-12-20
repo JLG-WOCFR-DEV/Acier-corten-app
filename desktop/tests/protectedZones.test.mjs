@@ -6,7 +6,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { build } from 'vite';
 import react from '@vitejs/plugin-react';
-import { protectedZonesKey, zonesFor } from '../src/protectedZones.ts';
+import { protectedZonesKey, sameZones, zonesFor } from '../src/protectedZones.ts';
 
 // Recette 2.4: the leaf protected for the junction had to be drawn again for the reinforcement search.
 test('protected zones belong to the open project and panel, not to a tool', () => {
@@ -18,6 +18,12 @@ test('protected zones belong to the open project and panel, not to a tool', () =
   assert.deepEqual(zonesFor(state, protectedZonesKey('/projets/ramures', 1)), []);
   assert.deepEqual(zonesFor(state, protectedZonesKey(undefined, 1)), []);
   assert.deepEqual(zonesFor({ key: '', zones: [leaf] }, ''), []);
+  // The same empty list each time: a fresh one would look like a change of zones at every render.
+  assert.equal(zonesFor(state, 'other'), zonesFor(state, 'another'));
+  assert.equal(sameZones([leaf], [[340, 1585, 100, 62]]), true);
+  assert.equal(sameZones(undefined, []), true);
+  assert.equal(sameZones([leaf], []), false);
+  assert.equal(sameZones([leaf], [[340, 1585, 100, 63]]), false);
 });
 
 test('the junction, AI retouch and search tools all show the zones drawn in another one', async () => {

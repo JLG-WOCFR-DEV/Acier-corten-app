@@ -28,6 +28,7 @@ export type WorkbenchModelInput = {
   correction: string;
   points: CorrectionPoints;
   contourTolerance: number;
+  protectedZones: readonly (readonly number[])[];
   proposal: Data | null;
   showProposal: boolean;
   livePreview: Data | null;
@@ -52,6 +53,7 @@ export function workbenchModel({
   correction,
   points,
   contourTolerance,
+  protectedZones,
   proposal,
   showProposal,
   livePreview,
@@ -61,7 +63,7 @@ export function workbenchModel({
     (row) => row.id === data?.project.source.catalog?.id && row.sourceSha256 === data?.project.source.sha256,
   );
   const original = data?.panels.find((x: Data) => x.index === panel);
-  const proposalCurrent = proposalMatches(proposal, panel, correction, points, contourTolerance);
+  const proposalCurrent = proposalMatches(proposal, panel, correction, points, contourTolerance, protectedZones);
   const differences = mode === 'geometry' ? (livePreview ?? (proposalCurrent ? proposal : null)) : null;
   const selected =
     mode === 'geometry' && livePreview?.preview_svg

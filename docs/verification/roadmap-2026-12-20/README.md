@@ -59,6 +59,29 @@ assert projects.load(root)[1]["active_revision"] == project["active_revision"]
 PY
 ```
 
+## A1 · La correction en un clic transmet les zones protégées
+
+Corrigé le 20 décembre sur la base `d0eecbf`. [prepareRepair](../../../desktop/src/hooks/useProjectActions.ts) envoie `preserved_zones` avec les zones du projet et du panneau ouverts, et rien quand il n’y en a pas. Une proposition calculée avec d’autres zones n’est plus applicable : la correction en un clic, le raccord, la retouche IA et la recherche de renforts comparent les zones notées dans la proposition à celles de l’écran ([correctionGesture](../../../desktop/src/correctionGesture.ts)).
+
+Même col de 02-bambou, rejoué par le [script](a1-rejouer-zones.py) avec le vrai worker, un processus par requête comme le fait l’application, sur une copie du projet du banc.
+
+| Requête `repair_finding` | Réponse du moteur | Changé dans la feuille | Changé dans la zone éloignée |
+|---|---|---:|---:|
+| Sans zone | Pont 10 mm (126, 123) → (128, 124) | 50,48 mm² | 0 mm² |
+| Zone [115, 110, 25, 25] sur le col | Refus `finding_repair` : « Aucune correction automatique ne convient pour ce constat (4 essayées : Géométrie impossible : Le pont traverse une zone de dessin protégée (4)) » | — | — |
+| Zone [300, 300, 25, 25] éloignée | Même pont, zone notée dans la proposition | 50,48 mm² | 0 mm² |
+
+L’empreinte de `project.json` et la révision active sont identiques avant et après les trois requêtes. Le refus s’affiche comme « Aucune correction automatique · Le dessin est inchangé » avec ce motif.
+
+Couvert par les tests : la requête émise par l’action avec et sans zone, et le retour sans proposition après un refus ([test d’action](../../../desktop/tests/useProjectActions.test.mjs)) ; l’invalidation d’une proposition quand une zone change ([test](../../../desktop/tests/correctionGesture.test.mjs)) ; le refus et le projet inchangé par la commande du worker ([test Python](../../../tests/test_finding_repair.py)). Vérifié avec le moteur réel et par les tests. Pas revu dans la fenêtre de l’application.
+
+```bash
+cp -r "$OUT/projets/chatgpt-02-bambou" "$OUT/a1-bambou"
+.venv/bin/python docs/verification/roadmap-2026-12-20/a1-rejouer-zones.py "$OUT/a1-bambou" "$OUT/banc/resultats.json" "$PWD/.venv/bin/python"
+```
+
+Reste de A2 : les outils qui ne savent pas garantir une zone (pont libre, liaison d’îlots, épaississement, suppression d’évidement, simplification, recette) ne la reçoivent pas encore et ne sont pas bloqués.
+
 ## Où passe le temps
 
 Deuxième passage indépendant, sous cProfile, avec la construction du client en cours pendant une partie de la mesure. Même bilan fonctionnel. Les temps cumulés comprennent les appels imbriqués et ne s’additionnent pas. Le total de 54,33 s inclut les 15 créations et analyses. Il ne représente ni la latence en interface ni la recherche mécanique.
