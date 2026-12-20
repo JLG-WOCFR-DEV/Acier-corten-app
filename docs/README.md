@@ -1,6 +1,8 @@
 # Documentation
 
-La planification courante est la [roadmap motifs et Oxymax](product/ROADMAP_MOTIFS_OXYMAX_2026-12-14.md#suite-proposée), mise à jour le 16 décembre 2026.
+La [feuille de route proposée le 20 décembre](product/ROADMAP_CLAUSTRAS_2026-12-20.md) couvre la création de claustras, le graphisme, les performances, le refactoring et la validation atelier. Voir le [banc de départ](verification/roadmap-2026-12-20/README.md) et la [décision proposée sur Rattle](product/ROADMAP_CLAUSTRAS_2026-12-20.md#rattle).
+
+La [roadmap motifs et Oxymax](product/ROADMAP_MOTIFS_OXYMAX_2026-12-14.md#suite-proposée) conserve le détail des livraisons des 16 et 17 décembre.
 
 Elle prolonge la [roadmap du 18 octobre](product/ROADMAP_2026-10-18.md) ; la [roadmap Codex du 19 octobre](product/ROADMAP_CODEX_2026-10-19.md) détaille les lots suivants et les tests à créer. Elle est fondée sur le [bilan du 17 octobre](product/BILAN_APP_2026-10-17.md) et son audit indépendant ; la [roadmap du 14 octobre](product/ROADMAP_2026-10-14.md) garde les règles de conduite et les jalons. L’état de chaque tâche vit dans le [registre](product/ROADMAP_IA_EFFORT_2026-10-10.tasks.json) ; l’[état du registre](product/ETAT_REGISTRE.md) en est généré, avec le lien vers la preuve datée de chaque livraison. Après une modification du registre, régénérer le tableau avec `python scripts/registry_status.py` ; la suite rapide refuse un tableau périmé.
 
@@ -12,7 +14,7 @@ La [roadmap du 10 octobre](product/ROADMAP_IA_EFFORT_2026-10-10.md) garde les co
 | Reprise Opus (28 novembre 2026) | [Bilan, corrections du 28 novembre et roadmap Opus](product/ROADMAP_OPUS_2026-11-28.md) |
 | Revue de code du 12 novembre pour Claude | [Trois défauts reproduits et corrections attendues](product/BILAN_POUR_CLAUDE_2026-11-12.md), [preuves](verification/bilan-claude-2026-11-12/) |
 | Corrections Sol/Astra et GPT Site du 16 novembre | [Trois défauts corrigés, tests et publication de l’aperçu](verification/corrections-2026-11-16/README.md) |
-| État des tâches, preuves et prochaines tâches | [État du registre](product/ETAT_REGISTRE.md), [roadmap courante](product/ROADMAP_2026-10-18.md), [registre](product/ROADMAP_IA_EFFORT_2026-10-10.tasks.json) |
+| État des tâches du plan d’octobre | [État du registre](product/ETAT_REGISTRE.md), [roadmap du 18 octobre](product/ROADMAP_2026-10-18.md), [registre](product/ROADMAP_IA_EFFORT_2026-10-10.tasks.json) |
 | Installation et lancement | [README du projet](../README.md), [Linux/ARM](LINUX_ARM.md), [Mac/SSH](MAC_ARM_SSH.md) |
 | Utilisation et commandes détaillées | [Guide](guide/UTILISATION.md) |
 | ChatGPT, SVG et découpe laser | [Workflow](workflows/PROMPTS_DECOUPE_LASER.md) |

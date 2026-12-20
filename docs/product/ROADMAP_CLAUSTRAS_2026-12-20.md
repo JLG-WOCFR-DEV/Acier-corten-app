@@ -1,0 +1,332 @@
+# Claustras Corten · De l’esquisse au dossier atelier
+
+**Plan proposé le 20 décembre 2026** · Base `f0eb4b6` · Première cible Linux · 1 à 3 panneaux · CI locale uniquement
+
+[Priorités](#priorites) · [Constats](#constats) · [Première livraison](#premiere) · [Création](#creation) · [Performance](#performance) · [Graphisme](#graphisme) · [Composition](#composition) · [Laser](#laser) · [Physique](#physique) · [Pilote](#pilote) · [Architecture](#architecture) · [Migration native](#migration) · [Rattle](#rattle) · [Recette](#recette)
+
+**Décision recommandée.** Livrer d’abord un bambou que l’auteur peut faire évoluer sans perdre une feuille protégée. Donner ensuite le choix entre plusieurs silhouettes et plusieurs façons de les renforcer. Mesurer ce qu’on voit entre les tiges, montrer ce qui fléchit sous une charge définie, puis sortir le DXF et la liste exacte des points qui attendent Oxymax.
+
+Le résultat de chaque étape doit rester utilisable si l’IA, la 3D, un solveur ou la réponse de l’atelier manque. Un refus expliqué, avec l’original intact, est une issue valable. Il reste compté dans les échecs du parcours.
+
+<a id="priorites"></a>
+## 1. Ordre et charge
+
+Cette proposition prolonge les [lots de décembre](ROADMAP_MOTIFS_OXYMAX_2026-12-14.md#suite-proposée) et conserve le [plan NHS accepté](../architecture/NHS_MIGRATION_PLAN.md). Les 48 tâches des lots A à H sont **à réaliser**. Les huit refactorings du §11 sont inclus dans ces lots. Les faits déjà vérifiés sont regroupés au §2. Les seuils de vitesse et les préférences graphiques sont des objectifs à tester. Ils ne constituent aucune prescription d’atelier.
+
+| Lot | Priorité et résultat visible | Condition pour démarrer | Charge estimée |
+|---|---|---|---:|
+| A | P0 · Le dessin est protégé, le brief explicite, l’état lisible | Maintenant | 8–12 j |
+| B | P0 · Trois pistes créatives et un premier choix réversible | A1 à A4 | 10–16 j |
+| C | P0 · Corriger plus vite et comprendre l’attente | Mesures A5, parité A1 | 14–22 j |
+| D | P1 · Comparer le dessin, la matière et la déformée à cadrage constant | A4 et prototypes B | 12–18 j |
+| E | P1 · Adapter le motif sur un à trois panneaux et vérifier l’intimité | B, D1 à D3 | 12–20 j |
+| F | P0 atelier · Coupon, règles traçables et dossier relu | F1 dès A, F2 dès le brief stabilisé | 10–16 j |
+| G | P1 · Comparer des solutions sous une charge identifiée | C1 à C4, D4, données disponibles | 12–20 j |
+| H | P1 · Décider à partir d’essais et de parcours chronométrés | H1 dès A, bilan après B à G | 8–14 j |
+
+**Enveloppe A à H de 86 à 138 jours-personne**, développement et vérifications compris. Hypothèse d’une personne connaissant le dépôt, avec quatre jours de réalisation par semaine, soit environ 22 à 35 semaines de capacité. Hors attente atelier, fabrication, expertise indépendante, ouverture du périmètre FEM et migration native complète. Incertitude forte sur la recherche de variantes, la 3D et les essais réels. Rechiffrer à la sortie de A, C et du premier prototype natif. Les tâches F et H commencent tôt pour éviter d’attendre la fin du logiciel avant de recueillir les premières données.
+
+### Les dix premiers jours de travail
+
+| Jours indicatifs | Action et livrable de fin de journée |
+|---|---|
+| 1 | Rejouer le contre-exemple du bambou. Ajouter un test d’action qui échoue si le champ des zones manque et un test de refus moteur. Lancer le relevé témoin sur un motif inchangé. |
+| 2 | Transmettre les zones, invalider une proposition obsolète, vérifier le retour sans modification et le cas sans zone. Livrer ce correctif seul dès qu’il passe. |
+| 3 | Vérifier les autres outils, cartographier ceux qui respectent les protections et ceux qui doivent se désactiver. Préparer les questions atelier de F1. |
+| 4–5 | Prototyper D11 avec les trois décisions de A3. Essayer un brief compatible, un conflit provisoire et un seuil confirmé. Documenter l’auteur et la portée de la décision. |
+| 6 | Rendre la décision lisible dans le brouillon, le projet et la fiche. Vérifier la réouverture d’un ancien projet et l’invalidation après changement de cible. |
+| 7 | Traiter les irritants d’import, de clavier et de mise en page. Rejouer les états vides, occupés et en erreur. |
+| 8 | Mesurer le chemin import → premier constat → proposition. Mesurer séparément la construction, le démarrage et le premier affichage utile. |
+| 9 | Rejouer les cas critiques du compte rendu de décembre avec les dernières corrections. Vérifier sauvegarde et restauration sur un dossier temporaire. |
+| 10 | Relire les preuves. Présenter deux compositions de bambou et la référence inchangée sur le même cadre. Décider du premier axe créatif à tester. Si A déborde, conserver A1 à A3 et décaler la démonstration. |
+
+**Si le temps est limité à un mois**, garder A, F1, H1 et la première tranche B1–B3. Reporter le décor, les familles supplémentaires et les optimisations dont le coût n’est pas encore mesuré. La première démonstration réussit si l’on peut écarter une variante, retrouver l’original, identifier la règle qui gêne et transmettre un dossier pour avis.
+
+<a id="constats"></a>
+## 2. Ce que montrent le code et les bancs
+
+| Étape du parcours | Acquis | Manque ou risque déterminant |
+|---|---|---|
+| 1. Choisir | [Catalogue](../../src/oxypanel/data/motifs/catalog.json) de 38 entrées, dont 30 décoratives et 8 techniques. Import, brouillons et copies existent. | Les 5 familles du banc permettent de juger les variantes. Ajouter 100 vignettes ne mesurerait pas leur diversité. |
+| 2. Décrire | [Génération locale](../../src/oxypanel/local_generation.py), SVG libre, paramètres, gabarit et contrôle de contradiction. [63 propositions du pilote](../../benchmarks/claustras-oxymax/README.md#résultats-ia-et-performances) relues en DXF, toutes avec alerte d’ajour. | La cible et le repère du pilote étaient incompatibles. Le message demande un arbitrage qui ne s’enregistre pas, D11. |
+| 3. Protéger et corriger | Raccord, retouche et recherche partagent les rectangles. [Contre-épreuve du 20 décembre](../verification/roadmap-2026-12-20/README.md) sur la commande en un clic. | La requête de cette commande omet la protection. Le pont proposé changerait 50,48 mm² dans le rectangle testé. Le moteur le refuse avec le champ renseigné. |
+| 4. Choisir un renfort | [Recherche du 16 décembre](../../benchmarks/claustras-oxymax/raster/recherche-renforts-2026-12-16/README.md) favorable sur 5 des 6 reprises difficiles selon les critères du banc. | Une barre de 54 mm sur 03-feuillage peut gâcher la silhouette. Sur grand format, 2 min 29 à 6 min 05 dans trois cas, dont deux sans proposition. |
+| 5. Évaluer l’usage | [Mesure enregistrée](../../src/oxypanel/privacy_record.py), prise en compte de la scène, des panneaux et des intervalles. | La [fiche](../../src/oxypanel/decision_sheet.py) peut conclure « Preuve réunie » dès que la mesure est actuelle et le brief sans conflit. Il manque la comparaison à un besoin défini. |
+| 6. Comprendre la tenue | Comparateur, poids propre, champs, sondes, plusieurs études numériques et vues de matériau déjà disponibles. | Le cas par défaut à 10 Pa sur pourtour ne décrit pas une installation réelle. Les résultats des coupons, du panneau et du site doivent rester distincts. |
+| 7. Demander un devis | Quantités, exports, transmission déclarée, [réponse fournisseur](../../src/oxypanel/supplier_response.py) et report explicite de règles existent. | Il manque un coupon exploitable et une réponse portant sur les fichiers et la matière de la commande. Aucun échange simulé ne confirme le stock. |
+
+### Mesures à conserver comme références
+
+- **Mesurées le 20 décembre.** Sur 15 dessins, 9 constats éligibles dans 3 dessins, 5 levés, 3 réduits et 1 refus expliqué. Médiane 3,3 s par proposition ou refus, hors interface. Sur le passage profilé, 56 analyses complètes pour 81 appels, 24,61 s cumulées dans `_analyze` sur 54,33 s pour le banc entier. [Détail et protocole](../verification/roadmap-2026-12-20/README.md).
+- **Construction du 20 décembre.** JS principal 532,15 Kio sur 533, total 2 122,8 sur 2 125. Les 170 fichiers de calcul préparés pour la démo web pèsent à eux seuls 177,37 Mio compressés dans la distribution. Taille stockée, données lues au lancement et mémoire résidente sont trois mesures différentes.
+- **Historique à remesurer.** La [sonde de novembre](../verification/fluidite-2026-11-09/README.md) relevait 54,3 images/s en médiane pour le zoom métal sous Tauri avec de fortes variations, et 54 à 72 ms pour une finition déjà affichée après correction. Le déplacement des 6 669 cercles a déjà bénéficié d’un aperçu temporaire. Conserver ce cas de non-régression.
+- **Données manquantes.** [Relevé manuel](../../benchmarks/claustras-oxymax/releves.csv) vide hors en-tête. Le bénéfice en temps pour un concepteur et la préférence visuelle restent à mesurer. Les observations d’écran viennent de la [recette des 16 et 17 décembre](../verification/recette-demo-2026-12-16/README.md). Aucune nouvelle inspection en fenêtre, mesure GPU, campagne FEM ou qualification de pièce dans ce bilan.
+
+<a id="premiere"></a>
+## 3. A · Garantir l’intention du dessinateur
+
+| ID | Travail | Recette bloquante |
+|---|---|---|
+| A1 | Dans [prepareRepair](../../desktop/src/hooks/useProjectActions.ts), transmettre les rectangles du projet et panneau actifs avec `repair_finding`. Réutiliser le contrat existant. Vérifier le champ dans [le test d’action](../../desktop/tests/useProjectActions.test.mjs). | 02-bambou, premier col, rectangle [115, 110, 25, 25] en mm. Les quatre ponts sont refusés, la cause est lisible et la révision ne change pas. Sans zone, le même pont est proposé. Une zone éloignée demeure intacte. |
+| A2 | Créer une règle commune de préparation et d’application. Associer une proposition à sa révision, son panneau, ses zones et ses paramètres. Distinguer « Conserver le dessin » et « Réserver du métal plein ». Contrôler pont libre, liaison d’îlot, épaississement, remplissage, recette et historique. | Changer une zone après l’aperçu force un nouveau calcul. Aucune commande ne peut modifier silencieusement le dessin verrouillé. Si l’opération ne sait pas le garantir, l’expliquer et bloquer l’application. Tester conflit, contact au bord, 0/16/17 zones, changement de projet et de dimensions. |
+| A3 | D11. Consigner dans le brief le choix, l’auteur, le motif, la date, les valeurs avant/après, l’unité et la référence de règle. Conserver le brouillon avant création puis joindre la décision au projet par la voie d’écriture actuelle. | Annuler ne modifie rien. Rouvrir restitue le choix. Modifier cible, tolérance, règle, profil ou format réouvre l’arbitrage. Un ancien projet sans décision reste lisible et ne reçoit aucun accord implicite. |
+| A4 | Corriger les cinq irritants restants. Afficher la cause d’import et « Choisir un dossier », espacer le statut de vis-à-vis, formater « 1 constat de moins », réserver une ligne de message indépendante, gérer Alt+3 après fermeture d’une liste. | Tester clair/sombre et navigation clavier à 100 et 200 %. Aucun raccourci ne change l’arrière-plan d’un dialogue ou d’une liste ouverte. Fermée, la liste garde un accès prévisible aux étapes. L’import reprend sans nouvelle saisie. |
+| A5 | Créer les mesures reproductibles du §14. Rapprocher D3, D22, D25 et les protections du [compte rendu](../verification/recette-demo-2026-12-16/README.md). Réconcilier [le registre historique](ETAT_REGISTRE.md) avec les preuves avant de le mettre à jour. | Conserver la distinction « testé », « revu dans l’application » et « vu sur écran réel ». Rejouer une restauration après cinq recherches, vérifier pièces, propositions et rapports. Toute vérification physique non faite reste ouverte. |
+
+### Arbitrage proposé pour D11
+
+**Responsable proposé** — l’auteur du brief décide de l’intention. La personne habilitée au profil atelier valide séparément une règle sourcée. La décision appartient au brief du projet et apparaît dans la fiche et le dossier de consultation. Aucune modification du journal gelé n’est nécessaire pour cette proposition. Si le format actuel ne le permet pas, maintenir le choix en brouillon et soumettre l’évolution de schéma avant publication.
+
+Exemple du pilote avec 30 % de métal ± 5 points. Le métal couvre entre 25 et 35 % du panneau, donc l’ouverture entre 65 et 75 %. Un maximum d’ouverture provisoire de 50 % est incompatible sur toute la plage.
+
+1. **Ajuster la cible.** Proposer 55 % de métal ± 5 pour rendre toute la plage compatible avec cet exemple. Afficher le changement de composition attendu. Exiger une validation, puis vérifier le dessin réel.
+2. **Explorer malgré l’écart.** Enregistrer la justification, garder l’avertissement et la mention « Étude ». Conserver les blocages de fabrication. Une demande d’avis identifie la dérogation recherchée.
+3. **Revenir au brief.** Garder les saisies, sans génération ni coût. Si une partie seulement de la plage dépasse la règle, montrer la plage compatible et contrôler chaque variante.
+
+Séparer dans l’interface la proportion de métal de face, l’ajour et la part de la cible masquée depuis un point de vue. Les deux premières sont complémentaires sur la même surface de référence. La troisième dépend de la scène.
+
+
+<a id="creation"></a>
+## 4. B · Explorer plusieurs compositions à partir du même brief
+
+**Parcours cible.** L’auteur importe une branche, dessine la zone où les feuilles doivent rester intactes et indique « cacher la terrasse quand je suis assis, garder du ciel au-dessus ». L’application propose des compositions réellement différentes, explique ce qui varie, puis laisse combiner le bas d’une variante et le haut d’une autre. Seule la composition choisie devient une révision après contrôle.
+
+| ID | Travail | Critère de sortie |
+|---|---|---|
+| B1 | Enrichir [le brief](../../desktop/src/cuttingPrompt.ts) de champs facultatifs pour rythme, zones denses, direction dominante, degré d’asymétrie, détail à préserver, répétitions interdites et point de vue. Présenter cinq commandes courantes, les autres en détail. | Un brief texte seul reste valable. On peut expliquer quels paramètres ont effectivement piloté le dessin, et lesquels restent des indications pour l’image. |
+| B2 | Ajouter à [la recette](../../src/oxypanel/recipe.py) une description reproductible des grandes lignes, amas, espaces vides et attaches. Commencer par le bambou. Sauver version du générateur, graine, cotes, verrouillages et liens vers la source. | Rejouer hors ligne une recette déterministe donne la même géométrie normalisée. Les anciens projets restent ouvrables sans adoption forcée. Pour une IA non déterministe, archiver la sortie sélectionnée. |
+| B3 | Produire localement un petit ensemble borné de compositions, filtrer les doublons par empreinte puis différence de silhouette et répartition par bande. Présenter jusqu’à trois cartes à même échelle avec un témoin fixe. | Une simple translation ou un changement de graine sans effet ne remplit pas une carte. Quand il n’existe qu’une option admissible, décrire les rejets. Garder l’original accessible. |
+| B4 | Donner quatre actions sur une variante, « Épingler », « Varier le rythme », « Conserver cette partie », « Reprendre ici ». Afficher les conséquences sur métal, nombre d’amorçages estimé, longueur de coupe et zones modifiées. | Comparer A et B, revenir à A, en dériver C puis fermer sans appliquer ne change aucune révision. L’action de combinaison reconstruit les raccords et repasse tous les contrôles. |
+| B5 | Réserver la génération d’image aux changements de composition. Exposer le gabarit noir/blanc, le masque autorisé, l’échelle et le résultat réinséré par [ai_retouch.py](../../src/oxypanel/ai_retouch.py). Montrer en amont ce qui sortirait de la machine. | Sans modèle local, garder paramètres et import. Aucun envoi externe automatique. Sur dépassement de délai, image inversée, mauvais rapport, couture tangente ou proposition vide, conserver le projet et permettre une reprise ciblée. |
+| B6 | Étendre les modèles par famille après validation du bambou. Conserver source, droits, fournisseur, version, paramètres, durée, coût connu et nombre d’essais. Proposer une bibliothèque locale de compositions retenues, avec copie indépendante. | Cinq briefs, trois tirages par méthode, un tirage interrompu et deux briefs inconnus à part. Aucun fichier client dans le corpus partagé sans accord. Vérifier la réouverture et l’export hors ligne. |
+
+### Cinq directions à dessiner et à évaluer
+
+| Famille | Variation de grande échelle | Détail et renfort à essayer | Piège à rechercher |
+|---|---|---|---|
+| Bambou | Bosquet décentré, rideau vertical ou ouverture diagonale | Placer une attache dans le prolongement d’un nœud, conserver la pointe libre | Pont horizontal qui clôt une ouverture importante |
+| Ramures | Tronc unique, deux arbres bord à bord ou canopée continue | Bifurcation secondaire tangente à la branche | Extrémité isolée après séparation des panneaux |
+| Feuillage | Grandes masses en bas, feuilles espacées en haut, réserves de lumière irrégulières | Renforcer la nervure puis arrondir son pied | Barre droite de 54 mm sur 03-feuillage |
+| Vagues | Grande houle lente, interférences de deux rythmes ou rubans obliques | Rejoindre deux courbes sur une crête | Longue languette libre et fente qui se pince |
+| Treillis | Maille régulière, gradient local ou transition de direction | Élargir les nœuds proches des bords et poteaux | Densité locale de coupe et alignement trop fragile au joint |
+
+**Évaluation créative.** Faire juger les silhouettes sans patine, puis la matière en contexte. Demander « Laquelle garderiez-vous ? », « Quel détail a disparu ? », « Où voyez-vous le renfort ? ». Mesurer séparément la préférence, la fidélité aux éléments protégés et le nombre de variantes qui passent les contrôles. Une belle image ne compense pas une attache manquante.
+
+<a id="performance"></a>
+## 5. C · Réduire les attentes et isoler les coûts
+
+Les objectifs ci-dessous sont des hypothèses de travail sur le poste Linux de référence. Fixer la charge machine, les versions et le cas avant de conclure. Les valeurs d’interface nécessitent un nouveau point zéro sur la même surface de rendu.
+
+| ID | Hypothèse et modification à essayer | Test de décision |
+|---|---|---|
+| C1 | Instrumenter dans [le service](../../desktop/src/services/workerScheduler.ts) et le worker la file, le démarrage, le décodage, l’analyse, la sérialisation, la réception et la première trame utile. Distinguer annulation demandée, effective et résultat ignoré. | Une action porte un identifiant du début à la fin. Traces locales facultatives sans dessin ni prompt. Surcoût médian inférieur à 3 % sur le banc témoin ou instrumentation désactivée hors diagnostic. |
+| C2 | Dans [le calcul de règles](../../src/oxypanel/cutting_workflow.py), préparer une seule fois les entrées immuables d’une recherche sous la révision verrouillée. Réutiliser le cache existant de 16 entrées. Compter succès, échecs et clés réellement distinctes. | Modifier une seule entrée à la fois, dont source, épaisseur, site, profil, matière, référence de stock, échelle raster et brief. Résultat identique au recalcul forcé pour chacune. Aucune réponse empruntée à un autre projet. |
+| C3 | Profiler les différences géométriques, les zones fines et la grille de planéité par candidat. Éliminer les candidats géométriquement identiques avant analyse. Réutiliser les objets préparés si la géométrie est strictement identique. | Comparer scores, gagnant, code, sévérité, position, contour et justification sur les 15 SVG et des cas adverses. Une différence inexpliquée retire l’optimisation. Garder une analyse intégrale du résultat. |
+| C4 | Mesurer séparément génération, maillage, résolution, vérification et écriture. La recherche a déjà un groupe de calcul parallèle. Tester 1, 2 et 3 tâches selon mémoire cumulée disponible, inclure le coût des processus enfants et conserver l’ordre de sélection. | Même entrée et même budget donnent le même classement indépendamment de l’ordre de retour. Aucun dépassement de mémoire silencieux. En cas de manque, réduire la concurrence, puis expliquer l’impossibilité. Garder l’original si interrompu. |
+| C5 | Autoriser un aperçu progressif de la meilleure piste géométrique pendant la recherche, avec une étiquette « Calcul en cours ». Rendre l’abandon disponible entre les lots. Réutiliser seulement les résultats complets de même cas, version et maille. | Un résultat de criblage ne peut pas être appliqué comme solution vérifiée. Après annulation puis réouverture, aucune proposition fantôme, aucun verrou résiduel, aucune opération d’écriture relancée automatiquement. |
+| C6 | Mesurer les imports initiaux via [Vite](../../desktop/vite.config.ts). Reporter les dialogues rares et les données de galerie non visibles, sans cascades de chargement. Réduire les champs inutiles du premier échange, puis charger les détails à la demande. | Cible `main` ≤ 500 Kio, JS total ≤ 2 125 Kio. Mesurer aussi les octets réellement lus jusqu’au premier projet. Aucun déplacement de poids vers `vendor` sans gain observé. |
+| C7 | Tester deux sorties de construction distinctes. Conserver les jeux gzip complets pour le navigateur. Inventorier les chemins natifs qui lisent les démonstrations, puis n’embarquer que les ressources requises pour le bureau ou un lot local explicite. | Mesurer construction froide, incrémentale, taille installée et démarrage. Cible de 150 Mio économisés dans la sortie bureau si la parité hors ligne est démontrée. Tester les 38 motifs et les secours sans réseau. Conserver le paquet actuel si une fonctionnalité est perdue. |
+| C8 | Mesurer les transactions de dessin, le transfert des buffers, les allocations Three et la libération au changement de projet. Préparer les cartes de finition hors du fil principal lorsque la mesure le justifie. | Après 30 cycles ouverture, fermeture et changement de matière, aucune croissance continue des textures, abonnements ou tampons. Mémoire stabilisée à +10 % maximum après échauffement à scène identique. |
+
+### Budgets d’expérience à confirmer
+
+| Parcours et population | Point de départ | Cible proposée | Garde-fou |
+|---|---|---|---|
+| Saisie, sélection, retour visuel | À mesurer sur le binaire du jour | p95 ≤ 100 ms pour le premier retour | Aucune frappe perdue, virgule conservée |
+| Glisser le motif dense, zoom métal | Historique du §2 | p95 de trame ≤ 25 ms sur GPU réel à 60 Hz, moins de 1 % au-delà de 50 ms | Géométrie exacte au repos, même échelle et résolution |
+| Analyse après épaisseur, motif dense | 694 ms au p95 historique du [pilote](../../benchmarks/claustras-oxymax/README.md#résultats-ia-et-performances) | p95 ≤ 500 ms, même protocole | Vérification intégrale sans cache à part |
+| Correction en un clic | 3,3 s médianes sur 9 cas | Médiane ≤ 2 s et p95 ≤ 4 s sur séries répétées | Aucune perte de correction valide ni refus masqué |
+| Recherche sur ramures 900 × 1 800 | 327 s historiques | Réduire de 30 % la médiane reconstituée, environ 229 s si le témoin se confirme | Même cas, candidats, budget, qualité de maille et confirmation |
+| Démarrage froid et ouverture répétée | À relever séparément | −20 % sur le plus lent, aucune régression > 5 % sur l’autre | Même bibliothèque, même paquet fonctionnel |
+| Disque après recherche | 2 à 5 Mo observés sur le banc après nettoyage | Garder ce niveau sur les mêmes cas et réussir cinq recherches puis restauration | Conserver bilans et preuves nécessaires à la relecture |
+
+**Méthode.** Un passage de chauffe séparé, puis 30 répétitions par petit cas, avant/après alternés, médiane et p95 au rang supérieur par cas. Pour les gestes, au moins 5 passages de 240 trames. Pour les calculs longs, 3 répétitions initiales, publier les trois temps et la médiane, sans p95. Présenter séparément les refus, annulations, erreurs et temps morts. N’adopter un chemin rapide que si le gain se reproduit sur une seconde session et que l’égalité métier est satisfaite. Un test de budget dépendant du matériel reste isolé de la suite rapide.
+
+<a id="graphisme"></a>
+## 6. D · Faire du dessin la référence visuelle
+
+Garder les étapes [Motif, Découpe, Dossier atelier](../../desktop/src/journeyContract.ts). Conserver le fond minéral et les couleurs charbon et Corten de la [direction existante](DIRECTION_ATELIER.md). Une action principale par état. Une même feuille doit rester sous le pointeur quand on passe de la silhouette à la carte des constats.
+
+| ID | Intervention | Vérification observable |
+|---|---|---|
+| D1 | Bibliothèque. Montrer la silhouette exacte par défaut, le format et la famille. Séparer « Mes projets », « Collection » et « Cas techniques ». Ajouter recherche par motif, usage, densité et nombre de panneaux, mémoriser le dernier filtre. | Trouver un bambou, rouvrir un import et accéder à un cas technique au clavier. Les propriétés absentes s’affichent comme inconnues. Aucun calcul mécanique au défilement. |
+| D2 | Atelier. Centre réservé à la tôle, réglages à gauche, constats à droite. En largeur réduite, un seul volet à la fois. Conserver zoom, centre, sélection, défilement et valeurs de saisie par contexte. | À 960 × 540 points, les actions Appliquer et Abandonner restent atteignables. Message visible dans le volet actif ou en bandeau. Réouvrir rend le focus à la commande attendue. |
+| D3 | Plan 2D. Un mode noir métal, blanc vide. Superposer à la demande réserves pleines, protections, ajouts, retraits, traits de coupe et risque local. Doubler couleur par hachures, contour et texte. Prévoir une loupe de raccord avec cote locale. | Un clic sur un constat centre sa région. L’élément reste identifié après zoom. Une largeur non déterminée affiche « À mesurer ». Un mode monochrome permet de distinguer ajout, retrait et verrouillage. |
+| D4 | Comparateur. Vues côte à côte, volet coulissant avant/après et différence seule. Verrouiller cadrage, coupe, lumière et échelle du champ. Montrer les écarts signés avec unité et l’origine de chaque mesure. | Un pont apparaît au même endroit dans les deux vues. En cas d’appuis, charges, unités ou grandeurs incompatibles, désactiver le delta et afficher précisément pourquoi. |
+| D5 | Rendu matière. Réutiliser [les scans et la scène](../../desktop/src/view3d/sceneController.ts). Tester studio neutre, jardin à contre-jour et lumière rasante. Verrouiller l’échelle des grains, distinguer faces et chants. Indiquer « aspect indicatif ». | Les ajours traversent la plaque à angle rasant. Le chanfrein visuel éventuel ne modifie aucune cote. Patine, heure et lumière ne changent ni DXF, ni masse, ni résultat mécanique. |
+| D6 | Mise en situation. Choisir la distance et la hauteur des yeux, représenter le sol, les supports connus et une cible devant ou derrière le claustra. Ajouter une photo locale comme fond optionnel avec repère de taille et horizon. | Les éléments de décor et les fixations non calculées portent une légende. Une photo sans référence n’autorise aucune mesure. Tester une scène sans texture et le retour 2D après perte du contexte GPU. |
+| D7 | Accessibilité. Réutiliser Geist, Lucide, les tokens de [workbench.css](../../desktop/src/workbench.css) et les contrôles Base UI. Séparer couleurs scientifiques et couleurs d’état. Ajouter descriptions textuelles, saisie numérique équivalente au geste, mouvement réduit et focus visible. | Vérifier clair/sombre, taille 100/200 %, zoom, ordre Tab, Échap, flèches, annonce de fin et d’erreur. Cibles internes de contraste 4,5:1 pour texte courant et 3:1 pour repères utiles. Lecture d’écran humaine à planifier séparément. |
+
+**Trois sorties distinctes.** Planche client avec silhouette, dimensions, mise en situation et variante choisie. Planche atelier avec repères, échelle, conventions, révision, quantité et réserves. Rapport de calcul avec pose, charge, unités, amplification, incertitudes et diagnostics. Exporter le plan de coupe sans patine, ombre, légende ni déformation. Chaque sortie cite la même révision ou signale explicitement son ancienneté.
+
+
+<a id="composition"></a>
+## 7. E · Dessiner pour le lieu et la série
+
+| ID | Travail | Recette |
+|---|---|---|
+| E1 | Ajouter à la scène un besoin explicite, par exemple « depuis la rue, au plus 15 % de cette cible visible ». Enregistrer le sens de l’inégalité, la cible, la tolérance de mesure et les points d’observation. | Valeur purement illustrative. Une mesure valide à 16 % échoue pour une limite à 15 % sans tolérance. Sans cible, afficher « Mesuré, objectif non défini ». Modifier le joint, la hauteur, le panneau ou l’épaisseur invalide la mesure. |
+| E2 | Étendre [les lignes de vue](../../src/oxypanel/occlusion.py) à une liste de situations nommées, assis, debout, étage et passage latéral. Montrer la moins favorable et les fuites aux joints. | Tester plaque pleine, cadre seul, poteau masquant et jour entre deux plaques. Doubler la résolution pour vérifier les cas proches de la cible. Si l’incertitude change le verdict, demander une revue. |
+| E3 | Adapter la composition à un format en verrouillant cadre, perçages, réserves fonctionnelles et zones fixes. Proposer recadrage ou redistribution du motif, avec résultat avant/après coté. | De 900 × 1 800 à 914,4 × 1 828,8 mm, conserver les cotes fonctionnelles. Réanalyser chaque attache. Si une zone sort des limites, demander son repositionnement avant application. |
+| E4 | Sur un canevas commun, choisir motif répété, miroir ou panorama continu. Introduire largeur réelle des montants, intervalle, sens de lecture et jeu de montage déclaré. Découper par pièce puis restaurer les marges. | Deux puis trois panneaux, avec et sans poteau. Chaque pièce est autonome, identifiée et orientée. Aucune liaison nécessaire à la tenue ne franchit un vide. L’aperçu remonté concorde avec les DXF relus. |
+| E5 | Faire évoluer localement le motif en réponse à une fuite de visibilité, avec conservation du reste de la composition. Quantifier changement de masse, de contour et de vis-à-vis par variante. | Sur le cas « terrasse assise », proposer de densifier seulement la bande utile. Si l’intimité et les règles sont incompatibles, montrer la contrainte limitante et permettre de revoir l’implantation. |
+
+<a id="laser"></a>
+## 8. F · Relier chaque décision de coupe à une donnée vérifiable
+
+Oxymax cite le Corten et S355J2WP dans sa [présentation des nuances](https://www.oxymax.fr/clients/agenceur-mobilier-urbain-decoration/). Les dimensions de ses [tables de découpe](https://www.oxymax.fr/nos-services/decoupe-laser/) servent à écarter un dépassement de capacité. Pour commander une plaque précise, il reste à établir la référence de tôle, son épaisseur, son format utile et les règles applicables au dessin. Garder la date du [relevé embarqué](../../src/oxypanel/data/oxymax_public.json) tant que son inventaire complet n’a pas été révisé.
+
+| ID | Livrable | Contrôle d’acceptation |
+|---|---|---|
+| F1 | Préparer immédiatement une fiche de questions à partir du [pilote](../../benchmarks/claustras-oxymax/README.md#demande-préparée-pour-oxymax). Demander nuance exacte, format, épaisseur/tolérance, procédé, pont court et long, trou, fente, rayon, bord, densité, amorçage, voile, manutention et convention DXF. | Chaque valeur a unité, domaine, statut, source datée et personne qui confirme. Distinguer « publié », « hypothèse », « confirmé pour ce dossier » et « à reconfirmer ». L’envoi et la commande restent des décisions de Jérôme. |
+| F2 | Générer un coupon paramétrique avec séries graduées de ponts, cols, fentes, pointes, rayons et fenêtres de densité, plus une attache de bambou à taille réelle. Séparer références de mesure et pièces volontairement limites. | Autour d’un repère provisoire r, proposer au référent des essais de part et d’autre de r. Identifiant sur planche, aucun texte ajouté au contour de coupe. Les cas limites restent des éprouvettes pour revue et ne sont jamais validés automatiquement. |
+| F3 | Compléter l’inspection laser par zones. Afficher la plus faible largeur réellement mesurée, longueur libre, proximité des coupes et densité locale. Ajouter provenance du seuil et accès au contour concerné. | Rejouer 03-bambou à 64,9 m/m² face au repère provisoire de son banc. Un col corrigé ne fait pas disparaître l’alerte de densité. Un proxy thermique reste intitulé indicateur de risque. |
+| F4 | Valider le DXF relu après chaque transformation finale. Vérifier unité, boîte, fermeture, topologie, polarité, doublons, auto-intersections, calques et écart de contour selon les tolérances versionnées du projet. | Cas d’essai en pouces, trait dupliqué, fente perdue, trou tangent et inversion miroir. Un échec désigne la pièce et empêche le statut « relu ». Identifier qui compense le trait avant toute compensation. |
+| F5 | Rapprocher quantités, format consommé, longueur, amorçages, masse, manutention et prix retourné. Comparer les devis uniquement à périmètre commun, isoler frais fixes, matière, finition et transport si connus. | Champ tarifaire absent = inconnu. Modifier quantité, matière ou révision rend l’accord antérieur historique. Aucun prix fournisseur reconstruit à partir d’un seul devis incomplet. |
+| F6 | Exercer [la réponse](../../src/oxypanel/supplier_response.py) et [la fiche de décision](../../src/oxypanel/decision_sheet.py) sur acceptation, réserves et refus. Vérifier le report volontaire de règles et la réanalyse. | Archiver une réponse fictive seulement dans un projet d’essai. Changer de fournisseur ne réutilise pas les limites d’Oxymax. Le profil mis à jour n’étend jamais un accord à une autre pièce. |
+
+**Boucle terrain.** Remettre ensemble DXF, planche, repères de mesure, révision et tableau vierge. À réception, saisir dimensions réelles et incertitudes, importer les photos nécessaires avec leur autorisation et associer chaque anomalie à une zone. Garder les mesures originales. Un bon coupon n’autorise pas à extrapoler à une autre nuance, épaisseur, séquence de coupe ou fixation.
+
+<a id="physique"></a>
+## 9. G · Montrer le poids et sa déformation avec les limites du calcul
+
+**Question à laquelle l’écran doit répondre.** Quel panneau regarde-t-on, comment est-il tenu, quelle charge agit, où se situe le déplacement maximal et quel changement réduit la flèche sans dénaturer le motif ?
+
+| ID | Travail sur le périmètre existant | Preuve |
+|---|---|---|
+| G1 | Rassembler dans un cartouche surface nette, épaisseur, densité et source, masse en kg, poids de référence en N, gravité et charges réellement appliquées. Distinguer masse de tôle, accessoires connus et masse totale inconnue. | Sur les [deux feuilles pilotes](../../benchmarks/claustras-oxymax/README.md#dessins-pilotes), retrouver l’écart théorique de 7,065 g aux hypothèses documentées. Changer la finition graphique ne modifie rien. Aucune double application du poids. |
+| G2 | Préparer trois fiches de cas, manutention horizontale, plaque dressée sur son bord inférieur, pose de site. Représenter les appuis effectifs, la gravité dans le repère du panneau et la pression avec son sens. | Deux cas réellement calculables restent rejouables. Un montage qui ne dispose que d’une estimation l’indique. Aucun remplacement silencieux par un pourtour encastré. Aucun vent déduit du seul taux d’ouverture. |
+| G3 | Montrer au repos, à l’échelle réelle ×1 et en amplification annoncée la déformée calculée. Conserver un contour témoin, une sonde au maximum et une coupe passant par la liaison. Afficher déplacement total et composante normale séparément si disponibles. | Changer l’amplification conserve les chiffres de la sonde, la géométrie de fabrication et les appuis. Si le déplacement est invisible à ×1, l’expliquer. Sans champ valide, afficher le modèle seul et la raison. |
+| G4 | Achever la tâche 1.6. Retenir jusqu’à trois solutions distinctes, par exemple « liaison courte », « masse ajoutée minimale », « flèche minimale ». Permettre une longueur maximale de pont et l’interdiction d’une région. | Sur 03-feuillage, une limite inférieure à 54 mm exclut la grande barre. Les autres solutions sont calculées et contrôlées individuellement ou signalées comme restant à calculer. Ne jamais fabriquer une troisième option identique. |
+| G5 | Trier d’abord par contraintes éliminatoires, puis garder les compromis non dominés en masse, flèche, longueur visible et coupe ajoutée. Comparer aussi épaisseur ou montage via [le comparateur](../../src/oxypanel/mechanical_comparison.py). | Appliquer une variante, recharger, annuler, refaire. Recalculer sur la géométrie retenue. Une meilleure flèche ne masque ni une surcharge de manutention ni un nouveau constat. Présenter l’échelle de preuve par option. |
+| G6 | Ajouter un rapport de validité par grandeur. Distinguer flèche, contrainte locale, mode de flambement, retour après décharge et voile de découpe. Conserver les diagnostics de maillage et la provenance des propriétés matière. | Un résultat non convergé ou sans confirmation reste identifié. Aucun glissement de « flèche sous charge » à « déformation permanente ». Vérifier le cas 900 × 1 800 limité en mémoire et le coupon de 400 mm séparément. |
+
+### Périmètre conditionnel, hors enveloppe
+
+La [FEM expérimentale et la traçabilité sont gelées](../README.md#périmètres-gelés). G1 à G6 exploitent les calculs, corrections, comparaisons et interfaces disponibles. Si une évolution touche les modules gelés, l’isoler. La règle actuelle exige un incident documenté ou une demande d’Oxymax citée au commit. Toute autre extension suppose d’abord une décision explicite de réouverture.
+
+| Étape conditionnelle | Dépendance | Condition de sortie |
+|---|---|---|
+| X1 · Appuis sur poteaux, traverse et fixations | Périmètre rouvert, géométrie des contacts, rigidités et jeux fournis | Cas élémentaire vérifié, bilan des réactions et moments, au moins trois maillages, comparaison indépendante et domaine d’emploi écrit |
+| X2 · Recherche sous charge du site | X1 et pression, direction, combinaison et hypothèses fournies par le responsable du site | Résultat par cas, sensibilité au montage, solution contrôlée sur le cas dimensionnant. Refus explicite quand les données manquent |
+| X3 · Voile après découpe et résidu | Observations de pièces, lot, matériau et séquence de coupe documentés | Distinguer forme initiale, part réversible et résidu. Évaluer sur des pièces tenues à l’écart du réglage. Tant que les données manquent, garder l’indicateur de risque |
+
+Aucun seuil structurel nouveau n’est fixé ici. La qualification d’une installation revient au responsable compétent sur la base de ses exigences, des cas de charge, du domaine de validité et d’essais adaptés.
+
+<a id="pilote"></a>
+## 10. H · Vérifier le gain utilisateur
+
+| ID | Protocole | Décision |
+|---|---|---|
+| H1 | Dès le départ, enregistrer cinq parcours témoins, un par famille, puis viser trois répétitions par famille et par méthode. Conserver le [CSV existant](../../benchmarks/claustras-oxymax/releves.csv) pour l’étape DXF et un relevé complémentaire jusqu’au dossier relu. | Ne pas mélanger temps jusqu’au DXF et temps jusqu’au dossier. Compter génération, saisie, corrections, attente, erreurs, coût, abandons et version. À défaut d’opérateur, publier « non mesuré ». |
+| H2 | Comparer parcours actuel et nouveau sur briefs identiques, ordre alterné et utilisateur de même niveau. Garder un lot de briefs inédits pour la fin. | Objectif de −25 % sur le délai médian des parcours réussis, avec taux de réussite au moins égal, aucun blocage contourné et coût par dossier publié. Afficher aussi effectifs et temps des abandons. |
+| H3 | Mélanger en aveugle les originaux, corrections déterministes et retouches IA des six reprises. Au moins trois lecteurs, ordre aléatoire enregistré, cadrage identique et droit de répondre « aucune ». | Publier résultats par famille et désaccords. Si la variante IA n’est ni préférée ni plus rapide, la laisser optionnelle. Ne pas généraliser à partir de six cas. |
+| H4 | Après accord atelier, appliquer le [protocole de mesure existant](../../benchmarks/claustras-oxymax/README.md#mesures-sur-pièces-à-convenir-avec-latelier) avec repères, incertitudes et critères définis avant l’essai. | Un rapport relie fichier, lot et pièce. Publier les écarts non expliqués, les refus et les limites. Aucun passage automatique d’un repère provisoire à une règle confirmée. |
+| H5 | Sur une installation propre, restaurer un ancien projet, traiter le bambou, comparer deux variantes, consulter le dossier hors ligne puis tester un retour à la version précédente sur copie. | Un autre lecteur retrouve dessin, choix, contrôles et manques sans accéder au poste de développement. Les points non vérifiés sur matériel réel sont énumérés dans la note de livraison. |
+
+
+<a id="architecture"></a>
+## 11. Refactoring au fil des livraisons
+
+**Garder Python comme autorité du projet** pour la géométrie, le verdict, la mécanique, les preuves et les exports. Les deux interfaces consomment les mêmes réponses. Les optimisations d’affichage restent séparées des contours de fabrication. La taille des fichiers aide à localiser les responsabilités à séparer. Elle ne justifie pas à elle seule une réécriture.
+
+| Lot associé | Point de départ au 20 décembre | Découpage proposé | Garantie de transition |
+|---|---|---|---|
+| A · R1 | [useProjectActions](../../desktop/src/hooks/useProjectActions.ts), 727 lignes, et [GeometryView](../../desktop/src/views/GeometryView.tsx), 886 lignes | Extraire un constructeur typé de requête par famille de correction et un contexte commun de sélection. Isoler formulaire, prévisualisation, refus et confirmation. | Conserver les signatures des commandes. Vérifier les requêtes réellement émises et les transitions, y compris les réponses tardives. |
+| A/B · R2 | [App](../../desktop/src/App.tsx) et [zones](../../desktop/src/protectedZones.ts) en mémoire, clé projet/panneau | Séparer état de vue, brouillon modifiable, révision analysée et proposition. Garder les zones à travers les révisions compatibles. Proposer explicitement d’enregistrer un jeu de protections nommé. | Ne pas restaurer des coordonnées sur un autre panneau par défaut. Après redimensionnement, demander revue ou transformation explicite. Les anciennes sessions sans jeu nommé restent valides. |
+| B/C · R3 | [reinforcement_search.py](../../src/oxypanel/reinforcement_search.py), 1 205 lignes, également appelé depuis la correction simple | Extraire dans cet ordre les transformations pures, contraintes communes, génération de candidats, classement et orchestration. Garder la façade actuelle et le solveur injectable. | D’abord comparer les sorties avant/après sans modifier l’algorithme. Ajouter ensuite le choix multiple dans un changement indépendant. Aucun nouveau calcul lors d’une correction simple. |
+| C/F · R4 | [geometry.py](../../src/oxypanel/geometry.py), 1 015 lignes, et [cutting_workflow.py](../../src/oxypanel/cutting_workflow.py) | Séparer résolution du profil, contexte d’analyse, calculs locaux, synthèse et enrichissement par le brief. Conserver les index spatiaux existants. | Comparer chaque résultat avec et sans cache. La disponibilité d’une référence de tôle reste liée à la géométrie. Le seuil effectivement utilisé reste explicable. |
+| D · R5 | [sceneController](../../desktop/src/view3d/sceneController.ts), 884 lignes | Isoler propriétaire des ressources GPU, caméra/gestes, sélection, rendu à la demande et état de scène sérialisable. Réutiliser cet état pour les essais hors écran du futur moteur. | Continuer à gérer perte de contexte, démontage pendant chargement, vue synchronisée et retour 2D. Aucun port de shader avant définition de sa référence visuelle. |
+| F/G · R6 | [variant_study.py](../../src/oxypanel/variant_study.py), 1 143 lignes, et nombreux formats de comparaison | Commencer par un modèle de lecture commun aux comparaisons de projets et études. Distinguer quantité absente, périmée, non comparable et calculée. Laisser les formats archivés et l’exécution intacts. | Relire les anciennes études sans mutation. Tester au moins deux versions de données. Supprimer un adaptateur uniquement après disparition prouvée du dernier consommateur. |
+| Tous · R7 | 107 opérations, contrat Effect, [types Rust](../../crates/acier-contracts/src/lib.rs) et [transport](../../crates/acier-worker/) | À chaque écran, rapprocher l’inventaire et les vrais messages du [corpus](../../desktop/scripts/worker-contract-corpus.py). Traiter les [sept opérations non représentées](../verification/roadmap-2026-12-20/README.md#contrôles-ciblés), en commençant par `motif_gaps` pour le placement. Typer les messages touchés et documenter les exceptions. Réduire les usages de données génériques aux frontières. | Tester aller-retour exact, différence d’un ULP, absent contre null, progression, refus et annulation. Aucun ajout d’opération sans contrat, fixture et politique d’écriture. |
+| Tous · R8 | [112 fichiers exclus de Ruff](../../scripts/lint-python.sh) sur l’ensemble surveillé | Nettoyer par groupes cohérents de 3 à 5 fichiers touchés, sans toucher les domaines gelés pour raison de style. Baisser le compteur à chaque sortie de liste. | Le lint local interdit la croissance. Séparer formatage, déplacement et changement métier. Conserver le registre généré et les preuves synchronisés. |
+
+### Comment livrer chaque extraction
+
+1. Capturer réponses, géométries, refus et temps de référence avant de déplacer le code. Écrire un test sur la frontière publique.
+2. Extraire une responsabilité sans changer le résultat. Garder l’ancien point d’entrée pour les deux clients. Pour comparer une écriture, utiliser deux copies jetables.
+3. Activer le nouveau comportement sur les projets pilotes. Rejouer avec données manquantes, version ancienne, annulation et erreur d’écriture.
+4. Supprimer l’ancienne voie après parité documentée. Au moindre écart inexpliqué, revenir à l’implémentation précédente et conserver le cas minimal comme test.
+5. Pour une évolution de format, lire l’ancien schéma, écrire le nouveau uniquement sur action explicite, vérifier la sauvegarde, refuser proprement un schéma futur. Aucun effacement de preuve pour gagner du temps ou du disque.
+
+<a id="migration"></a>
+## 12. Migration NHS · GPUI et wgpu
+
+La [phase 0](../architecture/NHS_MIGRATION_PLAN.md#phase-0--terminée-14-décembre-2026) a livré `acier-worker` et `acier-contracts`. Les deux autres crates sont à créer. Proposer une première tranche de phase 1 après la recette A et les mesures C1, sans bloquer les besoins atelier. Finir chaque écran sur une interface de référence avant de le porter. Les enveloppes ci-dessous sont **séparées** du plan A–H, à réestimer après prototype. Éviter de compter deux fois une extraction partagée.
+
+| Phase | Essai et décision de passage | Estimation initiale |
+|---|---|---:|
+| N1 · Coquille et 2D | Commencer par 5 jours sur le parcours ouvrir → analyser → choisir un constat → protéger → corriger → annuler. Comparer les 6 669 cercles, le bambou et une source invalide. Étendre à l’import, presse-papiers, palette et récupération de session. | 15–25 j, essai inclus |
+| N2 · 3D hors écran | Créer le solide, les chants, la caméra, le matériau, les champs et les sondes dans `acier-render`. Contrôler les trous, le sens des normales, positions projetées et légendes. Mesurer GPU, mémoire et temps de première image. | 20–35 j |
+| N3 · Parcours métier | Porter les vues par parcours complet, création, correction, mesures, calcul, comparaison, pliage et dossier. Tester mêmes entrées, mêmes refus et même portée de preuve que le client actuel. Garder les fonctions web utiles dans leur cible dédiée. | 30–50 j |
+| N4 · Bascule | Installer les deux clients sur préfixes distincts. Tester migration sur copie, restauration, mise à niveau interrompue, utilisation hors ligne et retour arrière. Retirer la dépendance WebView du bureau après parité constatée à l’usage. | 10–18 j |
+
+**Poursuivre ou suspendre.** Exiger zéro écart de géométrie, de révision, de verdict ou d’export, un clavier utilisable à 200 % et aucun recul sur les projets de référence. Mesurer démarrage, mémoire et p95 des interactions. Viser un gain de 20 % sur au moins un irritant mesuré, sans détérioration supérieure à 5 % sur les autres. Si les gains ne se reproduisent pas, conserver Tauri comme client livré et traiter le blocage avant d’étendre le port. La migration seule ne raccourcit pas une résolution CalculiX.
+
+**Matériel.** GTX 1070 sous Linux en premier, rendu hors écran avec adaptateur matériel identifié. En seconde étape, répéter sur Apple Silicon/Metal. Comparer sur chaque appareil à son propre témoin. Enregistrer séparément les résultats logiciels. Les textures KTX2 ne passent en production qu’après essai sur les deux cibles, comparaison du temps de décodage, de la mémoire GPU et de la lisibilité des chants. Conserver une voie dégradée lisible.
+
+<a id="rattle"></a>
+## 13. Rattle · Décision technique
+
+**Décision proposée le 20 décembre 2026 — reprendre la méthode de spécification, laisser la chaîne Rattle hors des dépendances de production.** Étude documentaire du dépôt officiel. Aucune installation ni mesure d’exécution Rattle n’a été faite.
+
+- [Anthropic présente Rattle](https://github.com/anthropics/rattle) comme un langage proche de Rust avec des contrats et des preuves exprimés en AnTT. Le dépôt se déclare expérimental, non maintenu et déconseille l’usage en production. La licence générale est Apache 2.0 avec exceptions à vérifier dans les notices.
+- La [documentation du compilateur](https://github.com/anthropics/rattle/blob/main/rattle/README.md) limite la cible actuelle à Linux x86-64. Cela exclut le Mac ARM et Windows comme cibles natives de cette chaîne. Le projet utilise Bazel. Les objectifs de compilation publiés ne prédisent aucune accélération du worker Python.
+- Le [périmètre de confiance](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) et les [limites d’intégration](https://github.com/anthropics/rattle#open-questions) comptent ici. Les preuves ne se propagent pas automatiquement à GEOS, Shapely, Gmsh, aux solveurs externes, au transport Python/Rust ou au pilote GPU. Une preuve sur une formule n’établit pas la pertinence des hypothèses de pose.
+- Le [lancer de rayons vérifié](https://github.com/anthropics/rattle/blob/main/rattle/examples/ray_tracer/README.md) compare une spécification mathématique et des implémentations CPU, dont une accélérée par SIMD, hiérarchie de volumes et threads. Sa scène utilise boîtes et sphères. La géométrie ajourée, les champs de résultats et le rendu interactif wgpu de cette application exigeraient un autre travail.
+
+| Besoin | Apport réaliste | Action prioritaire |
+|---|---|---|
+| Créativité | Indirect. Décrire ce qu’un générateur peut modifier | Propriétés de conservation du contour et des réserves dans B et A2 |
+| Rendu | Méthode de comparaison d’un algorithme optimisé à une référence | Cas géométriques simples de visibilité, puis comparaison de la voie accélérée à la référence |
+| Performances | Aucun gain démontré sur les coûts observés | Mesurer C2–C4 avant toute réécriture. Garder une version lente de référence pour les tests |
+| Exactitude | Intérêt fort pour des fonctions isolées à domaine défini | Énoncer entrées acceptées, résultat, erreurs et invariants, puis tester systématiquement les frontières |
+| Fabrication | Aucune validation fournisseur ou mécanique issue du langage | Maintenir contrôles DXF, essais physiques et réponse datée |
+
+### Application immédiate dans la pile actuelle
+
+| Contrat à formaliser | Précondition | Résultat requis et contre-exemple |
+|---|---|---|
+| Protection d’un motif | Zone dans les limites, repère et version concordants | Dans la zone, la différence symétrique avant/après doit être vide à la précision validée. Contrôler aussi les contours et la connectivité. Une fente très mince peut avoir une aire négligeable. |
+| Correction ciblée | Même révision, même occurrence localisée | Lever la bonne occurrence ou documenter sa réduction. Deux cols identiques dont un seul disparaît testent les limites d’un simple comptage par code. |
+| Réponse d’atelier | Référence, quantité, révision et archive cohérentes | En changer une seule interdit d’afficher un nouvel accord par héritage. |
+| Déformation affichée | Champ, repère, grandeur et maillage compatibles | À ×0, forme nominale. À ×1, positions calculées. Tout facteur visuel laisse les valeurs physiques et l’export invariants. |
+| Filtre de proximité | Rectangles exprimés dans le même repère, bornes ordonnées | Un rejet rapide pour séparation certaine ne doit jamais éliminer une paire que la référence géométrique classe à risque. Les contacts et cas limites passent au contrôle complet. |
+
+**Expérience facultative, deux jours maximum, hors chemin critique.** Si une étude formelle devient utile, choisir le dernier contrat. Construire un oracle Python en entiers sur une grille synthétique puis un filtre conservateur de boîtes en micromètres, arrondi vers l’extérieur et marge arrondie vers le haut. Prouver uniquement qu’un écart strictement supérieur à la marge sur un axe suffit à exclure la proximité sur cette grille. Renvoyer les cas de débordement, égalité, conversion douteuse et entrée invalide à la référence. Vérifier séparément la conversion depuis les contours réels.
+
+Sur Linux x86-64 isolé, entrées synthétiques de confiance uniquement, tenter de vérifier ce petit prédicat avec AnTT. Comparer résultats à l’oracle sur le domaine réduit, coûts d’intégration et temps avec preuve. Arrêter si l’outillage absorbe la première journée ou si la propriété exige de faire confiance au code étranger. Conserver dans tous les cas l’oracle et les tests utiles. Une preuve locale réussie ne justifie pas d’introduire Rattle dans le binaire ni dans la CI obligatoire.
+
+<a id="recette"></a>
+## 14. Recette et pilotage
+
+### Matrice permanente de régression
+
+| Jeu de données | Contrôle obligatoire | Preuve à conserver |
+|---|---|---|
+| Deux feuilles de 400 mm | Masse, métal mince, col, appuis et poids propre | Écart géométrique, valeurs numériques et hypothèses |
+| 15 SVG du comparatif hybride | Ciblage, correction, rejet et absence de modification silencieuse | Bilan par dessin, positions et temps. [Référence du jour](../verification/roadmap-2026-12-20/corrections.json) |
+| 6 reprises difficiles | Renfort choisi, silhouette, zones conservées et flèche vérifiée | Variante rejetée et raison, métal ajouté/retiré, maille et charge |
+| Ramures, bambou, treillis grand format | Recherche avec ou sans solution, budget mémoire, annulation | Durées par phase, pic mémoire des processus, taille avant/après restauration |
+| 38 motifs et import de 6 669 cercles | Ouverture, placement, filtre, reprise et perte de contexte | Trames longues, saisie clavier, état du projet et diagnostic graphique |
+| 1, 2 et 3 panneaux | Joints, repères, orientation, dimensions, DXF, vue remontée | Contrôles par pièce, planche et statut du dossier |
+| Projet ancien, réponse obsolète, stockage insuffisant | Lecture sans écriture implicite, refus et retour arrière | Avant/après sur copies temporaires, aucune perte de projet |
+
+### Exécution locale
+
+- À chaque changement, lancer les tests du module, les contrats concernés et le cas qui a motivé la modification. Les scénarios réels et les doubles de test sont étiquetés séparément.
+- Avant jalon, lancer [la CI locale](../../scripts/check.sh) et le lint du client. Lancer à part les campagnes lourdes nécessaires selon le domaine modifié. Une campagne absente ou ignorée ne compte pas comme un succès.
+- Les contrôles automatisés ne doivent ouvrir aucune fenêtre ni prendre le focus. Pour le navigateur, utiliser uniquement les outils headless autorisés. Pour le GPU, lire adaptateur, pixels et compteurs, noter tout repli logiciel. Tauri installé, navigateur et futur client GPUI ont des résultats séparés.
+- Chaque lot publie dans `docs/verification` la révision, la commande, la machine, les données, les résultats bruts sans données client, les écarts et la décision. Garder code, documentation et état du registre cohérents.
+
+### Responsabilités et décisions ouvertes
+
+| Qui | Décision attendue | Si la décision tarde |
+|---|---|---|
+| Auteur du motif / Jérôme | Confirmer l’emplacement et l’auteur de D11, choisir les variantes à défendre et l’objectif de visibilité | Tester le parcours sur une copie de démonstration, conserver l’état « Étude » |
+| Développement | Corriger A1, instrumenter C, démontrer la parité et chiffrer NHS | Garder le client stable et la voie de calcul de référence |
+| Jérôme et Oxymax | Choisir le moment de l’envoi, le lot, les coupons et les règles réellement applicables | Préparer le dossier pour avis, conserver « à confirmer » |
+| Référent mécanique et responsable du site | Définir montage, charges, mesures et domaine de validation. Décider avec Jérôme de toute réouverture nécessaire | Limiter les conclusions aux hypothèses effectivement calculées |
+| Utilisateurs pilotes | Juger les silhouettes, chronométrer le parcours et vérifier les commandes sur le matériel cible | Publier les essais automatiques séparément, sans annoncer de gain utilisateur |
+
+**Fin de la première version pilote.** Une personne extérieure à l’équipe reprend un projet, retrouve le motif avant toute retouche, compare deux options, identifie ce qui a changé et ce qui reste incertain, puis ouvre un dossier cohérent sur un autre poste. Toute affirmation de fabricabilité ou de tenue réelle reste conditionnée aux preuves propres à la pièce concernée.

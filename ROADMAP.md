@@ -1,6 +1,8 @@
 # Panneaux Corten — roadmap produit, calcul et effort
 
-**Roadmap courante, mise à jour le 16 décembre 2026** — [Du motif au panneau Corten prêt à chiffrer](docs/product/ROADMAP_MOTIFS_OXYMAX_2026-12-14.md#suite-proposée) · [Plan de migration NHS](docs/architecture/NHS_MIGRATION_PLAN.md)
+**Plan proposé le 20 décembre 2026** — [Claustras Corten · De l’esquisse au dossier atelier](docs/product/ROADMAP_CLAUSTRAS_2026-12-20.md) · [Banc de départ](docs/verification/roadmap-2026-12-20/README.md) · [Évaluation de Rattle](docs/product/ROADMAP_CLAUSTRAS_2026-12-20.md#rattle)
+
+**Travaux de décembre** — [Du motif au panneau Corten prêt à chiffrer](docs/product/ROADMAP_MOTIFS_OXYMAX_2026-12-14.md#suite-proposée) · [Plan de migration NHS](docs/architecture/NHS_MIGRATION_PLAN.md)
 
 **Point de reprise historique — 7 octobre 2026 :** [plan IA/effort](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.md), [registre des tâches](docs/product/PLAN_IA_EFFORT_CODEX_2026-10-06.tasks.json) et [preuves du lot 0](docs/verification/baseline-2026-10-06/README.md). Le texte ci-dessous conserve les jalons historiques.
 

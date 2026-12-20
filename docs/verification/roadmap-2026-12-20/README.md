@@ -1,0 +1,108 @@
+# Banc de départ du 20 décembre 2026
+
+Révision `f0eb4b6a083597e0c580aee4c7fedd8e6b1d626c`, Linux x86-64, Ryzen 5 3600, Python 3.14.10, Shapely 2.1.2, GEOS 3.13.1. Mesures locales dans des projets temporaires. [Feuille de route](../../product/ROADMAP_CLAUSTRAS_2026-12-20.md).
+
+## Correction d’un constat
+
+[Résultats bruts](corrections.json) avec empreintes des 15 SVG, coordonnées, méthodes, candidats, métal ajouté et temps. Le [script](../../../scripts/benchmark_finding_repair.py) travaille à 400 × 400 × 3 mm, avec les règles provisoires du banc. Chaque constat est traité isolément sur le dessin initial. Aucune proposition appliquée. Les temps par constat excluent l’import, l’affichage et la création du projet.
+
+| Motif | Constats ciblés | Résultat par essai | Secondes |
+|---|---|---|---|
+| 02-bambou | Deux cols, densité | Levé, levé, réduite | 3,3 / 3,3 / 5,1 |
+| 02-ramures | Érosion, métal fin, densité, ajour | Levée, levé, réduite, refus expliqué | 1,1 / 1,1 / 2,9 / 2,0 |
+| 03-bambou | Col, densité | Levé, réduite | 3,5 / 5,2 |
+
+Les douze autres dessins ne donnent aucun essai éligible. Médiane 3,3 s sur neuf observations arrondies au dixième. Aucune hausse du nombre par code dans les huit propositions. Ce contrôle ne détecte pas forcément le déplacement d’un défaut de même type. Ces neuf observations ne suffisent pas à estimer un p95 fiable ni un gain de version.
+
+```bash
+OUT="$(mktemp -d)"
+export OUT
+PYTHONPATH=src .venv/bin/python scripts/benchmark_finding_repair.py --work "$OUT/projets" --out "$OUT/banc"
+```
+
+## Une protection absente de la commande de correction
+
+Le [bouton](../../../desktop/src/views/GeometryView.tsx) transmet le constat à [prepareRepair](../../../desktop/src/hooks/useProjectActions.ts), qui envoie le code et la position sans `preserved_zones`. Le [contrat](../../../desktop/src/services/contracts/requests.ts), le [worker](../../../src/oxypanel/desktop_worker.py) et le [moteur](../../../src/oxypanel/finding_repair.py) acceptent le champ. Le [test Python](../../../tests/test_finding_repair.py) le fournit directement. Le [test des trois panneaux](../../../desktop/tests/protectedZones.test.mjs) couvre un autre parcours.
+
+Contre-épreuve sur le premier col de 02-bambou, x ≈ 127,31 et y ≈ 123,65 mm. Rectangle de dessin [115, 110, 25, 25] en mm, origine en haut à gauche. Sans le champ, la proposition pose un pont de 10 mm qui change **50,4764 mm²** dans ce rectangle. Avec le champ, les quatre candidats sont refusés car le pont traverse la zone. La révision active reste identique dans les deux cas. C’est une comparaison des deux appels au moteur et une lecture du code de l’interface. Aucun clic en fenêtre ni dommage dans un projet utilisateur n’est allégué.
+
+À exécuter après le banc ci-dessus, depuis la même session pour réutiliser son dossier temporaire.
+
+```bash
+PYTHONPATH=src .venv/bin/python - "$OUT" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+from shapely import box, wkt
+from oxypanel import finding_repair, projects
+from oxypanel.model import InputError
+
+base = Path(sys.argv[1])
+root = base / "projets/chatgpt-02-bambou"
+draws = json.loads((base / "banc/resultats.json").read_text())["draws"]
+draw = next(d for d in draws if d["draw"] == root.name)
+point = next(f["position_mm"] for f in draw["findings"] if f["code"] == "CUTOUT_NECK")
+_, project = projects.load(root)
+_, folder, _ = projects.active(root, project)
+before = wkt.loads((folder / "panel-01.wkt").read_text())
+for kwargs in ({}, {"preserved_zones": [[115, 110, 25, 25]]}):
+    try:
+        proposal = finding_repair.repair_project(root, 1, "CUTOUT_NECK", position_mm=point, **kwargs)
+    except InputError as error:
+        print(kwargs, error)
+        continue
+    after = wkt.loads((root / "proposals" / proposal["id"] / "geometry.wkt").read_text())
+    change = after.symmetric_difference(before).intersection(box(115, 110, 140, 135))
+    print(kwargs, proposal["finding_repair"]["chosen"], change.area)
+assert projects.load(root)[1]["active_revision"] == project["active_revision"]
+PY
+```
+
+## Où passe le temps
+
+Deuxième passage indépendant, sous cProfile, avec la construction du client en cours pendant une partie de la mesure. Même bilan fonctionnel. Les temps cumulés comprennent les appels imbriqués et ne s’additionnent pas. Le total de 54,33 s inclut les 15 créations et analyses. Il ne représente ni la latence en interface ni la recherche mécanique.
+
+| Fonction | Appels | Temps cumulé |
+|---|---:|---:|
+| finding_repair.repair_project | 9 | 30,29 s |
+| finding_repair.repair | 9 | 23,62 s |
+| geometry.analyze | 81 | 24,69 s |
+| geometry._analyze | 56 | 24,61 s |
+| shapely.set_operations.difference | 3 527 | 11,16 s |
+| flatness.flatness | 56 | 7,97 s |
+| dxf.write_dxf | 15 | 7,73 s |
+| geometry._thin_zones | 1 255 | 7,22 s |
+| corrections._propose | 8 | 6,62 s |
+
+Le cache de [geometry.py](../../../src/oxypanel/geometry.py) est déjà actif. Sur 81 entrées, 56 passent au calcul complet. Isoler les appels depuis les corrections avant de modifier les opérations d’ensemble ou la grille. L’écriture DXF intervient ici pendant la préparation des projets.
+
+```bash
+PYTHONPATH=src .venv/bin/python -m cProfile -o "$OUT/profile" scripts/benchmark_finding_repair.py --work "$OUT/pwork" --out "$OUT/pbench"
+.venv/bin/python -c 'import os,pstats; pstats.Stats(os.environ["OUT"]+"/profile").strip_dirs().sort_stats("cumtime").print_stats(28)'
+```
+
+## Client et ressources
+
+`npm run build --prefix desktop` et `npm run check:bundle --prefix desktop` réussis. Node 26.14.0. Contrôles statiques sur 275 fichiers TS/TSX, 107 opérations sans écart d’inventaire entre le worker et les contrats TS. Le [corpus du worker](../../../desktop/scripts/worker-contract-corpus.py) a produit 136 réponses portant sur 100 opérations distinctes et 143 événements de progression. Les quatre [tests Rust du corpus](../../../crates/acier-contracts/tests/corpus.rs) passent. Certaines réponses utilisent un double de calcul. Ce test contrôle les échanges de données, sans lancer de solveur réel.
+
+| JS minifié | Taille en Kio | Plafond en Kio |
+|---|---:|---:|
+| main | 532,15 | 533 |
+| vendor | 483,25 | 500 |
+| three | 614,09 | 615 |
+| Ensemble des morceaux, y compris chargement différé | 2 122,8 | 2 125 |
+
+Le [script de compression](../../../desktop/scripts/compress-browser-assets.mjs) a traité 170 données mécaniques de démonstration, 548 902 479 octets avant gzip et 185 990 739 après, soit 177,37 Mio livrés dans `dist`. [Tauri](../../../desktop/src-tauri/tauri.conf.json) pointe sur ce répertoire. Mesurer séparément la taille du binaire, les lectures et la mémoire avant toute conclusion sur le démarrage.
+
+## Contrôles ciblés
+
+Les sept opérations absentes de cette exécution du corpus sont `calculate`, `launch_variant_study`, `resume_variant_study`, `variant_view`, `compare_project_results`, `export_project_comparison` et `motif_gaps`. Cette absence ne signifie pas que les opérations sont sans tests. Par exemple, [les écarts de coupe](../../../tests/test_motif_gaps.py) ont leur propre suite. Pour la migration, ajouter un message représentatif par opération ou référencer explicitement la preuve séparée.
+
+Résultats sur la base de départ, 68 tests Python, 18 tests du client et 4 tests Rust réussis. La suite intégrale et la recette manuelle n’ont pas été relancées.
+
+```bash
+PYTHONPATH=src .venv/bin/python -m pytest -q tests/{test_finding_repair,test_ai_retouch,test_privacy_record,test_decision_sheet,test_supplier_response,test_reinforcement_search}.py
+(cd desktop && node --test --test-concurrency=1 tests/{findingRepairButton,findingRepairSummary,protectedZones,useProjectActions}.test.mjs)
+cargo test --locked --offline --manifest-path desktop/src-tauri/Cargo.toml -p acier-contracts --test corpus
+```
