@@ -160,6 +160,50 @@ export const AiRetouch = Schema.Struct({
   enforce_nominal_metal: Schema.Boolean,
   reject_if_aggravated: Schema.Boolean,
 });
+export const AiRetouchScale = record({
+  width_mm: positive,
+  height_mm: positive,
+  aspect_ratio: positive,
+  recommended_pixels: Schema.Tuple([integer, integer]),
+  recommended_px_per_mm: positive,
+  actual_pixels: nullable(Schema.Tuple([integer, integer])),
+  actual_px_per_mm: nullable(positive),
+  polarity: Schema.Literals(['black_is_metal', 'white_is_metal']),
+});
+export const AiRetouchOutboundDisclosure = record({
+  automatic_upload: Schema.Literal(false),
+  mode: Schema.Literals(['external_manual', 'local_manual']),
+  summary: text,
+  would_leave_machine: Schema.Array(text),
+  stays_local: Schema.Array(text),
+  offline_fallback_note: text,
+});
+export const AiRetouchHandoff = record({
+  schema_version: Schema.Literal(1),
+  purpose: Schema.Literal('ai_retouch_handoff_preview'),
+  base_revision: text,
+  panel,
+  provider: Schema.Literals(aiRetouchProviders),
+  composition_scope_note: text,
+  template_svg: text,
+  mask_svg: text,
+  zone_mm: RectTuple,
+  preserved_zones: Schema.Array(RectTuple).check(Schema.isMaxLength(16)),
+  allowed_area_mm2: positive,
+  scale: AiRetouchScale,
+  outbound_disclosure: AiRetouchOutboundDisclosure,
+});
+export const AiRetouchArchiveCheck = record({
+  proposal_id: text,
+  provider: Schema.Literals(aiRetouchProviders),
+  created_utc: Schema.String,
+  source_name: Schema.String,
+  source_sha256: nullable(sha256),
+  geometry_sha256: nullable(sha256),
+  status: Schema.Literals(['verified', 'missing', 'mismatch']),
+  detail: text,
+  is_active: Schema.Boolean,
+});
 export const RetouchArchiveSummary = record({
   archive_path: text,
   source_sha256: sha256,
@@ -171,6 +215,9 @@ export const RetouchArchiveSummary = record({
   tracing_threshold: nullable(natural.check(Schema.isLessThanOrEqualTo(254))),
   pixels: nullable(Schema.Tuple([integer, integer])),
   traced_pixels: nullable(Schema.Tuple([integer, integer])),
+  template_svg: optional(text),
+  mask_svg: optional(text),
+  scale: optional(AiRetouchScale),
 });
 export const ReinforcementStep = Schema.Union([
   Schema.Struct({

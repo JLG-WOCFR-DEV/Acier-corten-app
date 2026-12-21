@@ -605,6 +605,18 @@ def dispatch(request):
             revision_id=revision["id"],
             runs=snap.get("runs"),
         )
+    if operation == "prepare_ai_retouch_handoff":
+        from . import ai_retouch
+
+        return ai_retouch.prepare_ai_retouch_handoff(
+            _required_text(request, "path"),
+            _required_value(request, "panel"),
+            _required_value(request, "zone_mm"),
+            provider=request.get("provider", "chatgpt_image"),
+            prompt=request.get("prompt", ""),
+            preserved_zones=request.get("preserved_zones"),
+            black_is_metal=request.get("black_is_metal", True),
+        )
     if operation == "reinsert_ai_retouch":
         from . import ai_retouch
 

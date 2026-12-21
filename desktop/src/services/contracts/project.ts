@@ -31,7 +31,7 @@ import {
   text,
   numerical,
 } from './primitives.ts';
-import { Bridge, PanelReport, PatternParameters, RemoveHole, Thicken } from './geometry.ts';
+import { AiRetouchArchiveCheck, Bridge, PanelReport, PatternParameters, RemoveHole, Thicken } from './geometry.ts';
 import { HistoryRecord, qualification, Run, VariantView, yieldStatus } from './mechanics.ts';
 import { ImportOrigin, SourceImportSnapshot, SourceMetadata } from './sourceImport.ts';
 import { ImportFraming } from './framing.ts';
@@ -380,6 +380,7 @@ export const ProjectSnapshot = record({
   path: text,
   project: ProjectFile,
   import_history_state: optional(Schema.Struct({ can_undo: Schema.Boolean, can_redo: Schema.Boolean })),
+  ai_retouch_archives: optional(Schema.Array(AiRetouchArchiveCheck)),
   panels: Schema.Array(PanelReport),
   runs: Schema.Array(Run),
   variant_studies: optional(Schema.Array(VariantStudy)),

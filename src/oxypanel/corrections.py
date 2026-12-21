@@ -489,8 +489,14 @@ def _apply(root,identifier,preserved_zones=None):
     write_svg(source,combined,settings.width_mm,settings.panel_height_mm)
     versions=project.setdefault('source_versions',[project['source']])
     cursor=project.get('source_cursor',len(versions)-1)
+    archive_meta = {}
+    if data.get('operation') == 'ai_retouch' and isinstance(data.get('retouch_archive'), dict):
+        archive_meta = {
+            'ai_retouch_archive': data['retouch_archive']['archive_path'],
+            'ai_retouch_source_sha256': data['retouch_archive']['source_sha256'],
+        }
     project['source_versions']=versions[:cursor+1]+[{'path':str(source.relative_to(root)),'original_name':project['source']['original_name'],
-          'sha256':file_digest(source),'correction':identifier}]
+          'sha256':file_digest(source),'correction':identifier,**archive_meta}]
     project['source_cursor']=len(project['source_versions'])-1
     project['source']=project['source_versions'][-1]
     # Original raster settings must not be re-applied to the generated vector source.

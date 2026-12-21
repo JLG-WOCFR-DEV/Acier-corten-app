@@ -708,6 +708,10 @@ def _snapshot(root, review_unavailable=False):
     result['input_metadata'] = metadata(local_file(root, project['source']['path']))
     from .import_candidates import history_state
     result['import_history_state'] = history_state(root, project)
+    from .ai_retouch import verify_archives as verify_ai_retouch_archives
+    ai_archives = verify_ai_retouch_archives(root, project)
+    if ai_archives:
+        result['ai_retouch_archives'] = ai_archives
     original=project.get('source_versions',[project['source']])[0]
     original_path=local_file(root,original['path'])
     origin_metadata=project.get('import_origin',{}).get('metadata',{})

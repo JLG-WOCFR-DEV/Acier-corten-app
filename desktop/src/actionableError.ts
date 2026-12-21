@@ -415,11 +415,33 @@ const guidance: Record<string, Guidance> = {
     next: 'Vérifiez le dossier des téléchargements avant de réessayer.',
   },
   file_cleanup: { title: 'Nettoyage non confirmé', consequence: '', next: 'Vérifiez le téléchargement dans Détails.' },
+  ai_retouch_inverted: {
+    title: 'Image retouchée inversée',
+    consequence: 'Le dessin est inchangé.',
+    next: 'Inversez l’option « Noir = métal » dans Retouche IA puis relancez la réinsertion.',
+  },
+  ai_retouch_aspect: {
+    title: 'Proportions de l’image incompatibles',
+    consequence: 'Le dessin est inchangé.',
+    next: 'Utilisez une image au même rapport largeur/hauteur que le gabarit (voir l’échelle indiquée) puis réimportez.',
+  },
+  ai_retouch_tangent_seam: {
+    title: 'Couture tangente au bord du masque',
+    consequence: 'Le dessin est inchangé.',
+    next: 'Décalez légèrement la zone autorisée de quelques millimètres ou ajustez la retouche, puis réessayez.',
+  },
+  ai_retouch_empty: {
+    title: 'Retouche sans effet dans la zone',
+    consequence: 'Le dessin est inchangé.',
+    next: 'Vérifiez que l’image modifie bien la zone autorisée, ajustez le seuil ou la polarité, puis réessayez.',
+  },
 };
 const PROPOSAL_OPERATIONS = new Set([
   'propose_correction',
   'propose_composition_variants',
+  'derive_composition_variant',
   'propose_junction_variants',
+  'prepare_ai_retouch_handoff',
   'search_reinforcements',
   'reinsert_ai_retouch',
 ]);
@@ -471,6 +493,12 @@ export function operationIssue(value: unknown): Issue {
       });
     if (operation === 'calculate')
       return { ...runIssue({ execution_status: 'cancelled', reason: message })!, code, operation };
+    if (operation === 'reinsert_ai_retouch' || operation === 'prepare_ai_retouch_handoff')
+      return wrap({
+        title: 'Retouche IA interrompue',
+        consequence: 'Le dessin est inchangé.',
+        next: 'Vos paramètres et l’image choisie restent conservés : ajustez-les ou relancez la réinsertion.',
+      });
     return wrap({
       title: 'Action interrompue',
       consequence: 'Son résultat n’est pas confirmé.',

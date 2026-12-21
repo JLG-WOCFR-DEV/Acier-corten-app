@@ -114,6 +114,8 @@ def capture_corpus(base):
     # Deliberate outside-zone drift that reinsert_ai_retouch must discard
     draw.rectangle([200, 60, 320, 120], fill='black')
     canvas.save(retouch_png)
+    call('prepare_ai_retouch_handoff', path=root, panel=1, zone_mm=[15, 130, 80, 40],
+         provider='chatgpt_image', prompt='Élargir la liaison à gauche', preserved_zones=[[140, 220, 30, 40]])
     call('reinsert_ai_retouch', path=root, panel=1, image_path=str(retouch_png), zone_mm=[15, 130, 80, 40],
          provider='chatgpt_image', prompt='Élargir la liaison à gauche', preserved_zones=[[140, 220, 30, 40]])
     call('measure_privacy', path=root, observer_distance_mm=2000, observer_eye_mm=250,

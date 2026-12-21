@@ -33,10 +33,10 @@ const inventory = JSON.parse(
 const preview = JSON.parse(readFileSync(new URL('../public/preview-project.json', import.meta.url)));
 const variants = JSON.parse(readFileSync(new URL('../public/preview-variants.json', import.meta.url)));
 
-test('Operation contracts cover the real dispatcher; 102 operations decode real responses without JSON changes', async () => {
+test('Operation contracts cover the real dispatcher; 103 operations decode real responses without JSON changes', async () => {
   assert.deepEqual(Object.keys(RequestContracts).sort(), inventory.operations);
   assert.deepEqual(Object.keys(ResponseContracts).sort(), inventory.operations);
-  assert.equal(new Set(corpus.records.map((row) => row.request.operation)).size, 102);
+  assert.equal(new Set(corpus.records.map((row) => row.request.operation)).size, 103);
   for (const { request, response, progress } of corpus.records) {
     assert.deepEqual(await Effect.runPromise(decodeWorkerPayload(request)), request, request.operation + ': request');
     assert.deepEqual(

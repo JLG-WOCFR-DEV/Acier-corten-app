@@ -1630,3 +1630,154 @@ impl Validate for CompositionVariantDerivation {
         check_sha256("composition_derivation.scope_fingerprint", &self.scope_fingerprint)
     }
 }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AiRetouchScale {
+    pub width_mm: f64,
+    pub height_mm: f64,
+    pub aspect_ratio: f64,
+    pub recommended_pixels: [u64; 2],
+    pub recommended_px_per_mm: f64,
+    pub actual_pixels: Option<[u64; 2]>,
+    pub actual_px_per_mm: Option<f64>,
+    pub polarity: String,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for AiRetouchScale {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_positive("ai_retouch_scale.width_mm", self.width_mm)?;
+        check_positive("ai_retouch_scale.height_mm", self.height_mm)?;
+        check_positive("ai_retouch_scale.aspect_ratio", self.aspect_ratio)?;
+        if self.recommended_pixels[0] == 0 || self.recommended_pixels[1] == 0 {
+            return Err(ContractError::validation("ai_retouch_scale.recommended_pixels", "must be > 0"));
+        }
+        check_positive("ai_retouch_scale.recommended_px_per_mm", self.recommended_px_per_mm)?;
+        if let Some(px) = self.actual_pixels {
+            if px[0] == 0 || px[1] == 0 {
+                return Err(ContractError::validation("ai_retouch_scale.actual_pixels", "must be > 0"));
+            }
+        }
+        if let Some(ppm) = self.actual_px_per_mm {
+            check_positive("ai_retouch_scale.actual_px_per_mm", ppm)?;
+        }
+        if !matches!(self.polarity.as_str(), "black_is_metal" | "white_is_metal") {
+            return Err(ContractError::validation("ai_retouch_scale.polarity", "invalid polarity"));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AiRetouchOutboundDisclosure {
+    pub automatic_upload: bool,
+    pub mode: String,
+    pub summary: String,
+    pub would_leave_machine: Vec<String>,
+    pub stays_local: Vec<String>,
+    pub offline_fallback_note: String,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for AiRetouchOutboundDisclosure {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.automatic_upload {
+            return Err(ContractError::validation(
+                "ai_retouch_outbound.automatic_upload",
+                "must be false",
+            ));
+        }
+        if !matches!(self.mode.as_str(), "external_manual" | "local_manual") {
+            return Err(ContractError::validation("ai_retouch_outbound.mode", "invalid mode"));
+        }
+        check_nonempty("ai_retouch_outbound.summary", &self.summary)?;
+        check_nonempty("ai_retouch_outbound.offline_fallback_note", &self.offline_fallback_note)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AiRetouchHandoff {
+    pub schema_version: u8,
+    pub purpose: String,
+    pub base_revision: String,
+    pub panel: u8,
+    pub provider: String,
+    pub composition_scope_note: String,
+    pub template_svg: String,
+    pub mask_svg: String,
+    pub zone_mm: RectMm,
+    pub preserved_zones: Vec<RectMm>,
+    pub allowed_area_mm2: f64,
+    pub scale: AiRetouchScale,
+    pub outbound_disclosure: AiRetouchOutboundDisclosure,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for AiRetouchHandoff {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.schema_version != 1 {
+            return Err(ContractError::validation("ai_retouch_handoff.schema_version", "must be 1"));
+        }
+        if self.purpose != "ai_retouch_handoff_preview" {
+            return Err(ContractError::validation("ai_retouch_handoff.purpose", "unexpected literal"));
+        }
+        check_nonempty("ai_retouch_handoff.base_revision", &self.base_revision)?;
+        check_panel("ai_retouch_handoff.panel", self.panel)?;
+        if !matches!(self.provider.as_str(), "chatgpt_image" | "comfyui" | "manual") {
+            return Err(ContractError::validation("ai_retouch_handoff.provider", "unknown provider"));
+        }
+        check_nonempty("ai_retouch_handoff.composition_scope_note", &self.composition_scope_note)?;
+        check_nonempty("ai_retouch_handoff.template_svg", &self.template_svg)?;
+        check_nonempty("ai_retouch_handoff.mask_svg", &self.mask_svg)?;
+        check_rect("ai_retouch_handoff.zone_mm", self.zone_mm)?;
+        if self.preserved_zones.len() > 16 {
+            return Err(ContractError::validation(
+                "ai_retouch_handoff.preserved_zones",
+                "at most 16 rectangles",
+            ));
+        }
+        for z in &self.preserved_zones {
+            check_rect("ai_retouch_handoff.preserved_zones", *z)?;
+        }
+        check_positive("ai_retouch_handoff.allowed_area_mm2", self.allowed_area_mm2)?;
+        self.scale.validate()?;
+        self.outbound_disclosure.validate()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AiRetouchArchiveCheck {
+    pub proposal_id: String,
+    pub provider: String,
+    pub created_utc: String,
+    pub source_name: String,
+    pub source_sha256: Option<String>,
+    pub geometry_sha256: Option<String>,
+    pub status: String,
+    pub detail: String,
+    pub is_active: bool,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for AiRetouchArchiveCheck {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_nonempty("ai_retouch_archive_check.proposal_id", &self.proposal_id)?;
+        if !matches!(self.provider.as_str(), "chatgpt_image" | "comfyui" | "manual") {
+            return Err(ContractError::validation("ai_retouch_archive_check.provider", "unknown provider"));
+        }
+        if let Some(ref h) = self.source_sha256 {
+            check_sha256("ai_retouch_archive_check.source_sha256", h)?;
+        }
+        if let Some(ref h) = self.geometry_sha256 {
+            check_sha256("ai_retouch_archive_check.geometry_sha256", h)?;
+        }
+        if !matches!(self.status.as_str(), "verified" | "missing" | "mismatch") {
+            return Err(ContractError::validation("ai_retouch_archive_check.status", "unknown status"));
+        }
+        check_nonempty("ai_retouch_archive_check.detail", &self.detail)
+    }
+}

@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::{
-    geometry::PanelReport,
+    geometry::{AiRetouchArchiveCheck, PanelReport},
     mechanics::{HistoryRecord, Run},
     primitives::{
         check_nonempty, check_sha256, ExtraFields, LoadsInput, MaterialInput, MechanicalInput,
@@ -271,6 +271,8 @@ pub struct ProjectSnapshot {
     pub decision_sheet: Option<DecisionSheet>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub import_history_state: Option<ImportHistoryState>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_retouch_archives: Option<Vec<AiRetouchArchiveCheck>>,
     pub panels: Vec<PanelReport>,
     pub runs: Vec<Run>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -303,6 +305,11 @@ impl Validate for ProjectSnapshot {
         self.project.validate()?;
         if let Some(ref ds) = self.decision_sheet {
             ds.validate()?;
+        }
+        if let Some(ref archives) = self.ai_retouch_archives {
+            for a in archives {
+                a.validate()?;
+            }
         }
         for p in &self.panels {
             p.validate()?;

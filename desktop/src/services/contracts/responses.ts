@@ -30,6 +30,7 @@ import {
   text,
 } from './primitives.ts';
 import {
+  AiRetouchHandoff,
   CompositionVariantDerivation,
   CompositionVariants,
   CorrectionPreview,
@@ -401,6 +402,7 @@ export const ResponseContracts = {
   propose_composition_variants: CompositionVariants,
   derive_composition_variant: CompositionVariantDerivation,
   propose_junction_variants: JunctionVariants,
+  prepare_ai_retouch_handoff: AiRetouchHandoff,
   reinsert_ai_retouch: CorrectionProposal,
   repair_finding: CorrectionProposal,
   search_reinforcements: CorrectionProposal,

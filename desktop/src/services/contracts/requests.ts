@@ -658,6 +658,15 @@ export const RequestContracts = {
     preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
     reject_if_aggravated: optional(Schema.Boolean),
   }),
+  prepare_ai_retouch_handoff: request('prepare_ai_retouch_handoff', {
+    ...path,
+    panel,
+    zone_mm: RectTuple,
+    provider: optional(Schema.Literals(aiRetouchProviders)),
+    prompt: optional(boundedText(16000)),
+    preserved_zones: preservedZones,
+    black_is_metal: optional(Schema.Boolean),
+  }),
   reinsert_ai_retouch: request('reinsert_ai_retouch', {
     ...path,
     panel,

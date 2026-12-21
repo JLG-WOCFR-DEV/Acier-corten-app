@@ -408,6 +408,7 @@ export function GeometryParameters({
                       native={native}
                       busy={busy}
                       usable={usable}
+                      archives={data.ai_retouch_archives}
                       perform={perform}
                       preserved={protectedZones}
                       onPreservedChange={setProtectedZones}
