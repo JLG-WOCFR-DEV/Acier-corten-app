@@ -31,6 +31,8 @@ import {
 } from './primitives.ts';
 import {
   AiRetouchHandoff,
+  CompositionLibrary,
+  CompositionLibraryEntry,
   CompositionVariantDerivation,
   CompositionVariants,
   CorrectionPreview,
@@ -401,6 +403,9 @@ export const ResponseContracts = {
   compare_mechanical_solutions: MechanicalSolutionsComparison,
   propose_composition_variants: CompositionVariants,
   derive_composition_variant: CompositionVariantDerivation,
+  save_composition_library_entry: CompositionLibraryEntry,
+  list_composition_library: CompositionLibrary,
+  create_project_from_composition: ProjectSnapshot,
   propose_junction_variants: JunctionVariants,
   prepare_ai_retouch_handoff: AiRetouchHandoff,
   reinsert_ai_retouch: CorrectionProposal,

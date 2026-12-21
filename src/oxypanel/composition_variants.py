@@ -19,9 +19,10 @@ from . import projects
 from .composition_recipe import (
     CLEAR_OPENING_AREA_TOLERANCE_MM2,
     DENSE_BANDS,
-    LAYOUTS,
+    FAMILIES,
+    FAMILY_LAYOUTS,
     _band_metal_ratios,
-    generate_bamboo_composition,
+    generate_composition,
     validate_composition,
 )
 from .corrections import _preserved_rects, check_preserved, check_zone_conflicts
@@ -51,6 +52,18 @@ _LAYOUT_LABELS = {
     "offcenter_grove": "Bosquet décentré",
     "vertical_curtain": "Rideau vertical",
     "diagonal_opening": "Ouverture diagonale",
+    "single_trunk": "Tronc unique",
+    "twin_trees": "Deux arbres bord à bord",
+    "continuous_canopy": "Canopée continue",
+    "lower_masses": "Grandes masses en bas",
+    "sparse_canopy": "Feuilles espacées en haut",
+    "light_clearings": "Réserves de lumière irrégulières",
+    "slow_swell": "Grande houle lente",
+    "dual_rhythm": "Interférences de deux rythmes",
+    "oblique_ribbons": "Rubans obliques",
+    "regular_grid": "Maille régulière",
+    "local_gradient": "Gradient local",
+    "direction_shift": "Transition de direction",
 }
 
 
@@ -203,8 +216,8 @@ def propose_composition_variants(
     Read-only: never modifies the project, active revision, or recipe on disk.
     """
     t_total0 = time.perf_counter()
-    if family != "bamboo":
-        raise InputError(f"Famille non prise en charge pour B3 : {family}.")
+    if family not in FAMILIES:
+        raise InputError(f"Famille de composition inconnue : {family}. Familles prises en charge : {', '.join(FAMILIES)}.")
     if type(base_seed) is not int or not 0 <= base_seed <= 2**31 - 1 - max(SEED_OFFSETS):
         raise InputError("Graine de base invalide.")
 
@@ -253,7 +266,7 @@ def propose_composition_variants(
     candidates = [
         (layout, base_seed + offset)
         for offset in SEED_OFFSETS
-        for layout in LAYOUTS
+        for layout in FAMILY_LAYOUTS[family]
     ][:MAX_CANDIDATES]
 
     for layout, seed in candidates:
@@ -276,7 +289,7 @@ def propose_composition_variants(
         }
         try:
             validated = validate_composition(params, settings)
-            cand_geom, cand_report = generate_bamboo_composition(settings, validated)
+            cand_geom, cand_report = generate_composition(settings, validated)
             if preserved_geom is not None:
                 check_preserved(original_geom, cand_geom, preserved_geom, "composition")
         except InputError as exc:
@@ -483,7 +496,7 @@ def derive_composition_variant(
     zones, preserved_geom = _preserved_rects(preserved_zones, settings)
 
     source_spec = validate_composition(source_parameters, settings)
-    source_geom, source_report = generate_bamboo_composition(settings, source_spec)
+    source_geom, source_report = generate_composition(settings, source_spec)
     original_card = _card_metrics(root, original_geom, settings, _render_svg(original_geom, settings))
     source_card = _card_metrics(root, source_geom, settings, _render_svg(source_geom, settings))
 
@@ -518,7 +531,7 @@ def derive_composition_variant(
                 cand_params = _shift_flat_rhythm(source_spec, factor, seed_delta + extra_seed, dense_shift, settings)
             try:
                 cand_spec = validate_composition(cand_params, settings)
-                cand_geom, cand_report = generate_bamboo_composition(settings, cand_spec)
+                cand_geom, cand_report = generate_composition(settings, cand_spec)
                 if preserved_geom is not None:
                     check_preserved(original_geom, cand_geom, preserved_geom, "composition")
             except InputError as exc:
@@ -554,7 +567,7 @@ def derive_composition_variant(
         if keep_band not in _KEEP_BANDS:
             raise InputError("Partie à conserver invalide (« bottom » ou « top » requis).")
         partner_spec = validate_composition(partner_parameters, settings)
-        partner_geom, _ = generate_bamboo_composition(settings, partner_spec)
+        partner_geom, _ = generate_composition(settings, partner_spec)
         partner_card = _card_metrics(root, partner_geom, settings, _render_svg(partner_geom, settings))
 
         if keep_band == "bottom":
@@ -589,7 +602,7 @@ def derive_composition_variant(
             },
         }
         derived_spec = validate_composition(combined_params, settings)
-        derived_geom, derived_report = generate_bamboo_composition(settings, derived_spec)
+        derived_geom, derived_report = generate_composition(settings, derived_spec)
         if preserved_geom is not None:
             check_preserved(original_geom, derived_geom, preserved_geom, "composition")
         derived_motif = interior_motif(

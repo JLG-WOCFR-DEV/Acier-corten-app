@@ -1425,7 +1425,24 @@ impl Validate for CompositionVariantCard {
     fn validate(&self) -> Result<(), ContractError> {
         check_nonempty("composition_variant.id", &self.id)?;
         check_nonempty("composition_variant.label", &self.label)?;
-        if !matches!(self.layout.as_str(), "offcenter_grove" | "vertical_curtain" | "diagonal_opening") {
+        if !matches!(
+            self.layout.as_str(),
+            "offcenter_grove"
+                | "vertical_curtain"
+                | "diagonal_opening"
+                | "single_trunk"
+                | "twin_trees"
+                | "continuous_canopy"
+                | "lower_masses"
+                | "sparse_canopy"
+                | "light_clearings"
+                | "slow_swell"
+                | "dual_rhythm"
+                | "oblique_ribbons"
+                | "regular_grid"
+                | "local_gradient"
+                | "direction_shift"
+        ) {
             return Err(ContractError::validation("composition_variant.layout", "unknown layout"));
         }
         check_nonempty("composition_variant.svg", &self.svg)?;
@@ -1779,5 +1796,128 @@ impl Validate for AiRetouchArchiveCheck {
             return Err(ContractError::validation("ai_retouch_archive_check.status", "unknown status"));
         }
         check_nonempty("ai_retouch_archive_check.detail", &self.detail)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CompositionProvenance {
+    pub source: String,
+    pub rights: String,
+    pub client_asset_consent: bool,
+    pub client_file_excluded: bool,
+    pub provider: String,
+    pub generator_version: u8,
+    pub duration_ms: f64,
+    pub known_cost_eur: Option<f64>,
+    pub attempts: u64,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for CompositionProvenance {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_nonempty("composition_provenance.source", &self.source)?;
+        if !matches!(self.rights.as_str(), "internal_project" | "reusable_library" | "client_restricted") {
+            return Err(ContractError::validation("composition_provenance.rights", "unknown rights"));
+        }
+        if !self.client_file_excluded {
+            return Err(ContractError::validation(
+                "composition_provenance.client_file_excluded",
+                "must be true",
+            ));
+        }
+        check_nonempty("composition_provenance.provider", &self.provider)?;
+        if !matches!(self.generator_version, 1 | 2) {
+            return Err(ContractError::validation(
+                "composition_provenance.generator_version",
+                "must be 1 or 2",
+            ));
+        }
+        check_nonnegative("composition_provenance.duration_ms", self.duration_ms)?;
+        if let Some(cost) = self.known_cost_eur {
+            check_nonnegative("composition_provenance.known_cost_eur", cost)?;
+        }
+        if self.attempts == 0 {
+            return Err(ContractError::validation("composition_provenance.attempts", "must be >= 1"));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CompositionLibraryEntry {
+    pub schema_version: u8,
+    pub kind: String,
+    pub id: String,
+    pub title: String,
+    pub saved_utc: String,
+    pub family: String,
+    pub layout: String,
+    pub parameters: serde_json::Value,
+    pub dimensions_mm: [f64; 2],
+    pub thickness_mm: f64,
+    pub metal_ratio: f64,
+    pub open_area_percent: f64,
+    pub normalized_sha256: String,
+    pub svg_sha256: String,
+    pub provenance: CompositionProvenance,
+    pub integrity: String,
+    pub preview_svg: Option<String>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for CompositionLibraryEntry {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.schema_version != 1 {
+            return Err(ContractError::validation("composition_library_entry.schema_version", "must be 1"));
+        }
+        if self.kind != "CompositionLibraryEntry" {
+            return Err(ContractError::validation("composition_library_entry.kind", "unexpected literal"));
+        }
+        check_nonempty("composition_library_entry.id", &self.id)?;
+        check_nonempty("composition_library_entry.title", &self.title)?;
+        check_nonempty("composition_library_entry.saved_utc", &self.saved_utc)?;
+        if !matches!(self.family.as_str(), "bamboo" | "branches" | "foliage" | "waves" | "lattice") {
+            return Err(ContractError::validation("composition_library_entry.family", "unknown family"));
+        }
+        check_positive("composition_library_entry.dimensions_mm[0]", self.dimensions_mm[0])?;
+        check_positive("composition_library_entry.dimensions_mm[1]", self.dimensions_mm[1])?;
+        check_positive("composition_library_entry.thickness_mm", self.thickness_mm)?;
+        check_unit_fraction("composition_library_entry.metal_ratio", self.metal_ratio)?;
+        check_nonnegative("composition_library_entry.open_area_percent", self.open_area_percent)?;
+        check_sha256("composition_library_entry.normalized_sha256", &self.normalized_sha256)?;
+        check_sha256("composition_library_entry.svg_sha256", &self.svg_sha256)?;
+        self.provenance.validate()?;
+        if !matches!(self.integrity.as_str(), "verified" | "missing" | "mismatch") {
+            return Err(ContractError::validation("composition_library_entry.integrity", "unknown integrity"));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CompositionLibrary {
+    pub schema_version: u8,
+    pub kind: String,
+    pub directory: String,
+    pub entries: Vec<CompositionLibraryEntry>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for CompositionLibrary {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.schema_version != 1 {
+            return Err(ContractError::validation("composition_library.schema_version", "must be 1"));
+        }
+        if self.kind != "CompositionLibrary" {
+            return Err(ContractError::validation("composition_library.kind", "unexpected literal"));
+        }
+        check_nonempty("composition_library.directory", &self.directory)?;
+        for entry in &self.entries {
+            entry.validate()?;
+        }
+        Ok(())
     }
 }

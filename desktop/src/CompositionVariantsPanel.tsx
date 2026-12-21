@@ -52,7 +52,17 @@ function ConsequencesBlock({ label, data }: { label: string; data: Data }) {
   );
 }
 
-/** B3/B4 · Lazy comparator & read-only variant explorer alongside the fixed original witness. */
+const FAMILY_OPTIONS = [
+  ['bamboo', 'Bambou'],
+  ['branches', 'Ramures'],
+  ['foliage', 'Feuillage'],
+  ['waves', 'Vagues'],
+  ['lattice', 'Treillis'],
+] as const;
+
+type FamilyId = (typeof FAMILY_OPTIONS)[number][0];
+
+/** B3/B4/B6 · Lazy 5-family comparator, read-only variant explorer & local composition library. */
 export default function CompositionVariantsPanel({
   path,
   panel,
@@ -69,6 +79,7 @@ export default function CompositionVariantsPanel({
   perform,
   onKeepOriginal,
 }: Props) {
+  const [family, setFamily] = useState<FamilyId>('bamboo');
   const [denseZones, setDenseZones] = useState<'none' | 'bottom' | 'center' | 'top' | 'left' | 'right'>('bottom');
   const [baseSeed, setBaseSeed] = useState(1);
   const [caneCount, setCaneCount] = useState(4);
@@ -86,6 +97,7 @@ export default function CompositionVariantsPanel({
   const [keepBand, setKeepBand] = useState<'bottom' | 'top'>('bottom');
   const [rhythmStep, setRhythmStep] = useState(1);
   const [resumedNotice, setResumedNotice] = useState('');
+  const [libraryEntries, setLibraryEntries] = useState<Data[] | null>(null);
   const [selectedId, setSelectedId] = useState<string>('');
   const [applying, setApplying] = useState(false);
 
@@ -119,7 +131,7 @@ export default function CompositionVariantsPanel({
       operation: 'propose_composition_variants',
       path,
       panel,
-      family: 'bamboo',
+      family,
       base_seed: Math.max(0, Math.round(baseSeed || 1)),
       dense_zones: denseZones,
       cane_count: caneCount,
@@ -131,6 +143,35 @@ export default function CompositionVariantsPanel({
       setDerivedEntries([]);
       setSelectedId(response.variants?.[0]?.id ?? '');
     }
+  }
+
+  async function saveToLibrary(variant: Data) {
+    if (!variant || busy || applying) return;
+    const saved = await perform({
+      operation: 'save_composition_library_entry',
+      path,
+      panel,
+      title: `${FAMILY_OPTIONS.find(([id]) => id === (variant.parameters?.family ?? family))?.[1] ?? family} · ${variant.label}`,
+      parameters: variant.parameters,
+      provenance: {
+        source: `générateur local (${variant.parameters?.family ?? family})`,
+        rights: 'internal_project',
+        client_asset_consent: false,
+        provider: 'oxypanel.composition',
+        duration_ms: variant.duration_ms ?? 0,
+        known_cost_eur: null,
+        attempts: Math.max(1, comparison?.tried_count ?? 1),
+      },
+    });
+    if (saved) {
+      setResumedNotice(`Composition enregistrée dans la bibliothèque locale (${saved.id}) sans fichier client.`);
+      setLibraryEntries((prev) => (prev ? [saved, ...prev.filter((row) => row.id !== saved.id)] : [saved]));
+    }
+  }
+
+  async function loadLibrary() {
+    const response = await perform({ operation: 'list_composition_library' });
+    if (response?.entries) setLibraryEntries(response.entries);
   }
 
   async function varyRhythm(variant: Data) {
@@ -190,6 +231,9 @@ export default function CompositionVariantsPanel({
 
   function resumeFrom(variant: Data) {
     const params = variant.parameters ?? {};
+    if (params.family && FAMILY_OPTIONS.some(([id]) => id === params.family)) {
+      setFamily(params.family as FamilyId);
+    }
     if (params.dense_band && ['none', 'bottom', 'center', 'top'].includes(params.dense_band)) {
       setDenseZones(params.dense_band);
     }
@@ -335,6 +379,13 @@ export default function CompositionVariantsPanel({
           <button type="button" disabled={busy || applying} onClick={() => resumeFrom(variant)}>
             Reprendre ici
           </button>
+          <button
+            type="button"
+            disabled={!native || busy || !usable || applying}
+            onClick={() => void saveToLibrary(variant)}
+          >
+            Enregistrer en bibliothèque
+          </button>
         </div>
       </article>
     );
@@ -343,9 +394,20 @@ export default function CompositionVariantsPanel({
   return (
     <div className="composition-variants">
       <p className="helper">
-        Génère localement jusqu’à 9 compositions bambou (3 mises en page × 3 graines), filtre les doublons, permet
-        d’épingler, varier le rythme ou combiner deux parties avec raccord reconstruit, sans modifier le projet.
+        Génère localement jusqu’à 9 compositions par famille (bambou, ramures, feuillage, vagues, treillis), filtre les
+        doublons, permet d’épingler, varier le rythme, combiner avec raccord reconstruit ou enregistrer en bibliothèque
+        locale sans modifier le projet.
       </p>
+      <label className="field">
+        <span>Famille de composition</span>
+        <select value={family} onChange={(e) => setFamily(e.target.value as FamilyId)}>
+          {FAMILY_OPTIONS.map(([id, label]) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="form-pair">
         <label className="field">
           <span>Bande dense</span>
@@ -431,8 +493,35 @@ export default function CompositionVariantsPanel({
         disabled={!native || busy || !usable || applying}
         onClick={() => void compare()}
       >
-        Comparer des compositions (bambou)
+        Comparer des compositions ({FAMILY_OPTIONS.find(([id]) => id === family)?.[1].toLowerCase()})
       </button>
+      <details>
+        <summary>Bibliothèque locale de compositions retenues</summary>
+        <button type="button" disabled={!native || busy} onClick={() => void loadLibrary()}>
+          Actualiser la bibliothèque locale
+        </button>
+        {libraryEntries && libraryEntries.length === 0 && (
+          <p className="helper">Aucune composition enregistrée dans la bibliothèque locale.</p>
+        )}
+        {libraryEntries && libraryEntries.length > 0 && (
+          <ul>
+            {libraryEntries.map((entry: Data) => (
+              <li key={entry.id}>
+                <strong>{entry.title}</strong> ({entry.family} · v{entry.provenance?.generator_version} ·{' '}
+                {entry.integrity === 'verified' ? 'SHA-256 vérifié' : entry.integrity}) — {entry.provenance?.source} (
+                {entry.provenance?.attempts} essais, {number(entry.provenance?.duration_ms ?? 0, 0)} ms)
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => resumeFrom({ id: entry.id, label: entry.title, parameters: entry.parameters })}
+                >
+                  Reprendre
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </details>
       {resumedNotice && (
         <p className="helper" role="status">
           {resumedNotice}

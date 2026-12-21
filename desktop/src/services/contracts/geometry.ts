@@ -626,11 +626,30 @@ export const PatternParameters = Schema.Struct({
   }),
 );
 
+export const compositionFamilies = ['bamboo', 'branches', 'foliage', 'waves', 'lattice'] as const;
+const compositionLayouts = [
+  'offcenter_grove',
+  'vertical_curtain',
+  'diagonal_opening',
+  'single_trunk',
+  'twin_trees',
+  'continuous_canopy',
+  'lower_masses',
+  'sparse_canopy',
+  'light_clearings',
+  'slow_swell',
+  'dual_rhythm',
+  'oblique_ribbons',
+  'regular_grid',
+  'local_gradient',
+  'direction_shift',
+] as const;
+
 const compositionBaseFields = {
-  family: optional(Schema.Literals(['bamboo'])),
+  family: optional(Schema.Literals(compositionFamilies)),
   generator_version: optional(Schema.Literals([1, 2])),
   seed: optional(natural),
-  layout: optional(Schema.Literals(['offcenter_grove', 'vertical_curtain', 'diagonal_opening'])),
+  layout: optional(Schema.Literals(compositionLayouts)),
   cane_count: optional(integer.check(Schema.isBetween({ minimum: 2, maximum: 8 }))),
   cane_width_mm: optional(positive),
   cluster_bias: optional(finite.check(Schema.isBetween({ minimum: -1, maximum: 1 }))),
@@ -715,7 +734,7 @@ const compositionCardFields = {
 export const CompositionVariantCard = record({
   id: text,
   label: text,
-  layout: Schema.Literals(['offcenter_grove', 'vertical_curtain', 'diagonal_opening']),
+  layout: Schema.Literals(compositionLayouts),
   seed: natural,
   parameters: CompositionParameters,
   ...compositionCardFields,
@@ -730,7 +749,7 @@ export const CompositionVariantCard = record({
 export const CompositionRejected = record({
   id: text,
   label: text,
-  layout: Schema.Literals(['offcenter_grove', 'vertical_curtain', 'diagonal_opening']),
+  layout: Schema.Literals(compositionLayouts),
   seed: natural,
   category: Schema.Literals(['constraint', 'duplicate_fingerprint', 'duplicate_silhouette', 'cap_reached']),
   reason: text,
@@ -787,4 +806,43 @@ export const CompositionVariantDerivation = record({
   preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
   study_arbitration: optional(studyArbitrationSummary),
   scope_fingerprint: sha256,
+});
+
+export const CompositionProvenance = record({
+  source: text,
+  rights: Schema.Literals(['internal_project', 'reusable_library', 'client_restricted']),
+  client_asset_consent: Schema.Boolean,
+  client_file_excluded: Schema.Literal(true),
+  provider: text,
+  generator_version: Schema.Literals([1, 2]),
+  duration_ms: nonnegative,
+  known_cost_eur: nullable(nonnegative),
+  attempts: integer,
+});
+
+export const CompositionLibraryEntry = record({
+  schema_version: Schema.Literal(1),
+  kind: Schema.Literal('CompositionLibraryEntry'),
+  id: text,
+  title: text,
+  saved_utc: text,
+  family: Schema.Literals(compositionFamilies),
+  layout: Schema.Literals(compositionLayouts),
+  parameters: CompositionParameters,
+  dimensions_mm: Schema.Tuple([positive, positive]),
+  thickness_mm: positive,
+  metal_ratio: unitFraction,
+  open_area_percent: finite.check(Schema.isBetween({ minimum: 0, maximum: 100 })),
+  normalized_sha256: sha256,
+  svg_sha256: sha256,
+  provenance: CompositionProvenance,
+  integrity: Schema.Literals(['verified', 'missing', 'mismatch']),
+  preview_svg: nullable(text),
+});
+
+export const CompositionLibrary = record({
+  schema_version: Schema.Literal(1),
+  kind: Schema.Literal('CompositionLibrary'),
+  directory: text,
+  entries: Schema.Array(CompositionLibraryEntry),
 });

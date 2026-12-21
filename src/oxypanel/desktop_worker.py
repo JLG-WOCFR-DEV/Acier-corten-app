@@ -692,6 +692,31 @@ def dispatch(request):
             rhythm_step=request.get("rhythm_step", 1),
             preserved_zones=request.get("preserved_zones"),
         )
+    if operation == "save_composition_library_entry":
+        from . import composition_library
+
+        return composition_library.save_entry(
+            _required_text(request, "path"),
+            _required_value(request, "panel"),
+            title=_required_text(request, "title"),
+            parameters=_required_value(request, "parameters"),
+            provenance=_required_value(request, "provenance"),
+            library_dir=request.get("library_dir"),
+        )
+    if operation == "list_composition_library":
+        from . import composition_library
+
+        return composition_library.list_entries(library_dir=request.get("library_dir"))
+    if operation == "create_project_from_composition":
+        from . import composition_library
+
+        return composition_library.create_independent_project(
+            _required_text(request, "entry_id"),
+            _required_text(request, "destination"),
+            title=request.get("title"),
+            thickness_mm=request.get("thickness_mm"),
+            library_dir=request.get("library_dir"),
+        )
     if operation in ("propose_correction", "preview_correction", "propose_junction_variants", "apply_correction", "undo", "redo"):
         from . import corrections
 

@@ -103,6 +103,16 @@ def capture_corpus(base):
              source_parameters=comp['variants'][0]['parameters'],
              partner_parameters=comp['variants'][1]['parameters'],
              keep_band='bottom', split_y_ratio=0.5)
+        lib_dir = str(base / 'comp-lib')
+        saved_entry = call('save_composition_library_entry', path=root, panel=1, title='Bambou corpus',
+                           parameters=comp['variants'][0]['parameters'],
+                           provenance={'source': 'corpus-test', 'rights': 'reusable_library',
+                                       'provider': 'oxypanel.composition', 'duration_ms': 12.5,
+                                       'known_cost_eur': None, 'attempts': 9},
+                           library_dir=lib_dir)
+        call('list_composition_library', library_dir=lib_dir)
+        call('create_project_from_composition', entry_id=saved_entry['id'],
+             destination=str(base / 'copied-from-library'), library_dir=lib_dir)
     from PIL import Image, ImageDraw
     retouch_png = base / 'ai-retouch.png'
     canvas = Image.new('RGB', (400, 600), 'black')

@@ -48,6 +48,11 @@ test('B4 CompositionVariantsPanel renders safely without mutating the project on
     assert.equal(calls.length, 0);
     assert.match(html, /Comparer des compositions \(bambou\)/);
     assert.match(html, /raccord reconstruit/);
+    assert.match(html, /Ramures/);
+    assert.match(html, /Feuillage/);
+    assert.match(html, /Vagues/);
+    assert.match(html, /Treillis/);
+    assert.match(html, /Bibliothèque locale de compositions retenues/);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

@@ -31,7 +31,15 @@ import {
   text,
   numerical,
 } from './primitives.ts';
-import { AiRetouchArchiveCheck, Bridge, PanelReport, PatternParameters, RemoveHole, Thicken } from './geometry.ts';
+import {
+  AiRetouchArchiveCheck,
+  Bridge,
+  CompositionParameters,
+  PanelReport,
+  PatternParameters,
+  RemoveHole,
+  Thicken,
+} from './geometry.ts';
 import { HistoryRecord, qualification, Run, VariantView, yieldStatus } from './mechanics.ts';
 import { ImportOrigin, SourceImportSnapshot, SourceMetadata } from './sourceImport.ts';
 import { ImportFraming } from './framing.ts';
@@ -58,6 +66,7 @@ export const RecipeStep = Schema.Union([
   record({ ...stepFields, type: Schema.Literal('thicken'), panel, parameters: Thicken }),
   record({ ...stepFields, type: Schema.Literal('remove_hole'), panel, parameters: RemoveHole }),
   record({ ...stepFields, type: Schema.Literal('pattern'), panel, parameters: PatternParameters }),
+  record({ ...stepFields, type: Schema.Literal('composition'), panel, parameters: CompositionParameters }),
 ]);
 export const Recipe = Schema.Union([
   record({ id: text, status: Schema.Literals(['missing', 'future', 'unreadable']), reason: text }),

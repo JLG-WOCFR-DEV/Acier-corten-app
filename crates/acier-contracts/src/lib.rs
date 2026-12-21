@@ -16,8 +16,9 @@ use serde_json::Value;
 
 use crate::{
     geometry::{
-        AiRetouchHandoff, CompositionVariantDerivation, CompositionVariants, CorrectionPreview, CorrectionProposal,
-        Finding, GeometryStatus, JunctionVariants, PrivacySightlines, Roundtrip, SvgCheck,
+        AiRetouchHandoff, CompositionLibrary, CompositionLibraryEntry, CompositionVariantDerivation,
+        CompositionVariants, CorrectionPreview, CorrectionProposal, Finding, GeometryStatus, JunctionVariants,
+        PrivacySightlines, Roundtrip, SvgCheck,
     },
     mechanics::{MechanicalSolutionsComparison, StabilityStatus, View3D},
     primitives::{check_nonempty, check_panel, check_sha256, ExtraFields},
@@ -282,6 +283,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "configure",
     "create_generated_svg_draft",
     "create_motif_draft",
+    "create_project_from_composition",
     "create_variant_study",
     "declare_workshop_sent",
     "derive_composition_variant",
@@ -315,6 +317,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "inspect_workshop_package",
     "inspect_workshop_preparation",
     "launch_variant_study",
+    "list_composition_library",
     "list_drafts",
     "load_dossier_inputs",
     "load_workshop_profile",
@@ -354,6 +357,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "resume_variant_study",
     "resume_workshop_export",
     "revoke_review",
+    "save_composition_library_entry",
     "save_dossier_choices",
     "save_dossier_inputs",
     "save_settings_draft",
@@ -385,6 +389,8 @@ pub enum DecodedResponse {
     CorrectionPreview(Box<CorrectionPreview>),
     CompositionVariants(Box<CompositionVariants>),
     CompositionVariantDerivation(Box<CompositionVariantDerivation>),
+    CompositionLibraryEntry(Box<CompositionLibraryEntry>),
+    CompositionLibrary(Box<CompositionLibrary>),
     AiRetouchHandoff(Box<AiRetouchHandoff>),
     JunctionVariants(Box<JunctionVariants>),
     PrivacySightlines(Box<PrivacySightlines>),
@@ -414,6 +420,8 @@ impl DecodedResponse {
             Self::CorrectionPreview(v) => serde_json::to_value(v),
             Self::CompositionVariants(v) => serde_json::to_value(v),
             Self::CompositionVariantDerivation(v) => serde_json::to_value(v),
+            Self::CompositionLibraryEntry(v) => serde_json::to_value(v),
+            Self::CompositionLibrary(v) => serde_json::to_value(v),
             Self::AiRetouchHandoff(v) => serde_json::to_value(v),
             Self::JunctionVariants(v) => serde_json::to_value(v),
             Self::PrivacySightlines(v) => serde_json::to_value(v),
@@ -468,6 +476,7 @@ pub fn decode_response(operation: &str, value: Value) -> Result<DecodedResponse,
         | "configure"
         | "create_generated_svg_draft"
         | "create_motif_draft"
+        | "create_project_from_composition"
         | "create_variant_study"
         | "declare_workshop_sent"
         | "record_supplier_response"
@@ -544,6 +553,12 @@ pub fn decode_response(operation: &str, value: Value) -> Result<DecodedResponse,
             parse_and_validate(operation, value)?,
         ))),
         "derive_composition_variant" => Ok(DecodedResponse::CompositionVariantDerivation(Box::new(
+            parse_and_validate(operation, value)?,
+        ))),
+        "save_composition_library_entry" => Ok(DecodedResponse::CompositionLibraryEntry(Box::new(
+            parse_and_validate(operation, value)?,
+        ))),
+        "list_composition_library" => Ok(DecodedResponse::CompositionLibrary(Box::new(
             parse_and_validate(operation, value)?,
         ))),
         "prepare_ai_retouch_handoff" => Ok(DecodedResponse::AiRetouchHandoff(Box::new(

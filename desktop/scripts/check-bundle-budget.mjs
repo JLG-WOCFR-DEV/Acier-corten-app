@@ -54,8 +54,9 @@ import { fileURLToPath } from 'node:url';
 // 21 December, roadmap B3: CompositionParameters & CompositionVariants Effect contracts bring main to 541.7 KiB (budget 539 → 542), and the lazy CompositionVariantsPanel chunk (7.39 kB) brings total JS to 2 149.2 KiB (budget 2 140 → 2 150).
 // 21 December, roadmap B4: derive_composition_variant, CompositionConsequences & CompositionSeamSummary Effect contracts bring main to 543.0 KiB (budget 542 → 544), and the lazy CompositionVariantsPanel actions/consequences UI (12.48 kB) brings total JS to 2 155.5 KiB (budget 2 150 → 2 158).
 // 21 December, roadmap B5: prepare_ai_retouch_handoff, AiRetouchHandoff, AiRetouchArchiveCheck Effect contracts and targeted AI retouch recovery codes bring main to 545.2 KiB (budget 544 → 546), and the lazy AiRetouchPanel handoff/archive UI (10.57 kB) brings total JS to 2 162.7 KiB (budget 2 158 → 2 165).
+// 21 December, roadmap B6: 5-family composition layouts and CompositionLibrary/Provenance Effect contracts bring main to 546.6 KiB (budget 546 → 548), and the lazy CompositionVariantsPanel 5-family + local library UI (14.69 kB) brings total JS to 2 166.3 KiB (budget 2 165 → 2 168).
 const budgets = [
-  ['main', 546],
+  ['main', 548],
   ['three', 615],
   ['metalRendering', 23],
   ['vendor', 500],
@@ -104,7 +105,7 @@ const defaultBudget = 120;
 // 16 December, roadmap 2.2 & 2.3: the recorded privacy status and Oxymax's reply (the SupplierResponse form in the
 // dossier chunk, its Effect contracts and two worker operations) bring the measured total to 2 119.5 KiB; budget
 // 2 115 → 2 125. Per-chunk limits stay unchanged.
-const totalBudget = 2165;
+const totalBudget = 2168;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];
