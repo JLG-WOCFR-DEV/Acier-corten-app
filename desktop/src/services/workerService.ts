@@ -3,6 +3,13 @@ import type { WorkerData, WorkerTransport } from '../workerSession.ts';
 import { decodeWorkerResponse, decodeWorkerPayload, WorkerProgress, WorkerErrorEnvelope } from './workerContracts.ts';
 import { TRANSIENT_READS } from './transientReads.ts';
 import {
+  attachWorkerTrace,
+  beginWorkerTrace,
+  isWorkerTraceEnabled,
+  scheduleFirstUsefulFrame,
+  type WorkerTraceHandle,
+} from './workerTrace.ts';
+import {
   WorkerBusinessError,
   WorkerContractError,
   WorkerTransportError,
@@ -79,20 +86,35 @@ export function workerLayer(
   return Layer.succeed(WorkerService, {
     request: (input, intent) =>
       Effect.gen(function* () {
+        const tracing = isWorkerTraceEnabled();
+        const tReq0 = tracing ? performance.now() : 0;
         const payload = yield* decodeWorkerPayload(input);
         const operation = payload.operation;
+        const slot = TRANSIENT_READS.has(operation) ? 'preview' : 'action';
+        const trace: WorkerTraceHandle | null = tracing ? beginWorkerTrace(operation, slot) : null;
+        if (trace) {
+          trace.markDecodeRequest(performance.now() - tReq0);
+          attachWorkerTrace(payload, trace);
+        }
         const request = Effect.tryPromise({
           try: (signal) => {
-            if (intent?.cancelled)
+            if (intent?.cancelled) {
+              trace?.markDroppedBeforeStart('cancelled');
               throw new WorkerBusinessError({
                 operation,
                 code: 'cancelled',
                 message: 'Opération annulée avant démarrage.',
               });
+            }
             if (intent) intent.started = true;
             return driver.request(payload, owner, signal);
           },
-          catch: (cause) => failure(cause, operation),
+          catch: (cause) => {
+            const err = failure(cause, operation);
+            const isCancel = err.code === 'cancelled' || Boolean(intent?.cancelled);
+            trace?.markSettled(isCancel ? 'cancelled' : 'error', { errorCode: err.code });
+            return err;
+          },
         });
         // Only this transient, non-persisting read is eligible. No mutation,
         // export, proposal creation or paid request is retried automatically.
@@ -125,7 +147,15 @@ export function workerLayer(
               }),
             )
           : request;
-        return yield* decodeWorkerResponse(response, operation);
+        trace?.markWorkerReceived();
+        const tRes0 = trace ? performance.now() : 0;
+        const decoded = yield* decodeWorkerResponse(response, operation);
+        if (trace) {
+          trace.markDecodeResponse(performance.now() - tRes0);
+          trace.markSettled('ok', { ignoredResult: Boolean(intent?.cancelled) });
+          scheduleFirstUsefulFrame(trace);
+        }
+        return decoded;
       }),
     cancel: (captured) =>
       Effect.tryPromise({ try: captured ?? (() => driver.cancel(owner)), catch: (cause) => failure(cause, 'cancel') }),

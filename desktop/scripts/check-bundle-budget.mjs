@@ -55,8 +55,9 @@ import { fileURLToPath } from 'node:url';
 // 21 December, roadmap B4: derive_composition_variant, CompositionConsequences & CompositionSeamSummary Effect contracts bring main to 543.0 KiB (budget 542 → 544), and the lazy CompositionVariantsPanel actions/consequences UI (12.48 kB) brings total JS to 2 155.5 KiB (budget 2 150 → 2 158).
 // 21 December, roadmap B5: prepare_ai_retouch_handoff, AiRetouchHandoff, AiRetouchArchiveCheck Effect contracts and targeted AI retouch recovery codes bring main to 545.2 KiB (budget 544 → 546), and the lazy AiRetouchPanel handoff/archive UI (10.57 kB) brings total JS to 2 162.7 KiB (budget 2 158 → 2 165).
 // 21 December, roadmap B6: 5-family composition layouts and CompositionLibrary/Provenance Effect contracts bring main to 546.6 KiB (budget 546 → 548), and the lazy CompositionVariantsPanel 5-family + local library UI (14.69 kB) brings total JS to 2 166.3 KiB (budget 2 165 → 2 168).
+// 21 December, roadmap C1: opt-in workerTrace instrumentation across workerScheduler & workerService adds 1.6 KiB to main (548.3 KiB, budget 548 → 550; total JS 2 167.9 KiB stays under 2 168).
 const budgets = [
-  ['main', 548],
+  ['main', 550],
   ['three', 615],
   ['metalRendering', 23],
   ['vendor', 500],

@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+import time
 import traceback
 from . import projects
 from .doctor import diagnose
@@ -10,7 +11,9 @@ from .model import InputError
 
 
 def emit(event, data):
-    print(json.dumps({"event": event, "data": data}, ensure_ascii=False, allow_nan=False), flush=True)
+    encoded = json.dumps({"event": event, "data": data}, ensure_ascii=False, allow_nan=False)
+    print(encoded, flush=True)
+    return len(encoded.encode("utf-8"))
 
 
 def _required_value(request, key):
@@ -856,12 +859,25 @@ MAX_REQUEST_BYTES = 2 * 1024 * 1024
 
 def main():
     request = {}
-    if os.environ.get("ACIER_CORTEN_PRELOAD") == "1":
+    preloaded = os.environ.get("ACIER_CORTEN_PRELOAD") == "1"
+    if preloaded:
         preload()
+    from . import worker_trace
+
+    tracing = worker_trace.is_enabled()
+    t0 = time.perf_counter() if tracing else 0.0
+    read_ms = decode_ms = execute_ms = serialize_ms = 0.0
+    payload_bytes = response_bytes = 0
+    identifier = None
     try:
+        t_read = time.perf_counter() if tracing else 0.0
         line = sys.stdin.readline(MAX_REQUEST_BYTES + 1)
-        if len(line.encode("utf-8")) > MAX_REQUEST_BYTES:
+        payload_bytes = len(line.encode("utf-8"))
+        if tracing:
+            read_ms = (time.perf_counter() - t_read) * 1000.0
+        if payload_bytes > MAX_REQUEST_BYTES:
             raise InputError("Requête trop volumineuse (2 Mio maximum).", code="schema")
+        t_dec = time.perf_counter() if tracing else 0.0
         request = json.loads(line)
         if not isinstance(request, dict):
             raise InputError("Requête JSON objet requise", code="schema")
@@ -871,17 +887,94 @@ def main():
         native_input = request
         request, identifier = unwrap(native_input)
         expected = native_input.get("expected_context") if identifier is not None else None
+        if tracing:
+            decode_ms = (time.perf_counter() - t_dec) * 1000.0
+        t_exec = time.perf_counter() if tracing else 0.0
         result = run(request, identifier, expected, dispatch, progress=lambda data: emit("progress", data))
-        emit("result", result)
+        if tracing:
+            execute_ms = (time.perf_counter() - t_exec) * 1000.0
+        t_ser = time.perf_counter() if tracing else 0.0
+        response_bytes = emit("result", result)
+        if tracing:
+            serialize_ms = (time.perf_counter() - t_ser) * 1000.0
+            worker_trace.record(
+                action_id=identifier,
+                operation=_operation(request),
+                outcome="ok",
+                phases_ms={
+                    "read_ms": read_ms,
+                    "decode_ms": decode_ms,
+                    "execute_ms": execute_ms,
+                    "serialize_ms": serialize_ms,
+                    "total_ms": (time.perf_counter() - t0) * 1000.0,
+                },
+                payload_bytes=payload_bytes,
+                response_bytes=response_bytes,
+                preloaded=preloaded,
+            )
         return 0
     except KeyboardInterrupt:
         print("Worker error: Opération annulée", file=sys.stderr, flush=True)
-        emit("error", {"message": "Opération annulée", "code": "cancelled", "operation": _operation(request)})
+        response_bytes = emit("error", {"message": "Opération annulée", "code": "cancelled", "operation": _operation(request)})
+        if tracing:
+            worker_trace.record(
+                action_id=identifier,
+                operation=_operation(request),
+                outcome="cancelled",
+                error_code="cancelled",
+                phases_ms={
+                    "read_ms": read_ms,
+                    "decode_ms": decode_ms,
+                    "execute_ms": (time.perf_counter() - t0) * 1000.0 - read_ms - decode_ms,
+                    "serialize_ms": serialize_ms,
+                    "total_ms": (time.perf_counter() - t0) * 1000.0,
+                },
+                payload_bytes=payload_bytes,
+                response_bytes=response_bytes,
+                preloaded=preloaded,
+            )
         return 130
     except (ValueError, OSError) as exc:
-        return _report_error(exc, request)
+        code = getattr(exc, "code", None)
+        rc = _report_error(exc, request)
+        if tracing:
+            worker_trace.record(
+                action_id=identifier,
+                operation=_operation(request),
+                outcome="error",
+                error_code=code or "input",
+                phases_ms={
+                    "read_ms": read_ms,
+                    "decode_ms": decode_ms,
+                    "execute_ms": execute_ms,
+                    "serialize_ms": serialize_ms,
+                    "total_ms": (time.perf_counter() - t0) * 1000.0,
+                },
+                payload_bytes=payload_bytes,
+                response_bytes=response_bytes,
+                preloaded=preloaded,
+            )
+        return rc
     except Exception as exc:
-        return _report_error(exc, request, internal=True)
+        rc = _report_error(exc, request, internal=True)
+        if tracing:
+            worker_trace.record(
+                action_id=identifier,
+                operation=_operation(request),
+                outcome="error",
+                error_code="internal",
+                phases_ms={
+                    "read_ms": read_ms,
+                    "decode_ms": decode_ms,
+                    "execute_ms": execute_ms,
+                    "serialize_ms": serialize_ms,
+                    "total_ms": (time.perf_counter() - t0) * 1000.0,
+                },
+                payload_bytes=payload_bytes,
+                response_bytes=response_bytes,
+                preloaded=preloaded,
+            )
+        return rc
 
 
 if __name__ == "__main__":
