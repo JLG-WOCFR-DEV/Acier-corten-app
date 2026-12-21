@@ -129,3 +129,22 @@ PYTHONPATH=src .venv/bin/python -m pytest -q tests/{test_finding_repair,test_ai_
 (cd desktop && node --test --test-concurrency=1 tests/{findingRepairButton,findingRepairSummary,protectedZones,useProjectActions}.test.mjs)
 cargo test --locked --offline --manifest-path desktop/src-tauri/Cargo.toml -p acier-contracts --test corpus
 ```
+
+## A2 à A5 · Clôture du lot A (21 décembre 2026)
+
+| Point | État | Niveau de vérification | Preuve |
+|---|---|---|---|
+| A1 · `repair_finding` + zones protégées | Fait (`ab89804`) | Testé (moteur réel + UI) · pas revu en fenêtre | [a1-rejouer-zones.py](a1-rejouer-zones.py) |
+| A2 · Règle unique `check_preserved` (tous outils, `apply`, `undo`/`redo`, `apply_recipe`) | Fait (`a465c31`) | Testé (Python + Rust + 699 UI) · pas revu en fenêtre | [test_protected_zones_a2.py](../../../tests/test_protected_zones_a2.py) |
+| A3 · D11 arbitrage du brief contradictoire | Fait (`84adca1`) | Testé (Python + 701 UI) · pas revu en fenêtre | [test_brief_arbitration_a3.py](../../../tests/test_brief_arbitration_a3.py) |
+| A4 · Cinq irritants UI / clavier / import | Fait (`3ae8837`) | Testé (704 UI) · pas revu en fenêtre | [a4Irritants.test.mjs](../../../desktop/tests/a4Irritants.test.mjs) |
+| A5 · Mesures reproductibles et restauration après 5 recherches | Fait (21 décembre) | Testé (double solveur synthétique, pas de solveur réel) | [a5-baseline.json](a5-baseline.json), [test_backup_restore_after_searches_a5.py](../../../tests/test_backup_restore_after_searches_a5.py) |
+| D3, D22, D25 | Corrigés (17 décembre) | Testé / préfixe installé · fenêtre non vue sur écran réel | [recette 16–17 déc.](../recette-demo-2026-12-16/README.md) |
+
+Rejouer la mesure reproductible A5 :
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/benchmark_a5_baseline.py --out docs/verification/roadmap-2026-12-20/a5-baseline.json
+```
+
+**Réconciliation avec le registre historique.** [ETAT_REGISTRE.md](../../product/ETAT_REGISTRE.md) est généré automatiquement depuis `ROADMAP_IA_EFFORT_2026-10-10.tasks.json` (registre historique d’octobre, jalons M0–M3) et ne doit pas être modifié à la main. Les lots A à H sont suivis dans [ROADMAP_CLAUSTRAS_2026-12-20.md](../../product/ROADMAP_CLAUSTRAS_2026-12-20.md). Toute vérification en fenêtre native, sur écran réel ou sur pièce physique non exécutée reste explicitement ouverte.

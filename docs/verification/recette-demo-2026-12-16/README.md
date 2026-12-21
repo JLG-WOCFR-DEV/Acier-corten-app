@@ -85,12 +85,12 @@ Sortie sway de 1920 × 1080 à l'échelle 2 : la fenêtre mesure 960 × 540 poin
 | D24 | La comparaison de projets écrivait « 1,83987 kg · 48,8288 % » et un écart de « 0,0534715 kg » | Corrigé : « 1,84 kg · 48,8 % », écart « 0,0535 kg · 1,42 points » ; revu ([29](29-comparaison-arrondie-200pc.jpg)) |
 | D25 | Le lanceur de la forme installée ne pose pas `GDK_BACKEND` ni `WEBKIT_DISABLE_DMABUF_RENDERER=1`, que `scripts/start-desktop.sh` pose ; un lancement direct du binaire a déjà échoué sur cette machine | Corrigé le 17 décembre : sous Linux, le lanceur installé pose les mêmes valeurs par défaut (`x11` et `1`) quand la session ne les fixe pas, et garde celles de la session sinon. Vérifié par un test qui exécute le lanceur, et dans un préfixe installé par `scripts/install-pilot.sh` (trace du lanceur). La fenêtre elle-même reste à voir sur l'écran réel |
 | D26 | Fenêtre étroite : l'avis d'une analyse refusée était rangé dans le volet fermé ; seule la barre d'état disait « Action interrompue » ([capture](d19-analyse-apres-placement-conflit.jpg)) | Corrigé avec D18 ; couvert par les tests, plus reproductible à l'écran depuis D19 |
-| — | Import sans dossier Documents : « Action non confirmée », la cause n'étant lisible que dans Détails | Listé |
-| — | À 200 %, l'en-tête passe sur deux lignes quand un message d'état s'affiche | Listé |
-| — | La comparaison écrit « constats -1 » avec un trait d'union | Listé |
-| — | Les zones protégées tracées pour le raccord ne suivent pas quand on passe à la recherche de renforts : il faut les retracer | Corrigé le 17 décembre : le raccord, la retouche IA et la recherche de renforts partagent les zones du projet et du panneau ouverts ; elles restent en changeant d'outil ou de révision, et repartent à zéro sur un autre projet ou panneau. Couvert par les tests ; pas revu à l'écran |
-| — | La ligne d'état du vis-à-vis touche les boutons de préréglage | Listé |
-| — | Alt+3 ne change pas d'onglet quand une liste déroulante a le focus | Listé |
+| — | Import sans dossier Documents : « Action non confirmée », la cause n'étant lisible que dans Détails | Corrigé le 21 décembre (A4, `3ae8837`) : cause affichée directement avec bouton « Choisir un dossier » et reprise de l'import sans ressaisie ; testé, pas revu en fenêtre |
+| — | À 200 %, l'en-tête passe sur deux lignes quand un message d'état s'affiche | Corrigé le 21 décembre (A4, `3ae8837`) : motif déplacé dans une ligne de message indépendante sous l'en-tête ; testé, pas revu en fenêtre |
+| — | La comparaison écrit « constats -1 » avec un trait d'union | Corrigé le 21 décembre (A4, `3ae8837`) : « 1 constat de moins » ; testé, pas revu en fenêtre |
+| — | Les zones protégées tracées pour le raccord ne suivent pas quand on passe à la recherche de renforts : il faut les retracer | Corrigé le 17 décembre (`f0eb4b6`) puis étendu à tous les outils, `apply`, `undo`/`redo` et recette le 21 décembre (A1 `ab89804`, A2 `a465c31`) ; couvert par les tests, pas revu à l'écran |
+| — | La ligne d'état du vis-à-vis touche les boutons de préréglage | Corrigé le 21 décembre (A4, `3ae8837`) : espacement vertical dédié dans `.privacy-sightlines` ; pas revu en fenêtre |
+| — | Alt+3 ne change pas d'onglet quand une liste déroulante a le focus | Corrigé le 21 décembre (A4, `3ae8837`) : `Alt+1..4` fonctionne sur `<select>` fermé et reste bloqué sur dialogue ou liste ouverte ; testé, pas revu en fenêtre |
 
 Effets attendus, pas des défauts : reporter les règles passe le profil au schéma 6, qui ajoute le constat « Disponibilité de tôle à confirmer » et rend le projet modifié. Le dialogue d'enregistrement s'ouvre dans le dossier de travail de l'application.
 

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "revision": "3ae88378e09a4118415a4e9395cea547e8a39aa7",
+  "platform": "Linux-7.3.6-17-omarchy-x86_64-with-glibc2.44",
+  "python": "3.14.10",
+  "import_analyze_repair": {
+    "scenario": "synthetic_200x200_neck",
+    "import_ms": 19.5,
+    "analyze_ms": 95.3,
+    "repair_ms": 195.5,
+    "total_ms": 310.3,
+    "finding_code": "CUTOUT_NECK",
+    "lifted": true,
+    "chosen": "Pont 10 mm (100, 98) → (100, 102)"
+  },
+  "five_searches_backup_restore": {
+    "scenario": "synthetic_200x300_tongue_solver_double",
+    "solver_real": false,
+    "searches": 5,
+    "search_total_ms": 228.3,
+    "backup_restore_ms": 37.2,
+    "project_bytes_before": 281295,
+    "archive_bytes": 80247,
+    "project_bytes_after": 307740,
+    "backup_files": 40,
+    "revision_preserved": true,
+    "proposals_preserved": true
+  }
+}
