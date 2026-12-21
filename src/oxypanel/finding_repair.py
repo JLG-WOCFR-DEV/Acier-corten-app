@@ -140,7 +140,7 @@ def repair(geometry, settings, analyze, code, *, position_mm=None, preserved=Non
 def repair_project(root, panel, code, *, position_mm=None, preserved_zones=None):
     """Write one proposal (not applied) that repairs one finding of an analysed panel."""
     from . import corrections, projects
-    from .cutting_workflow import analyze_project_geometry, load_project_brief
+    from .cutting_workflow import prepare_project_analysis
 
     if not isinstance(code, str) or not code:
         raise InputError("Code de constat requis.")
@@ -154,12 +154,13 @@ def repair_project(root, panel, code, *, position_mm=None, preserved_zones=None)
             position_mm = rs._position(position_mm, settings)
         geometry = wkt.loads((folder / f"panel-{panel:02d}.wkt").read_text())
         coords, preserved = corrections._preserved_rects(preserved_zones, settings)
-        brief = load_project_brief(root)
+        prepared = prepare_project_analysis(root, settings, project=project)
+        brief = prepared.brief
         corrections.check_zone_conflicts(geometry, preserved, brief["spec"].get("protected_zones") if brief else None)
         found = repair(
             geometry,
             settings,
-            lambda g: analyze_project_geometry(root, g, settings),
+            prepared.analyze,
             code,
             position_mm=position_mm,
             preserved=preserved,

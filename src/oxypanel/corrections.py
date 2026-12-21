@@ -11,7 +11,7 @@ from .model import InputError
 from .mechanical_case import number, read_json, write_json, file_digest, strict
 from .model import Settings
 from .svg import write_svg
-from .cutting_workflow import analyze_project_geometry, load_project_brief
+from .cutting_workflow import load_project_brief, prepare_project_analysis
 
 
 def position(value,settings):
@@ -288,7 +288,8 @@ def preview(root, panel, operation, parameters, preserved_zones=None):
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         svg = write_svg(Path(tmp)/'preview.svg', changed, settings.panel_width_mm, settings.panel_height_mm)
-    before, after = analyze_project_geometry(_root,geometry,settings), analyze_project_geometry(_root,changed,settings)
+    prepared = prepare_project_analysis(_root, settings, project=project)
+    before, after = prepared.analyze(geometry), prepared.analyze(changed)
     extra = _junction_extra(operation, parameters, settings, before, after, geometry, changed)
     return {'schema_version':1,'purpose':'transient_preview_not_a_revision','base_revision':revision['id'],
             'change_metrics':change_metrics(geometry,changed),
@@ -378,7 +379,8 @@ def suggest_bridge(root, panel, *, center=None, width_mm=None, expected_revision
 def _propose(root,panel,operation,parameters,*,extra=None,preserved_zones=None):
     root, settings, revision, project, changed, difference, geometry, zones = _geometry_change(
         root, panel, operation, parameters, preserved_zones)
-    before, after = analyze_project_geometry(root,geometry,settings), analyze_project_geometry(root,changed,settings)
+    prepared = prepare_project_analysis(root, settings, project=project)
+    before, after = prepared.analyze(geometry), prepared.analyze(changed)
     extra_fields = extra
     extra = _junction_extra(operation, parameters, settings, before, after, geometry, changed)
     from .review_journal import _safe
@@ -422,7 +424,7 @@ def propose_junction_variants(
         if len(set(radii)) != len(radii):
             raise InputError('Les rayons de congé à comparer doivent être distincts.')
         geometry = wkt.loads((folder / f'panel-{panel:02d}.wkt').read_text())
-        original = analyze_project_geometry(root, geometry, settings)
+        original = prepare_project_analysis(root, settings, project=project).analyze(geometry)
         variants = []
         for radius in radii:
             params = {

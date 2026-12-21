@@ -1,5 +1,6 @@
 """Local preflight for generated SVGs, using the same parser and geometry checks as projects."""
 from dataclasses import asdict
+import copy
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
 import math
@@ -11,8 +12,8 @@ from shapely.geometry import box
 from shapely.ops import unary_union
 
 from . import drafts, projects, verdict
-from .geometry import analysis_rules, analyze, finding
-from .mechanical_case import file_digest, read_json, write_json
+from .geometry import analysis_cache_stats, analysis_rules, analyze, finding
+from .mechanical_case import Material, digest, file_digest, read_json, strict, write_json
 from .model import InputError, Settings
 from .svg import read_svg, write_svg
 
@@ -185,46 +186,151 @@ def brief_findings(geometry, settings, brief):
     return findings
 
 
+class PreparedProjectAnalysis:
+    """Roadmap C2: immutable project inputs prepared once under a locked revision.
+
+    Reuses the 16-entry geometry analysis cache with a strict project-scoped key so no
+    response is ever borrowed from another project, while counting hits, misses and
+    distinct keys for this session.
+    """
+
+    def __init__(self, root, settings, *, project, brief, rules, context_key):
+        self.root = Path(root).resolve()
+        self.settings = settings
+        self.project = project
+        self.brief = brief
+        self.rules = rules
+        self.context_key = context_key
+        self._hits = 0
+        self._misses = 0
+        self._distinct_keys = set()
+
+    def stats(self):
+        return {
+            "hits": self._hits,
+            "misses": self._misses,
+            "distinct_keys": len(self._distinct_keys),
+            "context_key": self.context_key,
+            "global_cache": analysis_cache_stats(),
+        }
+
+    def analyze(self, geometry, *, force_recalculate=False):
+        before = analysis_cache_stats()
+        result = analyze(
+            geometry,
+            self.settings,
+            copy.deepcopy(self.rules),
+            scope=self.context_key,
+            force_recalculate=force_recalculate,
+        )
+        if not force_recalculate:
+            after = analysis_cache_stats()
+            if after["hits"] > before["hits"]:
+                self._hits += 1
+            elif after["misses"] > before["misses"]:
+                self._misses += 1
+            self._distinct_keys.add((self.context_key, geometry.wkb))
+        if self.brief:
+            if result["rules"].get("brief_profile_changed"):
+                result["findings"].append(
+                    finding(
+                        "BRIEF_SETTINGS_CHANGED",
+                        "warning",
+                        "Le profil atelier a changé depuis le brief. Revoir la référence et les règles de découpe.",
+                    )
+                )
+            result["findings"].extend(brief_findings(geometry, self.settings, self.brief))
+            if any(f["severity"] == "error" for f in result["findings"]):
+                result["geometry_status"] = "rejected"
+            elif result["findings"]:
+                result["geometry_status"] = "review_required"
+            verdict.attach(result, (self.settings.panel_width_mm, self.settings.panel_height_mm))
+        return result
+
+
+def prepare_project_analysis(root, settings=None, *, project=None, brief=None):
+    """Load project, brief, workshop profile, material and site once and build immutable rules."""
+    from . import workshop_profile
+
+    root_path = Path(root).resolve()
+    if project is None and (root_path / "project.json").exists():
+        root_path, project = projects.load(root_path)
+    if settings is None:
+        if project is None:
+            raise InputError("Réglages requis hors d’un projet.")
+        settings = strict(Settings, project["settings"])
+    if brief is None:
+        brief = load_project_brief(root_path)
+
+    profile = workshop_profile.load(root_path)["profile"]
+    material = strict(Material, project["mechanical"]["material"]) if project is not None else None
+    site = project.get("site") if project is not None else None
+
+    rules = analysis_rules(
+        settings,
+        workshop=profile,
+        brief=brief["spec"] if brief else None,
+        material=material,
+        site=site,
+    )
+    source_sha = (project.get("source") or {}).get("sha256") if project is not None else None
+    if brief and "image_mask" in brief and project is not None:
+        placement = brief["image_mask"].get("placement")
+        scale = placement.get("scale_mm_per_px") if isinstance(placement, dict) else None
+        if (
+            source_sha == brief.get("source_sha256")
+            and isinstance(scale, list)
+            and len(scale) == 2
+            and all(type(v) in (int, float) and math.isfinite(v) and v > 0 for v in scale)
+            and settings.width_mm == brief["spec"]["width_mm"]
+            and settings.panel_height_mm == brief["spec"]["height_mm"]
+        ):
+            rules["source_mm_per_pixel"] = max(scale)
+    if profile.get("stock") and project is not None:
+        rules["stock_geometry"] = workshop_profile.stock_bindings(project)
+    if brief and brief.get("workshop_sha256") and brief["workshop_sha256"] not in (
+        workshop_profile.digest(profile),
+        workshop_profile.brief_signature(profile),
+    ):
+        rules["brief_profile_changed"] = True
+
+    # Project-scoped context key covers every input affecting analysis, ensuring zero cross-project sharing.
+    context_key = digest(
+        {
+            "root": str(root_path),
+            "active_revision": project.get("active_revision") if project is not None else None,
+            "source_sha256": source_sha,
+            "settings": asdict(settings),
+            "site": site,
+            "profile_sha256": workshop_profile.digest(profile),
+            "material": material.to_dict() if material is not None else None,
+            "stock_reference": (brief["spec"].get("stock_reference") if brief else None),
+            "stock_geometry": rules.get("stock_geometry"),
+            "raster": project.get("raster") if project is not None else None,
+            "source_mm_per_pixel": rules.get("source_mm_per_pixel"),
+            "brief": brief,
+        }
+    )
+    return PreparedProjectAnalysis(
+        root_path,
+        settings,
+        project=project,
+        brief=brief,
+        rules=rules,
+        context_key=context_key,
+    )
+
+
 def project_rules(root, settings):
     """Thresholds from the workshop profile measurements, else the brief, else settings,
     with the project material and site that the stiffness indicators use and cite."""
-    from . import workshop_profile
-    brief=load_project_brief(root)
-    profile = workshop_profile.load(root)['profile']
-    rules = analysis_rules(settings, workshop=profile,
-                          brief=brief['spec'] if brief else None, material=projects.project_material(root),
-                          site=projects.project_site(root))
-    if brief and "image_mask" in brief:
-        project = projects.load(root)[1]
-        placement = brief["image_mask"].get("placement")
-        scale = placement.get("scale_mm_per_px") if isinstance(placement, dict) else None
-        if (project["source"]["sha256"] == brief.get("source_sha256")
-                and isinstance(scale, list) and len(scale) == 2
-                and all(type(v) in (int, float) and math.isfinite(v) and v > 0 for v in scale)
-                and settings.width_mm == brief["spec"]["width_mm"]
-                and settings.panel_height_mm == brief["spec"]["height_mm"]):
-            rules["source_mm_per_pixel"] = max(scale)
-    if profile.get("stock"):
-        rules["stock_geometry"] = workshop_profile.stock_bindings(projects.load(root)[1])
-    if brief and brief.get('workshop_sha256') and brief['workshop_sha256'] not in (workshop_profile.digest(profile), workshop_profile.brief_signature(profile)):
-        rules['brief_profile_changed'] = True
-    return rules
+    return prepare_project_analysis(root, settings).rules
 
 
-def analyze_project_geometry(root, geometry, settings):
+def analyze_project_geometry(root, geometry, settings, *, prepared=None, force_recalculate=False):
     """Use the same brief requirements in transient previews and applied revisions."""
-    result=analyze(geometry,settings,project_rules(root,settings))
-    brief=load_project_brief(root)
-    if brief:
-        if result["rules"].get("brief_profile_changed"):
-            result["findings"].append(finding("BRIEF_SETTINGS_CHANGED","warning","Le profil atelier a changé depuis le brief. Revoir la référence et les règles de découpe."))
-        result['findings'].extend(brief_findings(geometry,settings,brief))
-        if any(f['severity']=='error' for f in result['findings']):
-            result['geometry_status']='rejected'
-        elif result['findings']:
-            result['geometry_status']='review_required'
-        verdict.attach(result, (settings.panel_width_mm, settings.panel_height_mm))
-    return result
+    ctx = prepared if prepared is not None else prepare_project_analysis(root, settings)
+    return ctx.analyze(geometry, force_recalculate=force_recalculate)
 
 
 def apply_project_brief(root, folder, project):

@@ -641,8 +641,9 @@ def propose_ai_retouch(
             enforce_nominal_metal=enforce_nominal_metal,
         )
 
-        before = cutting_workflow.analyze_project_geometry(root, original_geometry, settings)
-        after = cutting_workflow.analyze_project_geometry(root, composited, settings)
+        prepared = cutting_workflow.prepare_project_analysis(root, settings, project=project, brief=brief)
+        before = prepared.analyze(original_geometry)
+        after = prepared.analyze(composited)
         summary = corrections._junction_summary(
             before,
             after,

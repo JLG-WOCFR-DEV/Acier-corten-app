@@ -1125,7 +1125,7 @@ def search_project(
 ):
     """Search reinforcements for one analysed panel and write one proposal (not applied)."""
     from . import corrections, projects
-    from .cutting_workflow import analyze_project_geometry, load_project_brief
+    from .cutting_workflow import prepare_project_analysis
     from .review_journal import _safe
 
     if solver not in ("calculix", "aster"):
@@ -1153,7 +1153,8 @@ def search_project(
         settings = strict(Settings, built["settings"])
         geometry = wkt.loads(Path(built["source"]).read_text())
         coords, preserved = corrections._preserved_rects(preserved_zones, settings)
-        brief = load_project_brief(root)
+        prepared = prepare_project_analysis(root, settings)
+        brief = prepared.brief
         corrections.check_zone_conflicts(geometry, preserved, brief["spec"].get("protected_zones") if brief else None)
         identifier = "reinforcement-search-" + uuid.uuid4().hex[:12]
         work = _safe(root, "calculations/" + identifier)
@@ -1180,7 +1181,7 @@ def search_project(
             geometry,
             settings,
             factory(case, work, solver),
-            analyze=lambda g: analyze_project_geometry(root, g, settings),
+            analyze=prepared.analyze,
             target_mm=target,
             max_rounds=max_rounds,
             candidates_per_round=candidates_per_round,

@@ -835,14 +835,43 @@ def _long_bridges(parts, openings, bridge, rule, valid=False):
 CACHE_SIZE = 16
 _analyses = OrderedDict()
 _analyses_lock = threading.Lock()
+_cache_hits = 0
+_cache_misses = 0
+_cache_seen_keys = set()
 
 
-def fingerprint(geometry, settings, rules, material=None):
-    """Empreinte d'une analyse : WKB de la géométrie, réglages, seuils (matière et site compris) et matière."""
+def analysis_cache_stats():
+    """Return process-wide hit/miss/distinct-key counters for the 16-entry geometry analysis cache."""
+    with _analyses_lock:
+        return {
+            "capacity": CACHE_SIZE,
+            "entries": len(_analyses),
+            "hits": _cache_hits,
+            "misses": _cache_misses,
+            "distinct_keys": len(_cache_seen_keys),
+        }
+
+
+def reset_analysis_cache():
+    """Clear cached analyses and reset hit/miss/distinct-key counters (tests and diagnostics)."""
+    global _cache_hits, _cache_misses
+    with _analyses_lock:
+        _analyses.clear()
+        _cache_hits = 0
+        _cache_misses = 0
+        _cache_seen_keys.clear()
+
+
+def fingerprint(geometry, settings, rules, material=None, *, scope=None):
+    """Empreinte d'une analyse : WKB de la géométrie, réglages, seuils (matière et site compris), matière et portée."""
     digest = hashlib.sha256(shapely.to_wkb(geometry, byte_order=1, include_srid=False))
     material = material.to_dict() if hasattr(material, "to_dict") else material
-    digest.update(json.dumps({"settings": asdict(settings), "rules": rules, "material": material},
-                             sort_keys=True).encode())
+    digest.update(
+        json.dumps(
+            {"settings": asdict(settings), "rules": rules, "material": material, **({"scope": scope} if scope is not None else {})},
+            sort_keys=True,
+        ).encode()
+    )
     return digest.hexdigest()
 
 
@@ -850,31 +879,38 @@ def metal_signature(geometry):
     return hashlib.sha256(shapely.normalize(geometry).wkb).hexdigest()
 
 
-def analyze(geometry, settings, rules=None, material=None):
+def analyze(geometry, settings, rules=None, material=None, *, scope=None, force_recalculate=False):
     """Constats et métriques d'un panneau. La matière vient de `material`, sinon des seuils
     (`rules["material"]`), sinon des défauts provisoires des indicateurs de tenue.
 
     Une analyse déjà faite dans ce processus avec la même empreinte est rendue sans
     recalcul ; chaque appel reçoit sa propre copie, que l'appelant peut compléter."""
+    global _cache_hits, _cache_misses
     rules = rules or analysis_rules(settings)
     if "stock_geometry" in rules:
         signature = metal_signature(geometry)
         bindings = rules["stock_geometry"]
         rules = {**rules, "stock_options": [{**r, "availability": "quote"} if r["availability"] == "confirmed" and signature not in bindings.get(r["reference"], []) else r
                                              for r in rules.get("stock_options", [])]}
-    key = fingerprint(geometry, settings, rules, material)
-    with _analyses_lock:
-        cached = _analyses.get(key)
-        if cached is not None:
-            _analyses.move_to_end(key)
+    key = fingerprint(geometry, settings, rules, material, scope=scope)
+    cached = None
+    if not force_recalculate:
+        with _analyses_lock:
+            cached = _analyses.get(key)
+            if cached is not None:
+                _analyses.move_to_end(key)
+                _cache_hits += 1
     if cached is not None:
         return copy.deepcopy(cached)
     result = _analyze(geometry, settings, rules, material)
-    # A copy: the result holds the caller's rules, and callers add their own findings.
-    with _analyses_lock:
-        _analyses[key] = copy.deepcopy(result)
-        while len(_analyses) > CACHE_SIZE:
-            _analyses.popitem(last=False)
+    if not force_recalculate:
+        # A copy: the result holds the caller's rules, and callers add their own findings.
+        with _analyses_lock:
+            _cache_misses += 1
+            _cache_seen_keys.add(key)
+            _analyses[key] = copy.deepcopy(result)
+            while len(_analyses) > CACHE_SIZE:
+                _analyses.popitem(last=False)
     return result
 
 

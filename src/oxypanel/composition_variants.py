@@ -26,7 +26,7 @@ from .composition_recipe import (
     validate_composition,
 )
 from .corrections import _preserved_rects, check_preserved, check_zone_conflicts
-from .cutting_workflow import analyze_project_geometry, load_project_brief
+from .cutting_workflow import prepare_project_analysis
 from .geometry import polygons
 from .mechanical_case import digest, file_digest, strict
 from .model import InputError, Settings
@@ -117,8 +117,8 @@ def _closed_contours(geometry):
     return len(polys) + sum(len(p.interiors) for p in polys)
 
 
-def _card_metrics(root, geometry, settings, svg_text):
-    analysis = analyze_project_geometry(root, geometry, settings)
+def _card_metrics(prepared, geometry, settings, svg_text):
+    analysis = prepared.analyze(geometry)
     metrics = analysis["metrics"]
     findings = analysis["findings"]
     width = float(settings.panel_width_mm)
@@ -228,7 +228,8 @@ def propose_composition_variants(
     settings = strict(Settings, project["settings"])
     original_geom = wkt.loads((folder / f"panel-{panel:02d}.wkt").read_text())
 
-    brief = load_project_brief(root)
+    prepared = prepare_project_analysis(root, settings, project=project)
+    brief = prepared.brief
     brief_sha = file_digest(root / "cutting-brief.json") if brief is not None else None
     brief_reserved = (brief["spec"].get("protected_zones") or []) if brief else []
     combined_locked = list(locked_zones or []) or list(brief_reserved)
@@ -240,7 +241,7 @@ def propose_composition_variants(
     gen_version = 2 if opening_mode == "clear" else 1
 
     # Witness card (fixed original panel).
-    original_card = _card_metrics(root, original_geom, settings, _render_svg(original_geom, settings))
+    original_card = _card_metrics(prepared, original_geom, settings, _render_svg(original_geom, settings))
     width, height = float(settings.panel_width_mm), float(settings.panel_height_mm)
     default_border = border_mm if border_mm is not None else max(float(settings.ligament_alert_mm), min(45.0, min(width, height) * 0.06))
     ratios = binding_heights_ratio if binding_heights_ratio is not None else [0.34, 0.66]
@@ -361,7 +362,7 @@ def propose_composition_variants(
             )
             continue
 
-        card = _card_metrics(root, cand_geom, settings, _render_svg(cand_geom, settings))
+        card = _card_metrics(prepared, cand_geom, settings, _render_svg(cand_geom, settings))
         band_deltas = [
             round(card["band_metal_ratios"][i] - original_card["band_metal_ratios"][i], 4) for i in range(3)
         ]
@@ -491,14 +492,15 @@ def derive_composition_variant(
     width, height = float(settings.panel_width_mm), float(settings.panel_height_mm)
     original_geom = wkt.loads((folder / f"panel-{panel:02d}.wkt").read_text())
 
-    brief = load_project_brief(root)
+    prepared = prepare_project_analysis(root, settings, project=project)
+    brief = prepared.brief
     brief_sha = file_digest(root / "cutting-brief.json") if brief is not None else None
     zones, preserved_geom = _preserved_rects(preserved_zones, settings)
 
     source_spec = validate_composition(source_parameters, settings)
     source_geom, source_report = generate_composition(settings, source_spec)
-    original_card = _card_metrics(root, original_geom, settings, _render_svg(original_geom, settings))
-    source_card = _card_metrics(root, source_geom, settings, _render_svg(source_geom, settings))
+    original_card = _card_metrics(prepared, original_geom, settings, _render_svg(original_geom, settings))
+    source_card = _card_metrics(prepared, source_geom, settings, _render_svg(source_geom, settings))
 
     partner_geom = None
     partner_card = None
@@ -568,7 +570,7 @@ def derive_composition_variant(
             raise InputError("Partie à conserver invalide (« bottom » ou « top » requis).")
         partner_spec = validate_composition(partner_parameters, settings)
         partner_geom, _ = generate_composition(settings, partner_spec)
-        partner_card = _card_metrics(root, partner_geom, settings, _render_svg(partner_geom, settings))
+        partner_card = _card_metrics(prepared, partner_geom, settings, _render_svg(partner_geom, settings))
 
         if keep_band == "bottom":
             bottom_part_spec = _flat_part(source_spec, "bottom")
@@ -616,7 +618,7 @@ def derive_composition_variant(
         original_geom, width, height, derived_spec["border_mm"], derived_report["bindings_y_mm"], derived_spec["binding_width_mm"]
     )
     silhouette_dist = translation_aligned_silhouette_distance(original_motif, derived_motif)
-    card = _card_metrics(root, derived_geom, settings, _render_svg(derived_geom, settings))
+    card = _card_metrics(prepared, derived_geom, settings, _render_svg(derived_geom, settings))
     band_deltas = [
         round(card["band_metal_ratios"][i] - original_card["band_metal_ratios"][i], 4) for i in range(3)
     ]
