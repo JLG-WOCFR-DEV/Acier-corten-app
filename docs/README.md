@@ -1,6 +1,6 @@
 # Documentation
 
-La [feuille de route proposée le 20 décembre](product/ROADMAP_CLAUSTRAS_2026-12-20.md) couvre la création de claustras, le graphisme, les performances, le refactoring et la validation atelier. Voir le [banc de départ](verification/roadmap-2026-12-20/README.md) et la [décision proposée sur Rattle](product/ROADMAP_CLAUSTRAS_2026-12-20.md#rattle).
+**21 décembre 2026** · [Claustras Corten · De l’esquisse au dossier atelier](product/ROADMAP_CLAUSTRAS_2026-12-20.md) · [B3 · Comparer les bambous](product/ROADMAP_CLAUSTRAS_2026-12-20.md#b3) · [F5 · Placement sur tôle et essai camlib](product/ROADMAP_CLAUSTRAS_2026-12-20.md#camlib) · [Banc et cas de référence](verification/roadmap-2026-12-20/README.md) · [Rattle](product/ROADMAP_CLAUSTRAS_2026-12-20.md#rattle)
 
 La [roadmap motifs et Oxymax](product/ROADMAP_MOTIFS_OXYMAX_2026-12-14.md#suite-proposée) conserve le détail des livraisons des 16 et 17 décembre.
 

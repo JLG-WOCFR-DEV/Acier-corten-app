@@ -148,3 +148,46 @@ PYTHONPATH=src .venv/bin/python scripts/benchmark_a5_baseline.py --out docs/veri
 ```
 
 **Réconciliation avec le registre historique.** [ETAT_REGISTRE.md](../../product/ETAT_REGISTRE.md) est généré automatiquement depuis `ROADMAP_IA_EFFORT_2026-10-10.tasks.json` (registre historique d’octobre, jalons M0–M3) et ne doit pas être modifié à la main. Les lots A à H sont suivis dans [ROADMAP_CLAUSTRAS_2026-12-20.md](../../product/ROADMAP_CLAUSTRAS_2026-12-20.md). Toute vérification en fenêtre native, sur écran réel ou sur pièce physique non exécutée reste explicitement ouverte.
+
+<a id="b3-f5"></a>
+## Deux cas de départ pour B3 et F5 · 21 décembre 2026
+
+Mesures locales sur `e959f1c`, avec le moteur Python du dépôt. Les deux exemples utilisent des données synthétiques. Aucun essai de camlib, de machine ou de stock fournisseur. Rejouer depuis la racine du dépôt.
+
+```bash
+PYTHONPATH=src .venv/bin/python - <<'PY'
+from shapely.geometry import box
+from oxypanel.composition_recipe import generate_bamboo_composition
+from oxypanel.model import Settings
+from oxypanel.quotation import _allocation
+
+# Même entrée que le premier test de test_composition_recipe_b2.py.
+panel, report = generate_bamboo_composition(
+    Settings(panel_width_mm=900, panel_height_mm=1800, thickness_mm=3),
+    dict(family="bamboo", generator_version=1, seed=42, layout="offcenter_grove",
+         cane_count=4, dense_band="bottom", opening_zone=[480, 200, 320, 420],
+         locked_zones=[[45, 1600, 120, 120]],
+         source_links={"brief_sha256": "a" * 64, "deterministic": True}),
+)
+window = box(480, 200, 800, 620)
+metal = panel.intersection(window).area
+print(report["normalized_sha256"], round(metal, 2), round(100 * metal / window.area, 2))
+
+# Le coupon est représenté par un deuxième rectangle, sans changer l'application.
+parts = [dict(panel=i, width_mm=w, height_mm=h, quantity=1)
+         for i, (w, h) in enumerate([(900, 1800), (200, 300)], 1)]
+stock = dict(width_mm=1250, height_mm=2500)
+print(_allocation(parts, [stock])["by_format"])
+
+# Témoin construit à la main. Enveloppes nominales, sans hypothèse de coupe.
+sheet = box(0, 0, stock["width_mm"], stock["height_mm"])
+a, b = box(50, 50, 950, 1850), box(1000, 50, 1200, 350)
+assert sheet.contains(a) and sheet.contains(b) and a.disjoint(b)
+print(a.distance(b), min(sheet.boundary.distance(p) for p in (a, b)),
+      round(100 * (1 - (a.area + b.area) / sheet.area), 2))
+PY
+```
+
+**B3 · La fenêtre laisse passer des cannes et des attaches.** La recette v1 de graine 42 donne l’empreinte `bce28c6155c06699a4d4880495659743381e55d057de1164f90b1e58eca856e5`. Sur les 134 400 mm² de la fenêtre, 23 308,88 mm² restent en métal (17,34 %). [Le générateur](../../../src/oxypanel/composition_recipe.py) écarte les feuilles qui touchent la fenêtre. [Le test de rejeu](../../../tests/test_composition_recipe_b2.py) contrôle la réserve pleine et la densité relative, sans exiger une fenêtre vide. Garder cette référence pour lire les projets v1. Voir [le contrat prévu pour B3](../../product/ROADMAP_CLAUSTRAS_2026-12-20.md#b3).
+
+**F5 · Deux types de pièces sont comptés séparément.** [La grille du devis](../../../src/oxypanel/quotation.py) retourne deux tôles et 73,12 % de surface hors rectangles. Le témoin place les deux rectangles sur une tôle avec 50 mm entre eux et au minimum 50 mm au bord, soit 46,24 % hors rectangles. Ces distances résultent des coordonnées choisies. Elles ne prescrivent aucune marge atelier. Le témoin donne un cas de test pour un placement mixte. Il ne chiffre ni les chutes réutilisables, ni une économie réelle, ni un gain attribuable à camlib. Voir [le protocole F5](../../product/ROADMAP_CLAUSTRAS_2026-12-20.md#camlib).
