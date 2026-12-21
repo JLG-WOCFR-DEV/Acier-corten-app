@@ -183,3 +183,58 @@ test('briefContradictions flags a 30 % ± 5 pts metal target against the 50 % pr
   assert.equal(strictIssues.length, 1);
   assert.equal(strictIssues[0].ruleStatus, 'confirmed');
 });
+
+test('A3 (D11): arbitration records author, reason, before/after, rule and reopens on scope change', async () => {
+  const {
+    arbitrationMatches,
+    briefContradictions,
+    buildArbitration,
+    compatibleOpenAreaBand,
+  } = await import('../src/cuttingPrompt.ts');
+  const spec = initialCuttingSpec();
+  const [conflict] = briefContradictions(spec, 30, 5);
+  assert.equal(conflict.recommendedTargetPercent, 55);
+
+  const adjusted = buildArbitration({
+    choice: 'adjust_target',
+    author: 'Jérôme',
+    reason: 'Rester sous 50 % d’ajour.',
+    contradiction: conflict,
+    spec,
+    target: 30,
+    tolerance: 5,
+    now: new Date('2026-12-21T12:00:00Z'),
+  });
+  assert.equal(adjusted.before.target_percent, 30);
+  assert.equal(adjusted.after.target_percent, 55);
+  assert.equal(adjusted.unit, '%');
+  assert.equal(arbitrationMatches(adjusted, spec, 55, 5), true);
+  // Changing target, tolerance, format or profile rule reopens arbitration.
+  assert.equal(arbitrationMatches(adjusted, spec, 54, 5), false);
+  assert.equal(arbitrationMatches(adjusted, spec, 55, 6), false);
+  assert.equal(arbitrationMatches(adjusted, { ...spec, width_mm: spec.width_mm + 10 }, 55, 5), false);
+  const confirmedProfile = {
+    name: 'Oxymax',
+    rules: { open_area: { status: 'confirmed', measurement: { unit: '%', value: 50 } } },
+  };
+  assert.equal(arbitrationMatches(adjusted, spec, 55, 5, confirmedProfile), false);
+
+  const study = buildArbitration({
+    choice: 'explore_study',
+    author: 'Jérôme',
+    reason: 'Étude lumineuse du bambou.',
+    contradiction: conflict,
+    spec,
+    target: 30,
+    tolerance: 5,
+    now: new Date('2026-12-21T12:00:00Z'),
+  });
+  assert.equal(study.choice, 'explore_study');
+  assert.equal(study.after.target_percent, 30);
+  assert.equal(arbitrationMatches(study, spec, 30, 5), true);
+
+  // Partial overlap (50 ± 5 -> metal 45..55, open 45..55 vs max 50 %): compatible metal band is 50..55 %.
+  const band = compatibleOpenAreaBand(spec, 50, 5);
+  assert.deepEqual(band, { minMetalPercent: 50, maxMetalPercent: 55, maxOpenPercent: 50, ruleStatus: 'provisional' });
+  assert.equal(compatibleOpenAreaBand(spec, 60, 5), null);
+});

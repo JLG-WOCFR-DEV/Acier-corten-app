@@ -116,10 +116,31 @@ def _drawing_fidelity(snapshot, brief):
     }
 
 
-def _usage_fit(snapshot, privacy_measurement=None):
+def _usage_fit(snapshot, privacy_measurement=None, brief=None):
     panels = snapshot.get("panels") or []
     dirty = bool(snapshot["project"].get("dirty"))
     evidence = []
+
+    arbitration = (brief or {}).get("arbitration") if isinstance(brief, dict) else None
+    study_derogation = isinstance(arbitration, dict) and arbitration.get("choice") == "explore_study"
+    if isinstance(arbitration, dict):
+        rule_ref = arbitration.get("rule_reference") or {}
+        before_t = (arbitration.get("before") or {}).get("target_percent")
+        after_t = (arbitration.get("after") or {}).get("target_percent")
+        tol = (arbitration.get("after") or {}).get("tolerance_points")
+        status_label = "confirmé" if rule_ref.get("status") == "confirmed" else "provisoire"
+        if study_derogation:
+            evidence.append(
+                f"Arbitrage brief (Étude · dérogation recherchée) par {arbitration.get('author')} "
+                f"le {arbitration.get('decided_utc')} : {after_t:g} % ± {tol:g} pts face au repère "
+                f"{rule_ref.get('max_open_percent'):g} % ({status_label}) — {arbitration.get('reason')}"
+            )
+        elif arbitration.get("choice") == "adjust_target":
+            evidence.append(
+                f"Arbitrage brief (cible ajustée) par {arbitration.get('author')} "
+                f"le {arbitration.get('decided_utc')} : {before_t:g} % → {after_t:g} % ± {tol:g} pts "
+                f"(règle {rule_ref.get('max_open_percent'):g} %, {status_label}) — {arbitration.get('reason')}"
+            )
 
     if not panels or dirty:
         return {
@@ -179,20 +200,26 @@ def _usage_fit(snapshot, privacy_measurement=None):
                     f"{scene['observer_eye_mm'] / 1000:.2f} m ; cible à {scene['target_distance_mm'] / 1000:.1f} m, "
                     f"de {scene['target_bottom_mm'] / 1000:.2f} à {scene['target_top_mm'] / 1000:.2f} m"
                 )
-            status = "review" if brief_conflicts else "ready"
+            needs_review = bool(brief_conflicts) or study_derogation
+            status = "review" if needs_review else "ready"
+            if brief_conflicts:
+                summary = "Vis-à-vis mesuré mais un écart de brief reste à arbitrer."
+                missing = "Arbitrer l'écart entre le brief et les réglages actifs."
+            elif study_derogation:
+                summary = "Étude : vis-à-vis mesuré avec une dérogation d’ajour demandée dans le brief."
+                missing = "Dérogation d’ajour en mode Étude : confirmer l’écart avec l’atelier."
+            else:
+                summary = "Occultation et lignes de vue géométriques mesurées sur la révision active."
+                missing = None
             return {
                 "id": "usage_fit",
                 "question": "Remplit-il son usage ?",
                 "status": status,
                 "status_label": STATUS_LABELS[status],
-                "summary": (
-                    "Vis-à-vis mesuré mais un écart de brief reste à arbitrer."
-                    if brief_conflicts
-                    else "Occultation et lignes de vue géométriques mesurées sur la révision active."
-                ),
-                "missing_proof": "Arbitrer l'écart entre le brief et les réglages actifs." if brief_conflicts else None,
+                "summary": summary,
+                "missing_proof": missing,
                 "evidence": evidence,
-                "next_action": "cutting" if brief_conflicts else None,
+                "next_action": "cutting" if needs_review else None,
             }
 
     if stale is not None:
@@ -561,7 +588,7 @@ def build_decision_sheet(snapshot, *, root=None, privacy_measurement=None):
 
     questions = [
         _drawing_fidelity(snapshot, brief),
-        _usage_fit(snapshot, privacy_measurement=privacy_measurement),
+        _usage_fit(snapshot, privacy_measurement=privacy_measurement, brief=brief),
         _cutting_readiness(snapshot, combined),
         _installed_behavior(snapshot, combined),
         _supplier_acceptance(snapshot),

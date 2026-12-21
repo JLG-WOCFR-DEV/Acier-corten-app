@@ -27,6 +27,7 @@ import {
   aiRetouchProviders,
   Bridge,
   BridgeGroup,
+  BriefArbitration,
   LocalDesignArchive,
   CuttingSpec,
   PatternParameters,
@@ -266,6 +267,7 @@ export const RequestContracts = {
   }),
   create_generated_svg_draft: request('create_generated_svg_draft', {
     generation: optional(LocalDesignArchive),
+    arbitration: optional(BriefArbitration),
     svg: SvgText,
     spec: CuttingSpec,
     prompt: text,
@@ -327,6 +329,7 @@ export const RequestContracts = {
         target: positive,
         tolerance: positive,
         workshop: optional(WorkshopProfile),
+        arbitration: optional(BriefArbitration),
       }),
     ),
   }),

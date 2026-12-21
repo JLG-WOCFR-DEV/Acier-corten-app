@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import type { StepProps, GenerationTrial } from './steps';
 import {
+  buildArbitration,
   checkHeading,
+  type BriefArbitration,
   type BriefContradiction,
   type CuttingCheck,
   type CuttingSpec,
   type imageMaskBrief,
 } from '../cuttingPrompt';
+import type { WorkshopProfile } from '../workshopForm';
 import { ActionIcon } from '../ActionIcon';
 import { downloadImage } from '../services/browserFiles';
 import { maskImageSize, templatePng } from './maskImages';
@@ -26,6 +29,16 @@ type Props = StepProps & {
   setTolerance: (n: number) => void;
   mask: ReturnType<typeof imageMaskBrief>;
   contradictions?: BriefContradiction[];
+  compatibleBand?: {
+    minMetalPercent: number;
+    maxMetalPercent: number;
+    maxOpenPercent: number;
+    ruleStatus: 'provisional' | 'confirmed';
+  } | null;
+  profile?: WorkshopProfile | null;
+  activeArbitration?: BriefArbitration;
+  arbitrationStale?: boolean;
+  onArbitrate?: (decision: BriefArbitration | undefined) => void;
   spec: CuttingSpec;
   canImport: boolean;
   importMask: () => Promise<void>;
@@ -53,6 +66,11 @@ export default function PromptStep({
   setTolerance,
   mask,
   contradictions = [],
+  compatibleBand = null,
+  profile = null,
+  activeArbitration,
+  arbitrationStale = false,
+  onArbitrate,
   spec,
   canImport,
   importMask,
@@ -67,6 +85,9 @@ export default function PromptStep({
   choose,
 }: Props) {
   const [exportError, setExportError] = useState('');
+  const [arbAuthor, setArbAuthor] = useState(activeArbitration?.author ?? '');
+  const [arbReason, setArbReason] = useState(activeArbitration?.reason ?? '');
+  const [arbError, setArbError] = useState('');
   const layout = mask.layout;
   const imageSize = layout ? maskImageSize(spec, layout.minimum) : null;
   async function exportTemplate() {
@@ -100,6 +121,14 @@ export default function PromptStep({
       )}
       <fieldset disabled={locked}>
         <legend>Occultation pour l’image ou les variantes locales</legend>
+        <p className="helper">
+          Métal de face ({Number.isFinite(target) ? target : '—'} % ± {Number.isFinite(tolerance) ? tolerance : '—'}{' '}
+          pts) et ajour (
+          {Number.isFinite(target) && Number.isFinite(tolerance)
+            ? `${Math.max(0, 100 - target - tolerance)}–${Math.min(100, 100 - target + tolerance)} %`
+            : '—'}
+          ) sont complémentaires sur le panneau ; la part masquée d’une cible dépend de la scène.
+        </p>
         <label>
           Occultation cible (%){' '}
           <input type="number" min="1" max="99" value={target} onChange={(e) => setTarget(e.target.valueAsNumber)} />
@@ -116,10 +145,153 @@ export default function PromptStep({
           />
         </label>
       </fieldset>
+      {compatibleBand && (
+        <div className="proportion-notice" role="status">
+          <strong>Plage partiellement au-delà du repère d’ajour</strong>
+          <p>
+            Plage compatible avec le repère ({compatibleBand.maxOpenPercent} % d’ajour max,{' '}
+            {compatibleBand.ruleStatus === 'confirmed' ? 'confirmé' : 'provisoire'}) : {compatibleBand.minMetalPercent}–
+            {compatibleBand.maxMetalPercent} % de métal. Chaque variante sera contrôlée individuellement.
+          </p>
+        </div>
+      )}
+      {arbitrationStale && (
+        <div className="proportion-notice" role="status">
+          <strong>Arbitrage précédent rouvert</strong>
+          <p>
+            La cible, la tolérance, la règle d’ajour, le profil atelier ou le format a changé : confirmez de nouveau
+            votre décision si un conflit subsiste.
+          </p>
+        </div>
+      )}
+      {activeArbitration && (
+        <div className="proportion-notice" role="status">
+          <strong>
+            {activeArbitration.choice === 'explore_study'
+              ? 'Arbitrage enregistré · Étude (dérogation d’ajour recherchée)'
+              : 'Arbitrage enregistré · Cible ajustée'}
+          </strong>
+          <p>
+            Par {activeArbitration.author} ({activeArbitration.decided_utc.slice(0, 10)}) ·{' '}
+            {activeArbitration.before.target_percent} % → {activeArbitration.after.target_percent} % ±{' '}
+            {activeArbitration.after.tolerance_points} pts (règle {activeArbitration.rule_reference.max_open_percent}{' '}
+            {activeArbitration.unit},{' '}
+            {activeArbitration.rule_reference.status === 'confirmed' ? 'confirmée' : 'provisoire'}). Motif :{' '}
+            {activeArbitration.reason}
+          </p>
+          {activeArbitration.choice === 'explore_study' && (
+            <p className="helper">
+              Les blocages de fabrication et la revue atelier restent actifs ; la demande d’avis indiquera cette
+              dérogation.
+            </p>
+          )}
+          {onArbitrate && (
+            <button type="button" disabled={locked} onClick={() => onArbitrate(undefined)}>
+              Modifier l’arbitrage
+            </button>
+          )}
+        </div>
+      )}
       {contradictions.map((item) => (
         <div key={item.code} className="proportion-notice" role="status">
           <strong>{item.title}</strong>
           <p>{item.detail}</p>
+          {onArbitrate && !activeArbitration && (
+            <div className="cutting-arbitration">
+              <label>
+                Auteur du brief{' '}
+                <input
+                  type="text"
+                  maxLength={120}
+                  placeholder="Nom de l’auteur"
+                  value={arbAuthor}
+                  disabled={locked}
+                  onChange={(e) => {
+                    setArbAuthor(e.target.value);
+                    setArbError('');
+                  }}
+                />
+              </label>
+              <label>
+                Motif de l’arbitrage{' '}
+                <input
+                  type="text"
+                  maxLength={1000}
+                  placeholder="Ex. conserver l’intention d’ajour pour étude"
+                  value={arbReason}
+                  disabled={locked}
+                  onChange={(e) => {
+                    setArbReason(e.target.value);
+                    setArbError('');
+                  }}
+                />
+              </label>
+              {arbError && <p role="alert">{arbError}</p>}
+              <div className="form-pair">
+                <button
+                  type="button"
+                  disabled={locked}
+                  onClick={() => {
+                    try {
+                      const decision = buildArbitration({
+                        choice: 'adjust_target',
+                        author: arbAuthor,
+                        reason:
+                          arbReason.trim() ||
+                          `Cible ajustée à ${item.recommendedTargetPercent} % ± ${tolerance} pts pour respecter ${item.maxOpenPercent} % d’ajour max.`,
+                        contradiction: item,
+                        spec,
+                        target,
+                        tolerance,
+                        profile,
+                      });
+                      setTarget(item.recommendedTargetPercent);
+                      onArbitrate(decision);
+                      setArbError('');
+                    } catch (e) {
+                      setArbError(e instanceof Error ? e.message : String(e));
+                    }
+                  }}
+                >
+                  Ajuster la cible ({item.recommendedTargetPercent} % ± {tolerance} pts)
+                </button>
+                <button
+                  type="button"
+                  disabled={locked}
+                  onClick={() => {
+                    try {
+                      const decision = buildArbitration({
+                        choice: 'explore_study',
+                        author: arbAuthor,
+                        reason: arbReason,
+                        contradiction: item,
+                        spec,
+                        target,
+                        tolerance,
+                        profile,
+                      });
+                      onArbitrate(decision);
+                      setArbError('');
+                    } catch (e) {
+                      setArbError(e instanceof Error ? e.message : String(e));
+                    }
+                  }}
+                >
+                  Explorer malgré l’écart (Étude)
+                </button>
+                <button
+                  type="button"
+                  disabled={locked}
+                  onClick={() => {
+                    setArbError('');
+                    setStep(1);
+                  }}
+                >
+                  Revenir au brief
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       ))}
       <details className="cutting-prompt-code">

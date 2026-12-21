@@ -10,12 +10,15 @@ import { ActionIcon, IconButton } from './ActionIcon';
 import { useEffect, useRef, useState } from 'react';
 import {
   applyWorkshopProfileToSpec,
+  arbitrationMatches,
   briefContradictions,
   buildCuttingPrompt,
   checkedInputKey,
+  compatibleOpenAreaBand,
   cuttingSpecIssue,
   initialCuttingSpec,
   imageMaskBrief,
+  type BriefArbitration,
   type CuttingCheck,
   type CuttingSpec,
   type LocalDesign,
@@ -60,6 +63,7 @@ export default function CuttingPromptWorkflow({
     description?: string,
     workshop?: WorkshopProfile,
     generation?: import('./cuttingPrompt').LocalDesign,
+    arbitration?: BriefArbitration,
   ) => Promise<boolean>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
@@ -81,6 +85,7 @@ export default function CuttingPromptWorkflow({
   const [mode, setMode] = useState<'parametric' | 'svg'>('parametric');
   const [target, setTarget] = useState(30),
     [tolerance, setTolerance] = useState(5);
+  const [arbitration, setArbitration] = useState<BriefArbitration | undefined>(undefined);
   const [chosen, setChosen] = useState<LocalDesign>();
   const [generation, setGeneration] = useState<GenerationTrial | null>(null);
   const locked = busy || pending;
@@ -99,6 +104,9 @@ export default function CuttingPromptWorkflow({
           setBrief(saved.brief);
           setSvg(saved.svg);
           setChosen(saved.generation);
+          if (typeof saved.target === 'number') setTarget(saved.target);
+          if (typeof saved.tolerance === 'number') setTolerance(saved.tolerance);
+          setArbitration(saved.arbitration);
           setStep(saved.svg.trim() ? 3 : 1);
           setResult(null);
           setNotice('Brouillon local restauré. Relancez le contrôle du SVG.');
@@ -119,6 +127,11 @@ export default function CuttingPromptWorkflow({
   const issue = cuttingSpecIssue(spec) || (!brief.trim() ? 'Décrivez le motif souhaité.' : '');
   const prompt = issue ? '' : buildCuttingPrompt(brief, spec, profile);
   const mask = imageMaskBrief(brief, spec, target, tolerance, profile);
+  const contradictions = briefContradictions(spec, target, tolerance, profile);
+  const compatibleBand = compatibleOpenAreaBand(spec, target, tolerance, profile);
+  const activeArbitration =
+    arbitration && arbitrationMatches(arbitration, spec, target, tolerance, profile) ? arbitration : undefined;
+  const arbitrationStale = Boolean(arbitration && !activeArbitration);
   const trialKey = JSON.stringify([prompt, spec, target, tolerance, profile, mode]);
   const trial = generation?.key === trialKey ? generation : null;
   const origin = chosen?.candidates[chosen.selected];
@@ -169,6 +182,7 @@ export default function CuttingPromptWorkflow({
         target,
         tolerance,
         ...(profile ? { workshop: profile } : {}),
+        ...(activeArbitration ? { arbitration: activeArbitration } : {}),
       };
       const created = file ? await onImportMask(options, await clipboardPngPath(file)) : await onImportMask(options);
       if (created) {
@@ -208,7 +222,15 @@ export default function CuttingPromptWorkflow({
   }
   function saveDraft() {
     try {
-      saveCuttingDraft(preferencesStorage, { spec, brief, svg, generation: archive });
+      saveCuttingDraft(preferencesStorage, {
+        spec,
+        brief,
+        svg,
+        generation: archive,
+        target,
+        tolerance,
+        arbitration: activeArbitration,
+      });
       setNotice('Brouillon enregistré.');
     } catch {
       setNotice('Enregistrement local impossible. Copiez vos saisies pour les conserver.');
@@ -221,6 +243,7 @@ export default function CuttingPromptWorkflow({
       setBrief(exampleBrief);
       setSvg('');
       setChosen(undefined);
+      setArbitration(undefined);
       setStep(1);
       setProfile(null);
       setResult(null);
@@ -238,6 +261,7 @@ export default function CuttingPromptWorkflow({
         setBrief(response.description || 'Décrivez la prochaine modification de ce motif.');
         setSvg(response.svg);
         setChosen(response.generation as LocalDesign | undefined);
+        setArbitration(response.arbitration as BriefArbitration | undefined);
         setStep(3);
         setProfile(null);
         setResult(null);
@@ -316,7 +340,8 @@ export default function CuttingPromptWorkflow({
   async function create(repair: boolean) {
     setPending(true);
     try {
-      if (await onCreate(svg, spec, designPrompt, repair, brief, profile ?? undefined, archive)) onClose();
+      if (await onCreate(svg, spec, designPrompt, repair, brief, profile ?? undefined, archive, activeArbitration))
+        onClose();
     } finally {
       setPending(false);
     }
@@ -404,7 +429,12 @@ export default function CuttingPromptWorkflow({
           setTarget={setTarget}
           setTolerance={setTolerance}
           mask={mask}
-          contradictions={briefContradictions(spec, target, tolerance, profile)}
+          contradictions={contradictions}
+          compatibleBand={compatibleBand}
+          profile={profile}
+          activeArbitration={activeArbitration}
+          arbitrationStale={arbitrationStale}
+          onArbitrate={setArbitration}
           spec={spec}
           canImport={!!onImportMask}
           importMask={importMask}

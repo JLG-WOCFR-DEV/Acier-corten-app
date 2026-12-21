@@ -110,6 +110,7 @@ def dispatch(request):
             description=request.get("description", ""),
             generation=request.get("generation"),
             workshop=request.get("workshop"),
+            arbitration=request.get("arbitration"),
         )
     if operation == "resume_cutting_workflow":
         from .cutting_workflow import resume_workflow

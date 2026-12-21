@@ -1,9 +1,17 @@
 import { Schema } from 'effect';
-import { LocalDesignArchive } from './services/contracts/geometry.ts';
-import type { LocalDesign, CuttingSpec } from './cuttingPrompt';
+import { BriefArbitration as BriefArbitrationSchema, LocalDesignArchive } from './services/contracts/geometry.ts';
+import type { BriefArbitration, LocalDesign, CuttingSpec } from './cuttingPrompt';
 
 export const cuttingDraftKey = 'acier-corten.cutting-draft.v1';
-export type CuttingDraft = { spec: CuttingSpec; brief: string; svg: string; generation?: LocalDesign };
+export type CuttingDraft = {
+  spec: CuttingSpec;
+  brief: string;
+  svg: string;
+  generation?: LocalDesign;
+  target?: number;
+  tolerance?: number;
+  arbitration?: BriefArbitration;
+};
 type StoragePort = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 const dimensions = [
   'width_mm',
@@ -45,6 +53,15 @@ function decode(raw: string): CuttingDraft {
     ...(data.generation
       ? { generation: structuredClone(Schema.decodeUnknownSync(LocalDesignArchive)(data.generation)) as LocalDesign }
       : {}),
+    ...(data.arbitration
+      ? {
+          arbitration: structuredClone(
+            Schema.decodeUnknownSync(BriefArbitrationSchema)(data.arbitration),
+          ) as BriefArbitration,
+        }
+      : {}),
+    ...(typeof data.target === 'number' && Number.isFinite(data.target) ? { target: data.target } : {}),
+    ...(typeof data.tolerance === 'number' && Number.isFinite(data.tolerance) ? { tolerance: data.tolerance } : {}),
     brief: data.brief,
     svg: data.svg,
     spec: {
@@ -67,6 +84,9 @@ export function saveCuttingDraft(storage: StoragePort, draft: CuttingDraft): voi
     kind: 'CuttingDraft',
     spec: draft.spec,
     ...(draft.generation ? { generation: draft.generation } : {}),
+    ...(draft.arbitration ? { arbitration: draft.arbitration } : {}),
+    ...(typeof draft.target === 'number' && Number.isFinite(draft.target) ? { target: draft.target } : {}),
+    ...(typeof draft.tolerance === 'number' && Number.isFinite(draft.tolerance) ? { tolerance: draft.tolerance } : {}),
     brief: draft.brief,
     svg: draft.svg,
   });

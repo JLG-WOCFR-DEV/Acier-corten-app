@@ -59,6 +59,84 @@ def check_protected_zones(geometry, spec):
     return findings
 
 
+ARBITRATION_KEYS = frozenset((
+    'schema_version', 'code', 'choice', 'author', 'reason',
+    'decided_utc', 'before', 'after', 'unit', 'rule_reference', 'scope_key',
+))
+ARBITRATION_VALUE_KEYS = frozenset(('target_percent', 'tolerance_points', 'min_open_percent'))
+ARBITRATION_RULE_KEYS = frozenset(('rule', 'status', 'max_open_percent', 'source'))
+
+
+def _finite_number(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def validate_arbitration(value):
+    """Fail-closed validation of a D11 brief contradiction arbitration record."""
+    from datetime import datetime
+
+    if not isinstance(value, dict) or set(value) != ARBITRATION_KEYS:
+        raise InputError("Arbitrage du brief incomplet ou inconnu ; fichier conservé.")
+    if type(value.get("schema_version")) is not int or value["schema_version"] != 1:
+        raise InputError("Version d’arbitrage du brief non prise en charge ; fichier conservé.")
+    if value.get("code") != "open_area_conflict":
+        raise InputError("Code d’arbitrage du brief inconnu ; fichier conservé.")
+    if value.get("choice") not in ("adjust_target", "explore_study"):
+        raise InputError("Choix d’arbitrage du brief invalide ; fichier conservé.")
+    author = value.get("author")
+    if not isinstance(author, str) or not author.strip() or len(author) > 120 or any(ord(c) < 32 for c in author):
+        raise InputError("Auteur de l’arbitrage du brief requis (120 caractères maximum).")
+    reason = value.get("reason")
+    if not isinstance(reason, str) or not reason.strip() or len(reason) > 1000:
+        raise InputError("Motif de l’arbitrage du brief requis (1 000 caractères maximum).")
+    decided = value.get("decided_utc")
+    if not isinstance(decided, str) or not decided.strip() or len(decided) > 64:
+        raise InputError("Date d’arbitrage du brief invalide.")
+    try:
+        datetime.fromisoformat(decided.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise InputError("Date d’arbitrage du brief invalide.") from exc
+    if value.get("unit") != "%":
+        raise InputError("Unité d’arbitrage du brief invalide.")
+    for side in ("before", "after"):
+        block = value.get(side)
+        if not isinstance(block, dict) or set(block) != ARBITRATION_VALUE_KEYS:
+            raise InputError("Valeurs avant/après d’arbitrage du brief invalides.")
+        t, tol, mo = block["target_percent"], block["tolerance_points"], block["min_open_percent"]
+        if not (_finite_number(t) and 0 < t < 100 and _finite_number(tol) and 0 < tol <= 25
+                and _finite_number(mo) and 0 <= mo <= 100):
+            raise InputError("Valeurs numériques d’arbitrage du brief hors intervalle.")
+    rule_ref = value.get("rule_reference")
+    if not isinstance(rule_ref, dict) or set(rule_ref) != ARBITRATION_RULE_KEYS:
+        raise InputError("Référence de règle d’arbitrage du brief invalide.")
+    if (rule_ref["rule"] != "open_area" or rule_ref["status"] not in ("provisional", "confirmed")
+            or not (_finite_number(rule_ref["max_open_percent"]) and 0 < rule_ref["max_open_percent"] < 100)
+            or not isinstance(rule_ref["source"], str) or not rule_ref["source"].strip()
+            or len(rule_ref["source"]) > 200):
+        raise InputError("Référence de règle d’arbitrage du brief invalide.")
+    scope_key = value.get("scope_key")
+    if not isinstance(scope_key, str) or not scope_key.strip() or len(scope_key) > 300:
+        raise InputError("Portée d’arbitrage du brief invalide.")
+    return {
+        "schema_version": 1,
+        "code": value["code"],
+        "choice": value["choice"],
+        "author": author.strip(),
+        "reason": reason.strip(),
+        "decided_utc": decided.strip(),
+        "before": {k: float(value["before"][k]) for k in ARBITRATION_VALUE_KEYS},
+        "after": {k: float(value["after"][k]) for k in ARBITRATION_VALUE_KEYS},
+        "unit": "%",
+        "rule_reference": {
+            "rule": "open_area",
+            "status": rule_ref["status"],
+            "max_open_percent": float(rule_ref["max_open_percent"]),
+            "source": rule_ref["source"].strip(),
+        },
+        "scope_key": scope_key.strip(),
+    }
+
+
 def load_project_brief(root):
     brief_path = projects.local_file(root, 'cutting-brief.json')
     if not brief_path.exists():
@@ -81,6 +159,8 @@ def load_project_brief(root):
                 or not 0 < mask["target_percent"] < 100 or type(mask.get("tolerance_points")) not in (float, int)
                 or not 0 < mask["tolerance_points"] <= 25):
             raise InputError("Cible du masque PNG illisible ; fichier conservé.")
+    if "arbitration" in brief:
+        validate_arbitration(brief["arbitration"])
     return brief
 
 
@@ -303,6 +383,9 @@ def create_mask_project(folder, source, mask):
     if workshop is not None:
         from .workshop_profile import validate
         workshop = validate(workshop)
+    arbitration = mask.get("arbitration")
+    if arbitration is not None:
+        arbitration = validate_arbitration(arbitration)
     from .conformance import binarize, conform_trace, fit, repair_summary, vectorize_mask
     repair = mask.get("local_attachments", False)
     if type(repair) is not bool:
@@ -361,7 +444,9 @@ def create_mask_project(folder, source, mask):
     vector_source = versions[-1]
     project.update(source_versions=versions, source_cursor=len(versions)-1, source=vector_source)
     brief = {"schema_version": 1, "kind": "CuttingBrief", "spec": spec, "prompt": prompt, "description": description,
-             "source_sha256": vector_source["sha256"], "image_mask": {
+             "source_sha256": vector_source["sha256"],
+             **({"arbitration": arbitration} if arbitration is not None else {}),
+             "image_mask": {
                  "target_percent": target, "tolerance_points": tolerance, "black_is_metal": True,
                  "original_sha256": original["sha256"], "pixels": [w, h], "traced_pixels": [mw, mh],
                  "required_metal": {"border_mm": spec["border_mm"], "added_area_mm2": added_area,
@@ -376,8 +461,10 @@ def create_mask_project(folder, source, mask):
     return projects.snapshot(root)
 
 
-def create_svg_draft(value, spec, prompt, *, root=None, repair_disconnected=False, description='', workshop=None, generation=None):
+def create_svg_draft(value, spec, prompt, *, root=None, repair_disconnected=False, description='', workshop=None, generation=None, arbitration=None):
     # Recheck at publication; a previous frontend result is never trusted.
+    if arbitration is not None:
+        arbitration = validate_arbitration(arbitration)
     checked = check_svg(value, spec, workshop)
     if type(repair_disconnected) is not bool:
         raise InputError('repair_disconnected : booléen requis.')
@@ -413,6 +500,7 @@ def create_svg_draft(value, spec, prompt, *, root=None, repair_disconnected=Fals
                    'prompt': prompt, 'description':description,'spec': spec, 'source_sha256': checked['source_sha256'],
                    'opened_for_bridge_repair': repair_disconnected and repairable,
                    **({'generation': generation} if generation else {}),
+                   **({'arbitration': arbitration} if arbitration is not None else {}),
                    'preflight': {key: checked[key] for key in ('geometry_status', 'manufacturing_status', 'findings')}}
         _, project = projects.load(staging)
         sidecars = {'cutting-brief.json': brief}
@@ -457,6 +545,7 @@ def resume_workflow(root):
                     if metal.equals(wkt.loads((folder/"panel-01.wkt").read_text())):
                         drawing = original.read_text()
         return {**({'generation': brief['generation']} if 'generation' in brief else {}),
+                **({'arbitration': brief['arbitration']} if 'arbitration' in brief else {}),
                 'svg':drawing,'spec':spec,'description':brief.get('description',''),
                 'saved_prompt':brief['prompt'],'revision':revision['id'],
                 'settings_changed':spec!=brief['spec'],'source_changed':project['source']['sha256']!=brief['source_sha256']}

@@ -250,6 +250,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     description = '',
     workshop?: import('../workshopForm').WorkshopProfile,
     generation?: import('../cuttingPrompt').LocalDesign,
+    arbitration?: import('../cuttingPrompt').BriefArbitration,
   ) {
     if (!requireSaved()) return false;
     setView('2d');
@@ -262,6 +263,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       repair_disconnected: repairDisconnected,
       ...(workshop ? { workshop } : {}),
       ...(generation ? { generation } : {}),
+      ...(arbitration ? { arbitration } : {}),
     });
     if (!response) return false;
     goStep(repairDisconnected ? 'cutting' : 'motif');

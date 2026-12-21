@@ -494,8 +494,32 @@ export const LocalDesignArchive = Schema.Struct({
     }),
   ).check(Schema.isMaxLength(4)),
 });
+const arbitrationValues = Schema.Struct({
+  target_percent: positive.check(Schema.isLessThan(100)),
+  tolerance_points: positive.check(Schema.isLessThanOrEqualTo(25)),
+  min_open_percent: finite.check(Schema.isBetween({ minimum: 0, maximum: 100 })),
+});
+export const BriefArbitration = Schema.Struct({
+  schema_version: Schema.Literal(1),
+  code: Schema.Literal('open_area_conflict'),
+  choice: Schema.Literals(['adjust_target', 'explore_study']),
+  author: boundedText(120),
+  reason: boundedText(1000),
+  decided_utc: boundedText(64),
+  before: arbitrationValues,
+  after: arbitrationValues,
+  unit: Schema.Literal('%'),
+  rule_reference: Schema.Struct({
+    rule: Schema.Literal('open_area'),
+    status: Schema.Literals(['provisional', 'confirmed']),
+    max_open_percent: positive.check(Schema.isLessThan(100)),
+    source: boundedText(200),
+  }),
+  scope_key: boundedText(300),
+});
 export const CuttingResume = record({
   generation: optional(LocalDesignArchive),
+  arbitration: optional(BriefArbitration),
   svg: SvgText,
   spec: CuttingSpec,
   description: boundedText(2000),

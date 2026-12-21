@@ -46,6 +46,7 @@ export type ImageMaskImport = {
   target: number;
   tolerance: number;
   workshop?: WorkshopProfile;
+  arbitration?: BriefArbitration;
 };
 export type CuttingFinding = {
   code: string;
@@ -260,20 +261,39 @@ export type BriefContradiction = {
   title: string;
   detail: string;
   ruleStatus: 'provisional' | 'confirmed';
+  ruleSource: string;
   maxOpenPercent: number;
   minPanelOpenPercent: number;
+  recommendedTargetPercent: number;
 };
 
-/** Detect contradictory brief targets before invoking AI generation (e.g. 30 % metal ± 5 pts vs 50 % open-area limit). */
-export function briefContradictions(
-  spec: CuttingSpec,
-  target: number,
-  tolerance: number,
-  profile?: WorkshopProfile | null,
-): BriefContradiction[] {
-  if (!(Number.isFinite(target) && Number.isFinite(tolerance) && target > 0 && target < 100 && tolerance > 0)) {
-    return [];
-  }
+export type BriefArbitrationValues = {
+  target_percent: number;
+  tolerance_points: number;
+  min_open_percent: number;
+};
+
+/** D11: explicit author decision recorded in the brief when a target conflicts with the open-area rule. */
+export type BriefArbitration = {
+  schema_version: 1;
+  code: 'open_area_conflict';
+  choice: 'adjust_target' | 'explore_study';
+  author: string;
+  reason: string;
+  decided_utc: string;
+  before: BriefArbitrationValues;
+  after: BriefArbitrationValues;
+  unit: '%';
+  rule_reference: {
+    rule: 'open_area';
+    status: 'provisional' | 'confirmed';
+    max_open_percent: number;
+    source: string;
+  };
+  scope_key: string;
+};
+
+function openAreaRuleContext(spec: CuttingSpec, profile?: WorkshopProfile | null) {
   const matching = matchesWorkshop(spec, profile);
   const openRule = matching ? (profile?.rules as Record<string, any> | undefined)?.open_area : undefined;
   const measured = openRule?.measurement;
@@ -286,8 +306,141 @@ export function briefContradictions(
   const maxOpenPercent = hasProfileOpen ? measured.value : 50;
   const ruleStatus: 'provisional' | 'confirmed' =
     hasProfileOpen && openRule?.status === 'confirmed' ? 'confirmed' : 'provisional';
+  const ruleSource =
+    hasProfileOpen && typeof openRule?.source === 'string' && openRule.source.trim()
+      ? openRule.source.trim().slice(0, 200)
+      : hasProfileOpen
+        ? `Profil atelier (${profile?.name || spec.supplier})`
+        : 'Repère provisoire par défaut (50 % d’ajour max)';
+  return { maxOpenPercent, ruleStatus, ruleSource };
+}
+
+/** Deterministic scope key: changing target, tolerance, rule, profile or format reopens D11 arbitration. */
+export function arbitrationScopeKey(
+  spec: CuttingSpec,
+  target: number,
+  tolerance: number,
+  profile?: WorkshopProfile | null,
+): string {
+  const { maxOpenPercent, ruleStatus, ruleSource } = openAreaRuleContext(spec, profile);
+  return JSON.stringify([
+    spec.width_mm,
+    spec.height_mm,
+    spec.thickness_mm,
+    spec.supplier,
+    spec.process,
+    target,
+    tolerance,
+    maxOpenPercent,
+    ruleStatus,
+    ruleSource,
+  ]);
+}
+
+/** True only when the recorded arbitration still matches the current brief, target, tolerance, rule and format. */
+export function arbitrationMatches(
+  arbitration: BriefArbitration | null | undefined,
+  spec: CuttingSpec,
+  target: number,
+  tolerance: number,
+  profile?: WorkshopProfile | null,
+): boolean {
+  if (!arbitration) return false;
+  return arbitration.scope_key === arbitrationScopeKey(spec, target, tolerance, profile);
+}
+
+/** When only part of the target±tolerance band exceeds the open-area limit, return the compatible metal band. */
+export function compatibleOpenAreaBand(
+  spec: CuttingSpec,
+  target: number,
+  tolerance: number,
+  profile?: WorkshopProfile | null,
+): {
+  minMetalPercent: number;
+  maxMetalPercent: number;
+  maxOpenPercent: number;
+  ruleStatus: 'provisional' | 'confirmed';
+} | null {
+  if (!(Number.isFinite(target) && Number.isFinite(tolerance) && target > 0 && target < 100 && tolerance > 0)) {
+    return null;
+  }
+  const { maxOpenPercent, ruleStatus } = openAreaRuleContext(spec, profile);
+  const minMetal = Math.max(0, target - tolerance);
+  const maxMetal = Math.min(100, target + tolerance);
+  const minOpen = Math.max(0, 100 - maxMetal);
+  const maxOpen = Math.min(100, 100 - minMetal);
+  if (minOpen <= maxOpenPercent + 1e-8 && maxOpen > maxOpenPercent + 1e-8) {
+    return {
+      minMetalPercent: Math.max(minMetal, 100 - maxOpenPercent),
+      maxMetalPercent: maxMetal,
+      maxOpenPercent,
+      ruleStatus,
+    };
+  }
+  return null;
+}
+
+/** Build a validated D11 arbitration record from an explicit author choice. */
+export function buildArbitration(input: {
+  choice: 'adjust_target' | 'explore_study';
+  author: string;
+  reason: string;
+  contradiction: BriefContradiction;
+  spec: CuttingSpec;
+  target: number;
+  tolerance: number;
+  profile?: WorkshopProfile | null;
+  now?: Date;
+}): BriefArbitration {
+  const author = input.author.trim();
+  const reason = input.reason.trim();
+  if (!author) throw new Error('Renseignez le nom de l’auteur de l’arbitrage.');
+  if (!reason) throw new Error('Renseignez le motif de l’arbitrage.');
+  const afterTarget = input.choice === 'adjust_target' ? input.contradiction.recommendedTargetPercent : input.target;
+  const beforeMinOpen = Math.max(0, 100 - (input.target + input.tolerance));
+  const afterMinOpen = Math.max(0, 100 - (afterTarget + input.tolerance));
+  return {
+    schema_version: 1,
+    code: 'open_area_conflict',
+    choice: input.choice,
+    author,
+    reason,
+    decided_utc: (input.now ?? new Date()).toISOString(),
+    before: {
+      target_percent: input.target,
+      tolerance_points: input.tolerance,
+      min_open_percent: beforeMinOpen,
+    },
+    after: {
+      target_percent: afterTarget,
+      tolerance_points: input.tolerance,
+      min_open_percent: afterMinOpen,
+    },
+    unit: '%',
+    rule_reference: {
+      rule: 'open_area',
+      status: input.contradiction.ruleStatus,
+      max_open_percent: input.contradiction.maxOpenPercent,
+      source: input.contradiction.ruleSource,
+    },
+    scope_key: arbitrationScopeKey(input.spec, afterTarget, input.tolerance, input.profile),
+  };
+}
+
+/** Detect contradictory brief targets before invoking AI generation (e.g. 30 % metal ± 5 pts vs 50 % open-area limit). */
+export function briefContradictions(
+  spec: CuttingSpec,
+  target: number,
+  tolerance: number,
+  profile?: WorkshopProfile | null,
+): BriefContradiction[] {
+  if (!(Number.isFinite(target) && Number.isFinite(tolerance) && target > 0 && target < 100 && tolerance > 0)) {
+    return [];
+  }
+  const { maxOpenPercent, ruleStatus, ruleSource } = openAreaRuleContext(spec, profile);
   const minPanelOpenPercent = Math.max(0, 100 - (target + tolerance));
   if (minPanelOpenPercent <= maxOpenPercent + 1e-8) return [];
+  const recommendedTargetPercent = Math.min(99, Math.max(1, Number((100 - maxOpenPercent + tolerance).toFixed(2))));
   const statusText =
     ruleStatus === 'confirmed'
       ? `seuil d’ajour confirmé par l’atelier (${maxOpenPercent} %)`
@@ -296,10 +449,12 @@ export function briefContradictions(
     {
       code: 'open_area_conflict',
       title: 'Cible d’occultation en conflit avec le repère d’ajour',
-      detail: `Avec ${target} % de métal ± ${tolerance} points, le panneau restera ouvert à au moins ${minPanelOpenPercent.toFixed(1).replace('.', ',')} %, au-delà du ${statusText}. Augmentez la cible de métal ou arbitrez explicitement cet écart avant de solliciter l’IA.`,
+      detail: `Avec ${target} % de métal ± ${tolerance} points, le panneau restera ouvert à au moins ${minPanelOpenPercent.toFixed(1).replace('.', ',')} %, au-delà du ${statusText}. Ajustez la cible à ${recommendedTargetPercent} % ± ${tolerance} points ou enregistrez un arbitrage « Étude » avant de solliciter l’IA.`,
       ruleStatus,
+      ruleSource,
       maxOpenPercent,
       minPanelOpenPercent,
+      recommendedTargetPercent,
     },
   ];
 }

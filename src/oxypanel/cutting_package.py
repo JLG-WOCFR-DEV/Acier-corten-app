@@ -137,6 +137,7 @@ def export_package(root, destination, expected_revision, quantity=1, quantities=
                       'purpose':'review_and_quote_not_manufacturing_authorization',
                       'revision':revision['id'],'project_name':project['name'],
                       'supplier':supplier,'material':material,'quantity_per_panel':quantity,
+                      **({'brief_arbitration':brief['arbitration']} if brief and 'arbitration' in brief else {}),
                       'panels':panels,'rereads':rereads,'workshop_status':profile['status']}
             if quantities is not None:
                 manifest['quantities_by_panel']=quantities

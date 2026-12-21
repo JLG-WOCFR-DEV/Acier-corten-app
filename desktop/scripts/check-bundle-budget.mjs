@@ -47,8 +47,10 @@ import { fileURLToPath } from 'node:url';
 // AI retouch and search tools bring main to 532.1 KiB, budget 532 → 533.
 // 21 December, roadmap A2: forwarding protected zones and fail-closed contract validation across all correction,
 // apply, undo/redo and recipe commands brings main to 533.4 KiB, budget 533 → 534; total JS (2 124.0 KiB) stays under 2 125.
+// 21 December, roadmap A3 (D11): BriefArbitration Effect contract and scope helpers bring main to 535.7 KiB (budget 534 → 536);
+// together with the lazy CuttingPromptWorkflow arbitration UI (+4.5 kB), total JS reaches 2 130.7 KiB (budget 2 125 → 2 135).
 const budgets = [
-  ['main', 534],
+  ['main', 536],
   ['three', 615],
   ['metalRendering', 23],
   ['vendor', 500],
@@ -97,7 +99,7 @@ const defaultBudget = 120;
 // 16 December, roadmap 2.2 & 2.3: the recorded privacy status and Oxymax's reply (the SupplierResponse form in the
 // dossier chunk, its Effect contracts and two worker operations) bring the measured total to 2 119.5 KiB; budget
 // 2 115 → 2 125. Per-chunk limits stay unchanged.
-const totalBudget = 2125;
+const totalBudget = 2135;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];
