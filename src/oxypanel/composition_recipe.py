@@ -1,0 +1,325 @@
+"""Deterministic, offline-reproducible composition recipes (Roadmap B2, starting with bamboo).
+
+Describes large-scale layout (canes), foliage clusters, deliberate openings, bindings,
+generator version, seed, dimensions, locked solid zones and provenance links.
+"""
+from __future__ import annotations
+
+from math import pi, sin
+from random import Random
+import re
+from shapely import normalize as normalize_geometry
+from shapely.affinity import rotate, translate
+from shapely.geometry import LineString, Polygon, box
+from shapely.ops import unary_union
+
+from .mechanical_case import digest, number
+from .model import InputError
+
+GENERATOR_ID = "oxypanel.composition.bamboo"
+GENERATOR_VERSION = 1
+
+FAMILIES = ("bamboo",)
+LAYOUTS = ("offcenter_grove", "vertical_curtain", "diagonal_opening")
+DENSE_BANDS = ("none", "bottom", "center", "top")
+
+_ALLOWED_KEYS = frozenset(
+    (
+        "family",
+        "generator_version",
+        "seed",
+        "layout",
+        "cane_count",
+        "cane_width_mm",
+        "cluster_bias",
+        "twig_width_mm",
+        "leaf_length_mm",
+        "leaf_width_mm",
+        "node_step_mm",
+        "dense_band",
+        "opening_zone",
+        "border_mm",
+        "binding_heights_ratio",
+        "binding_width_mm",
+        "locked_zones",
+        "source_links",
+    )
+)
+_SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
+_SOURCE_LINK_KEYS = frozenset(("brief_sha256", "source_sha256", "ai_archive_sha256", "deterministic"))
+
+
+def _validate_rect(rect, settings, label):
+    if not isinstance(rect, (list, tuple)) or len(rect) != 4:
+        raise InputError(f"{label} : rectangle [x, y, largeur, hauteur] requis.")
+    x = number(rect[0], f"{label} X", 0.0, settings.panel_width_mm)
+    y = number(rect[1], f"{label} Y", 0.0, settings.panel_height_mm)
+    w = number(rect[2], f"{label} largeur", 1.0, settings.panel_width_mm)
+    h = number(rect[3], f"{label} hauteur", 1.0, settings.panel_height_mm)
+    if x + w > settings.panel_width_mm + 1e-9 or y + h > settings.panel_height_mm + 1e-9:
+        raise InputError(f"{label} doit tenir dans le panneau ({settings.panel_width_mm:g} × {settings.panel_height_mm:g} mm).")
+    return [float(x), float(y), float(w), float(h)]
+
+
+def _validate_source_links(links):
+    if links is None:
+        return None
+    if not isinstance(links, dict) or not set(links).issubset(_SOURCE_LINK_KEYS):
+        raise InputError("Liens de source de composition inconnus.")
+    clean = {}
+    for key in ("brief_sha256", "source_sha256", "ai_archive_sha256"):
+        if key in links and links[key] is not None:
+            val = links[key]
+            if not isinstance(val, str) or not _SHA256_RE.fullmatch(val):
+                raise InputError(f"{key} : empreinte SHA-256 hexadécimale requise.")
+            clean[key] = val
+    if "deterministic" in links and links["deterministic"] is not None:
+        if type(links["deterministic"]) is not bool:
+            raise InputError("deterministic : booléen requis.")
+        clean["deterministic"] = links["deterministic"]
+    return clean or None
+
+
+def validate_composition(parameters, settings):
+    """Fail-closed validation and normalization of a B2 composition recipe step."""
+    if not isinstance(parameters, dict):
+        raise InputError("Paramètres de composition illisibles.")
+    unknown = set(parameters) - _ALLOWED_KEYS
+    if unknown:
+        raise InputError(f"Paramètres de composition inconnus : {', '.join(sorted(unknown))}.")
+    family = parameters.get("family", "bamboo")
+    if family not in FAMILIES:
+        raise InputError(f"Famille de composition non prise en charge : {family}.")
+    gen_version = parameters.get("generator_version", GENERATOR_VERSION)
+    if type(gen_version) is not int or gen_version != GENERATOR_VERSION:
+        raise InputError(f"Version du générateur de composition non prise en charge : {gen_version}.")
+    seed = parameters.get("seed", 1)
+    if type(seed) is not int or not 0 <= seed <= 2**31 - 1:
+        raise InputError("Graine de composition : entier entre 0 et 2 147 483 647 requis.")
+    layout = parameters.get("layout", "vertical_curtain")
+    if layout not in LAYOUTS:
+        raise InputError(f"Mise en page de composition inconnue : {layout}.")
+
+    width = float(settings.panel_width_mm)
+    height = float(settings.panel_height_mm)
+    min_dim = min(width, height)
+
+    cane_count = parameters.get("cane_count", 4)
+    if type(cane_count) is not int or not 2 <= cane_count <= 8:
+        raise InputError("Nombre de cannes : entier entre 2 et 8 requis.")
+    cane_width = number(parameters.get("cane_width_mm", min(34.0, width * 0.045)), "largeur de canne", 6.0, min(120.0, width / 4))
+    cluster_bias = number(parameters.get("cluster_bias", 0.0), "décentrage des cannes", -1.0, 1.0)
+    twig_width = number(parameters.get("twig_width_mm", min(20.0, cane_width * 0.7)), "largeur de rameau", 4.0, cane_width)
+    leaf_length = number(parameters.get("leaf_length_mm", min(105.0, width * 0.14)), "longueur de feuille", 20.0, min(220.0, width * 0.45))
+    leaf_width = number(parameters.get("leaf_width_mm", min(38.0, leaf_length * 0.4)), "largeur de feuille", 8.0, leaf_length * 0.8)
+    node_step = number(parameters.get("node_step_mm", min(260.0, max(80.0, height / 6.5))), "pas des nœuds", 60.0, height / 2)
+
+    dense_band = parameters.get("dense_band", "none")
+    if dense_band not in DENSE_BANDS:
+        raise InputError(f"Bande dense inconnue : {dense_band}.")
+
+    opening_zone = parameters.get("opening_zone")
+    if opening_zone is not None:
+        opening_zone = _validate_rect(opening_zone, settings, "espace vide")
+
+    default_border = max(float(settings.ligament_alert_mm), min(45.0, min_dim * 0.06))
+    border = number(parameters.get("border_mm", default_border), "bordure", max(3.0, float(settings.ligament_alert_mm)), min_dim * 0.25)
+
+    ratios_raw = parameters.get("binding_heights_ratio", [0.34, 0.66])
+    if not isinstance(ratios_raw, list) or not 1 <= len(ratios_raw) <= 4:
+        raise InputError("Hauteurs d’attaches : liste de 1 à 4 ratios dans ]0,15 ; 0,85[ requise.")
+    ratios = sorted(number(r, "hauteur d’attache", 0.15, 0.85) for r in ratios_raw)
+    binding_width = number(parameters.get("binding_width_mm", min(45.0, max(12.0, height * 0.028))), "largeur d’attache", 6.0, min(100.0, height * 0.12))
+
+    locked_raw = parameters.get("locked_zones")
+    locked_zones = []
+    if locked_raw is not None:
+        if not isinstance(locked_raw, list) or len(locked_raw) > 16:
+            raise InputError("Zones verrouillées : liste d’au plus 16 rectangles requise.")
+        locked_zones = [_validate_rect(rect, settings, "zone verrouillée") for rect in locked_raw]
+
+    source_links = _validate_source_links(parameters.get("source_links"))
+
+    return {
+        "family": family,
+        "generator_version": gen_version,
+        "seed": seed,
+        "layout": layout,
+        "cane_count": cane_count,
+        "cane_width_mm": float(cane_width),
+        "cluster_bias": float(cluster_bias),
+        "twig_width_mm": float(twig_width),
+        "leaf_length_mm": float(leaf_length),
+        "leaf_width_mm": float(leaf_width),
+        "node_step_mm": float(node_step),
+        "dense_band": dense_band,
+        **({"opening_zone": opening_zone} if opening_zone is not None else {}),
+        "border_mm": float(border),
+        "binding_heights_ratio": [float(r) for r in ratios],
+        "binding_width_mm": float(binding_width),
+        **({"locked_zones": locked_zones} if locked_zones else {}),
+        **({"source_links": source_links} if source_links is not None else {}),
+    }
+
+
+def _leaf(cx, cy, length, width, angle):
+    upper = [(-length / 2 + length * i / 20, width / 2 * sin(pi * i / 20)) for i in range(21)]
+    lower = [(-length / 2 + length * i / 20, -width / 2 * sin(pi * i / 20)) for i in range(19, 0, -1)]
+    return translate(rotate(Polygon(upper + lower), angle, origin=(0, 0)), cx, cy)
+
+
+def _stroke(points, width):
+    return LineString(points).buffer(width / 2, quad_segs=8)
+
+
+def _band_metal_ratios(geometry, width, height):
+    """Metal share in bottom, middle and top horizontal thirds (panel origin top-left)."""
+    band_h = height / 3.0
+    band_area = width * band_h
+    if band_area <= 0:
+        return [0.0, 0.0, 0.0]
+    # Note: y=0 is top in panel coordinates, y=height is bottom.
+    top_ratio = geometry.intersection(box(0, 0, width, band_h)).area / band_area
+    mid_ratio = geometry.intersection(box(0, band_h, width, 2 * band_h)).area / band_area
+    bot_ratio = geometry.intersection(box(0, 2 * band_h, width, height)).area / band_area
+    return [round(bot_ratio, 4), round(mid_ratio, 4), round(top_ratio, 4)]
+
+
+def generate_bamboo_composition(settings, parameters):
+    """Generate a deterministic, normalized bamboo panel geometry and its reproducible report."""
+    spec = validate_composition(parameters, settings)
+    rng = Random(spec["seed"])
+    width = float(settings.panel_width_mm)
+    height = float(settings.panel_height_mm)
+    border = spec["border_mm"]
+    top_border = max(border, min(border * 1.4, height * 0.08))
+    bottom_border = max(border, min(border * 1.6, height * 0.09))
+
+    plate = box(0, 0, width, height)
+    inner = box(border, top_border, width - border, height - bottom_border)
+    metal = [plate.difference(inner)]
+
+    # Opening window where foliage clusters are thinned/suppressed.
+    opening_box = None
+    if "opening_zone" in spec:
+        ox, oy, ow, oh = spec["opening_zone"]
+        opening_box = box(ox, oy, ox + ow, oy + oh)
+
+    # Compute cane base positions according to layout and cluster_bias.
+    n = spec["cane_count"]
+    span_x = width - 2 * border
+    usable_left = border + span_x * 0.1
+    usable_right = width - border - span_x * 0.1
+    bias = spec["cluster_bias"]
+
+    bases = []
+    for i in range(n):
+        t = (i + 0.5) / n
+        if spec["layout"] == "offcenter_grove":
+            # Pull stems toward one side determined by bias (default left if bias == 0).
+            side = -1.0 if bias <= 0 else 1.0
+            strength = 0.55 + 0.3 * abs(bias)
+            u = t ** (1.0 + strength) if side < 0 else 1.0 - (1.0 - t) ** (1.0 + strength)
+        elif spec["layout"] == "diagonal_opening":
+            # Split canes to frame a diagonal light corridor.
+            u = t * 0.42 if i < n // 2 else 0.58 + ((i - n // 2 + 0.5) / max(1, n - n // 2)) * 0.42
+        else:
+            # vertical_curtain
+            u = t + bias * 0.12 * (1.0 - abs(2 * t - 1.0))
+        jitter = rng.uniform(-0.04, 0.04) * span_x / max(1, n)
+        x0 = max(usable_left, min(usable_right, usable_left + u * (usable_right - usable_left) + jitter))
+        bases.append(x0)
+
+    cane_w = spec["cane_width_mm"]
+    twig_w = spec["twig_width_mm"]
+    leaf_len = spec["leaf_length_mm"]
+    leaf_w = spec["leaf_width_mm"]
+    step = spec["node_step_mm"]
+    dense_band = spec["dense_band"]
+
+    bindings_y = [round(height * r, 2) for r in spec["binding_heights_ratio"]]
+    leaves_placed = 0
+
+    for i, base_x in enumerate(bases):
+        if spec["layout"] == "diagonal_opening":
+            slope = (0.06 if i < n // 2 else -0.06) + rng.uniform(-0.015, 0.015)
+        else:
+            slope = rng.uniform(-0.032, 0.032)
+
+        def cane_x(y_val, bx=base_x, sl=slope):
+            return bx + sl * (y_val - height / 2.0)
+
+        metal.append(_stroke([(cane_x(0.0), 0.0), (cane_x(height), height)], cane_w))
+
+        # Place nodal rings and foliage clusters along each cane.
+        y = top_border + step * (0.45 + 0.25 * rng.random())
+        idx = 0
+        while y < height - bottom_border - step * 0.25:
+            cx = cane_x(y)
+            # Nodal collar on the cane.
+            metal.append(_stroke([(cx - cane_w * 0.65, y), (cx + cane_w * 0.65, y)], max(6.0, cane_w * 0.42)))
+
+            # Determine local density multiplier from dense_band (y=0 top, y=height bottom).
+            rel_y = y / height
+            in_dense = (
+                (dense_band == "top" and rel_y < 0.36)
+                or (dense_band == "center" and 0.32 <= rel_y <= 0.68)
+                or (dense_band == "bottom" and rel_y > 0.64)
+            )
+            cluster_leaves = 2 if in_dense else 1
+
+            for k in range(cluster_leaves):
+                side = 1 if (idx + i + k) % 2 == 0 else -1
+                twig_dx = side * (leaf_len * 0.62)
+                twig_dy = -leaf_len * (0.45 + 0.15 * k)
+                end = (cx + twig_dx, y + twig_dy)
+                l_center = (end[0] + side * leaf_len * 0.22, end[1] - leaf_w * 0.35)
+                angle = (-35.0 if side > 0 else 215.0) + rng.uniform(-10.0, 10.0)
+                leaf_poly = _leaf(l_center[0], l_center[1], leaf_len, leaf_w, angle)
+
+                # Respect deliberate opening window (keep sky/light corridor open).
+                if opening_box is not None and leaf_poly.intersects(opening_box):
+                    continue
+                # Avoid sliver next to bindings.
+                if any(abs(l_center[1] - by) < spec["binding_width_mm"] * 0.85 for by in bindings_y):
+                    continue
+                metal.append(_stroke([(cx, y), end], twig_w))
+                metal.append(leaf_poly)
+                leaves_placed += 1
+
+            local_step = step * (0.72 if in_dense else 1.0)
+            y += local_step
+            idx += 1
+
+    # Horizontal bindings keep all canes structurally tied across the panel.
+    for by in bindings_y:
+        metal.append(_stroke([(0.0, by), (width, by)], spec["binding_width_mm"]))
+
+    # Locked solid metal zones.
+    for lx, ly, lw, lh in spec.get("locked_zones", []):
+        metal.append(box(lx, ly, lx + lw, ly + lh))
+
+    result = normalize_geometry(unary_union(metal).intersection(plate))
+    if result.is_empty or result.area <= 0:
+        raise InputError("La composition produite est vide.")
+
+    metal_ratio = float(result.area / plate.area)
+    report = {
+        "generator": GENERATOR_ID,
+        "generator_version": GENERATOR_VERSION,
+        "deterministic": True,
+        "family": spec["family"],
+        "layout": spec["layout"],
+        "seed": spec["seed"],
+        "dimensions_mm": [width, height],
+        "canes": n,
+        "leaves": leaves_placed,
+        "bindings_y_mm": bindings_y,
+        "locked_zones_count": len(spec.get("locked_zones", [])),
+        "metal_ratio": round(metal_ratio, 4),
+        "open_area_percent": round((1.0 - metal_ratio) * 100.0, 2),
+        "band_metal_ratios": _band_metal_ratios(result, width, height),
+        "normalized_sha256": digest(result.wkt),
+        **({"source_links": spec["source_links"]} if "source_links" in spec else {}),
+    }
+    return result, report

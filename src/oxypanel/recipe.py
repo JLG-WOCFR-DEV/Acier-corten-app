@@ -23,7 +23,7 @@ from .svg import read_svg, write_svg
 SCHEMA = 1
 KIND = 'PanelRecipe'
 MAX_STEPS = 32
-OPERATIONS = ('import', 'bridge', 'thicken', 'remove_hole', 'pattern')
+OPERATIONS = ('import', 'bridge', 'thicken', 'remove_hole', 'pattern', 'composition')
 
 
 def _now():
@@ -138,6 +138,9 @@ def _evaluate(root, identifier):
                     raise InputError('Panneau ciblé hors de la composition')
                 if step['type'] == 'pattern':
                     panels[panel_index-1], step['report'] = cut_pattern(panels[panel_index-1], settings, step['parameters'])
+                elif step['type'] == 'composition':
+                    from .composition_recipe import generate_bamboo_composition
+                    panels[panel_index-1], step['report'] = generate_bamboo_composition(settings, step['parameters'])
                 else:
                     panels[panel_index-1] = transform_panel(panels[panel_index-1], settings, step['type'], step['parameters'])
             text = [panel.wkt for panel in panels]
@@ -434,6 +437,10 @@ def _check_parameters(step_type, parameters, settings):
         from .patterns import normalize
         normalize(parameters, settings)
         return
+    if step_type == 'composition':
+        from .composition_recipe import validate_composition
+        validate_composition(parameters, settings)
+        return
     from .corrections import position
     from .mechanical_case import number
     span = min(settings.panel_width_mm, settings.panel_height_mm)
@@ -467,7 +474,7 @@ def _insert_after(recipe, parent, step):
 def add_step(root, operation, panel, parameters, after_id=None):
     with projects.project_writer(root) as root:
         root, project, directory, recipe = _recipe_for_update(root)
-        if operation not in ('bridge','thicken','remove_hole','pattern'):
+        if operation not in ('bridge','thicken','remove_hole','pattern','composition'):
             raise InputError('Opération de recette non prise en charge')
         if len(recipe['steps']) >= MAX_STEPS:
             raise InputError('Nombre maximum d’étapes atteint')
