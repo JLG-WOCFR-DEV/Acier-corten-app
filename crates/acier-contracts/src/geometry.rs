@@ -1321,6 +1321,77 @@ impl Validate for CompositionCard {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CompositionConsequences {
+    pub metal_ratio_delta: f64,
+    pub mass_delta_kg: f64,
+    pub piercings_delta: i64,
+    pub cut_length_delta_mm: f64,
+    pub findings_delta: i64,
+    pub modified_area_mm2: f64,
+    pub modified_area_percent: f64,
+    pub modified_bands: Vec<String>,
+    pub modified_bbox_mm: Option<RectMm>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for CompositionConsequences {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_finite("composition_consequences.metal_ratio_delta", self.metal_ratio_delta)?;
+        check_finite("composition_consequences.mass_delta_kg", self.mass_delta_kg)?;
+        check_finite("composition_consequences.cut_length_delta_mm", self.cut_length_delta_mm)?;
+        check_nonnegative("composition_consequences.modified_area_mm2", self.modified_area_mm2)?;
+        check_nonnegative("composition_consequences.modified_area_percent", self.modified_area_percent)?;
+        if self.modified_area_percent > 100.0 {
+            return Err(ContractError::validation(
+                "composition_consequences.modified_area_percent",
+                "must be <= 100",
+            ));
+        }
+        for band in &self.modified_bands {
+            if !matches!(band.as_str(), "bas" | "centre" | "haut") {
+                return Err(ContractError::validation(
+                    "composition_consequences.modified_bands",
+                    "unknown band label",
+                ));
+            }
+        }
+        if let Some(bbox) = self.modified_bbox_mm {
+            check_rect("composition_consequences.modified_bbox_mm", bbox)?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CompositionSeamSummary {
+    pub seam_y_mm: f64,
+    pub seam_width_mm: f64,
+    pub keep_band: String,
+    pub split_y_ratio: f64,
+    pub pruned_fragments: u64,
+    pub filled_seam_pinholes: u64,
+    pub connected_to_frame: bool,
+    pub disconnected_finding: bool,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for CompositionSeamSummary {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_positive("composition_seam.seam_y_mm", self.seam_y_mm)?;
+        check_positive("composition_seam.seam_width_mm", self.seam_width_mm)?;
+        if !matches!(self.keep_band.as_str(), "bottom" | "top") {
+            return Err(ContractError::validation("composition_seam.keep_band", "must be bottom or top"));
+        }
+        if !self.split_y_ratio.is_finite() || !(0.25..=0.75).contains(&self.split_y_ratio) {
+            return Err(ContractError::validation("composition_seam.split_y_ratio", "must be in [0.25, 0.75]"));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CompositionVariantCard {
     pub id: String,
     pub label: String,
@@ -1339,6 +1410,8 @@ pub struct CompositionVariantCard {
     pub normalized_sha256: String,
     pub silhouette_distance: f64,
     pub band_deltas: [f64; 3],
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub consequences_vs_original: Option<CompositionConsequences>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub opening_mode: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1370,6 +1443,9 @@ impl Validate for CompositionVariantCard {
         check_unit_fraction("composition_variant.silhouette_distance", self.silhouette_distance)?;
         for d in self.band_deltas {
             check_finite("composition_variant.band_deltas", d)?;
+        }
+        if let Some(ref c) = self.consequences_vs_original {
+            c.validate()?;
         }
         if let Some(ref mode) = self.opening_mode {
             if !matches!(mode.as_str(), "leafless" | "clear") {
@@ -1431,6 +1507,8 @@ pub struct CompositionVariants {
     pub panel_width_mm: f64,
     pub panel_height_mm: f64,
     pub thickness_mm: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub density_kg_m3: Option<f64>,
     pub original: CompositionCard,
     pub variants: Vec<CompositionVariantCard>,
     pub rejected: Vec<CompositionRejected>,
@@ -1461,6 +1539,9 @@ impl Validate for CompositionVariants {
         check_positive("composition_variants.panel_width_mm", self.panel_width_mm)?;
         check_positive("composition_variants.panel_height_mm", self.panel_height_mm)?;
         check_positive("composition_variants.thickness_mm", self.thickness_mm)?;
+        if let Some(density) = self.density_kg_m3 {
+            check_positive("composition_variants.density_kg_m3", density)?;
+        }
         self.original.validate()?;
         if self.variants.len() > 2 {
             return Err(ContractError::validation("composition_variants.variants", "at most 2 alternatives"));
@@ -1481,5 +1562,71 @@ impl Validate for CompositionVariants {
             }
         }
         check_sha256("composition_variants.scope_fingerprint", &self.scope_fingerprint)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CompositionVariantDerivation {
+    pub schema_version: u8,
+    pub purpose: String,
+    pub action: String,
+    pub base_revision: String,
+    pub panel: u8,
+    pub panel_width_mm: f64,
+    pub panel_height_mm: f64,
+    pub thickness_mm: f64,
+    pub density_kg_m3: f64,
+    pub variant: CompositionVariantCard,
+    pub consequences_vs_source: CompositionConsequences,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub consequences_vs_partner: Option<CompositionConsequences>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seam_summary: Option<CompositionSeamSummary>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preserved_zones: Option<Vec<RectMm>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub study_arbitration: Option<serde_json::Value>,
+    pub scope_fingerprint: String,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for CompositionVariantDerivation {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.schema_version != 1 {
+            return Err(ContractError::validation("composition_derivation.schema_version", "must be 1"));
+        }
+        if self.purpose != "composition_variant_derivation" {
+            return Err(ContractError::validation("composition_derivation.purpose", "unexpected literal"));
+        }
+        if !matches!(self.action.as_str(), "vary_rhythm" | "combine_band") {
+            return Err(ContractError::validation("composition_derivation.action", "unknown action"));
+        }
+        check_nonempty("composition_derivation.base_revision", &self.base_revision)?;
+        check_panel("composition_derivation.panel", self.panel)?;
+        check_positive("composition_derivation.panel_width_mm", self.panel_width_mm)?;
+        check_positive("composition_derivation.panel_height_mm", self.panel_height_mm)?;
+        check_positive("composition_derivation.thickness_mm", self.thickness_mm)?;
+        check_positive("composition_derivation.density_kg_m3", self.density_kg_m3)?;
+        self.variant.validate()?;
+        self.consequences_vs_source.validate()?;
+        if let Some(ref cp) = self.consequences_vs_partner {
+            cp.validate()?;
+        }
+        if let Some(ref seam) = self.seam_summary {
+            seam.validate()?;
+        }
+        if let Some(ref zones) = self.preserved_zones {
+            if zones.len() > 16 {
+                return Err(ContractError::validation(
+                    "composition_derivation.preserved_zones",
+                    "at most 16 rectangles",
+                ));
+            }
+            for z in zones {
+                check_rect("composition_derivation.preserved_zones", *z)?;
+            }
+        }
+        check_sha256("composition_derivation.scope_fingerprint", &self.scope_fingerprint)
     }
 }

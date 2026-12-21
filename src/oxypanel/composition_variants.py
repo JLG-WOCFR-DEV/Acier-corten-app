@@ -1,9 +1,9 @@
-"""Roadmap B3: bounded local composition variants with silhouette deduplication and A2 protection.
+"""Roadmap B3/B4: bounded local composition variants, rhythm derivation and band combination.
 
 Generates up to 9 deterministic candidates (3 layouts x 3 seeds), deduplicates by exact
 fingerprint then translation-aligned interior silhouette distance, verifies A2 protected
-drawing zones and B2 locked/opening rules, and returns the fixed witness plus at most 2
-distinct alternatives — without writing to the project.
+drawing zones and B2 locked/opening rules, and supports read-only rhythm derivation and
+two-variant band combination with reconstructed seam joints.
 """
 from __future__ import annotations
 
@@ -35,6 +35,17 @@ SILHOUETTE_MIN_DISTANCE = 0.08
 MAX_CANDIDATES = 9
 MAX_ALTERNATIVES = 2
 SEED_OFFSETS = (0, 17, 37)
+_RHYTHM_SHIFTS = (
+    (0.76, 11, 0),
+    (1.28, 23, 0),
+    (0.68, 37, 1),
+    (1.38, 53, 2),
+    (0.84, 71, 1),
+    (1.18, 89, 2),
+)
+_DERIVE_ACTIONS = ("vary_rhythm", "combine_band")
+_KEEP_BANDS = ("bottom", "top")
+_BAND_LABELS = ("bas", "centre", "haut")
 
 _LAYOUT_LABELS = {
     "offcenter_grove": "Bosquet décentré",
@@ -116,6 +127,60 @@ def _card_metrics(root, geometry, settings, svg_text):
 def _render_svg(geometry, settings):
     with tempfile.TemporaryDirectory(prefix="acier-b3-svg-") as tmp:
         return write_svg(Path(tmp) / "card.svg", geometry, settings.panel_width_mm, settings.panel_height_mm)
+
+
+def compute_consequences(ref_geom, ref_card, target_geom, target_card, settings):
+    """Quantify metal, mass, estimated pierces, nominal cut length and modified regions."""
+    width = float(settings.panel_width_mm)
+    height = float(settings.panel_height_mm)
+    plate_area = width * height
+    sym = ref_geom.symmetric_difference(target_geom)
+    mod_area = float(sym.area)
+    mod_pct = round((mod_area / plate_area) * 100.0, 2) if plate_area > 0 else 0.0
+    mod_bbox = None
+    if not sym.is_empty and mod_area > 1e-6:
+        minx, miny, maxx, maxy = sym.bounds
+        bw = round(max(0.0, maxx - minx), 2)
+        bh = round(max(0.0, maxy - miny), 2)
+        if bw > 0 and bh > 0:
+            mod_bbox = [round(max(0.0, minx), 2), round(max(0.0, miny), 2), bw, bh]
+
+    band_h = height / 3.0
+    # Panel coordinates: y=0 top, y=height bottom -> order matches band_metal_ratios [bas, centre, haut].
+    band_boxes = (
+        box(0.0, 2.0 * band_h, width, height),
+        box(0.0, band_h, width, 2.0 * band_h),
+        box(0.0, 0.0, width, band_h),
+    )
+    modified_bands = [
+        _BAND_LABELS[i]
+        for i in range(3)
+        if float(sym.intersection(band_boxes[i]).area) > 1.0
+    ]
+    return {
+        "metal_ratio_delta": round(target_card["metal_ratio"] - ref_card["metal_ratio"], 4),
+        "mass_delta_kg": round(target_card["mass_kg"] - ref_card["mass_kg"], 4),
+        "piercings_delta": int(target_card["closed_contours"] - ref_card["closed_contours"]),
+        "cut_length_delta_mm": round(target_card["cut_length_mm"] - ref_card["cut_length_mm"], 2),
+        "findings_delta": int(target_card["findings_count"] - ref_card["findings_count"]),
+        "modified_area_mm2": round(mod_area, 2),
+        "modified_area_percent": mod_pct,
+        "modified_bands": modified_bands,
+        "modified_bbox_mm": mod_bbox,
+    }
+
+
+def _study_arbitration_summary(brief):
+    if brief and isinstance(brief.get("arbitration"), dict):
+        arb = brief["arbitration"]
+        if arb.get("choice") == "explore_study":
+            return {
+                "choice": "explore_study",
+                "author": arb.get("author", ""),
+                "reason": arb.get("reason", ""),
+                "max_open_percent": (arb.get("rule_reference") or {}).get("max_open_percent"),
+            }
+    return None
 
 
 def propose_composition_variants(
@@ -287,6 +352,7 @@ def propose_composition_variants(
         band_deltas = [
             round(card["band_metal_ratios"][i] - original_card["band_metal_ratios"][i], 4) for i in range(3)
         ]
+        consequences = compute_consequences(original_geom, original_card, cand_geom, card, settings)
         seen_hashes.add(cand_hash)
         retained_motifs.append(cand_motif)
         retained.append(
@@ -299,21 +365,13 @@ def propose_composition_variants(
                 **card,
                 "silhouette_distance": min_dist,
                 "band_deltas": band_deltas,
+                "consequences_vs_original": consequences,
                 **({"opening_mode": cand_report["opening_mode"], "opening_zone_metal_mm2": cand_report["opening_zone_metal_mm2"]} if "opening_mode" in cand_report else {}),
                 "duration_ms": round((time.perf_counter() - t0) * 1000.0, 2),
             }
         )
 
-    study_arbitration = None
-    if brief and isinstance(brief.get("arbitration"), dict):
-        arb = brief["arbitration"]
-        if arb.get("choice") == "explore_study":
-            study_arbitration = {
-                "choice": "explore_study",
-                "author": arb.get("author", ""),
-                "reason": arb.get("reason", ""),
-                "max_open_percent": (arb.get("rule_reference") or {}).get("max_open_percent"),
-            }
+    study_arbitration = _study_arbitration_summary(brief)
 
     scope_fingerprint = digest(
         {
@@ -342,6 +400,7 @@ def propose_composition_variants(
         "panel_width_mm": width,
         "panel_height_mm": height,
         "thickness_mm": float(settings.thickness_mm),
+        "density_kg_m3": float(settings.density_kg_m3),
         "original": original_card,
         "variants": retained,
         "rejected": rejected,
@@ -352,6 +411,263 @@ def propose_composition_variants(
             "clear_opening_area_tolerance_mm2": CLEAR_OPENING_AREA_TOLERANCE_MM2,
         },
         **({"dense_zone_note": dense_note} if dense_note else {}),
+        **({"preserved_zones": zones} if zones else {}),
+        **({"study_arbitration": study_arbitration} if study_arbitration else {}),
+        "scope_fingerprint": scope_fingerprint,
+    }
+
+
+def _shift_flat_rhythm(flat_spec, factor, seed_delta, dense_shift, settings):
+    height = float(settings.panel_height_mm)
+    new_step = round(max(60.0, min(height / 2.0, flat_spec["node_step_mm"] * factor)), 2)
+    if abs(new_step - flat_spec["node_step_mm"]) < 1.0:
+        new_step = round(max(60.0, min(height / 2.0, flat_spec["node_step_mm"] + (24.0 if factor >= 1.0 else -24.0))), 2)
+    new_seed = (int(flat_spec["seed"]) + seed_delta) % (2**31 - 1)
+    next_spec = dict(flat_spec)
+    next_spec["node_step_mm"] = new_step
+    next_spec["seed"] = new_seed
+    if dense_shift > 0:
+        idx = DENSE_BANDS.index(flat_spec["dense_band"])
+        next_spec["dense_band"] = DENSE_BANDS[(idx + dense_shift) % len(DENSE_BANDS)]
+    return next_spec
+
+
+def _flat_part(spec, part):
+    if "combine" in spec:
+        return dict(spec["combine"][part])
+    return dict(spec)
+
+
+def _merge_locked_zones(zones_a, zones_b):
+    merged = []
+    seen = set()
+    for rect in [*(zones_a or []), *(zones_b or [])]:
+        key = tuple(round(float(v), 4) for v in rect)
+        if key not in seen:
+            seen.add(key)
+            merged.append([float(v) for v in rect])
+    return merged[:16]
+
+
+def derive_composition_variant(
+    root,
+    panel,
+    *,
+    action,
+    source_parameters,
+    partner_parameters=None,
+    keep_band="bottom",
+    split_y_ratio=0.5,
+    rhythm_step=1,
+    preserved_zones=None,
+):
+    """Read-only B4 derivation ('vary_rhythm') or band combination ('combine_band').
+
+    Reconstructs structural seam joints on combination, re-runs all geometric/brief checks
+    and A2 preserved-zone enforcement, and never mutates the project on disk.
+    """
+    t0 = time.perf_counter()
+    if action not in _DERIVE_ACTIONS:
+        raise InputError(f"Action de dérivation inconnue : {action}.")
+
+    root, project = projects.load(root)
+    revision, folder, report = projects.active(root, project)
+    if type(panel) is not int or not 1 <= panel <= len(report["panels"]):
+        raise InputError("Panneau inconnu.")
+    settings = strict(Settings, project["settings"])
+    width, height = float(settings.panel_width_mm), float(settings.panel_height_mm)
+    original_geom = wkt.loads((folder / f"panel-{panel:02d}.wkt").read_text())
+
+    brief = load_project_brief(root)
+    brief_sha = file_digest(root / "cutting-brief.json") if brief is not None else None
+    zones, preserved_geom = _preserved_rects(preserved_zones, settings)
+
+    source_spec = validate_composition(source_parameters, settings)
+    source_geom, source_report = generate_bamboo_composition(settings, source_spec)
+    original_card = _card_metrics(root, original_geom, settings, _render_svg(original_geom, settings))
+    source_card = _card_metrics(root, source_geom, settings, _render_svg(source_geom, settings))
+
+    partner_geom = None
+    partner_card = None
+    seam_summary = None
+
+    if action == "vary_rhythm":
+        if type(rhythm_step) is not int or not 1 <= rhythm_step <= 12:
+            raise InputError("Indice de variation du rythme invalide (1 à 12 requis).")
+        source_motif = interior_motif(
+            source_geom, width, height, source_spec["border_mm"], source_report["bindings_y_mm"], source_spec["binding_width_mm"]
+        )
+        rot = (rhythm_step - 1) % len(_RHYTHM_SHIFTS)
+        extra_seed = ((rhythm_step - 1) // len(_RHYTHM_SHIFTS)) * 97
+        ordered_shifts = _RHYTHM_SHIFTS[rot:] + _RHYTHM_SHIFTS[:rot]
+
+        chosen = None
+        fallback = None
+        errors = []
+        for factor, seed_delta, dense_shift in ordered_shifts:
+            if "combine" in source_spec:
+                cand_params = dict(source_spec)
+                cand_params["combine"] = {
+                    **source_spec["combine"],
+                    "top": _shift_flat_rhythm(source_spec["combine"]["top"], factor, seed_delta + extra_seed, dense_shift, settings),
+                    "bottom": _shift_flat_rhythm(source_spec["combine"]["bottom"], factor, seed_delta + extra_seed + 5, dense_shift, settings),
+                }
+                cand_params["seed"] = (int(source_spec["seed"]) + seed_delta + extra_seed) % (2**31 - 1)
+                cand_params["node_step_mm"] = cand_params["combine"]["bottom"]["node_step_mm"]
+            else:
+                cand_params = _shift_flat_rhythm(source_spec, factor, seed_delta + extra_seed, dense_shift, settings)
+            try:
+                cand_spec = validate_composition(cand_params, settings)
+                cand_geom, cand_report = generate_bamboo_composition(settings, cand_spec)
+                if preserved_geom is not None:
+                    check_preserved(original_geom, cand_geom, preserved_geom, "composition")
+            except InputError as exc:
+                errors.append(str(exc))
+                continue
+            cand_hash = cand_report["normalized_sha256"]
+            if cand_hash == source_report["normalized_sha256"]:
+                continue
+            cand_motif = interior_motif(
+                cand_geom, width, height, cand_spec["border_mm"], cand_report["bindings_y_mm"], cand_spec["binding_width_mm"]
+            )
+            dist_from_source = translation_aligned_silhouette_distance(source_motif, cand_motif)
+            if dist_from_source >= SILHOUETTE_MIN_DISTANCE:
+                chosen = (cand_spec, cand_geom, cand_report, cand_motif, dist_from_source)
+                break
+            if fallback is None or dist_from_source > fallback[4]:
+                fallback = (cand_spec, cand_geom, cand_report, cand_motif, dist_from_source)
+
+        picked = chosen or fallback
+        if picked is None:
+            detail = errors[0] if errors else "aucun rythme distinct n’a satisfait les contraintes."
+            raise InputError(f"Impossible de varier le rythme : {detail}")
+
+        derived_spec, derived_geom, derived_report, derived_motif, _ = picked
+        cid = f"rhythm-{derived_spec['layout']}-s{derived_spec['seed']}-r{rhythm_step}"
+        if "combine" in derived_spec:
+            label = f"Combinaison · rythme {rhythm_step} (pas {round(derived_spec['node_step_mm'])} mm)"
+        else:
+            label = f"{_LAYOUT_LABELS[derived_spec['layout']]} · rythme {rhythm_step} (pas {round(derived_spec['node_step_mm'])} mm)"
+    else:
+        if partner_parameters is None:
+            raise InputError("Épinglez d’abord une variante partenaire pour combiner les deux parties.")
+        if keep_band not in _KEEP_BANDS:
+            raise InputError("Partie à conserver invalide (« bottom » ou « top » requis).")
+        partner_spec = validate_composition(partner_parameters, settings)
+        partner_geom, _ = generate_bamboo_composition(settings, partner_spec)
+        partner_card = _card_metrics(root, partner_geom, settings, _render_svg(partner_geom, settings))
+
+        if keep_band == "bottom":
+            bottom_part_spec = _flat_part(source_spec, "bottom")
+            top_part_spec = _flat_part(partner_spec, "top")
+            band_desc = "Bas conservé + haut épinglé"
+        else:
+            top_part_spec = _flat_part(source_spec, "top")
+            bottom_part_spec = _flat_part(partner_spec, "bottom")
+            band_desc = "Haut conservé + bas épinglé"
+
+        merged_locked = _merge_locked_zones(source_spec.get("locked_zones"), partner_spec.get("locked_zones"))
+        check_zone_conflicts(original_geom, preserved_geom, merged_locked)
+
+        combined_params = {
+            "family": source_spec["family"],
+            "generator_version": 2,
+            "seed": source_spec["seed"],
+            "layout": source_spec["layout"],
+            "cane_count": source_spec["cane_count"],
+            "dense_band": source_spec["dense_band"],
+            "border_mm": max(source_spec["border_mm"], partner_spec["border_mm"]),
+            "binding_heights_ratio": source_spec["binding_heights_ratio"],
+            "binding_width_mm": max(source_spec["binding_width_mm"], partner_spec["binding_width_mm"]),
+            **({"opening_zone": source_spec["opening_zone"], "opening_mode": source_spec.get("opening_mode", "leafless")} if "opening_zone" in source_spec else {}),
+            **({"locked_zones": merged_locked} if merged_locked else {}),
+            **({"source_links": source_spec["source_links"]} if "source_links" in source_spec else {}),
+            "combine": {
+                "top": top_part_spec,
+                "bottom": bottom_part_spec,
+                "split_y_ratio": split_y_ratio,
+            },
+        }
+        derived_spec = validate_composition(combined_params, settings)
+        derived_geom, derived_report = generate_bamboo_composition(settings, derived_spec)
+        if preserved_geom is not None:
+            check_preserved(original_geom, derived_geom, preserved_geom, "composition")
+        derived_motif = interior_motif(
+            derived_geom, width, height, derived_spec["border_mm"], derived_report["bindings_y_mm"], derived_spec["binding_width_mm"]
+        )
+        split_pct = round(derived_spec["combine"]["split_y_ratio"] * 100)
+        cid = f"combine-{keep_band}-{derived_report['normalized_sha256'][:10]}"
+        label = f"{band_desc} (raccord {split_pct} %)"
+
+    original_motif = interior_motif(
+        original_geom, width, height, derived_spec["border_mm"], derived_report["bindings_y_mm"], derived_spec["binding_width_mm"]
+    )
+    silhouette_dist = translation_aligned_silhouette_distance(original_motif, derived_motif)
+    card = _card_metrics(root, derived_geom, settings, _render_svg(derived_geom, settings))
+    band_deltas = [
+        round(card["band_metal_ratios"][i] - original_card["band_metal_ratios"][i], 4) for i in range(3)
+    ]
+    consequences_vs_original = compute_consequences(original_geom, original_card, derived_geom, card, settings)
+    consequences_vs_source = compute_consequences(source_geom, source_card, derived_geom, card, settings)
+    consequences_vs_partner = (
+        compute_consequences(partner_geom, partner_card, derived_geom, card, settings)
+        if partner_geom is not None and partner_card is not None
+        else None
+    )
+
+    if action == "combine_band":
+        seam_summary = {
+            "seam_y_mm": derived_report["seam_y_mm"],
+            "seam_width_mm": derived_report["seam_width_mm"],
+            "keep_band": keep_band,
+            "split_y_ratio": derived_spec["combine"]["split_y_ratio"],
+            "pruned_fragments": int(derived_report["pruned_fragments"]),
+            "filled_seam_pinholes": int(derived_report["filled_seam_pinholes"]),
+            "connected_to_frame": bool(derived_report["connected_to_frame"]),
+            "disconnected_finding": "DISCONNECTED_METAL" in card["findings_codes"],
+        }
+
+    duration_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    variant_card = {
+        "id": cid,
+        "label": label,
+        "layout": derived_spec["layout"],
+        "seed": derived_spec["seed"],
+        "parameters": derived_spec,
+        **card,
+        "silhouette_distance": silhouette_dist,
+        "band_deltas": band_deltas,
+        "consequences_vs_original": consequences_vs_original,
+        **({"opening_mode": derived_report["opening_mode"], "opening_zone_metal_mm2": derived_report["opening_zone_metal_mm2"]} if "opening_mode" in derived_report else {}),
+        "duration_ms": duration_ms,
+    }
+    study_arbitration = _study_arbitration_summary(brief)
+    scope_fingerprint = digest(
+        {
+            "base_revision": revision["id"],
+            "panel": panel,
+            "settings": project["settings"],
+            "brief_sha256": brief_sha,
+            "preserved_zones": zones,
+            "action": action,
+            "source_sha256": source_report["normalized_sha256"],
+            "derived_sha256": derived_report["normalized_sha256"],
+        }
+    )
+    return {
+        "schema_version": 1,
+        "purpose": "composition_variant_derivation",
+        "action": action,
+        "base_revision": revision["id"],
+        "panel": panel,
+        "panel_width_mm": width,
+        "panel_height_mm": height,
+        "thickness_mm": float(settings.thickness_mm),
+        "density_kg_m3": float(settings.density_kg_m3),
+        "variant": variant_card,
+        "consequences_vs_source": consequences_vs_source,
+        **({"consequences_vs_partner": consequences_vs_partner} if consequences_vs_partner is not None else {}),
+        **({"seam_summary": seam_summary} if seam_summary is not None else {}),
         **({"preserved_zones": zones} if zones else {}),
         **({"study_arbitration": study_arbitration} if study_arbitration else {}),
         "scope_fingerprint": scope_fingerprint,

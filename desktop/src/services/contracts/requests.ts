@@ -633,6 +633,17 @@ export const RequestContracts = {
       ),
     ),
   }),
+  derive_composition_variant: request('derive_composition_variant', {
+    ...path,
+    panel,
+    action: Schema.Literals(['vary_rhythm', 'combine_band']),
+    source_parameters: CompositionParameters,
+    partner_parameters: optional(nullable(CompositionParameters)),
+    keep_band: optional(Schema.Literals(['bottom', 'top'])),
+    split_y_ratio: optional(finite.check(Schema.isBetween({ minimum: 0.25, maximum: 0.75 }))),
+    rhythm_step: optional(integer.check(Schema.isBetween({ minimum: 1, maximum: 12 }))),
+    preserved_zones: preservedZones,
+  }),
   propose_junction_variants: request('propose_junction_variants', {
     ...path,
     panel,

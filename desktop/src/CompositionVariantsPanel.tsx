@@ -23,7 +23,36 @@ type Props = {
   onKeepOriginal: () => void;
 };
 
-/** B3 · Lazy comparator of bounded deterministic bamboo compositions alongside the fixed original witness. */
+type DerivedEntry = {
+  variant: Data;
+  action: 'vary_rhythm' | 'combine_band';
+  sourceLabel: string;
+  consequencesVsSource: Data;
+  seamSummary?: Data;
+};
+
+function signed(value: number, digits = 1): string {
+  const prefix = value > 0 ? '+' : '';
+  return `${prefix}${number(value, digits)}`;
+}
+
+function signedInt(value: number): string {
+  return value > 0 ? `+${value}` : `${value}`;
+}
+
+function ConsequencesBlock({ label, data }: { label: string; data: Data }) {
+  const bands = data.modified_bands?.length ? data.modified_bands.join(', ') : 'aucune';
+  return (
+    <p className="helper composition-consequences">
+      <strong>{label}</strong> · métal {signed(data.metal_ratio_delta * 100, 1)} pts ({signed(data.mass_delta_kg, 2)}{' '}
+      kg) · amorçages estimés {signedInt(data.piercings_delta)} · coupe {signed(data.cut_length_delta_mm / 1000, 2)} m ·
+      zones modifiées {number(data.modified_area_mm2, 0)} mm² ({number(data.modified_area_percent, 1)} %, bandes :{' '}
+      {bands}).
+    </p>
+  );
+}
+
+/** B3/B4 · Lazy comparator & read-only variant explorer alongside the fixed original witness. */
 export default function CompositionVariantsPanel({
   path,
   panel,
@@ -52,6 +81,11 @@ export default function CompositionVariantsPanel({
     Math.round(heightMm * 0.18),
   ]);
   const [comparison, setComparison] = useState<Data | null>(null);
+  const [pinnedVariant, setPinnedVariant] = useState<Data | null>(null);
+  const [derivedEntries, setDerivedEntries] = useState<DerivedEntry[]>([]);
+  const [keepBand, setKeepBand] = useState<'bottom' | 'top'>('bottom');
+  const [rhythmStep, setRhythmStep] = useState(1);
+  const [resumedNotice, setResumedNotice] = useState('');
   const [selectedId, setSelectedId] = useState<string>('');
   const [applying, setApplying] = useState(false);
 
@@ -65,10 +99,22 @@ export default function CompositionVariantsPanel({
 
   useEffect(() => {
     setComparison(null);
+    setPinnedVariant(null);
+    setDerivedEntries([]);
+    setResumedNotice('');
     setSelectedId('');
   }, [path, panel]);
 
+  function resetSession() {
+    setComparison(null);
+    setPinnedVariant(null);
+    setDerivedEntries([]);
+    setResumedNotice('');
+    setSelectedId('');
+  }
+
   async function compare() {
+    setResumedNotice('');
     const response = await perform({
       operation: 'propose_composition_variants',
       path,
@@ -82,8 +128,86 @@ export default function CompositionVariantsPanel({
     });
     if (response) {
       setComparison(response);
+      setDerivedEntries([]);
       setSelectedId(response.variants?.[0]?.id ?? '');
     }
+  }
+
+  async function varyRhythm(variant: Data) {
+    if (!variant || stale || applying) return;
+    const step = ((rhythmStep - 1) % 12) + 1;
+    const response = await perform({
+      operation: 'derive_composition_variant',
+      path,
+      panel,
+      action: 'vary_rhythm',
+      source_parameters: variant.parameters,
+      rhythm_step: step,
+      ...(preserved.length ? { preserved_zones: preserved } : {}),
+    });
+    if (response?.variant) {
+      setRhythmStep((step % 12) + 1);
+      setDerivedEntries((prev) => [
+        {
+          variant: response.variant,
+          action: 'vary_rhythm',
+          sourceLabel: variant.label,
+          consequencesVsSource: response.consequences_vs_source,
+        },
+        ...prev.filter((entry) => entry.variant.id !== response.variant.id).slice(0, 3),
+      ]);
+      setSelectedId(response.variant.id);
+    }
+  }
+
+  async function combineWithPinned(variant: Data) {
+    if (!variant || !pinnedVariant || stale || applying) return;
+    const response = await perform({
+      operation: 'derive_composition_variant',
+      path,
+      panel,
+      action: 'combine_band',
+      source_parameters: variant.parameters,
+      partner_parameters: pinnedVariant.parameters,
+      keep_band: keepBand,
+      split_y_ratio: 0.5,
+      ...(preserved.length ? { preserved_zones: preserved } : {}),
+    });
+    if (response?.variant) {
+      setDerivedEntries((prev) => [
+        {
+          variant: response.variant,
+          action: 'combine_band',
+          sourceLabel: `${variant.label} + ${pinnedVariant.label}`,
+          consequencesVsSource: response.consequences_vs_source,
+          seamSummary: response.seam_summary,
+        },
+        ...prev.filter((entry) => entry.variant.id !== response.variant.id).slice(0, 3),
+      ]);
+      setSelectedId(response.variant.id);
+    }
+  }
+
+  function resumeFrom(variant: Data) {
+    const params = variant.parameters ?? {};
+    if (params.dense_band && ['none', 'bottom', 'center', 'top'].includes(params.dense_band)) {
+      setDenseZones(params.dense_band);
+    }
+    if (typeof params.cane_count === 'number') {
+      setCaneCount(Math.max(2, Math.min(8, Math.round(params.cane_count))));
+    }
+    if (typeof params.seed === 'number') {
+      setBaseSeed(Math.max(0, Math.round(params.seed)));
+    }
+    if (Array.isArray(params.opening_zone) && params.opening_zone.length === 4) {
+      setUseOpening(true);
+      setOpeningRect(params.opening_zone as Rect);
+      setOpeningMode(params.opening_mode === 'clear' ? 'clear' : 'leafless');
+    } else {
+      setUseOpening(false);
+    }
+    setSelectedId(variant.id);
+    setResumedNotice(`Paramètres repris depuis « ${variant.label} » (sans modifier le projet).`);
   }
 
   async function applyVariant(variant: Data) {
@@ -108,21 +232,119 @@ export default function CompositionVariantsPanel({
         ...(preserved.length ? { panel, preserved_zones: preserved } : {}),
       });
       if (applied) {
-        setComparison(null);
-        setSelectedId('');
+        resetSession();
       }
     } finally {
       setApplying(false);
     }
   }
 
-  const selectedVariant = comparison?.variants?.find((v: Data) => v.id === selectedId) ?? null;
+  const allCandidates: Data[] = [
+    ...(pinnedVariant &&
+    !comparison?.variants?.some((v: Data) => v.id === pinnedVariant.id) &&
+    !derivedEntries.some((e) => e.variant.id === pinnedVariant.id)
+      ? [pinnedVariant]
+      : []),
+    ...(comparison?.variants ?? []),
+    ...derivedEntries.map((entry) => entry.variant),
+  ];
+  const selectedVariant = allCandidates.find((v: Data) => v.id === selectedId) ?? null;
+
+  function renderVariantCard(variant: Data, derived?: DerivedEntry) {
+    const isPinned = pinnedVariant?.id === variant.id;
+    const canCombine = Boolean(pinnedVariant && pinnedVariant.id !== variant.id && !stale && !applying && !busy);
+    return (
+      <article
+        key={variant.id}
+        className="composition-card"
+        data-selected={selectedId === variant.id || undefined}
+        data-pinned={isPinned || undefined}
+      >
+        <div className="composition-card-head">
+          <label className="check">
+            <input
+              type="radio"
+              name="b3-composition-choice"
+              checked={selectedId === variant.id}
+              onChange={() => setSelectedId(variant.id)}
+            />
+            <strong>{variant.label}</strong>
+          </label>
+          {isPinned && <span className="composition-badge">Épinglée</span>}
+          {derived && (
+            <span className="composition-badge">
+              {derived.action === 'combine_band' ? 'Combinaison' : 'Rythme dérivé'}
+            </span>
+          )}
+        </div>
+        <img src={svgImage(variant.svg)} alt={`Variante ${variant.label}`} />
+        <p className="helper">
+          Métal {number(variant.metal_ratio * 100, 1)} % · ajour {number(variant.open_area_percent, 1)} % ·{' '}
+          {number(variant.mass_kg, 2)} kg · coupe {number(variant.cut_length_mm / 1000, 2)} m ·{' '}
+          {variant.closed_contours} amorçages estimés · {variant.findings_count} alerte(s) · écart silhouette{' '}
+          {number(variant.silhouette_distance * 100, 1)} %.
+        </p>
+        {variant.consequences_vs_original && (
+          <ConsequencesBlock label="Vs original" data={variant.consequences_vs_original} />
+        )}
+        {derived && <ConsequencesBlock label={`Vs ${derived.sourceLabel}`} data={derived.consequencesVsSource} />}
+        {derived?.seamSummary && (
+          <p className="helper">
+            Raccord reconstruit à y = {number(derived.seamSummary.seam_y_mm, 0)} mm (largeur{' '}
+            {number(derived.seamSummary.seam_width_mm, 1)} mm) ·{' '}
+            {derived.seamSummary.disconnected_finding ? 'alerte métal déconnecté' : 'relié au cadre'}
+            {derived.seamSummary.pruned_fragments > 0
+              ? ` · ${derived.seamSummary.pruned_fragments} fragment(s) coupé(s) retiré(s)`
+              : ''}
+            .
+          </p>
+        )}
+        {variant.opening_mode && (
+          <p className="helper">
+            Fenêtre ({variant.opening_mode === 'clear' ? 'entièrement vide' : 'sans feuilles'}) :{' '}
+            {number(variant.opening_zone_metal_mm2, 1)} mm² de métal dans la zone.
+          </p>
+        )}
+        <div className="composition-actions">
+          <button
+            type="button"
+            disabled={busy || applying || stale}
+            onClick={() => setPinnedVariant(isPinned ? null : variant)}
+          >
+            {isPinned ? 'Désépingler' : 'Épingler'}
+          </button>
+          <button
+            type="button"
+            disabled={!native || busy || !usable || stale || applying}
+            onClick={() => void varyRhythm(variant)}
+          >
+            Varier le rythme
+          </button>
+          <button
+            type="button"
+            disabled={!native || !usable || !canCombine}
+            title={
+              pinnedVariant
+                ? `Combiner (${keepBand === 'bottom' ? 'bas' : 'haut'} de cette variante + complément de la variante épinglée)`
+                : 'Épinglez d’abord une autre variante pour combiner les deux parties'
+            }
+            onClick={() => void combineWithPinned(variant)}
+          >
+            Conserver cette partie
+          </button>
+          <button type="button" disabled={busy || applying} onClick={() => resumeFrom(variant)}>
+            Reprendre ici
+          </button>
+        </div>
+      </article>
+    );
+  }
 
   return (
     <div className="composition-variants">
       <p className="helper">
-        Génère localement jusqu’à 9 compositions bambou (3 mises en page × 3 graines), filtre les doublons et compare au
-        plus 2 alternatives à l’original sans modifier le projet.
+        Génère localement jusqu’à 9 compositions bambou (3 mises en page × 3 graines), filtre les doublons, permet
+        d’épingler, varier le rythme ou combiner deux parties avec raccord reconstruit, sans modifier le projet.
       </p>
       <div className="form-pair">
         <label className="field">
@@ -211,6 +433,11 @@ export default function CompositionVariantsPanel({
       >
         Comparer des compositions (bambou)
       </button>
+      {resumedNotice && (
+        <p className="helper" role="status">
+          {resumedNotice}
+        </p>
+      )}
 
       {comparison && (
         <section className="composition-results" aria-label="Comparaison de compositions">
@@ -228,9 +455,34 @@ export default function CompositionVariantsPanel({
           {comparison.dense_zone_note && <p className="helper">{comparison.dense_zone_note}</p>}
           <p className="helper">
             {comparison.tried_count} candidats évalués en {number(comparison.total_duration_ms, 0)} ms ·{' '}
-            {comparison.variants.length} alternative(s) distincte(s) retenue(s). Masse nette du panneau ; flèche non
-            calculée ; consommation de tôle estimée dans Dossier.
+            {comparison.variants.length} alternative(s) distincte(s) retenue(s). Panneau{' '}
+            {number(comparison.panel_width_mm, 0)} × {number(comparison.panel_height_mm, 0)} mm, ép.{' '}
+            {number(comparison.thickness_mm, 1)} mm
+            {comparison.density_kg_m3 ? `, densité ${number(comparison.density_kg_m3, 0)} kg/m³` : ''} · flèche non
+            calculée · consommation de tôle estimée dans Dossier.
           </p>
+          {pinnedVariant && (
+            <div className="composition-pinned-bar" role="status">
+              <span>
+                Variante épinglée : <strong>{pinnedVariant.label}</strong>
+              </span>
+              <label className="field composition-band-pick">
+                <span>Partie à conserver</span>
+                <select value={keepBand} onChange={(e) => setKeepBand(e.target.value as 'bottom' | 'top')}>
+                  <option value="bottom">Bas de la variante + haut épinglé</option>
+                  <option value="top">Haut de la variante + bas épinglé</option>
+                </select>
+              </label>
+              <div className="composition-actions">
+                <button type="button" onClick={() => setSelectedId(pinnedVariant.id)}>
+                  Revenir à l’épinglée
+                </button>
+                <button type="button" onClick={() => setPinnedVariant(null)}>
+                  Désépingler
+                </button>
+              </div>
+            </div>
+          )}
           <div className="composition-cards" style={{ '--panel-aspect': `${widthMm} / ${heightMm}` } as CSSProperties}>
             <article className="composition-card">
               <strong>Original · témoin fixe</strong>
@@ -239,41 +491,17 @@ export default function CompositionVariantsPanel({
                 Métal {number(comparison.original.metal_ratio * 100, 1)} % · ajour{' '}
                 {number(comparison.original.open_area_percent, 1)} % · {number(comparison.original.mass_kg, 2)} kg ·
                 coupe {number(comparison.original.cut_length_mm / 1000, 2)} m · {comparison.original.closed_contours}{' '}
-                contours · {comparison.original.findings_count} alerte(s).
+                amorçages estimés · {comparison.original.findings_count} alerte(s).
               </p>
             </article>
-            {comparison.variants.map((variant: Data) => (
-              <article
-                key={variant.id}
-                className="composition-card"
-                data-selected={selectedId === variant.id || undefined}
-              >
-                <label className="check">
-                  <input
-                    type="radio"
-                    name="b3-composition-choice"
-                    checked={selectedId === variant.id}
-                    onChange={() => setSelectedId(variant.id)}
-                  />
-                  <strong>{variant.label}</strong>
-                </label>
-                <img src={svgImage(variant.svg)} alt={`Variante ${variant.label}`} />
-                <p className="helper">
-                  Métal {number(variant.metal_ratio * 100, 1)} % · ajour {number(variant.open_area_percent, 1)} % ·{' '}
-                  {number(variant.mass_kg, 2)} kg · coupe {number(variant.cut_length_mm / 1000, 2)} m ·{' '}
-                  {variant.closed_contours} contours · {variant.findings_count} alerte(s) · écart silhouette{' '}
-                  {number(variant.silhouette_distance * 100, 1)} %.
-                </p>
-                {variant.opening_mode && (
-                  <p className="helper">
-                    Fenêtre ({variant.opening_mode === 'clear' ? 'entièrement vide' : 'sans feuilles'}) :{' '}
-                    {number(variant.opening_zone_metal_mm2, 1)} mm² de métal dans la zone.
-                  </p>
-                )}
-              </article>
-            ))}
+            {pinnedVariant &&
+              !comparison.variants.some((v: Data) => v.id === pinnedVariant.id) &&
+              !derivedEntries.some((e) => e.variant.id === pinnedVariant.id) &&
+              renderVariantCard(pinnedVariant)}
+            {comparison.variants.map((variant: Data) => renderVariantCard(variant))}
+            {derivedEntries.map((entry) => renderVariantCard(entry.variant, entry))}
           </div>
-          {comparison.variants.length === 0 && (
+          {comparison.variants.length === 0 && derivedEntries.length === 0 && (
             <p className="helper">
               Aucune alternative admissible avec ces contraintes : consultez les rejets ci-dessous ou gardez l’original.
             </p>
@@ -295,8 +523,7 @@ export default function CompositionVariantsPanel({
               type="button"
               disabled={busy || applying}
               onClick={() => {
-                setComparison(null);
-                setSelectedId('');
+                resetSession();
                 onKeepOriginal();
               }}
             >
@@ -306,7 +533,7 @@ export default function CompositionVariantsPanel({
               type="button"
               className="primary"
               disabled={!native || busy || !usable || stale || applying || !selectedVariant}
-              onClick={() => void applyVariant(selectedVariant)}
+              onClick={() => selectedVariant && void applyVariant(selectedVariant)}
             >
               Appliquer la variante choisie
             </button>

@@ -16,8 +16,8 @@ use serde_json::Value;
 
 use crate::{
     geometry::{
-        CompositionVariants, CorrectionPreview, CorrectionProposal, Finding, GeometryStatus,
-        JunctionVariants, PrivacySightlines, Roundtrip, SvgCheck,
+        CompositionVariantDerivation, CompositionVariants, CorrectionPreview, CorrectionProposal, Finding,
+        GeometryStatus, JunctionVariants, PrivacySightlines, Roundtrip, SvgCheck,
     },
     mechanics::{MechanicalSolutionsComparison, StabilityStatus, View3D},
     primitives::{check_nonempty, check_panel, check_sha256, ExtraFields},
@@ -284,6 +284,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "create_motif_draft",
     "create_variant_study",
     "declare_workshop_sent",
+    "derive_composition_variant",
     "designate_output",
     "dismiss_settings_draft",
     "doctor",
@@ -382,6 +383,7 @@ pub enum DecodedResponse {
     CorrectionProposal(Box<CorrectionProposal>),
     CorrectionPreview(Box<CorrectionPreview>),
     CompositionVariants(Box<CompositionVariants>),
+    CompositionVariantDerivation(Box<CompositionVariantDerivation>),
     JunctionVariants(Box<JunctionVariants>),
     PrivacySightlines(Box<PrivacySightlines>),
     MechanicalSolutionsComparison(Box<MechanicalSolutionsComparison>),
@@ -409,6 +411,7 @@ impl DecodedResponse {
             Self::CorrectionProposal(v) => serde_json::to_value(v),
             Self::CorrectionPreview(v) => serde_json::to_value(v),
             Self::CompositionVariants(v) => serde_json::to_value(v),
+            Self::CompositionVariantDerivation(v) => serde_json::to_value(v),
             Self::JunctionVariants(v) => serde_json::to_value(v),
             Self::PrivacySightlines(v) => serde_json::to_value(v),
             Self::MechanicalSolutionsComparison(v) => serde_json::to_value(v),
@@ -535,6 +538,9 @@ pub fn decode_response(operation: &str, value: Value) -> Result<DecodedResponse,
             parse_and_validate(operation, value)?,
         ))),
         "propose_composition_variants" => Ok(DecodedResponse::CompositionVariants(Box::new(
+            parse_and_validate(operation, value)?,
+        ))),
+        "derive_composition_variant" => Ok(DecodedResponse::CompositionVariantDerivation(Box::new(
             parse_and_validate(operation, value)?,
         ))),
         "propose_junction_variants" => Ok(DecodedResponse::JunctionVariants(Box::new(

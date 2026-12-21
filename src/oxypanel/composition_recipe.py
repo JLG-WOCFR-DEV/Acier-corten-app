@@ -13,6 +13,7 @@ from shapely.affinity import rotate, translate
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
 
+from .geometry import polygons
 from .mechanical_case import digest, number
 from .model import InputError
 
@@ -47,8 +48,10 @@ _ALLOWED_KEYS = frozenset(
         "binding_width_mm",
         "locked_zones",
         "source_links",
+        "combine",
     )
 )
+_COMBINE_KEYS = frozenset(("top", "bottom", "split_y_ratio", "seam_width_mm"))
 _SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 _SOURCE_LINK_KEYS = frozenset(("brief_sha256", "source_sha256", "ai_archive_sha256", "deterministic"))
 
@@ -84,8 +87,8 @@ def _validate_source_links(links):
     return clean or None
 
 
-def validate_composition(parameters, settings):
-    """Fail-closed validation and normalization of a B2 composition recipe step."""
+def validate_composition(parameters, settings, *, _allow_combine=True):
+    """Fail-closed validation and normalization of a B2/B4 composition recipe step."""
     if not isinstance(parameters, dict):
         raise InputError("Paramètres de composition illisibles.")
     unknown = set(parameters) - _ALLOWED_KEYS
@@ -152,6 +155,36 @@ def validate_composition(parameters, settings):
 
     source_links = _validate_source_links(parameters.get("source_links"))
 
+    combine_raw = parameters.get("combine")
+    combine_clean = None
+    if combine_raw is not None:
+        if not _allow_combine:
+            raise InputError("Combinaison imbriquée non prise en charge (profondeur maximale 1).")
+        if gen_version < 2:
+            raise InputError("La combinaison de deux variantes exige generator_version = 2.")
+        if not isinstance(combine_raw, dict) or not set(combine_raw).issubset(_COMBINE_KEYS):
+            raise InputError("Paramètres de combinaison inconnus ou illisibles.")
+        if "top" not in combine_raw or "bottom" not in combine_raw:
+            raise InputError("La combinaison requiert les spécifications « top » et « bottom ».")
+        split_y_ratio = number(combine_raw.get("split_y_ratio", 0.5), "hauteur de raccord", 0.25, 0.75)
+        default_seam_w = min(45.0, max(float(settings.ligament_alert_mm) * 1.5, height * 0.028, 12.0))
+        seam_min = max(6.0, float(settings.ligament_alert_mm))
+        seam_max = max(seam_min, min(100.0, height * 0.12))
+        seam_width_mm = number(
+            combine_raw.get("seam_width_mm", min(seam_max, max(seam_min, default_seam_w))),
+            "largeur de raccord",
+            seam_min,
+            seam_max,
+        )
+        top_spec = validate_composition(combine_raw["top"], settings, _allow_combine=False)
+        bottom_spec = validate_composition(combine_raw["bottom"], settings, _allow_combine=False)
+        combine_clean = {
+            "top": top_spec,
+            "bottom": bottom_spec,
+            "split_y_ratio": float(split_y_ratio),
+            "seam_width_mm": float(seam_width_mm),
+        }
+
     if opening_zone is not None and opening_mode == "clear":
         ox, oy, ow, oh = opening_zone
         obox = box(ox, oy, ox + ow, oy + oh)
@@ -182,6 +215,7 @@ def validate_composition(parameters, settings):
         "binding_width_mm": float(binding_width),
         **({"locked_zones": locked_zones} if locked_zones else {}),
         **({"source_links": source_links} if source_links is not None else {}),
+        **({"combine": combine_clean} if combine_clean is not None else {}),
     }
 
 
@@ -208,9 +242,117 @@ def _band_metal_ratios(geometry, width, height):
     return [round(bot_ratio, 4), round(mid_ratio, 4), round(top_ratio, 4)]
 
 
+def _generate_combined_bamboo(settings, spec):
+    """Splice top and bottom bamboo compositions with a reconstructed horizontal tie rail."""
+    width = float(settings.panel_width_mm)
+    height = float(settings.panel_height_mm)
+    border = spec["border_mm"]
+    top_border = max(border, min(border * 1.4, height * 0.08))
+    bottom_border = max(border, min(border * 1.6, height * 0.09))
+    plate = box(0, 0, width, height)
+    frame = plate.difference(box(border, top_border, width - border, height - bottom_border))
+
+    opening_box = None
+    opening_mode = spec.get("opening_mode", "leafless") if "opening_zone" in spec else None
+    if "opening_zone" in spec:
+        ox, oy, ow, oh = spec["opening_zone"]
+        opening_box = box(ox, oy, ox + ow, oy + oh)
+
+    comb = spec["combine"]
+    split_y = round(height * comb["split_y_ratio"], 2)
+    seam_w = comb["seam_width_mm"]
+    seam_bar = _stroke([(0.0, split_y), (width, split_y)], seam_w)
+
+    if opening_box is not None and opening_mode == "clear":
+        if seam_bar.intersection(opening_box).area > CLEAR_OPENING_AREA_TOLERANCE_MM2:
+            raise InputError(
+                f"Le raccord horizontal (y = {split_y:g} mm) traverse la fenêtre entièrement vide {spec['opening_zone']} : "
+                "déplacez la hauteur de coupe ou la fenêtre ; aucun raccord n’est coupé automatiquement."
+            )
+        if frame.intersection(opening_box).area > CLEAR_OPENING_AREA_TOLERANCE_MM2:
+            raise InputError(f"Le cadre extérieur empiète sur la fenêtre entièrement vide {spec['opening_zone']}.")
+
+    top_geom, top_report = generate_bamboo_composition(settings, comb["top"])
+    bottom_geom, bottom_report = generate_bamboo_composition(settings, comb["bottom"])
+
+    top_half = top_geom.intersection(box(0.0, 0.0, width, split_y))
+    bottom_half = bottom_geom.intersection(box(0.0, split_y, width, height))
+
+    parts = [frame, top_half, bottom_half, seam_bar]
+    for lx, ly, lw, lh in spec.get("locked_zones", []):
+        parts.append(box(lx, ly, lx + lw, ly + lh))
+    merged = unary_union(parts).intersection(plate)
+
+    # Prune severed floating leaf/twig fragments disconnected from the outer frame/seam rail.
+    all_polys = polygons(merged)
+    kept_polys = [p for p in all_polys if p.intersects(frame)]
+    pruned_fragments = len(all_polys) - len(kept_polys)
+
+    # Weld tiny seam-induced pinholes strictly inside the horizontal splice band.
+    seam_band = box(0.0, max(0.0, split_y - seam_w * 0.8), width, min(height, split_y + seam_w * 0.8))
+    filled_pinholes = 0
+    cleaned_polys = []
+    for poly in kept_polys:
+        kept_holes = []
+        for ring in poly.interiors:
+            hole_poly = Polygon(ring)
+            if (
+                hole_poly.intersects(seam_band)
+                and (opening_box is None or not hole_poly.intersects(opening_box))
+                and hole_poly.buffer(-float(settings.hole_alert_mm) * 0.55).is_empty
+            ):
+                filled_pinholes += 1
+                continue
+            kept_holes.append(ring)
+        cleaned_polys.append(Polygon(poly.exterior, kept_holes))
+
+    result = normalize_geometry(unary_union(cleaned_polys).intersection(plate))
+    if result.is_empty or result.area <= 0:
+        raise InputError("La composition combinée est vide.")
+
+    opening_metal_mm2 = float(result.intersection(opening_box).area) if opening_box is not None else 0.0
+    if opening_box is not None and opening_mode == "clear" and opening_metal_mm2 > CLEAR_OPENING_AREA_TOLERANCE_MM2:
+        raise InputError(
+            f"La fenêtre entièrement vide {spec['opening_zone']} contient encore {opening_metal_mm2:.2f} mm² de métal "
+            f"(tolérance {CLEAR_OPENING_AREA_TOLERANCE_MM2:g} mm²)."
+        )
+
+    metal_ratio = float(result.area / plate.area)
+    bindings_y = sorted({*top_report["bindings_y_mm"], *bottom_report["bindings_y_mm"], split_y})
+    report = {
+        "generator": GENERATOR_ID,
+        "generator_version": spec["generator_version"],
+        "deterministic": True,
+        "combined": True,
+        "family": spec["family"],
+        "layout": spec["layout"],
+        "seed": spec["seed"],
+        "dimensions_mm": [width, height],
+        "canes": max(top_report["canes"], bottom_report["canes"]),
+        "leaves": top_report["leaves"] + bottom_report["leaves"],
+        "bindings_y_mm": bindings_y,
+        "seam_y_mm": split_y,
+        "seam_width_mm": seam_w,
+        "split_y_ratio": comb["split_y_ratio"],
+        "pruned_fragments": pruned_fragments,
+        "filled_seam_pinholes": filled_pinholes,
+        "connected_to_frame": True,
+        "locked_zones_count": len(spec.get("locked_zones", [])),
+        **({"opening_mode": opening_mode, "opening_zone_metal_mm2": round(opening_metal_mm2, 4)} if opening_box is not None else {}),
+        "metal_ratio": round(metal_ratio, 4),
+        "open_area_percent": round((1.0 - metal_ratio) * 100.0, 2),
+        "band_metal_ratios": _band_metal_ratios(result, width, height),
+        "normalized_sha256": digest(result.wkt),
+        **({"source_links": spec["source_links"]} if "source_links" in spec else {}),
+    }
+    return result, report
+
+
 def generate_bamboo_composition(settings, parameters):
     """Generate a deterministic, normalized bamboo panel geometry and its reproducible report."""
     spec = validate_composition(parameters, settings)
+    if "combine" in spec:
+        return _generate_combined_bamboo(settings, spec)
     rng = Random(spec["seed"])
     width = float(settings.panel_width_mm)
     height = float(settings.panel_height_mm)

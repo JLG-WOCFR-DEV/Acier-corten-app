@@ -666,6 +666,20 @@ def dispatch(request):
             border_mm=request.get("border_mm"),
             binding_heights_ratio=request.get("binding_heights_ratio"),
         )
+    if operation == "derive_composition_variant":
+        from . import composition_variants
+
+        return composition_variants.derive_composition_variant(
+            _required_text(request, "path"),
+            _required_value(request, "panel"),
+            action=_required_text(request, "action"),
+            source_parameters=_required_value(request, "source_parameters"),
+            partner_parameters=request.get("partner_parameters"),
+            keep_band=request.get("keep_band", "bottom"),
+            split_y_ratio=request.get("split_y_ratio", 0.5),
+            rhythm_step=request.get("rhythm_step", 1),
+            preserved_zones=request.get("preserved_zones"),
+        )
     if operation in ("propose_correction", "preview_correction", "propose_junction_variants", "apply_correction", "undo", "redo"):
         from . import corrections
 

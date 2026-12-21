@@ -52,8 +52,9 @@ import { fileURLToPath } from 'node:url';
 // 21 December, roadmap A4: missing-Documents import recovery and closed-select Alt+1..4 guard bring main to 536.7 KiB (budget 536 → 537); total JS 2 131.9 KiB stays under 2 135.
 // 21 December, roadmap B1: CompositionIntent & explainCompositionDrivers in cuttingPrompt.ts bring main to 538.4 KiB (budget 537 → 539), and the lazy IdeaStep controls (+5.1 kB) bring total JS to 2 138.6 KiB (budget 2 135 → 2 140).
 // 21 December, roadmap B3: CompositionParameters & CompositionVariants Effect contracts bring main to 541.7 KiB (budget 539 → 542), and the lazy CompositionVariantsPanel chunk (7.39 kB) brings total JS to 2 149.2 KiB (budget 2 140 → 2 150).
+// 21 December, roadmap B4: derive_composition_variant, CompositionConsequences & CompositionSeamSummary Effect contracts bring main to 543.0 KiB (budget 542 → 544), and the lazy CompositionVariantsPanel actions/consequences UI (12.48 kB) brings total JS to 2 155.5 KiB (budget 2 150 → 2 158).
 const budgets = [
-  ['main', 542],
+  ['main', 544],
   ['three', 615],
   ['metalRendering', 23],
   ['vendor', 500],
@@ -102,7 +103,7 @@ const defaultBudget = 120;
 // 16 December, roadmap 2.2 & 2.3: the recorded privacy status and Oxymax's reply (the SupplierResponse form in the
 // dossier chunk, its Effect contracts and two worker operations) bring the measured total to 2 119.5 KiB; budget
 // 2 115 → 2 125. Per-chunk limits stay unchanged.
-const totalBudget = 2150;
+const totalBudget = 2158;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

@@ -579,7 +579,7 @@ export const PatternParameters = Schema.Struct({
   }),
 );
 
-export const CompositionParameters = Schema.Struct({
+const compositionBaseFields = {
   family: optional(Schema.Literals(['bamboo'])),
   generator_version: optional(Schema.Literals([1, 2])),
   seed: optional(natural),
@@ -611,6 +611,45 @@ export const CompositionParameters = Schema.Struct({
       deterministic: optional(Schema.Boolean),
     }),
   ),
+};
+
+const CompositionBaseParameters = Schema.Struct(compositionBaseFields);
+
+export const CompositionParameters = Schema.Struct({
+  ...compositionBaseFields,
+  combine: optional(
+    Schema.Struct({
+      top: CompositionBaseParameters,
+      bottom: CompositionBaseParameters,
+      split_y_ratio: optional(finite.check(Schema.isBetween({ minimum: 0.25, maximum: 0.75 }))),
+      seam_width_mm: optional(positive),
+    }),
+  ),
+});
+
+const signedInt = finite.check(Schema.isInt());
+
+export const CompositionConsequences = record({
+  metal_ratio_delta: finite,
+  mass_delta_kg: finite,
+  piercings_delta: signedInt,
+  cut_length_delta_mm: finite,
+  findings_delta: signedInt,
+  modified_area_mm2: nonnegative,
+  modified_area_percent: finite.check(Schema.isBetween({ minimum: 0, maximum: 100 })),
+  modified_bands: Schema.Array(Schema.Literals(['bas', 'centre', 'haut'])),
+  modified_bbox_mm: nullable(RectTuple),
+});
+
+export const CompositionSeamSummary = record({
+  seam_y_mm: positive,
+  seam_width_mm: positive,
+  keep_band: Schema.Literals(['bottom', 'top']),
+  split_y_ratio: finite.check(Schema.isBetween({ minimum: 0.25, maximum: 0.75 })),
+  pruned_fragments: natural,
+  filled_seam_pinholes: natural,
+  connected_to_frame: Schema.Boolean,
+  disconnected_finding: Schema.Boolean,
 });
 
 const compositionCardFields = {
@@ -635,6 +674,7 @@ export const CompositionVariantCard = record({
   ...compositionCardFields,
   silhouette_distance: unitFraction,
   band_deltas: Schema.Tuple([finite, finite, finite]),
+  consequences_vs_original: optional(CompositionConsequences),
   opening_mode: optional(Schema.Literals(['leafless', 'clear'])),
   opening_zone_metal_mm2: optional(nonnegative),
   duration_ms: nonnegative,
@@ -652,6 +692,13 @@ export const CompositionRejected = record({
   normalized_sha256: optional(sha256),
 });
 
+const studyArbitrationSummary = record({
+  choice: Schema.Literal('explore_study'),
+  author: Schema.String,
+  reason: Schema.String,
+  max_open_percent: optional(nullable(positive)),
+});
+
 export const CompositionVariants = record({
   schema_version: Schema.Literal(1),
   purpose: Schema.Literal('composition_variants_comparison'),
@@ -660,6 +707,7 @@ export const CompositionVariants = record({
   panel_width_mm: positive,
   panel_height_mm: positive,
   thickness_mm: positive,
+  density_kg_m3: optional(positive),
   original: record(compositionCardFields),
   variants: Schema.Array(CompositionVariantCard).check(Schema.isMaxLength(2)),
   rejected: Schema.Array(CompositionRejected),
@@ -671,13 +719,25 @@ export const CompositionVariants = record({
   }),
   dense_zone_note: optional(text),
   preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
-  study_arbitration: optional(
-    record({
-      choice: Schema.Literal('explore_study'),
-      author: Schema.String,
-      reason: Schema.String,
-      max_open_percent: optional(nullable(positive)),
-    }),
-  ),
+  study_arbitration: optional(studyArbitrationSummary),
+  scope_fingerprint: sha256,
+});
+
+export const CompositionVariantDerivation = record({
+  schema_version: Schema.Literal(1),
+  purpose: Schema.Literal('composition_variant_derivation'),
+  action: Schema.Literals(['vary_rhythm', 'combine_band']),
+  base_revision: text,
+  panel,
+  panel_width_mm: positive,
+  panel_height_mm: positive,
+  thickness_mm: positive,
+  density_kg_m3: positive,
+  variant: CompositionVariantCard,
+  consequences_vs_source: CompositionConsequences,
+  consequences_vs_partner: optional(CompositionConsequences),
+  seam_summary: optional(CompositionSeamSummary),
+  preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+  study_arbitration: optional(studyArbitrationSummary),
   scope_fingerprint: sha256,
 });
