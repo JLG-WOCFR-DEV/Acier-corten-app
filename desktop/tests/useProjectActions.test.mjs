@@ -341,3 +341,28 @@ test('a one-click repair sends the protected zones of the open panel, and none w
   assert.equal(refused.state.proposal, undefined);
   assert.equal(refused.state.step, undefined);
 });
+test('A2: bridge, bridge_group, thicken and manual correction previews send active protected zones', async () => {
+  const leaf = [115, 110, 25, 25];
+  const bridgeResp = { parameters: { start: [10, 20], end: [30, 20], width_mm: 8 }, preserved_zones: [leaf] };
+  const f1 = fixture({ protectedZones: [leaf] }, [bridgeResp]);
+  await f1.make().prepareBridge([15, 20]);
+  assert.deepEqual(f1.calls[0].preserved_zones, [leaf]);
+
+  const groupResp = { parameters: { bridges: [{ start: [10, 20], end: [30, 20], width_mm: 8 }] }, preserved_zones: [leaf] };
+  const f2 = fixture({ protectedZones: [leaf] }, [groupResp]);
+  await f2.make().prepareBridges(8);
+  assert.deepEqual(f2.calls[0].preserved_zones, [leaf]);
+
+  const f3 = fixture({ protectedZones: [leaf] }, [{ id: 'proposal-1', preserved_zones: [leaf] }]);
+  await f3.make().prepareThicken({ code: 'THIN_LIGAMENT', position_mm: [40, 50] });
+  assert.deepEqual(f3.calls[0].preserved_zones, [leaf]);
+
+  const f4 = fixture({ protectedZones: [leaf], correction: 'simplify_contours' }, [{ id: 'proposal-2', preserved_zones: [leaf] }]);
+  await f4.make().previewCorrection();
+  assert.deepEqual(f4.calls[0].preserved_zones, [leaf]);
+
+  // Without zones, the field is omitted so requests stay minimal.
+  const f5 = fixture({ protectedZones: [], correction: 'simplify_contours' }, [{ id: 'proposal-3' }]);
+  await f5.make().previewCorrection();
+  assert.equal('preserved_zones' in f5.calls[0], false);
+});

@@ -498,6 +498,7 @@ def dispatch(request):
             width_mm=request.get("width_mm"),
             expected_revision=request.get("expected_revision"),
             all_islands=operation == "suggest_bridges",
+            preserved_zones=request.get("preserved_zones"),
         )
     if operation in ("load_workshop_profile", "save_workshop_profile"):
         from . import workshop_profile
@@ -656,6 +657,7 @@ def dispatch(request):
                 _required_value(request, "panel"),
                 _required_text(request, "correction"),
                 _required_value(request, "parameters"),
+                preserved_zones=request.get("preserved_zones"),
             )
         if operation == "preview_correction":
             return corrections.preview(
@@ -663,6 +665,7 @@ def dispatch(request):
                 _required_value(request, "panel"),
                 _required_text(request, "correction"),
                 _required_value(request, "parameters"),
+                preserved_zones=request.get("preserved_zones"),
             )
         if operation == "propose_junction_variants":
             return corrections.propose_junction_variants(
@@ -675,8 +678,17 @@ def dispatch(request):
                 reject_if_aggravated=bool(request.get("reject_if_aggravated", False)),
             )
         if operation == "apply_correction":
-            return corrections.apply(_required_text(request, "path"), _required_text(request, "proposal"))
-        return corrections.history(_required_text(request, "path"), -1 if operation == "undo" else 1)
+            return corrections.apply(
+                _required_text(request, "path"),
+                _required_text(request, "proposal"),
+                preserved_zones=request.get("preserved_zones"),
+            )
+        return corrections.history(
+            _required_text(request, "path"),
+            -1 if operation == "undo" else 1,
+            panel=request.get("panel"),
+            preserved_zones=request.get("preserved_zones"),
+        )
     if operation in (
         "adopt_recipe",
         "recover_recipe",
@@ -720,7 +732,7 @@ def dispatch(request):
             return recipe.designate_output(path, _required_text(request, "step"))
         if operation == "undo_recipe":
             return recipe.undo(path, _required_value(request, "direction"))
-        return recipe.apply_output(path)
+        return recipe.apply_output(path, panel=request.get("panel"), preserved_zones=request.get("preserved_zones"))
     raise InputError("Commande worker inconnue", code="schema")
 
 

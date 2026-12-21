@@ -639,7 +639,14 @@ export function GeometryParameters({
                 <button
                   className="primary full"
                   disabled={!native || busy || !usable || !proposalCurrent}
-                  onClick={() => perform({ operation: 'apply_correction', path: data.path, proposal: proposal.id })}
+                  onClick={() =>
+                    perform({
+                      operation: 'apply_correction',
+                      path: data.path,
+                      proposal: proposal.id,
+                      ...(protectedZones.length ? { preserved_zones: protectedZones } : {}),
+                    })
+                  }
                 >
                   Appliquer et réanalyser
                 </button>
@@ -658,6 +665,7 @@ export function GeometryParameters({
                   panel={panel}
                   correction={correction}
                   points={points}
+                  protectedZones={protectedZones}
                   native={native}
                   busy={busy}
                   perform={perform}

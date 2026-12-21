@@ -585,21 +585,26 @@ def undo(root, direction):
         return projects.snapshot(root)
 
 
-def apply_output(root):
+def apply_output(root, *, panel=None, preserved_zones=None):
     """Only the designated, successfully evaluated output becomes the project geometry."""
     with projects.project_writer(root) as root:
         root, project, directory, recipe = _recipe_for_update(root)
         for key in ('panel_width_mm', 'panel_height_mm', 'panels', 'gap_mm', 'tolerance_mm'):
             if project['settings'][key] != recipe['settings'][key]:
                 raise InputError('Dimensions ou discrétisation différentes de la recette : rétablir ses réglages ou adopter une nouvelle recette après analyse')
+        from .corrections import drawing_guard
+        guard = drawing_guard(root, project, panel, preserved_zones)
         recipe = evaluate(root, recipe['id'])
         if not recipe.get('output_ready'):
             raise InputError(recipe.get('output_reason') or 'Sortie de recette indisponible')
         step = next(item for item in recipe['steps'] if item['id']==recipe['output_step_id'])
         settings = strict(Settings, recipe['settings'])
         panels = _evaluation_panels(directory, recipe, step)
-        if digest([panel.wkt for panel in panels]) != step['output_sha256']:
+        if digest([item.wkt for item in panels]) != step['output_sha256']:
             raise InputError('Géométrie de sortie modifiée')
+        if guard is not None:
+            # Recipe steps know nothing of protected zones: its output is compared with the current drawing.
+            guard(panels[panel-1], 'recipe')
         definition = {'schema_version':1,'kind':'RecipeDefinition','recipe_id':recipe['id'],
                       'output_step_id':step['id'],'geometry_sha256':step['output_sha256'],
                       'steps':copy.deepcopy(recipe['steps'])}

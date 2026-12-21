@@ -126,7 +126,11 @@ test('a proposal computed with other protected zones is no longer current', () =
     assert.equal(proposalMatches(proposal, 1, tool, points, 0.1, [leaf]), true, tool);
     assert.equal(proposalMatches(proposal, 1, tool, points, 0.1, [leaf, [0, 0, 10, 10]]), false, tool);
   }
-  // A bridge drawn by hand does not record zones: it stays tied to its gesture only.
+  // Roadmap A2: hand-drawn tools also record top-level preserved_zones and expire if zones change.
   const bridge = { panel: 1, operation: 'bridge', parameters: { start: [70, 80], end: [20, 80], width_mm: 8 } };
-  assert.equal(proposalMatches(bridge, 1, 'bridge', points, 0.1, [leaf]), true);
+  assert.equal(proposalMatches(bridge, 1, 'bridge', points, 0.1, []), true);
+  assert.equal(proposalMatches(bridge, 1, 'bridge', points, 0.1, [leaf]), false);
+  const protectedBridge = { ...bridge, preserved_zones: [leaf] };
+  assert.equal(proposalMatches(protectedBridge, 1, 'bridge', points, 0.1, [leaf]), true);
+  assert.equal(proposalMatches(protectedBridge, 1, 'bridge', points, 0.1, []), false);
 });

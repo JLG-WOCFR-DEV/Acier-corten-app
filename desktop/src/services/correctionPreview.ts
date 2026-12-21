@@ -43,7 +43,8 @@ export function createCorrectionPreviewSession(
           value.base_revision !== task.request.revision ||
           value.panel !== task.request.payload.panel ||
           value.operation !== task.request.payload.correction ||
-          exactJson(value.parameters) !== exactJson(task.request.payload.parameters)
+          exactJson(value.parameters) !== exactJson(task.request.payload.parameters) ||
+          exactJson(value.preserved_zones ?? []) !== exactJson(task.request.payload.preserved_zones ?? [])
         )
           throw new WorkerContractError({
             operation: 'preview_correction',

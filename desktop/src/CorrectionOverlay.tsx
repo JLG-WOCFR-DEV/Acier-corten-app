@@ -25,6 +25,7 @@ export default function CorrectionOverlay({
   viewport,
   correction,
   points,
+  protectedZones,
   bridgeWidth,
   radius,
   amount,
@@ -45,6 +46,7 @@ export default function CorrectionOverlay({
   viewport?: DrawingViewport;
   correction: string;
   points: Points;
+  protectedZones?: readonly (readonly number[])[];
   bridgeWidth: number;
   radius: number;
   amount: number;
@@ -79,6 +81,7 @@ export default function CorrectionOverlay({
     height,
     previewIdentity,
     viewport,
+    protectedZones ?? [],
   ]);
   const currentContext = useRef(context);
   currentContext.current = context;
@@ -185,7 +188,14 @@ export default function CorrectionOverlay({
       service.current?.request({
         revision,
         identity: context,
-        payload: { operation: 'preview_correction', path, panel, correction, parameters: value },
+        payload: {
+          operation: 'preview_correction',
+          path,
+          panel,
+          correction,
+          parameters: value,
+          ...(protectedZones?.length ? { preserved_zones: protectedZones } : {}),
+        },
       });
     }, 80);
   }

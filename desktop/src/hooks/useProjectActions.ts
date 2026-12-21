@@ -468,6 +468,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       panel,
       center,
       expected_revision: data.project.active_revision,
+      ...(protectedZones.length ? { preserved_zones: protectedZones } : {}),
     });
     if (!response) return;
     const p = response.parameters;
@@ -498,6 +499,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       panel,
       width_mm,
       expected_revision: data.project.active_revision,
+      ...(protectedZones.length ? { preserved_zones: protectedZones } : {}),
     });
     if (!response) return;
     setCorrection('bridge_group');
@@ -541,6 +543,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       panel,
       correction: 'thicken',
       parameters: { center, radius_mm: radius, amount_mm: amount },
+      ...(protectedZones.length ? { preserved_zones: protectedZones } : {}),
     });
     if (!response) return;
     setLivePreview(null);
@@ -603,6 +606,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
               radius_mm: points.radius,
               amount_mm: points.amount,
             },
+      ...(protectedZones.length ? { preserved_zones: protectedZones } : {}),
     });
     if (value) {
       setProposal(value);

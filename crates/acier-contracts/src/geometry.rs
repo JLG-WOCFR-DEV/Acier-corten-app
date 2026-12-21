@@ -854,6 +854,8 @@ pub struct CorrectionPreview {
     pub junction_summary: Option<JunctionSummary>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub retouch_archive: Option<RetouchArchiveSummary>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preserved_zones: Option<Vec<RectMm>>,
     #[serde(flatten)]
     pub extra: ExtraFields,
 }
@@ -885,6 +887,17 @@ impl Validate for CorrectionPreview {
         if let Some(ref ra) = self.retouch_archive {
             ra.validate()?;
         }
+        if let Some(ref zones) = self.preserved_zones {
+            if zones.len() > 16 {
+                return Err(ContractError::validation(
+                    "correction_preview.preserved_zones",
+                    "at most 16 rectangles",
+                ));
+            }
+            for z in zones {
+                check_rect("correction_preview.preserved_zones", *z)?;
+            }
+        }
         Ok(())
     }
 }
@@ -915,6 +928,8 @@ pub struct CorrectionProposal {
     pub retouch_archive: Option<RetouchArchiveSummary>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reinforcement_search: Option<ReinforcementSearchReport>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preserved_zones: Option<Vec<RectMm>>,
     #[serde(flatten)]
     pub extra: ExtraFields,
 }
@@ -948,6 +963,17 @@ impl Validate for CorrectionProposal {
         }
         if let Some(ref rs) = self.reinforcement_search {
             rs.validate()?;
+        }
+        if let Some(ref zones) = self.preserved_zones {
+            if zones.len() > 16 {
+                return Err(ContractError::validation(
+                    "correction_proposal.preserved_zones",
+                    "at most 16 rectangles",
+                ));
+            }
+            for z in zones {
+                check_rect("correction_proposal.preserved_zones", *z)?;
+            }
         }
         Ok(())
     }

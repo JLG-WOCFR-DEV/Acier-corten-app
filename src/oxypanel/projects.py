@@ -427,11 +427,8 @@ def analyze_project(root):
         return _analyze_project(root)
 
 
-def _analyze_project(root):
-    root,project=load(root)
-    identifier='revision-'+uuid.uuid4().hex[:12]
-    from .review_journal import _safe
-    target=_safe(root,'revisions/'+identifier)
+def _process_revision(root, project, target):
+    """Analyse the source of the project as it stands in memory into `target`."""
     from .source_import import import_origin
     from .import_framing import active as active_framing
     origin = project.get('import_origin')
@@ -439,11 +436,32 @@ def _analyze_project(root):
         original = project.get('source_versions', [project['source']])[0]
         origin = import_origin(root, local_file(root, original['path']),
                                {'kind':'unknown','reference':'Ancien projet sans provenance déclarée'})
+    process(local_file(root,project['source']['path']),target,strict(Settings,project['settings']),
+            threshold=project['raster']['threshold'],invert=project['raster']['invert'],
+            import_origin=origin, source_root=root,
+            input_version=project['source'], import_framing=active_framing(project), raster_options=project['raster'])
+
+
+def analysed_panel(root, project, panel):
+    """The panel this project in memory shows once analysed. Nothing is written to the project."""
+    from shapely import wkt
+    if not project['dirty'] and project['active_revision']:
+        _, folder, _ = active(root, project)
+        return wkt.loads((folder/f'panel-{panel:02d}.wkt').read_text())
+    import tempfile
+    with tempfile.TemporaryDirectory() as temporary:
+        target = Path(temporary)/'revision'
+        _process_revision(root, project, target)
+        return wkt.loads((target/f'panel-{panel:02d}.wkt').read_text())
+
+
+def _analyze_project(root):
+    root,project=load(root)
+    identifier='revision-'+uuid.uuid4().hex[:12]
+    from .review_journal import _safe
+    target=_safe(root,'revisions/'+identifier)
     try:
-        process(local_file(root,project['source']['path']),target,strict(Settings,project['settings']),
-                threshold=project['raster']['threshold'],invert=project['raster']['invert'],
-                import_origin=origin, source_root=root,
-                input_version=project['source'], import_framing=active_framing(project), raster_options=project['raster'])
+        _process_revision(root, project, target)
         from .cutting_workflow import apply_project_brief
         apply_project_brief(root, target, project)
     except BaseException:

@@ -63,18 +63,50 @@ const thicknesses = Schema.Array(positive).check(
     values.every((value, i) => values.slice(0, i).every((prior) => Math.abs(value - prior) > 1e-9)),
   ),
 );
+const preservedZones = optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16)));
 const correctionRequest = <O extends string>(operation: O) =>
   Schema.Union([
-    request(operation, { ...path, panel, correction: Schema.Literal('bridge'), parameters: Bridge }),
-    request(operation, { ...path, panel, correction: Schema.Literal('thicken'), parameters: Thicken }),
-    request(operation, { ...path, panel, correction: Schema.Literal('remove_hole'), parameters: RemoveHole }),
-    request(operation, { ...path, panel, correction: Schema.Literal('simplify_contours'), parameters: Simplify }),
-    request(operation, { ...path, panel, correction: Schema.Literal('bridge_group'), parameters: BridgeGroup }),
+    request(operation, {
+      ...path,
+      panel,
+      correction: Schema.Literal('bridge'),
+      parameters: Bridge,
+      preserved_zones: preservedZones,
+    }),
+    request(operation, {
+      ...path,
+      panel,
+      correction: Schema.Literal('thicken'),
+      parameters: Thicken,
+      preserved_zones: preservedZones,
+    }),
+    request(operation, {
+      ...path,
+      panel,
+      correction: Schema.Literal('remove_hole'),
+      parameters: RemoveHole,
+      preserved_zones: preservedZones,
+    }),
+    request(operation, {
+      ...path,
+      panel,
+      correction: Schema.Literal('simplify_contours'),
+      parameters: Simplify,
+      preserved_zones: preservedZones,
+    }),
+    request(operation, {
+      ...path,
+      panel,
+      correction: Schema.Literal('bridge_group'),
+      parameters: BridgeGroup,
+      preserved_zones: preservedZones,
+    }),
     request(operation, {
       ...path,
       panel,
       correction: Schema.Literal('reinforce_junction'),
       parameters: ReinforceJunction,
+      preserved_zones: preservedZones,
     }),
   ]);
 const recipeParameters = Schema.Union([Bridge, Thicken, RemoveHole, PatternParameters]);
@@ -484,6 +516,7 @@ export const RequestContracts = {
     center: optional(nullable(point)),
     width_mm: optional(nullable(positive)),
     expected_revision: revision,
+    preserved_zones: preservedZones,
   }),
   suggest_bridges: request('suggest_bridges', {
     ...path,
@@ -491,6 +524,7 @@ export const RequestContracts = {
     center: optional(nullable(point)),
     width_mm: optional(nullable(positive)),
     expected_revision: revision,
+    preserved_zones: preservedZones,
   }),
   load_workshop_profile: request('load_workshop_profile', path),
   save_workshop_profile: request('save_workshop_profile', { ...path, expected: sha256, profile: WorkshopProfile }),
@@ -615,9 +649,9 @@ export const RequestContracts = {
     solver: optional(solver),
     repair_findings: optional(Schema.Boolean),
   }),
-  apply_correction: request('apply_correction', { ...path, proposal: text }),
-  undo: request('undo', path),
-  redo: request('redo', path),
+  apply_correction: request('apply_correction', { ...path, proposal: text, preserved_zones: preservedZones }),
+  undo: request('undo', { ...path, panel: optional(panel), preserved_zones: preservedZones }),
+  redo: request('redo', { ...path, panel: optional(panel), preserved_zones: preservedZones }),
   adopt_recipe: request('adopt_recipe', path),
   recover_recipe: request('recover_recipe', path),
   evaluate_recipe: request('evaluate_recipe', path),
@@ -631,7 +665,7 @@ export const RequestContracts = {
   preview_recipe_step: request('preview_recipe_step', step),
   designate_output: request('designate_output', step),
   undo_recipe: request('undo_recipe', { ...path, direction }),
-  apply_recipe: request('apply_recipe', path),
+  apply_recipe: request('apply_recipe', { ...path, panel: optional(panel), preserved_zones: preservedZones }),
 };
 export const WorkerRequest = Schema.Union(Object.values(RequestContracts));
 export type WorkerOperation = keyof typeof RequestContracts;

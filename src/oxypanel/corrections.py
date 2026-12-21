@@ -59,6 +59,41 @@ def check_zone_conflicts(geometry, preserved, reserved_zones):
             )
 
 
+_ZONE_REFUSALS = {
+    'bridge': 'Le pont traverse une zone de dessin protégée : placez-le ailleurs ou modifiez la zone.',
+    'bridge_group': 'Un des ponts traverse une zone de dessin protégée : reliez cet îlot à la main ou modifiez la zone.',
+    'thicken': 'L’épaississement modifierait un contour dans une zone de dessin protégée : déplacez-le, réduisez son rayon ou modifiez la zone.',
+    'remove_hole': 'L’évidement à supprimer touche une zone de dessin protégée : modifiez la zone pour le supprimer.',
+    'simplify_contours': 'La simplification retoucherait un contour dans une zone de dessin protégée : retirez la zone pour simplifier.',
+    'apply': 'Cette proposition modifie une zone de dessin protégée : préparez-la de nouveau avec les zones actuelles.',
+    'history': 'Cette version du dessin diffère dans une zone protégée : retirez la zone pour y revenir.',
+    'recipe': 'La sortie de la recette modifie une zone de dessin protégée : corrigez la recette ou retirez la zone.',
+}
+
+
+def check_preserved(before, after, preserved, command):
+    """The one rule of « Protéger le dessin » : inside a zone, metal, voids, contours and connectivity stay as they are.
+
+    Every command that changes the drawing goes through it. Touching the outer edge of a zone changes no 2D interior
+    and is allowed; even a zero-area or sub-micron slit inside a zone is caught via topology and contour length.
+    """
+    if preserved is None:
+        return
+    changed = after.symmetric_difference(before).intersection(preserved).area > 1e-6
+    if not changed:
+        before_polys = polygons(before.intersection(preserved))
+        after_polys = polygons(after.intersection(preserved))
+        if (
+            len(before_polys) != len(after_polys)
+            or sum(len(p.interiors) for p in before_polys) != sum(len(p.interiors) for p in after_polys)
+            or abs(sum(p.length for p in before_polys) - sum(p.length for p in after_polys)) > 1e-3
+        ):
+            changed = True
+    if changed:
+        reason = _ZONE_REFUSALS.get(command, 'Cette correction modifierait une zone de dessin protégée.')
+        raise InputError(f'{reason} L’original est conservé.')
+
+
 def _finding_in_zone(item, zone_box):
     pos = item.get('position_mm')
     if isinstance(pos, (list, tuple)) and len(pos) == 2 and zone_box.covers(Point(pos[0], pos[1])):
@@ -217,7 +252,7 @@ def change_metrics(before, after):
             'difference_fraction_of_metal':before.symmetric_difference(after).area/before.area}
 
 
-def _geometry_change(root, panel, operation, parameters):
+def _geometry_change(root, panel, operation, parameters, preserved_zones=None):
     root,project=projects.load(root)
     revision,folder,report=projects.active(root,project)
     if type(panel) is not int or not 1<=panel<=len(report['panels']):
@@ -226,9 +261,13 @@ def _geometry_change(root, panel, operation, parameters):
     geometry=wkt.loads((folder/f'panel-{panel:02d}.wkt').read_text())
     brief = load_project_brief(root)
     reserved = brief['spec'].get('protected_zones') if brief else None
+    # Zones sent beside the parameters bind every tool, including those whose parameters know nothing of them.
+    zones, preserved = _preserved_rects(preserved_zones, settings)
+    check_zone_conflicts(geometry, preserved, reserved)
     changed=transform_panel(geometry, settings, operation, parameters, reserved_zones=reserved)
+    check_preserved(geometry, changed, preserved, operation)
     difference=changed.symmetric_difference(geometry).area
-    return root, settings, revision, project, changed, difference, geometry
+    return root, settings, revision, project, changed, difference, geometry, zones
 
 
 def _junction_extra(operation, parameters, settings, before, after, geometry, changed):
@@ -242,9 +281,10 @@ def _junction_extra(operation, parameters, settings, before, after, geometry, ch
     return {'junction_summary': summary}
 
 
-def preview(root, panel, operation, parameters):
+def preview(root, panel, operation, parameters, preserved_zones=None):
     """Transient preview. It does not create a proposal directory."""
-    _root, settings, revision, project, changed, difference, geometry = _geometry_change(root, panel, operation, parameters)
+    _root, settings, revision, project, changed, difference, geometry, zones = _geometry_change(
+        root, panel, operation, parameters, preserved_zones)
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         svg = write_svg(Path(tmp)/'preview.svg', changed, settings.panel_width_mm, settings.panel_height_mm)
@@ -254,7 +294,8 @@ def preview(root, panel, operation, parameters):
             'change_metrics':change_metrics(geometry,changed),
             'panel':panel,'operation':operation,'parameters':parameters,'difference_area_mm2':difference,
             'added_metal_mm2':changed.difference(geometry).area,'removed_metal_mm2':geometry.difference(changed).area,
-            'before':before,'after':after,'preview_svg':svg,**difference_layers(geometry,changed,settings),**extra,'persisted':False}
+            'before':before,'after':after,'preview_svg':svg,**difference_layers(geometry,changed,settings),**extra,
+            **({'preserved_zones':zones} if zones else {}),'persisted':False}
 
 
 def difference_layers(before,after,settings):
@@ -265,9 +306,9 @@ def difference_layers(before,after,settings):
     return {'added_svg':added,'removed_svg':removed}
 
 
-def propose(root,panel,operation,parameters):
+def propose(root,panel,operation,parameters,preserved_zones=None):
     with projects.project_writer(root):
-        return _propose(root, panel, operation, parameters)
+        return _propose(root, panel, operation, parameters, preserved_zones=preserved_zones)
 
 
 def _bridge_parameters(geometry, settings, center, width_mm):
@@ -302,7 +343,8 @@ def _bridge_parameters(geometry, settings, center, width_mm):
     return parameters, changed
 
 
-def suggest_bridge(root, panel, *, center=None, width_mm=None, expected_revision=None, all_islands=False):
+def suggest_bridge(root, panel, *, center=None, width_mm=None, expected_revision=None, all_islands=False,
+                   preserved_zones=None):
     """Prepare, but never apply, one bridge or a bounded group of bridges."""
     with projects.project_writer(root):
         root, project = projects.load(root)
@@ -317,7 +359,7 @@ def suggest_bridge(root, panel, *, center=None, width_mm=None, expected_revision
             raise InputError('all_islands : booléen requis.')
         if not all_islands:
             parameters, _ = _bridge_parameters(geometry, settings, center, width_mm)
-            return _propose(root, panel, 'bridge', parameters)
+            return _propose(root, panel, 'bridge', parameters, preserved_zones=preserved_zones)
         if center is not None:
             raise InputError('Un groupe de ponts vise tous les îlots, sans point de sélection.')
         count = len(polygons(geometry))
@@ -330,11 +372,12 @@ def suggest_bridge(root, panel, *, center=None, width_mm=None, expected_revision
             parameters, geometry = _bridge_parameters(geometry, settings, None, width_mm)
             bridges.append(parameters)
         # A failure above leaves no partial proposal, source change or revision.
-        return _propose(root, panel, 'bridge_group', {'bridges': bridges})
+        return _propose(root, panel, 'bridge_group', {'bridges': bridges}, preserved_zones=preserved_zones)
 
 
-def _propose(root,panel,operation,parameters,*,extra=None):
-    root, settings, revision, project, changed, difference, geometry = _geometry_change(root, panel, operation, parameters)
+def _propose(root,panel,operation,parameters,*,extra=None,preserved_zones=None):
+    root, settings, revision, project, changed, difference, geometry, zones = _geometry_change(
+        root, panel, operation, parameters, preserved_zones)
     before, after = analyze_project_geometry(root,geometry,settings), analyze_project_geometry(root,changed,settings)
     extra_fields = extra
     extra = _junction_extra(operation, parameters, settings, before, after, geometry, changed)
@@ -349,7 +392,8 @@ def _propose(root,panel,operation,parameters,*,extra=None):
           'panel':panel,'operation':operation,'parameters':parameters,'difference_area_mm2':difference,
           'added_metal_mm2':changed.difference(geometry).area,'removed_metal_mm2':geometry.difference(changed).area,
           'before':before,'after':after,'geometry_sha256':file_digest(dest/'geometry.wkt'),
-          **extra,**(extra_fields or {}),'purpose':'proposal_only_not_applied'}
+          **extra,**(extra_fields or {}),**({'preserved_zones':zones} if zones else {}),
+          'purpose':'proposal_only_not_applied'}
     write_json(dest/'proposal.json',data)
     return {**data,'preview_svg':(dest/'preview.svg').read_text(),**difference_layers(geometry,changed,settings)}
 
@@ -409,12 +453,12 @@ def propose_junction_variants(
         }
 
 
-def apply(root,identifier):
+def apply(root,identifier,preserved_zones=None):
     with projects.project_writer(root):
-        return _apply(root, identifier)
+        return _apply(root, identifier, preserved_zones)
 
 
-def _apply(root,identifier):
+def _apply(root,identifier,preserved_zones=None):
     root,project=projects.load(root)
     revision,folder,report=projects.active(root,project)
     if not isinstance(identifier,str) or not identifier.startswith('proposal-') or not identifier[9:].isalnum():
@@ -428,6 +472,14 @@ def _apply(root,identifier):
     if file_digest(proposed_geometry)!=data['geometry_sha256']:
         raise InputError('Proposition modifiée')
     settings=strict(Settings,project['settings'])
+    # The zones of the moment of applying, not those of the preparation: one drawn since then still holds.
+    _, preserved = _preserved_rects(preserved_zones, settings)
+    if preserved is not None:
+        base=wkt.loads((folder/f"panel-{data['panel']:02d}.wkt").read_text())
+        brief = load_project_brief(root)
+        reserved = brief['spec'].get('protected_zones') if brief else None
+        check_zone_conflicts(base, preserved, reserved)
+        check_preserved(base, wkt.loads(proposed_geometry.read_text()), preserved, 'apply')
     pieces=[]
     for index in range(1,settings.panels+1):
         geometry=wkt.loads((proposed_geometry if index==data['panel'] else folder/f'panel-{index:02d}.wkt').read_text())
@@ -447,19 +499,50 @@ def _apply(root,identifier):
     return projects.analyze_project(root)
 
 
-def history(root,direction):
+def history(root,direction,*,panel=None,preserved_zones=None):
     with projects.project_writer(root):
-        return _history(root, direction)
+        return _history(root, direction, panel, preserved_zones)
 
 
-def _history(root,direction):
+def drawing_guard(root, project, panel, preserved_zones):
+    """Check for commands which put back a whole drawing: undo, redo, the output of a recipe.
+
+    Returns a function to call with the panel about to replace the current one, before anything is written.
+    """
+    if not preserved_zones:
+        return None
+    if project['dirty'] or not project['active_revision']:
+        raise InputError('Zones protégées : analysez le dessin actuel avant cette commande, '
+                         'sinon elles ne peuvent pas être vérifiées. L’original est conservé.')
+    _revision, folder, report = projects.active(root, project)
+    if type(panel) is not int or not 1 <= panel <= len(report['panels']):
+        raise InputError('Zones protégées : panneau inconnu.')
+    _, preserved = _preserved_rects(preserved_zones, strict(Settings, project['settings']))
+    before = wkt.loads((folder/f'panel-{panel:02d}.wkt').read_text())
+    return lambda after, command: check_preserved(before, after, preserved, command)
+
+
+def _history_check(root, project, panel, guard, before_settings):
+    """Compare the drawing a history step brings back, before it is saved."""
+    if guard is None:
+        return
+    if project['settings'] != before_settings:
+        raise InputError('Zones protégées : cette étape change aussi les dimensions du projet, '
+                         'elles ne peuvent pas être vérifiées. Retirez-les pour continuer ; l’original est conservé.')
+    guard(projects.analysed_panel(root, project, panel), 'history')
+
+
+def _history(root,direction,panel=None,preserved_zones=None):
     root,project=projects.load(root)
+    guard=drawing_guard(root, project, panel, preserved_zones)
+    before_settings=project['settings']
     versions=project.get('source_versions',[project['source']])
     cursor=project.get('source_cursor',len(versions)-1)
     if direction not in (-1,1):
         raise InputError('Direction annuler/rétablir invalide')
     from .import_candidates import restore_history
-    restored = restore_history(root, project, direction)
+    restored = restore_history(
+        root, project, direction, check=lambda changed: _history_check(root, changed, panel, guard, before_settings))
     if restored is not None:
         return restored
     target=cursor+direction
@@ -469,5 +552,6 @@ def _history(root,direction):
     if file_digest(projects.local_file(root,version['path']))!=version['sha256']:
         raise InputError('Version source modifiée')
     project.update(source_cursor=target,source=version,dirty=True)
+    _history_check(root, project, panel, guard, before_settings)
     projects.save(root,project)
     return projects.analyze_project(root)

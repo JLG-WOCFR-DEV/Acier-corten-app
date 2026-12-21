@@ -92,6 +92,7 @@ export function Workspace({
     showDifferences,
     correctionsOpen,
     setCorrectionsOpen,
+    protectedZones,
     setFinding,
     setHistoryOpen,
   } = workbench;
@@ -254,10 +255,18 @@ export function Workspace({
                       setLivePreview(null);
                     },
                     onUndo: () => {
-                      void perform({ operation: 'undo', path: data.path });
+                      void perform({
+                        operation: 'undo',
+                        path: data.path,
+                        ...(protectedZones.length ? { panel, preserved_zones: protectedZones } : {}),
+                      });
                     },
                     onRedo: () => {
-                      void perform({ operation: 'redo', path: data.path });
+                      void perform({
+                        operation: 'redo',
+                        path: data.path,
+                        ...(protectedZones.length ? { panel, preserved_zones: protectedZones } : {}),
+                      });
                     },
                     exportState,
                     exportPanel: actions.exportPanel,
@@ -306,6 +315,7 @@ export function Workspace({
             correctionsOpen={mode === 'geometry' && journeyStep === 'cutting' && correctionsOpen}
             correction={correction}
             points={points}
+            protectedZones={protectedZones}
             native={native}
             busy={busy}
             setLivePreview={setLivePreview}

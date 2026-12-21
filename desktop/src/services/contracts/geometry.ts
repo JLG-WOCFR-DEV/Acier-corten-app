@@ -345,6 +345,7 @@ const previewFields = {
   preview_svg: text,
   added_svg: Schema.String,
   removed_svg: Schema.String,
+  preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
 };
 const variants = <F extends Schema.Struct.Fields>(fields: F) =>
   Schema.Union([

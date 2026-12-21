@@ -45,8 +45,10 @@ import { fileURLToPath } from 'node:url';
 // 17 December, recette 2.4: the third pass fixes (decimal comma, refusals placed by the Paramètres sheet, sheet kept
 // mounted, imported projects listed, one-click repair shown alone) and the protected zones shared by the junction,
 // AI retouch and search tools bring main to 532.1 KiB, budget 532 → 533.
+// 21 December, roadmap A2: forwarding protected zones and fail-closed contract validation across all correction,
+// apply, undo/redo and recipe commands brings main to 533.4 KiB, budget 533 → 534; total JS (2 124.0 KiB) stays under 2 125.
 const budgets = [
-  ['main', 533],
+  ['main', 534],
   ['three', 615],
   ['metalRendering', 23],
   ['vendor', 500],

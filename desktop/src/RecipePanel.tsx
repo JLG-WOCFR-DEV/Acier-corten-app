@@ -23,6 +23,7 @@ export default function RecipePanel({
   panel,
   correction,
   points,
+  protectedZones,
   native,
   busy,
   usable,
@@ -34,6 +35,7 @@ export default function RecipePanel({
   panel: number;
   correction: string;
   points: Data;
+  protectedZones?: readonly (readonly number[])[];
   native: boolean;
   busy: boolean;
   usable: boolean;
@@ -454,7 +456,13 @@ export default function RecipePanel({
           <button
             className="primary full"
             disabled={!native || busy || !usable || !recipe.output_ready}
-            onClick={() => perform({ operation: 'apply_recipe', path })}
+            onClick={() =>
+              perform({
+                operation: 'apply_recipe',
+                path,
+                ...(protectedZones?.length ? { panel, preserved_zones: protectedZones } : {}),
+              })
+            }
           >
             <ActionIcon name="check" /> Appliquer au motif
           </button>

@@ -66,6 +66,7 @@ type WorkbenchPreviewProps = {
   onLeaveCorrection: () => void;
   correction: string;
   points: CorrectionPoints;
+  protectedZones?: readonly (readonly number[])[];
   native: boolean;
   busy: boolean;
   setLivePreview: Setter<Data | null>;
@@ -108,6 +109,7 @@ export function WorkbenchPreview({
   onLeaveCorrection,
   correction,
   points,
+  protectedZones,
   native,
   busy,
   setLivePreview,
@@ -165,6 +167,7 @@ export function WorkbenchPreview({
             previewIdentity={JSON.stringify([data.project.source, data.project.settings, data.settings_base_sha256])}
             correction={correction}
             points={points}
+            protectedZones={protectedZones}
             bridgeWidth={points.width}
             radius={points.radius}
             amount={points.amount}
@@ -180,6 +183,7 @@ export function WorkbenchPreview({
                 panel,
                 correction,
                 parameters,
+                ...(protectedZones?.length ? { preserved_zones: protectedZones } : {}),
               }).then((value) => {
                 if (value) {
                   setProposal(value);

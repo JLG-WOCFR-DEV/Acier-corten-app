@@ -227,7 +227,7 @@ def history_state(root, project):
     return {'can_undo': current == candidate['after_sha256'], 'can_redo': current == candidate['before_sha256']}
 
 
-def restore_history(root, project, direction):
+def restore_history(root, project, direction, check=None):
     available = history_state(root, project)
     if not available['can_undo' if direction == -1 else 'can_redo']:
         return None
@@ -237,5 +237,8 @@ def restore_history(root, project, direction):
     projects._validate_project(root, project)
     if not project['dirty'] and project['active_revision']:
         projects.active(root, project)
+    if check is not None:
+        # Protected zones: the caller refuses here, before the restored state is written.
+        check(project)
     projects.save(root, project)
     return projects.snapshot(root)
