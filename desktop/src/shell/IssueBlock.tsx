@@ -1,5 +1,5 @@
 import { ActionIcon } from '../ActionIcon';
-import { errorMessage, operationIssue } from '../actionableError';
+import { errorMessage, isMissingProjectsFolderError, operationIssue } from '../actionableError';
 import IssueNotice from '../IssueNotice';
 import { recoveryActions } from '../recoveryActions';
 import type { Data } from '../workbench/types';
@@ -17,6 +17,7 @@ type IssueBlockProps = {
   recoveryPath: string;
   perform: (payload: Data) => Promise<Data | undefined>;
   onShowLibrary: () => Promise<void>;
+  onChooseProjectsFolder?: () => Promise<void>;
   onDebug: () => void;
   onDismiss: () => void;
 };
@@ -35,11 +36,18 @@ export function IssueBlock({
   recoveryPath,
   perform,
   onShowLibrary,
+  onChooseProjectsFolder,
   onDebug,
   onDismiss,
 }: IssueBlockProps) {
   return (
     <IssueNotice alert issue={operationIssue(error)}>
+      {native && onChooseProjectsFolder && isMissingProjectsFolderError(error) && (
+        <button disabled={busy} onClick={() => void onChooseProjectsFolder()}>
+          <ActionIcon name="open" />
+          Choisir un dossier
+        </button>
+      )}
       {native && managedCreationInterrupted && (
         <button disabled={busy} onClick={() => void onShowLibrary()}>
           <ActionIcon name="library" />

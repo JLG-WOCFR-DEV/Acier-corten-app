@@ -45,12 +45,21 @@ test('typing and dialog targets retain the keyboard and diagnostic shortcuts nee
   for (const target of [
     { tagName: 'INPUT' },
     { tagName: 'TEXTAREA' },
-    { tagName: 'SELECT' },
     { isContentEditable: true },
   ]) {
     assert.equal(isTypingTarget(target), true);
     assert.equal(shellShortcut(event('1', { altKey: true, target }), context), null);
   }
+  // A4: a closed <select> keeps predictable Alt+1..4 step navigation; an open dropdown blocks it.
+  assert.equal(isTypingTarget({ tagName: 'SELECT' }), true);
+  assert.equal(shellShortcut(event('3', { altKey: true, target: { tagName: 'SELECT' } }), context), 'dossier');
+  assert.equal(
+    shellShortcut(
+      event('3', { altKey: true, target: { tagName: 'SELECT', getAttribute: (a) => (a === 'aria-expanded' ? 'true' : null) } }),
+      context,
+    ),
+    null,
+  );
   for (const target of [null, {}, { tagName: 'BUTTON' }]) assert.equal(isTypingTarget(target), false);
   // The production predicate uses instanceof Element; install only that browser capability.
   const previous = globalThis.Element;

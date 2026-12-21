@@ -8,7 +8,7 @@ import { openDialog as open } from './services/desktopService';
 import type { SharedCamera } from './Plate3D';
 import View3DBoundary from './View3DBoundary';
 import type { ViewData } from './plateGeometry';
-import { projectExportSelection } from './comparisonDisplay';
+import { formatFindingsDelta, projectExportSelection } from './comparisonDisplay';
 const Plate3D = lazy(() => import('./Plate3D'));
 type Data = Record<string, any>;
 const labels: Record<string, string> = {
@@ -89,8 +89,8 @@ function CutComparison({ projects }: { projects: Data[] }) {
         <p>
           {/* Same precision as the workbench (16,56 kg; 56,6 %): six digits read as measurement noise. */}
           Écart B − A · masse {number(panels[1].mass_kg - panels[0].mass_kg, 3)} kg · occultation{' '}
-          {number(panels[1].occlusion_percent - panels[0].occlusion_percent, 3)} points · constats{' '}
-          {panels[1].codes.length - panels[0].codes.length}
+          {number(panels[1].occlusion_percent - panels[0].occlusion_percent, 3)} points ·{' '}
+          {formatFindingsDelta(panels[1].codes.length - panels[0].codes.length)}
         </p>
       )}
     </section>

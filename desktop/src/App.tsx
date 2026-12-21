@@ -408,6 +408,7 @@ export default function App({
         recoveryPath={recoveryPath}
         perform={perform}
         onShowLibrary={actions.showLibrary}
+        onChooseProjectsFolder={() => actions.chooseProjectsFolder(true)}
         onDebug={() => setDebugOpen(true)}
         onDismiss={() => setError('')}
       />

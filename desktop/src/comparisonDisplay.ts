@@ -197,3 +197,11 @@ export function projectExportSelection(
   const right = side(rows[1]);
   return left && right ? { left, right } : null;
 }
+
+/** Readable French delta for cutting finding counts in project comparison (A4). */
+export function formatFindingsDelta(delta: number): string {
+  if (delta === 0) return 'même nombre de constats';
+  const count = Math.abs(delta);
+  const noun = count === 1 ? 'constat' : 'constats';
+  return delta < 0 ? `${count} ${noun} de moins` : `${count} ${noun} de plus`;
+}

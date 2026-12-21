@@ -1,4 +1,4 @@
-import { useState, type SetStateAction } from 'react';
+import { useRef, useState, type SetStateAction } from 'react';
 import { openDialog as open, saveDialog, documentsDir } from '../services/desktopService';
 import { loadDemoProject } from '../services/demoResources';
 import { preferencesStorage } from '../services/preferencesStore';
@@ -70,6 +70,7 @@ export type ProjectActionDeps = {
   setVariantDialog: Setter<boolean>;
 };
 
+type PendingImport = { mask?: ImageMaskImport; source: string };
 type ActionState = {
   projectsFolder: string;
   setProjectsFolder: Setter<string>;
@@ -79,6 +80,7 @@ type ActionState = {
   setPreparations: Setter<CreationPreparation[]>;
   unreadableCreations: UnreadableCreation[];
   setUnreadableCreations: Setter<UnreadableCreation[]>;
+  pendingImport?: { current: PendingImport | null };
 };
 const actionServices = { open, saveDialog, documentsDir, loadDemoProject, preferencesStorage };
 
@@ -139,6 +141,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     setPreparations,
     unreadableCreations,
     setUnreadableCreations,
+    pendingImport = { current: null },
   } = state;
   const { open, saveDialog, documentsDir, loadDemoProject, preferencesStorage } = services;
   const defaultProjectsFolder = async () => defaultProjectsPath(await documentsDir());
@@ -159,7 +162,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     if (block) setError(block);
     return !block;
   }
-  async function create(mask?: ImageMaskImport, suppliedPath?: string) {
+  async function create(mask?: ImageMaskImport, suppliedPath?: string, explicitFolder?: string) {
     if (!requireSaved()) return false;
     const source =
       suppliedPath ??
@@ -172,11 +175,13 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     if (typeof source !== 'string') return false;
     let parent: string;
     try {
-      parent = projectsFolder || (await defaultProjectsFolder());
+      parent = explicitFolder || projectsFolder || (await defaultProjectsFolder());
     } catch (e) {
+      pendingImport.current = { mask, source };
       setError(String(e));
       return false;
     }
+    pendingImport.current = null;
     const response = await perform({
       operation: 'new_project',
       source,
@@ -191,11 +196,16 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     }
     return true;
   }
-  async function chooseProjectsFolder() {
+  async function chooseProjectsFolder(retryPending = false) {
     const folder = await open({ directory: true, multiple: false, title: 'Dossier où ranger les nouveaux projets' });
     if (typeof folder !== 'string') return;
     setProjectsFolder(folder);
     saveProjectsFolder(preferencesStorage, folder);
+    if (retryPending && pendingImport.current) {
+      const pending = pendingImport.current;
+      setError('');
+      await create(pending.mask, pending.source, folder);
+    }
   }
   function resetProjectsFolder() {
     setProjectsFolder('');
@@ -723,6 +733,7 @@ export function useProjectActions(deps: ProjectActionDeps) {
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [preparations, setPreparations] = useState<CreationPreparation[]>([]);
   const [unreadableCreations, setUnreadableCreations] = useState<UnreadableCreation[]>([]);
+  const pendingImport = useRef<PendingImport | null>(null);
   return createProjectActions(deps, {
     projectsFolder,
     setProjectsFolder,
@@ -732,6 +743,7 @@ export function useProjectActions(deps: ProjectActionDeps) {
     setPreparations,
     unreadableCreations,
     setUnreadableCreations,
+    pendingImport,
   });
 }
 

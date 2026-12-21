@@ -49,8 +49,9 @@ import { fileURLToPath } from 'node:url';
 // apply, undo/redo and recipe commands brings main to 533.4 KiB, budget 533 → 534; total JS (2 124.0 KiB) stays under 2 125.
 // 21 December, roadmap A3 (D11): BriefArbitration Effect contract and scope helpers bring main to 535.7 KiB (budget 534 → 536);
 // together with the lazy CuttingPromptWorkflow arbitration UI (+4.5 kB), total JS reaches 2 130.7 KiB (budget 2 125 → 2 135).
+// 21 December, roadmap A4: missing-Documents import recovery and closed-select Alt+1..4 guard bring main to 536.7 KiB (budget 536 → 537); total JS 2 131.9 KiB stays under 2 135.
 const budgets = [
-  ['main', 536],
+  ['main', 537],
   ['three', 615],
   ['metalRendering', 23],
   ['vendor', 500],

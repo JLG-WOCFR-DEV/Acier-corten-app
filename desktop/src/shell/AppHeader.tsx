@@ -73,11 +73,6 @@ export function AppHeader({
           />
           {primary.label}
         </button>
-        {primary.reason && (
-          <span id="shell-primary-reason" className="shell-reason" role="note">
-            {primary.reason}
-          </span>
-        )}
         <label className="theme-choice">
           Thème
           <select aria-label="Thème" value={themePreference} onChange={(event) => chooseTheme(event.target.value)}>
@@ -101,6 +96,11 @@ export function AppHeader({
           </select>
         </label>
       </header>
+      {primary.reason && (
+        <p id="shell-primary-reason" className="shell-reason-bar" role="note">
+          {primary.reason}
+        </p>
+      )}
       {displayScaleIssue && (
         <p className="display-scale-notice" role="status">
           {displayScaleIssue}

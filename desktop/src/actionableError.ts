@@ -429,6 +429,10 @@ export function unchangedRefusal(value: unknown): string | null {
   const issue = operationIssue(value);
   return issue.consequence === 'Le dessin est inchangé.' ? issue.title : null;
 }
+export function isMissingProjectsFolderError(error: unknown): boolean {
+  const parsed = parseError(error);
+  return parsed.operation === 'documents_dir' || /Dossier Documents introuvable/i.test(parsed.message);
+}
 export function operationIssue(value: unknown): Issue {
   const { message, code, operation } = parseError(value);
   const wrap = (issue: Guidance): Issue => ({ ...issue, detail: message, code, operation });
@@ -501,6 +505,12 @@ export function operationIssue(value: unknown): Issue {
       title: 'Unité du dessin à préciser',
       consequence: '',
       next: 'Enregistrez le dessin en millimètres, puis réimportez-le.',
+    });
+  if (operation === 'documents_dir' || /Dossier Documents introuvable/i.test(message))
+    return wrap({
+      title: 'Dossier Documents introuvable',
+      consequence: 'Le dossier par défaut des projets n’est pas disponible sur ce poste.',
+      next: 'Cliquez sur « Choisir un dossier » pour enregistrer le projet importé sans ressaisir votre fichier.',
     });
   if (operation === 'report_open')
     return wrap({
