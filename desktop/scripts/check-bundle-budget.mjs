@@ -50,8 +50,9 @@ import { fileURLToPath } from 'node:url';
 // 21 December, roadmap A3 (D11): BriefArbitration Effect contract and scope helpers bring main to 535.7 KiB (budget 534 → 536);
 // together with the lazy CuttingPromptWorkflow arbitration UI (+4.5 kB), total JS reaches 2 130.7 KiB (budget 2 125 → 2 135).
 // 21 December, roadmap A4: missing-Documents import recovery and closed-select Alt+1..4 guard bring main to 536.7 KiB (budget 536 → 537); total JS 2 131.9 KiB stays under 2 135.
+// 21 December, roadmap B1: CompositionIntent & explainCompositionDrivers in cuttingPrompt.ts bring main to 538.4 KiB (budget 537 → 539), and the lazy IdeaStep controls (+5.1 kB) bring total JS to 2 138.6 KiB (budget 2 135 → 2 140).
 const budgets = [
-  ['main', 537],
+  ['main', 539],
   ['three', 615],
   ['metalRendering', 23],
   ['vendor', 500],
@@ -100,7 +101,7 @@ const defaultBudget = 120;
 // 16 December, roadmap 2.2 & 2.3: the recorded privacy status and Oxymax's reply (the SupplierResponse form in the
 // dossier chunk, its Effect contracts and two worker operations) bring the measured total to 2 119.5 KiB; budget
 // 2 115 → 2 125. Per-chunk limits stay unchanged.
-const totalBudget = 2135;
+const totalBudget = 2140;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

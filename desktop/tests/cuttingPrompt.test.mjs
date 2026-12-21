@@ -238,3 +238,41 @@ test('A3 (D11): arbitration records author, reason, before/after, rule and reope
   assert.deepEqual(band, { minMetalPercent: 50, maxMetalPercent: 55, maxOpenPercent: 50, ruleStatus: 'provisional' });
   assert.equal(compatibleOpenAreaBand(spec, 60, 5), null);
 });
+
+test('B1: plain text brief stays valid and composition cues separate engine-driven rules from image guidance', async () => {
+  const { buildCuttingPrompt, explainCompositionDrivers, imageMaskBrief } = await import('../src/cuttingPrompt.ts');
+  const spec = initialCuttingSpec();
+  // Text-only brief produces the exact same prompt with or without empty composition.
+  assert.equal(buildCuttingPrompt('Bambous fins', spec), buildCuttingPrompt('Bambous fins', spec, null, {}));
+  assert.equal(
+    imageMaskBrief('Bambous fins', spec, 55, 5).prompt,
+    imageMaskBrief('Bambous fins', spec, 55, 5, null, {}).prompt,
+  );
+
+  const intent = {
+    rhythm: 'organic',
+    dense_zones: 'bottom',
+    dominant_direction: 'vertical',
+    asymmetry: 'high',
+    viewpoint: 'seated_terrace',
+    preserve_detail: 'pointes libres des feuilles',
+    forbidden_repetitions: 'pas de grille carrée',
+  };
+  const enriched = buildCuttingPrompt('Bambous fins', spec, null, intent);
+  assert.match(enriched, /Rythme : organique/);
+  assert.match(enriched, /Zones denses : bas du panneau plus dense/);
+  assert.match(enriched, /Direction dominante : verticale/);
+  assert.match(enriched, /Asymétrie : marquée/);
+  assert.match(enriched, /terrasse assise/);
+  assert.match(enriched, /pointes libres des feuilles/);
+  assert.match(enriched, /pas de grille carrée/);
+
+  const maskPrompt = imageMaskBrief('Bambous fins', spec, 55, 5, null, intent).prompt;
+  assert.match(maskPrompt, /Composition souhaitée/);
+  assert.match(maskPrompt, /pointes libres des feuilles/);
+
+  const drivers = explainCompositionDrivers(spec, intent);
+  assert.ok(drivers.driven_by_engine.some((line) => line.includes('Bordure continue')));
+  assert.equal(drivers.prompt_and_image_guidance.length, 7);
+  assert.equal(explainCompositionDrivers(spec, {}).prompt_and_image_guidance.length, 0);
+});

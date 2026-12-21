@@ -54,3 +54,25 @@ test('A3 (D11): draft preserves target, tolerance and arbitration, and rejects c
   );
   assert.throws(() => loadCuttingDraft(badPort));
 });
+test('B1: draft persists optional composition cues and rejects unknown enum values fail-closed', () => {
+  const spec = initialCuttingSpec();
+  const composition = {
+    rhythm: 'clustered',
+    dense_zones: 'bottom',
+    dominant_direction: 'diagonal',
+    asymmetry: 'medium',
+    viewpoint: 'seated_terrace',
+    preserve_detail: 'pointes libres',
+    forbidden_repetitions: 'pas de damier',
+  };
+  const port = storage();
+  saveCuttingDraft(port, { brief: 'Bambou', svg: '', spec, composition });
+  assert.deepEqual(loadCuttingDraft(port).composition, composition);
+
+  const badPort = storage();
+  badPort.setItem(
+    cuttingDraftKey,
+    JSON.stringify({ schema_version: 1, kind: 'CuttingDraft', brief: 'Bambou', svg: '', spec, composition: { rhythm: 'invalid' } }),
+  );
+  assert.throws(() => loadCuttingDraft(badPort));
+});

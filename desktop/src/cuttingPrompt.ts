@@ -38,6 +38,77 @@ export function withoutStockReference(spec: CuttingSpec): CuttingSpec {
   return rest;
 }
 
+/** B1: optional creative composition cues; a plain text brief stays valid without any of them. */
+export type CompositionIntent = {
+  rhythm?: 'regular' | 'organic' | 'clustered' | 'gradient';
+  dense_zones?: 'none' | 'bottom' | 'center' | 'top' | 'left' | 'right';
+  dominant_direction?: 'vertical' | 'horizontal' | 'diagonal' | 'radial';
+  asymmetry?: 'low' | 'medium' | 'high';
+  viewpoint?: 'seated_terrace' | 'standing_street' | 'upper_floor' | 'close_passage';
+  preserve_detail?: string;
+  forbidden_repetitions?: string;
+};
+
+const RHYTHM_LABELS: Record<NonNullable<CompositionIntent['rhythm']>, string> = {
+  regular: 'régulier',
+  organic: 'organique',
+  clustered: 'en amas',
+  gradient: 'progressif',
+};
+const DENSE_ZONE_LABELS: Record<NonNullable<CompositionIntent['dense_zones']>, string> = {
+  none: 'aucune zone densifiée',
+  bottom: 'bas du panneau plus dense',
+  center: 'bande centrale plus dense',
+  top: 'haut du panneau plus dense',
+  left: 'côté gauche plus dense',
+  right: 'côté droit plus dense',
+};
+const DIRECTION_LABELS: Record<NonNullable<CompositionIntent['dominant_direction']>, string> = {
+  vertical: 'verticale',
+  horizontal: 'horizontale',
+  diagonal: 'diagonale',
+  radial: 'rayonnante',
+};
+const ASYMMETRY_LABELS: Record<NonNullable<CompositionIntent['asymmetry']>, string> = {
+  low: 'faible',
+  medium: 'modérée',
+  high: 'marquée',
+};
+const VIEWPOINT_LABELS: Record<NonNullable<CompositionIntent['viewpoint']>, string> = {
+  seated_terrace: 'terrasse assise (occulter surtout le bas et le milieu)',
+  standing_street: 'rue debout (occulter à hauteur des yeux)',
+  upper_floor: 'vue depuis un étage (limiter les fuites plongeantes)',
+  close_passage: 'passage proche (éviter les grandes trouées directes)',
+};
+
+export function compositionLines(intent?: CompositionIntent | null): string[] {
+  if (!intent) return [];
+  const lines: string[] = [];
+  if (intent.rhythm) lines.push(`Rythme : ${RHYTHM_LABELS[intent.rhythm]}.`);
+  if (intent.dense_zones) lines.push(`Zones denses : ${DENSE_ZONE_LABELS[intent.dense_zones]}.`);
+  if (intent.dominant_direction) lines.push(`Direction dominante : ${DIRECTION_LABELS[intent.dominant_direction]}.`);
+  if (intent.asymmetry) lines.push(`Asymétrie : ${ASYMMETRY_LABELS[intent.asymmetry]}.`);
+  if (intent.viewpoint) lines.push(`Point de vue d’usage : ${VIEWPOINT_LABELS[intent.viewpoint]}.`);
+  if (intent.preserve_detail?.trim()) lines.push(`Détail à préserver : ${intent.preserve_detail.trim()}.`);
+  if (intent.forbidden_repetitions?.trim())
+    lines.push(`Répétitions à éviter : ${intent.forbidden_repetitions.trim()}.`);
+  return lines;
+}
+
+/** B1: explicitly separates parameters enforced by the deterministic engine from prompt/image guidance. */
+export function explainCompositionDrivers(spec: CuttingSpec, intent?: CompositionIntent | null) {
+  const driven_by_engine: string[] = [
+    `Format ${spec.width_mm} × ${spec.height_mm} mm`,
+    `Bordure continue ≥ ${spec.border_mm} mm`,
+    `Attaches ≥ ${spec.bridge_mm} mm · ouvertures ≥ ${spec.hole_mm} mm`,
+    ...(spec.protected_zones?.length
+      ? [`${spec.protected_zones.length} réserve(s) de métal plein imposée(s) sur le gabarit`]
+      : []),
+  ];
+  const prompt_and_image_guidance = compositionLines(intent);
+  return { driven_by_engine, prompt_and_image_guidance };
+}
+
 export type ImageMaskImport = {
   spec: CuttingSpec;
   local_attachments?: boolean;
@@ -466,6 +537,7 @@ export function imageMaskBrief(
   target: number,
   tolerance: number,
   profile?: WorkshopProfile | null,
+  intent?: CompositionIntent | null,
 ): { prompt: string; issue: string; layout?: { border: number; minimum: number } } {
   const issue = cuttingSpecIssue(spec);
   if (issue) return { prompt: '', issue };
@@ -505,9 +577,11 @@ export function imageMaskBrief(
   );
   const smallestFeature = Math.min(border, bridge, opening);
   const pixels = maskImageSize(spec, smallestFeature);
+  const composition = compositionLines(intent);
   const prompt = [
     'Génère une seule image PNG opaque du masque de découpe, vue de face, à plat. Livre uniquement le dessin.',
     `Motif à représenter : ${brief.trim()}`,
+    ...(composition.length ? [`Composition souhaitée : ${composition.join(' ')}`] : []),
     `Le panneau entier mesure ${w} × ${h} mm (largeur × hauteur). Respecte ces proportions. Si le format de sortie diffère, centre le panneau entier sur du blanc uni pour permettre un recadrage au contour extérieur du cadre noir. Au format demandé, le cadre touche les quatre bords.`,
     `Si un gabarit PNG est joint, conserve ses proportions, son cadre et ses zones noires. Dessine le motif dans le blanc intérieur. Les réserves intérieures doivent rejoindre le métal continu.`,
     `Le gabarit mesure ${pixels.width} × ${pixels.height} pixels. Garde cette résolution si possible. Vise au moins quatre pixels sur la plus petite largeur du dessin.`,
@@ -522,7 +596,12 @@ export function imageMaskBrief(
   return { prompt, issue: '', layout: { border, minimum: smallestFeature } };
 }
 
-export function buildCuttingPrompt(brief: string, spec: CuttingSpec, profile?: WorkshopProfile | null): string {
+export function buildCuttingPrompt(
+  brief: string,
+  spec: CuttingSpec,
+  profile?: WorkshopProfile | null,
+  intent?: CompositionIntent | null,
+): string {
   const issue = cuttingSpecIssue(spec);
   if (issue) throw Error(issue);
   if (!brief.trim() || brief.length > 2000) throw Error('Décrivez le motif (2 000 caractères maximum).');
@@ -552,8 +631,9 @@ export function buildCuttingPrompt(brief: string, spec: CuttingSpec, profile?: W
       Math.min(row.width_mm ?? 0, row.height_mm ?? 0) >= Math.min(spec.width_mm, spec.height_mm) &&
       Math.max(row.width_mm ?? 0, row.height_mm ?? 0) >= Math.max(spec.width_mm, spec.height_mm),
   );
+  const composition = compositionLines(intent);
   return `Conçois un motif vectoriel pour un panneau ajouré découpé au ${processNames[spec.process]}.
-Motif souhaité : ${brief.trim()}
+Motif souhaité : ${brief.trim()}${composition.length ? '\n' + composition.map((line) => `- ${line}`).join('\n') : ''}
 
 PARAMÈTRES DU BRIEF
 ${profile && !matchingWorkshop ? 'Le profil chargé diffère du fournisseur ou du procédé demandé. Confirmer les règles auprès de cet atelier.' : ''}

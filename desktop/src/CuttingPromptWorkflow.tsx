@@ -19,6 +19,7 @@ import {
   initialCuttingSpec,
   imageMaskBrief,
   type BriefArbitration,
+  type CompositionIntent,
   type CuttingCheck,
   type CuttingSpec,
   type LocalDesign,
@@ -86,6 +87,7 @@ export default function CuttingPromptWorkflow({
   const [target, setTarget] = useState(30),
     [tolerance, setTolerance] = useState(5);
   const [arbitration, setArbitration] = useState<BriefArbitration | undefined>(undefined);
+  const [composition, setComposition] = useState<CompositionIntent>({});
   const [chosen, setChosen] = useState<LocalDesign>();
   const [generation, setGeneration] = useState<GenerationTrial | null>(null);
   const locked = busy || pending;
@@ -107,6 +109,7 @@ export default function CuttingPromptWorkflow({
           if (typeof saved.target === 'number') setTarget(saved.target);
           if (typeof saved.tolerance === 'number') setTolerance(saved.tolerance);
           setArbitration(saved.arbitration);
+          setComposition(saved.composition ?? {});
           setStep(saved.svg.trim() ? 3 : 1);
           setResult(null);
           setNotice('Brouillon local restauré. Relancez le contrôle du SVG.');
@@ -125,8 +128,8 @@ export default function CuttingPromptWorkflow({
     };
   }, [open]);
   const issue = cuttingSpecIssue(spec) || (!brief.trim() ? 'Décrivez le motif souhaité.' : '');
-  const prompt = issue ? '' : buildCuttingPrompt(brief, spec, profile);
-  const mask = imageMaskBrief(brief, spec, target, tolerance, profile);
+  const prompt = issue ? '' : buildCuttingPrompt(brief, spec, profile, composition);
+  const mask = imageMaskBrief(brief, spec, target, tolerance, profile, composition);
   const contradictions = briefContradictions(spec, target, tolerance, profile);
   const compatibleBand = compatibleOpenAreaBand(spec, target, tolerance, profile);
   const activeArbitration =
@@ -230,6 +233,7 @@ export default function CuttingPromptWorkflow({
         target,
         tolerance,
         arbitration: activeArbitration,
+        composition,
       });
       setNotice('Brouillon enregistré.');
     } catch {
@@ -244,6 +248,7 @@ export default function CuttingPromptWorkflow({
       setSvg('');
       setChosen(undefined);
       setArbitration(undefined);
+      setComposition({});
       setStep(1);
       setProfile(null);
       setResult(null);
@@ -407,6 +412,8 @@ export default function CuttingPromptWorkflow({
             setBrief(v);
             setNotice('');
           }}
+          composition={composition}
+          setComposition={setComposition}
           spec={spec}
           setSpec={(v) => {
             setSpec(v);
