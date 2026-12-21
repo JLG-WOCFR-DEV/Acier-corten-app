@@ -1278,3 +1278,208 @@ impl Validate for SvgCheck {
         Ok(())
     }
 }
+
+fn check_unit_fraction(field: &str, value: f64) -> Result<(), ContractError> {
+    check_nonnegative(field, value)?;
+    if value > 1.0 {
+        return Err(ContractError::validation(field, "must be <= 1.0"));
+    }
+    Ok(())
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CompositionCard {
+    pub svg: String,
+    pub metal_ratio: f64,
+    pub open_area_percent: f64,
+    pub mass_kg: f64,
+    pub cut_length_mm: f64,
+    pub closed_contours: u64,
+    pub findings_count: u64,
+    pub findings_codes: Vec<String>,
+    pub band_metal_ratios: [f64; 3],
+    pub normalized_sha256: String,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for CompositionCard {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_nonempty("composition_card.svg", &self.svg)?;
+        check_unit_fraction("composition_card.metal_ratio", self.metal_ratio)?;
+        check_nonnegative("composition_card.open_area_percent", self.open_area_percent)?;
+        if self.open_area_percent > 100.0 {
+            return Err(ContractError::validation("composition_card.open_area_percent", "must be <= 100"));
+        }
+        check_nonnegative("composition_card.mass_kg", self.mass_kg)?;
+        check_nonnegative("composition_card.cut_length_mm", self.cut_length_mm)?;
+        for r in self.band_metal_ratios {
+            check_unit_fraction("composition_card.band_metal_ratios", r)?;
+        }
+        check_sha256("composition_card.normalized_sha256", &self.normalized_sha256)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CompositionVariantCard {
+    pub id: String,
+    pub label: String,
+    pub layout: String,
+    pub seed: u64,
+    pub parameters: serde_json::Value,
+    pub svg: String,
+    pub metal_ratio: f64,
+    pub open_area_percent: f64,
+    pub mass_kg: f64,
+    pub cut_length_mm: f64,
+    pub closed_contours: u64,
+    pub findings_count: u64,
+    pub findings_codes: Vec<String>,
+    pub band_metal_ratios: [f64; 3],
+    pub normalized_sha256: String,
+    pub silhouette_distance: f64,
+    pub band_deltas: [f64; 3],
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub opening_mode: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub opening_zone_metal_mm2: Option<f64>,
+    pub duration_ms: f64,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for CompositionVariantCard {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_nonempty("composition_variant.id", &self.id)?;
+        check_nonempty("composition_variant.label", &self.label)?;
+        if !matches!(self.layout.as_str(), "offcenter_grove" | "vertical_curtain" | "diagonal_opening") {
+            return Err(ContractError::validation("composition_variant.layout", "unknown layout"));
+        }
+        check_nonempty("composition_variant.svg", &self.svg)?;
+        check_unit_fraction("composition_variant.metal_ratio", self.metal_ratio)?;
+        check_nonnegative("composition_variant.open_area_percent", self.open_area_percent)?;
+        if self.open_area_percent > 100.0 {
+            return Err(ContractError::validation("composition_variant.open_area_percent", "must be <= 100"));
+        }
+        check_nonnegative("composition_variant.mass_kg", self.mass_kg)?;
+        check_nonnegative("composition_variant.cut_length_mm", self.cut_length_mm)?;
+        for r in self.band_metal_ratios {
+            check_unit_fraction("composition_variant.band_metal_ratios", r)?;
+        }
+        check_sha256("composition_variant.normalized_sha256", &self.normalized_sha256)?;
+        check_unit_fraction("composition_variant.silhouette_distance", self.silhouette_distance)?;
+        for d in self.band_deltas {
+            check_finite("composition_variant.band_deltas", d)?;
+        }
+        if let Some(ref mode) = self.opening_mode {
+            if !matches!(mode.as_str(), "leafless" | "clear") {
+                return Err(ContractError::validation("composition_variant.opening_mode", "invalid mode"));
+            }
+        }
+        if let Some(area) = self.opening_zone_metal_mm2 {
+            check_nonnegative("composition_variant.opening_zone_metal_mm2", area)?;
+        }
+        check_nonnegative("composition_variant.duration_ms", self.duration_ms)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CompositionRejected {
+    pub id: String,
+    pub label: String,
+    pub layout: String,
+    pub seed: u64,
+    pub category: String,
+    pub reason: String,
+    pub duration_ms: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub silhouette_distance: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub normalized_sha256: Option<String>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for CompositionRejected {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_nonempty("composition_rejected.id", &self.id)?;
+        check_nonempty("composition_rejected.label", &self.label)?;
+        if !matches!(
+            self.category.as_str(),
+            "constraint" | "duplicate_fingerprint" | "duplicate_silhouette" | "cap_reached"
+        ) {
+            return Err(ContractError::validation("composition_rejected.category", "unknown category"));
+        }
+        check_nonempty("composition_rejected.reason", &self.reason)?;
+        check_nonnegative("composition_rejected.duration_ms", self.duration_ms)?;
+        if let Some(d) = self.silhouette_distance {
+            check_unit_fraction("composition_rejected.silhouette_distance", d)?;
+        }
+        if let Some(ref sha) = self.normalized_sha256 {
+            check_sha256("composition_rejected.normalized_sha256", sha)?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CompositionVariants {
+    pub schema_version: u8,
+    pub purpose: String,
+    pub base_revision: String,
+    pub panel: u8,
+    pub panel_width_mm: f64,
+    pub panel_height_mm: f64,
+    pub thickness_mm: f64,
+    pub original: CompositionCard,
+    pub variants: Vec<CompositionVariantCard>,
+    pub rejected: Vec<CompositionRejected>,
+    pub tried_count: u64,
+    pub total_duration_ms: f64,
+    pub dedup_thresholds: serde_json::Value,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dense_zone_note: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preserved_zones: Option<Vec<RectMm>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub study_arbitration: Option<serde_json::Value>,
+    pub scope_fingerprint: String,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for CompositionVariants {
+    fn validate(&self) -> Result<(), ContractError> {
+        if self.schema_version != 1 {
+            return Err(ContractError::validation("composition_variants.schema_version", "must be 1"));
+        }
+        if self.purpose != "composition_variants_comparison" {
+            return Err(ContractError::validation("composition_variants.purpose", "unexpected literal"));
+        }
+        check_nonempty("composition_variants.base_revision", &self.base_revision)?;
+        check_panel("composition_variants.panel", self.panel)?;
+        check_positive("composition_variants.panel_width_mm", self.panel_width_mm)?;
+        check_positive("composition_variants.panel_height_mm", self.panel_height_mm)?;
+        check_positive("composition_variants.thickness_mm", self.thickness_mm)?;
+        self.original.validate()?;
+        if self.variants.len() > 2 {
+            return Err(ContractError::validation("composition_variants.variants", "at most 2 alternatives"));
+        }
+        for v in &self.variants {
+            v.validate()?;
+        }
+        for r in &self.rejected {
+            r.validate()?;
+        }
+        check_nonnegative("composition_variants.total_duration_ms", self.total_duration_ms)?;
+        if let Some(ref zones) = self.preserved_zones {
+            if zones.len() > 16 {
+                return Err(ContractError::validation("composition_variants.preserved_zones", "at most 16 rectangles"));
+            }
+            for z in zones {
+                check_rect("composition_variants.preserved_zones", *z)?;
+            }
+        }
+        check_sha256("composition_variants.scope_fingerprint", &self.scope_fingerprint)
+    }
+}

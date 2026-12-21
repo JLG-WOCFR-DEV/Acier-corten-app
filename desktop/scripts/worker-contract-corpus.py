@@ -94,6 +94,8 @@ def capture_corpus(base):
     proposal = call('propose_correction', path=root, panel=1, correction='bridge', parameters=parameters)
     call('propose_junction_variants', path=root, panel=1, zone_mm=[18, 18, 15, 15], radii_mm=[2.5, 4.5],
          preserved_zones=[[140, 220, 30, 40]])
+    call('propose_composition_variants', path=root, panel=1, family='bamboo', base_seed=1, dense_zones='bottom',
+         cane_count=3)
     from PIL import Image, ImageDraw
     retouch_png = base / 'ai-retouch.png'
     canvas = Image.new('RGB', (400, 600), 'black')

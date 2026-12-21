@@ -35,6 +35,7 @@ const REPAIRABLE_FINDINGS = new Set([
 const JunctionReinforcePanel = lazy(() => import('../JunctionReinforcePanel'));
 const AiRetouchPanel = lazy(() => import('../AiRetouchPanel'));
 const ReinforcementSearchPanel = lazy(() => import('../ReinforcementSearchPanel'));
+const CompositionVariantsPanel = lazy(() => import('../CompositionVariantsPanel'));
 type GeometryParametersProps = {
   stage: 'motif' | 'cutting';
   settings: Data;
@@ -358,6 +359,7 @@ export function GeometryParameters({
                     <option value="reinforce_junction">Renforcer un raccord (congé protégé)</option>
                     <option value="ai_retouch">Réinsérer une retouche image IA (hors masque protégé)</option>
                     <option value="reinforcement_search">Chercher des renforts (calcul mécanique)</option>
+                    <option value="composition_variants">Comparer des compositions (bambou B3)</option>
                     <option value="thicken">Épaissir le métal dans le plan</option>
                     <option value="remove_hole">Supprimer un évidement</option>
                     <option value="simplify_contours">Simplifier les petits segments du contour</option>
@@ -446,6 +448,30 @@ export function GeometryParameters({
                         setShowProposal(true);
                         setShowDifferences(true);
                       }}
+                      onKeepOriginal={() => {
+                        setProposal(null);
+                        setLivePreview(null);
+                        setFinding(null);
+                      }}
+                    />
+                  </Suspense>
+                ) : correction === 'composition_variants' ? (
+                  <Suspense fallback={null}>
+                    <CompositionVariantsPanel
+                      key={`${data.path}:${panel}`}
+                      path={data.path}
+                      panel={panel}
+                      revision={data.project.active_revision ?? ''}
+                      hasRecipe={Boolean(data.recipe)}
+                      widthMm={settings.panel_width_mm}
+                      heightMm={settings.panel_height_mm}
+                      previewSvg={data.panels?.find((piece: Data) => piece.index === panel)?.preview_svg}
+                      native={native}
+                      busy={busy}
+                      usable={usable}
+                      preserved={protectedZones}
+                      onPreservedChange={setProtectedZones}
+                      perform={perform}
                       onKeepOriginal={() => {
                         setProposal(null);
                         setLivePreview(null);
@@ -656,7 +682,8 @@ export function GeometryParameters({
               correction !== 'bridge_group' &&
               correction !== 'reinforce_junction' &&
               correction !== 'ai_retouch' &&
-              correction !== 'reinforcement_search' && (
+              correction !== 'reinforcement_search' &&
+              correction !== 'composition_variants' && (
                 <RecipePanel
                   key={data.path}
                   usable={usable}

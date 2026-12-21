@@ -28,6 +28,7 @@ import {
   Bridge,
   BridgeGroup,
   BriefArbitration,
+  CompositionParameters,
   LocalDesignArchive,
   CuttingSpec,
   PatternParameters,
@@ -110,7 +111,7 @@ const correctionRequest = <O extends string>(operation: O) =>
       preserved_zones: preservedZones,
     }),
   ]);
-const recipeParameters = Schema.Union([Bridge, Thicken, RemoveHole, PatternParameters]);
+const recipeParameters = Schema.Union([Bridge, Thicken, RemoveHole, PatternParameters, CompositionParameters]);
 const recipeAdd = Schema.Union([
   request('add_recipe_step', {
     ...path,
@@ -138,6 +139,13 @@ const recipeAdd = Schema.Union([
     panel,
     correction: Schema.Literal('pattern'),
     parameters: PatternParameters,
+    after: optional(nullable(text)),
+  }),
+  request('add_recipe_step', {
+    ...path,
+    panel,
+    correction: Schema.Literal('composition'),
+    parameters: CompositionParameters,
     after: optional(nullable(text)),
   }),
 ]);
@@ -601,6 +609,27 @@ export const RequestContracts = {
           }),
           Schema.Struct({ shape: Schema.Literal('flat'), depth_mm: positive, breadth_mm: positive }),
         ]),
+      ),
+    ),
+  }),
+  propose_composition_variants: request('propose_composition_variants', {
+    ...path,
+    panel,
+    family: optional(Schema.Literals(['bamboo'])),
+    base_seed: optional(natural),
+    dense_zones: optional(Schema.Literals(['none', 'bottom', 'center', 'top', 'left', 'right'])),
+    opening_zone: optional(nullable(RectTuple)),
+    opening_mode: optional(Schema.Literals(['leafless', 'clear'])),
+    locked_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+    preserved_zones: preservedZones,
+    cane_count: optional(integer.check(Schema.isBetween({ minimum: 2, maximum: 8 }))),
+    border_mm: optional(nullable(positive)),
+    binding_heights_ratio: optional(
+      nullable(
+        Schema.Array(positive.check(Schema.isBetween({ minimum: 0.15, maximum: 0.85 }))).check(
+          Schema.isMinLength(1),
+          Schema.isMaxLength(4),
+        ),
       ),
     ),
   }),

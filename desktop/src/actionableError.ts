@@ -418,6 +418,7 @@ const guidance: Record<string, Guidance> = {
 };
 const PROPOSAL_OPERATIONS = new Set([
   'propose_correction',
+  'propose_composition_variants',
   'propose_junction_variants',
   'search_reinforcements',
   'reinsert_ai_retouch',

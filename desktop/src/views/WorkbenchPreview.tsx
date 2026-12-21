@@ -154,7 +154,14 @@ export function WorkbenchPreview({
       correctionOverlay={(viewport) =>
         mode === 'geometry' &&
         correctionsOpen &&
-        !['simplify_contours', 'bridge_group'].includes(correction) &&
+        ![
+          'simplify_contours',
+          'bridge_group',
+          'reinforce_junction',
+          'ai_retouch',
+          'reinforcement_search',
+          'composition_variants',
+        ].includes(correction) &&
         selected ? (
           <CorrectionOverlay
             baseSvg={data.panels?.find((piece: Data) => piece.index === panel)?.preview_svg}

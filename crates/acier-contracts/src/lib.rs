@@ -16,8 +16,8 @@ use serde_json::Value;
 
 use crate::{
     geometry::{
-        CorrectionPreview, CorrectionProposal, Finding, GeometryStatus, JunctionVariants,
-        PrivacySightlines, Roundtrip, SvgCheck,
+        CompositionVariants, CorrectionPreview, CorrectionProposal, Finding, GeometryStatus,
+        JunctionVariants, PrivacySightlines, Roundtrip, SvgCheck,
     },
     mechanics::{MechanicalSolutionsComparison, StabilityStatus, View3D},
     primitives::{check_nonempty, check_panel, check_sha256, ExtraFields},
@@ -331,6 +331,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "preview_import",
     "preview_recipe_step",
     "project_result_choices",
+    "propose_composition_variants",
     "propose_correction",
     "propose_junction_variants",
     "publish_workshop_export",
@@ -380,6 +381,7 @@ pub enum DecodedResponse {
     Stability(Box<StabilityStatus>),
     CorrectionProposal(Box<CorrectionProposal>),
     CorrectionPreview(Box<CorrectionPreview>),
+    CompositionVariants(Box<CompositionVariants>),
     JunctionVariants(Box<JunctionVariants>),
     PrivacySightlines(Box<PrivacySightlines>),
     MechanicalSolutionsComparison(Box<MechanicalSolutionsComparison>),
@@ -406,6 +408,7 @@ impl DecodedResponse {
             Self::Stability(v) => serde_json::to_value(v),
             Self::CorrectionProposal(v) => serde_json::to_value(v),
             Self::CorrectionPreview(v) => serde_json::to_value(v),
+            Self::CompositionVariants(v) => serde_json::to_value(v),
             Self::JunctionVariants(v) => serde_json::to_value(v),
             Self::PrivacySightlines(v) => serde_json::to_value(v),
             Self::MechanicalSolutionsComparison(v) => serde_json::to_value(v),
@@ -529,6 +532,9 @@ pub fn decode_response(operation: &str, value: Value) -> Result<DecodedResponse,
             DecodedResponse::CorrectionProposal(Box::new(parse_and_validate(operation, value)?)),
         ),
         "preview_correction" => Ok(DecodedResponse::CorrectionPreview(Box::new(
+            parse_and_validate(operation, value)?,
+        ))),
+        "propose_composition_variants" => Ok(DecodedResponse::CompositionVariants(Box::new(
             parse_and_validate(operation, value)?,
         ))),
         "propose_junction_variants" => Ok(DecodedResponse::JunctionVariants(Box::new(

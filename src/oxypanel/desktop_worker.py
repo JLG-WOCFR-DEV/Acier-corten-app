@@ -649,6 +649,23 @@ def dispatch(request):
             repair_findings=request.get("repair_findings", True),
             emit=lambda data: emit("progress", data),
         )
+    if operation == "propose_composition_variants":
+        from . import composition_variants
+
+        return composition_variants.propose_composition_variants(
+            _required_text(request, "path"),
+            _required_value(request, "panel"),
+            family=request.get("family", "bamboo"),
+            base_seed=request.get("base_seed", 1),
+            dense_zones=request.get("dense_zones", "none"),
+            opening_zone=request.get("opening_zone"),
+            opening_mode=request.get("opening_mode", "leafless"),
+            locked_zones=request.get("locked_zones"),
+            preserved_zones=request.get("preserved_zones"),
+            cane_count=request.get("cane_count", 4),
+            border_mm=request.get("border_mm"),
+            binding_heights_ratio=request.get("binding_heights_ratio"),
+        )
     if operation in ("propose_correction", "preview_correction", "propose_junction_variants", "apply_correction", "undo", "redo"):
         from . import corrections
 

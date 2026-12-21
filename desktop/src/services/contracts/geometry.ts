@@ -578,3 +578,106 @@ export const PatternParameters = Schema.Struct({
     );
   }),
 );
+
+export const CompositionParameters = Schema.Struct({
+  family: optional(Schema.Literals(['bamboo'])),
+  generator_version: optional(Schema.Literals([1, 2])),
+  seed: optional(natural),
+  layout: optional(Schema.Literals(['offcenter_grove', 'vertical_curtain', 'diagonal_opening'])),
+  cane_count: optional(integer.check(Schema.isBetween({ minimum: 2, maximum: 8 }))),
+  cane_width_mm: optional(positive),
+  cluster_bias: optional(finite.check(Schema.isBetween({ minimum: -1, maximum: 1 }))),
+  twig_width_mm: optional(positive),
+  leaf_length_mm: optional(positive),
+  leaf_width_mm: optional(positive),
+  node_step_mm: optional(positive),
+  dense_band: optional(Schema.Literals(['none', 'bottom', 'center', 'top'])),
+  opening_zone: optional(nullable(RectTuple)),
+  opening_mode: optional(Schema.Literals(['leafless', 'clear'])),
+  border_mm: optional(positive),
+  binding_heights_ratio: optional(
+    Schema.Array(positive.check(Schema.isBetween({ minimum: 0.15, maximum: 0.85 }))).check(
+      Schema.isMinLength(1),
+      Schema.isMaxLength(4),
+    ),
+  ),
+  binding_width_mm: optional(positive),
+  locked_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+  source_links: optional(
+    Schema.Struct({
+      brief_sha256: optional(sha256),
+      source_sha256: optional(sha256),
+      ai_archive_sha256: optional(sha256),
+      deterministic: optional(Schema.Boolean),
+    }),
+  ),
+});
+
+const compositionCardFields = {
+  svg: text,
+  metal_ratio: unitFraction,
+  open_area_percent: finite.check(Schema.isBetween({ minimum: 0, maximum: 100 })),
+  mass_kg: nonnegative,
+  cut_length_mm: nonnegative,
+  closed_contours: natural,
+  findings_count: natural,
+  findings_codes: Schema.Array(text),
+  band_metal_ratios: Schema.Tuple([unitFraction, unitFraction, unitFraction]),
+  normalized_sha256: sha256,
+};
+
+export const CompositionVariantCard = record({
+  id: text,
+  label: text,
+  layout: Schema.Literals(['offcenter_grove', 'vertical_curtain', 'diagonal_opening']),
+  seed: natural,
+  parameters: CompositionParameters,
+  ...compositionCardFields,
+  silhouette_distance: unitFraction,
+  band_deltas: Schema.Tuple([finite, finite, finite]),
+  opening_mode: optional(Schema.Literals(['leafless', 'clear'])),
+  opening_zone_metal_mm2: optional(nonnegative),
+  duration_ms: nonnegative,
+});
+
+export const CompositionRejected = record({
+  id: text,
+  label: text,
+  layout: Schema.Literals(['offcenter_grove', 'vertical_curtain', 'diagonal_opening']),
+  seed: natural,
+  category: Schema.Literals(['constraint', 'duplicate_fingerprint', 'duplicate_silhouette', 'cap_reached']),
+  reason: text,
+  duration_ms: nonnegative,
+  silhouette_distance: optional(unitFraction),
+  normalized_sha256: optional(sha256),
+});
+
+export const CompositionVariants = record({
+  schema_version: Schema.Literal(1),
+  purpose: Schema.Literal('composition_variants_comparison'),
+  base_revision: text,
+  panel,
+  panel_width_mm: positive,
+  panel_height_mm: positive,
+  thickness_mm: positive,
+  original: record(compositionCardFields),
+  variants: Schema.Array(CompositionVariantCard).check(Schema.isMaxLength(2)),
+  rejected: Schema.Array(CompositionRejected),
+  tried_count: natural,
+  total_duration_ms: nonnegative,
+  dedup_thresholds: record({
+    silhouette_min_distance: unitFraction,
+    clear_opening_area_tolerance_mm2: nonnegative,
+  }),
+  dense_zone_note: optional(text),
+  preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+  study_arbitration: optional(
+    record({
+      choice: Schema.Literal('explore_study'),
+      author: Schema.String,
+      reason: Schema.String,
+      max_open_percent: optional(nullable(positive)),
+    }),
+  ),
+  scope_fingerprint: sha256,
+});

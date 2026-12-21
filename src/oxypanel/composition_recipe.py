@@ -18,10 +18,13 @@ from .model import InputError
 
 GENERATOR_ID = "oxypanel.composition.bamboo"
 GENERATOR_VERSION = 1
+SUPPORTED_GENERATOR_VERSIONS = (1, 2)
+CLEAR_OPENING_AREA_TOLERANCE_MM2 = 1e-3
 
 FAMILIES = ("bamboo",)
 LAYOUTS = ("offcenter_grove", "vertical_curtain", "diagonal_opening")
 DENSE_BANDS = ("none", "bottom", "center", "top")
+OPENING_MODES = ("leafless", "clear")
 
 _ALLOWED_KEYS = frozenset(
     (
@@ -38,6 +41,7 @@ _ALLOWED_KEYS = frozenset(
         "node_step_mm",
         "dense_band",
         "opening_zone",
+        "opening_mode",
         "border_mm",
         "binding_heights_ratio",
         "binding_width_mm",
@@ -91,7 +95,7 @@ def validate_composition(parameters, settings):
     if family not in FAMILIES:
         raise InputError(f"Famille de composition non prise en charge : {family}.")
     gen_version = parameters.get("generator_version", GENERATOR_VERSION)
-    if type(gen_version) is not int or gen_version != GENERATOR_VERSION:
+    if type(gen_version) is not int or gen_version not in SUPPORTED_GENERATOR_VERSIONS:
         raise InputError(f"Version du générateur de composition non prise en charge : {gen_version}.")
     seed = parameters.get("seed", 1)
     if type(seed) is not int or not 0 <= seed <= 2**31 - 1:
@@ -121,6 +125,14 @@ def validate_composition(parameters, settings):
     opening_zone = parameters.get("opening_zone")
     if opening_zone is not None:
         opening_zone = _validate_rect(opening_zone, settings, "espace vide")
+    opening_mode = parameters.get("opening_mode", "leafless")
+    if opening_mode not in OPENING_MODES:
+        raise InputError(f"Mode d’ouverture inconnu : {opening_mode}.")
+    if opening_mode == "clear" and gen_version < 2:
+        raise InputError(
+            "Le mode d’ouverture « entièrement vide » (clear) exige generator_version = 2 "
+            "(la v1 conserve son rejeu « sans feuilles »)."
+        )
 
     default_border = max(float(settings.ligament_alert_mm), min(45.0, min_dim * 0.06))
     border = number(parameters.get("border_mm", default_border), "bordure", max(3.0, float(settings.ligament_alert_mm)), min_dim * 0.25)
@@ -140,6 +152,16 @@ def validate_composition(parameters, settings):
 
     source_links = _validate_source_links(parameters.get("source_links"))
 
+    if opening_zone is not None and opening_mode == "clear":
+        ox, oy, ow, oh = opening_zone
+        obox = box(ox, oy, ox + ow, oy + oh)
+        for rect in locked_zones:
+            lx, ly, lw, lh = rect
+            if obox.intersection(box(lx, ly, lx + lw, ly + lh)).area > CLEAR_OPENING_AREA_TOLERANCE_MM2:
+                raise InputError(
+                    f"Conflit entre fenêtre entièrement vide {opening_zone} et réserve pleine {rect}."
+                )
+
     return {
         "family": family,
         "generator_version": gen_version,
@@ -154,6 +176,7 @@ def validate_composition(parameters, settings):
         "node_step_mm": float(node_step),
         "dense_band": dense_band,
         **({"opening_zone": opening_zone} if opening_zone is not None else {}),
+        **({"opening_mode": opening_mode} if (opening_zone is not None or opening_mode != "leafless") else {}),
         "border_mm": float(border),
         "binding_heights_ratio": [float(r) for r in ratios],
         "binding_width_mm": float(binding_width),
@@ -199,11 +222,27 @@ def generate_bamboo_composition(settings, parameters):
     inner = box(border, top_border, width - border, height - bottom_border)
     metal = [plate.difference(inner)]
 
-    # Opening window where foliage clusters are thinned/suppressed.
+    # Opening window where foliage clusters are thinned/suppressed (v1/leafless) or kept completely clear (v2/clear).
     opening_box = None
+    opening_mode = spec.get("opening_mode", "leafless") if "opening_zone" in spec else None
     if "opening_zone" in spec:
         ox, oy, ow, oh = spec["opening_zone"]
         opening_box = box(ox, oy, ox + ow, oy + oh)
+
+    bindings_y = [round(height * r, 2) for r in spec["binding_heights_ratio"]]
+    if opening_box is not None and opening_mode == "clear":
+        # Never cut a horizontal binding automatically to satisfy an opening window.
+        for by in bindings_y:
+            binding_geom = _stroke([(0.0, by), (width, by)], spec["binding_width_mm"])
+            if binding_geom.intersection(opening_box).area > CLEAR_OPENING_AREA_TOLERANCE_MM2:
+                raise InputError(
+                    f"L’attache horizontale (y = {by:g} mm) traverse la fenêtre entièrement vide {spec['opening_zone']} : "
+                    "déplacez la fenêtre ou les attaches ; aucune attache n’est coupée automatiquement."
+                )
+        if metal[0].intersection(opening_box).area > CLEAR_OPENING_AREA_TOLERANCE_MM2:
+            raise InputError(
+                f"Le cadre extérieur empiète sur la fenêtre entièrement vide {spec['opening_zone']}."
+            )
 
     # Compute cane base positions according to layout and cluster_bias.
     n = spec["cane_count"]
@@ -237,8 +276,8 @@ def generate_bamboo_composition(settings, parameters):
     step = spec["node_step_mm"]
     dense_band = spec["dense_band"]
 
-    bindings_y = [round(height * r, 2) for r in spec["binding_heights_ratio"]]
     leaves_placed = 0
+    canes_placed = 0
 
     for i, base_x in enumerate(bases):
         if spec["layout"] == "diagonal_opening":
@@ -249,15 +288,38 @@ def generate_bamboo_composition(settings, parameters):
         def cane_x(y_val, bx=base_x, sl=slope):
             return bx + sl * (y_val - height / 2.0)
 
-        metal.append(_stroke([(cane_x(0.0), 0.0), (cane_x(height), height)], cane_w))
+        cane_geom = _stroke([(cane_x(0.0), 0.0), (cane_x(height), height)], cane_w)
+        if opening_box is not None and opening_mode == "clear":
+            if cane_geom.intersection(opening_box).area > CLEAR_OPENING_AREA_TOLERANCE_MM2:
+                # Shift cane cleanly outside the clear opening window if room exists on either side.
+                ox_min, _, ox_max, _ = opening_box.bounds
+                pad = cane_w * 0.65 + 4.0
+                left_candidate = ox_min - pad
+                right_candidate = ox_max + pad
+                chosen_x = None
+                for cand in (left_candidate, right_candidate) if base_x <= (ox_min + ox_max) / 2 else (right_candidate, left_candidate):
+                    if usable_left <= cand <= usable_right:
+                        shifted = _stroke([(cand, 0.0), (cand, height)], cane_w)
+                        if shifted.intersection(opening_box).area <= CLEAR_OPENING_AREA_TOLERANCE_MM2:
+                            chosen_x = cand
+                            slope = 0.0
+                            cane_geom = shifted
+                            break
+                if chosen_x is None:
+                    continue
+                base_x = chosen_x
+
+        metal.append(cane_geom)
+        canes_placed += 1
 
         # Place nodal rings and foliage clusters along each cane.
         y = top_border + step * (0.45 + 0.25 * rng.random())
         idx = 0
         while y < height - bottom_border - step * 0.25:
-            cx = cane_x(y)
-            # Nodal collar on the cane.
-            metal.append(_stroke([(cx - cane_w * 0.65, y), (cx + cane_w * 0.65, y)], max(6.0, cane_w * 0.42)))
+            cx = cane_x(y, bx=base_x, sl=slope)
+            collar = _stroke([(cx - cane_w * 0.65, y), (cx + cane_w * 0.65, y)], max(6.0, cane_w * 0.42))
+            if not (opening_box is not None and opening_mode == "clear" and collar.intersection(opening_box).area > CLEAR_OPENING_AREA_TOLERANCE_MM2):
+                metal.append(collar)
 
             # Determine local density multiplier from dense_band (y=0 top, y=height bottom).
             rel_y = y / height
@@ -276,14 +338,18 @@ def generate_bamboo_composition(settings, parameters):
                 l_center = (end[0] + side * leaf_len * 0.22, end[1] - leaf_w * 0.35)
                 angle = (-35.0 if side > 0 else 215.0) + rng.uniform(-10.0, 10.0)
                 leaf_poly = _leaf(l_center[0], l_center[1], leaf_len, leaf_w, angle)
+                twig_geom = _stroke([(cx, y), end], twig_w)
 
-                # Respect deliberate opening window (keep sky/light corridor open).
-                if opening_box is not None and leaf_poly.intersects(opening_box):
+                # Respect deliberate opening window.
+                if opening_box is not None and (
+                    leaf_poly.intersects(opening_box)
+                    or (opening_mode == "clear" and twig_geom.intersection(opening_box).area > CLEAR_OPENING_AREA_TOLERANCE_MM2)
+                ):
                     continue
                 # Avoid sliver next to bindings.
                 if any(abs(l_center[1] - by) < spec["binding_width_mm"] * 0.85 for by in bindings_y):
                     continue
-                metal.append(_stroke([(cx, y), end], twig_w))
+                metal.append(twig_geom)
                 metal.append(leaf_poly)
                 leaves_placed += 1
 
@@ -303,19 +369,27 @@ def generate_bamboo_composition(settings, parameters):
     if result.is_empty or result.area <= 0:
         raise InputError("La composition produite est vide.")
 
+    opening_metal_mm2 = float(result.intersection(opening_box).area) if opening_box is not None else 0.0
+    if opening_box is not None and opening_mode == "clear" and opening_metal_mm2 > CLEAR_OPENING_AREA_TOLERANCE_MM2:
+        raise InputError(
+            f"La fenêtre entièrement vide {spec['opening_zone']} contient encore {opening_metal_mm2:.2f} mm² de métal "
+            f"(tolérance {CLEAR_OPENING_AREA_TOLERANCE_MM2:g} mm²)."
+        )
+
     metal_ratio = float(result.area / plate.area)
     report = {
         "generator": GENERATOR_ID,
-        "generator_version": GENERATOR_VERSION,
+        "generator_version": spec["generator_version"],
         "deterministic": True,
         "family": spec["family"],
         "layout": spec["layout"],
         "seed": spec["seed"],
         "dimensions_mm": [width, height],
-        "canes": n,
+        "canes": canes_placed,
         "leaves": leaves_placed,
         "bindings_y_mm": bindings_y,
         "locked_zones_count": len(spec.get("locked_zones", [])),
+        **({"opening_mode": opening_mode, "opening_zone_metal_mm2": round(opening_metal_mm2, 4)} if opening_box is not None else {}),
         "metal_ratio": round(metal_ratio, 4),
         "open_area_percent": round((1.0 - metal_ratio) * 100.0, 2),
         "band_metal_ratios": _band_metal_ratios(result, width, height),

@@ -218,6 +218,7 @@ const operations: Record<string, string> = {
   view_3d: 'Préparation de la vue…',
   preview_correction: 'Préparation de l’aperçu…',
   propose_correction: 'Préparation de la correction…',
+  propose_composition_variants: 'Génération des variantes de composition…',
   apply_correction: 'Application et analyse…',
   suggest_bridge: 'Préparation du pont…',
   suggest_bridges: 'Préparation des ponts…',

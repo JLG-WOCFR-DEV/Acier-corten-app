@@ -1,0 +1,26 @@
+.composition-variants {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.composition-cards {
+  display: grid;
+  gap: 0.75rem;
+}
+.composition-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.composition-card[data-selected] {
+  border-color: var(--accent, var(--focus));
+}
+.composition-card img {
+  width: 100%;
+  aspect-ratio: var(--panel-aspect);
+  object-fit: contain;
+  background: var(--surface-muted);
+}

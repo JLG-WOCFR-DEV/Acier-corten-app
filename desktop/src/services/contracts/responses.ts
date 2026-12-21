@@ -30,6 +30,7 @@ import {
   text,
 } from './primitives.ts';
 import {
+  CompositionVariants,
   CorrectionPreview,
   CorrectionProposal,
   CuttingResume,
@@ -396,6 +397,7 @@ export const ResponseContracts = {
     project_snapshot: ProjectSnapshot,
   }),
   compare_mechanical_solutions: MechanicalSolutionsComparison,
+  propose_composition_variants: CompositionVariants,
   propose_junction_variants: JunctionVariants,
   reinsert_ai_retouch: CorrectionProposal,
   repair_finding: CorrectionProposal,

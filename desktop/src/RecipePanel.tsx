@@ -10,6 +10,7 @@ const labels: Record<string, string> = {
   pending: 'en attente',
   import: 'Motif initial',
   pattern: 'Motif',
+  composition: 'Composition',
   rounds: 'Trous ronds',
   slots: 'Fentes arrondies',
 };
