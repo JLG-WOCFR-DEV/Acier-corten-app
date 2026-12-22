@@ -1,0 +1,3695 @@
+{
+ "schema": 1,
+ "date": "2026-12-22",
+ "note": "Aucune image dans le dépôt. Ordre des vendeurs, pas un classement des ventes.",
+ "panneaux": [
+  {
+   "id": "494d0",
+   "region": "US",
+   "vendeur": "outdeco-noir",
+   "page": "https://outdecousa.com/steel-panels/black-steel-panels/",
+   "image": "https://outdecousa.com/wp-content/uploads/outdeco-usa-GALAXY-36x72-BLACK-STEEL-PANEL-1050x2000-1.png",
+   "image_sha256": "e9ab0a192cc657b7b0f7e28bec6f57e74f2a9007ac222dbd78ab0952edebcc73",
+   "format": "PNG",
+   "pixels": [
+    1050,
+    2000
+   ],
+   "famille": "cercles et spirales",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     4.4,
+     2.2
+    ],
+    [
+     94.8,
+     2.2
+    ],
+    [
+     94.8,
+     98
+    ],
+    [
+     4.4,
+     98
+    ]
+   ],
+   "largeur_mm": 914,
+   "hauteur_mm": 1829,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 0.96,
+   "ajour_pourcent": 24.6,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 2
+   },
+   "ratio_vent": 0.45,
+   "verdict": "review",
+   "constats": {
+    "CLOSE_CUTS": 8
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 8
+   }
+  },
+  {
+   "id": "cac92",
+   "region": "US",
+   "vendeur": "outdeco-noir",
+   "page": "https://outdecousa.com/steel-panels/black-steel-panels/",
+   "image": "https://outdecousa.com/wp-content/uploads/outdeco-usa-HORIZON-36x72-BLACK-STEEL-PANEL-1050x2000-1-806x1536.png",
+   "image_sha256": "11470dc9673f4ef3cf5fa3a02f10950f86ec12b88bfb3c4be3530b5087e0f764",
+   "format": "PNG",
+   "pixels": [
+    806,
+    1536
+   ],
+   "famille": "lignes, fentes, chevrons",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     4.2,
+     2.2
+    ],
+    [
+     94.9,
+     2.2
+    ],
+    [
+     94.9,
+     98
+    ],
+    [
+     4.2,
+     98
+    ]
+   ],
+   "largeur_mm": 914,
+   "hauteur_mm": 1829,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "ok",
+   "import_recadre": "ok",
+   "import_seuil_regle": "ok",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 1.24,
+   "ajour_pourcent": 7.8,
+   "constats_poussieres_100_ponts_4": {},
+   "ratio_vent": 0.26,
+   "verdict": "ok",
+   "constats": {},
+   "verdict_poussieres_100": "ok",
+   "constats_poussieres_100": {}
+  },
+  {
+   "id": "d577b",
+   "region": "US",
+   "vendeur": "outdeco-noir",
+   "page": "https://outdecousa.com/steel-panels/black-steel-panels/",
+   "image": "https://outdecousa.com/wp-content/uploads/outdeco-usa-LEAF-36x72-BLACK-STEEL-PANEL-1050x2000-1.png",
+   "image_sha256": "5077f21316bc9f5610ce8213e0dcc7804f03deaa04b4e3c900966700e82e460a",
+   "format": "PNG",
+   "pixels": [
+    1050,
+    2000
+   ],
+   "famille": "feuillage",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     4.4,
+     2.2
+    ],
+    [
+     94.8,
+     2.2
+    ],
+    [
+     94.8,
+     98
+    ],
+    [
+     4.4,
+     98
+    ]
+   ],
+   "largeur_mm": 914,
+   "hauteur_mm": 1829,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 0.96,
+   "ajour_pourcent": 26.0,
+   "constats_poussieres_100_ponts_4": {},
+   "ratio_vent": 0.38,
+   "verdict": "review",
+   "constats": {
+    "CLOSE_CUTS": 8
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 8
+   }
+  },
+  {
+   "id": "c4b36",
+   "region": "US",
+   "vendeur": "outdeco-noir",
+   "page": "https://outdecousa.com/steel-panels/black-steel-panels/",
+   "image": "https://outdecousa.com/wp-content/uploads/outdeco-usa-LINEA-36x72-BLACK-STEEL-PANEL-1050x2000-1.png",
+   "image_sha256": "500b74262238103c2e524502f065afa005ea0f4b0db7317b6793b9fb26ad85be",
+   "format": "PNG",
+   "pixels": [
+    1050,
+    2000
+   ],
+   "famille": "lignes, fentes, chevrons",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     4.4,
+     2.2
+    ],
+    [
+     94.8,
+     2.2
+    ],
+    [
+     94.8,
+     98
+    ],
+    [
+     4.4,
+     98
+    ]
+   ],
+   "largeur_mm": 914,
+   "hauteur_mm": 1829,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "ok",
+   "import_recadre": "ok",
+   "import_seuil_regle": "ok",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 0.96,
+   "ajour_pourcent": 11.1,
+   "constats_poussieres_100_ponts_4": {},
+   "ratio_vent": 0.26,
+   "verdict": "ok",
+   "constats": {},
+   "verdict_poussieres_100": "ok",
+   "constats_poussieres_100": {}
+  },
+  {
+   "id": "6eb72",
+   "region": "US",
+   "vendeur": "outdeco-noir",
+   "page": "https://outdecousa.com/steel-panels/black-steel-panels/",
+   "image": "https://outdecousa.com/wp-content/uploads/outdeco-usa-OASIS-36x72-BLACK-STEEL-PANEL-1050x2000-1.png",
+   "image_sha256": "dd50a51459d4757c5ef6fed3dae7f0e6282f56c1e48eac2ed66ee0e0954371a4",
+   "format": "PNG",
+   "pixels": [
+    1050,
+    2000
+   ],
+   "famille": "palmes",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     4.4,
+     2.2
+    ],
+    [
+     94.8,
+     2.2
+    ],
+    [
+     94.8,
+     98
+    ],
+    [
+     4.4,
+     98
+    ]
+   ],
+   "largeur_mm": 914,
+   "hauteur_mm": 1829,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 0.96,
+   "ajour_pourcent": 17.3,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 1,
+    "CUTOUT_TIP": 41,
+    "SMALL_CUTOUT": 3,
+    "CUTOUT_NECK": 1,
+    "THIN_METAL": 1
+   },
+   "ratio_vent": 0.35,
+   "verdict": "review",
+   "constats": {
+    "CLOSE_CUTS": 1,
+    "CUTOUT_TIP": 42,
+    "SMALL_CUTOUT": 3,
+    "THIN_METAL": 2
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 1,
+    "CUTOUT_TIP": 42,
+    "SMALL_CUTOUT": 3,
+    "THIN_METAL": 2
+   }
+  },
+  {
+   "id": "7e19d",
+   "region": "US",
+   "vendeur": "outdeco-noir",
+   "page": "https://outdecousa.com/steel-panels/black-steel-panels/",
+   "image": "https://outdecousa.com/wp-content/uploads/outdeco-usa-ORBIT-36x72-BLACK-STEEL-PANEL-1050x2000-1.png",
+   "image_sha256": "3050252e1f90cbb31775865c3ff71087d6953f0c5fb41e528043242948cc0120",
+   "format": "PNG",
+   "pixels": [
+    1050,
+    2000
+   ],
+   "famille": "rosaces et claustras orientaux",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     4.4,
+     2.2
+    ],
+    [
+     94.8,
+     2.2
+    ],
+    [
+     94.8,
+     98
+    ],
+    [
+     4.4,
+     98
+    ]
+   ],
+   "largeur_mm": 914,
+   "hauteur_mm": 1829,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 0.96,
+   "ajour_pourcent": 33.1,
+   "constats_poussieres_100_ponts_4": {
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": 1.04,
+   "verdict": "blocked",
+   "constats": {
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "0e1c8",
+   "region": "US",
+   "vendeur": "outdeco-rouille",
+   "page": "https://outdecousa.com/steel-panels/oxy-shield-panels/",
+   "image": "https://outdecousa.com/wp-content/uploads/outdeco-usa-36x72-OXY-SHIELD-BAMBOO-2-corten-rust-finish-OUT-1601-1000x2000-1.jpg",
+   "image_sha256": "ca0ce77d38f4a12d8b65929fbe2fe09177c8a71daa8dbb488d4a127ecd9c30e3",
+   "format": "JPEG",
+   "pixels": [
+    1000,
+    2000
+   ],
+   "famille": "bambou",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     0
+    ],
+    [
+     100,
+     100
+    ],
+    [
+     0,
+     100
+    ]
+   ],
+   "largeur_mm": 914,
+   "hauteur_mm": 1829,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_seuil_regle": "ok",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 0.91,
+   "ajour_pourcent": 19.6,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 3,
+    "CUTOUT_TIP": 4
+   },
+   "ratio_vent": 0.51,
+   "verdict": "review",
+   "constats": {
+    "CLOSE_CUTS": 10,
+    "CUTOUT_TIP": 4,
+    "EROSION_DISCONNECTION": 1
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 10,
+    "CUTOUT_TIP": 4,
+    "EROSION_DISCONNECTION": 1
+   }
+  },
+  {
+   "id": "18809",
+   "region": "US",
+   "vendeur": "outdeco-rouille",
+   "page": "https://outdecousa.com/steel-panels/oxy-shield-panels/",
+   "image": "https://outdecousa.com/wp-content/uploads/outdeco-usa-36x72-OXY-SHIELD-SPIRAL-2-corten-rust-finish-OUT-1601-1000x2000-1.jpg",
+   "image_sha256": "9b5488c86118c265e37f5462c94590a1a95a6ffcb758d885452b471529caa55d",
+   "format": "JPEG",
+   "pixels": [
+    1000,
+    2000
+   ],
+   "famille": "cercles et spirales",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     0,
+     0
+    ],
+    [
+     100,
+     0
+    ],
+    [
+     100,
+     100
+    ],
+    [
+     0,
+     100
+    ]
+   ],
+   "largeur_mm": 914,
+   "hauteur_mm": 1829,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "ok",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 0.91,
+   "ajour_pourcent": 8.9,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 1
+   },
+   "ratio_vent": 0.27,
+   "verdict": "review",
+   "constats": {
+    "CLOSE_CUTS": 5
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 5
+   }
+  },
+  {
+   "id": "d7eb4",
+   "region": "US",
+   "vendeur": "lasercutarts",
+   "page": "https://lasercutarts.com/product/abstract-rectangles-privacy-panels/",
+   "image": "https://lasercutarts.com/wp-content/uploads/abstract-rectangles-panel-design-1-min-scaled-1.jpg",
+   "image_sha256": "7e3e65dfbc5a0c5cb10e0fdc0cb044c31cf679c5843db72d85cdaa9bd7706d06",
+   "format": "JPEG",
+   "pixels": [
+    900,
+    903
+   ],
+   "famille": "lignes, fentes, chevrons",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     27.4,
+     67.9
+    ],
+    [
+     76,
+     67.9
+    ],
+    [
+     76,
+     87.3
+    ],
+    [
+     27.4,
+     87.3
+    ]
+   ],
+   "largeur_mm": 1524,
+   "hauteur_mm": 610,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_recadre": "ok",
+   "import_seuil_regle": "ok",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 3.48,
+   "ajour_pourcent": 41.2,
+   "constats_poussieres_100_ponts_4": {
+    "SMALL_CUTOUT": 8,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": 4.73,
+   "verdict": "blocked",
+   "constats": {
+    "CLOSE_CUTS": 5,
+    "SMALL_CUTOUT": 8,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 5,
+    "SMALL_CUTOUT": 8,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "ef76d",
+   "region": "US",
+   "vendeur": "lasercutarts",
+   "page": "https://lasercutarts.com/product/half-sun-privacy-screen/",
+   "image": "https://lasercutarts.com/wp-content/uploads/half-sun-pg-2-scaled-2.jpg",
+   "image_sha256": "05314f08b0cadf8b0a1dce23fffd2b055ad7237586f31fbcfd3166af3bde0766",
+   "format": "JPEG",
+   "pixels": [
+    900,
+    1052
+   ],
+   "famille": "abstrait",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     54.1,
+     50.6
+    ],
+    [
+     80.1,
+     50.6
+    ],
+    [
+     80.1,
+     95.4
+    ],
+    [
+     54.1,
+     95.4
+    ]
+   ],
+   "largeur_mm": 914,
+   "hauteur_mm": 1829,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_recadre": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 3.87,
+   "ajour_pourcent": 12.1,
+   "constats_poussieres_100_ponts_4": {
+    "SMALL_CUTOUT": 5,
+    "CUTOUT_TIP": 7,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": null,
+   "verdict": "blocked",
+   "constats": {
+    "SMALL_CUTOUT": 5,
+    "CUTOUT_TIP": 6,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "SMALL_CUTOUT": 5,
+    "CUTOUT_TIP": 6,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "da246",
+   "region": "US",
+   "vendeur": "lasercutarts",
+   "page": "https://lasercutarts.com/product/octopus-panel/",
+   "image": "https://lasercutarts.com/wp-content/uploads/Octopus-Ocean-Life-Privacy-Panel.jpg",
+   "image_sha256": "ab1e4ae8ce1ef6d86802b645eb8764e468ecfc9754242596ccc8dbb4651f9804",
+   "format": "JPEG",
+   "pixels": [
+    750,
+    800
+   ],
+   "famille": "animaux",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     19.5,
+     4
+    ],
+    [
+     80.5,
+     4
+    ],
+    [
+     80.5,
+     27
+    ],
+    [
+     19.5,
+     27
+    ]
+   ],
+   "largeur_mm": 1524,
+   "hauteur_mm": 610,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contours croisés ou tangents ; correction explicite nécessaire.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contours croisés ou tangents ; correction explicite nécessaire.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 3.31,
+   "ajour_pourcent": 44.0,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 16,
+    "SMALL_CUTOUT": 12,
+    "CUTOUT_NECK": 9,
+    "CUTOUT_TIP": 4,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 1,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": 5.98,
+   "verdict": "blocked",
+   "constats": {
+    "CLOSE_CUTS": 40,
+    "SMALL_CUTOUT": 12,
+    "CUTOUT_NECK": 9,
+    "CUTOUT_TIP": 4,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 3,
+    "LONG_BRIDGE": 2,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 40,
+    "SMALL_CUTOUT": 12,
+    "CUTOUT_NECK": 9,
+    "CUTOUT_TIP": 4,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 3,
+    "LONG_BRIDGE": 2,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "72912",
+   "region": "US",
+   "vendeur": "lasercutarts",
+   "page": "https://lasercutarts.com/product/3d-privacy-panel/",
+   "image": "https://lasercutarts.com/wp-content/uploads/3D-privacy-panel-design-3-min-scaled-1.jpg",
+   "image_sha256": "970ce89aa0409f2f81f1d5ff93003f157b5e17f5798e872f827500838a18d756",
+   "format": "JPEG",
+   "pixels": [
+    900,
+    903
+   ],
+   "famille": "lignes, fentes, chevrons",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     10,
+     63.1
+    ],
+    [
+     48.8,
+     63.1
+    ],
+    [
+     48.8,
+     87.3
+    ],
+    [
+     10,
+     87.3
+    ]
+   ],
+   "largeur_mm": 1219,
+   "hauteur_mm": 762,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 3.48,
+   "ajour_pourcent": 48.8,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 1,
+    "SMALL_CUTOUT": 8,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": 1.66,
+   "verdict": "blocked",
+   "constats": {
+    "CLOSE_CUTS": 5,
+    "SMALL_CUTOUT": 8,
+    "EROSION_DISCONNECTION": 1,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 5,
+    "SMALL_CUTOUT": 8,
+    "EROSION_DISCONNECTION": 1,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "64f5e",
+   "region": "US",
+   "vendeur": "lasercutarts",
+   "page": "https://lasercutarts.com/product/3d-circle-privacy-panel/",
+   "image": "https://lasercutarts.com/wp-content/uploads/3d-circle-panel-design-3-min-scaled-1.jpg",
+   "image_sha256": "40f9f1496c4cc21249f9213355178500a0dcd83a099a0a1ea2ea0a0582cb07fa",
+   "format": "JPEG",
+   "pixels": [
+    900,
+    903
+   ],
+   "famille": "abstrait",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     10,
+     63.2
+    ],
+    [
+     49,
+     63.2
+    ],
+    [
+     49,
+     87.3
+    ],
+    [
+     10,
+     87.3
+    ]
+   ],
+   "largeur_mm": 1219,
+   "hauteur_mm": 762,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_recadre": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 3.47,
+   "ajour_pourcent": 45.0,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 1,
+    "SMALL_CUTOUT": 8,
+    "CUTOUT_NECK": 3,
+    "CUTOUT_TIP": 1,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": null,
+   "verdict": "blocked",
+   "constats": {
+    "CLOSE_CUTS": 5,
+    "SMALL_CUTOUT": 8,
+    "CUTOUT_NECK": 3,
+    "CUTOUT_TIP": 1,
+    "LONG_BRIDGE": 16,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 5,
+    "SMALL_CUTOUT": 8,
+    "CUTOUT_NECK": 3,
+    "CUTOUT_TIP": 1,
+    "LONG_BRIDGE": 16,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "0e6e6",
+   "region": "US",
+   "vendeur": "lasercutarts",
+   "page": "https://lasercutarts.com/product/abstract-trees-privacy-panel/",
+   "image": "https://lasercutarts.com/wp-content/uploads/abstract-trees-black-and-white-3-1.jpg",
+   "image_sha256": "ccfc43a2df5c9822e3d89764af6a1224086274f9400e9414c246fd44f3d5cca3",
+   "format": "JPEG",
+   "pixels": [
+    900,
+    674
+   ],
+   "famille": "arbres et branches",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     34.2,
+     21.3
+    ],
+    [
+     51.9,
+     21.3
+    ],
+    [
+     51.9,
+     68.1
+    ],
+    [
+     34.2,
+     68.1
+    ]
+   ],
+   "largeur_mm": 762,
+   "hauteur_mm": 1524,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 4.79,
+   "ajour_pourcent": 33.3,
+   "constats_poussieres_100_ponts_4": {
+    "SMALL_CUTOUT": 2,
+    "CUTOUT_TIP": 3,
+    "THIN_METAL": 17,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": null,
+   "verdict": "blocked",
+   "constats": {
+    "DISCONNECTED_METAL": 7,
+    "CLOSE_CUTS": 4,
+    "SMALL_CUTOUT": 2,
+    "CUTOUT_NECK": 3,
+    "CUTOUT_TIP": 1,
+    "THIN_METAL": 25,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 4,
+    "SMALL_CUTOUT": 2,
+    "CUTOUT_NECK": 3,
+    "CUTOUT_TIP": 1,
+    "THIN_METAL": 23,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "a8746",
+   "region": "US",
+   "vendeur": "coastal",
+   "page": "https://www.coastalmetalart.com/products/accera-metal-trellis-privacy-screen",
+   "image": "https://cdn.shopify.com/s/files/1/0120/2683/9097/files/AIAcceraBrickWall.webp?v=1797728706",
+   "image_sha256": "6e5145ce25ffbabeac0bf06daa0187afa7be77d0372c28ba2a49e7621a7123b0",
+   "format": "JPEG",
+   "pixels": [
+    864,
+    1152
+   ],
+   "famille": "arbres et branches",
+   "prise_de_vue": "scène face",
+   "coins_pourcent": [
+    [
+     25.7,
+     12.2
+    ],
+    [
+     74,
+     12.2
+    ],
+    [
+     74,
+     85.3
+    ],
+    [
+     25.7,
+     85.3
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {
+    "seuil": 95
+   },
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "faux",
+   "mm_par_pixel": 2.14
+  },
+  {
+   "id": "7374a",
+   "region": "US",
+   "vendeur": "coastal",
+   "page": "https://www.coastalmetalart.com/products/cozumel-metal-trellis-privacy-screen",
+   "image": "https://cdn.shopify.com/s/files/1/0120/2683/9097/files/CozumelBWNEW_photos_v2_x2_colored_toned_light_ai_4e5a43b4-2133-4682-9229-1de17b864913.jpg?v=1797639874",
+   "image_sha256": "dab2fe1f206c7c6f6ee1916e69989b564e4a1538f88402790d433d86cf3659e2",
+   "format": "JPEG",
+   "pixels": [
+    2288,
+    1844
+   ],
+   "famille": "palmes",
+   "prise_de_vue": "scène face",
+   "coins_pourcent": [
+    [
+     35.4,
+     13.1
+    ],
+    [
+     64.9,
+     13.1
+    ],
+    [
+     64.9,
+     86.4
+    ],
+    [
+     35.4,
+     86.4
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {
+    "seuil": 136
+   },
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "Dessin converti non vérifié : Contour auto-intersecté ou de surface nulle.",
+   "dessin": "refusé",
+   "mm_par_pixel": 1.33
+  },
+  {
+   "id": "68220",
+   "region": "US",
+   "vendeur": "coastal",
+   "page": "https://www.coastalmetalart.com/products/paros-metal-trellis-privacy-screen",
+   "image": "https://cdn.shopify.com/s/files/1/0120/2683/9097/files/ParosPanelWall-_1.jpg?v=1752892069",
+   "image_sha256": "ed7fd91de20dc994fa67b5fcd4abfe16c8578b2c801675d7be2b5e98f9635aa9",
+   "format": "JPEG",
+   "pixels": [
+    2996,
+    2336
+   ],
+   "famille": "lignes, fentes, chevrons",
+   "prise_de_vue": "scène face",
+   "coins_pourcent": [
+    [
+     35,
+     11.7
+    ],
+    [
+     64.9,
+     11.7
+    ],
+    [
+     64.9,
+     87.4
+    ],
+    [
+     35,
+     87.4
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {
+    "seuil": 138
+   },
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "faux",
+   "mm_par_pixel": 1.0
+  },
+  {
+   "id": "4c534",
+   "region": "US",
+   "vendeur": "coastal",
+   "page": "https://www.coastalmetalart.com/products/asmara-metal-trellis-privacy-screen",
+   "image": "https://cdn.shopify.com/s/files/1/0120/2683/9097/files/AsmaraWall-_2.jpg?v=1752892142",
+   "image_sha256": "d6eee28fe2f02fc0272e9674e5a18076ba3b4bbbd89780296ef850b549387e94",
+   "format": "JPEG",
+   "pixels": [
+    3000,
+    2384
+   ],
+   "famille": "abstrait",
+   "prise_de_vue": "scène face",
+   "coins_pourcent": [
+    [
+     35.3,
+     13.3
+    ],
+    [
+     65,
+     13.3
+    ],
+    [
+     65,
+     87.7
+    ],
+    [
+     35.3,
+     87.7
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {
+    "seuil": 130
+   },
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "Dessin converti non vérifié : Contour auto-intersecté ou de surface nulle.",
+   "dessin": "refusé",
+   "mm_par_pixel": 1.01
+  },
+  {
+   "id": "6899f",
+   "region": "US",
+   "vendeur": "veradek",
+   "page": "https://veradek.com/products/flowleaf-privacy-screen-set",
+   "image": "http://veradek.com/cdn/shop/products/veradek-3-panel-leaf-decorative-screen-set-black-front-b1-2.jpg?v=1710255435",
+   "image_sha256": "72cec8376ffaec404037e3fdf0fcce3927ad8b3ebcf7db417d8e0e39acc0f2e6",
+   "format": "JPEG",
+   "pixels": [
+    2500,
+    2500
+   ],
+   "famille": "feuillage",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     32.7,
+     20.7
+    ],
+    [
+     67.3,
+     20.7
+    ],
+    [
+     67.3,
+     75.9
+    ],
+    [
+     32.7,
+     75.9
+    ]
+   ],
+   "largeur_mm": 1194,
+   "hauteur_mm": 1905,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "ok",
+   "import_seuil_regle": "ok",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 1.38,
+   "ajour_pourcent": 47.9,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 14,
+    "CUTOUT_TIP": 6,
+    "CUTOUT_NECK": 1,
+    "SMALL_CUTOUT": 3,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": 2.07,
+   "verdict": "blocked",
+   "constats": {
+    "CLOSE_CUTS": 155,
+    "CUTOUT_TIP": 6,
+    "CUTOUT_NECK": 1,
+    "SMALL_CUTOUT": 3,
+    "EROSION_DISCONNECTION": 1,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 155,
+    "CUTOUT_TIP": 6,
+    "CUTOUT_NECK": 1,
+    "SMALL_CUTOUT": 3,
+    "EROSION_DISCONNECTION": 1,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "c1118",
+   "region": "US",
+   "vendeur": "wayfair",
+   "page": "https://www.wayfair.com/outdoor/pdp/stratco-metal-privacy-screen-srtj1015.html",
+   "image": "https://assets.wfcdn.com/im/19255247/resize-h600-w600%5Ecompr-r85/2198/219898577/Metal+Privacy+Screen-47349236.jpg",
+   "image_sha256": "d945378aef81716be3a01d8189c7d0fa6a23a3fa18e7a02c1f22507bdae8cdaf",
+   "format": "JPEG",
+   "pixels": [
+    600,
+    600
+   ],
+   "famille": "feuillage",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     26.1,
+     2.3
+    ],
+    [
+     74.6,
+     2.3
+    ],
+    [
+     74.6,
+     97.9
+    ],
+    [
+     26.1,
+     97.9
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contours croisés ou tangents ; correction explicite nécessaire.",
+   "import_seuil_regle": "ok",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 3.09,
+   "ajour_pourcent": 32.2,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 68,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 7
+   },
+   "ratio_vent": 0.57,
+   "verdict": "review",
+   "constats": {
+    "CLOSE_CUTS": 158,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 5
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 158,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 5
+   }
+  },
+  {
+   "id": "efc4a",
+   "region": "EU",
+   "vendeur": "john-steel",
+   "page": "https://www.john-steel.com/en/blog/post/outdoor-design-trending-uses-of-privacy-panels-in-2024.html",
+   "image": "https://www.john-steel.com/img/ybc_blog/post/1781705381Claustra-metal.jpg",
+   "image_sha256": "e38cfd916ec17d6c62a4200a539565d209a2646882ba83268eac3b3b3ece6602",
+   "format": "JPEG",
+   "pixels": [
+    1024,
+    1024
+   ],
+   "famille": "fleurs et prairie",
+   "prise_de_vue": "scène face",
+   "coins_pourcent": [
+    [
+     28.2,
+     22.2
+    ],
+    [
+     68.9,
+     22.2
+    ],
+    [
+     68.7,
+     89
+    ],
+    [
+     28,
+     89
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1500,
+   "dimensions": "supposées",
+   "reglage": {
+    "seuil": 63,
+    "inv": true
+   },
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "faux",
+   "mm_par_pixel": 2.16
+  },
+  {
+   "id": "68614",
+   "region": "EU",
+   "vendeur": "john-steel",
+   "page": "https://www.john-steel.com/en/garden-panels/268-leaf-panel-in-corten-steel-180-x-90-cm.html",
+   "image": "https://www.john-steel.com/494018-large_default/leaf-panel-in-corten-steel-180-x-90-cm.jpg",
+   "image_sha256": "2708999030081316405a71f97de91b51d7e465e7920eb9b329bfe05978d2bcac",
+   "format": "JPEG",
+   "pixels": [
+    500,
+    500
+   ],
+   "famille": "feuillage",
+   "prise_de_vue": "scène biais",
+   "coins_pourcent": [
+    [
+     31.5,
+     10.2
+    ],
+    [
+     70.1,
+     5.9
+    ],
+    [
+     70.3,
+     88
+    ],
+    [
+     31.5,
+     82
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "faux",
+   "mm_par_pixel": 4.39
+  },
+  {
+   "id": "4061f",
+   "region": "EU",
+   "vendeur": "john-steel",
+   "page": "https://www.john-steel.com/en/garden-panels/269-corten-steel-scales-panel-180-x-90-cm.html",
+   "image": "https://www.john-steel.com/493988-large_default/corten-steel-scales-panel-180-x-90-cm.jpg",
+   "image_sha256": "94b2f5a79f8b83b06c1a075ed61d315838f406a3546fa2c1f6b52b4bf7b28408",
+   "format": "JPEG",
+   "pixels": [
+    500,
+    500
+   ],
+   "famille": "cellules organiques",
+   "prise_de_vue": "scène biais",
+   "coins_pourcent": [
+    [
+     36.5,
+     21.2
+    ],
+    [
+     70.7,
+     16.3
+    ],
+    [
+     70,
+     85.7
+    ],
+    [
+     36.3,
+     83.8
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "faux",
+   "mm_par_pixel": 5.17
+  },
+  {
+   "id": "f5886",
+   "region": "EU",
+   "vendeur": "john-steel",
+   "page": "https://www.john-steel.com/en/garden-panels/512-woodland-pattern-corten-steel-panel-180-x-90-cm.html",
+   "image": "https://www.john-steel.com/502510-large_default/woodland-pattern-corten-steel-panel-180-x-90-cm.jpg",
+   "image_sha256": "07b87cb2fbe44a16ee54f2f9a233675898ea054ac4e9990df94c9187118754ce",
+   "format": "JPEG",
+   "pixels": [
+    500,
+    500
+   ],
+   "famille": "arbres et branches",
+   "prise_de_vue": "scène biais",
+   "coins_pourcent": [
+    [
+     37.1,
+     13.3
+    ],
+    [
+     75.7,
+     7.7
+    ],
+    [
+     75.3,
+     89.4
+    ],
+    [
+     36.9,
+     83.8
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "faux",
+   "mm_par_pixel": 4.41
+  },
+  {
+   "id": "ab02c",
+   "region": "EU",
+   "vendeur": "john-steel",
+   "page": "https://www.john-steel.com/en/garden-panels/513-tropical-foliage-corten-steel-decorative-panel-180-x-90-cm.html",
+   "image": "https://www.john-steel.com/502536-large_default/tropical-foliage-corten-steel-decorative-panel-180-x-90-cm.jpg",
+   "image_sha256": "e0bf72ee0bb4a56b213be54a5a3f89f0e537f6f0aecac1a5ebac74e41e43d225",
+   "format": "JPEG",
+   "pixels": [
+    500,
+    500
+   ],
+   "famille": "palmes",
+   "prise_de_vue": "scène face",
+   "coins_pourcent": [
+    [
+     32,
+     22.2
+    ],
+    [
+     63.3,
+     22.4
+    ],
+    [
+     63.3,
+     79.5
+    ],
+    [
+     31.7,
+     80.5
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "faux",
+   "mm_par_pixel": 5.7
+  },
+  {
+   "id": "03059",
+   "region": "EU",
+   "vendeur": "jabo",
+   "page": "https://jabo-design.de/shop/sichtschutzelement-aus-cortenstahl-mit-motiv/",
+   "image": "https://jabo-design.de/wp-content/uploads/swcb003bambus-design-gartenzaun-sichtschutz-rostelement-cort.jpg",
+   "image_sha256": "44f782a14be3ea3d174bfc8b7870b129cbd2a98945e574a595c6edc656a76db2",
+   "format": "JPEG",
+   "pixels": [
+    800,
+    800
+   ],
+   "famille": "bambou",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     29,
+     11.2
+    ],
+    [
+     71.5,
+     11.2
+    ],
+    [
+     71.5,
+     87.6
+    ],
+    [
+     29,
+     87.6
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contours croisés ou tangents ; correction explicite nécessaire.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.65,
+   "ajour_pourcent": 7.2,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 5,
+    "SMALL_CUTOUT": 5,
+    "CUTOUT_TIP": 3,
+    "CUTOUT_NECK": 3,
+    "THIN_METAL": 1
+   },
+   "ratio_vent": 0.36,
+   "verdict": "review",
+   "constats": {
+    "CLOSE_CUTS": 10,
+    "SMALL_CUTOUT": 5,
+    "CUTOUT_TIP": 3,
+    "CUTOUT_NECK": 3,
+    "THIN_METAL": 1
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 10,
+    "SMALL_CUTOUT": 5,
+    "CUTOUT_TIP": 3,
+    "CUTOUT_NECK": 3,
+    "THIN_METAL": 1
+   }
+  },
+  {
+   "id": "85a4e",
+   "region": "EU",
+   "vendeur": "jabo",
+   "page": "https://jabo-design.de/shop/sichtschutzelement-inkl-pfosten-baum-unter-sonne/",
+   "image": "https://jabo-design.de/wp-content/uploads/swg005-design-sichtschutzwand-incl-pfosten-baum-unter-sonne.jpg",
+   "image_sha256": "ab827ec26d1929c360725da7e965637f6b85960b7352dfdc5056483bb7b6b683",
+   "format": "JPEG",
+   "pixels": [
+    800,
+    800
+   ],
+   "famille": "arbres et branches",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     29,
+     10.2
+    ],
+    [
+     71.4,
+     10.2
+    ],
+    [
+     71.4,
+     87.6
+    ],
+    [
+     29,
+     87.6
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.65,
+   "ajour_pourcent": 14.6,
+   "constats_poussieres_100_ponts_4": {
+    "DISCONNECTED_METAL": 1,
+    "CLOSE_CUTS": 31,
+    "CUTOUT_NECK": 2,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 14
+   },
+   "ratio_vent": 0.5,
+   "verdict": "blocked",
+   "constats": {
+    "DISCONNECTED_METAL": 18,
+    "CLOSE_CUTS": 44,
+    "CUTOUT_NECK": 2,
+    "THIN_METAL": 20
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "DISCONNECTED_METAL": 1,
+    "CLOSE_CUTS": 44,
+    "CUTOUT_NECK": 2,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 15
+   }
+  },
+  {
+   "id": "8949b",
+   "region": "EU",
+   "vendeur": "jabo",
+   "page": "https://jabo-design.de/shop/sichtschutzelement-inkl-pfosten-loewenzahn-unter-spiralsonne/",
+   "image": "https://jabo-design.de/wp-content/uploads/swg008.jpg",
+   "image_sha256": "63e4569185a6a86ab39aab3e064606cf25b5b32e2716a04db1a9fc624461c544",
+   "format": "JPEG",
+   "pixels": [
+    800,
+    800
+   ],
+   "famille": "fleurs et prairie",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     29,
+     10.6
+    ],
+    [
+     71.3,
+     10.6
+    ],
+    [
+     71.3,
+     87.4
+    ],
+    [
+     29,
+     87.4
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.66,
+   "ajour_pourcent": 8.5,
+   "constats_poussieres_100_ponts_4": {
+    "DISCONNECTED_METAL": 1,
+    "CLOSE_CUTS": 18,
+    "SMALL_CUTOUT": 1,
+    "CUTOUT_NECK": 2,
+    "CUTOUT_TIP": 1,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 14,
+    "CUT_DENSITY": 1
+   },
+   "ratio_vent": 0.49,
+   "verdict": "blocked",
+   "constats": {
+    "DISCONNECTED_METAL": 2,
+    "CLOSE_CUTS": 27,
+    "CUTOUT_NECK": 2,
+    "CUTOUT_TIP": 1,
+    "SMALL_CUTOUT": 1,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 12,
+    "CUT_DENSITY": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "DISCONNECTED_METAL": 1,
+    "CLOSE_CUTS": 27,
+    "SMALL_CUTOUT": 1,
+    "CUTOUT_NECK": 2,
+    "CUTOUT_TIP": 1,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 11,
+    "CUT_DENSITY": 1
+   }
+  },
+  {
+   "id": "4bfd1",
+   "region": "EU",
+   "vendeur": "luxury",
+   "page": "https://www.luxuryscreens.co.uk/product/corten-steel-no195-metal-garden-screen/",
+   "image": "https://www.luxuryscreens.co.uk/wp-content/uploads/2023/09/195.jpg",
+   "image_sha256": "75c5a8636012e1f0e7c9f3342d7d2be62b3d8fccaecb2d508681175ca0bc7985",
+   "format": "JPEG",
+   "pixels": [
+    1024,
+    1024
+   ],
+   "famille": "rosaces et claustras orientaux",
+   "prise_de_vue": "scène face",
+   "coins_pourcent": [
+    [
+     31.1,
+     6
+    ],
+    [
+     70.5,
+     7
+    ],
+    [
+     70.5,
+     85.7
+    ],
+    [
+     31.1,
+     86.5
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.18,
+   "ajour_pourcent": 20.3,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 8,
+    "CUTOUT_TIP": 18,
+    "SMALL_CUTOUT": 60,
+    "CUTOUT_NECK": 8,
+    "THIN_METAL": 2,
+    "CUT_DENSITY": 1
+   },
+   "ratio_vent": 0.83,
+   "verdict": "blocked",
+   "constats": {
+    "DISCONNECTED_METAL": 4,
+    "CLOSE_CUTS": 10,
+    "CUTOUT_TIP": 18,
+    "SMALL_CUTOUT": 60,
+    "CUTOUT_NECK": 8,
+    "THIN_METAL": 3,
+    "CUT_DENSITY": 1
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 10,
+    "CUTOUT_TIP": 18,
+    "SMALL_CUTOUT": 60,
+    "CUTOUT_NECK": 8,
+    "THIN_METAL": 2,
+    "CUT_DENSITY": 1
+   }
+  },
+  {
+   "id": "3e0e1",
+   "region": "EU",
+   "vendeur": "luxury",
+   "page": "https://www.luxuryscreens.co.uk/product/corten-steel-no54-metal-garden-screen/",
+   "image": "https://www.luxuryscreens.co.uk/wp-content/uploads/2023/09/54.jpg",
+   "image_sha256": "5d46016e0bbe53999f2ad7f24e75a83ac5d9c895b5d6de2287648594a79e9de7",
+   "format": "JPEG",
+   "pixels": [
+    1024,
+    1024
+   ],
+   "famille": "palmes",
+   "prise_de_vue": "scène face",
+   "coins_pourcent": [
+    [
+     33.6,
+     13.7
+    ],
+    [
+     68.9,
+     13.7
+    ],
+    [
+     68.9,
+     83.6
+    ],
+    [
+     33.6,
+     83.8
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.49,
+   "ajour_pourcent": 13.9,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 2,
+    "CUTOUT_NECK": 10,
+    "CUTOUT_TIP": 9,
+    "SMALL_CUTOUT": 13,
+    "THIN_METAL": 1
+   },
+   "ratio_vent": 0.37,
+   "verdict": "review",
+   "constats": {
+    "CLOSE_CUTS": 3,
+    "CUTOUT_NECK": 10,
+    "CUTOUT_TIP": 12,
+    "SMALL_CUTOUT": 10,
+    "THIN_METAL": 1
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 3,
+    "CUTOUT_NECK": 10,
+    "CUTOUT_TIP": 12,
+    "SMALL_CUTOUT": 10,
+    "THIN_METAL": 1
+   }
+  },
+  {
+   "id": "0d061",
+   "region": "EU",
+   "vendeur": "luxury",
+   "page": "https://www.luxuryscreens.co.uk/product/corten-steel-no258-metal-garden-screen/",
+   "image": "https://www.luxuryscreens.co.uk/wp-content/uploads/2023/09/258.jpg",
+   "image_sha256": "346c0b914223b8ef61256f805194d3d765d3e1d4df3de82adf8912d23a429d6c",
+   "format": "JPEG",
+   "pixels": [
+    1024,
+    1024
+   ],
+   "famille": "feuillage",
+   "prise_de_vue": "scène face",
+   "coins_pourcent": [
+    [
+     35.3,
+     14.3
+    ],
+    [
+     66.2,
+     14.3
+    ],
+    [
+     66.2,
+     75.7
+    ],
+    [
+     35.3,
+     76
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.85,
+   "ajour_pourcent": 29.1,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 2,
+    "CUTOUT_NECK": 5,
+    "CUTOUT_TIP": 14,
+    "SMALL_CUTOUT": 3,
+    "THIN_METAL": 2
+   },
+   "ratio_vent": 0.56,
+   "verdict": "blocked",
+   "constats": {
+    "DISCONNECTED_METAL": 5,
+    "CLOSE_CUTS": 2,
+    "SMALL_CUTOUT": 5,
+    "CUTOUT_NECK": 5,
+    "CUTOUT_TIP": 11
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 2,
+    "SMALL_CUTOUT": 5,
+    "CUTOUT_NECK": 5,
+    "CUTOUT_TIP": 11
+   }
+  },
+  {
+   "id": "b8bdd",
+   "region": "EU",
+   "vendeur": "luxury",
+   "page": "https://www.luxuryscreens.co.uk/product/corten-steel-no30-metal-garden-screen/",
+   "image": "https://www.luxuryscreens.co.uk/wp-content/uploads/2023/09/30.jpg",
+   "image_sha256": "271b70367f154f7165e5ac1be0f50353b10f375019559fbdde3aa3f9db0bd012",
+   "format": "JPEG",
+   "pixels": [
+    1024,
+    1024
+   ],
+   "famille": "cercles et spirales",
+   "prise_de_vue": "scène face",
+   "coins_pourcent": [
+    [
+     40.7,
+     11.4
+    ],
+    [
+     74.1,
+     11.4
+    ],
+    [
+     74.1,
+     77.8
+    ],
+    [
+     40.5,
+     77.6
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "ok",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.62,
+   "ajour_pourcent": 8.0,
+   "constats_poussieres_100_ponts_4": {
+    "SMALL_CUTOUT": 1
+   },
+   "ratio_vent": 0.29,
+   "verdict": "review",
+   "constats": {
+    "SMALL_CUTOUT": 1
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "SMALL_CUTOUT": 1
+   }
+  },
+  {
+   "id": "26be2",
+   "region": "EU",
+   "vendeur": "luxury",
+   "page": "https://www.luxuryscreens.co.uk/product/corten-steel-no226-metal-garden-screen/",
+   "image": "https://www.luxuryscreens.co.uk/wp-content/uploads/2023/09/Corten-Steel-No226-Metal-Garden-Screen-2.jpg",
+   "image_sha256": "7732214ee106d31a2d4a356444d1477d5eeadc5f51ca64ff713ebe0ce8f96641",
+   "format": "JPEG",
+   "pixels": [
+    2000,
+    2000
+   ],
+   "famille": "cellules organiques",
+   "prise_de_vue": "scène face",
+   "coins_pourcent": [
+    [
+     33.6,
+     17.6
+    ],
+    [
+     66.4,
+     17.6
+    ],
+    [
+     66.4,
+     83.2
+    ],
+    [
+     33.4,
+     83.4
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 1.36,
+   "ajour_pourcent": 41.1,
+   "constats_poussieres_100_ponts_4": {
+    "CUTOUT_TIP": 1
+   },
+   "ratio_vent": 0.96,
+   "verdict": "blocked",
+   "constats": {
+    "DISCONNECTED_METAL": 1,
+    "CUTOUT_TIP": 1
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CUTOUT_TIP": 1
+   }
+  },
+  {
+   "id": "96f40",
+   "region": "EU",
+   "vendeur": "luxury",
+   "page": "https://www.luxuryscreens.co.uk/product/corten-steel-no145-metal-garden-screen/",
+   "image": "https://www.luxuryscreens.co.uk/wp-content/uploads/2023/09/145.jpg",
+   "image_sha256": "9edb755d1fa81817ad679e618333f3cf2ae50c0becfe846dfd4c8b6958aa0b48",
+   "format": "JPEG",
+   "pixels": [
+    1024,
+    1024
+   ],
+   "famille": "lignes, fentes, chevrons",
+   "prise_de_vue": "scène face",
+   "coins_pourcent": [
+    [
+     34.4,
+     9.3
+    ],
+    [
+     69.9,
+     9.3
+    ],
+    [
+     69.7,
+     79.5
+    ],
+    [
+     34.2,
+     79.7
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.47,
+   "ajour_pourcent": 31.8,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 20,
+    "CUTOUT_TIP": 2,
+    "SMALL_CUTOUT": 8,
+    "CUTOUT_NECK": 8,
+    "EROSION_DISCONNECTION": 1,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": 4.88,
+   "verdict": "blocked",
+   "constats": {
+    "CLOSE_CUTS": 23,
+    "CUTOUT_TIP": 2,
+    "SMALL_CUTOUT": 7,
+    "CUTOUT_NECK": 4,
+    "EROSION_DISCONNECTION": 1,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 23,
+    "CUTOUT_TIP": 2,
+    "SMALL_CUTOUT": 7,
+    "CUTOUT_NECK": 4,
+    "EROSION_DISCONNECTION": 1,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "fff97",
+   "region": "EU",
+   "vendeur": "luxury",
+   "page": "https://www.luxuryscreens.co.uk/product/corten-steel-no222-metal-garden-screen/",
+   "image": "https://www.luxuryscreens.co.uk/wp-content/uploads/2023/09/222.jpg",
+   "image_sha256": "5faf2f2ae732812dd8349fb605b6f69ed57baafc39f3538cbaf5b634ee33d9de",
+   "format": "JPEG",
+   "pixels": [
+    1024,
+    1024
+   ],
+   "famille": "arbres et branches",
+   "prise_de_vue": "scène biais",
+   "coins_pourcent": [
+    [
+     36.5,
+     13.3
+    ],
+    [
+     69.3,
+     11
+    ],
+    [
+     69.3,
+     82
+    ],
+    [
+     36.5,
+     80.3
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.47,
+   "ajour_pourcent": 32.1,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 23,
+    "SMALL_CUTOUT": 44,
+    "CUTOUT_TIP": 19,
+    "CUTOUT_NECK": 1,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 14
+   },
+   "ratio_vent": 0.7,
+   "verdict": "blocked",
+   "constats": {
+    "DISCONNECTED_METAL": 2,
+    "CLOSE_CUTS": 25,
+    "SMALL_CUTOUT": 43,
+    "CUTOUT_TIP": 21,
+    "CUTOUT_NECK": 3,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 10
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 25,
+    "SMALL_CUTOUT": 43,
+    "CUTOUT_TIP": 21,
+    "CUTOUT_NECK": 3,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 10
+   }
+  },
+  {
+   "id": "e74ba",
+   "region": "EU",
+   "vendeur": "luxury",
+   "page": "https://www.luxuryscreens.co.uk/product/corten-steel-no231-metal-garden-screen/",
+   "image": "https://www.luxuryscreens.co.uk/wp-content/uploads/2023/09/231.jpg",
+   "image_sha256": "f669c32047570f945246e2810447864b36a3c60abcc5902b90c41b1f95f74c9f",
+   "format": "JPEG",
+   "pixels": [
+    1024,
+    1024
+   ],
+   "famille": "arbres et branches",
+   "prise_de_vue": "scène biais",
+   "coins_pourcent": [
+    [
+     34.9,
+     10.4
+    ],
+    [
+     69.9,
+     13.1
+    ],
+    [
+     69.5,
+     86.5
+    ],
+    [
+     34.6,
+     88.4
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.26,
+   "ajour_pourcent": 38.2,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 17,
+    "CUTOUT_NECK": 9,
+    "SMALL_CUTOUT": 27,
+    "CUTOUT_TIP": 6,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 6
+   },
+   "ratio_vent": 0.52,
+   "verdict": "blocked",
+   "constats": {
+    "DISCONNECTED_METAL": 4,
+    "CLOSE_CUTS": 18,
+    "CUTOUT_NECK": 8,
+    "CUTOUT_TIP": 7,
+    "SMALL_CUTOUT": 26,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 8
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 18,
+    "CUTOUT_NECK": 8,
+    "CUTOUT_TIP": 7,
+    "SMALL_CUTOUT": 26,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 6
+   }
+  },
+  {
+   "id": "32181",
+   "region": "EU",
+   "vendeur": "gartenmetall",
+   "page": "https://www.gartenmetall.de/motivwand-vista-triologie/parent-vista-triologie",
+   "image": "https://www.gartenmetall.de/media/38/e6/8d/1724064990/2550-002.jpg?ts=1724064990",
+   "image_sha256": "5a7a6b7854593c4d316edc4c18d0afc6c292ffc3a6ed316d66a03fed1167cf49",
+   "format": "JPEG",
+   "pixels": [
+    1125,
+    709
+   ],
+   "famille": "fleurs et prairie",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     37.1,
+     14.5
+    ],
+    [
+     62.4,
+     14.5
+    ],
+    [
+     62.4,
+     86.8
+    ],
+    [
+     37.1,
+     86.8
+    ]
+   ],
+   "largeur_mm": 1000,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 3.51,
+   "ajour_pourcent": 16.5,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 20,
+    "CUTOUT_TIP": 3,
+    "SMALL_CUTOUT": 3,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 20,
+    "LONG_BRIDGE": 1,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": null,
+   "verdict": "blocked",
+   "constats": {
+    "DISCONNECTED_METAL": 2,
+    "CLOSE_CUTS": 38,
+    "CUTOUT_TIP": 3,
+    "SMALL_CUTOUT": 3,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 20,
+    "LONG_BRIDGE": 3,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 38,
+    "CUTOUT_TIP": 3,
+    "SMALL_CUTOUT": 3,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 20,
+    "LONG_BRIDGE": 3,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "a718f",
+   "region": "EU",
+   "vendeur": "starkgreensmith",
+   "page": "https://www.starkandgreensmith.com/product/asanoha-powder-coated-garden-screen/",
+   "image": "https://www.starkandgreensmith.com/wp-content/uploads/2023/02/SG-front-Rust-Asanoha-Privacy-Panel-895x1780-1-scaled.webp",
+   "image_sha256": "20dce6c6b11408269c26fb0d284a873b82b02f8494adff7a1e3c6191596d1fa4",
+   "format": "WEBP",
+   "pixels": [
+    1707,
+    2560
+   ],
+   "famille": "rosaces et claustras orientaux",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     14.3,
+     2.5
+    ],
+    [
+     85.7,
+     2.5
+    ],
+    [
+     85.7,
+     97.3
+    ],
+    [
+     14.3,
+     97.3
+    ]
+   ],
+   "largeur_mm": 895,
+   "hauteur_mm": 1780,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Source SVG, DXF, PNG ou JPEG requise",
+   "import_recadre": "ok",
+   "import_seuil_regle": "ok",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 0.73,
+   "ajour_pourcent": 10.8,
+   "constats_poussieres_100_ponts_4": {
+    "CUT_DENSITY": 1
+   },
+   "ratio_vent": 0.29,
+   "verdict": "review",
+   "constats": {
+    "CLOSE_CUTS": 30,
+    "CUT_DENSITY": 1
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 30,
+    "CUT_DENSITY": 1
+   }
+  },
+  {
+   "id": "dfb2f",
+   "region": "EU",
+   "vendeur": "starkgreensmith",
+   "page": "https://www.starkandgreensmith.com/product/branches-corten-garden-screening-kit/",
+   "image": "https://www.starkandgreensmith.com/wp-content/uploads/2023/03/SG-front-Corten-Branches-Panel-895x1780-1-scaled.webp",
+   "image_sha256": "b3f243a9173503d6845fa17c8922bd7ab4124033e7e1e90823a050a039233b95",
+   "format": "WEBP",
+   "pixels": [
+    1707,
+    2560
+   ],
+   "famille": "feuillage",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     14.3,
+     2.5
+    ],
+    [
+     85.7,
+     2.5
+    ],
+    [
+     85.7,
+     97.3
+    ],
+    [
+     14.3,
+     97.3
+    ]
+   ],
+   "largeur_mm": 895,
+   "hauteur_mm": 1780,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Source SVG, DXF, PNG ou JPEG requise",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "ok",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 0.73,
+   "ajour_pourcent": 21.3,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 10,
+    "CUTOUT_TIP": 16,
+    "CUT_DENSITY": 1
+   },
+   "ratio_vent": 0.75,
+   "verdict": "review",
+   "constats": {
+    "CLOSE_CUTS": 150,
+    "CUTOUT_TIP": 18,
+    "EROSION_DISCONNECTION": 1,
+    "CUT_DENSITY": 1
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 150,
+    "CUTOUT_TIP": 18,
+    "EROSION_DISCONNECTION": 1,
+    "CUT_DENSITY": 1
+   }
+  },
+  {
+   "id": "19c41",
+   "region": "EU",
+   "vendeur": "starkgreensmith",
+   "page": "https://www.starkandgreensmith.com/product/burst-corten-garden-screening-kit/",
+   "image": "https://www.starkandgreensmith.com/wp-content/uploads/2023/03/SG-front-Corten-Burst-Panel-895x1780-1-scaled.webp",
+   "image_sha256": "fb185d8eb52a6ad6e0a2cd0f9c473fd405269f699de20e3baf9b5648697d3fa3",
+   "format": "WEBP",
+   "pixels": [
+    1707,
+    2560
+   ],
+   "famille": "feuillage",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     14.3,
+     2.5
+    ],
+    [
+     85.7,
+     2.5
+    ],
+    [
+     85.7,
+     97.3
+    ],
+    [
+     14.3,
+     97.3
+    ]
+   ],
+   "largeur_mm": 895,
+   "hauteur_mm": 1780,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Source SVG, DXF, PNG ou JPEG requise",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "ok",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 0.73,
+   "ajour_pourcent": 5.4,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 189,
+    "CUTOUT_NECK": 1,
+    "EROSION_DISCONNECTION": 1,
+    "CUT_DENSITY": 1
+   },
+   "ratio_vent": 0.25,
+   "verdict": "review",
+   "constats": {
+    "CLOSE_CUTS": 140,
+    "CUTOUT_NECK": 1,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 1,
+    "CUT_DENSITY": 1
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 140,
+    "CUTOUT_NECK": 1,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 1,
+    "CUT_DENSITY": 1
+   }
+  },
+  {
+   "id": "b05ee",
+   "region": "AS",
+   "vendeur": "gardensteelarts",
+   "page": "https://www.gardensteelarts.com/garden-screen-panels/62590555.html",
+   "image": "https://bsg-i.nbxc.com/product/52/ab/d1/72854c3ee09fbca7ad85ff5140.jpg",
+   "image_sha256": "8549d1206f804aa677c66619575fe64aabbb226c773c6c40d196a5603d34b1ee",
+   "format": "JPEG",
+   "pixels": [
+    750,
+    750
+   ],
+   "famille": "cellules organiques",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     25.1,
+     0
+    ],
+    [
+     74.9,
+     0
+    ],
+    [
+     74.9,
+     100
+    ],
+    [
+     25.1,
+     100
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "ok",
+   "import_recadre": "ok",
+   "import_seuil_regle": "ok",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.4,
+   "ajour_pourcent": 32.0,
+   "constats_poussieres_100_ponts_4": {},
+   "ratio_vent": 0.5,
+   "verdict": "ok",
+   "constats": {},
+   "verdict_poussieres_100": "ok",
+   "constats_poussieres_100": {}
+  },
+  {
+   "id": "14efd",
+   "region": "AS",
+   "vendeur": "gardensteelarts",
+   "page": "https://www.gardensteelarts.com/garden-screen-panels/62594170.html",
+   "image": "https://bsg-i.nbxc.com/product/5d/1f/5e/3fc663da28fec03fe8a14cc38e.jpg",
+   "image_sha256": "7d1b2fa3867b359cee84ab38b8970122f4dd8d9e45859456841f05d8cfa3984b",
+   "format": "JPEG",
+   "pixels": [
+    750,
+    750
+   ],
+   "famille": "cellules organiques",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     6.8,
+     7.1
+    ],
+    [
+     34.2,
+     7.1
+    ],
+    [
+     34.2,
+     89.8
+    ],
+    [
+     6.8,
+     89.8
+    ]
+   ],
+   "largeur_mm": 600,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contours croisés ou tangents ; correction explicite nécessaire.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.9,
+   "ajour_pourcent": 53.5,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 181,
+    "CUTOUT_NECK": 2,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 5,
+    "LONG_BRIDGE": 4,
+    "CUT_DENSITY": 1,
+    "OPEN_AREA": 1
+   },
+   "ratio_vent": 0.38,
+   "verdict": "review",
+   "constats": {
+    "CLOSE_CUTS": 200,
+    "CLOSE_CUTS_MORE": 1,
+    "CUTOUT_NECK": 4,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 8,
+    "LONG_BRIDGE": 2,
+    "CUT_DENSITY": 1,
+    "OPEN_AREA": 1
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 200,
+    "CLOSE_CUTS_MORE": 1,
+    "CUTOUT_NECK": 4,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 8,
+    "LONG_BRIDGE": 2,
+    "CUT_DENSITY": 1,
+    "OPEN_AREA": 1
+   }
+  },
+  {
+   "id": "d1ff1",
+   "region": "AS",
+   "vendeur": "gardensteelarts",
+   "page": "https://www.gardensteelarts.com/garden-screen-panels/62594170.html",
+   "image": "https://bsg-i.nbxc.com/product/e7/d9/37/9790a368d4ed8fb0fbdfed878e.png@4e_500w_500h.src",
+   "image_sha256": "ea30643216c5fe4108f234e469b06fde95582d6aa3e61ed8e0f4e62ae901f16b",
+   "format": "PNG",
+   "pixels": [
+    500,
+    500
+   ],
+   "famille": "rosaces et claustras orientaux",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     17,
+     0
+    ],
+    [
+     83.2,
+     0
+    ],
+    [
+     83.2,
+     100
+    ],
+    [
+     17,
+     100
+    ]
+   ],
+   "largeur_mm": 1200,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 3.6,
+   "ajour_pourcent": 33.9,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 2,
+    "CUTOUT_NECK": 2,
+    "CUTOUT_TIP": 1,
+    "SMALL_CUTOUT": 1,
+    "THIN_METAL": 1,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": 2.19,
+   "verdict": "blocked",
+   "constats": {
+    "CLOSE_CUTS": 8,
+    "CUTOUT_NECK": 2,
+    "CUTOUT_TIP": 1,
+    "SMALL_CUTOUT": 1,
+    "THIN_METAL": 1,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 8,
+    "CUTOUT_NECK": 2,
+    "CUTOUT_TIP": 1,
+    "SMALL_CUTOUT": 1,
+    "THIN_METAL": 1,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "6d8e5",
+   "region": "AS",
+   "vendeur": "gardensteelarts",
+   "page": "https://www.gardensteelarts.com/garden-screen-panels/62540770.html",
+   "image": "https://bsg-i.nbxc.com/product/eb/98/54/d1642dcd57e02a6fef889dc154.jpg",
+   "image_sha256": "c7bec4b28d197356662468e3445a510d1c4927be55b9849b21fcaec4cbbe0d45",
+   "format": "JPEG",
+   "pixels": [
+    750,
+    750
+   ],
+   "famille": "bambou",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     3.9,
+     4.1
+    ],
+    [
+     46.5,
+     4.1
+    ],
+    [
+     46.5,
+     95.4
+    ],
+    [
+     3.9,
+     95.4
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contours croisés ou tangents ; correction explicite nécessaire.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.63,
+   "ajour_pourcent": 9.9,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 14,
+    "CUTOUT_TIP": 5,
+    "SMALL_CUTOUT": 9,
+    "CUTOUT_NECK": 16
+   },
+   "ratio_vent": 0.34,
+   "verdict": "review",
+   "constats": {
+    "CLOSE_CUTS": 15,
+    "CUTOUT_TIP": 8,
+    "SMALL_CUTOUT": 10,
+    "CUTOUT_NECK": 16
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 15,
+    "CUTOUT_TIP": 8,
+    "SMALL_CUTOUT": 10,
+    "CUTOUT_NECK": 16
+   }
+  },
+  {
+   "id": "5118f",
+   "region": "AS",
+   "vendeur": "gardensteelarts",
+   "page": "https://www.gardensteelarts.com/garden-screen-panels/62540770.html",
+   "image": "https://bsg-i.nbxc.com/product/53/1c/a3/1c84fd8d3dc8efa65b8ef2c3ec.jpg@4e_500w_500h.src",
+   "image_sha256": "e3e99b7dd7c4f4c6954f3c819c841e8d3e1b5527d4b87d7eb41668d39c2bc4f1",
+   "format": "JPEG",
+   "pixels": [
+    500,
+    500
+   ],
+   "famille": "feuillage",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     25.1,
+     1.2
+    ],
+    [
+     74.5,
+     1.2
+    ],
+    [
+     74.5,
+     98.3
+    ],
+    [
+     25.1,
+     98.3
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contours croisés ou tangents ; correction explicite nécessaire.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 3.64,
+   "ajour_pourcent": 27.8,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 29,
+    "CUTOUT_NECK": 3,
+    "CUTOUT_TIP": 1,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 4,
+    "LONG_BRIDGE": 1,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": null,
+   "verdict": "blocked",
+   "constats": {
+    "CLOSE_CUTS": 45,
+    "CUTOUT_NECK": 3,
+    "CUTOUT_TIP": 1,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 7,
+    "LONG_BRIDGE": 1,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 45,
+    "CUTOUT_NECK": 3,
+    "CUTOUT_TIP": 1,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 7,
+    "LONG_BRIDGE": 1,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "2fb9c",
+   "region": "AS",
+   "vendeur": "gardensteelarts",
+   "page": "https://www.gardensteelarts.com/garden-screen-panels/62540612.html",
+   "image": "https://bsg-i.nbxc.com/product/92/61/54/57fd27f8c8245cf46668970c10.jpg",
+   "image_sha256": "62e39d420854ac6f584d848792127a82673cc3dcfeeaf66fe2055882017fc241",
+   "format": "JPEG",
+   "pixels": [
+    750,
+    750
+   ],
+   "famille": "arbres et branches",
+   "prise_de_vue": "biais",
+   "coins_pourcent": [
+    [
+     30.5,
+     1.6
+    ],
+    [
+     81.7,
+     0.6
+    ],
+    [
+     78.6,
+     98.9
+    ],
+    [
+     30.7,
+     97.5
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "ok",
+   "import_recadre": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.34,
+   "ajour_pourcent": 41.5,
+   "constats_poussieres_100_ponts_4": {
+    "CUTOUT_TIP": 1,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": 1.19,
+   "verdict": "blocked",
+   "constats": {
+    "DISCONNECTED_METAL": 1,
+    "CUTOUT_TIP": 1,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "CUTOUT_TIP": 1,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "57cbf",
+   "region": "AS",
+   "vendeur": "gardensteelarts",
+   "page": "https://www.gardensteelarts.com/fence-screen-panels/62594309.html",
+   "image": "https://bsg-i.nbxc.com/product/9e/2b/72/9427732f37befb91d12e9673c6.jpg@4e_500w_500h.src",
+   "image_sha256": "2fdd1d793c04c955cbdbc11b5dcdc629b22e30ca7a50c65b328571fe93645a23",
+   "format": "JPEG",
+   "pixels": [
+    500,
+    500
+   ],
+   "famille": "lignes, fentes, chevrons",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     22.6,
+     6.4
+    ],
+    [
+     77.4,
+     6.4
+    ],
+    [
+     77.4,
+     88.4
+    ],
+    [
+     22.6,
+     88.4
+    ]
+   ],
+   "largeur_mm": 1200,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_recadre": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 4.38,
+   "ajour_pourcent": 26.4,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 13,
+    "SMALL_CUTOUT": 10,
+    "CUTOUT_TIP": 3,
+    "CUTOUT_NECK": 2,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": 6.46,
+   "verdict": "blocked",
+   "constats": {
+    "CLOSE_CUTS": 14,
+    "SMALL_CUTOUT": 10,
+    "CUTOUT_TIP": 3,
+    "CUTOUT_NECK": 2,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 14,
+    "SMALL_CUTOUT": 10,
+    "CUTOUT_TIP": 3,
+    "CUTOUT_NECK": 2,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "6a80e",
+   "region": "AS",
+   "vendeur": "gardensteelarts",
+   "page": "https://www.gardensteelarts.com/fence-screen-panels/62594322.html",
+   "image": "https://bsg-i.nbxc.com/product/d7/11/78/3f590dad1aa9a86076b424f7c9.jpg",
+   "image_sha256": "63706aa0bff581fd469392108d212d9d55fae5ed3d057d226d4568f45d87d46a",
+   "format": "JPEG",
+   "pixels": [
+    750,
+    750
+   ],
+   "famille": "arbres et branches",
+   "prise_de_vue": "biais",
+   "coins_pourcent": [
+    [
+     35.5,
+     2.3
+    ],
+    [
+     66,
+     4.1
+    ],
+    [
+     65.8,
+     88.2
+    ],
+    [
+     35.5,
+     93.4
+    ]
+   ],
+   "largeur_mm": 800,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "ok",
+   "import_recadre": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_seuil_regle": "ok",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.63,
+   "ajour_pourcent": 47.2,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 13,
+    "SMALL_CUTOUT": 1,
+    "CUTOUT_TIP": 3,
+    "LONG_BRIDGE": 9,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": 1.46,
+   "verdict": "blocked",
+   "constats": {
+    "CLOSE_CUTS": 52,
+    "SMALL_CUTOUT": 1,
+    "CUTOUT_TIP": 3,
+    "EROSION_DISCONNECTION": 1,
+    "LONG_BRIDGE": 19,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 52,
+    "SMALL_CUTOUT": 1,
+    "CUTOUT_TIP": 3,
+    "EROSION_DISCONNECTION": 1,
+    "LONG_BRIDGE": 19,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "6ab42",
+   "region": "AS",
+   "vendeur": "gardensteelarts",
+   "page": "https://www.gardensteelarts.com/fence-screen-panels/62594322.html",
+   "image": "https://bsg-i.nbxc.com/product/8b/c9/27/ec59c51786f979c58882b7ee16.jpg@4e_500w_500h.src",
+   "image_sha256": "05e747a0d87913b9412dc52d96561e565045a80dd175fdccd23763fbbab947b1",
+   "format": "JPEG",
+   "pixels": [
+    500,
+    500
+   ],
+   "famille": "arbres et branches",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     16.6,
+     0
+    ],
+    [
+     82.4,
+     0
+    ],
+    [
+     82.4,
+     100
+    ],
+    [
+     16.6,
+     100
+    ]
+   ],
+   "largeur_mm": 1200,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_recadre": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_seuil_regle": "ok",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 3.6,
+   "ajour_pourcent": 33.2,
+   "constats_poussieres_100_ponts_4": {},
+   "ratio_vent": 0.98,
+   "verdict": "ok",
+   "constats": {},
+   "verdict_poussieres_100": "ok",
+   "constats_poussieres_100": {}
+  },
+  {
+   "id": "81a86",
+   "region": "AS",
+   "vendeur": "gardensteelarts",
+   "page": "https://www.gardensteelarts.com/fence-screen-panels/62594560.html",
+   "image": "https://bsg-i.nbxc.com/product/ac/aa/31/d52ae4d2eebadd5454e040b247.jpg",
+   "image_sha256": "3b4e9f0236e486c6d23b034e92612330caec143b7424b56530a62792645cf317",
+   "format": "JPEG",
+   "pixels": [
+    750,
+    750
+   ],
+   "famille": "arbres et branches",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     26.6,
+     0.4
+    ],
+    [
+     75.5,
+     0.4
+    ],
+    [
+     75.5,
+     98.3
+    ],
+    [
+     26.6,
+     98.3
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "publiées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.45,
+   "ajour_pourcent": 38.2,
+   "constats_poussieres_100_ponts_4": {
+    "DISCONNECTED_METAL": 1,
+    "CLOSE_CUTS": 65,
+    "SMALL_CUTOUT": 7,
+    "CUTOUT_NECK": 3,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 36,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": 1.82,
+   "verdict": "blocked",
+   "constats": {
+    "DISCONNECTED_METAL": 2,
+    "CLOSE_CUTS": 84,
+    "SMALL_CUTOUT": 7,
+    "CUTOUT_NECK": 3,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 38,
+    "LONG_BRIDGE": 2,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "DISCONNECTED_METAL": 1,
+    "CLOSE_CUTS": 84,
+    "SMALL_CUTOUT": 7,
+    "CUTOUT_NECK": 3,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 37,
+    "LONG_BRIDGE": 2,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "464bd",
+   "region": "AS",
+   "vendeur": "made-in-china",
+   "page": "https://fsbojun.en.made-in-china.com/product/ZfVUHAkuhvpM/China-Precision-Laser-Cut-Metal-Privacy-Screen-Panel-for-Outdoor-Garden-Decor.html",
+   "image": "https://image.made-in-china.com/2f0j00hravuLRKvUzO/Precision-Laser-Cut-Metal-Privacy-Screen-Panel-for-Outdoor-Garden-Decor.webp",
+   "image_sha256": "da30b6ac121342f8de0629c2492c6d76ac14f2b391c615f8b51db5f3b68c6da8",
+   "format": "WEBP",
+   "pixels": [
+    750,
+    750
+   ],
+   "famille": "cercles et spirales",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     5,
+     23
+    ],
+    [
+     30.9,
+     23
+    ],
+    [
+     30.9,
+     75.3
+    ],
+    [
+     5,
+     75.3
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Source SVG, DXF, PNG ou JPEG requise",
+   "import_recadre": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 4.59,
+   "ajour_pourcent": 19.8,
+   "constats_poussieres_100_ponts_4": {
+    "SMALL_CUTOUT": 3
+   },
+   "ratio_vent": 0.33,
+   "verdict": "review",
+   "constats": {
+    "SMALL_CUTOUT": 3
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "SMALL_CUTOUT": 3
+   }
+  },
+  {
+   "id": "6427d",
+   "region": "AS",
+   "vendeur": "made-in-china",
+   "page": "https://haoyangmetal.en.made-in-china.com/product/LvXxJzKPXNrB/China-Outdoor-Corten-Steel-Decorative-Laser-Cut-Garden-Privacy-Fence-Screen.html",
+   "image": "https://image.made-in-china.com/2f0j00phPCdGDybkgu/Outdoor-Corten-Steel-Decorative-Laser-Cut-Garden-Privacy-Fence-Screen.jpg",
+   "image_sha256": "3424046ba1632737fe72dd31182fa526187d59d1b2c84144562a6b4c6ffc0d76",
+   "format": "JPEG",
+   "pixels": [
+    1500,
+    1500
+   ],
+   "famille": "feuillage",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     24.5,
+     6.8
+    ],
+    [
+     74.5,
+     6.8
+    ],
+    [
+     74.5,
+     86.5
+    ],
+    [
+     24.5,
+     86.5
+    ]
+   ],
+   "largeur_mm": 1200,
+   "hauteur_mm": 1900,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_recadre": "ok",
+   "import_seuil_regle": "ok",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 1.59,
+   "ajour_pourcent": 39.2,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 12,
+    "CUTOUT_TIP": 28,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": 1.29,
+   "verdict": "blocked",
+   "constats": {
+    "CLOSE_CUTS": 30,
+    "CUTOUT_TIP": 27,
+    "LONG_BRIDGE": 4,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 30,
+    "CUTOUT_TIP": 27,
+    "LONG_BRIDGE": 4,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "6682f",
+   "region": "AS",
+   "vendeur": "made-in-china",
+   "page": "https://haoyangmetal.en.made-in-china.com/product/cdUTCLKjySkW/China-Modern-Design-Decorative-Indoor-Room-Home-Metal-Laser-Cut-Corten-Steel-Screen.html",
+   "image": "https://image.made-in-china.com/2f0j00ayBhoIGrhmqU/Modern-Design-Decorative-Indoor-Room-Home-Metal-Laser-Cut-Corten-Steel-Screen.jpg",
+   "image_sha256": "0fac391873da7f502142fc709b4181e232c0d29ef81e9dc022849b05c06f03a3",
+   "format": "JPEG",
+   "pixels": [
+    750,
+    750
+   ],
+   "famille": "fleurs et prairie",
+   "prise_de_vue": "biais",
+   "coins_pourcent": [
+    [
+     33,
+     7.9
+    ],
+    [
+     67.2,
+     11.6
+    ],
+    [
+     67,
+     75.5
+    ],
+    [
+     33.2,
+     83.6
+    ]
+   ],
+   "largeur_mm": 1200,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 3.17,
+   "ajour_pourcent": 46.6,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 200,
+    "CLOSE_CUTS_MORE": 1,
+    "CUTOUT_TIP": 44,
+    "SMALL_CUTOUT": 57,
+    "CUTOUT_NECK": 151,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 75,
+    "LONG_BRIDGE": 10,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": 2.37,
+   "verdict": "blocked",
+   "constats": {
+    "DISCONNECTED_METAL": 1,
+    "CLOSE_CUTS": 200,
+    "CLOSE_CUTS_MORE": 1,
+    "CUTOUT_TIP": 44,
+    "SMALL_CUTOUT": 57,
+    "CUTOUT_NECK": 151,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 59,
+    "LONG_BRIDGE": 25,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 200,
+    "CLOSE_CUTS_MORE": 1,
+    "CUTOUT_TIP": 44,
+    "SMALL_CUTOUT": 57,
+    "CUTOUT_NECK": 151,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 59,
+    "LONG_BRIDGE": 25,
+    "CUT_DENSITY": 1,
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "8a2e2",
+   "region": "AS",
+   "vendeur": "made-in-china",
+   "page": "https://haoyangmetal.en.made-in-china.com/product/BXvnaWkdlCph/China-Corten-Steel-Rectangular-Screen-with-Customized-Pattern-Laser-Cut-Fence-Panel.html",
+   "image": "https://image.made-in-china.com/2f0j00vYTGIERaBezM/Corten-Steel-Rectangular-Screen-with-Customized-Pattern-Laser-Cut-Fence-Panel.webp",
+   "image_sha256": "dc36a5f6725560fecb026b3187111284f19188a8457f055700d5b487133fb42b",
+   "format": "WEBP",
+   "pixels": [
+    750,
+    750
+   ],
+   "famille": "fleurs et prairie",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     25.7,
+     7
+    ],
+    [
+     73.4,
+     7
+    ],
+    [
+     73.4,
+     92.7
+    ],
+    [
+     25.7,
+     92.7
+    ]
+   ],
+   "largeur_mm": 1000,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Source SVG, DXF, PNG ou JPEG requise",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.79,
+   "ajour_pourcent": 13.7,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 76,
+    "CUTOUT_NECK": 51,
+    "SMALL_CUTOUT": 26,
+    "CUTOUT_TIP": 19,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 69,
+    "CUT_DENSITY": 1,
+    "CANTILEVER": 1
+   },
+   "ratio_vent": 0.54,
+   "verdict": "blocked",
+   "constats": {
+    "DISCONNECTED_METAL": 1,
+    "CLOSE_CUTS": 103,
+    "CUTOUT_NECK": 51,
+    "SMALL_CUTOUT": 26,
+    "CUTOUT_TIP": 19,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 77,
+    "LONG_BRIDGE": 6,
+    "CUT_DENSITY": 1,
+    "CANTILEVER": 1
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 103,
+    "CUTOUT_NECK": 51,
+    "SMALL_CUTOUT": 26,
+    "CUTOUT_TIP": 19,
+    "EROSION_DISCONNECTION": 1,
+    "THIN_METAL": 76,
+    "LONG_BRIDGE": 6,
+    "CUT_DENSITY": 1,
+    "CANTILEVER": 1
+   }
+  },
+  {
+   "id": "14e53",
+   "region": "AS",
+   "vendeur": "made-in-china",
+   "page": "https://frank-mesh.en.made-in-china.com/product/cAFrBWlKrSUk/China-Abstract-Art-Laser-Cut-Aluminum-Wall-Screen.html",
+   "image": "https://image.made-in-china.com/318f0j00CEFYdhOASopq/84i48s-h264-hd-mp4.webp",
+   "image_sha256": "7764aff14b8c51b3874f3f1ad02bee0a340ee1fa7d96ffaf418b3742dda90770",
+   "format": "WEBP",
+   "pixels": [
+    550,
+    550
+   ],
+   "famille": "hexagones",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     0,
+     0
+    ],
+    [
+     91,
+     0
+    ],
+    [
+     91,
+     77.6
+    ],
+    [
+     0,
+     77.6
+    ]
+   ],
+   "largeur_mm": 900,
+   "hauteur_mm": 770,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Source SVG, DXF, PNG ou JPEG requise",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 1.8,
+   "ajour_pourcent": 46.5,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 7,
+    "SMALL_CUTOUT": 5,
+    "CUTOUT_TIP": 1,
+    "THIN_METAL": 13
+   },
+   "ratio_vent": 0.64,
+   "verdict": "review",
+   "constats": {
+    "CLOSE_CUTS": 7,
+    "SMALL_CUTOUT": 5,
+    "CUTOUT_TIP": 1,
+    "THIN_METAL": 13
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 7,
+    "SMALL_CUTOUT": 5,
+    "CUTOUT_TIP": 1,
+    "THIN_METAL": 13
+   }
+  },
+  {
+   "id": "a39a6",
+   "region": "AS",
+   "vendeur": "made-in-china",
+   "page": "https://zhuokai-wiremesh.en.made-in-china.com/product/iaOpNxRUCCVv/China-Custom-Dubai-New-Classical-Laser-Cut-Gate-Window-Metal-Room-Divider-Screen.html",
+   "image": "https://image.made-in-china.com/2f0j00dzoMibQhAOcf/Custom-Dubai-New-Classical-Laser-Cut-Gate-Window-Metal-Room-Divider-Screen.jpg",
+   "image_sha256": "e974bf186e4754407c8dbe235b879b75d8a9409d55d541ab71f99ddeb76bd052",
+   "format": "JPEG",
+   "pixels": [
+    800,
+    800
+   ],
+   "famille": "rosaces et claustras orientaux",
+   "prise_de_vue": "scène face",
+   "coins_pourcent": [
+    [
+     33,
+     20.3
+    ],
+    [
+     67.6,
+     20.3
+    ],
+    [
+     67.6,
+     77
+    ],
+    [
+     33,
+     77
+    ]
+   ],
+   "largeur_mm": 1100,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "faux",
+   "mm_par_pixel": 3.97
+  },
+  {
+   "id": "16a0f",
+   "region": "AS",
+   "vendeur": "made-in-china",
+   "page": "https://hklsmetal.en.made-in-china.com/product/OdhaWgNEnytf/China-Laser-Cut-Stainless-Steel-Partition-Screen-for-Modern-Interior-Spaces.html",
+   "image": "https://image.made-in-china.com/2f0j00pyOWrwgIAFYu/Laser-Cut-Stainless-Steel-Partition-Screen-for-Modern-Interior-Spaces.jpg",
+   "image_sha256": "52bffaacd945e54e00d89d69df9fb924fdf1eec1800233f80c908854924ce9f2",
+   "format": "JPEG",
+   "pixels": [
+    800,
+    800
+   ],
+   "famille": "rosaces et claustras orientaux",
+   "prise_de_vue": "scène biais",
+   "coins_pourcent": [
+    [
+     30.7,
+     0
+    ],
+    [
+     73.7,
+     0
+    ],
+    [
+     73.7,
+     89.8
+    ],
+    [
+     30.7,
+     94.4
+    ]
+   ],
+   "largeur_mm": 850,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {
+    "seuil": 65
+   },
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_prepare": "ok",
+   "dessin": "faux",
+   "mm_par_pixel": 2.38
+  },
+  {
+   "id": "3bc94",
+   "region": "AS",
+   "vendeur": "gardensteelarts",
+   "page": "https://www.gardensteelarts.com/fence-screen-panels/62673115.html",
+   "image": "https://bsg-i.nbxc.com/product/8b/3e/5e/3068c5a1f7758e81494f158f14.jpg",
+   "image_sha256": "833d504d7c363ac628e5b924e151655d0c25c27696c660782a908f6d19627ad2",
+   "format": "JPEG",
+   "pixels": [
+    750,
+    750
+   ],
+   "famille": "animaux",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     25.1,
+     6.2
+    ],
+    [
+     71.2,
+     6.2
+    ],
+    [
+     71.2,
+     94.4
+    ],
+    [
+     25.1,
+     94.4
+    ]
+   ],
+   "largeur_mm": 940,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 2.72,
+   "ajour_pourcent": 45.3,
+   "constats_poussieres_100_ponts_4": {
+    "CLOSE_CUTS": 2,
+    "SMALL_CUTOUT": 3
+   },
+   "ratio_vent": 0.66,
+   "verdict": "review",
+   "constats": {
+    "CLOSE_CUTS": 4,
+    "SMALL_CUTOUT": 2,
+    "THIN_METAL": 1,
+    "LONG_BRIDGE": 1
+   },
+   "verdict_poussieres_100": "review",
+   "constats_poussieres_100": {
+    "CLOSE_CUTS": 4,
+    "SMALL_CUTOUT": 2,
+    "THIN_METAL": 1,
+    "LONG_BRIDGE": 1
+   }
+  },
+  {
+   "id": "24a1f",
+   "region": "AS",
+   "vendeur": "made-in-china",
+   "page": "https://orientalu.en.made-in-china.com/product/oZXGtQgOCkrV/China-PVC-Metal-Aluminium-Laser-Cut-Screen-Decorative-Aluminum-Laser-Cut-Panels.html",
+   "image": "https://image.made-in-china.com/2f0j00CgvqeEznYlpT/PVC-Metal-Aluminium-Laser-Cut-Screen-Decorative-Aluminum-Laser-Cut-Panels.jpg",
+   "image_sha256": "a928e1665087f48f09543d7f3debb57c89bc22d91bd10f76ed06da4185d3cd8a",
+   "format": "JPEG",
+   "pixels": [
+    640,
+    640
+   ],
+   "famille": "rosaces et claustras orientaux",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     21.8,
+     42.9
+    ],
+    [
+     38,
+     42.9
+    ],
+    [
+     38,
+     67.2
+    ],
+    [
+     21.8,
+     67.2
+    ]
+   ],
+   "largeur_mm": 1200,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_recadre": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 11.54,
+   "ajour_pourcent": 47.9,
+   "constats_poussieres_100_ponts_4": {
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": null,
+   "verdict": "blocked",
+   "constats": {
+    "WIND_YIELD": 1
+   },
+   "verdict_poussieres_100": "blocked",
+   "constats_poussieres_100": {
+    "WIND_YIELD": 1
+   }
+  },
+  {
+   "id": "91823",
+   "region": "AS",
+   "vendeur": "gardensteelarts",
+   "page": "https://www.gardensteelarts.com/fence-screen-panels/62594560.html",
+   "image": "https://bsg-i.nbxc.com/product/a5/c5/44/e3afb0213d195efccb1d172b7a.jpg@4e_500w_500h.src",
+   "image_sha256": "eacd1919a82261c0432ab80305269bd9e44f91340858c41a97e4a1978ce56ba3",
+   "format": "JPEG",
+   "pixels": [
+    500,
+    500
+   ],
+   "famille": "feuillage",
+   "prise_de_vue": "plat",
+   "coins_pourcent": [
+    [
+     35.9,
+     3.9
+    ],
+    [
+     63.7,
+     3.9
+    ],
+    [
+     63.7,
+     91.1
+    ],
+    [
+     35.9,
+     91.1
+    ]
+   ],
+   "largeur_mm": 580,
+   "hauteur_mm": 1800,
+   "dimensions": "supposées",
+   "reglage": {},
+   "import_brut": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_recadre": "Dessin converti non vérifié : Contour d’un pixel non isolé.",
+   "import_seuil_regle": "Dessin converti non vérifié : Contour ouvert ou dégénéré.",
+   "import_prepare": "ok",
+   "dessin": "fidèle",
+   "mm_par_pixel": 4.14,
+   "ajour_pourcent": 27.8,
+   "constats_poussieres_100_ponts_4": {
+    "WIND_YIELD": 1
+   },
+   "ratio_vent": 0.18,
+   "verdict": "ok",
+   "constats": {},
+   "verdict_poussieres_100": "ok",
+   "constats_poussieres_100": {}
+  }
+ ]
+}
