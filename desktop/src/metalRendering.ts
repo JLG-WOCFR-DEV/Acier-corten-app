@@ -18,6 +18,7 @@ import {
   mixRgb,
   noise,
   normalBytes,
+  releasePixels,
   writeRgb,
   type Rgb,
 } from './view3d/procedural.ts';
@@ -309,7 +310,8 @@ export function createMetalMaterials(
     side: THREE.DoubleSide,
     clippingPlanes: [clipPlane],
   });
-  let disposed = false;
+  let disposed = false,
+    photographs: THREE.DataTexture[] = [];
   // The procedural maps draw at once, and stay when the scans cannot load (tests, missing files). The scan
   // code loads on demand: the bending view and the first frame do not wait for it.
   const scanned: Promise<boolean> =
@@ -325,7 +327,12 @@ export function createMetalMaterials(
                 normal: texture(out.normal, out.size),
                 ...edges,
               };
-            for (const map of [next.color, next.orm, next.normal]) map.anisotropy = Math.min(8, maxAnisotropy);
+            photographs = [next.color, next.orm, next.normal];
+            for (const map of photographs) {
+              map.anisotropy = Math.min(8, maxAnisotropy);
+              // Composed for this finish alone, unlike the procedural maps, which stay in their cache.
+              map.onUpdate = () => releasePixels(map);
+            }
             for (const map of [next.edgeColor, next.edgeOrm]) map.anisotropy = Math.min(4, maxAnisotropy);
             Object.values(maps).forEach((map) => map.dispose());
             Object.assign(maps, next);
@@ -355,15 +362,28 @@ export function createMetalMaterials(
       face.dispose();
       edge.dispose();
       Object.values(maps).forEach((map) => map.dispose());
+      photographs.forEach(releasePixels);
     },
   };
 }
 export function physicalUVs(geometry: THREE.BufferGeometry, tileMm: number): THREE.BufferGeometry {
   if (!Number.isFinite(tileMm) || tileMm <= 0) throw Error('Échelle de texture invalide.');
   const position = geometry.getAttribute('physical') ?? geometry.getAttribute('position'),
-    normal = geometry.getAttribute('normal'),
-    uv = new Float32Array(position.count * 2),
-    tangents = new Float32Array(position.count * 4);
+    normal = geometry.getAttribute('normal');
+  // Rewritten in place when the tile changes: three frees an attribute's GPU buffer only with its geometry, so a
+  // replaced attribute would stay on the graphics card.
+  const attribute = (name: string, size: number) => {
+    const existing = geometry.getAttribute(name);
+    if (existing instanceof THREE.BufferAttribute && existing.array.length === position.count * size) {
+      existing.needsUpdate = true;
+      return existing.array;
+    }
+    const array = new Float32Array(position.count * size);
+    geometry.setAttribute(name, new THREE.BufferAttribute(array, size));
+    return array;
+  };
+  const uv = attribute('uv', 2),
+    tangents = attribute('tangent', 4);
   // Reused vectors: dense plates have hundreds of thousands of vertices.
   const face = geometry.hasAttribute('faceSign'),
     n = new THREE.Vector3(),
@@ -392,8 +412,6 @@ export function physicalUVs(geometry: THREE.BufferGeometry, tileMm: number): THR
     tangents[i * 4 + 2] = tangent.z;
     tangents[i * 4 + 3] = sign || 1;
   }
-  geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  geometry.setAttribute('tangent', new THREE.BufferAttribute(tangents, 4));
   return geometry;
 }
 /** The studio's reflected environment: a computed room at once, then the photographed softbox studio. Garden

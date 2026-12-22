@@ -72,6 +72,9 @@ export function createSceneController(
 ) {
   setFailure('');
   let state: any;
+  // Shared by every finish. A closure made where a finish replaces the previous one would hold the previous one,
+  // and so each finish shown since the view opened.
+  const redraw = () => state?.render?.();
   let applying = false;
   let renderer: THREE.WebGLRenderer;
   try {
@@ -117,11 +120,11 @@ export function createSceneController(
     clipPlane,
     renderer.capabilities.getMaxAnisotropy(),
     undefined,
-    () => state?.render?.(),
+    redraw,
   );
   const metal = materials.face,
     edgeMetal = materials.edge;
-  const disposeEnvironment = createStudioEnvironment(renderer, scene, () => state?.render?.());
+  const disposeEnvironment = createStudioEnvironment(renderer, scene, redraw);
   const stressField = createFieldMaterial(clipPlane),
     mapMaterial = stressField.material;
   const referenceMaterial = new THREE.MeshBasicMaterial({
@@ -466,7 +469,7 @@ export function createSceneController(
         current.data.thickness_mm,
         !!current.garden,
         state.renderer,
-        () => state.render(),
+        redraw,
       );
       state.renderer.setClearColor(
         metal
@@ -734,7 +737,7 @@ export function createSceneController(
         state.clipPlane,
         state.renderer.capabilities.getMaxAnisotropy(),
         undefined,
-        () => state.render(),
+        redraw,
       );
       const swap = (material: THREE.Material) =>
         material === previous.face ? next.face : material === previous.edge ? next.edge : material;

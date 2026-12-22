@@ -332,3 +332,53 @@ Données : [c7-mesures.json](c7-mesures.json), relevées avec [c7-comparer-motif
 **Rejeu complet avec le vrai solveur.** Abandon, réouverture, reprise et témoin de C5 ont été rejoués avec ce correctif : la reprise donne le même résultat que la recherche ininterrompue (68,5 s contre 155 s). Pendant le criblage, l’arrêt a pris cette fois 1,2 s, sur un poste chargé.
 
 **Suite complète.** 2 546 essais Python passent, 15 sont ignorés (Docker et campagnes, à lancer explicitement), 2 échouent : l’analyse de 3 000 et de 6 669 trous dépasse son budget (5 s et 15 s). Remesurés quatre fois en alternance avec `743cdcc`, les deux codes sont au même niveau : 5,0 à 5,4 s, et 14,2 à 15,2 s. C7 n’en est pas la cause. Les 719 essais de l’interface et le contrat Rust passent.
+
+<a id="c8"></a>
+
+## C8 · Mémoire stable après 30 cycles (22 décembre 2026)
+
+**Ouvrir et fermer des projets ne laissait rien derrière. Changer de matière dans une vue gardée ouverte, si.** Deux fuites ont été trouvées à cet endroit et corrigées.
+
+Un cycle ouvre un projet et sa vue 3D, change trois fois de matière, passe au jardin puis au studio, et ferme.
+
+| Navigateur, carte graphique réelle | Avant (`4e4f7a7`) | Après |
+|---|---:|---:|
+| Tableaux de la page, vue ouverte, cycles 5 à 30 | 132 Mo | 8,7 Mo |
+| Tableaux de la page, vue fermée | 55 Mo | 8,2 Mo |
+| Mémoire JavaScript totale, cycle 5 puis 30 | 146 → 147 Mo | 23,3 → 24,4 Mo (+5 %) |
+| Textures, tampons graphiques, vue ouverte | 18, 23 | 18, 13 |
+| Textures, tampons graphiques, vue fermée | 0, 0 | 0, 0 |
+| Même vue, tableaux après 40 changements de matière | 372 Mo, sans limite | 8,7 Mo, constant |
+| Même vue, tampons après 40 changements | 77, sans limite | 13, constant |
+
+Le nombre d’abonnements, d’observateurs et de workers ne bouge pas d’un cycle à l’autre.
+
+**Première fuite : la mémoire de la page.** Chaque matière gardait un lien vers la précédente, et donc vers toutes celles montrées depuis l’ouverture ([sceneController.ts](../../../desktop/src/view3d/sceneController.ts)). Environ 7,6 Mo restaient à chaque changement.
+
+**Seconde fuite : la carte graphique.** Changer l’échelle d’une matière remplaçait les coordonnées de texture sans libérer les anciennes. Elles sont maintenant réécrites sur place ([metalRendering.ts](../../../desktop/src/metalRendering.ts)). La fuite était petite sur la plaque mesurée (0,14 Mo par changement), et proportionnelle au nombre de sommets.
+
+**Copies retirées.** Les pixels des photos de matière sont libérés dès leur envoi à la carte graphique. Les photos brutes sont déplacées vers le worker au lieu d’être copiées ([scans.ts](../../../desktop/src/view3d/scans.ts)).
+
+**Aspect inchangé.** 25 vues (plaques, toutes les finitions, trois expositions, jardin, studio) sont identiques au pixel près avant et après.
+
+**Préparation hors du fil principal : rien à ajouter.** Les cartes issues des photos sont déjà composées dans un worker. Les cartes calculées prennent 15 à 50 ms par changement, et 100 à 330 ms la première fois. Elles restent ensuite en mémoire.
+
+### Dans l’application réelle
+
+| Mémoire du processus d’affichage | Avant | Après |
+|---|---:|---:|
+| Même vue, après 60 changements de matière | 968 Mo | 449 Mo |
+| 30 cycles, minimum par dizaine (vue fermée) | 538, 574, 583 Mo | 478, 516, 524 Mo |
+| 30 cycles, maximum (vue ouverte) | 861 Mo | 750 Mo |
+
+**La cible de +10 % n’est pas démontrée dans l’application.** Les objets 3D sont constants, mais la mémoire du processus oscille d’environ 200 à 270 Mo d’un cycle à l’autre. La décomposition par zone place l’essentiel de cette variation dans l’allocateur interne de WebKit. Sur 40 cycles, le minimum revient vers 490 Mo ; je n’observe pas de croissance continue. Sans vue 3D, 200 ouvertures et fermetures font passer la médiane de 312 Mo (cycles 21 à 40) à 372 Mo (cycles 181 à 200). Sur les 80 dernières, elle varie peu (362, 360, 373, 372 Mo).
+
+### Pièges du banc
+
+La première mesure annonçait 15 vues jamais libérées. C’était le banc : il gardait lui-même des références aux pages fermées. La [sonde](c8-sonde.mjs) ne retient plus rien.
+
+**Défaut remarqué, non corrigé.** Un fichier déposé pendant le diagnostic de démarrage est ignoré sans message.
+
+Données : [c8-mesures.json](c8-mesures.json), relevées avec [c8-mesurer-cycles.mjs](c8-mesurer-cycles.mjs) et [c8-cycles-natif.mjs](c8-cycles-natif.mjs).
+
+**Niveau de vérification.** Testé : 723 essais de l’interface, dont quatre nouveaux, contrat Rust, navigateur et vrai binaire Linux sur un écran invisible. WebKit masque le rendu utilisé : l’usage de la carte graphique n’est pas prouvé dans l’application. Relu sans mesure : la libération de la vue des modes de vibration. Non essayé : un écran réel, macOS et Windows. Les essais Python n’ont pas été relancés, aucun fichier Python n’a changé.

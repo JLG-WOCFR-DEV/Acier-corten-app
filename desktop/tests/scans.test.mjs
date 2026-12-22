@@ -132,3 +132,19 @@ test('without a worker, or after it fails, the page composes the same maps',asyn
  const recovered=await dying(defaultAppearance,()=>false);
  assert.ok(failing.dead);assert.deepEqual(recovered.color,reference.color);
 });
+test('raw layers are moved to the worker, decoded once and kept when their request is cancelled first',async()=>{
+ const compose=createScanComposer(),asked=[],moved=[];let crash=false;
+ const decode=async names=>{asked.push([...names].sort());const raw=await loadRaw(names);for(const one of Object.values(raw))for(const key of ['color','normal','data'])one[key]=one[key].slice();return raw;};
+ const start=()=>{const worker={onmessage:null,onerror:null,terminate(){},postMessage(request,transfer){moved.push(transfer.length);
+  const received=structuredClone(request,{transfer});
+  queueMicrotask(()=>crash?worker.onerror({message:'boom',preventDefault(){}}):worker.onmessage({data:compose(received)}));}};return worker;};
+ const queue=createScanQueue(start,decode),four=['flashrust','millscale','patina','rust'];
+ let gone=false;const first=queue(defaultAppearance,()=>gone);gone=true;
+ assert.equal(await first,null);assert.deepEqual(asked,[four]);assert.deepEqual(moved,[]);
+ // The next request uses the layers already decoded, and later ones send none.
+ assert.ok(await queue(defaultAppearance,()=>false));assert.ok(await queue({...defaultAppearance,exposure:'2w'},()=>false));
+ assert.deepEqual(asked.filter(names=>names.length),[four]);assert.deepEqual(moved,[12,0]);
+ // The layers die with the worker: the page decodes them again.
+ crash=true;const recovered=await queue(defaultAppearance,()=>false);
+ assert.ok(recovered);assert.deepEqual(asked.filter(names=>names.length),[four,four]);
+});

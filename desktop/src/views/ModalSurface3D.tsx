@@ -67,6 +67,7 @@ export default function ModalSurface3D({ surface, mode }: { surface: ModalSurfac
       geometry.dispose();
       material.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     };
   }, [surface]);

@@ -367,7 +367,7 @@ export function createScanComposer() {
 export type RawLayers = Partial<Record<LayerName, RawLayer>>;
 /** What the queue needs from a worker: the subset of Worker it uses. */
 export type ComposerWorker = {
-  postMessage: (request: ScanRequest) => void;
+  postMessage: (request: ScanRequest, transfer?: Transferable[]) => void;
   onmessage: ((event: { data: ScanReply }) => void) | null;
   onerror: ((event: { message?: string; preventDefault?: () => void }) => void) | null;
   terminate: () => void;
@@ -388,6 +388,8 @@ export function createScanQueue(start: () => ComposerWorker, loadRaw: (names: La
     sent = new Set<LayerName>(),
     running = false,
     nextId = 0,
+    /** Decoded for a request that was cancelled before it was sent. */
+    held: RawLayers = {},
     mode: 'none' | 'worker' | 'page' = 'none';
   // Fallback on the page: same composer, no worker.
   const local = createScanComposer();
@@ -415,24 +417,30 @@ export function createScanQueue(start: () => ComposerWorker, loadRaw: (names: La
         sent = new Set();
         reject(Error(event.message || 'Composition des textures interrompue.'));
       };
-      target.postMessage(request);
+      // Moved, not copied: the worker keeps the prepared layers, the page no longer needs the raw ones.
+      target.postMessage(
+        request,
+        Object.values(request.raw).flatMap((layer) => [layer.color, layer.normal, layer.data].map((x) => x.buffer)),
+      );
     });
   }
   async function run(job: Job) {
     const names = scanLayersFor(job.appearance.preset),
-      raw = await loadRaw(names),
+      missing = names.filter((name) => !sent.has(name)),
       id = nextId++;
+    Object.assign(held, await loadRaw(missing.filter((name) => !held[name])));
     if (job.cancelled()) return null;
-    const missing = Object.fromEntries(names.filter((name) => !sent.has(name)).map((name) => [name, raw[name]]));
+    const raw = Object.fromEntries(missing.map((name) => [name, held[name]]));
+    for (const name of missing) delete held[name];
     let reply: ScanReply;
     try {
-      reply = await onWorker({ id, appearance: job.appearance, raw: missing });
+      reply = await onWorker({ id, appearance: job.appearance, raw });
       for (const name of names) sent.add(name);
     } catch (error) {
-      // The worker died: this page composes, with every layer.
+      // The worker died with its layers: this page composes, and decodes them again.
       console.warn('Worker de textures interrompu : composition sur la page.', error);
       mode = 'page';
-      reply = local({ id, appearance: job.appearance, raw });
+      reply = local({ id, appearance: job.appearance, raw: await loadRaw(names) });
     }
     if (reply.error || !reply.maps) throw Error(reply.error ?? 'Composition des textures interrompue.');
     return reply.maps;

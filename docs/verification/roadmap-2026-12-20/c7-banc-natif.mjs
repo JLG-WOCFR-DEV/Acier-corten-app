@@ -46,13 +46,13 @@ export async function launch(binary, { home, width = 1440, height = 940, python,
   const app = spawn(binary, args, {
     env: {
       ...env,
-      ...extra,
       WAYLAND_DISPLAY: sock,
       GDK_BACKEND: 'wayland',
       WEBKIT_DISABLE_DMABUF_RENDERER: '1',
       ACIER_CORTEN_PYTHON: python,
       WEBKIT_INSPECTOR_HTTP_SERVER: `127.0.0.1:${port}`,
       LIBGL_ALWAYS_SOFTWARE: '1',
+      ...extra,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: true,
@@ -96,28 +96,18 @@ export async function launch(binary, { home, width = 1440, height = 940, python,
       }
     };
     await wait(() => target);
-    const evaluate = async (expression) => {
+    const command = async (method, params = {}) => {
       const n = ++id;
       const r = await new Promise((done) => {
         pend.set(n, done);
-        ws.send(
-          JSON.stringify({
-            id: n,
-            method: 'Target.sendMessageToTarget',
-            params: {
-              targetId: target,
-              message: JSON.stringify({
-                id: n,
-                method: 'Runtime.evaluate',
-                params: { expression, returnByValue: true },
-              }),
-            },
-          }),
-        );
+        const message = JSON.stringify({ id: n, method, params });
+        ws.send(JSON.stringify({ id: n, method: 'Target.sendMessageToTarget', params: { targetId: target, message } }));
       });
       if (r.error || r.result?.wasThrown) throw Error(JSON.stringify(r).slice(0, 600));
-      return r.result.result.value;
+      return r.result;
     };
+    const evaluate = async (expression) =>
+      (await command('Runtime.evaluate', { expression, returnByValue: true })).result.value;
     const until = (expression, ms = 60000) => wait(() => evaluate(`!!(${expression})`), ms, 60);
     let k = 0;
     const run_ = async (code, ms = 600000) => {
@@ -138,6 +128,7 @@ export async function launch(binary, { home, width = 1440, height = 940, python,
         }).on('exit', d),
       );
     return {
+      command,
       evaluate,
       until,
       run: run_,

@@ -82,7 +82,10 @@ function clearPlates(group: THREE.Group) {
         node.geometry.dispose();
         for (const material of [node.material, (node as THREE.Mesh).customDepthMaterial].flat()) {
           if (!material) continue;
-          (material as THREE.Material & { alphaMap?: THREE.Texture | null }).alphaMap?.dispose();
+          const { alphaMap } = material as THREE.Material & { alphaMap?: THREE.Texture | null };
+          alphaMap?.dispose();
+          // Drawn for these plates alone: emptied now rather than when the garbage collector passes.
+          if (alphaMap?.image instanceof HTMLCanvasElement) alphaMap.image.width = alphaMap.image.height = 0;
           material.dispose();
         }
       }
@@ -257,6 +260,7 @@ export default function PlatesPreview3D({
       (ground.material as THREE.Material).dispose();
       sun.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       renderer.domElement.remove();
       stage.current = null;
     };

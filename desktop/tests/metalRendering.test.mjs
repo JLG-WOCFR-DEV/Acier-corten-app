@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {materialPresets,materialFamilies,familyPresets,defaultAppearance,parseAppearance,serializeAppearance,appearanceCaption,cortenExposures,presetForGrade,projectAppearance,presetCaption,materialPreset,zincDulling} from '../src/materialAppearance.ts';
+import {readFileSync} from 'node:fs';
+import {dataTexture,releasePixels} from '../src/view3d/procedural.ts';
 import {createMetalMaterials,physicalUVs,surfaceSample,edgeSample,EDGE_TILE_MM} from '../src/metalRendering.ts';
 import {createPresentation,scaleReferenceBounds,gardenBounds,HUMAN_HEIGHT_MM} from '../src/view3d/presentation.ts';
 import {solidGeometry,resultGeometry} from '../src/plateGeometry.ts';
@@ -195,4 +197,22 @@ test('changing finish reuses the compiled program and the procedural maps alread
  corten.dispose();
  assert.equal(again.maps.color.image.data.length,16*16*4);
  for(const set of [zinc,again])set.dispose();
+});
+test('changing the tile rewrites the coordinates in the buffers already on the graphics card',()=>{
+ const geometry=new THREE.PlaneGeometry(100,100);physicalUVs(geometry,50);
+ const uv=geometry.getAttribute('uv'),tangent=geometry.getAttribute('tangent'),version=uv.version;
+ physicalUVs(geometry,25);
+ // A replaced attribute would keep its GPU buffer until the view closes.
+ assert.equal(geometry.getAttribute('uv'),uv);assert.equal(geometry.getAttribute('tangent'),tangent);assert.ok(uv.version>version);
+ assert.equal(Math.abs(uv.getX(1)-uv.getX(0)),4);geometry.dispose();
+});
+test('released pixels leave the page at once and the texture keeps its size',()=>{
+ const bytes=new Uint8Array(16*16*4),map=dataTexture(bytes,16);releasePixels(map);
+ assert.equal(map.image.data,null);assert.equal(map.image.width,16);assert.equal(bytes.byteLength,typeof ArrayBuffer.prototype.transfer==='function'?0:1024);
+ releasePixels(map);map.dispose();
+});
+test('every finish of a view shares one redraw callback, so none retains the previous one',()=>{
+ const source=readFileSync(new URL('../src/view3d/sceneController.ts',import.meta.url),'utf8');
+ assert.equal(source.match(/const redraw = /g).length,1);
+ assert.doesNotMatch(source,/\(\) => state\??\.render\??\.?\(\),/);
 });

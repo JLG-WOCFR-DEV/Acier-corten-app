@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { readMaterialAsset } from '../services/materialAssets.ts';
+import { releasePixels } from './procedural.ts';
 
 /** Photographed CC0 environments (public/materials/SOURCES.md): a softbox studio and an overcast field. */
 export type EnvironmentName = 'studio' | 'overcast';
@@ -33,6 +34,7 @@ export function hdrEnvironment(renderer: THREE.WebGLRenderer, name: EnvironmentN
           result = generator.fromEquirectangular(hdr);
         generator.dispose();
         hdr.dispose();
+        releasePixels(hdr);
         return result;
       });
     const cache = byName;
