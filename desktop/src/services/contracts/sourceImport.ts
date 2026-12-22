@@ -106,6 +106,17 @@ const artifact = record({
   sha256,
   bytes: boundedInteger(10 * 1024 * 1024),
 });
+const pixels = nonnegative.check(Schema.isInt());
+// Written only when the exact mask was refused (raster.MASK_REPAIRS).
+export const MaskRepair = record({
+  version: Schema.Literal(1),
+  scale: Schema.Literals([1, 2, 3]),
+  smoothing_px: Schema.Literals([0, 3]),
+  fragment_px: Schema.Literal(6),
+  detail_px: Schema.Literal(3),
+  metal_added_px: pixels,
+  metal_removed_px: pixels,
+});
 const Conversion = record({
   ...conversionFields,
   schema_version: Schema.Literal(1),
@@ -145,6 +156,7 @@ const Conversion = record({
     holes: nonnegative.check(Schema.isInt()),
     isolated_pixels_recovered: optional(integer),
   }),
+  mask_repair: optional(MaskRepair),
   artifacts: record({ svg: artifact, raw_svg: artifact, mask: artifact }),
 }).check(
   Schema.makeFilter(

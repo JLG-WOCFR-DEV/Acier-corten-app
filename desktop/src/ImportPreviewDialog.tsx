@@ -12,6 +12,7 @@ import FindingMarkers from './FindingMarkers';
 import { cuttingFindingTitle } from './cuttingFindings';
 import RepairImages from './cutting/RepairImages';
 import { findingMessage, findingSummary } from './journeyMessages';
+import { maskRepairNotice } from './maskRepair';
 import { svgReadSummary, svgStrokeChoices, type SvgStrokes } from './svgStrokes';
 
 type Data = Record<string, any>;
@@ -91,6 +92,7 @@ export default function ImportPreviewDialog({
   const current = useRef({ identity, busy });
   current.current = { identity, busy };
   const visible = !busy && result?.identity === identity ? result.value : null;
+  const repairNotice = maskRepairNotice(visible?.mask_repair, visible?.mm_per_pixel ?? 0);
   const issue = !busy && failure?.identity === identity ? operationIssue(failure.error) : null;
   const raster = data.input_metadata?.format === 'raster';
   useEffect(() => {
@@ -323,6 +325,11 @@ export default function ImportPreviewDialog({
               </div>
             )}
           </div>
+          {repairNotice && (
+            <p className="helper" role="note">
+              {repairNotice}
+            </p>
+          )}
           {visible && !candidate && (
             <p className="helper">
               {visible.settings.panel_width_mm} × {visible.settings.panel_height_mm} mm · Aperçu non appliqué

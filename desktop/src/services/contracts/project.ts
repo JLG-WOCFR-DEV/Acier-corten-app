@@ -277,7 +277,8 @@ export const ProjectFile = record({
     (value) =>
       !value.import_framing ||
       (value.source_versions ?? [value.source]).some(
-        (source) => source.sha256 === value.import_framing?.source_sha256 && /\.(png|jpe?g|svg)$/i.test(source.path),
+        (source) =>
+          source.sha256 === value.import_framing?.source_sha256 && /\.(png|jpe?g|webp|svg)$/i.test(source.path),
       ),
   ),
 );

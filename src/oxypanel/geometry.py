@@ -203,12 +203,17 @@ def rings_to_region(rings, rule="evenodd"):
     return unary_union(kept) if kept else Polygon()
 
 
+def surfaces(geometry):
+    """A clip flush with a cutout also returns the shared edge: keep the metal, drop lines and points."""
+    return geometry if isinstance(geometry, (Polygon, MultiPolygon)) else MultiPolygon(polygons(geometry))
+
+
 def split_panels(geometry, settings):
     result = []
     for i in range(settings.panels):
         x = i * (settings.panel_width_mm + settings.gap_mm)
         window = box(x, 0, x + settings.panel_width_mm, settings.panel_height_mm)
-        cut = geometry.intersection(window)
+        cut = surfaces(geometry.intersection(window))
         result.append(affinity.translate(cut, xoff=-x))
     return result
 

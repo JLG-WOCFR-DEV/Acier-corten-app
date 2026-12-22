@@ -11,6 +11,7 @@ import time
 
 from PIL import Image, ImageDraw
 import pytest
+from shapely.geometry import Point
 
 from oxypanel import projects, raster
 from oxypanel.mechanical_case import file_digest
@@ -361,3 +362,144 @@ raise SystemExit(desktop_worker.main())
         if child.poll() is None:
             child.kill()
             child.communicate(timeout=5)
+
+
+def corner_contacts(path):
+    """A frame whose metal and voids touch by corners only, as anti-aliased or compressed images do."""
+    with Image.new("RGB", (60, 90), "black") as image:
+        drawing = ImageDraw.Draw(image)
+        drawing.rectangle((10, 10, 29, 39), fill="white")
+        drawing.rectangle((30, 40, 49, 79), fill="white")
+        for point in ((12, 12), (13, 13), (14, 12), (40, 60), (41, 61)):
+            image.putpixel(point, (0, 0, 0))
+        image.save(path)
+    return path
+
+
+def test_refused_mask_is_repaired_only_on_request_and_says_how_much(tmp_path):
+    source = corner_contacts(tmp_path / "contacts.png")
+    original = source.read_bytes()
+    with pytest.raises(InputError) as error:
+        raster.vectorize(source, tmp_path / "exact.svg")
+    assert error.value.code == "vectorization_output"
+    clean_outputs(tmp_path / "exact.svg")
+
+    target = tmp_path / "repaired.svg"
+    receipt = raster.vectorize(source, target, repair=True)
+    # The lightest step is enough: specks go, and the metal joins where two voids met by a corner.
+    assert receipt["mask_repair"] == {
+        **raster.MASK_REPAIRS[0], "metal_added_px": 2, "metal_removed_px": 5,
+    }
+    geometry = read_svg(target, 60, 90, 0.001)
+    assert geometry.is_valid and receipt["normalization"]["holes"] == 2
+    # The archived mask is the one that was traced, so the inspector shows what really became metal.
+    with Image.open(target.with_suffix(".binary.png")) as mask:
+        assert geometry.area == pytest.approx(mask.convert("L").histogram()[0], abs=3)
+    assert source.read_bytes() == original
+    assert not list(tmp_path.glob(".vectorization-*"))
+
+
+def test_image_read_exactly_is_never_repaired(source, tmp_path):
+    exact = raster.vectorize(source, tmp_path / "exact.svg")
+    allowed = raster.vectorize(source, tmp_path / "allowed.svg", repair=True)
+    assert "mask_repair" not in allowed
+    assert {k: v["sha256"] for k, v in exact["artifacts"].items()} == {
+        k: v["sha256"] for k, v in allowed["artifacts"].items()
+    }
+
+
+def test_repair_that_would_erase_all_metal_keeps_the_refusal(tmp_path):
+    source = tmp_path / "dust.png"
+    with Image.new("RGB", (40, 80), "white") as image:
+        for point in ((10, 20), (11, 21), (12, 20)):
+            image.putpixel(point, (0, 0, 0))
+        image.save(source)
+    with pytest.raises(InputError) as error:
+        raster.vectorize(source, tmp_path / "out.svg", repair=True)
+    assert error.value.code == "vectorization_output"
+    clean_outputs(tmp_path / "out.svg")
+
+
+def test_finer_grid_keeps_thin_metal_that_smoothing_would_erase(tmp_path, monkeypatch):
+    """When the first step fails, the drawing is traced on a finer grid, still in image pixels."""
+    source = corner_contacts(tmp_path / "contacts.png")
+    with Image.open(source) as image:
+        ImageDraw.Draw(image).line((14, 25, 25, 25), fill="black")  # one pixel of metal in a void
+        ImageDraw.Draw(image).line((20, 11, 20, 38), fill="black")
+        image.save(source)
+    monkeypatch.setattr(raster, "MASK_REPAIRS", raster.MASK_REPAIRS[1:])
+    target = tmp_path / "finer.svg"
+    receipt = raster._vectorize(source, target, repair=True)
+    assert receipt["mask_repair"]["scale"] == 2 and receipt["mask_repair"]["smoothing_px"] == 0
+    assert (receipt["width_px"], receipt["height_px"]) == (60, 90)
+    with Image.open(target.with_suffix(".binary.png")) as mask:
+        assert mask.size == (120, 180)
+    geometry = read_svg(target, 60, 90, 0.001)
+    assert geometry.bounds == pytest.approx((0, 0, 60, 90))
+    assert geometry.intersects(Point(20.5, 32)) and geometry.intersects(Point(16, 25.5))
+
+
+@pytest.mark.parametrize("step", raster.MASK_REPAIRS)
+def test_repair_leaves_no_corner_contact_and_keeps_details_of_the_announced_width(step):
+    import numpy as np
+
+    noise = np.random.default_rng(7).random((200, 160)) < 0.5
+    repaired = raster.repair_mask(noise, step["smoothing_px"], step["fragment_px"] * step["scale"] ** 2)
+    a, b, c, d = repaired[:-1, :-1], repaired[:-1, 1:], repaired[1:, :-1], repaired[1:, 1:]
+    assert not ((a & d & ~b & ~c) | (b & c & ~a & ~d)).any()
+    # A stroke of detail_px image pixels, metal or void, keeps its full width on the traced grid.
+    width = step["detail_px"] * step["scale"]
+    for value in (True, False):
+        strokes = np.full((60, 60), not value)
+        strokes[10:50, 20 : 20 + width] = value
+        strokes[30 : 30 + width, 5:55] = value
+        kept = raster.repair_mask(strokes, step["smoothing_px"], step["fragment_px"] * step["scale"] ** 2)
+        assert (kept[15:25, 20 : 20 + width] == value).all()
+        assert (kept[30 : 30 + width, 30:50] == value).all()
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda r: r["mask_repair"].update(smoothing_px=4),
+        lambda r: r["mask_repair"].update(metal_added_px=-1),
+        lambda r: r["mask_repair"].update(scale=4),
+        lambda r: r["mask_repair"].pop("detail_px"),
+        lambda r: None,  # an unrequested repair is refused even when well formed
+    ],
+)
+def test_inconsistent_or_unrequested_repair_is_refused(tmp_path, change):
+    source = corner_contacts(tmp_path / "contacts.png")
+    paths = raster._outputs(tmp_path / "stage.svg")
+    receipt = raster._vectorize(source, paths["svg"], repair=True)
+    before = json.dumps(receipt)
+    change(receipt)
+    with pytest.raises(InputError) as error:
+        raster._decode_result(
+            json.dumps({"event": "result", "data": receipt}),
+            subprocess.CompletedProcess([], 0),
+            paths,
+            file_digest(source),
+            raster.image_metadata(source),
+            128,
+            True,
+            raster.DEFAULT_LIMITS,
+            json.dumps(receipt) != before,
+        )
+    assert error.value.code == "vectorization_protocol"
+
+
+def test_webp_goes_through_the_whole_import_and_animation_is_refused(source, tmp_path):
+    webp = tmp_path / "vendor.webp"
+    with Image.open(source) as image:
+        image.save(webp, lossless=True)
+        moving = tmp_path / "moving.webp"
+        image.save(moving, save_all=True, append_images=[Image.new("RGB", image.size, "white")])
+    root = tmp_path / "webp-project"
+    projects.new_project(root, webp, settings={"panel_width_mm": 100, "panel_height_mm": 200})
+    result = projects.analyze_project(root)
+    assert result["source_import"]["contract"]["input_metadata"]["format"] == "raster"
+    assert result["original_image"].startswith("data:image/png;base64,")
+    with pytest.raises(InputError) as error:
+        raster.image_metadata(moving)
+    assert error.value.code == "raster_invalid"

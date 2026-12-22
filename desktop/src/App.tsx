@@ -295,8 +295,8 @@ export default function App({
       document.querySelector('dialog[open], [aria-modal="true"]')
     )
       return;
-    if (paths.length !== 1 || !/\.(svg|dxf|png)$/i.test(paths[0])) {
-      setError('Déposez un seul fichier SVG, DXF ou PNG.');
+    if (paths.length !== 1 || !/\.(svg|dxf|png|jpe?g|webp)$/i.test(paths[0])) {
+      setError('Déposez un seul fichier SVG, DXF, PNG, JPEG ou WebP.');
       return;
     }
     importing.current = true;

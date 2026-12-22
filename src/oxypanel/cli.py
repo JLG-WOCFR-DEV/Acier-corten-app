@@ -11,7 +11,7 @@ import time
 from shapely.errors import GEOSException
 from shapely.geometry import box
 from . import __version__
-from .model import Settings, InputError
+from .model import IMAGE_SUFFIXES, Settings, InputError
 from .svg import read_svg, write_svg
 from .dxf import read_dxf, write_dxf, compare, dxf_arcs
 from .geometry import split_panels, analyze, analysis_rules, polygons
@@ -45,13 +45,13 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
         "supplier_profile_confirmed":False,"mechanical_status":"not_evaluated","panels":[],
         "versions":{p:importlib.metadata.version(p) for p in ("shapely","ezdxf","vtracer","svgpathtools")}}
     suffix = source.suffix.lower()
-    if suffix in (".png",".jpg",".jpeg"):
+    if suffix in IMAGE_SUFFIXES:
         from .source_import import metadata, uniform_mapping
         dimensions = metadata(source)
         if dimensions['status'] == 'known' and import_framing is None:
             uniform_mapping([0,0,dimensions['width'],dimensions['height']],settings.width_mm,settings.panel_height_mm)
         traced = out/"traced.svg"
-        report["raster"] = vectorize(source,traced,threshold,not invert)
+        report["raster"] = vectorize(source,traced,threshold,not invert,repair=True)
         if import_framing is not None:
             from .import_framing import mapping as framing_mapping, transform as framing_transform
             framed = framing_mapping(dimensions, settings, import_framing)
@@ -82,7 +82,7 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
         if not box(0,0,settings.width_mm,settings.panel_height_mm).buffer(settings.tolerance_mm).covers(geometry):
             raise InputError("Le DXF dépasse le format de panneau déclaré.")
     else:
-        raise InputError("Formats acceptés : SVG, DXF, PNG, JPEG.")
+        raise InputError("Formats acceptés : SVG, DXF, PNG, JPEG, WebP.")
     from .source_import import record_contract
     report['source_import'] = record_contract(source, out, settings, raster_options, geometry,
         origin=import_origin, source_root=source_root, input_version=input_version, vectorization=report.get('raster'),

@@ -1,10 +1,32 @@
 # Pilote : 60 brise-vues du commerce dans l’application (22 décembre 2026)
 
-**L’import d’images refuse presque tout ce qu’un client enverrait.** Sur 60 images de vendeurs, 5 passent telles quelles et 7 une fois recadrées. Avec une préparation simple avant le tracé, 58 passent, et 49 donnent un dessin fidèle.
+**Avant correction, l’import refusait presque tout ce qu’un client enverrait** : 5 images de vendeurs sur 60 passaient telles quelles, 7 une fois recadrées. **Depuis la [correction du même jour](#correction), 57 et 60 passent.** 49 donnent un dessin fidèle ; les 11 autres sont des photos en situation, à reprendre.
 
 Le pilote compte 20 panneaux par région (USA, Europe, Asie), de 12 vendeurs, tous en métal découpé. Il teste l’import, les alertes et la couverture du catalogue. **Il ne valide ni la tenue réelle ni les règles d’Oxymax.** « Meilleures ventes » n’est pas démontré : aucun vendeur ne publie ses ventes, et l’ordre retenu est celui de leurs pages. Douze des vingt panneaux asiatiques viennent d’un seul fabricant.
 
 Aucune image n’est dans le dépôt : elles appartiennent aux vendeurs et ne doivent pas être copiées comme motifs. [pilote.json](pilote.json) garde les liens, les empreintes, les coins relevés, les réglages et les résultats.
+
+<a id="correction"></a>
+
+## Après correction de l’import
+
+| Passage dans l’application | Avant | Après |
+|---|---:|---:|
+| Image du vendeur telle quelle, seuil 128 | 5 | 57 |
+| Panneau redressé et recadré, seuil 128 | 7 | 60 |
+| Même image, seuil réglé | 15 | 60, dont 49 fidèles |
+
+- **P1.** Une image lue exactement garde le même tracé, au pixel près. Si la lecture stricte refuse, l’application retire les fragments de moins de 6 pixels, joint le métal aux contacts par un coin, puis retrace, sur une grille 2 ou 3 fois plus fine si besoin. Le lissage ne vient qu’en dernier : essayé plus tôt, il effaçait des nervures réelles de `6682f`. Il ne sert à aucune des 60 images recadrées au seuil réglé.
+- **Perte annoncée.** L’onglet Motif et la comparaison indiquent la taille des détails qui ont pu disparaître : 3 pixels, soit 8 mm en médiane sur ces images et 35 mm au pire. Le masque affiché est celui qui a été tracé.
+- **P2.** Une coupe au ras d’une découpe ne garde que le métal. Même correction pour l’intervalle entre deux panneaux.
+- **P3.** WebP fixe accepté, au bouton et au dépôt. Le JPEG se dépose aussi.
+- **Durée.** De 2 à 4 s en médiane selon le passage, 17 s au pire avec huit calculs en parallèle. La comparaison des contours, qui prenait jusqu’à une minute, reprend la méthode rapide du contrôle DXF.
+
+**Ce que la correction ne règle pas.** Accepter une image ne la rend pas juste. Sur les 11 photos en situation fausses, 9 sont bloquées pour métal séparé, mais `f5886` et `ab02c` ne reçoivent que des avertissements. Une image brute contient aussi le décor autour du panneau : il faut la cadrer. Trois restent refusées telles quelles (`68220`, `4c534`, `efc4a`). P4 et P5 restent ouverts.
+
+**Niveau de vérification.** Parcours Python réel de l’application sur les 60 images, écart au masque exact et fidélité contrôlée à l’œil. Message affiché dans une page de recette sans fenêtre, avec les réponses du vrai moteur. Pas encore revu dans l’application installée. Résultats par panneau : [apres-correction.json](apres-correction.json).
+
+Les sections suivantes décrivent l’état **avant** correction.
 
 ## Import
 
@@ -17,7 +39,7 @@ Aucune image n’est dans le dépôt : elles appartiennent aux vendeurs et ne do
 
 **Cause.** Le convertisseur renvoie un contour sans surface quand des pixels se touchent seulement par un coin ou qu’un détail fait un pixel. La lecture stricte ([raster.py](../../../src/oxypanel/raster.py)) refuse alors toute l’image. Le nettoyage des poussières vient après, donc il ne peut pas aider. Le cadrage aussi : le fond de la photo est tracé en entier avant d’être coupé.
 
-**Préparation essayée** ([rejouer.py](rejouer.py)) : agrandir les petites images, lisser légèrement, retirer les fragments de moins de 7 mm², supprimer les contacts par un coin. L’application n’a pas été modifiée.
+**Préparation essayée** ([rejouer.py](rejouer.py)) : agrandir les petites images, lisser légèrement, retirer les fragments de moins de 7 mm², supprimer les contacts par un coin. L’application n’était pas encore modifiée.
 
 **Fidélité, jugée à l’œil sur vignettes.** Les 38 images de studio sont toutes fidèles, ainsi que les 3 vues de biais sur fond uni. Sur 19 photos en situation, 8 sont fidèles, 9 fausses et 2 refusées. Feuillage, ombre ou reflet y ont la même luminosité que le métal : aucun seuil ne les sépare. Huit des neuf dessins faux portent l’alerte « métal séparé ». Le neuvième, `f5886`, ne reçoit que des avertissements : l’ombre portée y est devenue du métal.
 
@@ -25,9 +47,9 @@ Aucune image n’est dans le dépôt : elles appartiennent aux vendeurs et ne do
 
 | N° | Défaut | État |
 |---|---|---|
-| P1 | Une image réelle est presque toujours refusée, avec un message sans action possible (« Contour d’un pixel non isolé ») | Ouvert, correction essayée hors de l’application |
-| P2 | Un cadrage qui coupe exactement au ras d’une découpe arrête l’analyse sur une erreur Python (`'NoneType' object has no attribute 'hausdorff_distance'`, [raster_cleanup.py](../../../src/oxypanel/raster_cleanup.py)). Reproduit avec une image de 100 × 240 pixels | Ouvert |
-| P3 | Les fichiers WebP, 6 sur 60 ici, sont refusés | Ouvert |
+| P1 | Une image réelle est presque toujours refusée, avec un message sans action possible (« Contour d’un pixel non isolé ») | Corrigé |
+| P2 | Un cadrage qui coupe exactement au ras d’une découpe arrête l’analyse sur une erreur Python (`'NoneType' object has no attribute 'hausdorff_distance'`, [raster_cleanup.py](../../../src/oxypanel/raster_cleanup.py)). Reproduit avec une image de 100 × 240 pixels | Corrigé |
+| P3 | Les fichiers WebP, 6 sur 60 ici, sont refusés | Corrigé |
 | P4 | Une colonne claire au bord de l’image suffit à bloquer « Rigidité », sans ratio. Le message parle de flexion alors que le métal ne touche pas le poteau. En remettant trois pixels de métal, le blocage de `5118f` disparaît | Ouvert |
 | P5 | Rien ne redresse une photo de biais (9 images sur 60) et rien ne propose de seuil : 128 par défaut, à régler à la main | Manque |
 
@@ -64,8 +86,8 @@ Deux constructions manquent aussi : le motif limité au haut d’un panneau plei
 
 ## Suite proposée
 
-1. Corriger P1 et P2 : préparer le masque avant le tracé, et rendre l’image réparée visible avant l’analyse.
-2. Accepter le WebP, proposer un seuil automatique, signaler une photo en situation.
+1. ~~Corriger P1, P2 et P3.~~ Fait le 22 décembre.
+2. Proposer un seuil automatique, signaler une photo en situation, corriger P4.
 3. Dessiner des motifs originaux pour les arbres, les rosaces et les fleurs, 22 panneaux sur 60.
 4. Relancer ce pilote, puis décider d’une base plus large.
 
@@ -73,7 +95,7 @@ Deux constructions manquent aussi : le motif limité au haut d’un panneau plei
 
 Lecture lente et déclarée, `robots.txt` respecté, aucun refus contourné. Veradek a limité les lectures et n’a fourni qu’une image. Home Depot, Bunnings et Kapaga n’ont pas été lus (interdits ou injoignables). La région USA repose donc surtout sur trois vendeurs.
 
-`PYTHONPATH=src .venv/bin/python docs/verification/pilote-brise-vues-2026-12-22/rejouer.py <dossier des images>` rejoue les trois passages recadrés. Les résultats au bord de l’acceptation bougent avec l’arrondi : `f5886` plantait dans le premier banc et passe dans celui-ci, `91823` fait l’inverse au seuil 128. **Niveau de vérification** : parcours Python réel de l’application. La fenêtre de l’application n’a pas été utilisée.
+`PYTHONPATH=src .venv/bin/python docs/verification/pilote-brise-vues-2026-12-22/rejouer.py <dossier des images>` rejoue les passages avec le code présent. Le tableau « avant » demande le commit `c7ceecb`. Les résultats au bord de l’acceptation bougent avec l’arrondi : `f5886` plantait dans le premier banc et passe dans celui-ci, `91823` fait l’inverse au seuil 128. **Niveau de vérification** : parcours Python réel de l’application. La fenêtre de l’application n’a pas été utilisée.
 
 ## Les 60 panneaux
 

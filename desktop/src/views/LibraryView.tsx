@@ -238,7 +238,7 @@ export default function LibraryView({
           <ActionIcon name="import" />
           <span>
             Importer un fichier
-            <small>{native ? 'Choisir ou déposer un SVG, DXF ou PNG' : 'Dans l’application installée'}</small>
+            <small>{native ? 'Choisir ou déposer un SVG, un DXF ou une image' : 'Dans l’application installée'}</small>
           </span>
         </button>
         {onPrompt && (

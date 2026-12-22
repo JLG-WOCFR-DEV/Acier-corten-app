@@ -5,6 +5,7 @@ import pytest
 from shapely.geometry import box
 
 from oxypanel import projects, corrections
+from oxypanel.geometry import split_panels
 from oxypanel.import_framing import Framing, mapping, set_framing, transform
 from oxypanel.mechanical_case import file_digest
 from oxypanel.model import InputError, Settings
@@ -257,3 +258,30 @@ def test_placed_motif_is_clipped_at_the_plate_edge_and_invalid_placements_are_re
     for options in ({"mode": "place", "zoom": 0.01}, {"mode": "place", "margin": 0.1}, {"mode": "crop", "motif": "hole"}):
         with pytest.raises(InputError):
             Framing(**options)
+
+
+@pytest.mark.parametrize("panels", [1, 2])
+def test_crop_flush_with_a_cutout_keeps_only_metal(tmp_path, panels):
+    """The clip shares an edge with the cutout: GEOS then returns that edge beside the metal."""
+    source = tmp_path / "flush.png"
+    image = Image.new("RGB", (100, 240), "white")
+    drawing = ImageDraw.Draw(image)
+    drawing.rectangle((0, 0, 99, 19), fill="black")
+    drawing.rectangle((0, 40, 99, 199), fill="black")
+    image.save(source)
+    root = tmp_path / "project"
+    created = projects.new_project(root, source)
+    width = 900 if panels == 1 else 440
+    size = {"panel_width_mm": width, "panel_height_mm": 1800, "panels": panels, "gap_mm": 0 if panels == 1 else 20}
+    apply(root, created, "crop", size)
+    result = projects.analyze_project(root)
+    assert len(result["panels"]) == panels
+    assert result["source_import"]["contract"]["cleanup"]["after"]["area_mm2"] == pytest.approx(900 * 160 * 9)
+
+
+def test_panel_window_flush_with_a_cutout_keeps_only_metal():
+    settings = Settings(panel_width_mm=100, panel_height_mm=100, panels=2, gap_mm=10)
+    metal = box(0, 0, 210, 100).difference(box(80, 20, 130, 80)).difference(box(110, 0, 140, 10))
+    touching = metal.union(box(100, 40, 120, 60))
+    for piece in split_panels(touching, settings):
+        assert piece.geom_type in ("Polygon", "MultiPolygon") and piece.area > 0

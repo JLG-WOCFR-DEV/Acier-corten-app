@@ -15,7 +15,7 @@ from .mechanical_case import (MechanicalCase, Material, Loads, MeshSettings, Res
                               read_json, write_json, file_digest, digest, strict, number,
                               copy_atomic as copy_atomic, schema_of, require_keys, case_identity, validate_aster_postprocessing, grade_yield)
 from .mechanical import run_case, run_study, manifest
-from .model import Settings, InputError, FutureSchema
+from .model import IMAGE_SUFFIXES, Settings, InputError, FutureSchema
 
 _writers = threading.local()
 MAX_SVG_PREVIEW_BYTES = 2 * 1024 * 1024
@@ -138,7 +138,7 @@ def _validate_project(root, project):
         from .import_framing import validate
         validate(project['import_framing'])
         bound = [item for item in project.get('source_versions',[source]) if item.get('sha256') == project['import_framing']['source_sha256']]
-        if not bound or any(Path(item['path']).suffix.lower() not in ('.png','.jpg','.jpeg','.svg') for item in bound):
+        if not bound or any(Path(item['path']).suffix.lower() not in (*IMAGE_SUFFIXES,'.svg') for item in bound):
             raise InputError('Le cadrage doit rester lié à une image ou un SVG conservé.', code='schema')
     versions = project.get('source_versions')
     last_candidate = project.get('last_import_candidate')
@@ -339,8 +339,8 @@ def default_material(thickness_mm, density_kg_m3):
 def new_project(folder, source, settings=None, *, catalog_origin=None, source_provenance=None, site=None):
     root=Path(folder).resolve()
     source=Path(source).resolve()
-    if not source.is_file() or source.suffix.lower() not in ('.svg','.dxf','.png','.jpg','.jpeg'):
-        raise InputError('Source SVG, DXF, PNG ou JPEG requise')
+    if not source.is_file() or source.suffix.lower() not in ('.svg','.dxf',*IMAGE_SUFFIXES):
+        raise InputError('Source SVG, DXF, PNG, JPEG ou WebP requise')
     config=strict(Settings,settings or {})
     if site is not None:
         from .site_conditions import check_embedment, validate as validate_site
@@ -715,7 +715,7 @@ def _snapshot(root, review_unavailable=False):
     original=project.get('source_versions',[project['source']])[0]
     original_path=local_file(root,original['path'])
     origin_metadata=project.get('import_origin',{}).get('metadata',{})
-    if original_path.suffix.lower() in ('.png','.jpg','.jpeg') and origin_metadata.get('status','known')=='known':
+    if original_path.suffix.lower() in IMAGE_SUFFIXES and origin_metadata.get('status','known')=='known':
         from .raster import normalized_image
         with normalized_image(original_path) as picture:
             picture.thumbnail((800,800))

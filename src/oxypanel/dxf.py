@@ -218,15 +218,22 @@ def _paired_deviation(original, reread):
     return float(shapely.hausdorff_distance(before, after[pairs]).max())
 
 
+def boundary_deviation(original, reread, limit):
+    """Distance between two boundaries: an upper bound when it is within `limit`, else the slow exact distance."""
+    deviation = _paired_deviation(original, reread)
+    if deviation is None or deviation > limit:
+        deviation = original.boundary.hausdorff_distance(reread.boundary)
+    return deviation
+
+
 def compare(original, reread, tolerance_mm):
     # A true arc can cross a nearby contour on reread: such a file is not faithful and GEOS cannot
     # overlay it, so the area gap is measured on the repaired shape and the comparison fails.
     valid = reread.is_valid
     difference = original.symmetric_difference(reread if valid else make_valid(reread)).area
     # Published as an upper bound of the distance between the boundaries when it passes; the exact distance decides.
-    hausdorff = _paired_deviation(original, reread) if valid else None
-    if hausdorff is None or hausdorff > tolerance_mm:
-        hausdorff = original.boundary.hausdorff_distance(reread.boundary)
+    hausdorff = (boundary_deviation(original, reread, tolerance_mm) if valid
+                 else original.boundary.hausdorff_distance(reread.boundary))
     def topology(g):
         return (len(polygons(g)),sum(len(p.interiors) for p in polygons(g)))
     # DXF export is polygonal, so differences should be at serialization precision.

@@ -170,7 +170,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
         multiple: false,
         filters: mask
           ? [{ name: 'Masque PNG', extensions: ['png'] }]
-          : [{ name: 'Motif', extensions: ['svg', 'dxf', 'png', 'jpg', 'jpeg'] }],
+          : [{ name: 'Motif', extensions: ['svg', 'dxf', 'png', 'jpg', 'jpeg', 'webp'] }],
       }));
     if (typeof source !== 'string') return false;
     let parent: string;

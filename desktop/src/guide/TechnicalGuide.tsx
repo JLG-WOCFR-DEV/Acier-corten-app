@@ -147,11 +147,12 @@ export default function TechnicalGuide({ onClose }: { onClose: () => void }) {
                 </dd>
               </div>
               <div>
-                <dt>PNG et JPEG</dt>
+                <dt>PNG, JPEG et WebP</dt>
                 <dd>
                   Le cadrage donne l’échelle en mm/pixel. Le seuil et la polarité transforment l’image en masque de
                   métal et de vide, puis la vectorisation produit des contours. L’aperçu met en regard la source, le
-                  masque et le tracé.
+                  masque et le tracé. Si le tracé échoue, l’application nettoie le masque et indique la taille des
+                  détails qui ont pu être perdus.
                 </dd>
               </div>
             </dl>

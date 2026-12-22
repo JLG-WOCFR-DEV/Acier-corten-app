@@ -20,6 +20,15 @@ from .model import InputError
 
 VTRACER_VERSION = "0.6.15"
 
+# Tried in this order, only after the strict reader refused the exact mask. A finer grid (`scale`) comes
+# before smoothing, which erases thin metal. Sizes are in image pixels, except `smoothing_px` (traced grid).
+# `detail_px`: strokes and dots at least this wide survive; narrower ones may vanish or fill up.
+MASK_REPAIRS = tuple(
+    {"version": 1, "scale": scale, "smoothing_px": smoothing, "fragment_px": 6, "detail_px": 3}
+    for scale, smoothing in ((1, 0), (2, 0), (3, 0), (2, 3), (1, 3))
+)
+MAX_REPAIR_PIXELS = 9_000_000
+
 
 @dataclass(frozen=True)
 class RasterLimits:
@@ -84,8 +93,8 @@ def _check_header(raw, limits):
             f"Image trop grande : au plus {limits.max_pixels} pixels et {limits.max_dimension} pixels par côté.",
             code="raster_limit",
         )
-    if raw.format not in ("PNG", "JPEG") or getattr(raw, "n_frames", 1) != 1:
-        raise InputError("Image PNG ou JPEG fixe requise.", code="raster_invalid")
+    if raw.format not in ("PNG", "JPEG", "WEBP") or getattr(raw, "n_frames", 1) != 1:
+        raise InputError("Image PNG, JPEG ou WebP fixe requise.", code="raster_invalid")
 
 
 def image_metadata(source, limits=DEFAULT_LIMITS):
@@ -108,7 +117,7 @@ def image_metadata(source, limits=DEFAULT_LIMITS):
     except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError) as error:
         if isinstance(error, InputError):
             raise
-        raise InputError("Image illisible : réenregistrez-la en PNG ou JPEG.", code="raster_invalid") from error
+        raise InputError("Image illisible : réenregistrez-la en PNG.", code="raster_invalid") from error
 
 
 def normalized_image(source, limits=DEFAULT_LIMITS):
@@ -158,15 +167,17 @@ def _sized(path, limits):
         raise InputError("Sortie de conversion absente ou trop volumineuse.", code="vectorization_output")
 
 
-def _normalize_svg(raw, target, width, height, limits, mask=None):
+def _normalize_svg(raw, target, width, height, limits, mask=None, scale=1):
+    """`raw` and `mask` are on a grid `scale` times finer than the `width` × `height` image."""
     from defusedxml import ElementTree as ET
+    from .dxf import boundary_deviation
     from .geometry import polygons
     from .svg import read_svg, svg_viewport, write_svg
 
     _sized(raw, limits)
     try:
         root = ET.parse(raw).getroot()
-        if svg_viewport(root) != [0, 0, width, height]:
+        if svg_viewport(root) != [0, 0, width * scale, height * scale]:
             raise InputError("Dimensions de sortie incompatibles.")
         # VTracer emits M0,0 Z for isolated black pixels. Recover only this exact
         # case, from the frozen binary mask, without relaxing the public SVG reader.
@@ -178,7 +189,7 @@ def _normalize_svg(raw, target, width, height, limits, mask=None):
                 continue
             import re
             position = re.fullmatch(r'translate\((\d+),(\d+)\)', element.get('transform', ''))
-            if mask is None or position is None:
+            if mask is None or position is None or scale != 1:
                 raise InputError('Contour d’un pixel non vérifiable.')
             x, y = map(int, position.groups())
             if pixels is None:
@@ -209,9 +220,7 @@ def _normalize_svg(raw, target, width, height, limits, mask=None):
             return len(polygons(g)), sum(len(p.interiors) for p in polygons(g))
 
         difference = geometry.symmetric_difference(reread).area
-        deviation = (
-            0 if geometry.is_empty and reread.is_empty else geometry.boundary.hausdorff_distance(reread.boundary)
-        )
+        deviation = 0 if geometry.is_empty and reread.is_empty else boundary_deviation(geometry, reread, 1e-7)
         if (
             not math.isfinite(deviation)
             or deviation > 1e-7
@@ -243,11 +252,70 @@ def _normalize_svg(raw, target, width, height, limits, mask=None):
         raise InputError("Dessin converti illisible.", code="vectorization_output") from error
 
 
+def repair_mask(metal, smoothing_px, fragment_px):
+    """Copy of a metal mask without the pixel patterns the tracer turns into degenerate contours."""
+    import numpy as np
+    from scipy import ndimage
+
+    metal = ndimage.median_filter(metal, smoothing_px) if smoothing_px else metal.copy()
+    for value in (True, False):
+        # Metal pixels touching by a corner belong together; void ones do not.
+        labels, _ = ndimage.label(metal == value, np.ones((3, 3)) if value else None)
+        small = np.bincount(labels.ravel()) < fragment_px
+        small[0] = False
+        metal[small[labels]] = not value
+    # Corner contacts have no width to cut: join the metal. Each pass only adds metal, so this ends.
+    while True:
+        a, b, c, d = metal[:-1, :-1], metal[:-1, 1:], metal[1:, :-1], metal[1:, 1:]
+        y, x = np.nonzero((a & d & ~b & ~c) | (b & c & ~a & ~d))
+        if not len(y):
+            return metal
+        metal[y, x] = metal[y, x + 1] = metal[y + 1, x] = metal[y + 1, x + 1] = True
+
+
+def _trace(paths, width, height, limits, scale=1):
+    _sized(paths["mask"], limits)
+    positional_vtracer(paths["mask"], paths["raw_svg"])
+    return _normalize_svg(paths["raw_svg"], paths["svg"], width, height, limits, paths["mask"], scale)
+
+
+def _trace_repaired(paths, gray, threshold, limits, refusal):
+    """Trace the lightest repaired mask the strict reader accepts; raise the first refusal otherwise."""
+    import numpy as np
+
+    width, height = gray.size
+    for step in MASK_REPAIRS:
+        scale = step["scale"]
+        if scale > 1 and width * height * scale**2 > min(MAX_REPAIR_PIXELS, limits.max_pixels):
+            continue
+        finer = gray.resize((width * scale, height * scale), Image.Resampling.BICUBIC) if scale > 1 else gray
+        exact = np.asarray(finer) < threshold
+        metal = repair_mask(exact, step["smoothing_px"], step["fragment_px"] * scale**2)
+        if not metal.any():
+            break
+        for path in paths.values():
+            path.unlink(missing_ok=True)
+        Image.fromarray(np.where(metal, 0, 255).astype(np.uint8)).convert("1").save(paths["mask"])
+        try:
+            normalization = _trace(paths, width, height, limits, scale)
+        except InputError as error:
+            if error.code != "vectorization_output":
+                raise
+            continue
+        return normalization, {
+            **step,
+            # On the traced grid, against the same grid before the clean-up.
+            "metal_added_px": int((metal & ~exact).sum()),
+            "metal_removed_px": int((exact & ~metal).sum()),
+        }
+    raise refusal
+
+
 def _outputs(target):
     return {"svg": target, "raw_svg": target.with_suffix(".raw.svg"), "mask": target.with_suffix(".binary.png")}
 
 
-def _vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEFAULT_LIMITS):
+def _vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEFAULT_LIMITS, repair=False):
     """Private child entry; target is always inside the parent's staging directory."""
     source, target = Path(source), Path(target)
     _parameters(threshold, black_is_metal)
@@ -261,9 +329,13 @@ def _vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEF
         binary = gray.point(lambda value: 0 if value < threshold else 255, mode="1")
         binary.save(paths["mask"])
         width, height = binary.size
-    _sized(paths["mask"], limits)
-    positional_vtracer(paths["mask"], paths["raw_svg"])
-    normalization = _normalize_svg(paths["raw_svg"], target, width, height, limits, paths['mask'])
+    repaired = {}
+    try:
+        normalization = _trace(paths, width, height, limits)
+    except InputError as error:
+        if not repair or error.code != "vectorization_output":
+            raise
+        normalization, repaired["mask_repair"] = _trace_repaired(paths, gray, threshold, limits, error)
     if file_digest(source) != original_sha:
         raise InputError("Source modifiée pendant la conversion.", code="raster_invalid")
     return {
@@ -280,6 +352,7 @@ def _vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEF
         "height_px": height,
         "orientation": info["orientation"],
         "normalization": normalization,
+        **repaired,
         "artifacts": {
             name: {"path": path.name, "sha256": file_digest(path), "bytes": path.stat().st_size}
             for name, path in paths.items()
@@ -314,7 +387,14 @@ def _spawn_interrupt_guard():
         signal.signal(signal.SIGINT, signal.default_int_handler)
 
 
-def _decode_result(stdout, child, paths, source_sha, info, threshold, black_is_metal, limits):
+def _repair_consistent(proof, pixels):
+    counts = [proof.get("metal_added_px"), proof.get("metal_removed_px")]
+    return {k: v for k, v in proof.items() if k not in ("metal_added_px", "metal_removed_px")} in MASK_REPAIRS and all(
+        type(count) is int and 0 <= count <= pixels * proof["scale"] ** 2 for count in counts
+    )
+
+
+def _decode_result(stdout, child, paths, source_sha, info, threshold, black_is_metal, limits, repair=False):
     try:
         event = json.loads(stdout)
         if child.returncode != 0 or event.get("event") != "result":
@@ -351,6 +431,10 @@ def _decode_result(stdout, child, paths, source_sha, info, threshold, black_is_m
                  or not 1 <= proof['isolated_pixels_recovered'] <= proof['components']))
         ):
             raise ValueError("invalid normalization proof")
+        if "mask_repair" in result and not (
+            repair and _repair_consistent(result["mask_repair"], info["width"] * info["height"])
+        ):
+            raise ValueError("invalid mask repair")
         if (
             result["schema_version"] != 1
             or result["kind"] != "RasterVectorization"
@@ -388,7 +472,8 @@ def _decode_result(stdout, child, paths, source_sha, info, threshold, black_is_m
         ) from error
 
 
-def vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEFAULT_LIMITS):
+def vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEFAULT_LIMITS, repair=False):
+    """With `repair`, a refused mask is cleaned as little as needed and `mask_repair` says how much changed."""
     _parameters(threshold, black_is_metal)
     source, target = Path(source).resolve(), Path(target).absolute()
     info = image_metadata(source, limits)
@@ -415,6 +500,7 @@ def vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEFA
                             str(threshold),
                             "black" if black_is_metal else "white",
                             json.dumps(asdict(limits)),
+                            "repair" if repair else "exact",
                         ],
                         stdout=stdout,
                         stderr=stderr,
@@ -448,7 +534,9 @@ def vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEFA
                 raw = stdout.read(limits.max_protocol_bytes + 1)
                 if len(raw) > limits.max_protocol_bytes:
                     raise InputError("Réponse trop volumineuse.", code="vectorization_protocol")
-                result = _decode_result(raw, child, staged, source_sha, info, threshold, black_is_metal, limits)
+                result = _decode_result(
+                    raw, child, staged, source_sha, info, threshold, black_is_metal, limits, repair
+                )
                 if file_digest(source) != source_sha:
                     raise InputError("Source modifiée pendant la conversion.", code="raster_invalid")
                 for name, path in outputs.items():
@@ -469,7 +557,7 @@ def vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEFA
 
 def main():
     try:
-        if len(sys.argv) != 6 or sys.argv[4] not in ("black", "white"):
+        if len(sys.argv) != 7 or sys.argv[4] not in ("black", "white") or sys.argv[6] not in ("exact", "repair"):
             raise InputError("Requête de conversion invalide.", code="schema")
         result = _vectorize(
             Path(sys.argv[1]),
@@ -477,6 +565,7 @@ def main():
             int(sys.argv[3]),
             sys.argv[4] == "black",
             limits=RasterLimits(**json.loads(sys.argv[5])),
+            repair=sys.argv[6] == "repair",
         )
         print(json.dumps({"event": "result", "data": result}, allow_nan=False))
         return 0

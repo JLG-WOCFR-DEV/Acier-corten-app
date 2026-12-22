@@ -1,13 +1,15 @@
 """Rejoue le pilote sur des images gardées hors du dépôt : même parcours d'import et d'analyse que l'application.
 
 PYTHONPATH=src python rejouer.py <dossier des images nommées par SHA-256> [id,id…] [--bord]
-Trois passages : image recadrée au seuil 128, au seuil réglé, puis préparée (agrandie, lissée, sans pixel isolé).
+Passages : image du vendeur telle quelle, recadrée au seuil 128, au seuil réglé, puis préparée hors de l’application
+(agrandie, lissée, sans pixel isolé). Depuis la correction de l’import, l’application nettoie elle-même le masque refusé.
 --bord : remet du métal sur trois pixels au bord, pour isoler les faux blocages dus au recadrage.
 """
 
 import collections
 import json
 import math
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -71,8 +73,11 @@ def prepare(picture, mm_per_pixel, threshold, invert, border):
 
 
 def analyse(picture, panel, folder, threshold, invert, dust=0):
-    source = Path(folder) / "image.png"
-    picture.save(source)
+    if isinstance(picture, Path):
+        source = picture
+    else:
+        source = Path(folder) / "image.png"
+        picture.save(source)
     settings = Settings(panel_width_mm=panel["largeur_mm"], panel_height_mm=panel["hauteur_mm"])
     framing = {"schema_version": 1, "source_sha256": "0" * 64, "options": {"mode": "crop"}}
     raster = {"threshold": threshold, "invert": invert, "dust_area_mm2": dust}
@@ -85,6 +90,8 @@ def analyse(picture, panel, folder, threshold, invert, dust=0):
     flat = report["panels"][0]["metrics"]["flatness"]
     # None : une colonne sans métal au bord, donc aucun chemin d’effort jusqu’au poteau.
     ratio = flat["supports"][flat["governing_support"]]["yield_ratio"]
+    repair = report["raster"].get("mask_repair")
+    codes["grille_nettoyage"] = repair["scale"] if repair else 0
     return report["verdict"]["status"], {"ratio_vent": ratio and round(ratio, 2), **codes}
 
 
@@ -99,13 +106,21 @@ def main():
         threshold = panel["reglage"].get("seuil") or otsu(np.array(flat.convert("L")))
         invert = panel["reglage"].get("inv", False)
         clean = prepare(flat, panel["mm_par_pixel"], threshold, invert, "--bord" in sys.argv)
+        # L’application seuille l’image inversée : le seuil réglé sur l’image d’origine devient 256 - seuil.
+        level_read = 256 - threshold if invert else threshold
+        vendor = folder / panel["image_sha256"]
         for name, picture, level, flipped, dust in (
+            ("telle quelle", vendor, 128, False, 0),
             ("seuil 128", flat, 128, False, 0),
-            (f"seuil {threshold}", flat, threshold, invert, 0),
+            (f"seuil {threshold}", flat, level_read, invert, 0),
             ("préparée", clean, 128, False, 0),
             ("préparée, poussières 100 mm²", clean, 128, False, 100),
         ):
             with tempfile.TemporaryDirectory() as temporary:
+                if picture is vendor:
+                    with Image.open(vendor) as image:
+                        picture = Path(temporary) / f"vendeur.{image.format.lower().replace('jpeg', 'jpg')}"
+                    shutil.copyfile(vendor, picture)
                 print(panel["id"], name, analyse(picture, panel, temporary, level, flipped, dust), sep=" · ", flush=True)
 
 

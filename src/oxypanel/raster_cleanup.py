@@ -91,9 +91,9 @@ def clean(geometry, options, settings):
             result = changed
         stages.append({"operation": operation, "before": metrics(previous), "after": metrics(result),
                        "boundary_deviation_mm": (previous.boundary.hausdorff_distance(result.boundary)
-                                                 if not previous.is_empty else 0),
+                                                 if result is not previous else 0),
                        "difference_area_mm2": previous.symmetric_difference(result).area})
-    total_deviation = reference.boundary.hausdorff_distance(result.boundary) if not reference.is_empty else 0
+    total_deviation = reference.boundary.hausdorff_distance(result.boundary) if result is not reference else 0
     if total_deviation > settings.tolerance_mm + 1e-8:
         raise InputError("Le nettoyage dépasse la tolérance du dessin. Réduisez le réglage.",
                          code="raster_cleanup_deviation")

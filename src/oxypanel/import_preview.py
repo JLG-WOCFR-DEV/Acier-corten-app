@@ -38,9 +38,9 @@ def _bytes(folder, record):
     return data
 
 
-def _image_svg(data, info, matrix, settings, panel):
+def _image_svg(data, info, matrix, settings, panel, scale=1):
     with Image.open(io.BytesIO(data)) as image:
-        if image.size != (info['width'], info['height']):
+        if image.size != (info['width'] * scale, info['height'] * scale):
             raise InputError('Dimensions de comparaison incompatibles.', code='import_preview_conflict')
         image.thumbnail((512, 512))
         image = image.convert('RGB')
@@ -99,7 +99,8 @@ def preview(root, updated, source_sha256, revision, settings, raster, panel):
             matrix = contract['physical_mapping']['matrix']
             source_svg = _image_svg(_bytes(folder, contract['normalized']), info, matrix, settings, panel)
             mask = contract['preprocessing'][2]['artifacts']['mask']
-            mask_svg = _image_svg(_bytes(folder, mask), info, matrix, settings, panel)
+            repair = contract['preprocessing'][2].get('mask_repair', {})
+            mask_svg = _image_svg(_bytes(folder, mask), info, matrix, settings, panel, repair.get('scale', 1))
         # Render outlines from the already checked geometry, not a second conversion.
         tree = ET.fromstring(contours)
         for element in tree.iter():
@@ -116,6 +117,8 @@ def preview(root, updated, source_sha256, revision, settings, raster, panel):
                   'layers': {'source_svg': source_svg, 'mask_svg': mask_svg, 'contours_svg': outlines},
                   'limits': {'response_bytes': MAX_RESPONSE_BYTES, 'layer_chars': MAX_LAYER_CHARS},
                   'cleanup': report.get('raster_cleanup')}
+        if 'mask_repair' in report.get('raster', {}):
+            result.update(mask_repair=report['raster']['mask_repair'], mm_per_pixel=report['raster']['mm_per_pixel'])
         if 'svg_read' in report:
             result['svg_read'] = report['svg_read']
         if (any(len(v) > MAX_LAYER_CHARS for v in result['layers'].values() if v is not None)

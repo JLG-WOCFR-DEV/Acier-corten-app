@@ -189,7 +189,7 @@ const guidance: Record<string, Guidance> = {
   raster_invalid: {
     title: 'Image illisible',
     consequence: 'Aucun nouveau dessin accepté.',
-    next: 'Réenregistrez l’image en PNG ou JPEG fixe, puis importez-la.',
+    next: 'Réenregistrez l’image en PNG fixe, puis importez-la.',
   },
   raster_limit: {
     title: 'Image trop grande',
@@ -209,7 +209,7 @@ const guidance: Record<string, Guidance> = {
   vectorization_output: {
     title: 'Dessin converti refusé',
     consequence: 'Aucun nouveau dessin accepté.',
-    next: 'Simplifiez l’image, ou importez un SVG aux contours fermés.',
+    next: 'Prenez une image plus nette ou plus contrastée, sans feuillage ni ombre derrière le panneau, ou importez un SVG aux contours fermés.',
   },
   vectorization_protocol: {
     title: 'Conversion non vérifiée',

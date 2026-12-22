@@ -10,6 +10,7 @@ import { CONFIGURATION_GROUPS } from '../configurationForm';
 import { cuttingFindingTitle, cuttingEvidence } from '../cuttingFindings';
 import { findingMessage, findingSummary } from '../journeyMessages';
 import { ActionIcon } from '../ActionIcon';
+import { analysedMaskRepairNotice } from '../maskRepair';
 import { number } from '../workbench/display';
 import Field from '../workbench/Field';
 import PanelFormatSelect from '../workbench/PanelFormatSelect';
@@ -118,6 +119,7 @@ export function GeometryParameters({
   importBlocked,
   onReviewLocate,
 }: GeometryParametersProps) {
+  const repairNotice = analysedMaskRepairNotice(data.source_import);
   return (
     <>
       {stage === 'cutting' && (
@@ -227,7 +229,7 @@ export function GeometryParameters({
           </section>
           {(data.input_metadata
             ? data.input_metadata.format === 'raster'
-            : /\.(png|jpe?g)$/i.test(data.project.source.original_name)) && (
+            : /\.(png|jpe?g|webp)$/i.test(data.project.source.original_name)) && (
             <>
               {' '}
               <div className="divider" />
@@ -249,6 +251,11 @@ export function GeometryParameters({
                 />
                 Inverser métal et vide
               </label>
+              {repairNotice && (
+                <p className="helper" role="note">
+                  {repairNotice}
+                </p>
+              )}
               <details>
                 <summary>Nettoyer le motif</summary>
                 <p className="helper">0 désactive le réglage. Les petits trous sont conservés.</p>
