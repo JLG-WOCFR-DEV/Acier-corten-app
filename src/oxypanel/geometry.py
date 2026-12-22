@@ -20,8 +20,24 @@ from .model import InputError
 def polygons(geometry):
     if isinstance(geometry, Polygon):
         return [] if geometry.is_empty else [geometry]
-    if isinstance(geometry, (MultiPolygon, GeometryCollection)):
-        return [p for g in geometry.geoms for p in polygons(g)]
+    if isinstance(geometry, MultiPolygon):
+        if geometry.is_empty:
+            return []
+        parts = shapely.get_parts(geometry)
+        return parts[~shapely.is_empty(parts)].tolist()
+    if isinstance(geometry, GeometryCollection):
+        if geometry.is_empty:
+            return []
+        parts = shapely.get_parts(geometry)
+        out = []
+        for p in parts:
+            t = p.geom_type
+            if t == "Polygon":
+                if not p.is_empty:
+                    out.append(p)
+            elif t in ("MultiPolygon", "GeometryCollection"):
+                out.extend(polygons(p))
+        return out
     return []
 
 
@@ -102,8 +118,20 @@ class Openings:
 
     def __init__(self, geometry):
         self.geometry = geometry
+        shapely.prepare(geometry)
         self._lock = threading.Lock()
         self._results = {}
+        self._hole_trees = None
+
+    def hole_indexes(self, parts):
+        """Per-part (holes, STRtree(holes)) computed once and reused by _thin_metal and _long_bridges."""
+        if self._hole_trees is None:
+            indexed = []
+            for part in parts:
+                holes = [Polygon(r) for r in part.interiors]
+                indexed.append((holes, STRtree(holes) if holes else None))
+            self._hole_trees = indexed
+        return self._hole_trees
 
     def _once(self, key, compute):
         with self._lock:
@@ -414,7 +442,7 @@ def _disjoint_union(shapes, disjoint=False):
     return MultiPolygon(shapes) if disjoint else unary_union(shapes)
 
 
-def _metal_residue(parts, opened, valid=False):
+def _metal_residue(parts, opened, valid=False, *, openings=None):
     """Métal absent de l'ouverture morphologique (ses polygones `opened`), calculé contour par contour.
 
     Équivaut à geometry.difference(ouverture) sans superposer deux
@@ -428,10 +456,11 @@ def _metal_residue(parts, opened, valid=False):
         if o not in seen:
             seen.add(o)
             owned[p].append(opened[o])
+    hole_indexes = openings.hole_indexes(parts) if openings is not None else [([Polygon(r) for r in part.interiors], None) for part in parts]
     pieces = []
-    for part, mine in zip(parts, owned):
-        holes = [Polygon(r) for r in part.interiors]
-        tree = STRtree(holes)
+    for part, mine, (holes, tree) in zip(parts, owned, hole_indexes):
+        if holes and tree is None:
+            tree = STRtree(holes)
 
         def minus_holes(region, enclosed=False):
             near = tree.query(region, predicate="intersects") if holes else []
@@ -472,10 +501,14 @@ def _thin_zones(pieces, radius, admit=None, keep_short=False):
     avant le nettoyage, coûteux sur un grand réseau de ponts.
     """
     eps = radius / 20
+    min_area = eps * eps
+    candidates = [c for piece in pieces for c in polygons(piece)]
+    if not candidates:
+        return [], eps
+    arr = np.asarray(candidates, dtype=object)
+    kept = arr[shapely.area(arr) >= min_area].tolist()
     zones = []
-    for component in (c for piece in pieces for c in polygons(piece)):
-        if component.area < eps * eps:
-            continue
+    for component in kept:
         if admit and not admit(component, eps):
             continue
         # Retire les éclats dus à l'approximation polygonale des arcs.
@@ -599,14 +632,59 @@ def _blunt_convex_all(holes, minimum_angle_deg=60):
     return convex & ~sharp
 
 
+_CUTOUT_CACHE_SIZE = 512
+_cutout_cache = OrderedDict()
+_cutout_cache_lock = threading.Lock()
+
+
+def _cutout_cache_key(hole, rule):
+    return (
+        shapely.to_wkb(hole, byte_order=1, include_srid=False),
+        rule["threshold_mm"],
+        rule["source"],
+        rule["status"],
+        rule.get("rule_reference"),
+        rule.get("rule_date"),
+    )
+
+
 def _all_cutout_findings(holes, rule):
     """_cutout_findings de chaque ouverture, dans l'ordre. Les érosions sont calculées ensemble ;
-    une ouverture convexe émoussée qui garde un seul lobe n'a pas de constat."""
+    une ouverture convexe émoussée qui garde un seul lobe n'a pas de constat.
+
+    C3 : chaque ouverture strictement identique (même WKB et mêmes paramètres de règle)
+    réutilise ses constats exacts depuis le cache borné, sans changer l'ordre ni les valeurs."""
     if not holes:
         return []
-    cores = _buffers(holes, -rule["threshold_mm"] / 2)
-    plain = ~shapely.is_empty(cores) & (shapely.get_num_geometries(cores) == 1) & _blunt_convex_all(holes)
-    return [row for hole, core, skip in zip(holes, cores, plain) if not skip for row in _cutout_findings(hole, rule, core)]
+    keys = [_cutout_cache_key(hole, rule) for hole in holes]
+    cached_by_idx = {}
+    missed_indices = []
+    with _cutout_cache_lock:
+        for idx, key in enumerate(keys):
+            hit = _cutout_cache.get(key)
+            if hit is not None:
+                _cutout_cache.move_to_end(key)
+                cached_by_idx[idx] = copy.deepcopy(hit)
+            else:
+                missed_indices.append(idx)
+
+    if missed_indices:
+        missed_holes = [holes[idx] for idx in missed_indices]
+        cores = _buffers(missed_holes, -rule["threshold_mm"] / 2)
+        plain = ~shapely.is_empty(cores) & (shapely.get_num_geometries(cores) == 1) & _blunt_convex_all(missed_holes)
+        computed = {}
+        for idx, hole, core, skip in zip(missed_indices, missed_holes, cores, plain):
+            rows = [] if skip else _cutout_findings(hole, rule, core)
+            computed[idx] = rows
+            cached_by_idx[idx] = rows
+        with _cutout_cache_lock:
+            for idx, rows in computed.items():
+                key = keys[idx]
+                _cutout_cache[key] = copy.deepcopy(rows)
+                while len(_cutout_cache) > _CUTOUT_CACHE_SIZE:
+                    _cutout_cache.popitem(last=False)
+
+    return [row for idx in range(len(holes)) for row in cached_by_idx[idx]]
 
 
 def _cutout_findings(hole, rule, core=None):
@@ -709,7 +787,9 @@ def _thin_metal(parts, openings, rule, valid=False):
     radius = rule["threshold_mm"] / 2
     lobes = openings.opened(radius)
     tree_lobes = STRtree(lobes) if len(lobes) > 1 else None
-    zones, eps = _thin_zones(_metal_residue(parts, lobes, valid), radius, single_contour, keep_short=tree_lobes is not None)
+    zones, eps = _thin_zones(
+        _metal_residue(parts, lobes, valid, openings=openings), radius, single_contour, keep_short=tree_lobes is not None
+    )
     edge_indexes = {}
     out = []
     for zone, length in zones:
@@ -815,7 +895,9 @@ def _long_bridges(parts, openings, bridge, rule, valid=False):
         return False
 
     radius = rule["threshold_mm"] / 2
-    zones, _ = _thin_zones(_metal_residue(parts, openings.opened(radius), valid), radius, two_contours)
+    zones, _ = _thin_zones(
+        _metal_residue(parts, openings.opened(radius), valid, openings=openings), radius, two_contours
+    )
     out = []
     for zone, length in zones:
         width = zone.area / length if length else 0
@@ -860,6 +942,8 @@ def reset_analysis_cache():
         _cache_hits = 0
         _cache_misses = 0
         _cache_seen_keys.clear()
+    with _cutout_cache_lock:
+        _cutout_cache.clear()
 
 
 def fingerprint(geometry, settings, rules, material=None, *, scope=None):

@@ -16,6 +16,7 @@ from shapely import wkt
 from shapely.geometry import Point
 
 from . import reinforcement_search as rs
+from .geometry import metal_signature
 from .mechanical_case import strict
 from .model import InputError, Settings
 
@@ -80,6 +81,8 @@ def repair(geometry, settings, analyze, code, *, position_mm=None, preserved=Non
     score = rs.badness(analysis)
     candidates = rs.repair_candidates(geometry, {**analysis, "findings": [target]}, settings, limit=limit)
     records, best = [], None
+    before_counts = rs._void_counts(geometry, settings)
+    analyzed_by_sig = {}
     for n, step in enumerate(candidates, 1):
         entry = {"description": rs.describe(step), "step": step, "reason": None, "findings_after": None}
         records.append(entry)
@@ -90,11 +93,22 @@ def repair(geometry, settings, analyze, code, *, position_mm=None, preserved=Non
             continue
         added = changed.difference(geometry).area
         entry["added_area_mm2"] = round(added, 3)
-        reason = rs.check_change(geometry, changed, settings, preserved, allowed_fills=int(step["kind"] == "fill"))
+        reason = rs.check_change(
+            geometry,
+            changed,
+            settings,
+            preserved,
+            allowed_fills=int(step["kind"] == "fill"),
+            _before_counts=before_counts,
+        )
         if reason:
             entry["reason"] = reason
             continue
-        after = analyze(changed)
+        sig = metal_signature(changed)
+        after = analyzed_by_sig.get(sig)
+        if after is None:
+            after = analyze(changed)
+            analyzed_by_sig[sig] = after
         entry["findings_after"] = rs.finding_codes(after)
         counts = Counter(entry["findings_after"])
         new = sorted(c for c in counts if counts[c] > before[c])

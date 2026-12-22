@@ -24,7 +24,10 @@ raster. Les sections de la poutre sont mesurées sur les contours eux-mêmes :
 un pont plus fin que le pas du raster compte pour sa largeur exacte.
 """
 
+from collections import OrderedDict
+import hashlib
 import math
+import threading
 
 import numpy as np
 import shapely
@@ -76,11 +79,46 @@ def _grid(width, height, window):
     return width / nx, height / ny, nx, ny
 
 
-def metal_mask(geometry, dx, dy, nx, ny):
-    """Centre de chaque cellule dans le métal ; lignes = y croissant."""
+_GRID_CACHE_SIZE = 8
+_grid_coords_cache = OrderedDict()
+_mask_cache = OrderedDict()
+_mask_cache_lock = threading.Lock()
+
+
+def _grid_coords(dx, dy, nx, ny):
+    key = (dx, dy, nx, ny)
+    with _mask_cache_lock:
+        hit = _grid_coords_cache.get(key)
+        if hit is not None:
+            _grid_coords_cache.move_to_end(key)
+            return hit
     gx, gy = np.meshgrid((np.arange(nx) + 0.5) * dx, (np.arange(ny) + 0.5) * dy)
+    with _mask_cache_lock:
+        _grid_coords_cache[key] = (gx, gy)
+        while len(_grid_coords_cache) > _GRID_CACHE_SIZE:
+            _grid_coords_cache.popitem(last=False)
+    return gx, gy
+
+
+def metal_mask(geometry, dx, dy, nx, ny):
+    """Centre de chaque cellule dans le métal ; lignes = y croissant.
+
+    C3 : réutilise la grille de coordonnées et le masque binaire si la géométrie (WKB)
+    et le maillage sont strictement identiques."""
+    key = (hashlib.sha256(shapely.to_wkb(geometry, byte_order=1, include_srid=False)).digest(), dx, dy, nx, ny)
+    with _mask_cache_lock:
+        cached = _mask_cache.get(key)
+        if cached is not None:
+            _mask_cache.move_to_end(key)
+            return cached.copy()
+    gx, gy = _grid_coords(dx, dy, nx, ny)
     shapely.prepare(geometry)
-    return shapely.contains_xy(geometry, gx, gy)
+    mask = shapely.contains_xy(geometry, gx, gy)
+    with _mask_cache_lock:
+        _mask_cache[key] = mask.copy()
+        while len(_mask_cache) > _GRID_CACHE_SIZE:
+            _mask_cache.popitem(last=False)
+    return mask
 
 
 def cut_lengths(geometry, dx, dy, nx, ny):

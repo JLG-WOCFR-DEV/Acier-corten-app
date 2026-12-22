@@ -29,7 +29,7 @@ from shapely import wkt
 from shapely.geometry import LineString, Point, box
 
 from .conformance import _clean
-from .geometry import polygons
+from .geometry import metal_signature, polygons
 from .mechanical_case import file_digest, number, read_json, strict, write_json
 from .model import InputError, Settings
 
@@ -187,7 +187,14 @@ def _min_void_area(settings):
     return max(settings.ligament_alert_mm**2, 25.0)
 
 
-def check_change(original, changed, settings, preserved=None, *, allowed_fills=0):
+def _void_counts(geometry, settings):
+    smallest = _min_void_area(settings)
+    voids = _voids(geometry, settings)
+    small_count = sum(1 for v in voids if v.area < smallest or v.buffer(-settings.hole_alert_mm / 2).is_empty)
+    return small_count, len(voids) - small_count
+
+
+def check_change(original, changed, settings, preserved=None, *, allowed_fills=0, _before_counts=None):
     """Return a refusal reason, or None when the reinforcement is acceptable."""
     if changed.is_empty or not changed.is_valid:
         return "Géométrie renforcée invalide."
@@ -198,15 +205,10 @@ def check_change(original, changed, settings, preserved=None, *, allowed_fills=0
         return "Le renfort n’ajoute presque aucun métal."
     if preserved is not None and added.intersection(preserved).area > 1e-6:
         return "Le renfort modifierait une zone de dessin protégée."
-    smallest = _min_void_area(settings)
-
-    def small(void):
-        # Too little area, or too thin for the smallest cut hole.
-        return void.area < smallest or void.buffer(-settings.hole_alert_mm / 2).is_empty
-
-    before, after = _voids(original, settings), _voids(changed, settings)
-    lost = sum(1 for v in before if not small(v)) - sum(1 for v in after if not small(v))
-    if sum(1 for v in after if small(v)) > sum(1 for v in before if small(v)):
+    before_small, before_large = _before_counts if _before_counts is not None else _void_counts(original, settings)
+    after_small, after_large = _void_counts(changed, settings)
+    lost = before_large - after_large
+    if after_small > before_small:
         return "Le renfort laisserait un évidement trop petit pour la découpe."
     if lost > allowed_fills:
         return "Le renfort comblerait un évidement du dessin."
@@ -745,6 +747,8 @@ def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
         before_codes = finding_codes(analysis)
         progress(f"Correction {index} : {', '.join(before_codes)}")
         records, ranked = [], []
+        before_counts = _void_counts(geometry, settings)
+        analyzed_by_sig = {}
         for n, step in enumerate(repair_candidates(geometry, analysis, settings), 1):
             label = f"correction-{index}-candidat-{n}"
             entry = {
@@ -771,14 +775,23 @@ def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
                 continue
             entry["added_area_mm2"] = round(changed.difference(geometry).area, 3)
             reason = check_change(
-                geometry, changed, settings, context["preserved"], allowed_fills=int(step["kind"] == "fill")
+                geometry,
+                changed,
+                settings,
+                context["preserved"],
+                allowed_fills=int(step["kind"] == "fill"),
+                _before_counts=before_counts,
             )
             budget = context["budget_g"]
             if reason is None and budget is not None:
                 if changed.difference(original).area * context["kg_per_mm2"] * 1000 > budget:
                     reason = f"Ajout de métal au-delà de {budget:g} g."
             if reason is None:
-                after = analyze(changed)
+                sig = metal_signature(changed)
+                after = analyzed_by_sig.get(sig)
+                if after is None:
+                    after = analyze(changed)
+                    analyzed_by_sig[sig] = after
                 entry["findings_after"] = finding_codes(after)
                 counts, before = Counter(entry["findings_after"]), Counter(before_codes)
                 new = sorted(code for code in counts if counts[code] > before[code])
