@@ -165,6 +165,54 @@ def test_abandoning_stops_the_running_processes_and_only_theirs(monkeypatch):
         other.wait()
 
 
+def test_abandoning_also_stops_a_run_being_prepared(monkeypatch):
+    """Found in the real application: ten seconds to stop while the fine mesh decks were written."""
+    monkeypatch.setattr(sc, "_child_commands", dict)
+    running, stopped = threading.Barrier(3), []
+
+    def solve(geometry, mesh_mm, label):
+        running.wait(10)
+        try:
+            deadline = time.monotonic() + 20
+            while time.monotonic() < deadline:
+                sum(range(100))
+        except KeyboardInterrupt:
+            stopped.append(label)
+            raise InputError("arrêté") from None
+
+    def interrupt():
+        running.wait(10)
+        os.kill(os.getpid(), 2)
+
+    threading.Thread(target=interrupt).start()
+    started = time.monotonic()
+    with pytest.raises(KeyboardInterrupt):
+        sc.Runner(solve, 2).batch([(None, "a"), (None, "b"), (None, "jamais")], 3.0, "verification")
+    assert time.monotonic() - started < 5
+    assert sorted(stopped) == ["a", "b"]
+
+
+def test_a_run_holding_a_process_is_never_interrupted_in_its_place():
+    """Its client would be killed while it creates the container, which would then stay behind."""
+    entered, ended = threading.Event(), []
+
+    def solve(_job):
+        process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(1.5)"])
+        entered.set()
+        ended.append(process.wait())
+        return "fini"
+
+    running, results = sc._Preparations(solve), []
+    thread = threading.Thread(target=lambda: results.append(running(None)))
+    thread.start()
+    entered.wait(10)
+    time.sleep(0.2)
+    running.interrupt()
+    thread.join(10)
+    assert (ended, results) == ([0], ["fini"])
+    running.interrupt()
+
+
 def test_a_solver_is_stopped_through_its_container_and_its_client_only_as_a_last_resort(monkeypatch):
     """Killing the client while it created the container left the container behind."""
     name = "acier-corten-" + "a1" * 16

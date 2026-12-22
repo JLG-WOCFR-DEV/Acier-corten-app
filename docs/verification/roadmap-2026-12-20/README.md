@@ -246,7 +246,7 @@ Après ces abandons, `project.json` est inchangé. La réouverture prend 0,8 s e
 
 Données : [c5-abandon.json](c5-abandon.json), relevées avec [c5-rejouer-abandon.py](c5-rejouer-abandon.py).
 
-**Niveau de vérification.** Testé : [essais Python](../../../tests/test_search_preview_resume_c5.py), essais de l’interface, contrats TypeScript et Rust, vrai solveur sur un panneau. L’aperçu et ses textes n’ont pas été revus en fenêtre. macOS et Windows n’ont pas été essayés. Sans les commandes `pgrep` et `ps`, donc sous Windows, l’arrêt attend la fin des calculs en cours, comme avant. Un projet dont la recherche est abandonnée garde quelques mégaoctets de criblages (6,5 Mo au plus ici) jusqu’à la prochaine recherche terminée.
+**Niveau de vérification.** Testé : [essais Python](../../../tests/test_search_preview_resume_c5.py), essais de l’interface, contrats TypeScript et Rust, vrai solveur sur un panneau. Revu ensuite dans l’application réelle, sur un écran invisible : voir [C7](#c7), qui corrige aussi un arrêt lent pendant la préparation du calcul fin. macOS et Windows n’ont pas été essayés. Sans les commandes `pgrep` et `ps`, donc sous Windows, l’arrêt attend la fin des calculs en cours, comme avant. Un projet dont la recherche est abandonnée garde quelques mégaoctets de criblages (6,5 Mo au plus ici) jusqu’à la prochaine recherche terminée.
 
 **Suite complète.** 2 541 essais Python passent, 15 sont ignorés, 1 échoue : l’analyse de 3 000 trous dépasse son budget de 5 s (5,1 à 5,6 s, mesurée seule). Le même dépassement apparaît ce jour-là sur `1152536`, `7a0499f`, `43da17e`, `49fcbb6` et `f5ceb6c`. C5 n’en est pas la cause. D’autres programmes tournaient sur le poste. Le seuil n’est pas modifié ; à remesurer au repos.
 
@@ -284,6 +284,51 @@ Données : [c5-abandon.json](c5-abandon.json), relevées avec [c5-rejouer-abando
 
 Données : [c6-mesures.json](c6-mesures.json), relevées avec [c6-mesurer-chargement.mjs](c6-mesurer-chargement.mjs).
 
-**Niveau de vérification.** Testé : essais de l’interface, contrats TypeScript et Rust, [essais Python](../../../tests/test_worker_startup_c6.py), parcours de six écrans dans Chromium sans fenêtre. Les captures avant et après sont identiques, à 7 pixels près d’une unité sur 255. Non essayé : le dépôt d’un fichier et le zoom dans l’application installée, WebKitGTK, macOS et Windows. Les tailles sont celles des fichiers, avant compression.
+**Niveau de vérification.** Testé : essais de l’interface, contrats TypeScript et Rust, [essais Python](../../../tests/test_worker_startup_c6.py), parcours de six écrans dans Chromium sans fenêtre. Les captures avant et après sont identiques, à 7 pixels près d’une unité sur 255. Le zoom et le dépôt d’un fichier ont été essayés ensuite sous WebKitGTK ([C7](#c7)). Non essayé : macOS et Windows. Les tailles sont celles des fichiers, avant compression.
 
 **Suite complète.** 2 543 essais Python passent, 15 sont ignorés, 3 échouent, tous des budgets de temps dépassés pendant que la suite occupe le poste. Mesurés seuls, en alternance avec `a22dce4`, les deux codes sont au même niveau : 5,03 s et 5,07 s pour l’analyse de 3 000 trous, budget 5 s. D’autres mesures du même jour vont jusqu’à 5,8 s, et une fois 15,3 s pour 15 s sur 6 669 trous. C6 n’en est pas la cause ; à remesurer au repos.
+
+<a id="c7"></a>
+
+## C7 · Taille de l’application installée (22 décembre 2026)
+
+**L’application pèse 171 Mio de moins et ne perd rien hors ligne.** La cible était de 150 Mio.
+
+| Mesure | Avant (`743cdcc`) | Après |
+|---|---:|---:|
+| Binaire de l’application | 383,7 Mio | 212,7 Mio |
+| Dossier de construction | 3 418 Mo | 2 265 Mo |
+| Construction complète, deux mesures | 2 min 57 s et 2 min 36 s | 1 min 57 s et 2 min 10 s |
+| Reconstruction, une ligne de Rust | 14,7 s | 19,1 s |
+| Reconstruction, interface seule | 15,9 s | 14,3 s |
+| Démarrage jusqu’au premier motif affiché, médiane de 8 | 0,62 s | 0,63 s |
+
+Les reconstructions n’ont été mesurées qu’une fois : ces écarts ne permettent pas de conclure.
+
+**Ce qui a été retiré.** Les informations de débogage du code Rust, que l’application ne lit jamais ([Cargo.toml](../../../desktop/src-tauri/Cargo.toml)). Une erreur interne indique toujours son fichier et sa ligne. Une variable, notée au même endroit, les rétablit pour une session de débogage.
+
+**Ce qui n’a pas été retiré.** Le lot prévoyait une seconde sortie de construction, sans les données de démonstration. L’inventaire l’écarte. Les données de calcul (177 Mio compressées) servent à « Aperçu rapide poids propre » pour les 38 motifs et à l’aperçu du poids dans un projet. Les retirer supprimerait ces calculs hors ligne. Seuls trois fichiers, environ 0,5 Mo, ne servent qu’au navigateur. Il reste donc une seule sortie, identique pour le navigateur et le bureau.
+
+**Parité hors ligne.** Les 38 motifs ont été ouverts et calculés dans les deux binaires réels, réseau coupé. Textes, flèches et avertissements sont identiques. Quatre motifs affichent le même avertissement avant et après : deux ont des morceaux détachés, « Pont mince » n’atteint pas l’équilibre, « Horizon » sort du domaine du modèle réduit.
+
+**Deux pistes gardées pour plus tard.** Ranger les données de calcul par colonnes, sans perte, retirerait environ un tiers de la partie non linéaire (un seul fichier essayé). Recalculer les courbures au lieu de les stocker retirerait davantage, mais demande une validation mécanique.
+
+### Défaut de C5 trouvé et corrigé
+
+La section [C5](#c5) annonçait un arrêt en moins d’une seconde. **C’était faux pendant la préparation du calcul fin** : dans l’application réelle, l’arrêt a pris 10,2 s. Python écrit alors les données du solveur, et il n’y a encore aucun processus à arrêter. Mes essais de C5 tombaient à côté de ce moment.
+
+L’arrêt interrompt maintenant aussi cette préparation ([search_capacity.py](../../../src/oxypanel/search_capacity.py)). Dans l’application, il prend 0,8 s. Sur 18 arrêts répartis de 0,2 à 30 s après l’aperçu, le pire prend 1,6 s et les autres moins d’une seconde. Aucun conteneur ne reste, aucune proposition n’est créée, `project.json` est inchangé.
+
+### Réserves de C5 et C6 levées dans l’application réelle
+
+- *Aperçu de recherche.* « Calcul en cours · piste non vérifiée » s’affiche après 108 à 115 s sur bambou, sans action pour l’appliquer. Après l’arrêt, le dessin d’origine revient avec « Recherche arrêtée » et « Le dessin est inchangé ».
+- *Zoom.* 200 %, puis retour à 100 %, sans erreur.
+- *Dépôt d’un fichier.* L’événement natif crée le projet à partir du SVG. L’événement a été simulé : aucun fichier n’a été glissé à la souris.
+
+Données : [c7-mesures.json](c7-mesures.json), relevées avec [c7-comparer-motifs.mjs](c7-comparer-motifs.mjs), [c7-banc-natif.mjs](c7-banc-natif.mjs) et [c7-rejouer-arrets.py](c7-rejouer-arrets.py).
+
+**Niveau de vérification.** Testé : [essais Python](../../../tests/test_search_preview_resume_c5.py) et vrai binaire Linux sur un écran invisible, avec un rendu logiciel. Non essayé : une installation complète avec le nouveau binaire, un écran réel, macOS et Windows. Le binaire déjà présent sur le poste garde son ancienne taille jusqu’à la prochaine construction.
+
+**Rejeu complet avec le vrai solveur.** Abandon, réouverture, reprise et témoin de C5 ont été rejoués avec ce correctif : la reprise donne le même résultat que la recherche ininterrompue (68,5 s contre 155 s). Pendant le criblage, l’arrêt a pris cette fois 1,2 s, sur un poste chargé.
+
+**Suite complète.** 2 546 essais Python passent, 15 sont ignorés (Docker et campagnes, à lancer explicitement), 2 échouent : l’analyse de 3 000 et de 6 669 trous dépasse son budget (5 s et 15 s). Remesurés quatre fois en alternance avec `743cdcc`, les deux codes sont au même niveau : 5,0 à 5,4 s, et 14,2 à 15,2 s. C7 n’en est pas la cause. Les 719 essais de l’interface et le contrat Rust passent.

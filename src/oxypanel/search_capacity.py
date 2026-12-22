@@ -8,10 +8,13 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
+import ctypes
 import os
 import re
 import signal
 import subprocess
+import sys
+import threading
 import time
 
 from .model import InputError
@@ -158,20 +161,63 @@ def _stop_runs(force=False):
             pass
 
 
+class _Preparations:
+    """Lets the runs being prepared or read in Python be stopped too, not only their processes.
+
+    Writing the decks of a fine mesh takes about ten seconds without any process to stop. The thread
+    then receives the same KeyboardInterrupt as the main one, and cleans up in the same way."""
+
+    REPEAT_S = 1.0
+
+    def __init__(self, function):
+        self._function, self._lock, self._running = function, threading.Lock(), {}
+
+    def __call__(self, job):
+        ident = threading.get_ident()
+        with self._lock:
+            self._running[ident] = 0.0
+        try:
+            return self._function(job)
+        finally:
+            # Under the lock, so that nothing is sent to a thread that has left the run.
+            with self._lock:
+                del self._running[ident]
+
+    def interrupt(self):
+        with self._lock:
+            now, frames = time.monotonic(), sys._current_frames()
+            for ident, asked in self._running.items():
+                # A thread holding a process is left to it: see ``_stop_runs``.
+                if now - asked > self.REPEAT_S and not _holds_process(frames.get(ident)):
+                    self._running[ident] = now
+                    ctypes.pythonapi.PyThreadState_SetAsyncExc(
+                        ctypes.c_ulong(ident), ctypes.py_object(KeyboardInterrupt)
+                    )
+
+
+def _holds_process(frame):
+    while frame is not None:
+        if frame.f_code.co_filename == subprocess.__file__:
+            return True
+        frame = frame.f_back
+    return False
+
+
 def _ordered(function, jobs, slots):
     """Results in the order of ``jobs``. When cancelled, queued runs are dropped and running ones stopped."""
     pool = ThreadPoolExecutor(max_workers=max(1, slots))
-    futures = []
+    futures, running = [], _Preparations(function)
     try:
         # Inside the guard: a run may already have started when the last one is queued.
         for job in jobs:
-            futures.append(pool.submit(function, job))
+            futures.append(pool.submit(running, job))
         return [future.result() for future in futures]
     except BaseException:
         pool.shutdown(wait=False, cancel_futures=True)
         # Repeated: a run may be between its mesh and its solver when the first signal is sent.
         asked = time.monotonic()
         while not all(future.done() for future in futures):
+            running.interrupt()
             _stop_runs(force=time.monotonic() - asked > CLIENT_GRACE_S)
             time.sleep(0.1)
         raise

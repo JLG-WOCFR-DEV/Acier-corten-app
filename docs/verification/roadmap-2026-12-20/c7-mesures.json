@@ -1,0 +1,401 @@
+{
+ "reference": "743cdcc",
+ "machine": "Linux, WebKitGTK, écran invisible, réseau coupé",
+ "binaire_octets": {
+  "avant": 402311504,
+  "apres": 223049504
+ },
+ "dossier_de_construction_mo": {
+  "avant": 3418,
+  "apres": 2265
+ },
+ "demarrage_ms_premier_motif_affiche": {
+  "avant": [
+   606,
+   1457,
+   1554,
+   854,
+   634,
+   585,
+   610,
+   582
+  ],
+  "apres": [
+   623,
+   1282,
+   1565,
+   1500,
+   634,
+   595,
+   617,
+   595
+  ],
+  "mediane": {
+   "avant": 622.0,
+   "apres": 628.5
+  }
+ },
+ "motifs": {
+  "compares": 38,
+  "identiques": 38,
+  "reseau": "coupé",
+  "resultats": {
+   "atelier:Ramures": {
+    "fleche": "2,6771 mm",
+    "alerte": null
+   },
+   "atelier:Ramures denses": {
+    "fleche": "1,9928 mm",
+    "alerte": null
+   },
+   "atelier:Feuilles larges": {
+    "fleche": "1,1085 mm",
+    "alerte": null
+   },
+   "atelier:Frondes jumelles": {
+    "fleche": "1,4129 mm",
+    "alerte": null
+   },
+   "atelier:Bambou": {
+    "fleche": "2,055 mm",
+    "alerte": null
+   },
+   "atelier:Bambou serré": {
+    "fleche": "1,4304 mm",
+    "alerte": null
+   },
+   "atelier:Chevrons": {
+    "fleche": "43,255 mm",
+    "alerte": null
+   },
+   "atelier:Treillis": {
+    "fleche": "1,1303 mm",
+    "alerte": null
+   },
+   "atelier:Cellules": {
+    "fleche": "2,0942 mm",
+    "alerte": null
+   },
+   "atelier:Cellules épaisses": {
+    "fleche": "1,7041 mm",
+    "alerte": null
+   },
+   "atelier:Fentes décalées": {
+    "fleche": "1,0226 mm",
+    "alerte": null
+   },
+   "atelier:Fentes décalées 1100": {
+    "fleche": "0,94759 mm",
+    "alerte": null
+   },
+   "atelier:Fentes décalées 1200": {
+    "fleche": "0,94335 mm",
+    "alerte": null
+   },
+   "atelier:Lignes interrompues 1100": {
+    "fleche": "5,1052 mm",
+    "alerte": null
+   },
+   "atelier:Lignes interrompues 1200": {
+    "fleche": "7,5444 mm",
+    "alerte": null
+   },
+   "atelier:Ondulations": {
+    "fleche": "1,0247 mm",
+    "alerte": null
+   },
+   "atelier:Pluie de lumière": {
+    "fleche": "0,6717 mm",
+    "alerte": null
+   },
+   "atelier:Canopée": {
+    "fleche": "3,1707 mm",
+    "alerte": null
+   },
+   "atelier:Canopée sur lattes": {
+    "fleche": "4,518 mm",
+    "alerte": null
+   },
+   "atelier:Horizon": {
+    "fleche": "437,31 mm",
+    "alerte": "Rotations trop grandes pour le modèle réduit (pente > 0,35). Un calcul de coque à rotations finies est nécessaire."
+   },
+   "atelier:Piquet fentes": {
+    "fleche": "0,88781 mm",
+    "alerte": null
+   },
+   "atelier:Piquet bambou": {
+    "fleche": "0,68677 mm",
+    "alerte": null
+   },
+   "atelier:Piquet graminées": {
+    "fleche": "1,1982 mm",
+    "alerte": null
+   },
+   "technical:Plein": {
+    "fleche": "0,92507 mm",
+    "alerte": null
+   },
+   "technical:Îlot": {
+    "fleche": "— mm",
+    "alerte": "Des morceaux de métal sont détachés et sans appui. Aucun équilibre statique sous leur poids propre."
+   },
+   "technical:Pont mince": {
+    "fleche": "78,131 mm",
+    "alerte": "Équilibre non atteint : calcul interrompu, aucune forme permanente validée."
+   },
+   "technical:Image": {
+    "fleche": "1,0938 mm",
+    "alerte": null
+   },
+   "technical:Frondes": {
+    "fleche": "1,1566 mm",
+    "alerte": null
+   },
+   "technical:Feuillage serré": {
+    "fleche": "1,4003 mm",
+    "alerte": null
+   },
+   "technical:Sous le seuil": {
+    "fleche": "1,4264 mm",
+    "alerte": null
+   },
+   "technical:Pastille séparée": {
+    "fleche": "— mm",
+    "alerte": "Des morceaux de métal sont détachés et sans appui. Aucun équilibre statique sous leur poids propre."
+   },
+   "examples:Trous ronds": {
+    "fleche": "1,0545 mm",
+    "alerte": null
+   },
+   "examples:Botanique": {
+    "fleche": "3,832 mm",
+    "alerte": null
+   },
+   "examples:Fentes": {
+    "fleche": "1,0385 mm",
+    "alerte": null
+   },
+   "examples:Découpe dense": {
+    "fleche": "1,1018 mm",
+    "alerte": null
+   },
+   "examples:Triptyque": {
+    "fleche": "1,113 mm",
+    "alerte": null
+   },
+   "examples:Quelques feuilles": {
+    "fleche": "0,95401 mm",
+    "alerte": null
+   },
+   "examples:Feuillage": {
+    "fleche": "1,4864 mm",
+    "alerte": null
+   }
+  }
+ },
+ "arret_de_recherche": {
+  "application_reelle_avant_s": 10.16,
+  "application_reelle_apres_s": 0.82,
+  "worker_avant_s_5s_apres_apercu": 10.68,
+  "arrets": [
+   {
+    "delai_s": 0.2,
+    "arret_s": 0.35,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 1,
+    "arret_s": 0.47,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 2,
+    "arret_s": 0.26,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 3,
+    "arret_s": 0.4,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 4,
+    "arret_s": 1.59,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 5,
+    "arret_s": 0.62,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 6,
+    "arret_s": 0.47,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 7,
+    "arret_s": 0.47,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 8,
+    "arret_s": 0.47,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 9,
+    "arret_s": 0.68,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 10,
+    "arret_s": 0.37,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 11,
+    "arret_s": 0.37,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 12,
+    "arret_s": 0.68,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 13,
+    "arret_s": 0.48,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 14,
+    "arret_s": 0.47,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 16,
+    "arret_s": 0.42,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 20,
+    "arret_s": 0.6,
+    "reponse": "cancelled"
+   },
+   {
+    "delai_s": 30,
+    "arret_s": 0.81,
+    "reponse": "cancelled"
+   }
+  ],
+  "pire_s": 1.59,
+  "conteneurs_restants": 0,
+  "projet_inchange": true,
+  "propositions": 0,
+  "calculs": [
+   "reinforcement-search-resume"
+  ]
+ },
+ "construction_s": {
+  "froide_deux_mesures": {
+   "avant": [
+    177,
+    156
+   ],
+   "apres": [
+    117,
+    130
+   ]
+  },
+  "une_ligne_rust": {
+   "avant": 14.7,
+   "apres": 19.1
+  },
+  "interface_seule": {
+   "avant": 15.9,
+   "apres": 14.3
+  }
+ },
+ "rejeu_c5": {
+  "abandon_criblage": {
+   "duree_s": 81.4,
+   "arret_s": 1.23,
+   "apercus": [],
+   "reponse": "cancelled",
+   "propositions": 0,
+   "calculs": [
+    "reinforcement-search-resume"
+   ],
+   "taille_mo": 1.81
+  },
+  "conteneurs_restants": 0,
+  "reouverture": {
+   "evenement": "result",
+   "duree_s": 0.5,
+   "arret_s": null,
+   "apercus": [],
+   "propositions": 0,
+   "calculs": [
+    "reinforcement-search-resume"
+   ],
+   "taille_mo": 1.81
+  },
+  "abandon_verification": {
+   "duree_s": 97.6,
+   "arret_s": 0.86,
+   "apercus": [
+    {
+     "s": 81.7,
+     "mm": 0.172884
+    }
+   ],
+   "reponse": "cancelled",
+   "propositions": 0,
+   "calculs": [
+    "reinforcement-search-resume"
+   ],
+   "taille_mo": 6.53
+  },
+  "projet_inchange": true,
+  "relance": {
+   "duree_s": 68.5,
+   "arret_s": null,
+   "apercus": [
+    {
+     "s": 9.1,
+     "mm": 0.172884
+    }
+   ],
+   "calculs_repris": 7,
+   "propositions": 1,
+   "calculs": [
+    "reinforcement-search-2fe552"
+   ],
+   "taille_mo": 2.96
+  },
+  "temoin": {
+   "duree_s": 155.1,
+   "arret_s": null,
+   "apercus": [
+    {
+     "s": 98.1,
+     "mm": 0.172884
+    }
+   ],
+   "calculs_repris": 0,
+   "propositions": 1,
+   "calculs": [
+    "reinforcement-search-26011e"
+   ],
+   "taille_mo": 2.96
+  },
+  "identiques": {
+   "etapes": true,
+   "classement": true,
+   "contour": true,
+   "fleches": true
+  }
+ }
+}
