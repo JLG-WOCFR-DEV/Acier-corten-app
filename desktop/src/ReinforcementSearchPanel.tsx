@@ -35,6 +35,28 @@ const STOP_REASONS: Record<string, string> = {
   max_rounds: 'nombre de tours atteint',
 };
 
+const REDUCED: Record<string, string> = {
+  memory: 'mémoire libre insuffisante pour plus',
+  processors: 'nombre de processeurs',
+  unknown_memory: 'mémoire libre inconnue',
+};
+
+/** Fewer simultaneous runs only make the search longer: say so, since the wait is what the user notices. */
+export function capacityNote(capacity?: Data): string {
+  const reduced = (capacity?.batches ?? []).filter((batch: Data) => batch.reduced_by);
+  const repeated = capacity?.repeated_alone?.length ?? 0;
+  const lowest = reduced.sort((a: Data, b: Data) => a.slots - b.slots)[0];
+  return [
+    lowest &&
+      `Recherche ralentie : ${lowest.slots} calcul${lowest.slots > 1 ? 's' : ''} à la fois au lieu de ${lowest.wanted} (${REDUCED[lowest.reduced_by]}).`,
+    repeated > 0 &&
+      `${repeated} calcul${repeated > 1 ? 's' : ''} interrompu${repeated > 1 ? 's' : ''} faute de ressources, repris seul${repeated > 1 ? 's' : ''}.`,
+    (lowest || repeated > 0) && 'Le choix des renforts n’en dépend pas.',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
 /** Screen local bridges, fillets and thickening with the mechanical solver, then verify on finer meshes. */
 export default function ReinforcementSearchPanel({
   path,
@@ -194,6 +216,7 @@ export default function ReinforcementSearchPanel({
               {item.message}
             </p>
           ))}
+          {capacityNote(search.capacity) && <p className="helper">{capacityNote(search.capacity)}</p>}
           {search.verification.map((item: Data) => (
             <p className="helper" key={item.mesh_mm}>
               Maille {number(item.mesh_mm)} mm : {number(item.baseline_mm, 4)} → {number(item.final_mm, 4)} mm (−

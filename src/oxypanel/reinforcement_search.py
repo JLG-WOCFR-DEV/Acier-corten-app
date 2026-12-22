@@ -16,8 +16,6 @@ import tempfile
 import time
 import uuid
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 
@@ -32,6 +30,7 @@ from .conformance import _clean
 from .geometry import metal_signature, polygons
 from .mechanical_case import file_digest, number, read_json, strict, write_json
 from .model import InputError, Settings
+from .search_capacity import Capacity, Runner, RunResourceError, run_memory_mb
 
 STEP_KINDS = ("bridge", "fillet", "thicken", "offset", "fill")
 MAX_STEPS = 16
@@ -532,14 +531,9 @@ def _peak_position(result):
     return [round(float(x), 2), round(float(y), 2)]
 
 
-@contextmanager
-def _pool(parallel):
-    """On cancellation, queued screening runs are dropped; running ones finish."""
-    pool = ThreadPoolExecutor(max_workers=max(1, parallel))
-    try:
-        yield pool
-    finally:
-        pool.shutdown(wait=True, cancel_futures=True)
+# Repairs whose deflection is checked in each round. A constant: tied to the number of simultaneous
+# runs, it made the retained repair depend on the machine.
+REPAIR_CHECKS = 2
 
 
 def search(
@@ -557,38 +551,37 @@ def search(
     max_added_mass_g=None,
     min_gain=0.02,
     parallel=3,
+    capacity=None,
     repair=True,
     max_repair_rounds=10,
     progress=lambda message: None,
 ):
     """Greedy screened search. ``solve(geometry, mesh_mm, label)`` returns
-    ``{'max_displacement_mm', 'nodes' (SVG y-down mm), 'uz', 'summary'}`` or raises."""
+    ``{'max_displacement_mm', 'nodes' (SVG y-down mm), 'uz', 'summary'}`` or raises.
+
+    ``parallel`` and ``capacity(mesh_mm, wanted)`` bound the simultaneous runs; neither changes
+    the steps retained."""
     started = time.perf_counter()
-    base_analysis = analyze(original)
+    runner = Runner(solve, parallel, capacity, progress)
+    with runner.phase("generation"):
+        base_analysis = analyze(original)
     kg_per_mm2 = settings.thickness_mm * settings.density_kg_m3 * 1e-9
     progress(f"Calcul de référence (maille {screen_mesh_mm:g} mm)")
-    base = solve(original, screen_mesh_mm, "reference")
+    base = runner.one(original, screen_mesh_mm, "reference", "reference")
     current_field = _field(base)
     steps, rounds, stop = [], [], "max_rounds"
     geometry = original
 
-    def screened(label_step):
-        label, step, changed = label_step
-        try:
-            return label, step, changed, solve(changed, screen_mesh_mm, label), None
-        except (InputError, OSError, ValueError, TimeoutError) as exc:
-            return label, step, changed, None, str(exc)
-
-    with _pool(parallel) as pool:
-        for index in range(1, max_rounds + 1):
-            start_peak = current_field["peak"]
-            if target_mm is not None and start_peak <= target_mm:
-                stop = "target_reached"
-                break
-            if len(steps) >= MAX_STEPS:
-                break
-            progress(f"Tour {index} : recherche de candidats autour de la flèche de {start_peak:.4f} mm")
-            records, queue = [], []
+    for index in range(1, max_rounds + 1):
+        start_peak = current_field["peak"]
+        if target_mm is not None and start_peak <= target_mm:
+            stop = "target_reached"
+            break
+        if len(steps) >= MAX_STEPS:
+            break
+        progress(f"Tour {index} : recherche de candidats autour de la flèche de {start_peak:.4f} mm")
+        records, queue = [], []
+        with runner.phase("generation"):
             for n, step in enumerate(generate_candidates(geometry, current_field, settings), 1):
                 if len(queue) >= candidates_per_round:
                     break
@@ -619,88 +612,86 @@ def search(
                     entry["reason"] = reason
                     continue
                 queue.append((label, step, changed))
-            if not queue:
-                rounds.append({"round": index, "start_mm": start_peak, "candidates": records, "accepted": None})
-                stop = "no_candidate"
-                break
-            progress(f"Tour {index} : criblage de {len(queue)} candidats (maille {screen_mesh_mm:g} mm)")
-            outcomes = list(pool.map(screened, queue))
-            by_label = {entry["label"]: entry for entry in records}
-            best = None
-            for label, step, changed, result, error in outcomes:
-                entry = by_label[label]
-                if error:
-                    entry.update(status="failed", reason=error)
-                    continue
-                entry.update(status="screened", max_displacement_mm=result["max_displacement_mm"])
-                if best is None or result["max_displacement_mm"] < best[3]["max_displacement_mm"]:
-                    best = (label, step, changed, result)
-            accepted = None
-            if best is not None and best[3]["max_displacement_mm"] <= start_peak * (1 - min_gain):
-                accepted = best[0]
-                steps.append(best[1])
-                geometry = best[2]
-                current_field = _field(best[3])
-            rounds.append({"round": index, "start_mm": start_peak, "candidates": records, "accepted": accepted})
-            if accepted is None:
-                stop = "no_gain"
-                break
-            progress(f"Tour {index} : {by_label[accepted]['description']} → {current_field['peak']:.4f} mm")
-        else:
-            if target_mm is not None and current_field["peak"] <= target_mm:
-                stop = "target_reached"
-        repair_report = None
-        if repair:
-            stiff_peak = current_field["peak"]
-            allowed = stiff_peak * (1 + min_gain) if target_mm is None else max(target_mm, stiff_peak * (1 + min_gain))
-            context = {
-                "original": original,
-                "settings": settings,
-                "solve": solve,
-                "analyze": analyze,
-                "preserved": preserved,
-                "budget_g": max_added_mass_g,
-                "kg_per_mm2": kg_per_mm2,
-                "screen_mesh_mm": screen_mesh_mm,
-                "pool": pool,
-                "parallel": parallel,
-                "progress": progress,
+        if not queue:
+            rounds.append({"round": index, "start_mm": start_peak, "candidates": records, "accepted": None})
+            stop = "no_candidate"
+            break
+        progress(f"Tour {index} : criblage de {len(queue)} candidats (maille {screen_mesh_mm:g} mm)")
+        outcomes = runner.batch([(changed, label) for label, _step, changed in queue], screen_mesh_mm, "screening")
+        by_label = {entry["label"]: entry for entry in records}
+        best = None
+        for (label, step, changed), (result, error) in zip(queue, outcomes):
+            entry = by_label[label]
+            if error is not None:
+                entry.update(status="failed", reason=str(error))
+                continue
+            entry.update(status="screened", max_displacement_mm=result["max_displacement_mm"])
+            if best is None or result["max_displacement_mm"] < best[3]["max_displacement_mm"]:
+                best = (label, step, changed, result)
+        accepted = None
+        if best is not None and best[3]["max_displacement_mm"] <= start_peak * (1 - min_gain):
+            accepted = best[0]
+            steps.append(best[1])
+            geometry = best[2]
+            current_field = _field(best[3])
+        rounds.append({"round": index, "start_mm": start_peak, "candidates": records, "accepted": accepted})
+        if accepted is None:
+            stop = "no_gain"
+            break
+        progress(f"Tour {index} : {by_label[accepted]['description']} → {current_field['peak']:.4f} mm")
+    else:
+        if target_mm is not None and current_field["peak"] <= target_mm:
+            stop = "target_reached"
+    repair_report = None
+    if repair:
+        stiff_peak = current_field["peak"]
+        allowed = stiff_peak * (1 + min_gain) if target_mm is None else max(target_mm, stiff_peak * (1 + min_gain))
+        context = {
+            "original": original,
+            "settings": settings,
+            "analyze": analyze,
+            "preserved": preserved,
+            "budget_g": max_added_mass_g,
+            "kg_per_mm2": kg_per_mm2,
+            "screen_mesh_mm": screen_mesh_mm,
+            "runner": runner,
+            "progress": progress,
+        }
+        repair_report, geometry, steps, result = _repair(
+            context, geometry, steps, allowed, max_repair_rounds, base_analysis
+        )
+        if result is not None:
+            current_field = _field(result)
+    if not steps:
+        # Read in French: decimal comma (recette 2.4).
+        gain_text = f"{min_gain * 100:g}".replace(".", ",")
+        start_text = f"{base['max_displacement_mm']:.4f}".replace(".", ",")
+        raise InputError(
+            f"Aucun renfort candidat ne réduit la flèche d’au moins {gain_text} % ({start_text} mm au départ)"
+            + (" et aucun constat de découpe n’est corrigeable." if repair else ".")
+        )
+    verification = []
+    for mesh in verify_meshes_mm:
+        progress(f"Vérification sur maille {mesh:g} mm (référence et renforcé)")
+        (reference, reference_error), (final, final_error) = runner.batch(
+            [(original, f"verification-{mesh:g}-reference"), (geometry, f"verification-{mesh:g}-renforce")],
+            mesh,
+            "verification",
+        )
+        if reference_error or final_error:
+            raise reference_error or final_error
+        verification.append(
+            {
+                "mesh_mm": mesh,
+                "baseline_mm": reference["max_displacement_mm"],
+                "final_mm": final["max_displacement_mm"],
+                "improvement_percent": 100 * (1 - final["max_displacement_mm"] / reference["max_displacement_mm"]),
+                "baseline_peak_svg_mm": _peak_position(reference),
+                "final_peak_svg_mm": _peak_position(final),
+                "baseline_run": reference.get("summary"),
+                "final_run": final.get("summary"),
             }
-            repair_report, geometry, steps, result = _repair(
-                context, geometry, steps, allowed, max_repair_rounds, base_analysis
-            )
-            if result is not None:
-                current_field = _field(result)
-        if not steps:
-            # Read in French: decimal comma (recette 2.4).
-            gain_text = f"{min_gain * 100:g}".replace(".", ",")
-            start_text = f"{base['max_displacement_mm']:.4f}".replace(".", ",")
-            raise InputError(
-                f"Aucun renfort candidat ne réduit la flèche d’au moins {gain_text} % ({start_text} mm au départ)"
-                + (" et aucun constat de découpe n’est corrigeable." if repair else ".")
-            )
-        verification = []
-        for mesh in verify_meshes_mm:
-            progress(f"Vérification sur maille {mesh:g} mm (référence et renforcé)")
-            pair = list(
-                pool.map(
-                    lambda item: solve(item[0], mesh, item[1]),
-                    [(original, f"verification-{mesh:g}-reference"), (geometry, f"verification-{mesh:g}-renforce")],
-                )
-            )
-            reference, final = pair
-            verification.append(
-                {
-                    "mesh_mm": mesh,
-                    "baseline_mm": reference["max_displacement_mm"],
-                    "final_mm": final["max_displacement_mm"],
-                    "improvement_percent": 100 * (1 - final["max_displacement_mm"] / reference["max_displacement_mm"]),
-                    "baseline_peak_svg_mm": _peak_position(reference),
-                    "final_peak_svg_mm": _peak_position(final),
-                    "baseline_run": reference.get("summary"),
-                    "final_run": final.get("summary"),
-                }
-            )
+        )
     finest = min(verification, key=lambda item: item["mesh_mm"]) if verification else None
     added = geometry.difference(original).area
     return {
@@ -721,6 +712,7 @@ def search(
             **({"repair": repair_report} if repair_report is not None else {}),
             "added_area_mm2": round(added, 3),
             "added_mass_g": round(added * kg_per_mm2 * 1000, 3),
+            **runner.report(),
             "elapsed_seconds": round(time.perf_counter() - started, 1),
             "notice": PROVISIONAL_NOTICE,
         },
@@ -731,8 +723,9 @@ def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
     """Greedy repair of cutting findings. Each round ranks repairs by the cutting analysis
     alone, then screens the best ones and keeps the first whose deflection stays allowed."""
     original, settings, analyze = context["original"], context["settings"], context["analyze"]
-    progress, solve, mesh = context["progress"], context["solve"], context["screen_mesh_mm"]
-    analysis = analyze(geometry)
+    progress, runner, mesh = context["progress"], context["runner"], context["screen_mesh_mm"]
+    with runner.phase("generation"):
+        analysis = analyze(geometry)
     start_codes, score = finding_codes(analysis), badness(analysis)
     rounds, stop, result = [], "max_rounds", None
     # Last state that cleared a finding: later rounds that only shrink a threshold excess
@@ -747,78 +740,73 @@ def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
         before_codes = finding_codes(analysis)
         progress(f"Correction {index} : {', '.join(before_codes)}")
         records, ranked = [], []
-        before_counts = _void_counts(geometry, settings)
-        analyzed_by_sig = {}
-        for n, step in enumerate(repair_candidates(geometry, analysis, settings), 1):
-            label = f"correction-{index}-candidat-{n}"
-            entry = {
-                "label": label,
-                "description": describe(step),
-                "step": step,
-                "status": "rejected",
-                "reason": None,
-                "findings_after": None,
-                "max_displacement_mm": None,
-                "added_area_mm2": None,
-            }
-            records.append(entry)
-            if step in steps:
-                # Closings and offsets are nearly idempotent: a repeat only adds rounding noise.
-                entry["reason"] = "Correction déjà appliquée."
-                continue
-            try:
-                changed = apply_steps(
-                    original, validate_steps(steps + [step], settings), settings, context["preserved"]
+        with runner.phase("generation"):
+            before_counts = _void_counts(geometry, settings)
+            analyzed_by_sig = {}
+            for n, step in enumerate(repair_candidates(geometry, analysis, settings), 1):
+                label = f"correction-{index}-candidat-{n}"
+                entry = {
+                    "label": label,
+                    "description": describe(step),
+                    "step": step,
+                    "status": "rejected",
+                    "reason": None,
+                    "findings_after": None,
+                    "max_displacement_mm": None,
+                    "added_area_mm2": None,
+                }
+                records.append(entry)
+                if step in steps:
+                    # Closings and offsets are nearly idempotent: a repeat only adds rounding noise.
+                    entry["reason"] = "Correction déjà appliquée."
+                    continue
+                try:
+                    changed = apply_steps(
+                        original, validate_steps(steps + [step], settings), settings, context["preserved"]
+                    )
+                except (InputError, ValueError, shapely.errors.GEOSException) as exc:
+                    entry["reason"] = f"Géométrie impossible : {exc}"
+                    continue
+                entry["added_area_mm2"] = round(changed.difference(geometry).area, 3)
+                reason = check_change(
+                    geometry,
+                    changed,
+                    settings,
+                    context["preserved"],
+                    allowed_fills=int(step["kind"] == "fill"),
+                    _before_counts=before_counts,
                 )
-            except (InputError, ValueError, shapely.errors.GEOSException) as exc:
-                entry["reason"] = f"Géométrie impossible : {exc}"
-                continue
-            entry["added_area_mm2"] = round(changed.difference(geometry).area, 3)
-            reason = check_change(
-                geometry,
-                changed,
-                settings,
-                context["preserved"],
-                allowed_fills=int(step["kind"] == "fill"),
-                _before_counts=before_counts,
-            )
-            budget = context["budget_g"]
-            if reason is None and budget is not None:
-                if changed.difference(original).area * context["kg_per_mm2"] * 1000 > budget:
-                    reason = f"Ajout de métal au-delà de {budget:g} g."
-            if reason is None:
-                sig = metal_signature(changed)
-                after = analyzed_by_sig.get(sig)
-                if after is None:
-                    after = analyze(changed)
-                    analyzed_by_sig[sig] = after
-                entry["findings_after"] = finding_codes(after)
-                counts, before = Counter(entry["findings_after"]), Counter(before_codes)
-                new = sorted(code for code in counts if counts[code] > before[code])
-                if new:
-                    reason = "Nouveaux constats de découpe : " + ", ".join(new)
-                elif badness(after) >= score:
-                    reason = "N’améliore pas les constats de découpe."
-                else:
-                    ranked.append((badness(after), entry["added_area_mm2"], n, step, changed, after, entry))
-            if reason:
-                entry["reason"] = reason
+                budget = context["budget_g"]
+                if reason is None and budget is not None:
+                    if changed.difference(original).area * context["kg_per_mm2"] * 1000 > budget:
+                        reason = f"Ajout de métal au-delà de {budget:g} g."
+                if reason is None:
+                    sig = metal_signature(changed)
+                    after = analyzed_by_sig.get(sig)
+                    if after is None:
+                        after = analyze(changed)
+                        analyzed_by_sig[sig] = after
+                    entry["findings_after"] = finding_codes(after)
+                    counts, before = Counter(entry["findings_after"]), Counter(before_codes)
+                    new = sorted(code for code in counts if counts[code] > before[code])
+                    if new:
+                        reason = "Nouveaux constats de découpe : " + ", ".join(new)
+                    elif badness(after) >= score:
+                        reason = "N’améliore pas les constats de découpe."
+                    else:
+                        ranked.append((badness(after), entry["added_area_mm2"], n, step, changed, after, entry))
+                if reason:
+                    entry["reason"] = reason
         ranked.sort(key=lambda item: item[:3])
         accepted = None
-        batch = ranked[: max(1, min(2, context["parallel"]))]
+        batch = ranked[:REPAIR_CHECKS]
         if batch:
             progress(f"Correction {index} : vérification de la flèche pour {len(batch)} candidat(s)")
-
-            def screened(item):
-                try:
-                    return solve(item[4], mesh, item[6]["label"]), None
-                except (InputError, OSError, ValueError, TimeoutError) as exc:
-                    return None, str(exc)
-
-            for item, (outcome, error) in zip(batch, context["pool"].map(screened, batch)):
+            outcomes = runner.batch([(item[4], item[6]["label"]) for item in batch], mesh, "repair_screening")
+            for item, (outcome, error) in zip(batch, outcomes):
                 entry = item[6]
-                if error:
-                    entry.update(status="failed", reason=error)
+                if error is not None:
+                    entry.update(status="failed", reason=str(error))
                     continue
                 entry.update(status="screened", max_displacement_mm=outcome["max_displacement_mm"])
                 if outcome["max_displacement_mm"] > allowed_mm:
@@ -890,10 +878,14 @@ def mechanical_solver(case, work, solver="calculix"):
     work = Path(work)
 
     def solve(geometry, mesh_mm, label):
+        started = time.perf_counter()
         keep = label.startswith("verification")
         holder = None if keep else tempfile.TemporaryDirectory(prefix="criblage-", dir=work)
         directory = (work / label) if keep else Path(holder.name) / label
         try:
+            if keep and directory.exists():
+                # The same run, stopped for lack of resources and repeated alone.
+                shutil.rmtree(directory)
             directory.mkdir(parents=True)
             source = directory / "source.wkt"
             model = model_geometry(geometry)
@@ -914,7 +906,9 @@ def mechanical_solver(case, work, solver="calculix"):
                 (work / "criblage").mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(directory / "run" / "run.json", work / "criblage" / f"{label}.run.json")
             if record["execution_status"] != "completed":
-                raise InputError(f"Calcul {label} : {record.get('reason', record['execution_status'])}")
+                message = f"Calcul {label} : {record.get('reason', record['execution_status'])}"
+                resource = _missing_resource(record)
+                raise RunResourceError(message, resource) if resource else InputError(message)
             results = record.get("results") or {}
             if record["numerical_status"] != "satisfactory" or not results.get("balance", {}).get("passed"):
                 raise InputError(f"Calcul {label} : vérification numérique insuffisante.")
@@ -941,12 +935,31 @@ def mechanical_solver(case, work, solver="calculix"):
                 "nodes": nodes,
                 "uz": uz,
                 "summary": summary,
+                "timings": _run_timings(record, time.perf_counter() - started),
             }
         finally:
             if holder is not None:
                 holder.cleanup()
 
     return solve
+
+
+def _missing_resource(record):
+    """"memory" or "time" when the machine stopped the run, None when its result is at fault."""
+    run = record.get("solver_execution") or {}
+    if run.get("container_return_code") == 137 or run.get("resource_failure"):
+        return "memory"
+    return "time" if record["execution_status"] == "timed_out" else None
+
+
+def _run_timings(record, total):
+    """Seconds of one run by step; ``files`` is the rest: decks, controls, records and copies."""
+    known = record.get("timings") or {}
+    steps = {name: float(known.get(f"{key}_seconds") or 0) for name, key in RUN_STEPS.items()}
+    return {**steps, "files": max(0.0, total - sum(steps.values()))}
+
+
+RUN_STEPS = {"meshing": "mesh", "solving": "solver", "reading": "extraction"}
 
 
 def mesh_counter(case, geometry, work):
@@ -1174,6 +1187,7 @@ def search_project(
         work.mkdir(parents=True)
         # Coarser meshes on a large panel, measured and announced before any calculation.
         case = built["case"]
+        started = time.perf_counter()
         emit({"stage": "search_reinforcements", "message": "Choix des mailles d’après le format et la mémoire du calcul"})
         try:
             plan = mesh_plan(
@@ -1183,6 +1197,7 @@ def search_project(
                 case.resources.memory_mb,
                 count=None if solver_factory else mesh_counter(case, geometry, work),
             )
+            planning = time.perf_counter() - started
         except InputError:
             shutil.rmtree(work, ignore_errors=True)
             raise
@@ -1190,30 +1205,55 @@ def search_project(
             emit({"stage": "search_reinforcements", "message": item["message"]})
         meshes = [plan["used_mm"]["verify"]] + ([plan["used_mm"]["confirm"]] if "confirm" in plan["used_mm"] else [])
         factory = solver_factory or mechanical_solver
-        found = search(
-            geometry,
-            settings,
-            factory(case, work, solver),
-            analyze=prepared.analyze,
-            target_mm=target,
-            max_rounds=max_rounds,
-            candidates_per_round=candidates_per_round,
-            screen_mesh_mm=plan["used_mm"]["screen"],
-            verify_meshes_mm=meshes,
-            preserved=preserved,
-            max_added_mass_g=budget,
-            parallel=parallel,
-            repair=repair_findings,
-            progress=lambda message: emit({"stage": "search_reinforcements", "message": message}),
-        )
+        limit = case.resources.memory_mb
+
+        def run_mb(mesh_mm):
+            triangles = plan["measured_triangles"].get(f"{mesh_mm:g}")
+            return run_memory_mb(triangles, limit, MB_PER_THOUSAND_TRIANGLES)
+
+        try:
+            found = search(
+                geometry,
+                settings,
+                factory(case, work, solver),
+                analyze=prepared.analyze,
+                target_mm=target,
+                max_rounds=max_rounds,
+                candidates_per_round=candidates_per_round,
+                screen_mesh_mm=plan["used_mm"]["screen"],
+                verify_meshes_mm=meshes,
+                preserved=preserved,
+                max_added_mass_g=budget,
+                parallel=parallel,
+                capacity=None if solver_factory else Capacity(run_mb, case.resources.cpus),
+                repair=repair_findings,
+                progress=lambda message: emit({"stage": "search_reinforcements", "message": message}),
+            )
+        except InputError as error:
+            if error.code == "search_memory" and not any(work.iterdir()):
+                shutil.rmtree(work, ignore_errors=True)
+            raise
         report = {
             **found["report"],
             "mesh_plan": plan,
             "solver": solver,
             "work_directory": str(work.relative_to(root)),
         }
+        report["timings"]["wall_seconds"]["mesh_planning"] = round(planning, 3)
+        writing = time.perf_counter()
         write_json(work / "search.json", {**report, "steps": found["steps"]})
         parameters = {"steps": found["steps"], **({"preserved_zones": coords} if coords else {})}
-        return corrections._propose(
+        proposal = corrections._propose(
             root, panel, "reinforcement_set", parameters, extra={"reinforcement_search": report}
         )
+        # The proposal cannot hold the time taken to write itself.
+        write_json(
+            work / "timings.json",
+            {
+                "schema_version": 1,
+                **report["timings"],
+                "writing_seconds": round(time.perf_counter() - writing, 3),
+                "total_seconds": round(time.perf_counter() - started, 3),
+            },
+        )
+        return proposal

@@ -106,7 +106,9 @@ const defaultBudget = 120;
 // 16 December, roadmap 2.2 & 2.3: the recorded privacy status and Oxymax's reply (the SupplierResponse form in the
 // dossier chunk, its Effect contracts and two worker operations) bring the measured total to 2 119.5 KiB; budget
 // 2 115 → 2 125. Per-chunk limits stay unchanged.
-const totalBudget = 2168;
+// 22 December, roadmap C4: the reinforcement search reports its simultaneous runs (Effect contract in main, note in the
+// lazy panel) and its lack of memory; budget 2 168 → 2 170. main stays under 550.
+const totalBudget = 2170;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

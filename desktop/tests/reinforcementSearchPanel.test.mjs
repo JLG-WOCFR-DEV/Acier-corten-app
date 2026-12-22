@@ -32,7 +32,15 @@ test('the search panel states the calculated case and lets leaves be protected',
         rollupOptions: { output: { entryFileNames: 'panel.mjs' } },
       },
     });
-    const { default: Panel } = await import(directory + '/panel.mjs');
+    const { default: Panel, capacityNote } = await import(directory + '/panel.mjs');
+    assert.equal(capacityNote(undefined), '', 'a search recorded before C4 has no capacity');
+    const batch = (slots, reduced_by) => ({ mesh_mm: 6, wanted: 3, slots, reduced_by });
+    assert.equal(capacityNote({ batches: [batch(3, null)], repeated_alone: [] }), '');
+    assert.equal(
+      capacityNote({ batches: [batch(2, 'processors'), batch(1, 'memory')], repeated_alone: [] }),
+      'Recherche ralentie : 1 calcul à la fois au lieu de 3 (mémoire libre insuffisante pour plus). Le choix des renforts n’en dépend pas.',
+    );
+    assert.match(capacityNote({ batches: [], repeated_alone: [{}, {}] }), /^2 calculs interrompus .* repris seuls\./);
     const render = (mechanics, unsaved = false) =>
       renderToStaticMarkup(
         React.createElement(Panel, {

@@ -445,7 +445,14 @@ const PROPOSAL_OPERATIONS = new Set([
   'search_reinforcements',
   'reinsert_ai_retouch',
 ]);
-export const KNOWN_ISSUE_CODES = [...Object.keys(guidance), 'schema', 'input', 'cancelled', 'finding_repair'];
+export const KNOWN_ISSUE_CODES = [
+  ...Object.keys(guidance),
+  'schema',
+  'input',
+  'cancelled',
+  'finding_repair',
+  'search_memory',
+];
 /** Title of a refusal that wrote nothing (a one-click repair or a proposal), for the status bar; null otherwise. */
 export function unchangedRefusal(value: unknown): string | null {
   if (!value) return null;
@@ -477,6 +484,15 @@ export function operationIssue(value: unknown): Issue {
       next: /^(Aucune correction automatique|Ce constat|Un îlot)/.test(message)
         ? message
         : 'Consultez Détails, puis corrigez le constat à la main.',
+    });
+  if (code === 'search_memory')
+    // The worker's sentence carries the figures: what one run needs and what is free.
+    return wrap({
+      title: 'Mémoire libre insuffisante',
+      consequence: 'Le dessin est inchangé.',
+      next: message.startsWith('Mémoire libre insuffisante')
+        ? message
+        : 'Fermez des applications ou choisissez une maille plus large.',
     });
   if ((!code || code === 'input') && operation && PROPOSAL_OPERATIONS.has(operation))
     // A refused proposal writes nothing (these operations are not journaled): the worker's sentence is the answer.

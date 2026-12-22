@@ -318,6 +318,23 @@ export const ReinforcementSearchReport = record({
   added_area_mm2: nonnegative,
   added_mass_g: nonnegative,
   elapsed_seconds: nonnegative,
+  capacity: optional(
+    record({
+      requested: integer,
+      batches: Schema.Array(
+        record({
+          mesh_mm: positive,
+          wanted: integer,
+          slots: integer,
+          reduced_by: nullable(Schema.Literals(['memory', 'processors', 'unknown_memory'])),
+          run_mb: nonnegative,
+          available_mb: nullable(nonnegative),
+        }),
+      ),
+      reduced: Schema.Boolean,
+      repeated_alone: Schema.Array(record({ label: text, resource: Schema.Literals(['memory', 'time']) })),
+    }),
+  ),
   notice: text,
   work_directory: text,
   mesh_plan: optional(

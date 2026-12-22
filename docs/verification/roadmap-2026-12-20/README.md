@@ -191,3 +191,35 @@ PY
 **B3 · La fenêtre laisse passer des cannes et des attaches.** La recette v1 de graine 42 donne l’empreinte `bce28c6155c06699a4d4880495659743381e55d057de1164f90b1e58eca856e5`. Sur les 134 400 mm² de la fenêtre, 23 308,88 mm² restent en métal (17,34 %). [Le générateur](../../../src/oxypanel/composition_recipe.py) écarte les feuilles qui touchent la fenêtre. [Le test de rejeu](../../../tests/test_composition_recipe_b2.py) contrôle la réserve pleine et la densité relative, sans exiger une fenêtre vide. Garder cette référence pour lire les projets v1. Voir [le contrat prévu pour B3](../../product/ROADMAP_CLAUSTRAS_2026-12-20.md#b3).
 
 **F5 · Deux types de pièces sont comptés séparément.** [La grille du devis](../../../src/oxypanel/quotation.py) retourne deux tôles et 73,12 % de surface hors rectangles. Le témoin place les deux rectangles sur une tôle avec 50 mm entre eux et au minimum 50 mm au bord, soit 46,24 % hors rectangles. Ces distances résultent des coordonnées choisies. Elles ne prescrivent aucune marge atelier. Le témoin donne un cas de test pour un placement mixte. Il ne chiffre ni les chutes réutilisables, ni une économie réelle, ni un gain attribuable à camlib. Voir [le protocole F5](../../product/ROADMAP_CLAUSTRAS_2026-12-20.md#camlib).
+
+<a id="c4"></a>
+## C4 · Mémoire et calculs simultanés dans la recherche de renforts (22 décembre 2026)
+
+**Le nombre de calculs simultanés ne change plus que l’attente.** Sur bambou et ramures, avec le vrai CalculiX, les recherches à 1, 2 et 3 tâches retiennent les mêmes étapes, le même classement, les mêmes flèches et le même contour. Le résultat est aussi celui du code précédent (`49fcbb6`).
+
+| Panneau | Code et tâches | Durée | Pic cumulé, processus enfants compris | Mémoire libre minimale |
+|---|---|---:|---:|---:|
+| Bambou, 9 calculs | Avant C4, 3 tâches | 164 s | 5 297 Mo | 12 393 Mo |
+| | C4, 3 tâches | 162 s | 5 206 Mo | 12 093 Mo |
+| | C4, 2 tâches | 172 s | 5 202 Mo | 12 364 Mo |
+| | C4, 1 tâche | 263 s | 2 725 Mo | 14 687 Mo |
+| Ramures, 17 calculs | Avant C4, 3 tâches | 217 s | 4 060 Mo | 12 869 Mo |
+| | C4, 3 tâches | 220 s | 4 355 Mo | 12 622 Mo |
+| | C4, 2 tâches | 234 s | 4 369 Mo | 13 219 Mo |
+| | C4, 1 tâche | 315 s | 2 359 Mo | 14 996 Mo |
+
+Une seule répétition par ligne : ces durées donnent un ordre de grandeur, pas un gain démontré. Données : [c4-mesures.json](c4-mesures.json), relevées avec [c4-mesurer-memoire.py](c4-mesurer-memoire.py).
+
+**Trois défauts corrigés.**
+
+1. Le nombre de réparations dont la flèche est vérifiée suivait le nombre de tâches : une à 1 tâche, deux à 3 tâches. Deux postes pouvaient donc retenir un renfort différent. Il est fixé à deux.
+2. Un calcul tué faute de mémoire, ou arrêté par le délai parce que d’autres tournaient, comptait comme un mauvais candidat. Il est maintenant repris seul avant d’être jugé.
+3. Rien ne regardait la mémoire libre. Elle est lue avant chaque lot, avec 1 Go laissé au poste et 512 Mo comptés pour le mailleur et la lecture de chaque calcul. Si elle manque, le nombre de tâches baisse et l’écran le dit. Si un seul calcul ne tient pas, la recherche s’arrête avec les chiffres.
+
+**Coupure réelle.** Avec un conteneur limité à 512 Mo, CalculiX est tué (code 137) et le manque de mémoire est reconnu. Repris avec 5 000 Mo dans le même dossier, le calcul redonne 0,4044063 mm.
+
+**Où passe le temps.** Passer de 2 à 3 tâches ne gagne que 10 s sur bambou et 14 s sur ramures. La résolution reste stable (147 à 153 s cumulées sur bambou), mais la lecture des résultats double, de 46 à 94 s, et la préparation des fichiers aussi, de 46 à 103 s. Ces deux étapes se font dans le même processus Python. Les isoler est la prochaine piste à mesurer.
+
+**À surveiller.** Le budget de triangles suppose 60 Mo pour 1 000 triangles. Bambou en demande 66 à 69. À la limite par défaut de 3 072 Mo, une maille de vérification au plafond pourrait la dépasser. La recherche le signalerait et garderait l’original. La constante n’est pas modifiée ici, car elle changerait les mailles des grands panneaux.
+
+**Niveau de vérification.** Testé : [24 essais](../../../tests/test_search_capacity_c4.py), vrai solveur sur deux panneaux. La baisse du nombre de tâches et le refus par manque de mémoire sont testés avec une mémoire simulée, pas sur un poste saturé. Le message du panneau n’a pas été revu en fenêtre. macOS et Windows, où la mémoire lue est celle de Docker, n’ont pas été essayés.

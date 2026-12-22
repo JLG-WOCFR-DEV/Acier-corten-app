@@ -227,3 +227,13 @@ test('a refused reinforcement search or junction shows its reason, not a generic
   );
   assert.notEqual(mutation.title, 'Aucune proposition');
 });
+
+test('a search refused for lack of memory keeps the figures of the worker in the message', () => {
+  const message = 'Mémoire libre insuffisante pour ce calcul : il demande environ 4,5 Go, 2,0 Go sont libres.';
+  const issue = operationIssue(
+    JSON.stringify({ kind: 'worker_error', code: 'search_memory', message, operation: 'search_reinforcements' }),
+  );
+  assert.equal(issue.title, 'Mémoire libre insuffisante');
+  assert.equal(issue.consequence, 'Le dessin est inchangé.');
+  assert.equal(issue.next, message);
+});
