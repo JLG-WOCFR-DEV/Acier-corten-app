@@ -18,7 +18,7 @@ def input_files(source):
     # Rust crates shared by the shells (crates/acier-worker): their sources are build inputs too.
     paths.extend(path for path in (source/'crates').rglob('*')
                  if path.is_file() and 'target' not in path.relative_to(source/'crates').parts)
-    for name in ('index.html', 'package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts',
+    for name in ('index.html', 'package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts', 'bundlePlugins.ts',
                  'src-tauri/Cargo.toml', 'src-tauri/Cargo.lock', 'src-tauri/tauri.conf.json', 'src-tauri/build.rs'):
         path = source/'desktop'/name
         if not path.is_file():

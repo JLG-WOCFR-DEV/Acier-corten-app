@@ -1,4 +1,4 @@
-import { cuttingFindingTitle } from './cuttingPrompt';
+import { cuttingFindingTitle } from './cuttingFindings';
 
 type Finding = { code?: unknown; severity?: unknown; position_mm?: number[] | null; [key: string]: unknown };
 export default function FindingMarkers({

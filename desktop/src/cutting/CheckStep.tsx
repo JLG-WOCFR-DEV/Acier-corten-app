@@ -6,10 +6,10 @@ import {
   buildRepairPrompt,
   canRepairWithBridges,
   checkHeading,
-  cuttingEvidence,
   type CuttingCheck,
   type LocalDesign,
 } from '../cuttingPrompt';
+import { cuttingEvidence } from '../cuttingFindings';
 import { findingMessage, findingSummary } from '../journeyMessages';
 import RepairImages from './RepairImages';
 type Props = StepProps & {

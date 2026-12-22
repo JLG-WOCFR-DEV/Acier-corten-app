@@ -1,4 +1,5 @@
-export type Motif = {
+/** A row of catalog.json, as the engine publishes it. */
+export type CatalogMotif = {
   id: string;
   version: number;
   title: string;
@@ -35,7 +36,9 @@ export type Motif = {
     dxfRoundtrip: boolean;
   };
 };
-export type MotifCatalog = { schemaVersion: 1; kind: 'AcierCortenMotifCatalog'; entries: Motif[] };
+/** What the interface reads: the build checks the rest and leaves it out. */
+export type Motif = Omit<CatalogMotif, 'thumbnailSha256' | 'polarity' | 'provenance'>;
+export type MotifCatalog = { schemaVersion: 1; kind: 'AcierCortenMotifCatalog'; entries: CatalogMotif[] };
 
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
@@ -130,7 +133,55 @@ export function validateCatalog(value: unknown): MotifCatalog {
   return value as MotifCatalog;
 }
 
-export function legacyEntries(catalog: MotifCatalog, kind: 'preset' | 'trial') {
+type CompactMotif = Omit<Motif, 'thumbnail' | 'reference'> & {
+  thumbnail?: string;
+  reference?: Pick<
+    NonNullable<Motif['reference']>,
+    'thicknessMm' | 'densityKgM3' | 'metalAreaMm2' | 'massKg' | 'openAreaPercent' | 'dxfRoundtrip'
+  >;
+};
+/** Drops what `validateCatalog` proved identical to another field, and what the interface never reads. */
+export function compactCatalog(catalog: MotifCatalog): { entries: CompactMotif[] } {
+  return {
+    entries: catalog.entries.map(
+      ({ thumbnailSha256: _hash, polarity: _polarity, provenance: _provenance, thumbnail, reference, ...row }) => ({
+        ...row,
+        ...(thumbnail !== row.source && { thumbnail }),
+        ...(reference && {
+          reference: {
+            thicknessMm: reference.thicknessMm,
+            densityKgM3: reference.densityKgM3,
+            metalAreaMm2: reference.metalAreaMm2,
+            massKg: reference.massKg,
+            openAreaPercent: reference.openAreaPercent,
+            dxfRoundtrip: reference.dxfRoundtrip,
+          },
+        }),
+      }),
+    ),
+  };
+}
+export function expandCatalog(catalog: { entries: CompactMotif[] }): { entries: Motif[] } {
+  return {
+    entries: catalog.entries.map(({ reference, ...row }) => ({
+      ...row,
+      thumbnail: row.thumbnail ?? row.source,
+      ...(reference && {
+        reference: {
+          ...reference,
+          sourceSha256: row.sourceSha256,
+          panelWidthMm: row.panelWidthMm,
+          panelHeightMm: row.panelHeightMm,
+          panels: row.panels,
+          gapMm: 30,
+          geometryStatus: row.expectedGeometry,
+        },
+      }),
+    })),
+  };
+}
+
+export function legacyEntries(catalog: { entries: Motif[] }, kind: 'preset' | 'trial') {
   return catalog.entries
     .filter((row) => row.legacy?.kind === kind)
     .map((row) => ({ ...row, catalogId: row.id, id: row.legacy!.id }));

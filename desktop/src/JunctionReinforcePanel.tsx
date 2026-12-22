@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cuttingFindingTitle } from './cuttingPrompt';
+import { cuttingFindingTitle } from './cuttingFindings';
 import ProtectedZonesEditor from './ProtectedZonesEditor';
 import RectInputs, { type Rect } from './RectInputs';
 import { number } from './workbench/display';

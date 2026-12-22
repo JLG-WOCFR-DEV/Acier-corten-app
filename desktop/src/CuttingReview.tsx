@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActionIcon, IconButton } from './ActionIcon';
-import { cuttingFindingTitle } from './cuttingPrompt';
+import { cuttingFindingTitle } from './cuttingFindings';
 import { findingMessage } from './journeyMessages';
 import type { CuttingReviewData } from './services/contracts/cuttingReview';
 import type { Data } from './workbench/types';

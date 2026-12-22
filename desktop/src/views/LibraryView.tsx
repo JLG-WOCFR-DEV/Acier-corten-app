@@ -8,7 +8,7 @@ import { motifCatalog, motifImage } from '../motifLibrary';
 import { motifPreviewStaysOpen, targetInsideDialog } from '../shellContract';
 import type { Motif } from '../motifCatalog';
 import { motifMass, motifOptionsValid } from '../motifProperties';
-import { weightSettingsError } from '../selfWeight';
+import { weightSettingsError } from '../weightSettings';
 import {
   filterMotifs,
   initialLibraryQuery,
@@ -48,6 +48,25 @@ const collections: [LibraryCollection, string][] = [
   ['atelier', 'Atelier'],
   ['examples', 'Historiques'],
 ];
+
+/**
+ * Reads a drawing when it is about to show. `loading="lazy"` alone reads more than 1 000 px ahead: on the first screen,
+ * the whole collection.
+ */
+function NearImage({ src, alt }: { src: string; alt: string }) {
+  const image = useRef<HTMLImageElement>(null);
+  const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    if (near || !image.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => entries.some((entry) => entry.isIntersecting) && setNear(true),
+      { rootMargin: '300px' },
+    );
+    observer.observe(image.current);
+    return () => observer.disconnect();
+  }, [near]);
+  return <img ref={image} src={near ? src : undefined} alt={alt} loading="lazy" />;
+}
 
 export default function LibraryView({
   native,
@@ -111,11 +130,7 @@ export default function LibraryView({
     const staged = ambience && row.source.endsWith('.svg');
     return (
       <div className={'motif-picture' + (staged ? ' is-scene' : '') + (detail ? ' is-detail' : '')}>
-        <img
-          src={motifImage(row)}
-          alt={(staged ? 'Ambiance schématique : ' : 'Découpe : ') + row.title}
-          loading="lazy"
-        />
+        <NearImage src={motifImage(row)} alt={(staged ? 'Ambiance schématique : ' : 'Découpe : ') + row.title} />
         {staged && (
           <span
             aria-hidden="true"

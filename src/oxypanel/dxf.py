@@ -1,8 +1,6 @@
 import math
-import ezdxf
 import numpy as np
 import shapely
-from ezdxf import path as dxfpath
 from shapely import affinity, make_valid
 from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
@@ -15,6 +13,8 @@ INNER_LAYER, OUTER_LAYER = "DECOUPE_INTERIEURE", "DECOUPE_EXTERIEURE"
 
 
 def read_dxf(path, height_mm, tolerance_mm=0.15):
+    import ezdxf
+    from ezdxf import path as dxfpath
     doc = ezdxf.readfile(path)
     if doc.units != 4:
         raise InputError("DXF : unités millimètres explicites requises ($INSUNITS=4).")
@@ -156,6 +156,8 @@ def write_dxf(path, geometry, height_mm, arc_tolerance_mm=None):
     polyline bulges, never further than that tolerance from the geometry; the
     machine then follows true arcs instead of hundreds of short segments.
     """
+    import ezdxf
+    from ezdxf import path as dxfpath
     doc = ezdxf.new("R2010")
     doc.units = 4
     doc.layers.new(INNER_LAYER, dxfattribs={"color": 1})
@@ -186,6 +188,7 @@ def write_dxf(path, geometry, height_mm, arc_tolerance_mm=None):
 
 def dxf_arcs(path):
     """Counts the reviewer can check: native circles, arc segments and plain segments."""
+    import ezdxf
     space = ezdxf.readfile(path).modelspace()
     circles = len(space.query("CIRCLE"))
     arcs = segments = 0

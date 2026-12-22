@@ -7,7 +7,7 @@ import type { CuttingReadiness } from '../cuttingReadiness';
 import { openReport } from '../services/desktopService';
 import RecipePanel from '../RecipePanel';
 import { CONFIGURATION_GROUPS } from '../configurationForm';
-import { cuttingFindingTitle, cuttingEvidence } from '../cuttingPrompt';
+import { cuttingFindingTitle, cuttingEvidence } from '../cuttingFindings';
 import { findingMessage, findingSummary } from '../journeyMessages';
 import { ActionIcon } from '../ActionIcon';
 import { number } from '../workbench/display';

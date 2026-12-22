@@ -1,6 +1,7 @@
 import type { Motif } from '../motifCatalog';
 import type { MotifOptions } from '../motifProperties';
-import { type ProjectWeightPanel, weightSettingsError } from '../selfWeight';
+import type { ProjectWeightPanel } from '../selfWeight';
+import { weightSettingsError } from '../weightSettings';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { cuttingReviewSelection } from '../cuttingReviewSelection';
 import { UNSAVED_MESSAGE } from '../sessionState';

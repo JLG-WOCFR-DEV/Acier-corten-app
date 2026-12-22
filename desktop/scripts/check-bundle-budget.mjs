@@ -56,9 +56,13 @@ import { fileURLToPath } from 'node:url';
 // 21 December, roadmap B5: prepare_ai_retouch_handoff, AiRetouchHandoff, AiRetouchArchiveCheck Effect contracts and targeted AI retouch recovery codes bring main to 545.2 KiB (budget 544 → 546), and the lazy AiRetouchPanel handoff/archive UI (10.57 kB) brings total JS to 2 162.7 KiB (budget 2 158 → 2 165).
 // 21 December, roadmap B6: 5-family composition layouts and CompositionLibrary/Provenance Effect contracts bring main to 546.6 KiB (budget 546 → 548), and the lazy CompositionVariantsPanel 5-family + local library UI (14.69 kB) brings total JS to 2 166.3 KiB (budget 2 165 → 2 168).
 // 21 December, roadmap C1: opt-in workerTrace instrumentation across workerScheduler & workerService adds 1.6 KiB to main (548.3 KiB, budget 548 → 550; total JS 2 167.9 KiB stays under 2 168).
+// 22 December, roadmap C6: main goes from 549.7 to 490.3 KiB and three from 614.1 to 597.1 KiB; vendor is unchanged.
+// The motif catalogue is checked and compacted while building (bundlePlugins.ts), Tauri's window and webview API give
+// way to two direct calls, the brief's prompt writer and the self-weight calculation load with their dialogs, three
+// loses the indentation of its shaders and an animation system nothing uses. Budgets 550 → 493 and 615 → 600.
 const budgets = [
-  ['main', 550],
-  ['three', 615],
+  ['main', 493],
+  ['three', 600],
   ['metalRendering', 23],
   ['vendor', 500],
   ['WorkshopBending', 70],
@@ -110,7 +114,8 @@ const defaultBudget = 120;
 // lazy panel) and its lack of memory; budget 2 168 → 2 170. main stays under 550.
 // 22 December, roadmap C5: the progressive preview contract, its labels and the message of an abandoned search bring the
 // total to 2 170.2 KiB; budget 2 170 → 2 172. main stays under 550.
-const totalBudget = 2172;
+// 22 December, roadmap C6: 2 120.5 KiB after the reductions described above; budget 2 172 → 2 125.
+const totalBudget = 2125;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

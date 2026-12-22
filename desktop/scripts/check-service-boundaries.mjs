@@ -8,7 +8,7 @@ const adapters = {
   'src/services/nativeWorker.ts': ['@tauri-apps/api/core', '@tauri-apps/api/event'],
   'src/services/desktopService.ts': [
     '@tauri-apps/api/core',
-    '@tauri-apps/api/webview',
+    '@tauri-apps/api/event',
     '@tauri-apps/api/path',
     '@tauri-apps/plugin-dialog',
   ],

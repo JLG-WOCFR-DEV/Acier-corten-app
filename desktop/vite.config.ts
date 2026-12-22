@@ -2,6 +2,7 @@ import {defineConfig} from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import {fileURLToPath} from 'node:url';
+import {motifCatalogPlugin, threePlugin} from './bundlePlugins.ts';
 
 // Libraries the shell needs at startup. Without a named group they would merge into `main`.
 const startupLibraries = /[\\/]node_modules[\\/](?:react|react-dom|scheduler|use-sync-external-store|@base-ui|@floating-ui|effect|cn|class-variance-authority|clsx|tailwind-merge)[\\/]/;
@@ -18,7 +19,7 @@ function chunkName(id: string) {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [motifCatalogPlugin(), threePlugin(), react(), tailwindcss()],
   json: {stringify: false},
   resolve: {alias: {'@': fileURLToPath(new URL('./src', import.meta.url))}},
   build: {

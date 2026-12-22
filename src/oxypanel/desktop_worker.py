@@ -841,14 +841,28 @@ def _report_error(exc, request, *, internal=False):
 # for them. The request itself, its isolation and its process stay unchanged.
 PRELOADED = ("worker_execution", "worker_commands", "geometry", "flatness", "svg", "view3d",
              "cutting_workflow", "review_context", "motif_catalog")
+# Loaded on use by svg.py and dxf.py: last, because reading a project needs neither.
+PRELOADED_LIBRARIES = ("svgpathtools", "ezdxf.path")
+
+
+def _request_waiting():
+    import select
+
+    try:
+        return bool(select.select([sys.stdin], [], [], 0)[0])
+    except (OSError, ValueError):
+        return False
 
 
 def preload():
     import importlib
 
-    for name in PRELOADED:
+    for name in (*(f"{__package__}.{name}" for name in PRELOADED), *PRELOADED_LIBRARIES):
+        # A request that is already there loads what it needs itself, and only that.
+        if _request_waiting():
+            return
         try:
-            importlib.import_module(f"{__package__}.{name}")
+            importlib.import_module(name)
         except Exception:
             # The same import fails again inside the request, where it is reported.
             pass

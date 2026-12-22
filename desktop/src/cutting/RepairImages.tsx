@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ActionIcon } from '../ActionIcon';
-import { cuttingFindingTitle, type CuttingFinding, type CuttingSpec } from '../cuttingPrompt';
+import { cuttingFindingTitle } from '../cuttingFindings';
+import type { CuttingFinding, CuttingSpec } from '../cuttingPrompt';
 import { copyText, downloadImage } from '../services/browserFiles';
 import { buildImageRepairPrompt, repairAreas, repairPng } from './maskImages';
 

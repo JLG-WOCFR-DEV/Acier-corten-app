@@ -9,7 +9,7 @@ from oxypanel.model import InputError
 @pytest.fixture
 def build(tmp_path):
     root=tmp_path/'repo'
-    for name in ('index.html','package.json','package-lock.json','tsconfig.json','vite.config.ts',
+    for name in ('index.html','package.json','package-lock.json','tsconfig.json','vite.config.ts','bundlePlugins.ts',
                  'src-tauri/Cargo.toml','src-tauri/Cargo.lock','src-tauri/tauri.conf.json','src-tauri/build.rs',
                  'src/main.tsx','public/motif.svg','dist/index.html'):
         path=root/'desktop'/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(name)

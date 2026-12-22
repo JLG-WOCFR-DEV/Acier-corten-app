@@ -7,7 +7,6 @@ import math
 import re
 import numpy as np
 from defusedxml import ElementTree as ET
-from svgpathtools import parse_path, Line, Arc
 from shapely import STRtree, affinity
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import unary_union
@@ -64,6 +63,7 @@ def apply(geometry, matrix):
 
 
 def flatten(segment, tolerance, depth=0):
+    from svgpathtools import Arc, Line
     if isinstance(segment, Line):
         return [segment.start, segment.end]
     if isinstance(segment, Arc):
@@ -103,6 +103,8 @@ def rounded_rect(x, y, w, h, rx, ry, tolerance):
 
 
 def path_points(element, tolerance, *, closed=True):
+    # Loads scipy: on use only, every command starts a process and most of them read no path.
+    from svgpathtools import parse_path
     try:
         path = parse_path(element.get("d",""))
     except Exception as exc:

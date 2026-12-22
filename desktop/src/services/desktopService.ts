@@ -3,11 +3,14 @@ import { hasControlChars } from '../textGuards.ts';
 import { Context, Effect, Layer, Schema } from 'effect';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { open, save } from '@tauri-apps/plugin-dialog';
-import { getCurrentWebview } from '@tauri-apps/api/webview';
+import { listen } from '@tauri-apps/api/event';
 import { documentDir } from '@tauri-apps/api/path';
 import { recordDebug } from '../debugLog.ts';
 import { ApplicationServiceError } from './applicationErrors.ts';
 import { natural, positive, text } from './contracts/primitives.ts';
+
+// The only window of tauri.conf.json. Two direct calls spare the 13 KiB window and webview API.
+const WEBVIEW = 'main';
 
 const common = {
   title: Schema.optionalKey(text),
@@ -238,7 +241,7 @@ const native = createDesktopServices({
   openReport: (path) => invoke('open_report', { path }),
   openExternalUrl: (url) => invoke('open_external_url', { url }),
   viewerDiagnostic: (payload) => invoke('viewer_diagnostic', { payload }),
-  setZoom: (value) => getCurrentWebview().setZoom(value),
+  setZoom: (value) => invoke('plugin:webview|set_webview_zoom', { label: WEBVIEW, value }),
   documentsDir: () => documentDir(),
 });
 export const isNativeDesktop = native.isNative;
@@ -255,7 +258,9 @@ export function reportViewerDiagnostic(payload: unknown) {
 }
 
 export function listenDroppedFiles(onDrop: (paths: string[]) => void) {
-  return getCurrentWebview().listen<{ paths: string[] }>('tauri://drag-drop', ({ payload }) => onDrop(payload.paths));
+  return listen<{ paths: string[] }>('tauri://drag-drop', ({ payload }) => onDrop(payload.paths), {
+    target: { kind: 'Webview', label: WEBVIEW },
+  });
 }
 export async function clipboardPngPath(file: File) {
   return Schema.decodeUnknownSync(text)(await invoke('stage_clipboard_png', await readClipboardPng(file)));

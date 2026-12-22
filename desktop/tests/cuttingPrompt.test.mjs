@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {imageMaskBrief,initialCuttingSpec,cuttingSpecIssue,buildCuttingPrompt,buildRepairPrompt,buildRefusalRepairPrompt,checkedInputKey,cuttingEvidence,canRepairWithBridges,checkHeading} from '../src/cuttingPrompt.ts';
+import {imageMaskBrief,initialCuttingSpec,cuttingSpecIssue,buildCuttingPrompt,buildRepairPrompt,buildRefusalRepairPrompt,checkedInputKey,canRepairWithBridges,checkHeading} from '../src/cuttingPrompt.ts';
+import {cuttingEvidence} from '../src/cuttingFindings.ts';
 import {buildImageRepairPrompt,maskImageSize,repairAreas,templateMetal} from '../src/cutting/maskImages.ts';
 
 test('the exported template uses the effective frame and top-left reserved rectangles',()=>{

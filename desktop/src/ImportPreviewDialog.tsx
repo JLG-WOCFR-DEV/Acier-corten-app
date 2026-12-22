@@ -9,7 +9,7 @@ import type { WorkerTransport, WorkerData } from './workerSession';
 import { svgImage } from './workbench/display';
 import './importPreview.css';
 import FindingMarkers from './FindingMarkers';
-import { cuttingFindingTitle } from './cuttingPrompt';
+import { cuttingFindingTitle } from './cuttingFindings';
 import RepairImages from './cutting/RepairImages';
 import { findingMessage, findingSummary } from './journeyMessages';
 import { svgReadSummary, svgStrokeChoices, type SvgStrokes } from './svgStrokes';

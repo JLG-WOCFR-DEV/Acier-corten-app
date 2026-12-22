@@ -249,3 +249,41 @@ Données : [c5-abandon.json](c5-abandon.json), relevées avec [c5-rejouer-abando
 **Niveau de vérification.** Testé : [essais Python](../../../tests/test_search_preview_resume_c5.py), essais de l’interface, contrats TypeScript et Rust, vrai solveur sur un panneau. L’aperçu et ses textes n’ont pas été revus en fenêtre. macOS et Windows n’ont pas été essayés. Sans les commandes `pgrep` et `ps`, donc sous Windows, l’arrêt attend la fin des calculs en cours, comme avant. Un projet dont la recherche est abandonnée garde quelques mégaoctets de criblages (6,5 Mo au plus ici) jusqu’à la prochaine recherche terminée.
 
 **Suite complète.** 2 541 essais Python passent, 15 sont ignorés, 1 échoue : l’analyse de 3 000 trous dépasse son budget de 5 s (5,1 à 5,6 s, mesurée seule). Le même dépassement apparaît ce jour-là sur `1152536`, `7a0499f`, `43da17e`, `49fcbb6` et `f5ceb6c`. C5 n’en est pas la cause. D’autres programmes tournaient sur le poste. Le seuil n’est pas modifié ; à remesurer au repos.
+
+<a id="c6"></a>
+
+## C6 · Chargement initial et premier échange (22 décembre 2026)
+
+**Les deux cibles sont atteintes. Une action lancée avant que le moteur soit prêt répond trois fois plus vite.**
+
+| Mesure | Avant (`a22dce4`) | Après | Cible |
+|---|---:|---:|---:|
+| `main` | 549,7 Kio | 490,3 Kio | 500 |
+| `three` | 614,1 Kio | 597,1 Kio | |
+| `vendor` | 483,3 Kio | 483,3 Kio | inchangé |
+| JS total | 2 170,2 Kio | 2 120,5 Kio | 2 125 |
+| Octets lus jusqu’à la bibliothèque | 3,51 Mo | 2,42 Mo | |
+| Octets lus jusqu’au premier projet | 4,27 Mo | 3,16 Mo | |
+| Ouvrir un projet, moteur déjà prêt | 0,15 à 0,17 s | 0,15 à 0,17 s | |
+| Ouvrir un projet, moteur pas encore prêt | 0,66 à 0,67 s | 0,21 à 0,22 s | |
+
+**Ce qui a disparu.**
+
+- *Catalogue des motifs.* Il est contrôlé pendant la construction au lieu de l’être à chaque démarrage. L’application n’embarque plus les champs répétés ou jamais lus ([bundlePlugins.ts](../../../desktop/bundlePlugins.ts)). Un essai vérifie que tous les champs lus sont restitués.
+- *Tauri.* Le dépôt de fichier et le zoom chargeaient toute l’interface des fenêtres. Ils passent par les deux mêmes commandes natives, appelées directement.
+- *three.* L’indentation des shaders et un système d’animation que rien n’utilise. La construction s’arrête s’il devient utilisé.
+
+**Ce qui est reporté.** Le rédacteur du brief et le calcul du poids propre se chargent avec leur dialogue. La galerie lit un dessin quand il approche de l’écran : au premier écran, 1,27 Mo de dessins au lieu de 2,29.
+
+**Premier échange.** L’application prépare un processus Python d’avance. Une demande arrivée pendant cette préparation, au lancement ou juste après une autre action, attendait le chargement de scipy et d’ezdxf, même pour lire un projet. La préparation s’arrête maintenant dès que la demande est là, et ces bibliothèques se chargent seulement si un tracé ou un DXF est lu. Quand le processus est prêt, rien ne change : l’analyse du motif le plus dense prend 1,15 s avant et après.
+
+**Deux pistes écartées après mesure.**
+
+- *Retirer l’image d’origine de la réponse d’ouverture.* Elle en fait jusqu’à 98 %, mais ne coûte que 0,5 ms à décoder. La demander à part demanderait une seconde commande, au moins 0,15 s, et un projet non analysé l’affiche tout de suite.
+- *Charger à la demande le dossier atelier et les études enregistrées.* `main` baissait à 449 Kio, mais la première ouverture du dossier passait de 0,05 à 0,34 s, même avec un préchargement. Ils restent dans `main`.
+
+Données : [c6-mesures.json](c6-mesures.json), relevées avec [c6-mesurer-chargement.mjs](c6-mesurer-chargement.mjs).
+
+**Niveau de vérification.** Testé : essais de l’interface, contrats TypeScript et Rust, [essais Python](../../../tests/test_worker_startup_c6.py), parcours de six écrans dans Chromium sans fenêtre. Les captures avant et après sont identiques, à 7 pixels près d’une unité sur 255. Non essayé : le dépôt d’un fichier et le zoom dans l’application installée, WebKitGTK, macOS et Windows. Les tailles sont celles des fichiers, avant compression.
+
+**Suite complète.** 2 543 essais Python passent, 15 sont ignorés, 3 échouent, tous des budgets de temps dépassés pendant que la suite occupe le poste. Mesurés seuls, en alternance avec `a22dce4`, les deux codes sont au même niveau : 5,03 s et 5,07 s pour l’analyse de 3 000 trous, budget 5 s. D’autres mesures du même jour vont jusqu’à 5,8 s, et une fois 15,3 s pour 15 s sur 6 669 trous. C6 n’en est pas la cause ; à remesurer au repos.
