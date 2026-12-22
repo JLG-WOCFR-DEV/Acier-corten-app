@@ -336,6 +336,7 @@ export const ReinforcementSearchReport = record({
     }),
   ),
   notice: text,
+  reused_runs: optional(natural),
   work_directory: text,
   mesh_plan: optional(
     record({
@@ -411,6 +412,21 @@ const previewFields = {
   removed_svg: Schema.String,
   preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
 };
+/** Best screened geometry of a running search. It carries no proposal id: nothing can apply it. */
+export const SearchPreview = record({
+  purpose: Schema.Literal('screening_not_verified'),
+  panel,
+  base_revision: text,
+  steps: integer,
+  description: text,
+  mesh_mm: positive,
+  start_mm: nonnegative,
+  max_displacement_mm: nonnegative,
+  after: GeometryAnalysis,
+  preview_svg: text,
+  added_svg: Schema.String,
+  removed_svg: Schema.String,
+});
 const variants = <F extends Schema.Struct.Fields>(fields: F) =>
   Schema.Union([
     record({ ...fields, operation: Schema.Literal('bridge'), parameters: Bridge }),

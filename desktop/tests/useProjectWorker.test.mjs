@@ -132,3 +132,25 @@ test('mutating project operations cancel a stale running calculation, read-only 
   assert.equal(refusedCallbacks.result({ project: {} }, { operation: 'configure' }, 'captured'), false);
   assert.equal(refusedCancel, 0);
 });
+
+test('a running search shows its best candidate as a preview, never as a proposal, and clears it when it ends', () => {
+  const preview = { purpose: 'screening_not_verified', panel: 1, preview_svg: '<svg/>' };
+  const payload = { operation: 'search_reinforcements', panel: 1 };
+  const progress = { stage: 'search_reinforcements', message: 'Meilleure piste provisoire affichée' };
+  for (const end of [
+    (callbacks) => callbacks.result({ id: 'proposal-1' }, payload, 'captured'),
+    (callbacks) => callbacks.error({ code: 'cancelled', message: 'Opération annulée' }, payload),
+  ]) {
+    const f = fixture();
+    f.callbacks.progress({ ...progress, search_preview: preview });
+    assert.equal(f.state.livePreview, preview);
+    assert.equal(f.state.proposal, undefined, 'nothing to apply');
+    f.callbacks.progress({ ...progress, message: 'Vérification' });
+    assert.equal(f.state.livePreview, preview, 'a plain message keeps it');
+    f.callbacks.progress({ ...progress, search_preview: null });
+    assert.equal(f.state.livePreview, null, 'the search went back to the original');
+    f.callbacks.progress({ ...progress, search_preview: preview });
+    end(f.callbacks);
+    assert.equal(f.state.livePreview, null);
+  }
+});

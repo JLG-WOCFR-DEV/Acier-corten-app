@@ -13,7 +13,7 @@ import uuid
 from oxypanel.desktop_worker import dispatch
 
 
-def _fake_reinforcement_solver(case, work, solver):
+def _fake_reinforcement_solver(case, work, solver, store=None):
     """Deterministic field peaking at the free end of the island; added metal there lowers it."""
     import numpy as np
     import shapely

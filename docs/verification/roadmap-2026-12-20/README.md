@@ -223,3 +223,29 @@ Une seule répétition par ligne : ces durées donnent un ordre de grandeur, pas
 **À surveiller.** Le budget de triangles suppose 60 Mo pour 1 000 triangles. Bambou en demande 66 à 69. À la limite par défaut de 3 072 Mo, une maille de vérification au plafond pourrait la dépasser. La recherche le signalerait et garderait l’original. La constante n’est pas modifiée ici, car elle changerait les mailles des grands panneaux.
 
 **Niveau de vérification.** Testé : [24 essais](../../../tests/test_search_capacity_c4.py), vrai solveur sur deux panneaux. La baisse du nombre de tâches et le refus par manque de mémoire sont testés avec une mémoire simulée, pas sur un poste saturé. Le message du panneau n’a pas été revu en fenêtre. macOS et Windows, où la mémoire lue est celle de Docker, n’ont pas été essayés.
+
+<a id="c5"></a>
+
+## C5 · Aperçu pendant la recherche et abandon (22 décembre 2026)
+
+**Une recherche s’arrête en moins d’une seconde et ne laisse rien à appliquer.** Avant, l’arrêt attendait la fin des calculs lancés.
+
+| Bambou, vrai CalculiX | Arrêt | Propositions | Conteneurs restants |
+|---|---:|---:|---:|
+| Avant C5 (`f5ceb6c`), pendant un calcul | 17,4 s | 0 | 0 |
+| C5, pendant le criblage | 0,6 s | 0 | 0 |
+| C5, pendant la vérification | 0,7 s | 0 | 0 |
+
+Après ces abandons, `project.json` est inchangé. La réouverture prend 0,8 s et ne relance aucun calcul. Seul reste le dossier `reinforcement-search-resume`, qui contient les criblages terminés.
+
+**Reprise.** Relancée, la recherche réutilise 7 criblages et dure 69 s, contre 158 s sans interruption. Étapes, classement, flèches et contour sont identiques. Une seule répétition : l’ordre de grandeur est établi, pas le gain exact. Un criblage n’est repris que si le cas, la maille, l’image du solveur, le code du moteur et les versions des bibliothèques sont les mêmes. Les vérifications sont toujours recalculées. Le dossier est supprimé quand une recherche va à son terme.
+
+**Aperçu.** La meilleure piste s’affiche avec « Calcul en cours · piste non vérifiée ». Elle n’est pas écrite dans le projet et n’a pas de bouton pour l’appliquer. Sur bambou, elle arrive après 104 s sur 158, quand le premier tour de renforts est jugé. Avant, l’écran ne montre que l’avancement.
+
+**Défaut trouvé pendant le rejeu réel.** La première version arrêtait le client `docker run`. Interrompu pendant la création du conteneur, il en laissait deux derrière lui. L’arrêt passe maintenant par le nom du conteneur. Sur 40 arrêts à des instants différents, dont 38 avec un solveur en cours, le pire délai est de 0,53 s et aucun conteneur ne reste.
+
+Données : [c5-abandon.json](c5-abandon.json), relevées avec [c5-rejouer-abandon.py](c5-rejouer-abandon.py).
+
+**Niveau de vérification.** Testé : [essais Python](../../../tests/test_search_preview_resume_c5.py), essais de l’interface, contrats TypeScript et Rust, vrai solveur sur un panneau. L’aperçu et ses textes n’ont pas été revus en fenêtre. macOS et Windows n’ont pas été essayés. Sans les commandes `pgrep` et `ps`, donc sous Windows, l’arrêt attend la fin des calculs en cours, comme avant. Un projet dont la recherche est abandonnée garde quelques mégaoctets de criblages (6,5 Mo au plus ici) jusqu’à la prochaine recherche terminée.
+
+**Suite complète.** 2 541 essais Python passent, 15 sont ignorés, 1 échoue : l’analyse de 3 000 trous dépasse son budget de 5 s (5,1 à 5,6 s, mesurée seule). Le même dépassement apparaît ce jour-là sur `1152536`, `7a0499f`, `43da17e`, `49fcbb6` et `f5ceb6c`. C5 n’en est pas la cause. D’autres programmes tournaient sur le poste. Le seuil n’est pas modifié ; à remesurer au repos.

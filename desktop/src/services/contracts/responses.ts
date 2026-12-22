@@ -44,6 +44,7 @@ import {
   manufacturingStatus,
   privacySightlineFields,
   Roundtrip,
+  SearchPreview,
   SvgCheck,
 } from './geometry.ts';
 import {
@@ -451,5 +452,15 @@ export const WorkerProgress = Schema.Union([
     variant_count: integer,
     level: nullable(integer),
   }),
-  record({ stage: Schema.Literals(Object.keys(ResponseContracts) as WorkerOperation[]), message: text }),
+  record({
+    stage: Schema.Literal('search_reinforcements'),
+    message: text,
+    search_preview: optional(nullable(SearchPreview)),
+  }),
+  record({
+    stage: Schema.Literals(
+      (Object.keys(ResponseContracts) as WorkerOperation[]).filter((name) => name !== 'search_reinforcements'),
+    ),
+    message: text,
+  }),
 ]);

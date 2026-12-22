@@ -56,9 +56,12 @@ export function workbenchModel({
   protectedZones,
   proposal,
   showProposal,
-  livePreview,
+  livePreview: anyPreview,
   findingSelection,
 }: WorkbenchModelInput) {
+  // A running search keeps sending previews of its own panel while another one is displayed.
+  const searching = anyPreview?.purpose === 'screening_not_verified';
+  const livePreview = searching && anyPreview?.panel !== panel ? null : anyPreview;
   const catalogueSource = motifCatalog.entries.find(
     (row) => row.id === data?.project.source.catalog?.id && row.sourceSha256 === data?.project.source.sha256,
   );
@@ -149,7 +152,7 @@ export function workbenchModel({
     unsaved,
     dirty: !!data?.project.dirty,
     hasRevision: !!data?.project.active_revision,
-    pendingPreview: !!proposal || !!livePreview,
+    pendingPreview: !!proposal || !!anyPreview,
     panel: original,
   });
   const panelRuns: Data[] = data?.runs.filter((r: Data) => r.panel === panel) ?? [];

@@ -9,6 +9,8 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 import os
+import re
+import signal
 import subprocess
 import time
 
@@ -111,12 +113,68 @@ REDUCED = {
 }
 
 
-@contextmanager
-def _pool(slots):
-    """On cancellation, queued runs are dropped; running ones finish."""
-    pool = ThreadPoolExecutor(max_workers=max(1, slots))
+# The two processes of a run, as started by ``mechanical.make_mesh`` and ``solver_runner.execute``.
+_MESH_COMMAND = "-m oxypanel.mesh_worker "
+_CONTAINER = re.compile(r"^docker run --rm .*--name (acier-corten-[0-9a-f]{32}) ")
+# Past this delay a solver client whose container cannot be removed is stopped directly.
+CLIENT_GRACE_S = 15
+
+
+def _child_commands():
+    """{pid: command line} of the processes started by this one, empty when ``pgrep`` or ``ps`` is missing."""
     try:
-        yield pool
+        pids = subprocess.run(["pgrep", "-P", str(os.getpid())], capture_output=True, text=True, timeout=5)
+        found = {}
+        for pid in pids.stdout.split():
+            line = subprocess.run(["ps", "-ww", "-o", "command=", "-p", pid], capture_output=True, text=True, timeout=5)
+            found[int(pid)] = line.stdout.strip() + " "
+        return found
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return {}
+
+
+def _stop_runs(force=False):
+    """Stop the meshing and solving started by this process, and only those.
+
+    A solver is stopped by removing its container: its client then ends by itself. Killing the client
+    while it creates the container left that container behind, never started and never removed."""
+    names, pids = [], []
+    for pid, command in _child_commands().items():
+        container = _CONTAINER.match(command)
+        if container:
+            names.append(container[1])
+        if _MESH_COMMAND in command or (container and force):
+            pids.append(pid)
+    for pid in pids:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
+    if names:
+        try:
+            # A container not created yet is not found: the caller asks again.
+            subprocess.run(["docker", "rm", "-f", *names], capture_output=True, timeout=CLIENT_GRACE_S)
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+
+def _ordered(function, jobs, slots):
+    """Results in the order of ``jobs``. When cancelled, queued runs are dropped and running ones stopped."""
+    pool = ThreadPoolExecutor(max_workers=max(1, slots))
+    futures = []
+    try:
+        # Inside the guard: a run may already have started when the last one is queued.
+        for job in jobs:
+            futures.append(pool.submit(function, job))
+        return [future.result() for future in futures]
+    except BaseException:
+        pool.shutdown(wait=False, cancel_futures=True)
+        # Repeated: a run may be between its mesh and its solver when the first signal is sent.
+        asked = time.monotonic()
+        while not all(future.done() for future in futures):
+            _stop_runs(force=time.monotonic() - asked > CLIENT_GRACE_S)
+            time.sleep(0.1)
+        raise
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
 
@@ -156,8 +214,7 @@ class Runner:
             why = REDUCED.get(self._capacity.batches[-1]["reduced_by"], "") if hasattr(self._capacity, "batches") else ""
             self._progress(f"Calculs simultanés limités à {slots} au lieu de {wanted}" + (f" ({why})" if why else ""))
         with self.phase(phase):
-            with _pool(slots) as pool:
-                outcomes = list(pool.map(lambda job: self._one(job, mesh_mm), jobs))
+            outcomes = _ordered(lambda job: self._one(job, mesh_mm), jobs, slots)
             for index, (_result, error) in enumerate(outcomes):
                 if slots > 1 and isinstance(error, RunResourceError):
                     label = jobs[index][1]

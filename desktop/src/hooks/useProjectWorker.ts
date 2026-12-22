@@ -59,6 +59,7 @@ export function createProjectWorkerCallbacks(
     },
     result: (response, payload, context) => {
       const operation = String(payload.operation ?? 'opération');
+      if (operation === 'search_reinforcements') setLivePreview(null);
       if (
         (['save_workshop_profile', 'save_dossier_inputs', 'measure_privacy', 'apply_supplier_rules'].includes(
           operation,
@@ -106,6 +107,7 @@ export function createProjectWorkerCallbacks(
     },
     error: (error, payload) => {
       const parsed = parseError(error);
+      if (payload.operation === 'search_reinforcements') setLivePreview(null);
       setManagedCreationInterrupted(
         String(payload.operation) === 'resolve_project_creation_repair' ||
           (['create_motif_draft', 'create_generated_svg_draft', 'duplicate_project'].includes(
@@ -127,7 +129,11 @@ export function createProjectWorkerCallbacks(
       );
       setError(String(error));
     },
-    progress: (data) => setMessages((messages) => [...messages.slice(-30), String(data.message ?? data.stage)]),
+    progress: (data) => {
+      // The best screened geometry of a running search: a live preview, never a proposal.
+      if (data.search_preview !== undefined) setLivePreview(data.search_preview);
+      setMessages((messages) => [...messages.slice(-30), String(data.message ?? data.stage)]);
+    },
   };
 }
 

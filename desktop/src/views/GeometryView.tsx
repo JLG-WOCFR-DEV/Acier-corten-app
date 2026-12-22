@@ -875,7 +875,11 @@ export function GeometryInspection({
             </button>
           )}
           {mode === 'geometry' && (!!proposal || !!livePreview) && (
-            <p className="helper">Aperçu non appliqué. Appliquez la correction pour la conserver.</p>
+            <p className="helper">
+              {livePreview?.purpose === 'screening_not_verified'
+                ? 'Calcul en cours : meilleure piste provisoire, pas encore vérifiée. Elle ne peut pas être appliquée.'
+                : 'Aperçu non appliqué. Appliquez la correction pour la conserver.'}
+            </p>
           )}
           {active && (
             <section id={detailId} className="verdict-detail" aria-label={active.label}>

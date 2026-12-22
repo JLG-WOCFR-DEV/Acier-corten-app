@@ -237,3 +237,17 @@ test('a search refused for lack of memory keeps the figures of the worker in the
   assert.equal(issue.consequence, 'Le dessin est inchangé.');
   assert.equal(issue.next, message);
 });
+
+test('an abandoned search says the drawing is unchanged and what a new launch will reuse', () => {
+  const issue = operationIssue(
+    JSON.stringify({
+      kind: 'worker_error',
+      code: 'cancelled',
+      message: 'Opération annulée',
+      operation: 'search_reinforcements',
+    }),
+  );
+  assert.equal(issue.title, 'Recherche arrêtée');
+  assert.equal(issue.consequence, 'Le dessin est inchangé.');
+  assert.match(issue.next, /repris si vous relancez/);
+});

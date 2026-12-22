@@ -509,6 +509,12 @@ export function operationIssue(value: unknown): Issue {
       });
     if (operation === 'calculate')
       return { ...runIssue({ execution_status: 'cancelled', reason: message })!, code, operation };
+    if (operation === 'search_reinforcements')
+      return wrap({
+        title: 'Recherche arrêtée',
+        consequence: 'Le dessin est inchangé.',
+        next: 'Les calculs déjà terminés seront repris si vous relancez la recherche sur ce dessin.',
+      });
     if (operation === 'reinsert_ai_retouch' || operation === 'prepare_ai_retouch_handoff')
       return wrap({
         title: 'Retouche IA interrompue',

@@ -72,3 +72,18 @@ test('results choose a valid map over a cancelled latest attempt and stay panel 
   assert.equal(cancelled.results, null);
   assert.equal(model({ data, mode: 'geometry' }).sceneRun, null);
 });
+
+test('the preview of a running search stays on its own panel', () => {
+  const livePreview = {
+    purpose: 'screening_not_verified',
+    panel: 1,
+    after: { findings: [] },
+    preview_svg: '<svg id="search" />',
+  };
+  const own = model({ livePreview, panel: 1 });
+  assert.equal(own.selected.preview_svg, livePreview.preview_svg);
+  assert.equal(own.differences, livePreview);
+  const other = model({ livePreview: { ...livePreview, panel: 2 }, panel: 1 });
+  assert.notEqual(other.selected?.preview_svg, livePreview.preview_svg);
+  assert.equal(other.differences, null);
+});

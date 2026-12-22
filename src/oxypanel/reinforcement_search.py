@@ -31,6 +31,8 @@ from .geometry import metal_signature, polygons
 from .mechanical_case import file_digest, number, read_json, strict, write_json
 from .model import InputError, Settings
 from .search_capacity import Capacity, Runner, RunResourceError, run_memory_mb
+from .svg import write_svg
+from .search_resume import FOLDER as RESUME_FOLDER, ResumeStore
 
 STEP_KINDS = ("bridge", "fillet", "thicken", "offset", "fill")
 MAX_STEPS = 16
@@ -555,12 +557,14 @@ def search(
     repair=True,
     max_repair_rounds=10,
     progress=lambda message: None,
+    show=lambda best: None,
 ):
     """Greedy screened search. ``solve(geometry, mesh_mm, label)`` returns
     ``{'max_displacement_mm', 'nodes' (SVG y-down mm), 'uz', 'summary'}`` or raises.
 
     ``parallel`` and ``capacity(mesh_mm, wanted)`` bound the simultaneous runs; neither changes
-    the steps retained."""
+    the steps retained. ``show`` receives the best screened geometry so far, never a verified one,
+    or None when the search goes back to the original."""
     started = time.perf_counter()
     runner = Runner(solve, parallel, capacity, progress)
     with runner.phase("generation"):
@@ -639,6 +643,7 @@ def search(
             stop = "no_gain"
             break
         progress(f"Tour {index} : {by_label[accepted]['description']} → {current_field['peak']:.4f} mm")
+        show(_best(geometry, steps, current_field["peak"], base))
     else:
         if target_mm is not None and current_field["peak"] <= target_mm:
             stop = "target_reached"
@@ -656,6 +661,8 @@ def search(
             "screen_mesh_mm": screen_mesh_mm,
             "runner": runner,
             "progress": progress,
+            "stiff_peak": stiff_peak,
+            "show": lambda geometry, steps, peak: show(_best(geometry, steps, peak, base) if steps else None),
         }
         repair_report, geometry, steps, result = _repair(
             context, geometry, steps, allowed, max_repair_rounds, base_analysis
@@ -716,6 +723,16 @@ def search(
             "elapsed_seconds": round(time.perf_counter() - started, 1),
             "notice": PROVISIONAL_NOTICE,
         },
+    }
+
+
+def _best(geometry, steps, peak_mm, base):
+    return {
+        "geometry": geometry,
+        "steps": len(steps),
+        "description": describe(steps[-1]),
+        "start_mm": base["max_displacement_mm"],
+        "max_displacement_mm": peak_mm,
     }
 
 
@@ -820,6 +837,7 @@ def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
                         outcome,
                     )
                     score = badness(analysis)
+                    context["show"](geometry, steps, outcome["max_displacement_mm"])
         for item in ranked[len(batch) :]:
             item[6].update(status="checked", reason="Moins de constats corrigés que les candidats vérifiés.")
         rounds.append(
@@ -850,6 +868,7 @@ def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
             + ", ".join(str(n) for n in trimmed)
             + " (le dessin n’est pas modifié sans bénéfice)"
         )
+        context["show"](geometry, steps, result["max_displacement_mm"] if result else context["stiff_peak"])
     report = {
         "allowed_mm": allowed_mm,
         "findings_source": finding_codes(base_analysis),
@@ -865,14 +884,15 @@ def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
 # --------------------------------------------------------------- solver adapter
 
 
-def mechanical_solver(case, work, solver="calculix"):
+def mechanical_solver(case, work, solver="calculix", store=None):
     """Solve a geometry with the project's mechanical case on a given uniform mesh.
 
     The solver sees ``model_geometry(geometry)``. Screening runs live in a temporary folder
     inside ``work`` (not the system temporary folder, often small); only their run.json is
     kept. Verification runs (labels starting with ``verification``) keep their record,
     report, samples and geometry under ``work``; their decks, mesh and full field, which a
-    rerun of ``case.json`` regenerates, are removed and listed in ``pruned.json``."""
+    rerun of ``case.json`` regenerates, are removed and listed in ``pruned.json``.
+    ``store`` gives back the complete screening runs of an interrupted search."""
     from .mechanical import run_case
 
     work = Path(work)
@@ -891,16 +911,23 @@ def mechanical_solver(case, work, solver="calculix"):
             model = model_geometry(geometry)
             source.write_text(model.wkt)
             mesh = search_mesh(case.mesh, mesh_mm)
-            write_json(
-                directory / "case.json",
-                replace(
-                    case,
-                    name=f"{case.name} — {label}",
-                    source="source.wkt",
-                    source_sha256=file_digest(source),
-                    mesh=mesh,
-                ).to_dict(),
+            run_of = replace(
+                case,
+                name=f"{case.name} — {label}",
+                source="source.wkt",
+                source_sha256=file_digest(source),
+                mesh=mesh,
             )
+            key = None if keep or store is None else store.key(run_of)
+            previous = store.load(key) if key else None
+            if previous:
+                result, run_record = previous
+                (work / "criblage").mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(run_record, work / "criblage" / f"{label}.run.json")
+                area = float(model.symmetric_difference(geometry).area)
+                summary = {**result["summary"], "label": label, "model_area_change_mm2": area, "reused": True}
+                return {**result, "summary": summary}
+            write_json(directory / "case.json", run_of.to_dict())
             record = run_case(directory / "case.json", solver, directory / "run")
             if not keep:
                 (work / "criblage").mkdir(parents=True, exist_ok=True)
@@ -930,13 +957,16 @@ def mechanical_solver(case, work, solver="calculix"):
             }
             if keep:
                 summary["pruned_bytes"] = _prune(directory / "run")
-            return {
+            result = {
                 "max_displacement_mm": float(results["max_displacement_mm"]),
                 "nodes": nodes,
                 "uz": uz,
                 "summary": summary,
                 "timings": _run_timings(record, time.perf_counter() - started),
             }
+            if key and record.get("engine_files_match_loaded"):
+                store.save(key, result, directory / "run" / "run.json")
+            return result
         finally:
             if holder is not None:
                 holder.cleanup()
@@ -1185,75 +1215,112 @@ def search_project(
         identifier = "reinforcement-search-" + uuid.uuid4().hex[:12]
         work = _safe(root, "calculations/" + identifier)
         work.mkdir(parents=True)
-        # Coarser meshes on a large panel, measured and announced before any calculation.
-        case = built["case"]
-        started = time.perf_counter()
-        emit({"stage": "search_reinforcements", "message": "Choix des mailles d’après le format et la mémoire du calcul"})
+        proposal = None
         try:
-            plan = mesh_plan(
-                float(geometry.area),
-                requested,
-                case.mesh.max_triangles,
-                case.resources.memory_mb,
-                count=None if solver_factory else mesh_counter(case, geometry, work),
-            )
-            planning = time.perf_counter() - started
-        except InputError:
-            shutil.rmtree(work, ignore_errors=True)
-            raise
-        for item in plan["adjustments"]:
-            emit({"stage": "search_reinforcements", "message": item["message"]})
-        meshes = [plan["used_mm"]["verify"]] + ([plan["used_mm"]["confirm"]] if "confirm" in plan["used_mm"] else [])
-        factory = solver_factory or mechanical_solver
-        limit = case.resources.memory_mb
-
-        def run_mb(mesh_mm):
-            triangles = plan["measured_triangles"].get(f"{mesh_mm:g}")
-            return run_memory_mb(triangles, limit, MB_PER_THOUSAND_TRIANGLES)
-
-        try:
-            found = search(
-                geometry,
-                settings,
-                factory(case, work, solver),
-                analyze=prepared.analyze,
-                target_mm=target,
-                max_rounds=max_rounds,
-                candidates_per_round=candidates_per_round,
-                screen_mesh_mm=plan["used_mm"]["screen"],
-                verify_meshes_mm=meshes,
-                preserved=preserved,
-                max_added_mass_g=budget,
-                parallel=parallel,
-                capacity=None if solver_factory else Capacity(run_mb, case.resources.cpus),
-                repair=repair_findings,
-                progress=lambda message: emit({"stage": "search_reinforcements", "message": message}),
-            )
-        except InputError as error:
-            if error.code == "search_memory" and not any(work.iterdir()):
+            store = None if solver_factory else ResumeStore(root / "calculations" / RESUME_FOLDER, solver)
+            # Coarser meshes on a large panel, measured and announced before any calculation.
+            case = built["case"]
+            started = time.perf_counter()
+            emit({"stage": "search_reinforcements", "message": "Choix des mailles d’après le format et la mémoire du calcul"})
+            try:
+                plan = mesh_plan(
+                    float(geometry.area),
+                    requested,
+                    case.mesh.max_triangles,
+                    case.resources.memory_mb,
+                    count=None if solver_factory else mesh_counter(case, geometry, work),
+                )
+                planning = time.perf_counter() - started
+            except InputError:
                 shutil.rmtree(work, ignore_errors=True)
+                raise
+            for item in plan["adjustments"]:
+                emit({"stage": "search_reinforcements", "message": item["message"]})
+            meshes = [plan["used_mm"]["verify"]] + ([plan["used_mm"]["confirm"]] if "confirm" in plan["used_mm"] else [])
+            solve = solver_factory(case, work, solver) if solver_factory else mechanical_solver(case, work, solver, store)
+            limit = case.resources.memory_mb
+
+            def run_mb(mesh_mm):
+                triangles = plan["measured_triangles"].get(f"{mesh_mm:g}")
+                return run_memory_mb(triangles, limit, MB_PER_THOUSAND_TRIANGLES)
+
+            def show(best):
+                """The best screened geometry so far. It has no proposal: nothing can apply it."""
+                preview = None
+                if best is not None:
+                    changed = best.pop("geometry")
+                    with tempfile.TemporaryDirectory() as folder:
+                        size = settings.panel_width_mm, settings.panel_height_mm
+                        svg = write_svg(Path(folder) / "preview.svg", changed, *size)
+                    preview = {
+                        **best,
+                        "purpose": "screening_not_verified",
+                        "panel": panel,
+                        "base_revision": built["revision"]["id"],
+                        "mesh_mm": plan["used_mm"]["screen"],
+                        "after": prepared.analyze(changed),
+                        "preview_svg": svg,
+                        **corrections.difference_layers(geometry, changed, settings),
+                    }
+                message = "Meilleure piste provisoire affichée" if preview else "Aucune piste retenue : dessin d’origine affiché"
+                emit({"stage": "search_reinforcements", "message": message, "search_preview": preview})
+
+            try:
+                found = search(
+                    geometry,
+                    settings,
+                    solve,
+                    analyze=prepared.analyze,
+                    target_mm=target,
+                    max_rounds=max_rounds,
+                    candidates_per_round=candidates_per_round,
+                    screen_mesh_mm=plan["used_mm"]["screen"],
+                    verify_meshes_mm=meshes,
+                    preserved=preserved,
+                    max_added_mass_g=budget,
+                    parallel=parallel,
+                    capacity=None if solver_factory else Capacity(run_mb, case.resources.cpus),
+                    repair=repair_findings,
+                    progress=lambda message: emit({"stage": "search_reinforcements", "message": message}),
+                    show=show,
+                )
+            except InputError as error:
+                if error.code == "search_memory" and not any(work.iterdir()):
+                    shutil.rmtree(work, ignore_errors=True)
+                if store and error.code != "search_memory" and not isinstance(error, RunResourceError):
+                    store.clear()  # The search has given its answer: nothing is left to resume.
+                raise
+            report = {
+                **found["report"],
+                "mesh_plan": plan,
+                "solver": solver,
+                "reused_runs": store.reused if store else 0,
+                "work_directory": str(work.relative_to(root)),
+            }
+            report["timings"]["wall_seconds"]["mesh_planning"] = round(planning, 3)
+            writing = time.perf_counter()
+            write_json(work / "search.json", {**report, "steps": found["steps"]})
+            parameters = {"steps": found["steps"], **({"preserved_zones": coords} if coords else {})}
+            proposal = corrections._propose(
+                root, panel, "reinforcement_set", parameters, extra={"reinforcement_search": report}
+            )
+            # The proposal cannot hold the time taken to write itself.
+            write_json(
+                work / "timings.json",
+                {
+                    "schema_version": 1,
+                    **report["timings"],
+                    "writing_seconds": round(time.perf_counter() - writing, 3),
+                    "total_seconds": round(time.perf_counter() - started, 3),
+                },
+            )
+            if store:
+                store.clear()
+            return proposal
+        except KeyboardInterrupt:
+            # Abandoned: only the resume folder keeps the complete runs. Neither a partial record
+            # nor a proposal nobody has seen stays behind.
+            shutil.rmtree(work, ignore_errors=True)
+            if proposal:
+                shutil.rmtree(_safe(root, "proposals/" + proposal["id"]), ignore_errors=True)
             raise
-        report = {
-            **found["report"],
-            "mesh_plan": plan,
-            "solver": solver,
-            "work_directory": str(work.relative_to(root)),
-        }
-        report["timings"]["wall_seconds"]["mesh_planning"] = round(planning, 3)
-        writing = time.perf_counter()
-        write_json(work / "search.json", {**report, "steps": found["steps"]})
-        parameters = {"steps": found["steps"], **({"preserved_zones": coords} if coords else {})}
-        proposal = corrections._propose(
-            root, panel, "reinforcement_set", parameters, extra={"reinforcement_search": report}
-        )
-        # The proposal cannot hold the time taken to write itself.
-        write_json(
-            work / "timings.json",
-            {
-                "schema_version": 1,
-                **report["timings"],
-                "writing_seconds": round(time.perf_counter() - writing, 3),
-                "total_seconds": round(time.perf_counter() - started, 3),
-            },
-        )
-        return proposal

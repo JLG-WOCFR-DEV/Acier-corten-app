@@ -1,6 +1,7 @@
 """Bounded geometric proposals. Applying a proposal is a separate explicit action."""
 from collections import Counter
 from pathlib import Path
+import shutil
 import uuid
 from shapely import wkt, affinity
 from shapely.geometry import Point, LineString, Polygon, box
@@ -387,17 +388,22 @@ def _propose(root,panel,operation,parameters,*,extra=None,preserved_zones=None):
     identifier='proposal-'+uuid.uuid4().hex[:12]
     dest=_safe(root,'proposals/'+identifier)
     dest.mkdir(parents=True)
-    (dest/'geometry.wkt').write_text(changed.wkt)
-    write_svg(dest/'preview.svg',changed,settings.panel_width_mm,settings.panel_height_mm)
-    data={'schema_version':1,'id':identifier,'base_revision':revision['id'],'base_source_sha256':project['source']['sha256'],
-          'change_metrics':change_metrics(geometry,changed),
-          'panel':panel,'operation':operation,'parameters':parameters,'difference_area_mm2':difference,
-          'added_metal_mm2':changed.difference(geometry).area,'removed_metal_mm2':geometry.difference(changed).area,
-          'before':before,'after':after,'geometry_sha256':file_digest(dest/'geometry.wkt'),
-          **extra,**(extra_fields or {}),**({'preserved_zones':zones} if zones else {}),
-          'purpose':'proposal_only_not_applied'}
-    write_json(dest/'proposal.json',data)
-    return {**data,'preview_svg':(dest/'preview.svg').read_text(),**difference_layers(geometry,changed,settings)}
+    try:
+        (dest/'geometry.wkt').write_text(changed.wkt)
+        write_svg(dest/'preview.svg',changed,settings.panel_width_mm,settings.panel_height_mm)
+        data={'schema_version':1,'id':identifier,'base_revision':revision['id'],'base_source_sha256':project['source']['sha256'],
+              'change_metrics':change_metrics(geometry,changed),
+              'panel':panel,'operation':operation,'parameters':parameters,'difference_area_mm2':difference,
+              'added_metal_mm2':changed.difference(geometry).area,'removed_metal_mm2':geometry.difference(changed).area,
+              'before':before,'after':after,'geometry_sha256':file_digest(dest/'geometry.wkt'),
+              **extra,**(extra_fields or {}),**({'preserved_zones':zones} if zones else {}),
+              'purpose':'proposal_only_not_applied'}
+        write_json(dest/'proposal.json',data)
+        return {**data,'preview_svg':(dest/'preview.svg').read_text(),**difference_layers(geometry,changed,settings)}
+    except BaseException:
+        # Interrupted or refused while writing: a folder without its record would be a phantom proposal.
+        shutil.rmtree(dest, ignore_errors=True)
+        raise
 
 
 def propose_junction_variants(

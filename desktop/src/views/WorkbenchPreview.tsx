@@ -272,9 +272,11 @@ export function WorkbenchPreview({
           <span className="eyebrow">
             {mode === 'results'
               ? 'EXAMEN DES RÉSULTATS'
-              : mode === 'geometry' && proposal && showProposal
-                ? 'PROPOSITION NON APPLIQUÉE'
-                : 'APERÇU DU MÉTAL'}
+              : mode === 'geometry' && differences?.purpose === 'screening_not_verified'
+                ? 'CALCUL EN COURS · PISTE NON VÉRIFIÉE'
+                : mode === 'geometry' && proposal && showProposal
+                  ? 'PROPOSITION NON APPLIQUÉE'
+                  : 'APERÇU DU MÉTAL'}
           </span>
           <h2>{data.project.name}</h2>
         </div>

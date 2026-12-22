@@ -108,7 +108,9 @@ const defaultBudget = 120;
 // 2 115 → 2 125. Per-chunk limits stay unchanged.
 // 22 December, roadmap C4: the reinforcement search reports its simultaneous runs (Effect contract in main, note in the
 // lazy panel) and its lack of memory; budget 2 168 → 2 170. main stays under 550.
-const totalBudget = 2170;
+// 22 December, roadmap C5: the progressive preview contract, its labels and the message of an abandoned search bring the
+// total to 2 170.2 KiB; budget 2 170 → 2 172. main stays under 550.
+const totalBudget = 2172;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];
