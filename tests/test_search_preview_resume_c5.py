@@ -171,8 +171,8 @@ def test_abandoning_also_stops_a_run_being_prepared(monkeypatch):
     running, stopped = threading.Barrier(3), []
 
     def solve(geometry, mesh_mm, label):
-        running.wait(10)
         try:
+            running.wait(10)  # inside: the interruption can come before this thread has left the barrier
             deadline = time.monotonic() + 20
             while time.monotonic() < deadline:
                 sum(range(100))
