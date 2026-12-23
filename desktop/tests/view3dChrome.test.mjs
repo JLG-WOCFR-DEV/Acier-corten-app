@@ -74,3 +74,11 @@ test('the 3D stylesheet does not invert the stress map', () => {
   assert.match(css, /var\(--surface\)/);
   assert.match(css, /var\(--action\)/);
 });
+
+test('the scrollbars of the page never cross an open dialog, which keeps its own', () => {
+  const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
+  const rule = css.slice(css.indexOf('@supports (hanging-punctuation: first)'));
+  assert.match(rule, /^@supports[^{]*\{\s*\* \{\s*scrollbar-width: var\(--scrollbars-behind-dialog, auto\);/);
+  assert.match(rule, /:root:has\(dialog\[open\]\),\s*dialog:has\(dialog\[open\]\) \{\s*--scrollbars-behind-dialog: none;/);
+  assert.match(rule, /dialog\[open\]:not\(:has\(dialog\[open\]\)\) \{\s*--scrollbars-behind-dialog: auto;/);
+});

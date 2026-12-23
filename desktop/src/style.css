@@ -17,6 +17,21 @@
 body {
   margin: 0;
 }
+/* WebKitGTK paints the fading scrollbars of the page over an open dialog: a grey line crossed it. Only the
+   front dialog keeps its own. A transparent colour would leave their outline. Only WebKit knows hanging
+   punctuation: elsewhere the defect is absent, and removing classic scrollbars would shift the page. */
+@supports (hanging-punctuation: first) {
+  * {
+    scrollbar-width: var(--scrollbars-behind-dialog, auto);
+  }
+  :root:has(dialog[open]),
+  dialog:has(dialog[open]) {
+    --scrollbars-behind-dialog: none;
+  }
+  dialog[open]:not(:has(dialog[open])) {
+    --scrollbars-behind-dialog: auto;
+  }
+}
 /* One control scale for native buttons, fields and selects; heights live in tokens.css. The shadcn Button
    and Input keep their own variants, sized to the same values: h-control, h-control-sm, px-3, px-2, gap-1.5,
    rounded-lg, text-sm and text-xs. */

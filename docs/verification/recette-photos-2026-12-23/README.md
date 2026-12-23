@@ -33,10 +33,10 @@ Installation par `scripts/install-pilot.sh` dans un préfixe séparé, lancée p
 - Une valeur hors limites (plus de 100 mm² d’îlots) est signalée sous le champ, mais « Contrôler tous les panneaux » restait actif et ajoutait un message « Format refusé » sans rapport. **Corrigé** : le bouton est inactif tant que la valeur est refusée, et le message dit « Réglages à compléter · Corrigez les champs signalés ».
 - Avec des centaines d’observations, les repères cachaient le dessin. **Corrigé** en 2D, en 3D et dans « Comparer le motif » : seuls les repères qui ont la place portent leur numéro, les erreurs d’abord ; les autres sont de petits points, qui s’ouvrent au clic. Zoomer fait apparaître d’autres numéros. `5118f` : 21 numéros et 76 points, 32 numéros à 244 %. `6682f` : 42 numéros et 397 points.
 - Après l’ouverture de « Comparer le motif », les repères du dessin principal changeaient de couleur et, d’après leur style, prenaient les clics des outils Mesurer et Déplacer. **Corrigé** : leur style ne dépend plus de cette fenêtre, et Mesurer part bien d’un repère.
-- Un trait gris vertical, sans doute une barre de défilement mal placée, traverse parfois la fenêtre de placement quand la fenêtre change de taille pendant l’import. Cause non établie, non corrigé.
+- Un trait gris vertical traversait parfois la fenêtre de placement. **Corrigé.** Cause : WebKitGTK peint par-dessus la fenêtre les barres de défilement des panneaux situés derrière, le temps qu’elles s’effacent. « Comparer le motif » était touchée aussi. Tant qu’une fenêtre est ouverte, seule celle de devant garde sa barre ; les autres reviennent à la fermeture. La règle ne vise que WebKit : Chromium, donc Windows, garde ses barres et sa mise en page.
 
 ## Niveau de vérification
 
-Les trois corrections ci-dessus ont été revues dans l’application installée le 23 décembre, sans écran, avec `5118f` et `6682f`, en clair ; le dessin 2D aussi en sombre.
+Les quatre corrections ci-dessus ont été revues dans l’application installée le 23 décembre, sans écran, avec `5118f` et `6682f`, en clair ; le dessin 2D aussi en sombre. Trait gris : reproduit avant correction, puis absent dans le placement, la comparaison et le redressement, y compris en redimensionnant ce dernier (version finale vue en sombre).
 
-Revu dans l’application installée. Les 738 essais de l’interface réussissent. Non vu : écran réel avec la carte graphique, macOS, Windows.
+Revu dans l’application installée. Les 743 essais de l’interface réussissent. Non vu : écran réel avec la carte graphique, macOS, Windows.
