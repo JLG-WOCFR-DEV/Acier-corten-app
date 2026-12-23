@@ -53,21 +53,22 @@ export function findingSprites(plate: Plate, findings: readonly Finding[], scale
   return sprites;
 }
 
-// Same colours as the 2D markers (findingMarkers.css): white disc with a rust ring, amber when selected.
-function label(number: number | null, selected: boolean): THREE.CanvasTexture {
+// Same colours as the 2D markers (findingMarkers.css): white disc with a rust ring, filled for an error, amber when
+// selected.
+function label(number: number | null, selected: boolean, error: boolean): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 64;
   const ctx = canvas.getContext('2d')!;
   ctx.beginPath();
   ctx.arc(32, 32, 27, 0, Math.PI * 2);
-  ctx.fillStyle = selected ? '#ffe5b7' : '#ffffff';
+  ctx.fillStyle = selected ? '#ffe5b7' : error ? '#ad3c12' : '#ffffff';
   ctx.fill();
   // The image of a plain dot is drawn very small: its ring must be thick to remain visible.
   ctx.lineWidth = number === null ? 10 : selected ? 6 : 4;
-  ctx.strokeStyle = selected ? '#171717' : '#ad3c12';
+  ctx.strokeStyle = selected ? '#171717' : error ? '#ffffff' : '#ad3c12';
   ctx.stroke();
   if (number !== null) {
-    ctx.fillStyle = '#171717';
+    ctx.fillStyle = error && !selected ? '#ffffff' : '#171717';
     ctx.font = `700 ${number > 99 ? 20 : 28}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -96,13 +97,16 @@ export function createFindingSprites(
     sprites.map(({ finding }) => finding),
     sprites.findIndex(({ finding }) => finding === selected),
   );
-  // Dots all look the same: one image for hundreds of them.
-  let dot: THREE.CanvasTexture | undefined;
+  // Dots of one severity all look the same: one image for hundreds of them.
+  const dots: Partial<Record<'error' | 'other', THREE.CanvasTexture>> = {};
   for (const [i, sprite] of sprites.entries()) {
     const chosen = sprite.finding === selected;
-    const plain = !numbered.has(i);
+    const plain = !numbered.has(i),
+      error = sprite.finding.severity === 'error';
     const material = new THREE.SpriteMaterial({
-      map: plain ? (dot ??= label(null, false)) : label(sprite.number, chosen),
+      map: plain
+        ? (dots[error ? 'error' : 'other'] ??= label(null, false, error))
+        : label(sprite.number, chosen, error),
       depthTest: false,
       toneMapped: false,
       sizeAttenuation: false,

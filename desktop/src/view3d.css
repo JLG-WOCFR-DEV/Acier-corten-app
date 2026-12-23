@@ -74,6 +74,9 @@
 .view3d-stage {
   height: 440px;
   position: relative;
+  container: view3d-stage / inline-size;
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
 }
 .view3d-canvas {
@@ -109,6 +112,23 @@
 .view3d-probe {
   bottom: 12px;
   left: 12px;
+}
+/* Beside the drawing the view is narrow: the caption takes its own lines instead of covering the panel. The reading
+   under the pointer stays over the view, whose size would otherwise change with its length. */
+@container view3d-stage (max-width: 34rem) {
+  .view3d-canvas {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 0;
+    order: 1;
+  }
+  .view3d-caption {
+    position: static;
+    max-width: none;
+    border-width: 0;
+    border-radius: 0;
+  }
 }
 .stress-legend {
   padding: 16px 20px 5px;

@@ -10,7 +10,18 @@ import {
   type MaterialAppearance,
   type MaterialFamily,
 } from '../materialAppearance';
-import { facings, HOURS, hourLabel, LATITUDES, months, sunPosition, type Facing, type SunSetting } from './sun';
+import {
+  backlitFacing,
+  facings,
+  HOURS,
+  hourLabel,
+  LATITUDES,
+  months,
+  sunPosition,
+  sunState,
+  type Facing,
+  type SunSetting,
+} from './sun';
 
 type Props = {
   /** As shown: the project's material when it follows the project. */
@@ -139,7 +150,8 @@ export function AppearancePanel({
             disabled={disabled || !metalVisible}
             onChange={(e) => setAppearance((a) => ({ ...a, scene: e.target.value as MaterialAppearance['scene'] }))}
           >
-            <option value="studio">Studio</option>
+            <option value="studio">Studio neutre</option>
+            <option value="raking">Studio, lumière rasante</option>
             <option value="garden">Jardin</option>
           </select>
         </label>
@@ -209,11 +221,15 @@ export function AppearancePanel({
                 }}
               />
             </label>
-            <p role="status">
-              {position.elevation > 0
-                ? `Hauteur ${Math.round(position.elevation)}°, azimut ${Math.round(position.azimuth)}°.`
-                : 'Soleil sous l’horizon à cette heure : éclairage du ciel seul.'}
-            </p>
+            <button
+              type="button"
+              disabled={disabled || position.elevation <= 0}
+              title="Tourne la face avant à l’opposé du soleil, sans changer l’heure"
+              onClick={() => setSun((s) => ({ ...s, facing: backlitFacing(position.azimuth) }))}
+            >
+              Placer à contre-jour
+            </button>
+            <p role="status">Soleil : {sunState(sun)}.</p>
           </fieldset>
         )}
         {onCapture && (
@@ -223,8 +239,9 @@ export function AppearancePanel({
         )}
       </div>
       <p>
-        Apparence indicative : elle ne change ni la nuance, ni la masse, ni les calculs du projet. Les finitions sont à
-        confirmer avec l’atelier.{!metalVisible ? ' Sélectionnez l’affichage Métal pour comparer les finitions.' : ''}
+        Aspect indicatif : il ne change ni la nuance, ni la masse, ni le DXF, ni les calculs du projet. Le grain est à
+        l’échelle réelle, quels que soient le format et le zoom. Les finitions sont à confirmer avec l’atelier.
+        {!metalVisible ? ' Sélectionnez l’affichage Métal pour comparer les finitions.' : ''}
         {metalVisible && preset.finish === 'weathering'
           ? ' Stades typiques en extérieur, avec alternance de pluie et de séchage ; la patine se forme mal sous abri, en humidité permanente ou en ambiance chlorurée (bord de mer, sels de déneigement).'
           : ''}

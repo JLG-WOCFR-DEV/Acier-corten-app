@@ -214,6 +214,29 @@ roughnessFactor = clamp(roughnessFactor * (1.0 - (macroField - 0.5) * macroAmoun
   // finish does not recompile the shader.
   face.customProgramCacheKey = () => 'macro-notile';
 }
+/** Width of the drawn arris, at most: the light a real cut edge catches where it meets the face. */
+export const ARRIS_MM = 0.4;
+/** Visual arris on the cut edges: near each face the normal turns towards it, so a coated or rusted edge no longer
+ * melts into a face of the same colour. Shading only: no vertex moves and no dimension changes. It fades out once
+ * thinner than a pixel. `halfThickness` 0 draws none. */
+function applyArris(edge: THREE.MeshStandardMaterial, halfThickness: { value: number }) {
+  edge.onBeforeCompile = (shader) => {
+    shader.uniforms.halfThickness = halfThickness;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\nuniform float halfThickness;\nuniform mat3 normalMatrix;`)
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+// The edge maps repeat every ${EDGE_TILE_MM} mm: v is the height through the thickness.
+float arrisZ = vMapUv.y * ${EDGE_TILE_MM}.0, arrisWidth = min(${ARRIS_MM}, halfThickness * 0.3);
+if (halfThickness > 0.0) {
+  float arris = smoothstep(halfThickness - arrisWidth, halfThickness, abs(arrisZ)) * clamp(arrisWidth / max(fwidth(arrisZ), 1e-4), 0.0, 1.0);
+  normal = normalize(normal + normalize(normalMatrix * vec3(0.0, 0.0, sign(arrisZ))) * arris);
+}`,
+      );
+  };
+  edge.customProgramCacheKey = () => 'arris';
+}
 function edgeMaps(preset: MaterialPreset, appearance: MaterialAppearance, size: number, oxide?: Rgb | null) {
   const color = new Uint8Array(size * size * 4),
     orm = new Uint8Array(color.length);
@@ -310,6 +333,8 @@ export function createMetalMaterials(
     side: THREE.DoubleSide,
     clippingPlanes: [clipPlane],
   });
+  const arris = { value: 0 };
+  applyArris(edge, arris);
   let disposed = false,
     photographs: THREE.DataTexture[] = [];
   // The procedural maps draw at once, and stay when the scans cannot load (tests, missing files). The scan
@@ -355,6 +380,8 @@ export function createMetalMaterials(
     edge,
     maps,
     tileMm: preset.tileMm,
+    /** Half the plate's thickness in millimetres, which places the visual arris. */
+    arris,
     /** Resolves true once the photographic maps are shown. */
     scanned,
     dispose: () => {

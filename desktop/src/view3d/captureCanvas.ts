@@ -79,7 +79,7 @@ export async function capturePlateCanvas(input: CaptureInput): Promise<void> {
   record.lines.push(
     metalVisible
       ? appearanceCaption(renderedAppearance)
-      : 'Chants : ' + presetCaption(materialPreset(appearance.preset)) + ' · éclairage studio',
+      : 'Chants : ' + presetCaption(materialPreset(appearance.preset)) + ' · studio neutre',
     'Apparence seule : propriétés du projet et fichiers de découpe inchangés.',
   );
   const layout = captureLayout(source.width, source.height, record.lines.length);

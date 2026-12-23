@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {materialPresets,materialFamilies,familyPresets,defaultAppearance,parseAppearance,serializeAppearance,appearanceCaption,cortenExposures,presetForGrade,projectAppearance,presetCaption,materialPreset,zincDulling} from '../src/materialAppearance.ts';
-import {readFileSync} from 'node:fs';
+import {readdirSync,readFileSync} from 'node:fs';
 import {dataTexture,releasePixels} from '../src/view3d/procedural.ts';
 import {createMetalMaterials,physicalUVs,surfaceSample,edgeSample,EDGE_TILE_MM} from '../src/metalRendering.ts';
 import {createPresentation,scaleReferenceBounds,gardenBounds,HUMAN_HEIGHT_MM} from '../src/view3d/presentation.ts';
@@ -15,8 +15,8 @@ test('appearance preferences never contain physical project settings',()=>{
  for(const raw of [null,'{',JSON.stringify({schema_version:2,preset:'inox-brushed'}),JSON.stringify({schema_version:4,preset:'corten',followProject:true,grain:'vertical',scene:'studio',exposure:'3m'}),JSON.stringify({schema_version:3,preset:'corten',grain:'vertical',scene:'studio',exposure:'3m'}),JSON.stringify({schema_version:2,preset:'corten',grain:'vertical',scene:'studio',exposure:'10y'}),JSON.stringify({schema_version:1,preset:'unknown',grain:'vertical',scene:'studio'})])assert.deepEqual(parseAppearance(raw),defaultAppearance);
  assert.equal(JSON.parse(serializeAppearance({...defaultAppearance,exposure:'3m'})).schema_version,3);
  assert.match(appearanceCaption({...defaultAppearance,preset:'inox-brushed'}),/grain vertical · chants coupe laser azote/);
- assert.match(appearanceCaption({...defaultAppearance,exposure:'3m'}),/^Corten · 3 mois d’exposition · chants coupe laser oxygène/);
- assert.match(appearanceCaption({...defaultAppearance,exposure:'delivery'}),/^Corten · livraison, calamine/);
+ assert.match(appearanceCaption({...defaultAppearance,exposure:'3m'}),/^Aspect indicatif · Corten · 3 mois d’exposition · chants coupe laser oxygène/);
+ assert.match(appearanceCaption({...defaultAppearance,exposure:'delivery'}),/^Aspect indicatif · Corten · livraison, calamine/);
  assert.match(appearanceCaption({...defaultAppearance,preset:'paint-anthracite'}),/chants revêtus/);
 });
 test('version 1 Corten finishes migrate to the nearest exposure stage',()=>{
@@ -44,10 +44,10 @@ test('every material offers its finishes and only the project grade proposes one
 });
 test('captions name the material and the finish; zinc exposes like Corten',()=>{
  assert.equal(presetCaption(materialPreset('anodised-bronze')),'Aluminium AG3 / AG4 · Anodisé bronze');
- assert.match(appearanceCaption({...defaultAppearance,preset:'paint-9010-fine'}),/^Thermolaquage · RAL 9010 blanc pur · fine texture · chants revêtus/);
- assert.match(appearanceCaption({...defaultAppearance,preset:'inox-2b'}),/^Inox 304L \/ 316L · 2B laminé à froid · chants coupe laser azote/);
- assert.match(appearanceCaption({...defaultAppearance,preset:'steel-zinc',exposure:'delivery'}),/^Acier galvanisé · neuf/);
- assert.match(appearanceCaption({...defaultAppearance,preset:'steel-zinc',exposure:'3m'}),/^Acier galvanisé · 3 mois d’exposition/);
+ assert.match(appearanceCaption({...defaultAppearance,preset:'paint-9010-fine'}),/^Aspect indicatif · Thermolaquage · RAL 9010 blanc pur · fine texture · chants revêtus/);
+ assert.match(appearanceCaption({...defaultAppearance,preset:'inox-2b'}),/^Aspect indicatif · Inox 304L \/ 316L · 2B laminé à froid · chants coupe laser azote/);
+ assert.match(appearanceCaption({...defaultAppearance,preset:'steel-zinc',exposure:'delivery'}),/^Aspect indicatif · Acier galvanisé · neuf/);
+ assert.match(appearanceCaption({...defaultAppearance,preset:'steel-zinc',exposure:'3m'}),/^Aspect indicatif · Acier galvanisé · 3 mois d’exposition/);
  assert.equal(zincDulling('delivery'),0);
  const dulling=cortenExposures.map(s=>zincDulling(s.id));
  assert.deepEqual(dulling,[...dulling].sort((a,b)=>a-b));assert.equal(dulling.at(-1),1);
@@ -106,8 +106,8 @@ test('procedural maps are deterministic, periodic, and show directional brushing
 });
 test('presentation is separate from the physical panel and all resources are released',()=>{
  const scene=new THREE.Scene();
- for(const [garden,w,h] of [[false,200,300],[true,200,300],[true,600,900]]){
-  const presentation=createPresentation(scene,w,h,3,garden);
+ for(const [setting,w,h] of [['studio',200,300],['raking',200,300],['garden',200,300],['garden',600,900]]){
+  const presentation=createPresentation(scene,w,h,3,setting);
   assert.equal(presentation.group.userData.role,'presentation');assert.ok(scene.children.includes(presentation.group));
   let released=0,resources=0;presentation.group.traverse(mesh=>{if(mesh instanceof THREE.Mesh){resources+=2;mesh.geometry.addEventListener('dispose',()=>released++);mesh.material.addEventListener('dispose',()=>released++);}});
   presentation.dispose();assert.equal(released,resources);assert.equal(scene.children.length,0);
@@ -165,7 +165,7 @@ test('result walls receive cut coordinates so their striation maps resolve',()=>
 });
 
 test('the garden puts a 1.75 m figure and two posts beside a panel, none beside a small part',()=>{
- const scene=new THREE.Scene(),references=(w,h)=>{const p=createPresentation(scene,w,h,3,true),found=[];p.group.traverse(m=>{if(m.userData.role==='scale-reference')found.push(m)});return {p,found};};
+ const scene=new THREE.Scene(),references=(w,h)=>{const p=createPresentation(scene,w,h,3,'garden'),found=[];p.group.traverse(m=>{if(m.userData.role==='scale-reference')found.push(m)});return {p,found};};
  const small=references(80,80);assert.equal(small.found.length,0);assert.equal(scaleReferenceBounds(80,80,3),null);small.p.dispose();
  const {p,found}=references(600,900);assert.equal(found.length,2+6);
  p.group.updateMatrixWorld(true);const box=new THREE.Box3();found.forEach(m=>box.expandByObject(m));
@@ -215,4 +215,30 @@ test('every finish of a view shares one redraw callback, so none retains the pre
  const source=readFileSync(new URL('../src/view3d/sceneController.ts',import.meta.url),'utf8');
  assert.equal(source.match(/const redraw = /g).length,1);
  assert.doesNotMatch(source,/\(\) => state\??\.render\??\.?\(\),/);
+});
+test('the grain keeps its size in millimetres whatever the format',()=>{
+ const uvAt=(w,h)=>{const g=physicalUVs(new THREE.PlaneGeometry(w,h),240),uv=g.getAttribute('uv'),span=[Math.abs(uv.getX(1)-uv.getX(0)),Math.abs(uv.getY(2)-uv.getY(0))];g.dispose();return span;};
+ for(const [w,h] of [[200,300],[900,1800],[1500,3000]]){const [u,v]=uvAt(w,h);assert.ok(Math.abs(u*240-w)<1e-3&&Math.abs(v*240-h)<1e-3);}
+});
+test('the visual arris is shading only: placed by the thickness, off without it, no vertex moved',()=>{
+ const set=createMetalMaterials(defaultAppearance,new THREE.Plane(),1,16);
+ assert.equal(set.arris.value,0,'views that give no thickness draw none');
+ set.arris.value=1.5;
+ const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <common>\n#include <normal_fragment_maps>'};
+ set.edge.onBeforeCompile(shader);
+ assert.equal(shader.uniforms.halfThickness,set.arris);
+ assert.equal(shader.vertexShader,'#include <begin_vertex>');
+ assert.match(shader.fragmentShader,/halfThickness \* 0\.3/);set.dispose();
+});
+test('the raking key lights the front face at a low angle and is undone with its set',()=>{
+ const scene=new THREE.Scene(),key=new THREE.DirectionalLight('#ffffff',2.2);scene.add(key);
+ const set=createPresentation(scene,600,900,3,'raking'),angle=Math.asin(key.userData.direction.z)*180/Math.PI;
+ assert.ok(angle>5&&angle<20,String(angle));assert.ok(key.intensity>2.2);
+ set.dispose();assert.equal(key.intensity,2.2);
+});
+test('the appearance and the sun stay in the 3D view: no service, project or export reads them',()=>{
+ const root=new URL('../src/',import.meta.url),readers=[];
+ for(const name of readdirSync(root,{recursive:true}).map(String).filter(name=>/\.tsx?$/.test(name)))
+  if(/from '[^']*(materialAppearance|view3d\/sun|\.\/sun)(\.ts)?'/.test(readFileSync(new URL(name,root),'utf8')))readers.push(name);
+ assert.deepEqual(readers.filter(name=>!name.startsWith('view3d/')).sort(),['Plate3D.tsx','WorkshopBending.tsx','metalRendering.ts']);
 });

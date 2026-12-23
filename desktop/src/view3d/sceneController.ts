@@ -23,9 +23,9 @@ import {
 import { recordDebug } from '../debugLog';
 import { WEBGL_LOST, WEBGL_UNAVAILABLE } from '../sessionState';
 import { resolvedSceneTheme, sceneChrome } from '../view3dChrome';
-import { serializeAppearance, type MaterialAppearance } from '../materialAppearance';
+import { serializeAppearance, type MaterialAppearance, type SceneName } from '../materialAppearance';
 import { createMetalMaterials, createStudioEnvironment, physicalUVs } from '../metalRendering';
-import { createPresentation, gardenBounds } from './presentation';
+import { createPresentation, gardenBounds, SET_BACKGROUND } from './presentation';
 import { shadowFrame, sunDirection, sunlight, sunPosition, type SunSetting } from './sun';
 export type SharedCamera = {
   revision: number;
@@ -45,7 +45,7 @@ export type SceneInput = {
   deflectionMaximum?: number;
   clip: number;
   clipAxis: Axis;
-  garden: boolean;
+  scene: SceneName;
   appearance: MaterialAppearance;
   sun: SunSetting;
   projection: Projection;
@@ -60,8 +60,11 @@ type Feedback = {
   setAimed: (view: ViewName) => void;
 };
 /** What the camera frames: the plate, plus the posts and figure of the garden scene. */
-const framedBounds = (current: { data: ViewData; scale: number; garden?: boolean }) =>
-  gardenBounds(deformedBounds(current.data, current.scale), current.data, !!current.garden);
+const framedBounds = (current: { data: ViewData; scale: number; scene?: SceneName }) =>
+  gardenBounds(deformedBounds(current.data, current.scale), current.data, current.scene === 'garden');
+
+/** What the materials depend on: another light keeps them, and their photographed maps. */
+const materialKey = (appearance: MaterialAppearance) => serializeAppearance({ ...appearance, scene: 'studio' });
 
 /** One mounted canvas. Effects in Plate3D own subscriptions and call the matching cleanup. */
 export function createSceneController(
@@ -153,7 +156,7 @@ export function createSceneController(
     metal,
     edgeMetal,
     materials,
-    appearanceKey: serializeAppearance(input().appearance),
+    appearanceKey: materialKey(input().appearance),
     mapMaterial,
     stressField,
     referenceMaterial,
@@ -422,9 +425,7 @@ export function createSceneController(
       if (state.unavailable) return;
       const chrome = sceneChrome(resolvedSceneTheme(document.documentElement.className));
       const metalVisible = input().field === 'metal' || input().data.kind === 'geometry';
-      state.renderer.setClearColor(
-        metalVisible ? (input().appearance.scene === 'garden' ? '#dce5e1' : '#efefef') : chrome.clear,
-      );
+      state.renderer.setClearColor(metalVisible ? SET_BACKGROUND[input().scene] : chrome.clear);
       if (state.paintGrid && state.gridSpan != null) state.paintGrid(state.gridSpan, state.gridZ);
       state.render();
     };
@@ -467,24 +468,22 @@ export function createSceneController(
         current.data.width_mm,
         current.data.height_mm,
         current.data.thickness_mm,
-        !!current.garden,
+        current.scene,
         state.renderer,
         redraw,
       );
       state.renderer.setClearColor(
         metal
-          ? current.garden
-            ? '#dce5e1'
-            : '#efefef'
+          ? SET_BACKGROUND[current.scene]
           : sceneChrome(resolvedSceneTheme(document.documentElement.className)).clear,
       );
       if (state.grid) state.grid.visible = !metal;
-      // The garden's sun intensity at full daylight, before aimSun scales it with the elevation.
+      // The garden's sun intensity at full daylight, before aimLight scales it with the elevation.
       state.gardenSun = state.scene.children.find(
         (item: THREE.Object3D) => item instanceof THREE.DirectionalLight,
       )?.intensity;
       state.metalShown = metal;
-      state.gardenShown = !!current.garden;
+      state.sceneShown = current.scene;
     };
     /** Face colours and material for the current field; the geometry is untouched. */
     state.paint = () => {
@@ -494,25 +493,29 @@ export function createSceneController(
       );
       if (state.colored) state.colored.material = current.field === 'metal' ? state.metal : state.mapMaterial;
     };
-    /** In the garden, the light is the sun of the chosen hour, month and facing; false elsewhere. */
-    state.aimSun = () => {
+    /** A light whose shadow runs far: the garden's sun at the chosen hour, or the studio's raking key. Its shadow
+     * box follows the shadow. False for the neutral studio, whose key keeps a fixed box. */
+    state.aimLight = () => {
       const current = input(),
         light = state.scene.children.find((item: THREE.Object3D) => item instanceof THREE.DirectionalLight) as
           THREE.DirectionalLight | undefined;
-      if (!light || !current.garden) return false;
-      const setting = input().sun,
+      if (!light || current.scene === 'studio') return false;
+      const garden = current.scene === 'garden',
+        setting = current.sun,
         position = sunPosition(setting),
-        direction = sunDirection(position, setting.facing),
+        direction: THREE.Vector3 = garden ? sunDirection(position, setting.facing) : light.userData.direction,
         bounds = framedBounds(current),
         span = Math.max(current.data.width_mm, current.data.height_mm, 1),
         floor = -current.data.height_mm / 2;
-      // The framed scene and the shrubs behind it, which also cast shadows.
-      const box = new THREE.Box3(new THREE.Vector3(...bounds.min), new THREE.Vector3(...bounds.max)).union(
-        new THREE.Box3(
-          new THREE.Vector3(-1.1 * span, floor, -0.65 * span),
-          new THREE.Vector3(1.1 * span, floor + 0.5 * span, 0),
-        ),
-      );
+      const box = new THREE.Box3(new THREE.Vector3(...bounds.min), new THREE.Vector3(...bounds.max));
+      // The shrubs behind the garden's scene also cast shadows.
+      if (garden)
+        box.union(
+          new THREE.Box3(
+            new THREE.Vector3(-1.1 * span, floor, -0.65 * span),
+            new THREE.Vector3(1.1 * span, floor + 0.5 * span, 0),
+          ),
+        );
       const frame = shadowFrame(direction, box, floor),
         shadow = light.shadow.camera;
       light.position.copy(frame.center).addScaledVector(direction, frame.distance);
@@ -525,6 +528,7 @@ export function createSceneController(
       shadow.far = frame.far;
       shadow.updateProjectionMatrix();
       light.shadow.needsUpdate = true;
+      if (!garden) return true;
       const daylight = sunlight(position.elevation);
       light.color.copy(daylight.color);
       light.intensity = state.gardenSun * daylight.scale;
@@ -562,7 +566,7 @@ export function createSceneController(
       const light = state.scene.children.find((item: THREE.Object3D) => item instanceof THREE.DirectionalLight) as
         THREE.DirectionalLight | undefined;
       if (light) light.shadow.normalBias = lit * 0.00005;
-      if (light && !state.aimSun()) {
+      if (light && !state.aimLight()) {
         light.position.copy(light.userData.direction).multiplyScalar(lit * 2.4);
         light.target.position.set(0, 0, 0);
         const shadow = light.shadow.camera;
@@ -591,7 +595,7 @@ export function createSceneController(
       }
       state.paintGrid?.(span, bounds.min[2]);
       if (state.grid) state.grid.visible = !state.metalShown;
-      const frameKey = `${current.garden}:${current.scale}:${current.data.width_mm}:${current.data.height_mm}:${current.data.thickness_mm}:${current.data.max_displacement_mm ?? ''}:${current.data.triangles?.length ?? 0}`;
+      const frameKey = `${current.scene === 'garden'}:${current.scale}:${current.data.width_mm}:${current.data.height_mm}:${current.data.thickness_mm}:${current.data.max_displacement_mm ?? ''}:${current.data.triangles?.length ?? 0}`;
       if (!state.framed || (state.frameKey !== frameKey && !state.userAimed)) {
         state.preset(state.lastPreset || initialView);
         state.framed = true;
@@ -599,6 +603,7 @@ export function createSceneController(
       state.frameKey = frameKey;
     };
     state.stage();
+    state.materials.arris.value = current.data.thickness_mm / 2;
     if (current.data.kind === 'result') {
       // Built once at rest: the amplification, the field and its scale change uniforms, not these buffers.
       const built = resultGeometry(current.data);
@@ -728,7 +733,7 @@ export function createSceneController(
   }
   function setAppearance(appearance: MaterialAppearance) {
     if (!state?.stage || state.unavailable) return;
-    const key = serializeAppearance(appearance),
+    const key = materialKey(appearance),
       previous = key === state.appearanceKey ? undefined : state.materials;
     if (previous) {
       // Same plate, new finish: the meshes keep their buffers and only take the new materials.
@@ -751,9 +756,10 @@ export function createSceneController(
       state.materials = next;
       state.metal = next.face;
       state.edgeMetal = next.edge;
+      next.arris.value = previous.arris.value;
       state.appearanceKey = key;
     }
-    if (!!input().garden !== state.gardenShown) {
+    if (input().scene !== state.sceneShown) {
       state.stage();
       state.frame();
     } else if (previous) state.render();
@@ -766,7 +772,7 @@ export function createSceneController(
     const current = input(),
       metal = current.data.kind === 'geometry' || current.field === 'metal';
     // Entering or leaving the metal view changes the set, and the garden widens the framed scene.
-    if (metal !== state.metalShown || !!current.garden !== state.gardenShown) {
+    if (metal !== state.metalShown || current.scene !== state.sceneShown) {
       state.stage();
       state.frame();
     } else state.render();
@@ -867,7 +873,7 @@ export function createSceneController(
     setProjection,
     syncCamera,
     aimSun() {
-      if (!state.unavailable && state.aimSun?.()) state.render();
+      if (!state.unavailable && input().scene === 'garden' && state.aimLight?.()) state.render();
     },
     resetProbe() {
       state.cancelProbeGesture?.();

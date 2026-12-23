@@ -157,6 +157,7 @@ export default function Plate3D({
   const [choice, setAppearance] = linked('appearance', useState<MaterialAppearance>(storedAppearance));
   const appearance = useMemo(() => projectAppearance(choice, materialGrade), [choice, materialGrade]);
   const [bendingOpen, setBendingOpen] = useState(false);
+  const [findingsShown, setFindingsShown] = useState(true);
   const [captureError, setCaptureError] = useState('');
   const [sun, setSun] = linked('sun', useState<SunSetting>(storedSun));
   const [debug, setDebug] = useState(!startTextured);
@@ -203,7 +204,7 @@ export default function Plate3D({
     clip,
     clipAxis,
     onSelectFinding,
-    garden: metalVisible && appearance.scene === 'garden',
+    scene: metalVisible ? appearance.scene : 'studio',
     appearance,
     sun,
     projection,
@@ -243,8 +244,8 @@ export default function Plate3D({
   useEffect(() => scene.current?.paintField(), [field, colorMaximum, deflectionMaximum, yieldAllowed]);
   useEffect(() => scene.current?.frame(), [scale]);
   useEffect(
-    () => scene.current?.markFindings(data, findings, selectedFinding, scale),
-    [data, findings, selectedFinding, scale],
+    () => scene.current?.markFindings(data, findingsShown ? findings : undefined, selectedFinding, scale),
+    [data, findings, findingsShown, selectedFinding, scale],
   );
   useEffect(() => scene.current?.setClip(), [clip, clipAxis, data, scale]);
   useEffect(() => scene.current?.setProjection(projection), [projection]);
@@ -351,6 +352,17 @@ export default function Plate3D({
           }
           onZoom={(factor) => scene.current?.zoom(factor)}
         />
+        {!!findings?.length && (
+          <button
+            type="button"
+            disabled={!!failure}
+            aria-pressed={findingsShown}
+            title="Les numéros des constats sur la vue 3D"
+            onClick={() => setFindingsShown((shown) => !shown)}
+          >
+            Repères
+          </button>
+        )}
       </div>
       <details className="view3d-advanced">
         <summary>Réglages experts</summary>
@@ -544,7 +556,7 @@ export default function Plate3D({
         {!failure && (
           <>
             <div className="view3d-caption">
-              {amplificationCaption(scale)}
+              {data.kind === 'result' && amplificationCaption(scale)}
               {showLoads &&
                 data.load_context?.status === 'available' &&
                 data.peak_normal?.displacement_mm &&
@@ -555,7 +567,7 @@ export default function Plate3D({
                   </div>
                 )}
               {reference ? ' · référence non déformée, pas un pli permanent' : ''}
-              <br />
+              {data.kind === 'result' && <br />}
               {metalVisible
                 ? appearanceCaption(appearance)
                 : deflection

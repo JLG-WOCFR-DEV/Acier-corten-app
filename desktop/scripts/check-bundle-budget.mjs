@@ -132,7 +132,9 @@ const defaultBudget = 120;
 // 23 December, before and after (D4): the comparator of drawings (8.0 KiB), its two dialogs and the common 3D view are lazy.
 // Main takes the contracts of compare_cuttings and one button: 496.5 → 497.7 KiB, budget 497 → 499. The core of Lucide joins
 // `vendor` (484.1 → 487.1 KiB) instead of moving into main. The total reaches 2 185.6 KiB; budget 2 170 → 2 187.
-const totalBudget = 2187;
+// 23 December, material rendering (D5): the raking studio, its neutral paper, the backlight command and the visual arris of
+// the cut edges, all in the lazy 3D chunks. The total reaches 2 187.7 KiB; budget 2 187 → 2 190.
+const totalBudget = 2190;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

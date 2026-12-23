@@ -207,12 +207,15 @@ export const materialPresets: readonly MaterialPreset[] = [
   ...coating('paint-9005', 'RAL 9005 noir foncé', ['#0e0f11', '#141517']),
   ...coating('paint-9010', 'RAL 9010 blanc pur', ['#e9e5d9', '#f1ece1']),
 ];
+/** Light and set of the metal view. None of them reaches the project, its files or its calculations. */
+export const sceneNames = { studio: 'studio neutre', raking: 'lumière rasante', garden: 'ambiance jardin' } as const;
+export type SceneName = keyof typeof sceneNames;
 export type MaterialAppearance = {
   preset: string;
   /** The material comes from the project's grade when it names one; choosing a material ends this. */
   followProject: boolean;
   grain: 'vertical' | 'horizontal';
-  scene: 'studio' | 'garden';
+  scene: SceneName;
   exposure: CortenExposure;
 };
 export const defaultAppearance: MaterialAppearance = {
@@ -262,7 +265,7 @@ export function parseAppearance(raw: string | null): MaterialAppearance {
       !materialPresets.some((p) => p.id === preset) ||
       typeof followProject !== 'boolean' ||
       !['vertical', 'horizontal'].includes(value.grain) ||
-      !['studio', 'garden'].includes(value.scene) ||
+      !Object.hasOwn(sceneNames, value.scene) ||
       !cortenExposures.some((stage) => stage.id === exposure)
     )
       return { ...defaultAppearance };
@@ -286,5 +289,5 @@ export function appearanceCaption(value: MaterialAppearance): string {
       ? `${material} · ${preset.finish === 'zinc' ? 'neuf' : 'livraison, calamine'}`
       : `${material} · ${cortenExposure(value.exposure).label} d’exposition`
     : presetCaption(preset) + (preset.finish === 'brushed' ? ' · grain ' + value.grain : '');
-  return `${finish} · ${cutLabels[preset.cut]} · ${value.scene === 'garden' ? 'ambiance jardin' : 'éclairage studio'} · aperçu indicatif`;
+  return `Aspect indicatif · ${finish} · ${cutLabels[preset.cut]} · ${sceneNames[value.scene]}`;
 }

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {defaultSun, parseSun, serializeSun, shadowFrame, sunCaption, sunDirection, sunlight, sunPosition} from '../src/view3d/sun.ts';
+import {backlitFacing, defaultSun, facings, parseSun, serializeSun, shadowFrame, sunCaption, sunDirection, sunlight, sunPosition, sunSide} from '../src/view3d/sun.ts';
 
 const near = (a, b, tolerance, label) => assert.ok(Math.abs(a - b) <= tolerance, `${label}: ${a} vs ${b}`);
 
@@ -73,4 +73,19 @@ test('settings are stored, validated and described', () => {
   assert.deepEqual(parseSun(serializeSun({...custom, facing: 'up'})), defaultSun);
   assert.match(sunCaption(custom), /21 décembre, 9 h 30 solaire, face avant vers sud-est, latitude 43.5° N · hauteur \d+°/);
   assert.match(sunCaption({...custom, hour: 4}), /sous l’horizon/);
+});
+
+test('the backlight turns the front face away from the sun at any hour, and the caption says so', () => {
+  for (const month of [3, 6, 12])
+    for (let hour = 9; hour <= 15; hour++) {
+      const position = sunPosition({month, hour, latitude: 48}),
+        facing = backlitFacing(position.azimuth);
+      assert.ok(facings.some((f) => f.id === facing));
+      assert.equal(sunSide(position, facing), 'behind', `${month}, ${hour} h`);
+      assert.match(sunCaption({month, hour, latitude: 48, facing}), /contre-jour$/);
+    }
+  assert.equal(backlitFacing(180), 'N');
+  assert.equal(backlitFacing(359), 'S');
+  assert.equal(sunSide({elevation: 20, azimuth: 180}, 'S'), 'front');
+  assert.equal(sunSide({elevation: 20, azimuth: 90}, 'S'), 'along');
 });

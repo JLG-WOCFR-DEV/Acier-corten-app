@@ -7,13 +7,18 @@ import {
   lawnVariation,
   shrubGeometry,
   skyEnvironment,
+  RAKING_KEY_DIRECTION,
   STUDIO_KEY_DIRECTION,
   SUN_DIRECTION,
 } from './scenery.ts';
+import type { SceneName } from '../materialAppearance.ts';
 
 // The illustrative set and its scale references, used by the 3D view only. Kept apart from metalRendering,
 // which the bending view also loads for its materials and studio light.
 
+/** Mid-grey paper, and the colour behind it: a white panel and a black one both stand out. */
+const STUDIO_PAPER = '#a9a8a5';
+export const SET_BACKGROUND: Record<SceneName, string> = { studio: '#c9c8c5', raking: '#adacaa', garden: '#dce5e1' };
 /** Height of the garden figure, for scale only. */
 export const HUMAN_HEIGHT_MM = 1750;
 const HUMAN_SCALE_FROM_MM = 400,
@@ -52,11 +57,13 @@ export function createPresentation(
   width: number,
   height: number,
   thickness: number,
-  garden: boolean,
+  setting: SceneName,
   renderer?: THREE.WebGLRenderer,
   /** Called when a photographed environment replaces the computed one, to draw it. */
   onChange?: () => void,
 ) {
+  const garden = setting === 'garden',
+    raking = setting === 'raking';
   let disposed = false;
   const span = Math.max(width, height, 1),
     floor = -height / 2 - 0.1,
@@ -93,7 +100,7 @@ export function createPresentation(
   }
   tune(sun?.shadow, { radius: garden ? 2 : 5 });
   // Plate3D places the key light along this direction at the scale of the framed scene.
-  if (sun) sun.userData.direction = garden ? SUN_DIRECTION : STUDIO_KEY_DIRECTION;
+  if (sun) sun.userData.direction = garden ? SUN_DIRECTION : raking ? RAKING_KEY_DIRECTION : STUDIO_KEY_DIRECTION;
   tune(scene, { fog: garden ? new THREE.Fog(GARDEN_HAZE, span * 4, span * 16) : null });
   if (garden) {
     const textures = gardenTextures(renderer?.capabilities.getMaxAnisotropy());
@@ -207,17 +214,30 @@ export function createPresentation(
       add(new THREE.SphereGeometry(105, 20, 14), figure(), x, floor + HUMAN_HEIGHT_MM - 105, z);
     }
   } else {
+    // The raking key does the drawing: the softboxes and the ambient light would fill the relief it reveals.
+    if (raking) {
+      tune(sun, { intensity: 7 });
+      tune(hemi, { intensity: 0.2 });
+      tune(scene, { environmentIntensity: 0.4 });
+    }
     // Paper sweep: the plate stands on the floor and its shadow runs up the cove behind it.
     const back = Math.max(thickness * 3, span * 0.45),
       cove = receive(
         new THREE.Mesh(
-          coveGeometry(span * 12, span * 6, back, span * 0.5, span * 6),
-          new THREE.MeshStandardMaterial({ color: '#e6e5e2', roughness: 0.92 }),
+          coveGeometry(span * 24, span * 9, back, span * 0.5, span * 6),
+          new THREE.MeshStandardMaterial({
+            color: STUDIO_PAPER,
+            roughness: 0.92,
+            vertexColors: true,
+            transparent: true,
+          }),
         ),
       );
     cove.position.y = floor;
+    // Blended for its faded edges, yet behind the other transparent objects (undeformed reference, findings).
+    cove.renderOrder = -1;
     // Rim light from behind: draws the cut edges and the holes' walls against the paper.
-    const rim = new THREE.DirectionalLight('#ffffff', 0.8);
+    const rim = new THREE.DirectionalLight('#ffffff', raking ? 0.3 : 0.8);
     rim.position.set(span * 1.6, span * 2, -span * 3);
     group.add(rim);
     undo.push(() => rim.dispose());

@@ -88,6 +88,14 @@ export function sunDirection(position: { elevation: number; azimuth: number }, f
     relative = (position.azimuth - front) * RAD;
   return new THREE.Vector3(-Math.cos(h) * Math.sin(relative), Math.sin(h), Math.cos(h) * Math.cos(relative));
 }
+/** The front face's side of the light: lit from the front, along the face (within 15°), or from behind. */
+export function sunSide(position: { elevation: number; azimuth: number }, facing: Facing) {
+  const toFace = sunDirection(position, facing).z;
+  return Math.abs(toFace) < Math.sin(15 * RAD) ? 'along' : toFace > 0 ? 'front' : 'behind';
+}
+/** The facing that puts the sun behind the panel, against the light. */
+export const backlitFacing = (azimuth: number): Facing => facings[(Math.round(azimuth / 45) + 4) % 8].id;
+const sides = { front: 'face avant éclairée', along: 'lumière rasante sur la face', behind: 'contre-jour' };
 /** Warmer and dimmer near the horizon, as the light crosses more atmosphere. Indicative. */
 export function sunlight(elevation: number) {
   const low = THREE.MathUtils.smoothstep(elevation, 2, 18);
@@ -136,13 +144,15 @@ export function shadowFrame(direction: THREE.Vector3, box: THREE.Box3, floorY: n
 }
 
 export const hourLabel = (hour: number) => `${Math.floor(hour)} h${hour % 1 ? ' 30' : ''}`;
-/** One line for captures and the panel: the setting, then where the sun stands. */
+/** Where the sun stands, and which way it lights the panel. */
+export function sunState(setting: SunSetting) {
+  const position = sunPosition(setting);
+  return position.elevation > 0
+    ? `hauteur ${Math.round(position.elevation)}°, azimut ${Math.round(position.azimuth)}°, ${sides[sunSide(position, setting.facing)]}`
+    : 'sous l’horizon, ciel seul';
+}
+/** One line for captures: the setting, then the sun's state. */
 export function sunCaption(setting: SunSetting) {
-  const position = sunPosition(setting),
-    facing = facings.find((f) => f.id === setting.facing)!.label.toLowerCase();
-  const where =
-    position.elevation > 0
-      ? `hauteur ${Math.round(position.elevation)}°, azimut ${Math.round(position.azimuth)}°`
-      : 'sous l’horizon, ciel seul';
-  return `Soleil indicatif : 21 ${months[setting.month - 1]}, ${hourLabel(setting.hour)} solaire, face avant vers ${facing}, latitude ${setting.latitude}° N · ${where}`;
+  const facing = facings.find((f) => f.id === setting.facing)!.label.toLowerCase();
+  return `Soleil indicatif : 21 ${months[setting.month - 1]}, ${hourLabel(setting.hour)} solaire, face avant vers ${facing}, latitude ${setting.latitude}° N · ${sunState(setting)}`;
 }
