@@ -250,6 +250,16 @@ def test_excessive_child_logs_are_refused_even_when_child_exits(source, tmp_path
     clean_outputs(tmp_path / "out.svg")
 
 
+def test_a_trace_replaced_while_it_is_watched_is_not_an_error(tmp_path, monkeypatch):
+    trace = tmp_path / "output.raw.svg"
+    trace.write_text("x" * 2048)
+    assert raster._oversized(trace, replace(raster.DEFAULT_LIMITS, max_output_bytes=1024))
+    trace.unlink()
+    # The clean-up of a mask removed the trace just after it had been seen.
+    monkeypatch.setattr(type(trace), "exists", lambda *_args, **_kwargs: True)
+    assert not raster._oversized(trace, raster.DEFAULT_LIMITS)
+
+
 def test_excessive_native_output_rejected(source, tmp_path, monkeypatch):
     children = fault_child(
         monkeypatch, 'import sys,time; from pathlib import Path; Path(sys.argv[1]).write_text("x"*2048); time.sleep(30)'

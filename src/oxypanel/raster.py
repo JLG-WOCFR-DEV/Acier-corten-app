@@ -312,6 +312,14 @@ def _trace_repaired(paths, gray, threshold, limits, refusal):
     raise refusal
 
 
+def _oversized(path, limits):
+    """Size of a file the child may be replacing: cleaning a mask removes one trace before writing the next."""
+    try:
+        return path.stat().st_size > limits.max_output_bytes
+    except FileNotFoundError:
+        return False
+
+
 def _outputs(target):
     return {"svg": target, "raw_svg": target.with_suffix(".raw.svg"), "mask": target.with_suffix(".binary.png")}
 
@@ -524,7 +532,7 @@ def vectorize(
                         raise InputError(
                             "Délai de conversion dépassé ; aucun dessin accepté.", code="vectorization_timeout"
                         )
-                    if any(p.exists() and p.stat().st_size > limits.max_output_bytes for p in staged.values()):
+                    if any(_oversized(path, limits) for path in staged.values()):
                         raise InputError("Dessin converti trop volumineux.", code="vectorization_output")
                     if (
                         max(os.fstat(stdout.fileno()).st_size, os.fstat(stderr.fileno()).st_size)
