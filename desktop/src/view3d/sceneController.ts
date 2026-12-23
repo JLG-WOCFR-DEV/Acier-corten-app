@@ -58,6 +58,8 @@ type Feedback = {
   setProbe: (message: string) => void;
   setHover: (message: string) => void;
   setAimed: (view: ViewName) => void;
+  /** Another stage of the finish is being composed: the one still on the plate, undefined once it is replaced. */
+  setComposing?: (worn: MaterialAppearance | undefined) => void;
 };
 /** What the camera frames: the plate, plus the posts and figure of the garden scene. */
 const framedBounds = (current: { data: ViewData; scale: number; scene?: SceneName }) =>
@@ -71,9 +73,11 @@ export function createSceneController(
   el: HTMLDivElement,
   initialView: ViewName,
   input: () => SceneInput,
-  { setFailure, setHover, setProbe, setAimed }: Feedback,
+  { setFailure, setHover, setProbe, setAimed, setComposing }: Feedback,
 ) {
   setFailure('');
+  // A scene rebuilt while a stage was being composed starts on the finish asked for.
+  setComposing?.(undefined);
   let state: any;
   // Shared by every finish. A closure made where a finish replaces the previous one would hold the previous one,
   // and so each finish shown since the view opened.
@@ -156,7 +160,10 @@ export function createSceneController(
     metal,
     edgeMetal,
     materials,
+    // The finish asked for, and the one on the plate: they differ while a stage is being composed.
     appearanceKey: materialKey(input().appearance),
+    wornKey: materialKey(input().appearance),
+    worn: input().appearance,
     mapMaterial,
     stressField,
     referenceMaterial,
@@ -411,6 +418,7 @@ export function createSceneController(
     }
     if (state.findings) state.disposeFindings?.(state.findings);
     state.presentation?.dispose();
+    state.pending?.dispose();
     state.materials.dispose();
     disposeEnvironment();
     light.dispose();
@@ -731,33 +739,59 @@ export function createSceneController(
       }
     };
   }
+  /** The scene takes a new finish: the meshes keep their buffers and only change materials. */
+  function wear(next: ReturnType<typeof createMetalMaterials>, appearance: MaterialAppearance) {
+    const previous: ReturnType<typeof createMetalMaterials> = state.materials;
+    const swap = (material: THREE.Material) =>
+      material === previous.face ? next.face : material === previous.edge ? next.edge : material;
+    for (const object of state.bucket)
+      object.traverse((mesh: any) => {
+        if (!mesh.isMesh) return;
+        if (next.tileMm !== previous.tileMm && ['face', 'wall', 'solid'].includes(mesh.userData.role))
+          physicalUVs(mesh.geometry, next.tileMm);
+        mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
+      });
+    state.materials = next;
+    state.metal = next.face;
+    state.edgeMetal = next.edge;
+    next.arris.value = previous.arris.value;
+    state.worn = appearance;
+    state.wornKey = materialKey(appearance);
+    return previous;
+  }
   function setAppearance(appearance: MaterialAppearance) {
     if (!state?.stage || state.unavailable) return;
-    const key = materialKey(appearance),
-      previous = key === state.appearanceKey ? undefined : state.materials;
-    if (previous) {
-      // Same plate, new finish: the meshes keep their buffers and only take the new materials.
-      const next = createMetalMaterials(
-        appearance,
-        state.clipPlane,
-        state.renderer.capabilities.getMaxAnisotropy(),
-        undefined,
-        redraw,
-      );
-      const swap = (material: THREE.Material) =>
-        material === previous.face ? next.face : material === previous.edge ? next.edge : material;
-      for (const object of state.bucket)
-        object.traverse((mesh: any) => {
-          if (!mesh.isMesh) return;
-          if (next.tileMm !== previous.tileMm && ['face', 'wall', 'solid'].includes(mesh.userData.role))
-            physicalUVs(mesh.geometry, next.tileMm);
-          mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
-        });
-      state.materials = next;
-      state.metal = next.face;
-      state.edgeMetal = next.edge;
-      next.arris.value = previous.arris.value;
+    const key = materialKey(appearance);
+    let previous: ReturnType<typeof createMetalMaterials> | undefined;
+    if (key !== state.appearanceKey) {
       state.appearanceKey = key;
+      // A finish still being composed is no longer the one asked for.
+      state.pending?.dispose();
+      state.pending = undefined;
+      setComposing?.(undefined);
+      if (key !== state.wornKey) {
+        const next = createMetalMaterials(
+          appearance,
+          state.clipPlane,
+          state.renderer.capabilities.getMaxAnisotropy(),
+          undefined,
+          redraw,
+        );
+        if (appearance.preset === state.worn.preset) {
+          // Another stage of the same finish: the one shown stays until the next is composed, so an evolution runs
+          // from stage to stage without the computed maps in between.
+          state.pending = next;
+          setComposing?.(state.worn);
+          void next.scanned.then(() => {
+            if (state.pending !== next || state.unavailable) return;
+            state.pending = undefined;
+            const worn = wear(next, appearance);
+            state.render();
+            worn.dispose();
+            setComposing?.(undefined);
+          });
+        } else previous = wear(next, appearance);
+      }
     }
     if (input().scene !== state.sceneShown) {
       state.stage();

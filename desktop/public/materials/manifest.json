@@ -48,24 +48,25 @@
    }
   },
   "rust": {
-   "asset": "Poly Haven rust_coarse_01",
+   "asset": "ambientCG Rust009",
    "sources": {
-    "color": "369f69eb86a7dcc4e5b6e30b1f3a4da5ce6ba50cf417de937efb4f09101f88d4",
-    "normal": "08ae69576b453b0970f5982d359897f09aae41c7cb18c19c02de37324160625c",
-    "arm": "a1843634545090d8b89052f0369a7d015d18758ff3e133d1b52487b4c5344dab"
+    "color": "1fbd905b7256bd4909b4eee8cb0ae230866ad7582da1806bb052ff6de8b11a73",
+    "normal": "81a273e04d71442668fbdb7c635e67c0d3b9baa5c69f80c82e988e147fddc73f",
+    "height": "c289ea4bb924edbb2c36d15f2095595860afb6a677892c608874e0dd8fcc4e88",
+    "roughness": "5921eccf68bfa42c1b507ef7b9b5ee33e95b2637afd3425f392803c5711465d0"
    },
    "outputs": {
     "color": {
      "file": "rust-color.webp",
-     "sha256": "6a7df0d22d2c1b96ce478dad35d9406d72d07c086e67d5c50b097fee57f8c671"
+     "sha256": "0242919378816ea4a56fc704a0c95a1dbb5f098f79465990eb6607a7003963de"
     },
     "normal": {
      "file": "rust-normal.jpg",
-     "sha256": "dd2a2a1d496487710237238d18c7988ac38b0843310588719496307637eab761"
+     "sha256": "cdc7f471587a15d6ec7e57c5fcc928c0bcfa1eeab2629047fb8dda9f71419e67"
     },
     "hrm": {
      "file": "rust-hrm.jpg",
-     "sha256": "31f8960e986c5395f8a970dd6b80f98f7d322472a43359796c9cc7a4c928694b"
+     "sha256": "e015ca164f098d4a1ef5740bb0a6354bfd8fedf5a006700f266446c7d4229c81"
     }
    }
   },

@@ -157,6 +157,8 @@ export default function Plate3D({
   const [choice, setAppearance] = linked('appearance', useState<MaterialAppearance>(storedAppearance));
   const appearance = useMemo(() => projectAppearance(choice, materialGrade), [choice, materialGrade]);
   const [bendingOpen, setBendingOpen] = useState(false);
+  // The stage still on the plate while the next one is composed: the caption and the capture name what is shown.
+  const [worn, setComposing] = useState<MaterialAppearance>();
   const [findingsShown, setFindingsShown] = useState(true);
   const [captureError, setCaptureError] = useState('');
   const [sun, setSun] = linked('sun', useState<SunSetting>(storedSun));
@@ -193,6 +195,7 @@ export default function Plate3D({
     else setScaleState(value);
   };
   const metalVisible = data.kind === 'geometry' || field === 'metal';
+  const shownAppearance = worn ? { ...worn, scene: appearance.scene } : appearance;
   const renderedAppearance = { ...appearance, scene: metalVisible ? appearance.scene : 'studio' };
   const yieldAllowed = yieldComparison && data.model_assessment?.yield.ratio != null;
   const input: SceneInput = {
@@ -228,6 +231,7 @@ export default function Plate3D({
       setHover,
       setProbe,
       setAimed,
+      setComposing,
     });
     scene.current = controller;
     return () => {
@@ -289,8 +293,8 @@ export default function Plate3D({
           metalVisible,
           shownMax,
           physicalMax,
-          appearance,
-          renderedAppearance,
+          appearance: shownAppearance,
+          renderedAppearance: { ...shownAppearance, scene: renderedAppearance.scene },
           sun,
         }),
       )
@@ -477,6 +481,7 @@ export default function Plate3D({
             setAppearance={setAppearance}
             disabled={!!failure}
             metalVisible={metalVisible}
+            composing={!!worn}
             sun={sun}
             setSun={setSun}
             onCapture={data.kind === 'geometry' || textured ? capture : undefined}
@@ -569,7 +574,7 @@ export default function Plate3D({
               {reference ? ' · référence non déformée, pas un pli permanent' : ''}
               {data.kind === 'result' && <br />}
               {metalVisible
-                ? appearanceCaption(appearance)
+                ? appearanceCaption(shownAppearance)
                 : deflection
                   ? 'Flèche |Uz| · bleu 0 → rouge ' + fmt(shownMax) + ' mm'
                   : shownField === 'stress'

@@ -146,7 +146,15 @@ export const MACRO_VARIATION: Record<MaterialPreset['finish'], number> = {
   paint: 0.03,
 };
 const MACRO_GLSL = `uniform float macroTile, macroAmount, macroHue;
-float macroHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Integers, so neighbouring cells agree exactly on their common corner. A sine times a large number does not: its
+// rounding differs between two spellings of the same corner, which cut straight lines across the finish.
+float macroHash(vec2 p) {
+  uvec2 q = uvec2(ivec2(p));
+  uint h = q.x * 0x9E3779B1u ^ q.y * 0x85EBCA77u;
+  h = (h ^ (h >> 15)) * 0x2C1B3C6Du;
+  h = (h ^ (h >> 12)) * 0x297A2D39u;
+  return float((h ^ (h >> 15)) >> 8) / 16777216.0;
+}
 float macroNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
@@ -158,10 +166,10 @@ float macroNoise(vec2 p) {
 const NO_TILE_GLSL = `vec2 noTileA, noTileB, noTileDx, noTileDy;
 float noTileBlend;
 void noTileSetup(vec2 uv) {
-  float l = macroNoise(uv * 1.1) * 5.0, i = floor(l);
+  float l = macroNoise(uv * 1.1) * 4.0, i = floor(l);
   noTileA = sin(vec2(3.0, 7.0) * i);
   noTileB = sin(vec2(3.0, 7.0) * (i + 1.0));
-  noTileBlend = smoothstep(0.35, 0.65, fract(l));
+  noTileBlend = smoothstep(0.42, 0.58, fract(l));
   noTileDx = dFdx(uv);
   noTileDy = dFdy(uv);
 }

@@ -6,7 +6,7 @@ import {
   type MaterialAppearance,
 } from '../materialAppearance.ts';
 import { cells, clamp01, hash, hexRgb, mix, smoothstep, type Rgb } from './procedural.ts';
-import { MILL_DIFFUSE, rustCover, weatheringField } from './weathering.ts';
+import { MILL_DIFFUSE, rustClouds, rustCover, weatheringField } from './weathering.ts';
 
 /** Photographic layers built by scripts/build_material_textures.py from CC0 scans (public/materials/SOURCES.md). */
 export type LayerName = 'millscale' | 'flashrust' | 'rust' | 'patina' | 'brushed';
@@ -95,11 +95,18 @@ function fieldGrid(appearance: MaterialAppearance, grid: number) {
     value: new Float32Array(grid * grid),
     age: new Float32Array(grid * grid),
     streak: new Float32Array(grid * grid),
+    cloud: new Float32Array(grid * grid),
+    deposit: new Float32Array(grid * grid),
+    scar: new Float32Array(grid * grid),
   };
   for (let y = 0; y < grid; y++)
     for (let x = 0; x < grid; x++) {
       const f = weatheringField(appearance.exposure, x / grid, y / grid),
+        clouds = rustClouds(x / grid, y / grid),
         i = y * grid + x;
+      values.cloud[i] = clouds.cloud;
+      values.deposit[i] = clouds.deposit;
+      values.scar[i] = clouds.scar;
       values.value[i] = f.value;
       values.age[i] = f.age;
       values.streak[i] = f.streak;
@@ -121,8 +128,26 @@ function fieldGrid(appearance: MaterialAppearance, grid: number) {
   return { ...values, sample };
 }
 
-const MILL_METALNESS = 0.55,
+/** What each stage adds to its layers: how far the clouds pull the age apart, the golden grains lying on the rust,
+ * and the scars of mill scale left inside it. */
+const RUST_DETAIL: Record<MaterialAppearance['exposure'], { spread: number; grains: number; scars: number }> = {
+  delivery: { spread: 0, grains: 0, scars: 0 },
+  '2w': { spread: 0.25, grains: 0.35, scars: 0 },
+  '1m': { spread: 0.6, grains: 0.7, scars: 0 },
+  '3m': { spread: 1.7, grains: 0.9, scars: 0 },
+  '6m': { spread: 1.8, grains: 0.9, scars: 0.9 },
+  '1y': { spread: 1.6, grains: 0.8, scars: 0.75 },
+  '3y': { spread: 1.1, grains: 0.35, scars: 0.35 },
+};
+const GRAIN_RGB = [184, 119, 62],
+  SCAR_RGB = [124, 113, 104],
+  // The scanned orange is a little too vivid for a whole panel.
+  RUST_TINT = [0.92, 0.97, 1.05],
+  // The scanned patina is redder than a sheltered one: towards a dark brown.
+  PATINA_TINT = [0.86, 1.02, 1.2],
+  MILL_METALNESS = 0.55,
   MILL_TINT = [1.04, 1.1, 1.2],
+  GRAIN_RELIEF = 0.55,
   // Crystals across the tile: about 11 mm each on the 450 mm zinc tile.
   SPANGLE_CELLS = 40;
 export type ScannedMaps = {
@@ -272,12 +297,13 @@ export function composeScanned(
   const mill = layers.millscale!,
     // Mill scale is an oxide, not bare metal: the scan's dark grey takes a slight blue cast and keeps part of
     // its metallic sheen.
-    [gr, gg, gb] = MILL_TINT,
     ramp = [layers.flashrust!, layers.rust!, layers.patina!],
     stage = cortenExposure(appearance.exposure),
     field = fieldGrid(appearance, 256),
     thicken = smoothstep(0.1, 0.45, stage.age),
     spreading = stage.rust > 0 && stage.rust < 1;
+  const detail = RUST_DETAIL[appearance.exposure],
+    relief = new Float32Array(count);
   let oxideR = 0,
     oxideG = 0,
     oxideB = 0,
@@ -288,8 +314,14 @@ export function composeScanned(
         o = i * 4,
         u = x / size,
         v = y / size,
-        age = field.sample(field.age, u, v),
-        streak = field.sample(field.streak, u, v);
+        streak = field.sample(field.streak, u, v),
+        // The photographed grain roughens every border: patches, deposits and scars.
+        speck = hash(x * 0.37, y * 0.73) - 0.5,
+        age = clamp01(
+          field.sample(field.age, u, v) +
+            (field.sample(field.cloud, u, v) - 0.5) * detail.spread +
+            ramp[2].height[i] * 0.05 * Math.min(1, detail.spread),
+        );
       // The threshold is applied per pixel on the coarse field plus the photographed grain: patch borders are
       // sharp and follow the scans instead of the grid. The grain is zero-mean, so the covered share holds.
       const grain = (ramp[0].height[i] * 0.6 + mill.height[i] * 0.4) * 0.022,
@@ -303,27 +335,47 @@ export function composeScanned(
         pits = spreading
           ? smoothstep(2.1 - stage.rust * 1.8, 2.4 - stage.rust * 1.8, ramp[0].height[i] + mill.height[i] * 0.5) * 0.85
           : 0,
-        rust = Math.max(patch, pits),
-        bare = 1 - rust;
+        scar =
+          detail.scars *
+          smoothstep(0.76, 0.86, field.sample(field.scar, u, v) + ramp[2].height[i] * 0.03 + speck * 0.34),
+        rust = Math.max(patch, pits) * (1 - scar),
+        bare = 1 - rust,
+        // Loose oxide: grains of a pixel or two, gathered in the deposits and scattered elsewhere.
+        deposit = smoothstep(0.5, 0.66, field.sample(field.deposit, u, v) + ramp[1].height[i] * 0.015),
+        gold =
+          detail.grains *
+          rust *
+          smoothstep(0.42 - deposit * 0.5, 0.5 - deposit * 0.12, speck + ramp[0].height[i] * 0.05 * deposit) *
+          (0.3 + 0.5 * deposit);
       // Fresh orange → coarse brown → violet-brown patina; the higher grain changes first.
-      const a = ramp[age < 0.5 ? 0 : 1],
-        b = ramp[age < 0.5 ? 1 : 2];
-      let t = age < 0.5 ? age * 2 : (age - 0.5) * 2;
+      const young = age < 0.5,
+        a = ramp[young ? 0 : 1],
+        b = ramp[young ? 1 : 2];
+      let t = young ? age * 2 : (age - 0.5) * 2;
       t = smoothstep(0, 1, clamp01(t + (b.height[i] - a.height[i]) * 0.12 * Math.min(t, 1 - t) * 4));
       const s = 1 - t,
+        // The orange itself browns with age, so a cloud fades into the patina instead of being cut out of it.
+        brown = young ? 1 : 1 - 0.9 * (age - 0.5),
         // Run-off: lighter orange streaks on young rust, darker ones on the patina.
-        runoff = (1 + streak * 0.5 * (age < 0.4 ? 0.18 : -0.3)) * rust;
-      const r = mill.color[o] * gr * bare + (a.color[o] * s + b.color[o] * t) * runoff,
-        g = mill.color[o + 1] * gg * bare + (a.color[o + 1] * s + b.color[o + 1] * t) * runoff,
-        bl = mill.color[o + 2] * gb * bare + (a.color[o + 2] * s + b.color[o + 2] * t) * runoff;
+        runoff = (1 + streak * 0.5 * (age < 0.4 ? 0.18 : -0.3)) * rust * (1 - gold);
+      const tone = (c: number) =>
+        mix(mill.color[o + c] * MILL_TINT[c], SCAR_RGB[c] * (0.85 + speck * 0.5), scar) * bare +
+        (a.color[o + c] * (young ? 1 : RUST_TINT[c]) * brown * s +
+          b.color[o + c] * (young ? RUST_TINT : PATINA_TINT)[c] * t) *
+          runoff +
+        GRAIN_RGB[c] * (0.9 + speck * 0.5) * rust * gold;
+      const r = tone(0),
+        g = tone(1),
+        bl = tone(2);
       const normalOf = (c: number) =>
         (mill.normal[o + c] / 127.5 - 1) * bare + ((a.normal[o + c] * s + b.normal[o + c] * t) / 127.5 - 1) * rust;
+      relief[i] = rust * (0.35 * speck + 0.12 * ramp[1].height[i] + 0.5 * gold) - scar * 0.4;
       put(
         i,
         r,
         g,
         bl,
-        (mill.roughness[i] * bare + (a.roughness[i] * s + b.roughness[i] * t) * rust) / 255,
+        (mill.roughness[i] * bare + mix(a.roughness[i] * s + b.roughness[i] * t, 215, gold) * rust) / 255,
         (mill.metalness[i] * MILL_METALNESS * bare + (a.metalness[i] * s + b.metalness[i] * t) * rust) / 255,
         normalOf(0),
         normalOf(1),
@@ -335,6 +387,26 @@ export function composeScanned(
         oxideG += g;
         oxideB += bl;
         oxideWeight++;
+      }
+    }
+  // The grains and scars stand on the photographed relief: their slopes bend its normals.
+  if (oxideWeight)
+    for (let y = 0; y < size; y++) {
+      const up = ((y + size - 1) % size) * size,
+        down = ((y + 1) % size) * size;
+      for (let x = 0; x < size; x++) {
+        const i = y * size + x,
+          o = i * 4,
+          dx = relief[y * size + ((x + 1) % size)] - relief[y * size + ((x + size - 1) % size)],
+          dy = relief[down + x] - relief[up + x];
+        if (!dx && !dy) continue;
+        const nx = normal[o] / 127.5 - 1 - dx * GRAIN_RELIEF,
+          ny = normal[o + 1] / 127.5 - 1 - dy * GRAIN_RELIEF,
+          nz = normal[o + 2] / 127.5 - 1,
+          length = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+        normal[o] = (nx / length) * 127.5 + 127.5;
+        normal[o + 1] = (ny / length) * 127.5 + 127.5;
+        normal[o + 2] = (nz / length) * 127.5 + 127.5;
       }
     }
   return bytes(

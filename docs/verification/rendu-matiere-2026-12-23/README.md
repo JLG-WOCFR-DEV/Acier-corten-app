@@ -42,6 +42,27 @@ L’analyse d’une photo pouvait s’arrêter sur un fichier introuvable. Penda
 | Application installée | Revue sans écran, en 1440 × 940 et 960 × 540 |
 | Taille | 2 187,9 Kio ; budget 2 187 → 2 190 |
 
+## Complément : Corten plus riche et évolution sur un an
+
+Même jour, après D5. La rouille était trop unie. L’image de référence fournie a servi d’inspiration seulement : elle n’est ni copiée ni conservée dans le dépôt.
+
+- **Matière** : la couche de rouille vient du scan Rust009 d’ambientCG (CC0), la patine reste Rust004. Par-dessus, l’application compose des nuages brun sombre, des dépôts dorés en grain et des restes de calamine, avec leur relief.
+- **« Voir un an d’évolution »** : la tôle passe de la livraison à un an, étape par étape. Les nuages et les dépôts restent aux mêmes endroits d’une étape à l’autre.
+- **Légende et image exportée** : elles nomment l’étape visible sur la tôle. Pendant la préparation de l’étape suivante, la légende l’annonçait déjà ; corrigé, avec un contrôle qui échoue sans la correction.
+- **Coupures droites dans la rouille** : elles venaient d’un tirage pseudo-aléatoire imprécis sur la carte graphique, remplacé par un calcul entier exact.
+
+| Vérification | Résultat |
+|---|---|
+| Tests de l’interface | 776 réussis |
+| Recette `materialLight` | 25 contrôles, en rendu logiciel |
+| Autres recettes de navigateur | Toutes réussies |
+| Application installée | Évolution rejouée sur le projet calculé : six étapes, légende et tôle en accord ; les fichiers du projet sont identiques avant et après |
+| Taille | 2 192,1 Kio ; budget 2 190 → 2 194 |
+
+La version finale de la recette n’a pas pu finir sur la carte graphique : sa mémoire était occupée par d’autres programmes et la vue 3D s’arrêtait à un endroit différent à chaque essai. La version précédente, sans le contrôle de la légende, y était passée.
+
+Les durées d’exposition et les teintes sont indicatives : elles ne prédisent pas la patine d’un site et restent à confirmer avec l’atelier.
+
 ## Limites
 
 - L’application installée a été revue en rendu logiciel. Pas encore vue sur un écran réel, ni sur macOS ou Windows.

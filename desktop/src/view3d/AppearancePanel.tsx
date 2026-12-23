@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from 'react';
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import {
   cortenExposures,
   exposes,
@@ -32,12 +32,19 @@ type Props = {
   disabled: boolean;
   /** The metal is shown, rather than a field map: finishes can be compared. */
   metalVisible: boolean;
+  /** The stage asked for is not on the plate yet. */
+  composing?: boolean;
   /** Present for a geometry view, where the preview can be exported. */
   onCapture?: () => void;
   /** Sun of the garden scene; its controls show in that scene only. */
   sun?: SunSetting;
   setSun?: Dispatch<SetStateAction<SunSetting>>;
 };
+
+/** The year an evolution plays: from delivery to the stage called one year. */
+const YEAR = cortenExposures.findIndex((stage) => stage.id === '1y');
+/** Time each stage stays on screen, counted from when the plate shows it. */
+const STAGE_MS = 1300;
 
 /** Indicative material, finish, grain and ambience. The project's grade proposes the material; none of this reaches
  * the mass or the calculations. */
@@ -47,6 +54,7 @@ export function AppearancePanel({
   setAppearance,
   disabled,
   metalVisible,
+  composing = false,
   onCapture,
   sun,
   setSun,
@@ -63,6 +71,15 @@ export function AppearancePanel({
       0,
       cortenExposures.findIndex((s) => s.id === appearance.exposure),
     );
+  const playable = weathers && metalVisible && !disabled,
+    [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    if (!playable || stage >= YEAR) return setPlaying(false);
+    if (composing) return;
+    const timer = setTimeout(() => setAppearance((a) => ({ ...a, exposure: cortenExposures[stage + 1].id })), STAGE_MS);
+    return () => clearTimeout(timer);
+  }, [playing, playable, composing, stage, setAppearance]);
   return (
     <details className="material-appearance">
       <summary>Apparence du matériau</summary>
@@ -126,9 +143,25 @@ export function AppearancePanel({
               aria-label={exposed}
               aria-valuetext={cortenExposures[stage].label}
               disabled={disabled || !metalVisible}
-              onChange={(e) => setAppearance((a) => ({ ...a, exposure: cortenExposures[Number(e.target.value)].id }))}
+              onChange={(e) => {
+                setPlaying(false);
+                setAppearance((a) => ({ ...a, exposure: cortenExposures[Number(e.target.value)].id }));
+              }}
             />
           </label>
+        )}
+        {weathers && (
+          <button
+            type="button"
+            disabled={!playable}
+            aria-pressed={playing}
+            onClick={() => {
+              if (!playing) setAppearance((a) => ({ ...a, exposure: cortenExposures[0].id }));
+              setPlaying(!playing);
+            }}
+          >
+            {playing ? 'Arrêter l’évolution' : 'Voir un an d’évolution'}
+          </button>
         )}
         <label>
           Sens du grain

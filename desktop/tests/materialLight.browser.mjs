@@ -112,6 +112,43 @@ export async function exerciseMaterialLight() {
   await until(() => stage() === 'raking');
   check('raking light is chosen from the panel', !document.querySelector('.material-sun'));
 
+  // A year plays from delivery to one year, stage by stage.
+  materialLight.set({ appearance: { preset: 'corten', exposure: '3y', scene: 'studio' }, pose: front });
+  await wait(900);
+  const seen = [],
+    plates = new Map(),
+    named = () =>
+      caption()
+        .split(' · ')
+        .find((part) => /livraison|exposition/.test(part)),
+    // The plate as the caption names it: solid metal away from the openings, on a fixed camera.
+    plate = () => {
+      const at = reader(canvas, front);
+      return [-300, -150, 0, 150, 300].flatMap((x) => [-300, 250, 750].map((y) => at(x, y)));
+    },
+    shownStage = () => document.querySelector('[for=corten-exposure]').textContent;
+  await click('Voir un an d’évolution');
+  for (const deadline = performance.now() + 15000; performance.now() < deadline; await tick()) {
+    if (seen.at(-1) !== shownStage()) seen.push(shownStage());
+    const name = named();
+    plates.set(name, [...(plates.get(name) ?? []), plate()]);
+    if (button('Voir un an d’évolution')) break;
+  }
+  check(
+    `the year plays in order (${seen.join(', ')})`,
+    seen.join() === 'Livraison,2 semaines,1 mois,3 mois,6 mois,1 an',
+  );
+  // A caption changes with its plate, at most a few frames apart: composing the next stage takes far longer.
+  const drift = [...plates].slice(1, -1).map(([name, frames]) => {
+    const settled = frames.slice(3),
+      mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
+    return [name, settled.length, mean(settled[0].map((value, i) => Math.abs(value - settled.at(-1)[i])))];
+  });
+  check(
+    `the caption names the stage on the plate (${drift.map(([name, n, d]) => `${name} ${n} ${d.toFixed(1)}`).join(', ')})`,
+    drift.length >= 4 && drift.every(([, , change]) => change < 1),
+  );
+
   // Finish, exposure, hour and light only ever ask for textures; the frozen panel would have thrown on a write.
   for (const exposure of ['delivery', '3m', '3y'])
     await look({ appearance: { exposure, scene: 'garden' }, sun: { hour: 9 }, pose: front });

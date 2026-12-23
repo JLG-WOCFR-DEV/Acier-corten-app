@@ -134,7 +134,9 @@ const defaultBudget = 120;
 // `vendor` (484.1 → 487.1 KiB) instead of moving into main. The total reaches 2 185.6 KiB; budget 2 170 → 2 187.
 // 23 December, material rendering (D5): the raking studio, its neutral paper, the backlight command and the visual arris of
 // the cut edges, all in the lazy 3D chunks. The total reaches 2 187.7 KiB; budget 2 187 → 2 190.
-const totalBudget = 2190;
+// 23 December, richer Corten: clouds, golden grains and mill-scale flecks composed over the scans (counted twice, page and
+// worker), and the evolution that plays a year. The total reaches 2 192.1 KiB; budget 2 190 → 2 194.
+const totalBudget = 2194;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];
