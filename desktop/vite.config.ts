@@ -29,7 +29,11 @@ export default defineConfig({
       // The shadcn probe page (probe.html) is a development fixture: `npm run dev` still serves it,
       // the production build leaves it out.
       input: {main: fileURLToPath(new URL('./index.html', import.meta.url))},
-      output: {codeSplitting: {groups: [{name: chunkName}]}},
+      output: {codeSplitting: {groups: [
+        {name: chunkName},
+        // Also shared by the shell and the dialogs. Alone: it would otherwise take half of `vendor` with it.
+        {name: 'browserFiles', test: /[\\/]src[\\/]services[\\/]browserFiles\.ts$/, includeDependenciesRecursively: false},
+      ]}},
     },
   },
   server: {port: 5173, strictPort: true, host: '127.0.0.1'},

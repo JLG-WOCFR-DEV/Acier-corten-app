@@ -382,6 +382,16 @@ def dispatch(request):
             _required_value(request, "options"),
             _required_value(request, "dimensions"),
         )
+    if operation == "straighten_photo":
+        from .straighten import straighten_photo
+
+        return straighten_photo(
+            _required_text(request, "path"),
+            _required_text(request, "expected_updated_utc"),
+            _required_text(request, "expected_source_sha256"),
+            _required_value(request, "corners"),
+            _required_value(request, "dimensions"),
+        )
     if operation == "motif_gaps":
         from .motif_gaps import project_table
 

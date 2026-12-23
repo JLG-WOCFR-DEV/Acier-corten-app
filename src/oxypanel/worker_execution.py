@@ -17,7 +17,7 @@ from .model import InputError
 # Existing-project commands that can change persistent state. Explicit recovery
 # uses its own validated-copy/pending-manifest preconditions rather than old UI data.
 MUTATIONS = frozenset((
-    'configure', 'set_import_framing', 'analyze', 'calculate', 'apply_import_candidate',
+    'configure', 'set_import_framing', 'straighten_photo', 'analyze', 'calculate', 'apply_import_candidate',
     'apply_correction', 'undo', 'redo', 'save_workshop_profile', 'save_settings_draft',
     'dismiss_settings_draft', 'rename_variant_study', 'variant_names_history',
     'duplicate_variant_study', 'create_variant_study', 'launch_variant_study',

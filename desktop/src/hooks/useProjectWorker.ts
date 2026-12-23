@@ -15,6 +15,7 @@ const CALCULATION_INVALIDATING_OPS = new Set([
   'configure',
   'apply_correction',
   'set_import_framing',
+  'straighten_photo',
   'apply_import_candidate',
   'undo',
   'redo',

@@ -52,7 +52,7 @@ def recheck(folder, candidate, root):
     rules = project_rules(root, settings)
     raster = read_json(folder / "report.json").get("raster")
     if raster and any("source_mm_per_pixel" in panel["rules"] for panel in candidate["after_panels"]):
-        rules["source_mm_per_pixel"] = raster["mm_per_pixel"]
+        rules["source_mm_per_pixel"] = raster.get("photo_mm_per_pixel", raster["mm_per_pixel"])
     if raster and "reading_doubt" in raster:
         rules["image_reading"] = raster["reading_doubt"]
     for panel in candidate['after_panels']:

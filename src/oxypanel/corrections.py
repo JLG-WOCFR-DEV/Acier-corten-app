@@ -565,7 +565,10 @@ def _history(root,direction,panel=None,preserved_zones=None):
     version=versions[target]
     if file_digest(projects.local_file(root,version['path']))!=version['sha256']:
         raise InputError('Version source modifiée')
-    project.update(source_cursor=target,source=version,dirty=True)
+    from .straighten import step
+    ready=step(project,cursor,target)
+    project.update(source_cursor=target,source=versions[target],dirty=True)
     _history_check(root, project, panel, guard, before_settings)
     projects.save(root,project)
-    return projects.analyze_project(root)
+    # The photograph as imported, never framed: nothing to analyse before it is placed or straightened again.
+    return projects.analyze_project(root) if ready else projects.snapshot(root)

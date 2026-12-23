@@ -142,6 +142,7 @@ export function formIssuePlace(operation: string | undefined): 'parameters' | 'b
     operation === 'analyze' ||
     operation === 'configure' ||
     operation === 'set_import_framing' ||
+    operation === 'straighten_photo' ||
     operation === 'calculate'
   )
     return 'parameters';

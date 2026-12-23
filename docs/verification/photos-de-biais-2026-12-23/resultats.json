@@ -1,0 +1,211 @@
+[
+ {
+  "id": "68614",
+  "prise_de_vue": "scène biais",
+  "ecart_sans_redressement_mm": 70,
+  "taille_px": [
+   205,
+   411
+  ],
+  "mm_par_pixel": 4.39,
+  "mm_par_pixel_au_plus_loin": 5.58,
+  "ecart_moyen_avec_la_preparation_du_pilote_niveaux": 1.01,
+  "lecture": {
+   "reading": "red_green",
+   "threshold": 57,
+   "invert": false
+  },
+  "verdict": "blocked",
+  "criteres_bloquants": [
+   "Découpe",
+   "Rigidité"
+  ],
+  "lecture_incertaine": 1,
+  "metal_separe": 26
+ },
+ {
+  "id": "4061f",
+  "prise_de_vue": "scène biais",
+  "ecart_sans_redressement_mm": 67,
+  "taille_px": [
+   174,
+   347
+  ],
+  "mm_par_pixel": 5.17,
+  "mm_par_pixel_au_plus_loin": 6.19,
+  "ecart_moyen_avec_la_preparation_du_pilote_niveaux": 0.86,
+  "lecture": {
+   "reading": "red_blue",
+   "threshold": 96,
+   "invert": false
+  },
+  "verdict": "review",
+  "criteres_bloquants": [],
+  "lecture_incertaine": 0,
+  "metal_separe": 0
+ },
+ {
+  "id": "f5886",
+  "prise_de_vue": "scène biais",
+  "ecart_sans_redressement_mm": 66,
+  "taille_px": [
+   204,
+   409
+  ],
+  "mm_par_pixel": 4.41,
+  "mm_par_pixel_au_plus_loin": 5.69,
+  "ecart_moyen_avec_la_preparation_du_pilote_niveaux": 1.12,
+  "lecture": {
+   "reading": "red_blue",
+   "threshold": 87,
+   "invert": false
+  },
+  "verdict": "blocked",
+  "criteres_bloquants": [
+   "Découpe",
+   "Rigidité"
+  ],
+  "lecture_incertaine": 0,
+  "metal_separe": 48
+ },
+ {
+  "id": "fff97",
+  "prise_de_vue": "scène biais",
+  "ecart_sans_redressement_mm": 30,
+  "taille_px": [
+   364,
+   727
+  ],
+  "mm_par_pixel": 2.47,
+  "mm_par_pixel_au_plus_loin": 2.87,
+  "ecart_moyen_avec_la_preparation_du_pilote_niveaux": 0.54,
+  "lecture": {
+   "reading": "red_green",
+   "threshold": 69,
+   "invert": false
+  },
+  "verdict": "blocked",
+  "criteres_bloquants": [
+   "Découpe",
+   "Rigidité"
+  ],
+  "lecture_incertaine": 0,
+  "metal_separe": 1
+ },
+ {
+  "id": "e74ba",
+  "prise_de_vue": "scène biais",
+  "ecart_sans_redressement_mm": 32,
+  "taille_px": [
+   399,
+   799
+  ],
+  "mm_par_pixel": 2.26,
+  "mm_par_pixel_au_plus_loin": 2.7,
+  "ecart_moyen_avec_la_preparation_du_pilote_niveaux": 0.62,
+  "lecture": {
+   "reading": "light",
+   "threshold": 149,
+   "invert": false
+  },
+  "verdict": "blocked",
+  "criteres_bloquants": [
+   "Découpe"
+  ],
+  "lecture_incertaine": 0,
+  "metal_separe": 2
+ },
+ {
+  "id": "2fb9c",
+  "prise_de_vue": "biais",
+  "ecart_sans_redressement_mm": 28,
+  "taille_px": [
+   384,
+   768
+  ],
+  "mm_par_pixel": 2.34,
+  "mm_par_pixel_au_plus_loin": 2.69,
+  "ecart_moyen_avec_la_preparation_du_pilote_niveaux": 0.0,
+  "lecture": {
+   "reading": "light",
+   "threshold": 153,
+   "invert": false
+  },
+  "verdict": "blocked",
+  "criteres_bloquants": [
+   "Rigidité"
+  ],
+  "lecture_incertaine": 0,
+  "metal_separe": 0
+ },
+ {
+  "id": "6a80e",
+  "prise_de_vue": "biais",
+  "ecart_sans_redressement_mm": 53,
+  "taille_px": [
+   304,
+   683
+  ],
+  "mm_par_pixel": 2.63,
+  "mm_par_pixel_au_plus_loin": 3.89,
+  "ecart_moyen_avec_la_preparation_du_pilote_niveaux": 0.57,
+  "lecture": {
+   "reading": "light",
+   "threshold": 155,
+   "invert": false
+  },
+  "verdict": "blocked",
+  "criteres_bloquants": [
+   "Rigidité"
+  ],
+  "lecture_incertaine": 0,
+  "metal_separe": 0
+ },
+ {
+  "id": "6682f",
+  "prise_de_vue": "biais",
+  "ecart_sans_redressement_mm": 104,
+  "taille_px": [
+   379,
+   568
+  ],
+  "mm_par_pixel": 3.17,
+  "mm_par_pixel_au_plus_loin": 5.74,
+  "ecart_moyen_avec_la_preparation_du_pilote_niveaux": 0.0,
+  "lecture": {
+   "reading": "light",
+   "threshold": 131,
+   "invert": false
+  },
+  "verdict": "blocked",
+  "criteres_bloquants": [
+   "Rigidité"
+  ],
+  "lecture_incertaine": 0,
+  "metal_separe": 0
+ },
+ {
+  "id": "16a0f",
+  "prise_de_vue": "scène biais",
+  "ecart_sans_redressement_mm": 45,
+  "taille_px": [
+   357,
+   755
+  ],
+  "mm_par_pixel": 2.38,
+  "mm_par_pixel_au_plus_loin": 2.7,
+  "ecart_moyen_avec_la_preparation_du_pilote_niveaux": 0.78,
+  "lecture": {
+   "reading": "red_green",
+   "threshold": 147,
+   "invert": true
+  },
+  "verdict": "blocked",
+  "criteres_bloquants": [
+   "Découpe",
+   "Rigidité"
+  ],
+  "lecture_incertaine": 1,
+  "metal_separe": 23
+ }
+]

@@ -10,6 +10,7 @@ import type { CuttingSpec, ImageMaskImport } from '../cuttingPrompt';
 import type { JourneyStep } from '../journeyContract';
 import type { Draft } from '../views/LibraryView';
 import type { FramingOptions, FrameDimensions } from '../importFraming';
+import type { Corners } from '../straighten';
 import type { parseError } from '../actionableError';
 import { libraryOpenRequest, motifDraftRequest, reopenDraftRequest } from '../motifLibraryQuery';
 import { explicitSaveBlock } from '../sessionState';
@@ -366,6 +367,24 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     await perform({ operation: 'analyze', path: base.path });
     return true;
   }
+  async function straightenPhoto(
+    base: { path: string; updated_utc: string; source_sha256: string },
+    corners: Corners,
+    dimensions: FrameDimensions,
+  ) {
+    const response = await perform({
+      operation: 'straighten_photo',
+      path: base.path,
+      expected_updated_utc: base.updated_utc,
+      expected_source_sha256: base.source_sha256,
+      corners,
+      dimensions,
+    });
+    if (!response) return false;
+    setFramingOpen(false);
+    await perform({ operation: 'analyze', path: base.path });
+    return true;
+  }
   async function calculate(reuse = true) {
     if (!requireSaved()) return;
     const before = panelRuns;
@@ -712,6 +731,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     frameImport,
     analyze,
     applyFraming,
+    straightenPhoto,
     calculate,
     exportReview,
     exportPanel,

@@ -42,7 +42,7 @@ import {
 } from './geometry.ts';
 import { WorkshopProfile } from './workshop.ts';
 import { ConfirmedRules, supplierDecisions } from './workshopDelivery.ts';
-import { FramingOptions, FrameDimensions } from './framing.ts';
+import { FramingOptions, FrameDimensions, StraightenCorners } from './framing.ts';
 import { candidateId } from './importCandidate.ts';
 import { DossierInputs } from './dossierInputs.ts';
 
@@ -387,6 +387,13 @@ export const RequestContracts = {
     expected_updated_utc: text,
     expected_source_sha256: sha256,
     options: FramingOptions,
+    dimensions: FrameDimensions,
+  }),
+  straighten_photo: request('straighten_photo', {
+    ...path,
+    expected_updated_utc: text,
+    expected_source_sha256: sha256,
+    corners: StraightenCorners,
     dimensions: FrameDimensions,
   }),
   motif_gaps: request('motif_gaps', { ...path, motif: Schema.Literals(['metal', 'cut']), reach: positive }),

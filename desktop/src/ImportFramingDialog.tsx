@@ -18,7 +18,9 @@ import {
   resizePlacement,
   type FrameDimensions,
   type FramingOptions,
+  type PhotoInput,
 } from './importFraming';
+import type { Corners } from './straighten';
 import {
   estimateGaps,
   gapMarkers,
@@ -35,6 +37,7 @@ import { canvasSize } from './platesPreview';
 import type { WorkerTransport } from './workerSession';
 import './importFraming.css';
 const PlatesPreview3D = lazy(() => import('./PlatesPreview3D'));
+const StraightenDialog = lazy(() => import('./StraightenDialog'));
 
 type Input = { width: number; height: number; image: string; invert: boolean; kind?: 'svg' | 'raster' };
 type Base = { path: string; updated_utc: string; source_sha256: string };
@@ -109,8 +112,10 @@ export default function ImportFramingDialog({
   busy,
   error,
   gapsTransport,
+  photo,
   onClose,
   onApply,
+  onStraighten,
 }: {
   input: Input;
   base: Base;
@@ -121,8 +126,11 @@ export default function ImportFramingDialog({
   error: string;
   /** Worker used for the gap estimate; the native one by default, none in the browser preview. */
   gapsTransport?: WorkerTransport;
+  /** The imported photograph, when the drawing still comes from it: it can then be straightened. */
+  photo?: PhotoInput | null;
   onClose: () => void;
   onApply: (base: Base, options: FramingOptions, dimensions: FrameDimensions) => Promise<boolean>;
+  onStraighten?: (base: Base, corners: Corners, dimensions: FrameDimensions) => Promise<boolean>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
     svg = useRef<SVGSVGElement>(null),
@@ -135,6 +143,7 @@ export default function ImportFramingDialog({
   const [options, setOptions] = useState(() => (saved ? { ...saved } : firstPlacement(input, dimensions)));
   const [size, setSize] = useState(() => ({ ...dimensions }));
   const [applying, setApplying] = useState(false);
+  const [straightening, setStraightening] = useState(false);
   const drag = useRef<Gesture | null>(null);
   const target = options.mode === 'adapt' ? adaptDimensions(input.width, input.height, size) : size;
   const layout = frameLayout(input.width, input.height, target, options);
@@ -294,6 +303,8 @@ export default function ImportFramingDialog({
       className="import-framing-dialog"
       aria-labelledby="framing-title"
       onCancel={(event) => {
+        // Escape in the straightening dialog above bubbles here: it closes that one only.
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         if (!locked) onClose();
       }}
@@ -337,6 +348,18 @@ export default function ImportFramingDialog({
               {label}
             </button>
           ))}
+          {photo && onStraighten && (
+            <button
+              type="button"
+              className="framing-straighten"
+              aria-haspopup="dialog"
+              disabled={locked || changed}
+              onClick={() => setStraightening(true)}
+            >
+              <ActionIcon name="straighten" />
+              {photo.corners ? 'Reprendre le redressement' : 'Photo de biais : redresser'}
+            </button>
+          )}
         </div>
         <div className="framing-role" role="radiogroup" aria-label="Rôle du motif">
           {(
@@ -715,7 +738,7 @@ export default function ImportFramingDialog({
           </fieldset>
         </div>
         {changed && <p role="alert">Le projet a changé. Fermez et rouvrez le placement.</p>}
-        {error && <IssueNotice alert issue={operationIssue(error)} />}
+        {error && !straightening && <IssueNotice alert issue={operationIssue(error)} />}
         <footer>
           <button type="button" disabled={locked} onClick={onClose}>
             Annuler
@@ -726,6 +749,19 @@ export default function ImportFramingDialog({
           </button>
         </footer>
       </form>
+      {straightening && photo && onStraighten && (
+        <Suspense fallback={null}>
+          <StraightenDialog
+            photo={photo}
+            dimensions={target}
+            busy={busy}
+            stale={changed || conflict}
+            error={error}
+            onClose={() => setStraightening(false)}
+            onApply={(corners, dimensions) => onStraighten(identity, corners, dimensions)}
+          />
+        </Suspense>
+      )}
     </dialog>
   );
 }

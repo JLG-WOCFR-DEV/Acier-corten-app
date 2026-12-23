@@ -176,6 +176,16 @@ const guidance: Record<string, Guidance> = {
     consequence: 'Le cadrage n’a pas été appliqué.',
     next: 'Rouvrez le projet, puis préparez le cadrage.',
   },
+  straighten_corners: {
+    title: 'Coins à replacer',
+    consequence: 'La photo n’a pas été redressée.',
+    next: 'Placez chaque coin sur celui du panneau. Si le panneau est trop petit, reprenez la photo de plus près.',
+  },
+  straighten_source: {
+    title: 'Dessin déjà corrigé',
+    consequence: 'La photo n’a pas été redressée.',
+    next: 'Annulez les corrections du dessin, puis redressez la photo.',
+  },
   import_framing_ratio: {
     title: 'Format à adapter',
     consequence: 'Le dessin n’a pas été étiré.',

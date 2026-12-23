@@ -42,7 +42,7 @@ import {
 } from './geometry.ts';
 import { HistoryRecord, qualification, Run, VariantView, yieldStatus } from './mechanics.ts';
 import { ImportOrigin, SourceImportSnapshot, SourceMetadata } from './sourceImport.ts';
-import { ImportFraming } from './framing.ts';
+import { ImportFraming, Straightening } from './framing.ts';
 import { ReviewJournalBinding } from './reviewJournal.ts';
 import { CuttingReview, CuttingReviewRecord } from './cuttingReview.ts';
 import { DossierInputs, DossierInputState } from './dossierInputs.ts';
@@ -220,6 +220,7 @@ export const Source = record({
   ),
   sha256,
   original_name: text.check(Schema.makeFilter((value) => !/[\\/]/.test(value))),
+  straightening: optional(Straightening),
   catalog: optional(
     nullable(
       record({
@@ -414,6 +415,7 @@ export const ProjectSnapshot = record({
   settings_base_sha256: optional(sha256),
   settings_drafts: optional(Schema.Array(SettingsDraft)),
   original_image: optional(text),
+  source_image: optional(text),
   source_import: optional(SourceImportSnapshot),
   input_metadata: optional(SourceMetadata),
 }).check(

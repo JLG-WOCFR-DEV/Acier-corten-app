@@ -155,6 +155,8 @@ def _validate_project(root, project):
                 not 0 <= cursor < len(versions) or versions[cursor] != source):
             raise InputError('Historique de sources incohérent', code='schema')
         original = versions[0]
+        from .straighten import validate as validate_straightening
+        validate_straightening(versions)
         if 'import_origin' in project and any(original[key] != project['import_origin']['original'][key] for key in ('path','sha256')):
             raise InputError('Historique incompatible avec la source originale', code='schema')
         original_file = local_file(root, original['path'])
@@ -637,6 +639,15 @@ def _present_run(root, project, run, configuration):
     return shown
 
 
+def _thumbnail(path):
+    from .raster import normalized_image
+    with normalized_image(path) as picture:
+        picture.thumbnail((800,800))
+        buffer=io.BytesIO()
+        picture.save(buffer,format='PNG')
+    return 'data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()
+
+
 def snapshot(root):
     lease = project_writer(root)
     try:
@@ -712,16 +723,16 @@ def _snapshot(root, review_unavailable=False):
     ai_archives = verify_ai_retouch_archives(root, project)
     if ai_archives:
         result['ai_retouch_archives'] = ai_archives
-    original=project.get('source_versions',[project['source']])[0]
+    versions=project.get('source_versions',[project['source']])
+    original=versions[0]
     original_path=local_file(root,original['path'])
+    # The picture the drawing is read from, when a straightening has replaced the imported photograph.
+    drawn=[item for item in versions[:project.get('source_cursor',len(versions)-1)+1] if item.get('straightening')]
+    if drawn and local_file(root,drawn[-1]['path']).is_file():
+        result['source_image']=_thumbnail(local_file(root,drawn[-1]['path']))
     origin_metadata=project.get('import_origin',{}).get('metadata',{})
     if original_path.suffix.lower() in IMAGE_SUFFIXES and origin_metadata.get('status','known')=='known':
-        from .raster import normalized_image
-        with normalized_image(original_path) as picture:
-            picture.thumbnail((800,800))
-            buffer=io.BytesIO()
-            picture.save(buffer,format='PNG')
-        result['original_image']='data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()
+        result['original_image']=_thumbnail(original_path)
     elif original_path.suffix.lower()=='.svg' and result['input_metadata'].get('status')=='known' and original_path.stat().st_size<=MAX_SVG_PREVIEW_BYTES:
         result['original_image']='data:image/svg+xml;base64,'+base64.b64encode(original_path.read_bytes()).decode()
     if project['active_revision']:

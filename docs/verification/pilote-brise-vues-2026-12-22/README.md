@@ -22,7 +22,7 @@ Aucune image n’est dans le dépôt : elles appartiennent aux vendeurs et ne do
 - **P3.** WebP fixe accepté, au bouton et au dépôt. Le JPEG se dépose aussi.
 - **Durée.** De 2 à 4 s en médiane selon le passage, 17 s au pire avec huit calculs en parallèle. La comparaison des contours, qui prenait jusqu’à une minute, reprend la méthode rapide du contrôle DXF.
 
-**Ce que la correction ne règle pas.** Accepter une image ne la rend pas juste. Sur les 11 photos en situation fausses, 9 sont bloquées pour métal séparé, mais `f5886` et `ab02c` ne reçoivent que des avertissements. Une image brute contient aussi le décor autour du panneau : il faut la cadrer. Trois restent refusées telles quelles (`68220`, `4c534`, `efc4a`). Suite le 23 décembre : [lecture par la couleur et avertissement](../photos-en-situation-2026-12-23/README.md). P4 et le redressement (P5) restent ouverts.
+**Ce que la correction ne règle pas.** Accepter une image ne la rend pas juste. Sur les 11 photos en situation fausses, 9 sont bloquées pour métal séparé, mais `f5886` et `ab02c` ne reçoivent que des avertissements. Une image brute contient aussi le décor autour du panneau : il faut la cadrer. Trois restent refusées telles quelles (`68220`, `4c534`, `efc4a`). Suite le 23 décembre : [lecture par la couleur et avertissement](../photos-en-situation-2026-12-23/README.md). [Redressement des photos de biais](../photos-de-biais-2026-12-23/README.md) (P5) le même jour. P4 reste ouvert.
 
 **Niveau de vérification.** Parcours Python réel de l’application sur les 60 images, écart au masque exact et fidélité contrôlée à l’œil. Message affiché dans une page de recette sans fenêtre, avec les réponses du vrai moteur. Pas encore revu dans l’application installée. Résultats par panneau : [apres-correction.json](apres-correction.json).
 
@@ -51,7 +51,7 @@ Les sections suivantes décrivent l’état **avant** correction.
 | P2 | Un cadrage qui coupe exactement au ras d’une découpe arrête l’analyse sur une erreur Python (`'NoneType' object has no attribute 'hausdorff_distance'`, [raster_cleanup.py](../../../src/oxypanel/raster_cleanup.py)). Reproduit avec une image de 100 × 240 pixels | Corrigé |
 | P3 | Les fichiers WebP, 6 sur 60 ici, sont refusés | Corrigé |
 | P4 | Une colonne claire au bord de l’image suffit à bloquer « Rigidité », sans ratio. Le message parle de flexion alors que le métal ne touche pas le poteau. En remettant trois pixels de métal, le blocage de `5118f` disparaît | Ouvert |
-| P5 | Rien ne redresse une photo de biais (9 images sur 60) et rien ne propose de seuil : 128 par défaut, à régler à la main | Seuil proposé le [23 décembre](../photos-en-situation-2026-12-23/README.md) ; redressement ouvert |
+| P5 | Rien ne redresse une photo de biais (9 images sur 60) et rien ne propose de seuil : 128 par défaut, à régler à la main | Seuil proposé le [23 décembre](../photos-en-situation-2026-12-23/README.md) ; [redressement](../photos-de-biais-2026-12-23/README.md) le même jour |
 
 ## Alertes, sur les 49 dessins fidèles
 
@@ -87,7 +87,7 @@ Deux constructions manquent aussi : le motif limité au haut d’un panneau plei
 ## Suite proposée
 
 1. ~~Corriger P1, P2 et P3.~~ Fait le 22 décembre.
-2. ~~Proposer un seuil automatique, signaler une photo en situation.~~ Fait le 23 décembre. Corriger P4, redresser une photo de biais.
+2. ~~Proposer un seuil automatique, signaler une photo en situation, redresser une photo de biais.~~ Fait le 23 décembre. Corriger P4.
 3. Dessiner des motifs originaux pour les arbres, les rosaces et les fleurs, 22 panneaux sur 60.
 4. Relancer ce pilote, puis décider d’une base plus large.
 

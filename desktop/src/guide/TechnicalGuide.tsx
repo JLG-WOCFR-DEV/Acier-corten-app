@@ -149,10 +149,11 @@ export default function TechnicalGuide({ onClose }: { onClose: () => void }) {
               <div>
                 <dt>PNG, JPEG et WebP</dt>
                 <dd>
-                  Le cadrage donne l’échelle en mm/pixel. La lecture (luminosité ou couleur), le seuil et la polarité
-                  transforment l’image en masque de métal et de vide, puis la vectorisation produit des contours.
-                  L’aperçu met en regard la source, le masque et le tracé. Si le tracé échoue, l’application nettoie le
-                  masque et indique la taille des détails qui ont pu être perdus.
+                  Une photo de biais se redresse d’abord : quatre coins et la taille réelle du panneau fixent la
+                  perspective. Le cadrage donne l’échelle en mm/pixel. La lecture (luminosité ou couleur), le seuil et
+                  la polarité transforment l’image en masque de métal et de vide, puis la vectorisation produit des
+                  contours. L’aperçu met en regard la source, le masque et le tracé. Si le tracé échoue, l’application
+                  nettoie le masque et indique la taille des détails qui ont pu être perdus.
                 </dd>
               </div>
             </dl>

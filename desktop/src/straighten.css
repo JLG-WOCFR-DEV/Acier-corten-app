@@ -1,0 +1,66 @@
+.straighten-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 18rem);
+  gap: 1.2rem;
+}
+.straighten-body .framing-preview svg {
+  cursor: default;
+}
+.straighten-body .framing-controls > label {
+  grid-column: auto;
+}
+.straighten-side {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+}
+.straighten-side .eyebrow {
+  margin: 0 0 0.4rem;
+}
+.straighten-lens {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.6;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+.straighten-result {
+  display: block;
+  max-width: 100%;
+  max-height: 20rem;
+  margin-inline: auto;
+}
+.straighten-outside {
+  fill: rgb(0 0 0 / 0.45);
+  pointer-events: none;
+}
+/* Light line over a dark one: readable on any photograph, in both themes. */
+.straighten-line {
+  fill: none;
+  stroke: #fff;
+  pointer-events: none;
+}
+.straighten-line.is-under {
+  stroke: rgb(0 0 0 / 0.7);
+}
+.straighten-line[data-invalid] {
+  stroke: #ff5a4d;
+}
+.straighten-corner {
+  fill: rgb(0 0 0 / 0.2);
+  stroke: #fff;
+  cursor: move;
+}
+.straighten-corner[data-active] {
+  stroke: #ffb300;
+}
+.straighten-corner:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (max-width: 56rem) {
+  .straighten-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

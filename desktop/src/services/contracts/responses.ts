@@ -323,6 +323,7 @@ export const ResponseContracts = {
   view_3d: View3D,
   configure: ProjectSnapshot,
   set_import_framing: ProjectSnapshot,
+  straighten_photo: ProjectSnapshot,
   motif_gaps: MotifGaps,
   analyze: ProjectSnapshot,
   prepare_import_candidate: ImportCandidate,

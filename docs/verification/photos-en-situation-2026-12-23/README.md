@@ -37,7 +37,7 @@ Les 49 autres restent fidèles, sauf une branche perdue sous un reflet de `fff97
 
 - **Les seuils de l’avertissement ont été réglés sur ces mêmes 60 images.** Leur taux de réussite ailleurs n’est pas connu.
 - La couleur d’un JPEG est moins fine que sa luminosité : les bords sont un peu moins nets.
-- Une photo de biais n’est pas redressée par l’application. Ici, le redressement a été fait avant l’import.
+- Ici, les photos de biais ont été redressées avant l’import. L’application le fait [depuis](../photos-de-biais-2026-12-23/README.md).
 - Une correction du dessin (pont, trou) crée un SVG : l’avertissement n’y figure plus. Il faut choisir la lecture avant de corriger.
 - P4 du pilote reste ouvert.
 

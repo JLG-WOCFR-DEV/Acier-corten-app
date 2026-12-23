@@ -74,6 +74,7 @@ export function refreshProjectMetadata(
 export const journalMutationOperations = [
   'configure',
   'set_import_framing',
+  'straighten_photo',
   'analyze',
   'calculate',
   'apply_import_candidate',

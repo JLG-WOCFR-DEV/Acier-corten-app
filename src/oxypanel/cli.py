@@ -64,6 +64,9 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
             scale = settings.width_mm/report["raster"]["width_px"]
         report["raster"]["mm_per_pixel_y"] = scale
         report["raster"]["mm_per_pixel"] = scale
+        if (input_version or {}).get("straightening"):
+            # Straightening enlarges the far side: the detail is that of the photograph there.
+            report["raster"]["photo_mm_per_pixel"] = scale/input_version["straightening"]["density"]
         from .image_reading import assess
         from .raster import normalized_image
         with normalized_image(source) as picture:
@@ -109,7 +112,8 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
     elif site is not None:
         rules = analysis_rules(settings, site=site)
     if "raster" in report:
-        rules = {**(rules or analysis_rules(settings)), "source_mm_per_pixel": report["raster"]["mm_per_pixel"]}
+        rules = {**(rules or analysis_rules(settings)), "source_mm_per_pixel":
+                 report["raster"].get("photo_mm_per_pixel", report["raster"]["mm_per_pixel"])}
         if "reading_doubt" in report["raster"]:
             rules["image_reading"] = report["raster"]["reading_doubt"]
     for i,g in enumerate(pieces,1):

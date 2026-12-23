@@ -118,7 +118,9 @@ const defaultBudget = 120;
 // 23 December, photographs taken outdoors: the colour readings (Effect contracts and messages in main and
 // journeyMessages, thumbnails in the lazy ImportPreviewDialog) bring the total to 2 129.3 KiB; budget 2 125 → 2 130.
 // main stays under 493.
-const totalBudget = 2130;
+// 23 December, photographs taken at an angle: the lazy StraightenDialog (7.8 KiB) and the straightening contracts bring
+// the total to 2 140.0 KiB; budget 2 130 → 2 142. browserFiles gets a named chunk, so that main stays under 493.
+const totalBudget = 2142;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

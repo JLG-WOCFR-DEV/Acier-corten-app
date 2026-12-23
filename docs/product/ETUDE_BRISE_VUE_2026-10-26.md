@@ -103,7 +103,7 @@ Pour l'app :
 - **Pose « planté au sol »** dans « Site et pose » : le panneau devient une console encastrée à la profondeur déclarée (200 mm par défaut), sol supposé indéformable. Seul le métal hors sol porte le vent.
 - **Piquets 1 600 × 500 mm** (pique de 200 mm) : Piquet fentes, Piquet bambou, Piquet graminées. Planté, un piquet plie au plus près du sol. À 3 mm, il dépasse deux fois la limite élastique sous le vent provisoire ; à 4 mm encore 1,2 fois ; à 5 mm, il tient (0,81 à 0,92). Leur référence est donc à 5 mm (20 à 25 kg). Les piquets vendus en 1,5 à 2 mm ne tiendraient pas ce vent : ce sont des décors pour coins abrités. Un site abrité peut déclarer un vent plus faible dans « Site et pose ».
 
-- **Essai de 60 panneaux du commerce** (22 décembre 2026), Asie comprise : [pilote](../verification/pilote-brise-vues-2026-12-22/README.md). L'import refusait presque toutes les images ; corrigé le même jour, il les accepte recadrées, et une [lecture par la couleur](../verification/photos-en-situation-2026-12-23/README.md) récupère environ la moitié des photos en situation ; l'ajourage médian est de 29 % ; arbres, rosaces et fleurs manquent à la collection.
+- **Essai de 60 panneaux du commerce** (22 décembre 2026), Asie comprise : [pilote](../verification/pilote-brise-vues-2026-12-22/README.md). L'import refusait presque toutes les images ; corrigé le même jour, il les accepte recadrées, et une [lecture par la couleur](../verification/photos-en-situation-2026-12-23/README.md) récupère environ la moitié des photos en situation ; une photo de biais se [redresse](../verification/photos-de-biais-2026-12-23/README.md) par ses quatre coins ; l'ajourage médian est de 29 % ; arbres, rosaces et fleurs manquent à la collection.
 
 ## Limites de l'étude
 

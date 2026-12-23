@@ -74,7 +74,7 @@ export function DialogHost({
   debugOpen,
   setDebugOpen,
 }: DialogHostProps) {
-  const { framingAvailable, framingSource, activeFraming } = model;
+  const { framingAvailable, framingSource, photoSource, activeFraming } = model;
   return (
     <>
       {palette && (
@@ -133,6 +133,8 @@ export function DialogHost({
             error={error}
             onClose={() => setFramingOpen(false)}
             onApply={actions.applyFraming}
+            photo={photoSource}
+            onStraighten={actions.straightenPhoto}
           />
         </Loading>
       )}
