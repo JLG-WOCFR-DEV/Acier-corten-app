@@ -165,6 +165,17 @@ def load_project_brief(root):
     return brief
 
 
+def solid_reserves(root):
+    """Solid metal asked for by the brief, for display over the plan. None without a readable brief."""
+    try:
+        brief = load_project_brief(root)
+    except (InputError, OSError, ValueError, KeyError, TypeError):
+        return None
+    if brief is None:
+        return None
+    return {'border_mm': brief['spec']['border_mm'], 'zones': brief['spec'].get('protected_zones', [])}
+
+
 def brief_findings(geometry, settings, brief):
     spec=brief['spec']
     changed=any(getattr(settings,key)!=spec[value] for key,value in

@@ -1,6 +1,6 @@
 import IssueNotice from '../IssueNotice';
 import { operationIssue } from '../actionableError';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { Data, Setter, CorrectionPoints } from '../workbench/types';
 import type { ResultPresentation } from '../resultPresentation';
 import type { ViewData } from '../plateGeometry';
@@ -8,7 +8,8 @@ import type { Motif } from '../motifCatalog';
 import { Suspense } from 'react';
 import { historyReason } from '../cancellationDisplay';
 import CorrectionOverlay from '../CorrectionOverlay';
-import DrawingCanvas from '../DrawingCanvas';
+import DrawingCanvas, { type PlanView } from '../DrawingCanvas';
+import { DEFAULT_LAYERS, LAYERS_KEY, drawableZones, readLayers, type PlanLayers } from '../planLayers';
 import type { DrawingActions } from '../DrawingToolbar';
 import { motifImage } from '../motifLibrary';
 import { resultContext } from '../sessionState';
@@ -35,6 +36,13 @@ function readOverview() {
     return true;
   }
 }
+function storedLayers() {
+  try {
+    return readLayers(preferencesStorage.getItem(LAYERS_KEY));
+  } catch {
+    return DEFAULT_LAYERS;
+  }
+}
 type WorkbenchPreviewProps = {
   memory?: WorkspaceMemory;
   mode: string;
@@ -57,6 +65,7 @@ type WorkbenchPreviewProps = {
   selected: Data | null | undefined;
   catalogueSource: Motif | undefined;
   showDifferences: boolean;
+  setShowDifferences: Setter<boolean>;
   differences: Data | null | undefined;
   finding: Data | null | undefined;
   correctionsOpen: boolean;
@@ -97,6 +106,7 @@ export function WorkbenchPreview({
   selected,
   catalogueSource,
   showDifferences,
+  setShowDifferences,
   differences,
   finding,
   correctionsOpen,
@@ -130,6 +140,61 @@ export function WorkbenchPreview({
       // The choice still applies to this session.
     }
   };
+  const [layers, setLayers] = useState(storedLayers);
+  const showLayer = (key: keyof PlanLayers, shown: boolean) => {
+    const next = { ...layers, [key]: shown };
+    setLayers(next);
+    try {
+      preferencesStorage.setItem(LAYERS_KEY, JSON.stringify(next));
+    } catch {
+      // The choice still applies to this session.
+    }
+  };
+  const reserves: Data | undefined = data.solid_reserves;
+  const located = (selected?.findings ?? []).some((row: Data) => row.position_mm);
+  const layer = (id: keyof PlanLayers, label: string, reason = '') => ({
+    id,
+    label,
+    reason,
+    checked: layers[id],
+    toggle: (shown: boolean) => showLayer(id, shown),
+  });
+  const analysed = selected ? '' : 'après l’analyse';
+  const plan: PlanView | undefined =
+    mode === 'geometry'
+      ? {
+          layers,
+          onHideLoupe: () => showLayer('loupe', false),
+          content: {
+            metalSvg: selected?.preview_svg,
+            reserves: reserves ? { border_mm: reserves.border_mm, zones: reserves.zones } : null,
+            protections: protectedZones,
+            change: showDifferences ? differences : null,
+            findings: selected?.findings,
+          },
+          choices: [
+            layer('mono', 'Noir et blanc'),
+            layer('cuts', 'Traits de coupe', analysed),
+            layer(
+              'reserves',
+              'Réserves pleines',
+              reserves && (reserves.border_mm > 0 || drawableZones(reserves.zones).length > 0)
+                ? ''
+                : 'aucune dans le brief',
+            ),
+            layer('protections', 'Zones protégées', drawableZones(protectedZones).length ? '' : 'aucune tracée'),
+            {
+              id: 'changes',
+              label: 'Ajouts et retraits',
+              reason: differences ? '' : 'aucune correction en cours',
+              checked: showDifferences,
+              toggle: setShowDifferences,
+            },
+            layer('risk', 'Risque local', analysed || (located ? '' : 'aucun constat localisé')),
+            layer('loupe', 'Loupe du constat choisi', analysed),
+          ],
+        }
+      : undefined;
   const drawing2D = (
     <DrawingCanvas
       key={JSON.stringify([
@@ -146,6 +211,7 @@ export function WorkbenchPreview({
       onFinding={setFinding}
       selectedFinding={finding}
       actions={drawingActions}
+      plan={plan}
       drawings={memory?.drawings}
       place={JSON.stringify([data.path, panel, drawn.panel_width_mm, drawn.panel_height_mm])}
       correctionsActive={correctionsOpen}
@@ -204,7 +270,10 @@ export function WorkbenchPreview({
     >
       {selected ? (
         <div className="metal-preview">
-          <img src={svgImage(selected.preview_svg)} alt={`Métal conservé du panneau ${panel}`} />
+          <img
+            src={svgImage(selected.preview_svg, plan && layers.mono ? '#000000' : undefined)}
+            alt={`Métal conservé du panneau ${panel}`}
+          />
         </div>
       ) : catalogueSource ? (
         <div className="metal-preview">
@@ -216,23 +285,6 @@ export function WorkbenchPreview({
           Analyser le motif
           <br />
           pour afficher le métal
-        </div>
-      )}
-      {showDifferences && differences && (
-        <div className="correction-differences" aria-label="Surfaces modifiées par la correction">
-          {[
-            ['added_svg', 'added'],
-            ['removed_svg', 'removed'],
-          ].map(
-            ([key, kind]) =>
-              differences[key] && (
-                <div
-                  key={key}
-                  className={'correction-delta ' + kind}
-                  style={{ '--delta-mask': `url("${svgImage(differences[key])}")` } as CSSProperties}
-                />
-              ),
-          )}
         </div>
       )}
       {mode === 'mechanics' && (
@@ -250,7 +302,7 @@ export function WorkbenchPreview({
           />
         </svg>
       )}
-      {finding?.position_mm && (
+      {!plan && finding?.position_mm && (
         <svg className="overlay" viewBox={`0 0 ${drawn.panel_width_mm} ${drawn.panel_height_mm}`}>
           <circle
             cx={finding.position_mm[0]}
@@ -393,12 +445,6 @@ export function WorkbenchPreview({
                 </button>
               ))}
           </div>
-          {showDifferences && differences && (
-            <p className="difference-legend">
-              <span>Bleu : métal ajouté</span>
-              <span>Rouge : métal retiré</span> · calques d’aperçu uniquement
-            </p>
-          )}
           {mode === 'mechanics' && (
             <div className="load-caption">
               <span>▬ Appui idéal en bleu</span>

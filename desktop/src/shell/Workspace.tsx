@@ -105,6 +105,7 @@ export function Workspace({
     livePreview,
     setLivePreview,
     showDifferences,
+    setShowDifferences,
     correctionsOpen,
     setCorrectionsOpen,
     protectedZones,
@@ -381,6 +382,7 @@ export function Workspace({
               selected={selected}
               catalogueSource={model.catalogueSource}
               showDifferences={showDifferences}
+              setShowDifferences={setShowDifferences}
               differences={model.differences}
               finding={model.finding}
               // A one-click repair chose its own shapes: the handles of the selected tool would show another one.

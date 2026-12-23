@@ -413,6 +413,9 @@ export const ProjectSnapshot = record({
   ),
   pending_save: optional(nullable(Schema.String)),
   settings_base_sha256: optional(sha256),
+  solid_reserves: optional(
+    record({ border_mm: finite, zones: Schema.Array(Schema.Tuple([finite, finite, finite, finite])) }),
+  ),
   settings_drafts: optional(Schema.Array(SettingsDraft)),
   original_image: optional(text),
   source_image: optional(text),

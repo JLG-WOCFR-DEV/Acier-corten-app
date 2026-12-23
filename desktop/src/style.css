@@ -410,7 +410,7 @@ h2 {
 .support-outline {
   stroke: var(--drawing-support);
 }
-.finding-spot {
+.overlay:not(.plan-layers) > .finding-spot {
   fill: var(--drawing-finding-fill);
   stroke: var(--drawing-finding);
 }
@@ -1037,7 +1037,10 @@ dd {
 }
 .correction-handles text {
   fill: var(--drawing-foreground);
-  font-size: 0.615385rem;
+  stroke: var(--drawing-background);
+  paint-order: stroke;
+  stroke-linejoin: round;
+  text-anchor: middle;
   pointer-events: none;
 }
 .correction-handle {

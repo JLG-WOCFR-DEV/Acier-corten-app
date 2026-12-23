@@ -10,6 +10,22 @@ export type PanelFrame = {
   panY: number;
 };
 
+/** The panel as it stands on screen after its zoom and pan, for a plan that is not cut at the resting plate. */
+export function viewedFrame(frame: PanelFrame): PanelFrame {
+  const width = frame.width * frame.zoom,
+    height = frame.height * frame.zoom;
+  return {
+    ...frame,
+    left: frame.left + frame.width / 2 + frame.panX - width / 2,
+    top: frame.top + frame.height / 2 + frame.panY - height / 2,
+    width,
+    height,
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+  };
+}
+
 /** Map a screen point to SVG millimetres, Y downward, for one selected panel. */
 export function screenToPanel(clientX: number, clientY: number, frame: PanelFrame, panelIndex: number) {
   if (!(frame.width > 0) || !(frame.height > 0) || !(frame.zoom > 0) || panelIndex < 1) return null;

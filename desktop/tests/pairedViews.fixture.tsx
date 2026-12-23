@@ -81,6 +81,7 @@ function Fixture() {
         selected={data.panels[panel - 1]}
         catalogueSource={undefined}
         showDifferences={false}
+        setShowDifferences={noop}
         differences={null}
         finding={null}
         correctionsOpen={false}

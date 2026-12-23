@@ -1,5 +1,8 @@
 import {
+  Suspense,
+  lazy,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -17,17 +20,30 @@ import {
   type DrawingTool,
   type DrawingViewport,
 } from './drawingTools';
-import { screenToPanel } from './panelCoordinates';
+import { screenToPanel, viewedFrame } from './panelCoordinates';
 import PanelDrawing from './PanelDrawing';
 import { nudge } from './correctionGesture';
 import { number } from './workbench/display';
 import FindingMarkers from './FindingMarkers';
-import DrawingToolbar, { type DrawingActions } from './DrawingToolbar';
+import DrawingToolbar, { type DrawingActions, type LayerChoice } from './DrawingToolbar';
+import type { PlanContent } from './PlanOverlay';
+import { findingSummary, type PlanLayers } from './planLayers';
 import { keepDrawing, resizeDrawing, restoreDrawing, type KeptDrawing } from './workspaceMemory';
 import './drawingTools.css';
 
+// The layers and the magnifier come after the drawing: kept out of the first screen.
+const PlanOverlay = lazy(() => import('./PlanOverlay'));
+const PlanLegend = lazy(() => import('./PlanOverlay').then((module) => ({ default: module.PlanLegend })));
+const JunctionLoupe = lazy(() => import('./JunctionLoupe'));
 type Finding = { position_mm?: number[] | null; [key: string]: unknown };
 const LOCATE_ZOOM = 2.5;
+/** What the plan shows over the metal, and the menu that chooses it. */
+export type PlanView = {
+  layers: PlanLayers;
+  content: PlanContent;
+  choices: LayerChoice[];
+  onHideLoupe: () => void;
+};
 export default function DrawingCanvas({
   width,
   height,
@@ -42,6 +58,7 @@ export default function DrawingCanvas({
   actions,
   drawings,
   place = '',
+  plan,
 }: {
   width: number;
   height: number;
@@ -57,7 +74,9 @@ export default function DrawingCanvas({
   /** Where this drawing finds its zoom and centre again, under `place`. */
   drawings?: Map<string, KeptDrawing>;
   place?: string;
+  plan?: PlanView;
 }) {
+  const planId = useId();
   const plate = useRef<HTMLDivElement>(null);
   const interaction = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState(INITIAL_VIEWPORT);
@@ -142,13 +161,13 @@ export default function DrawingCanvas({
     };
   }
   function locate(event: PointerEvent) {
-    return screenToPanel(event.clientX, event.clientY, frame(), panel);
+    return screenToPanel(event.clientX, event.clientY, viewedFrame(frame()), panel);
   }
   function select(point: DrawingPoint) {
     setCursor(point);
     const finding = nearestFinding(findings, point, width, height);
     pick(finding);
-    setNote(finding ? 'Observation sélectionnée.' : 'Aucune observation à cet endroit.');
+    setNote(finding ? '' : 'Aucune observation à cet endroit.');
   }
   function release(event: PointerEvent) {
     if (event.currentTarget.hasPointerCapture(event.pointerId))
@@ -270,6 +289,28 @@ export default function DrawingCanvas({
         );
     }
   }
+  const selectedIndex = selectedFinding ? findings.indexOf(selectedFinding) : -1;
+  const located = selectedIndex >= 0 && selectedFinding!.position_mm?.length === 2;
+  const metalSvg = plan?.content.metalSvg;
+  // A correction in progress, or a hidden layer, leaves the chosen finding alone on the plan.
+  const only = plan && (!plan.layers.risk || tool === 'correction') ? (selectedFinding ?? null) : undefined;
+  const loupe =
+    plan?.layers.loupe && located && metalSvg && tool !== 'correction' ? (
+      <Suspense fallback={null}>
+        {' '}
+        <JunctionLoupe
+          finding={selectedFinding!}
+          index={selectedIndex}
+          metalSvg={metalSvg}
+          width={width}
+          height={height}
+          viewport={viewport}
+          mono={plan.layers.mono}
+          onMeasure={actions ? () => chooseTool('measure') : undefined}
+          onClose={plan.onHideLoupe}
+        />
+      </Suspense>
+    ) : null;
   return (
     <>
       {actions && (
@@ -280,10 +321,33 @@ export default function DrawingCanvas({
           onZoom={zoom}
           onFrame={reset}
           actions={actions}
+          layers={plan?.choices}
         />
       )}
-      <PanelDrawing width={width} height={height} tool={tool} viewport={viewport} plate={plate} interactive={!!actions}>
+      <PanelDrawing
+        width={width}
+        height={height}
+        tool={tool}
+        viewport={viewport}
+        plate={plate}
+        interactive={!!actions}
+        aside={loupe}
+      >
         {children}
+        {plan && (
+          <Suspense fallback={null}>
+            {' '}
+            <PlanOverlay
+              id={planId}
+              width={width}
+              height={height}
+              zoom={viewport.zoom}
+              layers={plan.layers}
+              content={plan.content}
+              selected={selectedFinding}
+            />
+          </Suspense>
+        )}
         {actions && tool !== 'correction' && (
           <div
             ref={interaction}
@@ -309,11 +373,13 @@ export default function DrawingCanvas({
           >
             <svg
               className="drawing-marks"
+              data-mono={plan?.layers.mono || undefined}
               viewBox={`0 0 ${width} ${height}`}
               aria-label="Carte des observations du panneau"
             >
               <FindingMarkers
                 findings={findings}
+                only={only}
                 width={width}
                 height={height}
                 zoom={viewport.zoom}
@@ -341,19 +407,28 @@ export default function DrawingCanvas({
         {tool === 'correction' && correctionOverlay(viewport)}
       </PanelDrawing>
       {actions && (
-        <div className="drawing-instructions" id="drawing-instructions" role="status" aria-live="polite">
-          {measurement
-            ? `${number(measuredDistance(measurement.start, measurement.end), 5)} mm${measurement.complete ? '' : ' · Choisissez le second point.'}`
-            : note ||
-              (tool === 'pan'
-                ? 'Glissez pour déplacer. Flèches au clavier.'
-                : tool === 'measure'
-                  ? 'Deux points pour mesurer. Au clavier : Entrée, flèches, Entrée.'
-                  : tool === 'correction'
-                    ? actions.bridgeActive
-                      ? 'Glissez entre deux bords pour proposer un pont. Alt permet de placer un point libre.'
-                      : 'Tracez la correction ; elle restera une proposition.'
-                    : 'Sélectionnez une observation. Au clavier : flèches puis Entrée.')}
+        <div className="drawing-notes">
+          <div className="drawing-instructions" id="drawing-instructions" role="status" aria-live="polite">
+            {measurement
+              ? `${number(measuredDistance(measurement.start, measurement.end), 5)} mm${measurement.complete ? '' : ' · Choisissez le second point.'}`
+              : note ||
+                (tool === 'pan'
+                  ? 'Glissez pour déplacer. Flèches au clavier.'
+                  : tool === 'measure'
+                    ? 'Deux points pour mesurer. Au clavier : Entrée, flèches, Entrée.'
+                    : tool === 'correction'
+                      ? actions.bridgeActive
+                        ? 'Glissez entre deux bords pour proposer un pont. Alt permet de placer un point libre.'
+                        : 'Tracez la correction ; elle restera une proposition.'
+                      : selectedIndex >= 0
+                        ? findingSummary(selectedFinding!, selectedIndex)
+                        : 'Sélectionnez une observation. Au clavier : flèches puis Entrée.')}
+          </div>
+          {plan && (
+            <Suspense fallback={null}>
+              <PlanLegend id={planId} layers={plan.layers} content={plan.content} only={only} />
+            </Suspense>
+          )}
         </div>
       )}
     </>

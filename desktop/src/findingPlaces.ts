@@ -1,3 +1,8 @@
+/** Radius of a numbered marker, in millimetres. Markers grow more slowly than the drawing: zooming in makes room for
+ * more numbers. */
+export const markerRadius = (width: number, height: number, zoom: number) =>
+  Math.max(width, height) / 45 / Math.sqrt(Math.max(1, zoom));
+
 type Place = readonly [number, number] | null;
 // Up to this many findings, a number only gives way to one it would overlap; beyond, numbers keep the drawing visible.
 const FEW = 24;

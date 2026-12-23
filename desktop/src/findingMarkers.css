@@ -10,13 +10,23 @@ g.finding-markers circle {
   stroke: #ad3c12;
   stroke-width: 2;
 }
+g.finding-markers .is-error circle {
+  fill: #ad3c12;
+  stroke: #fff;
+}
 g.finding-markers .finding-dot {
   stroke-width: 1;
+}
+g.finding-markers .finding-dot.is-error {
+  fill: #ad3c12;
 }
 .finding-markers text {
   fill: #171717;
   stroke: none;
   font-weight: 700;
+}
+.finding-markers .is-error:not(.selected, :focus) text {
+  fill: #fff;
 }
 g.finding-markers .selected circle,
 g.finding-markers > g:focus circle {
@@ -28,4 +38,15 @@ g.finding-markers > g:focus circle {
 .drawing-marks .finding-markers > g,
 .drawing-marks .finding-markers .finding-dot {
   pointer-events: none;
+}
+[data-mono] g.finding-markers circle {
+  stroke: #000;
+}
+[data-mono] g.finding-markers .is-error:not(.selected) circle,
+[data-mono] g.finding-markers .finding-dot.is-error {
+  fill: #000;
+  stroke: #fff;
+}
+[data-mono] g.finding-markers .selected circle {
+  fill: #fff;
 }

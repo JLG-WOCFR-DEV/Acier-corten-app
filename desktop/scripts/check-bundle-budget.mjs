@@ -61,7 +61,7 @@ import { fileURLToPath } from 'node:url';
 // way to two direct calls, the brief's prompt writer and the self-weight calculation load with their dialogs, three
 // loses the indentation of its shaders and an animation system nothing uses. Budgets 550 → 493 and 615 → 600.
 const budgets = [
-  ['main', 493],
+  ['main', 497],
   ['three', 600],
   ['metalRendering', 23],
   ['vendor', 500],
@@ -126,7 +126,10 @@ const defaultBudget = 120;
 // their contract bring the total to 2 149.9 KiB; budget 2 144 → 2 151. LocalProjects becomes lazy, so main stays under 493.
 // 23 December, one pane at a time (D2): the pane model, the bar above the panes, the proposal bar and the remembered views
 // bring the total to 2 152.8 KiB; budget 2 151 → 2 154. main stays under 493.
-const totalBudget = 2154;
+// 23 December, layers of the 2D plan (D3): the layers, their legend and the magnifier are lazy (7.1 KiB). The window on a
+// zoomed plate, the « Calques » menu and the local widths of the findings stay with the drawing: main reaches 496.2 KiB,
+// budget 493 → 497. The total reaches 2 169.1 KiB; budget 2 154 → 2 170.
+const totalBudget = 2170;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

@@ -215,8 +215,10 @@
   grid-area: tools;
   padding: 4px 0;
 }
-.is-plan .drawing-instructions {
+.is-plan .drawing-notes {
   grid-area: hint;
+}
+.is-plan .drawing-instructions {
   padding: 2px 0;
 }
 .is-plan > :is(.plates-overview, .plates-overview-show) {
@@ -258,7 +260,7 @@
 /* In a short window the plate takes the whole view under its tools. */
 @container (max-height: 30rem) {
   .drawing-and-overview.is-plan {
-    --plan-height: max(14rem, calc(100cqh - 3.4rem));
+    --plan-height: max(13rem, calc(100cqh - 6.6rem));
   }
   .is-plan .plate-frame {
     width: min(100cqw - 5rem, (100cqh - 3rem) * var(--plate-aspect));

@@ -111,7 +111,7 @@ export default function App({
   const [proposal, setProposal] = useState<Data | null>(null),
     [showProposal, setShowProposal] = useState(true),
     [livePreview, setLivePreview] = useState<Data | null>(null);
-  const [showDifferences, setShowDifferences] = useState(false);
+  const [showDifferences, setShowDifferences] = useState(true);
   const {
     quantity: packageQuantity,
     setQuantity: setPackageQuantity,

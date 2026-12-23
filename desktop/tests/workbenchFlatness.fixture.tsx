@@ -99,6 +99,7 @@ function Fixture() {
         selected={selected}
         catalogueSource={undefined}
         showDifferences={false}
+        setShowDifferences={noop}
         differences={null}
         finding={null}
         correctionsOpen={false}

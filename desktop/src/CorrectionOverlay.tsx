@@ -5,7 +5,7 @@ import { createNativeWorkerTransport } from './services/nativeWorker';
 import { createCorrectionPreviewSession } from './services/correctionPreview';
 import type { WorkerTransport } from './workerSession';
 import { IconButton } from './ActionIcon';
-import { screenToPanel } from './panelCoordinates';
+import { screenToPanel, viewedFrame } from './panelCoordinates';
 import { bridgeContours, snapBridgePoint } from './bridgeSnap';
 import { finishDrag, gestureContext, nudge } from './correctionGesture';
 import type { DrawingViewport } from './drawingTools';
@@ -161,7 +161,8 @@ export default function CorrectionOverlay({
   }
   function locate(event: React.PointerEvent) {
     const box = frame();
-    const point = screenToPanel(event.clientX, event.clientY, box, panel);
+    // The main plan shows the zoomed panel in its whole area; a plate with its own tools stays cut at its frame.
+    const point = screenToPanel(event.clientX, event.clientY, viewport ? viewedFrame(box) : box, panel);
     if (!point || correction !== 'bridge' || event.altKey) return point;
     return snapBridgePoint(point, contours, (8 * width) / (box.width * box.zoom));
   }
@@ -324,7 +325,8 @@ export default function CorrectionOverlay({
   }
   const start = draft ?? { x: points.x, y: points.y },
     arrival = end ?? { x: points.x2, y: points.y2 };
-  const mark = Math.max(width, height) / 45;
+  // The same size on screen at every zoom: enlarged with the plan, the handles hid the bridge they hold.
+  const mark = Math.max(width, height) / 45 / (viewport?.zoom ?? zoom);
   return (
     <div
       ref={host}
@@ -405,7 +407,12 @@ export default function CorrectionOverlay({
           />
         )}
         {correction === 'bridge' && (
-          <text x={(start.x + arrival.x) / 2} y={(start.y + arrival.y) / 2}>
+          <text
+            x={(start.x + arrival.x) / 2}
+            y={(start.y + arrival.y) / 2 - Math.max(bridgeWidth / 2, mark) - mark / 2}
+            fontSize={mark * 1.2}
+            strokeWidth={mark / 3}
+          >
             {bridgeWidth} mm
           </text>
         )}

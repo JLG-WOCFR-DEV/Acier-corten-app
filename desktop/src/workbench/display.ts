@@ -16,5 +16,5 @@ const status: Record<string, string> = {
 };
 export const runStatus = (run: Data) =>
   run.read_error ? 'Preuve refusée' : (status[run.execution_status] ?? run.execution_status);
-export const svgImage = (svg: string) =>
-  'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replaceAll('fill="black"', 'fill="#8e5338"'));
+export const svgImage = (svg: string, metal = '#8e5338') =>
+  'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replaceAll('fill="black"', `fill="${metal}"`));

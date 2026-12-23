@@ -1083,47 +1083,6 @@
 .app .form-pair.action-pair {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
 }
-.correction-differences,
-.correction-delta {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.correction-delta {
-  mask-image: var(--delta-mask);
-  mask-size: 100% 100%;
-  mask-repeat: no-repeat;
-  mask-position: center;
-}
-.correction-delta.added {
-  background: #2563eb;
-}
-.correction-delta.removed {
-  background: #b91c1c;
-}
-.difference-legend {
-  color: var(--foreground);
-  font-size: 0.8rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 0.6rem 1rem;
-}
-.difference-legend span::before {
-  content: '';
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  margin-right: 0.35em;
-  border: 1px solid var(--foreground);
-}
-.difference-legend span:first-child::before {
-  background: #2563eb;
-}
-.difference-legend span:nth-child(2)::before {
-  background: #b91c1c;
-}
-
 /* HDPI scales typography and controls while keeping drawing/export units unchanged. */
 .app .display-choice {
   display: flex;
@@ -1267,6 +1226,13 @@
   flex: none;
   height: var(--paired-view-height);
   min-height: var(--paired-view-height);
+}
+.is-detailed .drawing.is-viewport {
+  padding: 0;
+  container-type: size;
+}
+.is-detailed .is-viewport .plate-frame {
+  max-width: calc(100% - 5rem);
 }
 .drawing-column .plate-frame {
   height: auto;

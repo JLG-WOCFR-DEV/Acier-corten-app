@@ -17,6 +17,22 @@
   outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
+.drawing-menus {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+/* Their icons alone, rather than a second row taken from the plate. */
+@container workbench-preview (max-width: 52rem) {
+  .drawing-menus button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .drawing-zoom {
   font-size: var(--font-small);
   color: var(--text-secondary);
@@ -32,11 +48,61 @@
   position: absolute;
   inset: 0;
   touch-action: none;
-  overflow: hidden;
   cursor: crosshair;
 }
-.plate.drawing-viewport {
+/* The plan is a window on the panel: zoomed in, the panel fills the area instead of being cut at its resting plate.
+   The sheet, its two dimensions and the surface that receives the gestures follow. */
+.drawing.is-viewport {
   overflow: hidden;
+}
+.plate.drawing-viewport {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.plate.drawing-viewport::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--drawing-background);
+  box-shadow:
+    0 0 0 1px var(--border),
+    10px 13px 20px #3e48351b;
+  transform: var(--plate-transform, none);
+}
+.is-viewport .dimension.horizontal {
+  left: calc(50% + var(--plate-pan-x) - 50% * var(--plate-zoom));
+  right: auto;
+  width: calc(100% * var(--plate-zoom));
+  bottom: calc(50% + 50% * var(--plate-zoom) - var(--plate-pan-y));
+}
+.is-viewport .dimension.vertical {
+  top: calc(50% + var(--plate-pan-y) - 50% * var(--plate-zoom));
+  bottom: auto;
+  height: calc(100% * var(--plate-zoom));
+  left: calc(50% + var(--plate-pan-x) + 50% * var(--plate-zoom));
+}
+.is-viewport .axis {
+  z-index: 1;
+  padding: 0 4px;
+  background: color-mix(in srgb, var(--background) 85%, transparent);
+  pointer-events: none;
+}
+.is-viewport :is(.drawing-interaction, .correction-overlay)::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100cqw;
+  height: 100cqh;
+  transform: translate(-50%, -50%);
+}
+.is-viewport .drawing-interaction:focus-visible {
+  outline: none;
+}
+.is-viewport .drawing-interaction:focus-visible::before {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 .drawing-interaction.tool-pan {
   cursor: grab;
@@ -45,7 +111,6 @@
   cursor: grabbing;
 }
 .plate > .overlay,
-.plate > .correction-differences,
 .drawing-marks {
   transform: var(--plate-transform, none);
   transform-origin: center center;

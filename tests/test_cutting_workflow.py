@@ -103,6 +103,17 @@ def test_published_project_rechecks_source_and_keeps_brief(tmp_path, monkeypatch
     assert drafts.list_drafts(root=tmp_path)['drafts'][0]['state'] == 'ready'
 
 
+def test_snapshot_gives_the_solid_reserves_of_a_readable_brief_only(tmp_path):
+    spec = {**SPEC, 'protected_zones': [[2, 30, 14, 8]]}
+    path = Path(workflow.create_svg_draft(TREE.read_text(), spec, 'Brief', root=tmp_path)['path'])
+    assert projects.snapshot(path)['solid_reserves'] == {'border_mm': SPEC['border_mm'], 'zones': [[2, 30, 14, 8]]}
+    brief = path/'cutting-brief.json'
+    brief.write_text('{}')
+    assert 'solid_reserves' not in projects.snapshot(path)
+    brief.unlink()
+    assert 'solid_reserves' not in projects.snapshot(path)
+
+
 def test_detached_metal_is_rechecked_before_publication(tmp_path):
     source = svg('<rect width="200" height="300" fill="black"/><rect x="20" y="20" width="160" height="260" fill="white"/><circle cx="100" cy="100" r="15" fill="black"/>')
     with pytest.raises(InputError, match='détaché'):

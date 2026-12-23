@@ -9,6 +9,7 @@ export default function PanelDrawing({
   viewport = INITIAL_VIEWPORT,
   plate,
   interactive,
+  aside,
   children,
 }: {
   width: number;
@@ -17,12 +18,28 @@ export default function PanelDrawing({
   viewport?: DrawingViewport;
   plate?: Ref<HTMLDivElement>;
   interactive?: boolean;
+  /** Beside the plate, over the plan. */
+  aside?: ReactNode;
   children: ReactNode;
 }) {
   const transform = `translate(${viewport.panX}px, ${viewport.panY}px) scale(${viewport.zoom})`;
   return (
-    <div className="drawing" data-drawing-tool={tool} data-drawing-zoom={viewport.zoom}>
-      <div className="plate-frame" style={{ '--plate-aspect': width / height } as CSSProperties}>
+    <div
+      className={'drawing' + (interactive ? ' is-viewport' : '')}
+      data-drawing-tool={tool}
+      data-drawing-zoom={viewport.zoom}
+    >
+      <div
+        className="plate-frame"
+        style={
+          {
+            '--plate-aspect': width / height,
+            '--plate-zoom': viewport.zoom,
+            '--plate-pan-x': `${viewport.panX}px`,
+            '--plate-pan-y': `${viewport.panY}px`,
+          } as CSSProperties
+        }
+      >
         <div className="dimension horizontal">{number(width)} mm</div>
         <div
           ref={plate}
@@ -42,6 +59,7 @@ export default function PanelDrawing({
         X → · Y ↓<br />
         <small>Repère du dessin</small>
       </div>
+      {aside}
     </div>
   );
 }

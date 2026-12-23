@@ -715,6 +715,10 @@ def _snapshot(root, review_unavailable=False):
             except InputError:
                 profile = None  # an unreadable profile holds no copied rule
             result['supplier_responses'] = describe_responses(project, result['workshop_delivery'], profile)
+    from .cutting_workflow import solid_reserves
+    reserves = solid_reserves(root)
+    if reserves:
+        result['solid_reserves'] = reserves
     from .source_import import metadata
     result['input_metadata'] = metadata(local_file(root, project['source']['path']))
     from .import_candidates import history_state
