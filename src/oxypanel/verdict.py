@@ -36,7 +36,14 @@ CODES = {
         "BRIEF_SETTINGS_CHANGED",
         "WORKSHOP_CONFLICT",
     },
-    "stiffness": {"WIND_YIELD", "CANTILEVER", "STIFFENER_UNVERIFIED", "STIFFENER_INSUFFICIENT"},
+    "stiffness": {
+        "WIND_YIELD",
+        "NO_LOAD_PATH",
+        "EDGE_GAP",
+        "CANTILEVER",
+        "STIFFENER_UNVERIFIED",
+        "STIFFENER_INSUFFICIENT",
+    },
     "flatness": {"CUT_DENSITY", "CUT_DENSITY_OUTSIDE_DOMAIN", "OPEN_AREA"},
     "format": {"SHEET_FORMAT", "LASER_TABLE_EXCEEDED"},
     "thickness": {
@@ -48,9 +55,11 @@ CODES = {
     "handling": set(),
 }
 # Ces constats ne se règlent pas par une validation de l'atelier : la pièce ne tient pas dans
-# la tôle, l'atelier n'a pas cette épaisseur, ou le panneau resterait plié au vent de calcul.
+# la tôle, l'atelier n'a pas cette épaisseur, ou le panneau resterait plié au vent de calcul
+# ou ne porterait rien jusqu'à ses appuis.
 BLOCKING = {
     "WIND_YIELD",
+    "NO_LOAD_PATH",
     "SHEET_FORMAT",
     "THICKNESS_OUTSIDE_PROFILE",
     "LASER_TABLE_EXCEEDED",

@@ -107,6 +107,16 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'Entre deux poteaux, le vent de référence plierait durablement le panneau.',
     next: 'Réduisez l’ajour de la bande signalée, épaississez ou ajoutez des appuis.',
   },
+  NO_LOAD_PATH: {
+    title: 'Panneau non porté',
+    explanation: 'Une bande sans métal continu coupe le chemin vers les appuis.',
+    next: 'Reliez le métal à cet endroit. Au bord d’une image, recadrez-la au ras du métal.',
+  },
+  EDGE_GAP: {
+    title: 'Métal absent au bord d’appui',
+    explanation: 'Le métal s’arrête à quelques millimètres du bord : rien n’atteint l’appui à cet endroit.',
+    next: 'Fermez le bord du motif, ou recadrez l’image au ras du métal.',
+  },
   CANTILEVER: {
     title: 'Porte-à-faux fragile',
     explanation: 'Cette partie tenue d’un seul côté plierait sous une poussée de la main.',

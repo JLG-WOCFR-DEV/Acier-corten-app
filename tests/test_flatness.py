@@ -1,14 +1,16 @@
 import json
 from dataclasses import asdict
 
+import numpy as np
 import pytest
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from oxypanel.flatness import DEFAULTS, _edges, flatness, sections
+from oxypanel.flatness import DEFAULTS, _edges, flatness, sections, stiffened_beam
 from oxypanel.geometry import analysis_rules, analyze
 from oxypanel.mechanical_case import Material, grade_yield
 from oxypanel.model import Settings
+from oxypanel.site_conditions import default_site
 
 PLATE = box(0, 0, 900, 1800)
 SQUARE = Settings(panel_width_mm=2000, panel_height_mm=2000, thickness_mm=3)
@@ -78,8 +80,64 @@ def test_a_section_without_metal_reports_unbounded_values_as_json_null():
     metrics, findings = flatness(split, Settings())
     posts = metrics["supports"]["vertical_edges"]
     assert posts["deflection_mm"] is None and posts["yield_ratio"] is None
-    assert "WIND_YIELD" in codes(findings)
+    # Nothing bends there: nothing is carried. The message must not speak of the elastic limit.
+    [gap] = [f for f in findings if f["code"] == "NO_LOAD_PATH"]
+    assert "WIND_YIELD" not in codes(findings) and "limite élastique" not in gap["message"]
     json.dumps({"metrics": metrics, "findings": findings}, allow_nan=False)
+
+
+@pytest.mark.parametrize(
+    ("supports", "shape", "case", "edges", "gap_mm"),
+    [
+        ("two_posts", box(4, 0, 900, 1800), "vertical_edges", ["left"], 5),
+        ("two_posts", box(4, 0, 890, 1800), "vertical_edges", ["left", "right"], 10),
+        ("top_bottom_rails", box(0, 0, 900, 1790), "horizontal_edges", ["bottom"], 10),
+    ],
+)
+def test_a_few_empty_millimetres_at_a_support_do_not_decide_the_stiffness(supports, shape, case, edges, gap_mm):
+    # Pilot of 60 privacy screens, defect P4: one light column at the edge of an image blocked the panel.
+    site = {**default_site(), "supports": supports}
+    full, clean = flatness(PLATE, Settings(), site=site)
+    metrics, findings = flatness(shape, Settings(), site=site)
+    held, whole = metrics["supports"][case], full["supports"][case]
+    # Whole span and whole load: never less severe than the closed panel.
+    assert held["yield_ratio"] >= whole["yield_ratio"] * (1 - 1e-9)
+    assert held["yield_ratio"] == pytest.approx(whole["yield_ratio"], rel=0.02)
+    assert held["deflection_mm"] == pytest.approx(whole["deflection_mm"], rel=0.02)
+    assert not codes(findings) & {"NO_LOAD_PATH", "WIND_YIELD"} and "EDGE_GAP" not in codes(clean)
+    [gap] = [f for f in findings if f["code"] == "EDGE_GAP"]
+    assert gap["evidence"]["edges"] == edges and gap["evidence"]["gap_mm"] == pytest.approx(gap_mm)
+    report = analyze(shape, Settings(), analysis_rules(Settings(), site=site))
+    [line] = [row for row in report["verdict"]["criteria"] if row["criterion"] == "stiffness"]
+    assert line["status"] == "review"
+
+
+def test_a_wide_gap_at_the_edge_still_means_that_nothing_is_carried():
+    metrics, findings = flatness(box(20, 0, 900, 1800), Settings())
+    assert metrics["supports"]["vertical_edges"]["yield_ratio"] is None
+    assert "NO_LOAD_PATH" in codes(findings) and "EDGE_GAP" not in codes(findings)
+    report = analyze(box(20, 0, 900, 1800), Settings())
+    assert report["verdict"]["status"] == "blocked"
+    # The tolerance follows the span: 4 mm out of 100 is not a detail.
+    small = Settings(panel_width_mm=100, panel_height_mm=200)
+    assert "NO_LOAD_PATH" in codes(flatness(box(4, 0, 100, 200), small)[1])
+
+
+def test_a_gap_beside_a_traverse_is_not_an_edge_gap():
+    # Three bands of 600 mm: the sheet is cut across at the first traverse.
+    metal = np.full(360, 900.0)
+    metal[120] = 0
+    assert not np.isfinite(stiffened_beam(metal, 1800, 2, 900, 3, 1e-3, 210000)[1])
+    metal[120], metal[0] = 900, 0
+    assert np.isfinite(stiffened_beam(metal, 1800, 2, 900, 3, 1e-3, 210000)[1])
+
+
+def test_an_empty_strip_at_the_free_top_of_a_planted_panel_changes_nothing():
+    site = {**default_site(), "supports": "ground_stakes", "embedment_mm": 400}
+    full = flatness(PLATE, Settings(), site=site)[0]["supports"]["ground"]
+    metrics, findings = flatness(box(0, 6, 900, 1800), Settings(), site=site)
+    assert metrics["supports"]["ground"]["yield_ratio"] == pytest.approx(full["yield_ratio"])
+    assert not codes(findings) & {"EDGE_GAP", "NO_LOAD_PATH"}
 
 
 def test_analysis_carries_flatness_metrics_on_dense_motifs():
@@ -197,7 +255,7 @@ def test_without_a_yield_strength_the_stress_is_shown_but_judged_against_nothing
     assert report["metrics"]["flatness"]["cantilevers"] == 1
     # A section without any carrying metal exceeds every limit, known or not.
     split = box(0, 0, 440, 1800).union(box(460, 0, 900, 1800))
-    assert "WIND_YIELD" in codes(flatness(split, Settings(), material=bare)[1])
+    assert "NO_LOAD_PATH" in codes(flatness(split, Settings(), material=bare)[1])
 
 
 def test_a_thickness_outside_the_yield_source_is_reported():

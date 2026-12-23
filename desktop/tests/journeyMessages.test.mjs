@@ -67,6 +67,9 @@ test('new, prototype-named and known findings do not leak their code in the prim
     assert.doesNotMatch(Object.values(message).join(' '), new RegExp(code));
   }
   assert.equal(findingMessage('constructor').title, 'Observation à examiner');
+  // Metal that stops before the support is not a bending problem: neither message speaks of it.
+  assert.equal(findingMessage('EDGE_GAP').title, 'Métal absent au bord d’appui');
+  assert.equal(findingMessage('NO_LOAD_PATH').title, 'Panneau non porté');
 });
 test('every known service/business code gives an action without echoing raw diagnostic data', () => {
   for (const code of KNOWN_ISSUE_CODES) {

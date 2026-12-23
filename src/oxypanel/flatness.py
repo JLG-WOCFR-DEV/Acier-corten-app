@@ -257,13 +257,35 @@ def cantilevers(geometry, thickness_mm, force_N, yield_MPa, width_mm, below_mm, 
     return found
 
 
-def beam(metal_height_mm, span_mm, loaded_width_mm, thickness_mm, pressure_MPa, E_MPa):
+# Métal qui s'arrête juste avant l'appui : un liseré vide de quelques pixels au bord d'une image, ou un dessin
+# un peu plus étroit que la tôle. La flexion y est presque nulle (moins de 8 % du maximum à 2 % de la portée) :
+# ces sections ne décident pas de la tenue, elles posent une question de fixation (constat EDGE_GAP).
+# Repères provisoires.
+EDGE_GAP_MAX_MM = 15.0
+EDGE_GAP_FRACTION = 0.02
+
+
+def edge_gaps(metal_mm, span_mm):
+    """Nombre de sections sans métal porteur à chaque bout de la portée ; 0 si le vide dépasse la tolérance."""
+    n = len(metal_mm)
+    carried = np.flatnonzero(metal_mm > 0)
+    if not carried.size:
+        return 0, 0
+    limit = min(EDGE_GAP_MAX_MM, EDGE_GAP_FRACTION * span_mm) * n / span_mm
+    return tuple(gap if gap <= limit else 0 for gap in (int(carried[0]), int(n - 1 - carried[-1])))
+
+
+def beam(metal_height_mm, span_mm, loaded_width_mm, thickness_mm, pressure_MPa, E_MPa, *, ends=(True, True)):
     """Flèche à mi-portée et contrainte maximale d'une poutre à inertie variable.
 
     metal_height_mm[i] : métal traversé par la section i (sections régulières sur la portée).
+    `ends` : bouts de la portée où un vide étroit (`edge_gaps`) est écarté du calcul. La portée et la
+    charge restent entières : le résultat est du côté prudent.
     """
     n = len(metal_height_mm)
-    x = (np.arange(n) + 0.5) * span_mm / n
+    first, last = (gap if allowed else 0 for gap, allowed in zip(edge_gaps(metal_height_mm, span_mm), ends))
+    x = ((np.arange(n) + 0.5) * span_mm / n)[first:n - last]
+    metal_height_mm = metal_height_mm[first:n - last]
     q = pressure_MPa * loaded_width_mm  # N/mm le long de la portée
     moment = q * x * (span_mm - x) / 2
     unit = np.where(x <= span_mm / 2, x, span_mm - x) / 2
@@ -284,7 +306,8 @@ def ground_cantilever(metal_width_mm, height_mm, embedment_mm, loaded_width_mm, 
     partie hors sol ; la partie enterrée est tenue par le sol, supposé indéformable."""
     n = len(metal_width_mm)
     y = (np.arange(n) + 0.5) * height_mm / n
-    above = y < height_mm - embedment_mm
+    # Un vide étroit en tête, au bout libre, ne porte rien et n'a rien à porter.
+    above = (y < height_mm - embedment_mm) & (np.arange(n) >= edge_gaps(metal_width_mm, height_mm)[0])
     q = pressure_MPa * loaded_width_mm  # N/mm le long de la hauteur
     moment = q * y[above] ** 2 / 2
     metal = metal_width_mm[above]
@@ -309,7 +332,9 @@ def stiffened_beam(metal_width_mm, height_mm, count, loaded_width_mm, thickness_
     worst_stress = -1.0
     worst_y = 0.0
     for idx, chunk in enumerate(chunks):
-        d, s, y_local = beam(chunk, sub_span, loaded_width_mm, thickness_mm, pressure_MPa, E_MPa)
+        # Un vide au droit d'une traverse coupe la tôle : seuls les bouts du panneau sont tolérés.
+        d, s, y_local = beam(chunk, sub_span, loaded_width_mm, thickness_mm, pressure_MPa, E_MPa,
+                             ends=(idx == 0, idx == bands - 1))
         y_global = idx * sub_span + y_local
         if not math.isfinite(s):
             return math.inf, math.inf, y_global
@@ -568,8 +593,8 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
             open_at, open_area_percent=open_percent, threshold_percent=o["max_open_percent"], **open_source))
     # Seuls les appuis déclarés pour la pose produisent un constat ; l'autre cas et la flèche
     # (poutre sans effet de membrane, très prudente pour une tôle mince) restent des indicateurs. Dépasser la limite élastique, c'est garder une déformation après la
-    # rafale : le panneau reste plié. Sans limite élastique, seule une section sans métal
-    # porteur reste un constat : une contrainte non bornée dépasse toute limite.
+    # rafale : le panneau reste plié. Une section sans métal porteur n'est pas une flexion : rien
+    # n'y passe d'un appui à l'autre, quelle que soit la limite élastique.
     held_case = supports[governing_key]
     critical_at = ((held_case["critical_mm"], height / 2) if governing_key == "vertical_edges"
                    else (width / 2, held_case["critical_mm"]))  # rails and ground: along the height
@@ -577,8 +602,31 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
                 pressure_coefficient=cp, pressure_coefficient_rule=cp_rule, solidity=solidity,
                 design_pressure_kN_m2=design_pressure, supports=site["supports"],
                 **({"horizontal_stiffeners": dict(stiff)} if stiff else {}))
-    unbounded = held_case["max_stress_MPa"] is None
-    if unbounded or (held_case["yield_ratio"] or 0) > 1:
+    if held_case["max_stress_MPa"] is None:
+        findings.append(finding("NO_LOAD_PATH", "warning",
+            "Une bande du panneau ne contient aucun métal continu : rien ne porte le vent jusqu'aux appuis "
+            f"({SUPPORTS[site['supports']]}). Relier le métal à cet endroit ; au bord d'une image, la recadrer "
+            "au ras du métal.",
+            critical_at, **load, **strength))
+    elif governing_key != "ground":
+        # Même mesure que la poutre : bouts vides écartés du calcul, donc à fixer autrement.
+        if governing_key == "vertical_edges":
+            metal, span, sides = along_x, width, (("left", "gauche"), ("right", "droit"))
+        else:
+            metal, span = along_ys if governing_key == "horizontal_stiffeners" else along_y, height
+            sides = (("top", "haut"), ("bottom", "bas"))
+        gaps = [(gap * span / n, *side) for side, gap in zip(sides, edge_gaps(metal, span)) if gap]
+        if gaps:
+            gap, worst, _ = max(gaps)
+            at = span if worst in ("right", "bottom") else 0.0
+            findings.append(finding("EDGE_GAP", "warning",
+                f"Le métal continu s'arrête à environ {gap:.0f} mm du bord "
+                + " et du bord ".join(name for _, _, name in gaps)
+                + " : à cet endroit, rien n'atteint l'appui. Fermer le bord, ou recadrer l'image au ras du métal.",
+                (at, height / 2) if governing_key == "vertical_edges" else (width / 2, at),
+                gap_mm=gap, edges=[side for _, side, _ in gaps],
+                threshold_mm=min(EDGE_GAP_MAX_MM, EDGE_GAP_FRACTION * span), supports=site["supports"], **source))
+    if (held_case["yield_ratio"] or 0) > 1:
         findings.append(finding("WIND_YIELD", "warning",
             f"Sous le vent de calcul (vent × coefficient de pression × γ, valeurs provisoires sauf déclaration du site), "
             f"{SUPPORTS[site['supports']]}, la flexion dépasse la limite élastique : "

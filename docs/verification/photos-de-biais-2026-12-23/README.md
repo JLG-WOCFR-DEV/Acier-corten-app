@@ -34,7 +34,7 @@ Lecture : première proposition de l’application. L’image redressée diffèr
 - Un seul plan est redressé. L’épaisseur de la tôle et le mur derrière, visibles de biais dans les découpes, peuvent rétrécir ou décaler les vides.
 - La courbure due à l’objectif (grand-angle de téléphone) n’est pas corrigée.
 - Il faut redresser avant de corriger le dessin : une correction crée un SVG, à annuler d’abord.
-- P4 du pilote reste ouvert ; il peut expliquer une partie des blocages « Rigidité », non vérifié ici.
+- Les critères bloquants du tableau précèdent la [correction de P4](../pilote-brise-vues-2026-12-22/README.md#p4-corrigé-le-23-décembre). Elle ne lève que celui de `68614`. Pour `2fb9c`, `6a80e`, `6682f`, `f5886` et `fff97`, la contrainte calculée dépasse vraiment la limite élastique (108 à 365 %, vent et poteaux provisoires).
 
 ## Niveau de vérification
 

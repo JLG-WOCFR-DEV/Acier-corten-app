@@ -39,7 +39,7 @@ Les 49 autres restent fidèles, sauf une branche perdue sous un reflet de `fff97
 - La couleur d’un JPEG est moins fine que sa luminosité : les bords sont un peu moins nets.
 - Ici, les photos de biais ont été redressées avant l’import. L’application le fait [depuis](../photos-de-biais-2026-12-23/README.md).
 - Une correction du dessin (pont, trou) crée un SVG : l’avertissement n’y figure plus. Il faut choisir la lecture avant de corriger.
-- P4 du pilote reste ouvert.
+- P4 du pilote est [corrigé depuis](../pilote-brise-vues-2026-12-22/README.md#p4-corrigé-le-23-décembre).
 
 ## Niveau de vérification
 

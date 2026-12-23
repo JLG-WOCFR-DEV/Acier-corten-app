@@ -22,7 +22,7 @@ Aucune image n’est dans le dépôt : elles appartiennent aux vendeurs et ne do
 - **P3.** WebP fixe accepté, au bouton et au dépôt. Le JPEG se dépose aussi.
 - **Durée.** De 2 à 4 s en médiane selon le passage, 17 s au pire avec huit calculs en parallèle. La comparaison des contours, qui prenait jusqu’à une minute, reprend la méthode rapide du contrôle DXF.
 
-**Ce que la correction ne règle pas.** Accepter une image ne la rend pas juste. Sur les 11 photos en situation fausses, 9 sont bloquées pour métal séparé, mais `f5886` et `ab02c` ne reçoivent que des avertissements. Une image brute contient aussi le décor autour du panneau : il faut la cadrer. Trois restent refusées telles quelles (`68220`, `4c534`, `efc4a`). Suite le 23 décembre : [lecture par la couleur et avertissement](../photos-en-situation-2026-12-23/README.md). [Redressement des photos de biais](../photos-de-biais-2026-12-23/README.md) (P5) le même jour. P4 reste ouvert.
+**Ce que la correction ne règle pas.** Accepter une image ne la rend pas juste. Sur les 11 photos en situation fausses, 9 sont bloquées pour métal séparé, mais `f5886` et `ab02c` ne reçoivent que des avertissements. Une image brute contient aussi le décor autour du panneau : il faut la cadrer. Trois restent refusées telles quelles (`68220`, `4c534`, `efc4a`). Suite le 23 décembre : [lecture par la couleur et avertissement](../photos-en-situation-2026-12-23/README.md). [Redressement des photos de biais](../photos-de-biais-2026-12-23/README.md) (P5) le même jour. [P4 est corrigé](#p4-corrigé-le-23-décembre).
 
 **Niveau de vérification.** Parcours Python réel de l’application sur les 60 images, écart au masque exact et fidélité contrôlée à l’œil. Message affiché dans une page de recette sans fenêtre, avec les réponses du vrai moteur. Pas encore revu dans l’application installée. Résultats par panneau : [apres-correction.json](apres-correction.json).
 
@@ -50,10 +50,34 @@ Les sections suivantes décrivent l’état **avant** correction.
 | P1 | Une image réelle est presque toujours refusée, avec un message sans action possible (« Contour d’un pixel non isolé ») | Corrigé |
 | P2 | Un cadrage qui coupe exactement au ras d’une découpe arrête l’analyse sur une erreur Python (`'NoneType' object has no attribute 'hausdorff_distance'`, [raster_cleanup.py](../../../src/oxypanel/raster_cleanup.py)). Reproduit avec une image de 100 × 240 pixels | Corrigé |
 | P3 | Les fichiers WebP, 6 sur 60 ici, sont refusés | Corrigé |
-| P4 | Une colonne claire au bord de l’image suffit à bloquer « Rigidité », sans ratio. Le message parle de flexion alors que le métal ne touche pas le poteau. En remettant trois pixels de métal, le blocage de `5118f` disparaît | Ouvert |
+| P4 | Une colonne claire au bord de l’image suffit à bloquer « Rigidité », sans ratio. Le message parle de flexion alors que le métal ne touche pas le poteau. En remettant trois pixels de métal, le blocage de `5118f` disparaît | [Corrigé](#p4-corrigé-le-23-décembre) le 23 décembre |
 | P5 | Rien ne redresse une photo de biais (9 images sur 60) et rien ne propose de seuil : 128 par défaut, à régler à la main | Seuil proposé le [23 décembre](../photos-en-situation-2026-12-23/README.md) ; [redressement](../photos-de-biais-2026-12-23/README.md) le même jour |
 
-## Alertes, sur les 49 dessins fidèles
+## P4, corrigé le 23 décembre
+
+**Un liseré vide au bord ne décide plus de la rigidité.** La contrainte est calculée sur le métal présent, avec la portée et la charge entières. Refermer le bord donne le même chiffre, à 0,04 près au plus.
+
+| Panneau | Vide au bord | Part de la limite élastique | Bord refermé | « Rigidité » |
+|---|---:|---:|---:|---|
+| `ef76d` | 3,6 mm | 28 % | 28 % | À faire valider |
+| `68614` | 8,8 mm | 39 % | 39 % | À faire valider (dessin faux, bloqué en découpe) |
+| `5118f` | 3,6 mm | 79 % | 79 % | À faire valider |
+| `fff97` | 2,5 mm | 108 % | 108 % | Bloqué |
+| `32181` | 3,5 mm | 120 % | 120 % | Bloqué |
+| `68220` | 8,0 mm | 121 % | 121 % | Bloqué |
+| `0e6e6` | 4,8 mm | 133 % | 133 % | Bloqué |
+| `4c534` | 2,0 mm | 134 % | 135 % | Bloqué |
+| `24a1f` | 11,5 mm | 180 % | 184 % | Bloqué |
+| `64f5e` | 2,3 mm | 249 % | 250 % | Bloqué |
+| `16a0f` | aucun | aucune | aucune | Bloqué : 16 mm sans métal continu, dessin faux |
+
+- **Deux messages remplacent celui sur la flexion.** « Métal absent au bord d’appui » : le bord est à refermer, ou l’image à recadrer ; à faire valider. « Panneau non porté » : une bande sans métal continu coupe le chemin vers les appuis ; bloqué, comme avant.
+- **Tolérance provisoire** : 2 % de la portée, 15 mm au plus. Au-delà, le panneau reste non porté. Un vide au droit d’une traverse n’est jamais toléré.
+- **La plupart des blocages étaient réels.** Trois panneaux sur onze passent « à faire valider ». Pour sept autres, un chiffre au-dessus de 100 % remplace l’absence de ratio.
+
+Tableau rejoué avec la première lecture proposée par l’application : [rejouer-p4.py](rejouer-p4.py), [apres-p4.json](apres-p4.json). Pas encore revu dans l’application installée.
+
+## Alertes, sur les 49 dessins fidèles, avant ces corrections
 
 Calcul à 3 mm, deux poteaux et vent provisoires. Les petites cotes sont incertaines : un pixel vaut de 0,7 à 11,5 mm.
 
@@ -87,7 +111,7 @@ Deux constructions manquent aussi : le motif limité au haut d’un panneau plei
 ## Suite proposée
 
 1. ~~Corriger P1, P2 et P3.~~ Fait le 22 décembre.
-2. ~~Proposer un seuil automatique, signaler une photo en situation, redresser une photo de biais.~~ Fait le 23 décembre. Corriger P4.
+2. ~~Proposer un seuil automatique, signaler une photo en situation, redresser une photo de biais, corriger P4.~~ Fait le 23 décembre.
 3. Dessiner des motifs originaux pour les arbres, les rosaces et les fleurs, 22 panneaux sur 60.
 4. Relancer ce pilote, puis décider d’une base plus large.
 
