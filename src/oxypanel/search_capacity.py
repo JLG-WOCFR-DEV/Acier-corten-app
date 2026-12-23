@@ -5,7 +5,7 @@ their order, and a run stopped for lack of memory or time while others were runn
 alone before its candidate is judged."""
 
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from contextlib import contextmanager
 from pathlib import Path
 import ctypes
@@ -183,6 +183,10 @@ class _Preparations:
             with self._lock:
                 del self._running[ident]
 
+    def active(self):
+        with self._lock:
+            return bool(self._running)
+
     def interrupt(self):
         with self._lock:
             now, frames = time.monotonic(), sys._current_frames()
@@ -211,12 +215,19 @@ def _ordered(function, jobs, slots):
         # Inside the guard: a run may already have started when the last one is queued.
         for job in jobs:
             futures.append(pool.submit(running, job))
-        return [future.result() for future in futures]
+        # Awake twice a second: a signal that comes just before a wait without limit is only read once a run has ended.
+        results = []
+        for future in futures:
+            while not future.done():
+                wait([future], timeout=0.5)
+            results.append(future.result())
+        return results
     except BaseException:
         pool.shutdown(wait=False, cancel_futures=True)
         # Repeated: a run may be between its mesh and its solver when the first signal is sent.
         asked = time.monotonic()
-        while not all(future.done() for future in futures):
+        # A run whose submission was interrupted has no future here: it is known by its thread only.
+        while running.active() or not all(future.done() for future in futures):
             running.interrupt()
             _stop_runs(force=time.monotonic() - asked > CLIENT_GRACE_S)
             time.sleep(0.1)

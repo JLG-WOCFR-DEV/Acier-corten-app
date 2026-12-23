@@ -144,8 +144,10 @@ def test_abandoning_stops_the_running_processes_and_only_theirs(monkeypatch):
 
     def solve(geometry, mesh_mm, label):
         process = subprocess.Popen([*command, "-m", "oxypanel.mesh_worker", "source.wkt"])
-        running.wait(10)
-        ended.append(process.wait())
+        try:
+            running.wait(10)
+        finally:  # the interruption can come before this thread has left the barrier
+            ended.append(process.wait())
         raise InputError("arrêté")
 
     def interrupt():
