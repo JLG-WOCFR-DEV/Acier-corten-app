@@ -175,12 +175,50 @@ const ProjectChoices = record({
   kind: Schema.Literal('ProjectResultChoices'),
   projects: Schema.Tuple([ComparisonProject, ComparisonProject]),
 });
+const cuttingSide = record({
+  path: text,
+  name: text,
+  panel,
+  revision: text,
+  panel_width_mm: positive,
+  panel_height_mm: positive,
+  thickness_mm: positive,
+  density_kg_m3: positive,
+  mass_kg: nonnegative,
+  occlusion_percent: finite,
+  cut_length_mm: nonnegative,
+  closed_cut_contours: natural,
+  cutting_findings: natural,
+  svg: text,
+});
+const CuttingComparison = record({
+  schema_version: Schema.Literal(1),
+  kind: Schema.Literal('CuttingComparison'),
+  sides: Schema.Tuple([cuttingSide, cuttingSide]),
+  limits: Schema.Array(
+    record({
+      key: Schema.Literals(['bridges', 'holes', 'borders', 'long_bridges']),
+      a: nullable(finite),
+      b: nullable(finite),
+    }),
+  ),
+  same_rules: Schema.Boolean,
+  difference: nullable(
+    record({
+      added_svg: Schema.String,
+      removed_svg: Schema.String,
+      added_metal_mm2: nonnegative,
+      removed_metal_mm2: nonnegative,
+    }),
+  ),
+});
 const ProjectComparison = record({
   schema_version: Schema.Literal(1),
   kind: Schema.Literal('ProjectResultComparison'),
   results: Schema.Tuple([ResultChoice, ResultChoice]),
   compatible: Schema.Boolean,
   differences: Schema.Array(Schema.String),
+  conflicts: optional(Schema.Array(record({ key: text, a: Schema.Json, b: Schema.Json }))),
   normal_peak_delta_mm: optional(nullable(finite)),
   delta_b_minus_a: nullable(
     record({
@@ -287,6 +325,7 @@ export const ResponseContracts = {
   }),
   project_result_choices: ProjectChoices,
   compare_project_results: ProjectComparison,
+  compare_cuttings: CuttingComparison,
   duplicate_project: ProjectSnapshot,
   backup_project: record(backupFields),
   restore_project: record({

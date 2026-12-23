@@ -123,9 +123,11 @@ def dispatch(request):
         from .project_comparison_package import export_package
 
         return export_package(request.get("left"), request.get("right"), request.get("destination"))
-    if operation in ("project_result_choices", "compare_project_results"):
+    if operation in ("project_result_choices", "compare_project_results", "compare_cuttings"):
         from . import project_comparison
 
+        if operation == "compare_cuttings":
+            return project_comparison.compare_cuttings(request.get("left"), request.get("right"))
         if operation == "project_result_choices":
             return project_comparison.choices(request.get("paths"))
         return project_comparison.compare(request.get("left"), request.get("right"), request.get("with_views", True))

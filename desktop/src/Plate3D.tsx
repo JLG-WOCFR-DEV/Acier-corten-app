@@ -1,6 +1,16 @@
 import { errorMessage } from './actionableError';
 import { preferencesStorage } from './services/preferencesStore';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
 import {
   createSceneController,
   type SharedCamera,
@@ -33,6 +43,18 @@ import { View3DStats, fmt } from './view3d/View3DStats';
 const WorkshopBending = lazy(() => import('./WorkshopBending'));
 import type { BendingProject } from './bendingDossier';
 
+/** What two compared views show in common, beside their camera, their field and its scale. */
+export type SharedView = {
+  projection?: 'perspective' | 'orthographic';
+  clip?: number;
+  clipAxis?: Axis;
+  sun?: SunSetting;
+  appearance?: MaterialAppearance;
+  loads?: boolean;
+  wire?: boolean;
+  reference?: boolean;
+};
+
 type Props = {
   bendingProject?: BendingProject;
   data: ViewData;
@@ -54,6 +76,9 @@ type Props = {
     up: [number, number, number];
   }) => void;
   viewId?: string;
+  /** Settings held by the page for several views, instead of by this one. */
+  shared?: SharedView;
+  onShared?: (change: SharedView) => void;
   yieldComparison?: boolean;
   onExit?: () => void;
   startTextured?: boolean;
@@ -105,6 +130,8 @@ export default function Plate3D({
   camera,
   onCamera,
   viewId = 'solo',
+  shared,
+  onShared,
   yieldComparison = true,
   onExit,
   initialView,
@@ -119,25 +146,36 @@ export default function Plate3D({
   const scene = useRef<ReturnType<typeof createSceneController>>(undefined);
   const preference = useRef({ ...storedView(), ...(initialView ? { view: initialView } : {}) });
   const [aimed, setAimed] = useState(preference.current.view);
-  const [choice, setAppearance] = useState<MaterialAppearance>(storedAppearance);
+  const linked = <K extends keyof SharedView, V extends NonNullable<SharedView[K]>>(
+    key: K,
+    [own, setOwn]: [V, Dispatch<SetStateAction<V>>],
+  ): [V, Dispatch<SetStateAction<V>>] => {
+    if (!onShared) return [own, setOwn];
+    const value = (shared?.[key] ?? own) as V;
+    return [value, (next) => onShared({ [key]: typeof next === 'function' ? next(value) : next })];
+  };
+  const [choice, setAppearance] = linked('appearance', useState<MaterialAppearance>(storedAppearance));
   const appearance = useMemo(() => projectAppearance(choice, materialGrade), [choice, materialGrade]);
   const [bendingOpen, setBendingOpen] = useState(false);
   const [captureError, setCaptureError] = useState('');
-  const [sun, setSun] = useState<SunSetting>(storedSun);
+  const [sun, setSun] = linked('sun', useState<SunSetting>(storedSun));
   const [debug, setDebug] = useState(!startTextured);
   const switchable = data.kind === 'result' && !onField && fieldValue === undefined;
   const textured = switchable && !debug;
-  const [loadsEnabled, setShowLoads] = useState(true);
+  const [loadsEnabled, setShowLoads] = linked('loads', useState(true));
   const showLoads = !textured && loadsEnabled;
-  const [wireEnabled, setWire] = useState(false),
+  const [wireEnabled, setWire] = linked('wire', useState(false)),
     [fieldState, setFieldState] = useState<string>(initialField ?? 'stress'),
     [scaleState, setScaleState] = useState(0),
     [hover, setHover] = useState(''),
     [failure, setFailure] = useState(''),
-    [projection, setProjection] = useState<'perspective' | 'orthographic'>(preference.current.projection),
-    [clipSetting, setClip] = useState(1),
-    [clipAxis, setClipAxis] = useState<Axis>('z'),
-    [referenceEnabled, setReference] = useState(false),
+    [projection, setProjection] = linked(
+      'projection',
+      useState<'perspective' | 'orthographic'>(preference.current.projection),
+    ),
+    [clipSetting, setClip] = linked('clip', useState(1)),
+    [clipAxis, setClipAxis] = linked('clipAxis', useState<Axis>('z')),
+    [referenceEnabled, setReference] = linked('reference', useState(false)),
     [probe, setProbe] = useState('');
   const wire = !textured && wireEnabled;
   const reference = !textured && referenceEnabled;
@@ -382,7 +420,9 @@ export default function Plate3D({
                   value={shownField}
                   onChange={(e) => setField(e.target.value)}
                 >
-                  {data.peak_normal && !onField && <option value="deflection">Flèche normale · mm</option>}
+                  {data.peak_normal && (!onField || deflectionMaximum != null) && (
+                    <option value="deflection">Flèche normale · mm</option>
+                  )}
                   <option value="stress">Contraintes · von Mises</option>
                   <option value="yield" disabled={!yieldAllowed}>
                     Rapport à la limite élastique

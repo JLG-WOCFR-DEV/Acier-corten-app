@@ -61,7 +61,7 @@ import { fileURLToPath } from 'node:url';
 // way to two direct calls, the brief's prompt writer and the self-weight calculation load with their dialogs, three
 // loses the indentation of its shaders and an animation system nothing uses. Budgets 550 → 493 and 615 → 600.
 const budgets = [
-  ['main', 497],
+  ['main', 499],
   ['three', 600],
   ['metalRendering', 23],
   ['vendor', 500],
@@ -129,7 +129,10 @@ const defaultBudget = 120;
 // 23 December, layers of the 2D plan (D3): the layers, their legend and the magnifier are lazy (7.1 KiB). The window on a
 // zoomed plate, the « Calques » menu and the local widths of the findings stay with the drawing: main reaches 496.2 KiB,
 // budget 493 → 497. The total reaches 2 169.1 KiB; budget 2 154 → 2 170.
-const totalBudget = 2170;
+// 23 December, before and after (D4): the comparator of drawings (8.0 KiB), its two dialogs and the common 3D view are lazy.
+// Main takes the contracts of compare_cuttings and one button: 496.5 → 497.7 KiB, budget 497 → 499. The core of Lucide joins
+// `vendor` (484.1 → 487.1 KiB) instead of moving into main. The total reaches 2 185.6 KiB; budget 2 170 → 2 187.
+const totalBudget = 2187;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

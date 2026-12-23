@@ -24,11 +24,11 @@ body {
   * {
     scrollbar-width: var(--scrollbars-behind-dialog, auto);
   }
-  :root:has(dialog[open]),
+  :root:has(:is(dialog[open], [data-slot='dialog-content'], [data-slot='sheet-content'])),
   dialog:has(dialog[open]) {
     --scrollbars-behind-dialog: none;
   }
-  dialog[open]:not(:has(dialog[open])) {
+  :is(dialog[open]:not(:has(dialog[open])), [data-slot='dialog-content'], [data-slot='sheet-content']) {
     --scrollbars-behind-dialog: auto;
   }
 }

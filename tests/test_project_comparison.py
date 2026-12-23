@@ -162,3 +162,78 @@ def test_nonconverged_study_stays_nonconverged_in_comparison(tmp_path, monkeypat
     assert [row['numerical_status'] for row in compared['results']] == ['not_converged','not_converged']
     assert all(row['study'] for row in compared['results'])
     assert 'numerical_status' not in compared
+
+
+def cuttings(a, b):
+    return [{'path': str(root), 'panel': 1, 'revision': projects.load(root)[1]['active_revision']} for root in (a, b)]
+
+
+def test_cuttings_of_one_size_give_the_metal_added_and_removed(tmp_path):
+    a, b = prepared(tmp_path/'a'), prepared(tmp_path/'b', hole=True)
+    before = files(a, b)
+    result = comparison.compare_cuttings(*cuttings(a, b))
+    plain, holed = result['sides']
+    difference = result['difference']
+    assert difference['added_metal_mm2'] == 0 and difference['removed_metal_mm2'] > 0
+    assert '<path' in difference['removed_svg']
+    removed = difference['removed_metal_mm2']*holed['thickness_mm']*holed['density_kg_m3']*1e-9
+    assert plain['mass_kg'] - holed['mass_kg'] == pytest.approx(removed)
+    assert result['same_rules'] and result['limits'] == []
+    assert files(a, b) == before
+    left, right = cuttings(a, b)
+    back = comparison.compare_cuttings(right, left)['difference']
+    assert back['added_metal_mm2'] == pytest.approx(removed/holed['thickness_mm']/holed['density_kg_m3']*1e9)
+
+
+def test_a_photograph_and_its_corrected_outline_count_findings_under_the_same_rules(tmp_path, monkeypatch):
+    a, b = prepared(tmp_path/'a'), prepared(tmp_path/'b')
+    read = comparison._cutting
+    def photographed(selection):
+        *side, rules = read(selection)
+        return (*side, {**rules, 'source_mm_per_pixel': 5.7} if selection['path'] == str(a) else rules)
+    monkeypatch.setattr(comparison, '_cutting', photographed)
+    assert comparison.compare_cuttings(*cuttings(a, b))['same_rules']
+
+
+def test_cuttings_of_two_sizes_or_limits_say_what_cannot_be_compared(tmp_path):
+    a, b = prepared(tmp_path/'a'), prepared(tmp_path/'b')
+    p = projects.load(b)[1]
+    p['settings'].update(panel_width_mm=p['settings']['panel_width_mm']*2, panel_height_mm=p['settings']['panel_height_mm']*2,
+                         ligament_alert_mm=10)
+    projects.configure(b, p['settings'], p['mechanical'], p['raster'])
+    with pytest.raises(InputError):
+        comparison.compare_cuttings(*cuttings(a, b))
+    projects.analyze_project(b)
+    result = comparison.compare_cuttings(*cuttings(a, b))
+    assert result['difference'] is None and not result['same_rules']
+    assert {'key': 'bridges', 'a': 8, 'b': 10} in result['limits']
+    stale = cuttings(a, b)
+    stale[1]['revision'] = stale[0]['revision']
+    with pytest.raises(InputError, match='actualisez'):
+        comparison.compare_cuttings(*stale)
+    for bad in ({}, {**stale[0], 'panel': 2}, {**stale[0], 'panel': True}):
+        with pytest.raises(InputError):
+            comparison.compare_cuttings(bad, cuttings(a, b)[1])
+
+
+def test_conflicts_give_both_values_of_each_refused_condition(tmp_path, monkeypatch):
+    a = calculate(tmp_path/'a', monkeypatch)
+    b = calculate(tmp_path/'b', monkeypatch, pressure=.008, material=190000)
+    result = comparison.compare(*selections(a, b))
+    rows = {row['key']: (row['a'], row['b']) for row in result['conflicts']}
+    assert set(rows) == {'loads.pressure_MPa', 'material.E_MPa'}
+    assert rows['loads.pressure_MPa'][1] == .008 and rows['material.E_MPa'][1] == 190000
+    same = comparison.compare(*selections(a, calculate(tmp_path/'c', monkeypatch)))
+    assert same['compatible'] and same['conflicts'] == []
+
+
+def test_slivers_of_the_overlay_are_neither_metal_added_nor_removed():
+    from shapely.geometry import box
+    from oxypanel.corrections import difference_layers, metal_change
+    from oxypanel.model import Settings
+    before = box(0, 0, 100, 80)
+    after = box(1e-10, 0, 100, 80).union(box(100, 20, 110, 30))
+    added, removed = metal_change(before, after)
+    assert added.area == pytest.approx(100) and removed.is_empty
+    layers = difference_layers(before, after, Settings(panel_width_mm=120, panel_height_mm=80))
+    assert '<path' in layers['added_svg'] and '<path' not in layers['removed_svg']

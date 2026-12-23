@@ -4,7 +4,7 @@ from pathlib import Path
 import shutil
 import uuid
 from shapely import wkt, affinity
-from shapely.geometry import Point, LineString, Polygon, box
+from shapely.geometry import Point, LineString, Polygon, MultiPolygon, box
 from shapely.ops import unary_union, nearest_points
 from . import projects
 from .geometry import polygons
@@ -291,21 +291,33 @@ def preview(root, panel, operation, parameters, preserved_zones=None):
         svg = write_svg(Path(tmp)/'preview.svg', changed, settings.panel_width_mm, settings.panel_height_mm)
     prepared = prepare_project_analysis(_root, settings, project=project)
     before, after = prepared.analyze(geometry), prepared.analyze(changed)
+    added, removed = metal_change(geometry, changed)
     extra = _junction_extra(operation, parameters, settings, before, after, geometry, changed)
     return {'schema_version':1,'purpose':'transient_preview_not_a_revision','base_revision':revision['id'],
             'change_metrics':change_metrics(geometry,changed),
             'panel':panel,'operation':operation,'parameters':parameters,'difference_area_mm2':difference,
-            'added_metal_mm2':changed.difference(geometry).area,'removed_metal_mm2':geometry.difference(changed).area,
+            'added_metal_mm2':added.area,'removed_metal_mm2':removed.area,
             'before':before,'after':after,'preview_svg':svg,**difference_layers(geometry,changed,settings),**extra,
             **({'preserved_zones':zones} if zones else {}),'persisted':False}
 
 
+# Overlaying two outlines that share their edges leaves slivers of 1e-13 mm². They are arithmetic, not metal.
+NEGLIGIBLE_METAL_MM2 = 1e-3
+
+
+def metal_change(before, after):
+    """Metal added and metal removed, without the slivers of the overlay."""
+    return tuple(MultiPolygon([p for p in polygons(change) if p.area > NEGLIGIBLE_METAL_MM2])
+                 for change in (after.difference(before), before.difference(after)))
+
+
 def difference_layers(before,after,settings):
     import tempfile
+    added, removed = metal_change(before, after)
     with tempfile.TemporaryDirectory() as tmp:
-        added=write_svg(Path(tmp)/'added.svg',after.difference(before),settings.panel_width_mm,settings.panel_height_mm)
-        removed=write_svg(Path(tmp)/'removed.svg',before.difference(after),settings.panel_width_mm,settings.panel_height_mm)
-    return {'added_svg':added,'removed_svg':removed}
+        added_svg=write_svg(Path(tmp)/'added.svg',added,settings.panel_width_mm,settings.panel_height_mm)
+        removed_svg=write_svg(Path(tmp)/'removed.svg',removed,settings.panel_width_mm,settings.panel_height_mm)
+    return {'added_svg':added_svg,'removed_svg':removed_svg}
 
 
 def propose(root,panel,operation,parameters,preserved_zones=None):
@@ -382,6 +394,7 @@ def _propose(root,panel,operation,parameters,*,extra=None,preserved_zones=None):
         root, panel, operation, parameters, preserved_zones)
     prepared = prepare_project_analysis(root, settings, project=project)
     before, after = prepared.analyze(geometry), prepared.analyze(changed)
+    added, removed = metal_change(geometry, changed)
     extra_fields = extra
     extra = _junction_extra(operation, parameters, settings, before, after, geometry, changed)
     from .review_journal import _safe
@@ -394,7 +407,7 @@ def _propose(root,panel,operation,parameters,*,extra=None,preserved_zones=None):
         data={'schema_version':1,'id':identifier,'base_revision':revision['id'],'base_source_sha256':project['source']['sha256'],
               'change_metrics':change_metrics(geometry,changed),
               'panel':panel,'operation':operation,'parameters':parameters,'difference_area_mm2':difference,
-              'added_metal_mm2':changed.difference(geometry).area,'removed_metal_mm2':geometry.difference(changed).area,
+              'added_metal_mm2':added.area,'removed_metal_mm2':removed.area,
               'before':before,'after':after,'geometry_sha256':file_digest(dest/'geometry.wkt'),
               **extra,**(extra_fields or {}),**({'preserved_zones':zones} if zones else {}),
               'purpose':'proposal_only_not_applied'}

@@ -1,5 +1,8 @@
+import { lazy, Suspense, useState } from 'react';
 import { cuttingFindingTitle } from '../cuttingFindings';
 import type { Workbench } from './workbench';
+
+const ProposalComparison = lazy(() => import('../ProposalComparison'));
 
 /** Where the plate differs from the project: what is shown, with Appliquer and Abandonner whatever pane is open. */
 export function ProposalBar({ workbench }: { workbench: Workbench }) {
@@ -16,7 +19,10 @@ export function ProposalBar({ workbench }: { workbench: Workbench }) {
     setLivePreview,
     setFinding,
     protectedZones,
+    panel,
   } = workbench;
+  // The proposal being compared: the next one does not open by itself.
+  const [compared, setCompared] = useState('');
   if (mode !== 'geometry') return null;
   if (model.differences?.purpose === 'screening_not_verified')
     return (
@@ -41,6 +47,21 @@ export function ProposalBar({ workbench }: { workbench: Workbench }) {
                 : 'Le dessin montre le motif actuel.'}
         </span>
       </p>
+      {model.proposalCurrent && model.original && (
+        <button onClick={() => setCompared(proposal.id)}>Comparer avant et après</button>
+      )}
+      {compared === proposal.id && model.proposalCurrent && model.original && (
+        <Suspense fallback={null}>
+          <ProposalComparison
+            proposal={proposal}
+            svg={model.original.preview_svg}
+            width={model.drawn.panel_width_mm}
+            height={model.drawn.panel_height_mm}
+            panel={panel}
+            onClose={() => setCompared('')}
+          />
+        </Suspense>
+      )}
       <button
         disabled={busy}
         onClick={() => {

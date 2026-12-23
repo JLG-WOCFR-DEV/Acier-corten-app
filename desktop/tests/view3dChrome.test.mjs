@@ -79,6 +79,16 @@ test('the scrollbars of the page never cross an open dialog, which keeps its own
   const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
   const rule = css.slice(css.indexOf('@supports (hanging-punctuation: first)'));
   assert.match(rule, /^@supports[^{]*\{\s*\* \{\s*scrollbar-width: var\(--scrollbars-behind-dialog, auto\);/);
-  assert.match(rule, /:root:has\(dialog\[open\]\),\s*dialog:has\(dialog\[open\]\) \{\s*--scrollbars-behind-dialog: none;/);
-  assert.match(rule, /dialog\[open\]:not\(:has\(dialog\[open\]\)\) \{\s*--scrollbars-behind-dialog: auto;/);
+  // Native dialogs, and those of the component library, which have no `open`.
+  const library = String.raw`\[data-slot='dialog-content'\], \[data-slot='sheet-content'\]`;
+  assert.match(
+    rule,
+    new RegExp(
+      String.raw`:root:has\(:is\(dialog\[open\], ${library}\)\),\s*dialog:has\(dialog\[open\]\) \{\s*--scrollbars-behind-dialog: none;`,
+    ),
+  );
+  assert.match(
+    rule,
+    new RegExp(String.raw`:is\(dialog\[open\]:not\(:has\(dialog\[open\]\)\), ${library}\) \{\s*--scrollbars-behind-dialog: auto;`),
+  );
 });

@@ -1,9 +1,11 @@
 """Read-only comparison of explicitly selected, verified historical project runs."""
 import math
+from shapely import wkt
 from . import projects
+from .corrections import difference_layers, metal_change
 from .verdict import CODES
 from .mechanical_case import digest, file_digest, MechanicalCase, Material, Loads, MeshSettings, Resources, strict
-from .model import InputError
+from .model import InputError, Settings
 from .view3d import STANDARD_GRAVITY, project_view
 
 CUT_FINDINGS = CODES['cutting'] | CODES['flatness'] | {'LASER_TABLE_EXCEEDED'}
@@ -90,6 +92,56 @@ def _geometry(root, project):
         return {'panels': [], 'reason': str(exc)}
 
 
+def _cutting(selection):
+    """One analysed panel, read from the revision the user is looking at."""
+    if not isinstance(selection, dict) or set(selection) != {'path', 'panel', 'revision'}:
+        raise InputError('Sélection de découpe incomplète')
+    root, project = _project(selection['path'])
+    revision, folder, report = projects.active(root, project)
+    if revision['id'] != selection['revision']:
+        raise InputError('Découpe modifiée : actualisez avant de comparer', code='comparison_conflict')
+    index = selection['panel']
+    if type(index) is not int or not 1 <= index <= len(report['panels']):
+        raise InputError('Panneau inconnu')
+    names = [f'panel-{index:02d}.svg', f'panel-{index:02d}.wkt']
+    if any(name not in report['artifacts'] for name in names):
+        raise InputError('Aperçu de découpe non vérifié')
+    settings, panel = report['settings'], report['panels'][index-1]
+    metrics = panel['metrics']
+    side = {'path': str(root), 'name': project['name'], 'panel': index, 'revision': revision['id'],
+            **{key: settings[key] for key in ('panel_width_mm', 'panel_height_mm', 'thickness_mm', 'density_kg_m3')},
+            'mass_kg': metrics['mass_kg'], 'occlusion_percent': 100 - metrics['open_area_percent'],
+            'cut_length_mm': metrics['cut_length_mm'], 'closed_cut_contours': metrics['closed_cut_contours'],
+            'cutting_findings': sum(f['code'] in CUT_FINDINGS for f in panel['findings']),
+            'svg': (folder / names[0]).read_text()}
+    return root, side, wkt.loads((folder / names[1]).read_text()), settings, panel.get('rules') or {}
+
+
+THRESHOLDS = ('bridges', 'holes', 'borders', 'long_bridges')
+# Recorded with the rules, but they say how precise the photograph is: no finding is counted by them.
+SOURCE_PRECISION = ('source_mm_per_pixel', 'corner_placement')
+
+
+def compare_cuttings(left, right):
+    """Metal added and removed from A to B, for two panels of the same size."""
+    root_a, a, before, settings, rules_a = _cutting(left)
+    root_b, b, after, other, rules_b = _cutting(right)
+    if root_a == root_b:
+        raise InputError('Deux projets distincts requis')
+    rules_a, rules_b = [{k: v for k, v in rules.items() if k not in SOURCE_PRECISION} for rules in (rules_a, rules_b)]
+    # A count of findings only compares under the same limits.
+    limits = [{'key': key, 'a': x, 'b': y} for key in THRESHOLDS
+              for x, y in [[(rules.get(key) or {}).get('threshold_mm') for rules in (rules_a, rules_b)]] if x != y]
+    result = {'schema_version': 1, 'kind': 'CuttingComparison', 'sides': [a, b], 'limits': limits,
+              'same_rules': rules_a == rules_b, 'difference': None}
+    if all(settings[key] == other[key] for key in ('panel_width_mm', 'panel_height_mm')):
+        added, removed = metal_change(before, after)
+        result['difference'] = {**difference_layers(before, after, Settings(**settings)),
+                                'added_metal_mm2': added.area,
+                                'removed_metal_mm2': removed.area}
+    return result
+
+
 def choices(paths):
     if not isinstance(paths, list) or len(paths) != 2:
         raise InputError('Deux projets requis')
@@ -130,6 +182,25 @@ def context_differences(a, b):
     return differences
 
 
+def context_conflicts(a, b):
+    """The two values behind each reason of `context_differences`, for whoever has to correct one of them."""
+    rows = []
+
+    def visit(key, x, y):
+        if isinstance(x, dict) and isinstance(y, dict):
+            for name in sorted(x.keys() | y.keys()):
+                visit(f'{key}.{name}', x.get(name), y.get(name))
+        elif x != y:
+            rows.append({'key': key, 'a': x, 'b': y})
+    for key in CONTEXT:
+        visit(key, a['case'][key], b['case'][key])
+    for key in ('solver', 'study', 'stress_method'):
+        visit(key, a[key], b[key])
+    if not rows and not a['stress_method']:
+        rows.append({'key': 'stress_method', 'a': a['stress_method'], 'b': b['stress_method']})
+    return rows
+
+
 def compare(left, right, with_views=True):
     if type(with_views) is not bool:
         raise InputError('Option de vues booléenne requise')
@@ -160,7 +231,8 @@ def compare(left, right, with_views=True):
     _selected(left)
     _selected(right)
     return {'schema_version':1, 'kind':'ProjectResultComparison', 'results':[a,b],
-            'compatible':compatible, 'differences':differences, 'normal_peak_delta_mm':peak_delta,
+            'compatible':compatible, 'differences':differences,
+            'conflicts':context_conflicts(a, b), 'normal_peak_delta_mm':peak_delta,
             'delta_b_minus_a':{key:b['metrics'][key]-a['metrics'][key] for key in a['metrics']} if compatible else None,
             'views':views, 'view_reasons':view_reasons,
             'shared_stress_max_MPa':max(view['stress']['max_MPa'] for view in views) if views else None,

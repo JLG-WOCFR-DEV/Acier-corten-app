@@ -53,6 +53,7 @@ const study = { ...path, study: text };
 const step = { ...path, step: text };
 const direction = Schema.Literals([-1, 1]);
 const selection = Schema.Struct({ path: text, run_id: text, signature: sha256 });
+const cutting = Schema.Struct({ path: text, panel, revision: text });
 const draftId = text.check(Schema.makeFilter((value) => /^[a-f0-9-]{36}$/.test(value)));
 const label = text.check(
   Schema.isMaxLength(120),
@@ -297,6 +298,7 @@ export const RequestContracts = {
     right: selection,
     with_views: optional(Schema.Boolean),
   }),
+  compare_cuttings: request('compare_cuttings', { left: cutting, right: cutting }),
   duplicate_project: request('duplicate_project', {
     ...path,
     expected_updated_utc: text,

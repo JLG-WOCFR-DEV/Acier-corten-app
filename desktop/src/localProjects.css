@@ -121,6 +121,8 @@
 }
 .project-result-selectors select {
   width: 100%;
+  /* WebKitGTK counts the hidden end of a long choice in the width of the dialog, which then scrolled sideways. */
+  contain: paint;
   min-width: 0;
   background: var(--surface-raised);
   color: var(--text);

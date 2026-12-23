@@ -231,7 +231,9 @@ def capture_corpus(base):
     call('export_variant_study', path=root, study=study, destination=str(base / 'variants'))
     backup = call('backup_project', path=root, destination=str(base / 'backup.zip'))
     restored = call('restore_project', archive=backup['archive'], destination=str(base / 'restored'))
-    call('project_result_choices', paths=[root, restored['directory']])
+    pair = call('project_result_choices', paths=[root, restored['directory']])['projects']
+    call('compare_cuttings', **{side: {'path': row['path'], 'panel': 1, 'revision': row['geometry']['revision']}
+                                for side, row in zip(('left', 'right'), pair)})
     current = call('open_project', path=root)
     call('duplicate_project', path=root, expected_updated_utc=current['project']['updated_utc'], name='Copie de test')
     catalog = call('motif_catalog')

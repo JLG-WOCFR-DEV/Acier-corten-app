@@ -1,14 +1,16 @@
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from './components/ui/select';
-import { findingMessage } from './journeyMessages';
-import { number, svgImage } from './workbench/display';
 import { errorMessage } from './actionableError';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { isNativeDesktop as isTauri } from './services/desktopService';
 import { openDialog as open } from './services/desktopService';
-import type { SharedCamera } from './Plate3D';
+import type { SharedCamera, SharedView } from './Plate3D';
 import View3DBoundary from './View3DBoundary';
 import type { ViewData } from './plateGeometry';
 import { formatFindingsDelta, projectExportSelection } from './comparisonDisplay';
+import { conflictText, refusalText, rulesRefusal, type Conflict } from './comparisonConflicts';
+import ComparedValues from './ComparedValues';
+import DrawingComparison from './DrawingComparison';
+import type { ComparedRow } from './signedDelta';
 const Plate3D = lazy(() => import('./Plate3D'));
 type Data = Record<string, any>;
 const labels: Record<string, string> = {
@@ -21,22 +23,131 @@ const labels: Record<string, string> = {
   not_converged: 'Non convergée',
   timed_out: 'Délai dépassé',
 };
-const metrics = [
-  ['mass_kg', 'Masse (kg)'],
-  ['weight_N', 'Poids de référence (N)'],
-  ['max_displacement_mm', 'Déplacement maximal (mm)'],
-  ['min_uz_mm', 'Uz minimal (mm)'],
-  ['max_uz_mm', 'Uz maximal (mm)'],
-  ['max_von_mises_MPa', 'Contrainte de von Mises maximale (MPa)'],
-];
-const normalPeak = (r: Data) => Math.max(Math.abs(r.metrics.min_uz_mm), Math.abs(r.metrics.max_uz_mm));
 const fmt = (value: unknown) =>
   typeof value === 'number' && Number.isFinite(value)
     ? new Intl.NumberFormat('fr-FR', { maximumSignificantDigits: 6 }).format(value)
     : '—';
-function CutComparison({ projects }: { projects: Data[] }) {
+const SUPPORTS: Record<string, string> = {
+  clamped_bottom: 'Bord inférieur encastré',
+  clamped_perimeter: 'Pourtour encastré',
+  simply_supported_perimeter: 'Pourtour simplement appuyé',
+};
+const normalPeak = (r: Data) => Math.max(Math.abs(r.metrics.min_uz_mm), Math.abs(r.metrics.max_uz_mm));
+
+/** Measures of the two calculations. The engine alone decides whether their difference may be read. */
+export function calculationRows(comparison: Data): ComparedRow[] {
+  const [a, b] = comparison.results;
+  const refusal = comparison.compatible
+    ? undefined
+    : refusalText(comparison.conflicts ?? [], comparison.differences ?? []);
+  const field = 'Champ calculé par éléments finis';
+  const row = (label: string, unit: string, key: string, origin: string): ComparedRow => ({
+    label,
+    unit,
+    a: a.metrics[key] ?? null,
+    b: b.metrics[key] ?? null,
+    origin,
+    refusal,
+  });
+  return [
+    row('Masse', 'kg', 'mass_kg', 'Maillage du calcul × masse volumique'),
+    row('Poids de référence', 'N', 'weight_N', 'Masse × 9,80665 m/s²'),
+    {
+      label: 'Flèche normale maximale |Uz|',
+      unit: 'mm',
+      a: normalPeak(a),
+      b: normalPeak(b),
+      origin: field,
+      // Another cut or other supports under the same loads still give two comparable peaks.
+      refusal: typeof comparison.normal_peak_delta_mm === 'number' ? undefined : refusal,
+    },
+    row('Déplacement maximal', 'mm', 'max_displacement_mm', field),
+    row('Uz minimal', 'mm', 'min_uz_mm', field),
+    row('Uz maximal', 'mm', 'max_uz_mm', field),
+    row('Contrainte de von Mises maximale', 'MPa', 'max_von_mises_MPa', 'Contraintes reconstruites aux deux faces'),
+  ];
+}
+
+/** Measures of the two cut drawings, from their last analysis. */
+export function cuttingRows({ sides: [a, b], limits, same_rules }: Data): ComparedRow[] {
+  const analysis = 'Analyse géométrique enregistrée';
+  const sheets =
+    a.thickness_mm === b.thickness_mm && a.density_kg_m3 === b.density_kg_m3
+      ? ''
+      : ` · A ${fmt(a.thickness_mm)} mm à ${fmt(a.density_kg_m3)} kg/m³, B ${fmt(b.thickness_mm)} mm à ${fmt(b.density_kg_m3)} kg/m³`;
+  return [
+    {
+      label: 'Masse',
+      unit: 'kg',
+      a: a.mass_kg,
+      b: b.mass_kg,
+      origin: `Surface × épaisseur × masse volumique${sheets}`,
+    },
+    {
+      label: 'Métal de face',
+      unit: '%',
+      deltaUnit: 'point',
+      a: a.occlusion_percent,
+      b: b.occlusion_percent,
+      origin: analysis,
+    },
+    { label: 'Longueur de coupe', unit: 'm', a: a.cut_length_mm / 1000, b: b.cut_length_mm / 1000, origin: analysis },
+    { label: 'Contours de coupe fermés', a: a.closed_cut_contours, b: b.closed_cut_contours, origin: analysis },
+    {
+      label: 'Constats de découpe',
+      a: a.cutting_findings,
+      b: b.cutting_findings,
+      words: formatFindingsDelta,
+      origin: `${analysis}, seuils de chaque projet`,
+      refusal: rulesRefusal(limits, same_rules),
+    },
+  ];
+}
+
+function CutComparison({
+  projects,
+  busy,
+  perform,
+}: {
+  projects: Data[];
+  busy: boolean;
+  perform: (payload: Data) => Promise<Data | undefined>;
+}) {
   const [indices, setIndices] = useState([0, 0]);
+  const [compared, setCompared] = useState<Data | null>(null);
+  const [error, setError] = useState('');
   const panels = projects.map((p, i) => p.geometry?.panels[indices[i]]);
+  async function compare(next: number[]) {
+    setIndices(next);
+    setCompared(null);
+    setError('');
+    const [left, right] = projects.map((project, i) => ({
+      path: project.path,
+      panel: project.geometry?.panels[next[i]]?.panel,
+      revision: project.geometry?.revision,
+    }));
+    try {
+      const result = await perform({ operation: 'compare_cuttings', left, right });
+      if (result) setCompared(result);
+      else setError('Découpes indisponibles : actualisez les résultats avant de réessayer.');
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
+  const ready = panels.every(Boolean);
+  const first = useRef(true);
+  useEffect(() => {
+    if (ready && first.current) void compare(indices);
+    first.current = false;
+  }, []);
+  const [a, b] = compared?.sides ?? [];
+  const size = (side: Data) => `${fmt(side.panel_width_mm)} × ${fmt(side.panel_height_mm)} mm`;
+  const drawing = (side: Data, letter: string) => ({
+    name: `${letter} · ${side.name}`,
+    svg: side.svg,
+    width: side.panel_width_mm,
+    height: side.panel_height_mm,
+  });
   return (
     <section>
       <h4>Découpes analysées</h4>
@@ -47,11 +158,12 @@ function CutComparison({ projects }: { projects: Data[] }) {
               {i === 0 ? 'A' : 'B'} · {project.name}
             </strong>
             {panels[i] ? (
-              <>
+              project.geometry.panels.length > 1 && (
                 <Select
                   value={indices[i]}
+                  disabled={busy}
                   onValueChange={(index) => {
-                    if (index !== null) setIndices((current) => current.map((v, j) => (i === j ? index : v)));
+                    if (index !== null) void compare(indices.map((v, j) => (i === j ? index : v)));
                   }}
                 >
                   <SelectTrigger aria-label={'Panneau ' + (i === 0 ? 'A' : 'B')}>
@@ -65,33 +177,36 @@ function CutComparison({ projects }: { projects: Data[] }) {
                     ))}
                   </SelectContent>
                 </Select>
-                <img className="compare-cut" alt={'Découpe de ' + project.name} src={svgImage(panels[i].svg)} />
-                <p>
-                  {number(panels[i].mass_kg, 4)} kg · {number(panels[i].occlusion_percent, 3)} % de métal
-                </p>
-                <p>
-                  {panels[i].codes.length} constats de découpe
-                  {Array.from(new Set<string>(panels[i].codes)).map((code) => (
-                    <span key={code} title={code}>
-                      {' '}
-                      · {findingMessage(code).title}
-                    </span>
-                  ))}
-                </p>
-              </>
+              )
             ) : (
               <p>{project.geometry?.reason ?? 'Découpe indisponible.'}</p>
             )}
           </div>
         ))}
       </div>
-      {panels.every(Boolean) && (
-        <p>
-          {/* Same precision as the workbench (16,56 kg; 56,6 %): six digits read as measurement noise. */}
-          Écart B − A · masse {number(panels[1].mass_kg - panels[0].mass_kg, 3)} kg · occultation{' '}
-          {number(panels[1].occlusion_percent - panels[0].occlusion_percent, 3)} points ·{' '}
-          {formatFindingsDelta(panels[1].codes.length - panels[0].codes.length)}
-        </p>
+      {error && <p role="alert">{error}</p>}
+      {compared && (
+        <>
+          <DrawingComparison
+            key={indices.join()}
+            before={drawing(a, 'A')}
+            after={drawing(b, 'B')}
+            change={compared.difference}
+            refusal={
+              compared.difference
+                ? undefined
+                : `Formats différents : A ${size(a)}, B ${size(b)}. Même échelle, même coin haut gauche.`
+            }
+          />
+          <ComparedValues caption="Mesures des découpes" names={['A', 'B']} rows={cuttingRows(compared)} />
+          <p className="helper">
+            {[a, b].map((side: Data, i: number) => (
+              <span key={i}>
+                {i ? 'B' : 'A'} : révision {side.revision}, panneau {side.panel}.{' '}
+              </span>
+            ))}
+          </p>
+        </>
       )}
     </section>
   );
@@ -113,6 +228,7 @@ export default function ProjectResultsComparison({
   const [amplification, setAmplification] = useState(1),
     [field, setField] = useState('stress'),
     [camera, setCamera] = useState<SharedCamera | null>(null),
+    [sharedView, setSharedView] = useState<SharedView>({}),
     [viewsOpen, setViewsOpen] = useState(false);
   async function load() {
     setComparison(null);
@@ -139,6 +255,7 @@ export default function ProjectResultsComparison({
     setViewsOpen(false);
     setExportNotice('');
     setCamera(null);
+    setSharedView({});
     setAmplification(1);
     const selections = choices.map((project, i) => ({
       path: project.path,
@@ -185,6 +302,11 @@ export default function ProjectResultsComparison({
     (view: ViewData) =>
       typeof view.model_assessment?.yield.ratio === 'number' && Number.isFinite(view.model_assessment.yield.ratio),
   );
+  const conflicts: Conflict[] = comparison?.conflicts ?? [];
+  const reasons: string[] = conflicts.length ? conflicts.map(conflictText) : (comparison?.differences ?? []);
+  // One scale for both deflection fields, as for the stresses.
+  const peaks = (comparison?.views ?? []).map((view: ViewData) => Math.abs(view.peak_normal?.signed_mm ?? NaN));
+  const sharedDeflection = peaks.length === 2 && peaks.every(Number.isFinite) ? Math.max(...peaks) : undefined;
   const ready = choices?.every((project, i) => project.runs.some((row: Data) => row.id === ids[i] && row.usable));
   return (
     <section className="project-results-comparison" aria-labelledby="project-results-title" data-comparison="f10">
@@ -200,7 +322,7 @@ export default function ProjectResultsComparison({
       {error && <p role="alert">{error}</p>}
       {choices && (
         <>
-          <CutComparison projects={choices} />
+          <CutComparison projects={choices} busy={busy} perform={perform} />
           <div className="project-result-selectors">
             {choices.map((project, i) => (
               <div key={project.path}>
@@ -259,120 +381,105 @@ export default function ProjectResultsComparison({
           </button>
           {!isTauri() && <p>Export disponible dans l’application installée.</p>}
           {exportNotice && <p role="status">{exportNotice}</p>}
-          <div
-            className="project-comparison-scroll"
-            tabIndex={0}
-            role="region"
-            aria-label="Tableau des résultats comparés"
-          >
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Grandeur</th>
-                  {comparison.results.map((row: Data, i: number) => (
-                    <th scope="col" key={i}>
-                      {i === 0 ? 'A' : 'B'} · {row.name}
-                    </th>
-                  ))}
-                  {comparison.compatible && <th scope="col">B − A</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {['id', 'revision', 'solver', 'thickness_mm', 'current', 'numerical_status'].map((key) => (
-                  <tr key={key}>
-                    <th scope="row">
-                      {
-                        {
-                          id: 'Calcul',
-                          revision: 'Révision',
-                          solver: 'Solveur',
-                          thickness_mm: 'Épaisseur calculée (mm)',
-                          current: 'Configuration du projet',
-                          numerical_status: 'Vérification numérique',
-                        }[key]
-                      }
-                    </th>
-                    {comparison.results.map((row: Data, i: number) => (
-                      <td key={i}>
-                        {key === 'current'
-                          ? row.current
-                            ? 'Actuelle'
-                            : 'Historique · réglages modifiés'
-                          : key === 'numerical_status'
-                            ? `${labels[row[key]] ?? row[key]} · ${row.study ? 'étude' : 'contrôles isolés'}`
-                            : row[key]}
-                      </td>
-                    ))}
-                    {comparison.compatible && <td>—</td>}
-                  </tr>
-                ))}
-                {[
-                  ['material', 'Matériau calculé'],
-                  ['support', 'Appui calculé'],
-                  ['pressure', 'Pression calculée (MPa)'],
-                  ['gravity', 'Gravité X, Y, Z (m/s²)'],
-                ].map(([key, label]) => (
-                  <tr key={key}>
-                    <th scope="row">{label}</th>
-                    {comparison.results.map((row: Data, i: number) => (
-                      <td key={i}>
-                        {key === 'material'
-                          ? `${row.case.material.name} · E ${fmt(row.case.material.E_MPa)} MPa`
-                          : key === 'support'
-                            ? ((
-                                {
-                                  clamped_bottom: 'Bord inférieur encastré',
-                                  clamped_perimeter: 'Pourtour encastré',
-                                  simply_supported_perimeter: 'Pourtour simplement appuyé',
-                                } as Record<string, string>
-                              )[row.case.support] ?? row.case.support)
-                            : key === 'pressure'
-                              ? fmt(row.case.loads.pressure_MPa)
-                              : row.case.loads.gravity_m_s2.map(fmt).join(' ; ')}
-                      </td>
-                    ))}
-                    {comparison.compatible && <td>—</td>}
-                  </tr>
-                ))}
-                <tr>
-                  <th scope="row">Flèche normale maximale |Uz| (mm)</th>
-                  {comparison.results.map((r: Data, i: number) => (
-                    <td key={i}>{fmt(normalPeak(r))}</td>
-                  ))}
-                  {comparison.compatible && (
-                    <td>{fmt(normalPeak(comparison.results[1]) - normalPeak(comparison.results[0]))}</td>
-                  )}
-                </tr>
-                {metrics.map(([key, label]) => (
-                  <tr key={key}>
-                    <th scope="row">{label}</th>
-                    {comparison.results.map((row: Data, i: number) => (
-                      <td key={i}>{fmt(row.metrics[key])}</td>
-                    ))}
-                    {comparison.compatible && <td>{fmt(comparison.delta_b_minus_a[key])}</td>}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p>
-            Poids de référence à 9,80665 m/s². Un calcul isolé ne prouve pas la convergence. La qualification physique
-            reste non évaluée ; les maxima de contraintes ne sont pas un verdict de résistance.
-          </p>
           {!comparison.compatible && (
             <div role="status" data-refusal="rules">
-              <strong>Les conditions des deux calculs diffèrent. Les champs 3D ne peuvent pas être superposés.</strong>
-              {typeof comparison.normal_peak_delta_mm === 'number' && (
-                <p>Écart de flèche B − A sous les mêmes charges · {fmt(comparison.normal_peak_delta_mm)} mm</p>
-              )}
+              <strong>
+                Les conditions des deux calculs diffèrent. Les écarts concernés sont désactivés et les champs 3D ne
+                peuvent pas être superposés.
+              </strong>
               <ul>
-                {comparison.differences.map((reason: string) => (
+                {reasons.map((reason: string) => (
                   <li key={reason}>{reason}</li>
                 ))}
               </ul>
             </div>
           )}
-          {comparison.view_reasons.length > 0 && (
+          <ComparedValues caption="Mesures des deux calculs" names={['A', 'B']} rows={calculationRows(comparison)} />
+          <p className="helper">
+            {comparison.results.map((row: Data, i: number) => (
+              <span key={i}>
+                {i ? 'B' : 'A'} : {row.name}, calcul {row.id}, {row.solver === 'aster' ? 'Code_Aster' : 'CalculiX'},
+                révision {row.revision}.{' '}
+              </span>
+            ))}
+          </p>
+          <details>
+            <summary>Conditions des deux calculs</summary>
+            <div
+              className="project-comparison-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label="Conditions des deux calculs"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Grandeur</th>
+                    {comparison.results.map((row: Data, i: number) => (
+                      <th scope="col" key={i}>
+                        {i === 0 ? 'A' : 'B'} · {row.name}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {['id', 'revision', 'solver', 'thickness_mm', 'current', 'numerical_status'].map((key) => (
+                    <tr key={key}>
+                      <th scope="row">
+                        {
+                          {
+                            id: 'Calcul',
+                            revision: 'Révision',
+                            solver: 'Solveur',
+                            thickness_mm: 'Épaisseur calculée (mm)',
+                            current: 'Configuration du projet',
+                            numerical_status: 'Vérification numérique',
+                          }[key]
+                        }
+                      </th>
+                      {comparison.results.map((row: Data, i: number) => (
+                        <td key={i}>
+                          {key === 'current'
+                            ? row.current
+                              ? 'Actuelle'
+                              : 'Historique · réglages modifiés'
+                            : key === 'numerical_status'
+                              ? `${labels[row[key]] ?? row[key]} · ${row.study ? 'étude' : 'contrôles isolés'}`
+                              : row[key]}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                  {[
+                    ['material', 'Matériau calculé'],
+                    ['support', 'Appui calculé'],
+                    ['pressure', 'Pression calculée (MPa)'],
+                    ['gravity', 'Gravité X, Y, Z (m/s²)'],
+                  ].map(([key, label]) => (
+                    <tr key={key}>
+                      <th scope="row">{label}</th>
+                      {comparison.results.map((row: Data, i: number) => (
+                        <td key={i}>
+                          {key === 'material'
+                            ? `${row.case.material.name} · E ${fmt(row.case.material.E_MPa)} MPa`
+                            : key === 'support'
+                              ? (SUPPORTS[row.case.support] ?? row.case.support)
+                              : key === 'pressure'
+                                ? fmt(row.case.loads.pressure_MPa)
+                                : row.case.loads.gravity_m_s2.map(fmt).join(' ; ')}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+          <p>
+            Poids de référence à 9,80665 m/s². Un calcul isolé ne prouve pas la convergence. La qualification physique
+            reste non évaluée ; les maxima de contraintes ne sont pas un verdict de résistance.
+          </p>
+          {comparison.compatible && comparison.view_reasons.length > 0 && (
             <details>
               <summary>Pourquoi la comparaison 3D est indisponible</summary>
               <ul>
@@ -390,8 +497,8 @@ export default function ProjectResultsComparison({
               {viewsOpen && (
                 <>
                   <p>
-                    Échelle de contraintes commune · déplacements réellement calculés · amplification identique dans les
-                    deux vues.
+                    Cadrage, coupe, lumière, finition, champ, échelle de couleurs et amplification sont communs aux deux
+                    vues. Déplacements réellement calculés.
                   </p>
                   <div className="view3d-options">
                     <button onClick={() => setAmplification(0)}>Non déformées</button>
@@ -416,6 +523,9 @@ export default function ProjectResultsComparison({
                               yieldComparison={!!yieldAllowed}
                               viewId={`project-${i}`}
                               colorMaximum={comparison.shared_stress_max_MPa}
+                              deflectionMaximum={sharedDeflection}
+                              shared={sharedView}
+                              onShared={(change) => setSharedView((current) => ({ ...current, ...change }))}
                               amplification={amplification}
                               onAmplification={setAmplification}
                               fieldValue={field}

@@ -68,6 +68,41 @@ export function LayerPatterns({ prefix, unit }: { prefix: string; unit: number }
   );
 }
 
+/** A sign written over the drawing, readable on the metal and in the voids. */
+const sign = (unit: number, text: string, x: number, y: number, kind: LayerKind, key: string) => (
+  <text
+    key={key}
+    className={`layer-sign layer-${kind}`}
+    x={x}
+    y={y}
+    fontSize={13 * unit}
+    strokeWidth={(text.length > 1 ? 5 : 3) * unit}
+  >
+    {text}
+  </text>
+);
+
+/** Metal added and removed, with the patterns of `prefix`. */
+export function ChangeLayer({ id, unit, change }: { id: string; unit: number; change?: PlanChange | null }) {
+  const changes = useMemo(
+    () =>
+      (['added', 'removed'] as const).map((kind) => {
+        const svg = change?.[`${kind}_svg`];
+        return { kind, path: metalPath(svg), places: changePlaces(svg) };
+      }),
+    [change],
+  );
+  return changes.map(
+    ({ kind, path, places }) =>
+      path && (
+        <g key={kind}>
+          <path className={`layer-change layer-${kind}`} fillRule="evenodd" fill={`url(#${id}-${kind})`} d={path} />
+          {places.map((place, i) => sign(unit, kind === 'added' ? '+' : '−', place.x, place.y, kind, `${kind}${i}`))}
+        </g>
+      ),
+  );
+}
+
 /** Layers over the metal, in drawing millimetres. Signs and lines keep their size on screen when the plan is zoomed. */
 export default function PlanOverlay({
   id,
@@ -91,14 +126,6 @@ export default function PlanOverlay({
   const located = position?.length === 2 && position.every(Number.isFinite) ? position : null;
   const severity = selected?.severity === 'error' ? 'error' : 'warning';
   const cut = useMemo(() => (layers.cuts ? metalPath(metalSvg) : ''), [layers.cuts, metalSvg]);
-  const changes = useMemo(
-    () =>
-      (['added', 'removed'] as const).map((kind) => {
-        const svg = change?.[`${kind}_svg`];
-        return { kind, path: metalPath(svg), places: changePlaces(svg) };
-      }),
-    [change],
-  );
   // About one screen pixel on a plate of 400 pixels, whatever the zoom.
   const unit = Math.max(width, height) / 400 / Math.max(0.5, zoom);
   // Stroke widths are written in millimetres: the zoom is a transform of the whole drawing, which would thicken them.
@@ -107,18 +134,6 @@ export default function PlanOverlay({
   const border = layers.reserves ? Math.min(content.reserves?.border_mm ?? 0, Math.min(width, height) / 2) : 0;
   const frame = `M0 0H${width}V${height}H0ZM${border} ${border}V${height - border}H${width - border}V${border}Z`;
   const protections = layers.protections ? drawableZones(content.protections) : [];
-  const sign = (text: string, x: number, y: number, kind: LayerKind, key: string) => (
-    <text
-      key={key}
-      className={`layer-sign layer-${kind}`}
-      x={x}
-      y={y}
-      fontSize={13 * unit}
-      strokeWidth={(text.length > 1 ? 5 : 3) * unit}
-    >
-      {text}
-    </text>
-  );
   const zone = ([x, y, w, h]: Zone, i: number, kind: 'reserve' | 'protected', letter: string) => (
     <g key={kind + i}>
       <rect className="layer-casing" x={x} y={y} width={w} height={h} strokeWidth={5 * unit} />
@@ -132,7 +147,7 @@ export default function PlanOverlay({
         strokeWidth={(kind === 'protected' ? 2.5 : 1.5) * unit}
         strokeDasharray={kind === 'reserve' ? dashes(8, 3, 1.5, 3) : undefined}
       />
-      {sign(`${letter}${i + 1}`, x + w / 2, y + h / 2, kind, 'sign')}
+      {sign(unit, `${letter}${i + 1}`, x + w / 2, y + h / 2, kind, 'sign')}
     </g>
   );
   return (
@@ -162,15 +177,7 @@ export default function PlanOverlay({
       )}
       {reserves.map((rect, i) => zone(rect, i, 'reserve', 'R'))}
       {protections.map((rect, i) => zone(rect, i, 'protected', 'P'))}
-      {changes.map(
-        ({ kind, path, places }) =>
-          path && (
-            <g key={kind}>
-              <path className={`layer-change layer-${kind}`} fillRule="evenodd" fill={`url(#${id}-${kind})`} d={path} />
-              {places.map((place, i) => sign(kind === 'added' ? '+' : '−', place.x, place.y, kind, `${kind}${i}`))}
-            </g>
-          ),
-      )}
+      <ChangeLayer id={id} unit={unit} change={change} />
       {selected && located && (
         <circle
           className={`layer-zone layer-${severity} finding-spot`}

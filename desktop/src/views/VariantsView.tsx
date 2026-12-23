@@ -2,7 +2,7 @@ import type { ViewData } from '../plateGeometry';
 import { lazy, Suspense, useState } from 'react';
 import { openDialog as open } from '../services/desktopService';
 
-import type { SharedCamera } from '../Plate3D';
+import type { SharedCamera, SharedView } from '../Plate3D';
 import { defaultThicknesses, variantMetric, thicknessErrors, comparisonMatches } from '../variantForm';
 import {
   curveSeries,
@@ -227,6 +227,7 @@ export default function VariantsView({
     [amplification, setAmplification] = useState(0),
     [field, setField] = useState('stress'),
     [camera, setCamera] = useState<SharedCamera | null>(null),
+    [sharedView, setSharedView] = useState<SharedView>({}),
     [notice, setNotice] = useState(''),
     [contents, setContents] = useState<'light' | 'complete'>('light');
   const [sortKey, setSortKey] = useState<SortKey>('stored'),
@@ -293,6 +294,7 @@ export default function VariantsView({
       setAmplification(0);
       setField('stress');
       setCamera(null);
+      setSharedView({});
     }
   }
   async function exportStudy() {
@@ -738,6 +740,8 @@ export default function VariantsView({
                                 fieldValue={field}
                                 onField={setField}
                                 camera={camera}
+                                shared={sharedView}
+                                onShared={(change) => setSharedView((current) => ({ ...current, ...change }))}
                                 onCamera={(pose) => publish(position === 0 ? 'A' : 'B', pose)}
                                 yieldComparison={comparison.yield_comparison_allowed}
                               />

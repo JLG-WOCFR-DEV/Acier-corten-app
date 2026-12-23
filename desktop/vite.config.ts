@@ -15,6 +15,8 @@ function chunkName(id: string) {
   // The comparison picker is lazy. Keep its select implementation out of the startup libraries.
   if (/[\\/]node_modules[\\/]@base-ui[\\/]react[\\/]select[\\/]/.test(id)) return null;
   if (startupLibraries.test(id)) return 'vendor';
+  // What every Lucide icon runs through; unnamed, it moves in and out of `main` when a dialog changes. The icons follow their users.
+  if (/[\\/]node_modules[\\/]lucide-react[\\/]dist[\\/]esm[\\/](?!icons[\\/])/.test(id)) return 'vendor';
   // Shared by the shell and most dialogs; unnamed, it moves in and out of `main` when an import changes.
   if (/[\\/]src[\\/]journeyMessages\.ts$/.test(id)) return 'journeyMessages';
   return null;
