@@ -158,6 +158,22 @@ class Openings:
         threading.Thread(target=self.opened, args=(radius,), daemon=True).start()
 
 
+def _steady(parts, openings, radius):
+    """The same metal, at 10⁻⁵ mm when GEOS cannot erode it at full precision.
+
+    An outline written with nine decimals, as every applied correction is, can defeat the noding of GEOS: it answers
+    on its own grid, and the opening leaves films of a few hundredths of a millimetre along sound edges. Each film
+    long enough was reported as a tongue too thin to cut, and hid the real ones it touched."""
+    if not _reduced_precision([openings.core(radius)]):
+        return parts, openings
+    rounded = shapely.transform(openings.geometry, lambda xy: np.round(xy, 5))
+    again = polygons(rounded)
+    if not rounded.is_valid or len(again) != len(parts):
+        return parts, openings
+    steady = Openings(rounded)
+    return (parts, openings) if _reduced_precision([steady.core(radius)]) else (again, steady)
+
+
 def rings_to_region(rings, rule="evenodd"):
     """Contours simples non tangents. Refus des doublons et croisements."""
     if rule not in ("evenodd", "nonzero"):
@@ -1062,7 +1078,7 @@ def _analyze(geometry, settings, rules, material):
         findings.append(finding("EROSION_COLLAPSE", "warning", "Toute la pièce disparaît sous l'érosion de contrôle.",
             radius_mm=radius, **_cites(bridge)))
     if parts:
-        findings.extend(_thin_metal(parts, openings, bridge, valid))
+        findings.extend(_thin_metal(*_steady(parts, openings, radius), bridge, valid))
     # Analyses enregistrées avant cette règle : leurs seuils n'ont pas de ponts longs.
     if parts and "long_bridges" in rules:
         findings.extend(_long_bridges(parts, openings, bridge, rules["long_bridges"], valid))
