@@ -48,6 +48,29 @@ export function framingInput(data: Record<string, any> | null | undefined): Fram
   };
 }
 /** The imported photograph, in pixels, and the corners last placed on it. */
+type SourceVersion = { sha256: string; straightening?: unknown };
+/**
+ * Analyses of the picture the drawing comes from now. Straightening replaces that picture and its proportions:
+ * an analysis made across it says nothing about the format of the current one.
+ */
+export function revisionsOfPicture<
+  P extends {
+    source: SourceVersion;
+    source_versions?: readonly SourceVersion[];
+    source_cursor?: number;
+    revisions: readonly { source_sha256: string }[];
+  },
+>(project: P): readonly P['revisions'][number][] {
+  const versions = project.source_versions ?? [project.source];
+  let straightened = 0;
+  const picture = versions.map((version) => (version.straightening ? ++straightened : straightened));
+  if (!straightened) return project.revisions;
+  const current = picture[project.source_cursor ?? versions.length - 1];
+  return project.revisions.filter(({ source_sha256 }) =>
+    versions.some((version, i) => version.sha256 === source_sha256 && picture[i] === current),
+  );
+}
+
 export type PhotoInput = { image: string; width: number; height: number; corners?: Corners };
 /** What straightening needs, or `null` once the drawing no longer comes straight from an imported image. */
 export function photoInput(data: Record<string, any> | null | undefined): PhotoInput | null {

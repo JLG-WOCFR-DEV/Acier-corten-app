@@ -15,6 +15,8 @@ export default function FindingMarkers({
   onSelect: (finding: Finding) => void;
 }) {
   const radius = Math.max(width, height) / 45;
+  const inside = (place: number, side: number) =>
+    side > radius * 2 ? Math.min(side - radius, Math.max(radius, place)) : place;
   return (
     <g className="finding-markers">
       {findings.map((finding, i) => {
@@ -22,6 +24,8 @@ export default function FindingMarkers({
         if (!position || position.length !== 2 || !position.every(Number.isFinite)) return null;
         // A position off the physical format would draw a marker over nothing; the finding stays listed.
         if (position[0] < 0 || position[0] > width || position[1] < 0 || position[1] > height) return null;
+        // At the edge, the drawing would cut the number in half. The finding's own place stays under its marker.
+        const [x, y] = [inside(position[0], width), inside(position[1], height)];
         return (
           <g
             key={i}
@@ -43,14 +47,8 @@ export default function FindingMarkers({
               }
             }}
           >
-            <circle cx={position[0]} cy={position[1]} r={radius} vectorEffect="non-scaling-stroke" />
-            <text
-              x={position[0]}
-              y={position[1]}
-              fontSize={radius * 1.2}
-              textAnchor="middle"
-              dominantBaseline="central"
-            >
+            <circle cx={x} cy={y} r={radius} vectorEffect="non-scaling-stroke" />
+            <text x={x} y={y} fontSize={radius * 1.2} textAnchor="middle" dominantBaseline="central">
               {i + 1}
             </text>
           </g>

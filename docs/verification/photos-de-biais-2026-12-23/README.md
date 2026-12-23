@@ -38,4 +38,4 @@ Lecture : première proposition de l’application. L’image redressée diffèr
 
 ## Niveau de vérification
 
-Opérations réelles du moteur sur les 9 photos, avec les coins relevés pour le pilote. Panneau dessiné dont les découpes sont connues : ajour retrouvé à 0,4 point près. Fenêtre manipulée sans écran, à la souris et au clavier, en clair et en sombre, dans Chromium. **Pas encore revu dans l’application installée (WebKit).** Rejeu : [rejouer.py](rejouer.py).
+Opérations réelles du moteur sur les 9 photos, avec les coins relevés pour le pilote. Panneau dessiné dont les découpes sont connues : ajour retrouvé à 0,4 point près. Fenêtre manipulée sans écran, à la souris et au clavier, en clair et en sombre, dans Chromium. [Revu dans l’application installée](../recette-photos-2026-12-23/README.md) le 23 décembre, avec `6682f`. Rejeu : [rejouer.py](rejouer.py).

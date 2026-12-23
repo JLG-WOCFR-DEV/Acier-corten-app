@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { Effect } from 'effect';
-import { framingInput, photoInput } from '../src/importFraming.ts';
+import { framingInput, photoInput, revisionsOfPicture } from '../src/importFraming.ts';
 import {
   coarsestMm,
   homography,
@@ -99,4 +99,26 @@ test('a drawing that no longer comes from the photograph cannot be straightened'
   const { straightened } = replies;
   assert.equal(photoInput({ ...straightened, input_metadata: { format: 'svg' } }), null);
   assert.equal(photoInput(null), null);
+});
+
+test('an analysis across a straightening is no reference for the proportions', () => {
+  const photo = { sha256: 'photo' },
+    flat = { sha256: 'flat', straightening: {} },
+    bridged = { sha256: 'bridged' };
+  const revisions = ['photo', 'flat', 'bridged'].map((source_sha256) => ({ source_sha256 }));
+  const at = (source_cursor, source_versions = [photo, flat, bridged]) =>
+    revisionsOfPicture({ source: source_versions[source_cursor], source_versions, source_cursor, revisions }).map(
+      (revision) => revision.source_sha256,
+    );
+  assert.deepEqual(at(0), ['photo']);
+  assert.deepEqual(at(1), ['flat', 'bridged']);
+  assert.deepEqual(at(2), ['flat', 'bridged']);
+  // Straightened twice, each picture has its own analyses.
+  assert.deepEqual(at(2, [photo, flat, { ...bridged, straightening: {} }]), ['bridged']);
+  // Without straightening, nothing changes: a correction keeps the proportions, even one since abandoned.
+  assert.deepEqual(at(0, [photo]), ['photo', 'flat', 'bridged']);
+  assert.deepEqual(
+    revisionsOfPicture({ source: photo, revisions }).map((revision) => revision.source_sha256),
+    ['photo', 'flat', 'bridged'],
+  );
 });

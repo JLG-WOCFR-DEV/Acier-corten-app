@@ -125,7 +125,12 @@ export function IconButton({ label, icon, disabledReason, ...props }: IconButton
         >
           <ActionIcon name={icon} />
         </TooltipTrigger>
-        <TooltipContent role="tooltip" container={container ?? undefined} side="bottom">
+        {/* Opening a dialog focuses its close button: a tooltip below would hide the control under it. */}
+        <TooltipContent
+          role="tooltip"
+          container={container ?? undefined}
+          side={icon === 'close' ? 'inline-start' : 'bottom'}
+        >
           {disabledReason && props.disabled ? `${label} — ${disabledReason}` : label}
         </TooltipContent>
       </Tooltip>

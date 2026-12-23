@@ -43,4 +43,4 @@ Les 49 autres restent fidèles, sauf une branche perdue sous un reflet de `fff97
 
 ## Niveau de vérification
 
-Parcours Python réel sur les 60 panneaux, dessins contrôlés à l’œil sur vignettes. Fenêtre de comparaison affichée sans écran, en clair et en sombre, avec les réponses du vrai moteur pour `f5886`. **Pas encore revu dans l’application installée.** Rejeu : [rejouer.py](rejouer.py).
+Parcours Python réel sur les 60 panneaux, dessins contrôlés à l’œil sur vignettes. Fenêtre de comparaison affichée sans écran, en clair et en sombre, avec les réponses du vrai moteur pour `f5886`. [Revu dans l’application installée](../recette-photos-2026-12-23/README.md) le 23 décembre, avec `a8746`. Rejeu : [rejouer.py](rejouer.py).

@@ -75,7 +75,7 @@ Les sections suivantes décrivent l’état **avant** correction.
 - **Tolérance provisoire** : 2 % de la portée, 15 mm au plus. Au-delà, le panneau reste non porté. Un vide au droit d’une traverse n’est jamais toléré.
 - **La plupart des blocages étaient réels.** Trois panneaux sur onze passent « à faire valider ». Pour sept autres, un chiffre au-dessus de 100 % remplace l’absence de ratio.
 
-Tableau rejoué avec la première lecture proposée par l’application : [rejouer-p4.py](rejouer-p4.py), [apres-p4.json](apres-p4.json). Pas encore revu dans l’application installée.
+Tableau rejoué avec la première lecture proposée par l’application : [rejouer-p4.py](rejouer-p4.py), [apres-p4.json](apres-p4.json). [Revu dans l’application installée](../recette-photos-2026-12-23/README.md) le 23 décembre, avec `5118f` et un panneau dessiné.
 
 ## Alertes, sur les 49 dessins fidèles, avant ces corrections
 

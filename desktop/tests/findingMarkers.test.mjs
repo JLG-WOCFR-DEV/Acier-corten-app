@@ -57,3 +57,15 @@ test('positions outside the physical format are not drawn, edges are', () => {
   ])
     assert.equal(markerTree([{ position_mm }]).length, 1);
 });
+test('a marker at the edge stays whole and still covers its finding', () => {
+  const place = (position_mm, options) => {
+    const { cx, cy, r } = markerTree([{ position_mm }], options)[0].props.children[0].props;
+    assert.ok(Math.hypot(cx - position_mm[0], cy - position_mm[1]) <= r * Math.SQRT2 + 1e-9);
+    return [cx, cy, r];
+  };
+  const [x, y, r] = place([0, 100]);
+  assert.deepEqual([x, y], [r, 100]);
+  assert.deepEqual(place([100, 200]).slice(0, 2), [100 - r, 200 - r]);
+  // Narrower than a marker: nothing to gain by moving it.
+  assert.equal(place([1, 100], { width: 5 })[0], 1);
+});

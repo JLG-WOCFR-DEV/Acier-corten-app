@@ -2,7 +2,7 @@ import { proposalMatches } from '../correctionGesture';
 import { motifCatalog, motifImage } from '../motifLibrary';
 import { parseError } from '../actionableError';
 import { isProportionRefusal, launchSummary, proportionNotice, referencePanelSize } from '../configurationForm';
-import { framingInput, photoInput } from '../importFraming';
+import { framingInput, photoInput, revisionsOfPicture } from '../importFraming';
 import { overviewMotif, type PlatesConfig } from '../platesPreview';
 import { svgImage } from '../workbench/display';
 import { configurationReady } from '../sessionState';
@@ -85,7 +85,7 @@ export function workbenchModel({
     mechanics = config?.mechanical;
   const parsedIssue = error ? parseError(error) : null;
   const proportionReference = referencePanelSize(
-    data?.project.revisions,
+    data && revisionsOfPicture(data.project),
     catalogueSource ? { widthMm: catalogueSource.panelWidthMm, heightMm: catalogueSource.panelHeightMm } : null,
   );
   const framingSource = framingInput(data);

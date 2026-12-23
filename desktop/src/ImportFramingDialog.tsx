@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { ActionIcon, IconButton } from './ActionIcon';
 import Field from './workbench/Field';
 import PanelFormatSelect from './workbench/PanelFormatSelect';
@@ -185,7 +185,25 @@ export default function ImportFramingDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placementKey]);
   const moving = settled.key !== placementKey && !!standIn;
-  const source = (filter?: string, opacity?: string) =>
+  // WebKit does not repaint a mask once the picture inside it has loaded: the plan would stay empty until the
+  // first gesture. It is hidden until the picture is decoded, then painted whole; the masked metal is painted
+  // again at each signal. The `load` event alone is not enough: WebKit skips it on the first import.
+  const [ready, setReady] = useState({ image: '', signals: 0 });
+  const pictureReady = useCallback(
+    () => setReady((current) => ({ image: input.image, signals: current.signals + 1 })),
+    [input.image],
+  );
+  useEffect(() => {
+    let cancelled = false;
+    const picture = new Image();
+    picture.src = input.image;
+    const settle = () => !cancelled && pictureReady();
+    picture.decode().then(settle, settle);
+    return () => {
+      cancelled = true;
+    };
+  }, [input.image, pictureReady]);
+  const source = (filter?: string, opacity?: string, onReady?: () => void) =>
     layout &&
     [input.image, standIn].map(
       (href, i) =>
@@ -201,6 +219,7 @@ export default function ImportFramingDialog({
             filter={filter}
             opacity={opacity}
             display={moving === (i === 1) ? undefined : 'none'}
+            onLoad={i === 0 ? onReady : undefined}
           />
         ),
     );
@@ -386,6 +405,7 @@ export default function ImportFramingDialog({
             {layout ? (
               <svg
                 ref={svg}
+                visibility={ready.image === input.image ? undefined : 'hidden'}
                 viewBox={`${-layout.width * 0.05} ${-layout.height * 0.05} ${layout.width * 1.1} ${layout.height * 1.1}`}
                 tabIndex={0}
                 role="img"
@@ -451,12 +471,12 @@ export default function ImportFramingDialog({
                     height={layout.height}
                   >
                     <rect width={layout.width} height={layout.height} fill={cut ? 'white' : 'black'} />
-                    {source(cut === darkIsMetal ? undefined : `url(#${metalFilter})`)}
+                    {source(cut === darkIsMetal ? undefined : `url(#${metalFilter})`, undefined, pictureReady)}
                   </mask>
                 </defs>
                 {source(undefined, '.15')}
                 <rect width={layout.width} height={layout.height} className="framing-plate" />
-                <g clipPath={`url(#${clip})`}>
+                <g key={ready.signals} clipPath={`url(#${clip})`}>
                   <rect
                     width={layout.width}
                     height={layout.height}
