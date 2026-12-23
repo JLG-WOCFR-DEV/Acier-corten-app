@@ -10,7 +10,7 @@ import { WorkshopDeliverySummary } from './workshopDelivery.ts';
 import { DossierReview } from './dossierReview.ts';
 import { ReviewHistory } from './reviewPeople.ts';
 import { Schema } from 'effect';
-import { ImportPreview } from './importPreview.ts';
+import { ImageReadings, ImportPreview } from './importPreview.ts';
 import { MotifGaps } from './framing.ts';
 import { ImportCandidate } from './importCandidate.ts';
 import {
@@ -412,6 +412,7 @@ export const ResponseContracts = {
   reinsert_ai_retouch: CorrectionProposal,
   repair_finding: CorrectionProposal,
   search_reinforcements: CorrectionProposal,
+  suggest_readings: ImageReadings,
   preview_import: ImportPreview,
   apply_correction: ProjectSnapshot,
   undo: ProjectSnapshot,

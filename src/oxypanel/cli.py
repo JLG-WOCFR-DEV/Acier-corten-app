@@ -51,7 +51,8 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
         if dimensions['status'] == 'known' and import_framing is None:
             uniform_mapping([0,0,dimensions['width'],dimensions['height']],settings.width_mm,settings.panel_height_mm)
         traced = out/"traced.svg"
-        report["raster"] = vectorize(source,traced,threshold,not invert,repair=True)
+        report["raster"] = vectorize(source,traced,threshold,not invert,repair=True,
+                                     reading=raster_options.get("reading","light"))
         if import_framing is not None:
             from .import_framing import mapping as framing_mapping, transform as framing_transform
             framed = framing_mapping(dimensions, settings, import_framing)
@@ -63,6 +64,13 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
             scale = settings.width_mm/report["raster"]["width_px"]
         report["raster"]["mm_per_pixel_y"] = scale
         report["raster"]["mm_per_pixel"] = scale
+        from .image_reading import assess
+        from .raster import normalized_image
+        with normalized_image(source) as picture:
+            doubt = assess(picture, raster_options,
+                           framed["framing"]["visible_input_box"] if import_framing is not None else None)
+        if doubt:
+            report["raster"]["reading_doubt"] = doubt
         geometry, report['raster_cleanup'] = clean(geometry, raster_options, settings)
         report['raster_cleanup']['source_sha256'] = report['source']['sha256']
     elif suffix == ".svg" and import_framing is not None:
@@ -102,6 +110,8 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
         rules = analysis_rules(settings, site=site)
     if "raster" in report:
         rules = {**(rules or analysis_rules(settings)), "source_mm_per_pixel": report["raster"]["mm_per_pixel"]}
+        if "reading_doubt" in report["raster"]:
+            rules["image_reading"] = report["raster"]["reading_doubt"]
     for i,g in enumerate(pieces,1):
         panel = analyze(g,settings,rules)
         panel["index"] = i
@@ -170,6 +180,7 @@ def main(argv=None):
     p.add_argument("--hole-alert",type=float,default=3)
     p.add_argument("--threshold",type=int,default=128)
     p.add_argument("--invert",action="store_true")
+    p.add_argument("--reading",choices=("light","red_green","red_blue"))
     p.add_argument('--dust-area-mm2', type=float)
     p.add_argument('--smoothing-mm', type=float)
     p.add_argument('--simplify-mm', type=float)
@@ -318,7 +329,7 @@ def main(argv=None):
                 gap_mm=args.gap,thickness_mm=args.thickness,tolerance_mm=args.tolerance,
                 ligament_alert_mm=args.ligament_alert,hole_alert_mm=args.hole_alert)
             raster = {'threshold':args.threshold, 'invert':args.invert}
-            for key in ('dust_area_mm2', 'smoothing_mm', 'simplify_mm'):
+            for key in ('reading', 'dust_area_mm2', 'smoothing_mm', 'simplify_mm'):
                 if getattr(args, key) is not None:
                     raster[key] = getattr(args, key)
             result = process(args.source,args.out,settings,args.mesh,args.mesh_size,args.threshold,args.invert,

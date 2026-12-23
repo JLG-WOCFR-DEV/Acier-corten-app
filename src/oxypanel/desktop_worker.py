@@ -294,6 +294,14 @@ def dispatch(request):
             _required_value(request, "raster"),
             _required_value(request, "panel"),
         )
+    if operation == "suggest_readings":
+        from .image_reading import project_candidates
+
+        return project_candidates(
+            _required_text(request, "path"),
+            _required_text(request, "expected_source_sha256"),
+            _required_value(request, "settings"),
+        )
     if operation == "prepare_import_candidate":
         from .import_candidates import prepare
 

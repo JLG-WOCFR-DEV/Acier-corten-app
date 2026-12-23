@@ -535,7 +535,8 @@ export const ProjectSnapshot = record({
       if (
         conversion?.operation !== 'vectorization' ||
         conversion.threshold !== project.raster.threshold ||
-        conversion.source_black_is_metal === project.raster.invert
+        conversion.source_black_is_metal === project.raster.invert ||
+        (('reading' in conversion && conversion.reading) || 'light') !== (project.raster.reading ?? 'light')
       )
         return false;
     }

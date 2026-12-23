@@ -15,6 +15,7 @@ import threading
 import time
 
 from PIL import Image, ImageOps, UnidentifiedImageError
+from .image_reading import READINGS, channel, validate as validate_reading
 from .mechanical_case import file_digest
 from .model import InputError
 
@@ -315,7 +316,9 @@ def _outputs(target):
     return {"svg": target, "raw_svg": target.with_suffix(".raw.svg"), "mask": target.with_suffix(".binary.png")}
 
 
-def _vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEFAULT_LIMITS, repair=False):
+def _vectorize(
+    source, target, threshold=128, black_is_metal=True, *, limits=DEFAULT_LIMITS, repair=False, reading="light"
+):
     """Private child entry; target is always inside the parent's staging directory."""
     source, target = Path(source), Path(target)
     _parameters(threshold, black_is_metal)
@@ -323,7 +326,7 @@ def _vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEF
     original_sha = file_digest(source)
     paths = _outputs(target)
     with normalized_image(source, limits) as picture:
-        gray = picture.convert("L")
+        gray = channel(picture, reading)
         if not black_is_metal:
             gray = ImageOps.invert(gray)
         binary = gray.point(lambda value: 0 if value < threshold else 255, mode="1")
@@ -353,6 +356,7 @@ def _vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEF
         "orientation": info["orientation"],
         "normalization": normalization,
         **repaired,
+        **({} if reading == "light" else {"reading": reading}),
         "artifacts": {
             name: {"path": path.name, "sha256": file_digest(path), "bytes": path.stat().st_size}
             for name, path in paths.items()
@@ -394,7 +398,9 @@ def _repair_consistent(proof, pixels):
     )
 
 
-def _decode_result(stdout, child, paths, source_sha, info, threshold, black_is_metal, limits, repair=False):
+def _decode_result(
+    stdout, child, paths, source_sha, info, threshold, black_is_metal, limits, repair=False, reading="light"
+):
     try:
         event = json.loads(stdout)
         if child.returncode != 0 or event.get("event") != "result":
@@ -450,6 +456,7 @@ def _decode_result(stdout, child, paths, source_sha, info, threshold, black_is_m
             or result["threshold"] != threshold
             or type(result["threshold"]) is not int
             or result["source_black_is_metal"] is not black_is_metal
+            or result.get("reading", "light") != reading
             or result["normalization"]["passed"] is not True
             or result["normalization"]["units"] != "px"
             or set(result["artifacts"]) != set(paths)
@@ -472,8 +479,11 @@ def _decode_result(stdout, child, paths, source_sha, info, threshold, black_is_m
         ) from error
 
 
-def vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEFAULT_LIMITS, repair=False):
-    """With `repair`, a refused mask is cleaned as little as needed and `mask_repair` says how much changed."""
+def vectorize(
+    source, target, threshold=128, black_is_metal=True, *, limits=DEFAULT_LIMITS, repair=False, reading="light"
+):
+    """With `repair`, a refused mask is cleaned as little as needed and `mask_repair` says how much changed.
+    `reading` is the thresholded channel (image_reading.READINGS), recorded only when it is not the grey level."""
     _parameters(threshold, black_is_metal)
     source, target = Path(source).resolve(), Path(target).absolute()
     info = image_metadata(source, limits)
@@ -501,6 +511,7 @@ def vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEFA
                             "black" if black_is_metal else "white",
                             json.dumps(asdict(limits)),
                             "repair" if repair else "exact",
+                            validate_reading(reading),
                         ],
                         stdout=stdout,
                         stderr=stderr,
@@ -535,7 +546,7 @@ def vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEFA
                 if len(raw) > limits.max_protocol_bytes:
                     raise InputError("Réponse trop volumineuse.", code="vectorization_protocol")
                 result = _decode_result(
-                    raw, child, staged, source_sha, info, threshold, black_is_metal, limits, repair
+                    raw, child, staged, source_sha, info, threshold, black_is_metal, limits, repair, reading
                 )
                 if file_digest(source) != source_sha:
                     raise InputError("Source modifiée pendant la conversion.", code="raster_invalid")
@@ -557,7 +568,12 @@ def vectorize(source, target, threshold=128, black_is_metal=True, *, limits=DEFA
 
 def main():
     try:
-        if len(sys.argv) != 7 or sys.argv[4] not in ("black", "white") or sys.argv[6] not in ("exact", "repair"):
+        if (
+            len(sys.argv) != 8
+            or sys.argv[4] not in ("black", "white")
+            or sys.argv[6] not in ("exact", "repair")
+            or sys.argv[7] not in READINGS
+        ):
             raise InputError("Requête de conversion invalide.", code="schema")
         result = _vectorize(
             Path(sys.argv[1]),
@@ -566,6 +582,7 @@ def main():
             sys.argv[4] == "black",
             limits=RasterLimits(**json.loads(sys.argv[5])),
             repair=sys.argv[6] == "repair",
+            reading=sys.argv[7],
         )
         print(json.dumps({"event": "result", "data": result}, allow_nan=False))
         return 0

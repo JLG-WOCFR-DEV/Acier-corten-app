@@ -11,6 +11,7 @@ import { cuttingFindingTitle, cuttingEvidence } from '../cuttingFindings';
 import { findingMessage, findingSummary } from '../journeyMessages';
 import { ActionIcon } from '../ActionIcon';
 import { analysedMaskRepairNotice } from '../maskRepair';
+import { IMAGE_READINGS } from '../imageReading';
 import { number } from '../workbench/display';
 import Field from '../workbench/Field';
 import PanelFormatSelect from '../workbench/PanelFormatSelect';
@@ -234,6 +235,19 @@ export function GeometryParameters({
               {' '}
               <div className="divider" />
               <h2>Lecture du motif</h2>
+              <label className="field">
+                <span>Lecture de l’image</span>
+                <select
+                  value={config.raster.reading ?? 'light'}
+                  onChange={(e) => edit('raster', 'reading', e.target.value)}
+                >
+                  {IMAGE_READINGS.map((reading) => (
+                    <option key={reading.value} value={reading.value}>
+                      {reading.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <Field
                 required
                 label="Seuil noir / blanc"

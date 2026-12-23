@@ -411,6 +411,7 @@ export const RequestContracts = {
     expected_source_sha256: sha256,
     expected_revision: nullable(text),
   }),
+  suggest_readings: request('suggest_readings', { ...path, expected_source_sha256: sha256, settings: Settings }),
   preview_import: request('preview_import', {
     ...path,
     expected_updated_utc: text,

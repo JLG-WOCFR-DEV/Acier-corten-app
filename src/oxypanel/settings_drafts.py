@@ -4,6 +4,7 @@ import math
 import re
 from pathlib import Path
 from . import projects
+from .image_reading import READINGS
 from .mechanical_case import digest, read_json, schema_of
 from .model import InputError
 
@@ -41,7 +42,10 @@ def _shape(value, template, path=()):
         for key in set(value) | set(template):
             next_path = (*path, key)
             allowed = OPTIONAL_MECHANICAL.get(next_path)
-            if path == ('raster',) and key in ('dust_area_mm2', 'smoothing_mm', 'simplify_mm'):
+            if next_path == ('raster', 'reading'):
+                if any(key in item and item[key] not in READINGS for item in (value, template)):
+                    raise InputError('Lecture d’image inconnue', code='schema')
+            elif path == ('raster',) and key in ('dust_area_mm2', 'smoothing_mm', 'simplify_mm'):
                 if key in value:
                     _shape(value[key], 0, next_path)
             elif allowed is not None:

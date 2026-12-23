@@ -12,6 +12,8 @@ import FindingMarkers from './FindingMarkers';
 import { cuttingFindingTitle } from './cuttingFindings';
 import RepairImages from './cutting/RepairImages';
 import { findingMessage, findingSummary } from './journeyMessages';
+import ImageReadings from './ImageReadings';
+import { readingDoubtNotice } from './imageReading';
 import { maskRepairNotice } from './maskRepair';
 import { svgReadSummary, svgStrokeChoices, type SvgStrokes } from './svgStrokes';
 
@@ -36,7 +38,7 @@ export default function ImportPreviewDialog({
   config: Data;
   panel: number;
   setPanel: (panel: number) => void;
-  edit: (section: string, key: string, value: number | boolean) => void;
+  edit: (section: string, key: string, value: number | boolean | string) => void;
   busy: boolean;
   onClose: () => void;
   previewTransport?: WorkerTransport;
@@ -93,6 +95,7 @@ export default function ImportPreviewDialog({
   current.current = { identity, busy };
   const visible = !busy && result?.identity === identity ? result.value : null;
   const repairNotice = maskRepairNotice(visible?.mask_repair, visible?.mm_per_pixel ?? 0);
+  const doubtNotice = readingDoubtNotice(visible?.reading_doubt);
   const issue = !busy && failure?.identity === identity ? operationIssue(failure.error) : null;
   const raster = data.input_metadata?.format === 'raster';
   useEffect(() => {
@@ -325,6 +328,11 @@ export default function ImportPreviewDialog({
               </div>
             )}
           </div>
+          {doubtNotice && (
+            <p className="import-reading-doubt" role="alert">
+              {doubtNotice}
+            </p>
+          )}
           {repairNotice && (
             <p className="helper" role="note">
               {repairNotice}
@@ -380,6 +388,19 @@ export default function ImportPreviewDialog({
         </section>
         {raster && (
           <fieldset disabled={busy} className="import-preview-controls" aria-label="Réglages du motif">
+            <ImageReadings
+              path={data.path}
+              sourceSha256={data.project.source.sha256}
+              settings={config.settings}
+              raster={config.raster}
+              identity={base}
+              transport={previewTransport}
+              choose={(reading) => {
+                edit('raster', 'reading', reading.reading);
+                edit('raster', 'threshold', reading.threshold);
+                edit('raster', 'invert', reading.invert);
+              }}
+            />
             <RasterPreviewControls
               raster={config.raster}
               tolerance={config.settings.tolerance_mm}

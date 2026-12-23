@@ -1,3 +1,5 @@
+import { IMAGE_READINGS } from './imageReading.ts';
+
 type Data = Record<string, any>;
 export type EditingCopy = {
   schema_version: 1;
@@ -30,6 +32,10 @@ function shape(value: any, template: any, path = ''): boolean {
     return [...new Set([...Object.keys(value), ...Object.keys(template)])].every((key) => {
       const next = path ? `${path}.${key}` : key,
         allowed = optionalMechanical[next];
+      if (next === 'raster.reading')
+        return [value, template].every(
+          (item) => !Object.hasOwn(item, key) || IMAGE_READINGS.some((reading) => reading.value === item[key]),
+        );
       if (path === 'raster' && ['dust_area_mm2', 'smoothing_mm', 'simplify_mm'].includes(key))
         return !Object.hasOwn(value, key) || shape(value[key], 0, next);
       if (allowed)

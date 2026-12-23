@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { IMAGE_READINGS } from './imageReading';
 import Field from './workbench/Field';
 
 type Values = Record<string, any>;
@@ -46,10 +47,20 @@ export default function RasterPreviewControls({
 }: {
   raster: Values;
   tolerance: number;
-  edit: (key: string, value: number | boolean) => void;
+  edit: (key: string, value: number | boolean | string) => void;
 }) {
   return (
     <>
+      <label className="field">
+        <span>Lecture de l’image</span>
+        <select value={raster.reading ?? 'light'} onChange={(e) => edit('reading', e.target.value)}>
+          {IMAGE_READINGS.map((reading) => (
+            <option key={reading.value} value={reading.value}>
+              {reading.label}
+            </option>
+          ))}
+        </select>
+      </label>
       <SliderField
         label="Seuil noir / blanc"
         value={raster.threshold}

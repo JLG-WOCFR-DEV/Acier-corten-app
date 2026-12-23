@@ -190,3 +190,38 @@
 .raster-slider-field input[type='range']:disabled {
   opacity: 0.5;
 }
+.import-reading-doubt {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.75rem;
+  border-left: 3px solid #ad3c12;
+  background: #ffe5b7;
+  color: #171717;
+}
+.image-readings h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+.image-readings > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.image-readings > div button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.4rem;
+  height: auto;
+  padding: 0.4rem;
+  white-space: normal;
+  text-align: center;
+}
+.image-readings > div button[aria-pressed='true'] {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+.image-readings img {
+  max-width: 100%;
+  max-height: 8rem;
+  background: #fff;
+}

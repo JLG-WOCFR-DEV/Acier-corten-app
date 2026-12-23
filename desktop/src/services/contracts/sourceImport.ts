@@ -10,6 +10,7 @@ import {
   panel,
   positive,
   nonnegative,
+  Reading,
   record,
   sha256,
   text,
@@ -117,6 +118,15 @@ export const MaskRepair = record({
   metal_added_px: pixels,
   metal_removed_px: pixels,
 });
+const percent = nonnegative.check(Schema.isLessThanOrEqualTo(100));
+/** Why the drawing read from the image may be wrong (`image_reading.assess`); absent when nothing suggests it. */
+export const ReadingDoubt = record({
+  reading: Reading,
+  reasons: Schema.NonEmptyArray(Schema.Literals(['close_levels', 'colour_conflict'])),
+  doubt_percent: percent,
+  conflict_percent: percent,
+  contrast_levels: Schema.Number,
+});
 const Conversion = record({
   ...conversionFields,
   schema_version: Schema.Literal(1),
@@ -157,6 +167,9 @@ const Conversion = record({
     isolated_pixels_recovered: optional(integer),
   }),
   mask_repair: optional(MaskRepair),
+  // Written only when the image is not read on its grey level.
+  reading: optional(Schema.Literals(['red_green', 'red_blue'])),
+  reading_doubt: optional(ReadingDoubt),
   artifacts: record({ svg: artifact, raw_svg: artifact, mask: artifact }),
 }).check(
   Schema.makeFilter(

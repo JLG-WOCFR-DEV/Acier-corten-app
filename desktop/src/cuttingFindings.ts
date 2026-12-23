@@ -58,6 +58,8 @@ export function cuttingEvidence(evidence: Record<string, unknown>): string {
     max_gap_mm: ['Écart maximal', 'mm'],
     profile_revision: ['Révision du profil', ''],
     verified: ['Relevé publié le', ''],
+    doubt_percent: ['Zones de teinte proche du seuil', '%'],
+    conflict_percent: ['Désaccord entre couleur et luminosité', '%'],
   };
   return Object.entries(evidence)
     .filter(([key]) => key in labels)

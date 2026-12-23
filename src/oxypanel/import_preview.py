@@ -119,6 +119,8 @@ def preview(root, updated, source_sha256, revision, settings, raster, panel):
                   'cleanup': report.get('raster_cleanup')}
         if 'mask_repair' in report.get('raster', {}):
             result.update(mask_repair=report['raster']['mask_repair'], mm_per_pixel=report['raster']['mm_per_pixel'])
+        if 'reading_doubt' in report.get('raster', {}):
+            result['reading_doubt'] = report['raster']['reading_doubt']
         if 'svg_read' in report:
             result['svg_read'] = report['svg_read']
         if (any(len(v) > MAX_LAYER_CHARS for v in result['layers'].values() if v is not None)

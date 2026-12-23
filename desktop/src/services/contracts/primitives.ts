@@ -62,9 +62,12 @@ export const SettingsInput = Schema.Struct({
   hole_alert_mm: optional(positive),
   profile_name: optional(Schema.String),
 }).check(Schema.makeFilter(settingsValid));
+/** Channel an image is thresholded on (`image_reading.READINGS`); absent means the grey level. */
+export const Reading = Schema.Literals(['light', 'red_green', 'red_blue']);
 export const Raster = Schema.Struct({
   threshold: integer.check(Schema.isLessThanOrEqualTo(254)),
   invert: Schema.Boolean,
+  reading: optional(Reading),
   dust_area_mm2: optional(nonnegative.check(Schema.isLessThanOrEqualTo(100))),
   smoothing_mm: optional(nonnegative.check(Schema.isLessThanOrEqualTo(0.15))),
   simplify_mm: optional(nonnegative.check(Schema.isLessThanOrEqualTo(0.15))),
@@ -282,6 +285,7 @@ export const EditingValues = Schema.Struct({
   raster: Schema.Struct({
     threshold: draftNumber,
     invert: Schema.Boolean,
+    reading: optional(Reading),
     dust_area_mm2: optional(draftNumber),
     smoothing_mm: optional(draftNumber),
     simplify_mm: optional(draftNumber),

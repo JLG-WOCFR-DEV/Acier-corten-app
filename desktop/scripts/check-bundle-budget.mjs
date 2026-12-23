@@ -115,7 +115,10 @@ const defaultBudget = 120;
 // 22 December, roadmap C5: the progressive preview contract, its labels and the message of an abandoned search bring the
 // total to 2 170.2 KiB; budget 2 170 → 2 172. main stays under 550.
 // 22 December, roadmap C6: 2 120.5 KiB after the reductions described above; budget 2 172 → 2 125.
-const totalBudget = 2125;
+// 23 December, photographs taken outdoors: the colour readings (Effect contracts and messages in main and
+// journeyMessages, thumbnails in the lazy ImportPreviewDialog) bring the total to 2 129.3 KiB; budget 2 125 → 2 130.
+// main stays under 493.
+const totalBudget = 2130;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

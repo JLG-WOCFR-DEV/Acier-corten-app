@@ -5,6 +5,7 @@ from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
 from .geometry import polygons
+from .image_reading import validate as validate_reading
 from .model import InputError
 
 LIMITS = {"dust_area_mm2": 100, "smoothing_mm": 0.15, "simplify_mm": 0.15}
@@ -12,10 +13,11 @@ AREA_FRACTION = 0.001
 
 
 def validate(options):
-    if (not isinstance(options, dict) or set(options) - {"threshold", "invert", *LIMITS}
+    if (not isinstance(options, dict) or set(options) - {"threshold", "invert", "reading", *LIMITS}
             or type(options.get("threshold")) is not int or not 1 <= options["threshold"] <= 254
             or type(options.get("invert")) is not bool):
         raise InputError("Réglages image invalides", code="schema")
+    validate_reading(options.get("reading", "light"))
     for key, maximum in LIMITS.items():
         value = options.get(key, 0)
         if (isinstance(value, bool) or not isinstance(value, (int, float))

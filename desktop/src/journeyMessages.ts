@@ -12,6 +12,11 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'Les conditions du profil et du brief divergent.',
     next: 'Alignez le fournisseur et le procédé avant le devis.',
   },
+  IMAGE_READING: {
+    title: 'Lecture de l’image incertaine',
+    explanation: 'Le métal et le fond se distinguent mal sur cette photo : le dessin lu peut être faux.',
+    next: 'Ouvrez « Inspecter le motif », comparez les contours à l’image et essayez une autre lecture.',
+  },
   EMPTY: {
     title: 'Aucun métal',
     explanation: 'Le motif ne conserve aucune pièce.',

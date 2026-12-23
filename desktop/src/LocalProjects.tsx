@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import './localProjects.css';
+import { readingLabel } from './imageReading';
 // Shown only once two projects are selected: kept out of the main bundle.
 const ProjectResultsComparison = lazy(() => import('./ProjectResultsComparison'));
 
@@ -57,6 +58,7 @@ const fields: [string, (s: NonNullable<Draft['summary']>) => unknown][] = [
   ['Tolérance géométrique (mm)', (s) => s.settings.tolerance_mm],
   ['Alerte pont (mm)', (s) => s.settings.ligament_alert_mm],
   ['Alerte trou (mm)', (s) => s.settings.hole_alert_mm],
+  ['Lecture de l’image', (s) => readingLabel(s.raster.reading)],
   ['Seuil image', (s) => s.raster.threshold],
   ['Image inversée', (s) => s.raster.invert],
 ];

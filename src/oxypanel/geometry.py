@@ -1085,6 +1085,10 @@ def _analyze(geometry, settings, rules, material):
                                     open_area=rules.get("open_area"), handling=rules.get("handling"))
                            if parts else (None, []))
     findings.extend(flat_findings)
+    if rules.get("image_reading"):
+        from .image_reading import doubt_message
+        findings.append(finding("IMAGE_READING", "warning", doubt_message(rules["image_reading"]),
+                                **rules["image_reading"]))
     # Une seule densité, donc un seul chiffre de masse, pour le rapport et les indicateurs.
     density_kg_m3 = flat["density_kg_m3"] if flat else settings.density_kg_m3
     area = geometry.area
