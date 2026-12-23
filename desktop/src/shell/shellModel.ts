@@ -13,6 +13,8 @@ export type ShellModelInput = {
   native: boolean;
   busy: boolean;
   calculating?: boolean;
+  /** The running task only copies the entry in progress. */
+  saving?: boolean;
   unsaved: boolean;
   error: string;
   unconfirmedProject: boolean;
@@ -32,6 +34,7 @@ export function shellModel({
   native,
   busy,
   calculating = false,
+  saving = false,
   unsaved,
   error,
   unconfirmedProject,
@@ -63,6 +66,8 @@ export function shellModel({
   };
   const footerStatus = journeyStatus({
     ...journeyContext,
+    // The recovery copy follows every pause in the typing: the entry still waits, nothing else happens.
+    busy: busy && !saving,
     refusal: unchangedRefusal(error),
     step: journeyStep,
     mode,

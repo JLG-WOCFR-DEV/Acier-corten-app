@@ -1,0 +1,291 @@
+/* The workshop: settings on the left, the plate in the centre, findings on the right.
+   Three panes from 1050 px, one beside the plate from 700 px, one over it below (workspacePanes.ts).
+   Widths count at the display scale: the classes come from the layout hook, not from media queries. */
+.app.is-workshop {
+  height: 100dvh;
+  min-height: 0;
+  /* When the header takes most of a small window, the page scrolls and the workshop can fill the view. */
+  overflow: auto;
+}
+.app.is-workshop .workspace {
+  display: grid;
+  flex: 1 0 auto;
+  height: 0;
+  min-height: min(20rem, 100dvh);
+  overflow: hidden;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.workspace-head {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+/* The project name says enough where one pane fills the window. */
+.panes-cover .brand {
+  display: none;
+}
+/* Groups the events of a pane without a box of its own. */
+.workspace-pane {
+  display: contents;
+}
+
+.panes-wide .workspace[data-panes='parameters inspection'] {
+  grid-template-columns: var(--parameters-width) 8px minmax(0, 1fr) 8px var(--inspection-width);
+}
+.panes-wide .workspace[data-panes='parameters'] {
+  grid-template-columns: var(--parameters-width) 8px minmax(0, 1fr);
+}
+.panes-wide .workspace[data-panes='inspection'] {
+  grid-template-columns: minmax(0, 1fr) 8px var(--inspection-width);
+}
+.panes-docked .workspace {
+  --pane-width: clamp(17rem, 36%, 24rem);
+}
+.panes-docked .workspace[data-panes='parameters'] {
+  grid-template-columns: var(--pane-width) minmax(0, 1fr);
+}
+.panes-docked .workspace[data-panes='inspection'] {
+  grid-template-columns: minmax(0, 1fr) var(--pane-width);
+}
+.workspace:not([data-panes~='parameters']) .parameters,
+.workspace:not([data-panes~='inspection']) .inspection,
+.panes-cover .workspace:not([data-panes='none']) > .canvas-area {
+  display: none;
+}
+.app.is-workshop :is(.parameters, .inspection) {
+  grid-column: auto;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  overflow: auto;
+  padding: 14px 16px;
+  border: 0;
+  overscroll-behavior: contain;
+}
+.app.is-workshop .parameters {
+  border-right: 1px solid var(--border);
+}
+.app.is-workshop .inspection {
+  border-left: 1px solid var(--border);
+}
+.app.is-workshop :is(.parameters, .inspection, .proposal-bar):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+/* Enregistrer and Abandonner stay in sight while a value waits for them. */
+.is-workshop .action-pair.is-pending {
+  position: sticky;
+  bottom: -14px;
+  z-index: 2;
+  margin-inline: -16px;
+  padding: 8px 16px;
+  background: var(--surface-raised);
+  border-top: 1px solid var(--border);
+}
+
+.workspace-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 12px;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--border);
+}
+.workspace-bar :is(.panel-tabs, .view-switch) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+.workspace-bar .view-switch {
+  margin-inline-start: auto;
+}
+.app .workspace-bar button {
+  min-height: var(--control-height-sm);
+  padding: 2px 10px;
+  font-size: var(--control-font-sm);
+}
+.app .workspace-bar .badge {
+  padding: 3px 8px;
+}
+.workspace-bar .pane-toggle[aria-expanded='true'] {
+  background: var(--accent);
+  border-color: var(--text-secondary);
+}
+.app .workspace-bar .pane-toggle small {
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+}
+
+.proposal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 6px 12px;
+  background: var(--warning-bg);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--font-small);
+  line-height: 1.4;
+}
+.proposal-bar p {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+.proposal-bar strong {
+  margin-inline-end: 0.6em;
+}
+.app .proposal-bar button {
+  min-height: var(--control-height-sm);
+  padding: 2px 12px;
+  font-size: var(--control-font-sm);
+}
+
+/* The bar already asks to decide: the reason stays for the header button that points to it. */
+.app:has(.proposal-bar) .shell-reason-bar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* A refusal above the workshop: its commands beside it, so that the plate stays in sight. */
+.app.is-workshop > .issue-notice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(45%);
+  gap: 2px 16px;
+  align-items: start;
+  padding: 6px 12px;
+}
+.app.is-workshop > .issue-notice > * {
+  grid-column: 1;
+  margin: 0;
+}
+.app.is-workshop > .issue-notice > details {
+  padding: 0;
+  border: 0;
+}
+.app.is-workshop > .issue-notice > .issue-actions {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+  justify-content: end;
+}
+.is-workshop .status-details {
+  border: 0;
+  padding: 0;
+}
+
+/* The whole plate fits in the space left by its tools: the figures and the options come below. */
+.app.is-workshop .canvas-area {
+  grid-column: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px 16px 12px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  container-type: size;
+  --plan-height: max(14rem, calc(100cqh - 12rem));
+  --paired-view-height: max(20rem, calc(100cqh - 5rem));
+}
+.is-workshop .canvas-area > * {
+  flex-shrink: 0;
+}
+.drawing-and-overview.is-plan {
+  grid-template: 'tools' auto 'plate' var(--plan-height, 32rem) 'hint' auto 'overview' auto / minmax(0, 1fr);
+  gap: 0 1rem;
+  align-items: stretch;
+  flex: none;
+}
+.drawing-and-overview.is-plan.has-overview {
+  grid-template:
+    'tools tools' auto
+    'plate overview' var(--plan-height, 32rem)
+    'hint hint' auto / minmax(0, 1fr) minmax(0, 1fr);
+}
+.is-plan > .drawing-column {
+  display: contents;
+}
+.is-plan .drawing-tools {
+  grid-area: tools;
+  padding: 4px 0;
+}
+.is-plan .drawing-instructions {
+  grid-area: hint;
+  padding: 2px 0;
+}
+.is-plan > :is(.plates-overview, .plates-overview-show) {
+  grid-area: overview;
+}
+.is-plan > .plates-overview {
+  min-height: 0;
+  padding-top: 6px;
+}
+.is-plan .plates-preview {
+  min-height: 0;
+}
+.is-plan .plates-preview-canvas {
+  height: auto;
+}
+.is-plan .drawing {
+  grid-area: plate;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  container-type: size;
+}
+/* Room for the two dimensions and the axis note around the plate. */
+.is-plan .plate-frame {
+  width: min(100cqw - 5rem, (100cqh - 4rem) * var(--plate-aspect));
+  height: auto;
+  aspect-ratio: var(--plate-aspect);
+}
+.is-plan .plate {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+@container (max-width: 50rem) {
+  .drawing-and-overview.is-plan.has-overview {
+    grid-template: 'tools' auto 'plate' var(--plan-height, 32rem) 'hint' auto 'overview' 24rem / minmax(0, 1fr);
+  }
+}
+/* In a short window the plate takes the whole view under its tools. */
+@container (max-height: 30rem) {
+  .drawing-and-overview.is-plan {
+    --plan-height: max(14rem, calc(100cqh - 3.4rem));
+  }
+  .is-plan .plate-frame {
+    width: min(100cqw - 5rem, (100cqh - 3rem) * var(--plate-aspect));
+  }
+  .is-plan .axis small {
+    display: none;
+  }
+}
+.app .is-plan ~ .metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 1.4rem;
+  margin: 0;
+  padding: 6px 12px;
+}
+.is-plan ~ .metrics > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  border: 0;
+  text-align: start;
+}
+.is-plan ~ .metrics strong {
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.app .is-plan ~ .metrics span {
+  margin: 0;
+}

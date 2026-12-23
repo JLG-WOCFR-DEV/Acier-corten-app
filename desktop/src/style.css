@@ -330,22 +330,12 @@ h2 {
   background: radial-gradient(color-mix(in srgb, var(--foreground) 12%, transparent) 0.6px, transparent 0.6px);
   background-size: 14px 14px;
 }
-.canvas-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
 .eyebrow {
   font-size: 0.615385rem;
   letter-spacing: 1.5px;
   color: var(--text-secondary);
   display: block;
   margin-bottom: 10px;
-}
-.canvas-toolbar h2 {
-  font-size: 1.461538rem;
-  font-weight: 500;
 }
 .badge {
   display: inline-block;
@@ -447,6 +437,7 @@ h2 {
   min-width: 150px;
 }
 .dimension {
+  white-space: nowrap;
   position: absolute;
   font-size: 0.692308rem;
   letter-spacing: 0.6px;
@@ -570,8 +561,7 @@ h2 {
   border-color: var(--border);
   background: var(--accent);
 }
-.verdict-pills,
-.pane-toggles {
+.verdict-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -579,8 +569,7 @@ h2 {
 .verdict-pills {
   margin: 8px 0;
 }
-.verdict-pills button,
-.pane-toggles button {
+.verdict-pills button {
   min-height: var(--control-height-sm);
   padding: 2px 8px;
   font-size: var(--control-font-sm);
@@ -588,8 +577,7 @@ h2 {
 .verdict-pills button {
   border-radius: 1em;
 }
-.verdict-pills button[aria-pressed='true'],
-.pane-toggles button[aria-expanded='true'] {
+.verdict-pills button[aria-pressed='true'] {
   background: var(--accent);
   border-color: var(--text-secondary);
 }
@@ -601,10 +589,6 @@ h2 {
 }
 .verdict-detail {
   margin: 10px 0;
-}
-.workspace[data-hide-parameters] > .parameters,
-.workspace[data-hide-inspection] > .inspection {
-  display: none;
 }
 .quiet-state {
   padding: 35px 10px;

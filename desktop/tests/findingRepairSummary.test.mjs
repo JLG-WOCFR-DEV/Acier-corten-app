@@ -76,7 +76,6 @@ test('a one-click repair shows its own summary in place of the correction tool f
           setShowDifferences() {},
           showProposal: true,
           setShowProposal() {},
-          proposalCurrent: true,
           perform: async () => undefined,
           importBlocked: false,
         }),
@@ -87,8 +86,6 @@ test('a one-click repair shows its own summary in place of the correction tool f
     const html = render(repair);
     assert.match(html, /Correction du constat · /);
     assert.match(html, /Élargissement du col · constat levé/);
-    assert.match(html, /Appliquer et réanalyser/);
-    assert.match(html, /Abandonner la proposition/);
     for (const unrelated of [/Ajouter un pont/, /Largeur du pont/, /Arrivée X/, /Prévisualiser la proposition/])
       assert.doesNotMatch(html, unrelated);
   } finally {

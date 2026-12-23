@@ -2,8 +2,8 @@ import type { Motif } from '../motifCatalog';
 import type { MotifOptions } from '../motifProperties';
 import type { ProjectWeightPanel } from '../selfWeight';
 import { weightSettingsError } from '../weightSettings';
-import { type ReactNode, useEffect, useRef } from 'react';
-import { cuttingReviewSelection } from '../cuttingReviewSelection';
+import { Activity, type ReactNode, useEffect, useRef } from 'react';
+import { cuttingReviewSelection, findingContext } from '../cuttingReviewSelection';
 import { UNSAVED_MESSAGE } from '../sessionState';
 import { GeometryParameters } from '../views/GeometryView';
 import { MechanicsParameters } from '../views/MechanicsView';
@@ -11,6 +11,8 @@ import CycleResults, { eligibleCycle, supportedCycle } from '../views/CycleResul
 import { compressiveWeight, eligibleStabilityRun, StabilityResults } from '../views/StabilityResults';
 import { ResultsParameters } from '../views/ResultsView';
 import type { Workbench } from './workbench';
+import { paneContext } from '../workspacePanes';
+import { useKeptScroll } from '../workspaceMemory';
 
 /** Left pane: the composition, mechanical case or calculated revision, with Enregistrer and Abandonner. */
 export function ParametersPanel({
@@ -19,15 +21,19 @@ export function ParametersPanel({
   issue,
   issueKey = '',
   calculating = false,
+  onLocated,
 }: {
   onWeightPreview?: (motif: Motif, options: MotifOptions, projectPanel: ProjectWeightPanel) => void;
   calculating?: boolean;
   workbench: Workbench;
   issue: ReactNode;
+  /** A finding was brought to the drawing: a pane laid over it gives way. */
+  onLocated: () => void;
   /** The error text behind `issue`: a new one scrolls into view, a re-render does not. */
   issueKey?: string;
 }) {
   const issueRef = useRef<HTMLDivElement>(null);
+  const pane = useRef<HTMLElement>(null);
   // The refused action may sit far down the column: bring its reason into view.
   useEffect(() => {
     issueRef.current?.scrollIntoView?.({ block: 'nearest' });
@@ -37,6 +43,7 @@ export function ParametersPanel({
     config,
     native,
     busy,
+    saving,
     unsaved,
     unconfirmedProject,
     perform,
@@ -73,11 +80,19 @@ export function ParametersPanel({
     correctionsOpen,
     setCorrectionsOpen,
     setFinding,
-    setFindingSelection,
+    selectFinding,
+    memory,
+    openedPanes,
     edit,
     mechanical,
     nested,
   } = workbench;
+  useKeptScroll(
+    pane,
+    JSON.stringify(['parameters', data.path, paneContext(mode, journeyStep)]),
+    memory.scrolls,
+    openedPanes.parameters,
+  );
   const { settings, mechanics, sceneRun, panelRuns, summary, latest, results, chosen, usable, exportState } = model;
   const cycleRun = mode === 'results' ? sceneRun : panelRuns.find(eligibleCycle);
   const stabilityRun = mode === 'results' ? sceneRun : panelRuns.find(eligibleStabilityRun);
@@ -100,7 +115,15 @@ export function ParametersPanel({
       support: 'clamped_bottom',
     });
   return (
-    <aside id="workbench-parameters" className="parameters" data-form="f06" inert={busy || undefined}>
+    <aside
+      id="workbench-parameters"
+      className="parameters"
+      data-form="f06"
+      aria-label="Réglages"
+      tabIndex={-1}
+      ref={pane}
+      inert={(busy && !saving) || undefined}
+    >
       <div className="section-heading">
         <span>
           {mode === 'mechanics' ? 'LE CAS MÉCANIQUE' : mode === 'results' ? 'RÉVISION CALCULÉE' : 'VOTRE COMPOSITION'}
@@ -117,20 +140,8 @@ export function ParametersPanel({
           {issue}
         </div>
       )}
-      {mode === 'results' ? (
-        <ResultsParameters
-          mode={mode}
-          sceneRun={sceneRun}
-          setRunChoice={setRunChoice}
-          panelRuns={panelRuns}
-          unsaved={unsaved}
-          summary={summary}
-          latest={latest}
-          setMode={setMode}
-          setView={setView}
-          results={results}
-        />
-      ) : mode === 'geometry' ? (
+      {/* A step left aside keeps its unfinished input: its form is hidden, not removed. */}
+      <Activity mode={mode === 'geometry' ? 'visible' : 'hidden'}>
         <GeometryParameters
           stage={journeyStep === 'motif' ? 'motif' : 'cutting'}
           settings={settings}
@@ -165,25 +176,26 @@ export function ParametersPanel({
           setShowDifferences={setShowDifferences}
           showProposal={showProposal}
           setShowProposal={setShowProposal}
-          proposalCurrent={model.proposalCurrent}
           perform={perform}
           onCompare={actions.inspectImport}
           importBlocked={unconfirmedProject}
           onReviewLocate={(index, selectedFinding) => {
-            setFindingSelection(
-              cuttingReviewSelection(
-                { path: data.path, project: { active_revision: data.project.active_revision }, panels: data.panels },
-                index,
-                // Passed whole: a grouped finding is told apart by its extent.
-                selectedFinding,
-              ),
+            const revision = data.project.active_revision;
+            // Passed whole: a grouped finding is told apart by its extent.
+            const selection = cuttingReviewSelection(
+              { path: data.path, project: { active_revision: revision }, panels: data.panels },
+              index,
+              selectedFinding,
             );
+            selectFinding(findingContext(data.path, revision, index), selection?.value ?? null);
             setPanel(index);
             setView('2d');
+            onLocated();
           }}
           onFrame={model.framingAvailable ? actions.frameImport : undefined}
         />
-      ) : (
+      </Activity>
+      <Activity mode={mode === 'mechanics' ? 'visible' : 'hidden'}>
         <MechanicsParameters
           mechanics={mechanics}
           onWeightPreview={
@@ -203,6 +215,20 @@ export function ParametersPanel({
           usable={usable}
           capabilities={capabilities}
           calculate={actions.calculate}
+        />
+      </Activity>
+      {mode === 'results' && (
+        <ResultsParameters
+          mode={mode}
+          sceneRun={sceneRun}
+          setRunChoice={setRunChoice}
+          panelRuns={panelRuns}
+          unsaved={unsaved}
+          summary={summary}
+          latest={latest}
+          setMode={setMode}
+          setView={setView}
+          results={results}
         />
       )}
       {native &&
@@ -248,7 +274,7 @@ export function ParametersPanel({
           />
         )}
       {mode !== 'results' && (
-        <div className="form-pair action-pair">
+        <div className={'form-pair action-pair' + (unsaved ? ' is-pending' : '')}>
           <button disabled={!native || busy || !unsaved} onClick={actions.save}>
             Enregistrer
           </button>

@@ -11,6 +11,9 @@ import {
   type EditingCopy,
 } from './settingsRecoveryModel';
 type Data = Record<string, any>;
+/** Nothing failed: the entry waits for a choice about the copy of an earlier session. */
+const EARLIER_COPY =
+  'Une copie antérieure attend votre choix : cette saisie n’est pas copiée d’ici là. Écartez la copie, ou abandonnez la saisie pour la restaurer.';
 export default function SettingsRecovery({
   data,
   config,
@@ -60,16 +63,17 @@ export default function SettingsRecovery({
     }
   }, [key, base]);
   useEffect(() => {
-    if (!unsaved || !base) return;
+    if (!unsaved || !base) {
+      setIssue((current) => (current === EARLIER_COPY ? '' : current));
+      return;
+    }
     const encoded = JSON.stringify(editingValues(config));
     if (lastValue.current === base + encoded) return;
     try {
       const existing = readEditingCopy(preferencesStorage.getItem(key), data.project);
       // Do not replace a previous session silently; restore/dismiss it first.
       if (existing && existing.id !== session.current.id && editingStatus(existing, data.project, base) !== 'applied') {
-        setIssue(
-          'Une copie antérieure est conservée. Restaurez-la ou écartez-la avant de sauvegarder automatiquement cette nouvelle saisie.',
-        );
+        setIssue(EARLIER_COPY);
         return;
       }
       const next = makeEditingCopy(config, base, session.current.id, ++session.current.sequence);
@@ -166,18 +170,19 @@ export default function SettingsRecovery({
       setIssue('Restauration locale interrompue : ' + errorMessage(e));
     }
   }
+  const waiting = issue === EARLIER_COPY;
   if (!base || (!unsaved && !issue && rows.length === 0)) return null;
   return (
     <section className="settings-recovery" aria-label="Récupération des réglages">
       {unsaved && (
         <p role="status">
-          {(issue ? 'Copie locale à vérifier.' : '') ||
+          {(waiting ? issue : issue ? 'Copie locale à vérifier.' : '') ||
             diskStatus ||
             (native
               ? 'Copie locale conservée ; écriture dans le projet après la saisie.'
               : 'Copie de démonstration conservée dans ce navigateur.')}{' '}
           Les réglages ne sont pas encore appliqués au projet enregistré.
-          {(issue || diskError) && (
+          {((issue && !waiting) || diskError) && (
             <button
               disabled={busy}
               onClick={() => {
@@ -190,7 +195,7 @@ export default function SettingsRecovery({
           )}
         </p>
       )}
-      {issue && <IssueNotice alert issue={operationIssue(issue)} />}
+      {issue && !waiting && <IssueNotice alert issue={operationIssue(issue)} />}
       {rows.map((row) => (
         <div key={row.id}>
           <strong>
@@ -202,20 +207,20 @@ export default function SettingsRecovery({
           </strong>
           <span>{row.saved_utc ? new Date(row.saved_utc).toLocaleString('fr-FR') : 'Copie à examiner'}</span>
           {row.status === 'recoverable' ? (
-            <>
-              <button disabled={busy || unsaved} onClick={() => restore(row)}>
-                Restaurer les réglages
-              </button>
-              <button disabled={busy} onClick={() => void dismiss(row)}>
-                Écarter cette copie
-              </button>
-            </>
+            <button disabled={busy || unsaved} onClick={() => restore(row)}>
+              Restaurer les réglages
+            </button>
           ) : (
             <details>
               <summary>Voir la copie conservée</summary>
               <p>Le projet ou le format a changé. Aucune restauration automatique.</p>
               <pre>{JSON.stringify(row.values ?? row.reason, null, 2)}</pre>
             </details>
+          )}
+          {row.status !== 'unreadable' && (
+            <button disabled={busy} onClick={() => void dismiss(row)}>
+              Écarter cette copie
+            </button>
           )}
         </div>
       ))}

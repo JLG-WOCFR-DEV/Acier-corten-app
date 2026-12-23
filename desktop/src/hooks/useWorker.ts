@@ -7,13 +7,17 @@ export function useWorker<Context>(
   transport?: WorkerTransport,
 ) {
   const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
   const latest = useRef(callbacks);
   latest.current = callbacks;
   const [session] = useState(() =>
     createWorkerSession(transport ?? createNativeWorkerTransport(), {
       capture: () => latest.current.capture(),
       current: (context) => latest.current.current(context),
-      busy: setBusy,
+      busy: (value, background) => {
+        setBusy(value);
+        setSaving(value && background);
+      },
       start: (payload) => latest.current.start(payload),
       result: (value, payload, context) => latest.current.result(value, payload, context),
       error: (error, payload) => latest.current.error(error, payload),
@@ -31,10 +35,12 @@ export function useWorker<Context>(
     if (!native) return;
     session.mount();
     setBusy(false);
+    setSaving(false);
     return () => session.dispose();
   }, [native, session]);
   return {
     busy,
+    saving,
     perform,
     background,
     cancel: session.cancel,

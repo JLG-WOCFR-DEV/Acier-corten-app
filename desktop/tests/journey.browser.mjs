@@ -41,6 +41,9 @@ export async function exerciseJourney() {
   );
   await click('Découpe');
   check('cutting step is selected', button('Découpe').getAttribute('aria-current') === 'step');
+  // The findings are listed under the criterion they belong to.
+  document.querySelector('[data-verdict-criterion=cutting]').click();
+  await until(() => document.querySelectorAll('.finding-list .finding').length === 2);
   check(
     'the two findings are available for review',
     document.body.textContent.includes('Découpes trop proches') && document.body.textContent.includes('Métal fin'),

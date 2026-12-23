@@ -33,23 +33,23 @@ test('a correction is displayed only for matching panel, parameters and geometry
   assert.equal(value.differences, livePreview);
   assert.equal(value.exportState.canExport, false);
 });
-test('a finding selection expires on revision, panel, report replacement or preview', () => {
+test('a finding selection waits on its own panel and expires on revision, report replacement or preview', () => {
   const input = modelInput();
   const finding = { code: 'THIN_METAL' };
   input.data.panels[0].findings = [finding];
-  const findingSelection = {
-    context: JSON.stringify([input.data.path, input.data.project.active_revision, 1]),
-    value: finding,
-  };
-  assert.equal(workbenchModel({ ...input, findingSelection }).finding, finding);
+  const context = JSON.stringify([input.data.path, input.data.project.active_revision, 1]);
+  const findingSelections = { [context]: finding };
+  assert.equal(workbenchModel({ ...input, findingSelections }).finding, finding);
   for (const overrides of [
     { panel: 2 },
-    { findingSelection: { ...findingSelection, value: { ...finding } } },
+    { findingSelections: { [context]: { ...finding } } },
     { livePreview: { preview_svg: '<svg/>', after: { findings: [] } } },
   ])
-    assert.equal(workbenchModel({ ...input, findingSelection, ...overrides }).finding, null);
+    assert.equal(workbenchModel({ ...input, findingSelections, ...overrides }).finding, null);
+  // Back on the panel, the same selection is still there.
+  assert.equal(workbenchModel({ ...input, findingSelections, panel: 1 }).finding, finding);
   input.data.project.active_revision = 'new-revision';
-  assert.equal(workbenchModel({ ...input, findingSelection }).finding, null);
+  assert.equal(workbenchModel({ ...input, findingSelections }).finding, null);
 });
 test('results choose a valid map over a cancelled latest attempt and stay panel specific', () => {
   const data = modelInput().data;

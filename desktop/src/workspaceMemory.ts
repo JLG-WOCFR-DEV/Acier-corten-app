@@ -1,0 +1,55 @@
+import { useLayoutEffect, type RefObject } from 'react';
+import type { DrawingViewport } from './drawingTools';
+
+/** A drawing view kept apart from the size of the plate on screen: the pan is a share of that size. */
+export type KeptDrawing = {
+  zoom: number;
+  shiftX: number;
+  shiftY: number;
+  /** The finding this view already shows: coming back to the drawing must not centre on it again. */
+  located: unknown;
+};
+
+/** What the workshop finds again when the user comes back to a screen. Kept for the session, never written to disk. */
+export type WorkspaceMemory = {
+  drawings: Map<string, KeptDrawing>;
+  scrolls: Map<string, number>;
+  criteria: Map<string, string | null>;
+};
+export const createWorkspaceMemory = (): WorkspaceMemory => ({
+  drawings: new Map(),
+  scrolls: new Map(),
+  criteria: new Map(),
+});
+
+type Size = { width: number; height: number };
+
+export function keepDrawing(viewport: DrawingViewport, plate: Size, located: unknown): KeptDrawing {
+  return { zoom: viewport.zoom, shiftX: viewport.panX / plate.width, shiftY: viewport.panY / plate.height, located };
+}
+export function restoreDrawing(kept: KeptDrawing, plate: Size): DrawingViewport {
+  return { zoom: kept.zoom, panX: kept.shiftX * plate.width, panY: kept.shiftY * plate.height };
+}
+/** The same drawing point stays at the centre when the plate changes size, as when a pane opens beside it. */
+export function resizeDrawing(viewport: DrawingViewport, before: Size, after: Size): DrawingViewport {
+  return restoreDrawing(keepDrawing(viewport, before, null), after);
+}
+
+/** Restores the scroll position of `ref` for `key`, then records it. `shown` false: the element has no box. */
+export function useKeptScroll(
+  ref: RefObject<HTMLElement | null>,
+  key: string,
+  scrolls: Map<string, number> | undefined,
+  shown = true,
+) {
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node || !shown || !scrolls) return;
+    node.scrollTop = scrolls.get(key) ?? 0;
+    const record = () => {
+      if (node.clientHeight) scrolls.set(key, node.scrollTop);
+    };
+    node.addEventListener('scroll', record, { passive: true });
+    return () => node.removeEventListener('scroll', record);
+  }, [ref, key, scrolls, shown]);
+}

@@ -20,7 +20,8 @@ import { occlusionText, heightBandRows } from '../occlusionDisplay';
 import '../flatnessDisplay.css';
 import { lazy } from 'react';
 import type { PlatesConfig, PlatesMotif } from '../platesPreview';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useKeptScroll, type WorkspaceMemory } from '../workspaceMemory';
 import { preferencesStorage } from '../services/preferencesStore';
 const Plate3D = lazy(() => import('../Plate3D'));
 const PrivacySightlinePanel = lazy(() => import('../PrivacySightlinePanel'));
@@ -35,15 +36,12 @@ function readOverview() {
   }
 }
 type WorkbenchPreviewProps = {
-  paneControls?: ReactNode;
+  memory?: WorkspaceMemory;
   mode: string;
-  proposal: Data | null | undefined;
-  showProposal: boolean;
   data: Data;
   unsaved: boolean;
   settings: Data;
   panel: number;
-  setPanel: Setter<number>;
   setFinding: Setter<Data | null>;
   view: string;
   setView: Setter<string>;
@@ -78,15 +76,12 @@ type WorkbenchPreviewProps = {
   platesMotif: PlatesMotif;
 };
 export function WorkbenchPreview({
-  paneControls,
+  memory,
   mode,
-  proposal,
-  showProposal,
   data,
   unsaved,
   settings,
   panel,
-  setPanel,
   setFinding,
   view,
   setView,
@@ -121,6 +116,8 @@ export function WorkbenchPreview({
   platesMotif,
 }: WorkbenchPreviewProps) {
   const [overview, setOverview] = useState(readOverview);
+  const area = useRef<HTMLElement>(null);
+  useKeptScroll(area, JSON.stringify(['drawing', data.path, mode, view, panel]), memory?.scrolls);
   const flatness = flatnessRows(selected?.metrics);
   const occlusion = occlusionText(selected?.metrics);
   const occlusionBands = heightBandRows(selected?.metrics);
@@ -149,6 +146,8 @@ export function WorkbenchPreview({
       onFinding={setFinding}
       selectedFinding={finding}
       actions={drawingActions}
+      drawings={memory?.drawings}
+      place={JSON.stringify([data.path, panel, drawn.panel_width_mm, drawn.panel_height_mm])}
       correctionsActive={correctionsOpen}
       onLeaveCorrection={onLeaveCorrection}
       correctionOverlay={(viewport) =>
@@ -266,66 +265,7 @@ export function WorkbenchPreview({
     </DrawingCanvas>
   );
   return (
-    <section className="canvas-area">
-      <div className="canvas-toolbar">
-        <div>
-          <span className="eyebrow">
-            {mode === 'results'
-              ? 'EXAMEN DES RÉSULTATS'
-              : mode === 'geometry' && differences?.purpose === 'screening_not_verified'
-                ? 'CALCUL EN COURS · PISTE NON VÉRIFIÉE'
-                : mode === 'geometry' && proposal && showProposal
-                  ? 'PROPOSITION NON APPLIQUÉE'
-                  : 'APERÇU DU MÉTAL'}
-          </span>
-          <h2>{data.project.name}</h2>
-        </div>
-        <span className={'badge ' + (data.project.dirty || unsaved ? 'warning' : 'neutral')}>
-          {unsaved ? 'Réglages non enregistrés' : data.project.dirty ? 'Analyse à refaire' : 'Révision conservée'}
-        </span>
-        {paneControls}
-      </div>
-      <div className="scene-tools">
-        <div className="panel-tabs" role="group" aria-label="Panneau affiché">
-          {Array.from({ length: settings.panels }, (_, i) => (
-            <button
-              className={panel === i + 1 ? 'selected' : ''}
-              aria-pressed={panel === i + 1}
-              key={i}
-              onClick={() => {
-                setPanel(i + 1);
-                setFinding(null);
-              }}
-            >
-              Panneau {String(i + 1).padStart(2, '0')}
-            </button>
-          ))}
-        </div>
-        <div className="view-switch" role="group" aria-label="Type de vue">
-          <button
-            aria-pressed={view === '2d'}
-            className={view === '2d' ? 'selected' : ''}
-            onClick={() => setView('2d')}
-          >
-            Dessin 2D
-          </button>
-          <button
-            aria-pressed={view === '3d'}
-            className={view === '3d' ? 'selected' : ''}
-            onClick={() => setView('3d')}
-          >
-            3D · masse & contraintes
-          </button>
-          <button
-            aria-pressed={view === 'sheet'}
-            className={view === 'sheet' ? 'selected' : ''}
-            onClick={() => setView('sheet')}
-          >
-            Planche cotée
-          </button>
-        </div>
-      </div>
-
+    <section className="canvas-area" ref={area} aria-label="Tôle">
       {mode === 'results' && latest && (
         <p
           className={'result-context ' + (summary.current ? '' : 'is-old')}
@@ -430,9 +370,8 @@ export function WorkbenchPreview({
         </div>
       ) : (
         <>
-          <div className={'drawing-and-overview' + (overview && platesConfig ? ' has-overview' : '')}>
-            <div className="drawing-column" aria-label="Plan 2D avec les découpes">
-              <span className="eyebrow">PLAN 2D · DÉCOUPE</span>
+          <div className={'drawing-and-overview is-plan' + (overview && platesConfig ? ' has-overview' : '')}>
+            <div className="drawing-column" role="group" aria-label="Plan 2D avec les découpes">
               {drawing2D}
             </div>
             {platesConfig &&

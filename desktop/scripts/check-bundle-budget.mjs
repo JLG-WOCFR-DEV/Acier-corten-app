@@ -124,7 +124,9 @@ const defaultBudget = 120;
 // lazy 3D sprites) brings the total to 2 142.4 KiB; budget 2 142 → 2 144. Per-chunk limits stay unchanged.
 // 23 December, library in three sections (D1): the filters by use and open area, the saved drawings of the projects and
 // their contract bring the total to 2 149.9 KiB; budget 2 144 → 2 151. LocalProjects becomes lazy, so main stays under 493.
-const totalBudget = 2151;
+// 23 December, one pane at a time (D2): the pane model, the bar above the panes, the proposal bar and the remembered views
+// bring the total to 2 152.8 KiB; budget 2 151 → 2 154. main stays under 493.
+const totalBudget = 2154;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

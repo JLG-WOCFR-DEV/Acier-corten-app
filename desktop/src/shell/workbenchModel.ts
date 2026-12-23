@@ -1,3 +1,4 @@
+import { findingContext } from '../cuttingReviewSelection';
 import { proposalMatches } from '../correctionGesture';
 import { motifCatalog, motifImage } from '../motifLibrary';
 import { parseError } from '../actionableError';
@@ -32,7 +33,8 @@ export type WorkbenchModelInput = {
   proposal: Data | null;
   showProposal: boolean;
   livePreview: Data | null;
-  findingSelection: { context: string; value: Data } | null;
+  /** The selected finding of each project revision and panel. */
+  findingSelections: Readonly<Record<string, Data>>;
 };
 
 /** Values the workbench displays, derived from the project copy and the selections. Display only: no worker operation. */
@@ -57,7 +59,7 @@ export function workbenchModel({
   proposal,
   showProposal,
   livePreview: anyPreview,
-  findingSelection,
+  findingSelections,
 }: WorkbenchModelInput) {
   // A running search keeps sending previews of its own panel while another one is displayed.
   const searching = anyPreview?.purpose === 'screening_not_verified';
@@ -74,13 +76,11 @@ export function workbenchModel({
       : mode === 'geometry' && proposal && showProposal && proposalCurrent
         ? { ...original, ...proposal.after, preview_svg: proposal.preview_svg }
         : original;
-  const findingContext = JSON.stringify([data?.path, data?.project.active_revision, panel]);
+  const context = findingContext(data?.path, data?.project.active_revision, panel);
   // A selection belongs to an actual finding in this project's current report.
   // A new revision, preview or snapshot must not retain an old marker.
-  const finding =
-    findingSelection?.context === findingContext && selected?.findings?.includes(findingSelection.value)
-      ? findingSelection.value
-      : null;
+  const kept = findingSelections[context];
+  const finding = kept && selected?.findings?.includes(kept) ? kept : null;
   const settings = config?.settings,
     mechanics = config?.mechanical;
   const parsedIssue = error ? parseError(error) : null;
@@ -170,7 +170,7 @@ export function workbenchModel({
     proposalCurrent,
     differences,
     selected,
-    findingContext,
+    findingContext: context,
     finding,
     settings,
     mechanics,

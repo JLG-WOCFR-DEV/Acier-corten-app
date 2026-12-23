@@ -31,4 +31,4 @@ Revu dans l’application installée, sans écran, avec cinq projets :
 
 Dernier filtre retrouvé après redémarrage. Vu en clair et en sombre, à 960 × 540 et à 200 %. Non vu : écran réel, macOS, Windows, bibliothèque de plusieurs dizaines de projets.
 
-Le parcours navigateur `journey.browser.mjs` passe la bibliothèque, puis s’arrête à l’étape Découpe (« the two findings are available for review »). Le même arrêt existe sur le commit précédent.
+Le parcours navigateur `journey.browser.mjs` passe la bibliothèque, puis s’arrête à l’étape Découpe (« the two findings are available for review »). Le même arrêt existe sur le commit précédent. Corrigé avec [D2](../atelier-2026-12-23/README.md).

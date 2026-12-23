@@ -10,7 +10,7 @@ function fixture(activity){
   request:payload=>{const pending=deferred();requests.push({payload,...pending});return pending.promise;},
   cancel:async()=>{cancels++;},
   listen:receive=>{const pending=deferred();subscriptions.push({receive,...pending});return pending.promise;},
- },{activity,capture:()=>context,current:c=>c===context,busy:v=>busy.push(v),start:p=>started.push(p),result:v=>{results.push(v);return true;},error:e=>errors.push(e),progress:v=>progress.push(v)});
+ },{activity,capture:()=>context,current:c=>c===context,busy:(v,background)=>busy.push(background?[v,'background']:v),start:p=>started.push(p),result:v=>{results.push(v);return true;},error:e=>errors.push(e),progress:v=>progress.push(v)});
  return {session,requests,subscriptions,busy,results,errors,progress,started,changeContext:()=>context++,counts:()=>({cancels,unsubscribes}),stop:()=>unsubscribes++};
 }
 test('late subscription is removed even if it resolves after unmount',async()=>{
@@ -55,7 +55,9 @@ test('remount ignores the previous request without clearing the new busy state',
 test('background persistence shares the lock and retains its own error handling',async()=>{
  const f=fixture();f.session.mount();const save=f.session.background({operation:'save_settings_draft'});
  assert.equal(await f.session.perform({operation:'analyze'}),undefined);assert.equal(f.started.length,0);
- f.requests[0].reject(Error('disk refused'));await assert.rejects(save,/disk refused/);assert.equal(f.errors.length,0);assert.deepEqual(f.busy,[true,false]);f.session.dispose();
+ f.requests[0].reject(Error('disk refused'));await assert.rejects(save,/disk refused/);assert.equal(f.errors.length,0);
+ // The mark is what keeps the field being typed in alive during its recovery copy.
+ assert.deepEqual(f.busy,[[true,'background'],[false,'background']]);f.session.dispose();
 });
 test('a subscription failure is structured for the caller and never unhandled',async()=>{
  const f=fixture();f.session.mount();f.subscriptions[0].reject(Error('listen failed'));await tick();assert.equal(f.errors.length,1);f.session.dispose();

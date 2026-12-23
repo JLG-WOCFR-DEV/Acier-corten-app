@@ -11,7 +11,8 @@ export type WorkerTransport = {
 export type WorkerCallbacks<Context> = {
   capture: () => Context;
   current: (context: Context) => boolean;
-  busy: (value: boolean) => void;
+  /** `background` marks a write that replaces nothing on screen: the entry in progress goes on. */
+  busy: (value: boolean, background: boolean) => void;
   start: (payload: WorkerData) => void;
   result: (value: WorkerData, payload: WorkerData, context: Context) => boolean;
   error: (error: unknown, payload: WorkerData) => void;
@@ -85,7 +86,7 @@ export function createWorkerSession<Context>(transport: WorkerTransport, callbac
     const task = { id: ++sequence, generation, context: callbacks.capture(), cancelling: false };
     active = task;
     const accepts = () => alive(task.generation) && active === task && callbacks.current(task.context);
-    callbacks.busy(true);
+    callbacks.busy(true, background);
     if (!background) callbacks.start(payload);
     try {
       const value = await transport.request(payload);
@@ -100,7 +101,7 @@ export function createWorkerSession<Context>(transport: WorkerTransport, callbac
     } finally {
       if (alive(task.generation) && active === task) {
         active = null;
-        callbacks.busy(false);
+        callbacks.busy(false, background);
       }
     }
   }

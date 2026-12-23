@@ -34,6 +34,12 @@ test('an unsaved copy makes recording the primary action in every workbench mode
     assert.match(command(value, 'analyze').reason, /Enregistrez/);
   }
 });
+test('the recovery copy of the entry leaves the status on the entry', () => {
+  assert.equal(shell({ unsaved: true, busy: true }).footerStatus.text, 'Action en cours…');
+  const copying = shell({ unsaved: true, busy: true, saving: true });
+  assert.equal(copying.footerStatus.text, 'Saisie à enregistrer');
+  assert.equal(command(copying, 'analyze').enabled, false);
+});
 test('read only, busy and missing solver states keep precise disabled reasons', () => {
   assert.match(command(shell({ native: false }), 'calculate').reason, /lecture seule/);
   assert.match(command(shell({ busy: true }), 'calculate').reason, /en cours/);

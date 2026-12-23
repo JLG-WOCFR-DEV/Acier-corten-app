@@ -3,6 +3,7 @@ import { PANEL_BREAKPOINT, clampPanelWidth, fitPanelWidths, readPanelWidths } fr
 import { displayViewport, type DisplayScale } from '../displayScale';
 import { preferencesStorage } from '../services/preferencesStore';
 import { isShortWindow } from '../shellFrame';
+import { paneLayout, type PaneLayout } from '../workspacePanes';
 
 type Role = 'parameters' | 'inspection';
 const STORAGE_KEY = 'oxypanel.panels';
@@ -29,9 +30,9 @@ export function panelLayoutViewport(width: number, height: number, displayScale:
   const viewport = displayViewport(width, height, displayScale);
   return {
     ...viewport,
-    wideLayout: viewport.width >= PANEL_BREAKPOINT,
     stackedLayout: viewport.width < 900,
     shortWindow: isShortWindow(viewport.height),
+    panes: paneLayout(viewport.width),
   };
 }
 
@@ -48,15 +49,14 @@ export function panelWidthKey(
 
 /**
  * Side panel widths and the layout class of the window, in CSS pixels divided by
- * the display scale. `onTallWindow` runs when the window is tall enough again
- * for the settings to leave their sheet.
+ * the display scale.
  */
-export function usePanelLayout(displayScale: DisplayScale, onTallWindow: () => void) {
+export function usePanelLayout(displayScale: DisplayScale) {
   const [panelWidths, setPanelWidths] = useState(() =>
     loadPanelWidths(typeof window === 'undefined' ? 1400 : window.innerWidth / displayScale),
   );
-  const [wideLayout, setWideLayout] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth / displayScale >= PANEL_BREAKPOINT,
+  const [panes, setPanes] = useState<PaneLayout>(() =>
+    paneLayout(typeof window === 'undefined' ? PANEL_BREAKPOINT : window.innerWidth / displayScale),
   );
   const [stackedLayout, setStackedLayout] = useState(
     () => typeof window !== 'undefined' && window.innerWidth / displayScale < 900,
@@ -65,16 +65,13 @@ export function usePanelLayout(displayScale: DisplayScale, onTallWindow: () => v
     () => typeof window !== 'undefined' && isShortWindow(window.innerHeight / displayScale),
   );
   const resizeCleanup = useRef<(() => void) | null>(null);
-  const tallSink = useRef(onTallWindow);
-  tallSink.current = onTallWindow;
   useEffect(() => () => resizeCleanup.current?.(), []);
   useEffect(() => {
     const onResize = () => {
       const viewport = panelLayoutViewport(window.innerWidth, window.innerHeight, displayScale);
-      setWideLayout(viewport.wideLayout);
+      setPanes(viewport.panes);
       setStackedLayout(viewport.stackedLayout);
       setShortWindow(viewport.shortWindow);
-      if (!viewport.shortWindow) tallSink.current();
       setPanelWidths((current) => fitPanelWidths(current, viewport.width));
     };
     onResize();
@@ -130,5 +127,5 @@ export function usePanelLayout(displayScale: DisplayScale, onTallWindow: () => v
     window.addEventListener('blur', blur);
   }
 
-  return { panelWidths, wideLayout, stackedLayout, shortWindow, resizeWithKey, beginDrag };
+  return { panelWidths, panes, stackedLayout, shortWindow, resizeWithKey, beginDrag };
 }

@@ -149,19 +149,9 @@ export function formIssuePlace(operation: string | undefined): 'parameters' | 'b
   return 'banner';
 }
 
-/**
- * Whether a refusal shows in the parameters column rather than the banner. Behind the Paramètres sheet of a
- * short window, the column is visible only while the sheet is open: the open sheet holds every refusal, since
- * a banner under it goes unseen, and a closed sheet none.
- */
-export function issueInParametersColumn(place: {
-  column: boolean;
-  sheet: boolean;
-  sheetOpen: boolean;
-  operation: string | undefined;
-}): boolean {
-  if (!place.column) return false;
-  return place.sheet ? place.sheetOpen : formIssuePlace(place.operation) === 'parameters';
+/** Whether a refusal shows in the parameters column rather than the banner: only while that column is on screen. */
+export function issueInParametersColumn(place: { shown: boolean; operation: string | undefined }): boolean {
+  return place.shown && formIssuePlace(place.operation) === 'parameters';
 }
 
 export function resourceLimitText(cpus: number, memoryMb: number, timeoutSeconds: number): string {

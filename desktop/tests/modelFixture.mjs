@@ -25,7 +25,7 @@ export function modelInput(overrides = {}) {
     proposal: null,
     showProposal: false,
     livePreview: null,
-    findingSelection: null,
+    findingSelections: {},
     ...overrides,
   };
 }

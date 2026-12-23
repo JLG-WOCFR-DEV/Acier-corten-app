@@ -5,6 +5,8 @@ import type { MachineDiagnostic } from '../machineCapabilitiesModel';
 import type { ProjectActions } from '../hooks/useProjectActions';
 import type { CorrectionPoints, Data, Setter } from '../workbench/types';
 import type { WorkbenchModel } from './workbenchModel';
+import type { Pane } from '../workspacePanes';
+import type { WorkspaceMemory } from '../workspaceMemory';
 
 /** What the parameters, preview and inspection panes share about the open project. */
 export type Workbench = {
@@ -12,6 +14,8 @@ export type Workbench = {
   config: Data;
   native: boolean;
   busy: boolean;
+  /** The running task only copies the entry in progress: the fields stay open to it. */
+  saving: boolean;
   unsaved: boolean;
   unconfirmedProject: boolean;
   perform: (payload: Data) => Promise<Data | undefined>;
@@ -51,7 +55,11 @@ export type Workbench = {
   correctionsOpen: boolean;
   setCorrectionsOpen: Setter<boolean>;
   setFinding: (value: SetStateAction<Data | null>) => void;
-  setFindingSelection: Setter<{ context: string; value: Data } | null>;
+  /** Zoom, scroll and filters found again when a screen of the workshop comes back. */
+  memory: WorkspaceMemory;
+  openedPanes: Record<Pane, boolean>;
+  /** The selection of any panel, `context` from `findingContext`. */
+  selectFinding: (context: string, value: Data | null) => void;
   setError: Setter<string>;
   historyOpen: boolean;
   setHistoryOpen: Setter<boolean>;

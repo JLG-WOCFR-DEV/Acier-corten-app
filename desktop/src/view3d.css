@@ -362,9 +362,6 @@
     flex-basis: 100%;
     order: 3;
   }
-  .canvas-toolbar {
-    flex-wrap: wrap;
-  }
   .view3d-options {
     padding: 10px;
   }

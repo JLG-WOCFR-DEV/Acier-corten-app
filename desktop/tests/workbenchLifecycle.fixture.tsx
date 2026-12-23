@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useProject } from '../src/hooks/useProject';
+import { useFocusKept } from '../src/hooks/useFocusKept';
 import { useWorker } from '../src/hooks/useWorker';
 import type { WorkerTransport } from '../src/workerSession';
 import '../src/theme/atelier.css';
@@ -34,6 +35,7 @@ function Harness() {
     },
     transport,
   );
+  useFocusKept(worker.busy);
   useEffect(() => {
     project.adopt(snapshot('A'));
   }, []);
@@ -60,6 +62,9 @@ function Harness() {
       <button onClick={() => void worker.perform({ operation: 'open_project', path: 'A' })}>Charger A</button>
       <button onClick={() => project.adopt(snapshot('B'))}>Sélectionner B localement</button>
       <button onClick={() => void worker.cancel()}>Demander l’annulation</button>
+      <button disabled={worker.busy} onClick={() => void worker.perform({ operation: 'repair_finding', path: 'A' })}>
+        Corriger
+      </button>
       <output id="progress-count">{progress}</output>
       <p role="alert">{error}</p>
     </section>

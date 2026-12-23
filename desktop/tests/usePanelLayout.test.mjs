@@ -39,16 +39,19 @@ test('width persistence writes only the panel preference and tolerates denied st
     }),
   );
 });
-test('window classes use scaled CSS pixels and short windows request a settings sheet', () => {
+test('window classes use scaled CSS pixels and choose how many panes are open', () => {
   assert.deepEqual(panelLayoutViewport(1400, 799, 1), {
     width: 1400,
     height: 799,
-    wideLayout: true,
     stackedLayout: false,
     shortWindow: true,
+    panes: 'wide',
   });
   assert.equal(panelLayoutViewport(1400, 800, 1).shortWindow, false);
-  assert.equal(panelLayoutViewport(1049, 1000, 1).wideLayout, false);
+  assert.equal(panelLayoutViewport(1049, 1000, 1).panes, 'docked');
+  assert.equal(panelLayoutViewport(1050, 540, 1).panes, 'wide');
+  assert.equal(panelLayoutViewport(1400, 1000, 1.5).panes, 'docked');
+  assert.equal(panelLayoutViewport(1400, 1000, 2.01).panes, 'cover');
   assert.equal(panelLayoutViewport(899, 1000, 1).stackedLayout, true);
   const scaled = panelLayoutViewport(1600, 1200, 1.5);
   assert.equal(scaled.shortWindow, false);

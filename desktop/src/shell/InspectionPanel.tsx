@@ -1,9 +1,12 @@
 import { GeometryInspection } from '../views/GeometryView';
 import { ResultsInspection } from '../views/ResultsView';
 import type { Workbench } from './workbench';
+import { useRef } from 'react';
+import { useKeptScroll } from '../workspaceMemory';
 
 /** Right pane: findings of the displayed panel, or the calculated results and their history. */
-export function InspectionPanel({ workbench }: { workbench: Workbench }) {
+export function InspectionPanel({ workbench, onLocated }: { workbench: Workbench; onLocated: () => void }) {
+  const pane = useRef<HTMLElement>(null);
   const {
     data,
     native,
@@ -22,9 +25,19 @@ export function InspectionPanel({ workbench }: { workbench: Workbench }) {
     setError,
     historyOpen,
     setHistoryOpen,
+    memory,
+    openedPanes,
   } = workbench;
+  const place = JSON.stringify([mode, data.path, panel]);
+  useKeptScroll(pane, 'inspection' + place, memory.scrolls, openedPanes.inspection);
   return (
-    <aside id="workbench-inspection" className="inspection">
+    <aside
+      id="workbench-inspection"
+      className="inspection"
+      aria-label={mode === 'results' ? 'Résultats' : 'Constats'}
+      tabIndex={-1}
+      ref={pane}
+    >
       {mode === 'results' ? (
         <ResultsInspection
           panel={panel}
@@ -57,7 +70,12 @@ export function InspectionPanel({ workbench }: { workbench: Workbench }) {
           mode={mode}
           finding={model.finding}
           setFinding={setFinding}
-          setView={setView}
+          setView={(next) => {
+            setView(next);
+            onLocated();
+          }}
+          criteria={memory.criteria}
+          place={place}
           prepareBridge={actions.prepareBridge}
           prepareThicken={actions.prepareThicken}
           prepareRepair={actions.prepareRepair}

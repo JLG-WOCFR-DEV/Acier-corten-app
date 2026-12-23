@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { ActionIcon } from '../ActionIcon';
 import { JOURNEY_STEPS, type JourneyStep } from '../journeyContract';
 import type { ToolEntry } from '../shellFrame';
@@ -11,7 +10,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 
 type StepBarProps = {
   hasProject: boolean;
@@ -26,11 +24,6 @@ type StepBarProps = {
   onProjects: () => void;
   onCompare?: () => void;
   onLibrary: () => Promise<void>;
-  /** Short windows move the parameters into a sheet opened from the bar. */
-  settingsSheet: boolean;
-  settingsOpen: boolean;
-  onSettingsOpenChange: (open: boolean) => void;
-  parameters: ReactNode;
   tools: ToolEntry[];
   projectsFolder: string;
   onChooseProjectsFolder: () => Promise<void>;
@@ -51,10 +44,6 @@ export function StepBar({
   onProjects,
   onCompare,
   onLibrary,
-  settingsSheet,
-  settingsOpen,
-  onSettingsOpenChange,
-  parameters,
   tools,
   projectsFolder,
   onChooseProjectsFolder,
@@ -118,19 +107,6 @@ export function StepBar({
             </DropdownMenuContent>
           </DropdownMenu>
         </>
-      )}
-      {settingsSheet && (
-        <Sheet open={settingsOpen} onOpenChange={onSettingsOpenChange}>
-          <SheetTrigger>Paramètres</SheetTrigger>
-          {/* Kept mounted: a closed sheet keeps the panels' unsaved input, as its description says. */}
-          <SheetContent side="left" keepMounted className="sm:max-w-md">
-            <SheetHeader>
-              <SheetTitle>Paramètres</SheetTitle>
-              <SheetDescription>Réglages du contexte affiché. Fermer ce volet conserve la saisie.</SheetDescription>
-            </SheetHeader>
-            <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pb-6">{parameters}</div>
-          </SheetContent>
-        </Sheet>
       )}
       <DropdownMenu>
         <DropdownMenuTrigger>

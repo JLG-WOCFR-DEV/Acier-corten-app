@@ -610,7 +610,8 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     setFinding(findingItem);
     setProposal(response);
     setShowProposal(true);
-    setCorrectionsOpen(true);
+    // The repair is decided in the proposal bar: no correction tool describes it.
+    setCorrectionsOpen(false);
     setView('2d');
     goStep('cutting');
     setMessages([

@@ -202,7 +202,6 @@ function Fixture() {
             setShowDifferences={setShowDifferences}
             showProposal={showProposal}
             setShowProposal={setShowProposal}
-            proposalCurrent={false}
             perform={worker.perform}
             onCompare={inspect}
             onFrame={frame}

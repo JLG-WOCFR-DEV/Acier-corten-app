@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode, type PointerEvent, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type PointerEvent,
+  type KeyboardEvent,
+} from 'react';
 import {
   INITIAL_VIEWPORT,
   centreOn,
@@ -15,6 +23,7 @@ import { nudge } from './correctionGesture';
 import { number } from './workbench/display';
 import FindingMarkers from './FindingMarkers';
 import DrawingToolbar, { type DrawingActions } from './DrawingToolbar';
+import { keepDrawing, resizeDrawing, restoreDrawing, type KeptDrawing } from './workspaceMemory';
 import './drawingTools.css';
 
 type Finding = { position_mm?: number[] | null; [key: string]: unknown };
@@ -31,6 +40,8 @@ export default function DrawingCanvas({
   correctionsActive,
   onLeaveCorrection,
   actions,
+  drawings,
+  place = '',
 }: {
   width: number;
   height: number;
@@ -43,6 +54,9 @@ export default function DrawingCanvas({
   correctionsActive: boolean;
   onLeaveCorrection: () => void;
   actions?: DrawingActions;
+  /** Where this drawing finds its zoom and centre again, under `place`. */
+  drawings?: Map<string, KeptDrawing>;
+  place?: string;
 }) {
   const plate = useRef<HTMLDivElement>(null);
   const interaction = useRef<HTMLDivElement>(null);
@@ -56,7 +70,25 @@ export default function DrawingCanvas({
   const measuring = useRef<number | null>(null);
   const [note, setNote] = useState('');
   // A finding picked on the drawing is already in view; one picked from the list ("Localiser") is brought to it.
-  const pickedHere = useRef<Finding | null>(null);
+  const [kept] = useState(() => drawings?.get(place));
+  const pickedHere = useRef(kept?.located ?? null);
+  const plateSize = useRef<{ width: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    const node = plate.current!;
+    const measure = () => {
+      const { width, height } = node.getBoundingClientRect();
+      const before = plateSize.current;
+      if (!width || !height || (before?.width === width && before.height === height)) return;
+      const size = { width, height };
+      plateSize.current = size;
+      if (before) setViewport((current) => resizeDrawing(current, before, size));
+      else if (kept) setViewport(restoreDrawing(kept, size));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [kept]);
   useEffect(() => {
     const position = selectedFinding?.position_mm;
     if (!selectedFinding || selectedFinding === pickedHere.current || !plate.current) return;
@@ -73,7 +105,11 @@ export default function DrawingCanvas({
         Math.max(current.zoom, LOCATE_ZOOM),
       ),
     );
+    pickedHere.current = selectedFinding;
   }, [selectedFinding, width, height]);
+  useEffect(() => {
+    if (plateSize.current) drawings?.set(place, keepDrawing(viewport, plateSize.current, pickedHere.current));
+  }, [drawings, place, viewport, selectedFinding]);
   function pick(finding: Finding | null) {
     pickedHere.current = finding;
     onFinding(finding);
