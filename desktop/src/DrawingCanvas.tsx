@@ -280,6 +280,7 @@ export default function DrawingCanvas({
                 findings={findings}
                 width={width}
                 height={height}
+                zoom={viewport.zoom}
                 onSelect={pick}
                 selected={selectedFinding}
               />

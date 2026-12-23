@@ -30,10 +30,13 @@ Installation par `scripts/install-pilot.sh` dans un préfixe séparé, lancée p
 
 - **Sur une petite photo, le chiffre de rigidité dépend du placement des coins.** Pour `5118f` (3,7 mm par pixel), 0,1 % de décalage, soit un pas de flèche, fait passer la contrainte de 79 % à 66–71 % de la limite élastique. Le constat ne change pas ici ; près de 100 %, il le pourrait. [Mesuré et signalé depuis](../coins-et-rigidite-2026-12-23/README.md).
 - La première lecture proposée peut changer pour la même raison : `16a0f` reçoit ici « Luminosité », meilleure que la proposition du pilote.
-- Une valeur hors limites (plus de 100 mm² d’îlots) est signalée sous le champ, mais « Contrôler tous les panneaux » reste actif et ajoute un message « Format refusé » sans rapport. Non corrigé.
-- Avec des centaines d’observations, les repères cachent le dessin. Non corrigé.
+- Une valeur hors limites (plus de 100 mm² d’îlots) est signalée sous le champ, mais « Contrôler tous les panneaux » restait actif et ajoutait un message « Format refusé » sans rapport. **Corrigé** : le bouton est inactif tant que la valeur est refusée, et le message dit « Réglages à compléter · Corrigez les champs signalés ».
+- Avec des centaines d’observations, les repères cachaient le dessin. **Corrigé** en 2D, en 3D et dans « Comparer le motif » : seuls les repères qui ont la place portent leur numéro, les erreurs d’abord ; les autres sont de petits points, qui s’ouvrent au clic. Zoomer fait apparaître d’autres numéros. `5118f` : 21 numéros et 76 points, 32 numéros à 244 %. `6682f` : 42 numéros et 397 points.
+- Après l’ouverture de « Comparer le motif », les repères du dessin principal changeaient de couleur et, d’après leur style, prenaient les clics des outils Mesurer et Déplacer. **Corrigé** : leur style ne dépend plus de cette fenêtre, et Mesurer part bien d’un repère.
 - Un trait gris vertical, sans doute une barre de défilement mal placée, traverse parfois la fenêtre de placement quand la fenêtre change de taille pendant l’import. Cause non établie, non corrigé.
 
 ## Niveau de vérification
+
+Les trois corrections ci-dessus ont été revues dans l’application installée le 23 décembre, sans écran, avec `5118f` et `6682f`, en clair ; le dessin 2D aussi en sombre.
 
 Revu dans l’application installée. Les 738 essais de l’interface réussissent. Non vu : écran réel avec la carte graphique, macOS, Windows.

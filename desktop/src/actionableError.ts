@@ -476,14 +476,12 @@ export function isMissingProjectsFolderError(error: unknown): boolean {
 export function operationIssue(value: unknown): Issue {
   const { message, code, operation } = parseError(value);
   const wrap = (issue: Guidance): Issue => ({ ...issue, detail: message, code, operation });
-  if (code === 'schema' && (operation === 'configure' || operation === 'preview_import'))
+  const comparing = operation === 'preview_import' || operation === 'prepare_import_candidate';
+  if (code === 'schema' && (operation === 'configure' || comparing))
     return wrap({
       title: 'Réglages à compléter',
       consequence: 'Votre saisie reste affichée.',
-      next:
-        operation === 'preview_import'
-          ? 'Corrigez les champs signalés.'
-          : 'Corrigez les champs signalés, puis appliquez les réglages.',
+      next: comparing ? 'Corrigez les champs signalés.' : 'Corrigez les champs signalés, puis appliquez les réglages.',
     });
   if (code === 'finding_repair')
     // The reason is the answer (which candidates were tried, why none fits). Only the worker's own French

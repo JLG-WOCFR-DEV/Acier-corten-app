@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { numberedPlaces } from '../findingPlaces';
 
-type Finding = { position_mm?: unknown; [key: string]: unknown };
+type Finding = { position_mm?: unknown; severity?: unknown; [key: string]: unknown };
 type Plate = {
   width_mm: number;
   height_mm: number;
@@ -52,8 +53,8 @@ export function findingSprites(plate: Plate, findings: readonly Finding[], scale
   return sprites;
 }
 
-// Same colours as the 2D markers (importPreview.css): white disc with a rust ring, amber when selected.
-function label(number: number, selected: boolean): THREE.CanvasTexture {
+// Same colours as the 2D markers (findingMarkers.css): white disc with a rust ring, amber when selected.
+function label(number: number | null, selected: boolean): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 64;
   const ctx = canvas.getContext('2d')!;
@@ -61,14 +62,17 @@ function label(number: number, selected: boolean): THREE.CanvasTexture {
   ctx.arc(32, 32, 27, 0, Math.PI * 2);
   ctx.fillStyle = selected ? '#ffe5b7' : '#ffffff';
   ctx.fill();
-  ctx.lineWidth = selected ? 6 : 4;
+  // The image of a plain dot is drawn very small: its ring must be thick to remain visible.
+  ctx.lineWidth = number === null ? 10 : selected ? 6 : 4;
   ctx.strokeStyle = selected ? '#171717' : '#ad3c12';
   ctx.stroke();
-  ctx.fillStyle = '#171717';
-  ctx.font = `700 ${number > 99 ? 20 : 28}px system-ui, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(String(number), 32, 34);
+  if (number !== null) {
+    ctx.fillStyle = '#171717';
+    ctx.font = `700 ${number > 99 ? 20 : 28}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(number), 32, 34);
+  }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
@@ -84,10 +88,21 @@ export function createFindingSprites(
 ): THREE.Group {
   const group = new THREE.Group();
   group.userData.role = 'findings';
-  for (const sprite of findingSprites(plate, findings, scale)) {
+  const sprites = findingSprites(plate, findings, scale);
+  const numbered = numberedPlaces(
+    sprites.map(({ position }) => [position[0], position[1]]),
+    // A disc's share of the view, on a plate that fills about four fifths of it.
+    Math.max(plate.width_mm, plate.height_mm) / 30,
+    sprites.map(({ finding }) => finding),
+    sprites.findIndex(({ finding }) => finding === selected),
+  );
+  // Dots all look the same: one image for hundreds of them.
+  let dot: THREE.CanvasTexture | undefined;
+  for (const [i, sprite] of sprites.entries()) {
     const chosen = sprite.finding === selected;
+    const plain = !numbered.has(i);
     const material = new THREE.SpriteMaterial({
-      map: label(sprite.number, chosen),
+      map: plain ? (dot ??= label(null, false)) : label(sprite.number, chosen),
       depthTest: false,
       toneMapped: false,
       sizeAttenuation: false,
@@ -95,8 +110,8 @@ export function createFindingSprites(
     const disc = new THREE.Sprite(material);
     disc.position.set(...sprite.position);
     // Share of the view's height, like the 2D markers that keep their size when zooming.
-    disc.scale.setScalar(chosen ? 0.07 : 0.055);
-    disc.renderOrder = 6;
+    disc.scale.setScalar(chosen ? 0.07 : plain ? 0.011 : 0.055);
+    disc.renderOrder = plain ? 5 : 6;
     disc.userData.finding = sprite.finding;
     group.add(disc);
   }

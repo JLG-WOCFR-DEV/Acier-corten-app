@@ -120,7 +120,9 @@ const defaultBudget = 120;
 // main stays under 493.
 // 23 December, photographs taken at an angle: the lazy StraightenDialog (7.8 KiB) and the straightening contracts bring
 // the total to 2 140.0 KiB; budget 2 130 → 2 142. browserFiles gets a named chunk, so that main stays under 493.
-const totalBudget = 2142;
+// 23 December, crowded findings: choosing which markers keep their number (findingPlaces, shared by the drawing and the
+// lazy 3D sprites) brings the total to 2 142.4 KiB; budget 2 142 → 2 144. Per-chunk limits stay unchanged.
+const totalBudget = 2144;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

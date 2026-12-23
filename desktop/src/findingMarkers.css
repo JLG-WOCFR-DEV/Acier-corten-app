@@ -1,0 +1,31 @@
+/* Loaded with the markers themselves: kept in the comparison dialog's sheet, these rules reached the main
+   drawing only once that dialog had been opened, and the markers changed colour and caught the tools' clicks. */
+.finding-markers > g,
+.finding-markers .finding-dot {
+  pointer-events: auto;
+  cursor: pointer;
+}
+g.finding-markers circle {
+  fill: #fff;
+  stroke: #ad3c12;
+  stroke-width: 2;
+}
+g.finding-markers .finding-dot {
+  stroke-width: 1;
+}
+.finding-markers text {
+  fill: #171717;
+  stroke: none;
+  font-weight: 700;
+}
+g.finding-markers .selected circle,
+g.finding-markers > g:focus circle {
+  fill: #ffe5b7;
+  stroke: #171717;
+  stroke-width: 3;
+}
+/* The canvas under the main drawing's markers selects the nearest finding, or serves the tool in hand. */
+.drawing-marks .finding-markers > g,
+.drawing-marks .finding-markers .finding-dot {
+  pointer-events: none;
+}

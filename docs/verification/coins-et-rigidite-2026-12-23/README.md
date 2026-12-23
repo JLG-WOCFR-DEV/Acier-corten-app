@@ -37,4 +37,4 @@ Contrainte en % de la limite élastique (355 MPa, vent et poteaux provisoires). 
 
 ## Niveau de vérification
 
-Opérations réelles du moteur sur les dix photos, réponse de `5118f` relue par les contrats de l’interface. Non revu dans l’application installée. Rejeu : [rejouer.py](rejouer.py), [resultats.json](resultats.json).
+Opérations réelles du moteur sur les dix photos, réponse de `5118f` relue par les contrats de l’interface. Constat « Tenue au vent incertaine » et plage de 87 à 101 % revus dans l’application installée le 23 décembre, avec `5118f`. Rejeu : [rejouer.py](rejouer.py), [resultats.json](resultats.json).

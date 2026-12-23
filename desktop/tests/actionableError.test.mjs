@@ -66,6 +66,9 @@ test('import failures and explicit recovery retain distinct guidance', () => {
   );
   assert.match(operationIssue('Reprise explicite : recover_project.').title, /Récupération/);
   assert.equal(operationIssue(envelope('open_project', 'schema', 'Projet refusé')).title, 'Format refusé');
+  // A value out of range in the comparison dialog is a field to correct, not a project to reopen.
+  for (const operation of ['preview_import', 'prepare_import_candidate'])
+    assert.deepEqual(operationIssue(envelope(operation, 'schema', 'Réglage hors limites')).next, 'Corrigez les champs signalés.');
 });
 test('availability failures remain distinct and do not request automatic solver substitution', () => {
   assert.equal(capabilityIssue('available', 'ok'), null);

@@ -97,6 +97,8 @@ export default function ImportPreviewDialog({
   const repairNotice = maskRepairNotice(visible?.mask_repair, visible?.mm_per_pixel ?? 0);
   const doubtNotice = readingDoubtNotice(visible?.reading_doubt);
   const issue = !busy && failure?.identity === identity ? operationIssue(failure.error) : null;
+  // The preview has already refused the values shown: its notice and the marked field say which.
+  const refused = !candidate && issue?.code === 'schema';
   const raster = data.input_metadata?.format === 'raster';
   useEffect(() => {
     const node = dialog.current!;
@@ -308,6 +310,7 @@ export default function ImportPreviewDialog({
                       findings={checkedPanel.findings}
                       width={checkedSettings.panel_width_mm}
                       height={checkedSettings.panel_height_mm}
+                      zoom={zoom}
                       selected={selectedFinding}
                       onSelect={setSelectedFinding}
                     />
@@ -384,7 +387,7 @@ export default function ImportPreviewDialog({
               )}
             </section>
           )}
-          {error && <IssueNotice alert issue={operationIssue(error)} />}
+          {error && !refused && <IssueNotice alert issue={operationIssue(error)} />}
         </section>
         {raster && (
           <fieldset disabled={busy} className="import-preview-controls" aria-label="Réglages du motif">
@@ -449,7 +452,7 @@ export default function ImportPreviewDialog({
           {returnTo === 'cutting' ? 'Revenir à la découpe' : 'Revenir au motif'}
         </button>
         {perform && (
-          <button disabled={busy} onClick={() => void prepareCandidate()}>
+          <button disabled={busy || refused} onClick={() => void prepareCandidate()}>
             <ActionIcon name="check" />
             Contrôler tous les panneaux
           </button>
