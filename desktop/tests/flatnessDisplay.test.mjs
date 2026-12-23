@@ -196,3 +196,19 @@ test('a declared traverse is shown as checked, too weak, or not counted', () => 
   assert.ok(blind.alert);
   assert.equal(blind.value, 'Non vérifiée');
 });
+
+test('a stress under the limit is an alert when the corners of the photograph decide', () => {
+  const alert = (corner_placement) =>
+    flatnessRows({
+      flatness: {
+        load_factor: 1.5,
+        cp_net: 1.3,
+        design_pressure_kN_m2: 1.17,
+        supports: { vertical_edges: { span_mm: 900, deflection_mm: 12, max_stress_MPa: 320, yield_ratio: 0.9 } },
+        corner_placement,
+      },
+    })[0].alert;
+  assert.equal(alert(undefined), false);
+  assert.equal(alert({ decides: false }), false);
+  assert.equal(alert({ decides: true }), true);
+});

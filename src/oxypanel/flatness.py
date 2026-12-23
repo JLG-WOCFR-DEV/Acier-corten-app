@@ -28,6 +28,7 @@ from collections import OrderedDict
 import hashlib
 import math
 import threading
+from typing import NamedTuple
 
 import numpy as np
 import shapely
@@ -435,68 +436,25 @@ def pressure_coefficient(cp_net, solidity):
     return (cp_net, "solid_wall") if lattice >= cp_net else (lattice, "porous_lattice")
 
 
-def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None, site=None, cut_density=None,
-             openings=None, open_area=None, handling=None):
-    """Indicateurs et constats ; `options` remplace des valeurs de DEFAULTS.
+class Bending(NamedTuple):
+    """Cas de poutre d'un panneau sous le vent de calcul, et celui qui juge la pose déclarée."""
 
-    `thin_metal_mm` : largeur sous laquelle une partie est déjà signalée comme métal fin.
-    `material` : matière du projet (Material ou son dictionnaire). Son module, sa densité et
-    sa limite élastique remplacent les défauts provisoires ; sans limite élastique, la
-    contrainte reste publiée mais n'est comparée à rien.
-    `site` : bloc « Site et pose » du projet, brut ou résolu ; sinon ses défauts provisoires
-    (vent 0,6 kN/m², cp_net 1,3, γ 1,5, deux poteaux, L/100).
-    `cut_density` : densité de coupe maximale du profil atelier ({"value", "source", "status"}),
-    qui remplace le repère provisoire par mm d'épaisseur quand elle est déclarée.
-    `openings` : ouvertures morphologiques de `geometry` déjà engagées par l'analyse (geometry.Openings).
-    `open_area`, `handling` : ajour global maximal (%) et masse par personne (kg) du profil atelier
-    ({"value", "source", "status"}), qui remplacent les repères provisoires quand ils sont déclarés."""
-    site = site if site is not None and "origins" in site else resolve_site(site)
-    # Sans partie hors sol, la console aurait une portée nulle ou négative : refusé plutôt que publié.
-    check_embedment(site, settings.panel_height_mm)
-    o = {**DEFAULTS, "wind_pressure_kN_m2": site["wind_pressure_kN_m2"],
-         "deflection_ratio": site["deflection_ratio"], **(options or {})}
-    if open_area:
-        o["max_open_percent"] = open_area["value"]
-    if handling:
-        o["handling_kg"] = handling["value"]
+    supports: dict
+    governing: str
+    metal_mm: np.ndarray  # métal porteur des sections du cas qui juge
+    solidity: float
+    coefficient: float
+    coefficient_rule: str
+    design_pressure_kN_m2: float
+
+
+def bending(geometry, settings, site, o):
+    """Flexion sous le vent selon chaque pose ; `site` est résolu, `o` complète DEFAULTS."""
     width, height, t = settings.panel_width_mm, settings.panel_height_mm, settings.thickness_mm
-    density_kg_m3 = settings.density_kg_m3
-    if material is not None:
-        material = material if isinstance(material, Material) else strict(Material, material)
-        o["E_MPa"], o["yield_MPa"], density_kg_m3 = material.E_MPa, material.yield_strength_MPa, material.density_kg_m3
-        yield_source = "project_material" if material.yield_strength_MPa is not None else "missing_from_project_material"
-    else:
-        yield_source = "provisional_default"
     yield_MPa = o["yield_MPa"]
-    yield_text = material.yield_strength_source if yield_source == "project_material" else YIELD_SOURCES[yield_source]
-    if openings is None:
-        from .geometry import Openings
-        # The cantilever opening runs in a thread while the raster and sections are measured.
-        openings = Openings(geometry)
-        openings.prefetch(o["cantilever_width_mm"] / 2)
-    dx, dy, nx, ny = _grid(width, height, o["window_mm"])
-    mask = metal_mask(geometry, dx, dy, nx, ny)
-    size = max(1, round(o["window_mm"] / max(dx, dy)))
-
-    metal_cells, sx, sy = window_sums(mask.astype(float), size)
-    window_area = sx * sy
-    open_local = 100 * (1 - metal_cells / window_area)
-    iy, ix = np.unravel_index(int(np.argmax(open_local)), open_local.shape)
-    open_at = ((ix + sx / 2) * dx, (iy + sy / 2) * dy)
-
-    density_size = (max(1,round(cut_density["window_mm"]/max(dx,dy))) if cut_density and cut_density.get("window_mm") else size)
-    lengths = cut_lengths(geometry, dx, dy, nx, ny)
-    cuts, cut_sx, cut_sy = window_sums(lengths, density_size)
-    density = cuts / (cut_sx * cut_sy * dx * dy) * 1000  # mm/mm² → m/m²
-    jy, jx = np.unravel_index(int(np.argmax(density)), density.shape)
-    density_at = ((jx + cut_sx / 2) * dx, (jy + cut_sy / 2) * dy)
-    declared_density = cut_density is not None and cut_density.get("value") is not None
-    density_limit = cut_density["value"] if declared_density else o["cut_density_m_per_m2_per_mm"] * t
-
     # Contrainte sous la pression de calcul (ELU) ; la flèche, sans γ, se lit à l'état de service.
     gamma = site["load_factor"]
     solidity = geometry.area / (width * height)
-    open_percent = 100 * (1 - solidity)
     cp, cp_rule = pressure_coefficient(site["cp_net"], solidity)
     design_pressure = o["wind_pressure_kN_m2"] * cp * gamma
     pressure = design_pressure * 1e-3  # kN/m² → N/mm²
@@ -550,6 +508,84 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
         supports["ground"] = {**case("pied planté au sol (console)", free, planted, planted_all),
                               "deflection_limit_mm": 2 * free / o["deflection_ratio"]}
     governing_key = governing(site["supports"], supports)
+    metal = {"vertical_edges": along_x, "horizontal_stiffeners": along_ys if stiff else None}.get(governing_key, along_y)
+    return Bending(supports, governing_key, metal, solidity, cp, cp_rule, design_pressure)
+
+
+def governing_stresses(pieces, settings, site=None, E_MPa=None):
+    """Contrainte (MPa) du cas qui juge la pose, pour chaque panneau ; None si une section ne porte rien."""
+    site = site if site is not None and "origins" in site else resolve_site(site)
+    o = {**DEFAULTS, "wind_pressure_kN_m2": site["wind_pressure_kN_m2"], "deflection_ratio": site["deflection_ratio"]}
+    if E_MPa is not None:
+        o["E_MPa"] = E_MPa
+    cases = (bending(piece, settings, site, o) for piece in pieces)
+    return [case.supports[case.governing]["max_stress_MPa"] for case in cases]
+
+
+def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None, site=None, cut_density=None,
+             openings=None, open_area=None, handling=None, corner_placement=None):
+    """Indicateurs et constats ; `options` remplace des valeurs de DEFAULTS.
+
+    `thin_metal_mm` : largeur sous laquelle une partie est déjà signalée comme métal fin.
+    `material` : matière du projet (Material ou son dictionnaire). Son module, sa densité et
+    sa limite élastique remplacent les défauts provisoires ; sans limite élastique, la
+    contrainte reste publiée mais n'est comparée à rien.
+    `site` : bloc « Site et pose » du projet, brut ou résolu ; sinon ses défauts provisoires
+    (vent 0,6 kN/m², cp_net 1,3, γ 1,5, deux poteaux, L/100).
+    `cut_density` : densité de coupe maximale du profil atelier ({"value", "source", "status"}),
+    qui remplace le repère provisoire par mm d'épaisseur quand elle est déclarée.
+    `openings` : ouvertures morphologiques de `geometry` déjà engagées par l'analyse (geometry.Openings).
+    `open_area`, `handling` : ajour global maximal (%) et masse par personne (kg) du profil atelier
+    ({"value", "source", "status"}), qui remplacent les repères provisoires quand ils sont déclarés.
+    `corner_placement` : contraintes relevées autour des coins d'une photo redressée (corner_placement.measure)."""
+    site = site if site is not None and "origins" in site else resolve_site(site)
+    # Sans partie hors sol, la console aurait une portée nulle ou négative : refusé plutôt que publié.
+    check_embedment(site, settings.panel_height_mm)
+    o = {**DEFAULTS, "wind_pressure_kN_m2": site["wind_pressure_kN_m2"],
+         "deflection_ratio": site["deflection_ratio"], **(options or {})}
+    if open_area:
+        o["max_open_percent"] = open_area["value"]
+    if handling:
+        o["handling_kg"] = handling["value"]
+    width, height, t = settings.panel_width_mm, settings.panel_height_mm, settings.thickness_mm
+    density_kg_m3 = settings.density_kg_m3
+    if material is not None:
+        material = material if isinstance(material, Material) else strict(Material, material)
+        o["E_MPa"], o["yield_MPa"], density_kg_m3 = material.E_MPa, material.yield_strength_MPa, material.density_kg_m3
+        yield_source = "project_material" if material.yield_strength_MPa is not None else "missing_from_project_material"
+    else:
+        yield_source = "provisional_default"
+    yield_MPa = o["yield_MPa"]
+    yield_text = material.yield_strength_source if yield_source == "project_material" else YIELD_SOURCES[yield_source]
+    if openings is None:
+        from .geometry import Openings
+        # The cantilever opening runs in a thread while the raster and sections are measured.
+        openings = Openings(geometry)
+        openings.prefetch(o["cantilever_width_mm"] / 2)
+    dx, dy, nx, ny = _grid(width, height, o["window_mm"])
+    mask = metal_mask(geometry, dx, dy, nx, ny)
+    size = max(1, round(o["window_mm"] / max(dx, dy)))
+
+    metal_cells, sx, sy = window_sums(mask.astype(float), size)
+    window_area = sx * sy
+    open_local = 100 * (1 - metal_cells / window_area)
+    iy, ix = np.unravel_index(int(np.argmax(open_local)), open_local.shape)
+    open_at = ((ix + sx / 2) * dx, (iy + sy / 2) * dy)
+
+    density_size = (max(1,round(cut_density["window_mm"]/max(dx,dy))) if cut_density and cut_density.get("window_mm") else size)
+    lengths = cut_lengths(geometry, dx, dy, nx, ny)
+    cuts, cut_sx, cut_sy = window_sums(lengths, density_size)
+    density = cuts / (cut_sx * cut_sy * dx * dy) * 1000  # mm/mm² → m/m²
+    jy, jx = np.unravel_index(int(np.argmax(density)), density.shape)
+    density_at = ((jx + cut_sx / 2) * dx, (jy + cut_sy / 2) * dy)
+    declared_density = cut_density is not None and cut_density.get("value") is not None
+    density_limit = cut_density["value"] if declared_density else o["cut_density_m_per_m2_per_mm"] * t
+
+    gamma, stiff = site["load_factor"], site.get("horizontal_stiffeners")
+    case = bending(geometry, settings, site, o)
+    supports, governing_key, solidity = case.supports, case.governing, case.solidity
+    cp, cp_rule, design_pressure = case.coefficient, case.coefficient_rule, case.design_pressure_kN_m2
+    open_percent = 100 * (1 - solidity)
     held = cantilevers(geometry, t, o["hand_force_N"], yield_MPa, o["cantilever_width_mm"], thin_metal_mm, openings)
     mass = geometry.area * t * density_kg_m3 * 1e-9
     source = {"rule_source": "default", "rule_status": "provisional"}
@@ -611,11 +647,11 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
     elif governing_key != "ground":
         # Même mesure que la poutre : bouts vides écartés du calcul, donc à fixer autrement.
         if governing_key == "vertical_edges":
-            metal, span, sides = along_x, width, (("left", "gauche"), ("right", "droit"))
+            span, sides = width, (("left", "gauche"), ("right", "droit"))
         else:
-            metal, span = along_ys if governing_key == "horizontal_stiffeners" else along_y, height
-            sides = (("top", "haut"), ("bottom", "bas"))
-        gaps = [(gap * span / n, *side) for side, gap in zip(sides, edge_gaps(metal, span)) if gap]
+            span, sides = height, (("top", "haut"), ("bottom", "bas"))
+        gaps = [(gap * span / len(case.metal_mm), *side)
+                for side, gap in zip(sides, edge_gaps(case.metal_mm, span)) if gap]
         if gaps:
             gap, worst, _ = max(gaps)
             at = span if worst in ("right", "bottom") else 0.0
@@ -633,6 +669,20 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
             "le panneau resterait déformé. Réduire l'ajour de cette bande, épaissir ou ajouter des appuis.",
             critical_at, max_stress_MPa=held_case["max_stress_MPa"],
             yield_MPa=yield_MPa, deflection_mm=held_case["deflection_mm"], **load, **strength))
+    placed = None
+    if corner_placement:
+        from .corner_placement import spread
+        placed = spread(corner_placement, held_case["max_stress_MPa"], yield_MPa)
+    if placed and placed["decides"]:
+        # Le dessin lu tient ou ne tient pas selon le placement : ni l'un ni l'autre n'est établi.
+        low, high = placed["yield_ratio"] or (None, None)
+        extent = (f" : de {100 * low:.0f} à {100 * high:.0f} % de la limite élastique" if high is not None
+                  else " : certains placements laissent une bande sans métal continu")
+        findings.append(finding("CORNER_PLACEMENT", "warning",
+            f"La tenue au vent dépend du placement des coins de la photo redressée, à 0,1 % près{extent}. "
+            "Garder une marge (tôle plus épaisse, motif plus plein, appuis plus proches) ou partir d'une photo plus grande.",
+            critical_at, stress_range_MPa=placed["stress_MPa"], yield_MPa=yield_MPa, step_percent=placed["step_percent"],
+            **strength))
     if stiff:
         checked = supports["horizontal_stiffeners"]["stiffener"]
         if checked["status"] == "unverified":
@@ -657,7 +707,7 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
     metrics = {
         "window_mm": size * max(dx, dy),
         "raster_step_mm": max(dx, dy),
-        "section_samples": n,
+        "section_samples": len(case.metal_mm),
         "open_percent": open_percent,
         "max_open_percent": o["max_open_percent"],
         "max_local_open_percent": float(open_local.max()),
@@ -698,6 +748,7 @@ def flatness(geometry, settings, options=None, thin_metal_mm=0.0, material=None,
         "mass_kg": mass,
         "handling": "two_people" if mass > o["handling_kg"] else "one_person",
         "handling_limit_kg": o["handling_kg"],
+        **({"corner_placement": placed} if placed else {}),
         **({"open_percent_source": open_area["source"], "open_percent_status": open_area["status"]} if open_area else {}),
         **({"handling_source": handling["source"], "handling_status": handling["status"]} if handling else {}),
     }

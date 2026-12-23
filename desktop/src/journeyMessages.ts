@@ -117,6 +117,11 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'Le métal s’arrête à quelques millimètres du bord : rien n’atteint l’appui à cet endroit.',
     next: 'Fermez le bord du motif, ou recadrez l’image au ras du métal.',
   },
+  CORNER_PLACEMENT: {
+    title: 'Tenue au vent incertaine',
+    explanation: 'Selon le placement des coins de la photo, à 0,1 % près, le panneau tient ou plie sous le vent.',
+    next: 'Gardez une marge : tôle plus épaisse, motif plus plein ou appuis plus proches. Une photo plus grande aide aussi.',
+  },
   CANTILEVER: {
     title: 'Porte-à-faux fragile',
     explanation: 'Cette partie tenue d’un seul côté plierait sous une poussée de la main.',

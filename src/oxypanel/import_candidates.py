@@ -44,13 +44,15 @@ def _read(root, identifier, sha):
 def recheck(folder, candidate, root):
     """Recompute each panel's findings and verify both interchange formats."""
     from shapely import wkt
+    from .cli import panel_rules
     from .cutting_workflow import project_rules
     from .geometry import analyze
     from .svg import read_svg
     from .dxf import read_dxf, compare
     settings = Settings(**candidate['settings'])
     rules = project_rules(root, settings)
-    raster = read_json(folder / "report.json").get("raster")
+    report = read_json(folder / "report.json")
+    raster = report.get("raster")
     if raster and any("source_mm_per_pixel" in panel["rules"] for panel in candidate["after_panels"]):
         rules["source_mm_per_pixel"] = raster.get("photo_mm_per_pixel", raster["mm_per_pixel"])
     if raster and "reading_doubt" in raster:
@@ -58,7 +60,7 @@ def recheck(folder, candidate, root):
     for panel in candidate['after_panels']:
         base = folder / f'panel-{panel["index"]:02d}'
         geometry = wkt.loads(base.with_suffix('.wkt').read_text())
-        analysis = analyze(geometry, settings, rules)
+        analysis = analyze(geometry, settings, panel_rules(rules, report, panel["index"]))
         # A candidate prepared before the per-criterion verdict has none to compare.
         if any(analysis[key] != panel.get(key) for key in analysis if key in panel or key != 'verdict'):
             raise InputError('Les contrôles du candidat ont changé.', code='import_candidate_changed')

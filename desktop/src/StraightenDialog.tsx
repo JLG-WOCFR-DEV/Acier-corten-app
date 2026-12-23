@@ -140,6 +140,7 @@ export default function StraightenDialog({
     const arrow = arrows[event.key];
     if (locked || !arrow) return;
     event.preventDefault();
+    // The engine measures what one step changes (corner_placement.STEP).
     const step = event.shiftKey ? 0.01 : 0.001;
     setCorners((current) =>
       moveCorner(current, index, current[index][0] + arrow[0] * step, current[index][1] + arrow[1] * step),

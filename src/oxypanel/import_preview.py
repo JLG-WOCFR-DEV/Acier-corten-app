@@ -83,7 +83,8 @@ def preview(root, updated, source_sha256, revision, settings, raster, panel):
             report = process(projects.local_file(root, project['source']['path']), folder, settings,
                              threshold=raster['threshold'], invert=raster['invert'], raster_options=raster,
                              import_origin=project.get('import_origin'), source_root=root,
-                             input_version=project['source'], import_framing=framing)
+                             input_version=project['source'], import_framing=framing,
+                             replay_corners=False)
         contract = report['source_import']
         info = contract['input_metadata']
         panel_file = f'panel-{panel:02d}.svg'

@@ -168,6 +168,34 @@ def step(project, cursor, target):
     return True
 
 
+def corner_spread(root, version, settings, framing, raster, rules):
+    """What the stress of a straightened panel owes to the placement of its corners; None for another source."""
+    record = (version or {}).get("straightening")
+    if not record:
+        return None
+    from . import projects
+    from .corner_placement import measure
+
+    root = Path(root)
+    photo = read_json(root / "project.json")["source_versions"][0]
+    material = rules.get("material")
+    columns, rows = record["size_px"]
+    ratio = settings.width_mm / settings.panel_height_mm
+    if round(columns / ratio) != rows:
+        # The panel was resized since: keep the proportions the photograph was straightened to.
+        ratio = columns / rows
+    return measure(
+        projects.local_file(root, photo["path"]),
+        record["corners"],
+        ratio,
+        settings,
+        framing,
+        raster,
+        site=rules.get("site"),
+        E_MPa=material["E_MPa"] if isinstance(material, dict) else getattr(material, "E_MPa", None),
+    )
+
+
 def straighten_photo(root, expected_updated_utc, expected_source_sha256, corners, dimensions):
     from . import projects
     from .import_framing import Framing

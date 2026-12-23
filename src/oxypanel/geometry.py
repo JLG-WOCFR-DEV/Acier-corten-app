@@ -1082,7 +1082,8 @@ def _analyze(geometry, settings, rules, material):
     # Planéité et rigidité : indicateurs rapides, voir flatness.py.
     flat, flat_findings = (flatness(geometry, settings, thin_metal_mm=bridge["threshold_mm"], material=material,
                                     site=rules.get("site"), cut_density=rules.get("cut_density"), openings=openings,
-                                    open_area=rules.get("open_area"), handling=rules.get("handling"))
+                                    open_area=rules.get("open_area"), handling=rules.get("handling"),
+                                    corner_placement=rules.get("corner_placement"))
                            if parts else (None, []))
     findings.extend(flat_findings)
     if rules.get("image_reading"):

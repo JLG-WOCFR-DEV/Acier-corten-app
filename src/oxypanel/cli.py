@@ -24,10 +24,18 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def panel_rules(rules, report, index):
+    """Rules of one panel: the corners of a straightened photograph weigh on each panel differently."""
+    if "corner_placement" not in report:
+        return rules
+    return {**rules, "corner_placement": report["corner_placement"][index-1]}
+
+
 def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, invert=False,
             *, import_origin=None, source_root=None, input_version=None, import_framing=None, raster_options=None,
-            site=None):
-    """`site` : bloc « Site et pose » des indicateurs de tenue hors projet ; un projet (`source_root`) lit le sien."""
+            site=None, replay_corners=True):
+    """`site` : bloc « Site et pose » des indicateurs de tenue hors projet ; un projet (`source_root`) lit le sien.
+    `replay_corners` : mesurer ce que la contrainte doit au placement des coins d'une photo redressée."""
     from .raster_cleanup import validate as validate_raster, clean
     raster_options = validate_raster(raster_options if raster_options is not None else {'threshold':threshold,'invert':invert})
     if raster_options['threshold'] != threshold or raster_options['invert'] != invert:
@@ -54,10 +62,8 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
         report["raster"] = vectorize(source,traced,threshold,not invert,repair=True,
                                      reading=raster_options.get("reading","light"))
         if import_framing is not None:
-            from .import_framing import mapping as framing_mapping, transform as framing_transform
-            framed = framing_mapping(dimensions, settings, import_framing)
-            pixel_geometry = read_svg(traced, dimensions['width'], dimensions['height'], .001)
-            geometry = framing_transform(pixel_geometry, framed, settings)
+            from .import_framing import read_framed
+            geometry, framed = read_framed(traced, dimensions, settings, import_framing)
             scale = framed['physical_mapping']['mm_per_unit']
         else:
             geometry = read_svg(traced,settings.width_mm,settings.panel_height_mm,settings.tolerance_mm)
@@ -116,8 +122,13 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
                  report["raster"].get("photo_mm_per_pixel", report["raster"]["mm_per_pixel"])}
         if "reading_doubt" in report["raster"]:
             rules["image_reading"] = report["raster"]["reading_doubt"]
+    if replay_corners and source_root is not None and import_framing is not None and "raster" in report:
+        from .straighten import corner_spread
+        spread = corner_spread(source_root, input_version, settings, import_framing, raster_options, rules)
+        if spread:
+            report["corner_placement"] = spread
     for i,g in enumerate(pieces,1):
-        panel = analyze(g,settings,rules)
+        panel = analyze(g,settings,panel_rules(rules,report,i))
         panel["index"] = i
         base = out/f"panel-{i:02d}"
         preview = write_svg(base.with_suffix(".svg"),g,settings.panel_width_mm,settings.panel_height_mm)

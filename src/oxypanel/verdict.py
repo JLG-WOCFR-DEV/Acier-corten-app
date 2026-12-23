@@ -40,6 +40,7 @@ CODES = {
         "WIND_YIELD",
         "NO_LOAD_PATH",
         "EDGE_GAP",
+        "CORNER_PLACEMENT",
         "CANTILEVER",
         "STIFFENER_UNVERIFIED",
         "STIFFENER_INSUFFICIENT",
@@ -160,6 +161,7 @@ def _stiffness(flat):
         detail = f"{missing} : contrainte {_fr(case['max_stress_MPa'])} MPa sous {load}, comparée à aucune limite."
     else:
         detail = f"Contrainte {_fr(100 * case['yield_ratio'])} % de la limite élastique sous {load}."
+    detail += _placement(flat.get("corner_placement"))
     if case.get("deflection_mm") is not None and case.get("deflection_limit_mm"):
         over = case["deflection_mm"] > case["deflection_limit_mm"]
         detail += (
@@ -168,6 +170,20 @@ def _stiffness(flat):
             "indicateur seulement."
         )
     return _weakest([site, material]), detail, missing
+
+
+def _placement(placed):
+    """Ce que la contrainte doit au placement des coins d'une photo redressée."""
+    if not placed:
+        return ""
+    if not placed["stress_MPa"] and not placed["unsupported"]:
+        return " Effet du placement des coins de la photo non mesuré."
+    if not placed["stress_MPa"] or placed["stress_MPa"][1] is None:
+        return " Si les coins de la photo bougent de 0,1 %, une section peut ne porter aucun métal continu."
+    low, high = ((_fr(100 * v) for v in placed["yield_ratio"]) if placed["yield_ratio"]
+                 else (_fr(v) for v in placed["stress_MPa"]))
+    unit = "%" if placed["yield_ratio"] else "MPa"
+    return f" De {low} à {high} {unit} si les coins de la photo bougent de 0,1 %."
 
 
 def _flatness(flat, rules):

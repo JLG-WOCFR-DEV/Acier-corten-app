@@ -28,7 +28,7 @@ Installation par `scripts/install-pilot.sh` dans un préfixe séparé, lancée p
 
 ## Ce que la recette montre aussi
 
-- **Sur une petite photo, le chiffre de rigidité dépend du placement des coins.** Pour `5118f` (3,7 mm par pixel), 0,1 % de décalage, soit un pas de flèche, fait passer la contrainte de 79 % à 66–71 % de la limite élastique. Le constat ne change pas ici ; près de 100 %, il le pourrait.
+- **Sur une petite photo, le chiffre de rigidité dépend du placement des coins.** Pour `5118f` (3,7 mm par pixel), 0,1 % de décalage, soit un pas de flèche, fait passer la contrainte de 79 % à 66–71 % de la limite élastique. Le constat ne change pas ici ; près de 100 %, il le pourrait. [Mesuré et signalé depuis](../coins-et-rigidite-2026-12-23/README.md).
 - La première lecture proposée peut changer pour la même raison : `16a0f` reçoit ici « Luminosité », meilleure que la proposition du pilote.
 - Une valeur hors limites (plus de 100 mm² d’îlots) est signalée sous le champ, mais « Contrôler tous les panneaux » reste actif et ajoute un message « Format refusé » sans rapport. Non corrigé.
 - Avec des centaines d’observations, les repères cachent le dessin. Non corrigé.

@@ -70,6 +70,7 @@ test('new, prototype-named and known findings do not leak their code in the prim
   // Metal that stops before the support is not a bending problem: neither message speaks of it.
   assert.equal(findingMessage('EDGE_GAP').title, 'Métal absent au bord d’appui');
   assert.equal(findingMessage('NO_LOAD_PATH').title, 'Panneau non porté');
+  assert.equal(findingMessage('CORNER_PLACEMENT').title, 'Tenue au vent incertaine');
 });
 test('every known service/business code gives an action without echoing raw diagnostic data', () => {
   for (const code of KNOWN_ISSUE_CODES) {

@@ -57,6 +57,8 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
     : `Vent de référence ${wind} kN/m², sans coefficient de sécurité : contrainte`;
   const siteText = designed && typeof flat.site_text === 'string' ? ` Site et pose : ${flat.site_text}.` : '';
   const bracket = finite(flat.bracket_force_N) ? ` Effort moyen par patte : ${fr(flat.bracket_force_N)} N.` : '';
+  // Straightened photograph whose corners decide whether the panel holds: the verdict line gives the range.
+  const unsettled = (flat.corner_placement as { decides?: unknown } | undefined)?.decides === true;
   if (posts) {
     const span = finite(posts.span_mm) ? posts.span_mm : NaN;
     // Older analyses carry no source: their limit was the provisional default.
@@ -84,7 +86,7 @@ export function flatnessRows(metrics: unknown): FlatnessRow[] | null {
               ? ' Marge faible : un coefficient de 1,5 la dépasserait.'
               : '') +
             sourceText,
-          alert: posts.yield_ratio > margin,
+          alert: posts.yield_ratio > margin || unsettled,
         });
       } else {
         rows.push({

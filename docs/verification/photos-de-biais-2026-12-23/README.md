@@ -30,7 +30,7 @@ Lecture : première proposition de l’application. L’image redressée diffèr
 ## Limites
 
 - **La taille du panneau n’est pas déduite de la photo.** Une largeur ou une hauteur fausse étire le motif d’autant.
-- **Un coin se place au mieux à 2 à 3,5 mm près** sur ces photos : c’est un pas de flèche, soit 0,1 % de l’image. La fenêtre montre la photo sur 800 pixels au plus ; le moteur redresse la photo entière.
+- **Un coin se place au mieux à 2 à 3,5 mm près** sur ces photos : c’est un pas de flèche, soit 0,1 % de l’image. L’analyse [mesure ce que ce pas change à la contrainte](../coins-et-rigidite-2026-12-23/README.md). La fenêtre montre la photo sur 800 pixels au plus ; le moteur redresse la photo entière.
 - Un seul plan est redressé. L’épaisseur de la tôle et le mur derrière, visibles de biais dans les découpes, peuvent rétrécir ou décaler les vides.
 - La courbure due à l’objectif (grand-angle de téléphone) n’est pas corrigée.
 - Il faut redresser avant de corriger le dessin : une correction crée un SVG, à annuler d’abord.

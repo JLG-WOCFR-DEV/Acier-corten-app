@@ -137,6 +137,14 @@ def transform(geometry, mapping_record, settings):
     return surfaces(transformed.intersection(plate))
 
 
+def read_framed(traced, info, settings, framing):
+    """The drawing traced from an image, placed on the plate, with its mapping."""
+    from .svg import read_svg
+
+    record = mapping(info, settings, framing)
+    return transform(read_svg(traced, info["width"], info["height"], 0.001), record, settings), record
+
+
 def set_framing(root, expected_updated_utc, expected_source_sha256, options, dimensions):
     from . import projects
     from .source_import import metadata
