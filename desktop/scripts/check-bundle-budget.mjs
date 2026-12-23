@@ -122,7 +122,9 @@ const defaultBudget = 120;
 // the total to 2 140.0 KiB; budget 2 130 → 2 142. browserFiles gets a named chunk, so that main stays under 493.
 // 23 December, crowded findings: choosing which markers keep their number (findingPlaces, shared by the drawing and the
 // lazy 3D sprites) brings the total to 2 142.4 KiB; budget 2 142 → 2 144. Per-chunk limits stay unchanged.
-const totalBudget = 2144;
+// 23 December, library in three sections (D1): the filters by use and open area, the saved drawings of the projects and
+// their contract bring the total to 2 149.9 KiB; budget 2 144 → 2 151. LocalProjects becomes lazy, so main stays under 493.
+const totalBudget = 2151;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

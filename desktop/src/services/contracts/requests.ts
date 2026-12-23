@@ -260,6 +260,7 @@ export const RequestContracts = {
     // The user's projects folder: imports are saved there, outside the managed library.
     folders: optional(Schema.Array(text).check(Schema.isMaxLength(4))),
   }),
+  project_drawing: request('project_drawing', { ...path }),
   motif_catalog: request('motif_catalog', {}),
   generate_local_svg: request('generate_local_svg', {
     mode: optional(Schema.Literals(['svg', 'parametric'])),

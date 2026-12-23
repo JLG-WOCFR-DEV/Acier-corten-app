@@ -7,4 +7,5 @@ export const TRANSIENT_READS: ReadonlySet<string> = new Set([
   'preview_import',
   'motif_gaps',
   'suggest_readings',
+  'project_drawing',
 ]);

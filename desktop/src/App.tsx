@@ -39,6 +39,7 @@ import { journeyState, type JourneyStep } from './journeyContract';
 
 import { proposalMatches } from './correctionGesture';
 
+import { inSection } from './motifLibraryQuery';
 import LibraryView, { type LibrarySession, initialLibrarySession } from './views/LibraryView';
 
 import { workbenchModel } from './shell/workbenchModel';
@@ -94,6 +95,7 @@ export default function App({
   const [dossierBending, setDossierBending] = useState<{ path: string; view: ViewData } | null>(null);
   const [cuttingOpen, setCuttingOpen] = useState(false);
   const [librarySession, setLibrarySession] = useState<LibrarySession>(initialLibrarySession);
+  const [projectsRequest, setProjectsRequest] = useState(0);
   const [error, setError] = useState(''),
     [messages, setMessages] = useState<string[]>([]),
     [unconfirmedProject, setUnconfirmedProject] = useState(false),
@@ -254,6 +256,10 @@ export default function App({
     setFinding,
     setCorrectionsOpen,
     setMotifsOpen,
+    showProjectsSection: () => {
+      setLibrarySession((current) => ({ ...current, query: inSection(current.query, 'projects') }));
+      setProjectsRequest((current) => current + 1);
+    },
     setFramingOpen,
     setImportPreviewOpen,
     setVariantDialog,
@@ -607,6 +613,7 @@ export default function App({
         <LibraryView
           session={librarySession}
           onSessionChange={setLibrarySession}
+          projectsRequest={projectsRequest}
           native={native}
           busy={busy}
           onPick={(id, options) => void actions.startMotif(id, options)}

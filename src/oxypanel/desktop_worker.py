@@ -148,6 +148,10 @@ def dispatch(request):
         if not isinstance(folders, list) or len(folders) > 4 or not all(isinstance(f, str) and f.strip() for f in folders):
             raise InputError("folders : liste de chemins attendue", code="schema")
         return list_drafts(folders=folders)
+    if operation == "project_drawing":
+        from .drafts import project_drawing
+
+        return project_drawing(_required_text(request, "path"))
     if operation == "create_motif_draft":
         from .drafts import create_draft
 

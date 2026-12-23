@@ -53,9 +53,62 @@ def create_draft(identifier, *, root=None, options=None):
         raise InputError(f'Création du brouillon interrompue : {error}.{location}', code='draft_creation') from error
 
 
+def _saved_revision(root, project):
+    """The last analysed revision with its verified report, also when settings have changed since; else None."""
+    found = [r for r in project['revisions'] if r['id'] == project['active_revision']]
+    if len(found) != 1:
+        return None
+    folder = projects.local_file(root, found[0]['directory'])
+    if projects.file_digest(folder/'report.json') != found[0]['report_sha256']:
+        raise InputError('Rapport géométrique modifié')
+    return found[0], folder, projects.read_json(folder/'report.json')
+
+
+def _open_area_percent(root, project):
+    """Open share of the current drawing, all panels together: read from its analysis, never computed here."""
+    if project['dirty']:
+        return None
+    try:
+        saved = _saved_revision(root, project)
+        if saved is None:
+            return None
+        revision, _, report = saved
+        settings = revision['settings']
+        gross = settings['panel_width_mm']*settings['panel_height_mm']*len(report['panels'])
+        metal = sum(panel['metrics']['metal_area_mm2'] for panel in report['panels'])
+        value = 100*(1-metal/gross)
+        return value if 0 <= value <= 100 else None
+    except (InputError, OSError, ValueError, KeyError, TypeError, ZeroDivisionError):
+        return None  # The library still lists the project; opening it explains the damage.
+
+
+def project_drawing(path):
+    """Cut drawings of a project's last analysis, for the library. Reads saved files only."""
+    root, project = projects.load(path)
+    saved = _saved_revision(root, project)
+    result = {'path': str(path), 'revision': None, 'current': False, 'panel_width_mm': None, 'panel_height_mm': None,
+              'panels': []}
+    if saved is None:
+        return result
+    revision, folder, report = saved
+    drawings = []
+    for index in range(1, len(report['panels'])+1):
+        name = f'panel-{index:02d}.svg'
+        source = projects.local_file(folder, name)
+        if projects.file_digest(source) != report['artifacts'][name]:
+            raise InputError('Artefact géométrique modifié')
+        if source.stat().st_size > projects.MAX_SVG_PREVIEW_BYTES:
+            raise InputError('Dessin trop lourd pour la bibliothèque')
+        drawings.append(source.read_text(encoding='utf-8'))
+    return {**result, 'revision': revision['id'], 'current': not project['dirty'],
+            'panel_width_mm': revision['settings']['panel_width_mm'],
+            'panel_height_mm': revision['settings']['panel_height_mm'], 'panels': drawings}
+
+
 def _project_row(folder):
     try:
-        _, project = projects.load(folder)
+        root, project = projects.load(folder)
+        catalog = project['source'].get('catalog')
         origin = project.get('variant_origin')
         origin_name = origin.get('name') if isinstance(origin, dict) else None
         return {'path': str(folder), 'name': project['name'], 'created_utc': project['created_utc'],
@@ -63,6 +116,8 @@ def _project_row(folder):
                             'source_name': project['source']['original_name'],
                             'source_sha256': project['source']['sha256'],
                             'origin_name': origin_name if isinstance(origin_name, str) else None,
+                            'catalog_id': catalog.get('id') if isinstance(catalog, dict) else None,
+                            'open_area_percent': _open_area_percent(root, project),
                             'revision': project['active_revision'], 'dirty': project['dirty'],
                             'settings': project['settings'], 'raster': project['raster'],
                             'material': project['mechanical']['material'],

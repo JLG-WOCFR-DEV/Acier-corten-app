@@ -59,6 +59,7 @@ import {
 } from './mechanics.ts';
 import {
   DraftList,
+  ProjectDrawing,
   ProjectSnapshot,
   VariantComparison,
   JournalRecovery,
@@ -251,6 +252,7 @@ export const ResponseContracts = {
   accept_cutting_review: ProjectSnapshot,
   doctor: Diagnosis,
   list_drafts: DraftList,
+  project_drawing: ProjectDrawing,
   motif_catalog: MotifCatalog,
   generate_local_svg: Schema.Struct({
     failure: nullable(text),

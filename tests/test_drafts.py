@@ -134,3 +134,40 @@ def test_projects_saved_in_the_projects_folder_are_listed_with_the_library(tmp_p
     assert len(desktop_worker.dispatch({'operation': 'list_drafts', 'folders': [str(folder)]})['drafts']) == 2
     with pytest.raises(InputError, match='folders'):
         desktop_worker.dispatch({'operation': 'list_drafts', 'folders': 'Acier Corten'})
+
+
+def test_library_reads_the_drawing_and_open_area_of_the_last_analysis(tmp_path, monkeypatch):
+    from oxypanel import desktop_worker
+    library = tmp_path/'library'
+    created = drafts.create_draft('atelier-horizon', root=library)
+    path = created['path']
+
+    def row():
+        return drafts.list_drafts(root=library)['drafts'][0]['summary']
+    assert row()['catalog_id'] == 'atelier-horizon'
+    # Not analysed yet: unknown, not zero.
+    assert row()['open_area_percent'] is None
+    assert drafts.project_drawing(path)['revision'] is None and drafts.project_drawing(path)['panels'] == []
+    analysed = projects.analyze_project(path)
+    before = {str(p): p.read_bytes() for p in library.rglob('*') if p.is_file()}
+    for name in ('snapshot', 'run_case', 'run_study', 'analyze_project'):
+        monkeypatch.setattr(projects, name, lambda *a, **k: pytest.fail('The library must not calculate'))
+    from oxypanel.motif_catalog import find_entry
+    assert row()['open_area_percent'] == pytest.approx(find_entry('atelier-horizon')['reference']['openAreaPercent'], abs=.1)
+    drawing = desktop_worker.dispatch({'operation': 'project_drawing', 'path': path})
+    assert drawing['current'] and drawing['revision'] == analysed['project']['active_revision']
+    assert (drawing['panel_width_mm'], drawing['panel_height_mm']) == (900, 1800)
+    folder = Path(path)/'revisions'/drawing['revision']
+    assert drawing['panels'] == [(folder/f'panel-0{i}.svg').read_text() for i in (1, 2, 3)]
+    assert {str(p): p.read_bytes() for p in library.rglob('*') if p.is_file()} == before
+    # Settings changed since: the drawing stays, flagged as older, and its open area no longer stands.
+    project = analysed['project']
+    monkeypatch.undo()
+    projects.configure(path, {**project['settings'], 'panel_width_mm': 800}, project['mechanical'], project['raster'])
+    assert row()['open_area_percent'] is None
+    assert not drafts.project_drawing(path)['current'] and drafts.project_drawing(path)['panel_width_mm'] == 900
+    # A drawing changed on disk is refused; the project stays listed.
+    (folder/'panel-02.svg').write_text('<svg/>')
+    with pytest.raises(InputError, match='modifié'):
+        drafts.project_drawing(path)
+    assert drafts.list_drafts(root=library)['drafts'][0]['state'] == 'ready'

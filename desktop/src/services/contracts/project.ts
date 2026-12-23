@@ -622,6 +622,8 @@ export const DraftList = record({
           source_name: text,
           source_sha256: sha256,
           origin_name: nullable(Schema.String),
+          catalog_id: nullable(text),
+          open_area_percent: nullable(nonnegative),
           revision: nullable(text),
           dirty: Schema.Boolean,
           settings: SettingsInput,
@@ -634,3 +636,19 @@ export const DraftList = record({
     ]),
   ),
 });
+
+/** Cut drawings of the last analysis: `revision` is null and `panels` empty when nothing has been analysed. */
+export const ProjectDrawing = record({
+  path: text,
+  revision: nullable(text),
+  current: Schema.Boolean,
+  panel_width_mm: nullable(positive),
+  panel_height_mm: nullable(positive),
+  panels: Schema.Array(text).check(Schema.isMaxLength(3)),
+}).check(
+  Schema.makeFilter(
+    (value) =>
+      (value.revision !== null) === value.panels.length > 0 &&
+      (value.revision !== null) === (value.panel_width_mm !== null && value.panel_height_mm !== null),
+  ),
+);

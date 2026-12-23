@@ -12,7 +12,7 @@ export async function exerciseJourney() {
     'motif library is the first screen, with every atelier motif',
     atelier > 0 && document.querySelectorAll('.motif-card').length === atelier,
   );
-  await expand('Démonstrations et exemples techniques');
+  await expand('Démonstrations');
   await click('Voir un projet de démonstration');
   await until(() => document.querySelector('.workspace'));
   check('workshop demonstration opens at the motif step', button('Motif').getAttribute('aria-current') === 'step');

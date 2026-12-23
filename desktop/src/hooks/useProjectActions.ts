@@ -66,6 +66,7 @@ export type ProjectActionDeps = {
   setFinding: (value: SetStateAction<Data | null>) => void;
   setCorrectionsOpen: Setter<boolean>;
   setMotifsOpen: Setter<boolean>;
+  showProjectsSection: () => void;
   setFramingOpen: Setter<boolean>;
   setImportPreviewOpen: Setter<boolean>;
   setVariantDialog: Setter<boolean>;
@@ -129,6 +130,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     setFinding,
     setCorrectionsOpen,
     setMotifsOpen,
+    showProjectsSection,
     setFramingOpen,
     setImportPreviewOpen,
     setVariantDialog,
@@ -224,8 +226,8 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       setMotifsOpen(false);
       return;
     }
+    showProjectsSection();
     void showLibrary();
-    requestAnimationFrame(() => document.getElementById('local-projects-title')?.focus());
   }
   async function startMotif(id: string, options: MotifOptions) {
     if (!requireSaved()) return;
