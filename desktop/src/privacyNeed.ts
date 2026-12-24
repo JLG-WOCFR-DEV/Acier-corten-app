@@ -61,11 +61,20 @@ export function situationFrom(preset: SightlinePreset, rows: readonly Situation[
   };
 }
 const SITUATION_KEYS = [...(Object.keys(NEED_FIELDS) as NeedField[]), 'name', 'target_width_mm', 'limit'] as const;
-/** The need as it was last measured, stale or not; a first one otherwise. */
-export function startingNeed(recorded: Measurement | null | undefined, gapMm: number): Need {
+/** The post of the series the project was composed as, while its interval is unchanged. */
+export function declaredPost(project: {
+  settings: { gap_mm?: number };
+  format_adaptation?: { series?: { gap_mm: number; post_width_mm: number } };
+}): number | undefined {
+  const series = project.format_adaptation?.series;
+  return series && series.gap_mm === project.settings.gap_mm ? series.post_width_mm : undefined;
+}
+
+/** The need as it was last measured, stale or not; a first one otherwise, with the declared post of the series. */
+export function startingNeed(recorded: Measurement | null | undefined, gapMm: number, postMm?: number): Need {
   if (!recorded)
     return {
-      post_width_mm: gapMm > 0 ? Math.min(gapMm, 40) : 0,
+      post_width_mm: Math.min(gapMm, postMm ?? 40),
       ground_clearance_mm: 0,
       situations: [situationFrom(SIGHTLINE_PRESETS[0], [])],
     };

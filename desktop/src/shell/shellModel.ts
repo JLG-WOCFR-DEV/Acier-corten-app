@@ -192,6 +192,14 @@ export function shellModel({
         (!data ? 'Ouvrez un projet.' : unsaved ? UNSAVED_MESSAGE : data.project.dirty ? 'Analysez le dessin.' : ''),
     },
     {
+      id: 'compose-series',
+      label: 'Composer une série de panneaux…',
+      enabled: native && !busy && !!data && !unsaved && !data.project.dirty,
+      reason:
+        unavailable ||
+        (!data ? 'Ouvrez un projet.' : unsaved ? UNSAVED_MESSAGE : data.project.dirty ? 'Analysez le dessin.' : ''),
+    },
+    {
       id: 'restore-project',
       label: 'Restaurer une sauvegarde complète…',
       enabled: native && !busy && !unsaved,

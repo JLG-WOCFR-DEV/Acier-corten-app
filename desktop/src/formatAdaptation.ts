@@ -41,6 +41,23 @@ export type AdaptedPanel = {
     merged_openings: number;
   } | null;
 };
+export type Series = {
+  layout: 'repeat' | 'mirror' | 'panorama';
+  panels: number;
+  source_panel: number;
+  post_width_mm: number;
+  play_mm: number;
+  reading: 'left_to_right' | 'right_to_left';
+  anchor: 'top' | 'center' | 'bottom';
+};
+export type SeriesPreview = FormatPreview & {
+  assembly_svg: string;
+  series: Series & {
+    gap_mm: number;
+    assembly_width_mm: number;
+    pieces: { mark: string; panel: number; same_as: string | null }[];
+  };
+};
 export type FormatPreview = {
   mode: Mode;
   before_mm: [number, number];
@@ -87,6 +104,12 @@ export function frameText(edges: Edges | null): string {
     : `gauche ${values[0]}, droite ${values[1]}, haut ${values[2]}, bas ${values[3]} mm`;
 }
 
+/** « agrandi de 1,8 % », or « agrandi 3,4 fois » once the percentage says nothing. '' at its own size. */
+export function scaleText(scale: number): string {
+  if (scale <= 1) return '';
+  return `Dessin agrandi ${scale < 2 ? `de ${mm((scale - 1) * 100)} %` : `${mm(scale)} fois`}, sans déformation.`;
+}
+
 /** What the change did to the drawing, in the order the user should read it. */
 export function consequences(panel: AdaptedPanel): string[] {
   const { drawing, before, after } = panel;
@@ -104,8 +127,16 @@ export function consequences(panel: AdaptedPanel): string[] {
     );
   if (drawing.cut_openings)
     lines.push(many(drawing.cut_openings, 'est coupé par le cadre', 'sont coupés par le cadre'));
-  if (drawing.scale > 1) lines.push(`Dessin agrandi de ${mm((drawing.scale - 1) * 100)} %, sans déformation.`);
   return lines;
+}
+
+/** Between two panels: the post and its play on each side, or the play alone. */
+export const interval = (post: number, play: number) => (post ? post + 2 * play : play);
+
+export function seriesProblem({ post_width_mm: post, play_mm: play }: Series): string {
+  if (!(post >= 0 && post <= 500)) return 'Largeur du montant : entre 0 (sans montant) et 500 mm.';
+  if (!(play >= 0 && play <= 100)) return 'Jeu : entre 0 et 100 mm.';
+  return '';
 }
 
 /** A sentence for the first obstacle, or '' when the copy can be prepared. */
@@ -116,4 +147,4 @@ export function targetProblem(width: number, height: number, current: readonly [
   return '';
 }
 
-export const sameRequest = (a: Adaptation | null, b: Adaptation) => JSON.stringify(a) === JSON.stringify(b);
+export const sameRequest = <T>(a: T | null, b: T) => JSON.stringify(a) === JSON.stringify(b);

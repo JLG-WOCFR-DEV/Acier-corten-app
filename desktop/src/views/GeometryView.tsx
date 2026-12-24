@@ -75,6 +75,7 @@ type GeometryParametersProps = {
   perform: (payload: Data) => Promise<Data | undefined>;
   onFrame?: () => void;
   onAdapt?: () => void;
+  onSeries?: () => void;
   onCompare?: () => void;
   importBlocked?: boolean;
   onReviewLocate?: (panel: number, finding: Data | null) => void;
@@ -116,6 +117,7 @@ export function GeometryParameters({
   perform,
   onFrame,
   onAdapt,
+  onSeries,
   onCompare,
   importBlocked,
   onReviewLocate,
@@ -175,6 +177,19 @@ export function GeometryParameters({
               }}
             >
               <ActionIcon name="crop" /> Adapter à un autre format…
+            </button>
+          )}
+          {onSeries && (
+            <button
+              type="button"
+              className="full"
+              disabled={busy || unsaved || !native || importBlocked || data.project.dirty}
+              onClick={(event) => {
+                event.currentTarget.focus();
+                onSeries();
+              }}
+            >
+              <ActionIcon name="copy" /> Composer une série…
             </button>
           )}
           <PanelFormatSelect

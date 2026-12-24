@@ -123,6 +123,7 @@ export function runShellCommand(id: string, input: Input, openPalette: () => voi
     setVariantDialog(true);
   }
   if (id === 'adapt-format') actions.adaptFormat();
+  if (id === 'compose-series') actions.adaptFormat('series');
   if (id === 'restore-project') void actions.restoreProject();
   if (id === 'debug-log') setDebugOpen(true);
   if (id === 'machine-capabilities') setCapOpen(true);

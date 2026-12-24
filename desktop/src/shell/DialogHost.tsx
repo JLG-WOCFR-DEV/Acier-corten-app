@@ -10,6 +10,7 @@ const DebugPanel = lazy(() => import('../DebugPanel'));
 const FormatAdaptationDialog = lazy(() => import('../FormatAdaptationDialog'));
 const ImportFramingDialog = lazy(() => import('../ImportFramingDialog'));
 const ImportPreviewDialog = lazy(() => import('../ImportPreviewDialog'));
+const PanelSeriesDialog = lazy(() => import('../PanelSeriesDialog'));
 const ProjectVariantDialog = lazy(() => import('../ProjectVariantDialog'));
 
 /** One boundary per window, so loading one never hides another that is already open. */
@@ -117,6 +118,21 @@ export function DialogHost({
             error={error}
             perform={perform}
             onCreate={(name, adaptation) => void actions.duplicateProject(name, adaptation)}
+            onClose={() => setVariantDialog(false)}
+          />
+        </Loading>
+      )}
+      {variantDialog === 'series' && data && (
+        <Loading>
+          <PanelSeriesDialog
+            path={data.path}
+            name={data.project.name}
+            settings={data.project.settings}
+            panel={panel}
+            busy={busy}
+            error={error}
+            perform={perform}
+            onCreate={(name, series) => void actions.duplicateProject(name, { series })}
             onClose={() => setVariantDialog(false)}
           />
         </Loading>

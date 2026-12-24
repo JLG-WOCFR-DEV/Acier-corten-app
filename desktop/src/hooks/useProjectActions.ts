@@ -671,10 +671,10 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       setError(String(e));
     }
   }
-  function adaptFormat() {
+  function adaptFormat(window: 'format' | 'series' = 'format') {
     if (!data || !native || busy || !requireSaved()) return;
     setError('');
-    setVariantDialog('format');
+    setVariantDialog(window);
   }
   async function duplicateProject(name: string, adaptation?: Data) {
     if (!data || busy || !requireSaved()) return;

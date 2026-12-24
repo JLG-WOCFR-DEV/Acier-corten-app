@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActionIcon, IconButton } from './ActionIcon';
 import {
+  declaredPost,
   INSTALLATION_FIELDS,
   leaks,
   LIMIT_RANGES,
@@ -30,6 +31,8 @@ type Props = {
   unsaved: boolean;
   dirty: boolean;
   gapMm: number;
+  /** Holds the post declared when the series was composed. */
+  project?: Parameters<typeof declaredPost>[0];
   /** The need and its measurement recorded in the project (snapshot.privacy_measurement), current or stale. */
   recorded?: Measurement | null;
   /** Holds what is typed until it is measured, while another screen is shown. */
@@ -227,11 +230,13 @@ export default function PrivacySightlinePanel({
   unsaved,
   dirty,
   gapMm,
+  project,
   recorded,
   kept,
   perform,
 }: Props) {
-  const [need, show] = useState<Need>(() => kept?.need ?? startingNeed(recorded, gapMm));
+  const postMm = project && declaredPost(project);
+  const [need, show] = useState<Need>(() => kept?.need ?? startingNeed(recorded, gapMm, postMm));
   const setNeed = (next: Need) => {
     if (kept) kept.need = next;
     show(next);
@@ -255,7 +260,7 @@ export default function PrivacySightlinePanel({
       : unsaved || dirty
         ? 'Enregistrez puis analysez le panneau pour le mesurer.'
         : problem,
-    changed = recorded?.current && !sameNeed(need, startingNeed(recorded, gapMm));
+    changed = recorded?.current && !sameNeed(need, startingNeed(recorded, gapMm, postMm));
   const replace = (index: number, next: Situation) =>
     setNeed({ ...need, situations: situations.map((row, i) => (i === index ? next : row)) });
   return (

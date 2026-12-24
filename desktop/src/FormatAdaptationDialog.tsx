@@ -5,6 +5,7 @@ import {
   asked,
   consequences,
   edgesText,
+  scaleText,
   frameText,
   KIND_NAMES,
   mm,
@@ -112,7 +113,7 @@ const PanelComparison = memo(function PanelComparison({ row, preview }: { row: A
           ))}
         </tbody>
       </table>
-      {consequences(row).map((line) => (
+      {[...consequences(row), scaleText(drawing?.scale ?? 1)].filter(Boolean).map((line) => (
         <p key={line}>{line}</p>
       ))}
     </section>

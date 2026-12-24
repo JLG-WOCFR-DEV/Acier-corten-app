@@ -161,6 +161,23 @@ def _spread(opening, field, new_field):
     return affinity.translate(opening, *moves)
 
 
+def clip(openings, window, narrowest):
+    """Openings cut by a field, how many are cut, and how many become too narrow to keep.
+
+    A sliver narrower than the smallest opening of the workshop would only be a burn mark."""
+    kept, cut, dropped = [], 0, 0
+    for opening in openings:
+        inside = polygons(opening.intersection(window))
+        if not inside:
+            continue
+        wide = [p for p in inside if not p.buffer(-narrowest / 2).is_empty]
+        if len(inside) != 1 or not inside[0].equals_exact(opening, 1e-6):
+            cut += bool(wide)
+        dropped += not wide
+        kept.extend(wide)
+    return kept, cut, dropped
+
+
 def _adapt_panel(geometry, locks, settings, target, mode):
     """The panel on its new format, and what the change did to the drawing."""
     width, height = settings.panel_width_mm, settings.panel_height_mm
@@ -188,15 +205,11 @@ def _adapt_panel(geometry, locks, settings, target, mode):
             centre = ((field[0] + field[2]) / 2, (field[1] + field[3]) / 2)
             shift = [(new_field[i] + new_field[i + 2]) / 2 - centre[i] for i in (0, 1)]
             window = box(*new_field)
-            for opening in openings:
-                whole = affinity.translate(affinity.scale(opening, scale, scale, origin=centre), *shift)
-                inside = polygons(whole.intersection(window))
-                # A sliver narrower than the smallest opening of the workshop would only be a burn mark.
-                kept = [p for p in inside if not p.buffer(-settings.hole_alert_mm / 2).is_empty]
-                if len(inside) != 1 or not inside[0].equals_exact(whole, 1e-6):
-                    touching += bool(kept)
-                dropped += not kept
-                moved.extend(kept)
+            moved, touching, dropped = clip(
+                [affinity.translate(affinity.scale(p, scale, scale, origin=centre), *shift) for p in openings],
+                window,
+                settings.hole_alert_mm,
+            )
     joined = unary_union(moved) if moved else box(0, 0, 0, 0)
     merged = max(0, len(moved) - len(polygons(joined))) if mode == "redistribute" else 0
     changed = box(0, 0, new_width, new_height).difference(joined)
@@ -275,6 +288,10 @@ def prepare(root, request):
     """Everything about the adapted drawing. Reads the project, writes nothing."""
     from .cutting_workflow import load_project_brief, prepare_project_analysis
 
+    if isinstance(request, dict) and "series" in request:
+        from .panel_series import prepare_series
+
+        return prepare_series(root, request)
     if not isinstance(request, dict) or set(request) - {"width_mm", "height_mm", "mode", "locks"}:
         raise InputError("Adaptation au format : champs inconnus.")
     if request.get("mode") not in MODES:
@@ -345,10 +362,15 @@ def preview(root, request):
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "panel.svg"
         for index, row in enumerate(ready["panels"]):
-            row["before_svg"] = write_svg(path, ready["before"][index], old.panel_width_mm, old.panel_height_mm)
+            before = ready["before"][0 if "series" in ready else index]
+            row["before_svg"] = write_svg(path, before, old.panel_width_mm, old.panel_height_mm)
             row["after_svg"] = (
                 write_svg(path, ready["after"][index], new.panel_width_mm, new.panel_height_mm) if ready["after"] else None
             )
+        extra = {}
+        if "series" in ready:
+            extra["series"] = ready["series"]
+            extra["assembly_svg"] = write_svg(path, assembled(ready), new.width_mm, new.panel_height_mm)
     return {
         "schema_version": 1,
         "purpose": "format_preview_not_applied",
@@ -359,7 +381,14 @@ def preview(root, request):
         "applicable": bool(ready["after"]),
         "locks": ready["locks"],
         "panels": ready["panels"],
+        **extra,
     }
+
+
+def assembled(ready):
+    """The pieces side by side at their interval, as they are mounted."""
+    step = ready["target"].panel_width_mm + ready["target"].gap_mm
+    return unary_union([affinity.translate(g, xoff=i * step) for i, g in enumerate(ready["after"])])
 
 
 def build_copy(source, request, destination):
@@ -375,8 +404,7 @@ def build_copy(source, request, destination):
     if not ready["after"]:
         raise InputError("Un élément fixe sort du nouveau format ou en recouvre un autre : repositionnez-le.")
     target, original = ready["target"], ready["project"]
-    step = target.panel_width_mm + target.gap_mm
-    whole = unary_union([affinity.translate(g, xoff=i * step) for i, g in enumerate(ready["after"])])
+    whole = assembled(ready)
     with tempfile.TemporaryDirectory() as folder:
         drawing = Path(folder) / f"{Path(original['source']['original_name']).stem[:80]}-adapte.svg"
         write_svg(drawing, whole, target.width_mm, target.panel_height_mm)
@@ -399,6 +427,7 @@ def build_copy(source, request, destination):
             {key: row[key] for key in ("panel", "kind", "rect_mm", "new_rect_mm", "x", "y", "position_mm")}
             for row in ready["locks"]
         ],
+        **({"series": ready["series"]} if "series" in ready else {}),
     }
     sidecars = {}
     profile = workshop_profile.load(ready["root"])["profile"]

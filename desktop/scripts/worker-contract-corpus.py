@@ -244,6 +244,8 @@ def capture_corpus(base):
     adapted = dict(width_mm=current['project']['settings']['panel_width_mm']*1.016,
                    height_mm=current['project']['settings']['panel_height_mm']*1.016, mode='redistribute')
     call('preview_format', path=root, adaptation=adapted)
+    call('preview_format', path=root, adaptation=dict(series=dict(layout='mirror', panels=2, source_panel=1,
+         post_width_mm=60, play_mm=5, reading='left_to_right', anchor='center')))
     call('duplicate_project', path=root, expected_updated_utc=current['project']['updated_utc'], name='Copie adaptée',
          adaptation=adapted)
     catalog = call('motif_catalog')

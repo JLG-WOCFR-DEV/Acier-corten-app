@@ -519,13 +519,25 @@ const lock = {
   position_mm: nullable(point),
 };
 const formatMode = Schema.Literals(['redistribute', 'crop']);
+const series = {
+  layout: Schema.Literals(['repeat', 'mirror', 'panorama']),
+  panels: integer.check(Schema.isBetween({ minimum: 2, maximum: 3 })),
+  source_panel: panel,
+  post_width_mm: nonnegative,
+  play_mm: nonnegative,
+  reading: Schema.Literals(['left_to_right', 'right_to_left']),
+  anchor: Schema.Literals(['top', 'center', 'bottom']),
+};
+/** Roadmap E4: one drawing over a row of panels. */
+const SeriesAdaptation = record({ series: record(series) });
 /** Roadmap E3: the drawing on another format. Without `locks`, the engine proposes them. */
-export const FormatAdaptation = record({
+const AnotherFormat = record({
   width_mm: positive,
   height_mm: positive,
   mode: formatMode,
   locks: optional(Schema.Array(record(lock)).check(Schema.isMaxLength(64))),
 });
+export const FormatAdaptation = Schema.Union([AnotherFormat, SeriesAdaptation]);
 const edges = record({ left: finite, top: finite, right: finite, bottom: finite });
 const formatFigures = record({
   metal_area_mm2: nonnegative,
@@ -542,6 +554,15 @@ export const FormatPreview = record({
   before_mm: point,
   after_mm: point,
   applicable: Schema.Boolean,
+  assembly_svg: optional(text),
+  series: optional(
+    record({
+      ...series,
+      gap_mm: nonnegative,
+      assembly_width_mm: positive,
+      pieces: Schema.Array(record({ mark: text, panel, same_as: nullable(text) })),
+    }),
+  ),
   locks: Schema.Array(
     record({
       ...lock,

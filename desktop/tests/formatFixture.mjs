@@ -64,3 +64,26 @@ export function formatPreview({ width_mm, height_mm, mode, locks = [hole] }) {
     ],
   };
 }
+
+export function seriesPreview(series) {
+  const [row] = formatPreview({ width_mm: 900, height_mm: 1800, mode: 'crop' }).panels;
+  const gap = series.post_width_mm ? series.post_width_mm + 2 * series.play_mm : series.play_mm;
+  const width = series.panels * 900 + (series.panels - 1) * gap;
+  const same = (index) => (series.layout === 'repeat' ? 0 : series.layout === 'mirror' ? index % 2 : index);
+  const indexes = Array.from({ length: series.panels }, (_, index) => index);
+  return {
+    ...formatPreview({ width_mm: 900, height_mm: 1800, mode: 'crop', locks: [] }),
+    panels: indexes.map((index) => ({ ...row, panel: index + 1 })),
+    assembly_svg: svg([width, 1800]),
+    series: {
+      ...series,
+      gap_mm: gap,
+      assembly_width_mm: width,
+      pieces: indexes.map((index) => ({
+        mark: `P${index + 1}`,
+        panel: index + 1,
+        same_as: same(index) === index ? null : `P${same(index) + 1}`,
+      })),
+    },
+  };
+}

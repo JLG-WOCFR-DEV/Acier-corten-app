@@ -1,6 +1,6 @@
 # Lot E — Dessiner pour le lieu et la série
 
-Vérification du 24 décembre 2026, sous Linux. E1, E2 et E3 sont faits ; E4 et E5 restent à faire.
+Vérification du 24 décembre 2026, sous Linux. E1 à E4 sont faits ; E5 reste à faire.
 
 ## Ce qui change
 
@@ -20,9 +20,9 @@ Pour un passage, la position la plus défavorable est cherchée tous les 25 mm (
 
 | Contrôle | Résultat |
 |---|---|
-| Suite Python | 2 656 réussis, 1 ignoré |
-| Tests d'interface | 811 réussis |
-| Contrats Rust | 4 tests, 107 opérations (4 manquaient avant ce lot) |
+| Suite Python | 2 699 réussis, 1 ignoré |
+| Tests d’interface | 819 réussis |
+| Contrats Rust | 4 tests, 108 opérations (4 manquaient avant ce lot) |
 | Recettes navigateur | besoin d'intimité 19 points, accessibilité 17, espace de travail 11, parcours 12 |
 | Recette E1 | 16 % échoue pour 15 % sans tolérance ; joint, hauteur, panneau et épaisseur périment la mesure (tests) |
 | Recette E2 | plaque pleine, cadre seul, poteau masquant, jour entre deux plaques (tests) |
@@ -64,3 +64,23 @@ Revu dans l'application installée, dans un affichage séparé, sur deux panneau
 Essai dans l'application : 24,3 → 25,5 kg en répartissant ; 25,0 kg et 1,8 % d'agrandissement en recadrant.
 
 **Défaut trouvé en chemin, corrigé à part.** Le comparateur de compositions (lot B) rendait la fenêtre entièrement blanche à l'affichage des résultats, et la retouche IA contenait la même erreur. Reproduit puis corrigé dans l'application installée pour le comparateur ; la retouche IA n'a été vérifiée que par les tests.
+
+## E4 — Un dessin sur deux ou trois panneaux
+
+« Composer une série… » prépare la vue montée, puis crée une copie indépendante, déjà analysée.
+
+- **Répété** (une seule pièce à découper), **miroir** (deux pièces) ou **panorama** (le dessin est agrandi sur toute la largeur et continue derrière les montants).
+- L'intervalle est calculé et expliqué : largeur du montant + deux fois le jeu, ou le jeu seul sans montant. Ces valeurs sont déclarées par l'utilisateur, à confirmer avec l'atelier et le poseur.
+- Sens de lecture pour le miroir et le panorama ; haut, milieu ou bas du dessin pour le panorama.
+- Chaque pièce est découpée dans son cadre, puis retrouve ses marges, ses perçages et ses réserves. Les pièces sont repérées P1, P2, P3, vue de face, de gauche à droite ; les identiques sont signalées.
+- Le montant déclaré est repris par la mesure d'intimité tant que l'intervalle n'a pas changé.
+
+| Contrôle E4 | Résultat |
+|---|---|
+| 2 et 3 panneaux, avec et sans montant, trois dispositions | chaque pièce est d'un seul tenant, marges et perçages identiques à l'original |
+| Ligne oblique en panorama, montants de 0, 60 et 200 mm | la ligne ressort du montant à moins de 1 mm de sa prolongation |
+| Trois DXF relus et remontés à l'intervalle de 70 mm | conformes à l'aperçu, écart total sous 3 mm² |
+| 37 motifs du catalogue × 3 dispositions | 110 essais sur 111 sans pièce détachée |
+| Application installée | panorama de trois panneaux : 2 840 mm, trois pièces, copie ouverte et découpable selon les seuils provisoires |
+
+Réserves E4 : l'essai en échec est un dessin **sans marge**, dont l'ajour va jusqu'au bord de la plaque ; la pièce détachée est signalée dans l'aperçu. Le panorama agrandit un dessin prévu pour un panneau (3,4 fois sur trois panneaux) : pour garder la finesse du motif, mieux vaut partir d'une image large. Les montants eux-mêmes, leurs fixations et leur tenue ne sont pas calculés.
