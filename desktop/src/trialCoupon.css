@@ -96,3 +96,6 @@
   width: 100%;
   height: auto;
 }
+.trial-coupon label[for] {
+  margin-right: 0.5rem;
+}

@@ -67,7 +67,8 @@
 .lot-figures dt {
   color: var(--text-secondary);
 }
-.lot-figures dd {
+.sheet-lot .lot-figures dd {
+  text-align: left;
   margin: 0;
   font-weight: 600;
 }

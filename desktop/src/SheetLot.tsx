@@ -184,6 +184,7 @@ function QuoteForm({ disabled, record }: { disabled: boolean; record: (quote: Da
 export default function SheetLot({
   path,
   revision,
+  basis,
   coupons,
   quotes,
   quantitiesPending = false,
@@ -193,6 +194,8 @@ export default function SheetLot({
 }: {
   path: string;
   revision: string | null;
+  /** What the lot reads besides the analysis, such as the saved quantities: a count holds for one of these. */
+  basis: string;
   coupons: readonly CouponRecordData[];
   quotes: readonly SupplierQuoteRecordData[];
   /** Quantities typed in the dossier and not saved: this count reads the saved ones. */
@@ -203,15 +206,19 @@ export default function SheetLot({
 }) {
   const [couponId, setCouponId] = useState(''),
     [lot, setLot] = useState<SheetLotData | null>(null),
+    [counted, setCounted] = useState(''),
     [issue, setIssue] = useState('');
   const locked = busy || unsaved || !revision;
-  // Any saved change of the project may change the lot: the figures shown are those of the last count.
-  const shown = lot?.revision === revision && !unsaved ? lot : null;
+  // Figures counted before a new analysis or new quantities are never shown as today's.
+  const current = !!lot && lot.revision === revision && counted === basis;
+  const shown = current && !unsaved ? lot : null;
   async function count(coupon = couponId) {
     setIssue('');
     const answer = await perform({ operation: 'describe_sheet_lot', path, coupon_id: coupon || null });
-    if (answer) setLot(answer as SheetLotData);
-    else setIssue('Tôles non comptées. Réessayez.');
+    if (answer) {
+      setLot(answer as SheetLotData);
+      setCounted(basis);
+    } else setIssue('Tôles non comptées. Réessayez.');
     return !!answer;
   }
   const standing = new Map(shown?.quotes.entries.map((row) => [row.id, row]));
@@ -253,6 +260,9 @@ export default function SheetLot({
         <p className="helper">Les quantités du dossier ne sont pas enregistrées. Le compte ne les lit pas encore.</p>
       )}
       {unsaved && <p className="helper">Enregistrez et analysez le panneau avant de compter les tôles.</p>}
+      {lot && !current && !unsaved && (
+        <p className="helper">Le dossier a changé depuis le dernier compte. Comptez de nouveau les tôles.</p>
+      )}
       {issue && <p role="alert">{issue}</p>}
       {shown && (
         <div>

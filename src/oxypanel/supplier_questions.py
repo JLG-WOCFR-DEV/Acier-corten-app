@@ -36,8 +36,8 @@ ROTATION_LABELS = {
 }
 AVAILABILITY_LABELS = {"capacity": "capacité machine", "quote": "sur devis", "confirmed": "disponible"}
 APP = "Repère provisoire de l’application"
-STUDY = "Étude brise-vue du 26 octobre 2026, repère non confirmé"
-REVIEW = "Bilan du 17 octobre 2026, ordre de grandeur non confirmé"
+STUDY = "Étude brise-vue, repère non confirmé"
+REVIEW = "Bilan de découpe, ordre de grandeur non confirmé"
 
 # (key, group, label, question). `placement.*` rows split one profile rule into the questions it answers.
 QUESTIONS = (
@@ -226,7 +226,7 @@ def _published(key, supplier):
 
 def _assumed(key, settings, rules, scope, quantities, today):
     """Value the project uses when the profile says nothing, with where it comes from."""
-    here = f"Réglages du projet au {_day(today)}"
+    here = "Réglages du projet"
     where = scope_text(scope)
 
     def threshold(name):

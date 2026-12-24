@@ -131,6 +131,7 @@ export default function DossierView({
             path={data.path}
             revision={data.project.active_revision}
             coupons={data.project.coupons ?? []}
+            basis={JSON.stringify([data.dossier_inputs?.etag, data.project.mechanical])}
             quotes={data.project.supplier_quotes ?? []}
             quantitiesPending={quantityDirty}
             busy={busy}
