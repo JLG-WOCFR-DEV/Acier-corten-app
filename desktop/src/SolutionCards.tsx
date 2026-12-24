@@ -39,7 +39,8 @@ type Props = {
   proposal: Data;
   shown: string;
   busy: boolean;
-  onShow: (proposal: Data) => void;
+  /** Absent once the drawing has changed since the search: the figures stay to be read, nothing can be applied. */
+  onShow?: (proposal: Data) => void;
   comparator: { path: string; panel: number; native: boolean; perform: (payload: Data) => Promise<Data | undefined> };
 };
 
@@ -54,8 +55,14 @@ export default function SolutionCards({ proposal, shown, busy, onShow, comparato
   return (
     <section className="solution-cards" aria-label="Solutions de renfort">
       <h4>{solutions.length > 1 ? `${solutions.length} solutions distinctes` : 'Une seule solution distincte'}</h4>
+      {!onShow && (
+        <p role="status">
+          Le dessin a changé depuis cette recherche. Ces chiffres restent lisibles ; relancez la recherche pour choisir
+          une autre solution.
+        </p>
+      )}
       <p className="helper">
-        Dessin actuel : flèche {number(reference)} mm.{' '}
+        {onShow ? 'Dessin actuel' : 'Dessin de départ'} : flèche {number(reference)} mm.{' '}
         {solutions.length > 1
           ? `Les autres pistes retenues restent sous ${number(search.alternatives_admitted_mm)} mm au criblage.`
           : 'Aucune autre piste criblée n’apporte assez avec un dessin différent.'}
@@ -105,7 +112,7 @@ export default function SolutionCards({ proposal, shown, busy, onShow, comparato
             {item.two_people && !item.excluded.length && (
               <p role="note">Tôle trop lourde pour une personne seule, comme le dessin actuel.</p>
             )}
-            {own && (
+            {own && onShow && (
               <button type="button" disabled={busy} aria-pressed={shown === own.id} onClick={() => onShow(own)}>
                 {shown === own.id ? 'Affichée sur le dessin' : 'Voir cette solution'}
               </button>

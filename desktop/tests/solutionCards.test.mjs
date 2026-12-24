@@ -31,13 +31,13 @@ const proposal = (solutions, alternatives = [other]) => ({
   alternatives,
   reinforcement_search: { solutions, alternatives_admitted_mm: 0.15, verification: [{ baseline_mm: 0.18 }] },
 });
-const markup = (value, shown = 'proposal-1') =>
+const markup = (value, shown = 'proposal-1', onShow = () => {}) =>
   renderToStaticMarkup(
     createElement(SolutionCards, {
       proposal: value,
       shown,
       busy: false,
-      onShow() {},
+      onShow,
       comparator: { path: '/p', panel: 1, native: true, perform: async () => undefined },
     }),
   );
@@ -106,4 +106,11 @@ test('a bar that a shorter one matches is neither shown first nor listed first',
   );
   assert.equal(firstShown(proposal([solution('s1', { excluded: ['x'] })])).id, 'proposal-1');
   assert.equal(firstShown({ id: 'old', reinforcement_search: {} }).id, 'old');
+});
+
+test('once the drawing has changed the figures stay, with nothing left to apply', () => {
+  const html = markup(proposal([solution('s1'), solution('s2', { proposal_id: 'proposal-2' })]), 'proposal-1', null);
+  assert.match(text(html), /Le dessin a changé depuis cette recherche.*relancez la recherche/);
+  assert.match(text(html), /Dessin de départ : flèche 0,18 mm/);
+  assert.doesNotMatch(html, /Voir cette solution|Affichée sur le dessin/);
 });

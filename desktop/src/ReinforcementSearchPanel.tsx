@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import ProtectedZonesEditor from './ProtectedZonesEditor';
-import SolutionCards, { firstShown } from './SolutionCards';
+import SolutionCards, { firstShown, solutionTitle } from './SolutionCards';
 import type { Rect } from './RectInputs';
 import { findingCodesText } from './journeyMessages';
 import { describeSearchCase } from './searchCase';
@@ -11,6 +11,8 @@ import type { Data } from './workbench/types';
 type Props = {
   path: string;
   panel: number;
+  /** Drawing in force: a search made on another one can be read, not applied. */
+  revision: string;
   widthMm: number;
   heightMm: number;
   previewSvg?: string;
@@ -62,6 +64,7 @@ export function capacityNote(capacity?: Data): string {
 export default function ReinforcementSearchPanel({
   path,
   panel,
+  revision,
   widthMm,
   heightMm,
   previewSvg,
@@ -118,6 +121,8 @@ export default function ReinforcementSearchPanel({
   }
 
   const search = proposal?.reinforcement_search;
+  // Applying a solution, undoing it or any other change makes a new drawing: the engine refuses the older proposals.
+  const stale = !!proposal && proposal.base_revision !== revision;
   return (
     <div className="reinforcement-search-panel" data-reinforcement-search="auto">
       <p className="helper">
@@ -244,6 +249,9 @@ export default function ReinforcementSearchPanel({
             </p>
           )}
           {capacityNote(search.capacity) && <p className="helper">{capacityNote(search.capacity)}</p>}
+          {search.solutions?.length > 1 && (
+            <p className="helper">Piste suivie par la recherche : « {solutionTitle(search.solutions[0], 0)} ».</p>
+          )}
           {search.verification.map((item: Data) => (
             <p className="helper" key={item.mesh_mm}>
               Maille {number(item.mesh_mm)} mm : {number(item.baseline_mm, 4)} → {number(item.final_mm, 4)} mm (−
@@ -273,7 +281,7 @@ export default function ReinforcementSearchPanel({
               proposal={proposal}
               shown={shown}
               busy={busy}
-              onShow={show}
+              onShow={stale ? undefined : show}
               comparator={{ path, panel, native, perform }}
             />
           )}
@@ -309,17 +317,19 @@ export default function ReinforcementSearchPanel({
             ))}
           </details>
           <p className="helper">{search.notice}</p>
-          <button
-            type="button"
-            className="full"
-            disabled={busy}
-            onClick={() => {
-              setProposal(null);
-              onKeepOriginal();
-            }}
-          >
-            Conserver l’original
-          </button>
+          {!stale && (
+            <button
+              type="button"
+              className="full"
+              disabled={busy}
+              onClick={() => {
+                setProposal(null);
+                onKeepOriginal();
+              }}
+            >
+              Conserver l’original
+            </button>
+          )}
         </section>
       )}
     </div>

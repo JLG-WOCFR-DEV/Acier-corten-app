@@ -560,6 +560,7 @@ export function GeometryParameters({
                     key={`${data.path}:${panel}`}
                     path={data.path}
                     panel={panel}
+                    revision={data.project.active_revision ?? ''}
                     widthMm={settings.panel_width_mm}
                     heightMm={settings.panel_height_mm}
                     previewSvg={data.panels?.find((piece: Data) => piece.index === panel)?.preview_svg}
