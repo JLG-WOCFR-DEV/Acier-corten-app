@@ -503,7 +503,7 @@ def create_mask_project(folder, source, mask):
     arbitration = mask.get("arbitration")
     if arbitration is not None:
         arbitration = validate_arbitration(arbitration)
-    from .conformance import binarize, conform_trace, fit, repair_summary, vectorize_mask
+    from .conformance import binarize, conform_trace, fit, repair_summary, vectorize_mask, without_specks
     repair = mask.get("local_attachments", False)
     if type(repair) is not bool:
         raise InputError("Option de raccords locaux invalide.")
@@ -538,6 +538,11 @@ def create_mask_project(folder, source, mask):
             vector_versions.append(framed)
         else:
             added_area = 0.0
+        placed, specks = without_specks(placed, max(placement["scale_mm_per_px"]), nominal)
+        if specks:
+            cleaned = work / "masque-sans-poussieres.svg"
+            write_svg(cleaned, placed, settings.panel_width_mm, settings.panel_height_mm)
+            vector_versions.append(cleaned)
         if repair:
             _, repair_svg, _, repair_report = conform_trace(
                 placed, spec, max(placement["scale_mm_per_px"]), workshop, preserve_details=True)
@@ -569,6 +574,8 @@ def create_mask_project(folder, source, mask):
                  "required_metal": {"border_mm": spec["border_mm"], "added_area_mm2": added_area,
                                     "protected_zone_count": len(spec.get("protected_zones", []))},
                  "local_attachments": repair, "local_attachments_requested": mask.get("local_attachments", False),
+                 # Floating trace debris taken out at import, one undo step of its own.
+                 **({"specks_removed": specks} if specks else {}),
                  # What the requested repair changed, kept with the brief so the drift stays auditable.
                  **({"repair": repaired_summary} if mask.get("local_attachments", False) else {}),
                  "threshold": threshold, "vectorization": tracing, "placement": placement}}

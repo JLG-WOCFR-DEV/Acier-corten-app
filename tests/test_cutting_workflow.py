@@ -219,7 +219,7 @@ def test_local_attachments_preserve_the_raw_vector_and_white_slots(tmp_path):
     low_resolution = tmp_path / "photo"
     workflow.create_mask_project(low_resolution, source, mask)
     _, project = projects.load(low_resolution)
-    assert project["source"]["path"] == "sources/masque-gabarit.svg"
+    assert project["source"]["path"] == "sources/masque-sans-poussieres.svg"
     assert all(v["path"] != "sources/masque-raccorde.svg" for v in project["source_versions"])
     refused = workflow.load_project_brief(low_resolution)["image_mask"]["repair"]
     assert refused["status"] == "photo_review_required"
@@ -230,6 +230,35 @@ def test_local_attachments_preserve_the_raw_vector_and_white_slots(tmp_path):
     island = next(f for f in report["panels"][0]["findings"] if f["code"] == "DISCONNECTED_METAL")
     assert island["severity"] == "error"
     assert island["evidence"]["bridge_threshold_px"] == pytest.approx(3)
+
+
+def test_floating_trace_specks_leave_at_import_as_their_own_undo_step(tmp_path):
+    """The witness tree arrived with 66 islands of one to eleven pixels that no bridge could anchor."""
+    from PIL import Image, ImageDraw
+    from oxypanel import corrections
+    from oxypanel.conformance import describe_specks
+    from oxypanel.geometry import polygons
+    from oxypanel.svg import read_svg
+
+    source = tmp_path / "ramures.png"
+    image = Image.new("L", (400, 600), 255)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, 399, 599), outline=0, width=45)
+    for x in (100, 150, 200):
+        draw.rectangle((x, 300, x + 2, 302), fill=0)  # nine pixels each
+    draw.rectangle((100, 400, 119, 419), fill=0)  # a real island stays, to be linked
+    image.save(source)
+    spec = {**SPEC, "protected_zones": [[150, 100, 0.5, 0.5]]}
+    root = tmp_path / "projet"
+    workflow.create_mask_project(root, source, dict(spec=spec, description="x", prompt="x", target=40, tolerance=5))
+    _, project = projects.load(root)
+    before, after = [read_svg(root / v["path"], 200, 300, .15) for v in project["source_versions"][-2:]]
+    assert len(polygons(before)) == 6 and len(polygons(after)) == 3
+    assert min(p.area for p in polygons(after)) == pytest.approx(0.25)  # metal the brief asks for, however small
+    assert workflow.load_project_brief(root)["image_mask"]["specks_removed"] == 3
+    assert describe_specks(3).startswith("3 poussières") and describe_specks(1).startswith("1 poussière ")
+    corrections.history(root, -1)
+    assert projects.load(root)[1]["source"]["path"] == project["source_versions"][-2]["path"]
 
 
 def test_image_import_adds_only_nominal_frame_and_reserved_metal(tmp_path):
@@ -248,7 +277,7 @@ def test_image_import_adds_only_nominal_frame_and_reserved_metal(tmp_path):
     workflow.create_mask_project(root, source, dict(spec=spec, description="Bambou", prompt="Masque", target=40, tolerance=5))
     _, project = projects.load(root)
     assert [v["path"] for v in project["source_versions"]] == [
-        "sources/original.png", "sources/masque.svg", "sources/masque-gabarit.svg",
+        "sources/original.png", "sources/masque.svg", "sources/masque-gabarit.svg", "sources/masque-sans-poussieres.svg",
     ]
     assert project["source"] == project["source_versions"][-1]
     assert (root / "sources/original.png").read_bytes() == source.read_bytes()

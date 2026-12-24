@@ -195,10 +195,13 @@ def dispatch(request):
             created = create_mask_project(_required_text(request, "path"), _required_text(request, "source"), request["image_brief"])
             from pathlib import Path
             from .cutting_workflow import load_project_brief
-            repair = (load_project_brief(Path(created["path"])) or {}).get("image_mask", {}).get("repair")
-            if repair:
-                from .conformance import describe_repair
-                emit("progress", {"stage": operation, "message": describe_repair(repair)})
+            mask = (load_project_brief(Path(created["path"])) or {}).get("image_mask", {})
+            from .conformance import describe_repair, describe_specks
+            said = [describe_specks(mask["specks_removed"])] if mask.get("specks_removed") else []
+            if mask.get("repair"):
+                said.append(describe_repair(mask["repair"]))
+            if said:
+                emit("progress", {"stage": operation, "message": " ".join(said)})
             return created
         return projects.new_project(
             _required_text(request, "path"), _required_text(request, "source"), request.get("settings")

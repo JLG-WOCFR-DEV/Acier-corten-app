@@ -50,6 +50,10 @@ SMALL_OPENINGS = {"CUTOUT_NECK", "CUTOUT_TIP", "SMALL_CUTOUT"}
 EXTRA_RETOUCH_FRACTION = 0.025
 
 
+# Aire en deçà de laquelle un métal détaché n'est qu'un reste de tracé, en pixels de l'image.
+SPECK_PIXELS = 12
+
+
 def _otsu(gray):
     counts = np.bincount(gray.ravel(), minlength=256).astype(float)
     total = counts.sum()
@@ -192,6 +196,20 @@ def widen_stems(geometry, minimum, margin, long_bridge=None):
         if grown:
             geometry = _clean(unary_union([geometry, *grown]))
     return geometry, count
+
+
+def without_specks(geometry, scale, required=None):
+    """Retire le métal flottant de moins de douze pixels : un reste de tracé, qui tomberait à la découpe.
+
+    Un pont ne peut pas s'y ancrer ; le garder laisserait un îlot impossible à relier. Le métal
+    demandé par le brief (`required`) reste, quelle que soit sa taille."""
+    parts = polygons(geometry)
+    if len(parts) < 2:
+        return geometry, 0
+    main = max(parts, key=lambda p: p.area)
+    kept = [p for p in parts if p is main or p.area >= SPECK_PIXELS * scale**2
+            or required is not None and p.intersects(required)]
+    return (geometry, 0) if len(kept) == len(parts) else (unary_union(kept), len(parts) - len(kept))
 
 
 def connect(geometry, frame, minimum, long_bridge, dust_area, margin):
@@ -524,6 +542,12 @@ def describe_repair(summary):
             f"écart maximal {deviation} mm. "
             + ("Aucun constat de découpe restant." if not remaining
                else "Constats de découpe restants à traiter : " + ", ".join(remaining) + "."))
+
+
+def describe_specks(count):
+    """Phrase lue après l'import, quand des restes de tracé ont été retirés."""
+    return ("1 poussière de métal flottante retirée (moins de 12 pixels)." if count == 1
+            else f"{count} poussières de métal flottantes retirées (moins de 12 pixels chacune).")
 
 
 def _unchanged(raw, svg, check, report):
