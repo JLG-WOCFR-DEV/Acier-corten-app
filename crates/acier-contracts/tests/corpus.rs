@@ -345,7 +345,7 @@ fn known_operations_match_python_dispatcher_inventory_and_decode_all_real_corpus
         }
     }
 
-    assert_eq!(seen_ops.len(), 112, "expected 112 unique operations in corpus");
+    assert_eq!(seen_ops.len(), 115, "expected 115 unique operations in corpus");
     assert!(
         strongly_typed_count >= 90,
         "expected >= 90 strongly typed records out of {}, got {strongly_typed_count}",

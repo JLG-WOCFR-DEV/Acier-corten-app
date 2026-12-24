@@ -515,6 +515,17 @@ def dispatch(request):
         from .laser_zones import inspect_project
         return inspect_project(_required_text(request, "path"), _required_value(request, "panel"),
                                request.get("expected_revision"))
+    if operation == "prepare_trial_coupon":
+        from .coupon_record import describe
+        return describe(_required_text(request, "path"), _required_value(request, "choices"), request.get("expected_revision"))
+    if operation == "export_trial_coupon":
+        from .coupon_record import export
+        return export(_required_text(request, "path"), _required_text(request, "destination"),
+                      _required_value(request, "choices"), _required_text(request, "expected_revision"))
+    if operation == "record_coupon_reading":
+        from .coupon_record import measure
+        return measure(_required_text(request, "path"), _required_text(request, "coupon_id"),
+                       _required_text(request, "expected_archive_sha256"), _required_value(request, "reading"))
     if operation == "supplier_questions":
         from .supplier_questions import describe
         return describe(_required_text(request, "path"))

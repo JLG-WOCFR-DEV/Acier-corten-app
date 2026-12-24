@@ -2,13 +2,15 @@ import { Schema } from 'effect';
 import { finite, natural, nonnegative, nullable, panel, point, positive, text } from './primitives.ts';
 
 const level = Schema.Literals(['crossed', 'near', 'clear']);
-const rule = Schema.Struct({
+/** Where a threshold comes from; only a workshop rule can be confirmed. */
+export const ruleOrigin = Schema.Struct({
   source: text,
   status: Schema.Literals(['confirmed', 'provisional']),
   label: text,
   reference: Schema.String,
   date: Schema.String,
 });
+const rule = ruleOrigin;
 const spot = Schema.Struct({
   width_mm: positive,
   free_length_mm: nonnegative,

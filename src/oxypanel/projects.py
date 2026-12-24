@@ -78,6 +78,9 @@ def _validate_project(root, project):
     if 'privacy' in project:
         from .privacy_record import validate as validate_privacy
         validate_privacy(project['privacy'])
+    if 'coupons' in project:
+        from .coupon_record import validate as validate_coupons
+        validate_coupons(project)
     if 'site' in project:
         from .site_conditions import validate as validate_site
         validate_site(project['site'])

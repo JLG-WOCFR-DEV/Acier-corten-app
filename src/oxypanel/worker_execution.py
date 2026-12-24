@@ -29,6 +29,7 @@ MUTATIONS = frozenset((
     'prepare_workshop_export', 'publish_workshop_export', 'cancel_workshop_export',
     'resume_workshop_export',
     'declare_workshop_sent', 'measure_privacy', 'record_supplier_response', 'apply_supplier_rules',
+    'export_trial_coupon', 'record_coupon_reading',
 ))
 
 _operation_name = re.compile(r'[a-z][a-z0-9_]*')

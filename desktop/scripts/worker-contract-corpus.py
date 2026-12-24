@@ -411,6 +411,13 @@ def capture_corpus(base):
         path=review_project['path'],response_id=supplier_reply['id'],expected_profile_sha256=review_profile['etag'],confirmed_by='Recette')
     call('inspect_laser_zones', path=copy, panel=1)
     call('supplier_questions', path=root)
+    choices = {'series': ['bridges', 'tips', 'density'], 'step': 'narrow'}
+    coupon = call('prepare_trial_coupon', path=copy, choices=choices)
+    written = call('export_trial_coupon', path=copy, destination=str(Path(copy).parent / 'coupon.zip'), choices=choices,
+                   expected_revision=coupon['revision'])
+    call('record_coupon_reading', path=copy, coupon_id=written['coupon_id'], expected_archive_sha256=written['sha256'],
+         reading={'measured_on': '2026-12-20', 'person': 'Recette', 'instrument': 'Pied à coulisse',
+                  'rows': [{'id': 'P1', 'value': 3.9, 'uncertainty': 0.05, 'observation': 'Bord droit'}]})
     # Last: a schema 5/6/7 save marks the project dirty, which later steps would refuse.
     from oxypanel.workshop_profile import upgrade_v7
     profile = call('load_workshop_profile', path=root)

@@ -7,6 +7,7 @@ import {
 } from './frozenPieces.ts';
 import { WorkshopExports } from './workshopExports.ts';
 import { LaserInspection } from './laserZones.ts';
+import { TrialCoupon, couponExportFields, couponReadingFields } from './trialCoupon.ts';
 import { SupplierQuestions, WorkshopDeliverySummary } from './workshopDelivery.ts';
 import { DossierReview } from './dossierReview.ts';
 import { ReviewHistory } from './reviewPeople.ts';
@@ -390,6 +391,9 @@ export const ResponseContracts = {
   record_supplier_response: ProjectSnapshot,
   inspect_laser_zones: LaserInspection,
   supplier_questions: SupplierQuestions,
+  prepare_trial_coupon: TrialCoupon,
+  export_trial_coupon: record({ ...couponExportFields, project_snapshot: ProjectSnapshot }),
+  record_coupon_reading: record({ ...couponReadingFields, project_snapshot: ProjectSnapshot }),
   workshop_delivery_summary: WorkshopDeliverySummary,
   resume_workshop_export: ProjectSnapshot,
   export_review: record({ directory: text, index: text, files: natural, purpose: Schema.Literal('dossier de revue') }),

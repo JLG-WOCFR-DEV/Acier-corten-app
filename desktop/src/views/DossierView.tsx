@@ -10,6 +10,7 @@ import DossierChoices from '../DossierChoices';
 import DossierReview, { type DossierItem } from '../DossierReview';
 
 const SupplierQuestions = lazy(() => import('../SupplierQuestions'));
+const TrialCoupon = lazy(() => import('../TrialCoupon'));
 const DecisionSheetPanel = lazy(() => import('../DecisionSheetPanel'));
 
 export default function DossierView({
@@ -114,6 +115,15 @@ export default function DossierView({
             unsaved={unsaved || quantityDirty || choicesDirty}
             perform={perform}
             onWorkshop={() => onWorkshop('workshop')}
+          />
+          <TrialCoupon
+            key={'coupon-' + data.path}
+            path={data.path}
+            revision={data.project.active_revision}
+            coupons={data.project.coupons ?? []}
+            busy={busy}
+            unsaved={unsaved || quantityDirty || choicesDirty || !!data.project.dirty}
+            perform={perform}
           />
         </Suspense>
       )}

@@ -1,0 +1,98 @@
+import { Schema } from 'effect';
+import { integer, nonnegative, nullable, positive, sha256, text } from './primitives.ts';
+import { ruleOrigin } from './laserZones.ts';
+
+export const couponSeries = ['bridges', 'necks', 'slots', 'tips', 'radii', 'density', 'bamboo'] as const;
+export const couponSteps = ['wide', 'narrow'] as const;
+export const CouponChoices = Schema.Struct({
+  series: Schema.NonEmptyArray(Schema.Literals(couponSeries)),
+  step: Schema.Literals(couponSteps),
+});
+const pieceKey = Schema.Literals(['references', 'graded', 'density', 'bamboo']);
+const point = Schema.Tuple([Schema.Number, Schema.Number]);
+const side = nullable(Schema.Literals(['below', 'at', 'above']));
+const specimenFields = { id: text, piece: pieceKey, quantity: text, nominal: positive, unit: text, side };
+const seriesFields = {
+  key: Schema.Literals(couponSeries),
+  code: text,
+  title: text,
+  unit: text,
+  threshold: positive,
+  rule: ruleOrigin,
+};
+const scope = Schema.Struct({ grade: nullable(text), thickness_mm: positive, process: text });
+/** The coupon as it would be written: nothing is saved, nothing is approved. */
+export const TrialCoupon = Schema.Struct({
+  schema_version: Schema.Literal(1),
+  kind: Schema.Literal('TrialCoupon'),
+  revision: text,
+  scope,
+  choices: CouponChoices,
+  pieces: Schema.NonEmptyArray(
+    Schema.Struct({
+      key: pieceKey,
+      title: text,
+      role: Schema.Literals(['reference', 'trial']),
+      width_mm: positive,
+      height_mm: positive,
+      cut_length_mm: positive,
+      mass_kg: positive,
+    }),
+  ),
+  series: Schema.Array(Schema.Struct({ ...seriesFields, quantity: text, piece: pieceKey })),
+  specimens: Schema.Array(Schema.Struct({ ...specimenFields, position_mm: point, label_mm: point })),
+  omitted: Schema.Array(
+    Schema.Struct({ series: Schema.Literals(couponSeries), nominal: positive, unit: text, reason: text }),
+  ),
+  notes: Schema.Array(text),
+  sheet_svg: text,
+  authorizes_export: Schema.Literal(false),
+});
+export type TrialCouponData = typeof TrialCoupon.Type;
+
+const day = text.check(Schema.makeFilter((v) => /^\d{4}-\d{2}-\d{2}$/.test(v)));
+const couponId = text.check(Schema.makeFilter((v) => /^coupon-[a-f0-9]{32}$/.test(v)));
+/** One dated reading of a cut coupon. A blank specimen is left out; a figure always carries its doubt. */
+export const CouponReading = Schema.Struct({
+  measured_on: day,
+  person: text,
+  instrument: text,
+  rows: Schema.NonEmptyArray(
+    Schema.Struct({
+      id: text,
+      value: nullable(nonnegative),
+      uncertainty: nullable(positive),
+      observation: Schema.String.check(Schema.isMaxLength(500)),
+    }),
+  ),
+});
+export const CouponRecord = Schema.Struct({
+  id: couponId,
+  created_utc: text,
+  revision_id: text,
+  scope,
+  choices: CouponChoices,
+  pieces: Schema.Array(
+    Schema.Struct({
+      key: pieceKey,
+      title: text,
+      width_mm: positive,
+      height_mm: positive,
+      dxf: text,
+      dxf_sha256: sha256,
+    }),
+  ),
+  series: Schema.Array(Schema.Struct(seriesFields)),
+  specimens: Schema.Array(Schema.Struct(specimenFields)),
+  archive_name: text,
+  archive_sha256: sha256,
+  readings: Schema.Array(Schema.Struct({ ...CouponReading.fields, recorded_utc: text })),
+});
+export type CouponRecordData = typeof CouponRecord.Type;
+export const couponExportFields = {
+  file: text,
+  sha256,
+  coupon_id: couponId,
+  authorizes_production: Schema.Literal(false),
+};
+export const couponReadingFields = { coupon_id: couponId, readings: integer, rules_changed: Schema.Literal(false) };

@@ -1,4 +1,5 @@
 import { hasControlChars } from '../../textGuards.ts';
+import { CouponChoices, CouponReading } from './trialCoupon.ts';
 import { DossierChoices } from './dossierReview.ts';
 import { ReviewPeopleChange } from './reviewPeople.ts';
 import { Schema } from 'effect';
@@ -525,6 +526,23 @@ export const RequestContracts = {
   }),
   inspect_laser_zones: request('inspect_laser_zones', { path: text, panel, expected_revision: optional(text) }),
   supplier_questions: request('supplier_questions', { path: text }),
+  prepare_trial_coupon: request('prepare_trial_coupon', {
+    path: text,
+    choices: CouponChoices,
+    expected_revision: optional(text),
+  }),
+  export_trial_coupon: request('export_trial_coupon', {
+    ...path,
+    destination: text,
+    choices: CouponChoices,
+    expected_revision: text,
+  }),
+  record_coupon_reading: request('record_coupon_reading', {
+    ...path,
+    coupon_id: text,
+    expected_archive_sha256: sha256,
+    reading: CouponReading,
+  }),
   workshop_delivery_summary: request('workshop_delivery_summary', {
     path: text,
     export_id: text,

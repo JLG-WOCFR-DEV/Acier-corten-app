@@ -34,7 +34,18 @@ const ENDINGS: Record<string, string> = {
   undo: 'Correction annulée.',
   redo: 'Correction rétablie.',
   measure_privacy: 'Mesure d’intimité terminée.',
+  export_trial_coupon: 'Coupon d’essai enregistré.',
+  record_coupon_reading: 'Relevé ajouté au coupon.',
 };
+/** Answers that carry the project's new data beside their own result. */
+const METADATA_OPS = [
+  'save_workshop_profile',
+  'save_dossier_inputs',
+  'measure_privacy',
+  'apply_supplier_rules',
+  'export_trial_coupon',
+  'record_coupon_reading',
+];
 
 type Input = {
   native: boolean;
@@ -79,10 +90,7 @@ export function createProjectWorkerCallbacks(
       const operation = String(payload.operation ?? 'opération');
       if (operation === 'search_reinforcements') setLivePreview(null);
       if (
-        (['save_workshop_profile', 'save_dossier_inputs', 'measure_privacy', 'apply_supplier_rules'].includes(
-          operation,
-        ) &&
-          response.project_snapshot) ||
+        (METADATA_OPS.includes(operation) && response.project_snapshot) ||
         (operation === 'repair_journal' && payload.project_copy !== 'previous' && project.data?.path === response.path)
       ) {
         if (!project.refreshMetadata(response.project_snapshot ?? response, context)) {
