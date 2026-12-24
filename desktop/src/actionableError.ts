@@ -121,6 +121,11 @@ const guidance: Record<string, Guidance> = {
     consequence: 'Les données de la revue sont incomplètes ou ont changé.',
     next: 'Vérifiez les réglages et les quantités, puis contrôlez les panneaux.',
   },
+  dxf_check: {
+    title: 'DXF non relu',
+    consequence: 'Le fichier écrit ne correspond pas au dessin. Il n’est pas proposé à l’atelier.',
+    next: 'Corrigez la zone indiquée, puis relancez l’analyse.',
+  },
   svg_normalization_limit: {
     title: 'SVG trop volumineux',
     consequence: 'La normalisation est arrêtée.',
