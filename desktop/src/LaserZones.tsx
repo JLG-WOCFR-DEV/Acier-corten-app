@@ -40,25 +40,38 @@ export default function LaserZones({
     if (answer) setResult(answer as LaserInspectionData);
     else setIssue('Inspection interrompue. Réessayez.');
   }
-  const locate = (position: readonly number[], message: string) => (
+  const locate = (position: readonly number[], message: string, short = 'Localiser') => (
     <button
       type="button"
       className="link"
       disabled={disabled}
-      aria-label={`Localiser : ${message}`}
+      aria-label={`${short} : ${message}`}
       onClick={() => onLocate(panel, { code: 'LASER_ZONE', severity: 'warning', message, position_mm: position })}
     >
-      Localiser ↗
+      {short} ↗
     </button>
   );
-  const spotLine = (spot: LaserSpot) => (
-    <>
-      <strong>{mm(spot.width_mm)}</strong> {BETWEEN[spot.between]}
-      {spot.free_length_mm > 0 && `, sur ${mm(spot.free_length_mm)} de long`}. Repère {mm(spot.threshold_mm)} (
-      {spot.rule.label}). <span className={TONES[spot.level]}>{LEVELS[spot.level]}</span>{' '}
-      {locate(spot.position_mm, `métal de ${mm(spot.width_mm)} ${BETWEEN[spot.between]}`)}
-    </>
-  );
+  const spotLine = ([spot, ...others]: LaserSpot[]) => {
+    const message = `métal de ${mm(spot.width_mm)} ${BETWEEN[spot.between]}`;
+    return (
+      <>
+        <strong>{mm(spot.width_mm)}</strong> {BETWEEN[spot.between]}
+        {spot.free_length_mm > 0 && `, sur ${mm(spot.free_length_mm)} de long`}. Repère {mm(spot.threshold_mm)} (
+        {spot.rule.label}). <span className={TONES[spot.level]}>{LEVELS[spot.level]}</span>{' '}
+        {others.length
+          ? [spot, ...others].map((same, i) => (
+              <span key={i}>{locate(same.position_mm, message, `Endroit ${i + 1}`)} </span>
+            ))
+          : locate(spot.position_mm, message)}
+      </>
+    );
+  };
+  // A regular drawing repeats the same passage: one line, with each place it occurs.
+  const passages = new Map<string, LaserSpot[]>();
+  for (const spot of report?.spots ?? []) {
+    const alike = [mm(spot.width_mm), spot.between, mm(spot.free_length_mm), spot.threshold_mm].join('|');
+    passages.set(alike, [...(passages.get(alike) ?? []), spot]);
+  }
   return (
     <section className="laser-zones" aria-labelledby="laser-zones-title">
       <h3 id="laser-zones-title">Inspection laser</h3>
@@ -69,13 +82,13 @@ export default function LaserZones({
       {report && (
         <div>
           <h4>Métal le plus étroit</h4>
-          <p>{report.narrowest ? spotLine(report.narrowest) : 'Aucun passage étroit entre deux bords.'}</p>
+          <p>{report.narrowest ? spotLine([report.narrowest]) : 'Aucun passage étroit entre deux bords.'}</p>
           {report.spots.length > 1 && (
             <details>
               <summary>Les {report.spots.length} passages les plus étroits</summary>
               <ol>
-                {report.spots.map((spot, i) => (
-                  <li key={i}>{spotLine(spot)}</li>
+                {[...passages].map(([alike, spots]) => (
+                  <li key={alike}>{spotLine(spots)}</li>
                 ))}
               </ol>
             </details>

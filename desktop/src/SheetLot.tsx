@@ -186,6 +186,7 @@ export default function SheetLot({
   revision,
   coupons,
   quotes,
+  quantitiesPending = false,
   busy,
   unsaved,
   perform,
@@ -194,6 +195,8 @@ export default function SheetLot({
   revision: string | null;
   coupons: readonly CouponRecordData[];
   quotes: readonly SupplierQuoteRecordData[];
+  /** Quantities typed in the dossier and not saved: this count reads the saved ones. */
+  quantitiesPending?: boolean;
   busy: boolean;
   unsaved: boolean;
   perform: (payload: Data) => Promise<Data | undefined>;
@@ -246,6 +249,10 @@ export default function SheetLot({
           {shown ? 'Recompter les tôles' : 'Compter les tôles'}
         </button>
       </div>
+      {quantitiesPending && (
+        <p className="helper">Les quantités du dossier ne sont pas enregistrées. Le compte ne les lit pas encore.</p>
+      )}
+      {unsaved && <p className="helper">Enregistrez et analysez le panneau avant de compter les tôles.</p>}
       {issue && <p role="alert">{issue}</p>}
       {shown && (
         <div>

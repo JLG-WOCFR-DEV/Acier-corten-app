@@ -36,6 +36,14 @@ def _mm(value):
     return f"{value:.2f}".replace(".", ",")
 
 
+def _size(width, height):
+    return " × ".join(f"{v:.2f}".rstrip("0").rstrip(".").replace(".", ",") for v in (width, height)) + " mm"
+
+
+def _many(count, noun):
+    return f"{count} {noun}{'s' if count > 1 else ''}"
+
+
 def _place(point, height_mm):
     """A physical point (origin at the lower left) in the drawing's coordinates, y from the top."""
     return [round(float(point[0]), 3), round(float(height_mm - point[1]), 3)]
@@ -112,7 +120,7 @@ def _directions(entities, rings, faces, checks):
         # A circle has no direction of its own in a DXF.
         if entity.dxftype() != "CIRCLE" and bool(ccw) != outer:
             checks.fail("direction", f"{role} parcouru{'' if outer else 'e'} dans le mauvais sens", ring[0])
-    checks.ok("layers", f"{counts[INNER_LAYER]} intérieur(s), {counts[OUTER_LAYER]} extérieur(s)")
+    checks.ok("layers", f"{_many(counts[INNER_LAYER], 'intérieur')}, {_many(counts[OUTER_LAYER], 'extérieur')}")
     checks.ok("direction", "ouvertures horaires, bords antihoraires")
 
 
@@ -125,12 +133,12 @@ def _hidden_layers(doc, entities, checks):
 def _box(nominal, reread, tolerance_mm, checks):
     before, after = np.array(nominal.bounds), np.array(reread.bounds)
     sizes = [(b[2] - b[0], b[3] - b[1]) for b in (before, after)]
-    detail = f"{_mm(sizes[1][0])} × {_mm(sizes[1][1])} mm"
+    detail = _size(*sizes[1])
     if np.max(np.abs(before - after)) <= tolerance_mm:
         checks.ok("box", detail)
         return
     ratio = sizes[1][0] / sizes[0][0] if sizes[0][0] else 0
-    wanted = f"{_mm(sizes[0][0])} × {_mm(sizes[0][1])} mm"
+    wanted = _size(*sizes[0])
     if math.isclose(ratio, 1 / 25.4, rel_tol=1e-3) or math.isclose(ratio, 25.4, rel_tol=1e-3):
         checks.fail("box", f"Cotes en pouces : {detail} au lieu de {wanted}")
     elif max(abs(a - b) for a, b in zip(*sizes, strict=True)) <= tolerance_mm:
@@ -146,7 +154,7 @@ def _topology(nominal, reread, checks):
 
     before, after = count(nominal), count(reread)
     if before == after:
-        checks.ok("topology", f"{after[0]} pièce(s), {after[1]} ouverture(s)")
+        checks.ok("topology", f"{_many(after[0], 'pièce')}, {_many(after[1], 'ouverture')}")
         return
     # The first opening of the drawing that the file no longer cuts, or the first one it adds.
     first, second = (nominal, reread) if before[1] >= after[1] else (reread, nominal)
@@ -154,7 +162,7 @@ def _topology(nominal, reread, checks):
     lost = next((point for point in centres if second.contains(point)), None)
     checks.fail(
         "topology",
-        f"{after[0]} pièce(s) et {after[1]} ouverture(s) au lieu de {before[0]} et {before[1]}",
+        f"{_many(after[0], 'pièce')} et {_many(after[1], 'ouverture')} au lieu de {before[0]} et {before[1]}",
         (lost.x, lost.y) if lost else None,
     )
 
@@ -211,7 +219,7 @@ def inspect(path, geometry, height_mm, tolerance_mm):
     if not rings:
         checks.fail("entities", "Aucun contour de découpe")
         return checks.result()
-    checks.ok("entities", f"{len(rings)} contour(s)")
+    checks.ok("entities", _many(len(rings), "contour"))
     checks.ok("closed", "tous fermés")
     _hidden_layers(doc, entities, checks)
     if any(len(ring) < 4 for ring in rings):

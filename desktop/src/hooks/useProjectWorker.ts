@@ -109,6 +109,8 @@ export function createProjectWorkerCallbacks(
         }
       }
       if (
+        // Only a snapshot carries a project; a report may name one, and adopting it would empty the screen.
+        typeof response.project === 'object' &&
         response.project &&
         (operation !== 'repair_journal' ||
           payload.project_copy === 'previous' ||

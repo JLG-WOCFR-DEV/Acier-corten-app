@@ -297,7 +297,7 @@ def build(name, settings, profile, rules, scope, *, quantities=None, reference=N
         "kind": "SupplierQuestions",
         "prepared": today,
         "supplier": profile["name"] or "Oxymax",
-        "project": name,
+        "project_name": name,
         "panel": {"width_mm": settings.panel_width_mm, "height_mm": settings.panel_height_mm,
                   "thickness_mm": settings.thickness_mm, "count": settings.panels},
         "scope": scope,

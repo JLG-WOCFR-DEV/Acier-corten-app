@@ -69,6 +69,17 @@ test('an accepted action says how it ended, a refused or unlisted one does not',
   refused.callbacks.result({ project: {} }, { operation: 'configure' }, 'captured');
   assert.deepEqual(refused.state.messages, []);
 });
+test('an answer that only names its project never replaces the open one', () => {
+  const f = fixture();
+  f.callbacks.result(
+    { kind: 'SupplierQuestions', project: 'Terrasse' },
+    { operation: 'supplier_questions' },
+    'captured',
+  );
+  assert.deepEqual(f.calls, []);
+  f.callbacks.result({ project: { name: 'Terrasse' } }, { operation: 'open_project' }, 'captured');
+  assert.equal(f.calls.length, 1);
+});
 test('refused snapshot adoption preserves the editable copy and reports why it was retained', () => {
   const f = fixture({ adopt: () => false });
   assert.equal(f.callbacks.result({ project: {} }, { operation: 'open_project' }, 'captured'), false);

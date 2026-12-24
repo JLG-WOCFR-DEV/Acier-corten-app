@@ -82,7 +82,7 @@ export const SupplierQuestions = Schema.Struct({
   kind: Schema.Literal('SupplierQuestions'),
   prepared: text,
   supplier: text,
-  project: text,
+  project_name: text,
   panel: Schema.Struct({
     width_mm: positive,
     height_mm: positive,

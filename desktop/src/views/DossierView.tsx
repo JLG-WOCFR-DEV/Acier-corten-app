@@ -113,7 +113,7 @@ export default function DossierView({
             key={'questions-' + data.path + data.journal_context_sha256}
             path={data.path}
             busy={busy}
-            unsaved={unsaved || quantityDirty || choicesDirty}
+            unsaved={unsaved}
             perform={perform}
             onWorkshop={() => onWorkshop('workshop')}
           />
@@ -123,7 +123,7 @@ export default function DossierView({
             revision={data.project.active_revision}
             coupons={data.project.coupons ?? []}
             busy={busy}
-            unsaved={unsaved || quantityDirty || choicesDirty || !!data.project.dirty}
+            unsaved={unsaved || !!data.project.dirty}
             perform={perform}
           />
           <SheetLot
@@ -132,8 +132,9 @@ export default function DossierView({
             revision={data.project.active_revision}
             coupons={data.project.coupons ?? []}
             quotes={data.project.supplier_quotes ?? []}
+            quantitiesPending={quantityDirty}
             busy={busy}
-            unsaved={unsaved || quantityDirty || choicesDirty || !!data.project.dirty}
+            unsaved={unsaved || !!data.project.dirty}
             perform={perform}
           />
         </Suspense>

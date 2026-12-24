@@ -53,8 +53,8 @@ def test_a_faithful_file_passes_each_named_check(path):
     result = inspect(path)
     assert result["passed"] and set(rows(result)) == set(dxf_check.CHECKS)
     assert all(row["passed"] is True for row in result["checks"])
-    assert rows(result)["topology"]["detail"] == "1 pièce(s), 2 ouverture(s)"
-    assert rows(result)["box"]["detail"] == "900,00 × 1800,00 mm"
+    assert rows(result)["topology"]["detail"] == "1 pièce, 2 ouvertures"
+    assert rows(result)["box"]["detail"] == "900 × 1800 mm"
     # The proof kept by earlier versions stays readable.
     assert result["topology_before"] == result["topology_after"] == (1, 2)
     json.dumps(result)
@@ -98,7 +98,7 @@ def test_an_edge_shared_by_two_contours_is_a_duplicated_line(path):
 def test_a_lost_slot_is_located_where_the_drawing_opens(path):
     change(path, lambda doc, space: space.delete_entity(slot(space)))
     result = inspect(path)
-    assert failed(result)["topology"].startswith("1 pièce(s) et 1 ouverture(s) au lieu de 1 et 2")
+    assert failed(result)["topology"].startswith("1 pièce et 1 ouverture au lieu de 1 et 2")
     assert SLOT.contains(Point(rows(result)["topology"]["position_mm"]))
 
 
