@@ -523,6 +523,7 @@ export const RequestContracts = {
     expected_profile_sha256: sha256,
     confirmed_by: text,
   }),
+  supplier_questions: request('supplier_questions', { path: text }),
   workshop_delivery_summary: request('workshop_delivery_summary', {
     path: text,
     export_id: text,

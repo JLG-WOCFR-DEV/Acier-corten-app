@@ -10,11 +10,14 @@ export const REPLY_RULES = [
   { key: 'tolerance', label: 'Tolérance de découpe', unit: 'mm' },
   { key: 'inner_radius', label: 'Rayon intérieur minimal', unit: 'mm' },
   { key: 'lead_in', label: 'Distance d’amorçage au contour', unit: 'mm' },
+  { key: 'slots', label: 'Largeur minimale des fentes', unit: 'mm' },
+  { key: 'kerf', label: 'Largeur du trait de coupe', unit: 'mm' },
+  { key: 'warp', label: 'Voile admis après découpe', unit: 'mm/m' },
   { key: 'open_area', label: 'Ajour global maximal', unit: '%' },
   { key: 'cut_density', label: 'Densité de coupe maximale', unit: 'm/m2' },
   { key: 'handling', label: 'Masse maniable par personne', unit: 'kg' },
 ] as const;
-const UNIT_LABELS: Record<string, string> = { mm: 'mm', '%': '%', 'm/m2': 'm/m²', kg: 'kg' };
+const UNIT_LABELS: Record<string, string> = { mm: 'mm', '%': '%', 'm/m2': 'm/m²', kg: 'kg', 'mm/m': 'mm/m' };
 const DECISIONS: Record<string, string> = {
   accepted: 'Acceptée',
   accepted_with_reservations: 'Acceptée avec réserves',

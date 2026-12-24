@@ -146,16 +146,18 @@ def build(root, expected_project=None):
         )
     )
     has_workshop = bool(profile["profile"]["name"].strip())
+    scope = next((p["rules"]["scope"] for p in report["panels"] if "scope" in p.get("rules", {})), None)
+    rules_status = workshop_profile.describe(workshop_profile.scoped(profile["profile"], scope))["status"] if scope else profile["status"]
     rows.append(
         _item(
             "workshop",
             "workshop",
             "Atelier",
-            "missing" if not has_workshop else "complete" if profile["status"] == "confirmed" else "warning",
+            "missing" if not has_workshop else "complete" if rules_status == "confirmed" else "warning",
             "Renseigner le nom de l’atelier."
             if not has_workshop
             else profile["profile"]["name"]
-            + (" · règles déclarées confirmées" if profile["status"] == "confirmed" else " · règles à confirmer"),
+            + (" · règles déclarées confirmées" if rules_status == "confirmed" else " · règles à confirmer"),
             "workshop",
             blocking=not has_workshop,
         )

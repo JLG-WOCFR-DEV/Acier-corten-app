@@ -376,6 +376,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "suggest_bridge",
     "suggest_bridges",
     "suggest_readings",
+    "supplier_questions",
     "undo",
     "undo_recipe",
     "update_recipe_step",

@@ -511,6 +511,9 @@ def dispatch(request):
                              _required_text(request, 'expected_profile_sha256'),
                              _required_value(request, 'confirmed_by'))
         return {**result, "project_snapshot": projects.snapshot(_required_text(request, 'path'))}
+    if operation == "supplier_questions":
+        from .supplier_questions import describe
+        return describe(_required_text(request, "path"))
     if operation == "workshop_delivery_summary":
         from .workshop_delivery import summary
         return summary(_required_text(request,'path'),_required_text(request,'export_id'),_required_text(request,'expected_archive_sha256'))
@@ -555,10 +558,11 @@ def dispatch(request):
 
         projects.load(_required_text(request, "path"))
         if operation == "load_workshop_profile":
-            return workshop_profile.load(_required_text(request, "path"))
+            return workshop_profile.with_scope(request["path"], workshop_profile.load(request["path"]))
         result = workshop_profile.save(
             _required_text(request, "path"), _required_value(request, "expected"), _required_value(request, "profile")
         )
+        result = workshop_profile.with_scope(request["path"], result)
         return {**result, "project_snapshot": projects.snapshot(_required_text(request, "path"))}
     if operation in ("rename_variant_study", "variant_names_history", "duplicate_variant_study"):
         from . import variant_identity

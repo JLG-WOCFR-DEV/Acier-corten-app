@@ -323,6 +323,16 @@ def _declared(workshop, key, convert, fallback):
     return {"value": convert(measured), "source": "workshop_profile", "status": workshop["rules"][key]["status"]}
 
 
+def _sheet_use(workshop):
+    """Rive à retrancher des formats et rotation d'un quart de tour, selon ce que l'atelier déclare."""
+    placement = _profile_rule(workshop, "placement").get("measurement")
+    if placement is None:
+        return {"margin_mm": SHEET_MARGIN_MM}
+    return {"margin_mm": 0.0 if placement["edges_deducted"] else float(placement["edge_mm"]),
+            "margin_source": "workshop_profile",
+            "quarter_turn": placement["rotations"] in ("quarter_turns", "free")}
+
+
 def analysis_rules(settings, workshop=None, brief=None, material=None, site=None):
     """Seuils d'analyse : mesures du profil atelier, sinon brief, sinon réglages.
 
@@ -333,7 +343,7 @@ def analysis_rules(settings, workshop=None, brief=None, material=None, site=None
     jusqu'aux indicateurs de tenue, qui les citent.
     """
     from .site_conditions import resolve as resolve_site
-    from .workshop_profile import supplier_key
+    from .workshop_profile import scoped, supplier_key
     profile_revision = (workshop or {}).get("revision")
     supplier = (brief or {}).get("supplier") or (workshop or {}).get("name")
     declared_process = _profile_rule(workshop, "process").get("measurement")
@@ -344,8 +354,15 @@ def analysis_rules(settings, workshop=None, brief=None, material=None, site=None
     conflicting_profile = workshop if incompatible else None
     if incompatible:
         workshop = None
-    process, process_source, process_status = _process(workshop, brief)
+    process = _process(workshop, brief)[0]
     t = settings.thickness_mm
+    # Une règle confirmée pour une autre nuance, épaisseur ou un autre procédé reste appliquée, mais
+    # ne compte plus comme confirmée pour ce dossier.
+    scope = {"grade": getattr(material, "grade", None) or (brief or {}).get("material"), "thickness_mm": t,
+             "process": process}
+    scope_used = {"scope": scope} if (workshop or {}).get("schema_version", 0) >= 7 else {}
+    workshop = scoped(workshop, scope)
+    process, process_source, process_status = _process(workshop, brief)
     bridges = _rule("bridges", settings.ligament_alert_mm, brief and brief["bridge_mm"], workshop, t, process)
     holes = _rule("holes", settings.hole_alert_mm, brief and brief["hole_mm"], workshop, t, process)
     # Sans mesure atelier, la distance au bord reprend le pont : la bordure
@@ -403,11 +420,11 @@ def analysis_rules(settings, workshop=None, brief=None, material=None, site=None
     handling = _declared(workshop, "handling", lambda m: float(m["value"]), None)
     from .oxymax_public import rule as published_rule
     published = published_rule(supplier)
-    return {**stock, **({"published_capacity": published} if published else {}),
+    return {**stock, **scope_used, **({"published_capacity": published} if published else {}),
             **({"workshop_conflict": True, "stock_revision": profile_revision} if incompatible else {}), "process": process, "process_source": process_source, "process_status": process_status,
             "thickness_mm": t, "bridges": bridges, "holes": holes, "borders": borders, "long_bridges": long_bridges,
             "thicknesses": thicknesses, "material": material.to_dict() if material is not None else None,
-            "sheet_formats": {"formats": formats["value"], "margin_mm": SHEET_MARGIN_MM, "source": formats["source"],
+            "sheet_formats": {"formats": formats["value"], **_sheet_use(workshop), "source": formats["source"],
                               "status": formats["status"]},
             "cut_density": density, "site": resolve_site(site),
             **({"open_area": open_area} if open_area["source"] == "workshop_profile" else {}),
@@ -423,6 +440,8 @@ def sheet_fit(width_mm, height_mm, sheets):
     for sheet in sheets["formats"]:
         w, h = sheet["width_mm"] - margin, sheet["height_mm"] - margin
         for orientation, (a, b) in (("portrait", (width_mm, height_mm)), ("rotated", (height_mm, width_mm))):
+            if orientation == "rotated" and not sheets.get("quarter_turn", True):
+                continue
             if a <= w + 1e-9 and b <= h + 1e-9:
                 fits.append((sheet["width_mm"] * sheet["height_mm"], orientation != "portrait", dict(sheet), orientation))
     if not fits:

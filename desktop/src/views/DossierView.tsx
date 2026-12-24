@@ -9,6 +9,7 @@ import { lazy, Suspense, useCallback, useState } from 'react';
 import DossierChoices from '../DossierChoices';
 import DossierReview, { type DossierItem } from '../DossierReview';
 
+const SupplierQuestions = lazy(() => import('../SupplierQuestions'));
 const DecisionSheetPanel = lazy(() => import('../DecisionSheetPanel'));
 
 export default function DossierView({
@@ -103,6 +104,18 @@ export default function DossierView({
           unsaved={unsaved || quantityDirty || choicesDirty}
           perform={perform}
         />
+      )}
+      {perform && native && (
+        <Suspense fallback={null}>
+          <SupplierQuestions
+            key={'questions-' + data.path + data.journal_context_sha256}
+            path={data.path}
+            busy={busy}
+            unsaved={unsaved || quantityDirty || choicesDirty}
+            perform={perform}
+            onWorkshop={() => onWorkshop('workshop')}
+          />
+        </Suspense>
       )}
       <div className="dossier-grid">
         <section aria-labelledby="dossier-pieces-title">

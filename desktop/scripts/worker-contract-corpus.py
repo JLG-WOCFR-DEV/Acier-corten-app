@@ -409,14 +409,20 @@ def capture_corpus(base):
     review_profile=call('load_workshop_profile',path=review_project['path'])
     native_call('apply_supplier_rules','corpus-apply-supplier-rules',review_project['journal_context_sha256'],
         path=review_project['path'],response_id=supplier_reply['id'],expected_profile_sha256=review_profile['etag'],confirmed_by='Recette')
-    # Last: a schema 5/6 save marks the project dirty, which later steps would refuse.
-    from oxypanel.workshop_profile import upgrade_v6
+    call('supplier_questions', path=root)
+    # Last: a schema 5/6/7 save marks the project dirty, which later steps would refuse.
+    from oxypanel.workshop_profile import upgrade_v7
     profile = call('load_workshop_profile', path=root)
-    references = upgrade_v6(profile['profile'])
+    references = upgrade_v7(profile['profile'])
     for key, measurement in (('long_bridges', {'unit': 'mm', 'value': 12, 'length_mm': 100}),
-                             ('open_area', {'unit': '%', 'value': 55}), ('handling', {'unit': 'kg', 'value': 30})):
+                             ('open_area', {'unit': '%', 'value': 55}), ('handling', {'unit': 'kg', 'value': 30}), ('kerf', {'unit': 'mm', 'value': 0.2}),
+                             ('placement', {'unit': 'mm', 'edge_mm': 15, 'spacing_mm': 10, 'edges_deducted': False,
+                                            'spacing_covers_cut': True, 'rotations': 'half_turn', 'face': 'free'})):
         references['rules'][key]['measurement'] = measurement
+    references['name'] = 'Atelier de recette'
+    references['rules']['kerf'].update(value='Trait de 0,2 mm', source='Recette', date='2026-12-24', confirmed_by='Recette', status='confirmed')
     call('save_workshop_profile', path=root, expected=profile['etag'], profile=references)
+    call('supplier_questions', path=root)
     return {'provenance': 'real Python desktop_worker.dispatch; disposable projects; no solver launch; review API fixtures only', 'records': records}
 
 

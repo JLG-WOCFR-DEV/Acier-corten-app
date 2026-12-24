@@ -9,7 +9,8 @@ from datetime import date
 import re
 from uuid import uuid4
 
-from . import projects, workshop_profile as profiles
+from . import frozen_pieces, projects, workshop_profile as profiles
+from .mechanical_case import read_json
 from .model import InputError
 
 FIELD = "supplier_responses"
@@ -35,7 +36,7 @@ DECISION_LABELS = {
     "accepted_with_reservations": "acceptée avec réserves",
     "refused": "refusée",
 }
-PROFILE_VERSION = 6
+PROFILE_VERSION = 7
 MAX_RESPONSES = 64
 
 
@@ -209,16 +210,27 @@ def record(root, transmission_id, expected_archive, fields):
         return projects.snapshot(root)
 
 
+def _scope(root, project, response):
+    """Grade, thickness and process of the dossier that was sent: what the workshop answered about."""
+    export = next(r for r in project["workshop_exports"] if r["id"] == response["export_id"])
+    reference = next(r for r in project["frozen_pieces"] if r["id"] == export["frozen_id"])
+    folder = projects.local_file(root, reference["directory"])
+    frozen_pieces.inspect(folder, reference["manifest_sha256"])
+    inputs = read_json(folder / "inputs.json")
+    brief = read_json(folder / "cutting-brief.json") if (folder / "cutting-brief.json").exists() else None
+    return profiles.project_scope(inputs["workshop"]["profile"], inputs, brief)
+
+
 def apply_rules(root, response_id, expected, confirmed_by):
     """Copy the rules a reply confirmed into the workshop profile, as confirmed by a named person."""
     confirmed_by = _text(confirmed_by, "Personne qui valide", 120, True)
-    _, project = projects.load(root)
+    root, project = projects.load(root)
     response = next((r for r in validate(project) if r["id"] == response_id), None)
     if response is None:
         _refuse("Réponse introuvable. Actualisez le dossier.")
     if not response["confirmed_rules"]:
         _refuse("Cette réponse ne confirme aucune règle atelier.")
-    profile = profiles.upgrade_v6(profiles.load(root)["profile"])
+    profile = profiles.upgrade_v7(profiles.load(root)["profile"])
     rules = dict(profile["rules"])
     for key, rule in response["confirmed_rules"].items():
         rules[key] = {
@@ -228,7 +240,8 @@ def apply_rules(root, response_id, expected, confirmed_by):
             "status": "confirmed",
             "confirmed_by": confirmed_by,
             "measurement": rule["measurement"],
+            "domain": None,
         }
     updated = {**profile, "name": profile["name"] or "Oxymax", "rules": rules}
     # save() checks the expected etag, so a profile edited meanwhile is refused, not overwritten.
-    return profiles.save(root, expected, updated)
+    return profiles.save(root, expected, updated, scope=_scope(root, project, response))

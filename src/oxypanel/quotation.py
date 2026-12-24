@@ -203,6 +203,9 @@ def build(report, profile, pieces, attachments, *, requester=None):
     profile = workshop_profile.upgrade(profile)
     if len(pieces) != len(report["panels"]) or {p["panel"] for p in pieces} != {p["index"] for p in report["panels"]}:
         raise InputError("Panneaux du devis différents de l'analyse.", code="review_context")
+    scope = next((p["rules"]["scope"] for p in report["panels"] if "scope" in p.get("rules", {})), None)
+    if scope is not None:
+        profile = workshop_profile.scoped(profile, scope)
     measurements = {k: row["measurement"] for k, row in profile["rules"].items()}
     formats = (measurements["sheet_formats"] or {}).get("formats", [])
     finish = (measurements["finish"] or {}).get("finish")

@@ -1,4 +1,4 @@
-//! Workshop profile (schemas 2..=6) and response contracts.
+//! Workshop profile (schemas 2..=7) and response contracts.
 //!
 //! Mirrors `desktop/src/services/contracts/workshop.ts`.
 use std::collections::BTreeMap;
@@ -28,6 +28,8 @@ pub struct WorkshopRule {
     pub status: WorkshopRuleStatus,
     #[serde(default, skip_serializing_if = "OptionalField::is_missing")]
     pub measurement: OptionalField<Value>,
+    #[serde(default, skip_serializing_if = "OptionalField::is_missing")]
+    pub domain: OptionalField<Value>,
 }
 
 impl Validate for WorkshopRule {
@@ -93,8 +95,8 @@ pub struct WorkshopProfile {
 
 impl Validate for WorkshopProfile {
     fn validate(&self) -> Result<(), ContractError> {
-        if !(2..=6).contains(&self.schema_version) {
-            return Err(ContractError::validation("workshop_profile.schema_version", "must be in 2..=6"));
+        if !(2..=7).contains(&self.schema_version) {
+            return Err(ContractError::validation("workshop_profile.schema_version", "must be in 2..=7"));
         }
         if self.kind != "WorkshopProfile" {
             return Err(ContractError::validation("workshop_profile.kind", "must be 'WorkshopProfile'"));
@@ -145,8 +147,8 @@ impl Validate for WorkshopResponse {
     fn validate(&self) -> Result<(), ContractError> {
         self.profile.validate()?;
         check_sha256("workshop_response.etag", &self.etag)?;
-        if self.confirmed_count > 18 {
-            return Err(ContractError::validation("workshop_response.confirmed_count", "must be <= 18"));
+        if self.confirmed_count > 22 {
+            return Err(ContractError::validation("workshop_response.confirmed_count", "must be <= 22"));
         }
         for k in &self.missing {
             check_nonempty("workshop_response.missing", k)?;

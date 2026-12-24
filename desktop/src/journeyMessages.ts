@@ -231,6 +231,7 @@ const operations: Record<string, string> = {
   propose_privacy_variants: 'Recherche de la moindre densification…',
   apply_privacy_variant: 'Densification, analyse et mesure…',
   repair_finding: 'Recherche d’une correction…',
+  supplier_questions: 'Préparation des questions…',
   workshop_delivery_summary: 'Préparation du résumé…',
   inspect_workshop_package: 'Vérification du dossier…',
   calculate: 'Calcul en cours…',

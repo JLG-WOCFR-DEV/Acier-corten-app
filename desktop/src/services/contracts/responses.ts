@@ -6,7 +6,7 @@ import {
   WorkshopPackageInspection,
 } from './frozenPieces.ts';
 import { WorkshopExports } from './workshopExports.ts';
-import { WorkshopDeliverySummary } from './workshopDelivery.ts';
+import { SupplierQuestions, WorkshopDeliverySummary } from './workshopDelivery.ts';
 import { DossierReview } from './dossierReview.ts';
 import { ReviewHistory } from './reviewPeople.ts';
 import { Schema } from 'effect';
@@ -387,6 +387,7 @@ export const ResponseContracts = {
   inspect_workshop_exports: WorkshopExports,
   declare_workshop_sent: ProjectSnapshot,
   record_supplier_response: ProjectSnapshot,
+  supplier_questions: SupplierQuestions,
   workshop_delivery_summary: WorkshopDeliverySummary,
   resume_workshop_export: ProjectSnapshot,
   export_review: record({ directory: text, index: text, files: natural, purpose: Schema.Literal('dossier de revue') }),
