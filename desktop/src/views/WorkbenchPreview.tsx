@@ -23,6 +23,7 @@ import { lazy } from 'react';
 import type { PlatesConfig, PlatesMotif } from '../platesPreview';
 import { useRef, useState } from 'react';
 import { useKeptScroll, type WorkspaceMemory } from '../workspaceMemory';
+import { situatedProject } from '../situatedProject';
 import { preferencesStorage } from '../services/preferencesStore';
 const Plate3D = lazy(() => import('../Plate3D'));
 const PrivacySightlinePanel = lazy(() => import('../PrivacySightlinePanel'));
@@ -396,6 +397,12 @@ export function WorkbenchPreview({
               <View3DBoundary key={sceneKey} onExit={() => setView('2d')}>
                 <Suspense fallback={<div className="view3d-loading">Chargement du rendu 3D…</div>}>
                   <Plate3D
+                    situated={situatedProject({
+                      path: data.path,
+                      project: data.project,
+                      report: data.report,
+                      privacy_measurement: data.privacy_measurement,
+                    })}
                     initialView={mode === 'results' ? undefined : 'front'}
                     bendingProject={{ snapshot: data, native, busy, unsaved, perform }}
                     key={sceneKey}

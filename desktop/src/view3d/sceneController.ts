@@ -23,9 +23,20 @@ import {
 import { recordDebug } from '../debugLog';
 import { WEBGL_LOST, WEBGL_UNAVAILABLE } from '../sessionState';
 import { resolvedSceneTheme, sceneChrome } from '../view3dChrome';
-import { serializeAppearance, type MaterialAppearance, type SceneName } from '../materialAppearance';
+import { serializeAppearance, type MaterialAppearance } from '../materialAppearance';
+import type { Site } from '../siteForm';
+import {
+  groundLevel,
+  photoScale,
+  situationPose,
+  targetAtEye,
+  targetZ,
+  type SitePhoto,
+  type SituationSetting,
+} from '../situation';
 import { createMetalMaterials, createStudioEnvironment, physicalUVs } from '../metalRendering';
-import { createPresentation, gardenBounds, SET_BACKGROUND } from './presentation';
+import { createPresentation, gardenBounds, SET_BACKGROUND, type SetName } from './presentation';
+import { SUPPORT_MM, type SiteSet } from './siteScenery';
 import { shadowFrame, sunDirection, sunlight, sunPosition, type SunSetting } from './sun';
 export type SharedCamera = {
   revision: number;
@@ -37,6 +48,8 @@ export type SharedCamera = {
 
 type Projection = 'orthographic' | 'perspective';
 export type SceneFinding = { position_mm?: unknown; [key: string]: unknown };
+/** The observer's place, what the project declares around the panel, and the local photo if any. */
+export type SceneSituation = { setting: SituationSetting; site: Site | null; photo?: SitePhoto };
 export type SceneInput = {
   data: ViewData;
   field: string;
@@ -45,7 +58,9 @@ export type SceneInput = {
   deflectionMaximum?: number;
   clip: number;
   clipAxis: Axis;
-  scene: SceneName;
+  scene: SetName;
+  /** Present with the `site` scene only. */
+  situation?: SceneSituation;
   appearance: MaterialAppearance;
   sun: SunSetting;
   projection: Projection;
@@ -57,23 +72,76 @@ type Feedback = {
   setFailure: (message: string) => void;
   setProbe: (message: string) => void;
   setHover: (message: string) => void;
-  setAimed: (view: ViewName) => void;
+  setAimed: (view: ViewName | null) => void;
   /** Another stage of the finish is being composed: the one still on the plate, undefined once it is replaced. */
   setComposing?: (worn: MaterialAppearance | undefined) => void;
+  /** Whether the camera is where the situation puts the observer, or was moved away. */
+  setStanding?: (standing: boolean) => void;
 };
-/** What the camera frames: the plate, plus the posts and figure of the garden scene. */
-const framedBounds = (current: { data: ViewData; scale: number; scene?: SceneName }) =>
-  gardenBounds(deformedBounds(current.data, current.scale), current.data, current.scene === 'garden');
+/** Field of view of the workshop camera; the situation has its own. */
+const VIEW_FOV = 36;
+/** Height of the ground in the scene. */
+const floorOf = ({ data, situation }: Pick<SceneInput, 'data' | 'situation'>) =>
+  situation ? groundLevel(data, situation.setting.clearance_mm, situation.site) : -data.height_mm / 2;
+/** What the camera frames: the plate, plus the posts and figure of the garden scene, or the ground of a situation. */
+const framedBounds = (current: Pick<SceneInput, 'data' | 'scale' | 'scene' | 'situation'>) => {
+  const bounds = gardenBounds(deformedBounds(current.data, current.scale), current.data, current.scene === 'garden');
+  if (!current.situation) return bounds;
+  const { min, max } = bounds;
+  return {
+    min: [min[0] - SUPPORT_MM, Math.min(min[1], floorOf(current)), min[2] - SUPPORT_MM] as typeof min,
+    max: [max[0] + SUPPORT_MM, max[1], max[2]] as typeof max,
+  };
+};
+/** What the situation's set is built from. The observer's place is not in it: moving keeps the set. */
+const setKey = ({ situation }: SceneInput) =>
+  situation
+    ? JSON.stringify([
+        situation.setting.ground,
+        situation.setting.clearance_mm,
+        situation.setting.shadow,
+        situation.setting.target,
+        situation.setting.target !== 'none' && !targetAtEye(situation.setting) && targetZ(situation.setting),
+        situation.site,
+        situation.photo && [situation.photo.id, photoScale(situation.photo).scaled],
+      ])
+    : '';
 
 /** What the materials depend on: another light keeps them, and their photographed maps. */
 const materialKey = (appearance: MaterialAppearance) => serializeAppearance({ ...appearance, scene: 'studio' });
+
+/** Share of the panel's outline that is metal. */
+function solidity({ polygons = [], width_mm, height_mm }: ViewData) {
+  const area = (ring: readonly (readonly number[])[]) =>
+    Math.abs(
+      ring.reduce((sum, [x, y], i) => sum + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0),
+    ) / 2;
+  const metal = polygons.reduce(
+    (sum, { outer, holes }) => sum + area(outer) - holes.reduce((cut, hole) => cut + area(hole), 0),
+    0,
+  );
+  return Math.min(1, Math.max(0, metal / (width_mm * height_mm)));
+}
+const siteSet = (current: SceneInput): SiteSet | undefined => {
+  if (!current.situation) return undefined;
+  const { setting, site, photo } = current.situation;
+  return {
+    floor: floorOf(current),
+    ground: setting.ground,
+    solidity: solidity(current.data),
+    supports: site,
+    target: setting.target === 'none' || targetAtEye(setting) ? null : { kind: setting.target, z: targetZ(setting) },
+    shadow: setting.shadow,
+    photo: photo && { id: photo.id, image: photo.image, scaled: photoScale(photo).scaled },
+  };
+};
 
 /** One mounted canvas. Effects in Plate3D own subscriptions and call the matching cleanup. */
 export function createSceneController(
   el: HTMLDivElement,
   initialView: ViewName,
   input: () => SceneInput,
-  { setFailure, setHover, setProbe, setAimed, setComposing }: Feedback,
+  { setFailure, setHover, setProbe, setAimed, setComposing, setStanding }: Feedback,
 ) {
   setFailure('');
   // A scene rebuilt while a stage was being composed starts on the finish asked for.
@@ -117,7 +185,7 @@ export function createSceneController(
   );
   renderer.domElement.tabIndex = 0;
   const scene = new THREE.Scene(),
-    viewCamera = new THREE.PerspectiveCamera(36, 1, 0.01, 100000),
+    viewCamera = new THREE.PerspectiveCamera(VIEW_FOV, 1, 0.01, 100000),
     ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100000);
   const controls = new OrbitControls(viewCamera, renderer.domElement);
   controls.enableDamping = false;
@@ -187,9 +255,68 @@ export function createSceneController(
     if (!state.unavailable && !renderFrame) renderFrame = requestAnimationFrame(draw);
   };
 
+  /** Puts the camera where the observer stands. The photo fixes it: turning it would leave the picture behind. */
+  function stand() {
+    const { situation, data } = input();
+    if (!situation) return;
+    const pose = situationPose(
+        situation.setting,
+        data,
+        floorOf(input()),
+        { width: Math.max(1, el.clientWidth), height: Math.max(1, el.clientHeight) },
+        situation.photo,
+      ),
+      cam = state.camera as THREE.PerspectiveCamera;
+    applying = true;
+    cam.fov = pose.fov;
+    if (pose.shift) cam.setViewOffset(el.clientWidth, el.clientHeight, 0, pose.shift, el.clientWidth, el.clientHeight);
+    else cam.clearViewOffset();
+    cam.updateProjectionMatrix();
+    cam.up.set(0, 1, 0);
+    cam.position.set(...pose.position);
+    controls.target.set(...pose.target);
+    controls.enabled = !situation.photo;
+    controls.update();
+    applying = false;
+    state.standing = cam.position.clone();
+    centrePlace();
+    const { frame } = pose;
+    if (frame)
+      state.presentation?.group.traverse((item: THREE.Object3D) => {
+        if (item.userData.role !== 'photo') return;
+        const place = ((item as THREE.Mesh).material as THREE.ShaderMaterial).uniforms.frame.value as THREE.Vector4,
+          x = (value: number) => (value / el.clientWidth) * 2 - 1,
+          y = (value: number) => 1 - (value / el.clientHeight) * 2;
+        place.set(x(frame.x), y(frame.y + frame.height), x(frame.x + frame.width), y(frame.y));
+      });
+    setAimed(null);
+    setStanding?.(true);
+    state.render();
+    publish();
+  }
+  function centrePlace() {
+    const { situation } = input();
+    if (!situation || !state.standing) return;
+    const behind = situation.setting.target === 'none' ? 0 : Math.abs(targetZ(situation.setting));
+    state.presentation?.place?.stand(
+      state.standing.x,
+      state.standing.z,
+      Math.hypot(state.standing.x, state.standing.z) + behind,
+    );
+  }
+  /** Back to the workshop camera. */
+  function leaveSituation() {
+    state.camera.fov = VIEW_FOV;
+    state.camera.clearViewOffset();
+    state.camera.updateProjectionMatrix();
+    controls.enabled = true;
+    state.standing = undefined;
+  }
   function publish() {
-    if (state.unavailable || applying || !input().onCamera) return;
+    if (state.unavailable || applying) return;
     const cam = state.active;
+    if (input().situation && state.standing) setStanding?.(cam.position.distanceTo(state.standing) < 1);
+    if (!input().onCamera) return;
     input().onCamera?.({
       position: [cam.position.x, cam.position.y, cam.position.z],
       target: [controls.target.x, controls.target.y, controls.target.z],
@@ -208,11 +335,16 @@ export function createSceneController(
   }
   state.fitOrtho = fitOrtho;
   function preset(view: string) {
+    if (input().situation?.photo) return stand();
     const current = input(),
       aspect = Math.max(0.25, el.clientWidth / Math.max(1, el.clientHeight));
     const pose = viewPose(view, framedBounds(current), aspect);
     const cam = state.active;
     applying = true;
+    if (current.situation) {
+      state.camera.fov = VIEW_FOV;
+      state.camera.updateProjectionMatrix();
+    }
     cam.up.set(...pose.up);
     cam.position.set(...pose.position);
     controls.target.set(...pose.target);
@@ -276,6 +408,7 @@ export function createSceneController(
     viewCamera.aspect = w / h;
     viewCamera.updateProjectionMatrix();
     if (state.active === ortho) fitOrtho();
+    if (input().situation?.photo && state.standing) stand();
     cancelAnimationFrame(renderFrame);
     draw();
   });
@@ -466,6 +599,17 @@ export function createSceneController(
     state.axes = undefined;
     // A solid still building for an earlier render is dropped when it arrives.
     const generation = (state.generation = (state.generation ?? 0) + 1);
+    /** The photographed place of a situation arrived: it brings its light, and is centred on the observer. */
+    const settled = () => {
+      if (state.unavailable) return;
+      if (state.presentation?.place?.setting) lightChanged();
+      redraw();
+    };
+    const lightChanged = () => {
+      state.gardenSun = light.intensity;
+      state.aimLight();
+      centrePlace();
+    };
     /** The set around the plate, which follows the metal view: studio or garden, clear colour and grid. */
     state.stage = () => {
       const current = input(),
@@ -478,8 +622,10 @@ export function createSceneController(
         current.data.thickness_mm,
         current.scene,
         state.renderer,
-        redraw,
+        settled,
+        siteSet(current),
       );
+      state.setShown = setKey(current);
       state.renderer.setClearColor(
         metal
           ? SET_BACKGROUND[current.scene]
@@ -507,17 +653,26 @@ export function createSceneController(
       const current = input(),
         light = state.scene.children.find((item: THREE.Object3D) => item instanceof THREE.DirectionalLight) as
           THREE.DirectionalLight | undefined;
-      if (!light || current.scene === 'studio') return false;
-      const garden = current.scene === 'garden',
-        setting = current.sun,
+      const { situation } = current,
+        // The hour chosen by the user, or else the sun photographed with the place.
+        garden = current.scene === 'garden' || !!situation?.setting.shadow,
+        photographed = garden ? undefined : state.presentation?.place?.setting?.sun;
+      if (!light || (!garden && !photographed && current.scene !== 'raking')) return false;
+      const setting = current.sun,
         position = sunPosition(setting),
-        direction: THREE.Vector3 = garden ? sunDirection(position, setting.facing) : light.userData.direction,
+        direction: THREE.Vector3 = garden
+          ? sunDirection(position, setting.facing)
+          : (photographed?.direction ?? light.userData.direction),
         bounds = framedBounds(current),
         span = Math.max(current.data.width_mm, current.data.height_mm, 1),
-        floor = -current.data.height_mm / 2;
+        floor = floorOf(current);
       const box = new THREE.Box3(new THREE.Vector3(...bounds.min), new THREE.Vector3(...bounds.max));
-      // The shrubs behind the garden's scene also cast shadows.
-      if (garden)
+      // The shrubs behind the garden's scene also cast shadows, and so does the figure of a situation.
+      if (situation) {
+        if (situation.setting.target !== 'none')
+          for (const x of [-300, 300])
+            box.expandByPoint(new THREE.Vector3(x, floor + 1750, targetZ(situation.setting)));
+      } else if (garden)
         box.union(
           new THREE.Box3(
             new THREE.Vector3(-1.1 * span, floor, -0.65 * span),
@@ -536,6 +691,7 @@ export function createSceneController(
       shadow.far = frame.far;
       shadow.updateProjectionMatrix();
       light.shadow.needsUpdate = true;
+      if (photographed) light.color.copy(photographed.color);
       if (!garden) return true;
       const daylight = sunlight(position.elevation);
       light.color.copy(daylight.color);
@@ -564,13 +720,14 @@ export function createSceneController(
       state.clipPlane.normal.set(...spec.normal);
       state.clipPlane.constant = spec.constant;
       state.camera.near = span / 10000;
-      state.camera.far = span * 100;
+      state.camera.far = current.situation ? Math.max(span * 100, 600_000) : span * 100;
+      if (current.situation) state.camera.near = 20;
       state.camera.updateProjectionMatrix();
       state.ortho.near = span / 10000;
       state.ortho.far = span * 100;
       state.ortho.updateProjectionMatrix();
       state.controls.minDistance = span * 0.03;
-      state.controls.maxDistance = span * 15;
+      state.controls.maxDistance = current.situation ? 60_000 : span * 15;
       const light = state.scene.children.find((item: THREE.Object3D) => item instanceof THREE.DirectionalLight) as
         THREE.DirectionalLight | undefined;
       if (light) light.shadow.normalBias = lit * 0.00005;
@@ -600,11 +757,19 @@ export function createSceneController(
       if (state.axes) {
         state.axes.scale.setScalar(span * 0.13);
         state.axes.position.set(-current.data.width_mm / 2 - span * 0.15, -current.data.height_mm / 2, 0);
+        state.axes.visible = !current.situation;
       }
       state.paintGrid?.(span, bounds.min[2]);
       if (state.grid) state.grid.visible = !state.metalShown;
       const frameKey = `${current.scene === 'garden'}:${current.scale}:${current.data.width_mm}:${current.data.height_mm}:${current.data.thickness_mm}:${current.data.max_displacement_mm ?? ''}:${current.data.triangles?.length ?? 0}`;
-      if (!state.framed || (state.frameKey !== frameKey && !state.userAimed)) {
+      if (current.situation) {
+        // Any change of the set or of the observer's place brings the camera back to it.
+        state.framed = true;
+        stand();
+      } else if (state.standing) {
+        leaveSituation();
+        state.preset(state.lastPreset || initialView);
+      } else if (!state.framed || (state.frameKey !== frameKey && !state.userAimed)) {
         state.preset(state.lastPreset || initialView);
         state.framed = true;
       } else state.render();
@@ -811,6 +976,13 @@ export function createSceneController(
       state.frame();
     } else state.render();
   }
+  /** The observer moved, or something around the panel changed. */
+  function setSituation() {
+    if (!state?.frame || state.unavailable) return;
+    const current = input();
+    if (current.scene !== state.sceneShown || setKey(current) !== state.setShown) state.stage();
+    state.frame();
+  }
   function frame() {
     if (!state?.frame || state.unavailable) return;
     state.frame();
@@ -881,7 +1053,7 @@ export function createSceneController(
     }
   }
   function syncCamera(camera: SharedCamera | null | undefined, viewId: string) {
-    if (state.unavailable || !camera || camera.owner === viewId) return;
+    if (state.unavailable || !camera || camera.owner === viewId || input().situation?.photo) return;
     applying = true;
     state.active.position.set(...camera.position);
     if (camera.up) state.active.up.set(...camera.up);
@@ -900,6 +1072,7 @@ export function createSceneController(
     showReference,
     showLoads,
     setAppearance,
+    setSituation,
     paintField,
     frame,
     markFindings,
@@ -907,7 +1080,7 @@ export function createSceneController(
     setProjection,
     syncCamera,
     aimSun() {
-      if (!state.unavailable && input().scene === 'garden' && state.aimLight?.()) state.render();
+      if (!state.unavailable && state.sceneShown !== 'raking' && state.aimLight?.()) state.render();
     },
     resetProbe() {
       state.cancelProbeGesture?.();
@@ -916,7 +1089,7 @@ export function createSceneController(
       if (!state.unavailable) actions.camera(view);
     },
     zoom(factor: number) {
-      if (!state.unavailable) actions.zoom(factor);
+      if (!state.unavailable && !input().situation?.photo) actions.zoom(factor);
     },
     capture() {
       if (state.unavailable) return;

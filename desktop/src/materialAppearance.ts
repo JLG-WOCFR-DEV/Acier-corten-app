@@ -281,7 +281,7 @@ export function serializeAppearance(value: MaterialAppearance): string {
 export function presetCaption(preset: MaterialPreset): string {
   return exposes(preset) ? familyLabel(preset.family) : `${familyLabel(preset.family)} · ${preset.label}`;
 }
-export function appearanceCaption(value: MaterialAppearance): string {
+export function appearanceCaption(value: MaterialAppearance, situated = false): string {
   const preset = materialPreset(value.preset),
     material = familyLabel(preset.family);
   const finish = exposes(preset)
@@ -289,5 +289,5 @@ export function appearanceCaption(value: MaterialAppearance): string {
       ? `${material} · ${preset.finish === 'zinc' ? 'neuf' : 'livraison, calamine'}`
       : `${material} · ${cortenExposure(value.exposure).label} d’exposition`
     : presetCaption(preset) + (preset.finish === 'brushed' ? ' · grain ' + value.grain : '');
-  return `Aspect indicatif · ${finish} · ${cutLabels[preset.cut]} · ${sceneNames[value.scene]}`;
+  return `Aspect indicatif · ${finish} · ${cutLabels[preset.cut]} · ${situated ? 'en situation' : sceneNames[value.scene]}`;
 }

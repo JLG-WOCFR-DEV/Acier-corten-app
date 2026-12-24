@@ -322,6 +322,19 @@ export function inspectionRecord(
   return { lines, legend };
 }
 
+/** Lines cut between words so that each fits the width: squeezed text is not read. */
+export function wrapLines(lines: readonly string[], width: number, measure: (text: string) => number): string[] {
+  return lines.flatMap((line) => {
+    const wrapped = [''];
+    for (const word of line.split(' ')) {
+      const longer = wrapped.at(-1) ? `${wrapped.at(-1)} ${word}` : word;
+      if (wrapped.at(-1) && measure(longer) > width) wrapped.push(word);
+      else wrapped[wrapped.length - 1] = longer;
+    }
+    return wrapped;
+  });
+}
+
 export function captureLayout(viewWidth: number, viewHeight: number, lineCount: number) {
   const lineHeight = 18,
     padding = 16,

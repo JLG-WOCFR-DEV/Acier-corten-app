@@ -1,13 +1,14 @@
 import { Context, Effect, Layer, Schema } from 'effect';
 import { ApplicationServiceError } from './applicationErrors.ts';
 
-/** Files published by scripts/build_material_textures.py under public/materials: scanned layers and HDR skies. */
+/** Files published under public/materials by scripts/build_material_textures.py (scanned layers and HDR skies) and
+ * scripts/build_site_assets.py (photographed places and people). */
 export const MaterialAssetName = Schema.String.check(
   Schema.isPattern(
-    /^(?:(?:millscale|flashrust|rust|patina|brushed)-(?:color\.webp|normal\.jpg|hrm\.jpg)|(?:studio|overcast)\.hdr)$/,
+    /^(?:(?:millscale|flashrust|rust|patina|brushed)-(?:color\.webp|normal\.jpg|hrm\.jpg)|(?:studio|overcast)\.hdr|place-(?:garden|terrace|courtyard)\.(?:webp|hdr)|figure-(?:standing|seated)(?:\.bin|-color\.webp|-normal\.jpg))$/,
   ),
 );
-const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_BYTES = 4.5 * 1024 * 1024;
 export type MaterialAssetDriver = {
   read: (path: string, signal: AbortSignal) => Promise<{ status: number; body: ArrayBuffer }>;
 };

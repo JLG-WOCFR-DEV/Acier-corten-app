@@ -10,18 +10,8 @@ import {
   type MaterialAppearance,
   type MaterialFamily,
 } from '../materialAppearance';
-import {
-  backlitFacing,
-  facings,
-  HOURS,
-  hourLabel,
-  LATITUDES,
-  months,
-  sunPosition,
-  sunState,
-  type Facing,
-  type SunSetting,
-} from './sun';
+import type { SunSetting } from './sun';
+import { SunFields } from './SunFields';
 
 type Props = {
   /** As shown: the project's material when it follows the project. */
@@ -39,6 +29,8 @@ type Props = {
   /** Sun of the garden scene; its controls show in that scene only. */
   sun?: SunSetting;
   setSun?: Dispatch<SetStateAction<SunSetting>>;
+  /** The panel is shown in its site, whose view has its own ground and light. */
+  situated?: boolean;
 };
 
 /** The year an evolution plays: from delivery to the stage called one year. */
@@ -58,9 +50,9 @@ export function AppearancePanel({
   onCapture,
   sun,
   setSun,
+  situated = false,
 }: Props) {
-  const garden = metalVisible && appearance.scene === 'garden',
-    position = sun && sunPosition(sun);
+  const garden = metalVisible && !situated && appearance.scene === 'garden';
   const preset = materialPreset(appearance.preset),
     finishes = familyPresets(preset.family),
     proposed = presetForGrade(grade),
@@ -179,92 +171,17 @@ export function AppearancePanel({
           Ambiance
           <select
             aria-label="Ambiance 3D"
-            value={metalVisible ? appearance.scene : 'studio'}
-            disabled={disabled || !metalVisible}
+            value={situated ? 'site' : metalVisible ? appearance.scene : 'studio'}
+            disabled={disabled || !metalVisible || situated}
             onChange={(e) => setAppearance((a) => ({ ...a, scene: e.target.value as MaterialAppearance['scene'] }))}
           >
             <option value="studio">Studio neutre</option>
             <option value="raking">Studio, lumière rasante</option>
             <option value="garden">Jardin</option>
+            {situated && <option value="site">En situation</option>}
           </select>
         </label>
-        {garden && sun && setSun && position && (
-          <fieldset className="material-sun">
-            <legend>Soleil indicatif</legend>
-            <label>
-              Mois
-              <select
-                aria-label="Mois"
-                value={sun.month}
-                disabled={disabled}
-                onChange={(e) => setSun((s) => ({ ...s, month: Number(e.target.value) }))}
-              >
-                {months.map((name, index) => (
-                  <option key={name} value={index + 1}>
-                    21 {name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="material-exposure">
-              <span>
-                Heure solaire : <output htmlFor="sun-hour">{hourLabel(sun.hour)}</output>
-              </span>
-              <input
-                id="sun-hour"
-                type="range"
-                min={HOURS.min}
-                max={HOURS.max}
-                step={HOURS.step}
-                value={sun.hour}
-                aria-label="Heure solaire"
-                aria-valuetext={hourLabel(sun.hour)}
-                disabled={disabled}
-                onChange={(e) => setSun((s) => ({ ...s, hour: Number(e.target.value) }))}
-              />
-            </label>
-            <label>
-              Face avant vers
-              <select
-                aria-label="Orientation de la face avant"
-                value={sun.facing}
-                disabled={disabled}
-                onChange={(e) => setSun((s) => ({ ...s, facing: e.target.value as Facing }))}
-              >
-                {facings.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Latitude (° N)
-              <input
-                type="number"
-                aria-label="Latitude"
-                min={LATITUDES.min}
-                max={LATITUDES.max}
-                step={0.5}
-                value={sun.latitude}
-                disabled={disabled}
-                onChange={(e) => {
-                  const latitude = Number(e.target.value);
-                  if (latitude >= LATITUDES.min && latitude <= LATITUDES.max) setSun((s) => ({ ...s, latitude }));
-                }}
-              />
-            </label>
-            <button
-              type="button"
-              disabled={disabled || position.elevation <= 0}
-              title="Tourne la face avant à l’opposé du soleil, sans changer l’heure"
-              onClick={() => setSun((s) => ({ ...s, facing: backlitFacing(position.azimuth) }))}
-            >
-              Placer à contre-jour
-            </button>
-            <p role="status">Soleil : {sunState(sun)}.</p>
-          </fieldset>
-        )}
+        {garden && sun && setSun && <SunFields sun={sun} setSun={setSun} disabled={disabled} />}
         {onCapture && (
           <button type="button" disabled={disabled} onClick={onCapture}>
             Exporter l’aperçu PNG
@@ -281,7 +198,7 @@ export function AppearancePanel({
         {metalVisible && preset.finish === 'zinc'
           ? ' Stades typiques en extérieur : les fleurs de zinc se ternissent en un gris mat, à un rythme qui dépend de l’ambiance.'
           : ''}
-        {metalVisible && appearance.scene === 'garden'
+        {garden
           ? ' Ambiance illustrative : silhouette de 1,75 m et deux poteaux pour l’échelle ; cadre et fixations non représentés. Heure solaire vraie (midi : soleil au sud), sans relief ni obstacle alentour ; en été, l’heure légale a environ deux heures d’avance.'
           : ''}
       </p>

@@ -66,7 +66,7 @@ const budgets = [
   ['metalRendering', 23],
   ['vendor', 500],
   ['WorkshopBending', 70],
-  ['Plate3D', 56],
+  ['Plate3D', 74],
 ];
 const defaultBudget = 120;
 // 16 November: the catalogue self-weight viewer, checked parameter recombination and
@@ -136,7 +136,12 @@ const defaultBudget = 120;
 // the cut edges, all in the lazy 3D chunks. The total reaches 2 187.7 KiB; budget 2 187 → 2 190.
 // 23 December, richer Corten: clouds, golden grains and mill-scale flecks composed over the scans (counted twice, page and
 // worker), and the evolution that plays a year. The total reaches 2 192.1 KiB; budget 2 190 → 2 194.
-const totalBudget = 2194;
+// 24 December, situation view (D6): the observer's camera, the ground, declared supports and target join the set in Plate3D
+// (55.3 → 63.3 KiB; budget 56 → 66). The settings, the photo's marks and the sun fields load on demand (9.6 KiB) and the
+// geometry shared with the sightline measurement is its own chunk (6.6 KiB). Total 2 215.1 KiB; budget 2 194 → 2 218.
+// Same day: photographed places and dressed people replace the drawn lawn and mannequin of that view: projection of the
+// panorama, its light and ground shade, reading of the figures. Plate3D 71.3 KiB (66 → 74), total 2 225.4 KiB (→ 2 230).
+const totalBudget = 2230;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

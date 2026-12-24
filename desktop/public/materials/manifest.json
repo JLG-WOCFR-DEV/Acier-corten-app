@@ -128,5 +128,92 @@
    "source": "farmland_overcast_1k.hdr",
    "sha256": "990de173b00c0653e751060d7d6ee08666168b2812868d6b391a502cd2cf72e5"
   }
+ },
+ "figures": {
+  "standing": {
+   "sources": {
+    "Male_Adult_02/Male_Adult_02.fbx": "1c65e292e9057a23f7f70969f6971c631c1316fcaaf93e575a4557201c835018",
+    "Male_Adult_02/m003_body_color.tga": "52ef8bad71600de972eabeab2845019cf8ce6e274f11b9c7fbd315566c51e232",
+    "Male_Adult_02/m003_body_normal.tga": "531408d53eb369c8b546af69dac123ac8fb88e3238abb8e4cd7dd923580275eb",
+    "Male_Adult_02/m003_head_color.tga": "f7d7d06bc9e3bee73bb037a0c55ca2915593fa5ef7b08da3f6a59409ed5cfc8f",
+    "Male_Adult_02/m003_head_normal.tga": "92c0dc60b1df8eec91a7528a5bde296ccc8f278c8c92945620c6d87435d67764",
+    "Male_Adult_02/m003_opacity_color.tga": "2c0751e05d78587d3898ce60bbea8b3f23e78150b7e497b7e97fe8c66e91ee1e"
+   },
+   "outputs": {
+    "figure-standing.bin": "25f0174681470e1668e4fe6082ba454024fa8b028af13771a7f53fea9a73a4bd",
+    "figure-standing-color.webp": "81543b1afee548898eb679cd921c3eae5742cfba78b018d4e120bddca27352df",
+    "figure-standing-normal.jpg": "3499711facaeeb24607d90f758511107b9ff59b713cef71e6bb428040d4568e9"
+   }
+  },
+  "seated": {
+   "sources": {
+    "Female_Adult_08/Female_Adult_08.fbx": "cf857fe04595edee9174caaf3f0d18dd5d5cc4d0702c8851f2cc413dd8cfea9e",
+    "Female_Adult_08/f008_body_color.tga": "13fad57cdcfaee92264172ef076539d928bbc1ba86309f493cd7dae06137d4fa",
+    "Female_Adult_08/f008_body_normal.tga": "f972d479856273160ea49b01e0e4f5a15fb557d9651053bbd530bc4e106c4791",
+    "outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_chair_diff_1k.jpg": "60ed02a2c36098069235ad82937b2602e8940346f1d6a75c6386e78e03dbacb3",
+    "outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_chair_nor_gl_1k.jpg": "9b57cd67775146b0865f3e5409b54661080625789042846569f7f65ab37258b3",
+    "Female_Adult_08/f008_head_color.tga": "17e73fd0e0fb4e769b2a29c85922bad356a55d1fa0d4628c906ead0403793d35",
+    "Female_Adult_08/f008_head_normal.tga": "547c1ff67a6308f2a1396af71b9dfe30d133525cf0d2b632085302b51a800ca9",
+    "Female_Adult_08/f008_opacity_color.tga": "9d2fdbbf9df2ecbb34082541c82bf1d464fbddc3b5f8683d0ea060a667cdeb8e",
+    "outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_table_diff_1k.jpg": "7743a55a3a646ebdd9969e72594cb8b94e318d38956f2172a5e6934609a68bf4",
+    "outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_table_nor_gl_1k.jpg": "e30e3f639bea22013149e73bcbaeb95805bf831c7b93b80ab83a33e42672b044"
+   },
+   "outputs": {
+    "figure-seated.bin": "c2d87e13523cb59765f67ef509239f7c52f1744614a47ed7cc83d16adc008606",
+    "figure-seated-color.webp": "801606eeeb07743cc4265426b773332b15d2e8e253d755a7210d50348801c145",
+    "figure-seated-normal.jpg": "0aaf3379d452a935403bbc86b9c2f47e5f7a92aa3a0b59a0b874239bb3daa72d"
+   }
+  }
+ },
+ "places": {
+  "garden": {
+   "source": "suburban_garden_8k.hdr",
+   "sha256": "3d036866f41aae5881ac7ac4e4d903ad7e5daac03a9ddc001ec364d8e5a3e106",
+   "exposure": 2.1,
+   "sun": {
+    "azimuth_deg": 216.0,
+    "elevation_deg": 64.2,
+    "irradiance": 4.95,
+    "color": [
+     0.92,
+     0.936,
+     1.0
+    ],
+    "shaded": 0.092
+   },
+   "outputs": {
+    "place-garden.webp": "0dee5691b9c99fe8de22a4ee03ddb8efb069ae7156a5ce597f85c65c0519dfed",
+    "place-garden.hdr": "8e7a90dcfab5db3fa3a29a2fa146344103097f235d53dc252cacb3a834949b0d"
+   }
+  },
+  "terrace": {
+   "source": "lythwood_terrace_8k.hdr",
+   "sha256": "4476dfcb5327a7ad2420f1f41b6006dd1437e08c9c017b4e39b36162b293d81d",
+   "exposure": 2.0,
+   "outputs": {
+    "place-terrace.webp": "f09461dd015fb60c45233440be2834d9149b91d61bf57230e33ccc1b057f6925",
+    "place-terrace.hdr": "35fff4c8e62090f9467b7549d2747a8a4c6d25b3bea127ca7229165dd4f3cd66"
+   }
+  },
+  "courtyard": {
+   "source": "quadrangle_sunny_8k.hdr",
+   "sha256": "6a2e084aaa792b50b47b6c47020dc2f25ca2ad28cc1cbe03adb0e8283add8820",
+   "exposure": 2.4,
+   "sun": {
+    "azimuth_deg": 215.9,
+    "elevation_deg": 58.7,
+    "irradiance": 4.7,
+    "color": [
+     1.0,
+     0.979,
+     0.863
+    ],
+    "shaded": 0.258
+   },
+   "outputs": {
+    "place-courtyard.webp": "8529dc93cf94258578bcb0a2512469ff11ddb2de61699fcf85602eac44de2e44",
+    "place-courtyard.hdr": "d982096b1899ec8ee1d9a1372bd44eedc3258992c64f6cee107d2d4b1e71949a"
+   }
+  }
  }
 }

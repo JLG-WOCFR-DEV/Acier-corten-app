@@ -22,6 +22,18 @@ import { type ViewData, legendGradient, ratioGradient } from './plateGeometry';
 import { type Axis, clipSpecification, deformedBounds, parseViewPreference } from './inspection';
 import { amplificationCaption } from './view3dChrome';
 import { parseSun, serializeSun, sunKey, type SunSetting } from './view3d/sun';
+import {
+  parseSituation,
+  serializeSituation,
+  situationCaption,
+  situationKey,
+  situationNotes,
+  type SitePhoto,
+  type SituationSetting,
+} from './situation';
+import type { SituatedProject } from './situatedProject';
+import { keepSituation, situationSession } from './view3d/sitePhoto';
+import { canWiden, useWideView } from './view3d/useWideView';
 import { View3DScope } from './view3d/View3DScope';
 import {
   appearanceKey,
@@ -37,6 +49,9 @@ import {
 import './view3d.css';
 const AppearancePanel = lazy(() =>
   import('./view3d/AppearancePanel').then((module) => ({ default: module.AppearancePanel })),
+);
+const SituationPanel = lazy(() =>
+  import('./view3d/SituationPanel').then((module) => ({ default: module.SituationPanel })),
 );
 import { OrientationControls } from './view3d/OrientationControls';
 import { View3DStats, fmt } from './view3d/View3DStats';
@@ -56,6 +71,8 @@ export type SharedView = {
 };
 
 type Props = {
+  /** Offers the situation view, for a panel of a project. */
+  situated?: SituatedProject;
   bendingProject?: BendingProject;
   data: ViewData;
   unsaved: boolean;
@@ -106,6 +123,14 @@ const storedSun = () => {
   }
 };
 
+const storedSituation = () => {
+  try {
+    return parseSituation(preferencesStorage.getItem(situationKey));
+  } catch {
+    return parseSituation(null);
+  }
+};
+
 const storedAppearance = () => {
   try {
     return parseAppearance(preferencesStorage.getItem(appearanceKey));
@@ -115,6 +140,7 @@ const storedAppearance = () => {
 };
 
 export default function Plate3D({
+  situated,
   bendingProject,
   data,
   unsaved,
@@ -143,9 +169,11 @@ export default function Plate3D({
   onSelectFinding,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  const section = useRef<HTMLElement>(null);
+  const [wideAsked, setWide] = useState(false);
   const scene = useRef<ReturnType<typeof createSceneController>>(undefined);
   const preference = useRef({ ...storedView(), ...(initialView ? { view: initialView } : {}) });
-  const [aimed, setAimed] = useState(preference.current.view);
+  const [aimed, setAimed] = useState<typeof preference.current.view | null>(preference.current.view);
   const linked = <K extends keyof SharedView, V extends NonNullable<SharedView[K]>>(
     key: K,
     [own, setOwn]: [V, Dispatch<SetStateAction<V>>],
@@ -162,6 +190,14 @@ export default function Plate3D({
   const [findingsShown, setFindingsShown] = useState(true);
   const [captureError, setCaptureError] = useState('');
   const [sun, setSun] = linked('sun', useState<SunSetting>(storedSun));
+  const session = situated && situationSession(situated.key);
+  const [situationOpen, setSituationOpen] = useState(session?.open ?? false),
+    [photo, setPhoto] = useState<SitePhoto | undefined>(session?.photo),
+    [place, setPlace] = useState<SituationSetting>(() => ({
+      ...storedSituation(),
+      shadow: session?.shadow ?? false,
+    })),
+    [standing, setStanding] = useState(true);
   const [debug, setDebug] = useState(!startTextured);
   const switchable = data.kind === 'result' && !onField && fieldValue === undefined;
   const textured = switchable && !debug;
@@ -198,6 +234,12 @@ export default function Plate3D({
   const shownAppearance = worn ? { ...worn, scene: appearance.scene } : appearance;
   const renderedAppearance = { ...appearance, scene: metalVisible ? appearance.scene : 'studio' };
   const yieldAllowed = yieldComparison && data.model_assessment?.yield.ratio != null;
+  const inSite = !!situated && situationOpen && metalVisible;
+  const situation = inSite ? { setting: place, site: situated.site, photo } : undefined;
+  const wide = wideAsked && inSite;
+  useWideView(section, wide, () => setWide(false));
+  // A situation is what an eye sees: always in perspective.
+  const shownProjection = inSite ? 'perspective' : projection;
   const input: SceneInput = {
     data,
     field: field === 'yield' && !yieldAllowed ? 'stress' : field,
@@ -207,10 +249,11 @@ export default function Plate3D({
     clip,
     clipAxis,
     onSelectFinding,
-    scene: metalVisible ? appearance.scene : 'studio',
+    scene: inSite ? 'site' : metalVisible ? appearance.scene : 'studio',
+    situation,
     appearance,
     sun,
-    projection,
+    projection: shownProjection,
     onCamera,
     onWebglUnavailable,
   };
@@ -232,6 +275,7 @@ export default function Plate3D({
       setProbe,
       setAimed,
       setComposing,
+      setStanding,
     });
     scene.current = controller;
     return () => {
@@ -248,11 +292,23 @@ export default function Plate3D({
   useEffect(() => scene.current?.paintField(), [field, colorMaximum, deflectionMaximum, yieldAllowed]);
   useEffect(() => scene.current?.frame(), [scale]);
   useEffect(
-    () => scene.current?.markFindings(data, findingsShown ? findings : undefined, selectedFinding, scale),
-    [data, findings, findingsShown, selectedFinding, scale],
+    () => scene.current?.markFindings(data, findingsShown && !inSite ? findings : undefined, selectedFinding, scale),
+    [data, findings, findingsShown, inSite, selectedFinding, scale],
   );
   useEffect(() => scene.current?.setClip(), [clip, clipAxis, data, scale]);
-  useEffect(() => scene.current?.setProjection(projection), [projection]);
+  useEffect(() => scene.current?.setProjection(shownProjection), [shownProjection]);
+  const situationState = inSite && JSON.stringify([place, situated.site]);
+  useEffect(() => scene.current?.setSituation(), [situationState, photo]);
+  useEffect(() => {
+    if (situated) keepSituation(situated.key, { open: situationOpen, shadow: place.shadow, photo });
+  }, [situated?.key, situationOpen, place.shadow, photo]);
+  useEffect(() => {
+    try {
+      preferencesStorage.setItem(situationKey, serializeSituation(place));
+    } catch {
+      /* L’aperçu reste utilisable sans stockage local. */
+    }
+  }, [place]);
   useEffect(() => scene.current?.syncCamera(camera, viewId), [camera, viewId]);
   useEffect(() => {
     try {
@@ -273,6 +329,7 @@ export default function Plate3D({
   const physicalMax = deflection ? Math.abs(data.peak_normal!.signed_mm) : (data.stress?.max_MPa ?? 0),
     shownMax = deflection ? (deflectionMaximum ?? physicalMax) : (colorMaximum ?? physicalMax);
   const spec = clipSpecification(deformedBounds(data, scale), clipAxis, clip);
+  const notes = inSite ? situationNotes(place, situated.site, { photo, standing, panels: situated.panels }) : [];
   function capture() {
     const source = scene.current?.capture();
     if (!source) return;
@@ -282,7 +339,7 @@ export default function Plate3D({
           source,
           data,
           unsaved,
-          projection,
+          projection: shownProjection,
           scale,
           reference,
           showLoads,
@@ -296,6 +353,8 @@ export default function Plate3D({
           appearance: shownAppearance,
           renderedAppearance: { ...shownAppearance, scene: renderedAppearance.scene },
           sun,
+          situation: inSite ? notes.map((note) => note.text) : undefined,
+          sunlit: inSite ? place.shadow : renderedAppearance.scene === 'garden',
         }),
       )
       .then(() => setCaptureError(''))
@@ -313,12 +372,14 @@ export default function Plate3D({
             : 'stress';
   return (
     <section
+      ref={section}
       className="view3d"
       aria-label="Vue 3D de la tôle"
       data-view3d="f09"
       data-material-preview={appearance.preset}
       data-exposure={exposes(materialPreset(appearance.preset)) ? appearance.exposure : undefined}
-      data-presentation={metalVisible ? appearance.scene : 'studio'}
+      data-presentation={input.scene}
+      data-wide={wide || undefined}
     >
       {captureError && <p role="alert">{captureError}</p>}
       <div className="view3d-header">
@@ -348,15 +409,42 @@ export default function Plate3D({
         )}
         <OrientationControls
           aimed={aimed}
-          disabled={!!failure}
-          projection={projection}
+          disabled={!!failure || !!situation?.photo}
+          projection={shownProjection}
+          perspectiveOnly={inSite}
           onAim={(view) => scene.current?.camera(view)}
           onToggleProjection={() =>
             setProjection((value) => (value === 'perspective' ? 'orthographic' : 'perspective'))
           }
           onZoom={(factor) => scene.current?.zoom(factor)}
         />
-        {!!findings?.length && (
+        {situated && (
+          <button
+            type="button"
+            disabled={!!failure || !metalVisible}
+            aria-pressed={inSite}
+            title={
+              metalVisible
+                ? 'Le panneau vu à hauteur des yeux, avec son sol et ses appuis'
+                : 'Affichez le métal pour voir le panneau en situation'
+            }
+            onClick={() => setSituationOpen((open) => !open)}
+          >
+            En situation
+          </button>
+        )}
+        {inSite && canWiden && (
+          <button
+            type="button"
+            disabled={!!failure && !wide}
+            aria-pressed={wide}
+            title={wide ? 'Revenir à la page (Échap)' : 'La vue sur toute la fenêtre'}
+            onClick={() => setWide(!wide)}
+          >
+            {wide ? 'Quitter la grande vue' : 'Grande vue'}
+          </button>
+        )}
+        {!!findings?.length && !inSite && (
           <button
             type="button"
             disabled={!!failure}
@@ -482,6 +570,7 @@ export default function Plate3D({
             disabled={!!failure}
             metalVisible={metalVisible}
             composing={!!worn}
+            situated={inSite}
             sun={sun}
             setSun={setSun}
             onCapture={data.kind === 'geometry' || textured ? capture : undefined}
@@ -574,7 +663,7 @@ export default function Plate3D({
               {reference ? ' · référence non déformée, pas un pli permanent' : ''}
               {data.kind === 'result' && <br />}
               {metalVisible
-                ? appearanceCaption(shownAppearance)
+                ? appearanceCaption(shownAppearance, inSite)
                 : deflection
                   ? 'Flèche |Uz| · bleu 0 → rouge ' + fmt(shownMax) + ' mm'
                   : shownField === 'stress'
@@ -586,17 +675,45 @@ export default function Plate3D({
                 </div>
               )}
               <br />
-              {projection === 'orthographic' ? 'Projection orthographique' : 'Projection perspective'} · mm · X rouge ·
-              Y vert · Z bleu
+              {inSite ? (
+                <>{situationCaption(place, photo, standing)} · décor illustratif, fixations non calculées</>
+              ) : (
+                <>
+                  {projection === 'orthographic' ? 'Projection orthographique' : 'Projection perspective'} · mm · X
+                  rouge · Y vert · Z bleu
+                </>
+              )}
             </div>
             <div className="view3d-probe" aria-live="polite">
               {probe
                 ? 'Sonde mémorisée · ' + probe
-                : hover || 'Glisser : tourner · molette : zoomer · clic : sonde persistante'}
+                : hover ||
+                  (situation?.photo
+                    ? 'Point de vue fixé par la photo'
+                    : 'Glisser : tourner · molette : zoomer · clic : sonde persistante')}
             </div>
           </>
         )}
       </div>
+      {inSite && (
+        <Suspense fallback={null}>
+          <SituationPanel
+            setting={place}
+            setSetting={setPlace}
+            photo={photo}
+            setPhoto={setPhoto}
+            notes={notes}
+            measured={situated.measured}
+            planted={situated.site?.supports === 'ground_stakes'}
+            standing={standing}
+            onStand={() => scene.current?.setSituation()}
+            onCapture={capture}
+            sun={sun}
+            setSun={setSun}
+            disabled={!!failure}
+          />
+        </Suspense>
+      )}
       {data.kind === 'result' && !textured && (
         <>
           {(shownField === 'stress' || shownField === 'deflection') && (

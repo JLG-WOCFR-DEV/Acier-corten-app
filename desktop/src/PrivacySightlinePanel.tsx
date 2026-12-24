@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SIGHTLINE_PRESETS, type SightlinePreset } from './situation';
 import type { Data } from './workbench/types';
 
 type Props = {
@@ -13,46 +14,6 @@ type Props = {
   perform: (payload: Data) => Promise<Data | undefined>;
 };
 
-type Preset = {
-  id: string;
-  label: string;
-  observerDistanceMm: number;
-  observerEyeMm: number;
-  targetDistanceMm: number;
-  targetBottomMm: number;
-  targetTopMm: number;
-};
-
-const PRESETS: Preset[] = [
-  {
-    id: 'standing_to_seated',
-    label: 'Voisin debout → terrasse assise',
-    observerDistanceMm: 3000,
-    observerEyeMm: 1650,
-    targetDistanceMm: 2000,
-    targetBottomMm: 450,
-    targetTopMm: 1200,
-  },
-  {
-    id: 'street_to_standing',
-    label: 'Rue debout → terrasse debout',
-    observerDistanceMm: 4000,
-    observerEyeMm: 1650,
-    targetDistanceMm: 2500,
-    targetBottomMm: 900,
-    targetTopMm: 1700,
-  },
-  {
-    id: 'window_to_terrace',
-    label: 'Fenêtre étage → terrasse',
-    observerDistanceMm: 5000,
-    observerEyeMm: 3200,
-    targetDistanceMm: 2000,
-    targetBottomMm: 450,
-    targetTopMm: 1650,
-  },
-];
-
 const pct = (value: number) => `${(value * 100).toFixed(1).replace('.', ',')} %`;
 
 /** Observer-to-target geometric sightline simulator (P1·3): separates metal share from true visibility. */
@@ -66,7 +27,7 @@ export default function PrivacySightlinePanel({ path, native, busy, unsaved, dir
   const [postWidthMm, setPostWidthMm] = useState(() => (gapMm > 0 ? Math.min(gapMm, 40) : 0));
   const [result, setResult] = useState<Data | null>(null);
 
-  function applyPreset(preset: Preset) {
+  function applyPreset(preset: SightlinePreset) {
     setObserverDistanceMm(preset.observerDistanceMm);
     setObserverEyeMm(preset.observerEyeMm);
     setTargetDistanceMm(preset.targetDistanceMm);
@@ -103,7 +64,7 @@ export default function PrivacySightlinePanel({ path, native, busy, unsaved, dir
         </p>
       )}
       <div className="form-pair">
-        {PRESETS.map((preset) => (
+        {SIGHTLINE_PRESETS.map((preset) => (
           <button key={preset.id} type="button" disabled={busy} onClick={() => applyPreset(preset)}>
             {preset.label}
           </button>

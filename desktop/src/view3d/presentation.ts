@@ -12,15 +12,25 @@ import {
   SUN_DIRECTION,
 } from './scenery.ts';
 import type { SceneName } from '../materialAppearance.ts';
+import { buildSite, type SiteSet } from './siteScenery.ts';
+import { HUMAN_HEIGHT_MM, personFigure } from './figures.ts';
 
 // The illustrative set and its scale references, used by the 3D view only. Kept apart from metalRendering,
 // which the bending view also loads for its materials and studio light.
 
 /** Mid-grey paper, and the colour behind it: a white panel and a black one both stand out. */
 const STUDIO_PAPER = '#a9a8a5';
-export const SET_BACKGROUND: Record<SceneName, string> = { studio: '#c9c8c5', raking: '#adacaa', garden: '#dce5e1' };
-/** Height of the garden figure, for scale only. */
-export const HUMAN_HEIGHT_MM = 1750;
+/** The sets of the appearance panel, and the one of the situation view. */
+export type SetName = SceneName | 'site';
+export const SET_BACKGROUND: Record<SetName, string> = {
+  studio: '#c9c8c5',
+  raking: '#adacaa',
+  garden: '#dce5e1',
+  site: '#cdd3d4',
+};
+export { HUMAN_HEIGHT_MM };
+/** Where the ground of a situation melts into the sky: well past the furthest observer. */
+const SITE_FAR_MM = 240_000;
 const HUMAN_SCALE_FROM_MM = 400,
   POST_MM = 60,
   FIGURE_GAP_MM = 650,
@@ -57,16 +67,18 @@ export function createPresentation(
   width: number,
   height: number,
   thickness: number,
-  setting: SceneName,
+  setting: SetName,
   renderer?: THREE.WebGLRenderer,
   /** Called when a photographed environment replaces the computed one, to draw it. */
   onChange?: () => void,
+  /** What the situation view stands on and shows, for the `site` setting. */
+  site?: SiteSet,
 ) {
   const garden = setting === 'garden',
     raking = setting === 'raking';
   let disposed = false;
   const span = Math.max(width, height, 1),
-    floor = -height / 2 - 0.1,
+    floor = (site?.floor ?? -height / 2) - 0.1,
     group = new THREE.Group(),
     undo: (() => void)[] = [];
   group.userData.role = 'presentation';
@@ -98,10 +110,12 @@ export function createPresentation(
     sun.shadow.map?.dispose();
     sun.shadow.map = null;
   }
-  tune(sun?.shadow, { radius: garden ? 2 : 5 });
+  tune(sun?.shadow, { radius: garden || site ? 2 : 5 });
   // Plate3D places the key light along this direction at the scale of the framed scene.
   if (sun) sun.userData.direction = garden ? SUN_DIRECTION : raking ? RAKING_KEY_DIRECTION : STUDIO_KEY_DIRECTION;
-  tune(scene, { fog: garden ? new THREE.Fog(GARDEN_HAZE, span * 4, span * 16) : null });
+  // The situation view is at human scale whatever the panel's size: its horizon does not depend on it.
+  const far = site ? SITE_FAR_MM : span * 16;
+  tune(scene, { fog: garden ? new THREE.Fog(GARDEN_HAZE, far / 4, far) : null });
   if (garden) {
     const textures = gardenTextures(renderer?.capabilities.getMaxAnisotropy());
     undo.push(textures.dispose);
@@ -110,7 +124,7 @@ export function createPresentation(
     color(hemi?.color, '#b8cfe6');
     color(hemi?.groundColor, '#5e6b45');
     tune(hemi, { intensity: 0.7 });
-    sky = createSky(span * 10);
+    sky = createSky(far * 0.6);
     group.add(sky);
     // Metal reflects the sky above and the lawn below, not the studio room.
     if (renderer) {
@@ -204,16 +218,12 @@ export function createPresentation(
         );
       // A 1.75 m standing figure on the left, feet on the ground, set back: the 3/4 camera looks from the right.
       // A plain stone-like mannequin: a scale cue, not a portrait.
-      const x = -(width / 2 + POST_MM + FIGURE_GAP_MM),
-        z = FIGURE_Z_MM,
-        figure = () => new THREE.MeshStandardMaterial({ color: '#8f8a82', roughness: 0.8 });
-      for (const leg of [-1, 1]) add(new THREE.CapsuleGeometry(65, 760, 4, 12), figure(), x + leg * 85, floor + 445, z);
-      for (const arm of [-1, 1])
-        add(new THREE.CapsuleGeometry(45, 560, 4, 12), figure(), x + arm * 245, floor + 1130, z);
-      add(new THREE.CapsuleGeometry(150, 400, 4, 16), figure(), x, floor + 1180, z).scale.set(1.15, 1, 0.65);
-      add(new THREE.SphereGeometry(105, 20, 14), figure(), x, floor + HUMAN_HEIGHT_MM - 105, z);
+      const figure = personFigure('standing', '#8f8a82');
+      figure.position.set(-(width / 2 + POST_MM + FIGURE_GAP_MM), floor, FIGURE_Z_MM);
+      for (const mesh of figure.children) mesh.userData.role = 'scale-reference';
+      group.add(figure);
     }
-  } else {
+  } else if (!site) {
     // The raking key does the drawing: the softboxes and the ambient light would fill the relief it reveals.
     if (raking) {
       tune(sun, { intensity: 7 });
@@ -242,20 +252,25 @@ export function createPresentation(
     group.add(rim);
     undo.push(() => rim.dispose());
   }
+  const place = site
+    ? buildSite({ scene, group, sun, hemi, tune, undo, floor, width, height, thickness, site, far, renderer, onChange })
+    : undefined;
   scene.add(group);
   return {
     group,
     sky,
+    /** What the photographed place of a situation needs once it is known where the observer stands. */
+    place,
     dispose: () => {
       disposed = true;
       scene.remove(group);
+      // Meshes of a figure share their material.
+      const resources = new Set<THREE.BufferGeometry | THREE.Material>();
       group.traverse((item) => {
-        if (item instanceof THREE.Mesh) {
-          item.geometry.dispose();
-          const materials = Array.isArray(item.material) ? item.material : [item.material];
-          materials.forEach((m) => m.dispose());
-        }
+        if (item instanceof THREE.Mesh)
+          for (const resource of [item.geometry, item.material].flat()) resources.add(resource);
       });
+      for (const resource of resources) resource.dispose();
       undo.reverse().forEach((step) => step());
     },
   };
