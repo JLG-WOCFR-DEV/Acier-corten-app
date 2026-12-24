@@ -5,6 +5,7 @@ import random
 import time
 
 import pytest
+import shapely
 from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
@@ -255,3 +256,14 @@ def test_isolated_gaps_keep_their_own_finding_and_the_outer_edge_stays_apart():
     assert (x0, x1) == pytest.approx((15.5, 28.5))
     edge = next(f for f in rows if 'count' not in f['evidence'])
     assert 'bord extérieur' in edge['message']
+
+
+def test_lobes_are_counted_as_by_exact_distance():
+    """The prepared count replaces one exact distance per zone and lobe; the threshold itself stays included."""
+    from oxypanel.geometry import _touching
+
+    lobes = [box(0, 0, 10, 10), box(13, 0, 20, 10), box(0, 30, 10, 40)]
+    shapely.prepare(lobes)
+    zone = box(10, 4, 11, 6)
+    for reach in (0.0, 1.999999999999, 2.0, 2.000000000001, 24.0, 40.0):
+        assert _touching(lobes, zone, reach) == sum(zone.distance(lobe) <= reach for lobe in lobes)

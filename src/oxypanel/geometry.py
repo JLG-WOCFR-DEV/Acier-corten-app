@@ -767,6 +767,13 @@ def _all_cutout_findings(holes, rule):
     return [row for idx in range(len(holes)) for row in cached_by_idx[idx]]
 
 
+def _touching(lobes, zone, reach):
+    """Nombre de lobes (préparés) à `reach` au plus de la zone, comme avec `distance() <= reach`."""
+    sure = shapely.dwithin(lobes, zone, reach * (1 - 1e-9))
+    edge = shapely.dwithin(lobes, zone, reach * (1 + 1e-9)) & ~sure
+    return int(sure.sum()) + sum(zone.distance(lobes[i]) <= reach for i in np.flatnonzero(edge))
+
+
 def _cutout_findings(hole, rule, core=None):
     """Érosion de l'ouverture de la moitié de l'ouverture minimale (`core`, si déjà calculée)."""
     radius = rule["threshold_mm"] / 2
@@ -780,8 +787,13 @@ def _cutout_findings(hole, rule, core=None):
         return []
     necks, tips = [], []
     zones, eps = _thin_zones([hole.difference(core.buffer(radius))], radius)
+    reach = 1.1 * radius + eps
+    # Des centaines de zones face à des lobes de milliers de points : les lobes préparés tranchent
+    # presque tout, la distance exacte ne sert qu'à la limite même du seuil.
+    if len(lobes) > 1:
+        shapely.prepare(lobes)
     for zone, length in zones:
-        if len(lobes) > 1 and sum(zone.distance(lobe) <= 1.1 * radius + eps for lobe in lobes) >= 2:
+        if len(lobes) > 1 and _touching(lobes, zone, reach) >= 2:
             necks.append(zone.representative_point().coords[0])
         elif length >= 3 * radius:
             # Plus strict que pour le métal (angle < 29° environ au lieu de 39°) :
