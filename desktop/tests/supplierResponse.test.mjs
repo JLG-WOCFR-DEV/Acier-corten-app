@@ -38,7 +38,7 @@ test('the reply form records Oxymax’s answer and asks before copying its rules
         }),
       );
     const empty = render([]);
-    assert.match(empty, /Enregistrer la réponse d’Oxymax/);
+    assert.match(empty, /Enregistrer la réponse de l’atelier/);
     assert.match(empty, /ne vaut que pour la révision envoyée/);
     const reply = {
       id: 'response-' + 'a'.repeat(32),

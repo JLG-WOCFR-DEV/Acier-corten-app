@@ -493,14 +493,23 @@ def _review_status(status):
     return REVIEW_STATUS_LABELS.get(status, status)
 
 
+def workshop_named(name):
+    """The workshop a dossier was sent to, and the same after « de ». Oxymax when nothing else is said."""
+    name = " ".join((name or "").split())
+    if not name or "oxymax" in name.casefold():
+        name = "Oxymax"
+    return name, ("d'" if name[0].casefold() in "aeiouhyàâéèêëîïôùûœ" else "de ") + name
+
+
 def _supplier_reply(current, active_rev, evidence):
     """The latest dated reply that answers the transmission of the active revision, if any."""
     if not current:
         return None
     reply = current[-1]
+    who, of_whom = workshop_named(reply.get("supplier"))
     labels = {"accepted": "acceptée", "accepted_with_reservations": "acceptée avec réserves", "refused": "refusée"}
     evidence.append(
-        f"Réponse d'Oxymax du {reply['response_date']}, réf. {reply['reference']} : "
+        f"Réponse {of_whom} du {reply['response_date']}, réf. {reply['reference']} : "
         f"{labels[reply['decision']]} pour {reply['quantity']} pièce(s), révision {reply['revision']}"
     )
     if reply["rules_pending"]:
@@ -513,27 +522,27 @@ def _supplier_reply(current, active_rev, evidence):
     if reply["decision"] == "accepted":
         status, summary, missing, action = (
             "ready",
-            f"Oxymax a accepté la révision {active_rev} ({reply['quantity']} pièce(s)).",
+            f"{who} a accepté la révision {active_rev} ({reply['quantity']} pièce(s)).",
             None,
             "apply_rules" if reply["rules_pending"] else None,
         )
     elif reply["decision"] == "accepted_with_reservations":
         status, summary, missing, action = (
             "review",
-            f"Oxymax accepte la révision {active_rev} avec réserves.",
+            f"{who} accepte la révision {active_rev} avec réserves.",
             f"Lever les réserves : {reply['reservations']}",
             "lift_reservations",
         )
     else:
         status, summary, missing, action = (
             "blocked",
-            f"Oxymax a refusé la révision {active_rev}.",
+            f"{who} a refusé la révision {active_rev}.",
             f"Motif du refus : {reply['reservations']}",
             "cutting",
         )
     return {
         "id": "supplier_acceptance",
-        "question": "Qu'a accepté Oxymax ?",
+        "question": f"Qu'a accepté {who} ?",
         "status": status,
         "status_label": STATUS_LABELS[status],
         "summary": summary,
@@ -561,7 +570,7 @@ def _supplier_acceptance(snapshot):
     older = sorted({r["revision"] for r in responses if not r.get("current")})
     if older:
         evidence.append(
-            f"Réponse d'Oxymax sur un dossier antérieur (révision {', '.join(older)}) : "
+            f"Réponse {workshop_named(responses[-1].get('supplier'))[1]} sur un dossier antérieur (révision {', '.join(older)}) : "
             "elle ne vaut pas pour le dossier actuel"
         )
 
@@ -574,17 +583,18 @@ def _supplier_acceptance(snapshot):
 
     if current_sent:
         decl = current_sent[-1]["declaration"]
+        who, of_whom = workshop_named(decl.get("recipient"))
         evidence.append(
             f"Dossier transmis pour la révision {active_rev} à {decl.get('recipient', 'atelier')} "
             f"({decl.get('declared_utc', 'date inconnue')})"
         )
         return {
             "id": "supplier_acceptance",
-            "question": "Qu'a accepté Oxymax ?",
+            "question": f"Qu'a accepté {who} ?",
             "status": "review",
             "status_label": STATUS_LABELS["review"],
-            "summary": "Demande transmise pour la révision active ; retour daté d'Oxymax attendu (référence, quantité, révision).",
-            "missing_proof": "Enregistrer le retour daté d'Oxymax pour confirmer les seuils et la faisabilité de cette révision.",
+            "summary": f"Demande transmise pour la révision active ; retour daté {of_whom} attendu (référence, quantité, révision).",
+            "missing_proof": f"Enregistrer le retour daté {of_whom} pour confirmer les seuils et la faisabilité de cette révision.",
             "evidence": evidence,
             "next_action": "record_reply",
         }

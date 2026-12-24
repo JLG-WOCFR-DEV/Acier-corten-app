@@ -513,6 +513,23 @@ def _record_domains(profile, previous, scope):
     return {**profile, "rules": rules}
 
 
+def changes_supplier(previous, profile):
+    """Un profil encore sans nom reçoit son atelier ; un profil nommé qui change de nom change d'atelier."""
+    return bool(previous["name"]) and supplier_key(previous["name"]) != supplier_key(profile["name"])
+
+
+def _reopened(profile, previous):
+    """Ce que l'ancien atelier avait confirmé redevient un repère provisoire pour le nouveau. Une règle
+    ressaisie avec sa propre source reste confirmée."""
+    kept = ("value", "source", "date", "confirmed_by", "measurement")
+    rules = {}
+    for key, row in profile["rules"].items():
+        old = previous["rules"].get(key)
+        same = old is not None and old["status"] == "confirmed" and all(row.get(k) == old.get(k) for k in kept)
+        rules[key] = {**row, "status": "provisional"} if same and row["status"] == "confirmed" else row
+    return {**profile, "rules": rules}
+
+
 def with_scope(root, result):
     """Profil décrit, plus la portée du projet et les règles confirmées qui ne valent pas pour elle."""
     from .cutting_workflow import load_project_brief
@@ -542,6 +559,8 @@ def save(root, expected, profile, *, scope=None):
             raise InputError("Révision du profil atelier périmée", code="workshop_conflict")
         from .cutting_workflow import load_project_brief
 
+        if changes_supplier(current["profile"], profile):
+            profile = _reopened(profile, current["profile"])
         if profile["schema_version"] >= 7:
             profile = _record_domains(
                 profile, current["profile"], scope or project_scope(profile, project, load_project_brief(root))

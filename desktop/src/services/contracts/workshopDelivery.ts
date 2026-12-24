@@ -168,6 +168,8 @@ export const SupplierResponses = Schema.Struct({
   entries: Schema.Array(
     Schema.Struct({
       ...supplierResponseFields,
+      // Who the dossier was declared sent to: the reply speaks for no other workshop.
+      supplier: text,
       current: Schema.Boolean,
       rules_applied: Schema.Array(workshopKey),
       rules_pending: Schema.Array(workshopKey),

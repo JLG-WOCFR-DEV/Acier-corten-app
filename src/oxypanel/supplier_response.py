@@ -139,11 +139,19 @@ def validate(project):
     return records
 
 
-def _source(record):
-    return f"Réponse Oxymax réf. {record['reference']} du {record['response_date']} ({record['id']})"
+def _source(record, supplier="Oxymax"):
+    return f"Réponse {supplier} réf. {record['reference']} du {record['response_date']} ({record['id']})"
 
 
-def _applied(record, profile):
+def _supplier(project, record):
+    """Who the answered dossier was declared sent to, in the words of the decision sheet."""
+    from .decision_sheet import workshop_named
+
+    sent = next(r for r in project["workshop_transmissions"] if r["id"] == record["transmission_id"])
+    return workshop_named(sent["recipient"])[0]
+
+
+def _applied(record, profile, supplier):
     """Rules of this reply that the workshop profile holds as confirmed from it."""
     if profile is None:
         return []
@@ -153,7 +161,8 @@ def _applied(record, profile):
         for key, rule in record["confirmed_rules"].items()
         if key in rules
         and rules[key]["status"] == "confirmed"
-        and rules[key]["source"] == _source(record)
+        # Before the workshop was named, every reply was written as Oxymax's.
+        and rules[key]["source"] in (_source(record, supplier), _source(record))
         and rules[key]["value"] == rule["value"]
         and rules[key].get("measurement") == rule["measurement"]
     ]
@@ -166,10 +175,12 @@ def describe(project, delivery, profile=None):
     }
     entries = []
     for record in records:
-        applied = _applied(record, profile)
+        supplier = _supplier(project, record)
+        applied = _applied(record, profile, supplier)
         entries.append(
             {
                 **record,
+                "supplier": supplier,
                 "current": (record["export_id"], record["archive_sha256"]) in current,
                 "rules_applied": applied,
                 "rules_pending": [key for key in record["confirmed_rules"] if key not in applied],
@@ -210,15 +221,16 @@ def record(root, transmission_id, expected_archive, fields):
         return projects.snapshot(root)
 
 
-def _scope(root, project, response):
-    """Grade, thickness and process of the dossier that was sent: what the workshop answered about."""
+def _sent(root, project, response):
+    """The workshop named in the dossier that was sent, and its grade, thickness and process."""
     export = next(r for r in project["workshop_exports"] if r["id"] == response["export_id"])
     reference = next(r for r in project["frozen_pieces"] if r["id"] == export["frozen_id"])
     folder = projects.local_file(root, reference["directory"])
     frozen_pieces.inspect(folder, reference["manifest_sha256"])
     inputs = read_json(folder / "inputs.json")
     brief = read_json(folder / "cutting-brief.json") if (folder / "cutting-brief.json").exists() else None
-    return profiles.project_scope(inputs["workshop"]["profile"], inputs, brief)
+    profile = inputs["workshop"]["profile"]
+    return profile["name"], profiles.project_scope(profile, inputs, brief)
 
 
 def apply_rules(root, response_id, expected, confirmed_by):
@@ -231,17 +243,21 @@ def apply_rules(root, response_id, expected, confirmed_by):
     if not response["confirmed_rules"]:
         _refuse("Cette réponse ne confirme aucune règle atelier.")
     profile = profiles.upgrade_v7(profiles.load(root)["profile"])
+    sender, scope = _sent(root, project, response)
+    sender = sender or "Oxymax"
+    if profile["name"] and profiles.supplier_key(profile["name"]) != profiles.supplier_key(sender):
+        _refuse(f"Cette réponse vaut pour {sender}. Le profil atelier est au nom de {profile['name']} : ses règles ne changent pas.")
     rules = dict(profile["rules"])
     for key, rule in response["confirmed_rules"].items():
         rules[key] = {
             "value": rule["value"],
-            "source": _source(response),
+            "source": _source(response, _supplier(project, response)),
             "date": response["response_date"],
             "status": "confirmed",
             "confirmed_by": confirmed_by,
             "measurement": rule["measurement"],
             "domain": None,
         }
-    updated = {**profile, "name": profile["name"] or "Oxymax", "rules": rules}
+    updated = {**profile, "name": profile["name"] or sender, "rules": rules}
     # save() checks the expected etag, so a profile edited meanwhile is refused, not overwritten.
-    return profiles.save(root, expected, updated, scope=_scope(root, project, response))
+    return profiles.save(root, expected, updated, scope=scope)

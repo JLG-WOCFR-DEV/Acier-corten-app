@@ -62,8 +62,11 @@ import { fileURLToPath } from 'node:url';
 // loses the indentation of its shaders and an animation system nothing uses. Budgets 550 → 493 and 615 → 600.
 // 24 December: saving stays open while the entry is copied for recovery, and follows that copy. main reaches 500.2 KiB,
 // budget 500 → 501; the total (2 232.1 KiB) stays under 2 234.
+// 24 December, lot F: the contracts of eight worker operations (questions, laser zones, coupon, lot, quotes) and the
+// list of DXF checks bring main to 515.6 KiB, budget 506 → 517. The four screens load on demand with the workshop
+// dossier and the cutting step; they bring the total to 2 310.9 KiB, budget 2 268 → 2 313.
 const budgets = [
-  ['main', 506],
+  ['main', 517],
   ['three', 600],
   ['metalRendering', 23],
   ['vendor', 500],
@@ -154,7 +157,7 @@ const defaultBudget = 120;
 // budget 504 → 506). Total 2 259.6 KiB; budget 2 254 → 2 262.
 // Same day, metal added where the target is seen (E5): cards of the lazy PrivacySightlinePanel (15.5 KiB) and contracts;
 // main stays within 506. Total 2 266.0 KiB; budget 2 262 → 2 268.
-const totalBudget = 2268;
+const totalBudget = 2313;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

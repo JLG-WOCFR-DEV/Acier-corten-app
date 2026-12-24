@@ -94,7 +94,7 @@ export default function SupplierResponse({
       {latest && (
         <div role="status" data-supplier-decision={latest.decision}>
           <p>
-            Réponse d’Oxymax du {latest.response_date}, réf. {latest.reference} :{' '}
+            {latest.supplier}, réponse du {latest.response_date}, réf. {latest.reference} :{' '}
             <strong>{DECISIONS[latest.decision].toLowerCase()}</strong> pour {latest.quantity} pièce(s).
             {latest.reservations && ` ${latest.decision === 'refused' ? 'Motif' : 'Réserves'} : ${latest.reservations}`}
           </p>
@@ -110,9 +110,9 @@ export default function SupplierResponse({
               }}
             >
               <p className="helper">
-                {latest.rules_pending.length} règle(s) confirmée(s) par Oxymax, pas encore dans le profil atelier. Les
-                reporter relance l’analyse : l’accord d’Oxymax reste attaché au dossier envoyé et ne couvrira pas la
-                nouvelle version.
+                {latest.rules_pending.length} règle(s) confirmée(s) par l’atelier, pas encore dans le profil atelier.
+                Les reporter relance l’analyse : l’accord reste attaché au dossier envoyé et ne couvrira pas la nouvelle
+                version.
               </p>
               <label>
                 Validé par
@@ -137,7 +137,7 @@ export default function SupplierResponse({
         </div>
       )}
       <details open={!latest}>
-        <summary>{latest ? 'Enregistrer une nouvelle réponse' : 'Enregistrer la réponse d’Oxymax'}</summary>
+        <summary>{latest ? 'Enregistrer une nouvelle réponse' : 'Enregistrer la réponse de l’atelier'}</summary>
         <form
           className="supplier-response-form"
           onSubmit={(e) => {
@@ -200,7 +200,7 @@ export default function SupplierResponse({
             />
           </label>
           <fieldset className="supplier-response-wide">
-            <legend>Règles confirmées par Oxymax (laisser vide si non précisé)</legend>
+            <legend>Règles confirmées par l’atelier (laisser vide si non précisé)</legend>
             {REPLY_RULES.map((rule) => (
               <label key={rule.key}>
                 {rule.label} ({UNIT_LABELS[rule.unit]})
