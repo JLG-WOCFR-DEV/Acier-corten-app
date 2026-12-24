@@ -1,3 +1,4 @@
+import { found, incompatible, limited } from './densificationFixture.mjs';
 import { assertions, button, click, enter, field, until } from './browserHarness.mjs';
 /** Runs on tests/privacyNeed.fixture.html, with a simulated engine. */
 export async function exercisePrivacyNeed() {
@@ -45,6 +46,44 @@ export async function exercisePrivacyNeed() {
   check(
     'the leak of the joint is said',
     measured().textContent.includes('Les joints ouverts laissent voir la cible dans une situation'),
+  );
+
+  const variants = () => root.querySelector('.privacy-variants');
+  check('the need not held offers to densify, and has changed nothing', variants() && !f.variants.length);
+  f.answer = limited;
+  await click('Chercher où densifier', variants());
+  await until(() => variants().textContent.includes('l’implantation est en cause'));
+  check('the limit is named, without a variant', !variants().querySelector('[data-variant]'));
+  await click('Revoir l’implantation', variants());
+  check('it leads to the post that closes the joint', document.activeElement === field('Largeur des poteaux', root));
+  f.answer = incompatible;
+  await click('Chercher de nouveau', variants());
+  await until(() => variants().querySelector('[data-variant]'));
+  check(
+    'a rule broken by every way is said on each card, and leads back to the installation',
+    variants().querySelectorAll('[data-variant] [data-blocking]').length === 2 &&
+      variants().textContent.includes('les règles sont incompatibles') &&
+      !!button('Revoir l’implantation', variants()),
+  );
+  f.answer = found;
+  await click('Chercher de nouveau', variants());
+  await until(() => !button('Revoir l’implantation', variants()));
+  const cards = [...variants().querySelectorAll('[data-variant]')].map((card) => card.textContent.replace(/\s/g, ' '));
+  check('mass, cut and view are given by variant', /\+0,92 kg.*−1,24 m.*25,0 % → 14,8 %/.test(cards[0]));
+  check(
+    'what the workshop must look at is said',
+    cards[1].includes('Ouverture étroite') && !cards[0].includes('atelier'),
+  );
+  check('the way that does not suffice says why', variants().textContent.includes('ne suffisent pas'));
+  await enter(field('% de la cible', rows()[1]), 35);
+  check('a changed need is measured before', button('Appliquer « Ajouter des barres »', variants()).disabled);
+  await enter(field('% de la cible', rows()[1]), 30);
+  await click('Appliquer « Ajouter des barres »', variants());
+  await until(() => !variants());
+  const applied = f.variants.at(-1);
+  check(
+    'the chosen variant is applied to the drawing it was made for, with the protected zones',
+    applied.kind === 'bars' && applied.expected_revision === 'rev-1' && applied.preserved_zones.length === 1,
   );
 
   await enter(field('Situation', rows()[1]), rows()[0].querySelector('input').value);

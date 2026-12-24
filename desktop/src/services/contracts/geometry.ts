@@ -510,6 +510,59 @@ const privacyInstallation = { post_width_mm: nonnegative, ground_clearance_mm: n
 const situations = <S extends Schema.Top>(row: S) =>
   Schema.Array(row).check(Schema.isMinLength(1), Schema.isMaxLength(8));
 export const PrivacyNeed = record({ ...privacyInstallation, situations: situations(record(privacySituation)) });
+export const PrivacyVariantKind = Schema.Literals(['shrink', 'bars', 'close']);
+const percentage = finite.check(Schema.isBetween({ minimum: 0, maximum: 100 }));
+/** Roadmap E5: metal added only where the target is seen, or what no drawing can hide. */
+export const PrivacyVariants = record({
+  schema_version: Schema.Literal(1),
+  purpose: Schema.Literal('privacy_variants_not_applied'),
+  base_revision: text,
+  /** The situations not held that the variants must hold. */
+  wanted: Schema.Array(text).check(Schema.isMinLength(1), Schema.isMaxLength(8)),
+  assembly_mm: point,
+  /** Where the target is seen through each panel, in the coordinates of the assembly. */
+  bands_mm: Schema.Array(Schema.Tuple([finite, finite, finite, finite])),
+  limiting: nullable(
+    record({
+      name: text,
+      visible_percent: percentage,
+      limit_percent: percentage,
+      through_gap_percent: percentage,
+      around_frame_percent: percentage,
+      through_cutout_percent: percentage,
+    }),
+  ),
+  variants: Schema.Array(
+    record({
+      kind: PrivacyVariantKind,
+      label: text,
+      parameters: record({
+        margin_mm: optional(positive),
+        bar_mm: optional(positive),
+        pitch_mm: optional(positive),
+        closed: optional(natural),
+      }),
+      openings_changed: natural,
+      mass_delta_kg: finite,
+      cut_length_delta_mm: finite,
+      added_metal_mm2: finite,
+      /** The overall verdict once applied, wind included. */
+      verdict: record({ status: Schema.Literals(['ok', 'review', 'blocked']), label: text }),
+      /** A blocking one leaves a rule or another need unmet once the variant is applied. */
+      conflicts: Schema.Array(record({ message: text, blocking: Schema.Boolean })),
+      situations: situations(
+        record({
+          name: text,
+          verdict: Schema.Literals(['undefined', 'met', 'review', 'missed']),
+          before_percent: percentage,
+          after_percent: percentage,
+        }),
+      ),
+      assembly_svg: text,
+    }),
+  ).check(Schema.isMaxLength(3)),
+  refused: Schema.Array(record({ kind: PrivacyVariantKind, label: text, reason: text })),
+});
 const lock = {
   panel: nullable(panel),
   kind: Schema.Literals(['hole', 'reserve', 'zone']),

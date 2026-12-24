@@ -14,6 +14,7 @@ import type { WorkerCallbacks } from '../workerSession';
 const CALCULATION_INVALIDATING_OPS = new Set([
   'configure',
   'apply_correction',
+  'apply_privacy_variant',
   'set_import_framing',
   'straighten_photo',
   'apply_import_candidate',
@@ -29,6 +30,7 @@ const ENDINGS: Record<string, string> = {
   open_project: 'Projet ouvert.',
   propose_correction: 'Correction à examiner avant de l’appliquer.',
   apply_correction: 'Correction appliquée.',
+  apply_privacy_variant: 'Dessin densifié et vis-à-vis mesuré de nouveau.',
   undo: 'Correction annulée.',
   redo: 'Correction rétablie.',
   measure_privacy: 'Mesure d’intimité terminée.',

@@ -152,7 +152,9 @@ const defaultBudget = 120;
 // (500.2 → 502.6 KiB, budget 501 → 504). Total 2 251.0 KiB; budget 2 240 → 2 254.
 // Same day, a series of panels (E4): the lazy PanelSeriesDialog and its contracts, read by main (502.6 → 504.1 KiB,
 // budget 504 → 506). Total 2 259.6 KiB; budget 2 254 → 2 262.
-const totalBudget = 2262;
+// Same day, metal added where the target is seen (E5): cards of the lazy PrivacySightlinePanel (15.5 KiB) and contracts;
+// main stays within 506. Total 2 266.0 KiB; budget 2 262 → 2 268.
+const totalBudget = 2268;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

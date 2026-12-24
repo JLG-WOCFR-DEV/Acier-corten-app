@@ -79,6 +79,7 @@ export const journalMutationOperations = [
   'calculate',
   'apply_import_candidate',
   'apply_correction',
+  'apply_privacy_variant',
   'undo',
   'redo',
   'save_workshop_profile',

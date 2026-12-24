@@ -228,6 +228,8 @@ const operations: Record<string, string> = {
   apply_supplier_rules: 'Report des règles au profil atelier…',
   measure_privacy: 'Mesure du vis-à-vis…',
   preview_format: 'Préparation du format…',
+  propose_privacy_variants: 'Recherche de la moindre densification…',
+  apply_privacy_variant: 'Densification, analyse et mesure…',
   repair_finding: 'Recherche d’une correction…',
   workshop_delivery_summary: 'Préparation du résumé…',
   inspect_workshop_package: 'Vérification du dossier…',

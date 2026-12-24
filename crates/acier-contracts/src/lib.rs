@@ -272,6 +272,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "analyze",
     "apply_correction",
     "apply_import_candidate",
+    "apply_privacy_variant",
     "apply_recipe",
     "apply_supplier_rules",
     "backup_project",
@@ -342,6 +343,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "propose_composition_variants",
     "propose_correction",
     "propose_junction_variants",
+    "propose_privacy_variants",
     "publish_workshop_export",
     "record_supplier_response",
     "recover_project",
@@ -475,6 +477,7 @@ pub fn decode_response(operation: &str, value: Value) -> Result<DecodedResponse,
         | "analyze"
         | "apply_correction"
         | "apply_import_candidate"
+        | "apply_privacy_variant"
         | "apply_recipe"
         | "calculate"
         | "cancel_workshop_export"

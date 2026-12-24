@@ -1,6 +1,6 @@
 # Lot E — Dessiner pour le lieu et la série
 
-Vérification du 24 décembre 2026, sous Linux. E1 à E4 sont faits ; E5 reste à faire.
+Vérification du 24 décembre 2026, sous Linux. E1 à E5 sont faits.
 
 ## Ce qui change
 
@@ -20,10 +20,10 @@ Pour un passage, la position la plus défavorable est cherchée tous les 25 mm (
 
 | Contrôle | Résultat |
 |---|---|
-| Suite Python | 2 699 réussis, 1 ignoré |
-| Tests d’interface | 819 réussis |
-| Contrats Rust | 4 tests, 108 opérations (4 manquaient avant ce lot) |
-| Recettes navigateur | besoin d'intimité 19 points, accessibilité 17, espace de travail 11, parcours 12 |
+| Suite Python | 2 710 réussis, 1 ignoré |
+| Tests d’interface | 824 réussis |
+| Contrats Rust | 4 tests, 110 opérations (4 manquaient avant ce lot) |
+| Recettes navigateur | besoin d'intimité 28 points, accessibilité 17, espace de travail 11, parcours 12 |
 | Recette E1 | 16 % échoue pour 15 % sans tolérance ; joint, hauteur, panneau et épaisseur périment la mesure (tests) |
 | Recette E2 | plaque pleine, cadre seul, poteau masquant, jour entre deux plaques (tests) |
 
@@ -84,3 +84,25 @@ Essai dans l'application : 24,3 → 25,5 kg en répartissant ; 25,0 kg et 1,8 % 
 | Application installée | panorama de trois panneaux : 2 840 mm, trois pièces, copie ouverte et découpable selon les seuils provisoires |
 
 Réserves E4 : l'essai en échec est un dessin **sans marge**, dont l'ajour va jusqu'au bord de la plaque ; la pièce détachée est signalée dans l'aperçu. Le panorama agrandit un dessin prévu pour un panneau (3,4 fois sur trois panneaux) : pour garder la finesse du motif, mieux vaut partir d'une image large. Les montants eux-mêmes, leurs fixations et leur tenue ne sont pas calculés.
+
+## E5 — Densifier seulement la bande utile
+
+Quand une situation « au plus » n'est pas tenue, le bloc d'intimité propose « Chercher où densifier ». La bande utile est la partie des panneaux traversée par les lignes de vue vers la cible, passage compris. Le métal n'est ajouté que dans les ajours qu'elle touche ; rien n'est jamais retiré.
+
+- **Trois façons**, chacune arrêtée au plus petit changement qui tient la limite : **resserrer** les ajours, **ajouter des barres** horizontales (environ une tous les 60 mm, d'un bord à l'autre de l'ajour), **fermer** les ajours qui montrent le plus la cible.
+- **Pour chacune** : dessin obtenu, masse et longueur de coupe totales, part visible avant et après par situation, verdict du panneau, constats nouveaux.
+- **Règles et besoin incompatibles** : une façon qui enfreint une règle ou ferme une vue à garder ouverte est classée après les autres et le dit. Si toutes en enfreignent une, l'incompatibilité est annoncée, avec un retour vers l'implantation.
+- **Limite d'implantation** : si la cible reste trop visible avec tous les ajours utiles fermés, aucun dessin n'est proposé. La part qui passe par les joints ou à côté du panneau est donnée, et « Revoir l'implantation » mène au champ à changer.
+- **Appliquer** analyse et remesure aussitôt ; « Annuler la correction » rend le dessin d'avant. Les perçages et les zones protégées ne sont pas touchés.
+
+| Contrôle E5 | Résultat |
+|---|---|
+| « Terrasse assise », trois façons | besoin tenu, métal identique hors des ajours touchés, aucun métal retiré, mesure refaite égale à celle annoncée |
+| Les 38 motifs du catalogue, limite à la moitié de la part mesurée | 2 cachent déjà la cible ; pour les 36 autres, au moins une façon tient, en 7 s au plus, sans règle bloquante nouvelle |
+| Joint ouvert seul en cause | limite nommée, aucune variante ; poteau aussi large que le joint : besoin tenu |
+| Application installée, deux panneaux, cible de 600 mm | 31,9 → 20,0 % en resserrant deux ajours, +0,46 kg, appliqué et remesuré |
+| Même plaque, cible de 1 200 mm | les trois façons dépassent la flexion admise au vent : incompatibilité annoncée |
+
+Défaut trouvé pendant cette revue et corrigé : les cartes annonçaient « à examiner » pour un panneau que l'application jugeait ensuite « Non découpable ». Elles donnent maintenant le verdict complet, vent compris.
+
+Réserves E5 : les seuils, dont le vent et la flexion, sont provisoires et non confirmés par Oxymax. Un ajour qui déborde largement de la bande n'est ni resserré ni fermé ; seules les barres le traversent. L'effet esthétique reste à juger à l'œil. Les aperçus de E3 et E4 donnent le nombre de constats, mais pas encore ce verdict complet : il n'apparaît qu'à l'ouverture de la copie.

@@ -44,6 +44,7 @@ import {
   manufacturingStatus,
   FormatPreview,
   PrivacyMeasurement,
+  PrivacyVariants,
   Roundtrip,
   SearchPreview,
   SvgCheck,
@@ -329,6 +330,8 @@ export const ResponseContracts = {
   compare_cuttings: CuttingComparison,
   duplicate_project: ProjectSnapshot,
   preview_format: FormatPreview,
+  propose_privacy_variants: PrivacyVariants,
+  apply_privacy_variant: ProjectSnapshot,
   backup_project: record(backupFields),
   restore_project: record({
     ...backupFields,

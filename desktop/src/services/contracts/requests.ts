@@ -41,6 +41,7 @@ import {
   Thicken,
   FormatAdaptation,
   PrivacyNeed,
+  PrivacyVariantKind,
 } from './geometry.ts';
 import { WorkshopProfile } from './workshop.ts';
 import { ConfirmedRules, supplierDecisions } from './workshopDelivery.ts';
@@ -306,6 +307,18 @@ export const RequestContracts = {
     expected_updated_utc: text,
     name: optional(nullable(label)),
     adaptation: optional(FormatAdaptation),
+  }),
+  propose_privacy_variants: request('propose_privacy_variants', {
+    ...path,
+    panel: optional(panel),
+    preserved_zones: preservedZones,
+  }),
+  apply_privacy_variant: request('apply_privacy_variant', {
+    ...path,
+    kind: PrivacyVariantKind,
+    expected_revision: text,
+    panel: optional(panel),
+    preserved_zones: preservedZones,
   }),
   preview_format: request('preview_format', { ...path, adaptation: FormatAdaptation }),
   backup_project: request('backup_project', { ...path, destination: text }),

@@ -501,29 +501,34 @@ def _apply(root,identifier,preserved_zones=None):
         reserved = brief['spec'].get('protected_zones') if brief else None
         check_zone_conflicts(base, preserved, reserved)
         check_preserved(base, wkt.loads(proposed_geometry.read_text()), preserved, 'apply')
-    pieces=[]
-    for index in range(1,settings.panels+1):
-        geometry=wkt.loads((proposed_geometry if index==data['panel'] else folder/f'panel-{index:02d}.wkt').read_text())
-        pieces.append(affinity.translate(geometry,xoff=(index-1)*(settings.panel_width_mm+settings.gap_mm)))
-    combined=unary_union(pieces)
-    source=_safe(root,'sources/'+identifier+'.svg')
-    write_svg(source,combined,settings.width_mm,settings.panel_height_mm)
-    versions=project.setdefault('source_versions',[project['source']])
-    cursor=project.get('source_cursor',len(versions)-1)
+    panels=[wkt.loads((proposed_geometry if index==data['panel'] else folder/f'panel-{index:02d}.wkt').read_text())
+            for index in range(1,settings.panels+1)]
     archive_meta = {}
     if data.get('operation') == 'ai_retouch' and isinstance(data.get('retouch_archive'), dict):
         archive_meta = {
             'ai_retouch_archive': data['retouch_archive']['archive_path'],
             'ai_retouch_source_sha256': data['retouch_archive']['source_sha256'],
         }
+    store_drawing(root, project, settings, panels, identifier, archive_meta)
+    return projects.analyze_project(root)
+
+
+def store_drawing(root, project, settings, panels, identifier, archive_meta=None):
+    """The corrected panels become the source of the project, one step further in its history."""
+    from .review_journal import _safe
+    combined=unary_union([affinity.translate(geometry,xoff=index*(settings.panel_width_mm+settings.gap_mm))
+                          for index,geometry in enumerate(panels)])
+    source=_safe(root,'sources/'+identifier+'.svg')
+    write_svg(source,combined,settings.width_mm,settings.panel_height_mm)
+    versions=project.setdefault('source_versions',[project['source']])
+    cursor=project.get('source_cursor',len(versions)-1)
     project['source_versions']=versions[:cursor+1]+[{'path':str(source.relative_to(root)),'original_name':project['source']['original_name'],
-          'sha256':file_digest(source),'correction':identifier,**archive_meta}]
+          'sha256':file_digest(source),'correction':identifier,**(archive_meta or {})}]
     project['source_cursor']=len(project['source_versions'])-1
     project['source']=project['source_versions'][-1]
     # Original raster settings must not be re-applied to the generated vector source.
     project['dirty']=True
     projects.save(root,project)
-    return projects.analyze_project(root)
 
 
 def history(root,direction,*,panel=None,preserved_zones=None):

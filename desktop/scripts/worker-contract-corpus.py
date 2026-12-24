@@ -239,6 +239,14 @@ def capture_corpus(base):
     pair = call('project_result_choices', paths=[root, restored['directory']])['projects']
     call('compare_cuttings', **{side: {'path': row['path'], 'panel': 1, 'revision': row['geometry']['revision']}
                                 for side, row in zip(('left', 'right'), pair)})
+    # A target hidden by no more than the drawing: densified on the restored copy, the main project keeps its history.
+    copy = restored['directory']
+    call('measure_privacy', path=copy, need=dict(post_width_mm=0, ground_clearance_mm=0, situations=[
+        dict(situation, name='Rue', target_width_mm=100, target_bottom_mm=100, target_top_mm=200,
+             limit=dict(sense='at_most', visible_percent=5, tolerance_points=0))]))
+    densified = call('propose_privacy_variants', path=copy, panel=1, preserved_zones=[[10, 10, 5, 5]])
+    call('apply_privacy_variant', path=copy, kind=densified['variants'][0]['kind'],
+         expected_revision=densified['base_revision'], panel=1, preserved_zones=[[10, 10, 5, 5]])
     current = call('open_project', path=root)
     call('duplicate_project', path=root, expected_updated_utc=current['project']['updated_utc'], name='Copie de test')
     adapted = dict(width_mm=current['project']['settings']['panel_width_mm']*1.016,

@@ -538,6 +538,8 @@ export function WorkbenchPreview({
                     project={data.project}
                     recorded={data.privacy_measurement}
                     kept={privacyKept}
+                    panel={panel}
+                    protectedZones={protectedZones}
                     perform={perform}
                   />
                 </Suspense>

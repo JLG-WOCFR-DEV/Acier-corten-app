@@ -21,6 +21,8 @@ import {
   WIDTH_RANGE,
   worstPlace,
 } from './privacyNeed';
+import PrivacyVariants from './PrivacyVariants';
+import { unheld } from './densification.ts';
 import { SIGHTLINE_PRESETS } from './situation';
 import type { Data } from './workbench/types';
 
@@ -37,6 +39,9 @@ type Props = {
   recorded?: Measurement | null;
   /** Holds what is typed until it is measured, while another screen is shown. */
   kept?: { need?: Need };
+  /** The panel on screen, the one the zones protected in this session belong to. */
+  panel?: number;
+  protectedZones?: readonly (readonly number[])[];
   perform: (payload: Data) => Promise<Data | undefined>;
 };
 
@@ -233,6 +238,8 @@ export default function PrivacySightlinePanel({
   project,
   recorded,
   kept,
+  panel = 1,
+  protectedZones = [],
   perform,
 }: Props) {
   const postMm = project && declaredPost(project);
@@ -245,7 +252,8 @@ export default function PrivacySightlinePanel({
     const done = await perform({ operation: 'measure_privacy', path, need });
     if (done && kept?.need === need) kept.need = undefined;
   }
-  const list = useRef<HTMLDivElement>(null),
+  const root = useRef<HTMLDivElement>(null),
+    list = useRef<HTMLDivElement>(null),
     added = useRef(false);
   // The keyboard goes on from the situation just added.
   useEffect(() => {
@@ -261,11 +269,30 @@ export default function PrivacySightlinePanel({
         ? 'Enregistrez puis analysez le panneau pour le mesurer.'
         : problem,
     changed = recorded?.current && !sameNeed(need, startingNeed(recorded, gapMm, postMm));
+  /** Opens the place where the installation of this situation is set, and puts the keyboard there. */
+  function review(name: string, throughJoint: boolean) {
+    const post = throughJoint && root.current?.querySelector<HTMLInputElement>('[data-installation] input');
+    const details = list.current?.querySelectorAll('details')[situations.findIndex((row) => row.name === name)];
+    if (!post && details) details.open = true;
+    (post || details?.querySelector('input'))?.focus();
+  }
   const replace = (index: number, next: Situation) =>
     setNeed({ ...need, situations: situations.map((row, i) => (i === index ? next : row)) });
   return (
-    <div className="privacy-sightlines">
+    <div className="privacy-sightlines" ref={root}>
       {recorded && <Measured recorded={recorded} />}
+      {recorded?.current && unheld(recorded).length > 0 && (
+        <PrivacyVariants
+          key={recorded.measured_utc}
+          path={path}
+          panel={panel}
+          protectedZones={protectedZones}
+          disabled={busy || !native || unsaved || dirty || !!changed}
+          changed={!!changed}
+          onReview={review}
+          perform={perform}
+        />
+      )}
       <div ref={list}>
         {situations.map((row, index) => (
           <SituationFields
@@ -297,7 +324,7 @@ export default function PrivacySightlinePanel({
           ))}
         </select>
       </label>
-      <div className="form-pair">
+      <div className="form-pair" data-installation={gapMm > 0 || undefined}>
         {(Object.keys(INSTALLATION_FIELDS) as (keyof typeof INSTALLATION_FIELDS)[])
           // A single panel, or panels edge to edge, have no post between them.
           .filter((key) => key !== 'post_width_mm' || gapMm > 0)

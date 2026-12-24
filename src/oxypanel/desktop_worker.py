@@ -138,6 +138,22 @@ def dispatch(request):
             _required_text(request, "path"), _required_text(request, "expected_updated_utc"), name=request.get("name"),
             adaptation=request.get("adaptation"),
         )
+    if operation == "propose_privacy_variants":
+        from . import privacy_variants
+
+        return privacy_variants.propose(
+            _required_text(request, "path"), panel=request.get("panel", 1), preserved_zones=request.get("preserved_zones")
+        )
+    if operation == "apply_privacy_variant":
+        from . import privacy_variants
+
+        return privacy_variants.apply(
+            _required_text(request, "path"),
+            _required_text(request, "kind"),
+            _required_text(request, "expected_revision"),
+            panel=request.get("panel", 1),
+            preserved_zones=request.get("preserved_zones"),
+        )
     if operation == "preview_format":
         from .format_adaptation import preview
 

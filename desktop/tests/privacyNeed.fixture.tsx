@@ -5,11 +5,19 @@ import type { Measurement, Need } from '../src/privacyNeed';
 import { captureBrowserErrors } from './browserHarness.mjs';
 import { exercisePrivacyNeed } from './privacyNeed.browser.mjs';
 import { measurement } from './privacyFixture.mjs';
+import { found } from './densificationFixture.mjs';
+import type { Data } from '../src/workbench/types';
 import '../src/probe/shadcn.css';
 import '../src/theme/atelier.css';
 import '../src/style.css';
 import '../src/workbench.css';
-export const fixtureControl = { errors: captureBrowserErrors(), requests: [] as Need[] };
+export const fixtureControl = {
+  errors: captureBrowserErrors(),
+  requests: [] as Need[],
+  variants: [] as Data[],
+  answer: found as Data,
+};
+const ZONES = [[100, 100, 50, 50]];
 /** Simulated engine: 25 % visible at rest, 40 % with half of it through a joint for who walks by. */
 function measure(need: Need) {
   const rows = need.situations.map((row) =>
@@ -57,7 +65,23 @@ function Fixture() {
             dirty={dirty}
             gapMm={40}
             recorded={recorded}
-            perform={async ({ need }) => {
+            protectedZones={ZONES}
+            perform={async ({ operation, need, ...request }) => {
+              if (operation !== 'measure_privacy') {
+                fixtureControl.variants.push({ operation, ...request });
+                if (operation === 'propose_privacy_variants') return fixtureControl.answer;
+                setRecorded(
+                  (value) =>
+                    value &&
+                    ({
+                      ...value,
+                      situations: value.situations.map((row) => ({ ...row, verdict: 'met' })),
+                      verdict: 'met',
+                      measured_utc: '2026-12-24T11:00:00Z',
+                    } as Measurement),
+                );
+                return {};
+              }
               fixtureControl.requests.push(structuredClone(need));
               setRecorded(measure(need));
               return {};
