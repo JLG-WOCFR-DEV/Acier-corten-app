@@ -66,7 +66,7 @@ import { fileURLToPath } from 'node:url';
 // list of DXF checks bring main to 515.6 KiB, budget 506 → 517. The four screens load on demand with the workshop
 // dossier and the cutting step; they bring the total to 2 310.9 KiB, budget 2 268 → 2 313.
 const budgets = [
-  ['main', 519],
+  ['main', 520],
   ['three', 600],
   ['metalRendering', 23],
   ['vendor', 500],
@@ -165,6 +165,8 @@ const defaultBudget = 120;
 // main reads the contract of the solutions (518.8 KiB, budget 518 → 519). Total 2 340.9 KiB; budget 2 331 → 2 342.
 // Review of these screens in the installed app: a case that stays in its plane says so instead of showing rounding.
 // Total 2 342.3 KiB; budget 2 342 → 2 344.
+// Lot H: main reads the specks a group of bridges takes out and drops undefined request options (519.5 KiB,
+// budget 519 → 520). Total 2 343.3 KiB, unchanged budget.
 const totalBudget = 2344;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
