@@ -4,7 +4,7 @@ import type { Rect } from './RectInputs';
 import { findingCodesText } from './journeyMessages';
 import { describeSearchCase } from './searchCase';
 import './reinforcementSearch.css';
-import { number } from './workbench/display';
+import { decimals, number } from './workbench/display';
 import type { Data } from './workbench/types';
 
 type Props = {
@@ -227,12 +227,12 @@ export default function ReinforcementSearchPanel({
           {search.verification.map((item: Data) => (
             <p className="helper" key={item.mesh_mm}>
               Maille {number(item.mesh_mm)} mm : {number(item.baseline_mm, 4)} → {number(item.final_mm, 4)} mm (−
-              {number(item.improvement_percent, 1)} %)
+              {decimals(item.improvement_percent, 1)} %)
             </p>
           ))}
           <p className="helper">
             {proposal?.parameters.steps.length} renfort{proposal?.parameters.steps.length > 1 ? 's' : ''} · +
-            {number(search.added_mass_g, 1)} g · arrêt : {STOP_REASONS[search.stop_reason] ?? search.stop_reason}
+            {decimals(search.added_mass_g, 1)} g · arrêt : {STOP_REASONS[search.stop_reason] ?? search.stop_reason}
             {search.meets_target != null && (search.meets_target ? ' · cible tenue' : ' · cible non tenue')}
           </p>
           {search.repair && (

@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import ProtectedZonesEditor from './ProtectedZonesEditor';
 import { sameZones } from './protectedZones';
-import { number, svgImage } from './workbench/display';
+import { decimals, svgImage } from './workbench/display';
 import type { Rect } from './RectInputs';
 import type { Data } from './workbench/types';
 import './compositionVariants.css';
@@ -33,7 +33,7 @@ type DerivedEntry = {
 
 function signed(value: number, digits = 1): string {
   const prefix = value > 0 ? '+' : '';
-  return `${prefix}${number(value, digits)}`;
+  return `${prefix}${decimals(value, digits)}`;
 }
 
 function signedInt(value: number): string {
@@ -46,7 +46,7 @@ function ConsequencesBlock({ label, data }: { label: string; data: Data }) {
     <p className="helper composition-consequences">
       <strong>{label}</strong> · métal {signed(data.metal_ratio_delta * 100, 1)} pts ({signed(data.mass_delta_kg, 2)}{' '}
       kg) · amorçages estimés {signedInt(data.piercings_delta)} · coupe {signed(data.cut_length_delta_mm / 1000, 2)} m ·
-      zones modifiées {number(data.modified_area_mm2, 0)} mm² ({number(data.modified_area_percent, 1)} %, bandes :{' '}
+      zones modifiées {decimals(data.modified_area_mm2, 0)} mm² ({decimals(data.modified_area_percent, 1)} %, bandes :{' '}
       {bands}).
     </p>
   );
@@ -323,10 +323,10 @@ export default function CompositionVariantsPanel({
         </div>
         <img src={svgImage(variant.svg)} alt={`Variante ${variant.label}`} />
         <p className="helper">
-          Métal {number(variant.metal_ratio * 100, 1)} % · ajour {number(variant.open_area_percent, 1)} % ·{' '}
-          {number(variant.mass_kg, 2)} kg · coupe {number(variant.cut_length_mm / 1000, 2)} m ·{' '}
+          Métal {decimals(variant.metal_ratio * 100, 1)} % · ajour {decimals(variant.open_area_percent, 1)} % ·{' '}
+          {decimals(variant.mass_kg, 2)} kg · coupe {decimals(variant.cut_length_mm / 1000, 2)} m ·{' '}
           {variant.closed_contours} amorçages estimés · {variant.findings_count} alerte(s) · écart silhouette{' '}
-          {number(variant.silhouette_distance * 100, 1)} %.
+          {decimals(variant.silhouette_distance * 100, 1)} %.
         </p>
         {variant.consequences_vs_original && (
           <ConsequencesBlock label="Vs original" data={variant.consequences_vs_original} />
@@ -334,8 +334,8 @@ export default function CompositionVariantsPanel({
         {derived && <ConsequencesBlock label={`Vs ${derived.sourceLabel}`} data={derived.consequencesVsSource} />}
         {derived?.seamSummary && (
           <p className="helper">
-            Raccord reconstruit à y = {number(derived.seamSummary.seam_y_mm, 0)} mm (largeur{' '}
-            {number(derived.seamSummary.seam_width_mm, 1)} mm) ·{' '}
+            Raccord reconstruit à y = {decimals(derived.seamSummary.seam_y_mm, 0)} mm (largeur{' '}
+            {decimals(derived.seamSummary.seam_width_mm, 1)} mm) ·{' '}
             {derived.seamSummary.disconnected_finding ? 'alerte métal déconnecté' : 'relié au cadre'}
             {derived.seamSummary.pruned_fragments > 0
               ? ` · ${derived.seamSummary.pruned_fragments} fragment(s) coupé(s) retiré(s)`
@@ -346,7 +346,7 @@ export default function CompositionVariantsPanel({
         {variant.opening_mode && (
           <p className="helper">
             Fenêtre ({variant.opening_mode === 'clear' ? 'entièrement vide' : 'sans feuilles'}) :{' '}
-            {number(variant.opening_zone_metal_mm2, 1)} mm² de métal dans la zone.
+            {decimals(variant.opening_zone_metal_mm2, 1)} mm² de métal dans la zone.
           </p>
         )}
         <div className="composition-actions">
@@ -509,7 +509,7 @@ export default function CompositionVariantsPanel({
               <li key={entry.id}>
                 <strong>{entry.title}</strong> ({entry.family} · v{entry.provenance?.generator_version} ·{' '}
                 {entry.integrity === 'verified' ? 'SHA-256 vérifié' : entry.integrity}) — {entry.provenance?.source} (
-                {entry.provenance?.attempts} essais, {number(entry.provenance?.duration_ms ?? 0, 0)} ms)
+                {entry.provenance?.attempts} essais, {decimals(entry.provenance?.duration_ms ?? 0, 0)} ms)
                 <button
                   type="button"
                   disabled={busy}
@@ -543,11 +543,11 @@ export default function CompositionVariantsPanel({
           )}
           {comparison.dense_zone_note && <p className="helper">{comparison.dense_zone_note}</p>}
           <p className="helper">
-            {comparison.tried_count} candidats évalués en {number(comparison.total_duration_ms, 0)} ms ·{' '}
+            {comparison.tried_count} candidats évalués en {decimals(comparison.total_duration_ms, 0)} ms ·{' '}
             {comparison.variants.length} alternative(s) distincte(s) retenue(s). Panneau{' '}
-            {number(comparison.panel_width_mm, 0)} × {number(comparison.panel_height_mm, 0)} mm, ép.{' '}
-            {number(comparison.thickness_mm, 1)} mm
-            {comparison.density_kg_m3 ? `, densité ${number(comparison.density_kg_m3, 0)} kg/m³` : ''} · flèche non
+            {decimals(comparison.panel_width_mm, 0)} × {decimals(comparison.panel_height_mm, 0)} mm, ép.{' '}
+            {decimals(comparison.thickness_mm, 1)} mm
+            {comparison.density_kg_m3 ? `, densité ${decimals(comparison.density_kg_m3, 0)} kg/m³` : ''} · flèche non
             calculée · consommation de tôle estimée dans Dossier.
           </p>
           {pinnedVariant && (
@@ -577,9 +577,9 @@ export default function CompositionVariantsPanel({
               <strong>Original · témoin fixe</strong>
               <img src={svgImage(comparison.original.svg)} alt="Original témoin du panneau" />
               <p className="helper">
-                Métal {number(comparison.original.metal_ratio * 100, 1)} % · ajour{' '}
-                {number(comparison.original.open_area_percent, 1)} % · {number(comparison.original.mass_kg, 2)} kg ·
-                coupe {number(comparison.original.cut_length_mm / 1000, 2)} m · {comparison.original.closed_contours}{' '}
+                Métal {decimals(comparison.original.metal_ratio * 100, 1)} % · ajour{' '}
+                {decimals(comparison.original.open_area_percent, 1)} % · {decimals(comparison.original.mass_kg, 2)} kg ·
+                coupe {decimals(comparison.original.cut_length_mm / 1000, 2)} m · {comparison.original.closed_contours}{' '}
                 amorçages estimés · {comparison.original.findings_count} alerte(s).
               </p>
             </article>
@@ -601,7 +601,7 @@ export default function CompositionVariantsPanel({
               <ul>
                 {comparison.rejected.map((item: Data) => (
                   <li key={item.id}>
-                    <strong>{item.label}</strong> ({number(item.duration_ms, 0)} ms) : {item.reason}
+                    <strong>{item.label}</strong> ({decimals(item.duration_ms, 0)} ms) : {item.reason}
                   </li>
                 ))}
               </ul>

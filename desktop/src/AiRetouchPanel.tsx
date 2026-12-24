@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { openDialog } from './services/desktopService';
-import { number, svgImage } from './workbench/display';
+import { decimals, number, svgImage } from './workbench/display';
 import type { Data } from './workbench/types';
 import './aiRetouch.css';
 
@@ -307,11 +307,11 @@ export default function AiRetouchPanel({
             </div>
           </div>
           <p className="helper">
-            Échelle : {number(handoff.scale.width_mm, 0)} × {number(handoff.scale.height_mm, 0)} mm (rapport{' '}
-            {number(handoff.scale.aspect_ratio, 3)}) · format conseillé {handoff.scale.recommended_pixels[0]} ×{' '}
-            {handoff.scale.recommended_pixels[1]} px ({number(handoff.scale.recommended_px_per_mm, 2)} px/mm) ·{' '}
+            Échelle : {decimals(handoff.scale.width_mm, 0)} × {decimals(handoff.scale.height_mm, 0)} mm (rapport{' '}
+            {decimals(handoff.scale.aspect_ratio, 3)}) · format conseillé {handoff.scale.recommended_pixels[0]} ×{' '}
+            {handoff.scale.recommended_pixels[1]} px ({decimals(handoff.scale.recommended_px_per_mm, 2)} px/mm) ·{' '}
             {handoff.scale.polarity === 'black_is_metal' ? 'noir = métal' : 'blanc = métal'} · zone éditable{' '}
-            {number(handoff.allowed_area_mm2, 0)} mm².
+            {decimals(handoff.allowed_area_mm2, 0)} mm².
           </p>
           <p className="helper">
             <strong>Ce qui sortirait de la machine :</strong> {handoff.outbound_disclosure.summary}
@@ -386,17 +386,17 @@ export default function AiRetouchPanel({
           )}
           {proposal.retouch_archive.scale && (
             <p className="helper">
-              Échelle : {number(proposal.retouch_archive.scale.width_mm, 0)} ×{' '}
-              {number(proposal.retouch_archive.scale.height_mm, 0)} mm
+              Échelle : {decimals(proposal.retouch_archive.scale.width_mm, 0)} ×{' '}
+              {decimals(proposal.retouch_archive.scale.height_mm, 0)} mm
               {proposal.retouch_archive.scale.actual_pixels
-                ? ` · image ${proposal.retouch_archive.scale.actual_pixels[0]} × ${proposal.retouch_archive.scale.actual_pixels[1]} px (${number(proposal.retouch_archive.scale.actual_px_per_mm, 2)} px/mm)`
+                ? ` · image ${proposal.retouch_archive.scale.actual_pixels[0]} × ${proposal.retouch_archive.scale.actual_pixels[1]} px (${decimals(proposal.retouch_archive.scale.actual_px_per_mm, 2)} px/mm)`
                 : ' · import SVG direct'}
               .
             </p>
           )}
           <p className="helper">
-            Dérive hors masque écartée : {number(proposal.retouch_archive.discarded_outside_drift_mm2, 2)} mm² · métal
-            nominal rétabli : {number(proposal.retouch_archive.nominal_restored_mm2, 2)} mm² · zones protégées :{' '}
+            Dérive hors masque écartée : {decimals(proposal.retouch_archive.discarded_outside_drift_mm2, 2)} mm² · métal
+            nominal rétabli : {decimals(proposal.retouch_archive.nominal_restored_mm2, 2)} mm² · zones protégées :{' '}
             {proposal.junction_summary?.preserved_zones_intact ? 'intactes' : 'à vérifier'}.
           </p>
           {proposal.retouch_archive.seam_restored_mm2 > 0 && (

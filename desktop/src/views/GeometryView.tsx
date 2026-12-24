@@ -12,7 +12,7 @@ import { findingMessage, findingSummary } from '../journeyMessages';
 import { ActionIcon } from '../ActionIcon';
 import { analysedMaskRepairNotice } from '../maskRepair';
 import { IMAGE_READINGS } from '../imageReading';
-import { number } from '../workbench/display';
+import { decimals, number } from '../workbench/display';
 import Field from '../workbench/Field';
 import PanelFormatSelect from '../workbench/PanelFormatSelect';
 import CuttingReview from '../CuttingReview';
@@ -399,9 +399,9 @@ export function GeometryParameters({
               {proposal.junction_summary && (
                 <p className="helper">
                   Surpoids : {proposal.junction_summary.mass_delta_g >= 0 ? '+' : ''}
-                  {number(proposal.junction_summary.mass_delta_g, 2)} g · coupe :{' '}
+                  {decimals(proposal.junction_summary.mass_delta_g, 2)} g · coupe :{' '}
                   {proposal.junction_summary.cut_length_delta_mm >= 0 ? '+' : ''}
-                  {number(proposal.junction_summary.cut_length_delta_mm, 1)} mm · zones protégées :{' '}
+                  {decimals(proposal.junction_summary.cut_length_delta_mm, 1)} mm · zones protégées :{' '}
                   {proposal.junction_summary.preserved_zones_intact ? 'intactes' : 'modifiées'}.
                 </p>
               )}
