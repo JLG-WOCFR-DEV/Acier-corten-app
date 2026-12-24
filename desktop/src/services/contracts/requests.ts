@@ -384,6 +384,7 @@ export const RequestContracts = {
     mechanical: MechanicalInput,
     raster: Raster,
     site: optional(Site),
+    draft: optional(draftId),
   }),
   set_import_framing: request('set_import_framing', {
     ...path,

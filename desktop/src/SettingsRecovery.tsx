@@ -56,7 +56,11 @@ export default function SettingsRecovery({
     attempted.current = '';
     setIgnored([]);
     try {
-      setCopy(readEditingCopy(preferencesStorage.getItem(key), data.project));
+      const stored = readEditingCopy(preferencesStorage.getItem(key), data.project);
+      // Saved: kept, it would come back as another configuration once the settings change again.
+      const applied = stored && base && editingStatus(stored, data.project, base) === 'applied';
+      if (applied) preferencesStorage.removeItem(key);
+      setCopy(applied ? null : stored);
       setIssue('');
     } catch (e) {
       setIssue(errorMessage(e));

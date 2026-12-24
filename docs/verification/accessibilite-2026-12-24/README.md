@@ -54,5 +54,6 @@
 
 - La recette `workbenchViews` est périmée : elle attend 12 motifs, la bibliothèque en compte 23.
 - La recette `planLayers` échoue en 1300 × 900, aussi sur la version précédente. Elle réussit en 1000 × 800, 1280 × 720 et 1440 × 900.
-- Après un enregistrement, le brouillon automatique est resté sur le disque. À la réouverture, il était proposé comme « Copie d’une autre configuration » alors que ses valeurs avaient été enregistrées. Vu une fois, après un arrêt forcé de l’application ; non rejoué avec une fermeture normale.
+- **Brouillon, corrigé après D7.** Un brouillon enregistré n’était que masqué. Il revenait comme « Copie d’une autre configuration » dès l’enregistrement suivant, sans arrêt forcé. Enregistrer ferme maintenant la copie appliquée, et celle qu’une version antérieure avait laissée si elle porte encore les valeurs du projet. La copie d’une autre session reste proposée. Rejoué dans l’application installée : cinq enregistrements, puis réouverture, sans copie proposée ; une saisie interrompue reste récupérable.
+- « Enregistrer » se grise pendant l’écriture du brouillon, environ une seconde sur une machine chargée. Un clic à cet instant est perdu. Non corrigé.
 - `MotifMenu.tsx` et le `TrialDialog` de `PrivacyTrials.tsx` ne sont plus utilisés.

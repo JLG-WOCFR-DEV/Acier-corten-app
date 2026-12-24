@@ -79,3 +79,14 @@ export function editingStatus(copy: EditingCopy, project: Data, base: string) {
   if (JSON.stringify(copy.values) === JSON.stringify(editingValues(project))) return 'applied';
   return copy.base_sha256 === base ? 'recoverable' : 'conflict';
 }
+/** The copy of this very entry, which saving it closes. The copy of another session has other values. */
+export function copyOf(raw: string | null, config: Data): string | undefined {
+  try {
+    const copy = JSON.parse(raw ?? 'null');
+    return copy && JSON.stringify(copy.values) === JSON.stringify(makeEditingCopy(config, '', '', 1).values)
+      ? copy.id
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}

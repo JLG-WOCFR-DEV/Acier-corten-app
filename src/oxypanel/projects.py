@@ -372,12 +372,15 @@ def new_project(folder, source, settings=None, *, catalog_origin=None, source_pr
     return snapshot(root)
 
 
-def configure(root, settings, mechanical, raster, site=None):
+def configure(root, settings, mechanical, raster, site=None, draft=None):
+    """`draft` : la copie de saisie de la session qui enregistre."""
+    from .settings_drafts import _identifier
+    draft = draft if draft is None else _identifier(draft)
     with project_writer(root) as root:
-        return _configure(root, settings, mechanical, raster, site)
+        return _configure(root, settings, mechanical, raster, site, draft)
 
 
-def _configure(root, settings, mechanical, raster, site=None):
+def _configure(root, settings, mechanical, raster, site=None, draft=None):
     """Sans `site`, le bloc « Site et pose » enregistré est conservé ; le changer rend l'analyse à refaire,
     comme changer ce que l'analyse lit de la matière."""
     root,project=load(root)
@@ -390,12 +393,15 @@ def _configure(root, settings, mechanical, raster, site=None):
     changed_site=site is not None and project.get('site')!=site
     changed_material=(_analysed_material(project['mechanical']['material'])
                       !=_analysed_material(mechanical['material']))
+    before=dict(project)
     project['dirty']=(project['dirty'] or project['settings']!=settings or project['raster']!=raster
                       or changed_site or changed_material)
     project.update(settings=settings,mechanical=mechanical,raster=raster)
     if site is not None:
         project['site']=site
     save(root,project)
+    from .settings_drafts import close_applied
+    close_applied(root,before,project,draft)
     return snapshot(root)
 
 

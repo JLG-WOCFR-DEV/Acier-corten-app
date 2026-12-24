@@ -377,6 +377,7 @@ def dispatch(request):
             _required_value(request, "mechanical"),
             _required_value(request, "raster"),
             request.get("site"),
+            request.get("draft"),
         )
     if operation == "set_import_framing":
         from .import_framing import set_framing

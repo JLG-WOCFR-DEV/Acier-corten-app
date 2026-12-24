@@ -14,6 +14,7 @@ import type { Corners } from '../straighten';
 import type { parseError } from '../actionableError';
 import { libraryOpenRequest, motifDraftRequest, reopenDraftRequest } from '../motifLibraryQuery';
 import { explicitSaveBlock } from '../sessionState';
+import { copyOf, editingKey } from '../settingsRecoveryModel';
 import { outcomeView } from '../cancellationDisplay';
 import { cuttingReadiness } from '../cuttingReadiness';
 import { isProportionRefusal, restoredDraft, restoredProportions, type ProportionNotice } from '../configurationForm';
@@ -299,12 +300,14 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
   }
   async function save() {
     if (!data || !config) return;
+    const draft = copyOf(preferencesStorage.getItem(editingKey(data.path)), config);
     return perform({
       operation: 'configure',
       path: data.path,
       settings: config.settings,
       mechanical: config.mechanical,
       raster: config.raster,
+      ...(draft ? { draft } : {}),
     });
   }
   function abandon() {
