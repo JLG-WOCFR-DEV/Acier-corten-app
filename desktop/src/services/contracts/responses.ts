@@ -7,6 +7,7 @@ import {
 } from './frozenPieces.ts';
 import { WorkshopExports } from './workshopExports.ts';
 import { LaserInspection } from './laserZones.ts';
+import { SheetLot, quoteRecordFields } from './sheetLot.ts';
 import { TrialCoupon, couponExportFields, couponReadingFields } from './trialCoupon.ts';
 import { SupplierQuestions, WorkshopDeliverySummary } from './workshopDelivery.ts';
 import { DossierReview } from './dossierReview.ts';
@@ -391,6 +392,8 @@ export const ResponseContracts = {
   record_supplier_response: ProjectSnapshot,
   inspect_laser_zones: LaserInspection,
   supplier_questions: SupplierQuestions,
+  describe_sheet_lot: SheetLot,
+  record_supplier_quote: record({ ...quoteRecordFields, project_snapshot: ProjectSnapshot }),
   prepare_trial_coupon: TrialCoupon,
   export_trial_coupon: record({ ...couponExportFields, project_snapshot: ProjectSnapshot }),
   record_coupon_reading: record({ ...couponReadingFields, project_snapshot: ProjectSnapshot }),

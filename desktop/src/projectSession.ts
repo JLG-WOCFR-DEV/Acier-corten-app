@@ -120,6 +120,7 @@ export const journalMutationOperations = [
   'apply_supplier_rules',
   'export_trial_coupon',
   'record_coupon_reading',
+  'record_supplier_quote',
 ];
 export function journalMutationRequest(data: WorkerData | null, payload: WorkerData): WorkerData {
   if (!data || data.path !== payload.path || !journalMutationOperations.includes(payload.operation)) return payload;

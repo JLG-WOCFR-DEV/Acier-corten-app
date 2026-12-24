@@ -1,4 +1,5 @@
 import { hasControlChars } from '../../textGuards.ts';
+import { SupplierQuote } from './sheetLot.ts';
 import { CouponChoices, CouponReading } from './trialCoupon.ts';
 import { DossierChoices } from './dossierReview.ts';
 import { ReviewPeopleChange } from './reviewPeople.ts';
@@ -526,6 +527,13 @@ export const RequestContracts = {
   }),
   inspect_laser_zones: request('inspect_laser_zones', { path: text, panel, expected_revision: optional(text) }),
   supplier_questions: request('supplier_questions', { path: text }),
+  describe_sheet_lot: request('describe_sheet_lot', { path: text, coupon_id: optional(nullable(text)) }),
+  record_supplier_quote: request('record_supplier_quote', {
+    ...path,
+    coupon_id: nullable(text),
+    expected_lot_sha256: sha256,
+    quote: SupplierQuote,
+  }),
   prepare_trial_coupon: request('prepare_trial_coupon', {
     path: text,
     choices: CouponChoices,

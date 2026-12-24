@@ -36,6 +36,7 @@ const ENDINGS: Record<string, string> = {
   measure_privacy: 'Mesure d’intimité terminée.',
   export_trial_coupon: 'Coupon d’essai enregistré.',
   record_coupon_reading: 'Relevé ajouté au coupon.',
+  record_supplier_quote: 'Devis enregistré.',
 };
 /** Answers that carry the project's new data beside their own result. */
 const METADATA_OPS = [
@@ -45,6 +46,7 @@ const METADATA_OPS = [
   'apply_supplier_rules',
   'export_trial_coupon',
   'record_coupon_reading',
+  'record_supplier_quote',
 ];
 
 type Input = {

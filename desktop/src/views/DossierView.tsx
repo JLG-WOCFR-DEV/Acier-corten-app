@@ -11,6 +11,7 @@ import DossierReview, { type DossierItem } from '../DossierReview';
 
 const SupplierQuestions = lazy(() => import('../SupplierQuestions'));
 const TrialCoupon = lazy(() => import('../TrialCoupon'));
+const SheetLot = lazy(() => import('../SheetLot'));
 const DecisionSheetPanel = lazy(() => import('../DecisionSheetPanel'));
 
 export default function DossierView({
@@ -121,6 +122,16 @@ export default function DossierView({
             path={data.path}
             revision={data.project.active_revision}
             coupons={data.project.coupons ?? []}
+            busy={busy}
+            unsaved={unsaved || quantityDirty || choicesDirty || !!data.project.dirty}
+            perform={perform}
+          />
+          <SheetLot
+            key={'lot-' + data.path}
+            path={data.path}
+            revision={data.project.active_revision}
+            coupons={data.project.coupons ?? []}
+            quotes={data.project.supplier_quotes ?? []}
             busy={busy}
             unsaved={unsaved || quantityDirty || choicesDirty || !!data.project.dirty}
             perform={perform}

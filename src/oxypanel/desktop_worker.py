@@ -526,6 +526,13 @@ def dispatch(request):
         from .coupon_record import measure
         return measure(_required_text(request, "path"), _required_text(request, "coupon_id"),
                        _required_text(request, "expected_archive_sha256"), _required_value(request, "reading"))
+    if operation == "describe_sheet_lot":
+        from .sheet_lot import describe
+        return describe(_required_text(request, "path"), request.get("coupon_id"))
+    if operation == "record_supplier_quote":
+        from .supplier_quotes import record
+        return record(_required_text(request, "path"), request.get("coupon_id"),
+                      _required_text(request, "expected_lot_sha256"), _required_value(request, "quote"))
     if operation == "supplier_questions":
         from .supplier_questions import describe
         return describe(_required_text(request, "path"))

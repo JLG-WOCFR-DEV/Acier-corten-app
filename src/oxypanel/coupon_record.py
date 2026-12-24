@@ -182,13 +182,13 @@ def _text(value, label, limit, required=True):
     return text
 
 
-def _day(value):
+def _day(value, label="Date de mesure"):
     try:
         read = date.fromisoformat(value)
     except (TypeError, ValueError):
-        raise InputError("Date de mesure : jour attendu, au format AAAA-MM-JJ.") from None
+        raise InputError(f"{label} : jour attendu, au format AAAA-MM-JJ.") from None
     if read.isoformat() != value or read > date.today():
-        raise InputError("Date de mesure : jour passé ou présent attendu.")
+        raise InputError(f"{label} : jour passé ou présent attendu.")
     return value
 
 

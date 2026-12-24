@@ -246,6 +246,8 @@ const operations: Record<string, string> = {
   propose_privacy_variants: 'Recherche de la moindre densification…',
   apply_privacy_variant: 'Densification, analyse et mesure…',
   repair_finding: 'Recherche d’une correction…',
+  describe_sheet_lot: 'Compte des tôles…',
+  record_supplier_quote: 'Enregistrement du devis…',
   prepare_trial_coupon: 'Préparation du coupon d’essai…',
   export_trial_coupon: 'Enregistrement du coupon d’essai…',
   record_coupon_reading: 'Enregistrement du relevé…',

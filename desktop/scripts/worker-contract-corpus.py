@@ -418,6 +418,17 @@ def capture_corpus(base):
     call('record_coupon_reading', path=copy, coupon_id=written['coupon_id'], expected_archive_sha256=written['sha256'],
          reading={'measured_on': '2026-12-20', 'person': 'Recette', 'instrument': 'Pied à coulisse',
                   'rows': [{'id': 'P1', 'value': 3.9, 'uncertainty': 0.05, 'observation': 'Bord droit'}]})
+    asked = call('load_dossier_inputs', path=copy)
+    panels = projects.load(copy)[1]['settings']['panels']
+    call('save_dossier_inputs', path=copy, expected_dossier_sha256=asked['etag'],
+         inputs={**asked['inputs'], 'quantities': {'panel_count': panels, 'values': [2] * panels, 'unit': 'piece'}})
+    counted = call('describe_sheet_lot', path=copy, coupon_id=written['coupon_id'])
+    unknown = {'state': 'unknown', 'amount': None}
+    call('record_supplier_quote', path=copy, coupon_id=written['coupon_id'], expected_lot_sha256=counted['sha256'],
+         quote={'supplier': 'Atelier de recette', 'reference': 'RECETTE-1', 'received_on': '2026-12-20', 'currency': 'EUR', 'tax': 'excluded',
+                'lines': {'fixed': unknown, 'material': {'state': 'included', 'amount': 120.5}, 'cutting': unknown, 'finish': unknown,
+                          'transport': {'state': 'excluded', 'amount': None}}, 'total': 480, 'sheets': None, 'note': ''})
+    call('describe_sheet_lot', path=copy, coupon_id=written['coupon_id'])
     # Last: a schema 5/6/7 save marks the project dirty, which later steps would refuse.
     from oxypanel.workshop_profile import upgrade_v7
     profile = call('load_workshop_profile', path=root)
@@ -430,6 +441,9 @@ def capture_corpus(base):
     references['name'] = 'Atelier de recette'
     references['rules']['kerf'].update(value='Trait de 0,2 mm', source='Recette', date='2026-12-24', confirmed_by='Recette', status='confirmed')
     call('save_workshop_profile', path=root, expected=profile['etag'], profile=references)
+    # Analysed again: the declared distances now give a mixed placement.
+    call('analyze', path=root)
+    call('describe_sheet_lot', path=root)
     call('supplier_questions', path=root)
     return {'provenance': 'real Python desktop_worker.dispatch; disposable projects; no solver launch; review API fixtures only', 'records': records}
 
