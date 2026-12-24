@@ -58,6 +58,7 @@ import { OrientationControls } from './view3d/OrientationControls';
 import { View3DStats, fmt } from './view3d/View3DStats';
 import { ProbeFields } from './view3d/ProbeFields';
 import { sceneDescription } from './view3d/sceneDescription';
+const DeflectionPanel = lazy(() => import('./view3d/DeflectionPanel'));
 const WorkshopBending = lazy(() => import('./WorkshopBending'));
 import type { BendingProject } from './bendingDossier';
 
@@ -280,7 +281,12 @@ export default function Plate3D({
     setProbe('');
     setHover('');
     scene.current?.resetProbe();
-  }, [data, clip, clipAxis, scale]);
+  }, [data, clip, clipAxis]);
+  // A kept reading holds true millimetres: amplifying the view does not change them.
+  useEffect(() => {
+    setHover('');
+    scene.current?.resetProbe();
+  }, [scale]);
   useEffect(() => {
     const controller = createSceneController(host.current!, preference.current.view, () => latest.current, {
       setFailure,
@@ -493,28 +499,6 @@ export default function Plate3D({
                   onChange={(e) => setScale(Math.min(1000, Math.max(0, Number(e.target.value) || 0)))}
                 />
               </label>
-              <button disabled={!!failure} onClick={() => setScale(0)}>
-                Non déformée
-              </button>
-              <button disabled={!!failure} onClick={() => setScale(1)}>
-                Déformée réelle ×1
-              </button>
-              <button
-                disabled={!!failure || !data.max_displacement_mm}
-                onClick={() =>
-                  setScale(
-                    Math.max(
-                      1,
-                      Math.min(
-                        1000,
-                        Math.round((0.1 * Math.max(data.width_mm, data.height_mm)) / (data.max_displacement_mm || 1)),
-                      ),
-                    ),
-                  )
-                }
-              >
-                Amplifier pour examiner
-              </button>
               <span className="deformation-note">multiplie le déplacement affiché, pas l’épaisseur</span>
               <button
                 type="button"
@@ -719,6 +703,21 @@ export default function Plate3D({
           </>
         )}
       </div>
+      {data.kind === 'result' && !textured && (
+        <Suspense fallback={null}>
+          <DeflectionPanel
+            key={data.run_id}
+            data={data}
+            scale={scale}
+            setScale={setScale}
+            reference={reference}
+            setReference={setReference}
+            onProbe={setProbe}
+            disabled={!!failure}
+            steered={viewId !== 'solo' || (amplification !== undefined && !onAmplification)}
+          />
+        </Suspense>
+      )}
       {inSite && (
         <Suspense fallback={null}>
           <SituationPanel

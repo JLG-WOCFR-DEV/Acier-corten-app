@@ -1,0 +1,70 @@
+.deflection-panel {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  font-size: var(--text-xs);
+}
+
+.deflection-panel p {
+  margin: 0;
+}
+
+.deflection-panel button,
+.deflection-panel :is(select, input[type='number']) {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--control-padding-x-sm);
+  font-size: var(--control-font-sm);
+}
+
+.deflection-panel button[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.deflection-scales,
+.section-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.deflection-panel dl {
+  grid-template-columns: minmax(150px, auto) 1fr;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: inherit;
+}
+
+.deflection-panel dd {
+  text-align: start;
+}
+
+.section-controls input[type='number'] {
+  width: 6rem;
+}
+
+.section-drawing {
+  width: 100%;
+  height: auto;
+  max-height: 160px;
+  fill: none;
+}
+
+.section-rest {
+  stroke: var(--muted-foreground);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.section-moved {
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+
+.section-caption {
+  color: var(--muted-foreground);
+}

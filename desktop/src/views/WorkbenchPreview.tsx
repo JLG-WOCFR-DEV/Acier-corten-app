@@ -360,15 +360,19 @@ export function WorkbenchPreview({
         </details>
       )}
       {unfinished ? (
-        <div className="quiet-state" role="status" data-cancellation="f08">
-          <div>
-            Ce calcul n’a pas de résultat complet. Choisissez un calcul terminé dans l’historique.
-            <details>
-              <summary>Détails</summary>
-              <p>{historyReason(latest) || runStatus(latest!)}</p>
-            </details>
+        <>
+          <div className="quiet-state" role="status" data-cancellation="f08">
+            <div>
+              Ce calcul n’a pas de résultat complet : aucune déformée à montrer, seulement le modèle ci-dessous.
+              Choisissez un calcul terminé dans l’historique.
+              <details>
+                <summary>Détails</summary>
+                <p>{historyReason(latest) || runStatus(latest!)}</p>
+              </details>
+            </div>
           </div>
-        </div>
+          {drawing2D}
+        </>
       ) : view === '2d' && mode === 'results' && latest ? (
         visibleScene ? (
           <ResultDrawing data={visibleScene.data} />

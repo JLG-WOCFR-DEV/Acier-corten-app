@@ -159,7 +159,9 @@ const defaultBudget = 120;
 // main stays within 506. Total 2 266.0 KiB; budget 2 262 → 2 268.
 // 24 December, a display error leaves a message instead of an empty window: ScreenBoundary has to be in main (515.9 →
 // 517.2 KiB, budget 517 → 518). Total 2 313.8 KiB; budget 2 313 → 2 315.
-const totalBudget = 2315;
+// 24 December, weight and deflection (G1 to G3): the lazy weight card, load cases and deflection panel. main stays
+// within 518. Total 2 330.0 KiB; budget 2 315 → 2 331.
+const totalBudget = 2331;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];
