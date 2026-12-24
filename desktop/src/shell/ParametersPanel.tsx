@@ -13,6 +13,7 @@ import { ResultsParameters } from '../views/ResultsView';
 import type { Workbench } from './workbench';
 import type { Data } from '../workbench/types';
 import { paneContext } from '../workspacePanes';
+import { studyKey } from '../studyKey';
 import { useKeptScroll } from '../workspaceMemory';
 import { proposedGradeNotice } from '../configurationForm';
 
@@ -296,13 +297,7 @@ export function ParametersPanel({
           ? compressiveWeight(mechanics)
           : mode === 'results' && compressiveWeight(sceneRun?.data?.case)) && (
           <StabilityResults
-            key={JSON.stringify([
-              data.path,
-              panel,
-              stabilityRun?.id,
-              data.project.active_revision,
-              !!stabilityRun?.current,
-            ])}
+            key={studyKey('stability', data.path, panel, stabilityRun, data.project.active_revision)}
             path={data.path}
             panel={panel}
             run={stabilityRun}
@@ -324,7 +319,7 @@ export function ParametersPanel({
           ? supportedCycle(mechanics)
           : mode === 'results' && supportedCycle(sceneRun?.data?.case)) && (
           <CycleResults
-            key={JSON.stringify([data.path, panel, cycleRun?.id, data.project.active_revision, !!cycleRun?.current])}
+            key={studyKey('cycle', data.path, panel, cycleRun, data.project.active_revision)}
             path={data.path}
             panel={panel}
             run={cycleRun}

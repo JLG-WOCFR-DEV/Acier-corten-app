@@ -371,7 +371,7 @@ export function WorkbenchPreview({
               </details>
             </div>
           </div>
-          {drawing2D}
+          <div className="unfinished-model">{drawing2D}</div>
         </>
       ) : view === '2d' && mode === 'results' && latest ? (
         visibleScene ? (

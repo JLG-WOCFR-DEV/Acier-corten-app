@@ -119,3 +119,12 @@ test('views driven together by their page show the figures without a second set 
   assert.doesNotMatch(shown, /Au repos/);
   assert.match(shown, /Déplacement total maximal/);
 });
+
+test('a sheet that stays in its plane shows no deflection made of rounding', () => {
+  const upright = plate();
+  upright.displacements_mm = upright.displacements_mm.map(([, , z]) => [0, z / 26, z * 1e-10]);
+  const shown = text(panel(upright, 0));
+  assert.match(shown, /perpendiculaire à la tôle Aucune : tout le déplacement reste dans le plan/);
+  assert.match(shown, /Pas de coupe à dessiner/);
+  assert.doesNotMatch(shown, /Coupe dans le sens|0,0000/);
+});

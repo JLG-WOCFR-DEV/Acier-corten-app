@@ -28,7 +28,8 @@
   text-align: start;
 }
 
-.validity-report dd small {
+.validity-report dd small,
+.validity-report .validity-state {
   display: block;
 }
 

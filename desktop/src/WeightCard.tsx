@@ -40,7 +40,7 @@ export default function WeightCard({ input, material, proposed, source }: Weight
           {decimals(input.densityKgM3, 0)} kg/m³{' '}
           <small>
             {material?.trim() || 'matière sans nom'}
-            {proposed ? ', proposée par défaut, à confirmer' : ''}
+            {proposed && !material?.includes('à confirmer') ? ', proposée par défaut, à confirmer' : ''}
           </small>
         </dd>
         <dt>Masse de la tôle</dt>

@@ -163,7 +163,9 @@ const defaultBudget = 120;
 // within 518. Total 2 330.0 KiB; budget 2 315 → 2 331.
 // Same day, several reinforcements and what each figure is worth (G4 to G6): the lazy solution cards and validity table;
 // main reads the contract of the solutions (518.8 KiB, budget 518 → 519). Total 2 340.9 KiB; budget 2 331 → 2 342.
-const totalBudget = 2342;
+// Review of these screens in the installed app: a case that stays in its plane says so instead of showing rounding.
+// Total 2 342.3 KiB; budget 2 342 → 2 344.
+const totalBudget = 2344;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

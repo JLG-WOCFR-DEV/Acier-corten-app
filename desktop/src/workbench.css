@@ -1306,6 +1306,18 @@
   aspect-ratio: var(--plate-aspect);
   max-height: 100%;
 }
+/* The drawing under an unfinished run: the frame hugs the sheet, so both dimensions touch it. */
+.unfinished-model .plate-frame {
+  width: min(100% - 5rem, 26rem * var(--plate-aspect));
+  height: auto;
+  aspect-ratio: var(--plate-aspect);
+  max-height: none;
+}
+.unfinished-model .plate {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
 .drawing-column .plate {
   width: 100%;
   height: auto;

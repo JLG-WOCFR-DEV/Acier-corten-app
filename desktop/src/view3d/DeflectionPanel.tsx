@@ -10,6 +10,7 @@ import {
   runAt,
   runLength,
   section,
+  staysInPlane,
   type Direction,
   type DisplacementPeak,
   type SectionRun,
@@ -84,6 +85,7 @@ export default function DeflectionPanel({
       </p>
     );
   const { total, normal } = peaks;
+  const inPlane = staysInPlane(peaks);
   const size = Math.max(data.width_mm, data.height_mm);
   const examined = examinationScale(data);
   const show = (value: number) => {
@@ -136,7 +138,16 @@ export default function DeflectionPanel({
       )}
       <dl>
         {row('Déplacement total maximal', `${fmt(total.total_mm)} mm`, total)}
-        {row('Dont flèche, perpendiculaire à la tôle', `${fmt(normal.displacement_mm[2])} mm`, normal)}
+        {inPlane ? (
+          <>
+            <dt>Dont flèche, perpendiculaire à la tôle</dt>
+            <dd>
+              <strong>Aucune</strong> : tout le déplacement reste dans le plan de la tôle.
+            </dd>
+          </>
+        ) : (
+          row('Dont flèche, perpendiculaire à la tôle', `${fmt(normal.displacement_mm[2])} mm`, normal)
+        )}
       </dl>
       {total.total_mm === 0 ? (
         <p>Aucun déplacement calculé : la déformée se confond avec la tôle au repos.</p>
@@ -150,49 +161,60 @@ export default function DeflectionPanel({
           </p>
         )
       )}
-      <div className="section-controls">
-        <label>
-          Coupe dans le sens{' '}
-          <select
-            value={direction}
-            onChange={(event) => setAsked({ direction: event.target.value as Direction })}
-            aria-label="Sens de la coupe de la déformée"
-          >
-            <option value="x">de la largeur (X)</option>
-            <option value="y">de la hauteur (Y)</option>
-          </select>
-        </label>
-        <label>
-          à {direction === 'x' ? 'Y' : 'X'} ={' '}
-          <input
-            type="number"
-            step="any"
-            min={0}
-            max={limit}
-            value={Number.isFinite(place) ? Math.round(place * 100) / 100 : ''}
-            onChange={(event) => setAsked({ direction, place: event.target.valueAsNumber })}
-          />{' '}
-          mm
-        </label>
-        {(asked.direction !== undefined || asked.place !== undefined) && (
-          <button type="button" onClick={() => setAsked({})}>
-            Revenir au maximum
-          </button>
-        )}
-      </div>
-      {runs.length ? (
-        <>
-          <SectionDrawing runs={runs} length={length} scale={scale} />
-          <p className="section-caption">
-            Pointillé : au repos. Trait plein : {scale === 0 ? 'au repos aussi' : `déplacement ×${fmt(scale)}`}. Flèche
-            maximale sur cette coupe : {fmt(largest)} mm.
-            {held ? ` Le métal qui porte le maximum y est continu sur ${fmt(runLength(held))} mm.` : ''}
+      {inPlane ? (
+        total.total_mm > 0 && (
+          <p>
+            Pas de coupe à dessiner : vue par la tranche, la tôle reste droite dans ce calcul. Le déplacement se lit de
+            face, amplifié. Un flambement éventuel relève de l’étude de stabilité.
           </p>
-        </>
+        )
       ) : (
-        <p role="status">
-          {valid ? 'Cette ligne ne rencontre aucun métal.' : `Position à saisir entre 0 et ${fmt(limit)} mm.`}
-        </p>
+        <>
+          <div className="section-controls">
+            <label>
+              Coupe dans le sens{' '}
+              <select
+                value={direction}
+                onChange={(event) => setAsked({ direction: event.target.value as Direction })}
+                aria-label="Sens de la coupe de la déformée"
+              >
+                <option value="x">de la largeur (X)</option>
+                <option value="y">de la hauteur (Y)</option>
+              </select>
+            </label>
+            <label>
+              à {direction === 'x' ? 'Y' : 'X'} ={' '}
+              <input
+                type="number"
+                step="any"
+                min={0}
+                max={limit}
+                value={Number.isFinite(place) ? Math.round(place * 100) / 100 : ''}
+                onChange={(event) => setAsked({ direction, place: event.target.valueAsNumber })}
+              />{' '}
+              mm
+            </label>
+            {(asked.direction !== undefined || asked.place !== undefined) && (
+              <button type="button" onClick={() => setAsked({})}>
+                Revenir au maximum
+              </button>
+            )}
+          </div>
+          {runs.length ? (
+            <>
+              <SectionDrawing runs={runs} length={length} scale={scale} />
+              <p className="section-caption">
+                Pointillé : au repos. Trait plein : {scale === 0 ? 'au repos aussi' : `déplacement ×${fmt(scale)}`}.
+                Flèche maximale sur cette coupe : {fmt(largest)} mm.
+                {held ? ` Le métal qui porte le maximum y est continu sur ${fmt(runLength(held))} mm.` : ''}
+              </p>
+            </>
+          ) : (
+            <p role="status">
+              {valid ? 'Cette ligne ne rencontre aucun métal.' : `Position à saisir entre 0 et ${fmt(limit)} mm.`}
+            </p>
+          )}
+        </>
       )}
     </section>
   );

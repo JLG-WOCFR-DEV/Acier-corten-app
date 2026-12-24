@@ -71,6 +71,11 @@ test('a traverse is weighed from its section only, and the installed mass stays 
   assert.match(shown, /Masse de la tôle 1,108 kg/);
   assert.match(shown, /Masse totale posée Inconnue au moins 1,11 kg/);
   assert.match(shown, /S355J2W, proposée par défaut, à confirmer/);
+  const named = 'S355J2W (nuance proposée par défaut, à confirmer avec Oxymax)';
+  const once = text(
+    createElement(WeightCard, { input: sheet(THIN), material: named, proposed: true, source: 'dessin analysé' }),
+  );
+  assert.equal(once.match(/à confirmer/g).length, 1);
 });
 
 test('only the two weight cases are recognised, whatever else is entered', () => {

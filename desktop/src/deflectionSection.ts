@@ -25,6 +25,10 @@ export function displacementPeaks(data: ViewData): { total: DisplacementPeak; no
   return { total: at(total), normal: at(normal) };
 }
 
+/** The sheet stays in its plane: what the solver leaves across it is rounding, not a deflection. */
+export const staysInPlane = (peaks: { total: DisplacementPeak; normal: DisplacementPeak }) =>
+  Math.abs(peaks.normal.displacement_mm[2]) <= 1e-6 * peaks.total.total_mm;
+
 /** Displacement across the sheet where the metal meets a straight line along `direction`, at `place` on the other axis. */
 export function section(data: ViewData, direction: Direction, place: number): SectionRun[] {
   const { positions_mm: nodes, displacements_mm: moves, triangles } = data;
