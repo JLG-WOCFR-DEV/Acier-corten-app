@@ -1345,3 +1345,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Shown when the window itself stopped: nothing around it is left to give it room. */
+.screen-stopped {
+  max-width: 40rem;
+  margin: 15vh auto 0;
+}

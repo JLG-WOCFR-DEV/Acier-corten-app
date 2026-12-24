@@ -66,7 +66,7 @@ import { fileURLToPath } from 'node:url';
 // list of DXF checks bring main to 515.6 KiB, budget 506 → 517. The four screens load on demand with the workshop
 // dossier and the cutting step; they bring the total to 2 310.9 KiB, budget 2 268 → 2 313.
 const budgets = [
-  ['main', 517],
+  ['main', 518],
   ['three', 600],
   ['metalRendering', 23],
   ['vendor', 500],
@@ -157,7 +157,9 @@ const defaultBudget = 120;
 // budget 504 → 506). Total 2 259.6 KiB; budget 2 254 → 2 262.
 // Same day, metal added where the target is seen (E5): cards of the lazy PrivacySightlinePanel (15.5 KiB) and contracts;
 // main stays within 506. Total 2 266.0 KiB; budget 2 262 → 2 268.
-const totalBudget = 2313;
+// 24 December, a display error leaves a message instead of an empty window: ScreenBoundary has to be in main (515.9 →
+// 517.2 KiB, budget 517 → 518). Total 2 313.8 KiB; budget 2 313 → 2 315.
+const totalBudget = 2315;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

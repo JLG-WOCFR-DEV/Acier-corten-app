@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { StudyName } from './services/demoResources';
 import App from './App';
+import ScreenBoundary from './ScreenBoundary';
 import StudyPreview from './StudyPreview';
 import { installDecimalComma } from './decimalComma';
 
@@ -45,4 +46,8 @@ function Root() {
   );
 }
 installDecimalComma(document);
-createRoot(document.getElementById('root')!).render(<Root />);
+createRoot(document.getElementById('root')!).render(
+  <ScreenBoundary whole>
+    <Root />
+  </ScreenBoundary>,
+);

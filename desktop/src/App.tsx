@@ -58,6 +58,7 @@ import { type ProtectedZones, protectedZonesKey, zonesFor } from './protectedZon
 import type { Rect } from './RectInputs';
 import { issueInParametersColumn } from './configurationForm';
 import { Workspace } from './shell/Workspace';
+import ScreenBoundary from './ScreenBoundary';
 import { INITIAL_PANES, openPanes, paneContext, withPane } from './workspacePanes';
 import { createWorkspaceMemory } from './workspaceMemory';
 import { DialogHost } from './shell/DialogHost';
@@ -643,58 +644,62 @@ export default function App({
         }}
       />
       {(motifsOpen || !workbench) && (
-        <LibraryView
-          session={librarySession}
-          onSessionChange={setLibrarySession}
-          projectsRequest={projectsRequest}
-          native={native}
-          busy={busy}
-          onPick={(id, options) => void actions.startMotif(id, options)}
-          onOpen3D={(motif, options) => setBrowserMotif({ motif, options })}
-          onImport={() => void actions.create()}
-          onPrompt={() => runCommand('cutting-prompt')}
-          onClose={data ? () => setMotifsOpen(false) : undefined}
-          drafts={actions.drafts}
-          preparations={actions.preparations}
-          unreadableCreations={actions.unreadableCreations}
-          unsaved={unsaved}
-          perform={perform}
-          onRefreshDrafts={() => void actions.showLibrary()}
-          onOpenDraft={(path) => void actions.resumeDraft(path)}
-          onDemo={() => void actions.demo()}
-          onVariantDemo={() => void actions.demo('variants')}
-          onLimitsDemo={() => void actions.demo('limits')}
-          onStudy={onStudy}
-        />
+        <ScreenBoundary shows={String(projectsRequest)}>
+          <LibraryView
+            session={librarySession}
+            onSessionChange={setLibrarySession}
+            projectsRequest={projectsRequest}
+            native={native}
+            busy={busy}
+            onPick={(id, options) => void actions.startMotif(id, options)}
+            onOpen3D={(motif, options) => setBrowserMotif({ motif, options })}
+            onImport={() => void actions.create()}
+            onPrompt={() => runCommand('cutting-prompt')}
+            onClose={data ? () => setMotifsOpen(false) : undefined}
+            drafts={actions.drafts}
+            preparations={actions.preparations}
+            unreadableCreations={actions.unreadableCreations}
+            unsaved={unsaved}
+            perform={perform}
+            onRefreshDrafts={() => void actions.showLibrary()}
+            onOpenDraft={(path) => void actions.resumeDraft(path)}
+            onDemo={() => void actions.demo()}
+            onVariantDemo={() => void actions.demo('variants')}
+            onLimitsDemo={() => void actions.demo('limits')}
+            onStudy={onStudy}
+          />
+        </ScreenBoundary>
       )}
       {workbench && (
         // Behind the library, the workshop keeps what is typed in its forms.
         <Activity mode={motifsOpen ? 'hidden' : 'visible'}>
-          <Workspace
-            workbench={workbench}
-            parameters={parametersColumn}
-            shown={!motifsOpen}
-            hasCanvas={hasCanvas}
-            paneLayout={paneLayout}
-            onLocated={onLocated}
-            onPane={(pane, open) => setPaneState((state) => withPane(state, paneLayout, panesOf, pane, open))}
-            panelWidths={panelWidths}
-            displayScale={displayScale}
-            resizeWithKey={resizeWithKey}
-            beginDrag={beginDrag}
-            scene={{ sceneKey, visibleScene, sceneError, retrySceneButton }}
-            dossier={{
-              onQuantityDraftChange,
-              packageQuantity,
-              packageQuantityIssue,
-              setPackageQuantity,
-              onWorkshop: (field = 'workshop') => {
-                setWorkshopField(field);
-                setWorkshopOpen(true);
-              },
-              onBending: (path, view) => setDossierBending({ path, view }),
-            }}
-          />
+          <ScreenBoundary shows={[data?.path, mode, journeyStep, view, panel].join()}>
+            <Workspace
+              workbench={workbench}
+              parameters={parametersColumn}
+              shown={!motifsOpen}
+              hasCanvas={hasCanvas}
+              paneLayout={paneLayout}
+              onLocated={onLocated}
+              onPane={(pane, open) => setPaneState((state) => withPane(state, paneLayout, panesOf, pane, open))}
+              panelWidths={panelWidths}
+              displayScale={displayScale}
+              resizeWithKey={resizeWithKey}
+              beginDrag={beginDrag}
+              scene={{ sceneKey, visibleScene, sceneError, retrySceneButton }}
+              dossier={{
+                onQuantityDraftChange,
+                packageQuantity,
+                packageQuantityIssue,
+                setPackageQuantity,
+                onWorkshop: (field = 'workshop') => {
+                  setWorkshopField(field);
+                  setWorkshopOpen(true);
+                },
+                onBending: (path, view) => setDossierBending({ path, view }),
+              }}
+            />
+          </ScreenBoundary>
         </Activity>
       )}
       <DialogHost

@@ -9,6 +9,7 @@
     "siteDialog.fixture.tsx",
     "workshopMeasurementInput.fixture.tsx",
     "projectDialogs.fixture.tsx",
-    "workbenchFlatness.fixture.tsx"
+    "workbenchFlatness.fixture.tsx",
+    "screenBoundary.fixture.tsx"
   ]
 }

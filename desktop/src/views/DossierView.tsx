@@ -7,6 +7,7 @@ import type { Data } from '../workbench/types';
 import DossierQuantities from '../DossierQuantities';
 import { lazy, Suspense, useCallback, useState } from 'react';
 import DossierChoices from '../DossierChoices';
+import ScreenBoundary from '../ScreenBoundary';
 import DossierReview, { type DossierItem } from '../DossierReview';
 
 const SupplierQuestions = lazy(() => import('../SupplierQuestions'));
@@ -108,37 +109,39 @@ export default function DossierView({
         />
       )}
       {perform && native && (
-        <Suspense fallback={null}>
-          <SupplierQuestions
-            key={'questions-' + data.path + data.journal_context_sha256}
-            path={data.path}
-            busy={busy}
-            unsaved={unsaved}
-            perform={perform}
-            onWorkshop={() => onWorkshop('workshop')}
-          />
-          <TrialCoupon
-            key={'coupon-' + data.path}
-            path={data.path}
-            revision={data.project.active_revision}
-            coupons={data.project.coupons ?? []}
-            busy={busy}
-            unsaved={unsaved || !!data.project.dirty}
-            perform={perform}
-          />
-          <SheetLot
-            key={'lot-' + data.path}
-            path={data.path}
-            revision={data.project.active_revision}
-            coupons={data.project.coupons ?? []}
-            basis={JSON.stringify([data.dossier_inputs?.etag, data.project.mechanical])}
-            quotes={data.project.supplier_quotes ?? []}
-            quantitiesPending={quantityDirty}
-            busy={busy}
-            unsaved={unsaved || !!data.project.dirty}
-            perform={perform}
-          />
-        </Suspense>
+        <ScreenBoundary shows={data.path + data.journal_context_sha256}>
+          <Suspense fallback={null}>
+            <SupplierQuestions
+              key={'questions-' + data.path + data.journal_context_sha256}
+              path={data.path}
+              busy={busy}
+              unsaved={unsaved}
+              perform={perform}
+              onWorkshop={() => onWorkshop('workshop')}
+            />
+            <TrialCoupon
+              key={'coupon-' + data.path}
+              path={data.path}
+              revision={data.project.active_revision}
+              coupons={data.project.coupons ?? []}
+              busy={busy}
+              unsaved={unsaved || !!data.project.dirty}
+              perform={perform}
+            />
+            <SheetLot
+              key={'lot-' + data.path}
+              path={data.path}
+              revision={data.project.active_revision}
+              coupons={data.project.coupons ?? []}
+              basis={JSON.stringify([data.dossier_inputs?.etag, data.project.mechanical])}
+              quotes={data.project.supplier_quotes ?? []}
+              quantitiesPending={quantityDirty}
+              busy={busy}
+              unsaved={unsaved || !!data.project.dirty}
+              perform={perform}
+            />
+          </Suspense>
+        </ScreenBoundary>
       )}
       <div className="dossier-grid">
         <section aria-labelledby="dossier-pieces-title">
