@@ -160,7 +160,9 @@ export const RemoveHole = Schema.Struct({
 });
 export const Simplify = Schema.Struct({ tolerance_mm: positive });
 export const BridgeGroup = Schema.Struct({
-  bridges: Schema.Array(Bridge).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
+  // Empty only when every island was a speck: the group then removes them and links nothing.
+  bridges: Schema.Array(Bridge).check(Schema.isMaxLength(64)),
+  specks: optional(Schema.Struct({ area_mm2: positive, count: natural })),
 });
 export const RectTuple = Schema.Tuple([nonnegative, nonnegative, positive, positive]);
 export const ReinforceJunction = Schema.Struct({

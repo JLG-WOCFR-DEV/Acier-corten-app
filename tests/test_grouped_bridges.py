@@ -7,7 +7,7 @@ from shapely.ops import unary_union
 from oxypanel import projects, corrections, cutting_workflow
 from oxypanel.desktop_worker import dispatch
 from oxypanel.model import InputError, Settings
-from oxypanel.svg import read_svg
+from oxypanel.svg import read_svg, write_svg
 from oxypanel.dxf import compare
 
 
@@ -132,3 +132,34 @@ def test_rejected_or_obsolete_svg_is_not_exported(tmp_path):
         with pytest.raises(InputError):
             dispatch(dict(operation='export_panel_svg',path=before['path'],panel=1,destination=str(tmp_path/'not.svg'),expected_revision=expected))
     assert not (tmp_path/'not.svg').exists()
+
+
+def test_specks_leave_with_the_group_that_no_bridge_could_anchor(tmp_path):
+    """Projects imported before 24 December keep the trace debris: the group must still get them out."""
+    before = create(tmp_path)
+    root = Path(before['path'])
+    source = tmp_path / 'miettes.svg'
+    write_svg(source, unary_union([read_svg(root / before['project']['source']['path'], 200, 300, .15),
+                                   *[box(x, 100, x + 1, 101) for x in (30, 34, 38)]]), 200, 300)
+    speckled = tmp_path / 'ancien'
+    projects.new_project(speckled, source, {'panel_width_mm': 200, 'panel_height_mm': 300})
+    projects.analyze_project(speckled)
+    with pytest.raises(InputError, match='miette'):
+        corrections.suggest_bridge(speckled, 1, center=[30.5, 100.5])
+    proposal = corrections.suggest_bridge(speckled, 1, all_islands=True)
+    assert proposal['parameters']['specks'] == {'area_mm2': 1.5, 'count': 3}
+    assert proposal['removed_metal_mm2'] == pytest.approx(3)
+    applied = corrections.apply(speckled, proposal['id'])
+    assert applied['panels'][0]['metrics']['metal_components'] == 1
+    undone = corrections.history(speckled, -1)
+    assert undone['panels'][0]['metrics']['metal_components'] == 6
+
+
+def test_a_group_of_specks_alone_needs_no_bridge(tmp_path):
+    plate = box(0, 0, 100, 100).difference(box(20, 20, 80, 80)).union(box(50, 50, 51, 51))
+    settings = Settings(panel_width_mm=100, panel_height_mm=100)
+    change = {'bridges': [], 'specks': {'area_mm2': 1.5, 'count': 1}}
+    assert corrections.transform_panel(plate, settings, 'bridge_group', change).area == pytest.approx(6400)
+    for wrong in ({'area_mm2': 1.5, 'count': 2}, {'area_mm2': 90, 'count': 1}, {'count': 1}):
+        with pytest.raises(InputError):
+            corrections.transform_panel(plate, settings, 'bridge_group', {**change, 'specks': wrong})

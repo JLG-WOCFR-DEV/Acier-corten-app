@@ -26,7 +26,7 @@ export function proposalMatches(
   if (operation === 'bridge_group')
     return (
       Array.isArray(p.bridges) &&
-      p.bridges.length > 0 &&
+      (p.bridges.length > 0 || p.specks?.count > 0) &&
       p.bridges.every((b: Record<string, any>) => b.width_mm === points.width)
     );
   const at = (value: unknown, x: number, y: number) => Array.isArray(value) && value[0] === x && value[1] === y;

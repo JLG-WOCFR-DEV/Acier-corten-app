@@ -40,6 +40,9 @@ test('a grouped plan is invalidated by a width or panel change', () => {
   assert.equal(proposalMatches(proposal, 1, 'bridge_group', points, 0.1), true);
   assert.equal(proposalMatches(proposal, 1, 'bridge_group', { ...points, width: 10 }, 0.1), false);
   assert.equal(proposalMatches(proposal, 2, 'bridge_group', points, 0.1), false);
+  const specks = { bridges: [], specks: { area_mm2: 1.5, count: 17 } };
+  assert.equal(proposalMatches({ ...proposal, parameters: specks }, 1, 'bridge_group', points, 0.1), true);
+  assert.equal(proposalMatches({ ...proposal, parameters: { bridges: [] } }, 1, 'bridge_group', points, 0.1), false);
   assert.equal(proposalMatches(proposal, 1, 'bridge', points, 0.1), false);
 });
 

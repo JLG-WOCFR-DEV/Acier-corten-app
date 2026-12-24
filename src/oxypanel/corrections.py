@@ -137,9 +137,16 @@ def transform_panel(geometry, settings, operation, parameters, *, reserved_zones
     bounds=box(0,0,settings.panel_width_mm,settings.panel_height_mm)
     if operation=='bridge_group':
         bridges=parameters.get('bridges')
-        if not isinstance(bridges,list) or not 1<=len(bridges)<=64:
+        specks=parameters.get('specks')
+        if not isinstance(bridges,list) or not (0 if specks else 1)<=len(bridges)<=64:
             raise InputError('Une proposition groupée contient de 1 à 64 ponts.')
         changed=geometry
+        if specks is not None:
+            if not isinstance(specks,dict) or set(specks)!={'area_mm2','count'} or specks['area_mm2']!=SPECK_AREA_MM2:
+                raise InputError('Miettes à retirer : paramètres incomplets ou inconnus.')
+            changed,count=_without_specks(geometry)
+            if not count or count!=specks['count']:
+                raise InputError('Les miettes détachées ont changé : préparez de nouveau le groupe de ponts.')
         for bridge in bridges:
             if not isinstance(bridge,dict) or set(bridge)!={'start','end','width_mm'}:
                 raise InputError('Paramètres de pont groupé incomplets ou inconnus.')
@@ -325,6 +332,17 @@ def propose(root,panel,operation,parameters,preserved_zones=None):
         return _propose(root, panel, operation, parameters, preserved_zones=preserved_zones)
 
 
+# Un métal détaché plus petit ne reçoit aucun pont et tomberait à la découpe : reste de tracé ou d'arrondi.
+SPECK_AREA_MM2 = 1.5
+
+
+def _without_specks(geometry):
+    parts = polygons(geometry)
+    main = max(parts, key=lambda p: p.area)
+    kept = [p for p in parts if p is main or p.area >= SPECK_AREA_MM2]
+    return (geometry, 0) if len(kept) == len(parts) else (unary_union(kept), len(parts) - len(kept))
+
+
 def _bridge_parameters(geometry, settings, center, width_mm):
     # Match analyze()'s stable choice of the main piece, including equal areas.
     pieces = sorted(polygons(geometry), key=lambda p: p.area)
@@ -337,6 +355,9 @@ def _bridge_parameters(geometry, settings, center, width_mm):
         if len(matches) != 1:
             raise InputError('Choisissez un point dans un îlot détaché, hors de la pièce principale.')
         island = matches[0]
+        if island.area < SPECK_AREA_MM2:
+            raise InputError('Cet îlot est une miette de moins de 1,5 mm², trop petite pour un pont. '
+                             '« Relier tous les îlots » la retire.')
     width = number(settings.ligament_alert_mm if width_mm is None else width_mm,
                    'largeur de pont', .01, min(settings.panel_width_mm, settings.panel_height_mm)/4)
     inner_island = island.buffer(-width/2)
@@ -376,9 +397,10 @@ def suggest_bridge(root, panel, *, center=None, width_mm=None, expected_revision
             return _propose(root, panel, 'bridge', parameters, preserved_zones=preserved_zones)
         if center is not None:
             raise InputError('Un groupe de ponts vise tous les îlots, sans point de sélection.')
-        count = len(polygons(geometry))
-        if count < 2:
+        if len(polygons(geometry)) < 2:
             raise InputError('Aucun îlot détaché à relier sur ce panneau.')
+        geometry, specks = _without_specks(geometry)
+        count = len(polygons(geometry))
         if count > 65:
             raise InputError('Plus de 64 îlots : simplifiez le motif ou corrigez-le par étapes.')
         bridges = []
@@ -386,7 +408,9 @@ def suggest_bridge(root, panel, *, center=None, width_mm=None, expected_revision
             parameters, geometry = _bridge_parameters(geometry, settings, None, width_mm)
             bridges.append(parameters)
         # A failure above leaves no partial proposal, source change or revision.
-        return _propose(root, panel, 'bridge_group', {'bridges': bridges}, preserved_zones=preserved_zones)
+        return _propose(root, panel, 'bridge_group', {
+            'bridges': bridges, **({'specks': {'area_mm2': SPECK_AREA_MM2, 'count': specks}} if specks else {}),
+        }, preserved_zones=preserved_zones)
 
 
 def _propose(root,panel,operation,parameters,*,extra=None,preserved_zones=None):

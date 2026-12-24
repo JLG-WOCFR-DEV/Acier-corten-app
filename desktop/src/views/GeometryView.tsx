@@ -403,7 +403,13 @@ export function GeometryParameters({
         </details>
         {proposal && (
           <>
-            {proposal.operation === 'bridge_group' && (
+            {proposal.operation === 'bridge_group' && proposal.parameters.specks && (
+              <p className="helper">
+                {number(proposal.parameters.specks.count)} miette(s) de métal détachée(s) de moins de{' '}
+                {number(proposal.parameters.specks.area_mm2)} mm² : trop petites pour un pont, elles seront retirées.
+              </p>
+            )}
+            {proposal.operation === 'bridge_group' && proposal.parameters.bridges.length > 0 && (
               <ol className="bridge-plan" aria-label="Ponts proposés">
                 {proposal.parameters.bridges.map((bridge: Data, i: number) => (
                   <li key={i}>
@@ -619,8 +625,8 @@ export function GeometryParameters({
                     onChange={(v) => setPoints((p) => ({ ...p, width: v }))}
                   />
                   <p className="helper">
-                    Jusqu’à 64 ponts, préparés ensemble. Vérifiez chaque liaison ; une application crée une seule
-                    révision et peut être annulée.
+                    Jusqu’à 64 ponts, préparés ensemble. Les miettes détachées de moins de 1,5 mm² sont retirées.
+                    Vérifiez chaque liaison ; une application crée une seule révision et peut être annulée.
                   </p>
                 </>
               ) : correction === 'simplify_contours' ? (

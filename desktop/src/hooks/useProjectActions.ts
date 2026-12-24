@@ -541,7 +541,8 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     });
     if (!response) return;
     setCorrection('bridge_group');
-    setPoints((current) => ({ ...current, width: response.parameters.bridges[0].width_mm }));
+    const { bridges, specks } = response.parameters;
+    if (bridges.length) setPoints((current) => ({ ...current, width: bridges[0].width_mm }));
     setLivePreview(null);
     setFinding(null);
     setProposal(response);
@@ -549,7 +550,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     setCorrectionsOpen(true);
     goStep('cutting');
     setMessages([
-      `${response.parameters.bridges.length} pont(s) préparé(s). Examinez chaque liaison et les observations avant d’appliquer le groupe.`,
+      `${bridges.length} pont(s) préparé(s)${specks ? `, ${specks.count} miette(s) détachée(s) à retirer` : ''}. Examinez chaque liaison et les observations avant d’appliquer le groupe.`,
     ]);
   }
   async function prepareThicken(findingItem: Data) {

@@ -466,13 +466,27 @@ impl Validate for SimplifyParams {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SpecksParams {
+    pub area_mm2: f64,
+    pub count: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BridgeGroupParams {
     pub bridges: Vec<BridgeParams>,
+    /// Detached specks taken out first; the group may then need no bridge at all.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub specks: Option<SpecksParams>,
 }
 
 impl Validate for BridgeGroupParams {
     fn validate(&self) -> Result<(), ContractError> {
-        if self.bridges.is_empty() || self.bridges.len() > 64 {
+        if let Some(specks) = &self.specks {
+            if specks.count == 0 || !specks.area_mm2.is_finite() || specks.area_mm2 <= 0.0 {
+                return Err(ContractError::validation("bridge_group.specks", "must describe removed specks"));
+            }
+        }
+        if (self.bridges.is_empty() && self.specks.is_none()) || self.bridges.len() > 64 {
             return Err(ContractError::validation(
                 "bridge_group.bridges",
                 "must contain 1..=64 bridges",
