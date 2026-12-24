@@ -27,9 +27,14 @@ export function decodeWorkerPayload(input: unknown) {
     typeof input === 'object' && input !== null && 'operation' in input && typeof input.operation === 'string'
       ? input.operation
       : 'request';
+  // JSON drops an undefined option before the engine sees it: it is an absent one, not a mistyped value.
+  const sent =
+    typeof input === 'object' && input !== null && !Array.isArray(input)
+      ? Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined))
+      : input;
   // Reject excess request fields, including at nested configuration boundaries.
   // A mistyped option must not silently revert to backend defaults.
-  return Schema.decodeUnknownEffect(Schema.JsonObject)(input).pipe(
+  return Schema.decodeUnknownEffect(Schema.JsonObject)(sent).pipe(
     Effect.flatMap((json) => Schema.decodeUnknownEffect(WorkerRequest, { onExcessProperty: 'error' })(json)),
     Effect.mapError(
       () =>

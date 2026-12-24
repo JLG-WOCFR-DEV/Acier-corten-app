@@ -621,3 +621,12 @@ test('stress evidence distinguishes displacement convergence, missing pairs and 
   report.stress_convergence = 'not_evaluated';
   assert.equal((await decode()).stress_convergence, 'not_evaluated');
 });
+test('an option left undefined is absent, as it is once sent', async () => {
+  // « Relier les îlots » asks without a width: the check refused the whole request as « Format refusé ».
+  const request = { operation: 'suggest_bridges', path: '/projet', panel: 1, expected_revision: 'revision-1' };
+  const sent = await Effect.runPromise(decodeWorkerPayload({ ...request, width_mm: undefined }));
+  assert.deepEqual(sent, request);
+  assert.equal('width_mm' in sent, false);
+  await assert.rejects(Effect.runPromise(decodeWorkerPayload({ ...request, width_mm: NaN })), WorkerContractError);
+  await assert.rejects(Effect.runPromise(decodeWorkerPayload({ ...request, panel: undefined })), WorkerContractError);
+});
