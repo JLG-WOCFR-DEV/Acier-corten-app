@@ -241,6 +241,11 @@ def capture_corpus(base):
                                 for side, row in zip(('left', 'right'), pair)})
     current = call('open_project', path=root)
     call('duplicate_project', path=root, expected_updated_utc=current['project']['updated_utc'], name='Copie de test')
+    adapted = dict(width_mm=current['project']['settings']['panel_width_mm']*1.016,
+                   height_mm=current['project']['settings']['panel_height_mm']*1.016, mode='redistribute')
+    call('preview_format', path=root, adaptation=adapted)
+    call('duplicate_project', path=root, expected_updated_utc=current['project']['updated_utc'], name='Copie adaptée',
+         adaptation=adapted)
     catalog = call('motif_catalog')
     motif = next(row for row in catalog['entries'] if row.get('legacy', {}).get('kind') == 'trial')
     preset = next(row for row in catalog['entries'] if row.get('legacy', {}).get('kind') == 'preset')

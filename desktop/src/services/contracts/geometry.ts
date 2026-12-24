@@ -510,6 +510,69 @@ const privacyInstallation = { post_width_mm: nonnegative, ground_clearance_mm: n
 const situations = <S extends Schema.Top>(row: S) =>
   Schema.Array(row).check(Schema.isMinLength(1), Schema.isMaxLength(8));
 export const PrivacyNeed = record({ ...privacyInstallation, situations: situations(record(privacySituation)) });
+const lock = {
+  panel: nullable(panel),
+  kind: Schema.Literals(['hole', 'reserve', 'zone']),
+  rect_mm: RectTuple,
+  x: Schema.Literals(['left', 'center', 'right']),
+  y: Schema.Literals(['top', 'center', 'bottom']),
+  position_mm: nullable(point),
+};
+const formatMode = Schema.Literals(['redistribute', 'crop']);
+/** Roadmap E3: the drawing on another format. Without `locks`, the engine proposes them. */
+export const FormatAdaptation = record({
+  width_mm: positive,
+  height_mm: positive,
+  mode: formatMode,
+  locks: optional(Schema.Array(record(lock)).check(Schema.isMaxLength(64))),
+});
+const edges = record({ left: finite, top: finite, right: finite, bottom: finite });
+const formatFigures = record({
+  metal_area_mm2: nonnegative,
+  mass_kg: nonnegative,
+  cut_length_mm: nonnegative,
+  geometry_status: geometryStatus,
+  findings: Schema.Array(record({ code: text, severity: text, message: text })),
+});
+export const FormatPreview = record({
+  schema_version: Schema.Literal(1),
+  purpose: Schema.Literal('format_preview_not_applied'),
+  base_revision: text,
+  mode: formatMode,
+  before_mm: point,
+  after_mm: point,
+  applicable: Schema.Boolean,
+  locks: Schema.Array(
+    record({
+      ...lock,
+      new_rect_mm: Schema.Tuple([finite, finite, finite, finite]),
+      problem: nullable(Schema.Literals(['outside', 'overlap'])),
+      edges_before_mm: edges,
+      edges_after_mm: edges,
+      clearance_before_mm: nullable(nonnegative),
+      clearance_after_mm: nullable(nonnegative),
+    }),
+  ),
+  panels: Schema.Array(
+    record({
+      panel,
+      before: formatFigures,
+      after: nullable(formatFigures),
+      before_svg: text,
+      after_svg: nullable(text),
+      drawing: nullable(
+        record({
+          frame_before_mm: nullable(edges),
+          frame_after_mm: nullable(edges),
+          scale: positive,
+          cut_openings: natural,
+          dropped_openings: natural,
+          merged_openings: natural,
+        }),
+      ),
+    }),
+  ),
+});
 const privacyVerdict = Schema.Literals(['undefined', 'met', 'review', 'missed']);
 export const PrivacyMeasurement = record({
   current: Schema.Boolean,

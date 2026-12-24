@@ -227,6 +227,7 @@ const operations: Record<string, string> = {
   record_supplier_response: 'Enregistrement de la réponse d’Oxymax…',
   apply_supplier_rules: 'Report des règles au profil atelier…',
   measure_privacy: 'Mesure du vis-à-vis…',
+  preview_format: 'Préparation du format…',
   repair_finding: 'Recherche d’une correction…',
   workshop_delivery_summary: 'Préparation du résumé…',
   inspect_workshop_package: 'Vérification du dossier…',

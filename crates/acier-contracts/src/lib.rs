@@ -334,6 +334,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "prepare_import_candidate",
     "prepare_workshop_export",
     "preview_correction",
+    "preview_format",
     "preview_import",
     "preview_recipe_step",
     "project_drawing",

@@ -64,7 +64,7 @@ import { DialogHost } from './shell/DialogHost';
 import { StatusBar } from './shell/StatusBar';
 import { startDesktop } from './shell/startup';
 
-import type { Data } from './workbench/types';
+import type { Data, VariantDialog } from './workbench/types';
 const ComparisonDialog = lazy(() => import('./ComparisonDialog'));
 const BrowserMechanics = lazy(() => import('./BrowserMechanics'));
 export default function App({
@@ -138,7 +138,7 @@ export default function App({
     [runChoice, setRunChoice] = useState(''),
     [debugOpen, setDebugOpen] = useState(false),
     [motifsOpen, setMotifsOpen] = useState(true);
-  const [variantDialog, setVariantDialog] = useState(false);
+  const [variantDialog, setVariantDialog] = useState<VariantDialog>(false);
   const [framingOpen, setFramingOpen] = useState(false);
   const [importPreviewOpen, setImportPreviewOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(true);
@@ -355,7 +355,7 @@ export default function App({
   const { palette, closePalette, runCommand } = useShellCommands({
     active: active && !browserMotif,
     dialogOpen:
-      comparisonOpen || variantDialog || framingOpen || importPreviewOpen || workshopOpen || siteOpen || cuttingOpen,
+      comparisonOpen || !!variantDialog || framingOpen || importPreviewOpen || workshopOpen || siteOpen || cuttingOpen,
     data,
     native,
     busy,

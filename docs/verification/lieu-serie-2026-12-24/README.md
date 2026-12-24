@@ -1,6 +1,6 @@
 # Lot E — Dessiner pour le lieu et la série
 
-Vérification du 24 décembre 2026, sous Linux. E1 et E2 sont faits ; E3, E4 et E5 restent à faire.
+Vérification du 24 décembre 2026, sous Linux. E1, E2 et E3 sont faits ; E4 et E5 restent à faire.
 
 ## Ce qui change
 
@@ -41,4 +41,26 @@ Revu dans l'application installée, dans un affichage séparé, sur deux panneau
 - La mesure ignore végétation, reflets, éclairage et mouvements de l'observateur en hauteur.
 - La cible est un rectangle vertical parallèle au panneau.
 - Pas de comparaison avec une photo ou une mesure sur site. Pas d'essai au lecteur d'écran, ni sous macOS ou Windows.
-- Changer l'intervalle d'un projet dont le dessin couvre plusieurs panneaux change ses proportions : l'analyse est alors refusée, sans déformer le dessin. E3 doit proposer l'adaptation.
+- Changer l'intervalle d'un projet dont le dessin couvre plusieurs panneaux change ses proportions : l'analyse est alors refusée, sans déformer le dessin.
+
+## E3 — Adapter à un autre format
+
+« Adapter à un autre format… » (réglages du motif, ou commandes) prépare un aperçu avant/après à la même échelle, puis crée une **copie indépendante**, déjà analysée. Le projet d'origine n'est que lu.
+
+- **Ce qui ne bouge pas** : la largeur du cadre de chaque côté, les perçages, les réserves de métal du brief et les zones fixées par l'utilisateur. Chaque élément garde sa taille et sa distance au bord auquel il est rattaché (gauche, milieu, droite ; haut, milieu, bas).
+- **Répartir les ajours** : chaque ajour garde sa taille, les intervalles changent. **Recadrer** : le dessin est centré, agrandi sans déformation s'il le faut, et coupé par le cadre ; il n'est jamais réduit, pour ne pas amincir le métal.
+- **Perçages repérés** : ajours ronds de 20 mm au plus, hors du champ du dessin, 12 au plus par panneau. Au-delà, ce sont des points du dessin. La liste est montrée et modifiable.
+- **Élément hors format** ou recouvrant un autre : aucune copie possible avant d'avoir donné sa nouvelle position.
+- La copie repart d'un historique vide : les révisions et calculs de l'original décrivent un autre panneau. La mesure d'intimité et les données de dossier ne sont pas reprises.
+
+| Contrôle E3 | Résultat |
+|---|---|
+| 900 × 1 800 → 914,4 × 1 828,8 mm, six perçages, deux modes | cotes de perçage au bord et cadre de 60 mm inchangés ; métal autour de chaque perçage jamais réduit |
+| Les 38 motifs du catalogue, +1,6 % | aucun dessin rendu non découpable par l'adaptation |
+| Les mêmes, largeur −10 % | 3 cas où la répartition fait se toucher des ajours et détache du métal (signalés), 5 où un ajour ne tient plus (refus expliqué) |
+| Copie relue depuis ses fichiers | même dessin que l'aperçu, à moins de 1 mm² par panneau |
+| Application installée | aperçu, zone hors format, repositionnement, copie ouverte, original intact |
+
+Essai dans l'application : 24,3 → 25,5 kg en répartissant ; 25,0 kg et 1,8 % d'agrandissement en recadrant.
+
+**Défaut trouvé en chemin, corrigé à part.** Le comparateur de compositions (lot B) rendait la fenêtre entièrement blanche à l'affichage des résultats, et la retouche IA contenait la même erreur. Reproduit puis corrigé dans l'application installée pour le comparateur ; la retouche IA n'a été vérifiée que par les tests.

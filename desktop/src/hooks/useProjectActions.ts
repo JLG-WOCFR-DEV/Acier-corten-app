@@ -18,7 +18,7 @@ import { copyOf, editingKey } from '../settingsRecoveryModel';
 import { outcomeView } from '../cancellationDisplay';
 import { cuttingReadiness } from '../cuttingReadiness';
 import { isProportionRefusal, restoredDraft, restoredProportions, type ProportionNotice } from '../configurationForm';
-import type { CorrectionPoints, Data, Setter } from '../workbench/types';
+import type { CorrectionPoints, Data, Setter, VariantDialog } from '../workbench/types';
 
 export type ProjectActionDeps = {
   native: boolean;
@@ -72,7 +72,7 @@ export type ProjectActionDeps = {
   showProjectsSection: () => void;
   setFramingOpen: Setter<boolean>;
   setImportPreviewOpen: Setter<boolean>;
-  setVariantDialog: Setter<boolean>;
+  setVariantDialog: Setter<VariantDialog>;
 };
 
 type PendingImport = { mask?: ImageMaskImport; source: string };
@@ -671,20 +671,28 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       setError(String(e));
     }
   }
-  async function duplicateProject(name: string) {
+  function adaptFormat() {
+    if (!data || !native || busy || !requireSaved()) return;
+    setError('');
+    setVariantDialog('format');
+  }
+  async function duplicateProject(name: string, adaptation?: Data) {
     if (!data || busy || !requireSaved()) return;
     const response = await perform({
       operation: 'duplicate_project',
       path: data.path,
       expected_updated_utc: data.project.updated_utc,
       name,
+      ...(adaptation ? { adaptation } : {}),
     });
     if (response) {
       setVariantDialog(false);
       goStep('motif');
       setRunChoice('');
       setMessages([
-        'Variante indépendante créée dans la bibliothèque locale. Les calculs copiés restent liés à leurs anciens réglages ; toute modification doit être réanalysée ou recalculée.',
+        adaptation
+          ? 'Copie adaptée créée et analysée dans la bibliothèque locale. Le projet d’origine est inchangé.'
+          : 'Variante indépendante créée dans la bibliothèque locale. Les calculs copiés restent liés à leurs anciens réglages ; toute modification doit être réanalysée ou recalculée.',
       ]);
     }
   }
@@ -737,6 +745,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     restoreProportions,
     inspectImport,
     frameImport,
+    adaptFormat,
     analyze,
     applyFraming,
     straightenPhoto,

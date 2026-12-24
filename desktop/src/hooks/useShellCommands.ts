@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { JourneyStep } from '../journeyContract';
 import { targetInsideDialog } from '../shellContract';
-import type { Data, Setter } from '../workbench/types';
+import type { Data, Setter, VariantDialog } from '../workbench/types';
 import type { ProjectActions } from './useProjectActions';
 
 type Input = {
@@ -24,7 +24,7 @@ type Input = {
   setWorkshopOpen: Setter<boolean>;
   setSiteOpen: Setter<boolean>;
   setCuttingOpen: Setter<boolean>;
-  setVariantDialog: Setter<boolean>;
+  setVariantDialog: Setter<VariantDialog>;
 };
 
 type ShortcutEvent = Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKey' | 'target'>;
@@ -122,6 +122,7 @@ export function runShellCommand(id: string, input: Input, openPalette: () => voi
     setError('');
     setVariantDialog(true);
   }
+  if (id === 'adapt-format') actions.adaptFormat();
   if (id === 'restore-project') void actions.restoreProject();
   if (id === 'debug-log') setDebugOpen(true);
   if (id === 'machine-capabilities') setCapOpen(true);

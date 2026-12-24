@@ -39,6 +39,7 @@ import {
   Simplify,
   SvgText,
   Thicken,
+  FormatAdaptation,
   PrivacyNeed,
 } from './geometry.ts';
 import { WorkshopProfile } from './workshop.ts';
@@ -304,7 +305,9 @@ export const RequestContracts = {
     ...path,
     expected_updated_utc: text,
     name: optional(nullable(label)),
+    adaptation: optional(FormatAdaptation),
   }),
+  preview_format: request('preview_format', { ...path, adaptation: FormatAdaptation }),
   backup_project: request('backup_project', { ...path, destination: text }),
   restore_project: request('restore_project', { archive: text, destination: text }),
   inspect_project_creation: request('inspect_project_creation', path),

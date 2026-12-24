@@ -195,6 +195,7 @@ export function ParametersPanel({
             onLocated();
           }}
           onFrame={model.framingAvailable ? actions.frameImport : undefined}
+          onAdapt={actions.adaptFormat}
         />
       </Activity>
       <Activity mode={mode === 'mechanics' ? 'visible' : 'hidden'}>

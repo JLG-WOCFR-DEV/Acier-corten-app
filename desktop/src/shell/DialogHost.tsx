@@ -2,11 +2,12 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import type { Command } from '../commands';
 import type { ProjectActions } from '../hooks/useProjectActions';
 import type { JourneyStep } from '../journeyContract';
-import type { Data, Setter } from '../workbench/types';
+import type { Data, Setter, VariantDialog } from '../workbench/types';
 import type { WorkbenchModel } from './workbenchModel';
 // Opened on demand only: kept out of the main bundle.
 const CommandPalette = lazy(() => import('../CommandPalette'));
 const DebugPanel = lazy(() => import('../DebugPanel'));
+const FormatAdaptationDialog = lazy(() => import('../FormatAdaptationDialog'));
 const ImportFramingDialog = lazy(() => import('../ImportFramingDialog'));
 const ImportPreviewDialog = lazy(() => import('../ImportPreviewDialog'));
 const ProjectVariantDialog = lazy(() => import('../ProjectVariantDialog'));
@@ -37,8 +38,8 @@ type DialogHostProps = {
   closePalette: () => void;
   importPreviewOpen: boolean;
   setImportPreviewOpen: Setter<boolean>;
-  variantDialog: boolean;
-  setVariantDialog: Setter<boolean>;
+  variantDialog: VariantDialog;
+  setVariantDialog: Setter<VariantDialog>;
   framingOpen: boolean;
   setFramingOpen: Setter<boolean>;
   debugOpen: boolean;
@@ -104,7 +105,23 @@ export function DialogHost({
           />
         </Loading>
       )}
-      {variantDialog && data && (
+      {variantDialog === 'format' && data && (
+        <Loading>
+          <FormatAdaptationDialog
+            path={data.path}
+            name={data.project.name}
+            widthMm={data.project.settings.panel_width_mm}
+            heightMm={data.project.settings.panel_height_mm}
+            panels={data.project.settings.panels}
+            busy={busy}
+            error={error}
+            perform={perform}
+            onCreate={(name, adaptation) => void actions.duplicateProject(name, adaptation)}
+            onClose={() => setVariantDialog(false)}
+          />
+        </Loading>
+      )}
+      {variantDialog === true && data && (
         <Loading>
           <ProjectVariantDialog
             name={data.project.name}

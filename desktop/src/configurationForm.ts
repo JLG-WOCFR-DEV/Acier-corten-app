@@ -113,7 +113,7 @@ export function proportionNotice(
       heightMm,
       accepted,
       restore: true,
-      text: `${asked} : proportions différentes de ${origin} (${formatQuantity(accepted.widthMm)} mm × ${formatQuantity(accepted.heightMm)} mm). Vous pouvez rétablir ces dimensions ou cadrer une image, sans déformation.`,
+      text: `${asked} : proportions différentes de ${origin} (${formatQuantity(accepted.widthMm)} mm × ${formatQuantity(accepted.heightMm)} mm). Vous pouvez rétablir ces dimensions, puis « Adapter à un autre format… », ou cadrer une image, sans déformation.`,
     };
   }
   return {
@@ -121,7 +121,7 @@ export function proportionNotice(
     heightMm,
     accepted,
     restore: false,
-    text: `${asked} : proportions différentes. Pour une image, utilisez « Cadrer l’image ». Pour un SVG, retrouvez les proportions du dessin.`,
+    text: `${asked} : proportions différentes. Pour une image, utilisez « Cadrer l’image ». Pour un SVG, retrouvez les proportions du dessin, puis « Adapter à un autre format… ».`,
   };
 }
 

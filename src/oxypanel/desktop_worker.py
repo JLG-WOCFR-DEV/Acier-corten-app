@@ -135,8 +135,13 @@ def dispatch(request):
         from .project_variants import duplicate_project
 
         return duplicate_project(
-            _required_text(request, "path"), _required_text(request, "expected_updated_utc"), name=request.get("name")
+            _required_text(request, "path"), _required_text(request, "expected_updated_utc"), name=request.get("name"),
+            adaptation=request.get("adaptation"),
         )
+    if operation == "preview_format":
+        from .format_adaptation import preview
+
+        return preview(_required_text(request, "path"), _required_value(request, "adaptation"))
     if operation in ("backup_project", "restore_project"):
         from .project_backup import backup_project, restore_project
 

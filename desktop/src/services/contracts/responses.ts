@@ -42,6 +42,7 @@ import {
   geometryStatus,
   JunctionVariants,
   manufacturingStatus,
+  FormatPreview,
   PrivacyMeasurement,
   Roundtrip,
   SearchPreview,
@@ -327,6 +328,7 @@ export const ResponseContracts = {
   compare_project_results: ProjectComparison,
   compare_cuttings: CuttingComparison,
   duplicate_project: ProjectSnapshot,
+  preview_format: FormatPreview,
   backup_project: record(backupFields),
   restore_project: record({
     ...backupFields,

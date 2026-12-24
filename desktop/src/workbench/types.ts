@@ -9,4 +9,6 @@ export type CorrectionPoints = {
   radius: number;
   amount: number;
 };
+/** The window that makes a copy of the project: as it is, or on another format. */
+export type VariantDialog = boolean | 'format';
 export type Setter<T> = Dispatch<SetStateAction<T>>;

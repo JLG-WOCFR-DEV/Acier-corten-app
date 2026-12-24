@@ -184,6 +184,14 @@ export function shellModel({
       reason: unavailable || (!data ? 'Ouvrez un projet.' : unsaved ? UNSAVED_MESSAGE : ''),
     },
     {
+      id: 'adapt-format',
+      label: 'Adapter le dessin à un autre format…',
+      enabled: native && !busy && !!data && !unsaved && !data.project.dirty,
+      reason:
+        unavailable ||
+        (!data ? 'Ouvrez un projet.' : unsaved ? UNSAVED_MESSAGE : data.project.dirty ? 'Analysez le dessin.' : ''),
+    },
+    {
       id: 'restore-project',
       label: 'Restaurer une sauvegarde complète…',
       enabled: native && !busy && !unsaved,

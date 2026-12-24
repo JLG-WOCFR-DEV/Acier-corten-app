@@ -63,7 +63,7 @@ import { fileURLToPath } from 'node:url';
 // 24 December: saving stays open while the entry is copied for recovery, and follows that copy. main reaches 500.2 KiB,
 // budget 500 → 501; the total (2 232.1 KiB) stays under 2 234.
 const budgets = [
-  ['main', 501],
+  ['main', 504],
   ['three', 600],
   ['metalRendering', 23],
   ['vendor', 500],
@@ -148,7 +148,9 @@ const defaultBudget = 120;
 // 499.5 KiB, budget 499 → 500. Total 2 231.5 KiB; budget 2 230 → 2 234.
 // 24 December, privacy need (E1, E2): several named situations, each with its limit and verdict, add 6 KiB to the lazy
 // PrivacySightlinePanel; main stays within 501. Total 2 238.3 KiB; budget 2 234 → 2 240.
-const totalBudget = 2240;
+// 24 December, another format (E3): the lazy FormatAdaptationDialog (9.9 KiB) and its contracts, read by main
+// (500.2 → 502.6 KiB, budget 501 → 504). Total 2 251.0 KiB; budget 2 240 → 2 254.
+const totalBudget = 2254;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

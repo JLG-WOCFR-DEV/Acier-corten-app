@@ -74,6 +74,7 @@ type GeometryParametersProps = {
   setShowProposal: Setter<boolean>;
   perform: (payload: Data) => Promise<Data | undefined>;
   onFrame?: () => void;
+  onAdapt?: () => void;
   onCompare?: () => void;
   importBlocked?: boolean;
   onReviewLocate?: (panel: number, finding: Data | null) => void;
@@ -114,6 +115,7 @@ export function GeometryParameters({
   setShowProposal,
   perform,
   onFrame,
+  onAdapt,
   onCompare,
   importBlocked,
   onReviewLocate,
@@ -160,6 +162,19 @@ export function GeometryParameters({
               }}
             >
               <ActionIcon name="crop" /> Cadrer l’image
+            </button>
+          )}
+          {onAdapt && (
+            <button
+              type="button"
+              className="full"
+              disabled={busy || unsaved || !native || importBlocked || data.project.dirty}
+              onClick={(event) => {
+                event.currentTarget.focus();
+                onAdapt();
+              }}
+            >
+              <ActionIcon name="crop" /> Adapter à un autre format…
             </button>
           )}
           <PanelFormatSelect
