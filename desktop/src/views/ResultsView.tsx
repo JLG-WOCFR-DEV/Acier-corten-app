@@ -1,3 +1,4 @@
+import { lazy, Suspense, type ComponentProps } from 'react';
 import type { Data, Setter } from '../workbench/types';
 import type { ResultPresentation } from '../resultPresentation';
 import { openReport } from '../services/desktopService';
@@ -9,7 +10,9 @@ import { presentCalculation } from '../resultPresentation';
 import { runIssue } from '../actionableError';
 import IssueNotice from '../IssueNotice';
 import { number, runStatus } from '../workbench/display';
+const WeightCard = lazy(() => import('../WeightCard'));
 type ResultsParametersProps = {
+  weight: ComponentProps<typeof WeightCard> | null;
   mode: string;
   sceneRun: Data | null | undefined;
   setRunChoice: Setter<string>;
@@ -22,6 +25,7 @@ type ResultsParametersProps = {
   results: Data | null | undefined;
 };
 export function ResultsParameters({
+  weight,
   mode,
   sceneRun,
   setRunChoice,
@@ -54,32 +58,22 @@ export function ResultsParameters({
         </select>
       )}
       <dl>
-        <dt>Épaisseur calculée</dt>
-        <dd>{number(summary.thicknessMm)} mm</dd>
-        <dt>Masse du métal</dt>
-        <dd>{number(summary.massKg)} kg</dd>
-        <dt>Poids de référence</dt>
-        <dd>{number(summary.weightN)} N</dd>
         <dt>Solveur</dt>
         <dd>{latest?.solver ?? '—'}</dd>
       </dl>
-      <p className="helper">
-        Poids de référence à 9,80665 m/s², hors cadre et fixations. Il n’ajoute aucune charge au calcul.
-      </p>
+      {weight && (
+        <Suspense fallback={null}>
+          <WeightCard {...weight} />
+        </Suspense>
+      )}
       {latest && (
         <details>
-          <summary>Identité et poids propre appliqué</summary>
+          <summary>Identité du calcul</summary>
           <dl>
             <dt>Calcul</dt>
             <dd className="result-identifier">{summary.id}</dd>
             <dt>Révision calculée</dt>
             <dd className="result-identifier">{summary.revision ?? 'Non renseignée'}</dd>
-            <dt>Poids propre [X, Y, Z]</dt>
-            <dd>
-              {summary.gravityForceN
-                ? summary.gravityForceN.map((v) => number(v)).join(' ; ') + ' N'
-                : 'Non disponible'}
-            </dd>
           </dl>
         </details>
       )}

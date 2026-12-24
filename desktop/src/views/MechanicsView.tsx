@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState, type ComponentProps } from 'react';
 import type { Data, Setter } from '../workbench/types';
 import type { MachineDiagnostic } from '../machineCapabilitiesModel';
 import { runIssue } from '../actionableError';
@@ -10,6 +10,9 @@ import {
 } from '../configurationForm';
 import IssueNotice from '../IssueNotice';
 import Field from '../workbench/Field';
+const LoadCaseCards = lazy(() => import('../LoadCaseCards'));
+const WeightCard = lazy(() => import('../WeightCard'));
+type CaseProps = ComponentProps<typeof LoadCaseCards>;
 type MechanicsParametersProps = {
   mechanics: Data;
   onWeightPreview?: () => void;
@@ -27,6 +30,9 @@ type MechanicsParametersProps = {
   usable: boolean;
   capabilities: MachineDiagnostic | null;
   calculate: (reuse?: boolean) => Promise<void>;
+  weight: ComponentProps<typeof WeightCard> | null;
+  caseCards: Pick<CaseProps, 'site' | 'metrics' | 'runs' | 'onShowRun'>;
+  onSite?: () => void;
 };
 export function MechanicsParameters({
   mechanics,
@@ -45,6 +51,9 @@ export function MechanicsParameters({
   usable,
   capabilities,
   calculate,
+  weight,
+  caseCards,
+  onSite,
 }: MechanicsParametersProps) {
   const firstPose = useRef<HTMLButtonElement>(null);
   const [reuse, setReuse] = useState(true);
@@ -75,38 +84,21 @@ export function MechanicsParameters({
           </>
         )}
         <p>
-          Ces poses remplacent la pression, la gravité et les cycles saisis par un chargement statique sous le seul
+          Choisir un cas remplace la pression, la gravité et les cycles saisis par un chargement statique sous le seul
           poids propre.
         </p>
-        <button
-          ref={firstPose}
-          type="button"
-          onClick={() => {
-            mechanical('support', 'simply_supported_perimeter');
-            mechanical('loads', {
-              pressure_MPa: 0,
-              gravity_m_s2: [0, 0, -9.80665],
-              application: 'single_static',
-              cycles: null,
-            });
-          }}
-        >
-          Poids propre · plaque couchée sur son pourtour
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            mechanical('support', 'clamped_bottom');
-            mechanical('loads', {
-              pressure_MPa: 0,
-              gravity_m_s2: [0, -9.80665, 0],
-              application: 'single_static',
-              cycles: null,
-            });
-          }}
-        >
-          Poids propre · plaque dressée sur son bord inférieur
-        </button>
+        <Suspense fallback={<p role="status">Ouverture des situations de pose…</p>}>
+          <LoadCaseCards
+            first={firstPose}
+            mechanics={mechanics as CaseProps['mechanics']}
+            {...caseCards}
+            onSite={onSite}
+            onChoose={(support, loads) => {
+              mechanical('support', support);
+              mechanical('loads', loads);
+            }}
+          />
+        </Suspense>
         {mechanics.loads.pressure_MPa === 0 &&
           mechanics.loads.gravity_m_s2[1] !== 0 &&
           mechanics.loads.gravity_m_s2[2] === 0 && (
@@ -186,6 +178,7 @@ export function MechanicsParameters({
             élastique ; aucune durée de vie n’est déduite du nombre de cycles seul.
           </p>
         </details>
+        <Suspense fallback={null}>{weight && <WeightCard {...weight} />}</Suspense>
       </section>
       <section className="form-group" data-form-group="matiere" aria-labelledby="group-matiere">
         <h2 id="group-matiere">{CONFIGURATION_GROUPS[1]}</h2>

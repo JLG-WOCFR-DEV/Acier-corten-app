@@ -527,6 +527,7 @@ export default function App({
         workbench={workbench}
         issue={issueInParameters && issueBlock}
         onLocated={onLocated}
+        onSite={native && !busy ? () => setSiteOpen(true) : undefined}
         issueKey={issueInParameters ? error : ''}
       />
     ) : null;

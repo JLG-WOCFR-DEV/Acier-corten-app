@@ -13,6 +13,7 @@ import { ResultsParameters } from '../views/ResultsView';
 import type { Workbench } from './workbench';
 import { paneContext } from '../workspacePanes';
 import { useKeptScroll } from '../workspaceMemory';
+import { proposedGradeNotice } from '../configurationForm';
 
 /** Left pane: the composition, mechanical case or calculated revision, with Enregistrer and Abandonner. */
 export function ParametersPanel({
@@ -22,11 +23,14 @@ export function ParametersPanel({
   issueKey = '',
   calculating = false,
   onLocated,
+  onSite,
 }: {
   onWeightPreview?: (motif: Motif, options: MotifOptions, projectPanel: ProjectWeightPanel) => void;
   calculating?: boolean;
   workbench: Workbench;
   issue: ReactNode;
+  /** Opens « Site et pose »; absent while the project cannot take it. */
+  onSite?: () => void;
   /** A finding was brought to the drawing: a pane laid over it gives way. */
   onLocated: () => void;
   /** The error text behind `issue`: a new one scrolls into view, a re-render does not. */
@@ -101,6 +105,38 @@ export function ParametersPanel({
   const motif = model.catalogueSource;
   const hash = model.selected?.geometry_sha256;
   const options = { thickness_mm: settings?.thickness_mm, density_kg_m3: mechanics?.material.density_kg_m3 };
+  const stiffeners = data.project.site?.horizontal_stiffeners;
+  const drawnMetrics = model.selected?.metrics;
+  const caseWeight = settings &&
+    mechanics && {
+      input: {
+        areaMm2: drawnMetrics?.metal_area_mm2,
+        thicknessMm: settings.thickness_mm,
+        densityKgM3: mechanics.material.density_kg_m3,
+        loads: mechanics.loads,
+        widthMm: settings.panel_width_mm,
+        stiffeners,
+      },
+      material: mechanics.material.name,
+      proposed: !!proposedGradeNotice(mechanics.material),
+      source: usable ? 'dessin analysé' : 'dernier dessin analysé, réglages modifiés depuis',
+    };
+  // A past run keeps its own drawing, thickness and grade: the traverses declared today are not its own.
+  const runCase = summary.usable ? latest?.data?.case : null;
+  const runWeight = runCase?.loads &&
+    runCase.material && {
+      input: {
+        massKg: summary.massKg,
+        thicknessMm: runCase.thickness_mm,
+        densityKgM3: runCase.material.density_kg_m3,
+        loads: runCase.loads,
+        widthMm: settings?.panel_width_mm,
+        stiffeners: summary.current ? stiffeners : null,
+      },
+      material: runCase.material.name,
+      proposed: !!proposedGradeNotice(runCase.material),
+      source: 'maillage du calcul affiché',
+    };
   const canPreview =
     motif &&
     hash &&
@@ -220,10 +256,22 @@ export function ParametersPanel({
           usable={usable}
           capabilities={capabilities}
           calculate={actions.calculate}
+          weight={caseWeight || null}
+          caseCards={{
+            site: data.project.site,
+            metrics: drawnMetrics,
+            runs: panelRuns,
+            onShowRun: (id) => {
+              setRunChoice(id);
+              setMode('results');
+            },
+          }}
+          onSite={onSite}
         />
       </Activity>
       {mode === 'results' && (
         <ResultsParameters
+          weight={runWeight || null}
           mode={mode}
           sceneRun={sceneRun}
           setRunChoice={setRunChoice}
