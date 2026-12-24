@@ -1,0 +1,8 @@
+{
+  "statut": "proposition, à convenir avec l’atelier avant toute découpe",
+  "accord_atelier": { "date": null, "interlocuteur": null, "reference": null },
+  "repetabilite_max_mm": 0.10,
+  "incertitude_max_mm": 0.20,
+  "ecart_min_mm": 0.30,
+  "ecart_max_pct": 10
+}

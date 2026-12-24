@@ -20,6 +20,7 @@ La [roadmap du 10 octobre](product/ROADMAP_IA_EFFORT_2026-10-10.md) garde les co
 | ChatGPT, SVG et découpe laser | [Workflow](workflows/PROMPTS_DECOUPE_LASER.md) |
 | Référence mécanique et unités | [Protocole](mechanics/PROTOCOL.md) |
 | Données atelier encore nécessaires | [Données à obtenir](qualification/DONNEES_A_OBTENIR.md) |
+| Pilote du lot H, 24 décembre | [Temps du moteur, installation propre, défauts corrigés](verification/pilote-h-2026-12-24/README.md), [mode d’emploi des essais avec des personnes](../benchmarks/claustras-oxymax/pilote-h/README.md) |
 | Vérification du lot 0 | [Baseline](verification/baseline-2026-10-06/README.md), [responsive natif](verification/native-audit-2026-10/README.md) |
 | Matériaux et finitions de l’aperçu | [Recette](verification/materials-2026-10-02/README.md) |
 | Dossier de pliage et transfert JSON | [Recette du dossier](verification/bending-study-2026-10-04/README.md), [transfert](verification/study-transfer-2026-10-06/README.md) |

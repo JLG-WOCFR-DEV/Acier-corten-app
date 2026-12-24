@@ -1,0 +1,77 @@
+# Lot H — Vérifier le gain pour l'utilisateur
+
+État au 24 décembre 2026, sous Linux.
+
+**Le gain humain n'est pas mesuré.** Aucune personne n'a encore fait les parcours chronométrés, la lecture à l'aveugle ou les mesures sur pièces. Tout est prêt pour ces trois étapes : voir le [mode d'emploi](../../../benchmarks/claustras-oxymax/pilote-h/README.md). Ce rapport donne le temps du moteur seul et la recette sur une installation propre.
+
+| ID | État | Reste à faire |
+|---|---|---|
+| H1 | Moteur mesuré : 5 familles, 3 passes, 2 versions. Temps d'opérateur : **non mesuré** | 30 séances chronométrées |
+| H2 | Plan alterné, chronomètre et bilan prêts, deux briefs inédits réservés | Les faire avec une personne habituée |
+| H3 | Pages de lecture à l'aveugle et décompte prêts | Trois lecteurs |
+| H4 | Fiche de mesure et bilan prêts, critères proposés | L'accord de l'atelier, puis les pièces |
+| H5 | Recette passée sur une installation propre, sans réseau ni accès au poste de développement | Vérification sur matériel réel |
+
+## Temps du moteur (H1)
+
+De l'import de l'image au dossier relu, sans personne ni écran. Médiane de trois passes, plage entre parenthèses. Version du 17 décembre (`f0eb4b6`) contre version du 24 (`940175e`).
+
+| Dessin | 17 décembre | 24 décembre | dont DXF relu | dont relecture | Points cochés |
+|---|---|---|---|---|---:|
+| feuillage | 41,2 s (35,0–50,9) | 35,8 s (29,6–44,3) | 8,4 s | 18,3 s | 38 |
+| bambou | **arrêt** aux îlots, après 22,4 s | 279,7 s (262,6–285,7) | 49,0 s | 191,9 s | 179 |
+| vagues | 13,8 s (11,0–14,2) | 10,2 s (9,5–11,3) | 2,8 s | 3,9 s | 11 |
+| treillis | 101,3 s (93,5–114,1) | 91,0 s (88,4–107,1) | 8,6 s | 70,7 s | 100 |
+| ramures | **arrêt** aux îlots, après 7,3 s | 122,3 s (101,2–138,5) | 33,5 s | 57,1 s | 74 |
+
+- **Le gain visible est la réussite, pas la vitesse.** L'ancienne version s'arrête sur le bambou et les ramures. La nouvelle termine les cinq. Une personne pouvait sans doute contourner l'arrêt en réimportant l'image par l'import ordinaire, qui sait retirer les petits îlots. Le script ne l'essaie pas.
+- Sur les trois dessins terminés par les deux, l'écart reste dans le bruit de la machine, qui servait à autre chose en même temps.
+- **La relecture domine.** Chaque point coché est une commande complète. Sur les dessins denses, elle prend 47 à 78 % du temps du moteur.
+- Pour le bambou, proposer deux variantes prend 4 à 5 s de plus. Une seule configuration a été mesurée, pas 0, 1 et 2 variantes sur chaque famille.
+- Ces temps ne comptent ni lecture, ni réflexion, ni saisie. Le moteur tourne dans un seul processus, alors que l'application en ouvre un par commande.
+- Les temps d'IA du [banc de retouches](../../../benchmarks/claustras-oxymax/raster/README.md) ne sont pas comparables : autre étape, autre machine, autre mesure.
+
+- La mesure s'arrête au commit `940175e`. Les deux correctifs suivants (texte du dossier, bouton « Relier les îlots ») n'y sont pas.
+
+Chiffres complets : [h-mesures.json](h-mesures.json).
+
+## Recette sur une installation propre (H5)
+
+L'installation tournait dans un bac à sable sans réseau, où le dossier de développement était caché.
+
+| Étape | Résultat |
+|---|---|
+| Restaurer un projet fait et sauvegardé par la version du 17 décembre | Même source, même révision, mêmes 178 constats, réanalyse identique |
+| Traiter le bambou | 17 miettes retirées, 1 pont, une seule pièce |
+| Comparer deux variantes | 2 retenues sur 9 essayées, 9 et 16 constats, comparées avec les mêmes règles |
+| Publier et consulter le dossier hors ligne | 18 fichiers, 179 points relus, archive vérifiée |
+| Revenir à la version précédente | Elle ouvre une copie de la variante et une copie du projet publié. Les originaux n'ont pas changé |
+
+**Lecture par un tiers.** Un lecteur automatique (un agent sans connaissance du projet, pas une personne) n'a reçu que le dossier. Il a retrouvé le dessin, les cotes, la quantité et le fichier à couper. Mais il a dû fouiller les fichiers techniques pour découvrir les 173 constats et un col de 0,25 mm pour 8 mm demandés. La demande de devis ne citait que les limites, ce qui se lisait comme « respecté ». C'est corrigé ci-dessous. Le dossier corrigé n'a pas été relu par un tiers.
+
+## Défauts trouvés et corrigés
+
+- **Bambou et ramures sans issue.** Le tracé laissait de minuscules miettes de métal, jusqu'à 66 sur les ramures. Aucun pont ne peut s'y accrocher, et l'export restait refusé. Elles sont retirées à l'import, avec un message et une étape annulable. Pour les anciens projets, « Relier les îlots » les retire.
+- **Bouton « Relier les îlots »** : il répondait « Format refusé » à chaque clic depuis le panneau des constats. Seul l'essai dans l'application installée l'a montré.
+- **Dossier trompeur** : la première page et la demande de devis donnent maintenant le nombre de constats, la plus petite cote mesurée face à chaque limite, et ce que l'atelier doit encore confirmer. Les archives déjà publiées restent valides.
+- **Analyse lente des dessins denses** : 9,7 s → 3,9 s sur le bambou, avec exactement les mêmes constats sur les cinq images.
+- **Copie neuve du dépôt** : la construction échouait sans les fichiers de calcul du navigateur, absents de git.
+
+## Réserves
+
+- **Relecture point par point** : 179 cases à cocher une à une sur le bambou. Non corrigé. C'est la première piste pour gagner du temps.
+- **Dossier** : la nuance apparaît sous deux noms selon le fichier (atelier et brief). Des mots comme « gel » ou « Banc de mesure » parlent peu à un atelier. Le tracé issu d'une image garde des segments très courts (0,57 mm en moyenne), sans avertissement.
+- **Matériel réel non vérifié** : écran réel, macOS, Windows, lecteur d'écran, imprimante, machine de découpe, logiciel de FAO de l'atelier.
+- Les noms, la quantité et l'atelier de la recette sont fictifs. Aucune valeur d'Oxymax n'a été confirmée.
+
+## Contrôles
+
+| Contrôle | Résultat |
+|---|---|
+| Suite Python | 2 871 réussis, 1 ignoré |
+| Tests d'interface | 863 réussis, et le test qui pilote le navigateur |
+| Contrats Rust | 4 tests |
+| Recettes navigateur | parcours 11 points, espace de travail 12, accessibilité 17 |
+| Format, analyse statique, taille | réussis ; fichier principal 519,5 Kio, limite relevée de 519 à 520 ; total 2 343,3 Kio pour 2 344 |
+| Application installée, écran invisible | ancien projet ouvert, îlots reliés, appliqués, annulés, rétablis |
+| Pages du pilote, navigateur sans fenêtre | réponses et temps gardés après rechargement, exports relus par les bilans, aucun appel réseau |
