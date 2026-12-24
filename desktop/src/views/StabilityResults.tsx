@@ -125,6 +125,7 @@ export function StabilityResults({
   run,
   perform,
   showResults,
+  onResult,
   busy,
 }: {
   path: string;
@@ -132,6 +133,7 @@ export function StabilityResults({
   run: Data | null | undefined;
   perform: (request: Data) => Promise<Data | undefined>;
   showResults: () => void;
+  onResult?: (result: Data) => void;
   busy: boolean;
 }) {
   const [surface, setSurface] = useState<ModalSurfaceData | null>(null);
@@ -162,6 +164,7 @@ export function StabilityResults({
     ) {
       showResults();
       setSurface(response as ModalSurfaceData);
+      onResult?.(response);
       setOpen(true);
     }
   }

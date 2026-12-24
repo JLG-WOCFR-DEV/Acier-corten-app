@@ -36,12 +36,14 @@ export default function CycleResults({
   panel,
   run,
   perform,
+  onResult,
   busy,
 }: {
   path: string;
   panel: number;
   run: Data | undefined | null;
   perform: (request: Data) => Promise<Data | undefined>;
+  onResult?: (result: Data) => void;
   busy: boolean;
 }) {
   const [amplitude, setAmplitude] = useState('0.4');
@@ -71,8 +73,10 @@ export default function CycleResults({
       response.run_id === run.id &&
       response.revision_id === run.revision &&
       response.panel === panel
-    )
+    ) {
       setResult(response as CycleReportData);
+      onResult?.(response);
+    }
   }
   return (
     <section>

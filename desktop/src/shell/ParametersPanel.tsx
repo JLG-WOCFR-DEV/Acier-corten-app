@@ -2,7 +2,7 @@ import type { Motif } from '../motifCatalog';
 import type { MotifOptions } from '../motifProperties';
 import type { ProjectWeightPanel } from '../selfWeight';
 import { weightSettingsError } from '../weightSettings';
-import { Activity, type ReactNode, useEffect, useRef } from 'react';
+import { Activity, lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react';
 import { cuttingReviewSelection, findingContext } from '../cuttingReviewSelection';
 import { UNSAVED_MESSAGE } from '../sessionState';
 import { GeometryParameters } from '../views/GeometryView';
@@ -11,9 +11,12 @@ import CycleResults, { eligibleCycle, supportedCycle } from '../views/CycleResul
 import { compressiveWeight, eligibleStabilityRun, StabilityResults } from '../views/StabilityResults';
 import { ResultsParameters } from '../views/ResultsView';
 import type { Workbench } from './workbench';
+import type { Data } from '../workbench/types';
 import { paneContext } from '../workspacePanes';
 import { useKeptScroll } from '../workspaceMemory';
 import { proposedGradeNotice } from '../configurationForm';
+
+const ValidityReport = lazy(() => import('../ValidityReport'));
 
 /** Left pane: the composition, mechanical case or calculated revision, with Enregistrer and Abandonner. */
 export function ParametersPanel({
@@ -38,6 +41,8 @@ export function ParametersPanel({
 }) {
   const issueRef = useRef<HTMLDivElement>(null);
   const pane = useRef<HTMLElement>(null);
+  // Read beside the run they name: a study of another calculation is ignored there.
+  const [studies, setStudies] = useState<{ stability?: Data; cycle?: Data }>({});
   // The refused action may sit far down the column: bring its reason into view.
   useEffect(() => {
     issueRef.current?.scrollIntoView?.({ block: 'nearest' });
@@ -307,6 +312,7 @@ export function ParametersPanel({
                 setMode('results');
               }
             }}
+            onResult={(stability) => setStudies((kept) => ({ ...kept, stability }))}
             busy={busy || calculating}
             perform={perform}
           />
@@ -322,10 +328,16 @@ export function ParametersPanel({
             path={data.path}
             panel={panel}
             run={cycleRun}
+            onResult={(cycle) => setStudies((kept) => ({ ...kept, cycle }))}
             busy={busy || calculating}
             perform={perform}
           />
         )}
+      {mode === 'results' && latest && (
+        <Suspense fallback={null}>
+          <ValidityReport run={latest} {...studies} metrics={summary.current ? drawnMetrics : null} />
+        </Suspense>
+      )}
       {mode !== 'results' && (
         <div className={'form-pair action-pair' + (unsaved ? ' is-pending' : '')}>
           <button disabled={!native || held || !unsaved} onClick={actions.save}>
