@@ -315,7 +315,7 @@ def message(sheet):
     lines = [
         "Bonjour,",
         "",
-        f"Projet « {sheet['project']} » : {panel['count']} panneau{'x' if panel['count'] > 1 else ''} de "
+        f"Projet « {sheet['project_name']} » : {panel['count']} panneau{'x' if panel['count'] > 1 else ''} de "
         f"{_fr(panel['width_mm'])} × {_mm(panel['height_mm'])}, {sheet['scope_text']}.",
         "Pour préparer le dessin, pourriez-vous préciser les points suivants ? Chaque réponse vaudra pour cette "
         "nuance, cette épaisseur et ce procédé, sauf indication contraire.",
