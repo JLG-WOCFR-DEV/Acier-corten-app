@@ -35,21 +35,25 @@ export function resizeDrawing(viewport: DrawingViewport, before: Size, after: Si
   return restoreDrawing(keepDrawing(viewport, before, null), after);
 }
 
-/** Restores the scroll position of `ref` for `key`, then records it. `shown` false: the element has no box. */
+/**
+ * Restores the scroll position of `ref` for `key`, then records it. `shown` false: the element has no box.
+ * `first` gives the position of a screen that was never scrolled.
+ */
 export function useKeptScroll(
   ref: RefObject<HTMLElement | null>,
   key: string,
   scrolls: Map<string, number> | undefined,
   shown = true,
+  first?: (node: HTMLElement) => number,
 ) {
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node || !shown || !scrolls) return;
-    node.scrollTop = scrolls.get(key) ?? 0;
+    node.scrollTop = scrolls.get(key) ?? first?.(node) ?? 0;
     const record = () => {
       if (node.clientHeight) scrolls.set(key, node.scrollTop);
     };
     node.addEventListener('scroll', record, { passive: true });
     return () => node.removeEventListener('scroll', record);
-  }, [ref, key, scrolls, shown]);
+  }, [ref, key, scrolls, shown, first]);
 }

@@ -25,6 +25,7 @@ import PanelDrawing from './PanelDrawing';
 import { nudge } from './correctionGesture';
 import { number } from './workbench/display';
 import FindingMarkers from './FindingMarkers';
+import { readableRadius } from './findingPlaces';
 import DrawingToolbar, { type DrawingActions, type LayerChoice } from './DrawingToolbar';
 import type { PlanContent } from './PlanOverlay';
 import { findingSummary, type PlanLayers } from './planLayers';
@@ -78,6 +79,7 @@ export default function DrawingCanvas({
 }) {
   const planId = useId();
   const plate = useRef<HTMLDivElement>(null);
+  const [panelWidth, panelHeight] = [width, height];
   const interaction = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState(INITIAL_VIEWPORT);
   const [tool, setTool] = useState<DrawingTool>('select');
@@ -91,11 +93,15 @@ export default function DrawingCanvas({
   // A finding picked on the drawing is already in view; one picked from the list ("Localiser") is brought to it.
   const [kept] = useState(() => drawings?.get(place));
   const pickedHere = useRef(kept?.located ?? null);
+  const [pixels, setPixels] = useState({ perMm: 0, rem: 0 });
   const plateSize = useRef<{ width: number; height: number } | null>(null);
   useLayoutEffect(() => {
     const node = plate.current!;
     const measure = () => {
       const { width, height } = node.getBoundingClientRect();
+      const perMm = Math.min(width / panelWidth, height / panelHeight),
+        rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      setPixels((known) => (known.perMm === perMm && known.rem === rem ? known : { perMm, rem }));
       const before = plateSize.current;
       if (!width || !height || (before?.width === width && before.height === height)) return;
       const size = { width, height };
@@ -107,7 +113,9 @@ export default function DrawingCanvas({
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [kept]);
+  }, [kept, panelWidth, panelHeight]);
+  // The numbers follow the size of the interface, even on a small drawing.
+  const least = readableRadius(pixels.perMm * viewport.zoom, pixels.rem);
   useEffect(() => {
     const position = selectedFinding?.position_mm;
     if (!selectedFinding || selectedFinding === pickedHere.current || !plate.current) return;
@@ -342,6 +350,7 @@ export default function DrawingCanvas({
               width={width}
               height={height}
               zoom={viewport.zoom}
+              least={least}
               layers={plan.layers}
               content={plan.content}
               selected={selectedFinding}
@@ -353,7 +362,7 @@ export default function DrawingCanvas({
             ref={interaction}
             className={`drawing-interaction tool-${tool}`}
             tabIndex={0}
-            role="group"
+            role="application"
             aria-label={
               tool === 'pan'
                 ? 'Déplacement du dessin'
@@ -383,6 +392,7 @@ export default function DrawingCanvas({
                 width={width}
                 height={height}
                 zoom={viewport.zoom}
+                least={least}
                 onSelect={pick}
                 selected={selectedFinding}
               />

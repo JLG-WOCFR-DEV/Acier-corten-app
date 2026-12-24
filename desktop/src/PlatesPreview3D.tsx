@@ -17,6 +17,7 @@ import {
   type PlatesMotif,
   type OverviewView,
 } from './platesPreview';
+import { listenOrbitKeys } from './view3d/orbitKeys';
 import './platesPreview.css';
 
 const MM = 1 / 1000;
@@ -241,6 +242,7 @@ export default function PlatesPreview3D({
       setAimed(null);
     };
     controls.addEventListener('start', aimManually);
+    const stopKeys = listenOrbitKeys(renderer.domElement, current, 'Plaques en 3D', { turned: aimManually });
     const stopSizing = observeCanvasSize(element, (width, height, ratio) => {
       if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
       renderer.setSize(width, height, false);
@@ -254,6 +256,7 @@ export default function PlatesPreview3D({
       stopSizing();
       controls.removeEventListener('change', render);
       controls.removeEventListener('start', aimManually);
+      stopKeys();
       controls.dispose();
       clearPlates(plates);
       ground.geometry.dispose();

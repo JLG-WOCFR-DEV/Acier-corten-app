@@ -22,6 +22,7 @@ import {
   type StiffenerSection,
 } from './siteForm';
 import './workshopProfile.css';
+import { LiveNotice } from './LiveNotice';
 
 type Data = Record<string, any>;
 
@@ -220,7 +221,7 @@ export default function SiteDialog({
         Le vent de calcul vaut vent × cp_net × γ ; il juge la contrainte entre les appuis déclarés. Ces valeurs ne
         remplacent pas une étude du site.
       </p>
-      {notice && <p role="status">{notice}</p>}
+      <LiveNotice>{notice}</LiveNotice>
       <form
         onSubmit={(e) => {
           e.preventDefault();

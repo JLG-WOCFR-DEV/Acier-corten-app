@@ -1,0 +1,4 @@
+/* Waiting for its text, the region takes no place, nor the gap of a grid. It stays in the accessibility tree. */
+.live-notice:empty {
+  position: absolute;
+}

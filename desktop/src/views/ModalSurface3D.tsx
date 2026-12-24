@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { ModalSurfaceData } from '../services/contracts/mechanics';
 import { observeCanvasSize } from '../view3d/observeCanvasSize';
+import { listenOrbitKeys } from '../view3d/orbitKeys';
 
 /** The eigenvector has arbitrary amplitude. Normalize the drawing to the panel size. */
 export default function ModalSurface3D({ surface, mode }: { surface: ModalSurfaceData; mode: number }) {
@@ -33,6 +34,7 @@ export default function ModalSurface3D({ surface, mode }: { surface: ModalSurfac
     const draw = () => renderer.render(scene, camera);
     controls.addEventListener('change', draw);
     controls.update();
+    const stopKeys = listenOrbitKeys(renderer.domElement, { camera, controls }, 'Déformée du mode de flambement en 3D');
     const mid = new THREE.Color(0xe4e5dc),
       low = new THREE.Color(0x286fa9),
       high = new THREE.Color(0xc95b23);
@@ -63,6 +65,7 @@ export default function ModalSurface3D({ surface, mode }: { surface: ModalSurfac
     return () => {
       select.current = null;
       stop();
+      stopKeys();
       controls.dispose();
       geometry.dispose();
       material.dispose();
@@ -73,11 +76,6 @@ export default function ModalSurface3D({ surface, mode }: { surface: ModalSurfac
   }, [surface]);
   useEffect(() => select.current?.(mode), [mode, surface]);
   return (
-    <div
-      ref={host}
-      role="img"
-      aria-label={`Déformée normale du mode ${mode + 1}, vue 3D`}
-      className="stability-surface"
-    />
+    <div ref={host} role="group" aria-label={`Déformée normale du mode ${mode + 1}`} className="stability-surface" />
   );
 }

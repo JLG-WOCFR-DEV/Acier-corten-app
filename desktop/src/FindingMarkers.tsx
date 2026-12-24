@@ -8,6 +8,7 @@ export default function FindingMarkers({
   width,
   height,
   zoom = 1,
+  least,
   selected,
   only,
   onSelect,
@@ -16,12 +17,14 @@ export default function FindingMarkers({
   width: number;
   height: number;
   zoom?: number;
+  /** Smallest radius of a number, in millimetres. */
+  least?: number;
   selected?: Finding | null;
   /** The one finding still shown when the others are hidden; null hides them all. Numbers never change. */
   only?: Finding | null;
   onSelect: (finding: Finding) => void;
 }) {
-  const radius = markerRadius(width, height, zoom);
+  const radius = markerRadius(width, height, zoom, least);
   // A dark disc to correct, a light one to check: the difference stays without colour.
   const rank = (finding: Finding) => (finding.severity === 'error' ? 'is-error' : 'is-warning');
   const inside = (place: number, side: number) =>

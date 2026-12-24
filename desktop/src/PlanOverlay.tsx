@@ -109,6 +109,7 @@ export default function PlanOverlay({
   width,
   height,
   zoom,
+  least,
   layers,
   content,
   selected,
@@ -117,6 +118,8 @@ export default function PlanOverlay({
   width: number;
   height: number;
   zoom: number;
+  /** Smallest radius of a number, in millimetres. */
+  least?: number;
   layers: PlanLayers;
   content: PlanContent;
   selected?: PlanFinding | null;
@@ -184,7 +187,7 @@ export default function PlanOverlay({
           cx={located[0]}
           cy={located[1]}
           // A halo around the numbered marker, which would otherwise cover it.
-          r={markerRadius(width, height, zoom) * 2}
+          r={markerRadius(width, height, zoom, least) * 2}
           fill={`url(#${id}-${severity})`}
           strokeWidth={2 * unit}
         />

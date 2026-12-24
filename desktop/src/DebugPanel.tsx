@@ -54,7 +54,7 @@ export default function DebugPanel({ onClose }: { onClose: () => void }) {
         Les opérations du worker et le rendu 3D. Avec <code>ACIER_CORTEN_DEBUG</code>, la même cause d’échec est aussi
         écrite dans le fichier indiqué.
       </p>
-      <p aria-label="Mesures de la fenêtre">
+      <p>
         Viewport CSS : {viewport.width} × {viewport.height} px · densité : {viewport.density} · débordement horizontal :{' '}
         {viewport.horizontalOverflow} px
       </p>

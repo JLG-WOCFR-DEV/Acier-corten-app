@@ -37,6 +37,8 @@ import '../motifGallery.css';
 
 import CreationPreparations, { type CreationPreparation, type UnreadableCreation } from '../CreationPreparations';
 // « Mes projets » opens on demand: kept out of the first screen.
+/** « 1 panneau », « 3 panneaux ». */
+const panelCount = (count: number) => (count > 1 ? `${count} panneaux` : '1 panneau');
 const LocalProjects = lazy(() => import('../LocalProjects'));
 export type { Draft } from '../LocalProjects';
 export type LibrarySession = {
@@ -262,22 +264,21 @@ export default function LibraryView({
             search.current?.scrollIntoView({ block: 'nearest' });
             search.current?.focus();
           }}
-          aria-label="Choisir un motif existant"
         >
           <ActionIcon name="library" />
           <span>
             Motif existant<small>Parcourir la collection</small>
           </span>
         </button>
-        <button data-action="import" disabled={!native || busy} onClick={onImport} aria-label={libraryImport.label}>
+        <button data-action="import" disabled={!native || busy} onClick={onImport}>
           <ActionIcon name="import" />
           <span>
-            Importer un fichier
+            {libraryImport.label}
             <small>{native ? 'Choisir ou déposer un SVG, un DXF ou une image' : 'Dans l’application installée'}</small>
           </span>
         </button>
         {onPrompt && (
-          <button disabled={busy} onClick={onPrompt} aria-label="Décrire une idée">
+          <button disabled={busy} onClick={onPrompt}>
             <ActionIcon name="prompt" />
             <span>
               Décrire une idée<small>Copier-coller avec ChatGPT</small>
@@ -512,12 +513,12 @@ export default function LibraryView({
               <article className={'motif-card' + (shown?.id === row.id ? ' is-selected' : '')}>
                 <button
                   className="motif-image-button"
-                  aria-label={'Voir ' + row.title}
+                  aria-label={`Voir ${row.title}, ${panelCount(row.panels)}`}
                   aria-pressed={shown?.id === row.id}
                   onClick={() => selectMotif(row)}
                 >
                   {picture(row)}
-                  <span>{row.panels > 1 ? row.panels + ' panneaux' : '1 panneau'}</span>
+                  <span>{panelCount(row.panels)}</span>
                 </button>
                 <div className="motif-caption">
                   <h2>{row.title}</h2>

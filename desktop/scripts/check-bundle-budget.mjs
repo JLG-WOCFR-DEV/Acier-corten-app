@@ -61,12 +61,12 @@ import { fileURLToPath } from 'node:url';
 // way to two direct calls, the brief's prompt writer and the self-weight calculation load with their dialogs, three
 // loses the indentation of its shaders and an animation system nothing uses. Budgets 550 → 493 and 615 → 600.
 const budgets = [
-  ['main', 499],
+  ['main', 500],
   ['three', 600],
   ['metalRendering', 23],
   ['vendor', 500],
   ['WorkshopBending', 70],
-  ['Plate3D', 74],
+  ['Plate3D', 76],
 ];
 const defaultBudget = 120;
 // 16 November: the catalogue self-weight viewer, checked parameter recombination and
@@ -141,7 +141,10 @@ const defaultBudget = 120;
 // geometry shared with the sightline measurement is its own chunk (6.6 KiB). Total 2 215.1 KiB; budget 2 194 → 2 218.
 // Same day: photographed places and dressed people replace the drawn lawn and mannequin of that view: projection of the
 // panorama, its light and ground shade, reading of the figures. Plate3D 71.3 KiB (66 → 74), total 2 225.4 KiB (→ 2 230).
-const totalBudget = 2230;
+// 24 December, accessibility (D7): the 3D view's keys, its description and the probe by coordinates join Plate3D (71.3 →
+// 74.3 KiB, budget 74 → 76). main takes the announcements, the titles and the 3D view brought into sight at 200 %:
+// 499.5 KiB, budget 499 → 500. Total 2 231.5 KiB; budget 2 230 → 2 234.
+const totalBudget = 2234;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

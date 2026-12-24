@@ -29,6 +29,8 @@ import {
   studyStorageKey,
   type BendingStudy,
 } from './bendingStudy';
+import { listenOrbitKeys } from './view3d/orbitKeys';
+import { reducedMotion } from './theme/motion';
 import './workshopBending.css';
 import { savedBending, type BendingProject } from './bendingDossier';
 import { useBendingDossier } from './hooks/useBendingDossier';
@@ -46,7 +48,8 @@ function BendingViewport({
   materialGrade?: string | null;
 }) {
   const host = useRef<HTMLDivElement>(null),
-    state = useRef<any>(null);
+    state = useRef<any>(null),
+    reframe = useRef<(scene: any) => void>(() => {});
   const latest = useRef({ data, spec, progress });
   latest.current = { data, spec, progress };
   const [error, setError] = useState('');
@@ -73,17 +76,17 @@ function BendingViewport({
       renderer.setClearColor('#e4e4e2');
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.NeutralToneMapping;
-      renderer.domElement.setAttribute(
-        'aria-label',
-        'Pliage géométrique en 3D : glisser pour tourner, molette pour zoomer',
-      );
-      renderer.domElement.tabIndex = 0;
       renderer.domElement.addEventListener('webglcontextlost', lost);
       el.append(renderer.domElement);
       const scene = new THREE.Scene(),
         camera = new THREE.PerspectiveCamera(36, 1, 0.01, 100000);
       controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = false;
+      listenOrbitKeys(renderer.domElement, { camera, controls }, 'Pliage géométrique en 3D', {
+        reset: () => {
+          if (state.current?.prepared && !state.current.lost) reframe.current(state.current);
+        },
+      });
       let appearance;
       try {
         appearance = parseAppearance(preferencesStorage.getItem(appearanceKey));
@@ -195,6 +198,7 @@ function BendingViewport({
     s.controls.target.copy(center);
     s.controls.update();
   }
+  reframe.current = frame;
   return (
     <div className="bend-viewport" ref={host}>
       {error ? (
@@ -530,6 +534,9 @@ export default function WorkshopBending({
                 type="button"
                 disabled={!setup.valid}
                 onClick={() => {
+                  // Less motion asked for: the sequence goes to its end, and the slider shows each step.
+                  if (reducedMotion())
+                    return setStage(stage >= duration ? 0 : Math.min(duration, Math.floor(stage) + 1));
                   if (!playing && stage >= duration) setStage(0);
                   setPlaying((p) => !p);
                 }}

@@ -1,7 +1,16 @@
 /** Radius of a numbered marker, in millimetres. Markers grow more slowly than the drawing: zooming in makes room for
  * more numbers. */
-export const markerRadius = (width: number, height: number, zoom: number) =>
-  Math.max(width, height) / 45 / Math.sqrt(Math.max(1, zoom));
+export const markerRadius = (width: number, height: number, zoom: number, least = 0) =>
+  Math.max(
+    Math.max(width, height) / 45 / Math.sqrt(Math.max(1, zoom)),
+    // On a drawing smaller than a few numbers, they would hide it.
+    Math.min(least, Math.max(width, height) / 12),
+  );
+
+/** Smallest radius at which a number is read, in the unit of the text: eight pixels at 100 %. */
+const READABLE_REM = 0.62;
+/** The same in millimetres of a drawing whose millimetre takes `pixels` on screen. */
+export const readableRadius = (pixels: number, rem: number) => (pixels > 0 ? (READABLE_REM * rem) / pixels : 0);
 
 type Place = readonly [number, number] | null;
 // Up to this many findings, a number only gives way to one it would overlap; beyond, numbers keep the drawing visible.

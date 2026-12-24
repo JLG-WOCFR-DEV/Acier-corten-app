@@ -849,7 +849,6 @@ export function GeometryInspection({
                   data-verdict-status={row.status}
                   aria-pressed={row === active}
                   aria-controls={row === active ? detailId : undefined}
-                  aria-label={row.label + ' · ' + row.statusLabel}
                   title={row.statusLabel}
                   onClick={() => setFilter({ criterion: row === active ? null : row.criterion, finding })}
                 >
@@ -857,7 +856,8 @@ export function GeometryInspection({
                     {row.icon}
                   </span>
                   {row.label}
-                  {row.findings.length > 0 && <small>{row.findings.length}</small>}
+                  {row.findings.length > 0 && <small> {row.findings.length}</small>}
+                  <span className="sr-only"> · {row.statusLabel}</span>
                 </button>
               ))}
             </div>

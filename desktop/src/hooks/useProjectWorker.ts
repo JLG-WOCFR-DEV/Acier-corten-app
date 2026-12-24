@@ -22,6 +22,18 @@ const CALCULATION_INVALIDATING_OPS = new Set([
   'apply_recipe',
 ]);
 
+/** What a successful action says when nothing else does: its screen changes, which is silent for who does not see it. */
+const ENDINGS: Record<string, string> = {
+  configure: 'Réglages enregistrés.',
+  analyze: 'Analyse terminée.',
+  open_project: 'Projet ouvert.',
+  propose_correction: 'Correction à examiner avant de l’appliquer.',
+  apply_correction: 'Correction appliquée.',
+  undo: 'Correction annulée.',
+  redo: 'Correction rétablie.',
+  measure_privacy: 'Mesure d’intimité terminée.',
+};
+
 type Input = {
   native: boolean;
   project: ReturnType<typeof useProject>;
@@ -39,10 +51,13 @@ export function createProjectWorkerCallbacks(
   { project, adopt, setError, setMessages, setUnconfirmedProject, setProposal, setLivePreview, setRecoveryPath }: Input,
   {
     setCurrentOperation,
+    setProgressLine,
     setManagedCreationInterrupted,
     cancelStaleCalculation,
   }: {
     setCurrentOperation: Setter<string>;
+    /** The last line that only tells how far a running operation is. */
+    setProgressLine?: Setter<string>;
     setManagedCreationInterrupted: Setter<boolean>;
     cancelStaleCalculation?: () => void;
   },
@@ -102,6 +117,8 @@ export function createProjectWorkerCallbacks(
         if (line.level === 'error') setMessages((current) => [...current, line.text]);
       } else {
         recordDebug('info', `${operation} terminé`);
+        const ending = ENDINGS[operation];
+        if (ending) setMessages((current) => [...current, ending]);
         if (CALCULATION_INVALIDATING_OPS.has(operation)) cancelStaleCalculation?.();
       }
       return true;
@@ -133,7 +150,9 @@ export function createProjectWorkerCallbacks(
     progress: (data) => {
       // The best screened geometry of a running search: a live preview, never a proposal.
       if (data.search_preview !== undefined) setLivePreview(data.search_preview);
-      setMessages((messages) => [...messages.slice(-30), String(data.message ?? data.stage)]);
+      const line = String(data.message ?? data.stage);
+      setProgressLine?.(line);
+      setMessages((messages) => [...messages.slice(-30), line]);
     },
   };
 }
@@ -142,11 +161,13 @@ export function createProjectWorkerCallbacks(
 export function useProjectWorker(input: Input) {
   const [progress, setProgress] = useState<CalculationProgress | null>(null);
   const [currentOperation, setCurrentOperation] = useState('');
+  const [progressLine, setProgressLine] = useState('');
   const [managedCreationInterrupted, setManagedCreationInterrupted] = useState(false);
   const calculatingRef = useRef(false);
   const cancelCalcRef = useRef<() => Promise<unknown>>(async () => undefined);
   const callbacks = createProjectWorkerCallbacks(input, {
     setCurrentOperation,
+    setProgressLine,
     setManagedCreationInterrupted,
     cancelStaleCalculation: () => {
       if (!calculatingRef.current) return;
@@ -213,6 +234,7 @@ export function useProjectWorker(input: Input) {
     calculationProgress: calculation.busy ? progress : null,
     cancelCalculation: calculation.cancel,
     currentOperation,
+    progressLine,
     managedCreationInterrupted,
   };
 }

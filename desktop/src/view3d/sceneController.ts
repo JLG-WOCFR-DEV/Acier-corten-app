@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { observeCanvasSize } from './observeCanvasSize';
+import { arrowTurn, turnCamera } from './orbitKeys';
 import { errorMessage } from '../actionableError';
 import { preferencesStorage } from '../services/preferencesStore';
 import { isNativeDesktop as isTauri, reportViewerDiagnostic } from '../services/desktopService';
@@ -13,6 +14,7 @@ import {
   clipSpecification,
   createProbeGesture,
   deformedBounds,
+  describeDirection,
   firstVisibleHit,
   formatProbe,
   formatSurface,
@@ -187,10 +189,9 @@ export function createSceneController(
   const chromeNow = () => sceneChrome(resolvedSceneTheme(document.documentElement.className));
   renderer.setClearColor(chromeNow().clear);
   el.appendChild(renderer.domElement);
-  renderer.domElement.setAttribute(
-    'aria-label',
-    'Tôle en 3D : glisser pour tourner, molette pour zoomer, clic pour sonder',
-  );
+  // Its description and its keys are written by the page, with what the view shows.
+  renderer.domElement.setAttribute('role', 'application');
+  renderer.domElement.setAttribute('aria-label', 'Tôle en 3D');
   renderer.domElement.tabIndex = 0;
   const scene = new THREE.Scene(),
     viewCamera = new THREE.PerspectiveCamera(VIEW_FOV, 1, 0.01, 100000),
@@ -363,6 +364,7 @@ export function createSceneController(
     controls.maxPolarAngle = Math.PI;
     controls.target.set(...pose.target);
     state.lastPreset = pose.view;
+    state.aimedFrom = cam.position.clone().sub(controls.target).normalize();
     setAimed(pose.view);
     state.userAimed = false;
     if (cam === ortho) fitOrtho();
@@ -390,6 +392,7 @@ export function createSceneController(
       publish();
     },
   };
+  const direction = () => state.active.position.clone().sub(controls.target).normalize() as THREE.Vector3;
   state.preset = preset;
   state.paintGrid = (span: number, floorZ: number) => {
     if (state.grid) {
@@ -441,6 +444,11 @@ export function createSceneController(
   }
   controls.addEventListener('change', () => {
     keepAboveGround();
+    // Turned away from the view its button names.
+    if (!applying && state.aimedFrom && direction().angleTo(state.aimedFrom) > 1e-3) {
+      state.aimedFrom = undefined;
+      setAimed(null);
+    }
     state.render();
     publish();
   });
@@ -456,11 +464,12 @@ export function createSceneController(
   });
   const ray = new THREE.Raycaster(),
     mouse = new THREE.Vector2();
-  const gesture = createProbeGesture((x, y) => {
+  const read = (x: number, y: number) => {
     const finding = pickFinding(x, y);
     if (finding) input().onSelectFinding?.(finding);
     else setProbe(sample(x, y));
-  });
+  };
+  const gesture = createProbeGesture(read);
   state.cancelProbeGesture = gesture.cancel;
   let hoverFrame = 0;
   function point(event: PointerEvent) {
@@ -543,6 +552,29 @@ export function createSceneController(
     gesture.cancel();
     setHover('');
   }
+  /** What the pointer does on the view, from the keyboard: the reading is taken under the cross at the centre. */
+  function key(event: KeyboardEvent) {
+    if (event.ctrlKey || event.metaKey || event.altKey || state.unavailable) return;
+    const arrow = arrowTurn(event),
+      fixed = !!input().situation?.photo;
+    if (event.key === 'Enter' || event.key === ' ') {
+      const rect = renderer.domElement.getBoundingClientRect();
+      read(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    } else if (fixed) return;
+    else if (arrow) {
+      state.userAimed = true;
+      turnCamera({ camera: state.active, controls }, arrow);
+      const { x, y, z } = direction();
+      setHover(describeDirection([x, y, z]));
+    } else if (event.key === '+' || event.key === '=') actions.zoom(0.8);
+    else if (event.key === '-') actions.zoom(1.25);
+    else if (event.key === '0') {
+      if (input().situation) stand();
+      else preset(state.lastPreset);
+      setHover('');
+    } else return;
+    event.preventDefault();
+  }
   let closing = false;
   const leave = () => {
       cancelAnimationFrame(hoverFrame);
@@ -564,6 +596,8 @@ export function createSceneController(
   renderer.domElement.addEventListener('pointerup', keep);
   renderer.domElement.addEventListener('webglcontextlost', lost);
   renderer.domElement.addEventListener('pointercancel', cancel);
+  renderer.domElement.addEventListener('keydown', key);
+  renderer.domElement.addEventListener('blur', leave);
   function dispose() {
     closing = true;
     cancelAnimationFrame(hoverFrame);
@@ -578,6 +612,8 @@ export function createSceneController(
     renderer.domElement.removeEventListener('pointerup', keep);
     renderer.domElement.removeEventListener('webglcontextlost', lost);
     renderer.domElement.removeEventListener('pointercancel', cancel);
+    renderer.domElement.removeEventListener('keydown', key);
+    renderer.domElement.removeEventListener('blur', leave);
     for (const object of state.bucket)
       object.traverse((mesh: any) => {
         mesh.geometry?.dispose();

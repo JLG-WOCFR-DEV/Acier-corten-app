@@ -197,7 +197,7 @@ export default function DrawingComparison({
       <div
         className={`compared-stage is-${mode}`}
         tabIndex={0}
-        role="group"
+        role="application"
         aria-label="Dessins comparés : flèches pour déplacer, plus et moins pour agrandir ou réduire, zéro pour tout voir"
         onKeyDown={key}
       >

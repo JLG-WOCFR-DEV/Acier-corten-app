@@ -35,6 +35,7 @@ import './style.css';
 import './view3d.css';
 import './workbench.css';
 import './workspace.css';
+import './theme/preferences.css';
 import type { ViewData } from './plateGeometry';
 
 import { journeyState, type JourneyStep } from './journeyContract';
@@ -176,6 +177,7 @@ export default function App({
     background,
     cancel,
     currentOperation,
+    progressLine,
     managedCreationInterrupted,
   } = useProjectWorker({
     native,
@@ -555,6 +557,7 @@ export default function App({
       <AppHeader
         projectName={data?.project.name}
         hasProject={!!data}
+        heading={!motifsOpen && !!workbench}
         unsaved={unsaved}
         primary={primary}
         onCommand={runCommand}
@@ -727,6 +730,7 @@ export default function App({
         cancelCalculation={calculating ? cancelCalculation : undefined}
         cancel={cancel}
         messages={messages}
+        step={progressLine}
         setMessages={setMessages}
         setError={setError}
         onDebug={() => setDebugOpen(true)}

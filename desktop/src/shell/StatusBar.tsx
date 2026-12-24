@@ -11,6 +11,8 @@ type StatusBarProps = {
   cancelCalculation?: () => Promise<unknown>;
   cancel: () => Promise<unknown>;
   messages: string[];
+  /** The last message that only told the progress of an operation: it is not announced as its end. */
+  step?: string;
   setMessages: Setter<string[]>;
   setError: Setter<string>;
   onDebug: () => void;
@@ -24,16 +26,24 @@ export function StatusBar({
   cancel,
   cancelCalculation,
   messages,
+  step,
   setMessages,
   setError,
   onDebug,
 }: StatusBarProps) {
+  const last = messages.at(-1);
   return (
     <footer className="statusbar">
       <div role="status" aria-live="polite" data-journey-status={status.tone}>
-        <span className={busy ? 'pulse' : ''}>●</span>
+        <span className={busy ? 'pulse' : ''} aria-hidden="true">
+          ●
+        </span>
         {status.text}
       </div>
+      {/* The messages wait in a closed list: how an action ended is also said, and shown when it opens. */}
+      <p className="sr-only" role="status" data-announcement>
+        {last === step ? '' : last}
+      </p>
       {progress && <CalculationTimer progress={progress} />}
       {cancelCalculation && (
         <Button

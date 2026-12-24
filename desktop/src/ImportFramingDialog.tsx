@@ -408,7 +408,7 @@ export default function ImportFramingDialog({
                 visibility={ready.image === input.image ? undefined : 'hidden'}
                 viewBox={`${-layout.width * 0.05} ${-layout.height * 0.05} ${layout.width * 1.1} ${layout.height * 1.1}`}
                 tabIndex={0}
-                role="img"
+                role="application"
                 aria-label="Motif sur la plaque. Glissez pour le déplacer, tirez un coin pour changer sa taille ; flèches pour déplacer, + et − pour la taille."
                 onPointerDown={(event) => startGesture(event, false)}
                 onPointerMove={(event) => {

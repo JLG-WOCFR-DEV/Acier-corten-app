@@ -85,6 +85,12 @@ type WorkbenchPreviewProps = {
   platesConfig: PlatesConfig | null;
   platesMotif: PlatesMotif;
 };
+/** Under its plan when the window is narrow or the text large, the 3D view the user asked for would open off screen. */
+function detailedViewTop(area: HTMLElement) {
+  const [plan, detail] = [...area.querySelectorAll('.is-detailed > div')].map((node) => node.getBoundingClientRect());
+  return detail && detail.top >= plan.bottom ? area.scrollTop + detail.top - area.getBoundingClientRect().top : 0;
+}
+
 export function WorkbenchPreview({
   memory,
   mode,
@@ -128,7 +134,13 @@ export function WorkbenchPreview({
 }: WorkbenchPreviewProps) {
   const [overview, setOverview] = useState(readOverview);
   const area = useRef<HTMLElement>(null);
-  useKeptScroll(area, JSON.stringify(['drawing', data.path, mode, view, panel]), memory?.scrolls);
+  useKeptScroll(
+    area,
+    JSON.stringify(['drawing', data.path, mode, view, panel]),
+    memory?.scrolls,
+    true,
+    detailedViewTop,
+  );
   const flatness = flatnessRows(selected?.metrics);
   const occlusion = occlusionText(selected?.metrics);
   const occlusionBands = heightBandRows(selected?.metrics);

@@ -144,7 +144,7 @@
 .raster-slider-field input[type='range']::-webkit-slider-runnable-track {
   height: 0.2rem;
   border-radius: 1rem;
-  background: var(--border);
+  background: var(--input);
 }
 .raster-slider-field input[type='range']::-webkit-slider-thumb {
   appearance: none;
@@ -158,7 +158,7 @@
 .raster-slider-field input[type='range']::-moz-range-track {
   height: 0.2rem;
   border-radius: 1rem;
-  background: var(--border);
+  background: var(--input);
 }
 .raster-slider-field input[type='range']::-moz-range-thumb {
   height: 1.2rem;

@@ -11,6 +11,7 @@ import { conflictText, refusalText, rulesRefusal, type Conflict } from './compar
 import ComparedValues from './ComparedValues';
 import DrawingComparison from './DrawingComparison';
 import type { ComparedRow } from './signedDelta';
+import { LiveNotice } from './LiveNotice';
 const Plate3D = lazy(() => import('./Plate3D'));
 type Data = Record<string, any>;
 const labels: Record<string, string> = {
@@ -380,7 +381,7 @@ export default function ProjectResultsComparison({
             Exporter cette comparaison
           </button>
           {!isTauri() && <p>Export disponible dans l’application installée.</p>}
-          {exportNotice && <p role="status">{exportNotice}</p>}
+          <LiveNotice>{exportNotice}</LiveNotice>
           {!comparison.compatible && (
             <div role="status" data-refusal="rules">
               <strong>

@@ -28,6 +28,7 @@ function fixture(overrides = {}) {
       state[key] = typeof value === 'function' ? value(state[key]) : value;
     };
   const callbacks = createProjectWorkerCallbacks(input, {
+    setProgressLine: (value) => (state.progressLine = value),
     setCurrentOperation: (value) => (state.operation = value),
     setManagedCreationInterrupted: (value) => (state.interrupted = value),
   });
@@ -52,6 +53,21 @@ test('a request chained after a mutation carries the journal context adopted bef
   f.input.project.latest = () => adopted;
   assert.equal(rendered.journal_context_sha256, 'a'.repeat(64));
   assert.equal(f.callbacks.prepare({ operation: 'analyze', path: '/A' }).expected_context, 'b'.repeat(64));
+});
+test('an accepted action says how it ended, a refused or unlisted one does not', () => {
+  const f = fixture();
+  const end = (operation, response = { project: {} }) => {
+    f.callbacks.start({ operation });
+    f.callbacks.result(response, { operation }, 'captured');
+    return f.state.messages;
+  };
+  assert.deepEqual(end('configure'), ['Réglages enregistrés.']);
+  assert.deepEqual(end('analyze'), ['Analyse terminée.']);
+  assert.deepEqual(end('list_drafts', {}), []);
+  const refused = fixture({ adopt: () => false });
+  refused.callbacks.start({ operation: 'configure' });
+  refused.callbacks.result({ project: {} }, { operation: 'configure' }, 'captured');
+  assert.deepEqual(refused.state.messages, []);
 });
 test('refused snapshot adoption preserves the editable copy and reports why it was retained', () => {
   const f = fixture({ adopt: () => false });
@@ -87,6 +103,8 @@ test('cancelled calculations keep an explicit interruption message and progress 
   for (let index = 0; index < 40; index++) f.callbacks.progress({ message: 'step ' + index });
   assert.equal(f.state.messages.length, 31);
   assert.equal(f.state.messages.at(-1), 'step 39');
+  // A step is told apart from an end, which alone is announced.
+  assert.equal(f.state.progressLine, 'step 39');
 });
 test('creation errors retain recovery paths while journal conflicts do not claim an interrupted creation', () => {
   const f = fixture();

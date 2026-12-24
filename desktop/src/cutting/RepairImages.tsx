@@ -4,6 +4,7 @@ import { cuttingFindingTitle } from '../cuttingFindings';
 import type { CuttingFinding, CuttingSpec } from '../cuttingPrompt';
 import { copyText, downloadImage } from '../services/browserFiles';
 import { buildImageRepairPrompt, repairAreas, repairPng } from './maskImages';
+import { LiveNotice } from '../LiveNotice';
 
 type Panel = Pick<CuttingSpec, 'width_mm' | 'height_mm' | 'bridge_mm' | 'hole_mm'> &
   Partial<Pick<CuttingSpec, 'border_mm' | 'protected_zones'>>;
@@ -83,7 +84,7 @@ export default function RepairImages({
           modifier. Importez puis contrôlez le PNG obtenu.
         </p>
       </fieldset>
-      {status && <p role="status">{status}</p>}
+      <LiveNotice>{status}</LiveNotice>
     </details>
   );
 }

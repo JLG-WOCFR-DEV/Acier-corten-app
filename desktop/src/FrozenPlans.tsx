@@ -5,6 +5,7 @@ import type { Schema } from 'effect';
 import type { Data } from './workbench/types';
 import type { FrozenPiecesReference } from './services/contracts/frozenPieces';
 import './frozenPlans.css';
+import { LiveNotice } from './LiveNotice';
 
 type Reference = typeof FrozenPiecesReference.Type;
 export default function FrozenPlans({
@@ -152,7 +153,7 @@ export default function FrozenPlans({
         </details>
       )}
       {issue && <p role="alert">{issue}</p>}
-      {notice && <p role="status">{notice}</p>}
+      <LiveNotice>{notice}</LiveNotice>
     </section>
   );
 }

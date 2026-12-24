@@ -349,11 +349,6 @@
     font-size: 0.8462rem;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .motif-library button {
-    transition: none;
-  }
-}
 .library-toolbar {
   flex-wrap: wrap;
   gap: 8px 12px;

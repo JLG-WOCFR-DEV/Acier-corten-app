@@ -6,6 +6,7 @@ import { saveDialog, type SaveOptions } from './services/desktopService';
 import SupplierResponse from './SupplierResponse';
 import type { Data } from './workbench/types';
 import './workshopDelivery.css';
+import { LiveNotice } from './LiveNotice';
 
 export default function WorkshopDelivery({
   data,
@@ -335,7 +336,7 @@ export default function WorkshopDelivery({
         </details>
       )}
       {issue && <p role="alert">{issue}</p>}
-      {notice && <p role="status">{notice}</p>}
+      <LiveNotice>{notice}</LiveNotice>
     </section>
   );
 }

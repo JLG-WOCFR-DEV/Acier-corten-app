@@ -243,6 +243,21 @@ export function formatProbe(reading: ProbeReading) {
   return `Élément ${reading.element} du maillage affiché · ${side} · ${reading.interpolation} · Ux ${fmt(x)} mm · Uy ${fmt(y)} mm · Uz ${fmt(z)} mm · norme ${fmt(reading.displacement_norm_mm)} mm · σVM ${fmt(reading.von_mises_MPa)} MPa · ${reading.method} · position ${fmt(px)} ; ${fmt(py)} ; ${fmt(pz)} mm`;
 }
 
+/** Where the camera looks from, in words: what the arrow keys changed. */
+export function describeDirection([x, y, z]: Point3) {
+  const degrees = (angle: number) => Math.round((angle * 180) / Math.PI);
+  const around = degrees(Math.atan2(x, z)),
+    above = degrees(Math.atan2(y, Math.hypot(x, z)));
+  const side = Math.abs(around) > 90 ? 180 - Math.abs(around) : Math.abs(around);
+  return [
+    Math.abs(around) > 90 ? 'Face arrière' : 'Face avant',
+    side && `vue ${side}° à ${around > 0 ? 'droite' : 'gauche'} du panneau`,
+    above && `${Math.abs(above)}° ${above > 0 ? 'au-dessus' : 'au-dessous'}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 export function formatSurface(kind: 'wall' | 'geometry') {
   return kind === 'wall'
     ? 'Chant : aucune contrainte calculée. Les valeurs sont limitées aux faces +Z et −Z.'

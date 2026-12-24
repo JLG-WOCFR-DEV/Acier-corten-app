@@ -110,8 +110,8 @@
   gap: 8px;
 }
 .app .brand-mark {
-  height: 28px;
-  width: 28px;
+  height: 2.1538rem;
+  width: 2.1538rem;
   font-size: 1rem;
 }
 .app .brand small {
@@ -439,14 +439,6 @@
     min-width: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .app button {
-    transition: none;
-  }
-  .app .pulse {
-    animation: none;
-  }
-}
 .is-workshop .mode-results .view3d-stats {
   display: none;
 }
@@ -640,7 +632,7 @@
 .app .variant-layout :is(.field input, .field select, select) {
   background: var(--surface-raised);
   color: var(--text);
-  border-color: var(--border);
+  border-color: var(--input);
 }
 .app .variant-layout .field small {
   color: var(--text-secondary);
@@ -921,7 +913,6 @@
   position: relative;
   background: var(--surface-raised);
 }
-.app .dossier-view h1,
 .app .dossier-view h2 {
   margin: 0 0 12px;
 }
@@ -1215,6 +1206,10 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+}
+/* Its height is there before the scene: the window can be brought to it at once. */
+.is-detailed > .drawing-column {
+  min-height: var(--paired-view-height);
 }
 .drawing-column > .eyebrow {
   margin: 0;

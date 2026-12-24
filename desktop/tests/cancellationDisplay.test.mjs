@@ -71,7 +71,7 @@ test('cancellation keeps the previous view and a relaunch opens a new execution'
   assert.notEqual(opened.runChoice, cancelled.id);
   assert.equal(afterCancel[0].execution_status, 'cancelled');
   assert.equal(afterCancel[1].results.max_displacement_mm, 0.5);
-  assert.equal(calculationJournal(relaunched).text, 'calculate terminé');
+  assert.equal(calculationJournal(relaunched).text, 'Calcul terminé. Résultats à examiner.');
   assert.equal(sceneReadOperation({mode: 'results', view: '3d', hasData: true, sceneKey: 'p:1:cancelled', busy: false, alreadyAttempted: false, hasSceneRun: true, stressMap: false}), null);
 });
 

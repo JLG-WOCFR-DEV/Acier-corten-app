@@ -86,7 +86,7 @@ export function outcomeView(
 
 /** Journal line for a calculate snapshot. A cancelled attempt is not a completed calculation. */
 export function calculationJournal(run: CalculationRef | null | undefined): { level: 'info' | 'error'; text: string } {
-  if (!run || hasValidView(run)) return { level: 'info', text: 'calculate terminé' };
+  if (!run || hasValidView(run)) return { level: 'info', text: 'Calcul terminé. Résultats à examiner.' };
   if (statusOf(run) === 'cancelled') {
     return { level: 'error', text: `Calcul interrompu : ${historyReason(run)}. La vue précédente est conservée.` };
   }

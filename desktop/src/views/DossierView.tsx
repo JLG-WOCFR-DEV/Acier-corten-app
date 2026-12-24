@@ -81,7 +81,7 @@ export default function DossierView({
   return (
     <section className="dossier-view" aria-labelledby="dossier-title" data-dossier="review-export">
       <header>
-        <h1 id="dossier-title">Dossier atelier</h1>
+        <h2 id="dossier-title">Dossier atelier</h2>
         <p>Fichiers pour revue et devis.</p>
       </header>
       {data.decision_sheet && (

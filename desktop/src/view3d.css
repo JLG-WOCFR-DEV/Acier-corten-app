@@ -90,7 +90,44 @@
   display: block;
   width: 100%;
   height: 100%;
-  outline-offset: -3px;
+}
+/* The focus of a view: a light and a dark line, seen on any picture. */
+:is(.view3d-canvas, .bend-viewport, .plates-preview-canvas, .stability-surface) > canvas:focus-visible {
+  outline: none;
+}
+:is(.view3d-canvas, .bend-viewport, .plates-preview-canvas, .stability-surface):has(> canvas:focus-visible)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid #fff;
+  outline: 2px solid #171717;
+  outline-offset: -4px;
+  pointer-events: none;
+}
+/* Where Enter reads the plate. */
+.view3d-canvas:has(> canvas:focus-visible)::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: calc(50% - 1rem) auto auto calc(50% - 1rem);
+  width: 2rem;
+  height: 2rem;
+  background:
+    linear-gradient(#171717 0 0) center / 2px 100% no-repeat,
+    linear-gradient(#171717 0 0) center / 100% 2px no-repeat,
+    linear-gradient(#fff 0 0) center / 6px 100% no-repeat,
+    linear-gradient(#fff 0 0) center / 100% 6px no-repeat;
+  pointer-events: none;
+}
+.keys-hint,
+.view3d-stage:has(canvas:focus-visible) .pointer-hint {
+  display: none;
+}
+.view3d-stage:has(canvas:focus-visible) .keys-hint {
+  display: inline;
+}
+.probe-fields input {
+  width: 6rem;
 }
 .view3d-caption,
 .view3d-probe {
@@ -110,6 +147,8 @@
   top: 12px;
 }
 .view3d-probe {
+  /* In a narrow view the canvas comes last, and would be painted over it. */
+  z-index: 1;
   bottom: 12px;
   left: 12px;
 }
@@ -206,7 +245,7 @@
   padding: 9px;
   width: 100%;
   margin: 0 0 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--input);
   border-radius: 4px;
   background: var(--surface-raised);
   color: var(--text);

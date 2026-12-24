@@ -24,6 +24,7 @@ import {
 import WorkshopMeasurementInput, { v4MeasurementKeys, v6MeasurementKeys } from './WorkshopMeasurementInput';
 import './workshopProfile.css';
 import { ActionIcon, IconButton } from './ActionIcon';
+import { LiveNotice } from './LiveNotice';
 type Data = Record<string, any>;
 export default function WorkshopProfile({
   path,
@@ -194,7 +195,7 @@ export default function WorkshopProfile({
           }
         />
       )}
-      {notice && <p role="status">{notice}</p>}
+      <LiveNotice>{notice}</LiveNotice>
       {!saved && (
         <button type="button" disabled={busy} onClick={() => void load()}>
           Recharger le profil

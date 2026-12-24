@@ -4,6 +4,7 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -55,6 +56,8 @@ const SituationPanel = lazy(() =>
 );
 import { OrientationControls } from './view3d/OrientationControls';
 import { View3DStats, fmt } from './view3d/View3DStats';
+import { ProbeFields } from './view3d/ProbeFields';
+import { sceneDescription } from './view3d/sceneDescription';
 const WorkshopBending = lazy(() => import('./WorkshopBending'));
 import type { BendingProject } from './bendingDossier';
 
@@ -107,6 +110,15 @@ type Props = {
   selectedFinding?: Finding | null;
   onSelectFinding?: (finding: Finding) => void;
 };
+/** Under the view, for the pointer; the keys take its place while the view has the keyboard. */
+const POINTER_HINT = (
+  <>
+    <span className="pointer-hint">Glisser : tourner · molette : zoomer · clic : sonde persistante</span>
+    <span className="keys-hint" aria-hidden="true">
+      Flèches : tourner · + et − : zoomer · 0 : recadrer · Entrée : sonder au centre
+    </span>
+  </>
+);
 const storedView = () => {
   try {
     return parseViewPreference(preferencesStorage.getItem('oxypanel.view3d'));
@@ -169,6 +181,7 @@ export default function Plate3D({
   onSelectFinding,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  const described = useId();
   const section = useRef<HTMLElement>(null);
   const [wideAsked, setWide] = useState(false);
   const scene = useRef<ReturnType<typeof createSceneController>>(undefined);
@@ -278,6 +291,7 @@ export default function Plate3D({
       setStanding,
     });
     scene.current = controller;
+    host.current!.querySelector('canvas')?.setAttribute('aria-describedby', described);
     return () => {
       controller?.dispose();
       scene.current = undefined;
@@ -514,6 +528,9 @@ export default function Plate3D({
               </button>
             </div>
           )}
+          {data.kind === 'result' && !textured && data.positions_mm && (
+            <ProbeFields key={data.run_id ?? data.panel} data={data} disabled={!!failure} onProbe={setProbe} />
+          )}
           {data.kind === 'result' && !textured && (
             <div role="group" aria-label="Champ affiché">
               <label>
@@ -637,6 +654,16 @@ export default function Plate3D({
       )}
       <div className="view3d-stage">
         <div ref={host} className="view3d-canvas" />
+        <p id={described} className="sr-only">
+          {sceneDescription({
+            data,
+            view: aimed,
+            caption: metalVisible ? appearanceCaption(shownAppearance, inSite) : undefined,
+            field: shownField,
+            maximum: shownMax,
+            fixed: !!situation?.photo,
+          })}
+        </p>
         {failure && (
           <div role="alert" className="view3d-failure" data-webgl="f09">
             <p>{failure}</p>
@@ -687,10 +714,7 @@ export default function Plate3D({
             <div className="view3d-probe" aria-live="polite">
               {probe
                 ? 'Sonde mémorisée · ' + probe
-                : hover ||
-                  (situation?.photo
-                    ? 'Point de vue fixé par la photo'
-                    : 'Glisser : tourner · molette : zoomer · clic : sonde persistante')}
+                : hover || (situation?.photo ? 'Point de vue fixé par la photo' : POINTER_HINT)}
             </div>
           </>
         )}
