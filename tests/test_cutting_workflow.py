@@ -1,6 +1,7 @@
 from pathlib import Path
 import json
 import pytest
+from oxypanel import conformance
 
 from oxypanel import cutting_workflow as workflow, drafts, projects
 from oxypanel.desktop_worker import dispatch
@@ -302,3 +303,27 @@ def test_image_import_adds_only_nominal_frame_and_reserved_metal(tmp_path):
     codes = {f["code"] for f in report["panels"][0]["findings"]}
     assert codes.isdisjoint({"BORDER_INTERRUPTED", "PROTECTED_ZONE_CUT"})
     assert "DISCONNECTED_METAL" in codes  # An interior reserve still needs a connection, handled as a design finding.
+
+
+@pytest.mark.parametrize(
+    "named,thickness,name,strength",
+    [
+        ("S355J2WP", 3, "S355J2WP", 355),
+        # The standard stops at 12 mm for this grade: no yield strength is invented.
+        ("S355J2WP", 15, "S355J2WP", None),
+        ("Acier Corten — nuance à confirmer", 3, "S355J2W (nuance proposée par défaut, à confirmer avec Oxymax)", 355),
+    ],
+)
+def test_the_grade_of_the_brief_is_the_one_calculated_with(tmp_path, named, thickness, name, strength):
+    from PIL import Image, ImageDraw
+
+    source = tmp_path / "motif.png"
+    image = Image.new("RGB", (400, 400), "black")
+    ImageDraw.Draw(image).rectangle((100, 100, 300, 300), fill="white")
+    image.save(source)
+    spec = {**conformance.default_spec(), "material": named, "thickness_mm": thickness}
+    created = workflow.create_mask_project(
+        tmp_path / "projet", source, dict(spec=spec, description="x", prompt="x", target=60, tolerance=25)
+    )
+    material = created["project"]["mechanical"]["material"]
+    assert (material["name"], material["yield_strength_MPa"]) == (name, strength)

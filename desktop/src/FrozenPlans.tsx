@@ -69,7 +69,7 @@ export default function FrozenPlans({
         expected_approval_sha256: offer.approval_sha256,
       });
       if (!alive.current) return;
-      if (!result) throw Error('Les pièces n’ont pas été gelées. Actualisez le projet.');
+      if (!result) throw Error('Les pièces n’ont pas été préparées. Actualisez le projet.');
       setSelected(result.project.frozen_pieces.at(-1).id);
       setNotice('Version enregistrée.');
     } catch (error) {

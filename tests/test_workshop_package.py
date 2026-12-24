@@ -365,17 +365,56 @@ def test_first_page_and_quotation_state_what_the_drawing_does_not_meet(root, tmp
     with zipfile.ZipFile(result["file"]) as archive:
         index = archive.read("index.html").decode()
         sheet = json.loads(archive.read(quotation.JSON_NAME))
-    assert "découpes trop proches 2" in index
+    assert "découpes trop proches (2)" in index
     assert "Écart entre découpes : 0,62 mm au plus étroit, pour 8 mm demandés." in index
     assert "examinés, pas corrigés" in index and "Non renseigné : " in index
     assert sheet["panels"][0]["findings"]["narrowest"][0]["measured_mm"] == 0.625
 
 
-def test_archives_published_before_the_findings_were_stated_stay_valid(root, tmp_path, monkeypatch):
+@pytest.mark.parametrize("edition", [1, 2])
+def test_archives_published_in_a_former_wording_stay_valid(root, tmp_path, monkeypatch, edition):
     current = package.assemble
-    monkeypatch.setattr(package, "assemble", lambda raw, inner, files, findings=True: current(raw, inner, files, False))
+    monkeypatch.setattr(package, "assemble", lambda raw, inner, files, _=None: current(raw, inner, files, edition))
     _, _, result = exported(root, tmp_path)
     monkeypatch.undo()
     with zipfile.ZipFile(result["file"]) as archive:
-        assert "Constats sur le dessin" not in archive.read("index.html").decode()
+        index = archive.read("index.html").decode()
+        assert ("Constats sur le dessin" in index) == (edition == 2) and "au moment du gel" in index
     assert package.inspect(result["file"])["archive_verified"] is True
+
+
+@pytest.mark.parametrize(
+    "named,expected_text",
+    [
+        ("S355J2WP", "Nuances différentes : S355J2WP dans le devis, S355J2W dans le calcul de tenue."),
+        ("Corten", "Nuance exacte à préciser : aucune dans le devis, S355J2W dans le calcul de tenue."),
+        ("S355J2W / Corten B", None),
+    ],
+)
+def test_the_dossier_says_when_another_steel_was_assumed(root, tmp_path, named, expected_text):
+    prepare(root, named)
+    # The author reads it while reviewing the dossier, before the workshop does.
+    material = next(item for item in dossier_review.describe(root)["items"] if item["id"] == "material")
+    assert material["state"] == ("warning" if expected_text else "complete")
+    assert material["message"].startswith(expected_text or named)
+    dossier_review.accept(root, *expected(examine_all(root)))
+    offer = frozen.preparation(root)
+    snapshot = frozen.freeze(root, offer["revision"], offer["approval_sha256"])
+    ref = snapshot["project"]["frozen_pieces"][-1]
+    result = package.export(folder(root, snapshot), ref["manifest_sha256"], str(tmp_path / "workshop.zip"))
+    with zipfile.ZipFile(result["file"]) as archive:
+        index = archive.read("index.html").decode()
+        sheet = json.loads(archive.read(quotation.JSON_NAME))
+    if expected_text is None:
+        assert "grade_notice" not in sheet and "Nuances différentes" not in index
+        assert sheet["material_grade"]["value"] == "S355J2W ou Corten B"
+    else:
+        assert sheet["grade_notice"].startswith(expected_text) and expected_text in index
+
+
+def test_the_first_page_uses_plain_words_and_gives_the_format(root, tmp_path):
+    _, _, result = exported(root, tmp_path)
+    with zipfile.ZipFile(result["file"]) as archive:
+        index = archive.read("index.html").decode()
+    assert "mm, épaisseur " in index and "Nuance demandée : S355 déclarée</p>" in index
+    assert not [word for word in ("gel.", "kerf", "Provenance", "Décisions locales") if word in index]

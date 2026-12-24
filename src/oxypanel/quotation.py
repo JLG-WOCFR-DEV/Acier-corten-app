@@ -21,8 +21,9 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, KeepTogether
 
-from . import dossier_findings, verdict, workshop_profile
+from . import dossier_findings, dossier_grades, verdict, workshop_profile
 from .cutting_package import encoded
+from .dossier_findings import EDITION
 from .model import InputError
 
 UNSPECIFIED = "à préciser"
@@ -48,6 +49,11 @@ def _text(value):
     if re.search(r"(?:^|[\s\"'(=:])(?:/|~[/\\]|[A-Za-z]:[/\\]|\\\\)", scanned):
         return UNSPECIFIED
     return " ".join(value.split())
+
+
+def grade_text(value):
+    """« S355J2W / Corten B » names a grade, not a path to keep out of the documents."""
+    return _text(value.replace(" / ", " ou "))
 
 
 def _portable(value):
@@ -193,7 +199,7 @@ def _published(workshop):
     }
 
 
-def build(report, profile, pieces, attachments, *, requester=None, findings=True):
+def build(report, profile, pieces, attachments, *, requester=None, edition=EDITION, grade_notice=None):
     """Build JSON data without reading a live project, OS account or filesystem path.
 
     Requester is an optional explicitly declared identity, never inferred from a
@@ -230,15 +236,14 @@ def build(report, profile, pieces, attachments, *, requester=None, findings=True
                 "total_estimated_piercings": metrics["closed_cut_contours"] * quantity,
                 "estimates_status": "provisional",
                 "verdict": _qualified(panel["verdict"]),
-                **({"findings": dossier_findings.summary(panel)} if findings else {}),
+                **({"findings": dossier_findings.summary(panel)} if edition >= 2 else {}),
             }
         )
-    material_grade = _declaration(profile, "material")
+    named = profile["rules"]["material"]["value"]
+    material_grade = _declaration(profile, "material", grade_text(named) if edition >= 3 else named)
     if profile["schema_version"] >= 5:
-        selected = [o for p in report["panels"] for o in p["rules"].get("stock_options", [])
-                    if o["reference"] == p["rules"].get("stock_reference")]
-        if selected and len({(r["grade"], r["source"], r["date"]) for r in selected}) == 1:
-            row = selected[0]
+        row, selected = dossier_grades.selected_stock(report, profile)
+        if row is not None:
             material_grade = {"value":row["grade"], "source":_text(row["source"]), "date":row["date"],
                               "status":"confirmed" if all(r["availability"] == "confirmed" for r in selected) else "provisional"}
     stiffeners = next(
@@ -274,6 +279,7 @@ def build(report, profile, pieces, attachments, *, requester=None, findings=True
         "requester": _text(requester),
         "workshop": _text(profile["name"]),
         "material_grade": material_grade,
+        **({"grade_notice": _text(grade_notice)} if grade_notice else {}),
         "finish": _declaration(profile, "finish", finish),
         "sheet_formats": _declaration(profile, "sheet_formats", formats or UNSPECIFIED),
         "thickness_mm": report["settings"]["thickness_mm"],
@@ -308,7 +314,7 @@ def build(report, profile, pieces, attachments, *, requester=None, findings=True
     }
 
 
-def render(sheet, json_sha256):
+def render(sheet, json_sha256, edition=EDITION):
     """Deterministic, paginated PDF with full attachment hashes and O2 source labels."""
     fonts = Path(reportlab.__file__).parent / "fonts"
     for name, filename in (("QuotationSans", "Vera.ttf"), ("QuotationBold", "VeraBd.ttf")):
@@ -342,6 +348,10 @@ def render(sheet, json_sha256):
             return encoded(value).decode().strip()
         return str(value)
 
+    def amount(value):
+        """A mass or a length of cut: two decimals are more than an estimate holds."""
+        return display(value) if edition < 3 else f"{value:.2f}".replace(".", ",")
+
     story = [
         paragraph("Demande de devis Oxymax", "QuoteHeading"),
         paragraph("Pour revue et devis - autorisation de fabrication à obtenir."),
@@ -360,6 +370,8 @@ def render(sheet, json_sha256):
     story.append(paragraph(f"Demandeur : {sheet['requester']}"))
     story.append(paragraph(f"Atelier : {sheet['workshop']}"))
     declaration("Nuance", sheet["material_grade"])
+    if "grade_notice" in sheet:
+        story.append(paragraph(sheet["grade_notice"]))
     if "stock" in sheet:
         for panel in sheet["stock"]:
             options = panel["options"]
@@ -376,8 +388,9 @@ def render(sheet, json_sha256):
             f"Capacités publiées par Oxymax (site, relevé du {published['verified']}, non confirmées pour cette commande) : "
             f"tables laser {tables} mm ; acier de {display(low)} à {display(high)} mm ; nuances citées : "
             f"{', '.join(published['published_grades'])}. À confirmer : {' ; '.join(published['to_confirm'])}."))
+    units = "panneau" if edition >= 3 and sheet["quantity"] == 1 else "panneaux"
     story.append(
-        paragraph(f"Épaisseur : {display(sheet['thickness_mm'])} mm ; quantité totale : {sheet['quantity']} panneaux.")
+        paragraph(f"Épaisseur : {display(sheet['thickness_mm'])} mm ; quantité totale : {sheet['quantity']} {units}.")
     )
     if "horizontal_stiffeners" in sheet:
         stiff = sheet["horizontal_stiffeners"]
@@ -414,8 +427,8 @@ def render(sheet, json_sha256):
                 for value in (
                     f"P{p['panel']:02d} / {display(p['width_mm'])} x {display(p['height_mm'])}",
                     p["quantity"],
-                    f"{display(p['mass_kg'])} / {display(p['total_mass_kg'])}",
-                    f"{display(p['cut_length_mm'] / 1000)} / {display(p['total_cut_length_mm'] / 1000)}",
+                    f"{amount(p['mass_kg'])} / {amount(p['total_mass_kg'])}",
+                    f"{amount(p['cut_length_mm'] / 1000)} / {amount(p['total_cut_length_mm'] / 1000)}",
                     f"{p['closed_contours']} / {p['estimated_piercings']}",
                 )
             ]
@@ -434,7 +447,7 @@ def render(sheet, json_sha256):
     totals = sheet["totals"]
     story.append(
         paragraph(
-            f"Total provisoire : {display(totals['mass_kg'])} kg ; {display(totals['cut_length_mm'] / 1000)} m de coupe ; {totals['closed_contours']} contours ; {totals['estimated_piercings']} amorçages estimés."
+            f"Total provisoire : {amount(totals['mass_kg'])} kg ; {amount(totals['cut_length_mm'] / 1000)} m de coupe ; {totals['closed_contours']} contours ; {totals['estimated_piercings']} amorçages estimés."
         )
     )
     heading("Répartition par format de tôle")
@@ -470,7 +483,7 @@ def render(sheet, json_sha256):
     for panel in sheet["panels"]:
         heading(f"Panneau P{panel['panel']:02d} - verdict par critère")
         if "findings" in panel:
-            for line in dossier_findings.sentences(panel["findings"]):
+            for line in dossier_findings.sentences(panel["findings"], edition):
                 story.append(paragraph(line))
         criteria(panel["verdict"])
     heading("Convention DXF et dessins joints")
@@ -508,7 +521,9 @@ def render(sheet, json_sha256):
     return stream.getvalue()
 
 
-def documents(report, profile, pieces, attachments, *, requester=None, findings=True):
-    sheet = build(report, profile, pieces, attachments, requester=requester, findings=findings)
+def documents(report, profile, pieces, attachments, *, requester=None, edition=EDITION, grade_notice=None):
+    sheet = build(
+        report, profile, pieces, attachments, requester=requester, edition=edition, grade_notice=grade_notice
+    )
     data = encoded(sheet)
-    return {JSON_NAME: data, PDF_NAME: render(sheet, hashlib.sha256(data).hexdigest())}
+    return {JSON_NAME: data, PDF_NAME: render(sheet, hashlib.sha256(data).hexdigest(), edition)}

@@ -9,6 +9,12 @@ from collections import Counter
 from .finding_repair import title
 from .workshop_profile import upgrade
 
+# Wording of the documents a workshop receives. A published archive is checked by rebuilding it byte for
+# byte, so each change of wording is an edition and the former ones stay readable:
+# 1, before 24 December 2026: no findings; 2, 24 December: findings on the first page and in the request;
+# 3: plain words, format, thickness and grade on the first page, steel grades compared.
+EDITION = 3
+
 # Evidence that holds a width measured on the drawing, with the limit it is held against.
 MEASURES = (
     ("Écart entre découpes", ("CLOSE_CUTS",), "measured_gap_mm"),
@@ -54,15 +60,18 @@ def summary(panel):
     }
 
 
-def sentences(value):
+def sentences(value, edition=EDITION):
     if not value["total"]:
         return ["Aucun constat de découpe ou de tenue relevé par l'analyse."]
     count = value["total"]
-    kinds = ", ".join(f"{row['label']} {row['count']}" for row in value["kinds"])
-    lines = [
-        f"{'Au moins ' if value['at_least'] else ''}{count} constat{'s' if count > 1 else ''} "
-        f"non levé{'s' if count > 1 else ''} par le dessin : {kinds}."
-    ]
+    plural = "s" if count > 1 else ""
+    start = f"{'Au moins ' if value['at_least'] else ''}{count} constat{plural}"
+    if edition < 3:
+        kinds = ", ".join(f"{row['label']} {row['count']}" for row in value["kinds"])
+        lines = [f"{start} non levé{plural} par le dessin : {kinds}."]
+    else:
+        kinds = ", ".join(f"{row['label']} ({row['count']})" for row in value["kinds"])
+        lines = [f"{start} sur ce dessin : {kinds}."]
     lines += [
         f"{row['label']} : {_mm(row['measured_mm'])} mm au plus étroit, pour {_mm(row['required_mm'])} mm demandés."
         for row in value["narrowest"]

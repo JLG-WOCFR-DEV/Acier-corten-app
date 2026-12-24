@@ -32,7 +32,7 @@ def expected(review):
     return (review["context"]["context_sha256"], review["epoch"], review["journal_id"])
 
 
-def prepare(root):
+def prepare(root, material="S355 déclarée"):
     from oxypanel import review_people
 
     identities = review_people.describe(projects.load(root)[1])
@@ -49,7 +49,7 @@ def prepare(root):
     profile = workshop_profile.load(root)
     profile["profile"]["name"] = "Atelier de recette"
     profile["profile"]["rules"]["material"].update(
-        value="S355 déclarée", source="Document de recette", date="2026-10-12"
+        value=material, source="Document de recette", date="2026-10-12"
     )
     workshop_profile.save(root, profile["etag"], profile["profile"])
     current = cutting.describe(root)
@@ -364,3 +364,16 @@ def test_new_geometry_revision_revokes_both_reviews_without_reusing_old_dossier_
     assert current["status"] == "blocked" and current["decision"] is None
     assert current["context"] != previous["context"]
     assert not any(item["examined"] for item in current["items"])
+
+
+def test_a_grade_notice_does_not_reopen_a_dossier_already_reviewed(root, monkeypatch):
+    from oxypanel import dossier_grades
+
+    # Reviewed with an engine that did not compare the grades yet.
+    monkeypatch.setattr(dossier_grades, "grade_notice", lambda *_: None)
+    prepare(root, "S355J2WP")
+    review.accept(root, *expected(examine_all(root)))
+    monkeypatch.undo()
+    shown = review.describe(root)
+    assert shown["status"] == "accepted"
+    assert "Nuances différentes" in next(row for row in shown["items"] if row["id"] == "material")["message"]

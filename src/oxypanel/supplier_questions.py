@@ -11,6 +11,7 @@ from datetime import date
 from . import dossier_inputs, oxymax_public, workshop_profile
 from .flatness import DEFAULTS
 from .geometry import SHEET_MARGIN_MM
+from .verdict import PROCESS_LABELS
 
 STATUS_LABELS = {
     "confirmed": "Confirmé pour ce dossier",
@@ -21,7 +22,6 @@ STATUS_LABELS = {
 }
 # The most useful answer a row holds gives its status.
 ORDER = ("confirmed", "reconfirm", "assumed", "published")
-PROCESS_LABELS = {"laser_fibre": "laser fibre", "plasma": "plasma", "jet_eau": "jet d’eau"}
 FINISH_LABELS = {"raw": "brut", "pre_weathered": "pré-patiné", "other": "autre, voir la règle"}
 DIRECTION_LABELS = {
     "outer_ccw_inner_cw": "extérieur antihoraire, intérieurs horaires",

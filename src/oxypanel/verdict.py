@@ -9,6 +9,7 @@ provisoires jusqu'à leur confirmation par Oxymax.
 `geometry_status` reste publié à côté, pour les lecteurs plus anciens.
 """
 
+PROCESS_LABELS = {"laser_fibre": "laser fibre", "plasma": "plasma", "jet_eau": "jet d’eau"}
 CRITERIA = {
     "cutting": "Découpe",
     "stiffness": "Rigidité",
@@ -135,7 +136,7 @@ def _cutting(rules):
         + (
             " ; procédé à confirmer : facteur d'épaisseur le plus strict (plasma)"
             if process == "to_confirm"
-            else f" ; procédé {process}"
+            else f" ; procédé {PROCESS_LABELS.get(process, process)}"
         )
         + "."
     )

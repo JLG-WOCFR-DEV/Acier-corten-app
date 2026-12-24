@@ -454,17 +454,17 @@ def check_svg(value, spec, workshop=None, *, source_mm_per_pixel=None):
 
 
 def _attach_workshop(sidecars, project, brief, spec, workshop):
+    from .mechanical_case import Material, grade_yield, STEEL_GRADES
     if workshop is not None:
         from .workshop_profile import FILENAME, validate
-        from .mechanical_case import Material
         from .workshop_profile import new_order, brief_signature
         sidecars[FILENAME] = new_order(validate(workshop))
         brief['workshop_sha256'] = brief_signature(sidecars[FILENAME])
-        if any(row['grade'] == spec['material'] for row in workshop.get('stock', [])):
-            from .mechanical_case import grade_yield, STEEL_GRADES
-            grade = spec['material']
-            properties = grade_yield(grade, spec['thickness_mm']) if grade in STEEL_GRADES else None
-            project['mechanical']['material'] = Material(name=grade, **(properties or {"grade": grade})).to_dict()
+    # The grade named in the brief is the one to calculate with, not the default of a new project.
+    grade = spec['material'].strip()
+    if grade in STEEL_GRADES or any(row['grade'] == grade for row in (workshop or {}).get('stock', [])):
+        properties = grade_yield(grade, spec['thickness_mm']) if grade in STEEL_GRADES else None
+        project['mechanical']['material'] = Material(name=grade, **(properties or {"grade": grade})).to_dict()
 
 
 def create_mask_project(folder, source, mask):

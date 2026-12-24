@@ -71,12 +71,14 @@ L'installation tournait dans un bac à sable sans réseau, où le dossier de dé
 - **Bambou et ramures sans issue.** Le tracé laissait de minuscules miettes de métal, jusqu'à 66 sur les ramures. Aucun pont ne peut s'y accrocher, et l'export restait refusé. Elles sont retirées à l'import, avec un message et une étape annulable. Pour les anciens projets, « Relier les îlots » les retire.
 - **Bouton « Relier les îlots »** : il répondait « Format refusé » à chaque clic depuis le panneau des constats. Seul l'essai dans l'application installée l'a montré.
 - **Dossier trompeur** : la première page et la demande de devis donnent maintenant le nombre de constats, la plus petite cote mesurée face à chaque limite, et ce que l'atelier doit encore confirmer. Les archives déjà publiées restent valides.
+- **Nuance contradictoire** : le profil atelier, le brief, le calcul et la fiche de pliage ont chacun leur nuance, et rien ne signalait un écart. L'auteur le voit maintenant en revoyant le dossier, et l'atelier le lit en première page et dans la demande de devis. Une nuance normalisée écrite dans le brief sert aussi au calcul, au lieu du S355J2W par défaut.
+- **Mots du dossier** : « gel », « kerf », « Provenance » et « Décisions locales » ont disparu des pages lues par l'atelier. La première page donne le format, l'épaisseur et la nuance demandée. Les archives publiées avec l'ancien texte restent valides. « Banc de mesure » et « S355 fictif », cités comme un défaut, étaient des valeurs fictives de notre script, pas des mots de l'application.
 - **Analyse lente des dessins denses** : 9,7 s → 3,9 s sur le bambou, avec exactement les mêmes constats sur les cinq images.
 - **Copie neuve du dépôt** : la construction échouait sans les fichiers de calcul du navigateur, absents de git.
 
 ## Réserves
 
-- **Dossier** : la nuance apparaît sous deux noms selon le fichier (atelier et brief). Des mots comme « gel » ou « Banc de mesure » parlent peu à un atelier. Le tracé issu d'une image garde des segments très courts (0,57 mm en moyenne), sans avertissement.
+- **Tracé issu d'une image** : il garde des segments très courts (0,57 mm en moyenne), sans avertissement.
 - **Matériel réel non vérifié** : écran réel, macOS, Windows, lecteur d'écran, imprimante, machine de découpe, logiciel de FAO de l'atelier.
 - Les noms, la quantité et l'atelier de la recette sont fictifs. Aucune valeur d'Oxymax n'a été confirmée.
 
@@ -90,6 +92,7 @@ L'installation tournait dans un bac à sable sans réseau, où le dossier de dé
 | Recettes navigateur | parcours 11 points, espace de travail 12, accessibilité 17 |
 | Format, analyse statique, taille | réussis ; fichier principal 519,5 Kio, limite relevée de 519 à 520 ; total 2 343,3 Kio pour 2 344 |
 | Application installée, écran invisible | ancien projet ouvert, îlots reliés, appliqués, annulés, rétablis |
+| Nuances et mots du dossier | suite Python 2 890 réussis, 1 ignoré ; interface 866 ; deux archives publiées avec l'ancien texte relues par la version installée ; avertissement vu dans l'application installée, écran invisible |
 | Relecture par type (`8b8b446`) | suite Python 2 874 réussis, 1 ignoré ; interface 866 ; contrats Rust 4 et moteur Rust 31 ; mêmes recettes navigateur ; fichier principal 516,6 Kio, total 2 346,4 Kio pour 2 347 |
 | Relecture par type, application installée, écran invisible | groupe coché, un point seul coché, constat le plus étroit montré, découpe du bambou validée avec ses 174 points nommés |
 | Pages du pilote, navigateur sans fenêtre | réponses et temps gardés après rechargement, exports relus par les bilans, aucun appel réseau |

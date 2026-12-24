@@ -48,7 +48,7 @@ def fill_dossier(root):
     dossier_choices.save(root, choices["etag"], choices["choices"])
     profile = workshop_profile.load(root)
     profile["profile"]["name"] = "Atelier fictif du banc"
-    profile["profile"]["rules"]["material"].update(value="S355 fictif", source="Banc de mesure", date="2026-12-24")
+    profile["profile"]["rules"]["material"].update(value="S355J2WP", source="Valeur fictive du script de mesure", date="2026-12-24")
     workshop_profile.save(root, profile["etag"], profile["profile"])
 
 

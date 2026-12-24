@@ -31,7 +31,7 @@ def test_two_panel_checklist_states_actions_and_bindings(root, reviewed, quantit
     if profile_mode != "empty":
         current = workshop_profile.load(root)
         current["profile"]["name"] = "Provisional fixture workshop"
-        current["profile"]["rules"]["material"]["value"] = "Provisional fixture steel"
+        current["profile"]["rules"]["material"]["value"] = "Provisional fixture steel S355J2W"
         if profile_mode == "sourced":
             current["profile"]["rules"]["material"].update(source="Synthetic fixture", date="2026-10-22")
         workshop_profile.save(root, current["etag"], current["profile"])
