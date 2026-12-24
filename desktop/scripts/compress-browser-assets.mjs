@@ -8,7 +8,13 @@ const root = resolve(process.argv[2] ?? 'dist');
 let before = 0, after = 0, files = 0;
 for (const name of ['browser-mechanics', 'browser-nonlinear']) {
   const folder = resolve(root, name);
-  for (const file of await readdir(folder)) if (file.endsWith('.json')) {
+  const listed = await readdir(folder).catch((error) => {
+    if (error.code !== 'ENOENT') throw error;
+    // Git leaves these bases out: a fresh clone builds the desktop app without them.
+    console.warn(`${name}: no precomputed base, the browser preview will have no self-weight figure. See .gitignore to rebuild them.`);
+    return [];
+  });
+  for (const file of listed) if (file.endsWith('.json')) {
     const path = resolve(folder, file), source = await readFile(path);
     const encoded = gzipSync(source, { level: 9 });
     assert.ok(gunzipSync(encoded).equals(source), 'Lossless roundtrip');
