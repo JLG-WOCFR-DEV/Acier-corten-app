@@ -6,7 +6,8 @@ import tempfile
 
 from shapely import wkt
 from . import projects
-from .dxf import compare, read_dxf
+from .dxf import compare
+from .dxf_check import proof
 from .mechanical_case import file_digest, strict
 from .model import InputError, Settings
 from .svg import read_svg
@@ -54,9 +55,9 @@ def _export(root, panel, destination, expected_revision, format):
                     shutil.copyfileobj(source, stream)
                 stream.flush()
                 os.fsync(stream.fileno())
-            reread = (read_dxf(temporary, settings.panel_height_mm, settings.tolerance_mm) if format=='dxf'
-                      else read_svg(temporary, settings.panel_width_mm, settings.panel_height_mm, settings.tolerance_mm))
-            roundtrip = compare(geometry, reread, settings.tolerance_mm)
+            roundtrip = (proof(temporary, geometry, settings, f'Panneau {panel}', result['dxf_roundtrip']) if format=='dxf'
+                         else compare(geometry, read_svg(temporary, settings.panel_width_mm, settings.panel_height_mm,
+                                                         settings.tolerance_mm), settings.tolerance_mm))
             if not roundtrip['passed']:
                 raise InputError(f'Le {label} relu ne correspond pas à la géométrie appliquée ; export interrompu.')
             sha256 = file_digest(temporary)

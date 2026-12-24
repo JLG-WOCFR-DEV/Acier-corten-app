@@ -55,6 +55,25 @@ export const Metrics = record({
     }),
   ),
 });
+export const dxfChecks = [
+  'unit',
+  'entities',
+  'closed',
+  'duplicates',
+  'crossings',
+  'topology',
+  'box',
+  'deviation',
+  'layers',
+  'direction',
+] as const;
+const DxfCheck = record({
+  id: Schema.Literals(dxfChecks),
+  // null: the file failed before this property could be read.
+  passed: Schema.NullOr(Schema.Boolean),
+  detail: text,
+  position_mm: optional(Schema.Tuple([Schema.Number, Schema.Number])),
+});
 export const Roundtrip = record({
   passed: Schema.Boolean,
   symmetric_difference_mm2: nonnegative,
@@ -62,6 +81,8 @@ export const Roundtrip = record({
   tolerance_mm: positive,
   topology_before: Schema.Tuple([natural, natural]),
   topology_after: Schema.Tuple([natural, natural]),
+  // Older analyses compared the contours without naming each property of the file.
+  checks: optional(Schema.Array(DxfCheck)),
 });
 const verdictStatus = Schema.Literals(['ok', 'review', 'blocked']);
 const verdictSource = Schema.Literals(['confirmed', 'declared', 'default']);

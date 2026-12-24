@@ -157,7 +157,7 @@ def test_export_refuses_existing_file_project_paths_and_stale_revision(tmp_path)
 
 def test_export_checks_integrity_and_removes_incomplete_temporary_files(tmp_path, monkeypatch):
     value = connected(tmp_path)
-    monkeypatch.setattr(panel_export, 'compare', lambda *args: {'passed':False})
+    monkeypatch.setattr(panel_export, 'proof', lambda *args: {'passed':False})
     with pytest.raises(InputError, match='ne correspond pas'):
         export(value, tmp_path/'bad.dxf')
     assert not (tmp_path/'bad.dxf').exists()

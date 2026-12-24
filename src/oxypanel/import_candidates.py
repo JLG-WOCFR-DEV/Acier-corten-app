@@ -48,7 +48,8 @@ def recheck(folder, candidate, root):
     from .cutting_workflow import project_rules
     from .geometry import analyze
     from .svg import read_svg
-    from .dxf import read_dxf, compare
+    from .dxf import compare
+    from .dxf_check import proof
     settings = Settings(**candidate['settings'])
     rules = project_rules(root, settings)
     report = read_json(folder / "report.json")
@@ -68,8 +69,9 @@ def recheck(folder, candidate, root):
         if not compare(geometry, reread, settings.tolerance_mm)['passed']:
             raise InputError('Contours du candidat différents.', code='import_candidate_changed')
         if panel['geometry_status'] != 'rejected':
-            reread = read_dxf(base.with_suffix('.dxf'), settings.panel_height_mm, settings.tolerance_mm)
-            if not compare(geometry, reread, settings.tolerance_mm)['passed']:
+            reread = proof(base.with_suffix('.dxf'), geometry, settings, f'Panneau {panel["index"]}',
+                           panel.get('dxf_roundtrip'))
+            if not reread['passed']:
                 raise InputError('DXF du candidat différent.', code='import_candidate_changed')
 
 

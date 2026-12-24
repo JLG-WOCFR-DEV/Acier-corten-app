@@ -16,6 +16,7 @@ import { decimals, number } from '../workbench/display';
 import Field from '../workbench/Field';
 import PanelFormatSelect from '../workbench/PanelFormatSelect';
 import CuttingReview from '../CuttingReview';
+import DxfChecks from '../DxfChecks';
 import { verdictBadge, verdictRows, type Verdict } from '../verdictDisplay';
 
 /** Cutting findings a change of the drawing can lift (finding_repair.TITLES without the island). */
@@ -398,6 +399,7 @@ export function GeometryParameters({
             DXF en mm, contours fermés sur les calques DECOUPE_INTERIEURE et DECOUPE_EXTERIEURE. Appliquez les
             propositions avant l’export ; les observations et règles atelier restent à examiner.
           </p>
+          <DxfChecks checks={data.panels?.[panel - 1]?.dxf_roundtrip?.checks} />
         </details>
         {proposal && (
           <>

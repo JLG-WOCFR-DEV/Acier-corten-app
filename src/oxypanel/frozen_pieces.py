@@ -14,7 +14,8 @@ from . import dossier_inputs, dossier_choices, workshop_profile
 from .cutting_package import encoded
 from .mechanical_case import digest, strict, Material
 from .model import InputError, FutureSchema, Settings
-from .dxf import compare, read_dxf
+from .dxf import compare
+from .dxf_check import proof
 from .svg import read_svg
 
 PURPOSE = "preindustrial_validated_by_user"
@@ -204,12 +205,11 @@ def reread(files, settings, panels):
             for suffix in ["svg", "dxf"]:
                 path = Path(directory) / f"panel-{index:02d}.{suffix}"
                 path.write_bytes(files[prefix + "." + suffix])
-                region = (
-                    read_svg(path, settings.panel_width_mm, settings.panel_height_mm, settings.tolerance_mm)
-                    if suffix == "svg"
-                    else read_dxf(path, settings.panel_height_mm, settings.tolerance_mm)
-                )
-                value = compare(geometry, region, settings.tolerance_mm)
+                if suffix == "svg":
+                    region = read_svg(path, settings.panel_width_mm, settings.panel_height_mm, settings.tolerance_mm)
+                    value = compare(geometry, region, settings.tolerance_mm)
+                else:
+                    value = proof(path, geometry, settings, f"Panneau {index}", panel.get("dxf_roundtrip"))
                 if not value["passed"]:
                     raise InputError("Les pièces gelées relues ne correspondent pas au dessin.", code="review_context")
                 proofs[suffix] = {**value, "sha256": hashlib.sha256(files[prefix + "." + suffix]).hexdigest()}

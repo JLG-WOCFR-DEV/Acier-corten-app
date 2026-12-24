@@ -8,12 +8,12 @@ from pathlib import Path
 import subprocess
 import sys
 import time
-from shapely.errors import GEOSException
 from shapely.geometry import box
 from . import __version__
 from .model import IMAGE_SUFFIXES, Settings, InputError
 from .svg import read_svg, write_svg
-from .dxf import read_dxf, write_dxf, compare, dxf_arcs
+from .dxf import read_dxf, write_dxf, dxf_arcs
+from .dxf_check import inspect, refusal
 from .geometry import split_panels, analyze, analysis_rules, polygons
 from .raster import vectorize
 from .report import write_html
@@ -140,19 +140,12 @@ def process(source, out, settings, mesh=False, mesh_size=40, threshold=128, inve
             # is written again with finer arcs, then with plain vertices, which decide.
             for arcs in (settings.tolerance_mm/4, settings.tolerance_mm/8, None):
                 write_dxf(dxf,g,settings.panel_height_mm,arc_tolerance_mm=arcs)
-                try:
-                    panel["dxf_roundtrip"] = compare(g,read_dxf(dxf,settings.panel_height_mm,settings.tolerance_mm),
-                                                     settings.tolerance_mm)
-                except (InputError, GEOSException):
-                    # An arc may leave a degenerate reread; the plain file has no such arc.
-                    if arcs is None:
-                        raise
-                    panel["dxf_roundtrip"] = {"passed": False}
+                panel["dxf_roundtrip"] = inspect(dxf, g, settings.panel_height_mm, settings.tolerance_mm)
                 if panel["dxf_roundtrip"]["passed"]:
                     break
             panel["dxf_arcs"] = dxf_arcs(dxf)
             if not panel["dxf_roundtrip"]["passed"]:
-                raise InputError("Échec de la comparaison DXF : export non validé.")
+                raise InputError(refusal(f"Panneau {i}", panel["dxf_roundtrip"]), code="dxf_check")
             panel["dxf_file"] = dxf.name
             panel["dxf_sha256"] = sha(dxf)
             panel["export_purpose"] = "review_only_not_approved_for_manufacturing"
