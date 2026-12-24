@@ -6,7 +6,7 @@ Ce dossier contient tout ce qu'il faut pour les étapes qui demandent des person
 
 Il faut une personne habituée à l'application, les deux versions installées et [`plan.csv`](plan.csv).
 
-Installez `f0eb4b6` (actuel) puis `8b8b446` (nouveau) dans un même préfixe avec `scripts/install-pilot.sh`. Pour passer de l'une à l'autre : `acier-corten installation-activate --prefix PREFIXE`. Faites chaque séance dans un nouveau projet.
+Installez `f0eb4b6` (actuel) puis `dd7a780` (nouveau) dans un même préfixe avec `scripts/install-pilot.sh`. Pour passer de l'une à l'autre : `acier-corten installation-activate --prefix PREFIXE`. Faites chaque séance dans un nouveau projet.
 
 Pour construire `f0eb4b6` depuis une copie neuve, créez d'abord les dossiers vides `desktop/public/browser-mechanics` et `desktop/public/browser-nonlinear`.
 
