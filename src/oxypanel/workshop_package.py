@@ -11,7 +11,7 @@ import stat
 import tempfile
 import zipfile
 
-from . import frozen_pieces as frozen, cutting_plan, quotation
+from . import cutting_plan, dossier_findings, frozen_pieces as frozen, quotation
 from .cutting_package import encoded
 from .mechanical_case import digest, file_digest
 from .model import InputError, FutureSchema
@@ -182,7 +182,27 @@ def style():
     return "<style>body{font:16px system-ui;line-height:1.5;max-width:960px;margin:2rem auto;padding:1rem;color:#171717;background:#fff}table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:.5rem;text-align:left}code,td{overflow-wrap:anywhere}</style>"
 
 
-def index_html(manifest, inputs):
+def findings_html(report, inputs):
+    """What the drawing does not meet and what the workshop has not confirmed, on the first page."""
+
+    def rows(lines):
+        return "".join(f"<li>{html.escape(line)}</li>" for line in lines)
+
+    panels = "".join(
+        f"<h3>P{panel['index']:02d}</h3><ul>{rows(dossier_findings.sentences(dossier_findings.summary(panel)))}</ul>"
+        for panel in report["panels"]
+    )
+    missing, provisional = dossier_findings.to_confirm(inputs["workshop"]["profile"])
+    gaps = [f"Non renseigné : {', '.join(missing)}."] if missing else []
+    gaps += [f"Renseigné mais non confirmé : {', '.join(provisional)}."] if provisional else []
+    return (
+        f"<h2>Constats sur le dessin</h2>{panels}"
+        "<p>Ces constats ont été examinés, pas corrigés. L’atelier décide s’ils sont acceptables.</p>"
+        + (f"<h2>À voir avec l’atelier avant de découper</h2><ul>{rows(gaps)}</ul>" if gaps else "")
+    )
+
+
+def index_html(manifest, inputs, report=None):
     def esc(value):
         return html.escape(str(value), quote=True)
 
@@ -202,7 +222,7 @@ def index_html(manifest, inputs):
         '<a href="demande-de-devis.pdf">Demande de devis (PDF)</a> · '
         '<a href="demande-de-devis.json">Demande de devis (JSON)</a> · '
         '<a href="provenance.json">Provenance</a> · <a href="reviews.json">Décisions locales</a></p>'
-        f"<ul>{links}</ul><p>Copie des pièces approuvées localement au moment du gel. "
+        f"<ul>{links}</ul>{'' if report is None else findings_html(report, inputs)}<p>Copie des pièces approuvées localement au moment du gel. "
         "Les noms et décisions sont des déclarations locales, sans signature ni vérification indépendante. "
         "Ce dossier ne constitue pas une autorisation de fabrication ni une qualification mécanique.</p>"
         "<p>SVG : métal conservé en noir. DXF : contours fermés, mm, sans compensation de kerf ajoutée. "
@@ -211,7 +231,7 @@ def index_html(manifest, inputs):
     ).encode()
 
 
-def assemble(raw, frozen_manifest, files):
+def assemble(raw, frozen_manifest, files, findings=True):
     inputs = load_json(files["inputs.json"])
     report = load_json(files["geometry/report.json"])
     quotation.require_verdicts(report)
@@ -263,8 +283,8 @@ def assemble(raw, frozen_manifest, files):
         "bending": sheets,
         "authorizes_export": False,
     }
-    result["index.html"] = index_html(manifest, inputs)
-    result.update(quotation.documents(report, inputs["workshop"]["profile"], pieces, result))
+    result["index.html"] = index_html(manifest, inputs, report if findings else None)
+    result.update(quotation.documents(report, inputs["workshop"]["profile"], pieces, result, findings=findings))
     manifest["files"] = {n: {"bytes": len(v), "sha256": sha(v)} for n, v in sorted(result.items())}
     check_inventory(manifest["files"])
     return manifest, result
@@ -339,9 +359,14 @@ def _inspect_manifest(path, expected_archive=None):
         inner = json.loads(raw)
         files = {n[7:]: v for n, v in values.items() if n.startswith("frozen/") and n != "frozen/manifest.json"}
         inspect_frozen_bytes(raw, files, manifest["frozen_manifest_sha256"])
-        expected_manifest, expected_files = assemble(raw, inner, files)
-        if encoded(manifest) != encoded(expected_manifest) or values != expected_files:
-            raise InputError("Plan, devis, pliage ou déclarations différents des pièces approuvées.", code="review_context")
+        # Dossiers published before 24 December 2026 do not state the findings: their own form stays valid.
+        if not any(
+            encoded(manifest) == encoded(again) and values == documents
+            for again, documents in (assemble(raw, inner, files, findings) for findings in (True, False))
+        ):
+            raise InputError(
+                "Plan, devis, pliage ou déclarations différents des pièces approuvées.", code="review_context"
+            )
         return manifest, actual_sha
     except InputError:
         raise

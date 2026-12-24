@@ -348,3 +348,34 @@ def test_legacy_analysis_without_one_panel_verdict_refuses_package_and_preserves
     assert caught.value.code == "review_context"
     assert not destination.exists()
     assert before == {str(p.relative_to(directory)): file_digest(p) for p in directory.rglob("*") if p.is_file()}
+
+
+def test_first_page_and_quotation_state_what_the_drawing_does_not_meet(root, tmp_path):
+    """A cold reader took « Ponts ≥ 8 mm » for a limit that was met: 173 findings only stood in the JSON."""
+    gap = {"measured_gap_mm": 0.625, "threshold_mm": 8.0, "rule_source": "default", "rule_status": "provisional"}
+
+    def tight(report):
+        for wide in (3.0, 0.625):
+            report["panels"][0]["findings"].append(
+                {"code": "CLOSE_CUTS", "severity": "warning", "message": "x", "position_mm": [1, 1],
+                 "evidence": {**gap, "measured_gap_mm": wide}})
+
+    rewrite_report(root, tight)
+    _, _, result = exported(root, tmp_path)
+    with zipfile.ZipFile(result["file"]) as archive:
+        index = archive.read("index.html").decode()
+        sheet = json.loads(archive.read(quotation.JSON_NAME))
+    assert "découpes trop proches 2" in index
+    assert "Écart entre découpes : 0,62 mm au plus étroit, pour 8 mm demandés." in index
+    assert "examinés, pas corrigés" in index and "Non renseigné : " in index
+    assert sheet["panels"][0]["findings"]["narrowest"][0]["measured_mm"] == 0.625
+
+
+def test_archives_published_before_the_findings_were_stated_stay_valid(root, tmp_path, monkeypatch):
+    current = package.assemble
+    monkeypatch.setattr(package, "assemble", lambda raw, inner, files, findings=True: current(raw, inner, files, False))
+    _, _, result = exported(root, tmp_path)
+    monkeypatch.undo()
+    with zipfile.ZipFile(result["file"]) as archive:
+        assert "Constats sur le dessin" not in archive.read("index.html").decode()
+    assert package.inspect(result["file"])["archive_verified"] is True

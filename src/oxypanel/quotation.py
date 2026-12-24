@@ -21,7 +21,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, KeepTogether
 
-from . import verdict, workshop_profile
+from . import dossier_findings, verdict, workshop_profile
 from .cutting_package import encoded
 from .model import InputError
 
@@ -193,7 +193,7 @@ def _published(workshop):
     }
 
 
-def build(report, profile, pieces, attachments, *, requester=None):
+def build(report, profile, pieces, attachments, *, requester=None, findings=True):
     """Build JSON data without reading a live project, OS account or filesystem path.
 
     Requester is an optional explicitly declared identity, never inferred from a
@@ -230,6 +230,7 @@ def build(report, profile, pieces, attachments, *, requester=None):
                 "total_estimated_piercings": metrics["closed_cut_contours"] * quantity,
                 "estimates_status": "provisional",
                 "verdict": _qualified(panel["verdict"]),
+                **({"findings": dossier_findings.summary(panel)} if findings else {}),
             }
         )
     material_grade = _declaration(profile, "material")
@@ -468,6 +469,9 @@ def render(sheet, json_sha256):
     criteria(sheet["verdict"])
     for panel in sheet["panels"]:
         heading(f"Panneau P{panel['panel']:02d} - verdict par critère")
+        if "findings" in panel:
+            for line in dossier_findings.sentences(panel["findings"]):
+                story.append(paragraph(line))
         criteria(panel["verdict"])
     heading("Convention DXF et dessins joints")
     dxf = sheet["dxf"]
@@ -504,7 +508,7 @@ def render(sheet, json_sha256):
     return stream.getvalue()
 
 
-def documents(report, profile, pieces, attachments, *, requester=None):
-    sheet = build(report, profile, pieces, attachments, requester=requester)
+def documents(report, profile, pieces, attachments, *, requester=None, findings=True):
+    sheet = build(report, profile, pieces, attachments, requester=requester, findings=findings)
     data = encoded(sheet)
     return {JSON_NAME: data, PDF_NAME: render(sheet, hashlib.sha256(data).hexdigest())}
