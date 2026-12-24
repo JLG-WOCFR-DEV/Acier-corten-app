@@ -1,7 +1,7 @@
 import './sourceLoader.mjs';
 import assert from 'node:assert/strict';
 const { test } = await import('node:test');
-const { createProjectActions } = await import('../src/hooks/useProjectActions.ts');
+const { createProjectActions, saveOnceCopied } = await import('../src/hooks/useProjectActions.ts');
 import { snapshot, points } from './modelFixture.mjs';
 function fixture(overrides = {}, responses = []) {
   const data = snapshot(),
@@ -102,6 +102,30 @@ test('recording sends the editable settings and abandoning restores an independe
   assert.equal(f.state.unsaved, false);
   f.state.config.settings.thickness_mm = 99;
   assert.equal(f.deps.data.project.settings.thickness_mm, 3);
+});
+test('saving asked during the recovery copy sends what the entry holds once it is written', async () => {
+  const asked = async (change) => {
+    const f = fixture();
+    let written;
+    const copy = new Promise((resolve) => (written = resolve));
+    f.deps.config.settings.thickness_mm = 7;
+    f.deps.unsaved = true;
+    const entry = () => ({ path: f.deps.data.path, unsaved: f.deps.unsaved, save: f.make().save });
+    const saves = [saveOnceCopied(() => copy, entry)];
+    await Promise.resolve();
+    assert.equal(f.calls.length, 0);
+    change(f.deps);
+    written();
+    await Promise.all(saves);
+    return f.calls;
+  };
+  const calls = await asked((deps) => (deps.config.settings.thickness_mm = 8));
+  assert.deepEqual(
+    calls.map((call) => [call.operation, call.settings.thickness_mm]),
+    [['configure', 8]],
+  );
+  assert.deepEqual(await asked((deps) => (deps.unsaved = false)), []);
+  assert.deepEqual(await asked((deps) => (deps.data = { ...deps.data, path: '/other' })), []);
 });
 test('unsaved guards stop actions before either a worker call or a native dialog', async () => {
   for (const [name, args] of [

@@ -60,8 +60,10 @@ import { fileURLToPath } from 'node:url';
 // The motif catalogue is checked and compacted while building (bundlePlugins.ts), Tauri's window and webview API give
 // way to two direct calls, the brief's prompt writer and the self-weight calculation load with their dialogs, three
 // loses the indentation of its shaders and an animation system nothing uses. Budgets 550 → 493 and 615 → 600.
+// 24 December: saving stays open while the entry is copied for recovery, and follows that copy. main reaches 500.2 KiB,
+// budget 500 → 501; the total (2 232.1 KiB) stays under 2 234.
 const budgets = [
-  ['main', 500],
+  ['main', 501],
   ['three', 600],
   ['metalRendering', 23],
   ['vendor', 500],

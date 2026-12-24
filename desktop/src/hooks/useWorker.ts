@@ -43,6 +43,7 @@ export function useWorker<Context>(
     saving,
     perform,
     background,
+    settled: session.settled,
     cancel: session.cancel,
     alive: session.alive,
   };

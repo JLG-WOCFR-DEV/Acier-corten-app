@@ -48,6 +48,8 @@ export function shellModel({
   model,
 }: ShellModelInput) {
   const { exportState, packagePanelsReady, packageQuantityReady, selected, usable, newestStatus } = model;
+  // The recovery copy follows every pause in the typing: the entry still waits, and saving it stays open.
+  const held = busy && !saving;
   const unavailable = !native ? 'Aperçu en lecture seule.' : busy ? 'Opération en cours.' : '';
   const solverAvailable = capabilities?.solvers?.[solver]?.available !== false;
   const journeyContext = {
@@ -66,8 +68,7 @@ export function shellModel({
   };
   const footerStatus = journeyStatus({
     ...journeyContext,
-    // The recovery copy follows every pause in the typing: the entry still waits, nothing else happens.
-    busy: busy && !saving,
+    busy: held,
     refusal: unchangedRefusal(error),
     step: journeyStep,
     mode,
@@ -77,13 +78,15 @@ export function shellModel({
         ? (data?.panels?.reduce((sum: number, p: Data) => sum + (p.findings?.length ?? 0), 0) ?? 0)
         : (selected?.findings?.length ?? 0),
   });
+  // With an entry waiting, the primary action is always to save it.
+  const primaryBusy = unsaved ? held : busy;
   const primary =
     mode === 'geometry' || !data
-      ? journeyPrimary(journeyStep, journeyContext)
+      ? journeyPrimary(journeyStep, { ...journeyContext, busy: primaryBusy })
       : shellPrimary({
           mode,
           native,
-          busy: busy || calculating,
+          busy: primaryBusy || calculating,
           hasProject: !!data,
           unsaved,
           usable,
@@ -146,8 +149,8 @@ export function shellModel({
     {
       id: 'save-config',
       label: 'Enregistrer la configuration',
-      enabled: native && !busy && !!unsaved,
-      reason: unavailable || (!unsaved ? 'Aucun réglage à enregistrer.' : ''),
+      enabled: native && !held && !!unsaved,
+      reason: (held || !native ? unavailable : '') || (!unsaved ? 'Aucun réglage à enregistrer.' : ''),
     },
     {
       id: 'calculate',

@@ -59,6 +59,17 @@ test('background persistence shares the lock and retains its own error handling'
  // The mark is what keeps the field being typed in alive during its recovery copy.
  assert.deepEqual(f.busy,[[true,'background'],[false,'background']]);f.session.dispose();
 });
+test('a request that waits for the background write is sent right after it, even when it fails',async()=>{
+ for(const fails of [false,true]){
+  const f=fixture();f.session.mount();await f.session.settled();
+  const copy=f.session.background({operation:'save_settings_draft'}).catch(()=>{});
+  const save=f.session.settled().then(()=>f.session.perform({operation:'configure'}));
+  await tick();assert.equal(f.requests.length,1);
+  if(fails)f.requests[0].reject(Error('disk refused'));else f.requests[0].resolve({saved:true});
+  await copy;await tick();assert.deepEqual(f.requests.map(r=>r.payload.operation),['save_settings_draft','configure']);
+  f.requests[1].resolve({project:{}});assert.deepEqual(await save,{project:{}});f.session.dispose();
+ }
+});
 test('a subscription failure is structured for the caller and never unhandled',async()=>{
  const f=fixture();f.session.mount();f.subscriptions[0].reject(Error('listen failed'));await tick();assert.equal(f.errors.length,1);f.session.dispose();
 });

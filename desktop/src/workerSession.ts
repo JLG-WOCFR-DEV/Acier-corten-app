@@ -27,6 +27,7 @@ export function createWorkerSession<Context>(transport: WorkerTransport, callbac
     sequence = 0;
   let active: { id: number; generation: number; context: Context; cancelling: boolean } | null = null;
   let unsubscribe: (() => void) | null = null;
+  let copying: Promise<void> = Promise.resolve();
   function alive(token = generation) {
     return mounted && token === generation;
   }
@@ -107,9 +108,13 @@ export function createWorkerSession<Context>(transport: WorkerTransport, callbac
   }
   const perform = (payload: WorkerData) => run(payload);
   async function background(payload: WorkerData): Promise<WorkerData> {
-    const value = await run(payload, true);
+    const running = run(payload, true);
+    copying = Promise.allSettled([copying, running]).then(() => {});
+    const value = await running;
     if (!value) throw Error('Aucune réponse du worker ; écriture non confirmée.');
     return value;
   }
-  return { mount, dispose, perform, background, cancel, alive };
+  /** Ends with the background writes already sent: what the person asked meanwhile can start. */
+  const settled = () => copying;
+  return { mount, dispose, perform, background, settled, cancel, alive };
 }

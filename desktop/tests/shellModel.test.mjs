@@ -40,6 +40,20 @@ test('the recovery copy of the entry leaves the status on the entry', () => {
   assert.equal(copying.footerStatus.text, 'Saisie à enregistrer');
   assert.equal(command(copying, 'analyze').enabled, false);
 });
+test('the recovery copy never greys the button that saves the entry', () => {
+  for (const mode of ['geometry', 'results', 'variants']) {
+    const copying = shell({ mode, unsaved: true, busy: true, saving: true });
+    for (const save of [copying.primary, command(copying, 'save-config')])
+      assert.deepEqual([save.id, save.enabled, save.reason], ['save-config', true, '']);
+    const running = shell({ mode, unsaved: true, busy: true });
+    for (const save of [running.primary, command(running, 'save-config')]) {
+      assert.equal(save.enabled, false);
+      assert.match(save.reason, /en cours/);
+    }
+  }
+  // Without an entry, the primary action is another one: it waits for the worker.
+  assert.equal(shell({ busy: true, saving: true, journeyStep: 'cutting' }).primary.enabled, false);
+});
 test('read only, busy and missing solver states keep precise disabled reasons', () => {
   assert.match(command(shell({ native: false }), 'calculate').reason, /lecture seule/);
   assert.match(command(shell({ busy: true }), 'calculate').reason, /en cours/);

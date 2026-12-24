@@ -87,6 +87,8 @@ export function ParametersPanel({
     mechanical,
     nested,
   } = workbench;
+  // Copying the entry for recovery takes nothing away from it: typing, saving and abandoning go on.
+  const held = busy && !saving;
   useKeptScroll(
     pane,
     JSON.stringify(['parameters', data.path, paneContext(mode, journeyStep)]),
@@ -122,7 +124,7 @@ export function ParametersPanel({
       aria-label="Réglages"
       tabIndex={-1}
       ref={pane}
-      inert={(busy && !saving) || undefined}
+      inert={held || undefined}
     >
       <div className="section-heading">
         <span>
@@ -275,10 +277,10 @@ export function ParametersPanel({
         )}
       {mode !== 'results' && (
         <div className={'form-pair action-pair' + (unsaved ? ' is-pending' : '')}>
-          <button disabled={!native || busy || !unsaved} onClick={actions.save}>
+          <button disabled={!native || held || !unsaved} onClick={actions.save}>
             Enregistrer
           </button>
-          <button disabled={busy || !unsaved} onClick={actions.abandon}>
+          <button disabled={held || !unsaved} onClick={actions.abandon}>
             Abandonner
           </button>
         </div>

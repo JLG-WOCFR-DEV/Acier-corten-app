@@ -28,6 +28,8 @@ export type ProjectActionDeps = {
   unsaved: boolean;
   unconfirmedProject: boolean;
   perform: (payload: Data) => Promise<Data | undefined>;
+  /** Ends with the recovery copy being written, if any. */
+  settled: () => Promise<unknown>;
   beginSelection: () => ProjectContext;
   selectionMatches: (context: ProjectContext) => boolean;
   adopt: (value: Data, context?: ProjectContext) => boolean;
@@ -754,13 +756,23 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
 }
 
 /** Project actions and the library lists they refresh. */
+/** Saving asked while the entry is being copied: it follows the copy, with what the entry holds by then. */
+export async function saveOnceCopied(settled: () => Promise<unknown>, entry: () => SaveEntry) {
+  const { path } = entry();
+  await settled();
+  const now = entry();
+  // Abandoned or left meanwhile: nothing to save any more.
+  if (now.unsaved && now.path === path) return now.save();
+}
+type SaveEntry = { path?: string; unsaved: boolean; save: () => Promise<Data | undefined> };
+
 export function useProjectActions(deps: ProjectActionDeps) {
   const [projectsFolder, setProjectsFolder] = useState(() => loadProjectsFolder(preferencesStorage));
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [preparations, setPreparations] = useState<CreationPreparation[]>([]);
   const [unreadableCreations, setUnreadableCreations] = useState<UnreadableCreation[]>([]);
   const pendingImport = useRef<PendingImport | null>(null);
-  return createProjectActions(deps, {
+  const actions = createProjectActions(deps, {
     projectsFolder,
     setProjectsFolder,
     drafts,
@@ -771,6 +783,9 @@ export function useProjectActions(deps: ProjectActionDeps) {
     setUnreadableCreations,
     pendingImport,
   });
+  const entry = useRef<SaveEntry>(null!);
+  entry.current = { path: deps.data?.path, unsaved: deps.unsaved, save: actions.save };
+  return { ...actions, save: () => saveOnceCopied(deps.settled, () => entry.current) };
 }
 
 export type ProjectActions = ReturnType<typeof useProjectActions>;
