@@ -16,6 +16,10 @@ export async function exercisePanelSeries() {
   await until(() => status().includes('Aperçu à jour'));
   const rows = () => [...dialog().querySelectorAll('tbody tr')].map((row) => row.textContent);
   check('one piece to cut, used twice', rows().length === 2 && rows()[1].includes('Identique à P1'));
+  check(
+    'each piece has its verdict',
+    rows().every((row) => row.includes('Découpable selon les seuils provisoires')),
+  );
   const assembly = () => dialog().querySelector('.series-assembly');
   const post = assembly().querySelector('rect');
   check(

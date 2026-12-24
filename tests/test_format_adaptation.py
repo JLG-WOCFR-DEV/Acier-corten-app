@@ -175,3 +175,41 @@ def test_a_drawing_of_round_holes_has_no_fixing_of_its_own():
 def test_unreadable_requests_are_refused(tmp_path, bad):
     with pytest.raises(InputError):
         _preview(_project(tmp_path), **bad)
+
+
+def _opened_figures(root, adaptation):
+    """The verdict and the findings of the copy, as the application shows them once it is open."""
+    version = projects.load(root)[1]["updated_utc"]
+    copy = dispatch({"operation": "duplicate_project", "path": str(root), "expected_updated_utc": version,
+                     "name": "Copie", "adaptation": adaptation})
+    return [(panel["verdict"]["status"], panel["verdict"]["label"], sorted(f["code"] for f in panel["findings"]))
+            for panel in copy["panels"]]
+
+
+def _shown_figures(root, adaptation):
+    return [(row["after"]["verdict"]["status"], row["after"]["verdict"]["label"],
+             sorted(f["code"] for f in row["after"]["findings"])) for row in _preview_of(root, adaptation)["panels"]]
+
+
+def _preview_of(root, adaptation):
+    return dispatch({"operation": "preview_format", "path": str(root), "adaptation": adaptation})
+
+
+@pytest.mark.parametrize("adaptation", [
+    {**US, "mode": "redistribute"},
+    {"width_mm": 1400, "height_mm": 1800, "mode": "redistribute"},
+    {"series": {"layout": "panorama", "panels": 2, "source_panel": 1, "post_width_mm": 60, "play_mm": 5,
+                "reading": "left_to_right", "anchor": "center"}},
+])
+def test_the_preview_gives_the_verdict_the_copy_opens_with(tmp_path, monkeypatch, adaptation):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    root = _project(tmp_path)
+    assert _shown_figures(root, adaptation) == _opened_figures(root, adaptation)
+
+
+def test_a_wider_plate_that_bends_in_the_wind_is_told_before_the_copy(tmp_path):
+    """The cut alone stays possible: only the overall verdict knows about the wind."""
+    [row] = _preview_of(_project(tmp_path), {"width_mm": 1400, "height_mm": 1800, "mode": "redistribute"})["panels"]
+    assert row["before"]["verdict"]["status"] != "blocked" and row["after"]["geometry_status"] != "rejected"
+    assert row["after"]["verdict"]["status"] == "blocked"
+    assert "WIND_YIELD" in [f["code"] for f in row["after"]["findings"] if f["blocking"]]

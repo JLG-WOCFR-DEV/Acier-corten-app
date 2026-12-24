@@ -12,7 +12,19 @@ from shapely.geometry import box
 from shapely.ops import unary_union
 
 from . import projects
-from .format_adaptation import CLOSE_MM, _box, _brief_for, _edge_distances, _frame, _openings, _summary, clip, suggested_locks
+from .format_adaptation import (
+    CLOSE_MM,
+    _box,
+    _brief_for,
+    _edge_distances,
+    _frame,
+    _openings,
+    _summary,
+    check_contours,
+    clip,
+    suggested_locks,
+    to_edge,
+)
 from .mechanical_case import number, strict
 from .model import InputError, Settings
 
@@ -43,8 +55,9 @@ def interval(post_width_mm, play_mm):
     return post_width_mm + 2 * play_mm if post_width_mm else play_mm
 
 
-def _laid(openings, field, series, target):
-    """The openings of each panel, in its own coordinates, before they are cut."""
+def _laid(openings, field, series, target, fixed):
+    """The openings of each panel, in its own coordinates, before they are cut, and the field that cuts them."""
+    width = target.panel_width_mm
     centre = ((field[0] + field[2]) / 2, (field[1] + field[3]) / 2)
     flip = lambda shapes, middle: [affinity.scale(p, -1, 1, origin=middle) for p in shapes]  # noqa: E731
     count, step = series["panels"], target.panel_width_mm + target.gap_mm
@@ -52,7 +65,13 @@ def _laid(openings, field, series, target):
         # The unturned drawing is on the panel read first.
         first = 0 if series["reading"] == "left_to_right" else count - 1
         turned = [series["layout"] == "mirror" and (index - first) % 2 == 1 for index in range(count)]
-        return [flip(openings, centre) if turn else openings for turn in turned], 1.0
+        if fixed:
+            # Holes and reserved metal stay where they are: the drawing turns inside the frame that holds them.
+            mirrored = field
+        else:
+            # The whole piece is turned: a drawing open on one edge stays open, on the other edge.
+            mirrored, centre = (width - field[2], field[1], width - field[0], field[3]), (width / 2, centre[1])
+        return [(flip(openings, centre), mirrored) if turn else (openings, field) for turn in turned], 1.0
     left, right = field[0], (count - 1) * step + field[2]
     scale = (right - left) / (field[2] - field[0])
     height = field[3] - field[1]
@@ -62,7 +81,7 @@ def _laid(openings, field, series, target):
     ]
     if series["reading"] == "right_to_left":
         canvas = flip(canvas, ((left + right) / 2, 0))
-    return [[affinity.translate(p, -index * step) for p in canvas] for index in range(count)], scale
+    return [([affinity.translate(p, -index * step) for p in canvas], field) for index in range(count)], scale
 
 
 def prepare_series(root, request):
@@ -93,16 +112,18 @@ def prepare_series(root, request):
     if frame is None:
         raise InputError("Ce panneau n’a pas de dessin à disposer en série.")
     field = (frame["left"], frame["top"], width - frame["right"], height - frame["bottom"])
-    laid, scale = _laid(openings, field, series, target)
+    laid, scale = _laid(openings, field, series, target, bool(rows))
     before = _summary(prepare_project_analysis(root, settings, project=project).analyze(source))
     analysis = prepare_project_analysis(root, target, project=project)
     analysis.brief = new_brief = _brief_for(brief, target, rows)
     pieces, described, marks = [], [], []
-    for index, shapes in enumerate(laid, 1):
-        kept, cut, dropped = clip(shapes, box(*field), settings.hole_alert_mm)
+    for index, (shapes, window) in enumerate(laid, 1):
+        kept, cut, dropped = clip(shapes, box(*window), settings.hole_alert_mm)
+        kept = to_edge(kept, width, height)
         piece = box(0, 0, width, height).difference(unary_union(kept)) if kept else box(0, 0, width, height)
         for row in rows:
             piece = piece.difference(_box(row["rect_mm"])).union(source.intersection(_box(row["rect_mm"])))
+        check_contours(piece)
         same = next((n for n, other in enumerate(pieces, 1) if other.symmetric_difference(piece).area < 1e-3), None)
         pieces.append(piece)
         marks.append({"mark": f"P{index}", "panel": index, "same_as": None if same is None else f"P{same}"})

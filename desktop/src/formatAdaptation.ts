@@ -24,7 +24,9 @@ type Figures = {
   mass_kg: number;
   cut_length_mm: number;
   geometry_status: string;
-  findings: { code: string; severity: string; message: string }[];
+  /** The overall verdict, wind and sheet included. */
+  verdict: { status: 'ok' | 'review' | 'blocked'; label: string };
+  findings: { code: string; severity: string; message: string; blocking: boolean }[];
 };
 export type AdaptedPanel = {
   panel: number;
@@ -110,15 +112,27 @@ export function scaleText(scale: number): string {
   return `Dessin agrandi ${scale < 2 ? `de ${mm((scale - 1) * 100)} %` : `${mm(scale)} fois`}, sans déformation.`;
 }
 
+/** What the change brings that the original did not have, the rules it breaks apart from what is to be examined. */
+export function newFindings({ before, after }: Pick<AdaptedPanel, 'before' | 'after'>) {
+  const left = before.findings.map((row) => row.code);
+  const fresh = (after?.findings ?? []).filter(({ code }) => {
+    const known = left.indexOf(code);
+    if (known >= 0) left.splice(known, 1);
+    return known < 0;
+  });
+  const messages = (blocking: boolean) => [
+    ...new Set(fresh.filter((row) => row.blocking === blocking).map((row) => row.message)),
+  ];
+  return { broken: messages(true), toExamine: messages(false) };
+}
+
 /** What the change did to the drawing, in the order the user should read it. */
 export function consequences(panel: AdaptedPanel): string[] {
-  const { drawing, before, after } = panel;
+  const { drawing, after } = panel;
   if (!drawing || !after) return [];
   const lines: string[] = [];
   const many = (count: number, one: string, several: string) =>
     count === 1 ? `Un ajour ${one}.` : `${count} ajours ${several}.`;
-  if (after.geometry_status === 'rejected' && before.geometry_status !== 'rejected')
-    lines.push('Le dessin adapté n’est pas découpable tel quel : du métal se détache ou une réserve est entamée.');
   if (drawing.merged_openings)
     lines.push(many(drawing.merged_openings, 'en rejoint un autre', 'se rejoignent : des barres disparaissent'));
   if (drawing.dropped_openings)

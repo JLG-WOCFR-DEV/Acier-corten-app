@@ -20,8 +20,8 @@ Pour un passage, la position la plus défavorable est cherchée tous les 25 mm (
 
 | Contrôle | Résultat |
 |---|---|
-| Suite Python | 2 710 réussis, 1 ignoré |
-| Tests d’interface | 824 réussis |
+| Suite Python | 2 725 réussis, 1 ignoré |
+| Tests d’interface | 825 réussis |
 | Contrats Rust | 4 tests, 110 opérations (4 manquaient avant ce lot) |
 | Recettes navigateur | besoin d'intimité 28 points, accessibilité 17, espace de travail 11, parcours 12 |
 | Recette E1 | 16 % échoue pour 15 % sans tolérance ; joint, hauteur, panneau et épaisseur périment la mesure (tests) |
@@ -105,4 +105,20 @@ Quand une situation « au plus » n'est pas tenue, le bloc d'intimité propose �
 
 Défaut trouvé pendant cette revue et corrigé : les cartes annonçaient « à examiner » pour un panneau que l'application jugeait ensuite « Non découpable ». Elles donnent maintenant le verdict complet, vent compris.
 
-Réserves E5 : les seuils, dont le vent et la flexion, sont provisoires et non confirmés par Oxymax. Un ajour qui déborde largement de la bande n'est ni resserré ni fermé ; seules les barres le traversent. L'effet esthétique reste à juger à l'œil. Les aperçus de E3 et E4 donnent le nombre de constats, mais pas encore ce verdict complet : il n'apparaît qu'à l'ouverture de la copie.
+Réserves E5 : les seuils, dont le vent et la flexion, sont provisoires et non confirmés par Oxymax. Un ajour qui déborde largement de la bande n'est ni resserré ni fermé ; seules les barres le traversent. L'effet esthétique reste à juger à l'œil.
+
+## Complément — Le verdict complet dans les aperçus de E3 et E4
+
+« Adapter à un autre format… » et « Composer une série… » donnent maintenant le verdict du panneau, vent compris, et nomment les constats que l'original n'avait pas. Une règle enfreinte est signalée à part. La copie reste possible : on peut vouloir épaissir ensuite.
+
+| Contrôle | Résultat |
+|---|---|
+| 38 motifs × 5 adaptations, copie ouverte et comparée | 187 verdicts et listes de constats identiques à l'aperçu ; les 3 autres essais sont le panneau plein, refusé en série avec explication |
+| Copies jugées « Non découpable » | 50 sur ces 187 ; le motif d'origine peut déjà l'être. L'ancien aperçu ne donnait que le nombre de constats |
+| Application installée | 900 → 1 400 mm : « Non découpable » annoncé avec sa raison, même verdict à l'ouverture de la copie ; série en miroir, verdict par pièce |
+
+Trois défauts trouvés par cette comparaison, et corrigés :
+
+- **Copie impossible après un aperçu correct.** Agrandi, un ajour ouvert sur le bord de la plaque pouvait s'arrêter à 5 × 10⁻¹¹ mm de celui-ci, et le fichier était refusé. Il est maintenant posé exactement sur le bord.
+- **Miroir d'un dessin ouvert d'un seul côté.** Retourné dans le même cadre, un cercle venait toucher le bord opposé en un point. Sans perçage ni réserve, la pièce entière est retournée, marges comprises. Avec des éléments fixes, le cadre reste en place et un contact de ce genre est refusé dès l'aperçu, avec la raison.
+- **« 49 ajours sont coupés par le cadre »** alors qu'aucun ne l'était. Le compte se fait désormais sur la surface ; cette correction est testée, mais n'a pas été revue dans l'application.

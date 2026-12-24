@@ -17,6 +17,7 @@ export async function exerciseFormatAdaptation() {
   await click('Préparer l’aperçu', dialog());
   await until(() => dialog().querySelector('.format-preview'));
   check('the first request lets the engine find the fixed elements', !('locks' in f.requests[0]));
+  check('a copy without new finding says nothing more', !dialog().querySelector('.new-findings'));
   check('both formats are dimensioned', dialog().querySelectorAll('.format-plates figcaption').length === 2);
   const [before, after] = [...dialog().querySelectorAll('.format-plate')].map((node) => node.clientWidth);
   check('both plates share one scale', Math.abs(after / before - 914.4 / 900) < 0.01);
@@ -43,6 +44,12 @@ export async function exerciseFormatAdaptation() {
   await enter(dialog().querySelector('.format-position input'), 200);
   await click('Préparer l’aperçu', dialog());
   await until(() => status().includes('Aperçu à jour'));
+  const blocking = dialog().querySelector('.new-findings[data-blocking]');
+  check(
+    'the verdict of the copy is said before it is made, with the rule it breaks',
+    dialog().querySelector('.variant-table').textContent.includes('Non découpable') &&
+      blocking?.textContent.includes('flexion'),
+  );
   check('the given position is sent', f.requests.at(-1).locks[1].position_mm[0] === 200);
   await click('Ne plus fixer', dialog().querySelectorAll('.format-locks li')[0]);
   check('releasing an element asks for a new preview', status().includes('préparez de nouveau'));

@@ -135,3 +135,10 @@
   fill: var(--text-secondary);
   opacity: 0.35;
 }
+.new-findings ul {
+  padding-left: 1.1rem;
+}
+.new-findings[data-blocking] {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--danger-text);
+}

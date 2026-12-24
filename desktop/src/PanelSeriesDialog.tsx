@@ -11,6 +11,7 @@ import {
   type Series,
   type SeriesPreview,
 } from './formatAdaptation';
+import NewFindings from './NewFindings';
 import { decimals, svgImage } from './workbench/display';
 import Field from './workbench/Field';
 import type { Data } from './workbench/types';
@@ -71,7 +72,7 @@ const Assembly = memo(function Assembly({ answer }: { answer: SeriesPreview }) {
             <th scope="col">À découper</th>
             <th scope="col">Masse</th>
             <th scope="col">Coupe</th>
-            <th scope="col">Constats</th>
+            <th scope="col">Verdict</th>
           </tr>
         </thead>
         <tbody>
@@ -83,7 +84,7 @@ const Assembly = memo(function Assembly({ answer }: { answer: SeriesPreview }) {
                 <td>{piece.same_as ? `Identique à ${piece.same_as}` : 'Dessin propre'}</td>
                 <td>{decimals(row.after?.mass_kg, 1)} kg</td>
                 <td>{decimals((row.after?.cut_length_mm ?? Number.NaN) / 1000, 1)} m</td>
-                <td>{row.after?.findings.length}</td>
+                <td>{row.after?.verdict.label}</td>
               </tr>
             );
           })}
@@ -98,6 +99,12 @@ const Assembly = memo(function Assembly({ answer }: { answer: SeriesPreview }) {
                 {series.pieces[index]!.mark} : {line}
               </p>
             )),
+      )}
+      {panels.map(
+        (row, index) =>
+          !series.pieces[index]!.same_as && (
+            <NewFindings key={series.pieces[index]!.mark} row={row} mark={series.pieces[index]!.mark} />
+          ),
       )}
     </div>
   );

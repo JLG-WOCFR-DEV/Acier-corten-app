@@ -279,7 +279,7 @@ def _conflicts(before, after, rows, was):
         for code, count in gained.items():
             finding = next(f for f in new["findings"] if f["code"] == code)
             text = f"{finding['message']} ({count} fois)" if count > 1 else finding["message"]
-            found.append({"message": text, "blocking": finding["severity"] == "error" or code in verdict.BLOCKING})
+            found.append({"message": text, "blocking": finding["blocking"]})
     for old, new in zip(was, rows):
         if new["limit"] and new["limit"]["sense"] == "at_least" and old["verdict"] == "met" != new["verdict"]:
             text = f"« {new['name']} » demande une vue ouverte, qui n’est plus tenue."

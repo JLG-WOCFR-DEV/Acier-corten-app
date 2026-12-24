@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   asked,
   consequences,
+  newFindings,
   edgesText,
   frameText,
   interval,
@@ -31,13 +32,24 @@ test('an even frame is said once', () => {
   assert.equal(frameText(null), 'plaque pleine');
 });
 
-test('lost bars, cut openings and a refused drawing are said', () => {
+test('only what the original did not have is said, broken rules apart', () => {
+  const [panel] = formatPreview({ width_mm: 500, height_mm: 1800, mode: 'crop' }).panels;
+  assert.deepEqual(newFindings(panel), {
+    broken: ['La flexion dépasse la limite élastique.'],
+    toExamine: ['Métal étroit à vérifier.'],
+  });
+  assert.deepEqual(newFindings({ before: panel.after, after: panel.after }), { broken: [], toExamine: [] });
+  const twice = { ...panel.after, findings: [...panel.after.findings, panel.after.findings[0]] };
+  assert.deepEqual(newFindings({ before: panel.after, after: twice }).toExamine, ['Métal étroit à vérifier.']);
+  assert.deepEqual(newFindings({ before: panel.after, after: null }), { broken: [], toExamine: [] });
+});
+
+test('lost bars and cut openings are said', () => {
   const [panel] = formatPreview({ width_mm: 800, height_mm: 1800, mode: 'crop' }).panels;
   const drawing = { ...panel.drawing, merged_openings: 3, dropped_openings: 1, cut_openings: 2, scale: 1.02 };
-  const lines = consequences({ ...panel, drawing, after: { ...panel.after, geometry_status: 'rejected' } });
-  assert.equal(lines.length, 4);
-  assert.match(lines[0], /pas découpable/);
-  assert.match(lines[1], /3 ajours se rejoignent/);
+  const lines = consequences({ ...panel, drawing, after: panel.after });
+  assert.equal(lines.length, 3);
+  assert.match(lines[0], /3 ajours se rejoignent/);
   assert.match(scaleText(1.02), /de 2 %/);
   assert.match(scaleText(3.4), /3,4 fois/);
   assert.equal(scaleText(1), '');

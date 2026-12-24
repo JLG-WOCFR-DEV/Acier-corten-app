@@ -2,7 +2,7 @@
 
 import pytest
 from shapely import affinity, wkt
-from shapely.geometry import LineString, box
+from shapely.geometry import LineString, Point, box
 from shapely.ops import unary_union
 from test_format_adaptation import _project
 
@@ -117,3 +117,64 @@ def test_unreadable_series_are_refused(tmp_path, bad):
 def test_a_solid_plate_has_nothing_to_lay_out(tmp_path):
     with pytest.raises(InputError, match="pas de dessin"):
         prepare(_project(tmp_path, box(0, 0, 900, 1800)), _series())
+
+
+def _open_edge():
+    """Slots cut through the right edge, as on a drawing that goes on behind its post."""
+    slots = [box(730.1, y, 900, y + 170.3) for y in (115.1, 415.7, 1015.3)]
+    return box(0, 0, 900, 1800).difference(unary_union([box(75.7, 700.3, 600.1, 900.9), *slots]))
+
+
+@pytest.mark.parametrize("adaptation", [
+    _series(layout="mirror"),
+    _series(layout="mirror", reading="right_to_left", panels=2),
+    _series(layout="panorama"),
+    {"width_mm": 914.4, "height_mm": 1828.8, "mode": "redistribute"},
+    # Enlarged to these widths, an opening ends 5·10⁻¹¹ mm short of the edge.
+    {"width_mm": 922.3, "height_mm": 1828.8, "mode": "crop"},
+    {"width_mm": 1070.3, "height_mm": 1828.8, "mode": "crop"},
+])
+def test_a_drawing_open_on_the_edge_of_the_plate_can_be_copied(tmp_path, monkeypatch, adaptation):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    root = _project(tmp_path, _open_edge())
+    ready = prepare(root, adaptation)
+    for piece in ready["after"]:
+        assert all(ring.distance(piece.exterior) > 1 for ring in piece.interiors)
+    version = projects.load(root)[1]["updated_utc"]
+    copy = dispatch({"operation": "duplicate_project", "path": str(root), "expected_updated_utc": version,
+                     "name": "Bord ouvert", "adaptation": adaptation})
+    assert len(copy["panels"]) == len(ready["after"])
+
+
+def _round_openings(holes=()):
+    """75 mm of metal on the left, none on the right: a disc against the left margin, half a disc on the edge."""
+    discs = [Point(75 + 85, y).buffer(85) for y in (200, 800, 1400)] + [Point(900, y).buffer(75) for y in (500, 1100)]
+    return box(0, 0, 900, 1800).difference(unary_union([*discs, *(Point(x, y).buffer(6) for x, y in holes)]))
+
+
+def test_a_drawing_open_on_one_side_is_turned_with_its_margins(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    root = _project(tmp_path, _round_openings())
+    ready = prepare(root, _series(layout="mirror", panels=2))
+    turned = affinity.scale(ready["before"][0], -1, 1, origin=(450, 900))
+    assert ready["after"][1].symmetric_difference(turned).area < 1e-3
+    version = projects.load(root)[1]["updated_utc"]
+    copy = dispatch({"operation": "duplicate_project", "path": str(root), "expected_updated_utc": version,
+                     "name": "Miroir", "adaptation": _series(layout="mirror", panels=2)})
+    assert len(copy["panels"]) == 2
+
+
+def test_contours_that_would_meet_are_refused_at_the_preview(tmp_path):
+    """The fixing holes hold the frame in place: turned inside it, the disc of the left margin meets the right edge."""
+    root = _project(tmp_path, _round_openings(holes=[(20, 20), (20, 1780)]))
+    before = _inventory(root)
+    with pytest.raises(InputError, match="en un point"):
+        prepare(root, _series(layout="mirror", panels=2))
+    assert _inventory(root) == before
+
+
+@pytest.mark.parametrize("layout, cut", [("repeat", 0), ("mirror", 0), ("panorama", None)])
+def test_only_the_openings_really_cut_are_counted(tmp_path, layout, cut):
+    rows = prepare(_project(tmp_path), _series(layout=layout))["panels"]
+    counts = [row["drawing"]["cut_openings"] for row in rows]
+    assert all(counts) if cut is None else counts == [cut] * 3

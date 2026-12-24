@@ -510,6 +510,8 @@ const privacyInstallation = { post_width_mm: nonnegative, ground_clearance_mm: n
 const situations = <S extends Schema.Top>(row: S) =>
   Schema.Array(row).check(Schema.isMinLength(1), Schema.isMaxLength(8));
 export const PrivacyNeed = record({ ...privacyInstallation, situations: situations(record(privacySituation)) });
+/** The overall verdict (verdict.py), wind and sheet included; `geometryStatus` only knows the cut. */
+const overallVerdict = record({ status: Schema.Literals(['ok', 'review', 'blocked']), label: text });
 export const PrivacyVariantKind = Schema.Literals(['shrink', 'bars', 'close']);
 const percentage = finite.check(Schema.isBetween({ minimum: 0, maximum: 100 }));
 /** Roadmap E5: metal added only where the target is seen, or what no drawing can hide. */
@@ -546,8 +548,7 @@ export const PrivacyVariants = record({
       mass_delta_kg: finite,
       cut_length_delta_mm: finite,
       added_metal_mm2: finite,
-      /** The overall verdict once applied, wind included. */
-      verdict: record({ status: Schema.Literals(['ok', 'review', 'blocked']), label: text }),
+      verdict: overallVerdict,
       /** A blocking one leaves a rule or another need unmet once the variant is applied. */
       conflicts: Schema.Array(record({ message: text, blocking: Schema.Boolean })),
       situations: situations(
@@ -597,7 +598,8 @@ const formatFigures = record({
   mass_kg: nonnegative,
   cut_length_mm: nonnegative,
   geometry_status: geometryStatus,
-  findings: Schema.Array(record({ code: text, severity: text, message: text })),
+  verdict: overallVerdict,
+  findings: Schema.Array(record({ code: text, severity: text, message: text, blocking: Schema.Boolean })),
 });
 export const FormatPreview = record({
   schema_version: Schema.Literal(1),

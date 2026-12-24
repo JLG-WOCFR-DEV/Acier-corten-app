@@ -12,12 +12,14 @@ Nothing is applied here to the project shown: the adapted drawing goes to an ind
 from dataclasses import asdict, replace
 from math import isclose, isfinite, pi
 
+import numpy as np
+import shapely
 from shapely import affinity, wkt
 from shapely.geometry import box
 from shapely.ops import unary_union
 
-from . import projects
-from .geometry import polygons
+from . import projects, verdict
+from .geometry import polygons, rings_to_region
 from .mechanical_case import strict
 from .model import InputError, Settings
 
@@ -161,6 +163,36 @@ def _spread(opening, field, new_field):
     return affinity.translate(opening, *moves)
 
 
+def to_edge(openings, width, height):
+    """Openings that end on the edge of the plate, up to rounding, put exactly on it. Moved or turned, one can stop
+    a hair short: it would be a hole touching the outline, which no drawing file may hold."""
+
+    def snap(points):
+        points = points.copy()
+        for axis, size in enumerate((width, height)):
+            for edge in (0, size):
+                points[abs(points[:, axis] - edge) < CLOSE_MM, axis] = edge
+        return points
+
+    return [shapely.transform(p, snap) for p in openings]
+
+
+def check_contours(geometry):
+    """Refuse at the preview what the copy could not be read back from: contours that meet, once written to a file."""
+    rings = [
+        [tuple(point) for point in np.round(np.asarray(ring.coords)[:, :2], 9).tolist()]
+        for part in polygons(geometry)
+        for ring in (part.exterior, *part.interiors)
+    ]
+    try:
+        rings_to_region(rings)
+    except InputError as error:
+        raise InputError(
+            "Un ajour toucherait le bord de la plaque ou un autre ajour en un point : rien n’y tiendrait à la découpe. "
+            "Choisissez une autre disposition, un autre format ou l’autre façon d’adapter."
+        ) from error
+
+
 def clip(openings, window, narrowest):
     """Openings cut by a field, how many are cut, and how many become too narrow to keep.
 
@@ -171,7 +203,8 @@ def clip(openings, window, narrowest):
         if not inside:
             continue
         wide = [p for p in inside if not p.buffer(-narrowest / 2).is_empty]
-        if len(inside) != 1 or not inside[0].equals_exact(opening, 1e-6):
+        # By area: the same contour can come back from the other end.
+        if opening.area - sum(p.area for p in inside) > SMALLEST_AREA_MM2:
             cut += bool(wide)
         dropped += not wide
         kept.extend(wide)
@@ -210,6 +243,7 @@ def _adapt_panel(geometry, locks, settings, target, mode):
                 window,
                 settings.hole_alert_mm,
             )
+    moved = to_edge(moved, new_width, new_height)
     joined = unary_union(moved) if moved else box(0, 0, 0, 0)
     merged = max(0, len(moved) - len(polygons(joined))) if mode == "redistribute" else 0
     changed = box(0, 0, new_width, new_height).difference(joined)
@@ -220,6 +254,7 @@ def _adapt_panel(geometry, locks, settings, target, mode):
         changed = changed.difference(_box(lock["new_rect_mm"])).union(content)
     if not changed.is_valid or changed.is_empty:
         raise InputError("Le dessin adapté n’est pas valide.")
+    check_contours(changed)
     left = [
         p
         for p in _openings(changed, new_width, new_height)
@@ -274,13 +309,23 @@ def _brief_for(brief, target, rows):
 
 
 def _summary(report):
+    """Figures of one analysed panel, with the verdict the application gives it: wind and sheet included."""
     metrics = report["metrics"]
     return {
         "metal_area_mm2": metrics["metal_area_mm2"],
         "mass_kg": metrics["mass_kg"],
         "cut_length_mm": metrics["cut_length_mm"],
         "geometry_status": report["geometry_status"],
-        "findings": [{"code": f["code"], "severity": f["severity"], "message": f["message"]} for f in report["findings"]],
+        "verdict": {key: report["verdict"][key] for key in ("status", "label")},
+        "findings": [
+            {
+                "code": f["code"],
+                "severity": f["severity"],
+                "message": f["message"],
+                "blocking": f["severity"] == "error" or f["code"] in verdict.BLOCKING,
+            }
+            for f in report["findings"]
+        ],
     }
 
 

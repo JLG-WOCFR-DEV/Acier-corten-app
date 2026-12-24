@@ -7,9 +7,19 @@ const figures = {
   mass_kg: 12,
   cut_length_mm: 9000,
   geometry_status: 'review_required',
+  verdict: { status: 'ok', label: 'Découpable selon les seuils provisoires' },
   findings: [],
 };
 const edges = ([x, y, w, h], [width, height]) => ({ left: x, top: y, right: width - x - w, bottom: height - y - h });
+
+/** A narrow format whose drawing no longer holds in the wind. */
+export const windy = {
+  verdict: { status: 'blocked', label: 'Non découpable selon les seuils provisoires' },
+  findings: [
+    { code: 'THIN_METAL', severity: 'warning', message: 'Métal étroit à vérifier.', blocking: false },
+    { code: 'WIND_YIELD', severity: 'warning', message: 'La flexion dépasse la limite élastique.', blocking: true },
+  ],
+};
 
 export function formatPreview({ width_mm, height_mm, mode, locks = [hole] }) {
   const before = [900, 1800],
@@ -47,7 +57,7 @@ export function formatPreview({ width_mm, height_mm, mode, locks = [hole] }) {
       {
         panel: 1,
         before: figures,
-        after: applicable ? { ...figures, mass_kg: 12.4 } : null,
+        after: applicable ? { ...figures, mass_kg: 12.4, ...(width_mm < 600 ? windy : {}) } : null,
         before_svg: svg(before),
         after_svg: applicable ? svg(after) : null,
         drawing: applicable

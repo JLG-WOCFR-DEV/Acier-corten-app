@@ -19,6 +19,7 @@ import {
   type Lock,
   type Mode,
 } from './formatAdaptation';
+import NewFindings from './NewFindings';
 import RectInputs, { type Rect } from './RectInputs';
 import { decimals, svgImage } from './workbench/display';
 import Field from './workbench/Field';
@@ -71,6 +72,7 @@ const PanelComparison = memo(function PanelComparison({ row, preview }: { row: A
       `${decimals(before.cut_length_mm / 1000, 1)} m`,
       after ? `${decimals(after.cut_length_mm / 1000, 1)} m` : '—',
     ],
+    ['Verdict', before.verdict.label, after?.verdict.label ?? '—'],
     ['Constats', String(before.findings.length), after ? String(after.findings.length) : '—'],
   ];
   if (drawing) figures.unshift(['Cadre', frameText(drawing.frame_before_mm), frameText(drawing.frame_after_mm)]);
@@ -116,6 +118,7 @@ const PanelComparison = memo(function PanelComparison({ row, preview }: { row: A
       {[...consequences(row), scaleText(drawing?.scale ?? 1)].filter(Boolean).map((line) => (
         <p key={line}>{line}</p>
       ))}
+      <NewFindings row={row} />
     </section>
   );
 });
