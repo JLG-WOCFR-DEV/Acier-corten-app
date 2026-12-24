@@ -199,7 +199,7 @@ export function AppearancePanel({
           ? ' Stades typiques en extérieur : les fleurs de zinc se ternissent en un gris mat, à un rythme qui dépend de l’ambiance.'
           : ''}
         {garden
-          ? ' Ambiance illustrative : silhouette de 1,75 m et deux poteaux pour l’échelle ; cadre et fixations non représentés. Heure solaire vraie (midi : soleil au sud), sans relief ni obstacle alentour ; en été, l’heure légale a environ deux heures d’avance.'
+          ? ' Jardin photographié, sans rapport avec votre site. Pour l’échelle : une personne de 1,75 m et deux poteaux, ou un socle de 1 m sous une petite pièce ; cadre et fixations non représentés. Heure solaire vraie (midi : soleil au sud), sans relief ni obstacle alentour ; en été, l’heure légale a environ deux heures d’avance.'
           : ''}
       </p>
     </details>

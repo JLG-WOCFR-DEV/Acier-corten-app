@@ -3,11 +3,11 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { readMaterialAsset } from '../services/materialAssets.ts';
 import { releasePixels } from './procedural.ts';
 
-/** Photographed CC0 environments (public/materials/SOURCES.md): a softbox studio and an overcast field. */
-export type EnvironmentName = 'studio' | 'overcast';
+/** Photographed CC0 environment (public/materials/SOURCES.md): a softbox studio. */
+export type EnvironmentName = 'studio';
 // Mean luminance each environment is scaled to, so swapping it in keeps the exposure the procedural
 // environment it replaces was tuned for.
-export const ENVIRONMENT_MEAN: Record<EnvironmentName, number> = { studio: 0.8, overcast: 0.45 };
+export const ENVIRONMENT_MEAN: Record<EnvironmentName, number> = { studio: 0.8 };
 const environments = new WeakMap<THREE.WebGLRenderer, Map<EnvironmentName, Promise<THREE.WebGLRenderTarget>>>();
 /** Scales linear RGBA pixels in place to a mean luminance; returns the factor. */
 export function normaliseLuminance(data: Float32Array, mean: number) {
@@ -17,7 +17,7 @@ export function normaliseLuminance(data: Float32Array, mean: number) {
   for (let i = 0; i < data.length; i++) if (i % 4 !== 3) data[i] *= factor;
   return factor;
 }
-/** Prefiltered once per renderer; it lives as long as the renderer's context, like the garden sky. */
+/** Prefiltered once per renderer; it lives as long as the renderer's context. */
 export function hdrEnvironment(renderer: THREE.WebGLRenderer, name: EnvironmentName) {
   let byName = environments.get(renderer);
   if (!byName) environments.set(renderer, (byName = new Map()));

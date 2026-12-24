@@ -64,7 +64,7 @@ LAYERS = {
         "metalness": "Metal009/Metal009_1K-JPG_Metalness.jpg",
     }),
 }
-HDRI = {"studio": "hdri/monochrome_studio_03_1k.hdr", "overcast": "hdri/farmland_overcast_1k.hdr"}
+HDRI = {"studio": "hdri/monochrome_studio_03_1k.hdr"}
 
 
 def square(path, mode, size):

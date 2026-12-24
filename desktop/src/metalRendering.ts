@@ -449,8 +449,8 @@ export function physicalUVs(geometry: THREE.BufferGeometry, tileMm: number): THR
   }
   return geometry;
 }
-/** The studio's reflected environment: a computed room at once, then the photographed softbox studio. Garden
- * scenes restore `scene.userData.studioEnvironment` when they leave, whichever of the two it is by then. */
+/** The studio's reflected environment: a computed room at once, then the photographed softbox studio. Photographed
+ * places restore `scene.userData.studioEnvironment` when they leave, whichever of the two it is by then. */
 export function createStudioEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Scene, onChange?: () => void) {
   const room = new RoomEnvironment(),
     generator = new THREE.PMREMGenerator(renderer),

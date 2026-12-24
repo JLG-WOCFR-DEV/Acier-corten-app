@@ -149,6 +149,8 @@ export function placeDome(picture: THREE.Texture, heading: number) {
       heading: { value: heading / 360 },
       radius: { value: 1 },
       eye: { value: CAPTURE_MM },
+      // The hour asked for, on a picture taken in full daylight.
+      tint: { value: new THREE.Color(1, 1, 1) },
     },
     vertexShader: `uniform float radius, eye;
 varying vec3 seen;
@@ -159,14 +161,18 @@ void main() {
 }`,
     fragmentShader: `uniform sampler2D picture;
 uniform float heading;
+uniform vec3 tint;
 varying vec3 seen;
 void main() {
   vec3 ray = normalize(seen);
   vec2 at = vec2(atan(ray.z, ray.x) / 6.28318531 + 0.25 + heading, 0.5 - asin(clamp(ray.y, -1.0, 1.0)) / 3.14159265);
-  gl_FragColor = vec4(texture2D(picture, at).rgb, 1.0);
+  gl_FragColor = vec4(texture2D(picture, at).rgb * tint, 1.0);
   #include <colorspace_fragment>
 }`,
-    side: THREE.DoubleSide,
+    // Seen from inside only: from under the ground, the panel stays in view.
+    side: THREE.BackSide,
+    // Drawn first and behind everything: what lies on the ground needs no gap above it.
+    depthWrite: false,
     toneMapped: false,
     fog: false,
   });

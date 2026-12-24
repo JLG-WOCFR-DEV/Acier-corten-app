@@ -164,15 +164,21 @@ test('result walls receive cut coordinates so their striation maps resolve',()=>
  built.faces.dispose();built.walls.dispose();
 });
 
-test('the garden puts a 1.75 m figure and two posts beside a panel, none beside a small part',()=>{
- const scene=new THREE.Scene(),references=(w,h)=>{const p=createPresentation(scene,w,h,3,'garden'),found=[];p.group.traverse(m=>{if(m.userData.role==='scale-reference')found.push(m)});return {p,found};};
- const small=references(80,80);assert.equal(small.found.length,0);assert.equal(scaleReferenceBounds(80,80,3),null);small.p.dispose();
- const {p,found}=references(600,900);assert.equal(found.length,2+6);
- p.group.updateMatrixWorld(true);const box=new THREE.Box3();found.forEach(m=>box.expandByObject(m));
- assert.ok(Math.abs(box.min.y-(-450-0.1))<1,'standing on the ground');
- assert.ok(Math.abs(box.max.y-(-450-0.1+HUMAN_HEIGHT_MM))<1,'1.75 m tall');
- const framed=scaleReferenceBounds(600,900,3);assert.ok(framed.min[0]<=box.min.x&&framed.max[1]>=box.max.y-1&&framed.min[2]<=box.min.z);
- p.dispose();
+test('the garden puts a 1.75 m person and two posts beside a panel, and a small part on a plinth',async t=>{
+ // No photographed place, person or concrete here: the plain ones take their place.
+ t.mock.method(console,'warn',()=>{});
+ const shown=async(w,h)=>{
+  const scene=new THREE.Scene(),p=createPresentation(scene,w,h,3,'garden');await new Promise(done=>setTimeout(done,20));p.group.updateMatrixWorld(true);
+  const box=role=>{const all=p.group.children.filter(m=>m.userData.role===role),b=new THREE.Box3();all.forEach(m=>b.expandByObject(m));return {count:all.length,...b};};
+  const found={post:box('support'),person:box('target'),plinth:box('plinth'),ground:box('ground')};p.dispose();assert.equal(scene.children.length,0);return found;
+ };
+ const small=await shown(80,80);assert.deepEqual([small.post.count,small.person.count,small.plinth.count],[0,0,1]);assert.equal(scaleReferenceBounds(80,80,3),null);
+ assert.ok(Math.abs(small.plinth.max.y-(-40-0.1))<.01,'the part stands on the plinth');
+ assert.ok(Math.abs(small.plinth.min.y-small.ground.max.y)<.01&&Math.abs(small.plinth.max.y-small.plinth.min.y-1000)<.01,'which stands 1 m above the ground');
+ const panel=await shown(600,900);assert.deepEqual([panel.post.count,panel.person.count,panel.plinth.count],[2,1,0]);
+ assert.ok(Math.abs(panel.person.min.y-(-450-0.1))<1,'standing on the ground');
+ assert.ok(Math.abs(panel.person.max.y-(-450-0.1+HUMAN_HEIGHT_MM))<1,'1.75 m tall');
+ const framed=scaleReferenceBounds(600,900,3);assert.ok(framed.min[0]<=panel.person.min.x&&framed.max[0]>=panel.post.max.x&&framed.max[1]>=panel.person.max.y-1&&framed.min[2]<=panel.person.min.z);
 });
 
 test('the camera frames the garden references with a margin, and the plate alone elsewhere',()=>{

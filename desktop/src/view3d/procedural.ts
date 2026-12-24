@@ -90,19 +90,3 @@ export function normalBytes(heights: Float32Array, size: number, strength = 2) {
     }
   return normal;
 }
-/** Colour and normal maps of a periodic surface sampled on a size × size grid. */
-export function surfaceMaps(
-  size: number,
-  sample: (u: number, v: number) => { rgb: Rgb; height: number },
-  strength = 2,
-) {
-  const color = new Uint8Array(size * size * 4),
-    heights = new Float32Array(size * size);
-  for (let y = 0; y < size; y++)
-    for (let x = 0; x < size; x++) {
-      const s = sample(x / size, y / size);
-      writeRgb(color, (y * size + x) * 4, s.rgb);
-      heights[y * size + x] = s.height;
-    }
-  return { map: dataTexture(color, size, true), normalMap: dataTexture(normalBytes(heights, size, strength), size) };
-}

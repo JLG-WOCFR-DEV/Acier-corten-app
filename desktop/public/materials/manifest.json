@@ -123,10 +123,6 @@
   "studio": {
    "source": "monochrome_studio_03_1k.hdr",
    "sha256": "ee4bbd1f5a0007cb1bc365c0f1960734e4cfa8abf07580e38f0bc8f86b343377"
-  },
-  "overcast": {
-   "source": "farmland_overcast_1k.hdr",
-   "sha256": "990de173b00c0653e751060d7d6ee08666168b2812868d6b391a502cd2cf72e5"
   }
  },
  "figures": {
@@ -214,6 +210,16 @@
     "place-courtyard.webp": "8529dc93cf94258578bcb0a2512469ff11ddb2de61699fcf85602eac44de2e44",
     "place-courtyard.hdr": "d982096b1899ec8ee1d9a1372bd44eedc3258992c64f6cee107d2d4b1e71949a"
    }
+  }
+ },
+ "plinth": {
+  "sources": {
+   "plastered_wall_04_diff_8k.jpg": "5434e7d7951ba5f5461f8b9527f7e5d42529a346da1162357e05aca23391ce20",
+   "plastered_wall_04_nor_gl_8k.jpg": "958d12ebeb59284e8a09982c9140232c6e8a1461ca355e514692cbed8e9e7f1a"
+  },
+  "outputs": {
+   "plinth-color.webp": "21cabc3491204f5979ea8a97b54ab45e542ea30d21966b08a451153b2fdc4a07",
+   "plinth-normal.jpg": "9108d5d32246e2d0a07d9fc97795bea0156c9135c01e5d54f89d8a5512b47618"
   }
  }
 }

@@ -55,6 +55,15 @@ export async function exerciseMaterialLight() {
       position: [target[0] + Math.cos(a) * distance, target[1], Math.sin(a) * distance],
     };
   };
+  // The garden is read, decoded and sent to the graphics card once; until then a plain ground stands in for it.
+  await look({ appearance: { scene: 'garden' }, pose: aim(openings.hole, 8) });
+  await until(() => performance.getEntriesByName(new URL('/materials/place-garden.webp', location).href).length);
+  for (let last, now = ''; last !== now;) {
+    last = now;
+    await wait(1500);
+    const read = reader(canvas, aim(openings.hole, 8));
+    now = [-400, 0, 400].map((x) => Math.round(read(x, 0))).join();
+  }
   for (const scene of ['studio', 'raking', 'garden'])
     for (const [name, angle, through] of [
       ['hole', 8, true],
@@ -103,6 +112,16 @@ export async function exerciseMaterialLight() {
     );
   }
 
+  // The lawn beside the panel and the panel itself, once the sun has set, then at noon.
+  const lawn = { target: [0, 0, 0], position: [3000, 1500, 4200] },
+    lit = async (sun) => {
+      const read = await look({ appearance: { preset: 'corten', scene: 'garden' }, sun, pose: lawn });
+      return [read(1500, -1400), read(0, 0)].map(Math.round);
+    },
+    night = await lit({ month: 12, hour: 4, facing: 'S' }),
+    day = await lit({ month: 6, hour: 12, facing: 'S' });
+  check(`the garden follows the hour (${day.join(' / ')} then ${night.join(' / ')})`, day[0] > night[0] + 40);
+
   for (const details of document.querySelectorAll('.view3d-advanced, .material-appearance')) details.open = true;
   await until(() => button('Placer à contre-jour'), 'the garden did not offer the backlight');
   await click('Placer à contre-jour');
@@ -128,7 +147,7 @@ export async function exerciseMaterialLight() {
     },
     shownStage = () => document.querySelector('[for=corten-exposure]').textContent;
   await click('Voir un an d’évolution');
-  for (const deadline = performance.now() + 15000; performance.now() < deadline; await tick()) {
+  for (const deadline = performance.now() + 30000; performance.now() < deadline; await tick()) {
     if (seen.at(-1) !== shownStage()) seen.push(shownStage());
     const name = named();
     plates.set(name, [...(plates.get(name) ?? []), plate()]);

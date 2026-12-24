@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { Site } from '../siteForm.ts';
 import type { Ground, TargetKind } from '../situation.ts';
+import { plinth, PLINTH_MM, plinthSize } from './plinth.ts';
+import { skylight, sunlight } from './sun.ts';
 import { loadPerson, person, personFigure, type Person } from './figures.ts';
 import {
   CAPTURE_MM,
@@ -13,7 +15,8 @@ import {
   type PlaceSetting,
 } from './places.ts';
 
-/** What the situation view stands on and shows around the panel. Illustrative, outside the physics. */
+export type Supports = Pick<Site, 'supports' | 'brackets_per_edge' | 'horizontal_stiffeners'>;
+/** What the panel stands on and what is shown around it: a situation, or the garden set. Illustrative, outside the physics. */
 export type SiteSet = {
   /** Height of the ground in the scene. */
   floor: number;
@@ -21,9 +24,11 @@ export type SiteSet = {
   /** Share of the panel's outline that is metal. */
   solidity: number;
   /** The project's declared supports; nothing is drawn without them. */
-  supports: Site | null;
-  /** The figure looked at, and its place along +Z. */
-  target: { kind: Exclude<TargetKind, 'none'>; z: number } | null;
+  supports: Supports | null;
+  /** The figure looked at, and its place on the ground. */
+  target: { kind: Exclude<TargetKind, 'none'>; x?: number; z: number } | null;
+  /** Stand it on a concrete plinth: a part too small to be looked at from the ground. */
+  plinth?: boolean;
   /** Cast the sun's shadow. */
   shadow: boolean;
   /** The local photo, drawn over the whole background; `scaled` once a size reference is set. */
@@ -49,7 +54,13 @@ const CONTACTS = {
 
 type Bar = { x: number; y: number; z: number; width: number; height: number; depth: number };
 /** Boxes of the declared supports, behind the panel. A traverse with a recorded section keeps it. */
-export function supportBars(site: Site | null, width: number, height: number, thickness: number, floor: number): Bar[] {
+export function supportBars(
+  site: Supports | null,
+  width: number,
+  height: number,
+  thickness: number,
+  floor: number,
+): Bar[] {
   if (!site || site.supports === 'ground_stakes') return [];
   const bars: Bar[] = [],
     side = SUPPORT_MM,
@@ -104,6 +115,8 @@ type Tune = <T extends object>(target: T | undefined, values: Partial<T>) => voi
 export type SiteView = {
   /** The observer moved to (x, z) and sees up to `reach`: the place is centred on them, undistorted. */
   stand: (x: number, z: number, reach: number) => void;
+  /** The user's sun at this height above the horizon, and what it leaves of the place's own light. */
+  daylight: (elevation: number) => void;
   /** Light of the photographed place, once it is there. */
   setting?: PlaceSetting;
 };
@@ -125,13 +138,25 @@ export function buildSite(input: {
   onChange?: () => void;
 }): SiteView {
   const { group, sun, hemi, tune, undo, floor, far, width, height, thickness, site, scene, renderer, onChange } = input,
-    view: SiteView = { stand: () => {} },
+    view: SiteView = {
+      stand: () => {},
+      daylight: (elevation) => {
+        if (!sun) return;
+        const { color, scale } = sunlight(elevation);
+        sun.color.copy(color);
+        sun.intensity = full * scale;
+      },
+    },
     level = (mesh: THREE.Mesh, above = 0) => {
       mesh.rotation.x = -Math.PI / 2;
       mesh.position.y = floor + above;
       group.add(mesh);
       return mesh;
     };
+  if (sun) {
+    const color = sun.color.clone();
+    undo.push(() => sun.color.copy(color));
+  }
   let gone = false;
   undo.push(() => (gone = true));
   // Without the site's orientation the sky lights the scene from everywhere and nothing is projected.
@@ -139,6 +164,8 @@ export function buildSite(input: {
     tune(sun, { castShadow: false, intensity: 1.4 });
     tune(hemi, { intensity: 1.1 });
   }
+  // Intensity of the sun high in the sky.
+  let full = sun?.intensity ?? 0;
   if (site.photo) {
     const texture = new THREE.CanvasTexture(site.photo.image);
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -203,16 +230,17 @@ void main() {
   }
   function catchShadow(opacity: number) {
     const ground = level(
-      new THREE.Mesh(new THREE.PlaneGeometry(60_000, 60_000), new THREE.ShadowMaterial({ opacity })),
+      new THREE.Mesh(new THREE.PlaneGeometry(60_000, 60_000), new THREE.ShadowMaterial({ opacity, depthWrite: false })),
       1,
     );
     ground.receiveShadow = true;
     ground.userData.role = 'ground';
+    return ground.material as THREE.ShadowMaterial;
   }
   /** The picture around the panel, and its light on it. */
   function enter(setting: PlaceSetting, { picture, environment }: LoadedPlace) {
     const dome = placeDome(picture, setting.heading),
-      { radius } = (dome.material as THREE.ShaderMaterial).uniforms;
+      { radius, tint } = (dome.material as THREE.ShaderMaterial).uniforms;
     group.add(dome);
     view.setting = setting;
     view.stand = (x, z, reach) => {
@@ -232,23 +260,32 @@ void main() {
     tune(renderer, { toneMappingExposure: setting.exposure });
     // Everything that lights the panel was in the picture: its sky and ground, and its sun.
     tune(hemi, { intensity: 0 });
-    if (sun) {
-      const color = sun.color.clone();
-      undo.push(() => sun.color.copy(color));
-    }
     // The user's own sun is a sun, even where the picture was taken under clouds.
-    tune(sun, {
-      castShadow: true,
-      intensity: site.shadow ? Math.max(3, setting.sun.intensity) : setting.sun.intensity,
-    });
+    full = site.shadow ? Math.max(3, setting.sun.intensity) : setting.sun.intensity;
+    tune(sun, { castShadow: true, intensity: full });
     tune(sun?.shadow, { radius: site.shadow ? 2 : setting.softness });
-    catchShadow(1 - setting.shaded ** (1 / 2.2));
+    const caught = catchShadow(1 - setting.shaded ** (1 / 2.2)),
+      // Light the ground keeps where the sun is hidden, in the sun's units.
+      ambient = (setting.shaded / (1 - setting.shaded)) * full * setting.sun.direction.y,
+      sunny = view.daylight;
+    view.daylight = (elevation) => {
+      sunny(elevation);
+      const sky = skylight(elevation),
+        level = sky.r * 0.2126 + sky.g * 0.7152 + sky.b * 0.0722,
+        direct = full * sunlight(elevation).scale * Math.max(0, Math.sin(THREE.MathUtils.degToRad(elevation)));
+      tint.value.copy(sky);
+      scene.environmentIntensity = level;
+      caught.opacity = 1 - ((ambient * level) / (ambient * level + direct)) ** (1 / 2.2);
+    };
     const depth = setting.softness > 2 ? 0.95 : 0.55;
-    level(groundShade(width, height, Math.max(0, -height / 2 - floor), site.solidity, depth), 2);
+    if (site.plinth) {
+      level(groundShade(plinthSize(width).width, PLINTH_MM, 0, 1, depth), 2);
+      level(groundShade(width, height, 0, site.solidity, depth), PLINTH_MM + Math.max(width, height) / 400);
+    } else level(groundShade(width, height, Math.max(0, -height / 2 - floor), site.solidity, depth), 2);
     if (site.target) {
-      const { kind, z } = site.target,
+      const { kind, x = 0, z } = site.target,
         contact = contactShade(CONTACTS[kind]);
-      contact.position.set(0, floor + 3, z);
+      contact.position.set(x, floor + 3, z);
       if (z > 0) contact.rotation.y = Math.PI;
       group.add(contact);
     }
@@ -262,11 +299,20 @@ void main() {
     mesh.userData.role = 'support';
     group.add(mesh);
   }
+  if (site.plinth) {
+    const block = plinth(width, () => {
+      if (!gone) onChange?.();
+    });
+    undo.push(block.dispose);
+    block.mesh.position.y = floor + PLINTH_MM / 2;
+    block.mesh.userData.role = 'plinth';
+    group.add(block.mesh);
+  }
   // A person has no meaning beside a panel whose size on the photo is arbitrary.
   if (site.target && (!site.photo || site.photo.scaled)) {
-    const { kind, z } = site.target,
+    const { kind, x = 0, z } = site.target,
       stand = (figure: THREE.Object3D) => {
-        figure.position.set(0, floor, z);
+        figure.position.set(x, floor, z);
         // Turned towards the panel, as someone using the terrace or passing by.
         if (z > 0) figure.rotation.y = Math.PI;
         figure.userData.role = 'target';

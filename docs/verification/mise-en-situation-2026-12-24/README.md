@@ -58,4 +58,25 @@ Lieux et mobilier : Poly Haven, CC0. Personnes : Microsoft Rocketbox, licence MI
 
 - Le décor ne reproduit pas le site de l’utilisateur. Pour cela, il y a la photo.
 - S’éloigner beaucoup en tournant autour du panneau étire les objets proches du décor : la photo n’a pas de relief.
-- L’ambiance « Jardin » des réglages de matière garde son décor dessiné.
+
+## Suite : l’ambiance « Jardin » des réglages de matière
+
+Même jour. Le décor dessiné (pelouse, buissons et ciel calculés, mannequin en capsules) est remplacé par le jardin photographié, sa lumière et une personne habillée.
+
+- **Panneau** : deux poteaux et une personne de 1,75 m, repères d’échelle illustratifs.
+- **Petite pièce** (moins de 400 mm) : posée sur un socle en béton de 1 m, donc vue à hauteur des yeux.
+- **Heure** : le soleil réglable garde son rôle. Vers l’horizon, le décor et la lumière ambiante faiblissent et se réchauffent ; après le coucher, ils bleuissent sans devenir noirs. L’intensité de l’ombre au sol suit la hauteur du soleil. La vue « En situation » en profite aussi.
+- **Soleil de départ** : 21 juin, 8 h, face au sud-est, au lieu de 16 h face au sud. La face est éclairée et l’ombre tombe du même côté que celles de la photo. Un soleil déjà réglé par l’utilisateur est conservé.
+- **Caméra** : dehors, elle ne passe plus sous le sol.
+- Le ciel couvert `overcast.hdr`, devenu inutile, est retiré : 1,65 Mo de moins, 0,09 Mo de plus pour le béton.
+
+| Vérification | Résultat |
+|---|---|
+| Tests de l’interface | 793 réussis |
+| Tests Python | 2 618 réussis, 1 ignoré |
+| Recette `materialLight` | Réussie sur la carte graphique et en rendu logiciel. Elle attend désormais que le lieu soit chargé et vérifie que le jardin suit l’heure |
+| Recette `situation` et autres recettes de l’atelier | Réussies |
+| Retour au studio neutre et à la lumière rasante | Image identique au point près |
+| Application installée (Linux, WebKit, rendu logiciel) | Jardin, contre-jour, rotation jusqu’au sol, passage en situation. Fichiers du projet identiques avant et après |
+
+Limites : très loin du panneau et au ras du sol, les fleurs de la photo s’étirent. En projection orthographique, une petite pièce a un fond flou, et la vue de face montre une coupe de terre sous le sol. **Non vérifié** : écran réel, macOS, Windows, carte graphique intégrée.

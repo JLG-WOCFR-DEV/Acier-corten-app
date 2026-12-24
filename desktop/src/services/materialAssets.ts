@@ -1,11 +1,11 @@
 import { Context, Effect, Layer, Schema } from 'effect';
 import { ApplicationServiceError } from './applicationErrors.ts';
 
-/** Files published under public/materials by scripts/build_material_textures.py (scanned layers and HDR skies) and
- * scripts/build_site_assets.py (photographed places and people). */
+/** Files published under public/materials by scripts/build_material_textures.py (scanned layers and HDR studio) and
+ * scripts/build_site_assets.py (photographed places, people and plinth). */
 export const MaterialAssetName = Schema.String.check(
   Schema.isPattern(
-    /^(?:(?:millscale|flashrust|rust|patina|brushed)-(?:color\.webp|normal\.jpg|hrm\.jpg)|(?:studio|overcast)\.hdr|place-(?:garden|terrace|courtyard)\.(?:webp|hdr)|figure-(?:standing|seated)(?:\.bin|-color\.webp|-normal\.jpg))$/,
+    /^(?:(?:millscale|flashrust|rust|patina|brushed)-(?:color\.webp|normal\.jpg|hrm\.jpg)|studio\.hdr|plinth-(?:color\.webp|normal\.jpg)|place-(?:garden|terrace|courtyard)\.(?:webp|hdr)|figure-(?:standing|seated)(?:\.bin|-color\.webp|-normal\.jpg))$/,
   ),
 );
 const MAX_BYTES = 4.5 * 1024 * 1024;

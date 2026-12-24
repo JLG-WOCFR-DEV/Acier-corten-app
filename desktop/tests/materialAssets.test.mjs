@@ -16,7 +16,7 @@ test('material assets read only the published files, from the app origin, within
 });
 test('every file the build script publishes is a name the service accepts',async()=>{
  const published=readdirSync(new URL('../public/materials/',import.meta.url)).filter(name=>!/\.(json|md)$/.test(name));
- assert.equal(published.length,29);
+ assert.equal(published.length,30);
  const read=createMaterialAssets({read:async()=>({status:200,body:new ArrayBuffer(1)})},'/');
  for(const name of published)await read(name);
 });

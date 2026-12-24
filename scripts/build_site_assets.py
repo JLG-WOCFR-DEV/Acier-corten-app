@@ -1,8 +1,8 @@
-"""Build the photographed places and the people shown by the situation view.
+"""Build the photographed places, the people and the concrete plinth shown around the panel.
 
     .venv/bin/python scripts/build_site_assets.py PLACES_FOLDER FIGURES_FOLDER
 
-PLACES_FOLDER holds the 8K panoramas named in PLACES; FIGURES_FOLDER is the one given to
+PLACES_FOLDER holds the 8K panoramas named in PLACES and the concrete named in CONCRETE; FIGURES_FOLDER is the one given to
 scripts/pose_site_figures.py, after it ran. Sources are listed in desktop/public/materials/SOURCES.md.
 
 A place becomes two files in desktop/public/materials, which agree with each other:
@@ -29,6 +29,10 @@ PLACES = {
     "terrace": ("lythwood_terrace_8k.hdr", 2.0, False),
     "courtyard": ("quadrangle_sunny_8k.hdr", 2.4, True),
 }
+# 8K maps of a 3 200 mm square; the plinth shows an unmarked 600 mm of them, mirrored from one repeat to the next.
+CONCRETE = {"color": "plastered_wall_04/plastered_wall_04_diff_8k.jpg",
+            "normal": "plastered_wall_04/plastered_wall_04_nor_gl_8k.jpg"}
+CONCRETE_CROP = (6400, 768, 7936, 2304)
 LUMINANCE = np.array([0.2126, 0.7152, 0.0722], np.float32)
 # Atlas cells (x, y, size) of a 2048 × 1024 colour sheet; the normal sheet is half as large.
 CELLS = {"body": (0, 0, 1024), "head": (1024, 0, 512), "opacity": (1024, 512, 512),
@@ -223,8 +227,20 @@ def build_figure(source, name, avatar, prefix):
             "outputs": {path.name: digest(path) for path in outputs}}
 
 
+def build_plinth(source):
+    Image.MAX_IMAGE_PIXELS = None
+    color, normal = (Image.open(source / file).convert("RGB").crop(CONCRETE_CROP) for file in CONCRETE.values())
+    outputs = [TARGET / "plinth-color.webp", TARGET / "plinth-normal.jpg"]
+    color.save(outputs[0], quality=80, method=6)
+    normal.resize((768, 768), Image.Resampling.LANCZOS).save(outputs[1], quality=85, subsampling=0)
+    print("plinth", [f"{path.name} {path.stat().st_size / 1e3:.0f} ko" for path in outputs])
+    return {"sources": {Path(file).name: digest(source / file) for file in CONCRETE.values()},
+            "outputs": {path.name: digest(path) for path in outputs}}
+
+
 def main(places, figures):
     manifest = json.loads((TARGET / "manifest.json").read_text())
+    manifest["plinth"] = build_plinth(places)
     manifest["figures"] = {
         "standing": build_figure(figures, "standing", "Male_Adult_02", "m003"),
         "seated": build_figure(figures, "seated", "Female_Adult_08", "f008"),

@@ -32,8 +32,9 @@ export const months = [
 ] as const;
 /** Month 1–12 (the 21st), local apparent solar hour, panel facing and latitude in degrees north. */
 export type SunSetting = { month: number; hour: number; facing: Facing; latitude: number };
-// Late afternoon in June, south-facing, at the latitude of Brittany: the shadow falls in front and to the side.
-export const defaultSun: SunSetting = { month: 6, hour: 16, facing: 'S', latitude: 48 };
+// Morning in June, south-east-facing, at the latitude of Brittany: the face is lit, the motif's shadow falls behind on
+// the left, and the sun stands on the same side as in the photographed garden, whose trees keep their own shadows.
+export const defaultSun: SunSetting = { month: 6, hour: 8, facing: 'SE', latitude: 48 };
 export const HOURS = { min: 4, max: 20, step: 0.5 };
 export const LATITUDES = { min: 35, max: 60 };
 
@@ -103,6 +104,13 @@ export function sunlight(elevation: number) {
     color: new THREE.Color('#ffb070').lerp(new THREE.Color('#fff0d8'), low),
     scale: elevation <= 0 ? 0 : 0.35 + 0.65 * low,
   };
+}
+/** What is left of a photographed place's daylight at this height of the sun, per channel: all of it by day, warm
+ * and dimmer near the horizon, blue once the sun has set. Never dark: the panel stays readable. Indicative. */
+export function skylight(elevation: number) {
+  return new THREE.Color(0.13, 0.17, 0.27)
+    .lerp(new THREE.Color(0.62, 0.5, 0.44), THREE.MathUtils.smoothstep(elevation, -8, 4))
+    .lerp(new THREE.Color(1, 1, 1), THREE.MathUtils.smoothstep(elevation, 0, 20));
 }
 /** Longest shadow drawn, in spans of the scene: near the horizon the shadow runs off towards infinity. */
 const MAX_REACH = 8;

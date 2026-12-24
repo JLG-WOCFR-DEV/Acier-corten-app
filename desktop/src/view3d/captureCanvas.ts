@@ -62,8 +62,10 @@ export async function capturePlateCanvas(input: CaptureInput): Promise<void> {
             `Projection ${projection === 'orthographic' ? 'orthographique' : 'perspective'} · ${situation ? 'vue en situation' : 'unités mm'}`,
             'Finitions et patine indicatives, à confirmer avec l’atelier.' +
               (situation ? '' : ' Cadre et fixations non représentés.') +
-              (!situation && renderedAppearance.scene === 'garden' && Math.max(data.width_mm, data.height_mm) >= 400
-                ? ' Silhouette de 1,75 m et poteaux : repères d’échelle illustratifs.'
+              (!situation && renderedAppearance.scene === 'garden'
+                ? Math.max(data.width_mm, data.height_mm) >= 400
+                  ? ' Jardin, personne de 1,75 m et poteaux illustratifs.'
+                  : ' Jardin et socle de 1 m illustratifs.'
                 : ''),
           ],
           legend: null,
