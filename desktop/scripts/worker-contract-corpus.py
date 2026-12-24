@@ -409,6 +409,7 @@ def capture_corpus(base):
     review_profile=call('load_workshop_profile',path=review_project['path'])
     native_call('apply_supplier_rules','corpus-apply-supplier-rules',review_project['journal_context_sha256'],
         path=review_project['path'],response_id=supplier_reply['id'],expected_profile_sha256=review_profile['etag'],confirmed_by='Recette')
+    call('inspect_laser_zones', path=copy, panel=1)
     call('supplier_questions', path=root)
     # Last: a schema 5/6/7 save marks the project dirty, which later steps would refuse.
     from oxypanel.workshop_profile import upgrade_v7

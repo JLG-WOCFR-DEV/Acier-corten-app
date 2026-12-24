@@ -189,7 +189,8 @@ export function ParametersPanel({
               index,
               selectedFinding,
             );
-            selectFinding(findingContext(data.path, revision, index), selection?.value ?? null);
+            const zone = selectedFinding?.code === 'LASER_ZONE' ? selectedFinding : null;
+            selectFinding(findingContext(data.path, revision, index), selection?.value ?? zone);
             setPanel(index);
             setView('2d');
             onLocated();

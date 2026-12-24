@@ -523,6 +523,7 @@ export const RequestContracts = {
     expected_profile_sha256: sha256,
     confirmed_by: text,
   }),
+  inspect_laser_zones: request('inspect_laser_zones', { path: text, panel, expected_revision: optional(text) }),
   supplier_questions: request('supplier_questions', { path: text }),
   workshop_delivery_summary: request('workshop_delivery_summary', {
     path: text,

@@ -225,7 +225,7 @@ export function WorkbenchPreview({
       width={drawn.panel_width_mm}
       height={drawn.panel_height_mm}
       panel={panel}
-      findings={selected?.findings ?? []}
+      findings={finding?.code === 'LASER_ZONE' ? [...(selected?.findings ?? []), finding] : (selected?.findings ?? [])}
       onFinding={setFinding}
       selectedFinding={finding}
       actions={drawingActions}

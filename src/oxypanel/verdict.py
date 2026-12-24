@@ -29,6 +29,8 @@ CODES = {
         "CUTOUT_TIP",
         "THIN_METAL",
         "LONG_BRIDGE",
+        "LEAD_IN_CLEARANCE",
+        "NARROW_SLOT",
         "EROSION_DISCONNECTION",
         "EROSION_COLLAPSE",
         "BORDER_INTERRUPTED",

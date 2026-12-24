@@ -312,6 +312,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "inspect_dossier_review",
     "inspect_frozen_pieces",
     "inspect_journal_recovery",
+    "inspect_laser_zones",
     "inspect_project_creation",
     "inspect_project_creation_repair",
     "inspect_review_history",

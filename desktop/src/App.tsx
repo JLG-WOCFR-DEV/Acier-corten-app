@@ -385,7 +385,7 @@ export default function App({
     // Left on another panel or step, a selection waits there. Gone from this report, it is dropped.
     setFindingSelections((current) => {
       const { [findingContext]: kept, ...others } = current;
-      return !kept || selected?.findings?.includes(kept) ? current : others;
+      return !kept || kept.code === 'LASER_ZONE' || selected?.findings?.includes(kept) ? current : others;
     });
   }, [findingContext, selected?.findings]);
   const {

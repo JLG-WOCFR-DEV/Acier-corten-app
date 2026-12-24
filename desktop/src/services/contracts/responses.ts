@@ -6,6 +6,7 @@ import {
   WorkshopPackageInspection,
 } from './frozenPieces.ts';
 import { WorkshopExports } from './workshopExports.ts';
+import { LaserInspection } from './laserZones.ts';
 import { SupplierQuestions, WorkshopDeliverySummary } from './workshopDelivery.ts';
 import { DossierReview } from './dossierReview.ts';
 import { ReviewHistory } from './reviewPeople.ts';
@@ -387,6 +388,7 @@ export const ResponseContracts = {
   inspect_workshop_exports: WorkshopExports,
   declare_workshop_sent: ProjectSnapshot,
   record_supplier_response: ProjectSnapshot,
+  inspect_laser_zones: LaserInspection,
   supplier_questions: SupplierQuestions,
   workshop_delivery_summary: WorkshopDeliverySummary,
   resume_workshop_export: ProjectSnapshot,

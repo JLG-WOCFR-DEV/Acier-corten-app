@@ -511,6 +511,10 @@ def dispatch(request):
                              _required_text(request, 'expected_profile_sha256'),
                              _required_value(request, 'confirmed_by'))
         return {**result, "project_snapshot": projects.snapshot(_required_text(request, 'path'))}
+    if operation == "inspect_laser_zones":
+        from .laser_zones import inspect_project
+        return inspect_project(_required_text(request, "path"), _required_value(request, "panel"),
+                               request.get("expected_revision"))
     if operation == "supplier_questions":
         from .supplier_questions import describe
         return describe(_required_text(request, "path"))

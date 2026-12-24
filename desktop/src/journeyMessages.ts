@@ -137,6 +137,21 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'Ce pont dépasse 100 mm : à la largeur minimale, il peut vibrer ou se voiler à la découpe.',
     next: 'Élargissez-le à 1,5 fois le pont minimal ou coupez-le par une liaison.',
   },
+  LEAD_IN_CLEARANCE: {
+    title: 'Ajour trop petit pour l’amorçage',
+    explanation: 'Le dégagement demandé par l’atelier ne tient pas dans cet ajour.',
+    next: 'Agrandissez l’ajour, supprimez-le ou demandez à l’atelier comment il l’amorce.',
+  },
+  NARROW_SLOT: {
+    title: 'Fente trop étroite',
+    explanation: 'Cette fente est plus étroite que la largeur déclarée par l’atelier.',
+    next: 'Élargissez la fente ou faites confirmer sa largeur par l’atelier.',
+  },
+  LASER_ZONE: {
+    title: 'Zone inspectée',
+    explanation: 'Position relevée par l’inspection laser.',
+    next: 'Examinez cette zone sur le dessin.',
+  },
   OPEN_AREA: {
     title: 'Panneau très ajouré',
     explanation: 'Plus de la moitié de la tôle part en chutes : le risque de voilage à la découpe augmente nettement.',
@@ -231,6 +246,7 @@ const operations: Record<string, string> = {
   propose_privacy_variants: 'Recherche de la moindre densification…',
   apply_privacy_variant: 'Densification, analyse et mesure…',
   repair_finding: 'Recherche d’une correction…',
+  inspect_laser_zones: 'Mesure du métal par zone…',
   supplier_questions: 'Préparation des questions…',
   workshop_delivery_summary: 'Préparation du résumé…',
   inspect_workshop_package: 'Vérification du dossier…',

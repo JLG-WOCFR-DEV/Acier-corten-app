@@ -35,6 +35,7 @@ const REPAIRABLE_FINDINGS = new Set([
 ]);
 
 const JunctionReinforcePanel = lazy(() => import('../JunctionReinforcePanel'));
+const LaserZones = lazy(() => import('../LaserZones'));
 const AiRetouchPanel = lazy(() => import('../AiRetouchPanel'));
 const ReinforcementSearchPanel = lazy(() => import('../ReinforcementSearchPanel'));
 const CompositionVariantsPanel = lazy(() => import('../CompositionVariantsPanel'));
@@ -135,6 +136,19 @@ export function GeometryParameters({
           perform={perform}
           onLocate={onReviewLocate}
         />
+        {native && data.project.active_revision && !data.project.dirty && onReviewLocate && (
+          <Suspense fallback={null}>
+            <LaserZones
+              key={data.path}
+              path={data.path}
+              revision={data.project.active_revision}
+              panel={panel}
+              disabled={busy || unsaved || !!proposal || !!livePreview}
+              perform={perform}
+              onLocate={onReviewLocate}
+            />
+          </Suspense>
+        )}
       </Activity>
       <Activity mode={stage === 'motif' ? 'visible' : 'hidden'}>
         <section className="form-group" data-form-group="dimensions" aria-labelledby="group-dimensions">

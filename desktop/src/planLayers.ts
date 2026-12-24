@@ -59,8 +59,13 @@ export function changePlaces(svg: string | null | undefined, limit = 8): Drawing
     .map(({ x, y }) => ({ x, y }));
 }
 
-type Finding = { code?: unknown; position_mm?: number[] | null; evidence?: Record<string, unknown> | null };
-const OPENINGS = ['SMALL_CUTOUT', 'CUTOUT_NECK', 'CUTOUT_TIP'];
+type Finding = {
+  code?: unknown;
+  message?: unknown;
+  position_mm?: number[] | null;
+  evidence?: Record<string, unknown> | null;
+};
+const OPENINGS = ['SMALL_CUTOUT', 'CUTOUT_NECK', 'CUTOUT_TIP', 'NARROW_SLOT'];
 const METAL = ['THIN_METAL', 'CLOSE_CUTS', 'LONG_BRIDGE', 'EROSION_DISCONNECTION', 'DISCONNECTED_METAL'];
 const positive = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null);
 
@@ -138,6 +143,8 @@ export const TO_MEASURE = 'À mesurer';
 
 /** One sentence for the finding just selected: its number, its name and its local width. */
 export function findingSummary(finding: Finding, index: number): string {
+  // A place read by the laser inspection is not one of the numbered findings.
+  if (finding.code === 'LASER_ZONE') return `Zone inspectée : ${finding.message ?? ''}`;
   const width = localWidth(finding);
   const measure = width ? ` · ${width.widthMm === null ? TO_MEASURE : inMillimetres(width.widthMm)}` : '';
   return `Observation ${index + 1} : ${cuttingFindingTitle(String(finding.code))}${measure}`;

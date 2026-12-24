@@ -323,6 +323,18 @@ def _declared(workshop, key, convert, fallback):
     return {"value": convert(measured), "source": "workshop_profile", "status": workshop["rules"][key]["status"]}
 
 
+def _opening_rules(workshop):
+    """Dégagement d'amorçage et largeur de fente, seulement quand l'atelier les a déclarés."""
+    out = {}
+    for key in ("lead_in", "slots"):
+        measured = _profile_rule(workshop, key).get("measurement")
+        if measured is not None:
+            row = workshop["rules"][key]
+            out[key] = {"threshold_mm": float(measured["value"]), "source": "workshop_profile", "status": row["status"],
+                        **{k: row[v] for k, v in (("rule_reference", "source"), ("rule_date", "date")) if row.get(v)}}
+    return out
+
+
 def _sheet_use(workshop):
     """Rive à retrancher des formats et rotation d'un quart de tour, selon ce que l'atelier déclare."""
     placement = _profile_rule(workshop, "placement").get("measurement")
@@ -427,6 +439,7 @@ def analysis_rules(settings, workshop=None, brief=None, material=None, site=None
             "sheet_formats": {"formats": formats["value"], **_sheet_use(workshop), "source": formats["source"],
                               "status": formats["status"]},
             "cut_density": density, "site": resolve_site(site),
+            **_opening_rules(workshop),
             **({"open_area": open_area} if open_area["source"] == "workshop_profile" else {}),
             **({"handling": handling} if handling["source"] == "workshop_profile" else {})}
 
@@ -640,6 +653,33 @@ def _close_cut_findings(gaps):
 
 def _convex(polygon):
     return polygon.convex_hull.area - polygon.area <= 1e-9 * polygon.area
+
+
+def inscribed_circles(holes):
+    """Centre et rayon du plus grand cercle inscrit dans chaque ouverture, à une tolérance commune."""
+    shapes = np.asarray(holes, dtype=object)
+    x0, y0, x1, y1 = shapely.bounds(shapes).T
+    tolerance = max(0.01, float(np.min(np.minimum(x1 - x0, y1 - y0))) / 200)
+    lines = shapely.maximum_inscribed_circle(shapes, tolerance=tolerance)
+    return shapely.get_coordinates(shapely.get_point(lines, 0)), shapely.length(lines), tolerance
+
+
+def _declared_opening_findings(holes, rules):
+    """Ajours trop petits pour l'amorçage ou fentes trop étroites, selon ce que l'atelier a déclaré."""
+    centres, radii, tolerance = inscribed_circles(holes)
+    lead_in, slots = rules.get("lead_in"), rules.get("slots")
+    out = []
+    for k in np.argsort(radii, kind="stable"):
+        radius, centre = float(radii[k]), centres[k].tolist()
+        if lead_in and radius < lead_in["threshold_mm"] - tolerance:
+            out.append(finding("LEAD_IN_CLEARANCE", "warning",
+                "Ajour trop petit pour le dégagement d'amorçage déclaré par l'atelier.",
+                centre, clearance_mm=radius, **_cites(lead_in)))
+        if slots and 2 * radius < slots["threshold_mm"] - 2 * tolerance and _length(holes[k]) >= 6 * radius:
+            out.append(finding("NARROW_SLOT", "warning",
+                "Fente plus étroite que la largeur déclarée par l'atelier.",
+                centre, inscribed_width_mm=2 * radius, length_mm=_length(holes[k]), **_cites(slots)))
+    return out[:MAX_FINDINGS_PER_CODE]
 
 
 def _blunt_convex(polygon, minimum_angle_deg=60):
@@ -1083,6 +1123,8 @@ def _analyze(geometry, settings, rules, material):
     cutouts = [Polygon(r) for p in parts for r in p.interiors]
     findings.extend(_close_cut_findings([gap for p in parts for gap in _close_cuts(p, bridge, border)]))
     findings.extend(_all_cutout_findings(cutouts, cutout))
+    if cutouts and ("lead_in" in rules or "slots" in rules):
+        findings.extend(_declared_opening_findings(cutouts, rules))
     # Érosion = indicateur de fragilité, pas une mesure FEM,
     # ni un certificat de largeur minimale de tous les ligaments.
     radius = bridge["threshold_mm"]/2

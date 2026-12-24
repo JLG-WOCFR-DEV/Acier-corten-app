@@ -80,7 +80,9 @@ export function workbenchModel({
   // A selection belongs to an actual finding in this project's current report.
   // A new revision, preview or snapshot must not retain an old marker.
   const kept = findingSelections[context];
-  const finding = kept && selected?.findings?.includes(kept) ? kept : null;
+  // A place read by the laser inspection belongs to the analysed drawing, not to its findings.
+  const finding =
+    kept && (selected?.findings?.includes(kept) || (kept.code === 'LASER_ZONE' && selected === original)) ? kept : null;
   const settings = config?.settings,
     mechanics = config?.mechanical;
   const parsedIssue = error ? parseError(error) : null;
