@@ -143,10 +143,15 @@ export default function WorkshopProfile({
       setSaved(response);
       setProfile(response.profile);
       const downgraded = response.downgraded_stock_references;
+      const confirmed = (held: WorkshopState['profile']) =>
+        Object.values(held.rules).filter((rule) => rule.status === 'confirmed').length;
+      const reopened = confirmed(profile) - confirmed(response.profile);
       setNotice(
         downgraded?.length
           ? `Profil enregistré, mais la confirmation de stock a été ramenée à « Sur devis » pour : ${downgraded.join(', ')} (réanalysez le motif courant avant de confirmer la disponibilité pour cette commande).`
-          : 'Profil enregistré dans le projet. Il sera joint au prochain export de revue.',
+          : reopened > 0
+            ? `Profil enregistré. Cet atelier n’a pas donné les confirmations du précédent : ${reopened} à refaire.`
+            : 'Profil enregistré dans le projet. Il sera joint au prochain export de revue.',
       );
       try {
         clearCopy();
