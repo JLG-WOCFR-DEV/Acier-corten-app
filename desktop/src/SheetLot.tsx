@@ -30,7 +30,9 @@ const size = (sheet: { width_mm: number; height_mm: number }) =>
   `${number(sheet.width_mm, 6)} × ${number(sheet.height_mm, 6)} mm`;
 const sheets = (count: number) => `${count} tôle${count > 1 ? 's' : ''}`;
 const money = (amount: number | null, currency: string) =>
-  amount === null ? 'inconnu' : `${decimals(amount, 2)} ${currency}`;
+  amount === null
+    ? 'inconnu'
+    : `${amount.toLocaleString('fr-FR', { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2 })} ${currency}`;
 
 /** The sheets as rectangles. An illustration of the count, never a cutting plan. */
 function Placement({ mixed }: { mixed: NonNullable<SheetLotData['mixed']> }) {
@@ -388,7 +390,7 @@ export default function SheetLot({
                           ? 'Comptez les tôles pour savoir s’il vaut encore.'
                           : state.current
                             ? 'Vaut pour le lot actuel.'
-                            : `Ancien lot : ${state.changed.join(', ')} modifié(s) depuis.`}
+                            : `Ancien lot. Changé depuis : ${state.changed.join(', ')}.`}
                       </small>
                     </td>
                     <td>
@@ -413,7 +415,7 @@ export default function SheetLot({
           </table>
           {comparison && (
             <div role="status">
-              <strong>Comparaison</strong>
+              <h3>Comparaison</h3>
               {comparison.reason && <p>{comparison.reason}</p>}
               {comparison.basis && (
                 <>

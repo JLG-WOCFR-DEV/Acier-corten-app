@@ -87,7 +87,7 @@
 }
 .lot-sheet {
   fill: var(--surface);
-  stroke: var(--border);
+  stroke: var(--text-secondary);
   stroke-width: 8;
 }
 .lot-piece {
