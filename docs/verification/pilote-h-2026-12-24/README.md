@@ -35,6 +35,23 @@ De l'import de l'image au dossier relu, sans personne ni écran. Médiane de tro
 
 Chiffres complets : [h-mesures.json](h-mesures.json).
 
+### Relecture par type de constat
+
+Depuis `8b8b446`, une seule réponse vaut pour tous les constats du même type sur un panneau. La liste point par point reste disponible, avec les numéros du dessin.
+
+| Dessin | Points | Réponses | Un par un | Par type |
+|---|---:|---:|---|---|
+| feuillage | 38 | 13 | 18,3 s | 8,9 s (7,1–13,1) |
+| bambou | 179 | 14 | 191,9 s | 8,4 s (7,8–13,1) |
+| vagues | 11 | 7 | 3,9 s | 3,8 s (3,2–5,0) |
+| treillis | 100 | 9 | 70,7 s | 6,5 s (5,2–8,7) |
+| ramures | 74 | 15 | 57,1 s | 13,2 s (8,8–13,4) |
+
+- « Un par un » reprend le tableau ci-dessus. « Par type » : médiane de trois passes sur la relecture seule. Refaites le même jour à l'ancienne manière, feuillage et vagues prennent 19,3 et 4,7 s.
+- Le gain vient des dessins denses. Sur les vagues, presque chaque constat est seul de son type : l'écart ne dépasse pas le bruit.
+- Dans l'application installée, écran invisible, le bambou demande 9 cases pour la découpe au lieu de 174, soit 20 s de machine, puis 5 pour le dossier.
+- Ce temps ne compte pas le regard. Répondre pour 50 points d'un coup ne dit pas que les 50 ont été regardés. L'application montre l'étendue des mesures et mène au plus étroit ; le reste revient à la personne.
+
 ## Recette sur une installation propre (H5)
 
 L'installation tournait dans un bac à sable sans réseau, où le dossier de développement était caché.
@@ -59,7 +76,6 @@ L'installation tournait dans un bac à sable sans réseau, où le dossier de dé
 
 ## Réserves
 
-- **Relecture point par point** : 179 cases à cocher une à une sur le bambou. Non corrigé. C'est la première piste pour gagner du temps.
 - **Dossier** : la nuance apparaît sous deux noms selon le fichier (atelier et brief). Des mots comme « gel » ou « Banc de mesure » parlent peu à un atelier. Le tracé issu d'une image garde des segments très courts (0,57 mm en moyenne), sans avertissement.
 - **Matériel réel non vérifié** : écran réel, macOS, Windows, lecteur d'écran, imprimante, machine de découpe, logiciel de FAO de l'atelier.
 - Les noms, la quantité et l'atelier de la recette sont fictifs. Aucune valeur d'Oxymax n'a été confirmée.
@@ -74,4 +90,6 @@ L'installation tournait dans un bac à sable sans réseau, où le dossier de dé
 | Recettes navigateur | parcours 11 points, espace de travail 12, accessibilité 17 |
 | Format, analyse statique, taille | réussis ; fichier principal 519,5 Kio, limite relevée de 519 à 520 ; total 2 343,3 Kio pour 2 344 |
 | Application installée, écran invisible | ancien projet ouvert, îlots reliés, appliqués, annulés, rétablis |
+| Relecture par type (`8b8b446`) | suite Python 2 874 réussis, 1 ignoré ; interface 866 ; contrats Rust 4 et moteur Rust 31 ; mêmes recettes navigateur ; fichier principal 516,6 Kio, total 2 346,4 Kio pour 2 347 |
+| Relecture par type, application installée, écran invisible | groupe coché, un point seul coché, constat le plus étroit montré, découpe du bambou validée avec ses 174 points nommés |
 | Pages du pilote, navigateur sans fenêtre | réponses et temps gardés après rechargement, exports relus par les bilans, aucun appel réseau |

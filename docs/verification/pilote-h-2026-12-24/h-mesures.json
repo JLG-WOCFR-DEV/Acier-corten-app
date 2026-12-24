@@ -388,5 +388,58 @@
         }
       }
     }
+  },
+  "grouped_review": {
+    "revision": "8b8b446",
+    "note": "Relecture seule, constats du même type examinés ensemble. Trois passes de suite sur une copie du même projet ; les cases sont cochées par le script. point_by_point_s : une passe à l’ancienne manière, le même jour.",
+    "families": {
+      "feuillage": {
+        "points": 38,
+        "answers": 13,
+        "median_s": 8.9,
+        "range_s": [
+          7.1,
+          13.1
+        ],
+        "point_by_point_s": 19.3
+      },
+      "bambou": {
+        "points": 179,
+        "answers": 14,
+        "median_s": 8.4,
+        "range_s": [
+          7.8,
+          13.1
+        ]
+      },
+      "vagues": {
+        "points": 11,
+        "answers": 7,
+        "median_s": 3.8,
+        "range_s": [
+          3.2,
+          5.0
+        ],
+        "point_by_point_s": 4.7
+      },
+      "treillis": {
+        "points": 100,
+        "answers": 9,
+        "median_s": 6.5,
+        "range_s": [
+          5.2,
+          8.7
+        ]
+      },
+      "ramures": {
+        "points": 74,
+        "answers": 15,
+        "median_s": 13.2,
+        "range_s": [
+          8.8,
+          13.4
+        ]
+      }
+    }
   }
 }
