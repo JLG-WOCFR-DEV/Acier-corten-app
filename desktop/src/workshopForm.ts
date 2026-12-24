@@ -470,3 +470,14 @@ export function applyComfortPreset(profile: WorkshopProfile): { profile: Worksho
   }
   return { profile: { ...upgraded, rules }, skipped };
 }
+
+/** Confirmations of the kept profile that a renamed one no longer holds: another workshop has to give them itself. */
+export function reopenedRules(
+  kept: Pick<WorkshopProfile, 'name' | 'rules'>,
+  next: Pick<WorkshopProfile, 'name' | 'rules'>,
+) {
+  if (kept.name === next.name) return 0;
+  return Object.entries(kept.rules).filter(
+    ([key, rule]) => rule.status === 'confirmed' && next.rules[key]?.status !== 'confirmed',
+  ).length;
+}

@@ -19,6 +19,7 @@ import {
   workshopInputsValid,
   workshopConfirmationMissing,
   readWorkshopDraft,
+  reopenedRules,
   workshopDraftKey,
   type WorkshopState,
   type WorkshopProfile as Profile,
@@ -143,9 +144,7 @@ export default function WorkshopProfile({
       setSaved(response);
       setProfile(response.profile);
       const downgraded = response.downgraded_stock_references;
-      const confirmed = (held: WorkshopState['profile']) =>
-        Object.values(held.rules).filter((rule) => rule.status === 'confirmed').length;
-      const reopened = confirmed(profile) - confirmed(response.profile);
+      const reopened = reopenedRules(saved.profile, response.profile);
       setNotice(
         downgraded?.length
           ? `Profil enregistré, mais la confirmation de stock a été ramenée à « Sur devis » pour : ${downgraded.join(', ')} (réanalysez le motif courant avant de confirmer la disponibilité pour cette commande).`
@@ -162,6 +161,7 @@ export default function WorkshopProfile({
     setBusy(false);
   }
   const locked = busy || !!pending || unreadable;
+  const reopening = saved && profile ? reopenedRules(saved.profile, profile) : 0;
   const fields = saved && profile ? workshopFields(saved.fields, profile.schema_version) : {};
   return (
     <dialog
@@ -276,6 +276,11 @@ export default function WorkshopProfile({
                 {Object.values(profile.rules).filter((r) => r.status === 'confirmed').length}/
                 {Object.keys(fields).length} confirmations déclarées · révision enregistrée {saved.profile.revision}
               </p>
+              {reopening > 0 && (
+                <p role="status">
+                  Un autre atelier donne ses propres confirmations : {reopening} à refaire après l’enregistrement.
+                </p>
+              )}
               <WorkshopStock
                 rows={profile.stock ?? []}
                 onChange={(stock) => {

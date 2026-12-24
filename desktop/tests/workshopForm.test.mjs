@@ -125,3 +125,12 @@ test('a sheet placement asks for its six answers',()=>{
  assert.ok(workshopMeasurementValid({unit:'mm/m',value:3},'warp')&&!workshopMeasurementValid({unit:'mm',value:3},'warp'));
  assert.ok(!workshopMeasurementValid({unit:'mm',value:30},'kerf')&&workshopMeasurementValid({unit:'mm',value:30},'slots'));
 });
+
+test('renaming the workshop counts the confirmations it has to give again', async () => {
+  const { reopenedRules } = await import('../src/workshopForm.ts');
+  const rules = (first, second) => ({ holes: { status: first }, bridges: { status: second } });
+  const kept = { name: 'Atelier A', rules: rules('confirmed', 'provisional') };
+  assert.equal(reopenedRules(kept, { name: 'Atelier B', rules: rules('provisional', 'provisional') }), 1);
+  assert.equal(reopenedRules(kept, { name: 'Atelier B', rules: rules('confirmed', 'provisional') }), 0);
+  assert.equal(reopenedRules(kept, { name: 'Atelier A', rules: rules('provisional', 'provisional') }), 0);
+});

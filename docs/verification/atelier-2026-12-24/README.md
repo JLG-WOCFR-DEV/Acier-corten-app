@@ -37,7 +37,7 @@ Les tests ne les avaient pas vus. Tous sont corrigés.
 - **Fenêtre blanche** après « Préparer les questions » : la réponse contenait un champ `project` avec le seul nom du projet, et l'application le prenait pour le projet ouvert. Le champ est renommé et l'application n'adopte plus qu'un vrai projet.
 - **Compte périmé** : après l'enregistrement de nouvelles quantités, l'ancien nombre de tôles restait affiché comme actuel. Il disparaît et l'écran demande de recompter.
 - **Boutons grisés** pour les questions, le coupon et les tôles tant que les quantités n'étaient pas enregistrées.
-- **Confirmations rouvertes en silence** au changement d'atelier : l'écran annonce maintenant combien sont à refaire.
+- **Confirmations rouvertes en silence** au changement d'atelier : l'écran annonce maintenant combien sont à refaire, dès la saisie du nom et après l'enregistrement.
 - Dates de source écrites deux fois, montants à une décimale, contour de tôle trop pâle.
 
 ## Contrôles
@@ -45,7 +45,7 @@ Les tests ne les avaient pas vus. Tous sont corrigés.
 | Contrôle | Résultat |
 |---|---|
 | Suite Python | 2 837 réussis, 1 ignoré |
-| Tests d'interface | 833 réussis |
+| Tests d'interface | 834 réussis |
 | Contrats Rust | 4 tests, 117 opérations |
 | Recettes navigateur | format 18 points, série 14, intimité 28, accessibilité 17, espace de travail 12, parcours 11 ; saisie des mesures et fenêtres de projet réussies |
 | Coût des contrôles DXF, dessin de 6 633 trous | 8,4 → 8,8 s pour la relecture |
