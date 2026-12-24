@@ -768,6 +768,7 @@ export const RequestContracts = {
     confirm_mesh_mm: optional(nullable(positive)),
     preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
     max_added_mass_g: optional(nullable(positive)),
+    max_bridge_length_mm: optional(nullable(positive)),
     solver: optional(solver),
     repair_findings: optional(Schema.Boolean),
   }),

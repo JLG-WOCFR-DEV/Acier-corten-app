@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import ProtectedZonesEditor from './ProtectedZonesEditor';
+import SolutionCards, { firstShown } from './SolutionCards';
 import type { Rect } from './RectInputs';
 import { findingCodesText } from './journeyMessages';
 import { describeSearchCase } from './searchCase';
@@ -81,7 +82,13 @@ export default function ReinforcementSearchPanel({
   const [confirm, setConfirm] = useState(false);
   const [repair, setRepair] = useState(true);
   const [budget, setBudget] = useState<number>(Number.NaN);
+  const [longest, setLongest] = useState<number>(Number.NaN);
   const [proposal, setProposal] = useState<Data | null>(null);
+  const [shown, setShown] = useState('');
+  const show = (value: Data) => {
+    setShown(value.id);
+    onSelectProposal(value);
+  };
   // A result computed with other protected zones no longer describes what the drawing keeps.
   const setPreserved = (zones: Rect[]) => {
     onPreservedChange(zones);
@@ -99,13 +106,14 @@ export default function ReinforcementSearchPanel({
       max_rounds: rounds,
       ...(Number.isFinite(target) && target > 0 ? { target_mm: target } : {}),
       ...(Number.isFinite(budget) && budget > 0 ? { max_added_mass_g: budget } : {}),
+      ...(Number.isFinite(longest) && longest > 0 ? { max_bridge_length_mm: longest } : {}),
       ...(confirm ? { confirm_mesh_mm: 2 } : {}),
       repair_findings: repair,
       ...(preserved.length ? { preserved_zones: preserved } : {}),
     });
     if (response) {
       setProposal(response);
-      onSelectProposal(response);
+      show(firstShown(response));
     }
   }
 
@@ -115,10 +123,11 @@ export default function ReinforcementSearchPanel({
       <p className="helper">
         Part du point le plus mobile sous le cas mécanique du projet. Chaque tour crible quelques ponts, congés et
         épaississements locaux sur maille de 6 mm et garde le meilleur. Les avertissements de découpe restants sont
-        ensuite corrigés un à un, sans dépasser la flèche visée. La géométrie finale est recalculée sur maille de 3 mm.
-        Sur un grand panneau, les mailles sont élargies pour tenir dans le budget de triangles, et l’écran l’annonce
-        avant le premier calcul. Comptez plusieurs minutes : la meilleure piste s’affiche sur le dessin au fil du
-        calcul, et vous pouvez arrêter à tout moment. Rien n’est appliqué sans votre accord.
+        ensuite corrigés un à un, sans dépasser la flèche visée. La géométrie finale est recalculée sur maille de 3 mm,
+        avec jusqu’à deux autres solutions au dessin différent. Sur un grand panneau, les mailles sont élargies pour
+        tenir dans le budget de triangles, et l’écran l’annonce avant le premier calcul. Comptez plusieurs minutes : la
+        meilleure piste s’affiche sur le dessin au fil du calcul, et vous pouvez arrêter à tout moment. Rien n’est
+        appliqué sans votre accord.
       </p>
       {searchCase && (
         <section className="reinforcement-search-case" aria-label="Cas calculé">
@@ -185,6 +194,17 @@ export default function ReinforcementSearchPanel({
           onChange={(e) => setBudget(e.target.valueAsNumber)}
         />
       </label>
+      <label className="field">
+        <span>Longueur maximale d’un pont (facultatif)</span>
+        <input
+          type="number"
+          step="any"
+          min={4}
+          placeholder="mm"
+          value={Number.isFinite(longest) ? longest : ''}
+          onChange={(e) => setLongest(e.target.valueAsNumber)}
+        />
+      </label>
       <label className="check">
         <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
         Confirmer aussi sur une maille plus fine (2 mm, ou plus large sur un grand panneau)
@@ -247,6 +267,15 @@ export default function ReinforcementSearchPanel({
               Corrections {search.repair.trimmed_rounds.join(', ')} annulées : elles réduisaient un dépassement sans
               lever de constat.
             </p>
+          )}
+          {proposal && (
+            <SolutionCards
+              proposal={proposal}
+              shown={shown}
+              busy={busy}
+              onShow={show}
+              comparator={{ path, panel, native, perform }}
+            />
           )}
           <details>
             <summary>Candidats criblés</summary>

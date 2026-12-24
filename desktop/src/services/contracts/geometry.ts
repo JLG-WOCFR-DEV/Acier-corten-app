@@ -303,7 +303,33 @@ export const FindingRepairReport = record({
   elapsed_seconds: nonnegative,
   notice: text,
 });
+/** One distinct answer of a search (G4), and why it would be set aside (G5). */
+const ReinforcementSolution = record({
+  name: text,
+  status: Schema.Literals(['calculated', 'to_calculate']),
+  reason: nullable(text),
+  /** null: the search's own proposal, or an answer that has none. */
+  proposal_id: nullable(text),
+  roles: Schema.Array(Schema.Literals(['min_deflection', 'short_link', 'min_mass'])),
+  descriptions: Schema.Array(text),
+  deflection_mm: nullable(nonnegative),
+  improvement_percent: nullable(finite),
+  mesh_mm: nullable(positive),
+  checked_meshes: natural,
+  added_mass_g: nonnegative,
+  visible_length_mm: nonnegative,
+  added_cut_mm: finite,
+  mass_kg: positive,
+  findings: codes,
+  new_findings: codes,
+  excluded: Schema.Array(text),
+  beaten_by: Schema.Array(text),
+  two_people: Schema.Boolean,
+});
 export const ReinforcementSearchReport = record({
+  solutions: optional(Schema.Array(ReinforcementSolution).check(Schema.isMinLength(1), Schema.isMaxLength(3))),
+  max_bridge_length_mm: optional(nullable(positive)),
+  alternatives_admitted_mm: optional(nullable(nonnegative)),
   schema_version: Schema.Literal(1),
   solver: Schema.Literals(['aster', 'calculix']),
   screen_mesh_mm: positive,
@@ -481,12 +507,18 @@ export const CorrectionPreview = variants({
   purpose: Schema.Literal('transient_preview_not_a_revision'),
   persisted: Schema.Literal(false),
 });
-export const CorrectionProposal = variants({
+const proposalFields = {
   ...previewFields,
   id: text,
   base_source_sha256: sha256,
   geometry_sha256: sha256,
   purpose: Schema.Literal('proposal_only_not_applied'),
+};
+export const CorrectionProposal = variants(proposalFields);
+/** The stiffest answer, with the other distinct ones: each is a proposal that applies on its own. */
+export const SearchProposal = variants({
+  ...proposalFields,
+  alternatives: optional(Schema.Array(CorrectionProposal).check(Schema.isMaxLength(2))),
 });
 export const JunctionVariant = record({
   label: text,

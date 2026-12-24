@@ -180,7 +180,8 @@ def test_a_reduction_is_announced_once_per_mesh_and_recorded():
     messages = []
     report = _search(_fake_factory()(None, None, None), 3, capacity=_capacity(8000), progress=messages.append)["report"]
     limited = [m for m in messages if m.startswith("Calculs simultanés limités à 2 au lieu de 3")]
-    assert limited == ["Calculs simultanés limités à 2 au lieu de 3 (mémoire libre)"]
+    # Screening, then the verification mesh: two meshes, each announced once however many batches it has.
+    assert limited == ["Calculs simultanés limités à 2 au lieu de 3 (mémoire libre)"] * 2
     assert report["capacity"]["reduced"] and report["capacity"]["requested"] == 3
 
 

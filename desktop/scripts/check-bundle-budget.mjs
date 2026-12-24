@@ -66,7 +66,7 @@ import { fileURLToPath } from 'node:url';
 // list of DXF checks bring main to 515.6 KiB, budget 506 → 517. The four screens load on demand with the workshop
 // dossier and the cutting step; they bring the total to 2 310.9 KiB, budget 2 268 → 2 313.
 const budgets = [
-  ['main', 518],
+  ['main', 519],
   ['three', 600],
   ['metalRendering', 23],
   ['vendor', 500],
@@ -161,7 +161,9 @@ const defaultBudget = 120;
 // 517.2 KiB, budget 517 → 518). Total 2 313.8 KiB; budget 2 313 → 2 315.
 // 24 December, weight and deflection (G1 to G3): the lazy weight card, load cases and deflection panel. main stays
 // within 518. Total 2 330.0 KiB; budget 2 315 → 2 331.
-const totalBudget = 2331;
+// Same day, several reinforcements and what each figure is worth (G4 to G6): the lazy solution cards and validity table;
+// main reads the contract of the solutions (518.8 KiB, budget 518 → 519). Total 2 340.9 KiB; budget 2 331 → 2 342.
+const totalBudget = 2342;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

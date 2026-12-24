@@ -732,6 +732,7 @@ def dispatch(request):
             confirm_mesh_mm=request.get("confirm_mesh_mm"),
             preserved_zones=request.get("preserved_zones"),
             max_added_mass_g=request.get("max_added_mass_g"),
+            max_bridge_length_mm=request.get("max_bridge_length_mm"),
             solver=request.get("solver", "calculix"),
             repair_findings=request.get("repair_findings", True),
             emit=lambda data: emit("progress", data),

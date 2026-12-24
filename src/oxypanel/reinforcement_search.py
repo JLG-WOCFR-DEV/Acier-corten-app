@@ -29,6 +29,7 @@ from shapely.geometry import LineString, Point, box
 from .conformance import _clean
 from .geometry import metal_signature, polygons
 from .mechanical_case import file_digest, number, read_json, strict, write_json
+from . import reinforcement_solutions as solutions
 from .model import InputError, Settings
 from .search_capacity import Capacity, Runner, RunResourceError, run_memory_mb
 from .svg import write_svg
@@ -246,7 +247,7 @@ def _ring_samples(polygon, spacing):
     return np.vstack(points)
 
 
-def _bridge_candidates(shape, field, settings, *, width, fillet, limit, peak):
+def _bridge_candidates(shape, field, settings, *, width, fillet, limit, peak, max_length=60.0):
     """Bridges from mobile metal to a stiffer edge across one opening."""
     tree, values = field["tree"], field["u"]
     hot = field["nodes"][values >= 0.6 * peak]
@@ -254,7 +255,6 @@ def _bridge_candidates(shape, field, settings, *, width, fillet, limit, peak):
         return []
     hot_cloud = shapely.multipoints(hot)
     min_length = max(2 * settings.hole_alert_mm, 4.0)
-    max_length = 60.0
     found = []
     for void in _voids(shape, settings):
         if void.distance(hot_cloud) > width:
@@ -324,17 +324,26 @@ def _hot_centers(field, peak, limit, spacing=40.0):
     return [[round(float(p[0]), 3), round(float(p[1]), 3)] for p in centers]
 
 
-def generate_candidates(shape, field, settings, *, limit=18):
-    """Serialisable candidate steps, best first within each kind, interleaved."""
+def generate_candidates(shape, field, settings, *, limit=18, max_bridge_length_mm=None):
+    """Serialisable candidate steps, best first within each kind, interleaved.
+
+    ``max_bridge_length_mm`` is searched for, not only filtered: shorter bridges take the place of
+    the long ones, which come first so that the record says why they were left out."""
     peak = float(field["u"].max())
     width = round(max(1.5 * settings.ligament_alert_mm, 10.0), 3)
-    bridges = _bridge_candidates(shape, field, settings, width=width, fillet=5.0, limit=limit, peak=peak)
+    options = dict(width=width, fillet=5.0, limit=limit, peak=peak)
+    bridges = _bridge_candidates(shape, field, settings, **options)
+    too_long = []
+    if max_bridge_length_mm is not None:
+        too_long = [step for step in bridges if solutions.over_long(step, max_bridge_length_mm)][:3]
+        shortened = min(60.0, max_bridge_length_mm)
+        bridges = _bridge_candidates(shape, field, settings, **options, max_length=shortened)
     centers = _hot_centers(field, peak, 4)
     fillets = [{"kind": "fillet", "center": c, "radius_mm": 30.0, "fillet_radius_mm": 6.0} for c in centers]
     amount = round(max(settings.ligament_alert_mm / 4, 1.0), 3)
     thickens = [{"kind": "thicken", "center": c, "radius_mm": 30.0, "amount_mm": amount} for c in centers]
     ordered = bridges[:3] + fillets[:2] + thickens[:1] + bridges[3:] + fillets[2:] + thickens[1:]
-    return ordered[:limit]
+    return too_long + ordered[:limit]
 
 
 def describe(step):
@@ -556,6 +565,8 @@ def search(
     capacity=None,
     repair=True,
     max_repair_rounds=10,
+    max_bridge_length_mm=None,
+    alternatives=True,
     progress=lambda message: None,
     show=lambda best: None,
 ):
@@ -564,7 +575,8 @@ def search(
 
     ``parallel`` and ``capacity(mesh_mm, wanted)`` bound the simultaneous runs; neither changes
     the steps retained. ``show`` receives the best screened geometry so far, never a verified one,
-    or None when the search goes back to the original."""
+    or None when the search goes back to the original. With ``alternatives``, up to two other
+    screened geometries are calculated on the same verification meshes (reinforcement_solutions)."""
     started = time.perf_counter()
     runner = Runner(solve, parallel, capacity, progress)
     with runner.phase("generation"):
@@ -574,6 +586,7 @@ def search(
     base = runner.one(original, screen_mesh_mm, "reference", "reference")
     current_field = _field(base)
     steps, rounds, stop = [], [], "max_rounds"
+    screened = []
     geometry = original
 
     for index in range(1, max_rounds + 1):
@@ -586,7 +599,9 @@ def search(
         progress(f"Tour {index} : recherche de candidats autour de la flèche de {start_peak:.4f} mm")
         records, queue = [], []
         with runner.phase("generation"):
-            for n, step in enumerate(generate_candidates(geometry, current_field, settings), 1):
+            for n, step in enumerate(
+                generate_candidates(geometry, current_field, settings, max_bridge_length_mm=max_bridge_length_mm), 1
+            ):
                 if len(queue) >= candidates_per_round:
                     break
                 label = f"tour-{index}-candidat-{n}"
@@ -600,6 +615,9 @@ def search(
                     "added_area_mm2": None,
                 }
                 records.append(entry)
+                if entry_reason := solutions.over_long(step, max_bridge_length_mm):
+                    entry["reason"] = entry_reason
+                    continue
                 try:
                     changed = apply_steps(original, validate_steps(steps + [step], settings), settings, preserved)
                 except (InputError, ValueError, shapely.errors.GEOSException) as exc:
@@ -630,6 +648,9 @@ def search(
                 entry.update(status="failed", reason=str(error))
                 continue
             entry.update(status="screened", max_displacement_mm=result["max_displacement_mm"])
+            screened.append(
+                {"steps": steps + [step], "geometry": changed, "screen_mm": result["max_displacement_mm"]}
+            )
             if best is None or result["max_displacement_mm"] < best[3]["max_displacement_mm"]:
                 best = (label, step, changed, result)
         accepted = None
@@ -647,6 +668,8 @@ def search(
     else:
         if target_mm is not None and current_field["peak"] <= target_mm:
             stop = "target_reached"
+    # The stiffest path itself, before its cutting repairs, is not another answer.
+    pool = [item for item in screened if item["steps"] != steps]
     repair_report = None
     if repair:
         stiff_peak = current_field["peak"]
@@ -657,6 +680,7 @@ def search(
             "analyze": analyze,
             "preserved": preserved,
             "budget_g": max_added_mass_g,
+            "max_bridge_length_mm": max_bridge_length_mm,
             "kg_per_mm2": kg_per_mm2,
             "screen_mesh_mm": screen_mesh_mm,
             "runner": runner,
@@ -677,38 +701,64 @@ def search(
             f"Aucun renfort candidat ne réduit la flèche d’au moins {gain_text} % ({start_text} mm au départ)"
             + (" et aucun constat de découpe n’est corrigeable." if repair else ".")
         )
-    verification = []
+    others, admitted = [], None
+    if alternatives and verify_meshes_mm:
+        others, admitted = solutions.pick(
+            original,
+            {"steps": steps, "geometry": geometry, "screen_mm": current_field["peak"]},
+            pool,
+            baseline_mm=base["max_displacement_mm"],
+            target_mm=target_mm,
+        )
+    answers = [{"steps": steps, "geometry": geometry}, *others]
+    for answer in answers:
+        answer.update(verification=[], error=None)
     for mesh in verify_meshes_mm:
-        progress(f"Vérification sur maille {mesh:g} mm (référence et renforcé)")
-        (reference, reference_error), (final, final_error) = runner.batch(
-            [(original, f"verification-{mesh:g}-reference"), (geometry, f"verification-{mesh:g}-renforce")],
+        count = f", {len(others)} autre{'s' if len(others) > 1 else ''} solution{'s' if len(others) > 1 else ''}"
+        progress(f"Vérification sur maille {mesh:g} mm (référence et renforcé{count if others else ''})")
+        running = [answer for answer in answers if answer["error"] is None]
+        labels = ["renforce" if answer is answers[0] else f"solution-{answers.index(answer) + 1}" for answer in running]
+        (reference, reference_error), *outcomes = runner.batch(
+            [
+                (original, f"verification-{mesh:g}-reference"),
+                *((answer["geometry"], f"verification-{mesh:g}-{label}") for answer, label in zip(running, labels)),
+            ],
             mesh,
             "verification",
         )
-        if reference_error or final_error:
-            raise reference_error or final_error
-        verification.append(
-            {
-                "mesh_mm": mesh,
-                "baseline_mm": reference["max_displacement_mm"],
-                "final_mm": final["max_displacement_mm"],
-                "improvement_percent": 100 * (1 - final["max_displacement_mm"] / reference["max_displacement_mm"]),
-                "baseline_peak_svg_mm": _peak_position(reference),
-                "final_peak_svg_mm": _peak_position(final),
-                "baseline_run": reference.get("summary"),
-                "final_run": final.get("summary"),
-            }
-        )
+        if reference_error or outcomes[0][1]:
+            raise reference_error or outcomes[0][1]
+        for answer, (final, error) in zip(running, outcomes):
+            if error is not None:
+                # Another answer that fails takes nothing away from the main one: it stays to be calculated.
+                answer["error"] = str(error)
+                continue
+            answer["verification"].append(
+                {
+                    "mesh_mm": mesh,
+                    "baseline_mm": reference["max_displacement_mm"],
+                    "final_mm": final["max_displacement_mm"],
+                    "improvement_percent": 100 * (1 - final["max_displacement_mm"] / reference["max_displacement_mm"]),
+                    "baseline_peak_svg_mm": _peak_position(reference),
+                    "final_peak_svg_mm": _peak_position(final),
+                    "baseline_run": reference.get("summary"),
+                    "final_run": final.get("summary"),
+                }
+            )
+    verification = answers[0]["verification"]
     finest = min(verification, key=lambda item: item["mesh_mm"]) if verification else None
     added = geometry.difference(original).area
     return {
         "steps": steps,
         "geometry": geometry,
+        "others": others,
         "report": {
             "schema_version": 1,
             "screen_mesh_mm": screen_mesh_mm,
             "verify_meshes_mm": list(verify_meshes_mm),
             "target_mm": target_mm,
+            "max_bridge_length_mm": max_bridge_length_mm,
+            "alternatives_admitted_mm": admitted,
             "baseline_screen_mm": base["max_displacement_mm"],
             "baseline_peak_svg_mm": _peak_position(base),
             "final_screen_mm": current_field["peak"],
@@ -776,6 +826,9 @@ def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
                 if step in steps:
                     # Closings and offsets are nearly idempotent: a repeat only adds rounding noise.
                     entry["reason"] = "Correction déjà appliquée."
+                    continue
+                if too_long := solutions.over_long(step, context["max_bridge_length_mm"]):
+                    entry["reason"] = too_long
                     continue
                 try:
                     changed = apply_steps(
@@ -1161,6 +1214,88 @@ def mesh_plan(metal_area_mm2, requested, max_triangles, memory_mb=3072, count=No
 # ----------------------------------------------------------------- project entry
 
 
+def _parameters(steps, coords):
+    return {"steps": steps, **({"preserved_zones": coords} if coords else {})}
+
+
+def _propose_others(context, found, report):
+    """One ordinary proposal for each other answer calculated; a failed one keeps its reason instead."""
+    from . import corrections
+
+    kg_per_mm2 = context["settings"].thickness_mm * context["settings"].density_kg_m3 * 1e-9
+    for item in found["others"]:
+        item["proposal"] = None
+        if item["error"] is not None:
+            continue
+        added = solutions.measure(context["original"], item["geometry"], item["steps"], kg_per_mm2)
+        finest = min(item["verification"], key=lambda check: check["mesh_mm"])
+        own = {
+            **{key: value for key, value in report.items() if key != "repair"},
+            "rounds": [],
+            "final_screen_mm": item["screen_mm"],
+            "verification": item["verification"],
+            "meets_target": None if report["target_mm"] is None else finest["final_mm"] <= report["target_mm"],
+            "added_area_mm2": added["added_area_mm2"],
+            "added_mass_g": added["added_mass_g"],
+        }
+        try:
+            item["proposal"] = corrections._propose(
+                context["root"],
+                context["panel"],
+                "reinforcement_set",
+                _parameters(item["steps"], context["coords"]),
+                extra={"reinforcement_search": own},
+            )
+        except InputError as error:
+            item["error"] = str(error)
+        else:
+            context["written"].append(item["proposal"]["id"])
+    return found["others"]
+
+
+def _solutions(context, found, others, target_mm, max_bridge_length_mm):
+    """What each answer costs and brings, the names it earns, and why one would be set aside."""
+    settings, original = context["settings"], context["original"]
+    kg_per_mm2 = settings.thickness_mm * settings.density_kg_m3 * 1e-9
+    before = context["analyze"](original)
+    base = Counter(finding_codes(before))
+    main = {"steps": found["steps"], "geometry": found["geometry"], "error": None, "proposal": None}
+    main["verification"] = found["report"]["verification"]
+    records = []
+    for index, item in enumerate([main, *others], 1):
+        calculated = item["error"] is None
+        finest = min(item["verification"], key=lambda check: check["mesh_mm"]) if calculated else None
+        after = item["proposal"]["after"] if item["proposal"] else context["analyze"](item["geometry"])
+        codes = Counter(finding_codes(after))
+        records.append(
+            {
+                "name": f"solution-{index}",
+                "status": "calculated" if calculated else "to_calculate",
+                "reason": item["error"],
+                # The first is this very proposal, whose identifier is not known yet.
+                "proposal_id": item["proposal"]["id"] if item["proposal"] else None,
+                "steps": item["steps"],
+                "descriptions": [describe(step) for step in item["steps"]],
+                "deflection_mm": finest["final_mm"] if finest else None,
+                "improvement_percent": finest["improvement_percent"] if finest else None,
+                "mesh_mm": finest["mesh_mm"] if finest else None,
+                "checked_meshes": len(item["verification"]),
+                **solutions.measure(original, item["geometry"], item["steps"], kg_per_mm2),
+                "mass_kg": round(item["geometry"].area * kg_per_mm2, 4),
+                "findings": sorted(codes.elements()),
+                "new_findings": sorted(code for code in codes if codes[code] > base[code]),
+            }
+        )
+    handling = ((before.get("metrics") or {}).get("flatness") or {}).get("handling_limit_kg")
+    return solutions.rank(
+        solutions.name_roles(records),
+        target_mm=target_mm,
+        max_bridge_length_mm=max_bridge_length_mm,
+        handling_limit_kg=handling,
+        base_mass_kg=original.area * kg_per_mm2,
+    )
+
+
 def search_project(
     root,
     panel,
@@ -1173,6 +1308,7 @@ def search_project(
     confirm_mesh_mm=None,
     preserved_zones=None,
     max_added_mass_g=None,
+    max_bridge_length_mm=None,
     solver="calculix",
     parallel=3,
     repair_findings=True,
@@ -1202,6 +1338,7 @@ def search_project(
             requested["confirm"] = confirm
     target = None if target_mm is None else number(target_mm, "flèche visée", 1e-6, 1e4)
     budget = None if max_added_mass_g is None else number(max_added_mass_g, "masse ajoutée maximale", 0.1, 1e5)
+    longest = solutions.check_limit(max_bridge_length_mm)
 
     with projects.project_writer(root):
         built = projects.build_case(root, panel)
@@ -1215,7 +1352,7 @@ def search_project(
         identifier = "reinforcement-search-" + uuid.uuid4().hex[:12]
         work = _safe(root, "calculations/" + identifier)
         work.mkdir(parents=True)
-        proposal = None
+        written = []
         try:
             store = None if solver_factory else ResumeStore(root / "calculations" / RESUME_FOLDER, solver)
             # Coarser meshes on a large panel, measured and announced before any calculation.
@@ -1278,6 +1415,7 @@ def search_project(
                     verify_meshes_mm=meshes,
                     preserved=preserved,
                     max_added_mass_g=budget,
+                    max_bridge_length_mm=longest,
                     parallel=parallel,
                     capacity=None if solver_factory else Capacity(run_mb, case.resources.cpus),
                     repair=repair_findings,
@@ -1299,11 +1437,26 @@ def search_project(
             }
             report["timings"]["wall_seconds"]["mesh_planning"] = round(planning, 3)
             writing = time.perf_counter()
+            context = {
+                "root": root,
+                "panel": panel,
+                "coords": coords,
+                "original": geometry,
+                "settings": settings,
+                "analyze": prepared.analyze,
+                "written": written,
+            }
+            others = _propose_others(context, found, report)
+            report["solutions"] = _solutions(context, found, others, target, longest)
             write_json(work / "search.json", {**report, "steps": found["steps"]})
-            parameters = {"steps": found["steps"], **({"preserved_zones": coords} if coords else {})}
             proposal = corrections._propose(
-                root, panel, "reinforcement_set", parameters, extra={"reinforcement_search": report}
+                root,
+                panel,
+                "reinforcement_set",
+                _parameters(found["steps"], coords),
+                extra={"reinforcement_search": report},
             )
+            written.append(proposal["id"])
             # The proposal cannot hold the time taken to write itself.
             write_json(
                 work / "timings.json",
@@ -1316,11 +1469,15 @@ def search_project(
             )
             if store:
                 store.clear()
-            return proposal
-        except KeyboardInterrupt:
+            kept = [item["proposal"] for item in others if item["proposal"]]
+            return {**proposal, **({"alternatives": kept} if kept else {})}
+        except BaseException as error:
+            # The answers of one search stand or fall together: no proposal of an unfinished one.
+            for identifier in written:
+                shutil.rmtree(_safe(root, "proposals/" + identifier), ignore_errors=True)
+            if not isinstance(error, KeyboardInterrupt):
+                raise
             # Abandoned: only the resume folder keeps the complete runs. Neither a partial record
             # nor a proposal nobody has seen stays behind.
             shutil.rmtree(work, ignore_errors=True)
-            if proposal:
-                shutil.rmtree(_safe(root, "proposals/" + proposal["id"]), ignore_errors=True)
             raise

@@ -113,7 +113,7 @@ def project_for(name, destination, label=None):
     return root
 
 
-def run(name, destination, *, confirm, rounds, parallel, reuse=False, target=None, label=None):
+def run(name, destination, *, confirm, rounds, parallel, reuse=False, target=None, label=None, longest=None):
     label = label or name
     target = PANELS[name]["target_mm"] if target is None else target
     root = destination / label / "projet"
@@ -129,6 +129,7 @@ def run(name, destination, *, confirm, rounds, parallel, reuse=False, target=Non
             1,
             target_mm=target,
             max_rounds=rounds,
+            max_bridge_length_mm=longest,
             confirm_mesh_mm=2.0 if confirm else None,
             parallel=parallel,
             emit=lambda data: print(f"[{name}] {data['message']}", flush=True),
@@ -178,6 +179,7 @@ if __name__ == "__main__":
     parser.add_argument("--confirm", action="store_true", help="also verify at 2 mm")
     parser.add_argument("--reuse", action="store_true", help="report from an existing proposal")
     parser.add_argument("--target", type=float, help="target deflection in mm instead of the bench default")
+    parser.add_argument("--max-bridge", type=float, help="longest bridge allowed, in mm")
     parser.add_argument("--label", help="output folder name (with --only)")
     args = parser.parse_args()
     args.destination.mkdir(parents=True, exist_ok=True)
@@ -194,6 +196,7 @@ if __name__ == "__main__":
                 reuse=args.reuse,
                 target=args.target,
                 label=args.label,
+                longest=args.max_bridge,
             )
         except (InputError, RuntimeError) as error:
             # A draw the search cannot handle is recorded, not skipped silently.
