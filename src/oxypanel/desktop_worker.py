@@ -299,7 +299,7 @@ def dispatch(request):
             _required_text(request, "review_context_sha256"),
             _required_value(request, "review_epoch"),
             _required_text(request, "journal_id"),
-            _required_text(request, "item_id"),
+            _required_value(request, "item_ids") if "item_ids" in request else _required_text(request, "item_id"),
             _required_value(request, "examined"),
         )
     if operation == "accept_cutting_review":

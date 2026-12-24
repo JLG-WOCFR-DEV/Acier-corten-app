@@ -167,7 +167,9 @@ const defaultBudget = 120;
 // Total 2 342.3 KiB; budget 2 342 → 2 344.
 // Lot H: main reads the specks a group of bridges takes out and drops undefined request options (519.5 KiB,
 // budget 519 → 520). Total 2 343.3 KiB, unchanged budget.
-const totalBudget = 2344;
+// 24 December, findings of one kind reviewed together: the grouped dialog loads on demand in CuttingReviewDialog
+// (5.8 KiB), which takes main from 519.5 to 516.6 KiB. Total 2 346.2 KiB; budget 2 344 → 2 347.
+const totalBudget = 2347;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

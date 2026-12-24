@@ -214,14 +214,23 @@ def _expected(context, status, expected_context, expected_epoch, journal_id):
         raise InputError("Le dessin a changé. Rouvrez la revue.", code="review_context_conflict")
 
 
-def examine(root, expected_context, expected_epoch, journal_id, item_id, examined):
+def examine(root, expected_context, expected_epoch, journal_id, item_ids, examined):
+    """Record one point, or several of them read together, in a single save.
+
+    Every point keeps its own identifier in the record: a group is a shorter gesture, not a wider approval.
+    """
     if type(examined) is not bool:
         raise InputError("Choix d’examen incompatible", code="schema")
+    named = [item_ids] if isinstance(item_ids, str) else item_ids
+    if not isinstance(named, list) or not named or not all(isinstance(item, str) for item in named):
+        raise InputError("Observations à examiner incompatibles", code="schema")
+    if len(set(named)) != len(named):
+        raise InputError("Observation citée deux fois", code="schema")
     with projects.project_writer(root) as root:
         context, status, project, items = _current(root)
         _expected(context, status, expected_context, expected_epoch, journal_id)
         required = {item["id"] for item in items}
-        if not isinstance(item_id, str) or item_id not in required:
+        if not set(named) <= required:
             raise InputError("Observation d’une autre revue", code="review_context_conflict")
         records = validate_history(project)
         row = records[-1] if records else None
@@ -246,9 +255,9 @@ def examine(root, expected_context, expected_epoch, journal_id, item_id, examine
             raise InputError("Observations enregistrées incompatibles.", code="review_context")
         selected = set(row["examined"])
         if examined:
-            selected.add(item_id)
+            selected.update(named)
         else:
-            selected.discard(item_id)
+            selected.difference_update(named)
         row["examined"] = [item["id"] for item in items if item["id"] in selected]
         row["publication_sequence"] = status["sequence"] + 1
         projects.save(root, project)

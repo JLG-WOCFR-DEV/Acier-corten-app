@@ -246,12 +246,17 @@ export const RequestContracts = {
     ),
   }),
   inspect_cutting_review: request('inspect_cutting_review', path),
+  // One point, or several of the same kind read together: each is still named.
   examine_cutting_item: request('examine_cutting_item', {
     ...path,
     review_context_sha256: sha256,
     review_epoch: natural,
     journal_id: text,
-    item_id: text,
+    item_ids: Schema.Array(text).check(
+      Schema.isMinLength(1),
+      Schema.isMaxLength(10000),
+      Schema.makeFilter((items) => new Set(items).size === items.length),
+    ),
     examined: Schema.Boolean,
   }),
   accept_cutting_review: request('accept_cutting_review', {

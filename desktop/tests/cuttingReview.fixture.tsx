@@ -66,7 +66,7 @@ function Fixture() {
             throw Error('Approval UI must not be clicked in this fixture');
           requests.push(payload);
           setLastRequest(JSON.stringify(payload));
-          if (payload.item_id === recorded.missing.cutting_review.items[0].id && payload.examined) {
+          if (payload.item_ids?.[0] === recorded.missing.cutting_review.items[0].id && payload.examined) {
             setData(recorded.partial);
             return recorded.partial;
           }

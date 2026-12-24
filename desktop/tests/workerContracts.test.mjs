@@ -134,6 +134,12 @@ test('cutting mutations reject incomplete review bindings and nonboolean examina
       request.examined = 1;
     },
     (request) => {
+      request.item_ids = [];
+    },
+    (request) => {
+      request.item_ids = [request.item_ids[0], request.item_ids[0]];
+    },
+    (request) => {
       request.review_context_sha256 = 'unknown';
     },
   ]) {

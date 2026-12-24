@@ -262,3 +262,55 @@ review.examine(sys.argv[1],value['context']['context_sha256'],value['epoch'],val
     rows = projects.load(root)[1][review.FIELD]
     assert len(rows) == 1 and len(rows[0]["examined"]) == 1
     assert review.describe(root)["status"] == "reviewing"
+
+
+def several(root, count=6):
+    rewrite_report(
+        root,
+        lambda data: data["panels"][0]["findings"].extend(
+            {"code": "CUTOUT_TIP", "severity": "warning", "message": f"Pointe fictive {number}"}
+            for number in range(count)
+        ),
+    )
+    value = review.describe(root)
+    return value, [item["id"] for item in value["items"] if item["kind"] == "finding"]
+
+
+def test_points_read_together_are_named_one_by_one_in_a_single_save(root):
+    value, points = several(root)
+    before = journal.inspect(root)["sequence"]
+    shown = review.examine(root, *expected(value), points, True)["cutting_review"]
+    assert projects.load(root)[1][review.FIELD][-1]["examined"] == points
+    # As many events as a single tick: the cost no longer follows the number of points.
+    assert journal.inspect(root)["sequence"] == before + 2
+    assert not shown["can_accept"] and shown["remaining"] == 3
+    with pytest.raises(InputError, match="Examinez"):
+        review.accept(root, *expected(value))
+    review.examine(root, *expected(value), points[1:3], False)
+    assert projects.load(root)[1][review.FIELD][-1]["examined"] == [points[0], *points[3:]]
+
+
+def test_a_group_with_a_foreign_repeated_or_missing_point_writes_nothing(root):
+    value, points = several(root)
+    before = (root / "project.json").read_bytes()
+    for refused in ([*points, "finding:1:0:foreign"], [points[0], points[0]], [], [points[0], 3], None):
+        with pytest.raises(InputError):
+            review.examine(root, *expected(value), refused, True)
+    assert (root / "project.json").read_bytes() == before
+
+
+def test_the_command_takes_several_points_and_still_one(root):
+    value, points = several(root)
+    request = {
+        "operation": "examine_cutting_item",
+        "path": str(root),
+        "review_context_sha256": expected(value)[0],
+        "review_epoch": value["epoch"],
+        "journal_id": value["journal_id"],
+        "examined": True,
+    }
+    first = run({**request, "item_ids": points}, "owned-group", journal.inspect(root)["state_sha256"], dispatch)
+    assert first["cutting_review"]["remaining"] == 3
+    context = journal.inspect(root)["state_sha256"]
+    second = run({**request, "item_id": "panel:1"}, "owned-single", context, dispatch)
+    assert second["cutting_review"]["remaining"] == 2

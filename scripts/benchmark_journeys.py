@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import inspect
 from collections import Counter
 from copy import deepcopy
 import json
@@ -52,19 +53,31 @@ def fill_dossier(root):
 
 
 def tick_reviews(root):
-    """Tick every item in place of a person. This measures time, it approves nothing."""
+    """Tick every item in place of a person. This measures time, it approves nothing.
+
+    One answer per kind of finding, as the app offers; one per point with an engine that only knows that.
+    Returns the points examined and the answers they took.
+    """
     from oxypanel import cutting_review, dossier_review
 
-    count = 0
+    points = answers = 0
+    together = "item_ids" in inspect.signature(cutting_review.examine).parameters
     for module, field in ((cutting_review, "cutting_review"), (dossier_review, "dossier_review")):
         current = module.describe(root)
+        kinds = {}
         for item in current["items"]:
             if module is cutting_review or item["requires_examination"]:
-                # As in the app: each answer carries the state the next tick is checked against.
-                current = module.examine(root, *_expected(current), item["id"], True)[field]
-                count += 1
+                finding = item.get("finding") if together and module is cutting_review else None
+                key = (item["panel"], finding["code"], finding["severity"]) if finding else item["id"]
+                kinds.setdefault(key, []).append(item["id"])
+        for identifiers in kinds.values():
+            # As in the app: each answer carries the state the next tick is checked against.
+            asked = identifiers if len(identifiers) > 1 else identifiers[0]
+            current = module.examine(root, *_expected(current), asked, True)[field]
+            points += len(identifiers)
+            answers += 1
         module.accept(root, *_expected(current))
-    return count
+    return points, answers
 
 
 def package(root, folder):
@@ -180,7 +193,7 @@ def journey(image, folder):
         timed("dossier", lambda: fill_dossier(root))
 
         step = "relecture"
-        outcome["reviewed_items"] = timed("relecture", lambda: tick_reviews(root))
+        outcome["reviewed_items"], outcome["review_answers"] = timed("relecture", lambda: tick_reviews(root))
 
         step = "archive"
         archive = timed("archive", lambda: package(root, folder))

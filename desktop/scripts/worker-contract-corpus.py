@@ -321,9 +321,8 @@ def capture_corpus(base):
     reviewed = call('inspect_cutting_review', path=review_project['path'])['review']
     fields = {'path':review_project['path'], 'review_context_sha256':reviewed['context']['context_sha256'],
               'review_epoch':reviewed['epoch'], 'journal_id':reviewed['journal_id']}
-    for index,item in enumerate(reviewed['items']):
-        review_project = native_call('examine_cutting_item', 'corpus-review-item-'+str(index), review_project['journal_context_sha256'],
-                                    **fields, item_id=item['id'], examined=True)
+    review_project = native_call('examine_cutting_item', 'corpus-review-items', review_project['journal_context_sha256'],
+                                **fields, item_ids=[item['id'] for item in reviewed['items']], examined=True)
     native_call('accept_cutting_review', 'corpus-review-decision', review_project['journal_context_sha256'], **fields)
     dossier=call('load_dossier_inputs',path=review_project['path'])
     prepared=deepcopy(dossier['inputs'])

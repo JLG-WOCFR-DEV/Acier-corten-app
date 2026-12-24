@@ -65,6 +65,13 @@
   display: block;
   color: var(--text-secondary);
 }
+.cutting-review-panels > section > .cutting-review-item + .cutting-review-item {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
 .cutting-review-item details {
   flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
