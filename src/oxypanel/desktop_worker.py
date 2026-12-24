@@ -600,7 +600,7 @@ def dispatch(request):
     if operation == "measure_privacy":
         from . import privacy_record
 
-        return privacy_record.measure(_required_text(request, "path"), request)
+        return privacy_record.measure(_required_text(request, "path"), _required_value(request, "need"))
     if operation == "compare_mechanical_solutions":
         from shapely import wkt
 

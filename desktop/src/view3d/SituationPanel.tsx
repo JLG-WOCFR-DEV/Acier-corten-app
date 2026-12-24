@@ -148,7 +148,7 @@ export function SituationPanel({
       <fieldset>
         <legend>Point de vue</legend>
         <div className="situation-actions">
-          {SIGHTLINE_PRESETS.map((preset) => (
+          {SIGHTLINE_PRESETS.filter((preset) => !preset.walkMm).map((preset) => (
             <button
               key={preset.id}
               type="button"

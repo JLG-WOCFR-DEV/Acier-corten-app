@@ -37,13 +37,21 @@ test('the privacy panel says whether the recorded measurement still holds', asyn
           perform: async () => undefined,
         }),
       );
-    const base = { measured_utc: '2026-12-16T10:00:00Z', visible_fraction: 0.25 };
-    const current = render({ ...base, current: true, stale_reason: null });
+    const { measurement, situation } = await import('./privacyFixture.mjs');
+    const current = render(measurement({ limit: { sense: 'at_most', visible_percent: 15, tolerance_points: 0 } }));
     assert.match(current, /data-privacy-recorded="current"/);
+    assert.match(current, /<strong>Besoin non tenu\.<\/strong>/);
     assert.match(current, /alimente la fiche de décision/);
-    const stale = render({ ...base, current: false, stale_reason: 'Dessin modifié depuis la mesure.' });
+    assert.match(current, /25,0\u00a0%/);
+    assert.match(current, /Au plus 15\u00a0%/);
+    const undecided = render(measurement({}));
+    assert.match(undecided, /Mesuré, objectif non défini/);
+    assert.doesNotMatch(undecided, /Besoin (non )?tenu/);
+    const stale = render({ ...measurement({}), current: false, stale_reason: 'Dessin modifié depuis la mesure.' });
     assert.match(stale, /data-privacy-recorded="stale"/);
-    assert.match(stale, /Périmée : Dessin modifié depuis la mesure\./);
+    assert.match(stale, /Mesure périmée\.<\/strong> Dessin modifié depuis la mesure\./);
+    // The need of a stale measurement stays, ready to be measured again.
+    assert.match(stale, new RegExp(`value="${situation.name}"`));
     assert.doesNotMatch(render(null), /data-privacy-recorded/);
   } finally {
     rmSync(directory, { recursive: true, force: true });

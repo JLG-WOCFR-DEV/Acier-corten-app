@@ -116,6 +116,41 @@ def _drawing_fidelity(snapshot, brief):
     }
 
 
+def _decimal(value):
+    return f"{value:.1f}".replace(".", ",")
+
+
+VERDICT_TEXTS = {"met": "besoin tenu", "review": "à revoir, écart inférieur à la tolérance", "missed": "besoin non tenu"}
+
+
+def _situation_line(row):
+    """« Voisin debout : 16,0 % de la cible visible, au plus 15 % ± 1 pt demandés, besoin non tenu »."""
+    line = f"{row['name']} : {_decimal(100 * row['visible_fraction'])} % de la cible visible"
+    if row["breakdown"]["through_gap"] > 0:
+        line += f" (dont {_decimal(100 * row['breakdown']['through_gap'])} % par les joints)"
+    limit = row["limit"]
+    if limit is None:
+        return f"{line}, objectif non défini"
+    sense = "au plus" if limit["sense"] == "at_most" else "au moins"
+    asked = f"{limit['visible_percent']:g}".replace(".", ",")
+    doubt = f" ± {limit['tolerance_points']:g}".replace(".", ",") if limit["tolerance_points"] else ""
+    return f"{line}, {sense} {asked}{doubt} % demandés, {VERDICT_TEXTS[row['verdict']]}"
+
+
+def _privacy_advice(missed):
+    """What to change first, from where the target is seen most in the situation furthest beyond its limit."""
+    row = min(missed, key=lambda item: item["margin_points"])
+    if row["limit"]["sense"] == "at_least":
+        return f"Ouvrir davantage le motif devant la cible (« {row['name']} »)"
+    advice = {
+        "through_cutout": "Densifier le motif devant la cible",
+        "through_gap": "Fermer les joints par un poteau aussi large qu’eux",
+        "around_frame": "La cible se voit surtout à côté du panneau : l’élargir, le rehausser ou revoir l’implantation",
+    }
+    way = max(advice, key=lambda key: row["breakdown"][key])
+    return f"{advice[way]} (« {row['name']} »)"
+
+
 def _usage_fit(snapshot, privacy_measurement=None, brief=None):
     panels = snapshot.get("panels") or []
     dirty = bool(snapshot["project"].get("dirty"))
@@ -187,40 +222,47 @@ def _usage_fit(snapshot, privacy_measurement=None, brief=None):
         evidence.append(f"Mesure de vis-à-vis périmée : {stale}")
         privacy_measurement = None
     if privacy_measurement is not None:
-        vis = privacy_measurement.get("visible_fraction")
-        occ = privacy_measurement.get("occluded_fraction")
-        if vis is not None and occ is not None:
-            evidence.append(
-                f"Simulation géométrique vis-à-vis : {vis * 100:.1f} % visible / {occ * 100:.1f} % masqué"
-            )
-            scene = privacy_measurement.get("scene") or {}
-            if scene.get("observer_distance_mm") is not None and scene.get("target_top_mm") is not None:
-                evidence.append(
-                    f"Observateur à {scene['observer_distance_mm'] / 1000:.1f} m, yeux à "
-                    f"{scene['observer_eye_mm'] / 1000:.2f} m ; cible à {scene['target_distance_mm'] / 1000:.1f} m, "
-                    f"de {scene['target_bottom_mm'] / 1000:.2f} à {scene['target_top_mm'] / 1000:.2f} m"
-                )
-            needs_review = bool(brief_conflicts) or study_derogation
-            status = "review" if needs_review else "ready"
+        verdict = privacy_measurement["verdict"]
+        rows = privacy_measurement["situations"]
+        evidence.extend(_situation_line(row) for row in rows)
+        if len(rows) > 1:
+            evidence.append(f"Situation la moins favorable : {rows[privacy_measurement['least_favourable']]['name']}")
+        missed = [row["name"] for row in rows if row["verdict"] == "missed"]
+        doubtful = [row["name"] for row in rows if row["verdict"] == "review"]
+        if missed:
+            status = "blocked"
+            summary = f"Besoin d’intimité non tenu : {', '.join(missed)}."
+            missing = f"{_privacy_advice([row for row in rows if row['verdict'] == 'missed'])}, puis remesurer."
+        elif verdict == "undefined":
+            status = "review"
+            summary = "Mesuré, objectif non défini : aucune limite de visibilité à laquelle comparer la mesure."
+            missing = "Indiquer la part visible acceptée dans au moins une situation."
+        elif doubtful:
+            status = "review"
+            summary = f"Mesure trop proche de la limite pour conclure : {', '.join(doubtful)}."
+            missing = "Vérifier sur place, ou préciser la position des yeux et des poteaux pour réduire la tolérance."
+        else:
+            status, missing = "ready", None
+            summary = "Besoin d’intimité tenu dans chaque situation limitée, sur la révision active."
+        action = None if status == "ready" else "preview"
+        if status in ("ready", "review") and (brief_conflicts or study_derogation):
+            status, action = "review", "cutting"
             if brief_conflicts:
-                summary = "Vis-à-vis mesuré mais un écart de brief reste à arbitrer."
+                summary = f"{summary} Un écart de brief reste à arbitrer."
                 missing = "Arbitrer l'écart entre le brief et les réglages actifs."
-            elif study_derogation:
-                summary = "Étude : vis-à-vis mesuré avec une dérogation d’ajour demandée dans le brief."
-                missing = "Dérogation d’ajour en mode Étude : confirmer l’écart avec l’atelier."
             else:
-                summary = "Occultation et lignes de vue géométriques mesurées sur la révision active."
-                missing = None
-            return {
-                "id": "usage_fit",
-                "question": "Remplit-il son usage ?",
-                "status": status,
-                "status_label": STATUS_LABELS[status],
-                "summary": summary,
-                "missing_proof": missing,
-                "evidence": evidence,
-                "next_action": "cutting" if needs_review else None,
-            }
+                summary = f"Étude : dérogation d’ajour demandée dans le brief. {summary}"
+                missing = "Dérogation d’ajour en mode Étude : confirmer l’écart avec l’atelier."
+        return {
+            "id": "usage_fit",
+            "question": "Remplit-il son usage ?",
+            "status": status,
+            "status_label": STATUS_LABELS[status],
+            "summary": summary,
+            "missing_proof": missing,
+            "evidence": evidence,
+            "next_action": action,
+        }
 
     if stale is not None:
         return {

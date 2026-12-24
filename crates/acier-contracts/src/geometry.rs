@@ -1073,7 +1073,7 @@ impl Validate for PrivacyBreakdown {
 pub struct PrivacyPanelResult {
     pub panel: u8,
     pub metal_ratio: f64,
-    pub rays_intersecting: u64,
+    pub target_share: f64,
     pub visible_fraction: Option<f64>,
     #[serde(flatten)]
     pub extra: ExtraFields,
@@ -1083,6 +1083,7 @@ impl Validate for PrivacyPanelResult {
     fn validate(&self) -> Result<(), ContractError> {
         check_panel("privacy.by_panel.panel", self.panel)?;
         check_between("privacy.by_panel.metal_ratio", self.metal_ratio, 0.0, 1.0)?;
+        check_between("privacy.by_panel.target_share", self.target_share, 0.0, 1.0)?;
         if let Some(vf) = self.visible_fraction {
             check_between("privacy.by_panel.visible_fraction", vf, 0.0, 1.0)?;
         }
@@ -1137,44 +1138,107 @@ impl Validate for PrivacyScene {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct PrivacySightlines {
-    pub schema_version: u8,
-    pub purpose: String,
+pub struct PrivacyLimit {
+    pub sense: String,
+    pub visible_percent: f64,
+    pub tolerance_points: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PrivacySituation {
+    pub name: String,
+    pub limit: Option<PrivacyLimit>,
+    pub verdict: String,
+    pub margin_points: Option<f64>,
+    pub visible_fraction: f64,
+    pub breakdown: PrivacyBreakdown,
+    pub by_panel: Vec<PrivacyPanelResult>,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+fn check_privacy_verdict(field: &str, value: &str) -> Result<(), ContractError> {
+    if !["undefined", "met", "review", "missed"].contains(&value) {
+        return Err(ContractError::validation(field, "unexpected literal"));
+    }
+    Ok(())
+}
+
+impl Validate for PrivacySituation {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_privacy_verdict("privacy.situation.verdict", &self.verdict)?;
+        check_between("privacy.situation.visible_fraction", self.visible_fraction, 0.0, 1.0)?;
+        if let Some(limit) = &self.limit {
+            if !["at_most", "at_least"].contains(&limit.sense.as_str()) {
+                return Err(ContractError::validation("privacy.limit.sense", "unexpected literal"));
+            }
+            check_between("privacy.limit.visible_percent", limit.visible_percent, 0.0, 100.0)?;
+            check_between("privacy.limit.tolerance_points", limit.tolerance_points, 0.0, 50.0)?;
+        }
+        // Without a limit there is a measurement and no verdict.
+        if self.limit.is_none() != (self.verdict == "undefined") || self.limit.is_none() != self.margin_points.is_none() {
+            return Err(ContractError::validation("privacy.situation.verdict", "must match the limit"));
+        }
+        self.breakdown.validate()?;
+        for p in &self.by_panel {
+            p.validate()?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PrivacyMeasurement {
+    pub current: bool,
+    pub stale_reason: Option<String>,
+    pub verdict: String,
+    pub least_favourable: u64,
+    pub situations: Vec<PrivacySituation>,
     pub metal_ratio: f64,
     pub visible_fraction: f64,
     pub occluded_fraction: f64,
-    pub breakdown: PrivacyBreakdown,
-    pub by_panel: Vec<PrivacyPanelResult>,
-    pub sample_grid: [u64; 2],
-    pub rays_count: u64,
     pub scene: PrivacyScene,
+    #[serde(flatten)]
+    pub extra: ExtraFields,
+}
+
+impl Validate for PrivacyMeasurement {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_privacy_verdict("privacy.verdict", &self.verdict)?;
+        if self.situations.is_empty()
+            || self.situations.len() > 8
+            || self.least_favourable >= self.situations.len() as u64
+        {
+            return Err(ContractError::validation("privacy.situations", "1 to 8, with the least favourable among them"));
+        }
+        for situation in &self.situations {
+            situation.validate()?;
+        }
+        check_between("privacy.metal_ratio", self.metal_ratio, 0.0, 1.0)?;
+        check_between("privacy.visible_fraction", self.visible_fraction, 0.0, 1.0)?;
+        check_between("privacy.occluded_fraction", self.occluded_fraction, 0.0, 1.0)?;
+        self.scene.validate()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PrivacySightlines {
+    pub schema_version: u8,
+    pub purpose: String,
+    pub measurement: PrivacyMeasurement,
     #[serde(flatten)]
     pub extra: ExtraFields,
 }
 
 impl Validate for PrivacySightlines {
     fn validate(&self) -> Result<(), ContractError> {
-        if self.schema_version != 1 {
-            return Err(ContractError::validation("privacy.schema_version", "must be 1"));
+        if self.schema_version != 2 {
+            return Err(ContractError::validation("privacy.schema_version", "must be 2"));
         }
         if self.purpose != "geometric_privacy_sightlines" {
             return Err(ContractError::validation("privacy.purpose", "unexpected literal"));
         }
-        check_between("privacy.metal_ratio", self.metal_ratio, 0.0, 1.0)?;
-        check_between("privacy.visible_fraction", self.visible_fraction, 0.0, 1.0)?;
-        check_between("privacy.occluded_fraction", self.occluded_fraction, 0.0, 1.0)?;
-        self.breakdown.validate()?;
-        for p in &self.by_panel {
-            p.validate()?;
-        }
-        if self.sample_grid[0] == 0 || self.sample_grid[1] == 0 || self.rays_count == 0 {
-            return Err(ContractError::validation(
-                "privacy.sample_grid",
-                "grid dimensions and rays_count must be > 0",
-            ));
-        }
-        self.scene.validate()?;
-        Ok(())
+        self.measurement.validate()
     }
 }
 

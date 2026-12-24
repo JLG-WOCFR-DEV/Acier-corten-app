@@ -39,6 +39,7 @@ import {
   Simplify,
   SvgText,
   Thicken,
+  PrivacyNeed,
 } from './geometry.ts';
 import { WorkshopProfile } from './workshop.ts';
 import { ConfirmedRules, supplierDecisions } from './workshopDelivery.ts';
@@ -583,21 +584,7 @@ export const RequestContracts = {
   }).check(Schema.makeFilter((value) => value.index_a !== value.index_b)),
   propose_correction: correctionRequest('propose_correction'),
   preview_correction: correctionRequest('preview_correction'),
-  measure_privacy: request('measure_privacy', {
-    ...path,
-    post_width_mm: optional(nullable(nonnegative)),
-    ground_clearance_mm: optional(nullable(nonnegative)),
-    observer_distance_mm: optional(nullable(positive)),
-    observer_eye_mm: optional(nullable(positive)),
-    observer_x_mm: optional(nullable(finite)),
-    target_distance_mm: optional(nullable(positive)),
-    target_width_mm: optional(nullable(positive)),
-    target_bottom_mm: optional(nullable(nonnegative)),
-    target_top_mm: optional(nullable(positive)),
-    target_x_mm: optional(nullable(finite)),
-    grid_x: optional(nullable(integer)),
-    grid_z: optional(nullable(integer)),
-  }),
+  measure_privacy: request('measure_privacy', { ...path, need: PrivacyNeed }),
   compare_mechanical_solutions: request('compare_mechanical_solutions', {
     ...path,
     panel,

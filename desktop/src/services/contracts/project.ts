@@ -39,6 +39,7 @@ import {
   PatternParameters,
   RemoveHole,
   Thicken,
+  PrivacyMeasurement,
 } from './geometry.ts';
 import { HistoryRecord, qualification, Run, VariantView, yieldStatus } from './mechanics.ts';
 import { ImportOrigin, SourceImportSnapshot, SourceMetadata } from './sourceImport.ts';
@@ -370,18 +371,7 @@ export const DecisionSheet = record({
 );
 export const ProjectSnapshot = record({
   decision_sheet: optional(DecisionSheet),
-  privacy_measurement: optional(
-    record({
-      current: Schema.Boolean,
-      stale_reason: nullable(text),
-      revision_id: text,
-      measured_utc: text,
-      visible_fraction: finite,
-      occluded_fraction: finite,
-      metal_ratio: finite,
-      scene: Schema.Record(Schema.String, Schema.Json),
-    }),
-  ),
+  privacy_measurement: optional(PrivacyMeasurement),
   workshop_delivery: optional(WorkshopDelivery),
   supplier_responses: optional(SupplierResponses),
   workshop_exports: optional(WorkshopExports),

@@ -484,48 +484,70 @@ export const JunctionVariants = record({
   variants: Schema.Array(JunctionVariant).check(Schema.isMinLength(1), Schema.isMaxLength(4)),
 });
 const unitFraction = finite.check(Schema.isBetween({ minimum: 0, maximum: 1 }));
-export const privacySightlineFields = {
-  schema_version: Schema.Literal(1),
-  purpose: Schema.Literal('geometric_privacy_sightlines'),
-  metal_ratio: unitFraction,
-  visible_fraction: unitFraction,
-  occluded_fraction: unitFraction,
-  breakdown: record({
-    blocked_by_metal: unitFraction,
-    through_cutout: unitFraction,
-    through_gap: unitFraction,
-    around_frame: unitFraction,
-  }),
-  by_panel: Schema.Array(
+const privacySituation = {
+  name: text,
+  observer_distance_mm: positive,
+  observer_eye_mm: positive,
+  /** From the middle of the assembly, positive towards the right of the drawing. */
+  observer_offset_mm: finite,
+  /** Length walked along the screen, centred on the offset: the worst place counts. */
+  walk_mm: nonnegative,
+  target_distance_mm: positive,
+  /** null: as wide as the assembly. */
+  target_width_mm: nullable(positive),
+  target_bottom_mm: nonnegative,
+  target_top_mm: positive,
+  target_offset_mm: finite,
+  limit: nullable(
     record({
-      panel,
-      metal_ratio: unitFraction,
-      rays_intersecting: natural,
-      visible_fraction: nullable(unitFraction),
+      sense: Schema.Literals(['at_most', 'at_least']),
+      visible_percent: finite.check(Schema.isBetween({ minimum: 0, maximum: 100 })),
+      tolerance_points: finite.check(Schema.isBetween({ minimum: 0, maximum: 50 })),
     }),
   ),
-  sample_grid: Schema.Tuple([integer, integer]),
-  rays_count: integer,
-  scene: record({
-    panels: integer,
-    panel_width_mm: positive,
-    panel_height_mm: positive,
-    thickness_mm: positive,
-    gap_mm: nonnegative,
-    post_width_mm: nonnegative,
-    ground_clearance_mm: nonnegative,
-    assembly_width_mm: positive,
-    observer_distance_mm: positive,
-    observer_eye_mm: positive,
-    observer_x_mm: finite,
-    target_distance_mm: positive,
-    target_width_mm: positive,
-    target_bottom_mm: nonnegative,
-    target_top_mm: positive,
-    target_x_mm: finite,
-  }),
 };
-export const PrivacySightlines = record(privacySightlineFields);
+const privacyInstallation = { post_width_mm: nonnegative, ground_clearance_mm: nonnegative };
+const situations = <S extends Schema.Top>(row: S) =>
+  Schema.Array(row).check(Schema.isMinLength(1), Schema.isMaxLength(8));
+export const PrivacyNeed = record({ ...privacyInstallation, situations: situations(record(privacySituation)) });
+const privacyVerdict = Schema.Literals(['undefined', 'met', 'review', 'missed']);
+export const PrivacyMeasurement = record({
+  current: Schema.Boolean,
+  stale_reason: nullable(text),
+  revision_id: text,
+  measured_utc: text,
+  verdict: privacyVerdict,
+  /** Index of the situation that decides; the figures below are its own. */
+  least_favourable: natural,
+  ...privacyInstallation,
+  situations: situations(
+    record({
+      ...privacySituation,
+      verdict: privacyVerdict,
+      margin_points: nullable(finite),
+      visible_fraction: unitFraction,
+      breakdown: record({
+        blocked_by_metal: unitFraction,
+        through_cutout: unitFraction,
+        through_gap: unitFraction,
+        around_frame: unitFraction,
+      }),
+      by_panel: Schema.Array(
+        record({
+          panel,
+          metal_ratio: unitFraction,
+          target_share: unitFraction,
+          visible_fraction: nullable(unitFraction),
+        }),
+      ),
+      seen_from_offset_mm: finite,
+    }),
+  ),
+  visible_fraction: unitFraction,
+  occluded_fraction: unitFraction,
+  metal_ratio: unitFraction,
+  scene: Schema.Record(Schema.String, Schema.Json),
+}).check(Schema.makeFilter((value) => value.least_favourable < value.situations.length));
 
 export const CuttingSpec = Schema.Struct({
   protected_zones: optional(

@@ -146,7 +146,9 @@ const defaultBudget = 120;
 // 24 December, accessibility (D7): the 3D view's keys, its description and the probe by coordinates join Plate3D (71.3 →
 // 74.3 KiB, budget 74 → 76). main takes the announcements, the titles and the 3D view brought into sight at 200 %:
 // 499.5 KiB, budget 499 → 500. Total 2 231.5 KiB; budget 2 230 → 2 234.
-const totalBudget = 2234;
+// 24 December, privacy need (E1, E2): several named situations, each with its limit and verdict, add 6 KiB to the lazy
+// PrivacySightlinePanel; main stays within 501. Total 2 238.3 KiB; budget 2 234 → 2 240.
+const totalBudget = 2240;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

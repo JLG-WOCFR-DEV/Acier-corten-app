@@ -1,5 +1,26 @@
-import { useState } from 'react';
-import { SIGHTLINE_PRESETS, type SightlinePreset } from './situation';
+import { useEffect, useRef, useState } from 'react';
+import { ActionIcon, IconButton } from './ActionIcon';
+import {
+  INSTALLATION_FIELDS,
+  leaks,
+  LIMIT_RANGES,
+  limitText,
+  MAX_SITUATIONS,
+  type Measurement,
+  type Need,
+  NEED_FIELDS,
+  type NeedField,
+  needProblem,
+  percent,
+  sameNeed,
+  type Situation,
+  situationFrom,
+  startingNeed,
+  VERDICTS,
+  WIDTH_RANGE,
+  worstPlace,
+} from './privacyNeed';
+import { SIGHTLINE_PRESETS } from './situation';
 import type { Data } from './workbench/types';
 
 type Props = {
@@ -9,193 +30,297 @@ type Props = {
   unsaved: boolean;
   dirty: boolean;
   gapMm: number;
-  /** The measurement recorded in the project (snapshot.privacy_measurement), current or stale. */
-  recorded?: Data | null;
+  /** The need and its measurement recorded in the project (snapshot.privacy_measurement), current or stale. */
+  recorded?: Measurement | null;
+  /** Holds what is typed until it is measured, while another screen is shown. */
+  kept?: { need?: Need };
   perform: (payload: Data) => Promise<Data | undefined>;
 };
 
-const pct = (value: number) => `${(value * 100).toFixed(1).replace('.', ',')} %`;
-
-/** Observer-to-target geometric sightline simulator (P1·3): separates metal share from true visibility. */
-export default function PrivacySightlinePanel({ path, native, busy, unsaved, dirty, gapMm, recorded, perform }: Props) {
-  const [observerDistanceMm, setObserverDistanceMm] = useState(3000);
-  const [observerEyeMm, setObserverEyeMm] = useState(1650);
-  const [targetDistanceMm, setTargetDistanceMm] = useState(2000);
-  const [targetBottomMm, setTargetBottomMm] = useState(450);
-  const [targetTopMm, setTargetTopMm] = useState(1200);
-  const [groundClearanceMm, setGroundClearanceMm] = useState(0);
-  const [postWidthMm, setPostWidthMm] = useState(() => (gapMm > 0 ? Math.min(gapMm, 40) : 0));
-  const [result, setResult] = useState<Data | null>(null);
-
-  function applyPreset(preset: SightlinePreset) {
-    setObserverDistanceMm(preset.observerDistanceMm);
-    setObserverEyeMm(preset.observerEyeMm);
-    setTargetDistanceMm(preset.targetDistanceMm);
-    setTargetBottomMm(preset.targetBottomMm);
-    setTargetTopMm(preset.targetTopMm);
-    setResult(null);
-  }
-
-  async function measure() {
-    const response = await perform({
-      operation: 'measure_privacy',
-      path,
-      observer_distance_mm: observerDistanceMm,
-      observer_eye_mm: observerEyeMm,
-      target_distance_mm: targetDistanceMm,
-      target_bottom_mm: targetBottomMm,
-      target_top_mm: targetTopMm,
-      ground_clearance_mm: groundClearanceMm,
-      post_width_mm: postWidthMm,
-    });
-    if (response) setResult(response);
-  }
-
-  const disabled = !native || busy || unsaved || dirty || !(targetTopMm > targetBottomMm);
+type NumberProps = {
+  label: string;
+  value: number | null;
+  range: { min: number; max: number; step: number };
+  empty?: string;
+  onChange: (value: number) => void;
+};
+function NumberInput({ label, value, range, empty, onChange }: NumberProps) {
   return (
-    <div className="privacy-sightlines">
-      {recorded && (
-        <p className="helper" role="status" data-privacy-recorded={recorded.current ? 'current' : 'stale'}>
-          Mesure enregistrée le {new Date(recorded.measured_utc).toLocaleString('fr-FR')} :{' '}
-          {pct(recorded.visible_fraction)} de la cible visible.{' '}
-          {recorded.current
-            ? 'Elle vaut pour la révision active et alimente la fiche de décision.'
-            : `Périmée : ${recorded.stale_reason}`}
+    <label className="field">
+      <span>{label}</span>
+      <input
+        type="number"
+        {...range}
+        placeholder={empty}
+        value={value !== null && Number.isFinite(value) ? value : ''}
+        onChange={(event) => onChange(event.target.valueAsNumber)}
+      />
+    </label>
+  );
+}
+
+function Measured({ recorded }: { recorded: Measurement }) {
+  const { situations, least_favourable: least } = recorded,
+    joints = situations.filter((row) => row.breakdown.through_gap >= 0.0005);
+  return (
+    <section
+      className="privacy-measured"
+      aria-label="Dernière mesure du vis-à-vis"
+      data-privacy-recorded={recorded.current ? 'current' : 'stale'}
+      data-privacy-verdict={recorded.current ? recorded.verdict : 'stale'}
+    >
+      <p role="status">
+        <strong>{recorded.current ? VERDICTS[recorded.verdict] : 'Mesure périmée'}.</strong>{' '}
+        {recorded.current
+          ? recorded.verdict === 'undefined'
+            ? 'Indiquez une limite dans une situation pour que la fiche de décision puisse conclure.'
+            : 'Cette mesure vaut pour la révision active et alimente la fiche de décision.'
+          : recorded.stale_reason}
+      </p>
+      <table>
+        <caption>Mesuré le {new Date(recorded.measured_utc).toLocaleString('fr-FR')}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Situation</th>
+            <th scope="col">Cible visible</th>
+            <th scope="col">Besoin</th>
+          </tr>
+        </thead>
+        <tbody>
+          {situations.map((row, index) => (
+            <tr key={row.name} data-verdict={row.verdict}>
+              <th scope="row">
+                {row.name}
+                {situations.length > 1 && index === least && <small>La moins favorable</small>}
+                {row.walk_mm > 0 && <small>{worstPlace(row)}</small>}
+              </th>
+              <td>
+                <strong>{percent(row.visible_fraction)}</strong>
+                <small>{leaks(row) || 'entièrement masquée'}</small>
+              </td>
+              <td>
+                {limitText(row.limit)}
+                {row.limit && <small>{VERDICTS[row.verdict]}</small>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {joints.length > 0 && (
+        <p>
+          Les joints ouverts laissent voir la cible dans{' '}
+          {joints.length === 1 ? 'une situation' : `${joints.length} situations`} (
+          {joints.map((row) => row.name).join(', ')}). Un poteau aussi large que le joint les ferme.
         </p>
       )}
-      <div className="form-pair">
-        {SIGHTLINE_PRESETS.map((preset) => (
-          <button key={preset.id} type="button" disabled={busy} onClick={() => applyPreset(preset)}>
-            {preset.label}
-          </button>
+      <p>
+        Surfaces calculées exactement sur le dessin, épaisseur comprise. Ni végétation, ni reflets, ni éclairage ne sont
+        pris en compte.
+      </p>
+    </section>
+  );
+}
+
+function SituationFields({
+  value,
+  removable,
+  onChange,
+  onRemove,
+}: {
+  value: Situation;
+  removable: boolean;
+  onChange: (value: Situation) => void;
+  onRemove: () => void;
+}) {
+  const { limit } = value;
+  const set = (next: Partial<Situation>) => onChange({ ...value, ...next } as Situation);
+  const number = (key: NeedField) => (
+    <NumberInput
+      key={key}
+      label={NEED_FIELDS[key].label}
+      range={NEED_FIELDS[key]}
+      value={value[key]}
+      onChange={(next) => set({ [key]: next })}
+    />
+  );
+  return (
+    <fieldset className="privacy-situation">
+      <legend className="sr-only">{value.name || 'Situation sans nom'}</legend>
+      <div className="privacy-name">
+        <label className="field">
+          <span>Situation</span>
+          <input
+            type="text"
+            maxLength={80}
+            value={value.name}
+            onChange={(event) => set({ name: event.target.value })}
+          />
+        </label>
+        {removable && <IconButton label={`Retirer « ${value.name} »`} icon="remove" onClick={onRemove} />}
+      </div>
+      <div className="privacy-limit">
+        <label className="field">
+          <span>Part visible acceptée</span>
+          <select
+            value={limit?.sense ?? 'none'}
+            onChange={(event) => {
+              const sense = event.target.value;
+              set({
+                limit:
+                  sense === 'at_most' || sense === 'at_least'
+                    ? { visible_percent: NaN, tolerance_points: 0, ...limit, sense }
+                    : null,
+              });
+            }}
+          >
+            <option value="none">Aucune limite</option>
+            <option value="at_most">Au plus</option>
+            <option value="at_least">Au moins</option>
+          </select>
+        </label>
+        {limit && (
+          <>
+            <NumberInput
+              label="% de la cible"
+              range={LIMIT_RANGES.visible_percent}
+              value={limit.visible_percent}
+              onChange={(visible_percent) => set({ limit: { ...limit, visible_percent } })}
+            />
+            <NumberInput
+              label="Tolérance (± points)"
+              range={LIMIT_RANGES.tolerance_points}
+              value={limit.tolerance_points}
+              onChange={(tolerance_points) => set({ limit: { ...limit, tolerance_points } })}
+            />
+          </>
+        )}
+      </div>
+      <details>
+        <summary>Position des yeux et de la cible</summary>
+        <div className="form-pair">
+          {number('observer_distance_mm')}
+          {number('observer_eye_mm')}
+          {number('observer_offset_mm')}
+          {number('walk_mm')}
+          {number('target_distance_mm')}
+          {number('target_offset_mm')}
+          {number('target_bottom_mm')}
+          {number('target_top_mm')}
+          <NumberInput
+            label="Largeur de la cible (mm)"
+            range={WIDTH_RANGE}
+            empty="comme l’ensemble"
+            value={value.target_width_mm}
+            onChange={(next) => set({ target_width_mm: Number.isNaN(next) ? null : next })}
+          />
+        </div>
+      </details>
+    </fieldset>
+  );
+}
+
+/** What the screen must hide, from where: named situations measured together, each against its own limit. */
+export default function PrivacySightlinePanel({
+  path,
+  native,
+  busy,
+  unsaved,
+  dirty,
+  gapMm,
+  recorded,
+  kept,
+  perform,
+}: Props) {
+  const [need, show] = useState<Need>(() => kept?.need ?? startingNeed(recorded, gapMm));
+  const setNeed = (next: Need) => {
+    if (kept) kept.need = next;
+    show(next);
+  };
+  async function measure() {
+    const done = await perform({ operation: 'measure_privacy', path, need });
+    if (done && kept?.need === need) kept.need = undefined;
+  }
+  const list = useRef<HTMLDivElement>(null),
+    added = useRef(false);
+  // The keyboard goes on from the situation just added.
+  useEffect(() => {
+    if (added.current) list.current?.querySelector<HTMLInputElement>('fieldset:last-of-type input')?.focus();
+    added.current = false;
+  }, [need.situations.length]);
+  const { situations } = need,
+    full = situations.length >= MAX_SITUATIONS,
+    problem = needProblem(need),
+    waiting = !native
+      ? 'La mesure demande l’application installée.'
+      : unsaved || dirty
+        ? 'Enregistrez puis analysez le panneau pour le mesurer.'
+        : problem,
+    changed = recorded?.current && !sameNeed(need, startingNeed(recorded, gapMm));
+  const replace = (index: number, next: Situation) =>
+    setNeed({ ...need, situations: situations.map((row, i) => (i === index ? next : row)) });
+  return (
+    <div className="privacy-sightlines">
+      {recorded && <Measured recorded={recorded} />}
+      <div ref={list}>
+        {situations.map((row, index) => (
+          <SituationFields
+            key={index}
+            value={row}
+            removable={situations.length > 1}
+            onChange={(next) => replace(index, next)}
+            onRemove={() => setNeed({ ...need, situations: situations.filter((_, i) => i !== index) })}
+          />
         ))}
       </div>
+      <label className="field">
+        <span>Ajouter une situation</span>
+        <select
+          value=""
+          disabled={full}
+          onChange={(event) => {
+            const preset = SIGHTLINE_PRESETS.find(({ id }) => id === event.target.value);
+            if (!preset) return;
+            added.current = true;
+            setNeed({ ...need, situations: [...situations, situationFrom(preset, situations)] });
+          }}
+        >
+          <option value="">{full ? `${MAX_SITUATIONS} situations au plus` : 'Choisir un point de vue…'}</option>
+          {SIGHTLINE_PRESETS.map((preset) => (
+            <option key={preset.id} value={preset.id}>
+              {preset.label}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="form-pair">
-        <label className="field">
-          <span>Distance observateur (mm)</span>
-          <input
-            type="number"
-            min={100}
-            max={50000}
-            step={100}
-            value={Number.isFinite(observerDistanceMm) ? observerDistanceMm : ''}
-            onChange={(e) => setObserverDistanceMm(e.target.valueAsNumber)}
-          />
-        </label>
-        <label className="field">
-          <span>Yeux observateur (mm)</span>
-          <input
-            type="number"
-            min={100}
-            max={15000}
-            step={50}
-            value={Number.isFinite(observerEyeMm) ? observerEyeMm : ''}
-            onChange={(e) => setObserverEyeMm(e.target.valueAsNumber)}
-          />
-        </label>
-      </div>
-      <div className="form-pair">
-        <label className="field">
-          <span>Distance cible (mm)</span>
-          <input
-            type="number"
-            min={100}
-            max={50000}
-            step={100}
-            value={Number.isFinite(targetDistanceMm) ? targetDistanceMm : ''}
-            onChange={(e) => setTargetDistanceMm(e.target.valueAsNumber)}
-          />
-        </label>
-        <label className="field">
-          <span>Cible : bas / haut (mm)</span>
-          <div className="form-pair">
-            <input
-              aria-label="Bas de la cible (mm)"
-              type="number"
-              min={0}
-              max={10000}
-              step={50}
-              value={Number.isFinite(targetBottomMm) ? targetBottomMm : ''}
-              onChange={(e) => setTargetBottomMm(e.target.valueAsNumber)}
+        {(Object.keys(INSTALLATION_FIELDS) as (keyof typeof INSTALLATION_FIELDS)[])
+          // A single panel, or panels edge to edge, have no post between them.
+          .filter((key) => key !== 'post_width_mm' || gapMm > 0)
+          .map((key) => (
+            <NumberInput
+              key={key}
+              label={INSTALLATION_FIELDS[key].label}
+              range={INSTALLATION_FIELDS[key]}
+              value={need[key]}
+              onChange={(value) => setNeed({ ...need, [key]: value })}
             />
-            <input
-              aria-label="Haut de la cible (mm)"
-              type="number"
-              min={10}
-              max={15000}
-              step={50}
-              value={Number.isFinite(targetTopMm) ? targetTopMm : ''}
-              onChange={(e) => setTargetTopMm(e.target.valueAsNumber)}
-            />
-          </div>
-        </label>
+          ))}
       </div>
-      <div className="form-pair">
-        <label className="field">
-          <span>Garde au sol / muret (mm)</span>
-          <input
-            type="number"
-            min={0}
-            max={3000}
-            step={50}
-            value={Number.isFinite(groundClearanceMm) ? groundClearanceMm : ''}
-            onChange={(e) => setGroundClearanceMm(e.target.valueAsNumber)}
-          />
-        </label>
-        <label className="field">
-          <span>Largeur poteau entre panneaux (mm)</span>
-          <input
-            type="number"
-            min={0}
-            max={500}
-            step={5}
-            value={Number.isFinite(postWidthMm) ? postWidthMm : ''}
-            onChange={(e) => setPostWidthMm(e.target.valueAsNumber)}
-          />
-        </label>
-      </div>
-      <button type="button" className="full" disabled={disabled} onClick={() => void measure()}>
-        Mesurer et enregistrer la visibilité géométrique
+      <button
+        type="button"
+        className="full"
+        disabled={busy || !!waiting}
+        aria-describedby="privacy-need-note"
+        onClick={() => void measure()}
+      >
+        <ActionIcon name="check" /> Mesurer et enregistrer
       </button>
-      {result && (
-        <dl className="privacy-result" aria-live="polite">
-          <div>
-            <dt>Taux de métal posé</dt>
-            <dd>
-              <strong>{pct(result.metal_ratio)}</strong>
-            </dd>
-          </div>
-          <div>
-            <dt>Visibilité géométrique de la cible</dt>
-            <dd>
-              <strong>{pct(result.visible_fraction)}</strong> (occultation réelle {pct(result.occluded_fraction)})
-            </dd>
-          </div>
-          <div>
-            <dt>Détail des {result.rays_count} rayons</dt>
-            <dd>
-              Métal et poteaux : {pct(result.breakdown.blocked_by_metal)} · à travers les ajours :{' '}
-              {pct(result.breakdown.through_cutout)} · par les joints ouverts : {pct(result.breakdown.through_gap)} ·
-              contournement du cadre : {pct(result.breakdown.around_frame)}.
-            </dd>
-          </div>
-          {result.by_panel.length > 1 && (
-            <div>
-              <dt>Par panneau</dt>
-              <dd>
-                {result.by_panel
-                  .map(
-                    (row: Data) =>
-                      `P${row.panel} : ${pct(row.metal_ratio)} métal, ${
-                        row.visible_fraction === null ? 'hors champ' : `${pct(row.visible_fraction)} visible`
-                      }`,
-                  )
-                  .join(' · ')}
-              </dd>
-            </div>
-          )}
-        </dl>
-      )}
+      <p id="privacy-need-note" className="helper">
+        {waiting ||
+          (changed
+            ? 'Les situations ont changé depuis la mesure affichée : mesurez à nouveau pour les enregistrer.'
+            : 'La liste et ses limites sont enregistrées avec la mesure.')}
+      </p>
     </div>
   );
 }

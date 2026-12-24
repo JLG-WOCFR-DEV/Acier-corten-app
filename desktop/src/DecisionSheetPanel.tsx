@@ -66,7 +66,11 @@ export default function DecisionSheetPanel({
                 </td>
                 <td>
                   <div>{item.summary}</div>
-                  {item.missing_proof && <div className="helper">Si la preuve manque : {item.missing_proof}</div>}
+                  {item.missing_proof && (
+                    <div className="helper">
+                      {item.status === 'blocked' ? 'À faire' : 'Si la preuve manque'} : {item.missing_proof}
+                    </div>
+                  )}
                   {item.evidence.length > 0 && <div className="helper">{item.evidence.join(' · ')}</div>}
                 </td>
                 <td>

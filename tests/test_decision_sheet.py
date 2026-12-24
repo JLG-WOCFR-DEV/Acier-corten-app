@@ -95,7 +95,9 @@ def test_single_blocked_criterion_surfaces_as_overall_blocked_never_averaged():
     }
     sheet = build_decision_sheet(
         fake_snapshot,
-        privacy_measurement={"visible_fraction": 0.25, "occluded_fraction": 0.75},
+        privacy_measurement={"verdict": "met", "least_favourable": 0, "situations": [{
+            "name": "Voisin debout", "verdict": "met", "visible_fraction": 0.25, "breakdown": {"through_gap": 0.0},
+            "limit": {"sense": "at_most", "visible_percent": 30, "tolerance_points": 0}}]},
     )
     by_id = {q["id"]: q for q in sheet["questions"]}
     assert by_id["drawing_fidelity"]["status"] == "ready"

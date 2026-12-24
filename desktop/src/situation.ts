@@ -103,6 +103,8 @@ export type SightlinePreset = {
   targetDistanceMm: number;
   targetBottomMm: number;
   targetTopMm: number;
+  /** The observer walks along the screen: measured from each place, so not a point of view to stand at. */
+  walkMm?: number;
 };
 /** The situations offered by the sightline measurement and by the 3D view. */
 export const SIGHTLINE_PRESETS: readonly SightlinePreset[] = [
@@ -111,6 +113,15 @@ export const SIGHTLINE_PRESETS: readonly SightlinePreset[] = [
     label: 'Voisin debout → terrasse assise',
     observerDistanceMm: 3000,
     observerEyeMm: 1650,
+    targetDistanceMm: 2000,
+    targetBottomMm: 450,
+    targetTopMm: 1200,
+  },
+  {
+    id: 'seated_to_seated',
+    label: 'Voisin assis → terrasse assise',
+    observerDistanceMm: 3000,
+    observerEyeMm: 1200,
     targetDistanceMm: 2000,
     targetBottomMm: 450,
     targetTopMm: 1200,
@@ -133,10 +144,20 @@ export const SIGHTLINE_PRESETS: readonly SightlinePreset[] = [
     targetBottomMm: 450,
     targetTopMm: 1650,
   },
+  {
+    id: 'passing_by',
+    label: 'Passage le long du panneau → terrasse assise',
+    observerDistanceMm: 2000,
+    observerEyeMm: 1650,
+    targetDistanceMm: 2000,
+    targetBottomMm: 450,
+    targetTopMm: 1200,
+    walkMm: 4000,
+  },
 ];
 /** A target that stops below a standing person's shoulders is shown seated. */
 const targetFor = (top: number): TargetKind => (top <= 1400 ? 'seated' : 'standing');
-/** Both kinds of scene look squarely at the panel. */
+/** A preset looks squarely at the panel. */
 export const fromPreset = (preset: SightlinePreset): Partial<SituationSetting> => ({
   angle_deg: 0,
   distance_mm: preset.observerDistanceMm,
@@ -145,20 +166,27 @@ export const fromPreset = (preset: SightlinePreset): Partial<SituationSetting> =
   target: targetFor(preset.targetTopMm),
   target_side: 'behind',
 });
-/** The scene of a recorded sightline measurement, or null when a value is missing or outside this view's bounds. */
+/**
+ * The scene of a recorded sightline measurement, or null when a value is missing or outside this view's bounds.
+ * Seen from the side, the measured distance is square to the panel, and this view's one is the eye's own.
+ */
 export function fromMeasurement(scene: Record<string, unknown> | undefined): Partial<SituationSetting> | null {
   if (!scene) return null;
   const top = scene.target_top_mm,
+    away = Number(scene.observer_distance_mm),
+    aside = Number(scene.observer_x_mm ?? 0) - Number(scene.assembly_width_mm ?? 0) / 2,
     values = {
-      distance_mm: scene.observer_distance_mm,
+      distance_mm: Math.round(Math.hypot(away, aside)),
       eye_mm: scene.observer_eye_mm,
       target_distance_mm: scene.target_distance_mm,
       clearance_mm: scene.ground_clearance_mm,
     };
   if (typeof top !== 'number') return null;
   for (const [key, value] of Object.entries(values)) if (!inRange(key as SituationNumber, value)) return null;
+  const angle_deg = Math.round((Math.atan2(aside, away) * 180) / Math.PI);
+  if (!inRange('angle_deg', angle_deg)) return null;
   return {
-    angle_deg: 0,
+    angle_deg,
     ...(values as Record<keyof typeof values, number>),
     target: targetFor(top),
     target_side: 'behind',

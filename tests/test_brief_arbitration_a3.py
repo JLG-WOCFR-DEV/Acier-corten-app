@@ -25,6 +25,11 @@ _SPEC = {
 }
 
 
+_MET = {'current': True, 'verdict': 'met', 'least_favourable': 0, 'situations': [{
+    'name': 'Voisin debout', 'verdict': 'met', 'visible_fraction': 0.2, 'breakdown': {'through_gap': 0.0},
+    'limit': {'sense': 'at_most', 'visible_percent': 30, 'tolerance_points': 0}}]}
+
+
 def _arbitration(choice='explore_study', before_target=30.0, after_target=30.0):
     return {
         'schema_version': 1,
@@ -90,7 +95,7 @@ def test_arbitration_persists_in_brief_resumes_and_appears_in_decision_sheet(tmp
     assert resumed['arbitration'] == brief['arbitration']
 
     # Even with a valid current privacy measurement, explore_study keeps usage_fit at "review" (Étude).
-    privacy = {'current': True, 'visible_fraction': 0.25, 'occluded_fraction': 0.75, 'scene': {}}
+    privacy = _MET
     sheet = decision_sheet.build_decision_sheet(snap, root=root, privacy_measurement=privacy)
     usage = next(q for q in sheet['questions'] if q['id'] == 'usage_fit')
     assert usage['status'] == 'review'
@@ -109,7 +114,7 @@ def test_adjust_target_and_legacy_project_without_arbitration(tmp_path):
         description='Bambou ajusté',
         arbitration=arb_adj,
     )
-    privacy = {'current': True, 'visible_fraction': 0.2, 'occluded_fraction': 0.8, 'scene': {}}
+    privacy = _MET
     sheet_adj = decision_sheet.build_decision_sheet(snap_adj, root=Path(snap_adj['path']), privacy_measurement=privacy)
     usage_adj = next(q for q in sheet_adj['questions'] if q['id'] == 'usage_fit')
     assert usage_adj['status'] == 'ready'

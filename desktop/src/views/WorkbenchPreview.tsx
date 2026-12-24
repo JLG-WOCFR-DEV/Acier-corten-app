@@ -144,7 +144,12 @@ export function WorkbenchPreview({
   const flatness = flatnessRows(selected?.metrics);
   const occlusion = occlusionText(selected?.metrics);
   const occlusionBands = heightBandRows(selected?.metrics);
-  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [privacyKept] = useState(() => {
+    const kept = memory?.privacy.get(data.path) ?? { open: false };
+    memory?.privacy.set(data.path, kept);
+    return kept;
+  });
+  const [privacyOpen, setPrivacyOpen] = useState(privacyKept.open);
   const showOverview = (visible: boolean) => {
     setOverview(visible);
     try {
@@ -500,7 +505,14 @@ export function WorkbenchPreview({
             </p>
           )}
           {occlusionBands.length > 0 && (
-            <details className="flatness-indicators" onToggle={(e) => setPrivacyOpen(e.currentTarget.open)}>
+            <details
+              className="flatness-indicators"
+              open={privacyOpen}
+              onToggle={(e) => {
+                privacyKept.open = e.currentTarget.open;
+                setPrivacyOpen(e.currentTarget.open);
+              }}
+            >
               <summary>Intimité par hauteur et ligne de vue voisin</summary>
               <dl>
                 {occlusionBands.map((band) => (
@@ -516,14 +528,15 @@ export function WorkbenchPreview({
               {privacyOpen && (
                 <Suspense fallback={null}>
                   <PrivacySightlinePanel
-                    key={`${data.path}:${data.project.active_revision}`}
+                    key={data.path}
                     path={data.path}
                     native={native}
                     busy={busy}
                     unsaved={unsaved}
                     dirty={!!data.project.dirty}
-                    gapMm={settings.gap_mm ?? 0}
+                    gapMm={settings.panels > 1 ? (settings.gap_mm ?? 0) : 0}
                     recorded={data.privacy_measurement}
+                    kept={privacyKept}
                     perform={perform}
                   />
                 </Suspense>

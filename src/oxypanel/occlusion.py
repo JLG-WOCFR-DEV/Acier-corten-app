@@ -94,58 +94,13 @@ def occlusion(geometry, width_mm, height_mm, thickness_mm, angles_deg=ANGLES_DEG
     }
 
 
-def _sample_plate_hits(geometries, x_mm, y_svg_mm, panel_width_mm, panel_height_mm, gap_mm, post_width_mm):
-    """Classify ray intersections on one vertical plane (entry or exit of the assembly).
+# Metal the workshop cuts is at least this wide: planes across the thickness never lie further apart, sideways.
+SMALLEST_BAR_MM = 3.0
+MAX_PLANES = 9
 
-    Returns integer codes per ray:
-      0 = around_frame (outside assembly footprint)
-      1 = blocked_by_metal (panel metal or opaque post)
-      2 = through_cutout (inside a panel's bounding rectangle, not on metal)
-      3 = through_gap (in an open gap between panels, outside post width)
-    And panel_index (1..N for rays hitting a panel box, 0 otherwise).
-    """
-    n_panels = len(geometries)
-    pitch = panel_width_mm + gap_mm
-    assembly_width = n_panels * panel_width_mm + max(0, n_panels - 1) * gap_mm
-    codes = np.zeros(len(x_mm), dtype=np.int8)
-    panel_idx = np.zeros(len(x_mm), dtype=np.int16)
 
-    in_height = (y_svg_mm >= 0.0) & (y_svg_mm <= panel_height_mm)
-    in_assembly = in_height & (x_mm >= 0.0) & (x_mm <= assembly_width)
-    if not np.any(in_assembly):
-        return codes, panel_idx
-
-    # Outer posts (optional, sitting flush outside the assembly edges are not assumed; posts sit in gaps).
-    # First check each panel footprint [offset, offset + panel_width_mm].
-    for idx, geom in enumerate(geometries):
-        x0 = idx * pitch
-        x1 = x0 + panel_width_mm
-        hit_box = in_assembly & (x_mm >= x0) & (x_mm <= x1)
-        if not np.any(hit_box):
-            continue
-        local_x = x_mm[hit_box] - x0
-        local_y = y_svg_mm[hit_box]
-        shapely.prepare(geom)
-        on_metal = shapely.intersects_xy(geom, local_x, local_y)
-        indices = np.flatnonzero(hit_box)
-        codes[indices] = np.where(on_metal, 1, 2)
-        panel_idx[indices] = idx + 1
-
-    # Gaps between adjacent panels: center of gap may hold an opaque post of width `post_width_mm`.
-    if gap_mm > 0.0 and n_panels > 1:
-        half_post = min(gap_mm, max(0.0, post_width_mm)) / 2.0
-        for idx in range(n_panels - 1):
-            g0 = idx * pitch + panel_width_mm
-            g1 = g0 + gap_mm
-            in_gap = in_assembly & (x_mm > g0) & (x_mm < g1)
-            if not np.any(in_gap):
-                continue
-            center = 0.5 * (g0 + g1)
-            on_post = np.abs(x_mm[in_gap] - center) <= half_post if half_post > 0.0 else np.zeros(int(in_gap.sum()), bool)
-            indices = np.flatnonzero(in_gap)
-            codes[indices] = np.where(on_post, 1, 3)
-
-    return codes, panel_idx
+def _scaled(geometry, factor, shift_x, shift_y, flip=1.0):
+    return shapely.transform(geometry, lambda c: c * (factor, factor * flip) + (shift_x, shift_y))
 
 
 def privacy_sightlines(
@@ -165,13 +120,14 @@ def privacy_sightlines(
     target_bottom_mm=800.0,
     target_top_mm=1700.0,
     target_x_mm=None,
-    grid_x=60,
-    grid_z=40,
 ):
-    """Project geometric sightlines from an observer to a target across a single or multi-panel screen.
+    """Share of an upright rectangular target an eye sees across one to several panels, as exact areas.
 
-    Separates pure metal share from true geometric visibility through cutouts, open panel joints,
-    and lines passing around the assembly frame. Plate thickness is modeled via entry/exit plane checks.
+    Seen from the eye, the drawing cast on the target is the drawing scaled: what stays visible is the target
+    minus that shadow, polygon against polygon, with no sampling grid. The plate's thickness is followed on
+    planes from its front face to its back, close enough for no bar of `SMALLEST_BAR_MM` to slip between two.
+    A joint is open except behind its post, centred and at most as wide as the joint. The visible part is
+    split between cut-outs, joints and what passes around the assembly.
     """
     if not geometries:
         raise InputError("Au moins un panneau est requis pour la mesure d’intimité.")
@@ -187,84 +143,70 @@ def privacy_sightlines(
     if tgt_top <= tgt_bottom:
         raise InputError("Le haut de la cible doit être supérieur à son bas.")
 
-    assembly_width = n_panels * panel_width_mm + max(0, n_panels - 1) * gap
+    pitch = panel_width_mm + gap
+    assembly_width = n_panels * panel_width_mm + (n_panels - 1) * gap
     obs_x = assembly_width / 2.0 if observer_x_mm is None else number(observer_x_mm, "position latérale observateur", -20000.0, 20000.0 + assembly_width)
     tgt_w = assembly_width if target_width_mm is None else number(target_width_mm, "largeur de la cible", 50.0, 20000.0)
     tgt_x = assembly_width / 2.0 if target_x_mm is None else number(target_x_mm, "position latérale cible", -20000.0, 20000.0 + assembly_width)
+    target = shapely.box(tgt_x - tgt_w / 2.0, tgt_bottom, tgt_x + tgt_w / 2.0, tgt_top)
 
-    nx = int(number(grid_x, "grille horizontale", 4, 200))
-    nz = int(number(grid_z, "grille verticale", 4, 200))
-    xs = tgt_x - tgt_w / 2.0 + (np.arange(nx) + 0.5) * (tgt_w / nx)
-    zs = tgt_bottom + (np.arange(nz) + 0.5) * ((tgt_top - tgt_bottom) / nz)
-    tx, tz = np.meshgrid(xs, zs)
-    tx = tx.ravel()
-    tz = tz.ravel()
-    total_rays = len(tx)
+    # The assembly in the plane of the plates: x along it, z up from the ground.
+    low, high = clearance, clearance + panel_height_mm
+    metal = [_scaled(shape, 1.0, i * pitch, high, flip=-1.0) for i, shape in enumerate(geometries)]
+    plates = [shapely.box(i * pitch, low, i * pitch + panel_width_mm, high) for i in range(n_panels)]
+    joints = [shapely.box(i * pitch + panel_width_mm, low, (i + 1) * pitch, high) for i in range(n_panels - 1)] if gap else []
+    half_post = min(gap, post) / 2.0
+    if half_post:
+        centres = [i * pitch + panel_width_mm + gap / 2.0 for i in range(n_panels - 1)]
+        metal += [shapely.box(x - half_post, low, x + half_post, high) for x in centres]
 
-    # Ray from (obs_x, obs_eye, -obs_dist) to (tx, tz, +tgt_dist); plate faces at z = -t/2 and +t/2.
-    span_depth = obs_dist + tgt_dist
-    t_entry = (obs_dist - thickness_mm / 2.0) / span_depth
-    t_exit = (obs_dist + thickness_mm / 2.0) / span_depth
+    span = obs_dist + tgt_dist
+    # Furthest a sight line to the target moves along the plate, per millimetre of depth.
+    slope = math.hypot(
+        abs(tgt_x - obs_x) + tgt_w / 2.0, max(abs(tgt_top - obs_eye), abs(tgt_bottom - obs_eye))
+    ) / span
+    planes = min(MAX_PLANES, max(2, math.ceil(thickness_mm * slope / SMALLEST_BAR_MM) + 1))
 
-    x_entry = obs_x + t_entry * (tx - obs_x)
-    z_entry = obs_eye + t_entry * (tz - obs_eye)
-    y_entry_svg = (clearance + panel_height_mm) - z_entry
+    def cast(shapes, depth):
+        factor = span / (obs_dist + depth)
+        return _scaled(np.asarray(shapes, dtype=object), factor, obs_x * (1.0 - factor), obs_eye * (1.0 - factor))
 
-    x_exit = obs_x + t_exit * (tx - obs_x)
-    z_exit = obs_eye + t_exit * (tz - obs_eye)
-    y_exit_svg = (clearance + panel_height_mm) - z_exit
-
-    code_entry, panel_entry = _sample_plate_hits(geometries, x_entry, y_entry_svg, panel_width_mm, panel_height_mm, gap, post)
-    code_exit, panel_exit = _sample_plate_hits(geometries, x_exit, y_exit_svg, panel_width_mm, panel_height_mm, gap, post)
-
-    # A ray is blocked if EITHER entry or exit face hits metal or a post (thickness shading in 3D).
-    blocked = (code_entry == 1) | (code_exit == 1)
-    # Otherwise, classify where the unobstructed ray passes (prefer cutout > gap > around_frame).
-    through_cutout = (~blocked) & ((code_entry == 2) | (code_exit == 2))
-    through_gap = (~blocked) & (~through_cutout) & ((code_entry == 3) | (code_exit == 3))
-    around_frame = (~blocked) & (~through_cutout) & (~through_gap)
-
-    blocked_share = float(blocked.sum() / total_rays)
-    cutout_share = float(through_cutout.sum() / total_rays)
-    gap_share = float(through_gap.sum() / total_rays)
-    around_share = float(around_frame.sum() / total_rays)
-    visible_fraction = float(1.0 - blocked_share)
-
-    panel_area = panel_width_mm * panel_height_mm
+    visible = target
+    for depth in np.linspace(-thickness_mm / 2.0, thickness_mm / 2.0, planes):
+        for shadow in cast(metal, depth):
+            visible = visible.difference(shadow)
+    faces = (-thickness_mm / 2.0, thickness_mm / 2.0)
+    seen_plates = [shapely.union_all([cast([plate], depth)[0] for depth in faces]) for plate in plates]
+    area = target.area
+    left = visible.difference(shapely.union_all(seen_plates))
+    through_gap = sum(
+        left.intersection(shapely.union_all([cast([joint], depth)[0] for depth in faces])).area for joint in joints
+    )
+    visible_share = min(1.0, visible.area / area)
+    gap_share = min(1.0, through_gap / area)
+    around_share = min(1.0, max(0.0, (left.area - through_gap) / area))
     by_panel = []
-    for idx, geom in enumerate(geometries, 1):
-        metal_ratio_i = float(min(1.0, max(0.0, geom.area / panel_area)))
-        hit_panel = (panel_entry == idx) | (panel_exit == idx)
-        n_hit = int(hit_panel.sum())
-        if n_hit:
-            vis_i = float(((~blocked) & hit_panel).sum() / n_hit)
-        else:
-            vis_i = None
+    for index, (shape, seen) in enumerate(zip(geometries, seen_plates), 1):
+        behind = target.intersection(seen).area
         by_panel.append(
             {
-                "panel": idx,
-                "metal_ratio": metal_ratio_i,
-                "rays_intersecting": n_hit,
-                "visible_fraction": vis_i,
+                "panel": index,
+                "metal_ratio": float(min(1.0, max(0.0, shape.area / (panel_width_mm * panel_height_mm)))),
+                "target_share": float(min(1.0, behind / area)),
+                "visible_fraction": float(min(1.0, visible.intersection(seen).area / behind)) if behind else None,
             }
         )
-
-    metal_ratio = float(sum(row["metal_ratio"] for row in by_panel) / n_panels)
     return {
-        "schema_version": 1,
-        "purpose": "geometric_privacy_sightlines",
-        "metal_ratio": metal_ratio,
-        "visible_fraction": visible_fraction,
-        "occluded_fraction": blocked_share,
+        "metal_ratio": float(sum(row["metal_ratio"] for row in by_panel) / n_panels),
+        "visible_fraction": float(visible_share),
+        "occluded_fraction": float(1.0 - visible_share),
         "breakdown": {
-            "blocked_by_metal": blocked_share,
-            "through_cutout": cutout_share,
-            "through_gap": gap_share,
-            "around_frame": around_share,
+            "blocked_by_metal": float(1.0 - visible_share),
+            "through_cutout": float(max(0.0, visible_share - gap_share - around_share)),
+            "through_gap": float(gap_share),
+            "around_frame": float(around_share),
         },
         "by_panel": by_panel,
-        "sample_grid": [nx, nz],
-        "rays_count": total_rays,
         "scene": {
             "panels": n_panels,
             "panel_width_mm": float(panel_width_mm),

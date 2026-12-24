@@ -128,8 +128,13 @@ def capture_corpus(base):
          provider='chatgpt_image', prompt='Élargir la liaison à gauche', preserved_zones=[[140, 220, 30, 40]])
     call('reinsert_ai_retouch', path=root, panel=1, image_path=str(retouch_png), zone_mm=[15, 130, 80, 40],
          provider='chatgpt_image', prompt='Élargir la liaison à gauche', preserved_zones=[[140, 220, 30, 40]])
-    call('measure_privacy', path=root, observer_distance_mm=2000, observer_eye_mm=250,
-         target_distance_mm=2000, target_bottom_mm=50, target_top_mm=250)
+    situation = dict(observer_distance_mm=2000, observer_eye_mm=250, observer_offset_mm=0, walk_mm=0,
+                     target_distance_mm=2000, target_width_mm=None, target_bottom_mm=50, target_top_mm=250,
+                     target_offset_mm=0)
+    call('measure_privacy', path=root, need=dict(post_width_mm=0, ground_clearance_mm=0, situations=[
+        dict(situation, name='Rue', limit=dict(sense='at_most', visible_percent=15, tolerance_points=1)),
+        dict(situation, name='Passage', walk_mm=500, limit=None),
+    ]))
     call('compare_mechanical_solutions', path=root, panel=1, thicknesses_mm=[4, 5], benchmark_pressure_Pa=600)
     call('suggest_bridge', path=root, panel=1, expected_revision=current['project']['active_revision'])
     call('suggest_bridges', path=root, panel=1, expected_revision=current['project']['active_revision'])

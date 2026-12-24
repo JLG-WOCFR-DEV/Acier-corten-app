@@ -128,41 +128,58 @@ fn rejects_unknown_operation_and_domain_invariant_violations() {
     assert!(bad_verdict.validate().is_err());
 
     // Privacy fraction > 1.0 fails validation
-    let bad_privacy: PrivacySightlines = serde_json::from_value(json!({
-        "schema_version": 1,
-        "purpose": "geometric_privacy_sightlines",
-        "metal_ratio": 0.5,
-        "visible_fraction": 1.2,
-        "occluded_fraction": 0.0,
-        "breakdown": {
-            "blocked_by_metal": 0.0,
-            "through_cutout": 1.0,
-            "through_gap": 0.0,
-            "around_frame": 0.0
-        },
-        "by_panel": [],
-        "sample_grid": [10, 10],
-        "rays_count": 100,
-        "scene": {
-            "panels": 1,
-            "panel_width_mm": 900.0,
-            "panel_height_mm": 1800.0,
-            "thickness_mm": 3.0,
-            "gap_mm": 30.0,
-            "post_width_mm": 0.0,
-            "ground_clearance_mm": 0.0,
-            "assembly_width_mm": 900.0,
-            "observer_distance_mm": 3000.0,
-            "observer_eye_mm": 1650.0,
-            "observer_x_mm": 450.0,
-            "target_distance_mm": 3000.0,
-            "target_width_mm": 900.0,
-            "target_bottom_mm": 800.0,
-            "target_top_mm": 1700.0,
-            "target_x_mm": 450.0
-        }
-    }))
-    .unwrap();
+    let privacy = |visible: f64, verdict: &str| -> PrivacySightlines {
+        serde_json::from_value(json!({
+            "schema_version": 2,
+            "purpose": "geometric_privacy_sightlines",
+            "measurement": {
+                "current": true,
+                "stale_reason": null,
+                "verdict": verdict,
+                "least_favourable": 0,
+                "situations": [{
+                    "name": "Rue",
+                    "limit": null,
+                    "verdict": verdict,
+                    "margin_points": null,
+                    "visible_fraction": visible,
+                    "breakdown": {
+                        "blocked_by_metal": 0.0,
+                        "through_cutout": 1.0,
+                        "through_gap": 0.0,
+                        "around_frame": 0.0
+                    },
+                    "by_panel": []
+                }],
+                "metal_ratio": 0.5,
+                "visible_fraction": visible,
+                "occluded_fraction": 0.0,
+                "scene": {
+                    "panels": 1,
+                    "panel_width_mm": 900.0,
+                    "panel_height_mm": 1800.0,
+                    "thickness_mm": 3.0,
+                    "gap_mm": 30.0,
+                    "post_width_mm": 0.0,
+                    "ground_clearance_mm": 0.0,
+                    "assembly_width_mm": 900.0,
+                    "observer_distance_mm": 3000.0,
+                    "observer_eye_mm": 1650.0,
+                    "observer_x_mm": 450.0,
+                    "target_distance_mm": 3000.0,
+                    "target_width_mm": 900.0,
+                    "target_bottom_mm": 800.0,
+                    "target_top_mm": 1700.0,
+                    "target_x_mm": 450.0
+                }
+            }
+        }))
+        .unwrap()
+    };
+    assert!(privacy(1.0, "undefined").validate().is_ok());
+    let bad_privacy = privacy(1.2, "undefined");
+    // A verdict without a limit to compare with is refused.
+    assert!(privacy(1.0, "met").validate().is_err());
     assert!(bad_privacy.validate().is_err());
 }
 
@@ -208,7 +225,7 @@ fn preview_project_fixture_decodes_geometry_and_fea_result_views_losslessly() {
 }
 
 #[test]
-fn known_operations_match_python_dispatcher_inventory_and_decode_all_94_real_corpus_responses() {
+fn known_operations_match_python_dispatcher_inventory_and_decode_all_real_corpus_responses() {
     let root = repo_root();
     let python = python_executable(&root);
 
@@ -237,7 +254,7 @@ fn known_operations_match_python_dispatcher_inventory_and_decode_all_94_real_cor
         "KNOWN_OPERATIONS in acier-contracts diverged from oxypanel.desktop_worker.dispatch"
     );
 
-    // 2. Capture real responses across all 94 operations from Python without starting solvers.
+    // 2. Capture real responses across its operations from Python without starting solvers.
     let corpus_output = Command::new(&python)
         .arg("desktop/scripts/worker-contract-corpus.py")
         .env("PYTHONPATH", root.join("src"))
@@ -328,7 +345,7 @@ fn known_operations_match_python_dispatcher_inventory_and_decode_all_94_real_cor
         }
     }
 
-    assert_eq!(seen_ops.len(), 106, "expected 106 unique operations in corpus");
+    assert_eq!(seen_ops.len(), 107, "expected 107 unique operations in corpus");
     assert!(
         strongly_typed_count >= 90,
         "expected >= 90 strongly typed records out of {}, got {strongly_typed_count}",

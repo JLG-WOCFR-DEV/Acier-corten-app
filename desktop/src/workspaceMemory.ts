@@ -1,5 +1,6 @@
 import { useLayoutEffect, type RefObject } from 'react';
 import type { DrawingViewport } from './drawingTools';
+import type { Need } from './privacyNeed';
 
 /** A drawing view kept apart from the size of the plate on screen: the pan is a share of that size. */
 export type KeptDrawing = {
@@ -15,11 +16,14 @@ export type WorkspaceMemory = {
   drawings: Map<string, KeptDrawing>;
   scrolls: Map<string, number>;
   criteria: Map<string, string | null>;
+  /** By project: the privacy block left open, and the situations typed there but not measured yet. */
+  privacy: Map<string, { open: boolean; need?: Need }>;
 };
 export const createWorkspaceMemory = (): WorkspaceMemory => ({
   drawings: new Map(),
   scrolls: new Map(),
   criteria: new Map(),
+  privacy: new Map(),
 });
 
 type Size = { width: number; height: number };

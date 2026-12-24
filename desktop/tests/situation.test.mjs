@@ -180,6 +180,10 @@ test('a recorded sightline measurement sets the same scene, and an incomplete on
     target: 'seated',
     target_side: 'behind',
   });
+  // Measured from the side: the eye stands where it was, at its own distance.
+  const aside = fromMeasurement({ ...scene, observer_x_mm: 450 + 3000, assembly_width_mm: 900 });
+  assert.deepEqual([aside.distance_mm, aside.angle_deg], [5000, 37]);
+  assert.equal(fromMeasurement({ ...scene, observer_x_mm: 20000, assembly_width_mm: 900, observer_distance_mm: 500 }), null);
   assert.equal(fromMeasurement(undefined), null);
   assert.equal(fromMeasurement({ ...scene, observer_eye_mm: null }), null);
   // The measurement accepts 100 mm; this view starts at 500 mm.
