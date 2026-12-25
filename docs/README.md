@@ -1,6 +1,6 @@
 # Documentation
 
-**21 décembre 2026** · [Claustras Corten · De l’esquisse au dossier atelier](product/ROADMAP_CLAUSTRAS_2026-12-20.md) · [B3 · Comparer les bambous](product/ROADMAP_CLAUSTRAS_2026-12-20.md#b3) · [F5 · Placement sur tôle et essai camlib](product/ROADMAP_CLAUSTRAS_2026-12-20.md#camlib) · [Banc et cas de référence](verification/roadmap-2026-12-20/README.md) · [Rattle](product/ROADMAP_CLAUSTRAS_2026-12-20.md#rattle)
+**25 décembre 2026** · [Claustras Corten · De l’esquisse au dossier atelier](product/ROADMAP_CLAUSTRAS_2026-12-20.md) · [Suite · Lots I à L](product/ROADMAP_CLAUSTRAS_2026-12-20.md#suite) · [Pilote avec des personnes](../benchmarks/claustras-oxymax/pilote-h/README.md) · [Banc et cas de référence](verification/roadmap-2026-12-20/README.md) · [Rattle](product/ROADMAP_CLAUSTRAS_2026-12-20.md#rattle)
 
 La [roadmap motifs et Oxymax](product/ROADMAP_MOTIFS_OXYMAX_2026-12-14.md#suite-proposée) conserve le détail des livraisons des 16 et 17 décembre.
 
@@ -20,6 +20,7 @@ La [roadmap du 10 octobre](product/ROADMAP_IA_EFFORT_2026-10-10.md) garde les co
 | ChatGPT, SVG et découpe laser | [Workflow](workflows/PROMPTS_DECOUPE_LASER.md) |
 | Référence mécanique et unités | [Protocole](mechanics/PROTOCOL.md) |
 | Données atelier encore nécessaires | [Données à obtenir](qualification/DONNEES_A_OBTENIR.md) |
+| Constats nommés et dessin retracé, 25 décembre | [Relevé du lot I](verification/suite-2026-12-25/README.md) |
 | Pilote du lot H, 24 décembre | [Temps du moteur, installation propre, défauts corrigés](verification/pilote-h-2026-12-24/README.md), [mode d’emploi des essais avec des personnes](../benchmarks/claustras-oxymax/pilote-h/README.md) |
 | Vérification du lot 0 | [Baseline](verification/baseline-2026-10-06/README.md), [responsive natif](verification/native-audit-2026-10/README.md) |
 | Matériaux et finitions de l’aperçu | [Recette](verification/materials-2026-10-02/README.md) |
