@@ -124,3 +124,8 @@ def test_export_keeps_names_and_escapes_html(tmp_path):
     assert 'Fine' in (destination/'variants.csv').read_text()
     assert '<script>lot</script>' not in (destination/'report.html').read_text()
     assert '&lt;script&gt;' in (destination/'report.html').read_text()
+
+
+def test_a_sheet_is_named_with_a_decimal_comma():
+    study = {'panel': 1, 'variants': [{'index': 1, 'thickness_mm': 1.5}, {'index': 2, 'thickness_mm': 3.0}]}
+    assert identity.defaults(study)['variants'] == {'1': 'Tôle 1,5 mm', '2': 'Tôle 3 mm'}

@@ -33,7 +33,7 @@ function finiteNumber(value: unknown): value is number {
 /** Display name only. The stored string is kept whole, including a 120-character name. */
 export function variantDisplayName(row: { name?: unknown; thickness_mm?: unknown }): string {
   if (typeof row.name === 'string') return row.name;
-  if (finiteNumber(row.thickness_mm)) return `Tôle ${row.thickness_mm} mm`;
+  if (finiteNumber(row.thickness_mm)) return `Tôle ${String(row.thickness_mm).replace('.', ',')} mm`;
   return 'Variante';
 }
 

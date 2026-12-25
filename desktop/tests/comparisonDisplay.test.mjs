@@ -50,6 +50,7 @@ test('a long variant name is kept and the curve names calculated points only', (
   assert.equal(longName.length, 120);
   assert.equal(variantDisplayName({name: longName, thickness_mm: 1}), longName);
   assert.equal(variantDisplayName({thickness_mm: 2}), 'Tôle 2 mm');
+  assert.equal(variantDisplayName({thickness_mm: 1.5}), 'Tôle 1,5 mm');
   const rows = [
     row({index: 1, name: longName, thickness_mm: 3, mass_kg: 3}),
     row({index: 2, name: 'Annulée', thickness_mm: 1, status: 'cancelled', mass_kg: 9, reason: 'Annulé par l’utilisateur'}),

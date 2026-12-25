@@ -1,4 +1,5 @@
 import { hasControlChars } from './textGuards.ts';
+import { variantDisplayName } from './comparisonDisplay.ts';
 type Data = Record<string, any>;
 export type NameValues = { name: string; variants: Record<string, string> };
 export type NameDraft = {
@@ -13,7 +14,10 @@ export const nameDraftKey = (path: string, study: string) => 'oxypanel.variant-n
 export const storedNames = (study: Data): NameValues => ({
   name: study.name ?? `Épaisseurs — panneau ${study.panel}`,
   variants: Object.fromEntries(
-    study.variants.map((row: Data) => [String(row.index), row.name ?? `Tôle ${row.thickness_mm} mm`]),
+    study.variants.map((row: Data) => [
+      String(row.index),
+      row.name ?? variantDisplayName({ thickness_mm: row.thickness_mm }),
+    ]),
   ),
 });
 const label = (v: unknown): v is string => typeof v === 'string' && v.length <= 120 && !hasControlChars(v);

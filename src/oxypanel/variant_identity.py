@@ -5,6 +5,7 @@ import tempfile
 
 from .mechanical_case import file_digest, read_json
 from .model import InputError
+from .site_conditions import fr
 
 
 def _label(value):
@@ -15,7 +16,7 @@ def _label(value):
 
 def defaults(study):
     return {'name': 'Épaisseurs — panneau ' + str(study['panel']),
-            'variants': {str(v['index']): f"Tôle {v['thickness_mm']:g} mm" for v in study['variants']}}
+            'variants': {str(v['index']): f"Tôle {fr(v['thickness_mm'])} mm" for v in study['variants']}}
 
 
 def _names(value, study):
