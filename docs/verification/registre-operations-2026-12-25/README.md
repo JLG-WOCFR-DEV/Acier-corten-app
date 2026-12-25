@@ -85,7 +85,7 @@ Pour les revues et les reprises, domaines gelés dont seul l’aiguillage a chan
 - **Temps.** Une commande courte prend toujours 0,2 s (12 lancements de chaque).
 - **Revu dans l’application installée**, avec des projets et des noms fictifs. Revue de la découpe : nom, trois points examinés, validation, retrait, historique. Revue du dossier : cinq points examinés, validation, seconde relecture par une autre personne. Reprises : écriture en attente, action interrompue, historique abîmé, `project.json` tronqué, création à terminer, création au reçu abîmé. Ensuite, plus aucune alerte ; le fichier tronqué est redevenu lisible et les deux dossiers créés existent.
 - **Non essayé dans la fenêtre** : `recover_project`. Pour le fichier tronqué, l’écran a proposé `repair_journal`. `recover_project` est appelée pour de vrai par le corpus.
-- **Vu au passage, non corrigé** : dans « Mes projets », un projet au fichier abîmé a son bouton « Reprendre » grisé et un message technique qui cite `recover_project`. La reprise n’est proposée qu’en passant par « Ouvrir un projet ».
+- **Vu au passage, corrigé ensuite** : dans « Mes projets », un projet au fichier abîmé avait son bouton « Reprendre » grisé et un message technique. Voir [la suite](#un-projet-abîmé-se-récupère-depuis--mes-projets-).
 
 ## Même aiguillage : une comparaison refaite
 
@@ -122,6 +122,15 @@ La fenêtre ne proposait pas cette création. La bibliothèque des compositions 
 **Format trop petit pour un ajour.** L’essai dans l’application a montré un défaut antérieur. Quand un ajour ne tient pas dans le nouveau format, la fenêtre annonçait « Opération interrompue, la réussite n’est pas confirmée » et cachait la raison dans Détails. Elle dit maintenant « Un ajour ne tient pas dans ce format » et quoi choisir. Deux refus voisins (ajours qui se toucheraient, format sans place pour le dessin) sont traités de même.
 
 **Projet sans recette.** Les demandes fausses du dessin ont montré que `preview_recipe_step` finissait en erreur interne sur un projet sans recette. Elle répond maintenant « Aucune recette adoptée ». L’interface ne propose pas ce bouton sans recette : personne n’a pu rencontrer l’erreur dans la fenêtre.
+
+## Un projet abîmé se récupère depuis « Mes projets »
+
+- La ligne du projet dit « Fichier du projet abîmé · fichiers conservés », avec un bouton « Récupérer ». La cause technique est rangée dans « Source et emplacement ».
+- Le bouton n’écrit rien : il montre les copies valides, et la personne choisit. Sans copie valide, l’écran le dit et renvoie à « Restaurer une sauvegarde complète ».
+- Un projet plus récent que l’application, ou refusé pour une autre raison, a un bouton « Examiner ». Aucune récupération ne lui est promise.
+- L’alerte s’ouvrait en haut de page, hors de l’écran quand la liste était défilée. Elle est maintenant ramenée à l’écran, pour toutes les erreurs de cette zone.
+
+Revu dans l’application installée avec trois projets **fictifs** : fichier tronqué puis récupéré, fichier tronqué sans copie valide, version future. Le `project.json` des deux derniers n’a pas été remplacé.
 
 ## Suite
 

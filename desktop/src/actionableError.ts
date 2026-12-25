@@ -340,7 +340,7 @@ const guidance: Record<string, Guidance> = {
   recovery: {
     title: 'Récupération du projet nécessaire',
     consequence: 'L’ouverture normale est interrompue.',
-    next: 'Examinez Détails, puis choisissez la reprise proposée.',
+    next: 'Choisissez la reprise proposée, si une copie valide existe. La cause est dans Détails.',
   },
   draft_conflict: {
     title: 'Le projet enregistré a changé',

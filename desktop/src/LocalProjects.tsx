@@ -4,6 +4,7 @@ import { readingLabel } from './imageReading';
 import { useNear } from './NearImage';
 import { motifCatalog, motifImage } from './motifLibrary';
 import { familyLabel, projectMotif, projectTraits } from './motifLibraryQuery';
+import { projectDamage } from './projectDamage';
 import { isNativeDesktop } from './services/desktopService';
 import { createNativeWorkerTransport } from './services/nativeWorker';
 import { createProjectDrawingReader } from './services/projectDrawings';
@@ -205,84 +206,86 @@ export default function LocalProjects({
         <p>Vos copies apparaîtront ici automatiquement.</p>
       ) : (
         <ul>
-          {shown.map((row) => (
-            <li key={row.path}>
-              <ProjectPicture
-                key={drawingKey(row)}
-                row={row}
-                drawing={readable ? drawings[drawingKey(row)] : null}
-                onNear={() => readDrawing(row)}
-              />
-              <div>
-                <strong>{row.name}</strong>
-                <small>
-                  {row.state === 'recoverable'
-                    ? 'Création interrompue · copie récupérable'
-                    : row.state === 'incomplete'
-                      ? 'Création incomplète · fichiers conservés'
-                      : 'Copie enregistrée localement'}
-                </small>
-                {row.summary && (
-                  <>
-                    <p className="local-project-properties">
-                      {familyLabel(projectTraits(row, motifCatalog.entries).family)} ·{' '}
-                      {typeof row.summary.open_area_percent === 'number'
-                        ? `ajour ${percent.format(row.summary.open_area_percent)} %`
-                        : 'ajour inconnu'}
-                      <br />
-                      {display(row.summary.settings.thickness_mm)} mm · {display(row.summary.material.name)}
-                      <br />
-                      {display(row.summary.settings.panels)}{' '}
-                      {Number(row.summary.settings.panels) > 1 ? 'panneaux' : 'panneau'} ·{' '}
-                      {display(row.summary.settings.panel_width_mm)} × {display(row.summary.settings.panel_height_mm)}{' '}
-                      mm
-                    </p>
-                    {row.summary.origin_name && <small>Variante de {row.summary.origin_name}</small>}
-                  </>
-                )}
-                {row.error && <p>{row.error}</p>}
-                <details>
-                  <summary>Source et emplacement</summary>
+          {shown.map((row) => {
+            const damage = row.state === 'incomplete' ? projectDamage(row.error ?? '') : null;
+            return (
+              <li key={row.path}>
+                <ProjectPicture
+                  key={drawingKey(row)}
+                  row={row}
+                  drawing={readable ? drawings[drawingKey(row)] : null}
+                  onNear={() => readDrawing(row)}
+                />
+                <div>
+                  <strong>{row.name}</strong>
+                  <small>
+                    {row.state === 'recoverable'
+                      ? 'Création interrompue · copie récupérable'
+                      : (damage?.state ?? 'Copie enregistrée localement')}
+                  </small>
                   {row.summary && (
                     <>
-                      <p>
-                        Source importée : {row.summary.source_name}
+                      <p className="local-project-properties">
+                        {familyLabel(projectTraits(row, motifCatalog.entries).family)} ·{' '}
+                        {typeof row.summary.open_area_percent === 'number'
+                          ? `ajour ${percent.format(row.summary.open_area_percent)} %`
+                          : 'ajour inconnu'}
                         <br />
-                        Révision : {row.summary.revision ?? 'Non analysée'}
+                        {display(row.summary.settings.thickness_mm)} mm · {display(row.summary.material.name)}
                         <br />
-                        {row.summary.dirty ? 'Analyse à refaire.' : 'Analyse enregistrée ; consulter ses contrôles.'}
+                        {display(row.summary.settings.panels)}{' '}
+                        {Number(row.summary.settings.panels) > 1 ? 'panneaux' : 'panneau'} ·{' '}
+                        {display(row.summary.settings.panel_width_mm)} × {display(row.summary.settings.panel_height_mm)}{' '}
+                        mm
                       </p>
-                      <p>État enregistré : {row.summary.updated_utc ?? 'Date non renseignée'}</p>
+                      {row.summary.origin_name && <small>Variante de {row.summary.origin_name}</small>}
                     </>
                   )}
-                  <code>{row.path}</code>
-                </details>
-              </div>
-              <div className="local-project-actions">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={chosen.some((item) => item.path === row.path)}
-                    disabled={
-                      busy ||
-                      row.state !== 'ready' ||
-                      !row.summary ||
-                      (chosen.length === 2 && !chosen.some((item) => item.path === row.path))
-                    }
-                    onChange={() => toggle(row.path)}
-                  />
-                  Comparer {row.name}
-                </label>
-                <button
-                  disabled={busy || row.state === 'incomplete'}
-                  onClick={() => onOpen(row.path)}
-                  aria-label={'Reprendre ' + row.name}
-                >
-                  Reprendre
-                </button>
-              </div>
-            </li>
-          ))}
+                  {damage && <p>{damage.next}</p>}
+                  <details>
+                    <summary>Source et emplacement</summary>
+                    {row.summary && (
+                      <>
+                        <p>
+                          Source importée : {row.summary.source_name}
+                          <br />
+                          Révision : {row.summary.revision ?? 'Non analysée'}
+                          <br />
+                          {row.summary.dirty ? 'Analyse à refaire.' : 'Analyse enregistrée ; consulter ses contrôles.'}
+                        </p>
+                        <p>État enregistré : {row.summary.updated_utc ?? 'Date non renseignée'}</p>
+                      </>
+                    )}
+                    <code>{row.path}</code>
+                    {row.error && <p>Cause : {row.error}</p>}
+                  </details>
+                </div>
+                <div className="local-project-actions">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={chosen.some((item) => item.path === row.path)}
+                      disabled={
+                        busy ||
+                        row.state !== 'ready' ||
+                        !row.summary ||
+                        (chosen.length === 2 && !chosen.some((item) => item.path === row.path))
+                      }
+                      onChange={() => toggle(row.path)}
+                    />
+                    Comparer {row.name}
+                  </label>
+                  <button
+                    disabled={busy}
+                    onClick={() => onOpen(row.path)}
+                    aria-label={(damage?.action ?? 'Reprendre') + ' ' + row.name}
+                  >
+                    {damage?.action ?? 'Reprendre'}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
       <p role="status">{chosen.length} / 2 projets sélectionnés</p>
