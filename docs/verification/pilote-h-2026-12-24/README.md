@@ -94,7 +94,7 @@ Mesure du 25 décembre sur les cinq images, panneau de 400 × 400 mm, après l'i
 - Un dessin qui contient déjà ces marches reçoit le constat « Contour en marches d'escalier ». Les anciens projets le voient à leur prochaine analyse. Il faut réimporter l'image ; l'application ne lisse pas un contour existant.
 - La simplification proposée (0,15 mm au plus) ne suffit pas : une marche mesure 0,3 à 0,6 mm.
 - L'effet sur le temps de découpe et sur l'état du bord n'est pas mesuré. Seul un essai en atelier le dirait.
-- Les temps du moteur et le nombre de points à relire donnés plus haut datent d'avant ce changement.
+- Les temps du moteur et le nombre de points à relire donnés plus haut datent d'avant ce changement. Rejoués une seule fois depuis, de l'image au dossier relu : bambou 25,0 s et 134 points, ramures 19,8 s et 62 points. Une partie du gain vient de la relecture par type.
 
 ## Réserves
 
@@ -112,6 +112,7 @@ Mesure du 25 décembre sur les cinq images, panneau de 400 × 400 mm, après l'i
 | Format, analyse statique, taille | réussis ; fichier principal 519,5 Kio, limite relevée de 519 à 520 ; total 2 343,3 Kio pour 2 344 |
 | Application installée, écran invisible | ancien projet ouvert, îlots reliés, appliqués, annulés, rétablis |
 | Nuances et mots du dossier | suite Python 2 890 réussis, 1 ignoré ; interface 866 ; deux archives publiées avec l'ancien texte relues par la version installée ; avertissement vu dans l'application installée, écran invisible |
+| Contours tracés depuis une image | suite Python 2 900 réussis, 1 ignoré ; interface 866, et le test qui pilote le navigateur ; ancien projet de ramures réanalysé dans l'application installée, écran invisible : le nouveau constat est en tête de liste. Message d'import vérifié par test, pas à l'écran |
 | Relecture par type (`8b8b446`) | suite Python 2 874 réussis, 1 ignoré ; interface 866 ; contrats Rust 4 et moteur Rust 31 ; mêmes recettes navigateur ; fichier principal 516,6 Kio, total 2 346,4 Kio pour 2 347 |
 | Relecture par type, application installée, écran invisible | groupe coché, un point seul coché, constat le plus étroit montré, découpe du bambou validée avec ses 174 points nommés |
 | Pages du pilote, navigateur sans fenêtre | réponses et temps gardés après rechargement, exports relus par les bilans, aucun appel réseau |
