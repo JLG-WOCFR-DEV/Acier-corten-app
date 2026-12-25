@@ -1,6 +1,7 @@
 """Roadmap L1: a worker operation says what it may write, and real calls agree with it."""
 
 import importlib.util
+from fnmatch import fnmatch
 import os
 from pathlib import Path
 
@@ -12,7 +13,7 @@ from oxypanel.worker_execution import MUTATIONS
 ROOT = Path(__file__).resolve().parents[1]
 # Operations still routed by a branch of desktop_worker.dispatch. This number may only go down:
 # a new operation is declared in a domain module, with its write policy.
-BRANCHES = 103
+BRANCHES = 81
 
 
 def script(name):
@@ -49,6 +50,11 @@ def files(folder):
     return found
 
 
+def derived(project, path):
+    inside = path.startswith(project + os.sep)
+    return inside and any(fnmatch(path[len(project) + 1 :], pattern) for pattern in registry.DERIVED)
+
+
 def test_real_calls_write_no_more_than_their_policy(tmp_path, monkeypatch):
     # The corpus chooses its own library folder: put the environment back afterwards.
     for name in ("XDG_DATA_HOME", "HOME"):
@@ -67,11 +73,12 @@ def test_real_calls_write_no_more_than_their_policy(tmp_path, monkeypatch):
         response = run(request)
         after = files(tmp_path)
         changed = {path for path in before if after.get(path) != before[path]}
-        if writes == registry.EXPORTS:
-            added = {path for path in after.keys() - before.keys() if path != request["destination"]}
-        else:
-            added = after.keys() - before.keys()
-        excess.extend((request["operation"], path) for path in changed | added)
+        changed |= after.keys() - before.keys()
+        if writes == registry.EXPORTS and request["destination"] not in before:
+            changed.discard(request["destination"])
+        elif writes == registry.DERIVES:
+            changed = {path for path in changed if not derived(request["path"], path)}
+        excess.extend((request["operation"], path) for path in changed)
         return response
 
     monkeypatch.setattr(corpus, "dispatch", watched)

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -144,7 +144,8 @@ test('live Python dispatch and request/response contracts match; new operations 
   const domain = readFileSync(join(repo, 'src/oxypanel/workshop_operations.py'), 'utf8');
   try {
     copyFileSync(join(repo, 'src/oxypanel/operation_registry.py'), join(root, 'operation_registry.py'));
-    writeFileSync(join(root, 'workshop_operations.py'), domain);
+    for (const name of readdirSync(join(repo, 'src/oxypanel')).filter((name) => name.endsWith('_operations.py')))
+      copyFileSync(join(repo, 'src/oxypanel', name), join(root, name));
     writeFileSync(
       path,
       readFileSync(source, 'utf8').replace(

@@ -8,13 +8,8 @@ import traceback
 from . import projects
 from .doctor import diagnose
 from .model import InputError
+from .worker_events import emit
 from .operation_registry import registered_handler, required_text as _required_text, required_value as _required_value
-
-
-def emit(event, data):
-    encoded = json.dumps({"event": event, "data": data}, ensure_ascii=False, allow_nan=False)
-    print(encoded, flush=True)
-    return len(encoded.encode("utf-8"))
 
 
 def _guard_mutation(request):
@@ -458,18 +453,6 @@ def dispatch(request):
             _required_text(request, "destination"),
             request.get("expected_revision"),
         )
-    if operation in ("suggest_bridge", "suggest_bridges"):
-        from .corrections import suggest_bridge
-
-        return suggest_bridge(
-            _required_text(request, "path"),
-            _required_value(request, "panel"),
-            center=request.get("center"),
-            width_mm=request.get("width_mm"),
-            expected_revision=request.get("expected_revision"),
-            all_islands=operation == "suggest_bridges",
-            preserved_zones=request.get("preserved_zones"),
-        )
     if operation in ("rename_variant_study", "variant_names_history", "duplicate_variant_study"):
         from . import variant_identity
 
@@ -564,63 +547,6 @@ def dispatch(request):
             revision_id=revision["id"],
             runs=snap.get("runs"),
         )
-    if operation == "prepare_ai_retouch_handoff":
-        from . import ai_retouch
-
-        return ai_retouch.prepare_ai_retouch_handoff(
-            _required_text(request, "path"),
-            _required_value(request, "panel"),
-            _required_value(request, "zone_mm"),
-            provider=request.get("provider", "chatgpt_image"),
-            prompt=request.get("prompt", ""),
-            preserved_zones=request.get("preserved_zones"),
-            black_is_metal=request.get("black_is_metal", True),
-        )
-    if operation == "reinsert_ai_retouch":
-        from . import ai_retouch
-
-        return ai_retouch.propose_ai_retouch(
-            _required_text(request, "path"),
-            _required_value(request, "panel"),
-            _required_text(request, "image_path"),
-            _required_value(request, "zone_mm"),
-            prompt=request.get("prompt", ""),
-            provider=request.get("provider", "manual"),
-            threshold=request.get("threshold"),
-            black_is_metal=request.get("black_is_metal", True),
-            preserved_zones=request.get("preserved_zones"),
-            enforce_nominal_metal=request.get("enforce_nominal_metal", True),
-            reject_if_aggravated=request.get("reject_if_aggravated", False),
-        )
-    if operation == "repair_finding":
-        from . import finding_repair
-
-        return finding_repair.repair_project(
-            _required_text(request, "path"),
-            _required_value(request, "panel"),
-            _required_text(request, "code"),
-            position_mm=request.get("position_mm"),
-            preserved_zones=request.get("preserved_zones"),
-        )
-    if operation == "search_reinforcements":
-        from . import reinforcement_search
-
-        return reinforcement_search.search_project(
-            _required_text(request, "path"),
-            _required_value(request, "panel"),
-            target_mm=request.get("target_mm"),
-            max_rounds=request.get("max_rounds", 3),
-            candidates_per_round=request.get("candidates_per_round", 6),
-            screen_mesh_mm=request.get("screen_mesh_mm", 6.0),
-            verify_mesh_mm=request.get("verify_mesh_mm", 3.0),
-            confirm_mesh_mm=request.get("confirm_mesh_mm"),
-            preserved_zones=request.get("preserved_zones"),
-            max_added_mass_g=request.get("max_added_mass_g"),
-            max_bridge_length_mm=request.get("max_bridge_length_mm"),
-            solver=request.get("solver", "calculix"),
-            repair_findings=request.get("repair_findings", True),
-            emit=lambda data: emit("progress", data),
-        )
     if operation == "propose_composition_variants":
         from . import composition_variants
 
@@ -677,91 +603,6 @@ def dispatch(request):
             thickness_mm=request.get("thickness_mm"),
             library_dir=request.get("library_dir"),
         )
-    if operation in ("propose_correction", "preview_correction", "propose_junction_variants", "apply_correction", "undo", "redo"):
-        from . import corrections
-
-        if operation == "propose_correction":
-            return corrections.propose(
-                _required_text(request, "path"),
-                _required_value(request, "panel"),
-                _required_text(request, "correction"),
-                _required_value(request, "parameters"),
-                preserved_zones=request.get("preserved_zones"),
-            )
-        if operation == "preview_correction":
-            return corrections.preview(
-                _required_text(request, "path"),
-                _required_value(request, "panel"),
-                _required_text(request, "correction"),
-                _required_value(request, "parameters"),
-                preserved_zones=request.get("preserved_zones"),
-            )
-        if operation == "propose_junction_variants":
-            return corrections.propose_junction_variants(
-                _required_text(request, "path"),
-                _required_value(request, "panel"),
-                _required_value(request, "zone_mm"),
-                fill_mm=request.get("fill_mm"),
-                radii_mm=request.get("radii_mm", (3.0, 4.5, 6.0)),
-                preserved_zones=request.get("preserved_zones"),
-                reject_if_aggravated=bool(request.get("reject_if_aggravated", False)),
-            )
-        if operation == "apply_correction":
-            return corrections.apply(
-                _required_text(request, "path"),
-                _required_text(request, "proposal"),
-                preserved_zones=request.get("preserved_zones"),
-            )
-        return corrections.history(
-            _required_text(request, "path"),
-            -1 if operation == "undo" else 1,
-            panel=request.get("panel"),
-            preserved_zones=request.get("preserved_zones"),
-        )
-    if operation in (
-        "adopt_recipe",
-        "recover_recipe",
-        "evaluate_recipe",
-        "add_recipe_step",
-        "update_recipe_step",
-        "duplicate_recipe_step",
-        "preview_recipe_step",
-        "designate_output",
-        "undo_recipe",
-        "apply_recipe",
-    ):
-        from . import recipe
-
-        path = _required_text(request, "path")
-        if operation == "evaluate_recipe":
-            root, project = projects.load(path)
-            recipe.evaluate(root, project.get("recipe_id"))
-            return projects.snapshot(root)
-        if operation == "recover_recipe":
-            return recipe.recover(path)
-        if operation == "adopt_recipe":
-            return recipe.adopt(path)
-        if operation == "add_recipe_step":
-            return recipe.add_step(
-                path,
-                _required_text(request, "correction"),
-                _required_value(request, "panel"),
-                _required_value(request, "parameters"),
-                request.get("after"),
-            )
-        if operation == "update_recipe_step":
-            return recipe.update_step(
-                path, _required_text(request, "step"), request.get("parameters"), request.get("enabled")
-            )
-        if operation == "duplicate_recipe_step":
-            return recipe.duplicate_step(path, _required_text(request, "step"))
-        if operation == "preview_recipe_step":
-            return recipe.select_preview(path, _required_text(request, "step"))
-        if operation == "designate_output":
-            return recipe.designate_output(path, _required_text(request, "step"))
-        if operation == "undo_recipe":
-            return recipe.undo(path, _required_value(request, "direction"))
-        return recipe.apply_output(path, panel=request.get("panel"), preserved_zones=request.get("preserved_zones"))
     raise InputError("Commande worker inconnue", code="schema")
 
 

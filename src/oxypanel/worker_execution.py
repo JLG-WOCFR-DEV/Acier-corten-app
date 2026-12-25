@@ -20,12 +20,10 @@ from .operation_registry import changing_operations
 # preconditions rather than old UI data.
 MUTATIONS = changing_operations() | frozenset((
     'configure', 'set_import_framing', 'straighten_photo', 'analyze', 'calculate', 'apply_import_candidate',
-    'apply_correction', 'apply_privacy_variant', 'undo', 'redo', 'save_settings_draft',
+    'apply_privacy_variant', 'save_settings_draft',
     'dismiss_settings_draft', 'rename_variant_study', 'variant_names_history',
     'duplicate_variant_study', 'create_variant_study', 'launch_variant_study',
-    'resume_variant_study', 'adopt_recipe', 'add_recipe_step', 'update_recipe_step',
-    'duplicate_recipe_step', 'designate_output', 'undo_recipe', 'apply_recipe',
-    'recover_recipe', 'duplicate_project', 'examine_cutting_item', 'accept_cutting_review', 'save_dossier_inputs',
+    'resume_variant_study', 'duplicate_project', 'examine_cutting_item', 'accept_cutting_review', 'save_dossier_inputs',
     'save_dossier_choices','examine_dossier_item','accept_dossier_review',
     'update_review_people', 'second_review', 'revoke_review', 'measure_privacy',
 ))

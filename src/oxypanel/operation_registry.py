@@ -11,11 +11,14 @@ from .model import InputError
 
 # What an operation may write. tests/test_operation_registry.py checks each one against real calls.
 READS = "reads"  # nothing
+DERIVES = "derives"  # proposals, previews and searches kept in DERIVED; the state of the project stays as it was
 EXPORTS = "exports"  # a file at the place asked for; the project stays as it was
 CHANGES = "changes"  # the project: it needs the state the person saw, and is written to the journal
-POLICIES = (READS, EXPORTS, CHANGES)
+POLICIES = (READS, DERIVES, EXPORTS, CHANGES)
+# Folders of a project that hold only derived files.
+DERIVED = ("proposals/*", "calculations/*", "recipes/*/evaluations/*")
 
-DOMAINS = ("workshop_operations",)
+DOMAINS = ("workshop_operations", "drawing_operations")
 
 _handlers = {}
 _policies = {}
