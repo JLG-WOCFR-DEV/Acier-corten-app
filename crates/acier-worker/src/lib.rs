@@ -163,7 +163,7 @@ fn prepare_request<'a>(
             ));
         }
         let creation_receipt = matches!(payload["operation"].as_str(),
-            Some("new_project" | "new_project_from_motif" | "new_project_from_trial" | "new_project_from_preset" | "restore_project" | "create_motif_draft" | "create_generated_svg_draft" | "duplicate_project" | "resolve_project_creation_repair"));
+            Some("new_project" | "new_project_from_motif" | "new_project_from_trial" | "new_project_from_preset" | "restore_project" | "create_project_from_composition" | "create_motif_draft" | "create_generated_svg_draft" | "duplicate_project" | "resolve_project_creation_repair"));
         if state.completed.iter().any(|done| done == id) && payload["expected_context"].as_str().is_none() && !creation_receipt {
             return Err(transport_error(
                 "Identifiant de requête déjà utilisé",

@@ -13,14 +13,22 @@ from .model import InputError
 READS = "reads"  # nothing
 DERIVES = "derives"  # proposals, previews and searches kept in DERIVED; the state of the project stays as it was
 EXPORTS = "exports"  # a file at the place asked for; the project stays as it was
+KEEPS = "keeps"  # an entry of the composition library; no project changes
 CREATES = "creates"  # a new project, whose creation can be resumed; no other project changes
 COPIES = "copies"  # the same, from a project that must be in the state the person saw
 CHANGES = "changes"  # the project: it needs the state the person saw, and is written to the journal
-POLICIES = (READS, DERIVES, EXPORTS, CREATES, COPIES, CHANGES)
+POLICIES = (READS, DERIVES, EXPORTS, KEEPS, CREATES, COPIES, CHANGES)
 # Folders of a project that hold only derived files.
 DERIVED = ("proposals/*", "import-candidates/*", "calculations/*", "recipes/*/evaluations/*")
 
-DOMAINS = ("workshop_operations", "drawing_operations", "project_operations", "source_operations")
+DOMAINS = (
+    "workshop_operations",
+    "drawing_operations",
+    "project_operations",
+    "source_operations",
+    "composition_operations",
+    "comparison_operations",
+)
 
 _handlers = {}
 _policies = {}

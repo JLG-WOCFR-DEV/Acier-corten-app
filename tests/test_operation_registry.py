@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from oxypanel import operation_registry as registry
+from oxypanel import composition_library, operation_registry as registry
 from oxypanel.worker_execution import MUTATIONS
 
 ROOT = Path(__file__).resolve().parents[1]
 # Operations still routed by a branch of desktop_worker.dispatch. This number may only go down:
 # a new operation is declared in a domain module, with its write policy.
-BRANCHES = 49
+BRANCHES = 37
 
 
 def script(name):
@@ -83,6 +83,10 @@ def test_real_calls_write_no_more_than_their_policy(tmp_path, monkeypatch):
             changed = {path for path in changed if path in before or not at(request["destination"], path)}
         elif writes == registry.DERIVES:
             changed = {path for path in changed if not derived(request["path"], path)}
+        elif writes == registry.KEEPS:
+            # A new entry of the library: neither a project nor the entries already kept.
+            library = str(composition_library.library_root(request.get("library_dir")))
+            changed = {path for path in changed if path in before or not at(library, path)}
         elif writes in (registry.CREATES, registry.COPIES):
             # The projects already there, and the files beside them, stay as they were.
             projects = [path.removesuffix("project.json") for path in before if path.endswith("/project.json")]

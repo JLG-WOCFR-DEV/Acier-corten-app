@@ -566,6 +566,7 @@ export const CreationRecovery = record({
     'new_project_from_trial',
     'new_project_from_preset',
     'restore_project',
+    'create_project_from_composition',
     'create_motif_draft',
     'create_generated_svg_draft',
     'duplicate_project',

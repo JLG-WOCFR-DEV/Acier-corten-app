@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from oxypanel import projects, project_creation as creation, project_backup, review_journal as journal
+from oxypanel import composition_library, composition_variants, projects, project_creation as creation, project_backup, review_journal as journal
 from oxypanel.desktop_worker import dispatch
 from oxypanel.model import InputError
 from oxypanel.worker_commands import run
@@ -39,6 +39,20 @@ def bytes_in(root):
     return {str(p.relative_to(root)):p.read_bytes() for p in root.rglob('*') if p.is_file() and p.name not in ('.writer.lock','.running.lock')}
 
 
+def kept_composition(tmp_path):
+    svg = tmp_path/'base.svg'
+    svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="900mm" height="1800mm" viewBox="0 0 900 1800">'
+                   '<path fill-rule="evenodd" d="M0 0H900V1800H0Z M45 95H855V1685H45Z"/></svg>',encoding='utf8')
+    root = tmp_path/'composed'
+    projects.new_project(root,svg,{'panel_width_mm':900,'panel_height_mm':1800,'thickness_mm':3})
+    projects.analyze_project(root)
+    card = composition_variants.propose_composition_variants(root,1,family='bamboo',base_seed=1,cane_count=4)['variants'][0]
+    library = tmp_path/'library'
+    entry = composition_library.save_entry(root,1,title='Bambous',parameters=card['parameters'],
+                                           provenance={'source':'atelier','rights':'internal_project'},library_dir=library)
+    return library,entry['id']
+
+
 @pytest.mark.parametrize('operation',sorted(creation.OPERATIONS-creation.MANAGED))
 def test_native_creations_and_restore_replay_one_receipt_without_a_second_project(creation_request,operation,tmp_path):
     creation_request['operation'] = operation
@@ -50,6 +64,10 @@ def test_native_creations_and_restore_replay_one_receipt_without_a_second_projec
         archive = tmp_path/'archive.zip'
         project_backup.backup_project(original,archive)
         creation_request = {'operation':operation,'archive':str(archive),'destination':creation_request['path']}
+    elif operation == 'create_project_from_composition':
+        library,entry = kept_composition(tmp_path)
+        creation_request = {'operation':operation,'entry_id':entry,'destination':creation_request['path'],
+                            'title':'Bambous repris','library_dir':str(library)}
     elif operation != 'new_project':
         rows = read_catalog()['entries']
         key = {'new_project_from_motif':'motif','new_project_from_trial':'trial','new_project_from_preset':'preset'}[operation]

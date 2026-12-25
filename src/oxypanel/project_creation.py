@@ -44,6 +44,10 @@ def _request_sha(payload, expected=None):
     return digest({**payload, **({'expected_context': expected} if expected is not None else {})})
 
 
+def _place(operation):
+    return 'destination' if operation in ('restore_project', 'create_project_from_composition') else 'path'
+
+
 def _destination(payload, identifier=None, directory=None):
     if payload['operation'] in MANAGED:
         from .drafts import library_root
@@ -53,7 +57,7 @@ def _destination(payload, identifier=None, directory=None):
         value = (Path(directory) if directory is not None else library_root())/(prefix+'-'+digest(identifier)[:32])
         value = str(value)
     else:
-        value = payload.get('destination' if payload['operation'] == 'restore_project' else 'path')
+        value = payload.get(_place(payload['operation']))
     if not isinstance(value, str) or not value.strip():
         raise InputError('Nouveau dossier de projet requis', code='schema')
     absolute = Path(value).absolute()
@@ -273,6 +277,8 @@ def library_preparations(directory):
                     label = find_entry(payload.get('motif'))['title']
                 except InputError:
                     label = 'Motif'
+            if payload['operation']=='create_project_from_composition':
+                label = payload.get('title')
             label = label if isinstance(label,str) and label.strip() else 'Variante' if payload['operation']=='duplicate_project' else 'Dessin' if payload['operation']=='create_generated_svg_draft' else 'Projet'
             pending.append({**offer, 'name':label[:120]})
         except (InputError, OSError, ValueError, KeyError, TypeError) as exc:
@@ -465,7 +471,7 @@ def _run(payload, identifier, expected, dispatch, destination):
         stage = journal._safe(folder, 'project')
         redirected = deepcopy(payload)
         if payload['operation'] not in MANAGED:
-            redirected['destination' if payload['operation']=='restore_project' else 'path'] = str(stage)
+            redirected[_place(payload['operation'])] = str(stage)
         with nullcontext() if duplicate else execution(identifier, payload):
             with _preparing(payload['operation'], stage):
                 response = dispatch(redirected)

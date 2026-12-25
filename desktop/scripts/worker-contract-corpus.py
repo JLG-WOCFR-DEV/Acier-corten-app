@@ -8,6 +8,7 @@ import os
 import sys
 from pathlib import Path
 import tempfile
+from unittest import mock
 import uuid
 
 from oxypanel.desktop_worker import dispatch
@@ -34,6 +35,33 @@ def _fake_reinforcement_solver(case, work, solver, store=None):
                             'mass_kg': None, 'run_sha256': '0' * 64, 'directory': None}}
 
     return solve
+
+
+def _fake_calculation(case_path, solver, out):
+    """A finished run written without any solver: its figures follow the thickness and mean nothing."""
+    from oxypanel.mechanical import manifest
+    from oxypanel.mechanical_case import MechanicalCase, read_geometry, write_json
+    from oxypanel.mechanical_limits import assess_limits
+
+    case, source = MechanicalCase.load(case_path)
+    area, stress, deflection = read_geometry(case, source).area, 12 / case.thickness_mm, 0.2 / case.thickness_mm
+    force = [part * area for part in case.surface_traction()]
+    out.mkdir(parents=True)
+    record = {'schema_version': 1, 'execution_status': 'completed', 'numerical_status': 'satisfactory',
+              'qualification_status': 'not_evaluated', 'solver': solver, 'case': case.to_dict(),
+              'results': {'units': case.units, 'coordinates': 'X right, Y up, Z normal', 'numerical_status': 'satisfactory',
+                          'warnings': [], 'mass_kg': area * case.thickness_mm * case.material.density_kg_m3 * 1e-9,
+                          'max_displacement_mm': deflection, 'min_uz_mm': -deflection, 'max_uz_mm': 0.0,
+                          'max_von_mises_MPa': stress, 'stress_method': 'valeur fictive du corpus, sans solveur',
+                          'applied_force_N': force,
+                          'reaction_force_N': [-part for part in force],
+                          'applied_moment_Nmm': [0.0, 0.0, 0.0], 'reaction_moment_Nmm': [0.0, 0.0, 0.0],
+                          'balance': {'passed': True, 'relative_force_error': 0.001, 'relative_moment_error': 0.001},
+                          'model_assessment': assess_limits(case.material, case.loads, case.thickness_mm, stress, deflection)},
+              'timings': {'solver_seconds': 0.25, 'total_seconds': 0.4}}
+    write_json(out / 'run.json', record)
+    manifest(out)
+    return record
 
 
 def capture_corpus(base):
@@ -487,7 +515,21 @@ def capture_corpus(base):
     call('restore_workshop_rule', path=root, expected=asked['etag'], rule='kerf', history=offer['history'])
     call('threshold_origins', path=root)
     call('project_drawing', path=root)
-    return {'provenance': 'real Python desktop_worker.dispatch; disposable projects; no solver launch; review API fixtures only', 'records': records}
+    # Two thicknesses with a fabricated result each: the comparison reads them as it reads real ones.
+    compared = {}
+    for side, thickness in (('left', 3), ('right', 2)):
+        made = call('new_project', path=str(base / side), source=str(review_source),
+                    settings={'panel_width_mm': 100, 'panel_height_mm': 200, 'thickness_mm': thickness})
+        call('analyze', path=made['path'])
+        with mock.patch.object(projects, 'run_case', _fake_calculation):
+            call('calculate', path=made['path'], panel=1, solver='aster', study=False)
+        compared[side] = made['path']
+    offered = call('project_result_choices', paths=list(compared.values()))['projects']
+    chosen = {side: {'path': row['path'], 'run_id': row['runs'][0]['id'], 'signature': row['runs'][0]['signature']}
+              for side, row in zip(compared, offered)}
+    call('compare_project_results', **chosen, with_views=False)
+    call('export_project_comparison', **chosen, destination=str(base / 'comparison'))
+    return {'provenance': 'real Python desktop_worker.dispatch; disposable projects; no solver launch, calculation results are fabricated; review API fixtures only', 'records': records}
 
 
 if __name__ == '__main__':

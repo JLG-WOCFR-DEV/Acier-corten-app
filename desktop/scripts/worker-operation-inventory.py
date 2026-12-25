@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 
 
-POLICIES = ("READS", "DERIVES", "EXPORTS", "CREATES", "COPIES", "CHANGES")
+POLICIES = ("READS", "DERIVES", "EXPORTS", "KEEPS", "CREATES", "COPIES", "CHANGES")
 
 
 def domains(source):

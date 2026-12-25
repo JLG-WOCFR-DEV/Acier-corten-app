@@ -82,34 +82,6 @@ def dispatch(request):
         return declared(request)
     if operation == "doctor":
         return diagnose()
-    if operation == "export_project_comparison":
-        from .project_comparison_package import export_package
-
-        return export_package(request.get("left"), request.get("right"), request.get("destination"))
-    if operation in ("project_result_choices", "compare_project_results", "compare_cuttings"):
-        from . import project_comparison
-
-        if operation == "compare_cuttings":
-            return project_comparison.compare_cuttings(request.get("left"), request.get("right"))
-        if operation == "project_result_choices":
-            return project_comparison.choices(request.get("paths"))
-        return project_comparison.compare(request.get("left"), request.get("right"), request.get("with_views", True))
-    if operation == "propose_privacy_variants":
-        from . import privacy_variants
-
-        return privacy_variants.propose(
-            _required_text(request, "path"), panel=request.get("panel", 1), preserved_zones=request.get("preserved_zones")
-        )
-    if operation == "apply_privacy_variant":
-        from . import privacy_variants
-
-        return privacy_variants.apply(
-            _required_text(request, "path"),
-            _required_text(request, "kind"),
-            _required_text(request, "expected_revision"),
-            panel=request.get("panel", 1),
-            preserved_zones=request.get("preserved_zones"),
-        )
     if operation == "inspect_cutting_review":
         from .cutting_review import describe
 
@@ -297,10 +269,6 @@ def dispatch(request):
             _required_value(request, "index_b"),
             request.get("with_views", True),
         )
-    if operation == "measure_privacy":
-        from . import privacy_record
-
-        return privacy_record.measure(_required_text(request, "path"), _required_value(request, "need"))
     if operation == "compare_mechanical_solutions":
         from shapely import wkt
 
@@ -332,62 +300,6 @@ def dispatch(request):
             panel_index=panel_index,
             revision_id=revision["id"],
             runs=snap.get("runs"),
-        )
-    if operation == "propose_composition_variants":
-        from . import composition_variants
-
-        return composition_variants.propose_composition_variants(
-            _required_text(request, "path"),
-            _required_value(request, "panel"),
-            family=request.get("family", "bamboo"),
-            base_seed=request.get("base_seed", 1),
-            dense_zones=request.get("dense_zones", "none"),
-            opening_zone=request.get("opening_zone"),
-            opening_mode=request.get("opening_mode", "leafless"),
-            locked_zones=request.get("locked_zones"),
-            preserved_zones=request.get("preserved_zones"),
-            cane_count=request.get("cane_count", 4),
-            border_mm=request.get("border_mm"),
-            binding_heights_ratio=request.get("binding_heights_ratio"),
-        )
-    if operation == "derive_composition_variant":
-        from . import composition_variants
-
-        return composition_variants.derive_composition_variant(
-            _required_text(request, "path"),
-            _required_value(request, "panel"),
-            action=_required_text(request, "action"),
-            source_parameters=_required_value(request, "source_parameters"),
-            partner_parameters=request.get("partner_parameters"),
-            keep_band=request.get("keep_band", "bottom"),
-            split_y_ratio=request.get("split_y_ratio", 0.5),
-            rhythm_step=request.get("rhythm_step", 1),
-            preserved_zones=request.get("preserved_zones"),
-        )
-    if operation == "save_composition_library_entry":
-        from . import composition_library
-
-        return composition_library.save_entry(
-            _required_text(request, "path"),
-            _required_value(request, "panel"),
-            title=_required_text(request, "title"),
-            parameters=_required_value(request, "parameters"),
-            provenance=_required_value(request, "provenance"),
-            library_dir=request.get("library_dir"),
-        )
-    if operation == "list_composition_library":
-        from . import composition_library
-
-        return composition_library.list_entries(library_dir=request.get("library_dir"))
-    if operation == "create_project_from_composition":
-        from . import composition_library
-
-        return composition_library.create_independent_project(
-            _required_text(request, "entry_id"),
-            _required_text(request, "destination"),
-            title=request.get("title"),
-            thickness_mm=request.get("thickness_mm"),
-            library_dir=request.get("library_dir"),
         )
     raise InputError("Commande worker inconnue", code="schema")
 
