@@ -432,6 +432,13 @@ def capture_corpus(base):
     call('record_coupon_reading', path=copy, coupon_id=written['coupon_id'], expected_archive_sha256=written['sha256'],
          reading={'measured_on': '2026-12-20', 'person': 'Recette', 'instrument': 'Pied à coulisse',
                   'rows': [{'id': 'P1', 'value': 3.9, 'uncertainty': 0.05, 'observation': 'Bord droit'}]})
+    from PIL import Image
+    Image.new('RGB', (64, 48), (130, 70, 40)).save(base / 'coupon.jpg')
+    kept = call('add_coupon_photo', path=copy, coupon_id=written['coupon_id'], expected_archive_sha256=written['sha256'],
+                source=str(base / 'coupon.jpg'), photo={'specimens': ['P1'], 'taken_on': '2026-12-20', 'person': 'Recette',
+                                                        'permission': 'Accord fictif de recette', 'caption': 'Vue de face'})
+    call('view_coupon_photos', path=copy, coupon_id=written['coupon_id'])
+    call('withdraw_coupon_photo', path=copy, photo_id=kept['photo_id'])
     asked = call('load_dossier_inputs', path=copy)
     panels = projects.load(copy)[1]['settings']['panels']
     call('save_dossier_inputs', path=copy, expected_dossier_sha256=asked['etag'],

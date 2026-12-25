@@ -56,9 +56,9 @@ Un test d'interface qui pilote le navigateur a dépassé ses 40 s quand toute la
 
 ## Réserves
 
-- **Enregistrement du ZIP du coupon** : la fenêtre système s'ouvre avec le bon nom, mais l'écran de test ne transmet pas la touche de validation (une fenêtre GTK sans l'application se comporte de même). Le ZIP a été produit par le même moteur, hors de l'application. Le dernier clic reste à essayer sur un vrai écran.
+- **Enregistrement du ZIP du coupon** : la fenêtre système s'ouvre avec le bon nom, mais l'écran de test ne transmet pas la touche de validation (une fenêtre GTK sans l'application se comporte de même). Le ZIP a été produit par le même moteur, hors de l'application. Le dernier clic reste à essayer sur un vrai écran. **Levé le 25 décembre** sur l’écran invisible, avec un pointeur virtuel : [relevé](../photos-coupon-2026-12-25/README.md).
 - **Réponse fournisseur** (acceptation, réserves, refus) : couverte par les tests, pas rejouée dans l'application.
-- **Photos du relevé** : pas d'import. Une anomalie se note en texte, éprouvette par éprouvette.
+- **Photos du relevé** : pas d'import le 24 décembre. **Fait le 25** : [relevé](../photos-coupon-2026-12-25/README.md).
 - **camlib (F5.3)** : essai facultatif non mené. La grille mixte suffit aux lots essayés.
 - **Devis réel (F5.4)** : la saisie et la comparaison sont prêtes, elles attendent un vrai devis.
 - Le rayon intérieur minimal sert au coupon, mais l'analyse du panneau ne l'utilise pas encore.

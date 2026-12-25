@@ -20,7 +20,7 @@ Le résultat de chaque étape doit rester utilisable si l’IA, la 3D, un solveu
 | C | Corriger plus vite et comprendre l’attente | Livré. Mémoire du processus non démontrée stable (C8) |
 | D | Comparer dessin, matière et déformée à cadrage constant | Livré |
 | E | Motif adapté sur un à trois panneaux, intimité vérifiée | Livré |
-| F | Coupon, règles traçables et dossier relu | Livré, sauf l’import des photos du coupon (F2). camlib non essayé (F5.3), F5.4 attend un devis réel |
+| F | Coupon, règles traçables et dossier relu | Livré. camlib non essayé (F5.3), F5.4 attend un devis réel |
 | G | Comparer des solutions sous une charge identifiée | Livré |
 | H | Décider à partir d’essais et de parcours chronométrés | H5 passé. H1 mesuré pour le moteur seulement. H2, H3 et H4 préparés, en attente de personnes |
 
@@ -54,7 +54,7 @@ Tailles relatives : **S**, un changement isolé. **M**, plusieurs couches et un 
 
 | ID | Travail | Taille | Contrôle d’acceptation |
 |---|---|---:|---|
-| J1 | Joindre les photos du coupon au relevé (reste de F2), avec leur autorisation. | M | Photo liée par empreinte à la série, au lot et à la révision. Une photo absente ou modifiée est signalée. Rien ne sort du poste. |
+| J1 | Joindre les photos du coupon au relevé (reste de F2), avec leur autorisation. | M | Photo liée par empreinte à la série, au lot et à la révision. Une photo absente ou modifiée est signalée. Rien ne sort du poste. **Fait le 25 décembre**, revu dans l’application installée avec des photos fictives : [relevé](../verification/photos-coupon-2026-12-25/README.md). |
 | J2 | Lire le coupon pas à pas : saisir les cotes série par série, puis proposer une mise à jour datée du profil. | M | Aucune règle ne change sans validation. Une série incomplète ne produit aucun seuil. |
 | J3 | Montrer l’origine de chaque seuil actif : atelier, matière, brief ou valeur provisoire. Permettre de revenir à la règle de l’atelier. | M | Chaque seuil nomme sa source. Le retour relance l’analyse et s’annule. |
 | J4 | Rapprocher un devis réel du lot demandé (F5.4). | S | Seulement avec un devis reçu. Un champ absent reste inconnu. |
@@ -80,7 +80,7 @@ Tailles relatives : **S**, un changement isolé. **M**, plusieurs couches et un 
 
 **Migration native.** Elle ne démarre pas tant que les séances H2 n’ont pas montré une gêne que l’interface actuelle ne peut pas lever. La [phase 0](#migration) reste acquise.
 
-**Ordre retenu.** I1 et I2 sont faits. Suivent J1, I4, puis I3 dès que les deux premières séances sont rendues. Si une séance bloque, I3 passe en tête.
+**Ordre retenu.** I1, I2 et J1 sont faits. Suivent I4, puis I3 dès que les deux premières séances sont rendues. Si une séance bloque, I3 passe en tête.
 
 <a id="constats"></a>
 ## 2. État de chaque étape du parcours
@@ -93,7 +93,7 @@ Tailles relatives : **S**, un changement isolé. **M**, plusieurs couches et un 
 | 4. Choisir un renfort | Jusqu’à trois solutions distinctes, longueur de pont limitée | Pas de correction en un clic sur les solutions non retenues (I4) |
 | 5. Évaluer l’usage | Scène, points de vue, intervalles, besoin comparé à la mesure | Aucun panneau posé pour vérifier |
 | 6. Comprendre la tenue | Poids propre, champs, comparateur, rapport de validité par grandeur | Aucune pièce mesurée. Convergence Code_Aster non obtenue à 1,5 mm sur le feuillage renforcé |
-| 7. Demander un devis | Fiche de questions, coupon, placement, dossier relu, réponse fournisseur | Photos du coupon non jointes (J1). Aucune valeur confirmée par Oxymax |
+| 7. Demander un devis | Fiche de questions, coupon, placement, dossier relu, réponse fournisseur | Aucun coupon découpé, donc aucune photo réelle. Aucune valeur confirmée par Oxymax |
 
 ### Mesures à conserver comme références
 
@@ -235,7 +235,7 @@ Oxymax cite le Corten et S355J2WP dans sa [présentation des nuances](https://ww
 | ID | Livrable | Contrôle d’acceptation |
 |---|---|---|
 | F1 | Préparer immédiatement une fiche de questions à partir du [pilote](../../benchmarks/claustras-oxymax/README.md#demande-préparée-pour-oxymax). Demander nuance exacte, format, épaisseur/tolérance, procédé, pont court et long, trou, fente, rayon, bord, densité, amorçage, voile, manutention et convention DXF. Pour le placement, demander aussi format brut et surface utile, rives, espacement, rotations admises, sens de face et prise en charge du trait et des entrées de coupe. | Chaque valeur a unité, domaine, statut, source datée et personne qui confirme. Distinguer « publié », « hypothèse », « confirmé pour ce dossier » et « à reconfirmer ». L’envoi et la commande restent des décisions de Jérôme. **Fait le 24 décembre**, revu dans l’application installée : [compte rendu](../verification/atelier-2026-12-24/README.md). |
-| F2 | Générer un coupon paramétrique avec séries graduées de ponts, cols, fentes, pointes, rayons et fenêtres de densité, plus une attache de bambou à taille réelle. Séparer références de mesure et pièces volontairement limites. | Autour d’un repère provisoire r, proposer au référent des essais de part et d’autre de r. Identifiant sur planche, aucun texte ajouté au contour de coupe. Les cas limites restent des éprouvettes pour revue et ne sont jamais validés automatiquement. **Fait le 24 décembre**, revu dans l’application installée sauf le dernier clic d’enregistrement du ZIP ; l’import de photos reste à faire : [compte rendu](../verification/atelier-2026-12-24/README.md). |
+| F2 | Générer un coupon paramétrique avec séries graduées de ponts, cols, fentes, pointes, rayons et fenêtres de densité, plus une attache de bambou à taille réelle. Séparer références de mesure et pièces volontairement limites. | Autour d’un repère provisoire r, proposer au référent des essais de part et d’autre de r. Identifiant sur planche, aucun texte ajouté au contour de coupe. Les cas limites restent des éprouvettes pour revue et ne sont jamais validés automatiquement. **Fait le 24 décembre**, revu dans l’application installée : [compte rendu](../verification/atelier-2026-12-24/README.md). L’import de photos est fait depuis le 25 décembre (J1). |
 | F3 | Compléter l’inspection laser par zones. Afficher la plus faible largeur réellement mesurée, longueur libre, proximité des coupes et densité locale. Ajouter provenance du seuil et accès au contour concerné. | Rejouer 03-bambou à 64,9 m/m² face au repère provisoire de son banc. Un col corrigé ne fait pas disparaître l’alerte de densité. Un indicateur thermique reste une estimation de risque. Compter les contours fermés et signaler les petits ajours dont le dégagement d’amorçage est à vérifier. Sans règle applicable, indiquer « dégagement inconnu ». **Fait le 24 décembre**, revu dans l’application installée : [compte rendu](../verification/atelier-2026-12-24/README.md). |
 | F4 | Valider le DXF relu après chaque transformation finale. Vérifier unité, boîte, fermeture, topologie, polarité, doublons, auto-intersections, calques et écart de contour selon les tolérances versionnées du projet. | Cas d’essai en pouces, trait dupliqué, fente perdue, trou tangent et inversion miroir. Un échec désigne la pièce et empêche le statut « relu ». Conserver les DXF nominaux par pièce. Toute compensation exige une consigne explicite et traçable de l’atelier. **Fait le 24 décembre**, revu dans l’application installée : [compte rendu](../verification/atelier-2026-12-24/README.md). |
 | F5 | Rapprocher quantités, format consommé, longueur, amorçages, masse, manutention et prix retourné. Comparer les devis uniquement à périmètre commun, isoler frais fixes, matière, finition et transport si connus. | Champ tarifaire absent = inconnu. Modifier quantité, matière ou révision rend l’accord antérieur historique. Aucun prix fournisseur reconstruit à partir d’un seul devis incomplet. Voir le [protocole de placement](#camlib). **Fait le 24 décembre**, revu dans l’application installée avec des devis fictifs ; F5.3 non essayé, F5.4 attend un devis réel : [compte rendu](../verification/atelier-2026-12-24/README.md). |

@@ -1,7 +1,13 @@
 import { useId, useState } from 'react';
 import { ActionIcon } from './ActionIcon';
+import CouponPhotos, { type PickPhoto } from './CouponPhotos';
 import { EMPTY_ENTRY, readEntries, type CouponEntries, type CouponEntry } from './couponForm';
-import { couponSeries, type CouponRecordData, type TrialCouponData } from './services/contracts/trialCoupon';
+import {
+  couponSeries,
+  type CouponPhotoData,
+  type CouponRecordData,
+  type TrialCouponData,
+} from './services/contracts/trialCoupon';
 import { saveDialog, type SaveOptions } from './services/desktopService';
 import { decimals, number } from './workbench/display';
 import type { Data } from './workbench/types';
@@ -188,18 +194,22 @@ export default function TrialCoupon({
   path,
   revision,
   coupons,
+  photos = [],
   busy,
   unsaved,
   perform,
   save = saveDialog,
+  pick,
 }: {
   path: string;
   revision: string | null;
   coupons: readonly CouponRecordData[];
+  photos?: readonly CouponPhotoData[];
   busy: boolean;
   unsaved: boolean;
   perform: (payload: Data) => Promise<Data | undefined>;
   save?: (options: typeof SaveOptions.Type) => Promise<string | null>;
+  pick?: PickPhoto;
 }) {
   const [series, setSeries] = useState<SeriesKey[]>([...couponSeries]),
     [step, setStep] = useState<Step>('wide'),
@@ -378,6 +388,15 @@ export default function TrialCoupon({
                 reading,
               }))
             }
+          />
+          <CouponPhotos
+            path={path}
+            coupon={coupon}
+            photos={photos}
+            busy={busy}
+            unsaved={unsaved}
+            perform={perform}
+            pick={pick}
           />
         </details>
       ))}

@@ -99,3 +99,40 @@
 .trial-coupon label[for] {
   margin-right: 0.5rem;
 }
+.coupon-photos {
+  margin-top: 1rem;
+}
+.coupon-photo-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+.coupon-photo-list p {
+  margin: 0.35rem 0;
+}
+.trial-coupon .coupon-photo-open {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+}
+.coupon-photo-open img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+.coupon-photo-trouble {
+  color: var(--warning-text);
+  font-weight: 600;
+}
+.coupon-photo-large {
+  display: block;
+  max-width: 100%;
+  max-height: 75vh;
+  margin: 0 auto;
+}

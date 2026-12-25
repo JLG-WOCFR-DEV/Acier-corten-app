@@ -171,7 +171,9 @@ const defaultBudget = 120;
 // (5.8 KiB), which takes main from 519.5 to 516.6 KiB. Total 2 346.2 KiB; budget 2 344 → 2 347.
 // 25 December, a drawing traced again from its kept image, and two findings named: the choice, its button and the
 // contract. Total 2 348.5 KiB; budget 2 347 → 2 349.
-const totalBudget = 2349;
+// 25 December, photographs of a coupon: the form, the checked thumbnails and the withdrawal, all in the coupon's own
+// on-demand chunk, and three operations in the contract. Total 2 356.0 KiB; budget 2 349 → 2 357.
+const totalBudget = 2357;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

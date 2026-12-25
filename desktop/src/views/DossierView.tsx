@@ -124,6 +124,7 @@ export default function DossierView({
               path={data.path}
               revision={data.project.active_revision}
               coupons={data.project.coupons ?? []}
+              photos={data.project.coupon_photos ?? []}
               busy={busy}
               unsaved={unsaved || !!data.project.dirty}
               perform={perform}

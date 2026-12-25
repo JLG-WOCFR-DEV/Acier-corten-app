@@ -533,6 +533,17 @@ def dispatch(request):
         from .coupon_record import measure
         return measure(_required_text(request, "path"), _required_text(request, "coupon_id"),
                        _required_text(request, "expected_archive_sha256"), _required_value(request, "reading"))
+    if operation == "add_coupon_photo":
+        from .coupon_photos import add
+        return add(_required_text(request, "path"), _required_text(request, "coupon_id"),
+                   _required_text(request, "expected_archive_sha256"), _required_text(request, "source"),
+                   _required_value(request, "photo"))
+    if operation == "withdraw_coupon_photo":
+        from .coupon_photos import withdraw
+        return withdraw(_required_text(request, "path"), _required_text(request, "photo_id"))
+    if operation == "view_coupon_photos":
+        from .coupon_photos import view
+        return view(_required_text(request, "path"), _required_text(request, "coupon_id"), request.get("photo_id"))
     if operation == "describe_sheet_lot":
         from .sheet_lot import describe
         return describe(_required_text(request, "path"), request.get("coupon_id"))

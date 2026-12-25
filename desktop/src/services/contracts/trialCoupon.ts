@@ -89,6 +89,43 @@ export const CouponRecord = Schema.Struct({
   readings: Schema.Array(Schema.Struct({ ...CouponReading.fields, recorded_utc: text })),
 });
 export type CouponRecordData = typeof CouponRecord.Type;
+/** Who took a coupon's picture, who allowed it to be kept, and which specimens it shows: none means the whole coupon. */
+export const CouponPhotoNote = Schema.Struct({
+  specimens: Schema.Array(text),
+  taken_on: day,
+  person: text,
+  permission: text,
+  caption: Schema.String.check(Schema.isMaxLength(500)),
+});
+const CouponPhoto = Schema.Struct({
+  ...CouponPhotoNote.fields,
+  id: text,
+  added_utc: text,
+  coupon_id: couponId,
+  archive_sha256: sha256,
+  revision_id: text,
+  file: text,
+  original_name: text,
+  sha256,
+  pixels: Schema.Tuple([integer, integer]),
+  has_location: Schema.Boolean,
+  withdrawn_utc: nullable(text),
+});
+export type CouponPhotoData = typeof CouponPhoto.Type;
+/** The pictures as their files are now: only an unchanged one is shown. */
+export const CouponPhotos = Schema.Struct({
+  schema_version: Schema.Literal(1),
+  kind: Schema.Literal('CouponPhotos'),
+  coupon_id: couponId,
+  photos: Schema.Array(
+    Schema.Struct({
+      id: text,
+      state: Schema.Literals(['ok', 'missing', 'changed']),
+      image: nullable(text.check(Schema.makeFilter((value) => value.startsWith('data:image/jpeg;base64,')))),
+    }),
+  ),
+});
+export type CouponPhotosData = typeof CouponPhotos.Type;
 export const couponExportFields = {
   file: text,
   sha256,

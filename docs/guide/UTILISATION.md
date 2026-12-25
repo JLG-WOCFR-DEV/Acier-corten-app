@@ -78,6 +78,10 @@ Les projets conservent source copiée, réglages, révisions, calculs et emprein
 
 Ouvrir `index.html` dans le dossier exporté pour consulter le plan coté, les pièces et les rapports associés. Conserver le dossier complet lors d’un déplacement. La commande `acier-corten review-inspect --package /chemin/du/dossier` contrôle ses fichiers et la concordance entre géométrie, pièces et calculs sans dépendre du projet d’origine.
 
+### Photos du coupon
+
+Dans « Dossier atelier », ouvrez un coupon enregistré, puis « Photos du coupon ». Joignez un fichier JPEG, PNG ou WebP, avec sa date, le photographe et la personne qui autorise. Les photos restent dans le dossier du projet. Elles n’entrent dans aucun dossier d’atelier, mais une sauvegarde complète ou une copie du projet les contient. « Retirer » supprime la copie du projet et garde la trace de l’ajout. [Contrôles et limites](../verification/photos-coupon-2026-12-25/README.md).
+
 ### Sauvegarde complète du projet
 
 Dans **Outils & commandes**, utiliser **Sauvegarder le projet complet…** ou **Restaurer une sauvegarde complète…**. Enregistrer les réglages avant la sauvegarde. Le dossier de revue est destiné à la consultation ; la sauvegarde ZIP conserve les fichiers du projet, ses révisions, copies de saisie et calculs.

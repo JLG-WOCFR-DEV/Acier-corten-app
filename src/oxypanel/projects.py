@@ -81,6 +81,9 @@ def _validate_project(root, project):
     if 'coupons' in project:
         from .coupon_record import validate as validate_coupons
         validate_coupons(project)
+    if 'coupon_photos' in project:
+        from .coupon_photos import validate as validate_photos
+        validate_photos(project)
     if 'supplier_quotes' in project:
         from .supplier_quotes import validate as validate_quotes
         validate_quotes(project)

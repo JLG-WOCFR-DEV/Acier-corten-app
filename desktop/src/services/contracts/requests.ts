@@ -1,6 +1,6 @@
 import { hasControlChars } from '../../textGuards.ts';
 import { SupplierQuote } from './sheetLot.ts';
-import { CouponChoices, CouponReading } from './trialCoupon.ts';
+import { CouponChoices, CouponPhotoNote, CouponReading } from './trialCoupon.ts';
 import { DossierChoices } from './dossierReview.ts';
 import { ReviewPeopleChange } from './reviewPeople.ts';
 import { Schema } from 'effect';
@@ -563,6 +563,15 @@ export const RequestContracts = {
     expected_archive_sha256: sha256,
     reading: CouponReading,
   }),
+  add_coupon_photo: request('add_coupon_photo', {
+    ...path,
+    coupon_id: text,
+    expected_archive_sha256: sha256,
+    source: text,
+    photo: CouponPhotoNote,
+  }),
+  withdraw_coupon_photo: request('withdraw_coupon_photo', { ...path, photo_id: text }),
+  view_coupon_photos: request('view_coupon_photos', { path: text, coupon_id: text, photo_id: optional(text) }),
   workshop_delivery_summary: request('workshop_delivery_summary', {
     path: text,
     export_id: text,

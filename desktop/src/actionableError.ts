@@ -467,6 +467,7 @@ export const KNOWN_ISSUE_CODES = [
   'cancelled',
   'finding_repair',
   'search_memory',
+  'coupon_photo',
 ];
 /** Title of a refusal that wrote nothing (a one-click repair or a proposal), for the status bar; null otherwise. */
 export function unchangedRefusal(value: unknown): string | null {
@@ -497,6 +498,15 @@ export function operationIssue(value: unknown): Issue {
       next: /^(Aucune correction automatique|Ce constat|Un îlot)/.test(message)
         ? message
         : 'Consultez Détails, puis corrigez le constat à la main.',
+    });
+  if (code === 'coupon_photo')
+    // The reason is the answer. Only the worker's own French sentences are shown, as for a repair.
+    return wrap({
+      title: 'Photo du coupon',
+      consequence: '',
+      next: /^(Photo|Cette photo|Ce coupon|Date de la photo|Autorisation|Légende)/.test(message)
+        ? message
+        : 'Consultez Détails, puis vérifiez le fichier et sa fiche.',
     });
   if (code === 'search_memory')
     // The worker's sentence carries the figures: what one run needs and what is free.

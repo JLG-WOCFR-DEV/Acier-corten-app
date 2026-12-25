@@ -267,6 +267,7 @@ impl Validate for CuttingPackageExport {
 pub const KNOWN_OPERATIONS: &[&str] = &[
     "accept_cutting_review",
     "accept_dossier_review",
+    "add_coupon_photo",
     "add_recipe_step",
     "adopt_recipe",
     "analyze",
@@ -391,6 +392,8 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "variant_names_history",
     "variant_view",
     "view_3d",
+    "view_coupon_photos",
+    "withdraw_coupon_photo",
     "workshop_delivery_summary",
 ];
 

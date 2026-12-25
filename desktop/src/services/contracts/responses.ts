@@ -8,7 +8,7 @@ import {
 import { WorkshopExports } from './workshopExports.ts';
 import { LaserInspection } from './laserZones.ts';
 import { SheetLot, quoteRecordFields } from './sheetLot.ts';
-import { TrialCoupon, couponExportFields, couponReadingFields } from './trialCoupon.ts';
+import { CouponPhotos, TrialCoupon, couponExportFields, couponReadingFields } from './trialCoupon.ts';
 import { SupplierQuestions, WorkshopDeliverySummary } from './workshopDelivery.ts';
 import { DossierReview } from './dossierReview.ts';
 import { ReviewHistory } from './reviewPeople.ts';
@@ -398,6 +398,9 @@ export const ResponseContracts = {
   prepare_trial_coupon: TrialCoupon,
   export_trial_coupon: record({ ...couponExportFields, project_snapshot: ProjectSnapshot }),
   record_coupon_reading: record({ ...couponReadingFields, project_snapshot: ProjectSnapshot }),
+  add_coupon_photo: record({ photo_id: text, project_snapshot: ProjectSnapshot }),
+  withdraw_coupon_photo: record({ photo_id: text, project_snapshot: ProjectSnapshot }),
+  view_coupon_photos: CouponPhotos,
   workshop_delivery_summary: WorkshopDeliverySummary,
   resume_workshop_export: ProjectSnapshot,
   export_review: record({ directory: text, index: text, files: natural, purpose: Schema.Literal('dossier de revue') }),

@@ -241,6 +241,15 @@ test('a search refused for lack of memory keeps the figures of the worker in the
   assert.equal(issue.next, message);
 });
 
+test('a refused coupon photo shows the reason given by the worker', () => {
+  const message = 'Cette photo est déjà jointe à ce coupon.';
+  const issue = operationIssue(
+    JSON.stringify({ kind: 'worker_error', code: 'coupon_photo', message, operation: 'add_coupon_photo' }),
+  );
+  assert.equal(issue.title, 'Photo du coupon');
+  assert.equal(issue.next, message);
+});
+
 test('an abandoned search says the drawing is unchanged and what a new launch will reuse', () => {
   const issue = operationIssue(
     JSON.stringify({
