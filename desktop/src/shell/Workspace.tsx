@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { ViewData } from '../plateGeometry';
-import DossierView from '../views/DossierView';
+import { onDemand } from '../onDemand';
 import { WorkbenchPreview } from '../views/WorkbenchPreview';
 import type { Data } from '../workbench/types';
 import { InspectionPanel } from './InspectionPanel';
@@ -21,6 +21,8 @@ import { WorkspaceBar } from './WorkspaceBar';
 import type { Pane, PaneLayout } from '../workspacePanes';
 // The thickness study is opened on purpose from its own mode: kept out of the main bundle.
 const VariantsView = lazy(() => import('../views/VariantsView'));
+// Every project ends there, none starts there: fetched once the project is on screen.
+const DossierView = onDemand(() => import('../views/DossierView'));
 
 type WorkspaceProps = {
   workbench: Workbench;
@@ -115,6 +117,7 @@ export function Workspace({
   } = workbench;
   const { settings, mechanics, selected, usable, exportState } = model;
   const root = useRef<HTMLElement>(null);
+  useEffect(DossierView.preload, []);
   const lastFocus = useRef<Record<Pane, HTMLElement | null>>({ parameters: null, inspection: null });
   const entering = useRef<Pane | null>(null);
   // One pane at a time: opening it is going to it. The keyboard returns to the command it left there.
@@ -194,41 +197,43 @@ export function Workspace({
       }
     >
       {mode === 'geometry' && journeyStep === 'dossier' ? (
-        <DossierView
-          onQuantityDraftChange={dossier.onQuantityDraftChange}
-          data={data}
-          settings={settings!}
-          exportState={exportState}
-          packagePanelsReady={model.packagePanelsReady}
-          packageQuantity={dossier.packageQuantity}
-          packageQuantityReady={model.packageQuantityReady}
-          quantityIssue={dossier.packageQuantityIssue}
-          setPackageQuantity={dossier.setPackageQuantity}
-          unsaved={unsaved}
-          perform={perform}
-          onCutting={(index) => {
-            goStep('cutting');
-            if (index) setPanel(index);
-          }}
-          onWorkshop={dossier.onWorkshop}
-          onBending={(index) => {
-            void perform({ operation: 'view_3d', path: data.path, panel: index }).then((result) => {
-              if (result) dossier.onBending(data.path, result as ViewData);
-            });
-          }}
-          onMechanics={(index) => {
-            setPanel(index);
-            setMode('results');
-            setView('2d');
-            const choice = data.dossier_choices?.choices.pieces.find(
-              (p: Data) => p.panel === index,
-            )?.selected_report_id;
-            if (choice) setRunChoice(choice);
-            setHistoryOpen(true);
-          }}
-          native={native}
-          busy={busy}
-        />
+        <Suspense fallback={<p role="status">Chargement du dossier…</p>}>
+          <DossierView
+            onQuantityDraftChange={dossier.onQuantityDraftChange}
+            data={data}
+            settings={settings!}
+            exportState={exportState}
+            packagePanelsReady={model.packagePanelsReady}
+            packageQuantity={dossier.packageQuantity}
+            packageQuantityReady={model.packageQuantityReady}
+            quantityIssue={dossier.packageQuantityIssue}
+            setPackageQuantity={dossier.setPackageQuantity}
+            unsaved={unsaved}
+            perform={perform}
+            onCutting={(index) => {
+              goStep('cutting');
+              if (index) setPanel(index);
+            }}
+            onWorkshop={dossier.onWorkshop}
+            onBending={(index) => {
+              void perform({ operation: 'view_3d', path: data.path, panel: index }).then((result) => {
+                if (result) dossier.onBending(data.path, result as ViewData);
+              });
+            }}
+            onMechanics={(index) => {
+              setPanel(index);
+              setMode('results');
+              setView('2d');
+              const choice = data.dossier_choices?.choices.pieces.find(
+                (p: Data) => p.panel === index,
+              )?.selected_report_id;
+              if (choice) setRunChoice(choice);
+              setHistoryOpen(true);
+            }}
+            native={native}
+            busy={busy}
+          />
+        </Suspense>
       ) : mode === 'variants' ? (
         <Suspense fallback={<p role="status">Chargement de l’étude des épaisseurs…</p>}>
           <VariantsView

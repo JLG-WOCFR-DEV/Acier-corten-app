@@ -73,14 +73,14 @@ Tailles relatives : **S**, un changement isolé. **M**, plusieurs couches et un 
 |---|---|---:|---|
 | L1 | Registre des opérations du worker à la place des 126 branches de [desktop_worker.py](../../src/oxypanel/desktop_worker.py). Un domaine à la fois (R7). | L | Mêmes réponses et mêmes refus sur le corpus. Une opération sans contrat ni politique d’écriture fait échouer un test. |
 | L2 | Découper [reinforcement_search.py](../../src/oxypanel/reinforcement_search.py), 1 483 lignes, et [geometry.py](../../src/oxypanel/geometry.py), 1 271 lignes (R3, R4). | L | Sorties identiques avant et après sur les 15 dessins du banc. |
-| L3 | Réduire la liste Ruff, toujours à 112 fichiers (R8), et le poids de l’interface. | S par groupe | Compteur en baisse à chaque passage. JS principal ramené sous 500 Kio sans déplacer le poids vers `vendor`. |
+| L3 | Réduire la liste Ruff, 107 fichiers (R8), et le poids de l’interface. | S par groupe | Compteur en baisse à chaque passage. JS principal ramené sous 500 Kio sans déplacer le poids vers `vendor`. **Premier passage le 25 décembre :** 472,9 Kio, `vendor` inchangé, liste de 112 à 107. [Relevé](../verification/poids-interface-2026-12-25/README.md). |
 | L4 | Essai de fumée sous macOS et Windows. | M | Ouvrir, importer, analyser, exporter, fermer. Machine et version notées. Demande l’accès aux postes de Jérôme. |
 
 **À mesurer avant d’en faire une tâche.** Rejeu partiel des recettes, Clipper2, camlib, ombre au sol, pont MCP local. Chacun attend un temps ou une gêne relevés, pas une envie. Les conditions sont aux [§13](#solidcraft) et [F5](#camlib).
 
 **Migration native.** Elle ne démarre pas tant que les séances H2 n’ont pas montré une gêne que l’interface actuelle ne peut pas lever. La [phase 0](#migration) reste acquise.
 
-**Ordre retenu.** I1, I2, I4, J1 et J3 sont faits. Suit I3, dès que les deux premières séances sont rendues. J2 et J4 attendent une pièce mesurée et un devis reçu.
+**Ordre retenu.** I1, I2, I4, J1 et J3 sont faits, ainsi qu’un premier passage de L3. Suit I3, dès que les deux premières séances sont rendues. J2 et J4 attendent une pièce mesurée et un devis reçu.
 
 <a id="constats"></a>
 ## 2. État de chaque étape du parcours
@@ -101,6 +101,7 @@ Tailles relatives : **S**, un changement isolé. **M**, plusieurs couches et un 
 - **Construction du 20 décembre.** JS principal 532,15 Kio sur 533, total 2 122,8 sur 2 125. Les 170 fichiers de calcul préparés pour la démo web pèsent à eux seuls 177,37 Mio compressés dans la distribution. Taille stockée, données lues au lancement et mémoire résidente sont trois mesures différentes.
 - **Après B1, le 21 décembre.** Le [suivi des budgets](../../desktop/scripts/check-bundle-budget.mjs) indique 538,4 Kio sur 539 pour le JS principal et 2 138,6 sur 2 140 au total. C6 l’a ramené à 490,3 et 2 120,5 le 22 décembre.
 - **Construction du 24 décembre.** JS principal 516,6 Kio sur 520, total 2 346,7 sur 2 347, puis 2 348,6 sur 2 349 avec I1 et I2. Le poids est remonté avec les lots D à G. Il repasse au-dessus de la cible C6 (500 et 2 125), voir L3.
+- **Construction du 25 décembre, après L3.** JS principal 472,9 Kio sur 480, total 2 364,8 sur 2 366. Le principal repasse sous la cible C6, pas le total.
 - **Historique à remesurer.** La [sonde de novembre](../verification/fluidite-2026-11-09/README.md) relevait 54,3 images/s en médiane pour le zoom métal sous Tauri avec de fortes variations, et 54 à 72 ms pour une finition déjà affichée après correction. Le déplacement des 6 669 cercles a déjà bénéficié d’un aperçu temporaire. Conserver ce cas de non-régression.
 - **Données manquantes.** [Relevé manuel](../../benchmarks/claustras-oxymax/releves.csv) vide hors en-tête. Le bénéfice en temps pour un concepteur et la préférence visuelle restent à mesurer. Les observations d’écran viennent de la [recette des 16 et 17 décembre](../verification/recette-demo-2026-12-16/README.md). Aucune nouvelle inspection en fenêtre, mesure GPU, campagne FEM ou qualification de pièce dans ce bilan.
 
@@ -313,7 +314,7 @@ Aucun seuil structurel nouveau n’est fixé ici. La qualification d’une insta
 | D · R5 | [sceneController](../../desktop/src/view3d/sceneController.ts), 884 lignes | Isoler propriétaire des ressources GPU, caméra/gestes, sélection, rendu à la demande et état de scène sérialisable. Réutiliser cet état pour les essais hors écran du futur moteur. | Continuer à gérer perte de contexte, démontage pendant chargement, vue synchronisée et retour 2D. Aucun port de shader avant définition de sa référence visuelle. |
 | F/G · R6 | [variant_study.py](../../src/oxypanel/variant_study.py), 1 143 lignes, et nombreux formats de comparaison | Commencer par un modèle de lecture commun aux comparaisons de projets et études. Distinguer quantité absente, périmée, non comparable et calculée. Laisser les formats archivés et l’exécution intacts. | Relire les anciennes études sans mutation. Tester au moins deux versions de données. Supprimer un adaptateur uniquement après disparition prouvée du dernier consommateur. |
 | Tous · R7 | 107 opérations, contrat Effect, [types Rust](../../crates/acier-contracts/src/lib.rs) et [transport](../../crates/acier-worker/) | À chaque écran, rapprocher l’inventaire et les vrais messages du [corpus](../../desktop/scripts/worker-contract-corpus.py). Traiter les [sept opérations non représentées](../verification/roadmap-2026-12-20/README.md#contrôles-ciblés), en commençant par `motif_gaps` pour le placement. Typer les messages touchés et documenter les exceptions. Réduire les usages de données génériques aux frontières. | Tester aller-retour exact, différence d’un ULP, absent contre null, progression, refus et annulation. Aucun ajout d’opération sans contrat, fixture et politique d’écriture. |
-| Tous · R8 | [112 fichiers exclus de Ruff](../../scripts/lint-python.sh) sur l’ensemble surveillé | Nettoyer par groupes cohérents de 3 à 5 fichiers touchés, sans toucher les domaines gelés pour raison de style. Baisser le compteur à chaque sortie de liste. | Le lint local interdit la croissance. Séparer formatage, déplacement et changement métier. Conserver le registre généré et les preuves synchronisés. |
+| Tous · R8 | [107 fichiers exclus de Ruff](../../scripts/lint-python.sh) sur l’ensemble surveillé | Nettoyer par groupes cohérents de 3 à 5 fichiers touchés, sans toucher les domaines gelés pour raison de style. Baisser le compteur à chaque sortie de liste. | Le lint local interdit la croissance. Séparer formatage, déplacement et changement métier. Conserver le registre généré et les preuves synchronisés. |
 
 ### Comment livrer chaque extraction
 

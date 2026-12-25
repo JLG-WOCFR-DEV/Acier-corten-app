@@ -65,10 +65,13 @@ import { fileURLToPath } from 'node:url';
 // 24 December, lot F: the contracts of eight worker operations (questions, laser zones, coupon, lot, quotes) and the
 // list of DXF checks bring main to 515.6 KiB, budget 506 → 517. The four screens load on demand with the workshop
 // dossier and the cutting step; they bring the total to 2 310.9 KiB, budget 2 268 → 2 313.
+// 25 December, roadmap L3: main goes from 521.1 to 472.9 KiB, budget 522 → 480. The workshop dossier (31.6 KiB) and the
+// recipe of « Corrections réversibles » (18.4 KiB) leave the startup code and are fetched once a project is on screen;
+// vendor is unchanged (487.1 KiB). metalRendering, split since its budget was set, is at 10.8 KiB: 23 → 12.
 const budgets = [
-  ['main', 522],
+  ['main', 480],
   ['three', 600],
-  ['metalRendering', 23],
+  ['metalRendering', 12],
   ['vendor', 500],
   ['WorkshopBending', 70],
   ['Plate3D', 76],
@@ -177,7 +180,9 @@ const defaultBudget = 120;
 // left out of the bundle. Total 2 357.1 KiB; budget 2 357 → 2 358.
 // 25 December, source of each threshold: the list loads on demand (4.2 KiB). Its two operations and their contract take
 // main from 520 to 521.1 KiB, budget 520 → 522. Total 2 362.5 KiB; budget 2 358 → 2 363.
-const totalBudget = 2363;
+// 25 December, roadmap L3: two more chunks on demand cost 2.3 KiB of imports and exports, for 48 KiB less at startup.
+// Total 2 364.8 KiB; budget 2 363 → 2 366.
+const totalBudget = 2366;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

@@ -5,7 +5,7 @@ import type { Data, Setter, CorrectionPoints } from '../workbench/types';
 import type { ProportionNotice } from '../configurationForm';
 import type { CuttingReadiness } from '../cuttingReadiness';
 import { openReport } from '../services/desktopService';
-import RecipePanel from '../RecipePanel';
+import { onDemand } from '../onDemand';
 import { CONFIGURATION_GROUPS } from '../configurationForm';
 import { cuttingFindingTitle, cuttingEvidence } from '../cuttingFindings';
 import { findingMessage, findingSummary } from '../journeyMessages';
@@ -36,6 +36,8 @@ const REPAIRABLE_FINDINGS = new Set([
   'CANTILEVER',
 ]);
 
+// Behind « Corrections réversibles », closed when a project opens: fetched with the project, drawn when unfolded.
+const RecipePanel = onDemand(() => import('../RecipePanel'));
 const JunctionReinforcePanel = lazy(() => import('../JunctionReinforcePanel'));
 const LaserZones = lazy(() => import('../LaserZones'));
 const AiRetouchPanel = lazy(() => import('../AiRetouchPanel'));
@@ -738,20 +740,22 @@ export function GeometryParameters({
             correction !== 'reinforcement_search' &&
             correction !== 'composition_variants' &&
             correction !== 'retrace' && (
-              <RecipePanel
-                key={data.path}
-                usable={usable}
-                recipe={data.recipe ?? null}
-                path={data.path}
-                panel={panel}
-                correction={correction}
-                points={points}
-                protectedZones={protectedZones}
-                native={native}
-                busy={busy}
-                perform={perform}
-                onPreview={(svg) => setLivePreview(svg ? { preview_svg: svg } : null)}
-              />
+              <Suspense fallback={<p role="status">Chargement de la recette…</p>}>
+                <RecipePanel
+                  key={data.path}
+                  usable={usable}
+                  recipe={data.recipe ?? null}
+                  path={data.path}
+                  panel={panel}
+                  correction={correction}
+                  points={points}
+                  protectedZones={protectedZones}
+                  native={native}
+                  busy={busy}
+                  perform={perform}
+                  onPreview={(svg) => setLivePreview(svg ? { preview_svg: svg } : null)}
+                />
+              </Suspense>
             )}
         </details>
       </Activity>
