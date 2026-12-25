@@ -1,10 +1,10 @@
 # Registre des opérations du worker · 25 décembre 2026
 
-Huit premiers domaines de la ligne L1 de la [feuille de route](../../product/ROADMAP_CLAUSTRAS_2026-12-20.md#suite) : l’atelier, le dessin, les projets et l’import, les compositions et la comparaison de projets, les calculs et les études d’épaisseur, puis le dossier.
+Ligne L1 de la [feuille de route](../../product/ROADMAP_CLAUSTRAS_2026-12-20.md#suite), un domaine à la fois : l’atelier, le dessin, les projets et l’import, les compositions et la comparaison de projets, les calculs et les études d’épaisseur, le dossier, puis les revues et les reprises.
 
 ## Ce qui est fait
 
-Le worker connaît 132 opérations. 113 quittent les branches de [desktop_worker.py](../../../src/oxypanel/desktop_worker.py), il en reste 19 :
+Le worker connaît 132 opérations. Toutes ont quitté les branches de [desktop_worker.py](../../../src/oxypanel/desktop_worker.py) :
 
 - 29 pour l’atelier, dans [workshop_operations.py](../../../src/oxypanel/workshop_operations.py) : pièces gelées, exports, coupons, fournisseur, profil et seuils ;
 - 22 pour le dessin, dans [drawing_operations.py](../../../src/oxypanel/drawing_operations.py) : corrections, propositions, renforts, retouche IA et recette ;
@@ -13,27 +13,32 @@ Le worker connaît 132 opérations. 113 quittent les branches de [desktop_worker
 - 4 pour la comparaison de projets, dans [comparison_operations.py](../../../src/oxypanel/comparison_operations.py) ;
 - 6 pour les calculs, dans [calculation_operations.py](../../../src/oxypanel/calculation_operations.py) : vérifier la machine, calculer, voir en 3D, flambement, charge-décharge, comparer des solutions ;
 - 9 pour les études d’épaisseur, dans [thickness_operations.py](../../../src/oxypanel/thickness_operations.py) ;
-- 3 pour les entrées et les choix du dossier, dans [dossier_operations.py](../../../src/oxypanel/dossier_operations.py).
+- 3 pour les entrées et les choix du dossier, dans [dossier_operations.py](../../../src/oxypanel/dossier_operations.py) ;
+- 10 pour les revues, dans [review_operations.py](../../../src/oxypanel/review_operations.py) : découpe, dossier, seconde relecture, retrait et noms ;
+- 9 pour les reprises, dans [recovery_operations.py](../../../src/oxypanel/recovery_operations.py) : créations, journal et projets interrompus ou abîmés.
 
 Chaque opération déclarée dit ce qu’elle peut écrire :
 
-| Règle | Sens | Atelier | Dessin | Projets et import | Compositions et comparaison | Calculs et épaisseurs | Dossier |
-|---|---|---:|---:|---:|---:|---:|---:|
-| `READS` | n’écrit rien | 12 | 3 | 11 | 7 | 7 | 1 |
-| `DERIVES` | écrit des propositions, des aperçus ou des recherches dans leurs dossiers, sans changer l’état du projet | 0 | 8 | 1 | 0 | 0 | 0 |
-| `EXPORTS` | écrit à l’endroit demandé, sans toucher au projet | 2 | 0 | 5 | 1 | 1 | 0 |
-| `KEEPS` | ajoute une composition à la bibliothèque locale, sans toucher à un projet | 0 | 0 | 0 | 1 | 0 | 0 |
-| `CREATES` | crée un projet, avec un reçu qui permet de reprendre une création interrompue | 0 | 0 | 7 | 1 | 0 | 0 |
-| `COPIES` | de même, à partir d’un projet dont l’état vu par la personne est exigé | 0 | 0 | 1 | 0 | 0 | 0 |
-| `CHANGES` | change le projet : l’état vu par la personne est exigé et le journal est tenu | 15 | 11 | 7 | 2 | 7 | 2 |
+| Règle | Sens | Atelier | Dessin | Projets et import | Compositions et comparaison | Calculs et épaisseurs | Dossier | Revues et reprises |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `READS` | n’écrit rien | 12 | 3 | 11 | 7 | 7 | 1 | 6 |
+| `DERIVES` | écrit des propositions, des aperçus ou des recherches dans leurs dossiers, sans changer l’état du projet | 0 | 8 | 1 | 0 | 0 | 0 | 0 |
+| `EXPORTS` | écrit à l’endroit demandé, sans toucher au projet | 2 | 0 | 5 | 1 | 1 | 0 | 0 |
+| `KEEPS` | ajoute une composition à la bibliothèque locale, sans toucher à un projet | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| `CREATES` | crée un projet, avec un reçu qui permet de reprendre une création interrompue | 0 | 0 | 7 | 1 | 0 | 0 | 0 |
+| `COPIES` | de même, à partir d’un projet dont l’état vu par la personne est exigé | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| `CHANGES` | change le projet : l’état vu par la personne est exigé et le journal est tenu | 15 | 11 | 7 | 2 | 7 | 2 | 7 |
+| `RECOVERS` | remet en ordre un projet interrompu ou abîmé, selon ses propres conditions, sans toucher aux autres projets | 0 | 0 | 0 | 0 | 0 | 0 | 6 |
 
-La liste des opérations qui exigent un projet à jour est maintenant tirée de ces déclarations, pour ces huit domaines. La liste des créations de projet l’est entièrement. Avant, elles étaient tenues à part.
+La liste des opérations qui exigent un projet à jour et celle des créations de projet sont maintenant tirées de ces déclarations. Avant, elles étaient tenues à part. Les 52 opérations de la première sont les mêmes qu’avant.
+
+Sept opérations de reprise ne s’annoncent pas au journal de progression, comme avant : leur déclaration le dit (`announced=False`).
 
 ## Une opération oubliée fait échouer un test
 
 - Sans règle d’écriture, ou avec une règle inconnue, l’opération est refusée au chargement et par l’inventaire.
 - Sans contrat dans l’interface ou en Rust, les tests de contrat échouent, comme avant.
-- Ajoutée comme branche, elle dépasse le nombre de branches permis (19), qui ne peut que baisser.
+- Ajoutée comme branche, elle est refusée : il ne doit en rester aucune.
 - Le corpus appelle réellement chaque opération déclarée. Un test compare les fichiers avant et après : une opération qui écrit ailleurs que sa règle ne le permet le fait échouer. `CHANGES` n’est pas contrôlée ainsi : elle a le droit d’écrire dans le projet.
 
 ## Mêmes réponses, mêmes refus
@@ -74,6 +79,14 @@ Pour la vérification de la machine et le dossier :
 - **Réponses.** Les mêmes 196 appels. Six écarts : des dates et une durée.
 - **Application installée.** Sur un affichage caché, avec un projet **fictif** : vérification de la machine à l’ouverture, quantité et pli enregistrés, relus dans le projet. `load_dossier_inputs` n’est appelée par aucun écran : seulement par le corpus.
 
+Pour les revues et les reprises, domaines gelés dont seul l’aiguillage a changé (exception accordée le 25 décembre) :
+
+- **Réponses.** Les mêmes 196 appels. Sept écarts : des dates, des durées et la mémoire libre.
+- **Temps.** Une commande courte prend toujours 0,2 s (12 lancements de chaque).
+- **Revu dans l’application installée**, avec des projets et des noms fictifs. Revue de la découpe : nom, trois points examinés, validation, retrait, historique. Revue du dossier : cinq points examinés, validation, seconde relecture par une autre personne. Reprises : écriture en attente, action interrompue, historique abîmé, `project.json` tronqué, création à terminer, création au reçu abîmé. Ensuite, plus aucune alerte ; le fichier tronqué est redevenu lisible et les deux dossiers créés existent.
+- **Non essayé dans la fenêtre** : `recover_project`. Pour le fichier tronqué, l’écran a proposé `repair_journal`. `recover_project` est appelée pour de vrai par le corpus.
+- **Vu au passage, non corrigé** : dans « Mes projets », un projet au fichier abîmé a son bouton « Reprendre » grisé et un message technique qui cite `recover_project`. La reprise n’est proposée qu’en passant par « Ouvrir un projet ».
+
 ## Même aiguillage : une comparaison refaite
 
 Chaque demande doit atteindre la même fonction, avec les mêmes arguments, et subir les mêmes refus. Les fonctions sont remplacées par des témoins : aucun calcul n’est lancé.
@@ -90,6 +103,7 @@ Refaite le même jour contre le code qui précède chaque déplacement, sans acc
 | Compositions et comparaison | 12 | 26 100 | 0 |
 | Calculs, épaisseurs et machine | 15 | 19 605 | 0 |
 | Dossier | 3 | 1 968 | 0 |
+| Revues et reprises | 19 | 9 519 | 0 |
 
 Toutes les opérations sont atteintes. Un argument perdu volontairement en route est détecté pour chacune, sauf `motif_catalog` et `doctor`, qui n’en ont pas.
 
@@ -111,4 +125,4 @@ La fenêtre ne proposait pas cette création. La bibliothèque des compositions 
 
 ## Suite
 
-Restent les domaines gelés : relectures et revues (découpe, dossier, personnes), reprise du journal, des créations et des commandes. Seul leur aiguillage est concerné.
+Le registre est complet. Une nouvelle opération se déclare dans le module de son domaine, avec sa règle d’écriture, un contrat et un appel réel dans le corpus.

@@ -1,7 +1,7 @@
 """Read the operations of the worker without importing or executing it.
 
-Two sources: the literals of desktop_worker.dispatch, and the functions declared with
-`@operation(writes=...)` in the domain modules that operation_registry.py names beside it.
+Two sources: the functions declared with `@operation(writes=...)` in the domain modules that
+operation_registry.py names, and any branch written by hand in desktop_worker.dispatch.
 """
 import ast
 import json
@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 
 
-POLICIES = ("READS", "DERIVES", "EXPORTS", "KEEPS", "CREATES", "COPIES", "CHANGES")
+POLICIES = ("READS", "DERIVES", "EXPORTS", "KEEPS", "CREATES", "COPIES", "CHANGES", "RECOVERS")
 
 
 def domains(source):
@@ -37,6 +37,9 @@ def declared(source):
             marks.remove(mark.func)
             given = {keyword.arg: keyword.value for keyword in mark.keywords}
             policy = given.get("writes")
+            silent = given.pop("announced", None)
+            if silent is not None and not (isinstance(silent, ast.Constant) and silent.value is False):
+                raise ValueError(f"{node.name}: announced can only be the literal False")
             if mark.args or set(given) != {"writes"} or not isinstance(policy, ast.Name) or policy.id not in POLICIES:
                 raise ValueError(f"{node.name}: declare a literal write policy")
             if node.name in result:
@@ -75,7 +78,7 @@ def operations(source):
     for node in ast.walk(dispatch):
         if isinstance(node, ast.Call):
             direct_argument = any(isinstance(arg, ast.Name) and arg.id == "operation" for arg in node.args)
-            safe = isinstance(node.func, ast.Name) and node.func.id in ("str", "isinstance", "registered_handler")
+            safe = isinstance(node.func, ast.Name) and node.func.id in ("str", "isinstance", "is_announced", "registered_handler")
             member = isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) and node.func.value.id == "operation"
             if member or (direct_argument and not safe):
                 raise ValueError("Dynamic operation routing must extend the inventory reader explicitly")
@@ -97,7 +100,7 @@ def operations(source):
                 result.add(item.value)
         else:
             raise ValueError("Unrecognized operation dispatch: extend the inventory reader explicitly")
-    if not result:
+    if not result and not routes_to_registry(source):
         raise ValueError("No worker operations found")
     return sorted(result)
 

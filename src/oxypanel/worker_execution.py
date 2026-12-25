@@ -15,14 +15,9 @@ from .mechanical_case import digest
 from .model import InputError
 from .operation_registry import state_operations
 
-# Existing-project commands that can change persistent state: the declared ones, then the branches of
-# desktop_worker.dispatch not declared yet. Explicit recovery uses its own validated-copy/pending-manifest
-# preconditions rather than old UI data.
-MUTATIONS = state_operations() | frozenset((
-    'examine_cutting_item', 'accept_cutting_review',
-    'examine_dossier_item','accept_dossier_review',
-    'update_review_people', 'second_review', 'revoke_review',
-))
+# Existing-project commands that can change persistent state. Explicit recovery uses its own
+# validated-copy/pending-manifest preconditions rather than old UI data.
+MUTATIONS = state_operations()
 
 _operation_name = re.compile(r'[a-z][a-z0-9_]*')
 _current = ContextVar('native_worker_execution', default=None)

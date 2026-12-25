@@ -11,9 +11,6 @@ from oxypanel import composition_library, operation_registry as registry
 from oxypanel.worker_execution import MUTATIONS
 
 ROOT = Path(__file__).resolve().parents[1]
-# Operations still routed by a branch of desktop_worker.dispatch. This number may only go down:
-# a new operation is declared in a domain module, with its write policy.
-BRANCHES = 19
 
 
 def script(name):
@@ -27,19 +24,14 @@ inventory = script("worker-operation-inventory")
 
 
 def test_the_inventory_read_without_running_is_the_one_that_runs():
-    branches, declared = inventory.inventory(ROOT / "src/oxypanel/desktop_worker.py")
+    _, declared = inventory.inventory(ROOT / "src/oxypanel/desktop_worker.py")
     assert declared == registry.policies()
-    assert set(MUTATIONS) >= registry.state_operations()
-    assert not set(MUTATIONS) & {
-        name for name, writes in declared.items() if writes not in (registry.CHANGES, registry.COPIES)
-    }
-    assert set(MUTATIONS) <= {*branches, *declared}
+    assert MUTATIONS == {name for name, writes in declared.items() if writes in (registry.CHANGES, registry.COPIES)}
 
 
 def test_a_new_operation_is_declared_not_branched():
     branches, _ = inventory.inventory(ROOT / "src/oxypanel/desktop_worker.py")
-    assert len(branches) <= BRANCHES, "declare the new operation in a domain module instead"
-    assert len(branches) == BRANCHES, f"{len(branches)} branches are left: lower BRANCHES"
+    assert branches == [], "declare the new operation in a domain module instead"
 
 
 def files(folder):
@@ -91,6 +83,11 @@ def test_real_calls_write_no_more_than_their_policy(tmp_path, monkeypatch):
             # The projects already there, and the files beside them, stay as they were.
             projects = [path.removesuffix("project.json") for path in before if path.endswith("/project.json")]
             changed = {path for path in changed if path in before or path.startswith(tuple(projects))}
+        elif writes == registry.RECOVERS:
+            # Only the project to put back in order, or the preparation of the one being created.
+            projects = {path.removesuffix("/project.json") for path in before if path.endswith("/project.json")}
+            others = {path for path in projects if path != request["path"] and "/.project-creations/" not in path}
+            changed = {path for path in changed if any(at(project, path) for project in others)}
         excess.extend((request["operation"], path) for path in changed)
         return response
 
@@ -120,6 +117,7 @@ def test_an_operation_without_a_known_policy_or_declared_twice_is_refused():
         "@operation(writes='reads')\ndef a(request): ...",
         "@operation(writes=SOMETIMES)\ndef a(request): ...",
         "@operation(READS)\ndef a(request): ...",
+        "@operation(writes=READS, announced=QUIET)\ndef a(request): ...",
         "@operation(writes=READS)\ndef a(request): ...\noperation(writes=READS)(print)",
         "def a(request): ...",
     ],

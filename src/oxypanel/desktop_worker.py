@@ -5,10 +5,9 @@ import os
 import sys
 import time
 import traceback
-from . import projects
 from .model import InputError
 from .worker_events import emit
-from .operation_registry import registered_handler, required_text as _required_text, required_value as _required_value
+from .operation_registry import is_announced, registered_handler
 
 
 def _guard_mutation(request):
@@ -29,135 +28,11 @@ def dispatch(request):
     if not isinstance(operation, str) or not operation:
         raise InputError("Opération texte requise", code="schema")
     _guard_mutation(request)
-    if operation == "inspect_project_creation_repair":
-        from .creation_receipt_recovery import describe
-
-        path = _required_text(request, "path")
-        return {"path": path, "repair": describe(path)}
-    if operation == "resolve_project_creation_repair":
-        from .creation_receipt_recovery import resolve
-
-        return resolve(
-            _required_text(request, "path"),
-            _required_text(request, "expected_repair_context"),
-            _required_text(request, "mode"),
-            request.get("project_copy"),
-        )
-    if operation == "inspect_project_creation":
-        from .project_creation import inspect
-
-        return inspect(_required_text(request, "path"))
-    if operation == "resolve_project_creation":
-        from .project_creation import resolve
-
-        return resolve(
-            _required_text(request, "path"),
-            _required_text(request, "expected_creation_context"),
-            _required_text(request, "mode"),
-        )
-    if operation == "inspect_journal_recovery":
-        from .journal_recovery import describe
-        from pathlib import Path
-
-        path = Path(_required_text(request, "path")).resolve()
-        return {"path": str(path), "recovery": describe(path)}
-    if operation == "repair_journal":
-        from .journal_recovery import repair
-
-        return repair(
-            _required_text(request, "path"),
-            _required_text(request, "expected_repair_context"),
-            request.get("project_copy", "current"),
-        )
-    if operation == "resolve_command":
-        from .worker_commands import resolve
-
-        return resolve(
-            _required_text(request, "path"), _required_text(request, "command_id"), _required_text(request, "mode")
-        )
-    emit("progress", {"stage": operation, "message": "Traitement : " + str(operation)})
+    if is_announced(operation):
+        emit("progress", {"stage": operation, "message": "Traitement : " + str(operation)})
     declared = registered_handler(operation)
     if declared:
         return declared(request)
-    if operation == "inspect_cutting_review":
-        from .cutting_review import describe
-
-        return {"review": describe(_required_text(request, "path"))}
-    if operation == "inspect_dossier_review":
-        from .dossier_review import describe
-
-        return {"review": describe(_required_text(request, "path"))}
-    if operation == "update_review_people":
-        from .review_people import update
-
-        return update(
-            _required_text(request, "path"),
-            _required_text(request, "expected_identity_sha256"),
-            _required_value(request, "change"),
-        )
-    if operation == "inspect_review_history":
-        from .review_actions import inspect_history
-
-        return inspect_history(_required_text(request, "path"), _required_text(request, "scope"))
-    if operation in ("second_review", "revoke_review"):
-        from .review_actions import act
-
-        return act(
-            _required_text(request, "path"),
-            _required_text(request, "scope"),
-            "second_review" if operation == "second_review" else "revoke",
-            _required_text(request, "review_context_sha256"),
-            _required_value(request, "review_epoch"),
-            _required_text(request, "journal_id"),
-            _required_text(request, "record_sha256"),
-            _required_text(request, "expected_identity_sha256"),
-        )
-    if operation == "examine_dossier_item":
-        from .dossier_review import examine
-
-        return examine(
-            _required_text(request, "path"),
-            _required_text(request, "review_context_sha256"),
-            _required_value(request, "review_epoch"),
-            _required_text(request, "journal_id"),
-            _required_text(request, "item_id"),
-            _required_value(request, "examined"),
-        )
-    if operation == "accept_dossier_review":
-        from .dossier_review import accept
-
-        return accept(
-            _required_text(request, "path"),
-            _required_text(request, "review_context_sha256"),
-            _required_value(request, "review_epoch"),
-            _required_text(request, "journal_id"),
-            request.get("expected_identity_sha256"),
-        )
-    if operation == "examine_cutting_item":
-        from .cutting_review import examine
-
-        return examine(
-            _required_text(request, "path"),
-            _required_text(request, "review_context_sha256"),
-            _required_value(request, "review_epoch"),
-            _required_text(request, "journal_id"),
-            _required_value(request, "item_ids") if "item_ids" in request else _required_text(request, "item_id"),
-            _required_value(request, "examined"),
-        )
-    if operation == "accept_cutting_review":
-        from .cutting_review import accept
-
-        return accept(
-            _required_text(request, "path"),
-            _required_text(request, "review_context_sha256"),
-            _required_value(request, "review_epoch"),
-            _required_text(request, "journal_id"),
-            request.get("expected_identity_sha256"),
-        )
-    if operation == "recover_project":
-        return projects.recover_project(_required_text(request, "path"))
-    if operation == "resume_pending_project":
-        return projects.resume_pending(_required_text(request, "path"))
     raise InputError("Commande worker inconnue", code="schema")
 
 

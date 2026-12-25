@@ -40,6 +40,8 @@ Depuis le 18 octobre 2026 ([bilan du 17 octobre](product/BILAN_APP_2026-10-17.md
 
 Toute modification de ces périmètres répond à un **incident observé** ou à une **demande d’Oxymax**, citée dans le message de commit. Le reste de l’effort va au cœur métier : import, géométrie, verdict et export.
 
+Exception accordée le 25 décembre 2026, pour la ligne L1 de la feuille de route : l’aiguillage de leurs opérations est passé dans `calculation_operations`, `review_operations` et `recovery_operations`. Le code gelé lui-même n’a pas changé.
+
 Les protocoles et rapports anciens restent datés. Un succès numérique, une relecture DXF ou une empreinte de paquet ne prouvent pas une qualification mécanique ou l’acceptation d’Oxymax.
 
 - [GPT Site : catalogue 3D et poids propre, 16 novembre 2026](verification/gpt-site-poids-propre-2026-11-16/README.md)

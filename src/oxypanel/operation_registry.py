@@ -2,7 +2,7 @@
 
 A domain module declares its operations with `@operation(...)`: the function name is the operation name.
 desktop/scripts/worker-operation-inventory.py reads these declarations without running them, so DOMAINS
-and the policies stay literal. Operations not moved here yet are branches of desktop_worker.dispatch.
+and the policies stay literal. desktop_worker.dispatch has no branch of its own.
 """
 
 from importlib import import_module
@@ -17,7 +17,8 @@ KEEPS = "keeps"  # an entry of the composition library; no project changes
 CREATES = "creates"  # a new project, whose creation can be resumed; no other project changes
 COPIES = "copies"  # the same, from a project that must be in the state the person saw
 CHANGES = "changes"  # the project: it needs the state the person saw, and is written to the journal
-POLICIES = (READS, DERIVES, EXPORTS, KEEPS, CREATES, COPIES, CHANGES)
+RECOVERS = "recovers"  # an interrupted or damaged project, under conditions of its own: its state cannot be trusted
+POLICIES = (READS, DERIVES, EXPORTS, KEEPS, CREATES, COPIES, CHANGES, RECOVERS)
 # Folders of a project that hold only derived files.
 DERIVED = ("proposals/*", "import-candidates/*", "calculations/*", "recipes/*/evaluations/*")
 
@@ -31,13 +32,16 @@ DOMAINS = (
     "calculation_operations",
     "thickness_operations",
     "dossier_operations",
+    "review_operations",
+    "recovery_operations",
 )
 
 _handlers = {}
 _policies = {}
+_silent = set()
 
 
-def operation(*, writes):
+def operation(*, writes, announced=True):
     if writes not in POLICIES:
         raise ValueError(f"Unknown write policy: {writes!r}")
 
@@ -46,6 +50,8 @@ def operation(*, writes):
         if name in _handlers:
             raise ValueError(f"Operation declared twice: {name}")
         _handlers[name], _policies[name] = handler, writes
+        if not announced:
+            _silent.add(name)
         return handler
 
     return declare
@@ -60,6 +66,12 @@ def registered_handler(name):
     """The function of a declared operation, or None."""
     _load()
     return _handlers.get(name)
+
+
+def is_announced(name):
+    """Whether the worker says it starts the operation. An unknown one is announced, then refused."""
+    _load()
+    return name not in _silent
 
 
 def policies():
