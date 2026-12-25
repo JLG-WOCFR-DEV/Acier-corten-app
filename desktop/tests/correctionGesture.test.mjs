@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bridgeContours, snapBridgePoint } from '../src/bridgeSnap.ts';
 import { panelRectangle } from '../src/panelCoordinates.ts';
-import { finishDrag, nudge, proposalMatches } from '../src/correctionGesture.ts';
+import { finishDrag, nudge, proposalMatches, retraceLoss } from '../src/correctionGesture.ts';
 
 test('one drag commits once, and a cancelled or outside gesture does not', () => {
   assert.equal(finishDrag(false, true), 'commit');
@@ -136,4 +136,15 @@ test('a proposal computed with other protected zones is no longer current', () =
   const protectedBridge = { ...bridge, preserved_zones: [leaf] };
   assert.equal(proposalMatches(protectedBridge, 1, 'bridge', points, 0.1, [leaf]), true);
   assert.equal(proposalMatches(protectedBridge, 1, 'bridge', points, 0.1, []), false);
+});
+
+test('a drawing traced again applies as it was prepared, and says what leaves with it', () => {
+  const points = { x: 0, y: 0, x2: 0, y2: 0, width: 8, radius: 30, amount: 3 };
+  const proposal = { panel: 1, operation: 'retrace', parameters: { corrections: 2 }, preserved_zones: undefined };
+  assert.equal(proposalMatches(proposal, 1, 'retrace', points, 0.1), true);
+  assert.equal(proposalMatches(proposal, 1, 'bridge', points, 0.1), false);
+  assert.equal(proposalMatches(proposal, 1, 'retrace', points, 0.1, [[0, 0, 10, 10]]), false);
+  assert.equal(retraceLoss(0), '');
+  assert.match(retraceLoss(1), /^Une correction .* quittera /);
+  assert.match(retraceLoss(2), /^2 corrections .* quitteront /);
 });

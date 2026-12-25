@@ -284,12 +284,14 @@ def prepare_project_analysis(root, settings=None, *, project=None, brief=None):
         material=material,
         site=site,
     )
-    source_sha = (project.get("source") or {}).get("sha256") if project is not None else None
+    from .mask_trace import is_image_trace
+    source = (project.get("source") or {}) if project is not None else {}
+    source_sha = source.get("sha256")
     if brief and "image_mask" in brief and project is not None:
         placement = brief["image_mask"].get("placement")
         scale = placement.get("scale_mm_per_px") if isinstance(placement, dict) else None
         if (
-            source_sha == brief.get("source_sha256")
+            is_image_trace(source, brief)
             and isinstance(scale, list)
             and len(scale) == 2
             and all(type(v) in (int, float) and math.isfinite(v) and v > 0 for v in scale)
@@ -503,11 +505,10 @@ def create_mask_project(folder, source, mask):
     arbitration = mask.get("arbitration")
     if arbitration is not None:
         arbitration = validate_arbitration(arbitration)
-    from .conformance import binarize, conform_trace, fit, repair_summary, vectorize_mask, without_specks
     repair = mask.get("local_attachments", False)
     if type(repair) is not bool:
         raise InputError("Option de raccords locaux invalide.")
-    from .raster import normalized_image
+    from .mask_trace import trace
     with TemporaryDirectory(prefix="acier-masque-") as scratch:
         work = Path(scratch)
         # Pin the same bytes for tracing, the archived original and the creation receipt.
@@ -517,47 +518,14 @@ def create_mask_project(folder, source, mask):
         shutil.copyfile(source, archive)
         if image_metadata(archive) != pixels:
             raise InputError("Le PNG a changé pendant la lecture. Rouvrez le fichier.")
-        raster = archive
-        if pixels["orientation"] != 1:
-            raster = work / "oriented.png"
-            with normalized_image(archive) as picture:
-                picture.save(raster)
-        mw, mh, threshold, _ = binarize(raster, work / "mask.png")
-        geometry, _, _, tracing = vectorize_mask(work / "mask.png", work)
-        placed, placement = fit(geometry, mw, mh, spec)
-        vector = work / "masque.svg"
-        write_svg(vector, placed, settings.panel_width_mm, settings.panel_height_mm)
-        vector_versions = [vector]
-        nominal = required_metal(spec)
-        added_area = nominal.difference(placed).area
-        if added_area > 1e-6:
-            placed = placed.union(nominal)
-            framed = work / "masque-gabarit.svg"
-            write_svg(framed, placed, settings.panel_width_mm, settings.panel_height_mm)
-            read_svg(framed, settings.panel_width_mm, settings.panel_height_mm, settings.tolerance_mm)
-            vector_versions.append(framed)
-        else:
-            added_area = 0.0
-        placed, specks = without_specks(placed, max(placement["scale_mm_per_px"]), nominal)
-        if specks:
-            cleaned = work / "masque-sans-poussieres.svg"
-            write_svg(cleaned, placed, settings.panel_width_mm, settings.panel_height_mm)
-            vector_versions.append(cleaned)
-        if repair:
-            _, repair_svg, _, repair_report = conform_trace(
-                placed, spec, max(placement["scale_mm_per_px"]), workshop, preserve_details=True)
-            repair = not repair_report.get("photo_review_required", False)
-            repaired_summary = repair_summary(repair_report)
-            if repair:
-                repaired = work / "masque-raccorde.svg"
-                repaired.write_text(repair_svg, encoding="utf8")
-                vector_versions.append(repaired)
+        traced = trace(archive, pixels, spec, settings, work, repair=repair, workshop=workshop)
+        added_area, specks, placement = traced["added_area_mm2"], traced["specks"], traced["placement"]
         projects.new_project(folder, archive, asdict(settings), source_provenance={
             "kind": "generated_manual", "reference": "Masque PNG importé avec le brief image", "provider_connected": False})
         root, project = projects.load(folder)
         original = project["source"]
         versions = [original]
-        for item in vector_versions:
+        for item in traced["versions"]:
             relative = "sources/" + item.name
             destination = root / relative
             shutil.copyfile(item, destination)
@@ -570,15 +538,15 @@ def create_mask_project(folder, source, mask):
              **({"arbitration": arbitration} if arbitration is not None else {}),
              "image_mask": {
                  "target_percent": target, "tolerance_points": tolerance, "black_is_metal": True,
-                 "original_sha256": original["sha256"], "pixels": [w, h], "traced_pixels": [mw, mh],
+                 "original_sha256": original["sha256"], "pixels": [w, h], "traced_pixels": traced["traced_pixels"],
                  "required_metal": {"border_mm": spec["border_mm"], "added_area_mm2": added_area,
                                     "protected_zone_count": len(spec.get("protected_zones", []))},
-                 "local_attachments": repair, "local_attachments_requested": mask.get("local_attachments", False),
+                 "local_attachments": traced["repaired"], "local_attachments_requested": mask.get("local_attachments", False),
                  # Floating trace debris taken out at import, one undo step of its own.
                  **({"specks_removed": specks} if specks else {}),
                  # What the requested repair changed, kept with the brief so the drift stays auditable.
-                 **({"repair": repaired_summary} if mask.get("local_attachments", False) else {}),
-                 "threshold": threshold, "vectorization": tracing, "placement": placement}}
+                 **({"repair": traced["repair_summary"]} if repair else {}),
+                 "threshold": traced["threshold"], "vectorization": traced["vectorization"], "placement": placement}}
     sidecars = {"cutting-brief.json": brief}
     _attach_workshop(sidecars, project, brief, spec, workshop)
     projects.save(root, project, sidecars=sidecars)

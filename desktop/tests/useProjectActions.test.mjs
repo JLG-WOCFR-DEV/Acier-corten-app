@@ -241,6 +241,19 @@ test('correction previews preserve the old proposal on failure and send the righ
   assert.equal(failed.state.proposal, undefined);
   assert.equal(failed.deps.proposal, response);
 });
+test('tracing the image again selects its tool and sends no parameter of another one', async () => {
+  const response = { operation: 'retrace', preview_svg: '<svg/>' };
+  const f = fixture({ correction: 'bridge', protectedZones: [[1, 2, 3, 4]] }, [response]);
+  await f.make().prepareRetrace();
+  assert.equal(f.calls[0].correction, 'retrace');
+  assert.deepEqual(f.calls[0].parameters, {});
+  assert.deepEqual(f.calls[0].preserved_zones, [[1, 2, 3, 4]]);
+  assert.equal(f.state.correction, 'retrace');
+  assert.equal(f.state.proposal, response);
+  const unsaved = fixture({ unsaved: true });
+  await unsaved.make().prepareRetrace();
+  assert.equal(unsaved.calls.length, 0);
+});
 test('correction previews honor the unsaved guard, bridge groups included', async () => {
   for (const correction of ['bridge', 'simplify_contours', 'bridge_group']) {
     const f = fixture({ unsaved: true, correction });

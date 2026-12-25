@@ -232,7 +232,7 @@ export function WorkbenchPreview({
       plan={plan}
       drawings={memory?.drawings}
       place={JSON.stringify([data.path, panel, drawn.panel_width_mm, drawn.panel_height_mm])}
-      correctionsActive={correctionsOpen}
+      correctionsActive={correctionsOpen && correction !== 'retrace'}
       onLeaveCorrection={onLeaveCorrection}
       correctionOverlay={(viewport) =>
         mode === 'geometry' &&
@@ -244,6 +244,7 @@ export function WorkbenchPreview({
           'ai_retouch',
           'reinforcement_search',
           'composition_variants',
+          'retrace',
         ].includes(correction) &&
         selected ? (
           <CorrectionOverlay

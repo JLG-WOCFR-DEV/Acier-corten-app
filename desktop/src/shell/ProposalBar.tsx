@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { cuttingFindingTitle } from '../cuttingFindings';
+import { retraceLoss } from '../correctionGesture';
 import type { Workbench } from './workbench';
 
 const ProposalComparison = lazy(() => import('../ProposalComparison'));
@@ -42,9 +43,8 @@ export function ProposalBar({ workbench }: { workbench: Workbench }) {
             ? `${cuttingFindingTitle(repair.code)} · ${repair.lifted ? 'constat levé' : 'constat réduit, pas encore levé'}`
             : !model.proposalCurrent
               ? 'Les réglages ont changé : préparez-la de nouveau.'
-              : showProposal
-                ? 'Le dessin la montre.'
-                : 'Le dessin montre le motif actuel.'}
+              : (proposal.operation === 'retrace' && retraceLoss(proposal.parameters.corrections)) ||
+                (showProposal ? 'Le dessin la montre.' : 'Le dessin montre le motif actuel.')}
         </span>
       </p>
       {model.proposalCurrent && model.original && (

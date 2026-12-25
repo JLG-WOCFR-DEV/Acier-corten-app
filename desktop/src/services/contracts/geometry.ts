@@ -183,6 +183,13 @@ export const AiRetouch = Schema.Struct({
   enforce_nominal_metal: Schema.Boolean,
   reject_if_aggravated: Schema.Boolean,
 });
+/** The drawing traced again from the image a mask project keeps (`mask_trace.py`). */
+const Retrace = Schema.Struct({
+  image_sha256: sha256,
+  /** Corrections made since the image was traced: they leave the drawing. */
+  corrections: natural,
+  cleaned_detail_mm: nullable(positive),
+});
 export const AiRetouchScale = record({
   width_mm: positive,
   height_mm: positive,
@@ -483,6 +490,7 @@ const variants = <F extends Schema.Struct.Fields>(fields: F) =>
     record({ ...fields, operation: Schema.Literal('remove_hole'), parameters: RemoveHole }),
     record({ ...fields, operation: Schema.Literal('simplify_contours'), parameters: Simplify }),
     record({ ...fields, operation: Schema.Literal('bridge_group'), parameters: BridgeGroup }),
+    record({ ...fields, operation: Schema.Literal('retrace'), parameters: Retrace }),
     record({
       ...fields,
       operation: Schema.Literal('reinforce_junction'),

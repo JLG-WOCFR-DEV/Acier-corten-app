@@ -406,6 +406,7 @@ export const ProjectSnapshot = record({
   solid_reserves: optional(
     record({ border_mm: finite, zones: Schema.Array(Schema.Tuple([finite, finite, finite, finite])) }),
   ),
+  image_retrace: optional(record({ image_sha256: sha256, corrections: natural })),
   settings_drafts: optional(Schema.Array(SettingsDraft)),
   original_image: optional(text),
   source_image: optional(text),

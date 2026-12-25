@@ -72,7 +72,7 @@ Dans **Résultats & historique**, choisir **3D · masse & contraintes**, puis un
 
 Le panneau **Matériau et limite élastique** accepte une limite en MPa, sa source et sa plage d’épaisseurs. Les contrôles distinguent dépassement de cette limite, flèche élevée et répétitions nécessitant une étude de fatigue. La carte 3D peut afficher le rapport contrainte/limite. **Un pli permanent et une durée de vie en fatigue ne sont pas calculés.** [Conventions, essai 3 mm / 1 mm et limites](../mechanics/LIMITES_ELASTIQUES.md).
 
-Les corrections se trouvent dans **Corrections locales réversibles** : saisir les positions et dimensions, prévisualiser, examiner la différence, puis appliquer. Annuler/rétablir conserve les sources. Une correction ou une modification de paramètres signale les résultats antérieurs comme obsolètes pour la configuration courante.
+Les corrections se trouvent dans **Corrections locales réversibles** : saisir les positions et dimensions, prévisualiser, examiner la différence, puis appliquer. Annuler/rétablir conserve les sources. Une correction ou une modification de paramètres signale les résultats antérieurs comme obsolètes pour la configuration courante. Un projet créé avec un brief et un masque PNG propose aussi « Retracer depuis l’image d’origine » : le contour est refait avec le tracé actuel, et les corrections faites depuis l’import quittent le dessin. « Annuler » les rend.
 
 Les projets conservent source copiée, réglages, révisions, calculs et empreintes dans leur propre dossier. Les exports sont des dossiers de revue avec DXF séparés, aperçu d'ensemble, matière expérimentale, épaisseur, quantités, rapports et manifeste. Les règles atelier restent à renseigner et confirmer.
 

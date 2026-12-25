@@ -20,7 +20,7 @@ const findingMessages: Record<string, FindingMessage> = {
   STEPPED_CONTOUR: {
     title: 'Contour en marches d’escalier',
     explanation: 'Le tracé suit les pixels d’une image : la découpe suivrait chaque petite marche.',
-    next: 'Réimportez l’image d’origine, ou lissez le contour dans votre logiciel de dessin.',
+    next: 'Retracez ou réimportez l’image d’origine, ou lissez le contour dans votre logiciel de dessin.',
   },
   EMPTY: {
     title: 'Aucun métal',

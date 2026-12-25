@@ -79,6 +79,7 @@ export function InspectionPanel({ workbench, onLocated }: { workbench: Workbench
           prepareBridge={actions.prepareBridge}
           prepareThicken={actions.prepareThicken}
           prepareRepair={actions.prepareRepair}
+          prepareRetrace={data?.image_retrace && actions.prepareRetrace}
           setError={setError}
         />
       )}

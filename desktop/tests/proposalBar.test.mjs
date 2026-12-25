@@ -53,6 +53,9 @@ test('a proposal keeps Appliquer and Abandonner above the panes, an unverified s
     const stale = render({ model: { usable: true, proposalCurrent: false, differences: null } });
     assert.ok(!enabled(stale, 'Appliquer et réanalyser') && enabled(stale, 'Abandonner la proposition'));
     assert.match(render({ showProposal: false }), /Le dessin montre le motif actuel/);
+    const traced = { id: 'p', operation: 'retrace', parameters: { corrections: 2 } };
+    assert.match(render({ proposal: traced }), /2 corrections faites depuis l’import quitteront le dessin/);
+    assert.match(render({ proposal: { ...traced, parameters: { corrections: 0 } } }), /Le dessin la montre/);
     assert.equal(render({ proposal: null }), '');
     assert.equal(render({ mode: 'mechanics' }), '');
     const search = render({ model: { differences: { purpose: 'screening_not_verified' } } });

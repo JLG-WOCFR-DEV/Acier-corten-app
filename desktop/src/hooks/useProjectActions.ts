@@ -624,9 +624,17 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       `${report.chosen} préparé : ${report.lifted ? 'le constat est levé' : 'le constat est réduit sans être levé'}, sans nouveau constat de découpe. Flèche non recalculée ; examinez le métal ajouté avant d’appliquer.`,
     ]);
   }
-  async function previewCorrection() {
+  /** Trace the kept image again; the corrections made since then leave the drawing, which the bar says. */
+  async function prepareRetrace() {
+    if (!requireSaved()) return;
+    setCorrection('retrace');
+    setCorrectionsOpen(true);
+    goStep('cutting');
+    await previewCorrection('retrace');
+  }
+  async function previewCorrection(tool = correction) {
     if (!data || !requireSaved()) return;
-    if (correction === 'bridge_group') {
+    if (tool === 'bridge_group') {
       await prepareBridges(points.width);
       return;
     }
@@ -634,18 +642,20 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       operation: 'propose_correction',
       path: data.path,
       panel,
-      correction,
+      correction: tool,
       parameters:
-        correction === 'simplify_contours'
-          ? { tolerance_mm: contourTolerance }
-          : {
-              start: [points.x, points.y],
-              end: [points.x2, points.y2],
-              center: [points.x, points.y],
-              width_mm: points.width,
-              radius_mm: points.radius,
-              amount_mm: points.amount,
-            },
+        tool === 'retrace'
+          ? {}
+          : tool === 'simplify_contours'
+            ? { tolerance_mm: contourTolerance }
+            : {
+                start: [points.x, points.y],
+                end: [points.x2, points.y2],
+                center: [points.x, points.y],
+                width_mm: points.width,
+                radius_mm: points.radius,
+                amount_mm: points.amount,
+              },
       ...(protectedZones.length ? { preserved_zones: protectedZones } : {}),
     });
     if (value) {
@@ -758,6 +768,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     prepareBridges,
     prepareThicken,
     prepareRepair,
+    prepareRetrace,
     previewCorrection,
     backupProject,
     duplicateProject,

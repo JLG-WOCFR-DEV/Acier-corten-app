@@ -66,6 +66,7 @@ _ZONE_REFUSALS = {
     'thicken': 'L’épaississement modifierait un contour dans une zone de dessin protégée : déplacez-le, réduisez son rayon ou modifiez la zone.',
     'remove_hole': 'L’évidement à supprimer touche une zone de dessin protégée : modifiez la zone pour le supprimer.',
     'simplify_contours': 'La simplification retoucherait un contour dans une zone de dessin protégée : retirez la zone pour simplifier.',
+    'retrace': 'Retracer l’image changerait le dessin dans une zone protégée : retirez la zone pour retracer.',
     'apply': 'Cette proposition modifie une zone de dessin protégée : préparez-la de nouveau avec les zones actuelles.',
     'history': 'Cette version du dessin diffère dans une zone protégée : retirez la zone pour y revenir.',
     'recipe': 'La sortie de la recette modifie une zone de dessin protégée : corrigez la recette ou retirez la zone.',
@@ -260,7 +261,7 @@ def change_metrics(before, after):
             'difference_fraction_of_metal':before.symmetric_difference(after).area/before.area}
 
 
-def _geometry_change(root, panel, operation, parameters, preserved_zones=None):
+def _geometry_change(root, panel, operation, parameters, preserved_zones=None, changed=None):
     root,project=projects.load(root)
     revision,folder,report=projects.active(root,project)
     if type(panel) is not int or not 1<=panel<=len(report['panels']):
@@ -272,7 +273,8 @@ def _geometry_change(root, panel, operation, parameters, preserved_zones=None):
     # Zones sent beside the parameters bind every tool, including those whose parameters know nothing of them.
     zones, preserved = _preserved_rects(preserved_zones, settings)
     check_zone_conflicts(geometry, preserved, reserved)
-    changed=transform_panel(geometry, settings, operation, parameters, reserved_zones=reserved)
+    if changed is None:
+        changed=transform_panel(geometry, settings, operation, parameters, reserved_zones=reserved)
     check_preserved(geometry, changed, preserved, operation)
     difference=changed.symmetric_difference(geometry).area
     return root, settings, revision, project, changed, difference, geometry, zones
@@ -329,7 +331,24 @@ def difference_layers(before,after,settings):
 
 def propose(root,panel,operation,parameters,preserved_zones=None):
     with projects.project_writer(root):
+        if operation == 'retrace':
+            return _propose_retrace(root, panel, preserved_zones)
         return _propose(root, panel, operation, parameters, preserved_zones=preserved_zones)
+
+
+def _propose_retrace(root, panel, preserved_zones):
+    # The drawing comes from the kept image, not from the present geometry: it takes no parameter.
+    from . import mask_trace
+    root, project = projects.load(root)
+    _, folder, _ = projects.active(root, project)
+    if panel != 1:
+        raise InputError('Panneau inconnu')
+    changed, parameters = mask_trace.drawing(root, project, strict(Settings, project['settings']))
+    added, removed = metal_change(wkt.loads((folder/'panel-01.wkt').read_text()), changed)
+    if added.is_empty and removed.is_empty:
+        raise InputError('Le dessin est déjà celui que cette version trace à partir de l’image.')
+    return _propose(root, panel, 'retrace', parameters, preserved_zones=preserved_zones, changed=changed,
+                    source_after={**project['source'], 'retraced_from': parameters['image_sha256']})
 
 
 # Un métal détaché plus petit ne reçoit aucun pont et tomberait à la découpe : reste de tracé ou d'arrondi.
@@ -413,11 +432,14 @@ def suggest_bridge(root, panel, *, center=None, width_mm=None, expected_revision
         }, preserved_zones=preserved_zones)
 
 
-def _propose(root,panel,operation,parameters,*,extra=None,preserved_zones=None):
+def _propose(root,panel,operation,parameters,*,extra=None,preserved_zones=None,changed=None,source_after=None):
     root, settings, revision, project, changed, difference, geometry, zones = _geometry_change(
-        root, panel, operation, parameters, preserved_zones)
+        root, panel, operation, parameters, preserved_zones, changed)
     prepared = prepare_project_analysis(root, settings, project=project)
-    before, after = prepared.analyze(geometry), prepared.analyze(changed)
+    # Judged as it will be once applied: a contour read from an image is only as fine as its pixels.
+    judged = prepared if source_after is None else prepare_project_analysis(
+        root, settings, project={**project, 'source': source_after})
+    before, after = prepared.analyze(geometry), judged.analyze(changed)
     added, removed = metal_change(geometry, changed)
     extra_fields = extra
     extra = _junction_extra(operation, parameters, settings, before, after, geometry, changed)
@@ -533,6 +555,8 @@ def _apply(root,identifier,preserved_zones=None):
             'ai_retouch_archive': data['retouch_archive']['archive_path'],
             'ai_retouch_source_sha256': data['retouch_archive']['source_sha256'],
         }
+    if data.get('operation') == 'retrace':
+        archive_meta = {'retraced_from': data['parameters']['image_sha256']}
     store_drawing(root, project, settings, panels, identifier, archive_meta)
     return projects.analyze_project(root)
 

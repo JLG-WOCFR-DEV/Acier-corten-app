@@ -85,6 +85,13 @@ const correctionRequest = <O extends string>(operation: O) =>
     request(operation, {
       ...path,
       panel,
+      correction: Schema.Literal('retrace'),
+      parameters: Schema.Struct({}),
+      preserved_zones: preservedZones,
+    }),
+    request(operation, {
+      ...path,
+      panel,
       correction: Schema.Literal('thicken'),
       parameters: Thicken,
       preserved_zones: preservedZones,

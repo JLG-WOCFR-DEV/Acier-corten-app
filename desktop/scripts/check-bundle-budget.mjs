@@ -169,7 +169,9 @@ const defaultBudget = 120;
 // budget 519 → 520). Total 2 343.3 KiB, unchanged budget.
 // 24 December, findings of one kind reviewed together: the grouped dialog loads on demand in CuttingReviewDialog
 // (5.8 KiB), which takes main from 519.5 to 516.6 KiB. Total 2 346.2 KiB; budget 2 344 → 2 347.
-const totalBudget = 2347;
+// 25 December, a drawing traced again from its kept image, and two findings named: the choice, its button and the
+// contract. Total 2 348.5 KiB; budget 2 347 → 2 349.
+const totalBudget = 2349;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

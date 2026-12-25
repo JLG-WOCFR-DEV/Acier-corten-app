@@ -22,6 +22,7 @@ export function proposalMatches(
   if (operation === 'reinforcement_search')
     return proposal.operation === 'reinforcement_set' && Boolean(proposal.reinforcement_search);
   if (proposal.operation !== operation) return false;
+  if (operation === 'retrace') return true;
   const p = proposal.parameters;
   if (operation === 'bridge_group')
     return (
@@ -36,6 +37,14 @@ export function proposalMatches(
     return at(p.center, points.x, points.y) && p.radius_mm === points.radius && p.amount_mm === points.amount;
   if (operation === 'remove_hole') return at(p.center, points.x, points.y);
   return operation === 'simplify_contours' && p.tolerance_mm === tolerance;
+}
+
+/** What tracing the kept image again takes away; empty when nothing was corrected since. */
+export function retraceLoss(corrections: number) {
+  if (!(corrections > 0)) return '';
+  return corrections === 1
+    ? 'Une correction faite depuis l’import quittera le dessin.'
+    : `${corrections} corrections faites depuis l’import quitteront le dessin.`;
 }
 
 export function gestureContext(path: string, panel: number, correction: string) {

@@ -17,6 +17,7 @@ import Field from '../workbench/Field';
 import PanelFormatSelect from '../workbench/PanelFormatSelect';
 import CuttingReview from '../CuttingReview';
 import DxfChecks from '../DxfChecks';
+import { retraceLoss } from '../correctionGesture';
 import { verdictBadge, verdictRows, type Verdict } from '../verdictDisplay';
 
 /** Cutting findings a change of the drawing can lift (finding_repair.TITLES without the island). */
@@ -498,12 +499,18 @@ export function GeometryParameters({
                   <option value="thicken">Épaissir le métal dans le plan</option>
                   <option value="remove_hole">Supprimer un évidement</option>
                   <option value="simplify_contours">Simplifier les petits segments du contour</option>
+                  {/* Kept as the shown choice when another project, without an image, opens meanwhile. */}
+                  {(data.image_retrace || correction === 'retrace') && (
+                    <option value="retrace">Retracer depuis l’image d’origine</option>
+                  )}
                 </select>
               </label>
-              <p className="helper">
-                Positions dans le dessin : X vers la droite, Y vers le bas. Une proposition reste un aperçu jusqu’à son
-                application.
-              </p>
+              {correction !== 'retrace' && (
+                <p className="helper">
+                  Positions dans le dessin : X vers la droite, Y vers le bas. Une proposition reste un aperçu jusqu’à
+                  son application.
+                </p>
+              )}
               {correction === 'reinforce_junction' ? (
                 <Suspense fallback={null}>
                   <JunctionReinforcePanel
@@ -629,6 +636,12 @@ export function GeometryParameters({
                     Vérifiez chaque liaison ; une application crée une seule révision et peut être annulée.
                   </p>
                 </>
+              ) : correction === 'retrace' ? (
+                <p className="helper">
+                  {!data.image_retrace
+                    ? 'Ce projet ne garde pas d’image de départ à retracer.'
+                    : `Le contour est tracé de nouveau depuis l’image importée. ${retraceLoss(data.image_retrace.corrections)} Comparez avant d’appliquer ; « Annuler » rend le dessin actuel.`}
+                </p>
               ) : correction === 'simplify_contours' ? (
                 <>
                   <Field
@@ -710,7 +723,7 @@ export function GeometryParameters({
                 correction !== 'reinforcement_search' && (
                   <button
                     className="full"
-                    disabled={!native || busy || !usable}
+                    disabled={!native || busy || !usable || (correction === 'retrace' && !data.image_retrace)}
                     onClick={() => void previewCorrection()}
                   >
                     Prévisualiser la proposition
@@ -723,7 +736,8 @@ export function GeometryParameters({
             correction !== 'reinforce_junction' &&
             correction !== 'ai_retouch' &&
             correction !== 'reinforcement_search' &&
-            correction !== 'composition_variants' && (
+            correction !== 'composition_variants' &&
+            correction !== 'retrace' && (
               <RecipePanel
                 key={data.path}
                 usable={usable}
@@ -761,6 +775,8 @@ type GeometryInspectionProps = {
   prepareBridge: (center?: number[]) => Promise<void>;
   prepareThicken?: (finding: Data) => Promise<void>;
   prepareRepair?: (finding: Data) => Promise<void>;
+  /** Absent when the project keeps no image to trace again. */
+  prepareRetrace?: () => Promise<void>;
   setError: Setter<string>;
   /** The criterion opened by hand on each report, found again when the panel comes back. */
   criteria?: Map<string, string | null>;
@@ -782,6 +798,7 @@ export function GeometryInspection({
   prepareBridge,
   prepareThicken,
   prepareRepair,
+  prepareRetrace,
   setError,
   criteria,
   place = '',
@@ -853,6 +870,16 @@ export function GeometryInspection({
         >
           <ActionIcon name="tools" />
           Épaissir cette zone
+        </button>
+      )}
+      {f.code === 'STEPPED_CONTOUR' && prepareRetrace && (
+        <button
+          className="full"
+          disabled={!native || busy || !usable || !!proposal || !!livePreview}
+          onClick={() => void prepareRetrace()}
+        >
+          <ActionIcon name="reset" />
+          Retracer depuis l’image d’origine
         </button>
       )}
       {REPAIRABLE_FINDINGS.has(f.code) && (f.severity === 'warning' || f.severity === 'error') && prepareRepair && (

@@ -732,6 +732,10 @@ def _snapshot(root, review_unavailable=False):
     reserves = solid_reserves(root)
     if reserves:
         result['solid_reserves'] = reserves
+    from .mask_trace import offer
+    retrace = offer(root, project)
+    if retrace is not None:
+        result['image_retrace'] = retrace
     from .source_import import metadata
     result['input_metadata'] = metadata(local_file(root, project['source']['path']))
     from .import_candidates import history_state

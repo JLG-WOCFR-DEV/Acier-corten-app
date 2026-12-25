@@ -155,6 +155,21 @@ def capture_corpus(base):
          settings={'panel_width_mm': 200, 'panel_height_mm': 300, 'ligament_alert_mm': 10, 'hole_alert_mm': 3})
     call('analyze', path=neck_root)
     call('repair_finding', path=neck_root, panel=1, code='CUTOUT_NECK', position_mm=[93, 125])
+    # A project made from a mask keeps its image: traced again, the drawing loses the correction made since.
+    from PIL import Image, ImageDraw
+    mask_source, mask_root = base / 'masque.png', str(base / 'masque')
+    picture = Image.new('L', (400, 600), 0)
+    ImageDraw.Draw(picture).ellipse((100, 150, 300, 450), fill=255)
+    picture.save(mask_source)
+    call('new_project', path=mask_root, source=str(mask_source), image_brief=dict(
+        spec=dict(width_mm=200, height_mm=300, thickness_mm=3, border_mm=20, bridge_mm=8, hole_mm=8, tolerance_mm=0.15,
+                  process='laser', material='S355J2W', supplier='Oxymax'),
+        prompt='Ovale', description='Ovale', target=80, tolerance=10))
+    call('analyze', path=mask_root)
+    thicker = call('propose_correction', path=mask_root, panel=1, correction='thicken',
+                   parameters={'center': [100, 75], 'radius_mm': 15, 'amount_mm': 1})
+    call('apply_correction', path=mask_root, proposal=thicker['id'])
+    call('propose_correction', path=mask_root, panel=1, correction='retrace', parameters={})
     revision = current['project']['active_revision']
     for format in ('svg', 'dxf'):
         call('export_panel_' + format, path=root, panel=1, expected_revision=revision, destination=str(base / ('panel.' + format)))

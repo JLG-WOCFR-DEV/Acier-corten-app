@@ -465,6 +465,25 @@ impl Validate for SimplifyParams {
     }
 }
 
+/// The drawing traced again from the image a mask project keeps.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RetraceParams {
+    pub image_sha256: String,
+    /// Corrections made since the image was traced: they leave the drawing.
+    pub corrections: u64,
+    pub cleaned_detail_mm: Option<f64>,
+}
+
+impl Validate for RetraceParams {
+    fn validate(&self) -> Result<(), ContractError> {
+        check_sha256("retrace.image_sha256", &self.image_sha256)?;
+        match self.cleaned_detail_mm {
+            Some(detail) => check_positive("retrace.cleaned_detail_mm", detail),
+            None => Ok(()),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SpecksParams {
     pub area_mm2: f64,
@@ -829,6 +848,7 @@ pub enum CorrectionPayload {
     ReinforceJunction(ReinforceJunctionParams),
     AiRetouch(AiRetouchParams),
     ReinforcementSet(ReinforcementSetParams),
+    Retrace(RetraceParams),
 }
 
 impl Validate for CorrectionPayload {
@@ -842,6 +862,7 @@ impl Validate for CorrectionPayload {
             Self::ReinforceJunction(p) => p.validate(),
             Self::AiRetouch(p) => p.validate(),
             Self::ReinforcementSet(p) => p.validate(),
+            Self::Retrace(p) => p.validate(),
         }
     }
 }
