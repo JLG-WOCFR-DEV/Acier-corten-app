@@ -364,6 +364,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "resolve_project_creation",
     "resolve_project_creation_repair",
     "restore_project",
+    "restore_workshop_rule",
     "resume_cutting_workflow",
     "resume_pending_project",
     "resume_variant_study",
@@ -384,6 +385,7 @@ pub const KNOWN_OPERATIONS: &[&str] = &[
     "suggest_bridges",
     "suggest_readings",
     "supplier_questions",
+    "threshold_origins",
     "undo",
     "undo_recipe",
     "update_recipe_step",
@@ -520,6 +522,7 @@ pub fn decode_response(operation: &str, value: Value) -> Result<DecodedResponse,
         | "rename_variant_study"
         | "repair_journal"
         | "resolve_command"
+        | "restore_workshop_rule"
         | "resume_pending_project"
         | "resume_variant_study"
         | "resume_workshop_export"

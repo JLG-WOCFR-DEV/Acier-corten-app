@@ -56,7 +56,7 @@ Tailles relatives : **S**, un changement isolé. **M**, plusieurs couches et un 
 |---|---|---:|---|
 | J1 | Joindre les photos du coupon au relevé (reste de F2), avec leur autorisation. | M | Photo liée par empreinte à la série, au lot et à la révision. Une photo absente ou modifiée est signalée. Rien ne sort du poste. **Fait le 25 décembre**, revu dans l’application installée avec des photos fictives : [relevé](../verification/photos-coupon-2026-12-25/README.md). |
 | J2 | Lire le coupon pas à pas : saisir les cotes série par série, puis proposer une mise à jour datée du profil. | M | Aucune règle ne change sans validation. Une série incomplète ne produit aucun seuil. |
-| J3 | Montrer l’origine de chaque seuil actif : atelier, matière, brief ou valeur provisoire. Permettre de revenir à la règle de l’atelier. | M | Chaque seuil nomme sa source. Le retour relance l’analyse et s’annule. |
+| J3 | Montrer l’origine de chaque seuil actif : atelier, matière, brief ou valeur provisoire. Permettre de revenir à la règle de l’atelier. | M | Chaque seuil nomme sa source. Le retour relance l’analyse et s’annule. **Fait le 25 décembre**, revu dans l’application installée avec un profil fictif : [relevé](../verification/origine-seuils-2026-12-25/README.md). |
 | J4 | Rapprocher un devis réel du lot demandé (F5.4). | S | Seulement avec un devis reçu. Un champ absent reste inconnu. |
 
 #### K · Dessiner plus finement · après les séances, sauf demande
@@ -80,7 +80,7 @@ Tailles relatives : **S**, un changement isolé. **M**, plusieurs couches et un 
 
 **Migration native.** Elle ne démarre pas tant que les séances H2 n’ont pas montré une gêne que l’interface actuelle ne peut pas lever. La [phase 0](#migration) reste acquise.
 
-**Ordre retenu.** I1, I2, I4 et J1 sont faits. Suit I3, dès que les deux premières séances sont rendues. Si une séance bloque, I3 passe en tête.
+**Ordre retenu.** I1, I2, I4, J1 et J3 sont faits. Suit I3, dès que les deux premières séances sont rendues. J2 et J4 attendent une pièce mesurée et un devis reçu.
 
 <a id="constats"></a>
 ## 2. État de chaque étape du parcours

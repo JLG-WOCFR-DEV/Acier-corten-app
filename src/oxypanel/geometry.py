@@ -341,7 +341,7 @@ def _sheet_use(workshop):
     if placement is None:
         return {"margin_mm": SHEET_MARGIN_MM}
     return {"margin_mm": 0.0 if placement["edges_deducted"] else float(placement["edge_mm"]),
-            "margin_source": "workshop_profile",
+            "margin_source": "workshop_profile", "margin_status": workshop["rules"]["placement"]["status"],
             "quarter_turn": placement["rotations"] in ("quarter_turns", "free")}
 
 

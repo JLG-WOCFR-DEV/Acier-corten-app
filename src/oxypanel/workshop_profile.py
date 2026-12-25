@@ -495,9 +495,10 @@ def active_shapes(root, project):
     return [metal_signature(wkt.loads(p.read_text())) for p in sorted(location.glob("panel-*.wkt"))]
 
 
-def _record_domains(profile, previous, scope):
+def _record_domains(profile, previous, scope, taken_back=None):
     """Portée des confirmations nouvelles ou reprises : celle du projet, jamais celle que la saisie
-    annonce. Une règle provisoire n'en a pas ; une confirmation inchangée garde la sienne."""
+    annonce. Une règle provisoire n'en a pas ; une confirmation inchangée, ou reprise telle quelle de
+    l'historique (`taken_back`), garde la sienne."""
     if profile["schema_version"] < 7:
         return profile
     rules = {}
@@ -505,7 +506,7 @@ def _record_domains(profile, previous, scope):
         old = previous["rules"].get(key)
         if row["status"] != "confirmed":
             domain = None
-        elif old is not None and row == {"domain": None, **old}:
+        elif key == taken_back or (old is not None and row == {"domain": None, **old}):
             domain = row["domain"]
         else:
             domain = dict(scope)
@@ -543,8 +544,9 @@ def with_scope(root, result):
     return {**result, "scope": scope, "outside_scope": outside}
 
 
-def save(root, expected, profile, *, scope=None):
-    """`scope` : portée des règles que la réponse d'un atelier confirme pour un dossier envoyé."""
+def save(root, expected, profile, *, scope=None, taken_back=None):
+    """`scope` : portée des règles que la réponse d'un atelier confirme pour un dossier envoyé.
+    `taken_back` : règle reprise de l'historique ; l'analyse est alors à refaire, quel que soit le schéma."""
     from .projects import project_writer, load as load_project, save as save_project
 
     with project_writer(root) as root:
@@ -563,7 +565,7 @@ def save(root, expected, profile, *, scope=None):
             profile = _reopened(profile, current["profile"])
         if profile["schema_version"] >= 7:
             profile = _record_domains(
-                profile, current["profile"], scope or project_scope(profile, project, load_project_brief(root))
+                profile, current["profile"], scope or project_scope(profile, project, load_project_brief(root)), taken_back
             )
         if profile == current["profile"]:
             return current
@@ -591,7 +593,7 @@ def save(root, expected, profile, *, scope=None):
             profile = new_order(profile)
         saved = {**profile, "revision": profile["revision"] + 1}
         current_dirty = project["dirty"]
-        if profile["schema_version"] >= 5 or current["profile"]["schema_version"] >= 5:
+        if taken_back or profile["schema_version"] >= 5 or current["profile"]["schema_version"] >= 5:
             project["dirty"] = True
         sidecars = {FILENAME: saved}
         downgraded = []

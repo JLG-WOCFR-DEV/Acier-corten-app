@@ -270,6 +270,8 @@ const operations: Record<string, string> = {
   withdraw_coupon_photo: 'Retrait de la photo…',
   view_coupon_photos: 'Vérification des photos…',
   inspect_laser_zones: 'Mesure du métal par zone…',
+  threshold_origins: 'Lecture de l’origine des seuils…',
+  restore_workshop_rule: 'Rétablissement de la règle…',
   supplier_questions: 'Préparation des questions…',
   workshop_delivery_summary: 'Préparation du résumé…',
   inspect_workshop_package: 'Vérification du dossier…',

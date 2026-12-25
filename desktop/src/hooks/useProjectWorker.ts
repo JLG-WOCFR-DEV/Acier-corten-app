@@ -21,6 +21,7 @@ const CALCULATION_INVALIDATING_OPS = new Set([
   'undo',
   'redo',
   'apply_recipe',
+  'restore_workshop_rule',
 ]);
 
 /** What a successful action says when nothing else does: its screen changes, which is silent for who does not see it. */
@@ -39,6 +40,7 @@ const ENDINGS: Record<string, string> = {
   add_coupon_photo: 'Photo jointe au coupon.',
   withdraw_coupon_photo: 'Photo retirée du projet.',
   record_supplier_quote: 'Devis enregistré.',
+  restore_workshop_rule: 'Règle du profil atelier rétablie.',
 };
 /** Answers that carry the project's new data beside their own result. */
 const METADATA_OPS = [

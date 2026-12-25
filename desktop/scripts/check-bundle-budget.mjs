@@ -66,7 +66,7 @@ import { fileURLToPath } from 'node:url';
 // list of DXF checks bring main to 515.6 KiB, budget 506 → 517. The four screens load on demand with the workshop
 // dossier and the cutting step; they bring the total to 2 310.9 KiB, budget 2 268 → 2 313.
 const budgets = [
-  ['main', 520],
+  ['main', 522],
   ['three', 600],
   ['metalRendering', 23],
   ['vendor', 500],
@@ -175,7 +175,9 @@ const defaultBudget = 120;
 // on-demand chunk, and three operations in the contract. Total 2 356.0 KiB; budget 2 349 → 2 357.
 // 25 December, an abandoned entry closes its recovery copies. The two unused menus removed the same day were already
 // left out of the bundle. Total 2 357.1 KiB; budget 2 357 → 2 358.
-const totalBudget = 2358;
+// 25 December, source of each threshold: the list loads on demand (4.2 KiB). Its two operations and their contract take
+// main from 520 to 521.1 KiB, budget 520 → 522. Total 2 362.5 KiB; budget 2 358 → 2 363.
+const totalBudget = 2363;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

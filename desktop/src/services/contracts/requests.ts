@@ -537,6 +537,8 @@ export const RequestContracts = {
     expected_profile_sha256: sha256,
     confirmed_by: text,
   }),
+  threshold_origins: request('threshold_origins', { path: text }),
+  restore_workshop_rule: request('restore_workshop_rule', { ...path, expected: sha256, rule: text, history: text }),
   inspect_laser_zones: request('inspect_laser_zones', { path: text, panel, expected_revision: optional(text) }),
   supplier_questions: request('supplier_questions', { path: text }),
   describe_sheet_lot: request('describe_sheet_lot', { path: text, coupon_id: optional(nullable(text)) }),

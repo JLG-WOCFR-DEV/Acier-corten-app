@@ -1,0 +1,30 @@
+.threshold-origins {
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+.threshold-origins summary {
+  cursor: pointer;
+}
+.threshold-origins ul {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.threshold-origins li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.threshold-origins li strong {
+  display: block;
+}
+.threshold-origins p {
+  margin: 0.35rem 0;
+}
+.threshold-origins .badge {
+  white-space: normal;
+}
+.threshold-change {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--warning-text);
+}

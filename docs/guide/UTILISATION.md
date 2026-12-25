@@ -82,6 +82,12 @@ Ouvrir `index.html` dans le dossier exporté pour consulter le plan coté, les p
 
 Dans « Dossier atelier », ouvrez un coupon enregistré, puis « Photos du coupon ». Joignez un fichier JPEG, PNG ou WebP, avec sa date, le photographe et la personne qui autorise. Les photos restent dans le dossier du projet. Elles n’entrent dans aucun dossier d’atelier, mais une sauvegarde complète ou une copie du projet les contient. « Retirer » supprime la copie du projet et garde la trace de l’ajout. [Contrôles et limites](../verification/photos-coupon-2026-12-25/README.md).
 
+### Origine des seuils
+
+Sous le verdict, ouvrez « Origine des seuils ». Chaque seuil appliqué y porte sa valeur et sa source : profil atelier, brief, matière, site et pose, réglages du projet, capacité publiée par Oxymax ou repère provisoire de l’application. Seule une règle du profil atelier peut être « confirmée », et seulement pour la nuance, l’épaisseur et le procédé pour lesquels elle a été donnée.
+
+Quand une saisie a remplacé une règle confirmée par le même atelier, la liste montre les deux valeurs. **Revenir à la règle de l’atelier** reprend la règle entière, avec sa source, sa date et sa portée, puis refait l’analyse. **Annuler ce retour** remet l’autre valeur et refait l’analyse. L’annulation reste proposée jusqu’à la prochaine modification du profil.
+
 ### Sauvegarde complète du projet
 
 Dans **Outils & commandes**, utiliser **Sauvegarder le projet complet…** ou **Restaurer une sauvegarde complète…**. Enregistrer les réglages avant la sauvegarde. Le dossier de revue est destiné à la consultation ; la sauvegarde ZIP conserve les fichiers du projet, ses révisions, copies de saisie et calculs.

@@ -466,6 +466,15 @@ def capture_corpus(base):
     call('analyze', path=root)
     call('describe_sheet_lot', path=root)
     call('supplier_questions', path=root)
+    # The confirmed cut width gives way to a trial value, then comes back.
+    profile = call('load_workshop_profile', path=root)
+    trial = deepcopy(profile['profile'])
+    trial['rules']['kerf'].update(value='Essai à 0,3 mm', status='provisional')
+    call('save_workshop_profile', path=root, expected=profile['etag'], profile=trial)
+    asked = call('threshold_origins', path=root)
+    offer = next(row for row in asked['replaced'] if row['key'] == 'kerf')
+    call('restore_workshop_rule', path=root, expected=asked['etag'], rule='kerf', history=offer['history'])
+    call('threshold_origins', path=root)
     return {'provenance': 'real Python desktop_worker.dispatch; disposable projects; no solver launch; review API fixtures only', 'records': records}
 
 

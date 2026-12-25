@@ -604,6 +604,13 @@ def dispatch(request):
         )
         result = workshop_profile.with_scope(request["path"], result)
         return {**result, "project_snapshot": projects.snapshot(_required_text(request, "path"))}
+    if operation == "threshold_origins":
+        from .threshold_origins import describe
+        return describe(_required_text(request, "path"))
+    if operation == "restore_workshop_rule":
+        from .threshold_origins import restore
+        return restore(_required_text(request, "path"), _required_text(request, "expected"),
+                       _required_text(request, "rule"), _required_text(request, "history"))
     if operation in ("rename_variant_study", "variant_names_history", "duplicate_variant_study"):
         from . import variant_identity
 
