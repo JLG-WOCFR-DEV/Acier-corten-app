@@ -35,7 +35,8 @@ from .verdict import CODES
 MAX_SIDE_PX = 2000
 MAX_FALLBACK_RUNS = 50_000
 FALLBACK_INSET_PX = 0.01
-FALLBACK_SIMPLIFY_PX = 0.85
+# A whole pixel: below it, every slanted edge keeps the pixel steps and the laser would follow each of them.
+FALLBACK_SIMPLIFY_PX = 1.0
 MIN_INK, MAX_INK = 0.02, 0.98
 # Constats qui décident de la forme découpée ; les autres (rigidité, planéité, stock) sont rapportés.
 GEOMETRY_CODES = (CODES["cutting"] | {"PROTECTED_ZONE_CUT"}) - {"BRIEF_SETTINGS_CHANGED"}
@@ -96,6 +97,7 @@ def binarize(source, target, threshold=None, black_is_metal=True):
 
 
 def vectorize_mask(mask_png, workdir):
+    """Trace the mask, cleaned as little as needed; follow its pixels only when no cleaned mask can be traced."""
     from .raster import vectorize
     from .svg import read_svg, write_svg
 
@@ -103,7 +105,7 @@ def vectorize_mask(mask_png, workdir):
         width, height = image.size
     target = Path(workdir) / "trace.svg"
     try:
-        vectorize(mask_png, target, 128, True)
+        traced = vectorize(mask_png, target, 128, True, repair=True)
     except InputError as error:
         if error.code != "vectorization_output":
             raise
@@ -131,7 +133,10 @@ def vectorize_mask(mask_png, workdir):
             ),
         }
     else:
-        provenance = {"method": "vtracer"}
+        provenance = {
+            "method": "vtracer",
+            **({"mask_repair": traced["mask_repair"]} if "mask_repair" in traced else {}),
+        }
     return read_svg(target, width, height, 0.001), width, height, provenance
 
 
@@ -548,6 +553,13 @@ def describe_specks(count):
     """Phrase lue après l'import, quand des restes de tracé ont été retirés."""
     return ("1 poussière de métal flottante retirée (moins de 12 pixels)." if count == 1
             else f"{count} poussières de métal flottantes retirées (moins de 12 pixels chacune).")
+
+
+def describe_mask_repair(repair, scale):
+    """Phrase lue après l'import, quand le masque a été nettoyé pour être tracé."""
+    detail = f"{repair['detail_px'] * scale:.2g}".replace(".", ",")
+    return (f"Image nettoyée avant le tracé : les détails de moins de {detail} mm ont pu disparaître ou se boucher. "
+            "Comparez les contours à l'image.")
 
 
 def _unchanged(raw, svg, check, report):

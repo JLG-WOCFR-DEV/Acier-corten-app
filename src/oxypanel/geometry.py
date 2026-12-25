@@ -1014,6 +1014,41 @@ _cache_misses = 0
 _cache_seen_keys = set()
 
 
+# A pixel is at most this large on a traced panel; ten steps cannot come from a drawn corner or two.
+STEP_LIMIT_MM = 3.0
+MIN_STEPS = 10
+
+
+def _stepped_contours(parts):
+    """The staircase an image leaves when its pixels are followed: short horizontal and vertical edges
+    turning left, right, left. A drawn motif has corners, never such a run of tiny alternating ones."""
+    count, lengths, position = 0, [], None
+    for part in parts:
+        for ring in (part.exterior, *part.interiors):
+            points = np.asarray(ring.coords)
+            dx, dy = np.diff(points[:, :2], axis=0).T
+            if len(dx) < 8:
+                continue
+            length = np.hypot(dx, dy)
+            short = (np.minimum(np.abs(dx), np.abs(dy)) <= 1e-6) & (length <= STEP_LIMIT_MM)
+            upright = np.abs(dx) <= 1e-6
+            corner = short & np.roll(short, -1) & (upright != np.roll(upright, -1))
+            turn = np.sign(dx * np.roll(dy, -1) - dy * np.roll(dx, -1)) * corner
+            steps = np.flatnonzero((turn != 0) & (np.roll(turn, -1) == -turn) & (np.roll(turn, -2) == turn))
+            if not len(steps):
+                continue
+            count += len(steps)
+            lengths.append(length[steps])
+            position = position or [float(v) for v in points[steps[0]][:2]]
+    if count < MIN_STEPS:
+        return []
+    size = float(np.median(np.concatenate(lengths)))
+    return [finding("STEPPED_CONTOUR", "warning",
+        "Contour en marches d'escalier : le tracé suit les pixels d'une image et la découpe les suivrait aussi. "
+        "Réimportez l'image d'origine, ou lissez le contour dans votre logiciel de dessin.",
+        position, steps=count, step_mm=size, rule_source="default", rule_status="provisional")]
+
+
 def analysis_cache_stats():
     """Return process-wide hit/miss/distinct-key counters for the 16-entry geometry analysis cache."""
     with _analyses_lock:
@@ -1130,6 +1165,8 @@ def _analyze(geometry, settings, rules, material):
             "Épaisseur du projet hors de la plage d'épaisseurs du profil atelier.",
             thickness_mm=settings.thickness_mm, minimum_mm=thickness["minimum_mm"],
             maximum_mm=thickness["maximum_mm"], rule_source=thickness["source"], rule_status=thickness["status"]))
+    # First: these steps cause part of the findings below, and a new trace lifts them together.
+    findings.extend(_stepped_contours(parts))
     # Distances entre contours distincts : vrais espacements géométriques ;
     # les cols internes d'un même contour relèvent de l'érosion ci-dessous.
     cutouts = [Polygon(r) for p in parts for r in p.interiors]

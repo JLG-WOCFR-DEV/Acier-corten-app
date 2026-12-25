@@ -196,8 +196,12 @@ def dispatch(request):
             from pathlib import Path
             from .cutting_workflow import load_project_brief
             mask = (load_project_brief(Path(created["path"])) or {}).get("image_mask", {})
-            from .conformance import describe_repair, describe_specks
-            said = [describe_specks(mask["specks_removed"])] if mask.get("specks_removed") else []
+            from .conformance import describe_mask_repair, describe_repair, describe_specks
+            said = []
+            if "mask_repair" in mask.get("vectorization", {}):
+                said.append(describe_mask_repair(mask["vectorization"]["mask_repair"], max(mask["placement"]["scale_mm_per_px"])))
+            if mask.get("specks_removed"):
+                said.append(describe_specks(mask["specks_removed"]))
             if mask.get("repair"):
                 said.append(describe_repair(mask["repair"]))
             if said:

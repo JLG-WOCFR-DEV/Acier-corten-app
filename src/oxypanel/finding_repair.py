@@ -44,10 +44,12 @@ TITLES = {
     "CANTILEVER": "porte-à-faux fragile",
     "DISCONNECTED_METAL": "métal détaché",
 }
+# Named in the dossier, but lifted by a new trace of the image rather than by a repair.
+OTHER_TITLES = {"STEPPED_CONTOUR": "contour en marches d’escalier"}
 
 
 def title(code):
-    return TITLES.get(code, code)
+    return TITLES.get(code) or OTHER_TITLES.get(code, code)
 
 
 def pick_finding(analysis, code, position_mm=None):

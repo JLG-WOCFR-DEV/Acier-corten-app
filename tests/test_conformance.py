@@ -4,12 +4,13 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import shapely
 from PIL import Image, ImageDraw
 from shapely.geometry import Point, box
 
 from oxypanel import conformance
 from oxypanel.cutting_workflow import check_svg, validate_spec
-from oxypanel.geometry import analysis_rules, polygons
+from oxypanel.geometry import _stepped_contours, analysis_rules, polygons
 from oxypanel.model import InputError
 from oxypanel.svg import read_svg
 
@@ -117,15 +118,37 @@ def test_a_blank_or_unreadable_image_is_refused(tmp_path):
             conformance.conform_png(tmp_path / name, SPEC)
 
 
-def test_diagonally_touching_pixels_do_not_block_conformance(tmp_path):
+def framed_diagonal(path):
     image = Image.new("L", (100, 100), 255)
     draw = ImageDraw.Draw(image)
     draw.rectangle((0, 0, 99, 99), outline=0, width=6)
     draw.point([(40, 40), (41, 41)], fill=0)
-    path = tmp_path / "diagonale.png"
     image.save(path)
+    return path
 
-    result = conformance.conform_png(path, SPEC)
+
+def test_diagonally_touching_pixels_do_not_block_conformance(tmp_path):
+    result = conformance.conform_png(framed_diagonal(tmp_path / "diagonale.png"), SPEC)
+
+    # The mask is cleaned as little as needed, and the record says so: two pixels are not metal to keep.
+    tracing = result["report"]["vectorization"]
+    assert tracing["method"] == "vtracer" and tracing["mask_repair"]["metal_removed_px"] == 2
+    assert len(polygons(result["raw"])) == 1 and result["raw"].is_valid
+    assert conformance.describe_mask_repair(tracing["mask_repair"], 4).startswith(
+        "Image nettoyée avant le tracé : les détails de moins de 12 mm"
+    )
+
+
+def refuse_every_trace(monkeypatch):
+    def refuse(*_args, **_options):
+        raise InputError("Dessin converti non vérifié", code="vectorization_output")
+
+    monkeypatch.setattr("oxypanel.raster.vectorize", refuse)
+
+
+def test_a_mask_no_trace_accepts_is_still_read_from_its_pixels(tmp_path, monkeypatch):
+    refuse_every_trace(monkeypatch)
+    result = conformance.conform_png(framed_diagonal(tmp_path / "diagonale.png"), SPEC)
 
     assert result["report"]["vectorization"]["method"] == "pixel_runs"
     assert len(polygons(result["raw"])) == 3
@@ -133,6 +156,18 @@ def test_diagonally_touching_pixels_do_not_block_conformance(tmp_path):
     assert result["report"]["photo_review_required"]
     assert result["geometry"].equals(result["raw"])
     assert not result["report"]["accepted"]
+
+
+def test_a_slanted_edge_read_from_its_pixels_keeps_no_staircase(tmp_path, monkeypatch):
+    refuse_every_trace(monkeypatch)
+    image = Image.new("L", (400, 400), 0)
+    ImageDraw.Draw(image).polygon([(60, 60), (330, 195), (300, 330), (90, 250)], fill=255)
+    image.save(tmp_path / "biais.png")
+    traced, *_, provenance = conformance.vectorize_mask(tmp_path / "biais.png", tmp_path)
+
+    assert provenance["method"] == "pixel_runs" and provenance["changed_area_percent_of_mask"] < 1
+    assert _stepped_contours(polygons(traced)) == []
+    assert shapely.get_num_coordinates(traced) < 100  # 381 while the pixel steps were kept
 
 
 def test_targeted_repair_retrims_close_edges_without_removing_the_openings():

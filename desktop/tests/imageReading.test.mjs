@@ -36,6 +36,8 @@ test('the analysis carries the warning in its findings and the reading in its re
   const warned = await decode(replies.warned, 'analyze');
   assert.ok(warned.panels[0].findings.some((finding) => finding.code === 'IMAGE_READING'));
   assert.equal(findingMessage('IMAGE_READING').title, 'Lecture de l’image incertaine');
+  // Pixel steps left by an older trace have their own words too, not the generic ones.
+  assert.equal(findingMessage('STEPPED_CONTOUR').title, 'Contour en marches d’escalier');
   const analysed = await decode(replies.analyze, 'analyze');
   assert.equal(analysed.source_import.contract.preprocessing[2].reading, 'red_green');
   assert.ok(!analysed.panels[0].findings.some((finding) => finding.code === 'IMAGE_READING'));

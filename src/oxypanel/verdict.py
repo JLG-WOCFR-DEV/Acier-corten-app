@@ -36,6 +36,7 @@ CODES = {
         "EROSION_COLLAPSE",
         "BORDER_INTERRUPTED",
         "IMAGE_READING",
+        "STEPPED_CONTOUR",
         "BRIEF_SETTINGS_CHANGED",
         "WORKSHOP_CONFLICT",
     },

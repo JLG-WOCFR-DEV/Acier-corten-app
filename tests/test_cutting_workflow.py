@@ -220,7 +220,7 @@ def test_local_attachments_preserve_the_raw_vector_and_white_slots(tmp_path):
     low_resolution = tmp_path / "photo"
     workflow.create_mask_project(low_resolution, source, mask)
     _, project = projects.load(low_resolution)
-    assert project["source"]["path"] == "sources/masque-sans-poussieres.svg"
+    assert project["source"]["path"] == "sources/masque.svg"
     assert all(v["path"] != "sources/masque-raccorde.svg" for v in project["source_versions"])
     refused = workflow.load_project_brief(low_resolution)["image_mask"]["repair"]
     assert refused["status"] == "photo_review_required"

@@ -74,11 +74,30 @@ L'installation tournait dans un bac à sable sans réseau, où le dossier de dé
 - **Nuance contradictoire** : le profil atelier, le brief, le calcul et la fiche de pliage ont chacun leur nuance, et rien ne signalait un écart. L'auteur le voit maintenant en revoyant le dossier, et l'atelier le lit en première page et dans la demande de devis. Une nuance normalisée écrite dans le brief sert aussi au calcul, au lieu du S355J2W par défaut.
 - **Mots du dossier** : « gel », « kerf », « Provenance » et « Décisions locales » ont disparu des pages lues par l'atelier. La première page donne le format, l'épaisseur et la nuance demandée. Les archives publiées avec l'ancien texte restent valides. « Banc de mesure » et « S355 fictif », cités comme un défaut, étaient des valeurs fictives de notre script, pas des mots de l'application.
 - **Analyse lente des dessins denses** : 9,7 s → 3,9 s sur le bambou, avec exactement les mêmes constats sur les cinq images.
+- **Bords en marches d'escalier** : le bambou et les ramures étaient tracés en suivant les pixels, avec environ 1 100 et 500 petites marches dans le métal. L'image est maintenant nettoyée puis tracée comme à l'import ordinaire. Voir ci-dessous.
 - **Copie neuve du dépôt** : la construction échouait sans les fichiers de calcul du navigateur, absents de git.
+
+### Contours tracés depuis une image
+
+![Bambou en haut, ramures en bas, avant à gauche et après à droite, fenêtre de 40 mm](contours-avant-apres.png)
+
+Mesure du 25 décembre sur les cinq images, panneau de 400 × 400 mm, après l'import et avant toute correction.
+
+| Dessin | Segments du contour | Marches | Constats |
+|---|---|---|---|
+| bambou | 7 190 → 1 925 | 1 098 → 0 | 170 → 126 |
+| ramures | 5 702 → 1 696 | 518 → 0 | 71 → 58 |
+| feuillage, treillis, vagues | inchangés | 0 | inchangés |
+
+- Une partie des constats du bambou et des ramures venait des marches, pas du dessin : les pointes fines des ramures passent de 21 à 4.
+- L'image nettoyée peut perdre ou boucher un détail de moins de trois pixels. L'application le dit à l'import, en millimètres.
+- Un dessin qui contient déjà ces marches reçoit le constat « Contour en marches d'escalier ». Les anciens projets le voient à leur prochaine analyse. Il faut réimporter l'image ; l'application ne lisse pas un contour existant.
+- La simplification proposée (0,15 mm au plus) ne suffit pas : une marche mesure 0,3 à 0,6 mm.
+- L'effet sur le temps de découpe et sur l'état du bord n'est pas mesuré. Seul un essai en atelier le dirait.
+- Les temps du moteur et le nombre de points à relire donnés plus haut datent d'avant ce changement.
 
 ## Réserves
 
-- **Tracé issu d'une image** : il garde des segments très courts (0,57 mm en moyenne), sans avertissement.
 - **Matériel réel non vérifié** : écran réel, macOS, Windows, lecteur d'écran, imprimante, machine de découpe, logiciel de FAO de l'atelier.
 - Les noms, la quantité et l'atelier de la recette sont fictifs. Aucune valeur d'Oxymax n'a été confirmée.
 

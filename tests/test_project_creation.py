@@ -309,6 +309,22 @@ def test_a_repaired_mask_import_tells_what_the_repair_changed(tmp_path):
     assert "Raccords locaux appliqués : cadre déjà présent, 1 pont ajouté" in done.stdout
 
 
+def test_a_mask_cleaned_before_its_trace_is_announced(tmp_path):
+    from PIL import Image, ImageDraw
+    from oxypanel.conformance import default_spec
+
+    source = tmp_path / "masque.png"
+    image = Image.new("L", (400, 400), color=0)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((60, 60, 199, 199), fill=255)
+    draw.rectangle((200, 200, 339, 339), fill=255)  # two openings meeting by one corner: nothing to cut there
+    image.save(source)
+    mask = dict(spec=default_spec(), description="Coins", prompt="Masque noir.", target=75, tolerance=20)
+    done, _ = call(dict(operation="new_project", path=str(tmp_path / "projet"), source=str(source), image_brief=mask))
+    assert done.returncode == 0, done.stdout
+    assert "Image nettoyée avant le tracé : les détails de moins de 3 mm" in done.stdout
+
+
 def test_a_link_the_user_planted_on_the_destination_path_is_refused(tmp_path):
     real = tmp_path/'real'
     real.mkdir()

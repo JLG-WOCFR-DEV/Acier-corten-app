@@ -17,6 +17,11 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'Le métal et le fond se distinguent mal sur cette photo : le dessin lu peut être faux.',
     next: 'Ouvrez « Inspecter le motif », comparez les contours à l’image et essayez une autre lecture.',
   },
+  STEPPED_CONTOUR: {
+    title: 'Contour en marches d’escalier',
+    explanation: 'Le tracé suit les pixels d’une image : la découpe suivrait chaque petite marche.',
+    next: 'Réimportez l’image d’origine, ou lissez le contour dans votre logiciel de dessin.',
+  },
   EMPTY: {
     title: 'Aucun métal',
     explanation: 'Le motif ne conserve aucune pièce.',
