@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -140,7 +140,11 @@ test('live Python dispatch and request/response contracts match; new operations 
   assert.equal(checkWorkerOperations(source, python).passed, true);
   const root = mkdtempSync(join(tmpdir(), 'acier-operation-witness-')),
     path = join(root, 'worker.py');
+  // The declared operations are read beside the dispatcher.
+  const domain = readFileSync(join(repo, 'src/oxypanel/workshop_operations.py'), 'utf8');
   try {
+    copyFileSync(join(repo, 'src/oxypanel/operation_registry.py'), join(root, 'operation_registry.py'));
+    writeFileSync(join(root, 'workshop_operations.py'), domain);
     writeFileSync(
       path,
       readFileSync(source, 'utf8').replace(
@@ -152,6 +156,17 @@ test('live Python dispatch and request/response contracts match; new operations 
     assert.equal(result.passed, false);
     assert.deepEqual(result.missing_requests, ['uncontracted_witness']);
     assert.deepEqual(result.missing_responses, ['uncontracted_witness']);
+    writeFileSync(path, readFileSync(source, 'utf8'));
+    writeFileSync(
+      join(root, 'workshop_operations.py'),
+      domain + '\n\n@operation(writes=READS)\ndef declared_witness(request):\n    return {}\n',
+    );
+    const declared = checkWorkerOperations(path, python);
+    assert.deepEqual(declared.missing_requests, ['declared_witness']);
+    assert.deepEqual(declared.missing_responses, ['declared_witness']);
+    assert.deepEqual(declared.obsolete_requests, []);
+    rmSync(join(root, 'workshop_operations.py'));
+    assert.throws(() => checkWorkerOperations(path, python), /workshop_operations/);
     writeFileSync(
       path,
       'def dispatch(request):\n    operation=request["operation"]\n    return handlers[operation](request)\n',

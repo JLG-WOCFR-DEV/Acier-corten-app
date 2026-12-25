@@ -71,7 +71,7 @@ Tailles relatives : **S**, un changement isolé. **M**, plusieurs couches et un 
 
 | ID | Travail | Taille | Contrôle d’acceptation |
 |---|---|---:|---|
-| L1 | Registre des opérations du worker à la place des 126 branches de [desktop_worker.py](../../src/oxypanel/desktop_worker.py). Un domaine à la fois (R7). | L | Mêmes réponses et mêmes refus sur le corpus. Une opération sans contrat ni politique d’écriture fait échouer un test. |
+| L1 | Registre des opérations du worker à la place des branches de [desktop_worker.py](../../src/oxypanel/desktop_worker.py), 103 sur 132 opérations. Un domaine à la fois (R7). | L | Mêmes réponses et mêmes refus sur le corpus. Une opération sans contrat ni politique d’écriture fait échouer un test. **Premier domaine le 25 décembre :** l’atelier, 29 opérations. [Relevé](../verification/registre-operations-2026-12-25/README.md). |
 | L2 | Découper [reinforcement_search.py](../../src/oxypanel/reinforcement_search.py), 1 483 lignes, et [geometry.py](../../src/oxypanel/geometry.py), 1 271 lignes (R3, R4). | L | Sorties identiques avant et après sur les 15 dessins du banc. |
 | L3 | Réduire la liste Ruff, 107 fichiers (R8), et le poids de l’interface. | S par groupe | Compteur en baisse à chaque passage. JS principal ramené sous 500 Kio sans déplacer le poids vers `vendor`. **Premier passage le 25 décembre :** 472,9 Kio, `vendor` inchangé, liste de 112 à 107. [Relevé](../verification/poids-interface-2026-12-25/README.md). |
 | L4 | Essai de fumée sous macOS et Windows. | M | Ouvrir, importer, analyser, exporter, fermer. Machine et version notées. Demande l’accès aux postes de Jérôme. |
@@ -80,7 +80,7 @@ Tailles relatives : **S**, un changement isolé. **M**, plusieurs couches et un 
 
 **Migration native.** Elle ne démarre pas tant que les séances H2 n’ont pas montré une gêne que l’interface actuelle ne peut pas lever. La [phase 0](#migration) reste acquise.
 
-**Ordre retenu.** I1, I2, I4, J1 et J3 sont faits, ainsi qu’un premier passage de L3. Suit I3, dès que les deux premières séances sont rendues. J2 et J4 attendent une pièce mesurée et un devis reçu.
+**Ordre retenu.** I1, I2, I4, J1 et J3 sont faits, ainsi qu’un premier passage de L1 et de L3. Suit I3, dès que les deux premières séances sont rendues. J2 et J4 attendent une pièce mesurée et un devis reçu.
 
 <a id="constats"></a>
 ## 2. État de chaque étape du parcours

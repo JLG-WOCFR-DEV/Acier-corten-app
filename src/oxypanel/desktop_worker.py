@@ -8,25 +8,13 @@ import traceback
 from . import projects
 from .doctor import diagnose
 from .model import InputError
+from .operation_registry import registered_handler, required_text as _required_text, required_value as _required_value
 
 
 def emit(event, data):
     encoded = json.dumps({"event": event, "data": data}, ensure_ascii=False, allow_nan=False)
     print(encoded, flush=True)
     return len(encoded.encode("utf-8"))
-
-
-def _required_value(request, key):
-    if key not in request:
-        raise InputError(f"{key} : champ requis", code="schema")
-    return request[key]
-
-
-def _required_text(request, key):
-    value = request.get(key)
-    if not isinstance(value, str) or not value.strip():
-        raise InputError(f"{key} : texte requis", code="schema")
-    return value
 
 
 def _guard_mutation(request):
@@ -94,6 +82,9 @@ def dispatch(request):
             _required_text(request, "path"), _required_text(request, "command_id"), _required_text(request, "mode")
         )
     emit("progress", {"stage": operation, "message": "Traitement : " + str(operation)})
+    declared = registered_handler(operation)
+    if declared:
+        return declared(request)
     if operation == "doctor":
         return diagnose()
     if operation == "generate_local_svg":
@@ -447,120 +438,6 @@ def dispatch(request):
         )
     if operation == "export_review":
         return projects.export_review(_required_text(request, "path"), _required_text(request, "destination"))
-    if operation == "inspect_workshop_preparation":
-        from .frozen_pieces import preparation
-
-        return preparation(_required_text(request, "path"))
-    if operation == "freeze_workshop_pieces":
-        from .frozen_pieces import freeze
-
-        return freeze(
-            _required_text(request, "path"),
-            _required_text(request, "expected_revision"),
-            _required_text(request, "expected_approval_sha256"),
-        )
-    if operation == "inspect_frozen_pieces":
-        from .frozen_pieces import inspect
-
-        return inspect(_required_text(request, "directory"), request.get("expected_manifest_sha256"))
-    if operation == "export_frozen_plan":
-        from .cutting_plan import export
-
-        return export(
-            _required_text(request, "directory"),
-            _required_text(request, "expected_manifest_sha256"),
-            _required_text(request, "destination"),
-        )
-    if operation == "export_frozen_package":
-        from .workshop_package import export
-
-        return export(
-            _required_text(request, "directory"),
-            _required_text(request, "expected_manifest_sha256"),
-            _required_text(request, "destination"),
-        )
-    if operation == "prepare_workshop_export":
-        from .workshop_exports import prepare
-        return prepare(_required_text(request, "path"), _required_text(request, "frozen_id"),
-                       _required_text(request, "expected_manifest_sha256"))
-    if operation == "publish_workshop_export":
-        from .workshop_exports import publish
-        return publish(_required_text(request, "path"), _required_text(request, "export_id"),
-                       _required_text(request, "expected_record_sha256"), _required_text(request, "destination"))
-    if operation == "cancel_workshop_export":
-        from .workshop_exports import cancel
-        return cancel(_required_text(request, "path"), _required_text(request, "export_id"),
-                      _required_text(request, "expected_record_sha256"))
-    if operation == "inspect_workshop_exports":
-        from .workshop_exports import describe
-        return describe(_required_text(request, "path"))
-    if operation == "resume_workshop_export":
-        from .workshop_exports import resume
-        return resume(_required_text(request, "path"), _required_text(request, "export_id"),
-                      _required_text(request, "expected_record_sha256"))
-    if operation == "declare_workshop_sent":
-        from .workshop_delivery import declare
-        if set(request) != {'operation','path','export_id','expected_record_sha256','expected_archive_sha256','recipient','channel'}:
-            raise InputError('Déclaration manuelle incompatible ; aucun envoi confirmé déduit.')
-        return declare(_required_text(request,'path'),_required_text(request,'export_id'),
-                       _required_text(request,'expected_record_sha256'),_required_text(request,'expected_archive_sha256'),
-                       _required_text(request,'recipient'),_required_text(request,'channel'))
-    if operation == "record_supplier_response":
-        from .supplier_response import record
-        fields = {'response_date', 'reference', 'quantity', 'decision', 'reservations', 'confirmed_rules'}
-        if set(request) != {'operation', 'path', 'transmission_id', 'expected_archive_sha256'} | fields:
-            raise InputError('Réponse fournisseur incompatible ; rien enregistré.')
-        return record(_required_text(request, 'path'), _required_text(request, 'transmission_id'),
-                      _required_text(request, 'expected_archive_sha256'), {k: request[k] for k in fields})
-    if operation == "apply_supplier_rules":
-        from .supplier_response import apply_rules
-        result = apply_rules(_required_text(request, 'path'), _required_text(request, 'response_id'),
-                             _required_text(request, 'expected_profile_sha256'),
-                             _required_value(request, 'confirmed_by'))
-        return {**result, "project_snapshot": projects.snapshot(_required_text(request, 'path'))}
-    if operation == "inspect_laser_zones":
-        from .laser_zones import inspect_project
-        return inspect_project(_required_text(request, "path"), _required_value(request, "panel"),
-                               request.get("expected_revision"))
-    if operation == "prepare_trial_coupon":
-        from .coupon_record import describe
-        return describe(_required_text(request, "path"), _required_value(request, "choices"), request.get("expected_revision"))
-    if operation == "export_trial_coupon":
-        from .coupon_record import export
-        return export(_required_text(request, "path"), _required_text(request, "destination"),
-                      _required_value(request, "choices"), _required_text(request, "expected_revision"))
-    if operation == "record_coupon_reading":
-        from .coupon_record import measure
-        return measure(_required_text(request, "path"), _required_text(request, "coupon_id"),
-                       _required_text(request, "expected_archive_sha256"), _required_value(request, "reading"))
-    if operation == "add_coupon_photo":
-        from .coupon_photos import add
-        return add(_required_text(request, "path"), _required_text(request, "coupon_id"),
-                   _required_text(request, "expected_archive_sha256"), _required_text(request, "source"),
-                   _required_value(request, "photo"))
-    if operation == "withdraw_coupon_photo":
-        from .coupon_photos import withdraw
-        return withdraw(_required_text(request, "path"), _required_text(request, "photo_id"))
-    if operation == "view_coupon_photos":
-        from .coupon_photos import view
-        return view(_required_text(request, "path"), _required_text(request, "coupon_id"), request.get("photo_id"))
-    if operation == "describe_sheet_lot":
-        from .sheet_lot import describe
-        return describe(_required_text(request, "path"), request.get("coupon_id"))
-    if operation == "record_supplier_quote":
-        from .supplier_quotes import record
-        return record(_required_text(request, "path"), request.get("coupon_id"),
-                      _required_text(request, "expected_lot_sha256"), _required_value(request, "quote"))
-    if operation == "supplier_questions":
-        from .supplier_questions import describe
-        return describe(_required_text(request, "path"))
-    if operation == "workshop_delivery_summary":
-        from .workshop_delivery import summary
-        return summary(_required_text(request,'path'),_required_text(request,'export_id'),_required_text(request,'expected_archive_sha256'))
-    if operation == "inspect_workshop_package":
-        from .workshop_package import inspect
-
-        return inspect(_required_text(request, "file"), request.get("expected_archive_sha256"))
     if operation == "export_cutting_package":
         from .cutting_package import export_package
 
@@ -593,24 +470,6 @@ def dispatch(request):
             all_islands=operation == "suggest_bridges",
             preserved_zones=request.get("preserved_zones"),
         )
-    if operation in ("load_workshop_profile", "save_workshop_profile"):
-        from . import workshop_profile
-
-        projects.load(_required_text(request, "path"))
-        if operation == "load_workshop_profile":
-            return workshop_profile.with_scope(request["path"], workshop_profile.load(request["path"]))
-        result = workshop_profile.save(
-            _required_text(request, "path"), _required_value(request, "expected"), _required_value(request, "profile")
-        )
-        result = workshop_profile.with_scope(request["path"], result)
-        return {**result, "project_snapshot": projects.snapshot(_required_text(request, "path"))}
-    if operation == "threshold_origins":
-        from .threshold_origins import describe
-        return describe(_required_text(request, "path"))
-    if operation == "restore_workshop_rule":
-        from .threshold_origins import restore
-        return restore(_required_text(request, "path"), _required_text(request, "expected"),
-                       _required_text(request, "rule"), _required_text(request, "history"))
     if operation in ("rename_variant_study", "variant_names_history", "duplicate_variant_study"):
         from . import variant_identity
 

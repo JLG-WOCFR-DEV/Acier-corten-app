@@ -13,24 +13,21 @@ import re
 
 from .mechanical_case import digest
 from .model import InputError
+from .operation_registry import changing_operations
 
-# Existing-project commands that can change persistent state. Explicit recovery
-# uses its own validated-copy/pending-manifest preconditions rather than old UI data.
-MUTATIONS = frozenset((
+# Existing-project commands that can change persistent state: the declared ones, then the branches of
+# desktop_worker.dispatch not declared yet. Explicit recovery uses its own validated-copy/pending-manifest
+# preconditions rather than old UI data.
+MUTATIONS = changing_operations() | frozenset((
     'configure', 'set_import_framing', 'straighten_photo', 'analyze', 'calculate', 'apply_import_candidate',
-    'apply_correction', 'apply_privacy_variant', 'undo', 'redo', 'save_workshop_profile', 'save_settings_draft',
+    'apply_correction', 'apply_privacy_variant', 'undo', 'redo', 'save_settings_draft',
     'dismiss_settings_draft', 'rename_variant_study', 'variant_names_history',
     'duplicate_variant_study', 'create_variant_study', 'launch_variant_study',
     'resume_variant_study', 'adopt_recipe', 'add_recipe_step', 'update_recipe_step',
     'duplicate_recipe_step', 'designate_output', 'undo_recipe', 'apply_recipe',
     'recover_recipe', 'duplicate_project', 'examine_cutting_item', 'accept_cutting_review', 'save_dossier_inputs',
     'save_dossier_choices','examine_dossier_item','accept_dossier_review',
-    'update_review_people', 'second_review', 'revoke_review', 'freeze_workshop_pieces',
-    'prepare_workshop_export', 'publish_workshop_export', 'cancel_workshop_export',
-    'resume_workshop_export',
-    'declare_workshop_sent', 'measure_privacy', 'record_supplier_response', 'apply_supplier_rules',
-    'export_trial_coupon', 'record_coupon_reading', 'record_supplier_quote',
-    'add_coupon_photo', 'withdraw_coupon_photo', 'restore_workshop_rule',
+    'update_review_people', 'second_review', 'revoke_review', 'measure_privacy',
 ))
 
 _operation_name = re.compile(r'[a-z][a-z0-9_]*')
