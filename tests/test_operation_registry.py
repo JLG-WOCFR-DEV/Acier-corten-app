@@ -13,7 +13,7 @@ from oxypanel.worker_execution import MUTATIONS
 ROOT = Path(__file__).resolve().parents[1]
 # Operations still routed by a branch of desktop_worker.dispatch. This number may only go down:
 # a new operation is declared in a domain module, with its write policy.
-BRANCHES = 81
+BRANCHES = 49
 
 
 def script(name):
@@ -29,8 +29,10 @@ inventory = script("worker-operation-inventory")
 def test_the_inventory_read_without_running_is_the_one_that_runs():
     branches, declared = inventory.inventory(ROOT / "src/oxypanel/desktop_worker.py")
     assert declared == registry.policies()
-    assert set(MUTATIONS) >= registry.changing_operations()
-    assert not set(MUTATIONS) & {name for name, writes in declared.items() if writes != registry.CHANGES}
+    assert set(MUTATIONS) >= registry.state_operations()
+    assert not set(MUTATIONS) & {
+        name for name, writes in declared.items() if writes not in (registry.CHANGES, registry.COPIES)
+    }
     assert set(MUTATIONS) <= {*branches, *declared}
 
 
@@ -50,9 +52,12 @@ def files(folder):
     return found
 
 
+def at(place, path):
+    return path == place or path.startswith(place + os.sep)
+
+
 def derived(project, path):
-    inside = path.startswith(project + os.sep)
-    return inside and any(fnmatch(path[len(project) + 1 :], pattern) for pattern in registry.DERIVED)
+    return at(project, path) and any(fnmatch(path[len(project) + 1 :], pattern) for pattern in registry.DERIVED)
 
 
 def test_real_calls_write_no_more_than_their_policy(tmp_path, monkeypatch):
@@ -74,10 +79,14 @@ def test_real_calls_write_no_more_than_their_policy(tmp_path, monkeypatch):
         after = files(tmp_path)
         changed = {path for path in before if after.get(path) != before[path]}
         changed |= after.keys() - before.keys()
-        if writes == registry.EXPORTS and request["destination"] not in before:
-            changed.discard(request["destination"])
+        if writes == registry.EXPORTS:
+            changed = {path for path in changed if path in before or not at(request["destination"], path)}
         elif writes == registry.DERIVES:
             changed = {path for path in changed if not derived(request["path"], path)}
+        elif writes in (registry.CREATES, registry.COPIES):
+            # The projects already there, and the files beside them, stay as they were.
+            projects = [path.removesuffix("project.json") for path in before if path.endswith("/project.json")]
+            changed = {path for path in changed if path in before or path.startswith(tuple(projects))}
         excess.extend((request["operation"], path) for path in changed)
         return response
 

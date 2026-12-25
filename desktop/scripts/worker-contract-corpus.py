@@ -318,12 +318,23 @@ def capture_corpus(base):
     call('doctor')
     from PIL import Image
     picture = base / 'framing.png'
-    Image.new('RGB', (80, 40), 'black').save(picture)
+    drawn = Image.new('RGB', (800, 400), 'black')
+    for left in (250, 450):
+        drawn.paste('white', (left, 100, left + 100, 300))
+    drawn.save(picture)
     framed = call('new_project', path=str(base/'framing'), source=str(picture))
-    call('set_import_framing', path=framed['path'], expected_updated_utc=framed['project']['updated_utc'],
+    # An image has no measured gaps before its tracing; its readings and its straightening have real answers.
+    call('motif_gaps', path=framed['path'], motif='cut', reach=40)
+    call('motif_gaps', path=str(base / 'catalog'), motif='cut', reach=40)
+    settings = framed['project']['settings']
+    call('suggest_readings', path=framed['path'], expected_source_sha256=framed['project']['source']['sha256'], settings=settings)
+    placed = call('set_import_framing', path=framed['path'], expected_updated_utc=framed['project']['updated_utc'],
          expected_source_sha256=framed['project']['source']['sha256'],
          options={'mode':'crop','position_x':.5,'position_y':.5,'zoom':1,'margin':0},
          dimensions={'panel_width_mm':100,'panel_height_mm':200,'panels':3,'gap_mm':10})
+    call('straighten_photo', path=framed['path'], expected_updated_utc=placed['project']['updated_utc'],
+         expected_source_sha256=placed['project']['source']['sha256'], corners=[[0.1, 0.1], [0.9, 0.15], [0.85, 0.9], [0.12, 0.88]],
+         dimensions={key: settings[key] for key in ('panel_width_mm', 'panel_height_mm', 'panels', 'gap_mm')})
     call('analyze', path=framed['path'])
     # Review decisions below are API fixtures in owned disposable files, never
     # a UI approval click or a decision about the user's project.
@@ -475,6 +486,7 @@ def capture_corpus(base):
     offer = next(row for row in asked['replaced'] if row['key'] == 'kerf')
     call('restore_workshop_rule', path=root, expected=asked['etag'], rule='kerf', history=offer['history'])
     call('threshold_origins', path=root)
+    call('project_drawing', path=root)
     return {'provenance': 'real Python desktop_worker.dispatch; disposable projects; no solver launch; review API fixtures only', 'records': records}
 
 

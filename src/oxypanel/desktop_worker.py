@@ -82,29 +82,6 @@ def dispatch(request):
         return declared(request)
     if operation == "doctor":
         return diagnose()
-    if operation == "generate_local_svg":
-        from .local_generation import generate
-        return generate(request.get("prompt"), request.get("spec"), request.get("workshop"),
-                        request.get("target"), request.get("tolerance"), request.get("mode","parametric"))
-    if operation in ("check_generated_svg", "create_generated_svg_draft"):
-        from . import cutting_workflow
-
-        if operation == "check_generated_svg":
-            return cutting_workflow.check_svg(request.get("svg"), request.get("spec"), request.get("workshop"))
-        return cutting_workflow.create_svg_draft(
-            request.get("svg"),
-            request.get("spec"),
-            request.get("prompt"),
-            repair_disconnected=request.get("repair_disconnected", False),
-            description=request.get("description", ""),
-            generation=request.get("generation"),
-            workshop=request.get("workshop"),
-            arbitration=request.get("arbitration"),
-        )
-    if operation == "resume_cutting_workflow":
-        from .cutting_workflow import resume_workflow
-
-        return resume_workflow(_required_text(request, "path"))
     if operation == "export_project_comparison":
         from .project_comparison_package import export_package
 
@@ -117,13 +94,6 @@ def dispatch(request):
         if operation == "project_result_choices":
             return project_comparison.choices(request.get("paths"))
         return project_comparison.compare(request.get("left"), request.get("right"), request.get("with_views", True))
-    if operation == "duplicate_project":
-        from .project_variants import duplicate_project
-
-        return duplicate_project(
-            _required_text(request, "path"), _required_text(request, "expected_updated_utc"), name=request.get("name"),
-            adaptation=request.get("adaptation"),
-        )
     if operation == "propose_privacy_variants":
         from . import privacy_variants
 
@@ -140,72 +110,6 @@ def dispatch(request):
             panel=request.get("panel", 1),
             preserved_zones=request.get("preserved_zones"),
         )
-    if operation == "preview_format":
-        from .format_adaptation import preview
-
-        return preview(_required_text(request, "path"), _required_value(request, "adaptation"))
-    if operation in ("backup_project", "restore_project"):
-        from .project_backup import backup_project, restore_project
-
-        if operation == "backup_project":
-            return backup_project(_required_text(request, "path"), _required_text(request, "destination"))
-        return restore_project(_required_text(request, "archive"), _required_text(request, "destination"))
-    if operation == "list_drafts":
-        from .drafts import list_drafts
-
-        folders = request.get("folders", [])
-        if not isinstance(folders, list) or len(folders) > 4 or not all(isinstance(f, str) and f.strip() for f in folders):
-            raise InputError("folders : liste de chemins attendue", code="schema")
-        return list_drafts(folders=folders)
-    if operation == "project_drawing":
-        from .drafts import project_drawing
-
-        return project_drawing(_required_text(request, "path"))
-    if operation == "create_motif_draft":
-        from .drafts import create_draft
-
-        return create_draft(_required_text(request, "motif"), options=request.get("options"))
-    if operation == "motif_catalog":
-        from .motif_catalog import read_catalog
-
-        return read_catalog()
-    if operation == "new_project_from_motif":
-        from .motif_catalog import open_motif
-
-        return open_motif(_required_text(request, "path"), _required_text(request, "motif"))
-    if operation == "new_project":
-        if "image_brief" in request:
-            from .cutting_workflow import create_mask_project
-            if request.get("settings") is not None:
-                raise InputError("Les dimensions du projet PNG proviennent du brief image.")
-            created = create_mask_project(_required_text(request, "path"), _required_text(request, "source"), request["image_brief"])
-            from pathlib import Path
-            from .cutting_workflow import load_project_brief
-            mask = (load_project_brief(Path(created["path"])) or {}).get("image_mask", {})
-            from .conformance import describe_mask_repair, describe_repair, describe_specks
-            said = []
-            if "mask_repair" in mask.get("vectorization", {}):
-                said.append(describe_mask_repair(mask["vectorization"]["mask_repair"], max(mask["placement"]["scale_mm_per_px"])))
-            if mask.get("specks_removed"):
-                said.append(describe_specks(mask["specks_removed"]))
-            if mask.get("repair"):
-                said.append(describe_repair(mask["repair"]))
-            if said:
-                emit("progress", {"stage": operation, "message": " ".join(said)})
-            return created
-        return projects.new_project(
-            _required_text(request, "path"), _required_text(request, "source"), request.get("settings")
-        )
-    if operation == "new_project_from_trial":
-        from .privacy_trials import open_trial
-
-        return open_trial(_required_text(request, "path"), _required_text(request, "trial"))
-    if operation == "new_project_from_preset":
-        from .motif_presets import open_preset
-
-        return open_preset(_required_text(request, "path"), _required_text(request, "preset"))
-    if operation == "open_project":
-        return projects.snapshot(_required_text(request, "path"))
     if operation == "inspect_cutting_review":
         from .cutting_review import describe
 
@@ -302,65 +206,6 @@ def dispatch(request):
             _required_text(request, "journal_id"),
             request.get("expected_identity_sha256"),
         )
-    if operation == "preview_import":
-        from .import_preview import preview
-
-        return preview(
-            _required_text(request, "path"),
-            _required_text(request, "expected_updated_utc"),
-            _required_text(request, "expected_source_sha256"),
-            _required_value(request, "expected_revision"),
-            _required_value(request, "settings"),
-            _required_value(request, "raster"),
-            _required_value(request, "panel"),
-        )
-    if operation == "suggest_readings":
-        from .image_reading import project_candidates
-
-        return project_candidates(
-            _required_text(request, "path"),
-            _required_text(request, "expected_source_sha256"),
-            _required_value(request, "settings"),
-        )
-    if operation == "prepare_import_candidate":
-        from .import_candidates import prepare
-
-        return prepare(
-            _required_text(request, "path"),
-            _required_text(request, "expected_updated_utc"),
-            _required_text(request, "expected_source_sha256"),
-            _required_value(request, "expected_revision"),
-            _required_value(request, "settings"),
-            _required_value(request, "mechanical"),
-            _required_value(request, "raster"),
-            _required_value(request, "normalize_svg"),
-            request.get("svg_strokes", "refuse"),
-        )
-    if operation == "apply_import_candidate":
-        from .import_candidates import apply
-
-        return apply(
-            _required_text(request, "path"),
-            _required_text(request, "candidate"),
-            _required_text(request, "candidate_sha256"),
-            _required_text(request, "expected_updated_utc"),
-            _required_text(request, "expected_source_sha256"),
-            _required_value(request, "expected_revision"),
-        )
-    if operation == "save_settings_draft":
-        from .settings_drafts import save_draft
-
-        return save_draft(
-            _required_text(request, "path"),
-            _required_text(request, "id"),
-            _required_value(request, "sequence"),
-            _required_text(request, "base_sha256"),
-            _required_value(request, "values"),
-        )
-    if operation == "dismiss_settings_draft":
-        from .settings_drafts import dismiss
-
-        return dismiss(_required_text(request, "path"), _required_text(request, "id"))
     if operation == "recover_project":
         return projects.recover_project(_required_text(request, "path"))
     if operation == "resume_pending_project":
@@ -384,43 +229,6 @@ def dispatch(request):
         from .view3d import project_view
 
         return project_view(_required_text(request, "path"), _required_value(request, "panel"), request.get("run_id"))
-    if operation == "configure":
-        return projects.configure(
-            _required_text(request, "path"),
-            _required_value(request, "settings"),
-            _required_value(request, "mechanical"),
-            _required_value(request, "raster"),
-            request.get("site"),
-            request.get("draft"),
-        )
-    if operation == "set_import_framing":
-        from .import_framing import set_framing
-
-        return set_framing(
-            _required_text(request, "path"),
-            _required_text(request, "expected_updated_utc"),
-            _required_text(request, "expected_source_sha256"),
-            _required_value(request, "options"),
-            _required_value(request, "dimensions"),
-        )
-    if operation == "straighten_photo":
-        from .straighten import straighten_photo
-
-        return straighten_photo(
-            _required_text(request, "path"),
-            _required_text(request, "expected_updated_utc"),
-            _required_text(request, "expected_source_sha256"),
-            _required_value(request, "corners"),
-            _required_value(request, "dimensions"),
-        )
-    if operation == "motif_gaps":
-        from .motif_gaps import project_table
-
-        return project_table(
-            _required_text(request, "path"), _required_text(request, "motif"), _required_value(request, "reach")
-        )
-    if operation == "analyze":
-        return projects.analyze_project(_required_text(request, "path"))
     if operation == "calculate":
         if "study" in request and type(request.get("study")) is not bool:
             raise InputError("study : booléen requis", code="schema")
@@ -430,28 +238,6 @@ def dispatch(request):
             _required_text(request, "solver"),
             request.get("study", True),
             lambda data: emit("progress", data),
-        )
-    if operation == "export_review":
-        return projects.export_review(_required_text(request, "path"), _required_text(request, "destination"))
-    if operation == "export_cutting_package":
-        from .cutting_package import export_package
-
-        return export_package(
-            _required_text(request, "path"),
-            _required_text(request, "destination"),
-            request.get("expected_revision"),
-            request.get("quantity", 1),
-            request.get("quantities"),
-        )
-    if operation in ("export_panel_dxf", "export_panel_svg"):
-        from .panel_export import export_dxf, export_svg
-
-        export = export_dxf if operation == "export_panel_dxf" else export_svg
-        return export(
-            _required_text(request, "path"),
-            _required_value(request, "panel"),
-            _required_text(request, "destination"),
-            request.get("expected_revision"),
         )
     if operation in ("rename_variant_study", "variant_names_history", "duplicate_variant_study"):
         from . import variant_identity

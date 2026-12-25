@@ -13,11 +13,11 @@ import sys
 from . import projects, review_journal as journal
 from .mechanical_case import digest, file_digest
 from .model import InputError
+from .operation_registry import creating_operations
 from .worker_commands import MAX_RESULT_BYTES
 
 MANAGED = frozenset(('create_motif_draft', 'create_generated_svg_draft', 'duplicate_project'))
-OPERATIONS = frozenset(('new_project', 'new_project_from_motif', 'new_project_from_trial',
-                        'new_project_from_preset', 'restore_project')) | MANAGED
+OPERATIONS = creating_operations()
 FOLDER = '.project-creations'
 MAX_RECORDS = 10000
 MAX_FILES = 20000
