@@ -28,6 +28,8 @@ DOMAINS = (
     "source_operations",
     "composition_operations",
     "comparison_operations",
+    "calculation_operations",
+    "thickness_operations",
 )
 
 _handlers = {}

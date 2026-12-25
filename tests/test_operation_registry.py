@@ -13,7 +13,7 @@ from oxypanel.worker_execution import MUTATIONS
 ROOT = Path(__file__).resolve().parents[1]
 # Operations still routed by a branch of desktop_worker.dispatch. This number may only go down:
 # a new operation is declared in a domain module, with its write policy.
-BRANCHES = 37
+BRANCHES = 23
 
 
 def script(name):

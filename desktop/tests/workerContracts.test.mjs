@@ -33,10 +33,10 @@ const inventory = JSON.parse(
 const preview = JSON.parse(readFileSync(new URL('../public/preview-project.json', import.meta.url)));
 const variants = JSON.parse(readFileSync(new URL('../public/preview-variants.json', import.meta.url)));
 
-test('Operation contracts cover the real dispatcher; 129 operations decode real responses without JSON changes', async () => {
+test('Operation contracts cover the real dispatcher; 132 operations decode real responses without JSON changes', async () => {
   assert.deepEqual(Object.keys(RequestContracts).sort(), inventory.operations);
   assert.deepEqual(Object.keys(ResponseContracts).sort(), inventory.operations);
-  assert.equal(new Set(corpus.records.map((row) => row.request.operation)).size, 129);
+  assert.equal(new Set(corpus.records.map((row) => row.request.operation)).size, 132);
   for (const { request, response, progress } of corpus.records) {
     assert.deepEqual(await Effect.runPromise(decodeWorkerPayload(request)), request, request.operation + ': request');
     assert.deepEqual(
@@ -46,19 +46,6 @@ test('Operation contracts cover the real dispatcher; 129 operations decode real 
     );
     for (const event of progress) assert.deepEqual(Schema.decodeUnknownSync(WorkerProgress)(event), event);
   }
-  // The remaining operations can read or start numerical work. Validate their
-  // requests without launching a solver.
-  const left = { path: '/a', run_id: 'run-a', signature: 'a'.repeat(64) },
-    right = { ...left, path: '/b', run_id: 'run-b' };
-  for (const request of [
-    { operation: 'calculate', path: '/a', panel: 1, solver: 'aster', study: false },
-    { operation: 'launch_variant_study', path: '/a', study: 'batch' },
-    { operation: 'resume_variant_study', path: '/a', study: 'batch' },
-    { operation: 'variant_view', path: '/a', study: 'batch', index: 1 },
-    { operation: 'compare_project_results', left, right, with_views: false },
-    { operation: 'export_project_comparison', left, right, destination: '/export' },
-  ])
-    assert.deepEqual(await Effect.runPromise(decodeWorkerPayload(request)), request);
 });
 
 test('damaged receipt recovery decodes real choices and refuses contradictions before IPC', async () => {

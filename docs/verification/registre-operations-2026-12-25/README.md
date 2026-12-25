@@ -1,36 +1,38 @@
 # Registre des opérations du worker · 25 décembre 2026
 
-Cinq premiers domaines de la ligne L1 de la [feuille de route](../../product/ROADMAP_CLAUSTRAS_2026-12-20.md#suite) : l’atelier, le dessin, les projets et l’import, puis les compositions et la comparaison de projets.
+Sept premiers domaines de la ligne L1 de la [feuille de route](../../product/ROADMAP_CLAUSTRAS_2026-12-20.md#suite) : l’atelier, le dessin, les projets et l’import, les compositions et la comparaison de projets, puis les calculs et les études d’épaisseur.
 
 ## Ce qui est fait
 
-Le worker connaît 132 opérations. 95 quittent les branches de [desktop_worker.py](../../../src/oxypanel/desktop_worker.py), il en reste 37 :
+Le worker connaît 132 opérations. 109 quittent les branches de [desktop_worker.py](../../../src/oxypanel/desktop_worker.py), il en reste 23 :
 
 - 29 pour l’atelier, dans [workshop_operations.py](../../../src/oxypanel/workshop_operations.py) : pièces gelées, exports, coupons, fournisseur, profil et seuils ;
 - 22 pour le dessin, dans [drawing_operations.py](../../../src/oxypanel/drawing_operations.py) : corrections, propositions, renforts, retouche IA et recette ;
 - 32 pour les projets et l’import, dans [project_operations.py](../../../src/oxypanel/project_operations.py) (21) et [source_operations.py](../../../src/oxypanel/source_operations.py) (11) : créer, ouvrir, régler, analyser, dupliquer, sauvegarder, exporter, importer et cadrer ;
 - 8 pour les compositions et l’intimité, dans [composition_operations.py](../../../src/oxypanel/composition_operations.py) : proposer, garder dans la bibliothèque, en créer un projet, mesurer ce que le panneau cache ;
-- 4 pour la comparaison de projets, dans [comparison_operations.py](../../../src/oxypanel/comparison_operations.py).
+- 4 pour la comparaison de projets, dans [comparison_operations.py](../../../src/oxypanel/comparison_operations.py) ;
+- 5 pour les calculs, dans [calculation_operations.py](../../../src/oxypanel/calculation_operations.py) : calculer, voir en 3D, flambement, charge-décharge, comparer des solutions ;
+- 9 pour les études d’épaisseur, dans [thickness_operations.py](../../../src/oxypanel/thickness_operations.py).
 
 Chaque opération déclarée dit ce qu’elle peut écrire :
 
-| Règle | Sens | Atelier | Dessin | Projets et import | Compositions et comparaison |
-|---|---|---:|---:|---:|---:|
-| `READS` | n’écrit rien | 12 | 3 | 11 | 7 |
-| `DERIVES` | écrit des propositions, des aperçus ou des recherches dans leurs dossiers, sans changer l’état du projet | 0 | 8 | 1 | 0 |
-| `EXPORTS` | écrit à l’endroit demandé, sans toucher au projet | 2 | 0 | 5 | 1 |
-| `KEEPS` | ajoute une composition à la bibliothèque locale, sans toucher à un projet | 0 | 0 | 0 | 1 |
-| `CREATES` | crée un projet, avec un reçu qui permet de reprendre une création interrompue | 0 | 0 | 7 | 1 |
-| `COPIES` | de même, à partir d’un projet dont l’état vu par la personne est exigé | 0 | 0 | 1 | 0 |
-| `CHANGES` | change le projet : l’état vu par la personne est exigé et le journal est tenu | 15 | 11 | 7 | 2 |
+| Règle | Sens | Atelier | Dessin | Projets et import | Compositions et comparaison | Calculs et épaisseurs |
+|---|---|---:|---:|---:|---:|---:|
+| `READS` | n’écrit rien | 12 | 3 | 11 | 7 | 6 |
+| `DERIVES` | écrit des propositions, des aperçus ou des recherches dans leurs dossiers, sans changer l’état du projet | 0 | 8 | 1 | 0 | 0 |
+| `EXPORTS` | écrit à l’endroit demandé, sans toucher au projet | 2 | 0 | 5 | 1 | 1 |
+| `KEEPS` | ajoute une composition à la bibliothèque locale, sans toucher à un projet | 0 | 0 | 0 | 1 | 0 |
+| `CREATES` | crée un projet, avec un reçu qui permet de reprendre une création interrompue | 0 | 0 | 7 | 1 | 0 |
+| `COPIES` | de même, à partir d’un projet dont l’état vu par la personne est exigé | 0 | 0 | 1 | 0 | 0 |
+| `CHANGES` | change le projet : l’état vu par la personne est exigé et le journal est tenu | 15 | 11 | 7 | 2 | 7 |
 
-La liste des opérations qui exigent un projet à jour est maintenant tirée de ces déclarations, pour ces cinq domaines. La liste des créations de projet l’est entièrement. Avant, elles étaient tenues à part.
+La liste des opérations qui exigent un projet à jour est maintenant tirée de ces déclarations, pour ces sept domaines. La liste des créations de projet l’est entièrement. Avant, elles étaient tenues à part.
 
 ## Une opération oubliée fait échouer un test
 
 - Sans règle d’écriture, ou avec une règle inconnue, l’opération est refusée au chargement et par l’inventaire.
 - Sans contrat dans l’interface ou en Rust, les tests de contrat échouent, comme avant.
-- Ajoutée comme branche, elle dépasse le nombre de branches permis (37), qui ne peut que baisser.
+- Ajoutée comme branche, elle dépasse le nombre de branches permis (23), qui ne peut que baisser.
 - Le corpus appelle réellement chaque opération déclarée. Un test compare les fichiers avant et après : une opération qui écrit ailleurs que sa règle ne le permet le fait échouer. `CHANGES` n’est pas contrôlée ainsi : elle a le droit d’écrire dans le projet.
 
 ## Mêmes réponses, mêmes refus
@@ -64,6 +66,13 @@ Pour les compositions et la comparaison de projets :
 - **Aiguillage.** 7 596 demandes, 12 opérations : mêmes fonctions, mêmes arguments.
 - **Application installée.** Sur un affichage caché, avec deux projets et des calculs **fictifs** : proposer des bambous, varier un rythme, garder une composition et la relire dans la bibliothèque ; mesurer un vis-à-vis, chercher où densifier, appliquer ; charger deux projets, comparer leurs découpes et leurs calculs. Dix opérations sur 12. L’export de la comparaison passe par le sélecteur de fichiers et n’a pas été rejoué dans la fenêtre.
 
+Pour les calculs et les études d’épaisseur :
+
+- **Corpus complet.** Les trois dernières opérations sans appel réel, `launch_variant_study`, `resume_variant_study` et `variant_view`, en ont un : une étude **fictive**, sans solveur, dont le second calcul tombe en panne puis est repris. Le corpus appelle maintenant les 132 opérations.
+- **Réponses.** 196 appels avant et après, 125 928 valeurs stables. Sept écarts : des dates, une durée et la mémoire libre.
+- **Aiguillage.** 11 830 demandes, 14 opérations : mêmes fonctions, mêmes arguments.
+- **Application installée.** Sur un affichage caché, avec une plaque **fictive** et de vrais calculs Code_Aster et CalculiX : calculer avec puis sans étude de convergence, voir le résultat en 3D, modes de flambement, préparer et lancer deux épaisseurs, les comparer, comparer des montages. Sept opérations sur 14. Le flambement n’a rien écrit dans le projet. La charge-décharge, la reprise, les noms, la copie et l’export d’une étude n’ont pas été essayés dans la fenêtre.
+
 ## Un reçu pour le projet créé depuis une composition
 
 `create_project_from_composition` créait un projet sans reçu. Une création interrompue pouvait laisser un dossier incomplet, et une demande répétée était refusée. Elle passe maintenant par la même préparation que les autres créations :
@@ -82,4 +91,4 @@ La fenêtre ne proposait pas cette création. La bibliothèque des compositions 
 
 ## Suite
 
-Restent la mécanique et les études d’épaisseur, puis les choix du dossier. Les domaines gelés (relectures, reprise du journal) passeront en dernier.
+Restent la vérification de la machine (`doctor`), les entrées et les choix du dossier, puis les domaines gelés : relectures, revues et reprise du journal.

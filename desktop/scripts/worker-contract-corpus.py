@@ -39,16 +39,25 @@ def _fake_reinforcement_solver(case, work, solver, store=None):
 
 def _fake_calculation(case_path, solver, out):
     """A finished run written without any solver: its figures follow the thickness and mean nothing."""
-    from oxypanel.mechanical import manifest
+    from oxypanel.mechanical import manifest, physical_digest
     from oxypanel.mechanical_case import MechanicalCase, read_geometry, write_json
     from oxypanel.mechanical_limits import assess_limits
 
     case, source = MechanicalCase.load(case_path)
-    area, stress, deflection = read_geometry(case, source).area, 12 / case.thickness_mm, 0.2 / case.thickness_mm
+    geometry = read_geometry(case, source)
+    area, stress, deflection = geometry.area, 12 / case.thickness_mm, 0.2 / case.thickness_mm
     force = [part * area for part in case.surface_traction()]
     out.mkdir(parents=True)
+    corners = [(0, 0), (case.width_mm, 0), (case.width_mm, case.height_mm), (0, case.height_mm)]
+    nodes = {str(tag): [float(x), float(y), 0.0] for tag, (x, y) in enumerate(corners, 1)}
+    write_json(out / 'mesh.json', {'nodes': nodes, 'triangles': [[1, 2, 3], [1, 3, 4]]})
+    write_json(out / 'fields.json', {
+        'nodes_mm': nodes, 'displacements_mm': {tag: [0.0, 0.0, -deflection if tag == '3' else 0.0] for tag in nodes},
+        'stresses': {'components': ['NXX', 'NYY', 'NXY', 'MXX', 'MYY', 'MXY', 'QX', 'QY'], 'method': 'valeur fictive du corpus',
+                     'values': {tag: [stress * case.thickness_mm, 0, 0, 0, 0, 0, 0, 0] for tag in nodes}}})
     record = {'schema_version': 1, 'execution_status': 'completed', 'numerical_status': 'satisfactory',
               'qualification_status': 'not_evaluated', 'solver': solver, 'case': case.to_dict(),
+              'physical_sha256': physical_digest(case, geometry), 'artifacts': {'mesh': 'mesh.json', 'fields': 'fields.json'},
               'results': {'units': case.units, 'coordinates': 'X right, Y up, Z normal', 'numerical_status': 'satisfactory',
                           'warnings': [], 'mass_kg': area * case.thickness_mm * case.material.density_kg_m3 * 1e-9,
                           'max_displacement_mm': deflection, 'min_uz_mm': -deflection, 'max_uz_mm': 0.0,
@@ -407,7 +416,7 @@ def capture_corpus(base):
     numeric['name']='Atelier de recette'
     numeric['rules']['material'].update(value='S355 déclarée',source='Recette locale',date='2026-10-12')
     call('save_workshop_profile',path=review_project['path'],expected=profile['etag'],profile=numeric)
-    from oxypanel import dossier_choices, projects
+    from oxypanel import dossier_choices, projects, variant_study
     selected=dossier_choices.describe(projects.load(review_project['path'])[1])
     selected['choices']['pieces'][0]['bending_required']=True
     review_project=call('save_dossier_choices',path=review_project['path'],expected_choices_sha256=selected['etag'],choices=selected['choices'])
@@ -528,7 +537,23 @@ def capture_corpus(base):
     chosen = {side: {'path': row['path'], 'run_id': row['runs'][0]['id'], 'signature': row['runs'][0]['signature']}
               for side, row in zip(compared, offered)}
     call('compare_project_results', **chosen, with_views=False)
+    call('view_3d', path=compared['left'], panel=1, run_id=chosen['left']['run_id'])
     call('export_project_comparison', **chosen, destination=str(base / 'comparison'))
+    # A thickness study whose second calculation breaks down, then is resumed.
+    studied = compared['left']
+    study = call('create_variant_study', path=studied, panel=1, solver='aster', mode='run', thicknesses=[2, 4])['variant_study_id']
+
+    def breaks_down(case_path, solver, out):
+        if variant_study.MechanicalCase.load(case_path)[0].thickness_mm == 4:
+            raise OSError('panne fictive du corpus')
+        return _fake_calculation(case_path, solver, out)
+
+    with mock.patch.object(variant_study, 'run_case', breaks_down):
+        call('launch_variant_study', path=studied, study=study)
+    with mock.patch.object(variant_study, 'run_case', _fake_calculation):
+        call('resume_variant_study', path=studied, study=study)
+    call('variant_view', path=studied, study=study, index=2)
+    call('variant_comparison', path=studied, study=study, index_a=1, index_b=2)
     return {'provenance': 'real Python desktop_worker.dispatch; disposable projects; no solver launch, calculation results are fabricated; review API fixtures only', 'records': records}
 
 

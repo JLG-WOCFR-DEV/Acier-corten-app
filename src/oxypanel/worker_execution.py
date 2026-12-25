@@ -19,9 +19,7 @@ from .operation_registry import state_operations
 # desktop_worker.dispatch not declared yet. Explicit recovery uses its own validated-copy/pending-manifest
 # preconditions rather than old UI data.
 MUTATIONS = state_operations() | frozenset((
-    'calculate', 'rename_variant_study', 'variant_names_history',
-    'duplicate_variant_study', 'create_variant_study', 'launch_variant_study',
-    'resume_variant_study', 'examine_cutting_item', 'accept_cutting_review', 'save_dossier_inputs',
+    'examine_cutting_item', 'accept_cutting_review', 'save_dossier_inputs',
     'save_dossier_choices','examine_dossier_item','accept_dossier_review',
     'update_review_people', 'second_review', 'revoke_review',
 ))
