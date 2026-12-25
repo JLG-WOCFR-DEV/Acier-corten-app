@@ -149,8 +149,8 @@ test('live Python dispatch and request/response contracts match; new operations 
     writeFileSync(
       path,
       readFileSync(source, 'utf8').replace(
-        'if operation == "doctor":',
-        'if operation == "uncontracted_witness":\n        return {}\n    if operation == "doctor":',
+        'raise InputError("Commande worker inconnue"',
+        'if operation == "uncontracted_witness":\n        return {}\n    raise InputError("Commande worker inconnue"',
       ),
     );
     const result = checkWorkerOperations(path, python);

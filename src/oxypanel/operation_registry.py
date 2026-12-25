@@ -30,6 +30,7 @@ DOMAINS = (
     "comparison_operations",
     "calculation_operations",
     "thickness_operations",
+    "dossier_operations",
 )
 
 _handlers = {}

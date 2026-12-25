@@ -5,6 +5,14 @@ from .operation_registry import CHANGES, READS, operation, required_text, requir
 from .worker_events import emit
 
 
+@operation(writes=READS)
+def doctor(request):
+    """What this machine can mesh and calculate."""
+    from .doctor import diagnose
+
+    return diagnose()
+
+
 @operation(writes=CHANGES)
 def calculate(request):
     from . import projects

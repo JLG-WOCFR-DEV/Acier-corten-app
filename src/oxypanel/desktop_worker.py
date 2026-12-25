@@ -6,7 +6,6 @@ import sys
 import time
 import traceback
 from . import projects
-from .doctor import diagnose
 from .model import InputError
 from .worker_events import emit
 from .operation_registry import registered_handler, required_text as _required_text, required_value as _required_value
@@ -80,8 +79,6 @@ def dispatch(request):
     declared = registered_handler(operation)
     if declared:
         return declared(request)
-    if operation == "doctor":
-        return diagnose()
     if operation == "inspect_cutting_review":
         from .cutting_review import describe
 
@@ -115,14 +112,6 @@ def dispatch(request):
             _required_text(request, "record_sha256"),
             _required_text(request, "expected_identity_sha256"),
         )
-    if operation == "save_dossier_choices":
-        from .dossier_choices import save
-
-        return save(
-            _required_text(request, "path"),
-            _required_text(request, "expected_choices_sha256"),
-            _required_value(request, "choices"),
-        )
     if operation == "examine_dossier_item":
         from .dossier_review import examine
 
@@ -143,19 +132,6 @@ def dispatch(request):
             _required_value(request, "review_epoch"),
             _required_text(request, "journal_id"),
             request.get("expected_identity_sha256"),
-        )
-    if operation == "load_dossier_inputs":
-        from .dossier_inputs import describe
-
-        return describe(_required_text(request, "path"))
-    if operation == "save_dossier_inputs":
-        from .dossier_inputs import save
-
-        return save(
-            _required_text(request, "path"),
-            _required_text(request, "expected_dossier_sha256"),
-            _required_value(request, "inputs"),
-            request.get("local_copy"),
         )
     if operation == "examine_cutting_item":
         from .cutting_review import examine
