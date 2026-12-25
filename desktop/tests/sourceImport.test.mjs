@@ -180,6 +180,9 @@ test('new raster receipts require pinned parameters, bounded resources, source i
       c.normalization.holes = 1.5;
     },
     (c) => {
+      c.normalization.centering.max_shift_px = 9;
+    },
+    (c) => {
       c.artifacts.mask.bytes = 0;
     },
     (c) => {
@@ -194,6 +197,10 @@ test('new raster receipts require pinned parameters, bounded resources, source i
     change(altered.source_import.contract.preprocessing[2]);
     await assert.rejects(Effect.runPromise(decodeWorkerResponse(altered, 'open_project')), WorkerContractError);
   }
+  // Traced before the contours were centred: still readable.
+  const uncentred = structuredClone(snapshot);
+  delete uncentred.source_import.contract.preprocessing[2].normalization.centering;
+  assert.deepEqual(await Effect.runPromise(decodeWorkerResponse(uncentred, 'open_project')), uncentred);
   const legacy = structuredClone(snapshot);
   for (const key of ['schema_version', 'kind', 'parameters', 'limits', 'source_sha256', 'normalization', 'artifacts'])
     delete legacy.source_import.contract.preprocessing[2][key];

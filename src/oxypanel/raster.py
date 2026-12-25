@@ -213,32 +213,51 @@ def _normalize_svg(raw, target, width, height, limits, mask=None, scale=1):
             geometry = read_svg(repaired if recovered else raw, width, height, 0.001)
         finally:
             repaired.unlink(missing_ok=True)
-        write_svg(target, geometry, width, height, units="px")
-        _sized(target, limits)
-        reread = read_svg(target, width, height, 0.001)
 
         def topology(g):
             return len(polygons(g)), sum(len(p.interiors) for p in polygons(g))
 
-        difference = geometry.symmetric_difference(reread).area
-        deviation = 0 if geometry.is_empty and reread.is_empty else boundary_deviation(geometry, reread, 1e-7)
-        if (
-            not math.isfinite(deviation)
-            or deviation > 1e-7
-            or difference > max(1e-7, geometry.area * 1e-10)
-            or topology(geometry) != topology(reread)
-        ):
-            raise InputError("La normalisation modifie les contours.")
-        receipt = {
-            "version": 1,
-            "units": "px",
-            "reader": "strict_svg",
-            "passed": True,
-            "boundary_deviation_px": deviation,
-            "area_difference_px2": difference,
-            "components": topology(reread)[0],
-            "holes": topology(reread)[1],
-        }
+        def publish(shape):
+            """Write the drawing, read it again strictly, and measure what writing changed."""
+            write_svg(target, shape, width, height, units="px")
+            _sized(target, limits)
+            reread = read_svg(target, width, height, 0.001)
+            difference = shape.symmetric_difference(reread).area
+            deviation = 0 if shape.is_empty and reread.is_empty else boundary_deviation(shape, reread, 1e-7)
+            if (
+                not math.isfinite(deviation)
+                or deviation > 1e-7
+                or difference > max(1e-7, shape.area * 1e-10)
+                or topology(shape) != topology(reread)
+            ):
+                raise InputError("La normalisation modifie les contours.")
+            return {
+                "version": 1,
+                "units": "px",
+                "reader": "strict_svg",
+                "passed": True,
+                "boundary_deviation_px": deviation,
+                "area_difference_px2": difference,
+                "components": topology(reread)[0],
+                "holes": topology(reread)[1],
+            }
+
+        receipt = None
+        if mask is not None and not geometry.is_empty:
+            import numpy as np
+            from .raster_centering import center
+
+            with Image.open(mask) as binary:
+                metal = np.asarray(binary.convert("L")) == 0
+            centred, moved = center(geometry, metal, scale)
+            # Centring never costs an image: a drawing it would change otherwise keeps its trace.
+            if moved["vertices_kept"] < moved["vertices"] and topology(centred) == topology(geometry):
+                try:
+                    receipt = {**publish(centred), "centering": moved}
+                except InputError:
+                    receipt = None
+        if receipt is None:
+            receipt = publish(geometry)
         if recovered:
             receipt['isolated_pixels_recovered'] = recovered
         return receipt
@@ -406,6 +425,19 @@ def _repair_consistent(proof, pixels):
     )
 
 
+def _centering_consistent(proof):
+    from .raster_centering import MAX_SHIFT_PX
+
+    return (
+        set(proof) == {"version", "vertices", "vertices_kept", "max_shift_px"}
+        and proof["version"] == 1
+        and all(type(proof[key]) is int for key in ("version", "vertices", "vertices_kept"))
+        and 0 <= proof["vertices_kept"] < proof["vertices"]
+        and type(proof["max_shift_px"]) in (int, float)
+        and 0 <= proof["max_shift_px"] <= MAX_SHIFT_PX
+    )
+
+
 def _decode_result(
     stdout, child, paths, source_sha, info, threshold, black_is_metal, limits, repair=False, reading="light"
 ):
@@ -443,6 +475,7 @@ def _decode_result(
             or ('isolated_pixels_recovered' in proof and
                 (type(proof['isolated_pixels_recovered']) is not int
                  or not 1 <= proof['isolated_pixels_recovered'] <= proof['components']))
+            or ("centering" in proof and not _centering_consistent(proof["centering"]))
         ):
             raise ValueError("invalid normalization proof")
         if "mask_repair" in result and not (

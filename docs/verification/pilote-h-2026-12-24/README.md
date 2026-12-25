@@ -96,6 +96,25 @@ Mesure du 25 décembre sur les cinq images, panneau de 400 × 400 mm, après l'i
 - L'effet sur le temps de découpe et sur l'état du bord n'est pas mesuré. Seul un essai en atelier le dirait.
 - Les temps du moteur et le nombre de points à relire donnés plus haut datent d'avant ce changement. Rejoués une seule fois depuis, de l'image au dossier relu : bambou 25,0 s et 134 points, ramures 19,8 s et 62 points. Une partie du gain vient de la relecture par type.
 
+### Largeur du métal après le tracé
+
+Le moteur de tracé gardait le coin extérieur de chaque marche de pixel. Les bords droits étaient exacts, mais chaque bord oblique ou courbe débordait de sa forme : les trous grandissaient de 0,3 à 0,4 pixel par bord et le métal s'amincissait. Depuis le 25 décembre, chaque côté est recalé sur le milieu des pixels de bord, sans changer le nombre de pièces ni de trous.
+
+Écart moyen par bord, par rapport à l'image noir et blanc lue par le moteur :
+
+| Dessin | Avant | Après | Masse calculée | Constats |
+|---|---|---|---|---|
+| feuillage | −0,29 px | −0,01 px | 2,309 → 2,329 kg | 33 → 33 |
+| bambou | −0,35 px | −0,04 px | 1,489 → 1,519 kg | 126 → 145 |
+| vagues | −0,27 px | −0,01 px | 2,317 → 2,328 kg | 5 → 5 |
+| treillis | −0,28 px | 0,00 px | 1,321 → 1,348 kg | 94 → 82 |
+| ramures | −0,32 px | −0,02 px | 1,155 → 1,178 kg | 58 → 59 |
+
+- **Plus de constats sur le bambou, et c'est plus juste.** Les ouvertures trop larges cachaient des pointes et des cols trop étroits. Contrôle : un contour connu de 152 constats, transformé en image puis retracé, en rend 149 au lieu de 136.
+- Contrôle élargi : 24 essais sur les contours du bambou, des ramures et du feuillage (deux tracés de départ, images de 1 000 et 1 254 pixels, en gris et en noir et blanc). La surface fausse baisse dans tous les cas, de 14 à 71 %. Les constats par type se rapprochent du vrai 21 fois et restent à la même distance 3 fois.
+- Une image nettoyée sur une grille plus fine gardait aussi des marches ; elles sont retirées.
+- **Un projet déjà enregistré ne change pas tant qu'il n'est pas réanalysé.** S'il part directement d'une image, sa prochaine analyse retrace le dessin : le métal gagne environ 0,3 pixel par bord et la découpe est à relire.
+
 ## Réserves
 
 - **Matériel réel non vérifié** : écran réel, macOS, Windows, lecteur d'écran, imprimante, machine de découpe, logiciel de FAO de l'atelier.
@@ -113,6 +132,7 @@ Mesure du 25 décembre sur les cinq images, panneau de 400 × 400 mm, après l'i
 | Application installée, écran invisible | ancien projet ouvert, îlots reliés, appliqués, annulés, rétablis |
 | Nuances et mots du dossier | suite Python 2 890 réussis, 1 ignoré ; interface 866 ; deux archives publiées avec l'ancien texte relues par la version installée ; avertissement vu dans l'application installée, écran invisible |
 | Contours tracés depuis une image | suite Python 2 900 réussis, 1 ignoré ; interface 866, et le test qui pilote le navigateur ; ancien projet de ramures réanalysé dans l'application installée, écran invisible : le nouveau constat est en tête de liste. Message d'import vérifié par test, pas à l'écran |
+| Largeur du métal après le tracé | suite Python 2 915 réussis, 1 ignoré ; interface 866 ; formes de cotes connues (barre droite, à 15° et 30°, disque, tige de 6 px), en métal et en ouverture |
 | Relecture par type (`8b8b446`) | suite Python 2 874 réussis, 1 ignoré ; interface 866 ; contrats Rust 4 et moteur Rust 31 ; mêmes recettes navigateur ; fichier principal 516,6 Kio, total 2 346,4 Kio pour 2 347 |
 | Relecture par type, application installée, écran invisible | groupe coché, un point seul coché, constat le plus étroit montré, découpe du bambou validée avec ses 174 points nommés |
 | Pages du pilote, navigateur sans fenêtre | réponses et temps gardés après rechargement, exports relus par les bilans, aucun appel réseau |

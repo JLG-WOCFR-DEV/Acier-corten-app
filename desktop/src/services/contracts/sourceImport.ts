@@ -165,6 +165,15 @@ const Conversion = record({
     components: nonnegative.check(Schema.isInt()),
     holes: nonnegative.check(Schema.isInt()),
     isolated_pixels_recovered: optional(integer),
+    // Absent from the traces made before 25 December 2026, whose slanted edges sat outside their shape.
+    centering: optional(
+      record({
+        version: Schema.Literal(1),
+        vertices: integer,
+        vertices_kept: nonnegative.check(Schema.isInt()),
+        max_shift_px: nonnegative.check(Schema.isLessThanOrEqualTo(1.5)),
+      }),
+    ),
   }),
   mask_repair: optional(MaskRepair),
   // Written only when the image is not read on its grey level.
