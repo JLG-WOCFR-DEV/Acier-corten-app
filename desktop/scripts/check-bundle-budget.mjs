@@ -182,7 +182,8 @@ const defaultBudget = 120;
 // main from 520 to 521.1 KiB, budget 520 → 522. Total 2 362.5 KiB; budget 2 358 → 2 363.
 // 25 December, roadmap L3: two more chunks on demand cost 2.3 KiB of imports and exports, for 48 KiB less at startup.
 // Total 2 364.8 KiB; budget 2 363 → 2 366.
-const totalBudget = 2366;
+// Same day, a kept composition becomes a project: its button and action. Total 2 366.1 KiB; budget 2 366 → 2 367.
+const totalBudget = 2367;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

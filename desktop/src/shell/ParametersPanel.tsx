@@ -240,6 +240,7 @@ export function ParametersPanel({
           onFrame={model.framingAvailable ? actions.frameImport : undefined}
           onAdapt={() => actions.adaptFormat()}
           onSeries={() => actions.adaptFormat('series')}
+          onCreateFromComposition={(entry) => void actions.createFromComposition(entry)}
         />
       </Activity>
       <Activity mode={mode === 'mechanics' ? 'visible' : 'hidden'}>

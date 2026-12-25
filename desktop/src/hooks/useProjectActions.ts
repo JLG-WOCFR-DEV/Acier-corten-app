@@ -711,6 +711,27 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
       ]);
     }
   }
+  /** A kept composition becomes a project of its own; the open one keeps its drawing. */
+  async function createFromComposition(entry: { id: string; title: string }) {
+    if (!native || busy || !requireSaved()) return;
+    let parent: string;
+    try {
+      parent = projectsFolder || (await defaultProjectsFolder());
+    } catch (e) {
+      setError(String(e));
+      return;
+    }
+    const response = await perform({
+      operation: 'create_project_from_composition',
+      entry_id: entry.id,
+      destination: newProjectPath(parent, `${entry.title}.svg`),
+      title: entry.title,
+    });
+    if (!response) return;
+    goStep('motif');
+    setRunChoice('');
+    setMessages([`Projet créé et analysé depuis « ${entry.title} ». Le projet précédent est inchangé.`]);
+  }
   async function restoreProject() {
     if (!requireSaved()) return;
     try {
@@ -776,6 +797,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     previewCorrection,
     backupProject,
     duplicateProject,
+    createFromComposition,
     restoreProject,
   };
 }

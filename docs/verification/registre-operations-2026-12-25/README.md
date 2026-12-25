@@ -72,7 +72,7 @@ Pour les compositions et la comparaison de projets :
 - la même demande répétée rend le même projet, sans en créer un second ;
 - arrêtée de force avant la préparation, elle peut être abandonnée ; après, elle peut être terminée. Les deux cas ont été essayés avec un vrai arrêt du processus.
 
-Aucun bouton ne lance encore cette création : la bibliothèque des compositions propose seulement « Reprendre », qui remet les réglages dans le projet ouvert. Le reçu n’a donc pas pu être essayé dans la fenêtre.
+La fenêtre ne proposait pas cette création. La bibliothèque des compositions a maintenant un bouton « Créer un projet » à côté de « Reprendre ». Le projet est rangé dans le dossier des projets, puis analysé et ouvert ; le précédent est inchangé. Essayé dans l’application installée avec un bambou proposé par l’application.
 
 ## Deux refus corrigés
 

@@ -81,6 +81,7 @@ type GeometryParametersProps = {
   onFrame?: () => void;
   onAdapt?: () => void;
   onSeries?: () => void;
+  onCreateFromComposition: (entry: { id: string; title: string }) => void;
   onCompare?: () => void;
   importBlocked?: boolean;
   onReviewLocate?: (panel: number, finding: Data | null) => void;
@@ -123,6 +124,7 @@ export function GeometryParameters({
   onFrame,
   onAdapt,
   onSeries,
+  onCreateFromComposition,
   onCompare,
   importBlocked,
   onReviewLocate,
@@ -618,6 +620,8 @@ export function GeometryParameters({
                     preserved={protectedZones}
                     onPreservedChange={setProtectedZones}
                     perform={perform}
+                    unsaved={unsaved}
+                    onCreateProject={onCreateFromComposition}
                     onKeepOriginal={() => {
                       setProposal(null);
                       setLivePreview(null);

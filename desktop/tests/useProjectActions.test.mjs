@@ -286,6 +286,28 @@ test('backups, restore then reopen and independent duplication retain their oper
   assert.equal(duplicate.state.step, 'motif');
   assert.equal(duplicate.state.runChoice, '');
 });
+test('a kept composition becomes a project in the projects folder, never over an unsaved entry', async () => {
+  const entry = { id: 'comp-0123456789ab', title: 'Bambou · graine 1' };
+  const f = fixture({}, [{}]);
+  await f.make().createFromComposition(entry);
+  const { destination, ...request } = f.calls[0];
+  assert.deepEqual(request, {
+    operation: 'create_project_from_composition',
+    entry_id: entry.id,
+    title: entry.title,
+  });
+  assert.match(destination, /^\/projects\/Bambou · graine 1 \d{4}-\d\d-\d\d /);
+  assert.equal(f.state.step, 'motif');
+  assert.match(f.state.messages[0], /précédent est inchangé/);
+  const refused = fixture({}, [undefined]);
+  await refused.make().createFromComposition(entry);
+  assert.equal(refused.state.step, undefined);
+  for (const blocked of [{ unsaved: true }, { busy: true }, { native: false }]) {
+    const g = fixture(blocked);
+    await g.make().createFromComposition(entry);
+    assert.equal(g.calls.length, 0, JSON.stringify(blocked));
+  }
+});
 test('cancelled native dialogs launch nothing and rejected dialogs expose the error', async () => {
   for (const name of ['backupProject', 'restoreProject', 'exportPanel']) {
     const f = fixture();

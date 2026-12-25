@@ -21,6 +21,8 @@ type Props = {
   onPreservedChange: (zones: Rect[]) => void;
   perform: (payload: Data) => Promise<Data | undefined>;
   onKeepOriginal: () => void;
+  unsaved: boolean;
+  onCreateProject: (entry: { id: string; title: string }) => void;
 };
 
 type DerivedEntry = {
@@ -78,6 +80,8 @@ export default function CompositionVariantsPanel({
   onPreservedChange,
   perform,
   onKeepOriginal,
+  unsaved,
+  onCreateProject,
 }: Props) {
   const [family, setFamily] = useState<FamilyId>('bamboo');
   const [denseZones, setDenseZones] = useState<'none' | 'bottom' | 'center' | 'top' | 'left' | 'right'>('bottom');
@@ -510,13 +514,23 @@ export default function CompositionVariantsPanel({
                 <strong>{entry.title}</strong> ({entry.family} · v{entry.provenance?.generator_version} ·{' '}
                 {entry.integrity === 'verified' ? 'SHA-256 vérifié' : entry.integrity}) — {entry.provenance?.source} (
                 {entry.provenance?.attempts} essais, {decimals(entry.provenance?.duration_ms ?? 0, 0)} ms)
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => resumeFrom({ id: entry.id, label: entry.title, parameters: entry.parameters })}
-                >
-                  Reprendre
-                </button>
+                <div className="composition-actions">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => resumeFrom({ id: entry.id, label: entry.title, parameters: entry.parameters })}
+                  >
+                    Reprendre
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!native || busy || applying || unsaved || entry.integrity !== 'verified'}
+                    aria-label={`Créer un projet depuis « ${entry.title} »`}
+                    onClick={() => onCreateProject({ id: entry.id, title: entry.title })}
+                  >
+                    Créer un projet
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
