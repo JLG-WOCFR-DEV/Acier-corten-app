@@ -78,6 +78,8 @@ export async function exerciseWorkspace() {
   const key = Object.keys(localStorage).find((name) => name.startsWith('oxypanel.editing:'));
   const copy = JSON.parse(localStorage.getItem(key));
   await click('Abandonner');
+  await until(() => !localStorage.getItem(key), 'the abandoned entry kept its copy');
+  check('an abandoned entry is not offered again', !document.querySelector('.settings-recovery'));
   localStorage.setItem(key, JSON.stringify({ ...copy, id: crypto.randomUUID() }));
   await enter(field('Intervalle'), 43);
   const recovery = () => document.querySelector('.settings-recovery');

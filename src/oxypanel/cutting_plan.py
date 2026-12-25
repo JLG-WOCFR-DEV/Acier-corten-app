@@ -176,12 +176,12 @@ def render(stream, files, manifest, edition=EDITION):
 
 def export(directory, expected_manifest, destination):
     if not isinstance(expected_manifest, str) or len(expected_manifest) != 64:
-        raise InputError("Empreinte de pièces gelées requise.", code="review_context")
+        raise InputError("Empreinte de pièces approuvées requise.", code="review_context")
     inspected = frozen.inspect(directory, expected_manifest)
     directory = Path(directory).resolve()
     raw = frozen._read(frozen._path(directory, "manifest.json"))
     if hashlib.sha256(raw).hexdigest() != expected_manifest:
-        raise InputError("Les pièces gelées ont changé.", code="review_context_conflict")
+        raise InputError("Les pièces approuvées ont changé.", code="review_context_conflict")
     manifest = json.loads(raw)
     files = {}
     for name in ["inputs.json", "reviews.json"] + [
@@ -201,7 +201,7 @@ def export(directory, expected_manifest, destination):
     if target.suffix.lower() != ".pdf":
         raise InputError("Destination PDF requise.")
     if target.is_relative_to(directory):
-        raise InputError("Enregistrez le plan hors des pièces gelées.")
+        raise InputError("Enregistrez le plan hors des pièces approuvées.")
     if target.exists():
         raise InputError("Destination déjà présente ; aucun fichier remplacé.")
     if not target.parent.is_dir():

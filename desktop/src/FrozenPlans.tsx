@@ -61,7 +61,7 @@ export default function FrozenPlans({
       )
         throw Error('Le projet a changé. Recommencez.');
       if (!offer || offer.state !== 'ready')
-        throw Error(offer?.reason ?? 'Terminez les deux revues avant de geler les pièces.');
+        throw Error(offer?.reason ?? 'Terminez les deux revues avant d’enregistrer cette version.');
       const result = await perform({
         operation: 'freeze_workshop_pieces',
         path,

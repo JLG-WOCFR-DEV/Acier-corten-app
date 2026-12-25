@@ -55,6 +55,8 @@ export type ProjectActionDeps = {
   // Setters the actions drive.
   setConfig: (value: SetStateAction<Data | null>) => void;
   setUnsaved: (value: boolean) => void;
+  /** The person gave up the entry: its recovery copy has no reason to come back. */
+  onAbandon: () => void;
   setError: Setter<string>;
   setMessages: Setter<string[]>;
   setRecoveryPath: Setter<string>;
@@ -119,6 +121,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     parsedIssue,
     setConfig,
     setUnsaved,
+    onAbandon,
     setError,
     setMessages,
     setRecoveryPath,
@@ -317,6 +320,7 @@ export function createProjectActions(deps: ProjectActionDeps, state: ActionState
     const restored = restoredDraft(data.project);
     setConfig(restored.values);
     setUnsaved(restored.unsaved);
+    onAbandon();
     setError('');
   }
   function restoreProportions() {

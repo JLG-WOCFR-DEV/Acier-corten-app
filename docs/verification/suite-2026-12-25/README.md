@@ -1,6 +1,6 @@
-# Lot I · Constats nommés et dessin retracé · 25 décembre 2026
+# Lot I · Constats nommés, dessin retracé et petits restes · 25 décembre 2026
 
-Travail des lignes I1 et I2 de la [feuille de route](../../product/ROADMAP_CLAUSTRAS_2026-12-20.md#suite).
+Travail des lignes I1, I2 et I4 de la [feuille de route](../../product/ROADMAP_CLAUSTRAS_2026-12-20.md#suite).
 
 ## I1 · Un nom français pour chaque constat
 
@@ -45,3 +45,34 @@ Deux aides sans rapport avec cet outil s’affichaient à côté. Elles ont ét�
 
 - Réservé aux projets d’un panneau créés avec un brief et un masque PNG. Un projet d’image ordinaire se retrace déjà à la réanalyse. S’il a été corrigé, il faut annuler jusqu’à l’image.
 - Un projet importé en SVG n’a pas d’image de départ. L’outil n’y est pas proposé.
+
+## I4 · Petits restes
+
+- **« Pièces approuvées »** : les écrans, les refus et les documents disent maintenant pièces approuvées et version, plus « pièces gelées ». Les phrases des éditions 1 et 2 du dossier restent mot pour mot, pour que les anciennes archives soient reconnues. Un test refuse le retour de l’ancien mot.
+- **Saisie abandonnée** : « Abandonner », dans les réglages, écarte aussi sa copie de secours, et la copie dont elle avait été restaurée. « Réglages à récupérer » ne la propose plus, même après réouverture. La copie laissée par une autre session reste proposée.
+- **Autres renforts corrigés** : pendant la recherche, chaque solution reçoit les mêmes corrections de découpe que la principale, dans la limite de flèche admise. Une solution qui deviendrait identique à une autre garde son dessin d’origine.
+- **Code mort** : `MotifMenu.tsx`, `PrivacyTrials.tsx` avec `TrialDialog`, leur modèle, leurs fonctions de catalogue et leurs styles sont retirés. Aucun écran ne les appelait.
+
+### Coût de la correction des autres renforts
+
+Même recherche avec l’ancien et le nouveau code, lancés en même temps, un seul passage par cas.
+
+| Panneau | Constats de la solution 2, avant | Après | Flèche de la solution 2 | Masse ajoutée | Durée avant | Après |
+|---|---:|---:|---:|---:|---:|---:|
+| Feuillage | 0 | 0 | 0,142 mm | 4,8 g | 263 s | 263 s |
+| Ramures | 4 | 1 | 0,151 → 0,146 mm | 3,1 → 7,8 g | 263 s | 360 s |
+
+La solution principale est la même dans les deux versions. Le constat restant de « Ramures » porte sur la part ouverte du panneau. Au quatrième tour, aucune correction essayée ne le levait : la carte l’affiche.
+
+### Dans l’application installée
+
+Essai sur un affichage caché, avec le projet « Ramures » de 400 × 400 mm.
+
+- **Saisie abandonnée** : une hauteur modifiée puis abandonnée n’est plus proposée, ni après réouverture du projet.
+- **Après un arrêt brutal** : la copie est proposée, restaurée, puis abandonnée. Les deux copies sont écartées et rien ne revient à la réouverture.
+- **Renforts** : avec les trois tours par défaut, les deux solutions affichent « Constats de découpe : aucun ». La recherche a duré environ 11 minutes, pendant que les suites de tests occupaient la machine. Cette durée n’est pas une mesure.
+
+### Limites
+
+- Les libellés « approuvées » et le cas de la copie d’une autre session sont couverts par les tests, sans revue dans l’application.
+- Écran réel, macOS et Windows non essayés.

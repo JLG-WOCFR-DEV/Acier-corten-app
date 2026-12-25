@@ -135,6 +135,58 @@ def test_each_other_answer_is_calculated_on_the_verification_mesh():
     assert _search(alternatives=False)["others"] == []
 
 
+def _too_open(margin_mm2):
+    """OPEN_AREA until the panel has gained this much metal."""
+    needed = _tongue().area + margin_mm2
+
+    def analyze(geometry):
+        if geometry.area >= needed:
+            return {"findings": []}
+        evidence = {
+            "open_area_percent": 100 * (1 - geometry.area / 60000),
+            "threshold_percent": 100 * (1 - needed / 60000),
+        }
+        return {
+            "findings": [{"code": "OPEN_AREA", "severity": "warning", "position_mm": [100, 150], "evidence": evidence}]
+        }
+
+    return analyze
+
+
+def test_each_other_answer_gets_the_cutting_repairs_of_the_main_one():
+    analyze, calls = _too_open(1200), []
+    raw = _search(analyze=analyze, repair=False)
+    assert raw["others"] and all(rs.finding_codes(analyze(item["geometry"])) for item in raw["others"])
+    solve = _fake_factory(calls)(None, None, "calculix")
+    found = _search(solve, analyze=analyze)
+    assert len(found["others"]) == len(raw["others"])
+    for before, item in zip(raw["others"], found["others"]):
+        assert not rs.finding_codes(analyze(item["geometry"]))
+        # The option stays the one that was picked, with its repairs behind.
+        assert item["steps"][: len(before["steps"])] == before["steps"] and len(item["steps"]) > len(before["steps"])
+        assert item["repair"]["findings_before"] == ["OPEN_AREA"] and item["repair"]["findings_after"] == []
+        assert item["screen_mm"] <= item["repair"]["allowed_mm"]
+    shapes = [found["geometry"], *(item["geometry"] for item in found["others"])]
+    for index, first in enumerate(shapes):
+        assert not any(so.same_metal(first, second, _tongue()) for second in shapes[index + 1 :])
+    # One folder per run: two answers never write under the same label.
+    screened = [label for label, mesh in calls if mesh != 4.0]
+    assert len(screened) == len(set(screened)) and any(
+        label.startswith("solution-2-correction-1") for label in screened
+    )
+
+
+def test_repairs_that_would_draw_a_kept_answer_leave_the_option_as_screened(monkeypatch):
+    raw = _search(analyze=_too_open(1200), repair=False)
+    main = raw["geometry"]
+    monkeypatch.setattr(rs, "_repair", lambda *_: ({}, main, [], {"max_displacement_mm": 0.1}))
+    context = {"original": _tongue(), "progress": lambda message: None}
+    kept = [(item["geometry"], item["steps"]) for item in raw["others"]]
+    others = rs._repair_others(context, main, raw["others"], 0.3, 0.02, 3, None)
+    assert [(item["geometry"], item["steps"]) for item in others] == kept
+    assert not any("repair" in item for item in others)
+
+
 def test_the_bridge_limit_is_searched_for_and_explained():
     free = _search()
     lengths = [so.visible_length([step]) for step in free["steps"] if step["kind"] == "bridge"]

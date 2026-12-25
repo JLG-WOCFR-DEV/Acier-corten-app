@@ -93,7 +93,7 @@ def check_inventory(files):
 
 def capture(directory, expected):
     if not isinstance(expected, str) or not re.fullmatch("[a-f0-9]{64}", expected):
-        raise InputError("Empreinte des pièces gelées requise.", code="review_context")
+        raise InputError("Empreinte des pièces approuvées requise.", code="review_context")
     frozen.inspect(directory, expected)
     directory = Path(directory)
     raw = frozen._read(frozen._path(directory, "manifest.json"))
@@ -439,7 +439,7 @@ def export(directory, expected_manifest, destination):
         raise InputError("Destination déjà présente ; lien conservé.")
     target = requested.resolve()
     if target.suffix.lower() != ".zip" or target.is_relative_to(Path(directory).resolve()):
-        raise InputError("Enregistrez le ZIP hors des pièces gelées.")
+        raise InputError("Enregistrez le ZIP hors des pièces approuvées.")
     if target.exists() or not target.parent.is_dir():
         raise InputError("Destination déjà présente ou dossier absent.")
     temporary = None

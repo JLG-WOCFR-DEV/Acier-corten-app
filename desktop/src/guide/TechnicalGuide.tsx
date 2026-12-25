@@ -317,10 +317,10 @@ export default function TechnicalGuide({ onClose }: { onClose: () => void }) {
               les tolérances.
             </p>
             <p>
-              Le parcours atelier permet d’enregistrer une revue de découpe puis une revue du dossier, de geler les
-              pièces et de préparer un ZIP contenant les documents associés. Les pièces, révisions et accords sont
-              identifiés par empreinte. Le téléchargement et la déclaration locale de transmission sont deux actions
-              distinctes. Une modification de contexte peut demander une nouvelle revue.
+              Le parcours atelier permet d’enregistrer une revue de découpe puis une revue du dossier, d’enregistrer une
+              version des pièces approuvées et de préparer un ZIP contenant les documents associés. Les pièces,
+              révisions et accords sont identifiés par empreinte. Le téléchargement et la déclaration locale de
+              transmission sont deux actions distinctes. Une modification de contexte peut demander une nouvelle revue.
             </p>
           </section>
 

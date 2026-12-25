@@ -28,11 +28,11 @@ MAX_PACKAGES = 16
 def validate_refs(project):
     refs = project.get("frozen_pieces", [])
     if not isinstance(refs, list) or len(refs) > MAX_PACKAGES:
-        raise InputError("Historique de pièces gelées incompatible", code="review_context")
+        raise InputError("Historique de pièces approuvées incompatible", code="review_context")
     ids = set()
     for ref in refs:
         if isinstance(ref, dict) and type(ref.get("schema_version")) is int and ref["schema_version"] > 1:
-            raise FutureSchema("Pièces gelées futures conservées")
+            raise FutureSchema("Pièces approuvées futures conservées")
         if (
             not isinstance(ref, dict)
             or set(ref)
@@ -66,14 +66,14 @@ def validate_refs(project):
             or not ref["created_utc"]
             or ref["authorizes_export"] is not False
         ):
-            raise InputError("Référence de pièces gelées incompatible", code="review_context")
+            raise InputError("Référence de pièces approuvées incompatible", code="review_context")
         ids.add(ref["id"])
     return refs
 
 
 def approvals(cutting, dossier):
     if cutting["status"] != "accepted" or dossier["status"] != "accepted":
-        raise InputError("Revoir la découpe et le dossier avant de geler les pièces.", code="review_incomplete")
+        raise InputError("Revoir la découpe et le dossier avant d’enregistrer cette version.", code="review_incomplete")
     return {
         scope: deepcopy(
             {
@@ -95,7 +95,7 @@ def preparation(root):
             "state": "blocked",
             "revision": project["active_revision"],
             "approval_sha256": None,
-            "reason": "Revoir la découpe et le dossier avant de geler les pièces.",
+            "reason": "Revoir la découpe et le dossier avant d’enregistrer cette version.",
             "authorizes_export": False,
         }
         try:
@@ -115,27 +115,27 @@ def _path(root, name):
         or ".." in PurePosixPath(name).parts
         or "\\" in name
     ):
-        raise InputError("Chemin de pièces gelées refusé", code="review_context")
+        raise InputError("Chemin de pièces approuvées refusé", code="review_context")
     path = Path(root) / name
     current = Path(root)
     if current.is_symlink():
-        raise InputError("Lien de pièces gelées refusé", code="review_context")
+        raise InputError("Lien de pièces approuvées refusé", code="review_context")
     for part in PurePosixPath(name).parts:
         current = current / part
         if current.is_symlink():
-            raise InputError("Lien de pièces gelées refusé", code="review_context")
+            raise InputError("Lien de pièces approuvées refusé", code="review_context")
     if not path.is_file():
-        raise InputError("Pièce gelée absente", code="review_context")
+        raise InputError("Pièce approuvée absente", code="review_context")
     return path
 
 
 def _read(path):
     if path.stat().st_size > MAX_FILE_BYTES:
-        raise InputError("Pièce gelée trop volumineuse", code="review_context")
+        raise InputError("Pièce approuvée trop volumineuse", code="review_context")
     with path.open("rb") as stream:
         value = stream.read(MAX_FILE_BYTES + 1)
     if len(value) > MAX_FILE_BYTES:
-        raise InputError("Pièce gelée trop volumineuse", code="review_context")
+        raise InputError("Pièce approuvée trop volumineuse", code="review_context")
     return value
 
 
@@ -188,7 +188,7 @@ def report_files(root, project, bindings):
         for name, expected in inventory["files"].items():
             value = _read(journal._safe(directory / "result", name))
             if hashlib.sha256(value).hexdigest() != expected:
-                raise InputError("Rapport remplacé pendant le gel.", code="review_context_conflict")
+                raise InputError("Rapport remplacé pendant l’enregistrement de la version.", code="review_context_conflict")
             result[prefix + "result/" + name] = value
     return result
 
@@ -211,7 +211,7 @@ def reread(files, settings, panels):
                 else:
                     value = proof(path, geometry, settings, f"Panneau {index}", panel.get("dxf_roundtrip"))
                 if not value["passed"]:
-                    raise InputError("Les pièces gelées relues ne correspondent pas au dessin.", code="review_context")
+                    raise InputError("Les pièces approuvées relues ne correspondent pas au dessin.", code="review_context")
                 proofs[suffix] = {**value, "sha256": hashlib.sha256(files[prefix + "." + suffix]).hexdigest()}
             result.append({"panel": index, "wkt_sha256": hashlib.sha256(files[prefix + ".wkt"]).hexdigest(), **proofs})
     return result
@@ -222,24 +222,24 @@ def freeze(root, expected_revision, expected_approval):
         _, project = projects.load(root)
         refs = validate_refs(project)
         if len(refs) >= MAX_PACKAGES:
-            raise InputError("Historique de pièces gelées plein ; copies conservées.", code="review_context")
+            raise InputError("Historique de pièces approuvées plein ; copies conservées.", code="review_context")
         cutting = cutting_review.describe(root, project)
         dossier = dossier_review.describe(root, project)
         binding = approvals(cutting, dossier)
         if project["active_revision"] != expected_revision or digest(binding) != expected_approval:
             raise InputError(
-                "Les revues ont changé. Actualisez avant de geler les pièces.", code="review_context_conflict"
+                "Les revues ont changé. Actualisez avant d’enregistrer cette version.", code="review_context_conflict"
             )
         revision, folder, report = projects.active(root, project)
         files = {}
         for name, expected in report["artifacts"].items():
             value = _read(journal._safe(folder, name))
             if hashlib.sha256(value).hexdigest() != expected:
-                raise InputError("Fichier remplacé pendant le gel.", code="review_context_conflict")
+                raise InputError("Fichier remplacé pendant l’enregistrement de la version.", code="review_context_conflict")
             files["geometry/" + name] = value
         value = _read(folder / "report.json")
         if hashlib.sha256(value).hexdigest() != revision["report_sha256"]:
-            raise InputError("Rapport remplacé pendant le gel.", code="review_context_conflict")
+            raise InputError("Rapport remplacé pendant l’enregistrement de la version.", code="review_context_conflict")
         files["geometry/report.json"] = value
         payload = {
             "settings": project["settings"],
@@ -263,7 +263,7 @@ def freeze(root, expected_revision, expected_approval):
         if payload["brief_sha256"]:
             files["cutting-brief.json"] = _read(journal._safe(root, "cutting-brief.json"))
             if hashlib.sha256(files["cutting-brief.json"]).hexdigest() != payload["brief_sha256"]:
-                raise InputError("Brief remplacé pendant le gel.", code="review_context_conflict")
+                raise InputError("Brief remplacé pendant l’enregistrement de la version.", code="review_context_conflict")
         files["inputs.json"] = encoded(payload)
         files["reviews.json"] = encoded(
             {
@@ -279,7 +279,7 @@ def freeze(root, expected_revision, expected_approval):
             or sum(len(v) for v in files.values()) > MAX_BYTES
             or any(len(v) > MAX_FILE_BYTES for v in files.values())
         ):
-            raise InputError("Pièces gelées trop volumineuses", code="review_context")
+            raise InputError("Pièces approuvées trop volumineuses", code="review_context")
         manifest = {
             "schema_version": 1,
             "kind": KIND,
@@ -296,7 +296,7 @@ def freeze(root, expected_revision, expected_approval):
         }
         # Verify the live approvals again after reading all bytes, before staging.
         if preparation(root)["approval_sha256"] != expected_approval:
-            raise InputError("Le projet a changé pendant le gel.", code="review_context_conflict")
+            raise InputError("Le projet a changé pendant l’enregistrement de la version.", code="review_context_conflict")
         identifier = "frozen-" + uuid4().hex
         directory = "frozen-pieces/" + identifier
         destination = journal._safe(root, directory)
@@ -328,19 +328,19 @@ def inspect(directory, expected_manifest=None):
     try:
         result = _inspect(Path(directory))
         if expected_manifest is not None and result["manifest_sha256"] != expected_manifest:
-            raise InputError("Le gel ne correspond plus à son empreinte enregistrée.", code="review_context_conflict")
+            raise InputError("La version enregistrée ne correspond plus à son empreinte.", code="review_context_conflict")
         return result
     except InputError:
         raise
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
-        raise InputError("Pièces gelées absentes, modifiées ou incompatibles.", code="review_context") from error
+        raise InputError("Pièces approuvées absentes, modifiées ou incompatibles.", code="review_context") from error
 
 
 def _inspect(directory):
     raw = _read(_path(directory, "manifest.json"))
     manifest = json.loads(raw)
     if type(manifest.get("schema_version")) is int and manifest["schema_version"] > 1:
-        raise FutureSchema("Version future de pièces gelées conservée")
+        raise FutureSchema("Version future de pièces approuvées conservée")
     if (
         set(manifest)
         != {
@@ -360,7 +360,7 @@ def _inspect(directory):
         or manifest["purpose"] != PURPOSE
         or manifest["authorizes_export"] is not False
     ):
-        raise InputError("Objet de pièces gelées non pris en charge.", code="review_context")
+        raise InputError("Objet de pièces approuvées non pris en charge.", code="review_context")
     inventory = manifest["files"]
     if (
         not isinstance(inventory, dict)
@@ -368,17 +368,17 @@ def _inspect(directory):
         or set(inventory) <= {"manifest.json"}
         or "manifest.json" in inventory
     ):
-        raise InputError("Inventaire de pièces gelées incompatible.", code="review_context")
+        raise InputError("Inventaire de pièces approuvées incompatible.", code="review_context")
     actual = set()
     for index, path in enumerate(directory.rglob("*")):
         if index > 200:
-            raise InputError("Inventaire de pièces gelées trop volumineux.", code="review_context")
+            raise InputError("Inventaire de pièces approuvées trop volumineux.", code="review_context")
         if path.is_symlink():
-            raise InputError("Lien de pièces gelées refusé.", code="review_context")
+            raise InputError("Lien de pièces approuvées refusé.", code="review_context")
         if path.is_file():
             actual.add(str(path.relative_to(directory)))
     if actual != set(inventory) | {"manifest.json"}:
-        raise InputError("Inventaire de pièces gelées incomplet.", code="review_context")
+        raise InputError("Inventaire de pièces approuvées incomplet.", code="review_context")
     files = {}
     total = 0
     for name, expected in inventory.items():
@@ -390,13 +390,13 @@ def _inspect(directory):
             or not isinstance(expected["sha256"], str)
             or not re.fullmatch("[a-f0-9]{64}", expected["sha256"])
         ):
-            raise InputError("Empreinte de pièce gelée incompatible.", code="review_context")
+            raise InputError("Empreinte de pièce approuvée incompatible.", code="review_context")
         total += expected["bytes"]
         if total > MAX_BYTES:
-            raise InputError("Pièces gelées trop volumineuses.", code="review_context")
+            raise InputError("Pièces approuvées trop volumineuses.", code="review_context")
         value = _read(_path(directory, name))
         if len(value) != expected["bytes"] or hashlib.sha256(value).hexdigest() != expected["sha256"]:
-            raise InputError("Pièce gelée modifiée.", code="review_context")
+            raise InputError("Pièce approuvée modifiée.", code="review_context")
         files[name] = value
     inputs = json.loads(files["inputs.json"])
     proof = json.loads(files["reviews.json"])
@@ -419,7 +419,7 @@ def _inspect(directory):
         "publication_verified_at_freeze",
         "authorizes_export",
     }:
-        raise InputError("Déclarations de gel incompatibles.", code="review_context")
+        raise InputError("Déclarations de la version incompatibles.", code="review_context")
     required_files = {"geometry/" + name for name in report["artifacts"]} | {
         "geometry/report.json",
         "inputs.json",
@@ -436,7 +436,7 @@ def _inspect(directory):
         or len(inputs["reports"]) > 3
         or len({r["run_id"] for r in inputs["reports"]}) != len(inputs["reports"])
     ):
-        raise InputError("Rapports gelés incompatibles.", code="review_context")
+        raise InputError("Rapports de la version incompatibles.", code="review_context")
     for saved in inputs["reports"]:
         prefix = "reports/" + saved["run_id"] + "/"
         record = json.loads(files[prefix + "record.json"])
@@ -449,7 +449,7 @@ def _inspect(directory):
         for name, sha in inventory["files"].items():
             required_files.add(prefix + "result/" + name)
             if hashlib.sha256(files[prefix + "result/" + name]).hexdigest() != sha:
-                raise InputError("Fichier de rapport gelé modifié.", code="review_context")
+                raise InputError("Fichier de rapport de la version modifié.", code="review_context")
         data = json.loads(files[prefix + "result/" + ("study.json" if record["study"] else "run.json")])
         if (
             digest(record) != saved["record_sha256"]
@@ -465,7 +465,7 @@ def _inspect(directory):
         ):
             raise InputError("Rapport différent du dossier approuvé.", code="review_context")
     if set(files) != required_files:
-        raise InputError("Fichier hors du gel approuvé.", code="review_context")
+        raise InputError("Fichier étranger aux pièces approuvées.", code="review_context")
     for name, expected in report["artifacts"].items():
         if hashlib.sha256(files["geometry/" + name]).hexdigest() != expected:
             raise InputError("Fichier différent du rapport approuvé.", code="review_context")
@@ -474,7 +474,7 @@ def _inspect(directory):
         or proof["publication_verified_at_freeze"] is not True
         or digest(binding) != manifest["approval_sha256"]
     ):
-        raise InputError("Contexte des pièces gelées incompatible.", code="review_context")
+        raise InputError("Contexte des pièces approuvées incompatible.", code="review_context")
     if (
         set(proof["records"]) != {"cutting", "dossier"}
         or set(binding) != {"cutting", "dossier"}
@@ -547,7 +547,7 @@ def _inspect(directory):
     ):
         raise InputError("Déclarations différentes du dossier approuvé.", code="review_context")
     if workshop_profile.describe(inputs["workshop"]["profile"])["etag"] != inputs["workshop"]["etag"]:
-        raise InputError("Profil gelé modifié.", code="review_context")
+        raise InputError("Profil atelier de la version modifié.", code="review_context")
     if (
         cutting["revision_id"] != manifest["revision"]
         or cutting["report_sha256"] != hashlib.sha256(files["geometry/report.json"]).hexdigest()

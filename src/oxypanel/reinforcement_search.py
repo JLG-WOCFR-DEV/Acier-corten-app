@@ -710,6 +710,8 @@ def search(
             baseline_mm=base["max_displacement_mm"],
             target_mm=target_mm,
         )
+        if repair:
+            others = _repair_others(context, geometry, others, admitted, min_gain, max_repair_rounds, base_analysis)
     answers = [{"steps": steps, "geometry": geometry}, *others]
     for answer in answers:
         answer.update(verification=[], error=None)
@@ -786,6 +788,32 @@ def _best(geometry, steps, peak_mm, base):
     }
 
 
+def _repair_others(context, main, others, admitted_mm, min_gain, max_rounds, base_analysis):
+    """The same cutting repairs for each other answer, so that the cards compare finished drawings.
+
+    An answer whose repairs would draw one already kept stays as it was screened: it was picked for its difference."""
+    original, kept = context["original"], [main]
+    for index, item in enumerate(others, 2):
+        allowed = max(admitted_mm, item["screen_mm"] * (1 + min_gain))
+        # The live preview follows the main path only.
+        own = {
+            **context,
+            "stiff_peak": item["screen_mm"],
+            "show": lambda *_: None,
+            "label": f"solution-{index}-",
+            "progress": lambda message, index=index: context["progress"](
+                f"Solution {index}, {message[0].lower()}{message[1:]}"
+            ),
+        }
+        report, geometry, steps, result = _repair(
+            own, item["geometry"], item["steps"], allowed, max_rounds, base_analysis
+        )
+        if result is not None and not any(solutions.same_metal(geometry, other, original) for other in kept):
+            item.update(geometry=geometry, steps=steps, screen_mm=result["max_displacement_mm"], repair=report)
+        kept.append(item["geometry"])
+    return others
+
+
 def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
     """Greedy repair of cutting findings. Each round ranks repairs by the cutting analysis
     alone, then screens the best ones and keeps the first whose deflection stays allowed."""
@@ -811,7 +839,7 @@ def _repair(context, geometry, steps, allowed_mm, max_rounds, base_analysis):
             before_counts = _void_counts(geometry, settings)
             analyzed_by_sig = {}
             for n, step in enumerate(repair_candidates(geometry, analysis, settings), 1):
-                label = f"correction-{index}-candidat-{n}"
+                label = f"{context.get('label', '')}correction-{index}-candidat-{n}"
                 entry = {
                     "label": label,
                     "description": describe(step),
@@ -1237,6 +1265,7 @@ def _propose_others(context, found, report):
             "meets_target": None if report["target_mm"] is None else finest["final_mm"] <= report["target_mm"],
             "added_area_mm2": added["added_area_mm2"],
             "added_mass_g": added["added_mass_g"],
+            **({"repair": item["repair"]} if item.get("repair") else {}),
         }
         try:
             item["proposal"] = corrections._propose(

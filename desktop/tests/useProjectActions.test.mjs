@@ -35,6 +35,7 @@ function fixture(overrides = {}, responses = []) {
     selectionMatches: () => true,
     adopt: () => true,
     goStep: (value) => (state.step = value),
+    onAbandon: () => (state.abandoned = (state.abandoned ?? 0) + 1),
     perform: async (payload) => {
       calls.push(payload);
       return responses.shift();
@@ -100,6 +101,7 @@ test('recording sends the editable settings and abandoning restores an independe
   f.make().abandon();
   assert.equal(f.state.config.settings.thickness_mm, 3);
   assert.equal(f.state.unsaved, false);
+  assert.equal(f.state.abandoned, 1);
   f.state.config.settings.thickness_mm = 99;
   assert.equal(f.deps.data.project.settings.thickness_mm, 3);
 });

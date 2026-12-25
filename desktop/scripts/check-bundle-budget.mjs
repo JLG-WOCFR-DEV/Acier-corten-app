@@ -173,7 +173,9 @@ const defaultBudget = 120;
 // contract. Total 2 348.5 KiB; budget 2 347 → 2 349.
 // 25 December, photographs of a coupon: the form, the checked thumbnails and the withdrawal, all in the coupon's own
 // on-demand chunk, and three operations in the contract. Total 2 356.0 KiB; budget 2 349 → 2 357.
-const totalBudget = 2357;
+// 25 December, an abandoned entry closes its recovery copies. The two unused menus removed the same day were already
+// left out of the bundle. Total 2 357.1 KiB; budget 2 357 → 2 358.
+const totalBudget = 2358;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

@@ -75,5 +75,5 @@ Ajouté en même temps : si l'affichage plante, la fenêtre montre un message et
 - **Écran réel** : tout a été vu sur un écran invisible, sous Linux. macOS, Windows et lecteur d'écran n'ont pas été essayés.
 - **Étude de convergence avec Code_Aster** sur le feuillage renforcé : la maille de 3 mm aboutit (0,1344 mm), celle de 1,5 mm est refusée pour précision insuffisante. L'écran l'annonce et laisse la flèche « non confirmée ». Cause non cherchée : ce code est gelé.
 - **Changer d'avis après avoir appliqué** un renfort demande une nouvelle recherche, même après « Annuler ».
-- **Autres solutions** : seule la piste principale reçoit la correction automatique des constats de découpe. Les constats des autres sont affichés.
+- **Autres solutions** : seule la piste principale reçoit la correction automatique des constats de découpe. Les constats des autres sont affichés. Levé le 25 décembre, voir [I4](../suite-2026-12-25/README.md#i4--petits-restes).
 - **Vue 3D d'aperçu** : elle ne montre le renfort qu'une fois appliqué. Le dessin 2D le montre dès la proposition.

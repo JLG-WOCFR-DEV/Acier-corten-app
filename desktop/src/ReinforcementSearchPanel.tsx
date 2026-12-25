@@ -127,12 +127,12 @@ export default function ReinforcementSearchPanel({
     <div className="reinforcement-search-panel" data-reinforcement-search="auto">
       <p className="helper">
         Part du point le plus mobile sous le cas mécanique du projet. Chaque tour crible quelques ponts, congés et
-        épaississements locaux sur maille de 6 mm et garde le meilleur. Les avertissements de découpe restants sont
-        ensuite corrigés un à un, sans dépasser la flèche visée. La géométrie finale est recalculée sur maille de 3 mm,
-        avec jusqu’à deux autres solutions au dessin différent. Sur un grand panneau, les mailles sont élargies pour
-        tenir dans le budget de triangles, et l’écran l’annonce avant le premier calcul. Comptez plusieurs minutes : la
-        meilleure piste s’affiche sur le dessin au fil du calcul, et vous pouvez arrêter à tout moment. Rien n’est
-        appliqué sans votre accord.
+        épaississements locaux sur maille de 6 mm et garde le meilleur, avec jusqu’à deux autres solutions au dessin
+        différent. Les avertissements de découpe restants sont ensuite corrigés un à un sur chaque solution, sans
+        dépasser la flèche admise. Chaque dessin obtenu est recalculé sur maille de 3 mm. Sur un grand panneau, les
+        mailles sont élargies pour tenir dans le budget de triangles, et l’écran l’annonce avant le premier calcul.
+        Comptez plusieurs minutes : la meilleure piste s’affiche sur le dessin au fil du calcul, et vous pouvez arrêter
+        à tout moment. Rien n’est appliqué sans votre accord.
       </p>
       {searchCase && (
         <section className="reinforcement-search-case" aria-label="Cas calculé">

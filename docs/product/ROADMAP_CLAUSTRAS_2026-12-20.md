@@ -48,7 +48,7 @@ Tailles relatives : **S**, un changement isolé. **M**, plusieurs couches et un 
 | I1 | Donner un nom français à chaque constat du dossier. 23 codes, dont `SHEET_FORMAT` et `WIND_YIELD`, s’imprimaient tels quels dans la première page et la demande de devis. Donner leur propre message dans l’application à `SHEET_FORMAT` et `CUT_DENSITY_OUTSIDE_DOMAIN`. | S | Aucun code en capitales dans les documents. Un nouveau code sans nom fait échouer un test. Les archives des éditions 1 à 3 restent valides. **Fait le 25 décembre** : [relevé](../verification/suite-2026-12-25/README.md). |
 | I2 | Retracer un dessin importé avant la correction des contours, depuis l’image conservée dans le projet, sans créer un autre projet. | M | L’image d’origine donne le même tracé qu’un import neuf. Annuler rend le dessin précédent. Les corrections faites à la main qui seraient perdues sont annoncées avant. Sans image dans le projet, l’action n’est pas proposée. **Fait le 25 décembre** pour les projets créés avec un brief et un masque PNG, revu dans l’application installée : [relevé](../verification/suite-2026-12-25/README.md). |
 | I3 | Corriger ce que les séances 1 et 2 auront gêné. | À estimer | Chaque correction cite la séance et le geste. Le geste est rejoué. |
-| I4 | Solder les petits restes : messages qui disent encore « pièces gelées », brouillon abandonné toujours proposé dans « Réglages à récupérer », correction en un clic absente des renforts alternatifs, code mort `MotifMenu.tsx` et `TrialDialog`. | S | Un test par comportement corrigé. Le code mort est retiré après recherche de ses usages. |
+| I4 | Solder les petits restes : messages qui disent encore « pièces gelées », brouillon abandonné toujours proposé dans « Réglages à récupérer », correction en un clic absente des renforts alternatifs, code mort `MotifMenu.tsx` et `TrialDialog`. | S | Un test par comportement corrigé. Le code mort est retiré après recherche de ses usages. **Fait le 25 décembre**, revu dans l’application installée : [relevé](../verification/suite-2026-12-25/README.md#i4--petits-restes). |
 
 #### J · La boucle Oxymax · J1 et J3 sans attendre, le reste après la première pièce mesurée
 
@@ -80,7 +80,7 @@ Tailles relatives : **S**, un changement isolé. **M**, plusieurs couches et un 
 
 **Migration native.** Elle ne démarre pas tant que les séances H2 n’ont pas montré une gêne que l’interface actuelle ne peut pas lever. La [phase 0](#migration) reste acquise.
 
-**Ordre retenu.** I1, I2 et J1 sont faits. Suivent I4, puis I3 dès que les deux premières séances sont rendues. Si une séance bloque, I3 passe en tête.
+**Ordre retenu.** I1, I2, I4 et J1 sont faits. Suit I3, dès que les deux premières séances sont rendues. Si une séance bloque, I3 passe en tête.
 
 <a id="constats"></a>
 ## 2. État de chaque étape du parcours
@@ -90,7 +90,7 @@ Tailles relatives : **S**, un changement isolé. **M**, plusieurs couches et un 
 | 1. Choisir | 38 motifs, import, brouillons, bibliothèque de compositions, redressement des photos | Préférence des utilisateurs non mesurée |
 | 2. Décrire | Brief, arbitrage D11, cinq familles de compositions rejouables hors ligne | Aucune mesure de gain face au parcours précédent |
 | 3. Protéger et corriger | Règle unique `check_preserved`, correction en un clic, contours d’image recentrés sur le bord dessiné | Un dessin importé avant se retrace depuis son image (I2). Zones rectangulaires seulement (K2) |
-| 4. Choisir un renfort | Jusqu’à trois solutions distinctes, longueur de pont limitée | Pas de correction en un clic sur les solutions non retenues (I4) |
+| 4. Choisir un renfort | Jusqu’à trois solutions distinctes, longueur de pont limitée | Les autres solutions sont corrigées pendant la recherche (I4). Changer de renfort après « Annuler » demande une nouvelle recherche |
 | 5. Évaluer l’usage | Scène, points de vue, intervalles, besoin comparé à la mesure | Aucun panneau posé pour vérifier |
 | 6. Comprendre la tenue | Poids propre, champs, comparateur, rapport de validité par grandeur | Aucune pièce mesurée. Convergence Code_Aster non obtenue à 1,5 mm sur le feuillage renforcé |
 | 7. Demander un devis | Fiche de questions, coupon, placement, dossier relu, réponse fournisseur | Aucun coupon découpé, donc aucune photo réelle. Aucune valeur confirmée par Oxymax |

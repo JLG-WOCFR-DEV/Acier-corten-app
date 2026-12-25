@@ -180,9 +180,3 @@ export function expandCatalog(catalog: { entries: CompactMotif[] }): { entries: 
     })),
   };
 }
-
-export function legacyEntries(catalog: { entries: Motif[] }, kind: 'preset' | 'trial') {
-  return catalog.entries
-    .filter((row) => row.legacy?.kind === kind)
-    .map((row) => ({ ...row, catalogId: row.id, id: row.legacy!.id }));
-}

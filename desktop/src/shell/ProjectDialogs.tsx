@@ -16,6 +16,7 @@ type ProjectDialogsProps = {
   native: boolean;
   busy: boolean;
   unsaved: boolean;
+  abandoned: number;
   error: string;
   perform: (payload: Data) => Promise<Data | undefined>;
   cancel?: () => Promise<unknown>;
@@ -49,6 +50,7 @@ export function ProjectDialogs({
   native,
   busy,
   unsaved,
+  abandoned,
   error,
   perform,
   background,
@@ -130,6 +132,7 @@ export function ProjectDialogs({
           data={data}
           config={config}
           unsaved={unsaved}
+          abandoned={abandoned}
           native={native}
           busy={busy}
           request={background}

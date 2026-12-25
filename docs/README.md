@@ -21,7 +21,7 @@ La [roadmap du 10 octobre](product/ROADMAP_IA_EFFORT_2026-10-10.md) garde les co
 | Référence mécanique et unités | [Protocole](mechanics/PROTOCOL.md) |
 | Données atelier encore nécessaires | [Données à obtenir](qualification/DONNEES_A_OBTENIR.md) |
 | Photos du coupon, 25 décembre | [Relevé de J1](verification/photos-coupon-2026-12-25/README.md) |
-| Constats nommés et dessin retracé, 25 décembre | [Relevé du lot I](verification/suite-2026-12-25/README.md) |
+| Constats nommés, dessin retracé et petits restes, 25 décembre | [Relevé du lot I](verification/suite-2026-12-25/README.md) |
 | Pilote du lot H, 24 décembre | [Temps du moteur, installation propre, défauts corrigés](verification/pilote-h-2026-12-24/README.md), [mode d’emploi des essais avec des personnes](../benchmarks/claustras-oxymax/pilote-h/README.md) |
 | Vérification du lot 0 | [Baseline](verification/baseline-2026-10-06/README.md), [responsive natif](verification/native-audit-2026-10/README.md) |
 | Matériaux et finitions de l’aperçu | [Recette](verification/materials-2026-10-02/README.md) |

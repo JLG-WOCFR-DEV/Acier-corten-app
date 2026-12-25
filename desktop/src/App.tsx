@@ -237,6 +237,7 @@ export default function App({
       return next;
     });
   }
+  const [abandoned, setAbandoned] = useState(0);
   const actions = useProjectActions({
     native,
     busy,
@@ -268,6 +269,7 @@ export default function App({
     parsedIssue: model.parsedIssue,
     setConfig,
     setUnsaved,
+    onAbandon: () => setAbandoned((current) => current + 1),
     setError,
     setMessages,
     setRecoveryPath,
@@ -621,6 +623,7 @@ export default function App({
         native={native}
         busy={busy}
         unsaved={unsaved}
+        abandoned={abandoned}
         error={error}
         perform={perform}
         background={background}
