@@ -189,7 +189,8 @@ def check_contours(geometry):
     except InputError as error:
         raise InputError(
             "Un ajour toucherait le bord de la plaque ou un autre ajour en un point : rien n’y tiendrait à la découpe. "
-            "Choisissez une autre disposition, un autre format ou l’autre façon d’adapter."
+            "Choisissez une autre disposition, un autre format ou l’autre façon d’adapter.",
+            code="format_contact",
         ) from error
 
 
@@ -223,13 +224,16 @@ def _adapt_panel(geometry, locks, settings, target, mode):
         field = (frame["left"], frame["top"], width - frame["right"], height - frame["bottom"])
         new_field = (frame["left"], frame["top"], new_width - frame["right"], new_height - frame["bottom"])
         if min(new_field[2] - new_field[0], new_field[3] - new_field[1]) <= 0:
-            raise InputError("Le cadre conservé ne laisse aucune place au dessin sur ce format.")
+            raise InputError(
+                "Le cadre conservé ne laisse aucune place au dessin sur ce format.", code="format_no_room"
+            )
         if mode == "redistribute":
             moved = [_spread(p, field, new_field) for p in openings]
             if any(p.bounds[i] < new_field[i] - CLOSE_MM or p.bounds[i + 2] > new_field[i + 2] + CLOSE_MM
                    for p in moved for i in (0, 1)):
                 raise InputError(
-                    "Un ajour est plus grand que la place laissée par le cadre : choisissez le recadrage."
+                    "Un ajour est plus grand que la place laissée par le cadre : choisissez le recadrage.",
+                    code="format_opening_too_large",
                 )
         else:
             # Never below 1: metal bars would become thinner than those already checked.

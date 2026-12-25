@@ -10,7 +10,7 @@ from shapely.ops import unary_union
 
 from oxypanel import projects
 from oxypanel.desktop_worker import dispatch
-from oxypanel.format_adaptation import fixing_holes, prepare
+from oxypanel.format_adaptation import check_contours, fixing_holes, prepare
 from oxypanel.model import InputError
 from oxypanel.project_creation import _inventory
 from oxypanel.svg import write_svg
@@ -175,6 +175,21 @@ def test_a_drawing_of_round_holes_has_no_fixing_of_its_own():
 def test_unreadable_requests_are_refused(tmp_path, bad):
     with pytest.raises(InputError):
         _preview(_project(tmp_path), **bad)
+
+
+def test_a_format_the_drawing_does_not_fit_says_what_to_do(tmp_path):
+    tall = box(0, 0, 900, 1800).difference(unary_union([box(x, 60, x + 60, 1740) for x in range(60, 781, 120)]))
+    root = _project(tmp_path, tall)
+    with pytest.raises(InputError) as refused:
+        _preview(root, width_mm=900, height_mm=1700)
+    assert refused.value.code == "format_opening_too_large"
+    assert _preview(root, width_mm=900, height_mm=1700, mode="crop")["panels"]
+    with pytest.raises(InputError) as refused:
+        _preview(root, width_mm=100, height_mm=1700, mode="crop")
+    assert refused.value.code == "format_no_room"
+    with pytest.raises(InputError) as refused:
+        check_contours(box(0, 0, 100, 100).difference(unary_union([box(20, 20, 50, 50), box(50, 50, 80, 80)])))
+    assert refused.value.code == "format_contact"
 
 
 def _opened_figures(root, adaptation):

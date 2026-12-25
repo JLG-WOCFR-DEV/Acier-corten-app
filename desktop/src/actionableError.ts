@@ -181,6 +181,21 @@ const guidance: Record<string, Guidance> = {
     consequence: 'Le cadrage n’a pas été appliqué.',
     next: 'Rouvrez le projet, puis préparez le cadrage.',
   },
+  format_opening_too_large: {
+    title: 'Un ajour ne tient pas dans ce format',
+    consequence: 'Le projet n’a pas changé.',
+    next: 'Choisissez « Recadrer », ou un format plus grand.',
+  },
+  format_contact: {
+    title: 'Des ajours se toucheraient',
+    consequence: 'Le projet n’a pas changé.',
+    next: 'Choisissez l’autre façon d’adapter le dessin, ou un autre format.',
+  },
+  format_no_room: {
+    title: 'Format trop petit',
+    consequence: 'Le cadre garde ses cotes et ne laisse aucune place au dessin. Le projet n’a pas changé.',
+    next: 'Choisissez un format plus grand.',
+  },
   straighten_corners: {
     title: 'Coins à replacer',
     consequence: 'La photo n’a pas été redressée.',

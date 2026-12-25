@@ -70,6 +70,20 @@ test('import failures and explicit recovery retain distinct guidance', () => {
   for (const operation of ['preview_import', 'prepare_import_candidate'])
     assert.deepEqual(operationIssue(envelope(operation, 'schema', 'Réglage hors limites')).next, 'Corrigez les champs signalés.');
 });
+test('a format the drawing does not fit is a choice to change, not an interrupted operation', () => {
+  for (const [code, next] of [
+    ['format_opening_too_large', /Recadrer/],
+    ['format_contact', /autre façon d’adapter/],
+    ['format_no_room', /format plus grand/],
+  ]) {
+    const issue = operationIssue(
+      JSON.stringify({ kind: 'worker_error', operation: 'preview_format', code, message: 'Refus précis' }),
+    );
+    assert.notEqual(issue.title, 'Opération interrompue');
+    assert.match(issue.next, next);
+    assert.match(issue.detail, /Refus précis/);
+  }
+});
 test('availability failures remain distinct and do not request automatic solver substitution', () => {
   assert.equal(capabilityIssue('available', 'ok'), null);
   for (const reason of ['docker_unavailable', 'image_missing', 'native_linux_x86_required']) {
