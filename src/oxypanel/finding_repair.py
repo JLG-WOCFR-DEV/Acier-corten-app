@@ -16,6 +16,7 @@ from shapely import wkt
 from shapely.geometry import Point
 
 from . import reinforcement_search as rs
+from .finding_names import TITLES, title
 from .geometry import metal_signature
 from .mechanical_case import strict
 from .model import InputError, Settings
@@ -28,28 +29,6 @@ NOTICE = (
 UNSUPPORTED = {"DISCONNECTED_METAL"}
 # Refusals carry this code so the app shows their reason, not a generic interruption (recette 2.4).
 CODE = "finding_repair"
-# Same titles as desktop/src/journeyMessages.ts, for the refusal message shown as is.
-TITLES = {
-    "CLOSE_CUTS": "découpes trop proches",
-    "CLOSE_CUTS_MORE": "autres découpes proches",
-    "SMALL_CUTOUT": "ouverture étroite",
-    "CUTOUT_NECK": "col d’ouverture étroit",
-    "CUTOUT_TIP": "pointe d’ouverture fine",
-    "THIN_METAL": "métal fin",
-    "EROSION_DISCONNECTION": "pont à vérifier",
-    "EROSION_COLLAPSE": "métal trop fin",
-    "CUT_DENSITY": "découpes très denses",
-    "LONG_BRIDGE": "pont long à élargir",
-    "OPEN_AREA": "panneau très ajouré",
-    "CANTILEVER": "porte-à-faux fragile",
-    "DISCONNECTED_METAL": "métal détaché",
-}
-# Named in the dossier, but lifted by a new trace of the image rather than by a repair.
-OTHER_TITLES = {"STEPPED_CONTOUR": "contour en marches d’escalier"}
-
-
-def title(code):
-    return TITLES.get(code) or OTHER_TITLES.get(code, code)
 
 
 def pick_finding(analysis, code, position_mm=None):

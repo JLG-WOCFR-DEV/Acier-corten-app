@@ -6,14 +6,15 @@ first page of the dossier state how many findings remain and the narrowest value
 
 from collections import Counter
 
-from .finding_repair import title
+from .finding_names import CONTEXT_TITLES, title
 from .workshop_profile import upgrade
 
 # Wording of the documents a workshop receives. A published archive is checked by rebuilding it byte for
 # byte, so each change of wording is an edition and the former ones stay readable:
 # 1, before 24 December 2026: no findings; 2, 24 December: findings on the first page and in the request;
-# 3: plain words, format, thickness and grade on the first page, steel grades compared.
-EDITION = 3
+# 3: plain words, format, thickness and grade on the first page, steel grades compared;
+# 4, 25 December: every kind of finding has a French name.
+EDITION = 4
 
 # Evidence that holds a width measured on the drawing, with the limit it is held against.
 MEASURES = (
@@ -38,7 +39,7 @@ def _mm(value):
     return f"{value:.2f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
-def summary(panel):
+def summary(panel, edition=EDITION):
     """Counts by kind, most frequent first, and the narrowest measure of each limit that is not met."""
     findings = panel.get("findings", [])
     counts = Counter(f["code"] for f in findings if not f["code"].endswith("_MORE"))
@@ -53,7 +54,7 @@ def summary(panel):
         # The analysis lists a bounded number of close cuts and sums up the others.
         "at_least": any(f["code"].endswith("_MORE") for f in findings),
         "kinds": [
-            {"code": code, "label": title(code), "count": n}
+            {"code": code, "label": code if edition < 4 and code in CONTEXT_TITLES else title(code), "count": n}
             for code, n in sorted(counts.items(), key=lambda r: (-r[1], r[0]))
         ],
         "narrowest": narrowest,

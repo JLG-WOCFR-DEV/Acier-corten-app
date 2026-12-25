@@ -1,6 +1,8 @@
 import html
 import json
 
+from .finding_names import title
+
 
 ICONS = {"ok": "✓", "review": "◐", "blocked": "●"}
 
@@ -26,12 +28,17 @@ def occlusion_text(occlusion):
                       for angle, value in zip(occlusion["angles_deg"], occlusion["occluded"]))
 
 
+def finding_name(code):
+    name = title(code)
+    return name[:1].upper() + name[1:]
+
+
 def write_html(path, report, previews):
     esc = html.escape
     cards = []
     for panel,svg in zip(report["panels"],previews):
         m = panel["metrics"]
-        issues = "".join(f'<li><strong>{esc(f["code"])}</strong> — {esc(f["message"])}</li>' for f in panel["findings"])
+        issues = "".join(f'<li><strong>{esc(finding_name(f["code"]))}</strong> — {esc(f["message"])}</li>' for f in panel["findings"])
         review = panel.get("dxf_roundtrip",{}).get("passed",False)
         link = f'<a href="{esc(panel["dxf_file"])}">DXF de revue</a>' if panel.get("dxf_file") else "DXF non exporté : géométrie rejetée"
         mesh = panel.get("mesh",{})

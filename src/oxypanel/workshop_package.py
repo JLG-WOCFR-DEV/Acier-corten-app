@@ -190,7 +190,7 @@ def findings_html(report, inputs, edition, notice):
         return "".join(f"<li>{html.escape(line)}</li>" for line in lines)
 
     panels = "".join(
-        f"<h3>P{panel['index']:02d}</h3><ul>{rows(dossier_findings.sentences(dossier_findings.summary(panel), edition))}</ul>"
+        f"<h3>P{panel['index']:02d}</h3><ul>{rows(dossier_findings.sentences(dossier_findings.summary(panel, edition), edition))}</ul>"
         for panel in report["panels"]
     )
     missing, provisional = dossier_findings.to_confirm(inputs["workshop"]["profile"])

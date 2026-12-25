@@ -6,7 +6,7 @@ import pytest
 from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 
-from oxypanel.finding_repair import title
+from oxypanel.finding_names import title
 from oxypanel.geometry import analyze
 from oxypanel.model import Settings
 from oxypanel.verdict import CODES

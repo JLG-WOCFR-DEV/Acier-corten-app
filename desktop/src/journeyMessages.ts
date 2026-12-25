@@ -157,6 +157,16 @@ const findingMessages: Record<string, FindingMessage> = {
     explanation: 'Position relevée par l’inspection laser.',
     next: 'Examinez cette zone sur le dessin.',
   },
+  CUT_DENSITY_OUTSIDE_DOMAIN: {
+    title: 'Limite de densité sans valeur pour cette tôle',
+    explanation: 'La limite de l’atelier ne couvre pas cette nuance, cette épaisseur ou ce procédé.',
+    next: 'Demandez à l’atelier la limite applicable à cette tôle.',
+  },
+  SHEET_FORMAT: {
+    title: 'Panneau plus grand que la tôle',
+    explanation: 'Le panneau ne tient dans aucun format de tôle connu, marges comprises.',
+    next: 'Réduisez le panneau, partagez-le en plusieurs, ou ajoutez le format disponible au profil de l’atelier.',
+  },
   OPEN_AREA: {
     title: 'Panneau très ajouré',
     explanation: 'Plus de la moitié de la tôle part en chutes : le risque de voilage à la découpe augmente nettement.',

@@ -371,15 +371,34 @@ def test_first_page_and_quotation_state_what_the_drawing_does_not_meet(root, tmp
     assert sheet["panels"][0]["findings"]["narrowest"][0]["measured_mm"] == 0.625
 
 
-@pytest.mark.parametrize("edition", [1, 2])
+def too_wide(report):
+    report["panels"][0]["findings"].append(
+        {"code": "SHEET_FORMAT", "severity": "warning", "message": "x", "position_mm": None, "evidence": {}}
+    )
+
+
+def test_the_dossier_never_prints_the_code_of_a_finding(root, tmp_path):
+    rewrite_report(root, too_wide)
+    _, _, result = exported(root, tmp_path)
+    with zipfile.ZipFile(result["file"]) as archive:
+        index = archive.read("index.html").decode()
+        sheet = json.loads(archive.read(quotation.JSON_NAME))
+    assert "panneau plus grand que la tôle (1)" in index and "SHEET_FORMAT" not in index
+    assert {"code": "SHEET_FORMAT", "label": "panneau plus grand que la tôle", "count": 1} in sheet["panels"][0]["findings"]["kinds"]
+
+
+@pytest.mark.parametrize("edition", [1, 2, 3])
 def test_archives_published_in_a_former_wording_stay_valid(root, tmp_path, monkeypatch, edition):
+    rewrite_report(root, too_wide)
     current = package.assemble
     monkeypatch.setattr(package, "assemble", lambda raw, inner, files, _=None: current(raw, inner, files, edition))
     _, _, result = exported(root, tmp_path)
     monkeypatch.undo()
     with zipfile.ZipFile(result["file"]) as archive:
         index = archive.read("index.html").decode()
-        assert ("Constats sur le dessin" in index) == (edition == 2) and "au moment du gel" in index
+        assert ("Constats sur le dessin" in index) == (edition >= 2) and ("au moment du gel" in index) == (edition < 3)
+        # The bare code was printed until edition 4: such a dossier is still recognised.
+        assert ("SHEET_FORMAT" in index) == (edition >= 2)
     assert package.inspect(result["file"])["archive_verified"] is True
 
 

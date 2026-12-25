@@ -236,7 +236,7 @@ def build(report, profile, pieces, attachments, *, requester=None, edition=EDITI
                 "total_estimated_piercings": metrics["closed_cut_contours"] * quantity,
                 "estimates_status": "provisional",
                 "verdict": _qualified(panel["verdict"]),
-                **({"findings": dossier_findings.summary(panel)} if edition >= 2 else {}),
+                **({"findings": dossier_findings.summary(panel, edition)} if edition >= 2 else {}),
             }
         )
     named = profile["rules"]["material"]["value"]
