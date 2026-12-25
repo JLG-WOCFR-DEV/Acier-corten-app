@@ -544,13 +544,11 @@ def update_step(root, step_id, parameters=None, enabled=None):
 
 def select_preview(root, step_id):
     """Read one step. This does not change the designated output."""
-    root, project = projects.load(root)
-    recipe = _load(_directory(root, project['recipe_id']))
+    root, _, directory, recipe = _recipe_for_update(root)
     before = recipe['output_step_id']
     step = next((item for item in recipe['steps'] if item['id']==step_id), None)
     if step is None or step.get('status') != 'ok':
         raise InputError('Cette étape n’a pas de géométrie à prévisualiser')
-    directory = _directory(root, recipe['id'])
     settings = strict(Settings, recipe['settings'])
     panels = _evaluation_panels(directory, recipe, step)
     pieces = [affinity.translate(panel, xoff=(index)*(settings.panel_width_mm+settings.gap_mm)) for index, panel in enumerate(panels)]

@@ -27,6 +27,14 @@ def test_old_project_has_no_recipe_until_adoption(tmp_path):
     assert again['steps'][0]['output_sha256'] == adopted['recipe']['steps'][0]['output_sha256']
 
 
+def test_a_step_cannot_be_previewed_without_a_recipe(tmp_path):
+    source = tmp_path/'source.svg'
+    source.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200"><path fill-rule="evenodd" d="M0 0H100V200H0Z M40 20H60V50H40Z"/></svg>')
+    projects.new_project(tmp_path/'project', source, {'panel_width_mm': 100, 'panel_height_mm': 200})
+    with pytest.raises(InputError, match='Aucune recette adoptée'):
+        recipe.select_preview(tmp_path/'project', 'step-import')
+
+
 def test_failed_step_stays_visible_and_only_designated_output_is_applied(tmp_path):
     root = triptych(tmp_path)
     before = projects.snapshot(root)
