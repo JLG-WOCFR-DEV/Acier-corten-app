@@ -12,6 +12,7 @@ from shapely.geometry import LineString, Point, box
 
 from . import reinforcement_solutions as solutions
 from .geometry import polygons
+from .reinforcement_sensitivity import local_sensitivity_score, rank_sensitivity_regions
 from .reinforcement_steps import IGNORED_FINDINGS, MAX_FILL_FRACTION, _voids
 
 
@@ -24,9 +25,14 @@ def _ring_samples(polygon, spacing):
     return np.vstack(points)
 
 
-def _bridge_candidates(shape, field, settings, *, width, fillet, limit, peak, max_length=60.0):
+def _bridge_candidates(
+    shape, field, settings, *, width, fillet, limit, peak, max_length=60.0, sensitivity_weight=0.0
+):
     """Bridges from mobile metal to a stiffer edge across one opening."""
     tree, values = field["tree"], field["u"]
+    sens_tree = field.get("sens_tree") if sensitivity_weight > 0.0 else None
+    sens_energy = field.get("sens_energy")
+    sens_peak = field.get("sens_peak", 0.0)
     hot = field["nodes"][values >= 0.6 * peak]
     if not len(hot):
         return []
@@ -62,7 +68,14 @@ def _bridge_candidates(shape, field, settings, *, width, fillet, limit, peak, ma
         inside = shapely.contains(void, inner)
         for start, end, value, flag in zip(starts, ends, score[rows, cols], inside):
             if flag:
-                found.append((float(value), start, end))
+                weighted = float(value)
+                if sens_tree is not None and sens_peak > 0.0:
+                    boost = max(
+                        local_sensitivity_score(sens_tree, sens_energy, sens_peak, start),
+                        local_sensitivity_score(sens_tree, sens_energy, sens_peak, end),
+                    )
+                    weighted *= 1.0 + sensitivity_weight * boost
+                found.append((weighted, start, end))
     found.sort(key=lambda item: -item[0])
     chosen = []
     for value, start, end in found:
@@ -101,21 +114,44 @@ def _hot_centers(field, peak, limit, spacing=40.0):
     return [[round(float(p[0]), 3), round(float(p[1]), 3)] for p in centers]
 
 
-def generate_candidates(shape, field, settings, *, limit=18, max_bridge_length_mm=None):
+def _sensitivity_centers(field, peak, limit, spacing=35.0):
+    """Rank regions by elastic strain-energy density when available; fallback to displacement peaks."""
+    sens_points, sens_energy = field.get("sens_points"), field.get("sens_energy")
+    if sens_points is not None and sens_energy is not None and len(sens_energy):
+        ranked = rank_sensitivity_regions(sens_points, sens_energy, limit=limit, spacing=spacing)
+        if ranked:
+            return [row["position_mm"] for row in ranked]
+    return _hot_centers(field, peak, limit)
+
+
+def generate_candidates(
+    shape,
+    field,
+    settings,
+    *,
+    limit=18,
+    max_bridge_length_mm=None,
+    sensitivity_guided=True,
+    bridge_sensitivity_weight=0.0,
+):
     """Serialisable candidate steps, best first within each kind, interleaved.
 
     ``max_bridge_length_mm`` is searched for, not only filtered: shorter bridges take the place of
-    the long ones, which come first so that the record says why they were left out."""
+    the long ones, which come first so that the record says why they were left out.
+    When ``sensitivity_guided`` is True and strain-energy sensitivity is available on ``field``,
+    local fillets and thickenings target the highest strain-energy regions (bending roots and
+    stressed necks) instead of unstressed displacement tips."""
     peak = float(field["u"].max())
     width = round(max(1.5 * settings.ligament_alert_mm, 10.0), 3)
-    options = dict(width=width, fillet=5.0, limit=limit, peak=peak)
+    weight = bridge_sensitivity_weight if sensitivity_guided else 0.0
+    options = dict(width=width, fillet=5.0, limit=limit, peak=peak, sensitivity_weight=weight)
     bridges = _bridge_candidates(shape, field, settings, **options)
     too_long = []
     if max_bridge_length_mm is not None:
         too_long = [step for step in bridges if solutions.over_long(step, max_bridge_length_mm)][:3]
         shortened = min(60.0, max_bridge_length_mm)
         bridges = _bridge_candidates(shape, field, settings, **options, max_length=shortened)
-    centers = _hot_centers(field, peak, 4)
+    centers = _sensitivity_centers(field, peak, 4) if sensitivity_guided else _hot_centers(field, peak, 4)
     fillets = [{"kind": "fillet", "center": c, "radius_mm": 30.0, "fillet_radius_mm": 6.0} for c in centers]
     amount = round(max(settings.ligament_alert_mm / 4, 1.0), 3)
     thickens = [{"kind": "thicken", "center": c, "radius_mm": 30.0, "amount_mm": amount} for c in centers]

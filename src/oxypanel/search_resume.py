@@ -81,7 +81,22 @@ class ResumeStore:
                 return None
             with np.load(fields, allow_pickle=False) as stored:
                 nodes, uz = stored["nodes"], stored["uz"]
-            result = {**data["result"], "nodes": nodes, "uz": uz, "timings": {}}
+                sens = None
+                if "sens_points" in stored and "sens_energy" in stored:
+                    sens_energy = stored["sens_energy"]
+                    sens = {
+                        "points": stored["sens_points"],
+                        "energy": sens_energy,
+                        "peak_energy": float(sens_energy.max()) if len(sens_energy) else 0.0,
+                        "source": data.get("sensitivity_source"),
+                    }
+            result = {
+                **data["result"],
+                "nodes": nodes,
+                "uz": uz,
+                "timings": {},
+                **({"sensitivity": sens} if sens is not None else {}),
+            }
         except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile):
             return None
         self.reused += 1
@@ -97,7 +112,12 @@ class ResumeStore:
             part = self.folder / f".{uuid.uuid4().hex}"
             part.mkdir()
             try:
-                np.savez_compressed(part / "fields.npz", nodes=result["nodes"], uz=result["uz"])
+                arrays = {"nodes": result["nodes"], "uz": result["uz"]}
+                sens = result.get("sensitivity")
+                if isinstance(sens, dict) and sens.get("points") is not None and sens.get("energy") is not None:
+                    arrays["sens_points"] = sens["points"]
+                    arrays["sens_energy"] = sens["energy"]
+                np.savez_compressed(part / "fields.npz", **arrays)
                 shutil.copyfile(run, part / "run.json")
                 write_json(
                     part / "entry.json",
@@ -107,6 +127,7 @@ class ResumeStore:
                         "fields_sha256": file_digest(part / "fields.npz"),
                         "run_sha256": file_digest(part / "run.json"),
                         "result": {k: result[k] for k in ("max_displacement_mm", "summary")},
+                        **({"sensitivity_source": sens.get("source")} if isinstance(sens, dict) else {}),
                     },
                 )
                 # The entry comes last: without it, the two other files are ignored.

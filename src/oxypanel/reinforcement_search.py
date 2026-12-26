@@ -57,6 +57,7 @@ from .reinforcement_mesh import (  # noqa: F401
     search_mesh,
     triangle_budget,
 )
+from .reinforcement_sensitivity import extract_sensitivity, rank_sensitivity_regions  # noqa: F401
 from .reinforcement_steps import (  # noqa: F401
     IGNORED_FINDINGS,
     MAX_FILL_FRACTION,
@@ -93,7 +94,20 @@ PROVISIONAL_NOTICE = (
 def _field(result):
     nodes = np.asarray(result["nodes"], dtype=float)
     u = np.abs(np.asarray(result["uz"], dtype=float))
-    return {"nodes": nodes, "u": u, "tree": cKDTree(nodes), "peak": float(result["max_displacement_mm"])}
+    field = {"nodes": nodes, "u": u, "tree": cKDTree(nodes), "peak": float(result["max_displacement_mm"])}
+    sens = result.get("sensitivity")
+    if isinstance(sens, dict) and sens.get("points") is not None and sens.get("energy") is not None:
+        pts = np.asarray(sens["points"], dtype=float)
+        energy = np.asarray(sens["energy"], dtype=float)
+        if len(pts) and len(pts) == len(energy) and float(energy.max()) > 0.0:
+            field.update(
+                sens_points=pts,
+                sens_energy=energy,
+                sens_peak=float(energy.max()),
+                sens_tree=cKDTree(pts),
+                sens_source=sens.get("source"),
+            )
+    return field
 
 
 def _peak_position(result):
@@ -127,6 +141,8 @@ def search(
     max_repair_rounds=10,
     max_bridge_length_mm=None,
     alternatives=True,
+    sensitivity_guided=True,
+    bridge_sensitivity_weight=0.0,
     progress=lambda message: None,
     show=lambda best: None,
 ):
@@ -160,7 +176,15 @@ def search(
         records, queue = [], []
         with runner.phase("generation"):
             for n, step in enumerate(
-                generate_candidates(geometry, current_field, settings, max_bridge_length_mm=max_bridge_length_mm), 1
+                generate_candidates(
+                    geometry,
+                    current_field,
+                    settings,
+                    max_bridge_length_mm=max_bridge_length_mm,
+                    sensitivity_guided=sensitivity_guided,
+                    bridge_sensitivity_weight=bridge_sensitivity_weight,
+                ),
+                1,
             ):
                 if len(queue) >= candidates_per_round:
                     break
@@ -581,6 +605,18 @@ def mechanical_solver(case, work, solver="calculix", store=None):
             if record["numerical_status"] != "satisfactory" or not results.get("balance", {}).get("passed"):
                 raise InputError(f"Calcul {label} : vérification numérique insuffisante.")
             fields = read_json(directory / "run" / "fields.json")
+            mesh_rel = (record.get("artifacts") or {}).get("mesh")
+            mesh_path = (directory / "run" / mesh_rel) if mesh_rel else (directory / "run" / "mesh.json")
+            mesh_data = read_json(mesh_path) if mesh_path.is_file() else None
+            sensitivity = extract_sensitivity(
+                fields,
+                mesh_data,
+                height_mm=case.height_mm,
+                thickness_mm=case.thickness_mm,
+                e_mpa=case.material.E_MPa,
+                poisson=case.material.poisson,
+                solver=solver,
+            )
             keys = list(fields["displacements_mm"])
             nodes = np.array([fields["nodes_mm"][k][:2] for k in keys], dtype=float)
             nodes[:, 1] = case.height_mm - nodes[:, 1]
@@ -604,6 +640,7 @@ def mechanical_solver(case, work, solver="calculix", store=None):
                 "uz": uz,
                 "summary": summary,
                 "timings": _run_timings(record, time.perf_counter() - started),
+                **({"sensitivity": sensitivity} if sensitivity is not None else {}),
             }
             if key and record.get("engine_files_match_loaded"):
                 store.save(key, result, directory / "run" / "run.json")
