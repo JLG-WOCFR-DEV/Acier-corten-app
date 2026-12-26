@@ -109,6 +109,16 @@ def test_single_blocked_criterion_surfaces_as_overall_blocked_never_averaged():
     assert sheet["overall_status"] == "blocked"
     assert sheet["counts"]["blocked"] == 1
     assert sheet["counts"]["ready"] == 3
+    # Evidence lines use French decimal commas and French wording (no English status or support codes).
+    assert "Ajour global mesuré : 30,0 %" in by_id["usage_fit"]["evidence"]
+    behavior_evidence = "\n".join(by_id["installed_behavior"]["evidence"])
+    assert "deux poteaux (bords verticaux)" in behavior_evidence
+    assert "0,6 kN/m²" in behavior_evidence
+    assert "2,10 mm" in behavior_evidence
+    assert "80,0 MPa" in behavior_evidence
+    assert "convergence : critères enregistrés satisfaits" in behavior_evidence
+    assert "satisfactory" not in behavior_evidence
+    assert "two_posts" not in behavior_evidence
 
 
 def test_stale_transmission_never_transfers_approval_to_new_revision():

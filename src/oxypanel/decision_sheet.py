@@ -14,6 +14,7 @@ proofs stay explicitly named so a block or provisional rule can never be masked.
 
 from pathlib import Path
 
+from . import site_conditions
 from . import verdict as panel_verdict
 from .mechanical_case import read_json
 
@@ -116,8 +117,27 @@ def _drawing_fidelity(snapshot, brief):
     }
 
 
-def _decimal(value):
-    return f"{value:.1f}".replace(".", ",")
+def _decimal(value, places=1):
+    return f"{value:.{places}f}".replace(".", ",")
+
+
+def _number(value):
+    return f"{value:g}".replace(".", ",")
+
+
+NUMERICAL_STATUS_LABELS = {
+    "satisfactory": "critères enregistrés satisfaits",
+    "not_converged": "non convergée",
+    "insufficient": "insuffisante",
+    "not_evaluated": "non évaluée",
+    "force_balance_checked": "équilibre vérifié",
+    "per_variant": "par variante",
+    "reduced_model_only": "modèle réduit uniquement",
+}
+
+
+def _numerical_status(status):
+    return NUMERICAL_STATUS_LABELS.get(status, status)
 
 
 VERDICT_TEXTS = {"met": "besoin tenu", "review": "à revoir, écart inférieur à la tolérance", "missed": "besoin non tenu"}
@@ -167,14 +187,14 @@ def _usage_fit(snapshot, privacy_measurement=None, brief=None):
         if study_derogation:
             evidence.append(
                 f"Arbitrage brief (Étude · dérogation recherchée) par {arbitration.get('author')} "
-                f"le {arbitration.get('decided_utc')} : {after_t:g} % ± {tol:g} pts face au repère "
-                f"{rule_ref.get('max_open_percent'):g} % ({status_label}) — {arbitration.get('reason')}"
+                f"le {arbitration.get('decided_utc')} : {_number(after_t)} % ± {_number(tol)} pts face au repère "
+                f"{_number(rule_ref.get('max_open_percent'))} % ({status_label}) — {arbitration.get('reason')}"
             )
         elif arbitration.get("choice") == "adjust_target":
             evidence.append(
                 f"Arbitrage brief (cible ajustée) par {arbitration.get('author')} "
-                f"le {arbitration.get('decided_utc')} : {before_t:g} % → {after_t:g} % ± {tol:g} pts "
-                f"(règle {rule_ref.get('max_open_percent'):g} %, {status_label}) — {arbitration.get('reason')}"
+                f"le {arbitration.get('decided_utc')} : {_number(before_t)} % → {_number(after_t)} % ± {_number(tol)} pts "
+                f"(règle {_number(rule_ref.get('max_open_percent'))} %, {status_label}) — {arbitration.get('reason')}"
             )
 
     if not panels or dirty:
@@ -195,7 +215,7 @@ def _usage_fit(snapshot, privacy_measurement=None, brief=None):
         if isinstance(p.get("metrics"), dict) and p["metrics"].get("open_area_percent") is not None
     ]
     if open_percents:
-        evidence.append(f"Ajour global mesuré : {max(open_percents):.1f} %")
+        evidence.append(f"Ajour global mesuré : {_decimal(max(open_percents))} %")
 
     has_bands = any(
         bool((p.get("metrics") or {}).get("occlusion", {}).get("height_bands"))
@@ -390,7 +410,8 @@ def _installed_behavior(snapshot, combined_verdict):
         if site.get("horizontal_stiffeners"):
             hs = site["horizontal_stiffeners"]
             stiff_note = f" + {hs['count']} traverse(s) ({hs['profile']})"
-        evidence.append(f"Site déclaré : appuis {site['supports']}{stiff_note}, vent {site['wind_pressure_kN_m2']:g} kN/m²")
+        supports = site_conditions.SUPPORTS.get(site["supports"], site["supports"])
+        evidence.append(f"Site déclaré : appuis {supports}{stiff_note}, vent {_number(site['wind_pressure_kN_m2'])} kN/m²")
     else:
         evidence.append("Site non déclaré : valeurs provisoires par défaut (0,6 kN/m², deux poteaux)")
 
@@ -403,8 +424,8 @@ def _installed_behavior(snapshot, combined_verdict):
         num = res.get("numerical_status", "not_evaluated")
         ma = (res.get("model_assessment") or {}).get("status")
         evidence.append(
-            f"Calcul EF courant ({latest['solver']}) : déplacement {res['max_displacement_mm']:.2f} mm, "
-            f"von Mises {res['max_von_mises_MPa']:.1f} MPa, convergence {num}"
+            f"Calcul EF courant ({latest['solver']}) : déplacement {_decimal(res['max_displacement_mm'], 2)} mm, "
+            f"von Mises {_decimal(res['max_von_mises_MPa'], 1)} MPa, convergence : {_numerical_status(num)}"
         )
         if (stiffness_line and stiffness_line["status"] == "blocked") or ma == "beyond_elastic_model":
             return {
