@@ -49,7 +49,7 @@ export type ProjectActionDeps = {
   protectedZones: readonly (readonly number[])[];
   proposal: Data | null;
   livePreview: Data | null;
-  quantityDraft: { path: string; dirty: boolean } | null;
+  quantityDraft: { path: string; dirty: boolean; invalid?: boolean } | null;
   proportions: ProportionNotice | null;
   parsedIssue: ReturnType<typeof parseError> | null;
   // Setters the actions drive.

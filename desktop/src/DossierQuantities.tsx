@@ -18,7 +18,7 @@ export default function DossierQuantities({
   unsaved: boolean;
   native: boolean;
   perform: (payload: Data) => Promise<Data | undefined>;
-  onDraftChange: (dirty: boolean) => void;
+  onDraftChange: (dirty: boolean, invalid: boolean) => void;
 }) {
   const state = data.dossier_inputs as DossierInputData;
   const count = data.project.settings.panels as number;
@@ -32,10 +32,10 @@ export default function DossierQuantities({
   const local = useMemo(() => loadQuantity(data.path, preferencesStorage), [data.path]);
   const conflicted = state.etag !== base;
   const dirty = conflicted || state.quantity_state !== 'current' || JSON.stringify(values) !== JSON.stringify(saved);
-  useEffect(() => {
-    onDraftChange(dirty);
-  }, [dirty, onDraftChange]);
   const valid = values.length === count && values.every((q) => Number.isInteger(q) && q >= 1 && q <= 10000);
+  useEffect(() => {
+    onDraftChange(dirty, !valid);
+  }, [dirty, valid, onDraftChange]);
   const locked = busy || pending || unsaved || !native || conflicted;
   const localValid =
     local.raw !== null &&
@@ -99,7 +99,7 @@ export default function DossierQuantities({
       {state.quantity_state === 'stale' && (
         <p role="status">Le nombre de panneaux a changé. Les anciennes quantités sont conservées.</p>
       )}
-      {dirty && !conflicted && <p role="status">Quantités à enregistrer avant l’export.</p>}
+      {dirty && valid && !conflicted && <p role="status">Quantités à enregistrer avant l’export.</p>}
       <button type="button" disabled={locked || !valid} onClick={() => void save(values)}>
         <ActionIcon name="save" /> Enregistrer les quantités
       </button>

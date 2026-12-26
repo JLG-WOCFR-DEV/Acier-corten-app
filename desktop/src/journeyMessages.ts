@@ -335,7 +335,11 @@ export function journeyStatus(
   if (!context.canExport) return { text: 'Découpe à vérifier', tone: 'warning' };
   if (context.step === 'dossier') {
     if (!context.packagePanelsReady) return { text: 'Panneaux à vérifier', tone: 'warning' };
-    if (!context.packageQuantityReady) return { text: 'Quantité à corriger', tone: 'warning' };
+    if (!context.packageQuantityReady)
+      return {
+        text: context.packageQuantityInvalid ? 'Quantité à corriger' : 'Quantités à enregistrer',
+        tone: 'warning',
+      };
     return {
       text:
         'Dossier prêt pour revue' +
@@ -353,6 +357,7 @@ export function dossierReadiness(
   panelsReady: boolean,
   quantityReady: boolean,
   observations: number,
+  quantityInvalid = false,
 ) {
   if (!state.canExport) return state;
   if (!panelsReady)
@@ -365,8 +370,10 @@ export function dossierReadiness(
   if (!quantityReady)
     return {
       canExport: false,
-      title: 'Quantités à enregistrer',
-      next: 'Enregistrez les quantités de chaque panneau.',
+      title: quantityInvalid ? 'Quantité à corriger' : 'Quantités à enregistrer',
+      next: quantityInvalid
+        ? 'Saisissez un entier de 1 à 10 000 par panneau.'
+        : 'Enregistrez les quantités de chaque panneau.',
       tone: 'warning',
     };
   return {

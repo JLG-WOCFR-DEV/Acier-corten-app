@@ -81,10 +81,15 @@ test('cutting advances to the dossier and dossier export requires every panel an
   data.panels[2].dxf_roundtrip.passed = false;
   assert.match(shell({ data, journeyStep: 'dossier' }).primary.reason, /tous les panneaux/);
   data.panels[2].dxf_roundtrip.passed = true;
-  assert.match(
-    shell({ data, journeyStep: 'dossier', quantityDraft: { path: data.path, dirty: true } }).primary.reason,
-    /quantité/,
-  );
+  const waiting = (invalid, path = data.path) =>
+    shell({ data, journeyStep: 'dossier', quantityDraft: { path, dirty: true, invalid } });
+  assert.equal(waiting(false).primary.reason, 'Enregistrez les quantités.');
+  assert.equal(waiting(false).footerStatus.text, 'Quantités à enregistrer');
+  assert.equal(waiting(true).primary.reason, 'Corrigez la quantité.');
+  assert.equal(waiting(true).footerStatus.text, 'Quantité à corriger');
+  // The entry of another project never speaks for this one.
+  data.dossier_inputs = { quantity_state: 'missing' };
+  assert.equal(waiting(true, '/other').primary.reason, 'Enregistrez les quantités.');
 });
 test('the palette reaches every Tools menu entry with the same label and conditions', () => {
   const value = shell({});

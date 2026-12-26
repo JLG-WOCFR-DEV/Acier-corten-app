@@ -119,10 +119,10 @@ export default function App({
     setQuantity: setPackageQuantity,
     issue: packageQuantityIssue,
   } = useDossierQuantity(data?.path);
-  const [quantityDraft, setQuantityDraft] = useState<{ path: string; dirty: boolean } | null>(null);
+  const [quantityDraft, setQuantityDraft] = useState<{ path: string; dirty: boolean; invalid?: boolean } | null>(null);
   const onQuantityDraftChange = useCallback(
-    (dirty: boolean) => {
-      if (data?.path) setQuantityDraft({ path: data.path, dirty });
+    (dirty: boolean, invalid: boolean) => {
+      if (data?.path) setQuantityDraft({ path: data.path, dirty, invalid });
     },
     [data?.path],
   );

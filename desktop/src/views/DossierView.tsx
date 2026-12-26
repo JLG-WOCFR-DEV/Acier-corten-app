@@ -22,6 +22,7 @@ export default function DossierView({
   packagePanelsReady,
   packageQuantity,
   packageQuantityReady,
+  packageQuantityInvalid = false,
   quantityIssue,
   setPackageQuantity,
   onCutting,
@@ -40,6 +41,7 @@ export default function DossierView({
   packagePanelsReady: boolean;
   packageQuantity: number;
   packageQuantityReady: boolean;
+  packageQuantityInvalid?: boolean;
   quantityIssue: string;
   setPackageQuantity: (value: number) => void;
   onCutting: (panel?: number) => void;
@@ -50,14 +52,14 @@ export default function DossierView({
   busy: boolean;
   unsaved?: boolean;
   perform?: (payload: Data) => Promise<Data | undefined>;
-  onQuantityDraftChange?: (dirty: boolean) => void;
+  onQuantityDraftChange?: (dirty: boolean, invalid: boolean) => void;
 }) {
   const [quantityDirty, setQuantityDirty] = useState(false);
   const [choicesDirty, setChoicesDirty] = useState(false);
   const quantityChanged = useCallback(
-    (dirty: boolean) => {
+    (dirty: boolean, invalid: boolean) => {
       setQuantityDirty(dirty);
-      onQuantityDraftChange(dirty);
+      onQuantityDraftChange(dirty, invalid);
     },
     [onQuantityDraftChange],
   );
@@ -81,6 +83,7 @@ export default function DossierView({
     packagePanelsReady,
     packageQuantityReady,
     data.panels?.reduce((sum: number, panel: Data) => sum + (panel.findings?.length ?? 0), 0) ?? 0,
+    packageQuantityInvalid,
   );
   return (
     <section className="dossier-view" aria-labelledby="dossier-title" data-dossier="review-export">

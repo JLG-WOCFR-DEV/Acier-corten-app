@@ -18,6 +18,8 @@ export type JourneyContext = {
   canExport: boolean;
   packagePanelsReady: boolean;
   packageQuantityReady: boolean;
+  /** Not ready because the entry is wrong, rather than only waiting to be saved. */
+  packageQuantityInvalid?: boolean;
   error: boolean;
   unconfirmed?: boolean;
 };
@@ -65,7 +67,9 @@ export function journeyPrimary(step: JourneyStep, context: JourneyContext): Shel
         : !context.packagePanelsReady
           ? 'Vérifiez tous les panneaux.'
           : !context.packageQuantityReady
-            ? 'Corrigez la quantité.'
+            ? context.packageQuantityInvalid
+              ? 'Corrigez la quantité.'
+              : 'Enregistrez les quantités.'
             : ''),
   };
 }

@@ -47,7 +47,15 @@ export function shellModel({
   capabilities,
   model,
 }: ShellModelInput) {
-  const { exportState, packagePanelsReady, packageQuantityReady, selected, usable, newestStatus } = model;
+  const {
+    exportState,
+    packagePanelsReady,
+    packageQuantityReady,
+    packageQuantityInvalid,
+    selected,
+    usable,
+    newestStatus,
+  } = model;
   // The recovery copy follows every pause in the typing: the entry still waits, and saving it stays open.
   const held = busy && !saving;
   const unavailable = !native ? 'Aperçu en lecture seule.' : busy ? 'Opération en cours.' : '';
@@ -63,6 +71,7 @@ export function shellModel({
     canExport: exportState.canExport,
     packagePanelsReady,
     packageQuantityReady,
+    packageQuantityInvalid,
     error: !!error,
     unconfirmed: unconfirmedProject,
   };

@@ -20,7 +20,7 @@ export type WorkbenchModelInput = {
   busy: boolean;
   error: string;
   unconfirmedProject: boolean;
-  quantityDraft: { path: string; dirty: boolean } | null;
+  quantityDraft: { path: string; dirty: boolean; invalid?: boolean } | null;
   mode: string;
   panel: number;
   runChoice: string;
@@ -147,6 +147,8 @@ export function workbenchModel({
     data.panels.every((p: Data) => p.geometry_status !== 'rejected' && p.dxf_roundtrip?.passed);
   const packageQuantityReady =
     data?.dossier_inputs?.quantity_state === 'current' && !(quantityDraft?.path === data?.path && quantityDraft?.dirty);
+  // A quantity left at its proposed value is only waiting to be saved: it is not a mistake to correct.
+  const packageQuantityInvalid = quantityDraft?.path === data?.path && !!quantityDraft?.invalid;
   const exportState = cuttingReadiness({
     native,
     unconfirmed: unconfirmedProject,
@@ -189,6 +191,7 @@ export function workbenchModel({
     usable,
     packagePanelsReady,
     packageQuantityReady,
+    packageQuantityInvalid,
     exportState,
     panelRuns,
     chosen,

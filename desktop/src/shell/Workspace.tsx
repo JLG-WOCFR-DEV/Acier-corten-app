@@ -45,7 +45,7 @@ type WorkspaceProps = {
     retrySceneButton: ReactNode;
   };
   dossier: {
-    onQuantityDraftChange: (dirty: boolean) => void;
+    onQuantityDraftChange: (dirty: boolean, invalid: boolean) => void;
     packageQuantity: number;
     packageQuantityIssue: string;
     setPackageQuantity: (value: number) => void;
@@ -206,6 +206,7 @@ export function Workspace({
             packagePanelsReady={model.packagePanelsReady}
             packageQuantity={dossier.packageQuantity}
             packageQuantityReady={model.packageQuantityReady}
+            packageQuantityInvalid={model.packageQuantityInvalid}
             quantityIssue={dossier.packageQuantityIssue}
             setPackageQuantity={dossier.setPackageQuantity}
             unsaved={unsaved}

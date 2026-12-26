@@ -38,7 +38,8 @@ test('a ready dossier never overrides stale data, a preview, missing panel check
     [{ unsaved: true }, 'Saisie à enregistrer'],
     [{ pendingPreview: true }, 'Aperçu non appliqué'],
     [{ packagePanelsReady: false }, 'Panneaux à vérifier'],
-    [{ packageQuantityReady: false }, 'Quantité à corriger'],
+    [{ packageQuantityReady: false }, 'Quantités à enregistrer'],
+    [{ packageQuantityReady: false, packageQuantityInvalid: true }, 'Quantité à corriger'],
     [{ error: true }, 'Action interrompue'],
   ])
     assert.equal(journeyStatus({ ...ready, ...patch }).text, text);
@@ -56,6 +57,8 @@ test('whole dossier readiness depends on all panels and the quantity, while obse
   const state = { canExport: true, title: 'Fichiers prêts', next: '', tone: 'neutral' };
   assert.equal(dossierReadiness(state, false, true, 0).canExport, false);
   assert.equal(dossierReadiness(state, true, false, 0).canExport, false);
+  assert.equal(dossierReadiness(state, true, false, 0).title, 'Quantités à enregistrer');
+  assert.equal(dossierReadiness(state, true, false, 0, true).title, 'Quantité à corriger');
   assert.match(dossierReadiness(state, true, true, 2).next, /2 observations/);
   const rejected = { ...state, canExport: false, title: 'Découpe à corriger' };
   assert.equal(dossierReadiness(rejected, true, true, 0), rejected);
@@ -138,16 +141,25 @@ test('grouped gaps read as one zone with their range, single findings keep their
 });
 
 test('photo warnings distinguish a measured ligament from a nominal bridge threshold', () => {
-  const gap = findingSummary({code: 'CLOSE_CUTS', evidence: {
-    measured_gap_mm: 2.5, measured_metal_px: 1.25, source_mm_per_pixel: 2
-  }});
+  const gap = findingSummary({
+    code: 'CLOSE_CUTS',
+    evidence: {
+      measured_gap_mm: 2.5,
+      measured_metal_px: 1.25,
+      source_mm_per_pixel: 2,
+    },
+  });
   assert.match(gap, /2,5 mm/);
   assert.match(gap, /photo ou le DXF/);
-  const island = findingSummary({code: 'DISCONNECTED_METAL', evidence: {
-    bridge_threshold_px: 1.5, source_mm_per_pixel: 2
-  }});
+  const island = findingSummary({
+    code: 'DISCONNECTED_METAL',
+    evidence: {
+      bridge_threshold_px: 1.5,
+      source_mm_per_pixel: 2,
+    },
+  });
   assert.match(island, /seuil de pont représente 1,5 px/);
-  assert.match(findingSummary({code: 'CUT_DENSITY', evidence: {rule_status: 'provisional'}}), /repère provisoire/);
+  assert.match(findingSummary({ code: 'CUT_DENSITY', evidence: { rule_status: 'provisional' } }), /repère provisoire/);
 });
 
 test('finding codes of a search result read as French titles with their count, never as raw codes', () => {
