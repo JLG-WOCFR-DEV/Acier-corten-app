@@ -10,7 +10,6 @@ finer meshes. The result is an ordinary correction proposal (``reinforcement_set
 nothing is applied here.
 """
 
-import math
 import shutil
 import tempfile
 import time
@@ -21,510 +20,71 @@ from pathlib import Path
 
 import numpy as np
 import shapely
-import shapely.ops
 from scipy.spatial import cKDTree
 from shapely import wkt
-from shapely.geometry import LineString, Point, box
 
-from .conformance import _clean
-from .geometry import metal_signature, polygons
-from .mechanical_case import file_digest, number, read_json, strict, write_json
 from . import reinforcement_solutions as solutions
+from .geometry import metal_signature, polygons  # noqa: F401
+from .mechanical_case import file_digest, number, read_json, strict, write_json
 from .model import InputError, Settings
+from .reinforcement_candidates import (  # noqa: F401
+    _bridge_candidates,
+    _findings,
+    _hot_centers,
+    _neck_chord,
+    _necks,
+    _ring_samples,
+    _round_point,
+    badness,
+    finding_codes,
+    generate_candidates,
+    repair_candidates,
+)
+from .reinforcement_mesh import (  # noqa: F401
+    MAX_PROBES,
+    MB_PER_THOUSAND_TRIANGLES,
+    MESH_BUDGETS,
+    MESH_LABELS,
+    MESH_LIMITS,
+    MODEL_SIMPLIFY_MM,
+    SIZE_SOURCE_POLICY,
+    TRIANGLES_PER_AREA,
+    TRIANGLES_PER_AREA_MIN,
+    _half_up,
+    mesh_counter,
+    mesh_plan,
+    model_geometry,
+    search_mesh,
+    triangle_budget,
+)
+from .reinforcement_steps import (  # noqa: F401
+    IGNORED_FINDINGS,
+    MAX_FILL_FRACTION,
+    MAX_STEPS,
+    REMOVED_TOLERANCE_MM2,
+    STEP_KINDS,
+    _apply_step,
+    _closing,
+    _density,
+    _min_void_area,
+    _position,
+    _void_counts,
+    _voids,
+    aggravation,
+    apply_steps,
+    check_change,
+    describe,
+    validate_steps,
+)
 from .search_capacity import Capacity, Runner, RunResourceError, run_memory_mb
-from .svg import write_svg
 from .search_resume import FOLDER as RESUME_FOLDER, ResumeStore
+from .svg import write_svg
 
-STEP_KINDS = ("bridge", "fillet", "thicken", "offset", "fill")
-MAX_STEPS = 16
-MAX_FILL_FRACTION = 0.005
-IGNORED_FINDINGS = {"BRIEF_SETTINGS_CHANGED"}
-REMOVED_TOLERANCE_MM2 = 0.01
 PROVISIONAL_NOTICE = (
     "Recherche automatique sous le cas mécanique du projet (appuis idéaux, charges saisies). "
     "Flèches comparatives seulement : ni vent réel, ni fixations, ni voile de découpe. "
     "Règles Oxymax non confirmées."
 )
-
-
-# --------------------------------------------------------------------------- steps
-
-
-def _closing(geometry, radius):
-    return geometry.buffer(radius, quad_segs=8).buffer(-radius, quad_segs=8)
-
-
-def validate_steps(steps, settings):
-    """Strictly normalise serialisable steps. Raises InputError on any unknown field."""
-    if not isinstance(steps, list) or not 1 <= len(steps) <= MAX_STEPS:
-        raise InputError(f"Un ensemble de renforts contient de 1 à {MAX_STEPS} étapes.")
-    side = min(settings.panel_width_mm, settings.panel_height_mm)
-    diagonal = math.hypot(settings.panel_width_mm, settings.panel_height_mm) / 2
-    normalised = []
-    for step in steps:
-        if not isinstance(step, dict):
-            raise InputError("Étape de renfort invalide.")
-        kind = step.get("kind")
-        if kind == "bridge":
-            if set(step) != {"kind", "points", "width_mm", "fillet_radius_mm"}:
-                raise InputError("Pont de renfort : champs inconnus ou manquants.")
-            points = step["points"]
-            if not isinstance(points, list) or not 2 <= len(points) <= 8:
-                raise InputError("Pont de renfort : 2 à 8 points requis.")
-            points = [_position(p, settings) for p in points]
-            if LineString(points).length <= 0:
-                raise InputError("Pont de renfort : points confondus.")
-            normalised.append(
-                {
-                    "kind": kind,
-                    "points": points,
-                    "width_mm": number(step["width_mm"], "largeur de pont", 1.0, side / 4),
-                    "fillet_radius_mm": number(step["fillet_radius_mm"], "rayon de congé", 0.0, 25.0),
-                }
-            )
-        elif kind == "fillet":
-            if set(step) != {"kind", "center", "radius_mm", "fillet_radius_mm"}:
-                raise InputError("Congé de renfort : champs inconnus ou manquants.")
-            normalised.append(
-                {
-                    "kind": kind,
-                    "center": _position(step["center"], settings),
-                    # Up to the whole panel: a global fillet rounds every re-entrant corner.
-                    "radius_mm": number(step["radius_mm"], "rayon de zone", 1.0, diagonal),
-                    "fillet_radius_mm": number(step["fillet_radius_mm"], "rayon de congé", 0.5, 25.0),
-                }
-            )
-        elif kind == "thicken":
-            if set(step) != {"kind", "center", "radius_mm", "amount_mm"}:
-                raise InputError("Épaississement de renfort : champs inconnus ou manquants.")
-            radius = number(step["radius_mm"], "rayon de zone", 1.0, side / 4)
-            normalised.append(
-                {
-                    "kind": kind,
-                    "center": _position(step["center"], settings),
-                    "radius_mm": radius,
-                    "amount_mm": number(step["amount_mm"], "épaississement", 0.1, min(radius / 2, 10.0)),
-                }
-            )
-        elif kind == "offset":
-            if set(step) != {"kind", "amount_mm"}:
-                raise InputError("Décalage du contour : champs inconnus ou manquants.")
-            normalised.append({"kind": kind, "amount_mm": number(step["amount_mm"], "décalage du contour", 0.05, 3.0)})
-        elif kind == "fill":
-            if set(step) != {"kind", "point"}:
-                raise InputError("Comblement d’ouverture : champs inconnus ou manquants.")
-            normalised.append({"kind": kind, "point": _position(step["point"], settings)})
-        else:
-            raise InputError("Type d’étape de renfort inconnu.")
-    return normalised
-
-
-def _position(value, settings):
-    if not isinstance(value, (list, tuple)) or len(value) != 2:
-        raise InputError("Position X,Y requise")
-    return [number(value[0], "X", 0, settings.panel_width_mm), number(value[1], "Y", 0, settings.panel_height_mm)]
-
-
-def _apply_step(shape, step, bounds, preserved=None):
-    kind = step["kind"]
-    if kind == "offset":
-        # Outward offset of every contour; simplified less than the offset, so it still covers the metal.
-        amount = step["amount_mm"]
-        return shape.union(shape.buffer(amount, quad_segs=8).simplify(min(0.02, amount / 4)).intersection(bounds))
-    if kind == "fill":
-        point = Point(step["point"])
-        found = [v for v in polygons(bounds.difference(shape)) if v.covers(point)]
-        if len(found) != 1:
-            raise InputError("Le point de comblement doit être dans une seule ouverture.")
-        if preserved is not None and found[0].intersection(preserved).area > 1e-6:
-            raise InputError("L’ouverture à combler touche une zone de dessin protégée.")
-        if found[0].area > MAX_FILL_FRACTION * bounds.area:
-            raise InputError(f"Comblement limité aux ouvertures de moins de {MAX_FILL_FRACTION * 100:g} % du panneau.")
-        return shape.union(found[0])
-    if kind == "bridge":
-        link = LineString(step["points"]).buffer(step["width_mm"] / 2, quad_segs=8).intersection(bounds)
-        if preserved is not None and link.difference(shape).intersection(preserved).area > 1e-6:
-            # A bridge cut in two by a protected zone would link nothing.
-            raise InputError("Le pont traverse une zone de dessin protégée.")
-        joined = shape.union(link)
-        fillet = step["fillet_radius_mm"]
-        if fillet > 0:
-            # The closing inside link+2f only depends on metal within link+4f.
-            window = link.buffer(4 * fillet, quad_segs=8)
-            rounded = _closing(joined.intersection(window), fillet).intersection(link.buffer(2 * fillet, quad_segs=8))
-            joined = joined.union(rounded.simplify(0.05))
-        return joined
-    disk = Point(step["center"]).buffer(step["radius_mm"], quad_segs=16)
-    if kind == "fillet":
-        fillet = step["fillet_radius_mm"]
-        rounded = _closing(shape.intersection(disk.buffer(2 * fillet, quad_segs=8)), fillet).intersection(disk)
-        return shape.union(rounded.simplify(0.05))
-    amount = step["amount_mm"]
-    grown = shape.intersection(disk.buffer(amount, quad_segs=8)).buffer(amount, quad_segs=8).intersection(disk)
-    return shape.union(grown.simplify(0.05))
-
-
-def apply_steps(geometry, steps, settings, preserved=None):
-    """Deterministic geometry for validated steps. Near-duplicate vertices are removed
-    once at the end: they made meshing time out on the manual 02-ramures variant.
-
-    Metal a step would add inside ``preserved`` is cut away, so an offset or a fillet
-    goes around protected zones instead of being refused; an opening that touches one
-    is never filled and a bridge never crosses one."""
-    bounds = box(0, 0, settings.panel_width_mm, settings.panel_height_mm)
-    shape = geometry
-    for step in steps:
-        changed = _apply_step(shape, step, bounds, preserved)
-        if preserved is not None:
-            changed = shape.union(changed.difference(preserved))
-        shape = _clean(changed)
-    return _clean(shape.intersection(bounds)).simplify(1e-6)
-
-
-def _voids(geometry, settings):
-    return polygons(box(0, 0, settings.panel_width_mm, settings.panel_height_mm).difference(geometry))
-
-
-def _min_void_area(settings):
-    return max(settings.ligament_alert_mm**2, 25.0)
-
-
-def _void_counts(geometry, settings):
-    smallest = _min_void_area(settings)
-    voids = _voids(geometry, settings)
-    small_count = sum(1 for v in voids if v.area < smallest or v.buffer(-settings.hole_alert_mm / 2).is_empty)
-    return small_count, len(voids) - small_count
-
-
-def check_change(original, changed, settings, preserved=None, *, allowed_fills=0, _before_counts=None):
-    """Return a refusal reason, or None when the reinforcement is acceptable."""
-    if changed.is_empty or not changed.is_valid:
-        return "Géométrie renforcée invalide."
-    if original.difference(changed).area > REMOVED_TOLERANCE_MM2:
-        return "Le renfort retirerait du métal existant."
-    added = changed.difference(original)
-    if added.area <= 1.0:
-        return "Le renfort n’ajoute presque aucun métal."
-    if preserved is not None and added.intersection(preserved).area > 1e-6:
-        return "Le renfort modifierait une zone de dessin protégée."
-    before_small, before_large = _before_counts if _before_counts is not None else _void_counts(original, settings)
-    after_small, after_large = _void_counts(changed, settings)
-    lost = before_large - after_large
-    if after_small > before_small:
-        return "Le renfort laisserait un évidement trop petit pour la découpe."
-    if lost > allowed_fills:
-        return "Le renfort comblerait un évidement du dessin."
-    return None
-
-
-def _density(analysis):
-    return ((analysis.get("metrics") or {}).get("flatness") or {}).get("max_local_cut_density_m_per_m2")
-
-
-def aggravation(before, after):
-    """Refusal reason when the cutting analysis gets worse: a new finding, or a denser cut
-    where the original already exceeds the cut-density threshold."""
-    base = Counter(f["code"] for f in before["findings"])
-    codes = Counter(f["code"] for f in after["findings"])
-    worse = sorted(code for code, count in codes.items() if count > base[code])
-    if worse:
-        return "Nouveaux constats de découpe : " + ", ".join(worse)
-    old, new = _density(before), _density(after)
-    if codes["CUT_DENSITY"] and old is not None and new is not None and new > old + 0.01:
-        return f"Densité de découpe aggravée : {old:.2f} → {new:.2f} m/m²."
-    return None
-
-
-# --------------------------------------------------------------------- candidates
-
-
-def _ring_samples(polygon, spacing):
-    points = []
-    for ring in (polygon.exterior, *polygon.interiors):
-        count = max(int(ring.length // spacing), 4)
-        distances = np.linspace(0, ring.length, count, endpoint=False)
-        points.append(shapely.get_coordinates(shapely.line_interpolate_point(ring, distances)))
-    return np.vstack(points)
-
-
-def _bridge_candidates(shape, field, settings, *, width, fillet, limit, peak, max_length=60.0):
-    """Bridges from mobile metal to a stiffer edge across one opening."""
-    tree, values = field["tree"], field["u"]
-    hot = field["nodes"][values >= 0.6 * peak]
-    if not len(hot):
-        return []
-    hot_cloud = shapely.multipoints(hot)
-    min_length = max(2 * settings.hole_alert_mm, 4.0)
-    found = []
-    for void in _voids(shape, settings):
-        if void.distance(hot_cloud) > width:
-            continue
-        samples = _ring_samples(void, 3.0)
-        u = values[tree.query(samples)[1]]
-        anchors = np.flatnonzero(u >= 0.6 * peak)
-        if not len(anchors):
-            continue
-        anchors = anchors[np.argsort(-u[anchors])][:60]
-        targets = np.arange(len(samples))
-        if len(targets) > 400:
-            targets = targets[:: math.ceil(len(targets) / 400)]
-        a, t = samples[anchors], samples[targets]
-        length = np.linalg.norm(a[:, None, :] - t[None, :, :], axis=2)
-        ua, ut = u[anchors][:, None], u[targets][None, :]
-        ok = (length >= min_length) & (length <= max_length) & (ut <= 0.7 * ua)
-        if not ok.any():
-            continue
-        score = np.where(ok, (ua - ut) / (length + width), -np.inf)
-        order = np.argsort(score, axis=None)[::-1][:300]
-        rows, cols = np.unravel_index(order, score.shape)
-        rows, cols = rows[np.isfinite(score[rows, cols])], cols[np.isfinite(score[rows, cols])]
-        starts, ends = a[rows], t[cols]
-        direction = (ends - starts) / length[rows, cols][:, None]
-        inner = shapely.linestrings(np.stack([starts + 0.5 * direction, ends - 0.5 * direction], axis=1))
-        shapely.prepare(void)
-        inside = shapely.contains(void, inner)
-        for start, end, value, flag in zip(starts, ends, score[rows, cols], inside):
-            if flag:
-                found.append((float(value), start, end))
-    found.sort(key=lambda item: -item[0])
-    chosen = []
-    for value, start, end in found:
-        middle = (start + end) / 2
-        if any(
-            np.linalg.norm(start - s) < 15 or np.linalg.norm(end - e) < 15 or np.linalg.norm(middle - (s + e) / 2) < 20
-            for _, s, e in chosen
-        ):
-            continue
-        chosen.append((value, start, end))
-        if len(chosen) >= limit:
-            break
-    return [
-        {
-            "kind": "bridge",
-            "points": [[round(float(s[0]), 3), round(float(s[1]), 3)], [round(float(e[0]), 3), round(float(e[1]), 3)]],
-            "width_mm": width,
-            "fillet_radius_mm": fillet,
-        }
-        for _, s, e in chosen
-    ]
-
-
-def _hot_centers(field, peak, limit, spacing=40.0):
-    values, nodes = field["u"], field["nodes"]
-    order = np.argsort(-values)
-    centers = []
-    for index in order:
-        if values[index] < 0.6 * peak:
-            break
-        point = nodes[index]
-        if all(np.linalg.norm(point - c) >= spacing for c in centers):
-            centers.append(point)
-            if len(centers) >= limit:
-                break
-    return [[round(float(p[0]), 3), round(float(p[1]), 3)] for p in centers]
-
-
-def generate_candidates(shape, field, settings, *, limit=18, max_bridge_length_mm=None):
-    """Serialisable candidate steps, best first within each kind, interleaved.
-
-    ``max_bridge_length_mm`` is searched for, not only filtered: shorter bridges take the place of
-    the long ones, which come first so that the record says why they were left out."""
-    peak = float(field["u"].max())
-    width = round(max(1.5 * settings.ligament_alert_mm, 10.0), 3)
-    options = dict(width=width, fillet=5.0, limit=limit, peak=peak)
-    bridges = _bridge_candidates(shape, field, settings, **options)
-    too_long = []
-    if max_bridge_length_mm is not None:
-        too_long = [step for step in bridges if solutions.over_long(step, max_bridge_length_mm)][:3]
-        shortened = min(60.0, max_bridge_length_mm)
-        bridges = _bridge_candidates(shape, field, settings, **options, max_length=shortened)
-    centers = _hot_centers(field, peak, 4)
-    fillets = [{"kind": "fillet", "center": c, "radius_mm": 30.0, "fillet_radius_mm": 6.0} for c in centers]
-    amount = round(max(settings.ligament_alert_mm / 4, 1.0), 3)
-    thickens = [{"kind": "thicken", "center": c, "radius_mm": 30.0, "amount_mm": amount} for c in centers]
-    ordered = bridges[:3] + fillets[:2] + thickens[:1] + bridges[3:] + fillets[2:] + thickens[1:]
-    return too_long + ordered[:limit]
-
-
-def describe(step):
-    if step["kind"] == "bridge":
-        (x1, y1), (x2, y2) = step["points"][0], step["points"][-1]
-        return f"Pont {step['width_mm']:g} mm ({x1:.0f}, {y1:.0f}) → ({x2:.0f}, {y2:.0f})"
-    if step["kind"] == "offset":
-        return f"Décalage du contour de {step['amount_mm']:g} mm"
-    if step["kind"] == "fill":
-        x, y = step["point"]
-        return f"Comblement de l’ouverture en ({x:.0f}, {y:.0f})"
-    x, y = step["center"]
-    if step["kind"] == "fillet":
-        return f"Congés R {step['fillet_radius_mm']:g} mm autour de ({x:.0f}, {y:.0f})"
-    return f"Épaississement {step['amount_mm']:g} mm autour de ({x:.0f}, {y:.0f})"
-
-
-# ------------------------------------------------------------------- repairs
-
-
-def _findings(analysis):
-    return [
-        f for f in analysis["findings"] if f["code"] not in IGNORED_FINDINGS and f["severity"] in ("error", "warning")
-    ]
-
-
-def badness(analysis):
-    """Lexicographic cutting score: errors, warnings, then how far measured values exceed their thresholds."""
-    findings = _findings(analysis)
-    errors = sum(1 for f in findings if f["severity"] == "error")
-    excess = 0.0
-    for f in findings:
-        evidence = f.get("evidence") or {}
-        if f["code"] == "CUT_DENSITY" and evidence.get("threshold_m_per_m2"):
-            excess += max(0.0, evidence["cut_density_m_per_m2"] / evidence["threshold_m_per_m2"] - 1)
-        elif f["code"] == "OPEN_AREA" and evidence.get("threshold_percent"):
-            excess += max(0.0, evidence["open_area_percent"] / evidence["threshold_percent"] - 1)
-        elif "measured_width_mm" in evidence and evidence.get("threshold_mm"):
-            excess += max(0.0, 1 - evidence["measured_width_mm"] / evidence["threshold_mm"])
-    return (errors, len(findings) - errors, round(excess, 6))
-
-
-def finding_codes(analysis):
-    return sorted(f["code"] for f in _findings(analysis))
-
-
-def _necks(shape, radius, limit=3):
-    """Midpoints between metal cores that an erosion of ``radius`` separates."""
-    cores = sorted(polygons(shape.buffer(-radius, quad_segs=8)), key=lambda c: -c.area)
-    necks = []
-    for core in cores[1 : limit + 1]:
-        others = shapely.union_all([c for c in cores if c is not core])
-        a, b = shapely.ops.nearest_points(core, others)
-        necks.append(([(a.x + b.x) / 2, (a.y + b.y) / 2], a.distance(b)))
-    return necks
-
-
-def _neck_chord(shape, point, reach=40.0, directions=36):
-    """Shortest straight crossing of the opening through ``point``, or None.
-
-    A neck reported in an opening is closed by metal laid across it: the chord ends on
-    the metal at both sides, so the opening splits into two cuttable lobes."""
-    center = Point(point)
-    if shape.covers(center):
-        return None
-    best = None
-    for k in range(directions):
-        angle = math.pi * k / directions
-        dx, dy = math.cos(angle) * reach, math.sin(angle) * reach
-        line = LineString([(center.x - dx, center.y - dy), (center.x + dx, center.y + dy)])
-        gap = line.difference(shape)
-        for piece in getattr(gap, "geoms", [gap]):
-            if piece.length > 0 and piece.distance(center) < 1e-6 and piece.length < 2 * reach - 1e-6:
-                if best is None or piece.length < best.length:
-                    best = piece
-    if best is None:
-        return None
-    (x1, y1), (x2, y2) = best.coords[0], best.coords[-1]
-    return [_round_point((x1, y1)), _round_point((x2, y2))]
-
-
-def _round_point(point):
-    return [round(float(point[0]), 3), round(float(point[1]), 3)]
-
-
-def repair_candidates(shape, analysis, settings, *, limit=24):
-    """Serialisable repairs aimed at the reported cutting findings, most specific first."""
-    bridge = settings.ligament_alert_mm
-    hole = settings.hole_alert_mm
-    panel = settings.panel_width_mm * settings.panel_height_mm
-    found = []
-    for f in _findings(analysis):
-        code, evidence, position = f["code"], f.get("evidence") or {}, f.get("position_mm")
-        center = _round_point(position) if position is not None else None
-        if code == "OPEN_AREA" and evidence.get("threshold_percent"):
-            missing = panel * (evidence["open_area_percent"] - evidence["threshold_percent"]) / 100
-            inner = max(1.0, sum(r.length for p in polygons(shape) for r in p.interiors))
-            for factor in (1.05, 1.3):
-                amount = min(bridge / 4, max(0.05, missing * factor / inner + 0.02))
-                found.append({"kind": "offset", "amount_mm": round(amount, 3)})
-            whole = math.hypot(settings.panel_width_mm, settings.panel_height_mm) / 2
-            middle = [settings.panel_width_mm / 2, settings.panel_height_mm / 2]
-            for fillet in (hole, 1.6 * hole, 2.4 * hole):
-                found.append(
-                    {
-                        "kind": "fillet",
-                        "center": middle,
-                        "radius_mm": math.floor(whole * 1000) / 1000,
-                        "fillet_radius_mm": round(fillet, 3),
-                    }
-                )
-        elif code == "CUT_DENSITY" and center is not None:
-            half = (evidence.get("window_mm") or 150.0) / 2
-            window = box(center[0] - half, center[1] - half, center[0] + half, center[1] + half)
-            # Rounding re-entrant corners shortens the cut; small radii and the window core keep cuts apart.
-            for zone in (min(half, 100.0), min(half, 100.0) / 2):
-                for fillet in (0.6 * hole, hole, 1.6 * hole):
-                    found.append(
-                        {
-                            "kind": "fillet",
-                            "center": center,
-                            "radius_mm": round(zone, 3),
-                            "fillet_radius_mm": round(max(0.5, fillet), 3),
-                        }
-                    )
-            # Small openings that carry the most cut length inside the window per mm² of opening lost.
-            holes = [
-                v
-                for v in _voids(shape, settings)
-                if v.area <= MAX_FILL_FRACTION * panel and window.contains(v.representative_point())
-            ]
-            ranked = sorted(holes, key=lambda v: -v.boundary.intersection(window).length / v.area)
-            for void in ranked[:2]:
-                found.append({"kind": "fill", "point": _round_point(void.representative_point().coords[0])})
-        elif code == "EROSION_DISCONNECTION":
-            radius = evidence.get("radius_mm") or bridge / 2
-            for point, gap in _necks(shape, radius):
-                for amount in (0.5, 1.0):
-                    found.append(
-                        {
-                            "kind": "thicken",
-                            "center": _round_point(point),
-                            "radius_mm": round(max(10.0, gap / 2 + 2 * radius), 3),
-                            "amount_mm": amount,
-                        }
-                    )
-        elif code == "CUTOUT_NECK" and center is not None and (chord := _neck_chord(shape, center)) is not None:
-            # Close the neck with a short bridge across it (a fillet or a local offset narrows
-            # the opening further and brings the cuts too close together).
-            for width in (1.25 * bridge, 1.5 * bridge):
-                for fillet in (0.6 * hole, hole):
-                    found.append(
-                        {
-                            "kind": "bridge",
-                            "points": chord,
-                            "width_mm": round(width, 3),
-                            "fillet_radius_mm": round(fillet, 3),
-                        }
-                    )
-        elif center is not None and "measured_width_mm" in evidence and evidence.get("threshold_mm"):
-            shortfall = max(0.0, evidence["threshold_mm"] - evidence["measured_width_mm"])
-            for amount in (shortfall / 2 + 0.2, shortfall + 0.4):
-                found.append(
-                    {
-                        "kind": "thicken",
-                        "center": center,
-                        "radius_mm": 12.0,
-                        "amount_mm": round(max(0.1, min(amount, 5.0)), 3),
-                    }
-                )
-        elif center is not None:
-            # Tips, necks and small cutouts: round the opening; widen close cuts.
-            found.append({"kind": "fillet", "center": center, "radius_mm": 15.0, "fillet_radius_mm": round(hole, 3)})
-            found.append({"kind": "thicken", "center": center, "radius_mm": 12.0, "amount_mm": 0.5})
-            if code == "SMALL_CUTOUT":
-                found.append({"kind": "fill", "point": center})
-    unique = []
-    for step in found:
-        if step not in unique:
-            unique.append(step)
-    return unique[:limit]
 
 
 # ------------------------------------------------------------------------ search
@@ -1072,28 +632,6 @@ def _run_timings(record, total):
 
 RUN_STEPS = {"meshing": "mesh", "solving": "solver", "reading": "extraction"}
 
-
-def mesh_counter(case, geometry, work):
-    """Triangles of the solver's own mesh of ``geometry`` at a given size, without solving."""
-    from .mechanical import make_mesh
-
-    model = model_geometry(geometry)
-
-    def count(size_mm):
-        with tempfile.TemporaryDirectory(prefix="maillage-", dir=work) as folder:
-            source = Path(folder) / "source.wkt"
-            source.write_text(model.wkt)
-            probe = replace(case, mesh=search_mesh(case.mesh, size_mm))
-            try:
-                mesh, _ = make_mesh(probe, source, Path(folder))
-            except InputError:
-                # Over the triangle limit or no acceptable mesh at this size: try coarser.
-                return case.mesh.max_triangles + 1
-            return int(mesh["quality"]["triangles"])
-
-    return count
-
-
 PRUNED = ("decks", "fields.json", "mesh-attempt-*")
 
 
@@ -1117,126 +655,6 @@ def _prune(run):
         },
     )
     return sum(item["bytes"] for item in removed)
-
-
-# ----------------------------------------------------------------- mesh plan
-
-# The mechanical model drops boundary vertices within this distance of the drawn contour.
-# Catalogue drawings carry thousands of sub-0.1 mm, nearly collinear segments: Gmsh turns
-# them into slivers (minimum angle near 1e-6°) and the refinement fallback then exceeds the
-# triangle limit (818 565 triangles on the 900 x 1800 mm `atelier-ramures`). The cut
-# geometry, the proposal and the analysis keep the exact contour.
-MODEL_SIMPLIFY_MM = 0.01
-# Search runs size their mesh from the requested size alone, as the bench cases do. The
-# project's "legacy" policy also follows the short contour segments inward: on
-# `atelier-ramures` it gives 53 083 triangles at 9.5 mm against 21 475 here.
-SIZE_SOURCE_POLICY = "background_field"
-
-# Triangles per run: about k x metal area / h², a first guess only. k ranged from 2.6 to 4.7
-# on the bench and reached 7.5 at 9.5 mm on `atelier-ramures`, so a real search counts the
-# triangles of each planned mesh with Gmsh before any calculation (``mesh_counter``).
-TRIANGLES_PER_AREA = 4.0
-# Lowest k observed: the first size probed, so measuring never starts finer than needed.
-TRIANGLES_PER_AREA_MIN = 2.5
-# On the bench, 35 000 triangles took 43 s and 70 000 took 126 s with CalculiX 2.20 on 2 CPUs.
-MESH_BUDGETS = {"screen": 30000, "verify": 60000, "confirm": 120000}
-# CalculiX held about 2.9 GiB for 53 083 triangles on `atelier-ramures`: the case memory caps
-# the triangles of every run (3 072 MB by default in a project, 5 000 MB on the bench).
-MB_PER_THOUSAND_TRIANGLES = 60.0
-MAX_PROBES = 4
-MESH_LIMITS = {"screen": (2.0, 20.0), "verify": (1.0, 20.0), "confirm": (1.0, 20.0)}
-MESH_LABELS = {"screen": "criblage", "verify": "vérification", "confirm": "confirmation"}
-
-
-def search_mesh(mesh, size_mm):
-    """Mesh settings of every search run at ``size_mm``."""
-    return replace(mesh, size_mm=float(size_mm), local_size_mm=float(size_mm), size_source_policy=SIZE_SOURCE_POLICY)
-
-
-def model_geometry(geometry):
-    """Geometry handed to the mesher: the contour within ``MODEL_SIMPLIFY_MM``."""
-    simple = geometry.simplify(MODEL_SIMPLIFY_MM, preserve_topology=True)
-    if simple.is_empty or not simple.is_valid or simple.geom_type != geometry.geom_type:
-        return geometry
-    return simple
-
-
-def _half_up(value):
-    return math.ceil(2 * value - 1e-9) / 2
-
-
-def triangle_budget(stage, max_triangles, memory_mb):
-    return int(min(MESH_BUDGETS[stage], 0.9 * max_triangles, 1000 * 0.9 * memory_mb / MB_PER_THOUSAND_TRIANGLES))
-
-
-def mesh_plan(metal_area_mm2, requested, max_triangles, memory_mb=3072, count=None):
-    """Mesh sizes no finer than the triangle budget of each stage allows.
-
-    ``requested`` maps "screen", "verify" and optionally "confirm" to a size in mm. A size
-    is only ever made coarser, never finer, and every change is reported. ``count(size)``,
-    when given, meshes the panel and returns its triangles: a size is then kept only once
-    its real mesh fits. Raises before any calculation if a stage cannot fit within its
-    size limits."""
-    sizes, adjustments, measured = {}, [], {}
-    for stage, size in requested.items():
-        budget = triangle_budget(stage, max_triangles, memory_mb)
-        low, high = MESH_LIMITS[stage]
-        k = TRIANGLES_PER_AREA_MIN if count else TRIANGLES_PER_AREA
-        needed = max(size, _half_up(math.sqrt(k * metal_area_mm2 / budget)))
-        if count:
-            for _ in range(MAX_PROBES):
-                if needed > high:
-                    break
-                if needed not in measured:
-                    measured[needed] = count(needed)
-                if measured[needed] <= budget:
-                    break
-                needed = _half_up(needed * math.sqrt(measured[needed] / budget) * 1.02)
-            else:
-                needed = high + 1  # still over budget after every probe
-        if needed > high:
-            raise InputError(
-                f"Panneau trop grand pour la recherche : la maille de {MESH_LABELS[stage]} devrait dépasser "
-                f"{high:g} mm pour rester sous {budget} triangles ({metal_area_mm2 / 1e6:.2f} m² de métal). "
-                "Augmentez la mémoire du calcul ou réduisez le panneau."
-            )
-        sizes[stage] = needed
-        if needed > size:
-            adjustments.append(
-                {
-                    "stage": stage,
-                    "requested_mm": size,
-                    "used_mm": needed,
-                    "triangle_budget": budget,
-                    "triangles": measured.get(needed),
-                    "message": f"Maille de {MESH_LABELS[stage]} portée de {size:g} à {needed:g} mm "
-                    f"({budget} triangles au plus pour {metal_area_mm2 / 1e6:.2f} m² de métal).",
-                }
-            )
-    if "confirm" in sizes and sizes["confirm"] >= sizes["verify"]:
-        adjustments = [item for item in adjustments if item["stage"] != "confirm"]
-        adjustments.append(
-            {
-                "stage": "confirm",
-                "requested_mm": requested["confirm"],
-                "used_mm": None,
-                "triangle_budget": triangle_budget("confirm", max_triangles, memory_mb),
-                "triangles": None,
-                "message": "Confirmation sur maille plus fine abandonnée : elle ne serait pas plus fine que la vérification.",
-            }
-        )
-        del sizes["confirm"]
-    return {
-        "metal_area_mm2": metal_area_mm2,
-        "triangles_per_area": TRIANGLES_PER_AREA,
-        "memory_mb": memory_mb,
-        "measured_triangles": {f"{size:g}": n for size, n in measured.items()},
-        "model_simplify_mm": MODEL_SIMPLIFY_MM,
-        "size_source_policy": SIZE_SOURCE_POLICY,
-        "requested_mm": dict(requested),
-        "used_mm": sizes,
-        "adjustments": adjustments,
-    }
 
 
 # ----------------------------------------------------------------- project entry
