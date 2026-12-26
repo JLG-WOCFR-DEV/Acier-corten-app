@@ -216,6 +216,31 @@ def record_coupon_reading(request):
     )
 
 
+@operation(writes=READS)
+def propose_coupon_profile_update(request):
+    from .coupon_calibration import propose
+
+    return propose(
+        required_text(request, "path"),
+        required_text(request, "coupon_id"),
+        required_text(request, "expected_archive_sha256"),
+    )
+
+
+@operation(writes=CHANGES)
+def apply_coupon_profile_update(request):
+    from .coupon_calibration import apply
+
+    return apply(
+        required_text(request, "path"),
+        required_text(request, "coupon_id"),
+        required_text(request, "expected_archive_sha256"),
+        required_text(request, "expected_profile_etag"),
+        required_value(request, "rule_keys"),
+        required_text(request, "confirmed_by"),
+    )
+
+
 @operation(writes=CHANGES)
 def add_coupon_photo(request):
     from .coupon_photos import add

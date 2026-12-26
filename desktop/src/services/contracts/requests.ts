@@ -565,6 +565,19 @@ export const RequestContracts = {
     expected_archive_sha256: sha256,
     reading: CouponReading,
   }),
+  propose_coupon_profile_update: request('propose_coupon_profile_update', {
+    path: text,
+    coupon_id: text,
+    expected_archive_sha256: sha256,
+  }),
+  apply_coupon_profile_update: request('apply_coupon_profile_update', {
+    ...path,
+    coupon_id: text,
+    expected_archive_sha256: sha256,
+    expected_profile_etag: text,
+    rule_keys: Schema.NonEmptyArray(text),
+    confirmed_by: text,
+  }),
   add_coupon_photo: request('add_coupon_photo', {
     ...path,
     coupon_id: text,

@@ -9,7 +9,14 @@ import { WorkshopExports } from './workshopExports.ts';
 import { LaserInspection } from './laserZones.ts';
 import { ThresholdOrigins } from './thresholdOrigins.ts';
 import { SheetLot, quoteRecordFields } from './sheetLot.ts';
-import { CouponPhotos, TrialCoupon, couponExportFields, couponReadingFields } from './trialCoupon.ts';
+import {
+  CouponPhotos,
+  CouponProfileProposal,
+  TrialCoupon,
+  couponExportFields,
+  couponProfileApplyFields,
+  couponReadingFields,
+} from './trialCoupon.ts';
 import { SupplierQuestions, WorkshopDeliverySummary } from './workshopDelivery.ts';
 import { DossierReview } from './dossierReview.ts';
 import { ReviewHistory } from './reviewPeople.ts';
@@ -401,6 +408,8 @@ export const ResponseContracts = {
   prepare_trial_coupon: TrialCoupon,
   export_trial_coupon: record({ ...couponExportFields, project_snapshot: ProjectSnapshot }),
   record_coupon_reading: record({ ...couponReadingFields, project_snapshot: ProjectSnapshot }),
+  propose_coupon_profile_update: CouponProfileProposal,
+  apply_coupon_profile_update: record({ ...couponProfileApplyFields, project_snapshot: ProjectSnapshot }),
   add_coupon_photo: record({ photo_id: text, project_snapshot: ProjectSnapshot }),
   withdraw_coupon_photo: record({ photo_id: text, project_snapshot: ProjectSnapshot }),
   view_coupon_photos: CouponPhotos,

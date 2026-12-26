@@ -1,5 +1,5 @@
 import { Schema } from 'effect';
-import { integer, nonnegative, nullable, positive, sha256, text } from './primitives.ts';
+import { integer, natural, nonnegative, nullable, positive, sha256, text } from './primitives.ts';
 import { ruleOrigin } from './laserZones.ts';
 
 export const couponSeries = ['bridges', 'necks', 'slots', 'tips', 'radii', 'density', 'bamboo'] as const;
@@ -133,3 +133,54 @@ export const couponExportFields = {
   authorizes_production: Schema.Literal(false),
 };
 export const couponReadingFields = { coupon_id: couponId, readings: integer, rules_changed: Schema.Literal(false) };
+const couponRuleKey = Schema.Literals(['bridges', 'slots', 'inner_radius', 'cut_density']);
+export const CouponProfileProposal = Schema.Struct({
+  schema_version: Schema.Literal(1),
+  kind: Schema.Literal('CouponProfileProposal'),
+  coupon_id: couponId,
+  archive_sha256: sha256,
+  revision_id: text,
+  scope,
+  profile_etag: text,
+  measured_on: nullable(day),
+  reference_warnings: Schema.Array(text),
+  series_status: Schema.Array(
+    Schema.Struct({
+      key: Schema.Literals(couponSeries),
+      code: text,
+      title: text,
+      unit: text,
+      measured_count: natural,
+      total_count: natural,
+      complete: Schema.Boolean,
+      missing_ids: Schema.Array(text),
+      rule_key: nullable(couponRuleKey),
+      proposed_value: nullable(positive),
+      max_uncertainty: nullable(positive),
+      reason: Schema.String,
+    }),
+  ),
+  proposals: Schema.Array(
+    Schema.Struct({
+      rule_key: couponRuleKey,
+      rule_label: text,
+      series_key: Schema.Literals(couponSeries),
+      series_title: text,
+      value: positive,
+      unit: text,
+      uncertainty: positive,
+      measured_on: day,
+      person: text,
+      current_value: Schema.String,
+      current_status: text,
+      source_preview: text,
+    }),
+  ),
+  rules_changed: Schema.Literal(false),
+});
+export type CouponProfileProposalData = typeof CouponProfileProposal.Type;
+export const couponProfileApplyFields = {
+  coupon_id: couponId,
+  applied_rules: Schema.NonEmptyArray(couponRuleKey),
+  profile_etag: text,
+};

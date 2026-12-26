@@ -498,6 +498,18 @@ def capture_corpus(base):
                 'lines': {'fixed': unknown, 'material': {'state': 'included', 'amount': 120.5}, 'cutting': unknown, 'finish': unknown,
                           'transport': {'state': 'excluded', 'amount': None}}, 'total': 480, 'sheets': None, 'note': ''})
     call('describe_sheet_lot', path=copy, coupon_id=written['coupon_id'])
+    # J2: incomplete series produces no threshold; once complete, dated update applies only after validation.
+    call('propose_coupon_profile_update', path=copy, coupon_id=written['coupon_id'], expected_archive_sha256=written['sha256'])
+    bridge_rows = [
+        {'id': row['id'], 'value': row['nominal'], 'uncertainty': 0.05, 'observation': 'Intact'}
+        for row in coupon['specimens'] if row['id'].startswith('P')
+    ]
+    call('record_coupon_reading', path=copy, coupon_id=written['coupon_id'], expected_archive_sha256=written['sha256'],
+         reading={'measured_on': '2026-12-20', 'person': 'Recette', 'instrument': 'Pied à coulisse', 'rows': bridge_rows})
+    proposed = call('propose_coupon_profile_update', path=copy, coupon_id=written['coupon_id'],
+                    expected_archive_sha256=written['sha256'])
+    call('apply_coupon_profile_update', path=copy, coupon_id=written['coupon_id'], expected_archive_sha256=written['sha256'],
+         expected_profile_etag=proposed['profile_etag'], rule_keys=['bridges'], confirmed_by='Recette')
     # Last: a schema 5/6/7 save marks the project dirty, which later steps would refuse.
     from oxypanel.workshop_profile import upgrade_v7
     profile = call('load_workshop_profile', path=root)

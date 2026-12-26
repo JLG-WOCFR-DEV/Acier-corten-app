@@ -184,7 +184,9 @@ const defaultBudget = 120;
 // Total 2 364.8 KiB; budget 2 363 → 2 366.
 // Same day, a kept composition becomes a project: its button and action. Total 2 366.1 KiB; budget 2 366 → 2 367.
 // Same day, a damaged project leads to its recovery from « Mes projets ». Total 2 367.1 KiB; budget 2 367 → 2 368.
-const totalBudget = 2368;
+// 26 December, roadmap J2: step-by-step series reading and dated workshop-profile proposals in the lazy TrialCoupon
+// chunk (+4.7 KiB) plus its two contracts; main stays at 475.6 KiB (< 480). Total 2 372.7 KiB; budget 2 368 → 2 374.
+const totalBudget = 2374;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

@@ -5,6 +5,7 @@ import { EMPTY_ENTRY, readEntries, type CouponEntries, type CouponEntry } from '
 import {
   couponSeries,
   type CouponPhotoData,
+  type CouponProfileProposalData,
   type CouponRecordData,
   type TrialCouponData,
 } from './services/contracts/trialCoupon';
@@ -32,6 +33,17 @@ const today = () => new Date().toISOString().slice(0, 10);
 const day = (value: string) => value.slice(0, 10).split('-').reverse().join('/');
 const quantity = (value: number, unit: string) => `${number(value, 5)}${unit === '°' ? '°' : ` ${unit}`}`;
 
+function readingGroups(coupon: CouponRecordData) {
+  const groups: { key: string; title: string; specimens: CouponRecordData['specimens'] }[] = [];
+  const refs = coupon.specimens.filter((row) => row.piece === 'references');
+  if (refs.length) groups.push({ key: 'references', title: 'Références', specimens: refs });
+  for (const s of coupon.series) {
+    const members = coupon.specimens.filter((row) => row.id.startsWith(s.code));
+    if (members.length) groups.push({ key: s.key, title: `${s.code} · ${s.title}`, specimens: members });
+  }
+  return groups;
+}
+
 function Reading({
   coupon,
   disabled,
@@ -41,11 +53,21 @@ function Reading({
   disabled: boolean;
   record: (reading: Data) => Promise<boolean>;
 }) {
-  const [date, setDate] = useState(today),
+  const groups = readingGroups(coupon);
+  const [stepIndex, setStepIndex] = useState(0),
+    [showAll, setShowAll] = useState(false),
+    [date, setDate] = useState(today),
     [person, setPerson] = useState(''),
     [instrument, setInstrument] = useState(''),
     [entries, setEntries] = useState<CouponEntries>({}),
     [issue, setIssue] = useState('');
+  const currentGroup = groups[Math.min(stepIndex, Math.max(0, groups.length - 1))];
+  const visibleSpecimens = showAll || !currentGroup ? coupon.specimens : currentGroup.specimens;
+  const filledIn = (specimens: CouponRecordData['specimens']) =>
+    specimens.filter((row) => {
+      const e = entries[row.id];
+      return e && (e.value.trim() || e.uncertainty.trim() || e.observation.trim());
+    }).length;
   const edit = (id: string, change: Partial<CouponEntry>) =>
     setEntries((held) => ({ ...held, [id]: { ...EMPTY_ENTRY, ...held[id], ...change } }));
   async function submit() {
@@ -82,9 +104,33 @@ function Reading({
           <input value={instrument} maxLength={160} required onChange={(e) => setInstrument(e.target.value)} />
         </label>
       </div>
+      {groups.length > 1 && (
+        <div className="coupon-step-bar" role="group" aria-label="Saisie série par série">
+          {groups.map((group, idx) => (
+            <button
+              key={group.key}
+              type="button"
+              aria-pressed={!showAll && stepIndex === idx}
+              onClick={() => {
+                setShowAll(false);
+                setStepIndex(idx);
+              }}
+            >
+              {group.title} ({filledIn(group.specimens)}/{group.specimens.length})
+            </button>
+          ))}
+          <button type="button" aria-pressed={showAll} onClick={() => setShowAll((v) => !v)}>
+            {showAll ? 'Série par série' : 'Tout afficher'}
+          </button>
+        </div>
+      )}
       <div className="coupon-table">
         <table>
-          <caption>Laissez vides les éprouvettes non mesurées. Notez aussi celles qui ont cassé ou voilé.</caption>
+          <caption>
+            {showAll || !currentGroup
+              ? 'Laissez vides les éprouvettes non mesurées. Notez aussi celles qui ont cassé ou voilé.'
+              : `Série en cours : ${currentGroup.title}. Saisissez chaque cote puis passez à la série suivante.`}
+          </caption>
           <thead>
             <tr>
               <th scope="col">Repère</th>
@@ -95,7 +141,7 @@ function Reading({
             </tr>
           </thead>
           <tbody>
-            {coupon.specimens.map((row) => {
+            {visibleSpecimens.map((row) => {
               const entry = entries[row.id] ?? EMPTY_ENTRY;
               return (
                 <tr key={row.id}>
@@ -134,12 +180,164 @@ function Reading({
           </tbody>
         </table>
       </div>
+      {groups.length > 1 && !showAll && (
+        <div className="coupon-step-nav">
+          <button type="button" disabled={stepIndex <= 0} onClick={() => setStepIndex((i) => Math.max(0, i - 1))}>
+            Série précédente
+          </button>
+          <button
+            type="button"
+            disabled={stepIndex >= groups.length - 1}
+            onClick={() => setStepIndex((i) => Math.min(groups.length - 1, i + 1))}
+          >
+            Série suivante
+          </button>
+        </div>
+      )}
       {issue && <p role="alert">{issue}</p>}
       <button type="submit" disabled={disabled}>
         <ActionIcon name="save" />
         Ajouter ce relevé
       </button>
     </form>
+  );
+}
+
+/** Dated workshop-profile update proposal derived from complete coupon series; nothing changes until validated. */
+function CouponCalibration({
+  path,
+  coupon,
+  disabled,
+  perform,
+}: {
+  path: string;
+  coupon: CouponRecordData;
+  disabled: boolean;
+  perform: (payload: Data) => Promise<Data | undefined>;
+}) {
+  const [proposal, setProposal] = useState<CouponProfileProposalData | null>(null),
+    [selected, setSelected] = useState<string[]>([]),
+    [confirmedBy, setConfirmedBy] = useState(''),
+    [issue, setIssue] = useState(''),
+    [done, setDone] = useState('');
+
+  async function inspect() {
+    setIssue('');
+    setDone('');
+    const answer = await perform({
+      operation: 'propose_coupon_profile_update',
+      path,
+      coupon_id: coupon.id,
+      expected_archive_sha256: coupon.archive_sha256,
+    });
+    if (!answer) {
+      setIssue('Impossible d’analyser les relevés de ce coupon.');
+      return;
+    }
+    const next = answer as CouponProfileProposalData;
+    setProposal(next);
+    setSelected(next.proposals.map((item) => item.rule_key));
+  }
+
+  async function apply() {
+    if (!proposal) return;
+    setIssue('');
+    setDone('');
+    if (!selected.length) {
+      setIssue('Cochez au moins une règle à reporter dans le profil atelier.');
+      return;
+    }
+    if (!confirmedBy.trim()) {
+      setIssue('Indiquez la personne qui valide cette mise à jour du profil atelier.');
+      return;
+    }
+    const answer = await perform({
+      operation: 'apply_coupon_profile_update',
+      path,
+      coupon_id: coupon.id,
+      expected_archive_sha256: coupon.archive_sha256,
+      expected_profile_etag: proposal.profile_etag,
+      rule_keys: selected,
+      confirmed_by: confirmedBy.trim(),
+    });
+    if (!answer) {
+      setIssue('Mise à jour du profil atelier refusée. Actualisez la proposition.');
+      return;
+    }
+    setDone('Profil atelier mis à jour pour cette tôle. Réanalysez le panneau pour appliquer les nouveaux seuils.');
+    setProposal(null);
+  }
+
+  if (!coupon.readings.length) return null;
+  return (
+    <div className="coupon-calibration">
+      <button type="button" disabled={disabled} onClick={() => void inspect()}>
+        Proposer une mise à jour du profil atelier
+      </button>
+      {issue && <p role="alert">{issue}</p>}
+      {done && <p role="status">{done}</p>}
+      {proposal && (
+        <div>
+          {proposal.reference_warnings.map((warning) => (
+            <p key={warning} role="alert">
+              {warning}
+            </p>
+          ))}
+          <ul className="helper">
+            {proposal.series_status.map((row) => (
+              <li key={row.key}>
+                <strong>
+                  {row.code} · {row.title}
+                </strong>{' '}
+                ({row.measured_count}/{row.total_count}) — {row.reason}
+              </li>
+            ))}
+          </ul>
+          {proposal.proposals.length > 0 ? (
+            <div className="coupon-calibration-apply">
+              <fieldset disabled={disabled}>
+                <legend>Règles datées proposées (validation explicite requise)</legend>
+                {proposal.proposals.map((item) => (
+                  <label key={item.rule_key} className="coupon-calibration-option">
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(item.rule_key)}
+                      onChange={(e) =>
+                        setSelected((held) =>
+                          e.target.checked ? [...held, item.rule_key] : held.filter((key) => key !== item.rule_key),
+                        )
+                      }
+                    />
+                    <span>
+                      <strong>{item.rule_label}</strong> : {quantity(item.value, item.unit)} (±{' '}
+                      {number(item.uncertainty, 3)} {item.unit}) · mesuré le {day(item.measured_on)} par {item.person}
+                      {item.current_value ? ` · actuel : ${item.current_value}` : ''}
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+              <label>
+                Validé par
+                <input
+                  value={confirmedBy}
+                  maxLength={120}
+                  placeholder="Nom du référent atelier"
+                  onChange={(e) => setConfirmedBy(e.target.value)}
+                />
+              </label>
+              <button type="button" disabled={disabled || !selected.length} onClick={() => void apply()}>
+                <ActionIcon name="save" />
+                Valider et mettre à jour le profil
+              </button>
+            </div>
+          ) : (
+            <p className="helper">
+              Aucune règle proposée : complétez toutes les éprouvettes d’au moins une série de calibration.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -376,6 +574,7 @@ export default function TrialCoupon({
             Les mesures valent pour cette tôle et ce réglage de coupe seulement.
           </p>
           <Readings coupon={coupon} />
+          <CouponCalibration path={path} coupon={coupon} disabled={busy || unsaved} perform={perform} />
           <Reading
             coupon={coupon}
             disabled={busy || unsaved}
