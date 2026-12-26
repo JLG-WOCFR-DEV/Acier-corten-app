@@ -472,6 +472,7 @@ def capture_corpus(base):
     native_call('apply_supplier_rules','corpus-apply-supplier-rules',review_project['journal_context_sha256'],
         path=review_project['path'],response_id=supplier_reply['id'],expected_profile_sha256=review_profile['etag'],confirmed_by='Recette')
     call('inspect_laser_zones', path=copy, panel=1)
+    call('inspect_metal_width_map', path=copy, panel=1)
     call('supplier_questions', path=root)
     choices = {'series': ['bridges', 'tips', 'density'], 'step': 'narrow'}
     coupon = call('prepare_trial_coupon', path=copy, choices=choices)

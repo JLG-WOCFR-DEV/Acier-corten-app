@@ -186,7 +186,9 @@ const defaultBudget = 120;
 // Same day, a damaged project leads to its recovery from « Mes projets ». Total 2 367.1 KiB; budget 2 367 → 2 368.
 // 26 December, roadmap J2: step-by-step series reading and dated workshop-profile proposals in the lazy TrialCoupon
 // chunk (+4.7 KiB) plus its two contracts; main stays at 475.6 KiB (< 480). Total 2 372.7 KiB; budget 2 368 → 2 374.
-const totalBudget = 2374;
+// 26 December, roadmap K1: continuous metal-width map in the lazy LaserZones chunk (+1.4 KiB) and its contract (+0.5 KiB
+// in main, 476.1 KiB < 480). Total 2 374.6 KiB; budget 2 374 → 2 376.
+const totalBudget = 2376;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];

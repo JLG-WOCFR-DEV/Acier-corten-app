@@ -6,7 +6,7 @@ import {
   WorkshopPackageInspection,
 } from './frozenPieces.ts';
 import { WorkshopExports } from './workshopExports.ts';
-import { LaserInspection } from './laserZones.ts';
+import { LaserInspection, MetalWidthMap } from './laserZones.ts';
 import { ThresholdOrigins } from './thresholdOrigins.ts';
 import { SheetLot, quoteRecordFields } from './sheetLot.ts';
 import {
@@ -400,6 +400,7 @@ export const ResponseContracts = {
   declare_workshop_sent: ProjectSnapshot,
   record_supplier_response: ProjectSnapshot,
   inspect_laser_zones: LaserInspection,
+  inspect_metal_width_map: MetalWidthMap,
   threshold_origins: ThresholdOrigins,
   restore_workshop_rule: ProjectSnapshot,
   supplier_questions: SupplierQuestions,

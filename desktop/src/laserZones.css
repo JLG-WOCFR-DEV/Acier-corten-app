@@ -40,3 +40,48 @@
 .laser-zones tr[data-level='crossed'] td:last-child {
   font-weight: 600;
 }
+.width-map-card {
+  margin: 0.75rem 0;
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+.width-map-frame {
+  margin: 0.5rem 0;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border);
+}
+.width-map-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.width-map-legend {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+  display: grid;
+  gap: 0.25rem;
+  font-size: var(--font-small);
+}
+.width-map-swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.45rem;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+.width-map-swatch[data-band='to_measure'] {
+  background: #7b2cbf;
+}
+.width-map-swatch[data-band='below'] {
+  background: #c1121f;
+}
+.width-map-swatch[data-band='near'] {
+  background: #d97706;
+}
+.width-map-swatch[data-band='clear'] {
+  background: #2d6a4f;
+}

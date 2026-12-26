@@ -30,6 +30,17 @@ def preview_correction(request):
     )
 
 
+@operation(writes=READS)
+def inspect_metal_width_map(request):
+    from .metal_width_map import inspect_project
+
+    return inspect_project(
+        required_text(request, "path"),
+        required_value(request, "panel"),
+        request.get("expected_revision"),
+    )
+
+
 @operation(writes=DERIVES)
 def propose_junction_variants(request):
     from . import corrections

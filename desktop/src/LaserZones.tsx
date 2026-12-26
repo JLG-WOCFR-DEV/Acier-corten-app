@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ActionIcon } from './ActionIcon';
 import { decimals } from './workbench/display';
 import type { Data } from './workbench/types';
-import type { LaserInspectionData, LaserSpot } from './services/contracts/laserZones';
+import type { LaserInspectionData, LaserSpot, MetalWidthMapData } from './services/contracts/laserZones';
 import './laserZones.css';
 
 const LEVELS = { crossed: 'Repère dépassé', near: 'Proche du repère', clear: 'Au large du repère' } as const;
@@ -32,13 +32,21 @@ export default function LaserZones({
   onLocate: (panel: number, finding: Data) => void;
 }) {
   const [result, setResult] = useState<LaserInspectionData | null>(null),
+    [widthMap, setWidthMap] = useState<MetalWidthMapData | null>(null),
     [issue, setIssue] = useState('');
   const report = result?.panel === panel && result.revision === revision ? result : null;
+  const shownMap = widthMap?.panel === panel && widthMap.revision === revision ? widthMap : null;
   async function inspect() {
     setIssue('');
     const answer = await perform({ operation: 'inspect_laser_zones', path, panel, expected_revision: revision });
     if (answer) setResult(answer as LaserInspectionData);
     else setIssue('Inspection interrompue. Réessayez.');
+  }
+  async function inspectWidths() {
+    setIssue('');
+    const answer = await perform({ operation: 'inspect_metal_width_map', path, panel, expected_revision: revision });
+    if (answer) setWidthMap(answer as MetalWidthMapData);
+    else setIssue('Carte des largeurs interrompue. Réessayez.');
   }
   const locate = (position: readonly number[], message: string, short = 'Localiser') => (
     <button
@@ -78,7 +86,38 @@ export default function LaserZones({
       <button type="button" className="full" disabled={disabled} onClick={() => void inspect()}>
         <ActionIcon name="measure" /> {report ? 'Refaire l’inspection' : 'Mesurer le métal par zone'}
       </button>
+      <button type="button" className="full" disabled={disabled} onClick={() => void inspectWidths()}>
+        <ActionIcon name="measure" />{' '}
+        {shownMap ? 'Actualiser la carte des largeurs' : 'Carte continue des largeurs de métal'}
+      </button>
       {issue && <p role="alert">{issue}</p>}
+      {shownMap && (
+        <div className="width-map-card">
+          <h4>Carte des largeurs de métal</h4>
+          <p>
+            Plus étroit : <strong>{shownMap.min_label}</strong> · pas affiché {mm(shownMap.step_mm)} · repère{' '}
+            {mm(shownMap.threshold_mm)}
+            {shownMap.rule ? ` (${shownMap.rule.label})` : ''}.{' '}
+            {shownMap.narrowest_position_mm &&
+              locate(shownMap.narrowest_position_mm, `largeur locale la plus fine (${shownMap.min_label})`)}
+          </p>
+          <div className="width-map-frame">
+            <img
+              src={shownMap.image_png}
+              alt={`Carte continue des largeurs de métal du panneau ${panel}, pas de ${mm(shownMap.step_mm)}, plus étroit ${shownMap.min_label}.`}
+            />
+          </div>
+          <ul className="width-map-legend">
+            {shownMap.bands.map((band) => (
+              <li key={band.key}>
+                <span className="width-map-swatch" data-band={band.key} aria-hidden="true" />
+                {band.label} — {decimals(band.area_percent, 1)} %
+              </li>
+            ))}
+          </ul>
+          <p className="helper">{shownMap.notice}</p>
+        </div>
+      )}
       {report && (
         <div>
           <h4>Métal le plus étroit</h4>

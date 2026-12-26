@@ -72,3 +72,35 @@ export const LaserInspection = Schema.Struct({
 });
 export type LaserInspectionData = typeof LaserInspection.Type;
 export type LaserSpot = typeof spot.Type;
+
+const widthBandKey = Schema.Literals(['to_measure', 'below', 'near', 'clear']);
+/** Continuous local metal-width map on a regular grid (metal_width_map.py, Roadmap K1). */
+export const MetalWidthMap = Schema.Struct({
+  schema_version: Schema.Literal(1),
+  kind: Schema.Literal('MetalWidthMap'),
+  revision: text,
+  panel,
+  width_mm: positive,
+  height_mm: positive,
+  step_mm: positive,
+  grid_size: Schema.Tuple([natural, natural]),
+  threshold_mm: positive,
+  rule: nullable(rule),
+  min_measured_mm: nullable(nonnegative),
+  min_label: text,
+  max_measured_mm: nonnegative,
+  has_sub_grid_metal: Schema.Boolean,
+  sub_grid_count: natural,
+  narrowest_position_mm: nullable(point),
+  bands: Schema.Array(
+    Schema.Struct({
+      key: widthBandKey,
+      label: text,
+      color: text,
+      area_percent: nonnegative,
+    }),
+  ),
+  image_png: text.check(Schema.makeFilter((value) => value.startsWith('data:image/png;base64,'))),
+  notice: text,
+});
+export type MetalWidthMapData = typeof MetalWidthMap.Type;
