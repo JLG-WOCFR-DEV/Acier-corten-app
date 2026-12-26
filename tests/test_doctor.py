@@ -7,9 +7,11 @@ from oxypanel import doctor
     (True,True,'linux/aarch64',True,'native_linux_x86_required'),(True,True,'linux/x86_64',True,'available')])
 def test_capabilities_remain_distinct(monkeypatch,gmsh,docker_ok,arch,aster_image,expected):
     monkeypatch.setattr(doctor.shutil,'which',lambda x:'/usr/bin/docker')
-    def probe(args,**kwargs):
-        if args[0]!='docker':return {'available':gmsh,'detail':'gmsh'}
-        if args[1]=='info':return {'available':docker_ok,'detail':arch}
+    def probe(args, **kwargs):
+        if args[0] != 'docker':
+            return {'available': gmsh, 'detail': 'gmsh'}
+        if args[1] == 'info':
+            return {'available': docker_ok, 'detail': arch}
         image_ok=aster_image if 'simvia' in args[3] else True
         return {'available':image_ok,'detail':'image'}
     monkeypatch.setattr(doctor,'probe',probe)

@@ -1,5 +1,4 @@
 from copy import deepcopy
-from dataclasses import asdict
 from hashlib import sha256
 import pytest
 from shapely.geometry import box
@@ -54,7 +53,8 @@ def test_decorative_source_topology_border_metrics_and_dxf(tmp_path,identifier,t
 def test_outdated_or_incoherent_catalog_metrics_are_refused(key,value):
     catalog=deepcopy(read_catalog())
     catalog['entries'][0]['reference'][key]=value
-    with pytest.raises(InputError):validate_catalog(catalog)
+    with pytest.raises(InputError):
+        validate_catalog(catalog)
 
 
 def test_collection_has_twenty_three_distinct_designs_and_expected_families():

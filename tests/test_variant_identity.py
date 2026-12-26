@@ -106,11 +106,16 @@ def test_invalid_names_and_failed_write_preserve_previous_identity(tmp_path,monk
     before = (folder/'identity.json').read_bytes()
     for names in ({'name':'','variants':{'1':'a','2':'b'}}, {'name':'x','variants':{'1':'a'}},
                   {'name':'x\ny','variants':{'1':'a','2':'b'}}):
-        with pytest.raises(InputError):identity.edit(root,key,0,names)
-    def fail(*args,**kwargs):raise OSError('disk full')
+        with pytest.raises(InputError):
+            identity.edit(root, key, 0, names)
+
+    def fail(*args, **kwargs):
+        raise OSError('disk full')
+
     from oxypanel import review_journal
     monkeypatch.setattr(review_journal,'_exclusive',fail)
-    with pytest.raises(OSError):identity.edit(root,key,0,{'name':'x','variants':{'1':'a','2':'b'}})
+    with pytest.raises(OSError):
+        identity.edit(root, key, 0, {'name': 'x', 'variants': {'1': 'a', '2': 'b'}})
     assert (folder/'identity.json').read_bytes() == before
 
 

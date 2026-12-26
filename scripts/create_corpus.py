@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def create():
-    dest = ROOT/"examples"; dest.mkdir(exist_ok=True)
+    dest = ROOT / "examples"
+    dest.mkdir(exist_ok=True)
     panel = box(0,0,900,1800)
     holes = [Point(x,y).buffer(70,quad_segs=12) for x in (180,450,720) for y in (250,650,1050,1450)]
     frame = panel.difference(box(35,35,865,1765))

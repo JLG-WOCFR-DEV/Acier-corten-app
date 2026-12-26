@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from oxypanel import projects
+from oxypanel.settings_drafts import base_key
 from oxypanel.view3d import project_view
 
 parser=argparse.ArgumentParser()
@@ -12,7 +13,6 @@ parser.add_argument('--out',required=True)
 args=parser.parse_args()
 value=json.loads(Path(args.template).read_text())
 snapshot=projects.snapshot(args.project)
-from oxypanel.settings_drafts import base_key
 value['settings_base_sha256']=base_key(value['project'])
 value['settings_drafts']=[]
 actual={run['id']:run for run in snapshot['runs']}

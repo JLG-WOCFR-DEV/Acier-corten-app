@@ -62,21 +62,24 @@ def test_repetitions_require_fatigue_assessment_even_below_yield(cycles):
     {'yield_strength_MPa':True},{'yield_strength_MPa':float('nan')},
     {'yield_strength_MPa':235,'yield_strength_source':'x','yield_thickness_min_mm':3,'yield_thickness_max_mm':1}])
 def test_invalid_material_metadata(kwargs):
-    with pytest.raises(InputError):Material(**kwargs)
+    with pytest.raises(InputError):
+        Material(**kwargs)
 
 
 @pytest.mark.parametrize('kwargs',[{'application':'fatigue_safe'},{'cycles':5},
     {'application':'repeated','cycles':True},{'application':'repeated','cycles':0},
     {'application':'repeated','cycles':1.5},{'application':'repeated','cycles':float('inf')}])
 def test_invalid_load_history(kwargs):
-    with pytest.raises(InputError):Loads(.1,**kwargs)
+    with pytest.raises(InputError):
+        Loads(.1, **kwargs)
 
 
 def test_metadata_changes_fingerprints_and_historical_cases_do_not_inherit_current_material():
     c=MechanicalCase('test','plate.wkt',100,100,3,'clamped_perimeter',Loads(.1))
     assert digest(c.to_dict())!=digest(replace(c,material=steel()).to_dict())
     assert digest(c.to_dict())!=digest(replace(c,loads=Loads(.1,application='repeated')).to_dict())
-    old_case=c.to_dict();old_case['material']={k:v for k,v in old_case['material'].items() if not k.startswith('yield_')}
+    old_case = c.to_dict()
+    old_case['material'] = {k: v for k, v in old_case['material'].items() if not k.startswith('yield_')}
     old_case['loads']={'pressure_MPa':.1,'gravity_m_s2':[0,0,0]}
     results={'max_von_mises_MPa':300,'min_uz_mm':-.1,'max_uz_mm':0}
     a=limits_from_result(old_case,results)
