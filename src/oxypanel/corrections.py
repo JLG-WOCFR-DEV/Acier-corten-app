@@ -33,17 +33,42 @@ def _rect(value, settings, label):
     return [x, y, w, h], box(x, y, x + w, y + h)
 
 
+MAX_POLYGON_VERTICES = 64
+
+
+def _polygon_zone(value, settings, label):
+    if not isinstance(value, (list, tuple)) or not 3 <= len(value) <= MAX_POLYGON_VERTICES:
+        raise InputError(f'{label} : un contour peint exige entre 3 et {MAX_POLYGON_VERTICES} sommets [x, y].')
+    pts = []
+    for vertex in value:
+        if not isinstance(vertex, (list, tuple)) or len(vertex) != 2:
+            raise InputError(f'{label} : chaque sommet du contour peint doit être [x, y].')
+        x = number(vertex[0], f'{label} X', 0, settings.panel_width_mm)
+        y = number(vertex[1], f'{label} Y', 0, settings.panel_height_mm)
+        pts.append([x, y])
+    poly = Polygon(pts)
+    if not poly.is_valid or poly.is_empty or poly.area <= 1e-3:
+        raise InputError(f'{label} : contour peint invalide, croisé ou de surface nulle.')
+    return pts, poly
+
+
+def _zone(value, settings, label):
+    if isinstance(value, (list, tuple)) and value and isinstance(value[0], (list, tuple)):
+        return _polygon_zone(value, settings, label)
+    return _rect(value, settings, label)
+
+
 def _preserved_rects(value, settings):
     if value is None:
         return [], None
     if not isinstance(value, list) or len(value) > 16:
-        raise InputError('Zones protégées : liste d’au plus 16 rectangles requise')
-    coords, boxes = [], []
+        raise InputError('Zones protégées : liste d’au plus 16 zones (rectangles ou contours peints) requise')
+    coords, shapes = [], []
     for item in value:
-        rect_coords, rect_box = _rect(item, settings, 'zone protégée')
-        coords.append(rect_coords)
-        boxes.append(rect_box)
-    return coords, (unary_union(boxes) if boxes else None)
+        zone_coords, zone_shape = _zone(item, settings, 'zone protégée')
+        coords.append(zone_coords)
+        shapes.append(zone_shape)
+    return coords, (unary_union(shapes) if shapes else None)
 
 
 def check_zone_conflicts(geometry, preserved, reserved_zones):

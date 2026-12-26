@@ -1,5 +1,5 @@
 import { Activity, useId, useState } from 'react';
-import type { Rect } from '../RectInputs';
+import type { ProtectedZone } from '../protectedZones';
 import { lazy, Suspense } from 'react';
 import type { Data, Setter, CorrectionPoints } from '../workbench/types';
 import type { ProportionNotice } from '../configurationForm';
@@ -66,8 +66,8 @@ type GeometryParametersProps = {
   setPoints: Setter<CorrectionPoints>;
   contourTolerance: number;
   setContourTolerance: Setter<number>;
-  protectedZones: Rect[];
-  setProtectedZones: (zones: Rect[]) => void;
+  protectedZones: ProtectedZone[];
+  setProtectedZones: (zones: ProtectedZone[]) => void;
   usable: boolean;
   previewCorrection: () => Promise<void>;
   proposal: Data | null | undefined;

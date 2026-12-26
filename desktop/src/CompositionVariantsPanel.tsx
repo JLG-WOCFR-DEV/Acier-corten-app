@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import ProtectedZonesEditor from './ProtectedZonesEditor';
-import { sameZones } from './protectedZones';
+import { sameZones, type ProtectedZone } from './protectedZones';
 import { decimals, svgImage } from './workbench/display';
 import type { Rect } from './RectInputs';
 import type { Data } from './workbench/types';
@@ -17,8 +17,8 @@ type Props = {
   native: boolean;
   busy: boolean;
   usable: boolean;
-  preserved: Rect[];
-  onPreservedChange: (zones: Rect[]) => void;
+  preserved: ProtectedZone[];
+  onPreservedChange: (zones: ProtectedZone[]) => void;
   perform: (payload: Data) => Promise<Data | undefined>;
   onKeepOriginal: () => void;
   unsaved: boolean;

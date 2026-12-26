@@ -8,8 +8,8 @@ use serde::{Deserialize, Serialize};
 use crate::{
     primitives::{
         check_between, check_finite, check_nonempty, check_nonnegative, check_panel,
-        check_positive, check_rect, check_sha256, ExtraFields, OptionalField, Point2, RectMm,
-        Settings,
+        check_positive, check_preserved_zones, check_rect, check_sha256, ExtraFields,
+        OptionalField, Point2, RectMm, Settings, ZoneShape,
     },
     ContractError, Validate,
 };
@@ -525,7 +525,7 @@ pub struct ReinforceJunctionParams {
     #[serde(default, skip_serializing_if = "OptionalField::is_missing")]
     pub fill_mm: OptionalField<RectMm>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub preserved_zones: Option<Vec<RectMm>>,
+    pub preserved_zones: Option<Vec<ZoneShape>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reject_if_aggravated: Option<bool>,
 }
@@ -538,15 +538,7 @@ impl Validate for ReinforceJunctionParams {
             check_rect("reinforce_junction.fill_mm", fill)?;
         }
         if let Some(ref zones) = self.preserved_zones {
-            if zones.len() > 16 {
-                return Err(ContractError::validation(
-                    "reinforce_junction.preserved_zones",
-                    "max 16 preserved zones",
-                ));
-            }
-            for &z in zones {
-                check_rect("reinforce_junction.preserved_zones", z)?;
-            }
+            check_preserved_zones("reinforce_junction.preserved_zones", zones)?;
         }
         Ok(())
     }
@@ -617,7 +609,7 @@ pub struct AiRetouchParams {
     pub threshold: Option<u16>,
     pub black_is_metal: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub preserved_zones: Option<Vec<RectMm>>,
+    pub preserved_zones: Option<Vec<ZoneShape>>,
     pub enforce_nominal_metal: bool,
     pub reject_if_aggravated: bool,
 }
@@ -638,15 +630,7 @@ impl Validate for AiRetouchParams {
             }
         }
         if let Some(ref zones) = self.preserved_zones {
-            if zones.len() > 16 {
-                return Err(ContractError::validation(
-                    "ai_retouch.preserved_zones",
-                    "max 16 preserved zones",
-                ));
-            }
-            for &z in zones {
-                check_rect("ai_retouch.preserved_zones", z)?;
-            }
+            check_preserved_zones("ai_retouch.preserved_zones", zones)?;
         }
         Ok(())
     }
@@ -701,7 +685,7 @@ impl Validate for ReinforcementStep {
 pub struct ReinforcementSetParams {
     pub steps: Vec<ReinforcementStep>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub preserved_zones: Option<Vec<RectMm>>,
+    pub preserved_zones: Option<Vec<ZoneShape>>,
 }
 
 impl Validate for ReinforcementSetParams {
@@ -713,15 +697,7 @@ impl Validate for ReinforcementSetParams {
             step.validate()?;
         }
         if let Some(ref zones) = self.preserved_zones {
-            if zones.len() > 16 {
-                return Err(ContractError::validation(
-                    "reinforcement_set.preserved_zones",
-                    "max 16 preserved zones",
-                ));
-            }
-            for &z in zones {
-                check_rect("reinforcement_set.preserved_zones", z)?;
-            }
+            check_preserved_zones("reinforcement_set.preserved_zones", zones)?;
         }
         Ok(())
     }
@@ -890,7 +866,7 @@ pub struct CorrectionPreview {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub retouch_archive: Option<RetouchArchiveSummary>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub preserved_zones: Option<Vec<RectMm>>,
+    pub preserved_zones: Option<Vec<ZoneShape>>,
     #[serde(flatten)]
     pub extra: ExtraFields,
 }
@@ -923,15 +899,7 @@ impl Validate for CorrectionPreview {
             ra.validate()?;
         }
         if let Some(ref zones) = self.preserved_zones {
-            if zones.len() > 16 {
-                return Err(ContractError::validation(
-                    "correction_preview.preserved_zones",
-                    "at most 16 rectangles",
-                ));
-            }
-            for z in zones {
-                check_rect("correction_preview.preserved_zones", *z)?;
-            }
+            check_preserved_zones("correction_preview.preserved_zones", zones)?;
         }
         Ok(())
     }
@@ -964,7 +932,7 @@ pub struct CorrectionProposal {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reinforcement_search: Option<ReinforcementSearchReport>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub preserved_zones: Option<Vec<RectMm>>,
+    pub preserved_zones: Option<Vec<ZoneShape>>,
     #[serde(flatten)]
     pub extra: ExtraFields,
 }
@@ -1000,15 +968,7 @@ impl Validate for CorrectionProposal {
             rs.validate()?;
         }
         if let Some(ref zones) = self.preserved_zones {
-            if zones.len() > 16 {
-                return Err(ContractError::validation(
-                    "correction_proposal.preserved_zones",
-                    "at most 16 rectangles",
-                ));
-            }
-            for z in zones {
-                check_rect("correction_proposal.preserved_zones", *z)?;
-            }
+            check_preserved_zones("correction_proposal.preserved_zones", zones)?;
         }
         Ok(())
     }
@@ -1634,7 +1594,7 @@ pub struct CompositionVariants {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dense_zone_note: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub preserved_zones: Option<Vec<RectMm>>,
+    pub preserved_zones: Option<Vec<ZoneShape>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub study_arbitration: Option<serde_json::Value>,
     pub scope_fingerprint: String,
@@ -1670,12 +1630,7 @@ impl Validate for CompositionVariants {
         }
         check_nonnegative("composition_variants.total_duration_ms", self.total_duration_ms)?;
         if let Some(ref zones) = self.preserved_zones {
-            if zones.len() > 16 {
-                return Err(ContractError::validation("composition_variants.preserved_zones", "at most 16 rectangles"));
-            }
-            for z in zones {
-                check_rect("composition_variants.preserved_zones", *z)?;
-            }
+            check_preserved_zones("composition_variants.preserved_zones", zones)?;
         }
         check_sha256("composition_variants.scope_fingerprint", &self.scope_fingerprint)
     }
@@ -1699,7 +1654,7 @@ pub struct CompositionVariantDerivation {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seam_summary: Option<CompositionSeamSummary>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub preserved_zones: Option<Vec<RectMm>>,
+    pub preserved_zones: Option<Vec<ZoneShape>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub study_arbitration: Option<serde_json::Value>,
     pub scope_fingerprint: String,
@@ -1733,15 +1688,7 @@ impl Validate for CompositionVariantDerivation {
             seam.validate()?;
         }
         if let Some(ref zones) = self.preserved_zones {
-            if zones.len() > 16 {
-                return Err(ContractError::validation(
-                    "composition_derivation.preserved_zones",
-                    "at most 16 rectangles",
-                ));
-            }
-            for z in zones {
-                check_rect("composition_derivation.preserved_zones", *z)?;
-            }
+            check_preserved_zones("composition_derivation.preserved_zones", zones)?;
         }
         check_sha256("composition_derivation.scope_fingerprint", &self.scope_fingerprint)
     }
@@ -1824,7 +1771,7 @@ pub struct AiRetouchHandoff {
     pub template_svg: String,
     pub mask_svg: String,
     pub zone_mm: RectMm,
-    pub preserved_zones: Vec<RectMm>,
+    pub preserved_zones: Vec<ZoneShape>,
     pub allowed_area_mm2: f64,
     pub scale: AiRetouchScale,
     pub outbound_disclosure: AiRetouchOutboundDisclosure,
@@ -1849,15 +1796,7 @@ impl Validate for AiRetouchHandoff {
         check_nonempty("ai_retouch_handoff.template_svg", &self.template_svg)?;
         check_nonempty("ai_retouch_handoff.mask_svg", &self.mask_svg)?;
         check_rect("ai_retouch_handoff.zone_mm", self.zone_mm)?;
-        if self.preserved_zones.len() > 16 {
-            return Err(ContractError::validation(
-                "ai_retouch_handoff.preserved_zones",
-                "at most 16 rectangles",
-            ));
-        }
-        for z in &self.preserved_zones {
-            check_rect("ai_retouch_handoff.preserved_zones", *z)?;
-        }
+        check_preserved_zones("ai_retouch_handoff.preserved_zones", &self.preserved_zones)?;
         check_positive("ai_retouch_handoff.allowed_area_mm2", self.allowed_area_mm2)?;
         self.scale.validate()?;
         self.outbound_disclosure.validate()

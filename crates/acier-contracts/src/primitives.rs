@@ -53,6 +53,52 @@ pub type Point2 = [f64; 2];
 pub type Vec3 = [f64; 3];
 pub type RectMm = [f64; 4];
 
+/// Either a legacy axis-aligned rectangle `[x, y, w, h]` or a painted polygon `[[x, y], ...]` (K2).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum ZoneShape {
+    Rect(RectMm),
+    Polygon(Vec<Point2>),
+}
+
+pub fn check_zone(field: &str, zone: &ZoneShape) -> Result<(), ContractError> {
+    match zone {
+        ZoneShape::Rect(rect) => check_rect(field, *rect),
+        ZoneShape::Polygon(pts) => {
+            if !(3..=64).contains(&pts.len()) {
+                return Err(ContractError::validation(
+                    field,
+                    "painted polygon must have between 3 and 64 vertices",
+                ));
+            }
+            for p in pts {
+                check_nonnegative(field, p[0])?;
+                check_nonnegative(field, p[1])?;
+            }
+            let mut twice = 0.0_f64;
+            for i in 0..pts.len() {
+                let a = pts[i];
+                let b = pts[(i + 1) % pts.len()];
+                twice += a[0] * b[1] - b[0] * a[1];
+            }
+            if twice.abs() * 0.5 <= 1e-6 {
+                return Err(ContractError::validation(field, "painted polygon area must be > 0"));
+            }
+            Ok(())
+        }
+    }
+}
+
+pub fn check_preserved_zones(field: &str, zones: &[ZoneShape]) -> Result<(), ContractError> {
+    if zones.len() > 16 {
+        return Err(ContractError::validation(field, "max 16 preserved zones"));
+    }
+    for z in zones {
+        check_zone(field, z)?;
+    }
+    Ok(())
+}
+
 pub fn check_nonempty(field: &str, value: &str) -> Result<(), ContractError> {
     if value.trim().is_empty() {
         return Err(ContractError::validation(field, "must not be empty"));
@@ -711,3 +757,31 @@ impl Validate for Site {
 
 /// Extension fields map used on open JSON records (`record(...)` in TypeScript).
 pub type ExtraFields = BTreeMap<String, Value>;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn zone_shape_roundtrips_rectangles_and_painted_polygons_fail_closed() {
+        let mixed: Vec<ZoneShape> = serde_json::from_str(
+            r#"[[5.0, 5.0, 10.0, 10.0], [[30.0, 70.0], [60.0, 70.0], [60.0, 82.0], [42.0, 82.0], [42.0, 120.0], [30.0, 120.0]]]"#,
+        )
+        .expect("mixed zones deserialize");
+        assert!(matches!(mixed[0], ZoneShape::Rect(_)));
+        assert!(matches!(mixed[1], ZoneShape::Polygon(_)));
+        check_preserved_zones("test.preserved_zones", &mixed).expect("mixed zones validate");
+        let back: Vec<ZoneShape> =
+            serde_json::from_str(&serde_json::to_string(&mixed).unwrap()).unwrap();
+        assert_eq!(back, mixed);
+
+        // Fail closed on < 3 vertices, collinear zero-area, negative coordinate, > 16 zones.
+        assert!(check_zone("z", &ZoneShape::Polygon(vec![[0.0, 0.0], [10.0, 0.0]])).is_err());
+        assert!(check_zone("z", &ZoneShape::Polygon(vec![[0.0, 0.0], [5.0, 0.0], [10.0, 0.0]])).is_err());
+        assert!(check_zone("z", &ZoneShape::Polygon(vec![[-1.0, 0.0], [5.0, 0.0], [5.0, 5.0]])).is_err());
+        let too_many: Vec<ZoneShape> = (0..17)
+            .map(|i| ZoneShape::Polygon(vec![[0.0, i as f64], [5.0, i as f64], [2.0, i as f64 + 1.0]]))
+            .collect();
+        assert!(check_preserved_zones("z", &too_many).is_err());
+    }
+}

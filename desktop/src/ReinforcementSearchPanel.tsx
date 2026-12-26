@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import ProtectedZonesEditor from './ProtectedZonesEditor';
 import SolutionCards, { firstShown, solutionTitle } from './SolutionCards';
-import type { Rect } from './RectInputs';
+import type { ProtectedZone } from './protectedZones';
 import { findingCodesText } from './journeyMessages';
 import { describeSearchCase } from './searchCase';
 import './reinforcementSearch.css';
@@ -25,8 +25,8 @@ type Props = {
   usable: boolean;
   perform: (payload: Data) => Promise<Data | undefined>;
   /** Protected zones shared with the other tools of this panel. */
-  preserved: Rect[];
-  onPreservedChange: (zones: Rect[]) => void;
+  preserved: ProtectedZone[];
+  onPreservedChange: (zones: ProtectedZone[]) => void;
   onSelectProposal: (proposal: Data) => void;
   onKeepOriginal: () => void;
 };
@@ -93,7 +93,7 @@ export default function ReinforcementSearchPanel({
     onSelectProposal(value);
   };
   // A result computed with other protected zones no longer describes what the drawing keeps.
-  const setPreserved = (zones: Rect[]) => {
+  const setPreserved = (zones: ProtectedZone[]) => {
     onPreservedChange(zones);
     setProposal(null);
   };

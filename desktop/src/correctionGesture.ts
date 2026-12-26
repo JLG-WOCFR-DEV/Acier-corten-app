@@ -1,4 +1,4 @@
-import { sameZones } from './protectedZones.ts';
+import { sameZones, type ReadonlyZone } from './protectedZones.ts';
 
 export type MillimetrePoint = { x: number; y: number };
 
@@ -9,7 +9,7 @@ export function proposalMatches(
   operation: string,
   points: { x: number; y: number; x2: number; y2: number; width: number; radius: number; amount: number },
   tolerance: number,
-  zones: readonly (readonly number[])[] = [],
+  zones: readonly ReadonlyZone[] = [],
 ) {
   if (!proposal || proposal.panel !== panel) return false;
   // Computed with other protected zones, the proposal no longer says what the drawing keeps: ask again.

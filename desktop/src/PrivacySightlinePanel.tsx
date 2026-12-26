@@ -24,6 +24,7 @@ import {
 import PrivacyVariants from './PrivacyVariants';
 import { unheld } from './densification.ts';
 import { SIGHTLINE_PRESETS } from './situation';
+import type { ReadonlyZone } from './protectedZones';
 import type { Data } from './workbench/types';
 
 type Props = {
@@ -41,7 +42,7 @@ type Props = {
   kept?: { need?: Need };
   /** The panel on screen, the one the zones protected in this session belong to. */
   panel?: number;
-  protectedZones?: readonly (readonly number[])[];
+  protectedZones?: readonly ReadonlyZone[];
   perform: (payload: Data) => Promise<Data | undefined>;
 };
 

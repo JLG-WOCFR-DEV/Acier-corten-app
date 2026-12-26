@@ -1,6 +1,7 @@
 import { cuttingFindingTitle } from './cuttingFindings.ts';
 import { bridgeContours } from './bridgeSnap.ts';
 import type { DrawingPoint } from './drawingTools';
+import { isValidZone, type ReadonlyZone } from './protectedZones.ts';
 
 /** What the 2D plan shows over the metal, on request. The drawing and the exported files never change. */
 export type PlanLayers = {
@@ -40,10 +41,10 @@ export function metalPath(svg: string | null | undefined): string {
   return [...(svg ?? '').matchAll(/<path\b[^>]*\sd="([^"]*)"/g)].map((match) => match[1]).join(' ');
 }
 
-export type Zone = readonly number[];
-/** Rectangles [X, Y, width, height] that can be drawn. */
+export type Zone = ReadonlyZone;
+/** Rectangles [X, Y, width, height] or painted polygons [[X, Y], ...] that can be drawn. */
 export const drawableZones = (zones: readonly Zone[] | null | undefined): Zone[] =>
-  (zones ?? []).filter((zone) => zone.length === 4 && zone.every(Number.isFinite) && zone[2] > 0 && zone[3] > 0);
+  (zones ?? []).filter((zone) => isValidZone(zone));
 
 /** Where to write the sign of a change: the middle of its largest pieces. */
 export function changePlaces(svg: string | null | undefined, limit = 8): DrawingPoint[] {

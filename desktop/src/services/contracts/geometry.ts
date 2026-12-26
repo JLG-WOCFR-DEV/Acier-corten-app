@@ -165,11 +165,27 @@ export const BridgeGroup = Schema.Struct({
   specks: optional(Schema.Struct({ area_mm2: positive, count: natural })),
 });
 export const RectTuple = Schema.Tuple([nonnegative, nonnegative, positive, positive]);
+const polygonArea = (pts: readonly (readonly [number, number])[]) => {
+  let twice = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[(i + 1) % pts.length];
+    twice += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(twice) / 2;
+};
+export const PolygonZone = Schema.Array(Schema.Tuple([nonnegative, nonnegative])).check(
+  Schema.isMinLength(3),
+  Schema.isMaxLength(64),
+  Schema.makeFilter((pts) => polygonArea(pts) > 1e-6),
+);
+export const PreservedZone = Schema.Union([RectTuple, PolygonZone]);
+export const PreservedZones = Schema.Array(PreservedZone).check(Schema.isMaxLength(16));
 export const ReinforceJunction = Schema.Struct({
   zone_mm: RectTuple,
   fillet_radius_mm: positive.check(Schema.isBetween({ minimum: 0.5, maximum: 25 })),
   fill_mm: optional(nullable(RectTuple)),
-  preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+  preserved_zones: optional(PreservedZones),
   reject_if_aggravated: optional(Schema.Boolean),
 });
 export const aiRetouchProviders = ['chatgpt_image', 'comfyui', 'manual'] as const;
@@ -179,7 +195,7 @@ export const AiRetouch = Schema.Struct({
   provider: Schema.Literals(aiRetouchProviders),
   threshold: optional(natural.check(Schema.isLessThanOrEqualTo(254))),
   black_is_metal: Schema.Boolean,
-  preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+  preserved_zones: optional(PreservedZones),
   enforce_nominal_metal: Schema.Boolean,
   reject_if_aggravated: Schema.Boolean,
 });
@@ -218,7 +234,7 @@ export const AiRetouchHandoff = record({
   template_svg: text,
   mask_svg: text,
   zone_mm: RectTuple,
-  preserved_zones: Schema.Array(RectTuple).check(Schema.isMaxLength(16)),
+  preserved_zones: PreservedZones,
   allowed_area_mm2: positive,
   scale: AiRetouchScale,
   outbound_disclosure: AiRetouchOutboundDisclosure,
@@ -271,7 +287,7 @@ export const ReinforcementStep = Schema.Union([
 ]);
 export const ReinforcementSet = Schema.Struct({
   steps: Schema.Array(ReinforcementStep).check(Schema.isMinLength(1), Schema.isMaxLength(16)),
-  preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+  preserved_zones: optional(PreservedZones),
 });
 const ReinforcementRun = record({
   label: text,
@@ -466,7 +482,7 @@ const previewFields = {
   preview_svg: text,
   added_svg: Schema.String,
   removed_svg: Schema.String,
-  preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+  preserved_zones: optional(PreservedZones),
 };
 /** Best screened geometry of a running search. It carries no proposal id: nothing can apply it. */
 export const SearchPreview = record({
@@ -1041,7 +1057,7 @@ export const CompositionVariants = record({
     clear_opening_area_tolerance_mm2: nonnegative,
   }),
   dense_zone_note: optional(text),
-  preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+  preserved_zones: optional(PreservedZones),
   study_arbitration: optional(studyArbitrationSummary),
   scope_fingerprint: sha256,
 });
@@ -1060,7 +1076,7 @@ export const CompositionVariantDerivation = record({
   consequences_vs_source: CompositionConsequences,
   consequences_vs_partner: optional(CompositionConsequences),
   seam_summary: optional(CompositionSeamSummary),
-  preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+  preserved_zones: optional(PreservedZones),
   study_arbitration: optional(studyArbitrationSummary),
   scope_fingerprint: sha256,
 });

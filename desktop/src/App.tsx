@@ -54,8 +54,7 @@ import { IssueBlock } from './shell/IssueBlock';
 import { ShellNotices } from './shell/ShellNotices';
 import { ProjectDialogs } from './shell/ProjectDialogs';
 import { ParametersPanel } from './shell/ParametersPanel';
-import { type ProtectedZones, protectedZonesKey, zonesFor } from './protectedZones';
-import type { Rect } from './RectInputs';
+import { type ProtectedZone, type ProtectedZones, protectedZonesKey, zonesFor } from './protectedZones';
 import { issueInParametersColumn } from './configurationForm';
 import { Workspace } from './shell/Workspace';
 import ScreenBoundary from './ScreenBoundary';
@@ -132,7 +131,7 @@ export default function App({
   const [zoneState, setZoneState] = useState<ProtectedZones>({ key: '', zones: [] });
   const zonesKey = protectedZonesKey(data?.path, panel);
   const protectedZones = zonesFor(zoneState, zonesKey);
-  const setProtectedZones = useCallback((zones: Rect[]) => setZoneState({ key: zonesKey, zones }), [zonesKey]);
+  const setProtectedZones = useCallback((zones: ProtectedZone[]) => setZoneState({ key: zonesKey, zones }), [zonesKey]);
   const [correction, setCorrection] = useState('bridge'),
     [points, setPoints] = useState({ x: 40, y: 80, x2: 70, y2: 80, width: 8, radius: 30, amount: 3 });
   const [view, setView] = useState('3d'),

@@ -10,6 +10,7 @@ import { historyReason } from '../cancellationDisplay';
 import CorrectionOverlay from '../CorrectionOverlay';
 import DrawingCanvas, { type PlanView } from '../DrawingCanvas';
 import { DEFAULT_LAYERS, LAYERS_KEY, drawableZones, readLayers, type PlanLayers } from '../planLayers';
+import type { ReadonlyZone } from '../protectedZones';
 import type { DrawingActions } from '../DrawingToolbar';
 import { motifImage } from '../motifLibrary';
 import { resultContext } from '../sessionState';
@@ -74,7 +75,7 @@ type WorkbenchPreviewProps = {
   onLeaveCorrection: () => void;
   correction: string;
   points: CorrectionPoints;
-  protectedZones?: readonly (readonly number[])[];
+  protectedZones?: readonly ReadonlyZone[];
   native: boolean;
   busy: boolean;
   setLivePreview: Setter<Data | null>;

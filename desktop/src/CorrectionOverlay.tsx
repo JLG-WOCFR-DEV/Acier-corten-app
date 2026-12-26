@@ -9,6 +9,7 @@ import { screenToPanel, viewedFrame } from './panelCoordinates';
 import { bridgeContours, snapBridgePoint } from './bridgeSnap';
 import { finishDrag, gestureContext, nudge } from './correctionGesture';
 import type { DrawingViewport } from './drawingTools';
+import type { ReadonlyZone } from './protectedZones';
 
 type Data = Record<string, any>;
 type Point = { x: number; y: number; snapped?: boolean };
@@ -46,7 +47,7 @@ export default function CorrectionOverlay({
   viewport?: DrawingViewport;
   correction: string;
   points: Points;
-  protectedZones?: readonly (readonly number[])[];
+  protectedZones?: readonly ReadonlyZone[];
   bridgeWidth: number;
   radius: number;
   amount: number;

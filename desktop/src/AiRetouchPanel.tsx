@@ -1,4 +1,6 @@
 import { useState, type CSSProperties } from 'react';
+import ProtectedZonesEditor from './ProtectedZonesEditor';
+import type { ProtectedZone } from './protectedZones';
 import { openDialog } from './services/desktopService';
 import { decimals, number, svgImage } from './workbench/display';
 import type { Data } from './workbench/types';
@@ -16,8 +18,8 @@ type Props = {
   archives?: Data[];
   perform: (payload: Data) => Promise<Data | undefined>;
   /** Protected zones shared with the other tools of this panel. */
-  preserved: Rect[];
-  onPreservedChange: (zones: Rect[]) => void;
+  preserved: ProtectedZone[];
+  onPreservedChange: (zones: ProtectedZone[]) => void;
   onSelectProposal: (proposal: Data) => void;
   onKeepOriginal: () => void;
 };
@@ -62,7 +64,7 @@ export default function AiRetouchPanel({
   const panelAspectStyle = { '--panel-aspect': `${widthMm} / ${heightMm}` } as CSSProperties;
 
   // A result computed with other protected zones no longer describes what the drawing keeps.
-  const setPreserved = (zones: Rect[]) => {
+  const setPreserved = (zones: ProtectedZone[]) => {
     onPreservedChange(zones);
     setHandoff(null);
     setProposal(null);
@@ -209,55 +211,14 @@ export default function AiRetouchPanel({
           </button>
         </div>
       </fieldset>
-      <details>
-        <summary>
-          Zones de dessin protégées ({preserved.length} zone{preserved.length > 1 ? 's' : ''})
-        </summary>
-        {preserved.map((rect, idx) => (
-          <div key={idx}>
-            <div className="form-pair">
-              {(['X', 'Y', 'Largeur', 'Hauteur'] as const).map((fieldLabel, i) => (
-                <label className="field" key={fieldLabel}>
-                  <span>
-                    Z{idx + 1} {fieldLabel}
-                  </span>
-                  <input
-                    type="number"
-                    step="any"
-                    min={i < 2 ? 0 : 0.1}
-                    value={Number.isFinite(rect[i]) ? rect[i] : ''}
-                    onChange={(e) => {
-                      const raw = e.target.valueAsNumber;
-                      setPreserved(
-                        preserved.map((row, n) =>
-                          n === idx
-                            ? (row.map((val, j) => (j === i ? (Number.isFinite(raw) ? raw : 0) : val)) as Rect)
-                            : row,
-                        ),
-                      );
-                    }}
-                  />
-                </label>
-              ))}
-            </div>
-            <button type="button" onClick={() => setPreserved(preserved.filter((_, n) => n !== idx))}>
-              Retirer Z{idx + 1}
-            </button>
-          </div>
-        ))}
-        <button
-          type="button"
-          disabled={preserved.length >= 16}
-          onClick={() =>
-            setPreserved([
-              ...preserved,
-              clampRect([20, 20, Math.round(widthMm * 0.4), Math.round(heightMm * 0.4)], widthMm, heightMm),
-            ])
-          }
-        >
-          Ajouter une zone protégée
-        </button>
-      </details>
+      <ProtectedZonesEditor
+        zones={preserved}
+        widthMm={widthMm}
+        heightMm={heightMm}
+        disabled={busy}
+        help="Les contours protégés (rectangles ou contours peints) restent figés lors de la réinsertion IA."
+        onChange={setPreserved}
+      />
       <div className="form-pair">
         <label className="check">
           <input

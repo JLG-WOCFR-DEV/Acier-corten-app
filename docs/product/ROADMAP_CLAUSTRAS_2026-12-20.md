@@ -64,7 +64,7 @@ Tailles relatives : **S**, un changement isolé. **M**, plusieurs couches et un 
 | ID | Travail | Taille | Contrôle d’acceptation |
 |---|---|---:|---|
 | K1 | Carte continue des largeurs de métal. | M | Sur des bandes de largeur connue, écart inférieur au pas affiché. Plus fin que la grille : « à mesurer ». Les constats exacts restent ceux de l’analyse. **Fait le 26 décembre** : transformée de distance SciPy et classification par disques inscrits dans [metal_width_map.py](../../src/oxypanel/metal_width_map.py), vue à la demande dans [LaserZones.tsx](../../desktop/src/LaserZones.tsx) (chunk différé), opération en lecture seule `inspect_metal_width_map` synchronisée dans les contrats TS et Rust (135 opérations), [test_metal_width_map_k1.py](../../tests/test_metal_width_map_k1.py) (22/22 sur bandes `0°..90°` et détection géométrique « à mesurer »), [metalWidthMapK1.test.mjs](../../desktop/tests/metalWidthMapK1.test.mjs) (pas encore revu en fenêtre). |
-| K2 | Zones peintes à la place des seuls rectangles, sous la même règle `check_preserved`. | L | Une zone peinte et ses rectangles équivalents donnent les mêmes refus. Équivalent au clavier. Projets à rectangles lisibles. |
+| K2 | Zones peintes à la place des seuls rectangles, sous la même règle `check_preserved`. | L | Une zone peinte et ses rectangles équivalents donnent les mêmes refus. Équivalent au clavier. Projets à rectangles lisibles. **Fait le 26 décembre** : contours peints (`3..64` sommets) acceptés à côté des rectangles sous la règle unique `check_preserved` dans [corrections.py](../../src/oxypanel/corrections.py), contrats TS (`PolygonZone`/`PreservedZones`) et Rust (`ZoneShape`) synchronisés, pinceau libre ([paintedStroke.ts](../../desktop/src/paintedStroke.ts), [ProtectedZoneDrawing.tsx](../../desktop/src/ProtectedZoneDrawing.tsx)), éditeur de sommets au clavier ([ProtectedZonesEditor.tsx](../../desktop/src/ProtectedZonesEditor.tsx)) et calque 2D ([PlanOverlay.tsx](../../desktop/src/PlanOverlay.tsx)), `main` 476,8 Kio (< 480 Kio, total 2 380,1 / 2 382 Kio) ; [test_painted_zones_k2.py](../../tests/test_painted_zones_k2.py) (équivalence L peint vs 2 rectangles, relecture de proposition, échec fermé), [paintedZonesK2.test.mjs](../../desktop/tests/paintedZonesK2.test.mjs) et test Rust `ZoneShape` au vert (pas encore revu en fenêtre). |
 | K3 | Renfort guidé par la sensibilité. | L | À nombre de calculs égal, flèche au moins aussi basse que la recherche actuelle. Sinon garder l’actuelle. |
 
 #### L · Un socle plus facile à modifier · au fil des lots touchés
@@ -80,7 +80,7 @@ Tailles relatives : **S**, un changement isolé. **M**, plusieurs couches et un 
 
 **Migration native.** Elle ne démarre pas tant que les séances H2 n’ont pas montré une gêne que l’interface actuelle ne peut pas lever. La [phase 0](#migration) reste acquise.
 
-**Ordre retenu.** I1, I2, I4, J1, J2, J3, K1, L1 et L2 sont faits, ainsi que trois passages de L3 (Ruff 112 → 82, aucun fichier actif exclu). Suit I3, dès que les deux premières séances sont rendues, puis K2 (zones peintes) ou K3 (renfort guidé). J4 attend un devis reçu.
+**Ordre retenu.** I1, I2, I4, J1, J2, J3, K1, K2, L1 et L2 sont faits, ainsi que trois passages de L3 (Ruff 112 → 82, aucun fichier actif exclu). Suit I3, dès que les deux premières séances sont rendues, puis K3 (renfort guidé par la sensibilité). J4 attend un devis reçu.
 
 <a id="constats"></a>
 ## 2. État de chaque étape du parcours
@@ -89,7 +89,7 @@ Tailles relatives : **S**, un changement isolé. **M**, plusieurs couches et un 
 |---|---|---|
 | 1. Choisir | 38 motifs, import, brouillons, bibliothèque de compositions, redressement des photos | Préférence des utilisateurs non mesurée |
 | 2. Décrire | Brief, arbitrage D11, cinq familles de compositions rejouables hors ligne | Aucune mesure de gain face au parcours précédent |
-| 3. Protéger et corriger | Règle unique `check_preserved`, correction en un clic, contours d’image recentrés sur le bord dessiné | Un dessin importé avant se retrace depuis son image (I2). Zones rectangulaires seulement (K2) |
+| 3. Protéger et corriger | Règle unique `check_preserved` (rectangles et contours peints K2), correction en un clic, contours d’image recentrés sur le bord dessiné | Un dessin importé avant se retrace depuis son image (I2). Zones peintes (K2) pas encore revues en fenêtre |
 | 4. Choisir un renfort | Jusqu’à trois solutions distinctes, longueur de pont limitée | Les autres solutions sont corrigées pendant la recherche (I4). Changer de renfort après « Annuler » demande une nouvelle recherche |
 | 5. Évaluer l’usage | Scène, points de vue, intervalles, besoin comparé à la mesure | Aucun panneau posé pour vérifier |
 | 6. Comprendre la tenue | Poids propre, champs, comparateur, rapport de validité par grandeur | Aucune pièce mesurée. Convergence Code_Aster non obtenue à 1,5 mm sur le feuillage renforcé |

@@ -35,6 +35,7 @@ import {
   LocalDesignArchive,
   CuttingSpec,
   PatternParameters,
+  PreservedZones,
   RectTuple,
   ReinforceJunction,
   RemoveHole,
@@ -72,7 +73,7 @@ const thicknesses = Schema.Array(positive).check(
     values.every((value, i) => values.slice(0, i).every((prior) => Math.abs(value - prior) > 1e-9)),
   ),
 );
-const preservedZones = optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16)));
+const preservedZones = optional(PreservedZones);
 const correctionRequest = <O extends string>(operation: O) =>
   Schema.Union([
     request(operation, {
@@ -762,7 +763,7 @@ export const RequestContracts = {
         Schema.isMaxLength(4),
       ),
     ),
-    preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+    preserved_zones: preservedZones,
     reject_if_aggravated: optional(Schema.Boolean),
   }),
   prepare_ai_retouch_handoff: request('prepare_ai_retouch_handoff', {
@@ -783,7 +784,7 @@ export const RequestContracts = {
     provider: optional(Schema.Literals(aiRetouchProviders)),
     threshold: optional(nullable(integer.check(Schema.isLessThanOrEqualTo(254)))),
     black_is_metal: optional(Schema.Boolean),
-    preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+    preserved_zones: preservedZones,
     enforce_nominal_metal: optional(Schema.Boolean),
     reject_if_aggravated: optional(Schema.Boolean),
   }),
@@ -792,7 +793,7 @@ export const RequestContracts = {
     panel,
     code: text,
     position_mm: optional(Schema.Tuple([finite, finite])),
-    preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+    preserved_zones: preservedZones,
   }),
   search_reinforcements: request('search_reinforcements', {
     ...path,
@@ -803,7 +804,7 @@ export const RequestContracts = {
     screen_mesh_mm: optional(positive),
     verify_mesh_mm: optional(positive),
     confirm_mesh_mm: optional(nullable(positive)),
-    preserved_zones: optional(Schema.Array(RectTuple).check(Schema.isMaxLength(16))),
+    preserved_zones: preservedZones,
     max_added_mass_g: optional(nullable(positive)),
     max_bridge_length_mm: optional(nullable(positive)),
     solver: optional(solver),

@@ -10,6 +10,7 @@ import { configurationReady } from '../sessionState';
 import { cuttingReadiness } from '../cuttingReadiness';
 import { displayedCalculationChoice } from '../cancellationDisplay';
 import { presentCalculation } from '../resultPresentation';
+import type { ReadonlyZone } from '../protectedZones.ts';
 import type { CorrectionPoints, Data } from '../workbench/types';
 
 export type WorkbenchModelInput = {
@@ -29,7 +30,7 @@ export type WorkbenchModelInput = {
   correction: string;
   points: CorrectionPoints;
   contourTolerance: number;
-  protectedZones: readonly (readonly number[])[];
+  protectedZones: readonly ReadonlyZone[];
   proposal: Data | null;
   showProposal: boolean;
   livePreview: Data | null;

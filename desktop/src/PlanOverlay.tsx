@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { markerRadius } from './findingPlaces';
 import { changePlaces, drawableZones, metalPath, type PlanLayers, type Zone } from './planLayers';
+import { isPolygonZone, zoneCentroid, zoneSvgPoints } from './protectedZones';
 import './planLayers.css';
 
 export type PlanChange = { added_svg?: string; removed_svg?: string };
@@ -137,22 +138,44 @@ export default function PlanOverlay({
   const border = layers.reserves ? Math.min(content.reserves?.border_mm ?? 0, Math.min(width, height) / 2) : 0;
   const frame = `M0 0H${width}V${height}H0ZM${border} ${border}V${height - border}H${width - border}V${border}Z`;
   const protections = layers.protections ? drawableZones(content.protections) : [];
-  const zone = ([x, y, w, h]: Zone, i: number, kind: 'reserve' | 'protected', letter: string) => (
-    <g key={kind + i}>
-      <rect className="layer-casing" x={x} y={y} width={w} height={h} strokeWidth={5 * unit} />
-      <rect
-        className={`layer-zone layer-${kind}`}
-        x={x}
-        y={y}
-        width={w}
-        height={h}
-        fill={`url(#${id}-${kind})`}
-        strokeWidth={(kind === 'protected' ? 2.5 : 1.5) * unit}
-        strokeDasharray={kind === 'reserve' ? dashes(8, 3, 1.5, 3) : undefined}
-      />
-      {sign(unit, `${letter}${i + 1}`, x + w / 2, y + h / 2, kind, 'sign')}
-    </g>
-  );
+  const zone = (shape: Zone, i: number, kind: 'reserve' | 'protected', letter: string) => {
+    const [cx, cy] = zoneCentroid(shape);
+    const dash = kind === 'reserve' ? dashes(8, 3, 1.5, 3) : undefined;
+    const strokeWidth = (kind === 'protected' ? 2.5 : 1.5) * unit;
+    if (isPolygonZone(shape)) {
+      const pts = zoneSvgPoints(shape);
+      return (
+        <g key={kind + i}>
+          <polygon className="layer-casing" points={pts} strokeWidth={5 * unit} />
+          <polygon
+            className={`layer-zone layer-${kind}`}
+            points={pts}
+            fill={`url(#${id}-${kind})`}
+            strokeWidth={strokeWidth}
+            strokeDasharray={dash}
+          />
+          {sign(unit, `${letter}${i + 1}`, cx, cy, kind, 'sign')}
+        </g>
+      );
+    }
+    const [x, y, w, h] = shape;
+    return (
+      <g key={kind + i}>
+        <rect className="layer-casing" x={x} y={y} width={w} height={h} strokeWidth={5 * unit} />
+        <rect
+          className={`layer-zone layer-${kind}`}
+          x={x}
+          y={y}
+          width={w}
+          height={h}
+          fill={`url(#${id}-${kind})`}
+          strokeWidth={strokeWidth}
+          strokeDasharray={dash}
+        />
+        {sign(unit, `${letter}${i + 1}`, cx, cy, kind, 'sign')}
+      </g>
+    );
+  };
   return (
     <svg
       className="overlay plan-layers"

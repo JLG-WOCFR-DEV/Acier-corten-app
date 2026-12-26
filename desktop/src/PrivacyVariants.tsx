@@ -13,13 +13,14 @@ import {
 } from './densification.ts';
 import { VERDICTS } from './privacyNeed';
 import { svgImage } from './workbench/display';
+import type { ReadonlyZone } from './protectedZones';
 import type { Data } from './workbench/types';
 import './densification.css';
 
 type Props = {
   path: string;
   panel: number;
-  protectedZones: readonly (readonly number[])[];
+  protectedZones: readonly ReadonlyZone[];
   disabled: boolean;
   /** The situations on screen are no longer the measured ones. */
   changed: boolean;

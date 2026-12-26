@@ -12,6 +12,7 @@ import type { Draft } from '../views/LibraryView';
 import type { FramingOptions, FrameDimensions } from '../importFraming';
 import type { Corners } from '../straighten';
 import type { parseError } from '../actionableError';
+import type { ReadonlyZone } from '../protectedZones';
 import { libraryOpenRequest, motifDraftRequest, reopenDraftRequest } from '../motifLibraryQuery';
 import { explicitSaveBlock } from '../sessionState';
 import { copyOf, editingKey } from '../settingsRecoveryModel';
@@ -46,7 +47,7 @@ export type ProjectActionDeps = {
   points: CorrectionPoints;
   contourTolerance: number;
   /** Protected zones of the open project and panel: a one-click repair must leave them intact. */
-  protectedZones: readonly (readonly number[])[];
+  protectedZones: readonly ReadonlyZone[];
   proposal: Data | null;
   livePreview: Data | null;
   quantityDraft: { path: string; dirty: boolean; invalid?: boolean } | null;

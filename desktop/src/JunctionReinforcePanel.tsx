@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { cuttingFindingTitle } from './cuttingFindings';
 import ProtectedZonesEditor from './ProtectedZonesEditor';
+import type { ProtectedZone } from './protectedZones';
 import RectInputs, { type Rect } from './RectInputs';
 import { number } from './workbench/display';
 import type { Data } from './workbench/types';
@@ -16,8 +17,8 @@ type Props = {
   usable: boolean;
   perform: (payload: Data) => Promise<Data | undefined>;
   /** Protected zones shared with the other tools of this panel. */
-  preserved: Rect[];
-  onPreservedChange: (zones: Rect[]) => void;
+  preserved: ProtectedZone[];
+  onPreservedChange: (zones: ProtectedZone[]) => void;
   onSelectProposal: (proposal: Data) => void;
   onKeepOriginal: () => void;
 };

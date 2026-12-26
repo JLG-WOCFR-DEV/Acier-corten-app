@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActionIcon } from './ActionIcon';
 import { draftFromStep, sameDraft } from './recipeDraft';
+import type { ReadonlyZone } from './protectedZones';
 type Data = Record<string, any>;
 const labels: Record<string, string> = {
   ok: 'prête',
@@ -36,7 +37,7 @@ export default function RecipePanel({
   panel: number;
   correction: string;
   points: Data;
-  protectedZones?: readonly (readonly number[])[];
+  protectedZones?: readonly ReadonlyZone[];
   native: boolean;
   busy: boolean;
   usable: boolean;

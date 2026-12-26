@@ -188,7 +188,9 @@ const defaultBudget = 120;
 // chunk (+4.7 KiB) plus its two contracts; main stays at 475.6 KiB (< 480). Total 2 372.7 KiB; budget 2 368 → 2 374.
 // 26 December, roadmap K1: continuous metal-width map in the lazy LaserZones chunk (+1.4 KiB) and its contract (+0.5 KiB
 // in main, 476.1 KiB < 480). Total 2 374.6 KiB; budget 2 374 → 2 376.
-const totalBudget = 2376;
+// 26 December, roadmap K2: painted polygon zones (lazy paintedStroke + keyboard vertex editor in ProtectedZonesEditor +
+// PlanOverlay polygon rendering + PolygonZone Effect contract; main stays under 480 KiB). Total ~2 380 KiB; budget 2 376 → 2 382.
+const totalBudget = 2382;
 
 const dist = fileURLToPath(new URL('../dist/assets/', import.meta.url));
 const failures = [];
