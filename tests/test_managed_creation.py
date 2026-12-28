@@ -197,8 +197,9 @@ def test_path_shaped_variant_label_is_preserved_in_the_returned_snapshot(managed
     source,expected,payloads = managed
     payload = payloads['duplicate_project']
     # The label must stay within the 120-character name limit; macOS's per-user TMPDIR
-    # (/var/folders/xx/.../T) alone is about 50 characters, so use the short system /tmp there.
-    with TemporaryDirectory(prefix='ac-',dir='/tmp' if sys.platform=='darwin' else None) as temporary:
+    # (/var/folders/xx/.../T) or a long Linux TMPDIR alone can exceed 50 characters, so use /tmp when available.
+    short_tmp = '/tmp' if sys.platform != 'win32' and Path('/tmp').is_dir() else None
+    with TemporaryDirectory(prefix='ac-', dir=short_tmp) as temporary:
         library = Path(temporary)
         monkeypatch.setattr(drafts,'library_root',lambda:library)
         monkeypatch.setattr(project_variants,'library_root',lambda:library)

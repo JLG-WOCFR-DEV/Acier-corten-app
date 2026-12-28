@@ -120,6 +120,7 @@ export const journalMutationOperations = [
   'apply_supplier_rules',
   'export_trial_coupon',
   'record_coupon_reading',
+  'apply_coupon_profile_update',
   'record_supplier_quote',
   'add_coupon_photo',
   'withdraw_coupon_photo',

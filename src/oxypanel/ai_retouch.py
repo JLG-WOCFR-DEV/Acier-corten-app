@@ -337,7 +337,34 @@ def verify_archives(root, project):
     return results
 
 
-def _load_retouched_geometry(image_path, settings, workdir, *, threshold=None, black_is_metal=True):
+def _outside_zone_mask(zone_norm):
+    """Boolean mask of reference pixels strictly outside the retouch zone (2 px safety margin)."""
+    x0_n, y0_n, x1_n, y1_n = zone_norm
+
+    def build(height_px, width_px):
+        import numpy as np
+
+        mask = np.ones((height_px, width_px), dtype=bool)
+        x0 = max(0, int(x0_n * width_px) - 2)
+        x1 = min(width_px, int(x1_n * width_px) + 3)
+        y0 = max(0, int(y0_n * height_px) - 2)
+        y1 = min(height_px, int(y1_n * height_px) + 3)
+        mask[y0:y1, x0:x1] = False
+        return mask
+
+    return build
+
+
+def _load_retouched_geometry(
+    image_path,
+    settings,
+    workdir,
+    *,
+    threshold=None,
+    black_is_metal=True,
+    target_outside_share=None,
+    zone_norm=None,
+):
     source = Path(image_path)
     if not source.is_file():
         raise InputError("Fichier retouché introuvable.", code="schema")
@@ -392,6 +419,8 @@ def _load_retouched_geometry(image_path, settings, workdir, *, threshold=None, b
             workdir / "mask.png",
             threshold=threshold,
             black_is_metal=black_is_metal,
+            target_share=target_outside_share,
+            reference_mask=_outside_zone_mask(zone_norm) if zone_norm is not None else None,
         )
         traced_geometry, _, _, tracing = conformance.vectorize_mask(workdir / "mask.png", workdir)
     except InputError as exc:
@@ -605,6 +634,21 @@ def propose_ai_retouch(
         brief_sha256 = file_digest(brief_path) if brief and brief_path.is_file() else None
 
         source = Path(image_path)
+        target_outside_share = None
+        zone_norm = None
+        if threshold is None and source.suffix.lower() != ".svg":
+            zone_coords, cal_zone_box = corrections._rect(zone_mm, settings, "zone de retouche IA")
+            bounds = box(0, 0, settings.panel_width_mm, settings.panel_height_mm)
+            outside_area = bounds.difference(cal_zone_box).area
+            if outside_area > 0.1 * bounds.area:
+                target_outside_share = original_geometry.difference(cal_zone_box).area / outside_area
+                x0, y0, zw, zh = zone_coords
+                zone_norm = (
+                    x0 / settings.panel_width_mm,
+                    y0 / settings.panel_height_mm,
+                    (x0 + zw) / settings.panel_width_mm,
+                    (y0 + zh) / settings.panel_height_mm,
+                )
         with TemporaryDirectory(prefix="acier-ai-retouch-") as scratch:
             retouched_geometry, vectorization = _load_retouched_geometry(
                 source,
@@ -612,6 +656,8 @@ def propose_ai_retouch(
                 Path(scratch),
                 threshold=threshold,
                 black_is_metal=black_is_metal,
+                target_outside_share=target_outside_share,
+                zone_norm=zone_norm,
             )
             source_sha256 = file_digest(source)
 

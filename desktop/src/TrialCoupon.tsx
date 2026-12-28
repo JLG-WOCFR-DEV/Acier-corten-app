@@ -35,12 +35,21 @@ const quantity = (value: number, unit: string) => `${number(value, 5)}${unit ===
 
 function readingGroups(coupon: CouponRecordData) {
   const groups: { key: string; title: string; specimens: CouponRecordData['specimens'] }[] = [];
+  const assigned = new Set<string>();
   const refs = coupon.specimens.filter((row) => row.piece === 'references');
-  if (refs.length) groups.push({ key: 'references', title: 'Références', specimens: refs });
-  for (const s of coupon.series) {
-    const members = coupon.specimens.filter((row) => row.id.startsWith(s.code));
-    if (members.length) groups.push({ key: s.key, title: `${s.code} · ${s.title}`, specimens: members });
+  if (refs.length) {
+    for (const row of refs) assigned.add(row.id);
+    groups.push({ key: 'references', title: 'Références', specimens: refs });
   }
+  for (const s of coupon.series ?? []) {
+    const members = coupon.specimens.filter((row) => !assigned.has(row.id) && row.id.startsWith(s.code));
+    if (members.length) {
+      for (const row of members) assigned.add(row.id);
+      groups.push({ key: s.key, title: `${s.code} · ${s.title}`, specimens: members });
+    }
+  }
+  const rest = coupon.specimens.filter((row) => !assigned.has(row.id));
+  if (rest.length) groups.push({ key: 'other', title: 'Éprouvettes', specimens: rest });
   return groups;
 }
 

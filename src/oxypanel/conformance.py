@@ -67,7 +67,24 @@ def _otsu(gray):
     return int(np.argmax(between))
 
 
-def binarize(source, target, threshold=None, black_is_metal=True):
+def threshold_for_metal_share(gray, target_share, *, black_is_metal=True, mask=None, prefer=128):
+    """Integer threshold in [8..247] whose metal fraction best matches ``target_share`` (Flux-inspired)."""
+    sample = gray[mask] if mask is not None and np.any(mask) else gray.ravel()
+    total = float(sample.size)
+    if total <= 0.0:
+        return int(prefer)
+    counts = np.bincount(sample, minlength=256).astype(float)
+    cdf = np.cumsum(counts) / total
+    levels = np.arange(8, 248)
+    shares = cdf[levels] if black_is_metal else 1.0 - cdf[levels]
+    errors = np.abs(shares - float(target_share))
+    best_err = float(errors.min())
+    # Break exact/near ties by staying closest to ``prefer`` (e.g. Otsu on clean 0/255 binary images).
+    tied = levels[errors <= best_err + 1e-9]
+    return int(tied[int(np.argmin(np.abs(tied - int(prefer))))])
+
+
+def binarize(source, target, threshold=None, black_is_metal=True, *, target_share=None, reference_mask=None):
     """Image noir et blanc prête à vectoriser ; renvoie (largeur px, hauteur px, seuil, part de métal)."""
     try:
         with Image.open(source) as image:
@@ -83,7 +100,26 @@ def binarize(source, target, threshold=None, black_is_metal=True):
         ratio = MAX_SIDE_PX / max(gray.size)
         gray = gray.resize((max(1, round(gray.width * ratio)), max(1, round(gray.height * ratio))), Image.LANCZOS)
     pixels = np.asarray(gray)
-    level = _otsu(pixels) if threshold is None else int(threshold)
+    if threshold is not None:
+        level = int(threshold)
+    else:
+        level = _otsu(pixels)
+        if target_share is not None and 0.0 < float(target_share) < 1.0:
+            ref = None
+            if callable(reference_mask):
+                ref = reference_mask(pixels.shape[0], pixels.shape[1])
+            elif reference_mask is not None and reference_mask.shape == pixels.shape:
+                ref = reference_mask
+            sample = pixels[ref] if ref is not None and np.any(ref) else pixels.ravel()
+            otsu_share = float((sample <= level).mean() if black_is_metal else (sample > level).mean())
+            # Never mask an inverted-polarity image: only calibrate when Otsu agrees on polarity within 25 pts.
+            if abs(otsu_share - float(target_share)) <= 0.25:
+                calibrated = threshold_for_metal_share(
+                    pixels, float(target_share), black_is_metal=black_is_metal, mask=ref, prefer=level
+                )
+                cal_share = float((sample <= calibrated).mean() if black_is_metal else (sample > calibrated).mean())
+                if abs(cal_share - float(target_share)) < abs(otsu_share - float(target_share)) - 1e-6:
+                    level = calibrated
     metal = pixels <= level if black_is_metal else pixels > level
     share = float(metal.mean())
     if not MIN_INK <= share <= MAX_INK:

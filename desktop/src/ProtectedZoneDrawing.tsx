@@ -144,14 +144,14 @@ export default function ProtectedZoneDrawing({ width, height, zones, backdropSvg
             if (isPolygonZone(zone)) {
               return (
                 <polygon key={i} points={zoneSvgPoints(zone)}>
-                  <title>Contour peint {i + 1}</title>
+                  <title>{`Contour peint ${i + 1}`}</title>
                 </polygon>
               );
             }
             const [x, y, w, h] = zone;
             return (
               <rect key={i} x={x} y={y} width={w} height={h}>
-                <title>Zone {i + 1}</title>
+                <title>{`Zone ${i + 1}`}</title>
               </rect>
             );
           })}

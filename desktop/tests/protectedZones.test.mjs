@@ -76,7 +76,7 @@ test('the junction, AI retouch and search tools all show the zones drawn in anot
     };
     for (const [name, extra, count] of [
       ['junction', {}, /Protéger le dessin \(1 zone\)/],
-      ['retouch', {}, /Zones de dessin protégées \(1 zone\)/],
+      ['retouch', {}, /Protéger le dessin \(1 zone\)/],
       ['search', search, /Protéger le dessin \(1 zone\)/],
     ]) {
       const { default: Panel } = await import(`${directory}/${name}.mjs`);
